@@ -1,0 +1,2 @@
+const [lo,hi,N]=process.argv.slice(2).map(Number);const ids=new Set();while(ids.size<N)ids.add(lo+Math.floor(Math.random()*(hi-lo)));
+(async()=>{let ok=0,file=0,link=0,maxok=0;for(const i of [...ids].sort((a,b)=>a-b)){const r=await fetch('https://json.heichalapp.com/items/'+i);if(r.status==200){ok++;const j=await r.json();if(j.filePath)file++;if(j.linkType)link++;maxok=Math.max(maxok,i)}await new Promise(r=>setTimeout(r,400))}console.log(lo,hi,'N',N,'ok',ok,'file',file,'link',link,'maxok',maxok)})();

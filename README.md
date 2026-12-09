@@ -5,3 +5,4 @@ This is a monorepo for archiving and migrating Chassidus content. Each top-level
 | Folder | What |
 |---|---|
 | [otzer/](otzer/README.md) | otzerhachassidus.com: a survey of hosting and structure, a full catalog of its 3,095 shiurim and ~9k audio files, and crawl scripts |
+| [chassidus/](chassidus/README.md) | chassidus.com → chassidus-content.com (Heichal Menachem): stack, static JSON catalog API on Cloudflare R2, catalog structure and size estimates (~26k classes), MP3 hosting, enumeration plan |
