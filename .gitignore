@@ -10,3 +10,6 @@ node_modules/
 
 # Full CSV exports (scripts/export_csv.py); over the 256 KB data cap
 otzer/data/export/
+
+# Fetch captures and checkpoints (never committed); see each project's raw/README.md
+/*/work/

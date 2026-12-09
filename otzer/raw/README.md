@@ -40,6 +40,39 @@ The site changes over time, so expect differences. For the catalog, the meaningf
 - **Rate:** 1.5 s between requests.
 - **Expected at capture:** 58 speakers, every walk finished (`done: true`), **3,095 classes** in total, and the sum of `results_count` was also 3,095. One line of JSON, about 3.6 MB: `{term_id: {id, name, count, items:{attachment_id:{…}}, order, done}}`.
 
+### `ajax/enum_oz_lang.json`: class metadata per language
+- **Fetch:** `node scripts/pw_enum.js oz_lang` (same script, same gate handling and rate as above).
+- **Expected at capture (2026-12-09):** 3 languages, all `done`: אידיש 1,253, לשון הקודש 1,848, אנגלית 9; **3,110 classes**, no class in two languages. 15 of them are not in `enum_oz_presenter.json` (no speaker term); the build adds those 15. About 156 requests, 6 minutes.
+
+## Fill-in captures in `../work/raw/` (read by `scripts/build_catalog.py`)
+
+These were made on 2026-12-09 to fill the gaps of the first survey. They live in `otzer/work/`, which is gitignored as a whole: `work/raw/` holds the captures, `work/state/` the logs (`<phase>.log`, `requests.log`) and `<phase>.done` markers. Every fetcher resumes from its capture and stops after `--max-minutes` (default 100); re-run it until its log says `DONE`. The Python fetchers share `scripts/netguard.py`: one sequential client per host, and a **stop guard** that backs off 30 s, 60 s, 120 s, 240 s, 480 s on HTTP 429, 403, 5xx, a bot-gate/Cloudflare page or 3 network errors in a row, and aborts on the sixth. The Playwright fetchers do the same. Run the Python ones as `python3 -I`. Keep the whole site (`otzerhachassidus.com`) at **one fetcher at a time, at most 1 request per second**; Linode is a separate host and can run alongside.
+
+JSONL captures have one line per request, `{"k": key, "status": int, "t": iso-time, "body": …}`; the last line per key wins.
+
+### O1 `work/raw/ajax/parts.json`: the parts of every multi-part class
+- **Fetch:** `node scripts/pw_parts.js` (Playwright; loads `/play/`, then fetches from inside the page like `pw_enum.js`). Classes come from `raw/ajax/enum_oz_presenter.json` and `enum_oz_lang.json` (all with `parts` > 1). `--ids a,b` limits the run; `--probe` prints the raw answers for a few ids.
+- **Request:** `POST /wp-admin/admin-ajax.php`, `action=oz_play_query&parts=<shiur_id>`. One answer holds every part but part 1 (`results`, `order`, `results_count` = parts − 1); `p` is ignored, so there is no paging.
+- **Rate:** 1.5 s between requests. 1,405 classes, 1,409 requests, about 55 minutes. Two transient 502s were retried.
+- **Format:** `{shiur_id: {id, parts, results_count, order:[attachment ids], items:{id: {…}}, pages, done}}`, one line.
+- **Expected at capture:** 1,372 classes with exactly `parts` − 1 parts; 33 (ids 45372–45743) with 0.
+
+### O2 `work/raw/ajax/term_counts.json`: results_count per term
+- **Fetch:** `node scripts/pw_term_counts.js`. Terms: every `oz_presenter`, `oz_lang`, `oz_litwork` and `oz_topic` entry of `data/taxonomy/terms.json`, plus the `oz_subject` IDs found in `enum_oz_presenter.json`.
+- **Request:** `oz_play_query` with `p=1` and `filters[<tax>][]=<id>`; only `results_count` and the first `order` are kept.
+- **Rate:** 1.5 s. **Expected at capture:** 579 terms, 581 requests (one 502 retried), about 25 minutes.
+
+### O3 `work/raw/hidden_media.jsonl`: attachments the REST listing hides
+- **Fetch:** `python3 -I scripts/hidden_media.py`. Reads `raw/rest-media/p*.json` and O1.
+- **Requests:** (1) the `X-WP-Total` header of listing page 1 (if it grew past 10,505, the new pages are re-walked into `work/raw/rest-media/`); (2) for each listing page with fewer than 100 records, `GET /wp-json/wp/v2/media/{id}?_fields=id` for every id in (previous page's max id, this page's max id] that is not listed, until the page's 100 − visible are found: 401 = hidden attachment, 404 = not an attachment; (3) for each 401 id, `GET /?attachment_id={id}` with redirects off, keeping the `Location`.
+- **Rate:** 1 per second. **Expected at capture:** `X-WP-Total` 10,505 (unchanged); 3,218 candidate ids, of which 2,154 were probed: 214 × 401, 1,939 × 404 and 1 × 200 (id 698, public now but not in the listing); 214 redirect probes (119 × 301, 95 × 404). 2,371 requests, about 42 minutes. Page 45's one missing record and page 106's span were not found (page 106 is the last page and holds only 5 records, so it has nothing to find).
+
+### O4 `work/raw/http_head.jsonl`: HTTP size, ETag and Last-Modified of every file
+- **Fetch:** `python3 -I scripts/http_head.py --host linode`, then (after O3, same slow host) `--host web`. Reads `data/catalog/media/`.
+- **Linode** (`us-east-1.linodeobjects.com`, up to 4 requests per second): `HEAD` each file. For the 1,141 files with no WordPress `filesize`, it sends `GET` with `Range: bytes=0-131071` instead and works out the duration in memory (skip the ID3v2 tag, find two consecutive MPEG frame headers, use a Xing/Info or VBRI frame count if there is one, else (size − tag) × 8 / bitrate). When the ID3 tag is bigger than 128 KB (24 files) a second range request starts just after the tag. **No file bytes are written anywhere.** 8,994 requests, about 40 minutes: 7,829 × 200, 1,141 × 206.
+- **Web server** (`otzerhachassidus.com/wp-content/uploads/`, 1 per second): `HEAD` each of the 1,320 files. 1,320 × 200, about 22 minutes.
+- **Format:** `body` holds the response headers `content-length`, `content-range`, `etag`, `last-modified`, `content-type`, `accept-ranges`, `server`; range requests add `probe: {size, length_s, duration_method, id3_bytes, first_frame, bitrate, sample_rate, mpeg, layer}`.
+
 ## Evidence captures (cited by the docs; not used by the build)
 
 | Former path | How to recapture | Expected at capture |
@@ -64,6 +97,6 @@ The site changes over time, so expect differences. For the catalog, the meaningf
 | `site/sitemap.xml` | `curl -sS https://otzerhachassidus.com/sitemap.xml` (Google XML Sitemaps) | 3 sub-sitemaps: misc, post, page |
 | `site/sitemap_index.xml` | `curl -sS https://otzerhachassidus.com/sitemap_index.xml` (Yoast) | 10 sub-sitemaps |
 | `site/sitemaps/<type>.xml` | `curl -sS https://otzerhachassidus.com/<type>-sitemap.xml` for `page`, `post`, `oz_lang`, `oz_litwork`, `oz_presenter`, `oz_subject`, `oz_topic` | page 5 URLs, post 3; the five `oz_*` sitemaps were empty `<urlset>`s, and no sitemap lists classes |
-| `tax/<tax>_<id>.html` | Written and deleted again by `python3 scripts/walk_tax.py <tax,...>`; its results go to `data/taxonomy/term_counts.json` | Never kept |
+| `tax/<tax>_<id>.html` | Written and deleted again by `python3 scripts/walk_tax.py <tax,...>` (superseded by O2 above; it used to write the 13-term `data/taxonomy/term_counts.json`) | Never kept |
 
 `$UA` is the User-Agent given above.

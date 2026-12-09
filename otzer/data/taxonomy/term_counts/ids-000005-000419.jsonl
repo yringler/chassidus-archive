@@ -1,0 +1,200 @@
+{"id":5,"tax":"oz_litwork","name":"תניא","results_count":758,"catalog_count":31}
+{"id":15,"tax":"oz_litwork","name":"פרק א","results_count":7,"catalog_count":7}
+{"id":24,"tax":"oz_litwork","name":"בשלח","results_count":10,"catalog_count":10}
+{"id":25,"tax":"oz_topic","name":"יתרו","results_count":35,"catalog_count":35}
+{"id":26,"tax":"oz_topic","name":"משפטים","results_count":28,"catalog_count":28}
+{"id":27,"tax":"oz_litwork","name":"תרומה","results_count":5,"catalog_count":5}
+{"id":30,"tax":"oz_topic","name":"ויקהל","results_count":14,"catalog_count":14}
+{"id":31,"tax":"oz_litwork","name":"צו","results_count":25,"catalog_count":25}
+{"id":32,"tax":"oz_litwork","name":"שמיני","results_count":3,"catalog_count":3}
+{"id":34,"tax":"oz_litwork","name":"קדושים","results_count":3,"catalog_count":3}
+{"id":35,"tax":"oz_litwork","name":"אמור","results_count":11,"catalog_count":11}
+{"id":36,"tax":"oz_litwork","name":"בחקותי","results_count":7,"catalog_count":7}
+{"id":37,"tax":"oz_litwork","name":"במדבר","results_count":10,"catalog_count":10}
+{"id":38,"tax":"oz_litwork","name":"נשא","results_count":7,"catalog_count":7}
+{"id":39,"tax":"oz_litwork","name":"בהעלותך","results_count":8,"catalog_count":8}
+{"id":40,"tax":"oz_litwork","name":"שלח","results_count":4,"catalog_count":4}
+{"id":42,"tax":"oz_litwork","name":"חוקת","results_count":5,"catalog_count":5}
+{"id":43,"tax":"oz_litwork","name":"בלק","results_count":5,"catalog_count":5}
+{"id":44,"tax":"oz_topic","name":"פינחס","results_count":10,"catalog_count":10}
+{"id":45,"tax":"oz_litwork","name":"מסעי","results_count":2,"catalog_count":2}
+{"id":46,"tax":"oz_litwork","name":"דברים","results_count":5,"catalog_count":5}
+{"id":47,"tax":"oz_litwork","name":"ואתחנן","results_count":12,"catalog_count":12}
+{"id":49,"tax":"oz_litwork","name":"עקב","results_count":3,"catalog_count":3}
+{"id":50,"tax":"oz_litwork","name":"ראה","results_count":9,"catalog_count":9}
+{"id":51,"tax":"oz_litwork","name":"כי תצא","results_count":3,"catalog_count":3}
+{"id":52,"tax":"oz_topic","name":"כי תבוא","results_count":18,"catalog_count":18}
+{"id":60,"tax":"oz_litwork","name":"וישב","results_count":8,"catalog_count":8}
+{"id":61,"tax":"oz_topic","name":"ויגש","results_count":30,"catalog_count":30}
+{"id":62,"tax":"oz_litwork","name":"וישלח","results_count":9,"catalog_count":9}
+{"id":63,"tax":"oz_litwork","name":"דרך מצותיך","results_count":60,"catalog_count":17}
+{"id":74,"tax":"oz_litwork","name":"פרק ב","results_count":19,"catalog_count":19}
+{"id":75,"tax":"oz_litwork","name":"פרק ג","results_count":19,"catalog_count":19}
+{"id":76,"tax":"oz_litwork","name":"פרק ד","results_count":19,"catalog_count":19}
+{"id":77,"tax":"oz_litwork","name":"פרק ה","results_count":17,"catalog_count":17}
+{"id":78,"tax":"oz_litwork","name":"פרק ו","results_count":14,"catalog_count":14}
+{"id":79,"tax":"oz_litwork","name":"פרק ז","results_count":14,"catalog_count":14}
+{"id":80,"tax":"oz_litwork","name":"פרק ח","results_count":14,"catalog_count":14}
+{"id":81,"tax":"oz_litwork","name":"פרק ט","results_count":13,"catalog_count":13}
+{"id":82,"tax":"oz_litwork","name":"פרק י'","results_count":5,"catalog_count":5}
+{"id":133,"tax":"oz_litwork","name":"דף השער","results_count":12,"catalog_count":12}
+{"id":136,"tax":"oz_litwork","name":"לקוטי אמרים","results_count":506,"catalog_count":18}
+{"id":137,"tax":"oz_litwork","name":"שער היחוד והאמונה","results_count":87,"catalog_count":2}
+{"id":138,"tax":"oz_litwork","name":"חינוך קטן","results_count":5,"catalog_count":5}
+{"id":157,"tax":"oz_litwork","name":"ספר המאמרים תרס\"ה","results_count":13,"catalog_count":13}
+{"id":159,"tax":"oz_litwork","name":"קונטרס ענינה של תורת החסידות","results_count":3,"catalog_count":3}
+{"id":160,"tax":"oz_litwork","name":"ספר המאמרים תרמ\"ג","results_count":8,"catalog_count":8}
+{"id":162,"tax":"oz_litwork","name":"ספר המאמרים תש\"ג","results_count":11,"catalog_count":11}
+{"id":163,"tax":"oz_litwork","name":"ספר המאמרים ת\"ש","results_count":25,"catalog_count":25}
+{"id":164,"tax":"oz_litwork","name":"ספר המאמרים תש\"י","results_count":22,"catalog_count":22}
+{"id":165,"tax":"oz_litwork","name":"ספר המאמרים תרפ\"ה","results_count":1,"catalog_count":1}
+{"id":166,"tax":"oz_litwork","name":"ספר המאמרים תש\"א","results_count":10,"catalog_count":10}
+{"id":167,"tax":"oz_litwork","name":"ספר המאמרים תרפ\"ז","results_count":1,"catalog_count":1}
+{"id":168,"tax":"oz_litwork","name":"ספר המאמרים תש\"ט","results_count":43,"catalog_count":43}
+{"id":170,"tax":"oz_litwork","name":"ספר המאמרים תש\"ו","results_count":1,"catalog_count":1}
+{"id":171,"tax":"oz_litwork","name":"ספר המאמרים תרנ\"ד","results_count":1,"catalog_count":1}
+{"id":172,"tax":"oz_litwork","name":"ספר המאמרים תרנ\"ה","results_count":14,"catalog_count":14}
+{"id":173,"tax":"oz_litwork","name":"ספר המאמרים תרפ\"ו","results_count":1,"catalog_count":1}
+{"id":175,"tax":"oz_litwork","name":"ספר המאמרים תש\"ח","results_count":3,"catalog_count":3}
+{"id":176,"tax":"oz_litwork","name":"ספר המאמרים תרס\"ב","results_count":5,"catalog_count":5}
+{"id":179,"tax":"oz_litwork","name":"ספר המאמרים תרנ\"ט","results_count":20,"catalog_count":20}
+{"id":218,"tax":"oz_topic","name":"קורח","results_count":20,"catalog_count":20}
+{"id":264,"tax":"oz_litwork","name":"תורה אור","results_count":237,"catalog_count":12}
+{"id":265,"tax":"oz_litwork","name":"ויגש","results_count":8,"catalog_count":8}
+{"id":267,"tax":"oz_litwork","name":"ספרי אדמו\"ר הזקן","results_count":1229,"catalog_count":37}
+{"id":268,"tax":"oz_litwork","name":"ויקהל","results_count":5,"catalog_count":5}
+{"id":271,"tax":"oz_litwork","name":"תצוה","results_count":7,"catalog_count":7}
+{"id":274,"tax":"oz_litwork","name":"משפטים","results_count":10,"catalog_count":10}
+{"id":275,"tax":"oz_litwork","name":"יתרו","results_count":10,"catalog_count":10}
+{"id":276,"tax":"oz_litwork","name":"שמות","results_count":12,"catalog_count":12}
+{"id":277,"tax":"oz_litwork","name":"בראשית","results_count":4,"catalog_count":4}
+{"id":280,"tax":"oz_litwork","name":"ספרי אדמו\"ר האמצעי","results_count":26,"catalog_count":1}
+{"id":282,"tax":"oz_topic","name":"פרשיות השבוע","results_count":945,"catalog_count":57}
+{"id":283,"tax":"oz_litwork","name":"פרק א","results_count":23,"catalog_count":23}
+{"id":287,"tax":"oz_litwork","name":"פרק טו","results_count":10,"catalog_count":10}
+{"id":288,"tax":"oz_litwork","name":"פרק טז","results_count":10,"catalog_count":10}
+{"id":289,"tax":"oz_litwork","name":"פרק יז","results_count":10,"catalog_count":10}
+{"id":290,"tax":"oz_litwork","name":"פרק יח","results_count":12,"catalog_count":12}
+{"id":291,"tax":"oz_litwork","name":"פרק יט","results_count":10,"catalog_count":10}
+{"id":292,"tax":"oz_litwork","name":"ליקוטי תורה","results_count":204,"catalog_count":8}
+{"id":293,"tax":"oz_litwork","name":"ספרי אדמו\"ר הצמח צדק","results_count":73,"catalog_count":15}
+{"id":294,"tax":"oz_topic","name":"מועדים וזמנים","results_count":958,"catalog_count":20}
+{"id":295,"tax":"oz_topic","name":"ספירת העומר","results_count":13,"catalog_count":13}
+{"id":296,"tax":"oz_litwork","name":"מגילת אסתר","results_count":30,"catalog_count":30}
+{"id":297,"tax":"oz_topic","name":"פקודי","results_count":14,"catalog_count":14}
+{"id":298,"tax":"oz_litwork","name":"שיר השירים","results_count":6,"catalog_count":6}
+{"id":300,"tax":"oz_litwork","name":"ספר המאמרים עת\"ר","results_count":17,"catalog_count":17}
+{"id":302,"tax":"oz_litwork","name":"הקדמת המלקט","results_count":10,"catalog_count":10}
+{"id":303,"tax":"oz_litwork","name":"פרק יא","results_count":13,"catalog_count":13}
+{"id":304,"tax":"oz_litwork","name":"פרק יב","results_count":13,"catalog_count":13}
+{"id":305,"tax":"oz_litwork","name":"פרק יג","results_count":11,"catalog_count":11}
+{"id":306,"tax":"oz_litwork","name":"ספרי אדמו\"ר מהרש\"ב","results_count":314,"catalog_count":5}
+{"id":307,"tax":"oz_litwork","name":"פרק י","results_count":14,"catalog_count":14}
+{"id":308,"tax":"oz_litwork","name":"פרק יד","results_count":10,"catalog_count":10}
+{"id":309,"tax":"oz_litwork","name":"פרק כ","results_count":11,"catalog_count":11}
+{"id":310,"tax":"oz_litwork","name":"פרק כא","results_count":11,"catalog_count":11}
+{"id":311,"tax":"oz_litwork","name":"פרק כב","results_count":10,"catalog_count":10}
+{"id":312,"tax":"oz_litwork","name":"פרק כג","results_count":11,"catalog_count":11}
+{"id":313,"tax":"oz_litwork","name":"פרק כד","results_count":9,"catalog_count":9}
+{"id":314,"tax":"oz_litwork","name":"פרק כה","results_count":8,"catalog_count":8}
+{"id":315,"tax":"oz_litwork","name":"פרק כו","results_count":9,"catalog_count":9}
+{"id":316,"tax":"oz_litwork","name":"פרק כז","results_count":8,"catalog_count":8}
+{"id":317,"tax":"oz_litwork","name":"פרק כח","results_count":10,"catalog_count":10}
+{"id":318,"tax":"oz_litwork","name":"פרק כט","results_count":9,"catalog_count":9}
+{"id":319,"tax":"oz_litwork","name":"פרק ל","results_count":10,"catalog_count":10}
+{"id":320,"tax":"oz_litwork","name":"פרק לא","results_count":9,"catalog_count":9}
+{"id":321,"tax":"oz_litwork","name":"פרק לב","results_count":12,"catalog_count":12}
+{"id":322,"tax":"oz_litwork","name":"פרק לג","results_count":11,"catalog_count":11}
+{"id":323,"tax":"oz_litwork","name":"פרק לד","results_count":8,"catalog_count":8}
+{"id":324,"tax":"oz_litwork","name":"פרק לה","results_count":16,"catalog_count":16}
+{"id":325,"tax":"oz_litwork","name":"פרק לו","results_count":14,"catalog_count":14}
+{"id":326,"tax":"oz_litwork","name":"פרק לז","results_count":16,"catalog_count":16}
+{"id":327,"tax":"oz_litwork","name":"פרק לח","results_count":8,"catalog_count":8}
+{"id":328,"tax":"oz_litwork","name":"פרק לט","results_count":9,"catalog_count":9}
+{"id":329,"tax":"oz_litwork","name":"פרק מ","results_count":8,"catalog_count":8}
+{"id":330,"tax":"oz_litwork","name":"פרק מא","results_count":19,"catalog_count":19}
+{"id":331,"tax":"oz_litwork","name":"פרק מב","results_count":10,"catalog_count":10}
+{"id":332,"tax":"oz_litwork","name":"פרק מג","results_count":10,"catalog_count":10}
+{"id":333,"tax":"oz_litwork","name":"פרק מד","results_count":9,"catalog_count":9}
+{"id":334,"tax":"oz_litwork","name":"פרק מה","results_count":8,"catalog_count":8}
+{"id":335,"tax":"oz_litwork","name":"פרק מו","results_count":9,"catalog_count":9}
+{"id":336,"tax":"oz_litwork","name":"פרק מז","results_count":12,"catalog_count":12}
+{"id":337,"tax":"oz_litwork","name":"פרק מח","results_count":8,"catalog_count":8}
+{"id":338,"tax":"oz_litwork","name":"פרק מט","results_count":9,"catalog_count":9}
+{"id":339,"tax":"oz_litwork","name":"פרק נ","results_count":9,"catalog_count":9}
+{"id":340,"tax":"oz_litwork","name":"פרק נא","results_count":9,"catalog_count":9}
+{"id":341,"tax":"oz_litwork","name":"פרק נב","results_count":7,"catalog_count":7}
+{"id":342,"tax":"oz_litwork","name":"פרק נג","results_count":7,"catalog_count":7}
+{"id":343,"tax":"oz_litwork","name":"אגרת התשובה","results_count":46,"catalog_count":2}
+{"id":344,"tax":"oz_litwork","name":"פרק ב","results_count":4,"catalog_count":4}
+{"id":345,"tax":"oz_litwork","name":"פרק ג","results_count":4,"catalog_count":4}
+{"id":346,"tax":"oz_litwork","name":"פרק ד","results_count":5,"catalog_count":5}
+{"id":347,"tax":"oz_litwork","name":"פרק ה","results_count":5,"catalog_count":5}
+{"id":348,"tax":"oz_litwork","name":"פרק ו","results_count":4,"catalog_count":4}
+{"id":349,"tax":"oz_litwork","name":"פרק ז","results_count":4,"catalog_count":4}
+{"id":350,"tax":"oz_litwork","name":"פרק ח","results_count":3,"catalog_count":3}
+{"id":351,"tax":"oz_litwork","name":"פרק ט","results_count":3,"catalog_count":3}
+{"id":352,"tax":"oz_litwork","name":"פרק י","results_count":3,"catalog_count":3}
+{"id":353,"tax":"oz_litwork","name":"פרק יא","results_count":3,"catalog_count":3}
+{"id":354,"tax":"oz_litwork","name":"פרק יב","results_count":3,"catalog_count":3}
+{"id":355,"tax":"oz_subject","name":"תורה אור ולקוטי תורה","results_count":438,"catalog_count":438}
+{"id":356,"tax":"oz_subject","name":"מאמרים","results_count":980,"catalog_count":980}
+{"id":357,"tax":"oz_subject","name":"פרשה ומועדים","results_count":453,"catalog_count":453}
+{"id":358,"tax":"oz_subject","name":"דרשות והרצאות","results_count":24,"catalog_count":24}
+{"id":359,"tax":"oz_litwork","name":"מצות מחיית עמלק","results_count":5,"catalog_count":5}
+{"id":360,"tax":"oz_litwork","name":"ספר המאמרים תרנ\"ז","results_count":6,"catalog_count":6}
+{"id":364,"tax":"oz_litwork","name":"מצות פרי' ורבי'","results_count":1,"catalog_count":1}
+{"id":366,"tax":"oz_litwork","name":"מצות אחדות השם","results_count":6,"catalog_count":6}
+{"id":367,"tax":"oz_litwork","name":"מצות יעוד ופדיון אמה העבריה","results_count":2,"catalog_count":2}
+{"id":368,"tax":"oz_litwork","name":"מצות ציצית","results_count":3,"catalog_count":3}
+{"id":369,"tax":"oz_litwork","name":"ספרי אדמו\"ר זי\"ע","results_count":660,"catalog_count":221}
+{"id":370,"tax":"oz_litwork","name":"מצות תגלחת מצורע","results_count":3,"catalog_count":3}
+{"id":371,"tax":"oz_litwork","name":"ספר המאמרים מלוקט","results_count":347,"catalog_count":51}
+{"id":372,"tax":"oz_litwork","name":"חלק א'","results_count":30,"catalog_count":30}
+{"id":373,"tax":"oz_litwork","name":"חלק ב'","results_count":44,"catalog_count":44}
+{"id":374,"tax":"oz_litwork","name":"חלק ג'","results_count":70,"catalog_count":70}
+{"id":375,"tax":"oz_litwork","name":"חלק ד'","results_count":99,"catalog_count":99}
+{"id":376,"tax":"oz_litwork","name":"חלק ה'","results_count":73,"catalog_count":73}
+{"id":377,"tax":"oz_litwork","name":"מצות מינוי מלך","results_count":3,"catalog_count":3}
+{"id":378,"tax":"oz_litwork","name":"מצות מילה","results_count":1,"catalog_count":1}
+{"id":379,"tax":"oz_litwork","name":"מצות דין עבד עברי","results_count":1,"catalog_count":1}
+{"id":380,"tax":"oz_litwork","name":"מצות השבתת שאור ואכילת מצה","results_count":4,"catalog_count":4}
+{"id":381,"tax":"oz_litwork","name":"מצות אהבת ישראל","results_count":3,"catalog_count":3}
+{"id":382,"tax":"oz_litwork","name":"מצות האמנת אלקות","results_count":1,"catalog_count":1}
+{"id":383,"tax":"oz_litwork","name":"אגרת הקודש","results_count":97,"catalog_count":0}
+{"id":384,"tax":"oz_litwork","name":"סימן א","results_count":3,"catalog_count":3}
+{"id":385,"tax":"oz_litwork","name":"סימן ב","results_count":3,"catalog_count":3}
+{"id":386,"tax":"oz_litwork","name":"סימן ג","results_count":3,"catalog_count":3}
+{"id":387,"tax":"oz_litwork","name":"סימן ד","results_count":4,"catalog_count":4}
+{"id":388,"tax":"oz_litwork","name":"סימן ה","results_count":3,"catalog_count":3}
+{"id":389,"tax":"oz_litwork","name":"סימן ו","results_count":3,"catalog_count":3}
+{"id":390,"tax":"oz_litwork","name":"סימן ז","results_count":3,"catalog_count":3}
+{"id":391,"tax":"oz_litwork","name":"סימן ח","results_count":3,"catalog_count":3}
+{"id":392,"tax":"oz_litwork","name":"סימן ט","results_count":3,"catalog_count":3}
+{"id":393,"tax":"oz_litwork","name":"סימן י","results_count":3,"catalog_count":3}
+{"id":394,"tax":"oz_litwork","name":"סימן יא","results_count":3,"catalog_count":3}
+{"id":395,"tax":"oz_litwork","name":"סימן יב","results_count":3,"catalog_count":3}
+{"id":396,"tax":"oz_litwork","name":"סימן יג","results_count":3,"catalog_count":3}
+{"id":397,"tax":"oz_litwork","name":"סימן יד","results_count":3,"catalog_count":3}
+{"id":398,"tax":"oz_litwork","name":"סימן טו","results_count":3,"catalog_count":3}
+{"id":399,"tax":"oz_litwork","name":"סימן טז","results_count":3,"catalog_count":3}
+{"id":400,"tax":"oz_litwork","name":"סימן יז","results_count":3,"catalog_count":3}
+{"id":401,"tax":"oz_litwork","name":"סימן יח","results_count":2,"catalog_count":2}
+{"id":402,"tax":"oz_litwork","name":"סימן יט","results_count":3,"catalog_count":3}
+{"id":403,"tax":"oz_litwork","name":"סימן כ","results_count":4,"catalog_count":4}
+{"id":404,"tax":"oz_litwork","name":"סימן כא","results_count":3,"catalog_count":3}
+{"id":405,"tax":"oz_litwork","name":"סימן כב","results_count":3,"catalog_count":3}
+{"id":406,"tax":"oz_litwork","name":"סימן כג","results_count":3,"catalog_count":3}
+{"id":407,"tax":"oz_litwork","name":"סימן כד","results_count":3,"catalog_count":3}
+{"id":408,"tax":"oz_litwork","name":"סימן כה","results_count":5,"catalog_count":5}
+{"id":409,"tax":"oz_litwork","name":"סימן כו","results_count":3,"catalog_count":3}
+{"id":410,"tax":"oz_litwork","name":"סימן כז","results_count":6,"catalog_count":6}
+{"id":411,"tax":"oz_litwork","name":"סימן כח","results_count":3,"catalog_count":3}
+{"id":412,"tax":"oz_litwork","name":"סימן כט","results_count":3,"catalog_count":3}
+{"id":413,"tax":"oz_litwork","name":"סימן ל","results_count":2,"catalog_count":2}
+{"id":414,"tax":"oz_litwork","name":"סימן לא","results_count":1,"catalog_count":1}
+{"id":415,"tax":"oz_litwork","name":"סימן לב","results_count":1,"catalog_count":1}
+{"id":416,"tax":"oz_litwork","name":"שורש מצות התפלה","results_count":3,"catalog_count":3}
+{"id":417,"tax":"oz_litwork","name":"קונטרס אחרון","results_count":20,"catalog_count":20}
+{"id":418,"tax":"oz_litwork","name":"קונטרס העבודה","results_count":23,"catalog_count":0}
+{"id":419,"tax":"oz_litwork","name":"ספרי אדמו\"ר מהריי\"ץ","results_count":188,"catalog_count":89}

@@ -7,10 +7,12 @@ These are the processed outputs. The two big catalogs are stored as sharded JSON
 ```
 data/catalog/media/manifest.json            one row per WordPress attachment (10,290 rows, 52 shards), key id
 data/catalog/media/ids-000180-001276.jsonl  ...
-data/catalog/shiurim/manifest.json          one row per class (3,095 rows, 16 shards), key shiur_id
+data/catalog/shiurim/manifest.json          one row per class (3,110 rows, 16 shards), key shiur_id
 data/catalog/shiurim/by_presenter.json      speaker -> {count, shiur_ids}
 data/catalog/shiurim/ids-000218-002919.jsonl ...
+data/catalog/hidden_media/manifest.json     attachments the REST listing leaves out (215 rows, 2 shards), key id
 data/catalog/by_presenter.csv               per-speaker totals (UTF-8 with BOM)
+data/taxonomy/term_counts/manifest.json     the site's result count per taxonomy term (579 rows, 3 shards), key id
 data/export/                                gitignored; full CSVs from scripts/export_csv.py
 ```
 
@@ -61,10 +63,12 @@ rows = [r for p in sorted(d.glob('ids-*.jsonl')) for r in map(json.loads, open(p
 import sys; sys.path.insert(0, 'scripts')
 from shards import read_shards
 media = read_shards('data/catalog/media')      # 10,290 dicts
-shiurim = read_shards('data/catalog/shiurim')  # 3,095 dicts
+shiurim = read_shards('data/catalog/shiurim')  # 3,110 dicts
 ```
 
-## catalog/shiurim/ — one row per class (3,095 rows)
+## catalog/shiurim/ — one row per class (3,110 rows)
+3,095 classes come from the walk by speaker (`oz_presenter`) and 15 more from the walk by language (`oz_lang`): those 15 have no speaker term, so their `presenter` is `""`. See ../docs/migration-notes.md.
+
 | Column | Meaning |
 |---|---|
 | `shiur_id` | WordPress attachment ID of part 1. This is the class's ID |
@@ -79,6 +83,10 @@ shiurim = read_shards('data/catalog/shiurim')  # 3,095 dicts
 | `courtesy`, `courtesy_url` | Third-party source credit, if there is one |
 | `pdf` | URL of the companion PDF, if there is one |
 | `first_part_url` | Audio URL of part 1 |
+| `presenter_ids`, `lang_ids`, `subject_ids`, `litwork_ids`, `topic_ids` | Term IDs of the class, ascending; they join to `taxonomy/terms.json` and `taxonomy/term_counts/`. `[]` when there is none |
+| `date`, `modified` | Upload and modified timestamps of the head attachment (part 1), site-local time |
+| `parts_source` | Where `part_ids` comes from: `parts_api` (the site's own parts list, 1,372 classes), `single` (one part, 1,705), `heuristic` (the API answered with no parts, 33; see ../docs/migration-notes.md) |
+| `part_ids` | Attachment IDs of all parts, part 1 first. For `parts_api` the rest are in the order the site lists them. For `heuristic`, ID order |
 
 ## catalog/media/ — one row per WordPress attachment (10,290 rows)
 | Column | Meaning |
@@ -97,7 +105,26 @@ shiurim = read_shards('data/catalog/shiurim')  # 3,095 dicts
 | `url` | Direct file URL |
 | `parent_post` | WordPress parent post ID |
 | `author` | WordPress user ID of the uploader |
-| `head_id` | **Heuristic** shiur ID this part belongs to; join it to `shiurim.shiur_id`. Empty for 656 audio files. See ../docs/migration-notes.md |
+| `part_no` | Part number within the class: 1 for the head; for `parts_api`, its position in the site's parts list (2, 3, …). Empty otherwise |
+| `head_method` | How `head_id` was set: `parts_api` (the site's parts list), `single` (a one-part class: the row is its own head), `heuristic` (ID order and filename/title stem, only where the API gave nothing), `none` |
+| `size_http` | Bytes from HTTP: `Content-Length` of a HEAD, or the total in `Content-Range` for the 1,141 files fetched with a range request. Equals `filesize` wherever both exist |
+| `etag` | HTTP `ETag` without quotes. Linode only; the web server sends none |
+| `md5` | `etag` when it is 32 hex digits (a single-part upload, so it is the file's MD5 as asserted by the server); empty for multipart ETags (`…-N`) |
+| `last_modified` | HTTP `Last-Modified` |
+| `length_s_probe`, `duration_method` | Only for the 1,141 Linode files with no WordPress metadata: seconds worked out from the first 128 KB of the MP3, and how (`cbr_est`: (size − ID3 tag) × 8 / bitrate of the first frame; `xing`/`vbri` would be a frame count, but none of these files has one) |
+| `head_id` | Shiur ID this part belongs to; join it to `shiurim.shiur_id`. Kept as the last column. Empty for 175 audio files. See ../docs/migration-notes.md |
+
+## catalog/hidden_media/ — attachments the REST listing leaves out (215 rows)
+`X-WP-Total` says 10,505 attachments, but the listing returns 10,290. Each short listing page was probed id by id with `GET /wp-json/wp/v2/media/{id}`.
+
+| Column | Meaning |
+|---|---|
+| `id` | Attachment ID |
+| `rest_status` | `401` (exists, not public: 214) or `200` (public when probed but absent from the listing: 1, id 698) |
+| `shiur_id`, `part_no` | The class it is a part of, if the site's parts lists name it. None do: all `""` |
+| `url` | File URL, from the `Location` of `GET /?attachment_id={id}` (redirects off); `""` when that answered 404 (95) or 200 |
+| `url_source` | `attachment_redirect` or `""` |
+| `page` | The REST listing page whose ID span it fills |
 
 ## catalog/shiurim/by_presenter.json
 - Shape: `{presenter: {"count": n, "shiur_ids": [...]}}`, with speakers ordered by class count (most first) and IDs ascending.
@@ -119,10 +146,16 @@ UTF-8 with a BOM. `build_catalog.py` writes it. Audio and video files with no sp
 - `id` is the term ID used in `filters[<tax>][]=`.
 - The slug is the last path segment of `url`, percent-encoded.
 
-## taxonomy/term_counts.json
-- Shape: `{"<tax>:<id>": {tax, id, name, results_count, first_ids, first_items}}`.
-- It holds only 13 terms: the 3 languages and 10 speakers.
-- The data comes from the server-rendered `browseFilter`.
+## taxonomy/term_counts/ — one row per term (579 rows)
+Every term of `oz_presenter` (58), `oz_lang` (3), `oz_litwork` (369) and `oz_topic` (140) in `terms.json`, plus the 9 `oz_subject` IDs that occur on classes. Term IDs are unique across taxonomies. This replaced the 13-term `term_counts.json`.
+
+| Column | Meaning |
+|---|---|
+| `id` | Term ID |
+| `tax` | Taxonomy |
+| `name` | Term name |
+| `results_count` | Classes the site's own query reports for the term (`oz_play_query`, page 1) |
+| `catalog_count` | Classes in `catalog/shiurim/` that carry the term ID. Equal for 541 terms; the 38 exceptions are parent terms (see ../docs/catalog-summary.md) |
 
 ## hosting/head_sample.json
 - 36 HEAD-request results on sampled media files.

@@ -54,7 +54,7 @@ Every term archive URL **302-redirects** to `/play/?filter[<tax>][]=<slug>`. To 
 ## IDs and parts
 - **A shiur ID is the WordPress attachment ID of part 1.**
 - Parts 2..N are the attachments that follow it. Their filenames usually end `-2.mp3`, `-3.mp3`, and so on.
-- No explicit field links a part to its class. `data/catalog/media.*` holds a best-effort `head_id`; see [migration-notes.md](migration-notes.md).
+- No field on an attachment links it to its class. The site's parts query (`oz_play_query` with `parts=<shiur_id>`) lists them, and `data/catalog/media/` carries the result as `head_id` and `part_no` (`head_method` says where each came from); see [migration-notes.md](migration-notes.md).
 
 ## WordPress REST API
 - `GET /wp-json/wp/v2/media?per_page=100&page=N` is public. It returns 106 pages with `X-WP-Total: 10505`. Each page takes about 10–20 s.
