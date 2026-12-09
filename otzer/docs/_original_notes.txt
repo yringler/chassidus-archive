@@ -1,0 +1,10 @@
+otzerhachassidus.com recon notes (2026-12-09)
+Enumeration recipes:
+1) All files (attachments): GET https://otzerhachassidus.com/wp-json/wp/v2/media?per_page=100&page=N&orderby=id&order=asc&_fields=id,date,title,mime_type,media_details,source_url,post
+   X-WP-Total=10505, 106 pages; 10290 returned (some pages short: attachments hidden by parent permissions). Slow (~10-20 s/page).
+2) Shiur metadata (speaker/lang/subject/book/topic/parts/pdf): POST /wp-admin/admin-ajax.php action=oz_play_query&p=N&filters[oz_presenter][]=<term_id>
+   20 results/page, JSON {results:{id:{...}},order:[ids],results_count}. Behind a JS cookie gate ("Checking your browser"); works from a real browser (Playwright, scripts/pw_enum.js).
+   Parts of a multi-part shiur: same action with parts=<head_id> (not walked); parts are the following attachment IDs with filename suffix -2,-3...
+3) Server-rendered first page (no gate): GET /play/?filter[oz_presenter][]=<slug> -> inline "var browseFilter = {...}" JSON (first 20 + results_count).
+4) Term lists (ids, names, slugs): parsed from /play/ filter accordion -> raw/filters.json (oz_litwork 369, oz_presenter 58, oz_topic 140, oz_lang 3).
+Shiur ID == attachment ID of part 1.
