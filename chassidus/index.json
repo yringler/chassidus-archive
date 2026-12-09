@@ -256,27 +256,11 @@
     },
     {
       "path": "raw/README.md",
-      "about": "Index of raw data files"
+      "about": "How to recapture each former raw capture (json-cdn samples, ID probes, network log, screenshots, SPA shell): URL, script, rate, expected counts, quirks. Captures are not committed"
     },
     {
-      "path": "raw/samples/json-cdn/",
-      "about": "Real JSON responses; path mirrors https://json.heichalapp.com/<path>"
-    },
-    {
-      "path": "raw/probes/item-id-random-sample.json",
-      "about": "150 random item-ID probes used for size estimates"
-    },
-    {
-      "path": "raw/network-log/network-log.json",
-      "about": "Playwright network capture of a browsing session (458 entries)"
-    },
-    {
-      "path": "raw/screenshots/",
-      "about": "Page screenshots plus extracted text"
-    },
-    {
-      "path": "raw/site/chassidus-content.com-index.html",
-      "about": "SPA shell HTML"
+      "path": "raw/SHA256SUMS",
+      "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-09 captures, for comparing a recapture"
     },
     {
       "path": "scripts/audit/README.md",

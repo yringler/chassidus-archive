@@ -1,6 +1,6 @@
 # Media files
 
-The source data is `data/catalog/media.csv` (one row per WordPress attachment) and `data/hosting/head_sample.json`.
+The source data is the media catalog in `data/catalog/media/` (one row per WordPress attachment) and `data/hosting/head_sample.json`.
 
 ## Where the files are [V]
 | Host | Files | What |

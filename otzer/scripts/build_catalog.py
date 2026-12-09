@@ -1,8 +1,15 @@
-import json,glob,csv,html,re,collections,urllib.parse,os
+import json,glob,html,re,collections,urllib.parse,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from shards import write_shards,write_small_json
 base=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')+'/'
+# Inputs are the gitignored captures in raw/ (see raw/README.md for how to recapture them).
+def load(f):
+    with open(f,encoding='utf-8') as fh: return json.load(fh)
+pages=sorted(glob.glob(base+'raw/rest-media/p*.json'),key=lambda s:int(re.findall(r'p(\d+)',s)[-1]))
+if not pages: sys.exit('no raw/rest-media/p*.json: run scripts/walk_media.sh first (see raw/README.md)')
 media=[]
-for f in sorted(glob.glob(base+'raw/rest-media/p*.json'),key=lambda s:int(re.findall(r'p(\d+)',s)[-1])):
-    media+=json.load(open(f))
+for f in pages:
+    media+=load(f)
 seen=set();M=[]
 for x in media:
     if x['id'] in seen: continue
@@ -10,10 +17,11 @@ for x in media:
 # enumeration (shiur metadata keyed by attachment id)
 E={}
 ef=base+'raw/ajax/enum_oz_presenter.json'
-if os.path.exists(ef):
-    for pid,rec in json.load(open(ef)).items():
-        for iid,it in rec['items'].items():
-            E[int(iid)]=it
+if not os.path.exists(ef): sys.exit('no raw/ajax/enum_oz_presenter.json: run scripts/pw_enum.js first (see raw/README.md)')
+enum=load(ef)
+for pid,rec in enum.items():
+    for iid,it in rec['items'].items():
+        E[int(iid)]=it
 def names(d):
     return ' | '.join(list(v.values())[0] for v in (d or {}).values()) if isinstance(d,dict) else ''
 def norm_src(s):
@@ -62,14 +70,14 @@ for h in heads:
             for f in ['presenter','lang','litwork','topic','subject','courtesy','pdf']: r[f]=h[f]
             r['head_id']=h['id']; got+=1
             if got>=n-1: break
-json.dump(rows,open(base+'data/catalog/media.json','w'),ensure_ascii=False,indent=0)
-with open(base+'data/catalog/media.csv','w',newline='',encoding='utf-8-sig') as f:
-    w=csv.DictWriter(f,fieldnames=list(rows[0].keys()));w.writeheader();w.writerows(rows)
-print('rows',len(rows))
+rows.sort(key=lambda r:r['id'])
+cat=base+'data/catalog/'
+m=write_shards(cat+'media',rows,'id')
+print('media',m['rows'],'rows',len(m['shards']),'shards')
 
 # shiurim (grouped) catalog from the site's own query API
 sh=[]
-for pid,rec in json.load(open(ef)).items():
+for pid,rec in enum.items():
     for iid,it in rec['items'].items():
         sh.append(dict(shiur_id=int(iid),display_title=it.get('display_title'),presenter=names(it.get('oz_presenter')),lang=names(it.get('oz_lang')),
             subject=names(it.get('oz_subject')),litwork=names(it.get('oz_litwork')),topic=names(it.get('oz_topic')),parts=it.get('parts',1),
@@ -77,7 +85,23 @@ for pid,rec in json.load(open(ef)).items():
             courtesy_url=(it.get('courtesy') or {}).get('url','') if isinstance(it.get('courtesy'),dict) else '',
             pdf=it.get('attachment',''),first_part_url=norm_src(it.get('src'))))
 sh.sort(key=lambda x:x['shiur_id'])
-json.dump(sh,open(base+'data/catalog/shiurim.json','w'),ensure_ascii=False,indent=0)
-with open(base+'data/catalog/shiurim.csv','w',newline='',encoding='utf-8-sig') as f:
-    w=csv.DictWriter(f,fieldnames=list(sh[0].keys()));w.writeheader();w.writerows(sh)
-print('shiurim',len(sh))
+m=write_shards(cat+'shiurim',sh,'shiur_id')
+print('shiurim',m['rows'],'rows',len(m['shards']),'shards')
+
+# shiurim/by_presenter.json: {presenter: {count, shiur_ids}}, most classes first
+bp=collections.defaultdict(list)
+for x in sh: bp[x['presenter']].append(x['shiur_id'])
+write_small_json(cat+'shiurim/by_presenter.json',{p:{'count':len(ids),'shiur_ids':ids} for p,ids in sorted(bp.items(),key=lambda kv:(-len(kv[1]),kv[0]))})
+
+# by_presenter.csv: per-speaker totals over audio/video files (presenter '' -> '(unassigned)'), most files first
+g=collections.Counter(x['presenter'] for x in sh)
+a=collections.Counter();secs=collections.Counter();byt=collections.Counter()
+for x in rows:
+    if not (x['mime'].startswith('audio') or x['mime'].startswith('video')): continue
+    p=x['presenter'] or '(unassigned)';a[p]+=1
+    if x['length_s']!='': secs[p]+=x['length_s']
+    if x['filesize']!='': byt[p]+=x['filesize']
+with open(cat+'by_presenter.csv','w',encoding='utf-8-sig',newline='\n') as f:
+    f.write('presenter,shiurim_groups,audio_files,hours_known,GB_known\n')
+    for p,n in a.most_common():
+        f.write(f'"{p}",{g[p]},{n},{secs[p]/3600:.1f},{byt[p]/1e9:.2f}\n')

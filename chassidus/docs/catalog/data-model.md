@@ -1,6 +1,6 @@
 # Data model
 
-The shapes below are inferred from real responses in [`raw/samples/json-cdn/`](../../raw/samples/json-cdn/). Watch the ID types: **item IDs are numbers, category IDs are strings** (because of composite IDs such as `"8-97"`), and author counts are sometimes strings (`"3431"`).
+The shapes below are inferred from real responses captured on 2026-12-09 (not committed; the links below go to the live endpoints, and [`raw/README.md`](../../raw/README.md#samplesjson-cdn-catalog-endpoint-samples) says how to recapture the samples and what they held). Watch the ID types: **item IDs are numbers, category IDs are strings** (because of composite IDs such as `"8-97"`), and author counts are sometimes strings (`"3431"`).
 
 ## TypeScript types (inferred)
 
@@ -105,5 +105,5 @@ interface CacheVersion { timestamp: string } // ISO date
 
 - Topics have no endpoint. They exist only inside `Item.topics`; collect them while enumerating items.
 - `author.id === 0` means no author.
-- Link items (`linkType != null`) have `filePath`, `fileName` and `duration` set to `null`. Examples: [items/48000.json](../../raw/samples/json-cdn/items/48000.json) (SOUNDTRACK → 47999), [items/49208.json](../../raw/samples/json-cdn/items/49208.json) (CATEGORY → 63616).
+- Link items (`linkType != null`) have `filePath`, `fileName` and `duration` set to `null`. Examples: [items/48000.json](https://json.heichalapp.com/items/48000) (SOUNDTRACK → 47999), [items/49208.json](https://json.heichalapp.com/items/49208) (CATEGORY → 63616).
 - `ItemSummary` on page responses has everything except `topics` and `upcomingSoundtracks`, so the paged lists alone are enough to build audio URLs.

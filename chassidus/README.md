@@ -45,19 +45,15 @@ chassidus/
 │   ├── search-auth-limits.md  ← search, accounts and gating, rate limiting
 │   ├── enumeration.md         ← how to crawl the full catalog (algorithms + curl)
 │   └── open-questions.md      ← unknowns worth verifying
-├── raw/                       ← untouched captures (third-party content)
-│   ├── README.md              ← what each capture is and where it came from
-│   ├── samples/json-cdn/      ← real responses, path mirrors the endpoint (categories/19270/pages/1.json …)
-│   ├── probes/                ← random ID sampling results used for size estimates
-│   ├── network-log/           ← Playwright capture of a browsing session (458 entries)
-│   ├── screenshots/           ← page screenshots + extracted page text
-│   └── site/                  ← the SPA's index.html
+├── raw/                       ← recapture rules only; captures are not committed (gitignored)
+│   ├── README.md              ← how to recapture each former capture: URL, script, rate, expected counts, quirks
+│   └── SHA256SUMS             ← hashes of the 2026-12-09 captures, to compare a recapture against
 └── scripts/
     └── audit/                 ← the throwaway scripts used for the audit (see README there)
 ```
 
 ## Conventions
 
-- Sample files under `raw/samples/json-cdn/` mirror the URL path: `raw/samples/json-cdn/X.json` is `GET https://json.heichalapp.com/X`.
+- Raw captures are not committed. [`raw/README.md`](raw/README.md) says how to recapture each one (URL, script, rate, expected counts), and `raw/SHA256SUMS` holds the hashes of the 2026-12-09 captures for comparison. Recaptured samples go in `raw/samples/json-cdn/X.json` for `GET https://json.heichalapp.com/X`.
 - "Item", "soundtrack", "class" and "shiur" all mean one audio record (`/items/{id}`). The API calls them soundtracks.
 - Numbers marked as estimates come from random sampling; see [size-estimates](docs/catalog/size-estimates.md) before relying on them.

@@ -4,7 +4,8 @@ const fs=require('fs');
 const base=require('path').join(__dirname,'..')+'/';
 const F=JSON.parse(fs.readFileSync(base+'data/taxonomy/terms.json'));
 const tax=process.argv[2]||'oz_presenter';
-const outf=base+'raw/ajax/enum_'+tax+'.json';
+const outf=base+'raw/ajax/enum_'+tax+'.json';  // gitignored working file, read by build_catalog.py
+fs.mkdirSync(base+'raw/ajax',{recursive:true});
 let out=fs.existsSync(outf)?JSON.parse(fs.readFileSync(outf)):{};
 (async()=>{
   const b=await chromium.launch();

@@ -9,7 +9,7 @@ GET https://otzerhachassidus.com/wp-json/wp/v2/media?per_page=100&page=N&orderby
 ```
 - Pages 1..106. Each response has an `X-WP-Total` header (10,505).
 - About 215 attachments never appear, because some pages come back short of 100, likely hidden by parent-post permissions.
-- Script: `scripts/walk_media.sh`, which writes to `raw/rest-media/pN.json`.
+- Script: `scripts/walk_media.sh`, which writes to `raw/rest-media/pN.json` (gitignored; see [raw/README.md](../raw/README.md)).
 
 ## 2. Class metadata: AJAX (bot-gated)
 Send `POST /wp-admin/admin-ajax.php` with these fields:
@@ -25,7 +25,7 @@ Send `POST /wp-admin/admin-ajax.php` with these fields:
 Notes:
 - Each page returns 20 results.
 - A plain curl gets the "Checking your browser…" page. It works from a real browser session.
-- `scripts/pw_enum.js` (Playwright) loads `/play/` and then fires the same requests from inside the page. It walks every speaker until the speaker's `results_count` is reached, and writes to `raw/ajax/enum_oz_presenter.json`.
+- `scripts/pw_enum.js` (Playwright) loads `/play/` and then fires the same requests from inside the page. It walks every speaker until the speaker's `results_count` is reached, and writes to `raw/ajax/enum_oz_presenter.json` (gitignored).
 - Enumerating by speaker fetched everything the site reports per speaker: 3,095 results, and every speaker's walk finished.
 - The three language filters together report 3,110, which is 15 more. Some classes may have no speaker or more than one language; this has not been investigated.
 
@@ -36,7 +36,7 @@ Notes:
 These are parsed from the filter accordion in the `/play/` HTML and saved to `data/taxonomy/terms.json` as `{tax: [{id, name, url}]}`.
 
 ## 5. Building the catalog
-Run `python3 scripts/build_catalog.py`. It joins `raw/rest-media/*.json` with `raw/ajax/enum_oz_presenter.json` and writes `data/catalog/{media,shiurim}.{csv,json}`. The run is deterministic: re-running it on the committed raw data reproduces the committed catalogs byte for byte.
+Run `python3 scripts/build_catalog.py`. It joins `raw/rest-media/p*.json` with `raw/ajax/enum_oz_presenter.json`, which you must recapture first (raw captures are not committed; see [raw/README.md](../raw/README.md)), and writes the JSONL shards in `data/catalog/media/` and `data/catalog/shiurim/`, plus `shiurim/by_presenter.json` and `by_presenter.csv`. The run is deterministic: on the 2026-12-09 captures (hashes in `raw/SHA256SUMS`) it reproduces the committed catalogs byte for byte. Check them with `python3 scripts/shards.py verify data/catalog/media data/catalog/shiurim`, and run `python3 scripts/export_csv.py` for CSV copies.
 
 ## Not done yet
 - The `parts=<id>` expansion for each class, which would replace the `head_id` heuristic.

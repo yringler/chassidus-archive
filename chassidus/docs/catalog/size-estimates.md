@@ -12,4 +12,4 @@ No endpoint publishes totals. These numbers come from random sampling of sequent
 | Total audio duration | ≈ 11,000 hours | 37 random items averaged 27.0 min (median 25.6, range 47 s–68 min) × 25k | Low |
 | Total storage | ≈ 300 GB | 64 kbps ≈ 28.8 MB/hour | Low |
 
-Raw sampling data: [`raw/probes/item-id-random-sample.json`](../../raw/probes/item-id-random-sample.json) (150 random item IDs with status, link type, author, duration). The scripts are in [`scripts/audit/`](../../scripts/audit/) (`probe.js`, `probe2.js` for items, `probec.js` for categories).
+Sampling data: 150 random item IDs in 1–50,500 with status, link type, author and duration; 82 returned 200 (80 with a file, 2 links) and 68 were 404. The file is not committed; [`raw/README.md`](../../raw/README.md#probesitem-id-random-samplejson-random-item-id-sample) says how to rerun it. The scripts are in [`scripts/audit/`](../../scripts/audit/) (`probe.js`, `probe2.js` for items, `probec.js` for categories).

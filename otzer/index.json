@@ -24,13 +24,15 @@
     {"path": "docs/catalog-summary.md", "about": "counts by language, subject, presenter, topic, book; PDFs; courtesy sources"},
     {"path": "docs/migration-notes.md", "about": "rights, easy/hard points, suggested pipeline"},
     {"path": "data/README.md", "about": "column definitions for all data files"},
-    {"path": "data/catalog/shiurim.csv", "about": "one row per shiur (3095); also .json", "key": "shiur_id"},
-    {"path": "data/catalog/media.csv", "about": "one row per attachment (10290): url, size, duration, bitrate, taxonomy, head_id; also .json", "key": "id"},
+    {"path": "data/catalog/shiurim/", "manifest": "data/catalog/shiurim/manifest.json", "format": "jsonl", "rows": 3095, "key": "shiur_id", "shards": 16, "about": "one row per shiur, sharded 200 rows per ids-<min>-<max>.jsonl; CSV via scripts/export_csv.py"},
+    {"path": "data/catalog/shiurim/by_presenter.json", "about": "speaker -> {count, shiur_ids}"},
+    {"path": "data/catalog/media/", "manifest": "data/catalog/media/manifest.json", "format": "jsonl", "rows": 10290, "key": "id", "shards": 52, "about": "one row per attachment: url, size, duration, bitrate, taxonomy, head_id; sharded 200 rows per ids-<min>-<max>.jsonl; CSV via scripts/export_csv.py"},
     {"path": "data/catalog/by_presenter.csv", "about": "per-speaker class/file/hours/GB totals"},
     {"path": "data/taxonomy/terms.json", "about": "all oz_presenter/oz_litwork/oz_topic/oz_lang terms with ids and slugs"},
     {"path": "data/taxonomy/term_counts.json", "about": "result counts + first 20 results for 13 terms"},
     {"path": "data/hosting/head_sample.json", "about": "36 HEAD results on media URLs"},
-    {"path": "raw/README.md", "about": "map of raw API responses and page snapshots"},
+    {"path": "raw/README.md", "about": "how to recapture every former raw capture (REST media pages, oz_play_query enumeration, page snapshots, headers, certs): URL, params, pagination, script, headers/browser, rate, expected counts, quirks. Captures are not committed; raw/ is the gitignored working dir the fetch scripts write and build_catalog.py reads"},
+    {"path": "raw/SHA256SUMS", "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-09 captures, for comparing a recapture"},
     {"path": "scripts/README.md", "about": "what each crawl/build script does and its inputs/outputs"}
   ]
 }

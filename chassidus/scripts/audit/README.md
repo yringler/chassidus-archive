@@ -1,6 +1,6 @@
 # scripts/audit/
 
-The throwaway scripts used for the 2026-12-09 audit, kept for reproducibility. They are quick plain JavaScript/shell, not production code; write new tooling in TypeScript elsewhere in the repo. They need Node 18+ (global `fetch`), and the Playwright ones need `playwright` with Chromium. They write output to the current directory.
+The throwaway scripts used for the 2026-12-09 audit, kept for reproducibility. They are quick plain JavaScript/shell, not production code; write new tooling in TypeScript elsewhere in the repo. They need Node 18+ (global `fetch`), and the Playwright ones need `playwright` with Chromium. They write output to the current directory. To recapture the audit's raw files, run them from inside `chassidus/raw/`, which is gitignored apart from its README and SHA256SUMS; [`../../raw/README.md`](../../raw/README.md) gives the exact commands.
 
 | Script | What it does | Usage |
 |---|---|---|

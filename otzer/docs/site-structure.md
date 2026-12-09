@@ -5,8 +5,8 @@ Everything on this page is **[V]** (verified) unless marked otherwise.
 ## Pages
 | URL | What it is |
 |---|---|
-| `/` | Home page: slider, featured items, list of books and speakers. Snapshot: `raw/site/home.html` |
-| `/play/` | **Main app.** A single-page browser with filter accordions, search, a results table, a playlist and downloads. Snapshot: `raw/site/play.html` |
+| `/` | Home page: slider, featured items, list of books and speakers. Recapture: [raw/README.md](../raw/README.md) |
+| `/play/` | **Main app.** A single-page browser with filter accordions, search, a results table, a playlist and downloads. Recapture: [raw/README.md](../raw/README.md) |
 | `/צור-קשר/` | Contact |
 | `/ברוכים-הבאים-לאתר-אוצר-החסידות/` | About and donate |
 | `/audio-chasidus-shiurim/` | English landing page ("Over 10,000 files") |
@@ -26,7 +26,7 @@ WordPress custom taxonomies attached to audio attachments. All terms are in `dat
 | `oz_lang` | Language: לשון הקודש (764), אידיש (760), English (650) | 3 | `/שפה/<slug>/` |
 | `oz_subject` | Subject: מאמרים, תניא, תו"א/לקו"ת, שיחות, דרך מצותיך… Not offered as a filter in the UI | ? | n/a |
 
-Every term archive URL **302-redirects** to `/play/?filter[<tax>][]=<slug>`. Sample headers: `raw/http-headers/term_archive_redirect.txt`.
+Every term archive URL **302-redirects** to `/play/?filter[<tax>][]=<slug>`. To see the headers, `curl -I` a term archive URL; see [raw/README.md](../raw/README.md).
 
 ## How `/play/` works
 1. **Server-side render.** When the URL has a `filter[...]` query, the HTML embeds `var browseFilter = {data, order, results_count}`. It holds the first 20 results plus the total count. `scripts/parse_bf.py` extracts it.
@@ -37,7 +37,7 @@ Every term archive URL **302-redirects** to `/play/?filter[<tax>][]=<slug>`. Sam
    - `filters[<tax>][]=<term_id>`
    - `s=<free text>`
 
-   It returns JSON `{results:{<id>:{…}}, order:[ids], results_count}`, 20 per page. This endpoint is behind the bot gate (see [hosting.md](hosting.md)). Sample response: `raw/ajax/oz_play_query_sample_response.json`.
+   It returns JSON `{results:{<id>:{…}}, order:[ids], results_count}`, 20 per page. This endpoint is behind the bot gate (see [hosting.md](hosting.md)). To capture a sample response, see [raw/README.md](../raw/README.md).
 3. **Expanding parts.** The same action with `parts=<shiur_id>` returns the parts of a multi-part class. The crawl did not walk this.
 4. **Downloads.** Files on the web server go through `action=oz_dload&ID=<id>`. Files on Linode are fetched directly as a blob.
 
@@ -59,4 +59,4 @@ Every term archive URL **302-redirects** to `/play/?filter[<tax>][]=<slug>`. Sam
 ## WordPress REST API
 - `GET /wp-json/wp/v2/media?per_page=100&page=N` is public. It returns 106 pages with `X-WP-Total: 10505`. Each page takes about 10–20 s.
   - Every item includes `media_details`: `length`, `filesize`, `bitrate`, `sample_rate` and `dataformat`.
-- The class post type and the `oz_*` taxonomies are **not** exposed in REST. Only `media`, `pages` and `posts` are useful. The route index is in `raw/site/wpjson.json`.
+- The class post type and the `oz_*` taxonomies are **not** exposed in REST. Only `media`, `pages` and `posts` are useful. The route index is `GET /wp-json/` (146 routes at capture).
