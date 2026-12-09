@@ -1,0 +1,62 @@
+{
+  "dailyStudies": [
+    {
+      "name": "Tanya",
+      "entityName": "item",
+      "entityId": 15824
+    },
+    {
+      "name": "Geula & Moshiach",
+      "entityName": "item",
+      "entityId": 5593
+    },
+    {
+      "name": "Rambam",
+      "entityName": "category",
+      "entityId": 56322
+    }
+  ],
+  "suggestions": [
+    {
+      "redirectId": 36,
+      "category": {
+        "id": "56076",
+        "title": "Parsha",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    },
+    {
+      "category": {
+        "id": "56077",
+        "title": "Trending",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    },
+    {
+      "category": {
+        "id": "56079",
+        "title": "Stories",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    },
+    {
+      "category": {
+        "id": "56071",
+        "title": "Niggunim",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    }
+  ]
+}

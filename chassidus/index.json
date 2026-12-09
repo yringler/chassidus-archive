@@ -1,0 +1,286 @@
+{
+  "project": "chassidus",
+  "subject": "chassidus.com → chassidus-content.com (Heichal Menachem), Chabad Chassidus audio library (Expo web app, static JSON + MP3 on Cloudflare R2), surveyed 2026-12-09",
+  "entry_doc": "README.md",
+  "facts": {
+    "audited_on": "2026-12-09",
+    "site": {
+      "entry_domain": "https://chassidus.com",
+      "entry_behavior": "301 redirect of every path to https://chassidus-content.com/<path>",
+      "app_domain": "https://chassidus-content.com",
+      "name": "Chassidus – Heichal Menachem",
+      "languages": [
+        "yi",
+        "en",
+        "he"
+      ],
+      "default_language": "yi",
+      "ios_app_id": "id6480479409",
+      "android_package": "com.chassidus.app"
+    },
+    "hosts": {
+      "json_cdn": "https://json.heichalapp.com",
+      "media_cdn": "https://media.heichalapp.com",
+      "image_cdn": "https://images.heichalapp.com",
+      "accounts_api": "https://api.chassidus-content.com"
+    },
+    "library_root_category_ids": {
+      "en": 1,
+      "yi": 96,
+      "he": 378
+    },
+    "page_size": 25,
+    "url_templates": {
+      "cache_version": "https://json.heichalapp.com/cache-version",
+      "config": "https://json.heichalapp.com/config/{lang}",
+      "home_content": "https://json.heichalapp.com/home-content/{lang}",
+      "weekly_categories": "https://json.heichalapp.com/weekly-categories/{lang}",
+      "holiday_categories": "https://json.heichalapp.com/holiday-categories/{lang}",
+      "category": "https://json.heichalapp.com/categories/{categoryId}",
+      "category_page": "https://json.heichalapp.com/categories/{categoryId}/pages/{page}",
+      "item": "https://json.heichalapp.com/items/{itemId}",
+      "authors_index": "https://json.heichalapp.com/authors/{lang}",
+      "author": "https://json.heichalapp.com/authors/{authorId}",
+      "audio": "https://media.heichalapp.com/{filePath}{urlencode(fileName)}.mp3",
+      "author_image": "https://images.heichalapp.com/authors/{authorId}",
+      "section_icon": "https://images.heichalapp.com/categories/{sectionId}.png",
+      "player_deep_link": "https://chassidus-content.com/{lang}/player/{itemId}"
+    },
+    "file_path_rule": "filePath = '{first 2 digits of itemId}/{itemId}/'; fileName must come from the item JSON",
+    "audio_format": {
+      "codec": "MP3 MPEG-1 Layer III",
+      "bitrate_kbps": 64,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "delivery": "progressive, HTTP Range",
+      "signed_urls": false
+    },
+    "item_id_ranges_observed": [
+      [
+        1,
+        26880
+      ],
+      [
+        47100,
+        49220
+      ]
+    ],
+    "estimates": {
+      "item_records": 26000,
+      "audio_files": 25000,
+      "categories": 16500,
+      "speakers": 184,
+      "audio_hours": 11000,
+      "storage_gb": 300
+    },
+    "auth_required_for_catalog": false,
+    "server_side_search": false,
+    "rss_feeds": false,
+    "video": false,
+    "content_refresh": "cache-version timestamp changes about daily around 10:00 UTC",
+    "polite_rate_limit_rps": 2,
+    "usage_terms": "Download agreement: owned by Heichel Menachem, private use only, no republishing or marketing."
+  },
+  "files": [
+    {
+      "path": "docs/overview.md",
+      "about": "Executive summary and architecture",
+      "keywords": [
+        "summary",
+        "what is chassidus.com",
+        "redirect",
+        "heichal menachem",
+        "architecture"
+      ]
+    },
+    {
+      "path": "docs/stack-and-hosting.md",
+      "about": "Tech stack, hosting, CDN, analytics, env vars",
+      "keywords": [
+        "expo",
+        "react native web",
+        "digitalocean",
+        "cloudflare",
+        "r2",
+        "analytics",
+        "logrocket",
+        "bundle",
+        "env"
+      ]
+    },
+    {
+      "path": "docs/api/json-cdn.md",
+      "about": "Catalog JSON API (json.heichalapp.com)",
+      "keywords": [
+        "api",
+        "endpoints",
+        "categories",
+        "items",
+        "authors",
+        "pagination",
+        "cache-version",
+        "config",
+        "home-content",
+        "404"
+      ]
+    },
+    {
+      "path": "docs/api/accounts-api.md",
+      "about": "Accounts API (api.chassidus-content.com)",
+      "keywords": [
+        "auth",
+        "login",
+        "jwt",
+        "saved",
+        "listen later",
+        "nestjs",
+        "user"
+      ]
+    },
+    {
+      "path": "docs/api/web-routes.md",
+      "about": "SPA routes and deep links",
+      "keywords": [
+        "routes",
+        "urls",
+        "deep link",
+        "player",
+        "spa"
+      ]
+    },
+    {
+      "path": "docs/catalog/structure.md",
+      "about": "Catalog hierarchy",
+      "keywords": [
+        "hierarchy",
+        "tree",
+        "root",
+        "language",
+        "leaf",
+        "link items",
+        "author tree",
+        "topics"
+      ]
+    },
+    {
+      "path": "docs/catalog/data-model.md",
+      "about": "Field reference with TypeScript types",
+      "keywords": [
+        "schema",
+        "fields",
+        "types",
+        "typescript",
+        "item",
+        "category",
+        "author",
+        "linkType",
+        "filePath",
+        "fileName"
+      ]
+    },
+    {
+      "path": "docs/catalog/size-estimates.md",
+      "about": "Catalog size estimates and method",
+      "keywords": [
+        "size",
+        "count",
+        "how many",
+        "items",
+        "categories",
+        "speakers",
+        "hours",
+        "storage",
+        "gb"
+      ]
+    },
+    {
+      "path": "docs/media/audio.md",
+      "about": "Audio hosting, URL pattern, format, download policy",
+      "keywords": [
+        "audio",
+        "mp3",
+        "media",
+        "url",
+        "bitrate",
+        "range",
+        "download",
+        "license",
+        "legal"
+      ]
+    },
+    {
+      "path": "docs/media/images-and-other.md",
+      "about": "Images and other content types",
+      "keywords": [
+        "images",
+        "photos",
+        "pdf",
+        "transcripts",
+        "video",
+        "rss"
+      ]
+    },
+    {
+      "path": "docs/search-auth-limits.md",
+      "about": "Search, accounts and rate limits",
+      "keywords": [
+        "search",
+        "rate limit",
+        "bot protection",
+        "cloudflare",
+        "gating"
+      ]
+    },
+    {
+      "path": "docs/enumeration.md",
+      "about": "How to crawl or enumerate the full catalog",
+      "keywords": [
+        "crawl",
+        "enumerate",
+        "scrape",
+        "sync",
+        "all items",
+        "algorithm",
+        "curl"
+      ]
+    },
+    {
+      "path": "docs/open-questions.md",
+      "about": "Unknowns to verify",
+      "keywords": [
+        "unknown",
+        "todo",
+        "open questions",
+        "unverified"
+      ]
+    },
+    {
+      "path": "raw/README.md",
+      "about": "Index of raw data files"
+    },
+    {
+      "path": "raw/samples/json-cdn/",
+      "about": "Real JSON responses; path mirrors https://json.heichalapp.com/<path>"
+    },
+    {
+      "path": "raw/probes/item-id-random-sample.json",
+      "about": "150 random item-ID probes used for size estimates"
+    },
+    {
+      "path": "raw/network-log/network-log.json",
+      "about": "Playwright network capture of a browsing session (458 entries)"
+    },
+    {
+      "path": "raw/screenshots/",
+      "about": "Page screenshots plus extracted text"
+    },
+    {
+      "path": "raw/site/chassidus-content.com-index.html",
+      "about": "SPA shell HTML"
+    },
+    {
+      "path": "scripts/audit/README.md",
+      "about": "Audit scripts (Playwright capture, ID sampling, search check)"
+    }
+  ]
+}

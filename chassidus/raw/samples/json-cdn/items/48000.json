@@ -1,0 +1,241 @@
+{
+  "id": 48000,
+  "title": "לקוטי תורה - ד\"ה וידעת - #1",
+  "filePath": null,
+  "fileName": null,
+  "duration": null,
+  "categories": [
+    {
+      "id": "29149",
+      "title": "שיעורים מיוחדים",
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "63342",
+      "title": "וידעת",
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    }
+  ],
+  "author": {
+    "id": 60,
+    "name": {
+      "en": "Reb Fishel Oster",
+      "he": "ר' פישל אסטער",
+      "yi": "ר' פישל אסטער"
+    },
+    "totalClasses": 550
+  },
+  "topics": [],
+  "hasBookVersion": true,
+  "isDegraded": false,
+  "subtitle": null,
+  "upcomingSoundtracks": {
+    "29149": {
+      "currentTrackPosition": 1,
+      "playlistItemsCount": 5,
+      "playlist": [
+        {
+          "id": 47998,
+          "title": "‮הלכות שבת-מוקצה סימן שי - #2",
+          "filePath": null,
+          "fileName": null,
+          "duration": null,
+          "categories": [
+            {
+              "id": "29149",
+              "title": "שיעורים מיוחדים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "author": {
+            "id": 78,
+            "name": {
+              "en": "Reb Berel Korf",
+              "he": "ר' בערל קארף",
+              "yi": "ר' בערל קארף"
+            }
+          },
+          "topics": [],
+          "hasBookVersion": true,
+          "isDegraded": false,
+          "subtitle": null,
+          "linkType": "SOUNDTRACK",
+          "linkTarget": "47997",
+          "metadata": null,
+          "isAllowDownload": true,
+          "sortOrder": 2
+        },
+        {
+          "id": 47978,
+          "title": "נתת ליראיך - תשי\"א - #2",
+          "filePath": null,
+          "fileName": null,
+          "duration": null,
+          "categories": [
+            {
+              "id": "63338",
+              "title": "‮תורת מנחם ",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "29149",
+              "title": "שיעורים מיוחדים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "author": {
+            "id": 78,
+            "name": {
+              "en": "Reb Berel Korf",
+              "he": "ר' בערל קארף",
+              "yi": "ר' בערל קארף"
+            }
+          },
+          "topics": [],
+          "hasBookVersion": true,
+          "isDegraded": false,
+          "subtitle": null,
+          "linkType": "SOUNDTRACK",
+          "linkTarget": "47975",
+          "metadata": null,
+          "isAllowDownload": true,
+          "sortOrder": 3
+        },
+        {
+          "id": 47973,
+          "title": " #1 - נתת ליראיך - תשי\"א",
+          "filePath": "47/47973/",
+          "fileName": "01-nasata_lyreiecha_5711_page_110_reb_berel_korf_5786_mr492_part_1",
+          "duration": 3096,
+          "categories": [
+            {
+              "id": "63338",
+              "title": "‮תורת מנחם ",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "29149",
+              "title": "שיעורים מיוחדים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "author": {
+            "id": 78,
+            "name": {
+              "en": "Reb Berel Korf",
+              "he": "ר' בערל קארף",
+              "yi": "ר' בערל קארף"
+            }
+          },
+          "topics": [],
+          "hasBookVersion": true,
+          "isDegraded": false,
+          "subtitle": null,
+          "linkType": "SOUNDTRACK",
+          "linkTarget": "47972",
+          "metadata": null,
+          "isAllowDownload": true,
+          "sortOrder": 4
+        },
+        {
+          "id": 47934,
+          "title": "התוועדות חסידים",
+          "filePath": null,
+          "fileName": null,
+          "duration": null,
+          "categories": [
+            {
+              "id": "29149",
+              "title": "שיעורים מיוחדים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "author": {
+            "id": 211,
+            "name": {
+              "en": "Various",
+              "he": "שונים",
+              "yi": "שונים"
+            }
+          },
+          "topics": [],
+          "hasBookVersion": false,
+          "isDegraded": false,
+          "subtitle": "ג' תמוז תשפ\"ו",
+          "linkType": "CATEGORY",
+          "linkTarget": "63332",
+          "metadata": null,
+          "isAllowDownload": true,
+          "sortOrder": 5
+        },
+        {
+          "id": 47930,
+          "title": "אגרת הקודש פרק טז",
+          "filePath": null,
+          "fileName": null,
+          "duration": null,
+          "categories": [
+            {
+              "id": "29149",
+              "title": "שיעורים מיוחדים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "author": {
+            "id": 9,
+            "name": {
+              "en": "Reb Leibel Altein",
+              "he": "ר' ליבל אלטיין",
+              "yi": "ר' ליבל אלטיין"
+            }
+          },
+          "topics": [],
+          "hasBookVersion": true,
+          "isDegraded": false,
+          "subtitle": null,
+          "linkType": "SOUNDTRACK",
+          "linkTarget": "47929",
+          "metadata": null,
+          "isAllowDownload": true,
+          "sortOrder": 6
+        }
+      ]
+    },
+    "63342": {
+      "currentTrackPosition": 1,
+      "playlistItemsCount": 0,
+      "playlist": []
+    }
+  },
+  "linkType": "SOUNDTRACK",
+  "linkTarget": "47999",
+  "metadata": null,
+  "isAllowDownload": true
+}

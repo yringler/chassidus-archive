@@ -1,0 +1,162 @@
+[
+  {
+    "id": 9569,
+    "title": "מרשימת אדמו\"ר הקודם אודות חסידי הבעש\"ט והמגיד ואדמו\"ר הזקן - #6",
+    "filePath": "95/9569/",
+    "fileName": "sippur41_sywm32",
+    "duration": 1661,
+    "categories": [
+      {
+        "id": "29151",
+        "title": "סיפורי צדיקים",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "19271",
+        "title": "בעש\"ט",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    ],
+    "author": {
+      "id": 50,
+      "name": {
+        "en": "Reb Yosef Wineberg",
+        "he": "ר' יוסף וויינבערג",
+        "yi": "ר' יוסף וויינבערג"
+      }
+    },
+    "hasBookVersion": false,
+    "isDegraded": false,
+    "subtitle": null,
+    "linkType": null,
+    "linkTarget": null,
+    "metadata": null,
+    "isAllowDownload": true
+  },
+  {
+    "id": 7002,
+    "title": "סיפורים בנוגע דוד המלך ובעש\"ט והתחלת נשיאות המגיד - #2",
+    "filePath": "70/7002/",
+    "fileName": "03-06_sipshvu2_sywy39",
+    "duration": 1584,
+    "categories": [
+      {
+        "id": "29151",
+        "title": "סיפורי צדיקים",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "19271",
+        "title": "בעש\"ט",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    ],
+    "author": {
+      "id": 50,
+      "name": {
+        "en": "Reb Yosef Wineberg",
+        "he": "ר' יוסף וויינבערג",
+        "yi": "ר' יוסף וויינבערג"
+      }
+    },
+    "hasBookVersion": false,
+    "isDegraded": false,
+    "subtitle": null,
+    "linkType": null,
+    "linkTarget": null,
+    "metadata": null,
+    "isAllowDownload": true
+  },
+  {
+    "id": 11138,
+    "title": "שליחות של נתן ברכהן לברזיל ,ומפת שהרבי היחיה אשה בקלפורניה - #1",
+    "filePath": "11/11138/",
+    "fileName": "9-28_toldos_vsipurim_the_rebbe_reb_yosef_wineberg_sywr09_part_28",
+    "duration": 1042,
+    "categories": [
+      {
+        "id": "29151",
+        "title": "סיפורי צדיקים",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "19269",
+        "title": "אדמו\"ר זי\"ע",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    ],
+    "author": {
+      "id": 50,
+      "name": {
+        "en": "Reb Yosef Wineberg",
+        "he": "ר' יוסף וויינבערג",
+        "yi": "ר' יוסף וויינבערג"
+      }
+    },
+    "hasBookVersion": false,
+    "isDegraded": false,
+    "subtitle": null,
+    "linkType": null,
+    "linkTarget": null,
+    "metadata": null,
+    "isAllowDownload": true
+  },
+  {
+    "id": 11128,
+    "title": "סיפור מהשבועון כפר חב\"ד \"מדידי הוה עובדא\" - #1",
+    "filePath": "11/11128/",
+    "fileName": "9-18_toldos_vsipurim_the_rebbe_reb_yosef_wineberg_sywr09_part_18",
+    "duration": 871,
+    "categories": [
+      {
+        "id": "29151",
+        "title": "סיפורי צדיקים",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "19269",
+        "title": "אדמו\"ר זי\"ע",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    ],
+    "author": {
+      "id": 50,
+      "name": {
+        "en": "Reb Yosef Wineberg",
+        "he": "ר' יוסף וויינבערג",
+        "yi": "ר' יוסף וויינבערג"
+      }
+    },
+    "hasBookVersion": false,
+    "isDegraded": false,
+    "subtitle": null,
+    "linkType": null,
+    "linkTarget": null,
+    "metadata": null,
+    "isAllowDownload": true
+  }
+]

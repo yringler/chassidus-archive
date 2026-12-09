@@ -1,0 +1,372 @@
+{
+  "id": "1",
+  "title": "English Library",
+  "path": [
+    {
+      "id": "1",
+      "title": "English Library",
+      "isToggle": false,
+      "type": "category"
+    }
+  ],
+  "totalSubCategories": 6,
+  "totalSoundtracks": 0,
+  "subCategories": [
+    {
+      "id": "2",
+      "title": "Seforim",
+      "totalSubCategories": 9,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "63364",
+          "title": "The Rebbe",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "55118",
+          "title": "Tanya",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "63361",
+          "title": "Rebbe Maharash",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "56087",
+          "title": "Rambam",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "63359",
+          "title": "Miteler Rebbe",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "63358",
+          "title": "Alter Rebbe",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "63360",
+          "title": "Tzemach Tzedek",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "63362",
+          "title": "Rebbe Rashab",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "63363",
+          "title": "Rebbe Rayatz",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "10",
+      "title": "Parshios",
+      "totalSubCategories": 5,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "23",
+          "title": "Sefer Shemos",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "24",
+          "title": "Sefer Vayikra",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "26",
+          "title": "Sefer Devarim",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "25",
+          "title": "Sefer Bamidbar",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "22",
+          "title": "Sefer Bereshis",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "51028",
+      "title": "Yomim Tovim and Special Days",
+      "totalSubCategories": 12,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "51032",
+          "title": "Tamuz",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51037",
+          "title": "Kislev",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51038",
+          "title": "Tevet",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51039",
+          "title": "Shvat",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51040",
+          "title": "Adar",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51035",
+          "title": "Tishrei",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51033",
+          "title": "Av",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51036",
+          "title": "Cheshvan",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51031",
+          "title": "Sivan",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51030",
+          "title": "Iyyar",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51029",
+          "title": "Nisan",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51034",
+          "title": "Elul",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "4",
+      "title": "Topics",
+      "totalSubCategories": 4,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "594",
+          "title": "General Topics",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "601",
+          "title": "Sichos Related To Women",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "590",
+          "title": "Sichos Related To Chinuch",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "595",
+          "title": "Geula & Moshiach",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "51118",
+      "title": "Stories & History",
+      "totalSubCategories": 2,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "51120",
+          "title": "Reb Sholom Ber Wineberg",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "51119",
+          "title": "Reb Shlomo Majeski",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "8",
+      "title": "Niggunim",
+      "totalSubCategories": 3,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "54727",
+          "title": "Nichoach",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "54726",
+          "title": "Heichal Negina",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "56343",
+          "title": "Zalman Goldstein",
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    }
+  ],
+  "totalPages": 0,
+  "subtitle": null,
+  "seriesId": null,
+  "isToggle": false
+}

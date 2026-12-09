@@ -1,0 +1,92 @@
+{
+  "dailyStudies": [
+    {
+      "name": "תניא יומי",
+      "entityName": "item",
+      "entityId": 13824
+    },
+    {
+      "name": "שיחה יומי",
+      "entityName": "item",
+      "entityId": 48529
+    },
+    {
+      "name": "היום יום",
+      "entityName": "item",
+      "entityId": 14520
+    },
+    {
+      "name": "גאולה ומשיח",
+      "entityName": "item",
+      "entityId": 5572
+    },
+    {
+      "name": "רמב”ם יומי",
+      "entityName": "category",
+      "entityId": 56083
+    }
+  ],
+  "suggestions": [
+    {
+      "redirectId": 132,
+      "category": {
+        "id": "29153",
+        "title": "פרשת השבוע",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    },
+    {
+      "category": {
+        "id": "56341",
+        "title": "ענינא דיומא",
+        "totalPages": 0,
+        "subtitle": "",
+        "seriesId": null,
+        "isToggle": false
+      }
+    },
+    {
+      "category": {
+        "id": "29149",
+        "title": "שיעורים מיוחדים",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    },
+    {
+      "category": {
+        "id": "29152",
+        "title": "קול רבינו",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    },
+    {
+      "category": {
+        "id": "29151",
+        "title": "סיפורי צדיקים",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    },
+    {
+      "category": {
+        "id": "29150",
+        "title": "ניגונים",
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    }
+  ]
+}

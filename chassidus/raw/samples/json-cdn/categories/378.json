@@ -1,0 +1,83 @@
+{
+  "id": "378",
+  "title": "לשון קודש",
+  "path": [
+    {
+      "id": "378",
+      "title": "לשון קודש",
+      "isToggle": false,
+      "type": "category"
+    }
+  ],
+  "totalSubCategories": 1,
+  "totalSoundtracks": 0,
+  "subCategories": [
+    {
+      "id": "393",
+      "title": "ספרים",
+      "totalSubCategories": 1,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "400",
+          "title": "נגלה",
+          "totalSubCategories": 5,
+          "subCategories": [
+            {
+              "id": "407",
+              "title": "ספר שמות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "410",
+              "title": "ספר בראשית",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "406",
+              "title": "ספר דברים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "408",
+              "title": "ספר ויקרא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "409",
+              "title": "ספר במדבר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    }
+  ],
+  "totalPages": 0,
+  "subtitle": null,
+  "seriesId": null,
+  "isToggle": false
+}

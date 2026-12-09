@@ -1,0 +1,198 @@
+[
+  {
+    "id": "47689",
+    "title": "כסלו",
+    "totalSubCategories": 4,
+    "totalSoundtracks": 0,
+    "subCategories": [
+      {
+        "id": "47734",
+        "title": "רעיונות",
+        "totalSubCategories": 3,
+        "totalSoundtracks": 0,
+        "subCategories": [
+          {
+            "id": "47764",
+            "title": "ט-י כסלו",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47765",
+            "title": "י\"ט כסלו",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47766",
+            "title": "חנוכה",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          }
+        ],
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "47735",
+        "title": "ספרים",
+        "totalSubCategories": 4,
+        "totalSoundtracks": 0,
+        "subCategories": [
+          {
+            "id": "54188",
+            "title": "יד כסלו",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "54191",
+            "title": "יט כסלו",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "54177",
+            "title": "ט-י כסלו",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "54206",
+            "title": "חנוכה",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          }
+        ],
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "47736",
+        "title": "קול רבינו",
+        "totalSubCategories": 2,
+        "totalSoundtracks": 0,
+        "subCategories": [
+          {
+            "id": "48845",
+            "title": "קול רבינו: שיחה",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "48844",
+            "title": "קול רבינו: מאמר",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          }
+        ],
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "47737",
+        "title": "התוועדויות",
+        "totalSubCategories": 8,
+        "totalSoundtracks": 0,
+        "subCategories": [
+          {
+            "id": "47978",
+            "title": "ראש חודש כסלו",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47975",
+            "title": "י״ט כסלו - מלוה מלכה",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47971",
+            "title": "מוצ״ש פרשת תולדות",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47976",
+            "title": "מוצ״ש פרשת וישב",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47973",
+            "title": "ט׳-י׳ כסלו",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47977",
+            "title": "חנוכה",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47972",
+            "title": "מוצ״ש פרשת ויצא",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "47974",
+            "title": "י״ט כסלו",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          }
+        ],
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    ],
+    "totalPages": 0,
+    "subtitle": null,
+    "seriesId": null,
+    "isToggle": true
+  }
+]

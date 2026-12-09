@@ -1,0 +1,26 @@
+{
+  "sideBar": {
+    "rootCategory": 96,
+    "colors": {
+      "97": "#D8AC84",
+      "98": "#96BDCA",
+      "99": "#84ABD8",
+      "100": "#8CBB9B",
+      "101": "#9D9D68",
+      "102": "#D88489",
+      "103": "#D4BE70",
+      "104": "#BCA8BC",
+      "105": "#8CB8BB",
+      "106": "#E5A768"
+    },
+    "availableLibraries": {
+      "en": 1,
+      "yi": 96,
+      "he": 378
+    }
+  },
+  "dynamicContent": {
+    "weeklyCategoryId": "102",
+    "holidayCategoryId": "103"
+  }
+}

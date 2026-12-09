@@ -1,0 +1,4491 @@
+{
+  "id": "96",
+  "title": "אידיש",
+  "path": [
+    {
+      "id": "96",
+      "title": "אידיש",
+      "isToggle": false,
+      "type": "category"
+    }
+  ],
+  "totalSubCategories": 8,
+  "totalSoundtracks": 0,
+  "subCategories": [
+    {
+      "id": "97",
+      "title": "ספרים",
+      "totalSubCategories": 9,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "118",
+          "title": "אדמו\"ר הרש\"ב",
+          "totalSubCategories": 15,
+          "subCategories": [
+            {
+              "id": "28149",
+              "title": "ספר המאמרים עת\"ר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28140",
+              "title": "ספר המאמרים תרמ\"ג",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28141",
+              "title": "ספר המאמרים תרנ\"ד",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28144",
+              "title": "ספר המאמרים תרנ\"ט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28153",
+              "title": "קונטרס העבודה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28142",
+              "title": "ספר המאמרים תרנ\"ה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28143",
+              "title": "ספר המאמרים תרנ\"ז",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28148",
+              "title": "ספר המאמרים תרס\"ו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28147",
+              "title": "ספר המאמרים תרס\"ה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28151",
+              "title": "ספר המאמרים עטר\"ת",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28152",
+              "title": "קונטרס ומעין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28154",
+              "title": "קונטרס עץ חיים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28150",
+              "title": "ספר המאמרים תער\"ב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28145",
+              "title": "ספר המאמרים תר\"ס",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "28146",
+              "title": "ספר המאמרים תרס\"ב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "119",
+          "title": "אדמו\"ר הריי\"צ",
+          "totalSubCategories": 13,
+          "subCategories": [
+            {
+              "id": "495",
+              "title": "ספר המאמרים קונטרסים ב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "480",
+              "title": "ספר המאמרים תש\"י",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "527",
+              "title": "ספר המאמרים תרפ\"ז",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "545",
+              "title": "ספר המאמרים תש\"ג",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "550",
+              "title": "ספר המאמרים תש\"ט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "499",
+              "title": "ספר המאמרים תש\"ו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "502",
+              "title": "ספר המאמרים תש\"א",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "501",
+              "title": "ספר המאמרים ת\"ש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "583",
+              "title": "ספר המאמרים תרפ\"ה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "490",
+              "title": "ספר המאמרים תש\"ח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "586",
+              "title": "ספר המאמרים תרפ\"ו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "515",
+              "title": "ספר המאמרים תש\"ב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "513",
+              "title": "ספר המאמרים תרצ\"ב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "54954",
+          "title": "רמב\"ם",
+          "totalSubCategories": 15,
+          "subCategories": [
+            {
+              "id": "54968",
+              "title": "ספר משפטים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54969",
+              "title": "ספר שופטים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54964",
+              "title": "ספר קורבנות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54956",
+              "title": "ספר מדע",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54957",
+              "title": "ספר אהבה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54958",
+              "title": "ספר זמנים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54959",
+              "title": "ספר נשים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54960",
+              "title": "ספר קדושה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54961",
+              "title": "ספר הפלאה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54962",
+              "title": "ספר זרעים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54955",
+              "title": "הקדמה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54963",
+              "title": "ספר עבודה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54965",
+              "title": "ספר טהרה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54966",
+              "title": "ספר נזיקין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54967",
+              "title": "ספר קניין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "120",
+          "title": "אדמו\"ר זי\"ע",
+          "totalSubCategories": 10,
+          "subCategories": [
+            {
+              "id": "1442",
+              "title": "הדרנים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "521",
+              "title": "רשימות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "565",
+              "title": "לקוטי שיחות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "528",
+              "title": "לקט חזרות מהתוועדות רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "29265",
+              "title": "קונטרסים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "505",
+              "title": "ספר השיחות תשמ\"ט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "1443",
+              "title": "ספר המאמרים מלוקט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "33004",
+              "title": "תורת מנחם / מאמרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "2811",
+              "title": "היום יום",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63178",
+              "title": "חזרות מהתוועדות רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "117",
+          "title": "אדמו\"ר מוהר\"ש",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "547",
+              "title": "ספר המאמרים תרל\"א",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "575",
+              "title": "ספר המאמרים תרכ\"ז",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "121",
+          "title": "אדמו\"ר הזקן",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "552",
+              "title": "תורה אור  - לקוטי תורה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "522",
+              "title": "מאמרי אדמו\"ר הזקן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "638",
+              "title": "תניא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "500",
+              "title": "סדור עם דא\"ח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "63212",
+          "title": "הלכה",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "63213",
+              "title": "הלכות שבת",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63449",
+              "title": "הלכות סוכות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "122",
+          "title": "אדמו\"ר האמצעי",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "482",
+              "title": "שערי אורה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "544",
+              "title": "תורת חיים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "116",
+          "title": "אדמו\"ר צמח צדק",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "576",
+              "title": "דרך מצותיך",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": "",
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "102",
+      "title": "פרשיות",
+      "totalSubCategories": 5,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "125",
+          "title": "ספר שמות",
+          "totalSubCategories": 12,
+          "subCategories": [
+            {
+              "id": "157",
+              "title": "כי תשא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "156",
+              "title": "תצוה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "152",
+              "title": "בשלח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "159",
+              "title": "פקודי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "136",
+              "title": "שמות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "153",
+              "title": "יתרו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "151",
+              "title": "בא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "150",
+              "title": "וארא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "144",
+              "title": "ויקהל-פקודי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "154",
+              "title": "משפטים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "155",
+              "title": "תרומה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "158",
+              "title": "ויקהל",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "126",
+          "title": "ספר ויקרא",
+          "totalSubCategories": 11,
+          "subCategories": [
+            {
+              "id": "169",
+              "title": "בחוקותי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "162",
+              "title": "שמיני",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "161",
+              "title": "צו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "165",
+              "title": "אחרי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "164",
+              "title": "מצורע",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "160",
+              "title": "ויקרא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "145",
+              "title": "תזו\"מ",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "168",
+              "title": "בהר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "167",
+              "title": "אמור",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "166",
+              "title": "קדושים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "163",
+              "title": "תזריע",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "127",
+          "title": "ספר במדבר",
+          "totalSubCategories": 11,
+          "subCategories": [
+            {
+              "id": "177",
+              "title": "בלק",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "174",
+              "title": "שלח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "176",
+              "title": "חוקת",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "178",
+              "title": "פינחס",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "179",
+              "title": "מטות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "180",
+              "title": "מסעי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "173",
+              "title": "בהעלותך",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "149",
+              "title": "מטו\"מ",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "171",
+              "title": "במדבר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "172",
+              "title": "נשא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "175",
+              "title": "קרח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "128",
+          "title": "ספר דברים",
+          "totalSubCategories": 11,
+          "subCategories": [
+            {
+              "id": "183",
+              "title": "עקב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "184",
+              "title": "ראה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "181",
+              "title": "דברים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "182",
+              "title": "ואתחנן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "185",
+              "title": "שופטים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "143",
+              "title": "וזאת ברכה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "142",
+              "title": "האזינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "187",
+              "title": "כי תבוא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "141",
+              "title": "וילך",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "188",
+              "title": "נצבים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "186",
+              "title": "כי תצא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "124",
+          "title": "ספר בראשית",
+          "totalSubCategories": 12,
+          "subCategories": [
+            {
+              "id": "129",
+              "title": "ויצא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "130",
+              "title": "וישלח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "131",
+              "title": "וישב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "140",
+              "title": "חיי שרה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "138",
+              "title": "לך לך",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "134",
+              "title": "ויחי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "133",
+              "title": "ויגש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "132",
+              "title": "מקץ",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "170",
+              "title": "תולדות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "137",
+              "title": "נח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "139",
+              "title": "וירא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            },
+            {
+              "id": "135",
+              "title": "בראשית",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": true
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "103",
+      "title": "ענינא דיומא",
+      "totalSubCategories": 12,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "47687",
+          "title": "תשרי",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47708",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47706",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47707",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47709",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47682",
+          "title": "אייר",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47725",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47723",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47722",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47724",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47688",
+          "title": "חשון",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47711",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47710",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47712",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47713",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47685",
+          "title": "אב",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47729",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47727",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47728",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47726",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47681",
+          "title": "ניסן",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47695",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47697",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47696",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47694",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47686",
+          "title": "אלול",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47730",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47731",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47732",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47733",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47683",
+          "title": "סיון",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47698",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47701",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47699",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47700",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47691",
+          "title": "שבט",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47738",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47741",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47740",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47739",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47692",
+          "title": "אדר",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47745",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47744",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47743",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47742",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47690",
+          "title": "טבת",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47715",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47714",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47717",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47716",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47689",
+          "title": "כסלו",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47737",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47734",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47735",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47736",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "47684",
+          "title": "תמוז",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "47702",
+              "title": "רעיונות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47704",
+              "title": "קול רבינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47703",
+              "title": "ספרים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "47705",
+              "title": "התוועדויות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "99",
+      "title": "נושאים",
+      "totalSubCategories": 38,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "19099",
+          "title": "השגת החיוב-השגת השלילה",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19145",
+              "title": "ר' זלמן גופין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19116",
+          "title": "סיום הרמבם",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19172",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19109",
+          "title": "לימוד זכות",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19160",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19089",
+          "title": "אורייתא",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19128",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19121",
+          "title": "שבת",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19177",
+              "title": "ר' נתן גורארי'",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19119",
+          "title": "קוב\"ה",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19175",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19123",
+          "title": "תורה",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "19179",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19180",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19117",
+          "title": "ענוה",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19173",
+              "title": "ר' ישראל שמעון קלמנסון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19092",
+          "title": "אמונה",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19133",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19111",
+          "title": "ניסיונות",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19162",
+              "title": "ר' יוסף יצחק יעקבסאהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19124",
+          "title": "תחיית המתים - שכר ועונש",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19181",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19096",
+          "title": "בריאת העולם",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19140",
+              "title": "ר' נתן גורארי'",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19095",
+          "title": "בית המקדש",
+          "totalSubCategories": 3,
+          "subCategories": [
+            {
+              "id": "19138",
+              "title": "ר' יוסף יצחק יעקבסאהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19139",
+              "title": "ר' יוסף קליין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19137",
+              "title": "ר' זלמן גופין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19118",
+          "title": "קברי צדיקים",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19174",
+              "title": "ר' נתן גורארי'",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19098",
+          "title": "גשמי-רוחני",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19144",
+              "title": "ר' יוסף קליין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19108",
+          "title": "ישראל",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19159",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19091",
+          "title": "אחדות ה'",
+          "totalSubCategories": 4,
+          "subCategories": [
+            {
+              "id": "19129",
+              "title": "ר' יוסף יצחק גורארי'",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19130",
+              "title": "ר' יחזקאל סופר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19131",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19132",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19125",
+          "title": "תפלה",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19182",
+              "title": "ר' נתן גורארי'",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19088",
+          "title": "אהבת ישראל",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19127",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19093",
+          "title": "בחירה",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "19134",
+              "title": "ר' זלמן גופין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19135",
+              "title": "ר' יוסף יצחק גורארי'",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19114",
+          "title": "נשמות-מלאכים",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19165",
+              "title": "ר' זלמן גופין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19102",
+          "title": "חסידות",
+          "totalSubCategories": 3,
+          "subCategories": [
+            {
+              "id": "19151",
+              "title": "ר' ליבל שפירא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19150",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19149",
+              "title": "ר' חיים שלום דייטש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19122",
+          "title": "שמחה",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19178",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19113",
+          "title": "נסיונות-בירורים",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19164",
+              "title": "ר' יוסף קליין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19112",
+          "title": "נס-טבע",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19163",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19110",
+          "title": "לקוטי לוי יצחק",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19161",
+              "title": "ר' דוד דובאוו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19105",
+          "title": "ימי חול",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19156",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19101",
+          "title": "חינוך",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "19148",
+              "title": "ר' נחמן יוסף טווערסקי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19147",
+              "title": "ר' מאניס פרידמן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19104",
+          "title": "ידיעת ה'",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19155",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19106",
+          "title": "יסורים באהבה",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19157",
+              "title": "ר' יוסף קליין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19094",
+          "title": "ביטחון",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19136",
+              "title": "ר' מענדל וועכטר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19115",
+          "title": "סדר השתלשלות",
+          "totalSubCategories": 6,
+          "subCategories": [
+            {
+              "id": "19166",
+              "title": "ר' זלמן גופין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19171",
+              "title": "ר' שלום חאריטאנאוו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19170",
+              "title": "ר' מיכאל גאלאמב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19168",
+              "title": "ר' יוסף קליין",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19169",
+              "title": "ר' יחזקאל סופר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19167",
+              "title": "ר' יוסף יצחק גורארי'",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19087",
+          "title": "אהבה מסותרת",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19126",
+              "title": "ר' נחמן יוסף טווערסקי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19097",
+          "title": "גאולה ומשיח",
+          "totalSubCategories": 3,
+          "subCategories": [
+            {
+              "id": "19141",
+              "title": "ר' גרשון אבצן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19142",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19143",
+              "title": "ר' יוסף יצחק יעקבסאהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19103",
+          "title": "יג עיקרים",
+          "totalSubCategories": 3,
+          "subCategories": [
+            {
+              "id": "19154",
+              "title": "ר' נתן גורארי'",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19153",
+              "title": "ר' יוסף יצחק יעקבסאהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19152",
+              "title": "ר' יואל כהן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19107",
+          "title": "יראת שמים",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19158",
+              "title": "ר' אברהם מאן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19100",
+          "title": "השכלה - עבודה",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19146",
+              "title": "ר' אבא פלטיאל",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19120",
+          "title": "קרונה וירוס",
+          "totalSubCategories": 1,
+          "subCategories": [
+            {
+              "id": "19176",
+              "title": "ר' חיים שלום דייטש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "101",
+      "title": "קול רבינו",
+      "totalSubCategories": 6,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "530",
+          "title": "ניגונים",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "56377",
+          "title": "התוועדות רבינו",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "56378",
+              "title": "לפי חדשים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56379",
+              "title": "לפי שנים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": true
+        },
+        {
+          "id": "63164",
+          "title": "מאמרים",
+          "totalSubCategories": 12,
+          "subCategories": [
+            {
+              "id": "63175",
+              "title": "אב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63171",
+              "title": "ניסן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63170",
+              "title": "אדר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63169",
+              "title": "שבט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63168",
+              "title": "טבת",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63167",
+              "title": "כסלו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63166",
+              "title": "חשון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63165",
+              "title": "תשרי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63176",
+              "title": "אלול",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63174",
+              "title": "תמוז",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63173",
+              "title": "סיון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63172",
+              "title": "אייר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "557",
+          "title": "לקט שיחות",
+          "totalSubCategories": 12,
+          "subCategories": [
+            {
+              "id": "3583",
+              "title": "כסלו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3584",
+              "title": "טבת",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3585",
+              "title": "חשון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3575",
+              "title": "אדר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3582",
+              "title": "תמוז",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3580",
+              "title": "סיון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3579",
+              "title": "ניסן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3576",
+              "title": "אב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3574",
+              "title": "תשרי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3578",
+              "title": "אייר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3581",
+              "title": "שבט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "3577",
+              "title": "אלול",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "479",
+          "title": "סיפורים",
+          "totalSubCategories": 16,
+          "subCategories": [
+            {
+              "id": "19191",
+              "title": "הרב המגיד",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19188",
+              "title": "אדמו\"ר זי\"ע",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19194",
+              "title": "רבותינו נשיאינו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19183",
+              "title": "אדמו\"ר האמצעי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19198",
+              "title": "ר' נחום מצ'רנובל",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19186",
+              "title": "אדמו\"ר הריי\"צ",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19187",
+              "title": "אדמו\"ר הרש\"ב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19184",
+              "title": "אדמו\"ר הזקן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19193",
+              "title": "מהר\"ל",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19195",
+              "title": "ר' זושא מאניפולי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19196",
+              "title": "ר' לוי יצחק אביו של הרבי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19197",
+              "title": "ר' לוי יצחק מבארדיטשוב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19192",
+              "title": "הרמ\"א",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19190",
+              "title": "בעש\"ט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19189",
+              "title": "אדמו\"ר מוהר\"ש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "19185",
+              "title": "אדמו\"ר הצמח צדק",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "63063",
+          "title": "יחידויות",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "63064",
+              "title": "אישים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "63065",
+              "title": "יחידות כללית",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "100",
+      "title": "התוועדות חסידים",
+      "totalSubCategories": 12,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "38179",
+          "title": "סיון",
+          "totalSubCategories": 5,
+          "subCategories": [
+            {
+              "id": "38182",
+              "title": "מוצ״ש פרשת בהעלותך",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38180",
+              "title": "כ״ח סיון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38184",
+              "title": "י״ב סיון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38187",
+              "title": "מוצ״ש פרשת נשא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38189",
+              "title": "מוצ״ש פרשת במדבר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "37789",
+          "title": "אדר",
+          "totalSubCategories": 13,
+          "subCategories": [
+            {
+              "id": "37808",
+              "title": "מוצ״ש פרשת פקודי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37806",
+              "title": "ז׳ אדר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37794",
+              "title": "כ״ז אדר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37800",
+              "title": "מוצ״ש פרשת כי תשא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37792",
+              "title": "מוצ״ש פרשת שמיני",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37798",
+              "title": "מוצ״ש פרשת צו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37790",
+              "title": "מוצ״ש פרשת ויקהל",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37819",
+              "title": "מוצש\"ק מברכים אדר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37796",
+              "title": "מוצ״ש פרשת ויקהל-פקודי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37803",
+              "title": "מוצ״ש פרשת תצוה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37817",
+              "title": "מוצ״ש פרשת משפטים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37814",
+              "title": "א׳ אדר א׳",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37810",
+              "title": "מוצ״ש פרשת תרומה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "38118",
+          "title": "אב",
+          "totalSubCategories": 5,
+          "subCategories": [
+            {
+              "id": "38128",
+              "title": "ט״ו מנחם אב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38134",
+              "title": "סעודת שלושים לר' יואל ז\"ל - ח׳ אלול",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38136",
+              "title": "א׳ מנחם אב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38132",
+              "title": "יארצייט של ר' יואל ז\"ל - ו׳ מנחם אב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38119",
+              "title": "כ׳ מנחם אב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "38086",
+          "title": "אלול",
+          "totalSubCategories": 5,
+          "subCategories": [
+            {
+              "id": "38091",
+              "title": "י״ח אלול",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38110",
+              "title": "ט״ו אלול",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38087",
+              "title": "כ׳ אלול",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38114",
+              "title": "א׳ אלול",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38112",
+              "title": "ז׳ אלול",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "38138",
+          "title": "תמוז",
+          "totalSubCategories": 2,
+          "subCategories": [
+            {
+              "id": "38156",
+              "title": "ג׳ תמוז",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38139",
+              "title": "י״ב-י״ג תמוז",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "37821",
+          "title": "שבט",
+          "totalSubCategories": 6,
+          "subCategories": [
+            {
+              "id": "37861",
+              "title": "מוצ״ש פרשת בא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37864",
+              "title": "מוצ״ש פרשת וארא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37825",
+              "title": "מוצ״ש פרשת יתרו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37833",
+              "title": "י׳ שבט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37822",
+              "title": "מוצ״ש פרשת משפטים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37829",
+              "title": "מוצ״ש פרשת בשלח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "37866",
+          "title": "טבת",
+          "totalSubCategories": 7,
+          "subCategories": [
+            {
+              "id": "37902",
+              "title": "מוצ״ש פרשת ויגש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37904",
+              "title": "ה׳ טבת",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37899",
+              "title": "מוצ״ש פרשת ויחי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37896",
+              "title": "מוצ״ש פרשת שמות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37867",
+              "title": "מוצ״ש פרשת וארא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37870",
+              "title": "כ״ד טבת",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37894",
+              "title": "כ׳ טבת",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "38005",
+          "title": "חשון",
+          "totalSubCategories": 6,
+          "subCategories": [
+            {
+              "id": "38006",
+              "title": "כ״ו חשון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38028",
+              "title": "מוצ״ש פרשת נח",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38024",
+              "title": "מוצ״ש פרשת לך לך",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38008",
+              "title": "מוצ״ש פרשת חיי שרה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38022",
+              "title": "מוצ״ש פרשת וירא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38011",
+              "title": "כ׳ חשון",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "37909",
+          "title": "כסלו",
+          "totalSubCategories": 8,
+          "subCategories": [
+            {
+              "id": "37956",
+              "title": "י״ט כסלו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37995",
+              "title": "מוצ״ש פרשת תולדות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37997",
+              "title": "ראש חודש כסלו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37910",
+              "title": "חנוכה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37981",
+              "title": "ט׳-י׳ כסלו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37993",
+              "title": "מוצ״ש פרשת ויצא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37917",
+              "title": "מוצ״ש פרשת וישב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "37919",
+              "title": "י״ט כסלו - מלוה מלכה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "38191",
+          "title": "אייר",
+          "totalSubCategories": 7,
+          "subCategories": [
+            {
+              "id": "38215",
+              "title": "מוצ״ש פרשת קדושים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38221",
+              "title": "א׳ אייר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38192",
+              "title": "מוצ״ש פרשת בחוקותי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38217",
+              "title": "ב׳ אייר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38213",
+              "title": "פסח שני",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38211",
+              "title": "מוצ״ש פרשת בהר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38194",
+              "title": "ל״ג בעומר",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "38030",
+          "title": "תשרי",
+          "totalSubCategories": 3,
+          "subCategories": [
+            {
+              "id": "38033",
+              "title": "סוכות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38031",
+              "title": "מוציא שבת בראשית",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38080",
+              "title": "ו׳ תשרי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "38223",
+          "title": "ניסן",
+          "totalSubCategories": 6,
+          "subCategories": [
+            {
+              "id": "38246",
+              "title": "מוצ״ש פרשת צו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38248",
+              "title": "מוצ״ש פרשת תזריע",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38250",
+              "title": "ב׳ ניסן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38252",
+              "title": "מוצ״ש פרשת ויקרא",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38224",
+              "title": "י״ג ניסן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "38228",
+              "title": "י״א ניסן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "106",
+      "title": "סיפורים",
+      "totalSubCategories": 10,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "19272",
+          "title": "הרב המגיד",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19273",
+          "title": "ר' לוי יצחק מבארדיטשוב",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19266",
+          "title": "אדמו\"ר הצמח צדק",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19271",
+          "title": "בעש\"ט",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19265",
+          "title": "אדמו\"ר הזקן",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19267",
+          "title": "אדמו\"ר הריי\"צ",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19269",
+          "title": "אדמו\"ר זי\"ע",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19270",
+          "title": "אדמו\"ר מוהר\"ש",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19268",
+          "title": "אדמו\"ר הרש\"ב",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "19264",
+          "title": "אדמו\"ר האמצעי",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    },
+    {
+      "id": "105",
+      "title": "ניגונים",
+      "totalSubCategories": 5,
+      "totalSoundtracks": 0,
+      "subCategories": [
+        {
+          "id": "63191",
+          "title": "Yossi Cohen Kapelle",
+          "totalSubCategories": 0,
+          "subCategories": [],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": 1,
+          "isToggle": false
+        },
+        {
+          "id": "54802",
+          "title": "ניח\"ח",
+          "totalSubCategories": 16,
+          "subCategories": [
+            {
+              "id": "54817",
+              "title": "ניח\"ח #15",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54818",
+              "title": "ניח\"ח #16",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54807",
+              "title": "ניח\"ח #5",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54803",
+              "title": "ניח\"ח #1",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54808",
+              "title": "ניח\"ח #6",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54806",
+              "title": "ניח\"ח #4",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54810",
+              "title": "ניח\"ח #8",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54812",
+              "title": "ניח\"ח #10",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54805",
+              "title": "ניח\"ח #3",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54811",
+              "title": "ניח\"ח #9",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54813",
+              "title": "ניח\"ח #11",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54814",
+              "title": "ניח\"ח #12",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54804",
+              "title": "ניח\"ח #2",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54816",
+              "title": "ניח\"ח #14",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54809",
+              "title": "ניח\"ח #7",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "54815",
+              "title": "ניח\"ח #13",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": "ניגוני חסידי חב\"ד",
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "56360",
+          "title": "Zalman Goldstein collection",
+          "totalSubCategories": 16,
+          "subCategories": [
+            {
+              "id": "56361",
+              "title": "A Nigun is Forever",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56362",
+              "title": "Chabad Centennial Symphony",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56363",
+              "title": "Chabad Classics 1",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56364",
+              "title": "Chabad Classics 2",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56365",
+              "title": "Chabad Classics 3",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56368",
+              "title": "Chassidic Breeze",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56369",
+              "title": "My First Niggunim",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56370",
+              "title": "My First Niggunim II",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56371",
+              "title": "Non-Stop Chabad",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56372",
+              "title": "Non-Stop Chabad - Soft & Easy",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56373",
+              "title": "Shabbos Farbrengen",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56374",
+              "title": "Totally Chassidic",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56366",
+              "title": "Chabad Classics 4",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56367",
+              "title": "Chabad Classics 5",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56375",
+              "title": "VodKazak!",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "56376",
+              "title": "Yom Tov Farbrengen",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "26163",
+          "title": "ר' יואל",
+          "totalSubCategories": 18,
+          "subCategories": [
+            {
+              "id": "26164",
+              "title": "ניגוני שמחה וריקוד",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26165",
+              "title": "ניגוני שבת ויו״ט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26175",
+              "title": "ניגוני חסידי אדמו״ר האמצעי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26174",
+              "title": "ניגוני חסידי אדמו״ר הזקן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26179",
+              "title": "ניגוני אדמו״ר הצמח צדק וחסידיו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26177",
+              "title": "ניגוני הבעש״ט ותלמידיו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26178",
+              "title": "ניגוני אדמו״ר מהר״ש וחסידיו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26172",
+              "title": "ניגוני חסידי חב״ד מעיר ניקאלאיעוו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26171",
+              "title": "ניגוני חסידי חב״ד מעיר קלימאוויטש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26173",
+              "title": "ניגוני חסידי אדמו״ר הרש״ב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26176",
+              "title": "ניגוני התוועדות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26167",
+              "title": "ניגונים שונים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26181",
+              "title": "נוסח ימים נוראים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26166",
+              "title": "ניגוני ר׳ הלל פאריטשער",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26168",
+              "title": "ניגונים שהרבי לימד אותם",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26170",
+              "title": "ניגוני חסידים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26180",
+              "title": "ניגוני אדמו״ר הזקן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26169",
+              "title": "ניגונים מיוחדים לחגים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        },
+        {
+          "id": "26182",
+          "title": "היכל נגינה",
+          "totalSubCategories": 22,
+          "subCategories": [
+            {
+              "id": "26200",
+              "title": "ניגוני אדמו״ר מהר״ש וחסידיו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26199",
+              "title": "ניגוני הבעש״ט ותלמידיו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26192",
+              "title": "ניגוני חסידי חב״ד מעיר קלימאוויטש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26183",
+              "title": "ניגוני שמחה וריקוד",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26194",
+              "title": "ניגוני חסידי חב״ד מעיר ניקאלאיעוו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26195",
+              "title": "ניגוני חסידי אדמו״ר הרש״ב",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26190",
+              "title": "ניגוני מארש",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26191",
+              "title": "ניגוני חסידים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26198",
+              "title": "ניגוני התוועדות",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26196",
+              "title": "ניגוני חסידי אדמו״ר הזקן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26184",
+              "title": "ניגוני שבת ויו״ט",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26193",
+              "title": "ניגוני חסידי חב״ד מעיר נעוועל",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26185",
+              "title": "ניגוני ר׳ יהודה עבער",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26197",
+              "title": "ניגוני חסידי אדמו״ר האמצעי",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26189",
+              "title": "ניגונים מיוחדים לחגים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26204",
+              "title": "מקורות נגינה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26187",
+              "title": "ניגונים שונים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26188",
+              "title": "ניגונים שהרבי לימד אותם",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26186",
+              "title": "ניגוני ר׳ הלל פאריטשער",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26203",
+              "title": "נוסח ימים נוראים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26202",
+              "title": "ניגוני אדמו״ר הזקן",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "26201",
+              "title": "ניגוני אדמו״ר הצמח צדק וחסידיו",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "totalPages": 0,
+          "subtitle": null,
+          "seriesId": null,
+          "isToggle": false
+        }
+      ],
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    }
+  ],
+  "totalPages": 0,
+  "subtitle": null,
+  "seriesId": null,
+  "isToggle": false
+}

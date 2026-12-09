@@ -1,0 +1,1706 @@
+[
+  {
+    "latter": "א",
+    "authors": [
+      {
+        "id": 152,
+        "name": {
+          "en": "Reb Boruch Oberlander",
+          "he": "ר' ברוך אבערלאנדער",
+          "yi": "ר' ברוך אבערלאנדער"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 88,
+        "name": {
+          "en": "Reb Gershon Avtzon",
+          "he": "ר' גרשון אבצן",
+          "yi": "ר' גרשון אבצן"
+        },
+        "totalClasses": 24
+      },
+      {
+        "id": 27,
+        "name": {
+          "en": "Reb Zushe Alperovitz",
+          "he": "ר' זושא אלפרוביץ",
+          "yi": "ר' זושא אלפרוביץ"
+        },
+        "totalClasses": 4
+      },
+      {
+        "id": 36,
+        "name": {
+          "en": "Reb Yosef Yitzchok Ofen",
+          "he": "ר' יוסף יצחק אופן",
+          "yi": "ר' יוסף יצחק אופן"
+        },
+        "totalClasses": 131
+      },
+      {
+        "id": 9,
+        "name": {
+          "en": "Reb Leibel Altein",
+          "he": "ר' ליבל אלטיין",
+          "yi": "ר' ליבל אלטיין"
+        },
+        "totalClasses": 579
+      },
+      {
+        "id": 189,
+        "name": {
+          "en": "Reb Mottel Altein",
+          "he": "ר' מרדכי אלטיין",
+          "yi": "ר' מרדכי אלטיין"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 101,
+        "name": {
+          "en": "Reb Oizer Alperovitz",
+          "he": "ר' עוזר אלפרוביץ",
+          "yi": "ר' עוזר אלפרוביץ"
+        },
+        "totalClasses": 6
+      },
+      {
+        "id": 60,
+        "name": {
+          "en": "Reb Fishel Oster",
+          "he": "ר' פישל אסטער",
+          "yi": "ר' פישל אסטער"
+        },
+        "totalClasses": 122
+      }
+    ]
+  },
+  {
+    "latter": "ב",
+    "authors": [
+      {
+        "id": 104,
+        "name": {
+          "en": "Prof Yirmiyohu Branover",
+          "he": "פרופ' ירמיהו בראנעווער",
+          "yi": "פרופ' ירמיהו בראנעווער"
+        },
+        "totalClasses": 4
+      },
+      {
+        "id": 105,
+        "name": {
+          "en": "Reb Chaim Shaul Brook",
+          "he": "ר' חיים שאול ברוק",
+          "yi": "ר' חיים שאול ברוק"
+        },
+        "totalClasses": 5
+      },
+      {
+        "id": 65,
+        "name": {
+          "en": "Reb Yosef Yeshaya Braun",
+          "he": "ר' יוסף ישעיה ברוין",
+          "yi": "ר' יוסף ישעיה ברוין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 102,
+        "name": {
+          "en": "Reb Yechezkel Besser",
+          "he": "ר' יחזקאל בעסער",
+          "yi": "ר' יחזקאל בעסער"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 103,
+        "name": {
+          "en": "Reb Yakov Peretz Bluming",
+          "he": "ר' יעקב פרץ בלומינג",
+          "yi": "ר' יעקב פרץ בלומינג"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 206,
+        "name": {
+          "en": "Reb Yitzchok Bistritzky",
+          "he": "ר' יצחק ביסטריצקי",
+          "yi": "ר' יצחק ביסטריצקי"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 84,
+        "name": {
+          "en": "Reb Nechemia Bluming",
+          "he": "ר' נחמיה בלומינג",
+          "yi": "ר' נחמיה בלומינג"
+        },
+        "totalClasses": 16
+      },
+      {
+        "id": 190,
+        "name": {
+          "en": "Reb Nota Barkahan",
+          "he": "ר' נטע ברכהן",
+          "yi": "ר' נטע ברכהן"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 30,
+        "name": {
+          "en": "Reb Shmuel Chaim Bluming",
+          "he": "ר' שמואל חיים בלומינג",
+          "yi": "ר' שמואל חיים בלומינג"
+        },
+        "totalClasses": 4
+      }
+    ]
+  },
+  {
+    "latter": "ג",
+    "authors": [
+      {
+        "id": 119,
+        "name": {
+          "en": "Reb Avrohom Boruch Glick",
+          "he": "ר' אברהם גליק",
+          "yi": "ר' אברהם גליק"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 118,
+        "name": {
+          "en": "Reb Aron Ginsberg",
+          "he": "ר' אהרן גינסבערג",
+          "yi": "ר' אהרן גינסבערג"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 32,
+        "name": {
+          "en": "Reb Aharon David Ganz",
+          "he": "ר' אהרן דוד גאנז",
+          "yi": "ר' אהרן דוד גאנז"
+        },
+        "totalClasses": 9
+      },
+      {
+        "id": 81,
+        "name": {
+          "en": "Reb Wolf Greenglass",
+          "he": "ר' וואלף גרינגלאס",
+          "yi": "ר' וואלף גרינגלאס"
+        },
+        "totalClasses": 55
+      },
+      {
+        "id": 40,
+        "name": {
+          "en": "Reb Zalman Gopin",
+          "he": "ר' זלמן גופין",
+          "yi": "ר' זלמן גופין"
+        },
+        "totalClasses": 321
+      },
+      {
+        "id": 128,
+        "name": {
+          "en": "Reb Chaim Gutnick",
+          "he": "ר' חיים גוטניק",
+          "yi": "ר' חיים גוטניק"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 122,
+        "name": {
+          "en": "Reb Yehoshua Shlomo Graus",
+          "he": "ר' יהושע שלמה גרויז",
+          "yi": "ר' יהושע שלמה גרויז"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 199,
+        "name": {
+          "en": "Reb Yossel Gutnik",
+          "he": "ר' יוסל גוטניק",
+          "yi": "ר' יוסל גוטניק"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 121,
+        "name": {
+          "en": "Reb Yosef Yitzchok Gopin",
+          "he": "ר' יוסף יצחק גופין",
+          "yi": "ר' יוסף יצחק גופין"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 33,
+        "name": {
+          "en": "Reb Yosef Yitzchok Gurary",
+          "he": "ר' יוסף יצחק גורארי'",
+          "yi": "ר' יוסף יצחק גורארי'"
+        },
+        "totalClasses": 25
+      },
+      {
+        "id": 127,
+        "name": {
+          "en": "Reb Yosef Yitzchok Gurevitch",
+          "he": "ר' יוסף יצחק גורעוויטש",
+          "yi": "ר' יוסף יצחק גורעוויטש"
+        },
+        "totalClasses": 19
+      },
+      {
+        "id": 123,
+        "name": {
+          "en": "Reb Yosef Yitzchok Greenberg",
+          "he": "ר' יוסף יצחק גרינבערג",
+          "yi": "ר' יוסף יצחק גרינבערג"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 120,
+        "name": {
+          "en": "Reb Yitzchok Goldberg",
+          "he": "ר' יצחק גאלדבערג",
+          "yi": "ר' יצחק גאלדבערג"
+        },
+        "totalClasses": 9
+      },
+      {
+        "id": 35,
+        "name": {
+          "en": "Reb Yitzchok Meir Gurary",
+          "he": "ר' יצחק מאיר גורארי'",
+          "yi": "ר' יצחק מאיר גורארי'"
+        },
+        "totalClasses": 10
+      },
+      {
+        "id": 26,
+        "name": {
+          "en": "Reb Michoel Golomb",
+          "he": "ר' מיכאל גאלאמב",
+          "yi": "ר' מיכאל גאלאמב"
+        },
+        "totalClasses": 103
+      },
+      {
+        "id": 68,
+        "name": {
+          "en": "Reb Michoel Gurary",
+          "he": "ר' מיכאל גורארי'",
+          "yi": "ר' מיכאל גורארי'"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 202,
+        "name": {
+          "en": "Reb Menachem Mendel Gluckowski",
+          "he": "ר' מנחם מענדל גלוכובסקי",
+          "yi": "ר' מנחם מענדל גלוכובסקי"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 126,
+        "name": {
+          "en": "Reb Mordechai Gurary",
+          "he": "ר' מרדכי גורארי'",
+          "yi": "ר' מרדכי גורארי'"
+        },
+        "totalClasses": 10
+      },
+      {
+        "id": 73,
+        "name": {
+          "en": "Reb Moshe Eliyohu Gourarie",
+          "he": "ר' משה אליהו גורארי'",
+          "yi": "ר' משה אליהו גורארי'"
+        },
+        "totalClasses": 166
+      },
+      {
+        "id": 19,
+        "name": {
+          "en": "Reb Naftali Greenfeld",
+          "he": "ר' נפתלי גרינפעלד",
+          "yi": "ר' נפתלי גרינפעלד"
+        },
+        "totalClasses": 36
+      },
+      {
+        "id": 47,
+        "name": {
+          "en": "Reb Noson Gurary",
+          "he": "ר' נתן גורארי'",
+          "yi": "ר' נתן גורארי'"
+        },
+        "totalClasses": 130
+      },
+      {
+        "id": 125,
+        "name": {
+          "en": "Reb Tzvi Grunblatt",
+          "he": "ר' צבי גרינבלאט",
+          "yi": "ר' צבי גרינבלאט"
+        },
+        "totalClasses": 5
+      },
+      {
+        "id": 124,
+        "name": {
+          "en": "Reb Sholom Ber Groner",
+          "he": "ר' שלום בער גראנער",
+          "yi": "ר' שלום בער גראנער"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 191,
+        "name": {
+          "en": "Reb Shmuel Gurevitch",
+          "he": "ר' שמואל גורעוויטש",
+          "yi": "ר' שמואל גורעוויטש"
+        },
+        "totalClasses": 1
+      }
+    ]
+  },
+  {
+    "latter": "ד",
+    "authors": [
+      {
+        "id": 71,
+        "name": {
+          "en": "Reb Dovid Dubov",
+          "he": "ר' דוד דובאוו",
+          "yi": "ר' דוד דובאוו"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 58,
+        "name": {
+          "en": "Reb Chaim Shalom Deutch",
+          "he": "ר' חיים שלום דייטש",
+          "yi": "ר' חיים שלום דייטש"
+        },
+        "totalClasses": 303
+      },
+      {
+        "id": 109,
+        "name": {
+          "en": "Reb Yisroel Deren",
+          "he": "ר' ישראל דערען",
+          "yi": "ר' ישראל דערען"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 110,
+        "name": {
+          "en": "Reb Shimon Dexter",
+          "he": "ר' שמעון דעקסטער",
+          "yi": "ר' שמעון דעקסטער"
+        },
+        "totalClasses": 21
+      }
+    ]
+  },
+  {
+    "latter": "ה",
+    "authors": [
+      {
+        "id": 46,
+        "name": {
+          "en": "Reb Yosef Hecht",
+          "he": "ר' יוסף העכט",
+          "yi": "ר' יוסף העכט"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 129,
+        "name": {
+          "en": "Reb Yakov Halperin",
+          "he": "ר' יעקב האלפרין",
+          "yi": "ר' יעקב האלפרין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 130,
+        "name": {
+          "en": "Reb Moshe Havlin",
+          "he": "ר' משה הבלין",
+          "yi": "ר' משה הבלין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 132,
+        "name": {
+          "en": "Reb Moshe Herson",
+          "he": "ר' משה הערסאן",
+          "yi": "ר' משה הערסאן"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 131,
+        "name": {
+          "en": "Reb Fishel Hershkowitz",
+          "he": "ר' פישעל הערשקאוויטש",
+          "yi": "ר' פישעל הערשקאוויטש"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 201,
+        "name": {
+          "en": "Reb Shmuel Elazar Halperin",
+          "he": "ר' שמואל אלעזר האלפרין",
+          "yi": "ר' שמואל אלעזר האלפרין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 11,
+        "name": {
+          "en": "Reb Shmuel Heber",
+          "he": "ר' שמואל הבר",
+          "yi": "ר' שמואל הבר"
+        },
+        "totalClasses": 16
+      }
+    ]
+  },
+  {
+    "latter": "ו",
+    "authors": [
+      {
+        "id": 204,
+        "name": {
+          "en": "Reb Bentzion Yaakov Halevi Wosner",
+          "he": "ר' בן ציון יעקב הלוי וואזנער",
+          "yi": "ר' בן ציון יעקב הלוי וואזנער"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 181,
+        "name": {
+          "en": "Reb Binyomin Williger",
+          "he": "ר' בנימין ווילליגער",
+          "yi": "ר' בנימין ווילליגער"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 177,
+        "name": {
+          "en": "Reb Berl Weiss",
+          "he": "ר' בערעל ווייס",
+          "yi": "ר' בערעל ווייס"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 56,
+        "name": {
+          "en": "Reb Zushe Wilhelm",
+          "he": "ר' זושא ווילהעלם",
+          "yi": "ר' זושא ווילהעלם"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 90,
+        "name": {
+          "en": "Reb Zushe Winner",
+          "he": "ר' זושא ווינער",
+          "yi": "ר' זושא ווינער"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 176,
+        "name": {
+          "en": "Reb Yehuda Weg",
+          "he": "ר' יהודה וועג",
+          "yi": "ר' יהודה וועג"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 50,
+        "name": {
+          "en": "Reb Yosef Wineberg",
+          "he": "ר' יוסף וויינבערג",
+          "yi": "ר' יוסף וויינבערג"
+        },
+        "totalClasses": 443
+      },
+      {
+        "id": 44,
+        "name": {
+          "en": "Reb Yakov Moshe Wallberg",
+          "he": "ר' יעקב משה וואלבערג",
+          "yi": "ר' יעקב משה וואלבערג"
+        },
+        "totalClasses": 4
+      },
+      {
+        "id": 175,
+        "name": {
+          "en": "Reb Yeshayahu Weber",
+          "he": "ר' ישעיהו וועבער",
+          "yi": "ר' ישעיהו וועבער"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 13,
+        "name": {
+          "en": "Reb Leima Wilhelm",
+          "he": "ר' לימא ווילהעלם",
+          "yi": "ר' לימא ווילהעלם"
+        },
+        "totalClasses": 378
+      },
+      {
+        "id": 82,
+        "name": {
+          "en": "Reb Mendel Wechter",
+          "he": "ר' מענדל וועכטר",
+          "yi": "ר' מענדל וועכטר"
+        },
+        "totalClasses": 163
+      },
+      {
+        "id": 184,
+        "name": {
+          "en": "Reb Moshe Wolfson",
+          "he": "ר' משה וואלפסאן",
+          "yi": "ר' משה וואלפסאן"
+        },
+        "totalClasses": 21
+      },
+      {
+        "id": 29,
+        "name": {
+          "en": "Reb Akiva Wagner",
+          "he": "ר' עקיבא ווגנר",
+          "yi": "ר' עקיבא ווגנר"
+        },
+        "totalClasses": 4
+      },
+      {
+        "id": 180,
+        "name": {
+          "en": "Reb Tzvi Wilhelm",
+          "he": "ר' צבי ווילהעלם",
+          "yi": "ר' צבי ווילהעלם"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 179,
+        "name": {
+          "en": "Reb Shlomo Wilhelm",
+          "he": "ר' שלמה ווילהעלם",
+          "yi": "ר' שלמה ווילהעלם"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 178,
+        "name": {
+          "en": "Reb Simcha Werner",
+          "he": "ר' שמחה ווערנער",
+          "yi": "ר' שמחה ווערנער"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 182,
+        "name": {
+          "en": "Reb Shneur Zalman Wilschanski",
+          "he": "ר' שניאור זלמן ווילשאנסקי",
+          "yi": "ר' שניאור זלמן ווילשאנסקי"
+        },
+        "totalClasses": 3
+      }
+    ]
+  },
+  {
+    "latter": "ז",
+    "authors": [
+      {
+        "id": 186,
+        "name": {
+          "en": "Reb Yosef Yitzchok Zaltzman",
+          "he": "ר' יוסף יצחק זאלצמאן",
+          "yi": "ר' יוסף יצחק זאלצמאן"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 187,
+        "name": {
+          "en": "Reb Yerachmiel Zeltzer",
+          "he": "ר' ירחמיאל זעלצער",
+          "yi": "ר' ירחמיאל זעלצער"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 98,
+        "name": {
+          "en": "Reb Michoel Seligson",
+          "he": "ר' מיכאל זעליגסאן",
+          "yi": "ר' מיכאל זעליגסאן"
+        },
+        "totalClasses": 416
+      },
+      {
+        "id": 86,
+        "name": {
+          "en": "Reb Shlomo Zarchi",
+          "he": "ר' שלמה זרחי",
+          "yi": "ר' שלמה זרחי"
+        },
+        "totalClasses": 18
+      },
+      {
+        "id": 188,
+        "name": {
+          "en": "Reb Shmuel Yehuda Zilber",
+          "he": "ר' שמואל יהודה זילבער",
+          "yi": "ר' שמואל יהודה זילבער"
+        },
+        "totalClasses": 1
+      }
+    ]
+  },
+  {
+    "latter": "ח",
+    "authors": [
+      {
+        "id": 107,
+        "name": {
+          "en": "Reb Yehuda Chitrik",
+          "he": "ר' יהודה חיטריק",
+          "yi": "ר' יהודה חיטריק"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 25,
+        "name": {
+          "en": "Reb Shalom Charitonov",
+          "he": "ר' שלום חאריטאנאוו",
+          "yi": "ר' שלום חאריטאנאוו"
+        },
+        "totalClasses": 143
+      }
+    ]
+  },
+  {
+    "latter": "ט",
+    "authors": [
+      {
+        "id": 198,
+        "name": {
+          "en": "Reb Aharon Tosig",
+          "he": "ר' אהרן טויסיג",
+          "yi": "ר' אהרן טויסיג"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 57,
+        "name": {
+          "en": "Reb Nachman Yosef Twersky",
+          "he": "ר' נחמן יוסף טווערסקי",
+          "yi": "ר' נחמן יוסף טווערסקי"
+        },
+        "totalClasses": 16
+      },
+      {
+        "id": 67,
+        "name": {
+          "en": "Reb Tzvi Telzner",
+          "he": "ר' צבי טלזנר",
+          "yi": "ר' צבי טלזנר"
+        },
+        "totalClasses": 1
+      }
+    ]
+  },
+  {
+    "latter": "י",
+    "authors": [
+      {
+        "id": 23,
+        "name": {
+          "en": "Reb Yossi Jacobson",
+          "he": "ר' יוסף יצחק יעקבסאהן",
+          "yi": "ר' יוסף יצחק יעקבסאהן"
+        },
+        "totalClasses": 89
+      }
+    ]
+  },
+  {
+    "latter": "כ",
+    "authors": [
+      {
+        "id": 137,
+        "name": {
+          "en": "Reb Zev Katz",
+          "he": "ר' זאב כ\"ץ",
+          "yi": "ר' זאב כ\"ץ"
+        },
+        "totalClasses": 74
+      },
+      {
+        "id": 8,
+        "name": {
+          "en": "Reb Yoel Kahn",
+          "he": "ר' יואל כהן",
+          "yi": "ר' יואל כהן"
+        },
+        "totalClasses": 3431
+      }
+    ]
+  },
+  {
+    "latter": "ך",
+    "authors": []
+  },
+  {
+    "latter": "ל",
+    "authors": [
+      {
+        "id": 141,
+        "name": {
+          "en": "Reb Eliyahu Landau",
+          "he": "ר' אליהו לנדא",
+          "yi": "ר' אליהו לנדא"
+        },
+        "totalClasses": 11
+      },
+      {
+        "id": 16,
+        "name": {
+          "en": "Reb Berel Lipsker",
+          "he": "ר' בערל ליפסקער",
+          "yi": "ר' בערל ליפסקער"
+        },
+        "totalClasses": 21
+      },
+      {
+        "id": 143,
+        "name": {
+          "en": "Reb Berel Lazar",
+          "he": "ר' בערעל לאזאר",
+          "yi": "ר' בערעל לאזאר"
+        },
+        "totalClasses": 6
+      },
+      {
+        "id": 21,
+        "name": {
+          "en": "Reb Boruch Dov Leshes",
+          "he": "ר' ברוך דוב לשס",
+          "yi": "ר' ברוך דוב לשס"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 197,
+        "name": {
+          "en": "Reb Dovid Moshe Lieberman",
+          "he": "ר' דוד משה ליבערמאן",
+          "yi": "ר' דוד משה ליבערמאן"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 142,
+        "name": {
+          "en": "Reb Chaim Yitzchok Isaac Landau",
+          "he": "ר' חיים יצחק אייזיק לנדא",
+          "yi": "ר' חיים יצחק אייזיק לנדא"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 80,
+        "name": {
+          "en": "Reb Yaakov Landau",
+          "he": "ר' יעקב לנדא",
+          "yi": "ר' יעקב לנדא"
+        },
+        "totalClasses": 27
+      },
+      {
+        "id": 140,
+        "name": {
+          "en": "Reb Menachem Mendel Labkowsky",
+          "he": "ר' מנחם מענדל לאבקאווסקי",
+          "yi": "ר' מנחם מענדל לאבקאווסקי"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 63,
+        "name": {
+          "en": "Reb Mendel Levin",
+          "he": "ר' מענדל לוין",
+          "yi": "ר' מענדל לוין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 146,
+        "name": {
+          "en": "Reb Mendel Lipsker",
+          "he": "ר' מענדל ליפסקער",
+          "yi": "ר' מענדל ליפסקער"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 193,
+        "name": {
+          "en": "Reb Moshe Chaim Levin",
+          "he": "ר' משה חיים לעווין",
+          "yi": "ר' משה חיים לעווין"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 192,
+        "name": {
+          "en": "Reb Moshe Yehuda Leib Landau",
+          "he": "ר' משה יהודה ליב לנדא",
+          "yi": "ר' משה יהודה ליב לנדא"
+        },
+        "totalClasses": 5
+      },
+      {
+        "id": 74,
+        "name": {
+          "en": "Reb Sholom Ber Levin",
+          "he": "ר' שלום דוב בער לעווין",
+          "yi": "ר' שלום דוב בער לעווין"
+        },
+        "totalClasses": 5
+      },
+      {
+        "id": 144,
+        "name": {
+          "en": "Reb Shimon Lazarov",
+          "he": "ר' שמעון לאזארוב",
+          "yi": "ר' שמעון לאזארוב"
+        },
+        "totalClasses": 4
+      }
+    ]
+  },
+  {
+    "latter": "מ",
+    "authors": [
+      {
+        "id": 39,
+        "name": {
+          "en": "Reb Avrohom Man",
+          "he": "ר' אברהם מאן",
+          "yi": "ר' אברהם מאן"
+        },
+        "totalClasses": 16
+      },
+      {
+        "id": 147,
+        "name": {
+          "en": "Reb Eliyahu Matusof",
+          "he": "ר' אליהו מאטיסאוו",
+          "yi": "ר' אליהו מאטיסאוו"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 149,
+        "name": {
+          "en": "Reb Berel Mockin",
+          "he": "ר' בערעל מוצקין",
+          "yi": "ר' בערעל מוצקין"
+        },
+        "totalClasses": 14
+      },
+      {
+        "id": 150,
+        "name": {
+          "en": "Reb Yochonon Morosow",
+          "he": "ר' יוחנן מורוזוב",
+          "yi": "ר' יוחנן מורוזוב"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 53,
+        "name": {
+          "en": "Reb Nisan Mangel",
+          "he": "ר' ניסן מאנגעל",
+          "yi": "ר' ניסן מאנגעל"
+        },
+        "totalClasses": 6
+      },
+      {
+        "id": 79,
+        "name": {
+          "en": "Reb Peretz Mockin",
+          "he": "ר' פרץ מוצקין",
+          "yi": "ר' פרץ מוצקין"
+        },
+        "totalClasses": 39
+      },
+      {
+        "id": 15,
+        "name": {
+          "en": "Reb Shlomo Majeski",
+          "he": "ר' שלמה מאיעסקי",
+          "yi": "ר' שלמה מאיעסקי"
+        },
+        "totalClasses": 90
+      }
+    ]
+  },
+  {
+    "latter": "ם",
+    "authors": []
+  },
+  {
+    "latter": "נ",
+    "authors": [
+      {
+        "id": 151,
+        "name": {
+          "en": "Reb Yosef Yitzchok Nemenov",
+          "he": "ר' יוסף יצחק נעמענאוו",
+          "yi": "ר' יוסף יצחק נעמענאוו"
+        },
+        "totalClasses": 2
+      }
+    ]
+  },
+  {
+    "latter": "ן",
+    "authors": []
+  },
+  {
+    "latter": "ס",
+    "authors": [
+      {
+        "id": 168,
+        "name": {
+          "en": "Reb Aaron Serebransky",
+          "he": "ר' אהרן סערעבריאנסקי",
+          "yi": "ר' אהרן סערעבריאנסקי"
+        },
+        "totalClasses": 7
+      },
+      {
+        "id": 169,
+        "name": {
+          "en": "Reb Chaim Serebransky",
+          "he": "ר' חיים סערעבריאנסקי",
+          "yi": "ר' חיים סערעבריאנסקי"
+        },
+        "totalClasses": 5
+      },
+      {
+        "id": 167,
+        "name": {
+          "en": "Reb Yosef Segal",
+          "he": "ר' יוסף סגל",
+          "yi": "ר' יוסף סגל"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 28,
+        "name": {
+          "en": "Reb Yechezkel Sofer",
+          "he": "ר' יחזקאל סופר",
+          "yi": "ר' יחזקאל סופר"
+        },
+        "totalClasses": 16
+      },
+      {
+        "id": 22,
+        "name": {
+          "en": "Reb Naftali Silverberg",
+          "he": "ר' נפתלי סילבערבערג",
+          "yi": "ר' נפתלי סילבערבערג"
+        },
+        "totalClasses": 6
+      },
+      {
+        "id": 45,
+        "name": {
+          "en": "Reb Shabtai Slavaticki",
+          "he": "ר' שבתי סלבטיצקי",
+          "yi": "ר' שבתי סלבטיצקי"
+        },
+        "totalClasses": 6
+      }
+    ]
+  },
+  {
+    "latter": "ע",
+    "authors": [
+      {
+        "id": 112,
+        "name": {
+          "en": "Reb Usher Ekshtein",
+          "he": "ר' אשר עקסטיין",
+          "yi": "ר' אשר עקסטיין"
+        },
+        "totalClasses": 1
+      }
+    ]
+  },
+  {
+    "latter": "פ",
+    "authors": [
+      {
+        "id": 160,
+        "name": {
+          "en": "Reb Shaul Yehuda Prizant (MiTzanz Zvhil)",
+          "he": "הגה\"צ מצאנז זוועהיל ר' שאול יהודה פריזאנט",
+          "yi": "הגה\"צ מצאנז זוועהיל ר' שאול יהודה פריזאנט"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 48,
+        "name": {
+          "en": "Reb Aba Paltiel",
+          "he": "ר' אבא פלטיאל",
+          "yi": "ר' אבא פלטיאל"
+        },
+        "totalClasses": 7
+      },
+      {
+        "id": 55,
+        "name": {
+          "en": "Reb Avrohom Baruch Pevzner",
+          "he": "ר' אברהם ברוך פבזנר",
+          "yi": "ר' אברהם ברוך פבזנר"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 203,
+        "name": {
+          "en": "Reb Eliye Fisher",
+          "he": "ר' אלי' פישר",
+          "yi": "ר' אלי' פישר"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 117,
+        "name": {
+          "en": "Reb Eliezer Dovid Friedman",
+          "he": "ר' אליעזר דוד פרידמאן",
+          "yi": "ר' אליעזר דוד פרידמאן"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 14,
+        "name": {
+          "en": "Reb Ephraim Piekarski",
+          "he": "ר' אפרים פיעקארסקי",
+          "yi": "ר' אפרים פיעקארסקי"
+        },
+        "totalClasses": 36
+      },
+      {
+        "id": 85,
+        "name": {
+          "en": "Reb Asher Farkash",
+          "he": "ר' אשר פרקש",
+          "yi": "ר' אשר פרקש"
+        },
+        "totalClasses": 32
+      },
+      {
+        "id": 159,
+        "name": {
+          "en": "Reb Zushe Posner",
+          "he": "ר' זושא פוזנער",
+          "yi": "ר' זושא פוזנער"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 42,
+        "name": {
+          "en": "Reb Yossi Paltiel",
+          "he": "ר' יוסף יצחק פלטיאל",
+          "yi": "ר' יוסף יצחק פלטיאל"
+        },
+        "totalClasses": 6
+      },
+      {
+        "id": 155,
+        "name": {
+          "en": "Reb Yosef Yitzchok Pevzner",
+          "he": "ר' יוסף יצחק פעווזנער",
+          "yi": "ר' יוסף יצחק פעווזנער"
+        },
+        "totalClasses": 6
+      },
+      {
+        "id": 18,
+        "name": {
+          "en": "Reb Yekusiel Feldman",
+          "he": "ר' יקותיאל פלדמן",
+          "yi": "ר' יקותיאל פלדמן"
+        },
+        "totalClasses": 38
+      },
+      {
+        "id": 34,
+        "name": {
+          "en": "Reb Yekusiel Farkash",
+          "he": "ר' יקותיאל פרקש",
+          "yi": "ר' יקותיאל פרקש"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 10,
+        "name": {
+          "en": "Reb Yisroel Friedman",
+          "he": "ר' ישראל פרידמאן",
+          "yi": "ר' ישראל פרידמאן"
+        },
+        "totalClasses": 60
+      },
+      {
+        "id": 158,
+        "name": {
+          "en": "Reb Leibel Posner",
+          "he": "ר' לייבל פוזנער",
+          "yi": "ר' לייבל פוזנער"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 64,
+        "name": {
+          "en": "Reb Manis Friedman",
+          "he": "ר' מאניס פרידמן",
+          "yi": "ר' מאניס פרידמן"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 72,
+        "name": {
+          "en": "Reb Mendel Perlow",
+          "he": "ר' מנחם מענדל פערלאוו",
+          "yi": "ר' מנחם מענדל פערלאוו"
+        },
+        "totalClasses": 106
+      },
+      {
+        "id": 154,
+        "name": {
+          "en": "Reb Menashe Perman",
+          "he": "ר' מנשה פערמאן",
+          "yi": "ר' מנשה פערמאן"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 116,
+        "name": {
+          "en": "Reb Mendel Fogel",
+          "he": "ר' מענדל פויגל",
+          "yi": "ר' מענדל פויגל"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 153,
+        "name": {
+          "en": "Reb Moshe Binyomin Perlstein",
+          "he": "ר' משה בנימין פערלשטיין",
+          "yi": "ר' משה בנימין פערלשטיין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 115,
+        "name": {
+          "en": "Reb Moshe Feller",
+          "he": "ר' משה פעלער",
+          "yi": "ר' משה פעלער"
+        },
+        "totalClasses": 3
+      },
+      {
+        "id": 113,
+        "name": {
+          "en": "Reb Peretz Feigenson",
+          "he": "ר' פרץ פייגענסאן",
+          "yi": "ר' פרץ פייגענסאן"
+        },
+        "totalClasses": 8
+      },
+      {
+        "id": 114,
+        "name": {
+          "en": "Reb Sholom Feldman",
+          "he": "ר' שלום פעלדמאן",
+          "yi": "ר' שלום פעלדמאן"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 157,
+        "name": {
+          "en": "Reb Shmuel Plotkin",
+          "he": "ר' שמואל פלאטקין",
+          "yi": "ר' שמואל פלאטקין"
+        },
+        "totalClasses": 2
+      }
+    ]
+  },
+  {
+    "latter": "ף",
+    "authors": []
+  },
+  {
+    "latter": "צ",
+    "authors": [
+      {
+        "id": 106,
+        "name": {
+          "en": "Reb Aaron Eliezer Ceitlin",
+          "he": "ר' אהרן אליעזר צייטלין",
+          "yi": "ר' אהרן אליעזר צייטלין"
+        },
+        "totalClasses": 8
+      },
+      {
+        "id": 77,
+        "name": {
+          "en": "Reb Meilich Zwiebel",
+          "he": "ר' אלימלך (מיילך) צוויבל",
+          "yi": "ר' אלימלך (מיילך) צוויבל"
+        },
+        "totalClasses": 292
+      },
+      {
+        "id": 196,
+        "name": {
+          "en": "Reb Gavriel Tziner",
+          "he": "ר' גבריאל צינער",
+          "yi": "ר' גבריאל צינער"
+        },
+        "totalClasses": 2
+      }
+    ]
+  },
+  {
+    "latter": "ץ",
+    "authors": []
+  },
+  {
+    "latter": "ק",
+    "authors": [
+      {
+        "id": 78,
+        "name": {
+          "en": "Reb Berel Korf",
+          "he": "ר' בערל קארף",
+          "yi": "ר' בערל קארף"
+        },
+        "totalClasses": 38
+      },
+      {
+        "id": 139,
+        "name": {
+          "en": "Reb Velvel Konikov",
+          "he": "ר' וועלוועל קאניקאוו",
+          "yi": "ר' וועלוועל קאניקאוו"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 66,
+        "name": {
+          "en": "Reb Yosef Klyne",
+          "he": "ר' יוסף קליין",
+          "yi": "ר' יוסף קליין"
+        },
+        "totalClasses": 21
+      },
+      {
+        "id": 133,
+        "name": {
+          "en": "Reb Yechiel M M Kalmenson",
+          "he": "ר' יחיאל קלמנסון",
+          "yi": "ר' יחיאל קלמנסון"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 138,
+        "name": {
+          "en": "Reb Yitzchok Kogan",
+          "he": "ר' יצחק קוגען",
+          "yi": "ר' יצחק קוגען"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 49,
+        "name": {
+          "en": "Reb Yisroel Shimon Kalmenson",
+          "he": "ר' ישראל שמעון קלמנסון",
+          "yi": "ר' ישראל שמעון קלמנסון"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 136,
+        "name": {
+          "en": "Reb Levi Kaplan",
+          "he": "ר' לוי יצחק קאפלאן",
+          "yi": "ר' לוי יצחק קאפלאן"
+        },
+        "totalClasses": 7
+      },
+      {
+        "id": 135,
+        "name": {
+          "en": "Reb Leibel Kaplan",
+          "he": "ר' לייבעל קאפלאן",
+          "yi": "ר' לייבעל קאפלאן"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 134,
+        "name": {
+          "en": "Reb Mordechai Kanelsky",
+          "he": "ר' מרדכי קאנעלסקי",
+          "yi": "ר' מרדכי קאנעלסקי"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 41,
+        "name": {
+          "en": "Reb Pinye Korf",
+          "he": "ר' פנחס (פניע) קארף",
+          "yi": "ר' פנחס (פניע) קארף"
+        },
+        "totalClasses": 21
+      },
+      {
+        "id": 108,
+        "name": {
+          "en": "Reb Shlomo Cunin",
+          "he": "ר' שלמה קונין",
+          "yi": "ר' שלמה קונין"
+        },
+        "totalClasses": 7
+      },
+      {
+        "id": 59,
+        "name": {
+          "en": "Reb Shlomo Kaplan",
+          "he": "ר' שלמה קפלן",
+          "yi": "ר' שלמה קפלן"
+        },
+        "totalClasses": 273
+      }
+    ]
+  },
+  {
+    "latter": "ר",
+    "authors": [
+      {
+        "id": 166,
+        "name": {
+          "en": "Reb Avrohom Rosenfeld",
+          "he": "ר' אברהם ראזענפעלד",
+          "yi": "ר' אברהם ראזענפעלד"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 76,
+        "name": {
+          "en": "Reb Aryeh Leib Raskin",
+          "he": "ר' אהרן ליב ראסקין",
+          "yi": "ר' אהרן ליב ראסקין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 99,
+        "name": {
+          "en": "Reb Elazar Nisan Rubin",
+          "he": "ר' אלעזר ניסן רובין",
+          "yi": "ר' אלעזר ניסן רובין"
+        },
+        "totalClasses": 1017
+      },
+      {
+        "id": 163,
+        "name": {
+          "en": "Reb Dovid Raskin",
+          "he": "ר' דוד ראסקין",
+          "yi": "ר' דוד ראסקין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 164,
+        "name": {
+          "en": "Reb Yehuda Leib Raskin",
+          "he": "ר' יהודה לייב ראסקין",
+          "yi": "ר' יהודה לייב ראסקין"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 162,
+        "name": {
+          "en": "Reb Yitzchok Raitport",
+          "he": "ר' יצחק רייטפארט",
+          "yi": "ר' יצחק רייטפארט"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 69,
+        "name": {
+          "en": "Reb Yisroel Noach Raichik",
+          "he": "ר' ישראל נח רייטשיק",
+          "yi": "ר' ישראל נח רייטשיק"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 194,
+        "name": {
+          "en": "Reb Sholom Mordechai Rubashkin",
+          "he": "ר' שלום מרדכי רובאשקין",
+          "yi": "ר' שלום מרדכי רובאשקין"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 161,
+        "name": {
+          "en": "Reb Shimon Raichik",
+          "he": "ר' שמעון רייטשיק",
+          "yi": "ר' שמעון רייטשיק"
+        },
+        "totalClasses": 6
+      },
+      {
+        "id": 165,
+        "name": {
+          "en": "Reb Shmerel Roitblat",
+          "he": "ר' שמערעל רויטבלאט",
+          "yi": "ר' שמערעל רויטבלאט"
+        },
+        "totalClasses": 2
+      }
+    ]
+  },
+  {
+    "latter": "ש",
+    "authors": [
+      {
+        "id": 195,
+        "name": {
+          "en": "Chernovitz Rebbe Rav Moshe Schneibalg",
+          "he": "אדמו\"ר מטשערנאוויטש רב משה שנייבאלג",
+          "yi": "אדמו\"ר מטשערנאוויטש רב משה שנייבאלג"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 172,
+        "name": {
+          "en": "Reb Avrohom Chaim Steinwurtzel",
+          "he": "ר' אברהם חיים שטיינווארצעל",
+          "yi": "ר' אברהם חיים שטיינווארצעל"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 173,
+        "name": {
+          "en": "Reb Avrohom Sternberg",
+          "he": "ר' אברהם שטערנבערג",
+          "yi": "ר' אברהם שטערנבערג"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 37,
+        "name": {
+          "en": "Reb Aharon Yakov Schwei",
+          "he": "ר' אהרן יעקב שוויי",
+          "yi": "ר' אהרן יעקב שוויי"
+        },
+        "totalClasses": 38
+      },
+      {
+        "id": 20,
+        "name": {
+          "en": "Reb Chaim Shochat",
+          "he": "ר' חיים שוחט",
+          "yi": "ר' חיים שוחט"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 170,
+        "name": {
+          "en": "Reb Chaim Shmerler",
+          "he": "ר' חיים שמערלער",
+          "yi": "ר' חיים שמערלער"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 54,
+        "name": {
+          "en": "Reb Yosef Yitzchok Schmukler",
+          "he": "ר' יוסף יצחק שמוקלער",
+          "yi": "ר' יוסף יצחק שמוקלער"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 171,
+        "name": {
+          "en": "Reb Yitzchok Shpringer",
+          "he": "ר' יצחק שפרינגער",
+          "yi": "ר' יצחק שפרינגער"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 12,
+        "name": {
+          "en": "Reb Leibel Schapiro",
+          "he": "ר' ליבל שפירא",
+          "yi": "ר' ליבל שפירא"
+        },
+        "totalClasses": 8
+      },
+      {
+        "id": 43,
+        "name": {
+          "en": "Reb Mendel Schapiro",
+          "he": "ר' מענדל שפירא",
+          "yi": "ר' מענדל שפירא"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 200,
+        "name": {
+          "en": "Reb Mordechai Shlomo Steinmetz",
+          "he": "ר' מרדכי שלמה שטיינמעץ",
+          "yi": "ר' מרדכי שלמה שטיינמעץ"
+        },
+        "totalClasses": 1
+      },
+      {
+        "id": 174,
+        "name": {
+          "en": "Reb Nochum Sternberg",
+          "he": "ר' נחום שטערנבערג",
+          "yi": "ר' נחום שטערנבערג"
+        },
+        "totalClasses": 2
+      },
+      {
+        "id": 17,
+        "name": {
+          "en": "Reb Nachman Schapiro",
+          "he": "ר' נחמן שפירא",
+          "yi": "ר' נחמן שפירא"
+        },
+        "totalClasses": 77
+      },
+      {
+        "id": 52,
+        "name": {
+          "en": "Reb Ezra Shochat",
+          "he": "ר' עזרא שוחט",
+          "yi": "ר' עזרא שוחט"
+        },
+        "totalClasses": 8
+      },
+      {
+        "id": 24,
+        "name": {
+          "en": "Reb Shlomo Sternberg",
+          "he": "ר' שלמה שטערנבערג",
+          "yi": "ר' שלמה שטערנבערג"
+        },
+        "totalClasses": 17
+      },
+      {
+        "id": 61,
+        "name": {
+          "en": "Reb Shmuel Shor",
+          "he": "ר' שמואל שור",
+          "yi": "ר' שמואל שור"
+        },
+        "totalClasses": 91
+      }
+    ]
+  },
+  {
+    "latter": "ת",
+    "authors": []
+  }
+]

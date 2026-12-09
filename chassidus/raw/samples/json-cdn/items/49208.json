@@ -1,0 +1,127 @@
+{
+  "id": 49208,
+  "title": "התוועדות י״ט כסלו ה׳תשפ״ז",
+  "filePath": null,
+  "fileName": null,
+  "duration": null,
+  "categories": [
+    {
+      "id": "29149",
+      "title": "שיעורים מיוחדים",
+      "totalPages": 0,
+      "subtitle": null,
+      "seriesId": null,
+      "isToggle": false
+    }
+  ],
+  "author": {
+    "id": 211,
+    "name": {
+      "en": "Various",
+      "he": "שונים",
+      "yi": "שונים"
+    },
+    "totalClasses": 752
+  },
+  "topics": [
+    {
+      "id": 1012,
+      "title": {
+        "he": "יט כסלו",
+        "en": "Yud Tes Kislev",
+        "yi": "יט כסלו"
+      }
+    }
+  ],
+  "hasBookVersion": false,
+  "isDegraded": false,
+  "subtitle": null,
+  "upcomingSoundtracks": {
+    "29149": {
+      "currentTrackPosition": 5,
+      "playlistItemsCount": 2,
+      "playlist": [
+        {
+          "id": 49177,
+          "title": "ויקח מן הבא בידו - 25: - #1",
+          "filePath": null,
+          "fileName": null,
+          "duration": null,
+          "categories": [
+            {
+              "id": "34312",
+              "title": "תורה אור - לקוטי תורה",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            },
+            {
+              "id": "29149",
+              "title": "שיעורים מיוחדים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "author": {
+            "id": 60,
+            "name": {
+              "en": "Reb Fishel Oster",
+              "he": "ר' פישל אסטער",
+              "yi": "ר' פישל אסטער"
+            }
+          },
+          "topics": [],
+          "hasBookVersion": true,
+          "isDegraded": false,
+          "subtitle": null,
+          "linkType": "SOUNDTRACK",
+          "linkTarget": "49176",
+          "metadata": null,
+          "isAllowDownload": true,
+          "sortOrder": 3
+        },
+        {
+          "id": 49110,
+          "title": "‮פתח אליהו - יג: - 5#",
+          "filePath": null,
+          "fileName": null,
+          "duration": null,
+          "categories": [
+            {
+              "id": "29149",
+              "title": "שיעורים מיוחדים",
+              "totalPages": 0,
+              "subtitle": null,
+              "seriesId": null,
+              "isToggle": false
+            }
+          ],
+          "author": {
+            "id": 78,
+            "name": {
+              "en": "Reb Berel Korf",
+              "he": "ר' בערל קארף",
+              "yi": "ר' בערל קארף"
+            }
+          },
+          "topics": [],
+          "hasBookVersion": true,
+          "isDegraded": false,
+          "subtitle": null,
+          "linkType": "SOUNDTRACK",
+          "linkTarget": "49109",
+          "metadata": null,
+          "isAllowDownload": true,
+          "sortOrder": 4
+        }
+      ]
+    }
+  },
+  "linkType": "CATEGORY",
+  "linkTarget": "63616",
+  "metadata": null,
+  "isAllowDownload": true
+}

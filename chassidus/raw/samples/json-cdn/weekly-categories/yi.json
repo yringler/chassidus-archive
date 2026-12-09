@@ -1,0 +1,73 @@
+[
+  {
+    "id": "132",
+    "title": "מקץ",
+    "totalSubCategories": 3,
+    "totalSoundtracks": 0,
+    "subCategories": [
+      {
+        "id": "34982",
+        "title": "רעיונות",
+        "totalSubCategories": 0,
+        "totalSoundtracks": 4,
+        "subCategories": [],
+        "totalPages": 1,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "34489",
+        "title": "ספרים",
+        "totalSubCategories": 2,
+        "totalSoundtracks": 0,
+        "subCategories": [
+          {
+            "id": "34498",
+            "title": "תורה אור - לקוטי תורה",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          },
+          {
+            "id": "34490",
+            "title": "ספר המאמרים מלוקט",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          }
+        ],
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "35079",
+        "title": "קול רבינו",
+        "totalSubCategories": 1,
+        "totalSoundtracks": 0,
+        "subCategories": [
+          {
+            "id": "35080",
+            "title": "קול רבינו: שיחה",
+            "totalPages": 0,
+            "subtitle": null,
+            "seriesId": null,
+            "isToggle": false
+          }
+        ],
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    ],
+    "totalPages": 0,
+    "subtitle": null,
+    "seriesId": null,
+    "isToggle": true
+  }
+]

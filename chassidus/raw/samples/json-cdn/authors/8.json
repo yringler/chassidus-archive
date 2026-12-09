@@ -1,0 +1,79 @@
+{
+  "id": 8,
+  "name": {
+    "en": "Reb Yoel Kahn",
+    "he": "ר' יואל כהן",
+    "yi": "ר' יואל כהן"
+  },
+  "categoriesByLanguage": {
+    "en": [],
+    "he": [],
+    "yi": [
+      {
+        "id": "8-97",
+        "title": "ספרים",
+        "totalSubCategories": 5,
+        "totalSoundtracks": 0,
+        "totalPages": 0,
+        "subtitle": "",
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "8-102",
+        "title": "פרשיות",
+        "totalSubCategories": 5,
+        "totalSoundtracks": 0,
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "8-103",
+        "title": "ענינא דיומא",
+        "totalSubCategories": 12,
+        "totalSoundtracks": 0,
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "8-99",
+        "title": "נושאים",
+        "totalSubCategories": 10,
+        "totalSoundtracks": 0,
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "8-100",
+        "title": "התוועדות חסידים",
+        "totalSubCategories": 11,
+        "totalSoundtracks": 0,
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      },
+      {
+        "id": "8-105",
+        "title": "ניגונים",
+        "totalSubCategories": 1,
+        "totalSoundtracks": 0,
+        "totalPages": 0,
+        "subtitle": null,
+        "seriesId": null,
+        "isToggle": false
+      }
+    ]
+  },
+  "itemsCount": {
+    "en": 0,
+    "he": 0,
+    "yi": "3431"
+  }
+}

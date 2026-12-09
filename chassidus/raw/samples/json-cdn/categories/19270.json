@@ -1,0 +1,31 @@
+{
+  "id": "19270",
+  "title": "אדמו\"ר מוהר\"ש",
+  "path": [
+    {
+      "id": "96",
+      "title": "אידיש",
+      "isToggle": false,
+      "type": "category"
+    },
+    {
+      "id": "106",
+      "title": "סיפורים",
+      "isToggle": false,
+      "type": "category"
+    },
+    {
+      "id": "19270",
+      "title": "אדמו\"ר מוהר\"ש",
+      "isToggle": false,
+      "type": "category"
+    }
+  ],
+  "totalSubCategories": 0,
+  "totalSoundtracks": 29,
+  "subCategories": [],
+  "totalPages": 2,
+  "subtitle": null,
+  "seriesId": null,
+  "isToggle": false
+}
