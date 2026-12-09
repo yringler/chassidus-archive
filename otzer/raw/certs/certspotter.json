@@ -1,0 +1,20 @@
+[
+	{
+		"id": "17845601072",
+		"tbs_sha256": "8c36c6168f8e90daed84831e8e4a911fdf658a030d78b003abeb612f6dd00c55",
+		"cert_sha256": "5be9c789f30efd51f7abb8240d878a0e4c64ca726c08b05a71af3f7aeca899ca",
+		"dns_names": [
+			"otzerhachassidus.com",
+			"www.otzerhachassidus.com"
+		],
+		"pubkey_sha256": "04e342403658bc1a60ef9c4e9d566558d3dd211bc7151b9e430049bab50369f9",
+		"issuer": {
+			"friendly_name": "Let's Encrypt",
+			"pubkey_sha256": "9d637b3d27a9e570d07607b9ccadb80a70915c7af72afce12841b1b1da825fd1",
+			"name": "C=US, O=Let's Encrypt, CN=YR2"
+		},
+		"not_before": "2026-10-18T03:06:05Z",
+		"not_after": "2027-01-16T03:06:04Z",
+		"revoked": false
+	}
+]

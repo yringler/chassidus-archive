@@ -1,0 +1,27 @@
+[
+ {
+  "t": "req",
+  "m": "POST",
+  "u": "https://www.google-analytics.com/j/collect?v=1&_v=j102&a=901596628&t=pageview&_s=1&dl=https%3A%2F%2Fotzerhachassidus.com%2Fplay%2F&ul=en-us&dt=%D7%A9%D7%9E%D7%99%D7%A2%D7%94%20-%20%D7%90%D7%95%D7%A6%D7%A8%20%D7%94%D7%97%D7%A1%D7%99%D7%93%D7%95%D7%AA%20%D7%90%D7%95%D7%A6%D7%A8%20%D7%94%D7%97%D7%A1%D7%99%D7%93%D7%95%D7%AA&sr=1280x720&vp=1280x720&_u=IEBAAAABAAAAACAAI~&jid=1797789596&gjid=1533091180&cid=1124694915.1796777020&tid=UA-47464110-1&_gid=1055438139.1796777020&_r=1&_slc=1&z=703701099",
+  "post": null
+ },
+ {
+  "t": "req",
+  "m": "POST",
+  "u": "https://www.google-analytics.com/g/collect?v=2&tid=G-KQKHMSV2SM&gtm=45je6c71v9136933229za20gxf1&_p=1796777020441&gcd=13l3l3l3l2l1&npa=0&dma=0&_eu=EBAI&cid=1124694915.1796777020&frm=0&ir=1&ngs=1&pscdl=noapi&rcb=6&sr=1280x720&uaa=x86&uab=64&uafvl=Chromium%3B158.0.8127.88%7CNot.A%252FBrand%3B24.0.0.0%7CHeadlessChrome%3B158.0.8127.88&uam=&uamb=0&uap=Windows&uapv=10.0&uaw=0&ul=en-us&_s=1&tag_exp=0~115616986~115938465~115938469~120213116~120385423&dl=https%3A%2F%2Fotzerhachassidus.com%2Fplay%2F&dt=%D7%A9%D7%9E%D7%99%D7%A2%D7%94%20-%20%D7%90%D7%95%D7%A6%D7%A8%20%D7%94%D7%97%D7%A1%D7%99%D7%93%D7%95%D7%AA%20%D7%90%D7%95%D7%A6%D7%A8%20%D7%94%D7%97%D7%A1%D7%99%D7%93%D7%95%D7%AA&sid=1796777020&sct=1&seg=0&en=page_view&_fv=1&_ss=1&_ee=1&tfd=2887",
+  "post": null
+ },
+ {
+  "t": "req",
+  "m": "POST",
+  "u": "https://otzerhachassidus.com/wp-admin/admin-ajax.php",
+  "post": "action=oz_play_query&p=1&filters%5Boz_lang%5D%5B%5D=650"
+ },
+ {
+  "t": "resp",
+  "u": "https://otzerhachassidus.com/wp-admin/admin-ajax.php",
+  "s": 200,
+  "h": "text/html; charset=UTF-8",
+  "len": 12399
+ }
+]

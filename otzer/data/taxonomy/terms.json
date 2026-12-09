@@ -1,0 +1,2860 @@
+{
+"oz_litwork": [
+{
+"id": 267,
+"name": "ספרי אדמו\"ר הזקן",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8%d7%99-%d7%90%d7%93%d7%9e%d7%95%d7%a8-%d7%94%d7%96%d7%a7%d7%9f/"
+},
+{
+"id": 5,
+"name": "תניא",
+"url": "https://otzerhachassidus.com/ספר/%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 136,
+"name": "לקוטי אמרים",
+"url": "https://otzerhachassidus.com/ספר/%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 133,
+"name": "דף השער",
+"url": "https://otzerhachassidus.com/ספר/%d7%93%d7%a3-%d7%94%d7%a9%d7%a2%d7%a8/"
+},
+{
+"id": 302,
+"name": "הקדמת המלקט",
+"url": "https://otzerhachassidus.com/ספר/%d7%94%d7%a7%d7%93%d7%9e%d7%aa-%d7%94%d7%9e%d7%9c%d7%a7%d7%98/"
+},
+{
+"id": 283,
+"name": "פרק א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%90-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 74,
+"name": "פרק ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%91/"
+},
+{
+"id": 75,
+"name": "פרק ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%92/"
+},
+{
+"id": 76,
+"name": "פרק ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%93/"
+},
+{
+"id": 77,
+"name": "פרק ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%94/"
+},
+{
+"id": 78,
+"name": "פרק ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%95/"
+},
+{
+"id": 79,
+"name": "פרק ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%96/"
+},
+{
+"id": 80,
+"name": "פרק ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%97/"
+},
+{
+"id": 81,
+"name": "פרק ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%98/"
+},
+{
+"id": 307,
+"name": "פרק י",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 303,
+"name": "פרק יא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%90-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 304,
+"name": "פרק יב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%91-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 305,
+"name": "פרק יג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%92-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 308,
+"name": "פרק יד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%93-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 287,
+"name": "פרק טו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%98%d7%95-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 288,
+"name": "פרק טז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%98%d7%96-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 289,
+"name": "פרק יז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%96-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 290,
+"name": "פרק יח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%97-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 291,
+"name": "פרק יט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%98-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 309,
+"name": "פרק כ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 310,
+"name": "פרק כא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%90-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 311,
+"name": "פרק כב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%91-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 312,
+"name": "פרק כג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%92-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 313,
+"name": "פרק כד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%93-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 314,
+"name": "פרק כה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%94-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 315,
+"name": "פרק כו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%95-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 316,
+"name": "פרק כז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%96-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 317,
+"name": "פרק כח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%97-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 318,
+"name": "פרק כט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9b%d7%98-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 319,
+"name": "פרק ל",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 320,
+"name": "פרק לא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%90/"
+},
+{
+"id": 321,
+"name": "פרק לב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%91-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 322,
+"name": "פרק לג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%92-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 323,
+"name": "פרק לד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%93-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 324,
+"name": "פרק לה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%94-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 325,
+"name": "פרק לו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%95-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 326,
+"name": "פרק לז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%96-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 327,
+"name": "פרק לח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%97-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 328,
+"name": "פרק לט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9c%d7%98-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 329,
+"name": "פרק מ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 330,
+"name": "פרק מא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%90-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 331,
+"name": "פרק מב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%91-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 332,
+"name": "פרק מג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%92-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 333,
+"name": "פרק מד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%93-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 334,
+"name": "פרק מה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%94-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 335,
+"name": "פרק מו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%95-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 336,
+"name": "פרק מז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%96-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 337,
+"name": "פרק מח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%97-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 338,
+"name": "פרק מט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%9e%d7%98-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 339,
+"name": "פרק נ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%a0-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 340,
+"name": "פרק נא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%a0%d7%90-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 341,
+"name": "פרק נב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%a0%d7%91-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 342,
+"name": "פרק נג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%a0%d7%92-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 137,
+"name": "שער היחוד והאמונה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94/"
+},
+{
+"id": 138,
+"name": "חינוך קטן",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%99%d7%a0%d7%95%d7%9a-%d7%a7%d7%98%d7%9f/"
+},
+{
+"id": 474,
+"name": "פרק א'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%90-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 475,
+"name": "פרק ב'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%91-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 476,
+"name": "פרק ג'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%92-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 477,
+"name": "פרק ד'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%93-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 478,
+"name": "פרק ה'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%94-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 479,
+"name": "פרק ו'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%95-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 480,
+"name": "פרק ז'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%96-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 481,
+"name": "פרק ח'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%97-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 482,
+"name": "פרק ט'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%98-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 82,
+"name": "פרק י'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99/"
+},
+{
+"id": 483,
+"name": "פרק י\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%90-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 484,
+"name": "פרק י\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%91-%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93-%d7%95%d7%94%d7%90%d7%9e%d7%95%d7%a0%d7%94-%d7%aa%d7%a0%d7%99%d7%90/"
+},
+{
+"id": 343,
+"name": "אגרת התשובה",
+"url": "https://otzerhachassidus.com/ספר/%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 15,
+"name": "פרק א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%90/"
+},
+{
+"id": 344,
+"name": "פרק ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%91-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 345,
+"name": "פרק ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%92-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 346,
+"name": "פרק ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%93-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 347,
+"name": "פרק ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%94-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 348,
+"name": "פרק ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%95-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 349,
+"name": "פרק ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%96-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 350,
+"name": "פרק ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%97-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 351,
+"name": "פרק ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%98-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 352,
+"name": "פרק י",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 353,
+"name": "פרק יא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%90-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 354,
+"name": "פרק יב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%99%d7%91-%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 383,
+"name": "אגרת הקודש",
+"url": "https://otzerhachassidus.com/ספר/%d7%90%d7%92%d7%a8%d7%aa-%d7%94%d7%a7%d7%95%d7%93%d7%a9/"
+},
+{
+"id": 384,
+"name": "סימן א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%90/"
+},
+{
+"id": 385,
+"name": "סימן ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%91/"
+},
+{
+"id": 386,
+"name": "סימן ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%92/"
+},
+{
+"id": 387,
+"name": "סימן ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%93/"
+},
+{
+"id": 388,
+"name": "סימן ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%94/"
+},
+{
+"id": 389,
+"name": "סימן ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%95/"
+},
+{
+"id": 390,
+"name": "סימן ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%96/"
+},
+{
+"id": 391,
+"name": "סימן ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%97/"
+},
+{
+"id": 392,
+"name": "סימן ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%98/"
+},
+{
+"id": 393,
+"name": "סימן י",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%99/"
+},
+{
+"id": 394,
+"name": "סימן יא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%99%d7%90/"
+},
+{
+"id": 395,
+"name": "סימן יב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%99%d7%91/"
+},
+{
+"id": 396,
+"name": "סימן יג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%99%d7%92/"
+},
+{
+"id": 397,
+"name": "סימן יד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%99%d7%93/"
+},
+{
+"id": 398,
+"name": "סימן טו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%98%d7%95/"
+},
+{
+"id": 399,
+"name": "סימן טז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%98%d7%96/"
+},
+{
+"id": 400,
+"name": "סימן יז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%99%d7%96/"
+},
+{
+"id": 401,
+"name": "סימן יח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%99%d7%97/"
+},
+{
+"id": 402,
+"name": "סימן יט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%99%d7%98/"
+},
+{
+"id": 403,
+"name": "סימן כ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b/"
+},
+{
+"id": 404,
+"name": "סימן כא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%90/"
+},
+{
+"id": 405,
+"name": "סימן כב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%91/"
+},
+{
+"id": 406,
+"name": "סימן כג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%92/"
+},
+{
+"id": 407,
+"name": "סימן כד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%93/"
+},
+{
+"id": 408,
+"name": "סימן כה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%94/"
+},
+{
+"id": 409,
+"name": "סימן כו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%95/"
+},
+{
+"id": 410,
+"name": "סימן כז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%96/"
+},
+{
+"id": 411,
+"name": "סימן כח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%97/"
+},
+{
+"id": 412,
+"name": "סימן כט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9b%d7%98/"
+},
+{
+"id": 413,
+"name": "סימן ל",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9c/"
+},
+{
+"id": 414,
+"name": "סימן לא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9c%d7%90/"
+},
+{
+"id": 415,
+"name": "סימן לב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%9e%d7%9f-%d7%9c%d7%91/"
+},
+{
+"id": 417,
+"name": "קונטרס אחרון",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%90%d7%97%d7%a8%d7%95%d7%9f/"
+},
+{
+"id": 264,
+"name": "תורה אור",
+"url": "https://otzerhachassidus.com/ספר/%d7%aa%d7%95%d7%a8%d7%94-%d7%90%d7%95%d7%a8/"
+},
+{
+"id": 771,
+"name": "בראשית",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%a8%d7%90%d7%a9%d7%99%d7%aa/"
+},
+{
+"id": 920,
+"name": "ויחי",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%99%d7%97%d7%99/"
+},
+{
+"id": 914,
+"name": "ויצא",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%99%d7%a6%d7%90/"
+},
+{
+"id": 911,
+"name": "תולדות",
+"url": "https://otzerhachassidus.com/ספר/%d7%aa%d7%95%d7%9c%d7%93%d7%95%d7%aa/"
+},
+{
+"id": 905,
+"name": "וירא",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%99%d7%a8%d7%90/"
+},
+{
+"id": 908,
+"name": "חיי שרה",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%99%d7%99-%d7%a9%d7%a8%d7%94/"
+},
+{
+"id": 902,
+"name": "לך לך",
+"url": "https://otzerhachassidus.com/ספר/%d7%9c%d7%9a-%d7%9c%d7%9a/"
+},
+{
+"id": 774,
+"name": "נח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a0%d7%97/"
+},
+{
+"id": 917,
+"name": "מקץ",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a7%d7%a5/"
+},
+{
+"id": 277,
+"name": "בראשית",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%a8%d7%90%d7%a9%d7%99%d7%aa-%d7%91%d7%a8%d7%90%d7%a9%d7%99%d7%aa/"
+},
+{
+"id": 62,
+"name": "וישלח",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%99%d7%a9%d7%9c%d7%97/"
+},
+{
+"id": 60,
+"name": "וישב",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%99%d7%a9%d7%91/"
+},
+{
+"id": 265,
+"name": "ויגש",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a9%d7%aa-%d7%95%d7%99%d7%92%d7%a9/"
+},
+{
+"id": 766,
+"name": "שמות",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%9e%d7%95%d7%aa/"
+},
+{
+"id": 926,
+"name": "בא",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%90/"
+},
+{
+"id": 923,
+"name": "וארא",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%90%d7%a8%d7%90/"
+},
+{
+"id": 931,
+"name": "כי תשא",
+"url": "https://otzerhachassidus.com/ספר/%d7%9b%d7%99-%d7%aa%d7%a9%d7%90/"
+},
+{
+"id": 276,
+"name": "שמות",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%9e%d7%95%d7%aa-%d7%a9%d7%9e%d7%95%d7%aa/"
+},
+{
+"id": 24,
+"name": "בשלח",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%a9%d7%9c%d7%97/"
+},
+{
+"id": 275,
+"name": "יתרו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a9%d7%aa-%d7%99%d7%aa%d7%a8%d7%95/"
+},
+{
+"id": 274,
+"name": "משפטים",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a9%d7%aa-%d7%9e%d7%a9%d7%a4%d7%98%d7%99%d7%9d/"
+},
+{
+"id": 27,
+"name": "תרומה",
+"url": "https://otzerhachassidus.com/ספר/%d7%aa%d7%a8%d7%95%d7%9e%d7%94/"
+},
+{
+"id": 271,
+"name": "תצוה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a9%d7%aa-%d7%aa%d7%a6%d7%95%d7%94/"
+},
+{
+"id": 268,
+"name": "ויקהל",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a9%d7%aa-%d7%95%d7%99%d7%a7%d7%94%d7%9c/"
+},
+{
+"id": 296,
+"name": "מגילת אסתר",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%92%d7%99%d7%9c%d7%aa-%d7%90%d7%a1%d7%aa%d7%a8/"
+},
+{
+"id": 292,
+"name": "ליקוטי תורה",
+"url": "https://otzerhachassidus.com/ספר/%d7%9c%d7%99%d7%a7%d7%95%d7%98%d7%99-%d7%aa%d7%95%d7%a8%d7%94/"
+},
+{
+"id": 899,
+"name": "ספר דברים",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%93%d7%91%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 964,
+"name": "וזאת הברכה",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%96%d7%90%d7%aa-%d7%94%d7%91%d7%a8%d7%9b%d7%94/"
+},
+{
+"id": 961,
+"name": "האזינו",
+"url": "https://otzerhachassidus.com/ספר/%d7%94%d7%90%d7%96%d7%99%d7%a0%d7%95/"
+},
+{
+"id": 821,
+"name": "ראש השנה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a8%d7%90%d7%a9-%d7%94%d7%a9%d7%a0%d7%94/"
+},
+{
+"id": 823,
+"name": "יום כיפור",
+"url": "https://otzerhachassidus.com/ספר/%d7%99%d7%95%d7%9d-%d7%9b%d7%99%d7%a4%d7%95%d7%a8/"
+},
+{
+"id": 825,
+"name": "סוכות",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%95%d7%9b%d7%95%d7%aa/"
+},
+{
+"id": 827,
+"name": "שמיני עצרת",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%9e%d7%99%d7%a0%d7%99-%d7%a2%d7%a6%d7%a8%d7%aa/"
+},
+{
+"id": 46,
+"name": "דברים",
+"url": "https://otzerhachassidus.com/ספר/%d7%93%d7%91%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 47,
+"name": "ואתחנן",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%90%d7%aa%d7%97%d7%a0%d7%9f/"
+},
+{
+"id": 49,
+"name": "עקב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a2%d7%a7%d7%91/"
+},
+{
+"id": 50,
+"name": "ראה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a8%d7%90%d7%94/"
+},
+{
+"id": 51,
+"name": "כי תצא",
+"url": "https://otzerhachassidus.com/ספר/%d7%9b%d7%99-%d7%aa%d7%a6%d7%90/"
+},
+{
+"id": 488,
+"name": "כי תבא",
+"url": "https://otzerhachassidus.com/ספר/%d7%9b%d7%99-%d7%aa%d7%91%d7%90/"
+},
+{
+"id": 489,
+"name": "ניצבים",
+"url": "https://otzerhachassidus.com/ספר/%d7%a0%d7%99%d7%a6%d7%91%d7%99%d7%9d/"
+},
+{
+"id": 298,
+"name": "שיר השירים",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%99%d7%a8-%d7%94%d7%a9%d7%99%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 890,
+"name": "ספר שמות",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%a9%d7%9e%d7%95%d7%aa/"
+},
+{
+"id": 934,
+"name": "פקודי",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a7%d7%95%d7%93%d7%99/"
+},
+{
+"id": 893,
+"name": "ספר ויקרא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%95%d7%99%d7%a7%d7%a8%d7%90/"
+},
+{
+"id": 948,
+"name": "בהר",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%94%d7%a8/"
+},
+{
+"id": 939,
+"name": "תזריע",
+"url": "https://otzerhachassidus.com/ספר/%d7%aa%d7%96%d7%a8%d7%99%d7%a2/"
+},
+{
+"id": 942,
+"name": "מצורע",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%a8%d7%a2/"
+},
+{
+"id": 945,
+"name": "אחרי מות",
+"url": "https://otzerhachassidus.com/ספר/%d7%90%d7%97%d7%a8%d7%99-%d7%9e%d7%95%d7%aa/"
+},
+{
+"id": 936,
+"name": "ויקרא",
+"url": "https://otzerhachassidus.com/ספר/%d7%95%d7%99%d7%a7%d7%a8%d7%90/"
+},
+{
+"id": 31,
+"name": "צו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a6%d7%95/"
+},
+{
+"id": 32,
+"name": "שמיני",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%9e%d7%99%d7%a0%d7%99/"
+},
+{
+"id": 34,
+"name": "קדושים",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%93%d7%95%d7%a9%d7%99%d7%9d/"
+},
+{
+"id": 35,
+"name": "אמור",
+"url": "https://otzerhachassidus.com/ספר/%d7%90%d7%9e%d7%95%d7%a8/"
+},
+{
+"id": 36,
+"name": "בחקותי",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%97%d7%95%d7%a7%d7%aa%d7%99/"
+},
+{
+"id": 896,
+"name": "ספר במדבר",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%91%d7%9e%d7%93%d7%91%d7%a8/"
+},
+{
+"id": 952,
+"name": "מטות",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%98%d7%95%d7%aa/"
+},
+{
+"id": 37,
+"name": "במדבר",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%9e%d7%93%d7%91%d7%a8/"
+},
+{
+"id": 38,
+"name": "נשא",
+"url": "https://otzerhachassidus.com/ספר/%d7%a0%d7%a9%d7%90/"
+},
+{
+"id": 39,
+"name": "בהעלותך",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%94%d7%a2%d7%9c%d7%95%d7%aa%d7%9a/"
+},
+{
+"id": 40,
+"name": "שלח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%9c%d7%97/"
+},
+{
+"id": 485,
+"name": "קרח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%a8%d7%97/"
+},
+{
+"id": 42,
+"name": "חוקת",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%95%d7%a7%d7%aa/"
+},
+{
+"id": 43,
+"name": "בלק",
+"url": "https://otzerhachassidus.com/ספר/%d7%91%d7%9c%d7%a7/"
+},
+{
+"id": 486,
+"name": "פנחס",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a0%d7%97%d7%a1/"
+},
+{
+"id": 45,
+"name": "מסעי",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a1%d7%a2%d7%99/"
+},
+{
+"id": 453,
+"name": "סידור עם דא\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%99%d7%93%d7%95%d7%a8-%d7%a2%d7%9d-%d7%93%d7%90%d7%97/"
+},
+{
+"id": 697,
+"name": "שער התפלה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%94%d7%aa%d7%a4%d7%9c%d7%94/"
+},
+{
+"id": 463,
+"name": "קרבנות",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%a8%d7%91%d7%a0%d7%95%d7%aa/"
+},
+{
+"id": 464,
+"name": "תרומת הדשן",
+"url": "https://otzerhachassidus.com/ספר/%d7%aa%d7%a8%d7%95%d7%9e%d7%aa-%d7%94%d7%93%d7%a9%d7%9f/"
+},
+{
+"id": 466,
+"name": "מזמור לתודה",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%96%d7%9e%d7%95%d7%a8-%d7%9c%d7%aa%d7%95%d7%93%d7%94/"
+},
+{
+"id": 724,
+"name": "ערבית לשבת",
+"url": "https://otzerhachassidus.com/ספר/%d7%a2%d7%a8%d7%91%d7%99%d7%aa-%d7%9c%d7%a9%d7%91%d7%aa/"
+},
+{
+"id": 454,
+"name": "שער החנוכה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%94%d7%97%d7%a0%d7%95%d7%9b%d7%94-%d7%93%d7%94-%d7%a8%d7%a0%d7%99-%d7%95%d7%a9%d7%9e%d7%97%d7%99/"
+},
+{
+"id": 455,
+"name": "שער הפורים",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%94%d7%a4%d7%95%d7%a8%d7%99%d7%9d-%d7%93%d7%94-%d7%97%d7%99%d7%99%d7%91-%d7%90%d7%99%d7%a0%d7%99%d7%a9/"
+},
+{
+"id": 456,
+"name": "שער הפסח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%94%d7%a4%d7%a1%d7%97/"
+},
+{
+"id": 459,
+"name": "ד\"ה מצה זו",
+"url": "https://otzerhachassidus.com/ספר/%d7%93%d7%94-%d7%9e%d7%a6%d7%94-%d7%96%d7%95/"
+},
+{
+"id": 460,
+"name": "ד\"ה עבדים היינו",
+"url": "https://otzerhachassidus.com/ספר/%d7%93%d7%94-%d7%a2%d7%91%d7%93%d7%99%d7%9d-%d7%94%d7%99%d7%99%d7%a0%d7%95/"
+},
+{
+"id": 457,
+"name": "שער הל\"ג בעומר",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%94%d7%9c%d7%92-%d7%91%d7%a2%d7%95%d7%9e%d7%a8/"
+},
+{
+"id": 688,
+"name": "שער חג השבועות",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%97%d7%92-%d7%94%d7%a9%d7%91%d7%95%d7%a2%d7%95%d7%aa/"
+},
+{
+"id": 689,
+"name": "שער האלול",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%94%d7%90%d7%9c%d7%95%d7%9c/"
+},
+{
+"id": 554,
+"name": "ספר המאמרים תקס\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a7%d7%a1%d7%91/"
+},
+{
+"id": 652,
+"name": "מאמרי אדה\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%90%d7%9e%d7%a8%d7%99-%d7%90%d7%93%d7%94%d7%96/"
+},
+{
+"id": 280,
+"name": "ספרי אדמו\"ר האמצעי",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8%d7%99-%d7%90%d7%93%d7%9e%d7%95%d7%a8-%d7%94%d7%90%d7%9e%d7%a6%d7%a2%d7%99/"
+},
+{
+"id": 690,
+"name": "דרך חיים",
+"url": "https://otzerhachassidus.com/ספר/%d7%93%d7%a8%d7%9a-%d7%97%d7%99%d7%99%d7%9d/"
+},
+{
+"id": 691,
+"name": "שער היחוד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%a2%d7%a8-%d7%94%d7%99%d7%97%d7%95%d7%93/"
+},
+{
+"id": 501,
+"name": "אמרי בינה",
+"url": "https://otzerhachassidus.com/ספר/%d7%90%d7%9e%d7%a8%d7%99-%d7%91%d7%99%d7%a0%d7%94/"
+},
+{
+"id": 653,
+"name": "תורת חיים",
+"url": "https://otzerhachassidus.com/ספר/%d7%aa%d7%95%d7%a8%d7%aa-%d7%97%d7%99%d7%99%d7%9d/"
+},
+{
+"id": 293,
+"name": "ספרי אדמו\"ר הצמח צדק",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8%d7%99-%d7%94%d7%a6%d7%9e%d7%97-%d7%a6%d7%93%d7%a7/"
+},
+{
+"id": 540,
+"name": "אור התורה",
+"url": "https://otzerhachassidus.com/ספר/%d7%90%d7%95%d7%a8-%d7%94%d7%aa%d7%95%d7%a8%d7%94/"
+},
+{
+"id": 63,
+"name": "דרך מצותיך",
+"url": "https://otzerhachassidus.com/ספר/%d7%93%d7%a8%d7%9a-%d7%9e%d7%a6%d7%95%d7%aa%d7%99%d7%9a/"
+},
+{
+"id": 978,
+"name": "מצות משא הארון בכתף",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%9e%d7%a9%d7%90-%d7%94%d7%90%d7%a8%d7%95%d7%9f-%d7%91%d7%9b%d7%aa%d7%a3/"
+},
+{
+"id": 989,
+"name": "מצות אהבה",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%90%d7%94%d7%91%d7%94/"
+},
+{
+"id": 364,
+"name": "מצות פרי' ורבי'",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%94-%d7%a4%d7%a8%d7%99-%d7%95%d7%a8%d7%91%d7%99/"
+},
+{
+"id": 378,
+"name": "מצות מילה",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%9e%d7%99%d7%9c%d7%94/"
+},
+{
+"id": 368,
+"name": "מצות ציצית",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%a6%d7%99%d7%a6%d7%99%d7%aa/"
+},
+{
+"id": 380,
+"name": "מצות השבתת שאור ואכילת מצה",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%94%d7%a9%d7%91%d7%aa%d7%aa-%d7%a9%d7%90%d7%95%d7%a8-%d7%95%d7%90%d7%9b%d7%99%d7%9c%d7%aa-%d7%9e%d7%a6%d7%94/"
+},
+{
+"id": 692,
+"name": "איסור אכילת חמץ",
+"url": "https://otzerhachassidus.com/ספר/%d7%90%d7%99%d7%a1%d7%95%d7%a8-%d7%90%d7%9b%d7%99%d7%9c%d7%aa-%d7%97%d7%9e%d7%a5/"
+},
+{
+"id": 381,
+"name": "מצות אהבת ישראל",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%90%d7%94%d7%91%d7%aa-%d7%99%d7%a9%d7%a8%d7%90%d7%9c/"
+},
+{
+"id": 706,
+"name": "איסור עבודת האדמה והאילנות בשביעית",
+"url": "https://otzerhachassidus.com/ספר/%d7%90%d7%99%d7%a1%d7%95%d7%a8-%d7%a2%d7%91%d7%95%d7%93%d7%aa-%d7%94%d7%90%d7%93%d7%9e%d7%94-%d7%95%d7%94%d7%90%d7%99%d7%9c%d7%a0%d7%95%d7%aa-%d7%91%d7%a9%d7%91%d7%99%d7%a2%d7%99%d7%aa/"
+},
+{
+"id": 657,
+"name": "מצות וידוי ותשובה",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%95%d7%99%d7%93%d7%95%d7%99-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 382,
+"name": "מצות האמנת אלקות",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%94%d7%90%d7%9e%d7%a0%d7%aa-%d7%90%d7%9c%d7%a7%d7%95%d7%aa/"
+},
+{
+"id": 366,
+"name": "מצות אחדות השם",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%90%d7%97%d7%93%d7%95%d7%aa-%d7%94%d7%a9%d7%9d/"
+},
+{
+"id": 710,
+"name": "מצות נר חנוכה",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%a0%d7%a8-%d7%97%d7%a0%d7%95%d7%9b%d7%94/"
+},
+{
+"id": 379,
+"name": "מצות דין עבד עברי",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%93%d7%99%d7%9f-%d7%a2%d7%91%d7%93-%d7%a2%d7%91%d7%a8%d7%99/"
+},
+{
+"id": 367,
+"name": "מצות יעוד ופדיון אמה העבריה",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%99%d7%a2%d7%95%d7%93-%d7%95%d7%a4%d7%93%d7%99%d7%95%d7%9f-%d7%90%d7%9e%d7%94-%d7%94%d7%a2%d7%91%d7%a8%d7%99%d7%94/"
+},
+{
+"id": 703,
+"name": "מצות בנין מקדש",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%91%d7%a0%d7%99%d7%9f-%d7%9e%d7%a7%d7%93%d7%a9/"
+},
+{
+"id": 359,
+"name": "מצות מחיית עמלק",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%9e%d7%97%d7%99%d7%99%d7%aa-%d7%a2%d7%9e%d7%9c%d7%a7/"
+},
+{
+"id": 370,
+"name": "מצות תגלחת מצורע",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%aa%d7%92%d7%9c%d7%97%d7%aa-%d7%9e%d7%a6%d7%95%d7%a8%d7%a2/"
+},
+{
+"id": 377,
+"name": "מצות מינוי מלך",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%a6%d7%95%d7%aa-%d7%9e%d7%99%d7%a0%d7%95%d7%99-%d7%9e%d7%9c%d7%9a/"
+},
+{
+"id": 416,
+"name": "שורש מצות התפלה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a9%d7%95%d7%a8%d7%a9-%d7%9e%d7%a6%d7%95%d7%aa-%d7%94%d7%aa%d7%a4%d7%9c%d7%94/"
+},
+{
+"id": 496,
+"name": "ספרי אדמו\"ר מהר\"ש",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8%d7%99-%d7%90%d7%93%d7%9e%d7%95%d7%a8-%d7%9e%d7%94%d7%a8%d7%a9/"
+},
+{
+"id": 497,
+"name": "ספר המאמרים תרכ\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%9b%d7%95/"
+},
+{
+"id": 616,
+"name": "ספר המאמרים תרכ\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%9b%d7%96/"
+},
+{
+"id": 693,
+"name": "ספר המאמרים תר\"ל",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%9c/"
+},
+{
+"id": 605,
+"name": "ספר המאמרים תרל\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%9c%d7%90/"
+},
+{
+"id": 498,
+"name": "ספר המאמרים תרל\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%9c%d7%92/"
+},
+{
+"id": 499,
+"name": "ספר המאמרים תרל\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%9c%d7%93/"
+},
+{
+"id": 306,
+"name": "ספרי אדמו\"ר מהרש\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8%d7%99-%d7%90%d7%93%d7%9e%d7%95%d7%a8-%d7%94%d7%a8%d7%a9%d7%91/"
+},
+{
+"id": 749,
+"name": "ספר המאמרים פר\"ת",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%a4%d7%a8%d7%aa/"
+},
+{
+"id": 998,
+"name": "ספר המאמרים תרנ״ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a0%d7%b4%d7%92/"
+},
+{
+"id": 160,
+"name": "ספר המאמרים תרמ\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%9e%d7%92/"
+},
+{
+"id": 171,
+"name": "ספר המאמרים תרנ\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a0%d7%93/"
+},
+{
+"id": 172,
+"name": "ספר המאמרים תרנ\"ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a0%d7%94/"
+},
+{
+"id": 360,
+"name": "ספר המאמרים תרנ\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a0%d7%96/"
+},
+{
+"id": 179,
+"name": "ספר המאמרים תרנ\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a0%d7%98/"
+},
+{
+"id": 599,
+"name": "ספר המאמרים תר\"ס",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a1/"
+},
+{
+"id": 549,
+"name": "ספר המאמרים תרס\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a1%d7%90/"
+},
+{
+"id": 176,
+"name": "ספר המאמרים תרס\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a1%d7%91/"
+},
+{
+"id": 601,
+"name": "ספר המאמרים תרס\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a1%d7%93/"
+},
+{
+"id": 157,
+"name": "ספר המאמרים תרס\"ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a1%d7%94/"
+},
+{
+"id": 509,
+"name": "המשך תרס\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a1%d7%95/"
+},
+{
+"id": 590,
+"name": "ספר המאמרים תרס\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a1%d7%97/"
+},
+{
+"id": 300,
+"name": "ספר המאמרים עת\"ר",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%a2%d7%aa%d7%a8/"
+},
+{
+"id": 591,
+"name": "ספר המאמרים אעת\"ר",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%90%d7%a2%d7%aa%d7%a8/"
+},
+{
+"id": 573,
+"name": "המשך תער\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%94%d7%9e%d7%a9%d7%9a-%d7%aa%d7%a2%d7%a8%d7%91/"
+},
+{
+"id": 694,
+"name": "ספר המאמרים תרע\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a2%d7%97/"
+},
+{
+"id": 677,
+"name": "ספר המאמרים עטר\"ת",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%a2%d7%98%d7%a8%d7%aa/"
+},
+{
+"id": 468,
+"name": "קונטרס עץ החיים",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%a2%d7%a5-%d7%94%d7%97%d7%99%d7%99%d7%9d/"
+},
+{
+"id": 567,
+"name": "קונטרס התפלה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%94%d7%aa%d7%a4%d7%9c%d7%94/"
+},
+{
+"id": 418,
+"name": "קונטרס העבודה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%94%d7%a2%d7%91%d7%95%d7%93%d7%94/"
+},
+{
+"id": 423,
+"name": "פרק א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%90-%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%95%d7%a1-%d7%94%d7%a2%d7%91%d7%95%d7%93%d7%94/"
+},
+{
+"id": 424,
+"name": "פרק ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%91-%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%95%d7%a1-%d7%94%d7%a2%d7%91%d7%95%d7%93%d7%94/"
+},
+{
+"id": 425,
+"name": "פרק ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%92-%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%94%d7%a2%d7%91%d7%95%d7%93%d7%94/"
+},
+{
+"id": 426,
+"name": "פרק ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%93-%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%94%d7%a2%d7%91%d7%95%d7%93%d7%94/"
+},
+{
+"id": 427,
+"name": "פרק ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%94-%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%94%d7%a2%d7%91%d7%95%d7%93%d7%94/"
+},
+{
+"id": 428,
+"name": "פרק ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a4%d7%a8%d7%a7-%d7%95-%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%94%d7%a2%d7%91%d7%95%d7%93%d7%94/"
+},
+{
+"id": 419,
+"name": "ספרי אדמו\"ר מהריי\"ץ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8%d7%99-%d7%90%d7%93%d7%9e%d7%95%d7%a8-%d7%9e%d7%94%d7%a8%d7%99%d7%99%d7%a5/"
+},
+{
+"id": 752,
+"name": "ספר המאמרים תר\"פ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a4/"
+},
+{
+"id": 975,
+"name": "ספר המאמרים תרצ״ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a6%d7%b4%d7%91/"
+},
+{
+"id": 980,
+"name": "קונטרס יב-יג תמוז תר״צ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%99%d7%91-%d7%99%d7%92-%d7%aa%d7%9e%d7%95%d7%96-%d7%aa%d7%a8%d7%b4%d7%a6/"
+},
+{
+"id": 994,
+"name": "ספר המאמרים תרח״צ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%97%d7%b4%d7%a6/"
+},
+{
+"id": 1006,
+"name": "לקוטי דיבורים",
+"url": "https://otzerhachassidus.com/ספר/%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%93%d7%99%d7%91%d7%95%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 695,
+"name": "ספר המאמרים תרפ\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a4%d7%93/"
+},
+{
+"id": 165,
+"name": "ספר המאמרים תרפ\"ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a4%d7%94/"
+},
+{
+"id": 173,
+"name": "ספר המאמרים תרפ\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a4%d7%95/"
+},
+{
+"id": 167,
+"name": "ספר המאמרים תרפ\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a4%d7%96/"
+},
+{
+"id": 541,
+"name": "ספר המאמרים תרצ\"ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a8%d7%a6%d7%94/"
+},
+{
+"id": 163,
+"name": "ספר המאמרים ת\"ש",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9/"
+},
+{
+"id": 166,
+"name": "ספר המאמרים תש\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%90/"
+},
+{
+"id": 162,
+"name": "ספר המאמרים תש\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%92/"
+},
+{
+"id": 170,
+"name": "ספר המאמרים תש\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%95/"
+},
+{
+"id": 175,
+"name": "ספר המאמרים תש\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%97/"
+},
+{
+"id": 168,
+"name": "ספר המאמרים תש\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%98/"
+},
+{
+"id": 164,
+"name": "ספר המאמרים תש\"י",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%99/"
+},
+{
+"id": 369,
+"name": "ספרי אדמו\"ר זי\"ע",
+"url": "https://otzerhachassidus.com/ספר/%d7%9e%d7%90%d7%9e%d7%a8%d7%99-%d7%9b%d7%a7-%d7%90%d7%93%d7%9e%d7%95%d7%a8-%d7%96%d7%99%d7%a2/"
+},
+{
+"id": 371,
+"name": "ספר המאמרים מלוקט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%9e%d7%9c%d7%95%d7%a7%d7%98-%d7%90/"
+},
+{
+"id": 372,
+"name": "חלק א'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%90/"
+},
+{
+"id": 373,
+"name": "חלק ב'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%91/"
+},
+{
+"id": 374,
+"name": "חלק ג'",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%9e%d7%9c%d7%95%d7%a7%d7%98-%d7%93/"
+},
+{
+"id": 375,
+"name": "חלק ד'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%93/"
+},
+{
+"id": 376,
+"name": "חלק ה'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%94/"
+},
+{
+"id": 420,
+"name": "חלק ו'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%95/"
+},
+{
+"id": 725,
+"name": "ספר המאמרים עפ\"י סדר השנים",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%a2%d7%a4%d7%99-%d7%a1%d7%93%d7%a8-%d7%94%d7%a9%d7%a0%d7%99%d7%9d/"
+},
+{
+"id": 527,
+"name": "ספר המאמרים תשי\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%99%d7%90/"
+},
+{
+"id": 588,
+"name": "ספר המאמרים תשי\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%99%d7%91/"
+},
+{
+"id": 539,
+"name": "ספר המאמרים תשי\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%99%d7%92/"
+},
+{
+"id": 592,
+"name": "ספר המאמרים תשי\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%99%d7%93/"
+},
+{
+"id": 649,
+"name": "ספר המאמרים תשט\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%98%d7%95/"
+},
+{
+"id": 568,
+"name": "ספר המאמרים תשט\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%98%d7%96/"
+},
+{
+"id": 535,
+"name": "ספר המאמרים תשי\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%99%d7%96/"
+},
+{
+"id": 529,
+"name": "ספר המאמרים תשי\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%99%d7%97/"
+},
+{
+"id": 680,
+"name": "ספר המאמרים תשי\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%99%d7%98/"
+},
+{
+"id": 537,
+"name": "ספר המאמרים תש\"כ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b/"
+},
+{
+"id": 530,
+"name": "ספר המאמרים תשכ\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%90/"
+},
+{
+"id": 648,
+"name": "ספר המאמרים תשכ\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%91/"
+},
+{
+"id": 658,
+"name": "ספר המאמרים תשכ\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%92/"
+},
+{
+"id": 669,
+"name": "ספר המאמרים תשכ\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%93/"
+},
+{
+"id": 534,
+"name": "ספר המאמרים תשכ\"ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%94/"
+},
+{
+"id": 532,
+"name": "ספר המאמרים תשכ\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%95/"
+},
+{
+"id": 619,
+"name": "ספר המאמרים תשכ\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%96/"
+},
+{
+"id": 629,
+"name": "ספר המאמרים תשכ\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%97/"
+},
+{
+"id": 618,
+"name": "ספר המאמרים תשכ\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9b%d7%98/"
+},
+{
+"id": 665,
+"name": "ספר המאמרים תש\"ל",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c/"
+},
+{
+"id": 651,
+"name": "ספר המאמרים תשל\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%90/"
+},
+{
+"id": 502,
+"name": "ספר המאמרים תשל\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%91/"
+},
+{
+"id": 533,
+"name": "ספר המאמרים תשל\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%92/"
+},
+{
+"id": 613,
+"name": "ספר המאמרים תשל\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%93/"
+},
+{
+"id": 660,
+"name": "ספר המאמרים תשל\"ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%94/"
+},
+{
+"id": 663,
+"name": "ספר המאמרים תשל\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%95/"
+},
+{
+"id": 526,
+"name": "ספר המאמרים תשל\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%96/"
+},
+{
+"id": 589,
+"name": "ספר המאמרים תשל\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%97/"
+},
+{
+"id": 664,
+"name": "ספר המאמרים תשל\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9c%d7%98/"
+},
+{
+"id": 598,
+"name": "ספר המאמרים תש\"מ",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e/"
+},
+{
+"id": 659,
+"name": "ספר המאמרים תשמ\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%90/"
+},
+{
+"id": 670,
+"name": "ספר המאמרים תשמ\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%91/"
+},
+{
+"id": 684,
+"name": "ספר המאמרים תשמ\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%92/"
+},
+{
+"id": 528,
+"name": "ספר המאמרים תשמ\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%93/"
+},
+{
+"id": 569,
+"name": "ספר המאמרים תשמ\"ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%94/"
+},
+{
+"id": 672,
+"name": "ספר המאמרים תשמ\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%95/"
+},
+{
+"id": 667,
+"name": "ספר המאמרים תשמ\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%96/"
+},
+{
+"id": 668,
+"name": "ספר המאמרים תשמ\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%97/"
+},
+{
+"id": 685,
+"name": "ספר המאמרים תשמ\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a9%d7%9e%d7%98/"
+},
+{
+"id": 671,
+"name": "ספר המאמרים תנש\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d-%d7%aa%d7%a0%d7%a9%d7%90/"
+},
+{
+"id": 621,
+"name": "לקוטי שיחות",
+"url": "https://otzerhachassidus.com/ספר/%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%a9%d7%99%d7%97%d7%95%d7%aa/"
+},
+{
+"id": 977,
+"name": "חלק ג׳",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%92%d7%b3/"
+},
+{
+"id": 979,
+"name": "חלק ל״ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9c%d7%b4%d7%91/"
+},
+{
+"id": 993,
+"name": "חלק ב׳",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%91%d7%b3/"
+},
+{
+"id": 996,
+"name": "חלק כ׳",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%b3/"
+},
+{
+"id": 1000,
+"name": "חלק כ״ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%b4%d7%98/"
+},
+{
+"id": 1001,
+"name": "חלק ל״ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9c%d7%b4%d7%96/"
+},
+{
+"id": 1002,
+"name": "חלק כ״ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%b4%d7%97/"
+},
+{
+"id": 1003,
+"name": "חלק ל׳",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9c%d7%b3/"
+},
+{
+"id": 1004,
+"name": "חלק ל״א",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9c%d7%b4%d7%90/"
+},
+{
+"id": 1005,
+"name": "חלק א׳",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%90%d7%b3/"
+},
+{
+"id": 622,
+"name": "חלק ד'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%93-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%a9%d7%99%d7%97%d7%95%d7%aa/"
+},
+{
+"id": 708,
+"name": "חלק ה'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%94-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%a9%d7%99%d7%97%d7%95%d7%aa/"
+},
+{
+"id": 632,
+"name": "חלק ו'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%95-%d7%9c%d7%a7%d7%95%d7%98%d7%99-%d7%a9%d7%99%d7%97%d7%95%d7%aa/"
+},
+{
+"id": 623,
+"name": "חלק ז'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%96/"
+},
+{
+"id": 627,
+"name": "חלק ח'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%97/"
+},
+{
+"id": 674,
+"name": "חלק ט'",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%98/"
+},
+{
+"id": 717,
+"name": "חלק י\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%99%d7%90/"
+},
+{
+"id": 698,
+"name": "חלק ט\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%98%d7%95/"
+},
+{
+"id": 626,
+"name": "חלק ט\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%98%d7%96/"
+},
+{
+"id": 633,
+"name": "חלק י\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%99%d7%96/"
+},
+{
+"id": 722,
+"name": "חלק י\"ח",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%99%d7%97/"
+},
+{
+"id": 720,
+"name": "חלק י\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%99%d7%98/"
+},
+{
+"id": 631,
+"name": "חלק כ\"א",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%90/"
+},
+{
+"id": 699,
+"name": "חלק כ\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%92/"
+},
+{
+"id": 700,
+"name": "חלק כ\"ד",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%93/"
+},
+{
+"id": 712,
+"name": "חלק כ\"ה",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%94/"
+},
+{
+"id": 721,
+"name": "חלק כ\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%95/"
+},
+{
+"id": 673,
+"name": "חלק כ\"ז",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9b%d7%96/"
+},
+{
+"id": 679,
+"name": "חלק ל\"ג",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9c%d7%92/"
+},
+{
+"id": 696,
+"name": "חלק ל\"ו",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9c%d7%95/"
+},
+{
+"id": 675,
+"name": "חלק ל\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%97%d7%9c%d7%a7-%d7%9c%d7%98/"
+},
+{
+"id": 624,
+"name": "ספר השיחות",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%a9%d7%99%d7%97%d7%95%d7%aa/"
+},
+{
+"id": 625,
+"name": "ספר השיחות תשמ\"ט",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%a9%d7%99%d7%97%d7%95%d7%aa-%d7%aa%d7%a9%d7%9e%d7%98/"
+},
+{
+"id": 676,
+"name": "ספר השיחות תשנ\"ב",
+"url": "https://otzerhachassidus.com/ספר/%d7%a1%d7%a4%d7%a8-%d7%94%d7%a9%d7%99%d7%97%d7%95%d7%aa-%d7%aa%d7%a9%d7%a0%d7%91/"
+},
+{
+"id": 159,
+"name": "קונטרס ענינה של תורת החסידות",
+"url": "https://otzerhachassidus.com/ספר/%d7%a7%d7%95%d7%a0%d7%98%d7%a8%d7%a1-%d7%a2%d7%a0%d7%99%d7%a0%d7%94-%d7%a9%d7%9c-%d7%aa%d7%95%d7%a8%d7%aa-%d7%94%d7%97%d7%a1%d7%99%d7%93%d7%95%d7%aa/"
+},
+{
+"id": 584,
+"name": "הדרנים על הרמב\"ם וש\"ס",
+"url": "https://otzerhachassidus.com/ספר/%d7%94%d7%93%d7%a8%d7%a0%d7%99%d7%9d-%d7%a2%d7%9c-%d7%94%d7%a8%d7%9e%d7%91%d7%9d-%d7%95%d7%a9%d7%a1/"
+}
+],
+"oz_presenter": [
+{
+"id": 880,
+"name": "הרב יוסף יצחק אופן",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%95%d7%a1%d7%a3-%d7%99%d7%a6%d7%97%d7%a7-%d7%90%d7%95%d7%a4%d7%9f/"
+},
+{
+"id": 973,
+"name": "הרב יקותיאל פעלדמאן",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%a7%d7%95%d7%aa%d7%99%d7%90%d7%9c-%d7%a4%d7%a2%d7%9c%d7%93%d7%9e%d7%90%d7%9f/"
+},
+{
+"id": 846,
+"name": "הרב לייבל אלטיין",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9c%d7%99%d7%99%d7%91%d7%9c-%d7%90%d7%9c%d7%98%d7%99%d7%99%d7%9f/"
+},
+{
+"id": 884,
+"name": "הרב אפרים פיקרסקי",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%90%d7%a4%d7%a8%d7%99%d7%9d-%d7%a4%d7%99%d7%a7%d7%a8%d7%a1%d7%a7%d7%99/"
+},
+{
+"id": 881,
+"name": "הרב לייבל שפירא",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9c%d7%99%d7%99%d7%91%d7%9c-%d7%a9%d7%a4%d7%99%d7%a8%d7%90/"
+},
+{
+"id": 878,
+"name": "הרב מיכאל גלאמב",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9e%d7%99%d7%9b%d7%90%d7%9c-%d7%92%d7%9c%d7%90%d7%9e%d7%91/"
+},
+{
+"id": 845,
+"name": "הרב זלמן גופין",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%96%d7%9c%d7%9e%d7%9f-%d7%92%d7%95%d7%a4%d7%99%d7%9f/"
+},
+{
+"id": 885,
+"name": "הרב בערל ליפסקער",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%91%d7%a2%d7%a8%d7%9c-%d7%9c%d7%99%d7%a4%d7%a1%d7%a7%d7%a2%d7%a8/"
+},
+{
+"id": 882,
+"name": "הרב חיים שלום דייטש",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%97%d7%99%d7%99%d7%9d-%d7%a9%d7%9c%d7%95%d7%9d-%d7%93%d7%99%d7%99%d7%98%d7%a9/"
+},
+{
+"id": 886,
+"name": "הרב נחמן שפירא",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a0%d7%97%d7%9e%d7%9f-%d7%a9%d7%a4%d7%99%d7%a8%d7%90/"
+},
+{
+"id": 844,
+"name": "הרב יוסף יצחק יעקבסון",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%95%d7%a1%d7%a3-%d7%99%d7%a6%d7%97%d7%a7-%d7%99%d7%a2%d7%a7%d7%91%d7%a1%d7%95%d7%9f/"
+},
+{
+"id": 843,
+"name": "הרב יעקב יוסף קופרמאן",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%a2%d7%a7%d7%91-%d7%99%d7%95%d7%a1%d7%a3-%d7%a7%d7%95%d7%a4%d7%a8%d7%9e%d7%90%d7%9f/"
+},
+{
+"id": 883,
+"name": "הרב ישראל פרידמאן",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%a9%d7%a8%d7%90%d7%9c-%d7%a4%d7%a8%d7%99%d7%93%d7%9e%d7%90%d7%9f/"
+},
+{
+"id": 887,
+"name": "הרב שלמה מאייעסקי",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a9%d7%9c%d7%9e%d7%94-%d7%9e%d7%99%d7%99%d7%a2%d7%a1%d7%a7%d7%99/"
+},
+{
+"id": 842,
+"name": "הרב נפתלי סילבערבערג",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a0-%d7%a1%d7%99%d7%9c%d7%91%d7%a2%d7%a8%d7%91%d7%a2%d7%a8%d7%92/"
+},
+{
+"id": 763,
+"name": "הרב יואל כהן",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%95%d7%90%d7%9c-%d7%9b%d7%94%d7%9f/"
+},
+{
+"id": 860,
+"name": "הרב יחזקאל סופר",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%97%d7%96%d7%a7%d7%90%d7%9c-%d7%a1%d7%95%d7%a4%d7%a8/"
+},
+{
+"id": 759,
+"name": "הרב שמואל רסקין",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a9%d7%9e%d7%95%d7%90%d7%9c-%d7%a8%d7%a1%d7%a7%d7%99%d7%9f/"
+},
+{
+"id": 758,
+"name": "הרב שלמה זרחי",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a9%d7%9c%d7%9e%d7%94-%d7%96%d7%a8%d7%97%d7%99/"
+},
+{
+"id": 683,
+"name": "הרב אברהם ברוך פבזנר",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%90%d7%91%d7%a8%d7%94%d7%9d-%d7%91%d7%a8%d7%95%d7%9a-%d7%a4%d7%91%d7%96%d7%a0%d7%a8/"
+},
+{
+"id": 654,
+"name": "הרב אהרן יעקב שוויי",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%90%d7%94%d7%a8%d7%9f-%d7%99%d7%a2%d7%a7%d7%91-%d7%a9%d7%95%d7%95%d7%99%d7%99/"
+},
+{
+"id": 559,
+"name": "הרב אלימלך צויבל",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%90%d7%9c%d7%99%d7%9e%d7%9c%d7%9a-%d7%a6%d7%95%d7%99%d7%91%d7%9c/"
+},
+{
+"id": 682,
+"name": "הרב אלתר אליהו פרידמן",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%90%d7%9c%d7%aa%d7%a8-%d7%90%d7%9c%d7%99%d7%94%d7%95-%d7%a4%d7%a8%d7%99%d7%93%d7%9e%d7%9f/"
+},
+{
+"id": 560,
+"name": "הרב אשר פרקש",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%90%d7%a9%d7%a8-%d7%a4%d7%a8%d7%a7%d7%a9/"
+},
+{
+"id": 587,
+"name": "הרב ברוך וילהלם",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%91%d7%a8%d7%95%d7%9a-%d7%95%d7%99%d7%9c%d7%94%d7%9c%d7%9d/"
+},
+{
+"id": 615,
+"name": "הרב ברוך דוב לשס",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%91%d7%a8%d7%95%d7%9a-%d7%93%d7%95%d7%91-%d7%9c%d7%a9%d7%a1/"
+},
+{
+"id": 687,
+"name": "הרב דוד אופן",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%93%d7%95%d7%93-%d7%90%d7%95%d7%a4%d7%9f/"
+},
+{
+"id": 557,
+"name": "הרב הערשל ווייס",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%94%d7%a2%d7%a8%d7%a9%d7%9c-%d7%95%d7%95%d7%99%d7%99%d7%a1/"
+},
+{
+"id": 714,
+"name": "הרב וואלף גרינגלאס",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%95%d7%95%d7%90%d7%9c%d7%a3-%d7%92%d7%a8%d7%99%d7%a0%d7%92%d7%9c%d7%90%d7%a1/"
+},
+{
+"id": 681,
+"name": "הרב זאב סלאווין",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%96%d7%90%d7%91-%d7%a1%d7%9c%d7%90%d7%95%d7%95%d7%99%d7%9f/"
+},
+{
+"id": 544,
+"name": "הרב זושא אלפרוביץ",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%96%d7%95%d7%a9%d7%90-%d7%90%d7%9c%d7%a4%d7%a8%d7%95%d7%91%d7%99%d7%a5/"
+},
+{
+"id": 645,
+"name": "הרב זושא ווילהעלם",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%96%d7%95%d7%a9%d7%90-%d7%95%d7%95%d7%99%d7%9c%d7%94%d7%a2%d7%9c%d7%9d/"
+},
+{
+"id": 656,
+"name": "הרב חיים שוחט",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%97%d7%99%d7%99%d7%9d-%d7%a9%d7%95%d7%97%d7%98/"
+},
+{
+"id": 574,
+"name": "הרב יוסף יצחק בלינוב",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%95%d7%a1%d7%a3-%d7%99%d7%a6%d7%97%d7%a7-%d7%91%d7%9c%d7%99%d7%a0%d7%95%d7%91/"
+},
+{
+"id": 563,
+"name": "הרב יוסף יצחק גוראריה",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%95%d7%a1%d7%a3-%d7%99%d7%a6%d7%97%d7%a7-%d7%92%d7%95%d7%a8%d7%90%d7%a8%d7%99%d7%94/"
+},
+{
+"id": 686,
+"name": "הרב יוסף יצחק חיטריק",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%95%d7%a1%d7%a3-%d7%99%d7%a6%d7%97%d7%a7-%d7%97%d7%99%d7%98%d7%a8%d7%99%d7%a7/"
+},
+{
+"id": 634,
+"name": "הרב יוסף יצחק פלטיאל",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%95%d7%a1%d7%a3-%d7%99%d7%a6%d7%97%d7%a7-%d7%a4%d7%9c%d7%98%d7%99%d7%90%d7%9c/"
+},
+{
+"id": 575,
+"name": "הרב יעקב לנדא",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%a2%d7%a7%d7%91-%d7%9c%d7%a0%d7%93%d7%90/"
+},
+{
+"id": 713,
+"name": "הרב יצחק מאיר גוראריה",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%99%d7%a6%d7%97%d7%a7-%d7%9e%d7%90%d7%99%d7%a8-%d7%92%d7%95%d7%a8%d7%90%d7%a8%d7%99%d7%94/"
+},
+{
+"id": 558,
+"name": "הרב לימא וילהלם",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9c%d7%99%d7%9e%d7%90-%d7%95%d7%99%d7%9c%d7%94%d7%9c%d7%9d/"
+},
+{
+"id": 635,
+"name": "הרב מיכאל זעליגסאן",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9e%d7%99%d7%9b%d7%90%d7%9c-%d7%96%d7%a2%d7%9c%d7%99%d7%92%d7%a1%d7%90%d7%9f/"
+},
+{
+"id": 715,
+"name": "הרב מיכאל טייב",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9e%d7%99%d7%9b%d7%90%d7%9c-%d7%98%d7%99%d7%99%d7%91/"
+},
+{
+"id": 547,
+"name": "הרב מנחם דוברסקין",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9e%d7%a0%d7%97%d7%9d-%d7%93%d7%95%d7%91%d7%a8%d7%a1%d7%a7%d7%99%d7%9f/"
+},
+{
+"id": 542,
+"name": "הרב מענדל וועכטער",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9e%d7%a2%d7%a0%d7%93%d7%9c-%d7%95%d7%95%d7%a2%d7%9b%d7%98%d7%a8/"
+},
+{
+"id": 701,
+"name": "הרב מענדל פויגל",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%9e%d7%a2%d7%a0%d7%93%d7%9c-%d7%a4%d7%95%d7%99%d7%92%d7%9c/"
+},
+{
+"id": 630,
+"name": "הרב נחמיה בלומינג",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a0%d7%97%d7%9e%d7%99%d7%94-%d7%91%d7%9c%d7%95%d7%9e%d7%99%d7%a0%d7%92/"
+},
+{
+"id": 646,
+"name": "הרב נחמן יוסף טווערסקי",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a0%d7%97%d7%9e%d7%9f-%d7%99%d7%95%d7%a1%d7%a3-%d7%98%d7%95%d7%95%d7%a2%d7%a8%d7%a1%d7%a7%d7%99/"
+},
+{
+"id": 636,
+"name": "הרב נפתלי גרינפלד",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a0%d7%a4%d7%aa%d7%9c%d7%99-%d7%92%d7%a8%d7%99%d7%a0%d7%a4%d7%9c%d7%93/"
+},
+{
+"id": 603,
+"name": "הרב נתן גוראריה",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a0%d7%aa%d7%9f-%d7%92%d7%95%d7%a8%d7%90%d7%a8%d7%99%d7%94/"
+},
+{
+"id": 578,
+"name": "הרב עדין אבן-ישראל",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a2%d7%93%d7%99%d7%9f-%d7%90%d7%91%d7%9f-%d7%99%d7%a9%d7%a8%d7%90%d7%9c/"
+},
+{
+"id": 597,
+"name": "הרב עקיבא וואגנער",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a2%d7%a7%d7%99%d7%91%d7%90-%d7%95%d7%95%d7%90%d7%92%d7%a0%d7%a2%d7%a8/"
+},
+{
+"id": 552,
+"name": "הרב פישל דמיחובסקי",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a4%d7%99%d7%a9%d7%9c-%d7%93%d7%9e%d7%99%d7%97%d7%95%d7%91%d7%a1%d7%a7%d7%99/"
+},
+{
+"id": 655,
+"name": "הרב פנחס קארף",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a4%d7%a0%d7%97%d7%a1-%d7%a7%d7%90%d7%a8%d7%a3/"
+},
+{
+"id": 604,
+"name": "הרב שבתי סלבטיצקי",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a9%d7%91%d7%aa%d7%99-%d7%a1%d7%9c%d7%91%d7%98%d7%99%d7%a6%d7%a7%d7%99/"
+},
+{
+"id": 614,
+"name": "הרב שלום חאריטאנאוו",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a9%d7%9c%d7%95%d7%9d-%d7%97%d7%90%d7%a8%d7%99%d7%98%d7%90%d7%a0%d7%90%d7%95%d7%95/"
+},
+{
+"id": 702,
+"name": "הרב שלום דוד סגל",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a9%d7%9c%d7%95%d7%9d-%d7%93%d7%95%d7%93-%d7%a1%d7%92%d7%9c/"
+},
+{
+"id": 586,
+"name": "הרב שמואל הבר",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a9%d7%9e%d7%95%d7%90%d7%9c-%d7%94%d7%91%d7%a8/"
+},
+{
+"id": 548,
+"name": "הרב שניאור זלמן אשכנזי",
+"url": "https://otzerhachassidus.com/מגידשיעור/%d7%94%d7%a8%d7%91-%d7%a9%d7%a0%d7%99%d7%90%d7%95%d7%a8-%d7%96%d7%9c%d7%9e%d7%9f-%d7%90%d7%a9%d7%9b%d7%a0%d7%96%d7%99/"
+}
+],
+"oz_topic": [
+{
+"id": 840,
+"name": "אחדות השם",
+"url": "https://otzerhachassidus.com/נושא/%d7%90%d7%97%d7%93%d7%95%d7%aa-%d7%94%d7%a9%d7%9d/"
+},
+{
+"id": 974,
+"name": "מגילת אסתר",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%92%d7%99%d7%9c%d7%aa-%d7%90%d7%a1%d7%aa%d7%a8/"
+},
+{
+"id": 976,
+"name": "קבלת עול",
+"url": "https://otzerhachassidus.com/נושא/%d7%a7%d7%91%d7%9c%d7%aa-%d7%a2%d7%95%d7%9c/"
+},
+{
+"id": 992,
+"name": "מאה ברכות",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%90%d7%94-%d7%91%d7%a8%d7%9b%d7%95%d7%aa/"
+},
+{
+"id": 995,
+"name": "פרנסה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a0%d7%a1%d7%94/"
+},
+{
+"id": 638,
+"name": "סוגיות בחסידות במשנת רבינו",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%95%d7%92%d7%99%d7%95%d7%aa-%d7%91%d7%97%d7%a1%d7%99%d7%93%d7%95%d7%aa-%d7%91%d7%9e%d7%a9%d7%a0%d7%aa-%d7%a8%d7%91%d7%99%d7%a0%d7%95-%d7%9c%d7%a7%d7%98-%d7%9e%d7%90%d7%9e%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 639,
+"name": "גדרן של מצוות – עדות חוקים ומשפטים",
+"url": "https://otzerhachassidus.com/נושא/%d7%92%d7%93%d7%a8%d7%9f-%d7%a9%d7%9c-%d7%9e%d7%a6%d7%95%d7%95%d7%aa-%d7%a2%d7%93%d7%95%d7%aa-%d7%97%d7%95%d7%a7%d7%99%d7%9d-%d7%95%d7%9e%d7%a9%d7%a4%d7%98%d7%99%d7%9d/"
+},
+{
+"id": 640,
+"name": "גם בלימוד התורה – קבלת עול, וגם במצוות – תענוג",
+"url": "https://otzerhachassidus.com/נושא/%d7%92%d7%9d-%d7%91%d7%9c%d7%99%d7%9e%d7%95%d7%93-%d7%94%d7%aa%d7%95%d7%a8%d7%94-%d7%a7%d7%91%d7%9c%d7%aa-%d7%a2%d7%95%d7%9c-%d7%95%d7%92%d7%9d-%d7%91%d7%9e%d7%a6%d7%95%d7%95%d7%aa-%d7%aa%d7%a2/"
+},
+{
+"id": 641,
+"name": "שם אלקים, שם הוי', ולמעלה מהוי'",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%9d-%d7%90%d7%9c%d7%a7%d7%99%d7%9d-%d7%a9%d7%9d-%d7%94%d7%95%d7%99-%d7%95%d7%9c%d7%9e%d7%a2%d7%9c%d7%94-%d7%9e%d7%94%d7%95%d7%99/"
+},
+{
+"id": 642,
+"name": "ג' אופנים בהשפעת האור אלוקי שלמעלה מהשתלשלות בנבראים",
+"url": "https://otzerhachassidus.com/נושא/%d7%92-%d7%90%d7%95%d7%a4%d7%a0%d7%99%d7%9d-%d7%91%d7%94%d7%a9%d7%a4%d7%a2%d7%aa-%d7%94%d7%90%d7%95%d7%a8-%d7%90%d7%9c%d7%95%d7%a7%d7%99-%d7%a9%d7%9c%d7%9e%d7%a2%d7%9c%d7%94-%d7%9e%d7%94%d7%a9%d7%aa/"
+},
+{
+"id": 643,
+"name": "נס וטבע – חילוקי דרגות בנסים ואופן פעולתם בעולם",
+"url": "https://otzerhachassidus.com/נושא/%d7%a0%d7%a1-%d7%95%d7%98%d7%91%d7%a2-%d7%97%d7%99%d7%9c%d7%95%d7%a7%d7%99-%d7%93%d7%a8%d7%92%d7%95%d7%aa-%d7%91%d7%a0%d7%a1%d7%99%d7%9d-%d7%95%d7%90%d7%95%d7%a4%d7%9f-%d7%a4%d7%a2%d7%95%d7%9c%d7%aa/"
+},
+{
+"id": 644,
+"name": "ההבדל בין נעוץ תחילתם וסופן, לסוף מעשה במחשבה תחילה",
+"url": "https://otzerhachassidus.com/נושא/%d7%94%d7%94%d7%91%d7%93%d7%9c-%d7%91%d7%99%d7%9f-%d7%a0%d7%a2%d7%95%d7%a5-%d7%aa%d7%97%d7%99%d7%9c%d7%aa%d7%9d-%d7%95%d7%a1%d7%95%d7%a4%d7%9f-%d7%9c%d7%a1%d7%95%d7%a3-%d7%9e%d7%a2%d7%a9%d7%94-%d7%91/"
+},
+{
+"id": 282,
+"name": "פרשיות השבוע",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a9%d7%99%d7%95%d7%aa-%d7%94%d7%a9%d7%91%d7%95%d7%a2/"
+},
+{
+"id": 891,
+"name": "ספר שמות",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%a4%d7%a8-%d7%a9%d7%9e%d7%95%d7%aa/"
+},
+{
+"id": 927,
+"name": "בא",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%90/"
+},
+{
+"id": 924,
+"name": "וארא",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%90%d7%a8%d7%90/"
+},
+{
+"id": 767,
+"name": "שמות",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%9e%d7%95%d7%aa/"
+},
+{
+"id": 777,
+"name": "בשלח",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%a9%d7%9c%d7%97/"
+},
+{
+"id": 781,
+"name": "תרומה",
+"url": "https://otzerhachassidus.com/נושא/%d7%aa%d7%a8%d7%95%d7%9e%d7%94/"
+},
+{
+"id": 929,
+"name": "תצוה",
+"url": "https://otzerhachassidus.com/נושא/%d7%aa%d7%a6%d7%95%d7%94/"
+},
+{
+"id": 932,
+"name": "כי תשא",
+"url": "https://otzerhachassidus.com/נושא/%d7%9b%d7%99-%d7%aa%d7%a9%d7%90/"
+},
+{
+"id": 25,
+"name": "יתרו",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%aa%d7%a8%d7%95/"
+},
+{
+"id": 26,
+"name": "משפטים",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%a9%d7%a4%d7%98%d7%99%d7%9d/"
+},
+{
+"id": 30,
+"name": "ויקהל",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%a7%d7%94%d7%9c/"
+},
+{
+"id": 297,
+"name": "פקודי",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a7%d7%95%d7%93%d7%99-%d7%a1%d7%a4%d7%a8-%d7%a9%d7%9e%d7%95%d7%aa/"
+},
+{
+"id": 894,
+"name": "ספר ויקרא",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%a4%d7%a8-%d7%95%d7%99%d7%a7%d7%a8%d7%90/"
+},
+{
+"id": 785,
+"name": "צו",
+"url": "https://otzerhachassidus.com/נושא/%d7%a6%d7%95/"
+},
+{
+"id": 937,
+"name": "ויקרא",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%a7%d7%a8%d7%90/"
+},
+{
+"id": 787,
+"name": "שמיני",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%9e%d7%99%d7%a0%d7%99/"
+},
+{
+"id": 940,
+"name": "תזריע",
+"url": "https://otzerhachassidus.com/נושא/%d7%aa%d7%96%d7%a8%d7%99%d7%a2/"
+},
+{
+"id": 943,
+"name": "מצורע",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%a6%d7%95%d7%a8%d7%a2/"
+},
+{
+"id": 946,
+"name": "אחרי מות",
+"url": "https://otzerhachassidus.com/נושא/%d7%90%d7%97%d7%a8%d7%99-%d7%9e%d7%95%d7%aa/"
+},
+{
+"id": 789,
+"name": "קדושים",
+"url": "https://otzerhachassidus.com/נושא/%d7%a7%d7%93%d7%95%d7%a9%d7%99%d7%9d/"
+},
+{
+"id": 791,
+"name": "אמור",
+"url": "https://otzerhachassidus.com/נושא/%d7%90%d7%9e%d7%95%d7%a8/"
+},
+{
+"id": 949,
+"name": "בהר",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%94%d7%a8/"
+},
+{
+"id": 793,
+"name": "בחקותי",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%97%d7%95%d7%a7%d7%aa%d7%99/"
+},
+{
+"id": 888,
+"name": "ספר בראשית",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%a4%d7%a8-%d7%91%d7%a8%d7%90%d7%a9%d7%99%d7%aa/"
+},
+{
+"id": 903,
+"name": "לך לך",
+"url": "https://otzerhachassidus.com/נושא/%d7%9c%d7%9a-%d7%9c%d7%9a/"
+},
+{
+"id": 775,
+"name": "נח",
+"url": "https://otzerhachassidus.com/נושא/%d7%a0%d7%97/"
+},
+{
+"id": 772,
+"name": "בראשית",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%a8%d7%90%d7%a9%d7%99%d7%aa/"
+},
+{
+"id": 906,
+"name": "וירא",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%a8%d7%90/"
+},
+{
+"id": 909,
+"name": "חיי שרה",
+"url": "https://otzerhachassidus.com/נושא/%d7%97%d7%99%d7%99-%d7%a9%d7%a8%d7%94/"
+},
+{
+"id": 912,
+"name": "תולדות",
+"url": "https://otzerhachassidus.com/נושא/%d7%aa%d7%95%d7%9c%d7%93%d7%95%d7%aa/"
+},
+{
+"id": 915,
+"name": "ויצא",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%a6%d7%90/"
+},
+{
+"id": 835,
+"name": "וישלח",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%a9%d7%9c%d7%97/"
+},
+{
+"id": 832,
+"name": "וישב",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%a9%d7%91/"
+},
+{
+"id": 918,
+"name": "מקץ",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%a7%d7%a5/"
+},
+{
+"id": 921,
+"name": "ויחי",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%97%d7%99/"
+},
+{
+"id": 61,
+"name": "ויגש",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%92%d7%a9/"
+},
+{
+"id": 897,
+"name": "ספר במדבר",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%a4%d7%a8-%d7%91%d7%9e%d7%93%d7%91%d7%a8/"
+},
+{
+"id": 797,
+"name": "נשא",
+"url": "https://otzerhachassidus.com/נושא/%d7%a0%d7%a9%d7%90/"
+},
+{
+"id": 795,
+"name": "במדבר",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%9e%d7%93%d7%91%d7%a8/"
+},
+{
+"id": 799,
+"name": "בהעלותך",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%94%d7%a2%d7%9c%d7%95%d7%aa%d7%9a/"
+},
+{
+"id": 801,
+"name": "שלח",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%9c%d7%97/"
+},
+{
+"id": 803,
+"name": "חוקת",
+"url": "https://otzerhachassidus.com/נושא/%d7%97%d7%95%d7%a7%d7%aa/"
+},
+{
+"id": 805,
+"name": "בלק",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%9c%d7%a7/"
+},
+{
+"id": 953,
+"name": "מטות",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%98%d7%95%d7%aa/"
+},
+{
+"id": 808,
+"name": "מסעי",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%a1%d7%a2%d7%99/"
+},
+{
+"id": 218,
+"name": "קורח",
+"url": "https://otzerhachassidus.com/נושא/%d7%a7%d7%9f%d7%a8%d7%97/"
+},
+{
+"id": 44,
+"name": "פינחס",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%99%d7%a0%d7%97%d7%a1/"
+},
+{
+"id": 900,
+"name": "ספר דברים",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%a4%d7%a8-%d7%93%d7%91%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 810,
+"name": "דברים",
+"url": "https://otzerhachassidus.com/נושא/%d7%93%d7%91%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 812,
+"name": "ואתחנן",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%90%d7%aa%d7%97%d7%a0%d7%9f/"
+},
+{
+"id": 814,
+"name": "עקב",
+"url": "https://otzerhachassidus.com/נושא/%d7%a2%d7%a7%d7%91/"
+},
+{
+"id": 816,
+"name": "ראה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a8%d7%90%d7%94/"
+},
+{
+"id": 955,
+"name": "שופטים",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%95%d7%a4%d7%98%d7%99%d7%9d/"
+},
+{
+"id": 818,
+"name": "כי תצא",
+"url": "https://otzerhachassidus.com/נושא/%d7%9b%d7%99-%d7%aa%d7%a6%d7%90/"
+},
+{
+"id": 957,
+"name": "נצבים",
+"url": "https://otzerhachassidus.com/נושא/%d7%a0%d7%a6%d7%91%d7%99%d7%9d/"
+},
+{
+"id": 959,
+"name": "וילך",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%99%d7%9c%d7%9a/"
+},
+{
+"id": 962,
+"name": "האזינו",
+"url": "https://otzerhachassidus.com/נושא/%d7%94%d7%90%d7%96%d7%99%d7%a0%d7%95/"
+},
+{
+"id": 965,
+"name": "וזאת הברכה",
+"url": "https://otzerhachassidus.com/נושא/%d7%95%d7%96%d7%90%d7%aa-%d7%94%d7%91%d7%a8%d7%9b%d7%94/"
+},
+{
+"id": 52,
+"name": "כי תבוא",
+"url": "https://otzerhachassidus.com/נושא/%d7%9b%d7%99-%d7%aa%d7%91%d7%95%d7%90/"
+},
+{
+"id": 294,
+"name": "מועדים וזמנים",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%95%d7%a2%d7%93%d7%99%d7%9d-%d7%95%d7%96%d7%9e%d7%a0%d7%99%d7%9d/"
+},
+{
+"id": 970,
+"name": "יט כסלו",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%98-%d7%9b%d7%a1%d7%9c%d7%99%d7%95/"
+},
+{
+"id": 783,
+"name": "פורים",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%95%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 831,
+"name": "חנוכה",
+"url": "https://otzerhachassidus.com/נושא/%d7%97%d7%a0%d7%95%d7%9b%d7%94/"
+},
+{
+"id": 829,
+"name": "פסח",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a1%d7%97/"
+},
+{
+"id": 968,
+"name": "אחרון של פסח",
+"url": "https://otzerhachassidus.com/נושא/%d7%90%d7%97%d7%a8%d7%95%d7%9f-%d7%a9%d7%9c-%d7%a4%d7%a1%d7%97/"
+},
+{
+"id": 830,
+"name": "שביעי של פסח",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%91%d7%99%d7%a2%d7%99-%d7%a9%d7%9c-%d7%a4%d7%a1%d7%97/"
+},
+{
+"id": 472,
+"name": "ימים הראשונים",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%9e%d7%99%d7%9d-%d7%94%d7%a8%d7%90%d7%a9%d7%95%d7%a0%d7%99%d7%9d/"
+},
+{
+"id": 822,
+"name": "ראש השנה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a8%d7%90%d7%a9-%d7%94%d7%a9%d7%a0%d7%94/"
+},
+{
+"id": 824,
+"name": "יום כיפור",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%95%d7%9d-%d7%9b%d7%99%d7%a4%d7%95%d7%a8/"
+},
+{
+"id": 826,
+"name": "סוכות",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%95%d7%9b%d7%95%d7%aa/"
+},
+{
+"id": 828,
+"name": "שמיני עצרת",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%9e%d7%99%d7%a0%d7%99-%d7%a2%d7%a6%d7%a8%d7%aa/"
+},
+{
+"id": 969,
+"name": "אלול",
+"url": "https://otzerhachassidus.com/נושא/%d7%90%d7%9c%d7%95%d7%9c/"
+},
+{
+"id": 862,
+"name": "שבועות",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%91%d7%95%d7%a2%d7%95%d7%aa/"
+},
+{
+"id": 972,
+"name": "יא ניסן",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%90-%d7%a0%d7%99%d7%a1%d7%9f/"
+},
+{
+"id": 967,
+"name": "ג תמוז",
+"url": "https://otzerhachassidus.com/נושא/%d7%92-%d7%aa%d7%9e%d7%95%d7%96/"
+},
+{
+"id": 971,
+"name": "פרשת החודש",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a9%d7%aa-%d7%94%d7%97%d7%95%d7%93%d7%a9/"
+},
+{
+"id": 991,
+"name": "עשרת ימי תשובה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a2%d7%a9%d7%a8%d7%aa-%d7%99%d7%9e%d7%99-%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 997,
+"name": "ה טבת",
+"url": "https://otzerhachassidus.com/נושא/%d7%94-%d7%98%d7%91%d7%aa/"
+},
+{
+"id": 422,
+"name": "שבת תשובה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%91%d7%aa-%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 576,
+"name": "ז חשון",
+"url": "https://otzerhachassidus.com/נושא/%d7%96-%d7%97%d7%a9%d7%95%d7%9f/"
+},
+{
+"id": 583,
+"name": "י כסלו",
+"url": "https://otzerhachassidus.com/נושא/%d7%99-%d7%9b%d7%a1%d7%9c%d7%95/"
+},
+{
+"id": 617,
+"name": "יד כסלו",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%93-%d7%9b%d7%a1%d7%9c%d7%95/"
+},
+{
+"id": 577,
+"name": "עשרה בטבת",
+"url": "https://otzerhachassidus.com/נושא/%d7%a2%d7%a9%d7%a8%d7%94-%d7%91%d7%98%d7%91%d7%aa/"
+},
+{
+"id": 572,
+"name": "כד טבת",
+"url": "https://otzerhachassidus.com/נושא/%d7%9b%d7%93-%d7%98%d7%91%d7%aa/"
+},
+{
+"id": 421,
+"name": "י שבט",
+"url": "https://otzerhachassidus.com/נושא/%d7%99-%d7%a9%d7%91%d7%98/"
+},
+{
+"id": 493,
+"name": "טו בשבט",
+"url": "https://otzerhachassidus.com/נושא/%d7%98%d7%95-%d7%91%d7%a9%d7%91%d7%98/"
+},
+{
+"id": 705,
+"name": "כ\"ב שבט",
+"url": "https://otzerhachassidus.com/נושא/%d7%9b%d7%91-%d7%a9%d7%91%d7%98/"
+},
+{
+"id": 571,
+"name": "פרשת שקלים",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a9%d7%aa-%d7%a9%d7%a7%d7%9c%d7%99%d7%9d/"
+},
+{
+"id": 471,
+"name": "פרשת זכור",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a9%d7%aa-%d7%96%d7%9b%d7%95%d7%a8/"
+},
+{
+"id": 570,
+"name": "פרשת פרה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a9%d7%a8%d7%aa-%d7%a4%d7%a8%d7%94/"
+},
+{
+"id": 504,
+"name": "שבת הגדול",
+"url": "https://otzerhachassidus.com/נושא/%d7%a0%d7%99%d7%a1%d7%9f/"
+},
+{
+"id": 295,
+"name": "ספירת העומר",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%a4%d7%99%d7%a8%d7%aa-%d7%94%d7%a2%d7%95%d7%9e%d7%a8/"
+},
+{
+"id": 666,
+"name": "ב' אייר",
+"url": "https://otzerhachassidus.com/נושא/%d7%91-%d7%90%d7%99%d7%99%d7%a8/"
+},
+{
+"id": 536,
+"name": "פסח שני",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a1%d7%97-%d7%a9%d7%a0%d7%99/"
+},
+{
+"id": 473,
+"name": "לג בעומר",
+"url": "https://otzerhachassidus.com/נושא/%d7%9c%d7%92-%d7%91%d7%a2%d7%95%d7%9e%d7%a8/"
+},
+{
+"id": 531,
+"name": "יב תמוז",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%91-%d7%aa%d7%9e%d7%95%d7%96/"
+},
+{
+"id": 487,
+"name": "בין המצרים",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%99%d7%9f-%d7%94%d7%9e%d7%a6%d7%a8%d7%99%d7%9d/"
+},
+{
+"id": 495,
+"name": "שבת חזון",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%91%d7%aa-%d7%97%d7%96%d7%95%d7%9f/"
+},
+{
+"id": 662,
+"name": "ט\"ו באב",
+"url": "https://otzerhachassidus.com/נושא/%d7%98%d7%95-%d7%91%d7%90%d7%91/"
+},
+{
+"id": 661,
+"name": "כ' אב",
+"url": "https://otzerhachassidus.com/נושא/%d7%9b-%d7%90%d7%91/"
+},
+{
+"id": 565,
+"name": "חי אלול",
+"url": "https://otzerhachassidus.com/נושא/%d7%97%d7%99-%d7%90%d7%9c%d7%95%d7%9c/"
+},
+{
+"id": 606,
+"name": "פרקי אבות",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a7%d7%99-%d7%90%d7%91%d7%95%d7%aa/"
+},
+{
+"id": 607,
+"name": "פרק א'",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a7-%d7%90-%d7%a4%d7%a8%d7%a7%d7%99-%d7%90%d7%91%d7%95%d7%aa/"
+},
+{
+"id": 608,
+"name": "פרק ב'",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a7-%d7%91-%d7%a4%d7%a8%d7%a7%d7%99-%d7%90%d7%91%d7%95%d7%aa/"
+},
+{
+"id": 609,
+"name": "פרק ג'",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a7-%d7%92-%d7%a4%d7%a8%d7%a7%d7%99-%d7%90%d7%91%d7%95%d7%aa/"
+},
+{
+"id": 610,
+"name": "פרק ד'",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a7-%d7%93-%d7%a4%d7%a8%d7%a7%d7%99-%d7%90%d7%91%d7%95%d7%aa/"
+},
+{
+"id": 611,
+"name": "פרק ה'",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a7-%d7%94-%d7%a4%d7%a8%d7%a7%d7%99-%d7%90%d7%91%d7%95%d7%aa/"
+},
+{
+"id": 612,
+"name": "פרק ו'",
+"url": "https://otzerhachassidus.com/נושא/%d7%a4%d7%a8%d7%a7-%d7%95-%d7%a4%d7%a8%d7%a7%d7%99-%d7%90%d7%91%d7%95%d7%aa/"
+},
+{
+"id": 595,
+"name": "אהבת השם",
+"url": "https://otzerhachassidus.com/נושא/%d7%90%d7%94%d7%91%d7%aa-%d7%94%d7%a9%d7%9d/"
+},
+{
+"id": 594,
+"name": "אהבת ישראל",
+"url": "https://otzerhachassidus.com/נושא/%d7%90%d7%94%d7%91%d7%aa-%d7%99%d7%a9%d7%a8%d7%90%d7%9c/"
+},
+{
+"id": 582,
+"name": "אמונה",
+"url": "https://otzerhachassidus.com/נושא/%d7%90%d7%9e%d7%95%d7%a0%d7%94/"
+},
+{
+"id": 564,
+"name": "בחירה",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%97%d7%99%d7%a8%d7%94/"
+},
+{
+"id": 593,
+"name": "בטחון",
+"url": "https://otzerhachassidus.com/נושא/%d7%91%d7%98%d7%97%d7%95%d7%9f/"
+},
+{
+"id": 581,
+"name": "גאולה ומשיח",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%a9%d7%99%d7%97/"
+},
+{
+"id": 647,
+"name": "חינוך",
+"url": "https://otzerhachassidus.com/נושא/%d7%97%d7%99%d7%a0%d7%95%d7%9a/"
+},
+{
+"id": 579,
+"name": "ידיעת השם",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%93%d7%99%d7%a2%d7%aa-%d7%94%d7%a9%d7%9d/"
+},
+{
+"id": 596,
+"name": "יראת השם",
+"url": "https://otzerhachassidus.com/נושא/%d7%99%d7%a8%d7%90%d7%aa-%d7%94%d7%a9%d7%9d/"
+},
+{
+"id": 562,
+"name": "מחיית עמלק",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%97%d7%99%d7%99%d7%aa-%d7%a2%d7%9e%d7%9c%d7%a7/"
+},
+{
+"id": 600,
+"name": "סדר השתלשלות",
+"url": "https://otzerhachassidus.com/נושא/%d7%a1%d7%93%d7%a8-%d7%94%d7%a9%d7%aa%d7%9c%d7%a9%d7%9c%d7%95%d7%aa/"
+},
+{
+"id": 602,
+"name": "עבודה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a2%d7%91%d7%95%d7%93%d7%94/"
+},
+{
+"id": 566,
+"name": "עשר ספירות",
+"url": "https://otzerhachassidus.com/נושא/%d7%a2%d7%a9%d7%a8-%d7%a1%d7%a4%d7%99%d7%a8%d7%95%d7%aa/"
+},
+{
+"id": 553,
+"name": "שמחה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%9e%d7%97%d7%94/"
+},
+{
+"id": 707,
+"name": "שמיטה",
+"url": "https://otzerhachassidus.com/נושא/%d7%a9%d7%9e%d7%99%d7%98%d7%94/"
+},
+{
+"id": 580,
+"name": "תורה",
+"url": "https://otzerhachassidus.com/נושא/%d7%aa%d7%95%d7%a8%d7%94/"
+},
+{
+"id": 461,
+"name": "תפילה",
+"url": "https://otzerhachassidus.com/נושא/%d7%aa%d7%a4%d7%99%d7%9c%d7%94/"
+},
+{
+"id": 637,
+"name": "תשובה",
+"url": "https://otzerhachassidus.com/נושא/%d7%aa%d7%a9%d7%95%d7%91%d7%94/"
+},
+{
+"id": 709,
+"name": "מיוחדים",
+"url": "https://otzerhachassidus.com/נושא/%d7%9e%d7%99%d7%95%d7%97%d7%93%d7%99%d7%9d/"
+}
+],
+"oz_lang": [
+{
+"id": 764,
+"name": "לשון הקודש",
+"url": "https://otzerhachassidus.com/שפה/%d7%9c%d7%a9%d7%95%d7%9f-%d7%94%d7%a7%d7%95%d7%93%d7%a9/"
+},
+{
+"id": 760,
+"name": "אידיש",
+"url": "https://otzerhachassidus.com/שפה/%d7%90%d7%99%d7%93%d7%99%d7%a9/"
+},
+{
+"id": 650,
+"name": "אנגלית",
+"url": "https://otzerhachassidus.com/שפה/%d7%90%d7%a0%d7%92%d7%9c%d7%99%d7%aa/"
+}
+]
+}

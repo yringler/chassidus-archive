@@ -1,0 +1,36 @@
+{
+  "project": "otzer",
+  "subject": "otzerhachassidus.com — Hebrew/Yiddish Chassidus audio shiur archive (WordPress), surveyed 2026-12-09 for migration",
+  "entry_doc": "README.md",
+  "facts": {
+    "shiurim": 3095,
+    "audio_parts": 8786,
+    "audio_files_linode": 8970,
+    "audio_gb_estimate": "220-225",
+    "audio_hours_estimate": "6000+",
+    "pdfs": 1035,
+    "presenters": 58,
+    "cms": "WordPress 5.9.21, theme 'otzar'",
+    "web_host": "Namecheap shared hosting (LiteSpeed, PHP 7.4)",
+    "audio_host": "https://us-east-1.linodeobjects.com/ba754db94f9340e79835a5550ed2f3c9/YYYY/MM/<file>",
+    "shiur_id_rule": "shiur_id == WordPress attachment id of part 1; media.head_id links parts (heuristic)"
+  },
+  "files": [
+    {"path": "docs/overview.md", "about": "headline totals, age, access"},
+    {"path": "docs/hosting.md", "about": "DNS, server, CMS, plugins, bot gate, Linode storage, Wayback"},
+    {"path": "docs/site-structure.md", "about": "pages, taxonomies, /play/ mechanics, AJAX + REST endpoints, ID rules"},
+    {"path": "docs/enumeration.md", "about": "how to re-crawl: REST media, gated oz_play_query, browseFilter, open TODOs"},
+    {"path": "docs/media-files.md", "about": "hosts, formats, bitrates, sizes, totals, uploads per year"},
+    {"path": "docs/catalog-summary.md", "about": "counts by language, subject, presenter, topic, book; PDFs; courtesy sources"},
+    {"path": "docs/migration-notes.md", "about": "rights, easy/hard points, suggested pipeline"},
+    {"path": "data/README.md", "about": "column definitions for all data files"},
+    {"path": "data/catalog/shiurim.csv", "about": "one row per shiur (3095); also .json", "key": "shiur_id"},
+    {"path": "data/catalog/media.csv", "about": "one row per attachment (10290): url, size, duration, bitrate, taxonomy, head_id; also .json", "key": "id"},
+    {"path": "data/catalog/by_presenter.csv", "about": "per-speaker class/file/hours/GB totals"},
+    {"path": "data/taxonomy/terms.json", "about": "all oz_presenter/oz_litwork/oz_topic/oz_lang terms with ids and slugs"},
+    {"path": "data/taxonomy/term_counts.json", "about": "result counts + first 20 results for 13 terms"},
+    {"path": "data/hosting/head_sample.json", "about": "36 HEAD results on media URLs"},
+    {"path": "raw/README.md", "about": "map of raw API responses and page snapshots"},
+    {"path": "scripts/README.md", "about": "what each crawl/build script does and its inputs/outputs"}
+  ]
+}
