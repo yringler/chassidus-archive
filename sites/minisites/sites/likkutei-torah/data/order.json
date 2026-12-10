@@ -1,0 +1,1117 @@
+{
+ "status": "draft, for owner review",
+ "how": [
+  "The section sids do not encode the printed order, and pieces (maamarim) have no section. This file supplies both, generated once from the data and then edited by hand.",
+  "Sections: the order of the Chumash, parsha by parsha, as the sefarim are printed: Torah Or runs Bereishis-Shemos and ends with Megillas Esther; Likkutei Torah runs Vayikra-Devarim, then the festival discourses and Shir HaShirim. Sub-sections that the data keeps as separate sids (the Megillah and Shir HaShirim maamarim) are folded into their section (also).",
+  "Each maamar sits in the section most of its recordings are tagged with (after folding); ties and conflicts are listed under uncertain. Two are set by hand: ביום השמיני עצרת (LT) to Shemini Atzeres, not Sukkos; זכור את אשר עשה לך עמלק to Parshas Zachor.",
+  "Order of maamarim inside a section: NOT derived. They are in Hebrew alphabetical order, with a ביאור or a numbered part right after its maamar, until the owner reorders them to the printed order.",
+  "A section with sid null has no recordings yet and is listed greyed."
+ ],
+ "sefarim": [
+  {
+   "key": "torah-or",
+   "work": "work:torah_or",
+   "name": {
+    "he": "תורה אור",
+    "en": "Torah Or"
+   },
+   "parts": [
+    {
+     "name": {
+      "he": "ספר בראשית",
+      "en": "Bereishis"
+     },
+     "chumash": "sec:torah_or:sefer_bereishis",
+     "sections": [
+      {
+       "key": "bereishis",
+       "sid": "sec:torah_or:bereishis",
+       "name": {
+        "he": "בראשית",
+        "en": "Bereishis"
+       },
+       "parsha": "parsha:bereishis",
+       "pieces": [
+        "piece:torah_or:0:השמים_כסאי",
+        "piece:torah_or:0:ויאמר_ה_אלקים",
+        "piece:torah_or:0:ביאור_כי_כאשר",
+        "piece:torah_or:0:כי_כאשר_השמים",
+        "piece:torah_or:0:להבין_הטעם"
+       ]
+      },
+      {
+       "key": "noach",
+       "sid": "sec:torah_or:noach",
+       "name": {
+        "he": "נח",
+        "en": "Noach"
+       },
+       "parsha": "parsha:noach",
+       "pieces": [
+        "piece:torah_or:0:ויאמר_ה",
+        "piece:torah_or:0:ויאמר_ה_הן",
+        "piece:torah_or:0:מים_רבים",
+        "piece:torah_or:0:מים_רבים_חלק"
+       ]
+      },
+      {
+       "key": "lech-lecha",
+       "sid": "sec:torah_or:lech_lecha",
+       "name": {
+        "he": "לך לך",
+        "en": "Lech Lecha"
+       },
+       "parsha": "parsha:lech_lecha",
+       "pieces": [
+        "piece:torah_or:0:אנכי_מגן_לך",
+        "piece:torah_or:0:הנה_אברהם",
+        "piece:torah_or:0:הנה_אברם",
+        "piece:torah_or:0:הנה_אברם_באמצע",
+        "piece:torah_or:0:הנה_אברם_קטע",
+        "piece:torah_or:0:והבדילה_הפרוכת",
+        "piece:torah_or:0:והבדילה_הפרוכת_לכם",
+        "piece:torah_or:0:ולא_יקרא",
+        "piece:torah_or:0:שרי_אשתך"
+       ]
+      },
+      {
+       "key": "vayera",
+       "sid": "sec:torah_or:vayera",
+       "name": {
+        "he": "וירא",
+        "en": "Vayera"
+       },
+       "parsha": "parsha:vayera",
+       "pieces": [
+        "piece:torah_or:0:ארדה_נא",
+        "piece:torah_or:0:פתח_אליהו",
+        "piece:torah_or:0:פתח_אליהו_קטע"
+       ]
+      },
+      {
+       "key": "chayei-sarah",
+       "sid": "sec:torah_or:chayei_sarah",
+       "name": {
+        "he": "חיי שרה",
+        "en": "Chayei Sarah"
+       },
+       "parsha": "parsha:chayei_sarah",
+       "pieces": [
+        "piece:torah_or:0:ויצא_יצחק",
+        "piece:torah_or:0:ויצא_יצחק_לשוח",
+        "piece:torah_or:0:יגלה_לן_טעמי",
+        "piece:torah_or:0:להבין_ענין_יפה"
+       ]
+      },
+      {
+       "key": "toldos",
+       "sid": "sec:torah_or:toldos",
+       "name": {
+        "he": "תולדות",
+        "en": "Toldos"
+       },
+       "parsha": "parsha:toldos",
+       "pieces": [
+        "piece:torah_or:0:אלה_תולדות_יצחק",
+        "piece:torah_or:0:ויחפרו_עבדי_יצחק",
+        "piece:torah_or:0:להבין_ביאור_הדברים",
+        "piece:torah_or:0:מים_רבים_ביאור",
+        "piece:torah_or:0:להבין",
+        "piece:torah_or:0:ראה_ריח_בני"
+       ]
+      },
+      {
+       "key": "vayetzei",
+       "sid": "sec:torah_or:vayetzei",
+       "name": {
+        "he": "ויצא",
+        "en": "Vayetzei"
+       },
+       "parsha": "parsha:vayetzei",
+       "pieces": [
+        "piece:torah_or:0:אם_לא_תדעי",
+        "piece:torah_or:0:והי_הוי_לי",
+        "piece:torah_or:0:ביאור_והיה_הוי",
+        "piece:torah_or:0:וישכם_לבן_בבוקר",
+        "piece:torah_or:0:וללבן_שתי_בנות",
+        "piece:torah_or:0:ושבתי_בשלום",
+        "piece:torah_or:0:ושבתי_בשלום_קטע",
+        "piece:torah_or:0:פרשת_ויצא_והיה"
+       ]
+      },
+      {
+       "key": "vayishlach",
+       "sid": "sec:torah_or:vayishlach",
+       "name": {
+        "he": "וישלח",
+        "en": "Vayishlach"
+       },
+       "parsha": "parsha:vayishlach",
+       "pieces": [
+        "piece:torah_or:0:ויאבק_איש_עמו",
+        "piece:torah_or:0:ויאמר_יעקב",
+        "piece:torah_or:0:ויקח_מן_הבא",
+        "piece:torah_or:0:ויקם_בלילה_הוא",
+        "piece:torah_or:0:וישובו_המלאכים",
+        "piece:torah_or:0:וישלח_יעקב",
+        "piece:torah_or:0:ולהבין_כללות_ענין"
+       ]
+      },
+      {
+       "key": "vayeshev",
+       "sid": "sec:torah_or:vayeshev",
+       "name": {
+        "he": "וישב",
+        "en": "Vayeshev"
+       },
+       "parsha": "parsha:vayeshev",
+       "pieces": [
+        "piece:torah_or:0:בכה_בכסלו",
+        "piece:torah_or:0:הנה_אנחנו_מאלמים",
+        "piece:torah_or:0:והנה_אנחנו_מאלמים",
+        "piece:torah_or:0:וישב_יעקב",
+        "piece:torah_or:0:כה_אמר_ה",
+        "piece:torah_or:0:שיר_המעלות"
+       ]
+      },
+      {
+       "key": "miketz",
+       "sid": "sec:torah_or:miketz",
+       "name": {
+        "he": "מקץ",
+        "en": "Miketz"
+       },
+       "parsha": "parsha:miketz",
+       "pieces": [
+        "piece:torah_or:0:ויהי_מקץ_הא",
+        "piece:torah_or:0:ויהי_מקץ_השני",
+        "piece:torah_or:0:כי_אתה_נרי",
+        "piece:torah_or:0:כי_עמך_מקור",
+        "piece:torah_or:0:מי_כה_אלוקינו",
+        "piece:torah_or:0:מי_כה_אלקינו",
+        "piece:torah_or:0:מי_כה",
+        "piece:torah_or:0:מי_כה_אלוקנו",
+        "piece:torah_or:0:נר_חנוכה_מצוה",
+        "piece:torah_or:0:ענין_חנוכה",
+        "piece:torah_or:0:רני_ושמחי",
+        "piece:torah_or:0:רני_ושמחי_א",
+        "piece:torah_or:0:רני_ושמחי_ב",
+        "piece:torah_or:0:רני_ושמחי_הא",
+        "piece:torah_or:0:רני_ושמחי_השני",
+        "piece:torah_or:0:תר_מצוות_נר",
+        "piece:torah_or:0:תר_מצות_נר"
+       ]
+      },
+      {
+       "key": "vayigash",
+       "sid": "sec:torah_or:vayigash",
+       "name": {
+        "he": "ויגש",
+        "en": "Vayigash"
+       },
+       "parsha": "parsha:vayigash",
+       "pieces": [
+        "piece:torah_or:0:ויגש_אליו_יהודה",
+        "piece:torah_or:0:וילקט_יוסף",
+        "piece:torah_or:0:וילקט_יוסף_את",
+        "piece:torah_or:0:ולתוספת_ביאור_במשל"
+       ]
+      },
+      {
+       "key": "vayechi",
+       "sid": "sec:torah_or:vayechi",
+       "name": {
+        "he": "ויחי",
+        "en": "Vayechi"
+       },
+       "parsha": "parsha:vayechi",
+       "pieces": [
+        "piece:torah_or:0:אוסרי_לגפן_עירה",
+        "piece:torah_or:0:ואני_נתתי_לך",
+        "piece:torah_or:0:ביאור_על_חכלילי",
+        "piece:torah_or:0:חכלילי_עינים",
+        "piece:torah_or:0:יהודה_אתה",
+        "piece:torah_or:0:יהודה_אתה_יודוך"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "he": "ספר שמות",
+      "en": "Shemos"
+     },
+     "chumash": "sec:torah_or:sefer_shemos",
+     "sections": [
+      {
+       "key": "shemos",
+       "sid": "sec:torah_or:shemos",
+       "name": {
+        "he": "שמות",
+        "en": "Shemos"
+       },
+       "parsha": "parsha:shemos",
+       "pieces": [
+        "piece:torah_or:0:הבאים_ישרש",
+        "piece:torah_or:0:הבאים_ישרש_יעקב",
+        "piece:torah_or:0:ואלה_שמות",
+        "piece:torah_or:0:ואלה_שמות_קטע",
+        "piece:torah_or:0:ויאמר_גו_מי",
+        "piece:torah_or:0:זה_שמי",
+        "piece:torah_or:0:כי_טובים_דודך",
+        "piece:torah_or:0:להבין_מארזל",
+        "piece:torah_or:0:קול_דודי"
+       ]
+      },
+      {
+       "key": "vaera",
+       "sid": "sec:torah_or:vaera",
+       "name": {
+        "he": "וארא",
+        "en": "Vaera"
+       },
+       "parsha": "parsha:vaera",
+       "pieces": [
+        "piece:torah_or:0:וארא_אל_אברהם",
+        "piece:torah_or:0:ויאמר_ה_אל",
+        "piece:torah_or:0:וידבר_גו_וארא",
+        "piece:torah_or:0:להבין_שרשי_הדברים",
+        "piece:torah_or:0:לכן_אמר"
+       ]
+      },
+      {
+       "key": "bo",
+       "sid": "sec:torah_or:bo",
+       "name": {
+        "he": "בא",
+        "en": "Bo"
+       },
+       "parsha": "parsha:bo",
+       "pieces": [
+        "piece:torah_or:0:בעצם_היום_הזה",
+        "piece:torah_or:0:למען_תהיה_תורת"
+       ]
+      },
+      {
+       "key": "beshalach",
+       "sid": "sec:torah_or:beshalach",
+       "name": {
+        "he": "בשלח",
+        "en": "Beshalach"
+       },
+       "parsha": "parsha:beshalach",
+       "pieces": [
+        "piece:torah_or:0:אז_ישיר",
+        "piece:torah_or:0:אשירה_לה_כי",
+        "piece:torah_or:0:וה_הולך_לפניהם",
+        "piece:torah_or:0:ויאמר_משה",
+        "piece:torah_or:0:ויהי_בשלח",
+        "piece:torah_or:0:וירא_ישראל",
+        "piece:torah_or:0:לסוסתי_ברכבי_פרעה",
+        "piece:torah_or:0:ראו_כי_ה"
+       ]
+      },
+      {
+       "key": "yisro",
+       "sid": "sec:torah_or:yisro",
+       "name": {
+        "he": "יתרו",
+        "en": "Yisro"
+       },
+       "parsha": "parsha:yisro",
+       "pieces": [
+        "piece:torah_or:0:בחדש_השלישי",
+        "piece:torah_or:0:בחודש_השלישי",
+        "piece:torah_or:0:וכל_העם_רואים",
+        "piece:torah_or:0:זכור_את_יום",
+        "piece:torah_or:0:מראיהם_ומעשיהם",
+        "piece:torah_or:0:משה_ידבר",
+        "piece:torah_or:0:משה_ידבר_קטע"
+       ]
+      },
+      {
+       "key": "mishpatim",
+       "sid": "sec:torah_or:mishpatim",
+       "name": {
+        "he": "משפטים",
+        "en": "Mishpatim"
+       },
+       "parsha": "parsha:mishpatim",
+       "pieces": [
+        "piece:torah_or:0:ביאור_על_ואלה",
+        "piece:torah_or:0:ואלה_המשפטים",
+        "piece:torah_or:0:ויראו_את_אלקי",
+        "piece:torah_or:0:כי_תקנה_עבד",
+        "piece:torah_or:0:לא_תהיה_משכלה",
+        "piece:torah_or:0:שש_שנים_יעבוד"
+       ]
+      },
+      {
+       "key": "terumah",
+       "sid": "sec:torah_or:terumah",
+       "name": {
+        "he": "תרומה",
+        "en": "Terumah"
+       },
+       "parsha": "parsha:terumah",
+       "pieces": [
+        "piece:torah_or:0:מי_יתנך_כאח",
+        "piece:torah_or:0:ביאור_מי_יתנך",
+        "piece:torah_or:0:ביאור_ענין_הכרובים"
+       ]
+      },
+      {
+       "key": "tetzaveh",
+       "sid": "sec:torah_or:tetzaveh",
+       "name": {
+        "he": "תצוה",
+        "en": "Tetzaveh"
+       },
+       "parsha": "parsha:tetzaveh",
+       "pieces": [
+        "piece:torah_or:0:ואתה_תצוה",
+        "piece:torah_or:0:ועשית_בגדי_קודש",
+        "piece:torah_or:0:ועשית_ציץ",
+        "piece:torah_or:0:זכור",
+        "piece:torah_or:0:זכור_את_אשר"
+       ]
+      },
+      {
+       "key": "ki-sisa",
+       "sid": "sec:torah_or:ki_sisa",
+       "name": {
+        "he": "כי תשא",
+        "en": "Ki Sisa"
+       },
+       "parsha": "parsha:ki_sisa",
+       "pieces": [
+        "piece:torah_or:0:זה_יתנו",
+        "piece:torah_or:0:כי_תשא",
+        "piece:torah_or:0:שמאלו_תחת_לראשי"
+       ]
+      },
+      {
+       "key": "vayakhel",
+       "sid": "sec:torah_or:vayakhel",
+       "name": {
+        "he": "ויקהל",
+        "en": "Vayakhel"
+       },
+       "parsha": "parsha:vayakhel",
+       "pieces": [
+        "piece:torah_or:0:ויקהל_משה",
+        "piece:torah_or:0:קחו_מאתכם"
+       ]
+      },
+      {
+       "key": "pekudei",
+       "sid": "sec:torah_or:pekudei",
+       "name": {
+        "he": "פקודי",
+        "en": "Pekudei"
+       },
+       "parsha": "parsha:pekudei",
+       "pieces": [
+        "piece:torah_or:0:אלה_פקודי"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "he": "מגילת אסתר",
+      "en": "Megillas Esther"
+     },
+     "sections": [
+      {
+       "key": "megillas-esther",
+       "sid": "sec:torah_or:megillas_esther",
+       "name": {
+        "he": "מגילת אסתר",
+        "en": "Megillas Esther"
+       },
+       "also": [
+        "sec:torah_or:ויקח_המן_הוספות",
+        "sec:torah_or:ותסף_אסתר",
+        "sec:torah_or:חייב_אינש",
+        "sec:torah_or:יביאו_לבוש_מלכות",
+        "sec:torah_or:על_כן_קראו"
+       ],
+       "uncertain": "ויקח המן, ותסף אסתר, חייב אינש, יביאו לבוש מלכות and על כן קראו are separate sids in the data, filed here as maamarim of the Megillah",
+       "pieces": [
+        "piece:torah_or:0:ויושט_המלך",
+        "piece:torah_or:0:ויושט_המלך_לאסתר",
+        "piece:torah_or:0:ויקח_המן",
+        "piece:torah_or:0:ומרדכי_יצא",
+        "piece:torah_or:0:ומרדכי_יצא_מלפני",
+        "piece:torah_or:0:ותסף_אסתר",
+        "piece:torah_or:0:חייב_אינש",
+        "piece:torah_or:0:חייב_אינש_2",
+        "piece:torah_or:0:חייב_אינש_א",
+        "piece:torah_or:0:חייב_אינש_ב",
+        "piece:torah_or:0:חייב_אינש_לבסומי",
+        "piece:torah_or:0:יביאו_לבוש_מלכות",
+        "piece:torah_or:0:על_כן_קראו",
+        "piece:torah_or:0:רפאות_תהיה_לשרך"
+       ]
+      }
+     ]
+    }
+   ],
+   "piece_conflicts": [
+    "מים_רבים: noach 12, toldos 6 → noach",
+    "להבין_ענין_יפה: chayei_sarah 8, beshalach 5 → chayei_sarah",
+    "בעצם_היום_הזה: bo 18, lech_lecha 2 → bo",
+    "ויאמר_גו_מי: shemos 2, vaera 1 → shemos",
+    "ויאמר_יעקב: vayishlach 2, lech_lecha 1 → vayishlach"
+   ]
+  },
+  {
+   "key": "lt",
+   "work": "work:likkutei_torah",
+   "name": {
+    "he": "לקוטי תורה",
+    "en": "Likkutei Torah"
+   },
+   "parts": [
+    {
+     "name": {
+      "he": "הוספות לספר שמות",
+      "en": "Additions to Shemos"
+     },
+     "chumash": "sec:likkutei_torah:sefer_shemos",
+     "uncertain": "Likkutei Torah opens with maamarim on Pekudei that continue Torah Or; check their place",
+     "sections": [
+      {
+       "key": "pekudei",
+       "sid": "sec:likkutei_torah:pekudei",
+       "name": {
+        "he": "פקודי",
+        "en": "Pekudei"
+       },
+       "parsha": "parsha:pekudei",
+       "pieces": [
+        "piece:likkutei_torah:0:אלה_פקודי",
+        "piece:likkutei_torah:0:הנה_פקודי_המשכן"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "he": "ספר ויקרא",
+      "en": "Vayikra"
+     },
+     "chumash": "sec:likkutei_torah:sefer_vayikra",
+     "sections": [
+      {
+       "key": "vayikra",
+       "sid": "sec:likkutei_torah:vayikra",
+       "name": {
+        "he": "ויקרא",
+        "en": "Vayikra"
+       },
+       "parsha": "parsha:vayikra",
+       "pieces": [
+        "piece:likkutei_torah:0:אדם_כי_יקריב",
+        "piece:likkutei_torah:0:ויקרא_אל_משה",
+        "piece:likkutei_torah:0:ולא_תשבית",
+        "piece:likkutei_torah:0:ביאור_ולא_תשבית",
+        "piece:likkutei_torah:0:לבאר_הדברים_ענין",
+        "piece:likkutei_torah:0:להבין_הטעם"
+       ]
+      },
+      {
+       "key": "tzav",
+       "sid": "sec:likkutei_torah:tzav",
+       "name": {
+        "he": "צו",
+        "en": "Tzav"
+       },
+       "parsha": "parsha:tzav",
+       "pieces": [
+        "piece:likkutei_torah:0:הים_ראה",
+        "piece:likkutei_torah:0:ואכלתם_אכול",
+        "piece:likkutei_torah:0:והיה_אור_הלבנה",
+        "piece:likkutei_torah:0:והניף_ידו",
+        "piece:likkutei_torah:0:והניף_ידו_על",
+        "piece:likkutei_torah:0:להבין_מש_בהגדה",
+        "piece:likkutei_torah:0:להבין_מה_שכתוב",
+        "piece:likkutei_torah:0:להבין_מפני_מה",
+        "piece:likkutei_torah:0:להבין_ענין_משמח",
+        "piece:likkutei_torah:0:ששת_ימים",
+        "piece:likkutei_torah:0:ששת_ימים_א",
+        "piece:likkutei_torah:0:ששת_ימים_ב",
+        "piece:likkutei_torah:0:ששת_ימים_הא",
+        "piece:likkutei_torah:0:ששת_ימים_השלישי",
+        "piece:likkutei_torah:0:ששת_ימים_השני"
+       ]
+      },
+      {
+       "key": "parshas-zachor",
+       "sid": "sec:likkutei_torah:parshas_zachor",
+       "name": {
+        "he": "פרשת זכור",
+        "en": "Parshas Zachor"
+       },
+       "uncertain": "placed after Tzav, where Zachor usually falls; HM files it with the festivals",
+       "pieces": [
+        "piece:likkutei_torah:0:זכור_את_אשר"
+       ]
+      },
+      {
+       "key": "shemini",
+       "sid": "sec:likkutei_torah:shemini",
+       "name": {
+        "he": "שמיני",
+        "en": "Shemini"
+       },
+       "parsha": "parsha:shemini",
+       "pieces": [
+        "piece:likkutei_torah:0:לויתן",
+        "piece:likkutei_torah:0:לויתן_זה_יצרת",
+        "piece:likkutei_torah:0:ביאור_לויתן_זה"
+       ]
+      },
+      {
+       "key": "tazria",
+       "sid": "sec:likkutei_torah:tazria",
+       "name": {
+        "he": "תזריע",
+        "en": "Tazria"
+       },
+       "parsha": "parsha:tazria",
+       "pieces": [
+        "piece:likkutei_torah:0:אשה_כי_תזריע",
+        "piece:likkutei_torah:0:למנצח_על_השמינית",
+        "piece:likkutei_torah:0:שוש_תשיש"
+       ]
+      },
+      {
+       "key": "metzora",
+       "sid": "sec:likkutei_torah:metzora",
+       "name": {
+        "he": "מצורע",
+        "en": "Metzora"
+       },
+       "parsha": "parsha:metzora",
+       "pieces": [
+        "piece:likkutei_torah:0:זאת_תהיה_תורת",
+        "piece:likkutei_torah:0:זאת_תורת_המצורע"
+       ]
+      },
+      {
+       "key": "acharei",
+       "sid": "sec:likkutei_torah:acharei",
+       "name": {
+        "he": "אחרי",
+        "en": "Acharei Mos"
+       },
+       "parsha": "parsha:acharei",
+       "pieces": [
+        "piece:likkutei_torah:0:ביאור_הדברים_עפ",
+        "piece:likkutei_torah:0:כי_ביום_הזה"
+       ]
+      },
+      {
+       "key": "kedoshim",
+       "sid": "sec:likkutei_torah:kedoshim",
+       "name": {
+        "he": "קדושים",
+        "en": "Kedoshim"
+       },
+       "parsha": "parsha:kedoshim",
+       "pieces": [
+        "piece:likkutei_torah:0:והדרת",
+        "piece:likkutei_torah:0:והדרת_פני_זקן",
+        "piece:likkutei_torah:0:וכי_תבואו"
+       ]
+      },
+      {
+       "key": "emor",
+       "sid": "sec:likkutei_torah:emor",
+       "name": {
+        "he": "אמור",
+        "en": "Emor"
+       },
+       "parsha": "parsha:emor",
+       "pieces": [
+        "piece:likkutei_torah:0:והניף_את_העומר",
+        "piece:likkutei_torah:0:והניף_הכהן",
+        "piece:likkutei_torah:0:ונקדשתי",
+        "piece:likkutei_torah:0:ונקדשתי_בתוך_בני",
+        "piece:likkutei_torah:0:וספרתם_לכם",
+        "piece:likkutei_torah:0:וספרתם_לכם_ממחרת"
+       ]
+      },
+      {
+       "key": "behar",
+       "sid": "sec:likkutei_torah:behar",
+       "name": {
+        "he": "בהר",
+        "en": "Behar"
+       },
+       "parsha": "parsha:behar",
+       "pieces": [
+        "piece:likkutei_torah:0:כי_תבואו_אל",
+        "piece:likkutei_torah:0:כי_תבואו_גו"
+       ]
+      },
+      {
+       "key": "bechukosai",
+       "sid": "sec:likkutei_torah:bechukosai",
+       "name": {
+        "he": "בחוקותי",
+        "en": "Bechukosai"
+       },
+       "parsha": "parsha:bechukosai",
+       "pieces": [
+        "piece:likkutei_torah:0:ביאור",
+        "piece:likkutei_torah:0:אלה_החוקים_והמשפטים",
+        "piece:likkutei_torah:0:אם_בחוקותי_תלכו",
+        "piece:likkutei_torah:0:בשברי_לכם"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "he": "ספר במדבר",
+      "en": "Bamidbar"
+     },
+     "chumash": "sec:likkutei_torah:sefer_bamidbar",
+     "sections": [
+      {
+       "key": "bamidbar",
+       "sid": "sec:likkutei_torah:bamidbar",
+       "name": {
+        "he": "במדבר",
+        "en": "Bamidbar"
+       },
+       "parsha": "parsha:bamidbar",
+       "pieces": [
+        "piece:likkutei_torah:0:ביאור_על_וידבר",
+        "piece:likkutei_torah:0:בשעה_שהקדימו",
+        "piece:likkutei_torah:0:ואהיה_אצלו_אמון",
+        "piece:likkutei_torah:0:וארשתיך_לי",
+        "piece:likkutei_torah:0:והיה_אצלו_אומן",
+        "piece:likkutei_torah:0:והיה_מספר_בני",
+        "piece:likkutei_torah:0:וידבר_אלקים",
+        "piece:likkutei_torah:0:וידבר_ה_אל",
+        "piece:likkutei_torah:0:וידבר_ה",
+        "piece:likkutei_torah:0:להבין_שרש_המצות",
+        "piece:likkutei_torah:0:ענין_שניתנה_התורה"
+       ]
+      },
+      {
+       "key": "naso",
+       "sid": "sec:likkutei_torah:naso",
+       "name": {
+        "he": "נשא",
+        "en": "Naso"
+       },
+       "parsha": "parsha:naso",
+       "pieces": [
+        "piece:likkutei_torah:0:הנה_כתיב_ביאור",
+        "piece:likkutei_torah:0:זאת_חנוכת_המזבח",
+        "piece:likkutei_torah:0:כה_תברכו",
+        "piece:likkutei_torah:0:נשא_את_ראש"
+       ]
+      },
+      {
+       "key": "behaaloscha",
+       "sid": "sec:likkutei_torah:behaaloscha",
+       "name": {
+        "he": "בהעלותך",
+        "en": "Behaaloscha"
+       },
+       "parsha": "parsha:behaaloscha",
+       "pieces": [
+        "piece:likkutei_torah:0:אם_את_כל",
+        "piece:likkutei_torah:0:בהעלותך_את_הנרות",
+        "piece:likkutei_torah:0:וזה_מעשה_המנורה",
+        "piece:likkutei_torah:0:ראיתי_והנה_מנורת"
+       ]
+      },
+      {
+       "key": "shlach",
+       "sid": "sec:likkutei_torah:shlach",
+       "name": {
+        "he": "שלח",
+        "en": "Shlach"
+       },
+       "parsha": "parsha:shlach",
+       "pieces": [
+        "piece:likkutei_torah:0:בפ_נסכים_כתיב",
+        "piece:likkutei_torah:0:והיה_לכם_לציצית",
+        "piece:likkutei_torah:0:ויאמרו_אל_כל",
+        "piece:likkutei_torah:0:ויהיו_בני_ישראל",
+        "piece:likkutei_torah:0:וישלח_יהושע",
+        "piece:likkutei_torah:0:ענין_הנסכים",
+        "piece:likkutei_torah:0:שלח_לך"
+       ]
+      },
+      {
+       "key": "korach",
+       "sid": "sec:likkutei_torah:korach",
+       "name": {
+        "he": "קרח",
+        "en": "Korach"
+       },
+       "parsha": "parsha:korach",
+       "pieces": [
+        "piece:likkutei_torah:0:והנה_פרח_מטה",
+        "piece:likkutei_torah:0:ויקח_קרח",
+        "piece:likkutei_torah:0:ויקח_קרח_קטע",
+        "piece:likkutei_torah:0:ועבד_הלוי"
+       ]
+      },
+      {
+       "key": "chukas",
+       "sid": "sec:likkutei_torah:chukas",
+       "name": {
+        "he": "חוקת",
+        "en": "Chukas"
+       },
+       "parsha": "parsha:chukas",
+       "pieces": [
+        "piece:likkutei_torah:0:וידבר_ה_זאת",
+        "piece:likkutei_torah:0:וידבר_וגו_זאת",
+        "piece:likkutei_torah:0:ויעש_משה",
+        "piece:likkutei_torah:0:ויעש_משה_נחש",
+        "piece:likkutei_torah:0:ויקחו_אליך"
+       ]
+      },
+      {
+       "key": "balak",
+       "sid": "sec:likkutei_torah:balak",
+       "name": {
+        "he": "בלק",
+        "en": "Balak"
+       },
+       "parsha": "parsha:balak",
+       "pieces": [
+        "piece:likkutei_torah:0:לא_הביט_און",
+        "piece:likkutei_torah:0:מה_טובו",
+        "piece:likkutei_torah:0:מי_מנה",
+        "piece:likkutei_torah:0:מי_מנה_באמצע"
+       ]
+      },
+      {
+       "key": "pinchas",
+       "sid": "sec:likkutei_torah:pinchas",
+       "name": {
+        "he": "פינחס",
+        "en": "Pinchas"
+       },
+       "parsha": "parsha:pinchas",
+       "pieces": [
+        "piece:likkutei_torah:0:צו_את_בני",
+        "piece:likkutei_torah:0:קדש_ישראל"
+       ]
+      },
+      {
+       "key": "matos",
+       "sid": "sec:likkutei_torah:matos",
+       "name": {
+        "he": "מטות",
+        "en": "Matos"
+       },
+       "parsha": "parsha:matos",
+       "pieces": [
+        "piece:likkutei_torah:0:הנה_להבין_ביאור",
+        "piece:likkutei_torah:0:ואשה_כי_תדור",
+        "piece:likkutei_torah:0:וידבר_משה",
+        "piece:likkutei_torah:0:וידבר_משה_אל"
+       ]
+      },
+      {
+       "key": "masei",
+       "sid": "sec:likkutei_torah:masei",
+       "name": {
+        "he": "מסעי",
+        "en": "Masei"
+       },
+       "parsha": "parsha:masei",
+       "pieces": [
+        "piece:likkutei_torah:0:אחת_שאלתי",
+        "piece:likkutei_torah:0:אלה_מסעי_א",
+        "piece:likkutei_torah:0:אלה_מסעי_ג",
+        "piece:likkutei_torah:0:אלה_מסעי_הב"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "he": "ספר דברים",
+      "en": "Devarim"
+     },
+     "chumash": "sec:likkutei_torah:sefer_devarim",
+     "sections": [
+      {
+       "key": "devarim",
+       "sid": "sec:likkutei_torah:devarim",
+       "name": {
+        "he": "דברים",
+        "en": "Devarim"
+       },
+       "parsha": "parsha:devarim",
+       "pieces": [
+        "piece:likkutei_torah:0:ברבות_עקב",
+        "piece:likkutei_torah:0:ברבות_פ_עקב",
+        "piece:likkutei_torah:0:ציון_במשפט",
+        "piece:likkutei_torah:0:ציון_במשפט_תפדה"
+       ]
+      },
+      {
+       "key": "vaeschanan",
+       "sid": "sec:likkutei_torah:vaeschanan",
+       "name": {
+        "he": "ואתחנן",
+        "en": "Vaeschanan"
+       },
+       "parsha": "parsha:vaeschanan",
+       "pieces": [
+        "piece:likkutei_torah:0:ואתחנן_את_ה",
+        "piece:likkutei_torah:0:ואתחנן_באמצע_קטע",
+        "piece:likkutei_torah:0:ואתחנן_קטע_ד",
+        "piece:likkutei_torah:0:וידעת",
+        "piece:likkutei_torah:0:וידעת_היום",
+        "piece:likkutei_torah:0:להבין_בתוספת_ביאור",
+        "piece:likkutei_torah:0:ענין_קריאת_שמע",
+        "piece:likkutei_torah:0:שמע_ישראל"
+       ]
+      },
+      {
+       "key": "eikev",
+       "sid": "sec:likkutei_torah:eikev",
+       "name": {
+        "he": "עקב",
+        "en": "Eikev"
+       },
+       "parsha": "parsha:eikev",
+       "pieces": [
+        "piece:likkutei_torah:0:ואכלת_ושבעת",
+        "piece:likkutei_torah:0:ואכלת_ושבעת_קטע",
+        "piece:likkutei_torah:0:ויאכילך_את_המן",
+        "piece:likkutei_torah:0:ולהבין_שרש_טעם"
+       ]
+      },
+      {
+       "key": "reeh",
+       "sid": "sec:likkutei_torah:reeh",
+       "name": {
+        "he": "ראה",
+        "en": "Reeh"
+       },
+       "parsha": "parsha:reeh",
+       "pieces": [
+        "piece:likkutei_torah:0:אחרי_ה_אלוקיכם",
+        "piece:likkutei_torah:0:אני_לדודי",
+        "piece:likkutei_torah:0:אני_לדודי_א",
+        "piece:likkutei_torah:0:אני_לדודי_ב",
+        "piece:likkutei_torah:0:אני_לדודי_הא",
+        "piece:likkutei_torah:0:אני_לדודי_הב",
+        "piece:likkutei_torah:0:כי_תשמע_1",
+        "piece:likkutei_torah:0:כי_תשמע_2",
+        "piece:likkutei_torah:0:ביאור_ענין_מארזל",
+        "piece:likkutei_torah:0:ראה_אנכי_נותן"
+       ]
+      },
+      {
+       "key": "shoftim",
+       "sid": null,
+       "name": {
+        "he": "שופטים",
+        "en": "Shoftim"
+       },
+       "parsha": "parsha:shoftim",
+       "uncertain": "no section sid in the data; listed because the printed sefer is expected to have it; check",
+       "pieces": []
+      },
+      {
+       "key": "ki-seitzei",
+       "sid": "sec:likkutei_torah:ki_seitzei",
+       "name": {
+        "he": "כי תצא",
+        "en": "Ki Seitzei"
+       },
+       "parsha": "parsha:ki_seitzei",
+       "pieces": [
+        "piece:likkutei_torah:0:2_כי_תצא",
+        "piece:likkutei_torah:0:כי_ההרים_ימושו",
+        "piece:likkutei_torah:0:כי_תהיין",
+        "piece:likkutei_torah:0:כי_תצא_למלחמה"
+       ]
+      },
+      {
+       "key": "ki-savo",
+       "sid": "sec:likkutei_torah:ki_savo",
+       "name": {
+        "he": "כי תבא",
+        "en": "Ki Savo"
+       },
+       "parsha": "parsha:ki_savo",
+       "pieces": [
+        "piece:likkutei_torah:0:ענין_רה_ויוהכ",
+        "piece:likkutei_torah:0:היום_הזה",
+        "piece:likkutei_torah:0:ויקרא_משה",
+        "piece:likkutei_torah:0:תחת_אשר_לא"
+       ]
+      },
+      {
+       "key": "nitzavim",
+       "sid": "sec:likkutei_torah:nitzavim",
+       "name": {
+        "he": "ניצבים",
+        "en": "Nitzavim"
+       },
+       "parsha": "parsha:nitzavim",
+       "pieces": [
+        "piece:likkutei_torah:0:אתם_נצבים",
+        "piece:likkutei_torah:0:אתם_נצבים_באמצע",
+        "piece:likkutei_torah:0:כי_המצוה_הזאת",
+        "piece:likkutei_torah:0:כי_כארץ_תוציא",
+        "piece:likkutei_torah:0:כי_קרוב_אליך",
+        "piece:likkutei_torah:0:שוש_אשיש"
+       ]
+      },
+      {
+       "key": "haazinu",
+       "sid": "sec:likkutei_torah:haazinu",
+       "name": {
+        "he": "האזינו",
+        "en": "Haazinu"
+       },
+       "parsha": "parsha:haazinu",
+       "pieces": [
+        "piece:likkutei_torah:0:האזינו_א"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "he": "דרושים לימים טובים",
+      "en": "Discourses for the festivals"
+     },
+     "sections": [
+      {
+       "key": "rosh-hashana",
+       "sid": "sec:likkutei_torah:rosh_hashana",
+       "name": {
+        "he": "דרושים לראש השנה",
+        "en": "Rosh Hashanah"
+       },
+       "pieces": [
+        "piece:likkutei_torah:0:והיה_ביום_ההוא",
+        "piece:likkutei_torah:0:יום_טוב_של",
+        "piece:likkutei_torah:0:יחיינו_מיומים",
+        "piece:likkutei_torah:0:מי_א_ל",
+        "piece:likkutei_torah:0:תקעו_בחדש_שופר"
+       ]
+      },
+      {
+       "key": "shabbos-shuva",
+       "sid": "sec:likkutei_torah:shabbos_shuva",
+       "name": {
+        "he": "דרושים לשבת שובה",
+        "en": "Shabbos Shuvah"
+       },
+       "pieces": [
+        "piece:likkutei_torah:0:שובה_ישראל_א",
+        "piece:likkutei_torah:0:שובה_ישראל_ב"
+       ]
+      },
+      {
+       "key": "yom-kippur",
+       "sid": "sec:likkutei_torah:yom_kippur",
+       "name": {
+        "he": "דרושים ליו\"כ",
+        "en": "Yom Kippur"
+       },
+       "pieces": [
+        "piece:likkutei_torah:0:לבאר_ענין_יום",
+        "piece:likkutei_torah:0:שבת_שבתון"
+       ]
+      },
+      {
+       "key": "sukkos",
+       "sid": "sec:likkutei_torah:sukkos",
+       "name": {
+        "he": "דרושים לסוכות",
+        "en": "Sukkos"
+       },
+       "pieces": [
+        "piece:likkutei_torah:0:ושאבתם_מים_בששון"
+       ]
+      },
+      {
+       "key": "shmini-atzeres",
+       "sid": "sec:likkutei_torah:shmini_atzeres",
+       "name": {
+        "he": "דרושים לשמ\"ע",
+        "en": "Shemini Atzeres"
+       },
+       "pieces": [
+        "piece:likkutei_torah:0:ביום_השמיני_עצרת",
+        "piece:likkutei_torah:0:ה_לי_בעוזרי",
+        "piece:likkutei_torah:0:טוב_לחסות_הא"
+       ]
+      },
+      {
+       "key": "vezos-habracha",
+       "sid": "sec:likkutei_torah:vezos_habracha",
+       "name": {
+        "he": "וזאת ברכה",
+        "en": "Vezos HaBracha"
+       },
+       "parsha": "parsha:vezos_habracha",
+       "uncertain": "placed after Shemini Atzeres (Simchas Torah); check",
+       "pieces": [
+        "piece:likkutei_torah:0:והי_מידי_חודש",
+        "piece:likkutei_torah:0:והיה_מדי_חדש",
+        "piece:likkutei_torah:0:מזמור_שיר_א",
+        "piece:likkutei_torah:0:מזמור_שיר_ב",
+        "piece:likkutei_torah:0:מזמור_שיר_השני",
+        "piece:likkutei_torah:0:תורה_צוה"
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "he": "שיר השירים",
+      "en": "Shir HaShirim"
+     },
+     "sections": [
+      {
+       "key": "shir-hashirim",
+       "sid": "sec:likkutei_torah:shir_hashirim",
+       "name": {
+        "he": "שיר השירים",
+        "en": "Shir HaShirim"
+       },
+       "also": [
+        "sec:likkutei_torah:קול_דודי_שיר_השירים",
+        "sec:likkutei_torah:הסבי_עיניך",
+        "sec:likkutei_torah:שיר_השירים_צאינה_וראינה",
+        "sec:likkutei_torah:להבין_הטעם"
+       ],
+       "uncertain": "להבין הטעם, הסבי עיניך, צאינה וראינה and קול דודי are filed here as maamarim of Shir HaShirim",
+       "pieces": [
+        "piece:likkutei_torah:0:קול_דודי",
+        "piece:likkutei_torah:0:שיר_השירים"
+       ]
+      }
+     ]
+    }
+   ],
+   "piece_conflicts": [
+    "זכור_את_אשר: parshas_zachor 4 → parshas_zachor",
+    "ביום_השמיני_עצרת: sukkos 9, shmini_atzeres 4 → shmini_atzeres"
+   ]
+  }
+ ]
+}

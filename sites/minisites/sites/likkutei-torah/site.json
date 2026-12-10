@@ -1,0 +1,32 @@
+{
+ "slug": "likkutei-torah",
+ "name": {"he": "תורה אור ולקוטי תורה", "en": "Torah Or and Likkutei Torah"},
+ "tagline": {"he": "שני הספרים כתוכן עניינים אחד: כל מאמר, וכל השיעורים עליו", "en": "The two sefarim as one table of contents: every maamar, and every class on it"},
+ "group": "sefarim",
+ "ui_langs": ["en", "he"],
+ "dir_default": "rtl",
+ "wa": {"theme": "shoelace", "palette": "shoelace", "brand": "yellow", "scheme": "light"},
+ "brand_key": "#5a3a1e",
+ "fonts": ["tinos", "heebo"],
+ "select": {
+  "any": [
+   {"has": ["work", "work:torah_or"]},
+   {"has": ["work", "work:likkutei_torah"]}
+  ],
+  "extra_sources": ["gurari"]
+ },
+ "today": "/week/:parsha/",
+ "routes": [
+  {"path": "/", "module": "site:home", "params": {"people": 12}},
+  {"path": "/torah-or/", "module": "site:toc", "params": {"sefer": "torah-or"}, "title": {"he": "תורה אור", "en": "Torah Or"}, "nav": {"he": "תורה אור", "en": "Torah Or"}},
+  {"path": "/lt/", "module": "site:toc", "params": {"sefer": "lt"}, "title": {"he": "לקוטי תורה", "en": "Likkutei Torah"}, "nav": {"he": "לקוטי תורה", "en": "Likkutei Torah"}},
+  {"path": "/torah-or/:section/", "module": "site:section", "params": {"sefer": "torah-or"}},
+  {"path": "/lt/:section/", "module": "site:section", "params": {"sefer": "lt"}},
+  {"path": "/torah-or/:section/:piece/", "module": "site:maamar", "params": {"sefer": "torah-or"}},
+  {"path": "/lt/:section/:piece/", "module": "site:maamar", "params": {"sefer": "lt"}},
+  {"path": "/teachers/", "module": "site:teacher", "title": {"he": "מגידי שיעור", "en": "Teachers"}, "nav": {"he": "מגידי שיעור", "en": "Teachers"}},
+  {"path": "/teachers/:speaker/", "module": "site:teacher", "params": {"page_size": 60}},
+  {"path": "/week/:parsha/", "module": "site:week"},
+  {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+ ]
+}
