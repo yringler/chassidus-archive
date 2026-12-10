@@ -1,0 +1,91 @@
+# yomi — השיעורים של היום
+
+Spec for the mini-site at `/yomi/`. Conventions: [../concept-minisites.md](../concept-minisites.md).
+
+## Audience
+People who keep the daily study cycles: the day's Tanya, Hayom Yom, a daily sicha, the daily Rambam. They come every day, usually on a phone, often while travelling to work. Hebrew, Yiddish and English listeners alike.
+
+## Purpose
+One screen with today's portions, ready to play in sequence. No browsing needed.
+
+## Data selection
+`has(genre, "genre:daily")`, plus the Rambam chapter classes by reference (they live in `rambam`).
+
+| Cycle | Filter | Count |
+|---|---|---|
+| All daily-genre | `has(genre,"genre:daily")` | **[V]** 2,898 rec / 595 h |
+| Daily Tanya, Yiddish | `has(work,"work:tanya/daily") and lang == "yi"` (speaker 211 "שונים") | **[V]** 744; two cycles by HM category: `תניא - שיעורי יומי שנה פשוטה` and `… שנה מעוברת` |
+| Daily Tanya, English | `has(work,"work:tanya/daily") and lang_en` (R' Manis Friedman) | **[V]** 743; `Daily Tanya for Regular Years` and `… for Leap Years` |
+| Hayom Yom | `has(work,"work:hayom_yom")` (R' Michoel Seligson) | **[V]** 413 / 18 h; 384 distinct dates; clips of one to thirteen minutes |
+| Sicha Yomi | `speaker(215)` | **[V]** 990 / 176 h; dated 5784–5787; 368 distinct calendar days; about ten minutes each |
+| Rambam | from `rambam`: R' Schwartzberg (English) and R' Rubin (Yiddish) | **[V]** 1,000 and 1,005 chapter sids covered |
+| Sefer HaMitzvos | `has(work,"work:sefer_hamitzvos")` (R' Berel Bell, English) | **[V]** 339 / 68 h, titled by mitzvah number (`P159, N323 …`) |
+
+**[V]** Every daily Tanya row carries its date as `cal:MM-DD` (397 distinct days across both cycles; `cal:13-DD` is Adar I). The regular/leap split is only in the HM category path, so the data layer must emit it (`hm_path`).
+
+## Pages and navigation
+| Route | Module | Content |
+|---|---|---|
+| `/yomi/` | `today` | today's Hebrew date; one card per cycle with a play button; "play all" queues them |
+| `/yomi/today` | Worker redirect | to `/yomi/d/<MM-DD>/` for the visitor's date |
+| `/yomi/d/<MM-DD>/` | `today` | any date (385 pages incl. Adar I); prev/next day; for Sicha Yomi, one row per year available |
+| `/yomi/calendar/` | `calendar` | month grid; a dot per cycle with content |
+| `/yomi/tanya/`, `/hayom-yom/`, `/sicha/`, `/rambam/`, `/sefer-hamitzvos/` | `shelf` | one cycle in date order |
+| `/yomi/about/` | `prose` | what each cycle is |
+
+About 400 static pages **[E]**.
+
+## Distinctive features
+- **Leap-year awareness.** The page picks the regular or leap Tanya cycle from the current Hebrew year; in a leap year Adar I and Adar II resolve to `cal:13-DD` and `cal:06-DD`.
+- **Language preference.** One switch (אידיש / English) chooses which Tanya and Rambam recordings the cards show; Hayom Yom and Sicha Yomi exist in Yiddish only **[V]** and say so.
+- **Streak, locally.** A row of the last seven days with ticks from the local "heard" set. No account, no notifications.
+- **Rambam schedule.** **[G]** The three-chapters-a-day and one-chapter cycles are not in the data; the build needs a schedule table (cycle start date and order) from the owner or a published source. Until it exists the Rambam card says "continue from chapter X" from local progress instead of "today".
+- **Sefer HaMitzvos** follows the same schedule question; it is a shelf, not a today-card, until answered.
+
+## Visual theme: a daily app
+Bright, quick, thumb-first. A big Hebrew date at the top, four fat cards, one primary button. Rounded, friendly, lots of white. The reason: the visit lasts a minute before playback starts, every day; it should feel like a well-made habit app and load instantly.
+
+- **Web Awesome:** `wa-theme-awesome wa-palette-bright wa-brand-green wa-light`. Pro alternative: Active.
+- **Fonts:** Rubik for Hebrew and Latin (400, 500, 700): rounded, legible at small sizes, one family for speed.
+
+```css
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Rubik", system-ui, sans-serif;
+  --wa-font-family-body: "Rubik", system-ui, sans-serif;
+  --wa-font-size-scale: 1.05;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 1.6;
+  --wa-space-scale: 1;
+  --ms-brand-key: #0e9f6e;
+  --ms-cycle-tanya: #0e9f6e; --ms-cycle-hayomyom: #e0a100;
+  --ms-cycle-sicha: #2f6fdb; --ms-cycle-rambam: #8c1c2c;
+}
+:where(:root), .wa-light, .wa-dark .wa-invert {
+  --wa-color-surface-default: #f4f8f6;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #e6efeb;
+  --wa-color-surface-border: #d3e2db;
+  --wa-color-text-normal: #10221b;
+  --wa-color-text-quiet: #5a6f66;
+  --wa-color-text-link: #0b7a55;
+  --wa-shadow-m: 0 6px 20px rgb(14 159 110 / 0.12);
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #0d1513; --wa-color-surface-raised: #15211d;
+  --wa-color-surface-lowered: #090f0d; --wa-color-surface-border: #23352f;
+  --wa-color-text-normal: #e8f3ee; --wa-color-text-quiet: #93a8a0; --wa-color-text-link: #5fd4a8;
+}
+wa-card.cycle::part(base) { border-block-start: 6px solid var(--cycle-color); }
+wa-button.play-all::part(base) { min-block-size: 3.5rem; font-size: 1.15em; }
+```
+
+Layout personality: single column, cards stacked, the player always visible; desktop simply centres the phone layout at 30rem and puts the calendar beside it.
+
+## Data needs
+Concept items 1 (with `hm_path`), 2, 6, 8. Specific: for each daily Tanya row a `cycle` value (`regular`/`leap`) derived from `hm_path`; a Hebrew-date resolver that handles 30 Cheshvan/Kislev rows titled `29-30 Cheshvan` (**[V]** those rows carry both `cal:02-29` and `cal:02-30`).
+
+## Acceptance
+- `/yomi/today` lands on the right Hebrew date for a client in New York at 23:00 and in Jerusalem at 07:00.
+- For a regular-year date and a leap-year date, the Tanya card plays the recording whose HM path names that cycle.
+- Every `/yomi/d/<MM-DD>/` page has a Tanya card in both languages, or says which is missing.
+- "Play all" advances from Tanya to Hayom Yom without a tap.

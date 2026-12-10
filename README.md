@@ -10,3 +10,4 @@ This is a monorepo for archiving and migrating Chassidus content. Each top-level
 | [gurari/](gurari/README.md) | Rabbi Gurari's shiurim (Yiddish/English) on a public Google Drive: 679 files, ~490 h. Catalog, review TODO, and a live mirror to R2 as normalized MP3s |
 | [baras/](baras/README.md) | Rabbi Baras's classes (mostly English) on a public Google Drive: 199 files of mixed formats, ~100 h. Same structure as gurari |
 | [drive-sync/](drive-sync/README.md) | Tooling, not an archive: the re-runnable Drive → R2 sync and audio normalizer used by gurari/ and baras/ |
+| [sites/](sites/README.md) | Design for four public websites on Cloudflare Workers over the data above: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, with one shared data layer. Design docs and build plan only; no site code yet |

@@ -1,0 +1,172 @@
+{
+  "project": "sites",
+  "subject": "Design (and later code) of four public websites on Cloudflare Workers over the archive data: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, all fed by one shared TypeScript data layer",
+  "entry_doc": "README.md",
+  "status": "design only: docs complete, no site code yet; several owner decisions open (docs/stack.md#owner-decisions)",
+  "facts": {
+    "kind": "tooling and design (no data of its own; generated output is gitignored)",
+    "inputs": [
+      "../unified/data",
+      "../otzer/data",
+      "../chassidus/data",
+      "../gurari/data",
+      "../baras/data"
+    ],
+    "recordings_on_sites": {
+      "unified": 35149,
+      "gurari_r2": 669,
+      "baras_r2": 199,
+      "total": 36017
+    },
+    "audio_owner_hosted": 868,
+    "audio_hotlink_only": {
+      "hm": 26178,
+      "hm_dead_404": 101,
+      "otzer": 8971
+    },
+    "catalog_index_bytes": {
+      "raw": 3313461,
+      "gzip": 470507,
+      "note": "prototype over the unified rows, all columns"
+    },
+    "archive_html_files_estimate": 51900,
+    "workers_static_asset_limits": {
+      "files_free": 20000,
+      "files_paid": 100000,
+      "max_file_mib": 25,
+      "read_on": "2026-12-10"
+    },
+    "workers": [
+      "tlt-archive",
+      "tlt-explore",
+      "tlt-home",
+      "tlt-mini"
+    ],
+    "proposed_hostnames": {
+      "home": "torahlearningtools.com",
+      "archive": "archive.torahlearningtools.com",
+      "explore": "explore.torahlearningtools.com",
+      "mini": "mini.torahlearningtools.com",
+      "audio_existing_r2": "chassidus.torahlearningtools.com",
+      "note": "owner's decision"
+    },
+    "web_awesome": {
+      "package": "@awesome.me/webawesome",
+      "version": "3.16.0",
+      "license": "MIT",
+      "free_themes": [
+        "default",
+        "awesome",
+        "shoelace"
+      ],
+      "decision": "all four sites, one token set each; archive and home load CSS only"
+    },
+    "pipeline_language": "TypeScript strict (Node 22)"
+  },
+  "files": [
+    {
+      "path": "docs/concept-static.md",
+      "about": "static archive: information architecture, URL scheme and page counts, each page type with its fields and source files, navigation and cross-links, search, audio player, Hebrew/RTL, JavaScript budgets, build size, room for transcripts"
+    },
+    {
+      "path": "docs/concept-interactive.md",
+      "about": "interactive site: Today wheel, Browse (facets), Seforim map, Voices, Speaker, Timeline, Queue and Continue; data and computation per experience; Svelte 5 + Vite, size budgets; deep links to the archive"
+    },
+    {
+      "path": "docs/concept-landing.md",
+      "about": "landing page sections and the build-time slot for featured mini-sites (reads the mini-site registry)"
+    },
+    {
+      "path": "docs/concept-minisites.md",
+      "about": "the mini-site collection (written by the mini-site designer): the sites, shared framework and modules, per-site config and themes, routing, data needs, what the landing page should feature"
+    },
+    {
+      "path": "docs/data-layer.md",
+      "about": "shared build pipeline: sites/ layout, inputs, why TypeScript, normalized model and ids, audio policy, every output file with sizes against Workers limits, how each Worker gets the data, search normalizer, luach, mini-site contract, verify, how to reproduce the measurements"
+    },
+    {
+      "path": "docs/stack.md",
+      "about": "Workers and static-asset limits, the archive's file count and the Free-plan fallback, wrangler.jsonc per site, _headers and CSP, proposed hostnames, Web Awesome findings and decision, per-site token overrides, CI, the owner's open decisions"
+    },
+    {
+      "path": "docs/build-plan.md",
+      "about": "phased work packages (P0, D1, D2, U1, A1-A3, X1-X5, H1, I1, and the boundary for the mini-site packages) with file ownership, acceptance checks and order"
+    },
+    {
+      "path": "docs/minisites/build-plan.md",
+      "about": "work packages for the mini-site team: MF0 framework, MF1 pilots, per-site packages, integration; folder ownership and acceptance checks"
+    },
+    {
+      "path": "docs/minisites/baras.md",
+      "about": "mini-site spec: baras — Rabbi Baras's classes"
+    },
+    {
+      "path": "docs/minisites/english.md",
+      "about": "mini-site spec: english — Chassidus in English"
+    },
+    {
+      "path": "docs/minisites/farbrengen.md",
+      "about": "mini-site spec: farbrengen — התוועדויות חסידים"
+    },
+    {
+      "path": "docs/minisites/geula.md",
+      "about": "mini-site spec: geula — גאולה ומשיח"
+    },
+    {
+      "path": "docs/minisites/gurari.md",
+      "about": "mini-site spec: gurari — שיעורי הרב גורארי"
+    },
+    {
+      "path": "docs/minisites/hemshechim.md",
+      "about": "mini-site spec: hemshechim — המשך תרס\"ו והמשך תער\"ב"
+    },
+    {
+      "path": "docs/minisites/kol-rabbeinu.md",
+      "about": "mini-site spec: kol-rabbeinu — קול רבינו, לפי תאריך ושנה"
+    },
+    {
+      "path": "docs/minisites/likkutei-torah.md",
+      "about": "mini-site spec: likkutei-torah — תורה אור ולקוטי תורה"
+    },
+    {
+      "path": "docs/minisites/maamarim.md",
+      "about": "mini-site spec: maamarim — מאמר אחד, כל השיעורים"
+    },
+    {
+      "path": "docs/minisites/moadim.md",
+      "about": "mini-site spec: moadim — מועדים וימי דפגרא"
+    },
+    {
+      "path": "docs/minisites/niggunim.md",
+      "about": "mini-site spec: niggunim — ניגונים"
+    },
+    {
+      "path": "docs/minisites/parsha.md",
+      "about": "mini-site spec: parsha — פרשת השבוע בחסידות"
+    },
+    {
+      "path": "docs/minisites/rambam.md",
+      "about": "mini-site spec: rambam — רמב\"ם, פרק ליום ושלושה פרקים"
+    },
+    {
+      "path": "docs/minisites/reb-yoel.md",
+      "about": "mini-site spec: reb-yoel — ר' יואל כהן"
+    },
+    {
+      "path": "docs/minisites/series.md",
+      "about": "mini-site spec: series — קורסים שלמים, מתחילה ועד סוף"
+    },
+    {
+      "path": "docs/minisites/sippurim.md",
+      "about": "mini-site spec: sippurim — סיפורים"
+    },
+    {
+      "path": "docs/minisites/tanya.md",
+      "about": "mini-site spec: tanya — תניא, פרק אחר פרק"
+    },
+    {
+      "path": "docs/minisites/yomi.md",
+      "about": "mini-site spec: yomi — השיעורים של היום"
+    }
+  ]
+}
