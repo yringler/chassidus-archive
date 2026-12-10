@@ -12,12 +12,13 @@ This project archives a public Google Drive folder of classes by Rabbi Baras, mo
 | **What still needs a human:** owner questions, decisions taken, review queue | [TODO.md](TODO.md) |
 | How the Drive is organized, how each field is derived, anomalies, differences from gurari | [docs/catalog.md](docs/catalog.md) |
 | The audio output spec and source problems (shared with gurari) | [../gurari/docs/audio-normalization.md](../gurari/docs/audio-normalization.md) |
-| **One row per Drive file**: taxonomy, perek, part, recorded date, Drive links, R2 key, flags | `data/catalog/files/` (sharded JSONL) |
+| **One row per Drive file**: taxonomy, perek, part, recorded date, taught year, unified sids (`u_*`), Drive links, R2 key, flags | `data/catalog/files/` (sharded JSONL) |
 | One row per folder of classes | `data/catalog/series/` |
 | Every folder in the tree | `data/catalog/folders.csv` |
 | What was uploaded, with per-file audio results and warnings | `data/audio/files/` |
 | History of sync runs | `data/audio/sync_log.csv` |
 | Human decisions re-applied on every rebuild | `data/overrides.json` |
+| **Links to unified/** (`u_rebbe`, `u_work`, `u_section`, … sids): the hand-made label map, method, gaps | `data/unified_map.json`, [docs/catalog.md](docs/catalog.md#links-to-unified) |
 | Column definitions, the shard format (JSONL + `manifest.json`, key `key` = hash of `drive_id`), CSV exports | [data/README.md](data/README.md) |
 | How to recapture the Drive crawl and size probe (not committed), expected counts, quirks | [raw/README.md](raw/README.md) |
 | How to run a sync | [../drive-sync/docs/sync.md](../drive-sync/docs/sync.md) |

@@ -70,7 +70,11 @@
     },
     {
       "path": "scripts/build_catalog.py",
-      "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv"
+      "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv; u_* links via ../drive-sync/scripts/unified_link.py"
+    },
+    {
+      "path": "data/unified_map.json",
+      "about": "hand-made map of our Hebrew labels (subject|book) to unified/ subject ids (sids), for the u_* catalog columns; documented gaps"
     }
   ]
 }

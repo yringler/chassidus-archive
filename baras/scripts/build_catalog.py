@@ -7,7 +7,10 @@ Writes data/catalog/files/ and data/catalog/series/ (sharded JSONL + manifest.js
 drive-sync/scripts/tables.py), data/catalog/folders.csv, and full CSV exports of files and series in
 data/export/ (gitignored).
 
-Stdlib only. Deterministic: the output depends only on the two raw files, so re-running
+Also reads data/unified_map.json (hand-made) and, through drive-sync/scripts/unified_link.py (shared with
+gurari), unified/'s vocabulary and normalization code, read-only, for the u_* columns.
+
+Stdlib only. Deterministic: the output depends only on the two raw files and those committed inputs, so re-running
 after a fresh crawl rebuilds everything. CSVs are UTF-8 with BOM; JSONL shards are UTF-8 without BOM.
 
 The schema follows gurari/scripts/build_catalog.py so the two catalogs can be queried
@@ -33,10 +36,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "drive-sync" / "scr
 import overrides  # noqa: E402
 import tables  # noqa: E402
 
+import unified_link as UL  # noqa: E402  (drive-sync/scripts: links to unified/'s vocabulary)
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_TREE = ROOT / "raw" / "drive_tree.json"
 RAW_SIZES = ROOT / "raw" / "drive_sizes.json"
 OUT = ROOT / "data" / "catalog"
+UNIFIED_MAP = ROOT / "data" / "unified_map.json"
 
 R2_AUDIO_PREFIX = "baras/audio/"
 AUDIO_EXTS = {"mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac", "wma", "amr", "3gp", "mp4", "webm",
@@ -61,12 +67,12 @@ CSV_FILES_COLS = [
     "drive_icon_type", "drive_modified_raw", "drive_modified", "size_bytes", "served_content_type",
     "collection", "language", "language_label", "audience", "track", "venue",
     "subject", "book", "series", "perek", "part_number", "part_suffix", "part_ref",
-    "recorded_date", "hebrew_date", "title",
+    "recorded_date", "hebrew_date", "taught_year", "title", *UL.U_COLS,
     "r2_audio_key", "inferred_fields", "flags", "notes",
 ] + overrides.EXTRA_FILE_COLS
 CSV_SERIES_COLS = [
     "folder_path", "folder_drive_id", "folder_drive_url", "collection", "language", "language_label", "audience",
-    "track", "venue", "subject", "book", "series", "perek", "file_count", "audio_count", "total_bytes",
+    "track", "venue", "subject", "book", "series", "perek", *UL.U_COLS, "file_count", "audio_count", "total_bytes",
     "numbered_count", "part_min", "part_max", "missing_parts", "duplicate_parts",
     "first_modified", "last_modified", "flags",
 ] + overrides.EXTRA_SERIES_COLS
@@ -389,7 +395,9 @@ def main() -> None:
             "part_ref": p["ref"],
             "recorded_date": p["rec"],
             "hebrew_date": hebrew_date,
+            "taught_year": int(y.group(0)) if (y := re.search(r"57\d\d", hebrew_date)) else None,
             "title": title,
+            **{c: "" for c in UL.U_COLS},
             "_is_audio": is_audio,
             "_key_path": "/".join(key_segs),
             "_title_key": (("/".join(folder_segs)), title.casefold()),
@@ -489,6 +497,7 @@ def main() -> None:
             "language_label": tax["language_label"], "audience": tax["audience"],
             "track": tax["track"], "venue": tax["venue"], "subject": tax["subject"],
             "book": tax["book"], "series": tax["series"], "perek": tax["perek"],
+            **{c: "" for c in UL.U_COLS},
             "file_count": len(rs),
             "audio_count": sum(1 for r in rs if r["r2_audio_key"]),
             "total_bytes": sum(r["size_bytes"] or 0 for r in rs),
@@ -529,6 +538,9 @@ def main() -> None:
     for w in overrides.apply(rows, series_rows, ROOT / "data" / "overrides.json"):
         print("warning:", w)
 
+    # ---- links to unified/ (after the overrides, so a corrected book maps; an overridden u_ column is kept)
+    link_unified(rows, series_rows)
+
     # ---- write
     OUT.mkdir(parents=True, exist_ok=True)
     built_by = "scripts/build_catalog.py"
@@ -543,6 +555,22 @@ def main() -> None:
     print(f"files: {len(rows)}  series: {len(series_rows)}  folders: {len(folder_rows)}")
     fc = Counter(f for r in rows for f in r["flags"].split(";") if f)
     print("flags:", dict(sorted(fc.items())))
+
+
+def link_unified(rows: list[dict], series_rows: list[dict]) -> None:
+    lk = UL.Linker(UNIFIED_MAP)
+    for table, file_level in ((rows, True), (series_rows, False)):
+        for r in table:
+            kept = set((r.get("overridden_fields") or "").split(";"))
+            facets, inferred = lk.facets(r, file_level)
+            for c, v in facets.items():
+                if c not in kept:
+                    r[c] = v
+            if file_level and inferred:
+                r["inferred_fields"] = ";".join(dict.fromkeys(
+                    [f for f in r["inferred_fields"].split(";") if f] + inferred))
+    for line in lk.report():
+        print(line)
 
 
 def write_csv(path: Path, cols: list[str], rows: list[dict]) -> None:

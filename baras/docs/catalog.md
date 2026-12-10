@@ -65,6 +65,7 @@ The script reads only the Drive crawl and the size probe (captures that are not 
   Nothing else is treated as a number: `Voice 065`, `rabbi Baras (1)`, `ch 20a 5770` and the descriptive titles get none.
 - **`recorded_date`.** Only from `MIC-…` names (108 Likutei Amarim files and the 5 Shaar Hayichud files) [V].
 - **`hebrew_date`.** A day and Hebrew month in the name (`14 Kislev`), else a year 57xx (`5770` in `ch 20a 5770.mp3`). Kept as written; no Gregorian date is computed. Two files have one [V].
+- **`taught_year`.** The year in `hebrew_date` as an integer (`5770`, one file); `14 Kislev` has none. The MIC dates are Gregorian and are not converted.
 - **`title`.**
   - Descriptive names are the title as written, with a trailing `.` removed: `To sacrifice your self: a superhuman feat? The uniqueness of Jewish self sacrifice`.
   - MIC recordings: `Likutei Amarim Perek 20 - Recording 2009-10-14 21:14`, or `Shaar HAyichid Veha'emuna - Recording …`.
@@ -73,6 +74,24 @@ The script reads only the Drive crawl and the size probe (captures that are not 
   - Generic names get the series in front: `Likutei Amarim Perek 27 - Shiur 1`, `Likutei Amarim Perek 20 - ch 20a 5770`, `Farbrengens secretly recorded by bochurim - rabbi Baras 14 Kislev`, `אמונה ומס'נ - Voice 065`.
 - **R2 key.** Only normalized audio goes to R2, at `baras/audio/<folder path>/<stem>.mp3`; originals stay in Google Drive. Segments get the same sanitizing as paths plus trailing dots and spaces stripped, so `…MISUTERES..MP3` becomes `…MISUTERES.mp3` and `…self sacrifice.` becomes `…self sacrifice.mp3`. `:` `?` `,` `'` and Hebrew are kept. A key that would collide (compared case-insensitively) gets ` [<8-char drive id>]` before `.mp3` and the flag `duplicate_name`. No key collides in this crawl, not even the ` - Copy` pairs, since their names differ [V]. The script asserts uniqueness.
 - **Duplicates.** `same_size_duplicate` compares byte sizes across the whole archive, regardless of extension or folder (gurari compared within one extension). `likely_same_recording` marks the same title in one folder in two formats; gurari's WAV/MP3 size-ratio test is not used, since the three WAVs here have no MP3 counterparts [V].
+
+## Links to unified
+
+As in gurari (see [../../gurari/docs/catalog.md](../../gurari/docs/catalog.md#links-to-unified) for the method): eight columns `u_rebbe`, `u_work`, `u_section`, `u_parsha`, `u_cal`, `u_year`, `u_genre`, `u_piece` hold `../unified/` subject ids, `;`-joined, beside our unchanged Hebrew labels. They come from `data/unified_map.json` (5 `subject|book` entries) through the shared `../drive-sync/scripts/unified_link.py`, after the overrides. Every sid exists in `unified/data/subjects/`; the build asserts it. Baras has no unified speaker: Rabbi Baras is on neither otzer nor chassidus.com, so `sync.json` has no `unified_speaker_id`.
+
+| Our label | Sids |
+|---|---|
+| `תניא` / `לקוטי אמרים`, perek N | `work:tanya;work:tanya/likkutei_amarim`, `sec:tanya/likkutei_amarim:N`, `rebbe:admur_hazaken` (the four misfiled ch. 18 files too; their `perek` is already marked inferred) |
+| `תניא` / `שער היחוד והאמונה` | `work:tanya;work:tanya/shaar_hayichud`, `rebbe:admur_hazaken`; no chapter is known |
+| `מאמרים` / `ואתה תצוה` | `genre:maamar` only, with `u_genre` added to `inferred_fields`: the book is itself a guess (maybe ד"ה ואתה תצוה תשנ"ב), so no year, rebbe or piece id |
+| `התוועדות` | `genre:farbrengen`; `rabbi Baras 14 Kislev` also `cal:03-14` (from `hebrew_date`) |
+| `שונות` | nothing: unified has no work or genre for talks on faith, life and parenting, and no `u_topics` column is emitted |
+
+**Fill rates** (199 files) [V]: `u_rebbe` 139, `u_work` 139, `u_section` 134, `u_genre` 50, `u_cal` 1; `u_parsha`, `u_year`, `u_piece` 0. Series (18): `u_rebbe`/`u_work` 14, `u_section` 13, `u_genre` 2.
+
+**Gaps:** the VTZ maamar's year and piece id (unconfirmed book); the 10 `שונות` talks. No needed sid was missing from unified's vocabulary.
+
+**ID3.** The tags are `title`, `artist`, `album` (`{folder_title}`, else `Rabbi Baras`), `track` (`part_number`), `date` (`recorded_date`), `language`, `comment` (`drive_url`). No new column or changed value feeds one: 0 of 199 rows' tags change [V], so the next sync retags nothing.
 
 ## Taxonomy decisions and doubtful cases
 
@@ -103,7 +122,7 @@ All of these are [V] against the crawl unless marked.
 
 ## Differences from the gurari catalog
 
-- **Added file columns:** `perek` (Tanya chapter), `part_suffix` (the `b` in `08b`), `hebrew_date` (Hebrew date or year from the name). **Added series column:** `perek`.
+- **Added file column:** `part_suffix` (the `b` in `08b`). `perek`, `hebrew_date` and `taught_year` started here and gurari now has them too (2026-12-10), as do the `u_*` links.
 - **Kept but always empty:** `language_label`, `track`, `venue`.
 - **Added flags:** `no_extension`, `generic_content_type`, `possibly_misfiled`, `root_file`. gurari's `unsorted_folder` and `name_says_missing` are not used (nothing matches).
 - **Changed rules:** `ext` is only a known extension (gurari took any last dot); R2 key segments also lose trailing dots and spaces, and collisions are checked case-insensitively; `same_size_duplicate` is checked across extensions and folders; `likely_same_recording` means same title in another format, not the WAV/MP3 size ratio; series part statistics count only files of the folder's own book; series `language` is the folder-level value.

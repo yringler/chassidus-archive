@@ -4,7 +4,10 @@
   "entry_doc": "README.md",
   "facts": {
     "kind": "tooling (no data of its own)",
-    "projects_using_it": ["gurari", "baras"],
+    "projects_using_it": [
+      "gurari",
+      "baras"
+    ],
     "per_project_config": "<project>/sync.json: name, drive_root_id, r2_bucket, r2_prefix, artist, album_format",
     "r2_bucket": "chassidus (shared; scripts only touch keys under each project's r2_prefix)",
     "r2_layout": "<prefix>audio/<drive path>.mp3, <prefix>catalog/{manifest,files,series}.json",
@@ -16,17 +19,57 @@
     "raw": "crawl captures (<project>/raw/drive_tree.json, drive_sizes.json) are gitignored; recapture rules in <project>/raw/README.md"
   },
   "files": [
-    {"path": "docs/sync.md", "about": "how to run, action rules, manifest schema, tags, failure handling, timing, adding a project in 5 steps"},
-    {"path": "scripts/sync.py", "about": "the sync: crawl -> catalog -> plan vs R2 manifest by drive_id -> download/normalize/upload, move, retag, delete; writes data/audio/files/ shards, uploads catalog files.json/series.json"},
-    {"path": "scripts/normalize_audio.py", "about": "probe/normalize/retag audio; VERSION constant; reasoning in gurari/docs/audio-normalization.md"},
-    {"path": "scripts/crawl_drive.py", "about": "crawl a public Drive folder tree, validating every page (fails rather than return a partial tree) -> <project>/raw/drive_tree.json (gitignored capture)"},
-    {"path": "scripts/probe_sizes.py", "about": "Range-request sizes and content types -> <project>/raw/drive_sizes.json (gitignored capture)"},
-    {"path": "scripts/overrides.py", "about": "apply <project>/data/overrides.json to catalog rows (imported by each project's build_catalog.py)"},
-    {"path": "scripts/tables.py", "about": "the projects' sharded JSONL tables: hash_key, save/load (path order), as_json (R2 form), CSV export; CLI verify/export --project P"},
-    {"path": "scripts/shards.py", "about": "verbatim copy of unified/scripts/shards.py: write/read/verify JSONL shards + manifest.json"},
-    {"path": "scripts/build_todo.py", "about": "regenerate the review queue in <project>/TODO.md: flags, and audio triage (rows only for actionable results incl. severe clipping >= 0.15% of samples; counts for the rest)"},
-    {"path": "scripts/project.py", "about": "--project resolution, sync.json loading, album tag templates"},
-    {"path": "scripts/requirements.txt", "about": "boto3 (plus ffmpeg/ffprobe on PATH)"},
-    {"path": "tests/run_all.py", "about": "offline regression tests (no R2, no network): runs tests/test_sync.py, test_audio.py, test_todo.py, test_tables.py and prints a pass/fail summary; fixtures in tests/fixtures/"}
+    {
+      "path": "docs/sync.md",
+      "about": "how to run, action rules, manifest schema, tags, failure handling, timing, adding a project in 5 steps"
+    },
+    {
+      "path": "scripts/sync.py",
+      "about": "the sync: crawl -> catalog -> plan vs R2 manifest by drive_id -> download/normalize/upload, move, retag, delete; writes data/audio/files/ shards, uploads catalog files.json/series.json"
+    },
+    {
+      "path": "scripts/normalize_audio.py",
+      "about": "probe/normalize/retag audio; VERSION constant; reasoning in gurari/docs/audio-normalization.md"
+    },
+    {
+      "path": "scripts/crawl_drive.py",
+      "about": "crawl a public Drive folder tree, validating every page (fails rather than return a partial tree) -> <project>/raw/drive_tree.json (gitignored capture)"
+    },
+    {
+      "path": "scripts/probe_sizes.py",
+      "about": "Range-request sizes and content types -> <project>/raw/drive_sizes.json (gitignored capture)"
+    },
+    {
+      "path": "scripts/overrides.py",
+      "about": "apply <project>/data/overrides.json to catalog rows (imported by each project's build_catalog.py)"
+    },
+    {
+      "path": "scripts/tables.py",
+      "about": "the projects' sharded JSONL tables: hash_key, save/load (path order), as_json (R2 form), CSV export; CLI verify/export --project P"
+    },
+    {
+      "path": "scripts/shards.py",
+      "about": "verbatim copy of unified/scripts/shards.py: write/read/verify JSONL shards + manifest.json"
+    },
+    {
+      "path": "scripts/build_todo.py",
+      "about": "regenerate the review queue in <project>/TODO.md: flags, and audio triage (rows only for actionable results incl. severe clipping >= 0.15% of samples; counts for the rest)"
+    },
+    {
+      "path": "scripts/project.py",
+      "about": "--project resolution, sync.json loading, album tag templates"
+    },
+    {
+      "path": "scripts/requirements.txt",
+      "about": "boto3 (plus ffmpeg/ffprobe on PATH)"
+    },
+    {
+      "path": "tests/run_all.py",
+      "about": "offline regression tests (no R2, no network): runs tests/test_sync.py, test_audio.py, test_todo.py, test_tables.py and prints a pass/fail summary; fixtures in tests/fixtures/"
+    },
+    {
+      "path": "scripts/unified_link.py",
+      "about": "links Drive catalogs to unified/'s subject vocabulary (u_* columns) via each project's data/unified_map.json; imports unified/scripts/{norm,subjects} read-only"
+    }
   ]
 }

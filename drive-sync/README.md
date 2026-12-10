@@ -22,6 +22,7 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2   # repeat unt
 | Human decisions (`exclude`, `set`, `ack_flags`) re-applied on every build; imported by each project's `build_catalog.py` | `scripts/overrides.py` |
 | Regenerate the review queue in `<project>/TODO.md` (flags, plus the audio triage: rows only for actionable results, counts for the rest) | `scripts/build_todo.py --project P` |
 | `--project` resolution, `sync.json` loading, the album-tag template | `scripts/project.py` |
+| Link a project's catalog to unified/'s subject vocabulary (`u_*` columns, from `<project>/data/unified_map.json`); used by both `build_catalog.py` | `scripts/unified_link.py` |
 | Python packages | `scripts/requirements.txt` (`boto3`; also needs `ffmpeg`/`ffprobe` on PATH) |
 
 ## What stays in each project

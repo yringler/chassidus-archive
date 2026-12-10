@@ -4,7 +4,7 @@ These are the processed outputs. Large tables are sharded JSONL (format below); 
 
 Everything under `catalog/` is rebuilt by `scripts/build_catalog.py` from the Drive crawl and size probe (not committed; how to recapture them is in [../raw/README.md](../raw/README.md)). Do not edit it by hand; fix the script and re-run it. In path order, rows are sorted with a natural sort (`Perek 9` before `Perek 10`). How the derived fields are worked out is in [../docs/catalog.md](../docs/catalog.md).
 
-The columns are the same as in `gurari/data/catalog/`, with the same names and meanings, so the two catalogs can be stacked and queried together. This catalog adds three file columns (`perek`, `part_suffix`, `hebrew_date`) and one series column (`perek`). `language_label`, `track` and `venue` are kept for compatibility and are always empty here.
+The columns are the same as in `gurari/data/catalog/`, with the same names and meanings, so the two catalogs can be stacked and queried together. Both catalogs have `perek`, `hebrew_date`, `taught_year` and the `u_*` links to `../unified/`; only this one has `part_suffix`. `language_label`, `track` and `venue` are kept for compatibility and are always empty here.
 
 ## Format: sharded JSONL tables
 
@@ -74,9 +74,11 @@ audio = tables.load('baras', 'audio_files', default=[])
 | `part_ref` | What follows the number: for VTZ, the maamar section and a note (`2b Rebbe Chossid`, `6b notes`, `answering questions`); for the running-number files, the rest of the title. A trailing ` - Copy` is removed |
 | `recorded_date` | ISO date from `MIC-YYYY-MM-DD_HHhMMmSSs` recorder filenames. Empty otherwise |
 | `hebrew_date` | Hebrew date or year as written in the filename (`14 Kislev`, `5770`). Never converted to a Gregorian date |
+| `taught_year` | Integer Hebrew year of `hebrew_date` when it has one (`5770`); empty otherwise (no conversion from `recorded_date`) |
 | `title` | Human title; see docs/catalog.md for the rules. Descriptive English titles are kept as written, minus trailing dots; `VTZ` is expanded to `Ve'ateh Tetzaveh` |
+| `u_rebbe`, `u_work`, `u_section`, `u_parsha`, `u_cal`, `u_year`, `u_genre`, `u_piece` | Links to `../unified/`: its subject ids (sids) for the facets of the same name, several joined with `;`, empty when nothing applies. Every sid exists in `unified/data/subjects/` (asserted by the build). From `unified_map.json` plus per-row rules (a `perek` gives `sec:tanya/likkutei_amarim:<n>`; a farbrengen's `hebrew_date` gives `cal:MM-DD`); see [../docs/catalog.md](../docs/catalog.md#links-to-unified) |
 | `r2_audio_key` | `baras/audio/` + folder path + `/` + stem + `.mp3`. Where the normalized audio goes. Empty for non-audio files (none in this crawl). Unique |
-| `inferred_fields` | Derived fields that are a guess rather than read off a folder name (`language`, `subject`, `book`, `perek`) |
+| `inferred_fields` | Derived fields that are a guess rather than read off a folder name (`language`, `subject`, `book`, `perek`, and `u_genre` for the VTZ classes, whose book is itself a guess) |
 | `flags` | Semicolon list of anomalies, see below |
 | `notes` | Free text explaining the flags (which file it duplicates, what the served type was, etc.) |
 
@@ -108,6 +110,7 @@ audio = tables.load('baras', 'audio_files', default=[])
 | `folder_drive_id` | Drive ID of the folder |
 | `folder_drive_url` | Link to the folder in Google Drive |
 | `collection`, `language`, `language_label`, `audience`, `track`, `venue`, `subject`, `book`, `series`, `perek` | As in `files`, at folder level (`language` is empty for `אמונה ומס'נ`, where it varies by file) |
+| `u_rebbe` … `u_piece` | As in `files`, from the folder's labels only |
 | `file_count` | Files directly in the folder |
 | `audio_count` | Of those, files with an `r2_audio_key` |
 | `total_bytes` | Sum of `size_bytes` |
@@ -181,6 +184,10 @@ Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, 
 | `stopped_early` | `yes` if `--max-hours` or a signal stopped the run before all planned jobs started |
 
 The audio-format research (sample probes, normalization tests, header survey covering both projects) is in `gurari/data/audio/`; see [gurari/docs/audio-normalization.md](../../gurari/docs/audio-normalization.md).
+
+## unified_map.json — hand-made map to unified/ subject ids
+
+Our labels (`subject|book`, with `*` for any book) → sids and what to derive, read by `scripts/build_catalog.py` through `../drive-sync/scripts/unified_link.py` (shared; its docstring defines the entry keys). An unknown sid fails the build. `gaps` lists what has no sid. Kept under 40 KB.
 
 ## overrides.json — human decisions, re-applied on every catalog build
 The catalog is regenerated from a fresh Drive crawl on every sync, so decisions are kept here and not in the generated tables. See the docstring of `drive-sync/scripts/overrides.py` for the full format.

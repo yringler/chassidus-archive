@@ -7,7 +7,13 @@ Writes data/catalog/files/ and data/catalog/series/ (sharded JSONL + manifest.js
 drive-sync/scripts/tables.py), data/catalog/folders.csv, and full CSV exports of files and series in
 data/export/ (gitignored).
 
-Stdlib only. Deterministic: the output depends only on the two raw files, so re-running
+Also reads data/unified_map.json (hand-made) and, through drive-sync/scripts/unified_link.py, unified/'s vocabulary and
+normalization code (read-only) for the u_* columns; and the committed HM crosswalk (data/crosswalk/hm/, written
+by scripts/hm_crosswalk.py, which itself reads this catalog) for chapters a file name does not give. The
+crosswalk is optional: without it those chapters stay empty. Run order: this script, then hm_crosswalk.py;
+a perek filled from the crosswalk is marked in inferred_fields.
+
+Stdlib only. Deterministic: the output depends only on the raw files and those committed inputs, so re-running
 after a fresh crawl rebuilds everything. CSVs are UTF-8 with BOM; JSONL shards are UTF-8 without BOM.
 
 The r2_audio_key column is a contract read by the sync script; see
@@ -29,10 +35,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "drive-sync" / "scr
 import overrides  # noqa: E402
 import tables  # noqa: E402
 
+import unified_link as UL  # noqa: E402  (drive-sync/scripts: links to unified/'s vocabulary)
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_TREE = ROOT / "raw" / "drive_tree.json"
 RAW_SIZES = ROOT / "raw" / "drive_sizes.json"
 OUT = ROOT / "data" / "catalog"
+UNIFIED_MAP = ROOT / "data" / "unified_map.json"
+CROSSWALK_HM = ROOT / "data" / "crosswalk" / "hm"
 
 R2_AUDIO_PREFIX = "gurari/audio/"
 AUDIO_EXTS = {"mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac", "wma", "amr", "3gp", "mp4", "webm", "aif", "aiff"}
@@ -57,12 +67,13 @@ CSV_FILES_COLS = [
     "drive_id", "drive_url", "drive_download_url", "drive_path", "folder_path", "filename", "ext",
     "drive_icon_type", "drive_modified_raw", "drive_modified", "size_bytes", "served_content_type",
     "collection", "language", "language_label", "audience", "track", "venue",
-    "subject", "book", "series", "part_number", "part_ref", "recorded_date", "title",
+    "subject", "book", "series", "perek", "part_number", "part_ref", "recorded_date", "hebrew_date", "taught_year",
+    "title", *UL.U_COLS,
     "r2_audio_key", "inferred_fields", "flags", "notes",
 ] + overrides.EXTRA_FILE_COLS
 CSV_SERIES_COLS = [
     "folder_path", "folder_drive_id", "folder_drive_url", "collection", "language", "language_label", "audience",
-    "track", "venue", "subject", "book", "series", "file_count", "audio_count", "total_bytes",
+    "track", "venue", "subject", "book", "series", "perek", *UL.U_COLS, "file_count", "audio_count", "total_bytes",
     "numbered_count", "part_min", "part_max", "missing_parts", "duplicate_parts",
     "first_modified", "last_modified", "flags",
 ] + overrides.EXTRA_SERIES_COLS
@@ -212,19 +223,59 @@ def classify(segs: list[str]) -> dict:
         subject, book = "מאמרים", 'המשך תרס"ו'
     elif coll_n == "שונות":
         subject = "שונות"
+    elif len(nsegs) > 1 and leaf_clean.startswith("הדרן"):
+        # 'הדרן על הרמב"ם תשמ"ו': a hadran (the Rebbe's siyum talk), not a maamar
+        subject = "הדרנים"
+        book = re.sub(r"\s*\([^()]*\)\s*$", "", leaf_clean).strip()
     elif len(nsegs) > 1:
         subject = "מאמרים"
         b = re.sub(r'^ד"ה\s+', "", leaf_clean)
         b = re.sub(r"\s*\([^()]*\)\s*$", "", b).strip()  # '(תשפ"ו)' = year re-taught
         book = BOOK_ALIASES.get(b, b)
         inferred.append("subject")
+    # a Tanya chapter (סימן for אגרת הקודש) named by the folder: 'אגרת הקודש סימן כו', '... פרקים ד-ה'
+    perek = UL.perek_str(UL.find_pereks(leaf)) if subject == "תניא" and len(nsegs) > 1 else ""
+    # a re-teach year in brackets on any folder: '(תשפ"ו)', "(ה'תשפ\"ד)", '(תש"פ)'; the deepest one wins
+    taught = next((y for y in (UL.bracket_year(sg) for sg in reversed(nsegs[1:])) if y), None)
     return {
         "collection": collection, "language": language, "language_label": language_label,
         "audience": audience, "track": track, "venue": venue, "subject": subject, "book": book,
         "series": segs[-1] if len(segs) > 1 else collection,
+        "perek": perek, "taught_year": taught,
         "inferred": inferred,
         "unsorted": any(t in joined for t in UNSORTED_TOKENS),
     }
+
+
+def crosswalk_pereks() -> dict[str, list[int]]:
+    """drive_id -> chapters named by its tier A/B HM match ('פרק ח - #2', '... / תניא - אגרת התשובה / ... / פרק ח'),
+    only where the HM category path names the same Tanya book. Empty if the crosswalk is not built yet."""
+    rows = tables.read_table(CROSSWALK_HM) if (CROSSWALK_HM / "manifest.json").is_file() else None
+    out = {}
+    for x in rows or []:
+        if x.get("tier") not in ("A", "B"):
+            continue
+        path = x.get("hm_category_path") or ""
+        last = path.rsplit("/", 1)[-1]
+        nums = UL.find_pereks(last) or UL.find_pereks(x.get("hm_title") or "")
+        if nums:
+            out[x["drive_id"]] = (nums, path)
+    return out
+
+
+def taught(stem: str, part_ref: str, folder_year: int | None) -> tuple[str, int | None]:
+    """(hebrew_date, taught_year) from a file name: '23 Shevat 5782', '(9 Nissan 5782)', '(5779)'; else the
+    folder's bracketed re-teach year. The maamar year in a book or series name is never a teaching date."""
+    for text in (stem, part_ref):
+        m = UL.HEB_DATE.search(text or "")
+        if m:
+            d = re.sub(r"\s+", " ", m.group(1))
+            y = re.search(r"57\d\d", d)
+            return d, int(y.group(0)) if y else folder_year
+    y = UL.bracket_year(stem)
+    if y:
+        return (str(y) if re.search(r"\(57\d\d\)", stem) else ""), y
+    return "", folder_year
 
 
 # ---------------------------------------------------------------- build
@@ -288,6 +339,10 @@ def main() -> None:
             flags.append("no_size")
 
         part, part_ref = parse_part(stem)
+        perek = ""
+        if tax["subject"] == "תניא":
+            perek = UL.perek_str(UL.find_pereks(stem)) or tax["perek"]
+        hebrew_date, taught_year = taught(stem, part_ref, tax["taught_year"])
         rec = ""
         m = SOUNDRECORD.match(stem)
         if m:
@@ -335,14 +390,19 @@ def main() -> None:
             "subject": tax["subject"],
             "book": tax["book"],
             "series": tax["series"],
+            "perek": perek,
             "part_number": part,
             "part_ref": part_ref,
             "recorded_date": rec,
+            "hebrew_date": hebrew_date,
+            "taught_year": taught_year,
             "title": title,
+            **{c: "" for c in UL.U_COLS},
             "_is_audio": is_audio,
             "_stem_path": "/".join(folder_segs + [stem]) if dot else drive_path,
             "_ext": ext,
             "inferred_fields": ";".join(tax["inferred"]),
+            "_inferred": list(tax["inferred"]),
             "_flags": flags,
             "_notes": notes,
         })
@@ -393,6 +453,16 @@ def main() -> None:
     assert len({r["drive_id"] for r in rows}) == len(rows), "drive_id not unique"
     assert all(r["collection"] for r in rows), "file without collection"
 
+    # ---- Tanya chapters the file name does not give, from the HM crosswalk (Monsey 'Shiur N', 'MG 17 - date')
+    xw = crosswalk_pereks()
+    for r in rows:
+        if r["subject"] == "תניא" and not r["perek"] and r["drive_id"] in xw:
+            nums, path = xw[r["drive_id"]]
+            if r["book"] in path:
+                r["perek"] = UL.perek_str(nums)
+                r["_inferred"].append("perek")
+        r["inferred_fields"] = ";".join(dict.fromkeys(r.pop("_inferred")))
+
     flag_order = ["duplicate_name", "same_size_duplicate", "likely_same_recording", "mislabeled_type",
                   "no_size", "unsorted_folder", "name_says_missing", "no_part_number", "no_language"]
     for r in rows:
@@ -440,7 +510,8 @@ def main() -> None:
             "collection": tax["collection"], "language": tax["language"],
             "language_label": tax["language_label"], "audience": tax["audience"],
             "track": tax["track"], "venue": tax["venue"], "subject": tax["subject"],
-            "book": tax["book"], "series": tax["series"],
+            "book": tax["book"], "series": tax["series"], "perek": tax["perek"],
+            **{c: "" for c in UL.U_COLS},
             "file_count": len(rs),
             "audio_count": sum(1 for r in rs if r["r2_audio_key"]),
             "total_bytes": sum(r["size_bytes"] or 0 for r in rs),
@@ -484,6 +555,9 @@ def main() -> None:
     for w in overrides.apply(rows, series_rows, ROOT / "data" / "overrides.json"):
         print("warning:", w)
 
+    # ---- links to unified/ (after the overrides, so a corrected book maps; an overridden u_ column is kept)
+    link_unified(rows, series_rows)
+
     # ---- write
     OUT.mkdir(parents=True, exist_ok=True)
     built_by = "scripts/build_catalog.py"
@@ -498,6 +572,22 @@ def main() -> None:
     print(f"files: {len(rows)}  series: {len(series_rows)}  folders: {len(folder_rows)}")
     fc = Counter(f for r in rows for f in r["flags"].split(";") if f)
     print("flags:", dict(sorted(fc.items())))
+
+
+def link_unified(rows: list[dict], series_rows: list[dict]) -> None:
+    lk = UL.Linker(UNIFIED_MAP)
+    for table, file_level in ((rows, True), (series_rows, False)):
+        for r in table:
+            kept = set((r.get("overridden_fields") or "").split(";"))
+            facets, inferred = lk.facets(r, file_level)
+            for c, v in facets.items():
+                if c not in kept:
+                    r[c] = v
+            if file_level and inferred:
+                r["inferred_fields"] = ";".join(dict.fromkeys(
+                    [f for f in r["inferred_fields"].split(";") if f] + inferred))
+    for line in lk.report():
+        print(line)
 
 
 def write_csv(path: Path, cols: list[str], rows: list[dict]) -> None:

@@ -67,15 +67,19 @@ audio = tables.load('gurari', 'audio_files', default=[])
 | `audience` | `אנ"ש`, `ישיבה` or `קהל` (a public shul class). Empty when the folders don't say |
 | `track` | `עיון` (in-depth) or `גירסא` (straight reading), from the two `אנגלית - אנ"ש` collections. Empty elsewhere |
 | `venue` | Place named in the collection: `היכל מנחם מונסי` or `נייאק` |
-| `subject` | Broad category: `תניא`, `מאמרים`, `לקוטי שיחות`, `מועדים`, `גמרא`, `שונות` |
+| `subject` | Broad category: `תניא`, `מאמרים`, `לקוטי שיחות`, `הדרנים` (the Rebbe's hadran on the Rambam), `מועדים`, `גמרא`, `שונות` |
 | `book` | The work studied, normalized so it matches across collections (`''` written as `"`, `ד"ה` dropped, re-teach year in brackets dropped). For a standalone maamar this is the maamar's heading and year |
 | `series` | Name of the folder the file sits in, verbatim |
+| `perek` | Tanya chapter(s) (סימן for אגרת הקודש), Tanya books only: `7`, a range `18-25`, or `3,5`. From the file name (`Perek 7 (2)`, `Perek 3 (2). Perek 4 (1)` → `3-4`, `Perokim 1-12`, `פרקים יח-כה`), else the folder name (`אגרת הקודש סימן כו` → `26`; `פרקים יח ואילך` names none), else the file's tier A/B HM match (`perek` then listed in `inferred_fields`). As in `../baras/` |
 | `part_number` | Shiur number parsed from the filename (`Shiur 9`, `שיעור 6`, `שעור1`, `7.mp3`, `MG 16`). Empty when the name has none |
 | `part_ref` | What follows the number, outer brackets removed: pages or sections (`1-6`, `2a`, `Perek 4 (2)`), a Hebrew date, or a note (`missing`) |
 | `recorded_date` | ISO date from `SoundRecord-YYYY-MM-DD-…` filenames. Empty otherwise |
+| `hebrew_date` | Hebrew date or year the file name gives for the class (`23 Shevat 5782`, `9 Nissan 5782`, `5779` from `(5779)`), as written. Never converted. As in `../baras/` |
+| `taught_year` | Integer Hebrew year the class was given: the year of `hebrew_date`, else a bracketed re-teach year on the file or a folder (`(תשפ"ו)`, `(ה'תשפ"ד)`, `(תש"פ)`; a bracket holding only a year, 5700 or later). The maamar's own year in `book` is never a teaching year (rule B3 keeps it in `book` and `u_year`) |
 | `title` | Human title: `<series without leading "N. "> - שיעור N (part_ref)`, or the series plus the cleaned filename when there is no number |
+| `u_rebbe`, `u_work`, `u_section`, `u_parsha`, `u_cal`, `u_year`, `u_genre`, `u_piece` | Links to `../unified/`: that project's subject ids (sids) for the facets of the same name (`rebbe`, `work`, `section`, `parsha`, `cal`, `year`, `genre`, `piece_sid` in `unified/data/recordings/`), several joined with `;`. Empty when nothing applies. Every sid but a piece id exists in `unified/data/subjects/` (the build asserts it); piece ids follow unified's `piece_sid` rule. From `unified_map.json` plus per-row rules; see [../docs/catalog.md](../docs/catalog.md#links-to-unified). Our Hebrew labels are not changed |
 | `r2_audio_key` | `gurari/audio/` + `drive_path` with the extension replaced by `.mp3`. Where the normalized audio goes. Empty for non-audio files. Unique |
-| `inferred_fields` | Derived fields that are a guess rather than read off a folder name (`subject`, `audience`) |
+| `inferred_fields` | Derived fields that are a guess rather than read off a folder name (`subject`, `audience`, `perek` from the HM crosswalk, `u_piece` where `unified_map.json` marks it a guess) |
 | `flags` | Semicolon list of anomalies, see below |
 | `notes` | Free text explaining the flags (which file it duplicates, what the filename says is missing, etc.) |
 
@@ -103,6 +107,8 @@ audio = tables.load('gurari', 'audio_files', default=[])
 | `folder_drive_id` | Drive ID of the folder |
 | `folder_drive_url` | Link to the folder in Google Drive |
 | `collection`, `language`, `language_label`, `audience`, `track`, `venue`, `subject`, `book`, `series` | As in `files` |
+| `perek` | The chapter(s) the folder name gives (`אגרת הקודש סימן כו`, `... פרקים ד-ה`); empty otherwise |
+| `u_rebbe` … `u_piece` | As in `files`, from the folder's labels only (no per-file chapter, date or file-name entry) |
 | `file_count` | Files directly in the folder |
 | `audio_count` | Of those, files with an `r2_audio_key` |
 | `total_bytes` | Sum of `size_bytes` |
@@ -127,6 +133,10 @@ audio = tables.load('gurari', 'audio_files', default=[])
 | `bytes_recursive` | Sum of their sizes |
 
 <!-- The audio/... sections are added by the audio pipeline. -->
+
+## unified_map.json — hand-made map to unified/ subject ids
+
+Our distinct labels (`subject|book`, a `series` folder name, a file name) → sids, plus what to derive (the maamar year and piece id from `book` or `series`, chapter and volume sections). Read by `scripts/build_catalog.py` through `../drive-sync/scripts/unified_link.py`, whose docstring defines the entry keys. Every sid in it must exist in `../unified/data/subjects/` or `../unified/data/vocab/`, or the build fails. `gaps` lists what has no sid. Kept under 40 KB.
 
 ## overrides.json — human decisions, re-applied on every catalog build
 The catalog is regenerated from a fresh Drive crawl on every sync, so decisions are kept here and not in the generated tables. See the docstring of `drive-sync/scripts/overrides.py` for the full format.
