@@ -1,0 +1,25 @@
+{
+  "slug": "series",
+  "name": {"he": "קורסים שלמים", "en": "Whole Courses"},
+  "tagline": {
+    "he": "קורסים ארוכים, מהשיעור הראשון ועד האחרון, עם מקום שומר בדפדפן",
+    "en": "Long courses to follow from the first class to the last, with a place-keeper"
+  },
+  "group": "sefarim",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "shoelace", "palette": "shoelace", "brand": "purple", "scheme": "light"},
+  "brand_key": "#5b3fd1",
+  "fonts": ["ibm-plex-sans-hebrew"],
+  "select": {"in": ["series_id", ["616","625","626","630","651","652","653","664","676","677","690","691","692","701","713","715","716","717","718","722","726","730","736","55897","55898","56022","63193","1001550","1001575","1001620","1001975","1002207","1002211","1002291","1003497","1003566","1003752","1003876","1003969","1004111","1004287","1004602","1004864","1005044","1005266","1005268","1005564","1005675","1005739","1005893","1005951","1006004","1006046","1006345","1006416","1006718","1006776","1006848","1006989","1007025","1007091","1007177","1007287","1008030","1009120","1010447","1010806","1010822","1011534","1013151","1013182","1045372","1045375","1045377"]]},
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {"seferim": 12, "teachers": 12}},
+    {"path": "/c/:series/", "module": "site:course"},
+    {"path": "/sefer/", "module": "site:shelf", "params": {"by": "work"}, "title": {"he": "ספרים", "en": "Seferim"}, "nav": {"he": "ספרים", "en": "Seferim"}},
+    {"path": "/sefer/:work/", "module": "site:shelf", "params": {"by": "work"}},
+    {"path": "/teacher/", "module": "site:shelf", "params": {"by": "speaker"}, "title": {"he": "מגידי שיעור", "en": "Teachers"}, "nav": {"he": "מגידי שיעור", "en": "Teachers"}},
+    {"path": "/teacher/:speaker/", "module": "site:shelf", "params": {"by": "speaker"}},
+    {"path": "/how/", "module": "site:how", "params": {"file": "how"}, "title": {"he": "איך נשמרת ההתקדמות", "en": "How progress is kept"}, "nav": {"he": "התקדמות", "en": "Your progress"}}
+  ]
+}
