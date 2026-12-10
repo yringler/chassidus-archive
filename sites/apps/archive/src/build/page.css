@@ -1,0 +1,326 @@
+/*
+ * The archive's page layout (A1): header, navigation, breadcrumbs, chips, recording rows,
+ * the recording and class page blocks. Appended after @tlt/ui's archive stylesheet, in
+ * terms of its --wa-* tokens; logical properties only, so the page mirrors with dir="rtl".
+ */
+@layer tlt {
+  .vh {
+    position: absolute !important;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .skip:focus {
+    position: static !important;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+  }
+  body {
+    color: var(--wa-color-text-normal);
+    font-family: var(--wa-font-family-body);
+  }
+  .site-head,
+  .crumbs,
+  main,
+  .site-foot {
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding-inline: var(--wa-space-m);
+  }
+  .site-head {
+    padding-block: var(--wa-space-s) 0;
+    border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  .site-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wa-space-s) var(--wa-space-m);
+  }
+  .site-name {
+    font-family: var(--wa-font-family-heading);
+    font-size: var(--wa-font-size-l);
+    color: inherit;
+    text-decoration: none;
+    margin-inline-end: auto;
+  }
+  .site-search {
+    display: flex;
+    gap: var(--wa-space-2xs);
+    flex: 1 1 14rem;
+    max-inline-size: 22rem;
+  }
+  .site-search input {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .site-search button svg {
+    vertical-align: -0.125em;
+  }
+  .site-nav ul,
+  .site-foot ul,
+  .crumbs ol,
+  .chips,
+  .nav-pn,
+  .entry {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .site-nav ul {
+    gap: 0 var(--wa-space-m);
+    padding-block: var(--wa-space-xs);
+  }
+  .site-nav a {
+    display: inline-block;
+    padding-block: var(--wa-space-2xs);
+    text-decoration: none;
+  }
+  .site-nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .crumbs {
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+    padding-block: var(--wa-space-s) 0;
+  }
+  .crumbs li + li::before {
+    content: '›';
+    padding-inline: var(--wa-space-2xs);
+  }
+  main {
+    padding-block: var(--wa-space-m) var(--wa-space-2xl);
+  }
+  main h1 {
+    margin-block: 0 var(--wa-space-s);
+  }
+  main h2 {
+    font-size: var(--wa-font-size-l);
+    margin-block: var(--wa-space-xl) var(--wa-space-s);
+  }
+  main section > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Interface language: ctx.ui / ctx.pick write both sets as <t-e>/<t-h>; html[data-ui] shows one. */
+  html:not([data-ui='he']) t-h,
+  html[data-ui='he'] t-e {
+    display: none !important;
+  }
+  t-e,
+  t-h {
+    unicode-bidi: isolate;
+  }
+
+  /* Bilingual names (<span class="nm"><bdi>en</bdi><bdi lang="he">he</bdi></span>): the interface language's first. */
+  .nm {
+    display: inline-flex;
+    flex-wrap: wrap;
+    column-gap: 0.3em;
+  }
+  .nm > :first-child::after {
+    content: ' ·';
+    color: var(--wa-color-text-quiet);
+  }
+  html[data-ui='he'] .nm > :last-child {
+    order: -1;
+  }
+  html[data-ui='he'] .nm > :last-child::after {
+    content: ' ·';
+    color: var(--wa-color-text-quiet);
+  }
+  html[data-ui='he'] .nm > :first-child::after {
+    content: none;
+  }
+
+  .lede {
+    color: var(--wa-color-text-quiet);
+    margin-block: 0 var(--wa-space-m);
+  }
+  .lede > * + *::before {
+    content: ' · ';
+  }
+
+  /* Facets */
+  .facets {
+    margin: 0;
+    display: grid;
+    gap: var(--wa-space-xs);
+  }
+  .facets > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 11rem) 1fr;
+    gap: var(--wa-space-s);
+    align-items: baseline;
+  }
+  .facets dt {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+  }
+  .facets dd {
+    margin: 0;
+  }
+  .chips {
+    gap: var(--wa-space-2xs) var(--wa-space-xs);
+  }
+  .chip {
+    display: inline-block;
+    padding: 0.1em 0.55em;
+    border: 1px solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-s);
+    background: var(--wa-color-surface-raised);
+    text-decoration: none;
+    font-size: var(--wa-font-size-s);
+  }
+  .chip:hover {
+    border-color: var(--wa-color-brand-border-loud);
+  }
+
+  /* Facts */
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--wa-space-2xs) var(--wa-space-m);
+    margin: 0;
+  }
+  .facts dt {
+    color: var(--wa-color-text-quiet);
+  }
+  .facts dd {
+    margin: 0;
+  }
+
+  /* Recording rows */
+  .recs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rec {
+    padding-block: var(--wa-space-2xs);
+    border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  .rec[aria-current] {
+    background: var(--wa-color-surface-lowered);
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  /* Class part lists: the <ol> numbers the parts. */
+  ol.parts {
+    list-style: decimal;
+    padding-inline-start: 2.5em;
+  }
+  .rec-lead {
+    display: inline-block;
+    min-inline-size: 4.5em;
+    color: var(--wa-color-text-quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-meta {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+  }
+  .rec-meta {
+    font-variant-numeric: tabular-nums;
+  }
+  .more {
+    margin-block-start: var(--wa-space-xs);
+  }
+
+  /* Player block */
+  .listen {
+    margin-block: var(--wa-space-m);
+  }
+  .listen audio {
+    inline-size: 100%;
+  }
+  .listen-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wa-space-s);
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+    margin-block: var(--wa-space-xs) 0;
+  }
+  .button-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wa-space-2xs);
+    padding: var(--wa-space-xs) var(--wa-space-m);
+    border: 1px solid var(--wa-color-brand-border-loud);
+    border-radius: var(--wa-border-radius-s);
+    background: var(--wa-color-brand-fill-loud);
+    color: var(--wa-color-brand-on-loud);
+    text-decoration: none;
+  }
+  .tlt-icon {
+    vertical-align: -0.125em;
+  }
+
+  .nav-pn {
+    justify-content: space-between;
+    gap: var(--wa-space-s);
+    margin-block-start: var(--wa-space-xs);
+  }
+  .nav-pn .next {
+    margin-inline-start: auto;
+  }
+  .note {
+    padding: var(--wa-space-s) var(--wa-space-m);
+    border-inline-start: 3px solid var(--wa-color-warning-border-loud);
+    background: var(--wa-color-surface-lowered);
+  }
+  .src-path {
+    margin: 0;
+    padding-inline-start: var(--wa-space-l);
+  }
+  .src-path li + li {
+    margin-block-start: var(--wa-space-2xs);
+  }
+  .src-path .path > span + span::before {
+    content: ' › ';
+    color: var(--wa-color-text-quiet);
+  }
+
+  /* Home */
+  .entry {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--wa-space-m);
+  }
+  .entry h2 {
+    margin: 0;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 0 var(--wa-space-xl);
+  }
+  .ranked {
+    margin: 0;
+    padding-inline-start: var(--wa-space-l);
+  }
+  .count {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-foot {
+    border-block-start: 1px solid var(--wa-color-surface-border);
+    padding-block: var(--wa-space-m) var(--wa-space-xl);
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+  .site-foot ul {
+    gap: var(--wa-space-2xs) var(--wa-space-m);
+  }
+  .site-foot .build {
+    margin-block: var(--wa-space-s) 0;
+  }
+}
