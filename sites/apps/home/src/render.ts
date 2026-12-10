@@ -172,20 +172,38 @@ function hero(m: PageModel): string {
 
 function todayStrip(m: PageModel): string {
   const arch = url(host(m, 'archive'), '').replace(/\/$/, '');
-  // The date cell has a third line the Today script fills with the day's named days (Rosh Chodesh, Chanukah …).
-  const cell = (k: string, label: [string, string], fb: [string, string], href: string) =>
-    `<a class="cell" data-k="${k}" href="${esc(arch + href)}"><span class="k">${t(label[0], label[1])}</span>` +
-    `<span class="v" dir="auto">${t(fb[0], fb[1])}</span>` +
-    (k === 'date' ? `<span class="nd" hidden>${t('', '')}</span>` : '') +
-    `</a>`;
-  const n = 2 + (m.links.tanya ? 1 : 0) + (m.links.rambam ? 1 : 0);
+  const mini = url(host(m, 'mini'), '').replace(/\/$/, '');
+  // A cell links to its mini-site's `/<slug>/today` when the collection has one that fits (model.ts
+  // TodayMini), else to the archive page. `data-mini` tells the Today script to pin the link to the
+  // date it shows (`?date=`), so the Worker's redirect lands on the day the strip names.
+  const target = (archPath: string, miniPath: string | undefined): { href: string; mini: boolean } =>
+    miniPath ? { href: mini + miniPath, mini: true } : { href: arch + archPath, mini: false };
+  const attrs = (cls: string, k: string, x: { href: string; mini: boolean }) =>
+    `class="${cls}" data-k="${k}" href="${esc(x.href)}"${x.mini ? ' data-mini=""' : ''}`;
+  const inner = (label: [string, string], fb: [string, string]) =>
+    `<span class="k">${t(label[0], label[1])}</span><span class="v" dir="auto">${t(fb[0], fb[1])}</span>`;
+  const cell = (k: string, label: [string, string], fb: [string, string], x: { href: string; mini: boolean }) =>
+    `<a ${attrs('cell', k, x)}>${inner(label, fb)}</a>`;
+  // The date cell: the whole cell opens the archive's calendar day; its third line, the day's named
+  // days (Rosh Chodesh, Chanukah …, filled by the Today script), is its own link to `moadim`.
+  const occ = m.mini.occasion;
+  const nd = occ
+    ? `<a ${attrs('nd', 'occasion', { href: mini + occ, mini: true })} hidden>${t('', '')}</a>`
+    : `<span class="nd" hidden>${t('', '')}</span>`;
+  const date =
+    `<div class="cell cell-date"><a class="cell-a" data-k="date" href="${esc(arch + m.links.calendar)}">${inner(['Hebrew date', 'התאריך'], ['The calendar', 'לוח השנה'])}</a>` +
+    nd +
+    `</div>`;
+  const tanya = m.links.tanya || m.mini.tanya ? cell('tanya', ['Tanya yomi', 'תניא יומי'], ['Tanya', 'תניא'], target(m.links.tanya ?? '', m.mini.tanya)) : '';
+  const rambam = m.links.rambam || m.mini.rambam ? cell('rambam', ['Rambam yomi', 'רמב״ם יומי'], ['Rambam', 'רמב״ם'], target(m.links.rambam ?? '', m.mini.rambam)) : '';
+  const n = 2 + (tanya ? 1 : 0) + (rambam ? 1 : 0);
   return (
     `<section class="today wrap" id="today" data-archive="${esc(arch)}" aria-labelledby="h-today"><div class="today-in" style="--cells:${n}">` +
     `<h2 class="tag" id="h-today">${icon('calendar')}${t('Today', 'היום')}</h2>` +
-    cell('date', ['Hebrew date', 'התאריך'], ['The calendar', 'לוח השנה'], m.links.calendar) +
-    cell('parsha', ['This week', 'פרשת השבוע'], ['Every parsha', 'כל הפרשיות'], m.links.parsha) +
-    (m.links.tanya ? cell('tanya', ['Tanya yomi', 'תניא יומי'], ['Tanya', 'תניא'], m.links.tanya) : '') +
-    (m.links.rambam ? cell('rambam', ['Rambam yomi', 'רמב״ם יומי'], ['Rambam', 'רמב״ם'], m.links.rambam) : '') +
+    date +
+    cell('parsha', ['This week', 'פרשת השבוע'], ['Every parsha', 'כל הפרשיות'], target(m.links.parsha, m.mini.parsha)) +
+    tanya +
+    rambam +
     `<a class="wheel-go" href="${esc(url(host(m, 'explore'), '/today'))}">${t('Open today’s wheel', 'לגלגל של היום')}${icon('arrow', 'fwd')}</a>` +
     `</div></section>`
   );

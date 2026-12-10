@@ -64,6 +64,16 @@ describe('landing page on the fixture', () => {
     expect(noScript).toMatch(/data-k="date" href="https:\/\/archive\.shiurim\.torahlearningtools\.com\/calendar"/);
   });
 
+  it('links the Today strip to the mini-sites that fit, and the archive otherwise', async () => {
+    const { html } = await build('sites.json');
+    const mini = 'https://collections.shiurim.torahlearningtools.com';
+    // The fixture registry has parsha, yomi and moadim but no rambam.
+    expect(html).toContain(`data-k="parsha" href="${mini}/parsha/today" data-mini`);
+    expect(html).toContain(`data-k="tanya" href="${mini}/yomi/today" data-mini`);
+    expect(html).toContain(`class="nd" data-k="occasion" href="${mini}/moadim/today" data-mini`);
+    expect(html).toMatch(/data-k="rambam" href="https:\/\/archive\.shiurim\.torahlearningtools\.com\/[^"]+">/);
+  });
+
   it('writes CSP hashes for every inline script, and the month files', async () => {
     const { html, out, model } = await build('sites.json');
     const headers = readFileSync(join(out, '_headers'), 'utf8');
