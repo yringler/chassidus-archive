@@ -21,6 +21,9 @@ This project archives a public Google Drive folder of Chassidus shiurim by Rabbi
 | Human decisions re-applied on every rebuild | `data/overrides.json` |
 | Column definitions, the shard format (JSONL + `manifest.json`, key `key` = hash of `drive_id`), CSV exports | [data/README.md](data/README.md) |
 | How to recapture the Drive crawl and size probe (not committed), expected counts, quirks | [raw/README.md](raw/README.md) |
+| **Same recordings on chassidus.com (HM) and in unified/**: method, windows, chance rates, coverage | [docs/hm-crosswalk.md](docs/hm-crosswalk.md) |
+| One row per Drive file with an HM match: HM item, unified rid/series, tier, evidence | `data/crosswalk/hm/` |
+| Drive folder ↔ HM series ↔ unified series coverage | `data/crosswalk/series/` |
 | How to run a sync | [../drive-sync/docs/sync.md](../drive-sync/docs/sync.md) |
 | Sync settings (Drive root, R2 prefix, ID3 artist/album) | `sync.json` |
 | The taxonomy rules for this archive | `scripts/build_catalog.py` |
@@ -30,6 +33,8 @@ This project archives a public Google Drive folder of Chassidus shiurim by Rabbi
 - **About 492 audio hours** [E], from a header survey of every file.
 - **Collections:** `אידיש - היכל מנחם מונסי` 187 files, `תניא - אנגלית` 161, the English אנ"ש classes 248 (127 גירסא + 121 עיון), `אידיש - ישיבה` 43, and smaller ones. See docs/catalog.md.
 - **Language:** en 425, yi 241, 13 unknown. [V]
+
+- **262 of the 678 audio files are the same recordings as chassidus.com (Heichal Menachem) items** (author 73 = unified speaker 73). 239 are in tier A (an in-order run of at least 3) and 23 in tier B; shifted-duration control runs found no false matches. See docs/hm-crosswalk.md.
 
 ## How to update
 ```sh

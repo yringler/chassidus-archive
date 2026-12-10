@@ -24,6 +24,13 @@ This file tracks what still needs a person: open questions for the owner, cleanu
 ### ID3 tags on the R2 copies (to be confirmed)
 - **Album.** `TALB` is the series folder name with a leading `N. ` removed (`series_clean`), falling back to the collection (`album_format` in `sync.json`). The same maamar taught in two collections (e.g. `שער היחוד והאמונה` in Monsey and in the iyun class) gets the same album name, so a music player would merge them.
 
+## For the owners of `unified/` (found here; not changed by this project)
+
+- **Possible misattribution:** HM items 48443–48449, "Podo BeSholom (5726) / Series 1" in the English library, are credited to author 59, Reb Shlomo Kaplan, but their file names say `reb_moshe_gourarie`. unified has no flag on them.
+- **The +3 s offset is an HM upload batch, not otzer trimming and not a language effect.** HM files uploaded before 2024-07-01 (the bulk upload of 2024-06-03) run +3.3 s (median) longer than the Drive originals; later uploads, including Yiddish ones, run 0.0 s. unified's findings mark this as a guess; the evidence is in `docs/hm-crosswalk.md`.
+- **Hemshech 5666 pieces are split by site and by abbreviation** (`יוט_של_רה` / `יוט_של_ראש` / `יום_טוב_של`). Our ordered Hebrew and English Hemshech folders are a ready test set.
+- **Speaker 73 gaps the crosswalk can fill:** work for 114 of the 118 recordings that lack it, section for all 17 that lack it, and 128 of the 131 `transcript_priority` rows (`data/crosswalk/summary.json`).
+
 ## Cleanup ideas (for the owner's Drive; not done here)
 
 - Name the 97 + 11 date-named recordings in the two "not yet organized" folders by shiur and perek.

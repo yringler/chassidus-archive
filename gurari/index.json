@@ -12,7 +12,8 @@
     "originals": "not in R2; drive_url per catalog row",
     "sync": "../drive-sync (python3 drive-sync/scripts/sync.py --project gurari)",
     "stable_key": "drive_id (shard key: key = int(sha1(drive_id)[:10], 16))",
-    "data_format": "large tables are JSONL shards + manifest.json (drive-sync/scripts/tables.py); full CSV exports in gitignored data/export/"
+    "data_format": "large tables are JSONL shards + manifest.json (drive-sync/scripts/tables.py); full CSV exports in gitignored data/export/",
+    "hm_crosswalk": "262/678 audio files = HM items (tier A 239, B 23; 0 false A/B in shifted controls); Gurari = HM author 73 = unified speaker 73"
   },
   "files": [
     {
@@ -95,6 +96,28 @@
     {
       "path": "scripts/build_catalog.py",
       "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv"
+    },
+    {
+      "path": "docs/hm-crosswalk.md",
+      "about": "Drive <-> chassidus.com (HM author 73) <-> unified crosswalk: method, windows (+3 s 2024-06 HM batch), chance rates, coverage, unified gains"
+    },
+    {
+      "path": "data/crosswalk/hm/manifest.json",
+      "about": "one row per Drive file with a tier A/B HM match (262 rows)",
+      "key": "key = hash_key(drive_id)"
+    },
+    {
+      "path": "data/crosswalk/series/manifest.json",
+      "about": "Drive folder x HM sequence group coverage (108 rows)",
+      "key": "key = hash_key(folder_path|group)"
+    },
+    {
+      "path": "data/crosswalk/summary.json",
+      "about": "crosswalk counts, chance-rate runs, unified gains"
+    },
+    {
+      "path": "scripts/hm_crosswalk.py",
+      "about": "builds data/crosswalk/ (stdlib; --check)"
     }
   ]
 }
