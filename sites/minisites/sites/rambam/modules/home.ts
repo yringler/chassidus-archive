@@ -1,0 +1,87 @@
+/**
+ * rambam's home: the language choice (remembered: it is the framework's language chip, saved
+ * per site), today's chapters (the framework's today shell over this site's /day/:cal/ pages),
+ * "continue listening", the fourteen book tiles with a progress bar each, the two complete
+ * cycles, the teachers and the shelves.
+ * params: { shelves?: [{href, label:{he,en}, where?: expr}] }
+ */
+import type { Bilingual } from '@tlt/data/types';
+import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { num } from '../../../framework/shared/format';
+import { bySpeaker } from '../../../framework/modules/util';
+import { bookHref, bookName, numeral, rambam, t, T, type Book, type Rambam } from './lib';
+
+/** Chapters with at least one class in a language, and the teacher who covers most of them. */
+export function cycleFor(ctx: SiteCtx, R: Rambam, l: 'en' | 'yi'): { n: number; best: number | null; bestN: number } {
+  const per = new Map<number, number>();
+  let n = 0;
+  for (const c of R.chaps) {
+    const rs = c.rows.filter((r) => r.l === l);
+    if (rs.length) n++;
+    for (const sp of new Set(rs.map((r) => r.speaker_id))) if (sp !== null) per.set(sp, (per.get(sp) ?? 0) + 1);
+  }
+  const top = [...per.entries()].sort((a, b) => b[1] - a[1])[0];
+  return { n, best: top?.[0] ?? null, bestN: top?.[1] ?? 0 };
+}
+
+function progress(ctx: SiteCtx, name: string, ids: string[]): string {
+  const url = ctx.shard(name, ids);
+  return `<div data-ms-course><div class="ms-progress rb-progress" data-ms-ids="${esc(url)}"><progress max="${ids.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(ids.length)} <span class="ms-vh">${t('classesHeard')}</span></span></div></div>`;
+}
+
+function tile(ctx: SiteCtx, b: Book): string {
+  const nCh = b.hals.reduce((s, h) => s + h.chaps.length, 0);
+  return `<li class="rb-tile" data-book="${b.n}"><a href="${esc(bookHref(ctx, b))}"><span class="rb-tile-n">${numeral(b.n)}</span><span class="rb-tile-t">${bookName(b)}</span>`
+    + `<span class="rb-tile-m"><span><b>${num(b.hals.length)}</b> ${t('halachos')}</span><span><b>${num(nCh)}</b> ${t('chapters')}</span><span><b>${num(b.rows.length)}</b> ${t('classes')}</span></span></a>`
+    + progress(ctx, `book-${b.key}`, b.rows.map((r) => r.id)) + '</li>';
+}
+
+const home: ModuleDef = {
+  name: 'site:home',
+  pages(route, ctx) {
+    return [{ path: route.path, vars: {}, title: route.title ?? ctx.site.name }];
+  },
+  render(_page, route, ctx) {
+    const R = rambam(ctx);
+    const out: string[] = [];
+    const total = R.chaps.length;
+    out.push(`<header class="ms-hero rb-hero"><p class="rb-kicker">${bi2('Mishneh Torah', 'משנה תורה')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>`
+      + `<dl class="rb-figs rb-figs-hero"><div><dt>${bi2('books', 'ספרים')}</dt><dd>${num(R.books.length)}</dd></div><div><dt>${t('halachos')}</dt><dd>${num(R.hals.filter((h) => h.chaps.length).length)}</dd></div><div><dt>${t('chapters')}</dt><dd>${num(total)}</dd></div><div><dt>${t('classes')}</dt><dd>${num(ctx.rows.length)}</dd></div></dl></header>`);
+    // Language first: the framework's language chip, remembered per site.
+    const en = cycleFor(ctx, R, 'en');
+    const yi = cycleFor(ctx, R, 'yi');
+    const cyc = (l: 'en' | 'yi', c: ReturnType<typeof cycleFor>, label: keyof typeof T) => {
+      const who = c.best !== null ? `<span class="rb-cyc-who">${ctx.speakerHtml(c.best)} · ${num(c.bestN)}</span>` : '';
+      return `<button type="button" class="ms-chip rb-lang" data-v="${l}" aria-pressed="false"><span class="rb-lang-l">${ctx.t(l)}</span><span class="rb-cyc"><b>${num(c.n)}</b> ${t('chapters')}</span>${who}<span class="ms-vh"> ${t(label)}</span></button>`;
+    };
+    out.push(`<section class="rb-choose"><h2>${t('langChoice')}</h2><div class="ms-chips rb-langs" role="group" data-ms-chips="l">${cyc('en', en, 'englishCycle')}${cyc('yi', yi, 'yiddishCycle')}<button type="button" class="ms-chip rb-lang rb-lang-all" data-v="" aria-pressed="true">${ctx.t('all')}</button></div></section>`);
+    out.push(`<section class="rb-today"><h2>${t('todayTitle')}</h2><div class="ms-today" data-ms-today="${esc(`${ctx.base}/_/data/today.json`)}"><p class="ms-today-wait">${ctx.t('loadingToday')}</p><p><a class="ms-btn" href="${esc(`${ctx.base}/today`)}">${ctx.t('openToday')}</a></p></div></section>`);
+    out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
+    out.push(`<section class="rb-booksec"><h2>${t('books')}</h2><ol class="rb-tiles">${R.books.map((b) => tile(ctx, b)).join('')}</ol></section>`);
+    // Teachers, with chapters covered.
+    const per = new Map<number, Set<string>>();
+    for (const c of R.chaps) for (const r of c.rows) if (r.speaker_id !== null) per.set(r.speaker_id, (per.get(r.speaker_id) ?? new Set()).add(c.sid));
+    const top = bySpeaker(ctx.rows).filter(([id]) => id !== null && (per.get(id)?.size ?? 0) > 0);
+    const tl = top.map(([id, rs]) => {
+      const href = `${ctx.base}/teachers/${id}/`;
+      const l = rs[0]?.l;
+      return `<li><a href="${esc(href)}"><span class="ms-person-n">${ctx.speakerHtml(id)}</span> <span class="rb-tl">${l ? ctx.t(l) : ''}</span> <span class="rb-tn"><b>${num(per.get(id as number)?.size ?? 0)}</b> / ${num(total)}</span></a></li>`;
+    });
+    out.push(`<section class="rb-teachers"><h2>${t('teachers')} <a class="ms-more" href="${esc(`${ctx.base}/teachers/`)}">${ctx.t('all')} →</a></h2><ul class="rb-tlist">${tl.join('')}</ul></section>`);
+    const shelves = (Array.isArray(route.params?.['shelves']) ? route.params['shelves'] : []) as { href: string; label: Bilingual; where?: unknown }[];
+    if (shelves.length) {
+      const li = shelves.map((s) => {
+        const rows = ctx.filter(ctx.rows, s.where);
+        return `<li><a class="ms-door" href="${esc(ctx.base + s.href)}"><span class="ms-door-t">${ctx.b(s.label)}</span>${s.where !== undefined ? `<span class="ms-door-n">${ctx.statsHtml(rows)}</span>` : ''}</a></li>`;
+      });
+      out.push(`<nav class="ms-doors rb-doors"><ul>${li.join('')}</ul></nav>`);
+    }
+    return out.join('');
+  },
+};
+
+function bi2(en: string, he: string): string {
+  return `<span class="ui-en">${esc(en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(he)}</span>`;
+}
+
+export default home;

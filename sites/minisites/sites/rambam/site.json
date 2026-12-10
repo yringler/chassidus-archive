@@ -1,0 +1,319 @@
+{
+ "slug": "rambam",
+ "name": {
+  "he": "רמב״ם",
+  "en": "Rambam"
+ },
+ "tagline": {
+  "he": "משנה תורה פרק אחר פרק: ארבעה עשר ספרים, ושיעור על כל פרק באנגלית ובאידיש",
+  "en": "The Mishneh Torah chapter by chapter: fourteen books, a class on every chapter"
+ },
+ "group": "daily",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "rtl",
+ "wa": {
+  "theme": "shoelace",
+  "palette": "shoelace",
+  "brand": "red",
+  "scheme": "light"
+ },
+ "brand_key": "#8c1c2c",
+ "fonts": [
+  "david-libre",
+  "assistant"
+ ],
+ "select": {
+  "any": [
+   {
+    "has": [
+     "work",
+     "work:rambam"
+    ]
+   },
+   {
+    "has": [
+     "work",
+     "work:hadranim"
+    ]
+   }
+  ]
+ },
+ "featured": null,
+ "today": "/day/:cal/",
+ "routes": [
+  {
+   "path": "/",
+   "module": "site:home",
+   "params": {
+    "shelves": [
+     {
+      "href": "/sefer-hamitzvos/",
+      "label": {
+       "he": "ספר המצוות",
+       "en": "Sefer HaMitzvos"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:sefer_hamitzvos"
+       ]
+      }
+     },
+     {
+      "href": "/hadranim/",
+      "label": {
+       "he": "הדרנים על הרמב״ם",
+       "en": "Hadranim on the Rambam"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:hadranim"
+       ]
+      }
+     },
+     {
+      "href": "/more/",
+      "label": {
+       "he": "עוד על הרמב״ם",
+       "en": "More on the Rambam"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "work",
+          "work:rambam"
+         ]
+        },
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:sefer_hamitzvos"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "section",
+           "sec:rambam/*"
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/day/:cal/",
+   "module": "today",
+   "params": {
+    "cards": [
+     {
+      "key": "rambam3",
+      "title": {
+       "he": "שלושה פרקים ליום",
+       "en": "Three chapters a day"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "work",
+          "work:rambam"
+         ]
+        },
+        {
+         "speaker": [
+          214,
+          99
+         ]
+        }
+       ]
+      },
+      "match": "learning:rambam3",
+      "langs": [
+       "en",
+       "yi"
+      ],
+      "color": "#8c1c2c"
+     },
+     {
+      "key": "rambam1",
+      "title": {
+       "he": "פרק אחד ליום",
+       "en": "One chapter a day"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "work",
+          "work:rambam"
+         ]
+        },
+        {
+         "speaker": [
+          214,
+          99
+         ]
+        }
+       ]
+      },
+      "match": "learning:rambam1",
+      "langs": [
+       "en",
+       "yi"
+      ],
+      "color": "#2b78b8"
+     }
+    ]
+   },
+   "title": {
+    "he": "הרמב״ם של היום",
+    "en": "Today's Rambam"
+   }
+  },
+  {
+   "path": "/:book/",
+   "module": "site:book"
+  },
+  {
+   "path": "/:book/:hal/",
+   "module": "site:halachos"
+  },
+  {
+   "path": "/:book/:hal/:n/",
+   "module": "site:chapter"
+  },
+  {
+   "path": "/sefer-hamitzvos/",
+   "module": "site:mitzvos",
+   "params": {
+    "page_size": 75
+   },
+   "title": {
+    "he": "ספר המצוות",
+    "en": "Sefer HaMitzvos"
+   },
+   "nav": {
+    "he": "ספר המצוות",
+    "en": "Sefer HaMitzvos"
+   }
+  },
+  {
+   "path": "/teachers/",
+   "module": "site:teachers",
+   "title": {
+    "he": "מגידי שיעור",
+    "en": "Teachers"
+   },
+   "nav": {
+    "he": "מגידי שיעור",
+    "en": "Teachers"
+   }
+  },
+  {
+   "path": "/teachers/:speaker/",
+   "module": "site:teacher",
+   "params": {
+    "page_size": 75
+   }
+  },
+  {
+   "path": "/hadranim/",
+   "module": "shelf",
+   "params": {
+    "where": {
+     "has": [
+      "work",
+      "work:hadranim"
+     ]
+    },
+    "sort": "year",
+    "chips": [
+     "l"
+    ],
+    "page_size": 75,
+    "text_filter": true
+   },
+   "title": {
+    "he": "הדרנים על הרמב״ם",
+    "en": "Hadranim on the Rambam"
+   },
+   "nav": {
+    "he": "הדרנים",
+    "en": "Hadranim"
+   }
+  },
+  {
+   "path": "/more/",
+   "module": "shelf",
+   "params": {
+    "where": {
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:rambam"
+       ]
+      },
+      {
+       "not": {
+        "has": [
+         "work",
+         "work:sefer_hamitzvos"
+        ]
+       }
+      },
+      {
+       "not": {
+        "has": [
+         "section",
+         "sec:rambam/*"
+        ]
+       }
+      }
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "l",
+     "sp"
+    ],
+    "page_size": 75,
+    "text_filter": true
+   },
+   "title": {
+    "he": "עוד על הרמב״ם",
+    "en": "More on the Rambam"
+   },
+   "nav": {
+    "he": "עוד",
+    "en": "More"
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "params": {
+    "file": "about"
+   },
+   "title": {
+    "he": "אודות",
+    "en": "About"
+   },
+   "nav": {
+    "he": "אודות",
+    "en": "About"
+   }
+  }
+ ]
+}
