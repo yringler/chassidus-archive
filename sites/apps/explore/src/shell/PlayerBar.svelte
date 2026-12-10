@@ -19,13 +19,30 @@
   const show = $derived(player.now !== null || queue.items.length > 0);
   const title = $derived(player.now?.title ?? queue.current?.title ?? '');
 
+  // The bar's height as `--xp-player-h` on :root (0 when hidden), so floating controls clear it.
+  let bar = $state<HTMLElement | null>(null);
+  $effect(() => {
+    const root = document.documentElement.style;
+    if (!bar) {
+      root.setProperty('--xp-player-h', '0px');
+      return;
+    }
+    const el = bar;
+    const ro = new ResizeObserver(() => root.setProperty('--xp-player-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.setProperty('--xp-player-h', '0px');
+    };
+  });
+
   function onSeek(e: Event) {
     player.seek(Number((e.currentTarget as HTMLInputElement).value));
   }
 </script>
 
 {#if show}
-  <div class="xp-bar" data-state={player.state}>
+  <div class="xp-bar" data-state={player.state} bind:this={bar}>
     <div class="tlt-p" role="group" aria-label={tr('Player', 'נגן')}>
       <button class="tlt-p-prev" onclick={() => player.prev()} aria-label={tr('Previous', 'הקודם')} disabled={!queue.hasPrev && !player.now}>
         <Icon name="previous" />

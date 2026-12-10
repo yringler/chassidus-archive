@@ -6,13 +6,13 @@
 -->
 <svelte:options css="injected" />
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { FacetGroup, FacetValue, Filter } from '@tlt/data-client';
   import type { ViewProps } from '../../lib/view';
   import type { QueryResult, Sort } from '../../lib/engine-protocol';
   import { data } from '../../lib/data.svelte';
   import { engine } from '../../lib/engine.svelte';
-  import { router } from '../../lib/router.svelte';
+  import { applyPatch, href as hrefOf, router, type QueryPatch } from '../../lib/router.svelte';
   import { readBrowse, slugMap } from '../../lib/browse';
   import { player } from '../../lib/player.svelte';
   import { labelOf, nameOf, pick, tr, ui } from '../../lib/i18n.svelte';
@@ -71,6 +71,8 @@
     engine.query({ ...q, limit: all ? 1e7 : PAGE, counts: countGroups }).then(
       (r) => {
         if (stale) return;
+        // The page height changes with the results: the scroll that follows is not the reader's.
+        quietly();
         res = r;
         snap = now;
         pages = new Map([[0, r.rows]]);
@@ -109,6 +111,12 @@
 
   // ---- changing the URL -------------------------------------------------------------------
 
+  /** True when subject `i` lies under subject `v`. */
+  function under(i: number, v: FacetValue): boolean {
+    const subjects = data.subjects ?? [];
+    for (let p = subjects[i]?.parent ?? null; p !== null; p = subjects[p]?.parent ?? null) if (p === v) return true;
+    return false;
+  }
   function toggle(g: FacetGroup, v: FacetValue) {
     const subjects = data.subjects ?? [];
     const key = keyOf(g);
@@ -118,13 +126,34 @@
     const patch: Record<string, string[]> = { [key]: on ? cur.filter((x) => x !== tok) : [...cur, tok] };
     if (on && g === 'work') {
       // Dropping a work drops its sections.
-      const under = (i: number): boolean => {
-        for (let p = subjects[i]?.parent ?? null; p !== null; p = subjects[p]?.parent ?? null) if (p === v) return true;
-        return false;
-      };
-      patch['section'] = (bs.filter.section ?? []).filter((s) => !under(s as number)).map((s) => tokenOf('section', s, subjects));
+      patch['section'] = (bs.filter.section ?? []).filter((s) => !under(s as number, v)).map((s) => tokenOf('section', s, subjects));
     }
     router.updateQuery(patch, { replace: false });
+  }
+  /**
+   * Shows one group of the grouped list: its value becomes the only one of its facet (`null`
+   * clears the facet: "All groups"). A work keeps only the sections under it.
+   */
+  function groupPatch(g: FacetGroup, v: FacetValue | null): QueryPatch {
+    const subjects = data.subjects ?? [];
+    const patch: QueryPatch = { [keyOf(g)]: v === null ? null : [tokenOf(g, v, subjects)] };
+    if (g === 'work') patch['section'] = v === null ? null : (bs.filter.section ?? []).filter((s) => under(s as number, v)).map((s) => tokenOf('section', s, subjects));
+    return patch;
+  }
+  /** The address of one group's rows (an outline entry is a real link: new tab, copy). */
+  const groupHref = (g: FacetGroup, v: FacetValue) => hrefOf('/browse', applyPatch(new URLSearchParams(route.query), groupPatch(g, v)));
+  function pickGroup(g: FacetGroup, v: FacetValue | null) {
+    quietly();
+    router.updateQuery(groupPatch(g, v), { replace: false });
+    // Land at the start of the results when the pick was made further down.
+    const r = resEl?.getBoundingClientRect();
+    if (r && r.top < over()) window.scrollTo({ top: window.scrollY + r.top - over() });
+  }
+  /** A plain click on a group link picks it in place (quiet scroll); others go to the browser. */
+  function onEntry(e: MouseEvent, g: FacetGroup, v: FacetValue) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    pickGroup(g, v);
   }
   const setYears = (r: [number, number] | null) => router.updateQuery({ years: r ? `${r[0]}-${r[1]}` : null }, { replace: false });
   function clearAll() {
@@ -178,63 +207,135 @@
 
   // ---- the list: grouping and windowing ---------------------------------------------------
 
+  // Grouped, the list becomes an outline of the groups (owner decisions #10–13, the archive's
+  // outline rule): one entry per group with its count, which shows only that group's rows. Small
+  // groups (under SMALL rows) and rows no filter can select are listed below it under headings;
+  // when those come to more than INLINE rows, the small groups join the outline (in their own
+  // section) and the unselectable rows are paged, PAGE_ROWS a page.
   type Head = { h: string; n: number; g: FacetGroup | null; v: FacetValue | null };
   type Item = number | Head;
-  const workDepth = $derived.by(() => {
-    const m = new Map<number, number>();
-    for (const s of data.subjects ?? [])
-      if (s.facet === 'work') {
-        let d = 0;
-        for (let p = s.parent; p !== null; p = data.subjects![p]!.parent) d++;
-        m.set(s.i, d);
-      }
-    return m;
-  });
-  function keyFor(o: number, by: Grouping): string | number | null {
-    const ix = data.index!;
-    if (by === 'speaker') return ix.sp[o] ?? null;
-    if (by === 'series') return ix.se[o] ?? null;
-    let best: number | null = null;
-    for (const s of ix.f[o] ?? []) {
-      const d = workDepth.get(s);
-      if (d !== undefined && (best === null || d > workDepth.get(best)!)) best = s;
-    }
-    return best;
+  type Group = Head & { rows: number[]; sub: string };
+  const SMALL = 10;
+  const INLINE = 400;
+  const PAGE_ROWS = 200;
+  const groupFacet = (by: Grouping): FacetGroup => (by === 'speaker' ? 'sp' : by === 'series' ? 'se' : 'work');
+  function noneLabel(by: Grouping, narrower: boolean): string {
+    if (by === 'speaker') return tr('No speaker', 'ללא מגיד שיעור');
+    if (by === 'series') return tr('No series', 'ללא סדרה');
+    return narrower ? tr('No narrower work', 'ללא חלק מסוים') : tr('No work', 'ללא ספר');
   }
-  function headLabel(by: Grouping, k: string | number | null): Head {
-    if (k === null)
-      return {
-        h: by === 'speaker' ? tr('No speaker', 'ללא מגיד שיעור') : by === 'work' ? tr('No work', 'ללא ספר') : tr('No series', 'ללא סדרה'),
-        n: 0,
-        g: null,
-        v: null,
-      };
-    const g: FacetGroup = by === 'speaker' ? 'sp' : by === 'series' ? 'se' : 'work';
-    return { h: describe(g, k).label, n: 0, g, v: k };
-  }
-  /** The grouped list (every row, with a heading per group), or null when not grouped. */
-  const grouped = $derived.by((): Item[] | null => {
-    const rows = res?.rows ?? [];
+  /**
+   * The groups of the result, largest first, the unselectable one last. Works group one level
+   * down: the top-level works, or the works directly under the chosen ones (a row is in every
+   * such work it carries, so each count is exactly what that work's filter returns).
+   */
+  const groups = $derived.by((): Group[] | null => {
     const by = shown.local.group;
-    if (!by || !data.index) return null;
+    const ix = data.index;
+    const subjects = data.subjects;
+    if (!by || !ix || !subjects || !res) return null;
     void ui.lang;
-    const m = new Map<string | number | null, number[]>();
-    for (const o of rows) {
-      const k = keyFor(o, by);
-      (m.get(k) ?? m.set(k, []).get(k)!).push(o);
+    const g = groupFacet(by);
+    const within = new Set<FacetValue>(by === 'work' ? (shown.bs.filter.work ?? []) : []);
+    const m = new Map<FacetValue | null, number[]>();
+    const add = (k: FacetValue | null, o: number) => {
+      const l = m.get(k);
+      if (l) l.push(o);
+      else m.set(k, [o]);
+    };
+    for (const o of res.rows) {
+      if (by === 'work') {
+        let any = false;
+        for (const s of ix.f[o] ?? []) {
+          const subj = subjects[s];
+          if (subj?.facet !== 'work') continue;
+          const p = subj.parent;
+          const level = within.size ? p !== null && within.has(p) : p === null || subjects[p]?.facet !== 'work';
+          if (level) {
+            add(s, o);
+            any = true;
+          }
+        }
+        if (!any) add(null, o);
+      } else add((by === 'speaker' ? ix.sp[o] : ix.se[o]) ?? null, o);
     }
-    const out: Item[] = [];
-    const keys = [...m.keys()].sort((a, b) => (a === null ? 1 : b === null ? -1 : m.get(b)!.length - m.get(a)!.length));
-    for (const k of keys) {
-      const l = m.get(k)!;
-      out.push({ ...headLabel(by, k), n: l.length }, ...l);
+    const out: Group[] = [];
+    for (const [k, rows] of m) {
+      if (k === null) out.push({ h: noneLabel(by, within.size > 0), n: rows.length, g: null, v: null, rows, sub: '' });
+      else {
+        const sub = by === 'series' ? nameOf(data.speaker(data.seriesOf(String(k))?.speaker_id)) || tr('No speaker', 'ללא מגיד שיעור') : '';
+        out.push({ h: describe(g, k).label, n: rows.length, g, v: k, rows, sub });
+      }
     }
-    return out;
+    return out.sort((a, b) => (a.v === null ? 1 : b.v === null ? -1 : b.n - a.n));
   });
-
-  /** The group headings with their place in the list: the "Jump to group" menu and the sticky heading. */
-  const heads = $derived(grouped ? grouped.flatMap((it, at) => (typeof it === 'number' ? [] : [{ ...it, at }])) : []);
-  const jump = (at: number) => window.scrollTo({ top: top + at * H });
+  const headOf = (x: Group): Head => ({ h: x.h, n: x.n, g: x.g, v: x.v });
+  /** Page of the unselectable rows when they are paged (back to the first when the rows change). */
+  let restPage = $state(0);
+  const pageKey = $derived(snap ? JSON.stringify([snap.filter, snap.bs.text, snap.bs.copies, snap.local.group]) : '');
+  $effect(() => {
+    void pageKey;
+    restPage = 0;
+  });
+  const layout = $derived.by(() => {
+    const gs = groups;
+    if (!gs) return null;
+    // One group (say, one speaker chosen while grouping by speaker): its rows, as before.
+    if (gs.length <= 1) return { outline: [] as Group[], smaller: [] as Group[], items: gs.flatMap((x): Item[] => [headOf(x), ...x.rows]), rest: null, pages: 0 };
+    const outline = gs.filter((x) => x.v !== null && x.n >= SMALL);
+    const small = gs.filter((x) => x.v !== null && x.n < SMALL);
+    const rest = gs.find((x) => x.v === null) ?? null;
+    const inline = small.reduce((s, x) => s + x.n, 0) + (rest?.n ?? 0);
+    if (inline <= INLINE) return { outline, smaller: [] as Group[], items: [...small, ...(rest ? [rest] : [])].flatMap((x): Item[] => [headOf(x), ...x.rows]), rest: null, pages: 0 };
+    const pages = rest && rest.n > INLINE ? Math.ceil(rest.n / PAGE_ROWS) : 0;
+    const p = Math.min(restPage, Math.max(0, pages - 1));
+    const rows = rest ? (pages ? rest.rows.slice(p * PAGE_ROWS, (p + 1) * PAGE_ROWS) : rest.rows) : [];
+    return { outline, smaller: small, items: rest ? [headOf(rest), ...rows] : [], rest, pages };
+  });
+  /** Groups under subheadings: series by speaker (largest first), the others in one list. */
+  function bySub(xs: readonly Group[]): [string, Group[], number][] {
+    const m = new Map<string, Group[]>();
+    for (const x of xs) (m.get(x.sub) ?? m.set(x.sub, []).get(x.sub)!).push(x);
+    return [...m].map(([k, l]): [string, Group[], number] => [k, l, l.reduce((s, x) => s + x.n, 0)]).sort((a, b) => b[2] - a[2]);
+  }
+  const outlineBy = $derived(bySub(layout?.outline ?? []));
+  const smallerBy = $derived(bySub(layout?.smaller ?? []));
+  const items = $derived(layout ? layout.items : null);
+  /** The "Group:" menu: every group that a filter can select, and the one chosen now. */
+  const pickable = $derived(groups && groups.length > 1 ? groups.filter((x) => x.v !== null) : []);
+  const picked = $derived.by((): Head | null => {
+    const by = shown.local.group;
+    if (!by) return null;
+    const g = groupFacet(by);
+    const cur = shown.bs.filter[g];
+    if (cur?.length !== 1) return null;
+    void ui.lang;
+    return { h: describe(g, cur[0]!).label, n: res?.total ?? 0, g, v: cur[0]! };
+  });
+  const pickOpts = $derived<(Head & { sub?: string })[]>([...(picked && !pickable.some((x) => x.v === picked.v) ? [picked] : []), ...pickable]);
+  /** The menu's options by speaker when grouping by series (labels repeat across speakers). */
+  const pickBy = $derived.by(() => {
+    const m = new Map<string, number[]>();
+    pickOpts.forEach((x, i) => {
+      const k = x.sub ?? '';
+      (m.get(k) ?? m.set(k, []).get(k)!).push(i);
+    });
+    return [...m];
+  });
+  function onPick(e: Event) {
+    const by = shown.local.group;
+    if (!by) return;
+    const i = (e.currentTarget as HTMLSelectElement).value;
+    pickGroup(groupFacet(by), i === '' ? null : (pickOpts[Number(i)]?.v ?? null));
+  }
+  let pagerEl = $state<HTMLElement | null>(null);
+  function toPage(p: number) {
+    restPage = p;
+    quietly();
+    // Back to the top pager (it names the page), wherever the click was.
+    const r = pagerEl?.getBoundingClientRect();
+    if (r && r.top < over()) window.scrollTo({ top: window.scrollY + r.top - over() });
+  }
 
   // Breadcrumb: Browse, and under one work its parents (each opens Browse on that work).
   $effect(() => {
@@ -260,18 +361,19 @@
   // Measured on scroll and resize only (a stale offset is covered by the overscan), so a
   // filter change forces no layout of its own.
   $effect(() => {
+    void layout;
     if (listEl) tick().then(measure);
   });
-  const length = $derived(grouped ? grouped.length : (res?.total ?? 0));
+  const length = $derived(items ? items.length : (res?.total ?? 0));
   const first = $derived(Math.max(0, Math.floor((scrollY - top) / H) - 4));
   const last = $derived(Math.min(length, Math.ceil((scrollY - top + vh) / H) + 4));
   const visible = $derived.by(() => {
     const out: { it: Item | null; at: number }[] = [];
-    for (let at = first; at < last; at++) out.push({ it: grouped ? grouped[at]! : (rowAt(at) ?? null), at });
+    for (let at = first; at < last; at++) out.push({ it: items ? items[at]! : (rowAt(at) ?? null), at });
     return out;
   });
   $effect(() => {
-    if (grouped) return;
+    if (items) return;
     for (let p = Math.floor(first / PAGE); p * PAGE < last; p++) need(p);
   });
 
@@ -283,9 +385,209 @@
   // ---- phone: the rail as a drawer --------------------------------------------------------
   let railOpen = $state(false);
   let closeBtn = $state<HTMLButtonElement | null>(null);
+  /** What opened the drawer (the Filters button or the floating button, which is redrawn when the drawer closes): focus returns there. */
+  let railOpener: HTMLElement | 'fab' | null = null;
   $effect(() => {
     if (railOpen) closeBtn?.focus();
   });
+  function openRail(from: HTMLElement | 'fab' | null) {
+    railOpener = from;
+    fabOpen = false;
+    railOpen = true;
+  }
+  function closeRail() {
+    railOpen = false;
+    const back = railOpener;
+    railOpener = null;
+    if (back) tick().then(() => (back === 'fab' ? fabBtn : back)?.focus({ preventScroll: true }));
+  }
+
+  // ---- the dock: search, chips and Top reachable from anywhere in a long list ----------------
+  // Roomy screens pin it under the header once its slot scrolls away; compact ones bring it
+  // back on a scroll up and add a floating button (Filters, Search, Back to top). The slot keeps
+  // the dock's height, so pinning never moves the list.
+  type Dock = 'off' | 'in' | 'out';
+  let dock = $state<Dock>('off');
+  /** in ↔ out animates; leaving or entering `off` does not. */
+  let anim = $state(false);
+  function setDock(d: Dock) {
+    if (d === dock) return;
+    anim = dock !== 'off' && d !== 'off';
+    dock = d;
+  }
+  let roomy = $state(false);
+  /** The slot is partly under the header (roomy pins then) / wholly gone (compact). */
+  let touching = $state(false);
+  let gone = $state(false);
+  let headH = $state(0);
+  /** What the header and the pinned dock cover at the top of the screen. */
+  const over = () => headH + (dock === 'in' ? dockH : 0);
+  let slotH = $state(0);
+  /** The search row's height at the top (off), and a hidden copy of the chips that gives their height there while the dock is pinned. */
+  let topH = $state(0);
+  let topEl = $state<HTMLElement | null>(null);
+  let measureEl = $state<HTMLElement | null>(null);
+  let dockH = $state(0);
+  let slotEl = $state<HTMLElement | null>(null);
+  let dockEl = $state<HTMLElement | null>(null);
+  let qEl = $state<HTMLInputElement | null>(null);
+  let resEl = $state<HTMLElement | null>(null);
+  let fabEl = $state<HTMLElement | null>(null);
+  let fabBtn = $state<HTMLButtonElement | null>(null);
+  let fabMenu = $state<HTMLElement | null>(null);
+  let fabOpen = $state(false);
+  let hovered = false;
+  let composing = false;
+
+  function settle() {
+    if (roomy) setDock(touching ? 'in' : 'off');
+    // Pinned, it stays until the slot is wholly in view again (else it drops into place with a jump).
+    else if (!gone) {
+      if (!(dock === 'in' && touching)) setDock('off');
+    } else if (dock === 'off') setDock('out');
+  }
+  $effect(() => {
+    const mq = matchMedia('(min-width: 52.01rem) and (min-height: 40rem)');
+    const set = () => {
+      roomy = mq.matches;
+      settle();
+    };
+    untrack(set);
+    mq.addEventListener('change', set);
+    return () => mq.removeEventListener('change', set);
+  });
+  $effect(() => {
+    const h = document.querySelector<HTMLElement>('.xp-head');
+    if (!h) return;
+    const ro = new ResizeObserver(() => (headH = h.offsetHeight));
+    ro.observe(h);
+    return () => ro.disconnect();
+  });
+  $effect(() => {
+    if (!slotEl) return;
+    const io = new IntersectionObserver(
+      (es) => {
+        const e = es.at(-1);
+        if (!e) return;
+        const above = e.boundingClientRect.top < (e.rootBounds?.top ?? headH) + 0.5;
+        touching = above && e.intersectionRatio < 1;
+        gone = above && !e.isIntersecting;
+        settle();
+      },
+      { rootMargin: `-${headH}px 0px 0px 0px`, threshold: [0, 1] },
+    );
+    io.observe(slotEl);
+    return () => io.disconnect();
+  });
+  $effect(() => {
+    if (!dockEl) return;
+    const el = dockEl;
+    const ro = new ResizeObserver(() => {
+      const h = el.offsetHeight;
+      if (el.dataset['dock'] === 'off') {
+        slotH = h;
+        if (topEl) topH = topEl.offsetHeight;
+      } else dockH = h;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+  // Chips that change while the dock is pinned (a rail click, a pick, Clear all) change the
+  // slot's height at once, not when the dock next drops into place.
+  $effect(() => {
+    if (dock === 'off' || !topH) return;
+    const el = measureEl;
+    const t = topH;
+    if (!el) {
+      slotH = t;
+      return;
+    }
+    const ro = new ResizeObserver(() => (slotH = t + el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+
+  // Scroll direction (compact): movement adds up per direction and resets when it turns.
+  // Programmatic scrolls (Top, a pick, a filter change that resizes the page) are "quiet".
+  let quiet = false;
+  let quietTimer: ReturnType<typeof setTimeout> | undefined;
+  let lastY = 0;
+  let acc = 0;
+  let accDir = 0;
+  let raf = 0;
+  function unquiet() {
+    quiet = false;
+    clearTimeout(quietTimer);
+    lastY = window.scrollY;
+    acc = 0;
+  }
+  function quietly() {
+    quiet = true;
+    acc = 0;
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(unquiet, 500);
+  }
+  const holding = () => railOpen || hovered || composing || !!dockEl?.contains(document.activeElement);
+  function sample() {
+    raf = 0;
+    const y = window.scrollY;
+    if (y < 0 || y > document.documentElement.scrollHeight - window.innerHeight) return;
+    const d = y - lastY;
+    lastY = y;
+    if (quiet || roomy || !d) return;
+    const dir = Math.sign(d);
+    if (dir !== accDir) {
+      accDir = dir;
+      acc = 0;
+    }
+    acc += Math.abs(d);
+    if (dir < 0 && acc >= 48 && gone && dock !== 'in') setDock('in');
+    else if (dir > 0 && acc >= 32 && gone && dock === 'in' && !holding()) setDock('out');
+  }
+  function onScroll() {
+    measure();
+    if (quiet) {
+      clearTimeout(quietTimer);
+      quietTimer = setTimeout(unquiet, 500);
+    }
+    if (!raf) raf = requestAnimationFrame(sample);
+  }
+  $effect(() => () => {
+    cancelAnimationFrame(raf);
+    clearTimeout(quietTimer);
+  });
+
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function toTop() {
+    fabOpen = false;
+    quietly();
+    window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+    qEl?.focus({ preventScroll: true });
+  }
+  function fabSearch() {
+    fabOpen = false;
+    setDock('in');
+    qEl?.focus({ preventScroll: true });
+  }
+  const fabShown = $derived(!roomy && gone && !railOpen);
+  $effect(() => {
+    if (!fabShown) fabOpen = false;
+  });
+  function toggleFab() {
+    fabOpen = !fabOpen;
+    if (fabOpen) tick().then(() => fabMenu?.querySelector('button')?.focus());
+  }
+  function onKey(e: KeyboardEvent) {
+    if (e.key !== 'Escape') return;
+    if (railOpen) closeRail();
+    else if (fabOpen) {
+      fabOpen = false;
+      fabBtn?.focus();
+    }
+  }
+  function onDown(e: PointerEvent) {
+    if (fabOpen && fabEl && !fabEl.contains(e.target as Node)) fabOpen = false;
+  }
 
   const SORTS: [Sort, string, string][] = [
     ['relevance', 'Best match', 'התאמה'],
@@ -297,45 +599,97 @@
   const nFilters = $derived(chips.length + (shown.local.years ? 1 : 0));
 </script>
 
-<svelte:window onscroll={measure} onresize={measure} onkeydown={(e) => railOpen && e.key === 'Escape' && (railOpen = false)} />
+{#snippet chipList()}
+  <ul class="bx-chips" aria-label={tr('Active filters', 'מסננים פעילים')}>
+    {#each chips as c (c.g + ':' + c.v)}
+      <li>
+        <button class="bx-chip" onclick={() => unchip(c)} aria-label={tr(`Remove ${c.label}`, `הסר ${c.label}`)}>
+          <bdi dir="auto">{c.label}</bdi> <span aria-hidden="true">×</span>
+        </button>
+      </li>
+    {/each}
+    {#if shown.local.years}
+      <li>
+        <button class="bx-chip" onclick={() => setYears(null)} aria-label={tr('Remove the year range', 'הסר טווח שנים')}>
+          <bdi dir="ltr">{shown.local.years[0]}–{shown.local.years[1]}</bdi> <span aria-hidden="true">×</span>
+        </button>
+      </li>
+    {/if}
+    <li><button class="bx-link" onclick={clearAll}>{tr('Clear all', 'נקה הכל')}</button></li>
+  </ul>
+{/snippet}
 
-<div class="bx" data-testid="browse">
+{#snippet pager(p: number, n: number, first: boolean)}
+  <nav class="bx-pager" aria-label={first ? tr('Pages', 'דפים') : tr('Pages (end of the list)', 'דפים (סוף הרשימה)')}>
+    <button class="bx-btn" disabled={p === 0} onclick={() => toPage(p - 1)}>{tr('Previous', 'הקודם')}</button>
+    <span class="bx-q2" data-testid={first ? 'browse-page' : 'browse-page-end'}>{tr(`Page ${p + 1} of ${n}`, `דף ${p + 1} מתוך ${n}`)}</span>
+    <button class="bx-btn" disabled={p >= n - 1} onclick={() => toPage(p + 1)}>{tr('Next', 'הבא')}</button>
+  </nav>
+{/snippet}
+
+{#snippet entry(x: Group, tid: boolean)}
+  {@const g = x.g!}
+  {@const v = x.v!}
+  <li>
+    <a
+      class="bx-entry"
+      href={groupHref(g, v)}
+      onclick={(e) => onEntry(e, g, v)}
+      data-testid={tid ? 'browse-outline-entry' : undefined}
+      data-n={x.n}
+      aria-label={tr(`${x.h}, ${formatCount(x.n, 'en')} recordings`, `${x.h}, ${formatCount(x.n, 'he')} הקלטות`)}
+    >
+      <bdi dir="auto" class="bx-el">{x.h}</bdi><span class="bx-en">{formatCount(x.n, ui.lang)}</span>
+    </a>
+  </li>
+{/snippet}
+
+<svelte:window onscroll={onScroll} onscrollend={() => quiet && unquiet()} onresize={measure} onkeydown={onKey} onpointerdown={onDown} />
+
+<div class="bx" data-testid="browse" style:--bx-dock-h={dock === 'in' ? `${dockH}px` : '0px'}>
   <h1 class="bx-title"><T en="Browse" he="עיון" /></h1>
 
-  <div class="bx-top">
-    <input
-      class="bx-q"
-      type="search"
-      value={bs.text}
-      placeholder={tr('Filter titles', 'סינון כותרות')}
-      aria-label={tr('Filter titles', 'סינון כותרות')}
-      oninput={(e) => router.updateQuery({ q: (e.currentTarget as HTMLInputElement).value || null })}
-      data-testid="browse-q"
-    />
-    <button class="bx-btn bx-filters" onclick={() => (railOpen = true)} aria-expanded={railOpen} aria-controls="bx-rail">
-      <T en="Filters" he="סינון" />{#if nFilters}&nbsp;<span class="bx-badge">{nFilters}</span>{/if}
-    </button>
-  </div>
+  <div class="bx-slot" bind:this={slotEl} style:min-block-size={slotH ? `${slotH}px` : null}>
+    <div
+      class="bx-dock"
+      data-dock={dock}
+      data-anim={anim ? '' : undefined}
+      data-testid="browse-dock"
+      role="search"
+      aria-label={tr('Filter the recordings', 'סינון ההקלטות')}
+      bind:this={dockEl}
+      onfocusin={() => dock === 'out' && setDock('in')}
+      onpointerenter={(e) => (hovered = e.pointerType === 'mouse')}
+      onpointerleave={() => (hovered = false)}
+    >
+      <div class="bx-dock-in">
+        <div class="bx-top" bind:this={topEl}>
+          <input
+            class="bx-q"
+            type="search"
+            value={bs.text}
+            placeholder={tr('Filter titles', 'סינון כותרות')}
+            aria-label={tr('Filter titles', 'סינון כותרות')}
+            oninput={(e) => router.updateQuery({ q: (e.currentTarget as HTMLInputElement).value || null })}
+            oncompositionstart={() => (composing = true)}
+            oncompositionend={() => (composing = false)}
+            bind:this={qEl}
+            data-testid="browse-q"
+          />
+          <button class="bx-btn bx-filters" onclick={(e) => openRail(e.currentTarget)} aria-expanded={railOpen} aria-controls="bx-rail">
+            <T en="Filters" he="סינון" />{#if nFilters}&nbsp;<span class="bx-badge">{nFilters}</span>{/if}
+          </button>
+          <span class="bx-q2 bx-docked bx-count" aria-hidden="true">{formatCount(res?.total ?? 0, ui.lang)}</span>
+          <button class="bx-btn bx-docked bx-up" onclick={toTop} aria-label={tr('Back to top', 'לראש הדף')} title={tr('Back to top', 'לראש הדף')} data-testid="browse-top">↑</button>
+        </div>
 
-  {#if chips.length || shown.local.years}
-    <ul class="bx-chips" aria-label={tr('Active filters', 'מסננים פעילים')}>
-      {#each chips as c (c.g + ':' + c.v)}
-        <li>
-          <button class="bx-chip" onclick={() => unchip(c)} aria-label={tr(`Remove ${c.label}`, `הסר ${c.label}`)}>
-            <bdi dir="auto">{c.label}</bdi> <span aria-hidden="true">×</span>
-          </button>
-        </li>
-      {/each}
-      {#if shown.local.years}
-        <li>
-          <button class="bx-chip" onclick={() => setYears(null)} aria-label={tr('Remove the year range', 'הסר טווח שנים')}>
-            <bdi dir="ltr">{shown.local.years[0]}–{shown.local.years[1]}</bdi> <span aria-hidden="true">×</span>
-          </button>
-        </li>
-      {/if}
-      <li><button class="bx-link" onclick={clearAll}>{tr('Clear all', 'נקה הכל')}</button></li>
-    </ul>
-  {/if}
+        {#if chips.length || shown.local.years}{@render chipList()}{/if}
+      </div>
+    </div>
+    {#if dock !== 'off' && (chips.length || shown.local.years)}
+      <div class="bx-measure" aria-hidden="true" inert bind:this={measureEl}>{@render chipList()}</div>
+    {/if}
+  </div>
 
   {#if single && single.href}
     <p class="bx-banner" data-testid="browse-entity">
@@ -354,7 +708,7 @@
     >
       <div class="bx-rail-head">
         <strong><T en="Filters" he="סינון" /></strong>
-        <button class="bx-btn" bind:this={closeBtn} onclick={() => (railOpen = false)}>
+        <button class="bx-btn" bind:this={closeBtn} onclick={closeRail}>
           {tr(`Show ${formatCount(res?.total ?? 0, 'en')}`, `הצג ${formatCount(res?.total ?? 0, 'he')}`)}
         </button>
       </div>
@@ -363,7 +717,7 @@
       {/if}
     </aside>
 
-    <section class="bx-res" aria-labelledby="bx-total">
+    <section class="bx-res" aria-labelledby="bx-total" bind:this={resEl}>
       <div class="bx-bar">
         <p id="bx-total" class="bx-total" role="status" data-testid="browse-total" data-total={res?.total ?? ''} data-ms={res?.ms.toFixed(1)} data-seq={seq}>
           {#if failed}
@@ -399,6 +753,24 @@
             <option value="series">{tr('Series', 'סדרה')}</option>
           </select>
         </label>
+        {#if shown.local.group && pickOpts.length}
+          {@const at = picked ? pickOpts.findIndex((x) => x.v === picked.v) : -1}
+          <label class="bx-ctl bx-pick">
+            <span>{shown.local.group === 'speaker' ? tr('Speaker', 'מגיד שיעור') : shown.local.group === 'work' ? tr('Work', 'ספר') : tr('Series', 'סדרה')}</span>
+            <select value={at < 0 ? '' : String(at)} onchange={onPick} data-testid="browse-group-pick">
+              <option value="">{tr('All groups', 'כל הקבוצות')}</option>
+              {#if pickBy.length > 1}
+                {#each pickBy as [sub, is] (sub)}
+                  <optgroup label={sub || tr('Other', 'אחר')}>
+                    {#each is as i (i)}<option value={String(i)}>{pickOpts[i]!.h} ({formatCount(pickOpts[i]!.n, ui.lang)})</option>{/each}
+                  </optgroup>
+                {/each}
+              {:else}
+                {#each pickOpts as x, i (String(x.v))}<option value={String(i)}>{x.h} ({formatCount(x.n, ui.lang)})</option>{/each}
+              {/if}
+            </select>
+          </label>
+        {/if}
         <label class="bx-ctl">
           <input type="checkbox" checked={bs.copies} onchange={() => router.updateQuery({ copies: bs.copies ? null : '1' }, { replace: false })} />
           <span><T en="Show copies" he="הצג עותקים" /></span>
@@ -411,18 +783,7 @@
         {/if}
       </div>
 
-      {#if heads.length > 1}
-        {@const cur = heads.findLast((h) => h.at * H <= scrollY - top) ?? null}
-        <div class="bx-jump">
-          <label class="bx-ctl">
-            <span><T en="Jump to group" he="קפיצה לקבוצה" /></span>
-            <select onchange={(e) => jump(Number((e.currentTarget as HTMLSelectElement).value))} data-testid="browse-jump">
-              {#each heads as h (h.at)}<option value={h.at} selected={cur?.at === h.at}>{h.h} ({formatCount(h.n, ui.lang)})</option>{/each}
-            </select>
-          </label>
-          {#if cur}<span class="bx-q2" dir="auto">{cur.h} · {formatCount(cur.n, ui.lang)}</span>{/if}
-        </div>
-      {:else if !shown.local.group && res && res.total > 400}
+      {#if !shown.local.group && res && res.total > 400}
         <p class="bx-q2 bx-hint">
           {tr(`${formatCount(res.total, 'en')} recordings. Group them by`, `${formatCount(res.total, 'he')} הקלטות. קבצו לפי`)}
           <button class="bx-link" onclick={() => router.updateQuery({ group: 'speaker' }, { replace: false })}>{tr('speaker', 'מגיד שיעור')}</button> ·
@@ -431,8 +792,67 @@
         </p>
       {/if}
 
+      {#if layout && (layout.outline.length || layout.smaller.length || layout.pages)}
+        <nav class="bx-outline" aria-labelledby="bx-oh" data-testid="browse-outline">
+          <h2 id="bx-oh" class="bx-oh">
+            {shown.local.group === 'speaker' ? tr('Speakers', 'מגידי שיעור') : shown.local.group === 'work' ? tr('Works', 'ספרים') : tr('Series', 'סדרות')}
+            <span class="bx-q2">{tr('Choose one to see only its recordings', 'בחרו אחד כדי לראות רק את ההקלטות שלו')}</span>
+          </h2>
+          {#if outlineBy.length > 1 || (outlineBy.length === 1 && outlineBy[0]![0])}
+            <!-- Series by speaker: a grid of speakers, each opening its series (labels repeat across speakers). -->
+            <div class="bx-spks">
+              {#each outlineBy as [sub, xs, n] (sub)}
+                <details class="bx-spk" open={outlineBy.length === 1}>
+                  <summary>
+                    <bdi dir="auto" class="bx-el">{sub}</bdi>
+                    <span class="bx-en">{tr(`${formatCount(xs.length, 'en')} series · ${formatCount(n, 'en')}`, `${formatCount(xs.length, 'he')} סדרות · ${formatCount(n, 'he')}`)}</span>
+                  </summary>
+                  <ul class="bx-grid">
+                    {#each xs as x (String(x.v))}{@render entry(x, true)}{/each}
+                  </ul>
+                </details>
+              {/each}
+            </div>
+          {:else if outlineBy.length}
+            <ul class="bx-grid">
+              {#each outlineBy[0]![1] as x (String(x.v))}{@render entry(x, true)}{/each}
+            </ul>
+          {/if}
+          {#if layout.smaller.length}
+            <details class="bx-smaller" data-testid="browse-smaller" open={!layout.outline.length}>
+              <summary>
+                {tr(
+                  `Smaller groups (under ${SMALL} recordings each): ${formatCount(layout.smaller.length, 'en')}`,
+                  `קבוצות קטנות (פחות מ־${SMALL} הקלטות כל אחת): ${formatCount(layout.smaller.length, 'he')}`,
+                )}
+              </summary>
+              {#each smallerBy as [sub, xs] (sub)}
+                {#if sub}<h3 class="bx-sub" dir="auto">{sub}</h3>{/if}
+                <ul class="bx-grid">
+                  {#each xs as x (String(x.v))}{@render entry(x, false)}{/each}
+                </ul>
+              {/each}
+            </details>
+          {/if}
+        </nav>
+        {#if layout.items.length}
+          <h2 class="bx-oh"><T en="Not in the groups above" he="לא בקבוצות שלמעלה" /></h2>
+        {/if}
+        {#if layout.rest && layout.pages}
+          {@const p = Math.min(restPage, layout.pages - 1)}
+          <p class="bx-q2 bx-hint" data-testid="browse-paged">
+            {tr(
+              `No filter can narrow the ${formatCount(layout.rest.n, 'en')} recordings under “${layout.rest.h}”, so they are listed ${PAGE_ROWS} a page.`,
+              `אין מסנן שיכול לצמצם את ${formatCount(layout.rest.n, 'he')} ההקלטות תחת „${layout.rest.h}”, ולכן הן מוצגות ${PAGE_ROWS} בכל דף.`,
+            )}
+          </p>
+          <div bind:this={pagerEl}>{@render pager(p, layout.pages, true)}</div>
+        {/if}
+      {/if}
+
       <div class="bx-list" bind:this={listEl} style:height={`${length * H}px`} data-testid="browse-rows">
-        {#each visible as { it, at } (typeof it === 'number' ? it : 'h' + at)}
+        <!-- A row can sit under two small groups (a recording of two works), so keys carry the position. -->
+        {#each visible as { it, at } (typeof it === 'number' ? it + ':' + at : 'h' + at)}
           <div class="bx-it" style:top={`${at * H}px`}>
             {#if it === null}
               <div class="bx-ph"></div>
@@ -440,22 +860,53 @@
               <RecordingRow o={it} showSpeaker={shown.local.group !== 'speaker'} />
             {:else}
               <div class="bx-gh">
-                {#if it.g && it.v !== null}
+                {#if it.g && it.v !== null && (layout?.outline.length || layout?.smaller.length)}
                   {@const g = it.g}
                   {@const v = it.v}
-                  <button class="bx-link" dir="auto" onclick={() => toggle(g, v)} title={tr('Filter to this', 'סנן לפי זה')}>{it.h}</button>
-                {:else}<span>{it.h}</span>{/if}
+                  <a class="bx-link" dir="auto" href={groupHref(g, v)} onclick={(e) => onEntry(e, g, v)} title={tr('Show only this group', 'הצג רק קבוצה זו')}>{it.h}</a>
+                {:else}<span dir="auto">{it.h}</span>{/if}
                 <span class="bx-q2">{formatCount(it.n, ui.lang)}</span>
               </div>
             {/if}
           </div>
         {/each}
       </div>
+      {#if layout && layout.rest && layout.pages}
+        {@render pager(Math.min(restPage, layout.pages - 1), layout.pages, false)}
+      {/if}
       {#if res && res.total === 0}
         <p class="bx-q2"><T en="No recordings match. Remove a filter to see more." he="אין הקלטות מתאימות. הסירו מסנן כדי לראות עוד." /></p>
       {/if}
     </section>
   </div>
+
+  {#if fabShown}
+    <div class="bx-fab-wrap" bind:this={fabEl}>
+      <ul id="bx-fab-menu" class="bx-fab-menu" hidden={!fabOpen} bind:this={fabMenu} data-testid="browse-fab-menu">
+        <li>
+          <button class="bx-btn" onclick={() => openRail('fab')}>
+            <T en="Filters" he="סינון" />{#if nFilters}&nbsp;<span class="bx-badge">{nFilters}</span>{/if}
+          </button>
+        </li>
+        <li><button class="bx-btn" onclick={fabSearch}><T en="Search" he="חיפוש" /></button></li>
+        <li><button class="bx-btn" onclick={toTop}><T en="Back to top" he="לראש הדף" /></button></li>
+      </ul>
+      <button
+        class="bx-fab"
+        bind:this={fabBtn}
+        onclick={toggleFab}
+        aria-expanded={fabOpen}
+        aria-controls="bx-fab-menu"
+        aria-label={tr('Filters and search', 'סינון וחיפוש')}
+        data-testid="browse-fab"
+      >
+        <svg viewBox="0 0 24 24" width="1.4em" height="1.4em" aria-hidden="true" focusable="false"
+          ><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg
+        >
+        {#if nFilters}<span class="bx-badge bx-fab-badge">{nFilters}</span>{/if}
+      </button>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -562,8 +1013,8 @@
   }
   .bx-rail {
     position: sticky;
-    inset-block-start: 6rem;
-    max-height: calc(100dvh - 12rem);
+    inset-block-start: calc(var(--xp-head-h, 3.85rem) + var(--bx-dock-h, 0px) + var(--wa-space-m));
+    max-height: calc(100dvh - var(--xp-head-h, 3.85rem) - var(--bx-dock-h, 0px) - 6rem);
     overflow-y: auto;
     padding-inline-end: var(--wa-space-xs);
     overscroll-behavior: contain;
@@ -571,16 +1022,241 @@
   .bx-rail-head {
     display: none;
   }
-  .bx-jump {
-    position: sticky;
-    inset-block-start: 4.5rem;
-    z-index: 2;
+  /* The dock. At the top (off) it is the page's own search row and chips, as before; pinned
+     (in) or hidden above the header (out) it is one fixed row. */
+  .bx-docked {
+    display: none;
+  }
+  .bx-dock:not([data-dock='off']) {
+    position: fixed;
+    inset-block-start: var(--xp-head-h, 3.85rem);
+    inset-inline: 0;
+    z-index: 9;
+    background: var(--wa-color-surface-default);
+    border-block-end: 1px solid var(--wa-color-surface-border);
+    box-shadow: var(--wa-shadow-s, 0 2px 6px rgb(0 0 0 / 0.15));
+  }
+  .bx-dock[data-dock='out'] {
+    transform: translateY(calc(-100% - var(--xp-head-h, 3.85rem) - 1px));
+  }
+  .bx-dock[data-anim][data-dock='in'] {
+    transition: transform 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .bx-dock[data-anim][data-dock='out'] {
+    transition: transform 150ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .bx-dock:not([data-dock='off']) .bx-dock-in {
+    display: flex;
+    gap: var(--wa-space-s);
+    align-items: center;
+    box-sizing: border-box;
+    max-inline-size: 72rem;
+    min-block-size: 3.25rem;
+    margin-inline: auto;
+    padding: 0.5rem var(--wa-space-l);
+  }
+  .bx-dock:not([data-dock='off']) .bx-top {
+    display: contents;
+  }
+  .bx-dock:not([data-dock='off']) .bx-q {
+    flex: 0 1 18rem;
+  }
+  .bx-dock:not([data-dock='off']) .bx-docked {
+    display: inline-flex;
+    order: 2;
+  }
+  .bx-dock:not([data-dock='off']) .bx-chips {
+    flex: 1;
+    flex-wrap: nowrap;
+    order: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+  }
+  .bx-dock:not([data-dock='off']) .bx-chips:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent);
+  }
+  .bx-dock:not([data-dock='off']) .bx-chips li {
+    flex: none;
+  }
+  .bx-count {
+    margin-inline-start: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .bx-up {
+    justify-content: center;
+    min-width: 2.25rem;
+    padding: 0;
+  }
+
+  /* The floating button (compact screens, once the dock's slot has scrolled away). */
+  .bx-fab-wrap {
+    position: fixed;
+    inset-inline-end: var(--wa-space-m);
+    inset-block-end: calc(var(--xp-player-h, 0px) + var(--wa-space-m));
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wa-space-xs);
+    align-items: flex-end;
+  }
+  .bx-fab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: 0;
+    padding: 0;
+    color: var(--wa-color-brand-on-loud);
+    background: var(--wa-color-brand-fill-loud);
+    border: 0;
+    border-radius: 50%;
+    box-shadow: var(--wa-shadow-m, 0 4px 12px rgb(0 0 0 / 0.3));
+    cursor: pointer;
+  }
+  .bx-fab-badge {
+    position: absolute;
+    inset-block-start: -0.2rem;
+    inset-inline-end: -0.2rem;
+    color: var(--wa-color-warning-on-loud);
+    background: var(--wa-color-warning-fill-loud);
+  }
+  .bx-fab-menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wa-space-xs);
+    align-items: flex-end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bx-fab-menu[hidden] {
+    display: none;
+  }
+  .bx-fab-menu .bx-btn {
+    min-height: 2.75rem;
+    background: var(--wa-color-surface-raised);
+    box-shadow: var(--wa-shadow-s, 0 2px 6px rgb(0 0 0 / 0.2));
+  }
+
+  /* The group outline. */
+  .bx-outline {
+    margin-block-end: var(--wa-space-m);
+  }
+  .bx-oh {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+    align-items: baseline;
+    margin: var(--wa-space-s) 0;
+    font-size: var(--wa-font-size-l);
+  }
+  .bx-sub {
+    margin: var(--wa-space-s) 0 var(--wa-space-2xs);
+    font-size: var(--wa-font-size-m);
+  }
+  .bx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bx-slot {
+    position: relative;
+  }
+  .bx-measure {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: flow-root;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .bx-spks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+  }
+  .bx-spk[open] {
+    grid-column: 1 / -1;
+    padding-block-end: var(--wa-space-s);
+  }
+  .bx-spk > summary {
+    display: flex;
     gap: var(--wa-space-s);
-    padding: var(--wa-space-2xs) 0;
-    background: var(--wa-color-surface-default);
+    align-items: center;
+    min-height: 2.25rem;
+    padding: var(--wa-space-2xs) var(--wa-space-s);
+    font-size: var(--wa-font-size-s);
+    border: 1px solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-m);
+    cursor: pointer;
+  }
+  .bx-spk > summary .bx-en {
+    margin-inline-start: auto;
+  }
+  .bx-spk[open] > summary {
+    margin-block-end: var(--wa-space-2xs);
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  .bx-entry {
+    display: flex;
+    box-sizing: border-box;
+    gap: var(--wa-space-s);
+    align-items: center;
+    text-decoration: none;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+    min-height: 2.25rem;
+    margin: 0;
+    padding: var(--wa-space-2xs) var(--wa-space-s);
+    color: var(--wa-color-text-link);
+    font: inherit;
+    font-size: var(--wa-font-size-s);
+    text-align: start;
+    background: none;
+    border: 1px solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-m);
+    box-shadow: none;
+    cursor: pointer;
+  }
+  .bx-entry:hover {
+    background: var(--wa-color-neutral-fill-quiet);
+  }
+  .bx-el {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .bx-en {
+    flex: none;
+    color: var(--wa-color-text-quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  .bx-smaller {
+    margin-block-start: var(--wa-space-s);
+  }
+  .bx-smaller summary {
+    cursor: pointer;
+    font-size: var(--wa-font-size-s);
+  }
+  .bx-pager {
+    display: flex;
+    gap: var(--wa-space-s);
+    align-items: center;
+    margin-block-end: var(--wa-space-s);
+  }
+  .bx-pager .bx-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   .bx-hint {
     margin: 0 0 var(--wa-space-s);
@@ -608,6 +1284,15 @@
     gap: var(--wa-space-2xs);
     align-items: center;
     font-size: var(--wa-font-size-s);
+  }
+  .bx-pick {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .bx-pick select {
+    min-width: 0;
+    max-width: 16rem;
+    text-overflow: ellipsis;
   }
   .bx-ctl input {
     margin: 0;
@@ -650,9 +1335,13 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  @media (max-width: 52rem) {
+  /* Narrow or short screens: the rail is a drawer (the same screens get the floating button). */
+  @media (max-width: 52rem), (max-height: 40rem) {
     .bx-filters {
       display: inline-flex;
+    }
+    .bx-dock:not([data-dock='off']) .bx-filters {
+      order: 0;
     }
     .bx-body {
       display: block;
@@ -678,6 +1367,36 @@
       align-items: center;
       padding-block: var(--wa-space-s);
       background: var(--wa-color-surface-default);
+    }
+  }
+  @media (max-width: 40rem) {
+    .bx-dock:not([data-dock='off']) .bx-q {
+      flex: 1;
+    }
+    .bx-dock:not([data-dock='off']) .bx-chips,
+    .bx-dock:not([data-dock='off']) .bx-count {
+      display: none;
+    }
+    .bx-dock:not([data-dock='off']) .bx-q,
+    .bx-dock:not([data-dock='off']) .bx-btn {
+      min-height: 2.75rem;
+    }
+    .bx-up {
+      min-width: 2.75rem;
+    }
+    .bx-entry,
+    .bx-pager .bx-btn,
+    .bx-spk > summary {
+      min-height: 2.75rem;
+    }
+    .bx-gh .bx-link {
+      line-height: 2.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bx-dock[data-anim][data-dock='in'],
+    .bx-dock[data-anim][data-dock='out'] {
+      transition: none;
     }
   }
 </style>
