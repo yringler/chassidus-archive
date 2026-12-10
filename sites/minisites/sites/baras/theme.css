@@ -1,0 +1,98 @@
+/* baras: a dictaphone (docs/minisites/baras.md). White ground, strong orange, black type; dates in
+   a typewriter face; chunky buttons with a hard shadow, like a recorder's keys. One column,
+   English and LTR first, Hebrew titles inline. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Rubik", system-ui, sans-serif;
+  --wa-font-family-body: "Rubik", system-ui, sans-serif;
+  --wa-font-family-code: "Space Mono", ui-monospace, monospace;
+  --wa-font-size-scale: 1.05;
+  --wa-font-weight-heading: 800;
+  --wa-border-radius-scale: 0.5;
+  --wa-space-scale: 1.05;
+  --ms-orange: #e85d04;
+  --ms-ink: #161616;
+  --ms-column: 52rem;
+  --ms-play-bg: var(--ms-orange);
+  --ms-play-fg: #161616;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #ffffff;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #f3f1ee;
+  --wa-color-surface-border: #161616;
+  --wa-color-text-normal: #161616;
+  --wa-color-text-quiet: #5c5852;
+  --wa-color-text-link: #b84300;
+  --wa-shadow-m: 0 4px 0 #161616;
+  --ms-hair: #d9d4cc;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #151311;
+  --wa-color-surface-raised: #1f1c19;
+  --wa-color-surface-lowered: #0d0c0b;
+  --wa-color-surface-border: #f3f1ee;
+  --wa-color-text-normal: #f6f3ee;
+  --wa-color-text-quiet: #aaa39a;
+  --wa-color-text-link: #ff9a4d;
+  --wa-shadow-m: 0 4px 0 #f3f1ee;
+  --ms-hair: #3a352f;
+  --ms-orange: #ff7a1f;
+}
+.rec-date, .ms-row-x { font-family: var(--wa-font-family-code); font-size: 0.85em; }
+wa-button::part(base) { border: 2px solid var(--wa-color-surface-border); box-shadow: var(--wa-shadow-m); }
+wa-button::part(base):active { transform: translateY(4px); box-shadow: none; }
+
+/* Header: an orange band with a black rule. */
+.ms-header { background: var(--ms-orange); border-block-end: 3px solid var(--ms-ink); color: var(--ms-ink); }
+.ms-header a, .ms-header .ms-brand, .ms-header .ms-tool { color: #161616; }
+.ms-header .ms-tool { border: 2px solid #161616; background: #fff; box-shadow: 0 2px 0 #161616; }
+.ms-header :focus-visible { outline-color: #161616; }
+.ms-brand { font-weight: 800; letter-spacing: -0.01em; }
+.ms-hero h1 { font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1; letter-spacing: -0.02em; }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); letter-spacing: -0.01em; }
+.ms-row { border-block-end-color: var(--ms-hair); }
+
+/* Keys: doors, buttons and the chapter strip have a hard black shadow and press down. */
+.ms-btn, .ms-door, .b-key, .ms-chip {
+  border: 2px solid var(--wa-color-surface-border); box-shadow: var(--wa-shadow-m); border-radius: var(--wa-border-radius-m);
+}
+.ms-btn { background: var(--ms-orange); color: #161616; }
+.ms-btn:active, .ms-door:active, .b-key:active { transform: translateY(4px); box-shadow: none; }
+.ms-door { background: var(--wa-color-surface-raised); }
+.ms-door:hover, .b-key:hover { background: color-mix(in srgb, var(--ms-orange) 12%, var(--wa-color-surface-raised)); }
+.ms-door-t { font-size: var(--wa-font-size-2xl); font-weight: 800; }
+.ms-doors ul { grid-template-columns: 1fr; gap: var(--wa-space-m); }
+.ms-play { border: 2px solid var(--wa-color-surface-border); }
+
+/* The chapter strip. */
+.b-keys { list-style: none; padding: 0; margin: var(--wa-space-s) 0 var(--wa-space-l); display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--wa-space-s); }
+.b-key { display: flex; flex-direction: column; align-items: flex-start; padding: var(--wa-space-s); text-decoration: none; color: inherit; background: var(--wa-color-surface-raised); block-size: 100%; box-sizing: border-box; }
+.b-key-n { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.b-key-c { font-size: var(--wa-font-size-s); }
+.b-key-y { color: var(--wa-color-text-quiet); }
+.b-bign { display: inline-block; background: var(--ms-orange); color: #161616; border: 3px solid var(--wa-color-surface-border); padding: 0 0.25em; margin-inline-end: 0.15em; box-shadow: var(--wa-shadow-m); }
+
+/* The dictaphone note: a red recording light. */
+.b-dict { display: flex; gap: 0.6em; align-items: baseline; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); border-inline-start: 4px solid var(--ms-orange); padding-inline-start: 0.7em; }
+.b-rec { inline-size: 0.75em; block-size: 0.75em; border-radius: 50%; background: #d1180b; flex: none; box-shadow: 0 0 0 2px var(--wa-color-surface-default), 0 0 0 3px #d1180b; }
+.b-out { font-weight: 600; }
+
+/* Talks: one per card, the title large. */
+.b-cards { display: grid; gap: var(--wa-space-m); }
+.b-cards > .ms-row { border: 2px solid var(--wa-color-surface-border); box-shadow: var(--wa-shadow-m); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-m); background: var(--wa-color-surface-raised); }
+.b-cards .ms-row-t { font-size: var(--wa-font-size-xl); font-weight: 800; line-height: 1.2; }
+.b-talks h2 { margin-block-end: var(--wa-space-xs); }
+
+/* Shared teacher-archive pieces (gurari/modules/lib.ts). */
+.t-no { inline-size: 2.2rem; block-size: 2.2rem; border: 2px solid currentColor; display: grid; place-items: center; font-family: var(--wa-font-family-code); font-weight: 700; font-size: 0.8rem; border-radius: 4px; box-sizing: border-box; }
+.t-register .ms-row-main:has(> .t-no) { display: grid; grid-template-columns: 2.2rem 1fr; column-gap: var(--wa-space-s); align-items: center; }
+.t-register .ms-row-main > .t-no { grid-row: span 2; }
+.t-tools { display: flex; flex-wrap: wrap; gap: var(--wa-space-s) var(--wa-space-l); align-items: center; font-size: var(--wa-font-size-s); margin-block: var(--wa-space-s); }
+.t-feed { display: inline-flex; gap: 0.3em; align-items: center; font-weight: 700; }
+.t-dlnote { color: var(--wa-color-text-quiet); }
+.ms-row-dl { font-weight: 700; color: var(--wa-color-text-link) !important; }
+ms-player::part(play) { background: var(--ms-orange); color: #161616; }
+/* One teacher: his name on every row says nothing here. */
+.ms-row-sp, .ms-row-sp + .ms-sep { display: none; }
+/* Web Awesome's native li indent, on the site's own lists. */
+:is(.b-keys, .b-cards) > li { margin-inline-start: 0; }

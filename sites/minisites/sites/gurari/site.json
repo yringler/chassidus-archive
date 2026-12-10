@@ -1,0 +1,54 @@
+{
+  "slug": "gurari",
+  "name": {"he": "ר' משה אליהו גורארי'", "en": "Reb Moshe Eliyohu Gourarie"},
+  "tagline": {
+    "he": "השיעורים שלו כפי שהוא מסדר אותם: תניא, מאמרים ושיחות, באידיש ובאנגלית",
+    "en": "His classes as he arranges them: Tanya, maamarim and sichos, in Yiddish and English"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "green", "scheme": "light"},
+  "brand_key": "#2d5a3d",
+  "fonts": ["frank-ruhl-libre", "assistant"],
+  "select": {"sources": ["gurari"], "include_copies": true, "src": "gurari"},
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/new/", "label": {"he": "חדש", "en": "New"}, "sub": {"he": "השיעורים האחרונים, לפי תאריך", "en": "The latest classes, by date"}},
+        {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "פרק אחר פרק, אידיש ואנגלית זה לצד זה", "en": "Chapter by chapter, Yiddish and English side by side"}, "where": {"has": ["work", "work:tanya"]}},
+        {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "לפי ד\"ה ושנה; עיון וגירסא", "en": "By maamar and year; Iyun and Girsa"}}
+      ],
+      "collections": true,
+      "latest": {"title": {"he": "השיעורים האחרונים", "en": "Latest classes"}, "limit": 6, "href": "/new/"},
+      "feed": {"title": {"he": "שיעורי ר' משה אליהו גורארי'", "en": "Reb Moshe Eliyohu Gourarie: classes"}, "description": "Classes of Reb Moshe Eliyohu Gourarie in Tanya, maamarim and sichos, in Yiddish and English. Newest first."},
+      "also": true
+    }},
+    {"path": "/new/", "module": "site:new", "title": {"he": "חדש", "en": "New"}, "nav": {"he": "חדש", "en": "New"}, "params": {"page_size": 75}},
+    {"path": "/tanya/", "module": "site:tanya", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"}},
+    {"path": "/tanya/:book/", "module": "site:tanya", "params": {"page_size": 60}},
+    {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"}, "params": {"subjects": ["מאמרים", "הדרנים"]}},
+    {"path": "/c/:collection/", "module": "site:collection", "params": {
+      "collections": [
+        {"name": "אידיש - היכל מנחם מונסי", "slug": "monsey", "label": {"he": "היכל מנחם מונסי", "en": "Heichal Menachem Monsey"}, "sub": {"he": "השיעור באידיש: תניא, מאמרים, דרך מצותיך", "en": "The Yiddish shiur: Tanya, maamarim, Derech Mitzvosecha"}},
+        {"name": "אידיש - ישיבה", "slug": "yeshiva-yiddish", "label": {"he": "ישיבה (אידיש)", "en": "Yeshiva (Yiddish)"}, "sub": {"he": "מאמרים לבחורים", "en": "Maamarim for bochurim"}},
+        {"name": "אידיש - אנ\"ש", "slug": "anash-yiddish", "label": {"he": "אנ\"ש (אידיש)", "en": "Anash (Yiddish)"}},
+        {"name": "תרס\"ו - נייאק - אידיש", "slug": "nyack-5666", "label": {"he": "תרס\"ו בנייאק", "en": "Hemshech 5666 in Nyack"}, "sub": {"he": "יום טוב של ראש השנה, באידיש", "en": "Yom Tov Shel Rosh Hashana, in Yiddish"}},
+        {"name": "תניא - אנגלית", "slug": "tanya-english", "label": {"he": "תניא באנגלית", "en": "Tanya in English"}},
+        {"name": "אנגלית - אנ\"ש - עיון", "slug": "anash-iyun", "label": {"he": "אנ\"ש: עיון", "en": "Anash: Iyun"}, "sub": {"he": "מאמרים בעיון, באנגלית", "en": "Maamarim in depth, in English"}},
+        {"name": "אנגלית - אנ\"ש - גירסא", "slug": "anash-girsa", "label": {"he": "אנ\"ש: גירסא", "en": "Anash: Girsa"}, "sub": {"he": "מאמרים כסדרם, באנגלית", "en": "Maamarim read straight through, in English"}},
+        {"name": "אנגלית - ישיבה", "slug": "yeshiva-english", "label": {"he": "ישיבה (אנגלית)", "en": "Yeshiva (English)"}},
+        {"name": "פרוייקט לקוטי שיחות", "slug": "likkutei-sichos", "label": {"he": "פרויקט לקוטי שיחות", "en": "Likkutei Sichos project"}, "sub": {"he": "שיחות באנגלית", "en": "Sichos in English"}},
+        {"name": "גמרא", "slug": "gemara", "label": {"he": "גמרא", "en": "Gemara"}, "sub": {"he": "בבא בתרא", "en": "Bava Basra"}},
+        {"name": "שונות", "slug": "misc", "label": {"he": "שונות", "en": "Miscellaneous"}}
+      ],
+      "links": {
+        "tanya-english": [{"href": "/tanya/", "label": {"he": "התניא לפי פרקים", "en": "Tanya by chapter"}}],
+        "monsey": [{"href": "/tanya/", "label": {"he": "התניא לפי פרקים", "en": "Tanya by chapter"}}]
+      }
+    }},
+    {"path": "/s/:series/", "module": "site:series", "params": {"page_size": 75}},
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}
