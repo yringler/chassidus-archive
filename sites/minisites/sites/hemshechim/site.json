@@ -43,10 +43,10 @@
   {"path": "/", "module": "site:home", "params": {"teachers": 6}},
   {"path": "/samach-vav/", "module": "site:toc", "params": {"hemshech": "samach-vav"}, "title": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "nav": {"he": "תרס\"ו", "en": "Samach-Vav"}},
   {"path": "/ayin-beis/", "module": "site:toc", "params": {"hemshech": "ayin-beis"}, "title": {"he": "המשך תער\"ב", "en": "Hemshech Ayin-Beis"}, "nav": {"he": "תער\"ב", "en": "Ayin-Beis"}},
-  {"path": "/samach-vav/m/:piece/", "module": "site:maamar", "params": {"hemshech": "samach-vav", "page_size": 60}},
-  {"path": "/ayin-beis/m/:piece/", "module": "site:maamar", "params": {"hemshech": "ayin-beis", "page_size": 60}},
-  {"path": "/samach-vav/course/:series/", "module": "site:course", "params": {"hemshech": "samach-vav", "page_size": 60}},
-  {"path": "/ayin-beis/course/:series/", "module": "site:course", "params": {"hemshech": "ayin-beis", "page_size": 60}},
+  {"path": "/samach-vav/m/:piece/", "module": "site:maamar", "params": {"hemshech": "samach-vav"}},
+  {"path": "/ayin-beis/m/:piece/", "module": "site:maamar", "params": {"hemshech": "ayin-beis"}},
+  {"path": "/samach-vav/course/:series/", "module": "site:course", "params": {"hemshech": "samach-vav"}},
+  {"path": "/ayin-beis/course/:series/", "module": "site:course", "params": {"hemshech": "ayin-beis"}},
   {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "מהו המשך", "en": "What is a hemshech"}, "nav": {"he": "אודות", "en": "About"}}
  ]
 }

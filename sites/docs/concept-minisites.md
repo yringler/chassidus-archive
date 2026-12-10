@@ -191,6 +191,41 @@ Theme assignments (details and the token files are in each spec):
 
 **Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The eighteen sites use eighteen Hebrew-capable families between them, several shared; a site loads only its own two or three files.
 
+### Long lists
+
+The owner's rule (AGENTS.md "Pagination and counts", owner decisions #10–12) holds on every mini-site: **200 rows a page, no list past 2 pages, and a count links to exactly what it counts.** The framework does it for its own modules (`shelf`, `course`, `queue`, `piece`, `section`, `today`); a site module that lists rows uses the same helpers.
+
+- **Up to 400 rows: the full list.** `util.pageSize()` is always 200 (a route's old `page_size` is read and ignored). `util.chunkGroups(ctx, groups, 200)` splits groups of rows into as few pages as a greedy fill needs, splitting a group (marked "continued") rather than pushing it to a third page, so 400 ordinary rows always fit on two pages; page 2 is at `<path>page/2/`. A page holds at most `util.PAGE_BYTES` (420 KB) of row HTML; the build fails any page over 450 KB.
+- **Over 400 rows: an outline** (`framework/modules/outline.ts`). The first *level* that splits the rows (at least two groups of 10 or more holding at least half of them; failing that, two such groups whose leftovers fit on the page) gives one entry per group: its label, its count, a link to a narrower page at `<path><key>/` that lists exactly those rows. Groups under 10 rows and rows the level does not tag stay on the outline page under labeled headings (series subheadings when a group mixes series), on at most two pages; if those leftovers pass 400 they get a page of their own (`<path>other/`). A narrower page over 400 rows is outlined again with the levels not used yet. Every narrower page has an "up" trail to the outline pages above it. **The one exception** (owner): rows that no level can divide (no book, series, teacher, year, date … to split them) are paged plainly, 200 a page, with a note on the page saying why (`at.unsplit`; `trailHtml(ctx, trail, unsplit)` writes the note). The build prints each such list as `warning: unsplit list … /<slug><path> N rows`, for the page guard's allow-list.
+- **Levels:** `month`, `day`, `decade`, `year`, `speaker`, `series`, `part` (the top section under a work: hilchos in Rambam, the chapter in Tanya), `book` (or `sefer`: the sub-work, Likkutei Amarim, Sefer Ahavah), `album` (HM leaf category), `person`, `genre`, `letter` (first letter of the title). Without a choice a module tries its default order and skips levels that do not split (on a speaker's page `speaker` never splits).
+- **Choosing levels in site.json:** every list module takes `"outline": ["month", "day"]`. An entry `{"level": "day", "href": "/d/:key/"}` links an existing page of the site (`:key` is the level's URL key, here `03-19`) instead of making one; use it only when that page holds exactly the rows counted.
+
+In a site module:
+
+```ts
+import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml } from '../../../framework/modules/outline';
+import { chunkGroups, pagePath, pageSize, pageTitle, pagerHtml } from '../../../framework/modules/util';
+
+pages(route, ctx) {
+  const p = route.params ?? {};
+  return outlinePages(ctx, rows, {
+    path: route.path, title: route.title ?? ctx.site.name,
+    levels: outlineLevels(ctx, p, ['month', 'day']),    // the route's `outline`, else these
+    leaf: (rs, at) => chunkGroups(ctx, [{ group: 0, rows: rs }], pageSize(p)).map((c, i, all) => ({
+      path: pagePath(at.path, i + 1), vars: at.vars, title: pageTitle(at.title, i + 1),
+      data: { rows: c.flatMap((x) => x.rows), all: rs, trail: at.trail, unsplit: at.unsplit, paging: { base: at.path, page: i + 1, pages: all.length } },
+    })),
+  });
+},
+render(page, route, ctx) {
+  if (isOutline(page.data)) return renderOutline(ctx, page);   // or pageHead(...) + outlineHtml(ctx, page.data)
+  const d = page.data as MyData;
+  return pageHead(ctx, …) + trailHtml(ctx, d.trail, d.unsplit) + ctx.list(d.rows) + pagerHtml(ctx, d.paging);
+}
+```
+
+`leaf` gets at most 400 rows (or a list no level splits, with `at.unsplit` true) and `at` (`path`, `title`, `vars`, `trail`, `keys`: level → key for every level that narrowed it, `label`: HTML of the last key, `unsplit`). Pass `trailHtml(ctx, at.trail, at.unsplit)` into the leaf page. `stamp: {…}` copies fields onto every outline page's data, for wrappers that read a wrapped module's data (`key`, `sid`, `course`). A site can pass its own `Level` (`{name, keys(r), label(k), title(k), slug(k), order?, href?}`) in `levels`, e.g. `letterLevel((r) => pieceTitle(r))`, or a maamar level whose `href` links the existing piece pages. `splitRows(rows, levels)` gives one split without pages. Unit tests: `framework/modules/outline.test.ts`.
+
 ## Routing inside one Worker
 
 - **Static first.** Every page is pre-rendered at build time into `dist/<slug>/…/index.html` and served by Workers Static Assets. The Worker script runs only for the dynamic cases below.

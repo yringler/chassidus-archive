@@ -5,17 +5,21 @@
  *   sort?:  "ordinal" | "title" | "duration" | "year" | "year_desc" | "cal" | "class"   (default "class")
  *   chips?: ["l", "sp", "d"] language, teacher and duration chips (default ["l"]; "d": under 20 /
  *                           20–40 / 40–90 / over 90 min, Play all skips what a chip hides)
- *   page_size?: 75          rows per page (10–200); longer lists get /page/2/ … pages and a data
- *                           shard that the chips and title filter search across
+ *   outline?: ["month", …]  levels for a list over 400 rows (framework/modules/outline.ts; default
+ *                           book, part, speaker, series, decade, year, month, day, genre, person,
+ *                           album, letter: the first that splits). Up to 400 rows: the full list,
+ *                           200 a page (/page/2/), with a data shard the chips and title filter
+ *                           search across. (`page_size` is ignored: every list pages at 200.)
  *   by?: "speaker" | "person" | "year" | "genre" | "topic" | "work"
  *        with `:key` in the path: one shelf per value; without it: an index of the values
- *        (300 per page)
+ *        (200 per page)
  *   text_filter?: true
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { STRINGS } from '../../shared/i18n';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../shared/format';
+import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 import { bool, calOrder, chunkGroups, durChips, chunkList, INDEX_SIZE, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
 
 const BY = ['speaker', 'person', 'year', 'genre', 'topic', 'work'] as const;
@@ -65,7 +69,7 @@ function groups(ctx: SiteCtx, rows: RecordingDetail[], by: By): Map<string, Reco
   return m;
 }
 
-interface ShelfData { rows: RecordingDetail[]; page: number; pages: number; key: string | null; base: string; all: RecordingDetail[] }
+interface ShelfData { rows: RecordingDetail[]; page: number; pages: number; key: string | null; base: string; all: RecordingDetail[]; trail: Crumb[]; label: string | null; unsplit?: boolean }
 
 const shelf: ModuleDef = {
   name: 'shelf',
@@ -79,17 +83,25 @@ const shelf: ModuleDef = {
     const size = pageSize(p);
     const sort = str(p, 'sort') ?? 'class';
     const title = route.title ?? ctx.site.name;
-    const paged = (rows: RecordingDetail[], path: string, key: string | null, t: PageSpec['title']): PageSpec[] => {
-      const sorted = sortRows(rows, sort);
-      const chunks = chunkGroups(ctx, [{ group: 0, rows: sorted }], size);
-      const pages = chunks.length;
-      const out: PageSpec[] = [];
-      for (let i = 0; i < pages; i++) {
-        const data: ShelfData = { rows: (chunks[i] ?? []).flatMap((c) => c.rows), page: i + 1, pages, key, base: path, all: sorted };
-        out.push({ path: pagePath(path, i + 1), vars: key ? { key: key } : {}, title: pageTitle(t, i + 1), data });
-      }
-      return out;
-    };
+    const levels = outlineLevels(ctx, p);
+    const paged = (rows: RecordingDetail[], path: string, key: string | null, t: PageSpec['title']): PageSpec[] =>
+      outlinePages(ctx, sortRows(rows, sort), {
+        path,
+        title: t,
+        vars: key ? { key } : {},
+        levels,
+        stamp: { key },
+        leaf: (sorted, at) => {
+          const chunks = chunkGroups(ctx, [{ group: 0, rows: sorted }], size);
+          const pages = chunks.length;
+          const out: PageSpec[] = [];
+          for (let i = 0; i < pages; i++) {
+            const data: ShelfData = { rows: (chunks[i] ?? []).flatMap((c) => c.rows), page: i + 1, pages, key, base: at.path, all: sorted, trail: at.trail, label: at.label, unsplit: at.unsplit === true };
+            out.push({ path: pagePath(at.path, i + 1), vars: at.vars, title: pageTitle(at.title, i + 1), data });
+          }
+          return out;
+        },
+      });
     if (by && hasVar) {
       const out: PageSpec[] = [];
       for (const [k, rows] of groups(ctx, base, by)) {
@@ -109,6 +121,7 @@ const shelf: ModuleDef = {
   render(page, route, ctx) {
     const p = (route.params ?? {}) as Params;
     const by = str(p, 'by') as By | undefined;
+    if (isOutline(page.data)) return renderOutline(ctx, page);
     const data = page.data as ShelfData | { index: number; pages: number };
     if ('index' in data) {
       if (!by) throw new Error('shelf: index page without params.by');
@@ -123,7 +136,8 @@ const shelf: ModuleDef = {
       return pageHead(ctx, ctx.b(route.title ?? ctx.site.name)) + `<ul class="ms-index">${items.join('')}</ul>` + pagerHtml(ctx, { base: route.path, page: ix.index, pages: ix.pages });
     }
     const d = data;
-    const title = d.key && by ? valueHtml(ctx, by, d.key) : ctx.b(route.title ?? ctx.site.name);
+    const top = d.key && by ? valueHtml(ctx, by, d.key) : ctx.b(route.title ?? ctx.site.name);
+    const title = d.label ? `${top} · ${d.label}` : top;
     const chips = (Array.isArray(p['chips']) ? p['chips'] : ['l']) as string[];
     let chipHtml = '';
     if (chips.includes('l')) chipHtml += langChips(ctx, d.all);
@@ -139,7 +153,7 @@ const shelf: ModuleDef = {
       shardAttr = ` data-ms-shard="${esc(url)}"`;
     }
     const pager = pagerHtml(ctx, { base: d.base, page: d.page, pages: d.pages });
-    return `${pageHead(ctx, title, ctx.statsHtml(d.all, true))}<div class="ms-tools-row">${chipHtml}${filter}</div><div class="ms-shelf" data-ms-filterable${shardAttr} data-ms-queue>${ctx.list(d.rows)}</div>${pager}`;
+    return `${pageHead(ctx, title, ctx.statsHtml(d.all, true))}${trailHtml(ctx, d.trail, d.unsplit)}<div class="ms-tools-row">${chipHtml}${filter}</div><div class="ms-shelf" data-ms-filterable${shardAttr} data-ms-queue>${ctx.list(d.rows)}</div>${pager}`;
   },
 };
 

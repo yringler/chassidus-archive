@@ -30,11 +30,14 @@ The daily-cycle rows (1,900 of the 10,158 carry `genre:daily` **[V]**) are exclu
 | `/moadim/` | `today` + `calendar` | the next three occasions with countdowns; the year wheel |
 | `/moadim/today` | Worker redirect | to the nearest coming occasion |
 | `/moadim/<occasion>/` | `section` | bands: the Rebbe's voice; maamarim by ד"ה; farbrengens of chassidim (link to `farbrengen`); classes and ideas; stories |
+| `/moadim/<occasion>/<band>/` | `site:occasion` | an occasion over 400 recordings: one band (`rebbe`, `maamar`, `farbrengen`, `classes`, `story`); a band over 400 split again (below) |
 | `/moadim/month/<MM>/` | `calendar` | a month with its dates and counts (13 pages) |
 | `/moadim/pirkei-avos/` | `toc` | six chapters |
 | `/moadim/about/` | `prose` | |
 
 About 80 static pages **[E]**: an occasion gets a page when it has 20 or more recordings (64), smaller ones appear on their month page.
+
+**Long occasions** (AGENTS.md "Pagination and counts"). An occasion page shows at most 400 recordings, on one or two pages of 200. A larger one (1 Tishrei 623, 15 Tishrei 434, 19 Kislev 931, 10 Shvat 460, 14 Adar 448, 15 Nissan 745, 6 Sivan 568 **[V]**, Dec 2026) keeps its top block and lists its genres instead: the five bands, each with its count, linking to `/moadim/<occasion>/<band>/`, which holds exactly those recordings in the usual sub-groups (the Rebbe's band by year, maamarim by ד"ה, the rest by teacher). Bands under 10 recordings stay on the occasion page. A band still over 400 is split once more: maamarim by sefer (the top-level work: Sefer HaMaamarim, Likkutei Torah, Hemshech Samach Vov …; `/moadim/01-01/maamar/sefer-hamaamarim/`), farbrengens by decade (`/moadim/03-19/farbrengen/5770s/`), then year. The route's `outline` param changes the levels after the band.
 
 ## Distinctive features
 - **The year wheel.** A circular calendar, Tishrei at the top, each occasion a dot sized by its hours; the current date is a hand on the wheel. It is the home page's centre and the main navigation.

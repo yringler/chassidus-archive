@@ -83,9 +83,19 @@
        "en": "53 chapters"
       },
       "where": {
-       "has": [
-        "work",
-        "work:tanya/likkutei_amarim"
+       "any": [
+        {
+         "has": [
+          "work",
+          "work:tanya/likkutei_amarim*"
+         ]
+        },
+        {
+         "has": [
+          "section",
+          "sec:tanya/likkutei_amarim:*"
+         ]
+        }
        ]
       }
      },
@@ -100,9 +110,19 @@
        "en": "12 chapters"
       },
       "where": {
-       "has": [
-        "work",
-        "work:tanya/shaar_hayichud"
+       "any": [
+        {
+         "has": [
+          "work",
+          "work:tanya/shaar_hayichud*"
+         ]
+        },
+        {
+         "has": [
+          "section",
+          "sec:tanya/shaar_hayichud:*"
+         ]
+        }
        ]
       }
      },
@@ -117,9 +137,19 @@
        "en": "12 chapters"
       },
       "where": {
-       "has": [
-        "work",
-        "work:tanya/igeres_hateshuva"
+       "any": [
+        {
+         "has": [
+          "work",
+          "work:tanya/igeres_hateshuva*"
+         ]
+        },
+        {
+         "has": [
+          "section",
+          "sec:tanya/igeres_hateshuva:*"
+         ]
+        }
        ]
       }
      },
@@ -134,9 +164,19 @@
        "en": "32 letters"
       },
       "where": {
-       "has": [
-        "work",
-        "work:tanya/igeres_hakodesh"
+       "any": [
+        {
+         "has": [
+          "work",
+          "work:tanya/igeres_hakodesh*"
+         ]
+        },
+        {
+         "has": [
+          "section",
+          "sec:tanya/igeres_hakodesh:*"
+         ]
+        }
        ]
       }
      },
@@ -147,9 +187,19 @@
        "en": "Kuntres Acharon"
       },
       "where": {
-       "has": [
-        "work",
-        "work:tanya/kuntres_acharon"
+       "any": [
+        {
+         "has": [
+          "work",
+          "work:tanya/kuntres_acharon*"
+         ]
+        },
+        {
+         "has": [
+          "section",
+          "sec:tanya/kuntres_acharon:*"
+         ]
+        }
        ]
       }
      }
@@ -300,8 +350,7 @@
    "module": "course",
    "params": {
     "by": "speaker",
-    "coverage": "work:tanya/likkutei_amarim",
-    "page_size": 50
+    "coverage": "work:tanya/likkutei_amarim"
    }
   },
   {
@@ -315,7 +364,6 @@
     "chips": [
      "sp"
     ],
-    "page_size": 50,
     "text_filter": true
    },
    "title": {

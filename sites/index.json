@@ -75,10 +75,10 @@
         "total": 35
       },
       "worker_files": {
-        "shiurim-archive": 51954,
-        "shiurim-explore": 153,
-        "shiurim-home": 57,
-        "shiurim-collections": 9046
+        "shiurim-archive": 53620,
+        "shiurim-explore": 152,
+        "shiurim-home": 56,
+        "shiurim-collections": 8457
       },
       "archive_pages": 51709,
       "mini_sites": 18,
@@ -250,11 +250,15 @@
     },
     {
       "path": "../.github/workflows/sites.yml",
-      "about": "CI: npm ci, typecheck, data build and verify, the three site builds in parallel, home, tests, check:links and check:mini; the preview and deploy jobs (four wrangler deploys, Custom Domains) are written but commented out until the owner enables them (docs/deploy.md)"
+      "about": "CI: npm ci, typecheck, data build and verify, the three site builds in parallel, home, tests, check:links, check:pages and check:mini; the preview and deploy jobs (four wrangler deploys, Custom Domains) are written but commented out until the owner enables them (docs/deploy.md)"
     },
     {
       "path": "test/cross-site.ts",
       "about": "npm run check:links: every link between the four sites (and between mini-sites, and every outbound.json) resolved against dist/ and config/site.json hosts"
+    },
+    {
+      "path": "test/pagination.ts",
+      "about": "npm run check:pages: no list on a built archive or collection page runs past 2 pages, and no unlinked 'and N more' / 'the N largest' (AGENTS.md, Pagination and counts)"
     },
     {
       "path": "test/deploy-config.ts",

@@ -109,6 +109,24 @@ export const STRINGS = {
   exported: ['Saved {n} classes.', 'נשמרו {n} שיעורים.'],
   imported: ['Loaded: {n} classes marked heard.', 'נטען: {n} שיעורים סומנו כנשמעו.'],
   badFile: ['That file is not a progress file from this site.', 'הקובץ אינו קובץ התקדמות של אתר זה.'],
+  // Outlines of long lists (framework/modules/outline.ts).
+  outlineAlso: ['Also here', 'עוד כאן'],
+  outlineUp: ['Up', 'למעלה'],
+  lvl_month: ['By month', 'לפי חודש'],
+  lvl_day: ['By day', 'לפי יום'],
+  lvl_decade: ['By decade', 'לפי עשור'],
+  lvl_year: ['By year', 'לפי שנה'],
+  lvl_speaker: ['By teacher', 'לפי מגיד שיעור'],
+  lvl_series: ['By series', 'לפי סדרה'],
+  lvl_part: ['By part', 'לפי חלק'],
+  lvl_book: ['By book', 'לפי ספר'],
+  lvl_album: ['By album', 'לפי אלבום'],
+  lvl_person: ['By person', 'לפי אישיות'],
+  lvl_genre: ['By kind', 'לפי סוג'],
+  lvl_letter: ['By letter', 'לפי אות'],
+  lvl_other: ['By group', 'לפי קבוצה'],
+  noKey: ['Not in any of these', 'ללא שיוך'],
+  unsplitNote: ['These recordings carry no tag (book, series, teacher, year, date …) that would divide them further, so they are listed on numbered pages.', 'להקלטות אלה אין תיוג (ספר, סדרה, מגיד שיעור, שנה, תאריך …) שיחלק אותן עוד, ולכן הן מוצגות בעמודים ממוספרים.'],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type StringKey = keyof typeof STRINGS;

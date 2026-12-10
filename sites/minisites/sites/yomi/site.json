@@ -306,7 +306,7 @@
   },
   {
    "path": "/tanya/",
-   "module": "shelf",
+   "module": "site:daily",
    "title": {
     "he": "תניא יומי",
     "en": "Daily Tanya"
@@ -322,12 +322,14 @@
       "work:tanya/daily"
      ]
     },
-    "sort": "cal",
     "chips": [
      "l"
     ],
-    "page_size": 60,
-    "text_filter": true
+    "outline": [
+     "month",
+     "day"
+    ],
+    "heads": "day"
    }
   },
   {
@@ -350,13 +352,15 @@
     },
     "sort": "cal",
     "chips": [],
-    "page_size": 60,
-    "text_filter": true
+    "text_filter": true,
+    "outline": [
+     "month"
+    ]
    }
   },
   {
    "path": "/sicha/",
-   "module": "shelf",
+   "module": "site:daily",
    "title": {
     "he": "שיחה יומית",
     "en": "Sicha Yomi"
@@ -369,15 +373,17 @@
     "where": {
      "speaker": 215
     },
-    "sort": "cal",
     "chips": [],
-    "page_size": 60,
-    "text_filter": true
+    "outline": [
+     "month",
+     "day"
+    ],
+    "heads": "day"
    }
   },
   {
    "path": "/rambam/",
-   "module": "shelf",
+   "module": "site:daily",
    "title": {
     "he": "רמב״ם",
     "en": "Rambam"
@@ -403,13 +409,14 @@
       }
      ]
     },
-    "sort": "ordinal",
     "chips": [
      "l",
      "sp"
     ],
-    "page_size": 60,
-    "text_filter": true
+    "outline": [
+     "book"
+    ],
+    "heads": "hilchos"
    }
   },
   {
@@ -432,7 +439,6 @@
     },
     "sort": "ordinal",
     "chips": [],
-    "page_size": 60,
     "text_filter": true
    }
   },

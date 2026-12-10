@@ -15,6 +15,7 @@ import { todayTargets } from '../framework/modules/today/index';
 import { deriveDays } from './derive';
 import { validateSite, type RouteConfig, type SiteJson } from './config';
 import { SiteCtx, type ModuleDef, type PageSpec } from './context';
+import { unsplitLists } from '../framework/modules/outline';
 import type { Model } from './data';
 import type { DayCopy } from './derive';
 import { fontRegistry } from './fonts';
@@ -157,5 +158,5 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
   const nf = `<div class="ms-404"><h1>${bi(STRINGS.notFound[0], STRINGS.notFound[1])}</h1><p>${bi(STRINGS.notFoundText[0], STRINGS.notFoundText[1])}</p><p><a class="ms-btn" href="${base}/">${bi(STRINGS.backHome[0], STRINGS.backHome[1])}</a></p></div>`;
   write(join(siteOut, '404.html'), page(chrome, { title: { en: STRINGS.notFound[0], he: STRINGS.notFound[1] }, main: nf, module: '404', path: '/404/' }));
   const st = ctx.stats(rows);
-  return { site, pages: all.length, selection: rows.length, hours: st.h, files, fontFiles: theme.fontFiles, card: theme.card, warnings: theme.warnings, cssBytes: Buffer.byteLength(theme.css) };
+  return { site, pages: all.length, selection: rows.length, hours: st.h, files, fontFiles: theme.fontFiles, card: theme.card, warnings: [...theme.warnings, ...unsplitLists(ctx).map((u) => `unsplit list (no level divides it; paged with a note): /${site.slug}${u.path} ${u.rows} rows`)], cssBytes: Buffer.byteLength(theme.css) };
 }

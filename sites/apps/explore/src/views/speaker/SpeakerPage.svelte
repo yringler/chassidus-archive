@@ -3,7 +3,11 @@
   rebbe, hours by work, the years of the texts he teaches) crossfilter each other and the list
   beneath; the selection is in the URL (`rebbe`, `work` slugs or `none`, `from`/`to` years,
   `tbl` per chart shown as a table). Aggregated from the index in the browser: one pass over
-  36,017 rows, then only this speaker's canonical rows (at most ~4,800).
+  36,017 rows, then only this speaker's canonical rows (at most ~5,600).
+  The list: at most 400 rows in full; above that, outlines (by work, series, genre, …: the levels
+  that split the rows) whose entries open Browse with the count Browse shows, and only the rows
+  no entry holds are listed (AGENTS.md "Pagination and counts"). Every series is shown, grouped by
+  sefer when there are more than 8.
 -->
 <script lang="ts">
   import type { Series, SpeakerId, Subject } from '@tlt/data/types';
@@ -12,18 +16,17 @@
   import { archiveUrl } from '../../lib/config';
   import { browseHref, slugMap } from '../../lib/browse';
   import { player } from '../../lib/player.svelte';
-  import { router, type Route } from '../../lib/router.svelte';
+  import { href, router, type Route } from '../../lib/router.svelte';
   import { data } from '../../lib/data.svelte';
   import T from '../../lib/T.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
-  import { getFacts, getLook, groupBy, h1, NONE, pass, readRange, yearLabel, yearStacks, type Bar, type Dim, type Sel } from './model';
+  import { bySeries, getFacts, getLook, groupBy, h1, NONE, pass, planList, readRange, yearLabel, yearStacks, type Bar, type Dim, type Fact, type OutlineSection, type Sel } from './model';
   import Bars from './Bars.svelte';
   import Treemap from './Treemap.svelte';
   import YearChart from './YearChart.svelte';
 
   let { route, id }: { route: Route; id: SpeakerId } = $props();
 
-  const PAGE = 50;
   const sp = $derived(data.speaker(id));
   const look = $derived(data.subjects ? getLook(data.subjects) : null);
   const rows = $derived(data.index && look ? getFacts(data.index, look, id) : null);
@@ -68,11 +71,17 @@
   const listed = $derived(sub(null));
   const listedHours = $derived(listed.reduce((s, f) => s + f.h, 0));
 
-  let shown = $state(PAGE);
+  // At most FULL rows in full; above that, outlines into Browse (model.ts `planList`).
+  const plan = $derived(data.index && look ? planList(data.index, look, listed, sel) : { sections: [], rest: listed });
+  // A remainder no tag can split stays paged, 200 a page, until the data improves (AGENTS.md exception).
+  let restPage = $state(1);
+  const restPages = $derived(plan.rest.length > 400 ? Math.ceil(plan.rest.length / 200) : 1);
   $effect(() => {
-    void route.href;
-    shown = PAGE;
+    void plan;
+    restPage = 1;
   });
+  const restShown = $derived(restPages > 1 ? plan.rest.slice((restPage - 1) * 200, restPage * 200) : plan.rest);
+  const restGroups = $derived(data.index ? bySeries(data.index, restShown) : [{ se: null, rows: restShown }]);
 
   // Selection → URL (each selection is a history entry, so Back undoes it).
   const slugOf = (k: number | null) => (k === null ? null : k === NONE ? 'none' : (look?.subjects[k]?.slug ?? null));
@@ -87,21 +96,69 @@
   const clearAll = () => router.updateQuery({ rebbe: null, work: null, from: null, to: null }, { replace: false });
   const active = $derived(sel.rebbe !== null || sel.work !== null || sel.from !== null);
 
-  const browse = $derived.by(() => {
+  /** The selection as a Browse filter, plus one more group (an outline entry). */
+  function browseFor(extra?: [string, number | string]): string {
     if (!data.subjects || !look) return '/browse?sp=' + id;
-    const filter: Record<string, number[]> = { sp: [id] };
+    const filter: Record<string, (number | string)[]> = { sp: [id] };
     if (sel.rebbe !== null && sel.rebbe !== NONE) filter['rebbe'] = [sel.rebbe];
     if (sel.work !== null && sel.work !== NONE) filter['work'] = [sel.work];
     if (sel.from !== null) {
       const ys = data.subjects.filter((s: Subject) => s.facet === 'year' && look.yearOf[s.i]! >= sel.from! && look.yearOf[s.i]! <= (sel.to ?? sel.from!));
       filter['year'] = ys.map((s) => s.i);
     }
+    if (extra) filter[extra[0]] = [extra[1]];
     return browseHref({ filter }, slugMap(data.subjects));
-  });
+  }
+  const browse = $derived(browseFor());
+
+  const seriesById = $derived(new Map((data.series ?? []).map((s) => [s.id, s])));
+  const LEVEL_NAMES: Record<OutlineSection['level'], [string, string]> = {
+    work: ['By work', 'לפי ספר'],
+    se: ['By series', 'לפי סדרה'],
+    genre: ['By genre', 'לפי סוג'],
+    calendar: ['By date', 'לפי תאריך'],
+    parsha: ['By parsha', 'לפי פרשה'],
+    year: ['By year of the text', 'לפי שנת הטקסט'],
+    topic: ['By topic', 'לפי נושא'],
+    person: ['By person', 'לפי אישיות'],
+  } as Record<OutlineSection['level'], [string, string]>;
+  LEVEL_NAMES.page = LEVEL_NAMES.year;
+  function entryLabel(level: OutlineSection['level'], v: number | string): string {
+    if (level === 'page') return yearLabel(v as number, ui.lang);
+    if (level === 'se') {
+      const s = seriesById.get(String(v));
+      return s ? seriesName(s) : String(v);
+    }
+    return labelOf(look?.subjects[v as number]);
+  }
+  function entryHref(level: OutlineSection['level'], v: number | string): string {
+    if (level === 'page') {
+      const q = new URLSearchParams(route.query);
+      q.set('from', String(v));
+      q.set('to', String(v));
+      return href(route.path, q);
+    }
+    return browseFor([level, v]);
+  }
+  const queueRows = (rows: readonly Fact[]) => player.enqueue(rows.map((f) => f.o), 'end');
 
   // His series and teacher folders, largest first; progress from the player's finished marks.
   const mySeries = $derived((data.series ?? []).filter((s) => s.speaker_id === id).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id)));
-  let allSeries = $state(false);
+  /** Every series; grouped by sefer (top-level work) when there are more than 8. */
+  const seriesGroups = $derived.by((): { key: string; label: string; list: Series[] }[] => {
+    if (mySeries.length <= 8 || !look) return [{ key: '', label: '', list: mySeries }];
+    const m = new Map<string, { key: string; label: string; list: Series[]; n: number }>();
+    for (const s of mySeries) {
+      const w = s.work ? data.subjectBySid(s.work) : undefined;
+      const top = w ? look.subjects[look.topWork[w.i]! >= 0 ? look.topWork[w.i]! : w.i] : undefined;
+      const key = top ? String(top.i) : '';
+      let g = m.get(key);
+      if (!g) m.set(key, (g = { key, label: top ? labelOf(top) : tr('Other', 'אחר'), list: [], n: 0 }));
+      g.list.push(s);
+      g.n += s.count;
+    }
+    return [...m.values()].sort((a, b) => Number(a.key === '') - Number(b.key === '') || b.n - a.n);
+  });
   const start = $derived(mySeries[0]?.r[0] ?? null);
   function progress(s: Series): { done: number; started: boolean; next: number | null } {
     void player.time;
@@ -224,8 +281,10 @@
           <p class="quiet"><T en="Start here: the first part of his largest series." he="התחילו כאן: החלק הראשון של הסדרה הגדולה שלו." /></p>
           <RecordingRow o={start} showSpeaker={false} />
         {/if}
+        {#each seriesGroups as g (g.key)}
+        {#if g.label}<h3 class="sg" dir="auto">{g.label} <span class="quiet">({formatCount(g.list.length, ui.lang)})</span></h3>{/if}
         <ul class="sl">
-          {#each allSeries ? mySeries : mySeries.slice(0, 8) as s (s.id)}
+          {#each g.list as s (s.id)}
             {@const p = progress(s)}
             <li>
               <svg class="ring" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
@@ -244,26 +303,46 @@
             </li>
           {/each}
         </ul>
-        {#if mySeries.length > 8}
-          <button class="link" onclick={() => (allSeries = !allSeries)}>{allSeries ? tr('Show fewer', 'הצג פחות') : tr(`Show all ${mySeries.length}`, `הצג את כל ה־${mySeries.length}`)}</button>
-        {/if}
+        {/each}
       </section>
     {/if}
 
     <section class="list">
       <div class="ch">
         <h2><T en="Recordings" he="הקלטות" /> <span class="quiet">({formatCount(listed.length, ui.lang)} · {formatHours(h1(listedHours), ui.lang)} <T en="h" he="ש׳" />)</span></h2>
-        {#if listed.length}
-          <button class="link" onclick={() => player.enqueue(listed.slice(0, shown).map((f) => f.o), 'end')}><T en="Queue the shown" he="הוסף לתור את המוצגות" /></button>
+        {#if plan.rest.length}
+          <button class="link" onclick={() => queueRows(plan.rest)}><T en="Queue the listed" he="הוסף לתור את הרשומות" /></button>
         {/if}
       </div>
-      {#each listed.slice(0, shown) as f (f.o)}
-        <RecordingRow o={f.o} showSpeaker={false} />
+      {#if plan.sections.length}
+        {#each plan.sections as sec (sec.level)}
+          <h3 class="sg">{tr(...LEVEL_NAMES[sec.level])}</h3>
+          <ul class="ol">
+            {#each sec.entries as e (e.v)}
+              <li><a dir="auto" href={entryHref(sec.level, e.v)}>{entryLabel(sec.level, e.v)}</a> <span class="quiet">{formatCount(e.n, ui.lang)}</span></li>
+            {/each}
+          </ul>
+        {/each}
+        {#if plan.rest.length}
+          <h3 class="sg">{tr('Not in these groups', 'לא בקבוצות אלה')} <span class="quiet">({formatCount(plan.rest.length, ui.lang)})</span></h3>
+        {/if}
+      {/if}
+      {#each restGroups as g (g.se)}
+        {#if restGroups.length > 1}
+          <h4 class="ss" dir="auto">{g.se ? entryLabel('se', g.se) : tr('Not in a series', 'לא בסדרה')} <span class="quiet">({formatCount(g.rows.length, ui.lang)})</span></h4>
+        {/if}
+        {#each g.rows as f (f.o)}
+          <RecordingRow o={f.o} showSpeaker={false} />
+        {/each}
       {:else}
         <p class="quiet"><T en="No recordings match." he="אין הקלטות מתאימות." /></p>
       {/each}
-      {#if listed.length > shown}
-        <button class="more" onclick={() => (shown += PAGE * 2)}>{tr(`Show more (${listed.length - shown} left)`, `הצג עוד (נותרו ${listed.length - shown})`)}</button>
+      {#if restPages > 1}
+        <p class="quiet"><T en="No tag groups these recordings, so they are paged:" he="אין תיוג שמקבץ הקלטות אלה, לכן הן מחולקות לעמודים:" />
+          {#each Array.from({ length: restPages }, (_, k) => k + 1) as p (p)}
+            <button class="link" aria-current={p === restPage ? 'page' : undefined} disabled={p === restPage} onclick={() => (restPage = p)}>{p}</button>
+          {/each}
+        </p>
       {/if}
     </section>
   {/if}
@@ -409,6 +488,26 @@
   .list {
     margin-top: var(--wa-space-l);
   }
+  .sg {
+    font-size: var(--wa-font-size-m);
+    margin: var(--wa-space-s) 0 var(--wa-space-2xs);
+  }
+  .ss {
+    font-size: var(--wa-font-size-s);
+    margin: var(--wa-space-s) 0 0;
+    padding-inline-start: var(--wa-space-m);
+  }
+  .ol {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--wa-space-s);
+    columns: 16rem auto;
+    column-gap: var(--wa-space-l);
+  }
+  .ol li {
+    break-inside: avoid;
+    padding: 0.1em 0;
+  }
   .sl {
     list-style: none;
     padding: 0;
@@ -452,8 +551,7 @@
     stroke-width: 4;
     stroke-linecap: round;
   }
-  .play,
-  .more {
+  .play {
     border: 1px solid var(--wa-color-surface-border);
     border-radius: var(--wa-border-radius-pill);
     background: var(--wa-color-surface-raised);
@@ -465,8 +563,5 @@
     min-height: 0;
     box-shadow: none;
     cursor: pointer;
-  }
-  .more {
-    margin-top: var(--wa-space-s);
   }
 </style>

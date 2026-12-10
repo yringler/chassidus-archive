@@ -14,8 +14,8 @@ import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../.
 import { num } from '../../../framework/shared/format';
 import { pagePath, pagerHtml, pageTitle, partLabel } from '../../../framework/modules/util';
 import {
-  allCourses, avgMin, courseById, courseHref, courseLabel, courseShards, hoursHtml, langHtml, link, PACES, pageIds,
-  pagesOf, paceText, partHtml, scriptTag, seferHref, speakerLink, t2, T, type ClassGroup, type Course, type PageChunk, type Station,
+  allCourses, avgMin, courseVolumes, courseById, courseHref, courseLabel, courseShards, hoursHtml, langHtml, link, PACES, pageIds,
+  pagesOf, paceText, partHtml, scriptTag, seferHref, speakerLink, t2, T, type ClassGroup, type Course, type PageChunk, type Station, type VolumeRun,
 } from './lib';
 
 interface Data { id: string; page: number; pages: number }
@@ -44,7 +44,7 @@ function station(ctx: SiteCtx, x: Station, cls: ClassGroup): string {
   }
   const n = x.part !== null ? `${partHtml(x.part)} ` : '';
   const href = x.canon ? rowHref(ctx, x.canon) : ctx.archiveUrl(x.r.id);
-  return `<li class="sr-st sr-copy"><span class="sr-gap-n">${n}</span><span class="sr-gap-t">${ctx.b({ en: 'filed under another course', he: 'נמצא בקורס אחר' })}</span> <a href="${esc(href)}">${ctx.b({ en: 'open', he: 'פתיחה' })}</a></li>`;
+  return `<li class="sr-st sr-copy"><span class="sr-gap-n">${n}</span><a class="sr-gap-t" href="${esc(href)}">${ctx.b({ en: 'filed under another course', he: 'נמצא בקורס אחר' })}</a></li>`;
 }
 
 function classLabel(ctx: SiteCtx, c: Course, ch: PageChunk): string {
@@ -56,26 +56,66 @@ function classLabel(ctx: SiteCtx, c: Course, ch: PageChunk): string {
   return `${n}${t}${cont}${parts}`;
 }
 
+/** A volume's name (the subject), or "Other" for classes on none. */
+function volName(ctx: SiteCtx, v: VolumeRun): string {
+  if (!v.vol) return ctx.t('other');
+  // "חלק ה'" alone does not say which sefer: name the parent when the label does not.
+  const s = ctx.subject(v.vol);
+  const up = s && s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+  const own = `${s?.label_he ?? ''} ${s?.label_en ?? ''}`;
+  const named = up && [up.label_he, up.label_en].some((x) => x && own.includes(x));
+  return up && !named ? `${ctx.subjectHtml(up.sid)} · ${ctx.subjectHtml(v.vol)}` : ctx.subjectHtml(v.vol);
+}
+
+/** The volume heading before chunk `k` of a page, when a run starts there (or the page starts in one). */
+function volHead(ctx: SiteCtx, runs: VolumeRun[] | null, chunks: PageChunk[], k: number): string {
+  if (!runs) return '';
+  const ch = chunks[k] as PageChunk;
+  const at = runs.findIndex((r) => ch.ci >= r.first && ch.ci <= r.last);
+  const v = runs[at];
+  if (!v) return '';
+  const starts = ch.ci === v.first && ch.start === 0;
+  if (!starts && k > 0) return '';
+  const cont = starts ? '' : ` <span class="ms-cont">(${ctx.t('continued')})</span>`;
+  return `<h2 class="sr-vol"${starts ? ` id="v-${at + 1}"` : ''}>${volName(ctx, v)}${cont} <span class="ms-n">${num(v.rows)}</span></h2>`;
+}
+
 function rail(ctx: SiteCtx, c: Course, chunks: PageChunk[]): string {
+  const runs = courseVolumes(ctx, c);
   if (c.library) {
+    const h = runs ? 'h3' : 'h2';
     return chunks
-      .map((ch) => {
+      .map((ch, k) => {
         const cl = c.classes[ch.ci] as ClassGroup;
         const rows = ch.stations.filter((x) => x.kind === 'row').length;
         const pr = rows > 1 ? `<div class="ms-progress" data-ms-progress><progress max="${rows}" value="0"></progress><span class="ms-progress-t"><span data-ms-heard>0</span> / ${num(rows)} ${ctx.t('heard')}</span></div>` : '';
         const items = ch.stations.map((x) => station(ctx, x, cl)).join('');
-        return `<section class="sr-sub" data-ms-course><h2 class="sr-cls">${classLabel(ctx, c, ch)}</h2>${pr}<ul class="ms-list sr-rail" data-ms-list>${items}</ul></section>`;
+        return `${volHead(ctx, runs, chunks, k)}<section class="sr-sub" data-ms-course><${h} class="sr-cls">${classLabel(ctx, c, ch)}</${h}>${pr}<ul class="ms-list sr-rail" data-ms-list>${items}</ul></section>`;
       })
       .join('');
   }
   const items = chunks
-    .map((ch) => {
+    .map((ch, k) => {
       const cl = c.classes[ch.ci] as ClassGroup;
+      const vh = volHead(ctx, runs, chunks, k);
       const label = c.classes.length > 1 && cl.stations.length > 1 ? `<li class="sr-cls" aria-hidden="false">${classLabel(ctx, c, ch)}</li>` : '';
-      return label + ch.stations.map((x) => station(ctx, x, cl)).join('');
+      return (vh ? `<li class="sr-volli">${vh}</li>` : '') + label + ch.stations.map((x) => station(ctx, x, cl)).join('');
     })
     .join('');
   return `<ul class="ms-list sr-rail" data-ms-list data-ms-marks>${items}</ul>`;
+}
+
+/** Page 1 of a course with volume headings: the volumes with their class counts, linking to where each starts. */
+function volToc(ctx: SiteCtx, c: Course, base: string): string {
+  const runs = courseVolumes(ctx, c);
+  if (!runs) return '';
+  const pages = pagesOf(ctx, c);
+  const li = runs.map((v, i) => {
+    const p = pages.findIndex((pg) => pg.some((ch) => ch.ci === v.first && ch.start === 0));
+    const href = `${ctx.base}${pagePath(base, p + 1)}#v-${i + 1}`;
+    return `<li><a href="${esc(href)}">${volName(ctx, v)}</a> <span class="ms-n">${num(v.rows)}</span></li>`;
+  }).join('');
+  return `<nav class="sr-vols" aria-labelledby="sr-vols-h"><h2 id="sr-vols-h">${ctx.b({ en: 'Volumes', he: 'כרכים' })}</h2><ul class="sr-vols-l">${li}</ul></nav>`;
 }
 
 function pace(ctx: SiteCtx, c: Course, shard: string): string {
@@ -140,7 +180,7 @@ function render(page: PageSpec, route: { path: string }, ctx: SiteCtx): string {
   const bar = playable ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
   const pager = pagerHtml(ctx, { base, page: d.page, pages: d.pages });
   const top = `<div class="sr-top" style="--line: var(--ms-line-${c.line})">${head}<p class="sr-stats">${stats}</p>${progress}${next}</div>`;
-  const side = first ? `${libNote}${twin(ctx, c)}${legend(ctx, c)}${pace(ctx, c, sh.c)}` : '';
+  const side = first ? `${libNote}${twin(ctx, c)}${legend(ctx, c)}${pace(ctx, c, sh.c)}${volToc(ctx, c, base)}` : '';
   return `${top}${side}${pager}<div class="sr-course${c.library ? ' sr-lib' : ''}" data-ms-queue style="--line: var(--ms-line-${c.line})">${bar}${rail(ctx, c, chunks)}</div>${pager}${scriptTag(ctx)}`;
 }
 

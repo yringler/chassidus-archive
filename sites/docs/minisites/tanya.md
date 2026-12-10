@@ -34,7 +34,8 @@ Open a chapter and see every class on it, grouped by teacher, in order. Pick one
 | `/tanya/likkutei-amarim/<n>/` | `section` | one chapter: teachers as collapsible groups, each with its parts in order; language chips; prev/next chapter |
 | `/tanya/shaar-hayichud/`, `/igeres-hateshuva/`, `/igeres-hakodesh/`, `/kuntres-acharon/` and `/<n>/` under each | `toc`, `section` | same pattern per part |
 | `/tanya/teachers/` | `people` | every teacher with hours and which parts he covers |
-| `/tanya/teachers/<speaker_id>/` | `course` | his series as courses, with a chapter coverage bar (which of the 53 he taught) |
+| `/tanya/teachers/<speaker_id>/` | `course` | his series as courses, with a chapter coverage bar (which of the 53 he taught). Over 400 classes (R' Yoel Kahn 1,165, R' Gurary 494): the framework outline, part of the sefer first (`/tanya/teachers/8/likkutei-amarim/`), then, for a part still over 400 (R' Kahn's Likkutei Amarim, 717), his series (`…/likkutei-amarim/s717/`), small series inline with series subheadings |
+| `/tanya/english/` | `shelf` | the English classes (524): outline by part of the sefer, Likkutei Amarim (461) then by teacher |
 | `/tanya/about/` | `prose` | sources and credits |
 
 About 230 static pages **[E]**.

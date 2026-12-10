@@ -3,7 +3,7 @@
  * maamarim (data/order.json), with the depth gauge: total hours in large type, hours per
  * maamar, and the framework's progress bar over the whole course in hours ("12 / 117 hours heard").
  * A course is a series, a gurari folder group, or a teacher's HM / Otzer classes with no series.
- * path: /<h>/course/:series/ ; params: { hemshech, min?: 2, page_size? }
+ * path: /<h>/course/:series/ ; params: { hemshech, min?: 2 } (200 rows a page)
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';

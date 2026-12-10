@@ -13,7 +13,7 @@ Build: `npm run build:mini -- --site farbrengen` (from `sites/`).
 | `modules/who.ts` | `site:who`: `/who/<speaker id>/` by year, `/who/none/` (no speaker named) and `/who/` |
 | `modules/year.ts` | `site:year`: `/year/<yyyy>/` by month, `/year/none/`, and the `/years/` axis |
 | `modules/event.ts` | `site:event`: `/e/<key>/`, one farbrengen played through ("Part 4 of 15 · from 1:02:10") |
-| `modules/sit.ts` | `site:sit`: `/sit/`, every complete farbrengen of an hour or more, paged |
+| `modules/sit.ts` | `site:sit`: `/sit/`, every complete farbrengen of an hour or more, 200 a page (two pages) |
 
 **Events** are the framework's `ctx.events()`, which now follows this site's rule: (speaker, or the set of HM leaf categories for a speaker-less row) × the row's whole `cal` set × year, every row in an event: 731 events over the 1,923 HM rows, as the spec counts, plus 2 from the baras files (733). Keys and URLs (`/e/<year>-<date>-<speaker>/`) are the framework's.
 

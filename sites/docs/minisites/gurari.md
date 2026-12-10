@@ -32,9 +32,9 @@ The Drive is a live mirror: counts move with every sync. The site reads the cata
 | `/gurari/` | `home` | "new this month" (by `drive_modified`); continue; the collections; language switch |
 | `/gurari/c/<collection>/` | `toc` | a collection's books and series |
 | `/gurari/s/<series>/` | `course` | one series in `part_number` order, with `part_ref` (pages, chapter) beside each class |
-| `/gurari/tanya/` | `toc` | his Tanya by chapter, English and Yiddish side by side (`perek`) |
+| `/gurari/tanya/` | `toc` | his Tanya by chapter, English and Yiddish side by side (`perek`); a part's page (`/gurari/tanya/<part>/`) holds 200 classes, measured by the bytes of its two-column rows so it stays under the page limit (Likkutei Amarim: two pages) |
 | `/gurari/maamarim/` | `toc` | standalone maamarim by ד"ה and year; עיון and גירסא marked |
-| `/gurari/new/` | `shelf` | everything by upload date |
+| `/gurari/new/` | `site:new` | everything by upload date, newest first: over 400 classes, so an outline of the years they were added, each count opening `/gurari/new/<year>/` (that year by month) |
 | `/gurari/about/` | `prose` | about the teacher and the shiurim. **[G]** Text and full name from the owner |
 
 About 120 static pages **[E]**.

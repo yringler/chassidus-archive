@@ -1,13 +1,15 @@
 /**
  * farbrengen `site:sit`: `/sit/`, every complete farbrengen of an hour or more (with a speaker
  * named), grouped by length and newest first in each group: the list behind the home page's
- * "Sit down". Paged at `page_size` rows (`/sit/page/2/` …) to stay under the page budget.
- * params:
- *   page_size?: 120
+ * "Sit down". About 390 evenings: up to 200 a page (pageSize), so at most two pages
+ * (`/sit/page/2/`), split evenly. Past 400 evenings the owner's rule (AGENTS.md "Pagination and
+ * counts") wants the length bands as pages of their own; the build warns when that happens.
+ * params: none.
  */
 import { pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { chunkList, numParam, pagePath, pagerHtml, pageTitle, type Params } from '../../../framework/modules/util';
+import { unsplitLists } from '../../../framework/modules/outline';
+import { chunkList, LIST_MAX, pagePath, pagerHtml, pageSize, pageTitle, type Params } from '../../../framework/modules/util';
 import { eventList, longEvents, pair, type Ev } from './_lib';
 
 const BANDS: [number, number, string, string][] = [
@@ -29,8 +31,10 @@ const bandHtml = (b: number) => { const x = BANDS[b] as [number, number, string,
 const sit: ModuleDef = {
   name: 'site:sit',
   pages(route, ctx) {
-    const size = numParam((route.params ?? {}) as Params, 'page_size', 120);
-    const chunks = chunkList(items(ctx), size);
+    const all = items(ctx);
+    if (all.length > LIST_MAX) unsplitLists(ctx).push({ path: route.path, rows: all.length });
+    const size = pageSize((route.params ?? {}) as Params);
+    const chunks = chunkList(all, Math.ceil(all.length / Math.max(1, Math.ceil(all.length / size))));
     const labels = chunks.map((c) => (c[0] ? bandHtml(c[0].band) : ''));
     const title = route.title ?? { en: 'Sit down', he: 'שבו' };
     return chunks.map((c, i) => ({ path: pagePath(route.path, i + 1), vars: {}, title: pageTitle(title, i + 1), data: { items: c, page: i + 1, pages: chunks.length, labels } satisfies SitPage }));

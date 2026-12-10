@@ -8,7 +8,7 @@
  * the recordings about the month as a whole. Daily-cycle rows are left out (lib.occRows).
  * A path without `:month` is the year: thirteen month cards with their occasion pages.
  *
- * params: { page_size?: 75 }
+ * params: none (200 rows a page, pageSize)
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';

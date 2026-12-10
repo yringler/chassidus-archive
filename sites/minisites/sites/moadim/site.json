@@ -17,9 +17,9 @@
  "routes": [
   {"path": "/", "module": "site:home", "params": {"avos": "/pirkei-avos/"}},
   {"path": "/months/", "module": "site:month", "title": {"he": "החודשים", "en": "The months"}, "nav": {"he": "חודשים", "en": "Months"}},
-  {"path": "/month/:month/", "module": "site:month", "params": {"page_size": 75}},
+  {"path": "/month/:month/", "module": "site:month"},
   {"path": "/pirkei-avos/", "module": "site:avos", "params": {"work": "work:pirkei_avos"}, "title": {"he": "פרקי אבות", "en": "Pirkei Avos"}, "nav": {"he": "פרקי אבות", "en": "Pirkei Avos"}},
   {"path": "/about/", "module": "site:prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}},
-  {"path": "/:occ/", "module": "site:occasion", "params": {"page_size": 75, "farbrengen": "/farbrengen/"}}
+  {"path": "/:occ/", "module": "site:occasion", "params": {"farbrengen": "/farbrengen/"}}
  ]
 }

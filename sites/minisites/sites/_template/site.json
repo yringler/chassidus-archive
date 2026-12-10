@@ -17,7 +17,7 @@
       "people": 8}},
     {"path": "/likkutei-amarim/", "module": "toc", "params": {"work": "work:tanya/likkutei_amarim"}, "nav": {"he": "פרקים", "en": "Chapters"}},
     {"path": "/likkutei-amarim/:n/", "module": "section", "params": {"work": "work:tanya/likkutei_amarim"}},
-    {"path": "/all/", "module": "shelf", "params": {"chips": ["l", "sp"], "page_size": 100}, "title": {"he": "כל השיעורים", "en": "All recordings"}, "nav": {"he": "הכל", "en": "All"}},
+    {"path": "/all/", "module": "shelf", "params": {"chips": ["l", "sp"]}, "title": {"he": "כל השיעורים", "en": "All recordings"}, "nav": {"he": "הכל", "en": "All"}},
     {"path": "/teachers/", "module": "people", "params": {"cover": ["work:tanya/likkutei_amarim", "work:tanya/shaar_hayichud", "work:tanya/igeres_hateshuva", "work:tanya/igeres_hakodesh"]}, "nav": {"he": "מגידי שיעור", "en": "Teachers"}},
     {"path": "/teachers/:speaker/", "module": "course", "params": {"by": "speaker", "coverage": "work:tanya/likkutei_amarim"}},
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "nav": {"he": "אודות", "en": "About"}}

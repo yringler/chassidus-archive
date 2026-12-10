@@ -3,8 +3,9 @@
  *
  * The language is the source site's label (`spoken_lang` where a decision set it), not a
  * check of the audio. Listing every recording would be about 180 pages of 200, so a language
- * page is a summary: counts, then the speakers, works and genres in that language, each
- * linking on; the full filtered list is the interactive site's Browse (`?language=`).
+ * page is a summary: counts, then every speaker (under count bands when there are more than 40),
+ * rebbe, work and genre in that language, each linking on; the full filtered list is the
+ * interactive site's Browse (`?language=`).
  */
 import type { LangCode, Ordinal } from '@tlt/data/types';
 import { definePage } from '../build/contract';
@@ -25,12 +26,11 @@ export default definePage<LangCode>({
         list.push(o);
         secs += model.index.d[o] ?? 0;
       }
-    const chips = (f: 'work' | 'genre' | 'rebbe', n: number) =>
+    // Every rebbe, work and genre in the language (46 works at most), largest first.
+    const chips = (f: 'work' | 'genre' | 'rebbe') =>
       countChips(
         ctx,
-        facetCounts(model, list, f, f === 'work')
-          .slice(0, n)
-          .map(([s, c]) => [ctx.link(s), c]),
+        facetCounts(model, list, f, f === 'work').map(([s, c]) => [ctx.link(s), c]),
       );
     const main =
       `<h1>${ctx.ui(...name)}</h1>` +
@@ -38,10 +38,10 @@ export default definePage<LangCode>({
       `<p class="note">${ctx.ui('As the source sites label it, not a check of the audio.', 'לפי סימון אתרי המקור, ללא בדיקת ההקלטה.')} <a href="${ctx.esc(
         ctx.explore(`/browse?language=${l}`),
       )}">${ctx.ui('Every recording in this language, in the interactive site', 'כל ההקלטות בשפה זו, באתר האינטראקטיבי')}</a></p>` +
-      section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, list, 40)) +
-      section(ctx.ui('Rebbes', 'רבותינו'), chips('rebbe', 12)) +
-      section(ctx.ui('Works', 'ספרים'), chips('work', 30)) +
-      section(ctx.ui('Genres', 'סוגים'), chips('genre', 12));
+      section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, list)) +
+      section(ctx.ui('Rebbes', 'רבותינו'), chips('rebbe')) +
+      section(ctx.ui('Works', 'ספרים'), chips('work')) +
+      section(ctx.ui('Genres', 'סוגים'), chips('genre'));
     return ctx.layout({
       title: name[0],
       path: route.path,

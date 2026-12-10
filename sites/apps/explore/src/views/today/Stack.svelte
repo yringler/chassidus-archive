@@ -1,8 +1,14 @@
 <!--
-  One stack of the Today view: a card with a heading, Play / Queue all, the first rows and
-  "Show more". The rows come from the engine (canonical recordings, copies folded). With
-  `role` set, the rows are split by their role for `roleSid`, "about this day" or "said on this
-  day", from `calendar/counts.json` `roles` (older builds: each row's detail, fetched on demand).
+  One stack of the Today view: a card with a heading, Play / Queue all and the rows. The rows
+  come from the engine (canonical recordings, copies folded). With `role` set, the rows are split
+  by their role for `roleSid`, "about this day" or "said on this day", from `calendar/counts.json`
+  `roles` (older builds: each row's detail, fetched on demand).
+
+  At most FULL (400) rows are listed, all of them, in a scrolling box; above that the stack is an
+  outline by speaker (or language, when the filter already holds a speaker) whose entries open the
+  same rows narrowed to that value: in Browse, or through `narrow` (the day stack's own speaker
+  and language filters, which also keep the role split). Each count is what its link shows; rows
+  with no value for the level are listed under the outline (AGENTS.md "Pagination and counts").
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -11,19 +17,23 @@
   import { engine } from '../../lib/engine.svelte';
   import type { Filter, FacetGroup, FacetValue } from '../../lib/engine-protocol';
   import { player } from '../../lib/player.svelte';
-  import { tr, ui } from '../../lib/i18n.svelte';
+  import { nameOf, pick, tr, ui } from '../../lib/i18n.svelte';
+  import { browseHref, slugMap } from '../../lib/browse';
   import { formatCount } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
 
+  /** Rows listed in full; above this the stack is an outline. */
+  const FULL = 400;
   type Role = 'about' | 'said';
+  type Level = 'sp' | 'l';
   let {
     filter,
-    step = 5,
     role = null,
     roleSid = null,
     counts = [],
     oncounts,
+    narrow,
     head,
     controls,
     empty,
@@ -31,11 +41,12 @@
     tone = 'brand',
   }: {
     filter: Filter | null;
-    step?: number;
     role?: Role | null;
     roleSid?: Sid | null;
     counts?: FacetGroup[];
     oncounts?: (c: Partial<Record<FacetGroup, [FacetValue, number][]>>, total: number) => void;
+    /** The link for an outline entry; default: Browse with the filter narrowed to it. */
+    narrow?: (level: Level, v: FacetValue) => string;
     head: Snippet<[number | null]>;
     controls?: Snippet;
     empty?: Snippet;
@@ -43,90 +54,93 @@
     tone?: 'brand' | 'warning' | 'about' | 'said';
   } = $props();
 
-  let shown = $state(0);
-  let total = $state<number | null>(null);
-  let rows = $state<Ordinal[]>([]);
+  let list = $state<Ordinal[] | null>(null);
   let busy = $state(false);
   let queued = $state(false);
-  /** The full ordinal list of a role split, kept while the filter stays the same. */
-  let split: { key: string; list: Ordinal[] } | null = null;
 
   const key = $derived(JSON.stringify([filter, role, roleSid]));
-  // A new filter starts again at the first page.
   $effect(() => {
     void key;
-    shown = step;
     queued = false;
   });
 
   $effect(() => {
     const f = filter;
-    const n = shown;
-    const k = key;
-    if (!f || !n) return;
+    if (!f) {
+      list = null;
+      return;
+    }
     let stale = false;
     busy = true;
-    const done = (t: number, r: Ordinal[]) => {
+    list = null;
+    const done = (l: Ordinal[]) => {
       if (stale) return;
-      total = t;
-      rows = r;
+      list = l;
       busy = false;
     };
-    if (!role || !roleSid) {
+    if (counts.length)
       engine
-        .query({ filter: f, limit: n, counts: counts.length ? counts : [] })
-        .then((r) => {
-          if (stale) return;
-          done(r.total, r.rows);
-          if (counts.length) oncounts?.(r.counts, r.total);
-        })
-        .catch(() => done(0, []));
-    } else if (split?.key === k) {
-      done(split.list.length, split.list.slice(0, n));
+        .query({ filter: f, limit: 0, counts })
+        .then((r) => !stale && oncounts?.(r.counts, r.total))
+        .catch(() => {});
+    const all = engine.select({ filter: f });
+    if (!role || !roleSid) {
+      all.then((a) => done(Array.from(a))).catch(() => done([]));
     } else {
-      rows = [];
-      total = null;
       const want = role === 'about' ? ['occasion', 'both'] : ['delivered', 'both'];
       const rr = data.counts?.roles?.[roleSid];
-      const finish = (list: Ordinal[]) => {
-        split = { key: k, list };
-        done(list.length, list.slice(0, n));
-      };
       if (rr) {
         // counts.json lists the sid's `delivered` and `both` rows: no detail chunk is fetched.
         const del = new Set(rr.delivered);
         const both = new Set(rr.both);
-        engine
-          .select({ filter: f })
-          .then((all) => finish(Array.from(all).filter((o) => (role === 'about' ? !del.has(o) : del.has(o) || both.has(o)))))
-          .catch(() => done(0, []));
+        all.then((a) => done(Array.from(a).filter((o) => (role === 'about' ? !del.has(o) : del.has(o) || both.has(o))))).catch(() => done([]));
       } else {
         // Older builds: each row's role from its detail (one 500-row chunk at a time).
-        engine
-          .select({ filter: f })
-          .then((all) => Promise.all(Array.from(all, (o) => data.detail(o))))
-          .then((ds) => finish(ds.filter((d) => d && want.includes(d.cal_role[roleSid] ?? '')).map((d) => d!.o)))
-          .catch(() => done(0, []));
+        all
+          .then((a) => Promise.all(Array.from(a, (o) => data.detail(o))))
+          .then((ds) => done(ds.filter((d) => d && want.includes(d.cal_role[roleSid] ?? '')).map((d) => d!.o)))
+          .catch(() => done([]));
       }
     }
     return () => (stale = true);
   });
 
-  async function all(): Promise<Ordinal[]> {
-    if (!filter) return [];
-    if (role && split?.key === key) return split.list.slice(0, 200);
-    const r = await engine.query({ filter, limit: 200 });
-    return r.rows;
-  }
+  const total = $derived(list ? list.length : null);
+
+  /** Above FULL: the first level (speaker, then language) the filter does not fix that splits the rows. */
+  const outline = $derived.by((): { level: Level; entries: [FacetValue, number][]; rest: Ordinal[] } | null => {
+    const x = data.index;
+    if (!list || list.length <= FULL || !x || !filter) return null;
+    for (const level of ['sp', 'l'] as const) {
+      if (filter[level]?.length) continue;
+      const col = level === 'sp' ? x.sp : x.l;
+      const m = new Map<FacetValue, number>();
+      const rest: Ordinal[] = [];
+      for (const o of list) {
+        const v = col[o];
+        if (v == null) rest.push(o);
+        else m.set(v, (m.get(v) ?? 0) + 1);
+      }
+      if (m.size < 2) continue;
+      return { level, entries: [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))), rest };
+    }
+    return null;
+  });
+  const rows = $derived(outline ? outline.rest : (list ?? []));
+
+  const LANGS: Record<string, [string, string]> = { he: ['Hebrew', 'עברית'], yi: ['Yiddish', 'יידיש'], en: ['English', 'אנגלית'] };
+  const entryLabel = (level: Level, v: FacetValue) =>
+    level === 'sp' ? nameOf(data.speaker(Number(v))) || `#${v}` : LANGS[String(v)] ? pick({ en: LANGS[String(v)]![0], he: LANGS[String(v)]![1] }) : String(v);
+  const entryHref = (level: Level, v: FacetValue) =>
+    narrow ? narrow(level, v) : browseHref({ filter: { ...filter, [level]: [v] } }, data.subjects ? slugMap(data.subjects) : null);
+
   async function playAll() {
-    const list = await all();
-    if (!list.length) return;
+    if (!list?.length) return;
     player.play(list[0]!);
     if (list.length > 1) player.enqueue(list.slice(1), 'next');
   }
   async function queueAll() {
-    const list = await all();
-    if (list.length) player.enqueue(list, 'end');
+    if (list?.length) player.enqueue(list, 'end');
     queued = true;
   }
 </script>
@@ -134,7 +148,7 @@
 <section class="td-stack" data-tone={tone} aria-labelledby="{id}-h" data-testid={id} aria-busy={busy}>
   <header>
     <div class="td-head" id="{id}-h">{@render head(total)}</div>
-    {#if rows.length}
+    {#if list?.length}
       <div class="td-acts">
         <button class="td-btn td-primary" onclick={playAll}>
           <Icon name="play" />{tr('Play', 'נגן')}
@@ -146,20 +160,29 @@
     {/if}
   </header>
   {@render controls?.()}
+  {#if outline}
+    <div class="td-outline" data-testid="{id}-outline">
+      <p class="td-q">
+        {outline.level === 'sp' ? tr('By speaker; each count is what its link shows.', 'לפי מגיד שיעור; כל מספר הוא מה שהקישור מציג.') : tr('By language; each count is what its link shows.', 'לפי שפה; כל מספר הוא מה שהקישור מציג.')}
+      </p>
+      <ul>
+        {#each outline.entries as [v, n] (v)}
+          <li><a href={entryHref(outline.level, v)}><bdi>{entryLabel(outline.level, v)}</bdi></a> <span class="td-q">{formatCount(n, ui.lang)}</span></li>
+        {/each}
+      </ul>
+      {#if rows.length}
+        <p class="td-q">{outline.level === 'sp' ? tr('Speaker not listed', 'מגיד השיעור לא צוין') : tr('Language not listed', 'השפה לא צוינה')} ({formatCount(rows.length, ui.lang)})</p>
+      {/if}
+    </div>
+  {/if}
   {#if rows.length}
     <div class="td-rows">
       {#each rows as o (o)}<RecordingRow {o} />{/each}
     </div>
-    {#if total !== null && total > rows.length}
-      <button class="td-more" onclick={() => (shown += step * 2)}>
-        {tr('Show more', 'הצג עוד')} <span class="td-q">({formatCount(total - rows.length, ui.lang)})</span>
-        <Icon name="chevronDown" />
-      </button>
-    {/if}
-  {:else if busy || total === null}
+  {:else if busy || list === null}
     <div class="td-skel" aria-hidden="true"><i></i><i></i><i></i></div>
     {#if role && busy}<p class="td-q">{tr('Sorting by role…', 'ממיין לפי סוג…')}</p>{/if}
-  {:else}
+  {:else if !outline}
     {#if empty}{@render empty()}{:else}<p class="td-q">{tr('No recordings.', 'אין הקלטות.')}</p>{/if}
   {/if}
 </section>
@@ -241,19 +264,23 @@
     display: flex;
     flex-direction: column;
     margin-inline: calc(-1 * var(--wa-space-s));
+    max-height: 30rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .td-more {
-    align-self: center;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wa-space-2xs);
-    padding: var(--wa-space-2xs) var(--wa-space-m);
-    color: var(--wa-color-text-link);
-    font: inherit;
-    background: transparent;
-    border: 1px solid var(--wa-color-surface-border);
-    border-radius: var(--wa-border-radius-pill);
-    cursor: pointer;
+  .td-outline ul {
+    list-style: none;
+    margin: var(--wa-space-2xs) 0 0;
+    padding: 0;
+    max-height: 20rem;
+    overflow-y: auto;
+    columns: 12rem auto;
+    column-gap: var(--wa-space-m);
+  }
+  .td-outline li {
+    break-inside: avoid;
+    font-size: var(--wa-font-size-s);
+    padding: 0.1em 0;
   }
   .td-q {
     margin: 0;

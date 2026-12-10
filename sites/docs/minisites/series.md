@@ -29,7 +29,7 @@ Canonical recordings with a `series_id`, grouped by series; a series is listed w
 | Route | Module | Content |
 |---|---|---|
 | `/series/` | `home` | "continue" row; the catalogue with filters (sefer, teacher, language, length) |
-| `/series/c/<ser_id>/` | `course` | the course: classes in order, hours, progress, next-up (122 pages) |
+| `/series/c/<ser_id>/` | `course` | the course: classes in order, hours, progress, next-up. 200 listed classes a page (gap and copy stations do not count), so every course is one or two pages. A course over 200 classes whose classes fall in runs of 10 or more per volume gets volume headings and a "Volumes" contents line (today only R' Yoel Kahn's Sefer HaMaamarim library, `/series/c/1001575/`, 314 classes in 7 runs) |
 | `/series/sefer/<work>/` | `shelf` | the courses on one sefer compared: teacher, hours, classes, language |
 | `/series/teacher/<speaker_id>/` | `shelf` | one teacher's courses |
 | `/series/how/` | `prose` | how progress is kept (in this browser only) |

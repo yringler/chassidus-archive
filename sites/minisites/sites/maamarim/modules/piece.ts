@@ -9,13 +9,14 @@
  * - other maamarim with the same ד"ה.
  * Pages at `/m/<10-hex key>/`. A long piece is split at `page/<n>/` so that every page still
  * shows the teachers side by side: page n holds the next slice of each column (see `slices`),
- * page 1 within `page_size` rows (default 60) and about 120 KB of rows.
- * params: { page_size?: number }
+ * page 1 within 200 rows (the framework's page size) and PAGE_BYTES of rows, so a piece of at
+ * most 400 recordings takes at most two pages.
+ * params: { page_size? (ignored: 200) }
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { dayHtml, PAGE_BYTES, rowBytes, pagePath, pagerHtml, pageTitle, sortInClass, yearNum, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { dayHtml, PAGE_BYTES, rowBytes, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, yearNum, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
 import { entry, hrs, pieces, REBBE, s, S, sidKey, teacherGroups, yearMark, type PieceInfo } from './lib';
 
@@ -153,7 +154,7 @@ const piece: ModuleDef = {
   name: 'site:piece',
   pages(route, ctx) {
     const p = (route.params ?? {}) as Params;
-    const size = typeof p['page_size'] === 'number' ? p['page_size'] : 60;
+    const size = pageSize(p);
     const out: PageSpec[] = [];
     for (const pc of pieces(ctx).values()) {
       const groups: { group: G; rows: RecordingDetail[] }[] = [

@@ -55,7 +55,7 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 | Home | `/` | 1 |
 | Recording | `/r/<id>` | **[V]** 36,017. `<id>` is the unified `rid` (`/r/5411`, `/r/1004280`); a teacher-archive file is `g-<k>` or `b-<k>`, `k` = its shard `key` in base 36 |
 | Class (a multi-part unit) | `/c/<uid>` | **[V]** 5,976: 1,372 otzer classes with more than one part and 4,604 HM leaf categories with at least 2 items |
-| Speaker index, speaker, speaker × subject | `/speakers`, `/speakers/<speaker_id>-<slug>`, `/speakers/<speaker_id>-<slug><subject path>` | **[V]** 209 + 2,029 slices + 214 further slice pages |
+| Speaker index, speaker, speaker × subject | `/speakers`, `/speakers/<speaker_id>-<slug>`, `/speakers/<speaker_id>-<slug><subject path>` | **[V]** 1 + 208 speakers; 2,029 slices, 13 "Speaker not listed" slices (`/speakers/unlisted<subject path>`) and `/speakers/unlisted`; 208 narrower scopes (`/speakers/87-the-rebbe/genres/farbrengen/years/5739`); 80 second pages |
 | Seforim index | `/seforim` | 1 |
 | Rebbe | `/seforim/<rebbe>` (`/seforim/rashab`) | **[V]** 7 with recordings |
 | Work, part of a work | `/seforim/w/<work path>` (`/seforim/w/tanya/likkutei_amarim`) | **[V]** 57 |
@@ -68,16 +68,16 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 | People index, person | `/people`, `/people/<slug>` | **[V]** 1 + 76 |
 | Genre | `/genres/<slug>` | **[V]** 10 |
 | Language | `/languages/<yi\|he\|en>` | 3 |
-| Series index, series | `/series`, `/series/<ser_id>` | **[V]** 628 + 10 further list pages |
+| Series index, series | `/series`, `/series/<ser_id>` | **[V]** 628 + 7 second pages (series of 201–400 recordings) |
 | Teacher archive, folder | `/teachers/<gurari\|baras>`, `/teachers/<name>/<k>` | **[V]** 2 + 111 (93 + 18) |
 | Source trees | `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` | **[V]** 2,450 HM categories that have children; the otzer work and topic terms (`../otzer/data/taxonomy/terms.json`; speaker and language terms get no page) |
 | Search | `/search` | 1 |
 | About, data, credits, 404 | `/about`, `/about/data`, `/about/credits`, `/404` | 4 |
-| Further pages of subject lists | `…/page/<n>` | **[V]** 509 at 200 rows a page |
+| Further pages of lists | `…/page/2` | **[V]** 96 at 200 rows a page (80 speaker slices and scopes, 7 series, 9 otzer terms); no list has a third page ([pagination](#pagination-and-outlines)) |
 
 **Slug rule.** A subject's slug is the part of its `sid` after the facet prefix when that is ASCII (`work:tanya/likkutei_amarim`, `cal:09-19`, `topic:teshuva`), with `:` turned into `/`. **[V]** 4,016 sids contain Hebrew (2,350 pieces, 1,148 sections, 515 tags, 3 works); their slug is `k` + the subject's integer `key` in base 36 (8 characters). The Hebrew label is on the page and in the `<title>`, so nothing is lost but the pretty URL. Speaker slugs come from `name_en`; the 16 speakers with no `name_en` **[V]** get the id alone. The slug after the id is decoration: the build emits only the canonical form.
 
-**Page budget.** **[V/E]** About 51,900 HTML files (the table's sum). That is over the Workers Free limit of 20,000 files per Worker version and inside the Workers Paid limit of 100,000; see [stack.md](stack.md#file-count) for the choice.
+**Page budget.** **[V]** 53,376 HTML files (53,427 files with assets and sitemaps), build of 2026-12-10. That is over the Workers Free limit of 20,000 files per Worker version and inside the Workers Paid limit of 100,000; see [stack.md](stack.md#file-count) for the choice.
 
 ## Page types
 
@@ -120,7 +120,7 @@ JSON-LD: `AudioObject` with `name`, `duration`, `inLanguage`, `creator`, and `co
 
 ### Class `/c/<uid>`
 
-A multi-part class as one playlist: the title (otzer `display_title`, or the HM category title), speaker, total duration, the parts as an ordered list (each a link to its `/r/<id>` with duration and a play button), "Play all" (queues the parts), the PDF and courtesy line for otzer, the shared facets, and the class it matches on the other site when `../unified/data/class_matches/` has a tier-A row (356 **[V]**). One-part classes have no class page; their recording page is the class.
+A multi-part class as one playlist (over 400 parts, the one class of that size, Sicha Yomi `/c/56082` with 990, keeps class order on one page with each run of one year and month under its own heading and a contents line): the title (otzer `display_title`, or the HM category title), speaker, total duration, the parts as an ordered list (each a link to its `/r/<id>` with duration and a play button), "Play all" (queues the parts), the PDF and courtesy line for otzer, the shared facets, and the class it matches on the other site when `../unified/data/class_matches/` has a tier-A row (356 **[V]**). One-part classes have no class page; their recording page is the class.
 
 ### Speaker `/speakers/<id>-<slug>`
 
@@ -128,28 +128,37 @@ A multi-part class as one playlist: the title (otzer `display_title`, or the HM 
 - "What he teaches": an outline of the speaker's recordings by seforim (each work with its parts one level down), rebbes, genres, topics, people, parshiyos (chumash → parsha), days of the year (month → day), years of the text, maamarim and sichos, and languages. A count includes everything under the subject (Tanya counts its chapters). **Every count opens that speaker's slice of the subject** (below), never the subject's page for all speakers: the count promises "his recordings on this", so the link must deliver that (owner, 2026-12-10).
 - Series by this speaker (`series.json` where `speaker_id` matches): all of them, grouped by the top-level work they are on. A sefer page lists every series on the work or its parts, grouped by speaker (no "and N more").
 - Up to 200 recordings (`OUTLINE_OVER`): every recording on the page, grouped by work then section, in part order. Outline entries with fewer than 10 recordings link to their group in this list.
-- Over 200 (29 speakers **[V]**): no flat list and no pager. The outline is the way in, showing only subjects with a slice. The recordings no slice holds are listed under "Other recordings", each group under its own subject with a contents line (at most about 190 for any speaker, 10 for Reb Yoel Kahn, none for The Rebbe **[V]**). So every recording is reachable from the speaker page in at most two clicks.
+- Over 200 (29 speakers **[V]**): no flat list and no pager. The outline is the way in, showing only subjects with a slice. The recordings no slice holds are listed under "Other recordings", each group under its own subject with a contents line (at most about 190 for any speaker, 10 for Reb Yoel Kahn, none for The Rebbe **[V]**). So every recording is reachable from the speaker page in at most two clicks, three when the slice is itself an outline of narrower scopes.
 - Canonical recordings only; a row whose recording has copies shows "2 copies".
 - For the 4 non-person speakers ("The Rebbe" as a voice, Maros Kodesh, Various, Sicha Yomi, `is_person` false **[V]**) the heading says what the entry is.
 
 ### Speaker × subject (slice) `/speakers/<id>-<slug><subject path>`
 
-One speaker on one subject: `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tanya`. A pair gets a page when the speaker has at least **10** recordings on the subject (`SLICE_MIN`; owner, 2026-12-10) and they are not his whole catalog (that is the speaker page). Facets: every one but `tag`. **[V]** 2,029 slices (plus 214 further pages for the 89 over 200 rows), built in `pages/speakers.ts` with `catalog()` / `isSlice()` in `pages/a2/list.ts`.
+One speaker on one subject: `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tanya`. A pair gets a page when the speaker has at least **10** recordings on the subject (`SLICE_MIN`; owner, 2026-12-10) and they are not his whole catalog (that is the speaker page). Facets: every one but `tag`. **[V]** 2,029 slices, built in `pages/speakers.ts` with `catalog()` / `isSlice()` in `pages/a2/list.ts` and the scope plan in `pages/a2/scope.ts`.
+
+**Scopes: slices over 400.** A slice is the simplest *scope*: a speaker (or "Speaker not listed", below) and a chain of subjects, at the speaker's path followed by each subject's path. Up to 400 rows (`LIST_MAX`, two pages of 200) a scope is a list, as below. Above 400 it is an **outline** (`scopePlan`): levels are tried in order (the last subject's own parts, then work, parsha, year, calendar month, topic, person, genre, rebbe, Heichal Menachem folder), and a level is kept when it takes rows off the page, until what no linked page holds is at most 400. Each group of 10 or more opens the page that holds **exactly** its rows: an existing slice or scope with the same rows (a part of the subject is the speaker's slice of that part; a group equal to the speaker's whole slice of its subject is that slice; an HM folder whose every item is in the group is `/sources/hm/<id>`), else a new, narrower scope whose URL appends the group's path (`/speakers/87-the-rebbe/genres/farbrengen/years/5739`, 269 recordings, not his whole 5739 slice of 424). A narrower scope over 400 is outlined the same way. Smaller groups and untagged rows are listed on the page under "Other recordings", each under its own labeled heading with series subheadings. **[V]** 42 scopes are outlines (41 slices and the unlisted Niggun), using at most 3 levels; they add 208 narrower scopes; the largest inline remainder is 339 (Reb Berel Bell on Rambam), then 334 (Reb Yoel Kahn on the Rebbe's seforim). The Rebbe's farbrengens (4,017) become 41 years and 3 other recordings; Reb Yoel Kahn's maamarim (1,950) 8 seforim and 2 others.
+
+**Speaker not listed.** The 1,957 canonical recordings with no speaker are a pseudo-speaker at `/speakers/unlisted`: a subject whose page is an outline (over 200) and that has at least 10 of them gets a slice `/speakers/unlisted<subject path>`. **[V]** 13 subjects (Niggun 1,230, Farbrengen 352, Kislev, 19 Kislev 306, Rebbe's voice 213 …). On the subject page they leave "Other recordings", and the "Speaker not listed" entry of the Speakers list links to the slice with its count. The unlisted Niggun slice (1,230) is outlined by rebbe and by Heichal Menachem folder (four folders open `/sources/hm/<id>`, the others are narrower scopes such as `/speakers/unlisted/genres/niggun/sources/hm/1`, listed by album with each album's class linked).
 
 - Heading: the subject, then the speaker. Breadcrumbs: Speakers › speaker › the subject's ancestors this speaker has slices of › subject.
 - Lede: facet, count, and "<subject> by all speakers" linking to the subject's own page.
 - Rows are grouped by the subject's parts when the parts hold at least half of them (Tanya → Likkutei Amarim, Igeres HaKodesh …; Likkutei Amarim → chapter 1–53), else by the first of work, parsha, year, day, topic, person, genre, rebbe that splits them. Years, days and parshiyos read in calendar order; the rest largest first.
-- A contents line above the list: a part this speaker has a slice of opens that slice; other groups jump to where they start (`page/N#g-<subject>`), so a paged slice still has named places instead of page numbers.
+- A contents line above the list: a group that a narrower page holds exactly (its count equals that page's rows) opens it; other groups jump to where they start (`page/N#g-<subject>`), so a paged slice still has named places instead of page numbers.
 - The reverse direction: on a subject page, each speaker group heading carries "all N on this →" and the "Speakers" list links to the same slice when it exists.
 - Inside a speaker's group (subject pages, slices, short speaker pages), when his rows on it come from two or more series, each series gets an indented subheading, largest series first, "Not in a series" last (`bySeries` in `pages/a2/list.ts`). Reb Yoel Kahn's 28 recordings on Tanya chapter 42 fall under 8 series.
 
 ### Subject pages over 200 recordings
 
-Every subject page (sefer, rebbe, section, maamar, topic, person, genre, parsha, day, year; `renderSubject`) lists its speakers, largest first, after its own top sections (parts, chapter grid …). A speaker with a slice of the subject links to the slice with the slice's count; the others link to their group in the list below. Up to 200 recordings the page lists them all, as before. **Above 200 there is no flat list** (owner, 2026-12-10): the parts and the speakers are the way in, and the page lists only the recordings no slice holds (speakers with fewer than 10 on the subject, and "Speaker not listed"), grouped by speaker under "Other recordings". **[V]** Tanya goes from 28 pages to 1 (57 other recordings); 5 subjects still have a second page, all because of rows with no speaker or with many small speakers (Niggun 7 pages: 1,042 of its 1,236 other recordings are by speakers with fewer than 10, 194 have none).
+Every subject page (sefer, rebbe, section, maamar, topic, person, genre, parsha, day, year; `renderSubject`) lists its speakers, largest first, after its own top sections (parts, chapter grid …), and "Speaker not listed" last. A speaker with a slice of the subject links to the slice with the slice's count; the others link to their group in the list below, or, where the list is not grouped by speaker, are plain text (a count never opens a speaker's whole catalog). Up to 200 recordings the page lists them all, as before. **Above 200 there is no flat list** (owner, 2026-12-10): the parts and the speakers are the way in, and the page lists only the recordings no slice holds (speakers with fewer than 10 on the subject, and "Speaker not listed" when it has no slice of its own), grouped by speaker under "Other recordings". **[V]** Tanya goes from 28 pages to 1 (57 other recordings); no subject page has a second page any more: the largest "Other recordings" are Farbrengen 111 and 19 Kislev 108, and Niggun drops from 7 pages to 6 recordings now that its 1,230 with no speaker have their slice.
+
+### Pagination and outlines
+
+The owner's rule (AGENTS.md "Pagination and counts"): no list runs past two pages of 200 (`LIST_MAX` = 400 in `pages/a2/list.ts`), and every count links to a page holding exactly what it counts. In the archive: subject pages outline above 200 ([above](#subject-pages-over-200-recordings)); slices and scopes above 400 ([scopes](#speaker--subject-slice-speakersid-slugsubject-path)); a series or a class above 400 keeps its own order on one page with headings and a contents line; otzer terms above 400 become class outlines; no list is cut short ("the 60 with the most", "and N more" are gone: a rebbe's maamarim and sichos over 60 are grouped by year of the text, **[V]** the Rebbe 481 and the Rashab 204; a language page lists every speaker, under count bands of 100 or more, 10–99 and fewer than 10 when there are more than 40, **[V]** 183 in Yiddish, and every rebbe, work and genre). **[V]** The build's check (`find <out> -type d -name page`, more than one file) prints nothing; the longest lists left on one page are the class Sicha Yomi (990, under year and month headings), `/series/1001575` (639, under volume headings) and the 339 "Other recordings" of Reb Berel Bell on Rambam.
 
 ### Seforim
 
 - `/seforim`: the seven rebbes with recordings in order, each with its works (from `../unified/data/vocab/works.json` `rebbe` and `parent`), then works with no rebbe (Rambam and others). Counts beside each.
+- Rebbe page: works, speakers, every maamar and sicha as a grid (by year of the text, with a contents line, over 60), then the recordings by work.
 - Work page: its parts (Tanya has four and a daily cycle), its sections as a numbered grid for numbered works (Tanya chapter 1–53 as a table of links with recording counts) or a list for named sections, its pieces, the speakers who teach it (by count), its series, then the recordings (see [subject pages over 200 recordings](#subject-pages-over-200-recordings)). **[V]** 11 works have more than 500 recordings and 5 more than 2,000.
 - Section page: the section's recordings grouped by speaker, and previous / next section (chapter 26 ← 27 → 28).
 - Piece page: label (`label_he`), its rebbe and year, and every recording of it grouped by speaker. This is the page that shows "this maamar, taught by five people".
@@ -162,12 +171,12 @@ Every subject page (sefer, rebbe, section, maamar, topic, person, genre, parsha,
 
 ### Topics, people, genres, years, languages
 
-One list template: label in both languages, aliases (`subjects.json` `aliases`), parent and children, recordings grouped by speaker, 200 a page. The year index is a strip by decade (**[V]** from 1 recording in the 5540s to 3,064 in the 5740s) coloured by rebbe.
+One list template: label in both languages, aliases (`subjects.json` `aliases`), parent and children, recordings grouped by speaker, 200 a page (outlined over 200, as above). A year page shows every maamar and sicha of that year (**[V]** at most 60). A language page is a summary: every speaker, rebbe, work and genre with its count in that language (see [pagination](#pagination-and-outlines)). The year index is a strip by decade (**[V]** from 1 recording in the 5540s to 3,064 in the 5740s) coloured by rebbe.
 
 ### Series
 
 - `/series`: one page (owner, 2026-12-10): a contents line of seforim, then a section per top-level work, largest first, with its series grouped by speaker (a line per speaker, his series under it, series of one part together). No paging. **[V]** 628 series, 296 with at least 5 recordings, median 4.
-- Series page: the recordings in order (`part_no`, then id), "Play from the start", the linked series on the other site (`../unified/data/series_links/`, tier A shown as "the same series", tier B as "may be the same").
+- Series page: the recordings in order (`part_no`, then id; `seriesRows`: a copy whose canonical recording is in the same series is left out, a copy whose canonical is elsewhere stays, and every count of a series is this length, **[V]** 4 series lose 7 rows), "Play from the start", the linked series on the other site (`../unified/data/series_links/`, tier A shown as "the same series", tier B as "may be the same"). Up to 400 recordings, 200 a page; over 400 (**[V]** one: Reb Yoel Kahn on Sefer HaMaamarim, `/series/1001575`, 639) one page in series order, each run of one volume (the deepest section, else work) under its own heading, with a contents line of the runs instead of page numbers.
 - HM series labels are category paths (`אידיש / ספרים / … / Series #1`); the page shows the last two segments as the title and the rest as breadcrumbs. otzer series labels are synthetic (`work:torah_or | אידיש | 22 classes`) **[V]** and are replaced by "<work> — <speaker> (<language>)" built from the row's columns.
 
 ### Teacher archives
@@ -176,7 +185,7 @@ One list template: label in both languages, aliases (`subjects.json` `aliases`),
 
 ### Sources
 
-The HM category tree and the otzer term tree, for people who know the original sites. A node page lists its children; a leaf with items links to its `/c/<uid>` or `/r/<id>`. **[V]** No HM node has more than 84 children, so no node needs paging.
+The HM category tree and the otzer term tree, for people who know the original sites. A node page lists its children; a leaf with items links to its `/c/<uid>` or `/r/<id>`. **[V]** No HM node has more than 84 children, so no node needs paging. An HM node lists every item filed directly in it (no silent cut at 200; **[V]** no node with children has more than 200 such items: the six large categories, up to 990, are leaves and so class pages). An otzer term lists its recordings by class, 200 a page; over 400 (**[V]** 3 terms: Rosh Hashanah 473, Hemshech 5666 562, Geulah and Moshiach 402) one page as an outline of classes (`classOutline`): grouped by speaker with series subheadings, each class one line linking to `/c/<uid>` with its parts (the count of that page), single recordings listed as rows.
 
 ### About
 

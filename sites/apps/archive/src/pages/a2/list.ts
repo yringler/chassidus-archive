@@ -14,6 +14,8 @@ import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/
 import { FACET_NAMES, S } from '../../build/strings';
 
 export const PAGE = 200;
+/** The longest list a page may hold: two pages of `PAGE` (owner rule, AGENTS.md "Pagination and counts"). Longer lists become outlines. */
+export const LIST_MAX = 2 * PAGE;
 
 /** Route data of a paged page: what it lists, which page, how many. */
 export interface Paged<T> {
@@ -212,7 +214,10 @@ export function bySpeaker(ctx: Ctx, model: Model, about?: Subject): Grouping {
     key: (o) => String(model.index.sp[o] ?? ''),
     head: (k) => {
       const sp = k ? model.speaker(Number(k)) : undefined;
-      if (!sp) return ctx.ui(...S.noSpeaker);
+      if (!sp) {
+        const u = about && unlistedSlice(model, about);
+        return ctx.ui(...S.noSpeaker) + (u ? ` <a class="slice" href="${ctx.esc(UNLISTED + about.path)}">${sliceLabel(ctx, sliceCount(catalog(model, null), about.i))}</a>` : '');
+      }
       const href = about ? sliceHref(model, sp.id, about) : null;
       return ctx.link(sp) + (href ? ` <a class="slice" href="${ctx.esc(href)}">${sliceLabel(ctx, sliceCount(catalog(model, sp.id), about!.i))}</a>` : '');
     },
@@ -349,7 +354,8 @@ export interface SubjectPageSpec {
 /**
  * What a subject page lists. Up to `OUTLINE_OVER` recordings: all of them. Above that the page is
  * an outline (its `top` and the speakers, each opening that speaker's slice of the subject) and lists
- * only the `rest`: recordings whose speaker has no slice of it (fewer than `SLICE_MIN`) or is not listed.
+ * only the `rest`: recordings whose speaker has no slice of it (fewer than `SLICE_MIN`), and those with
+ * no speaker unless they have their own slice (`unlistedSlice`).
  */
 export interface SubjectPlan {
   list: readonly Ordinal[];
@@ -366,7 +372,8 @@ export function subjectPlan(model: Model, s: Subject): SubjectPlan {
   if (p) return p;
   const list = canonical(model, model.bySubject(s.i));
   const outline = list.length > OUTLINE_OVER;
-  const rest = outline ? list.filter((o) => speakerTarget(model, model.index.sp[o], s) === null) : list;
+  const unlisted = outline && unlistedSlice(model, s);
+  const rest = outline ? list.filter((o) => (model.index.sp[o] === null ? !unlisted : speakerTarget(model, model.index.sp[o], s) === null)) : list;
   m.set(s.i, (p = { list, outline, rest }));
   return p;
 }
@@ -384,18 +391,28 @@ export function speakerTarget(model: Model, id: SpeakerId | null | undefined, s:
 
 /**
  * Every speaker of a subject, largest first. A speaker with a slice of it links there, with the
- * slice's count; the others link to `fallback(id)` (their group in the list below) or to the
- * speaker page, with their count in the list.
+ * slice's count; the others link to `fallback(id)` (their group in the list below), else are plain
+ * text, with their count in the list. "Speaker not listed" comes last.
  */
-function subjectSpeakers(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[], fallback: (id: SpeakerId) => string | null): string {
+function subjectSpeakers(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[], fallback: (id: SpeakerId | null) => string | null): string {
   const items = speakerCounts(model, list).map(([id, n]) => {
     const sp = model.speaker(id)!;
     const target = speakerTarget(model, id, s);
     const count = target ? sliceCount(catalog(model, id), s.i) : n;
-    const href = target ?? fallback(id) ?? sp.path;
-    return [`<a href="${ctx.esc(href)}">${ctx.pick(sp.name_he, sp.name_en) || ctx.label(sp)}</a>`, count] as [string, number];
+    // No page holds exactly his rows here (and no group below): the name without a link, so the count never opens his whole catalog.
+    const href = target ?? fallback(id);
+    const name = ctx.pick(sp.name_he, sp.name_en) || ctx.label(sp);
+    return [href ? `<a href="${ctx.esc(href)}">${name}</a>` : name, count] as [string, number];
   });
   items.sort((a, b) => b[1] - a[1]);
+  // "Speaker not listed" last: its slice when it has one, else its group in the list below.
+  const none = list.filter((o) => model.index.sp[o] === null).length;
+  if (none) {
+    const slice = unlistedSlice(model, s);
+    const href = slice ? UNLISTED + s.path : fallback(null);
+    const label = ctx.ui(...S.noSpeaker);
+    items.push([href ? `<a href="${ctx.esc(href)}">${label}</a>` : label, slice ? sliceCount(catalog(model, null), s.i) : none]);
+  }
   return countChips(ctx, items);
 }
 
@@ -410,8 +427,8 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
   const all = sortGrouped(model, plan.outline ? plan.rest : plan.list, g);
   const rows = slicePage(all, page);
   const anchored = g.anchors ? groupsOf(all, g) : [];
-  const anchorOf = (id: SpeakerId) => {
-    const x = anchored.find((a) => a.key === String(id));
+  const anchorOf = (id: SpeakerId | null) => {
+    const x = anchored.find((a) => a.key === String(id ?? ''));
     return x ? `${page === x.page ? '' : pagePath(base, x.page)}#${groupId(x.key)}` : null;
   };
   const aliases = s.aliases.filter((a) => a !== s.label_he && a !== s.label_en).slice(0, 8);
@@ -502,18 +519,33 @@ export const sids = (l: readonly Subject[]): Sid[] => l.map((s) => s.sid);
 /** "all 494 on this →": the link from a subject page to one speaker's slice of it. */
 export const sliceLabel = (ctx: Ctx, n: number): string => ctx.ui(`all ${ctx.count(n)} on this →`, `כל ה־${ctx.count(n)} בנושא זה ←`);
 
-/** The speakers of a list with their counts, the largest `cap`. On a subject's page (`about`), a
- * speaker's count links to that speaker's slice of the subject when it has one. */
-export function speakerChips(ctx: Ctx, model: Model, list: readonly Ordinal[], cap = 15, about?: Subject): string {
+/** Count bands of `speakerChips` over `SPEAKER_BANDS_OVER` speakers. */
+const BANDS: readonly [number, readonly [string, string]][] = [
+  [100, ['100 recordings or more', '100 הקלטות ומעלה']],
+  [10, ['10 to 99', '10 עד 99']],
+  [1, ['Fewer than 10', 'פחות מ־10']],
+];
+const SPEAKER_BANDS_OVER = 40;
+
+/** Every speaker of a list with his count, largest first; over `SPEAKER_BANDS_OVER` speakers, under
+ * count bands (100 or more, 10–99, fewer than 10). The count is plain text: it counts rows of this list,
+ * which no single page holds. */
+export function speakerChips(ctx: Ctx, model: Model, list: readonly Ordinal[]): string {
   const counts = speakerCounts(model, list);
-  const shown = counts.slice(0, cap).map(([id, n]) => {
-    const sp = model.speaker(id)!;
-    const name = ctx.link(sp, ctx.pick(sp.name_he, sp.name_en));
-    const href = about ? sliceHref(model, id, about) : null;
-    return href ? `<li>${name} <a class="count" href="${ctx.esc(href)}">${ctx.count(n)}</a></li>` : `<li>${name} <span class="count">${ctx.count(n)}</span></li>`;
-  });
-  const rest = counts.length - shown.length;
-  return (shown.length ? `<ul class="chips">${shown.join('')}</ul>` : '') + (rest > 0 ? `<p class="more">${ctx.ui(`and ${rest} more`, `ועוד ${rest}`)}</p>` : '');
+  const chips = (l: readonly [number, number][]) =>
+    `<ul class="chips">${l
+      .map(([id, n]) => {
+        const sp = model.speaker(id)!;
+        return `<li>${ctx.link(sp, ctx.pick(sp.name_he, sp.name_en))} <span class="count">${ctx.count(n)}</span></li>`;
+      })
+      .join('')}</ul>`;
+  if (!counts.length) return '';
+  if (counts.length <= SPEAKER_BANDS_OVER) return chips(counts);
+  return BANDS.map(([min, label], k) => {
+    const max = k ? BANDS[k - 1]![0] : Infinity;
+    const l = counts.filter(([, n]) => n >= min && n < max);
+    return l.length ? `<h3>${ctx.ui(...label)} <span class="count">${ctx.ui(`${l.length} speakers`, `${l.length} מגידי שיעור`)}</span></h3>${chips(l)}` : '';
+  }).join('');
 }
 
 
@@ -537,9 +569,10 @@ export interface Catalog {
   by: ReadonlyMap<SubjectIndex, readonly Ordinal[]>;
 }
 
-const catalogs = new WeakMap<Model, Map<SpeakerId, Catalog>>();
+const catalogs = new WeakMap<Model, Map<SpeakerId | null, Catalog>>();
 
-export function catalog(model: Model, id: SpeakerId): Catalog {
+/** A speaker's catalog; `null`: the rows with no speaker ("Speaker not listed"). */
+export function catalog(model: Model, id: SpeakerId | null): Catalog {
   let m = catalogs.get(model);
   if (!m) catalogs.set(model, (m = new Map()));
   let c = m.get(id);
@@ -581,6 +614,22 @@ export function sliceHref(model: Model, id: SpeakerId, s: Subject): string | nul
   return sp && isSlice(catalog(model, id), s.i) ? slicePath(sp, s) : null;
 }
 
+/** The "Speaker not listed" pseudo-speaker's path: its slices are `/speakers/unlisted<subject path>`. */
+export const UNLISTED = '/speakers/unlisted';
+/** Does a subject have an unlisted slice? When its page is an outline (over `OUTLINE_OVER`) and at
+ * least `SLICE_MIN` of its recordings have no speaker: they leave the page's own list for the slice. */
+export function unlistedSlice(model: Model, s: Subject): boolean {
+  return canonical(model, model.bySubject(s.i)).length > OUTLINE_OVER && sliceCount(catalog(model, null), s.i) >= SLICE_MIN;
+}
+/** Every subject with an unlisted slice, largest first. */
+export function unlistedSlices(model: Model): Subject[] {
+  const cat = catalog(model, null);
+  return [...cat.by.keys()]
+    .map((i) => model.subjects[i]!)
+    .filter((s) => unlistedSlice(model, s))
+    .sort((a, b) => sliceCount(cat, b.i) - sliceCount(cat, a.i) || a.i - b.i);
+}
+
 /** Anchor id of a group in a grouped list. */
 export const groupId = (key: string): string => `g-${key || 'none'}`;
 
@@ -612,6 +661,29 @@ export function groupToc(ctx: Ctx, base: string, list: readonly Ordinal[], g: Gr
 // ---------------------------------------------------------------------------
 // Series grouped (sefer pages by speaker, speaker pages by sefer, the series index)
 // ---------------------------------------------------------------------------
+
+const seriesCache = new WeakMap<Model, Map<string, Ordinal[]>>();
+/**
+ * What a series page lists, in series order: every row but a copy whose canonical recording is in
+ * the same series (a tier-A cluster member, or a teacher file whose `duplicate_of` is). A copy whose
+ * canonical is elsewhere stays: it is this series' own part. Counts of a series use this length.
+ */
+export function seriesRows(model: Model, s: Series): Ordinal[] {
+  let m = seriesCache.get(model);
+  if (!m) seriesCache.set(model, (m = new Map()));
+  let l = m.get(s.id);
+  if (l) return l;
+  const set = new Set(s.r);
+  l = s.r.filter((o) => {
+    const c = model.index.c[o];
+    if (c !== null && c !== undefined && set.has(c)) return false;
+    const dup = model.rows[o]!.teacher?.duplicate_of;
+    const d = dup ? model.recording(dup) : undefined;
+    return !(d && set.has(d.o));
+  });
+  m.set(s.id, l);
+  return l;
+}
 
 /** The top-level work a series is on (Tanya for a Likkutei Amarim series), or undefined. */
 export function topWork(model: Model, s: Series): Subject | undefined {
@@ -653,7 +725,7 @@ export function groupSeries(list: readonly Series[], key: (s: Series) => string,
 }
 
 /** Groups as a tree: each heading with its series count, its series as chips one level down. */
-export function seriesTree(ctx: Ctx, groups: readonly SeriesGroup[], label: (s: Series) => string): string {
+export function seriesTree(ctx: Ctx, model: Model, groups: readonly SeriesGroup[], label: (s: Series) => string): string {
   if (!groups.length) return '';
   return (
     `<ul class="tree">` +
@@ -661,7 +733,7 @@ export function seriesTree(ctx: Ctx, groups: readonly SeriesGroup[], label: (s: 
       .map(
         (g) =>
           `<li>${g.head} <span class="count">${g.series.length === 1 ? ctx.ui('1 series', 'סדרה אחת') : ctx.ui(`${g.series.length} series`, `${g.series.length} סדרות`)}</span>` +
-          `<ul class="chips">${g.series.map((s) => `<li>${ctx.link(s, label(s))} <span class="count">${ctx.count(s.count)}</span></li>`).join('')}</ul></li>`,
+          `<ul class="chips">${g.series.map((s) => `<li>${ctx.link(s, label(s))} <span class="count">${ctx.count(seriesRows(model, s).length)}</span></li>`).join('')}</ul></li>`,
       )
       .join('') +
     `</ul>`

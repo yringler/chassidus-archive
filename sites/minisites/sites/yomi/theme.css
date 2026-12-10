@@ -76,3 +76,5 @@ main[data-module="today"] > .ms-pagehead:first-child h1 { font-size: var(--wa-fo
 /* The day's named days (luach events, _lib/day.ts). */
 .ms-day-events { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .ms-day-events li { padding: .1rem .65rem; border-radius: 999px; font-size: .9rem; background: color-mix(in srgb, var(--wa-color-brand-fill-loud) 14%, transparent); }
+/* site:daily headings: the link to the whole day sits after the count, smaller. */
+.ms-outline-g h2 .yo-more { font-size: var(--wa-font-size-s); font-weight: 400; margin-inline-start: 0.5em; }

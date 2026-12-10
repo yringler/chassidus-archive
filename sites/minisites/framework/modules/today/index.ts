@@ -9,7 +9,10 @@
  *                                   only those matching the page's year; untagged rows stay)
  *   (match defaults to the page kind: day → rows carrying the day's cal sid)
  *   streak?: false   a "last seven days" row ticked from the visitor's listening days
- *   page_size?: 75   a day with more rows is split at /page/2/ … (cards continue across pages)
+ *   outline?: [levels]  a page with over 400 rows (all cards together) becomes an outline
+ *                   (framework/modules/outline.ts; default genre, speaker, decade, year): each
+ *                   child page shows the cards narrowed to its rows. Up to 400 rows: 200 a page at
+ *                   /page/2/ … (cards continue across pages). (`page_size` is ignored.)
  * A route of this module without a path var is the "today" page: it shows the day the
  * visitor is on, looked up in /<slug>/_/data/today.json (no Hebrew date is computed in the browser).
  */
@@ -18,8 +21,8 @@ import type { RouteConfig } from '../../../build/config';
 import { esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { occasionSids, type DayCopy } from '../../../build/derive';
 import { STRINGS } from '../../shared/i18n';
-import { calOrder, chunkGroups, dayHtml, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
-import { hebYear } from '../course/index';
+import { calOrder, chunkGroups, dayHtml, hebYear, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
+import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 
 interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match' }
 type Kind = 'day' | 'parsha' | 'occasion';
@@ -134,7 +137,7 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
   return `<section class="ms-card cycle" data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${body}${miss}</section>`;
 }
 
-interface TodayPage { sid: Sid; prepared: Prepared[]; chunks: Chunk<{ card: number; l: string | null }>[]; paging: Paging }
+interface TodayPage { sid: Sid; prepared: Prepared[]; chunks: Chunk<{ card: number; l: string | null }>[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean }
 
 export function emittedKeys(ctx: SiteCtx, path: string): Sid[] {
   return ctx.cache(`today-emitted:${path}`, () => [] as Sid[]);
@@ -150,6 +153,7 @@ const today: ModuleDef = {
     if (!route.path.includes(':')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'היום', en: 'Today' }, data: null }];
     if (!route.path.includes(v)) throw new Error(`module today: by=${kind} needs ${v} in the path`);
     const size = pageSize(p);
+    const levels = outlineLevels(ctx, p, ['genre', 'speaker', 'decade', 'year']);
     const out: PageSpec[] = [];
     const emitted = emittedKeys(ctx, route.path);
     for (const sid of todayKeys(ctx, kind)) {
@@ -166,11 +170,27 @@ const today: ModuleDef = {
       const title = s ? { he: s.label_he ?? sid, en: s.label_en ?? s.label_he ?? sid } : { he: occ?.hd.he.replace(/\s+\S+$/, '') ?? sid, en: occ?.hd.en.replace(/\s+\d+$/, '') ?? sid };
       const base = route.path.replace(v, k);
       emitted.push(sid);
-      const pages = chunkGroups(ctx, prepared.flatMap((x, card) => x.runs.map((r) => ({ group: { card, l: r.l }, rows: r.rows }))), size);
-      pages.forEach((chunks, i) => {
-        const data: TodayPage = { sid, prepared, chunks, paging: { base, page: i + 1, pages: pages.length } };
-        out.push({ path: pagePath(base, i + 1), vars: { [v.slice(1)]: k }, title: pageTitle(title, i + 1), data });
-      });
+      const seen = new Set<RecordingDetail>();
+      for (const x of prepared) for (const r of x.runs) for (const row of r.rows) seen.add(row);
+      out.push(...outlinePages(ctx, [...seen], {
+        path: base,
+        title,
+        vars: { [v.slice(1)]: k },
+        levels,
+        extra: sid,
+        stamp: { sid, prepared: [] },
+        leaf: (rows, at) => {
+          const set = new Set(rows);
+          const mine = rows.length === seen.size
+            ? prepared
+            : prepared.map((x) => ({ ...x, missing: [], runs: x.runs.map((r) => ({ l: r.l, rows: r.rows.filter((row) => set.has(row)) })).filter((r) => r.rows.length) }));
+          const pages = chunkGroups(ctx, mine.flatMap((x, card) => x.runs.map((r) => ({ group: { card, l: r.l }, rows: r.rows }))), size);
+          return pages.map((chunks, i) => {
+            const data: TodayPage = { sid, prepared: mine, chunks, paging: { base: at.path, page: i + 1, pages: pages.length }, trail: at.trail, label: at.label, unsplit: at.unsplit === true };
+            return { path: pagePath(at.path, i + 1), vars: at.vars, title: pageTitle(at.title, i + 1), data };
+          });
+        },
+      }));
     }
     return out;
   },
@@ -182,7 +202,21 @@ const today: ModuleDef = {
       return `${pageHead(ctx, ctx.t('today'))}<div class="ms-today" data-ms-today="${esc(`${ctx.base}/_/data/today.json`)}"><p class="ms-today-wait">${ctx.t('loadingToday')}</p><p><a class="ms-btn" href="${esc(`${ctx.base}/today`)}">${ctx.t('openToday')}</a></p></div>`;
     }
     void cards;
-    const { sid, prepared, chunks, paging } = page.data as TodayPage;
+    // Prev / next over the pages this route actually emitted (a day with no rows and no
+    // luach day, e.g. a 30 Adar that the data names but no year in the luach has, is skipped).
+    const keys = emittedKeys(ctx, route.path);
+    const nb = (j: number) => {
+      const s = keys[j];
+      if (!s) return null;
+      const href = ctx.base + route.path.replace(VAR[kind], keyOf(ctx, kind, s));
+      return href ? { href, label: kind === 'day' ? dayHtml(ctx, s) : ctx.subjectHtml(s) } : null;
+    };
+    const od = page.data;
+    if (isOutline(od)) {
+      const j = keys.indexOf(od.extra as Sid);
+      return `<div data-ms-today-content>${renderOutline(ctx, page)}</div>${prevNext(ctx, nb(j - 1), nb(j + 1))}`;
+    }
+    const { sid, prepared, chunks, paging, trail, unsplit, label: sub2 } = page.data as TodayPage;
     const occ = occurrence(ctx, kind, sid);
     const all = chunks.flatMap((c) => c.rows);
     const body = prepared.map((pc, card) => {
@@ -190,24 +224,15 @@ const today: ModuleDef = {
       if (!mine.length && !(paging.page === 1 && pc.runs.length === 0)) return '';
       return renderCard(ctx, pc, mine, paging.page === 1 || pc.runs.length === 0 || (mine[0] !== undefined && !mine[0].cont && mine[0].group.l === (pc.runs[0]?.l ?? null)));
     }).join('');
-    const title = kind === 'day' ? dayHtml(ctx, sid) : ctx.subjectHtml(sid);
+    const title = `${kind === 'day' ? dayHtml(ctx, sid) : ctx.subjectHtml(sid)}${sub2 ? ` · ${sub2}` : ''}`;
     const sub = occ ? `<span dir="auto">${ctx.b(occ.hd)}</span>` : '';
-    // Prev / next over the pages this route actually emitted (a day with no rows and no
-    // luach day, e.g. a 30 Adar that the data names but no year in the luach has, is skipped).
-    const keys = emittedKeys(ctx, route.path);
     const i = keys.indexOf(sid);
-    const nb = (j: number) => {
-      const s = keys[j];
-      if (!s) return null;
-      const href = ctx.base + route.path.replace(VAR[kind], keyOf(ctx, kind, s));
-      return href ? { href, label: kind === 'day' ? dayHtml(ctx, s) : ctx.subjectHtml(s) } : null;
-    };
     const playAll = all.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-btn-big ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
     const content = body
       ? `${playAll}${langChips(ctx, all)}<div class="ms-cards" data-ms-filterable>${body}</div>`
       : `<p class="ms-missing">${ctx.t('nothingToday')}</p>`;
     const streak = p['streak'] === true ? `<section class="ms-streak" data-ms-streak hidden><h2>${ctx.t('streak')}</h2><ol class="ms-streak-days" aria-hidden="true"></ol><p><span data-ms-streak-n>0</span> ${ctx.t('streakDays')}</p></section>` : '';
-    return `<div data-ms-today-content data-ms-queue>${pageHead(ctx, title, sub)}${streak}${content}</div>${pagerHtml(ctx, paging)}${prevNext(ctx, nb(i - 1), nb(i + 1))}`;
+    return `<div data-ms-today-content data-ms-queue>${pageHead(ctx, title, sub)}${trailHtml(ctx, trail, unsplit)}${streak}${content}</div>${pagerHtml(ctx, paging)}${prevNext(ctx, nb(i - 1), nb(i + 1))}`;
   },
 };
 export default today;

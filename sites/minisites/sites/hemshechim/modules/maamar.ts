@@ -2,7 +2,7 @@
  * hemshechim's maamar page: one maamar of the hemshech across teachers. Recordings come
  * grouped by course (a teacher's series or run of classes), each in class order, with a link
  * to the whole course; prev / next follow the draft order of data/order.json.
- * path: /<h>/m/:piece/ ; params: { hemshech, page_size? }
+ * path: /<h>/m/:piece/ ; params: { hemshech } (200 rows a page)
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';

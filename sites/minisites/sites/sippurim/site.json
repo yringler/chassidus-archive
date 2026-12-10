@@ -51,7 +51,7 @@
     "89": {"en": "In English", "he": "באנגלית"},
     "15": {"en": "In English: the lives of the Rebbeim", "he": "באנגלית: תולדות הרביים"}
    }}, "title": {"en": "Storytellers", "he": "המספרים"}, "nav": {"en": "Storytellers", "he": "המספרים"}},
-  {"path": "/tellers/:speaker/", "module": "site:tellers", "params": {"page_size": 75}},
+  {"path": "/tellers/:speaker/", "module": "site:tellers"},
   {"path": "/rebbe/", "module": "site:stories", "params": {"where": {"speaker": null}, "group": "topic", "topic_min": 3, "page_size": 75,
     "intro": {"en": "Short stories the Rebbe told at farbrengens, from the Kol Rabbeinu collection, grouped by topic.", "he": "סיפורים קצרים שסיפר הרבי בהתוועדויות, מאוסף קול רבינו, לפי נושא."}},
    "title": {"en": "Stories the Rebbe told", "he": "סיפורים שסיפר הרבי"}, "nav": {"en": "The Rebbe tells", "he": "הרבי מספר"}},

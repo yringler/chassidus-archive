@@ -30,7 +30,10 @@ One screen with today's portions, ready to play in sequence. No browsing needed.
 | `/yomi/today` | Worker redirect | to `/yomi/d/<MM-DD>/` for the visitor's date |
 | `/yomi/d/<MM-DD>/` | `today` | any date (385 pages incl. Adar I); prev/next day; for Sicha Yomi, one row per year available |
 | `/yomi/calendar/` | `calendar` | month grid; a dot per cycle with content |
-| `/yomi/tanya/`, `/hayom-yom/`, `/sicha/`, `/rambam/`, `/sefer-hamitzvos/` | `shelf` | one cycle in date order |
+| `/yomi/tanya/`, `/sicha/` | `site:daily` | one cycle by month: an outline of the 13 months (Tanya 60–176 a month, Sicha 26–103), each `/yomi/tanya/<MM>/` listing exactly that month's classes under a heading per day; a "the whole day" link beside each day's count opens `/yomi/d/<MM-DD>/` (every cycle of the day, so it is not the count's link) |
+| `/yomi/rambam/` | `site:daily` | the Rambam cycle (R' Kahn and R' Gurary) by book: an outline of the 14 books, each `/yomi/rambam/<book>/` with a heading per halachos in the Rambam's order, chapters in order (one or two pages; Sefer Taharah 288 is two) |
+| `/yomi/hayom-yom/` | `shelf` (`outline: ["month"]`) | 403 rows, so an outline of the months (29–88 each) |
+| `/yomi/sefer-hamitzvos/` | `shelf` | the cycle in order, two pages of 200 |
 | `/yomi/about/` | `prose` | what each cycle is |
 
 About 400 static pages **[E]**.

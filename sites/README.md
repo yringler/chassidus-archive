@@ -28,7 +28,7 @@ This project holds the design and the code of four public websites built from th
 - **[V]** 36,017 recordings on the sites: 35,149 from `../unified/` and 868 teacher-archive files in R2 (669 gurari, 199 baras).
 - **[V]** Only those 868 are on storage the owner controls. HM (26,178) and otzer (8,971) audio can only be hotlinked, and both sources require permission; playback is a per-source switch that defaults to "link out".
 - **[V]** The whole catalog as one columnar index is 3.3 MB, 471 KB gzip, so search and faceting run in the browser with no server.
-- **[V]** The built static archive is 53,614 files (53,370 pages), over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection is 9,046, explore 153, home 57 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
+- **[V]** The built static archive is 53,620 files (53,376 pages), over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection is 8,457, explore 152, home 56 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
 - Four Workers, each host a Custom Domain from `config/site.json`: `shiurim-archive` (static, no script), `shiurim-explore` (single-page app, no script), `shiurim-home` (landing, no script), `shiurim-collections` (mini-site collection, a small script for `/today` redirects and 404s).
 - All four use Web Awesome 3.16.0 (free tier, npm, self-hosted) with a different token set each; the archive loads only its CSS.
 
@@ -66,6 +66,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 | `npm run build` | all of the above in order |
 | `npm test` | Vitest over every package |
 | `npm run check:links` | every link between the four sites (and between mini-sites, and every `outbound.json`) resolved against the built `dist/` folders and the hosts in `config/site.json` (`test/cross-site.ts`) |
+| `npm run check:pages` | no list on any built archive or collection page runs past 2 pages, and no "and N more" without a link (`test/pagination.ts`; AGENTS.md "Pagination and counts") |
 | `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the eighteen home pages (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
 | `npm run check:deploy` | each Wrangler config's Worker name, Custom Domain host and `dist/` folder against `config/site.json`, file limits (`test/deploy-config.ts`) |
 | `npm run check:audio` | a full build and scan under each audio-policy mode (`link`, `hide`, then `play`); about 3 minutes (`test/audio-modes.ts`) |
@@ -76,7 +77,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 cd sites
 npm ci                 # once
 npm run build          # about 35 s: dist/data/v1, dist/archive, dist/explore, dist/mini, dist/home
-npm test && npm run check:links && npm run check:deploy
+npm test && npm run check:links && npm run check:pages && npm run check:deploy
 
 # Each Worker as Cloudflare serves it (local only; nothing is deployed). One at a time, or give
 # each its own --port and --inspector-port to run them side by side.

@@ -25,9 +25,9 @@
   {"path": "/", "module": "site:week", "title": {"he": "השבוע", "en": "This week"}, "nav": {"he": "השבוע", "en": "This week"}},
   {"path": "/all/", "module": "site:books", "title": {"he": "כל הפרשיות", "en": "All parshiyos"}, "nav": {"he": "כל הפרשיות", "en": "All parshiyos"}},
   {"path": "/sefer/:chumash/", "module": "site:books"},
-  {"path": "/english/", "module": "site:english", "title": {"he": "באנגלית", "en": "In English"}, "nav": {"he": "באנגלית", "en": "English"}, "params": {"page_size": 200}},
+  {"path": "/english/", "module": "site:english", "title": {"he": "באנגלית", "en": "In English"}, "nav": {"he": "באנגלית", "en": "English"}, "params": {}},
   {"path": "/yom-tov/", "module": "site:week", "title": {"he": "יום טוב", "en": "Yom Tov"}, "params": {"kind": "yom-tov"}},
-  {"path": "/:parsha/", "module": "site:reading", "params": {"page_size": 200}},
+  {"path": "/:parsha/", "module": "site:reading", "params": {}},
   {"path": "/about/", "module": "prose", "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}, "params": {"file": "about"}}
  ]
 }

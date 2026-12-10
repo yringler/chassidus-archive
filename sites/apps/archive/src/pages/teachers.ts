@@ -7,8 +7,8 @@
 import type { Series } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S, SRC_NAMES } from '../build/strings';
-import { lede, nRecordings, type Paged, pagedRoutes } from './a2/list';
-import { renderSeries } from './series';
+import { lede, nRecordings, type Paged, pagedRoutes, seriesRows } from './a2/list';
+import { renderSeries, seriesPages } from './series';
 
 type Teacher = 'gurari' | 'baras';
 type Data = Paged<string> | Teacher;
@@ -46,7 +46,7 @@ function teacherPage(model: Model, ctx: Ctx, path: string, t: Teacher): string {
   }
   const sp = model.speaker(list[0]?.speaker_id);
   const name = SRC_NAMES[t] ?? [t, t];
-  const total = list.reduce((n, s) => n + s.count, 0);
+  const total = list.reduce((n, s) => n + seriesRows(model, s).length, 0);
   const main =
     `<h1>${ctx.ui(...name)}</h1>` +
     lede(ctx, [sp ? ctx.link(sp) : '', ctx.ui(`${list.length} folders`, `${list.length} תיקיות`), nRecordings(ctx, total)]) +
@@ -58,7 +58,7 @@ function teacherPage(model: Model, ctx: Ctx, path: string, t: Teacher): string {
           ss
             .map((s) => {
               const p = parts(ctx, s);
-              return `<li>${ctx.link(s)} <span class="count">${ctx.count(s.count)}${p ? ` · ${p}` : ''}</span></li>`;
+              return `<li>${ctx.link(s)} <span class="count">${ctx.count(seriesRows(model, s).length)}${p ? ` · ${p}` : ''}</span></li>`;
             })
             .join('') +
           `</ul></section>`,
@@ -78,7 +78,7 @@ function teacherPage(model: Model, ctx: Ctx, path: string, t: Teacher): string {
 export default definePage<Data>({
   routes: (model) => [
     ...TEACHERS.map((t) => ({ path: `/teachers/${t}`, data: t as Data })),
-    ...TEACHERS.flatMap((t) => folders(model, t).flatMap((s) => pagedRoutes<string>(s.path, s.id, s.r.length))),
+    ...TEACHERS.flatMap((t) => folders(model, t).flatMap((s) => pagedRoutes<string>(s.path, s.id, seriesPages(model, s)))),
   ],
   render: (route, model, ctx) => {
     if (typeof route.data === 'string') return teacherPage(model, ctx, route.path, route.data);

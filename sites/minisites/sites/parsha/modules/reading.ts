@@ -12,7 +12,7 @@
  * Israel's reading (the Worker and the home box use it for visitors in Israel). The site has no
  * framework `today` route, so the framework does not write the file over this one.
  *
- * Route: path with `:parsha`; params: `page_size?` (default 200: pages are cut by the framework's 120 KB of row HTML).
+ * Route: path with `:parsha`; params: none (200 rows a page, cut by the framework's PAGE_BYTES of row HTML).
  */
 import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
@@ -190,7 +190,7 @@ const reading: ModuleDef = {
   name: 'site:reading',
   pages(route, ctx) {
     if (!route.path.includes(':parsha')) throw new Error('parsha site:reading: the path needs :parsha');
-    const size = pageSize({ page_size: 200, ...(route.params ?? {}) });
+    const size = pageSize(route.params ?? {});
     const out: PageSpec[] = [];
     const emitted = new Set<string>();
     for (const sids of readings(ctx)) {

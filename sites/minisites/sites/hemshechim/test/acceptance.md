@@ -26,3 +26,7 @@ Placed on a maamar: 1,343; one gurari summary class is under "Other classes".
 ## Not done
 
 The course progress bar is in hours (the framework's `data-ms-hours` over an `{ids, d}` shard: "12 / 117 hours heard").
+
+## Pagination (2026-12-10)
+
+No list is past 2 pages (the longest, `/ayin-beis/course/hm-13/`, is two); `page_size` params removed (every list pages at 200).

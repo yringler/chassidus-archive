@@ -195,6 +195,30 @@ export function dayHtml(ctx: SiteCtx, sid: string): string {
   return `<span class="ui-en">${d} ${esc(f[0])}</span><span class="ui-he" lang="he" dir="rtl">${hebNum(d)} ${esc(f[1])}</span>`;
 }
 
+/** 5752 → תשנ"ב (thousands dropped). */
+export function hebYear(y: number): string {
+  const s = hebNum(y % 1000);
+  return s.length > 1 ? `${s.slice(0, -1)}״${s.slice(-1)}` : `${s}׳`;
+}
+
+/** A month's names (`03` → Kislev / כסלו): the subject's labels, else the built-in names. */
+export function monthName(ctx: SiteCtx, mm: string): Bilingual {
+  const s = ctx.subject(`cal:${mm}`);
+  const f = MONTH_FALLBACK[mm] ?? [mm, mm];
+  return { en: s?.label_en ?? f[0], he: s?.label_he ?? f[1] };
+}
+
+/** A day's names (`cal:03-19`): the subject's labels, else built from the month names. */
+export function dayName(ctx: SiteCtx, sid: string): Bilingual {
+  const s = ctx.subject(sid);
+  const m = /^cal:(\d\d)-(\d\d)$/.exec(sid);
+  const f = m ? (MONTH_FALLBACK[m[1] as string] ?? ['', '']) : ['', ''];
+  const d = m ? Number(m[2]) : 0;
+  const en = s?.label_en ?? (m ? `${d} ${f[0]}` : sid);
+  const he = s?.label_he ?? (m ? `${hebNum(d)} ${f[1]}` : sid);
+  return { en, he };
+}
+
 export function yearNum(sid: string): number | null {
   const m = /^year:(\d+)$/.exec(sid);
   return m ? Number(m[1]) : null;
@@ -216,15 +240,22 @@ export function group(title: string, body: string, opts: { open?: boolean; count
 //
 // Long lists are split into static pages, as in the archive: page 1 at the route's path,
 // page n at `<path>page/<n>/` (no query strings). Every page carries prev / next links and a
-// jump list of all pages. A row is about 1.9 KB of HTML, so the default of 75 rows keeps a
-// page near 150 KB with its chrome.
+// jump list of all pages. The owner's rule (AGENTS.md "Pagination and counts"): 200 rows a page
+// and no list past 2 pages. A list of up to LIST_MAX (400) rows is shown in full on one or two
+// pages; a longer one becomes an outline of narrower pages (./outline.ts).
 
-export const PAGE_SIZE = 75;
+/** Rows per page, every list (the owner's rule). */
+export const PAGE_SIZE = 200;
+/** The longest list shown in full (two pages); a longer one is outlined (./outline.ts). */
+export const LIST_MAX = 2 * PAGE_SIZE;
 
+/**
+ * Rows per page: always PAGE_SIZE. A route's old `page_size` param is read and ignored, so
+ * existing site.json files keep building.
+ */
 export function pageSize(p: Params): number {
-  const n = numParam(p, 'page_size', PAGE_SIZE);
-  if (!Number.isInteger(n) || n < 10 || n > 200) throw new Error(`params.page_size must be an integer 10–200 (got ${n})`);
-  return n;
+  void numParam(p, 'page_size', PAGE_SIZE);
+  return PAGE_SIZE;
 }
 
 export function pagePath(base: string, n: number): string {
@@ -248,8 +279,12 @@ export interface Paging {
 /** One group of rows, possibly split over pages (`cont` = continued from the previous page). */
 export interface Chunk<G> { group: G; rows: RecordingDetail[]; cont: boolean; /** index of rows[0] in the group */ start: number }
 
-/** HTML bytes of the rows on one page at most (chrome, chips and pager come on top). */
-export const PAGE_BYTES = 120 * 1024;
+/**
+ * HTML bytes of the rows on one page at most (chrome, chips and pager come on top; the build
+ * fails a page over 450 KB). 200 rows of about 1–2 KB fit, so the byte cap only splits pages of
+ * unusually large rows.
+ */
+export const PAGE_BYTES = 420 * 1024;
 /** Allowance for a group's heading and list wrapper. */
 const GROUP_BYTES = 600;
 
@@ -267,40 +302,51 @@ export function rowBytes(ctx: SiteCtx): (r: RecordingDetail) => number {
 }
 
 /**
- * Split groups of rows into pages of at most `size` rows and PAGE_BYTES of row HTML. A group
- * that would start in the last quarter of a page moves to the next page; a group longer than
- * a page is split.
+ * Split groups of rows into pages of at most `size` rows and PAGE_BYTES of row HTML, in as few
+ * pages as a greedy fill needs (so a list of at most 2 × size rows of ordinary size gets at most
+ * two pages). A group longer than the room left is split (`cont`). A group that would start in
+ * the last quarter of a page moves to the next page, but only when that costs no extra page.
+ * `w` overrides the byte measure (tests).
  */
-export function chunkGroups<G>(ctx: SiteCtx, groups: { group: G; rows: RecordingDetail[] }[], size: number): Chunk<G>[][] {
-  const w = rowBytes(ctx);
-  const pages: Chunk<G>[][] = [];
-  let cur: Chunk<G>[] = [];
-  let n = 0;
-  let bytes = 0;
-  const flush = () => {
-    if (cur.length) pages.push(cur);
-    cur = [];
-    n = 0;
-    bytes = 0;
-  };
-  for (const g of groups) {
-    if (!g.rows.length) continue;
-    if (n > 0 && n + g.rows.length > size && size - n < size / 4) flush();
-    let i = 0;
-    while (i < g.rows.length) {
-      const start = i;
-      bytes += GROUP_BYTES;
-      while (i < g.rows.length && n < size && (n === 0 || bytes + w(g.rows[i] as RecordingDetail) <= PAGE_BYTES)) {
-        bytes += w(g.rows[i] as RecordingDetail);
-        n++;
-        i++;
+export function chunkGroups<G>(ctx: SiteCtx | null, groups: { group: G; rows: RecordingDetail[] }[], size: number, w: (r: RecordingDetail) => number = ctx ? rowBytes(ctx) : () => 0): Chunk<G>[][] {
+  const gs = groups.filter((g) => g.rows.length);
+  const fill = (budget: number | null): Chunk<G>[][] => {
+    const pages: Chunk<G>[][] = [];
+    let cur: Chunk<G>[] = [];
+    let n = 0;
+    let bytes = 0;
+    let leftRows = gs.reduce((a, g) => a + g.rows.length, 0);
+    const flush = () => {
+      if (cur.length) pages.push(cur);
+      cur = [];
+      n = 0;
+      bytes = 0;
+    };
+    for (const g of gs) {
+      // Move the group to a fresh page when it would start in the page's last quarter and the
+      // rest still fits in the pages the budget allows.
+      if (budget !== null && n > 0 && n + g.rows.length > size && size - n < size / 4 && leftRows <= (budget - pages.length - 1) * size) flush();
+      let i = 0;
+      while (i < g.rows.length) {
+        const start = i;
+        bytes += GROUP_BYTES;
+        while (i < g.rows.length && n < size && (n === 0 || bytes + w(g.rows[i] as RecordingDetail) <= PAGE_BYTES)) {
+          bytes += w(g.rows[i] as RecordingDetail);
+          n++;
+          i++;
+        }
+        if (i > start) cur.push({ group: g.group, rows: g.rows.slice(start, i), cont: start > 0, start });
+        if (i < g.rows.length) flush();
       }
-      if (i > start) cur.push({ group: g.group, rows: g.rows.slice(start, i), cont: start > 0, start });
-      if (i < g.rows.length) flush();
+      leftRows -= g.rows.length;
     }
-  }
-  flush();
-  return pages.length ? pages : [[]];
+    flush();
+    return pages;
+  };
+  const tight = fill(null);
+  if (!tight.length) return [[]];
+  const moved = fill(tight.length);
+  return moved.length <= tight.length ? moved : tight;
 }
 
 /** Prev / next and a jump list; '' for a single page. */
@@ -319,8 +365,8 @@ export function pagerHtml(ctx: SiteCtx, pg: Paging): string {
   return `<nav class="ms-pager" data-ms-pager aria-label="pages">${prev}${at}${next}<details class="ms-jump"><summary>${ctx.t('allPages')}</summary><ol class="ms-jump-list">${items.join('')}</ol></details></nav>`;
 }
 
-/** Index lists (pieces, values, albums): entries per page. */
-export const INDEX_SIZE = 300;
+/** Index lists (pieces, values, albums): entries per page (an index entry is a short link). */
+export const INDEX_SIZE = PAGE_SIZE;
 
 export function chunkList<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];

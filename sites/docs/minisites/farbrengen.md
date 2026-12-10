@@ -34,7 +34,7 @@ About 870 static pages **[E]**.
 ## Distinctive features
 - **Play the whole evening.** An event's parts queue in order; the player shows "חלק 4 מתוך 15".
 - **The Yud-Tes Kislev page** is the site's flagship: 671 recordings, shown by year with the speakers of each year, linked from `moadim`.
-- **"Sit down"**: one tap starts a complete farbrengen of an hour or more.
+- **"Sit down"**: one tap starts a complete farbrengen of an hour or more. `/farbrengen/sit/` lists every such evening (~390) by length, newest first, 200 a page (two pages); past 400 the length bands would need pages of their own (the build warns).
 - **Niggunim strip** linking to the התוועדות niggunim in `niggunim`.
 
 ## Visual theme: a table late at night

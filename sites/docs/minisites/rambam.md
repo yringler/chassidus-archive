@@ -31,7 +31,7 @@ The whole Mishneh Torah as a map: fourteen books, their halachos, each chapter w
 | `/rambam/<book>/<halachos>/<n>/` | `section` | one chapter: one row per teacher; prev/next chapter crosses into the next halachos |
 | `/rambam/sefer-hamitzvos/` | `shelf` | R' Bell's classes by mitzvah number |
 | `/rambam/hadranim/` | `shelf` | the hadranim classes |
-| `/rambam/teachers/<speaker_id>/` | `course` | one teacher's full cycle |
+| `/rambam/teachers/<speaker_id>/` | `site:teacher` | one teacher's full cycle with a coverage table per book. Up to 400 classes: the list under halachos headings (one or two pages). The two daily teachers (R' Kahn 1,018, R' Gurary 1,017) get an outline of the 14 books instead, each count opening `/rambam/teachers/<id>/<book>/` (43–144 classes, halachos headings in the Rambam's order); classes on no halachos stay on the teacher's page |
 
 About 1,100 static pages **[E]** (14 + ~83 halachos + ~1,000 chapters).
 

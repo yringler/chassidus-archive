@@ -15,13 +15,21 @@
  *   first?: [prefix…]    values starting with these come first (in this order), then by count
  *   extra?: [{href, label:{he,en}, sub?:{he,en}, where?: expr}]   more entries at the end of the board
  *   intro?: {he,en}
- *   sort, chips, page_size, text_filter: passed to `shelf` on the :key pages
+ *   sort, chips, page_size, text_filter, outline: passed to `shelf` on the :key pages
+ *   maamar?: "/maamarim/:piece/"   a value with over 400 classes (Sefer HaMaamarim) becomes an
+ *                        outline by decade (the year of the maamar), and each decade's page lists
+ *                        its maamarim: a maamar whose page on that route holds exactly the classes
+ *                        counted links there, the rest are listed in place under the maamar's name
+ *                        (the owner's rule, AGENTS.md "Pagination and counts")
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
-import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import shelf from '../../../framework/modules/shelf/index';
+import { level, outlinePages, type InlineHead, type OutlineAt, type OutlineEntry, type OutlinePage } from '../../../framework/modules/outline';
+import { chunkGroups, hebYear, LIST_MAX, PAGE_SIZE, pagePath, pageTitle, sortInClass, type Chunk } from '../../../framework/modules/util';
 import { findRoute, oneTeacher, params, strList, type Params } from './lib';
+import ryPiece from './piece';
 
 type By = 'work' | 'topic';
 
@@ -90,6 +98,60 @@ function entry(ctx: SiteCtx, href: string | null, label: string, rows: Recording
   return `<li>${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}${sub}</li>`;
 }
 
+/** Page 1 of each maamar on the `maamar` route, with the ids of the classes it holds. */
+function piecePages(ctx: SiteCtx, pat: string): Map<string, { href: string; ids: Set<string> }> {
+  return ctx.cache(`ry:piecePages:${pat}`, () => {
+    const out = new Map<string, { href: string; ids: Set<string> }>();
+    const route = ctx.routes.find((r) => r.module === 'site:piece' && r.path === pat);
+    if (!route) throw new Error(`site:index: params.maamar ${pat} is not a site:piece route`);
+    for (const pg of ryPiece.pages(route, ctx)) {
+      const d = pg.data as { sid?: string; rows?: RecordingDetail[]; kind?: string };
+      if (!d.sid || out.has(d.sid) || pg.path.includes('/page/')) continue;
+      // An outlined piece page counts every row under it; a plain one lists `rows`.
+      const rows = d.kind === 'outline' ? (pg.data as OutlinePage).rows : d.rows ?? [];
+      out.set(d.sid, { href: ctx.base + pg.path, ids: new Set(rows.map((r) => r.id)) });
+    }
+    return out;
+  });
+}
+
+function maamarLabel(ctx: SiteCtx, sid: string): string {
+  const pc = ctx.model.pieces.get(sid);
+  const s = ctx.subject(sid);
+  const t = pc?.label_he ?? s?.label_he ?? s?.label_en ?? sid;
+  return `<span dir="auto">${esc(t)}</span>${pc?.year ? ` <span class="ms-year" lang="he" dir="rtl">${hebYear(pc.year)}</span>` : ''}`;
+}
+
+/**
+ * One decade (or any list of at most 400 rows) as an outline of its maamarim: entries for the
+ * maamarim whose page holds exactly these rows, the others' rows inline under their names.
+ */
+function maamarPages(ctx: SiteCtx, pat: string, key: string, rows: RecordingDetail[], at: OutlineAt): PageSpec[] {
+  const pp = piecePages(ctx, pat);
+  const by = new Map<string | null, RecordingDetail[]>();
+  for (const r of rows) by.set(r.piece_sid, [...(by.get(r.piece_sid) ?? []), r]);
+  const year = (sid: string | null) => (sid ? ctx.model.pieces.get(sid)?.year ?? 1e6 : 2e6);
+  const sids = [...by.keys()].sort((a, b) => year(a) - year(b) || (a ?? '').localeCompare(b ?? '', 'he'));
+  const entries: OutlineEntry[] = [];
+  const groups: { group: InlineHead; rows: RecordingDetail[] }[] = [];
+  for (const sid of sids) {
+    const rs = by.get(sid) ?? [];
+    const pg = sid ? pp.get(sid) : undefined;
+    const exact = !!pg && pg.ids.size === rs.length && rs.every((r) => pg.ids.has(r.id));
+    const label = sid ? maamarLabel(ctx, sid) : ctx.t('noKey');
+    if (exact && pg) entries.push({ level: 'maamar', key: sid, label, count: rs.length, href: pg.href });
+    else groups.push({ group: { key: sid, label, count: rs.length }, rows: sortInClass(rs) });
+  }
+  const pages: Chunk<InlineHead>[][] = groups.length ? chunkGroups(ctx, groups, PAGE_SIZE) : [[]];
+  const inline = groups.flatMap((g) => g.rows);
+  return pages.map((chunks, i): PageSpec => ({
+    path: pagePath(at.path, i + 1),
+    vars: at.vars,
+    title: pageTitle(at.title, i + 1),
+    data: { key, kind: 'outline', level: 'maamar', heading: ctx.b({ en: 'By maamar', he: 'לפי מאמר' }), entries, chunks, inline, rows, paging: { base: at.path, page: i + 1, pages: pages.length }, at } satisfies OutlinePage & { key: string },
+  }));
+}
+
 const ryIndex: ModuleDef = {
   name: 'site:index',
   pages(route, ctx) {
@@ -98,7 +160,28 @@ const ryIndex: ModuleDef = {
     if (!route.path.includes(':key')) return [{ path: route.path, vars: {}, title: route.title ?? ctx.site.name }];
     const m = values(ctx, p);
     const own = new Set([...m.keys()].filter((k) => by !== 'work' || tocHref(ctx, k) === null));
-    return shelf.pages({ ...route, params: { ...p, by } }, ctx).filter((pg) => own.has((pg.data as { key: string | null }).key ?? ''));
+    const pat = typeof p['maamar'] === 'string' ? p['maamar'] : null;
+    const long = new Set(pat ? [...own].filter((k) => (m.get(k)?.length ?? 0) > LIST_MAX) : []);
+    const out = shelf.pages({ ...route, params: { ...p, by } }, ctx).filter((pg) => {
+      const k = (pg.data as { key: string | null }).key ?? '';
+      return own.has(k) && !long.has(k);
+    });
+    for (const k of long) {
+      // By decade, then each decade by maamar (see `maamar` above).
+      const rows = sortInClass(m.get(k) ?? []);
+      const s = ctx.subject(k);
+      const title = { he: s?.label_he ?? k, en: s?.label_en ?? s?.label_he ?? k };
+      const uk = ctx.sectionKey(k);
+      out.push(...outlinePages(ctx, rows, {
+        path: route.path.replace(':key', uk),
+        title,
+        vars: { key: uk },
+        levels: [level(ctx, 'decade')],
+        stamp: { key: k },
+        leaf: (rs, at) => maamarPages(ctx, pat as string, k, rs, at),
+      }));
+    }
+    return out;
   },
   render(page, route, ctx) {
     const p = params(route);

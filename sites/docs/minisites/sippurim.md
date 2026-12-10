@@ -24,7 +24,7 @@ Stories of the Baal Shem Tov, the Maggid, the Rebbeim and their chassidim, arran
 |---|---|---|
 | `/sippurim/` | `home` | "a story now" (random, by language); the chain of the Rebbeim; the tellers |
 | `/sippurim/about/<person>/` | `shelf` | stories about one person, series kept in order (**[V]** 14 persons have 3 or more stories; the rest share one "more" page) |
-| `/sippurim/tellers/<id>/` | `course` | one teller's series |
+| `/sippurim/tellers/<id>/` | `course` | one teller's series, by HM shelf; a teller over 400 stories (R' Yosef Wineberg, 402) is outlined by the person the story is about, each linking to `/sippurim/tellers/<id>/<person>/` (persons under 10 stories inline) |
 | `/sippurim/rebbe/` | `shelf` | stories the Rebbe told, with their topics |
 | `/sippurim/english/` | `shelf` | the 177 English stories |
 | `/sippurim/short/` | `queue` | under ten minutes, play-through |

@@ -90,6 +90,13 @@
     go(route.path, { sp: next.sp != null ? String(next.sp) : null, language: next.language ?? null, role: null }, false);
   }
 
+  /** A day-stack outline entry: this page with the speaker or language filter set (the role kept). */
+  const narrowDay = (level: 'sp' | 'l', v: FacetValue) => {
+    const p = new URLSearchParams(q);
+    p.set(level === 'sp' ? 'sp' : 'language', String(v));
+    return href(route.path, p);
+  };
+
   let spCounts = $state<[FacetValue, number][]>([]);
   let lCounts = $state<[FacetValue, number][]>([]);
   function oncounts(c: Partial<Record<FacetGroup, [FacetValue, number][]>>) {
@@ -239,7 +246,7 @@
       </div>
 
       <div class="td-daycol">
-        <Stack id="stack-day" filter={dayFilter} {role} roleSid={calSid} step={6} counts={['sp', 'l']} {oncounts} tone="warning">
+        <Stack id="stack-day" filter={dayFilter} {role} roleSid={calSid} counts={['sp', 'l']} {oncounts} narrow={narrowDay} tone="warning">
           {#snippet head(n)}
             <span class="td-kicker">{isToday ? tr('For today', 'להיום') : tr('For this day', 'ליום זה')}</span>
             <h2>
@@ -300,7 +307,7 @@
     <ContinueShelf max={4} />
 
     <section class="td-grid" aria-label={tr('This week', 'השבוע')}>
-      <Stack id="stack-shabbos" filter={filterOf(parsha)} step={4} tone="said">
+      <Stack id="stack-shabbos" filter={filterOf(parsha)} tone="said">
         {#snippet head(n)}
           <span class="td-kicker">
             {tr('This Shabbos', 'שבת זו')}{#if shabbosAt >= 0}<span class="td-q"> · {civil(days[shabbosAt]!.d, true)}</span>{/if}
@@ -321,7 +328,7 @@
         {/snippet}
       </Stack>
 
-      <Stack id="stack-coming" filter={up0Sub ? { [up0Sub.facet]: [up0Sub.i] } : null} step={4} tone="about">
+      <Stack id="stack-coming" filter={up0Sub ? { [up0Sub.facet]: [up0Sub.i] } : null} tone="about">
         {#snippet head(n)}
           <span class="td-kicker">{tr('Coming up', 'בקרוב')}</span>
           {#if up0}
@@ -354,7 +361,7 @@
           {#each LEARN as c (c.key)}
             {@const r = day.learning[c.key]}
             {@const ss = subs(r?.sids ?? [])}
-            <Stack id="stack-{c.key}" filter={r ? filterOf(ss) : null} step={3}>
+            <Stack id="stack-{c.key}" filter={r ? filterOf(ss) : null}>
               {#snippet head(n)}
                 <span class="td-kicker">{pick(c)}</span>
                 <h3 data-testid="learn-{c.key}"><bdi>{r ? pick(r.label) : '—'}</bdi>

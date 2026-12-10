@@ -1,0 +1,207 @@
+/** Long lists: page size, the two-page rule in chunkGroups, and outline.ts. */
+import { describe, expect, it } from 'vitest';
+import type { RecordingDetail } from '@tlt/data/types';
+import { SiteCtx, type PageSpec } from '../../build/context';
+import { loadModel } from '../../build/data';
+import { FIXTURE_DATA } from '../../build/paths';
+import { firstLetter, isOutline, level, letterLevel, outlineLevels, outlinePages, renderOutline, splitRows, trailHtml, unsplitLists, type OutlineAt, type OutlinePage } from './outline';
+import { chunkGroups, LIST_MAX, PAGE_SIZE, pageSize } from './util';
+
+const model = loadModel(FIXTURE_DATA);
+const ctx = new SiteCtx({ slug: 't', name: { he: 'ט', en: 'T' } } as never, model, [], {}, [], [], { contentDir: '.' });
+
+let seq = 0;
+function row(x: Partial<RecordingDetail>): RecordingDetail {
+  const base = model.rows[0] as RecordingDetail;
+  const o = seq++;
+  return { ...base, id: `x${o}`, o, title: 'שיעור', speaker_id: null, series_id: null, cal: [], cal_role: {}, year: [], genre: [], persons: [], work: [], section: [], hm_paths: [], units: [], part_no: null, duration_s: 600, ...x };
+}
+const many = (n: number, x: Partial<RecordingDetail>) => Array.from({ length: n }, () => row(x));
+
+/** Leaf pages record what they hold. */
+function run(rows: RecordingDetail[], levels?: string[]) {
+  const leaves: { rows: RecordingDetail[]; at: OutlineAt }[] = [];
+  const pages = outlinePages(ctx, rows, {
+    path: '/all/',
+    title: { he: 'הכל', en: 'All' },
+    ...(levels ? { levels } : {}),
+    leaf: (rs, at) => {
+      leaves.push({ rows: rs, at });
+      return [{ path: at.path, vars: at.vars, title: at.title, data: { leaf: rs.length } }];
+    },
+  });
+  return { pages, leaves, outlines: pages.filter((p) => isOutline(p.data)) as (PageSpec & { data: OutlinePage })[] };
+}
+
+describe('page size', () => {
+  it('is 200 whatever the route says', () => {
+    expect(PAGE_SIZE).toBe(200);
+    expect(LIST_MAX).toBe(400);
+    expect(pageSize({})).toBe(200);
+    expect(pageSize({ page_size: 50 })).toBe(200);
+    expect(pageSize({ page_size: 'x' })).toBe(200);
+  });
+});
+
+describe('chunkGroups', () => {
+  const w = () => 1000;
+  const g = (...ns: number[]) => ns.map((n, i) => ({ group: i, rows: many(n, {}) }));
+  it('puts at most 400 rows on at most two pages (a group is split rather than pushed to a third page)', () => {
+    for (const ns of [[190, 150, 60], [160, 160, 80], [399], [1, 199, 199, 1], [50, 50, 50, 50, 50, 50, 50, 50]]) {
+      const pages = chunkGroups(null, g(...ns), PAGE_SIZE, w);
+      expect(pages.length, ns.join(',')).toBeLessThanOrEqual(2);
+      expect(pages.flat().reduce((a, c) => a + c.rows.length, 0)).toBe(ns.reduce((a, b) => a + b, 0));
+      for (const p of pages) expect(p.reduce((a, c) => a + c.rows.length, 0)).toBeLessThanOrEqual(200);
+    }
+  });
+  it('still moves a group to a fresh page when that costs no page', () => {
+    const pages = chunkGroups(null, g(170, 100), PAGE_SIZE, w);
+    expect(pages.length).toBe(2);
+    expect(pages[0]?.map((c) => c.rows.length)).toEqual([170]);
+    expect(pages[1]?.map((c) => [c.rows.length, c.cont])).toEqual([[100, false]]);
+  });
+  it('gives one empty page for no rows', () => {
+    expect(chunkGroups(null, [], PAGE_SIZE, w)).toEqual([[]]);
+  });
+});
+
+describe('outline', () => {
+  it('leaves a list of 400 rows or fewer to the module', () => {
+    const r = run(many(400, { cal: ['cal:01-01'] }));
+    expect(r.outlines.length).toBe(0);
+    expect(r.leaves.length).toBe(1);
+    expect(r.leaves[0]?.at.path).toBe('/all/');
+  });
+
+  it('splits by the first level that splits; counts equal the rows on the linked page', () => {
+    // One speaker (does not split), 3 months of 150, 5 rows in Teves (inline), 3 undated (inline).
+    const rows = [
+      ...many(150, { speaker_id: 8, cal: ['cal:01-05'] }),
+      ...many(150, { speaker_id: 8, cal: ['cal:03-19'] }),
+      ...many(150, { speaker_id: 8, cal: ['cal:07-15'] }),
+      ...many(5, { speaker_id: 8, cal: ['cal:04-10'] }),
+      ...many(3, { speaker_id: 8 }),
+    ];
+    const r = run(rows);
+    expect(r.outlines.length).toBe(1);
+    const o = r.outlines[0]!.data;
+    expect(o.level).toBe('month');
+    expect(o.entries.map((e) => [e.key, e.count])).toEqual([['01', 150], ['03', 150], ['07', 150]]);
+    for (const e of o.entries) {
+      const leaf = r.leaves.find((l) => ctx.base + l.at.path === e.href);
+      expect(leaf?.rows.length).toBe(e.count);
+      expect(leaf?.at.keys).toEqual({ month: e.key });
+      expect(leaf?.at.trail.map((c) => c.href)).toEqual(['/t/all/']);
+    }
+    expect(o.chunks.map((c) => [c.group.key, c.rows.length])).toEqual([['04', 5], [null, 3]]);
+    expect(o.paging.pages).toBe(1);
+    const html = renderOutline(ctx, r.outlines[0]!);
+    expect(html).toContain('href="/t/all/03/"');
+    expect(html).toContain('ms-outline-list');
+  });
+
+  it('honours the levels it is given and recurses into a child over 400', () => {
+    const rows = [
+      ...many(300, { cal: ['cal:03-19'] }),
+      ...many(250, { cal: ['cal:03-20'] }),
+      ...many(100, { cal: ['cal:07-15'] }),
+    ];
+    const r = run(rows, ['month', 'day']);
+    const root = r.outlines.find((p) => p.path === '/all/')!.data;
+    expect(root.entries.map((e) => [e.key, e.count])).toEqual([['03', 550], ['07', 100]]);
+    const kislev = r.outlines.find((p) => p.path === '/all/03/')!.data;
+    expect(kislev.level).toBe('day');
+    expect(kislev.entries.map((e) => [e.href, e.count])).toEqual([['/t/all/03/03-19/', 300], ['/t/all/03/03-20/', 250]]);
+    expect(kislev.at.trail.length).toBe(1);
+    expect(r.leaves.find((l) => l.at.path === '/all/03/03-19/')?.at.keys).toEqual({ month: '03', day: '03-19' });
+  });
+
+  it('gives loose rows over 400 a page of their own', () => {
+    // Two years of 250 and 450 rows with no year: the 450 cannot stay inline.
+    const rows = [...many(250, { year: ['year:5740'] }), ...many(250, { year: ['year:5750'] }), ...many(450, { genre: ['genre:farbrengen'] })];
+    const r = run(rows, ['year', 'genre']);
+    const root = r.outlines.find((p) => p.path === '/all/')!.data;
+    expect(root.level).toBe('year');
+    expect(root.entries.map((e) => [e.key, e.count, e.href])).toEqual([['5740', 250, '/t/all/5740/'], ['5750', 250, '/t/all/5750/'], [null, 450, '/t/all/other/']]);
+    expect(root.chunks.length).toBe(0);
+    expect(r.leaves.find((l) => l.at.path === '/all/other/')?.rows.length).toBe(450);
+  });
+
+  it('pages inline rows on at most two pages (a level under half the rows still splits when the rest fits)', () => {
+    // 380 rows in groups of 5 (all inline) and two groups of 100: the outline page holds 380 rows.
+    const days = Array.from({ length: 76 }, (_, i) => `cal:0${1 + (i % 9)}-${String(1 + Math.floor(i / 9)).padStart(2, '0')}`);
+    const rows = [...many(100, { cal: ['cal:10-01'] }), ...many(100, { cal: ['cal:10-02'] }), ...days.flatMap((d) => many(5, { cal: [d] }))];
+    const r = run(rows, ['day']);
+    const roots = r.outlines.filter((p) => p.data.at.path === '/all/');
+    expect(roots.map((p) => p.path)).toEqual(['/all/', '/all/page/2/']);
+    expect(roots.flatMap((p) => p.data.chunks.flatMap((c) => c.rows)).length).toBe(380);
+  });
+
+  it('stamps fields onto every outline page (for site modules that read a wrapped module\'s data)', () => {
+    const rows = [...many(300, { cal: ['cal:03-19'] }), ...many(300, { cal: ['cal:03-20'] })];
+    const pages = outlinePages(ctx, rows, { path: '/x/', title: { he: 'x', en: 'x' }, levels: ['day'], stamp: { sid: 'cal:03-19', key: 'k' }, leaf: () => [] });
+    expect(pages[0]?.data).toMatchObject({ kind: 'outline', sid: 'cal:03-19', key: 'k' });
+  });
+
+  it('falls back to the plain list, flagged unsplit (note + build report), when nothing splits', () => {
+    const r = run(many(500, { speaker_id: 8 }), ['speaker']);
+    expect(r.outlines.length).toBe(0);
+    expect(r.leaves[0]?.rows.length).toBe(500);
+    expect(r.leaves[0]?.at.unsplit).toBe(true);
+    expect(trailHtml(ctx, [], true)).toContain('ms-unsplit');
+    expect(trailHtml(ctx, [])).toBe('');
+    expect(unsplitLists(ctx)).toContainEqual({ path: '/all/', rows: 500 });
+  });
+
+  it('splitRows needs two groups of ten holding half the rows (or leaving at most max)', () => {
+    const lv = [level(ctx, 'year')];
+    expect(splitRows([...many(10, { year: ['year:5740'] }), ...many(10, { year: ['year:5741'] }), ...many(25, {})], lv, { max: 20 })).toBeNull();
+    expect(splitRows([...many(10, { year: ['year:5740'] }), ...many(9, { year: ['year:5741'] }), ...many(5, {})], lv)).toBeNull();
+    // Under half, but a later level covering half wins over the fallback.
+    const mixed = [...many(10, { year: ['year:5740'], genre: ['genre:sicha'] }), ...many(10, { year: ['year:5741'], genre: ['genre:sicha'] }), ...many(25, { genre: ['genre:farbrengen'] })];
+    expect(splitRows(mixed, [level(ctx, 'year'), level(ctx, 'genre')])?.level.name).toBe('genre');
+    expect(splitRows(mixed, [level(ctx, 'year')])?.level.name).toBe('year');
+    const s = splitRows([...many(10, { year: ['year:5740'] }), ...many(10, { year: ['year:5741'] }), ...many(20, {})], lv);
+    expect(s?.groups.map((g) => g.key)).toEqual(['5740', '5741']);
+    expect(s?.inline.map((g) => [g.key, g.rows.length])).toEqual([[null, 20]]);
+  });
+
+  it('reads the outline param, with href links to existing pages', () => {
+    const lv = outlineLevels(ctx, { outline: ['month', { level: 'day', href: '/d/:key/' }] });
+    expect(lv.map((l) => l.name)).toEqual(['month', 'day']);
+    expect(lv[1]?.href?.('03-19', [])).toBe('/t/d/03-19/');
+    expect(outlineLevels(ctx, {}, ['year']).map((l) => l.name)).toEqual(['year']);
+    expect(() => outlineLevels(ctx, { outline: ['nope'] })).toThrow();
+    expect(() => outlineLevels(ctx, { outline: [{ level: 'day', href: '/d/' }] })).toThrow();
+    // A linked entry makes no child page.
+    const rows = [...many(300, { cal: ['cal:03-19'] }), ...many(300, { cal: ['cal:03-20'] })];
+    const leaves: string[] = [];
+    const pages = outlinePages(ctx, rows, { path: '/x/', title: { he: 'x', en: 'x' }, levels: lv.slice(1), leaf: (rs, at) => (leaves.push(at.path), []) });
+    expect(leaves).toEqual([]);
+    expect((pages[0]?.data as OutlinePage).entries.map((e) => e.href)).toEqual(['/t/d/03-19/', '/t/d/03-20/']);
+  });
+
+  it('letters fold final forms and slug in ASCII', () => {
+    expect(firstLetter('"ךלך')).toBe('כ');
+    expect(firstLetter('  abc')).toBe('A');
+    expect(firstLetter('123')).toBeNull();
+    const l = letterLevel((r) => r.title);
+    expect(l.slug('ש')).toBe('shin');
+    expect(['ת', 'א', 'B'].sort(l.order)).toEqual(['א', 'ת', 'B']);
+  });
+
+  it('every built-in level has keys, labels and ASCII slugs', () => {
+    const r = row({ speaker_id: 8, series_id: '717', cal: ['cal:03-19'], year: ['year:5739'], genre: ['genre:farbrengen'], section: ['sec:tanya/likkutei_amarim:27'], work: ['work:tanya'], hm_paths: [[1, 2]] });
+    for (const name of ['month', 'day', 'decade', 'year', 'speaker', 'series', 'part', 'book', 'sefer', 'album', 'genre', 'letter']) {
+      const lv = level(ctx, name);
+      const ks = lv.keys(r);
+      expect(ks.length, name).toBeGreaterThan(0);
+      for (const k of ks) {
+        expect(lv.slug(k), name).toMatch(/^[a-z0-9-]+$/);
+        expect(lv.label(k), name).not.toBe('');
+      }
+    }
+    expect(level(ctx, 'book').keys(r)).toEqual(['work:tanya/likkutei_amarim']);
+    expect(level(ctx, 'decade').keys(r)).toEqual(['5730']);
+  });
+});

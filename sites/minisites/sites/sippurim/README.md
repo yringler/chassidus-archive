@@ -2,7 +2,7 @@
 
 Stories of the Baal Shem Tov, the Rebbeim and their chassidim (`docs/minisites/sippurim.md`). Build: `npm run build:mini -- --site sippurim`.
 
-Site-local modules in `modules/`: `home` (the "Tell me a story" hat, the chain, tellers, doors), `about` (one page per person with 3+ stories, the rest on `/about/more/`), `tellers` (index and one page per teller, by HM shelf), `stories` (the Rebbe's stories by topic, English, short). `lib.ts` holds the shared row and grouping helpers: a row with no speaker (the Rebbe's own clips) shows its HM collection, "קול רבינו · סיפורים".
+Site-local modules in `modules/`: `home` (the "Tell me a story" hat, the chain, tellers, doors), `about` (one page per person with 3+ stories, the rest on `/about/more/`), `tellers` (index and one page per teller, by HM shelf; a teller over 400 stories outlined by the person the story is about), `stories` (the Rebbe's stories by topic, English, short). `lib.ts` holds the shared row and grouping helpers: a row with no speaker (the Rebbe's own clips) shows its HM collection, "קול רבינו · סיפורים".
 
 ## Draft, for owner review
 

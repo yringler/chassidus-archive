@@ -248,10 +248,7 @@
   },
   {
    "path": "/teachers/:speaker/",
-   "module": "site:teacher",
-   "params": {
-    "page_size": 60
-   }
+   "module": "site:teacher"
   },
   {
    "path": "/sefarim/",
@@ -467,7 +464,6 @@
     "chips": [
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "Classes that explain the Rebbe's own talks and discourses, in English.",
      "he": "שיעורים באנגלית על שיחות ומאמרי הרבי."
@@ -509,7 +505,6 @@
     "chips": [
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "The fifth Chabad Rebbe's long series of maamarim, read in English.",
      "he": "סדרות המאמרים של הרבי הרש״ב, באנגלית."
@@ -535,7 +530,6 @@
     "chips": [
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "Ethics of the Fathers, a mishnah at a time.",
      "he": "פרקי אבות, משנה אחר משנה."
@@ -686,7 +680,6 @@
     "chips": [
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "Short talks on chinuch, the Jewish education of children, from the Rebbe's sichos.",
      "he": "שיחות קצרות על חינוך, משיחות הרבי."
@@ -712,7 +705,6 @@
     "chips": [
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "The Rebbe's talks to and about Jewish women, in short digests.",
      "he": "שיחות הרבי לנשים ועל נשים, בקיצור."
@@ -738,7 +730,6 @@
     "chips": [
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "Short digests on the Redemption, and a full course on what Moshiach means.",
      "he": "קיצורים על הגאולה וסדרה שלמה על משיח."
@@ -801,7 +792,6 @@
     "chips": [
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "Classes tagged with a subject: the soul, faith, joy, teshuvah and others.",
      "he": "שיעורים לפי נושא: הנשמה, אמונה, שמחה, תשובה ועוד."
@@ -855,7 +845,6 @@
      }
     },
     "sort": "ordinal",
-    "page_size": 60,
     "intro": {
      "en": "Everything here is under ten minutes. Press Shuffle for a surprise, or Play all to go in order.",
      "he": "כל השיעורים כאן קצרים מעשר דקות. לחצו ערבב להפתעה, או נגן הכל לפי הסדר."

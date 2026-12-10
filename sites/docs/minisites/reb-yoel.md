@@ -31,7 +31,7 @@ Everything he taught, arranged the way his students think of it: by sefer and ma
 | Route | Module | Content |
 |---|---|---|
 | `/reb-yoel/` | `home` | five doors (ספרים, מאמרים, סוגיות, התוועדויות, ניגונים); "continue"; the long courses |
-| `/reb-yoel/sefarim/` and `/<work>/` | `toc`, `shelf` | his classes per sefer, by section |
+| `/reb-yoel/sefarim/` and `/<work>/` | `toc`, `shelf` | his classes per sefer, by section. Sefer HaMaamarim (748) is an outline by decade of the maamar (`/sefarim/sefer-hamaamarim/5730s/`); each decade lists its maamarim, a maamar whose `/reb-yoel/maamarim/<piece>/` page holds exactly the classes counted linking there, the rest listed in place under the maamar's name |
 | `/reb-yoel/courses/` and `/<ser_id>/` | `course` | the 30 long series, ordered, with hours |
 | `/reb-yoel/maamarim/` | `toc` | the 272 maamarim by Rebbe and year; each links to `maamarim` for other teachers |
 | `/reb-yoel/sugyos/` and `/<topic>/` | `shelf` | by named sugya |

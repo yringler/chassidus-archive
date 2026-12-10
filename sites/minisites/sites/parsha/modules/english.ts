@@ -1,8 +1,9 @@
 /**
  * parsha's English shelf (`/parsha/english/`): the selection's English classes (`lang_en`),
- * grouped by parsha in Torah order, each group heading linking to the parsha's page.
+ * grouped by parsha in Torah order; each group heading has its English count and a separate
+ * link to the parsha's page (every class on it, all languages).
  * Teacher chips and the length chips filter the page; long lists page at `page/<n>/`.
- * params: `page_size?` (default 75).
+ * params: none (200 rows a page; the list is under 400 rows, so at most two pages).
  */
 import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
@@ -43,7 +44,7 @@ const english: ModuleDef = {
     const body = chunks.map((c) => {
       const p = info(ctx, c.group);
       const cont = c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
-      return `<section class="pl-band" data-ch="${p.chumash}"><h2 class="pl-band-h"><a href="${esc(readingHref(ctx, [p.sid]))}">${ctx.b(p.label)}</a> <span class="ms-n">${num(counts.get(c.group) ?? c.rows.length)}</span>${cont}</h2>${plList(ctx, c.rows)}</section>`;
+      return `<section class="pl-band" data-ch="${p.chumash}"><h2 class="pl-band-h">${ctx.b(p.label)} <span class="ms-n">${num(counts.get(c.group) ?? c.rows.length)}</span>${cont} <a class="pl-band-all" href="${esc(readingHref(ctx, [p.sid]))}">${ctx.b({ en: 'Every class on the parsha', he: 'כל השיעורים על הפרשה' })} →</a></h2>${plList(ctx, c.rows)}</section>`;
     }).join('');
     const playable = onPage.some((r) => r.play);
     const st = ctx.statsHtml(all, true);

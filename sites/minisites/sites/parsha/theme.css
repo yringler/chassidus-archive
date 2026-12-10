@@ -100,6 +100,8 @@
 .pl-band-h { font-size: var(--wa-font-size-2xl); margin: 0 0 var(--wa-space-2xs); padding-block-start: var(--wa-space-s); border-block-start: 3px solid var(--wa-color-text-normal); display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap; }
 .pl-band-h .ms-n { font-size: var(--wa-font-size-m); font-weight: 600; }
 .pl-band-h a { color: inherit; text-decoration: none; }
+/* The English page's band link to the whole parsha (the count beside it is English only). */
+.pl-band-h a.pl-band-all { font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-link); text-decoration: underline; margin-inline-start: auto; }
 .pl-band-rebbe .pl-band-h { border-block-start-color: var(--wa-color-brand-fill-loud); }
 .pl-band-rebbe .ms-list { background: var(--wa-color-brand-fill-quiet); border-radius: var(--wa-border-radius-l); padding: var(--wa-space-2xs) var(--wa-space-s); }
 .pl-band-sub { margin: 0 0 var(--wa-space-m); color: var(--wa-color-text-quiet); }

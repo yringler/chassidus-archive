@@ -137,6 +137,7 @@
 :where(.ms-tags li) { background: var(--wa-color-brand-fill-quiet); color: var(--wa-color-brand-on-quiet); border-radius: 999px; padding: 0.05em 0.6em; }
 :where(.ms-index) { columns: 18rem; padding: 0; list-style: none; }
 :where(.ms-index li) { break-inside: avoid; padding-block: 0.2em; }
+:where(.ms-trail-l) { display: flex; flex-wrap: wrap; gap: 0 var(--wa-space-m); list-style: none; padding: 0; }
 :where(.ms-strip ul) { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-s) var(--wa-space-l); }
 
 /* Cards (today) */
@@ -224,7 +225,7 @@
   ::view-transition-old(ms-main), ::view-transition-new(ms-main) { animation-duration: 160ms; }
 }
 :where(main) { view-transition-name: ms-main; }
-:where(.ms-course-part h2, .ms-piece h2, .ms-shelf-mini h2, .ms-strip h2, .ms-continue h2, .ms-tl-month h2) { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-l) var(--wa-space-xs); }
+:where(.ms-course-part h2, .ms-outline h2, .ms-piece h2, .ms-shelf-mini h2, .ms-strip h2, .ms-continue h2, .ms-tl-month h2) { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-l) var(--wa-space-xs); }
 
 /* Header progress line (site.json `progress`). */
 :where(.ms-header) { position: relative; }

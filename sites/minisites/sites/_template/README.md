@@ -65,26 +65,34 @@ module (`site:<name>`) first, then to `minisites/REQUESTS.md`. Every module's st
 `/_dev/<name>/` after a `--dev` build (en/he × light/dark, plus a "bare" variant with every
 optional field missing). `expr` is the select DSL above; `{he,en}` a bilingual string.
 
-**Paging (every list module).** A list longer than `page_size` rows (default 75, 10–200), or
-than about 120 KB of row HTML, is split into static pages: page 1 at the route path, page n at
-`<path>page/<n>/` (the archive's convention, no query strings). Each page has prev / next links
-and a jump list of all pages; groups continue across pages, marked "(continued)". Index lists
-(pieces, albums, shelf values) hold 300 entries per page. The build fails on any HTML page over
-150 KB.
+**Long lists (every list module).** The owner's rule (AGENTS.md "Pagination and counts"): 200
+rows a page, and no list past 2 pages. A list of up to 400 rows is shown in full: page 1 at the
+route path, page 2 at `<path>page/2/` (the archive's convention, no query strings), with prev /
+next links and a jump list; groups continue across pages, marked "(continued)". A list over 400
+rows becomes an **outline** (`framework/modules/outline.ts`): the first level that splits the
+rows (month, day, decade, year, speaker, series, part, book, album, person, genre, letter) gives
+one entry per group of 10 or more rows, each linking to a narrower page that holds exactly the
+rows it counts; smaller groups and untagged rows stay on the page under labeled headings; a
+narrower page over 400 rows is outlined again. Rows that no level can divide are paged plainly (200 a page) with a note saying why, and the build prints them as `unsplit list` warnings. Every list module takes `outline?: [level…]` to
+choose the levels (e.g. `["month", "day"]`), or `{"level": "day", "href": "/d/:key/"}` to link an
+existing page of the site instead of making one (only when that page holds exactly those rows).
+`page_size` is ignored (kept so old site.json files build). Index lists (pieces, albums, shelf
+values) hold 200 entries per page. The build fails on any HTML page over 450 KB. Site modules
+use the same helpers: see "Long lists" in `docs/concept-minisites.md`.
 
 | module | path vars | params |
 |---|---|---|
 | `home` | – | `doors?: [{href, label:{he,en}, sub?:{he,en}, where?: expr}]`; `shelves?: [{title:{he,en}, where?: expr, sort?: "ordinal"\|"recent"\|"duration", limit?: 8, href?}]`; `people?: number` (teachers strip, default 0); `continue?: false` |
 | `toc` | – | `work: sid`; `hide_empty?: false`. Cells link to the `section` route whose `params.work` is the cell's parent |
-| `section` | `:n` (required) | `work: sid` (parent); `group?: "speaker"\|"series"\|"none"` (default speaker); `page_size?`. Paged sections ship a shard, so chips filter every page |
-| `shelf` | `:key` with `by` | `where?: expr`; `sort?: "class"\|"ordinal"\|"title"\|"duration"\|"year"\|"year_desc"\|"cal"`; `chips?: ["l","sp","d"]` (default `["l"]`; `d` = duration); `page_size?`; `by?: "speaker"\|"person"\|"year"\|"genre"\|"topic"\|"work"` (with `:key` one shelf per value, without it an index of values); `text_filter?: true`. Paged shelves ship a data shard, so chips and the title filter search every page |
+| `section` | `:n` (required) | `work: sid` (parent); `group?: "speaker"\|"series"\|"none"` (default speaker); `outline?` (default speaker, series, part, decade, year). Paged sections ship a shard, so chips filter every page |
+| `shelf` | `:key` with `by` | `where?: expr`; `sort?: "class"\|"ordinal"\|"title"\|"duration"\|"year"\|"year_desc"\|"cal"`; `chips?: ["l","sp","d"]` (default `["l"]`; `d` = duration); `outline?` (default: all levels, the first that splits); `by?: "speaker"\|"person"\|"year"\|"genre"\|"topic"\|"work"` (with `:key` one shelf per value, without it an index of values); `text_filter?: true`. Paged shelves ship a data shard, so chips and the title filter search every page |
 | `people` | – | `kind?: "speakers"\|"persons"`; `cover?: [sid…]`; `min?: 1`. Links to the `course` route with `by:"speaker"` / the `shelf` route with `by:"person"` |
-| `course` | `:series`/`:speaker`/`:event`/`:unit` with `by` | `series?: id` (one fixed course) or `by: "series"\|"speaker"\|"event"\|"unit"`; `where?: expr`; `min?: 2`; `coverage?: sid`; `complete?: [series id…]` ("Complete cycle" badge); `my_teacher?: false` (by speaker: "Make him my teacher"; section pages then open on his group); `page_size?`; `order?: "series"\|"section"` (section: a series mostly on numbered sections plays in section order); `progress?: "count"\|"hours"`; `next_up?: false` (next-up link across pages, hours left); `marks?: false` ("mark heard" toggles). Progress counts the whole course on every page. Events (`by: "event"`, timeline `events`) follow the farbrengen site's rule: (speaker or HM leaf set) × whole date set × year, month-only rows kept |
-| `today` | `:cal` / `:parsha` / `:occ`, or none (the "today" shell) | `by?: "day"\|"parsha"\|"occasion"`; `cards: [{key, title:{he,en}, where?: expr, match?: "day"\|"parsha"\|"occasion"\|"learning:tanya"\|"learning:rambam1"\|"learning:rambam3", group?: "l"\|"year"\|"none", langs?: ["he","yi","en"], color?: "#rrggbb", cycle?: "match"}]`; `streak?: false` (last-seven-days row); `page_size?` |
-| `calendar` | `:month` (optional) | `where?: expr`; `cards?: [{key, title, where?, color?}]`; `role?: "any"\|"occasion"\|"delivered"`; at most 8 cards. On a big selection use `:month`: one page for all months can pass 150 KB |
+| `course` | `:series`/`:speaker`/`:event`/`:unit` with `by` | `series?: id` (one fixed course) or `by: "series"\|"speaker"\|"event"\|"unit"`; `where?: expr`; `min?: 2`; `coverage?: sid`; `complete?: [series id…]` ("Complete cycle" badge); `my_teacher?: false` (by speaker: "Make him my teacher"; section pages then open on his group); `outline?` (default book, series, part, decade, year, month); `order?: "series"\|"section"` (section: a series mostly on numbered sections plays in section order); `progress?: "count"\|"hours"`; `next_up?: false` (next-up link across pages, hours left); `marks?: false` ("mark heard" toggles). Progress counts the whole course on every page. Events (`by: "event"`, timeline `events`) follow the farbrengen site's rule: (speaker or HM leaf set) × whole date set × year, month-only rows kept |
+| `today` | `:cal` / `:parsha` / `:occ`, or none (the "today" shell) | `by?: "day"\|"parsha"\|"occasion"`; `cards: [{key, title:{he,en}, where?: expr, match?: "day"\|"parsha"\|"occasion"\|"learning:tanya"\|"learning:rambam1"\|"learning:rambam3", group?: "l"\|"year"\|"none", langs?: ["he","yi","en"], color?: "#rrggbb", cycle?: "match"}]`; `streak?: false` (last-seven-days row); `outline?` (over all cards; default genre, speaker, decade, year: each narrower page shows the cards narrowed to its rows) |
+| `calendar` | `:month` (optional) | `where?: expr`; `cards?: [{key, title, where?, color?}]`; `role?: "any"\|"occasion"\|"delivered"`; at most 8 cards. On a big selection use `:month`: one page for all months can grow large |
 | `timeline` | `:year` (optional) | `where?: expr`; `events?: false` |
-| `piece` | `:piece` (optional) | `where?: expr`; `source_speaker?: 87`; `min?: 1`; `page_size?` |
-| `queue` | `:album` with `by` | `where?: expr`; `by?: "album"`; `min?: 2`; `sort?: "class"\|"ordinal"\|"duration"`; `page_size?`. Play all and shuffle work on the page shown |
+| `piece` | `:piece` (optional) | `where?: expr`; `source_speaker?: 87`; `min?: 1`; `outline?` (default speaker, series, decade, year) |
+| `queue` | `:album` with `by` | `where?: expr`; `by?: "album"`; `min?: 2`; `sort?: "class"\|"ordinal"\|"duration"`; `outline?` (default album, series, speaker, genre, decade, year, letter). Play all and shuffle work on the page shown |
 | `prose` | – | `file: name` → `content/<name>.{en,he}.md`; `progress_file?: false` (the save/load progress box) |
 
 Route keys: `path`, `module`, `params?`, `title?: {he,en}`, `nav?: {he,en}`.

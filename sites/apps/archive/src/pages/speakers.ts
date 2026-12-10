@@ -10,9 +10,12 @@
  *   outline is the way in: every count opens a slice, and only the recordings no slice holds are
  *   listed, each under its own subject.
  * - A slice: one speaker on one subject (`SLICE_MIN` recordings or more), at the speaker's path
- *   followed by the subject's path: `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tanya`. Its
- *   rows are grouped by the subject's parts, else by the facet that best splits them, with a
- *   table of contents; 200 a page.
+ *   followed by the subject's path: `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tanya`. Up to
+ *   `LIST_MAX` its rows are grouped by the subject's parts, else by the facet that best splits them,
+ *   with a table of contents; 200 a page. Over `LIST_MAX` it is an outline of narrower scopes
+ *   (a2/scope.ts: `/speakers/87-the-rebbe/genres/farbrengen/years/5739`).
+ * - "Speaker not listed": `/speakers/unlisted` and its slices `/speakers/unlisted<subject path>`
+ *   (`unlistedSlices`), the same views.
  * Speakers with no recording get no page (nothing links to them).
  */
 import type { Facet, Ordinal, Speaker, SpeakerId, Subject, SubjectIndex } from '@tlt/data/types';
@@ -33,6 +36,8 @@ import {
   seriesTree,
   topWork,
   groupId,
+  UNLISTED,
+  unlistedSlices,
   groupToc,
   isSlice,
   lede,
@@ -53,17 +58,19 @@ import {
   tot,
   totHours,
 } from './a2/list';
+import { basePath, chainSubjects, type Elem, elemKey, LEVELS, type LevelKind, levelKeys, pageOf, type Scope, scopePlan, under } from './a2/scope';
 
 
 interface SpeakerData {
   kind: 'speaker';
   id: SpeakerId;
 }
-interface SliceData extends Paged<SubjectIndex> {
-  kind: 'slice';
-  speaker: SpeakerId;
+interface ScopeData extends Paged<string> {
+  kind: 'scope';
+  /** The scope's path (its key in `scopePlan`). */
+  scope: string;
 }
-type Data = SpeakerData | SliceData | null;
+type Data = SpeakerData | ScopeData | { kind: 'unlisted' } | null;
 
 const speakersOf = (model: Model): Speaker[] => model.speakers.filter((s) => s.recordings > 0);
 
@@ -90,7 +97,8 @@ function index(model: Model, ctx: Ctx, path: string): string {
     `<h1>${ctx.ui(...S.speakers)}</h1>` +
     lede(ctx, [ctx.ui(`${all.length} speakers`, `${all.length} מגידי שיעור`), ctx.ui('counts are distinct recordings, copies left out', 'המספרים ללא עותקים כפולים')]) +
     table +
-    section(ctx.ui('Speakers with one recording', 'מגידי שיעור עם הקלטה אחת'), small.length ? `<ul class="chips">${small.map((s) => `<li>${ctx.link(s)}</li>`).join('')}</ul>` : '');
+    section(ctx.ui('Speakers with one recording', 'מגידי שיעור עם הקלטה אחת'), small.length ? `<ul class="chips">${small.map((s) => `<li>${ctx.link(s)}</li>`).join('')}</ul>` : '') +
+    `<p class="more"><a href="${UNLISTED}">${ctx.ui('Recordings with no speaker listed', 'הקלטות ללא מגיד שיעור')}</a></p>`;
   return ctx.layout({
     title: 'Speakers',
     path,
@@ -134,10 +142,10 @@ function readingOrder(model: Model, list: readonly Subject[]): Map<string, numbe
 /**
  * The grouping of a set of rows: by the parts of `s` when they hold at least half of the rows and
  * there are two or more, else by the first facet of `SPLIT` that does (leaving out `s`'s own
- * facet). Groups are subject indexes as strings; `''` is "other". Headings link to the speaker's
- * slice of the group's subject when there is one.
+ * facet). Groups are subject indexes as strings; `''` is "other". Headings link to `link(subject)`
+ * when it gives a page (the speaker's slice of it).
  */
-function splitRows(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, rows: readonly Ordinal[], s?: Subject): Grouping {
+function splitRows(ctx: Ctx, model: Model, rows: readonly Ordinal[], s: Subject | undefined, link: (g: Subject) => string | null): Grouping {
   const candidates: { key: (o: Ordinal) => Subject | undefined; ordered: boolean }[] = [];
   if (s) candidates.push({ key: (o) => partOf(model, o, s), ordered: true });
   for (const f of SPLIT) if (f !== s?.facet) candidates.push({ key: (o) => deepest(model, o, f), ordered: ORDERED.has(f) });
@@ -167,7 +175,8 @@ function splitRows(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, rows: read
     head: (k) => {
       if (!k) return s ? ctx.ui('Not in one part', 'לא בחלק מסוים') : ctx.ui('No subject listed', 'ללא נושא');
       const g = model.subjects[Number(k)]!;
-      return isSlice(cat, g.i) ? `<a href="${ctx.esc(slicePath(sp, g))}">${ctx.label(g)}</a>` : ctx.label(g);
+      const href = link(g);
+      return href ? `<a href="${ctx.esc(href)}">${ctx.label(g)}</a>` : ctx.label(g);
     },
     rank: (k, n) => (!k ? 1e9 : order ? order.get(k)! : -n),
     within: (a, b) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
@@ -279,7 +288,7 @@ function seriesOf(model: Model, ctx: Ctx, id: SpeakerId): string {
     (k) => (k ? ctx.link(model.subjects[Number(k)]!) : ctx.ui('Not tied to a work', 'ללא ספר')),
   );
   // The page is about the speaker and each line names the work: leave both out of each series title.
-  return seriesTree(ctx, groups, (s) => ctx.seriesTitle(s, { speaker: id, work: topWork(model, s)?.sid ?? null }) || ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s));
+  return seriesTree(ctx, model, groups, (s) => ctx.seriesTitle(s, { speaker: id, work: topWork(model, s)?.sid ?? null }) || ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s));
 }
 
 function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string {
@@ -293,7 +302,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
     // Only the rows no slice holds are listed here; the outline reaches the rest.
     const slices = new Set(slicesOf(model, id).map((s) => s.i));
     const rest = cat.rows.filter((o) => !model.index.f[o]!.some((i) => model.ancestors(i).some((a) => slices.has(a.i))));
-    const g = splitRows(ctx, model, sp, cat, rest);
+    const g = splitRows(ctx, model, rest, undefined, (x) => (isSlice(cat, x.i) ? slicePath(sp, x) : null));
     const sorted = sortGrouped(model, rest, g);
     what =
       `<p class="note">${ctx.ui(
@@ -348,65 +357,248 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
   });
 }
 
+
 // ---------------------------------------------------------------------------
-// A slice: one speaker on one subject
+// Scopes: one speaker (or "Speaker not listed") on one subject, or on a chain of them (a2/scope.ts)
 // ---------------------------------------------------------------------------
 
-function sliceView(model: Model, ctx: Ctx, route: Route<SliceData>): string {
-  const { speaker: id, item, page, pages } = route.data;
-  const sp = model.speaker(id)!;
-  const s = model.subjects[item]!;
-  const cat = catalog(model, id);
-  const rows = cat.by.get(item)!;
-  const base = slicePath(sp, s);
-  const g = splitRows(ctx, model, sp, cat, rows, s);
-  const sorted = sortGrouped(model, rows, g);
-  const nm = sp.name_en ?? sp.name_he ?? `#${sp.id}`;
-  const subj = s.label_en ?? s.label_he ?? s.sid;
-  // Breadcrumbs: Speakers › the speaker › the subject's ancestors this speaker has slices of › the subject.
-  const crumbs: Crumb[] = [
+/** Headings of the outline levels of a scope over `LIST_MAX`. */
+const LEVEL_HEAD: Record<LevelKind, readonly [string, string]> = {
+  part: ['Parts', 'חלקים'],
+  work: ['Seforim', 'ספרים'],
+  section: ['Sections', 'פרקים'],
+  piece: ['Maamarim and sichos', 'מאמרים ושיחות'],
+  chumash: ['Chumashim', 'חומשים'],
+  parsha: ['Parshiyos', 'פרשיות'],
+  year: ['Years of the text', 'שנות הדברים'],
+  calendar: ['Months and days', 'חודשים וימים'],
+  topic: ['Topics', 'נושאים'],
+  person: ['People', 'אישים'],
+  genre: ['Genres', 'סוגים'],
+  rebbe: ['Rebbes', 'רבותינו'],
+  tag: ['Tags', 'תגיות'],
+  hm: ['Heichal Menachem folders', 'תיקיות בהיכל מנחם'],
+};
+/** Levels whose groups read in their own order (parts, years, days, parshiyos), not by size. */
+const ORDERED_LEVEL: ReadonlySet<LevelKind> = new Set<LevelKind>(['part', 'year', 'calendar', 'parsha']);
+
+const speakerName = (model: Model, id: SpeakerId | null): string => {
+  const sp = model.speaker(id);
+  return sp ? (sp.name_en ?? sp.name_he ?? `#${sp.id}`) : S.noSpeaker[0];
+};
+const speakerLabel = (ctx: Ctx, model: Model, id: SpeakerId | null): string => {
+  const sp = model.speaker(id);
+  return sp ? ctx.label(sp) : ctx.ui(...S.noSpeaker);
+};
+const elemLabel = (ctx: Ctx, model: Model, e: Elem): string => (e.k === 's' ? ctx.label(model.subjects[e.i]!) : ctx.text(model.hmCategory(e.id)?.title ?? `#${e.id}`));
+const elemName = (model: Model, e: Elem): string => {
+  if (e.k === 'hm') return model.hmCategory(e.id)?.title ?? `#${e.id}`;
+  const s = model.subjects[e.i]!;
+  return s.label_en ?? s.label_he ?? s.sid;
+};
+
+/** Breadcrumbs above a scope: Speakers › speaker › the slices of the subject's ancestors (a slice), or the scopes it was reached from. */
+function scopeCrumbs(ctx: Ctx, model: Model, sc: Scope): Crumb[] {
+  const plan = scopePlan(model);
+  const trail: Crumb[] = [];
+  for (let p = plan.scopes.get(sc.parent ?? ''); p; p = plan.scopes.get(p.parent ?? '')) {
+    const e = p.chain[p.chain.length - 1]!;
+    trail.unshift({ label: elemLabel(ctx, model, e), href: p.path, name: elemName(model, e) });
+  }
+  const root = plan.scopes.get(trail[0]?.href ?? '') ?? sc;
+  const first = root.chain[0]!;
+  if (first.k === 's')
+    for (const a of model.ancestors(first.i)) {
+      if (a.i === first.i) continue;
+      const href = pageOf(model, root.sp, catalog(model, root.sp).by.get(a.i) ?? []);
+      if (href && href !== basePath(model, root.sp)) trail.unshift({ label: ctx.label(a), href, name: a.label_en ?? a.label_he ?? a.sid });
+    }
+  const sp = model.speaker(sc.sp);
+  const e = sc.chain[sc.chain.length - 1]!;
+  return [
     { label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] },
-    { label: ctx.label(sp), href: sp.path, name: nm },
-    ...model
-      .ancestors(item)
-      .filter((a) => a.i !== item && isSlice(cat, a.i))
-      .map((a) => ({ label: ctx.label(a), href: slicePath(sp, a), name: a.label_en ?? a.label_he ?? a.sid })),
-    { label: ctx.label(s), name: subj },
+    { label: speakerLabel(ctx, model, sc.sp), href: sp ? sp.path : UNLISTED, name: speakerName(model, sc.sp) },
+    ...trail.sort((a, b) => (a.href ?? '').length - (b.href ?? '').length),
+    { label: elemLabel(ctx, model, e), name: elemName(model, e) },
   ];
-  const all = `<a href="${ctx.esc(s.path)}">${ctx.ui(`${ctx.label(s)} by all speakers`, `${ctx.label(s)} אצל כל מגידי השיעור`)}</a> <span class="count">${ctx.count(tot(s))}</span>`;
+}
+
+/** Grouping of a scope whose last element is an HM folder: by the folder's own sub-folder (class), the largest first. */
+function byFolder(ctx: Ctx, model: Model, folder: number): Grouping {
+  const keyOf = (o: Ordinal) => String(levelKeys(model, o, 'part', { k: 'hm', id: folder }).map((e) => (e.k === 'hm' ? e.id : 0))[0] ?? '');
+  return {
+    key: keyOf,
+    head: (k) => {
+      if (!k) return ctx.ui('Filed in the folder itself', 'בתיקייה עצמה');
+      const u = model.unit(Number(k));
+      return u ? ctx.link(u) : ctx.text(model.hmCategory(Number(k))?.title ?? k);
+    },
+    row: () => ({ speaker: false }),
+    anchors: true,
+    sub: bySeries(ctx, model),
+  };
+}
+
+/** The page of a scope: a list (≤ `LIST_MAX`, two pages at most), or its outline and what no linked page holds. */
+function scopeView(model: Model, ctx: Ctx, route: Route<ScopeData>): string {
+  const sc = scopePlan(model).scopes.get(route.data.scope)!;
+  const { page, pages } = route.data;
+  const subjects = chainSubjects(model, sc);
+  const s = subjects[subjects.length - 1];
+  const last = sc.chain[sc.chain.length - 1]!;
+  const sp = model.speaker(sc.sp);
+  const cat = catalog(model, sc.sp);
+  const nm = speakerName(model, sc.sp);
+  const title = sc.chain.map((e) => elemName(model, e)).join(' · ');
+  const heading = sc.chain.map((e) => elemLabel(ctx, model, e)).join(' · ');
+  // The exact page of the scope's rows under a subject, else (a real speaker) his slice of it.
+  const link = (g: Subject) => pageOf(model, sc.sp, sc.rows.filter((o) => under(model, o, { k: 's', i: g.i }))) ?? (sp && isSlice(cat, g.i) ? slicePath(sp, g) : null);
+  const all = s
+    ? `<a href="${ctx.esc(s.path)}">${ctx.ui(`${ctx.label(s)} by all speakers`, `${ctx.label(s)} אצל כל מגידי השיעור`)}</a> <span class="count">${ctx.count(tot(s))}</span>`
+    : last.k === 'hm'
+      ? `<a href="/sources/hm/${last.id}">${ctx.ui('The whole folder', 'כל התיקייה')}</a>`
+      : '';
+  let body: string;
+  if (sc.outline) {
+    const levels = sc.outline
+      .map((lv) => {
+        const subs = lv.groups.flatMap((g) => (g.key.k === 's' ? [model.subjects[g.key.i]!] : []));
+        const ord = ORDERED_LEVEL.has(lv.kind) ? readingOrder(model, subs) : null;
+        const groups = [...lv.groups].sort((a, b) =>
+          ord && a.key.k === 's' && b.key.k === 's' ? ord.get(String(a.key.i))! - ord.get(String(b.key.i))! : b.n - a.n || (elemKey(a.key) < elemKey(b.key) ? -1 : 1),
+        );
+        return `<div><dt>${ctx.ui(...LEVEL_HEAD[lv.kind])}</dt><dd><ul class="chips">${groups
+          .map((g) => `<li><a href="${ctx.esc(g.href)}">${elemLabel(ctx, model, g.key)}</a> <span class="count">${ctx.count(g.n)}</span></li>`)
+          .join('')}</ul></dd></div>`;
+      })
+      .join('');
+    // What no linked page holds, under the first level (then any other) that names it.
+    const kinds = [...sc.outline.map((lv) => lv.kind), ...LEVELS.filter((k) => !sc.outline!.some((lv) => lv.kind === k))];
+    const keyOf = new Map<Ordinal, { e: Elem; level: number } | null>();
+    for (const o of sc.rest) {
+      let hit: { e: Elem; level: number } | null = null;
+      for (let k = 0; k < kinds.length && !hit; k++) {
+        const e = levelKeys(model, o, kinds[k]!, last).find((x) => !sc.chain.some((c) => elemKey(c) === elemKey(x)));
+        if (e) hit = { e, level: k };
+      }
+      keyOf.set(o, hit);
+    }
+    const restSubs = [...keyOf.values()].flatMap((x) => (x && x.e.k === 's' ? [model.subjects[x.e.i]!] : []));
+    const ord = readingOrder(model, restSubs);
+    const g: Grouping = {
+      key: (o) => {
+        const x = keyOf.get(o);
+        return x ? elemKey(x.e) : '';
+      },
+      head: (k) => {
+        if (!k) return ctx.ui('No subject listed', 'ללא נושא');
+        const e: Elem = k[0] === 's' ? { k: 's', i: Number(k.slice(1)) } : { k: 'hm', id: Number(k.slice(1)) };
+        if (e.k === 's') {
+          const href = link(model.subjects[e.i]!);
+          if (href) return `<a href="${ctx.esc(href)}">${elemLabel(ctx, model, e)}</a>`;
+        }
+        return elemLabel(ctx, model, e);
+      },
+      rank: (k, n) => {
+        if (!k) return 1e12;
+        const row = sc.rest.find((o) => g.key(o) === k)!;
+        const x = keyOf.get(row)!;
+        const kind = kinds[x.level]!;
+        return x.level * 1e9 + (ORDERED_LEVEL.has(kind) && x.e.k === 's' ? ord.get(String(x.e.i))! : -n);
+      },
+      within: (a, b) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
+      row: () => ({ speaker: false }),
+      anchors: true,
+      sub: bySeries(ctx, model),
+    };
+    const sorted = sortGrouped(model, sc.rest, g);
+    const label = (k: string) => (k ? g.head(k).replace(/<a [^>]*>|<\/a>/g, '') : ctx.ui('No subject listed', 'ללא נושא'));
+    body =
+      `<p class="note">${ctx.ui(
+        `Too many recordings for one list: pick a group below. Each count opens exactly those recordings.${sorted.length ? ` Groups of fewer than ${SLICE_MIN} are listed below.` : ''}`,
+        `יותר מדי הקלטות לרשימה אחת: בחרו קבוצה למטה. כל מספר פותח בדיוק את ההקלטות האלה.${sorted.length ? ` קבוצות של פחות מ־${SLICE_MIN} מופיעות למטה.` : ''}`,
+      )}</p>` +
+      `<dl class="facets outline">${levels}</dl>` +
+      (sorted.length
+        ? `<section><h2>${ctx.ui('Other recordings', 'הקלטות נוספות')} <span class="count">${ctx.count(sorted.length)}</span></h2>` +
+          // One page however long (at most LIST_MAX): every group is on it.
+          groupToc(ctx, route.path, sorted, g, label, (k) => `#${groupId(k)}`) +
+          groupedList(ctx, model, sorted, g, { speaker: false }) +
+          `</section>`
+        : '');
+  } else {
+    const g = last.k === 'hm' ? byFolder(ctx, model, last.id) : splitRows(ctx, model, sc.rows, s, link);
+    const sorted = sortGrouped(model, sc.rows, g);
+    const label = last.k === 'hm' ? (k: string) => (k ? ctx.text(model.hmCategory(Number(k))?.title ?? k) : ctx.ui('Filed in the folder itself', 'בתיקייה עצמה')) : tocLabel(ctx, model, s);
+    // A group that a narrower page holds exactly opens it; the rest jump down the list.
+    const sizes = new Map<string, number>();
+    for (const o of sorted) sizes.set(g.key(o), (sizes.get(g.key(o)) ?? 0) + 1);
+    const tocHref = (k: string) => {
+      if (!k || last.k === 'hm') return null;
+      const rows = sc.rows.filter((o) => under(model, o, { k: 's', i: Number(k) }));
+      return rows.length === sizes.get(k) ? pageOf(model, sc.sp, rows) : null;
+    };
+    body =
+      groupToc(ctx, sc.path, sorted, g, label, tocHref) +
+      `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, slicePage(sorted, page), g, { speaker: false })}${pager(ctx, sc.path, page, pages)}</section>`;
+  }
   const main =
-    `<h1>${ctx.label(s)} <span class="h-by">${ctx.label(sp)}</span>${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
-    lede(ctx, [facetName(ctx, s.facet), nRecordings(ctx, rows.length), all]) +
-    // A part this speaker has a slice of opens that slice (its own chapters); the rest jump down the list.
-    groupToc(ctx, base, sorted, g, tocLabel(ctx, model, s), (k) => (k && isSlice(cat, Number(k)) ? slicePath(sp, model.subjects[Number(k)]!) : null)) +
-    `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, slicePage(sorted, page), g, { speaker: false })}${pager(ctx, base, page, pages)}</section>`;
+    `<h1>${heading} <span class="h-by">${speakerLabel(ctx, model, sc.sp)}</span>${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
+    lede(ctx, [subjects.map((x) => facetName(ctx, x.facet)).filter((x, k, l) => l.indexOf(x) === k).join(', '), nRecordings(ctx, sc.rows.length), all]) +
+    body;
+  const browse = [sp ? `sp=${sp.id}` : '', ...subjects.map((x) => `${x.facet}=${encodeURIComponent(x.slug)}`)].filter(Boolean).join('&');
   return ctx.layout({
-    title: pageTitle(`${subj} — ${nm}`, page),
+    title: pageTitle(`${title} — ${nm}`, page),
     path: route.path,
     main,
-    crumbs,
-    description: `${subj} taught by ${nm}: ${rows.length} recordings`,
-    explore: `/browse?sp=${sp.id}&${s.facet}=${encodeURIComponent(s.slug)}`,
+    crumbs: scopeCrumbs(ctx, model, sc),
+    description: `${title}, ${sp ? `taught by ${nm}` : 'speaker not listed'}: ${sc.rows.length} recordings`,
+    explore: `/browse?${browse}`,
     bodyClass: 'page-slice',
+  });
+}
+
+/** `/speakers/unlisted`: the recordings with no speaker, by the subjects that have an unlisted slice. */
+function unlistedPage(model: Model, ctx: Ctx, path: string): string {
+  const cat = catalog(model, null);
+  const slices = unlistedSlices(model);
+  const main =
+    `<h1>${ctx.ui(...S.noSpeaker)}</h1>` +
+    lede(ctx, [nRecordings(ctx, cat.rows.length), ctx.ui('the source sites name no speaker', 'אתרי המקור אינם מציינים מגיד שיעור')]) +
+    `<p class="note">${ctx.ui(
+      `Subject pages list these recordings under “Speaker not listed”. Where a subject has too many for its page (more than ${OUTLINE_OVER} recordings, ${SLICE_MIN} or more of them with no speaker), they have a page of their own here:`,
+      `דפי הנושאים מציגים הקלטות אלה תחת „מגיד השיעור לא צוין”. נושא שיש בו יותר מדי (יותר מ־${OUTLINE_OVER} הקלטות, ${SLICE_MIN} ומעלה מהן ללא מגיד שיעור) מקבל כאן דף משלו:`,
+    )}</p>` +
+    countChips(
+      ctx,
+      slices.map((s) => [`<a href="${ctx.esc(UNLISTED + s.path)}">${ctx.label(s)}</a>`, sliceCount(cat, s.i)]),
+    );
+  return ctx.layout({
+    title: S.noSpeaker[0],
+    path,
+    main,
+    crumbs: [{ label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] }, { label: ctx.ui(...S.noSpeaker), name: S.noSpeaker[0] }],
+    description: `${cat.rows.length} recorded shiurim whose source names no speaker`,
+    explore: '/browse',
+    bodyClass: 'page-speaker',
   });
 }
 
 export default definePage<Data>({
   routes: (model) => [
     { path: '/speakers', data: null },
-    ...speakersOf(model).flatMap((sp): Route<Data>[] => {
-      const cat = catalog(model, sp.id);
-      return [
-        { path: sp.path, data: { kind: 'speaker', id: sp.id } },
-        ...slicesOf(model, sp.id).flatMap((s) =>
-          pagedRoutes(slicePath(sp, s), s.i, sliceCount(cat, s.i)).map((r) => ({ path: r.path, data: { kind: 'slice' as const, speaker: sp.id, ...r.data } })),
-        ),
-      ];
-    }),
+    { path: UNLISTED, data: { kind: 'unlisted' } },
+    ...speakersOf(model).map((sp): Route<Data> => ({ path: sp.path, data: { kind: 'speaker', id: sp.id } })),
+    ...[...scopePlan(model).scopes.values()].flatMap((sc): Route<Data>[] =>
+      sc.outline
+        ? [{ path: sc.path, data: { kind: 'scope', scope: sc.path, item: sc.path, page: 1, pages: 1 } }]
+        : pagedRoutes(sc.path, sc.path, sc.rows.length).map((r) => ({ path: r.path, data: { kind: 'scope' as const, scope: sc.path, ...r.data } })),
+    ),
   ],
   render: (route, model, ctx) => {
     const d = route.data;
     if (!d) return index(model, ctx, route.path);
-    return d.kind === 'speaker' ? speakerPage(model, ctx, route as Route<SpeakerData>) : sliceView(model, ctx, route as Route<SliceData>);
+    if (d.kind === 'unlisted') return unlistedPage(model, ctx, route.path);
+    return d.kind === 'speaker' ? speakerPage(model, ctx, route as Route<SpeakerData>) : scopeView(model, ctx, route as Route<ScopeData>);
   },
 });

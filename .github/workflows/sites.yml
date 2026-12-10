@@ -96,6 +96,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run check:links    # cross-site links (archive, explore, home, collections)
+      - run: npm run check:pages    # no list past 2 pages, no unlinked "and N more"
       - run: npm run check:mini     # MF3: file counts, /today through `wrangler dev` (local), contact sheet
       - uses: actions/upload-artifact@v4
         if: always()
