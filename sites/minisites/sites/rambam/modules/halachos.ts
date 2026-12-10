@@ -47,7 +47,7 @@ const halachos: ModuleDef = {
     const prev = R.hals[h.i - 1];
     const next = R.hals[h.i + 1];
     const lab = (x: Hal) => (x.book.key !== b.key ? `${bookName(x.book)} · ${halName(x)}` : halName(x));
-    parts.push(pn(ctx, prev ? { href: halHref(ctx, prev), label: lab(prev) } : null, next ? { href: halHref(ctx, next), label: lab(next) } : null));
+    parts.push(pn(ctx, prev ? { href: halHref(ctx, prev), label: lab(prev) } : null, next ? { href: halHref(ctx, next), label: lab(next) } : null, 'Halachos', [h.i + 1, R.hals.length]));
     return layout(ctx, R, b, parts.join(''));
   },
 };

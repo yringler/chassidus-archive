@@ -31,14 +31,19 @@ import {
   deepest,
   facetName,
   type Grouping,
-  groupedList,
+  groupedBlock,
+  gridIndex,
   groupSeries,
+  pagedWhy,
+  subjectId,
+  subjectOuter,
+  letterOuter,
+  rangeOuter,
   seriesTree,
   topWork,
   groupId,
   UNLISTED,
   unlistedSlices,
-  groupToc,
   isSlice,
   lede,
   nRecordings,
@@ -58,6 +63,7 @@ import {
   tot,
   totHours,
 } from './a2/list';
+import { folds, type Sec, secs } from './a2/secs';
 import { basePath, chainSubjects, type Elem, elemKey, LEVELS, type LevelKind, levelKeys, pageOf, type Scope, scopePlan, under } from './a2/scope';
 
 
@@ -83,21 +89,30 @@ function index(model: Model, ctx: Ctx, path: string): string {
       .filter((k) => s.by_src[k] > 0)
       .map((k) => ctx.ui(...(SRC_NAMES[k] ?? [k, k])))
       .join(', ');
-  const table =
+  const table = (l: Speaker[]) =>
     `<table data-sort><thead><tr><th scope="col">${ctx.ui(...S.speaker)}</th><th scope="col">${ctx.ui('Recordings', 'הקלטות')}</th>` +
     `<th scope="col">${ctx.ui('Hours', 'שעות')}</th><th scope="col">${ctx.ui(...S.source)}</th></tr></thead><tbody>` +
-    big
-      .map(
-        (s) =>
-          `<tr><td>${ctx.link(s)}</td><td data-v="${tot(s)}">${ctx.count(tot(s))}</td><td data-v="${totHours(s)}">${totHours(s)}</td><td>${srcs(s)}</td></tr>`,
-      )
-      .join('') +
+    l.map((s) => `<tr><td>${ctx.link(s)}</td><td data-v="${tot(s)}">${ctx.count(tot(s))}</td><td data-v="${totHours(s)}">${totHours(s)}</td><td>${srcs(s)}</td></tr>`).join('') +
     `</tbody></table>`;
+  // A ranked index: count bands are the natural split. The top band is open, the rest closed.
+  const bands: [number, number, readonly [string, string]][] = [
+    [500, Infinity, ['500 recordings or more', '500 הקלטות ומעלה']],
+    [100, 500, ['100 to 499 recordings', '100 עד 499 הקלטות']],
+    [10, 100, ['10 to 99 recordings', '10 עד 99 הקלטות']],
+    [2, 10, ['2 to 9 recordings', '2 עד 9 הקלטות']],
+  ];
+  const groups: Sec[] = bands
+    .map(([min, max, label]) => {
+      const l = big.filter((s) => tot(s) >= min && tot(s) < max);
+      return { id: `g-b${min}`, label: ctx.ui(...label), n: l.length, meta: ctx.ui(`${l.length} speakers`, `${l.length} מגידי שיעור`), body: l.length ? table(l) : '', open: min === 500 };
+    })
+    .filter((g) => g.n > 0);
+  if (small.length)
+    groups.push({ id: 'g-b1', label: ctx.ui('One recording', 'הקלטה אחת'), n: small.length, meta: ctx.ui(`${small.length} speakers`, `${small.length} מגידי שיעור`), body: `<ul class="chips">${small.map((s) => `<li>${ctx.link(s)}</li>`).join('')}</ul>` });
   const main =
     `<h1>${ctx.ui(...S.speakers)}</h1>` +
     lede(ctx, [ctx.ui(`${all.length} speakers`, `${all.length} מגידי שיעור`), ctx.ui('counts are distinct recordings, copies left out', 'המספרים ללא עותקים כפולים')]) +
-    table +
-    section(ctx.ui('Speakers with one recording', 'מגידי שיעור עם הקלטה אחת'), small.length ? `<ul class="chips">${small.map((s) => `<li>${ctx.link(s)}</li>`).join('')}</ul>` : '') +
+    `<div class="groups">${secs(ctx, groups, { closed: true, level: 2 })}</div>` +
     `<p class="more"><a href="${UNLISTED}">${ctx.ui('Recordings with no speaker listed', 'הקלטות ללא מגיד שיעור')}</a></p>`;
   return ctx.layout({
     title: 'Speakers',
@@ -169,7 +184,19 @@ function splitRows(ctx: Ctx, model: Model, rows: readonly Ordinal[], s: Subject 
     const k = pick.key(o);
     return k && k.i !== s?.i ? String(k.i) : '';
   };
-  const order = pick.ordered ? readingOrder(model, [...new Set(rows.map(keyOf))].filter(Boolean).map((k) => model.subjects[Number(k)]!)) : null;
+  const keys = [...new Set(rows.map(keyOf))];
+  const order = pick.ordered ? readingOrder(model, keys.filter(Boolean).map((k) => model.subjects[Number(k)]!)) : null;
+  // Outer level for many ordered groups: decades or months, else first letters when the order is
+  // alphabetical (maamarim by opening words), else runs of ten (chapters).
+  const alpha = (() => {
+    const ls = keys.filter(Boolean).sort((a, b) => order!.get(a)! - order!.get(b)!).map((k) => model.subjects[Number(k)]!.label_he || '');
+    let up = 0;
+    for (let i = 1; i < ls.length; i++) if ((ls[i]![0] ?? '') >= (ls[i - 1]![0] ?? '')) up++;
+    return up >= 0.9 * (ls.length - 1);
+  });
+  const outer = pick.ordered
+    ? (subjectOuter(ctx, model, keys) ?? (alpha() ? letterOuter(ctx, model, keys) : undefined) ?? rangeOuter(ctx, model, keys, (k) => order!.get(k) ?? 0))
+    : undefined;
   return {
     key: keyOf,
     head: (k) => {
@@ -181,13 +208,12 @@ function splitRows(ctx: Ctx, model: Model, rows: readonly Ordinal[], s: Subject 
     rank: (k, n) => (!k ? 1e9 : order ? order.get(k)! : -n),
     within: (a, b) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
     row: () => ({ speaker: false }),
-    anchors: true,
+    id: (k) => (k ? subjectId(model.subjects[Number(k)]) : 'g-none'),
+    ordered: pick.ordered,
+    ...(outer ? { outer } : {}),
     sub: bySeries(ctx, model),
   };
 }
-
-const tocLabel = (ctx: Ctx, model: Model, s?: Subject) => (k: string) =>
-  k ? ctx.label(model.subjects[Number(k)]!) : s ? ctx.ui('Not in one part', 'לא בחלק מסוים') : ctx.ui('No subject listed', 'ללא נושא');
 
 // ---------------------------------------------------------------------------
 // The speaker page
@@ -221,7 +247,7 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
   const byCount = (a: Subject, b: Subject) => sliceCount(cat, b.i) - sliceCount(cat, a.i) || a.i - b.i;
   const item = (s: Subject) => {
     const n = sliceCount(cat, s.i);
-    const href = isSlice(cat, s.i) ? slicePath(sp, s) : anchors?.has(String(s.i)) ? `#${groupId(String(s.i))}` : null;
+    const href = isSlice(cat, s.i) ? slicePath(sp, s) : anchors?.has(String(s.i)) ? `#${subjectId(s)}` : null;
     const label = href ? `<a href="${ctx.esc(href)}">${ctx.label(s)}</a>` : ctx.label(s);
     return `<li>${label} <span class="count">${ctx.count(n)}</span>`;
   };
@@ -254,7 +280,11 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
     );
   };
 
-  const block = (head: string, body: string) => (body ? `<div><dt>${head}</dt><dd>${body}</dd></div>` : '');
+  const blocks: { head: string; body: string; n: number }[] = [];
+  const block = (head: string, body: string) => {
+    if (body) blocks.push({ head, body, n: (body.match(/<li\b/g) ?? []).length });
+    return '';
+  };
   const chips = (facets: readonly Facet[]) => {
     const list = subjects.filter((s) => facets.includes(s.facet));
     const ordered = facets.some((f) => ORDERED.has(f));
@@ -272,11 +302,11 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
   const lang = [...langs]
     .sort((a, b) => b[1] - a[1])
     .map(([l, n]) => [`<a href="/languages/${l}">${ctx.ui(...(LANG_NAMES[l] ?? [l, l]))}</a>`, n] as [string, number]);
-  const html =
-    block(ctx.ui('Seforim', 'ספרים'), tree(['work'])) +
-    OUTLINE.map(([f, h]) => block(ctx.ui(...h), f.includes('calendar') || f.includes('parsha') ? tree(f) : chips(f))).join('') +
-    block(ctx.ui('Languages', 'שפות'), countChips(ctx, lang));
-  return html ? `<dl class="facets outline">${html}</dl>` : '';
+  block(ctx.ui('Seforim', 'ספרים'), tree(['work']));
+  for (const [f, h] of OUTLINE) block(ctx.ui(...h), f.includes('calendar') || f.includes('parsha') ? tree(f) : chips(f));
+  block(ctx.ui('Languages', 'שפות'), countChips(ctx, lang));
+  // Each kind of subject is a closed block with its count once they pass two screens together.
+  return folds(ctx, blocks, { budget: 60 });
 }
 
 /** Every series of the speaker, grouped by the top-level work it is on. */
@@ -288,7 +318,7 @@ function seriesOf(model: Model, ctx: Ctx, id: SpeakerId): string {
     (k) => (k ? ctx.link(model.subjects[Number(k)]!) : ctx.ui('Not tied to a work', 'ללא ספר')),
   );
   // The page is about the speaker and each line names the work: leave both out of each series title.
-  return seriesTree(ctx, model, groups, (s) => ctx.seriesTitle(s, { speaker: id, work: topWork(model, s)?.sid ?? null }) || ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s));
+  return seriesTree(ctx, model, groups, (s) => ctx.seriesTitle(s, { speaker: id, work: topWork(model, s)?.sid ?? null }) || ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s), { fold: true });
 }
 
 function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string {
@@ -309,11 +339,9 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
         `Too many recordings for one list: pick a sefer or subject. Each count opens only his recordings on it.${rest.length ? ` Subjects with fewer than ${SLICE_MIN} are listed below.` : ''}`,
         `יותר מדי הקלטות לרשימה אחת: בחרו ספר או נושא. כל מספר פותח רק את הקלטותיו בו.${rest.length ? ` נושאים עם פחות מ־${SLICE_MIN} מופיעים למטה.` : ''}`,
       )}</p>` + outline(ctx, model, sp, cat, null);
+    const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
     list = sorted.length
-      ? `<section><h2>${ctx.ui('Other recordings', 'הקלטות נוספות')} <span class="count">${ctx.count(sorted.length)}</span></h2>` +
-        groupToc(ctx, sp.path, sorted, g, tocLabel(ctx, model)) +
-        groupedList(ctx, model, sorted, g, { speaker: false }) +
-        `</section>`
+      ? `<section><h2>${ctx.ui('Other recordings', 'הקלטות נוספות')} <span class="count">${ctx.count(sorted.length)}</span></h2>` + gridIndex(ctx, model, b) + b.html + `</section>`
       : '';
   } else {
     const g: Grouping = {
@@ -324,7 +352,8 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
     };
     const sorted = sortGrouped(model, cat.rows, g);
     what = outline(ctx, model, sp, cat, new Set(sorted.map((o) => g.key(o))));
-    list = sorted.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${groupedList(ctx, model, sorted, g, { speaker: false })}</section>` : '';
+    const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
+    list = sorted.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${gridIndex(ctx, model, b)}${b.html}</section>` : '';
   }
   const srcs = (Object.keys(sp.by_src) as (keyof typeof sp.by_src)[]).filter((k) => sp.by_src[k] > 0);
   const main =
@@ -434,7 +463,7 @@ function byFolder(ctx: Ctx, model: Model, folder: number): Grouping {
       return u ? ctx.link(u) : ctx.text(model.hmCategory(Number(k))?.title ?? k);
     },
     row: () => ({ speaker: false }),
-    anchors: true,
+    id: (k) => `g-h${k || 'none'}`,
     sub: bySeries(ctx, model),
   };
 }
@@ -467,11 +496,12 @@ function scopeView(model: Model, ctx: Ctx, route: Route<ScopeData>): string {
         const groups = [...lv.groups].sort((a, b) =>
           ord && a.key.k === 's' && b.key.k === 's' ? ord.get(String(a.key.i))! - ord.get(String(b.key.i))! : b.n - a.n || (elemKey(a.key) < elemKey(b.key) ? -1 : 1),
         );
-        return `<div><dt>${ctx.ui(...LEVEL_HEAD[lv.kind])}</dt><dd><ul class="chips">${groups
-          .map((g) => `<li><a href="${ctx.esc(g.href)}">${elemLabel(ctx, model, g.key)}</a> <span class="count">${ctx.count(g.n)}</span></li>`)
-          .join('')}</ul></dd></div>`;
-      })
-      .join('');
+        return {
+          head: ctx.ui(...LEVEL_HEAD[lv.kind]),
+          n: groups.length,
+          body: `<ul class="chips">${groups.map((g) => `<li><a href="${ctx.esc(g.href)}">${elemLabel(ctx, model, g.key)}</a> <span class="count">${ctx.count(g.n)}</span></li>`).join('')}</ul>`,
+        };
+      });
     // What no linked page holds, under the first level (then any other) that names it.
     const kinds = [...sc.outline.map((lv) => lv.kind), ...LEVELS.filter((k) => !sc.outline!.some((lv) => lv.kind === k))];
     const keyOf = new Map<Ordinal, { e: Elem; level: number } | null>();
@@ -508,39 +538,31 @@ function scopeView(model: Model, ctx: Ctx, route: Route<ScopeData>): string {
       },
       within: (a, b) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
       row: () => ({ speaker: false }),
-      anchors: true,
+      id: (k) => (!k ? 'g-none' : k[0] === 's' ? subjectId(model.subjects[Number(k.slice(1))]) : `g-${k}`),
       sub: bySeries(ctx, model),
     };
     const sorted = sortGrouped(model, sc.rest, g);
-    const label = (k: string) => (k ? g.head(k).replace(/<a [^>]*>|<\/a>/g, '') : ctx.ui('No subject listed', 'ללא נושא'));
+    const rb = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
     body =
       `<p class="note">${ctx.ui(
         `Too many recordings for one list: pick a group below. Each count opens exactly those recordings.${sorted.length ? ` Groups of fewer than ${SLICE_MIN} are listed below.` : ''}`,
         `יותר מדי הקלטות לרשימה אחת: בחרו קבוצה למטה. כל מספר פותח בדיוק את ההקלטות האלה.${sorted.length ? ` קבוצות של פחות מ־${SLICE_MIN} מופיעות למטה.` : ''}`,
       )}</p>` +
-      `<dl class="facets outline">${levels}</dl>` +
+      folds(ctx, levels, { budget: 60 }) +
       (sorted.length
         ? `<section><h2>${ctx.ui('Other recordings', 'הקלטות נוספות')} <span class="count">${ctx.count(sorted.length)}</span></h2>` +
           // One page however long (at most LIST_MAX): every group is on it.
-          groupToc(ctx, route.path, sorted, g, label, (k) => `#${groupId(k)}`) +
-          groupedList(ctx, model, sorted, g, { speaker: false }) +
+          gridIndex(ctx, model, rb) +
+          rb.html +
           `</section>`
         : '');
   } else {
     const g = last.k === 'hm' ? byFolder(ctx, model, last.id) : splitRows(ctx, model, sc.rows, s, link);
     const sorted = sortGrouped(model, sc.rows, g);
-    const label = last.k === 'hm' ? (k: string) => (k ? ctx.text(model.hmCategory(Number(k))?.title ?? k) : ctx.ui('Filed in the folder itself', 'בתיקייה עצמה')) : tocLabel(ctx, model, s);
-    // A group that a narrower page holds exactly opens it; the rest jump down the list.
-    const sizes = new Map<string, number>();
-    for (const o of sorted) sizes.set(g.key(o), (sizes.get(g.key(o)) ?? 0) + 1);
-    const tocHref = (k: string) => {
-      if (!k || last.k === 'hm') return null;
-      const rows = sc.rows.filter((o) => under(model, o, { k: 's', i: Number(k) }));
-      return rows.length === sizes.get(k) ? pageOf(model, sc.sp, rows) : null;
-    };
+    const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false }, base: sc.path, page });
     body =
-      groupToc(ctx, sc.path, sorted, g, label, tocHref) +
-      `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, slicePage(sorted, page), g, { speaker: false })}${pager(ctx, sc.path, page, pages)}</section>`;
+      gridIndex(ctx, model, b) +
+      `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${pages > 1 ? pagedWhy(ctx) : ''}${b.html}${pager(ctx, sc.path, page, pages)}</section>`;
   }
   const main =
     `<h1>${heading} <span class="h-by">${speakerLabel(ctx, model, sc.sp)}</span>${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +

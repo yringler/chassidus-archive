@@ -1,13 +1,14 @@
 /**
  * likkutei-torah's table of contents: one sefer in its printed order, set like the printed
  * page: two justified columns, a part heading per chumash, each section (parsha) with its
- * maamarim under it and dotted leaders to the counts. A section with no recordings yet is
+ * maamarim under it and dotted leaders to the counts. Each chumash is a collapsible group
+ * (closed when there are two or more), so the page opens as a short outline. A section with no recordings yet is
  * listed greyed (the coverage map).
  * params: { sefer: "torah-or" | "lt" }
  */
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { need } from '../../../framework/modules/util';
+import { need, sections, type Sec } from '../../../framework/modules/util';
 import { hrs, partId, pieceHref, pieceName, secName, sectionHref, secs, sefer } from './sefer';
 
 const toc: ModuleDef = {
@@ -19,7 +20,7 @@ const toc: ModuleDef = {
   render(_page, route, ctx) {
     const sf = sefer(ctx, need(route.params ?? {}, 'sefer', 'site:toc'));
     const key = sf.def.key;
-    const parts = sf.def.parts.map((part, pi) => {
+    const parts: Sec[] = sf.def.parts.map((part, pi): Sec => {
       const secsHtml = sf.sections.filter((s) => s.part === pi).map((s) => {
         const n = s.rows.length;
         const head = n
@@ -33,13 +34,13 @@ const toc: ModuleDef = {
         return `<li class="lt-sec${n ? '' : ' lt-empty'}">${head}${items || loose ? `<ul>${items}${loose}</ul>` : ''}</li>`;
       }).join('');
       const pr = sf.rows.filter((r) => sf.sections.some((s) => s.part === pi && s.rows.includes(r)));
-      return `<li class="lt-part" id="${partId(pi)}"><h2 class="lt-part-h">${ctx.b(part.name)} <span class="lt-part-n">${num(pr.length)}</span></h2><ul class="lt-secs">${secsHtml}</ul></li>`;
-    }).join('');
+      return { id: partId(pi), label: ctx.b(part.name), count: pr.length, body: `<div class="toc lt-toc"><ul class="lt-secs">${secsHtml}</ul></div>` };
+    });
     const maamarim = sf.sections.reduce((n, s) => n + s.pieces.filter((p) => p.rows.length).length, 0);
     const sub = `${num(maamarim)} <span class="ui-en">maamarim</span><span class="ui-he" lang="he" dir="rtl">מאמרים</span> · ${ctx.statsHtml(sf.rows, true)}`;
     const legend = `<p class="lt-legend"><span class="ui-en">Numbers are recordings. A maamar in grey has one teacher only; a parsha in grey has no class yet. The order of the parshiyos follows the printed sefer; the order of the maamarim inside a parsha is a draft (alphabetical) awaiting review.</span><span class="ui-he" lang="he" dir="rtl">המספרים הם מספר השיעורים. מאמר באפור: מגיד שיעור אחד בלבד; פרשה באפור: אין עדיין שיעור. סדר הפרשיות כסדר הספר; סדר המאמרים בתוך פרשה הוא טיוטה (לפי א״ב) הממתינה לבדיקה.</span></p>`;
     const other = sf.other.length ? `<p class="lt-other"><span class="ui-en">${num(sf.other.length)} recordings on the sefer are not tied to a parsha or maamar.</span><span class="ui-he" lang="he" dir="rtl">${num(sf.other.length)} שיעורים על הספר אינם משויכים לפרשה או למאמר.</span></p>` : '';
-    return `${pageHead(ctx, `<span class="lt-title">${ctx.b(sf.def.name)}</span>`, sub)}<hr class="lt-rule">${legend}<ol class="toc lt-toc">${parts}</ol>${other}<p class="lt-hours"><span class="ui-en">${hrs(secs(sf.rows))} hours in all</span><span class="ui-he" lang="he" dir="rtl">${hrs(secs(sf.rows))} שעות בסך הכול</span></p>`;
+    return `${pageHead(ctx, `<span class="lt-title">${ctx.b(sf.def.name)}</span>`, sub)}<hr class="lt-rule">${legend}${sections(ctx, parts, { index: 'auto' })}${other}<p class="lt-hours"><span class="ui-en">${hrs(secs(sf.rows))} hours in all</span><span class="ui-he" lang="he" dir="rtl">${hrs(secs(sf.rows))} שעות בסך הכול</span></p>`;
   },
 };
 export default toc;

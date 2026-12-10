@@ -5,7 +5,8 @@
  * local "heard" set.
  *
  * Pagination (AGENTS.md "Pagination and counts"): a teacher with at most 400 classes is listed
- * in full on one or two pages of 200, under halachos headings. A longer cycle (the daily
+ * in full on one or two pages of 200: a closed group a book with a subhead a halachos, or, when
+ * the page holds one book, a closed group a halachos (C2). A longer cycle (the daily
  * teachers, over 1,000 classes) becomes an outline: the fourteen books, each with its count,
  * linking to `/teachers/:speaker/<book>/`, which lists exactly that teacher's classes on that
  * book under halachos headings in the Rambam's order. A book under 10 classes, and classes on
@@ -15,7 +16,7 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebNum as hebNumber, num } from '../../../framework/shared/format';
-import { bySpeaker, chunkGroups, LIST_MAX, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { bySpeaker, chunkGroups, group, secAllButton, LIST_MAX, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
 import { bookName, chapterOrder, crumbs, halHref, halName, isShm, numeral, rambam, t, T, type Book, type Hal, type Rambam } from './lib';
 
@@ -147,14 +148,29 @@ export const teacher: ModuleDef = {
     if (entries?.length) cov += `<h2>${ctx.t('outlineAlso')} <span class="ms-n">${num(all.length)}</span></h2>`;
     const ids = paging.pages > 1 ? ` data-ms-ids="${esc(ctx.shard(`teacher-${sp}${b ? `-${b.key}` : ''}`, all.map((r) => r.id)))}"` : '';
     const progress = `<div class="ms-progress" data-ms-progress${ids}><progress max="${all.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(all.length)} ${ctx.t('heard')}</span></div>`;
-    const parts = chunks.map((c) => {
+    const part = (c: Chunk<G>, lv: 2 | 3 | 4, asGroup: boolean) => {
       const h = c.group.hal;
-      const title = h ? `<a href="${esc(halHref(ctx, h))}">${halName(h)}</a> <span class="rb-in">${bookName(h.book)}</span>` : t('more');
-      const list = ctx.list(c.rows, { toolbar: false, cls: 'ms-course', x: (r) => { const n = chapOf(R, r); return n ? [`${T.chapter[0]} ${n}`, `${T.chapter[1]} ${hebNumber(n)}`] : null; } });
-      return `<section class="ms-course-part"${c.group.book ? ` data-book="${c.group.book}"` : ''}><h2>${title}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}</h2>${list}</section>`;
+      const title = h ? `${halName(h)}` : t('more');
+      const link = h ? `<p class="rb-hal-link"><a href="${esc(halHref(ctx, h))}">${halName(h)} →</a></p>` : '';
+      const list = ctx.list(c.rows, { toolbar: false, cls: 'ms-course ms-list-c', x: (r) => { const n = chapOf(R, r); return n ? [`${T.chapter[0]} ${n}`, `${T.chapter[1]} ${hebNumber(n)}`] : null; } });
+      const cont = c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
+      if (asGroup) return group(`${title}${cont}`, `${link}${list}`, { id: `g-h${h ? h.i : 'x'}${c.cont ? '-c' : ''}`, count: c.rows.length, level: 2, open: chunks.length === 1 && c.rows.length <= 10 });
+      return `<h${lv} class="ms-subhead"${c.group.book ? ` data-book="${c.group.book}"` : ''}>${h ? `<a href="${esc(halHref(ctx, h))}">${title}</a>` : title}${cont}</h${lv}>${list}`;
+    };
+    // One book on the page (a book page, or a short cycle): a closed group a halachos (C2).
+    // Several books: a closed group a book with a subhead a halachos.
+    const books = [...new Set(chunks.map((c) => c.group.book))];
+    let parts: string;
+    if (books.length <= 1) parts = chunks.map((c) => part(c, 2, true)).join('');
+    else parts = books.map((bn) => {
+      const cs = chunks.filter((c) => c.group.book === bn);
+      const bk = bn ? R.books[bn - 1] : undefined;
+      return group(bk ? `${numeral(bk.n)}. ${bookName(bk)}` : t('more'), cs.map((c) => part(c, 3, false)).join(''), { id: `g-b${bn}`, count: cs.reduce((n, c) => n + c.rows.length, 0), level: 2, open: false });
     }).join('');
+    parts = `<p class="ms-secs-bar">${secAllButton(ctx)}</p>${parts}`;
+    const why = paging.pages > 1 && paging.page === 1 ? `<p class="ms-paged-why" data-paged-why>${ctx.b({ en: 'More than 200 classes: the books continue on the next page.', he: 'יותר מ־200 שיעורים: הספרים ממשיכים בדף הבא.' })}</p>` : '';
     const playAll = all.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    return `${head}${cov}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>${pagerHtml(ctx, paging)}`;
+    return `${head}${cov}${why}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>${pagerHtml(ctx, paging)}`;
   },
 };
 

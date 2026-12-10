@@ -25,3 +25,4 @@ The owner's rule (2026-12-10; `sites/docs/owner-decisions.md` #10–12):
 - **Never hide items behind "and N more"** or "the 30 largest" without a link. Group them instead (series by speaker or by sefer, speakers by count).
 - Inside a group, rows from two or more series get series subheadings.
 - Before you finish, check the built output: `find dist/<site> -type d -name page` must show no list with more than 2 pages.
+- Also run `npm run check:consumable` (in `sites/`): it fails when any rule, site or page family has more consumable/navigable failures than `sites/test/consumable.baseline.json` allows (see `sites/docs/checks.md`).

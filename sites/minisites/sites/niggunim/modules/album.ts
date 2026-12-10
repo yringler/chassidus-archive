@@ -4,7 +4,7 @@
  * path: /album/:album/   params: none
  */
 import { esc, prevNext, type ModuleDef } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sections, type Sec } from '../../../framework/modules/util';
 import type { Album } from '../../../build/derive';
 import { albumHref, albums, bar, collectionOf, dupes, leadNum, listHtml, sleeve, stats } from './lib';
 
@@ -43,7 +43,20 @@ const album: ModuleDef = {
       const n = leadNum(r.title) ?? d.start + i + 1;
       return [`#${n}`, `#${n}`];
     };
-    const list = `<div data-ms-queue>${listHtml(ctx, d.rows, x)}</div>`;
+    // Over 40 tracks: runs of 20 ("Tracks 1–20"), collapsible, so the sleeve and the run index
+    // fit one screen; play all still plays the whole album in order.
+    let inner = listHtml(ctx, d.rows, x);
+    if (d.rows.length > 40) {
+      const runs: Sec[] = [];
+      for (let k = 0; k < d.rows.length; k += 20) {
+        const rs = d.rows.slice(k, k + 20);
+        const a0 = d.start + k + 1;
+        const b0 = d.start + k + rs.length;
+        runs.push({ id: `p-${a0}`, label: ctx.b({ en: `Tracks ${a0}–${b0}`, he: `רצועות ${a0}–${b0}` }), count: rs.length, body: listHtml(ctx, rs, (r, j) => x(r, k + j)) });
+      }
+      inner = sections(ctx, runs, { index: 'auto' });
+    }
+    const list = `<div data-ms-queue>${inner}</div>`;
     const sibs = all.filter((s) => collectionOf(ctx, s)?.id === col?.id);
     const i = sibs.indexOf(a);
     const link = (s: Album | undefined) => (s ? { href: albumHref(ctx, s) ?? '#', label: `<span dir="auto">${esc(s.title)}</span>` } : null);

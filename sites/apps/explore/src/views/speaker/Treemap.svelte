@@ -11,7 +11,7 @@
   let { tiles, selected, onpick, label }: { tiles: Bar[]; selected: number | null; onpick: (k: number) => void; label: string } = $props();
 
   let w = $state(480);
-  const H = $derived(w < 520 ? 220 : 260);
+  const H = $derived(w < 520 ? 200 : 210);
   const rtl = $derived(ui.dir === 'rtl');
 
   interface Node {

@@ -6,8 +6,9 @@
   36,017 rows, then only this speaker's canonical rows (at most ~5,600).
   The list: at most 400 rows in full; above that, outlines (by work, series, genre, …: the levels
   that split the rows) whose entries open Browse with the count Browse shows, and only the rows
-  no entry holds are listed (AGENTS.md "Pagination and counts"). Every series is shown, grouped by
-  sefer when there are more than 8.
+  no entry holds are listed (AGENTS.md "Pagination and counts"). Every series with recordings is
+  shown, grouped by sefer when there are more than 8. On arrival the page is the charts and closed
+  groups (`details[data-sec]`): series by sefer, the outlines, the rows grouped by series or by 25.
 -->
 <script lang="ts">
   import type { Series, SpeakerId, Subject } from '@tlt/data/types';
@@ -18,6 +19,7 @@
   import { player } from '../../lib/player.svelte';
   import { href, router, type Route } from '../../lib/router.svelte';
   import { data } from '../../lib/data.svelte';
+  import { place } from '../../lib/place.svelte';
   import T from '../../lib/T.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
   import { bySeries, getFacts, getLook, groupBy, h1, NONE, pass, planList, readRange, yearLabel, yearStacks, type Bar, type Dim, type Fact, type OutlineSection, type Sel } from './model';
@@ -81,7 +83,16 @@
     restPage = 1;
   });
   const restShown = $derived(restPages > 1 ? plan.rest.slice((restPage - 1) * 200, restPage * 200) : plan.rest);
-  const restGroups = $derived(data.index ? bySeries(data.index, restShown) : [{ se: null, rows: restShown }]);
+  /** The listed rows in closed groups: by series, or by 25 when one series holds them all. */
+  const restGroups = $derived.by((): { key: string; label: string; rows: Fact[] }[] => {
+    const gs = data.index ? bySeries(data.index, restShown) : [{ se: null, rows: restShown }];
+    if (gs.length > 1) return gs.map((g) => ({ key: g.se ?? '-', label: g.se ? entryLabel('se', g.se) : tr('Not in a series', 'לא בסדרה'), rows: g.rows }));
+    const out = [];
+    for (let k = 0; k < restShown.length; k += 25) out.push({ key: String(k), label: `${k + 1}–${Math.min(k + 25, restShown.length)}`, rows: restShown.slice(k, k + 25) });
+    return out;
+  });
+  /** Groups start closed once the list is longer than a screen. */
+  const closed = $derived(restShown.length > 15);
 
   // Selection → URL (each selection is a history entry, so Back undoes it).
   const slugOf = (k: number | null) => (k === null ? null : k === NONE ? 'none' : (look?.subjects[k]?.slug ?? null));
@@ -142,11 +153,11 @@
   }
   const queueRows = (rows: readonly Fact[]) => player.enqueue(rows.map((f) => f.o), 'end');
 
-  // His series and teacher folders, largest first; progress from the player's finished marks.
-  const mySeries = $derived((data.series ?? []).filter((s) => s.speaker_id === id).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id)));
+  // His series and teacher folders with recordings, largest first; progress from the player's finished marks.
+  const mySeries = $derived((data.series ?? []).filter((s) => s.speaker_id === id && s.r.length).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id)));
   /** Every series; grouped by sefer (top-level work) when there are more than 8. */
-  const seriesGroups = $derived.by((): { key: string; label: string; list: Series[] }[] => {
-    if (mySeries.length <= 8 || !look) return [{ key: '', label: '', list: mySeries }];
+  const seriesGroups = $derived.by((): { key: string; label: string; list: Series[]; n: number }[] => {
+    if (mySeries.length <= 8 || !look) return [{ key: '', label: '', list: mySeries, n: 0 }];
     const m = new Map<string, { key: string; label: string; list: Series[]; n: number }>();
     for (const s of mySeries) {
       const w = s.work ? data.subjectBySid(s.work) : undefined;
@@ -155,7 +166,7 @@
       let g = m.get(key);
       if (!g) m.set(key, (g = { key, label: top ? labelOf(top) : tr('Other', 'אחר'), list: [], n: 0 }));
       g.list.push(s);
-      g.n += s.count;
+      g.n += s.r.length;
     }
     return [...m.values()].sort((a, b) => Number(a.key === '') - Number(b.key === '') || b.n - a.n);
   });
@@ -179,14 +190,25 @@
     }
     return { done, started, next };
   }
-  /** A short series name: its work, then the label's last distinguishing parts (not the speaker). */
-  function seriesName(s: Series): string {
+  /** A short series name: its work (left out inside its sefer's group), then the label's last distinguishing parts (not the speaker). */
+  function seriesName(s: Series, inGroup = false): string {
     const parts = s.label_parts.filter((p) => !p.startsWith('work:') && p !== sp?.name_he && p !== sp?.name_en && p !== 'ספרים');
     if (s.kind === 'teacher_folder') return parts.join(' / ') || s.label;
     const work = s.work ? labelOf(data.subjectBySid(s.work)) : '';
     const tail = parts.slice(-2).filter((p) => p !== work);
-    return [work, ...tail].filter(Boolean).join(' · ') || s.label;
+    return (inGroup && tail.length ? tail : [work, ...tail]).filter(Boolean).join(' · ') || s.label;
   }
+  const hrs = (h: number) => `${formatHours(h, ui.lang)} ${tr('h', 'ש׳')}`;
+  const recs = (n: number) => `${formatCount(n, ui.lang)} ${n === 1 ? tr('recording', 'הקלטה') : tr('recordings', 'הקלטות')}`;
+
+  // Breadcrumb, and the speakers ranked by hours on either side.
+  const ranked = $derived((data.speakers ?? []).filter((s) => s.canonical > 0).sort((a, b) => b.hours - a.hours || a.id - b.id));
+  $effect(() => {
+    if (!sp) return;
+    const k = ranked.findIndex((s) => s.id === id);
+    const link = (s: typeof sp | undefined) => (s ? { href: `/speakers/${s.id}`, label: nameOf(s) } : null);
+    place.set({ trail: [{ href: '/speakers', label: tr('Speakers', 'מגידי שיעור') }], current: nameOf(sp), prev: link(ranked[k - 1]), next: link(ranked[k + 1]), sibs: tr('Speakers by hours', 'מגידי שיעור לפי שעות') });
+  });
 </script>
 
 {#if !sp}
@@ -198,7 +220,6 @@
   {/if}
 {:else}
   <header class="head">
-    <p class="crumb"><a href="/speakers"><T en="Speakers" he="מגידי שיעור" /></a></p>
     <h1><a href={archiveUrl(sp.path)} title={tr('Speaker page on the archive', 'דף מגיד השיעור בארכיון')}><bdi dir="auto">{nameOf(sp)}</bdi></a></h1>
     <p class="quiet">
       {formatCount(sp.total?.recordings ?? sp.canonical, ui.lang)} <T en="recordings" he="הקלטות" /> · {formatHours(sp.total?.hours ?? sp.hours, ui.lang)} <T en="hours" he="שעות" />
@@ -269,84 +290,108 @@
             </table>
           </div>
         {:else}
-          <YearChart {stacks} keys={yearKeys} {color} name={(k) => label(k, 'rebbe')} from={sel.from} to={sel.to} onrange={setRange} label={tr('Recordings by year of the text taught; arrow keys move, Shift extends, Enter selects', 'הקלטות לפי שנת הטקסט; חיצים לתזוזה, Shift להרחבה, Enter לבחירה')} />
+          <YearChart {stacks} keys={yearKeys} {color} name={(k) => label(k, 'rebbe')} from={sel.from} to={sel.to} onrange={setRange} height={150} label={tr('Recordings by year of the text taught; arrow keys move, Shift extends, Enter selects', 'הקלטות לפי שנת הטקסט; חיצים לתזוזה, Shift להרחבה, Enter לבחירה')} />
         {/if}
       </section>
     </div>
 
     {#if mySeries.length}
-      <section class="series">
-        <h2><T en="Series" he="סדרות" /></h2>
-        {#if start !== null}
-          <p class="quiet"><T en="Start here: the first part of his largest series." he="התחילו כאן: החלק הראשון של הסדרה הגדולה שלו." /></p>
-          <RecordingRow o={start} showSpeaker={false} />
+      <section class="series" id="series">
+        <div class="ch">
+          <h2><T en="Series" he="סדרות" /> <span class="quiet">({formatCount(mySeries.length, ui.lang)})</span></h2>
+          {#if start !== null}<span class="quiet note"><T en="Start here: the first part of his largest series." he="התחילו כאן: החלק הראשון של הסדרה הגדולה שלו." /></span>{/if}
+        </div>
+        {#if start !== null}<RecordingRow o={start} showSpeaker={false} />{/if}
+        {#if seriesGroups.length > 1}
+          <div class="gs">
+            {#each seriesGroups as g (g.key)}
+              <details data-sec id="g-w{g.key || 'x'}">
+                <summary><h3 dir="auto">{g.label}</h3> <span class="quiet n">{formatCount(g.list.length, ui.lang)} {g.list.length === 1 ? tr('series', 'סדרה') : tr('series', 'סדרות')} · {formatCount(g.n, ui.lang)}</span></summary>
+                {@render cards(g.list, true)}
+              </details>
+            {/each}
+          </div>
+        {:else}
+          {@render cards(mySeries, false)}
         {/if}
-        {#each seriesGroups as g (g.key)}
-        {#if g.label}<h3 class="sg" dir="auto">{g.label} <span class="quiet">({formatCount(g.list.length, ui.lang)})</span></h3>{/if}
-        <ul class="sl">
-          {#each g.list as s (s.id)}
-            {@const p = progress(s)}
-            <li>
-              <svg class="ring" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
-                <circle cx="18" cy="18" r="15" class="rt" />
-                {#if p.started}<circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="{(p.done / Math.max(1, s.r.length)) * 94.25} 94.25" transform="rotate(-90 18 18)" />{/if}
-              </svg>
-              <div class="sm">
-                <a dir="auto" href={browseHref({ filter: { se: [s.id] } }, null)}>{seriesName(s)}</a>
-                <span class="quiet">
-                  {#if p.started}{p.done}/{s.r.length} <T en="finished" he="נשמעו" />{:else}{s.r.length} <T en="recordings" he="הקלטות" />{/if} · {formatHours(s.hours, ui.lang)} <T en="h" he="ש׳" />
-                </span>
-              </div>
-              {#if p.next !== null}
-                <button class="play" onclick={() => player.play(p.next!)} aria-label={p.started ? tr('Continue', 'המשך') : tr('Play the first part', 'נגן את החלק הראשון')}>{p.started ? tr('Continue', 'המשך') : tr('Play', 'נגן')}</button>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-        {/each}
       </section>
     {/if}
 
-    <section class="list">
+    <section class="list" id="recordings">
       <div class="ch">
-        <h2><T en="Recordings" he="הקלטות" /> <span class="quiet">({formatCount(listed.length, ui.lang)} · {formatHours(h1(listedHours), ui.lang)} <T en="h" he="ש׳" />)</span></h2>
+        <h2><T en="Recordings" he="הקלטות" /> <span class="quiet">({formatCount(listed.length, ui.lang)} · {hrs(h1(listedHours))})</span></h2>
         {#if plan.rest.length}
           <button class="link" onclick={() => queueRows(plan.rest)}><T en="Queue the listed" he="הוסף לתור את הרשומות" /></button>
         {/if}
       </div>
-      {#if plan.sections.length}
-        {#each plan.sections as sec (sec.level)}
-          <h3 class="sg">{tr(...LEVEL_NAMES[sec.level])}</h3>
-          <ul class="ol">
-            {#each sec.entries as e (e.v)}
-              <li><a dir="auto" href={entryHref(sec.level, e.v)}>{entryLabel(sec.level, e.v)}</a> <span class="quiet">{formatCount(e.n, ui.lang)}</span></li>
-            {/each}
-          </ul>
-        {/each}
-        {#if plan.rest.length}
-          <h3 class="sg">{tr('Not in these groups', 'לא בקבוצות אלה')} <span class="quiet">({formatCount(plan.rest.length, ui.lang)})</span></h3>
-        {/if}
-      {/if}
-      {#each restGroups as g (g.se)}
-        {#if restGroups.length > 1}
-          <h4 class="ss" dir="auto">{g.se ? entryLabel('se', g.se) : tr('Not in a series', 'לא בסדרה')} <span class="quiet">({formatCount(g.rows.length, ui.lang)})</span></h4>
-        {/if}
-        {#each g.rows as f (f.o)}
-          <RecordingRow o={f.o} showSpeaker={false} />
-        {/each}
-      {:else}
+      {#if !plan.sections.length && !plan.rest.length}
         <p class="quiet"><T en="No recordings match." he="אין הקלטות מתאימות." /></p>
-      {/each}
-      {#if restPages > 1}
-        <p class="quiet"><T en="No tag groups these recordings, so they are paged:" he="אין תיוג שמקבץ הקלטות אלה, לכן הן מחולקות לעמודים:" />
-          {#each Array.from({ length: restPages }, (_, k) => k + 1) as p (p)}
-            <button class="link" aria-current={p === restPage ? 'page' : undefined} disabled={p === restPage} onclick={() => (restPage = p)}>{p}</button>
-          {/each}
-        </p>
       {/if}
+      <div class="gs">
+        {#each plan.sections as sec (sec.level)}
+          <details data-sec id="o-{sec.level}">
+            <summary><h3>{tr(...LEVEL_NAMES[sec.level])}</h3> <span class="quiet n">{formatCount(sec.entries.length, ui.lang)}</span></summary>
+            <ul class="ol">
+              {#each sec.entries as e (e.v)}
+                <li><a dir="auto" href={entryHref(sec.level, e.v)}>{entryLabel(sec.level, e.v)}</a> <span class="quiet">{formatCount(e.n, ui.lang)}</span></li>
+              {/each}
+            </ul>
+          </details>
+        {/each}
+        {#if plan.sections.length && plan.rest.length}
+          <details data-sec id="o-rest">
+            <summary><h3>{tr('Not in these groups', 'לא בקבוצות אלה')}</h3> <span class="quiet n">{recs(plan.rest.length)}</span></summary>
+            {@render rest()}
+          </details>
+        {/if}
+      </div>
+      {#if !plan.sections.length}{@render rest()}{/if}
     </section>
   {/if}
 {/if}
+
+{#snippet rest()}
+  {#each restGroups as g (g.key)}
+    {#if closed || restGroups.length > 1}
+      <details data-sec id="r-{g.key}" open={!closed}>
+        <summary><h4 dir="auto">{g.label}</h4> <span class="quiet n">{recs(g.rows.length)}</span></summary>
+        {#each g.rows as f (f.o)}<RecordingRow o={f.o} showSpeaker={false} />{/each}
+      </details>
+    {:else}
+      {#each g.rows as f (f.o)}<RecordingRow o={f.o} showSpeaker={false} />{/each}
+    {/if}
+  {/each}
+  {#if restPages > 1}
+    <p class="quiet" data-paged-why><T en="No tag groups these recordings, so they are paged:" he="אין תיוג שמקבץ הקלטות אלה, לכן הן מחולקות לעמודים:" />
+      {#each Array.from({ length: restPages }, (_, k) => k + 1) as p (p)}
+        <button class="link" aria-current={p === restPage ? 'page' : undefined} disabled={p === restPage} onclick={() => (restPage = p)}>{p}</button>
+      {/each}
+    </p>
+  {/if}
+{/snippet}
+
+{#snippet cards(list: Series[], inGroup: boolean)}
+  <ul class="sl">
+    {#each list as s (s.id)}
+      {@const p = progress(s)}
+      <li>
+        <svg class="ring" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" class="rt" />
+          {#if p.started}<circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="{(p.done / Math.max(1, s.r.length)) * 94.25} 94.25" transform="rotate(-90 18 18)" />{/if}
+        </svg>
+        <div class="sm">
+          <a dir="auto" href={browseHref({ filter: { se: [s.id] } }, null)} title={seriesName(s)}>{seriesName(s, inGroup)}</a>
+          <span class="quiet">
+            {#if p.started}{p.done}/{s.r.length} <T en="finished" he="נשמעו" />{:else}{recs(s.r.length)}{/if} · {hrs(s.hours)}
+          </span>
+        </div>
+        {#if p.next !== null}
+          <button class="play" onclick={() => player.play(p.next!)} aria-label={p.started ? tr('Continue', 'המשך') : tr('Play the first part', 'נגן את החלק הראשון')}>{p.started ? tr('Continue', 'המשך') : tr('Play', 'נגן')}</button>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 {#snippet empty()}
   <p class="quiet"><T en="Nothing matches the other selections." he="אין התאמה לבחירות האחרות." /></p>
@@ -376,9 +421,36 @@
   .head h1 a:hover {
     text-decoration: underline;
   }
-  .crumb {
+  .gs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    align-items: start;
+    gap: var(--wa-space-2xs) var(--wa-space-m);
+  }
+  details {
     margin: 0;
+  }
+  details::details-content {
+    padding: 0;
+  }
+  details[open]::details-content {
+    padding: var(--wa-space-xs) var(--wa-space-s);
+  }
+  details[open] {
+    grid-column: 1 / -1;
+  }
+  summary {
+    gap: var(--wa-space-s);
+    padding: var(--wa-space-xs) var(--wa-space-s);
+  }
+  summary > :is(h3, h4) {
+    display: inline;
+    margin: 0;
+    font-size: var(--wa-font-size-m);
+  }
+  .n {
     font-size: var(--wa-font-size-s);
+    white-space: nowrap;
   }
   .quiet,
   .note {
@@ -487,15 +559,6 @@
   .series,
   .list {
     margin-top: var(--wa-space-l);
-  }
-  .sg {
-    font-size: var(--wa-font-size-m);
-    margin: var(--wa-space-s) 0 var(--wa-space-2xs);
-  }
-  .ss {
-    font-size: var(--wa-font-size-s);
-    margin: var(--wa-space-s) 0 0;
-    padding-inline-start: var(--wa-space-m);
   }
   .ol {
     list-style: none;

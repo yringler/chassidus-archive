@@ -400,12 +400,13 @@ export function scriptTag(ctx: SiteCtx): string {
 
 /**
  * Shards for progress: `ids-<id>` (flat ids, for the framework's [data-ms-ids] counter) and
- * `c-<id>` ({p: ids per page, d: seconds per id in order}) for the framework's next-up and the pace line.
+ * `c-<id>` ({p: ids per page, u: URL of each page, d: seconds per id in order}) for next-up (series.js)
+ * and the pace line.
  */
-export function courseShards(ctx: SiteCtx, c: Course, pages: string[][]): { ids: string; c: string } {
+export function courseShards(ctx: SiteCtx, c: Course, pages: string[][], urls: string[]): { ids: string; c: string } {
   return ctx.cache(`sr:shards:${c.id}`, () => ({
     ids: ctx.shard(`ids-${c.id}`, c.rows.map((r) => r.id)),
-    c: ctx.shard(`c-${c.id}`, { p: pages, d: pages.flat().map((id) => ctx.model.byId.get(id)?.duration_s ?? 0) }),
+    c: ctx.shard(`c-${c.id}`, { p: pages, u: urls, d: pages.flat().map((id) => ctx.model.byId.get(id)?.duration_s ?? 0) }),
   }));
 }
 
@@ -420,55 +421,89 @@ export interface PageChunk { ci: number; stations: Station[]; cont: boolean; sta
 export const PAGE_STATIONS = PAGE_SIZE;
 
 /**
- * A course's pages: classes in order, a class longer than a page split ("continued"). A class
- * moves to a fresh page when it would start in the last quarter of one, but only when that does
- * not add a page (the framework's chunkGroups rule). Same rule for courses and libraries.
+ * Pages of classes `from`..`to` (inclusive): classes in order, a class longer than a page split
+ * ("continued"). A class moves to a fresh page when it would start in the last quarter of one,
+ * but only when that does not add a page (the framework's chunkGroups rule).
  */
-export function pagesOf(ctx: SiteCtx, c: Course): PageChunk[][] {
-  return ctx.cache(`sr:pages:${c.id}`, () => {
-    const w = rowBytes(ctx);
-    // Bytes of a station as course.ts renders it: a row is its list row (rowBytes already allows
-    // for the part label); a gap or copy is one short line; a class heading (with a library's
-    // own counter) about 700.
-    const sb = (x: Station) => (x.kind === 'row' ? w(x.r) : 400);
-    const isRow = (x: Station) => (x.kind === 'row' ? 1 : 0);
-    const fill = (budget: number | null): PageChunk[][] => {
-      const pages: PageChunk[][] = [];
-      let cur: PageChunk[] = [];
-      let n = 0;
-      let bytes = 0;
-      let left = c.rows.length;
-      const flush = () => {
-        if (cur.length) pages.push(cur);
-        cur = [];
-        n = 0;
-        bytes = 0;
-      };
-      c.classes.forEach((cl, ci) => {
-        const size = cl.stations.length;
-        const rows = cl.rows.length;
-        if (budget !== null && n > 0 && n + rows > PAGE_STATIONS && PAGE_STATIONS - n < PAGE_STATIONS / 4 && left <= (budget - pages.length - 1) * PAGE_STATIONS) flush();
-        let i = 0;
-        while (i < size) {
-          const start = i;
-          bytes += 700;
-          while (i < size && (n < PAGE_STATIONS || !isRow(cl.stations[i] as Station)) && (n === 0 || bytes + sb(cl.stations[i] as Station) <= PAGE_BYTES)) {
-            bytes += sb(cl.stations[i] as Station);
-            n += isRow(cl.stations[i] as Station);
-            i++;
-          }
-          if (i > start) cur.push({ ci, stations: cl.stations.slice(start, i), cont: start > 0, start });
-          if (i < size) flush();
-        }
-        left -= rows;
-      });
-      flush();
-      return pages;
+function fillPages(ctx: SiteCtx, c: Course, from: number, to: number): PageChunk[][] {
+  const w = rowBytes(ctx);
+  // Bytes of a station as course.ts renders it: a row is its list row (rowBytes already allows
+  // for the part label); a gap or copy is one short line; a class heading (with a library's
+  // own counter) about 700.
+  const sb = (x: Station) => (x.kind === 'row' ? w(x.r) : 400);
+  const isRow = (x: Station) => (x.kind === 'row' ? 1 : 0);
+  const classes = c.classes.slice(from, to + 1);
+  const fill = (budget: number | null): PageChunk[][] => {
+    const pages: PageChunk[][] = [];
+    let cur: PageChunk[] = [];
+    let n = 0;
+    let bytes = 0;
+    let left = classes.reduce((a, cl) => a + cl.rows.length, 0);
+    const flush = () => {
+      if (cur.length) pages.push(cur);
+      cur = [];
+      n = 0;
+      bytes = 0;
     };
-    const tight = fill(null);
-    if (!tight.length) return [[]];
-    const moved = fill(tight.length);
-    return moved.length <= tight.length ? moved : tight;
+    classes.forEach((cl, k) => {
+      const ci = from + k;
+      const size = cl.stations.length;
+      const rows = cl.rows.length;
+      if (budget !== null && n > 0 && n + rows > PAGE_STATIONS && PAGE_STATIONS - n < PAGE_STATIONS / 4 && left <= (budget - pages.length - 1) * PAGE_STATIONS) flush();
+      let i = 0;
+      while (i < size) {
+        const start = i;
+        bytes += 700;
+        while (i < size && (n < PAGE_STATIONS || !isRow(cl.stations[i] as Station)) && (n === 0 || bytes + sb(cl.stations[i] as Station) <= PAGE_BYTES)) {
+          bytes += sb(cl.stations[i] as Station);
+          n += isRow(cl.stations[i] as Station);
+          i++;
+        }
+        if (i > start) cur.push({ ci, stations: cl.stations.slice(start, i), cont: start > 0, start });
+        if (i < size) flush();
+      }
+      left -= rows;
+    });
+    flush();
+    return pages;
+  };
+  const tight = fill(null);
+  if (!tight.length) return [[]];
+  const moved = fill(tight.length);
+  return moved.length <= tight.length ? moved : tight;
+}
+
+/**
+ * One URL of a course. A course with volume headings (courseVolumes) is an overview page that
+ * lists its volumes, then one page per volume (`v<k>/`, split at `v<k>/page/2/` past 200
+ * classes); any other course is one page, or two (`page/2/`) past 200 classes (DESIGN §3,
+ * collections #4: one page per volume over 200 rows).
+ */
+export interface CoursePage {
+  /** Path after the course's base: '' | 'page/2/' | 'v3/' | 'v3/page/2/'. */
+  sub: string;
+  /** Index in courseVolumes, or null. */
+  vol: number | null;
+  /** Page within the volume (or the course), 1-based, and how many. */
+  page: number;
+  pages: number;
+  chunks: PageChunk[];
+  overview: boolean;
+}
+
+export function coursePages(ctx: SiteCtx, c: Course): CoursePage[] {
+  return ctx.cache(`sr:cpages:${c.id}`, () => {
+    const runs = courseVolumes(ctx, c);
+    if (!runs) {
+      const ps = fillPages(ctx, c, 0, c.classes.length - 1);
+      return ps.map((chunks, i) => ({ sub: i === 0 ? '' : `page/${i + 1}/`, vol: null, page: i + 1, pages: ps.length, chunks, overview: false }));
+    }
+    const out: CoursePage[] = [{ sub: '', vol: null, page: 1, pages: 1, chunks: [], overview: true }];
+    runs.forEach((v, k) => {
+      const ps = fillPages(ctx, c, v.first, v.last);
+      ps.forEach((chunks, i) => out.push({ sub: `v${k + 1}/${i === 0 ? '' : `page/${i + 1}/`}`, vol: k, page: i + 1, pages: ps.length, chunks, overview: false }));
+    });
+    return out;
   });
 }
 
@@ -476,9 +511,14 @@ export function pageIds(ctx: SiteCtx, c: Course): string[][] {
   return pagesOf(ctx, c).map((pg) => pg.flatMap((ch) => ch.stations.flatMap((x) => (x.kind === 'row' ? [x.r.id] : []))));
 }
 
+/** Chunks per URL page (the overview has none). */
+export function pagesOf(ctx: SiteCtx, c: Course): PageChunk[][] {
+  return coursePages(ctx, c).map((p) => p.chunks);
+}
+
 /**
  * Every course for the home's "continue" row and the progress column of the tables:
- * `[[href, title en, title he, classes, [ids of page 1], [ids of page 2] …], …]`.
+ * `[[href, title en, title he, classes, [url of page 1, url of page 2 …], [ids of page 1], [ids of page 2] …], …]`.
  */
 export function indexShard(ctx: SiteCtx): string {
   return ctx.cache('sr:index', () =>
@@ -489,7 +529,8 @@ export function indexShard(ctx: SiteCtx): string {
         const sp = c.speaker !== null ? ctx.model.speakers.get(c.speaker) : undefined;
         const en = `${l.plain.en}${sp?.name_en ? ` · ${sp.name_en}` : ''}`;
         const he = `${l.plain.he}${sp?.name_he ? ` · ${sp.name_he}` : ''}`;
-        return [courseHref(ctx, c.id) ?? '', en, he, c.rows.length, ...pageIds(ctx, c)];
+        const href = courseHref(ctx, c.id) ?? '';
+        return [href, en, he, c.rows.length, coursePages(ctx, c).map((p) => href + p.sub), ...pageIds(ctx, c)];
       }),
     ),
   );

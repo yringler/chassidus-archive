@@ -3,15 +3,16 @@
  * With `:year`: the year as a list of dates by month (kol-rabbeinu.md `/year/<yyyy>/`). Each date
  * shows its farbrengen (a link to /f/…, parts, length) and what else is dated that day (counts by
  * kind, linking to the day page's year). Recordings dated only to a month, or not at all, are
- * listed playable under their month / at the end. Month sections carry `id="m-MM"`, the anchors
- * of the home page's grid.
+ * listed playable under their month / at the end. Each month is a closed group (`id="m-MM"`, C2),
+ * the anchors of the home page's grid and of the event pages' trail; the month strip at the top
+ * is its index.
  * Without a var: the grid and the year ribbon on their own page.
  * `year` is the year of the text or event (see _lib.ts), and the page says so.
  */
 import type { RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { dayHtml, MONTH_ORDER, sortInClass } from '../../../framework/modules/util';
+import { dayHtml, group, MONTH_ORDER, secAllButton, sortInClass } from '../../../framework/modules/util';
 import { kindCounts, dayYearHref, heYear, dayHref, dayKey, deliveredDay, durHtml, eventHref, eventMap, heatmap, isFarbrengen, monthOf, pair, ribbon, secs, yearHref, yearHtml, yearOf, yearsWithRows, partsHtml } from './_lib';
 
 function yearPage(ctx: SiteCtx, y: number): string {
@@ -48,11 +49,11 @@ function yearPage(ctx: SiteCtx, y: number): string {
       : '';
     const s = ctx.subject(`cal:${m}`);
     const h = m === 'x' ? pair('No month', 'ללא חודש') : pair(s?.label_en ?? m, s?.label_he ?? m);
-    return `<section class="kr-month" id="m-${m}"><h2>${h} <span class="ms-n">${num(rs.length)}</span></h2>${items.length ? `<ol class="kr-dates">${items.join('')}</ol>` : ''}${looseHtml}</section>`;
+    return group(h, `${items.length ? `<ol class="kr-dates">${items.join('')}</ol>` : ''}${looseHtml}`, { id: `m-${m}`, count: rs.length, level: 2, open: false, cls: 'kr-month' });
   });
   const months = [...MONTH_ORDER, 'x'].filter((m) => byMonth.has(m)).map((m) => {
     const s = ctx.subject(`cal:${m}`);
-    return `<li><a href="#m-${m}">${m === 'x' ? pair('no month', 'ללא חודש') : pair(s?.label_en ?? m, s?.label_he ?? m)}</a></li>`;
+    return `<li><a href="#m-${m}">${m === 'x' ? pair('no month', 'ללא חודש') : pair(s?.label_en ?? m, s?.label_he ?? m)} <span class="ms-n">${num(byMonth.get(m)?.length ?? 0)}</span></a></li>`;
   });
   const nEv = [...evs.values()].filter((e) => e.year === y).length;
   const sub = `${ctx.statsHtml(rows)} <span class="ms-sep" aria-hidden="true">·</span> <span>${num(nEv)} ${pair(nEv === 1 ? 'farbrengen' : 'farbrengens', 'התוועדויות')}</span>`;
@@ -60,7 +61,7 @@ function yearPage(ctx: SiteCtx, y: number): string {
   const ys = yearsWithRows(ctx);
   const i = ys.indexOf(y);
   const nb = (x: number | undefined) => { const h = x !== undefined ? yearHref(ctx, x) : null; return x !== undefined && h ? { href: h, label: yearHtml(x) } : null; };
-  return `${pageHead(ctx, yearHtml(y), sub)}${note}<nav class="kr-monthnav"><ol>${months.join('')}</ol></nav>${sections.join('')}${prevNext(ctx, nb(ys[i - 1]), nb(ys[i + 1]))}`;
+  return `${pageHead(ctx, yearHtml(y), sub)}${note}<nav class="kr-monthnav" data-sec-index aria-label="Months" data-he-label="חודשים"><ol>${months.join('')}</ol></nav><p class="ms-secs-bar">${secAllButton(ctx)}</p>${sections.join('')}${prevNext(ctx, nb(ys[i - 1]), nb(ys[i + 1]))}`;
 }
 
 const year: ModuleDef = {

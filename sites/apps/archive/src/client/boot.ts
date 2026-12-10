@@ -4,6 +4,7 @@
  * page or the reader asks for them (concept-static.md, "JavaScript on the page"):
  *
  * - `[data-filter]` list or `table[data-sort]` on the page → filter.js
+ * - `details[data-sec]` groups                           → sections.js
  * - `[data-today]` block (home)                            → today.js
  * - `[data-search-page]` (the /search page)                → search.js, page mode
  * - first focus of a `[data-search-box]` form (the header) → search.js, suggestions
@@ -15,6 +16,7 @@
 
 const scan = (root: ParentNode): void => {
   if (root.querySelector('[data-filter],table[data-sort]')) void import('./filter').then((m) => m.init(root));
+  if (root.querySelector('[data-sec]')) void import('./sections').then((m) => m.init(root));
   if (root.querySelector('[data-today]')) void import('./today').then((m) => m.init(root));
   if (root.querySelector('[data-search-page]')) void import('./search').then((m) => m.page(root));
 };

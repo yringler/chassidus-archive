@@ -18,6 +18,7 @@ const BUDGET: Record<string, number> = {
   'filter.ts': 3 * KB,
   'search.ts+worker': 6 * KB,
   'today.ts': 1 * KB,
+  'sections.ts': 0.6 * KB, // open the group a link points at, "Expand all"
   'wa.ts': 48 * KB, // stack.md: "about 41 KB for the first component" (the drawer is 43 KB)
 };
 
@@ -54,6 +55,7 @@ describe('client script budgets (gzip -9)', () => {
       'filter.ts': closure(b.meta.main, 'filter.ts'),
       'search.ts+worker': closure(b.meta.main, 'search.ts') + closure(b.meta.worker, 'search.worker.ts'),
       'today.ts': closure(b.meta.main, 'today.ts'),
+      'sections.ts': closure(b.meta.main, 'sections.ts'),
       'wa.ts': closure(b.meta.main, 'wa.ts'),
     };
     console.table(Object.fromEntries(Object.entries(size).map(([k, v]) => [k, { bytes: v, budget: BUDGET[k] }])));

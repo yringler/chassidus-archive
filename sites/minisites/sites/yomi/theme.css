@@ -29,8 +29,10 @@
   --wa-shadow-m: 0 6px 20px rgb(0 0 0 / 0.4);
 }
 
-/* Lists and the calendar need room; the day pages are the phone column. */
-main[data-module="shelf"], main[data-module="calendar"], main[data-module="prose"] { --ms-column: 52rem; }
+/* Lists and the calendar need room. The day pages are the phone column on a phone; on a desk the
+   column widens so a row's title and meta sit on one line (DESIGN C9: 127 px rows at 480 px). */
+main[data-module="shelf"], main[data-module="calendar"], main[data-module="prose"], main[data-module="site:daily"] { --ms-column: 52rem; }
+@media (min-width: 900px) { main[data-module="today"], main[data-module="site:day"] { --ms-column: 48rem; } }
 
 .ms-header { background: var(--wa-color-surface-raised); box-shadow: 0 1px 0 var(--wa-color-surface-border); }
 .ms-brand { font-weight: 700; color: var(--wa-color-brand-on-quiet); }
@@ -41,8 +43,8 @@ main[data-module="today"] .ms-pagehead h1 { font-size: 2.6rem; line-height: 1.1;
 main[data-module="today"] .ms-pagehead .ms-sub { font-size: var(--wa-font-size-l); color: var(--wa-color-brand-on-quiet); font-weight: 500; margin-block: 0.3em 0; }
 
 /* Fat cards in each cycle's colour. */
-.ms-cards { gap: var(--wa-space-l); }
-.ms-card { padding: var(--wa-space-l) var(--wa-space-m); border-block-start-width: 6px; border-block-start-color: var(--cycle-color, var(--wa-color-brand-fill-loud)); }
+.ms-cards { gap: var(--wa-space-m); }
+.ms-card { padding: var(--wa-space-m); border-block-start-width: 6px; border-block-start-color: var(--cycle-color, var(--wa-color-brand-fill-loud)); }
 .ms-card h2 { font-size: var(--wa-font-size-xl); display: flex; align-items: center; gap: 0.5em; }
 .ms-card h2::before { content: ""; inline-size: 0.7em; block-size: 0.7em; border-radius: 50%; background: var(--cycle-color, var(--wa-color-brand-fill-loud)); flex: none; }
 .ms-card .ms-play { background: var(--cycle-color, var(--wa-color-brand-fill-loud)); color: #fff; inline-size: 3rem; block-size: 3rem; }
@@ -59,6 +61,7 @@ main[data-module="today"] .ms-pagehead .ms-sub { font-size: var(--wa-font-size-l
 /* Calendar: round day chips. */
 .ms-day > a, .ms-day > span { border-radius: 0.8rem; }
 .ms-row { padding-block: var(--wa-space-s); }
+.ms-list-c > .ms-row { padding-block: var(--wa-space-2xs); }
 
 /* Web Awesome's native li margin (1.125em) squeezes the framework's grids; reset until the
    framework does (REQUESTS.md). */
@@ -78,3 +81,7 @@ main[data-module="today"] > .ms-pagehead:first-child h1 { font-size: var(--wa-fo
 .ms-day-events li { padding: .1rem .65rem; border-radius: 999px; font-size: .9rem; background: color-mix(in srgb, var(--wa-color-brand-fill-loud) 14%, transparent); }
 /* site:daily headings: the link to the whole day sits after the count, smaller. */
 .ms-outline-g h2 .yo-more { font-size: var(--wa-font-size-s); font-weight: 400; margin-inline-start: 0.5em; }
+
+/* Day anchors inside ordered month lists (daily.ts idList): out of the row grid. */
+.ms-row > .ms-anchor { position: absolute; scroll-margin-block-start: 4rem; }
+.ms-card > .ms-sub > .ms-group { margin-block: var(--wa-space-2xs); }

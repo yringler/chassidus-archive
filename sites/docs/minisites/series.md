@@ -87,3 +87,7 @@ Concept items 1 (with `order`), 2, 4. Specific: per series the canonical member 
 - A course's hours equal the sum of its listed classes.
 - Progress survives a reload and can be exported and re-imported.
 - An otzer group of more than 40 classes renders as a library of sub-courses.
+
+## Layout (2026-12-10)
+- A course with volumes has an overview page (volume index) and one page per volume (`v<k>/`, `v<k>/page/2/`), with a parts strip and prev/next between volumes. Classes are closed groups; over 8 classes they come in buckets ("Classes a–b"). The next-up link uses the page URLs in the course shard (`u`).
+- Home: the catalogue grouped by sefer, each group closed, with an index.

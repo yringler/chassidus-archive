@@ -6,7 +6,7 @@
  */
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { pagePath, pagerHtml, pageTitle, type Paging } from '../../../framework/modules/util';
+import { group, pagePath, pagerHtml, pageTitle, secAllButton, type Paging } from '../../../framework/modules/util';
 import { entry, hrs, legend, pieces, REBBEIM, s, sidKey, sortKey, yearHtml, type PieceInfo } from './lib';
 
 const BUDGET = 100 * 1024;
@@ -31,12 +31,12 @@ function blocks(ctx: SiteCtx, rb: string): Block[] {
       key: `y${y}`,
       head: yearHtml(y),
       n: l.length,
-      html: `<section class="rb-year" id="y${y}"><h2>${yearHtml(y)} <span class="ms-n">${num(l.length)}</span></h2><ul lang="he" dir="rtl" class="cat-list cat-cols">${sorted(l).map((p) => entry(ctx, p)).join('')}</ul></section>`,
+      html: group(yearHtml(y), `<ul lang="he" dir="rtl" class="cat-list cat-cols">${sorted(l).map((p) => entry(ctx, p)).join('')}</ul>`, { id: `y${y}`, count: l.length, open: false, cls: 'rb-year' }),
     }));
     for (const [owner, l] of [...undated.entries()].sort((a, b) => b[1].length - a[1].length)) {
       const head = owner && owner !== rb ? ctx.subjectHtml(owner) : s('noYear');
       const key = `w-${owner ? sidKey(owner) : 'none'}`;
-      out.push({ key, head, n: l.length, html: `<section class="rb-year" id="${esc(key)}"><h2>${head} <span class="ms-n">${num(l.length)}</span></h2><ul lang="he" dir="rtl" class="cat-list cat-cols">${sorted(l).map((p) => entry(ctx, p)).join('')}</ul></section>` });
+      out.push({ key, head, n: l.length, html: group(head, `<ul lang="he" dir="rtl" class="cat-list cat-cols">${sorted(l).map((p) => entry(ctx, p)).join('')}</ul>`, { id: key, count: l.length, open: false, cls: 'rb-year' }) });
     }
     return out;
   });
@@ -109,7 +109,7 @@ const rebbe: ModuleDef = {
     const sub = `${num(ps.length)} ${s('maamarim')} <span class="ms-sep" aria-hidden="true">·</span> ${num(rows)} ${ctx.t('recordings')}`;
     const up = ctx.routes.find((r) => r.module === 'site:rebbe' && !r.path.includes(':'));
     const back = up ? `<p class="ms-note"><a href="${esc(ctx.base + up.path)}"><span class="ms-arr" aria-hidden="true">←</span> ${s('lineage')}</a></p>` : '';
-    return `${back}${pageHead(ctx, ctx.subjectHtml(rb), sub)}<details class="rb-axis"${paging.page === 1 ? ' open' : ''}><summary>${ctx.t('year')}</summary><ol class="ms-timeline">${axis}</ol></details>${legend(ctx)}${mine.map((b) => b.html).join('')}${pagerHtml(ctx, paging)}`;
+    return `${back}${pageHead(ctx, ctx.subjectHtml(rb), sub)}<details class="rb-axis"${paging.page === 1 ? ' open' : ''}><summary>${ctx.t('year')}</summary><ol class="ms-timeline" data-sec-index>${axis}</ol></details>${legend(ctx)}${secAllButton(ctx)}${paging.pages > 1 && paging.page === 1 ? `<p class="ms-note" data-paged-why>${s('rebbePaged')}</p>` : ''}${mine.map((b) => b.html).join('')}${pagerHtml(ctx, paging)}`;
   },
 };
 export default rebbe;

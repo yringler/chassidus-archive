@@ -6,7 +6,8 @@
  * carry `data-sp` (speaker id, empty for none), `data-l` (`he`/`yi`/`en`, or empty) and
  * `data-d` (seconds, or empty). The speaker's name is read from the row's
  * `a[href^="/speakers/"]`. Rows may sit in `[data-group]` wrappers (by speaker, by work…); a
- * wrapper whose rows are all hidden is hidden too. Above the list come a text filter (the
+ * wrapper whose rows are all hidden is hidden too; a collapsible one (`details[data-sec]`) with
+ * a match opens while the filter is on. Above the list come a text filter (the
  * shared Hebrew normalizer, so nikud, gershayim and final letters do not matter) and selects
  * for speaker, language and duration, each shown only when the list has more than one value.
  * On a narrow screen the selects move into a Web Awesome drawer, loaded on demand.
@@ -88,7 +89,21 @@ function filterable(list: HTMLElement): void {
       r.el.hidden = !ok;
       if (ok) shown++;
     }
-    for (const g of groups) g.hidden = !g.querySelector('.rec:not([hidden])');
+    const on = words.length > 0 || sels.some(([s]) => s.value);
+    for (const g of groups) {
+      const has = !!g.querySelector('.rec:not([hidden])');
+      g.hidden = !has;
+      // A collapsible group with a match opens while the filter is on, and goes back to how it was after.
+      if (g instanceof HTMLDetailsElement) {
+        if (on) {
+          g.dataset['o'] ??= g.open ? '1' : '';
+          g.open = has;
+        } else if (g.dataset['o'] !== undefined) {
+          g.open = g.dataset['o'] === '1';
+          delete g.dataset['o'];
+        }
+      }
+    }
     out.value =
       shown === rows.length ? '' : tr(`Showing ${shown} of ${rows.length}`, `מוצגות ${shown} מתוך ${rows.length}`);
   };

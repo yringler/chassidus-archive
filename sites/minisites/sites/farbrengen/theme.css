@@ -57,7 +57,7 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 .fb-events > li { margin: 0; }
 .event-row { padding-block: var(--wa-space-l); border-block-end: 1px solid var(--wa-color-surface-border); }
 .fb-events .event-row { padding-block: 0; }
-.fb-events .event-row > a, .fb-events .event-row > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-2xs) var(--wa-space-l); padding-block: var(--wa-space-m); padding-inline: var(--wa-space-s); text-decoration: none; color: var(--wa-color-text-normal); }
+.fb-events .event-row > a, .fb-events .event-row > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-2xs) var(--wa-space-l); padding-block: var(--wa-space-xs); padding-inline: var(--wa-space-s); text-decoration: none; color: var(--wa-color-text-normal); }
 .fb-events .event-row > a:hover, .fb-events .event-row > a:focus-visible { background: var(--wa-color-surface-raised); box-shadow: inset 3px 0 0 var(--fb-copper); }
 [dir="rtl"] .fb-events .event-row > a:hover, [dir="rtl"] .fb-events .event-row > a:focus-visible { box-shadow: inset -3px 0 0 var(--fb-copper); }
 .fb-side { flex: 0 0 6.5rem; color: var(--wa-color-text-quiet); }
@@ -133,3 +133,13 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 .fb-niggunim a:hover, .fb-niggunim a:focus-visible { border-color: var(--fb-copper); }
 .fb-n-t { font-family: var(--wa-font-family-heading); font-weight: 700; }
 .fb-n-s { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+
+/* Earlier years on a day page (day.ts earlier()): year grid, then closed decade groups. */
+.fb-earlier .ms-grid { margin-block: var(--wa-space-s); }
+.fb-earlier .ms-group .fb-yr-h { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-s) 0; }
+/* Hubs on one screen or two: years in columns, months closer together. */
+.fb-months > .fb-month { margin-block: var(--wa-space-m); }
+@media (min-width: 60rem) {
+  .fb-axis { columns: 2; column-gap: var(--wa-space-xl); }
+  .fb-axis > li { break-inside: avoid; }
+}

@@ -15,6 +15,7 @@ import { loadModel } from './model';
 import { contentHash, fileHash, loadUi } from './ui';
 import { writeSitemap, writeHeaders } from './site-files';
 import { validateSample } from './validate';
+import { folderIndex, missingFolders, planFolders, readBuilt, redirectStub, type Built } from './folders';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(HERE, '../..');
@@ -148,6 +149,19 @@ export async function buildArchive(args: Args): Promise<void> {
   }
   lap(`routes (${all.length} from ${modules.length} modules)`);
 
+  // Folders with no page (R8): plan them now, read what they need from the pages as they render.
+  const missing = args.only ? new Map<string, string[]>() : missingFolders(all.map((x) => x.route.path));
+  const plan = new Map(planFolders(all.map((x) => x.route.path), missing).map((f) => [f.path, f]));
+  const needed = new Set<string>();
+  for (const [f, kids] of missing) {
+    const segs = f.split('/').filter(Boolean);
+    for (let i = 1; i <= segs.length; i++) needed.add('/' + segs.slice(0, i).join('/'));
+    for (const k of kids) needed.add(k).add(k.replace(/\/s\//, '/w/'));
+    const to = plan.get(f)?.to;
+    if (to) needed.add(to);
+  }
+  const built = new Map<string, Built>();
+
   // 4. Render
   const perModule = new Map<string, number>();
   const dirs = new Set<string>();
@@ -168,8 +182,20 @@ export async function buildArchive(args: Args): Promise<void> {
     writeFileSync(file, html);
     bytes += Buffer.byteLength(html);
     perModule.set(name, (perModule.get(name) ?? 0) + 1);
+    if (needed.has(route.path)) built.set(route.path, readBuilt(html));
+  }
+  let folderPages = 0;
+  let folderStubs = 0;
+  for (const [path, f] of plan) {
+    const html = f.to ? redirectStub(ctx, f.to) : folderIndex(ctx, path, missing.get(path)!, built, plan, missing);
+    const file = join(args.out, routeFile(path));
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, html);
+    if (f.to) folderStubs++;
+    else folderPages++;
   }
   lap(`rendered ${all.length} pages, ${(bytes / 1e6).toFixed(1)} MB (${[...perModule].map(([k, v]) => `${k} ${v}`).join(', ')})`);
+  lap(`folders: ${folderPages} index pages, ${folderStubs} redirect stubs`);
 
   // 5. Site files
   writeSitemap(args.out, all.filter((x) => x.route.sitemap !== false).map((x) => x.route.path), ctx.abs);

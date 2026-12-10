@@ -105,7 +105,7 @@ wa-progress-bar { --indicator-color: var(--ms-route-done); }
 .hm-stop-other { border-inline-start-style: dashed; }
 .hm-q { font-size: var(--wa-font-size-xs); border: 1px solid var(--wa-color-surface-border); border-radius: 999px; padding: 0 0.5em; margin-inline-start: 0.3em; white-space: nowrap; cursor: help; }
 .hm-tags { list-style: none; margin: 0.25em 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25em; }
-.hm-tags li { margin: 0; }
+.hm-tags li, .hm-tag { margin: 0; }
 .hm-tags a, .hm-tags span:not([class]) { font-size: var(--wa-font-size-xs); padding: 0.05em 0.55em; border-radius: 999px; background: var(--wa-color-surface-lowered); color: var(--wa-color-text-normal); text-decoration: none; }
 .hm-tags a:hover { background: var(--wa-color-brand-fill-quiet); }
 .hm-stop:has(.ms-row.is-heard) { border-inline-start-color: var(--ms-route-done); }

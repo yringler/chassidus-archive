@@ -1,29 +1,35 @@
 /**
  * moadim's occasion page (`/:occ/`, moadim.md "Pages"): one page per occasion with
- * `occasion_min` (20) or more recordings, 200 rows a page and at most two pages.
- *
- * An occasion over 400 recordings (Yud-Tes Kislev, Rosh Hashanah, Pesach …) becomes an outline
- * (AGENTS.md "Pagination and counts"): the top block, then its genres (the five bands below), each
- * linking to `/:occ/<band>/` with exactly the rows it counts; bands under 10 rows stay inline. A
- * band over 400 is split again: maamarim by sefer, farbrengens (and the Rebbe's band) by decade,
- * then year (the `outline` param overrides the levels after the band).
+ * `occasion_min` (20) or more recordings, and the narrower pages under it (DESIGN §3 family 1).
  *
  * The top block (`data-ms-today-content`) is what the home page's "Coming next" box loads for
  * the visitor's day through the Worker's today.json: the name, the coming date with every
  * named day on it, "Start with one" (one recording per language) and the two occasions after it.
- * Below it, five bands: the Rebbe's voice (by year, a year list on top), maamarim by ד"ה,
- * farbrengens of chassidim (with a link to the `farbrengen` site), classes and ideas (by
- * teacher), stories. Daily-cycle rows only on the day's own page (lib.occRows).
+ * Below it, five bands: the Rebbe's voice (by year), maamarim by ד"ה, farbrengens of chassidim
+ * (with a link to the `farbrengen` site), classes and ideas (by teacher), stories. Daily-cycle
+ * rows only on the day's own page (lib.occRows).
  *
- * params: { farbrengen?: "/farbrengen/", outline?: levels after the band (default: the sefer's top-level work, "decade", "year") }
+ * No page holds more than 200 rows and nothing is paged (DESIGN principle 2):
+ * - an occasion of 200 rows or fewer keeps its bands on the page as closed groups, each with its
+ *   years, maamarim or teachers as closed groups inside;
+ * - over 200, every band of 10+ rows has its own page, `/:occ/<band>/`. The Rebbe's band lists
+ *   years under a year grid; teacher bands a who-teaches table and teacher groups; a teacher band
+ *   over 200 goes by year instead, years of 10+ rows on pages `/:occ/<band>/<year>/`;
+ * - the maamarim band lists seforim; a sefer of 10+ rows has a page `/:occ/maamar/<sefer>/`: a
+ *   table of its maamarim (ד"ה, year, parts, hours, who taught each), every maamar of 10+ rows
+ *   on a page `/:occ/maamar/<sefer>/<key>/` (key as the maamarim site's) with its teachers as
+ *   groups, the smaller ones as groups on the sefer page.
+ * Every page has the trail Moadim › month › occasion › band › sefer, and prev/next among its siblings
+ * at the foot (the trail is the way up; the head stays short).
+ *
+ * params: { farbrengen?: "/farbrengen/" }
  */
-import type { RecordingDetail } from '@tlt/data/types';
-import { esc, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { hebYear } from '../../../framework/modules/course/index';
-import { bySpeaker, chunkGroups, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
-import { isOutline, outlineHtml, outlineLevels, outlinePages, trailHtml, type Level, type OutlineAt } from '../../../framework/modules/outline';
+import type { Bilingual, RecordingDetail } from '@tlt/data/types';
+import { esc, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
+import { bySpeaker, crumbs, group, hebYear, langChips, PAGE_SIZE, pieceTable, related, siblings, sortInClass, str, type Params, type PieceRow, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { REBBE, countdownHtml, isDaySid, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
+import { OPEN_MAX, allClosed, rowList, byYear, pieceKey, pieceLabel, teacherBlock, yearHtml, yearSecs, yearX, type XFn, secsHtml } from './groups';
 
 type Band = 'rebbe' | 'maamar' | 'farbrengen' | 'classes' | 'story';
 const BANDS: Band[] = ['rebbe', 'maamar', 'farbrengen', 'classes', 'story'];
@@ -43,56 +49,6 @@ function bandOf(r: RecordingDetail): Band {
   if (r.genre.includes('genre:farbrengen')) return 'farbrengen';
   if (r.piece_sid || r.genre.includes('genre:maamar')) return 'maamar';
   return 'classes';
-}
-
-interface Seg { band: Band; key: string; head: string }
-interface OccPage {
-  o: Occ;
-  chunks: Chunk<Seg>[];
-  paging: Paging;
-  firstPage: Map<string, number>;
-  /** On a narrower page of an outlined occasion (a band, then a decade or a sefer): where it sits and its rows. */
-  sub?: { at: OutlineAt; rows: RecordingDetail[] };
-}
-
-/** Bands and their sub-groups, in page order. */
-function segments(ctx: SiteCtx, rows: RecordingDetail[]): { group: Seg; rows: RecordingDetail[] }[] {
-  const by = new Map<Band, RecordingDetail[]>();
-  for (const r of rows) {
-    const b = bandOf(r);
-    by.set(b, [...(by.get(b) ?? []), r]);
-  }
-  const out: { group: Seg; rows: RecordingDetail[] }[] = [];
-  for (const band of BANDS) {
-    const rs = by.get(band);
-    if (!rs?.length) continue;
-    if (band === 'rebbe') {
-      // The same date across the years: one group per year, oldest first.
-      const ys = new Map<number, RecordingDetail[]>();
-      for (const r of rs) {
-        const y = yearNum(r.year[0] ?? '') ?? 0;
-        ys.set(y, [...(ys.get(y) ?? []), r]);
-      }
-      for (const y of [...ys.keys()].sort((a, b) => (a || 1e9) - (b || 1e9))) {
-        out.push({ group: { band, key: `y${y || 'x'}`, head: y ? `<span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>` : t2('Year unknown', 'שנה לא ידועה') }, rows: sortInClass(ys.get(y) as RecordingDetail[]) });
-      }
-    } else if (band === 'maamar') {
-      // One group per maamar (ד"ה), the most-taught first; maamarim with no named piece last.
-      const ps = new Map<string, RecordingDetail[]>();
-      for (const r of rs) ps.set(r.piece_sid ?? '', [...(ps.get(r.piece_sid ?? '') ?? []), r]);
-      const keys = [...ps.keys()].sort((a, b) => (a === '' ? 1 : 0) - (b === '' ? 1 : 0) || (ps.get(b)?.length ?? 0) - (ps.get(a)?.length ?? 0) || a.localeCompare(b));
-      keys.forEach((k, i) => {
-        const p = k ? ctx.model.pieces.get(k) : undefined;
-        const head = p
-          ? `<span dir="rtl" lang="he">ד"ה <bdi>${esc(p.label_he ?? k)}</bdi></span>${p.year ? ` <span class="ms-n"><span class="ui-en">${p.year}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(p.year)}</span></span>` : ''}`
-          : t2('Other maamarim', 'מאמרים נוספים');
-        out.push({ group: { band, key: `p${i}`, head }, rows: sortInClass(ps.get(k) as RecordingDetail[]) });
-      });
-    } else {
-      bySpeaker(rs).forEach(([sp, xs], i) => out.push({ group: { band, key: `s${sp ?? i}`, head: ctx.speakerHtml(sp) }, rows: sortInClass(xs) }));
-    }
-  }
-  return out;
 }
 
 /** "Start with one": per language, the recording whose maamar has the most classes; else the Rebbe's maamar; else the first class. */
@@ -140,115 +96,247 @@ export function heroHtml(ctx: SiteCtx, o: Occ, iso: string): string {
 }
 
 
-/** Where a row group's first rows sit: `band` and `band:key` → page number. */
-function firstPages(chunked: Chunk<Seg>[][]): Map<string, number> {
-  const firstPage = new Map<string, number>();
-  chunked.forEach((cs, i) => {
-    for (const c of cs) {
-      if (!firstPage.has(c.group.band)) firstPage.set(c.group.band, i + 1);
-      if (!firstPage.has(`${c.group.band}:${c.group.key}`)) firstPage.set(`${c.group.band}:${c.group.key}`, i + 1);
-    }
-  });
-  return firstPage;
+// ---------------------------------------------------------------------------
+// The page tree of an occasion
+// ---------------------------------------------------------------------------
+
+/** A page holds at most this many rows; past it, groups of MIN or more rows get a page of their own (DESIGN principle 2). */
+const BIG = PAGE_SIZE;
+const MIN = 10;
+/** Rows of a sefer's maamar table (DESIGN C3 piece variant) before the smallest share one row. */
+const TABLE_MAX = 22;
+
+type Kind = 'root' | 'band' | 'sefer' | 'maamar' | 'year';
+interface ONode {
+  kind: Kind;
+  o: Occ;
+  band?: Band;
+  /** Top-level work sid of a maamar ('' = none). */
+  sefer?: string;
+  /** piece sid ('' = maamarim with no named piece). */
+  piece?: string;
+  year?: number;
+  rows: RecordingDetail[];
+  path: string;
+  title: Bilingual;
+  /** Short HTML label (breadcrumb, sibling links). */
+  label: string;
+  trail: Crumb[];
+  /** Child pages by key (band, sefer sid, piece sid, year). */
+  kids: Map<string, ONode>;
+  parent: ONode | null;
 }
 
-/** The genre (band) level of the outline: one key per row, in band order. */
-function bandLevel(): Level {
-  return {
-    name: 'genre',
-    keys: (r) => [bandOf(r)],
-    label: (k) => t2(...BAND_NAME[k as Band]),
-    title: (k) => ({ en: BAND_NAME[k as Band][0], he: BAND_NAME[k as Band][1] }),
-    slug: (k) => k,
-    order: (a, b) => BANDS.indexOf(a as Band) - BANDS.indexOf(b as Band),
-  };
+/** The sefer of a maamar: the top-level work (Sefer HaMaamarim, Likkutei Torah …), not a volume of it. */
+const seferOf = (r: RecordingDetail): string => (r.work[0] ? `work:${r.work[0].slice(5).split('/')[0]}` : '');
+const seferSlug = (k: string): string => (k ? k.slice(5).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x' : 'other');
+function seferLabel(ctx: SiteCtx, k: string): Bilingual {
+  if (!k) return { en: 'Other', he: 'אחר' };
+  const s = ctx.subject(k);
+  return { en: s?.label_en ?? s?.label_he ?? k, he: s?.label_he ?? s?.label_en ?? k };
+}
+function pieceTitle(ctx: SiteCtx, sid: string): Bilingual {
+  const p = sid ? ctx.model.pieces.get(sid) : undefined;
+  if (!p) return { en: 'Other maamarim', he: 'מאמרים נוספים' };
+  return { en: `ד"ה ${p.label_he ?? sid}`, he: `ד"ה ${p.label_he ?? sid}` };
 }
 
-/**
- * The sefer of a maamar: the top-level work (Sefer HaMaamarim, Likkutei Torah, Hemshech Samach
- * Vov …), not a volume of it, so a band of maamarim splits into a handful of seforim.
- */
-function seferLevel(ctx: SiteCtx): Level {
-  const top = (w: string) => `work:${w.slice(5).split('/')[0]}`;
-  return {
-    name: 'book',
-    keys: (r) => [...new Set(r.work.map(top))],
-    label: (k) => ctx.subjectHtml(k),
-    title: (k) => {
-      const s = ctx.subject(k);
-      return { en: s?.label_en ?? s?.label_he ?? k, he: s?.label_he ?? s?.label_en ?? k };
-    },
-    slug: (k) => k.slice(5).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x',
-  };
-}
-
-/** Contents: the bands with counts; under the Rebbe's band, the years (same date across the years). */
-function contentsHtml(ctx: SiteCtx, label: string, rows: RecordingDetail[], firstPage: Map<string, number>, at: (n: number, anchor: string) => string): string {
-  const counts = new Map<Band, number>();
-  for (const r of rows) counts.set(bandOf(r), (counts.get(bandOf(r)) ?? 0) + 1);
-  const years = [...new Set(rows.filter((r) => r.speaker_id === REBBE).map((r) => yearNum(r.year[0] ?? '') ?? 0))].filter(Boolean).sort((a, b) => a - b);
-  return `<nav class="mo-contents" aria-label="${esc(label)}"><ol>${BANDS.filter((b) => counts.get(b)).map((b) => {
-    const yl = b === 'rebbe' && years.length > 1
-      ? `<span class="mo-years">${years.map((yy) => `<a href="${at(firstPage.get(`rebbe:y${yy}`) ?? 1, `y${yy}`)}"><span class="ui-en">${yy}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(yy)}</span></a>`).join('')}</span>`
-      : '';
-    return `<li><a href="${at(firstPage.get(b) ?? 1, `band-${b}`)}">${t2(...BAND_T[b])}</a> <span class="ms-n">${num(counts.get(b) ?? 0)}</span>${yl}</li>`;
-  }).join('')}</ol></nav>`;
-}
-
-/** The bands of one page: band headings, then each sub-group (year, maamar, teacher) with its rows. */
-function bandsHtml(ctx: SiteCtx, chunks: Chunk<Seg>[], page: number, firstPage: Map<string, number>, farb: string): string {
-  let body = '';
-  let open: Band | null = null;
-  for (const c of chunks) {
-    if (c.group.band !== open) {
-      if (open) body += '</section>';
-      open = c.group.band;
-      const first = firstPage.get(open) === page;
-      const more = open === 'farbrengen' ? ` <a class="mo-band-more" href="${esc(farb)}">${t2('More in the Farbrengen collection →', 'עוד באוסף ההתוועדויות ←')}</a>` : '';
-      const cont = first ? '' : ` <span class="ms-cont">(${ctx.t('continued')})</span>`;
-      body += `<section class="mo-band" data-band="${open}"><h2${first ? ` id="band-${open}"` : ''}>${t2(...BAND_T[open])}${cont}${more}</h2>`;
-    }
-    const id = c.start === 0 && c.group.band === 'rebbe' ? ` id="${esc(c.group.key)}"` : '';
-    const cont = c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
-    const x = (r: RecordingDetail): [string, string] | null => {
-      if (c.group.band === 'rebbe') return null;
-      const yy = yearNum(r.year[0] ?? '');
-      return yy ? [String(yy), hebYear(yy)] : null;
-    };
-    body += `<div class="ms-sub"${id}><h3 class="ms-subhead">${c.group.head}${cont}</h3>${ctx.list(c.rows, { toolbar: false, x })}</div>`;
+function split<K>(rows: RecordingDetail[], key: (r: RecordingDetail) => K): Map<K, RecordingDetail[]> {
+  const m = new Map<K, RecordingDetail[]>();
+  for (const r of rows) {
+    const k = key(r);
+    const l = m.get(k);
+    if (l) l.push(r);
+    else m.set(k, [r]);
   }
-  if (open) body += '</section>';
-  return body;
+  return m;
+}
+
+/** Bands with rows, in band order. */
+const bandsOf = (rows: RecordingDetail[]): [Band, RecordingDetail[]][] => {
+  const m = split(rows, bandOf);
+  return BANDS.filter((b) => m.has(b)).map((b) => [b, m.get(b) as RecordingDetail[]]);
+};
+/** Seforim, largest first; rows with no work last. */
+const seforimOf = (rows: RecordingDetail[]): [string, RecordingDetail[]][] =>
+  [...split(rows, seferOf)].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || b[1].length - a[1].length || a[0].localeCompare(b[0]));
+/** Maamarim, the most-taught first; unnamed last. */
+const piecesOf = (rows: RecordingDetail[]): [string, RecordingDetail[]][] =>
+  [...split(rows, (r) => r.piece_sid ?? '')].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || b[1].length - a[1].length || a[0].localeCompare(b[0]));
+/** Bands whose rows go by year when they are too many for one page. */
+const byYearWhenBig = (b: Band) => b !== 'maamar';
+
+function tree(ctx: SiteCtx, o: Occ, rootPath: string): ONode[] {
+  const home: Crumb = { href: `${ctx.base}/`, label: ctx.b(ctx.site.name) };
+  const month: Crumb[] = o.month ? [{ href: `${ctx.base}/month/${o.month}/`, label: ctx.b(monthLabel(ctx, o.month)) }] : [];
+  const root: ONode = { kind: 'root', o, rows: o.rows, path: rootPath, title: o.label, label: ctx.b(o.label), trail: [home, ...month], kids: new Map(), parent: null };
+  const out: ONode[] = [root];
+  const kid = (p: ONode, key: string, n: Omit<ONode, 'o' | 'trail' | 'kids' | 'parent'>): ONode => {
+    const c: ONode = { ...n, o, trail: [...p.trail, { href: ctx.base + p.path, label: p.label }], kids: new Map(), parent: p };
+    p.kids.set(key, c);
+    out.push(c);
+    return c;
+  };
+  const titled = (a: Bilingual, b: Bilingual): Bilingual => ({ en: `${a.en} · ${b.en}`, he: `${a.he} · ${b.he}` });
+  if (o.rows.length <= BIG) return out;
+  for (const [b, rs] of bandsOf(o.rows)) {
+    if (rs.length < MIN) continue;
+    const bn = { en: BAND_NAME[b][0], he: BAND_NAME[b][1] };
+    const band = kid(root, b, { kind: 'band', band: b, rows: rs, path: `${rootPath}${b}/`, title: titled(o.label, bn), label: bandLabel(b, false) });
+    if (b === 'maamar') {
+      for (const [s, ss] of seforimOf(rs)) {
+        if (ss.length < MIN) continue;
+        const sl = seferLabel(ctx, s);
+        const sefer = kid(band, s, { kind: 'sefer', band: b, sefer: s, rows: ss, path: `${band.path}${seferSlug(s)}/`, title: titled(o.label, sl), label: ctx.b(sl) });
+        for (const [pc, ps] of piecesOf(ss)) {
+          if (ps.length < MIN) continue;
+          kid(sefer, pc, { kind: 'maamar', band: b, sefer: s, piece: pc, rows: ps, path: `${sefer.path}${pc ? pieceKey(pc) : 'other'}/`, title: titled(o.label, pieceTitle(ctx, pc)), label: pieceLabel(ctx, pc) });
+        }
+      }
+    } else if (rs.length > BIG && byYearWhenBig(b)) {
+      for (const [y, ys] of byYear(rs)) {
+        if (!y || ys.length < MIN) continue;
+        kid(band, String(y), { kind: 'year', band: b, year: y, rows: ys, path: `${band.path}${y}/`, title: titled(titled(o.label, bn), { en: String(y), he: hebYear(y) }), label: yearHtml(y) });
+      }
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Bodies
+// ---------------------------------------------------------------------------
+
+const maamarX: XFn = (r) => yearX(r);
+
+/** Maamarim as groups (one per ד"ה), with their rows. */
+function pieceSecs(ctx: SiteCtx, rows: RecordingDetail[], level: 2 | 3, pages?: Map<string, ONode>): Sec[] {
+  return piecesOf(rows).map(([pc, ps]): Sec => {
+    const id = `m-${pc ? pieceKey(pc) : 'other'}`;
+    const page = pages?.get(pc);
+    const base = { id, label: pieceLabel(ctx, pc), count: ps.length, hours: ctx.stats(ps).h, level };
+    return page ? { ...base, href: ctx.base + page.path } : { ...base, body: rowList(ctx, ps, maamarX) };
+  });
+}
+
+/** A band's name; the ד"ה isolated so it does not reorder the English around it. */
+function bandLabel(b: Band, full = true): string {
+  if (b === 'maamar' && full) return `<span class="ui-en">Maamarim, by <bdi lang="he" dir="rtl">ד"ה</bdi></span><span class="ui-he" lang="he" dir="rtl">מאמרים לפי ד"ה</span>`;
+  return t2(...(full ? BAND_T[b] : BAND_NAME[b]));
+}
+
+/** The sections of a band, inline (h3 groups inside the band's group) or on its own page (h2). */
+function bandSecs(ctx: SiteCtx, b: Band, rows: RecordingDetail[], node: ONode | null): { top: string; secs: Sec[] } {
+  const lv: 2 | 3 = node ? 2 : 3;
+  if (b === 'rebbe') {
+    const { grid, secs } = yearSecs(ctx, rows, { level: lv });
+    return { top: grid, secs };
+  }
+  if (b === 'maamar') {
+    if (!node) return { top: '', secs: pieceSecs(ctx, rows, 3) };
+    // Band page: seforim; a sefer with its own page is a link, the others list their maamarim inside.
+    const secs = seforimOf(rows).map(([s, ss]): Sec => {
+      const page = node.kids.get(s);
+      const base = { id: `g-${seferSlug(s)}`, label: ctx.b(seferLabel(ctx, s)), count: ss.length, hours: ctx.stats(ss).h, level: 2 as const };
+      return page ? { ...base, href: ctx.base + page.path } : { ...base, body: secsHtml(ctx, pieceSecs(ctx, ss, 3), { level: 3 }) };
+    });
+    return { top: '', secs };
+  }
+  if (node && node.kids.size) {
+    const pages = new Map([...node.kids.values()].map((k) => [k.year as number, ctx.base + k.path]));
+    const { grid, secs } = yearSecs(ctx, rows, { level: 2, pages });
+    return { top: grid, secs };
+  }
+  return { top: teacherBlock(ctx, rows, { x: yearX, level: lv, ...(node ? {} : { prefix: `${b}-t-` }) }), secs: [] };
+}
+
+function bandBody(ctx: SiteCtx, b: Band, rows: RecordingDetail[], node: ONode | null): string {
+  const { top, secs } = bandSecs(ctx, b, rows, node);
+  return top + secsHtml(ctx, secs, { level: node ? 2 : 3, index: !top });
+}
+
+/** The rows block: language chips and "Play all" only when some rows are in view. */
+function rowsWrap(ctx: SiteCtx, rows: RecordingDetail[], inner: string, inView: boolean): string {
+  const playAll = inView && rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
+  return `${inView ? langChips(ctx, rows) : ''}<div class="mo-bands" data-ms-queue data-ms-filterable>${playAll}${inner}</div>`;
+}
+
+/** prev / next among a parent's child pages of one kind, with the position. */
+function sibsOf(ctx: SiteCtx, n: ONode, label: string): string {
+  if (!n.parent) return '';
+  const sibs = [...n.parent.kids.values()].filter((k) => k.kind === n.kind);
+  if (sibs.length < 2) return '';
+  const i = sibs.indexOf(n);
+  const link = (k: ONode | undefined) => (k ? { href: ctx.base + k.path, label: k.label } : null);
+  return siblings(ctx, { label, prev: link(sibs[i - 1]), next: link(sibs[i + 1]), at: [i + 1, sibs.length] });
+}
+
+function renderNode(ctx: SiteCtx, n: ONode, farb: string): string {
+  const o = n.o;
+  const farbLink = `<a class="mo-band-more" href="${esc(farb)}">${t2('More in the Farbrengen collection →', 'עוד באוסף ההתוועדויות ←')}</a>`;
+  if (n.kind === 'root') {
+    const secs = bandsOf(o.rows).map(([b, rs]): Sec => {
+      const page = n.kids.get(b);
+      const base = { id: `band-${b}`, label: bandLabel(b), count: rs.length, hours: ctx.stats(rs).h, level: 2 as const };
+      if (page) return { ...base, href: ctx.base + page.path };
+      return { ...base, body: bandBody(ctx, b, rs, null), ...(b === 'farbrengen' ? { links: farbLink } : {}) };
+    });
+    const inline = o.rows.filter((r) => !n.kids.has(bandOf(r)));
+    // Under the top block every band starts closed.
+    return rowsWrap(ctx, inline, secsHtml(ctx, secs, { index: false, openMax: 0 }), false);
+  }
+  if (n.kind === 'band') {
+    const b = n.band as Band;
+    const more = b === 'farbrengen' ? `<p class="ms-sec-links">${farbLink}</p>` : '';
+    const { top, secs } = bandSecs(ctx, b, n.rows, n);
+    return `${more}${rowsWrap(ctx, n.rows, top + secsHtml(ctx, secs, { index: !top }), secs.length > 0 && !allClosed(secs))}${sibsOf(ctx, n, 'Bands')}`;
+  }
+  if (n.kind === 'sefer') {
+    const pcs = piecesOf(n.rows);
+    // At most TABLE_MAX rows: past that, the smallest maamarim share one last row linking to their group.
+    const keep = pcs.length > TABLE_MAX ? pcs.slice(0, TABLE_MAX - 1) : pcs;
+    const fold = pcs.slice(keep.length);
+    const rowOf = ([pc, ps]: [string, RecordingDetail[]]): PieceRow => {
+      const page = n.kids.get(pc);
+      const href = page ? ctx.base + page.path : `#m-${pc ? pieceKey(pc) : 'other'}`;
+      const year = pc ? ctx.model.pieces.get(pc)?.year : undefined;
+      const teachers = bySpeaker(ps).map(([sp, xs]) => ({ sp, parts: xs.length, href: page ? `${href}#t-${xs.length > 1 ? (sp ?? 'x') : 'one'}` : href }));
+      // (one-recording teachers share `#t-one` on the maamar page: groups.ts teacherSecs)
+      return { label: pc ? `<bdi lang="he" dir="rtl">${esc(ctx.model.pieces.get(pc)?.label_he ?? pc)}</bdi>` : t2('Other maamarim', 'מאמרים נוספים'), href, parts: ps.length, hours: ctx.stats(ps).h, teachers, ...(year ? { year } : {}) };
+    };
+    const foldRows = fold.flatMap(([, ps]) => ps);
+    const rest: PieceRow[] = fold.length
+      ? [{ label: t2(`${fold.length} more maamarim`, `עוד ${fold.length} מאמרים`), href: '#g-small', parts: foldRows.length, hours: ctx.stats(foldRows).h, teachers: bySpeaker(foldRows).map(([sp, xs]) => ({ sp, parts: xs.length, href: '#g-small' })) }]
+      : [];
+    const table = pieceTable(ctx, [...keep.map(rowOf), ...rest]);
+    // Maamarim without a page of their own: one closed group, each maamar under its own heading.
+    const small = pieceSecs(ctx, n.rows, 3, n.kids).filter((s) => s.body);
+    const smallRows = n.rows.filter((r) => !n.kids.has(r.piece_sid ?? ''));
+    const inner = small.map((s) => `<h3 class="ms-subhead" id="${esc(s.id)}">${s.label} <span class="ms-n">${s.count}</span></h3>${s.body}`).join('');
+    const label = n.kids.size ? t2('Maamarim with fewer than 10 recordings', 'מאמרים עם פחות מ־10 הקלטות') : t2('Recordings', 'הקלטות');
+    const grp = small.length ? group(`${label} <span class="ms-q">(${small.length})</span>`, inner, { id: 'g-small', count: smallRows.length, hours: ctx.stats(smallRows).h, level: 2, open: smallRows.length <= OPEN_MAX && !n.kids.size }) : '';
+    return `${table}${grp ? rowsWrap(ctx, smallRows, grp, false) : ''}${sibsOf(ctx, n, 'Seforim')}`;
+  }
+  if (n.kind === 'maamar') {
+    const pc = n.piece ?? '';
+    const p = pc ? ctx.model.pieces.get(pc) : undefined;
+    const rel = p && !pc.startsWith('piece:none:') ? related(ctx, [{ href: `/maamarim/m/${pieceKey(pc)}/`, label: t2('This maamar in the Maamarim collection', 'המאמר באוסף המאמרים') }]) : '';
+    return `${rowsWrap(ctx, n.rows, teacherBlock(ctx, n.rows, { x: maamarX }), n.rows.length <= OPEN_MAX)}${sibsOf(ctx, n, 'Maamarim')}${rel}`;
+  }
+  // year
+  return `${rowsWrap(ctx, n.rows, teacherBlock(ctx, n.rows, { x: yearX }), n.rows.length <= OPEN_MAX)}${sibsOf(ctx, n, 'Years')}`;
 }
 
 const occasion: ModuleDef = {
   name: 'site:occasion',
   pages(route, ctx) {
-    const p = (route.params ?? {}) as Params;
     if (!route.path.includes(':occ')) throw new Error('site:occasion: the path needs :occ');
-    const size = PAGE_SIZE;
-    const levels = [bandLevel(), ...outlineLevels(ctx, p, [seferLevel(ctx), 'decade', 'year'])];
     const out: PageSpec[] = [];
     for (const o of occPages(ctx)) {
-      const base = route.path.replace(':occ', o.key);
-      out.push(...outlinePages(ctx, o.rows, {
-        path: base,
-        title: o.label,
-        vars: { occ: o.key },
-        levels,
-        extra: o,
-        leaf: (rows, at) => {
-          const whole = at.trail.length === 0;
-          const chunked = chunkGroups(ctx, segments(ctx, rows), size);
-          const firstPage = firstPages(chunked);
-          const labels = chunked.map((cs) => (cs[0] ? t2(...BAND_T[cs[0].group.band]) : ''));
-          return chunked.map((chunks, i): PageSpec => {
-            const paging: Paging = { base: at.path, page: i + 1, pages: chunked.length, labels };
-            const data: OccPage = whole ? { o, chunks, paging, firstPage } : { o, chunks, paging, firstPage, sub: { at, rows } };
-            return { path: pagePath(at.path, i + 1), vars: at.vars, title: pageTitle(at.title, i + 1), data };
-          });
-        },
-      }));
+      for (const n of tree(ctx, o, route.path.replace(':occ', o.key))) {
+        if (n.rows.length > BIG && n.kind !== 'root' && n.kind !== 'band' && n.kind !== 'sefer') console.warn(`moadim: ${n.path} holds ${n.rows.length} rows`);
+        out.push({ path: n.path, vars: { occ: o.key }, title: n.title, data: n, trail: n.trail, crumb: n.label });
+      }
     }
     return out;
   },
@@ -256,41 +344,22 @@ const occasion: ModuleDef = {
     const p = (route.params ?? {}) as Params;
     const farb = str(p, 'farbrengen') ?? '/farbrengen/';
     const iso = todayIso(ctx);
-    const o = (isOutline(page.data) ? page.data.extra : (page.data as OccPage).o) as Occ;
+    const n = page.data as ONode;
+    const o = n.o;
     const mm = o.month;
     const eyebrow = mm ? `<p class="mo-eyebrow"><a href="${esc(`${ctx.base}/month/${mm}/`)}">${ctx.b(monthLabel(ctx, mm))}</a>${isDaySid(o.sid) ? '' : ` <span class="ms-sep" aria-hidden="true">·</span> ${t2('A season', 'תקופה')}`}</p>` : '';
     const wrap = (inner: string) => `<div class="mo-occ" data-ms-month="${esc(mm ?? '')}"${monthStyle(mm)}>${inner}</div>`;
-
+    const root = n.kind === 'root';
+    const h1 = root ? ctx.b(o.label) : n.label;
+    const head = `<header class="mo-occ-head ms-pagehead">${root ? eyebrow : ''}<h1>${h1}</h1>${root ? '' : `<p class="ms-sub">${ctx.statsHtml(n.rows, true)}</p>`}</header>`;
+    const crumb = crumbs(ctx, n.trail, n.label);
+    if (!root) return wrap(`${crumb}${head}${renderNode(ctx, n, farb)}`);
     // Same season: the occasion pages before and after this one in the calendar.
     const all = occPages(ctx);
     const i = all.findIndex((x) => x.sid === o.sid);
     const nb = (x: Occ | undefined) => (x ? { href: `${ctx.base}/${x.key}/`, label: ctx.b(x.label) } : null);
-    const season = `<div class="mo-season">${prevNext(ctx, nb(all[i - 1] ?? all[all.length - 1]), nb(all[i + 1] ?? all[0]))}</div>`;
-
-    if (isOutline(page.data)) {
-      const d = page.data;
-      const root = d.at.trail.length === 0;
-      const head = `<header class="mo-occ-head ms-pagehead">${eyebrow}<h1>${ctx.b(root ? o.label : d.at.title)}</h1>${root ? '' : `<p class="ms-sub">${ctx.statsHtml(d.rows, true)}</p>`}</header>`;
-      const hero = root && d.paging.page === 1 ? heroHtml(ctx, o, iso) : '';
-      return wrap(`${head}${hero}${outlineHtml(ctx, d)}${root ? season : ''}`);
-    }
-
-    const { chunks, paging, firstPage, sub } = page.data as OccPage;
-    const rows = sub ? sub.rows : o.rows;
-    const at = (n: number, anchor: string) => `${esc(ctx.base + pagePath(paging.base, n))}#${anchor}`;
-    const title = sub ? sub.at.title : o.label;
-    const head = `<header class="mo-occ-head ms-pagehead">${eyebrow}<h1>${ctx.b(title)}</h1>${sub ? `<p class="ms-sub">${ctx.statsHtml(rows, true)}</p>` : ''}</header>`;
-    const hero = !sub && paging.page === 1 ? heroHtml(ctx, o, iso) : '';
-    const trail = sub ? trailHtml(ctx, sub.at.trail) : '';
-    // A narrower page holds one band: contents only for the Rebbe's band (its years).
-    const contents = !sub || rows.some((r) => r.speaker_id === REBBE) ? contentsHtml(ctx, title.en, rows, firstPage, at) : '';
-    const body = bandsHtml(ctx, chunks, paging.page, firstPage, farb);
-    const pageRows = chunks.flatMap((c) => c.rows);
-    const allRows = segments(ctx, rows).flatMap((g) => g.rows);
-    const shardName = `occ${paging.base.replace(/\/+$/, '').replace(/\//g, '-')}`;
-    const shard = paging.pages > 1 ? ` data-ms-shard="${esc(ctx.shard(shardName, allRows.map((r) => ctx.rowData(r))))}"` : '';
-    const playAll = pageRows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    return wrap(`${head}${trail}${hero}${contents}${langChips(ctx, paging.pages > 1 ? rows : pageRows)}<div class="mo-bands" data-ms-queue data-ms-filterable${shard}>${playAll}${body}</div>${pagerHtml(ctx, paging)}${sub ? '' : season}`);
+    const season = siblings(ctx, { label: 'Occasions', prev: nb(all[i - 1] ?? all[all.length - 1]), next: nb(all[i + 1] ?? all[0]) });
+    return wrap(`${crumb}${head}${heroHtml(ctx, o, iso)}<h2 class="mo-all-h">${t2('All recordings', 'כל ההקלטות')}</h2>${renderNode(ctx, n, farb)}<div class="mo-season">${season}</div>`);
   },
 };
 export default occasion;

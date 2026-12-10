@@ -10,10 +10,11 @@
  *   and "Said on this day" (`delivered`), each grouped by the year of the text.
  * - A named day: its recordings by year.
  */
-import type { CalRole, Ordinal, Subject, SubjectIndex } from '@tlt/data/types';
+import type { Ordinal, Subject, SubjectIndex } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
-import { deepest, grid, type Grouping, liveChildren, tot, type Paged, renderSubject, section, siblingNav, subjectRoutes, subjectsWithPages } from './a2/list';
+import { bySpeaker, deepest, grid, type Grouping, liveChildren, tot, type Paged, renderSubject, section, siblingNav, subjectId, subjectOuter, subjectPlan, subjectRoutes, subjectsWithPages } from './a2/list';
+import { dayText, yearCalGrid } from './a2/secs';
 
 type Data = Paged<SubjectIndex> | null;
 
@@ -42,14 +43,20 @@ function dayGrid(ctx: Ctx, model: Model, m: Subject): string {
 }
 
 function index(model: Model, ctx: Ctx, path: string): string {
+  // The year as one grid (C4, year mode): a row per month, a cell per day opening the day's page.
+  const rows = months(model).map((m) => {
+    const days = new Map<number, { n: number; href: string; name: string; text: string }>();
+    for (const d of liveChildren(model, m.i, 'calendar')) {
+      if (!(d.recordings > 0) || !isDay(d)) continue;
+      const n = Number(d.sid.slice(-2));
+      days.set(n, { n: tot(d) || d.recordings, href: d.path, name: ctx.label(d), text: dayText(ctx, n) });
+    }
+    return { label: ctx.label(m), n: tot(m), href: m.path, days };
+  });
   const main =
     `<h1>${ctx.ui(...S.calendar)}</h1>` +
-    `<p class="intro">${ctx.ui('Shiurim for, or said on, each day of the Jewish year. The number beside a day is its recordings.', 'שיעורים לכל יום בשנה, או שנאמרו בו. המספר שליד היום הוא מספר ההקלטות.')} <a href="/parsha">${ctx.ui('By parsha', 'לפי פרשה')}</a></p>` +
-    `<div class="cols">` +
-    months(model)
-      .map((m) => `<section><h2>${ctx.link(m)} <span class="count">${ctx.count(tot(m))}</span></h2>${dayGrid(ctx, model, m)}</section>`)
-      .join('') +
-    `</div>` +
+    `<p class="intro">${ctx.ui('Shiurim for, or said on, each day of the Jewish year. The number in a day is its recordings.', 'שיעורים לכל יום בשנה, או שנאמרו בו. המספר שביום הוא מספר ההקלטות.')} <a href="/parsha">${ctx.ui('By parsha', 'לפי פרשה')}</a></p>` +
+    yearCalGrid(ctx, rows, { label: 'The year, by day' }) +
     section(ctx.ui('Named days and seasons', 'ימים ותקופות'), grid(ctx, named(model)));
   return ctx.layout({
     title: 'Calendar',
@@ -62,25 +69,20 @@ function index(model: Model, ctx: Ctx, path: string): string {
   });
 }
 
-/** Group by the year of the text, earliest first, rows with no year last. */
-function byYear(ctx: Ctx, model: Model, role?: (o: Ordinal) => number, roleHead?: (r: number) => string): Grouping {
+/** Group by the year of the text, earliest first, rows with no year last; by decade over 12 years. */
+function byYear(ctx: Ctx, model: Model, list: readonly Ordinal[]): Grouping {
   const year = (o: Ordinal) => deepest(model, o, 'year');
+  const key = (o: Ordinal) => String(year(o)?.i ?? '');
+  const outer = subjectOuter(ctx, model, [...new Set(list.map(key))]);
   return {
-    key: (o) => `${role ? role(o) : 0}|${year(o)?.i ?? ''}`,
-    head: (k) => {
-      const [r, y] = k.split('|');
-      const ys = y ? ctx.link(model.subjects[Number(y)]!) : ctx.ui('Year not known', 'שנה לא ידועה');
-      const yh = y ? `${ctx.ui('Text of ', 'טקסט משנת ')}${ys}` : ys;
-      return roleHead ? `${roleHead(Number(r))} · ${yh}` : yh;
-    },
-    rank: (k) => {
-      const [r, y] = k.split('|');
-      return Number(r) * 1e6 + (y ? model.subjects[Number(y)]!.ord : 9e5);
-    },
+    key,
+    head: (k) => (k ? `${ctx.ui('Text of ', 'טקסט משנת ')}${ctx.link(model.subjects[Number(k)]!)}` : ctx.ui('Year not known', 'שנה לא ידועה')),
+    id: (k) => (k ? subjectId(model.subjects[Number(k)]) : 'y-none'),
+    rank: (k) => (k ? model.subjects[Number(k)]!.ord : 9e5),
+    ordered: true,
+    ...(outer ? { outer } : {}),
   };
 }
-
-const ROLE_RANK: Record<CalRole, number> = { occasion: 0, both: 1, delivered: 2 };
 
 function dayPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): string {
   const s = model.subjects[route.data.item]!;
@@ -90,12 +92,9 @@ function dayPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): str
   const namedHere = new Set<string>();
   for (const d of model.luach.days) if (d.cal === s.sid) for (const n of d.named) namedHere.add(n);
   const namedSubj = [...namedHere].sort().map((sid) => model.subject(sid)).filter((x): x is Subject => !!x && x.recordings > 0);
-  const roleHeads: Record<number, string> = {
-    0: ctx.ui('About this day', 'על היום'),
-    1: ctx.ui('About this day and said on it', 'על היום ונאמר בו'),
-    2: ctx.ui('Said on this day', 'נאמר ביום זה'),
-  };
-  const role = (o: Ordinal) => ROLE_RANK[model.rows[o]!.cal_role[s.sid] ?? 'occasion'];
+  // Grouped by speaker (who teaches this day comes first); a recording said on the day, not about it, says so.
+  const g = bySpeaker(ctx, model, s);
+  const said = (o: Ordinal) => model.rows[o]!.cal_role[s.sid] === 'delivered';
   const c = model.calendarCounts.cal[s.sid];
   const roleLede = c
     ? [
@@ -104,10 +103,15 @@ function dayPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): str
       ].filter(Boolean)
     : [];
   return renderSubject(model, ctx, route, {
-    nav: siblingNav(ctx, days[k - 1], days[k + 1]),
+    nav: siblingNav(ctx, days[k - 1], days[k + 1], { label: 'Days', at: [k + 1, days.length] }),
     lede: [...(month ? [ctx.link(month)] : []), ...roleLede],
-    top: section(ctx.ui('Named days on this date', 'ימים מיוחדים בתאריך זה'), namedSubj.length ? `<ul class="chips">${namedSubj.map((x) => `<li>${ctx.link(x)}</li>`).join('')}</ul>` : ''),
-    grouping: byYear(ctx, model, role, (r) => roleHeads[r] ?? ''),
+    top: namedSubj.length ? `<p>${ctx.ui('Named days on this date', 'ימים מיוחדים בתאריך זה')}: ${namedSubj.map((x) => ctx.link(x)).join(', ')}</p>` : '',
+    grouping: {
+      ...g,
+      row: (o) => ({ speaker: false, ...(said(o) ? { lead: ctx.ui('said on it', 'נאמר בו') } : {}) }),
+      single: (o) => ({ speaker: true, ...(said(o) ? { lead: ctx.ui('said on it', 'נאמר בו') } : {}) }),
+    },
+    bySpeaker: true,
   });
 }
 
@@ -121,9 +125,9 @@ export default definePage<Data>({
     if (isMonth(s))
       return renderSubject(model, ctx, r, {
         top: section(ctx.ui('Days', 'ימים'), dayGrid(ctx, model, s)),
-        grouping: byYear(ctx, model),
+        grouping: byYear(ctx, model, subjectPlan(model, s).list),
         listHead: ctx.ui('Recordings for the month', 'הקלטות לחודש'),
       });
-    return renderSubject(model, ctx, r, { grouping: byYear(ctx, model) });
+    return renderSubject(model, ctx, r, { grouping: byYear(ctx, model, subjectPlan(model, s).list) });
   },
 });

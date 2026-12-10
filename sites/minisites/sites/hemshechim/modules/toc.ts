@@ -8,7 +8,7 @@
  */
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { need } from '../../../framework/modules/util';
+import { hebYear, need, sections, type Sec } from '../../../framework/modules/util';
 import { courseTitle, hasPage, hoursHtml, markers, OTHER_KEY, placed, whenHtml, type Course, type Placed } from './order';
 
 function maamarHref(ctx: SiteCtx, h: string, key: string): string {
@@ -20,8 +20,9 @@ function courseHref(ctx: SiteCtx, h: string, id: string): string {
 
 /** Short teacher tag: the speaker's name (one language per chrome). */
 function teacherTag(ctx: SiteCtx, h: string, c: Course, n: number): string {
-  if (!hasPage(c)) return `<li><span>${ctx.speakerHtml(c.speaker)}</span></li>`;
-  return `<li><a href="${esc(courseHref(ctx, h, c.id))}" title="${esc(String(n))}">${ctx.speakerHtml(c.speaker)}</a></li>`;
+  // A run of chips on one line: role=list / listitem keeps them a list for screen readers.
+  if (!hasPage(c)) return `<span class="hm-tag" role="listitem"><span>${ctx.speakerHtml(c.speaker)}</span></span>`;
+  return `<span class="hm-tag" role="listitem"><a href="${esc(courseHref(ctx, h, c.id))}" title="${esc(String(n))}">${ctx.speakerHtml(c.speaker)}</a></span>`;
 }
 
 export function reachTable(ctx: SiteCtx, p: Placed): string {
@@ -51,6 +52,7 @@ const toc: ModuleDef = {
   render(_page, route, ctx) {
     const key = need(route.params ?? {}, 'hemshech', 'site:toc');
     const p = placed(ctx, key);
+    const yearOf: (number | null)[] = p.h.maamarim.map((m) => m.year ?? null);
     const stops = p.h.maamarim.map((m, i) => {
       const rows = p.byMaamar[i] ?? [];
       const secs = rows.reduce((s, r) => s + (r.duration_s ?? 0), 0);
@@ -63,7 +65,7 @@ const toc: ModuleDef = {
         if (!cur || n > cur[1] || (n === cur[1] && hasPage(c) && !hasPage(cur[0]))) best.set(c.speaker, [c, n]);
       }
       const teachers = [...best.values()];
-      const tags = teachers.length ? `<ul class="hm-tags" aria-label="teachers">${teachers.map(([c, n]) => teacherTag(ctx, key, c, n)).join('')}</ul>` : '';
+      const tags = teachers.length ? `<span class="hm-tags" role="list" aria-label="teachers">${teachers.map(([c, n]) => teacherTag(ctx, key, c, n)).join('')}</span>` : '';
       const name = `<span class="hm-stop-t" lang="he" dir="rtl">${esc(m.he)}</span>`;
       const head = rows.length ? `<a class="hm-stop-a" href="${esc(maamarHref(ctx, key, m.key))}">${name}</a>` : name;
       const meta = rows.length
@@ -79,7 +81,32 @@ const toc: ModuleDef = {
     const all = p.rows.reduce((s, r) => s + (r.duration_s ?? 0), 0);
     const sub = `<span lang="he" dir="rtl">${esc(p.h.years.he)}</span> · ${num(p.h.maamarim.length)} <span class="ui-en">maamarim</span><span class="ui-he" lang="he" dir="rtl">מאמרים</span> · ${ctx.statsHtml(p.rows, true)}`;
     const note = `<p class="hm-note"><span class="ui-en">The order of the maamarim is a draft, built from the years, occasions and teachers' numbering in the data; it awaits checking against the printed table of contents.</span><span class="ui-he" lang="he" dir="rtl">סדר המאמרים הוא טיוטה, לפי השנים, הזמנים והמספור של מגידי השיעור שבנתונים; טרם נבדק מול תוכן העניינים שבדפוס.</span></p>`;
-    return `${pageHead(ctx, ctx.b(p.h.name), sub)}<p class="hm-total">${hoursHtml(all)}</p>${reachTable(ctx, p)}<section class="hm-route-wrap"><h2><span class="ui-en">The maamarim, in order</span><span class="ui-he" lang="he" dir="rtl">המאמרים לפי הסדר</span></h2><ol class="hm-route">${stops.join('')}</ol>${note}</section>`;
+    // Over 20 stops the route is cut at its years (runs of one year, in route order): closed groups
+    // with an index, so the page opens on the hemshech's shape rather than 40 screens of stops.
+    let routeHtml = `<ol class="hm-route">${stops.join('')}</ol>`;
+    if (stops.length > 20) {
+      const runs: { y: number | null; from: number; to: number }[] = [];
+      stops.forEach((_, i) => {
+        const y = i < yearOf.length ? yearOf[i]! : null;
+        const last = runs[runs.length - 1];
+        if (last && last.y === y) last.to = i;
+        else runs.push({ y, from: i, to: i });
+      });
+      if (runs.length >= 2 && runs.length <= 12) {
+        const secs: Sec[] = runs.map((r) => {
+          // the count is the group's recordings (what its rows are), the label gives its maamarim
+          let n = 0;
+          for (let i = r.from; i <= r.to; i++) n += i < p.h.maamarim.length ? (p.byMaamar[i] ?? []).length : p.other.length;
+          const nums = `${r.from + 1}–${r.to + 1}`;
+          const label = r.y !== null
+            ? `<span class="ui-en">${r.y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(r.y)}</span> · ${nums}`
+            : r.from >= p.h.maamarim.length ? `<span class="ui-en">Other classes</span><span class="ui-he" lang="he" dir="rtl">שיעורים נוספים</span>` : `<span class="ui-en">No year</span><span class="ui-he" lang="he" dir="rtl">ללא שנה</span> · ${nums}`;
+          return { id: `y-${r.y ?? 'x'}-${r.from + 1}`, label, count: n, body: `<ol class="hm-route" start="${r.from + 1}">${stops.slice(r.from, r.to + 1).join('')}</ol>` };
+        });
+        routeHtml = sections(ctx, secs, { index: 'list' });
+      }
+    }
+    return `${pageHead(ctx, ctx.b(p.h.name), sub)}<p class="hm-total">${hoursHtml(all)}</p>${reachTable(ctx, p)}<section class="hm-route-wrap"><h2><span class="ui-en">The maamarim, in order</span><span class="ui-he" lang="he" dir="rtl">המאמרים לפי הסדר</span></h2>${routeHtml}${note}</section>`;
   },
 };
 export default toc;

@@ -18,9 +18,9 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { STRINGS } from '../../shared/i18n';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { num } from '../../shared/format';
-import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bool, calOrder, chunkGroups, durChips, chunkList, INDEX_SIZE, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
+import { hebNum, num } from '../../shared/format';
+import { placeGroups, isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
+import { bool, calOrder, group, monthGrid, monthHtml, MONTH_ORDER, TRIGGER_ROWS, chunkGroups, durChips, chunkList, INDEX_SIZE, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
 
 const BY = ['speaker', 'person', 'year', 'genre', 'topic', 'work'] as const;
 type By = (typeof BY)[number];
@@ -90,6 +90,8 @@ const shelf: ModuleDef = {
         title: t,
         vars: key ? { key } : {},
         levels,
+        // A list over one page (200) becomes narrower pages when a level divides it (owner #13.3).
+        max: PAGE_SIZE,
         stamp: { key },
         leaf: (sorted, at) => {
           const chunks = chunkGroups(ctx, [{ group: 0, rows: sorted }], size);
@@ -153,9 +155,44 @@ const shelf: ModuleDef = {
       shardAttr = ` data-ms-shard="${esc(url)}"`;
     }
     const pager = pagerHtml(ctx, { base: d.base, page: d.page, pages: d.pages });
-    return `${pageHead(ctx, title, ctx.statsHtml(d.all, true))}${trailHtml(ctx, d.trail, d.unsplit)}<div class="ms-tools-row">${chipHtml}${filter}</div><div class="ms-shelf" data-ms-filterable${shardAttr} data-ms-queue>${ctx.list(d.rows)}</div>${pager}`;
+    return `${pageHead(ctx, title, ctx.statsHtml(d.all, true))}${trailHtml(ctx, d.trail, d.unsplit)}<div class="ms-tools-row">${chipHtml}${filter}</div><div class="ms-shelf" data-ms-filterable${shardAttr} data-ms-queue>${shelfBody(ctx, d.rows, p)}</div>${pager}`;
   },
 };
+
+/**
+ * The rows of one shelf page: a plain list up to TRIGGER_ROWS; longer, a month of one-a-day rows
+ * gets a day grid (C4) over closed ten-day groups, anything else groups in place by the first
+ * level that divides it (closed by the build when the page is long).
+ */
+function shelfBody(ctx: SiteCtx, rows: RecordingDetail[], p: Params): string {
+  if (rows.length <= TRIGGER_ROWS) return ctx.list(rows);
+  const bar = rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
+  const day = (r: RecordingDetail) => r.cal.map((c) => /^cal:(\d\d)-(\d\d)$/.exec(c)).find((m) => m) ?? null;
+  const days = rows.map(day);
+  const months = [...new Set(days.map((m) => m?.[1]))];
+  if (days.every((m) => m) && months.length <= 2) {
+    // One-a-day rows of a month (Adar I and Adar together at most): a grid per month over closed ten-day groups.
+    let out = '';
+    for (const mm of MONTH_ORDER.filter((m) => months.includes(m))) {
+      const cells = new Map<number, { n: number; href: string }>();
+      const mine = rows.map((r, i) => ({ r, d: Number((days[i] as RegExpExecArray)[2]), m: (days[i] as RegExpExecArray)[1] })).filter((x) => x.m === mm);
+      for (const x of mine) {
+        const c = cells.get(x.d);
+        if (c) c.n++;
+        else cells.set(x.d, { n: 1, href: `#r${x.r.id}` });
+      }
+      const body = [1, 11, 21].map((f) => {
+        const rs = mine.filter((x) => x.d >= f && x.d < f + 10).map((x) => x.r);
+        if (!rs.length) return '';
+        const t = f === 21 ? 30 : f + 9;
+        return group(`${months.length > 1 ? `${monthHtml(ctx, mm)} ` : ''}<span class="ui-en">${f}–${t}</span><span class="ui-he" lang="he" dir="rtl">${hebNum(f)}–${hebNum(t)}</span>`, ctx.list(rs, { toolbar: false }), { id: `d-${mm}-${String(f).padStart(2, '0')}`, count: rs.length });
+      }).join('');
+      out += (months.length > 1 ? `<h2 class="ms-grid-h">${monthHtml(ctx, mm)}</h2>` : "") + monthGrid(ctx, mm, cells) + body;
+    }
+    return bar + out;
+  }
+  return bar + placeGroups(ctx, rows, outlineLevels(ctx, p));
+}
 
 function ctxText(k: keyof typeof STRINGS, i = 0): string {
   return STRINGS[k][i as 0 | 1];

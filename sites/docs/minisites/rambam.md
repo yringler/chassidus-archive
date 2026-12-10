@@ -35,6 +35,9 @@ The whole Mishneh Torah as a map: fourteen books, their halachos, each chapter w
 
 About 1,100 static pages **[E]** (14 + ~83 halachos + ~1,000 chapters).
 
+## Page layout (owner's rule, 2026-12-10)
+Breadcrumbs and prev/next use the framework's `crumbs()` and `siblings()`. A chapter page's strip of chapters is the siblings strip. A teacher's page puts each book in a closed group, with a subhead per halachos, or puts each halachos in a closed group when the page holds one book. A teacher with more than 200 classes runs to page 2, and page 1 says why. `/sefer-hamitzvos/` has its mitzvah index in a closed box, then the classes in runs of 40 (closed groups `p-<from>`, each labelled with its first and last mitzvah). The classes cover two pages because one page would pass the 450 KB limit. The day pages (`/day/<MM-DD>/`) come from the shared `_lib/day.ts`.
+
 ## Distinctive features
 - **Fourteen colours.** Each book has its own hue, used on its tile, its chapter strip and the progress ring; the palette is the site's identity.
 - **Cycle progress.** A ring per book and a total out of 1,000 chapters from the local "heard" set.

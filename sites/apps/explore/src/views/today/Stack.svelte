@@ -264,7 +264,7 @@
     display: flex;
     flex-direction: column;
     margin-inline: calc(-1 * var(--wa-space-s));
-    max-height: 30rem;
+    max-height: 22rem;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -272,7 +272,7 @@
     list-style: none;
     margin: var(--wa-space-2xs) 0 0;
     padding: 0;
-    max-height: 20rem;
+    max-height: 16rem;
     overflow-y: auto;
     columns: 12rem auto;
     column-gap: var(--wa-space-m);

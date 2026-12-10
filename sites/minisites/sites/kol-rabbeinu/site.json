@@ -14,6 +14,7 @@
   ]},
   "featured": 3,
   "today": "/day/:cal/",
+  "parents": {"/day/": "/calendar/", "/year/": "/years/", "/f/": "/calendar/"},
   "routes": [
     {"path": "/", "module": "site:home", "title": {"he": "קול רבינו", "en": "Kol Rabbeinu"}},
     {"path": "/day/:cal/", "module": "site:day"},

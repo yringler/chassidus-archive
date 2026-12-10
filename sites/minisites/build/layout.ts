@@ -58,14 +58,19 @@ export interface Chrome {
 
 const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras' };
 
-export function page(ch: Chrome, o: { title: Bilingual; main: string; module: string; path: string }): string {
+export function page(ch: Chrome, o: { title: Bilingual; main: string; module: string; path: string; long?: 'ordered'; head?: string }): string {
   const s = ch.site;
   const t = (k: keyof typeof STRINGS) => bi(STRINGS[k][0], STRINGS[k][1]);
   const titleEn = o.path === '/' ? `${s.name.en} · ${ch.config.sites.mini.name.en}` : `${o.title.en} · ${s.name.en}`;
   const titleHe = o.path === '/' ? `${s.name.he} · ${ch.config.sites.mini.name.he}` : `${o.title.he} · ${s.name.he}`;
   const here = ch.base + o.path;
+  // The nav item with the longest path that prefixes this page's ("page" on an exact match);
+  // the site home only on itself.
+  let cur = ch.nav.find((n) => n.href === here)?.href ?? null;
+  if (!cur) for (const n of ch.nav) if (n.href !== `${ch.base}/` && here.startsWith(n.href) && (!cur || n.href.length > cur.length)) cur = n.href;
+  const navCur = (h: string) => (h !== cur ? '' : h === here ? ' aria-current="page"' : ' aria-current="true"');
   const nav = ch.nav.length
-    ? `<nav class="ms-nav" aria-label="${esc(s.name.en)}"><ul>${ch.nav.map((n) => `<li><a href="${esc(n.href)}"${n.href === here ? ' aria-current="page"' : ''}>${bi(n.label.en, n.label.he)}</a></li>`).join('')}</ul></nav>`
+    ? `<nav class="ms-nav" aria-label="${esc(s.name.en)}"><ul>${ch.nav.map((n) => `<li><a href="${esc(n.href)}"${navCur(n.href)}>${bi(n.label.en, n.label.he)}</a></li>`).join('')}</ul></nav>`
     : '';
   const langBtn = s.ui_langs.length > 1
     ? `<button type="button" class="ms-tool" data-ms-lang aria-label="${esc(STRINGS.langToggleLabel[0])}" data-he-label="${esc(STRINGS.langToggleLabel[1])}"><span class="ui-en" lang="he" dir="rtl">${STRINGS.langToggle[0]}</span><span class="ui-he" lang="en" dir="ltr">${STRINGS.langToggle[1]}</span></button>`
@@ -84,7 +89,7 @@ export function page(ch: Chrome, o: { title: Bilingual; main: string; module: st
 <script>${ch.langSnippet}</script>
 <script>${SCHEME_SCRIPT}</script>
 ${s.local_date === true ? `<script>${DATE_SCRIPT}</script>\n` : ''}${ch.preload.map((f) => `<link rel="preload" href="/_shared/fonts/${esc(f)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
-${(ch.alternates ?? []).map((a) => `<link rel="alternate" type="${esc(a.type)}" href="${esc(a.href)}" title="${esc(a.title.en)}">\n`).join('')}<link rel="stylesheet" href="${esc(ch.css)}">
+${(ch.alternates ?? []).map((a) => `<link rel="alternate" type="${esc(a.type)}" href="${esc(a.href)}" title="${esc(a.title.en)}">\n`).join('')}${o.head ?? ''}<link rel="stylesheet" href="${esc(ch.css)}">
 <script type="module" src="${esc(ch.js)}"></script>
 </head>
 <body>
@@ -95,7 +100,7 @@ ${nav}
 <div class="ms-tools"><a href="/">${t('allSites')}</a>${langBtn}${schemeBtn}</div>
 ${ch.progress ? `<div class="ms-hprogress" data-ms-hprogress="${esc(ch.progress)}" hidden><span class="ms-hprogress-bar"></span><span class="ms-vh" data-ms-hprogress-t></span></div>` : ''}
 </header>
-<main id="main" data-module="${esc(o.module)}" data-title-he="${esc(titleHe)}" data-title-en="${esc(titleEn)}">
+<main id="main" data-module="${esc(o.module)}"${o.long ? ` data-long="${o.long}"` : ''} data-title-he="${esc(titleHe)}" data-title-en="${esc(titleEn)}">
 ${o.main}
 </main>
 <footer class="ms-footer">

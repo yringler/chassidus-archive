@@ -8,10 +8,9 @@
   year, Escape clears the selection.
 -->
 <script lang="ts">
-  import { scaleLinear } from 'd3-scale';
   import { stack } from 'd3-shape';
   import { tr, ui } from '../../lib/i18n.svelte';
-  import { SELECT, Y0, Y1, yearLabel } from './model';
+  import { SELECT, Y0, Y1, lin, niceTicks, yearLabel } from './model';
 
   interface Props {
     stacks: Map<number, Map<number, number>>;
@@ -31,11 +30,7 @@
   const M = { t: 8, r: 10, b: 22, l: 36 };
   const rtl = $derived(ui.dir === 'rtl');
 
-  const x = $derived(
-    scaleLinear()
-      .domain([Y0, Y1 + 1])
-      .range(rtl ? [w - M.l, M.r] : [M.l, w - M.r]),
-  );
+  const x = $derived(rtl ? lin(Y0, Y1 + 1, w - M.l, M.r) : lin(Y0, Y1 + 1, M.l, w - M.r));
   const rows = $derived(
     [...stacks.entries()].map(([year, m]) => {
       const r: Record<string, number> = { year };
@@ -45,7 +40,8 @@
   );
   const series = $derived(stack<Record<string, number>>().keys(keys.map(String))(rows));
   const max = $derived(Math.max(1, ...rows.map((r) => keys.reduce((s, k) => s + (r[k] ?? 0), 0))));
-  const y = $derived(scaleLinear().domain([0, max]).nice(3).range([H - M.b, M.t]));
+  const yTicks = $derived(niceTicks(max, 3));
+  const y = $derived(lin(0, yTicks.at(-1)!, H - M.b, M.t));
   const gx0 = $derived(rtl ? M.r : M.l);
   const gx1 = $derived(rtl ? w - M.l : w - M.r);
   const bw = $derived(Math.abs(x(Y0 + 1) - x(Y0)));
@@ -162,7 +158,7 @@
     onkeydown={key}
     onblur={() => (cursor = null)}
   >
-    {#each y.ticks(3) as t (t)}
+    {#each yTicks as t (t)}
       <line class="grid" x1={gx0} x2={gx1} y1={y(t)} y2={y(t)} />
       <text class="tick" x={rtl ? w - 4 : 4} y={y(t) + 4} text-anchor={rtl ? 'end' : 'start'}>{t}</text>
     {/each}

@@ -6,7 +6,7 @@
  *   assets.files['boot.js'] // → '/assets/boot.3F9C1A2B.js', the one tag every page carries
  *
  * Output: `boot.<hash>.js` (the entry), chunks `c.<hash>.js` it imports on demand (filter,
- * today, search, nav, the Web Awesome drawer and their shared code), and the classic worker
+ * sections, today, search, nav, the Web Awesome drawer and their shared code), and the classic worker
  * `search.worker.<hash>.js`. File names are content-hashed, so they can be served
  * `immutable` (stack.md `_headers`). Nothing else is written.
  */
@@ -35,7 +35,7 @@ export interface ClientBuild {
 }
 
 /** The source modules, for tests: `client/<name>.ts`. */
-export const SOURCES = ['boot', 'nav', 'filter', 'search', 'search.worker', 'today', 'wa'] as const;
+export const SOURCES = ['boot', 'nav', 'filter', 'search', 'search.worker', 'today', 'wa', 'sections'] as const;
 
 export async function buildClient(opts: ClientBuildOptions): Promise<ClientBuild> {
   const pub = (opts.publicPath ?? '/assets/').replace(/\/?$/, '/');

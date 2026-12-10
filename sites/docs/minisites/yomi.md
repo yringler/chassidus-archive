@@ -38,6 +38,9 @@ One screen with today's portions, ready to play in sequence. No browsing needed.
 
 About 400 static pages **[E]**.
 
+## Page layout (owner's rule, 2026-12-10)
+A month list (`/hayom-yom/05/`, `/tanya/06/`, `/rambam/<sefer>/`) opens with the month's calendar grid (C4). A month with about one class a day (60 rows or fewer) is one ordered list: each day's first row holds a `#d-MM-DD` anchor, and the page is `data-long="ordered"` (allowed up to 4,000 px). Other months put their days into closed ten-day groups (C2), with a subhead per day. Siblings (the previous and next month) sit at the foot. `/hayom-yom/` is now `site:daily`. The day pages (`/d/<MM-DD>/`) and the calendar come from the framework's `today` and `calendar` modules. `/yomi/sefer-hamitzvos/` is a framework shelf whose rows carry no tag that could split them.
+
 ## Distinctive features
 - **Leap-year awareness.** The page picks the regular or leap Tanya cycle from the current Hebrew year; in a leap year Adar I and Adar II resolve to `cal:13-DD` and `cal:06-DD`.
 - **Language preference.** One switch (אידיש / English) chooses which Tanya and Rambam recordings the cards show; Hayom Yom and Sicha Yomi exist in Yiddish only **[V]** and say so.

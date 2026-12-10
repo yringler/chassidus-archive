@@ -7,10 +7,12 @@
  * Without `:year` in the path: the axis. With it: one page per year (the year number).
  */
 import type { RecordingDetail } from '@tlt/data/types';
-import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { outlineLevels, placeGroups } from '../outline';
 import { num } from '../../shared/format';
+import { STRINGS } from '../../shared/i18n';
 import { hebYear } from '../course/index';
-import { bool, dayHtml, group, MONTH_ORDER, monthHtml, sortInClass, yearNum, type Params } from '../util';
+import { bool, dayHtml, group, MONTH_ORDER, monthHtml, siblings, sortInClass, yearGrid, yearNum, type Params } from '../util';
 
 function byYear(rows: RecordingDetail[]): Map<number, RecordingDetail[]> {
   const m = new Map<number, RecordingDetail[]>();
@@ -53,7 +55,9 @@ const timeline: ModuleDef = {
         return `<li>${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
       });
       const undated = rows.length - [...years.values()].reduce((a, r) => a + r.length, 0);
-      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows))}${items.length ? `<ol class="ms-timeline">${items.join('')}</ol>` : ''}${undated > 0 ? `<p class="ms-note">${num(undated)} ${ctx.t('recordings')} · ${ctx.t('year')}: ${ctx.t('missing')}</p>` : ''}`;
+      // 12 or more years: the decade grid (C5); fewer: the bars.
+      const grid = years.size >= 12 && [...years.keys()].every((y) => link(y)) ? yearGrid(ctx, new Map([...years.entries()].map(([y, rs]) => [y, { n: rs.length, href: link(y) ?? `#y-${y}` }]))) : '';
+      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows))}${grid || (items.length ? `<ol class="ms-timeline">${items.join('')}</ol>` : '')}${undated > 0 ? `<p class="ms-note">${num(undated)} ${ctx.t('recordings')} · ${ctx.t('year')}: ${ctx.t('missing')}</p>` : ''}`;
     }
     const y = page.data as number;
     const yr = years.get(y) ?? [];
@@ -78,9 +82,14 @@ const timeline: ModuleDef = {
     if (!body) {
       const byM = new Map<string, RecordingDetail[]>();
       for (const r of yr) { const m = monthOf(r) ?? '—'; byM.set(m, [...(byM.get(m) ?? []), r]); }
-      body = [...MONTH_ORDER, '—'].filter((m) => byM.has(m)).map((m) => group(m === '—' ? ctx.t('other') : monthHtml(ctx, m), ctx.list(sortInClass(byM.get(m) ?? []), { toolbar: false }), { count: byM.get(m)?.length ?? 0 })).join('');
+      const ms = [...MONTH_ORDER, '—'].filter((m) => byM.has(m));
+      // Undated rows only: split them by the first level that divides them, else in ranges.
+      if (ms.length === 1 && ms[0] === '—') body = placeGroups(ctx, sortInClass(yr), outlineLevels(ctx, p, ['series', 'speaker', 'genre', 'book']));
+      else body = ms.map((m) => group(m === '—' ? ctx.t('other') : monthHtml(ctx, m), ctx.list(sortInClass(byM.get(m) ?? []), { toolbar: false }), { count: byM.get(m)?.length ?? 0 })).join('');
     }
-    return `${pageHead(ctx, yearHtml(y), ctx.statsHtml(yr))}<div data-ms-queue>${body}</div>${prevNext(ctx, nb(i - 1), nb(i + 1))}`;
+    const nav = siblings(ctx, { label: STRINGS.byYear[0], prev: nb(i - 1), next: nb(i + 1), at: [i + 1, keys.length] });
+    const bar = yr.some((r) => r.play) && yr.length > 1 ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
+    return `${pageHead(ctx, yearHtml(y), ctx.statsHtml(yr))}${nav}<div data-ms-queue>${bar}${body}</div>${nav}`;
   },
 };
 export default timeline;

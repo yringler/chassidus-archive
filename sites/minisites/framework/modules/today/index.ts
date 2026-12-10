@@ -21,7 +21,8 @@ import type { RouteConfig } from '../../../build/config';
 import { esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { occasionSids, type DayCopy } from '../../../build/derive';
 import { STRINGS } from '../../shared/i18n';
-import { calOrder, chunkGroups, dayHtml, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
+import { hours, num } from '../../shared/format';
+import { calOrder, chunkGroups, dayHtml, group, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 
 interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match' }
@@ -112,6 +113,9 @@ function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilin
   return { c, label, runs, missing };
 }
 
+/** Rows of a card's first language run shown open on a day page. */
+const OPEN_RUN = 2;
+
 function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l: string | null }>[], first: boolean): string {
   const { c, label } = pc;
   const cyc = ctx.env.cycle;
@@ -124,9 +128,18 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
     return parts.length ? [parts.map((p) => p[0]).join(' · '), parts.map((p) => p[1]).join(' · ')] : null;
   };
   let body = '';
+  // The card's first language run is shown when short (OPEN_RUN rows or fewer); the others, and a
+  // longer first run, are closed groups (C2) with their counts: the summary on top is the way in.
+  const firstL = chunks[0]?.group.l ?? null;
   for (const ch of chunks) {
     const l = ch.group.l;
-    body += l ? `<div class="ms-sub" data-l-group="${l}"><h3 class="ms-subhead">${ctx.t(l as 'he')}</h3>${ctx.list(ch.rows, { x, toolbar: false })}</div>` : ctx.list(ch.rows, { x, toolbar: false });
+    if (l && (l !== firstL || ch.rows.length > OPEN_RUN) && !ch.cont) {
+      body += `<div class="ms-sub" data-l-group="${l}">${group(ctx.t(l as 'he'), ctx.list(ch.rows, { x, toolbar: false }), { open: false, count: ch.rows.length, id: `card-${c.key}-${l}`, level: 3 })}</div>`;
+      continue;
+    }
+    // a short first run needs no language heading: its rows say their language
+    const lone = l && ch.rows.length <= OPEN_RUN && !ch.cont;
+    body += l ? `<div class="ms-sub" data-l-group="${l}">${lone ? '' : `<h3 class="ms-subhead">${ctx.t(l as 'he')}</h3>`}${ctx.list(ch.rows, { x, toolbar: false })}</div>` : ctx.list(ch.rows, { x, toolbar: false });
   }
   const missing = first ? pc.missing : [];
   if (!body && !missing.length) return '';
@@ -134,7 +147,8 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
   const color = c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? ` style="--cycle-color:${c.color}"` : '';
   const lab = label && !cont ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '';
   const miss = missing.length ? `<p class="ms-missing">${missing.join(' · ')}</p>` : '';
-  return `<section class="ms-card cycle" data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${body}${miss}</section>`;
+  const cid = cont ? '' : ` id="card-${esc(c.key)}"`;
+  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${body}${miss}</section>`;
 }
 
 interface TodayPage { sid: Sid; prepared: Prepared[]; chunks: Chunk<{ card: number; l: string | null }>[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean }
@@ -228,8 +242,21 @@ const today: ModuleDef = {
     const sub = occ ? `<span dir="auto">${ctx.b(occ.hd)}</span>` : '';
     const i = keys.indexOf(sid);
     const playAll = all.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-btn-big ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
+    // A summary on top: one line per card on this page (its count and hours), with the card's
+    // closed language groups as sub-entries, so the day reads at a glance.
+    const sumItems = prepared.map((pc, card) => {
+      const mine = chunks.filter((c) => c.group.card === card);
+      if (!mine.length || mine[0]!.cont) return '';
+      const rows = mine.flatMap((c) => c.rows);
+      const secs = rows.reduce((a, r) => a + (r.duration_s ?? 0), 0);
+      const firstL = mine[0]!.group.l;
+      const subs = mine.filter((c) => c.group.l && (c.group.l !== firstL || c.rows.length > OPEN_RUN) && !c.cont)
+        .map((c) => `<li><a href="#card-${esc(pc.c.key)}-${c.group.l}">${ctx.t(c.group.l as 'he')}</a> <span class="n">${num(c.rows.length)}</span></li>`).join('');
+      return `<li><a href="#card-${esc(pc.c.key)}">${ctx.b(pc.c.title)}</a> <span class="ms-n">${num(rows.length)}${secs ? ` · ${hours(secs)} ${ctx.t('hours')}` : ''}</span>${subs ? `<ol>${subs}</ol>` : ''}</li>`;
+    }).filter(Boolean);
+    const summary = sumItems.length >= 2 ? `<nav class="ms-secs ms-day-sum" data-sec-index aria-labelledby="day-sum-h"><h2 id="day-sum-h" class="ms-secs-h">${ctx.t('onThisPage')}</h2><ol>${sumItems.join('')}</ol></nav>` : '';
     const content = body
-      ? `${playAll}${langChips(ctx, all)}<div class="ms-cards" data-ms-filterable>${body}</div>`
+      ? `${summary}${playAll}${langChips(ctx, all)}<div class="ms-cards" data-ms-filterable>${body}</div>`
       : `<p class="ms-missing">${ctx.t('nothingToday')}</p>`;
     const streak = p['streak'] === true ? `<section class="ms-streak" data-ms-streak hidden><h2>${ctx.t('streak')}</h2><ol class="ms-streak-days" aria-hidden="true"></ol><p><span data-ms-streak-n>0</span> ${ctx.t('streakDays')}</p></section>` : '';
     return `<div data-ms-today-content data-ms-queue>${pageHead(ctx, title, sub)}${trailHtml(ctx, trail, unsplit)}${streak}${content}</div>${pagerHtml(ctx, paging)}${prevNext(ctx, nb(i - 1), nb(i + 1))}`;

@@ -14,6 +14,7 @@ import section from '../../../framework/modules/section/index';
 import type { RecordingDetail } from '@tlt/data/types';
 import { orderIn } from '../../../build/derive';
 import { seriesTitle } from '../../../framework/modules/util';
+import { num } from '../../../framework/shared/format';
 import { oneTeacher, params, seriesLabel, strList } from './lib';
 
 /** Rows grouped by class (in order of each class's first recording), parts in class order. */
@@ -47,8 +48,18 @@ const rySection: ModuleDef = {
     for (const id of new Set(rows.map((r) => r.series_id))) {
       const s = id ? ctx.model.series.get(id) : undefined;
       if (!s) continue;
-      html = html.split(`<span class="ms-group-t">${seriesTitle(ctx, s)}</span>`).join(`<span class="ms-group-t">${seriesLabel(ctx, s).html}</span>`);
+      // group() headings are `<h2|h3 class="ms-group-t"[ data-lv]>` (older: a span).
+      const from = seriesTitle(ctx, s);
+      const to = seriesLabel(ctx, s).html;
+      html = html.replace(/(<(span|h[23]) class="ms-group-t"(?: data-lv)?>)([\s\S]*?)(<\/\2>)/g, (m, open: string, _t: string, inner: string, close: string) => (inner === from ? `${open}${to}${close}` : m));
       html = html.split(`<h3 class="ms-subhead">${seriesTitle(ctx, s)}</h3>`).join(`<h3 class="ms-subhead">${seriesLabel(ctx, s).html}</h3>`);
+    }
+    // Page 1 of a paged section says why it is paged (the framework section does not).
+    const pg = (page.data as { paging?: { page: number; pages: number } }).paging;
+    if (pg && pg.pages > 1 && pg.page <= 1 && !html.includes('data-paged-why')) {
+      const n = num(rows.length);
+      const note = `<p class="ms-note" data-paged-why><span class="ui-en">${n} recordings, 200 a page: the groups run on across pages, and nothing finer than a section splits them.</span><span class="ui-he" lang="he" dir="rtl">${n} הקלטות, 200 בעמוד: הקבוצות ממשיכות מעמוד לעמוד, ואין חלוקה דקה יותר מסימן.</span></p>`;
+      html = html.replace(/<nav class="ms-pager"/, (m) => `${note}${m}`);
     }
     const gone = ctx.cache(`ry:dropped:${route.path}`, () => new Set<string>());
     if (gone.size) {

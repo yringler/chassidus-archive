@@ -290,6 +290,12 @@ export async function initNext(root: ParentNode): Promise<void> {
       const row = document.querySelector(`.ms-row[data-id="${CSS.escape(n.id)}"]`);
       if (row) {
         row.classList.add('is-next');
+        // C6: the range holding the next part opens, and the strip marks it.
+        const g = row.closest('details');
+        if (g) {
+          g.open = true;
+          if (g.id) document.querySelector(`[data-grid="parts"] a[href="#${g.id}"]`)?.setAttribute('aria-current', 'true');
+        }
         const t = row.querySelector('.ms-row-t')?.textContent;
         if (t) {
           const s = document.createElement('span');

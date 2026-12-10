@@ -2,7 +2,8 @@
  * kol-rabbeinu `site:event`: one farbrengen at /f/<yyyy>-<MM-DD>/ (kol-rabbeinu.md).
  * Its parts in order with the running time at which each starts, the total length, a "Play all"
  * that plays the parts through, course-style progress from the heard set, the other recordings
- * of that day and year, and a link to the classes on any maamar said there.
+ * of that day and year, and a link to the classes on any maamar said there. Its trail is
+ * Kol Rabbeinu › year › month (on the year page) › day.
  * No params.
  */
 import type { Bilingual } from '@tlt/data/types';
@@ -20,7 +21,14 @@ const event: ModuleDef = {
   name: 'site:event',
   pages(route, ctx) {
     if (!route.path.includes(':event')) throw new Error('site:event needs :event in the path');
-    return events(ctx).map((e) => ({ path: route.path.replace(':event', e.key), vars: { event: e.key }, title: title(ctx, e), data: e.key }));
+    // Trail: Kol Rabbeinu › 5727 › Tamuz (that year's month) › 12 Tamuz.
+    const home = { href: `${ctx.base}/`, label: ctx.b(ctx.site.name) };
+    return events(ctx).map((e) => {
+      const yh = yearHref(ctx, e.year);
+      const mm = e.cal.slice(4, 6);
+      const trail = yh ? [home, { href: yh, label: yearHtml(e.year) }, { href: `${yh}#m-${mm}`, label: dayHtml(ctx, `cal:${mm}`) }] : [home];
+      return { path: route.path.replace(':event', e.key), vars: { event: e.key }, title: title(ctx, e), data: e.key, trail, crumb: dayHtml(ctx, e.cal) };
+    });
   },
   render(page, _route, ctx) {
     const e = eventMap(ctx).get(page.data as string) as Ev;

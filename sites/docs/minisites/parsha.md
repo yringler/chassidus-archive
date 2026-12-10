@@ -31,6 +31,9 @@ Each week, one page: the maamarim of Torah Or and Likkutei Torah on the parsha, 
 
 About 65 static pages **[E]**.
 
+## Page layout (owner's rule, 2026-12-10)
+On a reading page each band (the Rebbe's voice, maamarim, sichos, short ideas, more) is a closed group `g-<part>-<band>` under the page's own index. On a single parsha, the Rebbe's band opens when it holds 10 rows or fewer. Inside the maamarim band, each ד"ה stays a closed block. A reading over 200 rows (`/chukas-balak/`) runs to page 2, and page 1 says why. On `/english/<chumash>/`, each parsha is a closed group.
+
 ## Distinctive features
 - **By length.** Chips for "under 20 minutes", "an hour", "a series": the same parsha serves a quick listen and a week of learning.
 - **Maamar groups.** Recordings that share a `piece_sid` collapse into one block with the teachers listed, so the page shows a few dozen maamarim instead of a hundred rows.

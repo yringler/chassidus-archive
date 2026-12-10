@@ -32,7 +32,7 @@ import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hours, num } from '../../shared/format';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bySeries, chunkGroups, dayHtml, hebYear, numParam, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
+import { bySeries, chunkGroups, group, partStrip, secId, TRIGGER_ROWS, dayHtml, hebYear, numParam, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
 
 interface CourseData { title: string; parts: { title: string | null; rows: RecordingDetail[] }[]; all: RecordingDetail[] }
 interface CoursePage { course: CourseData; chunks: Chunk<{ title: string | null; n: number }>[]; paging: Paging; pageIds?: string[][]; trail?: Crumb[]; unsplit?: boolean }
@@ -158,7 +158,7 @@ function coverageBar(ctx: SiteCtx, work: string, rows: RecordingDetail[]): strin
     const n = numericTail(k.sid) as number;
     return `<li class="${on ? 'on' : 'off'}" title="${n}"><span class="ms-vh">${n}${on ? '' : ' –'}</span></li>`;
   }).join('');
-  return `<figure class="ms-coverage"><figcaption>${ctx.t('coverage')}: ${ctx.subjectHtml(work)} — ${have} / ${kids.length}</figcaption><ol class="ms-ticks" style="--n:${kids.length}">${ticks}</ol></figure>`;
+  return `<figure class="ms-coverage"><figcaption>${ctx.t('coverage')}: ${ctx.subjectHtml(work)} — ${have} / ${kids.length}</figcaption><ol class="ms-ticks chips" style="--n:${kids.length}">${ticks}</ol></figure>`;
 }
 
 /** The course narrowed to `rows` (an outline's child), parts and order kept. */
@@ -199,6 +199,8 @@ const course: ModuleDef = {
         title: s.title,
         vars: s.vars,
         levels,
+        // A list over one page (200) becomes narrower pages when a level divides it (owner #13.3).
+        max: PAGE_SIZE,
         stamp: { course: d },
         leaf: (rows, at) => paginate(ctx, { path: at.path, vars: at.vars, title: at.title, data: narrow(d, rows, at.label) }, size, at.trail, at.unsplit === true),
       });
@@ -230,22 +232,57 @@ const course: ModuleDef = {
     const multi = d.parts.filter((x) => x.rows.length).length > 1;
     const cp = (route.params ?? {})['complete'];
     const complete = new Set(Array.isArray(cp) ? cp.map(String) : []);
-    const parts = chunks
-      .map((c) => {
-        const list = ctx.list(c.rows, { x: (_r, i) => partLabel(c.start + i + 1), toolbar: false, cls: 'ms-course' });
-        const sid = d.parts[c.group.n]?.rows[0]?.series_id ?? null;
-        const badge = sid && complete.has(sid) ? ` <span class="ms-badge">${ctx.t('completeCycle')}</span>` : '';
-        const h = c.group.title && multi ? `<h2>${c.group.title}${badge}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}</h2>` : '';
-        return h ? `<section class="ms-course-part">${h}${list}</section>` : list;
-      })
-      .join('');
+    const pageN = chunks.reduce((a, c) => a + c.rows.length, 0);
+    const part = (c: Chunk<{ title: string | null; n: number }>, rs: RecordingDetail[], from: number) =>
+      ctx.list(rs, { x: (_r, i) => partLabel(from + i + 1), toolbar: false, cls: 'ms-course' });
+    let strip = '';
+    let parts: string;
+    if (!multi && pageN > TRIGGER_ROWS) {
+      // C6: one ordered course, no natural headings: ranges of 20 parts as closed groups.
+      const rows = chunks.flatMap((c) => c.rows.map((r, i) => ({ r, at: c.start + i, c })));
+      const first = rows[0]?.at ?? 0;
+      const ps = partStrip(ctx, rows.length, 20);
+      strip = ps.strip.replace(/#p-(\d+)">(\d+)–(\d+)</g, (_m, a: string) => {
+        const f = first + Number(a);
+        const t = Math.min(first + rows.length, f + 19);
+        return `#p-${f}">${num(f)}–${num(t)}<`;
+      });
+      const ttl = (r: RecordingDetail) => `<span dir="auto">${esc((r.title.trim() || r.id).slice(0, 48))}</span>`;
+      parts = ps.ranges.map((g) => {
+        const rs = rows.slice(g.from - 1, g.to);
+        const a = rs[0] as (typeof rows)[number];
+        const z = rs[rs.length - 1] as (typeof rows)[number];
+        const label = `<span class="ui-en">Parts ${num(a.at + 1)}–${num(z.at + 1)}</span><span class="ui-he" lang="he" dir="rtl">חלקים ${num(a.at + 1)}–${num(z.at + 1)}</span> <span class="ms-q">${ttl(a.r)}${rs.length > 1 ? ` … ${ttl(z.r)}` : ''}</span>`;
+        return group(label, part(a.c, rs.map((x) => x.r), a.at), { id: `p-${a.at + 1}`, count: rs.length });
+      }).join('');
+    } else {
+      parts = chunks
+        .map((c) => {
+          // A long part: its rows in closed ranges of 20 (nested groups), else one list.
+          const list = c.rows.length > TRIGGER_ROWS
+            ? Array.from({ length: Math.ceil(c.rows.length / 20) }, (_, k) => {
+              const rs = c.rows.slice(k * 20, k * 20 + 20);
+              const f = c.start + k * 20 + 1;
+              const lab = `<span class="ui-en">Parts ${num(f)}–${num(f + rs.length - 1)}</span><span class="ui-he" lang="he" dir="rtl">חלקים ${num(f)}–${num(f + rs.length - 1)}</span>`;
+              return group(lab, part(c, rs, f - 1), { id: `p-${c.group.n + 1}-${f}`, count: rs.length, open: false, level: 3 });
+            }).join('')
+            : part(c, c.rows, c.start);
+          const sid = d.parts[c.group.n]?.rows[0]?.series_id ?? null;
+          const badge = sid && complete.has(sid) ? ` <span class="ms-badge">${ctx.t('completeCycle')}</span>` : '';
+          if (!(c.group.title && multi)) return list;
+          // Natural headings (series, sections): groups the build closes when the page is long.
+          const cont = c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
+          return group(`${c.group.title}${badge}${cont}`, list, { count: c.rows.length, id: secId('g-', `${c.group.n + 1}${c.cont ? `-${c.start}` : ''}`), cls: 'ms-course-part' });
+        })
+        .join('');
+    }
     const playAll = d.all.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
     const pager = pagerHtml(ctx, paging);
     const sp = page.vars['speaker'];
     const mt = sp && str(route.params ?? {}, 'by') === 'speaker' && (route.params ?? {})['my_teacher'] === true
       ? `<p><button type="button" class="ms-btn ms-myteacher" data-ms-myteacher="${esc(sp)}" aria-pressed="false">${ctx.t('myTeacherSet')}</button></p>`
       : '';
-    return `${pageHead(ctx, d.title, ctx.statsHtml(d.all))}${trailHtml(ctx, trail ?? [], unsplit === true)}${mt}${cov ? coverageBar(ctx, cov, d.all) : ''}<div data-ms-queue data-ms-course${marks}>${progress}${next}${playAll}${parts}</div>${pager}`;
+    return `${pageHead(ctx, d.title, ctx.statsHtml(d.all))}${trailHtml(ctx, trail ?? [], unsplit === true)}${mt}${cov ? coverageBar(ctx, cov, d.all) : ''}${strip}<div data-ms-queue data-ms-course${marks}>${progress}${next}${playAll}${parts}</div>${pager}`;
   },
 };
 export default course;

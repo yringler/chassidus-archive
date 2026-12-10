@@ -140,3 +140,4 @@ main h2 { font-size: var(--wa-font-size-xl); margin-block: var(--wa-space-xl) va
 /* Rows: the current recording in the coral tint. */
 .ms-row.is-current { background: var(--ms-coral-tint); box-shadow: inset 4px 0 0 var(--ms-accent); }
 ms-player::part(play) { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
+.gl-first { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); margin-inline-start: 0.5em; }

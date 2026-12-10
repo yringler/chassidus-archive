@@ -177,7 +177,7 @@ main[data-module="site:occasion"] .mo-hero-name { display: none; }
 .mo-month-head h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); margin: 0; }
 .mo-grid { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .mo-grid .mo-wd { text-align: center; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); padding-block: 0.2em; }
-.mo-cell > a, .mo-cell > span { display: flex; flex-direction: column; gap: 0.1em; min-block-size: 5.5rem; block-size: 100%; box-sizing: border-box; padding: 0.35em 0.45em; border-radius: 0.8rem; text-decoration: none; color: inherit; background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); overflow: hidden; }
+.mo-cell > a, .mo-cell > span { display: flex; flex-direction: column; gap: 0.1em; min-block-size: 4.2rem; block-size: 100%; box-sizing: border-box; padding: 0.35em 0.45em; border-radius: 0.8rem; text-decoration: none; color: inherit; background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); overflow: hidden; }
 .mo-cell.has > a { background: var(--wa-color-brand-fill-quiet); border-color: var(--wa-color-brand-border-normal); }
 .mo-cell.page > a { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); border-color: transparent; }
 .mo-cell.page .mo-cell-g, .mo-cell.page .mo-cell-n { color: inherit; opacity: 0.85; }
@@ -185,7 +185,7 @@ main[data-module="site:occasion"] .mo-hero-name { display: none; }
 .mo-cell-d { display: flex; justify-content: space-between; align-items: baseline; gap: 0.3em; }
 .mo-cell-h { font-family: var(--wa-font-family-heading); font-size: 1.35rem; line-height: 1; }
 .mo-cell-g { font-size: var(--wa-font-size-2xs); color: var(--wa-color-text-quiet); }
-.mo-cell-names { font-size: var(--wa-font-size-2xs); line-height: 1.25; }
+.mo-cell-names { font-size: var(--wa-font-size-2xs); line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .mo-cell-n { font-size: var(--wa-font-size-2xs); color: var(--wa-color-text-quiet); margin-block-start: auto; }
 @media (max-width: 40rem) {
   .mo-grid { gap: 2px; }
@@ -223,3 +223,12 @@ main[data-module="site:occasion"] .mo-hero-name { display: none; }
 /* Calm links in lists and headings: no underline until hover. */
 .mo-index a, .mo-then a, .mo-hero-name a, .mo-contents a, .mo-year a, .mo-eyebrow a, .mo-monthnav a, .mo-months a { text-decoration: none; }
 .mo-index a:hover, .mo-then a:hover, .mo-hero-name a:hover, .mo-contents a:hover, .mo-eyebrow a:hover { text-decoration: underline; }
+
+/* Maamar tables (sefer pages): the ד"ה on one line where it fits, teachers in a smaller face. */
+.mo-occ .ms-pieces th[scope="row"] { min-inline-size: 15rem; }
+.mo-occ .ms-pieces .ms-who-t { font-size: var(--wa-font-size-s); }
+.mo-occ .ms-pieces { line-height: 1.35; }
+.mo-occ .ms-pieces td, .mo-occ .ms-pieces th { padding-block: 0.25em; }
+.mo-occ .ms-sibs { margin-block: var(--wa-space-s); }
+.mo-occ .ms-sec-out { margin-block: var(--wa-space-xs); }
+.mo-all-h { margin-block: var(--wa-space-l) var(--wa-space-s); }

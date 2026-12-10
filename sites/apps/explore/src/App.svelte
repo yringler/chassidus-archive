@@ -17,6 +17,9 @@
   import PlayerBar from './shell/PlayerBar.svelte';
   import QueueDrawer from './shell/QueueDrawer.svelte';
   import { NAV, VIEW_TITLE } from './shell/nav';
+  import { place } from './lib/place.svelte';
+  import Crumbs from './shell/Crumbs.svelte';
+  import SectionIndex from './shell/SectionIndex.svelte';
 
   let mod = $state.raw<ViewModule | null>(null);
   let modView = $state<ViewName | null>(null);
@@ -153,6 +156,10 @@
   {:else if loadError}
     <p role="alert"><T en="This view could not be loaded." he="לא ניתן לטעון תצוגה זו." /></p>
   {:else if View && route}
+    {#if place.now}
+      <Crumbs p={place.now} />
+      {#if (place.now.sections?.length ?? 0) > 8}<SectionIndex sections={place.now.sections!} />{/if}
+    {/if}
     <View {route} />
   {:else}
     <p class="xp-wait" aria-busy="true"><T en="Loading…" he="טוען…" /></p>

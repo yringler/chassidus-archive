@@ -45,6 +45,7 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 | `featured`, `rotate` | index-page card options |
 | `occasion_min`, `today` | occasion threshold and the `/today` rule for the Worker |
 | `progress` | `{"work": sid}`: a thin line under the header, the share of the work's sections the visitor has heard |
+| `parents` | `{"/f/": "/calendar/"}`: URL folders that are not pages and where they lead; the build writes a redirect stub at each (others get a stub to their nearest ancestor page) |
 | `local_date` | `true`: before first paint, `<html data-month="MM" data-cal="MM-DD">` from the visitor's Hebrew date (data numbering, Adar I = 13; 18:00 rollover), for theme.css rules like `html[data-month="03"]` |
 
 ## Select DSL

@@ -81,3 +81,6 @@ Concept item 1 with `hm_path` and `order` (albums exist only as HM categories), 
 - An album page lists its tracks in the order of their leading numbers.
 - No track appears twice in "all" (after the duplicate check above).
 - Rows without a speaker show the album name.
+
+## Layout (2026-12-10)
+- Track lists by kind: one closed group per album. Albums over 40 tracks: runs of 20. Home: each collection a closed group. Lists over 12 tracks use compact rows.

@@ -9,6 +9,7 @@ import type { Subject, SubjectIndex } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
 import { grid, type Paged, renderSubject, section, siblingNav, subjectRoutes, subjectsWithPages } from './a2/list';
+import { yearGrid } from './a2/secs';
 
 type Data = Paged<SubjectIndex> | null;
 
@@ -16,29 +17,16 @@ const years = (model: Model): Subject[] =>
   subjectsWithPages(model, ['year']).sort((a, b) => Number(a.sid.slice(5)) - Number(b.sid.slice(5)));
 
 function index(model: Model, ctx: Ctx, path: string): string {
-  const decades = new Map<number, Subject[]>();
-  for (const y of years(model)) {
-    const d = Math.floor(Number(y.sid.slice(5)) / 10) * 10;
-    let l = decades.get(d);
-    if (!l) decades.set(d, (l = []));
-    l.push(y);
-  }
+  const cells = new Map<number, { n: number; href: string; text: string }>();
+  for (const y of years(model)) cells.set(Number(y.sid.slice(5)), { n: y.canonical, href: y.path, text: ctx.pick(y.label_he, y.label_en) });
   const main =
     `<h1>${ctx.ui('Years of the text', 'שנות הטקסט')}</h1>` +
     `<p class="intro">${ctx.ui(
       'The year a maamar or sicha was said or written, not the year a class on it was given: no source records that.',
       'השנה שבה נאמר או נכתב המאמר או השיחה, לא השנה שבה ניתן השיעור: אף מקור אינו מתעד זאת.',
     )}</p>` +
-    [...decades]
-      .map(
-        ([d, ys]) =>
-          `<section><h2>${ctx.ui(`${d}s`, `שנות ה־${d}`)} <span class="count">${ctx.count(ys.reduce((n, y) => n + y.canonical, 0))}</span></h2>${grid(
-            ctx,
-            ys,
-            (y) => ctx.pick(y.label_he, y.label_en),
-          )}</section>`,
-      )
-      .join('');
+    // Decades as rows of ten years (C5); a year opens its page.
+    yearGrid(ctx, cells, { label: 'Years' });
   return ctx.layout({
     title: 'Years of the text',
     path,
@@ -61,7 +49,7 @@ function yearPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): st
     .filter((p) => p.recordings > 0)
     .sort((a, b) => b.canonical - a.canonical || a.i - b.i);
   return renderSubject(model, ctx, route, {
-    nav: siblingNav(ctx, all[k - 1], all[k + 1]),
+    nav: siblingNav(ctx, all[k - 1], all[k + 1], { label: 'Years', at: [k + 1, all.length] }),
     top: section(
       ctx.ui('Maamarim and sichos of this year', 'מאמרים ושיחות משנה זו'),
       // Every one (the largest year has fewer than 60), most recordings first.

@@ -73,6 +73,12 @@ export function pieces(ctx: SiteCtx): Map<Sid, PieceInfo> {
     const by = new Map<Sid, RecordingDetail[]>();
     for (const r of ctx.rows) {
       if (!r.piece_sid) continue;
+      // Pieces that are not maamarim (data `kind` label / category / sicha; rows flagged
+      // `piece_not_maamar`) get no maamar page: e.g. d91b762aec, a 204-class course filed under one
+      // label. Their recordings stay on their sefer's section pages.
+      if (r.flags.includes('piece_not_maamar')) continue;
+      const kind = ctx.model.pieces.get(r.piece_sid)?.kind;
+      if (kind && kind !== 'maamar') continue;
       const l = by.get(r.piece_sid) ?? [];
       l.push(r);
       by.set(r.piece_sid, l);
@@ -187,6 +193,24 @@ export function legend(ctx: SiteCtx): string {
   return `<p class="cat-legend"><span class="cat-n"><span class="ms-n">n</span></span> ${ctx.t('recordings')} <span class="cat-n"><span class="cat-sp">n</span></span> ${ctx.t('speakers')} <span class="cat-src">◉</span> ${bi(S.rebbeRec[0], S.rebbeRec[1])}</p>`;
 }
 
+/**
+ * A "maamar" that is really one teacher's whole course filed under one name (the source's
+ * category label, e.g. "ר' יואל כהן - Series #1" on Derech Mitzvosecha): more than 40 classes,
+ * one speaker, and a label that names him or a numbered series. Its page lists the classes by
+ * the section they are on instead of as parts of one maamar (DESIGN §5; the data side is fixed
+ * in packages/data, after which no piece matches).
+ */
+export function courseLike(ctx: SiteCtx, p: PieceInfo): boolean {
+  return ctx.cache(`maamarim:courselike:${p.sid}`, () => {
+    if (p.rows.length <= 40) return false;
+    const sp = new Set(p.rows.map((r) => r.speaker_id));
+    if (sp.size !== 1) return false;
+    const id = [...sp][0];
+    const name = id !== null && id !== undefined ? ctx.model.speakers.get(id)?.name_he?.trim() : undefined;
+    return /Series\s*#\s*\d/i.test(p.label) || (!!name && p.label.includes(name));
+  });
+}
+
 /** Strings of this site, [en, he]. */
 export const S = {
   maamarim: ['maamarim', 'מאמרים'],
@@ -232,6 +256,22 @@ export const S = {
   noClasses: ['No class on this maamar yet: only the Rebbe’s recording.', 'אין עדיין שיעור על מאמר זה: רק הקלטת הרבי.'],
   noneWeek: ['No maamar in the archive is tied to this yet.', 'אין עדיין מאמר בארכיון הקשור לזה.'],
   tabsLabel: ['Teacher', 'מגיד שיעור'],
+  partsRun: ['Parts', 'חלקים'],
+  classes: ['Classes', 'שיעורים'],
+  teacher1: ['teacher', 'מגיד שיעור'],
+  bySection: ['Classes, by section', 'שיעורים, לפי סימן'],
+  courseNote: [
+    'Not one maamar: the source files a whole course by {a} under this name. Its {n} classes are listed by the section they are on ({m}).',
+    'אינו מאמר אחד: המקור מתייק קורס שלם של {a} תחת שם זה. {n} השיעורים מסודרים לפי הסימן שהם עוסקים בו ({m}).',
+  ],
+  rebbePaged: [
+    'The years are split over pages to keep each page light; the year axis above links every year on either page.',
+    'השנים מחולקות לעמודים כדי שכל עמוד יהיה קל; ציר השנים שלמעלה מקשר לכל שנה בשני העמודים.',
+  ],
+  pagedWhy: [
+    'The {n} classes are on {m} pages, split between groups; the index lists every group on both.',
+    '{n} השיעורים מחולקים ל־{m} עמודים בין הקבוצות; המפתח מראה את כל הקבוצות בשניהם.',
+  ],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export function s(k: keyof typeof S): string {

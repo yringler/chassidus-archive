@@ -19,6 +19,7 @@
   import Icon from '../../lib/Icon.svelte';
   import { getFacts, getLook, NONE, readRange, yearLabel, yearStacks } from '../speaker/model';
   import YearChart from '../speaker/YearChart.svelte';
+  import { place } from '../../lib/place.svelte';
 
   let { route }: ViewProps = $props();
 
@@ -89,21 +90,59 @@
   const pieces = $derived.by(() => {
     if (year === null || !data.pieces || !data.index || !look) return null;
     const x = data.index;
-    const out: { p: Piece; s: Subject | undefined; date: Subject | null; rebbe: number }[] = [];
+    const out: { p: Piece; s: Subject | undefined; date: Subject | null; rebbe: number; book: Subject | null }[] = [];
     for (const p of data.pieces) {
       if (p.year !== year || !p.r.length || (p.kind && p.kind !== 'maamar' && p.kind !== 'sicha')) continue;
       const owner = p.owner ? data.subjectBySid(p.owner) : undefined;
       const rebbe = owner ? look.rebbeOf[owner.i]! : NONE;
       if (hide.has(slugOf(rebbe))) continue;
       let date: Subject | null = null;
+      let book: Subject | null = null;
       for (const o of p.r)
         for (const i of x.f[o] ?? []) {
           const s = look.subjects[i]!;
           if (s.facet === 'calendar' && /^\d\d-\d\d$/.test(s.slug) && (!date || s.slug < date.slug)) date = s;
+          if (s.facet === 'parsha' && !book) book = s.parent != null ? look.subjects[s.parent]! : s;
         }
-      out.push({ p, s: data.subject(p.i), date, rebbe });
+      out.push({ p, s: data.subject(p.i), date, rebbe, book });
     }
     return out.sort((a, b) => (a.date && b.date ? a.date.slug.localeCompare(b.date.slug) : a.date ? -1 : b.date ? 1 : 0) || labelOf(a.s).localeCompare(labelOf(b.s), 'he'));
+  });
+
+  /** The pieces in groups: dated ones by month, the rest by the chumash of their parsha, then "Other". */
+  const groups = $derived.by(() => {
+    if (!pieces) return [];
+    const m = new Map<string, { id: string; label: string; list: NonNullable<typeof pieces> }>();
+    for (const it of pieces) {
+      const mo = it.date ? data.subjectBySid(`cal:${it.date.slug.slice(0, 2)}`) : undefined;
+      const [id, label] = it.date ? [`m-${it.date.slug.slice(0, 2)}`, labelOf(mo) || it.date.slug.slice(0, 2)] : it.book ? [`b-${it.book.slug}`, labelOf(it.book)] : ['other', tr('Other', 'אחר')];
+      let g = m.get(id);
+      if (!g) m.set(id, (g = { id, label, list: [] }));
+      g.list.push(it);
+    }
+    const gs = [...m.values()];
+    return gs.filter((g) => g.id !== 'other').concat(gs.filter((g) => g.id === 'other'));
+  });
+  const shut = $derived((pieces?.length ?? 0) > 15 && groups.length > 1);
+
+  // Breadcrumb: Timeline › 5670s › 5679, with the years on either side written out.
+  $effect(() => {
+    if (year === null) {
+      if (range.from !== null) place.set({ trail: [{ href: '/timeline', label: tr('Timeline', 'ציר זמן') }], current: `${yearLabel(range.from, ui.lang)}–${yearLabel(range.to!, ui.lang)}` });
+      return;
+    }
+    const d = year - (year % 10);
+    const y = (n: number) => ({ href: yearHref(n), label: yearLabel(n, ui.lang) });
+    place.set({
+      trail: [
+        { href: '/timeline', label: tr('Timeline', 'ציר זמן') },
+        { href: href('/timeline', { from: d, to: d + 9 }), label: ui.lang === 'he' ? `${yearLabel(d, 'he')}–${yearLabel(d + 9, 'he')}` : `${d}s` },
+      ],
+      current: yearLabel(year, ui.lang),
+      prev: y(year - 1),
+      next: y(year + 1),
+      sibs: tr('Years', 'שנים'),
+    });
   });
 </script>
 
@@ -154,8 +193,6 @@
         {formatCount(totalOf(year), ui.lang)} <T en="recordings teach a text of this year." he="הקלטות מלמדות טקסט משנה זו." />
         <a href={href('/timeline', keep())}><T en="Clear" he="נקה" /></a>
         {#if browse}· <a href={browse}><T en="Open in Browse" he="פתח בעיון" /></a>{/if}
-        · <a href={yearHref(year - 1)} aria-label={tr('Previous year', 'השנה הקודמת')}>{ui.lang === 'he' ? '→' : '←'}</a>
-        <a href={yearHref(year + 1)} aria-label={tr('Next year', 'השנה הבאה')}>{ui.lang === 'he' ? '←' : '→'}</a>
       </p>
       {#if pieces === null}
         <p class="quiet"><T en="Loading pieces…" he="טוען מאמרים…" /></p>
@@ -163,17 +200,24 @@
         <p class="quiet"><T en="No named pieces of this year have recordings." he="אין מאמרים בשם משנה זו עם הקלטות." /></p>
       {:else}
         <h3><T en="Pieces of this year" he="מאמרים ושיחות משנה זו" /> ({pieces.length})</h3>
-        <ul class="pieces">
-          {#each pieces as it (it.p.sid)}
-            <li>
-              <span class="sw" style:background={color(it.rebbe)}></span>
-              <span class="date">{it.date ? labelOf(it.date) : ''}</span>
-              <a class="pl" dir="auto" href="/voices/{it.s?.slug ?? ''}">{labelOf(it.s) || it.p.label_he}</a>
-              <span class="quiet small">{it.p.r.length} <T en="rec." he="הקל׳" /> · {it.p.speakers.length} {#if it.p.speakers.length === 1}<T en="speaker" he="מגיד" />{:else}<T en="speakers" he="מגידים" />{/if}</span>
-              <button class="play" onclick={() => player.play(it.p.r[0]!)} aria-label={tr('Play the first recording', 'נגן את ההקלטה הראשונה')}><Icon name="play" /></button>
-            </li>
-          {/each}
-        </ul>
+        <div class="gs">
+        {#each groups as g (g.id)}
+          <details data-sec id={g.id} open={!shut}>
+            <summary><h4 dir="auto">{g.label}</h4> <span class="quiet small">{formatCount(g.list.length, ui.lang)}</span></summary>
+            <ul class="pieces">
+              {#each g.list as it (it.p.sid)}
+                <li>
+                  <span class="sw" style:background={color(it.rebbe)}></span>
+                  <span class="date">{it.date ? labelOf(it.date) : ''}</span>
+                  <a class="pl" dir="auto" href="/voices/{it.s?.slug ?? ''}">{labelOf(it.s) || it.p.label_he}</a>
+                  <span class="quiet small">{it.p.r.length} <T en="rec." he="הקל׳" /> · {it.p.speakers.length} {#if it.p.speakers.length === 1}<T en="speaker" he="מגיד" />{:else}<T en="speakers" he="מגידים" />{/if}</span>
+                  <button class="play" onclick={() => player.play(it.p.r[0]!)} aria-label={tr('Play the first recording', 'נגן את ההקלטה הראשונה')}><Icon name="play" /></button>
+                </li>
+              {/each}
+            </ul>
+          </details>
+        {/each}
+        </div>
         <p class="quiet small"><T en="Dates are the day a piece is tied to in the catalog (when it was said, or its occasion)." he="התאריכים הם היום שאליו המאמר משויך בקטלוג (מתי נאמר, או המועד שלו)." /></p>
       {/if}
     </section>
@@ -202,6 +246,27 @@
   }
   .small {
     font-size: var(--wa-font-size-s);
+  }
+  .gs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+  }
+  details {
+    margin: 0;
+  }
+  details[open] {
+    grid-column: 1 / -1;
+  }
+  summary {
+    justify-content: start;
+    gap: var(--wa-space-s);
+    padding: var(--wa-space-xs) var(--wa-space-s);
+  }
+  summary h4 {
+    margin: 0;
+    font-size: var(--wa-font-size-m);
   }
   .legend {
     display: flex;

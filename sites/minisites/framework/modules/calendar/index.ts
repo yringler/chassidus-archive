@@ -5,14 +5,15 @@
  *   cards?: [{ key, title, where?, color? }]   (as in `today`; a dot when the card has rows that day;
  *                                               at most 8 cards)
  *   role?: "any" (default) | "occasion" | "delivered"
- * With `:month` in the path (MM, 13 = Adar I) one page per month, else all months on one page.
+ * With `:month` in the path (MM, 13 = Adar I) one page per month (a grid with a dot per card), else
+ * all months on one page as the year grid (yearCalGrid: a line a month, no card dots).
  * A day links to the `today` route with params.by = "day" (or no by) when the site has one.
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { emittedKeys } from '../today/index';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../shared/format';
-import { MONTH_ORDER, monthHtml, str, type Params } from '../util';
+import { MONTH_ORDER, monthHtml, str, yearCalGrid, type Params } from '../util';
 
 interface Card { key: string; title: Bilingual; where?: unknown; color?: string }
 
@@ -70,7 +71,24 @@ const calendar: ModuleDef = {
     const cards = (Array.isArray(p['cards']) ? p['cards'] : []) as Card[];
     if (cards.length > 8) throw new Error('module calendar: at most 8 cards');
     const cardRows = cards.map((c) => ctx.filter(rows, c.where));
-    const ms = page.data ? [page.data as string] : months(ctx, counts);
+    if (!page.data) {
+      // All months on one page: the year grid (C4, one line a month), each day linking to its page.
+      const days = new Map<string, { n: number; href: string }>();
+      const tr = ctx.routes.find((r) => r.module === 'today' && r.path.includes(':cal'));
+      for (const mm of months(ctx, counts))
+        for (let d = 1; d <= 30; d++) {
+          const key = `${mm}-${String(d).padStart(2, '0')}`;
+          const sid = `cal:${key}`;
+          const n = counts.get(sid)?.length ?? 0;
+          const href = ctx.href('today', (q) => (str(q, 'by') ?? 'day') === 'day', { cal: key });
+          const emitted = tr ? emittedKeys(ctx, tr.path).includes(sid) : n > 0;
+          if (href && emitted && n > 0) days.set(key, { n, href });
+        }
+      const monthPage = ctx.routes.some((r) => r.module === 'calendar' && r.path.includes(':month'));
+      const mh = monthPage ? (mm: string) => ctx.href('calendar', () => true, { month: mm }) ?? '' : undefined;
+      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows))}<div class="ms-calendar">${yearCalGrid(ctx, days, mh)}</div>`;
+    }
+    const ms = [page.data as string];
     const legend = cards.length ? `<ul class="ms-legend">${cards.map((c, i) => `<li><i class="ms-dot d${i + 1}" aria-hidden="true"></i>${ctx.b(c.title)}</li>`).join('')}</ul>` : '';
     const colors = cards.map((c, i) => `--dot${i + 1}:${c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : 'var(--wa-color-brand-fill-loud)'}`).join(';');
     const nav = page.data

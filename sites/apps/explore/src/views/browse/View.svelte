@@ -22,6 +22,7 @@
   import Icon from '../../lib/Icon.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
   import Rail from './Rail.svelte';
+  import { place } from '../../lib/place.svelte';
   import { DURS, LANGS, SRCS, RAIL, fullFilter, isOpen, keyOf, readLocal, tokenOf, yearList, type Grouping, type OpenState } from './model';
 
   let { route }: ViewProps = $props();
@@ -231,6 +232,20 @@
     return out;
   });
 
+  /** The group headings with their place in the list: the "Jump to group" menu and the sticky heading. */
+  const heads = $derived(grouped ? grouped.flatMap((it, at) => (typeof it === 'number' ? [] : [{ ...it, at }])) : []);
+  const jump = (at: number) => window.scrollTo({ top: top + at * H });
+
+  // Breadcrumb: Browse, and under one work its parents (each opens Browse on that work).
+  $effect(() => {
+    const w = bs.filter.work;
+    const s = w?.length === 1 ? data.subject(Number(w[0])) : undefined;
+    const up = [];
+    for (let p = s?.parent; p != null && data.subjects; p = data.subjects[p]!.parent) up.unshift(data.subjects[p]!);
+    if (!s) place.set({ trail: [], current: tr('Browse', 'עיון') });
+    else place.set({ trail: [{ href: '/browse', label: tr('Browse', 'עיון') }, ...up.map((u) => ({ href: `/browse?${u.facet}=${u.slug}`, label: labelOf(u) }))], current: labelOf(s) });
+  });
+
   const H = 60;
   let listEl = $state<HTMLElement | null>(null);
   let top = $state(0);
@@ -396,6 +411,26 @@
         {/if}
       </div>
 
+      {#if heads.length > 1}
+        {@const cur = heads.findLast((h) => h.at * H <= scrollY - top) ?? null}
+        <div class="bx-jump">
+          <label class="bx-ctl">
+            <span><T en="Jump to group" he="קפיצה לקבוצה" /></span>
+            <select onchange={(e) => jump(Number((e.currentTarget as HTMLSelectElement).value))} data-testid="browse-jump">
+              {#each heads as h (h.at)}<option value={h.at} selected={cur?.at === h.at}>{h.h} ({formatCount(h.n, ui.lang)})</option>{/each}
+            </select>
+          </label>
+          {#if cur}<span class="bx-q2" dir="auto">{cur.h} · {formatCount(cur.n, ui.lang)}</span>{/if}
+        </div>
+      {:else if !shown.local.group && res && res.total > 400}
+        <p class="bx-q2 bx-hint">
+          {tr(`${formatCount(res.total, 'en')} recordings. Group them by`, `${formatCount(res.total, 'he')} הקלטות. קבצו לפי`)}
+          <button class="bx-link" onclick={() => router.updateQuery({ group: 'speaker' }, { replace: false })}>{tr('speaker', 'מגיד שיעור')}</button> ·
+          <button class="bx-link" onclick={() => router.updateQuery({ group: 'work' }, { replace: false })}>{tr('work', 'ספר')}</button> ·
+          <button class="bx-link" onclick={() => router.updateQuery({ group: 'series' }, { replace: false })}>{tr('series', 'סדרה')}</button>
+        </p>
+      {/if}
+
       <div class="bx-list" bind:this={listEl} style:height={`${length * H}px`} data-testid="browse-rows">
         {#each visible as { it, at } (typeof it === 'number' ? it : 'h' + at)}
           <div class="bx-it" style:top={`${at * H}px`}>
@@ -535,6 +570,20 @@
   }
   .bx-rail-head {
     display: none;
+  }
+  .bx-jump {
+    position: sticky;
+    inset-block-start: 4.5rem;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wa-space-s);
+    padding: var(--wa-space-2xs) 0;
+    background: var(--wa-color-surface-default);
+  }
+  .bx-hint {
+    margin: 0 0 var(--wa-space-s);
   }
   .bx-bar {
     display: flex;

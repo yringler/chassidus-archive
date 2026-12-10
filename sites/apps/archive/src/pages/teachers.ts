@@ -9,6 +9,7 @@ import { definePage, type Ctx, type Model, type Route } from '../build/contract'
 import { S, SRC_NAMES } from '../build/strings';
 import { lede, nRecordings, type Paged, pagedRoutes, seriesRows } from './a2/list';
 import { renderSeries, seriesPages } from './series';
+import { expandAll, type Sec, sectionIndex, secs } from './a2/secs';
 
 type Teacher = 'gurari' | 'baras';
 type Data = Paged<string> | Teacher;
@@ -35,6 +36,30 @@ function parts(ctx: Ctx, s: Series): string {
   return out.join(' · ');
 }
 
+/** The teacher's collections as closed groups (C2), an index over 8. */
+function collections(ctx: Ctx, model: Model, groups: [string, Series[]][]): string {
+  const secsL: Sec[] = groups.map(([c, ss], k) => ({
+    id: `g-c${k + 1}`,
+    label: c ? ctx.text(c) : ctx.ui('Other folders', 'תיקיות נוספות'),
+    n: ss.length,
+    meta: ctx.ui(`${ss.length} folders`, `${ss.length} תיקיות`),
+    body:
+      `<ul>` +
+      ss
+        .map((s) => {
+          const p = parts(ctx, s);
+          return `<li>${ctx.link(s)} <span class="count">${ctx.count(seriesRows(model, s).length)}${p ? ` · ${p}` : ''}</span></li>`;
+        })
+        .join('') +
+      `</ul>`,
+  }));
+  const closed = groups.reduce((n, [, ss]) => n + ss.length, 0) > 30;
+  return (
+    (secsL.length > 8 ? sectionIndex(ctx, secsL.map((g) => ({ href: `#${g.id}`, label: g.label, n: g.n })), { all: closed }) : closed ? expandAll(ctx) : '') +
+    `<div class="groups">${secs(ctx, secsL, { closed, level: 2 })}</div>`
+  );
+}
+
 function teacherPage(model: Model, ctx: Ctx, path: string, t: Teacher): string {
   const list = folders(model, t);
   const groups = new Map<string, Series[]>();
@@ -51,19 +76,7 @@ function teacherPage(model: Model, ctx: Ctx, path: string, t: Teacher): string {
     `<h1>${ctx.ui(...name)}</h1>` +
     lede(ctx, [sp ? ctx.link(sp) : '', ctx.ui(`${list.length} folders`, `${list.length} תיקיות`), nRecordings(ctx, total)]) +
     `<p>${ctx.ui('The folders as the teacher arranged them. Each file is also an ordinary recording page, filed under its sefer and subjects.', 'התיקיות כפי שסידר אותן מגיד השיעור. כל קובץ הוא גם דף הקלטה רגיל, המתויק לפי ספר ונושא.')}</p>` +
-    [...groups]
-      .map(
-        ([c, ss]) =>
-          `<section><h2>${c ? ctx.text(c) : ctx.ui('Other folders', 'תיקיות נוספות')}</h2><ul>` +
-          ss
-            .map((s) => {
-              const p = parts(ctx, s);
-              return `<li>${ctx.link(s)} <span class="count">${ctx.count(seriesRows(model, s).length)}${p ? ` · ${p}` : ''}</span></li>`;
-            })
-            .join('') +
-          `</ul></section>`,
-      )
-      .join('');
+    collections(ctx, model, [...groups]);
   return ctx.layout({
     title: name[0],
     path,

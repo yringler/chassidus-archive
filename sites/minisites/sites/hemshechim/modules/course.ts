@@ -7,7 +7,7 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
-import { chunkGroups, need, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, need, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, group, secId, sections as secList, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { hours, num } from '../../../framework/shared/format';
 import { courseTitle, hoursHtml, MIN_COURSE, OTHER_KEY, placed, whenHtml } from './order';
 
@@ -16,6 +16,23 @@ interface Data { id: string; chunks: Chunk<number>[]; paging: Paging }
 function plain(html: string, lang: 'en' | 'he'): string {
   const drop = lang === 'en' ? /<span class="ui-he"[^>]*>.*?<\/span>/g : /<span class="ui-en"[^>]*>.*?<\/span>/g;
   return html.replace(drop, '').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+}
+
+/** More than 12 groups: runs of consecutive groups (about 8 each) under "first – last" headings, the groups nested inside. */
+function bucketed(secs: Sec[], pre: string): Sec[] {
+  if (secs.length <= 12) return secs;
+  const k = Math.ceil(secs.length / 8);
+  const size = Math.ceil(secs.length / k);
+  const strip = (h: string) => h.replace(/ <span class="ms-cont">.*?<\/span>/, '');
+  const out: Sec[] = [];
+  for (let i = 0; i < secs.length; i += size) {
+    const run = secs.slice(i, i + size);
+    const a = run[0] as Sec;
+    const b = run[run.length - 1] as Sec;
+    const body = run.map((x) => group(x.label, `${x.links ?? ''}${x.body ?? ''}`, { id: x.id, count: x.count, hours: x.hours, level: 3, open: false })).join('');
+    out.push({ id: `${pre}${i / size + 1}`, label: run.length > 1 ? `${strip(a.label)} – ${strip(b.label)}` : a.label, count: run.reduce((n, x) => n + x.count, 0), hours: a.hours !== undefined ? run.reduce((n, x) => n + (x.hours ?? 0), 0) : undefined, body });
+  }
+  return out;
 }
 
 const course: ModuleDef = {
@@ -46,6 +63,7 @@ const course: ModuleDef = {
         path: pagePath(base, n + 1),
         vars: { series: c.id },
         title: pageTitle(title, n + 1),
+        trail: [{ href: `${ctx.base}/`, label: ctx.b(ctx.site.name) }, { href: `${ctx.base}/${key}/`, label: ctx.b(pl.h.name) }],
         data: { id: c.id, chunks, paging: { base, page: n + 1, pages: pages.length, labels } } satisfies Data,
       }));
     });
@@ -61,27 +79,35 @@ const course: ModuleDef = {
     // Part numbers run through the whole course.
     const start = new Map<string, number>();
     c.rows.forEach((r, n) => start.set(r.id, n + 1));
-    const sections = chunks.map((ch) => {
+    const secs: Sec[] = chunks.map((ch): Sec => {
       const i = ch.group;
       const m = pl.h.maamarim[i];
       const all = c.rows.filter((r) => (pl.idx.get(r.id) ?? -1) === i);
       const secs = all.reduce((s, r) => s + (r.duration_s ?? 0), 0);
       const name = m
-        ? `<a href="${esc(`${ctx.base}/${key}/m/${encodeURIComponent(m.key)}/`)}"><span class="hm-no">${i + 1}</span> <span lang="he" dir="rtl">${esc(m.he)}</span></a>`
-        : `<a href="${esc(`${ctx.base}/${key}/m/${OTHER_KEY}/`)}"><span class="ui-en">Other classes</span><span class="ui-he" lang="he" dir="rtl">שיעורים נוספים</span></a>`;
+        ? `<span class="hm-no">${i + 1}</span> <span lang="he" dir="rtl">${esc(m.he)}</span>`
+        : `<span class="ui-en">Other classes</span><span class="ui-he" lang="he" dir="rtl">שיעורים נוספים</span>`;
+      const href = `${ctx.base}/${key}/m/${m ? encodeURIComponent(m.key) : OTHER_KEY}/`;
+      const link = `<p class="hm-part-link"><a href="${esc(href)}"><span class="ui-en">Every teacher on this maamar →</span><span class="ui-he" lang="he" dir="rtl">כל המגידים על מאמר זה ←</span></a></p>`;
       const when = m ? ` <span class="hm-when">${whenHtml(m)}</span>` : '';
-      const h = `<h2 class="hm-part-h">${name}${when}${ch.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''} <span class="hm-part-n">${hoursHtml(secs)}</span></h2>`;
+      const label = `${name}${when}${ch.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`;
       const list = ctx.list(ch.rows, { x: (r) => partLabel(start.get(r.id) ?? 0), toolbar: false, cls: 'ms-course' });
-      return `<section class="hm-part">${h}${list}</section>`;
-    }).join('');
+      return { id: secId('m-', i < 0 ? 'other' : i + 1), label, count: all.length, hours: secs / 3600, body: list, links: link };
+    });
+    // Mostly one class per maamar: headings would outnumber rows, so one plain list.
+    const thin = secs.filter((x) => x.count <= 1).length * 2 > secs.length;
+    const sections = thin ? ctx.list(chunks.flatMap((ch) => ch.rows), { x: (r) => partLabel(start.get(r.id) ?? 0), toolbar: false, cls: 'ms-course' }) : secList(ctx, bucketed(secs, 'r-'), { index: 'auto' });
+    const why = paging.pages > 1 && paging.page === 1
+      ? `<p class="ms-note" data-paged-why><span class="ui-en">${num(c.rows.length)} classes in maamar order, 200 a page; a maamar that crosses the page break is marked (continued).</span><span class="ui-he" lang="he" dir="rtl">${num(c.rows.length)} שיעורים לפי סדר המאמרים, 200 בעמוד; מאמר שעובר לעמוד הבא מסומן (המשך).</span></p>`
+      : '';
     // Progress in hours over the whole course (every page): the shard carries ids and seconds.
     const durs = c.rows.map((r) => r.duration_s ?? 0);
     const url = ctx.shard(`course-${key}-${id.replace(/[^a-z0-9]+/gi, '-')}`, { ids: c.rows.map((r) => r.id), d: durs });
     const progress = `<div class="ms-progress" data-ms-progress data-ms-hours data-ms-ids="${esc(url)}"><progress max="${c.seconds}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(hours(c.seconds))} ${ctx.t('hoursHeard')}</span></div>`;
     const gauge = `<div class="hm-gauge">${hoursHtml(c.seconds)}<span class="hm-gauge-sub"><span class="ui-en">${c.rows.length} classes · reaches maamar ${far} of ${total}</span><span class="ui-he" lang="he" dir="rtl">${c.rows.length} שיעורים · מגיע עד מאמר ${far} מתוך ${total}</span></span></div>`;
-    const crumbs = `<p class="hm-crumb"><a href="${esc(`${ctx.base}/${key}/`)}">${ctx.b(pl.h.name)}</a></p>`;
+    const crumbs = '';
     const playAll = c.rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    return `${crumbs}${pageHead(ctx, courseTitle(ctx, c))}${gauge}<div data-ms-queue data-ms-course>${progress}${playAll}${sections}</div>${pagerHtml(ctx, paging)}`;
+    return `${crumbs}${pageHead(ctx, courseTitle(ctx, c))}${gauge}${why}<div data-ms-queue data-ms-course>${progress}${playAll}${sections}</div>${pagerHtml(ctx, paging)}`;
   },
 };
 export default course;

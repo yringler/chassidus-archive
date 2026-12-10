@@ -10,7 +10,7 @@
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sections, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { hebNum, num } from '../../../framework/shared/format';
 import { courseOrder, oneTeacher, params, partX, numberedList, SEP, withoutCopies } from './lib';
 
@@ -126,7 +126,8 @@ const tanya: ModuleDef = {
     const { part, chunks, paging } = page.data as BookPage;
     const index = ctx.routes.find((r) => r.module === 'site:tanya' && !r.path.includes(':'));
     const back = index ? `<p class="t-tools"><a href="${esc(ctx.base + index.path)}">← ${bi('All of Tanya', 'כל התניא')}</a></p>` : '';
-    const secs = chunks.map((c) => {
+    // Chapters: collapsible groups (closed over 20 rows) with a chapter index.
+    const secs: Sec[] = chunks.map((c): Sec => {
       const cols = LANGS.map((l) => {
         const rs = c.rows.filter((r) => r.l === l);
         const list = rs.length ? numberedList(ctx, rs, (r) => partX(r), { n: () => null }) : `<p class="ms-note">–</p>`;
@@ -134,10 +135,12 @@ const tanya: ModuleDef = {
       });
       const other = c.rows.filter((r) => r.l !== 'yi' && r.l !== 'en');
       const more = other.length ? `<div class="g-col g-col-wide"><h3>${ctx.t('other')}</h3>${numberedList(ctx, other, (r) => partX(r), { n: () => null })}</div>` : '';
-      const id = c.cont ? '' : ` id="ch-${c.group.n ?? 'x'}"`;
-      return `<section class="g-ch"${id}><h2>${chapterTitle(c.group.n)}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}</h2><div class="g-cols">${cols.join('')}${more}</div></section>`;
+      return { id: `ch-${c.group.n ?? 'x'}${c.cont ? '-c' : ''}`, label: `${chapterTitle(c.group.n)}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`, count: c.rows.length, body: `<div class="g-cols">${cols.join('')}${more}</div>` };
     });
-    return `${pageHead(ctx, partTitle(ctx, part), oneTeacher(ctx, ctx.statsHtml(part.rows)))}${back}${secs.join('')}${pagerHtml(ctx, paging)}`;
+    const why = paging.pages > 1 && paging.page === 1
+      ? `<p class="ms-note" data-paged-why>${bi(`${num(part.rows.length)} classes, 200 a page, in chapter order: a chapter that crosses the page break is marked (continued).`, `${num(part.rows.length)} שיעורים, 200 בעמוד, לפי סדר הפרקים: פרק שעובר לעמוד הבא מסומן (המשך).`)}</p>`
+      : '';
+    return `${pageHead(ctx, partTitle(ctx, part), oneTeacher(ctx, ctx.statsHtml(part.rows)))}${back}${why}${sections(ctx, secs, { index: 'auto' })}${pagerHtml(ctx, paging)}`;
   },
 };
 export default tanya;

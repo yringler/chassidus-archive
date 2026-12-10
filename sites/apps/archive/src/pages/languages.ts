@@ -10,7 +10,8 @@
 import type { LangCode, Ordinal } from '@tlt/data/types';
 import { definePage } from '../build/contract';
 import { LANG_NAMES, S } from '../build/strings';
-import { countChips, facetCounts, lede, nRecordings, section, speakerChips } from './a2/list';
+import { countChips, facetCounts, lede, nRecordings, speakerChips } from './a2/list';
+import { folds } from './a2/secs';
 
 const LANGS: LangCode[] = ['yi', 'he', 'en'];
 
@@ -38,10 +39,16 @@ export default definePage<LangCode>({
       `<p class="note">${ctx.ui('As the source sites label it, not a check of the audio.', 'לפי סימון אתרי המקור, ללא בדיקת ההקלטה.')} <a href="${ctx.esc(
         ctx.explore(`/browse?language=${l}`),
       )}">${ctx.ui('Every recording in this language, in the interactive site', 'כל ההקלטות בשפה זו, באתר האינטראקטיבי')}</a></p>` +
-      section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, list)) +
-      section(ctx.ui('Rebbes', 'רבותינו'), chips('rebbe')) +
-      section(ctx.ui('Works', 'ספרים'), chips('work')) +
-      section(ctx.ui('Genres', 'סוגים'), chips('genre'));
+      folds(
+        ctx,
+        [
+          { head: ctx.ui('Rebbes', 'רבותינו'), body: chips('rebbe') },
+          { head: ctx.ui('Genres', 'סוגים'), body: chips('genre') },
+          { head: ctx.ui('Works', 'ספרים'), body: chips('work') },
+          { head: ctx.ui('Speakers', 'מגידי שיעור'), body: speakerChips(ctx, model, list) },
+        ].map((b) => ({ ...b, n: (b.body.match(/<li\b/g) ?? []).length })),
+        { level: 2, budget: 50 },
+      );
     return ctx.layout({
       title: name[0],
       path: route.path,

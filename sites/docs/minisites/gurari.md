@@ -87,3 +87,6 @@ Concept item 7, plus the catalog columns that are not facets: `collection`, `tra
 - A series page lists classes in natural order (`Shiur 2` before `Shiur 10`).
 - Audio plays from `chassidus.torahlearningtools.com/gurari/audio/…` and seeks.
 - The עיון/גירסא switch appears only where both exist.
+
+## Layout (2026-12-10)
+- `/new/<year>/`: months are closed groups. Tanya books: chapters are closed groups with an index.

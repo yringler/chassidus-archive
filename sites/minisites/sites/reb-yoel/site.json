@@ -35,9 +35,9 @@
     {"path": "/sefarim/tanya/igeres-hakodesh/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hakodesh", "group": "series"}},
     {"path": "/sefarim/tanya/kuntres-acharon/:n/", "module": "site:section", "params": {"work": "work:tanya/kuntres_acharon", "group": "series"}},
     {"path": "/sefarim/sefer-hamaamarim-melukat/", "module": "site:toc", "params": {"work": "work:sefer_hamaamarim_melukat", "hide_empty": true, "drop": ["piece:*"]}, "title": {"he": "ספר המאמרים מלוקט", "en": "Sefer HaMaamarim Melukat"}},
-    {"path": "/sefarim/sefer-hamaamarim-melukat/:n/", "module": "site:section", "params": {"work": "work:sefer_hamaamarim_melukat", "group": "series", "drop": ["piece:*"]}},
+    {"path": "/sefarim/sefer-hamaamarim-melukat/:n/", "module": "site:section", "params": {"work": "work:sefer_hamaamarim_melukat", "group": "piece", "drop": ["piece:*"]}},
     {"path": "/sefarim/derech-mitzvosecha/", "module": "site:toc", "params": {"work": "work:derech_mitzvosecha", "hide_empty": true, "drop": ["piece:*"]}, "title": {"he": "דרך מצותיך", "en": "Derech Mitzvosecha"}},
-    {"path": "/sefarim/derech-mitzvosecha/:n/", "module": "site:section", "params": {"work": "work:derech_mitzvosecha", "group": "series", "drop": ["piece:*"]}},
+    {"path": "/sefarim/derech-mitzvosecha/:n/", "module": "site:section", "params": {"work": "work:derech_mitzvosecha", "group": "piece", "drop": ["piece:*"]}},
 
     {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
       "params": {"min_hours": 10, "complete": ["717", "690", "664", "651"], "intro": {"he": "הסדרות הארוכות, כל אחת כקורס לפי הסדר. ארבעת מחזורי התניא של השיעורים בטלפון שלמים, ובראש.", "en": "The long series, each as a course in order. The four Tanya cycles from the phone classes are complete, and come first."}}},

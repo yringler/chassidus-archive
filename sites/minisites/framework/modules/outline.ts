@@ -24,7 +24,7 @@ import { esc, pageHead, type PageSpec, type SiteCtx } from '../../build/context'
 import { num } from '../shared/format';
 import { STRINGS, type StringKey } from '../shared/i18n';
 import {
-  bySeries, calOrder, chunkGroups, dayHtml, dayName, hebYear, LIST_MAX, MONTH_ORDER, monthHtml, monthName,
+  bySeries, calOrder, chunkGroups, group, partStrip, secId, TRIGGER_ROWS, dayHtml, dayName, hebYear, LIST_MAX, MONTH_ORDER, monthHtml, monthName,
   PAGE_SIZE, pagePath, pagerHtml, pageTitle, seriesName, seriesOrder, seriesTitle, sortInClass, yearNum, type Chunk, type Paging, type Params,
 } from './util';
 
@@ -65,7 +65,8 @@ export interface Level {
 /** A route's `outline` param: level names, or `{level, href}` with `:key` in a site path. */
 export type OutlineParam = (string | { level: string; href?: string })[];
 
-export interface Crumb { href: string; label: string }
+export type { Crumb } from '../../build/context';
+import type { Crumb } from '../../build/context';
 
 /** Where a leaf (or outline) page sits. */
 export interface OutlineAt {
@@ -424,12 +425,15 @@ export function outlinePages(ctx: SiteCtx, rows: RecordingDetail[], o: OutlineOp
 function node(ctx: SiteCtx, rows: RecordingDetail[], levels: Level[], at: OutlineAt, o: OutlineOpts): PageSpec[] {
   const max = o.max ?? LIST_MAX;
   const full = at.trail.length === 0 ? (o.rootMax ?? max) : max;
-  if (rows.length <= full) return o.leaf(rows, at);
+  // Leaf pages under an outline get the narrowing key as their breadcrumb label.
+  const leaf = (a: OutlineAt) => o.leaf(rows, a).map((p) => (p.crumb || !a.label ? p : { ...p, crumb: a.label }));
+  if (rows.length <= full) return leaf(at);
   const sp = splitRows(rows, levels, { max, ...(o.min !== undefined ? { min: o.min } : {}) });
   if (!sp) {
-    if (rows.length <= max) return o.leaf(rows, at);
-    unsplitLists(ctx).push({ path: at.path, rows: rows.length });
-    return o.leaf(rows, { ...at, unsplit: true });
+    // Nothing divides it: paged plainly, with the reason on the page when it runs past one page.
+    if (rows.length <= max) return leaf(rows.length > PAGE_SIZE ? { ...at, unsplit: true } : at);
+    if (rows.length > LIST_MAX) unsplitLists(ctx).push({ path: at.path, rows: rows.length });
+    return leaf({ ...at, unsplit: true });
   }
   const lv = sp.level;
   const rest = levels.filter((l) => l !== lv);
@@ -477,7 +481,7 @@ function node(ctx: SiteCtx, rows: RecordingDetail[], levels: Level[], at: Outlin
   const loose = groups.flatMap((g) => g.rows);
   const mine = pages.map((chunks, i): PageSpec => {
     const data: OutlinePage = { ...o.stamp, kind: 'outline', level: lv.name, heading, entries, chunks, inline: loose, rows, paging: { base: at.path, page: i + 1, pages: pages.length }, at, extra: o.extra };
-    return { path: pagePath(at.path, i + 1), vars: at.vars, title: pageTitle(at.title, i + 1), data };
+    return { path: pagePath(at.path, i + 1), vars: at.vars, title: pageTitle(at.title, i + 1), data, ...(at.label ? { crumb: at.label } : {}) };
   });
   return [...mine, ...out];
 }
@@ -490,13 +494,13 @@ export function unsplitLists(ctx: SiteCtx): { path: string; rows: number }[] {
 // --- render ------------------------------------------------------------------
 
 /**
- * "Up" links to the outline pages above (empty at the root), and with `unsplit` the note that the
- * list is paged plainly because nothing divides it further.
+ * With `unsplit`, the note that the list is paged plainly because nothing divides it further
+ * (`data-paged-why`). The way up is the page's breadcrumb, which the build adds from the URL
+ * (the outline pages above are its ancestors), so `trail` no longer renders here.
  */
 export function trailHtml(ctx: SiteCtx, trail: Crumb[], unsplit = false): string {
-  const note = unsplit ? `<p class="ms-sub ms-unsplit">${ctx.t('unsplitNote')}</p>` : '';
-  if (!trail.length) return note;
-  return note + `<nav class="ms-trail" aria-label="${esc(STRINGS.outlineUp[0])}"><ol class="ms-trail-l">${trail.map((c) => `<li><a href="${esc(c.href)}">${c.label}</a></li>`).join('')}</ol></nav>`;
+  void trail;
+  return unsplit ? `<p class="ms-sub ms-unsplit" data-paged-why>${ctx.t('unsplitNote')}</p>` : '';
 }
 
 /** Inline rows under their headings; rows of two or more series get series subheadings. */
@@ -509,9 +513,15 @@ export function inlineHtml(ctx: SiteCtx, chunks: Chunk<InlineHead>[]): string {
           const s = id ? ctx.model.series.get(id) : undefined;
           return `<div class="ms-sub"><h4 class="ms-subhead">${s ? seriesTitle(ctx, s) : ctx.t('other')}</h4>${ctx.list(rs, { toolbar: false })}</div>`;
         }).join('')
-        : ctx.list(c.rows, { toolbar: false });
+        : chunks.length === 1 && c.rows.length > TRIGGER_ROWS
+          // the page's only group, long and of one series: runs of 20 in closed groups inside it
+          ? Array.from({ length: Math.ceil(c.rows.length / 20) }, (_, k) => {
+            const rs = c.rows.slice(k * 20, k * 20 + 20);
+            return group(`${num(k * 20 + 1)}–${num(k * 20 + rs.length)}`, ctx.list(rs, { toolbar: false }), { open: false, count: rs.length, id: secId('p-', `${c.group.key ?? 'x'}-${k * 20 + 1}`), level: 3 });
+          }).join('')
+          : ctx.list(c.rows, { toolbar: false });
       const cont = c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
-      return `<section class="ms-outline-g"><h3>${c.group.label}${cont} <span class="ms-n">${num(c.group.count)}</span></h3>${body}</section>`;
+      return group(`${c.group.label}${cont}`, body, { count: c.group.count, cls: 'ms-outline-g' });
     })
     .join('');
 }
@@ -534,4 +544,73 @@ export function outlineHtml(ctx: SiteCtx, d: OutlinePage): string {
 export function renderOutline(ctx: SiteCtx, page: PageSpec, head?: string): string {
   const d = page.data as OutlinePage;
   return `${head ?? pageHead(ctx, ctx.b(d.at.title), ctx.statsHtml(d.rows, true))}${outlineHtml(ctx, d)}`;
+}
+
+// --- groups in place (principle 2: a page of 200 rows or fewer collapses in place) -------------
+
+export interface PlaceGroup { key: string | null; label: string; rows: RecordingDetail[] }
+
+/**
+ * The rows of one page split by the first level that divides them into groups of at least `min`
+ * rows, each row in its first group; the rest in one trailing "Not in any of these" group. Null
+ * when no level splits them. Unlike outlinePages this makes no pages: the caller renders groups.
+ */
+export function groupInPlace(ctx: SiteCtx, rows: RecordingDetail[], levels: Level[], min = 3): PlaceGroup[] | null {
+  const sp = splitRows(rows, levels, { min, max: rows.length });
+  if (!sp) return null;
+  const seen = new Set<RecordingDetail>();
+  const out: PlaceGroup[] = [];
+  for (const g of sp.groups) {
+    const rs = g.rows.filter((r) => !seen.has(r));
+    for (const r of rs) seen.add(r);
+    if (rs.length) out.push({ key: g.key, label: sp.level.label(g.key), rows: rs });
+  }
+  const rest = sp.inline.flatMap((g) => g.rows).filter((r) => !seen.has(r));
+  // Too many groups for one screen: neighbours merge into runs ("Chapter 1 – Chapter 5") of about
+  // a twelfth of the rows each, in the level's order.
+  if (out.length > 16 && !sp.level.order) {
+    // Unordered (teachers by count …): the 15 largest, the rest together.
+    const tail = out.splice(15);
+    out.push({ key: 'more', label: ctx.t('other'), rows: tail.flatMap((g) => g.rows) });
+  }
+  if (out.length > 16) {
+    const want = Math.max(TRIGGER_ROWS / 2, Math.ceil((rows.length - rest.length) / 12));
+    const runs: PlaceGroup[] = [];
+    let cur: PlaceGroup[] = [];
+    const flush = () => {
+      if (!cur.length) return;
+      const a = cur[0] as PlaceGroup;
+      const z = cur[cur.length - 1] as PlaceGroup;
+      runs.push({ key: a.key, label: cur.length > 1 ? `${a.label} – ${z.label}` : a.label, rows: cur.flatMap((g) => g.rows) });
+      cur = [];
+    };
+    for (const g of out) {
+      cur.push(g);
+      if (cur.reduce((n, x) => n + x.rows.length, 0) >= want) flush();
+    }
+    flush();
+    out.splice(0, out.length, ...runs);
+  }
+  if (rest.length) out.push({ key: null, label: ctx.t('noKey'), rows: rest });
+  // Keep the page's own row order inside each group.
+  const at = new Map(rows.map((r, i) => [r, i]));
+  for (const g of out) g.rows.sort((a, b) => (at.get(a) ?? 0) - (at.get(b) ?? 0));
+  return out.length >= 2 ? out : null;
+}
+
+/**
+ * Rows of one page as closed-by-rule groups (C2): by the first level that divides them, else in
+ * ranges of 20 in order with a part strip (C6). Lists of TRIGGER_ROWS or fewer stay one list.
+ */
+export function placeGroups(ctx: SiteCtx, rows: RecordingDetail[], levels: Level[]): string {
+  if (rows.length <= TRIGGER_ROWS) return ctx.list(rows, { toolbar: false });
+  const gs = groupInPlace(ctx, rows, levels);
+  if (gs) return gs.map((g) => group(g.label, ctx.list(g.rows, { toolbar: false }), { count: g.rows.length, id: secId('g-', g.key ?? 'other') })).join('');
+  const ttl = (r: RecordingDetail) => `<span dir="auto">${esc((r.title.trim() || r.id).slice(0, 48))}</span>`;
+  const ps = partStrip(ctx, rows.length, 20);
+  return ps.strip + ps.ranges.map((g) => {
+    const rs = rows.slice(g.from - 1, g.to);
+    const label = `${num(g.from)}–${num(g.to)} <span class="ms-q">${ttl(rs[0] as RecordingDetail)} … ${ttl(rs[rs.length - 1] as RecordingDetail)}</span>`;
+    return group(label, ctx.list(rs, { toolbar: false }), { id: g.id, count: rs.length });
+  }).join('');
 }

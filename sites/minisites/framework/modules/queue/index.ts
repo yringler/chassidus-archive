@@ -10,12 +10,13 @@
  *   outline?: [levels]   a list (or album) over 400 rows becomes an outline (framework/modules/
  *                        outline.ts; default album, series, speaker, genre, decade, year, letter);
  *                        up to 400 rows: 200 a page at /page/2/; play-all and shuffle work on the
- *                        page shown.
+ *                        page shown. Over 20 rows a page's rows sit in closed groups (placeGroups:
+ *                        the first level that splits them, else ranges of 20).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../shared/format';
-import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb, type Level } from '../outline';
+import { isOutline, outlineLevels, outlinePages, placeGroups, renderOutline, trailHtml, type Crumb, type Level } from '../outline';
 import { chunkGroups, chunkList, INDEX_SIZE, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, type Paging, type Params } from '../util';
 
 interface QueuePage { album: number | null; rows: RecordingDetail[]; all: RecordingDetail[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean }
@@ -84,10 +85,10 @@ const queue: ModuleDef = {
       }
       const q = page.data as QueuePage;
       const a = albums.find((x) => x.id === q.album);
-      return `${pageHead(ctx, `<span dir="auto">${esc(a?.title ?? '')}</span>${q.label ? ` · ${q.label}` : ''}`, ctx.statsHtml(q.all))}${trailHtml(ctx, q.trail, q.unsplit)}<div class="ms-queue" data-ms-queue>${bar(ctx, q.rows)}${ctx.list(q.rows, { toolbar: false })}</div>${pagerHtml(ctx, q.paging)}`;
+      return `${pageHead(ctx, `<span dir="auto">${esc(a?.title ?? '')}</span>${q.label ? ` · ${q.label}` : ''}`, ctx.statsHtml(q.all))}${trailHtml(ctx, q.trail, q.unsplit)}<div class="ms-queue" data-ms-queue>${bar(ctx, q.rows)}${placeGroups(ctx, q.rows, outlineLevels(ctx, p, LEVELS))}</div>${pagerHtml(ctx, q.paging)}`;
     }
     const q = page.data as QueuePage;
-    return `${pageHead(ctx, `${ctx.b(route.title ?? ctx.site.name)}${q.label ? ` · ${q.label}` : ''}`, ctx.statsHtml(q.all))}${trailHtml(ctx, q.trail, q.unsplit)}<div class="ms-queue" data-ms-queue>${bar(ctx, q.rows)}${ctx.list(q.rows, { toolbar: false })}</div>${pagerHtml(ctx, q.paging)}`;
+    return `${pageHead(ctx, `${ctx.b(route.title ?? ctx.site.name)}${q.label ? ` · ${q.label}` : ''}`, ctx.statsHtml(q.all))}${trailHtml(ctx, q.trail, q.unsplit)}<div class="ms-queue" data-ms-queue>${bar(ctx, q.rows)}${placeGroups(ctx, q.rows, outlineLevels(ctx, p, LEVELS))}</div>${pagerHtml(ctx, q.paging)}`;
   },
 };
 export default queue;

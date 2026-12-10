@@ -15,7 +15,7 @@
 import type { RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import { clock, hebNum, hours, num } from '../../../framework/shared/format';
-import { MONTH_ORDER } from '../../../framework/modules/util';
+import { group, hebYear, MONTH_ORDER, secAllButton, yearGrid } from '../../../framework/modules/util';
 
 const DAY_RE = /^cal:\d\d-\d\d$/;
 const MONTH_RE = /^cal:\d\d$/;
@@ -309,4 +309,27 @@ export function datesNote(): string {
     'Dates are the occasion a farbrengen was held for, and the year is the one the source files it under; neither is a recording date.',
     'התאריך הוא המועד שלכבודו נערכה ההתוועדות, והשנה היא זו שהמקור מתייק אותה תחתיה; אף אחד מהם אינו תאריך ההקלטה.',
   )}</p>`;
+}
+
+/**
+ * Years of farbrengens as a year grid (C5) and closed decade groups (`y-5730s`, C2); each year a
+ * block `#y<year>` drawn by `block` at heading level 4 (3 when there is no decade level).
+ * `cells` are the years the grid shows (default: `ys`), so a year shown open above still has a cell.
+ */
+export function decades(ctx: SiteCtx, ys: [number | null, Ev[]][], block: (yrs: [number | null, Ev[]][], lv: number) => string, cellYs: [number | null, Ev[]][] = ys): string {
+  const dec = new Map<string, [number | null, Ev[]][]>();
+  for (const y of ys) {
+    const k = y[0] === null ? 'none' : `${Math.floor(y[0] / 10) * 10}s`;
+    dec.set(k, [...(dec.get(k) ?? []), y]);
+  }
+  const cells = new Map<number, { n: number; href: string }>();
+  for (const [y, evs] of cellYs) if (y !== null) cells.set(y, { n: rowsOf(evs).length, href: `#y${y}` });
+  const grid = yearGrid(ctx, cells, (d) => (dec.has(`${d}s`) ? `#y-${d}s` : `#y${[...cells.keys()].find((y) => Math.floor(y / 10) * 10 === d)}`));
+  const groups = [...dec.entries()].map(([k, yrs]) => {
+    const rows = rowsOf(yrs.flatMap((y) => y[1]));
+    const d = k === 'none' ? null : Number(k.slice(0, -1));
+    const label = d === null ? pair('Year unknown', 'שנה לא ידועה') : `<span class="ui-en">${d}s</span><span class="ui-he" lang="he" dir="rtl">${hebYear(d)}</span>`;
+    return group(label, block(yrs, 4), { id: `y-${k}`, count: rows.length, level: 3, open: false });
+  }).join('');
+  return `${grid}${dec.size > 1 ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : ''}${groups}`;
 }

@@ -19,6 +19,7 @@
   import Strip from './Strip.svelte';
   import Table from './Table.svelte';
   import Panel from '../voices/Panel.svelte';
+  import { place } from '../../lib/place.svelte';
 
   let { route }: ViewProps = $props();
 
@@ -60,6 +61,14 @@
     return selectHref(x);
   }
 
+  // Breadcrumb: Seforim › … › this level, and › the open section when the panel shows one.
+  $effect(() => {
+    if (!tree || !zoom || zoom === tree.root) return;
+    const trail = [{ href: href('/seforim', keep), label: tr('Seforim', 'ספרים') }, ...crumbs.map((c) => ({ href: href(zoomPath(c), keep), label: label(c) }))];
+    if (selected) place.set({ trail: [...trail, { href: href(zoomPath(zoom), keep), label: label(zoom) }], current: label(selected) });
+    else place.set({ trail, current: label(zoom) });
+  });
+
   function open(x: TNode) {
     router.navigate(openHref(x));
   }
@@ -74,13 +83,6 @@
     <p data-testid="seforim-missing">{tr('No recordings of this text were found.', 'לא נמצאו הקלטות של טקסט זה.')} <a href="/seforim">{tr('All seforim', 'כל הספרים')}</a></p>
   {:else}
     {@const tot = zoom.s?.total}
-    <nav class="xs-crumbs" aria-label={tr('Breadcrumb', 'פירורי לחם')}>
-      {#if zoom !== tree.root}<a href={href('/seforim', keep)}>{tr('Seforim', 'ספרים')}</a>{/if}
-      {#each crumbs as c (c.key)}
-        <span aria-hidden="true">›</span>
-        <a href={href(zoomPath(c), keep)}><bdi dir="auto">{label(c)}</bdi></a>
-      {/each}
-    </nav>
     <header class="xs-head">
       <h1><bdi dir="auto">{label(zoom)}</bdi></h1>
       <p class="xs-stats" data-testid="seforim-stats" data-tenths={zoom.t}>
@@ -98,6 +100,8 @@
       </p>
     </header>
 
+    <div class="xs-body" class:split={!!selected}>
+    <div class="xs-map">
     {#if asTable}
       <Table {zoom} {openHref} />
     {:else}
@@ -116,22 +120,29 @@
     {#if numbered >= 5}
       <Strip {zoom} {selected} cellHref={selectHref} />
     {/if}
+    </div>
 
     {#if selected}
       {#key selected.key}
         <Panel node={selected} {route} />
       {/key}
     {/if}
+    </div>
   {/if}
 </section>
 
 <style>
-  .xs-crumbs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--wa-space-2xs) var(--wa-space-xs);
-    min-height: 1.4em;
-    font-size: var(--wa-font-size-s);
+  /* From 1100 px the open panel sits beside the map, so both are on the first screen. */
+  @media (min-width: 1100px) {
+    .xs-body.split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--wa-space-l);
+      align-items: start;
+    }
+    .xs-body.split :global(.xvp) {
+      margin-block-start: 0;
+    }
   }
   .xs-head h1 {
     margin: var(--wa-space-2xs) 0;
