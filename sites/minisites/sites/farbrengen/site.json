@@ -1,0 +1,26 @@
+{
+  "slug": "farbrengen",
+  "name": {"he": "התוועדויות חסידים", "en": "Farbrengens"},
+  "tagline": {"he": "התוועדויות של משפיעים וחסידים זקנים, לפי מועד ולפי המתוועד", "en": "Farbrengens of mashpi'im and elder chassidim, by occasion and by who is speaking"},
+  "group": "table",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "orange", "scheme": "dark"},
+  "brand_key": "#a8472a",
+  "fonts": ["miriam-libre", "alef"],
+  "select": {"all": [{"has": ["genre", "genre:farbrengen"]}, {"not": {"speaker": 87}}], "extra_sources": ["baras"]},
+  "featured": null,
+  "today": "/day/:cal/",
+  "routes": [
+    {"path": "/", "module": "site:home", "title": {"he": "התוועדויות חסידים", "en": "Farbrengens"}, "params": {"people": 12}},
+    {"path": "/day/:cal/", "module": "site:day", "params": {"recent": 4}},
+    {"path": "/days/", "module": "site:day", "title": {"he": "תאריכים", "en": "Dates"}, "nav": {"he": "תאריכים", "en": "Dates"}},
+    {"path": "/who/", "module": "site:who", "title": {"he": "המשפיעים", "en": "The mashpi'im"}, "nav": {"he": "משפיעים", "en": "Mashpi'im"}},
+    {"path": "/who/:speaker/", "module": "site:who"},
+    {"path": "/years/", "module": "site:year", "title": {"he": "שנים", "en": "Years"}, "nav": {"he": "שנים", "en": "Years"}},
+    {"path": "/year/:year/", "module": "site:year"},
+    {"path": "/e/:event/", "module": "site:event"},
+    {"path": "/sit/", "module": "site:sit", "title": {"he": "שבו להתוועדות", "en": "Sit down"}, "nav": {"he": "שבו", "en": "Sit down"}},
+    {"path": "/about/", "module": "prose", "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}, "params": {"file": "about"}}
+  ]
+}

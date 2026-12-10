@@ -1,0 +1,133 @@
+/* farbrengen: a table late at night (docs/minisites/farbrengen.md). Warm and low-lit: dark walnut
+   ground, copper for the one thing to press, cream text, no bright whites. Wide rows like places
+   at a long table, generous line height, years as quiet labels at the side. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Miriam Libre", "Bitter", serif;
+  --wa-font-family-body: "Alef", system-ui, sans-serif;
+  --wa-font-size-scale: 1.06;
+  --wa-font-weight-heading: 700;
+  --wa-line-height-normal: 1.65;
+  --wa-border-radius-scale: 0.8;
+  --wa-space-scale: 1.15;
+  --ms-brand-key: #a8472a;
+  --fb-copper: #e08a5f;
+  --fb-candle: rgb(224 138 95 / 0.10);
+  --ms-column: 62rem;
+}
+.wa-dark, :where(:root) {
+  --wa-color-surface-default: #1d1512; --wa-color-surface-raised: #2a1f1a;
+  --wa-color-surface-lowered: #140e0c; --wa-color-surface-border: #46342b;
+  --wa-color-text-normal: #f2e6d5; --wa-color-text-quiet: #b59f8b; --wa-color-text-link: #e08a5f;
+  --wa-shadow-m: 0 6px 24px rgb(0 0 0 / 0.45);
+}
+.wa-light {
+  --wa-color-surface-default: #f6ede0; --wa-color-surface-raised: #fffaf2;
+  --wa-color-surface-lowered: #eadcc8; --wa-color-surface-border: #d4bfa3;
+  --wa-color-text-normal: #2a1f1a; --wa-color-text-quiet: #725f50; --wa-color-text-link: #8a3a22;
+  --fb-copper: #8a3a22;
+  --fb-candle: rgb(168 71 42 / 0.08);
+}
+
+/* A low lamp over the table: a warm glow at the top of the page, nothing bright. */
+body { background: radial-gradient(ellipse 70% 22rem at 50% -4rem, var(--fb-candle), transparent 70%) no-repeat, var(--wa-color-surface-default); }
+.ms-header { border-block-end: 1px solid var(--wa-color-surface-border); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-weight: 700; }
+h1, h2, h3 { font-family: var(--wa-font-family-heading); }
+.ms-pagehead { margin-block-end: var(--wa-space-l); }
+.ms-pagehead h1 { font-size: var(--wa-font-size-2xl); line-height: 1.25; margin-block: 0 0.3em; }
+.ms-pagehead .ms-sub, .ms-stats, .fb-stats { color: var(--wa-color-text-quiet); }
+.ms-playall, ms-player::part(play) { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
+.ms-btn-big { font-size: var(--wa-font-size-l); padding-block: var(--wa-space-s); padding-inline: var(--wa-space-l); }
+.ms-row-x { color: var(--fb-copper); font-variant-numeric: tabular-nums; }
+
+/* Quiet labels: years, durations, notes. */
+.fb-y { white-space: nowrap; }
+.fb-yh { font-family: var(--wa-font-family-heading); }
+.fb-yn, .fb-dur { font-variant-numeric: tabular-nums; color: var(--wa-color-text-quiet); font-size: 0.85em; }
+.fb-noy, .fb-q { color: var(--wa-color-text-quiet); font-size: 0.85em; }
+.fb-note { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); border-inline-start: 3px solid var(--wa-color-surface-border); padding-inline-start: var(--wa-space-s); margin-block: var(--wa-space-l); }
+.fb-meta { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); white-space: nowrap; }
+.fb-more { margin-block: var(--wa-space-m); }
+.fb-intro { max-inline-size: 46rem; color: var(--wa-color-text-quiet); }
+.fb-kicker { font-size: var(--wa-font-size-s); text-transform: uppercase; letter-spacing: 0.12em; color: var(--fb-copper); margin-block: 0 var(--wa-space-s); }
+[data-ui="he"] .fb-kicker { text-transform: none; letter-spacing: 0.04em; font-size: var(--wa-font-size-m); }
+
+/* Rows at the long table: full width, the year at the side, who and what, then parts and length. */
+.fb-events { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--wa-color-surface-border); }
+.fb-events > li { margin: 0; }
+.event-row { padding-block: var(--wa-space-l); border-block-end: 1px solid var(--wa-color-surface-border); }
+.fb-events .event-row { padding-block: 0; }
+.fb-events .event-row > a, .fb-events .event-row > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-2xs) var(--wa-space-l); padding-block: var(--wa-space-m); padding-inline: var(--wa-space-s); text-decoration: none; color: var(--wa-color-text-normal); }
+.fb-events .event-row > a:hover, .fb-events .event-row > a:focus-visible { background: var(--wa-color-surface-raised); box-shadow: inset 3px 0 0 var(--fb-copper); }
+[dir="rtl"] .fb-events .event-row > a:hover, [dir="rtl"] .fb-events .event-row > a:focus-visible { box-shadow: inset -3px 0 0 var(--fb-copper); }
+.fb-side { flex: 0 0 6.5rem; color: var(--wa-color-text-quiet); }
+.fb-main { flex: 1 1 18rem; display: flex; flex-wrap: wrap; gap: 0 var(--wa-space-m); align-items: baseline; min-inline-size: 0; }
+.fb-events .event-row .fb-meta { margin-inline-start: auto; }
+.fb-who { font-weight: 700; font-size: var(--wa-font-size-l); }
+.fb-name { color: var(--wa-color-text-quiet); }
+.fb-when { color: var(--fb-copper); }
+
+/* Year blocks (a date's years, a mashpia's years, a year's months). */
+.fb-yr-block { margin-block: var(--wa-space-xl); scroll-margin-block-start: 5rem; }
+.fb-yr-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-xs) var(--wa-space-m); font-size: var(--wa-font-size-l); margin-block: 0 var(--wa-space-xs); }
+.fb-yr-who { font-family: var(--wa-font-family-body); font-weight: 400; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.fb-chips, .fb-days { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); }
+.fb-chips > li, .fb-days > li { margin: 0; }
+.fb-chips a { display: inline-block; padding: var(--wa-space-3xs) var(--wa-space-s); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-pill); text-decoration: none; color: var(--wa-color-text-normal); }
+.fb-chips a:hover, .fb-chips a:focus-visible { border-color: var(--fb-copper); }
+.fb-jump { margin-block: var(--wa-space-m); }
+
+/* The dates calendar. */
+.fb-month { margin-block: var(--wa-space-xl); scroll-margin-block-start: 5rem; }
+.fb-month > h2 { border-block-end: 1px solid var(--wa-color-surface-border); padding-block-end: var(--wa-space-2xs); }
+.fb-days a { display: flex; flex-direction: column; gap: 0; min-inline-size: 8rem; padding: var(--wa-space-s) var(--wa-space-m); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); text-decoration: none; color: var(--wa-color-text-normal); }
+.fb-days a:hover, .fb-days a:focus-visible { border-color: var(--fb-copper); }
+.fb-days .fb-big a { border-color: var(--wa-color-brand-border-loud); }
+.fb-d-t { font-family: var(--wa-font-family-heading); font-weight: 700; }
+.fb-d-n, .fb-d-r { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.fb-monthonly { margin-block: var(--wa-space-m); }
+.fb-monthonly > summary, .fb-parts-d > summary { cursor: pointer; color: var(--wa-color-text-quiet); padding-block: var(--wa-space-xs); }
+
+/* Years axis. */
+.fb-axis { list-style: none; padding: 0; margin: 0; }
+.fb-axis > li { margin: 0; border-block-end: 1px solid var(--wa-color-surface-border); }
+.fb-axis a { display: grid; grid-template-columns: 7rem 1fr auto; gap: var(--wa-space-m); align-items: center; padding-block: var(--wa-space-xs); padding-inline: var(--wa-space-s); text-decoration: none; color: var(--wa-color-text-normal); }
+.fb-axis a:hover, .fb-axis a:focus-visible { background: var(--wa-color-surface-raised); }
+.fb-ax-bar { display: block; block-size: 0.5rem; inline-size: var(--w); background: var(--wa-color-brand-fill-loud); border-radius: var(--wa-border-radius-pill); opacity: 0.85; }
+.fb-ax-n { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); white-space: nowrap; }
+
+/* Event page. */
+.fb-sub { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-l); align-items: baseline; }
+.fb-for { color: var(--fb-copper); }
+.fb-evname { text-align: match-parent; color: var(--wa-color-text-quiet); margin-block: calc(-1 * var(--wa-space-s)) var(--wa-space-l); }
+.fb-h-who a { color: inherit; text-decoration: none; }
+.fb-h-who a:hover { text-decoration: underline; }
+.fb-same { margin-block: var(--wa-space-xl) var(--wa-space-m); }
+.fb-same > h2 { font-size: var(--wa-font-size-m); }
+
+/* Home: three things and no more. */
+.fb-top { padding-block: var(--wa-space-xl) var(--wa-space-l); text-align: center; }
+.fb-top h1 { font-size: var(--wa-font-size-3xl); margin: 0; }
+.fb-top .ms-tagline { color: var(--wa-color-text-quiet); margin: var(--wa-space-xs) auto 0; max-inline-size: 36rem; }
+.fb-coming, .fb-sit, .fb-mashpiim { margin-block: var(--wa-space-xl); padding: var(--wa-space-l); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-l); box-shadow: var(--wa-shadow-m); }
+.fb-today .ms-pagehead h1 { font-size: var(--wa-font-size-xl); }
+.fb-sit-what { font-size: var(--wa-font-size-l); margin-block: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-m); align-items: baseline; }
+.fb-sit-who { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-xl); }
+.fb-sit-when { color: var(--fb-copper); }
+.fb-latest { margin-block: var(--wa-space-l); padding: var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-l); background: var(--wa-color-surface-lowered); }
+.fb-latest > h2 { font-size: var(--wa-font-size-m); display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-s); align-items: baseline; margin-block-start: 0; }
+
+/* The mashpi'im: places at the table. */
+.fb-people { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--wa-space-s); }
+.fb-people > li { margin: 0; }
+.fb-people a { display: flex; flex-direction: column; gap: var(--wa-space-3xs); block-size: 100%; padding: var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-default); text-decoration: none; color: var(--wa-color-text-normal); }
+.fb-people a:hover, .fb-people a:focus-visible { border-color: var(--fb-copper); }
+.fb-p-n { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); }
+.fb-p-m, .fb-p-y { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+
+/* The niggunim strip. */
+.fb-niggunim { margin-block: var(--wa-space-xl); }
+.fb-niggunim a { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs) var(--wa-space-m); align-items: baseline; padding: var(--wa-space-m) var(--wa-space-l); border: 1px dashed var(--wa-color-surface-border); border-radius: var(--wa-border-radius-l); text-decoration: none; color: var(--wa-color-text-normal); }
+.fb-niggunim a:hover, .fb-niggunim a:focus-visible { border-color: var(--fb-copper); }
+.fb-n-t { font-family: var(--wa-font-family-heading); font-weight: 700; }
+.fb-n-s { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
