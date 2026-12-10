@@ -365,7 +365,7 @@ export interface SourceIds {
   hm_item_id: number | null;
   /** HM categories the item is filed in, as the item lists them. */
   hm_category_ids: number[];
-  /** otzer litwork and topic term ids of the class (`../otzer/data/catalog/shiurim/`); the nodes of `sources/otzer-terms.json` it sits under. */
+  /** otzer presenter, language, litwork and topic term ids of the class (`../otzer/data/catalog/shiurim/`); the nodes of `sources/otzer-terms.json` it sits under. */
   otzer_term_ids: number[];
   /** Google Drive file id of a teacher file. */
   drive_id: string | null;
