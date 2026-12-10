@@ -16,18 +16,30 @@ This file tracks what still needs a person: open questions for the owner, cleanu
 8. **`תניא - אנגלית` has folders `1.` and `3.` but no `2.`.** Is that intentional?
 9. **Igeres Hateshuva (Monsey) switches from `Shiur 15` to `MG 16`–`MG 21`.** They're parsed as parts 16–21. What does "MG" stand for?
 
+### Audio format (applies to every project; the default is in effect)
+- **Bitrate: 96 kbps mono MP3 (default) or 64 kbps?** Most gurari sources are 56–64 kbps at 44.1 kHz. An A/B test on 5 sources found 96k ≈5 dB cleaner than 64k on those, because each re-encode adds its own artifacts. 96k makes gurari ≈21 GB in R2; 64k would make it ≈14 GB.
+- **Clipped recordings:** 7 of 24 sampled files were already clipped in the source. That can't be repaired; they appear in the audio section of the review queue.
+- **`Perokim 18-25.mp3` is really a 2-page PDF** (Tanya summary notes?). Should it be stored in R2 as a PDF? Right now it's skipped.
+
+### ID3 tags on the R2 copies (to be confirmed)
+- **Artist name.** The `TPE1` tag is `Rabbi Gurari` (from `sync.json`) because the teacher's full name, as he wants it shown, is not known. Confirm or correct it in `gurari/sync.json`. Changing it later rewrites the tags of every uploaded file in place, with no re-encode.
+- **Album.** `TALB` is the series folder name with a leading `N. ` removed (`series_clean`), falling back to the collection (`album_format` in `sync.json`). The same maamar taught in two collections (e.g. `שער היחוד והאמונה` in Monsey and in the iyun class) gets the same album name, so a music player would merge them.
+
 ## Cleanup ideas (for the owner's Drive; not done here)
 
 - Name the 97 + 11 date-named recordings in the two "not yet organized" folders by shiur and perek.
 - Remove the three exact duplicate SoundRecord files in `פרקים יח ואילך - עוד לא מסודר`.
 - The abbreviation quote mark is written `''` in some folder names and `"` in others; pick one.
-- `אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 18-25.mp3` is served as a non-audio file, probably a PDF named `.mp3`.
+- `אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 18-25.mp3` is a PDF; rename it to `.pdf`.
+- All 9 Nyack WAVs have a corrupt header (block_align 4 and byte_rate 882000 instead of 2 and 88200). Players show a duration 10× too short. The audio data is fine, and the converted MP3s are correct.
+- Artist tags in the source MP3s are spelled several ways, and some titles carry junk (`TYER=0000`, "Trial Version", Hebrew turned into `????`). R2 copies get clean tags from the catalog; the Drive originals still have the junk.
 
 ## Decided
 
-_(nothing yet)_
+- **2026-12-10: loudness target −18 LUFS** (true peak −1.5 dBTP, LRA 11), instead of the proposed −16. The reason is headroom: at −16, MP3 encoding pushed true peaks up to +1 dBTP, and 11 of 24 sample files had samples at full scale. This applies to all projects.
+- **2026-12-10: originals are not stored in R2.** They stay in Google Drive, and the catalog keeps `drive_url` / `drive_download_url` for every file. Only the normalized MP3s go to R2.
 
-<!-- BEGIN GENERATED REVIEW QUEUE: written by scripts/build_todo.py; edits here are overwritten -->
+<!-- BEGIN GENERATED REVIEW QUEUE: written by drive-sync/scripts/build_todo.py; edits here are overwritten -->
 
 ## Review queue (generated)
 
@@ -145,5 +157,14 @@ The teacher marked this folder as not yet organized. **To resolve:** Re-check af
 |---|---|
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר](https://drive.google.com/drive/folders/12tIdDD8UdUwHB8Ar3mc3Grt-14JcU0dT) | 97 files |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים מח ואילך (לא כ"כ מסודר)](https://drive.google.com/drive/folders/1OVdIBK6t2VC15FGk7JmGfzw5LKCfMlth) | 11 files |
+
+### Audio problems (2 files)
+
+The normalizer failed or warned (clipping, very quiet, partly undecodable, …). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
+
+| File | ok | Warnings |
+|---|---|---|
+| [אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 18-25.mp3](https://drive.google.com/file/d/1yPdJvVAk53Wa-V-WG2m2oy8P_tDZKkrZ/view) | **no** | skipped: source is not decodable audio (not_audio:pdf) |
+| [אנגלית - אנ''ש - גירסא/ד"ה כי ישאלך תשל"ח/Shiur 4.mp3](https://drive.google.com/file/d/1geT600wuwjz91GpMeM652wJQ81uz3blK/view) | yes | source partially damaged: 1 decode error(s), ~0.02 s of audio lost or damaged; salvaged the rest; source is 24000 Hz; upsampled, no added bandwidth |
 
 <!-- END GENERATED REVIEW QUEUE -->

@@ -3,13 +3,14 @@
 
 Requests byte 0 only (Range: bytes=0-0) from drive.usercontent.google.com, passing the
 large-file confirmation (confirm=t) so big files return bytes, not the virus-scan page.
-Reads raw/drive_tree.json, writes raw/drive_sizes.json {id: {size, content_type, status}}.
+Reads <project>/raw/drive_tree.json, writes <project>/raw/drive_sizes.json
+{id: {size, content_type, status}}. Usage: probe_sizes.py --project NAME
 """
-import json, re, sys, time, urllib.request
+import argparse, json, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+import project
+
 URL = "https://drive.usercontent.google.com/download?id={}&export=download&confirm=t"
 
 
@@ -28,7 +29,10 @@ def probe(fid: str) -> dict:
     return {"size": None, "content_type": None, "status": f"error: {err}"}
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description="Probe Drive file sizes into <project>/raw/drive_sizes.json")
+    project.add_project_arg(ap)
+    ROOT = project.project_dir(ap.parse_args(argv).project)
     items = json.loads((ROOT / "raw/drive_tree.json").read_text(encoding="utf-8"))["items"]
     ids = [i["id"] for i in items if i["kind"] == "file"]
     with ThreadPoolExecutor(12) as ex:

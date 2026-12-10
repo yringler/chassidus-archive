@@ -1,0 +1,27 @@
+{
+  "project": "drive-sync",
+  "subject": "Shared, re-runnable tooling that mirrors public Google Drive folders of audio classes into Cloudflare R2 as normalized MP3s (used by gurari/ and baras/)",
+  "entry_doc": "README.md",
+  "facts": {
+    "kind": "tooling (no data of its own)",
+    "projects_using_it": ["gurari", "baras"],
+    "per_project_config": "<project>/sync.json: name, drive_root_id, r2_bucket, r2_prefix, artist, album_format",
+    "r2_bucket": "chassidus (shared; scripts only touch keys under each project's r2_prefix)",
+    "r2_layout": "<prefix>audio/<drive path>.mp3, <prefix>catalog/{manifest,files,series}.json",
+    "credentials": "env only: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, R2_ENDPOINT (AWS_DEFAULT_REGION=auto)",
+    "audio_output": "MP3 96 kbps CBR mono 44.1 kHz, EBU R128 -18 LUFS / -1.5 dBTP, one ID3v2.3 tag",
+    "normalizer_version": "2",
+    "speed": "~53 s wall per audio hour at 4 jobs; gurari ~492 h -> 7-8 h, baras ~103 h -> 1.5 h"
+  },
+  "files": [
+    {"path": "docs/sync.md", "about": "how to run, action rules, manifest schema, tags, failure handling, timing, adding a project in 5 steps"},
+    {"path": "scripts/sync.py", "about": "the sync: crawl -> catalog -> plan vs R2 manifest by drive_id -> download/normalize/upload, move, retag, delete"},
+    {"path": "scripts/normalize_audio.py", "about": "probe/normalize/retag audio; VERSION constant; reasoning in gurari/docs/audio-normalization.md"},
+    {"path": "scripts/crawl_drive.py", "about": "crawl a public Drive folder tree -> <project>/raw/drive_tree.json"},
+    {"path": "scripts/probe_sizes.py", "about": "Range-request sizes and content types -> <project>/raw/drive_sizes.json"},
+    {"path": "scripts/overrides.py", "about": "apply <project>/data/overrides.json to catalog rows (imported by each project's build_catalog.py)"},
+    {"path": "scripts/build_todo.py", "about": "regenerate the review queue in <project>/TODO.md"},
+    {"path": "scripts/project.py", "about": "--project resolution, sync.json loading, album tag templates"},
+    {"path": "scripts/requirements.txt", "about": "boto3 (plus ffmpeg/ffprobe on PATH)"}
+  ]
+}

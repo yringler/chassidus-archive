@@ -92,6 +92,6 @@ All of these are [V] against the crawl unless marked.
 
 ## Re-running
 
-After a new crawl (`crawl_drive.py`, then `probe_sizes.py`), run `python3 scripts/build_catalog.py`. It rewrites everything in `data/catalog/` and prints the row counts and a count of each flag. It prints a warning if a folder's listed child count differs from what the crawl found. New folders are classified by the rules above; check the rows whose `inferred_fields` is not empty, and add to the rule list or the alias table in the script when a new folder is mis-classed.
+The usual way to re-run everything is the sync (`python3 drive-sync/scripts/sync.py --project gurari`, see [drive-sync/docs/sync.md](../../drive-sync/docs/sync.md)), which crawls, probes, rebuilds and syncs. To rebuild the catalog alone: after a new crawl (`drive-sync/scripts/crawl_drive.py --project gurari`, then `drive-sync/scripts/probe_sizes.py --project gurari`), run `python3 scripts/build_catalog.py`. It rewrites everything in `data/catalog/` and prints the row counts and a count of each flag. It prints a warning if a folder's listed child count differs from what the crawl found. New folders are classified by the rules above; check the rows whose `inferred_fields` is not empty, and add to the rule list or the alias table in the script when a new folder is mis-classed.
 
 Keys depend on the Drive path. If a file is renamed or moved in Drive, its keys change, while its `drive_id` stays the same; the sync script should match on `drive_id`.

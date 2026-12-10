@@ -1,0 +1,3 @@
+# drive-sync/scripts: only sync.py needs a package beyond the standard library.
+# Also needs ffmpeg + ffprobe (with libmp3lame and libsoxr) on PATH, e.g. apt-get install ffmpeg.
+boto3>=1.35

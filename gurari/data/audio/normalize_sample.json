@@ -1,0 +1,4084 @@
+{
+ "generated_by": "scripts/audio_sample_run.py",
+ "target": {
+  "container": "mp3",
+  "encoder": "libmp3lame",
+  "bitrate_kbps": 96,
+  "bitrate_mode": "CBR",
+  "lame_quality": 2,
+  "sample_rate": 44100,
+  "channels": 1,
+  "resampler": "soxr",
+  "loudness_I": -16.0,
+  "loudness_TP": -1.5,
+  "loudness_LRA": 11.0,
+  "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1"
+ },
+ "tool_versions": {
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "libs": {
+   "libavutil": "58.29.100",
+   "libavcodec": "60.31.102",
+   "libavformat": "60.16.100",
+   "libavdevice": "60.3.100",
+   "libavfilter": "9.12.100",
+   "libswscale": "7.5.100",
+   "libswresample": "4.12.100",
+   "libpostproc": "57.3.100"
+  },
+  "ffprobe": "ffprobe version 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers",
+  "mp3lame": "3.100",
+  "soxr": "libsoxr-0.1.3",
+  "python": "3.13.18"
+ },
+ "timing": {
+  "jobs": 4,
+  "wall_seconds": 669.0,
+  "audio_hours": 12.693,
+  "wall_seconds_per_audio_hour": 52.7,
+  "sum_per_file_seconds": 2448.8,
+  "per_file_seconds_per_audio_hour": 192.9
+ },
+ "determinism": [
+  {
+   "drive_id": "1LEOTijB_ScBNTa4FrrAg9d1DYbrWmFFy",
+   "first_sha256": "01f0799354e45da785758f675a51e014d4212c2092f18886756b629b7be5fe53",
+   "rerun_sha256": "01f0799354e45da785758f675a51e014d4212c2092f18886756b629b7be5fe53",
+   "identical": true,
+   "serial_seconds": 23.21,
+   "audio_seconds": 453.892
+  },
+  {
+   "drive_id": "1HRr2DIY9kofxDHDVkQC0vUQ6wE3Wug5L",
+   "first_sha256": "dc49ddcfbaabdeac19b2fa21ca145b21bb740a9f00a0ee40c80625c18a5ae71f",
+   "rerun_sha256": "dc49ddcfbaabdeac19b2fa21ca145b21bb740a9f00a0ee40c80625c18a5ae71f",
+   "identical": true,
+   "serial_seconds": 148.53,
+   "audio_seconds": 3269.93
+  },
+  {
+   "drive_id": "1lKmHaqn4aGTAPS2swcZW56dMjzUzX6aw",
+   "first_sha256": "84bec7528cbc54d731b973ccf92d68c29da17ece39437d930ba9694cf4615a27",
+   "rerun_sha256": "84bec7528cbc54d731b973ccf92d68c29da17ece39437d930ba9694cf4615a27",
+   "identical": true,
+   "serial_seconds": 107.72,
+   "audio_seconds": 1538.56
+  }
+ ],
+ "files": [
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1yPdJvVAk53Wa-V-WG2m2oy8P_tDZKkrZ",
+    "name": "Perokim 18-25.mp3",
+    "path": "אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 18-25.mp3",
+    "name_extension": "mp3",
+    "icon_type": "application/pdf",
+    "served_content_type": "application/octet-stream",
+    "drive_size": 337250,
+    "drive_modified": "12/23/19",
+    "why_sampled": "named .mp3, served application/octet-stream, Drive PDF icon"
+   },
+   "tags_in": {
+    "title": "Perokim 18-25",
+    "album": "תניא - סיכום",
+    "comment": "drive:1yPdJvVAk53Wa-V-WG2m2oy8P_tDZKkrZ"
+   },
+   "error": "source is not decodable audio (not_audio:pdf)",
+   "seconds": 0.0,
+   "ok": false,
+   "warnings": [],
+   "params": null,
+   "verification": null,
+   "source": {
+    "sniffed_format": "pdf",
+    "is_audio": false,
+    "issues": [
+     "not_audio:pdf"
+    ],
+    "size": 337250,
+    "sha256": "e716d59d40710a2b2b026bb9c999eb211b543fe9c7defc2cf46530277b2d33c0",
+    "decode_error_count": null
+   },
+   "output": null
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1LEOTijB_ScBNTa4FrrAg9d1DYbrWmFFy",
+    "name": "SoundRecord-2022-05-29-09-30-26.mp3",
+    "path": "תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2022-05-29-09-30-26.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 3631924,
+    "drive_modified": "Mar 10",
+    "why_sampled": "smallest mp3; SoundRecord phone-app file; tanya folder; 'Mar 10' (current-year) date"
+   },
+   "tags_in": {
+    "title": "SoundRecord-2022-05-29-09-30-26",
+    "album": "פרקים יח ואילך - עוד לא מסודר",
+    "comment": "drive:1LEOTijB_ScBNTa4FrrAg9d1DYbrWmFFy"
+   },
+   "error": null,
+   "seconds": 22.64,
+   "ok": true,
+   "warnings": [],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -24.68,
+     "TP": -1.81,
+     "LRA": 12.0,
+     "threshold": -35.87
+    },
+    "loudnorm_offset": -0.24,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-24.68:measured_TP=-1.81:measured_LRA=12.0:measured_thresh=-35.87:offset=-0.24:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "SoundRecord-2022-05-29-09-30-26",
+     "TALB": "פרקים יח ואילך - עוד לא מסודר",
+     "COMM": "drive:1LEOTijB_ScBNTa4FrrAg9d1DYbrWmFFy"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 9
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 453.892,
+    "duration_decoded": 453.892,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -24.6,
+     "threshold": -35.8,
+     "LRA": 11.7,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.9,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "tag:id3v1_present"
+    ],
+    "size": 3631924,
+    "sha256": "59528722fea3c323faf451f62aaabc6e270360c94660457abdf212306b3d635f",
+    "clipped_samples": 0,
+    "background_lufs_p10": -49.6,
+    "snr_estimate_db": 25.0,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 453.892,
+    "duration_decoded": 453.892,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.3,
+     "threshold": -27.3,
+     "LRA": 7.2,
+     "TP": -0.0,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 5447725,
+    "sha256": "01f0799354e45da785758f675a51e014d4212c2092f18886756b629b7be5fe53",
+    "clipped_samples": 9,
+    "background_lufs_p10": -36.8,
+    "snr_estimate_db": 20.5,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1MQd7RLaNF-ba3lgsJY_BwPSXJFNJXvzb",
+    "name": "Shiur 3 (6, Haoro 30).mp3",
+    "path": "פרוייקט לקוטי שיחות/חלק יב תזריע ב. אנגלית/Shiur 3 (6, Haoro 30).mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 88004987,
+    "drive_modified": "4/24/20",
+    "why_sampled": "largest mp3; likkutei sichos project folder"
+   },
+   "tags_in": {
+    "title": "Shiur 3 (6, Haoro 30)",
+    "album": "חלק יב תזריע ב. אנגלית",
+    "comment": "drive:1MQd7RLaNF-ba3lgsJY_BwPSXJFNJXvzb"
+   },
+   "error": null,
+   "seconds": 294.99,
+   "ok": true,
+   "warnings": [
+    "source true peak 2.1 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -20.38,
+     "TP": 2.05,
+     "LRA": 7.0,
+     "threshold": -31.53
+    },
+    "loudnorm_offset": 2.07,
+    "correction_pass": true,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-20.38:measured_TP=2.05:measured_LRA=7.0:measured_thresh=-31.53:offset=2.07:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 3 (6, Haoro 30)",
+     "TALB": "חלק יב תזריע ב. אנגלית",
+     "COMM": "drive:1MQd7RLaNF-ba3lgsJY_BwPSXJFNJXvzb"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "first_pass_output_I": -16.9,
+    "output_full_scale_samples": 18
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 2,
+    "bit_rate": 192000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3666.704,
+    "duration_decoded": 3666.704,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -20.3,
+     "threshold": -31.5,
+     "LRA": 7.0,
+     "TP": 2.1,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "no_xing_header",
+     "true_peak_over_0dBFS",
+     "tag:junk:title_has_file_extension"
+    ],
+    "size": 88004987,
+    "sha256": "48a9c6fffb8c1015b29707847101f3a210239d789091bb1a3d53cae841a569ff",
+    "clipped_samples": 3641,
+    "background_lufs_p10": -46.2,
+    "snr_estimate_db": 25.9,
+    "decode_error_count": 0,
+    "channel_classification": "near_mono_stereo"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3666.704,
+    "duration_decoded": 3666.704,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.4,
+     "threshold": -27.5,
+     "LRA": 4.9,
+     "TP": -0.1,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.2,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 44001291,
+    "sha256": "2f3dc218eb57607f0259b43a661d837c63562ff7031abd4556363945f63b63ec",
+    "clipped_samples": 18,
+    "background_lufs_p10": -40.6,
+    "snr_estimate_db": 24.2,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1vBCnhjEqQSchnYomKfgmnLnP3zMHO8jg",
+    "name": "שיעור3.wav",
+    "path": "תרס\"ו - נייאק - אידיש/יום טוב/שיעור3.wav",
+    "name_extension": "wav",
+    "icon_type": "audio/wav",
+    "served_content_type": "audio/wav",
+    "drive_size": 121787948,
+    "drive_modified": "9/6/22",
+    "why_sampled": "WAV (smallest); tars\"v nyack folder"
+   },
+   "tags_in": {
+    "title": "שיעור3",
+    "album": "יום טוב",
+    "comment": "drive:1vBCnhjEqQSchnYomKfgmnLnP3zMHO8jg"
+   },
+   "error": null,
+   "seconds": 63.02,
+   "ok": true,
+   "warnings": [],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -19.45,
+     "TP": 0.0,
+     "LRA": 8.4,
+     "threshold": -30.57
+    },
+    "loudnorm_offset": 0.0,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-19.45:measured_TP=0.0:measured_LRA=8.4:measured_thresh=-30.57:offset=0.00:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "שיעור3",
+     "TALB": "יום טוב",
+     "COMM": "drive:1vBCnhjEqQSchnYomKfgmnLnP3zMHO8jg"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 37
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "wav",
+    "is_audio": true,
+    "codec": "pcm_s16le",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 7056000,
+    "bitrate_mode": "lossless",
+    "duration_declared": 1380.815,
+    "duration_decoded": 1380.815,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -19.4,
+     "threshold": -30.5,
+     "LRA": 8.4,
+     "TP": 0.0,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "wav:block_align_wrong",
+     "wav:byte_rate_wrong"
+    ],
+    "size": 121787948,
+    "sha256": "2bf0a2fa33383ffcf6dfd110c1c9c4bd7beb3cbba2ce700ce15c5b6f2e9c9dbd",
+    "clipped_samples": 263,
+    "background_lufs_p10": -39.6,
+    "snr_estimate_db": 20.2,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1380.815,
+    "duration_decoded": 1380.815,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.4,
+     "threshold": -27.4,
+     "LRA": 7.0,
+     "TP": 0.3,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS"
+    ],
+    "size": 16570778,
+    "sha256": "c6a94de986f22ad35596cd53212fcfe00050f6752471ac2f060307b889d4b42d",
+    "clipped_samples": 37,
+    "background_lufs_p10": -34.4,
+    "snr_estimate_db": 18.0,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1ZqikcG7cwBRpRPxO4z1kQ96ieoT_kFq7",
+    "name": "shiur 9.wav",
+    "path": "תרס\"ו - נייאק - אידיש/יום טוב/shiur 9.wav",
+    "name_extension": "wav",
+    "icon_type": "audio/wav",
+    "served_content_type": "audio/wav",
+    "drive_size": 147499564,
+    "drive_modified": "9/21/22",
+    "why_sampled": "WAV (second)"
+   },
+   "tags_in": {
+    "title": "shiur 9",
+    "album": "יום טוב",
+    "comment": "drive:1ZqikcG7cwBRpRPxO4z1kQ96ieoT_kFq7"
+   },
+   "error": null,
+   "seconds": 76.84,
+   "ok": true,
+   "warnings": [
+    "source true peak 0.6 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -21.07,
+     "TP": 0.63,
+     "LRA": 8.5,
+     "threshold": -32.14
+    },
+    "loudnorm_offset": 0.52,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-21.07:measured_TP=0.63:measured_LRA=8.5:measured_thresh=-32.14:offset=0.52:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "shiur 9",
+     "TALB": "יום טוב",
+     "COMM": "drive:1ZqikcG7cwBRpRPxO4z1kQ96ieoT_kFq7"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 66
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "wav",
+    "is_audio": true,
+    "codec": "pcm_s16le",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 7056000,
+    "bitrate_mode": "lossless",
+    "duration_declared": 1672.33,
+    "duration_decoded": 1672.33,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -21.0,
+     "threshold": -32.1,
+     "LRA": 8.6,
+     "TP": 0.6,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "wav:block_align_wrong",
+     "wav:byte_rate_wrong",
+     "true_peak_over_0dBFS"
+    ],
+    "size": 147499564,
+    "sha256": "c0aba28293f3b3689b9f1a3508b5219f10ee6605b35b49eb3d5bbaa67f058a6a",
+    "clipped_samples": 49,
+    "background_lufs_p10": -43.4,
+    "snr_estimate_db": 22.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1672.33,
+    "duration_decoded": 1672.33,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.6,
+     "threshold": -27.5,
+     "LRA": 7.0,
+     "TP": 0.3,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS"
+    ],
+    "size": 20068785,
+    "sha256": "2a060dc232ee8fd5c44cb5867554979a6cb427d4eccc6aa3de3a443c10f79593",
+    "clipped_samples": 66,
+    "background_lufs_p10": -36.7,
+    "snr_estimate_db": 20.1,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1w4Fb1w_JiPwjj4vsmXo77F7HGfUpqhAW",
+    "name": "Reshimas HaMenorah.mp3",
+    "path": "שונות/Reshimas HaMenorah.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 23938018,
+    "drive_modified": "6/25/20",
+    "why_sampled": "only file in shonos folder; 2020"
+   },
+   "tags_in": {
+    "title": "Reshimas HaMenorah",
+    "album": "שונות",
+    "comment": "drive:1w4Fb1w_JiPwjj4vsmXo77F7HGfUpqhAW"
+   },
+   "error": null,
+   "seconds": 133.05,
+   "ok": true,
+   "warnings": [
+    "source is 24000 Hz; upsampled, no added bandwidth"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -22.39,
+     "TP": -0.06,
+     "LRA": 6.4,
+     "threshold": -33.17
+    },
+    "loudnorm_offset": 1.13,
+    "correction_pass": false,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-22.39:measured_TP=-0.06:measured_LRA=6.4:measured_thresh=-33.17:offset=1.13:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Reshimas HaMenorah",
+     "TALB": "שונות",
+     "COMM": "drive:1w4Fb1w_JiPwjj4vsmXo77F7HGfUpqhAW"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 24000,
+    "channels": 2,
+    "bit_rate": 56000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3419.106,
+    "duration_decoded": 3419.088,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -22.3,
+     "threshold": -33.1,
+     "LRA": 6.4,
+     "TP": -0.1,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": -0.1,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "no_xing_header",
+     "low_sample_rate",
+     "tag:id3v1_present",
+     "tag:junk:empty_value",
+     "tag:junk:title_has_file_extension",
+     "tag:junk:zero_date"
+    ],
+    "size": 23938018,
+    "sha256": "fee06287a7d01792c680963c1d02a12eeee65aa421b7b553902bf0fedeb09b9b",
+    "clipped_samples": 468,
+    "background_lufs_p10": -43.5,
+    "snr_estimate_db": 21.2,
+    "decode_error_count": 0,
+    "channel_classification": "near_mono_stereo"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3419.088,
+    "duration_decoded": 3419.088,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.7,
+     "threshold": -27.5,
+     "LRA": 4.5,
+     "TP": -1.3,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.3,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 41029874,
+    "sha256": "08ae98c55b07758e5c51efc565728b267f35fd30bd92f5de6e1f61a73e9832e9",
+    "clipped_samples": 0,
+    "background_lufs_p10": -37.6,
+    "snr_estimate_db": 20.9,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1NrSAUMfR7cra6xCznNXwS7Oy2EdsBKXb",
+    "name": "Shiur 2.mp3",
+    "path": "אידיש - אנ\"ש/באתי לגני תשכ\"ג/Shiur 2.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 21008782,
+    "drive_modified": "1/22/23",
+    "why_sampled": "yiddish anash folder; 2023"
+   },
+   "tags_in": {
+    "title": "Shiur 2",
+    "album": "באתי לגני תשכ\"ג",
+    "comment": "drive:1NrSAUMfR7cra6xCznNXwS7Oy2EdsBKXb"
+   },
+   "error": null,
+   "seconds": 125.16,
+   "ok": true,
+   "warnings": [],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -21.56,
+     "TP": -0.06,
+     "LRA": 10.8,
+     "threshold": -32.75
+    },
+    "loudnorm_offset": -0.19,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-21.56:measured_TP=-0.06:measured_LRA=10.8:measured_thresh=-32.75:offset=-0.19:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 2",
+     "TALB": "באתי לגני תשכ\"ג",
+     "COMM": "drive:1NrSAUMfR7cra6xCznNXwS7Oy2EdsBKXb"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 71
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2625.439,
+    "duration_decoded": 2625.439,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -21.5,
+     "threshold": -32.7,
+     "LRA": 10.8,
+     "TP": -0.1,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.2,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 21008782,
+    "sha256": "060081a361f1297eace0c3b24ae408e0f22eef11695b056f6a64d603ec1502c5",
+    "clipped_samples": 29,
+    "background_lufs_p10": -43.4,
+    "snr_estimate_db": 21.9,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2625.439,
+    "duration_decoded": 2625.439,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.3,
+     "threshold": -27.3,
+     "LRA": 8.3,
+     "TP": 0.5,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS"
+    ],
+    "size": 31506359,
+    "sha256": "8b9e7bdcf9f1902750d1224c028f3f2b0e4b8cbe5ce06b618c4a08b82920f16c",
+    "clipped_samples": 71,
+    "background_lufs_p10": -35.8,
+    "snr_estimate_db": 19.5,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1HRr2DIY9kofxDHDVkQC0vUQ6wE3Wug5L",
+    "name": "Shiur 3.mp3",
+    "path": "אידיש - היכל מנחם מונסי/אגרת הקודש סימן כו/Shiur 3.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mp3",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 26164180,
+    "drive_modified": "1/14/20",
+    "why_sampled": "heichal menachem monsey folder; audio/mp3 icon; 2020"
+   },
+   "tags_in": {
+    "title": "Shiur 3",
+    "album": "אגרת הקודש סימן כו",
+    "comment": "drive:1HRr2DIY9kofxDHDVkQC0vUQ6wE3Wug5L"
+   },
+   "error": null,
+   "seconds": 132.89,
+   "ok": true,
+   "warnings": [
+    "source is clipped (26160 full-scale samples); cannot be undone",
+    "source true peak 0.3 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -18.84,
+     "TP": 0.31,
+     "LRA": 4.7,
+     "threshold": -29.7
+    },
+    "loudnorm_offset": 0.28,
+    "correction_pass": false,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-18.84:measured_TP=0.31:measured_LRA=4.7:measured_thresh=-29.7:offset=0.28:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 3",
+     "TALB": "אגרת הקודש סימן כו",
+     "COMM": "drive:1HRr2DIY9kofxDHDVkQC0vUQ6wE3Wug5L"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 2
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 2,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3269.93,
+    "duration_decoded": 3269.93,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -18.8,
+     "threshold": -29.7,
+     "LRA": 4.7,
+     "TP": 0.3,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS",
+     "clipping"
+    ],
+    "size": 26164180,
+    "sha256": "27e4fb9838634abbea4887115f4249993ab3efc60154c06830835beea2cac955",
+    "clipped_samples": 26160,
+    "background_lufs_p10": -37.4,
+    "snr_estimate_db": 18.6,
+    "decode_error_count": 0,
+    "channel_classification": "near_mono_stereo"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3269.93,
+    "duration_decoded": 3269.93,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.5,
+     "threshold": -27.3,
+     "LRA": 4.6,
+     "TP": -0.6,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.8,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 39239968,
+    "sha256": "dc49ddcfbaabdeac19b2fa21ca145b21bb740a9f00a0ee40c80625c18a5ae71f",
+    "clipped_samples": 2,
+    "background_lufs_p10": -33.6,
+    "snr_estimate_db": 17.1,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1I8rNwQb4n3m0Upjm8ejtE8WKsjG0kjGB",
+    "name": "2.mp3",
+    "path": "אידיש - ישיבה/קונטרס ענינה של תורת החסידות/2.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mp3",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 21982416,
+    "drive_modified": "6/26/19",
+    "why_sampled": "yiddish yeshiva folder; audio/mp3 icon; 2019 (oldest)"
+   },
+   "tags_in": {
+    "title": "2",
+    "album": "קונטרס ענינה של תורת החסידות",
+    "comment": "drive:1I8rNwQb4n3m0Upjm8ejtE8WKsjG0kjGB"
+   },
+   "error": null,
+   "seconds": 126.94,
+   "ok": true,
+   "warnings": [
+    "source true peak 0.1 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -17.91,
+     "TP": 0.11,
+     "LRA": 9.1,
+     "threshold": -29.16
+    },
+    "loudnorm_offset": 0.71,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-17.91:measured_TP=0.11:measured_LRA=9.1:measured_thresh=-29.16:offset=0.71:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "2",
+     "TALB": "קונטרס ענינה של תורת החסידות",
+     "COMM": "drive:1I8rNwQb4n3m0Upjm8ejtE8WKsjG0kjGB"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 1
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 56000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3140.329,
+    "duration_decoded": 3140.31,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -17.9,
+     "threshold": -29.1,
+     "LRA": 9.0,
+     "TP": 0.1,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "no_xing_header",
+     "true_peak_over_0dBFS",
+     "tag:id3v1_present"
+    ],
+    "size": 21982416,
+    "sha256": "fe4322abbde70e2b6c5f317d3a6cc46952d77721f6cf1cf0405b6b4c6366e905",
+    "clipped_samples": 1244,
+    "background_lufs_p10": -42.4,
+    "snr_estimate_db": 24.5,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3140.31,
+    "duration_decoded": 3140.31,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.7,
+     "threshold": -27.8,
+     "LRA": 6.8,
+     "TP": -0.9,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.9,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 37684541,
+    "sha256": "a8517abe626b9f72ea319d8a9c95864e03646b5a860af40cfdd894b86ab1851b",
+    "clipped_samples": 1,
+    "background_lufs_p10": -38.3,
+    "snr_estimate_db": 21.6,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "14yrR8bBTFUF_2gTxB9VML7xEfRv2x0Tj",
+    "name": "Shiur 1 (25-6).mp3",
+    "path": "אנגלית - אנ\"ש - עיון/המשך תרס\"ו/תרס\"ו - על הסדר/4. לולב וערבה תרס\"ו/Shiur 1 (25-6).mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mp3",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 12442369,
+    "drive_modified": "4/20/23",
+    "why_sampled": "english anash iyun folder; audio/mp3 icon; 2023"
+   },
+   "tags_in": {
+    "title": "Shiur 1 (25-6)",
+    "album": "4. לולב וערבה תרס\"ו",
+    "comment": "drive:14yrR8bBTFUF_2gTxB9VML7xEfRv2x0Tj"
+   },
+   "error": null,
+   "seconds": 79.31,
+   "ok": true,
+   "warnings": [
+    "source true peak 0.1 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -17.07,
+     "TP": 0.12,
+     "LRA": 7.8,
+     "threshold": -28.22
+    },
+    "loudnorm_offset": 0.06,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-17.07:measured_TP=0.12:measured_LRA=7.8:measured_thresh=-28.22:offset=0.06:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 1 (25-6)",
+     "TALB": "4. לולב וערבה תרס\"ו",
+     "COMM": "drive:14yrR8bBTFUF_2gTxB9VML7xEfRv2x0Tj"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 32000,
+    "channels": 1,
+    "bit_rate": 56000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1776.76,
+    "duration_decoded": 1776.76,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -17.0,
+     "threshold": -28.2,
+     "LRA": 7.9,
+     "TP": 0.1,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS",
+     "tag:id3v1_present",
+     "tag:junk:empty_value",
+     "tag:junk:title_has_file_extension",
+     "tag:junk:trial_software_tag",
+     "tag:junk:zero_date"
+    ],
+    "size": 12442369,
+    "sha256": "8f6b819312b727ea082dda1ca35efd806ead1d03e4e7c54ec77ad877f4a8a920",
+    "clipped_samples": 1224,
+    "background_lufs_p10": -41.9,
+    "snr_estimate_db": 24.9,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1776.76,
+    "duration_decoded": 1776.76,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.4,
+     "threshold": -27.5,
+     "LRA": 6.5,
+     "TP": -1.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.2,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 21322074,
+    "sha256": "7f2ca18f6864ebee2bec980402999854f52dc9a414f3c827f466882e552b70d1",
+    "clipped_samples": 0,
+    "background_lufs_p10": -39.4,
+    "snr_estimate_db": 23.0,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "19Hen098KkJXxOmzSthQZx2PdzAtCKXdr",
+    "name": "Shiur 10.mp3",
+    "path": "אנגלית - אנ''ש - גירסא/ד\"ה באתי לגני תשי''ט/Shiur 10.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mp3",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 8642702,
+    "drive_modified": "6/26/19",
+    "why_sampled": "english anash girsa folder; audio/mp3 icon; 2019"
+   },
+   "tags_in": {
+    "title": "Shiur 10",
+    "album": "ד\"ה באתי לגני תשי''ט",
+    "comment": "drive:19Hen098KkJXxOmzSthQZx2PdzAtCKXdr"
+   },
+   "error": null,
+   "seconds": 53.77,
+   "ok": true,
+   "warnings": [
+    "source is clipped (18955 full-scale samples); cannot be undone",
+    "source true peak 0.2 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -16.19,
+     "TP": 0.2,
+     "LRA": 7.6,
+     "threshold": -27.07
+    },
+    "loudnorm_offset": -0.55,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-16.19:measured_TP=0.2:measured_LRA=7.6:measured_thresh=-27.07:offset=-0.55:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 10",
+     "TALB": "ד\"ה באתי לגני תשי''ט",
+     "COMM": "drive:19Hen098KkJXxOmzSthQZx2PdzAtCKXdr"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 56000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1234.644,
+    "duration_decoded": 1234.625,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.2,
+     "threshold": -27.0,
+     "LRA": 7.7,
+     "TP": 0.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "no_xing_header",
+     "true_peak_over_0dBFS",
+     "clipping",
+     "tag:id3v1:question_marks_lossy_conversion",
+     "tag:id3v1_present"
+    ],
+    "size": 8642702,
+    "sha256": "89701544e6747d6c78cf2499c5d851a1732ad6a7f8770de72b47d57e3665572e",
+    "clipped_samples": 18955,
+    "background_lufs_p10": -37.6,
+    "snr_estimate_db": 21.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1234.625,
+    "duration_decoded": 1234.625,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.2,
+     "threshold": -26.9,
+     "LRA": 5.2,
+     "TP": -1.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.3,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 14816320,
+    "sha256": "1b81c90d34f3d5f96489659fb3f611a1d048f72c922321993a2497123ae486c2",
+    "clipped_samples": 0,
+    "background_lufs_p10": -35.4,
+    "snr_estimate_db": 19.2,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1WT9eTlc_jJi6M1Xih8wEEdRa3XAqVl1k",
+    "name": "Shiur 1.mp3",
+    "path": "אנגלית - ישיבה/אשה כי תזריע תשכ\"ה/Shiur 1.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 20042602,
+    "drive_modified": "5/4/20",
+    "why_sampled": "english yeshiva folder; 2020"
+   },
+   "tags_in": {
+    "title": "Shiur 1",
+    "album": "אשה כי תזריע תשכ\"ה",
+    "comment": "drive:1WT9eTlc_jJi6M1Xih8wEEdRa3XAqVl1k"
+   },
+   "error": null,
+   "seconds": 184.7,
+   "ok": true,
+   "warnings": [
+    "source true peak 0.8 dBTP is over 0 (clipped/overloaded)",
+    "source is 24000 Hz; upsampled, no added bandwidth"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -20.82,
+     "TP": 0.77,
+     "LRA": 6.8,
+     "threshold": -31.77
+    },
+    "loudnorm_offset": 1.9,
+    "correction_pass": true,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-20.82:measured_TP=0.77:measured_LRA=6.8:measured_thresh=-31.77:offset=1.90:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 1",
+     "TALB": "אשה כי תזריע תשכ\"ה",
+     "COMM": "drive:1WT9eTlc_jJi6M1Xih8wEEdRa3XAqVl1k"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "first_pass_output_I": -16.8,
+    "output_full_scale_samples": 1
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 24000,
+    "channels": 2,
+    "bit_rate": 56000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2862.618,
+    "duration_decoded": 2862.6,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -20.7,
+     "threshold": -31.7,
+     "LRA": 6.9,
+     "TP": 0.8,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "no_xing_header",
+     "true_peak_over_0dBFS",
+     "low_sample_rate",
+     "tag:id3v1_present",
+     "tag:junk:empty_value",
+     "tag:junk:trial_software_tag",
+     "tag:junk:zero_date"
+    ],
+    "size": 20042602,
+    "sha256": "12bf6f7f41db35e9fdc8ebfc69783b961e805500a6f7ee49c1383ab38d3beb3c",
+    "clipped_samples": 769,
+    "background_lufs_p10": -44.7,
+    "snr_estimate_db": 24.0,
+    "decode_error_count": 0,
+    "channel_classification": "near_mono_stereo"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2862.6,
+    "duration_decoded": 2862.6,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.4,
+     "threshold": -27.3,
+     "LRA": 4.8,
+     "TP": -0.3,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 34352040,
+    "sha256": "fcb84d3145c2651eb6c494ac190a523dbf1c47f747f3255a068ad55000c45721",
+    "clipped_samples": 1,
+    "background_lufs_p10": -41.7,
+    "snr_estimate_db": 25.3,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1w7ArKwuxlzsc3a5dmLI7s-lczOK8DcMS",
+    "name": "Shiur 12 (2b).mp3",
+    "path": "גמרא/Bava Basra/Shiur 12 (2b).mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 16648724,
+    "drive_modified": "Aug 13",
+    "why_sampled": "gemara folder; 'Aug 13' date"
+   },
+   "tags_in": {
+    "title": "Shiur 12 (2b)",
+    "album": "Bava Basra",
+    "comment": "drive:1w7ArKwuxlzsc3a5dmLI7s-lczOK8DcMS"
+   },
+   "error": null,
+   "seconds": 100.92,
+   "ok": true,
+   "warnings": [],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -19.26,
+     "TP": -0.15,
+     "LRA": 8.6,
+     "threshold": -30.49
+    },
+    "loudnorm_offset": 0.41,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-19.26:measured_TP=-0.15:measured_LRA=8.6:measured_thresh=-30.49:offset=0.41:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 12 (2b)",
+     "TALB": "Bava Basra",
+     "COMM": "drive:1w7ArKwuxlzsc3a5dmLI7s-lczOK8DcMS"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 48000,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2080.536,
+    "duration_decoded": 2080.525,
+    "lost_audio_estimate_s": 0.011,
+    "loudness": {
+     "I": -19.2,
+     "threshold": -30.4,
+     "LRA": 8.6,
+     "TP": -0.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.2,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 16648724,
+    "sha256": "0cf70663e64188614f2491f4fe499880825b42d67029f1cae49d7e5d0dd30bf7",
+    "clipped_samples": 528,
+    "background_lufs_p10": -50.2,
+    "snr_estimate_db": 31.0,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2080.525,
+    "duration_decoded": 2080.525,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.6,
+     "threshold": -27.6,
+     "LRA": 6.1,
+     "TP": -1.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.2,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 24967389,
+    "sha256": "c2bfc6dca141552c8e447131ff76c5565c8349a8a1e100fa74d653f66f9281d5",
+    "clipped_samples": 0,
+    "background_lufs_p10": -45.2,
+    "snr_estimate_db": 28.6,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1NjzL__mbls5n8qJLzfKdI_Dfwhq2zUN0",
+    "name": "Shiur 8 (Perek 3 (2)).mp3",
+    "path": "תניא - אנגלית/1. Likkutei Amorim/Shiur 8 (Perek 3 (2)).mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 25650824,
+    "drive_modified": "12/21/20",
+    "why_sampled": "tanya english folder; 2020"
+   },
+   "tags_in": {
+    "title": "Shiur 8 (Perek 3 (2))",
+    "album": "1. Likkutei Amorim",
+    "comment": "drive:1NjzL__mbls5n8qJLzfKdI_Dfwhq2zUN0"
+   },
+   "error": null,
+   "seconds": 220.59,
+   "ok": true,
+   "warnings": [
+    "source is 24000 Hz; upsampled, no added bandwidth"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -21.94,
+     "TP": -0.33,
+     "LRA": 7.2,
+     "threshold": -32.68
+    },
+    "loudnorm_offset": 1.94,
+    "correction_pass": true,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-21.94:measured_TP=-0.33:measured_LRA=7.2:measured_thresh=-32.68:offset=1.94:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 8 (Perek 3 (2))",
+     "TALB": "1. Likkutei Amorim",
+     "COMM": "drive:1NjzL__mbls5n8qJLzfKdI_Dfwhq2zUN0"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "first_pass_output_I": -16.8,
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 24000,
+    "channels": 2,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3205.721,
+    "duration_decoded": 3205.721,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -21.9,
+     "threshold": -32.6,
+     "LRA": 7.2,
+     "TP": -0.3,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": -0.3,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "low_sample_rate",
+     "tag:id3v1_present",
+     "tag:junk:empty_value",
+     "tag:junk:zero_date"
+    ],
+    "size": 25650824,
+    "sha256": "fc203aed12103c956930efda0764c6dc54598553d18bf6f4f42a152ff13688d0",
+    "clipped_samples": 294,
+    "background_lufs_p10": -38.2,
+    "snr_estimate_db": 16.3,
+    "decode_error_count": 0,
+    "channel_classification": "near_mono_stereo"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 3205.721,
+    "duration_decoded": 3205.721,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.3,
+     "threshold": -26.9,
+     "LRA": 4.6,
+     "TP": -1.1,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.2,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 38469488,
+    "sha256": "85a2f0b29650a956868fd5eaf69e94860b7a59e4c27d004e38a00a7528c8ebb4",
+    "clipped_samples": 0,
+    "background_lufs_p10": -31.4,
+    "snr_estimate_db": 15.1,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1dcxx-gFpiWOBIIvl-BkNVH5QRFo_mpMz",
+    "name": "Shiur 1 (1-5).mp3",
+    "path": "אנגלית - אנ\"ש - עיון/תורת רבינו/להבין ענין נרות חנוכה תשכ\"ו/Shiur 1 (1-5).mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 22048762,
+    "drive_modified": "12/13/25",
+    "why_sampled": "newest (12/13/25)"
+   },
+   "tags_in": {
+    "title": "Shiur 1 (1-5)",
+    "album": "להבין ענין נרות חנוכה תשכ\"ו",
+    "comment": "drive:1dcxx-gFpiWOBIIvl-BkNVH5QRFo_mpMz"
+   },
+   "error": null,
+   "seconds": 120.18,
+   "ok": true,
+   "warnings": [
+    "source is 24000 Hz; upsampled, no added bandwidth"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -19.05,
+     "TP": 0.05,
+     "LRA": 11.5,
+     "threshold": -30.19
+    },
+    "loudnorm_offset": 0.37,
+    "correction_pass": false,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-19.05:measured_TP=0.05:measured_LRA=11.5:measured_thresh=-30.19:offset=0.37:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Shiur 1 (1-5)",
+     "TALB": "להבין ענין נרות חנוכה תשכ\"ו",
+     "COMM": "drive:1dcxx-gFpiWOBIIvl-BkNVH5QRFo_mpMz"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 24000,
+    "channels": 2,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2755.536,
+    "duration_decoded": 2755.514,
+    "lost_audio_estimate_s": 0.022,
+    "loudness": {
+     "I": -19.0,
+     "threshold": -30.1,
+     "LRA": 11.5,
+     "TP": 0.0,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": -0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "low_sample_rate",
+     "channels:dual_mono"
+    ],
+    "size": 22048762,
+    "sha256": "c0f0824fc862634fa92782a891eee07e6c8125589b32b5d1cc0d5649623e1b7b",
+    "clipped_samples": 3126,
+    "background_lufs_p10": -40.4,
+    "snr_estimate_db": 21.4,
+    "decode_error_count": 0,
+    "channel_classification": "dual_mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2755.514,
+    "duration_decoded": 2755.514,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.6,
+     "threshold": -27.4,
+     "LRA": 7.0,
+     "TP": -1.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.5,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 33067159,
+    "sha256": "aefbf22a570ea9d36112132992095306dfe9126b9448a4d7589d3732d221a674",
+    "clipped_samples": 0,
+    "background_lufs_p10": -34.8,
+    "snr_estimate_db": 18.2,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "1rmJL9pj2j5VM-WLsEh1kGMb0B3abOCan",
+    "name": "Perek 48 (?).mp3",
+    "path": "תניא - אנגלית/1. Likkutei Amorim/פרקים מח ואילך (לא כ\"כ מסודר)/Perek 48 (?).mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 17568739,
+    "drive_modified": "11/5/25",
+    "why_sampled": "11/5/25; tanya english"
+   },
+   "tags_in": {
+    "title": "Perek 48 (?)",
+    "album": "פרקים מח ואילך (לא כ\"כ מסודר)",
+    "comment": "drive:1rmJL9pj2j5VM-WLsEh1kGMb0B3abOCan"
+   },
+   "error": null,
+   "seconds": 103.35,
+   "ok": true,
+   "warnings": [
+    "source true peak 2.9 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -17.39,
+     "TP": 2.91,
+     "LRA": 8.9,
+     "threshold": -28.58
+    },
+    "loudnorm_offset": 0.08,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-17.39:measured_TP=2.91:measured_LRA=8.9:measured_thresh=-28.58:offset=0.08:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Perek 48 (?)",
+     "TALB": "פרקים מח ואילך (לא כ\"כ מסודר)",
+     "COMM": "drive:1rmJL9pj2j5VM-WLsEh1kGMb0B3abOCan"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 113
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2196.0,
+    "duration_decoded": 2196.0,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -17.4,
+     "threshold": -28.5,
+     "LRA": 8.8,
+     "TP": 2.9,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS",
+     "tag:id3v1_present"
+    ],
+    "size": 17568739,
+    "sha256": "bd9a101ec74ca6f7b483aaf5348b3a713e65a6aae2ede2fe6ed2de49b5fb4f76",
+    "clipped_samples": 1435,
+    "background_lufs_p10": -41.1,
+    "snr_estimate_db": 23.7,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2196.0,
+    "duration_decoded": 2196.0,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.5,
+     "threshold": -27.5,
+     "LRA": 6.5,
+     "TP": 1.0,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS"
+    ],
+    "size": 26352960,
+    "sha256": "9d3dd36f38f4f7042282ec62997d0f00dbd73eb90bf78a30836e9d4bb02d87f8",
+    "clipped_samples": 113,
+    "background_lufs_p10": -38.5,
+    "snr_estimate_db": 22.0,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "gurari",
+    "drive_id": "16F3NCkQMv_dOOG3yy1h6f1xM2VE5RqyA",
+    "name": "SoundRecord-2024-11-24-09-38-42.mp3",
+    "path": "תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2024-11-24-09-38-42.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mpeg",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 15189540,
+    "drive_modified": "Mar 9",
+    "why_sampled": "'Mar 9' date; SoundRecord phone-app file"
+   },
+   "tags_in": {
+    "title": "SoundRecord-2024-11-24-09-38-42",
+    "album": "פרקים יח ואילך - עוד לא מסודר",
+    "comment": "drive:16F3NCkQMv_dOOG3yy1h6f1xM2VE5RqyA"
+   },
+   "error": null,
+   "seconds": 145.96,
+   "ok": true,
+   "warnings": [],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -25.69,
+     "TP": -0.3,
+     "LRA": 9.0,
+     "threshold": -36.51
+    },
+    "loudnorm_offset": 1.74,
+    "correction_pass": true,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-25.69:measured_TP=-0.3:measured_LRA=9.0:measured_thresh=-36.51:offset=1.74:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "SoundRecord-2024-11-24-09-38-42",
+     "TALB": "פרקים יח ואילך - עוד לא מסודר",
+     "COMM": "drive:16F3NCkQMv_dOOG3yy1h6f1xM2VE5RqyA"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "first_pass_output_I": -16.9,
+    "output_full_scale_samples": 49
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1898.585,
+    "duration_decoded": 1898.585,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -25.7,
+     "threshold": -36.5,
+     "LRA": 8.9,
+     "TP": -0.3,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.3,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "tag:id3v1_present"
+    ],
+    "size": 15189540,
+    "sha256": "283d70cfe236582878697a3e7d8c6a8406b9f30e7c8818c01171ce7a0ac07d1d",
+    "clipped_samples": 19,
+    "background_lufs_p10": -41.1,
+    "snr_estimate_db": 15.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1898.585,
+    "duration_decoded": 1898.585,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.5,
+     "threshold": -27.0,
+     "LRA": 5.5,
+     "TP": 0.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS",
+     "noisy"
+    ],
+    "size": 22784149,
+    "sha256": "4927fc390cc083a3e9e3a0ed466afd268046475db8a03dd34dfbd1eb8ebc4e0a",
+    "clipped_samples": 49,
+    "background_lufs_p10": -28.9,
+    "snr_estimate_db": 12.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "baras",
+    "drive_id": "1lKmHaqn4aGTAPS2swcZW56dMjzUzX6aw",
+    "name": "36 VTZ answering questions.amr",
+    "path": "Ve'ateh Tetzaveh/36 VTZ answering questions.amr",
+    "name_extension": "amr",
+    "icon_type": "application/octet-stream",
+    "served_content_type": "application/octet-stream",
+    "drive_size": 2461702,
+    "drive_modified": "2/8/20",
+    "why_sampled": ".amr, served application/octet-stream"
+   },
+   "tags_in": {
+    "title": "36 VTZ answering questions",
+    "album": "Ve'ateh Tetzaveh",
+    "comment": "drive:1lKmHaqn4aGTAPS2swcZW56dMjzUzX6aw"
+   },
+   "error": null,
+   "seconds": 99.45,
+   "ok": true,
+   "warnings": [
+    "source is 8000 Hz; upsampled, no added bandwidth"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -23.44,
+     "TP": -1.79,
+     "LRA": 12.0,
+     "threshold": -34.43
+    },
+    "loudnorm_offset": 1.81,
+    "correction_pass": true,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-23.44:measured_TP=-1.79:measured_LRA=12.0:measured_thresh=-34.43:offset=1.81:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "36 VTZ answering questions",
+     "TALB": "Ve'ateh Tetzaveh",
+     "COMM": "drive:1lKmHaqn4aGTAPS2swcZW56dMjzUzX6aw"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "first_pass_output_I": -16.9,
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "amr",
+    "is_audio": true,
+    "codec": "amr_nb",
+    "sample_rate": 8000,
+    "channels": 1,
+    "bit_rate": 12400,
+    "bitrate_mode": null,
+    "duration_declared": 1538.56,
+    "duration_decoded": 1538.56,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -23.2,
+     "threshold": -34.2,
+     "LRA": 12.0,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -2.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "low_sample_rate"
+    ],
+    "size": 2461702,
+    "sha256": "16f1e908e40b37e418e861ff5182a12ddd8c8195c94d9f2a8fe79552647db10e",
+    "clipped_samples": 0,
+    "background_lufs_p10": -39.4,
+    "snr_estimate_db": 16.2,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1538.56,
+    "duration_decoded": 1538.56,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.6,
+     "threshold": -27.2,
+     "LRA": 7.5,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.8,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "noisy"
+    ],
+    "size": 18463564,
+    "sha256": "84bec7528cbc54d731b973ccf92d68c29da17ece39437d930ba9694cf4615a27",
+    "clipped_samples": 0,
+    "background_lufs_p10": -29.2,
+    "snr_estimate_db": 12.6,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "baras",
+    "drive_id": "1W7GVERcQngHyIewDLP7fz9a0Z8Oe0mNk",
+    "name": "rabbi Baras 14 Kislev.WAV",
+    "path": "Farbrengens secretly recorded by bochurim/rabbi Baras 14 Kislev.WAV",
+    "name_extension": "wav",
+    "icon_type": "audio/wav",
+    "served_content_type": "audio/wav",
+    "drive_size": 28014636,
+    "drive_modified": "2/8/20",
+    "why_sampled": ".WAV farbrengen 'secretly recorded' (smallest of 3)"
+   },
+   "tags_in": {
+    "title": "rabbi Baras 14 Kislev",
+    "album": "Farbrengens secretly recorded by bochurim",
+    "comment": "drive:1W7GVERcQngHyIewDLP7fz9a0Z8Oe0mNk"
+   },
+   "error": null,
+   "seconds": 24.1,
+   "ok": true,
+   "warnings": [
+    "source is clipped (14182 full-scale samples); cannot be undone",
+    "source true peak 1.0 dBTP is over 0 (clipped/overloaded)",
+    "source is 24000 Hz; upsampled, no added bandwidth"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -17.71,
+     "TP": 0.97,
+     "LRA": 11.7,
+     "threshold": -29.04
+    },
+    "loudnorm_offset": 0.77,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-17.71:measured_TP=0.97:measured_LRA=11.7:measured_thresh=-29.04:offset=0.77:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "rabbi Baras 14 Kislev",
+     "TALB": "Farbrengens secretly recorded by bochurim",
+     "COMM": "drive:1W7GVERcQngHyIewDLP7fz9a0Z8Oe0mNk"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "wav",
+    "is_audio": true,
+    "codec": "pcm_s16le",
+    "sample_rate": 24000,
+    "channels": 1,
+    "bit_rate": 384000,
+    "bitrate_mode": "lossless",
+    "duration_declared": 583.637,
+    "duration_decoded": 583.637,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -17.6,
+     "threshold": -29.0,
+     "LRA": 11.6,
+     "TP": 1.0,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS",
+     "clipping",
+     "low_sample_rate"
+    ],
+    "size": 28014636,
+    "sha256": "61b8df0912c305ac8956a15a704eaa93cc087fc59056687753b3f70ae345dd7b",
+    "clipped_samples": 14182,
+    "background_lufs_p10": -38.0,
+    "snr_estimate_db": 20.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 583.637,
+    "duration_decoded": 583.637,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.7,
+     "threshold": -27.7,
+     "LRA": 8.4,
+     "TP": -1.4,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.4,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 7004731,
+    "sha256": "dfaef5f30a34aad72eb2f269768a2525adb7b2963e04d81454b5f99d0f96168a",
+    "clipped_samples": 0,
+    "background_lufs_p10": -34.1,
+    "snr_estimate_db": 17.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "baras",
+    "drive_id": "1nJp4M7d5f2OeXQieCxD0TmI9hE8P0UsH",
+    "name": "can we actually bring Moshiach?",
+    "path": "אמונה ומס'נ/can we actually bring Moshiach?",
+    "name_extension": null,
+    "icon_type": "audio/x-m4a",
+    "served_content_type": "audio/mp4",
+    "drive_size": 16275151,
+    "drive_modified": "2/8/20",
+    "why_sampled": "m4a with NO extension in name"
+   },
+   "tags_in": {
+    "title": "can we actually bring Moshiach?",
+    "album": "אמונה ומס'נ",
+    "comment": "drive:1nJp4M7d5f2OeXQieCxD0TmI9hE8P0UsH"
+   },
+   "error": null,
+   "seconds": 46.88,
+   "ok": true,
+   "warnings": [
+    "source is clipped (26769 full-scale samples); cannot be undone",
+    "source true peak 2.4 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -14.49,
+     "TP": 2.44,
+     "LRA": 8.8,
+     "threshold": -25.84
+    },
+    "loudnorm_offset": 0.2,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-14.49:measured_TP=2.44:measured_LRA=8.8:measured_thresh=-25.84:offset=0.20:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "can we actually bring Moshiach?",
+     "TALB": "אמונה ומס'נ",
+     "COMM": "drive:1nJp4M7d5f2OeXQieCxD0TmI9hE8P0UsH"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp4",
+    "is_audio": true,
+    "codec": "aac",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 125584,
+    "bitrate_mode": null,
+    "duration_declared": 1025.463,
+    "duration_decoded": 1025.463,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -14.5,
+     "threshold": -25.8,
+     "LRA": 8.5,
+     "TP": 2.4,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS",
+     "clipping"
+    ],
+    "size": 16275151,
+    "sha256": "efacdd01bdf28f36cd35b3f9aa9f513b3302d9c42ee3a54407aafb9fe35c4358",
+    "clipped_samples": 26769,
+    "background_lufs_p10": -36.9,
+    "snr_estimate_db": 22.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1025.463,
+    "duration_decoded": 1025.463,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.4,
+     "threshold": -27.6,
+     "LRA": 7.4,
+     "TP": -1.1,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.5,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 12306399,
+    "sha256": "d87d9d40cde6ec628486bf3b883467bcb7aa36340c108da7e1e5d3276302c4bf",
+    "clipped_samples": 0,
+    "background_lufs_p10": -37.4,
+    "snr_estimate_db": 21.0,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "baras",
+    "drive_id": "1qTOXYwHNpphL4LZ7RGqFxZZx-3hQHb0k",
+    "name": "08 VTZ 2b answering questions.m4a",
+    "path": "Ve'ateh Tetzaveh/08 VTZ 2b answering questions.m4a",
+    "name_extension": "m4a",
+    "icon_type": "audio/x-m4a",
+    "served_content_type": "audio/mp4",
+    "drive_size": 25041515,
+    "drive_modified": "2/8/20",
+    "why_sampled": "m4a, 25 MB"
+   },
+   "tags_in": {
+    "title": "08 VTZ 2b answering questions",
+    "album": "Ve'ateh Tetzaveh",
+    "comment": "drive:1qTOXYwHNpphL4LZ7RGqFxZZx-3hQHb0k"
+   },
+   "error": null,
+   "seconds": 131.31,
+   "ok": true,
+   "warnings": [
+    "source true peak 0.9 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -19.92,
+     "TP": 0.86,
+     "LRA": 13.2,
+     "threshold": -31.2
+    },
+    "loudnorm_offset": 1.92,
+    "correction_pass": true,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-19.92:measured_TP=0.86:measured_LRA=13.2:measured_thresh=-31.2:offset=1.92:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "08 VTZ 2b answering questions",
+     "TALB": "Ve'ateh Tetzaveh",
+     "COMM": "drive:1qTOXYwHNpphL4LZ7RGqFxZZx-3hQHb0k"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "first_pass_output_I": -17.0,
+    "output_full_scale_samples": 31
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp4",
+    "is_audio": true,
+    "codec": "aac",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 125691,
+    "bitrate_mode": null,
+    "duration_declared": 1576.519,
+    "duration_decoded": 1576.519,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -19.9,
+     "threshold": -31.2,
+     "LRA": 13.2,
+     "TP": 0.9,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS"
+    ],
+    "size": 25041515,
+    "sha256": "d1b661e1967b402562d491c7bc4b57d79bbde2a7128474fab6fe16a234cc56f9",
+    "clipped_samples": 2011,
+    "background_lufs_p10": -38.4,
+    "snr_estimate_db": 18.5,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 1576.519,
+    "duration_decoded": 1576.519,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.7,
+     "threshold": -27.4,
+     "LRA": 7.0,
+     "TP": 0.5,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS",
+     "noisy"
+    ],
+    "size": 18919355,
+    "sha256": "f8f047e582dce4ac54bbb4e38febb2da2aa475b83ac6871b8c7e5f27eda96832",
+    "clipped_samples": 31,
+    "background_lufs_p10": -30.4,
+    "snr_estimate_db": 13.7,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "baras",
+    "drive_id": "1AP4eIa0F1Pq2LDenkL06WKOv9WmUk_oP",
+    "name": "29 VTZ 6b notes.m4a",
+    "path": "Ve'ateh Tetzaveh/29 VTZ 6b notes.m4a",
+    "name_extension": "m4a",
+    "icon_type": "audio/x-m4a",
+    "served_content_type": "audio/mp4",
+    "drive_size": 256282,
+    "drive_modified": "2/8/20",
+    "why_sampled": "m4a, tiny (256 KB) notes clip"
+   },
+   "tags_in": {
+    "title": "29 VTZ 6b notes",
+    "album": "Ve'ateh Tetzaveh",
+    "comment": "drive:1AP4eIa0F1Pq2LDenkL06WKOv9WmUk_oP"
+   },
+   "error": null,
+   "seconds": 0.83,
+   "ok": true,
+   "warnings": [
+    "source is clipped (789 full-scale samples); cannot be undone",
+    "source true peak 0.2 dBTP is over 0 (clipped/overloaded)"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "linear_gain",
+    "linear_gain_db": -2.83,
+    "measured": {
+     "I": -13.17,
+     "TP": 0.23,
+     "LRA": 1.9,
+     "threshold": -24.06
+    },
+    "loudnorm_offset": null,
+    "correction_pass": false,
+    "filter_chain": "volume=volume=-2.83dB:precision=double,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "29 VTZ 6b notes",
+     "TALB": "Ve'ateh Tetzaveh",
+     "COMM": "drive:1AP4eIa0F1Pq2LDenkL06WKOv9WmUk_oP"
+    },
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp4",
+    "is_audio": true,
+    "codec": "aac",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 124798,
+    "bitrate_mode": null,
+    "duration_declared": 16.208,
+    "duration_decoded": 16.208,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -13.2,
+     "threshold": -24.2,
+     "LRA": 2.5,
+     "TP": 0.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS",
+     "clipping"
+    ],
+    "size": 256282,
+    "sha256": "f4fb4c3444cc17f29d0125843ab5bcd935ba002bff19f6f548f8571686b4153d",
+    "clipped_samples": 789,
+    "background_lufs_p10": -42.9,
+    "snr_estimate_db": 29.7,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 16.208,
+    "duration_decoded": 16.208,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.4,
+     "threshold": -27.5,
+     "LRA": 2.5,
+     "TP": -2.6,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -2.7,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 195487,
+    "sha256": "77bb9575f444d5c274e2dddd533dda5470d3c23460dc6fb71f9d89db1ff939e9",
+    "clipped_samples": 0,
+    "background_lufs_p10": -46.1,
+    "snr_estimate_db": 29.7,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "baras",
+    "drive_id": "1IV_LCgoTdb2qN2XqRC631RYwkMmbrzI-",
+    "name": "Loving G-d, a guide for dummies. Text based class",
+    "path": "Tanya/Likutei Amarim/Perek 18/Loving G-d, a guide for dummies. Text based class",
+    "name_extension": null,
+    "icon_type": "audio/mp3",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 22396436,
+    "drive_modified": "4/27/20",
+    "why_sampled": "mp3 named '... Text based class' (no extension)"
+   },
+   "tags_in": {
+    "title": "Loving G-d, a guide for dummies. Text based class",
+    "album": "Perek 18",
+    "comment": "drive:1IV_LCgoTdb2qN2XqRC631RYwkMmbrzI-"
+   },
+   "error": null,
+   "seconds": 125.45,
+   "ok": true,
+   "warnings": [
+    "source is clipped (58786 full-scale samples); cannot be undone",
+    "source true peak 0.4 dBTP is over 0 (clipped/overloaded)",
+    "source is 22050 Hz; upsampled, no added bandwidth"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -18.33,
+     "TP": 0.35,
+     "LRA": 12.6,
+     "threshold": -29.87
+    },
+    "loudnorm_offset": 0.57,
+    "correction_pass": false,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-18.33:measured_TP=0.35:measured_LRA=12.6:measured_thresh=-29.87:offset=0.57:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Loving G-d, a guide for dummies. Text based class",
+     "TALB": "Perek 18",
+     "COMM": "drive:1IV_LCgoTdb2qN2XqRC631RYwkMmbrzI-"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 22050,
+    "channels": 2,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2799.386,
+    "duration_decoded": 2799.386,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -18.3,
+     "threshold": -29.8,
+     "LRA": 12.3,
+     "TP": 0.4,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "no_xing_header",
+     "true_peak_over_0dBFS",
+     "clipping",
+     "low_sample_rate",
+     "channels:dual_mono",
+     "tag:junk:empty_value"
+    ],
+    "size": 22396436,
+    "sha256": "9260b9e6a67bc72b6376efa45e15958258b93fb3f3bd62de047fbc182de6a401",
+    "clipped_samples": 58786,
+    "background_lufs_p10": -48.1,
+    "snr_estimate_db": 29.8,
+    "decode_error_count": 0,
+    "channel_classification": "dual_mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 2799.386,
+    "duration_decoded": 2799.386,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.6,
+     "threshold": -27.9,
+     "LRA": 8.1,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.8,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 33593508,
+    "sha256": "5966ca232a8b126dd2a7a5f0c1a363222304ea9412bf9b5113b91b8e35816a8a",
+    "clipped_samples": 0,
+    "background_lufs_p10": -42.5,
+    "snr_estimate_db": 25.9,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "baras",
+    "drive_id": "1wE2s5VRDpOr0aKs_B-1dTi-KOTDBwOY_",
+    "name": "Meditation: making G-dliness our reality",
+    "path": "Tanya/Likutei Amarim/Perek 18/Meditation: making G-dliness our reality",
+    "name_extension": null,
+    "icon_type": "audio/mp3",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 3913654,
+    "drive_modified": "4/20/20",
+    "why_sampled": "mp3 with no extension, small"
+   },
+   "tags_in": {
+    "title": "Meditation: making G-dliness our reality",
+    "album": "Perek 18",
+    "comment": "drive:1wE2s5VRDpOr0aKs_B-1dTi-KOTDBwOY_"
+   },
+   "error": null,
+   "seconds": 34.45,
+   "ok": true,
+   "warnings": [
+    "noisy source: loudness is only ~14.0 dB above the background",
+    "source is 22050 Hz; upsampled, no added bandwidth"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -27.86,
+     "TP": -0.78,
+     "LRA": 8.7,
+     "threshold": -38.49
+    },
+    "loudnorm_offset": 1.72,
+    "correction_pass": true,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-27.86:measured_TP=-0.78:measured_LRA=8.7:measured_thresh=-38.49:offset=1.72:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "Meditation: making G-dliness our reality",
+     "TALB": "Perek 18",
+     "COMM": "drive:1wE2s5VRDpOr0aKs_B-1dTi-KOTDBwOY_"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "first_pass_output_I": -16.9,
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 22050,
+    "channels": 2,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 489.038,
+    "duration_decoded": 489.038,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -27.8,
+     "threshold": -38.5,
+     "LRA": 8.4,
+     "TP": -0.8,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": -0.8,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "no_xing_header",
+     "low_sample_rate",
+     "noisy",
+     "channels:dual_mono",
+     "tag:junk:empty_value"
+    ],
+    "size": 3913654,
+    "sha256": "a1c52c18f642e543b710ec5be095e5e9b696f94e82eba62e0c41755056faf8af",
+    "clipped_samples": 64,
+    "background_lufs_p10": -41.8,
+    "snr_estimate_db": 14.0,
+    "decode_error_count": 0,
+    "channel_classification": "dual_mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 489.038,
+    "duration_decoded": 489.038,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.8,
+     "threshold": -27.2,
+     "LRA": 4.5,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.8,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "noisy"
+    ],
+    "size": 5869317,
+    "sha256": "1cd6f7ee4203620d80b13d2af019689e798f90c6d882fec94746305ebaec3cef",
+    "clipped_samples": 0,
+    "background_lufs_p10": -27.7,
+    "snr_estimate_db": 10.9,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "drive": {
+    "project": "baras",
+    "drive_id": "1Q_PSOpioAbongQ4dbZA2ExSNhKWmhjRP",
+    "name": "MIC-2008-12-15_07h41m32s.mp3",
+    "path": "Tanya/Likutei Amarim/Perek 21/MIC-2008-12-15_07h41m32s.mp3",
+    "name_extension": "mp3",
+    "icon_type": "audio/mp3",
+    "served_content_type": "audio/mpeg",
+    "drive_size": 205440,
+    "drive_modified": "2/8/20",
+    "why_sampled": "smallest .mp3 (MIC-2008 recorder file)"
+   },
+   "tags_in": {
+    "title": "MIC-2008-12-15_07h41m32s",
+    "album": "Perek 21",
+    "comment": "drive:1Q_PSOpioAbongQ4dbZA2ExSNhKWmhjRP"
+   },
+   "error": null,
+   "seconds": 2.07,
+   "ok": true,
+   "warnings": [
+    "source is clipped (1948 full-scale samples); cannot be undone",
+    "source true peak 0.2 dBTP is over 0 (clipped/overloaded)",
+    "source is 22050 Hz; upsampled, no added bandwidth",
+    "loudness off target: output -18.9 LUFS, target -16.0 +/- 1.0"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -21.17,
+     "TP": 0.21,
+     "LRA": 23.0,
+     "threshold": -35.92
+    },
+    "loudnorm_offset": 6.03,
+    "correction_pass": true,
+    "filter_chain": "pan=mono|c0=0.5*c0+0.5*c1,loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-21.17:measured_TP=0.21:measured_LRA=23.0:measured_thresh=-35.92:offset=6.03:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "MIC-2008-12-15_07h41m32s",
+     "TALB": "Perek 21",
+     "COMM": "drive:1Q_PSOpioAbongQ4dbZA2ExSNhKWmhjRP"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "first_pass_output_I": -18.8,
+    "output_full_scale_samples": 0
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": false
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 22050,
+    "channels": 2,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 25.512,
+    "duration_decoded": 25.496,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -21.1,
+     "threshold": -35.4,
+     "LRA": 23.1,
+     "TP": 0.2,
+     "measured_on": "mono_downmix"
+    },
+    "peak_dbfs": 0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "no_xing_header",
+     "true_peak_over_0dBFS",
+     "clipping",
+     "low_sample_rate",
+     "channels:dual_mono",
+     "tag:id3v1_present",
+     "tag:junk:empty_value"
+    ],
+    "size": 205440,
+    "sha256": "834c76d7210c9f97aa9b119b3762b9be479d50f3a51a369c0d2bc4f0af22b12f",
+    "clipped_samples": 1948,
+    "background_lufs_p10": -50.4,
+    "snr_estimate_db": 29.3,
+    "decode_error_count": 0,
+    "channel_classification": "dual_mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 25.496,
+    "duration_decoded": 25.496,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -18.9,
+     "threshold": -30.7,
+     "LRA": 14.6,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.8,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 306771,
+    "sha256": "2e319ffbe6cae4181e2cd60a0369fb0d4c794b967249cfca582cd9bae5cd590b",
+    "clipped_samples": 0,
+    "background_lufs_p10": -35.6,
+    "snr_estimate_db": 16.7,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  }
+ ],
+ "synthetic_tests": [
+  {
+   "file": "big_damage.mp3",
+   "size": 3631924,
+   "error": null,
+   "seconds": 22.31,
+   "ok": false,
+   "warnings": [
+    "source partially damaged: 30 decode error(s), ~10.01 s of audio lost or damaged; salvaged the rest"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -24.68,
+     "TP": -1.81,
+     "LRA": 12.0,
+     "threshold": -35.87
+    },
+    "loudnorm_offset": -0.23,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-24.68:measured_TP=-1.81:measured_LRA=12.0:measured_thresh=-35.87:offset=-0.23:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "big_damage"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 6
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 453.892,
+    "duration_decoded": 443.874,
+    "lost_audio_estimate_s": 10.005,
+    "loudness": {
+     "I": -24.6,
+     "threshold": -35.8,
+     "LRA": 11.9,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.9,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "decode_errors",
+     "junk_bytes_between_frames",
+     "xing_frame_count_wrong",
+     "declared_duration_mismatch",
+     "tag:id3v1_present"
+    ],
+    "size": 3631924,
+    "sha256": "a3ea6a451db13f1b4ea293e2192e54a42e7bcea5312b285af497aa654ee2cd22",
+    "clipped_samples": 0,
+    "background_lufs_p10": -49.9,
+    "snr_estimate_db": 25.3,
+    "decode_error_count": 30,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 443.874,
+    "duration_decoded": 443.874,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.3,
+     "threshold": -27.3,
+     "LRA": 7.3,
+     "TP": -0.0,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.2,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 5327455,
+    "sha256": "676dfaeacf7742b733f3101894a654003772a7e90779a62bb1ed09562760e77c",
+    "clipped_samples": 6,
+    "background_lufs_p10": -36.8,
+    "snr_estimate_db": 20.5,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "file": "empty.mp3",
+   "size": 0,
+   "error": "source is not decodable audio (not_audio:unknown)",
+   "seconds": 0.0,
+   "ok": false,
+   "warnings": [],
+   "params": null,
+   "verification": null,
+   "source": {
+    "sniffed_format": "unknown",
+    "is_audio": false,
+    "issues": [
+     "not_audio:unknown"
+    ],
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "decode_error_count": null
+   },
+   "output": null
+  },
+  {
+   "file": "fake.mp3",
+   "size": 103,
+   "error": "source is not decodable audio (not_audio:html)",
+   "seconds": 0.0,
+   "ok": false,
+   "warnings": [],
+   "params": null,
+   "verification": null,
+   "source": {
+    "sniffed_format": "html",
+    "is_audio": false,
+    "issues": [
+     "not_audio:html"
+    ],
+    "size": 103,
+    "sha256": "a8955a3da497c22e18e35c373b2a902f9855103e49660a6c2fadf1ff58890faf",
+    "decode_error_count": null
+   },
+   "output": null
+  },
+  {
+   "file": "hole.mp3",
+   "size": 3591924,
+   "error": null,
+   "seconds": 22.22,
+   "ok": true,
+   "warnings": [
+    "source partially damaged: 2 decode error(s), ~0.05 s of audio lost or damaged; salvaged the rest"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -24.71,
+     "TP": -1.81,
+     "LRA": 11.9,
+     "threshold": -35.91
+    },
+    "loudnorm_offset": -0.24,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-24.71:measured_TP=-1.81:measured_LRA=11.9:measured_thresh=-35.91:offset=-0.24:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "hole"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 6
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 453.892,
+    "duration_decoded": 448.863,
+    "lost_audio_estimate_s": 0.052,
+    "loudness": {
+     "I": -24.7,
+     "threshold": -35.8,
+     "LRA": 11.8,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.9,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "decode_errors",
+     "junk_bytes_between_frames",
+     "xing_frame_count_wrong",
+     "declared_duration_mismatch",
+     "tag:id3v1_present"
+    ],
+    "size": 3591924,
+    "sha256": "3e4344a514762ba227d88779fb01913fc4b3d533ce8443f6f6ecbb8f0f3dfd60",
+    "clipped_samples": 0,
+    "background_lufs_p10": -49.7,
+    "snr_estimate_db": 25.0,
+    "decode_error_count": 2,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 448.863,
+    "duration_decoded": 448.863,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.3,
+     "threshold": -27.3,
+     "LRA": 7.2,
+     "TP": -0.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.2,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 5387315,
+    "sha256": "a47a3ccf15ec6432c8acaee914daafc6ca8f8a192c6b8350f4bd3baa49976eef",
+    "clipped_samples": 6,
+    "background_lufs_p10": -36.7,
+    "snr_estimate_db": 20.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "file": "playlist.mp3",
+   "size": 38,
+   "error": "source is not decodable audio (not_audio:playlist)",
+   "seconds": 0.0,
+   "ok": false,
+   "warnings": [],
+   "params": null,
+   "verification": null,
+   "source": {
+    "sniffed_format": "playlist",
+    "is_audio": false,
+    "issues": [
+     "not_audio:playlist"
+    ],
+    "size": 38,
+    "sha256": "61492c0ce2e459b583f79619e9e6c9bf5c8f12041676a686027b0b11a8671fbe",
+    "decode_error_count": null
+   },
+   "output": null
+  },
+  {
+   "file": "small_damage.mp3",
+   "size": 3631924,
+   "error": null,
+   "seconds": 22.51,
+   "ok": true,
+   "warnings": [
+    "source partially damaged: 2 decode error(s), ~0.26 s of audio lost or damaged; salvaged the rest"
+   ],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -24.68,
+     "TP": -1.81,
+     "LRA": 11.7,
+     "threshold": -35.87
+    },
+    "loudnorm_offset": -0.24,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-24.68:measured_TP=-1.81:measured_LRA=11.7:measured_thresh=-35.87:offset=-0.24:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "small_damage"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 3
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 453.892,
+    "duration_decoded": 453.617,
+    "lost_audio_estimate_s": 0.261,
+    "loudness": {
+     "I": -24.6,
+     "threshold": -35.8,
+     "LRA": 11.7,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.9,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "decode_errors",
+     "junk_bytes_between_frames",
+     "xing_frame_count_wrong",
+     "tag:id3v1_present"
+    ],
+    "size": 3631924,
+    "sha256": "b10b01a4eca446ae3474c27a8179a2988ff676df4af166f337aaa067676e7f9b",
+    "clipped_samples": 0,
+    "background_lufs_p10": -49.9,
+    "snr_estimate_db": 25.3,
+    "decode_error_count": 2,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 453.617,
+    "duration_decoded": 453.617,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.3,
+     "threshold": -27.3,
+     "LRA": 7.2,
+     "TP": -0.3,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.4,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [],
+    "size": 5444383,
+    "sha256": "ecfd5af681d41e81e6f0755033d356648e06bce9f6d15027d0ae70111fbc2329",
+    "clipped_samples": 3,
+    "background_lufs_p10": -36.7,
+    "snr_estimate_db": 20.4,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  },
+  {
+   "file": "truncated.mp3",
+   "size": 1816379,
+   "error": null,
+   "seconds": 11.67,
+   "ok": true,
+   "warnings": [],
+   "params": {
+    "container": "mp3",
+    "encoder": "libmp3lame",
+    "bitrate_kbps": 96,
+    "bitrate_mode": "CBR",
+    "lame_quality": 2,
+    "sample_rate": 44100,
+    "channels": 1,
+    "resampler": "soxr",
+    "loudness_I": -16.0,
+    "loudness_TP": -1.5,
+    "loudness_LRA": 11.0,
+    "id3": "ID3v2.3, UTF-16 text frames, no pictures, no ID3v1",
+    "channel_strategy": "mix",
+    "loudness_mode": "loudnorm_dynamic",
+    "linear_gain_db": null,
+    "measured": {
+     "I": -26.21,
+     "TP": -1.81,
+     "LRA": 10.6,
+     "threshold": -37.34
+    },
+    "loudnorm_offset": -0.34,
+    "correction_pass": false,
+    "filter_chain": "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:measured_I=-26.21:measured_TP=-1.81:measured_LRA=10.6:measured_thresh=-37.34:offset=-0.34:linear=true:print_format=json,aformat=sample_fmts=fltp,aresample=44100:resampler=soxr,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=mono",
+    "tags_written": {
+     "TIT2": "truncated"
+    },
+    "loudnorm_reported_mode": "dynamic",
+    "output_full_scale_samples": 9
+   },
+   "verification": {
+    "passed": true,
+    "problems": [],
+    "loudness_within_tolerance": true
+   },
+   "source": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 64000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 453.892,
+    "duration_decoded": 226.979,
+    "lost_audio_estimate_s": 0.025,
+    "loudness": {
+     "I": -26.2,
+     "threshold": -37.3,
+     "LRA": 10.7,
+     "TP": -1.8,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -1.9,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "junk_bytes_between_frames",
+     "xing_frame_count_wrong",
+     "declared_duration_mismatch"
+    ],
+    "size": 1816379,
+    "sha256": "b6e6f8956130024eb969be1e0c011011ec9a48e08ce43219525007feea48eeea",
+    "clipped_samples": 0,
+    "background_lufs_p10": -51.3,
+    "snr_estimate_db": 25.1,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   },
+   "output": {
+    "sniffed_format": "mp3",
+    "is_audio": true,
+    "codec": "mp3",
+    "sample_rate": 44100,
+    "channels": 1,
+    "bit_rate": 96000,
+    "bitrate_mode": "CBR",
+    "duration_declared": 226.979,
+    "duration_decoded": 226.979,
+    "lost_audio_estimate_s": 0.0,
+    "loudness": {
+     "I": -16.3,
+     "threshold": -27.2,
+     "LRA": 6.1,
+     "TP": 0.2,
+     "measured_on": "mono"
+    },
+    "peak_dbfs": -0.0,
+    "silence": {
+     "threshold_db": -50.0,
+     "min_s": 2.0,
+     "leading_s": 0.0,
+     "trailing_s": 0.0,
+     "internal_count": 0,
+     "internal_total_s": 0,
+     "longest_internal_s": 0.0
+    },
+    "issues": [
+     "true_peak_over_0dBFS"
+    ],
+    "size": 2724716,
+    "sha256": "6262723cdb48dc8b17a24ed852ea3483d514bfdf6b00160a66dabb877c2590ff",
+    "clipped_samples": 9,
+    "background_lufs_p10": -37.0,
+    "snr_estimate_db": 20.7,
+    "decode_error_count": 0,
+    "channel_classification": "mono"
+   }
+  }
+ ]
+}

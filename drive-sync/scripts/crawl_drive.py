@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Walk the public Google Drive folder tree via embeddedfolderview (no auth).
 
-Writes raw/drive_tree.json: a flat list of every folder and file with id, parent,
+Writes <project>/raw/drive_tree.json: a flat list of every folder and file with id, parent,
 path, name, kind (folder/file), mime icon type, and Drive's "last modified" text.
-Stdlib only. Usage: crawl_drive.py [ROOT_FOLDER_ID]
+Stdlib only. Usage: crawl_drive.py --project NAME [--root FOLDER_ID]
+(the root defaults to drive_root_id in the project's sync.json).
 """
-import html, json, re, sys, time, urllib.request
+import argparse, html, json, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = "1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr"
-OUT = Path(__file__).resolve().parent.parent / "raw" / "drive_tree.json"
+import project
+
 ENTRY = re.compile(
     r'<div class="flip-entry" id="entry-([\w-]+)".*?<a href="([^"]+)"(.*?)'
     r'<div class="flip-entry-title">([^<]*)</div>.*?'
@@ -42,8 +43,14 @@ def list_folder(fid: str) -> list[dict]:
     return out
 
 
-def main() -> None:
-    root = sys.argv[1] if len(sys.argv) > 1 else ROOT
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description="Crawl a public Drive folder tree into <project>/raw/drive_tree.json")
+    project.add_project_arg(ap)
+    ap.add_argument("--root", help="Drive folder id (default: drive_root_id from sync.json)")
+    a = ap.parse_args(argv)
+    pdir = project.project_dir(a.project)
+    root = a.root or project.load_config(pdir)["drive_root_id"]
+    OUT = pdir / "raw" / "drive_tree.json"
     items: list[dict] = [{"id": root, "name": "", "kind": "folder", "parent": None, "path": "", "depth": 0}]
     frontier = [items[0]]
     with ThreadPoolExecutor(8) as ex:

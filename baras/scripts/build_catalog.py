@@ -22,9 +22,12 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime
+import sys
 from pathlib import Path
 
-import overrides
+# overrides.py is shared by every Drive project: <monorepo>/drive-sync/scripts/
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "drive-sync" / "scripts"))
+import overrides  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_TREE = ROOT / "raw" / "drive_tree.json"

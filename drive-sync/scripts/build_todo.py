@@ -8,17 +8,22 @@ TODO.md has two parts:
   by flag, minus flags someone acknowledged in data/overrides.json ("ack_flags"), plus audio
   files the normalizer warned about (data/audio/files.json, if the sync has run).
 Resolve an item by recording the decision in data/overrides.json and rebuilding; it then
-drops out of the queue. Stdlib only. Run after build_catalog.py (sync.py does this).
+drops out of the queue. Stdlib only. Run after the project's build_catalog.py (sync.py does this).
+
+Usage: build_todo.py --project NAME
 """
 from __future__ import annotations
 
+import argparse
 import json
 from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-TODO = ROOT / "TODO.md"
-BEGIN = "<!-- BEGIN GENERATED REVIEW QUEUE: written by scripts/build_todo.py; edits here are overwritten -->"
+import project
+
+BEGIN = "<!-- BEGIN GENERATED REVIEW QUEUE: written by drive-sync/scripts/build_todo.py; edits here are overwritten -->"
+# marker written before the script moved to drive-sync/; still recognised so old TODO.md files update in place
+LEGACY_BEGIN = "<!-- BEGIN GENERATED REVIEW QUEUE: written by scripts/build_todo.py; edits here are overwritten -->"
 END = "<!-- END GENERATED REVIEW QUEUE -->"
 
 # flag -> (why it needs a look, what to decide). Flags not listed are informational only.
@@ -42,8 +47,8 @@ SERIES_FLAGS = {
 }
 
 
-def load(rel: str):
-    p = ROOT / rel
+def load(root: Path, rel: str):
+    p = root / rel
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
@@ -51,10 +56,14 @@ def link(text: str, url: str) -> str:
     return f"[{text.replace('|', '/').replace(']', ')')}]({url})"
 
 
-def main() -> None:
-    files = load("data/catalog/files.json") or []
-    series = load("data/catalog/series.json") or []
-    audio = load("data/audio/files.json") or []
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description="Regenerate the review queue in <project>/TODO.md")
+    project.add_project_arg(ap)
+    ROOT = project.project_dir(ap.parse_args(argv).project)
+    TODO = ROOT / "TODO.md"
+    files = load(ROOT, "data/catalog/files.json") or []
+    series = load(ROOT, "data/catalog/series.json") or []
+    audio = load(ROOT, "data/audio/files.json") or []
     by_id = {r["drive_id"]: r for r in files}
     out = [BEGIN, "", "## Review queue (generated)", ""]
     total = 0
@@ -108,7 +117,7 @@ def main() -> None:
     generated = "\n".join(out)
 
     if TODO.exists():
-        text = TODO.read_text(encoding="utf-8")
+        text = TODO.read_text(encoding="utf-8").replace(LEGACY_BEGIN, BEGIN)
         if BEGIN in text and END in text:
             text = text[: text.index(BEGIN)] + generated + text[text.index(END) + len(END):]
         else:

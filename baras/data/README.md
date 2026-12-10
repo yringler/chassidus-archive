@@ -90,12 +90,55 @@ The columns are the same as in `gurari/data/catalog/`, with the same names and m
 | `file_count_recursive` | Files anywhere under the folder |
 | `bytes_recursive` | Sum of their sizes |
 
-## audio/...
+## audio/files.csv / .json — sync status, one row per synced Drive file
 
-<!-- Placeholder: the audio/... sections are added by the audio pipeline (codec sniffing, normalization to MP3, R2 sync status). -->
+Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, from the R2 manifest (`<r2_prefix>catalog/manifest.json`, the record of what is uploaded). There is one row per `drive_id` the sync has handled: uploaded, skipped as not audio, or failed. Files not yet synced have no row. `drive-sync/scripts/build_todo.py` reads `drive_id`, `ok` and `warnings` from the JSON for the review queue. In the JSON, `warnings` is a list and `ok`/`correction_pass` are booleans. In the CSV, `warnings` is joined with `; ` and booleans are `yes`/`no`. The manifest schema is in [drive-sync/docs/sync.md](../../drive-sync/docs/sync.md).
+
+| Column | Meaning |
+|---|---|
+| `drive_id` | Google Drive file ID; joins to `catalog/files.drive_id` |
+| `drive_path` | The file's Drive path when it was last synced |
+| `status` | `uploaded` (normalized MP3 is in R2), `skipped` (not audio; nothing uploaded) or `failed` (nothing uploaded yet; retried on the next run) |
+| `r2_audio_key` | Key of the normalized MP3 in R2. Empty unless `uploaded` |
+| `ok` | `normalize()`'s verdict: false when 1 s or more of the source could not be decoded (the salvaged rest is still uploaded), and always false for `skipped`/`failed` |
+| `warnings` | The normalizer's warnings (clipped source, low sample rate, partly damaged, loudness off target…), or `skipped: …` for a skipped file |
+| `skip_reason` | Why a file was skipped, e.g. `source is not decodable audio (not_audio:pdf)` |
+| `last_error` | The last processing error. For an `uploaded` file, the R2 copy is from the previous source version and the update is retried next run |
+| `missing_since` | When the sync first saw that an uploaded file had disappeared from Drive. It stays in R2 unless the sync runs with `--prune` |
+| `source_format` | Format sniffed from the bytes: `mp3`, `wav`, `mp4`, `amr`, or `pdf`/`html`/… for skipped files |
+| `source_codec`, `source_sample_rate`, `source_channels`, `source_bit_rate` | From ffprobe on the downloaded original |
+| `source_duration_s` | Decoded duration of the original, seconds |
+| `source_size_bytes`, `source_sha256` | Size and SHA-256 of the downloaded original (the size equals `catalog/files.size_bytes`; the sync checks this) |
+| `source_loudness_I`, `source_true_peak` | Original's integrated loudness (LUFS) and true peak (dBTP) |
+| `output_duration_s`, `output_size_bytes`, `output_sha256` | The uploaded MP3 |
+| `output_loudness_I`, `output_true_peak` | The uploaded MP3's loudness (target −18 LUFS ±1) and true peak |
+| `channel_strategy` | `mix` (downmix to mono), `left`/`right` (one channel used), `native` (kept stereo) |
+| `loudness_mode` | `linear_gain` or `loudnorm_dynamic` |
+| `correction_pass` | True if a second encode was needed to land on the loudness target |
+| `normalizer_version` | `normalize_audio.VERSION` that made the output. A different current version makes the sync re-encode |
+| `synced_at` | UTC time of the last change to this row |
+
+## audio/sync_log.csv — one row per real sync run (appended)
+
+| Column | Meaning |
+|---|---|
+| `started_at`, `finished_at` | UTC, ISO 8601 |
+| `elapsed_s` | Wall time of the run |
+| `args` | Command-line arguments |
+| `normalizer_version` | `normalize_audio.VERSION` during the run |
+| `catalog_files` | Rows in `catalog/files.json` |
+| `manifest_before`, `manifest_after` | Entries in the R2 manifest before and after |
+| `planned` | Planned actions, `action=count;…`: `new`, `retry`, `changed`, `reencode`, `move`, `retag`, `move_retag`, `delete_excluded`, `delete_not_audio`, `delete_pruned`, `drop`, `noop`, `skipped_unchanged`, `excluded`, `kept_deleted`, `reappeared` |
+| `done` | Outcomes, `outcome=count;…`: the action names, plus `skipped` (not audio), `unchanged_source` (Drive date changed but the bytes did not, so no re-encode), `deleted`, `dropped`, `failed` |
+| `failed` | Files that failed this run (they are retried next run) |
+| `bytes_downloaded`, `bytes_uploaded` | Bytes fetched from Drive and written to R2 |
+| `audio_hours_encoded` | Hours of source audio encoded this run |
+| `stopped_early` | `yes` if `--max-hours` or a signal stopped the run before all planned jobs started |
+
+The audio-format research (sample probes, normalization tests, header survey covering both projects) is in `gurari/data/audio/`; see [gurari/docs/audio-normalization.md](../../gurari/docs/audio-normalization.md).
 
 ## overrides.json — human decisions, re-applied on every catalog build
-The catalog is regenerated from a fresh Drive crawl on every sync, so decisions are kept here and not in the generated tables. See the docstring of `scripts/overrides.py` for the full format.
+The catalog is regenerated from a fresh Drive crawl on every sync, so decisions are kept here and not in the generated tables. See the docstring of `drive-sync/scripts/overrides.py` for the full format.
 - `folders.<folder_path>` and `files.<drive_id>` take `set` (field → value; a file entry beats a folder entry), `exclude` (true = keep the row, but don't upload it, and remove it from R2), `ack_flags` (flags a person has reviewed) and `note`.
 - Identity, Drive and R2-key fields can't be overridden; the build fails if you try. An entry whose file or folder no longer exists in Drive prints a warning.
 

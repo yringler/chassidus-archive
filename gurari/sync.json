@@ -1,0 +1,8 @@
+{
+ "name": "gurari",
+ "drive_root_id": "1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr",
+ "r2_bucket": "chassidus",
+ "r2_prefix": "gurari/",
+ "artist": "Rabbi Gurari",
+ "album_format": ["{series_clean}", "{collection}"]
+}
