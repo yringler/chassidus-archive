@@ -1,0 +1,58 @@
+{
+ "site": "moadim",
+ "note": "Links leaving /moadim/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page; those are summarised under archive_rows.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/moadim/01-01/",
+    "/moadim/01-01/page/10/",
+    "/moadim/01-01/page/2/"
+   ],
+   "pages": 195
+  },
+  {
+   "href": "/farbrengen/",
+   "from": [
+    "/moadim/01-06/",
+    "/moadim/01-15/page/4/",
+    "/moadim/01-15/page/5/"
+   ],
+   "pages": 56
+  },
+  {
+   "href": "/kol-rabbeinu/",
+   "from": [
+    "/moadim/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/",
+   "from": [
+    "/moadim/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/moadim/01-01/",
+    "/moadim/01-01/page/10/",
+    "/moadim/01-01/page/2/"
+   ],
+   "pages": 195
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 8512,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1007974",
+   "https://archive.shiurim.torahlearningtools.com/r/540",
+   "https://archive.shiurim.torahlearningtools.com/r/7371",
+   "https://archive.shiurim.torahlearningtools.com/r/7491",
+   "https://archive.shiurim.torahlearningtools.com/r/7477"
+  ]
+ }
+}
