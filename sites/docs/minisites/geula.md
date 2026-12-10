@@ -53,7 +53,7 @@ Light, open, rising. A pale sky ground that warms to gold toward the top of the 
   --wa-font-weight-heading: 400;
   --wa-border-radius-scale: 1.5;
   --wa-space-scale: 1.2;
-  --ms-brand-key: #1e88c8;
+  --ms-brand-key: #1673ad;
   --ms-gold: #f2b134;
   --ms-sky: linear-gradient(to top, #eaf4fb 0%, #fdf3dc 70%, #fbe3b0 100%);
 }

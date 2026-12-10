@@ -3,6 +3,7 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["src", "test"],
+  "include": ["src", "test", "build", "framework"],
+  "exclude": ["build/dev"],
   "references": [{ "path": "../packages/data" }, { "path": "../packages/data-client" }, { "path": "../packages/ui" }]
 }

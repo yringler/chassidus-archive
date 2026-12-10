@@ -1,2 +1,2 @@
-// Placeholder so that `tsc -b` has an input. Package MF0 replaces it.
-export {};
+// @tlt/minisites: the Worker script is src/worker.ts; the build is build/cli.ts.
+export type { Env } from './worker';

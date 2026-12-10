@@ -1,0 +1,243 @@
+/**
+ * What a module gets when it renders: the site, its selection, the model, and helpers
+ * for bilingual chrome, recording rows, links between routes and data shards.
+ */
+import type { Bilingual, RecordingDetail, Subject } from '@tlt/data/types';
+import { hours, num } from '../framework/shared/format';
+import { STRINGS, type StringKey } from '../framework/shared/i18n';
+import { renderRow, type RowData, type RowLabels } from '../framework/shared/row';
+import { esc, toHtml } from '../framework/shared/vnode';
+import type { RouteConfig, SiteJson } from './config';
+import type { Model } from './data';
+import { deriveAlbums, deriveEvents, type Album, type DayCopy, type FEvent } from './derive';
+import { compile, type EvalEnv, type Expr } from './select';
+
+export { esc };
+
+export interface PageSpec {
+  /** Site-relative path with the route's vars filled in: `/likkutei-amarim/27/`. */
+  path: string;
+  vars: Record<string, string>;
+  title: Bilingual;
+  /** Whatever the module's `pages` wants `render` to have. */
+  data?: unknown;
+}
+
+export interface ModuleDef {
+  name: string;
+  /** Concrete pages of a route. A route without `:var` gives one page. */
+  pages(route: RouteConfig, ctx: SiteCtx): PageSpec[];
+  /** Inner HTML of `<main>`. */
+  render(page: PageSpec, route: RouteConfig, ctx: SiteCtx): string;
+}
+
+export const ROW_LABELS: RowLabels = {
+  play: [...STRINGS.play],
+  source: [...STRINGS.source],
+  listenAtSource: [...STRINGS.listenAtSource],
+  details: [...STRINGS.details],
+  download: [...STRINGS.download],
+  lang: { he: [...STRINGS.he], yi: [...STRINGS.yi], en: [...STRINGS.en] },
+};
+
+/** Bilingual HTML: both spans, CSS picks one. Equal or one-sided values give one span. */
+export function bi(en: string | null | undefined, he: string | null | undefined): string {
+  const e = en ?? null;
+  const h = he ?? null;
+  if (e === null && h === null) return '';
+  if (e === null || h === null || e === h) return `<span dir="auto">${esc((e ?? h) as string)}</span>`;
+  return `<span class="ui-en">${esc(e)}</span><span class="ui-he" lang="he" dir="rtl">${esc(h)}</span>`;
+}
+
+export function fillPath(path: string, vars: Record<string, string>): string {
+  return path.replace(/:([a-z]+)/g, (_, k: string) => {
+    const v = vars[k];
+    if (v === undefined) throw new Error(`path ${path}: no value for :${k}`);
+    return encodeURIComponent(v);
+  });
+}
+
+export function pathVars(path: string): string[] {
+  return [...path.matchAll(/:([a-z]+)/g)].map((m) => m[1] as string);
+}
+
+export class SiteCtx {
+  readonly base: string;
+  private memo = new Map<string, unknown>();
+  /** Data shards written by modules: site-relative file name → JSON value. */
+  readonly shards = new Map<string, unknown>();
+
+  constructor(
+    readonly site: SiteJson,
+    readonly model: Model,
+    /** The site's selection: canonical rows in ordinal order. */
+    readonly rows: RecordingDetail[],
+    readonly env: EvalEnv,
+    readonly days: DayCopy[],
+    readonly routes: RouteConfig[],
+    /** `base` overrides `/<slug>` (the story pages live under /_dev/<module>). */
+    readonly opts: { contentDir: string; base?: string },
+  ) {
+    this.base = opts.base ?? `/${site.slug}`;
+  }
+
+  get contentDir(): string {
+    return this.opts.contentDir;
+  }
+
+  t(key: StringKey): string {
+    const [en, he] = STRINGS[key];
+    return bi(en, he);
+  }
+
+  /** Bilingual from a {he, en} pair. */
+  b(x: Bilingual | null | undefined): string {
+    return x ? bi(x.en, x.he) : '';
+  }
+
+  /** Narrow rows with an expression from a module's params. */
+  filter(rows: RecordingDetail[], where: unknown): RecordingDetail[] {
+    if (where === undefined || where === null) return rows;
+    const p = compile(where as Expr, this.env);
+    return rows.filter(p);
+  }
+
+  speakerPair(id: number | null): [string | null, string | null] | null {
+    if (id === null) return null;
+    const s = this.model.speakers.get(id);
+    return s ? [s.name_he, s.name_en] : null;
+  }
+
+  speakerHtml(id: number | null): string {
+    const p = this.speakerPair(id);
+    return p ? bi(p[1], p[0]) : this.t('noSpeaker');
+  }
+
+  subject(sid: string): Subject | undefined {
+    return this.model.bySid.get(sid);
+  }
+
+  /** Subject label; Hebrew alone when there is no English label (and vice versa). */
+  subjectHtml(sid: string): string {
+    const s = this.subject(sid);
+    if (!s) return `<span dir="auto">${esc(sid)}</span>`;
+    return bi(s.label_en, s.label_he) || `<span dir="auto">${esc(s.slug)}</span>`;
+  }
+
+  /** The URL segment of a section sid: its numeric or ASCII tail (`27`, `bereishis`), else the subject slug. */
+  sectionKey(sid: string): string {
+    const tail = sid.slice(sid.lastIndexOf(':') + 1);
+    if (/^[A-Za-z0-9_-]+$/.test(tail)) return tail.toLowerCase().replace(/_/g, '-');
+    const s = this.subject(sid);
+    return (s?.slug ?? tail).split('/').pop() as string;
+  }
+
+  archiveUrl(id: string): string {
+    return `https://${this.model.site.sites.archive.host}/r/${encodeURIComponent(id)}`;
+  }
+
+  rowData(r: RecordingDetail, x?: [string, string] | null): RowData {
+    return {
+      id: r.id,
+      t: r.title.trim() || r.id,
+      s: this.speakerPair(r.speaker_id),
+      sp: r.speaker_id,
+      d: r.duration_s,
+      l: r.l,
+      p: r.play ? { u: r.play.url, m: r.play.mime } : null,
+      a: r.alts.map((a) => ({ u: a.url, m: a.mime })),
+      k: r.link?.url ?? null,
+      r: this.archiveUrl(r.id),
+      x: x ?? null,
+      dl: r.download && r.play !== null,
+    };
+  }
+
+  row(r: RecordingDetail, x?: [string, string] | null): string {
+    return toHtml(renderRow(this.rowData(r, x), ROW_LABELS));
+  }
+
+  /**
+   * A playable list: the player's queue is the visible rows of the list, in order.
+   * `x` adds an extra label per row (part number, year …).
+   */
+  list(rows: RecordingDetail[], opts: { x?: (r: RecordingDetail, i: number) => [string, string] | null; cls?: string; toolbar?: boolean } = {}): string {
+    if (!rows.length) return '';
+    const items = rows.map((r, i) => this.row(r, opts.x ? opts.x(r, i) : null)).join('');
+    const playable = rows.some((r) => r.play);
+    const bar = opts.toolbar !== false && playable && rows.length > 1
+      ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${this.t('playAll')}</button></div>`
+      : '';
+    return `<div class="ms-listwrap">${bar}<ul class="ms-list${opts.cls ? ` ${esc(opts.cls)}` : ''}" data-ms-list>${items}</ul></div>`;
+  }
+
+  stats(rows: RecordingDetail[]): { n: number; h: number; speakers: number } {
+    let s = 0;
+    const sp = new Set<number>();
+    for (const r of rows) {
+      s += r.duration_s ?? 0;
+      if (r.speaker_id !== null) sp.add(r.speaker_id);
+    }
+    return { n: rows.length, h: hours(s), speakers: sp.size };
+  }
+
+  /** "12 recordings · 8.5 hours" */
+  statsHtml(rows: RecordingDetail[], withSpeakers = false): string {
+    const st = this.stats(rows);
+    const parts = [`${num(st.n)} ${st.n === 1 ? this.t('recording') : this.t('recordings')}`];
+    if (st.h > 0) parts.push(`${num(st.h)} ${this.t('hours')}`);
+    if (withSpeakers && st.speakers > 0) parts.push(`${num(st.speakers)} ${this.t('speakers')}`);
+    return `<span class="ms-stats">${parts.join(' <span class="ms-sep" aria-hidden="true">·</span> ')}</span>`;
+  }
+
+  /**
+   * Absolute path of a page of another route: the first route of `module` whose params
+   * pass `match`, with `vars` filled in. Null when there is none (the caller leaves the link out).
+   */
+  href(module: string, match: (params: Record<string, unknown>) => boolean = () => true, vars: Record<string, string> = {}): string | null {
+    for (const r of this.routes) {
+      if (r.module !== module || !match(r.params ?? {})) continue;
+      const need = pathVars(r.path);
+      if (!need.every((k) => vars[k] !== undefined)) continue;
+      return this.base + fillPath(r.path, vars);
+    }
+    return null;
+  }
+
+  /** Writes `/<slug>/_/data/<name>.json` and returns its URL. */
+  shard(name: string, value: unknown): string {
+    this.shards.set(`${name}.json`, value);
+    return `${this.base}/_/data/${name}.json`;
+  }
+
+  events(where?: unknown): FEvent[] {
+    const k = `events:${JSON.stringify(where ?? null)}`;
+    if (!this.memo.has(k)) this.memo.set(k, deriveEvents(this.filter(this.rows, where), this.model));
+    return this.memo.get(k) as FEvent[];
+  }
+
+  albums(where?: unknown, min = 2): Album[] {
+    const k = `albums:${JSON.stringify(where ?? null)}:${min}`;
+    if (!this.memo.has(k)) this.memo.set(k, deriveAlbums(this.filter(this.rows, where), this.model, min));
+    return this.memo.get(k) as Album[];
+  }
+
+  /** Memoised per-site computation shared between a module's pages() and render(). */
+  cache<T>(key: string, f: () => T): T {
+    if (!this.memo.has(key)) this.memo.set(key, f());
+    return this.memo.get(key) as T;
+  }
+}
+
+/** A heading with an optional bilingual subtitle and stats line. */
+export function pageHead(ctx: SiteCtx, title: string, sub?: string): string {
+  return `<header class="ms-pagehead"><h1>${title}</h1>${sub ? `<p class="ms-sub">${sub}</p>` : ''}</header>`;
+}
+
+/** Prev / next links between sibling pages. */
+export function prevNext(ctx: SiteCtx, prev: { href: string; label: string } | null, next: { href: string; label: string } | null): string {
+  if (!prev && !next) return '';
+  const a = (x: { href: string; label: string } | null, cls: string, key: StringKey) =>
+    x ? `<a class="${cls}" href="${esc(x.href)}" rel="${cls === 'ms-prev' ? 'prev' : 'next'}"><span class="ms-pn-k">${ctx.t(key)}</span> <span class="ms-pn-l">${x.label}</span></a>` : '<span aria-hidden="true"></span>';
+  return `<nav class="ms-prevnext">${a(prev, 'ms-prev', 'prevItem')}${a(next, 'ms-next', 'nextItem')}</nav>`;
+}

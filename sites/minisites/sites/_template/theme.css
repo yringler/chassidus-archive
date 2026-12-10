@@ -1,0 +1,30 @@
+/* Token overrides, loaded after the Web Awesome theme and the brand scale expanded from
+   site.json `brand_key`. Order (concept-minisites.md): fonts, scales, surfaces and text,
+   then ::part() tweaks and the site's own --ms-* tokens. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", serif;
+  --wa-font-family-body: "Heebo", system-ui, sans-serif;
+  --wa-font-size-scale: 1.0625;
+  --wa-border-radius-scale: 0.5;
+  --ms-accent: #8a6a1f;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f7f2e7;
+  --wa-color-surface-raised: #fffdf7;
+  --wa-color-surface-lowered: #efe7d6;
+  --wa-color-surface-border: #d9cdb4;
+  --wa-color-text-normal: #1d2433;
+  --wa-color-text-quiet: #5d6475;
+  --wa-color-text-link: #1f3a5f;
+}
+.wa-dark {
+  --wa-color-surface-default: #14181f;
+  --wa-color-surface-raised: #1c222c;
+  --wa-color-surface-lowered: #0f1217;
+  --wa-color-surface-border: #2c3542;
+  --wa-color-text-normal: #ece6d8;
+  --wa-color-text-quiet: #a59f90;
+  --wa-color-text-link: #9db8e0;
+}
+ms-player::part(play) { background: var(--ms-accent); color: #fff; }

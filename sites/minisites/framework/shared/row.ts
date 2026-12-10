@@ -1,0 +1,103 @@
+/**
+ * The recording row: one function renders it at build time (to HTML) and in the
+ * browser (to DOM) so a shelf filtered client-side looks exactly like the static one.
+ */
+import { clock } from './format';
+import { h, type Child, type VNode } from './vnode';
+
+/** A row as pages and data shards carry it. Audio only from the model's `play` / `alts`. */
+export interface RowData {
+  id: string;
+  /** Title (untrusted text). */
+  t: string;
+  /** Speaker [he, en]; null when the row has none. */
+  s: [string | null, string | null] | null;
+  sp: number | null;
+  d: number | null;
+  l: 'he' | 'yi' | 'en' | null;
+  /** Play source and fallbacks; null = link-only. */
+  p: { u: string; m: string } | null;
+  a: { u: string; m: string }[];
+  /** Source-site page. */
+  k: string | null;
+  /** Archive page `<archive host>/r/<id>`. */
+  r: string;
+  /** Extra label (part, year, cycle …), shown after the meta. */
+  x?: [string, string] | null;
+  /** Download allowed (R2 only). */
+  dl?: boolean;
+}
+
+/** Chrome strings the row needs: [en, he]. */
+export interface RowLabels {
+  play: [string, string];
+  source: [string, string];
+  listenAtSource: [string, string];
+  details: [string, string];
+  download: [string, string];
+  lang: Record<'he' | 'yi' | 'en', [string, string]>;
+}
+
+/** Both chrome strings; CSS shows the one matching `html[data-ui]`. */
+export function bi(en: string | null | undefined, he: string | null | undefined): Child[] {
+  const e = en ?? null;
+  const hh = he ?? null;
+  if (e === null && hh === null) return [];
+  if (e === null || hh === null || e === hh) {
+    const one = (e ?? hh) as string;
+    return [h('span', { dir: 'auto' }, one)];
+  }
+  return [h('span', { class: 'ui-en' }, e), h('span', { class: 'ui-he', lang: 'he', dir: 'rtl' }, hh)];
+}
+
+export const PLAY_ICON = 'M8 5v14l11-7z';
+
+export function icon(path: string, cls = 'ms-i'): VNode {
+  return h('svg', { class: cls, viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: path }));
+}
+
+export function renderRow(r: RowData, L: RowLabels): VNode {
+  const meta: Child[] = [];
+  const sep = () => h('span', { class: 'ms-sep', 'aria-hidden': 'true' }, '·');
+  if (r.s) meta.push(h('span', { class: 'ms-row-sp' }, ...bi(r.s[1], r.s[0])));
+  if (r.d) {
+    if (meta.length) meta.push(sep());
+    meta.push(h('span', { class: 'ms-row-d' }, clock(r.d)));
+  }
+  if (r.l) {
+    if (meta.length) meta.push(sep());
+    meta.push(h('span', { class: 'ms-row-l' }, ...bi(L.lang[r.l][0], L.lang[r.l][1])));
+  }
+  if (r.x) {
+    if (meta.length) meta.push(sep());
+    meta.push(h('span', { class: 'ms-row-x' }, ...bi(r.x[0], r.x[1])));
+  }
+  const links: Child[] = [];
+  if (r.k && r.p) links.push(h('a', { class: 'ms-row-src', href: r.k, rel: 'noopener', target: '_blank' }, ...bi(L.source[0], L.source[1])));
+  if (r.dl && r.p) links.push(h('a', { class: 'ms-row-dl', href: r.p.u, download: true }, ...bi(L.download[0], L.download[1])));
+  links.push(h('a', { class: 'ms-row-more', href: r.r }, ...bi(L.details[0], L.details[1])));
+  const action: Child = r.p
+    ? h('button', { class: 'ms-play', type: 'button', 'aria-label': `${L.play[0]}: ${r.t}`, 'data-he-label': `${L.play[1]}: ${r.t}` }, icon(PLAY_ICON))
+    : r.k
+      ? h('a', { class: 'ms-play ms-play-link', href: r.k, rel: 'noopener', target: '_blank', title: L.listenAtSource[0] }, icon('M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'))
+      : null;
+  return h(
+    'li',
+    {
+      class: r.p ? 'ms-row' : 'ms-row ms-row-linkonly',
+      id: `r${r.id}`,
+      'data-id': r.id,
+      'data-l': r.l ?? '',
+      'data-sp': r.sp ?? '',
+      'data-row': JSON.stringify({ id: r.id, t: r.t, s: r.s, d: r.d, p: r.p, a: r.a, k: r.k }),
+    },
+    action,
+    h(
+      'div',
+      { class: 'ms-row-main' },
+      h('span', { class: 'ms-row-t', dir: 'auto' }, r.t),
+      meta.length ? h('span', { class: 'ms-row-meta' }, ...meta) : null,
+    ),
+    h('span', { class: 'ms-row-links' }, ...links),
+  );
+}

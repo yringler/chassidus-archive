@@ -1,0 +1,187 @@
+/**
+ * The `select` DSL of site.json (concept-minisites.md "Filter notation"), evaluated
+ * over detail rows.
+ *
+ *   {"all": [e, …]}  {"any": [e, …]}  {"not": e}
+ *   {"has": [column, sid | sid*]}     list column contains the sid (trailing `*` = prefix)
+ *   {"eq": [column, value]}           scalar column equals (null allowed)
+ *   {"in": [column, [values]]}        scalar column is one of
+ *   {"occasion": sid | [sids] | "*"}  a `cal` sid whose cal_role is occasion or both
+ *   {"delivered": sid | [sids] | "*"} the same for delivered
+ *   {"speaker": id | [ids] | null}    speaker_id (null = no speaker)
+ *   {"src": src | [srcs]}
+ *   {"lang_en": true}                 lang in ("en", "אנגלית")
+ *   {"cycle": "regular" | "leap"}     daily-Tanya cycle derived from hm_paths (build/derive.ts)
+ *
+ * The top-level object may also carry `sources` (default ["hm", "otzer"]),
+ * `extra_sources` (added to it) and `include_copies` (default false: canonical rows only).
+ * The counts in the specs are over unified canonical rows, so a site that wants the
+ * teacher archives says `"extra_sources": ["gurari", "baras"]`.
+ */
+import type { RecordingDetail, Src } from '@tlt/data/types';
+
+export type Expr =
+  | { all: Expr[] }
+  | { any: Expr[] }
+  | { not: Expr }
+  | { has: [string, string] }
+  | { eq: [string, string | number | boolean | null] }
+  | { in: [string, (string | number | null)[]] }
+  | { occasion: string | string[] }
+  | { delivered: string | string[] }
+  | { speaker: number | null | (number | null)[] }
+  | { src: Src | Src[] }
+  | { lang_en: boolean }
+  | { cycle: 'regular' | 'leap' };
+
+export interface Selection {
+  sources?: Src[];
+  extra_sources?: Src[];
+  include_copies?: boolean;
+}
+
+export type TopSelect = Selection & Partial<Record<string, unknown>>;
+
+const LIST_COLUMNS = new Set(['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons', 'flags']);
+const SCALAR_COLUMNS = new Set([
+  'id', 'src', 'title', 'speaker_id', 'lang', 'spoken_lang', 'l', 'duration_s', 'part_no', 'piece_sid', 'piece_method',
+  'series_id', 'canonical', 'xmatch_tier', 'dead', 'transcript', 'download',
+]);
+const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle']);
+const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
+const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras']);
+
+export type Pred = (r: RecordingDetail) => boolean;
+export interface EvalEnv {
+  /** Daily-Tanya cycle per recording id (derive.ts); rows not in it have no cycle. */
+  cycle?: Map<string, 'regular' | 'leap'>;
+}
+
+function sidMatch(pattern: string): (s: string) => boolean {
+  if (pattern.endsWith('*')) {
+    const p = pattern.slice(0, -1);
+    return (s) => s.startsWith(p);
+  }
+  return (s) => s === pattern;
+}
+
+function many<T>(v: T | T[]): T[] {
+  return Array.isArray(v) ? v : [v];
+}
+
+/** Throws with a path on a malformed expression. */
+export function validateExpr(e: unknown, path = 'select'): void {
+  if (typeof e !== 'object' || e === null || Array.isArray(e)) throw new Error(`${path}: expected an object`);
+  const keys = Object.keys(e).filter((k) => !TOP_KEYS.has(k));
+  if (keys.length !== 1) throw new Error(`${path}: expected exactly one operator, got ${keys.join(', ') || 'none'}`);
+  const op = keys[0] as string;
+  if (!OPS.has(op)) throw new Error(`${path}: unknown operator "${op}"`);
+  const v = (e as Record<string, unknown>)[op];
+  switch (op) {
+    case 'all':
+    case 'any':
+      if (!Array.isArray(v)) throw new Error(`${path}.${op}: expected a list`);
+      v.forEach((x, i) => validateExpr(x, `${path}.${op}[${i}]`));
+      return;
+    case 'not':
+      validateExpr(v, `${path}.not`);
+      return;
+    case 'has':
+      if (!Array.isArray(v) || v.length !== 2 || !LIST_COLUMNS.has(String(v[0])) || typeof v[1] !== 'string')
+        throw new Error(`${path}.has: expected [list column, sid]; list columns: ${[...LIST_COLUMNS].join(', ')}`);
+      return;
+    case 'eq':
+    case 'in':
+      if (!Array.isArray(v) || v.length !== 2 || !SCALAR_COLUMNS.has(String(v[0])))
+        throw new Error(`${path}.${op}: expected [scalar column, value]; columns: ${[...SCALAR_COLUMNS].join(', ')}`);
+      if (op === 'in' && !Array.isArray(v[1])) throw new Error(`${path}.in: second item must be a list`);
+      return;
+    case 'occasion':
+    case 'delivered':
+      if (!(typeof v === 'string' || (Array.isArray(v) && v.every((x) => typeof x === 'string'))))
+        throw new Error(`${path}.${op}: expected a cal sid, a list of them, or "*"`);
+      return;
+    case 'speaker':
+      if (!many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.speaker: expected id(s) or null`);
+      return;
+    case 'src':
+      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari or baras`);
+      return;
+    case 'lang_en':
+      if (typeof v !== 'boolean') throw new Error(`${path}.lang_en: expected true or false`);
+      return;
+    case 'cycle':
+      if (v !== 'regular' && v !== 'leap') throw new Error(`${path}.cycle: expected "regular" or "leap"`);
+      return;
+  }
+}
+
+export function compile(e: Expr, env: EvalEnv = {}): Pred {
+  const [op, v] = Object.entries(e).find(([k]) => OPS.has(k)) as [string, unknown];
+  switch (op) {
+    case 'all': {
+      const ps = (v as Expr[]).map((x) => compile(x, env));
+      return (r) => ps.every((p) => p(r));
+    }
+    case 'any': {
+      const ps = (v as Expr[]).map((x) => compile(x, env));
+      return (r) => ps.some((p) => p(r));
+    }
+    case 'not': {
+      const p = compile(v as Expr, env);
+      return (r) => !p(r);
+    }
+    case 'has': {
+      const [col, sid] = v as [string, string];
+      const m = sidMatch(sid);
+      return (r) => ((r as unknown as Record<string, string[]>)[col] ?? []).some(m);
+    }
+    case 'eq': {
+      const [col, val] = v as [string, unknown];
+      return (r) => (r as unknown as Record<string, unknown>)[col] === val;
+    }
+    case 'in': {
+      const [col, vals] = v as [string, unknown[]];
+      const set = new Set(vals);
+      return (r) => set.has((r as unknown as Record<string, unknown>)[col]);
+    }
+    case 'occasion':
+    case 'delivered': {
+      const ms = many(v as string | string[]).map((s) => (s === '*' ? () => true : sidMatch(s)));
+      return (r) =>
+        r.cal.some((sid) => {
+          const role = r.cal_role[sid];
+          return (role === op || role === 'both') && ms.some((m) => m(sid));
+        });
+    }
+    case 'speaker': {
+      const set = new Set(many(v as number | null));
+      return (r) => set.has(r.speaker_id);
+    }
+    case 'src': {
+      const set = new Set(many(v as Src));
+      return (r) => set.has(r.src);
+    }
+    case 'lang_en':
+      return v ? (r) => r.lang === 'en' || r.lang === 'אנגלית' : (r) => !(r.lang === 'en' || r.lang === 'אנגלית');
+    case 'cycle':
+      return (r) => env.cycle?.get(r.id) === v;
+  }
+  throw new Error(`unknown operator ${op}`);
+}
+
+/** The expression part of a top-level select (without sources / extra_sources / include_copies). */
+export function exprOf(top: TopSelect): Expr | null {
+  const rest: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(top)) if (!TOP_KEYS.has(k)) rest[k] = v;
+  return Object.keys(rest).length ? (rest as Expr) : null;
+}
+
+/** Resolves a site's `select` into its rows (ordinal order). */
+export function select(rows: RecordingDetail[], top: TopSelect, env: EvalEnv = {}): RecordingDetail[] {
+  const sources = new Set<Src>([...(top.sources ?? ['hm', 'otzer']), ...(top.extra_sources ?? [])]);
+  const e = exprOf(top);
+  const p = e ? compile(e, env) : () => true;
+  const copies = top.include_copies === true;
+  return rows.filter((r) => sources.has(r.src) && (copies || r.canonical) && p(r));
+}

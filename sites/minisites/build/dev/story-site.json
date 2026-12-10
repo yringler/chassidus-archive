@@ -1,0 +1,47 @@
+{
+  "slug": "_dev",
+  "name": {"he": "סיפורי מודולים", "en": "Module stories"},
+  "tagline": {"he": "כל מודול על נתוני הדוגמה", "en": "Every module on the fixture data"},
+  "group": "start",
+  "ui_langs": ["en", "he"],
+  "wa": {"theme": "default", "palette": "default", "brand": "blue", "scheme": "light"},
+  "brand_key": "#1f3a5f",
+  "fonts": ["frank-ruhl-libre", "heebo"],
+  "select": {"extra_sources": ["gurari", "baras"]},
+  "routes": [
+    {"path": "/", "module": "home", "params": {
+      "doors": [
+        {"href": "/likkutei-amarim/", "label": {"he": "לקוטי אמרים", "en": "Likkutei Amarim"}, "where": {"has": ["work", "work:tanya/likkutei_amarim"]}},
+        {"href": "/all/", "label": {"he": "כל השיעורים", "en": "Every recording"}, "sub": {"he": "עם סינון", "en": "with filters"}},
+        {"href": "/calendar/", "label": {"he": "לוח", "en": "Calendar"}}
+      ],
+      "shelves": [{"title": {"he": "קול רבינו", "en": "The Rebbe's voice"}, "where": {"speaker": 87}, "limit": 4, "href": "/years/"}],
+      "people": 6}},
+    {"path": "/likkutei-amarim/", "module": "toc", "params": {"work": "work:tanya/likkutei_amarim"}, "nav": {"he": "פרקים", "en": "Chapters"}},
+    {"path": "/likkutei-amarim/:n/", "module": "section", "params": {"work": "work:tanya/likkutei_amarim"}},
+    {"path": "/all/", "module": "shelf", "params": {"chips": ["l", "sp"], "page_size": 20}, "title": {"he": "כל השיעורים", "en": "All recordings"}, "nav": {"he": "הכל", "en": "All"}},
+    {"path": "/teachers/", "module": "people", "params": {"cover": ["work:tanya/likkutei_amarim", "work:torah_or", "work:sefer_hamaamarim"]}, "nav": {"he": "מגידי שיעור", "en": "Teachers"}},
+    {"path": "/teachers/:speaker/", "module": "course", "params": {"by": "speaker", "coverage": "work:tanya/likkutei_amarim"}},
+    {"path": "/series/:series/", "module": "course", "params": {"by": "series"}},
+    {"path": "/today/", "module": "today", "params": {"cards": [{"key": "daily", "title": {"he": "תניא יומי", "en": "Daily Tanya"}, "where": {"has": ["work", "work:tanya/daily"]}}]}, "nav": {"he": "היום", "en": "Today"}},
+    {"path": "/d/:cal/", "module": "today", "params": {"by": "day", "cards": [
+      {"key": "daily", "title": {"he": "תניא יומי", "en": "Daily Tanya"}, "where": {"has": ["work", "work:tanya/daily"]}, "langs": ["yi", "en"], "color": "#0e9f6e"},
+      {"key": "chapter", "title": {"he": "פרק התניא של היום", "en": "Today's Tanya chapter"}, "match": "learning:tanya", "where": {"has": ["work", "work:tanya/likkutei_amarim"]}, "color": "#2f6fdb"},
+      {"key": "rebbe", "title": {"he": "קול רבינו", "en": "The Rebbe's voice"}, "where": {"speaker": 87}, "group": "year", "color": "#8c1c2c"},
+      {"key": "other", "title": {"he": "עוד ליום זה", "en": "More for this day"}, "where": {"not": {"any": [{"speaker": 87}, {"has": ["work", "work:tanya/daily"]}]}}, "color": "#e0a100"}
+    ]}},
+    {"path": "/calendar/", "module": "calendar", "params": {"cards": [
+      {"key": "daily", "title": {"he": "תניא יומי", "en": "Daily Tanya"}, "where": {"has": ["work", "work:tanya/daily"]}, "color": "#0e9f6e"},
+      {"key": "rebbe", "title": {"he": "קול רבינו", "en": "The Rebbe's voice"}, "where": {"speaker": 87}, "color": "#8c1c2c"}
+    ]}, "nav": {"he": "לוח", "en": "Calendar"}},
+    {"path": "/years/", "module": "timeline", "params": {"events": true}},
+    {"path": "/years/:year/", "module": "timeline", "params": {"events": true}},
+    {"path": "/e/:event/", "module": "course", "params": {"by": "event", "min": 1}},
+    {"path": "/maamarim/", "module": "piece", "params": {}},
+    {"path": "/maamarim/:piece/", "module": "piece", "params": {}},
+    {"path": "/listen/", "module": "queue", "params": {"where": {"any": [{"has": ["genre", "genre:niggun"]}, {"has": ["genre", "genre:farbrengen"]}]}}},
+    {"path": "/albums/", "module": "queue", "params": {"by": "album", "min": 2}},
+    {"path": "/albums/:album/", "module": "queue", "params": {"by": "album", "min": 2}},
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

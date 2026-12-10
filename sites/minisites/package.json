@@ -3,12 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The mini-site collection: framework, build and site configs (Worker tlt-mini)",
+  "description": "The mini-site collection: framework, build and site configs (Worker shiurim-collections)",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "node -e \"console.log('@tlt/minisites: no build yet (package MF0)')\""
+    "build": "tsx build/cli.ts",
+    "dev": "tsx build/cli.ts --dev",
+    "counts": "tsx build/cli.ts --counts"
   },
   "dependencies": {
     "@awesome.me/webawesome": "3.16.0",
