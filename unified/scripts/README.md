@@ -96,7 +96,7 @@ The `subjects` stage leaves these in `ctx.state` for later stages (all in memory
 | `subjects.piece_sid` | `piece_sid(owner, year, text) -> 'piece:<owner>:<year or 0>:<w1_w2_w3>'`; `owner` is a rebbe id when the year is known (`subjects.rebbe_of_year(year)`), else the work id |
 | `subjects.rebbe_of_year` | `rebbe_of_year(5738) -> 'rebbe'` (ranges in `data/vocab/rebbes.json`) |
 | `subjects.label_review` | label_map rows with `status` `needs_review` (each becomes a review row; corrections go in `overrides/subjects.json`) |
-| `subjects.unmapped_labels` | queued labels with no label_map row: `{lk, kind, label, norm, contexts, sources, items, candidates}` (each becomes an `unmapped_label` review row; `override_file` is `data/overrides/subjects.json`, `override_key` is `lk:<lk>`) |
+| `subjects.unmapped_labels` | queued labels with no label_map row: `{lk, kind, label, norm, contexts, sources, items, candidates, rule_sids}` (each becomes an `unmapped_label` review row; `override_file` is `data/overrides/subjects.json`, `override_key` is `lk:<lk>`) |
 | `subjects.label_queue`, `subjects.candidates`, `subjects.known_sids` | what `label_queue.py` exports and validates against |
 
 A facet dict is the union over every source of the recording (an HM item: all its categories plus its `topic_ids`; an otzer class: its litwork and topic terms plus its `oz_subject` terms), then title fills:

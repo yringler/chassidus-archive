@@ -193,17 +193,29 @@ def parse_num(tok, maxlen=3):
 _YEAR_LONE = ('עתר', 'עטרת', 'פרת', 'אעתר', 'פתר', 'שת')   # year spellings that do not start with ת
 
 
+_NOT_YEARS = ('תומצ',)   # abbreviations shaped like a year: תומ"צ = תורה ומצוות
+
+
 def find_year(s):
-    """First Hebrew year in s as 5xxx (vocab.find_year): a token with gershayim (or a single letter plus geresh),
-    optional ה' prefix, starting with ת (or a known non-ת spelling), worth 500..799; else a 4-digit 55xx-57xx."""
-    for raw in re.split(r'[\s\-–,()\[\]/]+', unify_quotes(strip_marks(s or ''))):
+    """First Hebrew year in s as 5xxx (vocab.find_year): optional ה' prefix, then letters with the gershayim before
+    the last letter (תשמ"ט, ת"ש), starting with ת (or a known non-ת spelling), letters in descending value, worth
+    500..799; else a 4-digit 55xx-57xx. Letter order is not checked: years are often reordered on purpose
+    (תשד"מ, תנש"א, תשח"י, תער"ב).
+
+    Not years (fix, subjects round 2): a quoted word that starts with ת, where the quote mark is the quotation's
+    opening or closing mark ("עמל תורה" gave תורה" = 5611, "ילדי תימן" gave 5500, "תרננה gave 5705); the
+    abbreviations in _NOT_YEARS (תומ"צ gave 5536); and ת"ר followed by a word (תנו רבנן, as in ת"ר מצות נר חנוכה, which gave 5600)."""
+    toks = [t for t in re.split(r'[\s\-–,()\[\]/]+', unify_quotes(strip_marks(s or ''))) if t]
+    for k, raw in enumerate(toks):
         r = raw
         if r.startswith("ה'") and len(r) > 2:
             r = r[2:]
-        if '"' not in r and not re.fullmatch(r"[א-ת]'", r):
+        if not re.fullmatch(r'[א-ת]+[\'"]*"[\'"]*[א-ת]', r):
             continue
         rr = strip_quotes(r)
-        if len(rr) > 5 or not (rr.startswith('ת') or rr in _YEAR_LONE):
+        if len(rr) > 5 or rr in _NOT_YEARS or not (rr.startswith('ת') or rr in _YEAR_LONE):
+            continue
+        if rr == 'תר' and k + 1 < len(toks) and re.match('[א-ת]', toks[k + 1]):
             continue
         v = gem(rr)
         if v and 500 <= v <= 799:
@@ -271,6 +283,12 @@ def selftest():
     assert find_year('ת"ש') == 5700 and find_year('שיחת ש"פ נח') is None
     assert find_year('Farbrengen 5738') == 5738 and find_year('') is None
     assert find_year('פרק י"ג') is None                       # 13, not a year
+    assert find_year('אף להמסקנא שאדם נברא ל"עמל תורה"- צ"ל') is None   # closing quote, not gershayim
+    assert find_year('ניגון "תרננה שפתי"') is None and find_year('להציל "ילדי תימן" מלנתקם') is None
+    assert find_year('בקיום תומ"צ') is None and find_year('ת"ר מצות נר חנוכה - תשל"ח') == 5738
+    assert find_year('ספר המאמרים ת"ר') == 5600 and find_year("לך אמר ליבי - תש'''כ") == 5720
+    assert find_year('ספר המאמרים תרס"ו') == 5666 and find_year('ט"ו בשבט תשט"ו') == 5715
+    assert find_year('פורים תשד"מ') == 5744 and find_year('המשך תער"ב') == 5672 and find_year('תנש"א') == 5751
     assert en_letter_num(['yud', 'tes']) == 19 and en_letter_num(['yud', 'kislev']) is None
     return True
 

@@ -11,7 +11,8 @@
 A batch file:
     {"batch": 1, "batches": 16, "answers_file": "answers-001.json", "instructions": "docs/llm-label-mapping.md",
      "candidates": {list name: [[sid, label_he, label_en], ...]},
-     "labels": [{"lk", "kind", "label", "context", "counts": {"sources", "items"}, "candidates": list name}, ...]}
+     "labels": [{"lk", "kind", "label", "context", "counts": {"sources", "items"}, "current": [the rule's sids],
+                 "candidates": list name}, ...]}
 An answers file: [{"lk": int, "sid": "topic:..." | "tag:..." | any known sid | null,
                    "confidence": "high" | "medium" | "low", "note": "..."}, ...]   (or {"answers": [...]})
 
@@ -72,6 +73,7 @@ def export(include_all=False):
                'labels': [{'lk': q['lk'], 'kind': q['kind'], 'label': q['label'],
                            'context': ' | '.join(q['contexts']),
                            'counts': {'sources': q['sources'], 'items': q['items']},
+                           'current': q['rule_sids'],
                            'candidates': q['candidates']} for q in chunk]}
         with open(os.path.join(WORK, f'batch-{b:03d}.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(obj, f, ensure_ascii=False, indent=1)

@@ -46,6 +46,8 @@ SID_RE = re.compile(r'(rebbe|work|sec|parsha|chumash|cal|year|topic|tag|genre|pi
 TOLT = ('torah_or', 'likkutei_torah', 'to_lt')
 CHUMASH_IDS = ('bereishis', 'shemos', 'vayikra', 'bamidbar', 'devarim')
 MAX_LIST = 120          # cap on source-id lists in subjects rows (2,000-character line cap)
+# label kinds whose null answer means "no counterpart, keep the rule sid" (for the others: "not a subject")
+KEEP_ON_NULL = ('otzer_term', 'rambam_hilchos', 'en_named')
 
 
 def slug(s):
@@ -451,16 +453,19 @@ class Folder:
 
     # --- concept ids that need a registry
     def named_sid(self, work, label, base=None):
-        n = N.norm(label)
+        n = tag_key(label)
         n = re.sub(r'^(מצות|מצוות|מצוה|איסור|שער|דה|ד ה|הלכות|hilchos|hilchot) ', '', n)
         n = re.sub(r' [א-ת]$', '', n).replace('ומחיית', 'מחיית').replace('זכירת ', '').strip() or N.norm(label)
         sk = N.label_skel(n)
         key = (work, sk)
         if key not in self.named_reg:
             hit = None
-            if len(sk) >= 4:
+            words = set(sk.split())
+            if len(words) >= 2:
+                # same section worded longer or shorter: every word of the shorter, 2+ words, is in the longer
                 for (w2, s2), sl in sorted(self.named_reg.items()):
-                    if w2 == work and len(s2) >= 4 and (sk in s2 or s2 in sk):
+                    w2s = set(s2.split())
+                    if w2 == work and len(w2s) >= 2 and (words <= w2s or w2s <= words):
                         hit = sl
                         break
             self.named_reg[key] = hit or slug(n)
@@ -707,7 +712,9 @@ def piece_sid(owner, year, text):
     if m:
         raw = m.group(1)
     raw = re.split(r'\s[-–]\s', raw)[0]
-    toks = [t for t in raw.split() if N.find_year(t) is None]
+    parts = raw.split()
+    toks = [t for k, t in enumerate(parts)            # drop year tokens, judged with the next word (ת"ר מצות ...)
+            if N.find_year(' '.join(parts[k:k + 2])) is None or not N.find_year(t)]
     words = N.norm(' '.join(toks)).split()[:3]
     if not words:
         words = ['x']
@@ -1001,8 +1008,10 @@ def run(ctx):
     for k, (lk, qk) in queue_of.items():
         r = lm_accepted.get(lk)
         if r is not None:
-            forced[k] = [r['sid']] if r['sid'] else []
             how[k] = 'llm'
+            if r['sid'] is None and qk in KEEP_ON_NULL:
+                continue          # no counterpart: the source keeps its own rule sid
+            forced[k] = [r['sid']] if r['sid'] else []
     ov_sources = {}
     for key, d in ov.items():
         m = KEY_RE.fullmatch(key)
@@ -1351,7 +1360,7 @@ def run(ctx):
             cl = 'topics'
         if lk not in queue:
             queue[lk] = {'lk': lk, 'kind': qk, 'label': s['label'], 'norm': N.norm(s['label']), 'contexts': [],
-                         'sources': 0, 'items': 0, 'candidates': cl}
+                         'sources': 0, 'items': 0, 'candidates': cl, 'rule_sids': list(rule_own[(kind, i)])}
         q = queue[lk]
         q['sources'] += 1
         cp = ctx_path(kind, i)
