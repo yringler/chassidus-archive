@@ -1,0 +1,95 @@
+# data/
+
+These are the processed outputs. Each JSON file holds the same rows as the CSV of the same name. The CSVs are UTF-8 with a BOM; the JSON is UTF-8 with Hebrew unescaped. Empty numeric fields are blank in the CSV and `null` in the JSON.
+
+Everything under `catalog/` is rebuilt by `scripts/build_catalog.py` from `raw/drive_tree.json` and `raw/drive_sizes.json`. Do not edit it by hand; fix the script and re-run it. Rows are sorted by path with a natural sort (`Perek 9` before `Perek 10`). How the derived fields are worked out is in [../docs/catalog.md](../docs/catalog.md).
+
+The columns are the same as in `gurari/data/catalog/`, with the same names and meanings, so the two catalogs can be stacked and queried together. This catalog adds three file columns (`perek`, `part_suffix`, `hebrew_date`) and one series column (`perek`). `language_label`, `track` and `venue` are kept for compatibility and are always empty here.
+
+## catalog/files.csv / .json — one row per Drive file (199 rows)
+| Column | Meaning |
+|---|---|
+| `drive_id` | Google Drive file ID. Stable across renames and moves; the primary key |
+| `drive_url` | Link to the original file's page in Google Drive (`https://drive.google.com/file/d/<drive_id>/view`). The original is kept only in Drive |
+| `drive_download_url` | Direct download URL of the original bytes, no sign-in; `confirm=t` skips Drive's virus-scan page for large files |
+| `drive_path` | Full path under the shared root, including the filename, with segments sanitized (control characters removed, whitespace collapsed, trimmed, `\` and `/` replaced with `-`) |
+| `folder_path` | `drive_path` without the filename. Empty for the two files at the root |
+| `filename` | Filename exactly as Drive shows it |
+| `ext` | Extension, lowercased (`mp3`, `m4a`, `wav`, `amr`). Only set when the text after the last dot is a known media or document extension; empty for the 22 files whose names have none (`Loving G-d, a guide for dummies. Text based class` has no extension, not the extension ` Text based class`) |
+| `drive_icon_type` | MIME type of the icon Drive shows (`audio/mp3`, `audio/x-m4a`, `audio/wav`, `application/octet-stream`) |
+| `drive_modified_raw` | Drive's "last modified" text as crawled: `M/D/YY`, or `Mon D` for the current year |
+| `drive_modified` | The same date as ISO `YYYY-MM-DD`. A `Mon D` date is put in the crawl year, or the year before if that would be after the crawl date |
+| `size_bytes` | File size from the download endpoint's `Content-Range` |
+| `served_content_type` | `Content-Type` the download endpoint sends, lowercased, parameters dropped |
+| `collection` | Top-level folder name, verbatim. Empty for the two files at the root |
+| `language` | `en` or empty. No folder names a language, so every `en` is a guess and carries `language` in `inferred_fields`. Empty for the farbrengens and for files in `אמונה ומס'נ` without an English title |
+| `language_label` | Kept for compatibility with gurari (the Hebrew word that set `language`). Always empty here |
+| `audience` | `ישיבה` for the farbrengens "recorded by bochurim". Empty elsewhere |
+| `track`, `venue` | Kept for compatibility with gurari. Always empty here |
+| `subject` | Broad category, in gurari's Hebrew vocabulary: `תניא`, `מאמרים`, `שונות`, plus `התוועדות` (farbrengen), which gurari does not have |
+| `book` | The work studied, spelled as in gurari so they join: `לקוטי אמרים`, `שער היחוד והאמונה`, `ואתה תצוה`. Empty for farbrengens and miscellaneous talks |
+| `series` | Name of the folder the file sits in, verbatim (the collection name for files directly in a collection, empty at the root) |
+| `perek` | Tanya chapter, from a `Perek NN` folder or, for four misfiled files, from `ch._18` in the filename. Empty elsewhere |
+| `part_number` | Class number parsed from the filename: the leading number of `NN VTZ …`, the running number of `039)_ch._18_…`, `Shiur N`, or a trailing Hebrew letter (`… ומס'נ ג` = 3). Empty when the name has none |
+| `part_suffix` | Letter glued to the number (`b` in `08b VTZ 2b`, `47b VTZ`): an add-on to the class with the same number |
+| `part_ref` | What follows the number: for VTZ, the maamar section and a note (`2b Rebbe Chossid`, `6b notes`, `answering questions`); for the running-number files, the rest of the title. A trailing ` - Copy` is removed |
+| `recorded_date` | ISO date from `MIC-YYYY-MM-DD_HHhMMmSSs` recorder filenames. Empty otherwise |
+| `hebrew_date` | Hebrew date or year as written in the filename (`14 Kislev`, `5770`). Never converted to a Gregorian date |
+| `title` | Human title; see docs/catalog.md for the rules. Descriptive English titles are kept as written, minus trailing dots; `VTZ` is expanded to `Ve'ateh Tetzaveh` |
+| `r2_audio_key` | `baras/audio/` + folder path + `/` + stem + `.mp3`. Where the normalized audio goes. Empty for non-audio files (none in this crawl). Unique |
+| `inferred_fields` | Derived fields that are a guess rather than read off a folder name (`language`, `subject`, `book`, `perek`) |
+| `flags` | Semicolon list of anomalies, see below |
+| `notes` | Free text explaining the flags (which file it duplicates, what the served type was, etc.) |
+
+**Audio.** A file is audio if its extension is a known audio extension or the download endpoint serves it as `audio/*`. All 199 files are audio by that rule: the extensionless files are served as `audio/mpeg` or `audio/mp4`, and the `.amr` is audio by its extension although it is served as `application/octet-stream`. The real codec is decided later by sniffing the bytes in the audio pipeline, not here.
+
+**R2 key rules.** The stem is the filename minus a real extension (see `ext`); an extensionless name is all stem. Path segments keep their text, including `:`, `?`, `,`, `'` and Hebrew. The only changes are: control characters removed, runs of whitespace collapsed to one space, each segment trimmed, `\` or `/` inside a name replaced with `-`, and trailing dots and spaces stripped from each segment (`…self sacrifice.` → `…self sacrifice.mp3`, `…MISUTERES..MP3` → `…MISUTERES.mp3`). If two rows would get the same audio key (compared case-insensitively), every one of them gets ` [<first 8 characters of drive_id>]` inserted before `.mp3`, and the flag `duplicate_name`; this does not happen in this crawl. The script asserts that the key column is unique. Originals are not copied to R2; they stay in Google Drive, and the `drive_url` / `drive_download_url` columns point to them.
+
+**Flags.** The first five and the last two have the same meaning as in gurari, except that `same_size_duplicate` here compares across formats and folders.
+| Flag | Meaning |
+|---|---|
+| `duplicate_name` | Another file would get the same R2 key; keys carry the ID suffix (none in this crawl) |
+| `same_size_duplicate` | Another file anywhere in the archive has exactly the same byte size. Very likely the same file uploaded twice; `notes` names it |
+| `likely_same_recording` | Same title in the same folder in a different format (`x.mp3` beside `x.m4a`) (none in this crawl) |
+| `mislabeled_type` | The extension says one thing and a specific served type or Drive icon says another (none in this crawl) |
+| `no_size` | The size probe failed (none in this crawl) |
+| `generic_content_type` | Has an extension but is served as `application/octet-stream`, so the type is unconfirmed (the `.amr`) |
+| `no_extension` | The filename has no real extension; `ext` is empty and the stem is the whole name |
+| `possibly_misfiled` | The filename says the file belongs to a different book than its folder (Tanya ch. 18 classes in the VTZ folder) |
+| `root_file` | The file sits directly in the shared root, outside any collection |
+| `no_part_number` | No class number could be parsed from the filename |
+| `no_language` | No language could be set |
+
+## catalog/series.csv / .json — one row per folder that directly holds files (18 rows)
+| Column | Meaning |
+|---|---|
+| `folder_path` | Folder path; joins to `files.folder_path`. Empty for the root's two loose files |
+| `folder_drive_id` | Drive ID of the folder |
+| `folder_drive_url` | Link to the folder in Google Drive |
+| `collection`, `language`, `language_label`, `audience`, `track`, `venue`, `subject`, `book`, `series`, `perek` | As in `files`, at folder level (`language` is empty for `אמונה ומס'נ`, where it varies by file) |
+| `file_count` | Files directly in the folder |
+| `audio_count` | Of those, files with an `r2_audio_key` |
+| `total_bytes` | Sum of `size_bytes` |
+| `numbered_count` | Files of the folder's own `book` with a `part_number` (the four misfiled Tanya files are left out of this and the next four columns) |
+| `part_min`, `part_max` | Lowest and highest `part_number` |
+| `missing_parts` | Numbers from 1 to `part_max` that no file has, comma-separated |
+| `duplicate_parts` | Part numbers (with suffix) that occur more than once |
+| `first_modified`, `last_modified` | Earliest and latest `drive_modified` of the files |
+| `flags` | Semicolon list: `part_gaps`, `duplicate_parts`, `mixed_numbering` (some files numbered, some not), and any file flag of `duplicate_name`, `same_size_duplicate`, `likely_same_recording`, `mislabeled_type`, `generic_content_type`, `no_extension`, `possibly_misfiled` found in the folder |
+
+## catalog/folders.csv — every Drive folder (22 rows, including the root)
+| Column | Meaning |
+|---|---|
+| `drive_id` | Drive folder ID |
+| `path` | Folder path; empty for the shared root |
+| `name` | Folder name as Drive shows it |
+| `depth` | 0 for the root, 1 for collections |
+| `drive_modified_raw`, `drive_modified` | As in `files` (empty for the root) |
+| `child_count` | Entries Drive listed in the folder at crawl time |
+| `subfolder_count`, `file_count` | Direct subfolders and direct files |
+| `file_count_recursive` | Files anywhere under the folder |
+| `bytes_recursive` | Sum of their sizes |
+
+## audio/...
+
+<!-- Placeholder: the audio/... sections are added by the audio pipeline (codec sniffing, normalization to MP3, R2 sync status). -->

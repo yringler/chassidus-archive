@@ -1,0 +1,483 @@
+#!/usr/bin/env python3
+"""Build the gurari catalog from the raw Drive crawl.
+
+Reads  raw/drive_tree.json  (crawl_drive.py) and raw/drive_sizes.json (probe_sizes.py).
+Writes data/catalog/files.csv|.json, series.csv|.json, folders.csv.
+
+Stdlib only. Deterministic: the output depends only on the two raw files, so re-running
+after a fresh crawl rebuilds everything. CSVs are UTF-8 with BOM; JSON is UTF-8, indent 1.
+
+The r2_audio_key column is a contract read by the sync script; see
+data/README.md and docs/catalog.md before changing how they are built.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+import unicodedata
+from collections import Counter, defaultdict
+from datetime import date, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW_TREE = ROOT / "raw" / "drive_tree.json"
+RAW_SIZES = ROOT / "raw" / "drive_sizes.json"
+OUT = ROOT / "data" / "catalog"
+
+R2_AUDIO_PREFIX = "gurari/audio/"
+AUDIO_EXTS = {"mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac", "wma", "amr", "3gp", "mp4", "webm", "aif", "aiff"}
+
+# Bitrate ratio of 16-bit/44.1 kHz stereo PCM (1411.2 kbps) to a 128 kbps MP3.
+# A WAV whose size is this multiple of an MP3 with the same part number is very likely
+# the original of that MP3.
+WAV_TO_MP3_128_RATIO = 1411.2 / 128
+RATIO_TOLERANCE = 0.002  # observed pairs sit at 11.020-11.022; unrelated files at 10.9-11.1
+
+LANG_TOKENS = [("אידיש", "yi"), ("אנגלית", "en"), ("עברית", "he"), ("לשון הקודש", "he")]
+AUDIENCE_TOKENS = [('אנ"ש', 'אנ"ש'), ("ישיבה", "ישיבה")]
+TRACK_TOKENS = ["עיון", "גירסא"]
+# Venue folders: (token in collection name, venue label, audience implied by the venue).
+VENUES = [("היכל מנחם מונסי", "היכל מנחם מונסי", "קהל"), ("נייאק", "נייאק", "")]
+UNSORTED_TOKENS = ["לא מסודר", 'לא כ"כ מסודר']
+BOOK_ALIASES = {'ונחה תשכ"ה': 'ונחה עליו תשכ"ה'}
+GEMARA_NAMES = {"Bava Basra": "בבא בתרא"}
+
+CSV_FILES_COLS = [
+    "drive_id", "drive_url", "drive_download_url", "drive_path", "folder_path", "filename", "ext",
+    "drive_icon_type", "drive_modified_raw", "drive_modified", "size_bytes", "served_content_type",
+    "collection", "language", "language_label", "audience", "track", "venue",
+    "subject", "book", "series", "part_number", "part_ref", "recorded_date", "title",
+    "r2_audio_key", "inferred_fields", "flags", "notes",
+]
+CSV_SERIES_COLS = [
+    "folder_path", "folder_drive_id", "folder_drive_url", "collection", "language", "language_label", "audience",
+    "track", "venue", "subject", "book", "series", "file_count", "audio_count", "total_bytes",
+    "numbered_count", "part_min", "part_max", "missing_parts", "duplicate_parts",
+    "first_modified", "last_modified", "flags",
+]
+CSV_FOLDER_COLS = [
+    "drive_id", "path", "name", "depth", "drive_modified_raw", "drive_modified", "child_count",
+    "subfolder_count", "file_count", "file_count_recursive", "bytes_recursive",
+]
+MONTHS = {m: i for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+
+
+# ---------------------------------------------------------------- helpers
+def natural_key(s: str) -> tuple:
+    return tuple((0, int(p), "") if p.isdigit() else (1, 0, p.casefold())
+                 for p in re.split(r"(\d+)", s) if p != "")
+
+
+def sanitize_segment(seg: str) -> str:
+    seg = "".join(ch for ch in seg if unicodedata.category(ch) != "Cc")
+    seg = seg.replace("\\", "-").replace("/", "-")
+    return re.sub(r"\s+", " ", seg).strip()
+
+
+def parse_drive_date(text: str, crawl_day: date) -> str:
+    """Drive's folder view shows M/D/YY for older items, 'Mon D' for this year, a time for today."""
+    text = (text or "").strip()
+    if not text:
+        return ""
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", text)
+    if m:
+        mo, d, y = map(int, m.groups())
+        y = y + 2000 if y < 100 else y
+        return date(y, mo, d).isoformat()
+    m = re.fullmatch(r"([A-Z][a-z]{2}) (\d{1,2})", text)
+    if m and m.group(1) in MONTHS:
+        d = date(crawl_day.year, MONTHS[m.group(1)], int(m.group(2)))
+        if d > crawl_day:  # 'Mon D' always means the last 12 months
+            d = date(crawl_day.year - 1, d.month, d.day)
+        return d.isoformat()
+    if re.fullmatch(r"\d{1,2}:\d{2}\s*[AP]M", text, re.I):
+        return crawl_day.isoformat()
+    raise ValueError(f"unrecognised Drive date: {text!r}")
+
+
+def norm_quotes(s: str) -> str:
+    return s.replace("''", '"').replace("״", '"').replace("׳", "'")
+
+
+def strip_outer_parens(s: str) -> str:
+    s = s.strip().lstrip("-").strip()
+    if s.startswith("(") and s.endswith(")"):
+        depth = 0
+        for i, ch in enumerate(s):
+            depth += ch == "("
+            depth -= ch == ")"
+            if depth == 0 and i < len(s) - 1:
+                return s  # the first '(' closes before the end: not one outer pair
+        return s[1:-1].strip()
+    return s
+
+
+PART_PATTERNS = [
+    re.compile(r"^(?:shiur|שיעור|שעור)\s*(\d+)\b\s*(.*)$", re.I),
+    re.compile(r"^(\d+)$"),
+    re.compile(r"^.*?\bMG\s+(\d+)\b\s*(.*)$"),
+]
+SOUNDRECORD = re.compile(r"^SoundRecord-(\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})-(\d{2})$")
+
+
+def parse_part(stem: str) -> tuple[int | None, str]:
+    for pat in PART_PATTERNS:
+        m = pat.match(stem.strip())
+        if m:
+            rest = m.group(2) if m.lastindex and m.lastindex >= 2 else ""
+            return int(m.group(1)), strip_outer_parens(rest)
+    return None, ""
+
+
+# ---------------------------------------------------------------- taxonomy
+def classify(segs: list[str]) -> dict:
+    """segs: folder path segments (collection first). Returns the derived taxonomy fields."""
+    collection = segs[0] if segs else ""
+    nsegs = [norm_quotes(s) for s in segs]
+    joined = "/".join(nsegs)
+    inferred: list[str] = []
+
+    # language: the collection name first, then deeper folders (e.g. '... . אנגלית')
+    language = language_label = ""
+    for seg in nsegs:
+        for tok, code in LANG_TOKENS:
+            if tok in seg:
+                language, language_label = code, tok
+                break
+        if language:
+            break
+
+    coll_n = nsegs[0] if nsegs else ""
+    audience = ""
+    for tok, val in AUDIENCE_TOKENS:
+        if tok in coll_n:
+            audience = val
+    track = next((t for t in TRACK_TOKENS if t in coll_n), "")
+    venue = ""
+    for tok, label, aud in VENUES:
+        if tok in coll_n:
+            venue = label
+            audience = audience or aud
+    if venue == "נייאק" and not audience:
+        # The Nyack WAVs are the originals of the אידיש - ישיבה/המשך תרס"ו MP3s (see docs).
+        audience = "ישיבה"
+        inferred.append("audience")
+
+    leaf = nsegs[-1] if nsegs else ""
+    leaf_clean = re.sub(r"^\d+\.\s*", "", leaf)
+    subject = book = ""
+    if re.search(r"Likkutei Amorim|לקוטי אמרים|תניא - סיכום", joined):
+        subject, book = "תניא", "לקוטי אמרים"
+    elif re.search(r'לקוטי שיחות|לקו"ש', joined):
+        subject = "לקוטי שיחות"
+        m = re.search(r"חלק (\S+)", joined)
+        book = f"לקוטי שיחות חלק {m.group(1)}" if m else "לקוטי שיחות"
+    elif re.search(r"Igeres Hateshuva|אגרת התשובה", joined, re.I):
+        subject, book = "תניא", "אגרת התשובה"
+    elif "אגרת הקודש" in joined:
+        subject, book = "תניא", "אגרת הקודש"
+    elif "שער היחוד והאמונה" in joined:
+        subject, book = "תניא", "שער היחוד והאמונה"
+    elif coll_n == "גמרא":
+        subject = "גמרא"
+        book = GEMARA_NAMES.get(leaf, leaf) if len(nsegs) > 1 else ""
+    elif "מועדים" in nsegs:
+        subject = "מועדים"
+    elif "דרך מצותיך" in joined:
+        subject, book = "מאמרים", "דרך מצותיך"
+    elif "תורה אור" in joined:
+        subject, book = "מאמרים", "תורה אור"
+    elif "לקוטי תורה" in joined:
+        subject, book = "מאמרים", "לקוטי תורה"
+    elif 'המשך תרס"ו' in joined or coll_n.startswith('תרס"ו'):
+        subject, book = "מאמרים", 'המשך תרס"ו'
+    elif coll_n == "שונות":
+        subject = "שונות"
+    elif len(nsegs) > 1:
+        subject = "מאמרים"
+        b = re.sub(r'^ד"ה\s+', "", leaf_clean)
+        b = re.sub(r"\s*\([^()]*\)\s*$", "", b).strip()  # '(תשפ"ו)' = year re-taught
+        book = BOOK_ALIASES.get(b, b)
+        inferred.append("subject")
+    return {
+        "collection": collection, "language": language, "language_label": language_label,
+        "audience": audience, "track": track, "venue": venue, "subject": subject, "book": book,
+        "series": segs[-1] if len(segs) > 1 else collection,
+        "inferred": inferred,
+        "unsorted": any(t in joined for t in UNSORTED_TOKENS),
+    }
+
+
+# ---------------------------------------------------------------- build
+def main() -> None:
+    tree = json.loads(RAW_TREE.read_text(encoding="utf-8"))
+    sizes = json.loads(RAW_SIZES.read_text(encoding="utf-8"))
+    crawl_day = datetime.strptime(tree["crawled_at"][:10], "%Y-%m-%d").date()
+    items = tree["items"]
+    by_id = {it["id"]: it for it in items}
+    root_id = tree["root"]
+
+    def segments(it: dict) -> list[str]:
+        segs = []
+        while it["id"] != root_id:
+            segs.append(sanitize_segment(it["name"]))
+            it = by_id[it["parent"]]
+        return segs[::-1]
+
+    folders = [it for it in items if it["kind"] == "folder"]
+    files = [it for it in items if it["kind"] == "file"]
+    children = defaultdict(list)
+    for it in items:
+        if it.get("parent"):
+            children[it["parent"]].append(it)
+
+    # ---- files
+    rows = []
+    for it in files:
+        segs = segments(it)
+        folder_segs = segs[:-1]
+        filename = it["name"]
+        stem, dot, ext = filename.rpartition(".")
+        if not dot:
+            stem, ext = filename, ""
+        ext_l = ext.lower()
+        sz = sizes.get(it["id"], {})
+        ctype = sz.get("content_type") or ""
+        tax = classify(folder_segs)
+        flags, notes = [], []
+        icon = it.get("icon_type", "")
+
+        is_audio_name = ext_l in AUDIO_EXTS
+        is_audio_served = ctype.startswith("audio/")
+        is_audio = is_audio_name or is_audio_served
+        if is_audio_name and (not is_audio_served or not icon.startswith("audio/")):
+            flags.append("mislabeled_type")
+            notes.append(f"named .{ext_l} but served as {ctype or '?'} with Drive icon {icon or '?'}; "
+                         f"{sz.get('size')} bytes")
+        if not sz or sz.get("size") in (None, -1):
+            flags.append("no_size")
+
+        part, part_ref = parse_part(stem)
+        rec = ""
+        m = SOUNDRECORD.match(stem)
+        if m:
+            rec = "-".join(m.groups()[:3])
+        if part is None:
+            flags.append("no_part_number")
+        if tax["unsorted"]:
+            flags.append("unsorted_folder")
+        if re.search(r"missing", stem, re.I):
+            flags.append("name_says_missing")
+            notes.append(f"filename note: {part_ref or stem}")
+        if not tax["language"]:
+            flags.append("no_language")
+
+        series_disp = re.sub(r"^\d+\.\s*", "", tax["series"])
+        if part is not None:
+            label = f"שיעור {part}" + (f" ({part_ref})" if part_ref else "")
+        elif m:
+            label = f"Recording {rec} {m.group(4)}:{m.group(5)}"
+        else:
+            label = re.sub(r"\s+", " ", stem.replace("_", " ")).strip()
+        # A file directly in a collection folder has no series name worth repeating.
+        title = label if len(folder_segs) <= 1 and part is None else f"{series_disp} - {label}"
+
+        drive_path = "/".join(segs)
+        rows.append({
+            "drive_id": it["id"],
+            "drive_url": f"https://drive.google.com/file/d/{it['id']}/view",
+            "drive_download_url": f"https://drive.usercontent.google.com/download?id={it['id']}&export=download&confirm=t",
+            "drive_path": drive_path,
+            "folder_path": "/".join(folder_segs),
+            "filename": filename,
+            "ext": ext_l,
+            "drive_icon_type": icon,
+            "drive_modified_raw": it.get("drive_modified", ""),
+            "drive_modified": parse_drive_date(it.get("drive_modified", ""), crawl_day),
+            "size_bytes": sz.get("size"),
+            "served_content_type": ctype,
+            "collection": tax["collection"],
+            "language": tax["language"],
+            "language_label": tax["language_label"],
+            "audience": tax["audience"],
+            "track": tax["track"],
+            "venue": tax["venue"],
+            "subject": tax["subject"],
+            "book": tax["book"],
+            "series": tax["series"],
+            "part_number": part,
+            "part_ref": part_ref,
+            "recorded_date": rec,
+            "title": title,
+            "_is_audio": is_audio,
+            "_stem_path": "/".join(folder_segs + [stem]) if dot else drive_path,
+            "_ext": ext,
+            "inferred_fields": ";".join(tax["inferred"]),
+            "_flags": flags,
+            "_notes": notes,
+        })
+
+    # ---- duplicate detection on raw content hints
+    by_size = defaultdict(list)
+    for r in rows:
+        if r["size_bytes"]:
+            by_size[(r["size_bytes"], r["ext"])].append(r)
+    for group in by_size.values():
+        if len(group) > 1:
+            for r in group:
+                others = [o for o in group if o is not r]
+                r["_flags"].append("same_size_duplicate")
+                r["_notes"].append("same size as " + ", ".join(
+                    f"{o['drive_path']} [{o['drive_id'][:8]}]" for o in others))
+    # WAV originals of MP3s: same part number, size ratio of 1411.2/128 kbps.
+    mp3s = [r for r in rows if r["ext"] == "mp3" and r["size_bytes"] and r["part_number"] is not None]
+    for w in rows:
+        if w["ext"] != "wav" or not w["size_bytes"] or w["part_number"] is None:
+            continue
+        cands = sorted(
+            (abs(w["size_bytes"] / a["size_bytes"] / WAV_TO_MP3_128_RATIO - 1), a["drive_path"], i)
+            for i, a in enumerate(mp3s) if a["part_number"] == w["part_number"])
+        for dev, _, i in cands[:1]:
+            a = mp3s[i]
+            ratio = w["size_bytes"] / a["size_bytes"]
+            if dev < RATIO_TOLERANCE:
+                w["_flags"].append("likely_same_recording")
+                a["_flags"].append("likely_same_recording")
+                w["_notes"].append(f"likely the original of {a['drive_path']} (size ratio {ratio:.3f})")
+                a["_notes"].append(f"likely a 128 kbps encode of {w['drive_path']} (size ratio {ratio:.3f})")
+
+    # ---- R2 keys
+    # Only normalized audio is stored in R2; originals stay in Drive.
+    def key(r: dict, suffix: str = "") -> str:
+        return R2_AUDIO_PREFIX + f"{r['_stem_path']}{suffix}.mp3" if r["_is_audio"] else ""
+
+    for r in rows:
+        r["r2_audio_key"] = key(r)
+    aud_count = Counter(r["r2_audio_key"] for r in rows if r["r2_audio_key"])
+    for r in rows:
+        if r["r2_audio_key"] and aud_count[r["r2_audio_key"]] > 1:
+            r["r2_audio_key"] = key(r, f" [{r['drive_id'][:8]}]")
+            r["_flags"].append("duplicate_name")
+    aud_keys = [r["r2_audio_key"] for r in rows if r["r2_audio_key"]]
+    assert len(set(aud_keys)) == len(aud_keys), "r2_audio_key not unique"
+    assert len({r["drive_id"] for r in rows}) == len(rows), "drive_id not unique"
+    assert all(r["collection"] for r in rows), "file without collection"
+
+    flag_order = ["duplicate_name", "same_size_duplicate", "likely_same_recording", "mislabeled_type",
+                  "no_size", "unsorted_folder", "name_says_missing", "no_part_number", "no_language"]
+    for r in rows:
+        fl = sorted(set(r.pop("_flags")), key=lambda f: (flag_order.index(f) if f in flag_order else 99, f))
+        r["flags"] = ";".join(fl)
+        r["notes"] = "; ".join(r.pop("_notes"))
+        for k in [k for k in r if k.startswith("_")]:
+            del r[k]
+    rows.sort(key=lambda r: (natural_key(r["drive_path"]), r["drive_path"], r["drive_id"]))
+
+    # ---- series (folders that directly hold files)
+    folder_by_path = {"/".join(segments(f)): f for f in folders if f["id"] != root_id}
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["folder_path"]].append(r)
+    series_rows = []
+    for fpath, rs in groups.items():
+        tax = classify(fpath.split("/") if fpath else [])
+        parts = [r["part_number"] for r in rs if r["part_number"] is not None]
+        pc = Counter(parts)
+        missing = sorted(set(range(1, max(parts) + 1)) - set(parts)) if parts else []
+        dates = sorted(r["drive_modified"] for r in rs if r["drive_modified"])
+        sflags = []
+        if tax["unsorted"]:
+            sflags.append("unsorted_folder")
+        if missing:
+            sflags.append("part_gaps")
+        if any(v > 1 for v in pc.values()):
+            sflags.append("duplicate_parts")
+        if any("duplicate_name" in r["flags"] for r in rs):
+            sflags.append("duplicate_name")
+        if any("same_size_duplicate" in r["flags"] for r in rs):
+            sflags.append("same_size_duplicate")
+        if any("likely_same_recording" in r["flags"] for r in rs):
+            sflags.append("likely_same_recording")
+        if any("mislabeled_type" in r["flags"] for r in rs):
+            sflags.append("mislabeled_type")
+        if parts and len(parts) < len(rs):
+            sflags.append("mixed_numbering")
+        series_rows.append({
+            "folder_path": fpath,
+            "folder_drive_id": folder_by_path[fpath]["id"] if fpath in folder_by_path else root_id,
+            "folder_drive_url": "https://drive.google.com/drive/folders/"
+                                + (folder_by_path[fpath]["id"] if fpath in folder_by_path else root_id),
+            "collection": tax["collection"], "language": tax["language"],
+            "language_label": tax["language_label"], "audience": tax["audience"],
+            "track": tax["track"], "venue": tax["venue"], "subject": tax["subject"],
+            "book": tax["book"], "series": tax["series"],
+            "file_count": len(rs),
+            "audio_count": sum(1 for r in rs if r["r2_audio_key"]),
+            "total_bytes": sum(r["size_bytes"] or 0 for r in rs),
+            "numbered_count": len(parts),
+            "part_min": min(parts) if parts else None,
+            "part_max": max(parts) if parts else None,
+            "missing_parts": ",".join(map(str, missing)),
+            "duplicate_parts": ",".join(str(p) for p in sorted(pc) if pc[p] > 1),
+            "first_modified": dates[0] if dates else "",
+            "last_modified": dates[-1] if dates else "",
+            "flags": ";".join(sflags),
+        })
+    series_rows.sort(key=lambda r: (natural_key(r["folder_path"]), r["folder_path"]))
+
+    # ---- folders
+    file_rows_by_folder = defaultdict(list)
+    for r in rows:
+        file_rows_by_folder[r["folder_path"]].append(r)
+    folder_rows = []
+    for f in folders:
+        path = "/".join(segments(f)) if f["id"] != root_id else ""
+        prefix = path + "/" if path else ""
+        rec_files = [r for r in rows if path == "" or r["folder_path"] == path
+                     or r["folder_path"].startswith(prefix)]
+        kids = children[f["id"]]
+        folder_rows.append({
+            "drive_id": f["id"], "path": path, "name": f["name"], "depth": f["depth"],
+            "drive_modified_raw": f.get("drive_modified", ""),
+            "drive_modified": parse_drive_date(f.get("drive_modified", ""), crawl_day),
+            "child_count": f.get("child_count"),
+            "subfolder_count": sum(1 for k in kids if k["kind"] == "folder"),
+            "file_count": sum(1 for k in kids if k["kind"] == "file"),
+            "file_count_recursive": len(rec_files),
+            "bytes_recursive": sum(r["size_bytes"] or 0 for r in rec_files),
+        })
+        if f.get("child_count") is not None and f["child_count"] != len(kids):
+            print(f"warning: {path or '(root)'} reports {f['child_count']} children, crawl has {len(kids)}")
+    folder_rows.sort(key=lambda r: (natural_key(r["path"]), r["path"]))
+
+    # ---- write
+    OUT.mkdir(parents=True, exist_ok=True)
+    write_csv(OUT / "files.csv", CSV_FILES_COLS, rows)
+    write_json(OUT / "files.json", rows, CSV_FILES_COLS)
+    write_csv(OUT / "series.csv", CSV_SERIES_COLS, series_rows)
+    write_json(OUT / "series.json", series_rows, CSV_SERIES_COLS)
+    write_csv(OUT / "folders.csv", CSV_FOLDER_COLS, folder_rows)
+
+    # ---- summary to stdout
+    print(f"files: {len(rows)}  series: {len(series_rows)}  folders: {len(folder_rows)}")
+    fc = Counter(f for r in rows for f in r["flags"].split(";") if f)
+    print("flags:", dict(sorted(fc.items())))
+
+
+def write_csv(path: Path, cols: list[str], rows: list[dict]) -> None:
+    with path.open("w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow({c: ("" if r.get(c) is None else r.get(c)) for c in cols})
+
+
+def write_json(path: Path, rows: list[dict], cols: list[str]) -> None:
+    data = [{c: r.get(c) for c in cols} for r in rows]
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
