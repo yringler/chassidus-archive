@@ -36,7 +36,7 @@ This project archives a public Google Drive folder of Chassidus shiurim by Rabbi
 - **Collections:** `אידיש - היכל מנחם מונסי` 187 files, `תניא - אנגלית` 161, the English אנ"ש classes 248 (127 גירסא + 121 עיון), `אידיש - ישיבה` 43, and smaller ones. See docs/catalog.md.
 - **Language:** en 425, yi 241, 13 unknown. [V]
 
-- **262 of the 678 audio files are the same recordings as chassidus.com (Heichal Menachem) items** (author 73 = unified speaker 73). 239 are in tier A (an in-order run of at least 3) and 23 in tier B; shifted-duration control runs found no false matches. See docs/hm-crosswalk.md.
+- **263 of the 678 audio files are the same recordings as chassidus.com (Heichal Menachem) items** (author 73 = unified speaker 73). 240 are in tier A (an in-order run of at least 3) and 23 in tier B; shifted-duration control runs found no false matches. See docs/hm-crosswalk.md.
 
 ## How to update
 ```sh

@@ -13,7 +13,7 @@
     "sync": "../drive-sync (python3 drive-sync/scripts/sync.py --project gurari)",
     "stable_key": "drive_id (shard key: key = int(sha1(drive_id)[:10], 16))",
     "data_format": "large tables are JSONL shards + manifest.json (drive-sync/scripts/tables.py); full CSV exports in gitignored data/export/",
-    "hm_crosswalk": "262/678 audio files = HM items (tier A 239, B 23; 0 false A/B in shifted controls); Gurari = HM author 73 = unified speaker 73"
+    "hm_crosswalk": "263/678 audio files = HM items (tier A 240, B 23; 0 false A/B in shifted controls); Gurari = HM author 73 = unified speaker 73"
   },
   "files": [
     {
@@ -107,7 +107,7 @@
     },
     {
       "path": "data/crosswalk/hm/manifest.json",
-      "about": "one row per Drive file with a tier A/B HM match (262 rows)",
+      "about": "one row per Drive file with a tier A/B HM match (263 rows)",
       "key": "key = hash_key(drive_id)"
     },
     {

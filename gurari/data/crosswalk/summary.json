@@ -9,8 +9,8 @@
  "max_gap":4,
  "drive_audio_files_with_duration":678,
  "drive_duration_sources":{
-  "decoded":4,
-  "header_estimate":674
+  "decoded":669,
+  "header_estimate":9
  },
  "hm_pool_items":343,
  "hm_pool_by_author":{
@@ -23,12 +23,12 @@
   "yi/plain":7
  },
  "tiers":{
-  "A":239,
+  "A":240,
   "B":23,
-  "C":59
+  "C":60
  },
  "rows_written":{
-  "A":239,
+  "A":240,
   "B":23
  },
  "chance_by_shift":{
@@ -36,16 +36,16 @@
    "C":112
   },
   "-60":{
-   "C":103
+   "C":104
   },
   "-45":{
-   "C":106
+   "C":107
   },
   "45":{
-   "C":102
+   "C":104
   },
   "60":{
-   "C":114
+   "C":115
   },
   "90":{
    "C":121
@@ -54,37 +54,37 @@
  "chance_mean":{
   "A":0.0,
   "B":0.0,
-  "C":109.67
+  "C":110.5
  },
  "chance_extended":{
   "shifts":"+-30..+-180 s step 15 (22 runs)",
   "total":{
    "A":3,
    "B":8,
-   "C":2467
+   "C":2482
   },
   "mean":{
    "A":0.14,
    "B":0.36,
-   "C":112.14
+   "C":112.82
   }
  },
  "chance_rate":{
   "A":0.0,
   "B":0.0,
-  "C":1.859
+  "C":1.842
  },
  "delta_s_tier_a":{
   "legacy":{
-   "n":142,
+   "n":143,
    "median":3.3,
-   "min":2.8,
+   "min":2.9,
    "max":3.9
   },
   "plain":{
    "n":97,
-   "median":0.0,
-   "min":-0.6,
+   "median":0.1,
+   "min":-0.5,
    "max":0.6
   }
  },
@@ -95,8 +95,8 @@
    "files":2
   },
   "אידיש - היכל מנחם מונסי":{
-   "-":16,
-   "A":142,
+   "-":15,
+   "A":143,
    "B":20,
    "C":8,
    "files":186
@@ -115,9 +115,9 @@
    "files":121
   },
   "אנגלית - אנ''ש - גירסא":{
-   "-":89,
+   "-":88,
    "A":23,
-   "C":15,
+   "C":16,
    "files":127
   },
   "אנגלית - ישיבה":{
@@ -150,11 +150,10 @@
    "files":9
   }
  },
- "hm_items_matched_incl_copies":329,
- "hm_items_unmatched":14,
+ "hm_items_matched_incl_copies":330,
+ "hm_items_unmatched":13,
  "hm_unmatched_by_group":[
   {"group":63422,"label":"English Library / Seforim / The Rebbe / Sefer HaMaamorim Melukat / Kislev-Shevat / Podo BeSholom (5726) / Series 1","items":7},
-  {"group":1192,"label":"אידיש / ספרים / אדמו\"ר הזקן / תורה אור  - לקוטי תורה / ספר במדבר / בלק / מה טובו","items":1},
   {"group":29153,"label":"אידיש / פרשת השבוע","items":1},
   {"group":32409,"label":"אידיש / ספרים / אדמו\"ר זי\"ע / ספר המאמרים מלוקט / חלקים / חלק ב - כסלו-שבט / ארבעה ראשי שנים הם - תשל'א","items":1},
   {"group":47766,"label":"אידיש / ענינא דיומא / כסלו / רעיונות / חנוכה","items":1},
