@@ -22,7 +22,6 @@ This file tracks what still needs a person: open questions for the owner, cleanu
 - **`Perokim 18-25.mp3` is really a 2-page PDF** (Tanya summary notes?). Should it be stored in R2 as a PDF? Right now it's skipped.
 
 ### ID3 tags on the R2 copies (to be confirmed)
-- **Artist name.** The `TPE1` tag is `Rabbi Gurari` (from `sync.json`) because the teacher's full name, as he wants it shown, is not known. Confirm or correct it in `gurari/sync.json`. Changing it later rewrites the tags of every uploaded file in place, with no re-encode.
 - **Album.** `TALB` is the series folder name with a leading `N. ` removed (`series_clean`), falling back to the collection (`album_format` in `sync.json`). The same maamar taught in two collections (e.g. `שער היחוד והאמונה` in Monsey and in the iyun class) gets the same album name, so a music player would merge them.
 
 ## Cleanup ideas (for the owner's Drive; not done here)
@@ -36,6 +35,7 @@ This file tracks what still needs a person: open questions for the owner, cleanu
 
 ## Decided
 
+- **2026-12-10: ID3 artist is `Reb Moshe Eliyohu Gourarie`**, the spelling chassidus.com (Heichal Menachem) uses for him as author 73. He is also unified speaker 73; this is recorded as `unified_speaker_id` in `sync.json`. His own Drive files say "R' Moshe Gurary" / "הרב משה גוראריה".
 - **2026-12-10: loudness target −18 LUFS** (true peak −1.5 dBTP, LRA 11), instead of the proposed −16. The reason is headroom: at −16, MP3 encoding pushed true peaks up to +1 dBTP, and 11 of 24 sample files had samples at full scale. This applies to all projects.
 - **2026-12-10: originals are not stored in R2.** They stay in Google Drive, and the catalog keeps `drive_url` / `drive_download_url` for every file. Only the normalized MP3s go to R2.
 
