@@ -8,7 +8,8 @@
  *   npx playwright test -c src/views/browse/test/playwright.config.ts      (from apps/explore)
  *
  * The brute force below reads `recordings/index.json` and `subjects.json` directly and checks
- * every row against every selected group, independent of the bitsets of @tlt/data-client.
+ * every row against every selected group, independent of the bitsets of @tlt/data-client. Like
+ * the default view it skips copies (`c`) and teacher-file duplicates (`dup`).
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -48,7 +49,9 @@ function values(o: number, g: string): V[] {
   throw new Error(g);
 }
 function passes(o: number, f: F, except: string | null): boolean {
-  if (index.c[o] != null) return false; // copies fold away by default
+  // Browse lists only counted rows by default, as the engine's `canonical` group does: cluster
+  // copies fold away, and so do teacher-file duplicates (`dup`), which no headline total counts.
+  if (index.c[o] != null || index.dup?.[o]) return false;
   for (const [g, sel] of Object.entries(f)) if (g !== except && !values(o, g).some((v) => sel.includes(v))) return false;
   return true;
 }

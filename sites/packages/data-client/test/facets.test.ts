@@ -16,7 +16,7 @@ function valuesOf(o: number, g: FacetGroup): FacetValue[] {
     case 'src': return [ix.src[o]!];
     case 'se': return ix.se[o] == null ? [] : [ix.se[o]!];
     case 'dur': return ix.d[o] == null ? [] : [durationBucket(ix.d[o]!)];
-    case 'canonical': return [ix.c[o] == null ? 1 : 0];
+    case 'canonical': return [ix.c[o] == null && !ix.dup?.[o] ? 1 : 0];
     case 'pl': return [ix.pl[o]!];
     case 'copy': return [ix.c[o] != null || ix.c.includes(o) ? 1 : 0];
     case 'f': return [];
@@ -64,6 +64,26 @@ describe('facets', () => {
   });
 
   it('counts with no filter equal the column totals', () => check({}));
+
+  it('canonical leaves out teacher-file duplicates as well as cluster copies', () => {
+    // A canonical row (c null) flagged `dup` is not counted, so default Browse and its counts skip it.
+    const o = ix.c.findIndex((c, i) => c == null && !ix.c.includes(i));
+    expect(o).toBeGreaterThanOrEqual(0);
+    const dup = Array.from({ length: ix.n }, (_, i) => (i === o ? 1 : 0)) as (0 | 1)[];
+    const g = buildFacets({ ...ix, dup }, facetOf);
+    const canon = (f: ReturnType<typeof buildFacets>, v: number) => Array.from(f.groups.get('canonical')!.get(v)?.rows ?? []);
+    expect(canon(fi, 1)).toContain(o);
+    expect(canon(g, 1)).not.toContain(o);
+    expect(canon(g, 0)).toContain(o);
+    expect(canon(g, 1).length).toBe(canon(fi, 1).length - 1);
+    // Under the default filter (canonical = 1) each of its subjects counts one row fewer.
+    for (const s of ix.f[o]!) {
+      const g1 = facetOf[s]!;
+      const before = counts(fi, { canonical: [1] }).get(g1)!.get(s)!;
+      expect(counts(g, { canonical: [1] }).get(g1)!.get(s), `${g1}=${s}`).toBe(before - 1);
+    }
+    expect(ix.f[o]!.length).toBeGreaterThan(0);
+  });
 
   it('counts equal a brute-force count for fixed filters', () => {
     const tanya = fx.subjects.find((s) => s.sid === 'work:tanya')!.i;
