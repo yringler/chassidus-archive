@@ -1,17 +1,15 @@
 {
  "site": "likkutei-torah",
- "note": "Links leaving /likkutei-torah/ (sibling mini-sites, the collection index, the archive, the Worker's /likkutei-torah/today redirect), collected from a build on real data by MS6. Every recording row also has a Details link to the archive's /r/<id> page (archive_rows), and link-out rows a Source link to the provider (source_rows: count of links per host).",
+ "note": "Links leaving /likkutei-torah/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
   {
    "href": "/",
    "from": [
     "/likkutei-torah/",
     "/likkutei-torah/404.html",
-    "/likkutei-torah/about/",
-    "/likkutei-torah/lt/",
-    "/likkutei-torah/lt/acharei/"
+    "/likkutei-torah/about/"
    ],
-   "pages": 485
+   "pages": 469
   },
   {
    "href": "/likkutei-torah/today",
@@ -456,11 +454,9 @@
    "from": [
     "/likkutei-torah/",
     "/likkutei-torah/404.html",
-    "/likkutei-torah/about/",
-    "/likkutei-torah/lt/",
-    "/likkutei-torah/lt/acharei/"
+    "/likkutei-torah/about/"
    ],
-   "pages": 485
+   "pages": 469
   }
  ],
  "archive_rows": {
@@ -474,9 +470,9 @@
    "https://archive.shiurim.torahlearningtools.com/r/1002173"
   ]
  },
- "source_rows": {
-  "chassidus-content.com": 1647,
-  "chassidus.torahlearningtools.com": 46,
-  "otzerhachassidus.com": 1702
+ "source_links": {
+  "chassidus-content.com": 823,
+  "chassidus.torahlearningtools.com": 23,
+  "otzerhachassidus.com": 1
  }
 }

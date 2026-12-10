@@ -2,11 +2,11 @@
  * kol-rabbeinu `site:maamarim`: the Rebbe's maamarim by year (kol-rabbeinu.md `/maamarim/`),
  * oldest first, paged. A maamar that other teachers have given classes on is marked, and each
  * year ends with links to those classes in the `maamarim` collection ("שיעורים על המאמר").
- * params: where?: expr; page_size?: 75
+ * params: where?: expr
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { pageHead, type ModuleDef } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, type Chunk, type Paging } from '../../../framework/modules/util';
 import { bridgeHtml, classesHref, pair, yearHtml, yearOf } from './_lib';
 
 interface MPage { chunks: Chunk<number | null>[]; paging: Paging; all: RecordingDetail[] }
@@ -19,7 +19,7 @@ const maamarim: ModuleDef = {
     const by = new Map<number | null, RecordingDetail[]>();
     for (const r of rows) by.set(yearOf(r), [...(by.get(yearOf(r)) ?? []), r]);
     const groups = [...by.entries()].sort((a, b) => (a[0] ?? 1e9) - (b[0] ?? 1e9)).map(([y, rs]) => ({ group: y, rows: sortInClass(rs) }));
-    const pages = chunkGroups(ctx, groups, pageSize(p));
+    const pages = chunkGroups(ctx, groups, PAGE_SIZE);
     const title = route.title ?? { en: 'Maamarim', he: 'מאמרים' };
     return pages.map((chunks, i) => ({
       path: pagePath(route.path, i + 1),

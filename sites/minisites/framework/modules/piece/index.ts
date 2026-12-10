@@ -6,14 +6,14 @@
  *   min?: 1                  pieces with fewer canonical rows in the selection are left out
  *   outline?: [levels]       a piece with over 400 rows becomes an outline (framework/modules/
  *                            outline.ts; default speaker, series, decade, year); up to 400 rows:
- *                            200 a page at /page/2/. (`page_size` is ignored.)
+ *                            200 a page at /page/2/.
  * Without `:piece` in the path: the list of pieces with counts (200 per page).
  */
 import type { Piece, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../shared/format';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bySpeaker, chunkGroups, chunkList, group, hebYear, INDEX_SIZE, numParam, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, type Chunk, type Paging, type Params } from '../util';
+import { bySpeaker, chunkGroups, chunkList, group, hebYear, INDEX_SIZE, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, type Chunk, type Paging, type Params } from '../util';
 
 type G = number | null | 'source';
 interface PiecePage { sid: string; rows: RecordingDetail[]; chunks: Chunk<G>[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean }
@@ -55,7 +55,7 @@ const piece: ModuleDef = {
     }
     const min = numParam(p, 'min', 1);
     const src = numParam(p, 'source_speaker', 87);
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const levels = outlineLevels(ctx, p, ['speaker', 'series', 'decade', 'year']);
     return [...pieceRows(ctx, p).entries()].filter(([, rs]) => rs.length >= min).flatMap(([sid, all]) => {
       const s = ctx.subject(sid);

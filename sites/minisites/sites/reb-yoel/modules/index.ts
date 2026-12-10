@@ -15,7 +15,7 @@
  *   first?: [prefix…]    values starting with these come first (in this order), then by count
  *   extra?: [{href, label:{he,en}, sub?:{he,en}, where?: expr}]   more entries at the end of the board
  *   intro?: {he,en}
- *   sort, chips, page_size, text_filter, outline: passed to `shelf` on the :key pages
+ *   sort, chips, text_filter, outline: passed to `shelf` on the :key pages
  *   maamar?: "/maamarim/:piece/"   a value with over 400 classes (Sefer HaMaamarim) becomes an
  *                        outline by decade (the year of the maamar), and each decade's page lists
  *                        its maamarim: a maamar whose page on that route holds exactly the classes

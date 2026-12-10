@@ -8,7 +8,7 @@
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { need } from '../../../framework/modules/util';
-import { hrs, pieceHref, pieceName, secName, sectionHref, secs, sefer } from './sefer';
+import { hrs, partId, pieceHref, pieceName, secName, sectionHref, secs, sefer } from './sefer';
 
 const toc: ModuleDef = {
   name: 'site:toc',
@@ -33,7 +33,7 @@ const toc: ModuleDef = {
         return `<li class="lt-sec${n ? '' : ' lt-empty'}">${head}${items || loose ? `<ul>${items}${loose}</ul>` : ''}</li>`;
       }).join('');
       const pr = sf.rows.filter((r) => sf.sections.some((s) => s.part === pi && s.rows.includes(r)));
-      return `<li class="lt-part"><h2 class="lt-part-h">${ctx.b(part.name)} <span class="lt-part-n">${num(pr.length)}</span></h2><ul class="lt-secs">${secsHtml}</ul></li>`;
+      return `<li class="lt-part" id="${partId(pi)}"><h2 class="lt-part-h">${ctx.b(part.name)} <span class="lt-part-n">${num(pr.length)}</span></h2><ul class="lt-secs">${secsHtml}</ul></li>`;
     }).join('');
     const maamarim = sf.sections.reduce((n, s) => n + s.pieces.filter((p) => p.rows.length).length, 0);
     const sub = `${num(maamarim)} <span class="ui-en">maamarim</span><span class="ui-he" lang="he" dir="rtl">מאמרים</span> · ${ctx.statsHtml(sf.rows, true)}`;

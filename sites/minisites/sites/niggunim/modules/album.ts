@@ -1,10 +1,10 @@
 /**
  * niggunim's album page: the sleeve, the track list in the order of the titles' leading
  * numbers (else HM order), play all and shuffle, the neighbouring albums of its collection.
- * path: /album/:album/   params: page_size?: 75
+ * path: /album/:album/   params: none
  */
 import { esc, prevNext, type ModuleDef } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, pageSize, pageTitle, type Params } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle } from '../../../framework/modules/util';
 import type { Album } from '../../../build/derive';
 import { albumHref, albums, bar, collectionOf, dupes, leadNum, listHtml, sleeve, stats } from './lib';
 
@@ -13,7 +13,7 @@ interface AlbumPage { id: number; page: number; pages: number; start: number; ro
 const album: ModuleDef = {
   name: 'site:album',
   pages(route, ctx) {
-    const size = pageSize((route.params ?? {}) as Params);
+    const size = PAGE_SIZE;
     return albums(ctx).flatMap((a) => {
       const chunks = chunkGroups(ctx, [{ group: 0, rows: a.rows }], size);
       const path = route.path.replace(':album', String(a.id));

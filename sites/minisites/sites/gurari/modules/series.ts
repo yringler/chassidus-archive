@@ -3,16 +3,15 @@
  * natural part order (Shiur 2 before Shiur 10) with the shiur number in a circle and the class's
  * `part_ref` (pages, chapter) beside it; the folder's gaps; the עיון / גירסא switch when the same
  * sefer is taught in the other track; download on every row; a podcast feed per folder
- * (`<page>/feed.xml`). Paged at `page_size` rows.
+ * (`<page>/feed.xml`). Paged at 200 rows.
  * params:
  *   series?: "b-2x65z2pu"     one fixed folder (else the path's :series, one page per folder)
  *   min?: 1                   folders with fewer rows get no page
  *   title?: {he,en}           heading for a fixed folder
- *   page_size?: 75
  */
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, pageSize, pageTitle, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Paging } from '../../../framework/modules/util';
 import { collectionHref, collectionOf, collectionTitle, normName } from './collections';
 import { bil, dt, feedLine, gapsHtml, oneTeacher, params, partX, numberedList, SEP, seriesName, seriesRows, seriesTrack, TRACKS, trackTag, writeFeed, withoutCopies, copies } from './lib';
 
@@ -56,7 +55,7 @@ export function trackSwitch(ctx: SiteCtx, book: string | null | undefined, curre
 
 function build(route: { path: string; params?: Record<string, unknown>; title?: Bilingual }, ctx: SiteCtx): PageSpec[] {
   const p = params(route as never);
-  const size = pageSize(p);
+  const size = PAGE_SIZE;
   const min = typeof p['min'] === 'number' ? p['min'] : 1;
   const fixed = typeof p['series'] === 'string' ? p['series'] : null;
   const ids = fixed ? [fixed] : [...seriesRows(ctx).keys()];

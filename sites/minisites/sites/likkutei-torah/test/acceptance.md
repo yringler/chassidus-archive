@@ -27,3 +27,5 @@ The printed order of maamarim within each section.
 ## Pagination (2026-12-10, owner's rule: 200 a page, no list past 2 pages)
 
 `/teachers/1587/` (R' Boruch Wilhelm, 417 classes) was 3 pages; it is now an outline by sefer: Torah Or 292 → `/teachers/1587/torah-or/` (2 pages), Likkutei Torah 125 → `/teachers/1587/lt/`; each is one series. Any teacher over 400 gets the same split; inside a section, classes from two or more of his series get series subheadings. On a section page the per-teacher counts under each maamar now open that teacher's group on the maamar page (`#t<id>`), not his whole run (661 such links checked: each anchor's group count equals the link's). 468 pages; largest `/teachers/58/` 385 KB.
+
+Home page (follow-up to PR #9): each part's count on a title page now opens that part in the sefer's table of contents (`/torah-or/#part-1` … `/lt/#part-6`), and the count is the part heading's own (unique recordings): Torah Or 440, 310, 123; Likkutei Torah 20, 313, 182, 137, 108, 42, each equal to the heading it opens. The sefer's name and "Table of contents" link the whole contents.

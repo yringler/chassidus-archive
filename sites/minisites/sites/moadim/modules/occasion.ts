@@ -20,7 +20,7 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hebYear } from '../../../framework/modules/course/index';
-import { bySpeaker, chunkGroups, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { bySpeaker, chunkGroups, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
 import { isOutline, outlineHtml, outlineLevels, outlinePages, trailHtml, type Level, type OutlineAt } from '../../../framework/modules/outline';
 import { num } from '../../../framework/shared/format';
 import { REBBE, countdownHtml, isDaySid, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
@@ -226,7 +226,7 @@ const occasion: ModuleDef = {
   pages(route, ctx) {
     const p = (route.params ?? {}) as Params;
     if (!route.path.includes(':occ')) throw new Error('site:occasion: the path needs :occ');
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const levels = [bandLevel(), ...outlineLevels(ctx, p, [seferLevel(ctx), 'decade', 'year'])];
     const out: PageSpec[] = [];
     for (const o of occPages(ctx)) {

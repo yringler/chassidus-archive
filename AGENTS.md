@@ -11,6 +11,10 @@
 - Hebrew text is UTF-8. Exported or small committed CSVs carry a UTF-8 BOM; JSONL shards do not.
 - When you add findings, put them in the project's folder and update its `README.md` table and `index.json`.
 
+## Central value: consumable, navigable, discoverable
+
+Every page on every site (archive, explore, mini-sites) has to be **consumable** (a reader can take it in: a desktop page more than about 2 screens tall needs a better way in, such as a section index, collapsible sections, narrower pages, or a grid that shows how the items relate) and **navigable**: a clear taxonomy (sefer → part → chapter, speaker → subject → series, year → month → day) that a reader can dig deeper into, always knowing where they are (breadcrumbs, the current level named) and seeing other places to go (parent, siblings, related speakers, works or days). **Discoverable** comes out of those two: a reader finds what's here because each page is small enough to read and well linked enough to move through. Weigh every design choice against this.
+
 ## Pagination and counts (all sites: archive, explore, mini-sites)
 
 The owner's rule (2026-12-10; `sites/docs/owner-decisions.md` #10–12):

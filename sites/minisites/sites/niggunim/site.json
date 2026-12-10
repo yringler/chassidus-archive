@@ -47,9 +47,9 @@
     {"href": "/all/", "label": {"en": "Every niggun", "he": "כל הניגונים"}, "sub": {"en": "Every album by collection, and the tracks in no album", "he": "כל האלבומים לפי אוסף, והניגונים שאינם באלבום"}}
    ]
   }},
-  {"path": "/album/:album/", "module": "site:album", "params": {"page_size": 75}},
-  {"path": "/kind/:kind/", "module": "site:tracks", "params": {"by": "kind", "page_size": 75}},
-  {"path": "/rebbe/", "module": "site:tracks", "params": {"cats": [530], "speakers": [87], "page_size": 75,
+  {"path": "/album/:album/", "module": "site:album", "params": {}},
+  {"path": "/kind/:kind/", "module": "site:tracks", "params": {"by": "kind"}},
+  {"path": "/rebbe/", "module": "site:tracks", "params": {"cats": [530], "speakers": [87],
     "intro": {"en": "Niggunim as they were sung at the Rebbe's farbrengens, from the Kol Rabbeinu collection.", "he": "ניגונים כפי שהושרו בהתוועדויות הרבי, מאוסף קול רבינו."},
     "link": {"href": "/kol-rabbeinu/", "label": {"en": "The Rebbe's farbrengens by date", "he": "התוועדויות הרבי לפי תאריך"}}},
    "title": {"en": "At the Rebbe's farbrengens", "he": "בהתוועדויות הרבי"}, "nav": {"en": "The Rebbe's farbrengens", "he": "התוועדויות הרבי"}},

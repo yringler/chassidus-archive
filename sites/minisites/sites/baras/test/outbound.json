@@ -1,13 +1,13 @@
 {
  "site": "baras",
- "note": "Links leaving /baras/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page (summarised under archive_rows), a Download link to its R2 file and a Source link to the file on Google Drive.",
+ "note": "Links leaving /baras/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
   {
    "href": "/",
    "from": [
+    "/baras/",
     "/baras/404.html",
-    "/baras/about/",
-    "/baras/"
+    "/baras/about/"
    ],
    "pages": 20
   },
@@ -119,22 +119,26 @@
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
+    "/baras/",
     "/baras/404.html",
-    "/baras/about/",
-    "/baras/"
+    "/baras/about/"
    ],
    "pages": 20
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 197,
+  "distinct": 196,
   "sample": [
-   "https://archive.shiurim.torahlearningtools.com/r/b-6zenv7vf",
-   "https://archive.shiurim.torahlearningtools.com/r/b-c8ba0lds",
-   "https://archive.shiurim.torahlearningtools.com/r/b-2c577nwm",
-   "https://archive.shiurim.torahlearningtools.com/r/b-8ez9a520",
-   "https://archive.shiurim.torahlearningtools.com/r/b-b7hdrriq"
+   "https://archive.shiurim.torahlearningtools.com/r/b-12pcxc8g",
+   "https://archive.shiurim.torahlearningtools.com/r/b-136b0cmj",
+   "https://archive.shiurim.torahlearningtools.com/r/b-1431osn8",
+   "https://archive.shiurim.torahlearningtools.com/r/b-15asnxpu",
+   "https://archive.shiurim.torahlearningtools.com/r/b-162hy98e"
   ]
+ },
+ "source_links": {
+  "chassidus.torahlearningtools.com": 196,
+  "drive.google.com": 196
  }
 }

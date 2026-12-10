@@ -1,5 +1,5 @@
 /**
- * sippurim's story list: one page (paged at page_size) of the selection narrowed by `where`
+ * sippurim's story list: one page (200 rows a page, PAGE_SIZE) of the selection narrowed by `where`
  * and `max_s`, grouped, with language chips and a title filter.
  * params:
  *   where?: expr
@@ -8,13 +8,12 @@
  *   topic_min?: 3            group=topic: topics with fewer stories go under "Other stories"
  *   shuffle?: false          a Shuffle button beside Play all (play-through queues)
  *   intro?: {he, en}         one line under the heading
- *   page_size?: 75
  * group=topic: every story is filed once, under its most common topic; the topics are chips
  * that jump to their group, and each row is labelled with its topics (sippurim.md).
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
-import { chunkGroups, langChips, numParam, pagePath, pageSize, str, type Params } from '../../../framework/modules/util';
+import { chunkGroups, langChips, numParam, pagePath, PAGE_SIZE, str, type Params } from '../../../framework/modules/util';
 import { byPerson, byTeller, groupPage, OTHER, pageGroups, renderGroups, shardName, storyOrder, storyStats, textFilter, topicLabel, type Group, type GroupPage, type Row } from './lib';
 
 function rowsOf(ctx: SiteCtx, p: Params): Row[] {
@@ -57,7 +56,7 @@ const stories: ModuleDef = {
   pages(route, ctx) {
     const p = (route.params ?? {}) as Params;
     const groups = groupsOf(ctx, p, rowsOf(ctx, p));
-    return pageGroups(ctx, route.path, route.title ?? ctx.site.name, {}, groups, pageSize(p));
+    return pageGroups(ctx, route.path, route.title ?? ctx.site.name, {}, groups, PAGE_SIZE);
   },
   render(page, route, ctx) {
     const p = (route.params ?? {}) as Params;
@@ -67,7 +66,7 @@ const stories: ModuleDef = {
     let jump = '';
     if (str(p, 'group') === 'topic' || (str(p, 'group') ?? 'person') === 'person') {
       // Chips that jump to a group, on whichever page it starts.
-      const pages = chunkGroups(ctx, d.groups.map((g, n) => ({ group: n, rows: g.rows })), pageSize(p));
+      const pages = chunkGroups(ctx, d.groups.map((g, n) => ({ group: n, rows: g.rows })), PAGE_SIZE);
       const links = d.groups.filter((g) => g.anchor && d.groups.length > 1).map((g) => {
         const n = d.groups.indexOf(g);
         const href = `${ctx.base}${pagePath(d.paging.base, groupPage(pages, n))}#${g.anchor}`;

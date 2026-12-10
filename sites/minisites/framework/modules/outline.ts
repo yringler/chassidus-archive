@@ -25,7 +25,7 @@ import { num } from '../shared/format';
 import { STRINGS, type StringKey } from '../shared/i18n';
 import {
   bySeries, calOrder, chunkGroups, dayHtml, dayName, hebYear, LIST_MAX, MONTH_ORDER, monthHtml, monthName,
-  PAGE_SIZE, pagePath, pagerHtml, pageTitle, seriesTitle, sortInClass, yearNum, type Chunk, type Paging, type Params,
+  PAGE_SIZE, pagePath, pagerHtml, pageTitle, seriesName, seriesOrder, seriesTitle, sortInClass, yearNum, type Chunk, type Paging, type Params,
 } from './util';
 
 /** Smallest group that gets its own page; smaller groups stay inline. */
@@ -241,11 +241,12 @@ export function level(ctx: SiteCtx, name: string): Level {
         return s ? seriesTitle(ctx, s) : `<span dir="auto">${esc(k)}</span>`;
       },
       title: (k) => {
-        const s = ctx.model.series.get(k);
-        const t = s ? (s.teacher?.series ?? s.label_parts.slice(-2).filter(Boolean).join(' · ') ?? s.label) || s.label : k;
+        const t = seriesName(ctx, k);
         return { he: t, en: t };
       },
       slug: (k) => `s${k.toLowerCase().replace(/[^a-z0-9-]+/g, '-')}`,
+      // By number ("Series # 2" before "Series # 10"), not by size.
+      order: seriesOrder(ctx),
     };
     case 'book':
     case 'sefer': return {
@@ -390,6 +391,12 @@ export interface OutlineOpts {
   levels?: (string | Level)[];
   /** Longest list shown in full (default LIST_MAX = 400). */
   max?: number;
+  /**
+   * Longest top-level list shown in full (default `max`). Lower it to outline a list that would
+   * fit on two pages but reads better as narrower pages (e.g. parsha's `/english/` by chumash);
+   * the pages under it still use `max`.
+   */
+  rootMax?: number;
   /** Smallest group with its own page (default GROUP_MIN = 10). */
   min?: number;
   /** The module's own pages for a list it shows in full. */
@@ -416,9 +423,11 @@ export function outlinePages(ctx: SiteCtx, rows: RecordingDetail[], o: OutlineOp
 
 function node(ctx: SiteCtx, rows: RecordingDetail[], levels: Level[], at: OutlineAt, o: OutlineOpts): PageSpec[] {
   const max = o.max ?? LIST_MAX;
-  if (rows.length <= max) return o.leaf(rows, at);
+  const full = at.trail.length === 0 ? (o.rootMax ?? max) : max;
+  if (rows.length <= full) return o.leaf(rows, at);
   const sp = splitRows(rows, levels, { max, ...(o.min !== undefined ? { min: o.min } : {}) });
   if (!sp) {
+    if (rows.length <= max) return o.leaf(rows, at);
     unsplitLists(ctx).push({ path: at.path, rows: rows.length });
     return o.leaf(rows, { ...at, unsplit: true });
   }
@@ -494,7 +503,7 @@ export function trailHtml(ctx: SiteCtx, trail: Crumb[], unsplit = false): string
 export function inlineHtml(ctx: SiteCtx, chunks: Chunk<InlineHead>[]): string {
   return chunks
     .map((c) => {
-      const ser = bySeries(c.rows);
+      const ser = bySeries(c.rows, ctx);
       const body = ser.length > 1
         ? ser.map(([id, rs]) => {
           const s = id ? ctx.model.series.get(id) : undefined;

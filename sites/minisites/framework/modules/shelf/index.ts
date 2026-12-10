@@ -9,7 +9,7 @@
  *                           book, part, speaker, series, decade, year, month, day, genre, person,
  *                           album, letter: the first that splits). Up to 400 rows: the full list,
  *                           200 a page (/page/2/), with a data shard the chips and title filter
- *                           search across. (`page_size` is ignored: every list pages at 200.)
+ *                           search across.
  *   by?: "speaker" | "person" | "year" | "genre" | "topic" | "work"
  *        with `:key` in the path: one shelf per value; without it: an index of the values
  *        (200 per page)
@@ -20,7 +20,7 @@ import { STRINGS } from '../../shared/i18n';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../shared/format';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bool, calOrder, chunkGroups, durChips, chunkList, INDEX_SIZE, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
+import { bool, calOrder, chunkGroups, durChips, chunkList, INDEX_SIZE, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
 
 const BY = ['speaker', 'person', 'year', 'genre', 'topic', 'work'] as const;
 type By = (typeof BY)[number];
@@ -80,7 +80,7 @@ const shelf: ModuleDef = {
     const hasVar = route.path.includes(':key');
     if (hasVar && !by) throw new Error(`module shelf: path ${route.path} has :key but no params.by`);
     const base = ctx.filter(ctx.rows, p['where']);
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const sort = str(p, 'sort') ?? 'class';
     const title = route.title ?? ctx.site.name;
     const levels = outlineLevels(ctx, p);

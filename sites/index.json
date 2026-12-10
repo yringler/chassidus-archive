@@ -271,6 +271,10 @@
     {
       "path": "minisites/test/collection.ts",
       "about": "npm run check:mini (MF3): file counts, /today redirects through wrangler dev, contact sheet of the 18 home pages (minisites/test/contact-*.png, gitignored)"
+    },
+    {
+      "path": "minisites/test/outbound.ts",
+      "about": "npm run outbound:mini: rewrites every minisites/sites/<slug>/test/outbound.json (links leaving each mini-site) from dist/mini; -- --check exits 1 on a stale file"
     }
   ]
 }

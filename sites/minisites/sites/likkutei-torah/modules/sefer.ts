@@ -134,6 +134,10 @@ export function seferPosition(ctx: SiteCtx): Map<string, { s: number; sec: numbe
   });
 }
 
+/** Anchor id of part `pi` (a chumash) in a sefer's table of contents. */
+export function partId(pi: number): string {
+  return `part-${pi + 1}`;
+}
 export function sectionHref(ctx: SiteCtx, sf: string, sec: SectionDef): string {
   return `${ctx.base}/${sf}/${encodeURIComponent(sec.key)}/`;
 }

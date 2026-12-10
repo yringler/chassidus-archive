@@ -1,11 +1,11 @@
-/** Long lists: page size, the two-page rule in chunkGroups, and outline.ts. */
+/** Long lists: page size, the two-page rule in chunkGroups, outline.ts and series order. */
 import { describe, expect, it } from 'vitest';
 import type { RecordingDetail } from '@tlt/data/types';
 import { SiteCtx, type PageSpec } from '../../build/context';
 import { loadModel } from '../../build/data';
 import { FIXTURE_DATA } from '../../build/paths';
 import { firstLetter, isOutline, level, letterLevel, outlineLevels, outlinePages, renderOutline, splitRows, trailHtml, unsplitLists, type OutlineAt, type OutlinePage } from './outline';
-import { chunkGroups, LIST_MAX, PAGE_SIZE, pageSize } from './util';
+import { bySeries, chunkGroups, LIST_MAX, PAGE_SIZE, seriesOrder } from './util';
 
 const model = loadModel(FIXTURE_DATA);
 const ctx = new SiteCtx({ slug: 't', name: { he: 'ט', en: 'T' } } as never, model, [], {}, [], [], { contentDir: '.' });
@@ -19,12 +19,13 @@ function row(x: Partial<RecordingDetail>): RecordingDetail {
 const many = (n: number, x: Partial<RecordingDetail>) => Array.from({ length: n }, () => row(x));
 
 /** Leaf pages record what they hold. */
-function run(rows: RecordingDetail[], levels?: string[]) {
+function run(rows: RecordingDetail[], levels?: string[], rootMax?: number) {
   const leaves: { rows: RecordingDetail[]; at: OutlineAt }[] = [];
   const pages = outlinePages(ctx, rows, {
     path: '/all/',
     title: { he: 'הכל', en: 'All' },
     ...(levels ? { levels } : {}),
+    ...(rootMax !== undefined ? { rootMax } : {}),
     leaf: (rs, at) => {
       leaves.push({ rows: rs, at });
       return [{ path: at.path, vars: at.vars, title: at.title, data: { leaf: rs.length } }];
@@ -34,12 +35,9 @@ function run(rows: RecordingDetail[], levels?: string[]) {
 }
 
 describe('page size', () => {
-  it('is 200 whatever the route says', () => {
+  it('is 200, two pages at most', () => {
     expect(PAGE_SIZE).toBe(200);
     expect(LIST_MAX).toBe(400);
-    expect(pageSize({})).toBe(200);
-    expect(pageSize({ page_size: 50 })).toBe(200);
-    expect(pageSize({ page_size: 'x' })).toBe(200);
   });
 });
 
@@ -151,6 +149,25 @@ describe('outline', () => {
     expect(trailHtml(ctx, [], true)).toContain('ms-unsplit');
     expect(trailHtml(ctx, [])).toBe('');
     expect(unsplitLists(ctx)).toContainEqual({ path: '/all/', rows: 500 });
+  });
+
+  it('rootMax outlines a short top list; the pages under it and an unsplittable list stay plain', () => {
+    const r = run([...many(30, { speaker_id: 8 }), ...many(25, { speaker_id: 9 })], ['speaker'], 0);
+    expect(r.outlines.length).toBe(1);
+    expect(r.outlines[0]?.data.entries.map((e) => e.count)).toEqual([30, 25]);
+    expect(r.leaves.map((l) => [l.rows.length, l.at.unsplit ?? false])).toEqual([[30, false], [25, false]]);
+    const flat = run(many(50, { speaker_id: 8 }), ['speaker'], 0);
+    expect(flat.outlines.length).toBe(0);
+    expect(flat.leaves[0]?.at.unsplit).toBeUndefined();
+  });
+
+  it('orders series by number, not by size (the level, its inline groups and bySeries with ctx)', () => {
+    const ord = seriesOrder(ctx);
+    expect(['s10', 's2', 's1'].sort(ord)).toEqual(['s1', 's2', 's10']);
+    expect(level(ctx, 'series').order?.('s10', 's2')).toBeGreaterThan(0);
+    const rows = [...many(3, { series_id: 's10' }), ...many(1, { series_id: 's2' }), ...many(2, { series_id: null })];
+    expect(bySeries(rows, ctx).map(([k]) => k)).toEqual(['s2', 's10', null]);
+    expect(bySeries(rows).map(([k]) => k)).toEqual(['s10', 's2', null]);
   });
 
   it('splitRows needs two groups of ten holding half the rows (or leaving at most max)', () => {

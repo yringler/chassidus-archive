@@ -12,15 +12,14 @@
  * each count opening a page of exactly those classes, series by series; classes of no sefer stay
  * on the teacher's page under series subheadings (framework/modules/outline.ts; a sefer page over
  * 400 rows is outlined again by part, then by series).
- * params (site:teacher): outline? (levels after the sefer; default ["part", "series"]);
- * page_size is ignored (200)
+ * params (site:teacher): outline? (levels after the sefer; default ["part", "series"]).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hours, num } from '../../../framework/shared/format';
 import course from '../../../framework/modules/course/index';
 import { isOutline, outlineHtml, outlineLevels, outlinePages, type Level, type OutlinePage } from '../../../framework/modules/outline';
-import { bySeries, bySpeaker, chunkGroups, pagePath, pageSize, pageTitle, seriesTitle, sortInClass } from '../../../framework/modules/util';
+import { bySeries, bySpeaker, chunkGroups, pagePath, PAGE_SIZE, pageTitle, seriesTitle, sortInClass } from '../../../framework/modules/util';
 import { ELSEWHERE, NOT_ELSEWHERE, teaches, type Link } from './lib';
 
 interface TeacherData { id: number; cp: unknown; rows: RecordingDetail[]; all: RecordingDetail[]; top: boolean }
@@ -72,7 +71,7 @@ export const teacher: ModuleDef = {
   name: 'site:teacher',
   pages(route, ctx) {
     if (!route.path.includes(':speaker')) throw new Error('site:teacher needs :speaker in the route');
-    const size = pageSize(route.params ?? {});
+    const size = PAGE_SIZE;
     const out: PageSpec[] = [];
     for (const [id, all] of bySpeaker(ctx.rows)) {
       if (id === null) continue;

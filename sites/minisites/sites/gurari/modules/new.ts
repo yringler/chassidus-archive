@@ -3,12 +3,12 @@
  * the 2026-03-09/10 re-upload sweep counted as undated), newest first, by month, with language
  * chips over every page (a data shard) and the site's podcast feed. Each row also gives the
  * recording date where the catalog has one. The page says how many of the site's classes it covers.
- * params: page_size?: 75
+ * params: none
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec } from '../../../build/context';
 import { isOutline, outlineHtml, outlinePages, trailHtml, type Crumb, type Level, type OutlinePage } from '../../../framework/modules/outline';
-import { chunkGroups, langChips, pagePath, pagerHtml, pageSize, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { addedDate, feedLine, fmtDate, fmtMonth, newestAdded, oneTeacher, params, partX, recDate, SEP, withoutCopies } from './lib';
 
@@ -60,7 +60,7 @@ const newest: ModuleDef = {
   name: 'site:new',
   pages(route, ctx0) {
     const ctx = withoutCopies(ctx0);
-    const size = pageSize(params(route));
+    const size = PAGE_SIZE;
     const items = newestAdded(ctx.rows).map((y) => y.r);
     const t = route.title ?? { en: 'New', he: 'חדש' };
     return outlinePages(ctx, items, {

@@ -1,28 +1,24 @@
 {
  "site": "hemshechim",
- "note": "Links leaving /hemshechim/ (sibling mini-sites, the collection index, the archive, the Worker's /hemshechim/today redirect), collected from a build on real data by MS6. Every recording row also has a Details link to the archive's /r/<id> page (archive_rows), and link-out rows a Source link to the provider (source_rows: count of links per host).",
+ "note": "Links leaving /hemshechim/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
   {
    "href": "/",
    "from": [
     "/hemshechim/",
     "/hemshechim/404.html",
-    "/hemshechim/about/",
-    "/hemshechim/ayin-beis/",
-    "/hemshechim/ayin-beis/course/1006175/"
+    "/hemshechim/about/"
    ],
-   "pages": 135
+   "pages": 115
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/hemshechim/",
     "/hemshechim/404.html",
-    "/hemshechim/about/",
-    "/hemshechim/ayin-beis/",
-    "/hemshechim/ayin-beis/course/1006175/"
+    "/hemshechim/about/"
    ],
-   "pages": 135
+   "pages": 115
   }
  ],
  "archive_rows": {
@@ -36,10 +32,10 @@
    "https://archive.shiurim.torahlearningtools.com/r/1004287"
   ]
  },
- "source_rows": {
-  "chassidus-content.com": 1617,
-  "chassidus.torahlearningtools.com": 150,
-  "drive.google.com": 150,
-  "otzerhachassidus.com": 920
+ "source_links": {
+  "chassidus-content.com": 809,
+  "chassidus.torahlearningtools.com": 75,
+  "drive.google.com": 75,
+  "otzerhachassidus.com": 1
  }
 }

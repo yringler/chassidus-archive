@@ -16,7 +16,6 @@
  *                                          (framework/modules/outline.ts; default book, series, part,
  *                                          decade, year, month); up to 400 rows: 200 a page at
  *                                          /page/2/ (progress counts the whole course on every page).
- *                                          (`page_size` is ignored.)
  *   order?: "series" | "section"          "series" (default): the series' own member order.
  *                                          "section": a series whose rows mostly carry a numbered
  *                                          section of its work plays in section order (front matter
@@ -33,7 +32,7 @@ import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hours, num } from '../../shared/format';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bySeries, chunkGroups, dayHtml, hebYear, numParam, numericTail, pagePath, pagerHtml, pageSize, pageTitle, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
+import { bySeries, chunkGroups, dayHtml, hebYear, numParam, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
 
 interface CourseData { title: string; parts: { title: string | null; rows: RecordingDetail[] }[]; all: RecordingDetail[] }
 interface CoursePage { course: CourseData; chunks: Chunk<{ title: string | null; n: number }>[]; paging: Paging; pageIds?: string[][]; trail?: Crumb[]; unsplit?: boolean }
@@ -117,7 +116,7 @@ function build(route: { path: string; params?: Params; title?: Bilingual }, ctx:
     for (const r of rows) if (r.speaker_id !== null) m.set(r.speaker_id, [...(m.get(r.speaker_id) ?? []), r]);
     for (const [id, rs] of m) {
       if (rs.length < 1) continue;
-      const parts = bySeries(rs).map(([sid, xs]) => {
+      const parts = bySeries(rs, ctx).map(([sid, xs]) => {
         const part = sp(ctx, sid, xs);
         return { ...part, title: part.title ?? ctx.t('other') };
       });
@@ -191,7 +190,7 @@ function paginate(ctx: SiteCtx, spec: PageSpec, size: number, trail: Crumb[] = [
 const course: ModuleDef = {
   name: 'course',
   pages(route, ctx) {
-    const size = pageSize(route.params ?? {});
+    const size = PAGE_SIZE;
     const levels = outlineLevels(ctx, (route.params ?? {}) as Params, ['book', 'series', 'part', 'decade', 'year', 'month']);
     return build(route, ctx).flatMap((s) => {
       const d = s.data as CourseData;

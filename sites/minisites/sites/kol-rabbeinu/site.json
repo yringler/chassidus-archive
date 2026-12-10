@@ -25,11 +25,11 @@
       "params": {"where": {"has": ["genre", "genre:sicha"]}, "sort": "year", "chips": ["l"], "text_filter": true, "topic_min": 8, "outline": ["decade", "year"]}},
     {"path": "/sichos/:topic/", "module": "site:sichos", "params": {"where": {"has": ["genre", "genre:sicha"]}, "sort": "year", "chips": [], "text_filter": true, "topic_min": 8, "outline": ["decade", "year"]}},
     {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
-      "params": {"where": {"has": ["genre", "genre:maamar"]}, "page_size": 60}},
+      "params": {"where": {"has": ["genre", "genre:maamar"]}}},
     {"path": "/yechidus/", "module": "shelf", "title": {"he": "יחידות", "en": "Yechidus"}, "nav": {"he": "יחידות", "en": "Yechidus"},
-      "params": {"where": {"has": ["genre", "genre:yechidus"]}, "sort": "year", "chips": [], "page_size": 60, "text_filter": true}},
+      "params": {"where": {"has": ["genre", "genre:yechidus"]}, "sort": "year", "chips": [], "text_filter": true}},
     {"path": "/stories/", "module": "shelf", "title": {"he": "סיפורים", "en": "Stories"}, "nav": {"he": "סיפורים", "en": "Stories"},
-      "params": {"where": {"has": ["genre", "genre:story"]}, "sort": "class", "chips": [], "page_size": 60, "text_filter": true}},
+      "params": {"where": {"has": ["genre", "genre:story"]}, "sort": "class", "chips": [], "text_filter": true}},
     {"path": "/about/", "module": "prose", "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}, "params": {"file": "about"}}
   ]
 }

@@ -5,12 +5,12 @@
  * If the visitor chose "my teacher" (course `my_teacher`), his group comes first, open.
  * Up to 400 rows: 200 a page at /page/2/ … (groups continue across pages). A section over 400
  * rows becomes an outline (framework/modules/outline.ts; default speaker, series, part, decade,
- * year). (`page_size` is ignored.)
+ * year).
  */
 import type { RecordingDetail, Subject } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bigNumber, bySeries, bySpeaker, chunkGroups, group, langChips, need, numericTail, pagePath, pagerHtml, pageSize, pageTitle, rowsUnder, seriesTitle, sortInClass, str, type Chunk, type Paging, type Params } from '../util';
+import { bigNumber, bySeries, bySpeaker, chunkGroups, group, langChips, need, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, rowsUnder, seriesTitle, sortInClass, str, type Chunk, type Paging, type Params } from '../util';
 
 function sections(ctx: SiteCtx, work: string): Subject[] {
   return ctx.cache(`sections:${work}`, () => {
@@ -51,7 +51,7 @@ const section: ModuleDef = {
     const p = (route.params ?? {}) as Params;
     const work = need(p, 'work', 'section');
     if (!route.path.includes(':n')) throw new Error(`module section: path ${route.path} needs :n`);
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const mode = str(p, 'group') ?? 'speaker';
     const levels = outlineLevels(ctx, p, ['speaker', 'series', 'part', 'decade', 'year']);
     return sections(ctx, work).flatMap((s) => {

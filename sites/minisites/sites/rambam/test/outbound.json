@@ -1,10 +1,54 @@
 {
  "site": "rambam",
- "note": "Links leaving /rambam/, collected from a build on real data by MS1. Every recording row also has a Details link to the archive's /r/<id> page and a Source link to its source page.",
+ "note": "Links leaving /rambam/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
-  {"href": "/", "from": ["/rambam/", "/rambam/404.html"], "pages": 1555},
-  {"href": "/yomi/", "from": ["/rambam/about/"], "pages": 1},
-  {"href": "https://archive.shiurim.torahlearningtools.com/", "from": ["/rambam/", "/rambam/about/"], "pages": 1555}
+  {
+   "href": "/",
+   "from": [
+    "/rambam/",
+    "/rambam/404.html",
+    "/rambam/about/"
+   ],
+   "pages": 1538
+  },
+  {
+   "href": "/rambam/today",
+   "from": [
+    "/rambam/",
+    "/rambam/about/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/yomi/",
+   "from": [
+    "/rambam/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/rambam/",
+    "/rambam/404.html",
+    "/rambam/about/"
+   ],
+   "pages": 1538
+  }
  ],
- "archive_rows": "https://archive.shiurim.torahlearningtools.com/r/<id> on every row"
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 3513,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1006690",
+   "https://archive.shiurim.torahlearningtools.com/r/1006691",
+   "https://archive.shiurim.torahlearningtools.com/r/1009545",
+   "https://archive.shiurim.torahlearningtools.com/r/1009546",
+   "https://archive.shiurim.torahlearningtools.com/r/1009547"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 3500,
+  "otzerhachassidus.com": 1
+ }
 }

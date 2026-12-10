@@ -23,7 +23,7 @@ The two sefarim as one table of contents, maamar by maamar, with every class on 
 ## Pages and navigation
 | Route | Module | Content |
 |---|---|---|
-| `/likkutei-torah/` | `home` | the two sefarim side by side as two "title pages"; this week's maamarim |
+| `/likkutei-torah/` | `home` | the two sefarim side by side as two "title pages"; each part's count opens that part in the sefer's table of contents (`/likkutei-torah/<sefer>/#part-<n>`, the block whose heading carries the same count); this week's maamarim |
 | `/likkutei-torah/torah-or/`, `/likkutei-torah/lt/` | `toc` | sections in the sefer's order, each with its maamarim |
 | `/likkutei-torah/<sefer>/<section>/` | `toc` | the maamarim of one parsha or section; under each, its teachers with their counts, each opening that teacher's group on the maamar page (`#t<id>`), not his whole run |
 | `/likkutei-torah/<sefer>/<section>/<piece>/` | `piece` | one maamar: teachers and their parts |

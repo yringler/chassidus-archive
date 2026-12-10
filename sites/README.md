@@ -67,6 +67,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 | `npm test` | Vitest over every package |
 | `npm run check:links` | every link between the four sites (and between mini-sites, and every `outbound.json`) resolved against the built `dist/` folders and the hosts in `config/site.json` (`test/cross-site.ts`) |
 | `npm run check:pages` | no list on any built archive or collection page runs past 2 pages, and no "and N more" without a link (`test/pagination.ts`; AGENTS.md "Pagination and counts") |
+| `npm run outbound:mini` | rewrite every `minisites/sites/<slug>/test/outbound.json` (the links leaving each mini-site) from the built `dist/mini/`; `-- --check` exits 1 when one is stale (`minisites/test/outbound.ts`) |
 | `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the eighteen home pages (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
 | `npm run check:deploy` | each Wrangler config's Worker name, Custom Domain host and `dist/` folder against `config/site.json`, file limits (`test/deploy-config.ts`) |
 | `npm run check:audio` | a full build and scan under each audio-policy mode (`link`, `hide`, then `play`); about 3 minutes (`test/audio-modes.ts`) |

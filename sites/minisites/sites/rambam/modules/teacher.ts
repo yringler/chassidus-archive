@@ -10,12 +10,12 @@
  * linking to `/teachers/:speaker/<book>/`, which lists exactly that teacher's classes on that
  * book under halachos headings in the Rambam's order. A book under 10 classes, and classes on
  * no halachos, stay on the teacher's page under their headings.
- * params (site:teacher): none (`page_size` is read and ignored; pages hold 200 rows).
+ * params (site:teacher): none (pages hold 200 rows).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebNum as hebNumber, num } from '../../../framework/shared/format';
-import { bySpeaker, chunkGroups, LIST_MAX, pagePath, pagerHtml, pageSize, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { bySpeaker, chunkGroups, LIST_MAX, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
 import { bookName, chapterOrder, crumbs, halHref, halName, isShm, numeral, rambam, t, T, type Book, type Hal, type Rambam } from './lib';
 
@@ -85,7 +85,7 @@ export const teacher: ModuleDef = {
   pages(route, ctx) {
     if (!route.path.includes(':speaker')) throw new Error('site:teacher needs :speaker in the path');
     const R = rambam(ctx);
-    const size = pageSize(route.params ?? {});
+    const size = PAGE_SIZE;
     return speakers(ctx, R).flatMap(([sp]) => {
       const groups = teacherGroups(ctx, R, sp);
       const every = groups.flatMap((g) => g.rows);

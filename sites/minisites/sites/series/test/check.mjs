@@ -1,6 +1,6 @@
 // series checks on a built dist/mini (run from sites/: `node minisites/sites/series/test/check.mjs [--shots] [--progress]`).
 // 1. Internal links: every href under /series/ resolves to a built file (anchors checked on the
-//    target page); links leaving /series/ go to outbound.json. Spec counts: 74 catalogue rows,
+//    target page); links leaving the site are listed in outbound.json by `npm run outbound:mini`. Spec counts: 74 catalogue rows,
 //    23 on the Likkutei Amarim page, and each course's hours = the sum of its listed classes.
 // 2. --shots: a static server on a random port 9000–9999, screenshots of the home page and one
 //    course page in light/dark × en/he into test/shots/ (Chrome via playwright-core).
@@ -44,12 +44,7 @@ for (const f of files) {
 }
 console.log(`${files.length} pages, ${n} internal hrefs, ${broken.length} broken; ${archive.size} archive rows, ${sources} source links`);
 for (const b of broken.slice(0, 20)) console.log('  broken:', b);
-writeFileSync(join(here, 'outbound.json'), JSON.stringify({
-  site: SLUG,
-  note: 'Links leaving /series/ (the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive\'s /r/<id> page; those are summarised under archive_rows. Source-site links (chassidus.com, otzar) are not listed.',
-  links: [...out.values()].map((e) => ({ href: e.href, from: [...e.from], pages: e.all.size })).sort((a, b) => a.href.localeCompare(b.href)),
-  archive_rows: { pattern: 'https://archive.shiurim.torahlearningtools.com/r/<recording id>', distinct: archive.size, sample: [...archive].slice(0, 5) },
-}, null, 1) + '\n');
+// outbound.json is written for every mini-site by `npm run outbound:mini` (minisites/test/outbound.ts).
 
 // Spec counts.
 const home = readFileSync(join(site, 'index.html'), 'utf8');

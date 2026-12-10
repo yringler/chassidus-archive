@@ -85,14 +85,38 @@ export function bySpeaker(rows: RecordingDetail[]): [number | null, RecordingDet
   return [...m.entries()].sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0) || b[1].length - a[1].length || (a[0] ?? 0) - (b[0] ?? 0));
 }
 
-export function bySeries(rows: RecordingDetail[]): [string | null, RecordingDetail[]][] {
+/** Plain-text name of a series (its id when the model has no such series). */
+export function seriesName(ctx: SiteCtx, id: string): string {
+  const s = ctx.model.series.get(id);
+  if (!s) return id;
+  return (s.teacher?.series ?? s.label_parts.slice(-2).filter(Boolean).join(' · ')) || s.label || id;
+}
+
+const NATURAL = new Intl.Collator(['he', 'en'], { numeric: true, sensitivity: 'base' });
+
+/**
+ * Series ids in natural order of their names ("Series # 2" before "Series # 10"), then by id:
+ * a teacher's numbered series read in their own order, not by size.
+ */
+export function seriesOrder(ctx: SiteCtx): (a: string, b: string) => number {
+  return (a, b) => NATURAL.compare(seriesName(ctx, a), seriesName(ctx, b)) || NATURAL.compare(a, b);
+}
+
+/**
+ * Groups rows by series, no series last. With `ctx` the series are in natural order of their
+ * names (seriesOrder); without it, most rows first.
+ */
+export function bySeries(rows: RecordingDetail[], ctx?: SiteCtx): [string | null, RecordingDetail[]][] {
   const m = new Map<string | null, RecordingDetail[]>();
   for (const r of rows) {
     const l = m.get(r.series_id) ?? [];
     l.push(r);
     m.set(r.series_id, l);
   }
-  return [...m.entries()].sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0) || b[1].length - a[1].length);
+  const nat = ctx ? seriesOrder(ctx) : null;
+  return [...m.entries()].sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0)
+    || (nat && a[0] !== null && b[0] !== null ? nat(a[0], b[0]) : 0)
+    || b[1].length - a[1].length);
 }
 
 /** Language chips over the rows inside the page (`data-l`), only when there are two or more languages. */
@@ -248,15 +272,6 @@ export function group(title: string, body: string, opts: { open?: boolean; count
 export const PAGE_SIZE = 200;
 /** The longest list shown in full (two pages); a longer one is outlined (./outline.ts). */
 export const LIST_MAX = 2 * PAGE_SIZE;
-
-/**
- * Rows per page: always PAGE_SIZE. A route's old `page_size` param is read and ignored, so
- * existing site.json files keep building.
- */
-export function pageSize(p: Params): number {
-  void numParam(p, 'page_size', PAGE_SIZE);
-  return PAGE_SIZE;
-}
 
 export function pagePath(base: string, n: number): string {
   return n <= 1 ? base : `${base}page/${n}/`;

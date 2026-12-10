@@ -11,12 +11,12 @@
  * shows the teachers side by side: page n holds the next slice of each column (see `slices`),
  * page 1 within 200 rows (the framework's page size) and PAGE_BYTES of rows, so a piece of at
  * most 400 recordings takes at most two pages.
- * params: { page_size? (ignored: 200) }
+ * params: none
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { dayHtml, PAGE_BYTES, rowBytes, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, yearNum, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { dayHtml, PAGE_BYTES, rowBytes, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, yearNum, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
 import { entry, hrs, pieces, REBBE, s, S, sidKey, teacherGroups, yearMark, type PieceInfo } from './lib';
 
@@ -154,7 +154,7 @@ const piece: ModuleDef = {
   name: 'site:piece',
   pages(route, ctx) {
     const p = (route.params ?? {}) as Params;
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const out: PageSpec[] = [];
     for (const pc of pieces(ctx).values()) {
       const groups: { group: G; rows: RecordingDetail[] }[] = [

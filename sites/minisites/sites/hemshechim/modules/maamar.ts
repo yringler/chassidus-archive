@@ -6,7 +6,7 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
-import { chunkGroups, group, need, pagePath, pagerHtml, pageSize, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, group, need, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { courseTitle, hasPage, OTHER_KEY, placed, whenHtml, type Course } from './order';
 
 interface Data { i: number; rows: RecordingDetail[]; chunks: Chunk<string>[]; paging: Paging }
@@ -23,7 +23,7 @@ const maamar: ModuleDef = {
     const p = route.params ?? {};
     const key = need(p, 'hemshech', 'site:maamar');
     const pl = placed(ctx, key);
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const out: { i: number; key: string; title: { he: string; en: string }; rows: RecordingDetail[] }[] = pl.h.maamarim.map((m, i) => ({ i, key: m.key, title: { he: m.he, en: m.en }, rows: pl.byMaamar[i] ?? [] }));
     if (pl.other.length) out.push({ i: -1, key: OTHER_KEY, title: OTHER, rows: pl.other });
     return out.filter((x) => x.rows.length).flatMap((x) => {

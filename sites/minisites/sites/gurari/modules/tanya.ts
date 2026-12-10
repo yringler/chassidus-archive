@@ -3,15 +3,14 @@
  * language columns on the Tanya page").
  *   `/tanya/`        each part of Tanya as a table: chapter | Yiddish | English (counts, linked)
  *   `/tanya/:book/`  one part: per chapter, the Yiddish classes and the English classes in two
- *                    columns, paged at `page_size` rows; classes not yet sorted by chapter last
+ *                    columns, paged at 200 rows; classes not yet sorted by chapter last
  * Chapters come from the rows' `section` sids (`sec:tanya/likkutei_amarim:12`), parts from `work`.
  * Pages hold 200 rows, measured by the bytes of their own rendered row (two columns of numbered
  * rows are heavier than a plain list), so a part's page stays under the build's page limit.
- * params: page_size? (ignored: 200)
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, pageSize, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { hebNum, num } from '../../../framework/shared/format';
 import { courseOrder, oneTeacher, params, partX, numberedList, SEP, withoutCopies } from './lib';
 
@@ -109,7 +108,7 @@ const tanya: ModuleDef = {
   name: 'site:tanya',
   pages(route, ctx0) {
     const ctx = withoutCopies(ctx0);
-    const size = pageSize({ page_size: 60, ...params(route) });
+    const size = PAGE_SIZE;
     const all = parts(ctx, size);
     if (!route.path.includes(':book')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'תניא', en: 'Tanya' }, data: null }];
     const out: PageSpec[] = [];
@@ -122,7 +121,7 @@ const tanya: ModuleDef = {
   },
   render(page, route, ctx0) {
     const ctx = withoutCopies(ctx0);
-    const size = pageSize({ page_size: 60, ...params(route) });
+    const size = PAGE_SIZE;
     if (!page.data) return indexPage(ctx, route, parts(ctx, size));
     const { part, chunks, paging } = page.data as BookPage;
     const index = ctx.routes.find((r) => r.module === 'site:tanya' && !r.path.includes(':'));

@@ -1,15 +1,15 @@
 {
  "site": "niggunim",
- "note": "Links leaving /niggunim/ (sibling mini-sites, the collection index, the archive), collected from a build on real data by MS8. Every recording row also has a Details link to the archive's /r/<id> page; those are counted under archive_rows. Source-site links (chassidus-content.com) are left out.",
+ "note": "Links leaving /niggunim/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
   {
    "href": "/",
    "from": [
     "/niggunim/",
     "/niggunim/404.html",
-    "/niggunim/kind/tzemach-tzedek/"
+    "/niggunim/about/"
    ],
-   "pages": 272
+   "pages": 117
   },
   {
    "href": "/farbrengen/",
@@ -17,7 +17,7 @@
     "/niggunim/about/",
     "/niggunim/kind/farbrengen/"
    ],
-   "pages": 3
+   "pages": 2
   },
   {
    "href": "/kol-rabbeinu/",
@@ -25,17 +25,30 @@
     "/niggunim/about/",
     "/niggunim/rebbe/"
    ],
-   "pages": 3
+   "pages": 2
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/niggunim/",
     "/niggunim/404.html",
-    "/niggunim/kind/tzemach-tzedek/"
+    "/niggunim/about/"
    ],
-   "pages": 137
+   "pages": 117
   }
  ],
- "archive_rows": 3230
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 1399,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/10000",
+   "https://archive.shiurim.torahlearningtools.com/r/10001",
+   "https://archive.shiurim.torahlearningtools.com/r/10002",
+   "https://archive.shiurim.torahlearningtools.com/r/10003",
+   "https://archive.shiurim.torahlearningtools.com/r/10004"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 1399
+ }
 }

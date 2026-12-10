@@ -3,11 +3,11 @@
  * recording counts as one, as in the spec's [V] 168), most voices first, then most hours.
  * A wide table (the spec's "apparatus" look): rank, ד"ה and year, whose, voices, recordings,
  * hours, the teachers' names. Pages of 200 rows (the framework's page size), so ~170 rows are one page.
- * params: { min?: 3, page_size? (ignored: 200) }
+ * params: { min?: 3 }
  */
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { chunkList, pagePath, pagerHtml, pageSize, pageTitle, type Paging } from '../../../framework/modules/util';
+import { chunkList, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Paging } from '../../../framework/modules/util';
 import { hrs, ownerShort, pieceHref, pieces, REBBE, s, yearMark, type PieceInfo } from './lib';
 
 function list(ctx: SiteCtx, min: number): PieceInfo[] {
@@ -20,7 +20,7 @@ const most: ModuleDef = {
   name: 'site:most',
   pages(route, ctx) {
     const min = typeof route.params?.['min'] === 'number' ? route.params['min'] : 3;
-    const size = pageSize(route.params ?? {});
+    const size = PAGE_SIZE;
     const title = route.title ?? { en: 'Most taught', he: 'הנלמדים ביותר' };
     const pages = chunkList(list(ctx, min), size);
     return pages.map((items, i) => ({ path: pagePath(route.path, i + 1), vars: {}, title: pageTitle(title, i + 1), data: { paging: { base: route.path, page: i + 1, pages: pages.length }, start: i * size, items } satisfies MostPage }));
