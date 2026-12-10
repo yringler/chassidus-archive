@@ -76,7 +76,7 @@ rows it counts; smaller groups and untagged rows stay on the page under labeled 
 narrower page over 400 rows is outlined again. Rows that no level can divide are paged plainly (200 a page) with a note saying why, and the build prints them as `unsplit list` warnings. Every list module takes `outline?: [level…]` to
 choose the levels (e.g. `["month", "day"]`), or `{"level": "day", "href": "/d/:key/"}` to link an
 existing page of the site instead of making one (only when that page holds exactly those rows).
-`page_size` is ignored (kept so old site.json files build). Index lists (pieces, albums, shelf
+Every list pages at 200 rows (`util.PAGE_SIZE`); there is no page-size param. Index lists (pieces, albums, shelf
 values) hold 200 entries per page. The build fails on any HTML page over 450 KB. Site modules
 use the same helpers: see "Long lists" in `docs/concept-minisites.md`.
 

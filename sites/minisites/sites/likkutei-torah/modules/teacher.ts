@@ -2,7 +2,7 @@
  * likkutei-torah's teachers. Without `:speaker`: every teacher on the two sefarim with counts
  * per sefer. With it: one teacher's run through the sefarim in the printed order (Torah Or,
  * then Likkutei Torah, parsha by parsha, maamar by maamar), with the framework's progress bar.
- * path: /teachers/ and /teachers/:speaker/ ; params: { min?: 1 } (`page_size` is ignored: 200 a page)
+ * path: /teachers/ and /teachers/:speaker/ ; params: { min?: 1 } (200 a page)
  *
  * Pagination (AGENTS.md "Pagination and counts"): a teacher with at most 400 classes is listed
  * in full (one or two pages). A longer run is outlined by sefer: the teacher's page lists Torah
@@ -13,7 +13,7 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { bySeries, chunkGroups, LIST_MAX, numParam, seriesTitle, pagePath, pagerHtml, pageSize, pageTitle, partLabel, type Chunk, type Paging } from '../../../framework/modules/util';
+import { bySeries, chunkGroups, LIST_MAX, numParam, seriesTitle, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, type Chunk, type Paging } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
 import { allSefarim, secName, sectionHref, seferPosition, teacherHref } from './sefer';
 
@@ -42,7 +42,7 @@ const teacher: ModuleDef = {
     const p = route.params ?? {};
     if (!route.path.includes(':speaker')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'מגידי שיעור', en: 'Teachers' } }];
     const min = numParam(p, 'min', 1);
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const pos = seferPosition(ctx);
     const by = new Map<number, RecordingDetail[]>();
     for (const r of ctx.rows) if (r.speaker_id !== null && pos.has(r.id)) by.set(r.speaker_id, [...(by.get(r.speaker_id) ?? []), r]);

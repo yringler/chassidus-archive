@@ -8,7 +8,7 @@ This plan covers only the fourth Worker. The repo-wide plan is [../build-plan.md
 
 ## Rules for every package
 
-**Long lists (2026-12-10).** Every list follows AGENTS.md "Pagination and counts": 200 rows a page, at most 2 pages, longer lists as outlines of narrower pages whose counts open exactly what they count. The framework's list modules do it themselves (`page_size` is ignored; `outline` chooses levels); a site module that lists rows uses `util.chunkGroups` / `util.pageSize` and `framework/modules/outline.ts` (see "Long lists" in [../concept-minisites.md](../concept-minisites.md#long-lists)). The build fails a page over 450 KB. Before finishing, `find dist/mini/<slug> -type d -name page` must show no list with more than 2 pages.
+**Long lists (2026-12-10).** Every list follows AGENTS.md "Pagination and counts": 200 rows a page, at most 2 pages, longer lists as outlines of narrower pages whose counts open exactly what they count. The framework's list modules do it themselves (there is no page-size param; `outline` chooses levels); a site module that lists rows uses `util.chunkGroups` / `util.PAGE_SIZE` and `framework/modules/outline.ts` (see "Long lists" in [../concept-minisites.md](../concept-minisites.md#long-lists)). The build fails a page over 450 KB. Before finishing, `find dist/mini/<slug> -type d -name page` must show no list with more than 2 pages.
 
 The rules of `../build-plan.md` apply (strict TypeScript, no reading of other projects' folders, every data string escaped, nothing under `dist/` committed, no commit or push unless the lead says so). In addition:
 
@@ -86,7 +86,7 @@ Pairs share a package where they share modules and one agent's context covers bo
 **Common acceptance checks for every site package**
 
 1. `npm run build:mini -- --site <slug>` succeeds on real data and prints a selection count within 2% of the spec's **[V]** number, or the closing note says why not.
-2. Every route in the spec's table exists; the site's internal link check finds nothing broken; links to sibling mini-sites and to the archive are collected in `sites/<slug>/test/outbound.json` for MF3 to verify.
+2. Every route in the spec's table exists; the site's internal link check finds nothing broken; links to sibling mini-sites and to the archive are collected in `sites/<slug>/test/outbound.json` for MF3 to verify (`npm run outbound:mini` rewrites every one from the build; `-- --check` fails on a stale one).
 3. The site's identity is applied from `site.json` and `theme.css` alone: the stock theme, palette, brand and scheme classes on `<html>`, the token overrides from the spec, the two fonts. A screenshot of the home page and one inner page in each scheme and each direction is saved under `sites/<slug>/test/shots/`.
 4. With the committed audio policy (`link`), every row shows a source link and no dead player; with `play`, the first row of each page type plays, seeks and resumes.
 5. Keyboard-only navigation reaches the player and every list; contrast passes AA.

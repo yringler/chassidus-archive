@@ -24,4 +24,4 @@ Build: `npm run build:mini -- --site parsha` → selection **3,988** recordings,
 
 ## Pagination (2026-12-10)
 
-No list is past 2 pages (`/english/` 284 and `/chukas-balak/` are two). On `/english/` a band heading's count is the English classes on that parsha; the link to the parsha's page (every class, all languages) is now separate text beside it ("Every class on the parsha"), not the heading with the count. `page_size` params removed.
+No list is past 2 pages (`/chukas-balak/` is two). `/english/` (284) is an outline by chumash since the follow-up to PR #9: Bereishis 62, Shemos 57, Vayikra 53, Bamidbar 55, Devarim 57, each count opening `/english/<chumash>/`, one page of those classes by parsha (sum 284). On `/english/` a band heading's count is the English classes on that parsha; the link to the parsha's page (every class, all languages) is now separate text beside it ("Every class on the parsha"), not the heading with the count. `page_size` params removed.

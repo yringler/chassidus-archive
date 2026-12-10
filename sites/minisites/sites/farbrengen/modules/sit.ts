@@ -1,7 +1,7 @@
 /**
  * farbrengen `site:sit`: `/sit/`, every complete farbrengen of an hour or more (with a speaker
  * named), grouped by length and newest first in each group: the list behind the home page's
- * "Sit down". About 390 evenings: up to 200 a page (pageSize), so at most two pages
+ * "Sit down". About 390 evenings: up to 200 a page (PAGE_SIZE), so at most two pages
  * (`/sit/page/2/`), split evenly. Past 400 evenings the owner's rule (AGENTS.md "Pagination and
  * counts") wants the length bands as pages of their own; the build warns when that happens.
  * params: none.
@@ -9,7 +9,7 @@
 import { pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { unsplitLists } from '../../../framework/modules/outline';
-import { chunkList, LIST_MAX, pagePath, pagerHtml, pageSize, pageTitle, type Params } from '../../../framework/modules/util';
+import { chunkList, LIST_MAX, pagePath, pagerHtml, PAGE_SIZE, pageTitle } from '../../../framework/modules/util';
 import { eventList, longEvents, pair, type Ev } from './_lib';
 
 const BANDS: [number, number, string, string][] = [
@@ -33,7 +33,7 @@ const sit: ModuleDef = {
   pages(route, ctx) {
     const all = items(ctx);
     if (all.length > LIST_MAX) unsplitLists(ctx).push({ path: route.path, rows: all.length });
-    const size = pageSize((route.params ?? {}) as Params);
+    const size = PAGE_SIZE;
     const chunks = chunkList(all, Math.ceil(all.length / Math.max(1, Math.ceil(all.length / size))));
     const labels = chunks.map((c) => (c[0] ? bandHtml(c[0].band) : ''));
     const title = route.title ?? { en: 'Sit down', he: 'שבו' };

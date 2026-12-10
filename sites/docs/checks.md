@@ -32,7 +32,7 @@ The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1
 | collections → archive (`/r/<id>` Details links and others) | 107,580 | 31,898 |
 | mini-site → another mini-site | 2,592 | 966 |
 | collections → home, explore | 2, 2 | 2 |
-| `outbound.json` (18 files) | 619 | |
+| `outbound.json` (18 files, rewritten from the build by `npm run outbound:mini`; 2026-12-10 follow-up: 1,131) | 619 | |
 
 **Broken: 0.** Pages scanned: archive 53,376, collections 8,457, home 3, explore 1 (the shell). The first run flagged 136 explore→archive paths; all were subjects (128 pieces, 3 rebbes, 2 persons, a work, a named day) and one speaker with no recordings, which have no archive page and which explore never shows, so the data rule now skips subjects and speakers with no recordings.
 

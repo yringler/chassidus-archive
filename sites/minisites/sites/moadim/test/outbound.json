@@ -1,24 +1,24 @@
 {
  "site": "moadim",
- "note": "Links leaving /moadim/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page; those are summarised under archive_rows.",
+ "note": "Links leaving /moadim/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
   {
    "href": "/",
    "from": [
+    "/moadim/",
     "/moadim/01-01/",
-    "/moadim/01-01/page/10/",
-    "/moadim/01-01/page/2/"
+    "/moadim/01-01/classes/"
    ],
-   "pages": 195
+   "pages": 127
   },
   {
    "href": "/farbrengen/",
    "from": [
     "/moadim/01-06/",
-    "/moadim/01-15/page/4/",
-    "/moadim/01-15/page/5/"
+    "/moadim/01-15/farbrengen/",
+    "/moadim/02-20/"
    ],
-   "pages": 56
+   "pages": 36
   },
   {
    "href": "/kol-rabbeinu/",
@@ -37,22 +37,29 @@
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
+    "/moadim/",
     "/moadim/01-01/",
-    "/moadim/01-01/page/10/",
-    "/moadim/01-01/page/2/"
+    "/moadim/01-01/classes/"
    ],
-   "pages": 195
+   "pages": 127
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8512,
+  "distinct": 8529,
   "sample": [
-   "https://archive.shiurim.torahlearningtools.com/r/1007974",
-   "https://archive.shiurim.torahlearningtools.com/r/540",
-   "https://archive.shiurim.torahlearningtools.com/r/7371",
-   "https://archive.shiurim.torahlearningtools.com/r/7491",
-   "https://archive.shiurim.torahlearningtools.com/r/7477"
+   "https://archive.shiurim.torahlearningtools.com/r/1",
+   "https://archive.shiurim.torahlearningtools.com/r/100",
+   "https://archive.shiurim.torahlearningtools.com/r/1001713",
+   "https://archive.shiurim.torahlearningtools.com/r/1001714",
+   "https://archive.shiurim.torahlearningtools.com/r/1001715"
   ]
+ },
+ "source_links": {
+  "chassidus-content.com": 5803,
+  "chassidus.torahlearningtools.com": 41,
+  "drive.google.com": 17,
+  "otzerhachassidus.com": 1,
+  "www.hebcal.com": 1
  }
 }

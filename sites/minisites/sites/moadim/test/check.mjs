@@ -1,6 +1,6 @@
 // moadim checks on a built dist/mini (run from sites/: `node minisites/sites/moadim/test/check.mjs [--shots]`).
 // 1. internal links: every href under /moadim/ resolves to a built file (anchors checked on the target page);
-//    links leaving /moadim/ are written to outbound.json.
+//    links leaving the site are listed in outbound.json by `npm run outbound:mini`.
 // 2. with --shots: a static server on a random port 9000–9999 and screenshots of the home page and
 //    an occasion page in light/dark × en/he into test/shots/ (Chrome via playwright-core).
 import { createServer } from 'node:http';
@@ -40,12 +40,7 @@ for (const f of files) {
 }
 console.log(`${files.length} pages, ${n} internal hrefs, ${broken.length} broken`);
 for (const b of broken.slice(0, 20)) console.log('  broken:', b);
-writeFileSync(join(here, 'outbound.json'), JSON.stringify({
-  site: 'moadim',
-  note: 'Links leaving /moadim/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive\'s /r/<id> page; those are summarised under archive_rows.',
-  links: [...out.values()].map((e) => ({ href: e.href, from: [...e.from], pages: e.all.size })).sort((a, b) => a.href.localeCompare(b.href)),
-  archive_rows: { pattern: 'https://archive.shiurim.torahlearningtools.com/r/<recording id>', distinct: archive.size, sample: [...archive].slice(0, 5) },
-}, null, 1) + '\n');
+// outbound.json is written for every mini-site by `npm run outbound:mini` (minisites/test/outbound.ts).
 
 if (process.argv.includes('--shots')) {
   const { chromium } = await import('playwright-core');

@@ -27,7 +27,7 @@ Each week, one page: the maamarim of Torah Or and Likkutei Torah on the parsha, 
 | `/parsha/<slug>/` | `section` | one parsha in four bands: the Rebbe's voice; maamarim grouped by ד"ה (each group links to `maamarim`); sichos; short ideas |
 | `/parsha/<chumash>/` | `toc` | the parshiyos of one chumash |
 | `/parsha/all/` | `toc` | all 54 with counts |
-| `/parsha/english/` | `shelf` | the English classes, by parsha (one or two pages of 200); each parsha heading shows its English count, with a separate link to the parsha's page (all languages) |
+| `/parsha/english/` | `site:english` | the English classes as an outline by chumash (framework `outline.ts`, `rootMax: 0`): each chumash's count opens `/parsha/english/<chumash>/` (53–62 classes, one page), which lists exactly those classes by parsha; each parsha heading shows its English count, with a separate link to the parsha's page (all languages) |
 
 About 65 static pages **[E]**.
 

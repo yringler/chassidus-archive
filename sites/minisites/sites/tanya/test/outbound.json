@@ -1,14 +1,15 @@
 {
  "site": "tanya",
- "note": "Links leaving /tanya/ (sibling mini-sites, the collection index, the archive), collected from a build on real data by MF1. Every recording row also has a Details link to the archive's /r/<id> page; those are summarised under archive_rows.",
+ "note": "Links leaving /tanya/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
   {
    "href": "/",
    "from": [
     "/tanya/",
-    "/tanya/404.html"
+    "/tanya/404.html",
+    "/tanya/about/"
    ],
-   "pages": 268
+   "pages": 217
   },
   {
    "href": "/yomi/",
@@ -20,22 +21,24 @@
   {
    "href": "/yomi/today",
    "from": [
+    "/tanya/",
     "/tanya/about/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/tanya/",
-    "/tanya/404.html"
+    "/tanya/404.html",
+    "/tanya/about/"
    ],
-   "pages": 268
+   "pages": 217
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4038,
+  "distinct": 4050,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10008",
    "https://archive.shiurim.torahlearningtools.com/r/10009",
@@ -43,5 +46,11 @@
    "https://archive.shiurim.torahlearningtools.com/r/10011",
    "https://archive.shiurim.torahlearningtools.com/r/10012"
   ]
+ },
+ "source_links": {
+  "chassidus-content.com": 2443,
+  "chassidus.torahlearningtools.com": 368,
+  "drive.google.com": 283,
+  "otzerhachassidus.com": 1
  }
 }

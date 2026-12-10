@@ -1,6 +1,6 @@
 {
  "site": "kol-rabbeinu",
- "note": "Links leaving /kol-rabbeinu/ (the collection index, the maamarim collection, the archive), from a build on real data by MS2. /maamarim/m/<key>/ uses the maamarim site's key (first 10 hex of sha256(piece_sid)); all 51 existed in MS5's build of 2026-12-10. Rows also link to the archive's /r/<id> page and their source page; those are not listed.",
+ "note": "Links leaving /kol-rabbeinu/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
   {
    "href": "/",
@@ -9,7 +9,14 @@
     "/kol-rabbeinu/404.html",
     "/kol-rabbeinu/about/"
    ],
-   "pages": 1432
+   "pages": 1417
+  },
+  {
+   "href": "/kol-rabbeinu/today",
+   "from": [
+    "/kol-rabbeinu/"
+   ],
+   "pages": 1
   },
   {
    "href": "/maamarim/",
@@ -30,7 +37,7 @@
    "href": "/maamarim/m/09a2e818d0/",
    "from": [
     "/kol-rabbeinu/f/5734-05-10/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -46,7 +53,7 @@
    "from": [
     "/kol-rabbeinu/f/5738-05-10/",
     "/kol-rabbeinu/f/5738-05-15/",
-    "/kol-rabbeinu/maamarim/page/3/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 3
   },
@@ -54,7 +61,7 @@
    "href": "/maamarim/m/1438dbc466/",
    "from": [
     "/kol-rabbeinu/f/5744-03-19/",
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -62,7 +69,7 @@
    "href": "/maamarim/m/1bafc671b8/",
    "from": [
     "/kol-rabbeinu/f/5732-12-18/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -70,7 +77,7 @@
    "href": "/maamarim/m/1c7e466c0e/",
    "from": [
     "/kol-rabbeinu/f/5738-07-11/",
-    "/kol-rabbeinu/maamarim/page/3/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -78,7 +85,7 @@
    "href": "/maamarim/m/225c4194d3/",
    "from": [
     "/kol-rabbeinu/f/5737-07-11/",
-    "/kol-rabbeinu/maamarim/page/3/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -86,7 +93,7 @@
    "href": "/maamarim/m/25119e0ce5/",
    "from": [
     "/kol-rabbeinu/f/5737-01-06/",
-    "/kol-rabbeinu/maamarim/page/3/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -109,7 +116,7 @@
   {
    "href": "/maamarim/m/2f907a1a26/",
    "from": [
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 1
   },
@@ -133,7 +140,7 @@
    "href": "/maamarim/m/4836a07adf/",
    "from": [
     "/kol-rabbeinu/f/5733-05-10/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -141,7 +148,7 @@
    "href": "/maamarim/m/4c3b4f07d8/",
    "from": [
     "/kol-rabbeinu/f/5745-07-11/",
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -149,7 +156,7 @@
    "href": "/maamarim/m/4d9c10a801/",
    "from": [
     "/kol-rabbeinu/f/5738-01-13/",
-    "/kol-rabbeinu/maamarim/page/3/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -157,7 +164,7 @@
    "href": "/maamarim/m/4f3da388ca/",
    "from": [
     "/kol-rabbeinu/f/5744-06-14/",
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -173,7 +180,7 @@
    "href": "/maamarim/m/4fce974553/",
    "from": [
     "/kol-rabbeinu/f/5734-05-15/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -189,7 +196,7 @@
    "href": "/maamarim/m/5a2db01827/",
    "from": [
     "/kol-rabbeinu/f/5741-01-13/",
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -197,7 +204,7 @@
    "href": "/maamarim/m/5a52940222/",
    "from": [
     "/kol-rabbeinu/f/5741-12-29/",
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -205,7 +212,7 @@
    "href": "/maamarim/m/5d79b00f0c/",
    "from": [
     "/kol-rabbeinu/f/5744-07-11/",
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -221,7 +228,7 @@
    "href": "/maamarim/m/6c3227e614/",
    "from": [
     "/kol-rabbeinu/f/5735-11-15/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -229,7 +236,7 @@
    "href": "/maamarim/m/73a98fb37c/",
    "from": [
     "/kol-rabbeinu/f/5740-05-10/",
-    "/kol-rabbeinu/maamarim/page/4/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -237,7 +244,7 @@
    "href": "/maamarim/m/78fafa5db0/",
    "from": [
     "/kol-rabbeinu/f/5742-07-11/",
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -245,14 +252,14 @@
    "href": "/maamarim/m/8038d14c31/",
    "from": [
     "/kol-rabbeinu/f/5741-05-10/",
-    "/kol-rabbeinu/maamarim/page/5/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
   {
    "href": "/maamarim/m/86002823e8/",
    "from": [
-    "/kol-rabbeinu/maamarim/page/4/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 1
   },
@@ -267,7 +274,7 @@
    "href": "/maamarim/m/8f767a6e49/",
    "from": [
     "/kol-rabbeinu/f/5738-10-12/",
-    "/kol-rabbeinu/maamarim/page/3/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -275,7 +282,7 @@
    "href": "/maamarim/m/954f3caf57/",
    "from": [
     "/kol-rabbeinu/f/5734-07-11/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -290,21 +297,21 @@
   {
    "href": "/maamarim/m/9f4c547f26/",
    "from": [
-    "/kol-rabbeinu/maamarim/page/4/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 1
   },
   {
    "href": "/maamarim/m/a29111528c/",
    "from": [
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 1
   },
   {
    "href": "/maamarim/m/b0647ad735/",
    "from": [
-    "/kol-rabbeinu/maamarim/page/4/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 1
   },
@@ -336,7 +343,7 @@
    "href": "/maamarim/m/c1d43ef987/",
    "from": [
     "/kol-rabbeinu/f/5732-05-10/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -344,7 +351,7 @@
    "href": "/maamarim/m/c23b96a476/",
    "from": [
     "/kol-rabbeinu/f/5740-01-13/",
-    "/kol-rabbeinu/maamarim/page/4/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -352,7 +359,7 @@
    "href": "/maamarim/m/c4462be210/",
    "from": [
     "/kol-rabbeinu/f/5739-03-14/",
-    "/kol-rabbeinu/maamarim/page/4/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -367,7 +374,7 @@
   {
    "href": "/maamarim/m/d5b2bef7e1/",
    "from": [
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 1
   },
@@ -383,7 +390,7 @@
    "href": "/maamarim/m/db25be60ff/",
    "from": [
     "/kol-rabbeinu/f/5732-07-11/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -391,7 +398,7 @@
    "href": "/maamarim/m/e7182210e6/",
    "from": [
     "/kol-rabbeinu/f/5731-07-11/",
-    "/kol-rabbeinu/maamarim/page/2/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 2
   },
@@ -406,7 +413,7 @@
   {
    "href": "/maamarim/m/f24c83f7fe/",
    "from": [
-    "/kol-rabbeinu/maamarim/page/3/"
+    "/kol-rabbeinu/maamarim/"
    ],
    "pages": 1
   },
@@ -414,7 +421,7 @@
    "href": "/maamarim/m/f78c62474b/",
    "from": [
     "/kol-rabbeinu/f/5739-03-10/",
-    "/kol-rabbeinu/maamarim/page/4/"
+    "/kol-rabbeinu/maamarim/page/2/"
    ],
    "pages": 2
   },
@@ -425,7 +432,21 @@
     "/kol-rabbeinu/404.html",
     "/kol-rabbeinu/about/"
    ],
-   "pages": 1432
+   "pages": 1417
   }
- ]
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 5790,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/11818",
+   "https://archive.shiurim.torahlearningtools.com/r/1596",
+   "https://archive.shiurim.torahlearningtools.com/r/1736",
+   "https://archive.shiurim.torahlearningtools.com/r/20909",
+   "https://archive.shiurim.torahlearningtools.com/r/20910"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 5790
+ }
 }

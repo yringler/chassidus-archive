@@ -4,18 +4,18 @@
  * (kol-rabbeinu.md `/day/<MM-DD>/`). Page 1 opens with the years as a compact list of that
  * day's farbrengens, each linking to its event page where the parts play through
  * (`data-ms-today-content`, which the home page's "On this day" imports); below, the day's
- * other recordings (sichos, maamarim, yechidus) grouped by year, playable, paged at `page_size`.
+ * other recordings (sichos, maamarim, yechidus) grouped by year, playable, paged at 200 rows.
  * (Farbrengen parts are not repeated here: they live on the event pages, which keeps the
  * site under its 30 MB budget.)
  * A row that is about this day but was said on another (a Purim maamar said on 11 Adar)
  * carries "said on …".
  * Without a var: the calendar, thirteen months of day cells with counts, each linking to its day.
- * params: page_size?: 75
+ * params: none
  */
 import type { RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
-import { chunkGroups, dayHtml, MONTH_ORDER, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, dayHtml, MONTH_ORDER, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, type Chunk, type Paging } from '../../../framework/modules/util';
 import { dayYearHref, kindCounts, dayPageOf, dayHref, dayKey, dayText, deliveredDay, durHtml, eventHref, eventMap, isFarbrengen, pair, rowsByDay, secs, yearHtml, yearOf, partsHtml, type Ev } from './_lib';
 
 interface DayPage { sid: Sid; chunks: Chunk<number | null>[]; paging: Paging; all: RecordingDetail[] }
@@ -93,7 +93,7 @@ const day: ModuleDef = {
   name: 'site:day',
   pages(route, ctx) {
     if (!route.path.includes(':cal')) return [{ path: route.path, vars: {}, title: route.title ?? { en: 'Calendar', he: 'לוח השנה' }, data: null }];
-    const size = pageSize(route.params ?? {});
+    const size = PAGE_SIZE;
     const out: ReturnType<ModuleDef['pages']> = [];
     for (const [sid, rows] of rowsByDay(ctx)) {
       const base = route.path.replace(':cal', dayKey(sid));

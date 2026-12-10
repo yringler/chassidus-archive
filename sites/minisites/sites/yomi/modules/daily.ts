@@ -20,7 +20,7 @@ import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../.
 import { num } from '../../../framework/shared/format';
 import { STRINGS } from '../../../framework/shared/i18n';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../../../framework/modules/outline';
-import { calOrder, chunkGroups, dayHtml, langChips, pagePath, pagerHtml, pageSize, pageTitle, speakerChips, str, type Chunk, type Params } from '../../../framework/modules/util';
+import { calOrder, chunkGroups, dayHtml, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, speakerChips, str, type Chunk, type Params } from '../../../framework/modules/util';
 import { chapterOrder, halName, rambam } from '../../rambam/modules/lib';
 
 interface Head { key: string | null; html: string; href: string | null; count: number }
@@ -74,7 +74,7 @@ const daily: ModuleDef = {
       levels: outlineLevels(ctx, p, ['month', 'day']),
       leaf: (rs, at): PageSpec[] => {
         const groups = heads === 'day' ? byDay(ctx, rs, at.keys['month']) : heads === 'hilchos' ? byHilchos(ctx, rs) : [{ group: { key: null, html: '', href: null, count: rs.length }, rows: rs }];
-        const pages = chunkGroups(ctx, groups, pageSize(p));
+        const pages = chunkGroups(ctx, groups, PAGE_SIZE);
         const all = groups.flatMap((g) => g.rows);
         return pages.map((chunks, i) => ({
           path: pagePath(at.path, i + 1),

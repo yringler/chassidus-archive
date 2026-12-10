@@ -323,8 +323,7 @@
     "chips": [
      "l",
      "sp"
-    ],
-    "page_size": 60
+    ]
    }
   },
   {
@@ -364,7 +363,6 @@
      "l",
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "Classes on the Holy Temple, past and future.",
      "he": "שיעורים על בית המקדש."
@@ -391,7 +389,6 @@
      "l",
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "The resurrection of the dead, reward and punishment.",
      "he": "תחיית המתים, שכר ועונש."
@@ -418,7 +415,6 @@
      "l",
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "What exile is, and what it is for.",
      "he": "מהות הגלות ותכליתה."
@@ -445,7 +441,6 @@
      "l",
      "sp"
     ],
-    "page_size": 60,
     "intro": {
      "en": "Classes for the Three Weeks, from 17 Tammuz to Tisha B'Av.",
      "he": "שיעורים לימי בין המצרים, מי״ז בתמוז עד תשעה באב."

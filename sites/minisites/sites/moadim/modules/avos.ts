@@ -2,12 +2,12 @@
  * Pirkei Avos (`/pirkei-avos/`, moadim.md: six chapters, shown in the summer weeks): the six
  * chapters as round cells, then each chapter's recordings, paged. Rows whose section is not one
  * of the six chapters (single-row sections 7–21 in the data) are listed under "Other".
- * params: { work?: "work:pirkei_avos", page_size?: 75 }
+ * params: { work?: "work:pirkei_avos" }
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
-import { chunkGroups, langChips, numericTail, pagePath, pagerHtml, pageSize, pageTitle, rowsUnder, sortInClass, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { chunkGroups, langChips, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, rowsUnder, sortInClass, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
 import { t2 } from './lib';
 
 interface Seg { n: number | null; head: string }
@@ -37,7 +37,7 @@ const avos: ModuleDef = {
     }
     const rest = rows.filter((r) => !used.has(r.id));
     if (rest.length) groups.push({ group: { n: null, head: ctx.t('other') }, rows: sortInClass(rest) });
-    const chunked = chunkGroups(ctx, groups, pageSize(p));
+    const chunked = chunkGroups(ctx, groups, PAGE_SIZE);
     const pageOf = new Map<number, number>();
     chunked.forEach((cs, i) => cs.forEach((c) => { if (c.group.n !== null && !pageOf.has(c.group.n)) pageOf.set(c.group.n, i + 1); }));
     const title = route.title ?? { he: w.label_he ?? 'פרקי אבות', en: w.label_en ?? 'Pirkei Avos' };

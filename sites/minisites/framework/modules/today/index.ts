@@ -12,7 +12,7 @@
  *   outline?: [levels]  a page with over 400 rows (all cards together) becomes an outline
  *                   (framework/modules/outline.ts; default genre, speaker, decade, year): each
  *                   child page shows the cards narrowed to its rows. Up to 400 rows: 200 a page at
- *                   /page/2/ … (cards continue across pages). (`page_size` is ignored.)
+ *                   /page/2/ … (cards continue across pages).
  * A route of this module without a path var is the "today" page: it shows the day the
  * visitor is on, looked up in /<slug>/_/data/today.json (no Hebrew date is computed in the browser).
  */
@@ -21,7 +21,7 @@ import type { RouteConfig } from '../../../build/config';
 import { esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { occasionSids, type DayCopy } from '../../../build/derive';
 import { STRINGS } from '../../shared/i18n';
-import { calOrder, chunkGroups, dayHtml, hebYear, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
+import { calOrder, chunkGroups, dayHtml, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 
 interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match' }
@@ -152,7 +152,7 @@ const today: ModuleDef = {
     const v = VAR[kind];
     if (!route.path.includes(':')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'היום', en: 'Today' }, data: null }];
     if (!route.path.includes(v)) throw new Error(`module today: by=${kind} needs ${v} in the path`);
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const levels = outlineLevels(ctx, p, ['genre', 'speaker', 'decade', 'year']);
     const out: PageSpec[] = [];
     const emitted = emittedKeys(ctx, route.path);

@@ -10,13 +10,13 @@
  *   outline?: [levels]   a list (or album) over 400 rows becomes an outline (framework/modules/
  *                        outline.ts; default album, series, speaker, genre, decade, year, letter);
  *                        up to 400 rows: 200 a page at /page/2/; play-all and shuffle work on the
- *                        page shown. (`page_size` is ignored.)
+ *                        page shown.
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../shared/format';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb, type Level } from '../outline';
-import { chunkGroups, chunkList, INDEX_SIZE, numParam, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, str, type Paging, type Params } from '../util';
+import { chunkGroups, chunkList, INDEX_SIZE, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, type Paging, type Params } from '../util';
 
 interface QueuePage { album: number | null; rows: RecordingDetail[]; all: RecordingDetail[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean }
 
@@ -60,13 +60,13 @@ const queue: ModuleDef = {
     const p = (route.params ?? {}) as Params;
     const title = route.title ?? ctx.site.name;
     if (str(p, 'by') === 'album' && route.path.includes(':album')) {
-      return ctx.albums(p['where'], numParam(p, 'min', 2)).flatMap((a) => split(ctx, route.path.replace(':album', String(a.id)), a.rows, pageSize(p), { he: a.title, en: a.title }, { album: String(a.id) }, a.id, outlineLevels(ctx, p, LEVELS)));
+      return ctx.albums(p['where'], numParam(p, 'min', 2)).flatMap((a) => split(ctx, route.path.replace(':album', String(a.id)), a.rows, PAGE_SIZE, { he: a.title, en: a.title }, { album: String(a.id) }, a.id, outlineLevels(ctx, p, LEVELS)));
     }
     if (str(p, 'by') === 'album') {
       const pages = chunkList(ctx.albums(p['where'], numParam(p, 'min', 2)), INDEX_SIZE);
       return pages.map((_, i) => ({ path: pagePath(route.path, i + 1), vars: {}, title: pageTitle(title, i + 1), data: { index: i + 1, pages: pages.length } }));
     }
-    return split(ctx, route.path, sorted(ctx, p), pageSize(p), title, {}, null, outlineLevels(ctx, p, LEVELS));
+    return split(ctx, route.path, sorted(ctx, p), PAGE_SIZE, title, {}, null, outlineLevels(ctx, p, LEVELS));
   },
   render(page, route, ctx) {
     const p = (route.params ?? {}) as Params;

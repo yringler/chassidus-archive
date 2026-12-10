@@ -6,7 +6,7 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef } from '../../../build/context';
-import { bySpeaker, chunkGroups, group, need, pagePath, pagerHtml, pageSize, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { bySpeaker, chunkGroups, group, need, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { pieceHref, pieceName, secName, sectionHref, sefer, teacherHref, type PieceAt, type SectionAt } from './sefer';
 
 interface Data { sec: string; piece: string; chunks: Chunk<number | null>[]; paging: Paging }
@@ -16,7 +16,7 @@ const maamar: ModuleDef = {
   pages(route, ctx) {
     const p = route.params ?? {};
     const sf = sefer(ctx, need(p, 'sefer', 'site:maamar'));
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     return sf.sections.flatMap((at) => at.pieces.filter((pc) => pc.rows.length).flatMap((pc) => {
       const base = route.path.replace(':section', at.def.key).replace(':piece', pc.key);
       const groups = bySpeaker(pc.rows).map(([sp, rows]) => ({ group: sp, rows }));

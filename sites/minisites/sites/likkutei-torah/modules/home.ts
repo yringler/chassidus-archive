@@ -1,13 +1,13 @@
 /**
  * likkutei-torah's home: the two sefarim side by side as two printed title pages (name,
- * author, the parts with their counts), a "this week in the sefer" link through the Worker's
+ * author, the parts with their counts, each count opening that part in the table of contents), a "this week in the sefer" link through the Worker's
  * /likkutei-torah/today, "continue listening", and the teachers.
  * params: { people?: 12 }
  */
 import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { numParam } from '../../../framework/modules/util';
-import { allSefarim, hrs, secs, speakersOf, teacherHref } from './sefer';
+import { allSefarim, hrs, partId, secs, speakersOf, teacherHref } from './sefer';
 import { archiveHtml, scopeHtml, subjectTotal } from '../../_lib/headline';
 
 const AUTHOR = { he: 'מאת רבינו הזקן', en: 'by the Alter Rebbe' };
@@ -21,16 +21,21 @@ const home: ModuleDef = {
     const n = numParam(route.params ?? {}, 'people', 12);
     const sfs = allSefarim(ctx);
     const pages = sfs.map((sf) => {
+      const toc = `${ctx.base}/${sf.def.key}/`;
+      // Each part's count is the recordings its table-of-contents block lists (the same unique
+      // count as the part heading there) and links to that block, not to the whole contents.
       const parts = sf.def.parts.map((part, pi) => {
-        const rows = sf.sections.filter((s) => s.part === pi).reduce((k, s) => k + s.rows.length, 0);
-        return `<li><span class="lt-t">${ctx.b(part.name)}</span><span class="lt-n">${num(rows)}</span></li>`;
+        const inPart = new Set(sf.sections.filter((s) => s.part === pi).flatMap((s) => s.rows));
+        const rows = sf.rows.filter((r) => inPart.has(r)).length;
+        const body = `<span class="lt-t">${ctx.b(part.name)}</span><span class="lt-n">${num(rows)}</span>`;
+        return rows ? `<li><a href="${esc(`${toc}#${partId(pi)}`)}">${body}</a></li>` : `<li><span class="lt-tp-part">${body}</span></li>`;
       }).join('');
       const maamarim = sf.sections.reduce((k, s) => k + s.pieces.filter((p) => p.rows.length).length, 0);
-      return `<li><a class="lt-title-page" href="${esc(`${ctx.base}/${sf.def.key}/`)}">`
-        + `<span class="lt-tp-name">${ctx.b(sf.def.name)}</span><span class="lt-tp-by">${ctx.b(AUTHOR)}</span><hr class="lt-rule">`
+      return `<li><div class="lt-title-page">`
+        + `<a class="lt-tp-name" href="${esc(toc)}">${ctx.b(sf.def.name)}</a><span class="lt-tp-by">${ctx.b(AUTHOR)}</span><hr class="lt-rule">`
         + `<ul class="toc lt-tp-parts">${parts}</ul>`
         + `<span class="lt-tp-stats">${num(maamarim)} <span class="ui-en">maamarim</span><span class="ui-he" lang="he" dir="rtl">מאמרים</span> · ${num(sf.rows.length)} <span class="ui-en">recordings</span><span class="ui-he" lang="he" dir="rtl">שיעורים</span> · ${hrs(secs(sf.rows))} <span class="ui-en">hours</span><span class="ui-he" lang="he" dir="rtl">שעות</span></span>`
-        + `<span class="lt-tp-open"><span class="ui-en">Table of contents</span><span class="ui-he" lang="he" dir="rtl">תוכן העניינים</span> →</span></a></li>`;
+        + `<a class="lt-tp-open" href="${esc(toc)}"><span class="ui-en">Table of contents</span><span class="ui-he" lang="he" dir="rtl">תוכן העניינים</span> →</a></div></li>`;
     }).join('');
     const week = `<p class="lt-week-link"><a class="ms-btn" href="${esc(`${ctx.base}/today`)}"><span class="ui-en">This week's maamarim</span><span class="ui-he" lang="he" dir="rtl">המאמרים של השבוע</span> →</a></p>`;
     const cont = `<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`;

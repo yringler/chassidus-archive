@@ -44,7 +44,7 @@
     {"href": "/rebbe/", "label": {"en": "Stories the Rebbe told", "he": "סיפורים שסיפר הרבי"}, "sub": {"en": "In his own voice, by topic", "he": "בקולו, לפי נושא"}, "where": {"speaker": null}}
    ]
   }},
-  {"path": "/about/:person/", "module": "site:about", "params": {"min": 3, "page_size": 75}},
+  {"path": "/about/:person/", "module": "site:about", "params": {"min": 3}},
   {"path": "/tellers/", "module": "site:tellers", "params": {"rebbe_href": "/rebbe/", "notes": {
     "50": {"en": "In Yiddish: the series Toldos v'Sippurim of the Rebbeim", "he": "באידיש: סדרת תולדות וסיפורים מנשיאי חב״ד"},
     "null": {"en": "Short stories the Rebbe told at farbrengens", "he": "סיפורים קצרים שסיפר הרבי בהתוועדויות"},
@@ -52,12 +52,12 @@
     "15": {"en": "In English: the lives of the Rebbeim", "he": "באנגלית: תולדות הרביים"}
    }}, "title": {"en": "Storytellers", "he": "המספרים"}, "nav": {"en": "Storytellers", "he": "המספרים"}},
   {"path": "/tellers/:speaker/", "module": "site:tellers"},
-  {"path": "/rebbe/", "module": "site:stories", "params": {"where": {"speaker": null}, "group": "topic", "topic_min": 3, "page_size": 75,
+  {"path": "/rebbe/", "module": "site:stories", "params": {"where": {"speaker": null}, "group": "topic", "topic_min": 3,
     "intro": {"en": "Short stories the Rebbe told at farbrengens, from the Kol Rabbeinu collection, grouped by topic.", "he": "סיפורים קצרים שסיפר הרבי בהתוועדויות, מאוסף קול רבינו, לפי נושא."}},
    "title": {"en": "Stories the Rebbe told", "he": "סיפורים שסיפר הרבי"}, "nav": {"en": "The Rebbe tells", "he": "הרבי מספר"}},
-  {"path": "/english/", "module": "site:stories", "params": {"where": {"lang_en": true}, "group": "person", "page_size": 75},
+  {"path": "/english/", "module": "site:stories", "params": {"where": {"lang_en": true}, "group": "person"},
    "title": {"en": "Stories in English", "he": "סיפורים באנגלית"}, "nav": {"en": "English", "he": "באנגלית"}},
-  {"path": "/short/", "module": "site:stories", "params": {"max_s": 600, "group": "person", "shuffle": true, "page_size": 100,
+  {"path": "/short/", "module": "site:stories", "params": {"max_s": 600, "group": "person", "shuffle": true,
     "intro": {"en": "Every story under ten minutes. Press Play all and they follow one another.", "he": "כל הסיפורים הקצרים מעשר דקות. לחצו \"נגן הכל\" והם יבואו אחד אחרי השני."}},
    "title": {"en": "Short stories", "he": "סיפורים קצרים"}, "nav": {"en": "Short", "he": "קצרים"}},
   {"path": "/about-this-site/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}

@@ -8,7 +8,7 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
-import { chunkGroups, langChips, pagePath, pagerHtml, pageSize, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { crumbs, isShm, parseMitzvos, t, T } from './lib';
 
 interface MPage { all: RecordingDetail[]; chunks: Chunk<number>[]; paging: Paging; where: Map<string, number> }
@@ -39,7 +39,7 @@ const mitzvos: ModuleDef = {
   pages(route, ctx) {
     const p = route.params ?? {};
     const all = rowsOf(ctx, p['where']);
-    const pages = chunkGroups(ctx, [{ group: 0, rows: all }], pageSize(p));
+    const pages = chunkGroups(ctx, [{ group: 0, rows: all }], PAGE_SIZE);
     const where = new Map<string, number>();
     pages.forEach((c, i) => c.forEach((x) => x.rows.forEach((r) => where.set(r.id, i + 1))));
     const labels = pages.map((c) => {

@@ -8,12 +8,12 @@
  * the recordings about the month as a whole. Daily-cycle rows are left out (lib.occRows).
  * A path without `:month` is the year: thirteen month cards with their occasion pages.
  *
- * params: none (200 rows a page, pageSize)
+ * params: none (200 rows a page, PAGE_SIZE)
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
-import { MONTH_ORDER, chunkGroups, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { MONTH_ORDER, chunkGroups, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
 import { civilHtml, hdOf, isDaySid, isMonthSid, isoOfHd, mmOf, monthLabel, monthStyle, namedOn, occBySid, occRows, occasions, occurrence, t2, todayIso, whenHtml, type Occ } from './lib';
 import { HDate } from '@hebcal/core';
 
@@ -133,7 +133,7 @@ const month: ModuleDef = {
   pages(route, ctx) {
     const p = (route.params ?? {}) as Params;
     if (!route.path.includes(':month')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'החודשים', en: 'The months' }, data: null }];
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const out: PageSpec[] = [];
     for (const mm of MONTH_ORDER) {
       const base = route.path.replace(':month', mm);

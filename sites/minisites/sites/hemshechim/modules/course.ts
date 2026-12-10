@@ -7,7 +7,7 @@
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
-import { chunkGroups, need, numParam, pagePath, pagerHtml, pageSize, pageTitle, partLabel, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, need, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, type Chunk, type Paging } from '../../../framework/modules/util';
 import { hours, num } from '../../../framework/shared/format';
 import { courseTitle, hoursHtml, MIN_COURSE, OTHER_KEY, placed, whenHtml } from './order';
 
@@ -25,7 +25,7 @@ const course: ModuleDef = {
     const key = need(p, 'hemshech', 'site:course');
     const pl = placed(ctx, key);
     const min = numParam(p, 'min', MIN_COURSE);
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     return pl.courses.filter((c) => c.rows.length >= min).flatMap((c) => {
       const parts = new Map<number, RecordingDetail[]>();
       for (const r of c.rows) {

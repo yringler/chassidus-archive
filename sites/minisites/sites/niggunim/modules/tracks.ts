@@ -5,7 +5,7 @@
  *   neither: every track (the "all" shelf), with language chips and a title filter over every page
  * params: group?: true (album headings), intro?: {he,en}, link?: {href, label: {he,en}}
  *
- * 200 rows a page, at most two (pageSize). A list over 400 tracks (the "all" shelf, ~1,170) is an
+ * 200 rows a page, at most two (PAGE_SIZE). A list over 400 tracks (the "all" shelf, ~1,170) is an
  * outline instead (AGENTS.md "Pagination and counts"): its albums under their collections, each
  * linking to the album's own page with that page's track count (an album is linked only when every
  * track on its page is in this list), and the tracks no linked album holds listed inline.
@@ -14,7 +14,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import type { Album } from '../../../build/derive';
 import { num } from '../../../framework/shared/format';
-import { chunkGroups, langChips, LIST_MAX, pagePath, pagerHtml, pageSize, pageTitle, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { chunkGroups, langChips, LIST_MAX, pagePath, pagerHtml, PAGE_SIZE, pageTitle, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
 import { albumHref, albumOf, albums, bar, collectionOf, conf, dedupe, inCats, listHtml, rowData, stats, type Kind, type Row } from './lib';
 
 interface G { title: string; href: string | null; rows: Row[] }
@@ -79,7 +79,7 @@ function groupByAlbum(ctx: SiteCtx, rows: Row[], cats: number[] | null): G[] {
 }
 
 function make(ctx: SiteCtx, route: { path: string; title?: Bilingual }, p: Params, path: string, title: Bilingual, vars: Record<string, string>, groups: G[], kind: Kind | null): PageSpec[] {
-  const pages = chunkGroups(ctx, groups.map((g, n) => ({ group: n, rows: g.rows })), pageSize(p));
+  const pages = chunkGroups(ctx, groups.map((g, n) => ({ group: n, rows: g.rows })), PAGE_SIZE);
   const all = groups.flatMap((g) => g.rows);
   void route;
   return pages.map((chunks, i) => ({ path: pagePath(path, i + 1), vars, title: pageTitle(title, i + 1), data: { groups, chunks, paging: { base: path, page: i + 1, pages: pages.length }, all, kind } satisfies TPage }));
@@ -110,7 +110,7 @@ const tracks: ModuleDef = {
     rows = dedupe(ctx, rows);
     if (rows.length > LIST_MAX && p['group'] !== false) {
       const { shelves, loose } = albumOutline(ctx, rows, raw);
-      const pages = loose.length ? chunkGroups(ctx, [{ group: 0, rows: loose }], pageSize(p)) : [[]];
+      const pages = loose.length ? chunkGroups(ctx, [{ group: 0, rows: loose }], PAGE_SIZE) : [[]];
       const groups: G[] = [{ title: '', href: null, rows: loose }];
       return pages.map((chunks, i) => ({ path: pagePath(route.path, i + 1), vars: {}, title: pageTitle(title, i + 1), data: { groups, chunks, paging: { base: route.path, page: i + 1, pages: pages.length }, all: loose, kind: null, shelves, total: rows } satisfies TPage }));
     }

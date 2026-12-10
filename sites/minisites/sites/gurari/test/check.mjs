@@ -1,7 +1,7 @@
 // Checks for the teacher-archive sites (gurari, baras) on a built dist/mini.
 // Run from sites/: `node minisites/sites/gurari/test/check.mjs [--site baras] [--shots]`.
 // 1. internal links: every href under /<slug>/ resolves to a built file (anchors checked on the target
-//    page); links leaving the site are written to sites/<slug>/test/outbound.json.
+//    page); links leaving the site are listed in outbound.json by `npm run outbound:mini`.
 // 2. the podcast feeds: feeds.py (RSS 2.0 + iTunes tags, R2 enclosures).
 // 3. with --shots: a static server on a random port 9000–9999 and screenshots of the pages in
 //    SHOTS (name=path,…) in light/dark × en/he into sites/<slug>/test/shots/ (Chrome via playwright-core).
@@ -49,12 +49,7 @@ for (const f of files) {
 console.log(`${slug}: ${files.length} pages, ${n} internal hrefs, ${broken.length} broken; ${audio.size} download links on the R2 host`);
 for (const b of broken.slice(0, 20)) console.log('  broken:', b);
 mkdirSync(testDir, { recursive: true });
-writeFileSync(join(testDir, 'outbound.json'), JSON.stringify({
-  site: slug,
-  note: `Links leaving /${slug}/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page (summarised under archive_rows), a Download link to its R2 file and a Source link to the file on Google Drive.`,
-  links: [...out.values()].map((e) => ({ href: e.href, from: [...e.from], pages: e.all.size })).sort((a, b) => a.href.localeCompare(b.href)),
-  archive_rows: { pattern: 'https://archive.shiurim.torahlearningtools.com/r/<recording id>', distinct: archive.size, sample: [...archive].slice(0, 5) },
-}, null, 1) + '\n');
+// outbound.json is written for every mini-site by `npm run outbound:mini` (minisites/test/outbound.ts).
 try {
   console.log(execFileSync('python3', ['-I', join(here, 'feeds.py'), site, 'chassidus.torahlearningtools.com'], { encoding: 'utf8' }).trim());
 } catch (e) { console.log(String(e.stdout ?? e)); process.exitCode = 1; }

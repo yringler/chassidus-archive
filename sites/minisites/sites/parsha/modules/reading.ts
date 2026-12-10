@@ -16,7 +16,7 @@
  */
 import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, durChips, langChips, pagePath, pagerHtml, pageTitle, pageSize, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, durChips, langChips, pagePath, pagerHtml, pageTitle, PAGE_SIZE, type Chunk, type Paging } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
 import { num } from '../../../framework/shared/format';
 import {
@@ -190,7 +190,7 @@ const reading: ModuleDef = {
   name: 'site:reading',
   pages(route, ctx) {
     if (!route.path.includes(':parsha')) throw new Error('parsha site:reading: the path needs :parsha');
-    const size = pageSize(route.params ?? {});
+    const size = PAGE_SIZE;
     const out: PageSpec[] = [];
     const emitted = new Set<string>();
     for (const sids of readings(ctx)) {

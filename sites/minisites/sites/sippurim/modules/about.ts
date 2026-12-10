@@ -3,10 +3,10 @@
  * lineage order with prev/next along the chain; every other story (minor persons, stories
  * about no one in particular) shares one "more" page. Groups are the tellers, stories in
  * series order (#1, #2, #3).
- * path: /about/:person/   params: min?: 3, page_size?: 75
+ * path: /about/:person/   params: min?: 3
  */
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
-import { langChips, numParam, pageSize, type Params } from '../../../framework/modules/util';
+import { langChips, numParam, PAGE_SIZE, type Params } from '../../../framework/modules/util';
 import { byPerson, byTeller, chainIndex, OTHER, pageGroups, renderGroups, shardName, storyStats, textFilter, type GroupPage, type Row } from './lib';
 
 export const MORE = 'more';
@@ -33,7 +33,7 @@ const about: ModuleDef = {
   pages(route, ctx) {
     const p = (route.params ?? {}) as Params;
     const { main, more } = persons(ctx, numParam(p, 'min', 3));
-    const size = pageSize(p);
+    const size = PAGE_SIZE;
     const out = main.flatMap((w) => {
       const s = ctx.subject(w.sid as string);
       const key = ctx.sectionKey(w.sid as string);

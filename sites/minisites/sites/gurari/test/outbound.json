@@ -1,24 +1,24 @@
 {
  "site": "gurari",
- "note": "Links leaving /gurari/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page (summarised under archive_rows), a Download link to its R2 file and a Source link to the file on Google Drive.",
+ "note": "Links leaving /gurari/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
  "links": [
   {
    "href": "/",
    "from": [
+    "/gurari/",
     "/gurari/404.html",
-    "/gurari/about/",
-    "/gurari/c/anash-girsa/"
+    "/gurari/about/"
    ],
-   "pages": 120
+   "pages": 122
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
+    "/gurari/",
     "/gurari/404.html",
-    "/gurari/about/",
-    "/gurari/c/anash-girsa/"
+    "/gurari/about/"
    ],
-   "pages": 120
+   "pages": 122
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/speakers/73-reb-moshe-eliyohu-gourarie",
@@ -32,11 +32,15 @@
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
   "distinct": 666,
   "sample": [
-   "https://archive.shiurim.torahlearningtools.com/r/g-cyppdjj",
-   "https://archive.shiurim.torahlearningtools.com/r/g-3pr7a3im",
-   "https://archive.shiurim.torahlearningtools.com/r/g-804c8lp4",
-   "https://archive.shiurim.torahlearningtools.com/r/g-913h0pw0",
-   "https://archive.shiurim.torahlearningtools.com/r/g-1w61nymh"
+   "https://archive.shiurim.torahlearningtools.com/r/g-121v3wcz",
+   "https://archive.shiurim.torahlearningtools.com/r/g-12213i49",
+   "https://archive.shiurim.torahlearningtools.com/r/g-13jotvnz",
+   "https://archive.shiurim.torahlearningtools.com/r/g-14jnp6gy",
+   "https://archive.shiurim.torahlearningtools.com/r/g-14uvm1sl"
   ]
+ },
+ "source_links": {
+  "chassidus.torahlearningtools.com": 666,
+  "drive.google.com": 666
  }
 }

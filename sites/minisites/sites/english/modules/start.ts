@@ -6,7 +6,7 @@
  */
 import { esc, type ModuleDef, type PageSpec } from '../../../build/context';
 import course from '../../../framework/modules/course/index';
-import { chunkGroups, pagePath, pageSize, pageTitle } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, PAGE_SIZE, pageTitle } from '../../../framework/modules/util';
 import { moreLinks, pathRows, startPaths, type StartPath } from './lib';
 
 interface StartData { path: StartPath; cp: unknown }
@@ -15,7 +15,7 @@ const start: ModuleDef = {
   name: 'site:start',
   pages(route, ctx) {
     if (!route.path.includes(':path')) throw new Error('site:start needs :path in the route');
-    const size = pageSize(route.params ?? {});
+    const size = PAGE_SIZE;
     const out: PageSpec[] = [];
     for (const p of startPaths()) {
       const parts = pathRows(ctx, p).map((x) => ({ title: ctx.b(x.title), rows: x.rows }));
