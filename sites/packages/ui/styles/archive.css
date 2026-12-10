@@ -1,0 +1,52 @@
+/* Archive site layer: the printed sefer. Loaded after shared.css. */
+@layer tlt {
+  .shiurim-archive body {
+    line-height: 1.55;
+  }
+  .shiurim-archive :is(h1, h2, h3) {
+    font-family: var(--wa-font-family-heading);
+    font-weight: var(--wa-font-weight-heading);
+    letter-spacing: 0.005em;
+  }
+  .shiurim-archive h1 {
+    padding-block-end: var(--wa-space-xs);
+    border-block-end: 3px double var(--wa-color-surface-border);
+  }
+  .shiurim-archive h2 {
+    padding-block-end: var(--wa-space-3xs);
+    border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  .shiurim-archive table th {
+    font-family: var(--wa-font-family-heading);
+    font-weight: 600;
+    color: var(--wa-color-text-quiet);
+    border-block-end: 2px solid var(--wa-color-text-normal);
+  }
+  .shiurim-archive table td {
+    border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  .shiurim-archive .tlt-card {
+    border-block-start: 3px solid var(--wa-color-brand-fill-loud);
+  }
+  .shiurim-archive .tlt-p {
+    border-radius: 0;
+    border-inline: 0;
+    border-block: 1px solid var(--wa-color-text-normal);
+    background: var(--wa-color-surface-lowered);
+  }
+  .shiurim-archive .tlt-p .tlt-p-play {
+    border-radius: var(--wa-border-radius-s);
+  }
+  .shiurim-archive .tlt-p-title {
+    font-family: var(--wa-font-family-heading);
+    font-size: var(--wa-font-size-l);
+    font-weight: 500;
+  }
+  .shiurim-archive wa-drawer::part(dialog) {
+    border: 1px solid var(--wa-color-surface-border);
+    box-shadow: none;
+  }
+  .shiurim-archive wa-dialog::part(title) {
+    font-family: var(--wa-font-family-heading);
+  }
+}

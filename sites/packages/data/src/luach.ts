@@ -1,0 +1,192 @@
+/**
+ * `calendar/luach.json` (docs/data-layer.md#calendar): per civil date, the Hebrew date
+ * as the data's `cal:` sid, the coming Shabbos's parsha in both schedules, named days,
+ * and the day's Rambam (one and three chapters) and Tanya Yomi portions from
+ * `@hebcal/learning` (owner decision 5).
+ */
+import { DailyLearning, HDate, HebrewCalendar, Locale, type Event } from '@hebcal/core';
+import '@hebcal/learning';
+import type { Vocab } from './inputs';
+import type { DailyReading, Luach, LuachDay, Sid } from './types';
+
+/** hebcal month (Nisan = 1 … Adar = 12, Adar II = 13) → sid month (Tishrei = 01; Adar and Adar II 06; Adar I 13). */
+const MONTH: Record<number, number> = { 1: 7, 2: 8, 3: 9, 4: 10, 5: 11, 6: 12, 7: 1, 8: 2, 9: 3, 10: 4, 11: 5 };
+
+/** hebcal sedra names (letters only, lower case) that the vocabulary spells differently. */
+const PARSHA_FIX: Record<string, string> = {
+  bereshit: 'bereishis', lechlecha: 'lech_lecha', chayeisara: 'chayei_sarah', toldot: 'toldos', shemot: 'shemos',
+  yitro: 'yisro', kitisa: 'ki_sisa', achreimot: 'acharei', bechukotai: 'bechukosai', nasso: 'naso',
+  behaalotcha: 'behaaloscha', shlach: 'shlach', chukat: 'chukas', matot: 'matos', vaetchanan: 'vaeschanan',
+  kiteitzei: 'ki_seitzei', kitavo: 'ki_savo', vayeilech: 'vayelech', shmini: 'shemini', vezothaberakhah: 'vezos_habracha',
+};
+
+/** hebcal holiday descriptions that are named days without a fixed date (on a Shabbos). */
+const NAMED_SHABBOS: Record<string, string> = {
+  'Shabbat Shekalim': 'parshas_shekalim', 'Shabbat Zachor': 'parshas_zachor', 'Shabbat Parah': 'parshas_parah',
+  'Shabbat HaChodesh': 'parshas_hachodesh', 'Shabbat HaGadol': 'shabbos_hagadol', 'Shabbat Chazon': 'shabbos_chazon',
+  'Shabbat Nachamu': 'shabbos_nachamu', 'Shabbat Shuva': 'shabbos_shuva',
+};
+
+const TANYA_BOOK: Record<string, string> = {
+  'Likkutei Amarim': 'likkutei_amarim', 'Shaar HaYichud VehaEmunah': 'shaar_hayichud', 'Iggeret HaTeshuvah': 'igeres_hateshuva',
+  'Iggeret HaKodesh': 'igeres_hakodesh', 'Kuntres Acharon': 'kuntres_acharon',
+};
+/** Tanya Yomi portions that are named, not numbered, mapped to the section's name in the sid. */
+const TANYA_SECTION: Record<string, string> = {
+  "Compiler's Foreword": 'הקדמת_המלקט', 'Title Page': 'דף_השער', 'Chinukh Katan': 'חינוך_קטן',
+};
+/** Rambam halachos whose hebcal Hebrew name differs from the data's. */
+const RAMBAM_FIX: Record<string, string> = { 'ביכורים_ושאר_מתנות_כהונה_שבגבולין': 'ביכורים_ושאר_מתנות_כהונה' };
+
+const stripNikud = (s: string): string => s.normalize('NFD').replace(/[֑-ׇ]/g, '').normalize('NFC');
+
+interface Reading {
+  name?: string;
+  perek?: number | string;
+  book?: string;
+  chap?: number;
+  section?: string;
+}
+
+function readingsOf(e: Event): Reading[] {
+  const x = e as unknown as { reading?: Reading; readings?: Reading[] };
+  return x.readings ?? (x.reading ? [x.reading] : []);
+}
+
+export interface LuachOptions {
+  /** First civil date, `YYYY-MM-DD`. */
+  from: string;
+  /** Years of days to emit. */
+  years: number;
+}
+
+export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOptions): Luach {
+  const parshaId = new Map<string, string>();
+  const letters = (s: string): string => s.toLowerCase().replace(/[^a-z]/g, '');
+  for (const p of vocab.parshiyos) for (const a of [p.id, p.en, ...p.aliases]) parshaId.set(letters(a), p.id);
+  const validParsha = new Set(vocab.parshiyos.map((p) => p.id));
+  const parshaSid = (name: string): Sid => {
+    const k = letters(name);
+    let id = PARSHA_FIX[k] ?? parshaId.get(k);
+    if (id === undefined || !validParsha.has(id)) id = [...validParsha].find((p) => letters(p) === k);
+    if (id === undefined) throw new Error(`luach: hebcal parsha "${name}" has no parsha sid`);
+    return `parsha:${id}`;
+  };
+
+  // Rambam: halachos name (as in the sid, `_` for spaces) → chapter → sid, and the halachos-level sid.
+  const rambamChapter = new Map<string, Map<number, Sid>>();
+  const rambamWhole = new Map<string, Sid>();
+  for (const sid of sids) {
+    let m = /^sec:rambam(?:\/[a-z_]+)?:([^:]+):(\d+)$/.exec(sid);
+    if (m) {
+      const [, name, ch] = m as unknown as [string, string, string];
+      let byCh = rambamChapter.get(name);
+      if (!byCh) rambamChapter.set(name, (byCh = new Map()));
+      byCh.set(Number(ch), sid);
+      continue;
+    }
+    m = /^sec:rambam(?:\/[a-z_]+)?:([^:]+)$/.exec(sid);
+    if (m) rambamWhole.set(m[1] as string, sid);
+  }
+  const chapters = (perek: number | string | undefined): number[] => {
+    if (typeof perek === 'number') return [perek];
+    const range = /^(\d+)-(\d+)$/.exec(perek ?? '');
+    if (range) {
+      const out: number[] = [];
+      for (let c = Number(range[1]); c <= Number(range[2]); c++) out.push(c);
+      return out;
+    }
+    return /^\d+$/.test(perek ?? '') ? [Number(perek)] : [];
+  };
+  const rambamSids = (rs: Reading[]): Sid[] => {
+    const out: Sid[] = [];
+    for (const r of rs) {
+      if (!r.name) continue;
+      let name = stripNikud(Locale.gettext(r.name, 'he')).replace(/^הלכות /, '').trim().replace(/ /g, '_');
+      name = RAMBAM_FIX[name] ?? name;
+      const byCh = rambamChapter.get(name);
+      const chs = chapters(r.perek);
+      const found = chs.map((c) => byCh?.get(c)).filter((s): s is Sid => s !== undefined);
+      if (found.length) out.push(...found);
+      else {
+        const whole = rambamWhole.get(name);
+        if (whole) out.push(whole);
+      }
+    }
+    return [...new Set(out)];
+  };
+  const tanyaSids = (rs: Reading[]): Sid[] => {
+    const r = rs[0];
+    const part = r?.book ? TANYA_BOOK[r.book] : undefined;
+    if (!r || !part) return [];
+    const tail = r.section ? TANYA_SECTION[r.section] : r.chap !== undefined ? String(r.chap) : undefined;
+    const sid = tail === undefined ? undefined : `sec:tanya/${part}:${tail}`;
+    return sid && sids.has(sid) ? [sid] : [];
+  };
+  const reading = (cycle: string, hd: HDate, map: (rs: Reading[]) => Sid[]): DailyReading | null => {
+    const e = DailyLearning.lookup(cycle, hd, false);
+    if (!e) return null;
+    return { label: { he: stripNikud(e.render('he')), en: e.render('en') }, sids: map(readingsOf(e)) };
+  };
+
+  const sedra = new Map<string, ReturnType<typeof HebrewCalendar.getSedra>>();
+  const parshaOf = (sat: HDate, il: boolean): Sid[] => {
+    const k = `${sat.getFullYear()}:${il}`;
+    let s = sedra.get(k);
+    if (!s) sedra.set(k, (s = HebrewCalendar.getSedra(sat.getFullYear(), il)));
+    const r = s.lookup(sat);
+    return r.chag ? [] : r.parsha.map(parshaSid);
+  };
+
+  const [fy, fm, fd] = opts.from.split('-').map(Number) as [number, number, number];
+  const start = Date.UTC(fy, fm - 1, fd);
+  const end = Date.UTC(fy + opts.years, fm - 1, fd) - 86_400_000;
+  const days: LuachDay[] = [];
+  for (let t = start; t <= end; t += 86_400_000) {
+    const d = new Date(t);
+    const hd = new HDate(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const hy = hd.getFullYear();
+    const hm = hd.getMonth();
+    const hdd = hd.getDate();
+    const dow = hd.getDay();
+    const leap = HDate.isLeapYear(hy);
+    const mm = leap && hm === 12 ? 13 : hm === 12 || hm === 13 ? 6 : (MONTH[hm] as number);
+    const cal = `cal:${String(mm).padStart(2, '0')}-${String(hdd).padStart(2, '0')}`;
+
+    const evs = new Set<string>();
+    for (const il of [false, true]) for (const e of HebrewCalendar.getHolidaysOnDate(hd, il) ?? []) evs.add(e.getDesc());
+    const named: string[] = [];
+    for (const e of [...evs].sort()) {
+      const n = NAMED_SHABBOS[e];
+      if (n && dow === 6) named.push(n);
+      if (e.startsWith('Rosh Chodesh')) named.push('rosh_chodesh');
+    }
+    if (hm === 7 && hdd <= 10) named.push('aseres_yemei_teshuva');
+    if (hm === 7 && hdd >= 3 && hdd <= 10 && dow === 6) named.push('shabbos_shuva');
+    if (hm === 1 && (hdd === 15 || hdd === 16)) named.push('pesach_first_days');
+    if ((hm === 1 && hdd >= 16) || hm === 2 || (hm === 3 && hdd <= 5)) named.push('sefiras_haomer');
+    if ((hm === 4 && hdd >= 17) || (hm === 5 && hdd <= 9)) named.push('bein_hametzarim');
+    if ((hm === 9 && (hdd === 19 || hdd === 20)) || (hm === 4 && (hdd === 12 || hdd === 13))) named.push('chag_hageula');
+    if (dow === 6 && hdd >= 23 && hm !== 6) named.push('shabbos_mevarchim');
+
+    const sat = hd.onOrAfter(6);
+    days.push({
+      d: d.toISOString().slice(0, 10),
+      hy,
+      cal,
+      hd: { he: hd.renderGematriya(true), en: `${hdd} ${hd.getMonthName()} ${hy}` },
+      parsha: parshaOf(sat, false),
+      parsha_il: parshaOf(sat, true),
+      named: [...new Set(named)].map((n) => `cal:${n}`).filter((s) => sids.has(s)),
+      learning: {
+        rambam1: reading('rambam1', hd, rambamSids),
+        rambam3: reading('rambam3', hd, rambamSids),
+        tanya: reading('tanyaYomi', hd, tanyaSids),
+      },
+    });
+  }
+  const first = days[0];
+  const last = days[days.length - 1];
+  if (!first || !last) throw new Error('luach: no days');
+  return { from: first.d, to: last.d, days };
+}

@@ -35,6 +35,22 @@ describe('loader', () => {
     expect((await loadSlice(src, 'work', 'tanya')).rows.length).toBeGreaterThan(0);
   });
 
+  it('pages slices: one part, or every part joined in ordinal order', async () => {
+    const log: string[] = [];
+    const src = { base, fetch: fixtureFetch(log) };
+    const all = await loadSlice(src, 'speaker', 8);
+    expect(all.parts).toBe(3);
+    expect(log).toEqual([`${base}/slices/speaker/8.json`, `${base}/slices/speaker/8.2.json`, `${base}/slices/speaker/8.3.json`]);
+    expect(all.rows.map((r) => r.o)).toEqual(fx.rows.filter((r) => r.speaker_id === 8).map((r) => r.o));
+    const p2 = await loadSlice(src, 'speaker', 8, 2);
+    expect([p2.part, p2.parts]).toEqual([2, 3]);
+    expect(p2.rows).toEqual(all.rows.slice(5, 10));
+    const d = openData({ base, fetch: fixtureFetch() });
+    expect((await d.slice('speaker', 8, 3)).part).toBe(3);
+    expect((await d.slice('speaker', 8)).rows).toHaveLength(all.rows.length);
+    expect((await d.slice('work', 'tanya')).parts).toBe(1);
+  });
+
   it('fails clearly on a missing file, a wrong schema or a short column', async () => {
     const d = openData({ base, fetch: fixtureFetch() });
     await expect(d.slice('speaker', 12345)).rejects.toThrow(/HTTP 404/);

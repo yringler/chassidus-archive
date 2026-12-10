@@ -1,0 +1,120 @@
+/**
+ * The real pipeline, end to end (D1 acceptance): build from the committed data into a
+ * temporary folder twice, check the two runs are byte-identical, run `verify`, and
+ * compile a sample of every output file against types.ts with the TypeScript compiler
+ * (as fixture.test.ts does for the fixture). Skipped when the sibling data folders are absent.
+ */
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative, resolve } from 'node:path';
+import ts from 'typescript';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { build } from '../src/build';
+import { verify } from '../src/verify';
+import { DATA_FILES } from '../src/types';
+
+const pkg = resolve(import.meta.dirname, '..');
+const sitesRoot = resolve(pkg, '../..');
+const haveData = existsSync(join(sitesRoot, '../unified/data/recordings/manifest.json'));
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+}
+
+function typeOf(path: string): string {
+  const fixed: Record<string, string> = {
+    [DATA_FILES.manifest]: 'Manifest', [DATA_FILES.index]: 'RecordingIndex', [DATA_FILES.audio]: 'AudioIndex',
+    [DATA_FILES.speakers]: 'Speaker[]', [DATA_FILES.subjects]: 'Subject[]', [DATA_FILES.series]: 'Series[]',
+    [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
+    [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
+    [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts',
+  };
+  const t = fixed[path];
+  if (t) return t;
+  if (path.startsWith('recordings/detail/')) return 'DetailChunk';
+  if (path.startsWith('slices/speaker/')) return 'SpeakerSlice';
+  if (path.startsWith('slices/work/')) return 'WorkSlice';
+  throw new Error(`no type for ${path}`);
+}
+
+/** Long arrays keep their first 40 and last 10 elements; records with many keys their first 40 (and every key of a smaller object). */
+function sample(v: unknown): unknown {
+  if (Array.isArray(v)) return (v.length > 50 ? [...v.slice(0, 40), ...v.slice(-10)] : v).map(sample);
+  if (v !== null && typeof v === 'object') {
+    const e = Object.entries(v);
+    return Object.fromEntries((e.length > 60 ? e.slice(0, 40) : e).map(([k, x]) => [k, sample(x)]));
+  }
+  return v;
+}
+
+describe.skipIf(!haveData)('the real build', () => {
+  const a = mkdtempSync(join(tmpdir(), 'tlt-data-a-'));
+  const b = mkdtempSync(join(tmpdir(), 'tlt-data-b-'));
+  beforeAll(() => {
+    build({ sitesRoot, out: a, luachFrom: '2026-12-01' });
+    build({ sitesRoot, out: b, luachFrom: '2026-12-01' });
+  }, 120_000);
+  afterAll(() => {
+    rmSync(a, { recursive: true, force: true });
+    rmSync(b, { recursive: true, force: true });
+  });
+
+  it('two runs give byte-identical output', () => {
+    const fa = walk(a).map((p) => relative(a, p)).sort();
+    expect(walk(b).map((p) => relative(b, p)).sort()).toEqual(fa);
+    for (const p of fa) expect(readFileSync(join(a, p)).equals(readFileSync(join(b, p))), p).toBe(true);
+  });
+
+  it('verify passes (budgets reported separately)', () => {
+    const r = verify(sitesRoot, a);
+    expect(r.problems).toEqual([]);
+    expect(r.report.join('\n')).not.toMatch(/MISMATCH/);
+  }, 60_000);
+
+  it('a sample of every output file type-checks against types.ts', () => {
+    const typesPath = join(pkg, 'src/types.ts');
+    const cfg = ts.getParsedCommandLineOfConfigFile(join(pkg, 'tsconfig.json'), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} });
+    if (!cfg) throw new Error('cannot read tsconfig.json');
+    const options: ts.CompilerOptions = { ...cfg.options, noEmit: true, composite: false, declaration: false, emitDeclarationOnly: false, incremental: false, types: [] };
+    const virtual = new Map<string, string>();
+    const vdir = join(pkg, '.real-check');
+    const imp = relative(vdir, typesPath).replace(/\.ts$/, '').replaceAll('\\', '/');
+    for (const abs of walk(a)) {
+      const rel = relative(a, abs).replaceAll('\\', '/');
+      const type = typeOf(rel);
+      const value = sample(JSON.parse(readFileSync(abs, 'utf8')));
+      virtual.set(join(vdir, rel.replace(/[^a-zA-Z0-9]/g, '_') + '.ts'), `import type { ${type.replace('[]', '')} } from '${imp}';\nexport const v: ${type} = ${JSON.stringify(value)};\n`);
+    }
+    expect(virtual.size).toBeGreaterThan(100);
+    const host = ts.createCompilerHost(options);
+    const getSourceFile = host.getSourceFile.bind(host);
+    host.getSourceFile = (f, lang, ...rest) => {
+      const t = virtual.get(resolve(f));
+      return t !== undefined ? ts.createSourceFile(f, t, lang) : getSourceFile(f, lang, ...rest);
+    };
+    const fileExists = host.fileExists.bind(host);
+    host.fileExists = (f) => virtual.has(resolve(f)) || fileExists(f);
+    const readFile = host.readFile.bind(host);
+    host.readFile = (f) => virtual.get(resolve(f)) ?? readFile(f);
+    const program = ts.createProgram([...virtual.keys()], options, host);
+    const diags = ts.getPreEmitDiagnostics(program).slice(0, 20).map((d) => {
+      const where = d.file ? relative(pkg, d.file.fileName) : '';
+      return `${where} ${ts.flattenDiagnosticMessageText(d.messageText, '\n')}`;
+    });
+    expect(diags).toEqual([]);
+  }, 180_000);
+
+  it('with hm and otzer in link mode no file names their audio hosts', () => {
+    const c = mkdtempSync(join(tmpdir(), 'tlt-data-link-'));
+    try {
+      build({ sitesRoot, out: c, luachFrom: '2026-12-01', modeOverride: { hm: 'link', otzer: 'link' } });
+      for (const p of walk(c)) expect(/media\.heichalapp\.com|linodeobjects\.com/.test(readFileSync(p, 'utf8')), p).toBe(false);
+      expect(verify(sitesRoot, c).problems).toEqual([]);
+    } finally {
+      rmSync(c, { recursive: true, force: true });
+    }
+  }, 120_000);
+});

@@ -28,7 +28,7 @@ Read first, whatever your package: [data-layer.md](data-layer.md), [stack.md](st
 
 - Owns: `packages/data/src/**` except `types.ts`, `packages/data/test/**`.
 - Does: shard readers with hash checks; the normalized model; audio policy resolution; every emitter; `verify`.
-- Acceptance: `npm run build:data && npm run verify` passes on the real data; counts equal `../unified/data/summary.json` (35,149 / 208 / 5,261 / 628) and 669 + 199 teacher files; two runs give byte-identical output; `recordings/index.json` is under 4 MB and under 700 KB gzip; no file over 5 MB; with `hm` and `otzer` set to `link`, no output file contains `media.heichalapp.com` or `linodeobjects.com`.
+- Acceptance: `npm run build:data && npm run verify` passes on the real data; counts equal `../unified/data/summary.json` (35,149 / 208 / 5,261 / 628) and 669 + 199 teacher files; two runs give byte-identical output; `recordings/index.json` is under 5 MB and under 700 KB gzip; `manifest.json` under 40 KB; no file over 5 MB (slices are paged, data-layer.md); with `hm` and `otzer` set to `link`, no output file contains `media.heichalapp.com` or `linodeobjects.com`.
 
 **D2. Data client**
 

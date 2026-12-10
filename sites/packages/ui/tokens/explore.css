@@ -1,0 +1,43 @@
+/*
+ * Explore: the night sky. Dark first, saturated accents, rounded, soft depth, motion.
+ * <html class="wa-theme-awesome wa-palette-bright wa-brand-purple wa-neutral-indigo wa-warning-yellow wa-dark shiurim-explore">
+ * A light scheme is the same classes with wa-light.
+ */
+@layer wa-theme-overrides {
+  .shiurim-explore {
+    --wa-font-family-body: "Rubik", "Noto Sans Hebrew", system-ui, sans-serif;
+    --wa-font-family-heading: var(--wa-font-family-body);
+    --wa-font-family-longform: "Frank Ruhl Libre", serif;
+    --wa-font-size-scale: 1.0625;
+    --wa-font-weight-heading: 600;
+    --wa-space-scale: 1.1;
+    --wa-border-radius-scale: 1.6;
+    --wa-border-width-scale: 0.75;
+    --wa-shadow-offset-y-scale: 1.25;
+    --wa-shadow-blur-scale: 1.5;
+    --wa-transition-normal: 180ms;
+    --wa-focus-ring-width: 3px;
+    --wa-color-surface-default: #f7f5ff;
+    --wa-color-surface-raised: #ffffff;
+    --wa-color-surface-lowered: #ecebfa;
+    --wa-color-surface-border: #d6d3f0;
+    --wa-color-text-normal: #15142b;
+    --wa-color-text-quiet: #4e4b6e;
+    --wa-color-text-link: var(--wa-color-brand-40);
+    --wa-color-brand-fill-loud: var(--wa-color-brand-40);
+    --wa-color-brand-on-loud: #ffffff;
+    --tlt-glow: color-mix(in oklab, var(--wa-color-brand-60) 35%, transparent);
+  }
+  .shiurim-explore.wa-dark {
+    --wa-color-surface-default: #0d0f1e;
+    --wa-color-surface-raised: #171a31;
+    --wa-color-surface-lowered: #080915;
+    --wa-color-surface-border: #2a2e52;
+    --wa-color-text-normal: #eceaff;
+    --wa-color-text-quiet: #a9a6d0;
+    --wa-color-text-link: var(--wa-color-brand-80);
+    --wa-color-brand-fill-loud: var(--wa-color-brand-70);
+    --wa-color-brand-on-loud: #12052a;
+    --tlt-glow: color-mix(in oklab, var(--wa-color-brand-60) 45%, transparent);
+  }
+}

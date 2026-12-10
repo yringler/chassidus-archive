@@ -47,12 +47,22 @@ export const DATA_FILES = {
   calendarCounts: 'calendar/counts.json',
 } as const;
 
-/** `slices/speaker/<speaker_id>.json` and `slices/work/<slug>.json`. */
-export function speakerSlicePath(id: SpeakerId): string {
-  return `slices/speaker/${id}.json`;
+/**
+ * Rows per slice part. A slice with more rows is paged: parts are numbered from 1, each
+ * holds at most this many rows in ordinal order, and every part carries `part` and `parts`.
+ */
+export const SLICE_PART_ROWS = 3000;
+
+/**
+ * Paths of slice parts. Part 1 is `slices/speaker/<speaker_id>.json` / `slices/work/<slug>.json`
+ * (so a reader that ignores paging still gets the first rows and learns `parts`); part p ≥ 2 is
+ * `slices/speaker/<speaker_id>.<p>.json` / `slices/work/<slug>.<p>.json`.
+ */
+export function speakerSlicePath(id: SpeakerId, part = 1): string {
+  return `slices/speaker/${id}${part > 1 ? `.${part}` : ''}.json`;
 }
-export function workSlicePath(slug: string): string {
-  return `slices/work/${slug}.json`;
+export function workSlicePath(slug: string, part = 1): string {
+  return `slices/work/${slug}${part > 1 ? `.${part}` : ''}.json`;
 }
 
 /** Rabbi Baras is not a unified speaker; the data layer gives him this id. gurari files are speaker 73 (`../gurari/sync.json`). */
@@ -712,19 +722,27 @@ export interface CalendarCounts {
 // slices/
 // ---------------------------------------------------------------------------
 
-/** `slices/speaker/<speaker_id>.json`, for each speaker with at least 20 recordings. */
+/** `slices/speaker/<speaker_id>.json` (and `.<p>.json` parts, see `speakerSlicePath`), for each speaker with at least 20 recordings. */
 export interface SpeakerSlice {
   speaker_id: SpeakerId;
+  /** This part's number, from 1. */
+  part: number;
+  /** Number of parts (1 when the slice has at most `SLICE_PART_ROWS` rows). */
+  parts: number;
+  /** This part's rows, in ordinal order. */
   rows: RecordingDetail[];
 }
 
-/** `slices/work/<slug>.json`, for each top-level work (a `work:` sid with no `/`). */
+/** `slices/work/<slug>.json` (and `.<p>.json` parts, see `workSlicePath`), for each top-level work (a `work:` sid with no `/`). */
 export interface WorkSlice {
   sid: Sid;
   slug: string;
+  /** This part's number, from 1 (paging as `SpeakerSlice`; `workSlicePath`). */
+  part: number;
+  parts: number;
   /** The work and every subject under it (parent chain), ascending. */
   subjects: SubjectIndex[];
-  /** Rows carrying the work or any part of it, in ordinal order. */
+  /** Rows carrying the work or any part of it, in ordinal order (this part's share). `subjects` is repeated in every part. */
   rows: RecordingDetail[];
 }
 

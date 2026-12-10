@@ -90,8 +90,8 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 
 | File | Content | Size |
 |---|---|---|
-| `manifest.json` | `schema: 1`, `build` (a hash of all input manifests' shard hashes, so the same inputs give the same id), `counts`, and for every file below its path, bytes and `sha256` | under 20 KB |
-| `recordings/index.json` | **Columnar**, one array per column over all 36,017 rows: `id`, `t` (title), `sp` (speaker id), `d` (seconds), `l` (language code), `src`, `f` (subject indexes of every facet and the piece), `se` (series), `p` (part), `c` (canonical ordinal when it is a copy), `u` (first unit), `pl` (1 when playable), `tr` (1 when a transcript exists; all 0) | **[V]** 3.3 MB, 471 KB compressed for the unified rows; **[E]** +3% with the teacher archives |
+| `manifest.json` | `schema: 1`, `build` (a hash of all input manifests' shard hashes, so the same inputs give the same id), `counts`, and for every file below its path, bytes and `sha256` | under 40 KB (**[V]** 27 KB, 194 files) |
+| `recordings/index.json` | **Columnar**, one array per column over all 36,017 rows: `id`, `t` (title), `sp` (speaker id), `d` (seconds), `l` (language code), `src`, `f` (subject indexes of every facet and the piece), `se` (series), `p` (part), `c` (canonical ordinal when it is a copy), `u` (first unit), `pl` (1 when playable), `tr` (1 when a transcript exists; all 0) | **[V]** 4.3 MB, 487 KB compressed over all 36,017 rows (budget: 5 MB raw, **700 KB gzip**; the gzip size is what crosses the wire) |
 | `recordings/audio.json` | Columnar: per row, the play URL with the per-source base factored out, and the source link | **[V]** 2.2 MB, 268 KB compressed |
 | `recordings/detail/<nnn>.json` | Full rows in chunks of 500 by ordinal: every field of the model, including sids, `cal_role`, cluster members, `units` (each with `uid` and `ord`), flags, source ids, `hm_paths`, `play`, `alts` and `link` | **[V]** 71 files for unified (+2), 16.2 MB in all, 1.3 MB compressed, largest 340 KB |
 | `speakers.json` | all speakers: ids, names, counts, hours, `is_person`, sources | **[V]** 61 KB |
@@ -104,11 +104,13 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `search/entities.json` | one row per speaker, subject and series: kind, id, display labels, normalized search strings (labels and aliases, both languages), URL path on the archive, recordings | **[E]** 900 KB, 130 KB compressed |
 | `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days | **[E]** 60 KB |
 | `calendar/counts.json` | recordings per `cal` sid and per parsha, by role | under 15 KB |
-| `slices/speaker/<speaker_id>.json` | for each speaker with at least 20 recordings: his detail rows | **[E]** about 80 files |
-| `slices/work/<slug>.json` | for each top-level work: its detail rows and its subject subtree | **[E]** about 45 files, the largest (Tanya, 6,031 rows **[V]**) about 2.8 MB |
+| `slices/speaker/<speaker_id>.json` | for each speaker with at least 20 recordings: his detail rows, **paged** (below) | **[V]** 68 speakers, 70 files, the largest part 3.8 MB |
+| `slices/work/<slug>.json` | for each top-level work: its detail rows and its subject subtree, **paged** (below) | **[V]** 33 works, 37 files; Tanya is 6,462 rows (with the teacher files) in three parts |
 | `transcripts/` | reserved; empty | 0 |
 
-About **320 files and 30 MB** in all **[E]**; the largest single file is 3.4 MB. The Workers limits are 25 MiB per file and 20,000 (Free) or 100,000 (Paid) files per Worker version **[V]** (developers.cloudflare.com/workers/platform/limits, read 2026-12-10), so the data set fits any plan with room to spare. The file count that matters is the archive's HTML ([stack.md](stack.md#file-count)).
+**Paged slices.** A detail row is about 1.25 KB **[V]** (play URL, alts, ids, teacher columns), so the biggest slices (Tanya, the two largest speakers) are 7–8 MB whole. Slices are therefore split into parts of at most `SLICE_PART_ROWS` = 3,000 rows in ordinal order. Part 1 keeps the plain path (`slices/speaker/<speaker_id>.json`, `slices/work/<slug>.json`); part p ≥ 2 is `slices/speaker/<speaker_id>.<p>.json`, `slices/work/<slug>.<p>.json`. Every part carries `part` (from 1) and `parts`; a work slice repeats `subjects` in each part. `speakerSlicePath(id, part)` and `workSlicePath(slug, part)` in `types.ts` build the paths, and `@tlt/data-client`'s `loadSlice` fetches one part or all of them. (The fixture pages speaker 8 at 5 rows per part, to exercise paging.)
+
+**[V]** 194 files and 124 MiB in all (detail chunks 43 MiB, slices 68 MiB); the largest single file is `recordings/index.json` at 4.1 MiB. The Workers limits are 25 MiB per file and 20,000 (Free) or 100,000 (Paid) files per Worker version **[V]** (developers.cloudflare.com/workers/platform/limits, read 2026-12-10), so the data set fits any plan with room to spare. The file count that matters is the archive's HTML ([stack.md](stack.md#file-count)).
 
 Why columnar for the index: the same rows as an array of objects are several times larger before compression, and the two consumers (search and the facet engine) read whole columns anyway. Why chunks of 500 for detail: a chunk stays near 300 KB, and a client that wants one recording computes `floor(ordinal / 500)` and fetches one file.
 
@@ -183,7 +185,7 @@ The mini-site collection is designed in [concept-minisites.md](concept-minisites
 - every `sp`, subject index, series, unit and canonical reference resolves;
 - every slug is unique within its page type and matches `^[a-z0-9/_-]+$`;
 - every `play.url` is `https:` and on a host listed in the audio policy;
-- no file exceeds 5 MB and the folder has fewer than 1,000 files;
+- no file exceeds 5 MiB (25 MiB is the Workers limit), `manifest.json` stays under 40 KB, `recordings/index.json` under 5 MB and 700 KB gzip, and the folder has fewer than 1,000 files (these size budgets are reported as "OVER BUDGET" and fail with `npm run verify -- --strict`);
 - every exported type has a runtime check on a sample of each file (the checks are hand-written, no schema library).
 
 <a id="measurements"></a>

@@ -5,10 +5,19 @@
   "type": "module",
   "description": "Token CSS per site, the player core and <tlt-player>, language switch, icons, fonts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./player": "./src/player/core.ts",
+    "./icons": "./src/icons.ts",
+    "./lang": "./src/lang.ts",
+    "./node": "./src/node/build.ts",
+    "./tokens/*": "./tokens/*",
+    "./styles/*": "./styles/*",
+    "./icons/*": "./icons/*"
   },
   "scripts": {
-    "build": "node -e \"console.log('@tlt/ui: no build yet (package U1)')\""
+    "build": "tsx scripts/build.ts",
+    "test:e2e": "playwright test -c playwright.config.ts",
+    "demo": "tsx scripts/build.ts && tsx scripts/serve.ts"
   },
   "dependencies": {
     "@awesome.me/webawesome": "3.16.0",
