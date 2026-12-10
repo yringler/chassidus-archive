@@ -1,0 +1,118 @@
+/**
+ * maamarim's sefer pages (maamarim.md: Torah Or, Likkutei Torah, Samach-Vav … by section).
+ * - Without `:work`: every sefer that owns maamarim here, grouped under its Rebbe.
+ * - With `:work`: the sefer's maamarim by section. A maamar sits in the section of that sefer
+ *   its recordings carry most often (see `placeOf`); parshiyos come in Torah order, other
+ *   sections after them; maamarim with none are listed last. Sefarim with no sections are one
+ *   list in alphabetical order. (The data's section `ord` is alphabetical, not the sefer's order.)
+ */
+import type { Sid } from '@tlt/data/types';
+import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { num } from '../../../framework/shared/format';
+import { subtree } from '../../../framework/modules/util';
+import { entry, legend, pieces, REBBEIM, rebbeOf, s, sidKey, sortKey, type PieceInfo } from './lib';
+
+function works(ctx: SiteCtx): Map<Sid, PieceInfo[]> {
+  return ctx.cache('maamarim:works', () => {
+    const m = new Map<Sid, PieceInfo[]>();
+    for (const p of pieces(ctx).values()) if (p.owner?.startsWith('work:')) m.set(p.owner, [...(m.get(p.owner) ?? []), p]);
+    return m;
+  });
+}
+
+/** Parsha order (chumash, then parsha), keyed by the parsha sid's tail (`bereishis`). */
+function parshaOrder(ctx: SiteCtx): Map<string, number> {
+  return ctx.cache('maamarim:parsha-order', () => {
+    const ps = ctx.model.subjects.filter((x) => x.facet === 'parsha').sort((a, b) => {
+      const ca = a.parent !== null ? (ctx.model.subjects[a.parent]?.ord ?? 0) : 0;
+      const cb = b.parent !== null ? (ctx.model.subjects[b.parent]?.ord ?? 0) : 0;
+      return ca - cb || a.ord - b.ord;
+    });
+    return new Map(ps.map((x, i) => [x.sid.slice(x.sid.indexOf(':') + 1), i]));
+  });
+}
+
+const BOOK = /:sefer_[a-z]+$/;
+
+/**
+ * Where a maamar sits in its sefer. Sections named after a parsha (Torah Or, Likkutei Torah)
+ * become that parsha; book-level sections (`sefer_bereishis`) are used only when nothing finer
+ * is known, after the rows' own `parsha` column. Returns a section or parsha sid, or null.
+ */
+function placeOf(ctx: SiteCtx, p: PieceInfo, inWork: Set<string>): Sid | null {
+  const po = parshaOrder(ctx);
+  const asParsha = (sid: Sid) => {
+    const tail = sid.slice(sid.lastIndexOf(':') + 1);
+    return po.has(tail) ? `parsha:${tail}` : sid;
+  };
+  const top = (c: Map<Sid, number>) => [...c.entries()].sort((a, b) => b[1] - a[1] || orderOf(ctx, a[0]) - orderOf(ctx, b[0]))[0]?.[0] ?? null;
+  const fine = new Map<Sid, number>();
+  const book = new Map<Sid, number>();
+  const par = new Map<Sid, number>();
+  for (const r of p.rows) {
+    for (const x of r.section) if (inWork.has(x)) (BOOK.test(x) ? book : fine).set(asParsha(x), ((BOOK.test(x) ? book : fine).get(asParsha(x)) ?? 0) + 1);
+    for (const x of r.parsha) par.set(x, (par.get(x) ?? 0) + 1);
+  }
+  return top(fine) ?? top(par) ?? top(book);
+}
+
+/** Sort key of a place: parshiyos in Torah order, then other sections, then book-level ones. */
+function orderOf(ctx: SiteCtx, sid: Sid): number {
+  if (sid.startsWith('parsha:')) return parshaOrder(ctx).get(sid.slice(7)) ?? 999;
+  const s = ctx.subject(sid);
+  return (BOOK.test(sid) ? 3000 : 1000) + (s?.ord ?? 999);
+}
+
+const sefer: ModuleDef = {
+  name: 'site:sefer',
+  pages(route, ctx) {
+    const title = route.title ?? { en: 'Sefarim', he: 'ספרים' };
+    if (!route.path.includes(':work')) return [{ path: route.path, vars: {}, title }];
+    return [...works(ctx).keys()].map((w) => {
+      const sub = ctx.subject(w);
+      return { path: route.path.replace(':work', sidKey(w)), vars: { work: sidKey(w) }, title: { en: sub?.label_en ?? w, he: sub?.label_he ?? w }, data: w };
+    });
+  },
+  render(page, _route, ctx) {
+    const ws = works(ctx);
+    if (page.data === undefined) {
+      const groups = new Map<Sid, Sid[]>();
+      for (const w of ws.keys()) {
+        const rb = rebbeOf(ctx, w) ?? '';
+        groups.set(rb, [...(groups.get(rb) ?? []), w]);
+      }
+      const order = [...REBBEIM, ''];
+      const html = [...groups.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([rb, list]) => {
+        const items = list.sort((a, b) => (ws.get(b)?.length ?? 0) - (ws.get(a)?.length ?? 0)).map((w) => {
+          const ps = ws.get(w) ?? [];
+          const href = ctx.href('site:sefer', () => true, { work: sidKey(w) });
+          const rows = ps.reduce((a, p) => a + p.rows.length, 0);
+          return `<li><a class="ms-door" href="${esc(href ?? '#')}"><span class="ms-door-t">${ctx.subjectHtml(w)}</span><span class="ms-door-n"><span class="ms-n">${num(ps.length)}</span> ${s('maamarim')} <span class="ms-sep" aria-hidden="true">·</span> <span class="ms-n">${num(rows)}</span> ${ctx.t('recordings')}</span></a></li>`;
+        }).join('');
+        return `<section class="sf-group"><h2>${rb ? ctx.subjectHtml(rb) : ctx.t('other')}</h2><nav class="ms-doors"><ul>${items}</ul></nav></section>`;
+      }).join('');
+      return `${pageHead(ctx, s('sefarim'), s('sefarimSub'))}${html}`;
+    }
+    const w = page.data as Sid;
+    const ps = ws.get(w) ?? [];
+    const inWork = subtree(ctx, w);
+    const bySec = new Map<Sid | null, PieceInfo[]>();
+    for (const p of ps) {
+      const sec = placeOf(ctx, p, inWork);
+      bySec.set(sec, [...(bySec.get(sec) ?? []), p]);
+    }
+    const alpha = (l: PieceInfo[]) => l.sort((a, b) => sortKey(a.label).localeCompare(sortKey(b.label), 'he') || (a.year ?? 0) - (b.year ?? 0));
+    const secs = [...bySec.keys()].filter((x): x is Sid => x !== null).sort((a, b) => orderOf(ctx, a) - orderOf(ctx, b));
+    const block = (title: string, l: PieceInfo[], id: string) => `<section class="sf-sec" id="${esc(id)}"><h2>${title} <span class="ms-n">${num(l.length)}</span></h2><ul lang="he" dir="rtl" class="cat-list${secs.length ? '' : ' cat-cols'}">${alpha(l).map((p) => entry(ctx, p)).join('')}</ul></section>`;
+    let body = secs.map((x) => block(ctx.subjectHtml(x), bySec.get(x) ?? [], `s-${ctx.sectionKey(x)}`)).join('');
+    const rest = bySec.get(null);
+    if (rest?.length) body += secs.length ? block(s('noSection'), rest, 's-none') : `<ul lang="he" dir="rtl" class="cat-list cat-cols">${alpha(rest).map((p) => entry(ctx, p)).join('')}</ul>`;
+    const jump = secs.length > 3 ? `<nav class="sf-jump"><ul>${secs.map((x) => `<li><a href="#s-${esc(ctx.sectionKey(x))}">${ctx.subjectHtml(x)}</a></li>`).join('')}</ul></nav>` : '';
+    const rows = ps.reduce((a, p) => a + p.rows.length, 0);
+    const up = ctx.routes.find((r) => r.module === 'site:sefer' && !r.path.includes(':'));
+    const back = up ? `<p class="ms-note"><a href="${esc(ctx.base + up.path)}"><span class="ms-arr" aria-hidden="true">←</span> ${s('sefarim')}</a></p>` : '';
+    const rb = rebbeOf(ctx, w);
+    return `${back}${pageHead(ctx, ctx.subjectHtml(w), `${rb ? `${ctx.subjectHtml(rb)} <span class="ms-sep" aria-hidden="true">·</span> ` : ''}${num(ps.length)} ${s('maamarim')} <span class="ms-sep" aria-hidden="true">·</span> ${num(rows)} ${ctx.t('recordings')}`)}${jump}${legend(ctx)}${body}`;
+  },
+};
+export default sefer;

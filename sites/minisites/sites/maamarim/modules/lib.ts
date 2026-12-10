@@ -1,0 +1,246 @@
+/**
+ * maamarim: the per-maamar table every page of this site reads, and the small renderers
+ * they share (catalogue entries, year marks, bilingual strings of this site).
+ *
+ * A "maamar" is a `piece_sid` whose owner part is not `none` (maamarim.md, Data selection):
+ * the 1,018 `piece:none:…` sids are HM leaf-category names (ניטל, a niggun album …), not maamarim.
+ * The page key is the first 10 hex digits of sha256(piece_sid): transliteration-free and stable
+ * across builds, so other sites can link to `/maamarim/m/<key>/` with the same formula.
+ */
+import { createHash } from 'node:crypto';
+import type { RecordingDetail, Sid } from '@tlt/data/types';
+import { bi, esc, type SiteCtx } from '../../../build/context';
+import { hours, num } from '../../../framework/shared/format';
+import { hebYear } from '../../../framework/modules/course/index';
+import { bySpeaker } from '../../../framework/modules/util';
+
+/** The Rebbe: his own recording of a maamar is "the source". */
+export const REBBE = 87;
+
+/** The seven Rebbeim of the lineage view, in order. */
+export const REBBEIM: Sid[] = [
+  'rebbe:admur_hazaken',
+  'rebbe:admur_haemtzai',
+  'rebbe:tzemach_tzedek',
+  'rebbe:maharash',
+  'rebbe:rashab',
+  'rebbe:rayatz',
+  'rebbe:rebbe',
+];
+
+export interface PieceInfo {
+  sid: Sid;
+  key: string;
+  label: string;
+  year: number | null;
+  /** `rebbe:…` or `work:…` (the sid's owner part, as pieces.json gives it). */
+  owner: Sid | null;
+  /** The Rebbe the maamar belongs to: the owner, or the Rebbe above the owner work. */
+  rebbe: Sid | null;
+  /** Canonical rows of the selection, ordinal order. */
+  rows: RecordingDetail[];
+  /** Distinct non-null speakers, the Rebbe included. */
+  speakers: number[];
+  hasRebbe: boolean;
+  /** Rows matched on the opening words only (`piece_method` = `dibur_only`). */
+  dibur: number;
+  seconds: number;
+  parsha: Sid[];
+  /** `cal` sids any row carries as occasion (or both), whole months left out. */
+  occ: Sid[];
+  /** Same label, other pieces (other years or owners). */
+  siblings: Sid[];
+}
+
+export function pieceKey(sid: string): string {
+  return createHash('sha256').update(sid).digest('hex').slice(0, 10);
+}
+
+export function isMaamar(sid: string | null): sid is string {
+  return !!sid && !sid.startsWith('piece:none:');
+}
+
+/** The Rebbe above a subject (itself when it is one). */
+export function rebbeOf(ctx: SiteCtx, sid: Sid | null): Sid | null {
+  let s = sid ? ctx.subject(sid) : undefined;
+  while (s) {
+    if (s.sid.startsWith('rebbe:')) return s.sid;
+    s = s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+  }
+  return null;
+}
+
+/** Every maamar of the selection, keyed by sid (memoised). Throws on a key collision. */
+export function pieces(ctx: SiteCtx): Map<Sid, PieceInfo> {
+  return ctx.cache('maamarim:pieces', () => {
+    const by = new Map<Sid, RecordingDetail[]>();
+    for (const r of ctx.rows) {
+      if (!isMaamar(r.piece_sid)) continue;
+      const l = by.get(r.piece_sid) ?? [];
+      l.push(r);
+      by.set(r.piece_sid, l);
+    }
+    const out = new Map<Sid, PieceInfo>();
+    const keys = new Map<string, Sid>();
+    for (const [sid, rows] of by) {
+      const pc = ctx.model.pieces.get(sid);
+      const s = ctx.subject(sid);
+      const key = pieceKey(sid);
+      const clash = keys.get(key);
+      if (clash) throw new Error(`maamarim: page key ${key} is shared by ${clash} and ${sid}`);
+      keys.set(key, sid);
+      const owner = pc?.owner ?? null;
+      const sp = [...new Set(rows.map((r) => r.speaker_id).filter((x): x is number => x !== null))].sort((a, b) => a - b);
+      const parsha = [...new Set(rows.flatMap((r) => r.parsha))];
+      const occ = [...new Set(rows.flatMap((r) => r.cal.filter((c) => !/^cal:\d\d$/.test(c) && (r.cal_role[c] === 'occasion' || r.cal_role[c] === 'both'))))];
+      out.set(sid, {
+        sid,
+        key,
+        label: (pc?.label_he ?? s?.label_he ?? sid).trim(),
+        year: pc?.year ?? null,
+        owner,
+        rebbe: rebbeOf(ctx, owner),
+        rows,
+        speakers: sp,
+        hasRebbe: sp.includes(REBBE),
+        dibur: rows.filter((r) => r.piece_method === 'dibur_only').length,
+        seconds: rows.reduce((a, r) => a + (r.duration_s ?? 0), 0),
+        parsha,
+        occ,
+        siblings: [],
+      });
+    }
+    const byLabel = new Map<string, Sid[]>();
+    for (const p of out.values()) byLabel.set(norm(p.label), [...(byLabel.get(norm(p.label)) ?? []), p.sid]);
+    for (const p of out.values()) p.siblings = (byLabel.get(norm(p.label)) ?? []).filter((x) => x !== p.sid);
+    return out;
+  });
+}
+
+/** Label for comparing and sorting: no quotes, geresh or niqqud, single spaces. */
+export function norm(s: string): string {
+  return s.replace(/[֑-ׇ]/g, '').replace(/["'״׳`’]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/** Escape for text content only (quotes stay as they are; never use in an attribute). */
+export function escText(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/** True when the label already spells the year (`… תשי"ט`). */
+export function labelHasYear(label: string, y: number | null): boolean {
+  return !!y && norm(label).includes(norm(hebYear(y)));
+}
+
+/** Hebrew collation of two labels (sofit letters sort with their base letter). */
+const SOFIT: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
+export function sortKey(s: string): string {
+  const k = norm(s).replace(/[ךםןףץ]/g, (c) => SOFIT[c] ?? c);
+  // Leading numbering or brackets (`(2) כי תצא`) do not count.
+  const i = k.search(/[\u05D0-\u05EA]/);
+  return i > 0 ? k.slice(i) : k;
+}
+
+export function pieceHref(ctx: SiteCtx, p: PieceInfo): string {
+  return `${ctx.base}/m/${p.key}/`;
+}
+
+/**
+ * Year mark: Hebrew letters in both interfaces (it sits beside a Hebrew title), digits in a
+ * title attribute. Left out when `label` already ends in the year (`… - תשל"א`).
+ */
+export function yearMark(y: number | null, cls = 'cat-y', label?: string): string {
+  if (!y || (label !== undefined && labelHasYear(label, y))) return '';
+  return `<span class="${cls}" lang="he" dir="rtl" title="${y}">${hebYear(y)}</span>`;
+}
+
+/** Year as a heading: digits in English, letters in Hebrew. */
+export function yearHtml(y: number): string {
+  return `<span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>`;
+}
+
+/** Short Hebrew name of the owner (rebbe or work), for disambiguating same-label entries. */
+export function ownerShort(ctx: SiteCtx, sid: Sid | null): string {
+  if (!sid) return '';
+  const s = ctx.subject(sid);
+  return s?.label_he ?? s?.label_en ?? sid;
+}
+
+/** URL segment of a rebbe or work sid: `rebbe:admur_hazaken` → `admur-hazaken`, `work:tanya/kuntres_acharon` → `tanya-kuntres-acharon`. */
+export function sidKey(sid: Sid): string {
+  return sid.slice(sid.indexOf(':') + 1).replace(/[/_]+/g, '-').toLowerCase();
+}
+
+export function hrs(seconds: number): number {
+  return hours(seconds);
+}
+
+/**
+ * A catalogue entry: the ד"ה large, the year small beside it, and the counts.
+ * `owner` adds the owner's name (on lists that mix owners).
+ */
+export function entry(ctx: SiteCtx, p: PieceInfo, opts: { owner?: boolean } = {}): string {
+  const own = opts.owner && p.owner ? ` <span class="cat-o" dir="auto">${esc(ownerShort(ctx, p.owner))}</span>` : '';
+  const src = p.hasRebbe ? ' <span class="cat-src" aria-hidden="true">◉</span>' : '';
+  return `<li class="cat"><a href="${esc(pieceHref(ctx, p))}"><span class="cat-dh" dir="auto">${esc(p.label)}</span>${yearMark(p.year, 'cat-y', p.label)}</a>${own}${src} <span class="cat-n"><span class="ms-n">${num(p.rows.length)}</span><span class="cat-sp">${num(p.speakers.length)}</span></span></li>`;
+}
+
+/** Legend for the two numbers after every entry. */
+export function legend(ctx: SiteCtx): string {
+  return `<p class="cat-legend"><span class="cat-n"><span class="ms-n">n</span></span> ${ctx.t('recordings')} <span class="cat-n"><span class="cat-sp">n</span></span> ${ctx.t('speakers')} <span class="cat-src">◉</span> ${bi(S.rebbeRec[0], S.rebbeRec[1])}</p>`;
+}
+
+/** Strings of this site, [en, he]. */
+export const S = {
+  maamarim: ['maamarim', 'מאמרים'],
+  maamar: ['maamar', 'מאמר'],
+  rebbeRec: ["the Rebbe's own recording", 'הקלטת הרבי'],
+  source: ["The Rebbe's recording", 'הקלטת הרבי'],
+  said: ['Said on', 'נאמר ב'],
+  inKol: ['In Kol Rabbeinu', 'בקול רבינו'],
+  thatDay: ['that date, every year', 'התאריך בכל השנים'],
+  thatYear: ['that year', 'השנה ההיא'],
+  kolMaamarim: ["the Rebbe's maamarim", 'מאמרי הרבי'],
+  teachersCols: ['Classes, by teacher', 'שיעורים, לפי מגיד שיעור'],
+  parts: ['parts', 'חלקים'],
+  part1: ['part', 'חלק'],
+  notConfirmed: ['Year not confirmed', 'השנה לא אומתה'],
+  diburNote: [
+    'matched by the opening words only, not the year: they may be on another maamar that begins with the same words.',
+    'זוהו לפי הדיבור המתחיל בלבד, בלי השנה: ייתכן שהם על מאמר אחר הפותח באותן מילים.',
+  ],
+  ofThese: ['of these classes were', 'מהשיעורים כאן'],
+  whose: ['Whose', 'של'],
+  parsha: ['Parsha', 'פרשה'],
+  occasion: ['Occasion', 'זמן'],
+  sameDh: ['Other maamarim with this ד"ה', 'מאמרים נוספים בד״ה זה'],
+  find: ['Find a maamar by its opening words', 'חיפוש מאמר לפי הדיבור המתחיל'],
+  findPh: ['Type a few letters of the ד"ה', 'הקלידו כמה אותיות מהד״ה'],
+  findHint: ['The list narrows as you type; nothing is sent anywhere.', 'הרשימה מצטמצמת תוך כדי הקלדה.'],
+  mostTaught: ['Most taught', 'הנלמדים ביותר'],
+  mostTaughtSub: ['Maamarim with three or more voices: the Rebbe and teachers', 'מאמרים עם שלושה קולות ומעלה: הרבי ומגידי השיעור'],
+  thisWeek: ["This week's maamarim", 'מאמרי השבוע'],
+  onParsha: ['On the parsha', 'על הפרשה'],
+  coming: ['The coming occasion', 'הזמן הקרוב'],
+  lineage: ['The Rebbeim', 'רבותינו נשיאינו'],
+  lineageSub: ['Seven Rebbeim in order, with the maamarim of each', 'שבעת הנשיאים לפי הסדר, ומאמרי כל אחד'],
+  sefarim: ['Sefarim', 'ספרים'],
+  sefarimSub: ['Torah Or, Likkutei Torah, the hemshechim and more, by section', 'תורה אור, לקוטי תורה, ההמשכים ועוד, לפי הסדר'],
+  alefBeis: ['Alef-beis', 'א-ב'],
+  alefBeisSub: ['Every ד"ה in alphabetical order', 'כל הדיבורים המתחילים לפי סדר א-ב'],
+  noYear: ['Year not given', 'ללא שנה'],
+  noSection: ['Not placed in a section', 'ללא סימן'],
+  allMaamarim: ['All maamarim', 'כל המאמרים'],
+  noClasses: ['No class on this maamar yet: only the Rebbe’s recording.', 'אין עדיין שיעור על מאמר זה: רק הקלטת הרבי.'],
+  noneWeek: ['No maamar in the archive is tied to this yet.', 'אין עדיין מאמר בארכיון הקשור לזה.'],
+  tabsLabel: ['Teacher', 'מגיד שיעור'],
+} as const satisfies Record<string, readonly [string, string]>;
+
+export function s(k: keyof typeof S): string {
+  return bi(S[k][0], S[k][1]);
+}
+
+/** Teachers of a piece in column order (most rows first, the Rebbe left out, no-speaker last). */
+export function teacherGroups(p: PieceInfo): [number | null, RecordingDetail[]][] {
+  return bySpeaker(p.rows.filter((r) => r.speaker_id !== REBBE));
+}
