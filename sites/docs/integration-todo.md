@@ -22,3 +22,5 @@ Collected by the lead from the package reports and screenshots. Each item names 
 - The data-client search benchmark is flaky under load (38 ms vs 30 ms with eight agents running). Give it headroom or mark it as a perf check outside CI.
 - Explore: `build.ts` counts view CSS toward the shell's 20 KB budget (should be per-chunk); `/favicon.ico` 404s; `RecordingRow` truncates Hebrew titles at the start (same bidi issue as above). The Today view's role split downloads about 400 KB of detail chunks per day: add a `role` column to the day's counts or a per-day slice.
 - Explore Today: on 30 Kislev the centre shows "Rosh Chodesh" but not Chanukah (Zos Chanuka appears under Coming up, so the data knows it). Show every named day that applies, from `@hebcal/core`.
+- Explore store (X3): add `copy`, `years=A-B` and `group` to `browse.ts` known keys (Browse has local copies); send worker rows as a transferable typed array; cache `Intl.NumberFormat` in `formatCount` (about 4 ms per filter change). Browse: tabbing only reaches drawn rows.
+- Run every explore view's "Open page" link check against a real `dist/archive/` build (X2, X3 and X4 checked only against the URL rule).
