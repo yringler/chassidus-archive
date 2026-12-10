@@ -1,0 +1,20 @@
+{
+  "project": "unified",
+  "subject": "One view of otzerhachassidus.com and chassidus.com (Heichal Menachem): unified speakers, subjects, series and recordings, duplicate matches, flags, a review queue with overrides, and transcript priority. Built offline from ../otzer/data and ../chassidus/data",
+  "entry_doc": "README.md",
+  "status": "scaffold: the build runs, every stage is a stub, no datasets yet",
+  "facts": {},
+  "files": [
+    {"path": "docs/overview.md", "about": "headline numbers and coverage (pending)"},
+    {"path": "docs/findings.md", "about": "findings, each marked [V]/[E]/[G] and citing data/ (pending)"},
+    {"path": "docs/method.md", "about": "rules, thresholds, measured counts, sample results (pending)"},
+    {"path": "docs/review-guide.md", "about": "how to decide each review kind and which override file to edit (pending)"},
+    {"path": "docs/transcript-priority.md", "about": "transcript priority reasons, weights, top 100 (pending)"},
+    {"path": "docs/llm-label-mapping.md", "about": "the one-time LLM label mapping: scope, exact prompt, gate (pending)"},
+    {"path": "data/README.md", "about": "layout, id rules, column tables, override format, recipes"},
+    {"path": "data/overrides/", "about": "hand-edited decisions: speakers, attributions, subjects, matches, clusters, language (.json, split as -NN.json)"},
+    {"path": "raw/README.md", "about": "nothing is captured; the inputs are ../otzer/data and ../chassidus/data"},
+    {"path": "raw/SHA256SUMS", "about": "sha256 and size of every input manifest and small JSON file the build was last run on"},
+    {"path": "scripts/README.md", "about": "the scripts, the fixed stage list and the stage contract"}
+  ]
+}
