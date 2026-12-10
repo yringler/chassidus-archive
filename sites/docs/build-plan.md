@@ -18,7 +18,7 @@ Read first, whatever your package: [data-layer.md](data-layer.md), [stack.md](st
 
 **P0. Workspace and frozen contract**
 
-- Owns: `package.json`, `tsconfig.base.json`, `config/audio-policy.json`, `config/site.json`, `packages/data/src/types.ts`, `packages/data/fixtures/v1/`, empty package folders with their `package.json`, the root `.gitignore` lines (`sites/dist/`, `sites/**/.wrangler/`), `.github/workflows/sites.yml` (build and test only; deploy steps commented out).
+- Owns: `package.json`, `tsconfig.base.json`, `config/audio-policy.json`, `config/site.json`, `packages/data/src/types.ts`, `packages/data/fixtures/v1/`, empty package folders with their `package.json`, the root `.gitignore` lines (`sites/dist/`, `sites/**/.wrangler/`), `.github/workflows/sites.yml` (build and test; the deploy job was added later, see deploy.md).
 - Does: the npm workspace; the full type definitions for every file in [data-layer.md](data-layer.md#outputs-distdatav1), including the mini-site registry (`sites.json`); a hand-made **fixture** data set in the output format (about 60 recordings chosen to cover: Hebrew, Yiddish and English titles, no speaker, no facets, a 12-part class, a series, a tier-A cross-site cluster, a dead HM file, one gurari and one baras file, a recording under each facet type) so that phase 1 and 2 packages can start before the real pipeline exists.
 - Acceptance: `npm ci && npx tsc -b` passes on the empty packages; the fixture type-checks against `types.ts` in a test; `npm run build:data -- --fixture` copies the fixture to `dist/data/v1/`.
 

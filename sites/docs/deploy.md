@@ -1,6 +1,6 @@
 # Deploying the four sites
 
-The exact steps for the first deploy, which the owner runs by hand, then the DNS notes, a smoke test and how to roll back. Nothing in this repository has been deployed; every command below that changes Cloudflare is marked **(changes Cloudflare)**. Names and hosts come from `config/site.json`; Cloudflare facts were read from developers.cloudflare.com and from Wrangler 4.173.0 (the pinned version, `node_modules/wrangler`) on 2026-12-10.
+The exact steps for the first deploy, by hand or from GitHub Actions, then the DNS notes, a smoke test and how to roll back. Nothing in this repository has been deployed; every command below that changes Cloudflare is marked **(changes Cloudflare)**. Names and hosts come from `config/site.json`; Cloudflare facts were read from developers.cloudflare.com and from Wrangler 4.173.0 (the pinned version, `node_modules/wrangler`) on 2026-12-10.
 
 | Worker | Folder (run Wrangler here) | Host, attached as a Custom Domain | Serves | Script |
 |---|---|---|---|---|
@@ -52,9 +52,22 @@ Then deploy, the archive first (every other site links into it) and the landing 
 
 Each command uploads the assets that changed (all of them the first time), creates a new version, makes it the live deployment and attaches the Custom Domain from the config, printing the host at the end. **[E]** The archive's first upload takes the longest (about 700 MB in 52,000 files); later deploys upload only the files whose hash changed. If a command stops on a DNS conflict, delete the record named in the message (step 2 above) and run it again: a rerun with nothing changed uploads nothing.
 
-### After the first deploy: CI
+### Deploying from GitHub Actions
 
-`.github/workflows/sites.yml` has a `deploy` job (push to `main`) and a `preview` job (pull requests, `wrangler versions upload`, which makes a version with a preview URL without changing what the hosts serve), both commented out. To turn them on: add the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (*Settings → Secrets and variables → Actions*), optionally a `production` environment with required reviewers, and uncomment the two jobs. A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change.
+`.github/workflows/sites.yml` builds and tests on every push and PR that touches `sites/` or a project's `data/`; its `deploy` job then deploys all four Workers, in the order above, **on a push to `main`** or **on a manual run** (*Actions → sites → Run workflow*, branch `main`). A manual run only appears once the workflow is on `main`. The `preview` job (a Worker version with a preview URL per PR) stays commented out.
+
+This is also a way to do the **first** deploy without a local machine: add the secrets, then merge to `main` (or run the workflow by hand). It cannot be done from a Claude cloud session: that session's proxy replaces the `Authorization` header on every call to `api.cloudflare.com`, including the asset upload, which must carry the short-lived upload token Wrangler gets from the upload session; Cloudflare answers 401 (tried 2026-12-10, nothing was created).
+
+One-time setup:
+
+1. **API token.** Cloudflare dashboard → *My Profile → API Tokens → Create Token* → template **Edit Cloudflare Workers**. *Account Resources*: this account. *Zone Resources*: `torahlearningtools.com` only. Add the permission **Zone → DNS → Edit** (attaching a Custom Domain creates its DNS record). Copy the token.
+2. **Repository secrets** (*Settings → Secrets and variables → Actions → New repository secret*):
+   - `CLOUDFLARE_API_TOKEN`: the token.
+   - `CLOUDFLARE_ACCOUNT_ID`: `e322efb12ac128e7a8205351af2aea08`.
+   The job's first step fails with a clear message if either is missing.
+3. **Optional approval gate.** The job uses the environment `production`, which GitHub creates on the first run. To require a click before each deploy, add yourself as a required reviewer under *Settings → Environments → production*.
+
+A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change. A deploy that fails half-way leaves the Workers already deployed on the new version and the rest on the old; rerun the job (unchanged assets are not uploaded again) or roll back as below.
 
 ## DNS and certificates for the nested names
 
