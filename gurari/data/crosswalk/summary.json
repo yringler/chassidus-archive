@@ -1,0 +1,179 @@
+{
+ "built_by":"gurari/scripts/hm_crosswalk.py",
+ "windows_s":{
+  "legacy":[2.3,4.3],
+  "plain":[-0.7,0.7]
+ },
+ "legacy_before":"2024-07-01",
+ "min_chain":3,
+ "max_gap":4,
+ "drive_audio_files_with_duration":678,
+ "drive_duration_sources":{
+  "decoded":669,
+  "header_estimate":9
+ },
+ "hm_pool_items":343,
+ "hm_pool_by_author":{
+  "59":7,
+  "73":336
+ },
+ "hm_pool_by_lang_batch":{
+  "en/plain":169,
+  "yi/legacy":167,
+  "yi/plain":7
+ },
+ "tiers":{
+  "A":240,
+  "B":23,
+  "C":60
+ },
+ "rows_written":{
+  "A":240,
+  "B":23
+ },
+ "chance_by_shift":{
+  "-90":{
+   "C":112
+  },
+  "-60":{
+   "C":104
+  },
+  "-45":{
+   "C":107
+  },
+  "45":{
+   "C":104
+  },
+  "60":{
+   "C":115
+  },
+  "90":{
+   "C":121
+  }
+ },
+ "chance_mean":{
+  "A":0.0,
+  "B":0.0,
+  "C":110.5
+ },
+ "chance_extended":{
+  "shifts":"+-30..+-180 s step 15 (22 runs)",
+  "total":{
+   "A":3,
+   "B":8,
+   "C":2482
+  },
+  "mean":{
+   "A":0.14,
+   "B":0.36,
+   "C":112.82
+  }
+ },
+ "chance_rate":{
+  "A":0.0,
+  "B":0.0,
+  "C":1.842
+ },
+ "delta_s_tier_a":{
+  "legacy":{
+   "n":143,
+   "median":3.3,
+   "min":2.9,
+   "max":3.9
+  },
+  "plain":{
+   "n":97,
+   "median":0.1,
+   "min":-0.5,
+   "max":0.6
+  }
+ },
+ "by_collection":{
+  "אידיש - אנ\"ש":{
+   "-":1,
+   "C":1,
+   "files":2
+  },
+  "אידיש - היכל מנחם מונסי":{
+   "-":15,
+   "A":143,
+   "B":20,
+   "C":8,
+   "files":186
+  },
+  "אידיש - ישיבה":{
+   "-":30,
+   "A":6,
+   "C":7,
+   "files":43
+  },
+  "אנגלית - אנ\"ש - עיון":{
+   "-":78,
+   "A":23,
+   "B":2,
+   "C":18,
+   "files":121
+  },
+  "אנגלית - אנ''ש - גירסא":{
+   "-":88,
+   "A":23,
+   "C":16,
+   "files":127
+  },
+  "אנגלית - ישיבה":{
+   "-":5,
+   "files":5
+  },
+  "גמרא":{
+   "-":10,
+   "C":2,
+   "files":12
+  },
+  "פרוייקט לקוטי שיחות":{
+   "-":10,
+   "C":1,
+   "files":11
+  },
+  "שונות":{
+   "-":1,
+   "files":1
+  },
+  "תניא - אנגלית":{
+   "-":108,
+   "A":45,
+   "B":1,
+   "C":7,
+   "files":161
+  },
+  "תרס\"ו - נייאק - אידיש":{
+   "-":9,
+   "files":9
+  }
+ },
+ "hm_items_matched_incl_copies":330,
+ "hm_items_unmatched":13,
+ "hm_unmatched_by_group":[
+  {"group":63422,"label":"English Library / Seforim / The Rebbe / Sefer HaMaamorim Melukat / Kislev-Shevat / Podo BeSholom (5726) / Series 1","items":7},
+  {"group":29153,"label":"אידיש / פרשת השבוע","items":1},
+  {"group":32409,"label":"אידיש / ספרים / אדמו\"ר זי\"ע / ספר המאמרים מלוקט / חלקים / חלק ב - כסלו-שבט / ארבעה ראשי שנים הם - תשל'א","items":1},
+  {"group":47766,"label":"אידיש / ענינא דיומא / כסלו / רעיונות / חנוכה","items":1},
+  {"group":47790,"label":"אידיש / ענינא דיומא / תשרי / רעיונות / יום כיפור","items":1},
+  {"group":56077,"label":"English Library / Trending","items":1},
+  {"group":63616,"label":"אידיש / התוועדות חסידים / כסלו / י״ט כסלו / י״ט כסלו ה׳תשפ״ז","items":1}
+ ],
+ "unified":{
+  "speaker_recordings":335,
+  "no_work":118,
+  "no_work_matched":114,
+  "no_section":17,
+  "no_section_matched":17,
+  "transcript_priority_rows":131,
+  "transcript_priority_resolved":128,
+  "transcript_priority_resolved_by_reason":{
+   "near_dup_within+no_work":3,
+   "no_section":14,
+   "no_work":111
+  },
+  "misattributed_matched_rids":[]
+ }
+}

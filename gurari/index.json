@@ -1,0 +1,128 @@
+{
+  "project": "gurari",
+  "subject": "Rabbi Gurari's Chassidus shiurim (Yiddish/English) from a public, frequently updated Google Drive; live-mirrored to R2 as normalized MP3s",
+  "entry_doc": "README.md",
+  "facts": {
+    "drive_root": "https://drive.google.com/drive/folders/1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr",
+    "files": 679,
+    "folders": 108,
+    "source_gb": 16.7,
+    "audio_hours_estimate": 492,
+    "r2": "bucket chassidus, prefix gurari/ (audio/<drive path>.mp3, catalog/{manifest,files,series}.json)",
+    "public_url": "https://chassidus.torahlearningtools.com/gurari/ (sync.json public_base_url; per-file public_url in data/audio/files and R2 catalog/files.json)",
+    "originals": "not in R2; drive_url per catalog row",
+    "sync": "../drive-sync (python3 drive-sync/scripts/sync.py --project gurari)",
+    "stable_key": "drive_id (shard key: key = int(sha1(drive_id)[:10], 16))",
+    "data_format": "large tables are JSONL shards + manifest.json (drive-sync/scripts/tables.py); full CSV exports in gitignored data/export/",
+    "hm_crosswalk": "263/678 audio files = HM items (tier A 240, B 23; 0 false A/B in shifted controls); Gurari = HM author 73 = unified speaker 73"
+  },
+  "files": [
+    {
+      "path": "TODO.md",
+      "about": "owner questions, decisions taken, generated review queue (flags + audio warnings)"
+    },
+    {
+      "path": "docs/catalog.md",
+      "about": "Drive organization, field derivation, taxonomy decisions, anomalies"
+    },
+    {
+      "path": "docs/audio-normalization.md",
+      "about": "source audio problems, output spec (96k mono MP3, -18 LUFS), verification, timing"
+    },
+    {
+      "path": "data/audio/source_probe_sample.json",
+      "about": "full probe of 25 sampled sources (gurari+baras)"
+    },
+    {
+      "path": "data/audio/normalize_sample.json",
+      "about": "normalize() results on the sample"
+    },
+    {
+      "path": "data/audio/header_survey/manifest.json",
+      "about": "header-only survey of all gurari+baras files (878 rows); sharded JSONL",
+      "key": "key = hash_key(drive_id)"
+    },
+    {
+      "path": "scripts/audio_sample_run.py",
+      "about": "produced the sample probe/normalize data"
+    },
+    {
+      "path": "scripts/audio_header_survey.py",
+      "about": "produced data/audio/header_survey/"
+    },
+    {
+      "path": "data/README.md",
+      "about": "shard format and manifest, column definitions for catalog, audio, overrides"
+    },
+    {
+      "path": "data/catalog/files/manifest.json",
+      "about": "one row per Drive file; sharded JSONL (data/catalog/files/ids-*.jsonl); full CSV export in gitignored data/export/files.csv",
+      "key": "key = hash_key(drive_id); join on drive_id"
+    },
+    {
+      "path": "data/catalog/series/manifest.json",
+      "about": "one row per folder that holds files; sharded JSONL",
+      "key": "key = hash_key(folder_drive_id); join on folder_path or folder_drive_id"
+    },
+    {
+      "path": "data/catalog/folders.csv",
+      "about": "every folder",
+      "key": "drive_id"
+    },
+    {
+      "path": "data/audio/files/manifest.json",
+      "about": "per synced file: R2 key, ok, warnings, source/output audio facts; sharded JSONL, written by drive-sync/scripts/sync.py",
+      "key": "key = hash_key(drive_id); join on drive_id"
+    },
+    {
+      "path": "data/audio/sync_log.csv",
+      "about": "one line per sync run"
+    },
+    {
+      "path": "data/overrides.json",
+      "about": "human decisions (set/exclude/ack_flags) re-applied on every build"
+    },
+    {
+      "path": "raw/README.md",
+      "about": "recapture rules for the Drive crawl (drive_tree.json) and size probe (drive_sizes.json): URLs, params, scripts, rate, expected counts as of 2026-12-10, quirks. Captures are not committed"
+    },
+    {
+      "path": "raw/SHA256SUMS",
+      "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-10 captures"
+    },
+    {
+      "path": "sync.json",
+      "about": "drive root id, R2 bucket/prefix, ID3 artist/album format, public_base_url"
+    },
+    {
+      "path": "scripts/build_catalog.py",
+      "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv; also reads data/unified_map.json and data/crosswalk/hm/ (chapters)"
+    },
+    {
+      "path": "data/unified_map.json",
+      "about": "hand-made map of our Hebrew labels (subject|book, series, file name) to unified/ subject ids (sids) and derivation rules, for the u_* catalog columns; documented gaps"
+    },
+    {
+      "path": "docs/hm-crosswalk.md",
+      "about": "Drive <-> chassidus.com (HM author 73) <-> unified crosswalk: method, windows (+3 s 2024-06 HM batch), chance rates, coverage, unified gains"
+    },
+    {
+      "path": "data/crosswalk/hm/manifest.json",
+      "about": "one row per Drive file with a tier A/B HM match (263 rows)",
+      "key": "key = hash_key(drive_id)"
+    },
+    {
+      "path": "data/crosswalk/series/manifest.json",
+      "about": "Drive folder x HM sequence group coverage (108 rows)",
+      "key": "key = hash_key(folder_path|group)"
+    },
+    {
+      "path": "data/crosswalk/summary.json",
+      "about": "crosswalk counts, chance-rate runs, unified gains"
+    },
+    {
+      "path": "scripts/hm_crosswalk.py",
+      "about": "builds data/crosswalk/ (stdlib; --check)"
+    }
+  ]
+}

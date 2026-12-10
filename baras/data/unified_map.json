@@ -1,0 +1,35 @@
+{
+ "about":"Hand-made map from this catalog's Hebrew labels (subject|book, a series name, a file name) to unified/ subject ids. Read by scripts/build_catalog.py via ../drive-sync/scripts/unified_link.py, which documents the entry keys. Every sid here must exist in ../unified/data/subjects or ../unified/data/vocab (the build fails otherwise); piece ids are built, not listed. Our own labels are never renamed.",
+ "labels":{
+  "תניא|לקוטי אמרים":{
+   "sids":["work:tanya/likkutei_amarim"],
+   "perek_section":"sec:tanya/likkutei_amarim"
+  },
+  "תניא|שער היחוד והאמונה":{
+   "sids":["work:tanya/shaar_hayichud"],
+   "perek_section":"sec:tanya/shaar_hayichud",
+   "part_ref_sections":{
+    "chinuch kotton":"sec:tanya/shaar_hayichud:חינוך_קטן"
+   }
+  },
+  "מאמרים|ואתה תצוה":{
+   "sids":["genre:maamar"],
+   "inferred":["u_genre"],
+   "note":"the book is itself a guess from the 'VTZ' file names (ואתה תצוה, maybe 5752): only the genre, no year or piece"
+  },
+  "התוועדות|*":{
+   "sids":["genre:farbrengen"],
+   "cal_from_date":true,
+   "note":"a date in the file name ('14 Kislev') is the farbrengen's day"
+  },
+  "שונות|*":{
+   "note":"talks on faith, life and parenting: no unified work or genre fits; left empty"
+  }
+ },
+ "series":{},
+ "files":{},
+ "gaps":[
+  {"what":"Ve'ateh Tetzaveh year and piece","why":"the maamar is not confirmed (maybe ואתה תצוה תשנ\"ב); genre:maamar only, marked inferred"},
+  {"what":"שונות (10 files)","why":"no unified work or genre for life/parenting talks; topics not emitted"}
+ ]
+}

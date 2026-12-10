@@ -1,0 +1,353 @@
+{
+ "about":"Hand-made map from this catalog's Hebrew labels (subject|book, a series name, a file name) to unified/ subject ids. Read by scripts/build_catalog.py via ../drive-sync/scripts/unified_link.py, which documents the entry keys. Every sid here must exist in ../unified/data/subjects or ../unified/data/vocab (the build fails otherwise); piece ids are built, not listed. Our own labels are never renamed.",
+ "labels":{
+  "תניא|לקוטי אמרים":{
+   "sids":["work:tanya/likkutei_amarim"],
+   "perek_section":"sec:tanya/likkutei_amarim"
+  },
+  "תניא|שער היחוד והאמונה":{
+   "sids":["work:tanya/shaar_hayichud"],
+   "perek_section":"sec:tanya/shaar_hayichud",
+   "part_ref_sections":{
+    "chinuch kotton":"sec:tanya/shaar_hayichud:חינוך_קטן"
+   }
+  },
+  "תניא|אגרת התשובה":{
+   "sids":["work:tanya/igeres_hateshuva"],
+   "perek_section":"sec:tanya/igeres_hateshuva"
+  },
+  "תניא|אגרת הקודש":{
+   "sids":["work:tanya/igeres_hakodesh"],
+   "perek_section":"sec:tanya/igeres_hakodesh"
+  },
+  "לקוטי שיחות|*":{
+   "sids":["work:likkutei_sichos"],
+   "volume_section":"sec:likkutei_sichos",
+   "note":"volume from the book's חלק (gematria); rebbe and genre (sicha) from works.json"
+  },
+  "מאמרים|ארבעה ראשי שנים הם תשל\"א":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|אשה כי תזריע תשכ\"ה":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|אשרי תבחר תשט\"ז":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשי\"א":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשי\"ט":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשכ\"ב":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשכ\"ג":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשכ\"ד":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשכ\"ה":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשכ\"ו":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשל\"ח":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|באתי לגני תשמ\"א":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|בהעלותך תשכ\"ט":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|בחודש השלישי תשכ\"ט":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|ביום עשתי עשר יום תשל\"א":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|בשעה שעלה משה למרום תשכ\"ה":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|גדול יהי' תשכ\"ב":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|הוי' לי בעוזרי תשי\"ז":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|הנה מה טוב תשכ\"ב":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|ואלה המשפטים תשמ\"א":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|ואשה אחת תשמ\"ו":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|ודוד עבדי תשל\"ב":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|והי' עקב תשכ\"ז":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|ונחה עליו תשכ\"ה":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|זה היום תשל\"ח":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|כי ישאלך תשל\"ח":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|כימי צאתך תשל\"ט":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|להבין ענין נרות חנוכה תשכ\"ו":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|להבין ענין פסח שני תשל\"ח":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|מים רבים תשל\"ח":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|מרגלא בפומי' דרבא תש\"מ":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|על כן קראו תשי\"ג":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|פדה בשלום תשכ\"ו":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|פדה בשלום תשל\"ט":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|תנו רבנן תשל\"ח":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|בשעה שעלה תש\"ו":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|ויהי הענן תרע\"ה":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "piece_from":"book"
+  },
+  "מאמרים|המשך פסח תש\"ט":{
+   "sids":["genre:maamar"],
+   "year_from":"book",
+   "note":"a hemshech (several maamarim), so no piece id; the year 5709 gives the Rebbe Rayatz"
+  },
+  "מאמרים|המשך תרס\"ו":{
+   "sids":["work:hemshech_samach_vav"],
+   "year_from":"book",
+   "note":"rebbe (rashab) and genre (maamar) from works.json; a piece id only for series named after one maamar"
+  },
+  "מאמרים|דרך מצותיך":{
+   "sids":["work:derech_mitzvosecha"]
+  },
+  "מאמרים|תורה אור":{
+   "sids":["work:torah_or"]
+  },
+  "מאמרים|לקוטי תורה":{
+   "sids":["work:likkutei_torah"]
+  },
+  "מאמרים|קונטרס ענינה של תורת החסידות":{
+   "sids":["work:kuntresim/inyana_shel_toras_hachassidus"],
+   "note":"parent work:kuntresim gives genre:maamar; rebbe from works.json"
+  },
+  "הדרנים|הדרן על הרמב\"ם תשמ\"ו":{
+   "sids":["work:hadranim"],
+   "year_from":"book",
+   "piece_from":"book",
+   "note":"works.json gives hadranim no genre, so u_genre stays empty"
+  },
+  "מועדים|*":{
+   "note":"per file, below"
+  },
+  "שונות|*":{
+   "note":"Reshimas HaMenorah: probably the Rebbe's (work:reshimos?), not confirmed; left empty"
+  },
+  "גמרא|*":{
+   "note":"unified has no Gemara vocabulary (no work, no genre); left empty"
+  }
+ },
+ "series":{
+  "1. יום טוב של ראש השנה תרס\"ו":{
+   "piece_from":"series"
+  },
+  "1. ד\"ה יום טוב של ראש השנה תרס\"ו":{
+   "piece_from":"series"
+  },
+  "2. ד\"ה זה היום תרס\"ו":{
+   "piece_from":"series"
+  },
+  "3. שובה ישראל תרס\"ו":{
+   "piece_from":"series"
+  },
+  "4. לולב וערבה תרס\"ו":{
+   "piece_from":"series"
+  },
+  "5. ביום השמיני תרס\"ו":{
+   "piece_from":"series"
+  },
+  "6. ויכולו תרס\"ו":{
+   "piece_from":"series"
+  },
+  "7. אלה תולדות נח תרס\"ו":{
+   "piece_from":"series"
+  },
+  "יום טוב":{
+   "piece_text":"יום טוב של ראש השנה",
+   "inferred":["u_piece"],
+   "note":"the Nyack Yiddish folder of המשך תרס\"ו; 'יום טוב' read as its first maamar, יום טוב של ראש השנה"
+  },
+  "דרך מצותיך - מצות אחדות השם":{
+   "sids":["sec:derech_mitzvosecha:אחדות_השם"]
+  },
+  "תורה אור ד\"ה יביאו לבוש מלכות":{
+   "sids":["sec:torah_or:megillas_esther","sec:torah_or:יביאו_לבוש_מלכות","cal:06-14"],
+   "piece_from":"series"
+  },
+  "תורה אור ד''ה פתח אליהו":{
+   "sids":["sec:torah_or:vayera","parsha:vayera"],
+   "piece_from":"series"
+  },
+  "לקוטי תורה ד\"ה מה טובו":{
+   "sids":["sec:likkutei_torah:balak","parsha:balak"],
+   "piece_from":"series"
+  },
+  "לקוטי שיחות חלק יד ברכה - שמחת תורה שיחה ב":{
+   "sids":["parsha:vezos_habracha","cal:01-23"]
+  },
+  "לקוטי שיחות חלק יד שיחה לראש השנה":{
+   "sids":["cal:01-01"]
+  },
+  "לקוטי שיחות חלק ד - ראש השנה ויום הכיפורים":{
+   "sids":["cal:01-01","cal:01-10"]
+  },
+  "חלק יב תזריע ב. אנגלית":{
+   "sids":["parsha:tazria"]
+  },
+  "חלק יג חוקת א. אנגלית":{
+   "sids":["parsha:chukas"]
+  },
+  "חלק יג נשא א. אנגלית":{
+   "sids":["parsha:naso"]
+  },
+  "חלק יד ואתחנן ב. אנגלית":{
+   "sids":["parsha:vaeschanan"]
+  },
+  "שיחה על שער היחוד והאמונה פרקים ד-ה":{
+   "sids":["genre:sicha","rebbe:rebbe"],
+   "note":"a sicha of the Rebbe on Shaar HaYichud ch. 4-5 (HM files it under Likkutei Sichos vol. 21)"
+  }
+ },
+ "files":{
+  "Rosh Hashana":{
+   "sids":["cal:01-01"]
+  },
+  "Aseres Yemei Teshuva":{
+   "sids":["cal:aseres_yemei_teshuva"]
+  },
+  "Lag Baomer":{
+   "sids":["cal:08-18"]
+  },
+  "Purim":{
+   "sids":["cal:06-14"]
+  },
+  "3 Matzos & 4 Cups (5779)":{
+   "sids":["cal:07-15"]
+  },
+  "Pessach B'Mishnas HaChassidus - R' Moshe Gurary (9 Nissan 5782)":{
+   "sids":["cal:07-15"]
+  },
+  "Pessach B'Mishnas HaChassidus - R' Moshe Gurary (11 Nissan 5782)":{
+   "sids":["cal:07-15"]
+  }
+ },
+ "gaps":[
+  {"what":"Gemara (גמרא / Bava Basra, 12 files)","why":"unified has no work, genre or section for Gemara"},
+  {"what":"Teshuva.mp3 (מועדים)","why":"a topic (topic:teshuva exists) but this catalog emits no u_topics column; HM's copy sits under עשרת ימי תשובה (tier B)"},
+  {"what":"Reshimas HaMenorah.mp3 (שונות)","why":"work:reshimos exists, but that this talk is on the Rebbe's reshima is not confirmed"},
+  {"what":"המשך תרס\"ו sections","why":"unified has no sec: ids for the maamarim of the hemshech; they are piece ids"},
+  {"what":"maamar years unified never saw (e.g. year:5675, ויהי הענן תרע\"ה)","why":"year sids exist only for years in otzer/HM; the build lists each one it drops"}
+ ]
+}

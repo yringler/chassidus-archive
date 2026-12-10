@@ -1,0 +1,17 @@
+{
+ "dataset":"series",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":93,
+ "bytes":92096,
+ "fields":[
+  "key","folder_path","folder_drive_id","folder_drive_url","collection","language","language_label","audience","track","venue","subject","book","series","perek","u_rebbe","u_work","u_section","u_parsha","u_cal","u_year",
+  "u_genre","u_piece","file_count","audio_count","total_bytes","numbered_count","part_min","part_max","missing_parts","duplicate_parts","first_modified","last_modified","flags","acked_flags","overridden_fields","override_note"
+ ],
+ "built_by":"scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-8423196787-1096715353305.jsonl","rows":93,"key_min":8423196787,"key_max":1096715353305,"bytes":92096,"sha256":"82803a8bed4e2d04eaf5f04f1cf63528cd15863c003b606fec69e42ed20ca47d"}
+ ]
+}

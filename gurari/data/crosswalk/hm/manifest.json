@@ -1,0 +1,15 @@
+{
+ "dataset":"hm",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":263,
+ "bytes":191492,
+ "fields":["key","drive_id","drive_path","hm_item_id","hm_title","hm_category_id","hm_category_path","hm_author_id","hm_copy_item_ids","unified_rid","unified_series_id","unified_speaker_id","drive_duration_s","drive_duration_source","hm_duration_s","hm_upload_batch","delta_s","tier","method","evidence"],
+ "built_by":"gurari/scripts/hm_crosswalk.py",
+ "shards":[
+  {"file":"ids-297671316-844000739637.jsonl","rows":200,"key_min":297671316,"key_max":844000739637,"bytes":146000,"sha256":"29b030b6c0b9f00d9b643b29965c13129f6c7ac774bc694efc5ff085f8c1d600"},
+  {"file":"ids-848120277672-1097551424099.jsonl","rows":63,"key_min":848120277672,"key_max":1097551424099,"bytes":45492,"sha256":"886d95b651080223d8364f435c26431421e24bb9a92f33e12ce6874e7437f093"}
+ ]
+}

@@ -10,6 +10,10 @@ node_modules/
 
 # Full CSV exports (scripts/export_csv.py); over the 256 KB data cap
 otzer/data/export/
+# Full CSV exports of the Drive projects' sharded tables (written by build_catalog.py / sync.py,
+# or drive-sync/scripts/tables.py export --project P)
+gurari/data/export/
+baras/data/export/
 
 # Fetch captures and checkpoints (never committed); see each project's raw/README.md
 /*/work/

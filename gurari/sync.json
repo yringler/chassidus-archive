@@ -1,0 +1,13 @@
+{
+ "name": "gurari",
+ "drive_root_id": "1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr",
+ "r2_bucket": "chassidus",
+ "r2_prefix": "gurari/",
+ "artist": "Reb Moshe Eliyohu Gourarie",
+ "album_format": [
+  "{series_clean}",
+  "{collection}"
+ ],
+ "unified_speaker_id": 73,
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
+}

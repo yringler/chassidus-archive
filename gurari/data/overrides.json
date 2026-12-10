@@ -1,0 +1,18 @@
+{
+ "folders": {
+  "אידיש - ישיבה/המשך תרס\"ו/1. יום טוב של ראש השנה תרס\"ו": {
+   "exclude": true,
+   "ack_flags": [
+    "likely_same_recording"
+   ],
+   "note": "2026-12-10 owner: keep only the versions made from the Nyack WAVs (תרס\"ו - נייאק - אידיש/יום טוב); these 9 MP3s are lossy copies of them"
+  },
+  "תרס\"ו - נייאק - אידיש/יום טוב": {
+   "ack_flags": [
+    "likely_same_recording"
+   ],
+   "note": "2026-12-10 owner: kept; the 9 MP3s in אידיש - ישיבה/המשך תרס\"ו/1. יום טוב של ראש השנה תרס\"ו are copies of these and are excluded"
+  }
+ },
+ "files": {}
+}
