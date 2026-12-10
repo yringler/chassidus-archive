@@ -1,0 +1,309 @@
+/*
+ * Shared by the three main sites (stack.md: "Shared across the three main sites"):
+ * the language switch, the focus ring, the card for plain HTML, and the player layout.
+ * Everything is in terms of --wa-* tokens, so each site's token file restyles it.
+ */
+@layer tlt {
+  /* Interface language: both chrome string sets are in the page; html[data-ui] picks one. */
+  html:not([data-ui='he']) .ui-he,
+  html[data-ui='he'] .ui-en {
+    display: none !important;
+  }
+
+  body {
+    margin: 0;
+    background: var(--wa-color-surface-default);
+  }
+
+  :focus-visible {
+    outline: var(--wa-focus-ring);
+    outline-offset: var(--wa-focus-ring-offset);
+  }
+
+  bdi,
+  [dir='auto'] {
+    unicode-bidi: isolate;
+  }
+
+  /* Web Awesome 3.16.0's native select puts its caret on the right in RTL too. */
+  select:dir(rtl) {
+    background-position: center left var(--wa-form-control-padding-inline);
+  }
+
+  .tlt-lang {
+    display: inline-flex;
+    gap: var(--wa-space-xs);
+  }
+  .tlt-lang a {
+    font-weight: var(--wa-font-weight-semibold);
+  }
+
+  /* A card in plain HTML (the archive and home load no components). */
+  .tlt-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wa-space-s);
+    padding: var(--wa-space-l);
+    background: var(--wa-color-surface-raised);
+    border: var(--wa-panel-border-width) var(--wa-panel-border-style) var(--wa-color-surface-border);
+    border-radius: var(--wa-panel-border-radius);
+    box-shadow: var(--wa-shadow-s);
+    color: var(--wa-color-text-normal);
+  }
+  .tlt-card > :is(h2, h3) {
+    margin: 0;
+  }
+  .tlt-card > p {
+    margin: 0;
+    color: var(--wa-color-text-quiet);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* <tlt-player>                                                        */
+  /* ------------------------------------------------------------------ */
+  tlt-player {
+    display: block;
+    --tlt-p-dir: right;
+  }
+  tlt-player:dir(rtl) {
+    --tlt-p-dir: left;
+  }
+  .tlt-p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wa-space-2xs) var(--wa-space-xs);
+    padding: var(--wa-space-s) var(--wa-space-m);
+    background: var(--wa-color-surface-raised);
+    color: var(--wa-color-text-normal);
+    border: var(--wa-panel-border-width) var(--wa-panel-border-style) var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-l);
+    box-shadow: var(--wa-shadow-m);
+  }
+  .tlt-p button {
+    position: relative;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    margin: 0;
+    color: var(--wa-color-text-normal);
+    background: transparent;
+    border: 0;
+    border-radius: var(--wa-border-radius-pill);
+    box-shadow: none;
+  }
+  .tlt-p [hidden] {
+    display: none;
+  }
+  .tlt-p button:hover {
+    background: var(--wa-color-neutral-fill-quiet);
+  }
+  .tlt-p svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: currentColor;
+  }
+  .tlt-p .tlt-p-play {
+    width: 3rem;
+    height: 3rem;
+    color: var(--wa-color-brand-on-loud);
+    background: var(--wa-color-brand-fill-loud);
+  }
+  .tlt-p .tlt-p-play:hover {
+    background: color-mix(in oklab, var(--wa-color-brand-fill-loud), var(--wa-color-mix-hover));
+  }
+  .tlt-p .tlt-p-play svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .tlt-p-skip span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-block-start: 0.15rem;
+    font-size: 0.6rem;
+    font-weight: var(--wa-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+  }
+  .tlt-p-skip svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    opacity: 0.55;
+  }
+  .tlt-p-fwd svg,
+  .tlt-p-next svg,
+  .tlt-p-prev:dir(rtl) svg {
+    scale: -1 1;
+  }
+  .tlt-p-next:dir(rtl) svg {
+    scale: 1 1;
+  }
+  .tlt-p-main {
+    flex: 1 1 14rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--wa-space-3xs) var(--wa-space-s);
+    min-width: 0;
+    margin-inline: var(--wa-space-xs);
+  }
+  .tlt-p-title {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    font-weight: var(--wa-font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    unicode-bidi: plaintext;
+    text-align: start;
+  }
+  .tlt-p-title:empty {
+    display: none;
+  }
+  .tlt-p-time {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+    font-variant-numeric: tabular-nums;
+  }
+  .tlt-p .tlt-p-seek {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.25rem;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    --tlt-p-track: linear-gradient(to var(--tlt-p-dir), var(--wa-color-brand-fill-loud) var(--tlt-p-fill, 0%), var(--wa-color-neutral-fill-normal) var(--tlt-p-fill, 0%));
+  }
+  .tlt-p .tlt-p-seek::-webkit-slider-runnable-track {
+    height: 0.375rem;
+    background: var(--tlt-p-track);
+    border-radius: var(--wa-border-radius-pill);
+  }
+  .tlt-p .tlt-p-seek::-moz-range-track {
+    height: 0.375rem;
+    background: var(--tlt-p-track);
+    border-radius: var(--wa-border-radius-pill);
+  }
+  .tlt-p .tlt-p-seek::-moz-range-progress {
+    background: transparent;
+  }
+  .tlt-p .tlt-p-seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: -0.25rem;
+    background: var(--wa-color-brand-fill-loud);
+    border: 2px solid var(--wa-color-surface-raised);
+    border-radius: 50%;
+  }
+  .tlt-p .tlt-p-seek::-moz-range-thumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    background: var(--wa-color-brand-fill-loud);
+    border: 2px solid var(--wa-color-surface-raised);
+    border-radius: 50%;
+  }
+  .tlt-p .tlt-p-speed {
+    flex: none;
+    width: auto;
+    min-width: 4rem;
+    height: 2.25rem;
+    margin-inline-start: auto;
+    direction: ltr;
+    background-position: center right var(--wa-form-control-padding-inline);
+    font-size: var(--wa-font-size-s);
+  }
+  .tlt-p-msg {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+  .tlt-p-msg:empty {
+    display: none;
+  }
+  .tlt-p-msg[data-k='e'] {
+    color: var(--wa-color-danger-on-quiet);
+  }
+  tlt-player[data-state='error'] .tlt-p-play {
+    opacity: 0.5;
+  }
+  .tlt-p-time {
+    direction: ltr;
+  }
+  /* The "More controls" toggle: a checkbox drawn as a chevron, shown on phones only. */
+  .tlt-p .tlt-p-x {
+    display: none;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    border: 0;
+    border-radius: var(--wa-border-radius-pill);
+    appearance: none;
+    /* a down-pointing triangle from two half-squares, in the quiet text colour */
+    --c: var(--wa-color-text-quiet);
+    background:
+      linear-gradient(45deg, transparent 50%, var(--c) 50%) calc(50% - 0.25rem) 50% / 0.5rem 0.5rem no-repeat,
+      linear-gradient(135deg, var(--c) 50%, transparent 50%) calc(50% + 0.25rem) 50% / 0.5rem 0.5rem no-repeat;
+    cursor: pointer;
+    transition: rotate 0.15s;
+  }
+  .tlt-p .tlt-p-x:hover {
+    background-color: var(--wa-color-neutral-fill-quiet);
+  }
+  .tlt-p .tlt-p-x:checked {
+    rotate: 180deg;
+  }
+  /*
+   * Phones: one compact row (play, title over seek and time, the toggle); the skip, part and
+   * speed controls wrap to a second row only while the toggle is on.
+   */
+  @media (max-width: 30rem) {
+    .tlt-p {
+      gap: var(--wa-space-2xs) var(--wa-space-2xs);
+      padding: var(--wa-space-xs) var(--wa-space-s);
+    }
+    .tlt-p .tlt-p-play {
+      order: -2;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+    .tlt-p-main {
+      order: -1;
+      flex: 1 1 0;
+      margin: 0;
+      gap: 0 var(--wa-space-xs);
+    }
+    .tlt-p-title {
+      font-size: var(--wa-font-size-s);
+    }
+    .tlt-p-time {
+      font-size: var(--wa-font-size-xs);
+    }
+    .tlt-p .tlt-p-x {
+      display: block;
+      order: -1;
+    }
+    .tlt-p:not(:has(.tlt-p-x:checked)) > :is(.tlt-p-skip, .tlt-p-prev, .tlt-p-next, .tlt-p-speed) {
+      display: none;
+    }
+    /* Expanded: a line break (the container's ::after is a flex item), then the other controls. */
+    .tlt-p > :is(.tlt-p-skip, .tlt-p-prev, .tlt-p-next, .tlt-p-speed) {
+      order: 1;
+    }
+    .tlt-p-msg {
+      order: 2;
+    }
+    .tlt-p:has(.tlt-p-x:checked)::after {
+      content: '';
+      flex-basis: 100%;
+    }
+    .tlt-p .tlt-p-speed {
+      margin-inline-start: auto;
+    }
+  }
+}

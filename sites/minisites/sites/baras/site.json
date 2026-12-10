@@ -1,0 +1,42 @@
+{
+  "slug": "baras",
+  "name": {"he": "הרב בראס", "en": "Rabbi Baras"},
+  "tagline": {
+    "he": "השיעורים שלו כפי שהוקלטו: תניא פרק אחר פרק, ואתה תצוה, ושיחות",
+    "en": "His classes as they were recorded: Tanya chapter by chapter, Ve'ateh Tetzaveh, and talks"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "ltr",
+  "wa": {"theme": "awesome", "palette": "bright", "brand": "orange", "scheme": "light"},
+  "brand_key": "#e85d04",
+  "fonts": ["rubik", "space-mono"],
+  "select": {"sources": ["baras"], "include_copies": true, "src": "baras"},
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "לקוטי אמרים פרקים יח–ל, ושער היחוד והאמונה", "en": "Likkutei Amarim chapters 18–30, and Shaar HaYichud"}, "where": {"has": ["work", "work:tanya"]}},
+        {"href": "/veateh-tetzaveh/", "label": {"he": "ואתה תצוה", "en": "Ve'ateh Tetzaveh"}, "sub": {"he": "סדרה ארוכה על המאמר, לפי הסדר", "en": "A long series on the maamar, in order"}, "where": {"eq": ["series_id", "b-2x65z2pu"]}},
+        {"href": "/talks/", "label": {"he": "שיחות", "en": "Talks"}, "sub": {"he": "אמונה ומסירות נפש, התוועדויות, ועוד", "en": "Emunah and mesiras nefesh, farbrengens, and more"}, "where": {"in": ["series_id", ["b-5vcbyqnj", "b-62h1ro7u", "b-3uwv9ihw"]]}}
+      ],
+      "feed": {"title": {"he": "שיעורי הרב בראס", "en": "Rabbi Baras: classes"}, "description": "Rabbi Baras's recorded classes: Tanya chapter by chapter, a series on the maamar Ve'ateh Tetzaveh, and talks."}
+    }},
+    {"path": "/tanya/", "module": "site:chapters", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"}, "params": {
+      "book": "לקוטי אמרים",
+      "intro": {"he": "שיעורים חיים, כפי שהוקלטו ברשמקול", "en": "Live classes, as they were recorded on a dictaphone"},
+      "more": [{"href": "/tanya/shaar-hayichud/", "label": {"he": "שער היחוד והאמונה", "en": "Shaar HaYichud VehaEmunah"}, "book": "שער היחוד והאמונה"}]
+    }},
+    {"path": "/tanya/:n/", "module": "site:log", "params": {"book": "לקוטי אמרים", "tanya": "/tanya/likkutei-amarim/"}},
+    {"path": "/tanya/shaar-hayichud/", "module": "site:log", "title": {"he": "שער היחוד והאמונה", "en": "Shaar HaYichud VehaEmunah"}, "params": {"book": "שער היחוד והאמונה", "tanya": "/tanya/shaar-hayichud/"}},
+    {"path": "/veateh-tetzaveh/", "module": "site:series", "title": {"he": "ואתה תצוה", "en": "Ve'ateh Tetzaveh"}, "nav": {"he": "ואתה תצוה", "en": "Ve'ateh Tetzaveh"}, "params": {"series": "b-2x65z2pu", "page_size": 75}},
+    {"path": "/talks/", "module": "site:talks", "title": {"he": "שיחות", "en": "Talks"}, "nav": {"he": "שיחות", "en": "Talks"}, "params": {
+      "groups": [
+        {"collection": "אמונה ומס'נ", "label": {"he": "אמונה ומסירות נפש", "en": "Emunah and mesiras nefesh"}},
+        {"collection": "Farbrengens secretly recorded by bochurim", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "\"Farbrengens secretly recorded by bochurim\": הוקלטו על ידי תלמידיו", "en": "\"Farbrengens secretly recorded by bochurim\": recorded by his students"}},
+        {"collection": null, "label": {"he": "עוד שיחות", "en": "More talks"}}
+      ]
+    }},
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

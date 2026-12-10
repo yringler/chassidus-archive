@@ -1,0 +1,5 @@
+dist/
+demo/shots/
+test-results/
+playwright-report/
+.tsbuild/

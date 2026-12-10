@@ -1,0 +1,83 @@
+/* geula: dawn (docs/minisites/geula.md). A pale sky that warms to gold toward the top, deep blue
+   text, thin large headings; one gold horizon line as the only ornament. Key #1673ad (the spec's
+   #1e88c8 can't carry text at 4.5:1; REQUESTS.md). */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Bellefair", serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.06;
+  --wa-font-weight-heading: 400;
+  --wa-border-radius-scale: 1.5;
+  --wa-space-scale: 1.2;
+  --ms-brand-key: #1673ad;
+  --ms-gold: #f2b134;
+  --ms-gold-ink: #8a5a00;
+  --ms-sky: linear-gradient(to top, #eaf4fb 0%, #fdf3dc 70%, #fbe3b0 100%);
+  --ms-column: 58rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f3f9fd; --wa-color-surface-raised: rgb(255 255 255 / 0.85);
+  --wa-color-surface-lowered: #e2eff8; --wa-color-surface-border: #cfe2ef;
+  --wa-color-text-normal: #12324a; --wa-color-text-quiet: #56758c; --wa-color-text-link: #14679a;
+  --wa-shadow-m: 0 10px 30px rgb(30 136 200 / 0.10);
+}
+.wa-dark, .wa-invert {                      /* before dawn */
+  --wa-color-surface-default: #0b1826; --wa-color-surface-raised: #122436;
+  --wa-color-surface-lowered: #07101a; --wa-color-surface-border: #1f3a52;
+  --wa-color-text-normal: #e6f1f9; --wa-color-text-quiet: #8fabc0; --wa-color-text-link: #f2b134;
+  --wa-shadow-m: 0 10px 30px rgb(0 0 0 / 0.35);
+  --ms-gold-ink: #f2b134;
+  --ms-sky: linear-gradient(to top, #0b1826 0%, #1a2a44 70%, #4a3a3a 100%);
+}
+body { background: var(--ms-sky) fixed; }
+.horizon { block-size: 1px; background: var(--ms-gold); margin-block: var(--wa-space-m); }
+.ms-header, .ms-footer { background: transparent; }
+.ms-header { border-block-end: 1px solid color-mix(in srgb, var(--ms-gold) 50%, transparent); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); letter-spacing: 0.02em; }
+main h1, main h2 { font-weight: 400; letter-spacing: 0.01em; }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); }
+:root[dir="rtl"] .arr { display: inline-block; transform: scaleX(-1); }
+.page-intro, .band-sub { color: var(--wa-color-text-quiet); max-inline-size: 42rem; }
+
+/* Home: tall and airy, one item in the centre. */
+.dawn-hero { text-align: center; padding-block: var(--wa-space-3xl) var(--wa-space-s); }
+.dawn-hero h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1.05; }
+.dawn-hero .ms-tagline { font-size: var(--wa-font-size-l); color: var(--wa-color-text-quiet); }
+.daily-box { max-inline-size: 40rem; margin: var(--wa-space-xl) auto; padding: var(--wa-space-l); border-radius: var(--wa-border-radius-l); background: var(--wa-color-surface-raised); box-shadow: var(--wa-shadow-m); backdrop-filter: blur(6px); text-align: center; }
+.daily-box .ms-pagehead h1 { font-size: var(--wa-font-size-2xl); }
+.daily-box .ms-list { text-align: start; }
+.daily-box .horizon { display: none; }
+.daily-fallback { margin: 0; }
+.depths ul { list-style: none; padding: 0; margin: var(--wa-space-l) auto; display: grid; grid-template-columns: 1fr 1fr; gap: var(--wa-space-m); max-inline-size: 40rem; }
+.depths li { margin: 0; }
+.depth { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--wa-space-2xs); padding: var(--wa-space-m); border-radius: 999px; border: 1px solid var(--ms-gold); background: var(--wa-color-surface-raised); text-decoration: none; color: var(--wa-color-text-normal); }
+.depth:hover, .depth:focus-visible { background: color-mix(in srgb, var(--ms-gold) 18%, var(--wa-color-surface-raised)); }
+.depth .ms-door-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); }
+.depth .ms-door-sub, .depth .ms-door-n { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.band, .side { margin-block: var(--wa-space-xl); padding: var(--wa-space-m) var(--wa-space-l); border-radius: var(--wa-border-radius-l); background: var(--wa-color-surface-raised); box-shadow: var(--wa-shadow-m); }
+.band h2 { margin-block: 0; font-size: var(--wa-font-size-2xl); }
+.band h2 a { text-decoration: none; color: var(--wa-color-text-normal); }
+.band-sub, .band-n { margin-block: var(--wa-space-2xs); }
+.band-more { margin-block-end: 0; text-align: end; }
+.side h2 { margin-block-start: 0; }
+.ms-door { background: var(--wa-color-surface-raised); border-radius: var(--wa-border-radius-l); border-block-start: 2px solid var(--ms-gold); }
+
+/* Daily piece and seasonal banner. */
+.daily-len { color: var(--wa-color-text-quiet); }
+.daily-note { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.season { margin-block: var(--wa-space-s); padding: var(--wa-space-s) var(--wa-space-m); border-radius: var(--wa-border-radius-m); background: color-mix(in srgb, var(--ms-gold) 20%, var(--wa-color-surface-raised)); }
+.season p { margin: 0 0 var(--wa-space-2xs); }
+.season ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-m); justify-content: center; }
+.season li, .mm-list > li { margin: 0; }
+
+/* Maamarim list. */
+.mm-list { list-style: none; padding: 0; display: grid; gap: var(--wa-space-s); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.mm { display: flex; flex-direction: column; gap: var(--wa-space-3xs, 0.15em); padding: var(--wa-space-s) var(--wa-space-m); border-radius: var(--wa-border-radius-l); background: var(--wa-color-surface-raised); border-block-start: 2px solid var(--ms-gold); }
+.mm-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); }
+.mm-year, .mm-owner, .mm-meta { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.mm-out { font-size: var(--wa-font-size-s); margin-block-start: auto; }
+.more-in { margin-block: var(--wa-space-l); }
+
+.ms-group, .ms-listwrap { background: transparent; }
+.ms-row.is-current { background: color-mix(in srgb, var(--ms-gold) 18%, transparent); }
+ms-player::part(play) { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
+.ms-door-t, .depth .ms-door-t, .ms-person-n, .ms-group > summary { font-weight: 400; }

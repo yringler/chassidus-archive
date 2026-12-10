@@ -1,0 +1,41 @@
+{
+ "site": "niggunim",
+ "note": "Links leaving /niggunim/ (sibling mini-sites, the collection index, the archive), collected from a build on real data by MS8. Every recording row also has a Details link to the archive's /r/<id> page; those are counted under archive_rows. Source-site links (chassidus-content.com) are left out.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/niggunim/",
+    "/niggunim/404.html",
+    "/niggunim/kind/tzemach-tzedek/"
+   ],
+   "pages": 272
+  },
+  {
+   "href": "/farbrengen/",
+   "from": [
+    "/niggunim/about/",
+    "/niggunim/kind/farbrengen/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/",
+   "from": [
+    "/niggunim/about/",
+    "/niggunim/rebbe/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/niggunim/",
+    "/niggunim/404.html",
+    "/niggunim/kind/tzemach-tzedek/"
+   ],
+   "pages": 137
+  }
+ ],
+ "archive_rows": 3230
+}

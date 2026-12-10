@@ -1,0 +1,237 @@
+# Static archive site (`archive`)
+
+The conservative site: prerendered HTML for every recording and every entity, readable and navigable with JavaScript off. JavaScript is added only for the audio player, search, list filters and keeping audio alive across page changes.
+
+Markers: **[V]** measured on the committed data (2026-12-10; the commands are in [data-layer.md](data-layer.md#measurements)), **[E]** estimate or judgement, **[G]** guess to check. Paths are relative to `sites/` unless they start with `../`. "HM" is chassidus.com (Heichal Menachem), "otzer" is otzerhachassidus.com.
+
+## What the data allows
+
+- **[V]** 35,149 unified recordings (`../unified/data/recordings/`), plus 669 gurari and 199 baras files that are in R2 (`../gurari/data/audio/files/`, `../baras/data/audio/files/`, `status` = `uploaded`): **36,017 recordings** on the site.
+- **[V]** Titles are Hebrew-script for 28,551 unified recordings (81.2%), Latin for 6,575 (18.7%), mixed for 8, and 15 have no letters. One title is empty. The median title is 23 characters, the longest 118. So a title fits on one line on a desktop and wraps at most twice on a phone.
+- **[V]** Durations: median 28.6 min; 5% are under 3.6 min, 5% over 68 min; the longest is 4.2 h; 2 have none. Buckets: under 5 min 2,646, 5–15 min 5,792, 15–30 min 10,816, 30–60 min 12,206, 60–90 min 3,353, over 90 min 334.
+- **[V]** Facet coverage of the 35,149: genre 23,461, work 20,606, rebbe 17,277, calendar 16,538, year 14,838, section 14,088, a piece (named maamar or sicha) 10,598, parsha 4,450, topics 3,629, persons 975. 608 recordings have no facet at all, and 2,446 have no speaker. Pages must look right with any of these missing.
+- **[V]** `year` is the year of the text being taught (5547–5787), not the year the class was given. No recording date exists for either site: otzer's `date` is the upload date and HM's `Last-Modified` is a migration date (`../unified/docs/findings.md`). Nothing on the site may present `year` as "recorded in".
+- **[V]** Speakers are very uneven: 208, of which 8 have at least 1,000 recordings, 39 at least 100, and 107 five or fewer. The Rebbe (5,958) and Reb Yoel Kahn (5,887) are a third of the archive.
+- **[V]** 3,297 recordings are non-canonical members of a duplicate cluster (`../unified/data/clusters/`), so the archive holds 31,852 distinct unified recordings.
+
+## Audio: what can be played
+
+| Source | Recordings | Where the audio is | Playable in a browser `<audio>` |
+|---|---|---|---|
+| HM | 26,178 | `https://media.heichalapp.com/{file_path}{file_name}.mp3`, public R2, Range supported, 64 kbps mono (`../chassidus/docs/media/audio.md`) | **[V]** 26,077 answer 200, 101 answer 404 (`../chassidus/data/hosting/media_head/`) |
+| otzer | 8,971 | Linode Object Storage, `url` in `../otzer/data/catalog/media/` (8,970; 1 on the web server) | **[V]** public, Range supported (`../otzer/docs/hosting.md`). 8,905 `audio/mpeg`, 66 WAV. 2,674 are 32 kbps |
+| gurari | 669 | `public_url` on `chassidus.torahlearningtools.com` (the owner's R2), 96 kbps mono, −18 LUFS | **[V]** all uploaded, 487.1 h |
+| baras | 199 | same | **[V]** all uploaded, 103.2 h |
+
+- **[V]** Only the 868 teacher-archive files are on storage the owner controls. For the other 35,149 the site can only **hotlink** the original hosts.
+- **[V]** HM's download agreement says private use only and no republishing, and 6,748 HM items are marked `is_allow_download: false`. otzer shows no licence, and 1,375 of its classes credit a third party (`../otzer/docs/migration-notes.md`). **Whether the site may play this audio at all is the owner's decision** (see [stack.md](stack.md#owner-decisions)). otzer pays for Linode egress, so hotlinking costs them money **[E]**.
+- The design therefore puts playback behind one switch per source, `config/audio-policy.json` ([data-layer.md](data-layer.md#audio-policy)): `play` (embed the player), `link` (no player; a button to the source site) or `hide`. The pages below describe `play`. With `link`, the player block becomes "Listen on chassidus-content.com" (`https://chassidus-content.com/{lang}/player/{hm_item_id}`, `../chassidus/docs/api/web-routes.md`). otzer has no per-class URL **[V]** (`../otzer/docs/site-structure.md`), so `link` for otzer can only point to its `/play/` page filtered by speaker.
+- A recording's **play source** is chosen at build time, in this order: an R2 copy (240 HM items are the same recording as a gurari file at tier A, `../gurari/data/crosswalk/hm/`), then HM, then otzer. Within a tier-A cluster, a member whose own file is a 404 borrows a sibling's URL. No download button is shown for hotlinked audio; R2 audio gets one.
+- `<audio>` plays cross-origin files without CORS. Anything that reads samples (waveforms, Web Audio) would need CORS headers the hosts do not send, so the design has none.
+
+## Information architecture
+
+Six ways in, all visible in the global navigation, plus search:
+
+```
+Home
+├── Speakers            208 + Rabbi Baras
+├── Seforim             rebbe → work → part → section → piece (maamar / sicha)
+├── Calendar            parsha (54) · month → day (386 days) · named days (15)
+├── Topics              topics (155) · tags (515) · people (76) · genres (10) · years (141)
+├── Series              628 series · 111 teacher-archive folders
+├── Sources             the two original trees, as their sites arrange them
+└── Search
+```
+
+Every recording page links up to each of these, and every list links down to recordings, so any recording is at most three clicks from the home page.
+
+## URL scheme
+
+URLs are ASCII, lower case, with no trailing slash and no query strings for content. Every id is one the data already defines (`../unified/data/README.md#ids`), so URLs survive a rebuild.
+
+| Page type | URL | Count |
+|---|---|---|
+| Home | `/` | 1 |
+| Recording | `/r/<id>` | **[V]** 36,017. `<id>` is the unified `rid` (`/r/5411`, `/r/1004280`); a teacher-archive file is `g-<k>` or `b-<k>`, `k` = its shard `key` in base 36 |
+| Class (a multi-part unit) | `/c/<uid>` | **[V]** 5,976: 1,372 otzer classes with more than one part and 4,604 HM leaf categories with at least 2 items |
+| Speaker index, speaker | `/speakers`, `/speakers/<speaker_id>-<slug>` | **[V]** 209 + 146 further list pages |
+| Seforim index | `/seforim` | 1 |
+| Rebbe | `/seforim/<rebbe>` (`/seforim/rashab`) | **[V]** 7 with recordings |
+| Work, part of a work | `/seforim/w/<work path>` (`/seforim/w/tanya/likkutei_amarim`) | **[V]** 57 |
+| Section | `/seforim/s/<slug>` | **[V]** 1,470 |
+| Piece | `/seforim/p/<slug>` | **[V]** 2,349 |
+| Parsha index, chumash, parsha | `/parsha`, `/parsha/<chumash>`, `/parsha/<chumash>/<parsha>` | **[V]** 1 + 5 + 54 |
+| Calendar index, month, day, named day | `/calendar`, `/calendar/<month>`, `/calendar/<month>/<day>`, `/calendar/<name>` | **[V]** 1 + 13 + 386 + 15 |
+| Year index, year | `/years`, `/years/<year>` | **[V]** 1 + 141 |
+| Topic index, topic, tag | `/topics`, `/topics/<slug>`, `/topics/t/<slug>` | **[V]** 1 + 155 + 515 |
+| People index, person | `/people`, `/people/<slug>` | **[V]** 1 + 76 |
+| Genre | `/genres/<slug>` | **[V]** 10 |
+| Language | `/languages/<yi\|he\|en>` | 3 |
+| Series index, series | `/series`, `/series/<ser_id>` | **[V]** 628 + 10 further list pages |
+| Teacher archive, folder | `/teachers/<gurari\|baras>`, `/teachers/<name>/<k>` | **[V]** 2 + 111 (93 + 18) |
+| Source trees | `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` | **[V]** 2,450 HM categories that have children; **[V]** 570 otzer terms (`../otzer/data/taxonomy/terms.json`) |
+| Search | `/search` | 1 |
+| About, data, credits, 404 | `/about`, `/about/data`, `/about/credits`, `/404` | 4 |
+| Further pages of subject lists | `…/page/<n>` | **[V]** 509 at 200 rows a page |
+
+**Slug rule.** A subject's slug is the part of its `sid` after the facet prefix when that is ASCII (`work:tanya/likkutei_amarim`, `cal:09-19`, `topic:teshuva`), with `:` turned into `/`. **[V]** 4,016 sids contain Hebrew (2,350 pieces, 1,148 sections, 515 tags, 3 works); their slug is `k` + the subject's integer `key` in base 36 (8 characters). The Hebrew label is on the page and in the `<title>`, so nothing is lost but the pretty URL. Speaker slugs come from `name_en`; the 16 speakers with no `name_en` **[V]** get the id alone. The slug after the id is decoration: the build emits only the canonical form.
+
+**Page budget.** **[V/E]** About 51,900 HTML files (the table's sum). That is over the Workers Free limit of 20,000 files per Worker version and inside the Workers Paid limit of 100,000; see [stack.md](stack.md#file-count) for the choice.
+
+## Page types
+
+Field names are those of `dist/data/v1` ([data-layer.md](data-layer.md)); the source file is given where it is not `../unified/data/recordings/`.
+
+### Every page
+
+- `<html lang="en" dir="ltr">` by default, switchable (see [Hebrew and RTL](#hebrew-and-rtl)).
+- Header: site name, the six sections, a search box (a plain `<form action="/search">`), the language switch.
+- Breadcrumbs under the header, as `<nav aria-label="Breadcrumb">` plus `BreadcrumbList` JSON-LD.
+- Footer: about, data, credits, a link to the interactive site's matching view, and the build's data date.
+- One stylesheet, inlined critical part under 6 KB. No web font blocks rendering.
+
+### Home `/`
+
+- The six entry points as plain link lists with counts (speakers 209, works 57, and so on, from `manifest.json` `counts`).
+- "This week" and "Today": the current parsha and Hebrew date link to `/parsha/…` and `/calendar/…`. Without JavaScript the block shows the two index links; a 1 KB script reads `calendar/luach.json` and fills in today's.
+- Largest speakers (top 12 by recordings) and largest works (top 12), from `speakers.json` and `subjects.json`.
+
+### Recording `/r/<id>`
+
+The page for one audio file. It is the canonical URL every other site links to.
+
+| Block | Fields |
+|---|---|
+| Title | `title` in its own script and direction; `part_no` as "Part 9" when set (19,074 have one **[V]**) |
+| Speaker | `speaker_id` → name (he and en), link to the speaker. "Speaker not listed" for the 2,446 with none **[V]** |
+| Player | the play source chosen above; `duration_s`; the source label (HM, otzer, R2) |
+| Facts | language (`lang`, labelled "listed as" because it is the site's label, not the spoken language; `spoken_lang` replaces it when set), duration, source site with a link out (HM: the player deep link) |
+| What it teaches | chips linking to each `rebbe`, `work`, `section`, `piece_sid`, `parsha`, `cal` (with `cal_role`: "for 19 Kislev" when `occasion`, "said on 19 Kislev" when `delivered`), `year` ("text of 5729"), `genre`, `topics`, `persons` |
+| Class | when the recording is one part of a class: the other parts in order, the current one marked, previous and next links. otzer: `otzer_shiur_id` → `part_ids` (`../otzer/data/catalog/shiurim/`); HM: the item's categories and `category_positions` (`../chassidus/data/catalog/items/`). The class's PDF when otzer has one (2,262 classes **[V]**), and its `courtesy` credit |
+| Series | `series_id` → series label, position, previous and next, link to the series (11,522 recordings **[V]**) |
+| Same recording | other members of `cluster_id`, by kind: "also on otzer", "listed twice on HM". Tier A only. A non-canonical member carries `<link rel="canonical">` to `canonical_rid`'s page |
+| More on this piece | up to 10 other recordings of the same `piece_sid` by other speakers, then a link to the piece page (385 pieces have two or more speakers **[V]**) |
+| Where it sits on the source | the HM category path(s) (`hm_category_ids` → `sources/hm-categories.json`) or the otzer terms, each linking into `/sources/…` |
+| Notes | a plain sentence per public flag: `otzer_no_speaker`, `lang_conflict`, speaker conflicts (104 flags **[V]**). `from_title:*` is not shown |
+| Transcript | an empty `<section id="transcript">` that is not rendered until `transcripts/` has a row for the id (see [Room for transcripts](#room-for-transcripts)) |
+
+JSON-LD: `AudioObject` with `name`, `duration`, `inLanguage`, `creator`, and `contentUrl` only for R2 audio.
+
+### Class `/c/<uid>`
+
+A multi-part class as one playlist: the title (otzer `display_title`, or the HM category title), speaker, total duration, the parts as an ordered list (each a link to its `/r/<id>` with duration and a play button), "Play all" (queues the parts), the PDF and courtesy line for otzer, the shared facets, and the class it matches on the other site when `../unified/data/class_matches/` has a tier-A row (356 **[V]**). One-part classes have no class page; their recording page is the class.
+
+### Speaker `/speakers/<id>-<slug>`
+
+- Name in both languages, counts (recordings, hours, distinct after duplicates), which sources (`otzer_classes`, `hm_items` from `../unified/data/speakers/`).
+- "What he teaches": the speaker's recordings counted by rebbe, work and genre, as three short link lists (each link is the list below, filtered).
+- Series by this speaker (`series.json` where `speaker_id` matches).
+- All recordings, 200 a page, grouped by work then section, in part order. Canonical recordings only; a row whose recording has copies shows "2 copies".
+- For the 4 non-person speakers ("The Rebbe" as a voice, Maros Kodesh, Various, Sicha Yomi, `is_person` false **[V]**) the heading says what the entry is.
+
+### Seforim
+
+- `/seforim`: the seven rebbes with recordings in order, each with its works (from `../unified/data/vocab/works.json` `rebbe` and `parent`), then works with no rebbe (Rambam and others). Counts beside each.
+- Work page: its parts (Tanya has four and a daily cycle), its sections as a numbered grid for numbered works (Tanya chapter 1–53 as a table of links with recording counts) or a list for named sections, its pieces, the speakers who teach it (by count), its series, then all recordings 200 a page. **[V]** 11 works have more than 500 recordings and 5 more than 2,000, so the grid and the "by speaker" list come before the long list.
+- Section page: the section's recordings grouped by speaker, and previous / next section (chapter 26 ← 27 → 28).
+- Piece page: label (`label_he`), its rebbe and year, and every recording of it grouped by speaker. This is the page that shows "this maamar, taught by five people".
+
+### Calendar and parsha
+
+- `/calendar`: thirteen months as a grid of days; a day with recordings is a link with its count (**[V]** 386 days, median 13 recordings, minimum 3). Named days (Shabbos Shuva and the like, 15) below.
+- Day page: recordings split by `cal_role` into "About this day" (`occasion`, 19,189 tags **[V]**) and "Said on this day" (`delivered`, 9,691 **[V]**), each grouped by year where a year is known.
+- `/parsha`: five columns, one per chumash; a parsha page groups by work (Torah Or / Likkutei Torah first), then speaker. **[V]** every one of the 54 parshiyos has recordings; the largest is Tzav with 193.
+
+### Topics, people, genres, years, languages
+
+One list template: label in both languages, aliases (`subjects.json` `aliases`), parent and children, recordings grouped by speaker, 200 a page. The year index is a strip by decade (**[V]** from 1 recording in the 5540s to 3,064 in the 5740s) coloured by rebbe.
+
+### Series
+
+- `/series`: a table: label, speaker, work, recordings, hours; sortable by a 1 KB script, pre-sorted by work. **[V]** 628 series, 296 with at least 5 recordings, median 4.
+- Series page: the recordings in order (`part_no`, then id), "Play from the start", the linked series on the other site (`../unified/data/series_links/`, tier A shown as "the same series", tier B as "may be the same").
+- HM series labels are category paths (`אידיש / ספרים / … / Series #1`); the page shows the last two segments as the title and the rest as breadcrumbs. otzer series labels are synthetic (`work:torah_or | אידיש | 22 classes`) **[V]** and are replaced by "<work> — <speaker> (<language>)" built from the row's columns.
+
+### Teacher archives
+
+`/teachers/gurari` and `/teachers/baras`: the collections and folders as the teachers arranged them (`../gurari/data/catalog/series/`, `../baras/data/catalog/series/`), with part ranges and gaps (`missing_parts`). Their files are ordinary recording pages and also appear under the unified subjects through their `u_*` columns (**[V]** gurari: 658 of 679 files carry a rebbe, 444 a work; baras: 139 of 199 carry both).
+
+### Sources
+
+The HM category tree and the otzer term tree, for people who know the original sites. A node page lists its children; a leaf with items links to its `/c/<uid>` or `/r/<id>`. **[V]** No HM node has more than 84 children, so no node needs paging.
+
+### About
+
+`/about/data` states the counts, what "the same recording" means, that `year` is the year of the text, and what is unknown; `/about/credits` names both source sites and the teachers. The review queue, overrides and transcript priority are maintainers' data and get no pages (owner decision, [stack.md](stack.md#owner-decisions)).
+
+## Navigation and cross-links
+
+- **Global nav**: Speakers, Seforim, Calendar, Topics, Series, Sources, Search. On a phone it is a `<details>` menu, so it works without JavaScript.
+- **Breadcrumbs** follow the subject tree, not the URL: `Seforim › The Alter Rebbe › Tanya › Likkutei Amarim › Chapter 27` (`parent_sid` chain in `subjects.json`).
+- **Cross-links** by entity:
+
+| From | To |
+|---|---|
+| Recording | speaker, every facet, class, series, cluster siblings, same piece by others, source path |
+| Speaker | his works, series, genres |
+| Work / section / piece | rebbe, parent, children, speakers, series |
+| Parsha | chumash, neighbours, the Torah Or / Likkutei Torah sections for it |
+| Day | month, the days before and after that have recordings, named days on that date |
+| Series | speaker, work, the matched series on the other site |
+| Every list page | "Explore this in the interactive site" (the same filter there) |
+
+## Search
+
+- The header box is a form that goes to `/search?q=…`. The search page needs JavaScript; without it the page shows the six browse entry points.
+- The page loads two files once and keeps them in the HTTP cache: `search/entities.json` (speakers, subjects, series; about 130 KB compressed **[E]**) and `recordings/index.json` (every recording's title, speaker, duration, language and facets; **[V]** 3.3 MB, 471 KB gzip in a prototype). Entities load first and answer immediately; recordings follow.
+- Matching is a linear scan over normalized titles in a Web Worker. **[V]** A substring scan of all 35,149 titles takes 2 ms in CPython, so no inverted index is needed for metadata.
+- Normalization (one function, shared by the index builder and the query box, [data-layer.md](data-layer.md#search)): strip nikud and cantillation, drop geresh and gershayim in all their forms, fold final letters, lower-case Latin, hyphen and maqaf to space. Query words are ANDed; a word matches at a word start before it matches inside a word.
+- Results: entities first (a speaker or sefer is usually what was meant), then recordings, with the same facet filters as list pages. An English query finds Hebrew-titled recordings through the entity it names ("Tanya 27" → the section → its recordings), because subjects carry English labels (**[V]** all works but 3, all parshiyos, calendar days, topics but 5 and people; pieces and tags are Hebrew only).
+
+## Audio player
+
+One custom element, `<tlt-player>`, from `packages/ui` (plain DOM, no framework, 4 KB compressed budget), shared with the other sites.
+
+- Without JavaScript a recording page shows `<audio controls preload="none">` with the play source.
+- With it: play/pause, back 15 s, forward 30 s, speed 0.75–2×, a seek bar, elapsed and total time, previous and next part. Media Session metadata so lock-screen controls work.
+- Position is saved per recording in `localStorage` every 5 s and restored; `/r/<id>?t=754` starts at that second (this is how the interactive site hands over).
+- At the end of a part it advances to the next part of the class, then the next recording of the series, and says so before it does.
+- **Audio survives navigation.** While something is playing, a 3 KB script intercepts same-site link clicks, fetches the page and swaps `<main>`, the breadcrumbs and the `<title>` (History API), leaving the player bar at the bottom. When nothing is playing, links are ordinary page loads.
+- Errors: a 404 or a stalled load shows "This file is not available from <source>" and offers the other copy when the cluster has one.
+
+## Hebrew and RTL
+
+- Every Hebrew or Yiddish string is wrapped with `lang` (`he` or `yi`) and `dir="rtl"`; mixed lists use `dir="auto"` per row and `<bdi>` for inline names, so a Hebrew title beside an English speaker name never reorders its punctuation.
+- Layout uses CSS logical properties only (`margin-inline-start`, `text-align: start`), so the whole page mirrors when `dir` flips.
+- **Interface language.** Each page carries its chrome strings (about 40) in English and Hebrew; `html[data-ui="he"]` shows the Hebrew set and sets `dir="rtl"`. A 300-byte inline script in `<head>` applies the stored choice before first paint. One page set serves both, so the file count does not double. The default for a first visit is English chrome with Hebrew labels beside the English ones; whether Hebrew should be the default is an owner decision.
+- Entity names show both languages where both exist (`ר' יואל כהן · Reb Yoel Kahn`). Sorting: Hebrew labels by Hebrew alphabet order after normalization, English by `name_en`; indexes offer both orders as two pre-rendered lists on the same page.
+- Hebrew numerals for chapters and years come from the data's labels (`label_he`), not from a converter in the page.
+- Fonts: the system stack first (`"Segoe UI"`, `"Arial Hebrew"`, `"Noto Sans Hebrew"`), and one self-hosted Hebrew serif for headings, `font-display: swap` ([stack.md](stack.md#identities)).
+
+## JavaScript on the page
+
+| Script | When it loads | Budget (compressed) | Why |
+|---|---|---|---|
+| Language switch | inline, every page | 0.3 KB | no flash of the wrong direction |
+| `player.js` (`<tlt-player>`) | recording, class and series pages | 4 KB | the player |
+| `nav.js` | after the first play | 3 KB | audio across pages |
+| `filter.js` | list pages over 50 rows | 3 KB | filter the rendered rows by speaker, language, duration; text filter |
+| `search.js` + worker | `/search`, or first focus of the header box | 6 KB + the index | search |
+| `today.js` | home | 1 KB | today's date and parsha |
+| Web Awesome components | only inside the search page and the mobile filter drawer, loaded on demand | **[V]** about 41 KB for the first component, see [stack.md](stack.md#web-awesome) | dialog, drawer, select |
+
+A page with no interaction runs 0.3 KB of script.
+
+## Build size
+
+- **[E]** Recording pages about 6 KB of HTML each (216 MB), list pages about 250 bytes a row with each recording appearing in about 8 lists (72 MB): roughly **300 MB of HTML in 52,000 files**, well inside the limits (25 MiB a file, 100,000 files).
+- The first deploy uploads everything; later deploys upload only files whose content changed. A change to the shared header changes every file, so the chrome carries no build stamp or date.
+- `sitemap.xml` is an index of two sitemap files (the 50,000-URL limit per file).
+
+## Room for transcripts
+
+- `recordings/index.json` has a `tr` column (0 today). `transcripts/<chunk>.json` is reserved in the data layer.
+- The recording template has the transcript section and a "jump to this point" hook in the player (`seek(seconds)`).
+- Metadata search stays as it is. Full-text search over transcripts is a second, chunked index loaded on demand, because 18,875 hours of text cannot be one file; its design waits for the first transcripts.
+- `../unified/docs/transcript-priority.md` ranks 9,806 recordings of which 9,296 need only the first two minutes **[V]**: the first transcripts will be short openings used to fix metadata, so the first visible effect on the site is better facets, not transcript text.

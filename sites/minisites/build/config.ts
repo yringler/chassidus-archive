@@ -1,0 +1,122 @@
+/**
+ * `sites/<slug>/site.json`: the type and its hand-written validator (no schema library).
+ * The reference for site authors is sites/_template/README.md.
+ */
+import type { Bilingual, MiniGroup, UiLang, WaHue, WaPalette, WaTheme, ColorScheme } from '@tlt/data/types';
+import { validateExpr, type TopSelect } from './select';
+
+export const MODULES = ['home', 'toc', 'section', 'shelf', 'people', 'course', 'today', 'calendar', 'timeline', 'piece', 'queue', 'prose'] as const;
+export type ModuleName = (typeof MODULES)[number];
+
+export interface RouteConfig {
+  /** Site-relative, starts and ends with `/`; `:var` segments are expanded by the module. */
+  path: string;
+  module: ModuleName | `site:${string}`;
+  params?: Record<string, unknown>;
+  /** Page title; modules supply one when absent. */
+  title?: Bilingual;
+  /** Shown in the header navigation when set. */
+  nav?: Bilingual;
+}
+
+export interface SiteJson {
+  slug: string;
+  name: Bilingual;
+  /** At most 90 characters each. */
+  tagline: Bilingual;
+  group: MiniGroup;
+  ui_langs: UiLang[];
+  /** Direction of the content column (titles are mostly Hebrew); chrome follows the interface language. */
+  dir_default?: 'rtl' | 'ltr';
+  wa: { theme: WaTheme; palette: WaPalette; brand: WaHue; scheme: ColorScheme };
+  /** Brand key colour `#rrggbb`, expanded by build/brand-scale.mjs. */
+  brand_key: string;
+  /** Font ids from shared/fonts/fonts.json, heading first. */
+  fonts: string[];
+  select: TopSelect;
+  routes: RouteConfig[];
+  /** Landing-page rank (registry); null or absent = not featured. */
+  featured?: number | null;
+  rotate?: { when: 'before_yom_tov' | 'otherwise' };
+  /** Minimum canonical occasion recordings for a date to count as an occasion (default 5). */
+  occasion_min?: number;
+  /** A route path (with its `:var`) whose module is `today` and that the Worker's /<slug>/today redirects to. */
+  today?: string;
+  /** A thin progress line under the header: the share of `work`'s sections with a heard recording. */
+  progress?: { work: string };
+  /** `<html data-month data-cal>` from the visitor's local Hebrew date before first paint (build/layout.ts DATE_SCRIPT). */
+  local_date?: boolean;
+}
+
+const GROUPS: MiniGroup[] = ['daily', 'calendar', 'sefarim', 'voices', 'table', 'start'];
+const THEMES: WaTheme[] = ['default', 'awesome', 'shoelace'];
+const PALETTES: WaPalette[] = ['default', 'bright', 'shoelace'];
+const HUES: WaHue[] = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'indigo', 'purple', 'pink', 'gray'];
+
+function bilingual(v: unknown, path: string, max?: number): void {
+  if (typeof v !== 'object' || v === null) throw new Error(`${path}: expected {"he": …, "en": …}`);
+  for (const k of ['he', 'en'] as const) {
+    const s = (v as Record<string, unknown>)[k];
+    if (typeof s !== 'string' || !s.trim()) throw new Error(`${path}.${k}: expected a non-empty string`);
+    if (max !== undefined && [...s].length > max) throw new Error(`${path}.${k}: ${[...s].length} characters, the limit is ${max}`);
+  }
+}
+
+/** Throws on the first problem, naming the field. */
+export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json'): SiteJson {
+  const e = (m: string) => new Error(`${file}: ${m}`);
+  if (typeof j !== 'object' || j === null) throw e('not an object');
+  const s = j as Record<string, unknown>;
+  if (typeof s['slug'] !== 'string' || !/^[a-z0-9][a-z0-9-]*$|^_[a-z]+$/.test(s['slug'])) throw e('slug must match ^[a-z0-9][a-z0-9-]*$');
+  try {
+    bilingual(s['name'], 'name');
+    bilingual(s['tagline'], 'tagline', 90);
+  } catch (x) {
+    throw e((x as Error).message);
+  }
+  if (!GROUPS.includes(s['group'] as MiniGroup)) throw e(`group must be one of ${GROUPS.join(', ')}`);
+  const ui = s['ui_langs'];
+  if (!Array.isArray(ui) || !ui.length || !ui.every((x) => x === 'he' || x === 'en')) throw e('ui_langs must list "he" and/or "en"');
+  if (s['dir_default'] !== undefined && s['dir_default'] !== 'rtl' && s['dir_default'] !== 'ltr') throw e('dir_default must be rtl or ltr');
+  const wa = s['wa'] as Record<string, unknown> | undefined;
+  if (!wa || !THEMES.includes(wa['theme'] as WaTheme)) throw e(`wa.theme must be a free theme: ${THEMES.join(', ')} (no Pro licence, owner decision 1)`);
+  if (!PALETTES.includes(wa['palette'] as WaPalette)) throw e(`wa.palette must be one of ${PALETTES.join(', ')}`);
+  if (!HUES.includes(wa['brand'] as WaHue)) throw e(`wa.brand must be one of ${HUES.join(', ')}`);
+  if (wa['scheme'] !== 'light' && wa['scheme'] !== 'dark') throw e('wa.scheme must be light or dark');
+  if (typeof s['brand_key'] !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(s['brand_key'])) throw e('brand_key must be #rrggbb');
+  const fonts = s['fonts'];
+  if (!Array.isArray(fonts) || !fonts.length) throw e('fonts must list at least one font id');
+  for (const f of fonts) if (!fontIds.has(String(f))) throw e(`font "${String(f)}" is not in shared/fonts/fonts.json (known: ${[...fontIds].join(', ')})`);
+  try {
+    validateExpr(s['select'], 'select');
+  } catch (x) {
+    // A select with only sources / extra_sources is allowed (everything from those sources).
+    const sel = s['select'] as Record<string, unknown> | undefined;
+    const onlyTop = sel && typeof sel === 'object' && Object.keys(sel).every((k) => ['sources', 'extra_sources', 'include_copies'].includes(k));
+    if (!onlyTop) throw e((x as Error).message);
+  }
+  const routes = s['routes'];
+  if (!Array.isArray(routes) || !routes.length) throw e('routes must be a non-empty list');
+  const seen = new Set<string>();
+  routes.forEach((r, i) => {
+    const p = `routes[${i}]`;
+    if (typeof r !== 'object' || r === null) throw e(`${p}: not an object`);
+    const rr = r as Record<string, unknown>;
+    if (typeof rr['path'] !== 'string' || !/^\/([a-z0-9-]+\/|:[a-z]+\/)*$/.test(rr['path'])) throw e(`${p}.path must look like /a/:n/ (lower-case, trailing slash)`);
+    if (seen.has(rr['path'])) throw e(`${p}.path ${rr['path']} is listed twice`);
+    seen.add(rr['path']);
+    const mod = String(rr['module']);
+    if (!(MODULES as readonly string[]).includes(mod) && !/^site:[a-z0-9-]+$/.test(mod)) throw e(`${p}.module "${mod}" is not one of ${MODULES.join(', ')} or site:<name>`);
+    if (rr['params'] !== undefined && (typeof rr['params'] !== 'object' || rr['params'] === null)) throw e(`${p}.params must be an object`);
+    if (rr['title'] !== undefined) bilingual(rr['title'], `${p}.title`);
+    if (rr['nav'] !== undefined) bilingual(rr['nav'], `${p}.nav`);
+  });
+  if (!seen.has('/')) throw e('routes must include "/"');
+  if (s['today'] !== undefined && !seen.has(String(s['today']))) throw e(`today "${String(s['today'])}" is not a route path`);
+  if (s['progress'] !== undefined) {
+    const pr = s['progress'] as Record<string, unknown> | null;
+    if (!pr || typeof pr !== 'object' || typeof pr['work'] !== 'string' || !/^work:/.test(pr['work'])) throw e('progress must be {"work": "work:…"}');
+  }
+  if (s['local_date'] !== undefined && typeof s['local_date'] !== 'boolean') throw e('local_date must be true or false');
+  return j as SiteJson;
+}

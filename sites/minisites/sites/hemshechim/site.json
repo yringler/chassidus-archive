@@ -1,0 +1,52 @@
+{
+ "slug": "hemshechim",
+ "name": {"he": "המשכים", "en": "The Hemshechim"},
+ "tagline": {"he": "המשך תרס\"ו והמשך תער\"ב, מאמר אחר מאמר, וקורס של מגיד שיעור אחד מתחילתו ועד סופו", "en": "Hemshech Samach-Vav and Ayin-Beis, maamar by maamar, and one teacher's course end to end"},
+ "group": "sefarim",
+ "ui_langs": ["en", "he"],
+ "dir_default": "rtl",
+ "wa": {"theme": "default", "palette": "default", "brand": "cyan", "scheme": "light"},
+ "brand_key": "#0f5c6e",
+ "fonts": ["noto-serif-hebrew", "alef", "source-sans-3"],
+ "select": {
+  "all": [
+   {
+    "any": [
+     {
+      "has": [
+       "work",
+       "work:hemshech_samach_vav"
+      ]
+     },
+     {
+      "has": [
+       "work",
+       "work:hemshech_ayin_beis"
+      ]
+     }
+    ]
+   },
+   {
+    "not": {
+     "has": [
+      "flags",
+      "teacher_duplicate"
+     ]
+    }
+   }
+  ],
+  "extra_sources": [
+   "gurari"
+  ]
+ },
+ "routes": [
+  {"path": "/", "module": "site:home", "params": {"teachers": 6}},
+  {"path": "/samach-vav/", "module": "site:toc", "params": {"hemshech": "samach-vav"}, "title": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "nav": {"he": "תרס\"ו", "en": "Samach-Vav"}},
+  {"path": "/ayin-beis/", "module": "site:toc", "params": {"hemshech": "ayin-beis"}, "title": {"he": "המשך תער\"ב", "en": "Hemshech Ayin-Beis"}, "nav": {"he": "תער\"ב", "en": "Ayin-Beis"}},
+  {"path": "/samach-vav/m/:piece/", "module": "site:maamar", "params": {"hemshech": "samach-vav", "page_size": 60}},
+  {"path": "/ayin-beis/m/:piece/", "module": "site:maamar", "params": {"hemshech": "ayin-beis", "page_size": 60}},
+  {"path": "/samach-vav/course/:series/", "module": "site:course", "params": {"hemshech": "samach-vav", "page_size": 60}},
+  {"path": "/ayin-beis/course/:series/", "module": "site:course", "params": {"hemshech": "ayin-beis", "page_size": 60}},
+  {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "מהו המשך", "en": "What is a hemshech"}, "nav": {"he": "אודות", "en": "About"}}
+ ]
+}

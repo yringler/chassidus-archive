@@ -1,0 +1,110 @@
+/* likkutei-torah: an old printed page (docs/minisites/likkutei-torah.md). Cream paper,
+   brown-black ink, the table of contents set in two justified columns like the printed sefer
+   with dotted leaders to the counts, one printer's rule; the two sefarim side by side on the
+   home page like an open book. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Tinos", serif;
+  --wa-font-family-longform: "Tinos", serif;
+  --wa-font-family-body: "Heebo", system-ui, sans-serif;
+  --wa-font-size-scale: 1.04;
+  --wa-border-radius-scale: 0.15;
+  --wa-space-scale: 1;
+  --ms-column: 64rem;
+}
+:where(:root), .wa-light, .wa-dark .wa-invert {
+  --wa-color-surface-default: #f4ecd9; --wa-color-surface-raised: #faf4e6;
+  --wa-color-surface-lowered: #eadfc6; --wa-color-surface-border: #cdbb96;
+  --wa-color-text-normal: #2a1d10; --wa-color-text-quiet: #6f5d45; --wa-color-text-link: #5a3a1e;
+  --wa-shadow-s: none; --wa-shadow-m: none;
+  --lt-ink: #2a1d10; --lt-rule: #8a6a42;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #1b1611; --wa-color-surface-raised: #241d16;
+  --wa-color-surface-lowered: #120f0b; --wa-color-surface-border: #3d3226;
+  --wa-color-text-normal: #eee2c9; --wa-color-text-quiet: #a8997c; --wa-color-text-link: #d9b47a;
+  --wa-shadow-s: none; --wa-shadow-m: none;
+  --lt-ink: #eee2c9; --lt-rule: #8a6a42;
+}
+
+body { background: var(--wa-color-surface-default); }
+main { max-inline-size: var(--ms-column); margin-inline: auto; }
+main[data-module="site:maamar"], main[data-module="site:teacher"], main[data-module="prose"], main[data-module="site:section"], main[data-module="site:week"] { --ms-column: 46rem; }
+.ms-header { border-block-end: 3px double var(--lt-rule); box-shadow: none; }
+.ms-brand { font-family: var(--wa-font-family-heading); font-weight: 700; letter-spacing: 0.01em; }
+.ms-pagehead { text-align: center; }
+.ms-pagehead h1 { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-3xl); line-height: 1.15; margin-block: var(--wa-space-m) 0.15em; }
+.ms-pagehead .ms-sub { color: var(--wa-color-text-quiet); }
+h2, h3 { font-family: var(--wa-font-family-heading); }
+
+/* The one printer's rule: thick-thin. */
+.lt-rule { border: 0; block-size: 4px; border-block-start: 2px solid var(--lt-rule); border-block-end: 1px solid var(--lt-rule); margin: var(--wa-space-s) auto var(--wa-space-m); inline-size: min(18rem, 60%); }
+.lt-legend, .lt-other, .lt-hours, .lt-note { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); text-align: center; max-inline-size: 40rem; margin-inline: auto; }
+
+/* Contents lines: title, dotted leader, count at the line end. */
+.toc { columns: 2; column-rule: 1px solid var(--wa-color-surface-border); column-gap: var(--wa-space-2xl); font-family: var(--wa-font-family-longform); list-style: none; padding: 0; margin: 0; }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0; }
+.toc li > a, .toc li > .lt-sec-a, .lt-tp-parts li, .lt-teacher-list li > a { display: flex; align-items: baseline; gap: 0.3em; color: inherit; text-decoration: none; }
+.toc li > a::after, .toc li > .lt-sec-a::after, .lt-tp-parts li::after, .lt-teacher-list li > a::after { content: ""; flex: 1; border-block-end: 1px dotted currentColor; order: 1; opacity: 0.55; min-inline-size: 1em; }
+.lt-t { order: 0; }
+.lt-n { order: 2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.toc li > a:hover .lt-t, .toc li > a:focus-visible .lt-t { color: var(--wa-color-text-link); text-decoration: underline; }
+
+.lt-toc > .lt-part { break-inside: auto; }
+.lt-part-h { column-span: none; font-size: var(--wa-font-size-l); text-align: center; margin-block: var(--wa-space-m) var(--wa-space-xs); break-after: avoid; letter-spacing: 0.03em; }
+.lt-part-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); font-weight: 400; }
+.lt-sec { break-inside: avoid; margin-block-end: var(--wa-space-xs); }
+.lt-sec-a { font-weight: 700; font-size: 1.08em; }
+.lt-sec > ul { padding-inline-start: 1.1em; }
+.lt-m { font-size: 0.96em; line-height: 1.55; }
+.lt-m.lt-thin .lt-t { color: var(--wa-color-text-quiet); }
+.lt-loose .lt-t { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-style: italic; color: var(--wa-color-text-quiet); }
+.lt-empty, .lt-none { color: var(--wa-color-text-quiet); opacity: 0.7; }
+.lt-none { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-xs); }
+@media (max-width: 44rem) { .toc { columns: 1; } }
+
+/* Home: two title pages, side by side like an open book. */
+.lt-hero { text-align: center; padding-block: var(--wa-space-l) var(--wa-space-s); }
+.lt-hero h1 { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-4xl); margin: 0; }
+.lt-week-link { text-align: center; margin-block: var(--wa-space-s) var(--wa-space-l); }
+.lt-book { list-style: none; padding: 0; margin: var(--wa-space-l) 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--wa-color-surface-border); background: var(--wa-color-surface-raised); }
+.lt-book > li { margin: 0; }
+.lt-book > li + li { border-inline-start: 1px solid var(--wa-color-surface-border); box-shadow: inset 12px 0 18px -16px rgb(60 40 10 / 0.35); }
+.lt-title-page { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--wa-space-2xs); padding: var(--wa-space-2xl) var(--wa-space-xl); color: inherit; text-decoration: none; block-size: 100%; box-sizing: border-box; }
+.lt-title-page:hover .lt-tp-name, .lt-title-page:focus-visible .lt-tp-name { color: var(--wa-color-text-link); }
+.lt-tp-name { font-family: var(--wa-font-family-heading); font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
+.lt-tp-by { font-family: var(--wa-font-family-heading); font-style: italic; color: var(--wa-color-text-quiet); }
+.lt-tp-parts { columns: 1; inline-size: min(20rem, 100%); text-align: start; }
+.lt-tp-stats { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); margin-block-start: var(--wa-space-s); }
+.lt-tp-open { margin-block-start: var(--wa-space-s); color: var(--wa-color-text-link); font-weight: 500; }
+@media (max-width: 44rem) { .lt-book { grid-template-columns: 1fr; } .lt-book > li + li { border-inline-start: 0; border-block-start: 1px solid var(--wa-color-surface-border); box-shadow: none; } }
+.lt-home-teachers h2 { text-align: center; font-size: var(--wa-font-size-l); }
+.lt-teacher-list { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); }
+
+/* Section, maamar, teacher, week pages. */
+.lt-crumb { text-align: center; font-size: var(--wa-font-size-s); margin-block: var(--wa-space-s) 0; color: var(--wa-color-text-quiet); }
+.lt-section-toc { columns: 1; }
+.lt-mm { padding-block: var(--wa-space-2xs) var(--wa-space-xs); border-block-end: 1px solid var(--wa-color-surface-border); }
+.lt-mm-a { font-size: 1.15em; }
+.lt-mm-h { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.lt-sp { list-style: none; padding: 0; margin: 0.2em 0 0; display: flex; flex-wrap: wrap; gap: 0.2em 0.9em; font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-xs); }
+.lt-sp li { margin: 0; }
+.lt-sp a { color: var(--wa-color-text-quiet); }
+.toc .lt-sp li > a { display: inline; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.toc .lt-sp li > a::after { content: none; }
+.lt-loose-sec h2, .lt-week-sefer h2 { font-size: var(--wa-font-size-l); text-align: center; border-block-start: 1px solid var(--wa-color-surface-border); padding-block-start: var(--wa-space-s); }
+.lt-week-toc { columns: 1; }
+.lt-parsha { text-align: center; margin-block: var(--wa-space-l); }
+.lt-run { display: inline-block; font-size: var(--wa-font-size-xs); margin-block: var(--wa-space-2xs) var(--wa-space-s); }
+.lt-sefer-tag { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); font-weight: 400; }
+.lt-run-part .lt-part-h { text-align: start; }
+.lt-run-part .lt-part-h a { color: inherit; text-decoration: none; }
+.lt-teachers { inline-size: 100%; border-collapse: collapse; font-size: var(--wa-font-size-s); }
+.lt-teachers th, .lt-teachers td { padding: 0.3em 0.5em; border-block-end: 1px dotted var(--wa-color-surface-border); text-align: start; }
+.lt-teachers td { text-align: end; font-variant-numeric: tabular-nums; }
+.lt-teachers thead th { font-family: var(--wa-font-family-heading); border-block-end: 2px solid var(--lt-rule); }
+.ms-group { border-radius: 0; box-shadow: none; }
+.ms-group > summary { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); }
+.ms-row.is-current { background: color-mix(in srgb, var(--wa-color-brand-fill-quiet) 70%, transparent); }
+.ms-prose { margin-inline: auto; font-family: var(--wa-font-family-longform); }
+.ms-btn { border-radius: 0; }

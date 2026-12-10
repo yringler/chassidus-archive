@@ -1,0 +1,1107 @@
+{
+ "site": "reb-yoel",
+ "note": "Links leaving /reb-yoel/ (sibling mini-sites, the collection index, the archive), collected from a build on real data by MS7. /maamarim/m/<key>/ is the maamarim site's page for a maamar (key = first 10 hex digits of sha256(piece_sid)); on the 2026-12-10 build all 135 exist. Every recording row also has a Source link to its source site and a Details link to the archive's /r/<id> page; those are summarised as counts.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/reb-yoel/",
+    "/reb-yoel/404.html",
+    "/reb-yoel/about/"
+   ],
+   "pages": 554
+  },
+  {
+   "href": "/maamarim/",
+   "from": [
+    "/reb-yoel/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/014abd498b/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kd3a51evn/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/014e74a743/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k66bl7k0y/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0162f95dc1/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k66mk63h9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/025ae5652f/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8ne3kdd1/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0598cb7ab2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kcj1vqe9c/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/05a47792c2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/ka6j3r3k9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0947bf1371/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kd22vrtzy/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0c6251a30c/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/khg1b438/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0e2da5457c/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k1uitht79/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/135733e777/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8e3b5mwo/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1633dbe717/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbga249yu/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/16848bc46c/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k7fx3nhvr/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1744d36fee/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kc7jmr76j/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/19564483d3/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kd5apaujv/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1968b953ed/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k3hef1rug/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1bafc671b8/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kc0ymx1zb/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1c7e466c0e/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/ka96tkk8q/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1daccb7e01/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k74wh6kqm/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1ea7b2a9b5/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kctuna2sc/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2227b660c5/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kchzen7c0/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/238fb91bc9/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kaggdgztu/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/248f84eb22/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k22hhi12a/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/263e81106f/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kc9y1x7vl/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/274a65f1c6/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k96f3vxm5/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/27a90e0672/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k4gb958dy/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/284d403ec2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kdnsety8i/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/298fe4b398/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k54b09ps5/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2a144dc459/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbzy6mhnf/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2aac130e08/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k7dmb8hwd/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2df60a261a/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k18oze7d4/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2f1707f88a/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/krp0chs0/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2f907a1a26/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k5hukxm1y/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/30198cc246/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k816h2a8s/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/33adee16f6/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k6ggpb2d1/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/33d78e5c49/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k9vvgrnle/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/33f8d2aba9/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kqdudawr/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/35666c83d7/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kaiiaptrb/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/3baebb0650/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kabbdu54x/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/3ce976fe84/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k6dcgz825/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/3ed615f481/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8ltv984w/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/41d51034ec/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k9garx3ap/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/427309c186/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/ka4dl9wpd/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/43f3961d1d/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kah2hedrm/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/44f5bf7260/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k3p5aryzp/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/487f357dfe/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbl0wu8kw/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/496ace6ec5/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k9wn4hyx6/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/4f0b0530d4/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kcdol83vj/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/4f3da388ca/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kv9rt6mq/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/4fce974553/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8xrmxxxd/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/5228a71289/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k1m6b0fb9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/53aea322ff/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k4nmrws9c/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/56fd37127e/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k6xfwq0dz/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/57c8b17240/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k1go5k0rj/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/5a260841f2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kd0e0ccdf/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/5a2db01827/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k5h5sucmb/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/5b2e6053ea/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k10s1ek64/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/5ef9a26711/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k43dausgk/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/6063c19183/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k7k8wnze8/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/64a735b128/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/ka6gysj66/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/64eadebaae/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k66ijoptf/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/653a4dcad4/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbyj3ntq3/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/65c3d4d474/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kabwlvrk9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/68217030f2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kqdch4ot/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/6970eb31af/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kcm1b20iw/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/69b53beb3e/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8qkflksy/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/6aca90edcf/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k66xhs8eu/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/6c3227e614/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kb5lvup9z/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/6e9a12d41e/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kdwimi8o6/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/71ccc017f3/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k98zggzlx/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/7f1f83f6eb/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k36e75lbr/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/84e3be9f40/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/knp8vb1l/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/86002823e8/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kag4i9sc7/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/88d6624c7c/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbw7g75nw/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/8a59faa673/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k5qcbme3y/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/926f3c8ef2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kdamh8xha/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/92edb89a23/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k40yvpcqj/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/93548540a1/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k38cilq5d/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/94a877d063/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kc47an6xi/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/96b2c954e7/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kculybiog/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/9ca65a92c6/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k4nx2eylh/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/9f4c547f26/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k1sqfubtq/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/9fbc1bca69/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k6kmh4pur/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/a02bce52d8/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k38o7qnfl/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/a29111528c/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k9z59m1gy/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/a375fb294f/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kah62r9v/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/a4dd175bf1/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k3qybzuuq/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/a587a36008/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k7ea8ly7h/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/a84bd8beb2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kb7jb7vne/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/abeaf3151d/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k3tj9iutc/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/af60ddbee1/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k1o905hxv/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b0647ad735/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbgzlgdia/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b595097f0e/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8laiqe7/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b5a85caf45/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8fqi3zes/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b644e9cc3f/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kc45i0p8h/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b67f48b5dd/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kcqh9h7ua/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b80e06a480/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k9uk84xxr/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b823a06f8b/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k7sc23usx/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b96e2df112/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k92rb50q4/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b972a3d932/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k987p7p7h/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/bc5e0b50d8/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k18kiofk1/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/bcc6cc00a4/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kcqcbowe8/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/beb11453f8/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k3t8diz96/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/c1d43ef987/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k3egx8z60/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/c4462be210/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k31lgy0l2/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/c796a323ec/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/ka842xlak/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/c9dde23f5f/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k1abgcb4x/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/cb69e2cf03/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kdjyr071d/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d13381d4ee/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8yjtxlw5/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d2cd73e17d/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k94uyxcj4/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d469235d50/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k8olbrvdo/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d5b2bef7e1/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbstz2dwz/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d9c97e9654/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k87a44x48/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d9c9884197/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k383zje4w/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/db84083569/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k4ohe713m/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k16ds8wab/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/dc0115c440/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kal83gq1u/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/dc271dd778/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k51vhvaia/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e0e63920a4/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k3kl2pexd/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e19748d471/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kdf138g4f/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e49deb74d6/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k1o3j1adb/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e6aa44e1b7/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k9x25d5y4/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k283ppx17/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e915573d18/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k2lset2v8/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/eb3b4a49e0/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k4o7s0k6p/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/ebfaec6531/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kby8bhs09/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/eef8a0ad8b/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k3m46p07k/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f24c83f7fe/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k61slqwyk/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f500fe5be2/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k2vtjqp7c/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f58b08296f/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k57bh3x9e/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f5c217189e/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kbv85ob0y/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f680ac9163/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kafjqoy2a/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f779641e6a/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kcjk1z5xm/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f78c62474b/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k4bi0w11f/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/fdc8b5ec05/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kcwmknnt5/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/reb-yoel/",
+    "/reb-yoel/404.html",
+    "/reb-yoel/about/"
+   ],
+   "pages": 554
+  }
+ ],
+ "archive_rows": {
+  "pages": 542
+ },
+ "source_links": 3681
+}

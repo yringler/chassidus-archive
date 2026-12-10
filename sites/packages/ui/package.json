@@ -1,0 +1,31 @@
+{
+  "name": "@tlt/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Token CSS per site, the player core and <tlt-player>, language switch, icons, fonts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./player": "./src/player/core.ts",
+    "./icons": "./src/icons.ts",
+    "./lang": "./src/lang.ts",
+    "./node": "./src/node/build.ts",
+    "./tokens/*": "./tokens/*",
+    "./styles/*": "./styles/*",
+    "./icons/*": "./icons/*"
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "test:e2e": "playwright test -c playwright.config.ts",
+    "demo": "tsx scripts/build.ts && tsx scripts/serve.ts"
+  },
+  "dependencies": {
+    "@awesome.me/webawesome": "3.16.0",
+    "@fontsource-variable/frank-ruhl-libre": "5.3.1",
+    "@fontsource-variable/rubik": "5.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4"
+  }
+}

@@ -1,0 +1,191 @@
+/**
+ * `/sources`, `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` (concept-static.md#sources). A2.
+ *
+ * The two source sites' own trees, for people who know them.
+ * - An HM node (a category with children; no node has more than 84) lists its children:
+ *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
+ *   recording; then any items filed directly in the node.
+ * - An otzer term (every one in `sources/otzer-terms.json`) lists its child terms, then the
+ *   recordings filed under it grouped by class, 200 a page.
+ */
+import type { HmCategory, Ordinal, OtzerTerm } from '@tlt/data/types';
+import { definePage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
+import { S } from '../build/strings';
+import { classOrder, groupedList, type Grouping, lede, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, section, slicePage, sortGrouped } from './a2/list';
+
+type Data = { k: 'index' } | { k: 'hm'; id: number } | ({ k: 'otzer' } & Paged<number>);
+
+interface Maps {
+  hmDirect: Map<number, Ordinal[]>;
+  hmTotal: Map<number, number>;
+  otzer: Map<number, Ordinal[]>;
+}
+const cache = new WeakMap<Model, Maps>();
+function maps(model: Model): Maps {
+  let m = cache.get(model);
+  if (m) return m;
+  const hmDirect = new Map<number, Ordinal[]>();
+  const otzer = new Map<number, Ordinal[]>();
+  const push = (mp: Map<number, Ordinal[]>, k: number, o: Ordinal) => {
+    let l = mp.get(k);
+    if (!l) mp.set(k, (l = []));
+    l.push(o);
+  };
+  for (const r of model.rows) {
+    for (const c of r.ids.hm_category_ids) push(hmDirect, c, r.o);
+    for (const t of r.ids.otzer_term_ids) push(otzer, t, r.o);
+  }
+  const hmTotal = new Map<number, number>();
+  const total = (id: number): number => {
+    const known = hmTotal.get(id);
+    if (known !== undefined) return known;
+    hmTotal.set(id, 0);
+    const n = (hmDirect.get(id)?.length ?? 0) + model.hmChildren(id).reduce((s, c) => s + total(c), 0);
+    hmTotal.set(id, n);
+    return n;
+  };
+  for (const c of model.hmCategories) total(c.id);
+  m = { hmDirect, hmTotal, otzer };
+  cache.set(model, m);
+  return m;
+}
+
+const sourcesCrumb = (ctx: Ctx): Crumb => ({ label: ctx.ui(...S.sources), href: '/sources', name: S.sources[0] });
+
+function hmChain(model: Model, id: number): HmCategory[] {
+  const out: HmCategory[] = [];
+  const seen = new Set<number>();
+  for (let c = model.hmCategory(id); c && !seen.has(c.id); c = model.hmCategory(c.parent)) {
+    seen.add(c.id);
+    out.unshift(c);
+  }
+  return out;
+}
+function otzerChain(model: Model, id: number): OtzerTerm[] {
+  const out: OtzerTerm[] = [];
+  const seen = new Set<number>();
+  for (let t = model.otzerTerm(id); t && !seen.has(t.id); t = model.otzerTerm(t.parent)) {
+    seen.add(t.id);
+    out.unshift(t);
+  }
+  return out;
+}
+
+const TAXONOMY: Record<OtzerTerm['taxonomy'], readonly [string, string]> = {
+  oz_litwork: ['Works', 'ספרים'],
+  oz_topic: ['Topics', 'נושאים'],
+  oz_presenter: ['Speakers', 'מגידי שיעור'],
+  oz_lang: ['Languages', 'שפות'],
+};
+
+function index(model: Model, ctx: Ctx, path: string): string {
+  const { hmTotal, otzer } = maps(model);
+  const hm = model.hmChildren(null).map((id) => model.hmCategory(id)!);
+  const roots = model.otzerChildren(null).map((id) => model.otzerTerm(id)!);
+  const main =
+    `<h1>${ctx.ui(...S.sources)}</h1>` +
+    `<p class="intro">${ctx.ui('The two source sites’ own catalogues, as they arrange them.', 'הקטלוגים של שני אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
+    section(
+      ctx.ui('Heichal Menachem (chassidus.com)', 'היכל מנחם (chassidus.com)'),
+      `<ul>${hm.map((c) => `<li>${ctx.link(c)} <span class="count">${ctx.count(hmTotal.get(c.id) ?? 0)}</span></li>`).join('')}</ul>`,
+    ) +
+    (['oz_litwork', 'oz_topic', 'oz_presenter', 'oz_lang'] as const)
+      .map((tx) => {
+        const l = roots.filter((t) => t.taxonomy === tx);
+        return section(
+          `${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}: ${ctx.ui(...TAXONOMY[tx])}`,
+          l.length ? `<ul class="chips">${l.map((t) => `<li>${ctx.link(t)} <span class="count">${ctx.count(otzer.get(t.id)?.length ?? 0)}</span></li>`).join('')}</ul>` : '',
+        );
+      })
+      .join('');
+  return ctx.layout({
+    title: 'Sources',
+    path,
+    main,
+    crumbs: [{ label: ctx.ui(...S.sources), name: S.sources[0] }],
+    description: 'The Heichal Menachem and Otzer HaChassidus catalogues.',
+    explore: '/browse',
+    bodyClass: 'page-sources',
+  });
+}
+
+function hmPage(model: Model, ctx: Ctx, path: string, id: number): string {
+  const { hmDirect, hmTotal } = maps(model);
+  const c = model.hmCategory(id)!;
+  const chain = hmChain(model, id);
+  const kids = model.hmChildren(id).map((k) => model.hmCategory(k)!);
+  const item = (k: HmCategory): string => {
+    const n = hmTotal.get(k.id) ?? 0;
+    const direct = hmDirect.get(k.id) ?? [];
+    let l = ctx.link(k);
+    if (!ctx.href(k) && direct.length === 1) l = `<a href="/r/${ctx.esc(model.rows[direct[0]!]!.id)}">${ctx.label(k)}</a>`;
+    return `<li>${l}${n ? ` <span class="count">${ctx.count(n)}</span>` : ''}</li>`;
+  };
+  const direct = [...(hmDirect.get(id) ?? [])].sort((a, b) => classOrder(model, a, b));
+  const ser = c.series_id !== null ? model.seriesById(String(c.series_id)) : undefined;
+  const main =
+    `<h1>${ctx.text(c.title)}</h1>` +
+    lede(ctx, [ctx.ui('Heichal Menachem', 'היכל מנחם'), nRecordings(ctx, hmTotal.get(id) ?? 0), ser ? `${ctx.ui('Series', 'סדרה')}: ${ctx.link(ser)}` : '']) +
+    section(ctx.ui('In this category', 'בקטגוריה זו'), kids.length ? `<ul>${kids.map(item).join('')}</ul>` : '') +
+    section(ctx.ui('Recordings filed here', 'הקלטות בקטגוריה זו'), direct.length ? `<ol class="recs">${direct.slice(0, 200).map((o) => ctx.recordingRow(o)).join('')}</ol>` : '');
+  return ctx.layout({
+    title: c.title || `#${c.id}`,
+    path,
+    main,
+    crumbs: [sourcesCrumb(ctx), ...chain.map((a, k) => ({ label: ctx.text(a.title), name: a.title, ...(k < chain.length - 1 ? { href: `/sources/hm/${a.id}` } : {}) }))],
+    description: `Heichal Menachem: ${chain.map((a) => a.title).join(' / ')}`,
+    explore: '/browse',
+    bodyClass: 'page-source',
+  });
+}
+
+function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string {
+  const { otzer } = maps(model);
+  const { item: id, page, pages } = route.data;
+  const t = model.otzerTerm(id)!;
+  const chain = otzerChain(model, id);
+  const kids = model.otzerChildren(id).map((k) => model.otzerTerm(k)!);
+  const g: Grouping = {
+    key: (o) => String(model.rows[o]!.units[0]?.uid ?? ''),
+    head: (k) => (k ? ctx.link(model.unit(Number(k))!) : ctx.ui('Single recordings', 'הקלטות בודדות')),
+    rank: (k) => (k ? 0 : 1),
+  };
+  const list = sortGrouped(model, otzer.get(id) ?? [], g);
+  const rows = slicePage(list, page);
+  const main =
+    `<h1>${ctx.text(t.title)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
+    lede(ctx, [`${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}: ${ctx.ui(...TAXONOMY[t.taxonomy])}`, nRecordings(ctx, list.length)]) +
+    (page === 1
+      ? section(
+          ctx.ui('Under this term', 'תחת מונח זה'),
+          kids.length ? `<ul class="chips">${kids.map((k) => `<li>${ctx.link(k)} <span class="count">${ctx.count(otzer.get(k.id)?.length ?? 0)}</span></li>`).join('')}</ul>` : '',
+        )
+      : '') +
+    (rows.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, rows, g)}${pager(ctx, `/sources/otzer/${id}`, page, pages)}</section>` : '');
+  return ctx.layout({
+    title: pageTitle(t.title || `#${t.id}`, page),
+    path: route.path,
+    main,
+    crumbs: [sourcesCrumb(ctx), ...chain.map((a, k) => ({ label: ctx.text(a.title), name: a.title, ...(k < chain.length - 1 ? { href: `/sources/otzer/${a.id}` } : {}) }))],
+    description: `Otzer HaChassidus: ${chain.map((a) => a.title).join(' / ')}`,
+    explore: '/browse',
+    bodyClass: 'page-source',
+  });
+}
+
+export default definePage<Data>({
+  routes: (model) => [
+    { path: '/sources', data: { k: 'index' } as Data },
+    ...model.hmCategories.filter((c) => model.hmChildren(c.id).length).map((c) => ({ path: `/sources/hm/${c.id}`, data: { k: 'hm', id: c.id } as Data })),
+    ...model.otzerTerms.flatMap((t) =>
+      pagedRoutes(`/sources/otzer/${t.id}`, t.id, maps(model).otzer.get(t.id)?.length ?? 0).map((r) => ({ path: r.path, data: { k: 'otzer', ...r.data } as Data })),
+    ),
+  ],
+  render: (route, model, ctx) => {
+    const d = route.data;
+    if (d.k === 'index') return index(model, ctx, route.path);
+    if (d.k === 'hm') return hmPage(model, ctx, route.path, d.id);
+    return otzerPage(model, ctx, { path: route.path, data: { item: d.item, page: d.page, pages: d.pages } });
+  },
+});
+

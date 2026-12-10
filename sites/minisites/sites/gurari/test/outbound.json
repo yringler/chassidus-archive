@@ -1,0 +1,42 @@
+{
+ "site": "gurari",
+ "note": "Links leaving /gurari/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page (summarised under archive_rows), a Download link to its R2 file and a Source link to the file on Google Drive.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/gurari/404.html",
+    "/gurari/about/",
+    "/gurari/c/anash-girsa/"
+   ],
+   "pages": 120
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/gurari/404.html",
+    "/gurari/about/",
+    "/gurari/c/anash-girsa/"
+   ],
+   "pages": 120
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/speakers/73-reb-moshe-eliyohu-gourarie",
+   "from": [
+    "/gurari/"
+   ],
+   "pages": 1
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 666,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/g-cyppdjj",
+   "https://archive.shiurim.torahlearningtools.com/r/g-3pr7a3im",
+   "https://archive.shiurim.torahlearningtools.com/r/g-804c8lp4",
+   "https://archive.shiurim.torahlearningtools.com/r/g-913h0pw0",
+   "https://archive.shiurim.torahlearningtools.com/r/g-1w61nymh"
+  ]
+ }
+}

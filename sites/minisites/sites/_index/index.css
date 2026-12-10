@@ -1,0 +1,300 @@
+/* The collection's root index (MF2). Neutral on purpose: paper and ink, one serif, so the
+   eighteen cards carry the colour. Each card and Today tile is drawn in its own site's tokens
+   (.ix-c-<slug>, generated below this file from sites.json and the site's theme.css). */
+
+:root {
+  --ix-bg: #f4f0e6;
+  --ix-raised: #fbf8f1;
+  --ix-ink: #1f1c17;
+  --ix-quiet: #645d51;
+  --ix-rule: #dcd3c1;
+  --ix-accent: #8a5a12;
+  --ix-serif: "Frank Ruhl Libre", "Noto Serif Hebrew", Georgia, serif;
+  --ix-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", Arial, sans-serif;
+  --ix-col: 78rem;
+  --ix-radius: 14px;
+  color-scheme: light;
+}
+.wa-dark {
+  --ix-bg: #13120f;
+  --ix-raised: #1c1a16;
+  --ix-ink: #ece6d8;
+  --ix-quiet: #a59d8e;
+  --ix-rule: #34302a;
+  --ix-accent: #e0b25e;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.wa-light) {
+    --ix-bg: #13120f;
+    --ix-raised: #1c1a16;
+    --ix-ink: #ece6d8;
+    --ix-quiet: #a59d8e;
+    --ix-rule: #34302a;
+    --ix-accent: #e0b25e;
+    color-scheme: dark;
+  }
+}
+
+:root:not([data-ui="he"]) .ui-he,
+:root[data-ui="he"] .ui-en { display: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ix-bg); }
+body {
+  margin: 0;
+  background: var(--ix-bg);
+  color: var(--ix-ink);
+  font: 400 1rem/1.55 var(--ix-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; }
+bdi, [dir="auto"] { unicode-bidi: isolate; }
+.ix-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ix-skip { position: absolute; inset-inline-start: 1rem; inset-block-start: -4rem; padding: .5rem 1rem; background: var(--ix-ink); color: var(--ix-bg); border-radius: 8px; z-index: 10; }
+.ix-skip:focus { inset-block-start: 1rem; }
+:focus-visible { outline: 3px solid var(--ix-accent); outline-offset: 3px; }
+
+/* --- top bar ------------------------------------------------------------- */
+.ix-top {
+  max-width: var(--ix-col);
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.ix-home { font-family: var(--ix-serif); font-weight: 600; font-size: 1.1rem; text-decoration: none; letter-spacing: .01em; }
+.ix-tools { display: flex; align-items: center; gap: .35rem 1rem; flex-wrap: wrap; font-size: .92rem; }
+.ix-tools > a:not(.ix-btn) { color: var(--ix-quiet); text-decoration: none; }
+.ix-tools > a:not(.ix-btn):hover { color: var(--ix-ink); text-decoration: underline; text-underline-offset: .2em; }
+.ix-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  min-height: 2.25rem; padding: .3rem .85rem;
+  border: 1px solid var(--ix-rule); border-radius: 999px;
+  background: var(--ix-raised); color: var(--ix-ink);
+  font: inherit; text-decoration: none; cursor: pointer;
+}
+.ix-btn:hover { border-color: var(--ix-quiet); }
+.ix-btn svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+.ix-btn-loud { background: var(--ix-ink); color: var(--ix-bg); border-color: var(--ix-ink); padding-inline: 1.2rem; font-weight: 600; }
+.ix-btn-loud:hover { opacity: .9; }
+[dir="rtl"] .ix-arrow { display: inline-block; transform: scaleX(-1); }
+
+main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem; }
+
+/* --- hero ---------------------------------------------------------------- */
+.ix-hero { padding-block: clamp(1.5rem, 6vw, 4.5rem) 2rem; }
+.ix-kicker {
+  margin: 0 0 .9rem;
+  font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ix-accent);
+}
+[data-ui="he"] .ix-kicker { letter-spacing: .04em; font-size: .95rem; }
+.ix-hero h1 {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--ix-serif);
+  font-weight: 500;
+  font-size: clamp(2.5rem, 7vw, 5.2rem);
+  line-height: 1.02;
+  letter-spacing: -.015em;
+}
+[data-ui="he"] .ix-hero h1 { letter-spacing: 0; line-height: 1.1; }
+.ix-lede { margin: 1.4rem 0 0; max-width: 40rem; font-size: clamp(1.05rem, 1.6vw, 1.22rem); color: var(--ix-quiet); }
+
+/* Eighteen stripes, one per collection, in group order. */
+.ix-spectrum {
+  list-style: none; margin: 2.4rem 0 0; padding: 0;
+  display: flex; gap: 4px; height: 2.6rem; align-items: flex-end;
+}
+.ix-spectrum li { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.ix-spectrum a {
+  display: block; width: 100%; height: 45%;
+  background: var(--wa-color-brand-fill-loud);
+  border-radius: 4px;
+  transition: height .25s ease;
+}
+.ix-spectrum a:hover, .ix-spectrum a:focus-visible { height: 100%; }
+
+/* --- today --------------------------------------------------------------- */
+.ix-today {
+  margin-block: 1.5rem 2.5rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--ix-raised);
+  border: 1px solid var(--ix-rule);
+  border-radius: calc(var(--ix-radius) + 6px);
+}
+.ix-today-head { display: flex; align-items: baseline; gap: .5rem 1.25rem; flex-wrap: wrap; margin-block-end: 1.1rem; }
+.ix-today h2 { margin: 0; font: 600 .8rem/1 var(--ix-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ix-accent); }
+[data-ui="he"] .ix-today h2 { letter-spacing: .04em; font-size: 1rem; }
+.ix-hdate { margin: 0; display: flex; align-items: baseline; gap: .35rem 1rem; flex-wrap: wrap; min-height: 2rem; }
+.ix-hdate bdi { font-family: var(--ix-serif); font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.1; }
+.ix-hdate bdi.ui-en:not(.ix-hd-he) { font-family: var(--ix-sans); font-size: 1rem; color: var(--ix-quiet); }
+.ix-events { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.ix-events[hidden] { display: none; }
+.ix-events li { padding: .15rem .6rem; border-radius: 999px; font: 500 .85rem/1.4 var(--ix-sans); background: color-mix(in srgb, var(--ix-accent) 12%, transparent); color: var(--ix-ink, inherit); }
+.ix-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.ix-tile {
+  position: relative;
+  display: flex; flex-direction: column; gap: .2rem;
+  height: 100%;
+  padding: .95rem 1rem .85rem;
+  padding-inline-start: 1.2rem;
+  background: var(--wa-color-surface-default);
+  color: var(--wa-color-text-normal);
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: var(--ix-radius);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.ix-tile::before {
+  content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px;
+  background: var(--wa-color-brand-fill-loud);
+}
+.ix-tile-k { display: flex; justify-content: space-between; gap: .5rem; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--wa-color-text-quiet); }
+[data-ui="he"] .ix-tile-k { letter-spacing: 0; font-size: .9rem; }
+.ix-tile-v { font-family: var(--wa-font-family-heading); font-size: 1.45rem; font-weight: 600; line-height: 1.2; margin-block: .15rem; }
+.ix-tile-when { font-size: .92rem; color: var(--wa-color-text-link, var(--wa-color-text-quiet)); font-weight: 600; min-height: 1.3em; }
+.ix-tile-when:empty { display: none; }
+.ix-tile-site { margin-block-start: auto; padding-block-start: .4rem; font-size: .85rem; color: var(--wa-color-text-quiet); }
+.ix-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .45); }
+.ix-season { display: none; }
+/* The calendar slot: parsha or moadim, whichever the day calls for (the "otherwise" one without the script). */
+.ix-tile.ix-in-season,
+.ix-today:not(.ix-today-ready) .ix-tile[data-ix-rot="otherwise"] {
+  background: var(--wa-color-brand-fill-loud);
+  color: var(--wa-color-brand-on-loud);
+  border-color: transparent;
+}
+.ix-tile.ix-in-season :is(.ix-tile-k, .ix-tile-when, .ix-tile-site),
+.ix-today:not(.ix-today-ready) .ix-tile[data-ix-rot="otherwise"] :is(.ix-tile-k, .ix-tile-when, .ix-tile-site) { color: inherit; }
+.ix-tile.ix-in-season::before,
+.ix-today:not(.ix-today-ready) .ix-tile[data-ix-rot="otherwise"]::before { background: var(--wa-color-brand-on-loud); opacity: .35; }
+.ix-tile.ix-in-season .ix-season {
+  display: inline-block; padding: .05rem .5rem; border-radius: 999px;
+  border: 1px solid currentColor; font-size: .7rem; letter-spacing: .06em; text-transform: none;
+}
+
+/* --- group jump ---------------------------------------------------------- */
+.ix-jump ul { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.ix-jump a {
+  display: inline-block; padding: .35rem .9rem; border-radius: 999px;
+  border: 1px solid var(--ix-rule); text-decoration: none; font-size: .92rem; color: var(--ix-quiet);
+}
+.ix-jump a:hover { color: var(--ix-ink); border-color: var(--ix-quiet); }
+
+/* --- groups -------------------------------------------------------------- */
+.ix-group { padding-block: 2.2rem .4rem; border-block-start: 1px solid var(--ix-rule); margin-block-start: 1.6rem; scroll-margin-block-start: 1rem; }
+.ix-ghead {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 1.1rem; align-items: baseline;
+  margin-block-end: 1.3rem;
+}
+.ix-gnum { grid-row: span 3; font-family: var(--ix-serif); font-size: 1rem; color: var(--ix-accent); font-variant-numeric: tabular-nums; }
+.ix-ghead h2 { margin: 0; font-family: var(--ix-serif); font-weight: 500; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.15; }
+.ix-galt { margin: .15rem 0 0; font-family: var(--ix-serif); color: var(--ix-quiet); font-size: 1.05rem; }
+.ix-gblurb { margin: .35rem 0 0; color: var(--ix-quiet); }
+
+.ix-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); }
+.ix-cards > li { display: flex; scroll-margin-block-start: 1rem; }
+
+/* --- the card: one site, in its own tokens -------------------------------- */
+.ix-card {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex; flex-direction: column;
+  min-height: 15rem;
+  padding: 1.55rem 1.3rem 1.05rem;
+  background: var(--wa-color-surface-default);
+  color: var(--wa-color-text-normal);
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: var(--ix-radius);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform .22s ease, box-shadow .22s ease;
+  animation: ix-in .5s ease both;
+  animation-delay: calc(var(--ix-i, 0) * 25ms);
+}
+.ix-card::before {
+  content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 6px;
+  background: var(--wa-color-brand-fill-loud);
+  transition: height .22s ease;
+  z-index: -1;
+}
+.ix-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -20px rgb(0 0 0 / .5); }
+.ix-card:hover::before { height: 10px; }
+.ix-card:focus-visible { outline-color: var(--wa-color-brand-fill-loud); }
+/* The Hebrew name, large and faint, in the site's heading font: the door's sign. */
+.ix-mark {
+  position: absolute; z-index: -1;
+  inset-inline-end: -.08em; inset-block-end: -.36em;
+  font-family: var(--wa-font-family-heading);
+  font-size: 6.2rem; font-weight: 700; line-height: 1;
+  white-space: nowrap;
+  color: var(--wa-color-brand-fill-loud);
+  opacity: .09;
+  pointer-events: none;
+  user-select: none;
+}
+.wa-dark .ix-mark, .ix-dark .ix-mark { opacity: .16; }
+@media (prefers-color-scheme: dark) { html:not(.wa-light) .ix-mark { opacity: .16; } }
+.ix-name { font-family: var(--wa-font-family-heading); font-size: 1.75rem; font-weight: 600; line-height: 1.1; }
+.ix-alt { margin-block-start: .25rem; font-family: var(--wa-font-family-heading); font-size: 1.02rem; color: var(--wa-color-text-quiet); }
+.ix-tag { margin-block: .8rem 1.1rem; font-size: .97rem; line-height: 1.45; max-width: 34ch; }
+.ix-foot {
+  margin-block-start: auto;
+  display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap;
+  padding-block-start: .7rem;
+  border-block-start: 1px solid var(--wa-color-surface-border);
+  font-size: .85rem;
+}
+.ix-num { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--wa-color-text-link, var(--wa-color-text-normal)); }
+.ix-langs { color: var(--wa-color-text-quiet); font-size: .78rem; }
+.ix-card[data-featured]::after {
+  content: ""; position: absolute; inset-block-start: 1.1rem; inset-inline-end: 1.1rem;
+  width: .55rem; height: .55rem; border-radius: 50%;
+  background: var(--wa-color-brand-fill-loud);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wa-color-brand-fill-loud) 22%, transparent);
+}
+
+@keyframes ix-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* --- search, footer, 404 ------------------------------------------------- */
+.ix-search {
+  margin-block: 3rem 0;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap;
+  border: 1px dashed var(--ix-rule); border-radius: calc(var(--ix-radius) + 6px);
+}
+.ix-search p { margin: 0; max-width: 40rem; font-family: var(--ix-serif); font-size: 1.2rem; }
+.ix-foot-page {
+  max-width: var(--ix-col); margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+  border-block-start: 1px solid var(--ix-rule);
+  color: var(--ix-quiet); font-size: .88rem;
+}
+.ix-foot-page p { margin: .3rem 0; }
+.ix-404 { padding-block: 18vh; }
+.ix-404 h1 { font-family: var(--ix-serif); font-weight: 500; font-size: clamp(2.2rem, 6vw, 4rem); margin: 0 0 1rem; line-height: 1.1; }
+
+/* --- small screens ------------------------------------------------------- */
+@media (max-width: 40rem) {
+  .ix-tools > a:not(.ix-btn) { display: none; }
+  .ix-spectrum { height: 1.8rem; gap: 3px; margin-block-start: 1.6rem; }
+  .ix-tiles { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .ix-tile { padding: .75rem .8rem .7rem; padding-inline-start: 1rem; }
+  .ix-tile-v { font-size: 1.15rem; }
+  .ix-tile-site { font-size: .78rem; }
+  .ix-tile.ix-in-season .ix-season { display: none; }
+  .ix-card { min-height: 0; }
+  .ix-mark { font-size: 4.8rem; }
+  .ix-ghead { grid-template-columns: 1fr; }
+  .ix-gnum { grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-card, .ix-tile, .ix-spectrum a, .ix-card::before { animation: none; transition: none; }
+}

@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/data" },
+    { "path": "packages/data-client" },
+    { "path": "packages/ui" },
+    { "path": "apps/archive" },
+    { "path": "apps/explore" },
+    { "path": "apps/home" },
+    { "path": "minisites" }
+  ]
+}

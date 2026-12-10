@@ -1,0 +1,178 @@
+/* parsha: a weekly magazine (docs/minisites/parsha.md). White page, a tall masthead with the
+   parsha's name set very large in Suez One (DM Serif Display for Latin), clear section heads, two columns of maamar blocks,
+   and one hue per chumash: the year has five seasons of colour. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Assistant", system-ui, sans-serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-family-longform: "Assistant", system-ui, sans-serif;
+  /* Display: DM Serif Display for Latin, Suez One for Hebrew (DM Serif has no Hebrew glyphs). */
+  --ms-font-display: "DM Serif Display", "Suez One", serif;
+  --wa-font-size-scale: 1.05;
+  --wa-font-weight-heading: 800;
+  --wa-border-radius-scale: 1;
+  --wa-space-scale: 1.15;
+  --ms-chumash-bereishis: #2f6fdb; --ms-chumash-shemos: #c2452d; --ms-chumash-vayikra: #7a4fc4;
+  --ms-chumash-bamidbar: #c58a17; --ms-chumash-devarim: #1b8562;
+  --ms-column: 72rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #ffffff; --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #f3f5f9; --wa-color-surface-border: #e1e5ee;
+  --wa-color-text-normal: #151a24; --wa-color-text-quiet: #5f6878;
+  --wa-color-text-link: #1f57b8;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #10131a; --wa-color-surface-raised: #181c26;
+  --wa-color-surface-lowered: #0b0d12; --wa-color-surface-border: #2a3040;
+  --wa-color-text-normal: #eef1f7; --wa-color-text-quiet: #9aa3b5;
+  --wa-color-text-link: #8fb6ff;
+}
+
+/* One hue per chumash, for local accents (cards, book tiles, links' rules). */
+[data-ch="bereishis"], [data-chumash="bereishis"] { --pl-c: var(--ms-chumash-bereishis); }
+[data-ch="shemos"], [data-chumash="shemos"] { --pl-c: var(--ms-chumash-shemos); }
+[data-ch="vayikra"], [data-chumash="vayikra"] { --pl-c: var(--ms-chumash-vayikra); }
+[data-ch="bamidbar"], [data-chumash="bamidbar"] { --pl-c: var(--ms-chumash-bamidbar); }
+[data-ch="devarim"], [data-chumash="devarim"] { --pl-c: var(--ms-chumash-devarim); }
+
+/* Five brand scales (build/brand-scale.mjs on each chumash key, Devarim's #1f8f6a darkened to
+   #1b8562 so white text reaches 4.5:1). The page's issue carries data-chumash; :has() moves the
+   whole page, header and player included, onto that chumash's scale. Bereishis comes last so the
+   index card keeps the site key. */
+/* shemos #c2452d */
+:root:has(main [data-chumash="shemos"]) { --wa-color-brand-10: #500a00; --wa-color-brand-20: #731200; --wa-color-brand-30: #961f05; --wa-color-brand-40: #c2452d; --wa-color-brand-50: #d3553d; --wa-color-brand-60: #ec7158; --wa-color-brand-70: #ff917a; --wa-color-brand-80: #ffbbab; --wa-color-brand-90: #ffded6; --wa-color-brand-95: #fff0ec; --wa-color-brand-05: #380500; --wa-color-brand: #c2452d; --wa-color-brand-fill-loud: #c2452d; --wa-color-brand-border-loud: #c2452d; --wa-color-brand-on-loud: #ffffff; --ms-brand-key: #c2452d; --ms-brand-on: #ffffff; }
+:root.wa-light:has(main [data-chumash="shemos"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-95); --wa-color-brand-fill-normal: var(--wa-color-brand-90); --wa-color-brand-border-quiet: var(--wa-color-brand-90); --wa-color-brand-border-normal: var(--wa-color-brand-80); --wa-color-brand-on-quiet: var(--wa-color-brand-40); --wa-color-brand-on-normal: var(--wa-color-brand-30); }
+:root.wa-dark:has(main [data-chumash="shemos"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-10); --wa-color-brand-fill-normal: var(--wa-color-brand-20); --wa-color-brand-border-quiet: var(--wa-color-brand-20); --wa-color-brand-border-normal: var(--wa-color-brand-30); --wa-color-brand-on-quiet: var(--wa-color-brand-70); --wa-color-brand-on-normal: var(--wa-color-brand-80); }
+/* vayikra #7a4fc4 */
+:root:has(main [data-chumash="vayikra"]) { --wa-color-brand-10: #340466; --wa-color-brand-20: #491c85; --wa-color-brand-30: #5f33a3; --wa-color-brand-40: #7a4fc4; --wa-color-brand-50: #9067dc; --wa-color-brand-60: #a782f3; --wa-color-brand-70: #bda1ff; --wa-color-brand-80: #d3c3ff; --wa-color-brand-90: #e9e1ff; --wa-color-brand-95: #f4f1ff; --wa-color-brand-05: #230049; --wa-color-brand: #7a4fc4; --wa-color-brand-fill-loud: #7a4fc4; --wa-color-brand-border-loud: #7a4fc4; --wa-color-brand-on-loud: #ffffff; --ms-brand-key: #7a4fc4; --ms-brand-on: #ffffff; }
+:root.wa-light:has(main [data-chumash="vayikra"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-95); --wa-color-brand-fill-normal: var(--wa-color-brand-90); --wa-color-brand-border-quiet: var(--wa-color-brand-90); --wa-color-brand-border-normal: var(--wa-color-brand-80); --wa-color-brand-on-quiet: var(--wa-color-brand-40); --wa-color-brand-on-normal: var(--wa-color-brand-30); }
+:root.wa-dark:has(main [data-chumash="vayikra"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-10); --wa-color-brand-fill-normal: var(--wa-color-brand-20); --wa-color-brand-border-quiet: var(--wa-color-brand-20); --wa-color-brand-border-normal: var(--wa-color-brand-30); --wa-color-brand-on-quiet: var(--wa-color-brand-70); --wa-color-brand-on-normal: var(--wa-color-brand-80); }
+/* bamidbar #c58a17 */
+:root:has(main [data-chumash="bamidbar"]) { --wa-color-brand-10: #392400; --wa-color-brand-20: #533700; --wa-color-brand-30: #6f4b00; --wa-color-brand-40: #8f6200; --wa-color-brand-50: #ad7700; --wa-color-brand-60: #c58a17; --wa-color-brand-70: #e3a846; --wa-color-brand-80: #fcc36a; --wa-color-brand-90: #ffe1b7; --wa-color-brand-95: #fff1de; --wa-color-brand-05: #261700; --wa-color-brand: #c58a17; --wa-color-brand-fill-loud: #c58a17; --wa-color-brand-border-loud: #c58a17; --wa-color-brand-on-loud: var(--wa-color-brand-05); --ms-brand-key: #c58a17; --ms-brand-on: var(--wa-color-brand-05); }
+:root.wa-light:has(main [data-chumash="bamidbar"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-95); --wa-color-brand-fill-normal: var(--wa-color-brand-90); --wa-color-brand-border-quiet: var(--wa-color-brand-90); --wa-color-brand-border-normal: var(--wa-color-brand-80); --wa-color-brand-on-quiet: var(--wa-color-brand-40); --wa-color-brand-on-normal: var(--wa-color-brand-30); }
+:root.wa-dark:has(main [data-chumash="bamidbar"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-10); --wa-color-brand-fill-normal: var(--wa-color-brand-20); --wa-color-brand-border-quiet: var(--wa-color-brand-20); --wa-color-brand-border-normal: var(--wa-color-brand-30); --wa-color-brand-on-quiet: var(--wa-color-brand-70); --wa-color-brand-on-normal: var(--wa-color-brand-80); }
+/* devarim #1b8562 */
+:root:has(main [data-chumash="devarim"]) { --wa-color-brand-10: #003222; --wa-color-brand-20: #004933; --wa-color-brand-30: #006246; --wa-color-brand-40: #1b8562; --wa-color-brand-50: #369773; --wa-color-brand-60: #56af8c; --wa-color-brand-70: #77c8a6; --wa-color-brand-80: #9adfc1; --wa-color-brand-90: #bcf5db; --wa-color-brand-95: #d5ffeb; --wa-color-brand-05: #002115; --wa-color-brand: #1b8562; --wa-color-brand-fill-loud: #1b8562; --wa-color-brand-border-loud: #1b8562; --wa-color-brand-on-loud: #ffffff; --ms-brand-key: #1b8562; --ms-brand-on: #ffffff; }
+:root.wa-light:has(main [data-chumash="devarim"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-95); --wa-color-brand-fill-normal: var(--wa-color-brand-90); --wa-color-brand-border-quiet: var(--wa-color-brand-90); --wa-color-brand-border-normal: var(--wa-color-brand-80); --wa-color-brand-on-quiet: var(--wa-color-brand-30); --wa-color-brand-on-normal: var(--wa-color-brand-30); }
+:root.wa-dark:has(main [data-chumash="devarim"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-10); --wa-color-brand-fill-normal: var(--wa-color-brand-20); --wa-color-brand-border-quiet: var(--wa-color-brand-20); --wa-color-brand-border-normal: var(--wa-color-brand-30); --wa-color-brand-on-quiet: var(--wa-color-brand-70); --wa-color-brand-on-normal: var(--wa-color-brand-80); }
+/* bereishis #2f6fdb */
+:root:has(main [data-chumash="bereishis"]) { --wa-color-brand-10: #002360; --wa-color-brand-20: #003589; --wa-color-brand-30: #0a4aaf; --wa-color-brand-40: #2f6fdb; --wa-color-brand-50: #3e7feb; --wa-color-brand-60: #5d99ff; --wa-color-brand-70: #88b5ff; --wa-color-brand-80: #b2cfff; --wa-color-brand-90: #d9e7ff; --wa-color-brand-95: #edf4ff; --wa-color-brand-05: #001644; --wa-color-brand: #2f6fdb; --wa-color-brand-fill-loud: #2f6fdb; --wa-color-brand-border-loud: #2f6fdb; --wa-color-brand-on-loud: #ffffff; --ms-brand-key: #2f6fdb; --ms-brand-on: #ffffff; }
+:root.wa-light:has(main [data-chumash="bereishis"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-95); --wa-color-brand-fill-normal: var(--wa-color-brand-90); --wa-color-brand-border-quiet: var(--wa-color-brand-90); --wa-color-brand-border-normal: var(--wa-color-brand-80); --wa-color-brand-on-quiet: var(--wa-color-brand-30); --wa-color-brand-on-normal: var(--wa-color-brand-30); }
+:root.wa-dark:has(main [data-chumash="bereishis"]) { --wa-color-brand-fill-quiet: var(--wa-color-brand-10); --wa-color-brand-fill-normal: var(--wa-color-brand-20); --wa-color-brand-border-quiet: var(--wa-color-brand-20); --wa-color-brand-border-normal: var(--wa-color-brand-30); --wa-color-brand-on-quiet: var(--wa-color-brand-70); --wa-color-brand-on-normal: var(--wa-color-brand-80); }
+
+
+/* Chrome */
+.ms-header { border-block-end: 4px solid var(--wa-color-brand-fill-loud); }
+.ms-brand { font-family: var(--ms-font-display); font-weight: 400; letter-spacing: 0.01em; }
+.ms-nav a[aria-current="page"] { text-decoration-color: var(--wa-color-brand-fill-loud); text-decoration-thickness: 3px; }
+
+/* The masthead */
+.pl-mast { padding-block: var(--wa-space-l) var(--wa-space-m); border-block-end: 6px solid var(--wa-color-brand-fill-loud); margin-block-end: var(--wa-space-l); }
+.pl-eyebrow { margin: 0; text-transform: uppercase; letter-spacing: 0.14em; font-size: var(--wa-font-size-s); font-weight: 800; color: var(--wa-color-brand-on-quiet); }
+.pl-eyebrow a { color: inherit; }
+.masthead { font-family: var(--ms-font-display); font-weight: 400; font-size: clamp(3rem, 12vw, 8rem); line-height: 1; margin: 0.08em 0 0; color: var(--wa-color-brand-fill-loud); text-align: start; }
+.wa-dark .masthead { color: var(--wa-color-brand-70); }
+.pl-translit { margin: 0.2em 0 0; font-family: var(--ms-font-display); font-size: var(--wa-font-size-xl); color: var(--wa-color-text-quiet); }
+.pl-stats { margin: var(--wa-space-s) 0 0; color: var(--wa-color-text-quiet); font-variant-numeric: tabular-nums; }
+
+/* The cover: when it is read, beside the play button and the chips */
+.pl-cover { display: grid; gap: var(--wa-space-l); margin-block-end: var(--wa-space-l); }
+@media (min-width: 56rem) { .pl-cover { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
+.pl-when { background: var(--wa-color-surface-lowered); border-radius: var(--wa-border-radius-l); padding: var(--wa-space-m); }
+.pl-when-h { margin: 0 0 var(--wa-space-s); font-size: var(--wa-font-size-m); text-transform: uppercase; letter-spacing: 0.1em; color: var(--wa-color-text-quiet); }
+.pl-when-t { border-collapse: collapse; inline-size: 100%; font-size: var(--wa-font-size-s); }
+.pl-when-t th, .pl-when-t td { text-align: start; vertical-align: top; padding: 0.45em 0.5em; border-block-start: 1px solid var(--wa-color-surface-border); }
+.pl-when-t tr:first-child > * { border-block-start: 0; }
+.pl-when-t th { font-weight: 700; white-space: nowrap; }
+.pl-when-t tr:target { background: var(--wa-color-brand-fill-quiet); box-shadow: inset 4px 0 0 var(--wa-color-brand-fill-loud); }
+.pl-hd, .pl-civil { display: block; }
+.pl-civil { font-weight: 400; color: var(--wa-color-text-quiet); }
+.pl-il, .pl-next, .pl-sched { display: block; }
+.pl-next { color: var(--wa-color-text-quiet); }
+.pl-when-none { color: var(--wa-color-text-quiet); margin: 0; }
+.pl-tools .ms-listbar { margin-block-start: 0; }
+.pl-tools .ms-playall { border-radius: 999px; }
+
+/* Length chips: radio buttons read by :has() (no script). */
+
+/* Bands */
+.pl-band { margin-block: var(--wa-space-xl) 0; }
+.pl-band-h { font-size: var(--wa-font-size-2xl); margin: 0 0 var(--wa-space-2xs); padding-block-start: var(--wa-space-s); border-block-start: 3px solid var(--wa-color-text-normal); display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap; }
+.pl-band-h .ms-n { font-size: var(--wa-font-size-m); font-weight: 600; }
+.pl-band-h a { color: inherit; text-decoration: none; }
+.pl-band-rebbe .pl-band-h { border-block-start-color: var(--wa-color-brand-fill-loud); }
+.pl-band-rebbe .ms-list { background: var(--wa-color-brand-fill-quiet); border-radius: var(--wa-border-radius-l); padding: var(--wa-space-2xs) var(--wa-space-s); }
+.pl-band-sub { margin: 0 0 var(--wa-space-m); color: var(--wa-color-text-quiet); }
+.pl-part { font-family: var(--ms-font-display); font-weight: 400; font-size: clamp(2rem, 6vw, 3.5rem); margin: var(--wa-space-2xl) 0 0; border-block-end: 3px solid var(--pl-c); }
+.pl-part a { color: inherit; text-decoration: none; }
+.pl-part-en { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-m); color: var(--wa-color-text-quiet); }
+
+/* Maamar blocks: two columns on a desk */
+.pl-blocks { display: grid; gap: 0 var(--wa-space-m); align-items: start; }
+@media (min-width: 60rem) { .pl-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pl-blocks .pl-block[open] { grid-column: 1 / -1; } }
+.pl-block { border-block-start: 3px solid var(--wa-color-brand-fill-loud); border-radius: 0 0 var(--wa-border-radius-m) var(--wa-border-radius-m); }
+.pl-block > summary { align-items: baseline; }
+.pl-block-head { display: flex; flex-direction: column; gap: 0.15em; min-inline-size: 0; }
+.pl-dh { font-size: var(--wa-font-size-l); font-weight: 800; }
+.pl-block-meta { font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+.pl-block-body { padding-block-end: var(--wa-space-s); }
+.pl-teachers { margin: 0; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.pl-teacher-list { list-style: none; padding: 0; margin: 0.2em 0 var(--wa-space-s); display: flex; flex-wrap: wrap; gap: 0.3em; }
+.pl-teacher-list > li { margin: 0; background: var(--wa-color-surface-lowered); border-radius: 999px; padding: 0.1em 0.7em; font-size: var(--wa-font-size-s); font-weight: 600; }
+.pl-block-links { display: flex; flex-wrap: wrap; gap: var(--wa-space-m); margin: 0 0 var(--wa-space-s); font-size: var(--wa-font-size-s); }
+.pl-block-links a { font-weight: 700; }
+
+/* Home: this week, the five books, Shabbos by Shabbos */
+.pl-thisweek { margin-block-end: var(--wa-space-2xl); }
+.pl-eyebrow-week { font-size: var(--wa-font-size-m); }
+.pl-thisweek .ms-today-wait { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-l); }
+.pl-books h2, .pl-schedule h2 { font-size: var(--wa-font-size-2xl); border-block-start: 3px solid var(--wa-color-text-normal); padding-block-start: var(--wa-space-s); margin-block: var(--wa-space-2xl) var(--wa-space-s); }
+.pl-book-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wa-space-s); grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+.pl-book-list a { display: flex; flex-direction: column; gap: 0.3em; text-decoration: none; color: var(--wa-color-text-normal); background: var(--wa-color-surface-lowered); border-block-start: 8px solid var(--pl-c); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-m); min-block-size: 6rem; }
+.pl-book-list a:hover { background: var(--wa-color-surface-raised); box-shadow: 0 0 0 1px var(--pl-c); }
+.pl-book-h { font-family: var(--ms-font-display); font-size: var(--wa-font-size-xl); }
+.pl-book-n { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.pl-more { display: flex; flex-wrap: wrap; gap: var(--wa-space-s); margin-block: var(--wa-space-m); }
+.pl-more .ms-btn { background: transparent; color: var(--wa-color-text-normal); border: 2px solid var(--wa-color-text-normal); border-radius: 999px; }
+.pl-year > summary .ms-group-t { font-family: var(--ms-font-display); font-weight: 400; font-size: var(--wa-font-size-l); }
+.pl-weeks { list-style: none; padding: 0; margin: 0 0 var(--wa-space-s); columns: 18rem; column-gap: var(--wa-space-l); }
+.pl-weeks > li { break-inside: avoid; display: flex; gap: var(--wa-space-s); padding: 0.4em 0; border-block-end: 1px solid var(--wa-color-surface-border); font-size: var(--wa-font-size-s); }
+.pl-date { flex: 0 0 9rem; }
+.pl-r a { font-weight: 700; }
+.pl-differs .pl-il { color: var(--wa-color-text-quiet); }
+.pl-yt { color: var(--wa-color-text-quiet); font-style: italic; }
+
+/* The tables of contents */
+.pl-cards { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; gap: var(--wa-space-s); grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.pl-card { border-block-start: 6px solid var(--pl-c); background: var(--wa-color-surface-lowered); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-s) var(--wa-space-m) var(--wa-space-m); display: flex; flex-direction: column; gap: 0.3em; }
+.pl-card-a { display: flex; flex-direction: column; gap: 0.15em; text-decoration: none; color: var(--wa-color-text-normal); }
+.pl-card-he { font-family: var(--ms-font-display); font-size: 2.2rem; line-height: 1.15; }
+.pl-card-en { font-weight: 700; }
+.pl-card-n, .pl-card-sub, .pl-card-j { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.pl-card-a:hover .pl-card-he { text-decoration: underline; text-decoration-color: var(--pl-c); text-decoration-thickness: 3px; }
+.pl-allbook > h2 { font-family: var(--ms-font-display); font-weight: 400; font-size: var(--wa-font-size-2xl); border-block-end: 4px solid var(--pl-c); margin-block: var(--wa-space-2xl) 0; }
+.pl-allbook > h2 a { color: inherit; text-decoration: none; }
+.pl-booknav ul { list-style: none; padding: 0; margin: var(--wa-space-xl) 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-s); }
+.pl-booknav li > * { display: inline-block; padding: 0.3em 0.9em; border-radius: 999px; border: 2px solid var(--pl-c, var(--wa-color-brand-fill-loud)); text-decoration: none; color: var(--wa-color-text-normal); font-weight: 700; }
+.pl-booknav [aria-current] { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); border-color: transparent; }
+
+/* Yom Tov */
+.pl-yt-text { font-size: var(--wa-font-size-l); max-inline-size: 44rem; }
+
+.ms-row { padding-block: var(--wa-space-xs); }
+
+/* The masthead sits on the page's own side; the transliteration is for English readers. */
+.masthead { text-align: left; }
+:root[data-ui="he"] .masthead { text-align: right; }
+:root[data-ui="he"] .pl-translit { display: none; }
+.pl-civil { unicode-bidi: isolate; }
+.pl-part + .pl-band { margin-block-start: var(--wa-space-m); }
+.pl-part + .pl-band > .pl-band-h { border-block-start: 0; padding-block-start: 0; }
+
+/* Chips as flat pills (the Awesome theme's native button bevel is for real buttons). */
+.ms-chip { box-shadow: none; border: 1px solid var(--wa-color-brand-border-normal); min-block-size: 0; block-size: auto; line-height: 1.5; padding: 0.2em 0.8em; font-weight: 400; translate: none; }
+.ms-chip[aria-pressed="true"] { border-color: transparent; }
+/* Bamidbar's amber is 3:1 on white: its masthead uses the deeper tint in the light scheme. */
+.wa-light [data-chumash="bamidbar"] .masthead { color: var(--wa-color-brand-40); }
+/* A band whose rows the length or language chips hide all of goes too. */
+.pl-bands .pl-band:has(.ms-row):not(:has(.ms-row:not([hidden]))) { display: none; }

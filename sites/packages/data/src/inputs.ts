@@ -1,0 +1,307 @@
+/**
+ * The committed inputs of the pipeline (docs/data-layer.md#inputs): their row shapes,
+ * as far as the pipeline reads them, and one loader that checks every shard hash.
+ * Rows are third-party data; only the fields named here are used.
+ */
+import { join } from 'node:path';
+import { readDataset, readJson, sha256, type Dataset } from './io';
+import type { AudioPolicy, CalRole, SiteConfig } from './types';
+
+export interface URecording {
+  rid: number;
+  src: 'hm' | 'otzer';
+  otzer_media_id: number | null;
+  otzer_shiur_id: number | null;
+  hm_item_id: number | null;
+  hm_category_ids: number[] | null;
+  title: string;
+  speaker_id: number | null;
+  speaker_method: 'author' | 'term' | 'none';
+  lang: string | null;
+  spoken_lang: string | null;
+  duration_s: number | null;
+  part_no: number | null;
+  rebbe: string[] | null;
+  work: string[] | null;
+  section: string[] | null;
+  parsha: string[] | null;
+  cal: string[] | null;
+  year: string[] | null;
+  genre: string[] | null;
+  topics: string[] | null;
+  persons: string[] | null;
+  cal_role: Record<string, CalRole> | null;
+  piece_sid: string | null;
+  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | null;
+  series_id: number | null;
+  cluster_id: number | null;
+  xmatch_tier: 'A' | 'B' | 'C' | 'X' | null;
+  flags: string[] | null;
+}
+
+export interface USpeaker {
+  speaker_id: number;
+  name_he: string | null;
+  name_en: string | null;
+  otzer_term_ids: number[] | null;
+  hm_author_ids: number[] | null;
+  otzer_classes: number | null;
+  hm_items: number | null;
+  is_person: boolean;
+}
+
+export interface USubject {
+  key: number;
+  sid: string;
+  facet: string;
+  label_he: string | null;
+  label_en: string | null;
+  parent_sid: string | null;
+  aliases: string[] | null;
+}
+
+export interface USeries {
+  ser_id: number;
+  src: 'hm' | 'otzer';
+  speaker_id: number | null;
+  work: string | null;
+  section_scope: string[] | null;
+  label: string;
+  hm_category_id: number | null;
+  units: number | null;
+}
+
+export interface USeriesLink {
+  otzer_ser_id: number;
+  hm_ser_id: number;
+  files_matched: number;
+  share: number;
+  tier: 'A' | 'B';
+}
+
+export interface UCluster {
+  cluster_id: number;
+  kind: string;
+  member_rids: number[];
+  canonical_rid: number;
+  tier: 'A' | 'B' | 'C';
+  authors_differ: boolean;
+  langs_differ: boolean;
+}
+
+export interface UClassMatch {
+  uid: number;
+  hm_category_id: number | null;
+  tier: 'A' | 'B';
+}
+
+export interface OtzerMedia {
+  id: number;
+  mime: string;
+  url: string;
+  bitrate_kbps: number | string;
+}
+
+export interface OtzerShiur {
+  shiur_id: number;
+  display_title: string;
+  pdf: string;
+  courtesy: string;
+  courtesy_url: string;
+  part_ids: number[];
+  litwork_ids: number[];
+  topic_ids: number[];
+}
+
+export interface HmItem {
+  id: number;
+  audio_url: string | null;
+  category_ids: number[] | null;
+  category_positions: number[] | null;
+}
+
+export interface HmCategoryRow {
+  id: number;
+  title: string;
+  parent_id: number | null;
+  lang: string | null;
+  path_ids: number[];
+  series_id: number | null;
+}
+
+export interface MediaHead {
+  id: number;
+  status: number;
+  content_length: number | null;
+}
+
+export interface TeacherFile {
+  key: number;
+  drive_id: string;
+  drive_url: string;
+  /** Drive's "last modified" date as crawled, `YYYY-MM-DD` (or empty). */
+  drive_modified: string;
+  folder_path: string;
+  filename: string;
+  collection: string;
+  language: string;
+  language_label: string;
+  audience: string;
+  track: string;
+  venue: string;
+  subject: string;
+  book: string;
+  series: string;
+  perek: string;
+  part_number: number | null;
+  part_suffix?: string;
+  part_ref: string;
+  recorded_date: string;
+  hebrew_date: string;
+  taught_year: number | null;
+  title: string;
+  u_rebbe: string;
+  u_work: string;
+  u_section: string;
+  u_parsha: string;
+  u_cal: string;
+  u_year: string;
+  u_genre: string;
+  u_piece: string;
+  /** Semicolon list of catalog anomaly flags. */
+  flags: string;
+}
+
+export interface TeacherFolderRow {
+  key: number;
+  folder_path: string;
+  collection: string;
+  language: string;
+  book: string;
+  series: string;
+  u_work: string;
+  part_min: number | null;
+  part_max: number | null;
+  missing_parts: string;
+}
+
+export interface TeacherAudio {
+  key: number;
+  status: string;
+  public_url: string | null;
+  output_duration_s: number | null;
+  output_size_bytes: number | null;
+  warnings: string[] | null;
+  /** sha256 of the original file's bytes. */
+  source_sha256?: string | null;
+  /** The HTTP `Last-Modified` Drive served for the original (`Mon, 09 Mar 2026 10:11:12 GMT`). */
+  source_drive_last_modified?: string | null;
+}
+
+export interface Crosswalk {
+  drive_id: string;
+  unified_rid: number | null;
+  tier: 'A' | 'B' | 'C';
+}
+
+export interface Vocab {
+  months: { id: string; num: number }[];
+  parshiyos: { id: string; en: string; chumash: string; aliases: string[] }[];
+  chumashim: { id: string }[];
+  works: { id: string }[];
+  rebbes: { id: string }[];
+}
+
+export interface OtzerTermsFile {
+  [taxonomy: string]: { id: number; name: string }[];
+}
+
+export interface Teacher {
+  name: 'gurari' | 'baras';
+  files: Dataset<TeacherFile>;
+  folders: Dataset<TeacherFolderRow>;
+  audio: Dataset<TeacherAudio>;
+  speakerId: number;
+  artist: string;
+}
+
+export interface Summary {
+  datasets: Record<string, number>;
+}
+
+export interface Inputs {
+  recordings: Dataset<URecording>;
+  speakers: Dataset<USpeaker>;
+  subjects: Dataset<USubject>;
+  series: Dataset<USeries>;
+  seriesLinks: Dataset<USeriesLink>;
+  clusters: Dataset<UCluster>;
+  classMatches: Dataset<UClassMatch>;
+  otzerMedia: Dataset<OtzerMedia>;
+  otzerShiurim: Dataset<OtzerShiur>;
+  hmItems: Dataset<HmItem>;
+  hmCategories: Dataset<HmCategoryRow>;
+  mediaHead: Dataset<MediaHead>;
+  crosswalk: Dataset<Crosswalk>;
+  gurari: Teacher;
+  baras: Teacher;
+  vocab: Vocab;
+  otzerTerms: OtzerTermsFile;
+  otzerTermParent: Record<string, number | null>;
+  summary: Summary;
+  policy: AudioPolicy;
+  site: SiteConfig;
+  /** sha256 of every single-file input (vocab, terms, sync, config), in a fixed order. */
+  fileHashes: string[];
+}
+
+export const BARAS_ID = 9001;
+
+export function loadInputs(sitesRoot: string): Inputs {
+  const ds = <T>(rel: string): Dataset<T> => readDataset<T>(sitesRoot, rel);
+  const fileHashes: string[] = [];
+  const json = <T>(rel: string): T => {
+    const v = readJson<T>(join(sitesRoot, rel));
+    fileHashes.push(sha256(JSON.stringify(v)));
+    return v;
+  };
+  const vocabFile = <T>(name: string): T => json<T>(`../unified/data/vocab/${name}.json`);
+  const cal = vocabFile<{ months: Vocab['months'] }>('calendar');
+  const par = vocabFile<{ parshiyos: Vocab['parshiyos']; chumashim: Vocab['chumashim'] }>('parshiyos');
+  const works = vocabFile<{ works: Vocab['works'] }>('works');
+  const rebbes = vocabFile<{ rebbes: Vocab['rebbes'] }>('rebbes');
+  const gSync = json<{ unified_speaker_id: number; artist: string }>('../gurari/sync.json');
+  const bSync = json<{ artist: string }>('../baras/sync.json');
+  const teacher = (name: 'gurari' | 'baras', speakerId: number, artist: string): Teacher => ({
+    name,
+    files: ds(`../${name}/data/catalog/files`),
+    folders: ds(`../${name}/data/catalog/series`),
+    audio: ds(`../${name}/data/audio/files`),
+    speakerId,
+    artist,
+  });
+  return {
+    recordings: ds('../unified/data/recordings'),
+    speakers: ds('../unified/data/speakers'),
+    subjects: ds('../unified/data/subjects'),
+    series: ds('../unified/data/series'),
+    seriesLinks: ds('../unified/data/series_links'),
+    clusters: ds('../unified/data/clusters'),
+    classMatches: ds('../unified/data/class_matches'),
+    otzerMedia: ds('../otzer/data/catalog/media'),
+    otzerShiurim: ds('../otzer/data/catalog/shiurim'),
+    hmItems: ds('../chassidus/data/catalog/items'),
+    hmCategories: ds('../chassidus/data/catalog/categories'),
+    mediaHead: ds('../chassidus/data/hosting/media_head'),
+    crosswalk: ds('../gurari/data/crosswalk/hm'),
+    gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
+    baras: teacher('baras', BARAS_ID, bSync.artist),
+    vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
+    otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),
+    otzerTermParent: json<{ parent: Record<string, number | null> }>('../unified/data/otzer_term_tree.json').parent,
+    summary: json<Summary>('../unified/data/summary.json'),
+    policy: json<AudioPolicy>('config/audio-policy.json'),
+    site: json<SiteConfig>('config/site.json'),
+    fileHashes,
+  };
+}

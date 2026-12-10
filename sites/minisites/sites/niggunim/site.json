@@ -1,0 +1,59 @@
+{
+ "slug": "niggunim",
+ "name": {"he": "ניגונים", "en": "Niggunim"},
+ "tagline": {"he": "ניגוני חב״ד: אלבומים, אוספים לפי סוג, ערבוב והשמעה רציפה", "en": "Chabad niggunim: albums, collections by kind, shuffle and play-through"},
+ "group": "table",
+ "ui_langs": ["en", "he"],
+ "dir_default": "rtl",
+ "wa": {"theme": "awesome", "palette": "bright", "brand": "yellow", "scheme": "dark"},
+ "brand_key": "#b8860b",
+ "fonts": ["karantina", "heebo", "bebas-neue"],
+ "select": {"has": ["genre", "genre:niggun"]},
+ "featured": null,
+ "routes": [
+  {"path": "/", "module": "site:home", "params": {
+   "mix": 36,
+   "collections": [
+    {"id": 56343, "featured": true, "title": {"en": "Zalman Goldstein", "he": "זלמן גולדשטיין"}, "note": {"en": "Published albums", "he": "אלבומים"}},
+    {"id": 54727, "featured": true, "title": {"en": "Nichoach", "he": "ניח״ח"}, "note": {"en": "The Nichoach series, volumes 1 to 16", "he": "סדרת ניח״ח, כרכים א–טז"}},
+    {"id": 54726, "featured": true, "title": {"en": "Heichal Negina (English edition)", "he": "היכל נגינה (מהדורה אנגלית)"}},
+    {"id": 26182, "featured": true, "title": {"en": "Heichal Negina (Yiddish edition)", "he": "היכל נגינה (מהדורת אידיש)"}},
+    {"id": 26163, "title": {"en": "Reb Yoel Kahn", "he": "ר' יואל כהן"}, "note": {"en": "Niggunim sung and explained by Reb Yoel Kahn", "he": "ניגונים בביצוע ובביאור ר' יואל כהן"}},
+    {"id": 530, "title": {"en": "At the Rebbe's farbrengens", "he": "בהתוועדויות הרבי"}},
+    {"id": 63191, "title": {"en": "Yossi Cohen Kapelle", "he": "קאפעליע יוסי כהן"}}
+   ],
+   "exclude_albums": [591],
+   "editions": [[26182, 54726]],
+   "kinds": [
+    {"slug": "farbrengen", "title": {"en": "Farbrengen niggunim", "he": "ניגוני התוועדות"}, "cats": [54777, 26198, 26176], "link": {"href": "/farbrengen/", "label": {"en": "Farbrengens of chassidim", "he": "התוועדויות חסידים"}}},
+    {"slug": "simcha", "title": {"en": "Joy and dance", "he": "ניגוני שמחה וריקוד"}, "cats": [54778, 26183, 26164]},
+    {"slug": "shabbos-yom-tov", "title": {"en": "Shabbos and Yom Tov", "he": "שבת ויום טוב"}, "cats": [54776, 54784, 26184, 26189, 26165, 26169]},
+    {"slug": "yamim-noraim", "title": {"en": "Nusach of the High Holidays", "he": "נוסח ימים נוראים"}, "cats": [54783, 26203, 26181]},
+    {"slug": "marches", "title": {"en": "Marches", "he": "ניגוני מארש"}, "cats": [54779, 26190]},
+    {"slug": "chassidim", "title": {"en": "Niggunim of chassidim", "he": "ניגוני חסידים"}, "cats": [54780, 26191, 26170, 54782, 26185]},
+    {"slug": "rebbe-taught", "title": {"en": "Taught by the Rebbe", "he": "ניגונים שהרבי לימד"}, "cats": [54775, 26188, 26168]},
+    {"slug": "baal-shem-tov", "title": {"en": "The Baal Shem Tov and his students", "he": "הבעש״ט ותלמידיו"}, "cats": [54765, 26199, 26177]},
+    {"slug": "alter-rebbe", "title": {"en": "The Alter Rebbe and his chassidim", "he": "אדמו״ר הזקן וחסידיו"}, "cats": [54766, 54767, 26202, 26196, 26180, 26174]},
+    {"slug": "mitteler-rebbe", "title": {"en": "The Mitteler Rebbe's chassidim", "he": "חסידי אדמו״ר האמצעי"}, "cats": [54768, 26197, 26175]},
+    {"slug": "tzemach-tzedek", "title": {"en": "The Tzemach Tzedek and his chassidim", "he": "הצמח צדק וחסידיו"}, "cats": [54769, 26201, 26179]},
+    {"slug": "maharash", "title": {"en": "The Rebbe Maharash and his chassidim", "he": "אדמו״ר מהר״ש וחסידיו"}, "cats": [54771, 26200, 26178]},
+    {"slug": "rashab", "title": {"en": "The Rebbe Rashab's chassidim", "he": "חסידי אדמו״ר הרש״ב"}, "cats": [54773, 26195, 26173]},
+    {"slug": "reb-hillel", "title": {"en": "Reb Hillel Paritcher", "he": "ר' הלל פאריטשער"}, "cats": [54770, 26186, 26166]},
+    {"slug": "nikolayev", "title": {"en": "Nikolayev", "he": "ניקאלאיעוו"}, "cats": [54774, 26194, 26172]},
+    {"slug": "klimovitch-nevel", "title": {"en": "Klimovitch and Nevel", "he": "קלימאוויטש ונעוועל"}, "cats": [54772, 54781, 26192, 26193, 26171]}
+   ],
+   "doors": [
+    {"href": "/rebbe/", "label": {"en": "At the Rebbe's farbrengens", "he": "בהתוועדויות הרבי"}, "sub": {"en": "Niggunim sung at the Rebbe's farbrengens", "he": "ניגונים שהושרו בהתוועדויות הרבי"}},
+    {"href": "/all/", "label": {"en": "Every niggun", "he": "כל הניגונים"}, "sub": {"en": "One list, with a title filter", "he": "רשימה אחת, עם סינון לפי שם"}}
+   ]
+  }},
+  {"path": "/album/:album/", "module": "site:album", "params": {"page_size": 75}},
+  {"path": "/kind/:kind/", "module": "site:tracks", "params": {"by": "kind", "page_size": 75}},
+  {"path": "/rebbe/", "module": "site:tracks", "params": {"cats": [530], "speakers": [87], "page_size": 75,
+    "intro": {"en": "Niggunim as they were sung at the Rebbe's farbrengens, from the Kol Rabbeinu collection.", "he": "ניגונים כפי שהושרו בהתוועדויות הרבי, מאוסף קול רבינו."},
+    "link": {"href": "/kol-rabbeinu/", "label": {"en": "The Rebbe's farbrengens by date", "he": "התוועדויות הרבי לפי תאריך"}}},
+   "title": {"en": "At the Rebbe's farbrengens", "he": "בהתוועדויות הרבי"}, "nav": {"en": "The Rebbe's farbrengens", "he": "התוועדויות הרבי"}},
+  {"path": "/all/", "module": "site:tracks", "params": {"page_size": 75}, "title": {"en": "Every niggun", "he": "כל הניגונים"}, "nav": {"en": "All", "he": "הכל"}},
+  {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
+ ]
+}

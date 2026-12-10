@@ -1,0 +1,75 @@
+/* Explore site layer: the night sky. Loaded after shared.css. */
+@layer tlt {
+  /*
+   * The night sky: a faint starfield tiled over the page (a 23rem tile with eight stars of
+   * different sizes), so it reads as a texture, not as four lone dots that look like stray marks.
+   */
+  .shiurim-explore body {
+    --tlt-star: color-mix(in oklab, var(--wa-color-text-normal) 38%, transparent);
+    --tlt-star-dim: color-mix(in oklab, var(--wa-color-text-normal) 20%, transparent);
+    background:
+      radial-gradient(1px 1px at 7% 12%, var(--tlt-star) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 31% 63%, var(--tlt-star-dim) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1.5px 1.5px at 54% 27%, var(--tlt-star) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 77% 81%, var(--tlt-star-dim) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 91% 44%, var(--tlt-star) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 18% 89%, var(--tlt-star-dim) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1.5px 1.5px at 66% 6%, var(--tlt-star-dim) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 42% 96%, var(--tlt-star) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--wa-color-brand-50) 22%, transparent), transparent 70%),
+      radial-gradient(50rem 30rem at -10% 110%, color-mix(in oklab, var(--wa-color-cyan-50) 14%, transparent), transparent 70%),
+      var(--wa-color-surface-default);
+    background-attachment: fixed;
+  }
+  .shiurim-explore.wa-light body {
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--wa-color-brand-80) 40%, transparent), transparent 70%),
+      radial-gradient(50rem 30rem at -10% 110%, color-mix(in oklab, var(--wa-color-cyan-80) 35%, transparent), transparent 70%),
+      var(--wa-color-surface-default);
+  }
+  .shiurim-explore h1 {
+    font-size: var(--wa-font-size-3xl);
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 1.5rem var(--tlt-glow);
+  }
+  .shiurim-explore .tlt-card,
+  .shiurim-explore .tlt-p,
+  .shiurim-explore table {
+    background: color-mix(in oklab, var(--wa-color-surface-raised) 78%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0.5rem 2rem -0.75rem var(--tlt-glow), var(--wa-shadow-m);
+  }
+  .shiurim-explore .tlt-card:hover {
+    translate: 0 -2px;
+    transition: translate var(--wa-transition-normal);
+  }
+  .shiurim-explore table {
+    border-radius: var(--wa-border-radius-l);
+    overflow: hidden;
+  }
+  .shiurim-explore .tlt-p {
+    border-radius: var(--wa-border-radius-pill);
+    padding-inline: var(--wa-space-s) var(--wa-space-l);
+  }
+  @media (max-width: 30rem) {
+    .shiurim-explore .tlt-p {
+      border-radius: var(--wa-border-radius-l);
+      padding-inline: var(--wa-space-m);
+    }
+  }
+  .shiurim-explore .tlt-p .tlt-p-play {
+    background: linear-gradient(135deg, var(--wa-color-brand-fill-loud), var(--wa-color-pink-60));
+    box-shadow: 0 0 1.25rem var(--tlt-glow);
+  }
+  .shiurim-explore wa-drawer::part(dialog) {
+    background: color-mix(in oklab, var(--wa-color-surface-raised) 80%, transparent);
+    backdrop-filter: blur(16px);
+  }
+  .shiurim-explore wa-tab::part(base) {
+    border-radius: var(--wa-border-radius-pill);
+  }
+  .shiurim-explore .tlt-today {
+    color: var(--wa-color-warning-on-loud);
+    background: var(--wa-color-warning-fill-loud);
+  }
+}

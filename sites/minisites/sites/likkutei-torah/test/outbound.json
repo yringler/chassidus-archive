@@ -1,0 +1,482 @@
+{
+ "site": "likkutei-torah",
+ "note": "Links leaving /likkutei-torah/ (sibling mini-sites, the collection index, the archive, the Worker's /likkutei-torah/today redirect), collected from a build on real data by MS6. Every recording row also has a Details link to the archive's /r/<id> page (archive_rows), and link-out rows a Source link to the provider (source_rows: count of links per host).",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/likkutei-torah/",
+    "/likkutei-torah/404.html",
+    "/likkutei-torah/about/",
+    "/likkutei-torah/lt/",
+    "/likkutei-torah/lt/acharei/"
+   ],
+   "pages": 485
+  },
+  {
+   "href": "/likkutei-torah/today",
+   "from": [
+    "/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/parsha/",
+   "from": [
+    "/likkutei-torah/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/parsha/acharei/",
+   "from": [
+    "/likkutei-torah/lt/acharei/",
+    "/likkutei-torah/week/acharei/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/balak/",
+   "from": [
+    "/likkutei-torah/lt/balak/",
+    "/likkutei-torah/week/balak/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/bamidbar/",
+   "from": [
+    "/likkutei-torah/lt/bamidbar/",
+    "/likkutei-torah/week/bamidbar/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/bechukosai/",
+   "from": [
+    "/likkutei-torah/lt/bechukosai/",
+    "/likkutei-torah/week/bechukosai/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/behaaloscha/",
+   "from": [
+    "/likkutei-torah/lt/behaaloscha/",
+    "/likkutei-torah/week/behaaloscha/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/behar/",
+   "from": [
+    "/likkutei-torah/lt/behar/",
+    "/likkutei-torah/week/behar/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/bereishis/",
+   "from": [
+    "/likkutei-torah/torah-or/bereishis/",
+    "/likkutei-torah/week/bereishis/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/beshalach/",
+   "from": [
+    "/likkutei-torah/torah-or/beshalach/",
+    "/likkutei-torah/week/beshalach/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/bo/",
+   "from": [
+    "/likkutei-torah/torah-or/bo/",
+    "/likkutei-torah/week/bo/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/chayei-sarah/",
+   "from": [
+    "/likkutei-torah/torah-or/chayei-sarah/",
+    "/likkutei-torah/week/chayei-sarah/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/chukas/",
+   "from": [
+    "/likkutei-torah/lt/chukas/",
+    "/likkutei-torah/week/chukas/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/devarim/",
+   "from": [
+    "/likkutei-torah/lt/devarim/",
+    "/likkutei-torah/week/devarim/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/eikev/",
+   "from": [
+    "/likkutei-torah/lt/eikev/",
+    "/likkutei-torah/week/eikev/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/emor/",
+   "from": [
+    "/likkutei-torah/lt/emor/",
+    "/likkutei-torah/week/emor/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/haazinu/",
+   "from": [
+    "/likkutei-torah/lt/haazinu/",
+    "/likkutei-torah/week/haazinu/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/kedoshim/",
+   "from": [
+    "/likkutei-torah/lt/kedoshim/",
+    "/likkutei-torah/week/kedoshim/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/ki-savo/",
+   "from": [
+    "/likkutei-torah/lt/ki-savo/",
+    "/likkutei-torah/week/ki-savo/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/ki-seitzei/",
+   "from": [
+    "/likkutei-torah/lt/ki-seitzei/",
+    "/likkutei-torah/week/ki-seitzei/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/ki-sisa/",
+   "from": [
+    "/likkutei-torah/torah-or/ki-sisa/",
+    "/likkutei-torah/week/ki-sisa/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/korach/",
+   "from": [
+    "/likkutei-torah/lt/korach/",
+    "/likkutei-torah/week/korach/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/lech-lecha/",
+   "from": [
+    "/likkutei-torah/torah-or/lech-lecha/",
+    "/likkutei-torah/week/lech-lecha/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/masei/",
+   "from": [
+    "/likkutei-torah/lt/masei/",
+    "/likkutei-torah/week/masei/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/matos/",
+   "from": [
+    "/likkutei-torah/lt/matos/",
+    "/likkutei-torah/week/matos/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/metzora/",
+   "from": [
+    "/likkutei-torah/lt/metzora/",
+    "/likkutei-torah/week/metzora/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/miketz/",
+   "from": [
+    "/likkutei-torah/torah-or/miketz/",
+    "/likkutei-torah/week/miketz/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/mishpatim/",
+   "from": [
+    "/likkutei-torah/torah-or/mishpatim/",
+    "/likkutei-torah/week/mishpatim/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/naso/",
+   "from": [
+    "/likkutei-torah/lt/naso/",
+    "/likkutei-torah/week/naso/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/nitzavim/",
+   "from": [
+    "/likkutei-torah/lt/nitzavim/",
+    "/likkutei-torah/week/nitzavim/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/noach/",
+   "from": [
+    "/likkutei-torah/torah-or/noach/",
+    "/likkutei-torah/week/noach/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/pekudei/",
+   "from": [
+    "/likkutei-torah/lt/pekudei/",
+    "/likkutei-torah/torah-or/pekudei/",
+    "/likkutei-torah/week/pekudei/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/parsha/pinchas/",
+   "from": [
+    "/likkutei-torah/lt/pinchas/",
+    "/likkutei-torah/week/pinchas/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/reeh/",
+   "from": [
+    "/likkutei-torah/lt/reeh/",
+    "/likkutei-torah/week/reeh/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/shemini/",
+   "from": [
+    "/likkutei-torah/lt/shemini/",
+    "/likkutei-torah/week/shemini/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/shemos/",
+   "from": [
+    "/likkutei-torah/torah-or/shemos/",
+    "/likkutei-torah/week/shemos/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/shlach/",
+   "from": [
+    "/likkutei-torah/lt/shlach/",
+    "/likkutei-torah/week/shlach/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/shoftim/",
+   "from": [
+    "/likkutei-torah/week/shoftim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/parsha/tazria/",
+   "from": [
+    "/likkutei-torah/lt/tazria/",
+    "/likkutei-torah/week/tazria/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/terumah/",
+   "from": [
+    "/likkutei-torah/torah-or/terumah/",
+    "/likkutei-torah/week/terumah/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/tetzaveh/",
+   "from": [
+    "/likkutei-torah/torah-or/tetzaveh/",
+    "/likkutei-torah/week/tetzaveh/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/toldos/",
+   "from": [
+    "/likkutei-torah/torah-or/toldos/",
+    "/likkutei-torah/week/toldos/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/tzav/",
+   "from": [
+    "/likkutei-torah/lt/tzav/",
+    "/likkutei-torah/week/tzav/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vaera/",
+   "from": [
+    "/likkutei-torah/torah-or/vaera/",
+    "/likkutei-torah/week/vaera/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vaeschanan/",
+   "from": [
+    "/likkutei-torah/lt/vaeschanan/",
+    "/likkutei-torah/week/vaeschanan/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vayakhel/",
+   "from": [
+    "/likkutei-torah/torah-or/vayakhel/",
+    "/likkutei-torah/week/vayakhel/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vayechi/",
+   "from": [
+    "/likkutei-torah/torah-or/vayechi/",
+    "/likkutei-torah/week/vayechi/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vayera/",
+   "from": [
+    "/likkutei-torah/torah-or/vayera/",
+    "/likkutei-torah/week/vayera/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vayeshev/",
+   "from": [
+    "/likkutei-torah/torah-or/vayeshev/",
+    "/likkutei-torah/week/vayeshev/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vayetzei/",
+   "from": [
+    "/likkutei-torah/torah-or/vayetzei/",
+    "/likkutei-torah/week/vayetzei/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vayigash/",
+   "from": [
+    "/likkutei-torah/torah-or/vayigash/",
+    "/likkutei-torah/week/vayigash/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vayikra/",
+   "from": [
+    "/likkutei-torah/lt/vayikra/",
+    "/likkutei-torah/week/vayikra/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vayishlach/",
+   "from": [
+    "/likkutei-torah/torah-or/vayishlach/",
+    "/likkutei-torah/week/vayishlach/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/vezos-habracha/",
+   "from": [
+    "/likkutei-torah/lt/vezos-habracha/",
+    "/likkutei-torah/week/vezos-habracha/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/yisro/",
+   "from": [
+    "/likkutei-torah/torah-or/yisro/",
+    "/likkutei-torah/week/yisro/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/likkutei-torah/",
+    "/likkutei-torah/404.html",
+    "/likkutei-torah/about/",
+    "/likkutei-torah/lt/",
+    "/likkutei-torah/lt/acharei/"
+   ],
+   "pages": 485
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 1674,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1",
+   "https://archive.shiurim.torahlearningtools.com/r/10",
+   "https://archive.shiurim.torahlearningtools.com/r/100",
+   "https://archive.shiurim.torahlearningtools.com/r/1002172",
+   "https://archive.shiurim.torahlearningtools.com/r/1002173"
+  ]
+ },
+ "source_rows": {
+  "chassidus-content.com": 1647,
+  "chassidus.torahlearningtools.com": 46,
+  "otzerhachassidus.com": 1702
+ }
+}

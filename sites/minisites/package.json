@@ -1,0 +1,53 @@
+{
+  "name": "@tlt/minisites",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The mini-site collection: framework, build and site configs (Worker shiurim-collections)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsx build/cli.ts",
+    "dev": "tsx build/cli.ts --dev",
+    "counts": "tsx build/cli.ts --counts"
+  },
+  "dependencies": {
+    "@awesome.me/webawesome": "3.16.0",
+    "@fontsource-variable/assistant": "5.3.1",
+    "@fontsource-variable/bitter": "^5.3.1",
+    "@fontsource-variable/frank-ruhl-libre": "5.3.1",
+    "@fontsource-variable/fraunces": "5.3.1",
+    "@fontsource-variable/fredoka": "5.3.1",
+    "@fontsource-variable/heebo": "5.3.1",
+    "@fontsource-variable/miriam-libre": "5.3.1",
+    "@fontsource-variable/noto-sans-hebrew": "5.3.1",
+    "@fontsource-variable/noto-serif-hebrew": "5.3.1",
+    "@fontsource-variable/rubik": "5.3.1",
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource/alef": "5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/bellefair": "5.3.1",
+    "@fontsource/bona-nova": "5.3.1",
+    "@fontsource/david-libre": "5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans-hebrew": "5.3.1",
+    "@fontsource/karantina": "5.3.1",
+    "@fontsource/secular-one": "5.3.1",
+    "@fontsource/space-mono": "5.3.1",
+    "@fontsource/suez-one": "5.3.1",
+    "@fontsource/tinos": "5.3.1",
+    "@fontsource/varela-round": "5.3.1",
+    "marked": "18.4.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261208.1",
+    "@types/culori": "4.0.1",
+    "culori": "4.0.2",
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "wrangler": "4.173.0"
+  }
+}

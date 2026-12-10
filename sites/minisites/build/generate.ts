@@ -1,0 +1,161 @@
+/**
+ * The page generator: for each site, resolve `select`, expand routes into pages through
+ * the modules, render them in the chrome and write dist/mini/<slug>/…/index.html, the
+ * site's theme and card CSS under /<slug>/_/, its data shards under /<slug>/_/data/, the
+ * Worker's today.json, and its themed 404.
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { RegistryEntry, Src } from '@tlt/data/types';
+import { MODULE_DEFS } from '../framework/modules/index';
+import { rowsUnder } from '../framework/modules/util';
+import { todayTargets } from '../framework/modules/today/index';
+import { deriveDays } from './derive';
+import { validateSite, type RouteConfig, type SiteJson } from './config';
+import { SiteCtx, type ModuleDef, type PageSpec } from './context';
+import type { Model } from './data';
+import type { DayCopy } from './derive';
+import { fontRegistry } from './fonts';
+import { page, type Chrome } from './layout';
+import { select, type EvalEnv } from './select';
+import { buildTheme } from './theme';
+import { STRINGS } from '../framework/shared/i18n';
+import { bi } from './context';
+
+export interface Built {
+  site: SiteJson;
+  pages: number;
+  selection: number;
+  hours: number;
+  files: string[];
+  fontFiles: Map<string, string>;
+  card: RegistryEntry['card'];
+  warnings: string[];
+  cssBytes: number;
+}
+
+export function write(file: string, data: string | Uint8Array): void {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, data);
+}
+
+export function hash(data: string | Uint8Array): string {
+  return createHash('sha256').update(data).digest('hex').slice(0, 10);
+}
+
+export function readSite(dir: string): SiteJson {
+  const ids = new Set(Object.keys(fontRegistry()));
+  const raw = JSON.parse(readFileSync(join(dir, 'site.json'), 'utf8')) as unknown;
+  return validateSite(raw, ids, join(dir, 'site.json'));
+}
+
+export interface GenOpts {
+  model: Model;
+  env: EvalEnv;
+  days: DayCopy[];
+  out: string;
+  js: string;
+  langSnippet: string;
+  /** Override the URL base (stories). */
+  base?: string;
+  /** Output folder for this site (default out/<slug>). */
+  siteOut?: string;
+  /** The site's own modules (`site:<name>`), from loadSiteModules. */
+  siteModules?: Record<string, ModuleDef>;
+}
+
+/**
+ * Load a site's own modules: `site:<name>` routes resolve to `<site dir>/modules/<name>.ts`,
+ * whose default export is a ModuleDef (same interface as the framework modules).
+ */
+export async function loadSiteModules(site: SiteJson, dir: string): Promise<Record<string, ModuleDef>> {
+  const out: Record<string, ModuleDef> = {};
+  for (const r of site.routes) {
+    if (!r.module.startsWith('site:') || out[r.module]) continue;
+    const name = r.module.slice(5);
+    const file = join(dir, 'modules', `${name}.ts`);
+    if (!existsSync(file)) throw new Error(`${site.slug}: ${r.module} needs ${file}`);
+    const m = (await import(pathToFileURL(file).href)) as { default?: ModuleDef };
+    if (!m.default || typeof m.default.pages !== 'function' || typeof m.default.render !== 'function') throw new Error(`${file}: default export is not a ModuleDef`);
+    out[r.module] = m.default;
+  }
+  return out;
+}
+
+export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
+  const moduleFor = (name: string): ModuleDef | undefined => MODULE_DEFS[name] ?? o.siteModules?.[name];
+  const { model } = o;
+  const rows = select(model.rows, site.select, o.env);
+  const base = o.base ?? `/${site.slug}`;
+  const siteOut = o.siteOut ?? join(o.out, site.slug);
+  // The luach's next occasion follows the site's own `occasion_min` (default 5, as o.days).
+  const days = site.occasion_min !== undefined && site.occasion_min !== 5 && o.days.length ? deriveDays(model, site.occasion_min) : o.days;
+  const ctx = new SiteCtx(site, model, rows, o.env, days, site.routes, { contentDir: join(dir, 'content'), base });
+  const themeCss = existsSync(join(dir, 'theme.css')) ? readFileSync(join(dir, 'theme.css'), 'utf8') : '';
+  const theme = buildTheme(site, themeCss);
+  const cssName = `theme.${hash(theme.css)}.css`;
+  write(join(siteOut, '_', cssName), theme.css);
+  write(join(siteOut, '_', 'card.css'), theme.cardCss);
+  const srcs = new Set<Src>(rows.map((r) => r.src));
+  const chrome: Chrome = {
+    site,
+    config: model.site,
+    css: `${base}/_/${cssName}`,
+    js: `/_shared/${o.js}`,
+    preload: theme.preload,
+    nav: site.routes.filter((r) => r.nav).map((r) => ({ href: base + r.path, label: r.nav as { he: string; en: string } })),
+    sources: (['hm', 'otzer', 'gurari', 'baras'] as Src[]).filter((s) => srcs.has(s)),
+    base,
+    langSnippet: o.langSnippet,
+    progress: null,
+  };
+  if (site.progress) {
+    // One id list per section of the work that has recordings in the selection.
+    const w = ctx.subject(site.progress.work);
+    if (!w) throw new Error(`${site.slug}: progress.work ${site.progress.work} is not in subjects.json`);
+    const kids = (model.children.get(w.i) ?? []).map((k) => rowsUnder(ctx, rows, k.sid).map((r) => r.id)).filter((l) => l.length);
+    chrome.progress = ctx.shard('progress', kids);
+  }
+  const files: string[] = [];
+  const all: [RouteConfig, PageSpec][] = [];
+  for (const route of site.routes) {
+    const mod = moduleFor(route.module);
+    if (!mod) throw new Error(`${site.slug}: module ${route.module} not found (a site module needs modules/<name>.ts exporting a ModuleDef as default)`);
+    for (const p of mod.pages(route, ctx)) all.push([route, p]);
+  }
+  chrome.alternates = ctx.alternates;
+  const seen = new Set<string>();
+  for (const [route, p] of all) {
+    if (seen.has(p.path)) throw new Error(`${site.slug}: two pages at ${p.path}`);
+    seen.add(p.path);
+    const mod = moduleFor(route.module) as ModuleDef;
+    const main = mod.render(p, route, ctx);
+    const htmlText = page(chrome, { title: p.title, main, module: route.module, path: p.path });
+    const f = join(siteOut, p.path, 'index.html');
+    write(f, htmlText);
+    files.push(f);
+  }
+  for (const [name, value] of ctx.shards) write(join(siteOut, '_', 'data', name), JSON.stringify(value));
+  for (const [path, content] of ctx.files) {
+    if (seen.has(path)) throw new Error(`${site.slug}: ctx.file("${path}") clashes with a page`);
+    const f = join(siteOut, path);
+    write(f, content);
+    files.push(f);
+  }
+  // The Worker's /<slug>/today: a path per luach day.
+  const todayRoute = site.today ? site.routes.find((r) => r.path === site.today) : site.routes.find((r) => r.module === 'today' && r.path.includes(':'));
+  if (todayRoute && days.length) {
+    const p = todayTargets(ctx, todayRoute, seen);
+    // Israel's schedule, only when it leads anywhere else (a parsha route in a week the readings differ).
+    const pil = todayTargets(ctx, todayRoute, seen, { il: true });
+    const il = pil.some((x, i) => x !== p[i]) ? { p_il: pil } : {};
+    if (!ctx.shards.has('today.json')) write(join(siteOut, '_', 'data', 'today.json'), JSON.stringify({ from: days[0]?.d, to: days[days.length - 1]?.d, p, ...il }));
+  }
+  // Themed 404.
+  const nf = `<div class="ms-404"><h1>${bi(STRINGS.notFound[0], STRINGS.notFound[1])}</h1><p>${bi(STRINGS.notFoundText[0], STRINGS.notFoundText[1])}</p><p><a class="ms-btn" href="${base}/">${bi(STRINGS.backHome[0], STRINGS.backHome[1])}</a></p></div>`;
+  write(join(siteOut, '404.html'), page(chrome, { title: { en: STRINGS.notFound[0], he: STRINGS.notFound[1] }, main: nf, module: '404', path: '/404/' }));
+  const st = ctx.stats(rows);
+  return { site, pages: all.length, selection: rows.length, hours: st.h, files, fontFiles: theme.fontFiles, card: theme.card, warnings: theme.warnings, cssBytes: Buffer.byteLength(theme.css) };
+}

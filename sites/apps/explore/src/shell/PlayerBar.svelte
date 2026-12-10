@@ -1,0 +1,152 @@
+<!--
+  The persistent player bar (concept-interactive.md, Queue and Continue): the same layout and
+  classes as the archive's <tlt-player> (`.tlt-p…` from @tlt/ui's shared CSS), driven by the
+  explorer's player store, with previous/next over the queue and a queue button.
+-->
+<script lang="ts">
+  import { player } from '../lib/player.svelte';
+  import { queue } from '../lib/queue.svelte';
+  import { tr, ui } from '../lib/i18n.svelte';
+  import { formatTime } from '../lib/format';
+  import { recordingPage } from '../lib/config';
+  import Icon from '../lib/Icon.svelte';
+
+  let { onqueue }: { onqueue: () => void } = $props();
+
+  const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  const playing = $derived(player.state === 'playing' || player.state === 'loading');
+  const fill = $derived(player.duration ? (100 * player.time) / player.duration : 0);
+  const show = $derived(player.now !== null || queue.items.length > 0);
+  const title = $derived(player.now?.title ?? queue.current?.title ?? '');
+
+  function onSeek(e: Event) {
+    player.seek(Number((e.currentTarget as HTMLInputElement).value));
+  }
+</script>
+
+{#if show}
+  <div class="xp-bar" data-state={player.state}>
+    <div class="tlt-p" role="group" aria-label={tr('Player', 'נגן')}>
+      <button class="tlt-p-prev" onclick={() => player.prev()} aria-label={tr('Previous', 'הקודם')} disabled={!queue.hasPrev && !player.now}>
+        <Icon name="previous" />
+      </button>
+      <button class="tlt-p-play" data-testid="bar-play" onclick={() => player.toggle()} aria-label={playing ? tr('Pause', 'השהה') : tr('Play', 'נגן')}>
+        <Icon name={playing ? 'pause' : 'play'} />
+      </button>
+      <button class="tlt-p-next" onclick={() => player.next()} aria-label={tr('Next', 'הבא')}>
+        <Icon name="next" />
+      </button>
+      <button class="tlt-p-skip" onclick={() => player.back()} aria-label={tr('Back 15 seconds', '15 שניות אחורה')}>
+        <Icon name="back" /><span>15</span>
+      </button>
+      <button class="tlt-p-skip tlt-p-fwd" onclick={() => player.forward()} aria-label={tr('Forward 30 seconds', '30 שניות קדימה')}>
+        <Icon name="back" /><span>30</span>
+      </button>
+      <div class="tlt-p-main">
+        <span class="tlt-p-title" dir="auto" data-testid="bar-title">{title}</span>
+        <input
+          type="range"
+          class="tlt-p-seek"
+          min="0"
+          max={Math.max(1, Math.floor(player.duration))}
+          step="1"
+          value={Math.floor(player.time)}
+          oninput={onSeek}
+          aria-label={tr('Position', 'מיקום')}
+          aria-valuetext={formatTime(player.time)}
+          style:--tlt-p-fill="{fill}%"
+        />
+        <span class="tlt-p-time" dir="ltr" data-testid="bar-time">{formatTime(player.time)} / {formatTime(player.duration)}</span>
+      </div>
+      <select
+        class="tlt-p-speed"
+        aria-label={tr('Speed', 'מהירות')}
+        value={String(player.speed)}
+        onchange={(e) => player.setSpeed(Number((e.currentTarget as HTMLSelectElement).value))}
+      >
+        {#each SPEEDS as s (s)}<option value={String(s)}>{s}×</option>{/each}
+      </select>
+      <!-- Phones: the bar is one row; this toggle (shared CSS) shows the skip, part and speed controls. -->
+      <input type="checkbox" class="tlt-p-x" aria-label={tr('More controls', 'עוד פקדים')} data-testid="bar-more" />
+      <button class="xp-bar-queue" onclick={onqueue} aria-label={tr('Queue', 'תור')} data-testid="bar-queue">
+        <Icon name="queue" /><span class="xp-count">{queue.items.length}</span>
+      </button>
+      <p class="tlt-p-msg" role="status" data-k={player.state === 'error' ? 'e' : ''}>
+        {#if player.complete}
+          {tr('The series is complete.', 'הסדרה הושלמה.')}
+        {:else if player.state === 'error'}
+          {tr('This recording cannot be played here.', 'לא ניתן לנגן הקלטה זו כאן.')}
+          {#if player.failLink}<a href={player.failLink} rel="external noopener">{tr('Listen on the source site', 'האזן באתר המקור')}</a>{/if}
+          {#if player.now}<a href={recordingPage(player.now.id)}>{tr('Open page', 'פתח דף')}</a>{/if}
+        {:else if player.reason}
+          {player.reason === 'class'
+            ? tr('Next part of the class', 'החלק הבא של השיעור')
+            : player.reason === 'series'
+              ? tr('Next in the series', 'הבא בסדרה')
+              : tr('Next section, same teacher', 'הפרק הבא, אותו מגיד שיעור')}
+        {/if}
+      </p>
+    </div>
+  </div>
+{/if}
+
+<style>
+  .xp-bar {
+    --tlt-p-dir: right;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 20;
+    padding: var(--wa-space-xs) var(--wa-space-s) max(var(--wa-space-xs), env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .xp-bar .tlt-p {
+    max-width: 72rem;
+    margin-inline: auto;
+    pointer-events: auto;
+  }
+  .xp-bar:dir(rtl) {
+    --tlt-p-dir: left;
+  }
+  .xp-bar :global(.tlt-p svg) {
+    fill: none;
+  }
+  .xp-bar :global(.tlt-p-skip .xp-icon svg) {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  /* The title has its own direction (the ellipsis falls at its end) and aligns with the interface. */
+  .xp-bar .tlt-p-title {
+    text-align: match-parent;
+  }
+  .xp-bar button:disabled {
+    opacity: 0.4;
+  }
+  .xp-bar .xp-bar-queue {
+    position: relative;
+  }
+  .xp-count {
+    position: absolute;
+    inset-block-start: -0.1rem;
+    inset-inline-end: -0.1rem;
+    min-width: 1.1rem;
+    padding: 0 0.2rem;
+    font-size: 0.7rem;
+    line-height: 1.1rem;
+    color: var(--wa-color-warning-on-loud);
+    background: var(--wa-color-warning-fill-loud);
+    border-radius: var(--wa-border-radius-pill);
+  }
+  @media (max-width: 30rem) {
+    .xp-bar .xp-bar-queue {
+      order: -1;
+    }
+  }
+  .tlt-p-msg a {
+    margin-inline-start: var(--wa-space-xs);
+  }
+  :global(:dir(rtl)) .xp-bar :global(.tlt-p-prev .xp-icon),
+  :global(:dir(rtl)) .xp-bar :global(.tlt-p-next .xp-icon) {
+    scale: -1 1;
+  }
+</style>

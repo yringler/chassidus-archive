@@ -1,0 +1,26 @@
+{
+  "name": "@tlt/home",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing page generator (Worker shiurim-home)",
+  "exports": {
+    ".": "./src/build.ts"
+  },
+  "scripts": {
+    "build": "tsx src/build.ts",
+    "build:fixture": "tsx src/build.ts --fixture",
+    "check": "tsx scripts/check.ts",
+    "og": "tsx scripts/og.ts"
+  },
+  "dependencies": {
+    "@hebcal/core": "6.17.1",
+    "@tlt/data": "0.0.0",
+    "@tlt/ui": "0.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "lighthouse": "13.8.0",
+    "wrangler": "4.173.0"
+  }
+}

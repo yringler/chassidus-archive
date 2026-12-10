@@ -1,0 +1,40 @@
+{
+  "name": "@tlt/sites",
+  "private": true,
+  "type": "module",
+  "description": "Public websites over the archive data: shared data layer, archive, explore, home and the mini-site collection (see README.md)",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/data",
+    "packages/data-client",
+    "packages/ui",
+    "apps/archive",
+    "apps/explore",
+    "apps/home",
+    "minisites"
+  ],
+  "scripts": {
+    "build:data": "npm run build --workspace @tlt/data --",
+    "verify": "npm run verify --workspace @tlt/data --",
+    "build:archive": "npm run build --workspace @tlt/archive --",
+    "build:explore": "npm run build --workspace @tlt/explore --",
+    "build:mini": "npm run build --workspace @tlt/minisites --",
+    "build:home": "npm run build --workspace @tlt/home --",
+    "build": "npm run build:data && npm run verify && npm run build:archive && npm run build:explore && npm run build:mini && npm run build:home",
+    "check:links": "tsx test/cross-site.ts",
+    "check:mini": "tsx minisites/test/collection.ts",
+    "check:deploy": "tsx test/deploy-config.ts",
+    "check:audio": "tsx test/audio-modes.ts",
+    "typecheck": "tsc -b",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.8",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

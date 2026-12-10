@@ -1,0 +1,235 @@
+{
+ "site": "geula",
+ "note": "Links leaving /geula/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page; those are summarised under archive_rows.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/geula/404.html",
+    "/geula/about/",
+    "/geula/daily/1/"
+   ],
+   "pages": 106
+  },
+  {
+   "href": "/english/topics/moshiach/",
+   "from": [
+    "/geula/english/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/018f17d024/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/05a47792c2/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/07377c0d01/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/16b35b88e4/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2df60a261a/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2f907a1a26/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/412e84d9be/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5228a71289/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6970eb31af/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6c3227e614/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/78fafa5db0/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/88d6624c7c/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/8d8a603dc5/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/92edb89a23/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a6256f1cf2/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b9f6e32099/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/bcc6cc00a4/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c0543a0e72/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d469235d50/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e49deb74d6/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f12c06a861/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f22dd5b042/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/fe14faaf0b/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ffc35adf74/",
+   "from": [
+    "/geula/maamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/",
+   "from": [
+    "/geula/topics/bein-hametzarim/",
+    "/geula/topics/bein-hametzarim/page/2/",
+    "/geula/topics/bein-hametzarim/page/3/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/moadim/07-11/",
+   "from": [
+    "/geula/daily/79/",
+    "/geula/daily/80/",
+    "/geula/daily/81/"
+   ],
+   "pages": 11
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/geula/404.html",
+    "/geula/about/",
+    "/geula/daily/1/"
+   ],
+   "pages": 106
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 422,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/5587",
+   "https://archive.shiurim.torahlearningtools.com/r/9520",
+   "https://archive.shiurim.torahlearningtools.com/r/2420",
+   "https://archive.shiurim.torahlearningtools.com/r/5572",
+   "https://archive.shiurim.torahlearningtools.com/r/5594"
+  ]
+ }
+}

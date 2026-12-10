@@ -1,0 +1,133 @@
+/* hemshechim: a long expedition (docs/minisites/hemshechim.md). Deep-teal hero like deep
+   water, then a calm light page; a vertical route line down the maamar list, gold where the
+   visitor has been, a marker where they are. Large hour counts; very little else. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Noto Serif Hebrew", "Source Sans 3", serif;
+  --wa-font-family-longform: "Noto Serif Hebrew", serif;
+  --wa-font-family-body: "Alef", "Source Sans 3", system-ui, sans-serif;
+  --wa-font-size-scale: 1.03;
+  --wa-font-weight-heading: 600;
+  --wa-border-radius-scale: 0.75;
+  --wa-space-scale: 1.1;
+  --ms-route: #0f5c6e;
+  --ms-route-done: #e3a53a;
+  --ms-column: 46rem;
+}
+:where(:root), .wa-light, .wa-dark .wa-invert {
+  --wa-color-surface-default: #f3f7f8; --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #e4edef; --wa-color-surface-border: #cbdade;
+  --wa-color-text-normal: #10262c; --wa-color-text-quiet: #55707a; --wa-color-text-link: #0f5c6e;
+  --ms-route-ink: #8a5a0c;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #06222a; --wa-color-surface-raised: #0b3039;
+  --wa-color-surface-lowered: #041920; --wa-color-surface-border: #174652;
+  --wa-color-text-normal: #e4f1f4; --wa-color-text-quiet: #8fb0b9; --wa-color-text-link: #7fd0e0;
+  --ms-route: #3c97ab;
+  --ms-route-ink: #f0c070;
+}
+
+body { background: var(--wa-color-surface-default); }
+main { max-inline-size: var(--ms-column); margin-inline: auto; }
+main[data-module="site:home"] { --ms-column: 60rem; }
+.ms-brand { font-family: var(--wa-font-family-heading); font-weight: 600; }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); line-height: 1.2; margin-block-end: 0.15em; }
+.ms-pagehead .ms-sub { color: var(--wa-color-text-quiet); }
+
+/* Hours in large type everywhere: the depth gauge. */
+.hm-hours { white-space: nowrap; color: var(--wa-color-text-quiet); }
+.hm-hours b { font-family: var(--wa-font-family-heading); font-weight: 600; color: var(--wa-color-text-normal); font-variant-numeric: tabular-nums; }
+.hm-total .hm-hours b, .hm-gauge .hm-hours b { font-size: 3.2rem; line-height: 1; }
+.hm-total { margin-block: 0 var(--wa-space-m); }
+.hm-gauge { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-m); margin-block: var(--wa-space-s) var(--wa-space-m); }
+.hm-gauge-sub { color: var(--wa-color-text-quiet); }
+.ms-progress progress { accent-color: var(--ms-route-done); }
+wa-progress-bar { --indicator-color: var(--ms-route-done); }
+
+/* Home: resume first, then the dark hero. */
+.hm-continue { font-size: 1.15em; border: 2px solid var(--ms-route-done); border-radius: var(--wa-border-radius-l); padding: var(--wa-space-m); margin-block: var(--wa-space-m); background: var(--wa-color-surface-raised); }
+.hm-continue h2 { margin-block-start: 0; font-size: var(--wa-font-size-l); }
+.hm-continue .ms-play { inline-size: 3.25rem; block-size: 3.25rem; background: var(--ms-route-done); color: #10262c; }
+.hm-hero { background: linear-gradient(170deg, #0b3039 0%, #06222a 70%); color: var(--wa-color-text-normal); border-radius: var(--wa-border-radius-l); padding: var(--wa-space-xl) var(--wa-space-l); margin-block: var(--wa-space-m); }
+.hm-hero h1 { font-size: var(--wa-font-size-4xl); margin-block: 0 0.2em; color: #e4f1f4; }
+.hm-hero .ms-tagline { color: #8fb0b9; max-inline-size: 38rem; }
+.hm-hero .hm-hours, .hm-hero .ms-stats { color: #8fb0b9; }
+.hm-hero .hm-hours b { color: #f0c070; font-size: 2.6rem; }
+.hm-hero-sub { display: block; margin-block-start: var(--wa-space-2xs); }
+.hm-door .ms-door-sub { align-self: flex-start; }
+.hm-doors ul { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.hm-door { background: #0b3039; border-color: #174652; border-inline-start: 4px solid var(--ms-route-done); color: #e4f1f4; box-shadow: none; }
+.hm-door:hover, .hm-door:focus-visible { border-color: #e3a53a; background: #0f3a45; }
+.hm-door .ms-door-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-2xl); }
+.hm-door .ms-door-sub, .hm-door .ms-door-n { color: #8fb0b9; }
+.hm-door .hm-hours b { font-size: 2rem; color: #f0c070; }
+.hm-teachers-wrap { display: grid; gap: var(--wa-space-l); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.hm-teachers h2 { font-size: var(--wa-font-size-l); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-xs); }
+.hm-h2-sub { font-family: var(--wa-font-family-body); font-weight: 400; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.hm-teachers ul, .hm-reach ul { list-style: none; margin: 0; padding: 0; }
+.hm-teachers li, .hm-reach li, .hm-route > li { margin-inline-start: 0; }
+.hm-teachers li > a { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--wa-space-s); padding: var(--wa-space-xs) 0; border-block-end: 1px solid var(--wa-color-surface-border); color: inherit; text-decoration: none; }
+.hm-teachers li > a:hover .hm-t-name { color: var(--wa-color-text-link); }
+.hm-t-h { grid-row: span 2; align-self: center; }
+.hm-t-h b { font-size: 1.5rem; }
+.hm-t-reach, .hm-course-sub { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.hm-course-sub { display: block; font-family: var(--wa-font-family-body); font-weight: 400; }
+.ms-pagehead .hm-course-sub { font-size: var(--wa-font-size-m); }
+
+/* Reach: one bar per course, filled to the furthest maamar it reaches. */
+.hm-reach { margin-block: var(--wa-space-m) var(--wa-space-l); }
+.hm-reach > summary { cursor: pointer; font-weight: 700; color: var(--wa-color-text-quiet); padding-block: var(--wa-space-xs); border-block: 1px solid var(--wa-color-surface-border); }
+.hm-reach[open] > summary { margin-block-end: var(--wa-space-xs); }
+.hm-route-wrap > h2 { font-size: var(--wa-font-size-m); text-transform: none; color: var(--wa-color-text-quiet); font-family: var(--wa-font-family-body); font-weight: 700; letter-spacing: 0.02em; }
+.hm-reach li > a { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(6rem, 2fr) auto; grid-template-areas: "t bar h" "n n n"; gap: 0.15em var(--wa-space-s); align-items: center; padding: var(--wa-space-2xs) 0; color: inherit; text-decoration: none; border-block-end: 1px dashed var(--wa-color-surface-border); }
+.hm-reach-t { grid-area: t; }
+.hm-reach-bar { grid-area: bar; block-size: 6px; background: var(--wa-color-surface-lowered); border-radius: 3px; overflow: hidden; }
+.hm-reach-bar > span { display: block; block-size: 100%; inline-size: var(--p); background: var(--ms-route); }
+.hm-reach li > a:hover .hm-reach-bar > span { background: var(--ms-route-done); }
+.hm-reach-n { grid-area: n; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.hm-reach-to { margin-inline-start: 0.3em; }
+.hm-reach .hm-hours { grid-area: h; }
+.hm-reach .hm-course-sub { display: inline; margin-inline-start: 0.3em; }
+
+/* The route: a line on the start side, a dot per maamar. Heard → gold; playing → marker. */
+.route, .hm-route { list-style: none; margin: 0; padding: 0; }
+.hm-stop { position: relative; display: grid; grid-template-columns: 2.2rem 1fr; gap: var(--wa-space-s); margin-inline-start: 0.6rem; padding: 0 0 var(--wa-space-m) var(--wa-space-s); border-inline-start: 3px solid var(--ms-route); }
+.hm-stop:last-child { border-inline-start-color: transparent; }
+.hm-dot { position: absolute; inset-inline-start: calc(-0.5rem - 1.5px); inset-block-start: 0.35rem; inline-size: 1rem; block-size: 1rem; border-radius: 50%; background: var(--wa-color-surface-default); border: 3px solid var(--ms-route); box-sizing: border-box; }
+.hm-no { font-family: var(--wa-font-family-heading); font-size: 1.35rem; line-height: 1.3; color: var(--wa-color-text-quiet); text-align: end; font-variant-numeric: tabular-nums; }
+.hm-stop-b { display: flex; flex-direction: column; gap: 0.1em; min-inline-size: 0; }
+.hm-stop-a, .hm-stop-b > .hm-stop-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 600; text-decoration: none; color: var(--wa-color-text-normal); }
+.hm-stop-a:hover, .hm-stop-a:focus-visible { color: var(--wa-color-text-link); text-decoration: underline; }
+.hm-when { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.hm-stop-n { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.hm-stop-n .hm-hours b { font-size: 1.1rem; }
+.hm-stop.is-empty { opacity: 0.6; }
+.hm-stop-other { border-inline-start-style: dashed; }
+.hm-q { font-size: var(--wa-font-size-xs); border: 1px solid var(--wa-color-surface-border); border-radius: 999px; padding: 0 0.5em; margin-inline-start: 0.3em; white-space: nowrap; cursor: help; }
+.hm-tags { list-style: none; margin: 0.25em 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25em; }
+.hm-tags li { margin: 0; }
+.hm-tags a, .hm-tags span:not([class]) { font-size: var(--wa-font-size-xs); padding: 0.05em 0.55em; border-radius: 999px; background: var(--wa-color-surface-lowered); color: var(--wa-color-text-normal); text-decoration: none; }
+.hm-tags a:hover { background: var(--wa-color-brand-fill-quiet); }
+.hm-stop:has(.ms-row.is-heard) { border-inline-start-color: var(--ms-route-done); }
+.hm-stop:has(.ms-row.is-heard) .hm-dot { background: var(--ms-route-done); border-color: var(--ms-route-done); }
+.hm-stop:has(.ms-row.is-heard) .hm-no { color: var(--ms-route-ink); }
+.hm-stop:has(.ms-row.is-current) .hm-dot { inline-size: 1.5rem; block-size: 1.5rem; inset-inline-start: calc(-0.75rem - 1.5px); inset-block-start: 0.1rem; background: var(--ms-route-done); border: 4px solid var(--wa-color-surface-raised); box-shadow: 0 0 0 3px var(--ms-route-done); }
+.hm-note { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); border-inline-start: 3px solid var(--ms-route-done); padding-inline-start: var(--wa-space-s); }
+
+/* Maamar and course pages. */
+.hm-crumb { margin-block: var(--wa-space-s) 0; font-size: var(--wa-font-size-s); }
+.hm-no-big { font-weight: 700; color: var(--wa-color-text-normal); }
+.hm-course-link { font-size: var(--wa-font-size-s); display: inline-block; margin-block: var(--wa-space-2xs) var(--wa-space-s); }
+.ms-group { border-inline-start: 3px solid var(--ms-route); }
+.ms-group > summary { font-family: var(--wa-font-family-heading); }
+.hm-part { border-inline-start: 3px solid var(--ms-route); padding-inline-start: var(--wa-space-m); margin-block-end: var(--wa-space-m); }
+.hm-part:has(.ms-row.is-heard) { border-inline-start-color: var(--ms-route-done); }
+.hm-part-h { font-size: var(--wa-font-size-l); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-s); }
+.hm-part-h a { color: inherit; text-decoration: none; }
+.hm-part-h a:hover { color: var(--wa-color-text-link); }
+.hm-part-h .hm-no { font-size: inherit; }
+.hm-part-h .hm-when { font-family: var(--wa-font-family-body); font-weight: 400; }
+.hm-part-n { margin-inline-start: auto; font-family: var(--wa-font-family-body); font-weight: 400; }
+.ms-row.is-current { box-shadow: inset 3px 0 0 var(--ms-route-done); }
+ms-player::part(play) { background: var(--ms-route-done); color: #10262c; }
+.ms-prose { margin-inline: auto; }

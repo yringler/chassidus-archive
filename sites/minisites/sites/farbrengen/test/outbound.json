@@ -1,0 +1,31 @@
+{
+ "site": "farbrengen",
+ "note": "Links leaving /farbrengen/ from a build on real data by MS9 (2026-12-10). Rows also link to the archive /r/<id> page and their source page; those are not listed.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/farbrengen/",
+    "/farbrengen/404.html",
+    "/farbrengen/about/"
+   ],
+   "pages": 983
+  },
+  {
+   "href": "/kol-rabbeinu/",
+   "from": [
+    "/farbrengen/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/niggunim/kind/farbrengen/",
+   "from": [
+    "/farbrengen/about/",
+    "/farbrengen/day/01-06/",
+    "/farbrengen/day/01-15/"
+   ],
+   "pages": 779
+  }
+ ]
+}

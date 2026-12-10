@@ -1,0 +1,188 @@
+/**
+ * The mini-site framework's browser entry (/_shared/ms.<hash>.js): Web Awesome, the
+ * player, the <main>-swap router, the language and scheme toggles, page behaviours.
+ */
+import './wa';
+import { setUiLang, type LangPolicy } from '@tlt/ui/lang';
+import { timeFromUrl } from '@tlt/ui/player';
+import { definePlayer, type MsPlayer } from './player';
+import { initPage, markCurrent, refreshHeard, rowLite } from './page';
+import { pickRandom, shuffleRuns } from './hooks';
+import { setScheme, slug, type RowLite } from './store';
+import { uiLang } from './i18n';
+
+definePlayer();
+const html = document.documentElement;
+const player = document.querySelector('ms-player') as MsPlayer;
+const base = `/${slug}/`;
+
+// --- language and scheme -------------------------------------------------------
+
+function policy(): LangPolicy | null {
+  try {
+    return JSON.parse(document.querySelector('meta[name="tlt-ui"]')?.getAttribute('content') ?? 'null') as LangPolicy;
+  } catch {
+    return null;
+  }
+}
+
+function relabel(): void {
+  const he = uiLang() === 'he';
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-he-label]'))) {
+    if (!el.dataset['enLabel']) el.dataset['enLabel'] = el.getAttribute('aria-label') ?? '';
+    el.setAttribute('aria-label', he ? (el.dataset['heLabel'] ?? '') : (el.dataset['enLabel'] ?? ''));
+  }
+  for (const el of Array.from(document.querySelectorAll<HTMLInputElement>('[data-he-placeholder]'))) {
+    if (!el.dataset['enPlaceholder']) el.dataset['enPlaceholder'] = el.placeholder;
+    el.placeholder = he ? (el.dataset['hePlaceholder'] ?? '') : (el.dataset['enPlaceholder'] ?? '');
+  }
+  const m = document.querySelector('main');
+  const t = he ? m?.dataset['titleHe'] : m?.dataset['titleEn'];
+  if (t) document.title = t;
+  document.dispatchEvent(new Event('ms-lang'));
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target as Element;
+  if (t.closest('[data-ms-lang]')) {
+    const p = policy();
+    const next = uiLang() === 'he' ? 'en' : 'he';
+    if (p) setUiLang(next, p);
+    const u = new URL(location.href);
+    if (p && u.searchParams.has(p.query_param)) {
+      u.searchParams.delete(p.query_param);
+      history.replaceState(history.state, '', u);
+    }
+    relabel();
+  } else if (t.closest('[data-ms-scheme]')) {
+    const dark = !html.classList.contains('wa-dark');
+    html.classList.toggle('wa-dark', dark);
+    html.classList.toggle('wa-light', !dark);
+    setScheme(dark ? 'dark' : 'light');
+  }
+});
+
+// --- playing ------------------------------------------------------------------
+
+/** Visible playable rows in the queue scope of an element, in order. */
+function queueOf(el: Element): Element[] {
+  const scope = el.closest('[data-ms-queue]') ?? el.closest('.ms-listwrap') ?? el.closest('[data-ms-list]') ?? document.querySelector('main');
+  if (!scope) return [];
+  return Array.from(scope.querySelectorAll<HTMLElement>('.ms-row:not(.ms-row-linkonly)')).filter((r) => !r.hidden && !r.closest('[hidden]'));
+}
+
+function start(rows: Element[], i: number, opts: { start?: number; autoplay?: boolean } = {}): void {
+  const q = rows.map(rowLite).filter((x): x is RowLite => x !== null);
+  if (!q.length) return;
+  player.playQueue(q, Math.max(0, Math.min(i, q.length - 1)), opts);
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target as Element;
+  const play = t.closest('button.ms-play');
+  if (play) {
+    const li = play.closest('.ms-row');
+    if (!li) return;
+    if (player.currentId === li.getAttribute('data-id')) {
+      void player.core.toggle();
+      return;
+    }
+    const q = queueOf(li);
+    start(q, q.indexOf(li));
+    return;
+  }
+  const all = t.closest('[data-ms-playall], [data-ms-shuffle]');
+  if (all) {
+    let q = queueOf(all);
+    // Rows sharing data-ms-run (a story and its next parts) stay together, in page order.
+    if (all.hasAttribute('data-ms-shuffle')) q = shuffleRuns(q);
+    start(q, 0);
+    return;
+  }
+  const go = t.closest('[data-ms-random-go]');
+  const box = go?.closest('[data-ms-random]') ?? (go ? document.querySelector('[data-ms-random]') : null);
+  if (go && box) {
+    e.preventDefault();
+    pickRandom(box, (rows) => start(rows, 0));
+  }
+});
+
+player.addEventListener('ms-track', (e) => markCurrent((e as CustomEvent<string>).detail));
+player.addEventListener('ms-track', () => setTimeout(() => refreshHeard(), 0));
+// A recording played to its end (also the last of a queue): refresh counters and next-up.
+player.addEventListener('ms-heard', () => setTimeout(() => refreshHeard(), 0));
+
+// --- router: swap <main>, keep the player ---------------------------------------
+
+function internal(a: HTMLAnchorElement, e: MouseEvent): URL | null {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
+  if (a.target || a.hasAttribute('download')) return null;
+  const u = new URL(a.href, location.href);
+  if (u.origin !== location.origin || !u.pathname.startsWith(base)) return null;
+  if (u.pathname.includes('/_/')) return null;
+  if (u.pathname === location.pathname && u.search === location.search && u.hash) return null;
+  return u;
+}
+
+async function swap(u: URL, push: boolean): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(u.pathname + u.search, { headers: { accept: 'text/html' } });
+  } catch {
+    location.href = u.href;
+    return;
+  }
+  if (!res.ok || !(res.headers.get('content-type') ?? '').includes('text/html')) {
+    location.href = u.href;
+    return;
+  }
+  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const next = doc.querySelector('main');
+  const cur = document.querySelector('main');
+  if (!next || !cur || doc.documentElement.getAttribute('data-site') !== slug) {
+    location.href = u.href;
+    return;
+  }
+  const apply = () => {
+    cur.replaceWith(document.importNode(next, true));
+    for (const a of Array.from(document.querySelectorAll('.ms-nav a'))) {
+      if (new URL((a as HTMLAnchorElement).href).pathname === u.pathname) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
+    if (push) history.pushState({ ms: 1 }, '', u);
+    relabel();
+    const m = document.querySelector('main') as HTMLElement;
+    initPage(m, player.currentId);
+    if (u.hash) document.getElementById(decodeURIComponent(u.hash.slice(1)))?.scrollIntoView();
+    else if (push) scrollTo(0, 0);
+    m.setAttribute('tabindex', '-1');
+    m.focus({ preventScroll: true });
+  };
+  const vt = (document as Document & { startViewTransition?: (f: () => void) => unknown }).startViewTransition;
+  if (vt && !matchMedia('(prefers-reduced-motion: reduce)').matches) vt.call(document, apply);
+  else apply();
+}
+
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest('a[href]') as HTMLAnchorElement | null;
+  if (!a) return;
+  const u = internal(a, e);
+  if (!u) return;
+  e.preventDefault();
+  void swap(u, true);
+});
+addEventListener('popstate', () => void swap(new URL(location.href), false));
+
+// --- first load -------------------------------------------------------------------
+
+relabel();
+initPage(document.querySelector('main') as HTMLElement, null);
+// A shared link to a row (`#r<id>?t=754`) loads that row at that time, paused.
+const t = timeFromUrl();
+if (location.hash.startsWith('#r')) {
+  const li = document.getElementById(location.hash.slice(1));
+  if (li?.classList.contains('ms-row') && !li.classList.contains('ms-row-linkonly')) {
+    const q = queueOf(li);
+    start(q, q.indexOf(li), t !== null ? { start: t, autoplay: false } : { autoplay: false });
+  }
+}

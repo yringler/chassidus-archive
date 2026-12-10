@@ -1,0 +1,78 @@
+/* yomi: a daily app (docs/minisites/yomi.md). Bright, quick, thumb-first: a big Hebrew date,
+   fat cards in each cycle's colour, one primary button; a phone column centred on a desk. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Rubik", system-ui, sans-serif;
+  --wa-font-family-body: "Rubik", system-ui, sans-serif;
+  --wa-font-family-longform: "Rubik", system-ui, sans-serif;
+  --wa-font-size-scale: 1.05;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 1.6;
+  --wa-space-scale: 1;
+  --ms-cycle-tanya: #0e9f6e; --ms-cycle-hayomyom: #e0a100;
+  --ms-cycle-sicha: #2f6fdb; --ms-cycle-rambam: #8c1c2c;
+  --ms-column: 30rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f4f8f6;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #e6efeb;
+  --wa-color-surface-border: #d3e2db;
+  --wa-color-text-normal: #10221b;
+  --wa-color-text-quiet: #5a6f66;
+  --wa-color-text-link: #0b7a55;
+  --wa-shadow-m: 0 6px 20px rgb(14 159 110 / 0.12);
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #0d1513; --wa-color-surface-raised: #15211d;
+  --wa-color-surface-lowered: #090f0d; --wa-color-surface-border: #23352f;
+  --wa-color-text-normal: #e8f3ee; --wa-color-text-quiet: #93a8a0; --wa-color-text-link: #5fd4a8;
+  --wa-shadow-m: 0 6px 20px rgb(0 0 0 / 0.4);
+}
+
+/* Lists and the calendar need room; the day pages are the phone column. */
+main[data-module="shelf"], main[data-module="calendar"], main[data-module="prose"] { --ms-column: 52rem; }
+
+.ms-header { background: var(--wa-color-surface-raised); box-shadow: 0 1px 0 var(--wa-color-surface-border); }
+.ms-brand { font-weight: 700; color: var(--wa-color-brand-on-quiet); }
+
+/* The big Hebrew date. */
+main[data-module="today"] .ms-pagehead { text-align: center; margin-block-end: var(--wa-space-m); }
+main[data-module="today"] .ms-pagehead h1 { font-size: 2.6rem; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+main[data-module="today"] .ms-pagehead .ms-sub { font-size: var(--wa-font-size-l); color: var(--wa-color-brand-on-quiet); font-weight: 500; margin-block: 0.3em 0; }
+
+/* Fat cards in each cycle's colour. */
+.ms-cards { gap: var(--wa-space-l); }
+.ms-card { padding: var(--wa-space-l) var(--wa-space-m); border-block-start-width: 6px; border-block-start-color: var(--cycle-color, var(--wa-color-brand-fill-loud)); }
+.ms-card h2 { font-size: var(--wa-font-size-xl); display: flex; align-items: center; gap: 0.5em; }
+.ms-card h2::before { content: ""; inline-size: 0.7em; block-size: 0.7em; border-radius: 50%; background: var(--cycle-color, var(--wa-color-brand-fill-loud)); flex: none; }
+.ms-card .ms-play { background: var(--cycle-color, var(--wa-color-brand-fill-loud)); color: #fff; inline-size: 3rem; block-size: 3rem; }
+.ms-card[data-card="hayomyom"] .ms-play { color: #10221b; }
+.ms-card .ms-subhead { text-transform: none; font-weight: 600; color: var(--wa-color-text-quiet); }
+.ms-missing { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+
+/* One primary button. */
+.ms-playall.ms-btn-big, main[data-module="today"] .ms-playall { inline-size: 100%; min-block-size: 3.5rem; font-size: 1.15em; font-weight: 700; border-radius: 999px; }
+.ms-listbar { margin-block: var(--wa-space-s); }
+.ms-chip { min-block-size: 2.5rem; }
+.ms-prevnext a { flex: 1; text-align: center; border-radius: 999px; background: var(--wa-color-surface-raised); }
+
+/* Calendar: round day chips. */
+.ms-day > a, .ms-day > span { border-radius: 0.8rem; }
+.ms-row { padding-block: var(--wa-space-s); }
+
+/* Web Awesome's native li margin (1.125em) squeezes the framework's grids; reset until the
+   framework does (REQUESTS.md). */
+:is(.ms-ticks, .ms-tags, .ms-toc-grid, .ms-toc-front, .ms-list, .ms-people, .ms-doors ul, .ms-month-grid, .ms-legend, .ms-strip ul, .ms-index, .ms-cards) > li { margin-inline-start: 0; }
+
+/* The today page: "Today" is an eyebrow over the big date the day page brings in. */
+main[data-module="today"] > .ms-pagehead:first-child { margin: 0; }
+main[data-module="today"] > .ms-pagehead:first-child h1 { font-size: var(--wa-font-size-s); text-transform: uppercase; letter-spacing: 0.12em; color: var(--wa-color-text-quiet); font-weight: 600; }
+.ms-today-wait { text-align: center; color: var(--wa-color-text-quiet); }
+/* Sicha Yomi's year label: the framework's Hebrew year for 5785 reads "78״5" (REQUESTS.md);
+   the row title already carries the Hebrew year, so show the digits in both languages. */
+:root[data-ui="he"] [data-card="sicha"] .ms-row-x .ui-en { display: inline !important; }
+[data-card="sicha"] .ms-row-x .ui-he { display: none !important; }
+
+/* The day's named days (luach events, _lib/day.ts). */
+.ms-day-events { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.ms-day-events li { padding: .1rem .65rem; border-radius: 999px; font-size: .9rem; background: color-mix(in srgb, var(--wa-color-brand-fill-loud) 14%, transparent); }

@@ -1,0 +1,140 @@
+{
+ "site": "baras",
+ "note": "Links leaving /baras/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page (summarised under archive_rows), a Download link to its R2 file and a Source link to the file on Google Drive.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/baras/404.html",
+    "/baras/about/",
+    "/baras/"
+   ],
+   "pages": 20
+  },
+  {
+   "href": "/tanya/",
+   "from": [
+    "/baras/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/18/",
+   "from": [
+    "/baras/tanya/18/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/19/",
+   "from": [
+    "/baras/tanya/19/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/20/",
+   "from": [
+    "/baras/tanya/20/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/21/",
+   "from": [
+    "/baras/tanya/21/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/22/",
+   "from": [
+    "/baras/tanya/22/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/23/",
+   "from": [
+    "/baras/tanya/23/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/24/",
+   "from": [
+    "/baras/tanya/24/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/25/",
+   "from": [
+    "/baras/tanya/25/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/26/",
+   "from": [
+    "/baras/tanya/26/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/27/",
+   "from": [
+    "/baras/tanya/27/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/28/",
+   "from": [
+    "/baras/tanya/28/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/29/",
+   "from": [
+    "/baras/tanya/29/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/30/",
+   "from": [
+    "/baras/tanya/30/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/",
+   "from": [
+    "/baras/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/baras/404.html",
+    "/baras/about/",
+    "/baras/"
+   ],
+   "pages": 20
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 197,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/b-6zenv7vf",
+   "https://archive.shiurim.torahlearningtools.com/r/b-c8ba0lds",
+   "https://archive.shiurim.torahlearningtools.com/r/b-2c577nwm",
+   "https://archive.shiurim.torahlearningtools.com/r/b-8ez9a520",
+   "https://archive.shiurim.torahlearningtools.com/r/b-b7hdrriq"
+  ]
+ }
+}

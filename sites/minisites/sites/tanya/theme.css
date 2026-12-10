@@ -1,0 +1,87 @@
+/* tanya: a sefer on the shtender (docs/minisites/tanya.md). Parchment page, ink-blue type,
+   one gilt accent for the current chapter and the play button; a centred printed-page column. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", "Literata", serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", "Literata", serif;
+  --wa-font-family-body: "Heebo", system-ui, sans-serif;
+  --wa-font-size-scale: 1.0625;
+  --wa-font-weight-heading: 700;
+  --wa-line-height-normal: 1.7;
+  --wa-border-radius-scale: 0.5;
+  --wa-space-scale: 1.1;
+  --ms-accent: #b08d2f;
+  --ms-ink: #1d2433;
+  --ms-play-bg: var(--ms-accent);
+  --ms-play-fg: #1d2433;
+  --ms-column: 60rem;
+  --ms-cell: 6rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f7f2e7;
+  --wa-color-surface-raised: #fffdf7;
+  --wa-color-surface-lowered: #efe7d6;
+  --wa-color-surface-border: #d9cdb4;
+  --wa-color-text-normal: #1d2433;
+  --wa-color-text-quiet: #5d6475;
+  --wa-color-text-link: #1f3a5f;
+  --wa-shadow-s: 0 1px 0 #d9cdb4;
+  --wa-shadow-m: 0 2px 10px rgb(60 45 20 / 0.10);
+  --ms-rule: #c9b68a;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #14181f;
+  --wa-color-surface-raised: #1c222c;
+  --wa-color-surface-lowered: #0f1217;
+  --wa-color-surface-border: #2c3542;
+  --wa-color-text-normal: #ece6d8;
+  --wa-color-text-quiet: #a59f90;
+  --wa-color-text-link: #9db8e0;
+  --wa-shadow-s: 0 1px 0 #2c3542;
+  --wa-shadow-m: 0 2px 12px rgb(0 0 0 / 0.35);
+  --ms-accent: #c9a64a;
+  --ms-rule: #6b5a30;
+}
+
+/* The page: a printed column. Chapter, teacher and prose pages are narrower still. */
+main[data-module="section"], main[data-module="course"], main[data-module="prose"] { --ms-column: 44rem; }
+.ms-header { border-block-end: 1px solid var(--ms-rule); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-weight: 700; letter-spacing: 0.01em; }
+.ms-pagehead { text-align: center; padding-block: var(--wa-space-m) var(--wa-space-s); border-block-end: 1px double var(--ms-rule); margin-block-end: var(--wa-space-l); }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); margin-block: 0 0.2em; line-height: 1.2; }
+.ms-pagehead .ms-sub { color: var(--wa-color-text-quiet); }
+
+/* The large chapter letter (א … נג) on chapter pages and in the grid, in either interface language. */
+.ms-bignum { display: block; font-size: 2.6em; line-height: 1; color: var(--ms-accent); margin: 0 auto 0.15em; }
+:root:not([data-ui="he"]) .ms-bignum .ui-he, :root:not([data-ui="he"]) .ms-cell-num .ui-he { display: inline !important; }
+.ms-bignum .ui-en, .ms-cell-num .ui-en { display: none; }
+.ms-cell-num { font-size: 2.1em; color: var(--wa-color-text-normal); font-weight: 700; }
+
+/* Chapter grid: six across on a desk, three on a phone. */
+.ms-toc-grid { grid-template-columns: repeat(6, 1fr); gap: var(--wa-space-s); }
+@media (max-width: 40rem) { .ms-toc-grid { grid-template-columns: repeat(3, 1fr); } }
+.ms-cell > a, .ms-cell > span { align-items: center; text-align: center; border-inline-start: 3px solid var(--ms-rule); }
+.ms-cell > a:hover, .ms-cell > a:focus-visible { border-color: var(--ms-accent); background: var(--wa-color-surface-raised); }
+.ms-toc-front .ms-cell > a { align-items: flex-start; text-align: start; }
+
+/* Doors and teacher cards: a gilt edge, like the spine of a sefer. */
+.ms-door, .ms-person > a, .ms-person > span { border-inline-start: 3px solid var(--ms-accent); }
+.ms-door-t { font-size: var(--wa-font-size-xl); }
+
+/* Rows: the gilt play button; the current recording marked in gilt. */
+.ms-row.is-current { background: color-mix(in srgb, var(--ms-accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--ms-accent); }
+.ms-group { box-shadow: var(--wa-shadow-s); }
+.ms-group > summary { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); }
+.ms-ticks li.on { background: var(--ms-accent); }
+.ms-prose { margin-inline: auto; }
+ms-player::part(play) { background: var(--ms-accent); color: #1d2433; }
+.ms-toc-fronthead, .ms-toc-sub h2 { font-size: var(--wa-font-size-m); color: var(--wa-color-text-quiet); text-align: center; margin-block: 0 var(--wa-space-xs); font-family: var(--wa-font-family-body); font-weight: 500; letter-spacing: 0.04em; }
+/* Web Awesome's native li margin (1.125em) squeezes the framework's grids; reset until the
+   framework does (REQUESTS.md). */
+:is(.ms-ticks, .ms-tags, .ms-toc-grid, .ms-toc-front, .ms-list, .ms-people, .ms-doors ul, .ms-month-grid, .ms-legend, .ms-strip ul, .ms-index, .ms-cards) > li { margin-inline-start: 0; }
+.ms-hero { text-align: center; padding-block: var(--wa-space-l) var(--wa-space-m); border-block-end: 1px double var(--ms-rule); }
+.ms-hero h1 { font-size: var(--wa-font-size-4xl); margin-block: 0 0.15em; }
+.ms-hero .ms-tagline { font-family: var(--wa-font-family-longform); font-size: var(--wa-font-size-l); color: var(--wa-color-text-quiet); }
+.ms-today-link { text-align: center; margin-block: var(--wa-space-m) 0; }
+.ms-today-link .ms-btn { background: transparent; color: var(--wa-color-text-link); border: 1px solid var(--ms-accent); }
+.ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+:root[dir="rtl"] .ms-today-link [aria-hidden="true"] { display: inline-block; transform: scaleX(-1); }

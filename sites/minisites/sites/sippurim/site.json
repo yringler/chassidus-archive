@@ -1,0 +1,65 @@
+{
+ "slug": "sippurim",
+ "name": {"he": "סיפורים", "en": "Sippurim · Stories"},
+ "tagline": {
+  "he": "סיפורי הבעל שם טוב, הרביים וחסידיהם: לשמוע בבית, באוטו ולפני השינה",
+  "en": "Stories of the Baal Shem Tov, the Rebbeim and chassidim, for the car and for bedtime"
+ },
+ "group": "table",
+ "ui_langs": ["en", "he"],
+ "dir_default": "rtl",
+ "wa": {"theme": "awesome", "palette": "bright", "brand": "orange", "scheme": "light"},
+ "brand_key": "#b8531a",
+ "fonts": ["fredoka", "varela-round"],
+ "select": {"has": ["genre", "genre:story"]},
+ "featured": 4,
+ "routes": [
+  {"path": "/", "module": "site:home", "params": {
+   "hat": {"per_lang": 20, "max_s": 2400},
+   "chain": [
+    {"sid": "person:baal_shem_tov", "years": {"en": "1698–1760", "he": "תנ״ח–תק״כ"}, "note": {"en": "Founder of Chassidus", "he": "מייסד תורת החסידות"}},
+    {"sid": "person:maggid", "years": {"en": "died 1772", "he": "נסתלק תקל״ג"}, "note": {"en": "The Baal Shem Tov's successor, in Mezritch", "he": "ממלא מקום הבעש״ט, במעזריטש"}},
+    {"sid": "person:admur_hazaken", "years": {"en": "1745–1812", "he": "תק״ה–תקע״ג"}, "note": {"en": "Founder of Chabad, author of the Tanya", "he": "מייסד חב״ד, בעל התניא"}},
+    {"sid": "person:admur_haemtzai", "years": {"en": "1773–1827", "he": "תקל״ד–תקפ״ח"}, "note": {"en": "Rabbi DovBer, in Lubavitch", "he": "רבי דובער, בליובאוויטש"}},
+    {"sid": "person:tzemach_tzedek", "years": {"en": "1789–1866", "he": "תקמ״ט–תרכ״ו"}, "note": {"en": "Rabbi Menachem Mendel", "he": "רבי מנחם מענדל"}},
+    {"sid": "person:maharash", "years": {"en": "1834–1882", "he": "תקצ״ד–תרמ״ג"}, "note": {"en": "Rabbi Shmuel", "he": "רבי שמואל"}},
+    {"sid": "person:rashab", "years": {"en": "1860–1920", "he": "תרכ״א–תר״פ"}, "note": {"en": "Rabbi Sholom DovBer, founder of Tomchei Temimim", "he": "רבי שלום דובער, מייסד תומכי תמימים"}},
+    {"sid": "person:rayatz", "years": {"en": "1880–1950", "he": "תר״מ–תש״י"}, "note": {"en": "Rabbi Yosef Yitzchak, imprisoned and freed in 1927", "he": "רבי יוסף יצחק, בעל הגאולה"}},
+    {"sid": "person:rebbe", "years": {"en": "1902–1994", "he": "תרס״ב–תשנ״ד"}, "note": {"en": "Rabbi Menachem Mendel Schneerson", "he": "רבי מנחם מענדל שניאורסון"}}
+   ],
+   "others_min": 3,
+   "tellers": {
+    "href": "/tellers/",
+    "rebbe_href": "/rebbe/",
+    "notes": {
+     "50": {"en": "In Yiddish: the series Toldos v'Sippurim of the Rebbeim", "he": "באידיש: סדרת תולדות וסיפורים מנשיאי חב״ד"},
+     "null": {"en": "Short stories the Rebbe told at farbrengens", "he": "סיפורים קצרים שסיפר הרבי בהתוועדויות"},
+     "89": {"en": "In English", "he": "באנגלית"},
+     "15": {"en": "In English: the lives of the Rebbeim", "he": "באנגלית: תולדות הרביים"}
+    }
+   },
+   "doors": [
+    {"href": "/short/", "label": {"en": "Short stories", "he": "סיפורים קצרים"}, "sub": {"en": "Under ten minutes each, one after another", "he": "פחות מעשר דקות כל אחד, אחד אחרי השני"}, "max_s": 600},
+    {"href": "/english/", "label": {"en": "Stories in English", "he": "סיפורים באנגלית"}, "where": {"lang_en": true}},
+    {"href": "/rebbe/", "label": {"en": "Stories the Rebbe told", "he": "סיפורים שסיפר הרבי"}, "sub": {"en": "In his own voice, by topic", "he": "בקולו, לפי נושא"}, "where": {"speaker": null}}
+   ]
+  }},
+  {"path": "/about/:person/", "module": "site:about", "params": {"min": 3, "page_size": 75}},
+  {"path": "/tellers/", "module": "site:tellers", "params": {"rebbe_href": "/rebbe/", "notes": {
+    "50": {"en": "In Yiddish: the series Toldos v'Sippurim of the Rebbeim", "he": "באידיש: סדרת תולדות וסיפורים מנשיאי חב״ד"},
+    "null": {"en": "Short stories the Rebbe told at farbrengens", "he": "סיפורים קצרים שסיפר הרבי בהתוועדויות"},
+    "89": {"en": "In English", "he": "באנגלית"},
+    "15": {"en": "In English: the lives of the Rebbeim", "he": "באנגלית: תולדות הרביים"}
+   }}, "title": {"en": "Storytellers", "he": "המספרים"}, "nav": {"en": "Storytellers", "he": "המספרים"}},
+  {"path": "/tellers/:speaker/", "module": "site:tellers", "params": {"page_size": 75}},
+  {"path": "/rebbe/", "module": "site:stories", "params": {"where": {"speaker": null}, "group": "topic", "topic_min": 3, "page_size": 75,
+    "intro": {"en": "Short stories the Rebbe told at farbrengens, from the Kol Rabbeinu collection, grouped by topic.", "he": "סיפורים קצרים שסיפר הרבי בהתוועדויות, מאוסף קול רבינו, לפי נושא."}},
+   "title": {"en": "Stories the Rebbe told", "he": "סיפורים שסיפר הרבי"}, "nav": {"en": "The Rebbe tells", "he": "הרבי מספר"}},
+  {"path": "/english/", "module": "site:stories", "params": {"where": {"lang_en": true}, "group": "person", "page_size": 75},
+   "title": {"en": "Stories in English", "he": "סיפורים באנגלית"}, "nav": {"en": "English", "he": "באנגלית"}},
+  {"path": "/short/", "module": "site:stories", "params": {"max_s": 600, "group": "person", "shuffle": true, "page_size": 100,
+    "intro": {"en": "Every story under ten minutes. Press Play all and they follow one another.", "he": "כל הסיפורים הקצרים מעשר דקות. לחצו \"נגן הכל\" והם יבואו אחד אחרי השני."}},
+   "title": {"en": "Short stories", "he": "סיפורים קצרים"}, "nav": {"en": "Short", "he": "קצרים"}},
+  {"path": "/about-this-site/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
+ ]
+}

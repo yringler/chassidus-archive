@@ -1,0 +1,998 @@
+/**
+ * The frozen contract of `dist/data/v1/` (docs/data-layer.md) and of the two
+ * hand-edited config files and the mini-site registry.
+ *
+ * Owned by package P0. Do not edit after phase 0: if something here is wrong,
+ * stop and report it; the lead changes it once for everyone (docs/build-plan.md).
+ * Changes since are additive only: optional keys marked "added in pipeline d1-3" (or d1-4), present in
+ * every real build from then on and absent in the fixture.
+ *
+ * Conventions for every file below:
+ * - JSON, UTF-8, Hebrew unescaped, no BOM.
+ * - A missing value is `null`, never `""`, and never an absent key, unless the
+ *   key is marked optional (`?`). Empty lists are `[]`.
+ * - Strings from the data are untrusted third-party text: escape on output.
+ * - Lists of recordings inside one build use ordinals (`Ordinal`); anything kept
+ *   across builds uses `RecordingId`.
+ */
+
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+/** `manifest.json` `schema`. Changes only with a breaking change, which also changes the folder (`v2`). */
+export const SCHEMA_VERSION = 1;
+
+/** Rows per `recordings/detail/<nnn>.json` chunk. */
+export const DETAIL_CHUNK_SIZE = 500;
+
+/** Path of the detail chunk holding an ordinal, relative to `dist/data/v1/`: `recordings/detail/007.json`. */
+export function detailChunkPath(ordinal: Ordinal): string {
+  return `recordings/detail/${String(Math.floor(ordinal / DETAIL_CHUNK_SIZE)).padStart(3, '0')}.json`;
+}
+
+/** Fixed paths of the single files in `dist/data/v1/`. */
+export const DATA_FILES = {
+  manifest: 'manifest.json',
+  index: 'recordings/index.json',
+  audio: 'recordings/audio.json',
+  speakers: 'speakers.json',
+  subjects: 'subjects.json',
+  series: 'series.json',
+  pieces: 'pieces.json',
+  clusters: 'clusters.json',
+  units: 'units.json',
+  hmCategories: 'sources/hm-categories.json',
+  otzerTerms: 'sources/otzer-terms.json',
+  entities: 'search/entities.json',
+  luach: 'calendar/luach.json',
+  calendarCounts: 'calendar/counts.json',
+} as const;
+
+/**
+ * Rows per slice part. A slice with more rows is paged: parts are numbered from 1, each
+ * holds at most this many rows in ordinal order, and every part carries `part` and `parts`.
+ */
+export const SLICE_PART_ROWS = 3000;
+
+/**
+ * Paths of slice parts. Part 1 is `slices/speaker/<speaker_id>.json` / `slices/work/<slug>.json`
+ * (so a reader that ignores paging still gets the first rows and learns `parts`); part p ≥ 2 is
+ * `slices/speaker/<speaker_id>.<p>.json` / `slices/work/<slug>.<p>.json`.
+ */
+export function speakerSlicePath(id: SpeakerId, part = 1): string {
+  return `slices/speaker/${id}${part > 1 ? `.${part}` : ''}.json`;
+}
+export function workSlicePath(slug: string, part = 1): string {
+  return `slices/work/${slug}${part > 1 ? `.${part}` : ''}.json`;
+}
+
+/** Rabbi Baras is not a unified speaker; the data layer gives him this id. gurari files are speaker 73 (`../gurari/sync.json`). */
+export const BARAS_SPEAKER_ID = 9001;
+
+// ---------------------------------------------------------------------------
+// Primitive ids and enums
+// ---------------------------------------------------------------------------
+
+/**
+ * A recording id. The unified `rid` in decimal (`"5411"`, `"1004280"`: HM item id,
+ * or otzer media id + 1,000,000), or `g-<k>` / `b-<k>` for a gurari or baras file,
+ * `k` = the file's shard `key` in base 36. Stable across builds.
+ */
+export type RecordingId = string;
+
+/**
+ * Position of a recording in the build's sort order (unified ids numerically, then
+ * `b-`, then `g-`, each by key), from 0. Valid only within one build (`manifest.build`).
+ */
+export type Ordinal = number;
+
+/** Position of a subject in `subjects.json` (subjects sorted by `sid`, code-point order), from 0. */
+export type SubjectIndex = number;
+
+/** A subject id as `../unified/data` defines it: `work:tanya/likkutei_amarim`, `sec:tanya/likkutei_amarim:27`, `cal:03-19`, `piece:rebbe:5724:…`. */
+export type Sid = string;
+
+/** Unified `speaker_id`; Rabbi Baras is `9001`. */
+export type SpeakerId = number;
+
+/**
+ * A series id: the unified `ser_id` in decimal (`"614"`, `"1000218"`), or a
+ * teacher-archive folder `g-<k>` / `b-<k>` (`k` = the folder's shard `key` in base 36).
+ */
+export type SeriesId = string;
+
+/** A class (multi-part unit): HM category id, or otzer `shiur_id` + 1,000,000. */
+export type UnitId = number;
+
+/** Unified `cluster_id` (the smallest rid in the cluster). */
+export type ClusterId = number;
+
+/** Where the recording's row comes from. */
+export type Src = 'hm' | 'otzer' | 'gurari' | 'baras';
+
+/** Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket. */
+export type AudioSource = 'r2' | 'hm' | 'otzer';
+
+/** `play`: embed a player; `link`: no player, link to the source site; `hide`: neither. */
+export type AudioMode = 'play' | 'link' | 'hide';
+
+/** Normalized language: `he` (לשון הקודש), `yi`, `en`. */
+export type LangCode = 'he' | 'yi' | 'en';
+
+/** Interface (chrome) languages. */
+export type UiLang = 'he' | 'en';
+
+/** The `facet` column of `../unified/data/subjects/` (the `cal:` sids are facet `calendar`, `person:` sids facet `person`). */
+export type Facet =
+  | 'rebbe'
+  | 'work'
+  | 'section'
+  | 'piece'
+  | 'chumash'
+  | 'parsha'
+  | 'calendar'
+  | 'year'
+  | 'genre'
+  | 'topic'
+  | 'tag'
+  | 'person';
+
+export const FACETS: readonly Facet[] = [
+  'rebbe', 'work', 'section', 'piece', 'chumash', 'parsha', 'calendar', 'year', 'genre', 'topic', 'tag', 'person',
+];
+
+/** `cal_role` of a `cal` sid on a recording: the class is about the day, was said on it, or both. */
+export type CalRole = 'occasion' | 'delivered' | 'both';
+
+/** Unified confidence tiers. */
+export type Tier = 'A' | 'B' | 'C' | 'X';
+
+/** How a recording's speaker was set: unified `speaker_method`, or `sync` for a teacher-archive file. */
+export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync';
+
+/** Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`. */
+export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher';
+
+/**
+ * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with
+ * no unified cluster that a gurari file joins through a tier-A crosswalk row; its id is the
+ * HM rid and the HM row is canonical.
+ */
+export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'gurari_crosswalk';
+
+/** A Hebrew/English pair where both are required. */
+export interface Bilingual {
+  he: string;
+  en: string;
+}
+
+// ---------------------------------------------------------------------------
+// manifest.json
+// ---------------------------------------------------------------------------
+
+export interface Manifest {
+  schema: typeof SCHEMA_VERSION;
+  /** Hex sha256 (first 16 characters) over every input manifest's shard hashes and the audio policy: same inputs, same id. */
+  build: string;
+  /** Each input dataset that went into the build. */
+  inputs: ManifestInput[];
+  counts: ManifestCounts;
+  /** The audio policy modes this build was made with (the link templates stay in `config/audio-policy.json`). */
+  audio: Record<AudioSource, AudioMode>;
+  /** Every other file in `dist/data/v1/`, sorted by path. */
+  files: ManifestFile[];
+}
+
+export interface ManifestInput {
+  /** Relative to `sites/`: `../unified/data/recordings`. */
+  path: string;
+  rows: number;
+  /** sha256 over the dataset manifest's shard hashes, in shard order. */
+  sha256: string;
+}
+
+export interface ManifestCounts {
+  /** 36,017 on the real data: unified + gurari uploaded + baras uploaded. */
+  recordings: number;
+  by_src: Record<Src, number>;
+  /** Rows whose index `c` column is null. */
+  canonical: number;
+  /** Rows whose `play` is not null under this build's policy. */
+  playable: number;
+  /** Sum of every row's `duration_s` / 3600, one decimal. */
+  hours: number;
+  /** The same over canonical rows only. */
+  canonical_hours: number;
+  /** Rows of `speakers.json` (208 unified + Rabbi Baras). */
+  speakers: number;
+  /** Rows of `subjects.json`. */
+  subjects: number;
+  /** Subjects per facet that have at least one recording. */
+  by_facet: Record<Facet, number>;
+  /** Unified series (628). */
+  series: number;
+  /** Teacher-archive folders in `series.json` (111). */
+  teacher_folders: number;
+  /** Rows of `units.json` (units with two or more recordings). */
+  units: number;
+  /** Rows of `clusters.json` (tier A). */
+  clusters: number;
+  /** Rows of `pieces.json`. */
+  pieces: number;
+  /**
+   * The archive's headline numbers (added in pipeline d1-3; absent in older builds and the fixture):
+   * counted recordings (canonical, not a teacher-file duplicate) and their hours. See `Totals`.
+   */
+  headline?: { recordings: number; hours: number };
+}
+
+/**
+ * Headline totals: the one number every site shows for a work, rebbe, section, month,
+ * chumash or speaker (docs/data-layer.md#totals). A recording counts when it is
+ * **counted** — canonical (`c` is null) and not a teacher-file duplicate (`teacher.duplicate_of`
+ * is null) — and, for a subject, carries the subject **or any subject under it** (parent
+ * chain: a chapter tag counts for its book and work, a work for its rebbe, a day for its month).
+ * Added in pipeline d1-3; absent in older builds and the fixture.
+ */
+export interface Totals {
+  /** Counted recordings. */
+  recordings: number;
+  /** Their hours, one decimal. */
+  hours: number;
+  /** Distinct speakers of them. */
+  speakers: number;
+}
+
+export interface ManifestFile {
+  /** Relative to `dist/data/v1/`. */
+  path: string;
+  bytes: number;
+  /** Hex sha256 of the file's bytes. */
+  sha256: string;
+}
+
+// ---------------------------------------------------------------------------
+// recordings/index.json (columnar)
+// ---------------------------------------------------------------------------
+
+/**
+ * One array per column, every array `n` long, position = ordinal.
+ */
+export interface RecordingIndex {
+  n: number;
+  id: RecordingId[];
+  /** Title as the source gives it. */
+  t: string[];
+  sp: (SpeakerId | null)[];
+  /** Duration in whole seconds. */
+  d: (number | null)[];
+  /** `spoken_lang` when set, else the source label mapped to a code. */
+  l: (LangCode | null)[];
+  src: Src[];
+  /** Subject indexes of every facet value and the piece, ascending. */
+  f: SubjectIndex[][];
+  se: (SeriesId | null)[];
+  /** `part_no`. */
+  p: (number | null)[];
+  /** Ordinal of the canonical member when this row is a non-canonical member of a tier-A cluster; else null. */
+  c: (Ordinal | null)[];
+  /** The first unit (class) of the row's `units`, by uid; null when the row is in no class of two or more recordings. */
+  u: (UnitId | null)[];
+  /** 1 when `play` is not null. */
+  pl: (0 | 1)[];
+  /** 1 when a transcript exists (all 0 today). */
+  tr: (0 | 1)[];
+  /**
+   * 1 when the row is a teacher-file duplicate (`teacher.duplicate_of` is set, flag
+   * `teacher_duplicate`): one recording filed twice, left out of every headline total, so a list
+   * that hides copies hides these too. Added in pipeline d1-4; absent in older builds and the fixture.
+   */
+  dup?: (0 | 1)[];
+}
+
+// ---------------------------------------------------------------------------
+// recordings/audio.json (columnar)
+// ---------------------------------------------------------------------------
+
+/**
+ * Per row, the play URL and the source link with their common prefixes factored out.
+ * play URL = `play_bases[pb[o]] + pu[o]` (both null when `play` is null);
+ * link = `link_bases[lb[o]] + lu[o]` (both null when `link` is null).
+ */
+export interface AudioIndex {
+  n: number;
+  play_bases: string[];
+  pb: (number | null)[];
+  pu: (string | null)[];
+  link_bases: string[];
+  lb: (number | null)[];
+  lu: (string | null)[];
+}
+
+// ---------------------------------------------------------------------------
+// recordings/detail/<nnn>.json
+// ---------------------------------------------------------------------------
+
+export interface DetailChunk {
+  /** `nnn` of the file name. */
+  chunk: number;
+  /** Ordinal of `rows[0]` (= chunk × 500). */
+  first: Ordinal;
+  rows: RecordingDetail[];
+}
+
+/** A resolved audio file. With a source in `link` or `hide` mode, no PlaySource of it is ever written. */
+export interface PlaySource {
+  src: AudioSource;
+  /** `https:` URL on a host of the audio policy. */
+  url: string;
+  /** `audio/mpeg` or `audio/wav`. */
+  mime: string;
+  kbps: number | null;
+  /** The recording whose file this is (itself, or a tier-A cluster sibling it borrows from). */
+  id: RecordingId;
+}
+
+/** Where to listen on the source site: the HM player deep link, otzer's `/play/` page, the teacher file on Google Drive. */
+export interface SourceLink {
+  src: Src;
+  url: string;
+}
+
+/** A class the recording is in, and its position there. */
+export interface UnitRef {
+  uid: UnitId;
+  /** Position within the class from 1: otzer `part_ids` order; HM `category_positions`, then `part_no`, then id. */
+  ord: number;
+}
+
+/** The tier-A cluster a recording belongs to. */
+export interface ClusterRef {
+  id: ClusterId;
+  kind: ClusterKind;
+  canonical: RecordingId;
+  /** Every member, the canonical one included, in ordinal order. */
+  members: RecordingId[];
+}
+
+/** The ids the row carries in the source datasets; null where they do not apply. */
+export interface SourceIds {
+  /** Unified `rid`; null for a teacher file. */
+  rid: number | null;
+  otzer_media_id: number | null;
+  otzer_shiur_id: number | null;
+  hm_item_id: number | null;
+  /** HM categories the item is filed in, as the item lists them. */
+  hm_category_ids: number[];
+  /** otzer litwork and topic term ids of the class (`../otzer/data/catalog/shiurim/`); the nodes of `sources/otzer-terms.json` it sits under. */
+  otzer_term_ids: number[];
+  /** Google Drive file id of a teacher file. */
+  drive_id: string | null;
+  /** Shard `key` of a teacher file (`../gurari/data/catalog/files/`). */
+  teacher_key: number | null;
+}
+
+/**
+ * Catalog columns of a gurari or baras file that are not facets, for the teacher
+ * mini-sites and the archive's `/teachers/` pages. Empty strings in the catalog become null.
+ */
+export interface TeacherFields {
+  collection: string | null;
+  folder_path: string;
+  filename: string;
+  language_label: string | null;
+  audience: string | null;
+  track: string | null;
+  venue: string | null;
+  subject: string | null;
+  book: string | null;
+  series: string | null;
+  perek: string | null;
+  part_number: number | null;
+  /** baras only (`a`, `b` …); null for gurari. */
+  part_suffix: string | null;
+  part_ref: string | null;
+  /** ISO date when the catalog knows when it was recorded. */
+  recorded_date: string | null;
+  hebrew_date: string | null;
+  taught_year: number | null;
+  /** The audio sync's `warnings` for the file. */
+  warnings: string[];
+  /**
+   * Google Drive's "last modified" date of the file as crawled (catalog `drive_modified`,
+   * `YYYY-MM-DD`). Drive gives no upload or creation time; for a file never edited after upload
+   * this is the upload day. Every teacher file has one. Added in pipeline d1-3.
+   */
+  drive_modified?: string | null;
+  /**
+   * The same to the second, from the `Last-Modified` header Drive served when the sync fetched
+   * the original (audio `source_drive_last_modified`), as ISO UTC `YYYY-MM-DDTHH:MM:SSZ`; null
+   * when the sync did not record it (every baras file, some gurari files). Added in pipeline d1-3.
+   */
+  drive_modified_at?: string | null;
+  /**
+   * When this file's original audio is byte-identical (`source_sha256`) to another uploaded file
+   * of the same teacher, the id of the one kept (a ` - Copy`, a second upload, or the same file
+   * filed in two folders); null otherwise. Duplicates are left out of every headline count
+   * (`Totals`); a site should leave them out of lists and feeds. Added in pipeline d1-3.
+   */
+  duplicate_of?: RecordingId | null;
+}
+
+export interface RecordingDetail {
+  id: RecordingId;
+  o: Ordinal;
+  src: Src;
+  title: string;
+  speaker_id: SpeakerId | null;
+  speaker_method: SpeakerMethod;
+  /** The source site's label (`yi`, `en`, `לשון הקודש`, `אידיש`, `אנגלית`), not the spoken language. */
+  lang: string | null;
+  /** The spoken language when a decision set it (null on every row today). */
+  spoken_lang: string | null;
+  /** As the index `l` column. */
+  l: LangCode | null;
+  duration_s: number | null;
+  part_no: number | null;
+  rebbe: Sid[];
+  work: Sid[];
+  section: Sid[];
+  parsha: Sid[];
+  cal: Sid[];
+  year: Sid[];
+  genre: Sid[];
+  /** `topic:` and `tag:` sids. */
+  topics: Sid[];
+  persons: Sid[];
+  /** Role of each `cal` sid. */
+  cal_role: Record<Sid, CalRole>;
+  piece_sid: Sid | null;
+  piece_method: PieceMethod | null;
+  /** As the index `f` column. */
+  f: SubjectIndex[];
+  series_id: SeriesId | null;
+  /** Tier-A cluster; null when the row is in none. */
+  cluster: ClusterRef | null;
+  /** True when `cluster` is null or this row is its canonical member. */
+  canonical: boolean;
+  xmatch_tier: Tier | null;
+  /**
+   * Unified flag codes (`otzer_no_speaker`, `lang_conflict`, `from_title:piece` …), plus the data
+   * layer's own (pipeline d1-3): `piece_not_maamar` (the row's `piece_sid` is a piece whose
+   * `kind` is not `maamar`, see `PieceKind`) and `teacher_duplicate` (`teacher.duplicate_of` is set).
+   */
+  flags: string[];
+  /** Every class of two or more recordings the row is in (each is a row of `units.json`), first unit first. One-recording classes are left out. */
+  units: UnitRef[];
+  ids: SourceIds;
+  /** For each HM category of the item: its category ids root-first (titles in `sources/hm-categories.json`). */
+  hm_paths: number[][];
+  /** True when the row's own HM file answers 404 (`../chassidus/data/hosting/media_head/`). */
+  dead: boolean;
+  /** The resolved play source under the audio policy, or null. */
+  play: PlaySource | null;
+  /** The other tier-A cluster members' sources, in preference order; never contains `play`. */
+  alts: PlaySource[];
+  /** The source site's page for this recording; null with the source in `hide` mode. */
+  link: SourceLink | null;
+  /** `download` of `play`'s source in the audio policy (true only for R2 today). */
+  download: boolean;
+  /** Teacher catalog columns; null for unified rows. */
+  teacher: TeacherFields | null;
+  transcript: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// speakers.json
+// ---------------------------------------------------------------------------
+
+export interface Speaker {
+  id: SpeakerId;
+  name_he: string | null;
+  name_en: string | null;
+  /** From `name_en`; `""` when there is none (the path is then the id alone). */
+  slug: string;
+  /** Archive path: `/speakers/<id>-<slug>`, or `/speakers/<id>`. */
+  path: string;
+  is_person: boolean;
+  /** Every row with this speaker. */
+  recordings: number;
+  /** Canonical rows. */
+  canonical: number;
+  /** Hours of canonical rows, one decimal. */
+  hours: number;
+  /** Headline totals (`Totals`): counted rows of this speaker. Added in pipeline d1-3. */
+  total?: Totals;
+  /** Rows per source (zero where none). */
+  by_src: Record<Src, number>;
+  otzer_term_ids: number[];
+  hm_author_ids: number[];
+  /** Source counts from `../unified/data/speakers/`; null for Rabbi Baras. */
+  otzer_classes: number | null;
+  hm_items: number | null;
+}
+
+// ---------------------------------------------------------------------------
+// subjects.json
+// ---------------------------------------------------------------------------
+
+export interface Subject {
+  i: SubjectIndex;
+  sid: Sid;
+  /** Unified subject `key` (40-bit sha1 of the sid); a teacher-added piece uses the same rule. */
+  key: number;
+  facet: Facet;
+  label_he: string | null;
+  label_en: string | null;
+  /** Parent subject (from `parent_sid`), or null. */
+  parent: SubjectIndex | null;
+  /** Position among its siblings from 1: numeric for numbered sections, vocab order for works, parshiyos, months; else label order. */
+  ord: number;
+  aliases: string[];
+  /** The part of the sid after the facet prefix with `:` turned into `/` when ASCII; else `k` + base-36 `key`. Unique per facet. */
+  slug: string;
+  /**
+   * Archive path. rebbe `/seforim/<id>`; work `/seforim/w/<slug>`; section `/seforim/s/<slug>`;
+   * piece `/seforim/p/<slug>`; chumash `/parsha/<chumash>`; parsha `/parsha/<chumash>/<parsha>`;
+   * calendar month `/calendar/<month id>`, day `/calendar/<month id>/<day>`, named day `/calendar/<name>`;
+   * year `/years/<year>`; topic `/topics/<slug>`; tag `/topics/t/<slug>`; person `/people/<slug>`;
+   * genre `/genres/<slug>`.
+   */
+  path: string;
+  /** Every row tagged with it (copies and teacher files included). */
+  recordings: number;
+  /** Canonical rows. */
+  canonical: number;
+  /** Hours of canonical rows, one decimal. */
+  hours: number;
+  /** Distinct speakers of canonical rows. */
+  speakers: number;
+  /**
+   * Headline totals (`Totals`) over this subject and every subject under it. **Use these for any
+   * headline number** (cards, maps, page heads); `recordings`/`canonical`/`hours` above count the
+   * subject's own tag only. Added in pipeline d1-3.
+   */
+  total?: Totals;  /**
+   * Pieces only: what the piece is (`PieceKind`, the same as its `pieces.json` row), so a view
+   * that draws pieces from `subjects.json` alone (explore's Seforim map) can leave out the HM
+   * category names and mis-parsed labels. Added in pipeline d1-4; absent on other facets and in
+   * older builds.
+   */
+  kind?: PieceKind;
+}
+
+// ---------------------------------------------------------------------------
+// series.json
+// ---------------------------------------------------------------------------
+
+export interface SeriesLink {
+  id: SeriesId;
+  /** A = "the same series", B = "may be the same". */
+  tier: 'A' | 'B';
+  share: number;
+  files_matched: number;
+}
+
+/** Folder columns of a teacher-archive series (`../gurari/data/catalog/series/`). */
+export interface TeacherFolder {
+  collection: string;
+  folder_path: string;
+  language: LangCode | null;
+  book: string | null;
+  series: string | null;
+  part_min: number | null;
+  part_max: number | null;
+  missing_parts: number[];
+}
+
+export interface Series {
+  id: SeriesId;
+  kind: 'series' | 'teacher_folder';
+  src: Src;
+  speaker_id: SpeakerId | null;
+  work: Sid | null;
+  /** The sections the series covers (unified `section_scope`); empty when it is not limited to sections. */
+  section_scope: Sid[];
+  /** The source label as is: an HM category path or an otzer synthetic label. */
+  label: string;
+  /** `label` split on ` / ` (HM, teacher folders) or ` | ` (otzer). */
+  label_parts: string[];
+  hm_category_id: number | null;
+  /** Classes in the series (unified `units`); null for teacher folders. */
+  units: number | null;
+  /** Rows in the series. */
+  count: number;
+  hours: number;
+  /** Ordered members, by the rule in `order` (`part_no`, then id, in builds before d1-3). */
+  r: Ordinal[];
+  /**
+   * How `r` is ordered (pipeline d1-3; otzer series too from d1-4). `section`: an HM or otzer series whose members mostly carry a
+   * section — by section in book order (front matter such as הקדמה first, then numbered sections
+   * ascending; a row on several sections goes under its first, after the rows on that section
+   * alone), then `part_no` (the part within the chapter), then id. `part`: `part_no`, then id
+   * (teacher folders, and HM and otzer series not on sections).
+   */
+  order?: 'section' | 'part';
+  /** Matched series on the other site (`../unified/data/series_links/`). */
+  links: SeriesLink[];
+  /** `/series/<id>`, or `/teachers/<gurari|baras>/<k>`. */
+  path: string;
+  teacher: TeacherFolder | null;
+}
+
+// ---------------------------------------------------------------------------
+// pieces.json
+// ---------------------------------------------------------------------------
+
+export interface Piece {
+  sid: Sid;
+  i: SubjectIndex;
+  label_he: string | null;
+  /** The rebbe or work the piece belongs to (its `parent_sid`), or null. */
+  owner: Sid | null;
+  /** Hebrew year from the sid, or null when the sid has 0. */
+  year: number | null;
+  /** Canonical recordings of it, in ordinal order. */
+  r: Ordinal[];
+  /** Distinct speakers of those, ascending. */
+  speakers: SpeakerId[];
+  /** What the piece is (`PieceKind`). Only `maamar` pieces belong on a maamarim list. Added in pipeline d1-3. */
+  kind?: PieceKind;
+}
+
+/**
+ * `maamar`: a maamar (or other discourse) with an owner rebbe or work.
+ * `sicha`: a sicha filed under Likkutei Sichos.
+ * `category`: an HM leaf-category name parsed as a piece (`piece:none:…`, no owner): sicha topics,
+ * niggun albums, farbrengen dates, stories.
+ * `label`: a mis-parsed label: a speaker's series name (`ר' יואל כהן - Series #1`) or a range of
+ * chapters (`כמה פרקים`, `תניא פרקים א-יז`).
+ */
+export type PieceKind = 'maamar' | 'sicha' | 'category' | 'label';
+
+// ---------------------------------------------------------------------------
+// clusters.json
+// ---------------------------------------------------------------------------
+
+export interface Cluster {
+  id: ClusterId;
+  kind: ClusterKind;
+  members: RecordingId[];
+  canonical: RecordingId;
+  authors_differ: boolean;
+  langs_differ: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// units.json
+// ---------------------------------------------------------------------------
+
+export interface Unit {
+  uid: UnitId;
+  src: 'hm' | 'otzer';
+  /** otzer `display_title`, or the HM category title. */
+  title: string;
+  speaker_id: SpeakerId | null;
+  /** Members in class order. */
+  r: Ordinal[];
+  hours: number;
+  /** otzer class PDF. */
+  pdf: string | null;
+  courtesy: string | null;
+  courtesy_url: string | null;
+  /** The tier-A matched class on the other site (`../unified/data/class_matches/`). */
+  match: UnitId | null;
+  /** `/c/<uid>`. */
+  path: string;
+}
+
+// ---------------------------------------------------------------------------
+// sources/hm-categories.json, sources/otzer-terms.json
+// ---------------------------------------------------------------------------
+
+export interface HmCategory {
+  id: number;
+  title: string;
+  parent: number | null;
+  /** HM library: `en` (English Library) or `yi`. */
+  lang: 'en' | 'yi' | null;
+  /** HM `series_id` of the category, when it is a series. */
+  series_id: number | null;
+}
+
+export interface OtzerTerm {
+  id: number;
+  title: string;
+  parent: number | null;
+  taxonomy: 'oz_litwork' | 'oz_topic' | 'oz_presenter' | 'oz_lang';
+}
+
+// ---------------------------------------------------------------------------
+// search/entities.json
+// ---------------------------------------------------------------------------
+
+interface EntityBase {
+  he: string | null;
+  en: string | null;
+  /** Every label and alias in both languages through `@tlt/data-client`'s `normalize`, deduplicated. */
+  n: string[];
+  /** Archive path. */
+  path: string;
+  /** Recordings (canonical). */
+  r: number;
+}
+
+export interface SpeakerEntity extends EntityBase {
+  k: 'speaker';
+  id: SpeakerId;
+}
+
+export interface SubjectEntity extends EntityBase {
+  k: 'subject';
+  id: SubjectIndex;
+  facet: Facet;
+}
+
+export interface SeriesEntity extends EntityBase {
+  k: 'series';
+  id: SeriesId;
+}
+
+export type SearchEntity = SpeakerEntity | SubjectEntity | SeriesEntity;
+
+// ---------------------------------------------------------------------------
+// calendar/luach.json, calendar/counts.json
+// ---------------------------------------------------------------------------
+
+export interface LuachDay {
+  /** Civil date, `YYYY-MM-DD`. */
+  d: string;
+  /** Hebrew year (the day's date, sunset ignored). */
+  hy: number;
+  /** `cal:<MM>-<DD>` (Tishrei = 01, Adar and Adar II = 06, Adar I = 13). */
+  cal: Sid;
+  /** The Hebrew date for display, from `@hebcal/core`: `כ״ט כסלו תשפ״ז`, `29 Kislev 5787`. */
+  hd: Bilingual;
+  /** Parsha sids of the coming Shabbos, diaspora schedule (two for a double parsha; empty on a yom tov Shabbos). */
+  parsha: Sid[];
+  /** The same, Israel schedule. */
+  parsha_il: Sid[];
+  /** Named days with no fixed date that fall on this date (`cal:shabbos_shuva`). */
+  named: Sid[];
+  /** The day's portions of the daily learning cycles, from `@hebcal/learning`. */
+  learning: DailyLearning;
+  /**
+   * Every named day `@hebcal/core` gives for this date (`HebrewCalendar.getHolidaysOnDate`, both
+   * schedules), in its order: holidays and their eves, Rosh Chodesh, Chanukah days, fasts, special
+   * Shabbosos, modern days. 30 Kislev has Rosh Chodesh Teves and Chanukah day 6. Added in
+   * pipeline d1-3; absent in older builds and the fixture.
+   */
+  events?: LuachEvent[];
+}
+
+export interface LuachEvent {
+  /** hebcal's `getDesc()`: stable English name, also the English display (`Chanukah: 7 Candles`, `Rosh Chodesh Tevet`). */
+  desc: string;
+  /** hebcal's Hebrew `render('he')`, nikud stripped: `חנוכה: ז׳ נרות`. */
+  he: string;
+  /** hebcal's categories joined with `/`: `holiday/major`, `holiday/minor`, `roshchodesh`, `holiday/fast`, `holiday/modern`, `holiday/shabbat` … */
+  cat: string;
+  /** True for a yom tov (hebcal `CHAG`: work forbidden) in the schedule(s) the event applies to. */
+  chag: boolean;
+  /** True for an eve (hebcal `EREV`: the event begins that evening, as `Erev Pesach`, `Chanukah: 1 Candle`). */
+  erev: boolean;
+  /** Chanukah: the day of Chanukah (1–8) the date is; else null. */
+  day: number | null;
+  /** `diaspora` or `israel` when the event is on this date in one schedule only; null for both. */
+  only: 'diaspora' | 'israel' | null;
+  /** The archive's `cal:` named-day sid for the event (`cal:rosh_chodesh`, `cal:parshas_zachor`), or null. */
+  sid: Sid | null;
+}
+
+/**
+ * Daily cycles per date. `rambam1` and `rambam3` are the one- and three-chapter Rambam
+ * cycles (`DailyLearning.lookup('rambam1' | 'rambam3', hd)`); `tanya` is Tanya Yomi, the
+ * Chabad yearly cycle from 19 Kislev (`'tanyaYomi'`), giving where the day's portion begins.
+ * Hayom Yom has no cycle in `@hebcal/learning`: its entry is the Hebrew date itself (`cal`).
+ */
+export interface DailyLearning {
+  rambam1: DailyReading | null;
+  rambam3: DailyReading | null;
+  tanya: DailyReading | null;
+}
+
+export interface DailyReading {
+  /** `@hebcal/learning`'s `render('he')` (nikud stripped) and `render('en')`: `הלכות שחיטה פרק יג`, `Ritual Slaughter 13`. */
+  label: Bilingual;
+  /**
+   * Rambam only: each halachos the portion covers, with its Hebrew name (`הלכות שחיטה`), Hebcal's
+   * English (`Ritual Slaughter`), the chapters, and a Hebrew label with gematria chapters
+   * (`הלכות נחלות פרק ו–ח`). Show `he` in both interface languages. Added in pipeline d1-3.
+   */
+  halachos?: RambamPortion[];
+  /**
+   * The archive's section sids the portion covers, in order (`sec:rambam/…:13`,
+   * `sec:tanya/likkutei_amarim:4`); empty when the reading maps to no subject in `subjects.json`.
+   */
+  sids: Sid[];
+}
+
+export interface RambamPortion {
+  /** The halachos' Hebrew name as hebcal gives it, nikud stripped: `הלכות שחיטה` (a few portions are not halachos, such as the introduction). */
+  he: string;
+  /** Hebcal's English name: `Ritual Slaughter`. */
+  en: string;
+  /** Chapters of the portion, ascending (empty when hebcal gives none). */
+  chapters: number[];
+  /** Hebrew display: `הלכות נחלות פרק ו–ח`, `הלכות שחיטה פרק יג`. */
+  label_he: string;
+}
+
+export interface Luach {
+  /** First and last civil date, inclusive; consecutive days, three years from the build's start date. */
+  from: string;
+  to: string;
+  days: LuachDay[];
+}
+
+export interface CalRoleCounts {
+  occasion: number;
+  delivered: number;
+  both: number;
+}
+
+/** Canonical recordings per `cal` sid by role, and per parsha sid. */
+export interface CalendarCounts {
+  cal: Record<Sid, CalRoleCounts>;
+  parsha: Record<Sid, number>;
+  /**
+   * Per `cal` sid (days, months, named days), the ordinals of every row (copies included) by
+   * role, so a view can split any filtered list into "about the day" (role `occasion` or `both`)
+   * and "said on the day" (`delivered` or `both`) without fetching detail rows. Rows tagged with
+   * the sid that are in neither list have role `occasion`. Ascending. Added in pipeline d1-3.
+   */
+  roles?: Record<Sid, CalRoleRows>;
+  /**
+   * Per `cal` sid, headline counts by role over counted rows (`Totals` rule: canonical, no
+   * teacher duplicates): `about` = occasion + both, `said` = delivered + both. Added in pipeline d1-3.
+   */
+  by_role?: Record<Sid, { about: number; said: number }>;
+}
+
+export interface CalRoleRows {
+  /** Rows with role `delivered`. */
+  delivered: Ordinal[];
+  /** Rows with role `both`. */
+  both: Ordinal[];
+}
+
+// ---------------------------------------------------------------------------
+// slices/
+// ---------------------------------------------------------------------------
+
+/** `slices/speaker/<speaker_id>.json` (and `.<p>.json` parts, see `speakerSlicePath`), for each speaker with at least 20 recordings. */
+export interface SpeakerSlice {
+  speaker_id: SpeakerId;
+  /** This part's number, from 1. */
+  part: number;
+  /** Number of parts (1 when the slice has at most `SLICE_PART_ROWS` rows). */
+  parts: number;
+  /** This part's rows, in ordinal order. */
+  rows: RecordingDetail[];
+}
+
+/** `slices/work/<slug>.json` (and `.<p>.json` parts, see `workSlicePath`), for each top-level work (a `work:` sid with no `/`). */
+export interface WorkSlice {
+  sid: Sid;
+  slug: string;
+  /** This part's number, from 1 (paging as `SpeakerSlice`; `workSlicePath`). */
+  part: number;
+  parts: number;
+  /** The work and every subject under it (parent chain), ascending. */
+  subjects: SubjectIndex[];
+  /** Rows carrying the work or any part of it, in ordinal order (this part's share). `subjects` is repeated in every part. */
+  rows: RecordingDetail[];
+}
+
+// ---------------------------------------------------------------------------
+// The mini-site registry: dist/mini/sites.json
+// ---------------------------------------------------------------------------
+
+/** The six groups of the collection's index (docs/concept-minisites.md). */
+export type MiniGroup = 'daily' | 'calendar' | 'sefarim' | 'voices' | 'table' | 'start';
+
+export type WaTheme = 'default' | 'awesome' | 'shoelace';
+export type WaPalette = 'default' | 'bright' | 'shoelace';
+export type WaHue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'indigo' | 'purple' | 'pink' | 'gray';
+export type ColorScheme = 'light' | 'dark';
+
+/** The ~1 KB token subset a card is drawn in. The landing page applies `wa` as classes and `vars` as inline custom properties on the card element. */
+export interface CardTokens {
+  wa: {
+    theme: WaTheme;
+    palette: WaPalette;
+    brand: WaHue;
+    scheme: ColorScheme;
+  };
+  /** Custom properties: brand colours, surface, text and heading font (`--wa-…` or `--ms-…`). */
+  vars: Record<`--${string}`, string>;
+}
+
+export interface RegistryEntry {
+  slug: string;
+  name: Bilingual;
+  /** At most 90 characters each. */
+  tagline: Bilingual;
+  group: MiniGroup;
+  /** Canonical recordings in the site's selection. */
+  recordings: number;
+  hours: number;
+  card: CardTokens;
+  /** Rank on the landing page (1 first), or null. */
+  featured: number | null;
+  /** The landing page's calendar slot. */
+  rotate?: { when: 'before_yom_tov' | 'otherwise' };
+  /** Interface languages the site offers; chrome defaults to English everywhere (owner decision #9). */
+  ui_langs: UiLang[];
+}
+
+export interface Registry {
+  schema: typeof SCHEMA_VERSION;
+  /** `manifest.build` of the data the collection was built from. */
+  build: string;
+  sites: RegistryEntry[];
+}
+
+// ---------------------------------------------------------------------------
+// config/audio-policy.json, config/site.json
+// ---------------------------------------------------------------------------
+
+export interface AudioSourcePolicy {
+  mode: AudioMode;
+  download: boolean;
+  /** Link template for `link` mode. HM: `{lang}` and `{hm_item_id}` are filled in. */
+  link?: string;
+}
+
+export interface AudioPolicy {
+  sources: Record<AudioSource, AudioSourcePolicy>;
+  /** Order in which a tier-A cluster's files are tried for `play`. */
+  prefer: AudioSource[];
+  /** Rewrites a URL prefix everywhere (for a later R2 mirror of a source). */
+  rewrite?: { from: string; to: string }[];
+}
+
+export type SiteKey = 'home' | 'archive' | 'explore' | 'mini';
+
+export interface SiteEntry {
+  /** Worker name in `wrangler.jsonc`. */
+  worker: string;
+  /** Hostname, no scheme. */
+  host: string;
+  /** Extra hostnames routed to the same Worker (none today). */
+  aliases: string[];
+  name: Bilingual;
+}
+
+export interface SiteConfig {
+  /** True while the hostnames are placeholders; the owner accepted stack.md's proposal on 2026-12-10 (docs/owner-decisions.md). */
+  placeholder: boolean;
+  sites: Record<SiteKey, SiteEntry>;
+  /** The owner's R2 bucket host serving gurari and baras audio. */
+  audio_host: string;
+  ui: UiLanguagePolicy;
+}
+
+/**
+ * Interface language, the same on all four sites (docs/owner-decisions.md #9): one URL per
+ * page carrying both chrome string sets; `html[data-ui="he"]` with `dir="rtl"` `lang="he"`
+ * selects Hebrew. The choice comes from `?<query_param>=he|en`, then the cookie, then `default`.
+ * There are no `/he/` path variants.
+ */
+export interface UiLanguagePolicy {
+  default: 'en';
+  available: UiLang[];
+  query_param: string;
+  cookie: { name: string; domain: string; max_age_days: number };
+}

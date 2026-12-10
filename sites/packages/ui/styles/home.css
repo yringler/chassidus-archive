@@ -1,0 +1,31 @@
+/* Home site layer: calm and large. Loaded after shared.css. */
+@layer tlt {
+  .shiurim-home body {
+    line-height: 1.65;
+  }
+  .shiurim-home :is(h1, h2) {
+    font-family: var(--wa-font-family-heading);
+    font-weight: var(--wa-font-weight-heading);
+  }
+  .shiurim-home h1 {
+    font-size: calc(var(--wa-font-size-4xl) * 1.1);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .shiurim-home .tlt-card {
+    border-color: transparent;
+    box-shadow: 0 1px 2px var(--wa-color-shadow), 0 0.75rem 2rem -1rem var(--wa-color-shadow);
+  }
+  .shiurim-home.wa-dark .tlt-card {
+    border-color: var(--wa-color-surface-border);
+  }
+  .shiurim-home .tlt-p {
+    border-color: transparent;
+    background: var(--wa-color-surface-lowered);
+    box-shadow: none;
+    border-radius: var(--wa-border-radius-xl, 1.5rem);
+  }
+  .shiurim-home table {
+    background: var(--wa-color-surface-raised);
+  }
+}

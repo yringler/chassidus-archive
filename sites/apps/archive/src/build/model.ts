@@ -1,0 +1,155 @@
+/**
+ * Loads `dist/data/v1/` (and the two config files) into a `Model` (contract.ts).
+ * Node only. Apps read `dist/data/v1/` or the fixture, never another project's folder.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  DATA_FILES,
+  SCHEMA_VERSION,
+  type AudioPolicy,
+  type CalendarCounts,
+  type Cluster,
+  type DetailChunk,
+  type Facet,
+  type HmCategory,
+  type Luach,
+  type Manifest,
+  type Ordinal,
+  type OtzerTerm,
+  type Piece,
+  type RecordingDetail,
+  type RecordingIndex,
+  type Series,
+  type SiteConfig,
+  type Speaker,
+  type Subject,
+  type SubjectIndex,
+  type Unit,
+} from '@tlt/data/types';
+import type { Model } from './contract';
+
+const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
+
+function group<K, V>(items: Iterable<V>, key: (v: V) => K | undefined): Map<K, V[]> {
+  const m = new Map<K, V[]>();
+  for (const v of items) {
+    const k = key(v);
+    if (k === undefined) continue;
+    let l = m.get(k);
+    if (!l) m.set(k, (l = []));
+    l.push(v);
+  }
+  return m;
+}
+
+/** `dataDir` = a `v1/` folder; `configDir` = `sites/config`. */
+export function loadModel(dataDir: string, configDir: string): Model {
+  const f = <T>(p: string) => readJson<T>(join(dataDir, p));
+  const manifest = f<Manifest>(DATA_FILES.manifest);
+  if (manifest.schema !== SCHEMA_VERSION) throw new Error(`manifest schema ${manifest.schema}, expected ${SCHEMA_VERSION}`);
+  const index = f<RecordingIndex>(DATA_FILES.index);
+  const rows: RecordingDetail[] = [];
+  for (const file of manifest.files.filter((x) => x.path.startsWith('recordings/detail/')).sort((a, b) => (a.path < b.path ? -1 : 1))) {
+    const ch = f<DetailChunk>(file.path);
+    for (const r of ch.rows) rows[r.o] = r;
+  }
+  if (rows.length !== index.n) throw new Error(`detail rows ${rows.length} != index n ${index.n}`);
+  for (let o = 0; o < rows.length; o++) if (rows[o]?.o !== o) throw new Error(`detail row for ordinal ${o} missing`);
+
+  const speakers = f<Speaker[]>(DATA_FILES.speakers);
+  const subjects = f<Subject[]>(DATA_FILES.subjects);
+  const series = f<Series[]>(DATA_FILES.series);
+  const pieces = f<Piece[]>(DATA_FILES.pieces);
+  const clusters = f<Cluster[]>(DATA_FILES.clusters);
+  const units = f<Unit[]>(DATA_FILES.units);
+  const hmCategories = f<HmCategory[]>(DATA_FILES.hmCategories);
+  const otzerTerms = f<OtzerTerm[]>(DATA_FILES.otzerTerms);
+  const luach = f<Luach>(DATA_FILES.luach);
+  const calendarCounts = f<CalendarCounts>(DATA_FILES.calendarCounts);
+  const site = readJson<SiteConfig>(join(configDir, 'site.json'));
+  const policy = readJson<AudioPolicy>(join(configDir, 'audio-policy.json'));
+
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const speakerById = new Map(speakers.map((s) => [s.id, s]));
+  const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
+  const seriesById = new Map(series.map((s) => [s.id, s]));
+  const unitById = new Map(units.map((u) => [u.uid, u]));
+  const pieceBySid = new Map(pieces.map((p) => [p.sid, p]));
+  const clusterById = new Map(clusters.map((c) => [c.id, c]));
+  const hmById = new Map(hmCategories.map((c) => [c.id, c]));
+  const otzerById = new Map(otzerTerms.map((t) => [t.id, t]));
+
+  const bySubject = new Map<SubjectIndex, Ordinal[]>();
+  const bySpeaker = new Map<number | null, Ordinal[]>();
+  for (let o = 0; o < index.n; o++) {
+    for (const i of index.f[o]!) {
+      let l = bySubject.get(i);
+      if (!l) bySubject.set(i, (l = []));
+      l.push(o);
+    }
+    const sp = index.sp[o] ?? null;
+    let l = bySpeaker.get(sp);
+    if (!l) bySpeaker.set(sp, (l = []));
+    l.push(o);
+  }
+  const subjChildren = group(subjects, (s) => s.parent ?? -1);
+  const childIdx = new Map<number, SubjectIndex[]>();
+  for (const [k, list] of subjChildren) {
+    list.sort((a, b) => a.ord - b.ord || (a.sid < b.sid ? -1 : a.sid > b.sid ? 1 : 0));
+    childIdx.set(k, list.map((s) => s.i));
+  }
+  const hmKids = group(hmCategories, (c) => c.parent ?? -1);
+  const otzerKids = group(otzerTerms, (t) => t.parent ?? -1);
+  const facetSubjects = group(
+    subjects.filter((s) => s.recordings > 0),
+    (s) => s.facet,
+  );
+  const EMPTY: readonly never[] = Object.freeze([]);
+
+  const subject = (s: string | number | null | undefined): Subject | undefined =>
+    s === null || s === undefined ? undefined : typeof s === 'number' ? subjects[s] : subjectBySid.get(s);
+
+  return {
+    manifest,
+    site,
+    policy,
+    index,
+    rows,
+    speakers,
+    subjects,
+    series,
+    pieces,
+    clusters,
+    units,
+    hmCategories,
+    otzerTerms,
+    luach,
+    calendarCounts,
+    recording: (id) => (typeof id === 'number' ? rows[id] : byId.get(id)),
+    speaker: (id) => (id === null || id === undefined ? undefined : speakerById.get(id)),
+    subject,
+    seriesById: (id) => (id === null || id === undefined ? undefined : seriesById.get(id)),
+    unit: (uid) => (uid === null || uid === undefined ? undefined : unitById.get(uid)),
+    piece: (sid) => (sid === null || sid === undefined ? undefined : pieceBySid.get(sid)),
+    cluster: (id) => (id === null || id === undefined ? undefined : clusterById.get(id)),
+    hmCategory: (id) => (id === null || id === undefined ? undefined : hmById.get(id)),
+    otzerTerm: (id) => (id === null || id === undefined ? undefined : otzerById.get(id)),
+    children: (p) => childIdx.get(p ?? -1) ?? EMPTY,
+    ancestors: (i) => {
+      const out: Subject[] = [];
+      const seen = new Set<number>();
+      for (let s = subjects[i]; s && !seen.has(s.i); s = s.parent === null ? undefined : subjects[s.parent]) {
+        seen.add(s.i);
+        out.unshift(s);
+      }
+      return out;
+    },
+    bySubject: (i) => bySubject.get(i) ?? EMPTY,
+    bySpeaker: (id) => bySpeaker.get(id) ?? EMPTY,
+    bySeries: (id) => seriesById.get(id)?.r ?? EMPTY,
+    hmChildren: (p) => hmKids.get(p ?? -1)?.map((c) => c.id) ?? EMPTY,
+    otzerChildren: (p) => otzerKids.get(p ?? -1)?.map((t) => t.id) ?? EMPTY,
+    facetSubjects: (facet: Facet) => facetSubjects.get(facet)?.map((s) => s.i) ?? EMPTY,
+  };
+}

@@ -1,0 +1,23 @@
+# About this site
+
+**Chassidus in English** gathers the English classes of the Chassidus Shiurim Archive in one place, for people who are new to Chassidus or who learn best in English.
+
+## Where the classes come from
+
+The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chassidus.com) and [Otzer HaChassidus](https://www.otzerhachassidus.com), and by the teachers' own archives (Rabbi Moshe Eliyohu Gourarie and Rabbi Baras). Every class shows a link to its original page. This site only arranges them; it does not change them.
+
+## How the site is arranged
+
+- **Start here**: three short paths, each a list of classes chosen to be a good first step.
+- **Teachers**: every English teacher, with what he teaches.
+- **Books** and **Topics**: classes on one book or one subject.
+- **Short**: everything under ten minutes.
+- **Glossary**: the Hebrew and Yiddish words you will hear, explained in a line or two.
+
+The Rambam and the daily Tanya have their own sites in this collection, laid out by chapter and by day; this site links to their English classes rather than repeating them.
+
+## Listening
+
+Press **Play** on any class, or **Play all** to hear a list in order. Your browser remembers what you have heard and where you stopped; nothing is sent anywhere.
+
+The start-here paths and the glossary are a first draft and will be reviewed.

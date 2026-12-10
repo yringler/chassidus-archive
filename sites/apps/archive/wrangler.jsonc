@@ -1,0 +1,18 @@
+// The archive Worker (stack.md#wrangler): static assets only, no script. Built by
+// `npm run build:archive` into ../../dist/archive. The name and host are config/site.json's
+// `sites.archive` (worker shiurim-archive, host archive.shiurim.torahlearningtools.com); keep
+// them in step with that file. The host is attached as a Workers Custom Domain (owner
+// decision 7: a Custom Domain gets its own certificate, nested names included), not a Route.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "shiurim-archive",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../../dist/archive",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "archive.shiurim.torahlearningtools.com", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": true
+}

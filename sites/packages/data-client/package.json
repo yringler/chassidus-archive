@@ -1,0 +1,13 @@
+{
+  "name": "@tlt/data-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser and Node loader for dist/data/v1, Hebrew normalizer, slug, search, facet bitsets",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('@tlt/data-client: nothing to build')\""
+  }
+}

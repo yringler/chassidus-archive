@@ -1,0 +1,30 @@
+/*
+ * Home: calm and large.
+ * <html class="wa-theme-default wa-palette-default wa-brand-blue shiurim-home">
+ */
+@layer wa-theme-overrides {
+  .shiurim-home {
+    --wa-font-family-body: "Rubik", "Noto Sans Hebrew", system-ui, sans-serif;
+    --wa-font-family-heading: "Frank Ruhl Libre", serif;
+    --wa-font-family-longform: var(--wa-font-family-heading);
+    --wa-font-size-scale: 1.125;
+    --wa-font-weight-heading: 500;
+    --wa-space-scale: 1.3;
+    --wa-border-radius-scale: 1;
+    --wa-shadow-blur-scale: 1;
+    --wa-color-surface-default: #ffffff;
+    --wa-color-surface-raised: #ffffff;
+    --wa-color-surface-lowered: #f5f6f8;
+    --wa-color-surface-border: #e2e5ea;
+    --wa-color-text-normal: #16191f;
+    --wa-color-text-quiet: #555c68;
+  }
+  .shiurim-home.wa-dark {
+    --wa-color-surface-default: #111418;
+    --wa-color-surface-raised: #191d23;
+    --wa-color-surface-lowered: #0b0d10;
+    --wa-color-surface-border: #2b313a;
+    --wa-color-text-normal: #e9edf2;
+    --wa-color-text-quiet: #a3abb7;
+  }
+}

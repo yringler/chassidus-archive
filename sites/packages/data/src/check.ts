@@ -1,0 +1,177 @@
+/**
+ * Hand-written runtime checks of the output types (docs/data-layer.md#verify: no schema
+ * library). Each checker mirrors one interface of types.ts: exact keys, `null` where the
+ * type allows it, literal unions. `verify` runs them on a sample of every file.
+ */
+import { FACETS } from './types';
+
+export type Check = (v: unknown, at: string, errs: string[]) => void;
+
+const fail = (errs: string[], at: string, what: string, v: unknown): void => {
+  if (errs.length < 50) errs.push(`${at}: expected ${what}, got ${JSON.stringify(v)?.slice(0, 80)}`);
+};
+
+export const str: Check = (v, at, e) => void (typeof v === 'string' || fail(e, at, 'string', v));
+export const num: Check = (v, at, e) => void ((typeof v === 'number' && Number.isFinite(v)) || fail(e, at, 'number', v));
+export const int: Check = (v, at, e) => void (Number.isInteger(v) || fail(e, at, 'integer', v));
+export const bool: Check = (v, at, e) => void (typeof v === 'boolean' || fail(e, at, 'boolean', v));
+export const nul = (c: Check): Check => (v, at, e) => (v === null ? undefined : c(v, at, e));
+export const lit = (...xs: readonly (string | number)[]): Check => (v, at, e) =>
+  void (xs.includes(v as string) || fail(e, at, xs.join('|'), v));
+export const arr = (c: Check): Check => (v, at, e) => {
+  if (!Array.isArray(v)) return fail(e, at, 'array', v);
+  v.forEach((x, i) => c(x, `${at}[${i}]`, e));
+};
+export const rec = (c: Check, key?: Check): Check => (v, at, e) => {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return fail(e, at, 'object', v);
+  for (const [k, x] of Object.entries(v)) {
+    key?.(k, `${at} key`, e);
+    c(x, `${at}.${k}`, e);
+  }
+};
+export const obj = (shape: Record<string, Check>, optional: readonly string[] = []): Check => (v, at, e) => {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return fail(e, at, 'object', v);
+  const o = v as Record<string, unknown>;
+  for (const k of Object.keys(o)) if (!(k in shape)) fail(e, `${at}.${k}`, 'no such key', o[k]);
+  for (const [k, c] of Object.entries(shape)) {
+    if (!(k in o)) {
+      if (!optional.includes(k)) fail(e, `${at}.${k}`, 'a key', undefined);
+      continue;
+    }
+    c(o[k], `${at}.${k}`, e);
+  }
+};
+const union = (...cs: Check[]): Check => (v, at, e) => {
+  for (const c of cs) {
+    const x: string[] = [];
+    c(v, at, x);
+    if (x.length === 0) return;
+  }
+  fail(e, at, 'one of the union members', v);
+};
+
+const src = lit('hm', 'otzer', 'gurari', 'baras');
+const audioSrc = lit('r2', 'hm', 'otzer');
+const mode = lit('play', 'link', 'hide');
+const lang = lit('he', 'yi', 'en');
+const facet = lit(...FACETS);
+const bilingual = obj({ he: str, en: str });
+const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int });
+const totals = obj({ recordings: int, hours: num, speakers: int });
+
+export const PlaySourceC = obj({ src: audioSrc, url: str, mime: str, kbps: nul(num), id: str });
+
+export const ManifestC = obj({
+  schema: lit(1),
+  build: str,
+  inputs: arr(obj({ path: str, rows: int, sha256: str })),
+  counts: obj({
+    recordings: int, by_src: bySrc, canonical: int, playable: int, hours: num, canonical_hours: num, speakers: int, subjects: int,
+    by_facet: obj(Object.fromEntries(FACETS.map((f) => [f, int]))), series: int, teacher_folders: int, units: int, clusters: int, pieces: int,
+    headline: obj({ recordings: int, hours: num }),
+  }, ['headline']),
+  audio: obj({ r2: mode, hm: mode, otzer: mode }),
+  files: arr(obj({ path: str, bytes: int, sha256: str })),
+});
+
+export const RecordingIndexC = obj({
+  n: int, id: arr(str), t: arr(str), sp: arr(nul(int)), d: arr(nul(num)), l: arr(nul(lang)), src: arr(src), f: arr(arr(int)),
+  se: arr(nul(str)), p: arr(nul(num)), c: arr(nul(int)), u: arr(nul(int)), pl: arr(lit(0, 1)), tr: arr(lit(0, 1)), dup: arr(lit(0, 1)),
+}, ['dup']);
+
+export const AudioIndexC = obj({
+  n: int, play_bases: arr(str), pb: arr(nul(int)), pu: arr(nul(str)), link_bases: arr(str), lb: arr(nul(int)), lu: arr(nul(str)),
+});
+
+const sids = arr(str);
+export const RecordingDetailC = obj({
+  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'none', 'sync'),
+  lang: nul(str), spoken_lang: nul(str), l: nul(lang), duration_s: nul(num), part_no: nul(num),
+  rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
+  cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),
+  piece_method: nul(lit('dibur_year', 'dibur_only', 'none', 'hm_label', 'title', 'teacher')), f: arr(int), series_id: nul(str),
+  cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
+  canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int })),
+  ids: obj({
+    rid: nul(int), otzer_media_id: nul(int), otzer_shiur_id: nul(int), hm_item_id: nul(int), hm_category_ids: arr(int),
+    otzer_term_ids: arr(int), drive_id: nul(str), teacher_key: nul(int),
+  }),
+  hm_paths: arr(arr(int)), dead: bool, play: nul(PlaySourceC), alts: arr(PlaySourceC), link: nul(obj({ src, url: str })),
+  download: bool,
+  teacher: nul(obj({
+    collection: nul(str), folder_path: str, filename: str, language_label: nul(str), audience: nul(str), track: nul(str),
+    venue: nul(str), subject: nul(str), book: nul(str), series: nul(str), perek: nul(str), part_number: nul(num),
+    part_suffix: nul(str), part_ref: nul(str), recorded_date: nul(str), hebrew_date: nul(str), taught_year: nul(int), warnings: arr(str),
+    drive_modified: nul(str), drive_modified_at: nul(str), duplicate_of: nul(str),
+  }, ['drive_modified', 'drive_modified_at', 'duplicate_of'])),
+  transcript: bool,
+});
+
+export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
+
+export const SpeakerC = obj({
+  id: int, name_he: nul(str), name_en: nul(str), slug: str, path: str, is_person: bool, recordings: int, canonical: int, hours: num,
+  by_src: bySrc, otzer_term_ids: arr(int), hm_author_ids: arr(int), otzer_classes: nul(int), hm_items: nul(int), total: totals,
+}, ['total']);
+
+export const SubjectC = obj({
+  i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), ord: int, aliases: arr(str),
+  slug: str, path: str, recordings: int, canonical: int, hours: num, speakers: int, total: totals,
+  kind: lit('maamar', 'sicha', 'category', 'label'),
+}, ['total', 'kind']);
+
+export const SeriesC = obj({
+  id: str, kind: lit('series', 'teacher_folder'), src, speaker_id: nul(int), work: nul(str), section_scope: arr(str), label: str,
+  label_parts: arr(str), hm_category_id: nul(int), units: nul(int), count: int, hours: num, r: arr(int), order: lit('section', 'part'),
+  links: arr(obj({ id: str, tier: lit('A', 'B'), share: num, files_matched: int })), path: str,
+  teacher: nul(obj({
+    collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
+    missing_parts: arr(int),
+  })),
+}, ['order']);
+
+export const PieceC = obj(
+  { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label') },
+  ['kind'],
+);
+
+export const ClusterC = obj({
+  id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), members: arr(str), canonical: str,
+  authors_differ: bool, langs_differ: bool,
+});
+
+export const UnitC = obj({
+  uid: int, src: lit('hm', 'otzer'), title: str, speaker_id: nul(int), r: arr(int), hours: num, pdf: nul(str), courtesy: nul(str),
+  courtesy_url: nul(str), match: nul(int), path: str,
+});
+
+export const HmCategoryC = obj({ id: int, title: str, parent: nul(int), lang: nul(lit('en', 'yi')), series_id: nul(int) });
+export const OtzerTermC = obj({ id: int, title: str, parent: nul(int), taxonomy: lit('oz_litwork', 'oz_topic', 'oz_presenter', 'oz_lang') });
+
+const entityBase = { he: nul(str), en: nul(str), n: arr(str), path: str, r: int };
+export const SearchEntityC = union(
+  obj({ k: lit('speaker'), id: int, ...entityBase }),
+  obj({ k: lit('subject'), id: int, facet, ...entityBase }),
+  obj({ k: lit('series'), id: str, ...entityBase }),
+);
+
+const reading = nul(obj({
+  label: bilingual, sids: arr(str), halachos: arr(obj({ he: str, en: str, chapters: arr(int), label_he: str })),
+}, ['halachos']));
+const luachEvent = obj({
+  desc: str, he: str, cat: str, chag: bool, erev: bool, day: nul(int), only: nul(lit('diaspora', 'israel')), sid: nul(str),
+});
+export const LuachC = obj({
+  from: str, to: str,
+  days: arr(obj({
+    d: str, hy: int, cal: str, hd: bilingual, parsha: arr(str), parsha_il: arr(str), named: arr(str),
+    learning: obj({ rambam1: reading, rambam3: reading, tanya: reading }), events: arr(luachEvent),
+  }, ['events'])),
+});
+
+export const CalendarCountsC = obj({
+  cal: rec(obj({ occasion: int, delivered: int, both: int })), parsha: rec(int),
+  roles: rec(obj({ delivered: arr(int), both: arr(int) })), by_role: rec(obj({ about: int, said: int })),
+}, ['roles', 'by_role']);
+export const SpeakerSliceC = obj({ speaker_id: int, part: int, parts: int, rows: arr(RecordingDetailC) });
+export const WorkSliceC = obj({ sid: str, slug: str, part: int, parts: int, subjects: arr(int), rows: arr(RecordingDetailC) });

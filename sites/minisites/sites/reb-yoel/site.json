@@ -1,0 +1,76 @@
+{
+  "slug": "reb-yoel",
+  "name": {"he": "ר' יואל כהן", "en": "Reb Yoel Kahn"},
+  "tagline": {
+    "he": "כל מה שלימד: לפי ספר ומאמר, לפי סוגיה, התוועדויות וקורסים שלמים",
+    "en": "Everything he taught: by sefer and maamar, by sugya, farbrengens and whole courses"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "red", "scheme": "light"},
+  "brand_key": "#c62828",
+  "fonts": ["secular-one", "assistant"],
+  "select": {"speaker": 8},
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/sefarim/", "label": {"he": "ספרים", "en": "Sefarim"}, "sub": {"he": "תניא, ספר המאמרים, דרך מצותיך, המשכים", "en": "Tanya, Sefer HaMaamarim, Derech Mitzvosecha, hemshechim"}, "where": {"has": ["work", "work:*"]}},
+        {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "לפי רבי ושנה", "en": "By Rebbe and year"}, "where": {"all": [{"not": {"eq": ["piece_sid", null]}}, {"not": {"in": ["piece_sid", ["piece:derech_mitzvosecha:0:ר_יואל_כהן", "piece:tanya/igeres_hateshuva:0:כמה_פרקים", "piece:none:0:ענינא_דיומא"]]}}, {"not": {"has": ["genre", "genre:farbrengen"]}}, {"not": {"has": ["genre", "genre:niggun"]}}]}},
+        {"href": "/sugyos/", "label": {"he": "סוגיות", "en": "Sugyos"}, "sub": {"he": "מושגים בחסידות, סוגיה אחר סוגיה", "en": "Concepts in Chassidus, one sugya at a time"}, "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}},
+        {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "לפי שנה", "en": "By year"}, "where": {"has": ["genre", "genre:farbrengen"]}},
+        {"href": "/niggunim/", "label": {"he": "ניגונים", "en": "Niggunim"}, "sub": {"he": "ערבוב או לפי אלבום", "en": "Shuffle, or by album"}, "where": {"has": ["genre", "genre:niggun"]}}
+      ],
+      "courses": {"title": {"he": "הקורסים הארוכים", "en": "The long courses"}, "min_hours": 10, "complete": ["717", "690", "664", "651"], "limit": 8, "href": "/courses/"}
+    }},
+
+    {"path": "/sefarim/", "module": "site:index", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
+      "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "intro": {"he": "שיעוריו לפי ספר. תניא, ספר המאמרים מלוקט ודרך מצותיך לפי פרק וחלק; השאר כרשימה.", "en": "His classes by sefer. Tanya, Sefer HaMaamarim Melukat and Derech Mitzvosecha by chapter and part; the rest as a list."}}},
+    {"path": "/sefarim/:key/", "module": "site:index", "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "sort": "class", "chips": ["l"], "page_size": 75}},
+    {"path": "/sefarim/tanya/", "module": "site:toc", "params": {"work": "work:tanya", "hide_empty": true}, "title": {"he": "תניא", "en": "Tanya"}},
+    {"path": "/sefarim/tanya/likkutei-amarim/:n/", "module": "site:section", "params": {"work": "work:tanya/likkutei_amarim", "group": "series"}},
+    {"path": "/sefarim/tanya/shaar-hayichud/:n/", "module": "site:section", "params": {"work": "work:tanya/shaar_hayichud", "group": "series"}},
+    {"path": "/sefarim/tanya/igeres-hateshuva/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hateshuva", "group": "series"}},
+    {"path": "/sefarim/tanya/igeres-hakodesh/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hakodesh", "group": "series"}},
+    {"path": "/sefarim/tanya/kuntres-acharon/:n/", "module": "site:section", "params": {"work": "work:tanya/kuntres_acharon", "group": "series"}},
+    {"path": "/sefarim/sefer-hamaamarim-melukat/", "module": "site:toc", "params": {"work": "work:sefer_hamaamarim_melukat", "hide_empty": true, "drop": ["piece:*"]}, "title": {"he": "ספר המאמרים מלוקט", "en": "Sefer HaMaamarim Melukat"}},
+    {"path": "/sefarim/sefer-hamaamarim-melukat/:n/", "module": "site:section", "params": {"work": "work:sefer_hamaamarim_melukat", "group": "series", "drop": ["piece:*"]}},
+    {"path": "/sefarim/derech-mitzvosecha/", "module": "site:toc", "params": {"work": "work:derech_mitzvosecha", "hide_empty": true, "drop": ["piece:*"]}, "title": {"he": "דרך מצותיך", "en": "Derech Mitzvosecha"}},
+    {"path": "/sefarim/derech-mitzvosecha/:n/", "module": "site:section", "params": {"work": "work:derech_mitzvosecha", "group": "series", "drop": ["piece:*"]}},
+
+    {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
+      "params": {"min_hours": 10, "complete": ["717", "690", "664", "651"], "intro": {"he": "הסדרות הארוכות, כל אחת כקורס לפי הסדר. ארבעת מחזורי התניא של השיעורים בטלפון שלמים, ובראש.", "en": "The long series, each as a course in order. The four Tanya cycles from the phone classes are complete, and come first."}}},
+    {"path": "/courses/:series/", "module": "site:course", "params": {"by": "series", "min_hours": 10, "complete": ["717", "690", "664", "651"], "page_size": 75}},
+
+    {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
+      "params": {
+        "owners": ["work:torah_or", "work:likkutei_torah", "work:tanya/igeres_hateshuva", "work:derech_mitzvosecha", "rebbe:maharash", "rebbe:rashab", "work:hemshech_samach_vav", "work:hemshech_ayin_beis", "rebbe:rayatz", "rebbe:rebbe", "work:likkutei_sichos", "work:reshimos"],
+        "where": {"not": {"any": [{"has": ["genre", "genre:farbrengen"]}, {"has": ["genre", "genre:niggun"]}]}}, "drop": ["piece:none:*", "piece:derech_mitzvosecha:0:ר_יואל_כהן", "piece:tanya/igeres_hateshuva:0:כמה_פרקים"],
+        "others": "/maamarim/m/:piece/",
+        "intro": {"he": "המאמרים שביאר, לפי הרבי שאמרם ולפי שנה. ליד כל מאמר שלמדו גם אחרים: קישור לכל השיעורים עליו.", "en": "The maamarim he explained, by the Rebbe who said them and by year. Where others taught one too, a link leads to every class on it."}}},
+    {"path": "/maamarim/:piece/", "module": "site:piece", "params": {"where": {"not": {"any": [{"has": ["genre", "genre:farbrengen"]}, {"has": ["genre", "genre:niggun"]}]}}, "drop": ["piece:none:*", "piece:derech_mitzvosecha:0:ר_יואל_כהן", "piece:tanya/igeres_hateshuva:0:כמה_פרקים"], "others": "/maamarim/m/:piece/"}},
+
+    {"path": "/sugyos/", "module": "site:index", "title": {"he": "סוגיות", "en": "Sugyos"}, "nav": {"he": "סוגיות", "en": "Sugyos"},
+      "params": {"by": "topic", "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}, "skip": ["topic:sugyos"], "first": ["topic:sugya_"], "min": 3,
+        "intro": {"he": "סוגיות בחסידות כפי שביארן, כל סוגיה ושיעוריה.", "en": "Sugyos in Chassidus as he explained them, each with its classes."},
+        "extra": [
+          {"href": "/sugyos/all/", "label": {"he": "כל הסוגיות", "en": "All sugyos"}, "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}},
+          {"href": "/concepts/", "label": {"he": "נושאים", "en": "Concepts"}, "sub": {"he": "לפי הזמן בשנה", "en": "Through the year"}, "where": {"has": ["genre", "genre:ideas"]}},
+          {"href": "/more/", "label": {"he": "עוד שיעורים", "en": "More classes"}, "sub": {"he": "שלא נכנסו למדור אחר", "en": "Not filed anywhere else"}, "where": {"not": {"any": [{"has": ["work", "work:*"]}, {"not": {"eq": ["piece_sid", null]}}, {"has": ["genre", "genre:farbrengen"]}, {"has": ["genre", "genre:niggun"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}}}
+        ]}},
+    {"path": "/sugyos/all/", "module": "site:plus", "title": {"he": "כל הסוגיות", "en": "All sugyos"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "לפי סוגיה", "en": "By sugya"}}], "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}, "sort": "class", "chips": ["l"], "page_size": 75}},
+    {"path": "/sugyos/:key/", "module": "site:index", "params": {"by": "topic", "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}, "skip": ["topic:sugyos"], "min": 3, "sort": "class", "chips": ["l"], "page_size": 75}},
+    {"path": "/concepts/", "module": "site:plus", "title": {"he": "נושאים", "en": "Concepts"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "סוגיות", "en": "Sugyos"}}], "where": {"has": ["genre", "genre:ideas"]}, "sort": "cal", "chips": ["l"], "page_size": 75}},
+    {"path": "/more/", "module": "site:plus", "title": {"he": "עוד שיעורים", "en": "More classes"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "סוגיות", "en": "Sugyos"}}], "where": {"not": {"any": [{"has": ["work", "work:*"]}, {"not": {"eq": ["piece_sid", null]}}, {"has": ["genre", "genre:farbrengen"]}, {"has": ["genre", "genre:niggun"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}}, "sort": "class", "chips": ["l"], "page_size": 75}},
+
+    {"path": "/farbrengens/", "module": "timeline", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"}, "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},
+    {"path": "/farbrengens/:year/", "module": "timeline", "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},
+
+    {"path": "/niggunim/", "module": "site:plus", "title": {"he": "ניגונים", "en": "Niggunim"}, "nav": {"he": "ניגונים", "en": "Niggunim"}, "params": {"inner": "queue", "where": {"has": ["genre", "genre:niggun"]}, "sort": "class", "links": [{"href": "/niggunim/albums/", "label": {"he": "לפי אלבום", "en": "By album"}}]}},
+    {"path": "/niggunim/albums/", "module": "site:plus", "title": {"he": "ניגונים לפי אלבום", "en": "Niggunim by album"}, "params": {"inner": "queue", "where": {"has": ["genre", "genre:niggun"]}, "by": "album", "min": 2, "links": [{"href": "/niggunim/", "label": {"he": "כל הניגונים, בערבוב", "en": "All niggunim, shuffled"}}]}},
+    {"path": "/niggunim/albums/:album/", "module": "site:plus", "params": {"inner": "queue", "where": {"has": ["genre", "genre:niggun"]}, "by": "album", "min": 2, "links": [{"href": "/niggunim/albums/", "label": {"he": "כל האלבומים", "en": "All albums"}}]}},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

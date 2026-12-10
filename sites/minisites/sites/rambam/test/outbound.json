@@ -1,0 +1,10 @@
+{
+ "site": "rambam",
+ "note": "Links leaving /rambam/, collected from a build on real data by MS1. Every recording row also has a Details link to the archive's /r/<id> page and a Source link to its source page.",
+ "links": [
+  {"href": "/", "from": ["/rambam/", "/rambam/404.html"], "pages": 1555},
+  {"href": "/yomi/", "from": ["/rambam/about/"], "pages": 1},
+  {"href": "https://archive.shiurim.torahlearningtools.com/", "from": ["/rambam/", "/rambam/about/"], "pages": 1555}
+ ],
+ "archive_rows": "https://archive.shiurim.torahlearningtools.com/r/<id> on every row"
+}

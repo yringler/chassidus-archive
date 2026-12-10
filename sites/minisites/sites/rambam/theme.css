@@ -1,0 +1,204 @@
+/* rambam: a codex (docs/minisites/rambam.md). Ordered, dense, exact: grey-white ground, slate
+   text, crimson brand, fourteen book hues as thin rules and tabs; tables rather than cards;
+   numerals prominent. The position in 14 / 83 / 1,000 shows on every page (breadcrumb,
+   book column, chapter strip). */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Source Serif 4", "David Libre", serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-family-longform: "David Libre", serif;
+  --wa-font-size-scale: 0.975;
+  --wa-border-radius-scale: 0.3;
+  --wa-space-scale: 0.9;
+  --ms-brand-key: #8c1c2c;
+  /* the fourteen books, Mada … Shoftim */
+  --ms-book-1: #8c1c2c; --ms-book-2: #b5473a; --ms-book-3: #c97b2a; --ms-book-4: #b79a22;
+  --ms-book-5: #6f8f2f; --ms-book-6: #2f8f5b; --ms-book-7: #1f8a8a; --ms-book-8: #2b78b8;
+  --ms-book-9: #3a5bb8; --ms-book-10: #5a48b0; --ms-book-11: #7d3fa6; --ms-book-12: #a03a8c;
+  --ms-book-13: #a8325f; --ms-book-14: #5b6472;
+  --ms-column: 76rem;
+  --rb-rule: #d4d8e0;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f6f7f9; --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #eceef2; --wa-color-surface-border: #d4d8e0;
+  --wa-color-text-normal: #1e2530; --wa-color-text-quiet: #5b6472; --wa-color-text-link: #8c1c2c;
+  --wa-shadow-m: 0 1px 3px rgb(30 37 48 / 0.12);
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #15181d; --wa-color-surface-raised: #1d2128;
+  --wa-color-surface-lowered: #0f1115; --wa-color-surface-border: #303641;
+  --wa-color-text-normal: #e9ecf1; --wa-color-text-quiet: #9aa3b2; --wa-color-text-link: #f08a96;
+  --wa-shadow-m: 0 1px 3px rgb(0 0 0 / 0.4);
+  --rb-rule: #303641;
+}
+[data-book] { --book: var(--ms-book-1); }
+[data-book="2"] { --book: var(--ms-book-2); } [data-book="3"] { --book: var(--ms-book-3); }
+[data-book="4"] { --book: var(--ms-book-4); } [data-book="5"] { --book: var(--ms-book-5); }
+[data-book="6"] { --book: var(--ms-book-6); } [data-book="7"] { --book: var(--ms-book-7); }
+[data-book="8"] { --book: var(--ms-book-8); } [data-book="9"] { --book: var(--ms-book-9); }
+[data-book="10"] { --book: var(--ms-book-10); } [data-book="11"] { --book: var(--ms-book-11); }
+[data-book="12"] { --book: var(--ms-book-12); } [data-book="13"] { --book: var(--ms-book-13); }
+[data-book="14"] { --book: var(--ms-book-14); }
+/* In the dark scheme a book's hue is lifted toward the text colour so it reads on the dark ground. */
+/* Book hues as text: darkened toward the ink in light, lifted in dark, so numerals keep their contrast. */
+[data-book] { --book-ink: color-mix(in oklab, var(--book) 70%, #1e2530); }
+.wa-dark [data-book] { --book-ink: color-mix(in oklab, var(--book) 55%, #ffffff); }
+wa-tab::part(base) { border-radius: 0; }
+
+/* Chrome: a crimson rule under a white header; the brand in the heading face. */
+.ms-header { background: var(--wa-color-surface-raised); border-block-end: 3px solid var(--ms-brand-key); }
+.wa-dark .ms-header { border-block-end-color: var(--ms-book-1); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: 1.35em; }
+h1, h2, h3 { font-family: var(--wa-font-family-heading); }
+.rb-kicker { margin: 0; font-size: var(--wa-font-size-s); letter-spacing: 0.08em; text-transform: uppercase; color: var(--wa-color-text-quiet); }
+.rb-h2 { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-l) var(--wa-space-s); }
+.ui-en.rb-tr { color: var(--wa-color-text-quiet); font-style: italic; }
+:root[data-ui="he"] .rb-tr { display: none; }
+
+/* Layout: the book list as a fixed side column on a desk, a scroll strip on a phone. */
+.rb-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--wa-space-xl); align-items: start; }
+.rb-books { position: sticky; inset-block-start: var(--wa-space-m); font-size: var(--wa-font-size-s); }
+.rb-books-h { font-size: var(--wa-font-size-xs); font-family: var(--wa-font-family-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--wa-color-text-quiet); margin: 0 0 var(--wa-space-xs); }
+.rb-books ol { list-style: none; margin: 0; padding: 0; border-inline-start: 1px solid var(--rb-rule); }
+.rb-books li { margin: 0; }
+.rb-books a { display: flex; gap: 0.6em; align-items: baseline; padding: 0.28em 0.6em; text-decoration: none; color: var(--wa-color-text-normal); border-inline-start: 4px solid var(--book); margin-inline-start: -1px; }
+:root[data-ui="he"] .rb-books a > span { display: none; }
+:root[data-ui="he"] .rb-books a::after { content: attr(data-he); }
+.rb-books a:hover { background: var(--wa-color-surface-lowered); }
+.rb-books a[aria-current] { background: var(--wa-color-surface-raised); font-weight: 700; box-shadow: var(--wa-shadow-m); color: var(--wa-color-text-normal); }
+.rb-books i { font-style: normal; font-variant-numeric: tabular-nums; min-inline-size: 1.4em; color: var(--wa-color-text-quiet); text-align: end; }
+@media (max-width: 56rem) {
+  .rb-layout { grid-template-columns: minmax(0, 1fr); gap: var(--wa-space-s); }
+  .rb-books { position: static; }
+  .rb-books-h { display: none; }
+  .rb-books ol { display: flex; overflow-x: auto; border: 0; gap: 2px; padding-block-end: 4px; }
+  .rb-books a { white-space: nowrap; border-inline-start: 0; border-block-end: 3px solid var(--book); padding: 0.3em 0.6em; }
+  .rb-books i { display: none; }
+}
+
+/* Breadcrumb: book › halachos › chapter, always. */
+.rb-crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2em 0.5em; margin: 0 0 var(--wa-space-s); padding: 0; font-size: var(--wa-font-size-s); }
+.rb-crumbs li { margin: 0; color: var(--wa-color-text-quiet); }
+.rb-crumbs li + li::before { content: "›"; margin-inline-end: 0.5em; color: var(--wa-color-text-quiet); }
+:root[dir="rtl"] .rb-crumbs li + li::before { content: "‹"; }
+.rb-crumbs li[data-book] a, .rb-crumbs li[data-book] span { border-block-end: 2px solid var(--book); }
+.rb-crumbs [aria-current] { color: var(--wa-color-text-normal); font-weight: 600; }
+
+/* Page heads carry the book's rule. */
+.rb-head { border-inline-start: 6px solid var(--book); padding-inline-start: var(--wa-space-m); border-block-end: 1px solid var(--rb-rule); padding-block-end: var(--wa-space-s); margin-block-end: var(--wa-space-m); }
+.rb-head h1 { font-size: var(--wa-font-size-2xl); }
+.rb-chhead { display: flex; gap: var(--wa-space-m); align-items: center; }
+.rb-big { font-family: var(--wa-font-family-heading); font-size: 3.6rem; line-height: 1; font-weight: 700; color: var(--book-ink); font-variant-numeric: lining-nums tabular-nums; min-inline-size: 1.4em; text-align: center; }
+.rb-h1ch { color: var(--wa-color-text-quiet); font-weight: 400; }
+
+/* Figures: big numerals with small labels. */
+.rb-figs { display: flex; flex-wrap: wrap; gap: var(--wa-space-l); margin: var(--wa-space-s) 0 0; }
+.rb-figs div { display: flex; flex-direction: column-reverse; }
+.rb-figs dt { font-size: var(--wa-font-size-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--wa-color-text-quiet); }
+.rb-figs dd { margin: 0; font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); font-weight: 700; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+
+/* Chapter strip: numbered squares in the book's colour. */
+.rb-stripbox { margin-block: var(--wa-space-s) var(--wa-space-m); }
+.rb-strip { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; }
+.rb-strip a { display: grid; place-items: center; inline-size: 2.1rem; block-size: 2.1rem; text-decoration: none; font-size: var(--wa-font-size-s); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--wa-color-text-normal); background: var(--wa-color-surface-raised); border: 1px solid var(--rb-rule); border-block-end: 3px solid var(--book); }
+.rb-strip a:hover, .rb-strip a:focus-visible { background: color-mix(in srgb, var(--book) 14%, var(--wa-color-surface-raised)); }
+.rb-strip a[aria-current] { background: var(--wa-color-surface-raised); color: var(--wa-color-text-normal); font-weight: 800; outline: 2px solid var(--book); outline-offset: -2px; border-block-end-width: 6px; }
+/* Under Hebrew chrome the square shows its Hebrew numeral (data-he); the digits stay for screen readers. */
+:root[data-ui="he"] .rb-strip a { font-size: 0; }
+:root[data-ui="he"] .rb-strip a::after { content: attr(data-he); font-size: var(--wa-font-size-s); }
+:root[data-ui="he"] .rb-stripcell .rb-strip a::after { font-size: var(--wa-font-size-xs); }
+.rb-stripcell .rb-strip a { inline-size: 1.55rem; block-size: 1.55rem; font-size: var(--wa-font-size-xs); border-block-end-width: 2px; }
+
+/* Tables. */
+.rb-scroll { overflow-x: auto; }
+.rb-table { border-collapse: collapse; inline-size: 100%; font-size: var(--wa-font-size-s); background: var(--wa-color-surface-raised); }
+.rb-table th, .rb-table td { padding: 0.4em 0.6em; border-block-end: 1px solid var(--rb-rule); text-align: start; vertical-align: middle; }
+.rb-table thead th { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--wa-color-text-quiet); font-weight: 600; background: var(--wa-color-surface-lowered); }
+.rb-table tbody th { font-weight: 600; }
+.rb-table tbody th a { text-decoration: none; }
+.rb-table tbody th .rb-tr { display: block; font-weight: 400; font-size: var(--wa-font-size-xs); }
+.rb-hal-table { border-inline-start: 4px solid var(--book); }
+.rb-num { text-align: end !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rb-cov { inline-size: auto; min-inline-size: 50%; border-inline-start: 4px solid var(--book); }
+.rb-cov td, .rb-cov thead th { text-align: center !important; }
+.rb-cov thead th { text-transform: none; letter-spacing: 0; vertical-align: bottom; min-inline-size: 5.5rem; }
+.rb-colh { display: block; color: var(--wa-color-text-normal); }
+.rb-coll { display: block; font-weight: 400; }
+.rb-cov tbody th { text-align: center; }
+.rb-chlink { display: inline-grid; place-items: center; inline-size: 2rem; block-size: 1.7rem; border-block-end: 2px solid var(--book); }
+.rb-on { color: var(--book-ink); font-size: 0.9em; }
+.rb-off { color: var(--wa-color-text-quiet); }
+.rb-bar { inline-size: 30%; min-inline-size: 6rem; }
+.rb-bar span { display: block; block-size: 0.5rem; inline-size: var(--p); background: var(--book, var(--ms-book-1)); }
+.rb-bar { background-image: linear-gradient(var(--wa-color-surface-lowered), var(--wa-color-surface-lowered)); background-size: calc(100% - 1.2em) 0.5rem; background-position: center; background-repeat: no-repeat; }
+.rb-bar span { margin-inline: 0; }
+.rb-covbox { margin-block: var(--wa-space-s) var(--wa-space-m); }
+.rb-covbox summary { cursor: pointer; font-weight: 600; }
+.rb-bookcov { margin-block-start: var(--wa-space-xs); max-inline-size: 40rem; }
+.rb-bookcov tr { border-inline-start: 4px solid var(--book); }
+
+/* Home. */
+.rb-hero { text-align: start; padding-block: var(--wa-space-m); border-block-end: 1px solid var(--rb-rule); border-inline-start: 6px solid var(--ms-brand-key); padding-inline-start: var(--wa-space-l); }
+.rb-hero h1 { font-size: var(--wa-font-size-4xl); margin: 0; line-height: 1.05; }
+.rb-hero .ms-tagline { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-l); margin-block: 0.3em 0; }
+.rb-figs-hero dd { font-size: var(--wa-font-size-2xl); color: var(--wa-color-text-link); }
+.rb-choose, .rb-today, .rb-booksec, .rb-teachers { margin-block-start: var(--wa-space-xl); }
+.rb-choose h2, .rb-today h2, .rb-booksec h2, .rb-teachers h2 { font-size: var(--wa-font-size-l); border-block-end: 1px solid var(--rb-rule); padding-block-end: 0.2em; }
+.rb-langs { display: flex; flex-wrap: wrap; gap: var(--wa-space-s); }
+.rb-langs .rb-lang { display: grid; gap: 0.1em; text-align: start; padding: 0.6em 1em; min-inline-size: 13rem; border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-raised); border: 1px solid var(--rb-rule); border-inline-start: 4px solid var(--ms-brand-key); color: var(--wa-color-text-normal); cursor: pointer; font: inherit; }
+.rb-langs .rb-lang[aria-pressed="true"] { background: color-mix(in srgb, var(--ms-brand-key) 10%, var(--wa-color-surface-raised)); outline: 2px solid var(--ms-brand-key); }
+.wa-dark .rb-langs .rb-lang[aria-pressed="true"] { outline-color: var(--wa-color-text-link); }
+.rb-langs button.rb-lang { block-size: auto; height: auto; min-block-size: 0; line-height: 1.3; white-space: normal; justify-content: start; justify-items: start; align-items: start; box-shadow: none; }
+.rb-lang-l { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); }
+.rb-cyc b { font-size: var(--wa-font-size-l); font-variant-numeric: tabular-nums; }
+.rb-cyc-who { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.rb-langs .rb-lang-all { min-inline-size: 0; align-content: center; border-inline-start-color: var(--rb-rule); }
+.rb-today .ms-pagehead { text-align: start; }
+.rb-today .ms-pagehead h1 { font-size: var(--wa-font-size-l); }
+.rb-today .ms-chips { display: none; }
+.rb-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--wa-space-s); }
+.rb-tile { margin: 0; background: var(--wa-color-surface-raised); border: 1px solid var(--rb-rule); border-block-start: 4px solid var(--book); box-shadow: var(--wa-shadow-m); display: flex; flex-direction: column; }
+.rb-tile > a { display: grid; grid-template-columns: auto 1fr; gap: 0.1em 0.7em; padding: var(--wa-space-s) var(--wa-space-m) 0; text-decoration: none; color: var(--wa-color-text-normal); flex: 1; }
+.rb-tile > a:hover .rb-tile-t, .rb-tile > a:focus-visible .rb-tile-t { color: var(--book-ink); text-decoration: underline; }
+.rb-tile-n { grid-row: span 2; font-family: var(--wa-font-family-heading); font-size: 2.3rem; line-height: 1; font-weight: 700; color: var(--book-ink); font-variant-numeric: lining-nums tabular-nums; min-inline-size: 1.3em; }
+.rb-tile-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; }
+.rb-tile-m { display: flex; flex-wrap: wrap; gap: 0 0.8em; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.rb-tile-m b { color: var(--wa-color-text-normal); font-variant-numeric: tabular-nums; }
+.rb-tile .ms-progress { margin: var(--wa-space-xs) var(--wa-space-m) var(--wa-space-s); font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+/* Chapters heard: a ring filled by the hook's --p (0…1); the <progress> stays for assistive tech. */
+.rb-progress { display: flex; align-items: center; gap: 0.5em; }
+.rb-progress progress { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.rb-ring { --ring: var(--book, var(--wa-color-brand-fill-loud)); inline-size: 1.6rem; block-size: 1.6rem; flex: none; border-radius: 50%; background: radial-gradient(closest-side, var(--wa-color-surface-raised) 62%, transparent 64%), conic-gradient(var(--ring) calc(var(--p, 0) * 360deg), var(--rb-rule) 0); }
+.rb-progress-all { margin-block-start: var(--wa-space-m); font-size: var(--wa-font-size-s); }
+.rb-progress-all .rb-ring { --ring: var(--wa-color-brand-fill-loud); inline-size: 2.4rem; block-size: 2.4rem; background: radial-gradient(closest-side, var(--wa-color-surface-default) 66%, transparent 68%), conic-gradient(var(--ring) calc(var(--p, 0) * 360deg), var(--rb-rule) 0); }
+.rb-tlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 var(--wa-space-l); }
+.rb-tlist li { margin: 0; border-block-end: 1px solid var(--rb-rule); }
+.rb-tlist a { display: flex; gap: 0.5em; align-items: baseline; padding: 0.35em 0; text-decoration: none; color: var(--wa-color-text-normal); }
+.rb-tlist .ms-person-n { flex: 1; font-weight: 600; }
+.rb-tl { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.rb-tn { font-variant-numeric: tabular-nums; font-size: var(--wa-font-size-s); }
+.rb-doors { margin-block-start: var(--wa-space-xl); }
+.ms-door { border-inline-start: 4px solid var(--ms-brand-key); border-radius: var(--wa-border-radius-s); }
+
+/* Lists. */
+.ms-row.is-current { box-shadow: inset 3px 0 0 var(--ms-brand-key); }
+.ms-course-part[data-book] > h2 { border-inline-start: 4px solid var(--book); padding-inline-start: 0.5em; font-size: var(--wa-font-size-l); }
+.ms-course-part > h2 a { text-decoration: none; }
+.rb-in { font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); font-family: var(--wa-font-family-body); }
+.rb-loose { margin-block-start: var(--wa-space-l); }
+.rb-shmlink { margin-block: var(--wa-space-s); }
+
+/* Sefer HaMitzvos index: 248 + 365 numbered cells. */
+.rb-mindex { margin-block: var(--wa-space-s) var(--wa-space-l); }
+.rb-mindex summary { cursor: pointer; font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; }
+.rb-mindex h3 { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-s) var(--wa-space-2xs); }
+.rb-mgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(2.3rem, 1fr)); gap: 2px; font-size: var(--wa-font-size-xs); font-variant-numeric: tabular-nums; direction: ltr; }
+.rb-mgrid li { margin: 0; text-align: center; }
+.rb-mgrid a, .rb-mgrid li.off { display: block; padding: 0.2em 0; }
+.rb-mgrid a { background: var(--wa-color-surface-raised); border: 1px solid var(--rb-rule); border-block-end: 2px solid var(--ms-book-6); text-decoration: none; }
+.rb-mgrid-n a { border-block-end-color: var(--ms-book-1); }
+.rb-mgrid li.off { color: var(--wa-color-text-quiet); opacity: 0.6; }
+
+/* The day's named days (luach events, _lib/day.ts). */
+.ms-day-events { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.ms-day-events li { padding: .1rem .65rem; border-radius: 999px; font-size: .9rem; background: color-mix(in srgb, var(--wa-color-brand-fill-loud) 14%, transparent); }

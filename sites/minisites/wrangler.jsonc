@@ -1,0 +1,19 @@
+// The mini-site collection Worker (stack.md#wrangler, concept-minisites.md "Routing").
+// Name and host must equal config/site.json `sites.mini` (build/test/config.test.ts checks it).
+// The host is nested under shiurim., so it is attached as a Custom Domain, which issues its
+// own certificate (the free Universal certificate covers one level only).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "shiurim-collections",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../dist/mini",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": ["/today", "/*/today"]
+  },
+  "vars": { "TODAY_SITE": "yomi" },
+  "routes": [{ "pattern": "collections.shiurim.torahlearningtools.com", "custom_domain": true }]
+}

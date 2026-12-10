@@ -1,0 +1,177 @@
+# Build and test the four sites (sites/docs/stack.md#ci), then deploy them to Cloudflare on a
+# push to main or a manual run of main (sites/docs/deploy.md). Needs the repository secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: sites
+
+on:
+  push:
+    branches: [main]
+    paths: ['sites/**', '*/data/**', '.github/workflows/sites.yml']
+  pull_request:
+    paths: ['sites/**', '*/data/**', '.github/workflows/sites.yml']
+  workflow_dispatch:   # Actions → sites → Run workflow (on main): build, test and deploy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sites-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: sites
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npm run build:data
+      - run: npm run verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-v1
+          path: sites/dist/data/v1
+          retention-days: 3
+
+  build:
+    needs: data
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        site: [archive, explore, mini]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-v1
+          path: sites/dist/data/v1
+      - run: npm run build:${{ matrix.site }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ matrix.site }}
+          path: sites/dist/${{ matrix.site }}
+          if-no-files-found: ignore
+          retention-days: 3
+
+  home-and-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-v1
+          path: sites/dist/data/v1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: site-*
+          path: sites/dist-artifacts
+      - name: Place the built sites under dist/
+        run: |
+          for s in archive explore mini; do
+            if [ -d "dist-artifacts/site-$s" ]; then mkdir -p "dist/$s" && cp -r "dist-artifacts/site-$s/." "dist/$s/"; fi
+          done
+      - run: npm run build:home   # reads dist/mini/sites.json
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run check:links    # cross-site links (archive, explore, home, collections)
+      - run: npm run check:mini     # MF3: file counts, /today through `wrangler dev` (local), contact sheet
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contact-sheets
+          path: sites/minisites/test/contact-*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Deploy: the four Workers, each host a Workers Custom Domain from config/site.json (owner
+  # decision 7). Runs on a push to main and on a manual run of main. The job rebuilds from the same
+  # commit (about 40 s; the build is deterministic within a calendar month) so the generated
+  # Wrangler configs of explore and home (gitignored) exist next to their dist/ folders.
+  # Order: the archive first (the other three link into it), then explore and the collection,
+  # the landing page last.
+  #
+  # PR previews (a Worker version with a preview URL per PR): off; uncomment to enable.
+  # preview:
+  #   needs: home-and-test
+  #   if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22
+  #         cache: npm
+  #         cache-dependency-path: sites/package-lock.json
+  #     - run: npm ci
+  #     - run: npm run build
+  #     - run: npm run check:deploy
+  #     # A new version of each Worker with a preview URL, without changing what the hosts serve.
+  #     - env:
+  #         CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  #         CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  #       run: |
+  #         for app in apps/archive apps/explore minisites apps/home; do
+  #           (cd "$app" && npx wrangler versions upload --message "PR #${{ github.event.number }} ${{ github.sha }}")
+  #         done
+  #
+  deploy:
+    needs: home-and-test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: sites-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - name: Check the Cloudflare secrets are set
+        env: { T: '${{ secrets.CLOUDFLARE_API_TOKEN }}', A: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+        run: |
+          [ -n "$T" ] || { echo "::error::Repository secret CLOUDFLARE_API_TOKEN is not set (sites/docs/deploy.md)"; exit 1; }
+          [ -n "$A" ] || { echo "::error::Repository secret CLOUDFLARE_ACCOUNT_ID is not set (sites/docs/deploy.md)"; exit 1; }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:deploy   # names, Custom Domain hosts and dist/ folders match config/site.json
+      - name: Deploy shiurim-archive (archive.shiurim.torahlearningtools.com)
+        working-directory: sites/apps/archive
+        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+        run: npx wrangler deploy --message "${{ github.sha }}"
+      - name: Deploy shiurim-explore (explore.shiurim.torahlearningtools.com)
+        working-directory: sites/apps/explore
+        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+        run: npx wrangler deploy --message "${{ github.sha }}"
+      - name: Deploy shiurim-collections (collections.shiurim.torahlearningtools.com)
+        working-directory: sites/minisites
+        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+        run: npx wrangler deploy --message "${{ github.sha }}"
+      - name: Deploy shiurim-home (shiurim.torahlearningtools.com)
+        working-directory: sites/apps/home
+        env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+        run: npx wrangler deploy --message "${{ github.sha }}"

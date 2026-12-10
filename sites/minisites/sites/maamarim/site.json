@@ -1,0 +1,26 @@
+{
+  "slug": "maamarim",
+  "name": {"he": "מאמרים", "en": "Maamarim"},
+  "tagline": {"he": "מאמר אחד, כל השיעורים: הקלטת הרבי ומגידי השיעור זה לצד זה", "en": "One maamar, every class on it: the Rebbe's recording and the teachers side by side"},
+  "group": "sefarim",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "shoelace", "palette": "shoelace", "brand": "red", "scheme": "light"},
+  "brand_key": "#7a2e2e",
+  "fonts": ["bona-nova", "noto-sans-hebrew"],
+  "select": {"all": [{"not": {"eq": ["piece_sid", null]}}, {"not": {"like": ["piece_sid", "piece:none:*"]}}]},
+  "featured": null,
+  "today": "/week/:parsha/",
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {"most": 10}},
+    {"path": "/m/:piece/", "module": "site:piece", "params": {"page_size": 60}},
+    {"path": "/rebbe/", "module": "site:rebbe", "title": {"he": "רבותינו נשיאינו", "en": "The Rebbeim"}, "nav": {"he": "רבותינו", "en": "Rebbeim"}},
+    {"path": "/rebbe/:rebbe/", "module": "site:rebbe"},
+    {"path": "/sefer/", "module": "site:sefer", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"}},
+    {"path": "/sefer/:work/", "module": "site:sefer"},
+    {"path": "/alef-beis/", "module": "site:alefbeis", "title": {"he": "א-ב", "en": "Alef-beis"}, "nav": {"he": "א-ב", "en": "Alef-beis"}},
+    {"path": "/most-taught/", "module": "site:most", "params": {"min": 3}, "title": {"he": "הנלמדים ביותר", "en": "Most taught"}, "nav": {"he": "הנלמדים ביותר", "en": "Most taught"}},
+    {"path": "/week/:parsha/", "module": "site:week", "title": {"he": "מאמרי השבוע", "en": "This week's maamarim"}},
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

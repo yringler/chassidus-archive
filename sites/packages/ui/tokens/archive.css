@@ -1,0 +1,42 @@
+/*
+ * Archive: a printed sefer. Warm paper, dark ink, serif headings, square corners,
+ * no shadows, dense. docs/stack.md#identities.
+ * <html class="wa-theme-default wa-palette-default wa-brand-indigo wa-neutral-gray shiurim-archive">
+ */
+@layer wa-theme-overrides {
+  .shiurim-archive {
+    --wa-font-family-body: "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
+    --wa-font-family-heading: "Frank Ruhl Libre", "SBL Hebrew", "Times New Roman", serif;
+    --wa-font-family-longform: var(--wa-font-family-heading);
+    --wa-font-size-scale: 1;
+    --wa-font-weight-heading: 500;
+    --wa-space-scale: 0.875;
+    --wa-border-radius-scale: 0.35;
+    --wa-border-width-scale: 1;
+    --wa-shadow-offset-y-scale: 0;
+    --wa-shadow-blur-scale: 0;
+    --wa-shadow-spread-scale: 0;
+    --wa-color-surface-default: #fbf9f4;
+    --wa-color-surface-raised: #ffffff;
+    --wa-color-surface-lowered: #f2eee4;
+    --wa-color-surface-border: #ddd6c6;
+    --wa-color-text-normal: #1d1b16;
+    --wa-color-text-quiet: #5c5649;
+    --wa-color-text-link: var(--wa-color-brand-40);
+    --wa-color-brand-fill-loud: var(--wa-color-brand-40);
+    --wa-link-decoration-default: underline;
+    --wa-transition-normal: 0ms;
+    --wa-transition-fast: 0ms;
+  }
+  .shiurim-archive.wa-dark {
+    --wa-color-surface-default: #17160f;
+    --wa-color-surface-raised: #201f17;
+    --wa-color-surface-lowered: #100f0a;
+    --wa-color-surface-border: #3a372b;
+    --wa-color-text-normal: #ece7da;
+    --wa-color-text-quiet: #a8a08c;
+    --wa-color-text-link: var(--wa-color-brand-80);
+    --wa-color-brand-fill-loud: var(--wa-color-brand-70);
+    --wa-color-brand-on-loud: #0b0b1a;
+  }
+}

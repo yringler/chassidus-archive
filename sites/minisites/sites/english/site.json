@@ -1,0 +1,909 @@
+{
+ "slug": "english",
+ "name": {
+  "en": "Chassidus in English",
+  "he": "חסידות באנגלית"
+ },
+ "tagline": {
+  "en": "New to Chassidus? Start here: classes in plain English, and where to begin",
+  "he": "חסידות באנגלית: שיעורים בשפה פשוטה, ומאיפה להתחיל"
+ },
+ "group": "start",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "ltr",
+ "wa": {
+  "theme": "awesome",
+  "palette": "bright",
+  "brand": "indigo",
+  "scheme": "light"
+ },
+ "brand_key": "#4f46e5",
+ "fonts": [
+  "fraunces",
+  "source-sans-3",
+  "frank-ruhl-libre",
+  "heebo"
+ ],
+ "select": {
+  "all": [
+   {
+    "any": [
+     {
+      "all": [
+       {
+        "lang_en": true
+       },
+       {
+        "not": {
+         "has": [
+          "genre",
+          "genre:niggun"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "src": "baras"
+     }
+    ]
+   },
+   {
+    "not": {
+     "has": [
+      "flags",
+      "teacher_duplicate"
+     ]
+    }
+   }
+  ],
+  "extra_sources": [
+   "baras",
+   "gurari"
+  ]
+ },
+ "routes": [
+  {
+   "path": "/",
+   "module": "site:home",
+   "params": {
+    "words": [
+     "chassidus",
+     "the-rebbe",
+     "tanya",
+     "maamar",
+     "sicha",
+     "farbrengen",
+     "chossid",
+     "moshiach"
+    ],
+    "browse": [
+     {
+      "href": "/teachers/",
+      "label": {
+       "en": "Teachers",
+       "he": "מגידי שיעור"
+      },
+      "sub": {
+       "en": "Who teaches what",
+       "he": "מי מלמד מה"
+      }
+     },
+     {
+      "href": "/sefarim/",
+      "label": {
+       "en": "Books",
+       "he": "ספרים"
+      },
+      "sub": {
+       "en": "Tanya, the Rebbe's maamarim, Pirkei Avos …",
+       "he": "תניא, מאמרי הרבי, פרקי אבות …"
+      }
+     },
+     {
+      "href": "/topics/",
+      "label": {
+       "en": "Topics",
+       "he": "נושאים"
+      },
+      "sub": {
+       "en": "Raising children, women, Moshiach",
+       "he": "חינוך, נשים, משיח"
+      }
+     },
+     {
+      "href": "/short/",
+      "label": {
+       "en": "Short classes",
+       "he": "שיעורים קצרים"
+      },
+      "sub": {
+       "en": "Under ten minutes",
+       "he": "פחות מעשר דקות"
+      }
+     },
+     {
+      "href": "/glossary/",
+      "label": {
+       "en": "Words to know",
+       "he": "מילון מונחים"
+      },
+      "sub": {
+       "en": "Fifty terms in two lines each",
+       "he": "חמישים מונחים בקצרה"
+      }
+     }
+    ],
+    "people": 12,
+    "map": [
+     {
+      "href": "/tanya/english/",
+      "label": {
+       "en": "Tanya",
+       "he": "תניא"
+      },
+      "sub": {
+       "en": "Every English class, chapter by chapter",
+       "he": "כל השיעורים באנגלית, לפי פרק"
+      }
+     },
+     {
+      "href": "/yomi/tanya/",
+      "label": {
+       "en": "Daily Tanya",
+       "he": "תניא יומי"
+      },
+      "sub": {
+       "en": "Today's portion, with Rabbi Manis Friedman",
+       "he": "השיעור היומי, עם ר' מאניס פרידמן"
+      }
+     },
+     {
+      "href": "/rambam/",
+      "label": {
+       "en": "Rambam",
+       "he": "רמב״ם"
+      },
+      "sub": {
+       "en": "A chapter a day, in English",
+       "he": "פרק ליום, באנגלית"
+      }
+     },
+     {
+      "href": "/parsha/english/",
+      "label": {
+       "en": "The weekly parsha",
+       "he": "פרשת השבוע"
+      },
+      "sub": {
+       "en": "A class on every parsha",
+       "he": "שיעור על כל פרשה"
+      }
+     },
+     {
+      "href": "/sippurim/english/",
+      "label": {
+       "en": "Stories",
+       "he": "סיפורים"
+      },
+      "sub": {
+       "en": "Chassidic stories in English",
+       "he": "סיפורי חסידים באנגלית"
+      }
+     },
+     {
+      "href": "/geula/english/",
+      "label": {
+       "en": "Moshiach and Geula",
+       "he": "גאולה ומשיח"
+      },
+      "sub": {
+       "en": "Short digests and a full course",
+       "he": "קיצורים וסדרה שלמה"
+      }
+     },
+     {
+      "href": "/baras/",
+      "label": {
+       "en": "Rabbi Baras",
+       "he": "הרב בראס"
+      },
+      "sub": {
+       "en": "A yeshiva class on Tanya, in English",
+       "he": "שיעור ישיבתי בתניא, באנגלית"
+      }
+     },
+     {
+      "href": "/gurari/",
+      "label": {
+       "en": "Rabbi Gourarie",
+       "he": "ר' משה אליהו גורארי'"
+      },
+      "sub": {
+       "en": "Tanya and maamarim, in English and Yiddish",
+       "he": "תניא ומאמרים, באנגלית וביידיש"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/start/:path/",
+   "module": "site:start"
+  },
+  {
+   "path": "/teachers/",
+   "module": "site:teachers",
+   "title": {
+    "en": "Teachers",
+    "he": "מגידי שיעור"
+   },
+   "nav": {
+    "en": "Teachers",
+    "he": "מגידי שיעור"
+   }
+  },
+  {
+   "path": "/teachers/:speaker/",
+   "module": "site:teacher",
+   "params": {
+    "page_size": 60
+   }
+  },
+  {
+   "path": "/sefarim/",
+   "module": "site:doors",
+   "title": {
+    "en": "Books",
+    "he": "ספרים"
+   },
+   "nav": {
+    "en": "Books",
+    "he": "ספרים"
+   },
+   "params": {
+    "intro": {
+     "en": "Classes that go through one book, chapter by chapter. If you're new, the Tanya is the usual place to begin.",
+     "he": "שיעורים שעוברים על ספר אחד, פרק אחר פרק. למתחילים, התניא הוא המקום הרגיל להתחיל בו."
+    },
+    "doors": [
+     {
+      "href": "/tanya/english/",
+      "label": {
+       "en": "Tanya",
+       "he": "תניא"
+      },
+      "sub": {
+       "en": "The basic book of Chabad Chassidus: every English class, chapter by chapter",
+       "he": "ספר היסוד של חסידות חב״ד: כל השיעורים באנגלית, לפי פרק"
+      }
+     },
+     {
+      "href": "/english/start/tanya/",
+      "label": {
+       "en": "New to Tanya?",
+       "he": "חדשים בתניא?"
+      },
+      "sub": {
+       "en": "Start here: Rabbi Jacobson's first twenty classes",
+       "he": "מתחילים כאן: עשרים השיעורים הראשונים של הרב יעקבסאהן"
+      }
+     },
+     {
+      "href": "rebbe/",
+      "label": {
+       "en": "The Rebbe's maamarim and sichos",
+       "he": "מאמרי ושיחות הרבי"
+      },
+      "sub": {
+       "en": "Toras Menachem, Sefer HaMaamarim Melukat, Likkutei Sichos",
+       "he": "תורת מנחם, ספר המאמרים מלוקט, לקוטי שיחות"
+      },
+      "where": {
+       "any": [
+        {
+         "has": [
+          "work",
+          "work:toras_menachem"
+         ]
+        },
+        {
+         "has": [
+          "work",
+          "work:sefer_hamaamarim_melukat"
+         ]
+        },
+        {
+         "has": [
+          "work",
+          "work:likkutei_sichos"
+         ]
+        },
+        {
+         "has": [
+          "work",
+          "work:sefer_hamaamarim"
+         ]
+        },
+        {
+         "has": [
+          "work",
+          "work:kuntresim*"
+         ]
+        },
+        {
+         "has": [
+          "work",
+          "work:hadranim"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "href": "rebbe-rashab/",
+      "label": {
+       "en": "The Rebbe Rashab",
+       "he": "הרבי הרש״ב"
+      },
+      "sub": {
+       "en": "Hemshech Samach-Vov, Kuntres Heichaltzu, Kuntres uMaayan",
+       "he": "המשך תרס״ו, קונטרס החלצו, קונטרס ומעין"
+      },
+      "where": {
+       "any": [
+        {
+         "has": [
+          "work",
+          "work:hemshech_samach_vav"
+         ]
+        },
+        {
+         "has": [
+          "work",
+          "work:kuntres_heichaltzu"
+         ]
+        },
+        {
+         "has": [
+          "work",
+          "work:kuntres_umaayan"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "href": "pirkei-avos/",
+      "label": {
+       "en": "Pirkei Avos",
+       "he": "פרקי אבות"
+      },
+      "sub": {
+       "en": "Ethics of the Fathers, with Rabbi Gershon Avtzon",
+       "he": "עם ר' גרשון אבצן"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:pirkei_avos"
+       ]
+      }
+     },
+     {
+      "href": "/rambam/",
+      "label": {
+       "en": "Rambam",
+       "he": "רמב״ם"
+      },
+      "sub": {
+       "en": "The daily Rambam, a chapter at a time",
+       "he": "הרמב״ם היומי, פרק אחר פרק"
+      }
+     },
+     {
+      "href": "/yomi/tanya/",
+      "label": {
+       "en": "Daily Tanya",
+       "he": "תניא יומי"
+      },
+      "sub": {
+       "en": "A few minutes of Tanya for each day",
+       "he": "כמה דקות תניא לכל יום"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/sefarim/rebbe/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "where": {
+     "any": [
+      {
+       "has": [
+        "work",
+        "work:toras_menachem"
+       ]
+      },
+      {
+       "has": [
+        "work",
+        "work:sefer_hamaamarim_melukat"
+       ]
+      },
+      {
+       "has": [
+        "work",
+        "work:likkutei_sichos"
+       ]
+      },
+      {
+       "has": [
+        "work",
+        "work:sefer_hamaamarim"
+       ]
+      },
+      {
+       "has": [
+        "work",
+        "work:kuntresim*"
+       ]
+      },
+      {
+       "has": [
+        "work",
+        "work:hadranim"
+       ]
+      }
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "Classes that explain the Rebbe's own talks and discourses, in English.",
+     "he": "שיעורים באנגלית על שיחות ומאמרי הרבי."
+    }
+   },
+   "title": {
+    "en": "The Rebbe's maamarim and sichos",
+    "he": "מאמרי ושיחות הרבי"
+   }
+  },
+  {
+   "path": "/sefarim/rebbe-rashab/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "where": {
+     "any": [
+      {
+       "has": [
+        "work",
+        "work:hemshech_samach_vav"
+       ]
+      },
+      {
+       "has": [
+        "work",
+        "work:kuntres_heichaltzu"
+       ]
+      },
+      {
+       "has": [
+        "work",
+        "work:kuntres_umaayan"
+       ]
+      }
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "The fifth Chabad Rebbe's long series of maamarim, read in English.",
+     "he": "סדרות המאמרים של הרבי הרש״ב, באנגלית."
+    }
+   },
+   "title": {
+    "en": "The Rebbe Rashab",
+    "he": "הרבי הרש״ב"
+   }
+  },
+  {
+   "path": "/sefarim/pirkei-avos/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "where": {
+     "has": [
+      "work",
+      "work:pirkei_avos"
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "Ethics of the Fathers, a mishnah at a time.",
+     "he": "פרקי אבות, משנה אחר משנה."
+    },
+    "more": [
+     {
+      "href": "/moadim/pirkei-avos/",
+      "label": {
+       "en": "Pirkei Avos for each Shabbos of the summer",
+       "he": "פרקי אבות לשבתות הקיץ"
+      }
+     }
+    ]
+   },
+   "title": {
+    "en": "Pirkei Avos",
+    "he": "פרקי אבות"
+   }
+  },
+  {
+   "path": "/topics/",
+   "module": "site:doors",
+   "title": {
+    "en": "Topics",
+    "he": "נושאים"
+   },
+   "nav": {
+    "en": "Topics",
+    "he": "נושאים"
+   },
+   "params": {
+    "intro": {
+     "en": "Classes about one subject from daily life, most of them short.",
+     "he": "שיעורים על נושא אחד מחיי היום־יום, רובם קצרים."
+    },
+    "doors": [
+     {
+      "href": "chinuch/",
+      "label": {
+       "en": "Raising children",
+       "he": "חינוך"
+      },
+      "sub": {
+       "en": "The Rebbe on chinuch, in short talks",
+       "he": "הרבי על חינוך, בשיחות קצרות"
+      },
+      "where": {
+       "has": [
+        "topics",
+        "topic:chinuch"
+       ]
+      }
+     },
+     {
+      "href": "women/",
+      "label": {
+       "en": "For women",
+       "he": "לנשים"
+      },
+      "sub": {
+       "en": "The Rebbe's talks to and about Jewish women",
+       "he": "שיחות הרבי לנשים ועל נשים"
+      },
+      "where": {
+       "has": [
+        "topics",
+        "topic:women"
+       ]
+      }
+     },
+     {
+      "href": "moshiach/",
+      "label": {
+       "en": "Moshiach and Geula",
+       "he": "משיח וגאולה"
+      },
+      "sub": {
+       "en": "What the Redemption is, and how to prepare",
+       "he": "מהי הגאולה ואיך מתכוננים"
+      },
+      "where": {
+       "has": [
+        "topics",
+        "topic:geula_moshiach"
+       ]
+      }
+     },
+     {
+      "href": "general/",
+      "label": {
+       "en": "More topics",
+       "he": "עוד נושאים"
+      },
+      "sub": {
+       "en": "The soul, faith, joy, teshuvah and more",
+       "he": "הנשמה, אמונה, שמחה, תשובה ועוד"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "topics",
+          "topic:*"
+         ]
+        },
+        {
+         "not": {
+          "any": [
+           {
+            "has": [
+             "topics",
+             "topic:chinuch"
+            ]
+           },
+           {
+            "has": [
+             "topics",
+             "topic:women"
+            ]
+           },
+           {
+            "has": [
+             "topics",
+             "topic:geula_moshiach"
+            ]
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/topics/chinuch/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "where": {
+     "has": [
+      "topics",
+      "topic:chinuch"
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "Short talks on chinuch, the Jewish education of children, from the Rebbe's sichos.",
+     "he": "שיחות קצרות על חינוך, משיחות הרבי."
+    }
+   },
+   "title": {
+    "en": "Raising children",
+    "he": "חינוך"
+   }
+  },
+  {
+   "path": "/topics/women/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "where": {
+     "has": [
+      "topics",
+      "topic:women"
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "The Rebbe's talks to and about Jewish women, in short digests.",
+     "he": "שיחות הרבי לנשים ועל נשים, בקיצור."
+    }
+   },
+   "title": {
+    "en": "For women",
+    "he": "לנשים"
+   }
+  },
+  {
+   "path": "/topics/moshiach/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "where": {
+     "has": [
+      "topics",
+      "topic:geula_moshiach"
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "Short digests on the Redemption, and a full course on what Moshiach means.",
+     "he": "קיצורים על הגאולה וסדרה שלמה על משיח."
+    },
+    "more": [
+     {
+      "href": "/geula/english/",
+      "label": {
+       "en": "Moshiach and Geula: the English shelf of the Geula site",
+       "he": "גאולה ומשיח: המדף באנגלית"
+      }
+     }
+    ]
+   },
+   "title": {
+    "en": "Moshiach and Geula",
+    "he": "משיח וגאולה"
+   }
+  },
+  {
+   "path": "/topics/general/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "where": {
+     "all": [
+      {
+       "has": [
+        "topics",
+        "topic:*"
+       ]
+      },
+      {
+       "not": {
+        "any": [
+         {
+          "has": [
+           "topics",
+           "topic:chinuch"
+          ]
+         },
+         {
+          "has": [
+           "topics",
+           "topic:women"
+          ]
+         },
+         {
+          "has": [
+           "topics",
+           "topic:geula_moshiach"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "sort": "class",
+    "chips": [
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "Classes tagged with a subject: the soul, faith, joy, teshuvah and others.",
+     "he": "שיעורים לפי נושא: הנשמה, אמונה, שמחה, תשובה ועוד."
+    }
+   },
+   "title": {
+    "en": "More topics",
+    "he": "עוד נושאים"
+   }
+  },
+  {
+   "path": "/short/",
+   "module": "site:narrow",
+   "title": {
+    "en": "Short classes",
+    "he": "שיעורים קצרים"
+   },
+   "nav": {
+    "en": "Short",
+    "he": "קצרים"
+   },
+   "params": {
+    "module": "queue",
+    "max_s": 600,
+    "where": {
+     "not": {
+      "any": [
+       {
+        "any": [
+         {
+          "has": [
+           "work",
+           "work:rambam*"
+          ]
+         },
+         {
+          "has": [
+           "work",
+           "work:sefer_hamitzvos"
+          ]
+         }
+        ]
+       },
+       {
+        "has": [
+         "work",
+         "work:tanya/daily"
+        ]
+       }
+      ]
+     }
+    },
+    "sort": "ordinal",
+    "page_size": 60,
+    "intro": {
+     "en": "Everything here is under ten minutes. Press Shuffle for a surprise, or Play all to go in order.",
+     "he": "כל השיעורים כאן קצרים מעשר דקות. לחצו ערבב להפתעה, או נגן הכל לפי הסדר."
+    },
+    "more": [
+     {
+      "href": "/english/start/five-minute-ideas/",
+      "label": {
+       "en": "Start here: Five-minute ideas",
+       "he": "מתחילים כאן: רעיון בחמש דקות"
+      }
+     },
+     {
+      "href": "/yomi/tanya/",
+      "label": {
+       "en": "The daily Tanya, a few minutes a day",
+       "he": "התניא היומי, כמה דקות ביום"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/glossary/",
+   "module": "site:glossary",
+   "title": {
+    "en": "Words to know",
+    "he": "מילון מונחים"
+   },
+   "nav": {
+    "en": "Glossary",
+    "he": "מונחים"
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "params": {
+    "file": "about"
+   },
+   "title": {
+    "en": "About",
+    "he": "אודות"
+   },
+   "nav": {
+    "en": "About",
+    "he": "אודות"
+   }
+  }
+ ]
+}

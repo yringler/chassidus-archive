@@ -1,0 +1,272 @@
+{
+  "project": "sites",
+  "subject": "Design and code of four public websites on Cloudflare Workers over the archive data: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, all fed by one shared TypeScript data layer",
+  "entry_doc": "README.md",
+  "status": "built, not deployed (2026-12-10): all four sites build from the committed data in about 35 s, all tests pass, 0 broken cross-site links; first-deploy steps in docs/deploy.md, owner-review drafts in docs/owner-review.md, check results in docs/checks.md. docs/owner-decisions.md overrides the other docs",
+  "facts": {
+    "kind": "tooling and design (no data of its own; generated output is gitignored)",
+    "inputs": [
+      "../unified/data",
+      "../otzer/data",
+      "../chassidus/data",
+      "../gurari/data",
+      "../baras/data"
+    ],
+    "recordings_on_sites": {
+      "unified": 35149,
+      "gurari_r2": 669,
+      "baras_r2": 199,
+      "total": 36017
+    },
+    "audio_owner_hosted": 868,
+    "audio_hotlink_only": {
+      "hm": 26178,
+      "hm_dead_404": 101,
+      "otzer": 8971
+    },
+    "catalog_index_bytes": {
+      "raw": 3313461,
+      "gzip": 470507,
+      "note": "prototype over the unified rows, all columns"
+    },
+    "archive_html_files_estimate": 51900,
+    "workers_static_asset_limits": {
+      "files_free": 20000,
+      "files_paid": 100000,
+      "max_file_mib": 25,
+      "read_on": "2026-12-10"
+    },
+    "workers": [
+      "shiurim-archive",
+      "shiurim-explore",
+      "shiurim-home",
+      "shiurim-collections"
+    ],
+    "proposed_hostnames": {
+      "home": "shiurim.torahlearningtools.com",
+      "archive": "archive.shiurim.torahlearningtools.com",
+      "explore": "explore.shiurim.torahlearningtools.com",
+      "mini": "collections.shiurim.torahlearningtools.com",
+      "audio_existing_r2": "chassidus.torahlearningtools.com",
+      "note": "decided by the owner 2026-12-10; the source of truth is config/site.json"
+    },
+    "web_awesome": {
+      "package": "@awesome.me/webawesome",
+      "version": "3.16.0",
+      "license": "MIT",
+      "free_themes": [
+        "default",
+        "awesome",
+        "shoelace"
+      ],
+      "decision": "all four sites, one token set each; archive and home load CSS only"
+    },
+    "pipeline_language": "TypeScript 6 strict (Node 22), npm workspace",
+    "built_2026_12_10": {
+      "pipeline": "d1-4",
+      "data_build": "4cc1d2b29f92023a",
+      "build_seconds": {
+        "data": 3.6,
+        "verify": 3.2,
+        "archive": 10.3,
+        "explore": 2.3,
+        "mini": 15.1,
+        "home": 0.7,
+        "total": 35
+      },
+      "worker_files": {
+        "shiurim-archive": 51954,
+        "shiurim-explore": 153,
+        "shiurim-home": 57,
+        "shiurim-collections": 9046
+      },
+      "archive_pages": 51709,
+      "mini_sites": 18,
+      "tests": {
+        "files": 28,
+        "tests": 170,
+        "failed": 0
+      },
+      "cross_site_links_broken": 0,
+      "note": "measured on a 4-core container; see docs/checks.md"
+    }
+  },
+  "files": [
+    {
+      "path": "docs/owner-decisions.md",
+      "about": "the owner's decisions on the open questions; overrides the other docs"
+    },
+    {
+      "path": "docs/concept-static.md",
+      "about": "static archive: information architecture, URL scheme and page counts, each page type with its fields and source files, navigation and cross-links, search, audio player, Hebrew/RTL, JavaScript budgets, build size, room for transcripts"
+    },
+    {
+      "path": "docs/concept-interactive.md",
+      "about": "interactive site: Today wheel, Browse (facets), Seforim map, Voices, Speaker, Timeline, Queue and Continue; data and computation per experience; Svelte 5 + Vite, size budgets; deep links to the archive"
+    },
+    {
+      "path": "docs/concept-landing.md",
+      "about": "landing page sections and the build-time slot for featured mini-sites (reads the mini-site registry)"
+    },
+    {
+      "path": "docs/concept-minisites.md",
+      "about": "the mini-site collection (written by the mini-site designer): the sites, shared framework and modules, per-site config and themes, routing, data needs, what the landing page should feature"
+    },
+    {
+      "path": "docs/data-layer.md",
+      "about": "shared build pipeline: sites/ layout, inputs, why TypeScript, normalized model and ids, audio policy, every output file with sizes against Workers limits, how each Worker gets the data, search normalizer, luach, mini-site contract, verify, how to reproduce the measurements"
+    },
+    {
+      "path": "docs/stack.md",
+      "about": "Workers and static-asset limits, the archive's file count and the Free-plan fallback, wrangler.jsonc per site, _headers and CSP, proposed hostnames, Web Awesome findings and decision, per-site token overrides, CI, the owner's open decisions"
+    },
+    {
+      "path": "docs/build-plan.md",
+      "about": "phased work packages (P0, D1, D2, U1, A1-A3, X1-X5, H1, I1, and the boundary for the mini-site packages) with file ownership, acceptance checks and order"
+    },
+    {
+      "path": "docs/minisites/build-plan.md",
+      "about": "work packages for the mini-site team: MF0 framework, MF1 pilots, per-site packages, integration; folder ownership and acceptance checks"
+    },
+    {
+      "path": "docs/deploy.md",
+      "about": "first deploy by the owner: wrangler login or API token, build and checks, dry runs, the four wrangler deploy commands in order; DNS and Custom Domain notes for the nested shiurim. hosts; workers.dev; smoke-test checklist; rollback"
+    },
+    {
+      "path": "docs/owner-review.md",
+      "about": "every hand-written \"draft, for owner review\" item across the four sites, and what the owner settles before going public"
+    },
+    {
+      "path": "docs/checks.md",
+      "about": "I1 and MF3 results: build times, cross-site link check (0 broken), file counts per Worker, /today redirects for 14 dates, contact sheet, audio-policy modes, and every [G] in the mini-site specs with what the builders found"
+    },
+    {
+      "path": "docs/integration-todo.md",
+      "about": "the integration to-do list with each item marked done, open or accepted, and why"
+    },
+    {
+      "path": "docs/minisites/baras.md",
+      "about": "mini-site spec: baras — Rabbi Baras's classes"
+    },
+    {
+      "path": "docs/minisites/english.md",
+      "about": "mini-site spec: english — Chassidus in English"
+    },
+    {
+      "path": "docs/minisites/farbrengen.md",
+      "about": "mini-site spec: farbrengen — התוועדויות חסידים"
+    },
+    {
+      "path": "docs/minisites/geula.md",
+      "about": "mini-site spec: geula — גאולה ומשיח"
+    },
+    {
+      "path": "docs/minisites/gurari.md",
+      "about": "mini-site spec: gurari — שיעורי הרב גורארי"
+    },
+    {
+      "path": "docs/minisites/hemshechim.md",
+      "about": "mini-site spec: hemshechim — המשך תרס\"ו והמשך תער\"ב"
+    },
+    {
+      "path": "docs/minisites/kol-rabbeinu.md",
+      "about": "mini-site spec: kol-rabbeinu — קול רבינו, לפי תאריך ושנה"
+    },
+    {
+      "path": "docs/minisites/likkutei-torah.md",
+      "about": "mini-site spec: likkutei-torah — תורה אור ולקוטי תורה"
+    },
+    {
+      "path": "docs/minisites/maamarim.md",
+      "about": "mini-site spec: maamarim — מאמר אחד, כל השיעורים"
+    },
+    {
+      "path": "docs/minisites/moadim.md",
+      "about": "mini-site spec: moadim — מועדים וימי דפגרא"
+    },
+    {
+      "path": "docs/minisites/niggunim.md",
+      "about": "mini-site spec: niggunim — ניגונים"
+    },
+    {
+      "path": "docs/minisites/parsha.md",
+      "about": "mini-site spec: parsha — פרשת השבוע בחסידות"
+    },
+    {
+      "path": "docs/minisites/rambam.md",
+      "about": "mini-site spec: rambam — רמב\"ם, פרק ליום ושלושה פרקים"
+    },
+    {
+      "path": "docs/minisites/reb-yoel.md",
+      "about": "mini-site spec: reb-yoel — ר' יואל כהן"
+    },
+    {
+      "path": "docs/minisites/series.md",
+      "about": "mini-site spec: series — קורסים שלמים, מתחילה ועד סוף"
+    },
+    {
+      "path": "docs/minisites/sippurim.md",
+      "about": "mini-site spec: sippurim — סיפורים"
+    },
+    {
+      "path": "docs/minisites/tanya.md",
+      "about": "mini-site spec: tanya — תניא, פרק אחר פרק"
+    },
+    {
+      "path": "docs/minisites/yomi.md",
+      "about": "mini-site spec: yomi — השיעורים של היום"
+    },
+    {
+      "path": "package.json",
+      "about": "npm workspace root: workspaces and the npm scripts (build:data, verify, build:<site>, typecheck, test); README.md#npm-scripts-run-in-sites"
+    },
+    {
+      "path": "tsconfig.base.json",
+      "about": "shared strict compiler options; tsconfig.json references every package for `npx tsc -b`"
+    },
+    {
+      "path": "config/audio-policy.json",
+      "about": "per-source playback switch read by the pipeline; owner decision: play for r2, hm and otzer"
+    },
+    {
+      "path": "config/site.json",
+      "about": "hostnames, Worker names, site names and the interface-language rule (default en, ?lang=, tlt_lang cookie)"
+    },
+    {
+      "path": "packages/data/src/types.ts",
+      "about": "the frozen contract: types of every file in dist/data/v1, the mini-site registry, and both config files"
+    },
+    {
+      "path": "packages/data/fixtures/v1/",
+      "about": "fixture dist/data/v1 for 58 real recordings (README.md#the-fixture); `npm run build:data -- --fixture` copies it to dist/data/v1"
+    },
+    {
+      "path": "packages/data/fixtures/mini/",
+      "about": "three mini-site registries (four, two and no featured sites) for the landing page"
+    },
+    {
+      "path": "packages/data/test/fixture.test.ts",
+      "about": "type-checks every fixture and config file against types.ts and checks references and hashes"
+    },
+    {
+      "path": "../.github/workflows/sites.yml",
+      "about": "CI: npm ci, typecheck, data build and verify, the three site builds in parallel, home, tests, check:links and check:mini; the preview and deploy jobs (four wrangler deploys, Custom Domains) are written but commented out until the owner enables them (docs/deploy.md)"
+    },
+    {
+      "path": "test/cross-site.ts",
+      "about": "npm run check:links: every link between the four sites (and between mini-sites, and every outbound.json) resolved against dist/ and config/site.json hosts"
+    },
+    {
+      "path": "test/deploy-config.ts",
+      "about": "npm run check:deploy: each Wrangler config names its Worker, attaches the config/site.json host as a Custom Domain and points at a built dist/ folder under the file limits"
+    },
+    {
+      "path": "test/audio-modes.ts",
+      "about": "npm run check:audio: full builds under link, hide and play with a scan for HM/otzer audio URLs and source links"
+    },
+    {
+      "path": "minisites/test/collection.ts",
+      "about": "npm run check:mini (MF3): file counts, /today redirects through wrangler dev, contact sheet of the 18 home pages (minisites/test/contact-*.png, gitignored)"
+    }
+  ]
+}

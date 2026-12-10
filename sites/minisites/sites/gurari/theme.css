@@ -1,0 +1,137 @@
+/* gurari: a classroom (docs/minisites/gurari.md). A chalkboard-green band on top with chalk-white
+   type, a cream page, class rows like a register with the shiur number in a circle; the two
+   English tracks marked in their own colours (Iyun brown, Girsa blue). */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", "Literata", serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", "Literata", serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.04;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.7;
+  --wa-space-scale: 1.05;
+  --ms-board: #24493a;
+  --ms-chalk: #f4f1e6;
+  --ms-track-iyun: #8a5a12;
+  --ms-track-girsa: #2b6ca3;
+  --ms-column: 62rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f7f5ee;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #ebe8dc;
+  --wa-color-surface-border: #d6d1bf;
+  --wa-color-text-normal: #1f2a24;
+  --wa-color-text-quiet: #5d6a62;
+  --wa-color-text-link: #2d5a3d;
+  --wa-shadow-s: 0 1px 0 #d6d1bf;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #14201a;
+  --wa-color-surface-raised: #1c2c24;
+  --wa-color-surface-lowered: #0d1611;
+  --wa-color-surface-border: #2f4439;
+  --wa-color-text-normal: #f4f1e6;
+  --wa-color-text-quiet: #a3b0a8;
+  --wa-color-text-link: #8fd0a6;
+  --wa-shadow-s: 0 1px 0 #2f4439;
+  --ms-board: #183026;
+  --ms-track-iyun: #e0a85a;
+  --ms-track-girsa: #7fb6e6;
+}
+
+/* The chalkboard band: header, then the page heading of the home. */
+.ms-header { background: var(--ms-board); color: var(--ms-chalk); border-block-end: 4px solid #8a6a3a; }
+.ms-header a, .ms-header .ms-brand, .ms-header .ms-tool { color: var(--ms-chalk); }
+.ms-header .ms-tool { border-color: color-mix(in srgb, var(--ms-chalk) 45%, transparent); }
+.ms-header :focus-visible { outline-color: var(--ms-chalk); }
+.ms-nav a[aria-current="page"] { text-decoration-color: var(--ms-chalk); }
+main[data-module="site:home"] .ms-hero {
+  background: var(--ms-board); color: var(--ms-chalk); padding: var(--wa-space-xl) var(--wa-space-l);
+  border-radius: 0 0 var(--wa-border-radius-l) var(--wa-border-radius-l); margin-block-start: calc(-1 * var(--wa-space-l));
+}
+main[data-module="site:home"] .ms-hero .ms-tagline, main[data-module="site:home"] .ms-hero .ms-stats,
+main[data-module="site:home"] .ms-hero .ms-sep, main[data-module="site:home"] .ms-hero .ms-n { color: color-mix(in srgb, var(--ms-chalk) 82%, transparent); }
+main[data-module="site:home"] .ms-hero a { color: var(--ms-chalk); }
+main[data-module="site:home"] .ms-hero :focus-visible { outline-color: var(--ms-chalk); }
+.ms-pagehead { border-block-end: 2px solid var(--wa-color-surface-border); padding-block-end: var(--wa-space-s); margin-block-end: var(--wa-space-m); }
+
+/* Doors: index cards pinned to the board. */
+.ms-door { border-block-start: 4px solid var(--wa-color-brand-fill-loud); }
+.g-langs { display: grid; gap: var(--wa-space-m); }
+.g-lang h2 { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-m) 0; color: var(--wa-color-text-quiet); font-family: var(--wa-font-family-body); text-transform: uppercase; letter-spacing: 0.06em; }
+.g-lang .ms-doors ul { margin-block-start: var(--wa-space-xs); }
+
+/* The register: a numbered circle per class. */
+.t-register .ms-row-main:has(> .t-no) { display: grid; grid-template-columns: 2.2rem 1fr; column-gap: var(--wa-space-s); align-items: center; }
+.t-register .ms-row-main > .t-no { grid-row: span 2; }
+.t-no {
+  inline-size: 2.2rem; block-size: 2.2rem; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center;
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.85rem; color: var(--wa-color-brand-on-quiet); box-sizing: border-box;
+}
+.t-no:empty { visibility: hidden; }
+.ms-row-x { color: var(--wa-color-text-normal); }
+.ms-row-dl { font-weight: 600; color: var(--wa-color-text-link) !important; }
+
+/* Collection pages: folders as a register too. */
+.g-series { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--wa-color-surface-border); }
+.g-series > li > a, .g-series > li > span {
+  display: grid; grid-template-columns: 2.2rem 1fr; gap: var(--wa-space-s); align-items: center; text-decoration: none; color: inherit;
+  padding: var(--wa-space-s) var(--wa-space-2xs); border-block-end: 1px solid var(--wa-color-surface-border);
+}
+.g-series > li > a:hover { background: var(--wa-color-surface-raised); }
+.g-ser-main { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; }
+.g-ser-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; color: var(--wa-color-text-link); }
+.g-ser-meta { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+
+/* Tracks: Iyun brown, Girsa blue; the switch is a two-key segmented control. */
+.t-track { display: inline-block; border-radius: 999px; padding: 0 0.6em; font-size: 0.85em; font-weight: 600; border: 1.5px solid currentColor; }
+.t-track[data-track="iyun"] { color: var(--ms-track-iyun); }
+.t-track[data-track="girsa"] { color: var(--ms-track-girsa); }
+.t-switch { display: inline-flex; margin-block: var(--wa-space-xs) var(--wa-space-s); border: 2px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); overflow: hidden; font-size: var(--wa-font-size-s); }
+.t-seg { padding: 0.3em 0.9em; text-decoration: none; color: var(--wa-color-text-normal); background: var(--wa-color-surface-raised); }
+.t-seg + .t-seg { border-inline-start: 2px solid var(--wa-color-surface-border); }
+.t-seg[aria-current="page"][data-track="iyun"] { background: var(--ms-track-iyun); color: #fff; }
+.t-seg[aria-current="page"][data-track="girsa"] { background: var(--ms-track-girsa); color: #fff; }
+.wa-dark .t-seg[aria-current="page"] { color: #111; }
+a.t-seg:hover { text-decoration: underline; }
+
+/* Tools: feed and download note. */
+.t-tools { display: flex; flex-wrap: wrap; gap: var(--wa-space-s) var(--wa-space-l); align-items: center; font-size: var(--wa-font-size-s); margin-block: var(--wa-space-xs); }
+.t-feed { display: inline-flex; gap: 0.3em; align-items: center; font-weight: 600; }
+.t-feed .ms-i { color: #c2570c; }
+.wa-dark .t-feed .ms-i { color: #f59e5b; }
+.t-dlnote { color: var(--wa-color-text-quiet); }
+.t-also { font-size: var(--wa-font-size-s); }
+
+/* Tanya: the parts as tables, and two language columns per chapter. */
+.g-tanya-parts { display: grid; gap: var(--wa-space-l); grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); align-items: start; }
+.g-tanya-part h2 { font-size: var(--wa-font-size-l); margin-block: 0 var(--wa-space-xs); }
+.g-tanya-part h2 .ms-n { font-size: var(--wa-font-size-s); font-family: var(--wa-font-family-body); font-weight: normal; }
+.g-tanya-table { inline-size: 100%; border-collapse: collapse; background: var(--wa-color-surface-raised); font-size: var(--wa-font-size-s); }
+.g-tanya-table th, .g-tanya-table td { padding: 0.25em 0.6em; border-block-end: 1px solid var(--wa-color-surface-border); text-align: start; }
+.g-tanya-table td { text-align: center; inline-size: 5.5em; font-variant-numeric: tabular-nums; }
+.g-tanya-table thead th { background: var(--ms-board); color: var(--ms-chalk); font-weight: 600; }
+.g-tanya-table thead th:not(:first-child) { text-align: center; }
+.g-ch { margin-block: var(--wa-space-l); scroll-margin-block-start: 4rem; }
+.g-ch > h2 { border-block-end: 2px solid var(--ms-board); padding-block-end: 0.1em; }
+.g-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wa-space-l); }
+.g-col h3 { font-size: var(--wa-font-size-m); margin-block: 0; color: var(--wa-color-text-quiet); font-family: var(--wa-font-family-body); }
+.g-col-wide { grid-column: 1 / -1; }
+@media (max-width: 48rem) { .g-cols { grid-template-columns: 1fr; } }
+
+/* Maamarim index. */
+.g-mlist { list-style: none; padding: 0; columns: 24rem; column-gap: var(--wa-space-xl); }
+.g-m { break-inside: avoid; padding-block: var(--wa-space-xs); border-block-end: 1px dashed var(--wa-color-surface-border); }
+.g-m-t { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); }
+.g-year { color: var(--wa-color-text-quiet); font-weight: 400; margin-inline-start: 0.3em; }
+.g-m-s { list-style: none; padding: 0; margin: 0.1em 0 0; font-size: var(--wa-font-size-s); }
+.g-m .t-switch { margin-block: 0.2em; display: flex; inline-size: fit-content; }
+.t-month h2 { font-size: var(--wa-font-size-l); color: var(--wa-color-text-quiet); }
+ms-player::part(play) { background: var(--ms-board); color: var(--ms-chalk); }
+/* One teacher: his name on every row says nothing here. */
+.ms-row-sp, .ms-row-sp + .ms-sep { display: none; }
+.t-seg .ms-n { color: inherit; opacity: 0.8; }
+.g-col .ms-listbar { margin-block: 0.2em; }
+.g-col .ms-playall { font-size: var(--wa-font-size-xs); padding: 0.25em 0.8em; }
+/* Web Awesome's native li indent, on the site's own lists. */
+:is(.g-series, .g-mlist, .g-m-s, .b-keys) > li { margin-inline-start: 0; }

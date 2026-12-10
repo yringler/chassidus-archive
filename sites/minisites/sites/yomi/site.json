@@ -1,0 +1,455 @@
+{
+ "slug": "yomi",
+ "name": {
+  "he": "השיעורים של היום",
+  "en": "Today's Learning"
+ },
+ "tagline": {
+  "he": "תניא, היום יום, שיחה ורמב״ם של היום: מסך אחד, מוכן להשמעה",
+  "en": "Today's Tanya, Hayom Yom, sicha and Rambam on one screen, ready to play"
+ },
+ "group": "daily",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "rtl",
+ "wa": {
+  "theme": "awesome",
+  "palette": "bright",
+  "brand": "green",
+  "scheme": "light"
+ },
+ "brand_key": "#0e9f6e",
+ "fonts": [
+  "rubik"
+ ],
+ "select": {
+  "any": [
+   {
+    "has": [
+     "genre",
+     "genre:daily"
+    ]
+   },
+   {
+    "all": [
+     {
+      "has": [
+       "work",
+       "work:rambam*"
+      ]
+     },
+     {
+      "speaker": [
+       214,
+       99
+      ]
+     }
+    ]
+   },
+   {
+    "has": [
+     "work",
+     "work:sefer_hamitzvos"
+    ]
+   }
+  ]
+ },
+ "featured": 1,
+ "today": "/d/:cal/",
+ "routes": [
+  {
+   "path": "/d/:cal/",
+   "module": "site:day",
+   "params": {
+    "cards": [
+     {
+      "key": "tanya",
+      "title": {
+       "he": "תניא יומי",
+       "en": "Daily Tanya"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:tanya/daily"
+       ]
+      },
+      "match": "day",
+      "cycle": "match",
+      "langs": [
+       "yi",
+       "en"
+      ],
+      "color": "#0e9f6e"
+     },
+     {
+      "key": "hayomyom",
+      "title": {
+       "he": "היום יום",
+       "en": "Hayom Yom"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:hayom_yom"
+       ]
+      },
+      "match": "day",
+      "color": "#e0a100"
+     },
+     {
+      "key": "sicha",
+      "title": {
+       "he": "שיחה יומית",
+       "en": "Sicha Yomi"
+      },
+      "where": {
+       "speaker": 215
+      },
+      "match": "day",
+      "group": "year",
+      "color": "#2f6fdb"
+     },
+     {
+      "key": "rambam3",
+      "title": {
+       "he": "רמב״ם: ג׳ פרקים ליום",
+       "en": "Rambam: three chapters"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "work",
+          "work:rambam*"
+         ]
+        },
+        {
+         "speaker": [
+          214,
+          99
+         ]
+        }
+       ]
+      },
+      "match": "learning:rambam3",
+      "langs": [
+       "yi",
+       "en"
+      ],
+      "color": "#8c1c2c"
+     },
+     {
+      "key": "rambam1",
+      "title": {
+       "he": "רמב״ם: פרק אחד ליום",
+       "en": "Rambam: one chapter"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "work",
+          "work:rambam*"
+         ]
+        },
+        {
+         "speaker": [
+          214,
+          99
+         ]
+        }
+       ]
+      },
+      "match": "learning:rambam1",
+      "langs": [
+       "yi",
+       "en"
+      ],
+      "color": "#b0456a"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/",
+   "module": "site:day",
+   "title": {
+    "he": "היום",
+    "en": "Today"
+   },
+   "params": {
+    "cards": [
+     {
+      "key": "tanya",
+      "title": {
+       "he": "תניא יומי",
+       "en": "Daily Tanya"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:tanya/daily"
+       ]
+      },
+      "match": "day",
+      "cycle": "match",
+      "langs": [
+       "yi",
+       "en"
+      ],
+      "color": "#0e9f6e"
+     },
+     {
+      "key": "hayomyom",
+      "title": {
+       "he": "היום יום",
+       "en": "Hayom Yom"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:hayom_yom"
+       ]
+      },
+      "match": "day",
+      "color": "#e0a100"
+     },
+     {
+      "key": "sicha",
+      "title": {
+       "he": "שיחה יומית",
+       "en": "Sicha Yomi"
+      },
+      "where": {
+       "speaker": 215
+      },
+      "match": "day",
+      "group": "year",
+      "color": "#2f6fdb"
+     },
+     {
+      "key": "rambam3",
+      "title": {
+       "he": "רמב״ם: ג׳ פרקים ליום",
+       "en": "Rambam: three chapters"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "work",
+          "work:rambam*"
+         ]
+        },
+        {
+         "speaker": [
+          214,
+          99
+         ]
+        }
+       ]
+      },
+      "match": "learning:rambam3",
+      "langs": [
+       "yi",
+       "en"
+      ],
+      "color": "#8c1c2c"
+     },
+     {
+      "key": "rambam1",
+      "title": {
+       "he": "רמב״ם: פרק אחד ליום",
+       "en": "Rambam: one chapter"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "work",
+          "work:rambam*"
+         ]
+        },
+        {
+         "speaker": [
+          214,
+          99
+         ]
+        }
+       ]
+      },
+      "match": "learning:rambam1",
+      "langs": [
+       "yi",
+       "en"
+      ],
+      "color": "#b0456a"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/calendar/",
+   "module": "site:calendar",
+   "title": {
+    "he": "לוח",
+    "en": "Calendar"
+   },
+   "nav": {
+    "he": "לוח",
+    "en": "Calendar"
+   },
+   "params": {}
+  },
+  {
+   "path": "/tanya/",
+   "module": "shelf",
+   "title": {
+    "he": "תניא יומי",
+    "en": "Daily Tanya"
+   },
+   "nav": {
+    "he": "תניא",
+    "en": "Tanya"
+   },
+   "params": {
+    "where": {
+     "has": [
+      "work",
+      "work:tanya/daily"
+     ]
+    },
+    "sort": "cal",
+    "chips": [
+     "l"
+    ],
+    "page_size": 60,
+    "text_filter": true
+   }
+  },
+  {
+   "path": "/hayom-yom/",
+   "module": "shelf",
+   "title": {
+    "he": "היום יום",
+    "en": "Hayom Yom"
+   },
+   "nav": {
+    "he": "היום יום",
+    "en": "Hayom Yom"
+   },
+   "params": {
+    "where": {
+     "has": [
+      "work",
+      "work:hayom_yom"
+     ]
+    },
+    "sort": "cal",
+    "chips": [],
+    "page_size": 60,
+    "text_filter": true
+   }
+  },
+  {
+   "path": "/sicha/",
+   "module": "shelf",
+   "title": {
+    "he": "שיחה יומית",
+    "en": "Sicha Yomi"
+   },
+   "nav": {
+    "he": "שיחה",
+    "en": "Sicha"
+   },
+   "params": {
+    "where": {
+     "speaker": 215
+    },
+    "sort": "cal",
+    "chips": [],
+    "page_size": 60,
+    "text_filter": true
+   }
+  },
+  {
+   "path": "/rambam/",
+   "module": "shelf",
+   "title": {
+    "he": "רמב״ם",
+    "en": "Rambam"
+   },
+   "nav": {
+    "he": "רמב״ם",
+    "en": "Rambam"
+   },
+   "params": {
+    "where": {
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:rambam*"
+       ]
+      },
+      {
+       "speaker": [
+        214,
+        99
+       ]
+      }
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "l",
+     "sp"
+    ],
+    "page_size": 60,
+    "text_filter": true
+   }
+  },
+  {
+   "path": "/sefer-hamitzvos/",
+   "module": "shelf",
+   "title": {
+    "he": "ספר המצוות",
+    "en": "Sefer HaMitzvos"
+   },
+   "nav": {
+    "he": "ספר המצוות",
+    "en": "Sefer HaMitzvos"
+   },
+   "params": {
+    "where": {
+     "has": [
+      "work",
+      "work:sefer_hamitzvos"
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [],
+    "page_size": 60,
+    "text_filter": true
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "title": {
+    "he": "אודות",
+    "en": "About"
+   },
+   "nav": {
+    "he": "אודות",
+    "en": "About"
+   },
+   "params": {
+    "file": "about"
+   }
+  }
+ ]
+}

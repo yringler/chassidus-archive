@@ -1,0 +1,35 @@
+{
+ "site": "series",
+ "note": "Links leaving /series/ (the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page; those are summarised under archive_rows. Source-site links (chassidus.com, otzar) are not listed.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/series/404.html",
+    "/series/c/1000251/",
+    "/series/c/1000251/page/2/"
+   ],
+   "pages": 256
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/series/404.html",
+    "/series/c/1000251/",
+    "/series/c/1000251/page/2/"
+   ],
+   "pages": 256
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 8569,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/535",
+   "https://archive.shiurim.torahlearningtools.com/r/555",
+   "https://archive.shiurim.torahlearningtools.com/r/556",
+   "https://archive.shiurim.torahlearningtools.com/r/557",
+   "https://archive.shiurim.torahlearningtools.com/r/530"
+  ]
+ }
+}

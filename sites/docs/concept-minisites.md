@@ -1,0 +1,272 @@
+# Mini-sites: the collection
+
+One Cloudflare Worker on one subdomain of torahlearningtools.com hosts many small themed sites at paths (`/tanya/`, `/yomi/`, `/kol-rabbeinu/` …). Each mini-site serves one audience with one slice of the archive and has its own look. All of them share one codebase, one data layer and one Web Awesome base. The root `/` is the index of every mini-site.
+
+This page is the architecture. The per-site specs are in [minisites/](minisites/), one file per slug, and the work split is in [minisites/build-plan.md](minisites/build-plan.md). The data the mini-sites read is defined in [data-layer.md](data-layer.md#mini-site-contract), and the Worker, Wrangler and Web Awesome facts shared with the other three sites are in [stack.md](stack.md). This is design only: no site code exists yet.
+
+Markers: **[V]** verified on the data or on a page fetched on 2026-12-10, **[E]** an estimate or judgement, **[G]** a guess that needs checking. Counts come from `unified/data/` (build recorded in `unified/data/summary.json`), `gurari/data/` and `baras/data/`.
+
+## Conventions used in every spec
+
+**Canonical recordings.** Every count in these docs is after de-duplication unless it says "raw". A recording is *canonical* when `cluster_id` is null, or its cluster is not tier A, or `rid` equals the cluster's `canonical_rid` (`unified/data/clusters/`). **[V]** That leaves 31,936 of the 35,149 recordings (17,015 h): 25,047 HM and 6,889 otzer. A mini-site lists canonical recordings only and keeps the other cluster members as fallback audio URLs.
+
+**Filter notation.** Selections are written over the columns of `unified/data/recordings/`:
+
+- `has(work, "work:tanya")`: the list column `work` contains that sid.
+- `occasion(cal)`: the `cal` sids whose `cal_role` is `occasion` or `both`; `delivered(cal)` likewise.
+- `lang_en`: `lang in ("en", "אנגלית")`. `lang` is the source site's label, not the spoken language; `spoken_lang` is null on every row today **[V]**, so no spec depends on it.
+- `speaker(87)`: `speaker_id == 87`.
+- gurari and baras rows are selected over their own catalogs (`gurari/data/catalog/files/`, `baras/data/catalog/files/`) by the `u_*` sid columns, and play from `public_url` in `data/audio/files/`.
+
+**Hours** are `sum(duration_s) / 3600`, rounded.
+
+## The use cases, measured
+
+Candidates were measured on the data and ranked by audience size (**[E]**, my judgement of how many people look for this) and data depth (**[V]**, counted).
+
+| # | Use case | Slug | Recordings / hours [V] | Audience [E] | Verdict |
+|---|---|---|---|---|---|
+| 1 | Tanya, chapter by chapter, many teachers | `tanya` | 5,242 / 3,102 h; all 53 chapters covered | very large | build |
+| 2 | Today's daily study (Tanya, Hayom Yom, Sicha Yomi, Rambam) | `yomi` | 2,898 / 595 h daily-genre, plus Rambam | very large, returns daily | build |
+| 3 | The Rebbe's own voice by date and year | `kol-rabbeinu` | 5,629 / 2,363 h; 1,008 farbrengen dates; 5711–5752 | very large | build |
+| 4 | Weekly parsha companion | `parsha` | 3,988 / 2,432 h; all 54 parshiyos, fewest 21 | large, returns weekly | build |
+| 5 | Yom tov and Chassidic dates | `moadim` | 10,158 / 5,813 h tied to an occasion | large, seasonal peaks | build |
+| 6 | Rambam, chapter by chapter | `rambam` | 3,440 / 1,386 h; 1,000 chapters in English and in Yiddish | large | build |
+| 7 | Stories of the Rebbeim and chassidim | `sippurim` | 742 / 250 h; 642 name a person | large, broadest age range | build |
+| 8 | Reb Yoel Kahn | `reb-yoel` | 4,787 / 3,443 h; 289 series | large | build |
+| 9 | English entry point | `english` | 5,133 / 2,204 h in the English library without niggunim; 29 speakers | large | build |
+| 10 | A maamar and every class on it | `maamarim` | 7,727 / 5,658 h on 1,154 named maamarim; 356 taught by 2+ speakers, 49 with the Rebbe's recording and a class | medium-large | build |
+| 11 | Chassidim's farbrengens | `farbrengen` | 1,923 / 1,235 h; 148 speakers; 671 for Yud-Tes Kislev | medium-large | build |
+| 12 | Niggunim | `niggunim` | 1,399 / 118 h | medium-large | build |
+| 13 | Torah Or and Likkutei Torah | `likkutei-torah` | 1,674 / 1,109 h; 304 maamarim; 42 speakers | medium | build |
+| 14 | Hemshech Samach-Vav and Ayin-Beis | `hemshechim` | 1,269 / 1,079 h | medium, very committed | build |
+| 15 | Complete courses to follow start to finish | `series` | 74 series of 20 h or more: 6,916 / 4,864 h | medium | build |
+| 16 | Rabbi Gurari's shiurim | `gurari` | 679 files, 487 h in R2 | medium, an existing following | build |
+| 17 | Moshiach and Geula | `geula` | 445 / 287 h | medium | build |
+| 18 | Rabbi Baras's classes | `baras` | 199 files, about 103 h [E] | small, an existing following | build |
+
+### Dropped, and why
+
+| Candidate | Measured [V] | Why it does not stand alone |
+|---|---|---|
+| Yiddish-language listeners | `lang` yi/אידיש labels 20,842 rows | `lang` is the site's label; HM's `yi` library mixes Yiddish and Hebrew and `spoken_lang` is empty. A "Yiddish site" would be wrong on many rows **[E]**. It becomes a language chip on every mini-site once `overrides/language.json` fills in |
+| Women's content | `topic:women` 72 / 12 h, two speakers | Too thin. A shelf inside `english` |
+| Children's content | none found: no genre, topic or category for it | Nothing to build on. `sippurim` is the closest family listening |
+| Chinuch | `topic:chinuch` 134 / 29 h | Thin; a shelf inside `english` and `kol-rabbeinu` |
+| Tefila / davening | `topic:tefila` 374 / 208 h, 193 of them one speaker | One series dominates; it is a course in `series`, not a site |
+| Pirkei Avos | 207 / 131 h | Seasonal and small; a summer block inside `moadim` |
+| Derech Mitzvosecha | 670 / 496 h, 20 sections | Solid, and a one-config add later with the `sefer` modules (see "Adding a mini-site"). Left out of the first round to keep quality |
+| Likkutei Sichos | 430 / 327 h | Lives inside `parsha` (222 carry a parsha) |
+| The Rebbeim's lineage | `rebbe` facet covers 7 Rebbeim, but 102 / 52 h for the Mitteler Rebbe and 55 / 33 h for the Rebbe Maharash | Too uneven for a site of its own. The lineage is the navigation spine of `sippurim` and a view in `maamarim` |
+| Yechidus | 303 / 76 h | A section of `kol-rabbeinu` |
+| More single-speaker sites (R' Y.Y. Jacobson 437 / 345 h, R' Ch. Sh. Deutsch 1,555 / 967 h, R' Z. Gopin 927 / 732 h) | deep enough | Each is a one-config add with the `speaker` modules once `reb-yoel` proves the pattern. Owner's call which teachers want a site (open question) |
+
+## The root index (`/`)
+
+The index is itself a small themed page, neutral on purpose so that the mini-sites carry the colour.
+
+- **Hero strip: "Today".** The Hebrew date, the parsha of the week and the nearest occasion, each a deep link: today's Tanya in `yomi`, this week's page in `parsha`, the coming date in `moadim`, and "on this day" in `kol-rabbeinu`. Computed in the Worker from the request's time zone (see Routing).
+- **Groups.** Mini-sites are grouped by *why you came*, not by data type:
+
+  | Group | Mini-sites |
+  |---|---|
+  | Every day (לימוד יומי) | `yomi`, `rambam` |
+  | By the calendar (לפי הזמן) | `parsha`, `moadim` |
+  | A sefer, start to finish (ספרים) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` |
+  | Voices (קולות) | `kol-rabbeinu`, `reb-yoel`, `gurari`, `baras` |
+  | Around the table (התוועדות) | `farbrengen`, `sippurim`, `niggunim` |
+  | Start here / a theme (English, נושאים) | `english`, `geula` |
+
+- **Cards.** Each mini-site is a card drawn *in its own theme*: the card sets that site's `wa-theme-*`/brand classes and loads a 1 KB "card token" subset of its theme (brand colour, surface, heading font), so the index previews the place you are about to enter. A card shows the Hebrew and English name, one sentence, and one live number from the build (`5,242 שיעורים · 3,102 שעות`).
+- **Language.** Hebrew-first, RTL, with an English toggle (`/?lang=en` remembered in `localStorage`). Each card says which interface languages its site has.
+- **No search here.** Search over the whole archive belongs to the exploration site; the index links to it.
+
+## One codebase: modules, site configs, themes
+
+### Page modules
+
+A mini-site is a list of routes; each route names a *module* and its parameters. The framework ships these modules:
+
+| Module | What it renders | Used by |
+|---|---|---|
+| `home` | hero, "continue listening", featured shelves | all |
+| `toc` | a work's sections as a table of contents (chapters, parshiyos, books) with counts | tanya, rambam, likkutei-torah, hemshechim |
+| `section` | one section: recordings grouped by speaker, then series, in part order | tanya, rambam, likkutei-torah, hemshechim |
+| `shelf` | a filtered, sortable recording list with facet chips | all |
+| `people` | speakers or persons as a grid with counts | tanya, sippurim, farbrengen, english |
+| `course` | one series as an ordered course with progress | series, reb-yoel, gurari, baras, hemshechim |
+| `today` | resolves the Hebrew date or the week's parsha to content | yomi, parsha, moadim, kol-rabbeinu |
+| `calendar` | month grid / year wheel of dates with counts | moadim, yomi, kol-rabbeinu, farbrengen |
+| `timeline` | years on one axis, events on it | kol-rabbeinu, farbrengen, maamarim |
+| `piece` | one maamar: the source recording, then every class on it, side by side | maamarim, likkutei-torah, hemshechim |
+| `queue` | shuffle / play-through list for short items | niggunim, sippurim |
+| `prose` | a Markdown page from the site's `content/` | all (about, how to use) |
+
+Shared chrome around every module: header with the site name and a "כל האתרים" link back to `/`, the persistent player, the footer with source credits.
+
+### The player
+
+One custom element, `<ms-player>`, is a shell over the shared player core in `@tlt/ui` (the same core as the archive's `<tlt-player>`: position store, speed, Media Session, fallback through `alts`), with Web Awesome controls. It is docked at the bottom and survives navigation inside a mini-site: links inside a site swap `<main>` by fetch (with the View Transitions API where available) instead of reloading. It keeps speed, position per recording and a "heard" set in `localStorage`, namespaced per site; there are no accounts. If the primary source fails it tries the row's `alts`. A row whose `play` is null gets a link to the source site instead of a play button.
+
+### Site config
+
+Everything that makes a mini-site lives in one folder:
+
+```
+sites/minisites/sites/<slug>/
+  site.json      identity, selection, routes, labels, index card
+  theme.css      Web Awesome class choice is in site.json; this file holds the token overrides
+  content/*.md   about page and any hand-written copy (he + en)
+  modules/       optional: a module only this site uses
+```
+
+`site.json` in outline:
+
+```json
+{
+  "slug": "tanya",
+  "name": {"he": "תניא", "en": "Tanya"},
+  "tagline": {"he": "...", "en": "..."},
+  "group": "sefarim",
+  "ui_langs": ["he", "en"], "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "blue", "scheme": "light"},
+  "fonts": ["frank-ruhl-libre", "heebo"],
+  "select": {"all": [{"has": ["work", "work:tanya"]}], "extra_sources": ["gurari", "baras"]},
+  "routes": [
+    {"path": "/", "module": "home", "params": {...}},
+    {"path": "/likkutei-amarim/", "module": "toc", "params": {"work": "work:tanya/likkutei_amarim"}},
+    {"path": "/likkutei-amarim/:n/", "module": "section", "params": {...}}
+  ]
+}
+```
+
+`select` is the filter notation above as JSON (`all`, `any`, `not`, `has`, `eq`, `in`, `occasion`, `speaker`). The build resolves it once into the site's recording set; routes then narrow it.
+
+### Theming with Web Awesome
+
+**Decision: use Web Awesome for all mini-sites: one shared base, a stock theme per site, and a token-override file per site.** The owner's point decides it: Web Awesome themes are built from `--wa-*` design tokens, so one component set can look like eighteen different places. The alternative (hand-rolled CSS per site) would give no more identity and would cost every builder a player, drawers, tabs and dialogs of their own.
+
+What was checked on webawesome.com on 2026-12-10 **[V]**:
+
+- Current version **3.16.0**.
+- Stock themes: **Default, Awesome, Shoelace** (free) and **Active, Brutalist, Glossy, Matter, Mellow, Playful, Premium, Tailspin** (Pro).
+- A theme is one stylesheet (`styles/themes/<name>.css`) plus classes on `<html>`: `wa-theme-<name>`, a palette class (`wa-palette-default`, `-bright`, `-shoelace`) and a brand class (`wa-brand-blue` …).
+- Colour scheme classes: `wa-light`, `wa-dark`, `wa-invert`. Overrides are scoped with `:where(:root), .wa-light, .wa-dark, .wa-invert` (both schemes) or the light-only / dark-only subsets.
+- Tokens: `--wa-font-family-body|heading|longform|code`, `--wa-font-size-scale`, `--wa-font-weight-*`, `--wa-line-height-*`, `--wa-border-radius-scale`, `--wa-space-scale`, `--wa-shadow-s|m`, palette tints `--wa-color-<hue>-<95…05>`, variant tints `--wa-color-brand-<95…05>` (also `neutral`, `success`, `warning`, `danger`), semantic `--wa-color-<variant>-<fill|border|on>-<quiet|normal|loud>`, surfaces `--wa-color-surface-default|raised|lowered|border`, text `--wa-color-text-normal|quiet|link`.
+- Component internals are styled with `::part()` and `:state()`.
+- **[V]** `wa-brand-<hue>` exists for all ten palette hues (red, orange, yellow, green, cyan, blue, indigo, purple, pink, gray), as do `wa-neutral-<hue>` and the other role classes (stack.md, from the unpacked package). Every site also overrides the brand scale from its own key colour, so the class is only the starting point.
+- **[G]** `::part()` names in the specs (`base`, `play`) are illustrative; builders take the real names from the package's `dist/custom-elements.json` (**[V]** button has `base`, `label`, `start`, `end`; card has `header`, `body`, `footer`, so `wa-card::part(base)` in the specs becomes a rule on the host or on `body`), and `<ms-player>` defines its own.
+
+How the mini-sites use it:
+
+1. **One base.** Web Awesome is installed from npm (`@awesome.me/webawesome`, pinned to 3.16.0) and bundled once; only the components the framework uses are imported (button, card, tab-group, details, drawer, dialog, select, input, badge, tag, breadcrumb, progress-bar, slider, tooltip, icon, callout, skeleton, divider, dropdown, tree). **[V]** Twenty components bundle to about 91 KB gzip ([stack.md](stack.md#web-awesome)). Nothing is loaded from a CDN at run time: the Awesome theme's remote font `@import` is stripped and icons come from the local icon library, both as stack.md specifies. Each page also gets the theme's native styles, so lists and tables are styled before the bundle arrives.
+2. **A stock theme per site.** Every spec names a **free** stock theme as the baseline, so the collection builds without a Pro licence, and a **Pro alternative** where one fits the site better. If the owner has Pro, switching is one line in `site.json`; the token overrides stay as they are **[E]**.
+3. **A token-override file per site** (`theme.css`), written in the spec so the builder can paste it. It sets, in this order: fonts (Hebrew first in each stack), `--wa-font-size-scale`, `--wa-border-radius-scale`, `--wa-space-scale`, the brand scale, surfaces and text colours, then `::part()` tweaks and the site's own `--ms-*` tokens (hero pattern, accent, player colours).
+4. **Brand scale.** Each spec gives one *brand key* colour. A shared build script (`build/brand-scale.mjs`) expands it in OKLCH to the eleven tints `--wa-color-brand-95 … -05` and writes them into the built theme, checking 4.5:1 contrast for `--wa-color-brand-on-*` pairs. Surfaces and text colours are given outright in each spec.
+5. **Dark mode.** A site declares its default scheme; every site also ships the other scheme (the spec gives the dark or light surfaces where they are not obvious), toggled by a header button that swaps `wa-light`/`wa-dark` on `<html>`.
+6. **RTL.** Hebrew pages set `dir="rtl"` and `lang="he"`; English pages `dir="ltr"`. Layout uses logical properties only. **[V]** Web Awesome components support RTL and ship a Hebrew translation (stack.md); the framework package still checks each imported component in RTL.
+
+Theme assignments (details and the token files are in each spec):
+
+| Slug | Free baseline | Pro alternative | Default scheme | Brand key | Hebrew fonts (heading / body) | Feel |
+|---|---|---|---|---|---|---|
+| `tanya` | Default | Premium | light | `#1f3a5f` ink blue + gilt accent | Frank Ruhl Libre / Heebo | a sefer on the shtender |
+| `yomi` | Awesome | Active | light | `#0e9f6e` green | Rubik / Rubik | a daily app |
+| `rambam` | Shoelace | Matter | light | `#8c1c2c` crimson | David Libre / Assistant | a codex, fourteen colour-coded books |
+| `kol-rabbeinu` | Default | Brutalist | dark | `#d9902f` amber | Noto Serif Hebrew / IBM Plex Sans Hebrew | a tape archive |
+| `parsha` | Awesome | Mellow | light | `#2f6fdb` blue, one hue per chumash | Suez One / Assistant | a weekly magazine |
+| `moadim` | Default | Mellow | light | changes with the month | Bellefair / Heebo | the wheel of the year |
+| `maamarim` | Shoelace | Premium | light | `#7a2e2e` oxblood | Bona Nova / Noto Sans Hebrew | a reading room |
+| `hemshechim` | Default | Matter | light with a dark hero | `#0f5c6e` deep teal | Noto Serif Hebrew / Alef | a long expedition |
+| `likkutei-torah` | Shoelace | Premium | light | `#5a3a1e` sepia | Tinos / Heebo | an old printed page |
+| `reb-yoel` | Default | Brutalist | light | `#1c1c1c` black + one red | Secular One / Assistant | a yeshiva notice board |
+| `sippurim` | Awesome | Playful | light | `#c2571a` ember orange | Fredoka / Varela Round | by the fire |
+| `niggunim` | Awesome | Glossy | dark | `#b8860b` brass on plum | Karantina / Heebo | a record sleeve |
+| `farbrengen` | Default | Mellow | dark-warm | `#a8472a` copper | Miriam Libre / Alef | a table late at night |
+| `english` | Awesome | Tailspin | light | `#4f46e5` indigo | Fraunces + Frank Ruhl Libre / Source Sans 3 + Heebo | a friendly front door |
+| `series` | Shoelace | Tailspin | light | `#5b3fd1` violet | IBM Plex Sans Hebrew / same | a course catalogue |
+| `gurari` | Default | Premium | light | `#2d5a3d` blackboard green | Frank Ruhl Libre / Assistant | a classroom |
+| `baras` | Awesome | Brutalist | light | `#e85d04` orange | Rubik / Rubik + Space Mono | a dictaphone |
+| `geula` | Default | Glossy | light | `#1e88c8` sky to `#f2b134` gold | Bellefair / Assistant | dawn |
+
+**Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The eighteen sites use eighteen Hebrew-capable families between them, several shared; a site loads only its own two or three files.
+
+## Routing inside one Worker
+
+- **Static first.** Every page is pre-rendered at build time into `dist/<slug>/…/index.html` and served by Workers Static Assets. The Worker script runs only for the dynamic cases below.
+- **Paths.** `/` index; `/<slug>/…` a mini-site; `/_shared/…` framework JS, Web Awesome bundle, fonts, icons (hashed, immutable); `/<slug>/_/…` that site's built theme CSS, card tokens and data JSON. The Wrangler form is in [stack.md](stack.md#wrangler) (`minisites/wrangler.jsonc`, assets in `dist/mini/`, placeholder host `collections.shiurim.torahlearningtools.com`).
+- **Dynamic routes in the Worker** (all small):
+  - `/<slug>/today` and `/today` (the only paths in `run_worker_first`): take the civil date in the visitor's time zone (`request.cf.timezone`, rolling to the next day at 18:00 local as an approximation of sunset **[E]**), look it up in `calendar/luach.json` through the `ASSETS` binding, and redirect to the static page the site's `today` rule names: the day in `yomi` and `kol-rabbeinu`, the week's parsha in `parsha`, the nearest coming occasion in `moadim` and `farbrengen`. No Hebrew date is computed at run time, in the Worker or the browser.
+  - Unknown `/<slug>/…`: that site's themed 404; unknown slug: the index 404 (`not_found_handling: "none"` sends misses to the script).
+  - `/<slug>` → `/<slug>/` is done by the asset handler (`force-trailing-slash`), not the script.
+- **`/sites.json`** is a static file the build writes (`dist/mini/sites.json`): per site `slug`, `name.he|en`, `tagline.he|en` (at most 90 characters), `group`, `recordings`, `hours`, `card` (the card's token subset), `featured` (a rank or null) and `rotate`. The index and the landing page's build both read it.
+- **Calendar data is shared.** `calendar/luach.json` gives, per civil date, the `cal` sid and the parsha for both schedules. The mini-site build adds what it alone needs to its own copy: whether the Hebrew year is a leap year (for the two daily-Tanya cycles) and each date's nearest coming occasion.
+- **Page budget.** Mini-sites do not own a page per recording. A recording is a row in a list, playable in place, with a stable anchor (`#r<id>`) and a "full details" link to the archive's page for it, `<archive host>/r/<id>`. Estimated static pages across the eighteen sites: about 9,000 **[E]** (the largest are `rambam` at ~1,100, `kol-rabbeinu` at ~1,400 and `maamarim` at ~1,300). **[V]** The limit is 20,000 files per Worker version on Workers Free and 100,000 on Paid (stack.md), so the collection fits either plan; the build fails if it passes 15,000.
+
+## Shared and per-site assets
+
+| Shared (`/_shared/`, built once) | Per site (`/<slug>/_/`) |
+|---|---|
+| Framework JS: router/`<main>` swap, `<ms-player>`, progress store, filter chips | `theme.css` (stock theme classes + token overrides, brand scale expanded) |
+| Web Awesome bundle (components + the three free theme stylesheets, or the Pro ones if licensed) | `card.css` (the ~1 KB token subset the index uses) |
+| Fonts (`woff2` subsets), the local icon library | `data/*.json` shards the site's client code reads (recordings in the selection, facets) |
+| The collection's copy of `calendar/luach.json`, i18n strings for chrome (he, en) | `content/` rendered pages, the site's hero art (SVG, drawn from tokens) |
+
+Hero art is SVG that reads the site's tokens, so a theme change recolours it. No photographs of people are used anywhere: none are in the data, and a spec that wants a portrait says so as an owner question.
+
+## Data needs
+
+The mini-site build reads only `dist/data/v1/`, the output of the shared data layer, and writes its own per-site selections. [data-layer.md](data-layer.md#mini-site-contract) maps each need to a file; the specs' "Data needs" sections refer to these numbers.
+
+| # | Need | Where the data layer puts it |
+|---|---|---|
+| 1 | Recordings with all facets, plus a play source, fallbacks, order within a class, and the HM category path | `recordings/detail/*` (`play`, `alts`, `units[].ord`, `hm_paths`), `recordings/index.json`; canonical = the `c` column is empty |
+| 2 | Speakers with canonical counts and hours | `speakers.json` (gurari is speaker 73; Rabbi Baras is `9001`) |
+| 3 | Subjects with labels in both languages, parents and sibling order | `subjects.json` (`ord`) |
+| 4 | Series with ordered members | `series.json` (628 series + the teacher folders) |
+| 5 | Pieces: label, owner, year, canonical recordings, speakers | `pieces.json` |
+| 6 | Duplicate clusters | `alts` on each row; `clusters.json` |
+| 7 | gurari and baras as ordinary rows (`src` `gurari` / `baras`, ids `g-…` / `b-…`), with facets from `u_*`, `play` from `public_url`; a gurari file with a tier-A HM crosswalk joins the HM row's cluster and the R2 copy becomes the play source | `recordings/*` |
+| 8 | Hebrew date and weekly parsha per civil date; counts per date | `calendar/luach.json` (built with `@hebcal/core`, three years ahead), `calendar/counts.json` |
+| 9 | Per-site selections | the mini-site build itself, from `site.json` `select` |
+
+What the mini-site build still derives on its own, because it is specific to one or two sites: farbrengen **events** (`kol-rabbeinu`, `farbrengen`), niggun **albums** and the daily Tanya's regular/leap **cycle** (all three from `hm_paths` and `sources/hm-categories.json`), the ordered maamar lists of `hemshechim` and `likkutei-torah`, and the catalogue fields of gurari and baras that are not facets (`collection`, `track`, `part_ref`, `recorded_date`, sync `warnings`). **[G]** The last group is not in the data layer's model as described; either its detail rows carry the teacher-catalog columns, or the mini-site build may read `../gurari/data` and `../baras/data` for those two sites only. This is a question for the data-layer owner.
+
+Three facts from the data layer that shape every mini-site:
+
+- **Audio policy.** A row is playable only when its `play` is not null. The committed default in `config/audio-policy.json` is `link` for HM and otzer until the owner has permission, which leaves **only the 868 gurari and baras recordings playable** **[V]**; every other row shows a "listen at the source" link. Sixteen of the eighteen mini-sites are players in name only until that is settled. All modules must render both states, and the specs' playback acceptance checks run on a build with the policy set to `play` (or on R2 rows).
+- **Speaker-less rows.** 2,446 raw rows have no `speaker_id` (mostly niggunim and קול רבינו stories). Modules must render without a speaker.
+- **Titles are Hebrew/Yiddish.** English interface pages keep Hebrew titles and translate only chrome and subject labels (`label_en`), which many section and piece subjects lack. No spec promises English titles.
+
+## Adding a mini-site
+
+1. Copy `sites/_template/` to `sites/<slug>/`.
+2. Fill `site.json`: names, group, `select`, routes from the module table, the `wa` block.
+3. Write `theme.css` (the token overrides) and pick two fonts already in `/_shared/fonts/` or add one.
+4. Optional: `content/about.he.md`, `about.en.md`.
+5. `npm run build -- --site <slug>` prints the measured counts for the selection and every route's page count; the site appears on `/` through the registry.
+
+A new site needs code only when it needs a module that does not exist; that module starts in the site's own `modules/` folder and is promoted to the framework when a second site wants it. Examples that need config only: `derech-mitzvosecha` (`toc` + `section`), `rabbi-jacobson` and `rabbi-deutsch` (`home` + `course` + `shelf`, as in `reb-yoel`).
+
+## What the landing page should feature
+
+Four, chosen to show the range and to give a reason to come back:
+
+1. **`yomi`**: "today's shiur" is a reason to return every day, and it works for Hebrew, Yiddish and English listeners.
+2. **`tanya`**: the deepest single body in the archive (3,102 h) and the most recognisable.
+3. **`kol-rabbeinu`**: 2,363 h of the Rebbe's own voice by date; nothing else in the collection is like it.
+4. **`sippurim`**: the owner's first example, and the lowest barrier to entry.
+
+A fifth, rotating slot should follow the calendar: `moadim` in the weeks before a yom tov, `parsha` otherwise. `/sites.json` carries a `featured` flag and the rotation rule so that the landing page does not hard-code it.
+
+## Open questions for the owner
+
+Questions 1 and 3 are answered in [owner-decisions.md](owner-decisions.md) (no Pro licence; assume consent).
+
+1. **Web Awesome Pro.** Is there a Pro licence? The specs work on the three free themes; eight sites would look better on a Pro theme (table above).
+2. **Playback rights** for HM and otzer audio (stack.md, owner decision 1). Until the audio policy says `play`, only `gurari` and `baras` are real players; the other sixteen sites list recordings and link to the source.
+3. **Naming the teachers.** gurari is unified speaker 73 (ר' משה אליהו גורארי' **[V]**, `gurari/sync.json`); Rabbi Baras has no entry in unified. The sites need the names and titles they want shown, a short text about each, and their consent to a site in their name. The same for any further single-speaker site.
+4. **Which further speakers** should get a site (R' Y.Y. Jacobson, R' Ch. Sh. Deutsch, R' Z. Gopin are the deepest).
+5. **Israel or diaspora parsha schedule** as the default in `parsha` (the spec defaults to the visitor's time zone).
+6. **The subdomain name** for the mini-sites Worker (`mini.` is stack.md's placeholder), and the interface default: these specs are Hebrew-first except `english` and `baras`, while stack.md proposes English-first for the three main sites.
+7. **Portraits and artwork.** None exist in the data. The specs use typographic and SVG heroes; real images need a source and permission.

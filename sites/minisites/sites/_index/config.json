@@ -1,0 +1,205 @@
+{
+ "_comment": "The collection's root index (package MF2). Groups follow docs/concept-minisites.md 'The root index'. A site's card appears in the group named by its own site.json `group`; `order` only sorts within a group (unlisted slugs go last, by name). Copy is chrome, written here in both languages.",
+ "title": {
+  "en": "Collections",
+  "he": "אוספים"
+ },
+ "kicker": {
+  "en": "Chassidus shiurim · the collections",
+  "he": "שיעורי חסידות · האוספים"
+ },
+ "headline": {
+  "en": "Eighteen ways into the archive",
+  "he": "שמונה עשר פתחים לארכיון"
+ },
+ "lede": {
+  "en": "Each collection is a small site built around one reason to listen: today's learning, a sefer from start to finish, the Rebbe's own voice, a story at bedtime. Each has its own look. Pick a door.",
+  "he": "כל אוסף הוא אתר קטן שנבנה סביב סיבה אחת להאזין: הלימוד של היום, ספר מתחילתו ועד סופו, קול הרבי, סיפור לפני השינה. לכל אחד מראה משלו. בחרו פתח."
+ },
+ "groups": [
+  {
+   "key": "daily",
+   "name": {
+    "en": "Every day",
+    "he": "לימוד יומי"
+   },
+   "blurb": {
+    "en": "The day's portion, ready when you are.",
+    "he": "השיעור של היום, מוכן כשאתם מוכנים."
+   },
+   "order": [
+    "yomi",
+    "rambam"
+   ]
+  },
+  {
+   "key": "calendar",
+   "name": {
+    "en": "By the calendar",
+    "he": "לפי הזמן"
+   },
+   "blurb": {
+    "en": "The week's parsha and the dates of the year.",
+    "he": "פרשת השבוע ומועדי השנה."
+   },
+   "order": [
+    "parsha",
+    "moadim"
+   ]
+  },
+  {
+   "key": "sefarim",
+   "name": {
+    "en": "A sefer, start to finish",
+    "he": "ספרים"
+   },
+   "blurb": {
+    "en": "Chapter by chapter, maamar by maamar, course by course.",
+    "he": "פרק אחר פרק, מאמר אחר מאמר, קורס אחר קורס."
+   },
+   "order": [
+    "tanya",
+    "likkutei-torah",
+    "hemshechim",
+    "maamarim",
+    "series"
+   ]
+  },
+  {
+   "key": "voices",
+   "name": {
+    "en": "Voices",
+    "he": "קולות"
+   },
+   "blurb": {
+    "en": "The Rebbe, and three teachers, each in full.",
+    "he": "הרבי, ושלושה מגידי שיעור, כל אחד במלואו."
+   },
+   "order": [
+    "kol-rabbeinu",
+    "reb-yoel",
+    "gurari",
+    "baras"
+   ]
+  },
+  {
+   "key": "table",
+   "name": {
+    "en": "Around the table",
+    "he": "התוועדות"
+   },
+   "blurb": {
+    "en": "Farbrengens, stories and niggunim.",
+    "he": "התוועדויות, סיפורים וניגונים."
+   },
+   "order": [
+    "farbrengen",
+    "sippurim",
+    "niggunim"
+   ]
+  },
+  {
+   "key": "start",
+   "name": {
+    "en": "Start here, or follow a theme",
+    "he": "להתחיל כאן, או לפי נושא"
+   },
+   "blurb": {
+    "en": "A front door in English, and one theme followed through.",
+    "he": "דלת כניסה באנגלית, ונושא אחד לכל עומקו."
+   },
+   "order": [
+    "english",
+    "geula"
+   ]
+  }
+ ],
+ "today": {
+  "yomi": "yomi",
+  "parsha": "parsha",
+  "occasion": "moadim",
+  "on_this_day": "kol-rabbeinu"
+ },
+ "rotate": {
+  "_comment": "The calendar slot (docs/concept-landing.md): the `before_yom_tov` site from `window_days` before a yom tov through its last day, the `otherwise` site on every other day. Yom tov days come from @hebcal/core (diaspora): the CHAG days of the `hebcal` holidays (Chanukah, Purim and Lag BaOmer, which are not CHAG, by their days), plus the Chassidic dates, which hebcal does not list.",
+  "window_days": 14,
+  "hebcal": [
+   {
+    "name": "Rosh Hashana",
+    "en": "Rosh Hashanah",
+    "he": "ראש השנה"
+   },
+   {
+    "name": "Yom Kippur",
+    "en": "Yom Kippur",
+    "he": "יום כיפור"
+   },
+   {
+    "name": "Sukkot",
+    "en": "Sukkos",
+    "he": "סוכות"
+   },
+   {
+    "name": "Shmini Atzeret",
+    "en": "Shemini Atzeres and Simchas Torah",
+    "he": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "name": "Simchat Torah",
+    "en": "Shemini Atzeres and Simchas Torah",
+    "he": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "name": "Chanukah",
+    "en": "Chanukah",
+    "he": "חנוכה"
+   },
+   {
+    "name": "Purim",
+    "en": "Purim",
+    "he": "פורים"
+   },
+   {
+    "name": "Pesach",
+    "en": "Pesach",
+    "he": "פסח"
+   },
+   {
+    "name": "Lag BaOmer",
+    "en": "Lag BaOmer",
+    "he": "ל״ג בעומר"
+   },
+   {
+    "name": "Shavuot",
+    "en": "Shavuos",
+    "he": "שבועות"
+   }
+  ],
+  "chassidic": [
+   {
+    "month": "Kislev",
+    "day": 19,
+    "en": "Yud-Tes Kislev",
+    "he": "י״ט כסלו"
+   },
+   {
+    "month": "Sh'vat",
+    "day": 10,
+    "en": "Yud Shvat",
+    "he": "י׳ שבט"
+   },
+   {
+    "month": "Tamuz",
+    "day": 12,
+    "en": "Yud-Beis Tammuz",
+    "he": "י״ב תמוז"
+   },
+   {
+    "month": "Elul",
+    "day": 18,
+    "en": "Chai Elul",
+    "he": "ח״י אלול"
+   }
+  ]
+ }
+}

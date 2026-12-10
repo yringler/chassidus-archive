@@ -1,0 +1,1960 @@
+{
+ "site": "maamarim",
+ "note": "Links leaving /maamarim/ (sibling mini-sites, the collection index, the archive), collected from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page and a Source link to its source page; those are counted under archive_rows and source_rows. The kol-rabbeinu links go to the farbrengen the Rebbe said the maamar at, /kol-rabbeinu/f/<yyyy>-<MM-DD>/ (one per year and delivered day of his farbrengen recordings), else to that date's /day/<MM-DD>/ page, and to /year/<yyyy>/.",
+ "archive_rows": 7727,
+ "source_rows": 7777,
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/maamarim/",
+    "/maamarim/404.html",
+    "/maamarim/about/"
+   ],
+   "pages": 1263
+  },
+  {
+   "href": "/_shared/fonts/bona-nova-hebrew-400-normal.woff2",
+   "from": [
+    "/maamarim/",
+    "/maamarim/404.html",
+    "/maamarim/about/"
+   ],
+   "pages": 1263
+  },
+  {
+   "href": "/kol-rabbeinu/",
+   "from": [
+    "/maamarim/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/01-01/",
+   "from": [
+    "/maamarim/m/e53c78b6e8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/01-15/",
+   "from": [
+    "/maamarim/m/9f4c547f26/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/01-27/",
+   "from": [
+    "/maamarim/m/ecb75a96d6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/02-06/",
+   "from": [
+    "/maamarim/m/0ca3fb4fb5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/02-10/",
+   "from": [
+    "/maamarim/m/b0647ad735/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/02-25/",
+   "from": [
+    "/maamarim/m/353490adf6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/03-10/",
+   "from": [
+    "/maamarim/m/2f907a1a26/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/03-19/",
+   "from": [
+    "/maamarim/m/8b4b79a4c8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/03-20/",
+   "from": [
+    "/maamarim/m/a6a490d513/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/03-23/",
+   "from": [
+    "/maamarim/m/ba29587f64/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/03-25/",
+   "from": [
+    "/maamarim/m/0c097d1ae2/",
+    "/maamarim/m/2be2d81cd2/",
+    "/maamarim/m/826c9bb617/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/day/04-28/",
+   "from": [
+    "/maamarim/m/d4d4689612/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/05-01/",
+   "from": [
+    "/maamarim/m/f7d868c586/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/05-10/",
+   "from": [
+    "/maamarim/m/75580b54a1/",
+    "/maamarim/m/a29111528c/",
+    "/maamarim/m/a6256f1cf2/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/day/05-13/",
+   "from": [
+    "/maamarim/m/5f895da707/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/05-27/",
+   "from": [
+    "/maamarim/m/4db01d6218/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/06-11/",
+   "from": [
+    "/maamarim/m/10e376975b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/06-18/",
+   "from": [
+    "/maamarim/m/77d978b9d9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/06-25/",
+   "from": [
+    "/maamarim/m/86002823e8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/06-28/",
+   "from": [
+    "/maamarim/m/44a6147b7f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/07-13/",
+   "from": [
+    "/maamarim/m/046b9da4f9/",
+    "/maamarim/m/fa1e35e2a4/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/day/07-15/",
+   "from": [
+    "/maamarim/m/f2289b050b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/07-24/",
+   "from": [
+    "/maamarim/m/110cd83c68/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/07-29/",
+   "from": [
+    "/maamarim/m/7b902a1d3c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/08-01/",
+   "from": [
+    "/maamarim/m/a5e369c5a2/",
+    "/maamarim/m/b39d7e97e9/",
+    "/maamarim/m/df4a41e1a7/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/day/08-13/",
+   "from": [
+    "/maamarim/m/f24c83f7fe/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/08-18/",
+   "from": [
+    "/maamarim/m/433eb08827/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/08-23/",
+   "from": [
+    "/maamarim/m/2bef0d5659/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/08-29/",
+   "from": [
+    "/maamarim/m/e3544bde59/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/09-03/",
+   "from": [
+    "/maamarim/m/56448c7416/",
+    "/maamarim/m/6a9960364a/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/day/09-05/",
+   "from": [
+    "/maamarim/m/57eee07b79/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/09-06/",
+   "from": [
+    "/maamarim/m/263bf2fc0c/",
+    "/maamarim/m/6ce12d301b/",
+    "/maamarim/m/793351df93/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/day/09-12/",
+   "from": [
+    "/maamarim/m/0872aaf421/",
+    "/maamarim/m/555a2c95f0/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/day/09-26/",
+   "from": [
+    "/maamarim/m/2469549162/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/09-28/",
+   "from": [
+    "/maamarim/m/574d0010af/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/10-03/",
+   "from": [
+    "/maamarim/m/07afea3b64/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/10-12/",
+   "from": [
+    "/maamarim/m/5f26c1a4c2/",
+    "/maamarim/m/987c28f9bb/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/day/10-15/",
+   "from": [
+    "/maamarim/m/26fed45134/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/10-17/",
+   "from": [
+    "/maamarim/m/e32ce25376/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/10-29/",
+   "from": [
+    "/maamarim/m/7fec8d11d7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/11-01/",
+   "from": [
+    "/maamarim/m/b6c493369e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/11-23/",
+   "from": [
+    "/maamarim/m/bd5f426fb2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/11-25/",
+   "from": [
+    "/maamarim/m/8f561018db/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/12-28/",
+   "from": [
+    "/maamarim/m/ab3c82330a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/12-29/",
+   "from": [
+    "/maamarim/m/6c4af990ac/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/day/13-14/",
+   "from": [
+    "/maamarim/m/58c1200758/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5711-05-10/",
+   "from": [
+    "/maamarim/m/5228a71289/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5711-10-12/",
+   "from": [
+    "/maamarim/m/dce3d451a9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5714-05-10/",
+   "from": [
+    "/maamarim/m/bd85eb50a5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5714-10-12/",
+   "from": [
+    "/maamarim/m/4f79886493/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5715-05-10/",
+   "from": [
+    "/maamarim/m/8db6721411/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5715-06-14/",
+   "from": [
+    "/maamarim/m/f794065543/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5716-03-19/",
+   "from": [
+    "/maamarim/m/c5bf4402b7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5716-10-12/",
+   "from": [
+    "/maamarim/m/1e0df60957/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5716-10-16/",
+   "from": [
+    "/maamarim/m/5bbec951e9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5717-05-10/",
+   "from": [
+    "/maamarim/m/1899749818/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5717-10-15/",
+   "from": [
+    "/maamarim/m/6a8f7c6b46/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5718-06-14/",
+   "from": [
+    "/maamarim/m/f0662eeab5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5718-10-12/",
+   "from": [
+    "/maamarim/m/2ce9862694/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5719-03-19/",
+   "from": [
+    "/maamarim/m/f2521312e7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5719-05-10/",
+   "from": [
+    "/maamarim/m/ca3fc70309/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5719-10-13/",
+   "from": [
+    "/maamarim/m/332fc470d8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5720-03-19/",
+   "from": [
+    "/maamarim/m/f120c1c3de/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5720-05-10/",
+   "from": [
+    "/maamarim/m/97145195ad/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5720-06-14/",
+   "from": [
+    "/maamarim/m/e7d18e29a0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5720-10-12/",
+   "from": [
+    "/maamarim/m/dd19ddc207/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5721-02-05/",
+   "from": [
+    "/maamarim/m/9e5a77b0d5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5721-03-19/",
+   "from": [
+    "/maamarim/m/b22b5d63c4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5721-05-10/",
+   "from": [
+    "/maamarim/m/ac6519d205/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5721-06-14/",
+   "from": [
+    "/maamarim/m/c9f2c6e5d3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5721-10-12/",
+   "from": [
+    "/maamarim/m/b09613cbef/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5722-03-19/",
+   "from": [
+    "/maamarim/m/7bba4d1021/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5722-05-10/",
+   "from": [
+    "/maamarim/m/d891a75a70/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5722-06-14/",
+   "from": [
+    "/maamarim/m/fc606fac18/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5722-07-11/",
+   "from": [
+    "/maamarim/m/ca5941f99a/",
+    "/maamarim/m/f18fedb23a/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/f/5722-10-13/",
+   "from": [
+    "/maamarim/m/621b4b76a7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5723-03-19/",
+   "from": [
+    "/maamarim/m/cbf0f98a53/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5723-05-10/",
+   "from": [
+    "/maamarim/m/40e0bf32fd/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5723-06-14/",
+   "from": [
+    "/maamarim/m/111304f453/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5723-10-12/",
+   "from": [
+    "/maamarim/m/4d3727b7c2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5724-03-19/",
+   "from": [
+    "/maamarim/m/d68619ab37/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5724-05-10/",
+   "from": [
+    "/maamarim/m/330d59b9df/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5724-10-12/",
+   "from": [
+    "/maamarim/m/78d863ad7e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5725-05-10/",
+   "from": [
+    "/maamarim/m/2b5c782b2e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5725-06-14/",
+   "from": [
+    "/maamarim/m/014abd498b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5725-10-12/",
+   "from": [
+    "/maamarim/m/4f7a40988f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5726-03-19/",
+   "from": [
+    "/maamarim/m/bcc6cc00a4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5726-05-10/",
+   "from": [
+    "/maamarim/m/274a65f1c6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5726-10-12/",
+   "from": [
+    "/maamarim/m/3574f1007e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5727-03-19/",
+   "from": [
+    "/maamarim/m/75aa059906/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5727-05-10/",
+   "from": [
+    "/maamarim/m/eef8a0ad8b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5727-10-12/",
+   "from": [
+    "/maamarim/m/b6dd92ce95/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5728-03-19/",
+   "from": [
+    "/maamarim/m/59d7f0d2d2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5728-05-10/",
+   "from": [
+    "/maamarim/m/3766abb988/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5728-10-12/",
+   "from": [
+    "/maamarim/m/44ce96ba30/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5729-03-19/",
+   "from": [
+    "/maamarim/m/7b13ebca90/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5729-05-10/",
+   "from": [
+    "/maamarim/m/4d63d12ca2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5729-06-14/",
+   "from": [
+    "/maamarim/m/919af9c6da/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5729-10-13/",
+   "from": [
+    "/maamarim/m/64eadebaae/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5730-03-19/",
+   "from": [
+    "/maamarim/m/f1b5e66268/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5730-05-09/",
+   "from": [
+    "/maamarim/m/76a3dfd078/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5730-05-20/",
+   "from": [
+    "/maamarim/m/e8b0036c4f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5730-06-14/",
+   "from": [
+    "/maamarim/m/4e39cde1b0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5730-08-18/",
+   "from": [
+    "/maamarim/m/7aa706873b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5731-01-06/",
+   "from": [
+    "/maamarim/m/890dfb1180/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5731-06-14/",
+   "from": [
+    "/maamarim/m/22482cf78f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5731-07-11/",
+   "from": [
+    "/maamarim/m/e7182210e6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5731-10-12/",
+   "from": [
+    "/maamarim/m/ec31bb695c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5731-12-18/",
+   "from": [
+    "/maamarim/m/cc8e11a0f4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5732-03-19/",
+   "from": [
+    "/maamarim/m/3badeea04a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5732-04-24/",
+   "from": [
+    "/maamarim/m/73c9502273/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5732-05-10/",
+   "from": [
+    "/maamarim/m/c1d43ef987/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5732-07-11/",
+   "from": [
+    "/maamarim/m/db25be60ff/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5732-09-05/",
+   "from": [
+    "/maamarim/m/aba1f615d2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5732-12-18/",
+   "from": [
+    "/maamarim/m/1bafc671b8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5732-12-29/",
+   "from": [
+    "/maamarim/m/8dc552fa8d/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5733-01-13/",
+   "from": [
+    "/maamarim/m/ddad08ab2b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5733-03-19/",
+   "from": [
+    "/maamarim/m/a660bdee19/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5733-05-10/",
+   "from": [
+    "/maamarim/m/4836a07adf/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5733-06-14/",
+   "from": [
+    "/maamarim/m/96f8ac3173/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5733-07-11/",
+   "from": [
+    "/maamarim/m/20704810d5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5733-10-12/",
+   "from": [
+    "/maamarim/m/f1a33e8ee5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5733-12-29/",
+   "from": [
+    "/maamarim/m/162e7ecd96/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-01-13/",
+   "from": [
+    "/maamarim/m/9339aa69dd/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-05-10/",
+   "from": [
+    "/maamarim/m/09a2e818d0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-05-15/",
+   "from": [
+    "/maamarim/m/4fce974553/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-07-11/",
+   "from": [
+    "/maamarim/m/954f3caf57/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-09-15/",
+   "from": [
+    "/maamarim/m/bb36a9e024/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-10-12/",
+   "from": [
+    "/maamarim/m/114ad738ae/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-10-29/",
+   "from": [
+    "/maamarim/m/ad035a6118/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-12-18/",
+   "from": [
+    "/maamarim/m/6eedb2ed03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5734-12-25/",
+   "from": [
+    "/maamarim/m/d24d183523/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-01-13/",
+   "from": [
+    "/maamarim/m/97efcabdfa/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-02-20/",
+   "from": [
+    "/maamarim/m/1b55c0263e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-03-19/",
+   "from": [
+    "/maamarim/m/1d33e530e8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-05-10/",
+   "from": [
+    "/maamarim/m/e65653afb0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-07-11/",
+   "from": [
+    "/maamarim/m/eb6f269cb4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-08-18/",
+   "from": [
+    "/maamarim/m/e2d25d7331/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-10-13/",
+   "from": [
+    "/maamarim/m/d6d3966081/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-11-15/",
+   "from": [
+    "/maamarim/m/6c3227e614/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-12-18/",
+   "from": [
+    "/maamarim/m/af3cfe416b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5735-12-29/",
+   "from": [
+    "/maamarim/m/13f47c010d/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-01-13/",
+   "from": [
+    "/maamarim/m/d9c09ff006/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-03-19/",
+   "from": [
+    "/maamarim/m/ceb16ce3f1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-05-10/",
+   "from": [
+    "/maamarim/m/28042ada87/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-06-07/",
+   "from": [
+    "/maamarim/m/ee46117857/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-06-14/",
+   "from": [
+    "/maamarim/m/c7ef59b864/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-07-11/",
+   "from": [
+    "/maamarim/m/852090e524/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-08-02/",
+   "from": [
+    "/maamarim/m/54ce6cfb63/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-10-13/",
+   "from": [
+    "/maamarim/m/31d8a69a7a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-10-15/",
+   "from": [
+    "/maamarim/m/31d8a69a7a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-10-24/",
+   "from": [
+    "/maamarim/m/a573130d40/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-11-15/",
+   "from": [
+    "/maamarim/m/7fbfb79056/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-11-28/",
+   "from": [
+    "/maamarim/m/135a1d5d2c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5736-12-18/",
+   "from": [
+    "/maamarim/m/b3c1385096/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-01-06/",
+   "from": [
+    "/maamarim/m/25119e0ce5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-01-13/",
+   "from": [
+    "/maamarim/m/baf0824b74/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-02-04/",
+   "from": [
+    "/maamarim/m/4cc52c5454/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-03-10/",
+   "from": [
+    "/maamarim/m/8b4b79a4c8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-05-15/",
+   "from": [
+    "/maamarim/m/fb16835b07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-07-11/",
+   "from": [
+    "/maamarim/m/225c4194d3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-10-12/",
+   "from": [
+    "/maamarim/m/d7df4d22a8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-12-18/",
+   "from": [
+    "/maamarim/m/9d6b869361/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5737-12-29/",
+   "from": [
+    "/maamarim/m/1ed2a4ef8a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-01-13/",
+   "from": [
+    "/maamarim/m/4d9c10a801/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-03-19/",
+   "from": [
+    "/maamarim/m/4bf4f48dad/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-04-24/",
+   "from": [
+    "/maamarim/m/635db7dcd6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-05-10/",
+   "from": [
+    "/maamarim/m/0c6251a30c/",
+    "/maamarim/m/ae235e6352/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-05-15/",
+   "from": [
+    "/maamarim/m/0c6251a30c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-05-28/",
+   "from": [
+    "/maamarim/m/e80343d6e4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-06-14/",
+   "from": [
+    "/maamarim/m/5a10bef320/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-07-11/",
+   "from": [
+    "/maamarim/m/1c7e466c0e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-08-18/",
+   "from": [
+    "/maamarim/m/072215928f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-10-12/",
+   "from": [
+    "/maamarim/m/8f767a6e49/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-11-15/",
+   "from": [
+    "/maamarim/m/808f9a563a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-12-01/",
+   "from": [
+    "/maamarim/m/a267381c2c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-12-18/",
+   "from": [
+    "/maamarim/m/c661070899/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-01-06/",
+   "from": [
+    "/maamarim/m/2cc02e4614/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-03-10/",
+   "from": [
+    "/maamarim/m/f78c62474b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-03-14/",
+   "from": [
+    "/maamarim/m/c4462be210/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-03-19/",
+   "from": [
+    "/maamarim/m/01d2c13a7b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-04-24/",
+   "from": [
+    "/maamarim/m/43ffc1e600/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-05-10/",
+   "from": [
+    "/maamarim/m/a282a93cd1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-05-15/",
+   "from": [
+    "/maamarim/m/a282a93cd1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-06-14/",
+   "from": [
+    "/maamarim/m/edf84de9c3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-08-01/",
+   "from": [
+    "/maamarim/m/8139b2e864/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5739-12-18/",
+   "from": [
+    "/maamarim/m/099767ee8d/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5740-01-13/",
+   "from": [
+    "/maamarim/m/c23b96a476/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5740-03-10/",
+   "from": [
+    "/maamarim/m/a818436db1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5740-05-10/",
+   "from": [
+    "/maamarim/m/73a98fb37c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5740-06-14/",
+   "from": [
+    "/maamarim/m/698bb6a575/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5740-07-11/",
+   "from": [
+    "/maamarim/m/a5693d3bc0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5740-10-12/",
+   "from": [
+    "/maamarim/m/cf7e446d27/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5740-12-29/",
+   "from": [
+    "/maamarim/m/aea8e27abb/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5741-01-13/",
+   "from": [
+    "/maamarim/m/5a2db01827/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5741-02-20/",
+   "from": [
+    "/maamarim/m/bd052a7567/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5741-05-10/",
+   "from": [
+    "/maamarim/m/8038d14c31/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5741-07-04/",
+   "from": [
+    "/maamarim/m/66b8fe06a3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5741-07-11/",
+   "from": [
+    "/maamarim/m/279111c345/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5741-07-13/",
+   "from": [
+    "/maamarim/m/9f9f0f5e10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5741-10-12/",
+   "from": [
+    "/maamarim/m/e6ed16d945/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5741-12-29/",
+   "from": [
+    "/maamarim/m/5a52940222/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5742-01-13/",
+   "from": [
+    "/maamarim/m/6d1de032f0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5742-05-10/",
+   "from": [
+    "/maamarim/m/dd1e22d5e4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5742-06-14/",
+   "from": [
+    "/maamarim/m/56c5cf67f9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5742-07-11/",
+   "from": [
+    "/maamarim/m/78fafa5db0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5742-09-12/",
+   "from": [
+    "/maamarim/m/66b8e24284/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5742-10-13/",
+   "from": [
+    "/maamarim/m/3385adf5c8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5742-10-15/",
+   "from": [
+    "/maamarim/m/3385adf5c8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5742-12-29/",
+   "from": [
+    "/maamarim/m/8c4572f872/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5743-01-13/",
+   "from": [
+    "/maamarim/m/30656f13eb/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5743-05-10/",
+   "from": [
+    "/maamarim/m/07b242f92c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5743-06-14/",
+   "from": [
+    "/maamarim/m/68c0386278/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5743-07-11/",
+   "from": [
+    "/maamarim/m/d968924eb1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5743-10-12/",
+   "from": [
+    "/maamarim/m/370e035fd1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5744-03-19/",
+   "from": [
+    "/maamarim/m/1438dbc466/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5744-06-14/",
+   "from": [
+    "/maamarim/m/4f3da388ca/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5744-07-11/",
+   "from": [
+    "/maamarim/m/5d79b00f0c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5744-10-12/",
+   "from": [
+    "/maamarim/m/e0d1dce638/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5745-03-19/",
+   "from": [
+    "/maamarim/m/a06c5e43ce/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5745-05-15/",
+   "from": [
+    "/maamarim/m/b39a58e4da/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5745-06-14/",
+   "from": [
+    "/maamarim/m/137bacae8e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5745-07-11/",
+   "from": [
+    "/maamarim/m/4c3b4f07d8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5745-07-13/",
+   "from": [
+    "/maamarim/m/dbb4d0a3ed/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5745-09-04/",
+   "from": [
+    "/maamarim/m/60f7dbd98f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5745-10-12/",
+   "from": [
+    "/maamarim/m/a3bce96c6e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/year/5672/",
+   "from": [
+    "/maamarim/m/a6a490d513/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/year/5687/",
+   "from": [
+    "/maamarim/m/17aa63ed5c/",
+    "/maamarim/m/41d5dbaa09/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/year/5701/",
+   "from": [
+    "/maamarim/m/bac1923a6e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/year/5702/",
+   "from": [
+    "/maamarim/m/a6256f1cf2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/year/5711/",
+   "from": [
+    "/maamarim/m/5228a71289/",
+    "/maamarim/m/dce3d451a9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/year/5714/",
+   "from": [
+    "/maamarim/m/4f79886493/",
+    "/maamarim/m/bd85eb50a5/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/year/5715/",
+   "from": [
+    "/maamarim/m/8db6721411/",
+    "/maamarim/m/f794065543/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/year/5716/",
+   "from": [
+    "/maamarim/m/1e0df60957/",
+    "/maamarim/m/5bbec951e9/",
+    "/maamarim/m/c5bf4402b7/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/year/5717/",
+   "from": [
+    "/maamarim/m/1899749818/",
+    "/maamarim/m/6a8f7c6b46/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/year/5718/",
+   "from": [
+    "/maamarim/m/2ce9862694/",
+    "/maamarim/m/75580b54a1/",
+    "/maamarim/m/f0662eeab5/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/year/5719/",
+   "from": [
+    "/maamarim/m/332fc470d8/",
+    "/maamarim/m/ca3fc70309/",
+    "/maamarim/m/f2521312e7/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/year/5720/",
+   "from": [
+    "/maamarim/m/0bfeee7fcc/",
+    "/maamarim/m/97145195ad/",
+    "/maamarim/m/dd19ddc207/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/year/5721/",
+   "from": [
+    "/maamarim/m/9e5a77b0d5/",
+    "/maamarim/m/ac6519d205/",
+    "/maamarim/m/b09613cbef/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/year/5722/",
+   "from": [
+    "/maamarim/m/621b4b76a7/",
+    "/maamarim/m/7bba4d1021/",
+    "/maamarim/m/ca5941f99a/"
+   ],
+   "pages": 6
+  },
+  {
+   "href": "/kol-rabbeinu/year/5723/",
+   "from": [
+    "/maamarim/m/111304f453/",
+    "/maamarim/m/1f74bc5ecd/",
+    "/maamarim/m/40e0bf32fd/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/year/5724/",
+   "from": [
+    "/maamarim/m/330d59b9df/",
+    "/maamarim/m/78d863ad7e/",
+    "/maamarim/m/d68619ab37/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/year/5725/",
+   "from": [
+    "/maamarim/m/014abd498b/",
+    "/maamarim/m/2b5c782b2e/",
+    "/maamarim/m/4f7a40988f/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/year/5726/",
+   "from": [
+    "/maamarim/m/274a65f1c6/",
+    "/maamarim/m/3574f1007e/",
+    "/maamarim/m/bcc6cc00a4/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/year/5727/",
+   "from": [
+    "/maamarim/m/75aa059906/",
+    "/maamarim/m/b6dd92ce95/",
+    "/maamarim/m/eef8a0ad8b/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/year/5728/",
+   "from": [
+    "/maamarim/m/3766abb988/",
+    "/maamarim/m/44ce96ba30/",
+    "/maamarim/m/59d7f0d2d2/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/kol-rabbeinu/year/5729/",
+   "from": [
+    "/maamarim/m/4d63d12ca2/",
+    "/maamarim/m/64eadebaae/",
+    "/maamarim/m/7b13ebca90/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/year/5730/",
+   "from": [
+    "/maamarim/m/4e39cde1b0/",
+    "/maamarim/m/76a3dfd078/",
+    "/maamarim/m/7aa706873b/"
+   ],
+   "pages": 6
+  },
+  {
+   "href": "/kol-rabbeinu/year/5731/",
+   "from": [
+    "/maamarim/m/22482cf78f/",
+    "/maamarim/m/53ba93d04e/",
+    "/maamarim/m/890dfb1180/"
+   ],
+   "pages": 7
+  },
+  {
+   "href": "/kol-rabbeinu/year/5732/",
+   "from": [
+    "/maamarim/m/06072ef2cd/",
+    "/maamarim/m/1bafc671b8/",
+    "/maamarim/m/3badeea04a/"
+   ],
+   "pages": 10
+  },
+  {
+   "href": "/kol-rabbeinu/year/5733/",
+   "from": [
+    "/maamarim/m/162e7ecd96/",
+    "/maamarim/m/20704810d5/",
+    "/maamarim/m/4836a07adf/"
+   ],
+   "pages": 8
+  },
+  {
+   "href": "/kol-rabbeinu/year/5734/",
+   "from": [
+    "/maamarim/m/09a2e818d0/",
+    "/maamarim/m/114ad738ae/",
+    "/maamarim/m/4fce974553/"
+   ],
+   "pages": 9
+  },
+  {
+   "href": "/kol-rabbeinu/year/5735/",
+   "from": [
+    "/maamarim/m/13f47c010d/",
+    "/maamarim/m/1b55c0263e/",
+    "/maamarim/m/1d33e530e8/"
+   ],
+   "pages": 16
+  },
+  {
+   "href": "/kol-rabbeinu/year/5736/",
+   "from": [
+    "/maamarim/m/135a1d5d2c/",
+    "/maamarim/m/28042ada87/",
+    "/maamarim/m/2be2d81cd2/"
+   ],
+   "pages": 18
+  },
+  {
+   "href": "/kol-rabbeinu/year/5737/",
+   "from": [
+    "/maamarim/m/1ed2a4ef8a/",
+    "/maamarim/m/225c4194d3/",
+    "/maamarim/m/25119e0ce5/"
+   ],
+   "pages": 15
+  },
+  {
+   "href": "/kol-rabbeinu/year/5738/",
+   "from": [
+    "/maamarim/m/072215928f/",
+    "/maamarim/m/07afea3b64/",
+    "/maamarim/m/0c6251a30c/"
+   ],
+   "pages": 31
+  },
+  {
+   "href": "/kol-rabbeinu/year/5739/",
+   "from": [
+    "/maamarim/m/01d2c13a7b/",
+    "/maamarim/m/046b9da4f9/",
+    "/maamarim/m/0872aaf421/"
+   ],
+   "pages": 32
+  },
+  {
+   "href": "/kol-rabbeinu/year/5740/",
+   "from": [
+    "/maamarim/m/0ca3fb4fb5/",
+    "/maamarim/m/57eee07b79/",
+    "/maamarim/m/64b2819f72/"
+   ],
+   "pages": 13
+  },
+  {
+   "href": "/kol-rabbeinu/year/5741/",
+   "from": [
+    "/maamarim/m/279111c345/",
+    "/maamarim/m/2f907a1a26/",
+    "/maamarim/m/5a2db01827/"
+   ],
+   "pages": 9
+  },
+  {
+   "href": "/kol-rabbeinu/year/5742/",
+   "from": [
+    "/maamarim/m/3385adf5c8/",
+    "/maamarim/m/56c5cf67f9/",
+    "/maamarim/m/66b8e24284/"
+   ],
+   "pages": 7
+  },
+  {
+   "href": "/kol-rabbeinu/year/5743/",
+   "from": [
+    "/maamarim/m/07b242f92c/",
+    "/maamarim/m/30656f13eb/",
+    "/maamarim/m/370e035fd1/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/year/5744/",
+   "from": [
+    "/maamarim/m/1438dbc466/",
+    "/maamarim/m/4f3da388ca/",
+    "/maamarim/m/5d79b00f0c/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/kol-rabbeinu/year/5745/",
+   "from": [
+    "/maamarim/m/137bacae8e/",
+    "/maamarim/m/4c3b4f07d8/",
+    "/maamarim/m/60f7dbd98f/"
+   ],
+   "pages": 8
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/maamarim/",
+    "/maamarim/404.html",
+    "/maamarim/about/"
+   ],
+   "pages": 1263
+  }
+ ]
+}
