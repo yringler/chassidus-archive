@@ -1,0 +1,229 @@
+{
+ "schema": 1,
+ "build": "82c8aa597e9067a8",
+ "sites": [
+  {
+   "slug": "yomi",
+   "name": {
+    "he": "לימוד יומי",
+    "en": "Daily Study"
+   },
+   "tagline": {
+    "he": "השיעור של היום: תניא, היום יום, שיחה יומית ורמב״ם",
+    "en": "Today's shiur: Tanya, Hayom Yom, the daily sicha and Rambam"
+   },
+   "group": "daily",
+   "recordings": 2898,
+   "hours": 595,
+   "card": {
+    "wa": {
+     "theme": "awesome",
+     "palette": "default",
+     "brand": "green",
+     "scheme": "light"
+    },
+    "vars": {
+     "--wa-color-brand-fill-loud": "#0e9f6e",
+     "--wa-font-family-heading": "\"Rubik\", serif"
+    }
+   },
+   "featured": 1,
+   "ui_langs": [
+    "en",
+    "he"
+   ]
+  },
+  {
+   "slug": "tanya",
+   "name": {
+    "he": "תניא",
+    "en": "Tanya"
+   },
+   "tagline": {
+    "he": "פרק אחר פרק, כל המשפיעים",
+    "en": "Chapter by chapter, every teacher"
+   },
+   "group": "sefarim",
+   "recordings": 5242,
+   "hours": 3102,
+   "card": {
+    "wa": {
+     "theme": "default",
+     "palette": "default",
+     "brand": "blue",
+     "scheme": "light"
+    },
+    "vars": {
+     "--wa-color-brand-fill-loud": "#1f3a5f",
+     "--wa-font-family-heading": "\"Frank Ruhl Libre\", serif"
+    }
+   },
+   "featured": 2,
+   "ui_langs": [
+    "en",
+    "he"
+   ]
+  },
+  {
+   "slug": "kol-rabbeinu",
+   "name": {
+    "he": "קול רבינו",
+    "en": "Kol Rabbeinu"
+   },
+   "tagline": {
+    "he": "קולו של הרבי לפי תאריך ושנה",
+    "en": "The Rebbe's own voice by date and year"
+   },
+   "group": "voices",
+   "recordings": 5629,
+   "hours": 2363,
+   "card": {
+    "wa": {
+     "theme": "default",
+     "palette": "default",
+     "brand": "orange",
+     "scheme": "dark"
+    },
+    "vars": {
+     "--wa-color-brand-fill-loud": "#d9902f",
+     "--wa-font-family-heading": "\"Noto Serif Hebrew\", serif"
+    }
+   },
+   "featured": null,
+   "ui_langs": [
+    "en",
+    "he"
+   ]
+  },
+  {
+   "slug": "sippurim",
+   "name": {
+    "he": "סיפורים",
+    "en": "Stories"
+   },
+   "tagline": {
+    "he": "סיפורי רבותינו נשיאינו והחסידים",
+    "en": "Stories of the Rebbeim and chassidim"
+   },
+   "group": "table",
+   "recordings": 742,
+   "hours": 250,
+   "card": {
+    "wa": {
+     "theme": "awesome",
+     "palette": "bright",
+     "brand": "orange",
+     "scheme": "light"
+    },
+    "vars": {
+     "--wa-color-brand-fill-loud": "#c2571a",
+     "--wa-font-family-heading": "\"Fredoka\", serif"
+    }
+   },
+   "featured": null,
+   "ui_langs": [
+    "en",
+    "he"
+   ]
+  },
+  {
+   "slug": "moadim",
+   "name": {
+    "he": "מועדים",
+    "en": "Yom Tov"
+   },
+   "tagline": {
+    "he": "ימים טובים ותאריכים חסידיים",
+    "en": "Yom tov and Chassidic dates"
+   },
+   "group": "calendar",
+   "recordings": 10158,
+   "hours": 5813,
+   "card": {
+    "wa": {
+     "theme": "default",
+     "palette": "default",
+     "brand": "purple",
+     "scheme": "light"
+    },
+    "vars": {
+     "--wa-color-brand-fill-loud": "#6b3fa0",
+     "--wa-font-family-heading": "\"Bellefair\", serif"
+    }
+   },
+   "featured": null,
+   "rotate": {
+    "when": "before_yom_tov"
+   },
+   "ui_langs": [
+    "en",
+    "he"
+   ]
+  },
+  {
+   "slug": "parsha",
+   "name": {
+    "he": "פרשת השבוע",
+    "en": "Weekly Parsha"
+   },
+   "tagline": {
+    "he": "חסידות על פרשת השבוע",
+    "en": "Chassidus on the weekly parsha"
+   },
+   "group": "calendar",
+   "recordings": 3988,
+   "hours": 2432,
+   "card": {
+    "wa": {
+     "theme": "awesome",
+     "palette": "default",
+     "brand": "blue",
+     "scheme": "light"
+    },
+    "vars": {
+     "--wa-color-brand-fill-loud": "#2f6fdb",
+     "--wa-font-family-heading": "\"Suez One\", serif"
+    }
+   },
+   "featured": null,
+   "rotate": {
+    "when": "otherwise"
+   },
+   "ui_langs": [
+    "en",
+    "he"
+   ]
+  },
+  {
+   "slug": "gurari",
+   "name": {
+    "he": "הרב גורארי׳",
+    "en": "Rabbi Gurari"
+   },
+   "tagline": {
+    "he": "שיעורי הרב משה אליהו גורארי׳",
+    "en": "The shiurim of Rabbi Moshe Eliyohu Gourarie"
+   },
+   "group": "voices",
+   "recordings": 679,
+   "hours": 487,
+   "card": {
+    "wa": {
+     "theme": "default",
+     "palette": "default",
+     "brand": "green",
+     "scheme": "light"
+    },
+    "vars": {
+     "--wa-color-brand-fill-loud": "#2d5a3d",
+     "--wa-font-family-heading": "\"Frank Ruhl Libre\", serif"
+    }
+   },
+   "featured": null,
+   "ui_langs": [
+    "en",
+    "he"
+   ]
+  }
+ ]
+}

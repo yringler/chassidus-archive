@@ -122,6 +122,8 @@ P0 ─ D1, D2, U1 ─┐
 
 ## What needs the owner before a package can finish
 
+See [../owner-decisions.md](../owner-decisions.md): the Pro licence (none), the Rambam schedule (`@hebcal/learning`), the niggun albums (feature them), and the teachers' consent and the baras files (assume consent, include them) are decided. Only the audio policy and the MS6 order review remain open.
+
 | Package | Needs |
 |---|---|
 | all | the audio policy decision (until then sites are link-only for HM and otzer rows) |

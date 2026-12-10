@@ -1,0 +1,10 @@
+[
+ {"uid":1305,"src":"hm","title":"להבין הטעם","speaker_id":8,"r":[0,1],"hours":1.3,"pdf":null,"courtesy":null,"courtesy_url":null,"match":null,"path":"/c/1305"},
+ {"uid":25704,"src":"hm","title":"פרק יב","speaker_id":73,"r":[21,22],"hours":2.0,"pdf":null,"courtesy":null,"courtesy_url":null,"match":null,"path":"/c/25704"},
+ {"uid":26008,"src":"hm","title":"פרק כז","speaker_id":8,"r":[8,9],"hours":1.5,"pdf":null,"courtesy":null,"courtesy_url":null,"match":null,"path":"/c/26008"},
+ {"uid":34691,"src":"hm","title":"להבין הטעם","speaker_id":8,"r":[0,1],"hours":1.3,"pdf":null,"courtesy":null,"courtesy_url":null,"match":null,"path":"/c/34691"},
+ {"uid":35153,"src":"hm","title":"קול רבינו: מאמר","speaker_id":87,"r":[23,24],"hours":0.8,"pdf":null,"courtesy":null,"courtesy_url":null,"match":null,"path":"/c/35153"},
+ {"uid":56133,"src":"hm","title":"Introduction","speaker_id":95,"r":[32,33],"hours":0.7,"pdf":null,"courtesy":null,"courtesy_url":null,"match":null,"path":"/c/56133"},
+ {"uid":1001604,"src":"otzer","title":"ספר המאמרים תש\"ג ד\"ה אדון עולם - חלק א'","speaker_id":8,"r":[38,39],"hours":1.2,"pdf":"https://otzerhachassidus.com/wp-content/uploads/2014/08/ספר-המאמרים-תשג-דה-אדון-עולם.pdf","courtesy":null,"courtesy_url":null,"match":null,"path":"/c/1001604"},
+ {"uid":1003412,"src":"otzer","title":"תורה אור מגילת אסתר ד\"ה יביאו לבוש מלכות - חלק א'","speaker_id":58,"r":[41,44,42,43,45,46,47,48,49,52,51,50],"hours":5.8,"pdf":"https://otzerhachassidus.com/wp-content/uploads/2014/05/תורה-אור-מגילת-אסתר-דה-יביאו-לבוש-מלכות.pdf","courtesy":"חסידות.נט","courtesy_url":null,"match":null,"path":"/c/1003412"}
+]

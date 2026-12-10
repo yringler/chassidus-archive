@@ -1,0 +1,25 @@
+{
+ "schema":1,
+ "build":"82c8aa597e9067a8",
+ "inputs":[{"path":"../unified/data/recordings","rows":35149,"sha256":"8fc75284579a68eed19fa0484bbafadc7908ef6d94e4dfa37b4635720434f715"},{"path":"../unified/data/speakers","rows":208,"sha256":"6f952afc98dfa1712ffa8c12f80b43982b919869d1059c4898aeba7169ea2a53"},{"path":"../unified/data/subjects","rows":5261,"sha256":"1b77727f3ecbd9658acbd2113ca6d9c451d1a25f237bad3bce197a6726ae8938"},{"path":"../unified/data/series","rows":628,"sha256":"e2c85e3f40a09300791db58da1609ae0f2fa4f15a9ddf3f8288708ab1964bc3d"},{"path":"../unified/data/clusters","rows":3248,"sha256":"fecac7324f34a2bf4869505027986a93e04438a69cc9a68296634fed278ae052"},{"path":"../gurari/data/catalog/files","rows":679,"sha256":"985e3a22e5e4c958198b8937c1d8d4ede4074e06277bf5e44bafe7e9f42bd3e9"},{"path":"../baras/data/catalog/files","rows":199,"sha256":"5c0271b5981fd68a3e4be148ef99f7a4bebf56e0989f2cce3aee7413f9c2a68c"}],
+ "counts":{"recordings":58,"by_src":{"hm":38,"otzer":17,"gurari":2,"baras":1},"canonical":54,"playable":57,"hours":32.6,"canonical_hours":30.5,"speakers":15,"subjects":532,"by_facet":{"rebbe":3,"work":12,"section":16,"piece":13,"chumash":0,"parsha":8,"calendar":21,"year":12,"genre":7,"topic":6,"tag":2,"person":3},"series":10,"teacher_folders":3,"units":8,"clusters":4,"pieces":13},
+ "audio":{"r2":"play","hm":"play","otzer":"play"},
+ "files":[
+  {"path":"calendar/counts.json","bytes":1260,"sha256":"6b861c474085781f43734f2993ffae2fb3a8ba70fdb15d50b6e0c807963607b3"},
+  {"path":"calendar/luach.json","bytes":141353,"sha256":"6d37e46698dd78d2a39529aeefa86bfecf77ff6a07683ac89e5dad0734a96024"},
+  {"path":"clusters.json","bytes":491,"sha256":"256bbe088aca0ae15882711f9d5865552e4192c662402af971c98f738740432e"},
+  {"path":"pieces.json","bytes":2215,"sha256":"001ac373f1cad038ab2e5fa52e7eaf37d4af3ba6f3bdd890deeda3d569caeac8"},
+  {"path":"recordings/audio.json","bytes":6930,"sha256":"5ac05bd54113a27fec85febf9d7238f45b1c5af7087df778e958555c76ca560e"},
+  {"path":"recordings/detail/000.json","bytes":81365,"sha256":"c0e2a68018ac66faad8e6e62375c0913eccc7f6233915841787d1c8f442705bf"},
+  {"path":"recordings/index.json","bytes":7830,"sha256":"ed410681aa268cc5e06d538ee039bd9cbf9ab6b361dfae766a0ce90f4af93b9b"},
+  {"path":"search/entities.json","bytes":104885,"sha256":"45b4ba8bebdbe2d03269ddf9a9f8511762a1fb95b6f6fa52df085a3942657fad"},
+  {"path":"series.json","bytes":6745,"sha256":"05d3fed045b0d0899c34397915e7cf7dfc71b43d00c831145fbd5f278357b826"},
+  {"path":"slices/speaker/8.json","bytes":17680,"sha256":"cc7b6fd00c6a1ea7bffc6fa72be95791e4ac33451328c6ea001b46fec55daa34"},
+  {"path":"slices/work/tanya.json","bytes":19853,"sha256":"4550533811c4816984c12ec1cf279b02bb56765f77860cbff30921f2907bc5bf"},
+  {"path":"sources/hm-categories.json","bytes":15563,"sha256":"f07a9a0a8eee6abaca1cdef365591f30a54f0fba78f20585e104ca822f0a9374"},
+  {"path":"sources/otzer-terms.json","bytes":1480,"sha256":"bd161c8168b6ad9c5caf5559421e8f4b3d03efe5122aa06f83686697797ad91a"},
+  {"path":"speakers.json","bytes":4951,"sha256":"6793574db4d1a250878e62dac53862e4f41cb818b62fce86d6a189557972a9a7"},
+  {"path":"subjects.json","bytes":169948,"sha256":"423bc302ae584eea003fbf739e561d77db9430dea3061dc1db688fee7d2af9cf"},
+  {"path":"units.json","bytes":1789,"sha256":"847085101fcb6a23ec062fd4815b82bf3a3d45e61e9a541c80cb916b3b3d8448"}
+ ]
+}

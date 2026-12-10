@@ -1,0 +1,15 @@
+[
+ {"sid":"piece:likkutei_torah:0:וידעת","i":328,"label_he":"וידעת","owner":"work:likkutei_torah","year":null,"r":[4],"speakers":[14]},
+ {"sid":"piece:rayatz:5703:אדון_עולם","i":329,"label_he":"אדון עולם","owner":"rebbe:rayatz","year":5703,"r":[38,39],"speakers":[8]},
+ {"sid":"piece:rebbe:5715:ראשית_גוים","i":330,"label_he":"ראשית גוים - פורים תשט\"ו","owner":"rebbe:rebbe","year":5715,"r":[6],"speakers":[87]},
+ {"sid":"piece:rebbe:5716:למרבה_המשרה","i":331,"label_he":"למרבה המשרה - יט' כסלו תשט\"ז","owner":"rebbe:rebbe","year":5716,"r":[27],"speakers":[87]},
+ {"sid":"piece:rebbe:5725:בשעה_שעלה_משה","i":332,"label_he":"בשעה שעלה משה למרום - תשכ\"ה","owner":"rebbe:rebbe","year":5725,"r":[57],"speakers":[73]},
+ {"sid":"piece:rebbe:5732:פדה_בשלום","i":333,"label_he":"פדה בשלום - י\"ט כסלו תשל\"ב","owner":"rebbe:rebbe","year":5732,"r":[26],"speakers":[87]},
+ {"sid":"piece:rebbe:5733:בסוכות_תשבו","i":334,"label_he":"בסוכות תשבו - יג' תשרי תשל\"ג","owner":"rebbe:rebbe","year":5733,"r":[23],"speakers":[87]},
+ {"sid":"piece:rebbe:5734:ולקחתם_לכם","i":335,"label_he":"ולקחתם לכם - י\"ג תשרי תשל\"ד","owner":"rebbe:rebbe","year":5734,"r":[24],"speakers":[87]},
+ {"sid":"piece:rebbe:5737:שובה_ישראל_הא","i":336,"label_he":"שובה ישראל (הא') - תשל\"ז","owner":"rebbe:rebbe","year":5737,"r":[10],"speakers":[8]},
+ {"sid":"piece:rebbe:5739:מגילה_נקראת","i":337,"label_he":"מגילה נקראת - יא' אדר תשל\"ט","owner":"rebbe:rebbe","year":5739,"r":[5],"speakers":[87]},
+ {"sid":"piece:torah_or:0:יביאו_לבוש_מלכות","i":338,"label_he":"יביאו לבוש מלכות","owner":"work:torah_or","year":null,"r":[41,42,43,44,45,46,47,48,49,50,51,52],"speakers":[58]},
+ {"sid":"piece:torah_or:0:להבין_הטעם","i":339,"label_he":"להבין הטעם","owner":"work:torah_or","year":null,"r":[0,1],"speakers":[8]},
+ {"sid":"piece:torah_or:0:מים_רבים","i":340,"label_he":"מים רבים","owner":"work:torah_or","year":null,"r":[2],"speakers":[8]}
+]

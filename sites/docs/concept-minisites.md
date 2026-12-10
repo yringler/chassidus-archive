@@ -194,7 +194,7 @@ Theme assignments (details and the token files are in each spec):
 ## Routing inside one Worker
 
 - **Static first.** Every page is pre-rendered at build time into `dist/<slug>/…/index.html` and served by Workers Static Assets. The Worker script runs only for the dynamic cases below.
-- **Paths.** `/` index; `/<slug>/…` a mini-site; `/_shared/…` framework JS, Web Awesome bundle, fonts, icons (hashed, immutable); `/<slug>/_/…` that site's built theme CSS, card tokens and data JSON. The Wrangler form is in [stack.md](stack.md#wrangler) (`minisites/wrangler.jsonc`, assets in `dist/mini/`, placeholder host `mini.torahlearningtools.com`).
+- **Paths.** `/` index; `/<slug>/…` a mini-site; `/_shared/…` framework JS, Web Awesome bundle, fonts, icons (hashed, immutable); `/<slug>/_/…` that site's built theme CSS, card tokens and data JSON. The Wrangler form is in [stack.md](stack.md#wrangler) (`minisites/wrangler.jsonc`, assets in `dist/mini/`, placeholder host `shiurimcollections.torahlearningtools.com`).
 - **Dynamic routes in the Worker** (all small):
   - `/<slug>/today` and `/today` (the only paths in `run_worker_first`): take the civil date in the visitor's time zone (`request.cf.timezone`, rolling to the next day at 18:00 local as an approximation of sunset **[E]**), look it up in `calendar/luach.json` through the `ASSETS` binding, and redirect to the static page the site's `today` rule names: the day in `yomi` and `kol-rabbeinu`, the week's parsha in `parsha`, the nearest coming occasion in `moadim` and `farbrengen`. No Hebrew date is computed at run time, in the Worker or the browser.
   - Unknown `/<slug>/…`: that site's themed 404; unknown slug: the index 404 (`not_found_handling: "none"` sends misses to the script).
@@ -260,6 +260,8 @@ Four, chosen to show the range and to give a reason to come back:
 A fifth, rotating slot should follow the calendar: `moadim` in the weeks before a yom tov, `parsha` otherwise. `/sites.json` carries a `featured` flag and the rotation rule so that the landing page does not hard-code it.
 
 ## Open questions for the owner
+
+Questions 1 and 3 are answered in [owner-decisions.md](owner-decisions.md) (no Pro licence; assume consent).
 
 1. **Web Awesome Pro.** Is there a Pro licence? The specs work on the three free themes; eight sites would look better on a Pro theme (table above).
 2. **Playback rights** for HM and otzer audio (stack.md, owner decision 1). Until the audio policy says `play`, only `gurari` and `baras` are real players; the other sixteen sites list recordings and link to the source.

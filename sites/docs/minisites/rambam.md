@@ -38,7 +38,7 @@ About 1,100 static pages **[E]** (14 + ~83 halachos + ~1,000 chapters).
 ## Distinctive features
 - **Fourteen colours.** Each book has its own hue, used on its tile, its chapter strip and the progress ring; the palette is the site's identity.
 - **Cycle progress.** A ring per book and a total out of 1,000 chapters from the local "heard" set.
-- **Today's chapters.** **[G]** Needs the same schedule table as `yomi` (not in the data). Until then, "continue" replaces "today".
+- **Today's chapters.** From `@hebcal/learning` (`rambam1`, `rambam3`) through the calendar output; see [../owner-decisions.md](../owner-decisions.md).
 - **Language is the first choice**, remembered: English (four teachers, one complete) or Yiddish (one complete).
 - **Mitzvah index.** Sefer HaMitzvos titles are parsed (`P159`, `N323`) into positive/negative numbers for lookup **[G: 339 titles, format seen on a sample]**.
 

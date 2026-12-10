@@ -2,7 +2,7 @@
   "project": "sites",
   "subject": "Design (and later code) of four public websites on Cloudflare Workers over the archive data: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, all fed by one shared TypeScript data layer",
   "entry_doc": "README.md",
-  "status": "design only: docs complete, no site code yet; several owner decisions open (docs/stack.md#owner-decisions)",
+  "status": "phase 0 done: npm workspace, frozen contract (packages/data/src/types.ts), config files, fixture data set; no site code yet. docs/owner-decisions.md overrides the other docs",
   "facts": {
     "kind": "tooling and design (no data of its own; generated output is gitignored)",
     "inputs": [
@@ -37,18 +37,18 @@
       "read_on": "2026-12-10"
     },
     "workers": [
-      "tlt-archive",
-      "tlt-explore",
-      "tlt-home",
-      "tlt-mini"
+      "shiurim-archive",
+      "shiurim-explore",
+      "shiurim-home",
+      "shiurim-collections"
     ],
     "proposed_hostnames": {
-      "home": "torahlearningtools.com",
-      "archive": "archive.torahlearningtools.com",
-      "explore": "explore.torahlearningtools.com",
-      "mini": "mini.torahlearningtools.com",
+      "home": "shiurim.torahlearningtools.com",
+      "archive": "shiurimarchive.torahlearningtools.com",
+      "explore": "shiurimexplore.torahlearningtools.com",
+      "mini": "shiurimcollections.torahlearningtools.com",
       "audio_existing_r2": "chassidus.torahlearningtools.com",
-      "note": "owner's decision"
+      "note": "decided by the owner 2026-12-10; the source of truth is config/site.json"
     },
     "web_awesome": {
       "package": "@awesome.me/webawesome",
@@ -61,9 +61,13 @@
       ],
       "decision": "all four sites, one token set each; archive and home load CSS only"
     },
-    "pipeline_language": "TypeScript strict (Node 22)"
+    "pipeline_language": "TypeScript 6 strict (Node 22), npm workspace"
   },
   "files": [
+    {
+      "path": "docs/owner-decisions.md",
+      "about": "the owner's decisions on the open questions; overrides the other docs"
+    },
     {
       "path": "docs/concept-static.md",
       "about": "static archive: information architecture, URL scheme and page counts, each page type with its fields and source files, navigation and cross-links, search, audio player, Hebrew/RTL, JavaScript budgets, build size, room for transcripts"
@@ -167,6 +171,42 @@
     {
       "path": "docs/minisites/yomi.md",
       "about": "mini-site spec: yomi — השיעורים של היום"
+    },
+    {
+      "path": "package.json",
+      "about": "npm workspace root: workspaces and the npm scripts (build:data, verify, build:<site>, typecheck, test); README.md#npm-scripts-run-in-sites"
+    },
+    {
+      "path": "tsconfig.base.json",
+      "about": "shared strict compiler options; tsconfig.json references every package for `npx tsc -b`"
+    },
+    {
+      "path": "config/audio-policy.json",
+      "about": "per-source playback switch read by the pipeline; owner decision: play for r2, hm and otzer"
+    },
+    {
+      "path": "config/site.json",
+      "about": "hostnames, Worker names, site names and the interface-language rule (default en, ?lang=, tlt_lang cookie)"
+    },
+    {
+      "path": "packages/data/src/types.ts",
+      "about": "the frozen contract: types of every file in dist/data/v1, the mini-site registry, and both config files"
+    },
+    {
+      "path": "packages/data/fixtures/v1/",
+      "about": "fixture dist/data/v1 for 58 real recordings (README.md#the-fixture); `npm run build:data -- --fixture` copies it to dist/data/v1"
+    },
+    {
+      "path": "packages/data/fixtures/mini/",
+      "about": "three mini-site registries (four, two and no featured sites) for the landing page"
+    },
+    {
+      "path": "packages/data/test/fixture.test.ts",
+      "about": "type-checks every fixture and config file against types.ts and checks references and hashes"
+    },
+    {
+      "path": "../.github/workflows/sites.yml",
+      "about": "CI: npm ci, typecheck, build:data, verify, site builds, tests; deploy steps commented out"
     }
   ]
 }

@@ -1,0 +1,21 @@
+[
+ {"id":5,"title":"תניא","parent":267,"taxonomy":"oz_litwork"},
+ {"id":133,"title":"דף השער","parent":136,"taxonomy":"oz_litwork"},
+ {"id":136,"title":"לקוטי אמרים","parent":5,"taxonomy":"oz_litwork"},
+ {"id":162,"title":"ספר המאמרים תש\"ג","parent":419,"taxonomy":"oz_litwork"},
+ {"id":264,"title":"תורה אור","parent":267,"taxonomy":"oz_litwork"},
+ {"id":267,"title":"ספרי אדמו\"ר הזקן","parent":null,"taxonomy":"oz_litwork"},
+ {"id":282,"title":"פרשיות השבוע","parent":null,"taxonomy":"oz_topic"},
+ {"id":294,"title":"מועדים וזמנים","parent":null,"taxonomy":"oz_topic"},
+ {"id":296,"title":"מגילת אסתר","parent":766,"taxonomy":"oz_litwork"},
+ {"id":419,"title":"ספרי אדמו\"ר מהריי\"ץ","parent":null,"taxonomy":"oz_litwork"},
+ {"id":471,"title":"פרשת זכור","parent":294,"taxonomy":"oz_topic"},
+ {"id":562,"title":"מחיית עמלק","parent":null,"taxonomy":"oz_topic"},
+ {"id":766,"title":"שמות","parent":264,"taxonomy":"oz_litwork"},
+ {"id":771,"title":"בראשית","parent":264,"taxonomy":"oz_litwork"},
+ {"id":774,"title":"נח","parent":771,"taxonomy":"oz_litwork"},
+ {"id":775,"title":"נח","parent":888,"taxonomy":"oz_topic"},
+ {"id":783,"title":"פורים","parent":294,"taxonomy":"oz_topic"},
+ {"id":888,"title":"ספר בראשית","parent":282,"taxonomy":"oz_topic"},
+ {"id":974,"title":"מגילת אסתר","parent":null,"taxonomy":"oz_topic"}
+]

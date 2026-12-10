@@ -19,7 +19,7 @@ A music player: albums, collections by kind of niggun, shuffle, play-through.
 
 **[G]** The Yiddish- and English-library Heichal Negina trees look like the same recordings catalogued twice (355 against 332, matching sub-collections). The 483 raw rows already removed are tier-A duplicate clusters; whether more pairs remain needs a check by title and duration before launch.
 
-**[G]** The Zalman Goldstein and Nichoach albums are commercial or published recordings; whether they may be featured on a themed site needs the owner's confirmation.
+**Decided:** the Zalman Goldstein and Nichoach albums are featured like everything else in the data ([../owner-decisions.md](../owner-decisions.md)).
 
 ## Pages and navigation
 | Route | Module | Content |

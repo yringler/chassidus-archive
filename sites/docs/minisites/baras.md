@@ -19,7 +19,7 @@ All of `baras/data/catalog/files/` joined to `baras/data/audio/files/` (`status 
 | Dated | `recorded_date` | **[V]** 113 dictaphone files, 2008-12-07 to 2011-06-22 |
 | Language | `language` | **[V]** en 189, unknown 10 |
 
-**[G]** The folder "Farbrengens secretly recorded by bochurim" (3 files): whether these should be public on a named site is the teacher's decision; the spec leaves them out until the owner confirms.
+**Decided: included** ([../owner-decisions.md](../owner-decisions.md)). Was: The folder "Farbrengens secretly recorded by bochurim" (3 files): whether these should be public on a named site is the teacher's decision; the spec leaves them out until the owner confirms.
 
 ## Pages and navigation
 | Route | Module | Content |

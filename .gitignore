@@ -17,3 +17,7 @@ baras/data/export/
 
 # Fetch captures and checkpoints (never committed); see each project's raw/README.md
 /*/work/
+
+# sites/: generated output and Wrangler state (never committed); see sites/docs/data-layer.md
+sites/dist/
+sites/**/.wrangler/

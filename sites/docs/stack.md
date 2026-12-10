@@ -6,10 +6,10 @@ Markers and path conventions as in [concept-static.md](concept-static.md). Cloud
 
 | Worker | Site | Worker script | Assets | Files |
 |---|---|---|---|---|
-| `tlt-archive` | static archive | none | `dist/archive/` | **[E]** about 52,300 (51,900 HTML + data + assets) |
-| `tlt-explore` | interactive | none in the first release | `dist/explore/` | **[E]** about 250 |
-| `tlt-home` | landing | none | `dist/home/` | under 30 |
-| `tlt-mini` | mini-site collection | a small script for calendar redirects and themed 404s | `dist/mini/` | **[E]** about 9,000 pages ([concept-minisites.md](concept-minisites.md)) |
+| `shiurim-archive` | static archive | none | `dist/archive/` | **[E]** about 52,300 (51,900 HTML + data + assets) |
+| `shiurim-explore` | interactive | none in the first release | `dist/explore/` | **[E]** about 250 |
+| `shiurim-home` | landing | none | `dist/home/` | under 30 |
+| `shiurim-collections` | mini-site collection | a small script for calendar redirects and themed 404s | `dist/mini/` | **[E]** about 9,000 pages ([concept-minisites.md](concept-minisites.md)) |
 
 - **[V]** "Requests to static assets are free and unlimited"; only requests that run a Worker script are billed or counted against the Free plan's 100,000 requests a day. So three of the four Workers have no script at all, and their traffic costs nothing on any plan. The fourth runs its script only for a few redirect and not-found paths.
 - **[V]** Limits per Worker version: 20,000 files on Workers Free, 100,000 on Workers Paid (Wrangler 4.34.0 or later), 25 MiB per file, 100 `_headers` rules, 2,000 static + 100 dynamic `_redirects`.
@@ -34,26 +34,26 @@ One `wrangler.jsonc` per app (**[V]** the format Cloudflare recommends for new p
 ```jsonc
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "tlt-archive",
+  "name": "shiurim-archive",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "../../dist/archive",
     "html_handling": "drop-trailing-slash",   // r/5411.html is served at /r/5411
     "not_found_handling": "404-page"          // dist/archive/404.html
   },
-  "routes": [{ "pattern": "archive.torahlearningtools.com", "custom_domain": true }]
+  "routes": [{ "pattern": "shiurimarchive.torahlearningtools.com", "custom_domain": true }]
 }
 ```
 
-`apps/explore/wrangler.jsonc`: the same with `"name": "tlt-explore"`, `dist/explore`, `"not_found_handling": "single-page-application"` (any path returns the app shell) and its own hostname.
+`apps/explore/wrangler.jsonc`: the same with `"name": "shiurim-explore"`, `dist/explore`, `"not_found_handling": "single-page-application"` (any path returns the app shell) and its own hostname.
 
-`apps/home/wrangler.jsonc`: the same as the archive with `"name": "tlt-home"`, `dist/home`, and two routes (apex and `www`).
+`apps/home/wrangler.jsonc`: the same as the archive with `"name": "shiurim-home"`, `dist/home`, and one route, `shiurim.torahlearningtools.com` (the apex and `www` belong to another site; see [owner-decisions.md](owner-decisions.md)).
 
 `minisites/wrangler.jsonc` (the collection's routing is specified in [concept-minisites.md](concept-minisites.md#routing-inside-one-worker); this is its Wrangler form):
 
 ```jsonc
 {
-  "name": "tlt-mini",
+  "name": "shiurim-collections",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
@@ -63,7 +63,7 @@ One `wrangler.jsonc` per app (**[V]** the format Cloudflare recommends for new p
     "not_found_handling": "none",              // the script serves each site's own 404
     "run_worker_first": ["/today", "/*/today"] // the calendar redirects
   },
-  "routes": [{ "pattern": "mini.torahlearningtools.com", "custom_domain": true }]
+  "routes": [{ "pattern": "shiurimcollections.torahlearningtools.com", "custom_domain": true }]
 }
 ```
 
@@ -91,10 +91,10 @@ Hashed file names (`/assets/app.3f9c1a.js`) are immutable; HTML is served with C
 
 | Site | Proposed hostname | Alternatives |
 |---|---|---|
-| Landing | `torahlearningtools.com`, with `www.` redirecting to it | `www.` as the main name; or `learn.` if the apex is wanted for something wider than Chassidus audio |
-| Static archive | `archive.torahlearningtools.com` | `otzar.`, `library.` |
-| Interactive | `explore.torahlearningtools.com` | `today.`, `map.` |
-| Mini-sites | `mini.torahlearningtools.com` | `lab.`, `kuntres.` |
+| Landing | `shiurim.torahlearningtools.com` (decided; the apex and `www` are another site, which will link here) | — |
+| Static archive | `shiurimarchive.torahlearningtools.com` | `otzar.`, `library.` |
+| Interactive | `shiurimexplore.torahlearningtools.com` | `today.`, `map.` |
+| Mini-sites | `shiurimcollections.torahlearningtools.com` | `lab.`, `kuntres.` |
 | Audio (exists) | `chassidus.torahlearningtools.com` | unchanged |
 
 The names are in one file, `config/site.json`; no hostname is written anywhere else in the code. Putting the landing page on the apex assumes the domain is for this project. If other tools will share it, the landing page should move to a subdomain and the apex stay free.
@@ -144,10 +144,10 @@ Reasons:
 
 Each site has one file in `packages/ui/tokens/`, loaded after the theme. Values are starting points for the builders; the structure is the specification. Every colour pair must pass WCAG AA (4.5:1 for text), checked in the build plan's acceptance tests.
 
-**Archive: a printed sefer.** Warm paper, dark ink, serif headings, square corners, no shadows, dense. `<html class="wa-theme-default wa-palette-default wa-brand-indigo wa-neutral-gray tlt-archive">`
+**Archive: a printed sefer.** Warm paper, dark ink, serif headings, square corners, no shadows, dense. `<html class="wa-theme-default wa-palette-default wa-brand-indigo wa-neutral-gray shiurim-archive">`
 
 ```css
-.tlt-archive {
+.shiurim-archive {
   --wa-font-family-body: "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
   --wa-font-family-heading: "Frank Ruhl Libre", "SBL Hebrew", "Times New Roman", serif;
   --wa-font-family-longform: var(--wa-font-family-heading);
@@ -166,7 +166,7 @@ Each site has one file in `packages/ui/tokens/`, loaded after the theme. Values 
   --wa-link-decoration-default: underline;
   --wa-transition-normal: 0ms;  --wa-transition-fast: 0ms;
 }
-.tlt-archive.wa-dark {
+.shiurim-archive.wa-dark {
   --wa-color-surface-default: #17160f;  --wa-color-surface-raised: #201f17;
   --wa-color-surface-lowered: #100f0a;  --wa-color-surface-border: #3a372b;
   --wa-color-text-normal: #ece7da;      --wa-color-text-quiet: #a8a08c;
@@ -175,10 +175,10 @@ Each site has one file in `packages/ui/tokens/`, loaded after the theme. Values 
 
 Parts: `wa-drawer::part(dialog)` gets a 1 px border and no shadow; `wa-dialog::part(title)` uses the heading family.
 
-**Explore: the night sky.** Dark first, saturated accents, rounded, soft depth, motion. `<html class="wa-theme-awesome wa-palette-bright wa-brand-purple wa-neutral-indigo wa-warning-yellow wa-dark tlt-explore">`
+**Explore: the night sky.** Dark first, saturated accents, rounded, soft depth, motion. `<html class="wa-theme-awesome wa-palette-bright wa-brand-purple wa-neutral-indigo wa-warning-yellow wa-dark shiurim-explore">`
 
 ```css
-.tlt-explore {
+.shiurim-explore {
   --wa-font-family-body: "Rubik", "Noto Sans Hebrew", system-ui, sans-serif;
   --wa-font-family-heading: var(--wa-font-family-body);
   --wa-font-size-scale: 1.0625;
@@ -190,7 +190,7 @@ Parts: `wa-drawer::part(dialog)` gets a 1 px border and no shadow; `wa-dialog::p
   --wa-transition-normal: 180ms;
   --wa-focus-ring-width: 3px;
 }
-.tlt-explore.wa-dark {
+.shiurim-explore.wa-dark {
   --wa-color-surface-default: #0d0f1e;  --wa-color-surface-raised: #171a31;
   --wa-color-surface-lowered: #080915;  --wa-color-surface-border: #2a2e52;
 }
@@ -198,10 +198,10 @@ Parts: `wa-drawer::part(dialog)` gets a 1 px border and no shadow; `wa-dialog::p
 
 "Today" highlights use the warning (yellow) role, so one accent means "now" everywhere. Chart colours come from the bright palette's hues at tint 60: the seven rebbes are red, orange, yellow, green, cyan, blue and purple in order, and pink is kept for the selection. Parts: `wa-drawer::part(dialog)` has a translucent surface with `backdrop-filter`; `wa-tab::part(base)` is pill-shaped. A light scheme is offered through the same file with `wa-light`.
 
-**Home: calm and large.** `<html class="wa-theme-default wa-palette-default wa-brand-blue tlt-home">`
+**Home: calm and large.** `<html class="wa-theme-default wa-palette-default wa-brand-blue shiurim-home">`
 
 ```css
-.tlt-home {
+.shiurim-home {
   --wa-font-family-body: "Rubik", "Noto Sans Hebrew", system-ui, sans-serif;
   --wa-font-family-heading: "Frank Ruhl Libre", serif;
   --wa-font-size-scale: 1.125;
@@ -213,7 +213,7 @@ Parts: `wa-drawer::part(dialog)` gets a 1 px border and no shadow; `wa-dialog::p
 }
 ```
 
-Its two site cards carry `class="wa-theme-default … tlt-archive"` and `class="wa-theme-awesome … tlt-explore wa-dark"` on the card element, so each card renders in its site's tokens (Web Awesome themes and palettes can be scoped to any element by class **[V]**).
+Its two site cards carry `class="wa-theme-default … shiurim-archive"` and `class="wa-theme-awesome … shiurim-explore wa-dark"` on the card element, so each card renders in its site's tokens (Web Awesome themes and palettes can be scoped to any element by class **[V]**).
 
 **Mini-sites: one identity each.** [concept-minisites.md](concept-minisites.md#theming-with-web-awesome) gives every mini-site a stock theme, a palette, a brand hue and its own token file, by the same mechanism as above. The three main sites' token files are the pattern; nothing here constrains a mini-site's look.
 
@@ -238,7 +238,7 @@ Its two site cards carry `class="wa-theme-default … tlt-archive"` and `class="
 ## Owner decisions
 
 1. **May the sites play HM and otzer audio?** Both sources need permission to republish (`../chassidus/docs/media/audio.md#legal`, `../otzer/docs/migration-notes.md`). The build supports three modes per source: play by hotlink, link out only, or hide. Until the owner says otherwise the safe setting is `link` for both, which leaves only the 868 gurari and baras recordings playable on the sites. This changes how useful the sites are more than any other decision.
-2. **Hostnames** (table above), and whether the apex is this project's.
+2. **Hostnames**: decided, see [owner-decisions.md](owner-decisions.md).
 3. **Workers Paid or Free** for the archive's 52,000 files.
 4. **Default interface language**: English with Hebrew labels (proposed), or Hebrew.
 5. **Public or private data notes**: recording pages show speaker and language conflict flags as plain notes (proposed); the review queue stays unpublished.

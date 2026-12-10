@@ -1,0 +1,25 @@
+{
+ "cal":{
+  "cal:01":{"occasion":3,"delivered":0,"both":0},
+  "cal:01-06":{"occasion":1,"delivered":0,"both":0},
+  "cal:01-13":{"occasion":0,"delivered":2,"both":0},
+  "cal:01-15":{"occasion":2,"delivered":0,"both":0},
+  "cal:03":{"occasion":6,"delivered":0,"both":0},
+  "cal:03-19":{"occasion":2,"delivered":2,"both":0},
+  "cal:03-25":{"occasion":1,"delivered":0,"both":0},
+  "cal:03-26":{"occasion":1,"delivered":0,"both":0},
+  "cal:06":{"occasion":3,"delivered":0,"both":0},
+  "cal:06-11":{"occasion":0,"delivered":1,"both":0},
+  "cal:06-14":{"occasion":15,"delivered":0,"both":0},
+  "cal:07":{"occasion":1,"delivered":0,"both":0},
+  "cal:07-15":{"occasion":1,"delivered":0,"both":0},
+  "cal:07-21":{"occasion":1,"delivered":0,"both":0},
+  "cal:09-06":{"occasion":1,"delivered":0,"both":0},
+  "cal:11":{"occasion":1,"delivered":0,"both":0},
+  "cal:aseres_yemei_teshuva":{"occasion":1,"delivered":0,"both":0},
+  "cal:chag_hageula":{"occasion":1,"delivered":0,"both":0},
+  "cal:shabbos_nachamu":{"occasion":1,"delivered":0,"both":0},
+  "cal:shabbos_shuva":{"occasion":1,"delivered":0,"both":0}
+ },
+ "parsha":{"parsha:balak":1,"parsha:bereishis":2,"parsha:bo":1,"parsha:emor":2,"parsha:lech_lecha":1,"parsha:noach":1,"parsha:vaeschanan":2,"parsha:yisro":1}
+}

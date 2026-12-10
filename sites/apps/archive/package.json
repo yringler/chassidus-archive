@@ -1,0 +1,19 @@
+{
+  "name": "@tlt/archive",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static archive generator (Worker tlt-archive)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('@tlt/archive: no build yet (package A1)')\""
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261208.1",
+    "esbuild": "0.28.2",
+    "html-validate": "11.28.0",
+    "wrangler": "4.173.0"
+  }
+}

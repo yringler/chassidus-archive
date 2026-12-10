@@ -1,0 +1,17 @@
+{
+  "name": "@tlt/home",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing page generator (Worker tlt-home)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('@tlt/home: no build yet (package H1)')\""
+  },
+  "devDependencies": {
+    "lighthouse": "13.8.0",
+    "wrangler": "4.173.0"
+  }
+}

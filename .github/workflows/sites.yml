@@ -1,0 +1,109 @@
+# Build and test the four sites (sites/docs/stack.md#ci). Deploy steps are commented out
+# until package I1 enables them with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: sites
+
+on:
+  push:
+    branches: [main]
+    paths: ['sites/**', '*/data/**', '.github/workflows/sites.yml']
+  pull_request:
+    paths: ['sites/**', '*/data/**', '.github/workflows/sites.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sites-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: sites
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npm run build:data
+      - run: npm run verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-v1
+          path: sites/dist/data/v1
+          retention-days: 3
+
+  build:
+    needs: data
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        site: [archive, explore, mini]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-v1
+          path: sites/dist/data/v1
+      - run: npm run build:${{ matrix.site }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ matrix.site }}
+          path: sites/dist/${{ matrix.site }}
+          if-no-files-found: ignore
+          retention-days: 3
+
+  home-and-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-v1
+          path: sites/dist/data/v1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: site-*
+          path: sites/dist-artifacts
+      - name: Place the built sites under dist/
+        run: |
+          for s in archive explore mini; do
+            if [ -d "dist-artifacts/site-$s" ]; then mkdir -p "dist/$s" && cp -r "dist-artifacts/site-$s/." "dist/$s/"; fi
+          done
+      - run: npm run build:home   # reads dist/mini/sites.json
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      # Pull requests: upload a preview version of each Worker without touching production.
+      # - if: github.event_name == 'pull_request'
+      #   env:
+      #     CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      #     CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      #   run: |
+      #     for app in apps/archive apps/explore apps/home minisites; do (cd "$app" && npx wrangler versions upload); done
+      # Production deploy from main.
+      # - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      #   env:
+      #     CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      #     CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      #   run: |
+      #     for app in apps/archive apps/explore apps/home minisites; do (cd "$app" && npx wrangler deploy); done

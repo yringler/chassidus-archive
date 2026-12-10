@@ -39,8 +39,8 @@ About 400 static pages **[E]**.
 - **Leap-year awareness.** The page picks the regular or leap Tanya cycle from the current Hebrew year; in a leap year Adar I and Adar II resolve to `cal:13-DD` and `cal:06-DD`.
 - **Language preference.** One switch (אידיש / English) chooses which Tanya and Rambam recordings the cards show; Hayom Yom and Sicha Yomi exist in Yiddish only **[V]** and say so.
 - **Streak, locally.** A row of the last seven days with ticks from the local "heard" set. No account, no notifications.
-- **Rambam schedule.** **[G]** The three-chapters-a-day and one-chapter cycles are not in the data; the build needs a schedule table (cycle start date and order) from the owner or a published source. Until it exists the Rambam card says "continue from chapter X" from local progress instead of "today".
-- **Sefer HaMitzvos** follows the same schedule question; it is a shelf, not a today-card, until answered.
+- **Rambam schedule.** From `@hebcal/learning` (`rambam1`, `rambam3`), computed by the data pipeline into the calendar output; see [../owner-decisions.md](../owner-decisions.md).
+- **Sefer HaMitzvos** is a today-card if `@hebcal/learning` provides its schedule; otherwise it stays a shelf.
 
 ## Visual theme: a daily app
 Bright, quick, thumb-first. A big Hebrew date at the top, four fat cards, one primary button. Rounded, friendly, lots of white. The reason: the visit lasts a minute before playback starts, every day; it should feel like a well-made habit app and load instantly.

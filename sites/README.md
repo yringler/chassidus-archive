@@ -2,7 +2,7 @@
 
 This project holds the design, and later the code, of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md) and [baras/](../baras/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
 
-**Status: design only.** The documents below are complete; no site code exists yet. `docs/build-plan.md` is the plan for writing it.
+**Status: phase 0 done.** The npm workspace, the frozen contract (`packages/data/src/types.ts`), the two config files and a fixture data set exist; no site code yet. `docs/build-plan.md` is the plan for writing it; `docs/owner-decisions.md` overrides the docs where they differ.
 
 **Start here.** Look up your question in this table and open the file it points to. `index.json` is the same map in machine-readable form.
 
@@ -32,13 +32,83 @@ This project holds the design, and later the code, of four public websites built
 
 ```
 sites/
-  README.md  index.json
-  docs/            the design documents above
-  (planned) package.json, config/, packages/{data,data-client,ui}/, apps/{archive,explore,home}/, minisites/
-  (planned) dist/  generated and gitignored: data/v1/ and the four sites
+  README.md  index.json  docs/
+  package.json            npm workspaces (below); package-lock.json is the only lockfile
+  tsconfig.json           project references; `npx tsc -b` checks every package
+  tsconfig.base.json      strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes
+  vitest.config.ts        one test run over every package
+  config/audio-policy.json   per-source playback switch (owner decision: `play` everywhere)
+  config/site.json           hostnames, Worker names, site names, interface-language rule
+  packages/data/          @tlt/data: src/types.ts (the frozen contract), fixtures/, the pipeline (D1)
+  packages/data-client/   @tlt/data-client (D2)
+  packages/ui/            @tlt/ui (U1)
+  apps/archive/ apps/explore/ apps/home/   @tlt/archive, @tlt/explore, @tlt/home
+  minisites/              @tlt/minisites
+  dist/                   generated, gitignored: data/v1/ and the four sites
 ```
 
-This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no `data/` and no `raw/`, because it captures nothing and commits no data. Its code will be an npm workspace, so it uses `packages/` and `apps/` where the Python projects use `scripts/`.
+This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no `data/` and no `raw/`, because it captures nothing and commits no data. Its code is an npm workspace, so it uses `packages/` and `apps/` where the Python projects use `scripts/`.
+
+## npm scripts (run in `sites/`)
+
+| Script | Does |
+|---|---|
+| `npm ci` | install exactly the lockfile |
+| `npm run typecheck` (`npx tsc -b`) | type-check every package |
+| `npm run build:data` | build `dist/data/v1/` from the real data (D1); `-- --fixture` copies `packages/data/fixtures/v1/` there instead |
+| `npm run verify` | check `dist/data/v1/` (D1) |
+| `npm run build:archive`, `build:explore`, `build:mini`, `build:home` | build one site into `dist/<site>/` (`build:home` reads `dist/mini/sites.json`) |
+| `npm run build` | all of the above in order |
+| `npm test` | Vitest over every package |
+
+Each root script calls the package's own `build` / `verify` script, so a package changes its entry point without touching the root `package.json`.
+
+## The fixture
+
+`packages/data/fixtures/v1/` is every file of `dist/data/v1/` for 58 real recordings (52 unified rows chosen by rid, two gurari files, one baras file), built from the committed data with the 2026-12-10 owner policy (`play` everywhere). It covers Hebrew, Yiddish and English titles; rows with no speaker and no facets; a 12-part otzer class (uid 1003412, class order differs from ordinal order); HM classes; ten unified series and three teacher folders; tier-A clusters of kinds `cross_site`, `hm_same_url` and `gurari_crosswalk` (HM 5036 plays its gurari R2 copy, HM as `alts`); a dead HM file with `play: null` and a source link; every facet type; Tanya chapter 27. The luach runs 2026-12-01 to 2027-08-01 (Chanukah, Adar I and II, a double parsha, weeks where Israel and the diaspora differ); to stay under the repo's size rule, daily-learning `sids` are filled only for December 2026 (labels are on every day). Subjects are the referenced ones with their ancestors and every luach sid; counts and hours in `speakers.json`, `subjects.json`, `series.json` and `manifest.json` are computed over the fixture rows, not copied from the real data. `fixtures/mini/` holds three registries (`sites.json` with four featured cards and both rotate entries, `sites.two-featured.json`, `sites.none-featured.json`). `packages/data/test/fixture.test.ts` compiles every file against `types.ts` and checks references, hashes and columns.
+
+<a id="dependencies"></a>
+## Dependencies
+
+Installed once in phase 0, exact versions, one lockfile. Later packages do not add dependencies; if one is missing, report it to the lead.
+
+| Package | Where | Why |
+|---|---|---|
+| `typescript` 6.0.3 | root (dev) | the compiler; 6.x because `svelte-check` does not support TypeScript 7 |
+| `tsx` 4.23.15 | root (dev) | runs the pipeline and build scripts as TypeScript (data-layer.md) |
+| `vitest` 5.1.2 | root (dev) | unit tests in every package |
+| `@types/node` 22.20.8 | root (dev) | Node 22 types for build scripts |
+| `@playwright/test` 1.65.2 | root (dev) | browser tests: player, audio across navigation (A3), demo pages and contrast (U1), screenshots (mini-sites), cross-site checks (I1) |
+| `@hebcal/core` 6.17.1 | packages/data | Hebrew dates and parshiyos for `calendar/luach.json` |
+| `@hebcal/learning` 6.13.2 | packages/data | daily cycles in the luach: Rambam `rambam1` and `rambam3`, and **Tanya Yomi** (`tanyaYomi`, the Chabad yearly cycle from 19 Kislev). It has **no Hayom Yom** cycle (Hayom Yom is read by the Hebrew date itself) and also offers Sefer HaMitzvos (`seferHaMitzvot`), not used yet |
+| `@awesome.me/webawesome` 3.16.0 | packages/ui, apps/explore, minisites | the design system (stack.md#web-awesome), pinned |
+| `@fontsource-variable/frank-ruhl-libre`, `@fontsource-variable/rubik` 5.3.1 | packages/ui | self-hosted WOFF2 subsets (Hebrew, Latin) of the main sites' fonts |
+| `happy-dom` 21.0.4 | packages/ui, apps/explore, minisites (dev) | DOM environment for unit tests |
+| `esbuild` 0.28.2 | packages/ui, apps/archive, minisites (dev) | bundles the player, the archive's client scripts and on-demand Web Awesome components, the mini-site framework |
+| `html-validate` 11.28.0 | apps/archive (dev) | the sampled HTML validation of A1 |
+| `wrangler` 4.173.0 | apps/archive, apps/explore, apps/home, minisites (dev) | `wrangler dev`, deploys and the config schema |
+| `@cloudflare/workers-types` 5.20261208.1 | apps/archive, minisites (dev) | types for the mini-site Worker script (and the archive's optional Free-plan worker) |
+| `svelte` 5.60.2, `vite` 8.4.2, `@sveltejs/vite-plugin-svelte` 7.3.3, `svelte-check` 4.7.9 | apps/explore (dev) | the explorer's framework, bundler and type checker (concept-interactive.md) |
+| `d3-scale` 4.0.3, `d3-shape` 3.2.1, `d3-hierarchy` 3.1.3 (+ `@types/*`) | apps/explore | the only chart helpers the design allows |
+| `lighthouse` 13.8.0 | apps/home (dev) | H1's performance and accessibility score check |
+| `marked` 18.4.1 | minisites | Markdown for the `prose` module and `content/*.md` |
+| `culori` 4.0.2 (+ `@types/culori`) | minisites (dev) | OKLCH maths for `build/brand-scale.mjs` and contrast checks |
+| 21 `@fontsource` / `@fontsource-variable` font packages 5.3.x | minisites | the mini-sites' Hebrew font families (concept-minisites.md theme table), self-hosted |
+
+No search, schema-validation or HTML-templating library: search is a linear scan in `@tlt/data-client`, runtime checks are hand-written, and pages are template strings with an escaping helper (data-layer.md, build-plan.md).
+
+## Contract decisions made in phase 0
+
+Where the docs were open or disagreed, `types.ts` settles it:
+
+- **Teacher catalog columns.** concept-minisites.md asked whether the mini-site build may read `../gurari/data`; data-layer.md says it reads `dist/data/v1/` only. Detail rows carry a `teacher` object (collection, track, part_ref, recorded_date, warnings …) so it never has to.
+- **Units.** `units.json`, the index `u` column and detail `units` list only classes of two or more recordings, so every reference resolves.
+- **Pieces and series** list members as ordinals (`r`), as data-layer.md's table says; its contract section's "recording ids" is read as the same.
+- **Ids.** Series ids are strings (`"614"`, `g-<k>`), like recording ids. A gurari file crosswalked to an HM row with no cluster forms a cluster of kind `gurari_crosswalk` with the HM rid as id.
+- **Daily learning** (owner decision 5): `calendar/luach.json` days carry `learning.rambam1`, `rambam3` and `tanya`, each a label pair and the section sids it covers.
+- **Interface language** (owner decision 9): `config/site.json` `ui` (default `en`, `?lang=`, cookie `tlt_lang` on `.torahlearningtools.com`); registry entries carry `ui_langs`.
+- **Hostnames and Worker names** (owner, final): hosts `shiurim.` (home), `shiurimarchive.`, `shiurimexplore.`, `shiurimcollections.` (mini-sites) on torahlearningtools.com, no dashes in host names; Workers `shiurim-home`, `shiurim-archive`, `shiurim-explore`, `shiurim-collections`; `chassidus.` stays the R2 audio host. They live only in `config/site.json`; stack.md's `tlt-*` names and hosts are superseded. The project's display name is "Chassidus Shiurim Archive" / "ארכיון שיעורי חסידות" (torahlearningtools.com is an umbrella for unrelated projects).
+- **Real data shapes**: `section_scope` of a series is a list of sids; `cal_role` `both` exists in the type but no row has it today; the otzer term ids on a row are litwork and topic terms (subject terms are not in `terms.json`).
 
 ## Conventions
 
