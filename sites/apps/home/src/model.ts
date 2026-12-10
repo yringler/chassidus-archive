@@ -64,6 +64,25 @@ export interface Links {
   rambam: string | null;
 }
 
+/**
+ * The Today strip's deep links into the mini-site collection: the `/<slug>/today` path the
+ * collection's Worker redirects to the visitor's day (minisites/src/worker.ts), for each strip
+ * cell with a mini-site that is a perfect fit. A key is absent when its site is not in the registry.
+ */
+export interface TodayMini {
+  /** The week's page in `parsha`. */
+  parsha?: string;
+  /** The day's page in `yomi` (Tanya yomi with the rest of the day's learning). */
+  tanya?: string;
+  /** The day's page in `rambam`. */
+  rambam?: string;
+  /** The coming occasion in `moadim` (the named days under the Hebrew date: Rosh Chodesh, Chanukah …). */
+  occasion?: string;
+}
+
+/** Strip cell → mini-site slug. */
+export const TODAY_MINI = { parsha: 'parsha', tanya: 'yomi', rambam: 'rambam', occasion: 'moadim' } as const satisfies Record<keyof TodayMini, string>;
+
 /** One day of the Today strip, as the client reads it from `/data/today/<YYYY-MM>.json`. */
 export interface TodayDay {
   /** Hebrew date: [en, he]. */
@@ -108,6 +127,7 @@ export interface PageModel {
   miniCount: number;
   teachers: Teacher[];
   links: Links;
+  mini: TodayMini;
   months: TodayMonth[];
 }
 
@@ -158,6 +178,12 @@ export function deriveModel(r: RawInputs): PageModel {
     rambam: bySid.get('work:rambam')?.path ?? null,
   };
 
+  const slugs = new Set(sites.map((s) => s.slug));
+  const mini: TodayMini = {};
+  for (const [k, slug] of Object.entries(TODAY_MINI) as [keyof TodayMini, string][]) {
+    if (slugs.has(slug)) mini[k] = `/${slug}/today`;
+  }
+
   return {
     config: r.config,
     manifest: r.manifest,
@@ -175,6 +201,7 @@ export function deriveModel(r: RawInputs): PageModel {
     miniCount: sites.length,
     teachers: teachers(r),
     links,
+    mini,
     months: todayMonths(r.luach, bySid, links),
   };
 }

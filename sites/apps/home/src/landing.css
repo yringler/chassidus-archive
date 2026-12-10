@@ -317,6 +317,40 @@
   .cell:hover {
     background: color-mix(in oklab, var(--wa-color-brand-fill-quiet) 60%, transparent);
   }
+  /* The date cell holds two links: the cell itself (stretched over it) and the named days. */
+  .cell-date {
+    position: relative;
+  }
+  .cell-a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .cell-a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .cell-a:focus-visible {
+    outline: none;
+  }
+  .cell-a:focus-visible::after {
+    outline: var(--wa-focus-ring);
+    outline-offset: calc(-1 * var(--wa-focus-ring-width, 3px));
+  }
+  a.nd {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    text-decoration: underline transparent;
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color 0.15s;
+  }
+  a.nd:hover {
+    text-decoration-color: currentColor;
+  }
   .cell .k {
     color: var(--wa-color-text-quiet);
     font-size: var(--wa-font-size-xs);
@@ -376,7 +410,8 @@
       border-inline-start: 0;
       border-top: 1px solid var(--wa-color-surface-border);
     }
-    .cell:nth-of-type(even) {
+    /* Children: the tag, then the cells; the second column is the odd children. */
+    .cell:nth-child(odd) {
       border-inline-start: 1px solid var(--wa-color-surface-border);
     }
     .wheel-go {

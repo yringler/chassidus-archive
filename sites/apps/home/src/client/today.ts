@@ -29,8 +29,22 @@ function set(key: string, en: string, he: string, href: string | null): void {
   const [e, h] = a.querySelectorAll('.v > span');
   if (e) e.textContent = en;
   if (h) h.textContent = he;
-  if (href) a.href = strip!.dataset['archive'] + href;
-  a.classList.add('is-set');
+  // A mini-site link keeps its `/<slug>/today` and is pinned to the date shown (see pin()).
+  if (href && !a.hasAttribute('data-mini')) a.href = strip!.dataset['archive'] + href;
+  (a.closest('.cell') ?? a).classList.add('is-set');
+}
+
+/**
+ * Pin every mini-site link to the civil date the strip shows: the collection's Worker redirects
+ * `/<slug>/today?date=YYYY-MM-DD` to that day's page, where a bare `/today` would follow the
+ * Worker's own clock (the visitor's time zone, rolling over at 18:00) and could name another day.
+ */
+function pin(date: string): void {
+  strip?.querySelectorAll<HTMLAnchorElement>('a[data-mini]').forEach((a) => {
+    const u = new URL(a.href);
+    u.searchParams.set('date', date);
+    a.href = u.toString();
+  });
 }
 
 // The search box's placeholder in the interface language (attributes cannot carry both).
@@ -45,6 +59,7 @@ if (strip) {
     .then((j) => {
       const d = j?.days[now.getDate() - 1];
       if (!d) return;
+      pin(`${m}-${String(now.getDate()).padStart(2, '0')}`);
       set('date', d.hd[0], d.hd[1], d.c);
       if (d.p) set('parsha', d.p[0], d.p[1], d.p[2]);
       if (d.t) set('tanya', d.t[0], d.t[1], d.t[2]);
