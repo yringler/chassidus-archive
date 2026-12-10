@@ -90,3 +90,6 @@ Concept items 1–5. Specific: the `topic:sugya_*` subjects with labels; series 
 - The four Tanya phone-class series appear as complete courses and play in order.
 - A maamar page links to a `maamarim` page that exists.
 - No class appears twice on any shelf.
+
+## Layout (2026-12-10)
+- Section pages over 200 recordings say why they are paged (the framework section does not).

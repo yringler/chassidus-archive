@@ -101,3 +101,13 @@ export function moreLinks(ctx: SiteCtx, links: Link[] | undefined, head: Bilingu
   const items = links.map((l) => `<li><a href="${esc(l.href.startsWith('/') ? l.href : ctx.base + '/' + l.href)}">${ctx.b(l.label)} <span aria-hidden="true">→</span></a></li>`).join('');
   return `<aside class="more-in"><h2>${ctx.b(head)}</h2><ul>${items}</ul></aside>`;
 }
+
+/**
+ * Page 1 of a paged list says why it is paged (AGENTS.md): the framework list a page wraps may
+ * not, so a note goes in front of the pager when it is missing.
+ */
+export function withPagedWhy(html: string, path: string): string {
+  if (/\/page\/\d+\/$/.test(path) || !html.includes('class="ms-pager"') || html.includes('data-paged-why')) return html;
+  const note = '<p class="ms-note" data-paged-why><span class="ui-en">200 classes a page, in order: nothing in the data splits this list further yet.</span><span class="ui-he" lang="he" dir="rtl">200 שיעורים בעמוד, לפי הסדר: אין עדיין בנתונים חלוקה דקה יותר לרשימה זו.</span></p>';
+  return html.replace('<nav class="ms-pager"', `${note}<nav class="ms-pager"`);
+}

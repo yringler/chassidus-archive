@@ -20,7 +20,7 @@ import { hours, num } from '../../../framework/shared/format';
 import course from '../../../framework/modules/course/index';
 import { isOutline, outlineHtml, outlineLevels, outlinePages, type Level, type OutlinePage } from '../../../framework/modules/outline';
 import { bySeries, bySpeaker, chunkGroups, pagePath, PAGE_SIZE, pageTitle, seriesTitle, sortInClass } from '../../../framework/modules/util';
-import { ELSEWHERE, NOT_ELSEWHERE, teaches, type Link } from './lib';
+import { ELSEWHERE, NOT_ELSEWHERE, teaches, withPagedWhy, type Link } from './lib';
 
 interface TeacherData { id: number; cp: unknown; rows: RecordingDetail[]; all: RecordingDetail[]; top: boolean }
 interface Stamp { id: number; all: RecordingDetail[] }
@@ -149,4 +149,6 @@ export const teachers: ModuleDef = {
   },
 };
 
+const inner = teacher.render.bind(teacher);
+teacher.render = (page, route, ctx) => withPagedWhy(inner(page, route, ctx), page.path);
 export default teacher;

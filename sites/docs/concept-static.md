@@ -155,6 +155,17 @@ Every subject page (sefer, rebbe, section, maamar, topic, person, genre, parsha,
 
 The owner's rule (AGENTS.md "Pagination and counts"): no list runs past two pages of 200 (`LIST_MAX` = 400 in `pages/a2/list.ts`), and every count links to a page holding exactly what it counts. In the archive: subject pages outline above 200 ([above](#subject-pages-over-200-recordings)); slices and scopes above 400 ([scopes](#speaker--subject-slice-speakersid-slugsubject-path)); a series or a class above 400 keeps its own order on one page with headings and a contents line; otzer terms above 400 become class outlines; no list is cut short ("the 60 with the most", "and N more" are gone: a rebbe's maamarim and sichos over 60 are grouped by year of the text, **[V]** the Rebbe 481 and the Rashab 204; a language page lists every speaker, under count bands of 100 or more, 10–99 and fewer than 10 when there are more than 40, **[V]** 183 in Yiddish, and every rebbe, work and genre). **[V]** The build's check (`find <out> -type d -name page`, more than one file) prints nothing; the longest lists left on one page are the class Sicha Yomi (990, under year and month headings), `/series/1001575` (639, under volume headings) and the 339 "Other recordings" of Reb Berel Bell on Rambam.
 
+### Pages a reader can take in (sections, grids, folds)
+
+Owner decisions #9–13 and the markup contract in `sites/test/consumable.ts` (`npm run check:consumable`). Shared pieces live in `pages/a2/secs.ts`; lists use them through `groupedBlock` in `pages/a2/list.ts`.
+
+- **Groups (C2)** are `<details data-sec id>` with the heading and "N recordings · H h" in the summary, closed when the rows and headings would pass about two screens (else open), with "Expand all" above. Ids: `t-<speaker>`, `y-<year>`, `d-<MM>-<DD>`, `g-…`; a long group opens onto its series or runs of 25 (`-s<series>`, `-p<from>`). Many ordered groups get one outer level: decades (`g-y5740`), months (`g-m03`), first letters for a maamarim list (`g-l<code>`), runs of ten chapters (`g-r<k>`); otzer terms with more than 12 classes group them by speaker. Ordered one-row groups stay in place, led by their label; unordered ones join a trailing "One recording each" group.
+- **Indexes**: a section index (C1, `nav[data-sec-index]`) over 8 groups, top level only past 60 lines; a year-of-days calendar (C4) when the groups are days, a decade × year grid (C5) for 12+ years, a part strip (C6) over a class or series in runs of 25. Groups a grid has no cell for get a short "Also" index under it. On subject pages grouped by speaker the who-teaches table (C3) is the index: 12 rows, the rest in a closed block.
+- **Folds**: outline levels, chip lists and the parts of a recording page are `<details class="fold">`; all open when they hold 15 items or fewer together, else only the first when it is short. A speaker's series under more than six seforim are one closed line naming them.
+- **Breadcrumbs** always reach past "Home › title" (a recording falls back to its subject, speaker, genre, series or folder); siblings (C8) carry `rel=prev/next` and "N of M".
+
+**[V]** 2026-12-10 build: `check:consumable` on the archive: R1 191 (from 2,059), R2 16 (from 904; all of them year-of-days grids that the check weighs at five cells a line, one line each when rendered), R3–R7 and R10 0 but R4 3 (otzer pages whose class rows count their recordings, not their lines). Rendered at 1280×800, 45 of those 191 pages are over 1,600 px (the tallest `/series/1001575`, 2,877); no recording page is.
+
 ### Seforim
 
 - `/seforim`: the seven rebbes with recordings in order, each with its works (from `../unified/data/vocab/works.json` `rebbe` and `parent`), then works with no rebbe (Rambam and others). Counts beside each.
@@ -242,7 +253,8 @@ One custom element, `<tlt-player>`, from `packages/ui` (plain DOM, no framework,
 | Language switch | inline, every page | 0.3 KB | no flash of the wrong direction |
 | `player.js` (`<tlt-player>`) | recording, class and series pages | 4 KB | the player |
 | `nav.js` | after the first play | 3 KB | audio across pages |
-| `filter.js` | list pages over 50 rows | 3 KB | filter the rendered rows by speaker, language, duration; text filter |
+| `filter.js` | list pages over 50 rows | 3 KB | filter the rendered rows by speaker, language, duration; text filter (opens the groups that hold matches) |
+| `sections.js` | pages with `details[data-sec]` groups | 0.6 KB | opens the groups around a `#target`; "Expand all / Collapse all" (hidden without script) |
 | `search.js` + worker | `/search`, or first focus of the header box | 6 KB + the index | search |
 | `today.js` | home | 1 KB | today's date and parsha |
 | Web Awesome components | only inside the search page and the mobile filter drawer, loaded on demand | **[V]** about 41 KB for the first component, see [stack.md](stack.md#web-awesome) | dialog, drawer, select |

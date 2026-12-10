@@ -7,9 +7,11 @@ import type { Ordinal, PlaySource, RecordingDetail, Subject } from '@tlt/data/ty
 import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model } from '../build/contract';
 import { LANG_NAMES, S, SRC_NAMES } from '../build/strings';
 import { attrJson } from '../build/html';
+import { speakerTarget } from './a2/list';
+import { sibs } from './a2/secs';
 
 /** Parts of a class listed on a recording page before the list is windowed around the current part. */
-const CLASS_WINDOW = 9;
+const CLASS_WINDOW = 5;
 const PIECE_OTHERS = 5;
 
 /** A plain sentence per public flag (concept-static.md: `from_title:*` is not shown). */
@@ -61,17 +63,29 @@ export function crumbSubject(model: Model, r: Pick<RecordingDetail, 'section' | 
   return undefined;
 }
 
-/** Breadcrumbs for a page that belongs under a subject or a speaker, ending with `current`. */
-export function recordingCrumbs(model: Model, ctx: Ctx, subject: Subject | undefined, speakerId: number | null, current: string): Crumb[] {
+/** Breadcrumbs for a page that belongs under a subject or a speaker, ending with `current`. With
+ * neither, the best other place: the genre, the series, the source folder, else "Speaker not listed". */
+export function recordingCrumbs(model: Model, ctx: Ctx, subject: Subject | undefined, speakerId: number | null, current: string, r?: RecordingDetail): Crumb[] {
+  const under = (c: Crumb[]): Crumb[] => [...c, { label: current }];
   if (subject) {
     const c = ctx.crumbs(subject);
     const last = c[c.length - 1]!;
     c[c.length - 1] = { ...last, href: subject.path };
-    return [...c, { label: current }];
+    return under(c);
   }
   const sp = model.speaker(speakerId);
-  if (sp) return [{ label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] }, { label: ctx.label(sp), href: sp.path }, { label: current }];
-  return [{ label: current }];
+  if (sp) return under([{ label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] }, { label: ctx.label(sp), href: sp.path }]);
+  const genre = r?.genre.map((g) => model.subject(g)).find((g) => !!g && g.recordings > 0);
+  if (genre) {
+    const c = ctx.crumbs(genre);
+    c[c.length - 1] = { ...c[c.length - 1]!, href: genre.path };
+    return under(c);
+  }
+  const se = r ? model.seriesById(r.series_id) : undefined;
+  if (se) return under([{ label: ctx.ui(...S.series), href: '/series', name: S.series[0] }, { label: ctx.seriesTitle(se) || ctx.esc(se.label), href: se.path }]);
+  const hm = r?.hm_paths[0]?.map((id) => model.hmCategory(id)).filter((c): c is NonNullable<typeof c> => !!c && model.hmChildren(c.id).length > 0).pop();
+  if (hm) return under([{ label: ctx.ui(...S.sources), href: '/sources', name: S.sources[0] }, { label: ctx.text(hm.title), href: `/sources/hm/${hm.id}`, name: hm.title }]);
+  return under([{ label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] }, { label: ctx.ui(...S.noSpeaker), href: '/speakers/unlisted', name: S.noSpeaker[0] }]);
 }
 
 /** Player sources with the defaults left out (`id` = the recording itself, `mime` = audio/mpeg). */
@@ -113,17 +127,15 @@ function neighbours(model: Model, r: RecordingDetail): { next?: RecordingDetail;
   };
 }
 
-function prevNext(ctx: Ctx, model: Model, list: readonly Ordinal[], o: Ordinal, titles = true): string {
+function prevNext(ctx: Ctx, model: Model, list: readonly Ordinal[], o: Ordinal): string {
   const k = list.indexOf(o);
   const prev = k > 0 ? model.rows[list[k - 1]!] : undefined;
   const next = k >= 0 ? model.rows[list[k + 1]!] : undefined;
-  if (!prev && !next) return '';
-  return (
-    `<ul class="nav-pn">` +
-    (prev ? `<li class="prev"><a href="/r/${ctx.esc(prev.id)}" rel="prev">${ctx.ui('← Previous', '→ הקודם')}${titles ? `: ${ctx.label(prev)}` : ''}</a></li>` : '') +
-    (next ? `<li class="next"><a href="/r/${ctx.esc(next.id)}" rel="next">${ctx.ui('Next', 'הבא')}${titles ? `: ${ctx.label(next)}` : ''} ${ctx.ui('→', '←')}</a></li>` : '') +
-    `</ul>`
-  );
+  return sibs(ctx, {
+    label: 'Series',
+    prev: prev ? { href: `/r/${prev.id}`, label: ctx.label(prev) } : null,
+    next: next ? { href: `/r/${next.id}`, label: ctx.label(next) } : null,
+  });
 }
 
 function listen(ctx: Ctx, model: Model, r: RecordingDetail): { html: string; playable: boolean } {
@@ -183,16 +195,38 @@ function facts(ctx: Ctx, r: RecordingDetail): string {
   return rows.length ? `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : '';
 }
 
+/** A closed section (C9 fold): the heading and its count in the summary, the body on demand. */
+export function fold(ctx: Ctx, id: string, head: string, n: number | null, body: string): string {
+  return `<details class="fold"><summary><h2 id="${id}">${head}</h2>${n !== null ? ` <span class="count">${ctx.count(n)}</span>` : ''}</summary>${body}</details>`;
+}
+
 function classes(ctx: Ctx, model: Model, r: RecordingDetail): string {
-  // An HM item filed in several leaf categories with the same members is one class: show it once.
-  const seen = new Set<string>();
-  return r.units
-    .map(({ uid }) => {
-      const u = model.unit(uid);
-      if (!u) return '';
-      const key = u.r.join(',');
-      if (seen.has(key)) return '';
-      seen.add(key);
+  // An HM item filed in several leaf categories is one class: the same members, or the same title,
+  // speaker and length (a folder cross-listed under several months). Each is shown once; the other
+  // listings are folded into "Also listed as".
+  const seen = new Map<string, string[]>();
+  const units = r.units.map(({ uid }) => model.unit(uid)).filter((u): u is NonNullable<typeof u> => !!u);
+  const shown: typeof units = [];
+  for (const u of units) {
+    const key = `${u.title}|${u.speaker_id}|${u.r.length}`;
+    const same = shown.find((x) => x.r.join(',') === u.r.join(',') || `${x.title}|${x.speaker_id}|${x.r.length}` === key);
+    if (same) {
+      const l = seen.get(String(same.uid)) ?? [];
+      l.push(ctx.link(u, `${ctx.text(u.title)} <span class="count">#${u.uid}</span>`));
+      seen.set(String(same.uid), l);
+    } else shown.push(u);
+  }
+  // The first class with its window of parts; any other class it is in as one line.
+  const others = shown.slice(1).map((u) => {
+    const k = u.r.indexOf(r.o);
+    const also = seen.get(String(u.uid)) ?? [];
+    return `<li id="u-${u.uid}">${ctx.link(u)} <span class="count">${ctx.ui(`part ${k + 1} of ${u.r.length}`, `חלק ${k + 1} מתוך ${u.r.length}`)}</span>${also.length ? ` <span class="count">(${ctx.ui('also listed as', 'מופיע גם כ')} ${also.join(', ')})</span>` : ''}</li>`;
+  });
+  return shown
+    .slice(0, 1)
+    .map((u) => {
+      const uid = u.uid;
+      const also = seen.get(String(uid)) ?? [];
       const k = u.r.indexOf(r.o);
       let from = 0;
       let to = u.r.length;
@@ -212,12 +246,12 @@ function classes(ctx: Ctx, model: Model, r: RecordingDetail): string {
             (httpsOnly(u.courtesy_url) ? `<a href="${ctx.esc(u.courtesy_url)}" rel="noopener external">${ctx.text(u.courtesy)}</a>` : ctx.text(u.courtesy)),
         );
       return (
-        `<section class="class"><h2 id="u-${uid}">${ctx.ui('Class', 'שיעור')}: ${ctx.link(u)}</h2>` +
-        `<p class="lede"><span>${ctx.ui(`Part ${k + 1} of ${u.r.length}`, `חלק ${k + 1} מתוך ${u.r.length}`)}</span></p>` +
+        `<section class="class"><h2 id="u-${uid}">${ctx.ui('Class', 'שיעור')}: ${ctx.link(u)} <span class="count">${ctx.ui(`part ${k + 1} of ${u.r.length}`, `חלק ${k + 1} מתוך ${u.r.length}`)}</span></h2>` +
         `<ol class="recs parts" start="${from + 1}">${rows}</ol>` +
         (to - from < u.r.length ? `<p class="more"><a href="${ctx.esc(u.path)}">${ctx.ui(`All ${u.r.length} parts`, `כל ${u.r.length} החלקים`)}</a></p>` : '') +
-        prevNext(ctx, model, u.r, r.o, false) +
+        (also.length ? `<p class="count">${ctx.ui('Also listed as', 'מופיע גם כ')}: ${also.join(', ')}</p>` : '') +
         (extra.length ? `<p>${extra.join(' · ')}</p>` : '') +
+        (others.length ? `<p class="count">${ctx.ui('Also in', 'גם ב')}:</p><ul class="also">${others.join('')}</ul>` : '') +
         `</section>`
       );
     })
@@ -229,8 +263,7 @@ function series(ctx: Ctx, model: Model, r: RecordingDetail): string {
   if (!s) return '';
   const k = s.r.indexOf(r.o);
   return (
-    `<section><h2 id="series-h">${ctx.ui('Series', 'סדרה')}: ${ctx.link(s)}</h2>` +
-    (k >= 0 ? `<p class="lede"><span>${ctx.ui(`${k + 1} of ${s.r.length}`, `${k + 1} מתוך ${s.r.length}`)}</span></p>` : '') +
+    `<section><h2 id="series-h">${ctx.ui('Series', 'סדרה')}: ${ctx.link(s)}${k >= 0 ? ` <span class="count">${ctx.ui(`${k + 1} of ${s.r.length}`, `${k + 1} מתוך ${s.r.length}`)}</span>` : ''}</h2>` +
     prevNext(ctx, model, s.r, r.o) +
     `</section>`
   );
@@ -243,10 +276,9 @@ function sameRecording(ctx: Ctx, model: Model, r: RecordingDetail): string {
   if (!others.length) return '';
   const kind = CLUSTER_KIND[c.kind] ?? CLUSTER_KIND['cross_site']!;
   return (
-    `<section><h2 id="same-h">${ctx.ui(...kind)}</h2>` +
-    `<ul class="recs">${others
+    fold(ctx, 'same-h', ctx.ui(...kind), others.length, `<ul class="recs">${others
       .map((x) => ctx.recordingRow(x, { lead: `${ctx.ui(...(SRC_NAMES[x.src] ?? [x.src, x.src]))}${x.id === c.canonical ? ` (${ctx.ui('main page', 'העמוד הראשי')})` : ''}`, copies: false }))
-      .join('')}</ul></section>`
+      .join('')}</ul>`)
   );
 }
 
@@ -257,14 +289,30 @@ function morePiece(ctx: Ctx, model: Model, r: RecordingDetail): string {
   if (!others.length) return '';
   const subj = model.subject(p.sid);
   return (
-    `<section><h2 id="piece-h">${ctx.ui('More on this piece, by other speakers', 'עוד על מאמר זה, ממגידי שיעור אחרים')}</h2>` +
-    `<ul class="recs">${others
-      .slice(0, PIECE_OTHERS)
-      .map((o) => ctx.recordingRow(o))
-      .join('')}</ul>` +
-    (subj ? `<p class="more">${ctx.link(subj, `${ctx.ui('Every recording of', 'כל ההקלטות של')} ${ctx.label(subj)}`)}</p>` : '') +
-    `</section>`
+    fold(
+      ctx,
+      'piece-h',
+      ctx.ui('More on this piece, by other speakers', 'עוד על מאמר זה, ממגידי שיעור אחרים'),
+      others.length,
+      `<ul class="recs">${others
+        .slice(0, PIECE_OTHERS)
+        .map((o) => ctx.recordingRow(o))
+        .join('')}</ul>` + (subj ? `<p class="more">${ctx.link(subj, `${ctx.ui('Every recording of', 'כל ההקלטות של')} ${ctx.label(subj)}`)}</p>` : ''),
+    )
   );
+}
+
+/** "More by <speaker> on <subject>": the speaker's slice of the deepest subject that has one (C8 "Elsewhere"). */
+function moreBy(ctx: Ctx, model: Model, r: RecordingDetail): string {
+  const sp = model.speaker(r.speaker_id);
+  if (!sp) return '';
+  for (const sid of [...r.section, ...r.work, ...(r.piece_sid ? [r.piece_sid] : []), ...r.parsha, ...r.cal, ...r.year, ...r.genre]) {
+    const s = model.subject(sid);
+    const href = s ? speakerTarget(model, sp.id, s) : null;
+    if (s && href && href !== sp.path)
+      return `<nav class="more" aria-label="Elsewhere"><a class="go" href="${ctx.esc(href)}">${ctx.ui('More by', 'עוד מאת')} ${ctx.pick(sp.name_he, sp.name_en)} ${ctx.ui('on', 'על')} ${ctx.label(s)}</a></nav>`;
+  }
+  return '';
 }
 
 function sourcePaths(ctx: Ctx, model: Model, r: RecordingDetail): string {
@@ -278,7 +326,7 @@ function sourcePaths(ctx: Ctx, model: Model, r: RecordingDetail): string {
   const terms = r.ids.otzer_term_ids.map((id) => model.otzerTerm(id)).filter((t): t is NonNullable<typeof t> => !!t && otzerTermHasPage(t));
   if (terms.length) items.push(`<li>${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}: ${terms.map((t) => ctx.link(t)).join(', ')}</li>`);
   return items.length
-    ? `<section><h2 id="src-h">${ctx.ui('Where it sits on the source site', 'היכן הוא באתר המקור')}</h2><ul class="src-path">${items.join('')}</ul></section>`
+    ? fold(ctx, 'src-h', ctx.ui('Where it sits on the source site', 'היכן הוא באתר המקור'), items.length, `<ul class="src-path">${items.join('')}</ul>`)
     : '';
 }
 
@@ -307,7 +355,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
       : '') +
     player +
     facts(ctx, r) +
-    (teach ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${teach}</section>` : '') +
+    (teach ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${teach}${moreBy(ctx, model, r)}</section>` : '') +
     classes(ctx, model, r) +
     series(ctx, model, r) +
     sameRecording(ctx, model, r) +
@@ -330,7 +378,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
     title: titleText,
     path,
     main,
-    crumbs: recordingCrumbs(model, ctx, crumbSubject(model, r), r.speaker_id, ctx.label(r)),
+    crumbs: recordingCrumbs(model, ctx, crumbSubject(model, r), r.speaker_id, ctx.label(r), r),
     ...(canon ? { canonical: `/r/${canon.id}` } : {}),
     description: [titleText, sp?.name_en ?? sp?.name_he].filter(Boolean).join(' · '),
     jsonLd: [audio],

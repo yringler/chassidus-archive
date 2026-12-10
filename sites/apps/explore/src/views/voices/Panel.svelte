@@ -9,7 +9,9 @@
   import type { Route } from '../../lib/router.svelte';
   import { applyPatch, href, router } from '../../lib/router.svelte';
   import { archiveUrl } from '../../lib/config';
-  import { labelOf, tr, ui } from '../../lib/i18n.svelte';
+  import { labelOf, nameOf, tr, ui } from '../../lib/i18n.svelte';
+  import { data } from '../../lib/data.svelte';
+  import { place } from '../../lib/place.svelte';
   import { formatCount } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
   import { hoursText, pathTo, type TNode } from '../seforim/tree';
@@ -32,19 +34,26 @@
   const sibHref = (x: TNode) => (standalone ? voicesHref(x) : href(route.path, applyPatch(new URLSearchParams(route.query), { v: x.s!.slug })));
   const browseHref = (x: TNode) => `/browse?${new URLSearchParams([[x.s!.facet, x.s!.slug]])}`;
   const asTable = $derived(route.query.get('table') === '1');
+  // In the Seforim view on a narrow screen the panel sits under the map: bring it into view when it opens there.
+  let el = $state<HTMLElement | null>(null);
+  $effect(() => {
+    if (!standalone && el && route.query.get('v') && el.getBoundingClientRect().top > innerHeight * 0.6) el.scrollIntoView({ block: 'start' });
+  });
+
+  // Breadcrumb: Seforim › rebbe › work … › this node, and › the teacher when one is open.
+  $effect(() => {
+    if (!standalone) return;
+    const trail = [{ href: '/seforim', label: tr('Seforim', 'ספרים') }, ...crumbs.filter((c) => c.s).map((c) => ({ href: `/seforim/${c.s!.slug}`, label: label(c) }))];
+    const sp = route.query.get('sp');
+    if (sp && node.s) {
+      trail.push({ href: `/voices/${node.s.slug}`, label: label(node) });
+      place.set({ trail, current: sp === 'none' ? tr('No speaker named', 'ללא שם מגיד שיעור') : nameOf(data.speaker(Number(sp))) || `#${sp}` });
+    } else place.set({ trail, current: label(node) });
+  });
   const close = () => href(route.path, applyPatch(new URLSearchParams(route.query), { v: null, sp: null }));
 </script>
 
-<section class="xvp" class:standalone aria-labelledby="xvp-h" data-testid="voices-panel" data-slug={node.s?.slug}>
-  {#if standalone && crumbs.length}
-    <nav class="xvp-crumbs" aria-label={tr('Breadcrumb', 'פירורי לחם')}>
-      <a href="/seforim">{tr('Seforim', 'ספרים')}</a>
-      {#each crumbs as c (c.key)}
-        <span aria-hidden="true">›</span>
-        {#if c.s}<a href={`/seforim/${c.s.slug}`}><bdi dir="auto">{label(c)}</bdi></a>{:else}<bdi>{label(c)}</bdi>{/if}
-      {/each}
-    </nav>
-  {/if}
+<section class="xvp" bind:this={el} class:standalone aria-labelledby="xvp-h" data-testid="voices-panel" data-slug={node.s?.slug}>
   <header class="xvp-head">
     {#if standalone}
       <h1 id="xvp-h"><bdi dir="auto">{label(node)}</bdi> <small>· {tr('Voices', 'קולות')}</small></h1>
@@ -80,11 +89,12 @@
       {#if next?.s}<a rel="next" href={sibHref(next)}><bdi dir="auto">{label(next)}</bdi> {ui.dir === 'rtl' ? '←' : '→'}</a>{/if}
     </nav>
   {/if}
-  <Voices {node} {route} />
+  <Voices {node} {route} top={standalone ? 12 : 4} />
 </section>
 
 <style>
   .xvp:not(.standalone) {
+    scroll-margin-block-start: 5rem;
     margin-block-start: var(--wa-space-l);
     padding: var(--wa-space-m);
     border: 1px solid var(--wa-color-surface-border);
@@ -95,12 +105,6 @@
     .xvp:not(.standalone) {
       padding: var(--wa-space-s);
     }
-  }
-  .xvp-crumbs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--wa-space-2xs) var(--wa-space-xs);
-    font-size: var(--wa-font-size-s);
   }
   .xvp-head {
     display: flex;

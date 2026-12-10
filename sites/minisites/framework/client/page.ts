@@ -130,6 +130,8 @@ function apply(main: HTMLElement, st: FilterState): void {
       const rows = g.querySelectorAll('.ms-row');
       if (!rows.length) continue;
       g.hidden = !Array.from(rows).some((r) => !(r as HTMLElement).hidden);
+      // A filter opens the groups that hold its matches.
+      if (g instanceof HTMLDetailsElement && !g.hidden && (st.l || st.sp || st.d || q)) g.open = true;
     }
   }
 }
@@ -234,7 +236,36 @@ async function initToday(main: HTMLElement): Promise<void> {
   }
 }
 
+let hashBound = false;
+/** C2: open the groups around the URL's target; "Expand all"; today's grid cell. */
+function initSections(main: HTMLElement): void {
+  const reveal = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    let el = id ? document.getElementById(id) : null;
+    const t = el;
+    for (; el; el = el.parentElement) if (el instanceof HTMLDetailsElement) el.open = true;
+    t?.scrollIntoView();
+  };
+  if (location.hash) reveal();
+  if (!hashBound) addEventListener('hashchange', reveal);
+  hashBound = true;
+  const groups = () => Array.from(main.querySelectorAll<HTMLDetailsElement>('details[data-sec]'));
+  for (const b of Array.from(main.querySelectorAll<HTMLButtonElement>('[data-sec-all]'))) {
+    const sync = () => b.setAttribute('aria-pressed', String(groups().every((g) => g.open)));
+    b.hidden = false;
+    sync();
+    b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-pressed') !== 'true';
+      for (const g of groups()) g.open = open;
+      sync();
+    });
+  }
+  const cal = document.documentElement.getAttribute('data-cal');
+  if (cal) main.querySelector(`[data-grid] li[data-d="${cal}"]`)?.setAttribute('aria-current', 'date');
+}
+
 export function initPage(main: HTMLElement, currentId: string | null): void {
+  initSections(main);
   initFilters(main);
   initPrefs(main);
   initContinue(main);

@@ -4,18 +4,19 @@
  * (kol-rabbeinu.md `/day/<MM-DD>/`). Page 1 opens with the years as a compact list of that
  * day's farbrengens, each linking to its event page where the parts play through
  * (`data-ms-today-content`, which the home page's "On this day" imports); below, the day's
- * other recordings (sichos, maamarim, yechidus) grouped by year, playable, paged at 200 rows.
+ * other recordings (sichos, maamarim, yechidus), playable, paged at 200 rows: up to six years as a
+ * closed group each, more as closed decade groups with a subhead a year (`#y<year>`).
  * (Farbrengen parts are not repeated here: they live on the event pages, which keeps the
  * site under its 30 MB budget.)
  * A row that is about this day but was said on another (a Purim maamar said on 11 Adar)
  * carries "said on …".
- * Without a var: the calendar, thirteen months of day cells with counts, each linking to its day.
+ * Without a var: the calendar, the framework's year-mode grid (C4), each date linking to its day.
  * params: none
  */
 import type { RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
-import { chunkGroups, dayHtml, MONTH_ORDER, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, dayHtml, group, yearCalGrid, hebYear as hebYearOf, secAllButton, MONTH_ORDER, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, type Chunk, type Paging } from '../../../framework/modules/util';
 import { dayYearHref, kindCounts, dayPageOf, dayHref, dayKey, dayText, deliveredDay, durHtml, eventHref, eventMap, isFarbrengen, pair, rowsByDay, secs, yearHtml, yearOf, partsHtml, type Ev } from './_lib';
 
 interface DayPage { sid: Sid; chunks: Chunk<number | null>[]; paging: Paging; all: RecordingDetail[] }
@@ -69,24 +70,16 @@ function summary(ctx: SiteCtx, sid: Sid, rows: RecordingDetail[]): string {
   return `<div class="kr-daysum" data-ms-today-content>${pageHead(ctx, dayHtml(ctx, sid), st)}${list}</div>`;
 }
 
+/** `/calendar/`: the year-mode calendar grid (C4), every date with recordings linking to its day. */
 function calendarPage(ctx: SiteCtx): string {
   const byDay = rowsByDay(ctx);
-  const months = MONTH_ORDER.filter((m) => [...byDay.keys()].some((s) => s.slice(4, 6) === m));
-  const sections = months.map((m) => {
-    const cells: string[] = [];
-    for (let d = 1; d <= 30; d++) {
-      const sid = `cal:${m}-${String(d).padStart(2, '0')}`;
-      const rs = byDay.get(sid);
-      const n = `<span class="ms-day-n"><span class="ui-en">${d}</span><span class="ui-he" lang="he" dir="rtl">${hebNum(d)}</span></span>`;
-      const h = rs ? dayHref(ctx, sid) : null;
-      if (!rs && d === 30) continue;
-      cells.push(rs && h ? `<li class="ms-day has"><a href="${esc(h)}">${n}<span class="ms-day-c">${num(rs.length)}</span></a></li>` : `<li class="ms-day"><span>${n}</span></li>`);
-    }
-    const s = ctx.subject(`cal:${m}`);
-    return `<section class="ms-month" id="m-${m}"><h2>${pair(s?.label_en ?? m, s?.label_he ?? m)}</h2><ol class="ms-month-grid">${cells.join('')}</ol></section>`;
-  });
+  const cells = new Map<string, { n: number; href: string }>();
+  for (const [sid, rs] of byDay) {
+    const h = dayHref(ctx, sid);
+    if (h) cells.set(sid.slice(4), { n: rs.length, href: h });
+  }
   const n = [...byDay.keys()].length;
-  return `${pageHead(ctx, pair('Calendar', 'לוח השנה'), `<span>${num(n)} ${pair('dates with recordings; a date lists every year', 'תאריכים עם הקלטות; בכל תאריך כל השנים')}</span>`)}<div class="ms-calendar kr-cal">${sections.join('')}</div>`;
+  return `${pageHead(ctx, pair('Calendar', 'לוח השנה'), `<span>${num(n)} ${pair('dates with recordings; a date lists every year', 'תאריכים עם הקלטות; בכל תאריך כל השנים')}</span>`)}<div class="kr-cal">${yearCalGrid(ctx, cells)}</div>`;
 }
 
 const day: ModuleDef = {
@@ -111,20 +104,42 @@ const day: ModuleDef = {
   render(page, _route, ctx) {
     if (page.data === null) return calendarPage(ctx);
     const { sid, chunks, paging, all } = page.data as DayPage;
-    const groups = chunks.map((c) => {
+    const yearBody = (c: Chunk<number | null>, lv: 2 | 3 | 4) => {
       const y = c.group;
       const ev = y !== null ? eventMap(ctx).get(`${y}-${dayKey(sid)}`) : undefined;
       const h = ev ? eventHref(ctx, ev.key) : null;
       const link = h ? ` <a class="kr-evlink" href="${esc(h)}">${pair('The whole farbrengen', 'כל ההתוועדות')} →</a>` : '';
-      const head = `<h2 id="${y !== null ? `y${y}` : 'y-none'}">${y !== null ? yearHtml(y) : pair('Year unknown', 'שנה לא ידועה')}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''} ${durHtml(secs(c.rows))}${link}</h2>`;
       const x = (r: RecordingDetail): [string, string] | null => {
         const d = deliveredDay(r);
         if (!d || d === sid) return null;
         const [en, he] = dayText(ctx, d);
         return [`said on ${en}`, `נאמר ב${he}`];
       };
-      return `<section class="kr-yr">${head}${ctx.list(c.rows, { x, toolbar: false })}</section>`;
-    }).join('');
+      const list = ctx.list(c.rows, { x, toolbar: false, cls: 'ms-list-c' });
+      const label = `${y !== null ? yearHtml(y) : pair('Year unknown', 'שנה לא ידועה')}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`;
+      return { label, link, list, id: y !== null ? `y${y}` : 'y-none', h: `<h${lv} class="ms-subhead" id="${y !== null ? `y${y}` : 'y-none'}">${label} ${durHtml(secs(c.rows))}${link}</h${lv}>` };
+    };
+    // Few years: a closed group a year (`y<year>`). More: closed decade groups (`y-5730s`, C2)
+    // with a subhead a year carrying its `y<year>` anchor.
+    let groups: string;
+    if (chunks.length <= 6) {
+      groups = chunks.map((c) => {
+        const b = yearBody(c, 3);
+        return group(b.label, `${b.link ? `<p class="kr-yr-link">${b.link}</p>` : ''}${b.list}`, { id: b.id, count: c.rows.length, level: 3, open: chunks.length === 1 && c.rows.length <= 10 });
+      }).join('');
+    } else {
+      const dec = new Map<string, Chunk<number | null>[]>();
+      for (const c of chunks) {
+        const k = c.group === null ? 'none' : `${Math.floor(c.group / 10) * 10}s`;
+        dec.set(k, [...(dec.get(k) ?? []), c]);
+      }
+      groups = [...dec.entries()].map(([k, cs]) => {
+        const d = k === 'none' ? null : Number(k.slice(0, -1));
+        const label = d === null ? pair('Year unknown', 'שנה לא ידועה') : `<span class="ui-en">${d}s</span><span class="ui-he" lang="he" dir="rtl">${hebYearOf(d)}</span>`;
+        return group(label, cs.map((c) => { const b = yearBody(c, 4); return `${b.h}${b.list}`; }).join(''), { id: `y-${k}`, count: cs.reduce((n, c) => n + c.rows.length, 0), level: 3, open: false });
+      }).join('');
+    }
+    if (chunks.length > 1) groups = `<p class="ms-secs-bar">${secAllButton(ctx)}</p>${groups}`;
     const playable = chunks.some((c) => c.rows.some((r) => r.play));
     const play = playable ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
     const top = paging.page === 1 ? summary(ctx, sid, all) : pageHead(ctx, dayHtml(ctx, sid));

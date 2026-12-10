@@ -14,7 +14,7 @@ Rules:
 - The real data is in `sites/dist/data/v1/` and is **shared and read-only for you**. Never run `build:data` or `build:data --fixture`. Build with `npm run build:mini -- --site <slug>` from `sites/`.
 - Don't add dependencies; never run `npm install`/`npm ci`. Don't kill processes you didn't start. For a dev or preview server, pick a random port in 9000–9999.
 - Every data string goes through the framework's bidi-isolated renderers; never truncate strings in JS.
-- Pages stay under the framework's 150 KB cap (the build enforces it); use paging.
+- Pages stay under the framework's 450 KB cap (the build enforces it). Group long lists with `group()` or `sections()` and the other components in `framework/modules/util.ts` (concept-minisites.md "Pages a reader can take in"): the build closes groups, adds ids, the index and the breadcrumb. Run `npm run check:consumable`.
 - Make the site feel like its own place, following the spec's theme through `site.json` and `theme.css` only. The brand key colour must pass the brand-scale contrast check.
 - Hand-made content (start-here lists, short teacher texts, glossaries): draft it from public, factual information, keep it short, and mark it in the site's README as "draft, for owner review".
 - Screenshot the home and one inner page in light/dark × en/he to `sites/<slug>/test/shots/` (gitignored), look at every shot yourself, and fix what's wrong.

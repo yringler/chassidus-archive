@@ -11,6 +11,7 @@
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
+import { crumbs as fwCrumbs, siblings } from '../../../framework/modules/util';
 
 /** Per book, the halachos in the Rambam's order: Hebrew sid tail → [URL slug, English name]. */
 export const HAL: Record<string, [string, [string, string][]]> = {
@@ -247,15 +248,12 @@ export const t = (k: keyof typeof T) => bi(T[k][0], T[k][1]);
 
 // --- shared page parts -----------------------------------------------------------------
 
-/** book › halachos › chapter, always shown on the structure pages. */
+/** book › halachos › chapter, always shown on the structure pages (the framework's breadcrumb, C7). */
 export function crumbs(ctx: SiteCtx, parts: { href: string | null; html: string; book?: number }[]): string {
   const all = [{ href: `${ctx.base}/`, html: t('rambam') }, ...parts];
-  const li = all.map((p, i) => {
-    const last = i === all.length - 1;
-    const b = p.book ? ` data-book="${p.book}"` : '';
-    return `<li${b}>${p.href && !last ? `<a href="${esc(p.href)}">${p.html}</a>` : `<span aria-current="page">${p.html}</span>`}</li>`;
-  });
-  return `<nav class="rb-crumbs" aria-label="breadcrumb"><ol>${li.join('')}</ol></nav>`;
+  const last = all[all.length - 1] as { html: string };
+  const trail = all.slice(0, -1).filter((p): p is { href: string; html: string } => !!p.href).map((p) => ({ href: p.href, label: p.html }));
+  return fwCrumbs(ctx, trail, last.html);
 }
 
 /**
@@ -294,12 +292,9 @@ export function figures(items: [number, string][]): string {
   return `<dl class="rb-figs">${items.map(([n, l]) => `<div><dt>${l}</dt><dd>${num(n)}</dd></div>`).join('')}</dl>`;
 }
 
-/** Prev / next links with the framework's markup. */
-export function pn(ctx: SiteCtx, prev: { href: string; label: string } | null, next: { href: string; label: string } | null): string {
-  if (!prev && !next) return '';
-  const a = (x: { href: string; label: string } | null, cls: string, key: 'prevItem' | 'nextItem') =>
-    x ? `<a class="${cls}" href="${esc(x.href)}" rel="${cls === 'ms-prev' ? 'prev' : 'next'}"><span class="ms-pn-k">${ctx.t(key)}</span> <span class="ms-pn-l">${x.label}</span></a>` : '<span aria-hidden="true"></span>';
-  return `<nav class="ms-prevnext">${a(prev, 'ms-prev', 'prevItem')}${a(next, 'ms-next', 'nextItem')}</nav>`;
+/** Prev / next among siblings (the framework's C8); `label` names them for screen readers. */
+export function pn(ctx: SiteCtx, prev: { href: string; label: string } | null, next: { href: string; label: string } | null, label = 'Pages', at?: [number, number]): string {
+  return siblings(ctx, { label, prev, next, ...(at ? { at } : {}) });
 }
 
 /** Rows ordered for a chapter: English, then Yiddish, then the rest; by teacher size; then ordinal. */

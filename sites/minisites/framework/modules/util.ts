@@ -1,6 +1,6 @@
 /** Helpers shared by the page modules (build time). */
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
-import { esc, type SiteCtx } from '../../build/context';
+import { esc, type Crumb, type Link, type SiteCtx } from '../../build/context';
 import { orderIn } from '../../build/derive';
 import { hebNum, num } from '../shared/format';
 import { STRINGS } from '../shared/i18n';
@@ -252,12 +252,266 @@ export function partLabel(i: number): [string, string] {
   return [`${STRINGS.part[0]} ${i}`, `${STRINGS.part[1]} ${i}`];
 }
 
-/** `<section class="ms-group">` with a heading; empty string when there is no body. */
-export function group(title: string, body: string, opts: { open?: boolean; count?: number; cls?: string; sp?: number | null } = {}): string {
+// --- sections, indexes, grids, trails (DESIGN §2, C1–C9) ----------------------
+//
+// The markup contract the check and the client read: `[data-sec-index]` (+ `data-grid`),
+// `details[data-sec][id]`, `[data-sec-all]`, `[data-sec-out]`, `nav[aria-label="Breadcrumb"]`,
+// `rel="prev"` / `rel="next"`. Labels are HTML (bilingual spans); hrefs absolute (with ctx.base).
+
+export type { Crumb, Link } from '../../build/context';
+
+/** Compact rows visible before a page must collapse its groups (DESIGN thresholds). */
+export const TRIGGER_ROWS = 20;
+/** More groups than this get a section index (C1); up to 8 closed summaries are their own index. */
+export const INDEX_MIN = 8;
+
+/** A stable fragment id: `<prefix><key>` with the key folded to letters, digits and `-`. */
+export function secId(prefix: string, key: string | number): string {
+  const k = String(key).normalize('NFKC').toLowerCase().replace(/["'״׳.]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+  return `${prefix}${k || 'x'}`;
+}
+
+/** "12 · 4.5 h" for a summary or an index entry (count, then hours when given). */
+function countHtml(ctx: SiteCtx, count?: number, hrs?: number): string {
+  if (count === undefined) return '';
+  const h = hrs !== undefined && hrs > 0 ? ` <span class="ms-sep" aria-hidden="true">·</span> ${num(hrs)} ${ctx.t('hours')}` : '';
+  return ` <span class="ms-n" data-n="${count}">${num(count)}${h}</span>`;
+}
+
+export interface Sec {
+  /** Fragment id (`g-…`, `t-<sp>`, `y-<year>`, `d-<mm>-<dd>`, `p-<from>`). */
+  id: string;
+  /** HTML label. */
+  label: string;
+  /** Rows the group holds (on this page) or, with href, on its own page. */
+  count: number;
+  hours?: number;
+  /** The group has its own narrower page: the index links there and the body is not rendered. */
+  href?: string;
+  /** Inner HTML of the group (its list). */
+  body?: string;
+  /** HTML put first inside the group ("All 25 on their own page →" …). */
+  links?: string;
+  /** Heading level of the summary (default 2; 3 for nested groups). */
+  level?: 2 | 3;
+  /** Speaker of a teacher group: "my teacher" opens it (client). */
+  sp?: number | null;
+}
+
+/** C1 alone: one entry per group, in order, with its count; out-links carry `data-sec-out`. */
+export function sectionIndex(ctx: SiteCtx, secs: Sec[], o: { all?: boolean; id?: string } = {}): string {
+  if (!secs.length) return '';
+  const hid = o.id ?? 'secs-h';
+  const items = secs
+    .map((s) => s.href && !s.body
+      ? `<li><a href="${esc(s.href)}" data-sec-out>${s.label}</a>${countHtml(ctx, s.count)}</li>`
+      : `<li><a href="#${esc(s.id)}">${s.label}</a>${countHtml(ctx, s.count)}</li>`)
+    .join('');
+  const many = secs.length > 24 ? ' ms-secs-cols' : '';
+  const all = o.all !== false && secs.some((s) => s.body) ? secAllButton(ctx) : '';
+  return `<nav class="ms-secs${many}" data-sec-index aria-labelledby="${esc(hid)}"><h2 id="${esc(hid)}" class="ms-secs-h">${ctx.t('onThisPage')}</h2><ol>${items}</ol>${all}</nav>`;
+}
+
+/** The "Expand all" toggle (hidden until the client script runs). */
+export function secAllButton(ctx: SiteCtx): string {
+  return `<button type="button" class="ms-btn ms-sec-all" data-sec-all hidden><span class="ms-sec-all-o">${ctx.t('expandAll')}</span><span class="ms-sec-all-c">${ctx.t('collapseAll')}</span></button>`;
+}
+
+/**
+ * C1 + C2: groups that start closed when the page triggers (more than TRIGGER_ROWS rows in 2+
+ * groups), open otherwise; `o.open` ids start open; a single group is always open. The index
+ * comes first when there are more than 8 groups (`index: 'list'` always, `'none'` never). A group
+ * with `href` and no body is an index entry only (its own page holds it); without an index it is
+ * a link line in the body.
+ */
+export function sections(ctx: SiteCtx, secs: Sec[], o: { index?: 'auto' | 'list' | 'none'; open?: string[] } = {}): string {
+  const inBody = secs.filter((s) => s.body);
+  const rows = inBody.reduce((a, s) => a + s.count, 0);
+  const closed = inBody.length >= 2 && rows > TRIGGER_ROWS;
+  const want = o.index ?? 'auto';
+  const showIndex = want === 'list' || (want === 'auto' && secs.length > INDEX_MIN);
+  const openSet = new Set(o.open ?? []);
+  const body = secs
+    .map((s) => {
+      if (!s.body) {
+        if (!s.href || showIndex) return '';
+        return `<p class="ms-sec-out"><a href="${esc(s.href)}" data-sec-out>${s.label}</a>${countHtml(ctx, s.count, s.hours)}</p>`;
+      }
+      return group(s.label, (s.links ? `<p class="ms-sec-links">${s.links}</p>` : '') + s.body, {
+        id: s.id, count: s.count, ...(s.hours !== undefined ? { hours: s.hours } : {}), level: s.level ?? 2,
+        open: !closed || openSet.has(s.id) || inBody.length === 1, ...(s.sp !== undefined ? { sp: s.sp, cls: 'ms-group-sp' } : {}),
+      });
+    })
+    .join('');
+  const idx = showIndex ? sectionIndex(ctx, secs) : closed ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : '';
+  return idx + (closed && inBody.length >= 4 ? `<div class="ms-secs-grid">${body}</div>` : body);
+}
+
+/**
+ * C2: `<details class="ms-group" data-sec>` with the heading inside the summary. `open`
+ * unset leaves the choice to the build (closed when the page triggers, see build/sections.ts),
+ * and so does `level` unset (h2 at the top, h3 nested); an id is derived from the title when absent.
+ * Empty string when there is no body.
+ */
+export function group(title: string, body: string, opts: { open?: boolean; count?: number; hours?: number; id?: string; cls?: string; sp?: number | null; level?: 2 | 3 } = {}): string {
   if (!body) return '';
-  const n = opts.count !== undefined ? ` <span class="ms-n">${num(opts.count)}</span>` : '';
   const sp = opts.sp !== undefined && opts.sp !== null ? ` data-sp="${opts.sp}"` : '';
-  return `<details class="ms-group${opts.cls ? ` ${opts.cls}` : ''}"${sp}${opts.open === false ? '' : ' open'}><summary><span class="ms-group-t">${title}</span>${n}</summary>${body}</details>`;
+  const id = opts.id ? ` id="${esc(opts.id)}"` : '';
+  const open = opts.open === undefined ? ' data-sec-auto open' : opts.open ? ' open' : '';
+  const lv = opts.level ?? 2;
+  const auto = opts.level === undefined ? ' data-lv' : '';
+  return `<details class="ms-group${opts.cls ? ` ${opts.cls}` : ''}" data-sec${id}${sp}${open}><summary><h${lv} class="ms-group-t"${auto}>${title}</h${lv}>${countHtml(ctxless, opts.count, opts.hours)}</summary>${body}</details>`;
+}
+/** group() has no ctx: the hours word comes from the strings directly. */
+const ctxless = { t: (k: keyof typeof STRINGS) => `<span class="ui-en">${STRINGS[k][0]}</span><span class="ui-he" lang="he" dir="rtl">${STRINGS[k][1]}</span>` } as unknown as SiteCtx;
+
+/** C3: who teaches this. Sorted by classes; `singles` folds one-class teachers into one row linking there. */
+export interface Teach { sp: number | null; langs: string[]; classes: number; series?: number; hours: number; href: string }
+export function whoTable(ctx: SiteCtx, rows: Teach[], o: { singles?: string } = {}): string {
+  if (!rows.length) return '';
+  let list = [...rows].sort((a, b) => b.classes - a.classes || b.hours - a.hours);
+  let single: Teach[] = [];
+  if (o.singles) {
+    single = list.filter((r) => r.classes === 1);
+    if (single.length >= 2) list = list.filter((r) => r.classes > 1);
+    else single = [];
+  }
+  const lang = (ls: string[]) => ls.map((l) => (l === 'he' || l === 'yi' || l === 'en' ? ctx.t(l) : esc(l))).join(', ');
+  const tr = list
+    .map((r) => {
+      const ser = r.series && r.series > 1 ? ` <span class="ms-q">${ctx.t('inSeries')} ${num(r.series)} ${ctx.t('seriesN')}</span>` : '';
+      return `<tr${r.sp !== null ? ` data-sp="${r.sp}"` : ''}><th scope="row"><a href="${esc(r.href)}">${ctx.speakerHtml(r.sp)}</a></th><td class="ms-c-l">${lang(r.langs)}</td><td>${num(r.classes)}${ser}</td><td class="ms-c-h">${num(r.hours)}</td></tr>`;
+    })
+    .join('');
+  const tail = single.length
+    ? `<tr><th scope="row"><a href="${esc(o.singles as string)}">${ctx.t('oneEach')}</a> <span class="ms-q">(${num(single.length)})</span></th><td class="ms-c-l">${lang([...new Set(single.flatMap((r) => r.langs))])}</td><td>${num(single.length)}</td><td class="ms-c-h">${num(Math.round(single.reduce((a, r) => a + r.hours, 0) * 10) / 10)}</td></tr>`
+    : '';
+  return `<table class="ms-who" data-sec-index><caption>${ctx.t('whoTeaches')}</caption><thead><tr><th scope="col">${ctx.t('colTeacher')}</th><th scope="col" class="ms-c-l">${ctx.t('language')}</th><th scope="col">${ctx.t('colClasses')}</th><th scope="col" class="ms-c-h">${ctx.t('colHours')}</th></tr></thead><tbody>${tr}${tail}</tbody></table>`;
+}
+
+/** C3 piece variant: maamarim with year, parts, hours and who taught each (with part counts). */
+export interface PieceRow { label: string; href: string; year?: number; parts: number; hours: number; teachers: { sp: number | null; parts: number; href: string }[] }
+export function pieceTable(ctx: SiteCtx, rows: PieceRow[]): string {
+  if (!rows.length) return '';
+  const tr = rows
+    .map((r) => {
+      const yr = r.year ? `<span class="ui-en">${r.year}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(r.year)}</span>` : '';
+      const who = [...r.teachers].sort((a, b) => b.parts - a.parts)
+        .map((t) => `<li${t.sp !== null ? ` data-sp="${t.sp}"` : ''}><a href="${esc(t.href)}">${ctx.speakerHtml(t.sp)}</a> <span class="ms-n">${num(t.parts)}</span></li>`).join('');
+      return `<tr><th scope="row" dir="auto"><a href="${esc(r.href)}">${r.label}</a></th><td class="ms-c-y">${yr}</td><td>${num(r.parts)}</td><td class="ms-c-h">${num(r.hours)}</td><td><ul class="ms-who-t">${who}</ul></td></tr>`;
+    })
+    .join('');
+  return `<table class="ms-who ms-pieces" data-sec-index><thead><tr><th scope="col">${ctx.t('colPiece')}</th><th scope="col" class="ms-c-y">${ctx.t('year')}</th><th scope="col">${ctx.t('colParts')}</th><th scope="col" class="ms-c-h">${ctx.t('colHours')}</th><th scope="col">${ctx.t('taughtBy')}</th></tr></thead><tbody>${tr}</tbody></table>`;
+}
+
+function dayNum(d: number): string {
+  return `<span class="ui-en">${d}</span><span class="ui-he" lang="he" dir="rtl">${hebNum(d)}</span>`;
+}
+function rec(n: number): [string, string] {
+  return n === 1 ? ['1 recording', 'שיעור 1'] : [`${n} recordings`, `${n} שיעורים`];
+}
+function cells(ctx: SiteCtx, mm: string, get: (d: number) => { n: number; href: string } | undefined): string {
+  const mn = monthName(ctx, mm);
+  let out = '';
+  for (let d = 1; d <= 30; d++) {
+    const c = get(d);
+    const dd = String(d).padStart(2, '0');
+    if (c && c.n > 0) {
+      const [e, h] = rec(c.n);
+      out += `<li data-d="${mm}-${dd}"><a href="${esc(c.href)}" aria-label="${esc(`${d} ${mn.en}, ${e}`)}" data-he-label="${esc(`${hebNum(d)} ${mn.he}, ${h}`)}">${dayNum(d)}<span class="ms-n">${num(c.n)}</span></a></li>`;
+    } else out += `<li data-d="${mm}-${dd}" class="ms-g0"><span>${dayNum(d)}</span></li>`;
+  }
+  return `<ol class="ms-grid-days">${out}</ol>`;
+}
+
+/** C4: one month as 30 cells in rows of 10; days with recordings link (to `#d-MM-DD` or their page). */
+export function monthGrid(ctx: SiteCtx, mm: string, days: Map<number, { n: number; href: string }>): string {
+  const mn = monthName(ctx, mm);
+  return `<nav class="ms-grid" data-sec-index data-grid="month" aria-label="${esc(`${mn.en}, by day`)}" data-he-label="${esc(`${mn.he}, ${STRINGS.byDay[1]}`)}">${cells(ctx, mm, (d) => days.get(d))}</nav>`;
+}
+
+/** C4 year mode: every month (Tishrei first) with its 30 cells; keys "MM-DD"; month names link when `monthHref`. */
+export function yearCalGrid(ctx: SiteCtx, days: Map<string, { n: number; href: string }>, monthHref?: (mm: string) => string): string {
+  const months = MONTH_ORDER.filter((mm) => mm !== '13' || [...days.keys()].some((k) => k.startsWith('13-')));
+  const lis = months
+    .map((mm) => {
+      const name = monthHtml(ctx, mm);
+      const has = [...days.keys()].some((k) => k.startsWith(`${mm}-`));
+      const head = monthHref && has ? `<a href="${esc(monthHref(mm))}">${name}</a>` : name;
+      return `<li><span class="ms-grid-m">${head}</span>${cells(ctx, mm, (d) => days.get(`${mm}-${String(d).padStart(2, '0')}`))}</li>`;
+    })
+    .join('');
+  return `<nav class="ms-grid ms-grid-y" data-sec-index data-grid="year" aria-label="By day" data-he-label="${STRINGS.byDay[1]}"><ol class="ms-grid-months">${lis}</ol></nav>`;
+}
+
+/** C5: decades with content as rows of 10 year cells (5739 / תשל"ט); `decadeHref` links the decade label. */
+export function yearGrid(ctx: SiteCtx, years: Map<number, { n: number; href: string }>, decadeHref?: (d: number) => string): string {
+  if (!years.size) return '';
+  const decades = [...new Set([...years.keys()].map((y) => Math.floor(y / 10) * 10))].sort((a, b) => a - b);
+  const yl = (y: number) => `<span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>`;
+  const lis = decades
+    .map((d) => {
+      const label = `<span class="ui-en">${d}s</span><span class="ui-he" lang="he" dir="rtl">${hebYear(d)}</span>`;
+      const head = decadeHref ? `<a href="${esc(decadeHref(d))}">${label}</a>` : label;
+      let cs = '';
+      for (let u = 0; u < 10; u++) {
+        const y = d + u;
+        const c = years.get(y);
+        if (c && c.n > 0) {
+          const [e, h] = rec(c.n);
+          cs += `<li><a href="${esc(c.href)}" aria-label="${esc(`${y}, ${e}`)}" data-he-label="${esc(`${hebYear(y)}, ${h}`)}">${yl(y)}<span class="ms-n">${num(c.n)}</span></a></li>`;
+        } else cs += `<li class="ms-g0"><span>${yl(y)}</span></li>`;
+      }
+      return `<li><span class="ms-grid-m">${head}</span><ol class="ms-grid-days">${cs}</ol></li>`;
+    })
+    .join('');
+  return `<nav class="ms-grid ms-grid-ys" data-sec-index data-grid="years" aria-label="Years" data-he-label="${STRINGS.byYear[1]}"><ol class="ms-grid-months">${lis}</ol></nav>`;
+}
+
+/** C6: ranges of `size` parts ("1–20", "21–40" …) linking to `#p-<from>`; the caller renders a group per range. */
+export function partStrip(ctx: SiteCtx, n: number, size = 20): { strip: string; ranges: { id: string; from: number; to: number }[] } {
+  const ranges: { id: string; from: number; to: number }[] = [];
+  for (let f = 1; f <= n; f += size) ranges.push({ id: `p-${f}`, from: f, to: Math.min(n, f + size - 1) });
+  if (ranges.length < 2) return { strip: '', ranges };
+  const lis = ranges.map((r) => `<li><a href="#${r.id}">${num(r.from)}–${num(r.to)}</a></li>`).join('');
+  return { strip: `<nav class="ms-strip" data-sec-index data-grid="parts" aria-label="${STRINGS.partsNav[0]}" data-he-label="${STRINGS.partsNav[1]}"><ol>${lis}</ol></nav>`, ranges };
+}
+
+/** C7: the breadcrumb. `trail` is every page above (site home first); `current` the HTML label of this one. */
+export function crumbs(ctx: SiteCtx, trail: Crumb[], current: string): string {
+  const lis = trail.map((c) => `<li><a href="${esc(c.href)}">${c.label}</a></li>`).join('');
+  return `<nav class="ms-crumbs" aria-label="${STRINGS.breadcrumb[0]}" data-he-label="${STRINGS.breadcrumb[1]}"><ol>${lis}<li aria-current="page">${current}</li></ol></nav>`;
+}
+
+/**
+ * C8: prev / next among siblings, written out; `at` = [position, of]; `strip` numbered squares
+ * (up to 60, `current` marked); `all` a closed list of every sibling. `label` is plain text
+ * (the nav's accessible name, e.g. "Chapters").
+ */
+export function siblings(ctx: SiteCtx, o: { label: string; prev?: Link | null; next?: Link | null; at?: [number, number]; strip?: (Link & { n: number; current?: boolean })[]; all?: Link[] }): string {
+  const prev = o.prev ? `<a class="ms-sib-prev" rel="prev" href="${esc(o.prev.href)}"><span class="ms-pn-k">${ctx.t('prevItem')}</span> <span class="ms-pn-l">${o.prev.label}</span></a>` : '<span aria-hidden="true"></span>';
+  const next = o.next ? `<a class="ms-sib-next" rel="next" href="${esc(o.next.href)}"><span class="ms-pn-k">${ctx.t('nextItem')}</span> <span class="ms-pn-l">${o.next.label}</span></a>` : '<span aria-hidden="true"></span>';
+  const at = o.at ? `<span class="ms-sib-at">${num(o.at[0])} ${ctx.t('of')} ${num(o.at[1])}</span>` : '<span></span>';
+  const strip = o.strip && o.strip.length > 1 && o.strip.length <= 60
+    ? `<ol class="ms-sib-strip chips">${o.strip.map((s) => s.current ? `<li><a href="${esc(s.href)}" aria-current="page" title="${esc(stripTags(s.label))}">${num(s.n)}</a></li>` : `<li><a href="${esc(s.href)}" title="${esc(stripTags(s.label))}">${num(s.n)}</a></li>`).join('')}</ol>`
+    : '';
+  const all = o.all && o.all.length > 1 && !strip
+    ? `<details class="ms-sib-all"><summary>${ctx.t('allOf')} ${num(o.all.length)}</summary><ul class="ms-index">${o.all.map((l) => `<li><a href="${esc(l.href)}">${l.label}</a></li>`).join('')}</ul></details>`
+    : '';
+  if (!o.prev && !o.next && !strip && !all) return '';
+  return `<nav class="ms-sibs" aria-label="${esc(o.label)}"><div class="ms-sibs-pn">${prev}${at}${next}</div>${strip}${all}</nav>`;
+}
+
+/** C8 "Elsewhere": the same subject on other collections and the archive. Links only. */
+export function related(ctx: SiteCtx, links: Link[]): string {
+  if (!links.length) return '';
+  return `<nav class="ms-related" aria-labelledby="rel-h"><h2 id="rel-h">${ctx.t('elsewhere')}</h2><ul>${links.map((l) => `<li><a href="${esc(l.href)}">${l.label}</a></li>`).join('')}</ul></nav>`;
+}
+
+function stripTags(h: string): string {
+  // The English span only, for title attributes.
+  const en = /<span class="ui-en">([^<]*)<\/span>/.exec(h);
+  return (en ? en[1] as string : h.replace(/<[^>]+>/g, '')).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 }
 
 // --- paging ------------------------------------------------------------------

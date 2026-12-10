@@ -14,6 +14,14 @@ import { compile, type EvalEnv, type Expr } from './select';
 
 export { esc };
 
+/** A link with an HTML label (bilingual spans allowed). */
+export interface Link { href: string; label: string }
+/** One step of a breadcrumb trail: an absolute href (with ctx.base) and an HTML label. */
+export type Crumb = Link;
+
+/** Lists of more rows than this get compact rows (`ms-list-c`, DESIGN C9). */
+export const COMPACT_ROWS = 12;
+
 export interface PageSpec {
   /** Site-relative path with the route's vars filled in: `/likkutei-amarim/27/`. */
   path: string;
@@ -21,6 +29,15 @@ export interface PageSpec {
   title: Bilingual;
   /** Whatever the module's `pages` wants `render` to have. */
   data?: unknown;
+  /**
+   * Breadcrumb items above this page, site home first (absolute hrefs). Absent: the build
+   * makes one from the page's URL ancestors that are pages. The current page is added last.
+   */
+  trail?: Crumb[];
+  /** Short HTML label of this page in breadcrumbs (default: its title). */
+  crumb?: string;
+  /** One clear sequence (a month of Hayom Yom): `<main data-long="ordered">`, may run to 4,000 px with a grid on top. */
+  long?: 'ordered';
 }
 
 export interface ModuleDef {
@@ -172,7 +189,8 @@ export class SiteCtx {
     const bar = opts.toolbar !== false && playable && rows.length > 1
       ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${this.t('playAll')}</button></div>`
       : '';
-    return `<div class="ms-listwrap">${bar}<ul class="ms-list${opts.cls ? ` ${esc(opts.cls)}` : ''}" data-ms-list>${items}</ul></div>`;
+    const compact = rows.length > COMPACT_ROWS ? ' ms-list-c' : '';
+    return `<div class="ms-listwrap">${bar}<ul class="ms-list${compact}${opts.cls ? ` ${esc(opts.cls)}` : ''}" data-ms-list>${items}</ul></div>`;
   }
 
   stats(rows: RecordingDetail[]): { n: number; h: number; speakers: number } {

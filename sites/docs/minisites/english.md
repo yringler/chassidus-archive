@@ -88,3 +88,6 @@ Concept items 1–4 and 7. Specific: `label_en` for the subjects this site shows
 - The whole interface reads in English; `dir="ltr"`; Hebrew titles render RTL inside it.
 - Each start-here path plays its first three items in order.
 - Every link out lands on a sibling page that has English content.
+
+## Layout (2026-12-10)
+- Teacher and narrow pages that page say why on page 1 (`withPagedWhy`, lib.ts).

@@ -11,9 +11,10 @@
   "select": {"all": [{"has": ["genre", "genre:farbrengen"]}, {"not": {"speaker": 87}}, {"not": {"has": ["flags", "teacher_duplicate"]}}], "extra_sources": ["baras"]},
   "featured": null,
   "today": "/day/:cal/",
+  "parents": {"/day/": "/days/", "/year/": "/years/", "/e/": "/days/"},
   "routes": [
     {"path": "/", "module": "site:home", "title": {"he": "התוועדויות חסידים", "en": "Farbrengens"}, "params": {"people": 12}},
-    {"path": "/day/:cal/", "module": "site:day", "params": {"recent": 4}},
+    {"path": "/day/:cal/", "module": "site:day", "params": {"recent": 1}},
     {"path": "/days/", "module": "site:day", "title": {"he": "תאריכים", "en": "Dates"}, "nav": {"he": "תאריכים", "en": "Dates"}},
     {"path": "/who/", "module": "site:who", "title": {"he": "המשפיעים", "en": "The mashpi'im"}, "nav": {"he": "משפיעים", "en": "Mashpi'im"}},
     {"path": "/who/:speaker/", "module": "site:who"},

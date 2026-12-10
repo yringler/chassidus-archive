@@ -23,6 +23,8 @@
   import ContinueShelf from '../../lib/components/ContinueShelf.svelte';
   import Wheel from './Wheel.svelte';
   import Stack from './Stack.svelte';
+  import MonthGrid from './MonthGrid.svelte';
+  import { place } from '../../lib/place.svelte';
   import { buildRing, comingUp, dayIndex, dayTotal, findCal, isShabbos, mmdd } from './ring';
 
   let { route }: ViewProps = $props();
@@ -48,12 +50,21 @@
   const anchor = $derived(todayAt < 0 ? -1 : Math.min(days.length - 1, todayAt + (night ? 1 : 0)));
   const ring = $derived(buildRing(days, Math.max(0, anchor), data.counts));
   const param = $derived(route.params['day'] ?? null);
+  /** `/day/MM`: a month, not a day. */
+  const month = $derived(param && /^\d\d$/.test(param) ? param : null);
   const at = $derived(param ? findCal(days, anchor, param) : anchor);
   const day: LuachDay | undefined = $derived(days[at]);
   const sel = $derived(at >= anchor && at - anchor < ring.days.length ? at - anchor : -1);
   const calSid = $derived(day?.cal ?? (param ? `cal:${param}` : null));
   const sub = $derived(calSid ? data.subjectBySid(calSid) : undefined);
   const total = $derived(calSid ? dayTotal(data.counts, calSid) : { about: 0, said: 0, all: 0 });
+
+  // Breadcrumb on a day page: Today › Kislev › 19 Kislev.
+  $effect(() => {
+    if (!param || month) return;
+    const m = data.subjectBySid(`cal:${param.slice(0, 2)}`);
+    place.set({ trail: [{ href: '/', label: tr('Today', 'היום') }, ...(m ? [{ href: `/day/${m.slug}`, label: labelOf(m) }] : [])], current: labelOf(sub) || (day ? pick(day.hd) : param) });
+  });
 
   // ---- navigation ---------------------------------------------------------------------
   function go(path: string, patch: Record<string, string | null> = {}, replace = true) {
@@ -176,7 +187,9 @@
 </script>
 
 <div class="td" style:--td-c-about="var(--wa-color-cyan-60)" style:--td-c-shab="var(--wa-color-orange-60)">
-  {#if !data.luach}
+  {#if month}
+    <MonthGrid mm={month} />
+  {:else if !data.luach}
     <div class="td-loading" aria-busy="true"><p>{tr('Loading the calendar…', 'טוען את הלוח…')}</p></div>
   {:else}
     <section class="td-hero" aria-label={tr('The calendar', 'הלוח')}>
@@ -306,6 +319,11 @@
 
     <ContinueShelf max={4} />
 
+    <details class="td-fold" data-sec id="s-week">
+      <summary>
+        <h2>{tr('This week', 'השבוע')}</h2>
+        <span class="td-q">{tr('This Shabbos', 'שבת זו')}: <bdi>{parsha.map(labelOf).join(' – ') || '…'}</bdi>{#if up0} · {tr('Coming up', 'בקרוב')}: <bdi>{named(up0Sub) || sidLabel(up0.sid)}</bdi>{/if}</span>
+      </summary>
     <section class="td-grid" aria-label={tr('This week', 'השבוע')}>
       <Stack id="stack-shabbos" filter={filterOf(parsha)} tone="said">
         {#snippet head(n)}
@@ -353,10 +371,15 @@
         {/snippet}
       </Stack>
     </section>
+    </details>
 
     {#if day}
+      <details class="td-fold" data-sec id="s-learn">
+      <summary>
+        <h2 id="td-learn-h">{tr('Daily learning', 'שיעורים יומיים')}</h2>
+        <span class="td-q">{LEARN.map((c) => (day.learning[c.key] ? pick(day.learning[c.key]!.label) : '')).filter(Boolean).join(' · ')}</span>
+      </summary>
       <section class="td-learn" aria-labelledby="td-learn-h">
-        <h2 id="td-learn-h">{tr('Daily learning', 'שיעורים יומיים')} <span class="td-q">· {pick(day.hd)}</span></h2>
         <div class="td-grid3">
           {#each LEARN as c (c.key)}
             {@const r = day.learning[c.key]}
@@ -378,6 +401,7 @@
           {/each}
         </div>
       </section>
+      </details>
     {/if}
   {/if}
 </div>
@@ -622,9 +646,20 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: var(--wa-space-l);
   }
-  .td-learn h2 {
-    margin: 0 0 var(--wa-space-s);
+  .td-fold {
+    margin: 0;
+  }
+  .td-fold summary {
+    justify-content: start;
+    flex-wrap: wrap;
+    gap: 0 var(--wa-space-m);
+  }
+  .td-fold summary h2 {
+    margin: 0;
     font-size: var(--wa-font-size-l);
+  }
+  .td-fold[open] > section {
+    padding: var(--wa-space-s);
   }
   .td-grid3 {
     display: grid;

@@ -31,6 +31,9 @@ The farbrengens of mashpi'im and elder chassidim, by occasion and by who is spea
 
 About 870 static pages **[E]**.
 
+## Page layout (owner's rule, 2026-12-10)
+A day page (`/day/<MM-DD>/`) shows the latest farbrengen and the newest year open. The other years follow as a year grid (C5) and closed decade groups (`y-5770s`), each year a block `#y<year>` (`decades()` in `modules/_lib.ts`). A mashpia's page (`/who/<id>/`) uses the same layout once it has more than 12 farbrengens. `/who/` lists the speakers with 20 or more recordings and puts the rest in two closed groups. A year page (`/year/<yyyy>/`) with more than 20 farbrengens puts each month in a closed group `m-MM`. `/sit/` is one page with three closed length bands. Event rows are compact.
+
 ## Distinctive features
 - **Play the whole evening.** An event's parts queue in order; the player shows "חלק 4 מתוך 15".
 - **The Yud-Tes Kislev page** is the site's flagship: 671 recordings, shown by year with the speakers of each year, linked from `moadim`.

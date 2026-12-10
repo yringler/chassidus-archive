@@ -11,7 +11,7 @@
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
-import { numParam, type Params } from '../../../framework/modules/util';
+import { numParam, secId, sections, type Params, type Sec } from '../../../framework/modules/util';
 import { albums, collectionOf, conf, dedupe, inCats, listHtml, rand, sleeves, stats, type Row } from './lib';
 import { scopeLabel } from '../../_lib/headline';
 
@@ -57,16 +57,20 @@ const home: ModuleDef = {
     if (doors.length) out.push(`<nav class="ms-doors"><ul>${doors.join('')}</ul></nav>`);
 
     // Collections as walls of sleeves.
+    // Each collection a collapsible group, closed by default (owner default), with an index of collections.
     const placed = new Set<number>();
+    const cols: Sec[] = [];
     for (const col of c.collections) {
       const list = all.filter((a) => collectionOf(ctx, a)?.id === col.id);
       if (!list.length) continue;
       list.forEach((a) => placed.add(a.id));
       const rows = dedupe(ctx, list.flatMap((a) => a.rows));
-      out.push(`<section class="ng-collection${col.featured ? ' is-featured' : ''}"><h2>${ctx.b(col.title)} <span class="ng-col-n">${stats(ctx, rows)}</span></h2>${col.note ? `<p class="ms-sub">${ctx.b(col.note)}</p>` : ''}${sleeves(ctx, list)}</section>`);
+      const id = secId('c-', col.id);
+      cols.push({ id, label: ctx.b(col.title), count: list.length, links: `<p class="ms-sub ng-col-n">${stats(ctx, rows)}${col.note ? ` · ${ctx.b(col.note)}` : ''}</p>`, body: sleeves(ctx, list) });
     }
     const rest = all.filter((a) => !placed.has(a.id));
-    if (rest.length) out.push(`<section class="ng-collection"><h2>${ctx.b(T.other)}</h2>${sleeves(ctx, rest)}</section>`);
+    if (rest.length) cols.push({ id: 'c-other', label: ctx.b(T.other), count: rest.length, body: sleeves(ctx, rest) });
+    out.push(`<section class="ng-collections"><h2>${ctx.b({ en: 'Albums', he: 'אלבומים' })}</h2>${sections(ctx, cols, { index: 'auto' })}</section>`);
 
     return out.join('\n');
   },

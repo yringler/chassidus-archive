@@ -185,6 +185,29 @@ export function yearLabel(y: number, lang: 'en' | 'he'): string {
   return lang === 'he' ? hebYear(y) : String(y);
 }
 
+/** A linear scale (the part of d3-scale the charts use, without its 9 KB). */
+export interface Lin {
+  (v: number): number;
+  invert(p: number): number;
+}
+export function lin(d0: number, d1: number, r0: number, r1: number): Lin {
+  const k = (r1 - r0) / (d1 - d0 || 1);
+  const f = ((v: number) => r0 + (v - d0) * k) as Lin;
+  f.invert = (p) => d0 + (p - r0) / k;
+  return f;
+}
+
+/** Round ticks from 0 to just past `max`, about `n` steps (d3's `nice(n)` then `ticks(n)` on [0, max]). */
+export function niceTicks(max: number, n: number): number[] {
+  const raw = max / n;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const e = raw / p;
+  const step = (e >= 7.07 ? 10 : e >= 3.16 ? 5 : e >= 1.41 ? 2 : 1) * p;
+  const out: number[] = [];
+  for (let t = 0; t < max + step; t += step) out.push(Math.round(t * 1e6) / 1e6);
+  return out;
+}
+
 /** Hours with one decimal (the table and the chart readouts show the same string). */
 export function h1(h: number): number {
   return Math.round(h * 10) / 10;
@@ -292,7 +315,8 @@ export function valuesOf(x: RecordingIndex, look: Look, dep: Int8Array, o: Ordin
  * would return it for the speaker, the selection and that value: Browse matches a rebbe by the
  * subject on the row, where the charts also derive it through the subject tree, and it has no
  * "none" value. Each level splits at the shallowest depth giving two or more entries (a speaker
- * whose rows are all on one sefer is split by its parts). Under a selected work the entries are
+ * whose rows are all on one sefer is split by its parts; a value holding 95% of the rows does not
+ * count as a split, so "The Rebbe's voice" on the Rebbe's own page gives way to the year). Under a selected work the entries are
  * its parts, which replace it in the Browse filter (a part implies its work). Rows Browse cannot
  * reach stay on the page, or, when still more than FULL, are split by year of the text on this
  * page.
@@ -318,7 +342,8 @@ export function planList(x: RecordingIndex, look: Look, listed: readonly Fact[],
         const values = (o: Ordinal) => valuesOf(x, look, dep, o, level, d, under);
         const counts = new Map<number | string, number>();
         for (const f of reachable) for (const v of values(f.o)) counts.set(v, (counts.get(v) ?? 0) + 1);
-        if (counts.size >= 2) found = { values, counts };
+        // A level whose one value holds (nearly) every row is no split: look a level deeper, or skip it.
+        if (counts.size >= 2 && Math.max(...counts.values()) < 0.95 * reachable.length) found = { values, counts };
         else if (level === 'se' || counts.size === 0) break;
       }
       if (!found) {

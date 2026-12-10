@@ -388,4 +388,354 @@
   .site-foot .build {
     margin-block: var(--wa-space-s) 0;
   }
+
+  /* C2 collapsible groups: details[data-sec] with the heading and count in the summary */
+  details[data-sec],
+  details.fold {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  details[data-sec]::details-content,
+  details.fold::details-content {
+    padding: 0;
+  }
+  details[data-sec] > summary,
+  details.fold > summary {
+    margin: 0;
+    padding: var(--wa-space-2xs) 0;
+    border-radius: 0;
+    justify-content: flex-start;
+  }
+  details[data-sec] > summary::after,
+  details.fold > summary::after {
+    rotate: none;
+  }
+  details[data-sec] details[data-sec] {
+    margin-inline-start: var(--wa-space-m);
+  }
+  details[data-sec] details[data-sec]:last-child {
+    border-block-end: 0;
+  }
+  details[data-sec] > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--wa-space-s);
+    padding-block: var(--wa-space-2xs);
+    cursor: pointer;
+    list-style: none;
+  }
+  details[data-sec] > summary::-webkit-details-marker {
+    display: none;
+  }
+  details[data-sec] > summary > :is(h2, h3, h4) {
+    margin: 0;
+    font-size: 1.05em;
+  }
+  details[data-sec] > summary > .n {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+    font-variant-numeric: tabular-nums;
+  }
+  /* The chevron at the inline end, pointing along the reading direction when closed, down when open. */
+  details[data-sec] > summary::after {
+    content: '';
+    margin-inline-start: auto;
+    align-self: center;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    border-inline-end: 2px solid var(--wa-color-text-quiet);
+    border-block-end: 2px solid var(--wa-color-text-quiet);
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+  }
+  details[data-sec]:dir(rtl) > summary::after {
+    transform: rotate(45deg);
+  }
+  details[data-sec][open] > summary::after {
+    transform: rotate(45deg);
+  }
+  details[data-sec] > summary:focus-visible {
+    outline: 2px solid var(--wa-color-focus, var(--wa-color-brand-border-loud));
+    outline-offset: 2px;
+  }
+  details[data-sec] > summary:hover > :is(h2, h3, h4) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .sec-links {
+    margin-block: 0 var(--wa-space-2xs);
+    font-size: var(--wa-font-size-s);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--wa-space-m);
+  }
+  .sec-bar {
+    margin-block: var(--wa-space-xs) 0;
+    text-align: end;
+  }
+  .sec-all {
+    font: inherit;
+    font-size: var(--wa-font-size-s);
+    padding: 0.1em 0.6em;
+    border: 1px solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-s);
+    background: var(--wa-color-surface-raised);
+    color: var(--wa-color-text-link, inherit);
+    min-block-size: 0;
+    cursor: pointer;
+  }
+  .sec-all .x-c,
+  .sec-all[aria-pressed='true'] .x-o {
+    display: none;
+  }
+  .sec-all[aria-pressed='true'] .x-c {
+    display: inline;
+  }
+
+  /* C1 section index */
+  .secs {
+    margin-block: var(--wa-space-m);
+  }
+  .secs h2 {
+    font-size: var(--wa-font-size-m);
+    margin-block: 0 var(--wa-space-2xs);
+  }
+  .secs ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wa-space-3xs) var(--wa-space-m);
+  }
+  .secs ol ol {
+    display: inline;
+    font-size: var(--wa-font-size-s);
+  }
+  .secs ol ol li {
+    display: inline;
+    margin-inline-start: var(--wa-space-xs);
+  }
+  .secs ol ol li:first-child::before {
+    content: '(';
+  }
+  .secs ol ol li:last-child::after {
+    content: ')';
+  }
+  .secs-cols > ol {
+    display: block;
+    columns: 15rem;
+    column-gap: var(--wa-space-l);
+  }
+  .secs-cols > ol > li {
+    break-inside: avoid;
+  }
+  .secs .n,
+  .cal .n,
+  .who .n {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+    font-variant-numeric: tabular-nums;
+  }
+  .secs .sec-all {
+    margin-block-start: var(--wa-space-xs);
+  }
+
+  /* C4/C5 grids: cells of days or years with counts */
+  .cal {
+    margin-block: var(--wa-space-m);
+  }
+  .cal ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cal .cells {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(1.75rem, 1fr));
+    gap: 2px;
+    max-inline-size: 30rem;
+  }
+  .cal-y > ol,
+  .cal-yrs > ol {
+    display: grid;
+    gap: var(--wa-space-2xs);
+  }
+  .cal-y > ol > li,
+  .cal-yrs > ol > li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: center;
+    gap: var(--wa-space-xs);
+  }
+  .cal .m {
+    font-size: var(--wa-font-size-s);
+  }
+  @media (min-width: 56rem) {
+    .cal-y .cells {
+      grid-template-columns: repeat(30, minmax(1.4rem, 1fr));
+      max-inline-size: none;
+    }
+  }
+  .cal .cells > li > * {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 1.9rem;
+    border-radius: var(--wa-border-radius-s);
+    font-size: var(--wa-font-size-xs, 0.8rem);
+    line-height: 1.1;
+    text-decoration: none;
+  }
+  .cal .cells .c0 {
+    color: var(--wa-color-text-quiet);
+    opacity: 0.6;
+  }
+  .cal .cells a {
+    border: 1px solid var(--wa-color-surface-border);
+  }
+  .cal .cells a .n {
+    font-size: 0.75em;
+  }
+  .cal .cells a.t2 {
+    background: var(--wa-color-brand-fill-quiet);
+  }
+  .cal .cells a.t3 {
+    background: var(--wa-color-brand-fill-normal);
+  }
+  .cal .cells a:hover {
+    border-color: var(--wa-color-brand-border-loud);
+  }
+  @media (pointer: coarse) {
+    .cal .cells > li > * {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  /* C3 who teaches this */
+  .who {
+    border-collapse: collapse;
+    inline-size: 100%;
+    font-size: var(--wa-font-size-s);
+  }
+  .who caption {
+    text-align: start;
+    color: var(--wa-color-text-quiet);
+    padding-block-end: var(--wa-space-2xs);
+  }
+  table.who th,
+  table.who td {
+    text-align: start;
+    padding: 0.15em 0.5em;
+    border-block-end: 1px solid var(--wa-color-surface-border);
+    font-weight: normal;
+    font-family: inherit;
+    color: inherit;
+  }
+  table.who thead th {
+    color: var(--wa-color-text-quiet);
+  }
+  .who td:nth-child(3),
+  .who td:nth-child(4) {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 35rem) {
+    .who .w-l,
+    .who .w-h {
+      display: none;
+    }
+  }
+
+  /* C8 siblings: previous / next with the position; arrows drawn here, mirrored in Hebrew */
+  .sibs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--wa-space-2xs) var(--wa-space-m);
+    margin-block: var(--wa-space-xs);
+  }
+  .sibs .pos {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+  }
+  .sibs a[rel='prev']::before {
+    content: '← ';
+  }
+  .sibs a[rel='next']::after {
+    content: ' →';
+  }
+  .sibs:dir(rtl) a[rel='prev']::before {
+    content: '→ ';
+  }
+  .sibs:dir(rtl) a[rel='next']::after {
+    content: ' ←';
+  }
+  .go::after {
+    content: ' →';
+  }
+  .go:dir(rtl)::after {
+    content: ' ←';
+  }
+  details.fold {
+    margin-block-start: var(--wa-space-l);
+  }
+  details.fold > summary {
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--wa-space-s);
+    list-style: none;
+  }
+  details.fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.fold > summary::after {
+    content: '';
+    margin-inline-start: auto;
+    align-self: center;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    border-inline-end: 2px solid var(--wa-color-text-quiet);
+    border-block-end: 2px solid var(--wa-color-text-quiet);
+    transform: rotate(-45deg);
+  }
+  details.fold:dir(rtl) > summary::after,
+  details.fold[open] > summary::after {
+    transform: rotate(45deg);
+  }
+  details.fold > summary > h2 {
+    margin: 0;
+  }
+  /* Folds in a run (outline levels, seforim of series): one compact line each */
+  details.fold.sub-fold {
+    margin-block-start: 0;
+  }
+  details.sub-fold > summary > :is(h2, h3, h4) {
+    margin: 0;
+    font-size: var(--wa-font-size-l);
+  }
+  details.sub-fold > summary > .fold-s {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+}
+
+@layer tlt {
+  .also {
+    margin: 0;
+    padding-inline-start: var(--wa-space-l);
+    font-size: var(--wa-font-size-s);
+  }
 }

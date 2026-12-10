@@ -22,7 +22,8 @@ import { select } from './select';
 import { buildStories } from './stories';
 
 const BUDGET_JS_GZ = 120 * 1024;
-const BUDGET_CSS_GZ = 25 * 1024;
+// 25 KB plus the 1.5 KB the section components (DESIGN C1–C9) may add to framework.css.
+const BUDGET_CSS_GZ = 26.5 * 1024;
 const MAX_FILES = 15000;
 /** Largest HTML page; modules page their lists at 200 rows and util.PAGE_BYTES of row HTML to stay under it. */
 const MAX_PAGE = 450 * 1024;

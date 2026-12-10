@@ -6,13 +6,14 @@
  *    which the home page's "coming date" box pulls in through today.json.
  *  - `/days/` (no var): the calendar of dates by month, with the farbrengens dated by month only.
  * params:
- *   recent?: 6   years shown in the "coming date" part of a day page
+ *   recent?: 6   years shown open in the "coming date" part of a day page (site.json: 1); the
+ *                rest are a year grid and closed decade groups
  */
 import type { Bilingual, Sid } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { MONTH_ORDER, numParam, type Params } from '../../../framework/modules/util';
-import { calHtml, calText, datesNote, dayHref, dayKey, durHtml, eventHref, eventList, events, eventsByDay, evening, niggunimStrip, pair, partsHtml, rowsOf, whoHtml, yearHtml, recStats, type Ev } from './_lib';
+import { calHtml, decades, calText, datesNote, dayHref, dayKey, durHtml, eventHref, eventList, events, eventsByDay, evening, niggunimStrip, pair, partsHtml, rowsOf, whoHtml, yearHtml, recStats, type Ev } from './_lib';
 
 function byYear(evs: Ev[]): [number | null, Ev[]][] {
   const m = new Map<number | null, Ev[]>();
@@ -33,12 +34,25 @@ function statsLine(ctx: SiteCtx, evs: Ev[]): string {
   return `<span class="fb-stats">${parts.join(' <span class="ms-sep" aria-hidden="true">·</span> ')}</span>`;
 }
 
-function yearBlocks(ctx: SiteCtx, ys: [number | null, Ev[]][]): string {
+function yearBlocks(ctx: SiteCtx, ys: [number | null, Ev[]][], lv = 3): string {
   return ys.map(([y, evs]) => {
     const sp = new Set(evs.map((e) => e.speaker).filter((s) => s !== null)).size;
     const who = sp ? `${num(sp)} ${sp === 1 ? pair('speaker', 'מתוועד') : pair('speakers', 'מתוועדים')}` : '';
-    return `<section class="fb-yr-block" id="y${y ?? 'none'}"><h3 class="fb-yr-h">${yearHtml(y)} <span class="fb-yr-who">${who}</span></h3>${eventList(ctx, evs, { who: true })}</section>`;
+    return `<section class="fb-yr-block" id="y${y ?? 'none'}"><h${lv} class="fb-yr-h">${yearHtml(y)} <span class="fb-yr-who">${who}</span></h${lv}>${eventList(ctx, evs, { who: true })}</section>`;
   }).join('');
+}
+
+/**
+ * The years after the first `recent`: a year grid (C5) over every year, each cell linking to its
+ * block, then the earlier years in closed decade groups (`y-5730s`, C2), so a date with forty years
+ * of farbrengens opens at about two screens. Few earlier years (8 or less) stay as plain blocks.
+ */
+function earlier(ctx: SiteCtx, ys: [number | null, Ev[]][], recent: number): string {
+  const old = ys.slice(recent);
+  if (!old.length) return '';
+  const h2 = `<h2>${pair('Earlier years', 'שנים קודמות')}</h2>`;
+  if (old.flatMap((y) => y[1]).length <= 12) return `<section class="fb-earlier">${h2}${yearBlocks(ctx, old)}</section>`;
+  return `<section class="fb-earlier">${h2}${decades(ctx, old, (yrs, lv) => yearBlocks(ctx, yrs, lv), ys)}</section>`;
 }
 
 const day: ModuleDef = {
@@ -65,8 +79,7 @@ const day: ModuleDef = {
       : '';
     const head = pageHead(ctx, `${pair('For', 'לכבוד')} ${calHtml(ctx, sid)}`, statsLine(ctx, evs));
     const top = `<div class="fb-day-top" data-ms-today-content>${head}${latestHtml}${yearBlocks(ctx, ys.slice(0, recent))}</div>`;
-    const rest = ys.length > recent ? `<section class="fb-earlier"><h2>${pair('Earlier years', 'שנים קודמות')}</h2>${yearBlocks(ctx, ys.slice(recent))}</section>` : '';
-    const jump = ys.length > 8 ? `<nav class="fb-jump" aria-label="Years" data-he-label="שנים"><ul class="fb-chips">${ys.map(([y]) => `<li><a href="#y${y ?? 'none'}">${yearHtml(y)}</a></li>`).join('')}</ul></nav>` : '';
+    const rest = earlier(ctx, ys, recent);
     const all = [...eventsByDay(ctx).keys()];
     const i = all.indexOf(sid);
     const nb = (s: Sid | undefined) => {
@@ -74,7 +87,7 @@ const day: ModuleDef = {
       const h = dayHref(ctx, s);
       return h ? { href: h, label: calHtml(ctx, s) } : null;
     };
-    return `${top}${jump}${rest}${datesNote()}${niggunimStrip()}${prevNext(ctx, nb(all[i - 1]), nb(all[i + 1]))}`;
+    return `${top}${rest}${datesNote()}${niggunimStrip()}${prevNext(ctx, nb(all[i - 1]), nb(all[i + 1]))}`;
   },
 };
 
@@ -98,7 +111,7 @@ function calendar(ctx: SiteCtx, title: Bilingual): string {
   const undated = events(ctx).filter((e) => !e.days.length && !e.month);
   const undatedHtml = undated.length ? `<section class="fb-month"><h2>${pair('Other dates', 'מועדים אחרים')}</h2>${eventList(ctx, undated, { who: true, when: true, year: true })}</section>` : '';
   const total = events(ctx);
-  return `${pageHead(ctx, ctx.b(title), `${num(byDay.size)} ${pair('dates', 'תאריכים')} · ${recStats(rowsOf(total))}`)}${datesNote()}${months}${undatedHtml}`;
+  return `${pageHead(ctx, ctx.b(title), `${num(byDay.size)} ${pair('dates', 'תאריכים')} · ${recStats(rowsOf(total))}`)}${datesNote()}<div class="fb-months">${months}</div>${undatedHtml}`;
 }
 
 export default day;

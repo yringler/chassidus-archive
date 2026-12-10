@@ -27,11 +27,13 @@ import {
   groupSeries,
   seriesTree,
 } from './a2/list';
+import { folds, yearGrid } from './a2/secs';
 
 /** A rebbe's maamarim and sichos over this many are grouped by year (the Rebbe 481, the Rashab 204). */
 const PIECES_GROUP_OVER = 60;
 
-/** Pieces as one grid, or over `PIECES_GROUP_OVER` a grid per year of the text (in order, "Year not listed" last), each with its count, and a contents line. */
+/** Pieces as one grid, or over `PIECES_GROUP_OVER` a year grid (C5) over the decades as closed
+ * blocks, each year's pieces under its own heading inside ("Year not listed" last). */
 function piecesByYear(ctx: Ctx, model: Model, pieces: readonly Subject[]): string {
   if (pieces.length <= PIECES_GROUP_OVER) return grid(ctx, pieces);
   const by = new Map<number, Subject[]>();
@@ -46,16 +48,25 @@ function piecesByYear(ctx: Ctx, model: Model, pieces: readonly Subject[]): strin
     const ys = y ? model.subject(`year:${y}`) : undefined;
     return ys ? ctx.label(ys) : y ? String(y) : ctx.ui('Year not listed', 'שנה לא צוינה');
   };
-  return (
-    `<ul class="chips">${years.map((y) => `<li><a href="#py-${y}">${label(y)}</a> <span class="count">${ctx.count(by.get(y)!.length)}</span></li>`).join('')}</ul>` +
-    years
-      .map((y) => {
-        const ys = y ? model.subject(`year:${y}`) : undefined;
-        const head = ys && ys.recordings > 0 ? ctx.link(ys) : label(y);
-        return `<h3 class="grid-h" id="py-${y}">${head} <span class="count">${ctx.count(by.get(y)!.length)}</span></h3>` + grid(ctx, by.get(y)!);
-      })
-      .join('')
-  );
+  const cells = new Map<number, { n: number; href: string; text: string }>();
+  for (const y of years) if (y) cells.set(y, { n: by.get(y)!.length, href: `#py-${y}`, text: label(y) });
+  const decades = [...new Set(years.map((y) => (y ? Math.floor(y / 10) * 10 : 0)))];
+  const blocks = decades.map((d) => {
+    const ys = years.filter((y) => (y ? Math.floor(y / 10) * 10 : 0) === d);
+    return {
+      id: `pd-${d || 'none'}`,
+      head: d ? ctx.ui(`${d}s`, `שנות ה־${d}`) : ctx.ui('Year not listed', 'שנה לא צוינה'),
+      meta: ctx.ui(`${ys.reduce((n, y) => n + by.get(y)!.length, 0)} maamarim and sichos`, `${ys.reduce((n, y) => n + by.get(y)!.length, 0)} מאמרים ושיחות`),
+      body: ys
+        .map((y) => {
+          const ysub = y ? model.subject(`year:${y}`) : undefined;
+          const head = ysub && ysub.recordings > 0 ? ctx.link(ysub) : label(y);
+          return `<h4 class="grid-h" id="py-${y}">${head} <span class="count">${ctx.count(by.get(y)!.length)}</span></h4>` + grid(ctx, by.get(y)!);
+        })
+        .join(''),
+    };
+  });
+  return yearGrid(ctx, cells, { decadeHref: (d) => `#pd-${d}`, label: 'Years' }) + folds(ctx, blocks, { budget: 0 });
 }
 
 type Data = Paged<SubjectIndex> | null;
@@ -98,13 +109,14 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const main =
     `<h1>${ctx.ui(...S.seforim)}</h1>` +
     `<p class="intro">${ctx.ui('By rebbe, then work, part, section and maamar or sicha.', 'לפי רבי, ספר, חלק, פרק ומאמר או שיחה.')}</p>` +
-    rebbes
-      .map(
-        (r) =>
-          `<section><h2>${ctx.link(r)} <span class="count">${ctx.count(r.canonical)}</span></h2>${workTree(ctx, model, liveChildren(model, r.i, 'work'))}</section>`,
-      )
-      .join('') +
-    section(ctx.ui('Other works', 'ספרים נוספים'), workTree(ctx, model, loose));
+    folds(
+      ctx,
+      [
+        ...rebbes.map((r) => ({ head: ctx.link(r), n: r.canonical, body: workTree(ctx, model, liveChildren(model, r.i, 'work')) })),
+        { head: ctx.ui('Other works', 'ספרים נוספים'), n: null, body: workTree(ctx, model, loose) },
+      ],
+      { level: 2, budget: 30 },
+    );
   return ctx.layout({
     title: 'Seforim',
     path,
@@ -119,12 +131,15 @@ function index(model: Model, ctx: Ctx, path: string): string {
 function rebbePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): string {
   const s = model.subjects[route.data.item]!;
   const pieces = maamarim(model, s.i).sort((a, b) => tot(b) - tot(a) || a.ord - b.ord);
-  const top =
-    section(ctx.ui('Works', 'ספרים'), workTree(ctx, model, liveChildren(model, s.i, 'work'))) +
-    section(
-      ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'),
-      piecesByYear(ctx, model, pieces),
-    );
+  const works = liveChildren(model, s.i, 'work');
+  const top = folds(
+    ctx,
+    [
+      { head: ctx.ui('Works', 'ספרים'), n: works.length, body: workTree(ctx, model, works) },
+      { head: ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), n: pieces.length, body: piecesByYear(ctx, model, pieces) },
+    ],
+    { level: 2, budget: 60 },
+  );
   return renderSubject(model, ctx, route, { top, grouping: byFacet(ctx, model, 'work', ctx.ui('Not tied to a work', 'ללא ספר')) });
 }
 
@@ -134,17 +149,28 @@ function workPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): st
   const numbered = secs.filter(isNumbered);
   const named = secs.filter((x) => !isNumbered(x));
   const pieces = maamarim(model, s.i);
-  const top =
-    section(ctx.ui('Parts', 'חלקים'), workTree(ctx, model, liveChildren(model, s.i, 'work'))) +
-    section(
-      ctx.ui('Chapters and sections', 'פרקים'),
-      grid(ctx, numbered, undefined, true) +
-        // Sections without a chapter number (introductions, a title page) follow the numbered grid under their own label.
-        (named.length && numbered.length ? `<h3 class="grid-h">${ctx.ui('Introductions and other sections', 'הקדמות וחלקים נוספים')}</h3>` : '') +
-        grid(ctx, named),
-    ) +
-    section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, pieces)) +
-    section(ctx.ui('Series', 'סדרות'), seriesOf(ctx, model, s.sid));
+  const parts = liveChildren(model, s.i, 'work');
+  const nSeries = (seriesOf(ctx, model, s.sid).match(/<li\b/g) ?? []).length;
+  // Each kind of content is a block that starts closed once they pass two screens together.
+  const top = folds(
+    ctx,
+    [
+      { head: ctx.ui('Parts', 'חלקים'), n: parts.length, body: workTree(ctx, model, parts) },
+      {
+        head: ctx.ui('Chapters and sections', 'פרקים'),
+        n: secs.length,
+        body:
+          grid(ctx, numbered, undefined, true) +
+          // Sections without a chapter number (introductions, a title page) follow the numbered grid under their own label.
+          (named.length && numbered.length ? `<h3 class="grid-h">${ctx.ui('Introductions and other sections', 'הקדמות וחלקים נוספים')}</h3>` : '') +
+          grid(ctx, named),
+      },
+      { head: ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), n: pieces.length, body: grid(ctx, pieces) },
+      // a long tree of series (one line per speaker) starts closed: it would fill the screen
+      { head: ctx.ui('Series', 'סדרות'), n: nSeries ? null : 0, body: seriesOf(ctx, model, s.sid), closed: nSeries > 12 },
+    ],
+    { level: 2, budget: 60 },
+  );
   return renderSubject(model, ctx, route, { top });
 }
 
@@ -152,7 +178,7 @@ function sectionPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>):
   const s = model.subjects[route.data.item]!;
   const sibs = liveChildren(model, s.parent, 'section');
   const k = sibs.findIndex((x) => x.i === s.i);
-  const nav = siblingNav(ctx, sibs[k - 1], sibs[k + 1]);
+  const nav = siblingNav(ctx, sibs[k - 1], sibs[k + 1], { label: 'Sections', at: [k + 1, sibs.length] });
   const kids = liveChildren(model, s.i, 'section');
   const top =
     section(ctx.ui('Sections', 'פרקים'), grid(ctx, kids, undefined, kids.every(isNumbered))) +

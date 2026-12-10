@@ -79,3 +79,6 @@ Concept items 1 (with `hm_path` for the Rebbe's stories and series grouping), 2,
 - "Tell me a story" in English plays one of the 177 English stories.
 - A numbered series plays `#1`, `#2`, `#3` in order.
 - Rows without a speaker render with the HM collection name instead of a blank.
+
+## Layout (2026-12-10)
+- Every grouped list (about, tellers, stories): closed groups with an index; compact rows over 12; page 1 of a paged list says why.

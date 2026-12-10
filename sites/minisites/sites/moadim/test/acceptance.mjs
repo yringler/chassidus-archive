@@ -26,19 +26,19 @@ for (const file of ['today.json', 'next.json']) {
 }
 
 // 2. Yud-Tes Kislev: > 900 recordings in bands, no daily Tanya of the month.
-const pagesOf = (dir) => [join(dir, 'index.html'), ...(existsSync(join(dir, 'page')) ? readdirSync(join(dir, 'page')).map((n) => join(dir, 'page', n, 'index.html')) : [])];
-// 19 Kislev is over 400 recordings: an outline by band, with narrower pages under /03-19/ (every
-// page under it, its bands, and the inline rows of the outline page).
+const pagesOf = (dir) => [join(dir, 'index.html'), ...(existsSync(join(dir, 'page')) ? readdirSync(join(dir, 'page'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(dir, 'page', e.name, 'index.html')) : [])];
+// 19 Kislev is over 200 recordings: its bands are closed groups, each band of 10+ with a page under
+// /03-19/ (and sefer, maamar or year pages below that); every page holds its rows in groups.
 const allPages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? allPages(join(dir, e.name)) : e.name === 'index.html' ? [join(dir, e.name)] : []));
 const ids = new Set();
 let bandsOk = true;
 const kislevPages = allPages(join(site, '03-19'));
 for (const f of kislevPages) {
   const h = readFileSync(f, 'utf8');
-  const at = h.indexOf('class="mo-bands"') >= 0 ? h.indexOf('class="mo-bands"') : h.indexOf('class="ms-outline"');
+  const at = h.indexOf('class="mo-bands"') >= 0 ? h.indexOf('class="mo-bands"') : h.indexOf('<main');
   if (at < 0) { bandsOk = false; continue; }
   for (const m of h.slice(at).matchAll(/class="ms-row[^"]*"[^>]*data-id="([^"]+)"/g)) ids.add(m[1]);
-  if (h.includes('class="mo-bands"') && !/class="mo-band"/.test(h)) bandsOk = false;
+  if (h.includes('class="mo-bands"') && !/class="(mo-band|ms-group|ms-sec-out)[" ]/.test(h)) bandsOk = false;
 }
 ok(ids.size > 900 && bandsOk, `19 Kislev: ${ids.size} recordings in bands over ${kislevPages.length} pages`);
 const det = new Map();
@@ -56,7 +56,7 @@ const key = (s) => s.slice(4).toLowerCase().replace(/_/g, '-');
 const big = [...occ].filter(([, n]) => n >= 20);
 const missing = big.filter(([s]) => !existsSync(join(site, key(s), 'index.html')));
 ok(missing.length === 0, `${big.length} occasions with ≥ 20 recordings, ${big.length - missing.length} have a page ${missing.map((x) => x[0]).join(' ')}`);
-const monthHtml = readdirSync(join(site, 'month')).flatMap((m) => pagesOf(join(site, 'month', m))).map((f) => readFileSync(f, 'utf8')).join('');
+const monthHtml = readdirSync(join(site, 'month'), { withFileTypes: true }).filter((e) => e.isDirectory()).flatMap((e) => pagesOf(join(site, 'month', e.name))).map((f) => readFileSync(f, 'utf8')).join('');
 const small = [...occ].filter(([, n]) => n < 20);
 const onMonth = small.filter(([s]) => monthHtml.includes(`id="d-${s.slice(4).replace(/_/g, '-')}"`));
 const dailyOnly = small.filter(([s]) => ![...det.values()].some((r) => r.canonical && ['hm', 'otzer'].includes(r.src) && r.cal.includes(s) && /^(occasion|both)$/.test(r.cal_role[s]) && !r.genre.includes('genre:daily')));
@@ -84,8 +84,10 @@ ok(kislev !== nissan, `accent: Kislev ${kislev}, Nissan ${nissan}`);
 //    (audio requests answered with a short local WAV).
 const wav = (() => { const n = 8000; const b = Buffer.alloc(44 + n); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40); b.fill(128, 44); return b; })();
 await pg.route(/\.(mp3|m4a|wav|ogg)(\?|$)/i, (r) => r.fulfill({ status: 200, contentType: 'audio/wav', body: wav }));
-for (const path of ['/moadim/', '/moadim/03-19/', '/moadim/03-19/farbrengen/5770s/page/2/', '/moadim/month/03/', '/moadim/pirkei-avos/']) {
+for (const path of ['/moadim/', '/moadim/03-19/', '/moadim/03-19/maamar/sefer-hamaamarim/', '/moadim/month/03/', '/moadim/pirkei-avos/']) {
   await pg.goto(`http://localhost:${port}${path}`, { waitUntil: 'networkidle' });
+  // Lists sit in closed groups: open the ones around the first row, as a reader would.
+  await pg.evaluate(() => { let d = document.querySelector('.ms-row')?.closest('details'); while (d) { d.open = true; d = d.parentElement?.closest('details'); } });
   const row = pg.locator('.ms-row').first();
   const hasSrc = await row.locator('a', { hasText: 'Source' }).count();
   const btn = row.locator('button.ms-play');

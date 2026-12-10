@@ -11,7 +11,9 @@
  */
 import type { Facet, Ordinal, Series, Sid, Speaker, SpeakerId, Subject, SubjectIndex, Totals } from '@tlt/data/types';
 import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
-import { FACET_NAMES, S } from '../../build/strings';
+import { FACET_NAMES, LANG_NAMES, S } from '../../build/strings';
+import { dayText, type Entry, folds, partStrip, type Sec, expandAll, hebYear, INDEX_OVER, monthGrid, plainText, recCount, sectionIndex, secs, sibs, TRIGGER, type Teach, unlink, whoTable, yearCalGrid, yearGrid } from './secs';
+export { TRIGGER } from './secs';
 
 export const PAGE = 200;
 /** The longest list a page may hold: two pages of `PAGE` (owner rule, AGENTS.md "Pagination and counts"). Longer lists become outlines. */
@@ -34,6 +36,13 @@ export function pagedRoutes<T>(base: string, item: T, n: number): Route<Paged<T>
 }
 
 export const slicePage = <T>(list: readonly T[], page: number): T[] => list.slice((page - 1) * PAGE, page * PAGE);
+
+/** Why a list is paged (R10): its groups do not split it further. */
+export const pagedWhy = (ctx: Ctx): string =>
+  `<p class="count" data-paged-why>${ctx.ui(
+    'Two pages of 200: the groups below are in order across both pages, and no narrower page holds them yet.',
+    'שני עמודים של 200: הקבוצות למטה ממשיכות לפי הסדר בשני העמודים, ועדיין אין דף מצומצם יותר שמכיל אותן.',
+  )}</p>`;
 
 /** "(page 2 of 7)" in both languages, or `''` on an unpaged list. */
 export function pageNote(ctx: Ctx, page: number, pages: number): string {
@@ -87,18 +96,40 @@ function classKey(model: Model, o: Ordinal): [number, number] {
 /** A group key per row; rows with the same key are listed under one heading. */
 export interface Grouping {
   key(o: Ordinal): string;
-  /** Heading HTML of a group (`''`: no heading). */
+  /** Heading HTML of a group (`''`: no heading). Links in it are dropped from the summary: put them in `links`. */
   head(key: string): string;
+  /** Links shown as the group's first line (the speaker's page, his slice of the subject). */
+  links?(key: string, n: number): string;
   /** Order of the groups: lower first. Default: by size, largest first. */
   rank?(key: string, size: number): number;
   /** Order inside a group (default: `classOrder`). */
   within?(a: Ordinal, b: Ordinal): number;
   /** Row options for a row in the group. */
   row?(o: Ordinal, key: string): RecordingRowOptions;
-  /** Give each group an anchor (`groupId(key)`), for a table of contents. */
+  /** Kept for callers; every group has an id now (`id`, default `groupId`). */
   anchors?: boolean;
+  /** Anchor id of a group (default `groupId(key)`). */
+  id?(key: string): string;
   /** A second level: a group whose rows have two or more sub keys is split under subheadings. */
   sub?: SubGrouping;
+  /** The groups read in their own order (years, days, parts): a one-row group stays in place as a row. Otherwise one-row groups are gathered into one trailing group. */
+  ordered?: boolean;
+  /** Row options of a row gathered into the trailing group (default: the group's label as the lead). */
+  single?(o: Ordinal, key: string): RecordingRowOptions;
+  /** Heading of the trailing group (default "One recording each"). */
+  singlesHead?: (n: number) => string;
+  /** Groups above the trailing group at most (the rest join it). */
+  maxGroups?: number;
+  /** A level above the groups (a group's month, decade, work): consecutive groups with one outer key are nested under it. */
+  outer?: OuterGrouping;
+}
+
+/** The level above a grouping's groups (C2 nesting, two levels at most). */
+export interface OuterGrouping {
+  key(groupKey: string): string;
+  head(outerKey: string): string;
+  id(outerKey: string): string;
+  links?(outerKey: string, n: number): string;
 }
 
 /** Subheadings inside a group (a speaker's series on a chapter page). */
@@ -151,54 +182,267 @@ export function sortGrouped(model: Model, list: readonly Ordinal[], g: Grouping)
   });
 }
 
-/** A list already sorted by `sortGrouped`, rendered as consecutive groups. Filterable over 50 rows. */
-export function groupedList(ctx: Ctx, model: Model, list: readonly Ordinal[], g: Grouping, opts: RecordingRowOptions = {}): string {
-  if (!list.length) return '';
-  // Groups whose rows fall in two or more subgroups get subheadings.
-  const subs = new Map<string, Set<string>>();
-  if (g.sub) for (const o of list) {
-    const k = g.key(o);
-    let set = subs.get(k);
-    if (!set) subs.set(k, (set = new Set()));
-    set.add(g.sub.key(o));
-  }
-  const split = (k: string) => (subs.get(k)?.size ?? 0) > 1;
-  const parts: string[] = [];
-  let cur: string | null = null;
-  let curSub: string | null = null;
-  let body = '';
-  let rows: string[] = [];
-  const flushSub = () => {
-    if (!rows.length) return;
-    body += curSub !== null && cur !== null && split(cur) ? `<div class="sub"><h4 class="sub-h">${g.sub!.head(curSub)}</h4><ol class="recs">${rows.join('')}</ol></div>` : `<ol class="recs">${rows.join('')}</ol>`;
-    rows = [];
-  };
-  const flush = () => {
-    flushSub();
-    if (cur === null) return;
-    const h = g.head(cur);
-    const id = g.anchors ? ` id="${groupId(cur)}"` : '';
-    parts.push(`<section data-group${id}>${h ? `<h3 class="group-h">${h}</h3>` : ''}${body}</section>`);
-    body = '';
-  };
+/** Anchor id of a group of a grouping. */
+export const idOf = (g: Grouping, key: string): string => (g.id ? g.id(key) : groupId(key));
+/** Id of the trailing group of one-row groups. */
+export const SINGLES_ID = 'g-singles';
+
+/** Consecutive runs of one key. */
+function runsOf(list: readonly Ordinal[], key: (o: Ordinal) => string): { key: string; rows: Ordinal[] }[] {
+  const out: { key: string; rows: Ordinal[] }[] = [];
   for (const o of list) {
-    const k = g.key(o);
-    if (k !== cur) {
-      flush();
-      cur = k;
-      curSub = null;
+    const k = key(o);
+    const last = out[out.length - 1];
+    if (last && last.key === k) last.rows.push(o);
+    else out.push({ key: k, rows: [o] });
+  }
+  return out;
+}
+
+const hoursOf = (model: Model, rows: readonly Ordinal[]): number => Math.round(rows.reduce((s, o) => s + (model.rows[o]!.duration_s ?? 0), 0) / 360) / 10;
+/** "25 recordings · 14.2 h" for a group's summary. */
+export const groupMeta = (ctx: Ctx, model: Model, rows: readonly Ordinal[]): string => {
+  const h = hoursOf(model, rows);
+  return recCount(ctx, rows.length) + (h >= 0.1 ? ` · ${ctx.hours(h)}` : '');
+};
+
+/** How a grouped list renders on one page. */
+export interface ListView {
+  /** Row options for every row. */
+  opts?: RecordingRowOptions;
+  /** Force groups closed or open (default: closed when the page holds more than `TRIGGER` rows in 3+ groups). */
+  closed?: boolean;
+  /** Heading level of the groups (default 3). */
+  level?: 2 | 3;
+  /** Base path and page of a paged list (index entries on the other page link across). */
+  base?: string;
+  page?: number;
+}
+
+export interface GroupedBlock {
+  /** The groups of the current page (`<div class="groups">`, with "Expand all" when closed). */
+  html: string;
+  /** One index entry per group, across every page of the list. */
+  entries: Entry[];
+  /** Groups (`details[data-sec]`, nested ones included) on the current page. */
+  groups: number;
+  closed: boolean;
+}
+
+/**
+ * A list already sorted by `sortGrouped`, as collapsible groups (C2) with index entries (C1).
+ * `all` is the whole list; the current page (`view.page`, 200 rows a page) is rendered.
+ * - groups are `<details data-sec id>`, closed when the page triggers;
+ * - one-row groups are never their own group: in an ordered grouping the row stays in place with
+ *   the group's label as its lead and its id; otherwise they (and groups beyond `maxGroups`) are
+ *   gathered into one trailing group, each row keeping its group's id;
+ * - with `g.outer`, consecutive groups are nested under their outer group.
+ */
+export function groupedBlock(ctx: Ctx, model: Model, all: readonly Ordinal[], g: Grouping, view: ListView = {}): GroupedBlock {
+  const page = view.page ?? 1;
+  const pages = view.base !== undefined ? pageCount(all.length) : 1;
+  const entries: Entry[] = [];
+  let html = '';
+  let groups = 0;
+  let closed = false;
+  for (let p = 1; p <= pages; p++) {
+    const rows = pages > 1 ? slicePage(all, p) : [...all];
+    const here = p === page;
+    const r = planPage(ctx, model, rows, g, view, here, view.base !== undefined && p !== page ? pagePath(view.base, p) : '');
+    entries.push(...r.entries);
+    if (here) {
+      html = r.html;
+      groups = r.groups;
+      closed = r.closed;
     }
-    if (g.sub) {
-      const sk = g.sub.key(o);
-      if (sk !== curSub) {
-        flushSub();
-        curSub = sk;
+  }
+  return { html, entries, groups, closed };
+}
+
+function planPage(ctx: Ctx, model: Model, rows: readonly Ordinal[], g: Grouping, view: ListView, render: boolean, prefix: string): GroupedBlock {
+  const opts = view.opts ?? {};
+  const runs = runsOf(rows, g.key);
+  // Closed when the rows and their headings would pass two screens (series subheadings count too).
+  const subHeads = g.sub ? runs.reduce((n, r) => { const k = runsOf(r.rows, g.sub!.key).length; return n + (k > 1 ? k : 0); }, 0) : 0;
+  const closed = view.closed ?? (rows.length * 33 + runs.length * 60 + subHeads * 30 > 800 && rows.length > 12);
+  const level = view.level ?? 3;
+  const label = (k: string) => unlink(g.head(k)) || ctx.ui('Other recordings', 'הקלטות נוספות');
+  const rowHtml = (o: Ordinal, k: string, extra: RecordingRowOptions = {}, id?: string) => {
+    const h = ctx.recordingRow(o, { ...opts, ...(g.row ? g.row(o, k) : {}), ...extra });
+    return id ? h.replace('<li class="rec"', `<li class="rec" id="${id}"`) : h;
+  };
+  // Rows of a group, split under series subheadings when they fall in two or more.
+  const body = (run: { key: string; rows: Ordinal[] }) => {
+    if (!render) return '';
+    const sub = g.sub;
+    const parts = sub ? runsOf(run.rows, sub.key) : [run];
+    if (!sub || parts.length < 2) return `<ol class="recs">${run.rows.map((o) => rowHtml(o, run.key)).join('')}</ol>`;
+    return parts.map((s) => `<div class="sub"><h4 class="sub-h">${sub.head(s.key)}</h4><ol class="recs">${s.rows.map((o) => rowHtml(o, run.key)).join('')}</ol></div>`).join('');
+  };
+  const entries: Entry[] = [];
+  let groups = 0;
+  const href = (id: string) => `${prefix}#${id}`;
+  // A long group on a closed page opens onto its series (two or more), else onto runs of 25.
+  const SPLIT = 25;
+  const subSecs = (run: { key: string; rows: Ordinal[] }, id: string): { secs: Sec[]; entries: Entry[] } | null => {
+    if (!closed || run.rows.length <= SPLIT) return null;
+    const sub = g.sub;
+    const parts = sub ? runsOf(run.rows, sub.key) : [];
+    const out: Sec[] = [];
+    if (sub && parts.length >= 2 && parts.length <= 40) {
+      for (const p of parts) {
+        const h = sub.head(p.key);
+        out.push({ id: `${id}-s${p.key || 'none'}`, label: h.replace(/ <span class="count">.*?<\/span>$/, ''), n: p.rows.length, meta: groupMeta(ctx, model, p.rows), links: linksOf(h), body: render ? `<ol class="recs">${p.rows.map((o) => rowHtml(o, run.key)).join('')}</ol>` : '' });
+      }
+    } else {
+      for (let k = 0; k < run.rows.length; k += SPLIT) {
+        const part = run.rows.slice(k, k + SPLIT);
+        const first = model.rows[part[0]!]!;
+        out.push({
+          id: `${id}-p${k + 1}`,
+          label: ctx.ui(`${k + 1}–${k + part.length}`, `${k + 1}–${k + part.length}`) + (first.title ? ` <span class="sec-first">${ctx.text(first.title, first.l)}</span>` : ''),
+          n: part.length,
+          meta: groupMeta(ctx, model, part),
+          body: render ? `<ol class="recs" start="${k + 1}">${part.map((o) => rowHtml(o, run.key)).join('')}</ol>` : '',
+        });
       }
     }
-    rows.push(ctx.recordingRow(o, { ...opts, ...(g.row ? g.row(o, k) : {}) }));
+    return { secs: out, entries: out.map((x) => ({ href: href(x.id), label: unlink(x.label.replace(/ <span class="sec-first">.*$/, '')), n: x.n })) };
+  };
+
+  // One level of runs as HTML; entries pushed to `into`.
+  const level1 = (list: { key: string; rows: Ordinal[] }[], into: Entry[], lv: 2 | 3 | 4, sfx = '', canSplit = false): string => {
+    const singles = g.ordered ? [] : list.filter((r) => r.rows.length === 1);
+    const big = g.ordered ? list : list.filter((r) => r.rows.length > 1);
+    const max = g.maxGroups ?? 40;
+    const gatherAll = !g.ordered && (singles.length >= 3 || big.length > max);
+    const kept = gatherAll ? [...big].sort((a, b) => b.rows.length - a.rows.length).slice(0, singles.length ? max - 1 : max) : list;
+    const keptSet = new Set(kept);
+    const gathered = gatherAll ? list.filter((r) => !keptSet.has(r)) : [];
+    let out = '';
+    let flat: string[] = [];
+    const flush = () => {
+      if (flat.length) out += `<ol class="recs">${flat.join('')}</ol>`;
+      flat = [];
+    };
+    for (const run of list) {
+      if (!keptSet.has(run)) continue;
+      const id = idOf(g, run.key);
+      if (run.rows.length === 1 && (g.ordered || !gatherAll)) {
+        if (g.ordered) {
+          // In place: the row, led by the group's label, carries the group's id.
+          into.push({ href: href(id), label: label(run.key), n: 1 });
+          if (render) flat.push(rowHtml(run.rows[0]!, run.key, { lead: label(run.key) }, id));
+          continue;
+        }
+      }
+      flush();
+      const split = canSplit ? subSecs(run, id) : null;
+      const links = g.links?.(run.key, run.rows.length) ?? linksOf(g.head(run.key));
+      groups += 1 + (split?.secs.length ?? 0);
+      into.push({ href: href(id), label: label(run.key), n: run.rows.length, ...(split ? { kids: split.entries } : {}) });
+      if (render)
+        // The only group opens onto its closed parts.
+        out += secs(ctx, [{ id, label: g.head(run.key) || label(run.key), n: run.rows.length, meta: groupMeta(ctx, model, run.rows), links, body: split ? secs(ctx, split.secs, { closed, level: Math.min(4, lv + 1) as 3 | 4 }) : body(run), ...(split && list.length === 1 ? { open: true } : {}) }], { closed, level: lv });
+    }
+    flush();
+    if (gathered.length) {
+      const n = gathered.reduce((s, r) => s + r.rows.length, 0);
+      const allSingle = gathered.every((r) => r.rows.length === 1);
+      groups++;
+      const head = g.singlesHead ? g.singlesHead(gathered.length) : allSingle ? ctx.ui(`One recording each (${gathered.length})`, `הקלטה אחת לכל אחד (${gathered.length})`) : ctx.ui(`Others (${gathered.length})`, `אחרים (${gathered.length})`);
+      into.push({ href: href(SINGLES_ID + sfx), label: head, n });
+      if (render) {
+        const rowsH = gathered.flatMap((r) => r.rows.map((o, k) => rowHtml(o, r.key, g.single ? g.single(o, r.key) : { lead: label(r.key) }, k === 0 ? idOf(g, r.key) : undefined)));
+        out += secs(ctx, [{ id: SINGLES_ID + sfx, label: head, n, meta: groupMeta(ctx, model, gathered.flatMap((r) => r.rows)), body: `<ol class="recs">${rowsH.join('')}</ol>` }], { closed, level: lv });
+      }
+    }
+    return out;
+  };
+
+  let html: string;
+  // One outer group on a page (a month page by month) adds nothing: drop the outer level.
+  if (g.outer && new Set(runs.map((r) => g.outer!.key(r.key))).size > 1) {
+    const outer = g.outer;
+    const outs: { key: string; runs: { key: string; rows: Ordinal[] }[] }[] = [];
+    // One group per outer key, in order of first appearance (a stray key later joins its group).
+    for (const r of runs) {
+      const ok = outer.key(r.key);
+      const at = outs.find((x) => x.key === ok);
+      if (at) at.runs.push(r);
+      else outs.push({ key: ok, runs: [r] });
+    }
+    const none = outs.findIndex((x) => x.key === '');
+    if (none >= 0) outs.push(...outs.splice(none, 1));
+    html = '';
+    for (const o of outs) {
+      const n = o.runs.reduce((s, r) => s + r.rows.length, 0);
+      const kids: Entry[] = [];
+      const id = outer.id(o.key);
+      const inner = level1(o.runs, kids, (level + 1) as 3 | 4, `-${id}`);
+      groups++;
+      entries.push({ href: href(id), label: unlink(outer.head(o.key)), n, kids });
+      if (render)
+        html += secs(ctx, [{ id, label: outer.head(o.key), n, meta: groupMeta(ctx, model, o.runs.flatMap((r) => r.rows)), links: outer.links?.(o.key, n) ?? linksOf(outer.head(o.key)), body: inner }], { closed, level });
+    }
+  } else html = level1(runs, entries, level, '', true);
+  return {
+    html: render ? (closed ? `<p class="sec-bar">${expandAll(ctx)}</p>` : '') + `<div class="groups"${rows.length > 50 ? ' data-filter' : ''}>${html}</div>` : '',
+    entries,
+    groups,
+    closed,
+  };
+}
+
+/** The links of a heading (`<a>` elements), as the group's first line. */
+const linksOf = (head: string): string => (head.match(/<a\b[^>]*>.*?<\/a>/g) ?? []).join(' ');
+
+/** A list already sorted by `sortGrouped`, rendered as consecutive groups (C2). Filterable over 50 rows. */
+export function groupedList(ctx: Ctx, model: Model, list: readonly Ordinal[], g: Grouping, opts: RecordingRowOptions = {}, view: Omit<ListView, 'opts'> = {}): string {
+  if (!list.length) return '';
+  return groupedBlock(ctx, model, list, g, { ...view, opts }).html;
+}
+
+/** The index for a grouped block: C1 when it has more than `INDEX_OVER` groups (entries counted with their nested ones), else ''. */
+export function blockIndex(ctx: Ctx, b: GroupedBlock, o: { force?: boolean; head?: string } = {}): string {
+  const n = b.entries.reduce((s, e) => s + 1 + (e.kids?.length ?? 0), 0);
+  if (!o.force && n <= INDEX_OVER) return '';
+  // Over 60 lines, the top level only (letters, decades): their groups name the rest.
+  const es = n > 60 && b.entries.length > 1 ? b.entries.map((e) => ({ ...e, kids: [] })) : b.entries;
+  return sectionIndex(ctx, es, o.head ? { head: o.head } : {});
+}
+
+/**
+ * An ordered list (a class's parts, a series) over `TRIGGER` rows as closed runs of 25 (C2) under a
+ * part strip (C6): "26–50" with the first part's title. Numbering goes on from `start`. Up to
+ * `TRIGGER` rows: one plain numbered list. `cls` is the class of the lists (`recs parts`).
+ */
+export function orderedChunks(ctx: Ctx, model: Model, list: readonly Ordinal[], o: { start?: number; row?: (o: Ordinal) => RecordingRowOptions; cls?: string; size?: number; id?: string; strip?: boolean } = {}): string {
+  const start = o.start ?? 1;
+  const cls = o.cls ?? 'recs';
+  const row = (x: Ordinal) => ctx.recordingRow(x, o.row ? o.row(x) : {});
+  const filt = list.length > 50 ? ' data-filter' : '';
+  if (list.length <= 25) return `<ol class="${cls}"${start > 1 ? ` start="${start}"` : ''}${filt}>${list.map(row).join('')}</ol>`;
+  const size = o.size ?? 25;
+  const pre = o.id ?? 'p';
+  const parts: Sec[] = [];
+  for (let k = 0; k < list.length; k += size) {
+    const part = list.slice(k, k + size);
+    const from = start + k;
+    const to = from + part.length - 1;
+    const first = model.rows[part[0]!]!;
+    parts.push({
+      id: `${pre}-${from}`,
+      label: `${from}–${to}` + (first.title ? ` <span class="sec-first">${ctx.text(first.title, first.l)}</span>` : ''),
+      n: part.length,
+      meta: groupMeta(ctx, model, part),
+      body: `<ol class="${cls}" start="${from}">${part.map(row).join('')}</ol>`,
+    });
   }
-  flush();
-  return `<div class="groups"${list.length > 50 ? ' data-filter' : ''}>${parts.join('')}</div>`;
+  return (
+    (o.strip === false ? `<p class="sec-bar">${expandAll(ctx)}</p>` : partStrip(ctx, parts.map((p) => ({ from: Number(p.id.slice(pre.length + 1)), to: Number(p.id.slice(pre.length + 1)) + p.n - 1, href: `#${p.id}` })))) +
+    `<div class="groups"${filt}>${secs(ctx, parts, { closed: true })}</div>`
+  );
 }
 
 /** A plain ordered list of recordings (series and folder order). */
@@ -208,23 +452,180 @@ export function plainList(ctx: Ctx, list: readonly Ordinal[], opts: (o: Ordinal,
 }
 
 /** Group by speaker: largest first, "Speaker not listed" last; the speaker is in the heading, not the rows.
- * On a subject's page (`about`), a speaker with a slice page on it gets a link there beside the name. */
+ * On a subject's page (`about`), a speaker with a slice page on it gets a link there as the group's first line. */
 export function bySpeaker(ctx: Ctx, model: Model, about?: Subject): Grouping {
   return {
     key: (o) => String(model.index.sp[o] ?? ''),
     head: (k) => {
       const sp = k ? model.speaker(Number(k)) : undefined;
+      return sp ? ctx.label(sp) : ctx.ui(...S.noSpeaker);
+    },
+    links: (k) => {
+      const sp = k ? model.speaker(Number(k)) : undefined;
       if (!sp) {
         const u = about && unlistedSlice(model, about);
-        return ctx.ui(...S.noSpeaker) + (u ? ` <a class="slice" href="${ctx.esc(UNLISTED + about.path)}">${sliceLabel(ctx, sliceCount(catalog(model, null), about.i))}</a>` : '');
+        return u ? `<a class="slice" href="${ctx.esc(UNLISTED + about.path)}">${sliceLabel(ctx, sliceCount(catalog(model, null), about.i))}</a>` : '';
       }
       const href = about ? sliceHref(model, sp.id, about) : null;
-      return ctx.link(sp) + (href ? ` <a class="slice" href="${ctx.esc(href)}">${sliceLabel(ctx, sliceCount(catalog(model, sp.id), about!.i))}</a>` : '');
+      return ctx.link(sp, ctx.ui('Speaker page', 'דף מגיד השיעור')) + (href ? ` <a class="slice" href="${ctx.esc(href)}">${sliceLabel(ctx, sliceCount(catalog(model, sp.id), about!.i))}</a>` : '');
     },
+    id: (k) => `t-${k || 'none'}`,
     rank: (k, n) => (k ? -n : 1),
     row: () => ({ speaker: false }),
+    single: () => ({ speaker: true }),
+    singlesHead: (n) => ctx.ui(`Speakers with one recording (${n})`, `מגידי שיעור עם הקלטה אחת (${n})`),
     sub: bySeries(ctx, model),
   };
+}
+
+/** Anchor id of a subject's group: `y-5739` for a year, `d-03-19` for a day, `m-03` for a month, else `g-<index>`. */
+export function subjectId(s: Subject | undefined): string {
+  if (!s) return 'g-none';
+  const y = /^year:(\d+)$/.exec(s.sid);
+  if (y) return `y-${y[1]}`;
+  const d = /^cal:(\d\d)-(\d\d)$/.exec(s.sid);
+  if (d) return `d-${d[1]}-${d[2]}`;
+  const m = /^cal:(\d\d)$/.exec(s.sid);
+  if (m) return `m-${m[1]}`;
+  return `g-${s.i}`;
+}
+
+/** The year of a year subject, or null. */
+export const yearOf = (s: Subject | undefined): number | null => {
+  const y = s ? /^year:(\d+)$/.exec(s.sid) : null;
+  return y ? Number(y[1]) : null;
+};
+
+/**
+ * The level above subject-keyed groups when there are many: years by decade (`g-y5730`) over 12 year
+ * groups, days by month (`g-m03`) over 8 day groups. `keys` are the grouping's keys (subject indexes as strings).
+ */
+export function subjectOuter(ctx: Ctx, model: Model, keys: readonly string[]): OuterGrouping | undefined {
+  const subs = keys.filter(Boolean).map((k) => model.subjects[Number(k)]!);
+  if (!subs.length) return undefined;
+  // Most keys (80%) must be years or days; the others go to the trailing "not known" / "Other" group.
+  const most = (f: (x: Subject) => boolean) => subs.filter(f).length >= 0.8 * subs.length;
+  if (subs.length > 12 && most((x) => yearOf(x) !== null)) {
+    const dec = (k: string) => {
+      const y = k ? yearOf(model.subjects[Number(k)]) : null;
+      return y !== null && y !== undefined ? String(Math.floor(y / 10) * 10) : '';
+    };
+    return {
+      key: dec,
+      head: (d) => (d ? ctx.ui(`${d}s`, `שנות ה־${d}`) : ctx.ui('Year not known', 'שנה לא ידועה')),
+      id: (d) => `g-y${d || 'none'}`,
+    };
+  }
+  if (subs.length > 8 && most((x) => /^cal:\d\d-\d\d$/.test(x.sid))) {
+    const month = (k: string) => {
+      const sid = k ? model.subjects[Number(k)]!.sid : '';
+      return /^cal:\d\d-\d\d$/.test(sid) ? sid.slice(4, 6) : '';
+    };
+    return {
+      key: month,
+      head: (m) => {
+        const ms = m ? model.subject(`cal:${m}`) : undefined;
+        return ms ? ctx.label(ms) : ctx.ui('Other', 'אחר');
+      },
+      id: (m) => `g-m${m || 'none'}`,
+    };
+  }
+  return undefined;
+}
+
+/**
+ * Groups of an ordered list by the first letter of their names (Hebrew first), for 40+ groups that
+ * neither years nor days divide (a Rebbe's maamarim by opening words). Undefined under 3 letters.
+ */
+export function letterOuter(ctx: Ctx, model: Model, keys: readonly string[]): OuterGrouping | undefined {
+  const subs = keys.filter(Boolean).map((k) => model.subjects[Number(k)]!);
+  if (subs.length <= 40) return undefined;
+  const first = (s: Subject) => [...(s.label_he || s.label_en || '?').replace(/^[^\p{L}\p{N}]+/u, '')][0]?.toUpperCase() ?? '?';
+  const letter = (k: string) => (k ? first(model.subjects[Number(k)]!) : '');
+  if (new Set(subs.map(first)).size < 3) return undefined;
+  return {
+    key: letter,
+    head: (l) => (l ? `<bdi lang="${/[\u0590-\u05FF]/.test(l) ? 'he' : 'en'}">${ctx.esc(l)}</bdi>` : ctx.ui('Other', 'אחר')),
+    id: (l) => `g-l${l ? l.codePointAt(0) : 'none'}`,
+  };
+}
+
+/**
+ * Groups of an ordered list in runs of ten, for 25+ groups that neither years, days nor first
+ * letters divide (a sefer's chapters): "Chapter 1 – Chapter 10". `rank` gives the reading order.
+ */
+export function rangeOuter(ctx: Ctx, model: Model, keys: readonly string[], rank: (k: string) => number): OuterGrouping | undefined {
+  const ks = keys.filter(Boolean).sort((a, b) => rank(a) - rank(b));
+  if (ks.length < 25) return undefined;
+  const at = new Map(ks.map((k, i) => [k, Math.floor(i / 10)]));
+  const name = (k: string | undefined) => (k ? unlink(ctx.label(model.subjects[Number(k)]!)) : '');
+  return {
+    key: (k) => (k ? String(at.get(k) ?? '') : ''),
+    head: (r) => (r ? `${name(ks[Number(r) * 10])} – ${name(ks[Math.min(ks.length, Number(r) * 10 + 10) - 1])}` : ctx.ui('Other', 'אחר')),
+    id: (r) => `g-r${r || 'none'}`,
+  };
+}
+
+/** Leaf entries of an index (nested ones included). */
+const leaves = (es: readonly Entry[]): Entry[] => es.flatMap((e) => (e.kids?.length ? leaves(e.kids) : [e]));
+
+/**
+ * The index of a grouped block: a calendar grid (C4) when its groups are days, a year grid (C5) when
+ * they are 12+ years, else the section index (C1) over `INDEX_OVER` groups. Groups the grid has no cell
+ * for (year not known, the trailing group) get a short C1 after it.
+ */
+export function gridIndex(ctx: Ctx, model: Model, b: GroupedBlock, o: { force?: boolean } = {}): string {
+  const all = leaves(b.entries);
+  const years = new Map<number, { n: number; href: string; text: string }>();
+  const days = new Map<string, Map<number, { n: number; href: string; name: string; text: string }>>();
+  for (const e of all) {
+    const y = /#y-(\d+)$/.exec(e.href);
+    const d = /#d-(\d\d)-(\d\d)$/.exec(e.href);
+    if (y) {
+      const n = Number(y[1]);
+      const ys = model.subject(`year:${n}`);
+      years.set(n, { n: e.n, href: e.href, text: ys ? ctx.pick(ys.label_he, ys.label_en) : ctx.ui(String(n), hebYear(n)) });
+    } else if (d) {
+      let m = days.get(d[1]!);
+      if (!m) days.set(d[1]!, (m = new Map()));
+      m.set(Number(d[2]), { n: e.n, href: e.href, name: e.label, text: dayText(ctx, Number(d[2])) });
+    }
+  }
+  // Groups the grid does not link to (rows with no year, a year on a day page …) get a short C1 after it.
+  const other = (grid: string, head: string) => {
+    const linked = new Set([...grid.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!.replace(/&amp;/g, '&')));
+    const left = b.entries.filter((e) => !linked.has(e.href));
+    return grid + (left.length ? sectionIndex(ctx, left, { head, id: 'secs-h2' }) : '');
+  };
+  const dayCount = [...days.values()].reduce((s, m) => s + m.size, 0);
+  if (years.size >= 12 && years.size >= all.length - 3) {
+    const dec = (d: number) => {
+      const ds = b.entries.filter((e) => e.href.endsWith(`#g-y${d}`));
+      return ds.find((e) => e.href.startsWith('#')) ?? ds[0] ?? null;
+    };
+    return other(yearGrid(ctx, years, { decade: dec, label: 'Years' }), ctx.ui('Also', 'עוד'));
+  }
+  if (dayCount >= 8 && dayCount >= all.length - 3) {
+    const MONTHS = ['01', '02', '03', '04', '05', '13', '06', '07', '08', '09', '10', '11', '12'];
+    const ms = [...days.keys()].sort((a, c) => MONTHS.indexOf(a) - MONTHS.indexOf(c));
+    const mLabel = (mm: string) => {
+      const s = model.subject(`cal:${mm}`);
+      return s ? ctx.label(s) : mm;
+    };
+    if (ms.length === 1) {
+      const mm = ms[0]!;
+      return other(monthGrid(ctx, { label: plainText(mLabel(mm)), days: days.get(mm)! }), ctx.ui('Also', 'עוד'));
+    }
+    const months = ms.map((mm) => {
+      const d = days.get(mm)!;
+      // The month's group on this page when it has one (a month can run over two pages).
+      const ms = b.entries.filter((e) => e.href.endsWith(`#g-m${mm}`));
+      const e = ms.find((x) => x.href.startsWith('#')) ?? ms[0];
+      return { label: mLabel(mm), n: e ? e.n : [...d.values()].reduce((s, x) => s + x.n, 0), href: e?.href ?? null, days: d };
+    });
+    return other(yearCalGrid(ctx, months, { label: 'By day' }), ctx.ui('Also', 'עוד'));
+  }
+  return blockIndex(ctx, b, o);
 }
 
 /** The deepest subject of a facet on a row (a part of a work before the work), or undefined. */
@@ -245,6 +646,7 @@ export function byFacet(ctx: Ctx, model: Model, facet: Facet, none: string, rank
       return s ? String(s.i) : '';
     },
     head: (k) => (k ? ctx.link(model.subjects[Number(k)]!) : none),
+    id: (k) => (k ? subjectId(model.subjects[Number(k)]) : 'g-none'),
     rank: (k, n) => (rank ? rank(k ? model.subjects[Number(k)] : undefined, n) : k ? -n : 1),
   };
 }
@@ -349,6 +751,10 @@ export interface SubjectPageSpec {
   lede?: string[];
   /** Heading of the list (default "Recordings"). */
   listHead?: string;
+  /** The list's index (default `gridIndex`). */
+  index?: (b: GroupedBlock) => string;
+  /** `grouping` groups by speaker (its ids are `t-<id>`): who teaches it is the list's index. */
+  bySpeaker?: boolean;
 }
 
 /**
@@ -390,49 +796,85 @@ export function speakerTarget(model: Model, id: SpeakerId | null | undefined, s:
 }
 
 /**
- * Every speaker of a subject, largest first. A speaker with a slice of it links there, with the
- * slice's count; the others link to `fallback(id)` (their group in the list below), else are plain
- * text, with their count in the list. "Speaker not listed" comes last.
+ * Who teaches the subject (C3): one row per speaker, most recordings first, with languages, series and
+ * hours. A speaker's row opens his group in the list below when it is there (`entries` of a list
+ * grouped by speaker: the table is then the list's index), else his slice of the subject; speakers
+ * with one recording share the list's trailing group's row. Without `entries` the table is not an
+ * index and a speaker without a slice is plain text.
  */
-function subjectSpeakers(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[], fallback: (id: SpeakerId | null) => string | null): string {
-  const items = speakerCounts(model, list).map(([id, n]) => {
-    const sp = model.speaker(id)!;
-    const target = speakerTarget(model, id, s);
-    const count = target ? sliceCount(catalog(model, id), s.i) : n;
-    // No page holds exactly his rows here (and no group below): the name without a link, so the count never opens his whole catalog.
-    const href = target ?? fallback(id);
-    const name = ctx.pick(sp.name_he, sp.name_en) || ctx.label(sp);
-    return [href ? `<a href="${ctx.esc(href)}">${name}</a>` : name, count] as [string, number];
-  });
-  items.sort((a, b) => b[1] - a[1]);
-  // "Speaker not listed" last: its slice when it has one, else its group in the list below.
-  const none = list.filter((o) => model.index.sp[o] === null).length;
-  if (none) {
-    const slice = unlistedSlice(model, s);
-    const href = slice ? UNLISTED + s.path : fallback(null);
-    const label = ctx.ui(...S.noSpeaker);
-    items.push([href ? `<a href="${ctx.esc(href)}">${label}</a>` : label, slice ? sliceCount(catalog(model, null), s.i) : none]);
+function whoTeaches(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[], entries: readonly Entry[] | null, listed: readonly Ordinal[] = []): string {
+  const inList = new Set(listed);
+  const by = new Map<number, Ordinal[]>();
+  for (const o of list) {
+    const k = model.index.sp[o] ?? -1;
+    let l = by.get(k);
+    if (!l) by.set(k, (l = []));
+    l.push(o);
   }
-  return countChips(ctx, items);
+  const href = new Map<string, Entry>();
+  for (const e of entries ?? []) {
+    const m = /#(t-(?:\d+|none)|g-singles)$/.exec(e.href);
+    if (m) href.set(m[1]!, e);
+  }
+  const rows: (Teach & { key: number })[] = [];
+  let singles: Ordinal[] = [];
+  for (const [id, os] of by) {
+    const sp = id < 0 ? undefined : model.speaker(id);
+    const target = sp ? speakerTarget(model, sp.id, s) : id < 0 && unlistedSlice(model, s) ? UNLISTED + s.path : null;
+    const onPage = href.get(`t-${sp ? sp.id : 'none'}`);
+    const n = target ? (sp ? sliceCount(catalog(model, sp.id), s.i) : sliceCount(catalog(model, null), s.i)) : os.length;
+    // On the page but not as his own group: his row is in the trailing group.
+    if (entries && !onPage && (!target || os.some((o) => inList.has(o)))) {
+      singles = singles.concat(os);
+      continue;
+    }
+    if (!target && !entries && os.length === 1) {
+      singles = singles.concat(os);
+      continue;
+    }
+    const langs = [...new Set(os.map((o) => model.index.l[o]).filter((l): l is NonNullable<typeof l> => !!l))].map((l) => ctx.ui(...(LANG_NAMES[l] ?? [l, l]))).join(', ');
+    const series = new Set(os.map((o) => model.rows[o]!.series_id).filter(Boolean)).size;
+    rows.push({
+      key: sp ? n : -1,
+      name: sp ? ctx.pick(sp.name_he, sp.name_en) || ctx.label(sp) : ctx.ui(...S.noSpeaker),
+      href: onPage ? onPage.href : target,
+      langs,
+      classes: series > 1 ? ctx.ui(`${ctx.count(n)} in ${series} series`, `${ctx.count(n)} ב־${series} סדרות`) : ctx.count(n),
+      n,
+      hours: Math.round(os.reduce((t, o) => t + (model.rows[o]!.duration_s ?? 0), 0) / 360) / 10,
+    });
+  }
+  rows.sort((a, b) => b.key - a.key || b.n - a.n);
+  if (singles.length) {
+    const e = href.get('g-singles');
+    const nsp = new Set(singles.map((o) => model.index.sp[o] ?? -1)).size;
+    rows.push({
+      key: -2,
+      name: ctx.ui(`Speakers with one recording (${nsp})`, `מגידי שיעור עם הקלטה אחת (${nsp})`),
+      href: e?.href ?? null,
+      langs: '',
+      classes: ctx.count(singles.length),
+      n: singles.length,
+      hours: Math.round(singles.reduce((t, o) => t + (model.rows[o]!.duration_s ?? 0), 0) / 360) / 10,
+    });
+  }
+  return whoTable(ctx, rows, { index: !!entries });
 }
 
-/** The shared subject page: heading, aliases, lede, `top` and the speakers (page 1), then the grouped
- * paged list, or on a large subject only the recordings no speaker slice holds (`subjectPlan`). */
+/** The shared subject page: heading, aliases, lede, `top` and who teaches it, then the grouped list
+ * (closed groups over two screens), or on a large subject only the recordings no speaker slice holds (`subjectPlan`). */
 export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>, spec: SubjectPageSpec = {}): string {
   const s = model.subjects[route.data.item]!;
   const { page, pages } = route.data;
   const base = s.path;
   const plan = subjectPlan(model, s);
-  const g: Grouping = plan.outline ? { ...bySpeaker(ctx, model, s), anchors: true } : spec.grouping ?? { ...bySpeaker(ctx, model, s), anchors: true };
+  const bySp = plan.outline || !spec.grouping || !!spec.bySpeaker;
+  const g: Grouping = spec.grouping && (!plan.outline || spec.bySpeaker) ? spec.grouping : bySpeaker(ctx, model, s);
   const all = sortGrouped(model, plan.outline ? plan.rest : plan.list, g);
-  const rows = slicePage(all, page);
-  const anchored = g.anchors ? groupsOf(all, g) : [];
-  const anchorOf = (id: SpeakerId | null) => {
-    const x = anchored.find((a) => a.key === String(id ?? ''));
-    return x ? `${page === x.page ? '' : pagePath(base, x.page)}#${groupId(x.key)}` : null;
-  };
+  const block = groupedBlock(ctx, model, all, g, { base, page, ...(pages > 1 ? {} : {}) });
   const aliases = s.aliases.filter((a) => a !== s.label_he && a !== s.label_en).slice(0, 8);
-  const speakers = subjectSpeakers(ctx, model, s, plan.list, anchorOf);
+  const who = whoTeaches(ctx, model, s, plan.list, bySp ? block.entries : null, all);
+  const index = bySp ? '' : spec.index ? spec.index(block) : gridIndex(ctx, model, block);
   const note = plan.outline
     ? `<p class="note">${ctx.ui(
         `Too many recordings for one list: pick a part or a speaker below. Each speaker opens only his recordings on this.${plan.rest.length ? ` Speakers with fewer than ${SLICE_MIN} are listed below.` : ''}`,
@@ -451,9 +893,10 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
     ]) +
     (aliases.length && page === 1 ? `<p class="count">${ctx.ui('Also called', 'נקרא גם')}: ${aliases.map((a) => ctx.text(a)).join(', ')}</p>` : '') +
     (spec.nav ?? '') +
-    (page === 1 ? note + (spec.top ?? '') + section(ctx.ui('Speakers', 'מגידי שיעור'), speakers) : '') +
-    (rows.length
-      ? `<section><h2>${listHead}${plan.outline ? ` <span class="count">${ctx.count(all.length)}</span>` : ''}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, rows, g)}${pager(ctx, base, page, pages)}</section>`
+    (page === 1 ? note + (spec.top ?? '') : '') +
+    (page === 1 || bySp ? section(ctx.ui('Speakers', 'מגידי שיעור'), who) : '') +
+    (all.length
+      ? `<section><h2>${listHead}${plan.outline ? ` <span class="count">${ctx.count(all.length)}</span>` : ''}${pageNote(ctx, page, pages)}</h2>${pages > 1 ? pagedWhy(ctx) : ''}${index}${block.html}${pager(ctx, base, page, pages)}</section>`
       : '');
   return ctx.layout({
     title: pageTitle(s.label_en ?? s.label_he ?? s.sid, page),
@@ -474,15 +917,15 @@ export function subjectRoutes(model: Model, subjects: readonly Subject[]): Route
   });
 }
 
-/** Previous / next links among siblings. */
-export function siblingNav(ctx: Ctx, prev: Subject | undefined, next: Subject | undefined): string {
-  if (!prev && !next) return '';
-  return (
-    `<ul class="nav-pn">` +
-    (prev ? `<li class="prev"><a rel="prev" href="${ctx.esc(prev.path)}">${ctx.ui('←', '→')} ${ctx.label(prev)}</a></li>` : '') +
-    (next ? `<li class="next"><a rel="next" href="${ctx.esc(next.path)}">${ctx.label(next)} ${ctx.ui('→', '←')}</a></li>` : '') +
-    `</ul>`
-  );
+/** Previous / next among siblings (C8), with the position when given ("Day 12 of 300"). */
+export function siblingNav(ctx: Ctx, prev: Subject | undefined, next: Subject | undefined, o: { label?: string; at?: [number, number]; what?: readonly [string, string] } = {}): string {
+  return sibs(ctx, {
+    label: o.label ?? 'Siblings',
+    prev: prev ? { href: prev.path, label: ctx.label(prev) } : null,
+    next: next ? { href: next.path, label: ctx.label(next) } : null,
+    ...(o.at ? { at: o.at } : {}),
+    ...(o.what ? { what: o.what } : {}),
+  });
 }
 
 /** A subject's label as a short grid cell: the number for numbered sections ("27" / "כז"), else the label. */
@@ -724,18 +1167,17 @@ export function groupSeries(list: readonly Series[], key: (s: Series) => string,
     .sort((a, b) => (a.key === '' ? 1 : 0) - (b.key === '' ? 1 : 0) || sum(b.series) - sum(a.series) || (a.key < b.key ? -1 : 1));
 }
 
-/** Groups as a tree: each heading with its series count, its series as chips one level down. */
-export function seriesTree(ctx: Ctx, model: Model, groups: readonly SeriesGroup[], label: (s: Series) => string): string {
+/** Groups as a tree: each heading with its series count, its series as chips one level down. With
+ * `fold`, over 40 series each group is a closed block ("Tanya · 31 series"). */
+export function seriesTree(ctx: Ctx, model: Model, groups: readonly SeriesGroup[], label: (s: Series) => string, o: { fold?: boolean } = {}): string {
   if (!groups.length) return '';
-  return (
-    `<ul class="tree">` +
-    groups
-      .map(
-        (g) =>
-          `<li>${g.head} <span class="count">${g.series.length === 1 ? ctx.ui('1 series', 'סדרה אחת') : ctx.ui(`${g.series.length} series`, `${g.series.length} סדרות`)}</span>` +
-          `<ul class="chips">${g.series.map((s) => `<li>${ctx.link(s, label(s))} <span class="count">${ctx.count(seriesRows(model, s).length)}</span></li>`).join('')}</ul></li>`,
-      )
-      .join('') +
-    `</ul>`
-  );
+  const nSeries = (n: number) => (n === 1 ? ctx.ui('1 series', 'סדרה אחת') : ctx.ui(`${n} series`, `${n} סדרות`));
+  const chips = (g: SeriesGroup) => `<ul class="chips">${g.series.map((s) => `<li>${ctx.link(s, label(s))} <span class="count">${ctx.count(seriesRows(model, s).length)}</span></li>`).join('')}</ul>`;
+  const total = groups.reduce((n, g) => n + g.series.length, 0);
+  const tree = `<ul class="tree">` + groups.map((g) => `<li>${g.head} <span class="count">${nSeries(g.series.length)}</span>` + chips(g) + `</li>`).join('') + `</ul>`;
+  if (o.fold && total > 12 && groups.length > 6)
+    // Many seforim: one closed line naming them, the tree inside.
+    return `<details class="fold sub-fold"><summary><span class="fold-s">${groups.map((g) => unlink(g.head)).join(', ')}</span> <span class="count">${nSeries(total)}</span></summary>${tree}</details>`;
+  if (o.fold && total > 12) return folds(ctx, groups.map((g) => ({ head: g.head, meta: nSeries(g.series.length), body: chips(g) })), { budget: 0 });
+  return tree;
 }

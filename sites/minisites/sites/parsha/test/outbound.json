@@ -9,7 +9,7 @@
     "/parsha/404.html",
     "/parsha/about/"
    ],
-   "pages": 78
+   "pages": 80
   },
   {
    "href": "/maamarim/",
@@ -369,14 +369,6 @@
     "/parsha/miketz/"
    ],
    "pages": 1
-  },
-  {
-   "href": "/maamarim/m/148d5b387a/",
-   "from": [
-    "/parsha/tazria-metzora/",
-    "/parsha/tazria/"
-   ],
-   "pages": 2
   },
   {
    "href": "/maamarim/m/15330c94f3/",
@@ -1171,13 +1163,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/4c7003c11d/",
-   "from": [
-    "/parsha/vezos-habracha/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/4cb381a6f9/",
    "from": [
     "/parsha/vayigash/"
@@ -1455,13 +1440,6 @@
    "href": "/maamarim/m/61642025d9/",
    "from": [
     "/parsha/beshalach/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/617fab4a70/",
-   "from": [
-    "/parsha/vayeshev/"
    ],
    "pages": 1
   },
@@ -1861,14 +1839,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/7ce03d7615/",
-   "from": [
-    "/parsha/behar-bechukosai/",
-    "/parsha/behar/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/7d87a542e9/",
    "from": [
     "/parsha/vayera/"
@@ -2075,14 +2045,6 @@
    "from": [
     "/parsha/acharei-kedoshim/",
     "/parsha/kedoshim/"
-   ],
-   "pages": 2
-  },
-  {
-   "href": "/maamarim/m/8b2e26225b/",
-   "from": [
-    "/parsha/masei/",
-    "/parsha/matos-masei/"
    ],
    "pages": 2
   },
@@ -3682,7 +3644,7 @@
     "/parsha/404.html",
     "/parsha/about/"
    ],
-   "pages": 78
+   "pages": 80
   }
  ],
  "archive_rows": {

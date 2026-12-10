@@ -1,14 +1,16 @@
 /**
  * series' home: the "continue" row (courses this browser has started, filled from the shared
  * heard set), then the catalogue of courses of 20 h or more with filters (language and
- * length as no-script radio filters; sefer and teacher as links to their comparison pages),
- * then the shorter courses (10–20 h).
+ * length as no-script radio filters; teachers as links to their comparison pages), grouped by
+ * sefer as closed groups under an index (DESIGN C1, C2: 74 rows do not fit two screens), each
+ * group a table linking to that sefer's comparison page; then the shorter courses (10–20 h).
  * params: { seferim?: 12, teachers?: 12 } — how many sefer / teacher links to show.
  */
 import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { indexShard, longCourses, numP, params, scriptTag, seferHref, shortCourses, teacherHref, t2, T, type Course } from './lib';
-import { courseTable, lenKey, totals } from './table';
+import { courseTable, lenKey, tableNote, totals } from './table';
+import { secId, sections, type Sec } from '../../../framework/modules/util';
 import { scopeLabel } from '../../_lib/headline';
 
 function radios(name: string, legend: string, opts: [string, string, number][]): string {
@@ -67,11 +69,24 @@ const home: ModuleDef = {
       .map(([s, n]) => `<li><a class="ms-chip" href="${esc(teacherHref(ctx, Number(s)) ?? '#')}">${ctx.speakerHtml(Number(s))} <span class="ms-n num">${num(n)}</span></a></li>`).join('');
     const allS = ctx.href('site:shelf', (q) => q['by'] === 'work');
     const allT = ctx.href('site:shelf', (q) => q['by'] === 'speaker');
-    const chips = `<div class="sr-chiprow"><span class="sr-chiprow-k">${t2(T.sefer)}</span><ul class="sr-chips">${seferim}${allS ? `<li><a class="sr-more" href="${esc(allS)}">${ctx.b({ en: 'all', he: 'הכל' })}</a></li>` : ''}</ul></div><div class="sr-chiprow"><span class="sr-chiprow-k">${t2(T.teacher)}</span><ul class="sr-chips">${teachers}${allT ? `<li><a class="sr-more" href="${esc(allT)}">${ctx.b({ en: 'all', he: 'הכל' })}</a></li>` : ''}</ul></div>`;
+    void seferim;
+    const chips = `<div class="sr-chiprow"><span class="sr-chiprow-k">${t2(T.teacher)}</span><ul class="sr-chips">${teachers}${allT ? `<li><a class="sr-more" href="${esc(allT)}">${ctx.b({ en: 'all', he: 'הכל' })}</a></li>` : ''}</ul></div>`;
+    // The catalogue by sefer, most courses first; courses on no sefer last.
+    const works = new Map<string | null, Course[]>();
+    for (const c of long) works.set(c.work, [...(works.get(c.work) ?? []), c]);
+    const secs: Sec[] = [...works].sort((a, b) => (a[0] === null ? 1 : 0) - (b[0] === null ? 1 : 0) || b[1].length - a[1].length).map(([w, cs]) => {
+      const href = w ? seferHref(ctx, w) : null;
+      return {
+        id: secId('g-', w ? w.replace(/^work:/, '') : 'other'), label: w ? ctx.subjectHtml(w) : ctx.t('other'), count: cs.length,
+        ...(href ? { links: `<a href="${esc(href)}">${ctx.b({ en: 'Compare them on their own page', he: 'השוו ביניהם בעמוד משלהם' })}</a>` } : {}),
+        body: courseTable(ctx, cs, { note: false }),
+      };
+    });
+    const bySefer = sections(ctx, secs, { index: 'list' }) + (allS ? `<p class="sr-q"><a href="${esc(allS)}">${ctx.b({ en: 'All seferim, with the shorter courses', he: 'כל הספרים, עם הקורסים הקצרים' })}</a></p>` : '');
     // The filter pairs that match no course: theme.css shows the note for them (no script).
     const none = ['he', 'yi', 'en'].flatMap((l) => ['s', 'm', 'l'].map((n) => `${l}-${n}`)).filter((k) => !long.some((c) => `${c.l}-${lenKey(c)}` === k));
     const empty = `<p class="sr-none" data-e="${none.join(' ')}">${ctx.b({ en: 'No course matches both filters.', he: 'אין קורס שמתאים לשני המסננים.' })}</p>`;
-    const cat = `<section class="sr-cat" aria-labelledby="sr-cat-h"><h2 id="sr-cat-h">${ctx.b({ en: 'The catalogue: courses of 20 hours or more', he: 'הקטלוג: קורסים של 20 שעות ומעלה' })}</h2><div class="sr-filters">${lang}${len}</div>${chips}${courseTable(ctx, long, { id: 'sr-catalogue' })}${empty}</section>`;
+    const cat = `<section class="sr-cat" aria-labelledby="sr-cat-h"><h2 id="sr-cat-h">${ctx.b({ en: 'The catalogue: courses of 20 hours or more', he: 'הקטלוג: קורסים של 20 שעות ומעלה' })}</h2><div class="sr-filters">${lang}${len}</div>${chips}${bySefer}${tableNote(ctx)}${empty}</section>`;
     const shorter = short.length
       ? `<details class="sr-shorter"><summary><h2>${ctx.b({ en: 'Shorter courses (10–20 hours)', he: 'קורסים קצרים יותר (10–20 שעות)' })} <span class="ms-n num">${num(short.length)}</span></h2></summary>${courseTable(ctx, short)}</details>`
       : '';

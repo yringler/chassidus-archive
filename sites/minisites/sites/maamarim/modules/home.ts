@@ -9,7 +9,7 @@
  * - the "most taught" shelf.
  * params: { most?: number (entries on the shelf, default 10) }
  */
-import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { bi, esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { hebYear } from '../../../framework/modules/course/index';
 import { entry, escText, labelHasYear, legend, ownerShort, pieces, s, S, sortKey, norm, type PieceInfo } from './lib';
@@ -34,7 +34,9 @@ function finder(ctx: SiteCtx): string {
   return `<section class="dh-find"><h2><label for="dh-q">${s('find')}</label></h2>`
     + `<p class="ms-textfilter"><input id="dh-q" type="search" data-ms-textfilter autocomplete="off" placeholder="${esc(S.findPh[0])}" data-he-placeholder="${esc(S.findPh[1])}"></p>`
     + `<p class="ms-note dh-hint">${s('findHint')}${all ? ` <a href="${esc(all)}">${s('alefBeisSub')} <span class="ms-arr" aria-hidden="true">→</span></a>` : ''}</p>`
-    + `<div class="dh-box" data-ms-filterable><ul class="dh-list" lang="he" dir="rtl">${lines.join('')}</ul></div></section>`;
+    // The full list sits in a closed <details> (browsable without JS); typing in the filter shows
+    // the matches without opening it (theme.css, ::details-content).
+    + `<details class="dh-all"><summary>${bi(`Browse all ${num(lines.length)}`, `עיון בכל ${num(lines.length)}`)}</summary><div class="dh-box" data-ms-filterable><ul class="dh-list" lang="he" dir="rtl">${lines.join('')}</ul></div></details></section>`;
 }
 
 const home: ModuleDef = {

@@ -3,10 +3,9 @@
   select, again to clear); the selected bar is outlined in the selection colour.
 -->
 <script lang="ts">
-  import { scaleLinear } from 'd3-scale';
   import { formatHours } from '../../lib/format';
   import { tr, ui } from '../../lib/i18n.svelte';
-  import { SELECT, type Bar } from './model';
+  import { SELECT, lin, type Bar } from './model';
   let { bars, selected, onpick, label }: { bars: Bar[]; selected: number | null; onpick: (k: number) => void; label: string } = $props();
 
   let w = $state(480);
@@ -15,7 +14,7 @@
   const lw = $derived(Math.min(190, Math.round(w * 0.4)));
   const H = $derived(Math.max(ROW, bars.length * ROW));
   const max = $derived(Math.max(0.1, ...bars.map((b) => b.h)));
-  const len = $derived(scaleLinear().domain([0, max]).range([0, Math.max(10, w - lw - 70)]));
+  const len = $derived(lin(0, max, 0, Math.max(10, w - lw - 70)));
   const maxChars = $derived(Math.max(6, Math.floor(lw / 7)));
   const cut = (s: string) => (s.length > maxChars ? s.slice(0, maxChars - 1) + '…' : s);
   let focus = $state<number | null>(null);

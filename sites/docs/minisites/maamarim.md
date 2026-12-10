@@ -27,7 +27,7 @@ One page per maamar (ד"ה): the Rebbe's own recording of it where one exists, t
 ## Pages and navigation
 | Route | Module | Content |
 |---|---|---|
-| `/maamarim/` | `home` | search-as-you-type over ד"ה (client-side, 1,154 labels); "most taught" shelf; this week's and the coming occasion's maamarim |
+| `/maamarim/` | `home` | search-as-you-type over ד"ה (client-side, 1,134 labels); "most taught" shelf; this week's and the coming occasion's maamarim |
 | `/maamarim/m/<piece-slug>/` | `piece` | header (ד"ה, whose, year, parsha/occasion); the Rebbe's recording; teachers as columns, their parts as rows. Pages of 200 rows (each page carries the next slice of every column), so the longest pieces (231, 204 rows) take two pages |
 | `/maamarim/rebbe/<rebbe>/` | `timeline` | one Rebbe's maamarim by year |
 | `/maamarim/sefer/<work>/` | `toc` | Torah Or, Likkutei Torah, Samach-Vav … by section |
@@ -79,7 +79,13 @@ Layout personality: wide tables on desktop, strict alignment, almost no colour f
 Concept item 5 (`pieces`) is the core: label, owner, year, parsha and occasion (union of its recordings'), rids, speakers, has-Rebbe flag, and the share of rows matched `dibur_only`. Also items 1–3.
 
 ## Acceptance
-- 1,154 maamar pages; no `piece:none` page.
+- 1,134 maamar pages (1,259 pages in all before the 2026-12-10 layout work, 1,238 after); no `piece:none` page, no page for a piece whose data `kind` is not `maamar`.
+- The 21 pieces that lost their page are not maamarim: 17 Likkutei Sichos sichos (`kind` sicha: חג השבועות, פורים, פרשת וישב …) and 4 labels (two Derech Mitzvosecha courses filed as one label, "תניא פרקים א-יז", "כמה פרקים"). Checked against the builds: every sicha recording but one is listed on its parsha (`/parsha/<parsha>/`), occasion (`/moadim/<date>/maamar/`, `/moadim/shabbos-chazon/` …) or `reb-yoel/sefarim/likkutei-sichos/` page, and the label courses on `reb-yoel/sefarim/derech-mitzvosecha/` and the tanya section pages. The one left (הוספות לפרשת יתרו, a single recording) is on the archive only (`/r/6848`, `/seforim/w/likkutei_sichos`). A maamarim "Sichos" section was not added: the site is the maamarim, and each sicha already has a page where a reader would look for it.
 - The ביום עשתי עשר יום תשל"א page shows 10 teachers.
 - A maamar with the Rebbe's recording links to a `kol-rabbeinu` page that exists.
 - Typing three letters of a ד"ה on the home page narrows the list without a network request.
+
+## Layout (2026-12-10)
+- Maamar pages: up to 8 rows with short teacher runs keep the side-by-side columns; otherwise teacher groups (one-class teachers folded together) with a who-teaches table, closed groups, prev/next along the sefer or the Rebbe's years. Pieces whose data `kind` is not `maamar` (and rows flagged `piece_not_maamar`) get no page; d91b762aec (a 204-class course filed as one label) was one.
+- Rebbe pages: years are closed groups; the year axis is their index. Sefer pages: sections are closed groups with an index. Alef-beis letters over 60 maamarim group by opening word.
+- Home: the full ד"ה list sits in a closed `<details>`; typing in the filter shows the matches.

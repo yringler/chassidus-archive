@@ -8,7 +8,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { ROW_LABELS, type SiteCtx } from '../../../build/context';
 import { renderRow, type RowData } from '../../../framework/shared/row';
 import { esc, toHtml } from '../../../framework/shared/vnode';
-import { chunkGroups, pagePath, pagerHtml, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, pageTitle, secId, sections, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 
 export type Row = RecordingDetail;
 
@@ -37,7 +37,7 @@ export function rowHtml(ctx: SiteCtx, r: Row, x?: [string, string] | null): stri
 /** A playable list (the framework's markup), rows from rowHtml. */
 export function listHtml(ctx: SiteCtx, rows: Row[], x?: (r: Row, i: number) => [string, string] | null): string {
   if (!rows.length) return '';
-  return `<ul class="ms-list" data-ms-list>${rows.map((r, i) => rowHtml(ctx, r, x ? x(r, i) : null)).join('')}</ul>`;
+  return `<ul class="ms-list${rows.length > 12 ? ' ms-list-c' : ''}" data-ms-list>${rows.map((r, i) => rowHtml(ctx, r, x ? x(r, i) : null)).join('')}</ul>`;
 }
 
 export function playAllBar(ctx: SiteCtx, rows: Row[], shuffle = false): string {
@@ -104,7 +104,30 @@ export function groupPage(pages: Chunk<number>[][], n: number): number {
  */
 export function renderGroups(ctx: SiteCtx, d: GroupPage, opts: { x?: (r: Row) => [string, string] | null; shard?: string; headings?: boolean; shuffle?: boolean } = {}): string {
   const headings = opts.headings ?? d.groups.length > 1;
-  const body = d.chunks
+  const xf = opts.x ? (r: Row) => (opts.x as (r: Row) => [string, string] | null)(r) : undefined;
+  // Two or more titled groups: collapsible groups with an index (closed over 20 rows).
+  const secs: Sec[] = d.chunks.map((c): Sec => {
+    const g = d.groups[c.group] as Group;
+    const id = g.anchor ? (c.cont ? `${g.anchor}-c` : g.anchor) : secId('g-', `${g.key}${c.cont ? '-c' : ''}`);
+    return { id, label: `${g.title}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`, count: c.rows.length, body: listHtml(ctx, c.rows, xf) };
+  });
+  const why = d.paging.pages > 1 && d.paging.page === 1
+    ? `<p class="ms-note" data-paged-why><span class="ui-en">${d.all.length} stories, 200 a page: a group that crosses the page break is marked (continued).</span><span class="ui-he" lang="he" dir="rtl">${d.all.length} סיפורים, 200 בעמוד: קבוצה שעוברת לעמוד הבא מסומנת (המשך).</span></p>`
+    : '';
+  // One long group (a teller's stories of one rebbe): runs of 20 in closed groups, the runs as the index.
+  const one = d.chunks.length === 1 ? d.chunks[0]! : null;
+  if (one && one.rows.length > 20 && d.paging.pages === 1) {
+    const runs: Sec[] = [];
+    for (let i = 0; i < one.rows.length; i += 20) {
+      const rs = one.rows.slice(i, i + 20);
+      runs.push({ id: `p-${i + 1}`, label: `${i + 1}–${i + rs.length}`, count: rs.length, body: listHtml(ctx, rs, xf) });
+    }
+    const g = d.groups[one.group] as Group;
+    const head = headings ? `<h2 class="sp-group-h">${g.title} <span class="ms-n">${g.rows.length}</span></h2>` : '';
+    const rows = one.rows;
+    return `${why}<div class="sp-list" data-ms-filterable data-ms-queue>${playAllBar(ctx, rows, opts.shuffle)}${head}${sections(ctx, runs, { index: 'list' })}</div>${pagerHtml(ctx, d.paging)}`;
+  }
+  const body = headings && secs.length > 1 ? sections(ctx, secs, { index: 'auto' }) : d.chunks
     .map((c) => {
       const g = d.groups[c.group] as Group;
       const id = g.anchor && !c.cont ? ` id="${esc(g.anchor)}"` : '';
@@ -118,7 +141,7 @@ export function renderGroups(ctx: SiteCtx, d: GroupPage, opts: { x?: (r: Row) =>
     shard = ` data-ms-shard="${esc(url)}"`;
   }
   const rows = d.chunks.flatMap((c) => c.rows);
-  return `<div class="sp-list" data-ms-filterable data-ms-queue${shard}>${playAllBar(ctx, rows, opts.shuffle)}${body}</div>${pagerHtml(ctx, d.paging)}`;
+  return `${why}<div class="sp-list" data-ms-filterable data-ms-queue${shard}>${playAllBar(ctx, rows, opts.shuffle)}${body}</div>${pagerHtml(ctx, d.paging)}`;
 }
 
 /** The title filter of the framework's shelf. */

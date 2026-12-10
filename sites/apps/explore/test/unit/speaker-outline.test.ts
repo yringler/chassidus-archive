@@ -7,7 +7,7 @@ import { buildFacets } from '@tlt/data-client';
 import type { RecordingIndex } from '@tlt/data/types';
 import { browseHref, readBrowse, slugMap } from '../../src/lib/browse';
 import { runQuery, type EngineState } from '../../src/lib/query';
-import { bySeries, facts, buildLook, NONE, pass, planList, type Sel } from '../../src/views/speaker/model';
+import { bySeries, facts, buildLook, lin, niceTicks, NONE, pass, planList, type Sel } from '../../src/views/speaker/model';
 import { index, subjects } from './fixture';
 
 // Every row given to one speaker, so the whole fixture is one speaker's list.
@@ -64,6 +64,28 @@ describe('planList', () => {
     const g = bySeries(x, rows);
     expect(g.reduce((s, r) => s + r.rows.length, 0)).toBe(rows.length);
     if (g.some((r) => r.se === null)) expect(g[g.length - 1]!.se).toBeNull();
+  });
+});
+
+describe('planList: a level one value fills', () => {
+  it('is no split: no entry holds 95% or more of the rows', () => {
+    const rows = facts(x, look, 1);
+    const p = planList(x, look, rows, none, 10);
+    for (const sec of p.sections) if (sec.level !== 'page') for (const e of sec.entries) expect(e.n).toBeLessThan(0.95 * rows.length);
+  });
+});
+
+describe('chart scales', () => {
+  it('lin maps and inverts', () => {
+    const f = lin(0, 10, 100, 200);
+    expect(f(5)).toBe(150);
+    expect(f.invert(150)).toBe(5);
+    expect(lin(0, 10, 200, 100)(10)).toBe(100);
+  });
+  it('niceTicks gives round steps from 0 past the maximum', () => {
+    expect(niceTicks(130, 3)).toEqual([0, 50, 100, 150]);
+    expect(niceTicks(7, 3)).toEqual([0, 2, 4, 6, 8]);
+    expect(niceTicks(1, 3)).toEqual([0, 0.5, 1]);
   });
 });
 

@@ -12,7 +12,7 @@ import type { Bilingual } from '@tlt/data/types';
 import type { ModuleDef } from '../../../build/context';
 import queue from '../../../framework/modules/queue/index';
 import shelf from '../../../framework/modules/shelf/index';
-import { moreLinks, narrowCtx, type Link } from './lib';
+import { moreLinks, narrowCtx, withPagedWhy, type Link } from './lib';
 
 const INNER: Record<string, ModuleDef> = { shelf, queue };
 
@@ -41,4 +41,6 @@ const narrow: ModuleDef = {
     return withIntro + moreLinks(ctx, route.params?.['more'] as Link[] | undefined);
   },
 };
+const inner = narrow.render.bind(narrow);
+narrow.render = (page, route, ctx) => withPagedWhy(inner(page, route, ctx), page.path);
 export default narrow;

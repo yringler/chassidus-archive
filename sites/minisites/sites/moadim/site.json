@@ -14,6 +14,7 @@
  "occasion_min": 20,
  "local_date": true,
  "today": "/:occ/",
+ "parents": {"/month/": "/months/"},
  "routes": [
   {"path": "/", "module": "site:home", "params": {"avos": "/pirkei-avos/"}},
   {"path": "/months/", "module": "site:month", "title": {"he": "החודשים", "en": "The months"}, "nav": {"he": "חודשים", "en": "Months"}},

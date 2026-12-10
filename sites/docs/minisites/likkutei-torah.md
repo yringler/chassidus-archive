@@ -76,3 +76,7 @@ Concept items 1–3, 5, 7. Specific: an ordered section list per sefer (the [G] 
 - The two tables of contents follow the printed order.
 - 304 maamar pages; a maamar with several teachers shows them grouped.
 - A maamar with no recordings is not listed as a link (or is listed greyed, if the section list includes it).
+
+## Layout (2026-12-10)
+- Teacher pages: one closed group per section (over 12 sections: runs of about 8, the sections nested), with a link to every teacher on that section; a run of mostly one-class sections stays one plain list.
+- Sefer tables of contents: one closed group per chumash.

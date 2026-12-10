@@ -9,7 +9,7 @@
 import type { Sid } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { subtree } from '../../../framework/modules/util';
+import { sections, subtree, type Sec } from '../../../framework/modules/util';
 import { entry, legend, pieces, REBBEIM, rebbeOf, s, sidKey, sortKey, type PieceInfo } from './lib';
 
 function works(ctx: SiteCtx): Map<Sid, PieceInfo[]> {
@@ -63,6 +63,22 @@ function orderOf(ctx: SiteCtx, sid: Sid): number {
   return (BOOK.test(sid) ? 3000 : 1000) + (s?.ord ?? 999);
 }
 
+/** A sefer's maamarim in the order its page lists them: by section, alphabetical inside; unplaced last. */
+export function seferOrder(ctx: SiteCtx, w: Sid): PieceInfo[] {
+  return ctx.cache(`maamarim:sefer-order:${w}`, () => {
+    const ps = works(ctx).get(w) ?? [];
+    const inWork = subtree(ctx, w);
+    const bySec = new Map<Sid | null, PieceInfo[]>();
+    for (const p of ps) {
+      const sec = placeOf(ctx, p, inWork);
+      bySec.set(sec, [...(bySec.get(sec) ?? []), p]);
+    }
+    const alpha = (l: PieceInfo[]) => [...l].sort((a, b) => sortKey(a.label).localeCompare(sortKey(b.label), 'he') || (a.year ?? 0) - (b.year ?? 0));
+    const secs = [...bySec.keys()].filter((x): x is Sid => x !== null).sort((a, b) => orderOf(ctx, a) - orderOf(ctx, b));
+    return [...secs.flatMap((x) => alpha(bySec.get(x) ?? [])), ...alpha(bySec.get(null) ?? [])];
+  });
+}
+
 const sefer: ModuleDef = {
   name: 'site:sefer',
   pages(route, ctx) {
@@ -103,11 +119,14 @@ const sefer: ModuleDef = {
     }
     const alpha = (l: PieceInfo[]) => l.sort((a, b) => sortKey(a.label).localeCompare(sortKey(b.label), 'he') || (a.year ?? 0) - (b.year ?? 0));
     const secs = [...bySec.keys()].filter((x): x is Sid => x !== null).sort((a, b) => orderOf(ctx, a) - orderOf(ctx, b));
-    const block = (title: string, l: PieceInfo[], id: string) => `<section class="sf-sec" id="${esc(id)}"><h2>${title} <span class="ms-n">${num(l.length)}</span></h2><ul lang="he" dir="rtl" class="cat-list${secs.length ? '' : ' cat-cols'}">${alpha(l).map((p) => entry(ctx, p)).join('')}</ul></section>`;
-    let body = secs.map((x) => block(ctx.subjectHtml(x), bySec.get(x) ?? [], `s-${ctx.sectionKey(x)}`)).join('');
+    // Sections: collapsible groups (closed when two or more hold over 20 maamarim), with the
+    // framework's section index in place of the old jump list.
+    const block = (title: string, l: PieceInfo[], id: string): Sec => ({ id, label: title, count: l.length, body: `<ul lang="he" dir="rtl" class="cat-list">${alpha(l).map((p) => entry(ctx, p)).join('')}</ul>` });
+    const blocks = secs.map((x) => block(ctx.subjectHtml(x), bySec.get(x) ?? [], `s-${ctx.sectionKey(x)}`));
     const rest = bySec.get(null);
-    if (rest?.length) body += secs.length ? block(s('noSection'), rest, 's-none') : `<ul lang="he" dir="rtl" class="cat-list cat-cols">${alpha(rest).map((p) => entry(ctx, p)).join('')}</ul>`;
-    const jump = secs.length > 3 ? `<nav class="sf-jump"><ul>${secs.map((x) => `<li><a href="#s-${esc(ctx.sectionKey(x))}">${ctx.subjectHtml(x)}</a></li>`).join('')}</ul></nav>` : '';
+    if (rest?.length && secs.length) blocks.push(block(s('noSection'), rest, 's-none'));
+    const body = blocks.length ? sections(ctx, blocks, { index: 'auto' }) : rest?.length ? `<ul lang="he" dir="rtl" class="cat-list cat-cols">${alpha(rest).map((p) => entry(ctx, p)).join('')}</ul>` : '';
+    const jump = '';
     const rows = ps.reduce((a, p) => a + p.rows.length, 0);
     const up = ctx.routes.find((r) => r.module === 'site:sefer' && !r.path.includes(':'));
     const back = up ? `<p class="ms-note"><a href="${esc(ctx.base + up.path)}"><span class="ms-arr" aria-hidden="true">←</span> ${s('sefarim')}</a></p>` : '';

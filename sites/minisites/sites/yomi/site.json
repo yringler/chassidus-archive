@@ -58,6 +58,7 @@
  },
  "featured": 1,
  "today": "/d/:cal/",
+ "parents": {"/d/": "/calendar/"},
  "routes": [
   {
    "path": "/d/:cal/",
@@ -334,7 +335,7 @@
   },
   {
    "path": "/hayom-yom/",
-   "module": "shelf",
+   "module": "site:daily",
    "title": {
     "he": "היום יום",
     "en": "Hayom Yom"
@@ -350,12 +351,11 @@
       "work:hayom_yom"
      ]
     },
-    "sort": "cal",
     "chips": [],
-    "text_filter": true,
     "outline": [
      "month"
-    ]
+    ],
+    "heads": "day"
    }
   },
   {

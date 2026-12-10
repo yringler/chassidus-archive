@@ -49,6 +49,9 @@ main[data-module="prose"] { --ms-column: 52rem; }
 .dh-hint { margin-block: var(--wa-space-xs) 0; }
 /* The ד"ה list stays folded until a letter is typed. */
 .dh-find:has(input:placeholder-shown) .dh-box { display: none; }
+.dh-all > summary { cursor: pointer; margin-block-start: var(--wa-space-s); }
+.dh-find:has(input:placeholder-shown) .dh-all[open] .dh-box { display: block; }
+.dh-find:not(:has(input:placeholder-shown)) .dh-all::details-content { content-visibility: visible; block-size: auto; }
 .dh-box { max-block-size: 26rem; overflow-y: auto; margin-block-start: var(--wa-space-m); border-block-start: 1px solid var(--ms-rule); }
 .dh-list { columns: 16rem; column-gap: var(--wa-space-xl); margin: 0; padding: var(--wa-space-s) 0 0; list-style: none; font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); }
 .dh-list .ms-row { display: block; border: 0; padding: 0.15em 0; break-inside: avoid; }

@@ -13,7 +13,8 @@ import type { Series } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S, SRC_NAMES } from '../build/strings';
 import type { Ordinal } from '@tlt/data/types';
-import { deepest, groupSeries, lede, LIST_MAX, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, PAGE, plainList, section, seriesRows, seriesTree, slicePage, topWork } from './a2/list';
+import { deepest, groupMeta, groupSeries, lede, LIST_MAX, nRecordings, orderedChunks, type Paged, pagedRoutes, pagedWhy, pageNote, pager, pageTitle, PAGE, section, seriesRows, seriesTree, slicePage, topWork } from './a2/list';
+import { type Sec, sectionIndex, secs } from './a2/secs';
 
 type Data = Paged<string | null>;
 
@@ -37,21 +38,21 @@ function index(model: Model, ctx: Ctx, route: Route<Data>): string {
       },
     );
   const id = (k: string) => `w-${k || 'none'}`;
-  const toc =
-    `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">${ctx.ui('Seforim', 'ספרים')}</h2><ul class="chips">` +
-    works.map((g) => `<li><a href="#${id(g.key)}">${g.key ? ctx.label(model.subjects[Number(g.key)]!) : ctx.ui('Not tied to a work', 'ללא ספר')}</a> <span class="count">${ctx.count(g.series.length)}</span></li>`).join('') +
-    `</ul></nav>`;
-  const sections = works
-    .map((g) => {
-      const top = g.key ? model.subjects[Number(g.key)]!.sid : null;
-      return (
-        `<section id="${id(g.key)}"><h2>${head(g.key)} <span class="count">${ctx.ui(`${g.series.length} series`, `${g.series.length} סדרות`)}</span></h2>` +
-        // Each line names the speaker and the section names the work: the title keeps what is left (the part, the series number).
-        seriesTree(ctx, model, bySpeaker(g.series), (s) => ctx.seriesTitle(s, { work: top, speaker: s.speaker_id }) || ctx.seriesTitle(s)) +
-        `</section>`
-      );
-    })
-    .join('');
+  const groups: Sec[] = works.map((g) => {
+    const top = g.key ? model.subjects[Number(g.key)]!.sid : null;
+    const n = new Set(g.series.map((x) => x.speaker_id)).size;
+    return {
+      id: id(g.key),
+      label: head(g.key),
+      n: g.series.length,
+      meta: ctx.ui(`${g.series.length} series · ${n} speakers`, `${g.series.length} סדרות · ${n} מגידי שיעור`),
+      links: g.key ? ctx.link(model.subjects[Number(g.key)]!) : '',
+      // Each line names the speaker and the group names the work: the title keeps what is left (the part, the series number).
+      body: seriesTree(ctx, model, bySpeaker(g.series), (s) => ctx.seriesTitle(s, { work: top, speaker: s.speaker_id }) || ctx.seriesTitle(s)),
+    };
+  });
+  const toc = sectionIndex(ctx, groups.map((g) => ({ href: `#${g.id}`, label: g.label, n: g.n })), { head: ctx.ui('Seforim', 'ספרים'), all: true });
+  const sections = `<div class="groups">${secs(ctx, groups, { closed: true, level: 2 })}</div>`;
   const main =
     `<h1>${ctx.ui('Series', 'סדרות')}</h1>` +
     lede(ctx, [ctx.ui(`${all.length} series`, `${all.length} סדרות`), ctx.ui('by sefer, then speaker', 'לפי ספר ומגיד שיעור'), `<a href="/teachers/gurari">${ctx.ui(...SRC_NAMES['gurari']!)}</a>`, `<a href="/teachers/baras">${ctx.ui(...SRC_NAMES['baras']!)}</a>`]) +
@@ -81,25 +82,36 @@ function volumes(model: Model, rows: readonly Ordinal[]): { key: string; rows: O
   return out;
 }
 
-/** A long series on one page: a contents line of its runs, then each run under its heading, numbered on through the series. */
+/** A long series on one page: its runs of one volume or section as closed groups (C2) with an index
+ * (C1), a run over 25 parts opening onto runs of 25; numbered on through the series. */
 function volumeList(ctx: Ctx, model: Model, rows: readonly Ordinal[]): string {
   const runs = volumes(model, rows);
   const head = (r: { key: string }) => (r.key ? ctx.link(model.subjects[Number(r.key)]!) : ctx.ui('Other recordings', 'הקלטות נוספות'));
-  const name = (r: { key: string }) => (r.key ? ctx.label(model.subjects[Number(r.key)]!) : ctx.ui('Other recordings', 'הקלטות נוספות'));
   let start = 1;
+  const row = () => ({ speaker: false });
+  const groups: Sec[] = runs.map((r, k) => {
+    const id = `v-${k + 1}`;
+    const from = start;
+    start += r.rows.length;
+    const kids: Sec[] = [];
+    if (r.rows.length > 25)
+      for (let j = 0; j < r.rows.length; j += 25) {
+        const part = r.rows.slice(j, j + 25);
+        const first = model.rows[part[0]!]!;
+        kids.push({ id: `${id}-p${from + j}`, label: `${from + j}–${from + j + part.length - 1}` + (first.title ? ` <span class="sec-first">${ctx.text(first.title, first.l)}</span>` : ''), n: part.length, meta: groupMeta(ctx, model, part), body: `<ol class="recs" start="${from + j}">${part.map((o) => ctx.recordingRow(o, row())).join('')}</ol>` });
+      }
+    return {
+      id,
+      label: head(r),
+      n: r.rows.length,
+      meta: `${from}–${from + r.rows.length - 1} · ${groupMeta(ctx, model, r.rows)}`,
+      links: r.key ? ctx.link(model.subjects[Number(r.key)]!) : '',
+      body: kids.length ? secs(ctx, kids, { closed: true, level: 4 }) : `<ol class="recs" start="${from}">${r.rows.map((o) => ctx.recordingRow(o, row())).join('')}</ol>`,
+    };
+  });
   return (
-    `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">${ctx.ui('Contents', 'תוכן')}</h2><ul class="chips">` +
-    runs.map((r, k) => `<li><a href="#v-${k + 1}">${name(r)}</a> <span class="count">${ctx.count(r.rows.length)}</span></li>`).join('') +
-    `</ul></nav>` +
-    `<div class="groups"${rows.length > 50 ? ' data-filter' : ''}>` +
-    runs
-      .map((r, k) => {
-        const html = `<section data-group id="v-${k + 1}"><h3 class="group-h">${head(r)}</h3>${plainList(ctx, r.rows, () => ({ speaker: false }), start)}</section>`;
-        start += r.rows.length;
-        return html;
-      })
-      .join('') +
-    `</div>`
+    sectionIndex(ctx, groups.map((g) => ({ href: `#${g.id}`, label: g.label, n: g.n })), { head: ctx.ui('Contents', 'תוכן'), all: true }) +
+    `<div class="groups"${rows.length > 50 ? ' data-filter' : ''}>${secs(ctx, groups, { closed: true })}</div>`
   );
 }
 
@@ -136,10 +148,14 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
       ? top +
         (first ? `<p><a class="button-link" href="/r/${ctx.esc(first.id)}">${ctx.ui('Play from the start', 'השמע מההתחלה')}</a></p>` : '') +
         section(ctx.ui('Sections', 'פרקים'), scope.length ? `<ul class="chips">${scope.map((x) => `<li>${ctx.link(x!)}</li>`).join('')}</ul>` : '') +
-        section(ctx.ui('On the other site', 'באתר השני'), links ? `<ul>${links}</ul>` : '')
+        (links && (links.match(/<li\b/g) ?? []).length > 8
+          ? `<details class="fold"><summary><h2>${ctx.ui('On the other site', 'באתר השני')}</h2> <span class="count">${ctx.count((links.match(/<li\b/g) ?? []).length)}</span></summary><ul>${links}</ul></details>`
+          : section(ctx.ui('On the other site', 'באתר השני'), links ? `<ul>${links}</ul>` : ''))
       : '') +
     `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>` +
-    (list.length > LIST_MAX ? volumeList(ctx, model, list) : plainList(ctx, rows, () => ({ speaker: false }), (page - 1) * PAGE + 1) + pager(ctx, s.path, page, pages)) +
+    (list.length > LIST_MAX
+      ? volumeList(ctx, model, list)
+      : (pages > 1 ? pagedWhy(ctx) : '') + orderedChunks(ctx, model, rows, { start: (page - 1) * PAGE + 1, row: () => ({ speaker: false }) }) + pager(ctx, s.path, page, pages)) +
     `</section>`;
   const title = s.teacher?.folder_path ?? s.label_parts.slice(-2).join(' / ');
   return ctx.layout({

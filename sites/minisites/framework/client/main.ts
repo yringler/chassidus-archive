@@ -145,10 +145,9 @@ async function swap(u: URL, push: boolean): Promise<void> {
   }
   const apply = () => {
     cur.replaceWith(document.importNode(next, true));
-    for (const a of Array.from(document.querySelectorAll('.ms-nav a'))) {
-      if (new URL((a as HTMLAnchorElement).href).pathname === u.pathname) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    }
+    // The header marks the current section (build/layout.ts): take the new page's nav as built.
+    const nav = doc.querySelector('.ms-nav');
+    if (nav) document.querySelector('.ms-nav')?.replaceWith(document.importNode(nav, true));
     if (push) history.pushState({ ms: 1 }, '', u);
     relabel();
     const m = document.querySelector('main') as HTMLElement;

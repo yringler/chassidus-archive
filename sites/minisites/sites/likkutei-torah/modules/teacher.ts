@@ -11,9 +11,9 @@
  * Inside a section, classes from two or more of the teacher's series get series subheadings.
  */
 import type { RecordingDetail } from '@tlt/data/types';
-import { esc, pageHead, type ModuleDef, type PageSpec } from '../../../build/context';
+import { esc, pageHead, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { bySeries, chunkGroups, LIST_MAX, numParam, seriesTitle, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, type Chunk, type Paging } from '../../../framework/modules/util';
+import { bySeries, chunkGroups, LIST_MAX, numParam, group, secId, sections, seriesTitle, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
 import { allSefarim, secName, sectionHref, seferPosition, teacherHref } from './sefer';
 
@@ -34,6 +34,30 @@ interface Data {
 function plain(html: string, lang: 'en' | 'he'): string {
   const drop = lang === 'en' ? /<span class="ui-he"[^>]*>.*?<\/span>/g : /<span class="ui-en"[^>]*>.*?<\/span>/g;
   return html.replace(drop, '').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+}
+
+/** More than 12 groups: runs of consecutive groups (about 8 each) under "first – last" headings, the groups nested inside. */
+function bucketed(secs: Sec[], pre: string): Sec[] {
+  if (secs.length <= 12) return secs;
+  const k = Math.ceil(secs.length / 8);
+  const size = Math.ceil(secs.length / k);
+  const strip = (h: string) => h.replace(/ <span class="ms-cont">.*?<\/span>/, '');
+  const out: Sec[] = [];
+  for (let i = 0; i < secs.length; i += size) {
+    const run = secs.slice(i, i + size);
+    const a = run[0] as Sec;
+    const b = run[run.length - 1] as Sec;
+    const body = run.map((x) => group(x.label, `${x.links ?? ''}${x.body ?? ''}`, { id: x.id, count: x.count, hours: x.hours, level: 3, open: false })).join('');
+    out.push({ id: `${pre}${i / size + 1}`, label: run.length > 1 ? `${strip(a.label)} – ${strip(b.label)}` : a.label, count: run.reduce((n, x) => n + x.count, 0), hours: a.hours !== undefined ? run.reduce((n, x) => n + (x.hours ?? 0), 0) : undefined, body });
+  }
+  return out;
+}
+
+/** Site › Teachers (› the teacher, on a teacher's sefer page). */
+function trailOf(ctx: SiteCtx, sp: number, sefer: boolean): Crumb[] {
+  const out: Crumb[] = [{ href: `${ctx.base}/`, label: ctx.b(ctx.site.name) }, { href: `${ctx.base}/teachers/`, label: ctx.t('teachers') }];
+  if (sefer) out.push({ href: teacherHref(ctx, sp), label: ctx.speakerHtml(sp) });
+  return out;
 }
 
 const teacher: ModuleDef = {
@@ -74,7 +98,7 @@ const teacher: ModuleDef = {
           const x = sfs[s]?.sections[sec];
           return x ? secName(x.def) : '';
         });
-        pages.forEach((chunks, n) => out.push({ path: pagePath(at, n + 1), vars: { speaker: String(sp) }, title: pageTitle(ttl, n + 1), data: { ...extra, speaker: sp, rows, chunks, paging: { base: at, page: n + 1, pages: pages.length, labels } } satisfies Data }));
+        pages.forEach((chunks, n) => out.push({ path: pagePath(at, n + 1), vars: { speaker: String(sp) }, title: pageTitle(ttl, n + 1), trail: trailOf(ctx, sp, extra.sefer !== undefined), data: { ...extra, speaker: sp, rows, chunks, paging: { base: at, page: n + 1, pages: pages.length, labels } } satisfies Data }));
       };
       if (sorted.length <= LIST_MAX) {
         make(groups, base, title, {}, sorted);
@@ -93,7 +117,7 @@ const teacher: ModuleDef = {
       });
       const n0 = out.length;
       make(here, base, title, { entries, every: sorted }, here.flatMap((g) => g.rows));
-      if (out.length === n0) out.push({ path: base, vars: { speaker: String(sp) }, title, data: { speaker: sp, rows: [], chunks: [], paging: { base, page: 1, pages: 1 }, entries, every: sorted } satisfies Data });
+      if (out.length === n0) out.push({ path: base, vars: { speaker: String(sp) }, title, trail: trailOf(ctx, sp, false), data: { speaker: sp, rows: [], chunks: [], paging: { base, page: 1, pages: 1 }, entries, every: sorted } satisfies Data });
     }
     return out;
   },
@@ -119,13 +143,14 @@ const teacher: ModuleDef = {
     const start = new Map<string, number>();
     rows.forEach((r, i) => start.set(r.id, i + 1));
     const pos = seferPosition(ctx);
-    const parts = chunks.map((c) => {
+    const secs: Sec[] = chunks.map((c): Sec | null => {
       const [s, sec] = c.group.split(':').map(Number) as [number, number];
       const sf = sfs[s];
       const at = sf?.sections[sec];
-      if (!sf || !at) return '';
+      if (!sf || !at) return null;
       const all = rows.filter((r) => { const x = pos.get(r.id); return x?.s === s && x.sec === sec; });
-      const h = `<h2 class="lt-part-h"><a href="${esc(sectionHref(ctx, sf.def.key, at.def))}">${secName(at.def)}</a> <span class="lt-sefer-tag">${ctx.b(sf.def.name)}</span>${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''} <span class="ms-n">${num(all.length)}</span></h2>`;
+      const label = `${secName(at.def)}${sfHere ? '' : ` <span class="lt-sefer-tag">${ctx.b(sf.def.name)}</span>`}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`;
+      const link = `<p class="lt-part-link"><a href="${esc(sectionHref(ctx, sf.def.key, at.def))}"><span class="ui-en">Every teacher on ${secName(at.def)} →</span><span class="ui-he" lang="he" dir="rtl">כל המגידים על ${secName(at.def)} ←</span></a></p>`;
       const opts = { toolbar: false, cls: 'ms-course', x: (r: RecordingDetail) => partLabel(start.get(r.id) ?? 0) };
       const ser = bySeries(c.rows);
       const list = ser.length > 1
@@ -134,8 +159,11 @@ const teacher: ModuleDef = {
           return `<div class="ms-sub"><h3 class="ms-subhead">${se ? seriesTitle(ctx, se) : ctx.t('other')}</h3>${ctx.list(rs, opts)}</div>`;
         }).join('')
         : ctx.list(c.rows, opts);
-      return `<section class="lt-run-part">${h}${list}</section>`;
-    }).join('');
+      return { id: secId('s-', `${s}-${sec}`), label, count: all.length, body: list, links: link };
+    }).filter((x): x is Sec => x !== null);
+    // Mostly one class per section: headings would outnumber rows, so one plain list.
+    const thin = secs.filter((x) => x.count <= 1).length * 2 > secs.length;
+    const parts = thin ? ctx.list(chunks.flatMap((c) => c.rows), { toolbar: false, cls: 'ms-course', x: (r: RecordingDetail) => partLabel(start.get(r.id) ?? 0) }) : sections(ctx, bucketed(secs, 'r-'), { index: 'auto' });
     const ids = paging.pages > 1 ? ` data-ms-ids="${esc(ctx.shard(`teacher-${speaker}${sfHere ? `-${sfHere.def.key}` : ''}`, rows.map((r) => r.id)))}"` : '';
     const progress = `<div class="ms-progress" data-ms-progress${ids}><progress max="${rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${rows.length} ${ctx.t('heard')}</span></div>`;
     const counted = every ?? rows;
@@ -144,7 +172,7 @@ const teacher: ModuleDef = {
       return n ? `${ctx.b(sf.def.name)} ${num(n)}` : '';
     }).filter(Boolean).join(' · ');
     const sub = `${ctx.statsHtml(counted)} · ${per}`;
-    const crumb = `<p class="lt-crumb"><a href="${esc(`${ctx.base}/teachers/`)}">${ctx.t('teachers')}</a>${sfHere ? ` › <a href="${esc(teacherHref(ctx, speaker))}">${ctx.speakerHtml(speaker)}</a>` : ''}</p>`;
+    const crumb = '';
     const h1 = sfHere ? `${ctx.speakerHtml(speaker)} · ${ctx.b(sfHere.def.name)}` : ctx.speakerHtml(speaker);
     let outline = '';
     if (entries?.length && paging.page === 1) {
@@ -153,7 +181,10 @@ const teacher: ModuleDef = {
     }
     if (!rows.length) return `${crumb}${pageHead(ctx, h1, sub)}${outline}`;
     const playAll = rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    return `${crumb}${pageHead(ctx, h1, sub)}${outline}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>${pagerHtml(ctx, paging)}`;
+    const why = paging.pages > 1 && paging.page === 1
+      ? `<p class="ms-note" data-paged-why><span class="ui-en">${num(rows.length)} classes in the printed order, 200 a page; a section that crosses the page break is marked (continued).</span><span class="ui-he" lang="he" dir="rtl">${num(rows.length)} שיעורים בסדר הספר, 200 בעמוד; ענין שעובר לעמוד הבא מסומן (המשך).</span></p>`
+      : '';
+    return `${crumb}${pageHead(ctx, h1, sub)}${outline}${why}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>${pagerHtml(ctx, paging)}`;
   },
 };
 export default teacher;

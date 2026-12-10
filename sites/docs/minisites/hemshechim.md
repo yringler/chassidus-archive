@@ -76,3 +76,6 @@ Concept items 1 (with `order`), 4, 5, 7. Specific: an ordered piece list per hem
 - Both hemshech pages list their maamarim in an order the owner accepts.
 - A course page's hours equal the series' hours in the data layer.
 - After listening to part of a class and reloading, the home page offers to resume at that position.
+
+## Layout (2026-12-10)
+- Course pages: one closed group per maamar (runs of about 8 when over 12), hours in each summary, a link to every teacher on the maamar. Teacher tags on the route are inline chips.

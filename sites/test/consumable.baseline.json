@@ -1,0 +1,87 @@
+{
+ "R1": {
+  "archive": {
+   "page-series-index": 1,
+   "page-slice": 46,
+   "page-source": 2,
+   "page-speaker": 13,
+   "page-subject page-calendar": 4,
+   "page-subject page-genre": 1,
+   "page-subject page-parsha": 1,
+   "page-subject page-work": 1
+  },
+  "mini/_root": {
+   "home": 1
+  },
+  "mini/baras": {
+   "site:talks": 1
+  },
+  "mini/farbrengen": {
+   "site:day": 4
+  },
+  "mini/gurari": {
+   "site:home": 1,
+   "site:tanya": 3
+  },
+  "mini/hemshechim": {
+   "site:course": 1
+  },
+  "mini/kol-rabbeinu": {
+   "site:day": 5,
+   "site:home": 1
+  },
+  "mini/likkutei-torah": {
+   "site:teacher": 2
+  },
+  "mini/maamarim": {
+   "site:alefbeis": 1,
+   "site:piece": 1,
+   "site:rebbe": 4,
+   "site:sefer": 2
+  },
+  "mini/moadim": {
+   "site:home": 1,
+   "site:month": 1
+  },
+  "mini/niggunim": {
+   "site:tracks": 4
+  },
+  "mini/parsha": {
+   "site:books": 1
+  },
+  "mini/rambam": {
+   "site:teacher": 2
+  },
+  "mini/reb-yoel": {
+   "site:maamarim": 1,
+   "site:section": 3,
+   "site:toc": 1
+  },
+  "mini/sippurim": {
+   "site:about": 1,
+   "site:stories": 2,
+   "site:tellers": 1
+  },
+  "mini/yomi": {
+   "site:daily": 1,
+   "site:day": 93
+  }
+ },
+ "R2": {
+  "mini/gurari": {
+   "site:maamarim": 1,
+   "site:series": 1
+  },
+  "mini/maamarim": {
+   "site:most": 1
+  },
+  "mini/moadim": {
+   "site:home": 1
+  },
+  "mini/reb-yoel": {
+   "site:maamarim": 1,
+   "site:piece": 1,
+   "site:toc": 1
+  }
+ }
+}

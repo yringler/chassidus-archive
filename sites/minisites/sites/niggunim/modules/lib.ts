@@ -106,7 +106,8 @@ export function rowHtml(ctx: SiteCtx, r: Row, x?: [string, string] | null): stri
 
 export function listHtml(ctx: SiteCtx, rows: Row[], x?: (r: Row, i: number) => [string, string] | null): string {
   if (!rows.length) return '';
-  return `<ol class="ms-list ng-tracks" data-ms-list>${rows.map((r, i) => rowHtml(ctx, r, x ? x(r, i) : null)).join('')}</ol>`;
+  // Compact rows over 12 tracks (owner default, as ctx.list).
+  return `<ol class="ms-list ng-tracks${rows.length > 12 ? ' ms-list-c' : ''}" data-ms-list>${rows.map((r, i) => rowHtml(ctx, r, x ? x(r, i) : null)).join('')}</ol>`;
 }
 
 export function bar(ctx: SiteCtx, rows: Row[]): string {

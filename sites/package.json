@@ -29,6 +29,9 @@
     "check:deploy": "tsx test/deploy-config.ts",
     "check:audio": "tsx test/audio-modes.ts",
     "check:pages": "tsx test/pagination.ts",
+    "check:consumable": "tsx test/consumable.ts",
+    "test:checks": "vitest run --root test",
+    "check:heights": "tsx test/heights.pw.ts",
     "typecheck": "tsc -b",
     "test": "vitest run --passWithNoTests"
   },

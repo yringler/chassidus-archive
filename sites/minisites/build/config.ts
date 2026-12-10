@@ -46,6 +46,12 @@ export interface SiteJson {
   progress?: { work: string };
   /** `<html data-month data-cal>` from the visitor's local Hebrew date before first paint (build/layout.ts DATE_SCRIPT). */
   local_date?: boolean;
+  /**
+   * URL folders that are not pages, and where they lead: `{"/f/": "/calendar/"}`. The build writes
+   * a redirect stub at each (meta refresh, visible link, rel=canonical). Folders not listed that
+   * still lack a page get a stub to their nearest ancestor page.
+   */
+  parents?: Record<string, string>;
 }
 
 const GROUPS: MiniGroup[] = ['daily', 'calendar', 'sefarim', 'voices', 'table', 'start'];
@@ -118,5 +124,13 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
     if (!pr || typeof pr !== 'object' || typeof pr['work'] !== 'string' || !/^work:/.test(pr['work'])) throw e('progress must be {"work": "work:…"}');
   }
   if (s['local_date'] !== undefined && typeof s['local_date'] !== 'boolean') throw e('local_date must be true or false');
+  if (s['parents'] !== undefined) {
+    const pa = s['parents'];
+    if (typeof pa !== 'object' || pa === null || Array.isArray(pa)) throw e('parents must be {"/folder/": "/target/"}');
+    for (const [k, v] of Object.entries(pa as Record<string, unknown>)) {
+      if (!/^\/([a-z0-9-]+\/)+$/.test(k)) throw e(`parents key "${k}" must look like /a/b/ (site-relative folder, trailing slash)`);
+      if (typeof v !== 'string' || !/^\/([a-z0-9-]+\/)*(#[a-z0-9-]+)?$/.test(v)) throw e(`parents["${k}"] must be a site-relative path like /calendar/`);
+    }
+  }
   return j as SiteJson;
 }

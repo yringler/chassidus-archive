@@ -3,22 +3,21 @@
  *
  * `/month/:month/`: the month as it falls next (this month in the current year, else its next
  * occurrence; Adar I in the next leap year), drawn as a week-aligned grid: every day with its
- * civil date, every named day on it (lib.namedOn: hebcal and the luach) and its recordings.
- * Days with an occasion page link there; the smaller dates are listed below the grid, then
- * the recordings about the month as a whole. Daily-cycle rows are left out (lib.occRows).
+ * civil date, its named days (each once, two in view) and its recordings. The grid is the page's
+ * index (DESIGN C4): days with an occasion page link there, the smaller dates to their heading
+ * (`d-MM-DD`) below. Those dates sit in closed groups of runs (days 1–10, 11–20, 21–30, seasons,
+ * the month itself); over 200 recordings they run on to a second page, which says why. Prev/next
+ * month and the thirteen months at the foot. Daily-cycle rows are left out (lib.occRows).
  * A path without `:month` is the year: thirteen month cards with their occasion pages.
- *
- * params: none (200 rows a page, PAGE_SIZE)
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
-import { MONTH_ORDER, chunkGroups, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { MONTH_ORDER, group, pagePath, pagerHtml, PAGE_SIZE, pageTitle, secAllButton, siblings, sortInClass, type Paging } from '../../../framework/modules/util';
 import { civilHtml, hdOf, isDaySid, isMonthSid, isoOfHd, mmOf, monthLabel, monthStyle, namedOn, occBySid, occRows, occasions, occurrence, t2, todayIso, whenHtml, type Occ } from './lib';
 import { HDate } from '@hebcal/core';
 
-interface Seg { sid: string; head: string; anchor: string }
-interface MonthPage { mm: string; chunks: Chunk<Seg>[]; paging: Paging; pageOf: Map<string, number>; rows: RecordingDetail[] }
+interface Seg { sid: string; head: string; anchor: string; cont?: boolean }
 
 /** Occasions of a month without a page of their own, in date order. */
 function smallOf(ctx: SiteCtx, mm: string): Occ[] {
@@ -89,8 +88,12 @@ function grid(ctx: SiteCtx, mm: string, pageOf: Map<string, number>, base: strin
     const day = isoOfHd(hd);
     const sid = `cal:${mm}-${String(dd).padStart(2, '0')}`;
     const o = occBySid(ctx, sid);
-    const names = namedOn(ctx, day).map((x) => ctx.b(x.label));
-    if (realName(o) && o) names.unshift(ctx.b(o.label));
+    // Each name once (a day's own name is often also hebcal's), two at most in view; all in the title.
+    const named = namedOn(ctx, day).map((x) => x.label);
+    if (realName(o) && o) named.unshift(o.label);
+    const seen = new Set<string>();
+    const uniq = named.filter((x) => !seen.has(x.en) && !!seen.add(x.en));
+    const names = uniq.map((x) => ctx.b(x));
     const civil = new Date(`${day}T12:00:00Z`);
     const g = `<span class="ui-en">${esc(civil.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }))}</span><span class="ui-he" lang="he" dir="rtl">${esc(civil.toLocaleDateString('he-IL', { day: 'numeric', month: 'short', timeZone: 'UTC' }))}</span>`;
     const nr = o ? (o.page ? o.rows.length : monthRows(o).length) : 0;
@@ -98,7 +101,8 @@ function grid(ctx: SiteCtx, mm: string, pageOf: Map<string, number>, base: strin
     const inner = `<span class="mo-cell-d"><span class="mo-cell-h"><span class="ui-en">${dd}</span><span class="ui-he" lang="he" dir="rtl">${hebNum(dd)}</span></span><span class="mo-cell-g">${g}</span></span>${names.length ? `<span class="mo-cell-names">${names.join(' · ')}</span>` : ''}${count}`;
     const cls = ['mo-cell', o?.page ? 'page' : nr ? 'has' : '', day === iso ? 'today' : ''].filter(Boolean).join(' ');
     const href = o?.page ? `${ctx.base}/${o.key}/` : nr && pageOf.has(sid) ? `${ctx.base}${pagePath(base, pageOf.get(sid) as number)}#${anchorOf(sid)}` : null;
-    cells.push(`<li class="${cls}">${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`);
+    const tip = uniq.length > 2 ? ` title="${esc(uniq.map((x) => x.en).join(' · '))}"` : '';
+    cells.push(`<li class="${cls}"${tip}>${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`);
   }
   return `<ol class="mo-grid">${cells.join('')}</ol>`;
 }
@@ -128,47 +132,101 @@ function yearPage(ctx: SiteCtx): string {
   return `<div class="mo-yearwrap" data-ms-local><header class="ms-pagehead"><h1>${t2('The months', 'החודשים')}</h1><p class="ms-sub">${t2('Every month with its dates. Occasions with 20 or more recordings have a page of their own; the rest are on their month.', 'כל חודש וימיו. למועד שיש לו 20 הקלטות ומעלה יש עמוד משלו; השאר בעמוד החודש.')}</p></header><ul class="mo-year">${cards.join('')}</ul></div>`;
 }
 
+/** A run of dates on a month page: days 1–10, 11–20, 21–30, the named periods, the month itself. */
+interface Run { key: string; label: string; segs: { group: Seg; rows: RecordingDetail[] }[] }
+
+function runsOf(ctx: SiteCtx, mm: string, gs: { group: Seg; rows: RecordingDetail[] }[]): Run[] {
+  const runs: Run[] = [
+    { key: 'd1', label: t2('Days 1–10', 'ימים א–י'), segs: [] },
+    { key: 'd11', label: t2('Days 11–20', 'ימים יא–כ'), segs: [] },
+    { key: 'd21', label: t2('Days 21–30', 'ימים כא–ל'), segs: [] },
+    { key: 'named', label: t2('Seasons and named days', 'תקופות וימים מיוחדים'), segs: [] },
+    { key: 'month', label: `${t2('The month itself', 'החודש עצמו')}: ${ctx.b(monthLabel(ctx, mm))}`, segs: [] },
+  ];
+  for (const g of gs) {
+    const m = /^cal:\d\d-(\d\d)$/.exec(g.group.sid);
+    const i = m ? Math.min(2, Math.floor((Number(m[1]) - 1) / 10)) : g.group.sid === `cal:${mm}` ? 4 : 3;
+    (runs[i] as Run).segs.push(g);
+  }
+  return runs.filter((r) => r.segs.length);
+}
+
+interface MonthPage2 { mm: string; runs: Run[]; paging: Paging; pageOf: Map<string, number>; rows: RecordingDetail[] }
+
 const month: ModuleDef = {
   name: 'site:month',
   pages(route, ctx) {
-    const p = (route.params ?? {}) as Params;
     if (!route.path.includes(':month')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'החודשים', en: 'The months' }, data: null }];
-    const size = PAGE_SIZE;
     const out: PageSpec[] = [];
+    const home = { href: `${ctx.base}/`, label: ctx.b(ctx.site.name) };
+    const months = { href: `${ctx.base}/months/`, label: t2('The months', 'החודשים') };
     for (const mm of MONTH_ORDER) {
       const base = route.path.replace(':month', mm);
       const gs = groups(ctx, mm);
-      const chunked = chunkGroups(ctx, gs, size);
+      // Whole dates to a page, at most PAGE_SIZE rows a page (two pages at most: 400 rows); each
+      // page shows its dates in runs.
+      const pagesSegs: { group: Seg; rows: RecordingDetail[] }[][] = [[]];
+      let n = 0;
+      for (const g of gs) {
+        if (n + g.rows.length > PAGE_SIZE && (pagesSegs[pagesSegs.length - 1] as unknown[]).length && g.rows.length <= PAGE_SIZE) {
+          pagesSegs.push([]);
+          n = 0;
+        }
+        // A date over a page's room (the month itself in Elul) runs on to the next page.
+        let rest = g.rows;
+        let cont = false;
+        while (rest.length) {
+          const room = PAGE_SIZE - n;
+          if (room <= 0) {
+            pagesSegs.push([]);
+            n = 0;
+            continue;
+          }
+          const part = rest.slice(0, room);
+          (pagesSegs[pagesSegs.length - 1] as { group: Seg; rows: RecordingDetail[] }[]).push(cont ? { group: { ...g.group, cont: true }, rows: part } : { group: g.group, rows: part });
+          n += part.length;
+          rest = rest.slice(part.length);
+          cont = true;
+        }
+      }
+      const pagesRuns = pagesSegs.map((ss) => runsOf(ctx, mm, ss));
       const pageOf = new Map<string, number>();
-      chunked.forEach((cs, i) => cs.forEach((c) => { if (!pageOf.has(c.group.sid)) pageOf.set(c.group.sid, i + 1); }));
+      pagesRuns.forEach((rs, i) => rs.forEach((r) => r.segs.forEach((g) => { if (!g.group.cont) pageOf.set(g.group.sid, i + 1); })));
       const rows = gs.flatMap((g) => g.rows);
       const title = monthLabel(ctx, mm);
-      chunked.forEach((chunks, i) => {
-        const data: MonthPage = { mm, chunks, paging: { base, page: i + 1, pages: chunked.length }, pageOf, rows };
-        out.push({ path: pagePath(base, i + 1), vars: { month: mm }, title: pageTitle(title, i + 1), data });
+      pagesRuns.forEach((rs, i) => {
+        const data: MonthPage2 = { mm, runs: rs, paging: { base, page: i + 1, pages: pagesRuns.length }, pageOf, rows };
+        out.push({ path: pagePath(base, i + 1), vars: { month: mm }, title: pageTitle(title, i + 1), data, trail: [home, months], crumb: ctx.b(title) });
       });
     }
     return out;
   },
   render(page, _route, ctx) {
     if (page.data === null) return yearPage(ctx);
-    const { mm, chunks, paging, pageOf, rows } = page.data as MonthPage;
+    const { mm, runs, paging, pageOf, rows } = page.data as MonthPage2;
     const iso = todayIso(ctx);
     const w = occurrence(ctx, `cal:${mm}`, iso);
     const y = w ? hdOf(w.from).getFullYear() : undefined;
     const head = `<header class="mo-month-head ms-pagehead"><h1>${ctx.b(monthLabel(ctx, mm, y))}</h1>${w ? `<p class="mo-when">${whenHtml(w)}</p>` : ''}<p class="ms-sub">${ctx.statsHtml(rows, true)}</p></header>`;
-    const top = paging.page === 1 ? `${grid(ctx, mm, pageOf, paging.base)}${pagesHere(ctx, mm)}` : '';
-    let body = '';
-    for (const c of chunks) {
-      const id = c.start === 0 ? ` id="${esc(c.group.anchor)}"` : '';
-      const cont = c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
-      body += `<div class="ms-sub"${id}><h3 class="ms-subhead">${c.group.head}${cont}</h3>${ctx.list(c.rows, { toolbar: false })}</div>`;
-    }
-    const pageRows = chunks.flatMap((c) => c.rows);
-    const shard = paging.pages > 1 ? ` data-ms-shard="${esc(ctx.shard(`month-${mm}`, rows.map((r) => ctx.rowData(r))))}"` : '';
-    const playAll = pageRows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    const listHead = body ? `<h2>${t2('More dates this month', 'עוד ימים בחודש')}</h2>` : '';
-    return `<div class="mo-monthpage" data-ms-month="${mm}"${monthStyle(mm)}>${head}${monthNav(ctx, mm)}${top}${listHead}${langChips(ctx, paging.pages > 1 ? rows : pageRows)}<div class="mo-band" data-ms-queue data-ms-filterable${shard}>${playAll}${body}</div>${pagerHtml(ctx, paging)}</div>`;
+    const label = monthLabel(ctx, mm);
+    const cal = grid(ctx, mm, pageOf, paging.base);
+    const top = cal ? `<nav class="mo-cal" data-sec-index data-grid="month" aria-label="${esc(`${label.en}, by day`)}" data-he-label="${esc(`${label.he}, לפי יום`)}">${cal}</nav>` : pagesHere(ctx, mm);
+    // Each run is a closed group; each date in it a heading (`d-MM-DD`) that the calendar links.
+    const body = runs.map((r) => {
+      const rs = r.segs.flatMap((g) => g.rows);
+      const inner = r.segs.map((g) => `<h3 class="ms-subhead"${g.group.cont ? '' : ` id="${esc(g.group.anchor)}"`}>${g.group.head}${g.group.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''} <span class="ms-n">${num(g.rows.length)}</span></h3>${ctx.list(g.rows, { toolbar: false, cls: 'ms-list-c' })}`).join('');
+      return group(r.label, inner, { id: `g-${r.key}`, count: rs.length, hours: ctx.stats(rs).h, level: 2, open: false });
+    }).join('');
+    const pageRows = runs.flatMap((r) => r.segs.flatMap((g) => g.rows));
+    const why = paging.pages > 1 ? `<p class="ms-sub" data-paged-why>${t2('This month has more dates than one page holds (200 recordings), so they run over two pages; the calendar links every date.', 'בחודש זה יותר ימים ממה שעמוד אחד מכיל (200 הקלטות), ולכן הם בשני עמודים; לוח החודש מקשר לכל יום.')}</p>` : '';
+    const listHead = body ? `<h2>${t2('More dates this month', 'עוד ימים בחודש')}</h2>${why}` : '';
+    const bar = runs.length > 1 ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : '';
+    void pageRows;
+    // Months in order, prev / next and all thirteen, at the foot (the calendar is the head of the page).
+    const i = MONTH_ORDER.indexOf(mm);
+    const ml = (m: string | undefined) => (m ? { href: `${ctx.base}/month/${m}/`, label: ctx.b(monthLabel(ctx, m)) } : null);
+    const sib = siblings(ctx, { label: 'Months', prev: ml(MONTH_ORDER[i - 1]), next: ml(MONTH_ORDER[i + 1]) });
+    return `<div class="mo-monthpage" data-ms-month="${mm}"${monthStyle(mm)}>${head}${top}${listHead}<div class="mo-band" data-ms-queue data-ms-filterable>${bar}${body}</div>${pagerHtml(ctx, paging)}${sib}${monthNav(ctx, mm)}</div>`;
   },
 };
 export default month;

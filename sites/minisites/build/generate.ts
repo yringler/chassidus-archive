@@ -14,7 +14,9 @@ import { rowsUnder } from '../framework/modules/util';
 import { todayTargets } from '../framework/modules/today/index';
 import { deriveDays } from './derive';
 import { validateSite, type RouteConfig, type SiteJson } from './config';
-import { SiteCtx, type ModuleDef, type PageSpec } from './context';
+import { esc, SiteCtx, type Crumb, type ModuleDef, type PageSpec } from './context';
+import { compactLists, finishMain } from './sections';
+import { crumbs } from '../framework/modules/util';
 import { unsplitLists } from '../framework/modules/outline';
 import type { Model } from './data';
 import type { DayCopy } from './derive';
@@ -128,15 +130,64 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
   }
   chrome.alternates = ctx.alternates;
   const seen = new Set<string>();
+  const byPath = new Map<string, PageSpec>();
+  for (const [, p] of all) if (!byPath.has(p.path)) byPath.set(p.path, p);
+  const home: Crumb = { href: `${base}/`, label: bi(site.name.en, site.name.he) };
+  // Titles mix languages ("Torah Or · לשון הקודש"): each side is its own isolate.
+  const label = (p: PageSpec) => p.crumb ?? (p.title.en === p.title.he
+    ? `<span dir="auto">${esc(p.title.en)}</span>`
+    : `<span class="ui-en" dir="auto">${esc(p.title.en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(p.title.he)}</span>`);
+  // The default breadcrumb: the site home, then every URL ancestor that is a page.
+  const trailOf = (path: string): Crumb[] => {
+    const segs = path.split('/').filter(Boolean);
+    const out: Crumb[] = [home];
+    for (let i = 1; i < segs.length; i++) {
+      const pp = `/${segs.slice(0, i).join('/')}/`;
+      const q = byPath.get(pp);
+      if (q) out.push({ href: base + pp, label: label(q) });
+    }
+    return out;
+  };
   for (const [route, p] of all) {
     if (seen.has(p.path)) throw new Error(`${site.slug}: two pages at ${p.path}`);
     seen.add(p.path);
     const mod = moduleFor(route.module) as ModuleDef;
-    const main = mod.render(p, route, ctx);
-    const htmlText = page(chrome, { title: p.title, main, module: route.module, path: p.path });
+    let main = compactLists(finishMain(ctx, mod.render(p, route, ctx)));
+    if (p.path !== '/' && !main.includes('aria-label="Breadcrumb"')) main = crumbs(ctx, p.trail ?? trailOf(p.path), label(p)) + main;
+    const htmlText = page(chrome, { title: p.title, main, module: route.module, path: p.path, ...(p.long ? { long: p.long } : {}) });
     const f = join(siteOut, p.path, 'index.html');
     write(f, htmlText);
     files.push(f);
+  }
+  // Redirect stubs: every URL folder above a page that is not a page itself leads to site.json
+  // `parents[folder]`, else to its nearest ancestor page (so trimming a URL never 404s).
+  const folders = new Set<string>(Object.keys(site.parents ?? {}));
+  for (const p of [...seen, ...ctx.files.keys()]) {
+    const segs = p.split('/').filter(Boolean);
+    if (!p.endsWith('/')) segs.pop();
+    for (let i = 1; i <= segs.length; i++) folders.add(`/${segs.slice(0, i).join('/')}/`);
+  }
+  for (const f of [...folders].sort()) {
+    if (seen.has(f) || f.startsWith('/_/')) continue;
+    let to = site.parents?.[f] ?? null;
+    if (!to) {
+      const segs = f.split('/').filter(Boolean);
+      to = '/';
+      for (let i = segs.length - 1; i >= 1; i--) {
+        const pp = `/${segs.slice(0, i).join('/')}/`;
+        if (seen.has(pp)) {
+          to = pp;
+          break;
+        }
+      }
+    }
+    const tp = byPath.get(to.split('#')[0] as string);
+    const href = base + to;
+    const main = `<div class="ms-stub" data-stub><p>${bi(STRINGS.redirectTo[0], STRINGS.redirectTo[1])} <a href="${href}">${tp ? label(tp) : bi(site.name.en, site.name.he)}</a></p></div>`;
+    const head = `<meta http-equiv="refresh" content="0; url=${href}">\n<link rel="canonical" href="${href}">\n<meta name="robots" content="noindex">\n`;
+    const fi = join(siteOut, f, 'index.html');
+    write(fi, page(chrome, { title: tp?.title ?? site.name, main, module: 'redirect', path: f, head }));
+    files.push(fi);
   }
   for (const [name, value] of ctx.shards) write(join(siteOut, '_', 'data', name), JSON.stringify(value));
   for (const [path, content] of ctx.files) {

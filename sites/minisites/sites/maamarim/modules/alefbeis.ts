@@ -10,6 +10,7 @@ import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../.
 import { num } from '../../../framework/shared/format';
 import { GROUP_MIN, letterLevel, trailHtml } from '../../../framework/modules/outline';
 import { entry, legend, pieces, s, sortKey, type PieceInfo } from './lib';
+import { sections, type Sec } from '../../../framework/modules/util';
 
 function letterOf(p: PieceInfo): string {
   const k = sortKey(p.label);
@@ -18,6 +19,38 @@ function letterOf(p: PieceInfo): string {
 }
 
 const LETTER = letterLevel(() => '');
+
+/** First word of a maamar's sort key (the opening word of the dibbur hamaschil). */
+function firstWord(p: PieceInfo): string {
+  return sortKey(p.label).replace(/^[^א-ת]+/, '').split(/[\s"״'׳]+/)[0] ?? '';
+}
+
+/**
+ * A long letter (over 60 maamarim): collapsible groups by opening word, consecutive words with
+ * fewer than 8 maamarim merged into "first – last" runs of at least 8, with an index.
+ */
+function letterGroups(ctx: SiteCtx, items: PieceInfo[]): string {
+  const words: [string, PieceInfo[]][] = [];
+  for (const p of items) {
+    const w = firstWord(p);
+    const last = words[words.length - 1];
+    if (last && last[0] === w) last[1].push(p);
+    else words.push([w, [p]]);
+  }
+  const runs: { a: string; b: string; l: PieceInfo[] }[] = [];
+  for (const [w, l] of words) {
+    const last = runs[runs.length - 1];
+    if (last && (last.l.length < 8 || l.length < 8) && last.l.length + l.length <= 60 && !(l.length >= 8 && last.l.length >= 8)) { last.b = w; last.l.push(...l); }
+    else runs.push({ a: w, b: w, l: [...l] });
+  }
+  const secs: Sec[] = runs.map((r, i) => ({
+    id: `w-${i + 1}`,
+    label: `<span lang="he" dir="rtl">${esc(r.a === r.b ? r.a : `${r.a} – ${r.b}`)}</span>`,
+    count: r.l.length,
+    body: `<ul lang="he" dir="rtl" class="cat-list cat-cols">${r.l.map((p) => entry(ctx, p, { owner: (p.siblings.length > 0) })).join('')}</ul>`,
+  }));
+  return sections(ctx, secs, { index: 'auto' });
+}
 const slugOf = (l: string): string => (l === '#' ? 'other' : LETTER.slug(l));
 
 interface Letter { l: string; items: PieceInfo[]; html: string; own: boolean }
@@ -66,7 +99,7 @@ const alefbeis: ModuleDef = {
     if (!x) throw new Error(`alefbeis: no letter ${letter}`);
     const bar = ls.map((y) => (y.l === letter ? `<li><span aria-current="page">${esc(y.l)}</span></li>` : `<li><a href="${esc(href(y))}">${esc(y.l)}</a></li>`)).join('');
     const up = trailHtml(ctx, [{ href: home, label: s('alefBeis') }]);
-    return `${pageHead(ctx, `${s('alefBeis')} · <span lang="he">${esc(letter)}</span>`, `<span class="ms-stats">${num(x.items.length)}</span> ${s('maamarim')} · ${s('alefBeisSub')}`)}${up}<nav class="ab-bar" lang="he" dir="rtl" aria-label="א-ב"><ul>${bar}</ul></nav>${legend(ctx)}<section class="ab-letter" id="l-${encodeURIComponent(letter)}">${x.html}</section>`;
+    return `${pageHead(ctx, `${s('alefBeis')} · <span lang="he">${esc(letter)}</span>`, `<span class="ms-stats">${num(x.items.length)}</span> ${s('maamarim')} · ${s('alefBeisSub')}`)}${up}<nav class="ab-bar" lang="he" dir="rtl" aria-label="א-ב"><ul>${bar}</ul></nav>${legend(ctx)}<section class="ab-letter" id="l-${encodeURIComponent(letter)}">${x.items.length > 60 ? letterGroups(ctx, x.items) : x.html}</section>`;
   },
 };
 export default alefbeis;

@@ -21,7 +21,7 @@ export interface RouteDef {
 export const ROUTES: readonly RouteDef[] = [
   { view: 'today', pattern: '/' },
   { view: 'today', pattern: '/today' },
-  { view: 'today', pattern: '/day/:day' }, // `MM-DD` of the data's `cal:` sids, e.g. /day/09-19
+  { view: 'today', pattern: '/day/:day' }, // `MM-DD` of the data's `cal:` sids, e.g. /day/09-19, or a month `MM` (/day/03)
   { view: 'browse', pattern: '/browse' }, // the filter is the query string (lib/browse.ts)
   { view: 'seforim', pattern: '/seforim' },
   { view: 'seforim', pattern: '/seforim/*path' }, // a work slug path, /seforim/tanya/likkutei_amarim
@@ -38,6 +38,7 @@ export const SAMPLE_URLS: readonly string[] = [
   '/',
   '/today',
   '/day/09-19',
+  '/day/03', // a month
   '/browse?work=tanya/likkutei_amarim&language=yi',
   '/seforim',
   '/seforim/tanya/likkutei_amarim',

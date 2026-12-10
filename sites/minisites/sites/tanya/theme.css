@@ -51,7 +51,7 @@ main[data-module="section"], main[data-module="course"], main[data-module="prose
 .ms-pagehead .ms-sub { color: var(--wa-color-text-quiet); }
 
 /* The large chapter letter (א … נג) on chapter pages and in the grid, in either interface language. */
-.ms-bignum { display: block; font-size: 2.6em; line-height: 1; color: var(--ms-accent); margin: 0 auto 0.15em; }
+.ms-bignum { display: inline-block; font-size: 1.5em; line-height: 1; color: var(--ms-accent); margin-inline-end: 0.3em; vertical-align: -0.1em; }
 :root:not([data-ui="he"]) .ms-bignum .ui-he, :root:not([data-ui="he"]) .ms-cell-num .ui-he { display: inline !important; }
 .ms-bignum .ui-en, .ms-cell-num .ui-en { display: none; }
 .ms-cell-num { font-size: 2.1em; color: var(--wa-color-text-normal); font-weight: 700; }

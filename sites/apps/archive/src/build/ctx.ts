@@ -250,7 +250,7 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
       (n) => `<li><a href="${n.href}"${p.path === n.href || p.path.startsWith(n.href + '/') ? ' aria-current="page"' : ''}>${u(n.key)}</a></li>`,
     ).join('');
     const crumbHtml = crumbs.length
-      ? `<nav class="crumbs" id="crumbs" data-swap aria-labelledby="crumbs-h"><span id="crumbs-h" class="vh">${u('breadcrumb')}</span><ol>` +
+      ? `<nav class="crumbs" id="crumbs" data-swap aria-label="Breadcrumb" data-he-label="נתיב"><ol>` +
         crumbs.map((c) => `<li>${c.href ? `<a href="${esc(c.href)}">${c.label}</a>` : `<span aria-current="page">${c.label}</span>`}</li>`).join('') +
         `</ol></nav>`
       : `<nav class="crumbs" id="crumbs" data-swap hidden aria-label="Breadcrumb"></nav>`;

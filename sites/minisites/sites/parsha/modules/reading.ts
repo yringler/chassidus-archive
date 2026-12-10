@@ -2,8 +2,10 @@
  * parsha's issue page: one parsha (`/parsha/<parsha>/`) or a joined double parsha
  * (`/parsha/vayakhel-pekudei/`), as a weekly magazine: a masthead in the chumash's colour,
  * the Shabbosos it is read on (diaspora by default, Israel where it differs), then the bands
- * (the Rebbe's voice; maamarim grouped by ד"ה; sichos; short ideas; more classes).
- * Long pages split at `<path>page/<n>/` like the framework's lists.
+ * (the Rebbe's voice; maamarim grouped by ד"ה; sichos; short ideas; more classes), each band a
+ * closed group (C2, `g-<part>-<band>`; the Rebbe's opens when it holds 10 rows or fewer on a
+ * single parsha), under the page's own index.
+ * Long pages split at `<path>page/<n>/` like the framework's lists, saying why (`data-paged-why`).
  *
  * It also writes `/parsha/_/data/today.json` for the Worker's `/parsha/today` and the home
  * page's "this week" box: per luach day, the coming Shabbos's diaspora reading (the joined
@@ -16,7 +18,7 @@
  */
 import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, durChips, langChips, pagePath, pagerHtml, pageTitle, PAGE_SIZE, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, durChips, group, langChips, sectionIndex, type Sec, pagePath, pagerHtml, pageTitle, PAGE_SIZE, type Chunk, type Paging } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
 import { num } from '../../../framework/shared/format';
 import {
@@ -42,6 +44,7 @@ const T = {
   allOnMaamar: { en: 'Every class on this maamar', he: 'כל השיעורים על המאמר' },
   maamarim: { en: 'maamarim', he: 'מאמרים' },
   noWeeks: { en: 'Not read as a separate parsha in the years of this calendar.', he: 'אינה נקראת בנפרד בשנים שבלוח זה.' },
+  pagedWhy: { en: 'This reading has more recordings than fit one page: the bands continue on the next page.', he: 'בפרשה זו יותר הקלטות ממה שנכנס בדף אחד: הפרקים ממשיכים בדף הבא.' },
   simchasTorah: { en: 'Read on Simchas Torah, not on a Shabbos.', he: 'נקראת בשמחת תורה, לא בשבת.' },
 } satisfies Record<string, Bilingual>;
 
@@ -151,14 +154,22 @@ function bandsHtml(ctx: SiteCtx, sids: Sid[], chunks: Chunk<Group>[], counts: Re
   const rebbeIds = new Map<string, string>();
   for (const s of sids) for (const r of ctx.rows) if (r.speaker_id === REBBE && r.parsha.includes(s) && r.piece_sid && !rebbeIds.has(r.piece_sid)) rebbeIds.set(r.piece_sid, r.id);
   let html = '';
+  const joined = sids.length > 1;
   let curP = -1;
   let curBand: Band | null = null;
-  let open = false;
+  // The band being filled: its title, count, heading level and body; written as a closed group
+  // (C2, `g-<part>-<band>`) when the next band starts. The Rebbe's band opens when it is short.
+  let cur: { band: Band; p: number; title: string; n: number; lv: 2 | 3; body: string } | null = null;
+  const secs: Sec[] = [];
   const close = () => {
-    if (open) html += '</div></section>';
-    open = false;
+    if (!cur) return;
+    const part = joined ? `${ctx.b(info(ctx, sids[cur.p] as Sid).label)}: ` : '';
+    secs.push({ id: `g-${cur.p}-${cur.band}`, label: `${part}${cur.title}`, count: cur.n, body: 'x' });
+    const sub = BAND_SUB[cur.band];
+    const body = `${sub ? `<p class="pl-band-sub">${ctx.b(sub)}</p>` : ''}<div class="pl-band-body${cur.band === 'maamarim' ? ' pl-blocks' : ''}">${cur.body}</div>`;
+    html += group(cur.title, body, { id: `g-${cur.p}-${cur.band}`, count: cur.n, level: cur.lv, open: !joined && cur.band === 'rebbe' && cur.n <= 10, cls: `pl-band pl-band-${cur.band}` });
+    cur = null;
   };
-  const joined = sids.length > 1;
   for (const ch of chunks) {
     const g = ch.group;
     if (g.p !== curP) {
@@ -175,15 +186,16 @@ function bandsHtml(ctx: SiteCtx, sids: Sid[], chunks: Chunk<Group>[], counts: Re
       curBand = g.band;
       const n = counts[`${g.p}:${g.band}`] ?? ch.rows.length;
       const cont = ch.cont || (g.band === 'maamarim' && html.length === 0 && ch.start > 0);
-      const h = joined ? 'h3' : 'h2';
-      const sub = BAND_SUB[g.band];
-      html += `<section class="pl-band pl-band-${g.band}"><${h} class="pl-band-h">${ctx.b(BAND_TITLE[g.band])} <span class="ms-n">${num(n)}</span>${cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}</${h}>${sub ? `<p class="pl-band-sub">${ctx.b(sub)}</p>` : ''}<div class="pl-band-body${g.band === 'maamarim' ? ' pl-blocks' : ''}">`;
-      open = true;
+      cur = { band: g.band, p: g.p, title: `${ctx.b(BAND_TITLE[g.band])}${cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`, n: 0, lv: joined ? 3 : 2, body: '' };
     }
-    html += g.block ? blockHtml(ctx, g, ch.rows, ch.cont, rebbeIds) : plList(ctx, ch.rows, g.band === 'rebbe' ? yearX : undefined);
+    if (cur) {
+      cur.n += ch.rows.length;
+      cur.body += g.block ? blockHtml(ctx, g, ch.rows, ch.cont, rebbeIds) : plList(ctx, ch.rows, g.band === 'rebbe' ? yearX : undefined);
+    }
   }
   close();
-  return html;
+  // The page's own index (with "Expand all") so the build does not insert one after the first part.
+  return (secs.length > 1 ? sectionIndex(ctx, secs) : '') + html;
 }
 
 const reading: ModuleDef = {
@@ -231,7 +243,7 @@ const reading: ModuleDef = {
     return `<div class="pl-issue" data-chumash="${ch}" data-ms-today-content data-ms-queue>
 ${masthead(ctx, sids, all)}
 <div class="pl-cover">${when}${tools}</div>
-<div class="pl-bands" data-ms-filterable>${bandsHtml(ctx, sids, chunks, counts)}</div>
+<div class="pl-bands" data-ms-filterable${paging.pages > 1 ? ` data-paged-why="${esc(T.pagedWhy.en)}"` : ''}>${paging.pages > 1 && paging.page === 1 ? `<p class="ms-paged-why">${ctx.b(T.pagedWhy)}</p>` : ''}${bandsHtml(ctx, sids, chunks, counts)}</div>
 </div>${pagerHtml(ctx, paging)}${prevNext(ctx, nb(first - 1), nb(last + 1))}`;
   },
 };

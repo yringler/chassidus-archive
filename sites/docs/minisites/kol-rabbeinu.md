@@ -39,6 +39,9 @@ A farbrengen's parts (`שיחה א`, `מאמר`, `שיחה ד` …) share HM cat
 
 About 1,400 static pages **[E]**.
 
+## Page layout (owner's rule, 2026-12-10)
+A farbrengen page (`/f/<yyyy>-<MM-DD>/`) carries the trail Kol Rabbeinu › year › month (the month group on the year page) › day. On a year page each month is a closed group `m-MM`, and the month strip is its index. On a day page, the every-year summary comes first. The other recordings follow as closed year groups, or, past six years, as closed decade groups with a subhead per year (`#y<year>`). `/maamarim/` is one page: a year grid (C5) and closed decade groups. `/calendar/` is the framework's year-mode grid (C4).
+
 ## Distinctive features
 - **The grid.** A years × months heat map (42 × 13) on the home page; a cell's shade is its hours. It is the whole archive at a glance and the main navigation on desktop.
 - **On this day** as the default view, with the Worker computing the date.

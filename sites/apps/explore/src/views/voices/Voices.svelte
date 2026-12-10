@@ -1,7 +1,10 @@
 <!--
   The Voices list for one tree node: one row per teacher (parts, length, language, source, a
   bar for length), Play on the first part, "Queue all" for the teacher's set, and the chosen
-  teacher's parts (`?sp=<id>`, `none` for no speaker) grouped by class or series.
+  teacher's parts (`?sp=<id>`, `none` for no speaker) grouped by class or series in closed groups;
+  over 400 parts or 12 sets, an outline of the node's parts instead (each opens the same teacher there), with
+  only the parts in none of them listed. With a teacher chosen the other teachers fold away; with
+  more than `top` teachers (12; 4 in the Seforim panel) the rest start folded.
   `?table=1` shows the same numbers as a plain table.
 -->
 <svelte:options css="injected" />
@@ -11,7 +14,7 @@
   import { applyPatch, href } from '../../lib/router.svelte';
   import { data } from '../../lib/data.svelte';
   import { player } from '../../lib/player.svelte';
-  import { nameOf, pick, tr, ui } from '../../lib/i18n.svelte';
+  import { labelOf, nameOf, pick, tr, ui } from '../../lib/i18n.svelte';
   import { formatCount, formatDuration } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
@@ -19,7 +22,7 @@
   import { hoursText, subtreeKeys, type TNode } from '../seforim/tree';
   import { LANG, SRC, voicesOf, type Set_, type Voice } from './model';
 
-  let { node, route }: { node: TNode; route: Route } = $props();
+  let { node, route, top: TOP = 12 }: { node: TNode; route: Route; top?: number } = $props();
 
   const voices = $derived(data.index ? voicesOf(data.index, subtreeKeys(node)) : []);
   const spKey = (v: Voice) => (v.sp == null ? 'none' : String(v.sp));
@@ -33,6 +36,48 @@
   const spHref = (v: Voice | null) => href(route.path, applyPatch(new URLSearchParams(route.query), { sp: v ? spKey(v) : null }));
   const list = (xs: readonly string[], m: Record<string, { en: string; he: string }>) => xs.map((x) => pick(m[x])).join(', ');
   const tenths = (s: number) => Math.round(s / 360);
+  const FULL = 400;
+
+  /** Over FULL parts: the node's children holding this teacher's parts, and the parts in none. */
+  const outline = $derived.by(() => {
+    if (!chosen || (chosen.rows.length <= FULL && chosen.sets.length <= 12) || !data.index || !node.children.length) return null;
+    const x = data.index;
+    const kids = node.children.filter((c) => c.s).map((c) => ({ c, keys: subtreeKeys(c), n: 0 }));
+    const rest = new Set(chosen.rows);
+    for (const o of chosen.rows)
+      for (const k of kids)
+        if ((x.f[o] ?? []).some((i) => k.keys.has(i))) {
+          k.n++;
+          rest.delete(o);
+        }
+    return { kids: kids.filter((k) => k.n), rest };
+  });
+  /** The sets to list: every set, or those with a part in none of the outline's entries. */
+  const sets = $derived.by(() => {
+    if (!chosen) return [];
+    const r = outline?.rest;
+    const gs = r ? chosen.sets.map((g) => ({ ...g, rows: g.rows.filter((o) => r.has(o)) })).filter((g) => g.rows.length) : chosen.sets;
+    const named = gs.filter((g) => setLabel(g) && g.rows.length > 1);
+    const single = gs.filter((g) => !named.includes(g)).flatMap((g) => g.rows);
+    return [...named.map((g) => ({ label: setLabel(g), rows: g.rows })), ...(single.length ? [{ label: tr('Single recordings', 'הקלטות בודדות'), rows: single }] : [])];
+  });
+  /** Over 12 sets: the sets by year of the text of their first part (C5 groups), when that splits them. */
+  const byYear = $derived.by(() => {
+    const x = data.index;
+    if (sets.length <= 12 || !x || !data.subjects) return null;
+    const m = new Map<string, typeof sets>();
+    for (const g of sets) {
+      const ys = (x.f[g.rows[0]!] ?? []).map((i) => data.subjects![i]).filter((t) => t?.facet === 'year');
+      const k = ys.length ? ys[0]!.slug : '';
+      m.set(k, [...(m.get(k) ?? []), g]);
+    }
+    return m.size > 1 ? [...m].sort((a, b) => (a[0] || '9999').localeCompare(b[0] || '9999')) : null;
+  });
+  const yearName = (y: string) => (!y ? tr('No year', 'ללא שנה') : ui.lang === 'he' ? labelOf(data.subjectBySid(`year:${y}`)) || y : y);
+  const shut = $derived(sets.reduce((a, g) => a + g.rows.length, 0) > 15 && sets.length > 1);
+  const childHref = (c: TNode) => href(`/voices/${c.s!.slug}`, new URLSearchParams([['sp', route.query.get('sp') ?? '']]));
+  const shown = $derived(chosen ? [chosen] : voices.slice(0, voices.length > TOP + 2 ? TOP : voices.length));
+  const folded = $derived(chosen ? voices.filter((v) => v !== chosen) : voices.slice(shown.length));
 
   function setLabel(g: Set_): string {
     if (g.unit != null) return data.unit(g.unit)?.title ?? '';
@@ -80,46 +125,84 @@
     </div>
   {:else}
     <ul class="xv-list">
-      {#each voices as v (spKey(v))}
-        {@const sel = chosen === v}
-        <li class:sel>
-          <button class="xv-play" onclick={() => player.play(v.rows[0]!)} aria-label={`${tr('Play the first part', 'נגן את החלק הראשון')}: ${name(v)}`}>
-            <Icon name="play" />
-          </button>
-          <a class="xv-name" href={spHref(sel ? null : v)} aria-expanded={sel} data-sp={spKey(v)}>
-            <bdi dir="auto">{name(v)}</bdi>
-          </a>
-          <button class="xv-q" onclick={() => player.enqueue(v.rows)} title={tr('Queue all of this teacher’s parts', 'הוסף לתור את כל החלקים של מגיד השיעור')}>
-            <Icon name="queue" /><span class="xv-ql">{tr('Queue all', 'הכל לתור')}</span>
-          </button>
-          <span class="xv-meta">
-            {formatCount(v.rows.length, ui.lang)}
-            {v.rows.length === 1 ? tr('part', 'חלק') : tr('parts', 'חלקים')} ·
-            <span data-seconds={Math.round(v.seconds)}>{formatDuration(v.seconds, ui.lang)}</span>
-            {#if v.langs.length}· {list(v.langs, LANG)}{/if}
-            · {list(v.srcs, SRC)}
-            {#if v.also.length}<span class="xv-also">· {tr('also on ', 'גם ב')}{list(v.also, SRC)}</span>{/if}
-          </span>
-          <svg class="xv-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
-            <rect x={ui.dir === 'rtl' ? 100 - bar(v.seconds) : 0} y="0" width={Math.max(0.5, bar(v.seconds))} height="6" rx="1" />
-          </svg>
-        </li>
-        {#if sel}
-          <li class="xv-parts" data-testid="voice-parts">
-            <p class="xv-links">
-              {#if v.sp != null}<a href={`/speakers/${v.sp}`}>{tr('About this teacher', 'על מגיד השיעור')}</a>{/if}
-            </p>
-            {#each v.sets as g, gi (gi)}
-              {@const label = setLabel(g)}
-              {#if label && g.rows.length > 1}<h4><bdi dir="auto">{label}</bdi></h4>{/if}
-              {#each g.rows as o (o)}<RecordingRow {o} showSpeaker={false} />{/each}
-            {/each}
-          </li>
-        {/if}
-      {/each}
+      {#each shown as v (spKey(v))}{@render teacher(v)}{/each}
     </ul>
+    {#if chosen}
+      <div class="xv-parts" data-testid="voice-parts">
+        <p class="xv-links">
+          {#if chosen.sp != null}<a href={`/speakers/${chosen.sp}`}>{tr('About this teacher', 'על מגיד השיעור')}</a>{/if}
+          <a href={spHref(null)}>{tr('All teachers', 'כל מגידי השיעור')}</a>
+        </p>
+        {#if outline}
+          <h2 class="xv-h">{tr('By part', 'לפי חלק')}</h2>
+          <ul class="xv-ol">
+            {#each outline.kids as k (k.c.key)}<li><a href={childHref(k.c)}><bdi dir="auto">{k.c.s ? labelOf(k.c.s) || k.c.s.slug : ''}</bdi></a> <span class="n">{formatCount(k.n, ui.lang)}</span></li>{/each}
+          </ul>
+          {#if sets.length}<h2 class="xv-h">{tr('Not in these parts', 'לא בחלקים אלה')}</h2>{/if}
+        {/if}
+        {#if byYear}
+          <div class="xv-gs">
+            {#each byYear as [y, gs] (y)}
+              <details data-sec id="y-{y || 'none'}">
+                <summary><h3>{yearName(y)}</h3> <span class="n">{formatCount(gs.length, ui.lang)} · {formatCount(gs.reduce((a, g) => a + g.rows.length, 0), ui.lang)} {tr('parts', 'חלקים')}</span></summary>
+                {@render setList(gs, true)}
+              </details>
+            {/each}
+          </div>
+        {:else}
+          {@render setList(sets, shut)}
+        {/if}
+      </div>
+    {/if}
+    {#if folded.length}
+      <details class="xv-more">
+        <summary>{chosen ? tr('Other teachers', 'מגידי שיעור אחרים') : tr('More teachers', 'עוד מגידי שיעור')} <span class="n">{formatCount(folded.length, ui.lang)}</span></summary>
+        <ul class="xv-list">
+          {#each folded as v (spKey(v))}{@render teacher(v)}{/each}
+        </ul>
+      </details>
+    {/if}
   {/if}
 </div>
+
+{#snippet setList(gs: typeof sets, closed: boolean)}
+  {#each gs as g, gi (gi)}
+    {#if gs.length > 1}
+      <details data-sec open={!closed}>
+        <summary><h4><bdi dir="auto">{g.label}</bdi></h4> <span class="n">{formatCount(g.rows.length, ui.lang)} {g.rows.length === 1 ? tr('part', 'חלק') : tr('parts', 'חלקים')}</span></summary>
+        {#each g.rows as o (o)}<RecordingRow {o} showSpeaker={false} />{/each}
+      </details>
+    {:else}
+      {#each g.rows as o (o)}<RecordingRow {o} showSpeaker={false} />{/each}
+    {/if}
+  {/each}
+{/snippet}
+
+{#snippet teacher(v: Voice)}
+  {@const sel = chosen === v}
+  <li class:sel>
+    <button class="xv-play" onclick={() => player.play(v.rows[0]!)} aria-label={`${tr('Play the first part', 'נגן את החלק הראשון')}: ${name(v)}`}>
+      <Icon name="play" />
+    </button>
+    <a class="xv-name" href={spHref(sel ? null : v)} aria-expanded={sel} data-sp={spKey(v)}>
+      <bdi dir="auto">{name(v)}</bdi>
+    </a>
+    <button class="xv-q" onclick={() => player.enqueue(v.rows)} title={tr('Queue all of this teacher’s parts', 'הוסף לתור את כל החלקים של מגיד השיעור')}>
+      <Icon name="queue" /><span class="xv-ql">{tr('Queue all', 'הכל לתור')}</span>
+    </button>
+    <span class="xv-meta">
+      {formatCount(v.rows.length, ui.lang)}
+      {v.rows.length === 1 ? tr('part', 'חלק') : tr('parts', 'חלקים')} ·
+      <span data-seconds={Math.round(v.seconds)}>{formatDuration(v.seconds, ui.lang)}</span>
+      {#if v.langs.length}· {list(v.langs, LANG)}{/if}
+      · {list(v.srcs, SRC)}
+      {#if v.also.length}<span class="xv-also">· {tr('also on ', 'גם ב')}{list(v.also, SRC)}</span>{/if}
+    </span>
+    <svg class="xv-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+      <rect x={ui.dir === 'rtl' ? 100 - bar(v.seconds) : 0} y="0" width={Math.max(0.5, bar(v.seconds))} height="6" rx="1" />
+    </svg>
+  </li>
+{/snippet}
 
 <style>
   .xv-sum {
@@ -196,11 +279,46 @@
     padding-inline-start: var(--wa-space-l);
     border-block-end: 1px solid var(--wa-color-surface-border);
   }
-  .xv-parts h4 {
+  .xv-parts details,
+  .xv-more {
+    margin: 0 0 var(--wa-space-2xs);
+  }
+  .xv-parts summary,
+  .xv-more summary {
+    padding: var(--wa-space-xs) var(--wa-space-s);
+  }
+  .xv-gs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+  }
+  .xv-gs details[open] {
+    grid-column: 1 / -1;
+  }
+  .xv-parts summary :is(h3, h4) {
+    flex: 1;
+    margin: 0;
+    font-size: var(--wa-font-size-m);
+  }
+  .xv-h {
     margin: var(--wa-space-s) 0 var(--wa-space-2xs);
+    font-size: var(--wa-font-size-m);
+  }
+  .xv-ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 14rem;
+  }
+  .n {
+    color: var(--wa-color-text-quiet);
     font-size: var(--wa-font-size-s);
+    white-space: nowrap;
   }
   .xv-links {
+    display: flex;
+    gap: var(--wa-space-m);
     margin: 0;
     font-size: var(--wa-font-size-s);
   }

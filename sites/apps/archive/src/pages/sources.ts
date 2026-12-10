@@ -12,7 +12,8 @@
 import type { HmCategory, Ordinal, OtzerTerm } from '@tlt/data/types';
 import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
-import { bySeries, classOrder, groupedList, groupId, type Grouping, lede, LIST_MAX, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, section, slicePage, sortGrouped } from './a2/list';
+import { type Sec, sectionIndex, secs } from './a2/secs';
+import { blockIndex, groupedBlock, pagedWhy, orderedChunks, bySeries, classOrder, groupedList, groupId, type Grouping, lede, LIST_MAX, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, section, slicePage, sortGrouped } from './a2/list';
 
 type Data = { k: 'index' } | { k: 'hm'; id: number } | ({ k: 'otzer' } & Paged<number>);
 
@@ -91,31 +92,25 @@ function classOutline(ctx: Ctx, model: Model, list: readonly Ordinal[]): string 
     return (classes.length ? `<ul class="classes">${classes.join('')}</ul>` : '') + (singles.length ? `<ol class="recs">${singles.map((o) => ctx.recordingRow(o, { speaker: false })).join('')}</ol>` : '');
   };
   const sub = g.sub!;
-  const body = [...sp]
-    .map(([k, rows]) => {
-      const series = [...new Set(rows.map((o) => sub.key(o)))];
-      const inner =
-        series.length > 1
-          ? series.map((se) => `<div class="sub"><h4 class="sub-h">${sub.head(se)}</h4>${bucket(rows.filter((o) => sub.key(o) === se))}</div>`).join('')
-          : bucket(rows);
-      return `<section data-group id="${groupId(k)}"><h3 class="group-h">${g.head(k)}</h3>${inner}</section>`;
-    })
-    .join('');
-  const toc =
-    sp.size > 1
-      ? `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">${ctx.ui('Contents', 'תוכן')}</h2><ul class="chips">${[...sp]
-          .map(([k, rows]) => `<li><a href="#${groupId(k)}">${g.head(k).replace(/<a [^>]*>|<\/a>/g, '')}</a> <span class="count">${ctx.count(rows.length)}</span></li>`)
-          .join('')}</ul></nav>`
-      : '';
+  const groups: Sec[] = [...sp].map(([k, rows]) => {
+    const series = [...new Set(rows.map((o) => sub.key(o)))];
+    const inner =
+      series.length > 1
+        ? series.map((se) => `<div class="sub"><h4 class="sub-h">${sub.head(se)}</h4>${bucket(rows.filter((o) => sub.key(o) === se))}</div>`).join('')
+        : bucket(rows);
+    return { id: groupId(k), label: g.head(k), n: rows.length, links: linksOf(g.head(k)), body: inner };
+  });
   return (
     `<p class="note">${ctx.ui(
       `Too many recordings for one list: each class is one line, opening its parts; single recordings are listed.`,
       `יותר מדי הקלטות לרשימה אחת: כל שיעור בשורה אחת, הפותחת את חלקיו; הקלטות בודדות מופיעות ברשימה.`,
     )}</p>` +
-    toc +
-    `<div class="groups">${body}</div>`
+    (groups.length > 1 ? sectionIndex(ctx, groups.map((x) => ({ href: `#${x.id}`, label: x.label, n: x.n })), { all: true }) : '') +
+    `<div class="groups">${secs(ctx, groups, { closed: groups.length > 1 })}</div>`
   );
 }
+
+const linksOf = (head: string): string => (head.match(/<a\b[^>]*>.*?<\/a>/g) ?? []).join(' ');
 
 const sourcesCrumb = (ctx: Ctx): Crumb => ({ label: ctx.ui(...S.sources), href: '/sources', name: S.sources[0] });
 
@@ -196,7 +191,7 @@ function hmPage(model: Model, ctx: Ctx, path: string, id: number): string {
     section(ctx.ui('In this category', 'בקטגוריה זו'), kids.length ? `<ul>${kids.map(item).join('')}</ul>` : '') +
     section(
       ctx.ui('Recordings filed here', 'הקלטות בקטגוריה זו'),
-      direct.length > LIST_MAX ? classOutline(ctx, model, direct) : direct.length ? `<ol class="recs">${direct.map((o) => ctx.recordingRow(o)).join('')}</ol>` : '',
+      direct.length > LIST_MAX ? classOutline(ctx, model, direct) : direct.length ? orderedChunks(ctx, model, direct) : '',
     );
   return ctx.layout({
     title: c.title || `#${c.id}`,
@@ -221,9 +216,29 @@ function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string 
     rank: (k) => (k ? 0 : 1),
   };
   const all = otzer.get(id) ?? [];
+  // Over 12 classes: classes by speaker (the speaker of the class's first recording).
+  const spOf = new Map<string, string>();
+  for (const o of all) {
+    const k = g.key(o);
+    if (k && !spOf.has(k)) spOf.set(k, String(model.index.sp[o] ?? ''));
+  }
+  if (spOf.size > 12 && new Set(spOf.values()).size > 1)
+    g.outer = {
+      key: (k) => (k ? spOf.get(k) ?? '' : ''),
+      head: (k) => {
+        const sp = k ? model.speaker(Number(k)) : undefined;
+        return sp ? ctx.label(sp) : ctx.ui('Other', 'אחר');
+      },
+      links: (k) => {
+        const sp = k ? model.speaker(Number(k)) : undefined;
+        return sp ? ctx.link(sp, ctx.ui('Speaker page', 'דף מגיד השיעור')) : '';
+      },
+      id: (k) => `t-${k || 'none'}`,
+    };
   const long = all.length > LIST_MAX;
   const list = long ? all : sortGrouped(model, all, g);
   const rows = long ? [] : slicePage(list, page);
+  const ob = groupedBlock(ctx, model, long ? [] : list, g, { base: `/sources/otzer/${id}`, page });
   const main =
     `<h1>${ctx.text(t.title)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
     lede(ctx, [`${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}: ${ctx.ui(...TAXONOMY[t.taxonomy])}`, nRecordings(ctx, list.length)]) +
@@ -234,7 +249,7 @@ function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string 
         )
       : '') +
     (long ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${classOutline(ctx, model, all)}</section>` : '') +
-    (rows.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, rows, g)}${pager(ctx, `/sources/otzer/${id}`, page, pages)}</section>` : '');
+    (rows.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${pages > 1 ? pagedWhy(ctx) : ''}${blockIndex(ctx, ob)}${ob.html}${pager(ctx, `/sources/otzer/${id}`, page, pages)}</section>` : '');
   return ctx.layout({
     title: pageTitle(t.title || `#${t.id}`, page),
     path: route.path,

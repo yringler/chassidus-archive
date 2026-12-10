@@ -14,7 +14,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import type { Album } from '../../../build/derive';
 import { num } from '../../../framework/shared/format';
-import { chunkGroups, langChips, LIST_MAX, pagePath, pagerHtml, PAGE_SIZE, pageTitle, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { chunkGroups, langChips, LIST_MAX, secId, sections, type Sec, pagePath, pagerHtml, PAGE_SIZE, pageTitle, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
 import { albumHref, albumOf, albums, bar, collectionOf, conf, dedupe, inCats, listHtml, rowData, stats, type Kind, type Row } from './lib';
 
 interface G { title: string; href: string | null; rows: Row[] }
@@ -125,11 +125,14 @@ const tracks: ModuleDef = {
     const lk = (d.kind?.link ?? p['link']) as { href: string; label: Bilingual } | undefined;
     const link = lk ? `<p class="ng-cross"><a href="${esc(lk.href)}">${ctx.b(lk.label)} →</a></p>` : '';
     const heads = d.groups.length > 1;
-    const body = d.chunks.map((c) => {
+    // Album groups: collapsible (closed when the page holds two or more and over 20 tracks), the
+    // album's own page linked first inside each.
+    const secs: Sec[] = d.chunks.map((c): Sec => {
       const g = d.groups[c.group] as G;
-      const h = heads ? `<h2 class="ng-group-h">${g.href ? `<a href="${esc(g.href)}">${g.title}</a>` : g.title}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ` <span class="ms-n">${g.rows.length}</span>`}</h2>` : '';
-      return `<section class="ms-sub ng-group">${h}${listHtml(ctx, c.rows)}</section>`;
-    }).join('');
+      const links = g.href ? `<p class="ng-album-link"><a href="${esc(g.href)}">${ctx.b({ en: 'The album →', he: 'האלבום ←' })}</a></p>` : '';
+      return { id: secId('a-', `${c.group}${c.cont ? '-c' : ''}`), label: `${g.title}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`, count: c.rows.length, body: listHtml(ctx, c.rows), links };
+    });
+    const body = heads ? sections(ctx, secs, { index: 'auto' }) : d.chunks.map((c) => `<section class="ms-sub ng-group">${listHtml(ctx, c.rows)}</section>`).join('');
     let shard = '';
     if (d.paging.pages > 1) {
       const url = ctx.shard(`ng-${d.paging.base.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`, d.all.map((r) => rowData(ctx, r)));
@@ -143,7 +146,7 @@ const tracks: ModuleDef = {
     let outline = '';
     if (d.shelves) {
       const shelves = d.paging.page === 1
-        ? `<section class="ms-outline ng-outline"><h2>${ctx.b({ en: 'By album', he: 'לפי אלבום' })}</h2>${d.shelves.map((s) => `<h3 class="ng-group-h">${s.title}</h3><ul class="ms-index ms-outline-list">${s.items.map((x) => `<li><a href="${esc(x.href)}"><span class="ms-idx-t">${x.title}</span> <span class="ms-n">${num(x.n)}</span></a></li>`).join('')}</ul>`).join('')}</section>`
+        ? `<section class="ms-outline ng-outline"><h2>${ctx.b({ en: 'By album', he: 'לפי אלבום' })}</h2>${sections(ctx, d.shelves.map((s, i): Sec => ({ id: secId('c-', i + 1), label: s.title, count: s.items.reduce((n, x) => n + x.n, 0), body: `<ul class="ms-index ms-outline-list">${s.items.map((x) => `<li><a href="${esc(x.href)}"><span class="ms-idx-t">${x.title}</span> <span class="ms-n">${num(x.n)}</span></a></li>`).join('')}</ul>` })), { index: 'auto' })}</section>`
         : '';
       outline = shelves + (d.all.length ? `<h2>${ctx.b({ en: 'Tracks in no album', he: 'ניגונים שאינם באלבום' })} <span class="ms-n">${num(d.all.length)}</span></h2>` : '');
     }

@@ -26,7 +26,7 @@ const book: ModuleDef = {
     const table = `<table class="rb-table rb-hal-table" data-book="${b.n}"><thead><tr><th scope="col"><span class="ms-vh">#</span></th><th scope="col">${t('halachos')}</th><th scope="col">${t('chapters')}</th><th scope="col">${t('classes')}</th><th scope="col">${ctx.t('teachers')}</th><th scope="col"><span class="ms-vh">${t('chapters')}</span></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     const prev = R.books[i - 1];
     const next = R.books[i + 1];
-    const nav = pn(ctx, prev ? { href: bookHref(ctx, prev), label: bookName(prev) } : null, next ? { href: bookHref(ctx, next), label: bookName(next) } : null);
+    const nav = pn(ctx, prev ? { href: bookHref(ctx, prev), label: bookName(prev) } : null, next ? { href: bookHref(ctx, next), label: bookName(next) } : null, 'Books', [i + 1, R.books.length]);
     return layout(ctx, R, b, `${head}<div class="rb-scroll">${table}</div>${nav}`);
   },
 };
