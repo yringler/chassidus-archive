@@ -18,7 +18,7 @@ data/flags/                 one row per flag, key key (hash)
 data/review/                one row per review question, key key (hash)
 data/transcript_priority/   one row per recording with a reason, key rid
 data/mappings/label_map/    LLM label mapping (label_queue.py import only), key key (hash)
-data/vocab/                 works.json parshiyos.json calendar.json rebbes.json genres.json topics.json (hand-editable)
+data/vocab/                 works.json parshiyos.json calendar.json rebbes.json genres.json topics.json persons.json (hand-editable)
 data/overrides/             speakers.json attributions.json subjects.json matches.json clusters.json language.json
 data/otzer_term_tree.json   the recovered otzer term hierarchy
 data/summary.json           the counts the docs quote, recomputed by every build
@@ -59,13 +59,14 @@ Common confidence columns: `method`, `score` (number or `null`), `tier` (`A` aut
 `key, src, src_kind, src_id, label, parent_src_id, seg_type, sids, path_sids, method, tier, label_key`
 
 ### recordings/ (key `rid`)
-`rid, src, otzer_media_id, otzer_shiur_id, hm_item_id, hm_category_ids, title, speaker_id, speaker_method, lang, spoken_lang, duration_s, part_no, rebbe, work, section, parsha, cal, year, genre, topics, cal_role, piece_sid, piece_method, series_id, cluster_id, xmatch_tier, flags`
+`rid, src, otzer_media_id, otzer_shiur_id, hm_item_id, hm_category_ids, title, speaker_id, speaker_method, lang, spoken_lang, duration_s, part_no, rebbe, work, section, parsha, cal, year, genre, topics, persons, cal_role, piece_sid, piece_method, series_id, cluster_id, xmatch_tier, flags`
 
 One row per otzer audio attachment (8,971) and per HM item with an `audio_url` (26,178).
 - `lang` is the **site's label**: otzer `lang` (לשון הקודש / אידיש / English), HM library (`en` / `yi`). It is not the spoken language.
-- `spoken_lang` is where the **spoken language** lives (a column added to the SPEC list). It is `null` until a decision in `overrides/language.json` sets it: key `rid:<rid>` (one recording) or `ser:<ser_id>` (every recording of a series), decision a language code such as `"yi"`; a `rid` decision wins over a series decision. The `language` and `language_series` review rows (every `lang_conflict` flag, and YK's לשון הקודש series) ask for these decisions.
+- `spoken_lang` is where the **spoken language** lives (a column added to the SPEC list). It is `null` until a decision in `overrides/language.json` sets it: key `rid:<rid>` (one recording) or `ser:<ser_id>` (every recording of a series), decision a language code such as `"yi"`; a `rid` decision wins over a series decision. The `language` and `language_series` review rows (every `lang_conflict` flag, and the לשון הקודש series of every speaker with one) ask for these decisions.
 - `rebbe … topics` are lists of sids (an otzer file carries its class's facets); `cal_role` maps each `cal` sid to `occasion`, `delivered` or `both`.
-- `piece_method`: otzer `dibur_year` (HM has a piece with the same opening dibur words and year), `dibur_only` (same words, no same-year piece), `none`; HM `hm_label` or `title`.
+- `persons`: the people the recording is about (the subjects `person` facet, sids), not its speaker; `null` while the subjects stage does not provide that facet.
+- `piece_method`: otzer `dibur_year` (HM has exactly one piece with the same owner, year and opening words; `piece_sid` is then that HM sid), `dibur_only` (same words only, or several HM pieces), `none`; HM `hm_label` or `title`.
 - `xmatch_tier`: otzer, its match tier; HM, the best tier of any otzer file matched to it.
 - `flags`: flag codes from `flags/`, plus `from_title:<facet>` when a facet was filled from the title.
 
@@ -83,6 +84,8 @@ For each otzer series, the HM series its tier-A files land in; `share` = those f
 
 `uid, otzer_shiur_id, hm_category_id, parts, aligned, coverage, part_offset, accepted, tier`
 
+`method` of a match: `score` (best candidate), `seq` (class alignment, tier A), `hm_credit_only` (a credited tier-C file raised to B), `rejected_by_seq` (X: outside an accepted class's category), `multi_hit` (B: a tier-A match held because another otzer file that is not its duplicate claims the same HM recording; it does not join a `cross_site` cluster until a `match_multi_hit` review decision), `override`, `no_candidate`, `unmapped`, `no_duration`. `perek_match` compares chapter sets (`פרקים י"ב-י"ד` is {12, 13, 14}). Rules: `scripts/matches.py`, `scripts/class_matches.py`.
+
 ### clusters/ (key `cluster_id`)
 `cluster_id, kind, scope, member_rids, canonical_rid, method, tier, authors_differ, langs_differ`
 
@@ -95,9 +98,9 @@ For each otzer series, the HM series its tier-A files land in; `share` = those f
 One row per decision a person can make. To answer one, add `{"key": <override_key>, "decision": …, "by": …, "note": …}` to `override_file`; the next build marks the row `decided`. `suggested` is a JSON string of a ready decision, or `null`. `priority` 1 is first. Kinds: `speaker_ambiguous`, `speaker_hm_duplicate`, `speaker_no_match`, `speaker_strong_check` (speakers.json); `attribution` (attributions.json); `match_class`, `match_file`, `match_multi_hit` (matches.json); `cluster_near`, `cluster_near_weak`, `possible_mislabel` (clusters.json); `language`, `language_series` (language.json); `label_needs_review`, `unmapped_label` (subjects.json); `stale_override` (the override's own file). The counts per kind are in `summary.json` under `review`.
 
 ### transcript_priority/ (key `rid`)
-`rid, rank, score, reasons, need, leverage, gain, refs, refs_total`
+`rid, rank, score, reasons, need, leverage, gain, reason_leverage, refs, refs_total`
 
-One row per recording a transcript would settle a taxonomy question for. Each question sits on one representative recording (an otzer class's first part, a pair's first rid, a series' first file); `refs` lists up to 150 of the other recordings it settles and `refs_total` counts them all. `gain` is the sum of the reason weights (SPEC 7), `leverage` the most recordings any one reason settles, `score = gain × leverage`, `rank` by score then `rid`. `need`: `first_2min`, `first_2min_both` (both sides of a pair) or `full`. Reasons, weights and rules: `scripts/transcripts.py`.
+One row per recording a transcript would settle a taxonomy question for. Each question sits on one representative recording (an otzer class's first part, a pair's first rid, a series' first file); `refs` lists up to 150 of the other recordings it settles and `refs_total` counts them all. Per reason r: weight W_r (SPEC 7), trust T_r (how far a transcript settles it) and leverage lev_r (the recordings it settles, in `reason_leverage`). `score` = Σ W_r·T_r·(1 + log2 lev_r); `gain` = Σ W_r·T_r; `leverage` = the largest lev_r; `rank` by score, then `rid`. See [docs/transcript-priority.md](../docs/transcript-priority.md). `need`: `first_2min`, `first_2min_both` (both sides of a pair) or `full`. Reasons, weights and rules: `scripts/transcripts.py`.
 
 ### mappings/label_map/ (key `key`) *(pending)*
 `key, lk, kind, label, context, sid, confidence, mapper, mapped_on, status`

@@ -4,11 +4,11 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":200,
- "rows":119,
- "bytes":30786,
+ "rows":104,
+ "bytes":26260,
  "fields":["key","rid","code","detail","suggested_speaker_id","tier"],
  "built_by":"scripts/flags.py via scripts/build.py",
  "shards":[
-  {"file":"ids-4386812782-1097739045252.jsonl","rows":119,"key_min":4386812782,"key_max":1097739045252,"bytes":30786,"sha256":"3ce580caf992e0c01db137211cf95bfe0e04cfebccff142fb5b6a079466e1bda"}
+  {"file":"ids-4386812782-1096930587488.jsonl","rows":104,"key_min":4386812782,"key_max":1096930587488,"bytes":26260,"sha256":"2957e383afcc27f22f772b91e6130403873dd680b049d6d4b5dfa67c63a09c00"}
  ]
 }

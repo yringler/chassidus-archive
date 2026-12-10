@@ -10,9 +10,9 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 |---|---|
 | The headline numbers and what the view covers *(pending)* | [docs/overview.md](docs/overview.md) |
 | What was found (Yoel Kahn Tanya series, the 3 s offset, duplication, ID3 credits) *(pending)* | [docs/findings.md](docs/findings.md) |
-| The rules, thresholds, measured counts and sample results *(pending)* | [docs/method.md](docs/method.md) |
+| The rules, thresholds, measured counts and sample results *(partly pending: fixes after the check and the sample commands are in)* | [docs/method.md](docs/method.md) |
 | How to decide a review row and which override file to edit *(pending)* | [docs/review-guide.md](docs/review-guide.md) |
-| Which recordings to transcribe first, and why *(pending)* | [docs/transcript-priority.md](docs/transcript-priority.md) |
+| Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
 | The one-time LLM label mapping: scope, prompt, gate *(pending)* | [docs/llm-label-mapping.md](docs/llm-label-mapping.md) |
 | **One row per recording** across both sites, with speaker, facets, series, cluster and match tier *(pending)* | `data/recordings/` |
 | Unified speakers (otzer terms and HM authors merged) *(pending)* | `data/speakers/` |

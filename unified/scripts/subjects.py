@@ -25,6 +25,10 @@ its descendants fold from the new sids.
 Rules: subjects.md 5.2 (TO/LT split, a parsha or chumash under TO/LT is a section, סימן folds into פרק, ranges
 expand, compound labels) with the fixes of subjects.md 6 (Tes-Yud Kislev is 9-10, `29-30 Cheshvan` parses,
 קונטרס עץ חיים is an alias, ליקוטי שיחות ד' without חלק is a volume).
+
+Facets: `rebbe` is the author of a text; `persons` (person:<id>, data/vocab/persons.json plus every rebbe under its
+rebbes.json id) is who a recording is about. An HM topic naming a rebbe, or a rebbe under a stories branch, gives
+person:<rebbe>; other people come from the label map (docs/llm-label-mapping.md, the person rule).
 """
 import re
 from collections import Counter, defaultdict
@@ -34,15 +38,17 @@ import norm as N
 
 OVERRIDES = ('subjects',)
 
-FACETS = ('rebbe', 'work', 'section', 'parsha', 'chumash', 'cal', 'year', 'genre', 'topics', 'piece')
+FACETS = ('rebbe', 'work', 'section', 'parsha', 'chumash', 'cal', 'year', 'genre', 'topics', 'persons', 'piece')
 PREFIX_FACET = {'rebbe': 'rebbe', 'work': 'work', 'sec': 'section', 'parsha': 'parsha', 'chumash': 'chumash',
-                'cal': 'cal', 'year': 'year', 'genre': 'genre', 'topic': 'topics', 'tag': 'topics', 'piece': 'piece'}
+                'cal': 'cal', 'year': 'year', 'genre': 'genre', 'topic': 'topics', 'tag': 'topics', 'person': 'persons',
+                'piece': 'piece'}
 SUBJECT_FACET = {'rebbe': 'rebbe', 'work': 'work', 'sec': 'section', 'parsha': 'parsha', 'chumash': 'chumash',
-                 'cal': 'calendar', 'year': 'year', 'topic': 'topic', 'tag': 'tag', 'genre': 'genre', 'piece': 'piece'}
+                 'cal': 'calendar', 'year': 'year', 'topic': 'topic', 'tag': 'tag', 'genre': 'genre', 'person': 'person',
+                 'piece': 'piece'}
 SEG_OF_PREFIX = {'rebbe': 'rebbe', 'work': 'work', 'sec': 'section', 'parsha': 'parsha', 'chumash': 'chumash',
                  'cal': 'date', 'year': 'year', 'genre': 'structural', 'topic': 'topic', 'tag': 'topic',
-                 'piece': 'piece'}
-SID_RE = re.compile(r'(rebbe|work|sec|parsha|chumash|cal|year|topic|tag|genre|piece):\S.*')
+                 'person': 'person', 'piece': 'piece'}
+SID_RE = re.compile(r'(rebbe|work|sec|parsha|chumash|cal|year|topic|tag|genre|person|piece):\S.*')
 TOLT = ('torah_or', 'likkutei_torah', 'to_lt')
 CHUMASH_IDS = ('bereishis', 'shemos', 'vayikra', 'bamidbar', 'devarim')
 MAX_LIST = 120          # cap on source-id lists in subjects rows (2,000-character line cap)
@@ -106,6 +112,7 @@ class Vocab:
         R = need('rebbes.json')['rebbes']
         G = need('genres.json')
         T = need('topics.json')['topics']
+        PE = need('persons.json')['persons']
 
         self.works = {w['id']: w for w in W}
         self.work_alias = {}
@@ -141,6 +148,11 @@ class Vocab:
         for r in R:
             for a in [r['he'], r['en']] + r['aliases']:
                 self.rebbe_alias.setdefault(N.norm(a), r['id'])
+        # people a recording is about (person:<id>): persons.json plus every rebbe (same id, kind rebbe)
+        self.persons = {r['id']: dict(r, kind='rebbe') for r in R}
+        for p in PE:
+            assert p['id'] not in self.persons, f'persons.json: id {p["id"]} is taken (a rebbes.json id?)'
+            self.persons[p['id']] = p
         self.genres = {g['id']: g for g in G['genres']}
         self.genre_label = {}
         for g in G['genres']:
@@ -394,8 +406,9 @@ class Classifier:
         w = self.work_of(t)
         if w:
             return ('work', w)
-        if n in v.rebbe_alias:
-            return ('rebbe', v.rebbe_alias[n])
+        rb = v.rebbe_alias.get(n) or v.rebbe_alias.get(re.sub(r'^the ', '', n))
+        if rb:
+            return ('rebbe', rb)
         sp = self.speaker_of(n)
         if sp:
             return ('speaker', sp)
@@ -502,8 +515,8 @@ class Folder:
             return
         if wid == 'to_lt' and S.chumash:
             wid = 'torah_or' if S.chumash in ('bereishis', 'shemos') else 'likkutei_torah'
-        if S.work == 'to_lt' and wid in TOLT and 'work:to_lt' in S.f['work']:
-            S.f['work'].remove('work:to_lt')
+        if S.work in TOLT and wid in TOLT and wid != S.work and 'work:' + S.work in S.f['work']:
+            S.f['work'].remove('work:' + S.work)       # to_lt resolved, or a TO section under an LT grouping
         S.work = wid
         S.add('work:' + wid)
         p = self.v.parent_work(wid)
@@ -538,8 +551,14 @@ class Folder:
             for s in forced:
                 if s.startswith('work:'):
                     self.set_work(S, s[5:])
-                else:
+            for s in forced:
+                if not s.startswith('work:'):
                     S.add(s)
+            # a forced named section is the base its numbered children hang from (English Rambam chapters)
+            named = [s for s in forced if s.startswith('sec:') and
+                     not re.fullmatch(r'v?\d+|sefer_\w+', s.rsplit(':', 1)[1])]
+            if len(named) == 1:
+                S.base = named[0]
             S.named_ok = named_ok_next
             return seg, list(forced), S
         if in_topic and t in ('other', 'titled_with_year'):
@@ -650,6 +669,10 @@ class Folder:
             seg = 'section'
             self.set_work(S, wid)
             own = [f'sec:{wid}:{"v" if kind == "v" else ""}{k}' for k in nums]
+        elif t == 'rebbe' and (in_topic or 'genre:story' in S.f['genre']):
+            # a topic or a story branch about a rebbe: the person, not the author (person rule)
+            seg = 'person'
+            own = ['person:' + val]
         elif t == 'rebbe':
             seg = 'rebbe'
             S.rebbe = val
@@ -672,8 +695,11 @@ class Folder:
                     work = 'torah_or' if sec_aliases[n] == 'megillas_esther' else 'likkutei_torah'
                 if work != S.work:
                     self.set_work(S, work)
-                seg = 'section'
-                own = [f'sec:{work}:{sec_aliases[n]}']
+                if sec_aliases[n]:
+                    seg = 'section'
+                    own = [f'sec:{work}:{sec_aliases[n]}']
+                else:
+                    seg = 'structural'          # a grouping of sections, not a section (LT ימים טובים - שיר השירים)
                 named_ok_next = work in TOLT
             elif work and P.named_ok and t == 'other':
                 w = self.resolve_tolt(S, label)
@@ -686,11 +712,18 @@ class Folder:
                 seg = 'piece'
                 y = val if t == 'titled_with_year' else S.year
                 owner = (v.rebbe_of_year(y) if y else None) or self.resolve_tolt(S) or S.rebbe or 'none'
-                own = [self.piece_sid(owner, y, label)]
+                # an English label is a title, not a dibur: no piece id (it could never meet its Hebrew sibling)
+                own = [self.piece_sid(owner, y, label)] if is_heb(label) else []
                 if y:
                     S.add(f'year:{y}')
                     S.year = y
                 x = extract_dates(v, c, label)
+                if x:
+                    # the label's own date wins over a by-month parent it does not fall in (ר"ח מנחם אב under תמוז)
+                    months = {d[:6] for d in x}
+                    for m in [m for m in S.f['cal'] if re.fullmatch(r'cal:\d\d', m) and m not in months]:
+                        S.f['cal'].remove(m)
+                        S.role.pop(m, None)
                 for d in x:
                     S.add(d, 'delivered' if y else 'occasion')
             else:
@@ -722,9 +755,18 @@ def piece_sid(owner, year, text):
 
 
 def extract_dates(v, c, text):
-    """cal sids of the first day+month in a text, incl. a dash range ('ט-י כסלו')."""
+    """cal sids of the first day+month in a text, incl. a dash range ('ט-י כסלו'), ר"ח X (X 1) and ער"ח X (29 of the
+    month before X; before ניסן that is אדר)."""
     nc = ' ' + N.norm(text) + ' '
     months = '|'.join(re.escape(m) for m in v.heb_months)
+    m = re.search(r' (ראש חודש|רח|ערב ראש חודש|ערח) (' + months + ') ', nc)
+    if m:
+        mo = v.month_alias[m.group(2)]
+        if not m.group(1).startswith('ער'):
+            return [v.cal_day(mo, 1)]
+        num = v.months[mo]['num']
+        prev = {13: 5, 6: 5}.get(num, num - 1 if num > 1 else 12)
+        return [v.cal_day(next(k for k, x in sorted(v.months.items()) if x['num'] == prev), 29)]
     m = re.search(r' ([א-ת]{1,2}|\d{1,2}) ([א-ת]{1,2}|\d{1,2}) (' + months + ') ', nc)
     if m:
         a, b = num_tok(m.group(1), 2), num_tok(m.group(2), 2)
@@ -736,6 +778,18 @@ def extract_dates(v, c, text):
         if d and 1 <= d <= 30:
             return [v.cal_day(v.month_alias[mm.group(2)], d)]
     return []
+
+
+def years_in(text):
+    """Every Hebrew year in text, in order (N.find_year on each token, with its next token as context)."""
+    toks = [t for t in re.split(r'[\s\-–,()\[\]/]+', N.unify_quotes(N.strip_marks(text or ''))) if t]
+    out = []
+    for k, t in enumerate(toks):
+        if N.find_year(t):
+            y = N.find_year(' '.join(toks[k:k + 2]))
+            if y:
+                out.append(y)
+    return out
 
 
 def extract_title(v, c, title):
@@ -764,15 +818,21 @@ def extract_title(v, c, title):
                 if k and (rawm or mm.group(1).isdigit()):
                     out['section'] = ('v', [k])
             break
-    y = N.find_year(core)
-    if y:
-        out['year'] = y
+    # the dibur starts at ד"ה: a year after it is the maamar's (המשך תרס"ו ד"ה ... תרס"ז is 5667); else the first
+    # year (a range 5643-5657 starts at its first)
+    dh = re.search(r'(?:^|\s)(?:ד"ה|ד\'\'ה)\s', core)
+    ys = (years_in(core[dh.end():]) if dh else []) or years_in(core)
+    if ys:
+        out['year'] = ys[0]
     if 'section' not in out:
-        m = re.search(r' (פרק|פרקים|סימן|חלק|siman|chapter|perek) ([א-ת]{1,3}|\d{1,3})(?: ([א-ת]{1,3}|\d{1,3}))? ', nc)
+        # a section number names the text before the dibur; after it, חלק is the recording's part
+        nc_pre = ' ' + N.norm(core[:dh.start()] if dh else core) + ' '
+        m = re.search(r' (פרק|פרקים|סימן|חלק|siman|chapter|perek) ([א-ת]{1,3}|\d{1,3})(?: ([א-ת]{1,3}|\d{1,3}))? ',
+                      nc_pre)
         if m:
             a = num_tok(m.group(2))
             if a:
-                b = num_tok(m.group(3)) if m.group(3) else None
+                b = num_tok(m.group(3)) if m.group(3) and m.group(3) != 'דה' else None
                 nums = list(range(a, b + 1)) if (b and a < b <= a + 20) else [a]
                 out['section'] = ('v' if m.group(1) == 'חלק' else 'n', nums)
     for a, p in v.parsha_alias_sorted:
@@ -952,7 +1012,7 @@ def run(ctx):
                 seg, own, S = 'speaker', [], P
             else:
                 seg, own, S = F.fold(P, lab, True, topic_ctx=(ty in ('other', 'titled_with_year', 'struct',
-                                                                       'series', 'year')), forced=f)
+                                                                       'series', 'year', 'rebbe')), forced=f)
             if f is None and seg == 'topic' and own and own[0].startswith('tag:') and t['title_en'] not in (None, '', 'None'):
                 alt = F.v.topic_alias.get(tag_key(t['title_en']))
                 if alt:
@@ -1054,6 +1114,11 @@ def run(ctx):
         leaf = [w for w in ws if not any(o != w and V.parent_work(o) == w for o in ws)]
         return leaf[0] if len(leaf) == 1 else None
 
+    # works whose sections are numbered: labels give them numbered sections, or works.json says so
+    numbered = {m.group(1) for s in src.values() for sid in s['own']
+                for m in [re.fullmatch(r'sec:([^:]+):v?\d+', sid)] if m}
+    numbered |= {w for w, x in V.works.items() if x.get('numbered')}
+
     def fill_from_title(d, title, base=None):
         x = extract_title(V, C, title)
         if 'year' in x and not d['year']:
@@ -1066,8 +1131,12 @@ def run(ctx):
         if 'section' in x and not any(re.fullmatch(r'sec:.+:v?\d+', s) for s in d['section']):
             kind, nums = x['section']
             w = most_specific_work(d['work']) or x.get('work')
-            if w:
-                b = base or f'sec:{w}'
+            if w and x.get('work') and V.parent_work(x['work']) == w:
+                w = x['work']           # the title names a part of the path's work (תניא אגה"ק פרק כז)
+            # a number hangs from the named section the path is in, else from a numbered work; never from a
+            # work whose sections are named (Rambam hilchos) or unnumbered (the daily Tanya, Kuntres uMaayan)
+            b = base or (f'sec:{w}' if w in numbered else None)
+            if b:
                 d['section'] = sorted(set(d['section']) | {f'{b}:{"v" if kind == "v" else ""}{k}' for k in nums})
                 d['from_title'].append('section')
         if x.get('dh') and not d['piece']:
@@ -1168,7 +1237,7 @@ def run(ctx):
         q = queue_of.get((kind, i))
         if (kind, i) in how:
             method = how[(kind, i)]
-        elif s['seg'] == 'unknown' or q:
+        elif s['seg'] == 'unknown' or q or (s['seg'] == 'piece' and not s['own']):
             method = 'none'
         elif other:
             method = 'exact_key'
@@ -1221,7 +1290,7 @@ def run(ctx):
     all_sids |= {'parsha:' + p for p in V.parsha} | {'chumash:' + c for c in V.chumash}
     all_sids |= {V.cal_month(m) for m in V.months} | {V.day_sid(d) for d in V.days}
     all_sids |= {'rebbe:' + r for r in V.rebbes} | {'genre:' + g for g in V.genres}
-    all_sids |= {'topic:' + t for t in V.topics}
+    all_sids |= {'topic:' + t for t in V.topics} | {'person:' + p for p in V.persons}
     new_concepts = {}
     for key, d in ov.items():
         if ov_sources[key]:
@@ -1253,6 +1322,9 @@ def run(ctx):
         if pre == 'genre' and rest in V.genres:
             g = V.genres[rest]
             return g['he'], g['en'], g['labels']
+        if pre == 'person' and rest in V.persons:
+            x = V.persons[rest]
+            return x['he'], x['en'], x['aliases']
         if pre == 'topic' and rest in V.topics:
             t = V.topics[rest]
             return t['he'], t['en'], t['aliases']
@@ -1338,7 +1410,8 @@ def run(ctx):
 
     # ---- the label queue
     cand = {'topics': sorted([['topic:' + t['id'], t['he'], t['en']] for t in V.topics.values()]),
-            'works': sorted([['work:' + w['id'], w['he'], w['en']] for w in V.works.values()])}
+            'works': sorted([['work:' + w['id'], w['he'], w['en']] for w in V.works.values()]),
+            'persons': sorted([['person:' + x['id'], x['he'], x['en']] for x in V.persons.values()])}
     named_by_work = defaultdict(set)
     for (kind, i), s in src.items():
         if s['seg'] == 'section':
@@ -1355,9 +1428,9 @@ def run(ctx):
                 cand[cl] = sorted([sid, lab if is_heb(lab) else None, None if is_heb(lab) else lab]
                                   for sid, lab in named_by_work.get(w, ()))
         elif qk == 'hm_category':
-            cl = 'topics+works'
+            cl = 'topics+works+persons'
         else:
-            cl = 'topics'
+            cl = 'topics+persons'
         if lk not in queue:
             queue[lk] = {'lk': lk, 'kind': qk, 'label': s['label'], 'norm': N.norm(s['label']), 'contexts': [],
                          'sources': 0, 'items': 0, 'candidates': cl, 'rule_sids': list(rule_own[(kind, i)])}
@@ -1370,7 +1443,8 @@ def run(ctx):
             q['items'] += cat_by[i]['items_found'] or 0
         elif kind == 'hm_topic':
             q['items'] += next(t['item_count'] for t in topics if t['id'] == i) or 0
-    cand['topics+works'] = cand['topics'] + cand['works']
+    cand['topics+works+persons'] = cand['topics'] + cand['works'] + cand['persons']
+    cand['topics+persons'] = cand['topics'] + cand['persons']
     qlist = sorted(queue.values(), key=lambda q: (q['kind'], q['norm'], q['lk']))
     mapped = {r['lk'] for r in lm}
     ctx.state['subjects.label_queue'] = qlist

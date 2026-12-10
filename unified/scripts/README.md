@@ -103,7 +103,7 @@ A facet dict is the union over every source of the recording (an HM item: all it
 
 ```python
 {
-  'rebbe':   ['rebbe:rashab'],                    # every list holds sids, sorted, possibly empty
+  'rebbe':   ['rebbe:rashab'],                    # every list holds sids, sorted, possibly empty; the author
   'work':    ['work:tanya', 'work:tanya/likkutei_amarim'],   # a part comes with its parent work
   'section': ['sec:tanya/likkutei_amarim:27'],    # also sec:<work>:v<n>, sec:<work>:<named slug>, sec:<work>:sefer_<chumash>
   'parsha':  ['parsha:noach'],
@@ -113,12 +113,15 @@ A facet dict is the union over every source of the recording (an HM item: all it
   'year':    ['year:5738'],
   'genre':   ['genre:maamar'],
   'topics':  ['topic:teshuva', 'tag:...'],        # topic: from data/vocab/topics.json, tag: an unmapped concept label
+  'persons': ['person:rashi', 'person:rayatz'],   # people the recording is ABOUT (data/vocab/persons.json + rebbes)
   'piece':   ['piece:rebbe:5738:באתי_לגני'],
   'from_title': ['year', 'cal'],                  # facets filled from the title: any of year, cal, section, piece
 }
 ```
 
-Title fills only fill an empty facet: `year`, `cal` (role `delivered` when the title has a year, else `occasion`), `section` (only when there is no numbered section yet and one most-specific work, or the item's single named-section base such as a Rambam hilchos), and `piece` (titles with ד"ה). The recordings stage writes a fill into `flags` as `from_title`. A recording can carry several sids per facet; pick or join as the recordings columns need.
+Title fills only fill an empty facet: `year`, `cal` (role `delivered` when the title has a year, else `occasion`), `section` (only when there is no numbered section yet and one most-specific work, or the item's single named-section base such as a Rambam hilchos), and `piece` (titles with ד"ה). A section number in a title is read only before the ד"ה (after it, חלק is the recording's part); the year is the first one after the ד"ה, else the first in the title (המשך תרס"ו ד"ה ... תרס"ז is 5667). A number hangs from the path's named-section base (a Rambam hilchos, English chapters included), else from a work with numbered sections (labels give it numbered sections, or works.json `numbered`); never from the Rambam books or works without numbered sections (the daily Tanya, Kuntres uMaayan). The recordings stage writes a fill into `flags` as `from_title`. A recording can carry several sids per facet; pick or join as the recordings columns need.
+
+`rebbe` and `persons` differ (user decision, round 3): `rebbe:<id>` is whose text it is (the author of the maamar or sicha); `person:<id>` is who the recording is about: figures of Tanach, Tannaim, Rishonim, commentators (Rashi, Or HaChaim, Shelah), other tzaddikim, the Rebbeim's families, chassidim. Every rebbe is also a person with the same id, so a label about a rebbe's life (an HM topic naming a rebbe, a rebbe under a stories branch, his histalkus) gives `person:<rebbe>` and not `rebbe:<rebbe>`. Speakers, collectors and memorial pages are neither. `subjects` rows for persons have facet `person`; the `persons` column of recordings joins `persons`.
 
 ## Core hand-off (`ctx.state`)
 

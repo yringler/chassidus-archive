@@ -38,7 +38,7 @@ WORK = os.path.join(UNIFIED, 'work', 'labels')
 LABEL_MAP = os.path.join(UNIFIED, 'data', 'mappings', 'label_map')
 BATCH = 50
 CONF = ('high', 'medium', 'low')
-SID_RE = re.compile(r'(rebbe|work|sec|parsha|chumash|cal|year|topic|tag|genre|piece):\S.*')
+SID_RE = re.compile(r'(rebbe|work|sec|parsha|chumash|cal|year|topic|tag|genre|person|piece):\S.*')
 
 
 def run_subjects():

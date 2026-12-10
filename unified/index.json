@@ -7,9 +7,9 @@
   "files": [
     {"path": "docs/overview.md", "about": "headline numbers and coverage (pending)"},
     {"path": "docs/findings.md", "about": "findings, each marked [V]/[E]/[G] and citing data/ (pending)"},
-    {"path": "docs/method.md", "about": "rules, thresholds, measured counts, sample results (pending)"},
+    {"path": "docs/method.md", "about": "fixes after the independent check, sample commands; rules and sample results (partly pending)"},
     {"path": "docs/review-guide.md", "about": "how to decide each review kind and which override file to edit (pending)"},
-    {"path": "docs/transcript-priority.md", "about": "transcript priority reasons, weights, top 100 (pending)"},
+    {"path": "docs/transcript-priority.md", "about": "transcript priority: scoring, reasons with weights and trust, counts and hours, top 100"},
     {"path": "docs/llm-label-mapping.md", "about": "the one-time LLM label mapping: scope, exact prompt, gate (pending)"},
     {"path": "data/README.md", "about": "layout, id rules, column tables, override format, recipes"},
     {"path": "data/overrides/", "about": "hand-edited decisions: speakers, attributions, subjects, matches, clusters, language (.json, split as -NN.json)"},

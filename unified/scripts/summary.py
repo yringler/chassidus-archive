@@ -8,7 +8,7 @@
   recordings    {src: {rows, hours}}, piece_method per src
   series        {src: rows}, series_links tiers
   review        {kind: {rows, open, priority (the kind's highest)}}
-  transcripts   {reason: {rows, hours}}, need counts, the top 10 rows
+  transcripts   {reason: {rows, hours}}, need counts, the top 10 rows; series_unplaced: the otzer ser_ids
   facts         every ctx.fact, sorted (verify.py compares them with the SPEC expectations)
 
 Emits: summary.json.
@@ -58,10 +58,11 @@ def run(ctx):
         cnt = collections.Counter(k for r in tp for k in r['reasons'])
         out['transcripts'] = {k: {'rows': cnt[k], 'hours': hours.get(k, 0)} for k in sorted(cnt)}
         out['transcripts_need'] = _count(tp, 'need')
+        out['series_unplaced'] = sorted(ctx.state.get('transcripts.series_unplaced', []))
         recs = ctx.index('recordings')
         out['transcripts_top10'] = [
             {'rank': r['rank'], 'rid': r['rid'], 'score': r['score'], 'reasons': r['reasons'], 'need': r['need'],
-             'leverage': r['leverage'], 'title': (recs[r['rid']]['title'] or '')[:80]}
+             'reason_leverage': r['reason_leverage'], 'title': (recs[r['rid']]['title'] or '')[:80]}
             for r in sorted(tp, key=lambda r: r['rank'])[:10]]
     out['facts'] = {k: ctx.facts[k] for k in sorted(ctx.facts)}
     ctx.emit_json('summary.json', out)

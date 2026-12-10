@@ -8,10 +8,10 @@ The subjects stage (`scripts/subjects.py`) types every label it can by rule: dat
 
 | `kind` | Labels | What it is | Candidates (`candidates` list) |
 |---|---|---|---|
-| `hm_topic` | 669 | chassidus.com (HM) topic labels that are concepts but match no entry of `data/vocab/topics.json` | `topics` |
+| `hm_topic` | 669 | chassidus.com (HM) topic labels that are concepts but match no entry of `data/vocab/topics.json` | `topics+persons` (was `topics`) |
 | `rambam_hilchos` | 85 | English Rambam hilchos labels (HM English library), to pair with the Hebrew/Yiddish hilchos | `named:rambam/<book>`: the Hebrew hilchos of the same book |
 | `otzer_term` | 19 | otzer named sections (Derech Mitzvosecha mitzvos, Siddur shaarim, Tanya title pages) with no HM counterpart found by rule | `named:<work>`: HM's named sections of the same work |
-| `hm_category` | 8 | HM category labels of unknown type | `topics+works` |
+| `hm_category` | 8 | HM category labels of unknown type | `topics+works+persons` (was `topics+works`) |
 
 Dibur (maamar title) matching is not part of this pass.
 
@@ -69,14 +69,17 @@ The answers file is a JSON list with **exactly one answer per label in the batch
 
 #### How to choose the sid
 
-- **`hm_topic`, `hm_category` (candidates `topics` or `topics+works`).**
+- **`hm_topic`, `hm_category` (candidates `topics+persons` or `topics+works+persons`).**
   - Choose the candidate whose concept **is** the label's concept: the same idea in other words, another spelling, or the Hebrew/Yiddish/English equivalent. Examples: תפילה = תפלה = Prayer; אחדות ה' = אחדות השם; יראת שמים = יראת השם (the user decided they are one topic, `topic:yiras_shamayim`).
   - Choose a `work:` sid only when the label names that sefer.
   - Do not map a narrower label to a broader topic (שבירת הלוחות is not just "Torah") unless the list has nothing closer **and** the broader topic is plainly what the label is about. In that case use at most `medium`.
   - If the label is a real subject concept that no candidate fits, answer with its `current` sid (the `tag:` the rules gave it). It stays a free tag.
-  - Answer `null` when the label is **not a subject concept**: a person's or collector's name, a memorial or event page, a branch or collection name, an administrative label, or text you cannot read. For these kinds, `null` removes the label's sid.
+  - **The person rule (user decision, round 3).** A label that names a person the recordings are *about* gets that person's `person:` sid: a figure of Tanach (משה רבינו, המן), a Tanna or Amora (רשב"י, רבינו הקדוש), a Rishon, Acharon or commentator (רש"י, אור החיים, של"ה, מגן אברהם, הגאון מוילנא), a tzaddik of another court (שפאלער זיידע, ר' זושא), a Rebbe or one of his family (הרבנית סטערנא, ר' ברוך אביו של אדמו"ר הזקן), a named chassid or rabbi (ר' הלל פאריטשער). Choose from the `persons` candidates (`data/vocab/persons.json` plus every rebbe of `rebbes.json`, same id). A person missing from the list is added to `persons.json` (id, he, en, aliases, kind) before the answer, never invented in the answer. Use `high` when the name is unambiguous, `medium` when a bare name could be two people (אליעזר, אפרים).
+  - `person:` is not `rebbe:`. The rules give `rebbe:<id>` to the author of a text (whose maamar it is). A label about a Rebbe as a person (his life, his histalkus, stories about him) is `person:<id>`; the build already does this for HM topics and for story branches that name a rebbe.
+  - Answer `null` when the label is **not a subject concept**: a speaker's or collector's name (who gives or gathered the recording, not who it is about), a memorial or event page, a branch or collection name, an administrative label, or text you cannot read. For these kinds, `null` removes the label's sid.
 - **`rambam_hilchos` (candidates `named:rambam/<book>`).** Choose the Hebrew hilchos of the same book that this English transliteration names. Example: "Hilchos Krias Shema" = הלכות קריאת שמע, so `sec:rambam/ahava:קריאת_שמע`. Spelling in the English labels is loose (Ahavuh, Korbonois, VeChukois). Match the words, and the number of hilchos joined by "and"/"ו". Choose only from the listed sids. If none is the same hilchos, answer `null`; for this kind `null` keeps the label's own sid.
 - **`otzer_term` (candidates `named:<work>`).** Choose the HM section of the same work that is the same mitzva, shaar or section. Wording may differ: מצות השבתת שאור ואכילת מצה = השבתת חמץ ואכילת מצה. A different mitzva that shares a word is not a match. If none fits, answer `null`; for this kind `null` keeps the otzer sid, meaning "HM has no counterpart".
+- The first pass (commit 45efee3) answered the 64 person labels `null` and left Rashi, Or HaChaim, Shelah and Magen Avraham as `medium` tags; round 3 re-answered those 68 labels with `person:` sids (66 `high`, 2 `medium`) and re-imported. Only speakers, collectors and memorial pages stay `null`.
 - **Never invent a sid.** `import` accepts only a sid that is in the candidates, is already known to the build, or is a `tag:`. If a needed concept is missing from `topics.json`, use the `tag:` and say so in the note. Topics are added only in step 1.
 
 #### Confidence

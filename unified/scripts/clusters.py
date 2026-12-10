@@ -5,8 +5,10 @@ Edges between recordings (rids), then connected components:
   hm_same_md5     A  HM items with the same MD5 (media_head) and different URLs
   otzer_same_md5  A  otzer files with the same MD5
   hm_near         B  same author (not 0), duration within 1 s, same normalized file_name (> 6 chars)
-  hm_near_weak    C  same author, within 1 s, same title numbers (non-empty), title+path Jaccard >= 0.6
-  otzer_near      B  same speaker, within 1.5 s, same perek and part, title Jaccard >= 0.8
+  hm_near_weak    C  same author, within 1 s, same title numbers (non-empty), title+path Jaccard >= 0.6, and not
+                     filed under different works (Tanya ch. 5 #1 is not Shaar Hayichud ch. 5 #1)
+  otzer_near      B  same speaker, within 1.5 s, same chapter set and part, the same numbers in the title
+                     (xref.title_numbers: dates, years, shiur and English part numbers), title Jaccard >= 0.8
 Near edges only join recordings whose bytes differ. A and B edges are applied: they union components.
 A C edge never joins two existing clusters: it forms its own cluster only when both ends are still
 unclustered; otherwise it is dropped (and counted). A cluster's tier is its weakest applied edge, its `kind`
@@ -92,6 +94,11 @@ def hm_edges(ctx):
         if r['author_id']:
             feat[r['id']] = (xref.toks(xref.hm_ctext(ctx, r)), xref.nums(r['title']),
                              re.sub(r'\W', '', (r['file_name'] or '').lower()))
+    facets = ctx.state.get('subjects.item_facets', {})
+
+    def works_differ(a, b):
+        wa, wb = (set((facets.get(x) or {}).get('work') or []) for x in (a, b))
+        return bool(wa and wb and wa != wb)
     for a, L in by_a.items():
         L.sort(key=lambda r: (r['duration_s'], r['id']))
         for i, o in enumerate(L):
@@ -107,7 +114,7 @@ def hm_edges(ctx):
                 lo, hi = sorted((o['id'], p['id']))
                 if fa == fb and len(fa) > 6:
                     out.append(('hm_near', lo, hi))
-                elif J >= 0.6 and na == nb and na:
+                elif J >= 0.6 and na == nb and na and not works_differ(o['id'], p['id']):
                     out.append(('hm_near_weak', lo, hi))
     return out
 
@@ -138,7 +145,7 @@ def oz_edges(ctx):
         d = xref.oz_dur(r)
         if d is not None:
             by[spk(r)].append((d, r))
-    feat = {r['id']: (xref.toks(r['title']), xref.nums(r['title'])) for r in au}
+    feat = {r['id']: (xref.toks(r['title']), (xref.nums(r['title']), xref.title_numbers(r['title']))) for r in au}
     for s, L in by.items():
         L.sort(key=lambda x: (x[0], x[1]['id']))
         for i, (d, o) in enumerate(L):

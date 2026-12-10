@@ -73,7 +73,7 @@
 {"key":2000222,"src":"hm","src_kind":"hm_topic","src_id":222,"label":"הקהל","parent_src_id":null,"seg_type":"topic","sids":["topic:hakhel"],"path_sids":["topic:hakhel"],"method":"rule","tier":"A","label_key":null}
 {"key":2000223,"src":"hm","src_kind":"hm_topic","src_id":223,"label":"חיות","parent_src_id":null,"seg_type":"topic","sids":["tag:חיות"],"path_sids":["tag:חיות"],"method":"llm","tier":"B","label_key":1084614205724}
 {"key":2000224,"src":"hm","src_kind":"hm_topic","src_id":224,"label":"לב","parent_src_id":null,"seg_type":"topic","sids":["tag:לב"],"path_sids":["tag:לב"],"method":"llm","tier":"B","label_key":939337911622}
-{"key":2000226,"src":"hm","src_kind":"hm_topic","src_id":226,"label":"רש\"י","parent_src_id":null,"seg_type":"topic","sids":["tag:רשי"],"path_sids":["tag:רשי"],"method":"none","tier":null,"label_key":146292159790}
+{"key":2000226,"src":"hm","src_kind":"hm_topic","src_id":226,"label":"רש\"י","parent_src_id":null,"seg_type":"person","sids":["person:rashi"],"path_sids":["person:rashi"],"method":"llm","tier":"B","label_key":146292159790}
 {"key":2000228,"src":"hm","src_kind":"hm_topic","src_id":228,"label":"לידה","parent_src_id":null,"seg_type":"topic","sids":["tag:לידה"],"path_sids":["tag:לידה"],"method":"llm","tier":"B","label_key":474836872380}
 {"key":2000229,"src":"hm","src_kind":"hm_topic","src_id":229,"label":"ציבור","parent_src_id":null,"seg_type":"topic","sids":["tag:ציבור"],"path_sids":["tag:ציבור"],"method":"llm","tier":"B","label_key":593176707454}
 {"key":2000230,"src":"hm","src_kind":"hm_topic","src_id":230,"label":"חטא","parent_src_id":null,"seg_type":"topic","sids":["tag:חטא"],"path_sids":["tag:חטא"],"method":"llm","tier":"B","label_key":125691454192}
@@ -176,7 +176,7 @@
 {"key":2000360,"src":"hm","src_kind":"hm_topic","src_id":360,"label":"הקזת דם","parent_src_id":null,"seg_type":"topic","sids":["tag:הקזת_דם"],"path_sids":["tag:הקזת_דם"],"method":"llm","tier":"B","label_key":461155244862}
 {"key":2000362,"src":"hm","src_kind":"hm_topic","src_id":362,"label":"אגדות","parent_src_id":null,"seg_type":"topic","sids":["tag:אגדות"],"path_sids":["tag:אגדות"],"method":"llm","tier":"B","label_key":346261447110}
 {"key":2000364,"src":"hm","src_kind":"hm_topic","src_id":364,"label":"מדבר","parent_src_id":null,"seg_type":"topic","sids":["tag:מדבר"],"path_sids":["tag:מדבר"],"method":"llm","tier":"B","label_key":568697043240}
-{"key":2000365,"src":"hm","src_kind":"hm_topic","src_id":365,"label":"דוד המלך","parent_src_id":null,"seg_type":"unknown","sids":[],"path_sids":[],"method":"llm","tier":"B","label_key":355745576543}
+{"key":2000365,"src":"hm","src_kind":"hm_topic","src_id":365,"label":"דוד המלך","parent_src_id":null,"seg_type":"person","sids":["person:dovid_hamelech"],"path_sids":["person:dovid_hamelech"],"method":"llm","tier":"B","label_key":355745576543}
 {"key":2000366,"src":"hm","src_kind":"hm_topic","src_id":366,"label":"דירה בתחתונים","parent_src_id":null,"seg_type":"topic","sids":["topic:dira_betachtonim"],"path_sids":["topic:dira_betachtonim"],"method":"rule","tier":"A","label_key":null}
 {"key":2000367,"src":"hm","src_kind":"hm_topic","src_id":367,"label":"הודיה לה'","parent_src_id":null,"seg_type":"topic","sids":["tag:הודיה_לה"],"path_sids":["tag:הודיה_לה"],"method":"llm","tier":"B","label_key":315726578807}
 {"key":2000368,"src":"hm","src_kind":"hm_topic","src_id":368,"label":"החושך עצמו יאיר","parent_src_id":null,"seg_type":"topic","sids":["tag:החושך_עצמו_יאיר"],"path_sids":["tag:החושך_עצמו_יאיר"],"method":"llm","tier":"B","label_key":693850845815}

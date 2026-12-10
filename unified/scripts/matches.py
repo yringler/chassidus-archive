@@ -8,8 +8,9 @@ One row per otzer audio file (8,971), key rid. Ported from the analyst's near.py
    title); part match (חלק X vs #X / - X); J = share of the otzer title's content words (title + litwork)
    found in the HM title plus its first category's path. score = dd points (-3 -> 3; -2/-4 -> 2;
    -6..0 -> 1) + perek (+-2) + part (+-1) + 3J.
+   Chapters compare as sets (xref.nums: 'פרקים י"ב-י"ד' is {12,13,14}); unequal sets contradict.
    Tiers on the best candidate (tiers.py): A strong (dd in [-4.5,-1.5], perek not contradicted, perek match
-   or J >= 0.5), part not contradicted, and lead >= 1 over the next candidate or in the class majority
+   or J >= 0.5 over at least 3 otzer content words), part not contradicted, and lead >= 1 over the next candidate or in the class majority
    category; B dd in [-6.5,1.5], perek not contradicted, and (J >= 0.3 or perek match or class majority);
    C dd in [-4.5,-1.5]; else D, written X.
 4. hm_credit: courtesy | id3 | both | null. A tier-C file with a credit becomes B, method hm_credit_only.
@@ -59,11 +60,15 @@ def score(o_title, o_litwork, o_dur, c, ctext, cat_title):
         qm = on['part'] == cn['part']
         s += 1 if qm else -1
     s += 3 * J
-    return {'dd': dd, 'J': J, 'pm': pm, 'qm': qm, 's': s}
+    return {'dd': dd, 'J': J, 'pm': pm, 'qm': qm, 's': s, 'n': len(a)}
+
+
+STRONG_J_MIN_TOKENS = 3      # J counts as strong evidence only over at least this many otzer content words
 
 
 def strong(f):
-    return -4.5 <= f['dd'] <= -1.5 and f['pm'] is not False and bool(f['pm'] or f['J'] >= 0.5)
+    return -4.5 <= f['dd'] <= -1.5 and f['pm'] is not False and bool(
+        f['pm'] or (f['J'] >= 0.5 and f['n'] >= STRONG_J_MIN_TOKENS))
 
 
 def tier_of(f, lead, inmaj):

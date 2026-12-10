@@ -18,6 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build  # noqa: E402
+import norm  # noqa: E402
 import inputs as inputs_mod  # noqa: E402
 from shards import MAX_SHARD_BYTES, check_small_json, read_shards, verify as verify_dataset  # noqa: E402
 
@@ -297,29 +298,44 @@ def check_review():
 
 
 def check_transcripts():
-    """rank is 1..n by score; score = gain x leverage; gain = sum of weights; the YK 6718-6756 set is covered by
-    series_unplaced."""
+    """rank is 1..n by score; score = sum W*T*(1 + log2 lev) over the row's reasons; the YK 6718-6756 set is in an
+    unplaced otzer series (summary.json series_unplaced). It is no longer a transcript reason: its titles
+    already give work and chapter (the checker's rule), so which series it is stays a review question."""
+    import json
+    import math
     tp, rec = load('transcript_priority'), load('recordings')
-    if tp is None or rec is None:
+    p = os.path.join(DATA, 'summary.json')
+    if tp is None or rec is None or not os.path.exists(p):
         return None
     import transcripts
     errs = []
-    ranks = sorted(r['rank'] for r in tp)
-    if ranks != list(range(1, len(tp) + 1)):
-        errs.append('transcript_priority: ranks are not 1..n')
     order = sorted(tp, key=lambda r: (-r['score'], r['rid']))
     if [r['rank'] for r in order] != list(range(1, len(tp) + 1)):
-        errs.append('transcript_priority: rank is not score desc, then rid')
+        errs.append('transcript_priority: rank is not 1..n by score desc, then rid')
+    R = {r['rid']: r for r in rec}
     for r in tp:
-        if r['gain'] != sum(transcripts.WEIGHTS[k] for k in r['reasons']) or r['score'] != r['gain'] * r['leverage']:
-            errs.append(f'transcript_priority {r["rid"]}: gain/score do not add up')
-    covered = {x for r in tp if 'series_unplaced' in r['reasons'] for x in [r['rid']] + r['refs']}
-    yk = [r['rid'] for r in rec if r['src'] == 'otzer' and r['otzer_shiur_id'] is not None
-          and 6718 <= r['otzer_shiur_id'] <= 6756]
-    miss = [x for x in yk if x not in covered]
-    if not yk or miss:
-        errs.append(f'YK 6718-6756: {len(miss)} of {len(yk)} recordings not under series_unplaced')
+        dh = bool(transcripts.DH_RE.search(norm.unify_quotes(R[r['rid']]['title'] or '')))
+        want = sum(transcripts.WEIGHTS[k] * transcripts.trust(k, dh) * (1 + math.log2(lev))
+                   for k, lev in r['reason_leverage'].items())
+        if abs(want - r['score']) > 0.01 or sorted(r['reason_leverage']) != r['reasons']:
+            errs.append(f'transcript_priority {r["rid"]}: score {r["score"]} != {want:.3f}')
+    unplaced = set(json.load(open(p, encoding='utf-8')).get('series_unplaced', []))
+    yk = {r['series_id'] for r in rec if r['src'] == 'otzer' and r['otzer_shiur_id'] is not None
+          and 6718 <= r['otzer_shiur_id'] <= 6756}
+    if not yk or not yk <= unplaced:
+        errs.append(f'YK 6718-6756: series {sorted(yk)} not all in series_unplaced')
     return errs[:50]
+
+
+def check_pieces():
+    """Every otzer dibur_year recording carries a piece sid some HM recording has."""
+    rec = load('recordings')
+    if rec is None:
+        return None
+    hm = {r['piece_sid'] for r in rec if r['src'] == 'hm' and r['piece_sid']}
+    bad = [r['rid'] for r in rec if r['src'] == 'otzer' and r['piece_method'] == 'dibur_year'
+           and r['piece_sid'] not in hm]
+    return [f'{len(bad)} dibur_year recordings carry a piece sid no HM recording has, e.g. {bad[:5]}'] if bad else []
 
 
 def check_recording_ids():
@@ -371,9 +387,10 @@ EXPLAINED = {
                            'the 15 are the no-match terms',
     'clusters_cross_site': 'class alignment lifts about 200 more files to tier A than the pre-alignment '
                            'estimate, and each tier-A file joins one cross-site cluster',
-    'matches_pre_A': '30 of the 35 Piekarski files were analyst tier A and now have no candidates (Piekarski is not '
-                     'merged, SPEC 4.1); ties broken toward dd = -3 instead of list order',
-    'matches_pre_B': 'pre-alignment B before the credit rule; ties and the narrower window',
+    'matches_pre_A': '30 of the 35 Piekarski files were analyst tier A and now have no candidates (Piekarski is not merged, '
+                     'SPEC 4.1); J counts as strong only over >= 3 otzer content words, and chapter ranges must '
+                     'match as sets (checker B4): about 130 files move from A to B',
+    'matches_pre_B': 'pre-alignment B before the credit rule; the B4 strong-J rule moves about 130 files from A to B',
     'matches_pre_C': 'SPEC window hm-otzer in [-1.5, 6.5] instead of the analyst [-2, 8]; ties broken toward '
                      'dd = -3 move about 54 analyst-D files into C',
     'matches_pre_X': 'the SPEC window [-1.5, 6.5] drops the candidates the analyst window [-2, 8] admitted '
@@ -385,18 +402,23 @@ EXPLAINED = {
     'matches_pre_hm_credit_C': 'more tier-C files under the SPEC window and tie-break (see matches_pre_C)',
     'class_matches_accepted': 'prototype figures; same-speaker category items, strict LCS, gate as SPEC',
     'class_matches_files': 'prototype figures (see class_matches_accepted)',
-    'clusters_hm_near_weak_pairs': 'pairs, before C pairs touching an existing cluster are dropped',
+    'clusters_otzer_near_pairs': 'a near pair must also state the same numbers in its titles (dates, years, shiur and '
+                                 'English part numbers) and the same chapter set (checker B9): the 20 dropped pairs '
+                                 'were different shiurim of one length (Ha\'Chodesh Hazeh 2 vs 6, י"ד טבת vs כ"ה אדר)',
+    'clusters_hm_near_weak_pairs': 'pairs, before C pairs touching an existing cluster are dropped; chapter ranges compare as sets and '
+                                   'pairs filed under different works are not near (Tanya ch. 5 #1 vs Shaar Hayichud ch. 5 #1)',
     'flags_hm_filename_names_other_speaker': '34 slug conflicts minus 4 memorial (seudas shloshim) = 30; '
                                              'the analyst also set aside 2 more as memorial-like',
     'flags_same_bytes_different_author': 'counts a group when author_id differs (9) or the author named in '
                                          'a file name differs (the 10 Zwiebel/Yoel Kahn groups incl. '
                                          '5252/48928); overlap 0',
-    'piece_method_dibur_year': 'classes; an undated work\'s maamar (Torah Or, Likkutei Torah, ...) matches on '
-                               'owner and words with year 0, which adds about 340 classes the strict year rule '
-                               'left dibur_only; 1,124 classes match in all (analyst 1,113)',
-    'piece_method_dibur_only': 'the other side of piece_method_dibur_year (undated-work maamarim move up)',
-    'piece_method_none': 'prefix matching (>= 2 skeleton words, either direction) places about 50 more classes '
-                         'than the analyst three-word rule',
+    'piece_method_dibur_year': 'classes; a class takes the HM piece sid when exactly one HM piece shares its owner, year (0 for an '
+                               'undated work\'s maamar) and opening words; when several do (e.g. חייב אינש (א)/(ב)) it is '
+                               'dibur_only',
+    'piece_method_dibur_only': 'the other side of piece_method_dibur_year: undated-work maamarim count as dibur_year, ambiguous '
+                               'HM pieces as dibur_only',
+    'piece_method_none': 'prefix matching (>= 2 skeleton words, either direction) places about 45 more classes than the '
+                         'analyst three-word rule',
     'subjects.otzer_terms_hm_key': 'more otzer terms match an HM key than the analyst 429 (it moves as '
                                    'the Subjects vocabulary grows); the Subjects agent confirms the reason in '
                                    'docs/method.md',
@@ -485,6 +507,7 @@ CHECKS = [
     ('series_links: share rule, YK anchor 717/690/664/651 tier A', check_series),
     ('review: every open row names its override file and key', check_review),
     ('transcript_priority: ranks, scores, YK 6718-6756 series_unplaced', check_transcripts),
+    ('recordings: dibur_year pieces are HM pieces', check_pieces),
     ('clusters: disjoint, id = smallest member', check_clusters),
     ('counts within 2% of SPEC 4, or explained', check_counts),
 ]

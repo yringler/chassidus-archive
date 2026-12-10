@@ -10,6 +10,9 @@ Alignment, per otzer class with at least 2 timed audio parts (in the class's par
   aligned parts wins (ties: higher coverage, then lower category id).
 - Accepted when aligned >= 3 and coverage >= 0.6, or aligned >= 5, or the class has 2 parts, both align to
   adjacent items, and (mean J >= 0.3 or a perek matches). coverage = aligned / timed parts.
+- And only with evidence beyond durations: mean J of the aligned pairs >= 0.2, or a chapter match, or an HM
+  credit (courtesy/ID3) on an aligned part, or (not for the no-speaker pool) aligned part durations that are
+  not uniform (stdev/mean >= 0.02; tape sides that all run ~2,845 s align with anything).
 - Accepted: aligned files become tier A, method seq, matched to the aligned item. The class's other files
   whose current A/B/C match lies outside that category (and outside the item's cluster) become X,
   method rejected_by_seq. Below the gate: aligned files keep their tier, with `seq` filled.
@@ -20,6 +23,8 @@ Overrides matches.json (applied after alignment):
       accept maps the class's i-th timed part to the category's (i+k)-th item (order as above, all authors);
       parts with no item there, and a rejected class's files, become X. decided_by override.
   key 'file:<media_id>'   decision "reject" | {"hm_item_id": n}
+Multi-hit hold (after overrides): tier-A rule matches that claim one HM recording for otzer files that are not
+within-site duplicates of each other become tier B, method multi_hit (see hold_multi_hits).
 Then every tier-A match joins its otzer file to the HM item's cluster (cross_site), and clusters/ is
 re-emitted; matches.hm_cluster_id becomes the final cluster of the HM item.
 
@@ -37,6 +42,8 @@ import xref
 
 OVERRIDES = ('matches',)
 STRICT = (1.5, 4.5)
+EVID_J = 0.2           # mean J over the aligned pairs
+EVID_SPREAD = 0.02     # stdev / mean of the aligned parts' durations: below it they look like uniform tape sides
 
 
 def validate_override(ctx, name, d):
@@ -97,7 +104,19 @@ def feats(ctx, o, dur, c):
     return m.score(o['title'], o['litwork'], dur, c, xref.hm_ctext(ctx, c), ct)
 
 
-def align_all(ctx):
+def evidence(ctx, media, durs, al, credit):
+    """What supports an alignment besides durations: mean J of the aligned pairs, a chapter match, an HM credit
+    on any aligned part, and the spread of the aligned parts' durations (stdev / mean)."""
+    items = ctx.inputs.by_key('hm_items')
+    fs = [feats(ctx, media[p], durs[p], items[c]) for p, c, _i, _j in al]
+    ds = [durs[p] for p, _c, _i, _j in al]
+    mean = sum(ds) / len(ds)
+    sd = (sum((d - mean) ** 2 for d in ds) / len(ds)) ** 0.5
+    return {'j': sum(f['J'] for f in fs) / len(fs), 'perek': any(f['pm'] for f in fs),
+            'credit': any(credit.get(p) for p, _c, _i, _j in al), 'spread': sd / mean if mean else 0.0}
+
+
+def align_all(ctx, credit):
     media = ctx.inputs.by_key('oz_media')
     pools = ctx.state['matches.hm_pool']
     speaker = ctx.state['matches.speaker']
@@ -141,9 +160,13 @@ def align_all(ctx):
         if not ok and len(parts) == 2 and n == 2 and al[1][3] == al[0][3] + 1:
             fs = [feats(ctx, media[p], durs[p], ctx.inputs.by_key('hm_items')[c]) for p, c, _i, _j in al]
             ok = sum(f['J'] for f in fs) / 2 >= 0.3 or any(f['pm'] for f in fs)
+        ev = evidence(ctx, media, durs, al, credit) if ok else None
+        if ok and not (ev['j'] >= EVID_J or ev['perek'] or ev['credit'] or
+                       (key != '__none__' and ev['spread'] >= EVID_SPREAD)):
+            ok = False                              # duration alone: no title, chapter or credit support
         offs = collections.Counter(j - i for _p, _c, i, j in al)
         off = sorted(offs.items(), key=lambda kv: (-kv[1], abs(kv[0]), kv[0]))[0][0]
-        out[s['shiur_id']] = dict(cid=cid, parts=parts, aligned=al, coverage=cov, offset=off, accepted=ok)
+        out[s['shiur_id']] = dict(cid=cid, parts=parts, aligned=al, coverage=cov, offset=off, accepted=ok, evidence=ev)
     return out
 
 
@@ -180,6 +203,28 @@ def apply_alignment(ctx, rows, al):
                     stats[('rejected', r['tier'])] += 1
                     r['tier'], r['method'] = 'X', 'rejected_by_seq'
     return stats
+
+
+def hold_multi_hits(ctx, rows):
+    """Tier-A rule matches that claim one HM recording (an HM item, or its within-site cluster) for otzer files that
+    are not duplicates of each other (not in one within-site otzer cluster) cannot all be right: each becomes
+    tier B, method multi_hit, until a person decides (a match_multi_hit review row; matches.json file:<id>
+    {"hm_item_id": n} restores one). They do not feed cross_site. Override matches are never held."""
+    of_rid = ctx.state['clusters.of_rid']          # within-site clusters here
+    by_tgt = collections.defaultdict(list)
+    for r in rows:
+        if r['tier'] == 'A' and r['hm_item_id'] is not None:
+            by_tgt[of_rid.get(r['hm_item_id'], r['hm_item_id'])].append(r)
+    held = 0
+    for tgt, rs in by_tgt.items():
+        groups = {of_rid.get(r['rid'], r['rid']) for r in rs}
+        if len(groups) < 2:
+            continue
+        for r in rs:
+            if r['decided_by'] != 'override':
+                r['tier'], r['method'] = 'B', 'multi_hit'
+                held += 1
+    return held
 
 
 def apply_overrides(ctx, rows):
@@ -236,9 +281,10 @@ def apply_overrides(ctx, rows):
 def run(ctx):
     rows = [dict(r) for r in ctx.rows('matches')]
     before = {r['otzer_media_id']: r['tier'] for r in rows}
-    al = align_all(ctx)
+    al = align_all(ctx, {r['otzer_media_id']: r['hm_credit'] for r in rows})
     stats = apply_alignment(ctx, rows, al)
     apply_overrides(ctx, rows)
+    held = hold_multi_hits(ctx, rows)
 
     # cross_site clusters from tier-A matches
     edges = list(ctx.state['clusters.edges'])
@@ -268,6 +314,8 @@ def run(ctx):
     lifted = collections.Counter(before[p] for a in acc for p, _c, _i, _j in a['aligned'] if before[p] != 'A')
     ctx.log(f'classes aligned {len(al)}, accepted {len(acc)} ({nfiles} files); '
             f'lifted to A from {dict(sorted((k or "none", v) for k, v in lifted.items()))}')
+    ctx.log(f'multi-hit: {held} tier-A files held at B (one HM recording, otzer files not duplicates)')
+    ctx.fact('matches_multi_hit_held', held)
     ctx.log('alignment vs previous match: ' + ', '.join(f'{k}: {v}' for k, v in sorted(stats.items(), key=str)))
     t = m.report(ctx, rows, 'after alignment')
     ck = collections.Counter(c['kind'] for c in crows)

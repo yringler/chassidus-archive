@@ -112,18 +112,67 @@ def toks(s):
     return norm.title_words(s, STOP)
 
 
+_NUM = r'[0-9]+|[\u05d0-\u05ea"\']{1,5}'
+_END = r'(?=$|[\s\-–#,.:;)])'
+_PEREK = re.compile(r'פרק(?:ים)?\s+(' + _NUM + r')' + _END + r'(?:\s*[-–]\s*(' + _NUM + r')' + _END + ')?')
+
+
+def perek_set(s):
+    """Chapters a title names after פרק / פרקים, as a frozenset: 'פרק כ"ג' -> {23}, 'פרקים ד'-ה'' and 'פרק א-ה'
+    -> {4, 5} / {1..5}; None when there is no parsable chapter."""
+    m = _PEREK.search(norm.unify_quotes(s or ''))
+    if not m:
+        return None
+    a = norm.parse_num(m.group(1).strip("'"))
+    if a is None:
+        return None
+    b = norm.parse_num(m.group(2).strip("'")) if m.group(2) else None
+    if b is not None and a < b <= a + 30:
+        return frozenset(range(a, b + 1))
+    return frozenset([a])
+
+
 def nums(s):
-    """{'perek': n, 'part': n} found in a title (near.nums)."""
+    """{'perek': frozenset of chapters, 'part': n} found in a title (near.nums, with chapter ranges). Compare
+    'perek' values as sets: equal sets match, anything else conflicts."""
     s = norm.unify_quotes(s or '')
     out = {}
-    m = re.search(r'פרק\s+(\S+)', s)
-    if m:
-        out['perek'] = norm.parse_num(m.group(1))
+    ps = perek_set(s)
+    if ps is not None:
+        out['perek'] = ps
     m = (re.search(r'חלק\s+(\S+)', s) or re.search(r'#\s*(\d+)', s) or re.search(r'-\s*(\d+)\s*$', s)
          or re.search(r'^(\d+)\s*-', s))
     if m:
         out['part'] = norm.parse_num(m.group(1))
     return out
+
+
+_ABBREV = frozenset('הגה"ח ד"ה וד"ה ז"ל ע"ה ב"ה נ"ע זצ"ל הגה"צ ר"ח אדה"ז'.split())
+
+
+def title_numbers(s):
+    """Every number a title states, as a sorted tuple: digit runs ('Ha'Chodesh Hazeh 2' -> 2) and Hebrew numerals
+    written with a geresh or gershayim, or right after חלק (dates, years, chapter, part and shiur numbers:
+    'י"ד טבת תשפ"ד' -> 14, 784; 'חלק י' -> 10). A trailing '(n)' (a re-upload suffix) is ignored.
+    Two recordings whose titles state different numbers are different recordings."""
+    out = []
+    s = re.sub(r'\(\d+\)\s*$', '', norm.unify_quotes(norm.strip_marks(s or '')))   # '7(1)': a re-upload suffix
+    prev = ''
+    for tok in re.split(r'[\s\-–—_/,.:;()#]+', s):
+        tok = tok.strip()
+        if not tok:
+            continue
+        if tok in _ABBREV:
+            prev = tok
+            continue
+        if tok.isdigit():
+            out.append(int(tok))
+        elif prev == 'חלק' or (('"' in tok or tok.endswith("'")) and not tok.startswith("'")):
+            v = norm.gem(tok.lstrip('ו'), maxlen=4) if tok[0] == 'ו' and len(tok) > 2 else norm.gem(tok, maxlen=4)
+            if v is not None:
+                out.append(v)
+        prev = tok
+    return tuple(sorted(out))
 
 
 def jac_dir(a, b):

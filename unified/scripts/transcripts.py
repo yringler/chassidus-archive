@@ -22,13 +22,21 @@ Reasons (weight, need):
   near_dup_within      2 both  within-site near pairs (not possible_mislabel)
   possible_mislabel    3 full  near pairs filed in two places
 
-gain = sum of the row's reason weights; leverage = the largest reason leverage; score = gain * leverage;
+Per reason r: W_r (the weight above), T_r (TRUST: how far a transcript settles it; 0.25 lang_suspect, 0.5
+speaker_* and series_unplaced, 0.8 near_dup_within and hm_credit_no_match, 0.3 piece_* when the title has a
+ד"ה, else 1) and lev_r (the recordings that reason settles). score = sum_r W_r * T_r * (1 + log2 lev_r), so a
+big reason no longer multiplies the small ones. gain = sum_r W_r * T_r; leverage = max lev_r;
+reason_leverage = {r: lev_r}. Dropped before scoring: series_unplaced when the representative file already
+has a work and a section or piece (its title places it); no_section when the file has a piece or a ד"ה.
 need = the strongest need (full > first_2min_both > first_2min); rank by score desc, then rid.
 Emits: transcript_priority (key rid).
 """
 import collections
+import math
+import re
 
 import ids
+import norm
 
 OVERRIDES = ()
 
@@ -40,6 +48,17 @@ NEED = {'dup_ambiguous': 'first_2min_both', 'speaker_identity': 'first_2min_both
 NEED_RANK = {'first_2min': 0, 'first_2min_both': 1, 'full': 2}
 NO_SUBJECT_GENRES = {'genre:farbrengen', 'genre:niggun', 'genre:story', 'genre:rebbe_voice', 'genre:yechidus'}
 SERIES_MIN = 3
+# how far a transcript's first minutes are trusted to settle each reason (the checker's proposal)
+TRUST = {'lang_suspect': 0.25, 'speaker_conflict': 0.5, 'speaker_unknown': 0.5, 'speaker_identity': 0.5,
+         'series_unplaced': 0.5, 'near_dup_within': 0.8, 'hm_credit_no_match': 0.8}
+TRUST_PIECE_WITH_DH = 0.3      # piece_* when the title already names the maamar by its ד"ה
+DH_RE = re.compile(r'ד"ה|\bד ה\b')
+
+
+def trust(reason, dh):
+    if reason in ('piece_dibur_only', 'piece_unmatched') and dh:
+        return TRUST_PIECE_WITH_DH
+    return TRUST.get(reason, 1.0)
 
 
 def run(ctx):
@@ -196,12 +215,23 @@ def run(ctx):
 
     rows = []
     for rid, rs in reasons.items():
-        gain = sum(WEIGHTS[k] for k in rs)
-        lev = max(v[0] for v in rs.values())
+        r0 = recs[rid]
+        dh = bool(DH_RE.search(norm.unify_quotes(r0['title'] or '')))
+        rs = dict(rs)
+        if 'series_unplaced' in rs and r0['work'] and (r0['section'] or r0['piece_sid']):
+            del rs['series_unplaced']             # the title already places the file
+        if 'no_section' in rs and (r0['piece_sid'] or dh):
+            del rs['no_section']                  # a maamar named by its ד"ה needs no section
+        if not rs:
+            continue
+        terms = {k: WEIGHTS[k] * trust(k, dh) for k in rs}
+        score = sum(t * (1 + math.log2(rs[k][0])) for k, t in terms.items())
         need = max((NEED.get(k, 'first_2min') for k in rs), key=NEED_RANK.get)
         refs = sorted({x for v in rs.values() for x in v[1]})
-        rows.append({'rid': rid, 'rank': 0, 'score': gain * lev, 'reasons': sorted(rs), 'need': need,
-                     'leverage': lev, 'gain': gain, 'refs': refs[:150], 'refs_total': len(refs)})
+        rows.append({'rid': rid, 'rank': 0, 'score': round(score, 3), 'reasons': sorted(rs), 'need': need,
+                     'leverage': max(v[0] for v in rs.values()), 'gain': round(sum(terms.values()), 3),
+                     'reason_leverage': {k: rs[k][0] for k in sorted(rs)},
+                     'refs': refs[:150], 'refs_total': len(refs)})
     rows.sort(key=lambda r: (-r['score'], r['rid']))
     for i, r in enumerate(rows, 1):
         r['rank'] = i

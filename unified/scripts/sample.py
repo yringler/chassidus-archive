@@ -8,6 +8,8 @@
 <n>        sample size, or `all`
 <seed>     integer seed for random.Random; rows are sorted by key before sampling, so the draw is stable
 --where    extra equality filters on columns (value compared as text; `null` matches None), repeatable
+--contains keep rows whose list column holds a value (compared as text); a value ending in * matches by prefix,
+           e.g. --contains flags=from_title:* ; repeatable (all must hold)
 --cols     print only these columns (the key is always first)
 
 Prints one JSON row per line, then a count line on stderr. Examples:
@@ -16,6 +18,7 @@ Prints one JSON row per line, then a count line on stderr. Examples:
     python3 -I scripts/sample.py matches X 20 4 --where method=rejected_by_seq
     python3 -I scripts/sample.py speakers A all 0 --where method=strong
     python3 -I scripts/sample.py mappings/label_map any 50 11 --where status=accepted
+    python3 -I scripts/sample.py recordings any 50 6 --contains flags=from_title:*
 """
 import argparse
 import json
@@ -41,6 +44,7 @@ def main(argv=None):
     ap.add_argument('n')
     ap.add_argument('seed', type=int)
     ap.add_argument('--where', action='append', default=[], metavar='COL=VALUE')
+    ap.add_argument('--contains', action='append', default=[], metavar='COL=VALUE')
     ap.add_argument('--cols')
     a = ap.parse_args(argv)
     d = os.path.join(DATA, a.dataset)
@@ -54,6 +58,15 @@ def main(argv=None):
     for w in a.where:
         col, _, val = w.partition('=')
         rows = [r for r in rows if col in r and text(r[col]) == val]
+    for c in a.contains:
+        col, _, val = c.partition('=')
+
+        def has(v, val=val):
+            if not isinstance(v, (list, tuple, dict)):
+                return False
+            vals = [text(x) for x in v]
+            return any(x.startswith(val[:-1]) for x in vals) if val.endswith('*') else val in vals
+        rows = [r for r in rows if has(r.get(col))]
     rows.sort(key=lambda r: r[key])
     n = len(rows) if a.n == 'all' else min(int(a.n), len(rows))
     pick = sorted(random.Random(a.seed).sample(rows, n), key=lambda r: r[key])

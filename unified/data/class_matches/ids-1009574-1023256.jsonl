@@ -45,9 +45,9 @@
 {"uid":1012832,"otzer_shiur_id":12832,"hm_category_id":30590,"parts":8,"aligned":1,"coverage":0.125,"part_offset":4,"accepted":false,"tier":"B"}
 {"uid":1012885,"otzer_shiur_id":12885,"hm_category_id":30583,"parts":12,"aligned":1,"coverage":0.083,"part_offset":-1,"accepted":false,"tier":"B"}
 {"uid":1012928,"otzer_shiur_id":12928,"hm_category_id":591,"parts":3,"aligned":2,"coverage":0.667,"part_offset":98,"accepted":false,"tier":"B"}
-{"uid":1012935,"otzer_shiur_id":12935,"hm_category_id":591,"parts":4,"aligned":3,"coverage":0.75,"part_offset":47,"accepted":true,"tier":"A"}
+{"uid":1012935,"otzer_shiur_id":12935,"hm_category_id":591,"parts":4,"aligned":3,"coverage":0.75,"part_offset":47,"accepted":false,"tier":"B"}
 {"uid":1012944,"otzer_shiur_id":12944,"hm_category_id":32224,"parts":14,"aligned":3,"coverage":0.214,"part_offset":-5,"accepted":false,"tier":"B"}
-{"uid":1012974,"otzer_shiur_id":12974,"hm_category_id":591,"parts":4,"aligned":3,"coverage":0.75,"part_offset":7,"accepted":true,"tier":"A"}
+{"uid":1012974,"otzer_shiur_id":12974,"hm_category_id":591,"parts":4,"aligned":3,"coverage":0.75,"part_offset":7,"accepted":false,"tier":"B"}
 {"uid":1012979,"otzer_shiur_id":12979,"hm_category_id":591,"parts":7,"aligned":3,"coverage":0.429,"part_offset":153,"accepted":false,"tier":"B"}
 {"uid":1013002,"otzer_shiur_id":13002,"hm_category_id":591,"parts":8,"aligned":4,"coverage":0.5,"part_offset":22,"accepted":false,"tier":"B"}
 {"uid":1013012,"otzer_shiur_id":13012,"hm_category_id":591,"parts":6,"aligned":2,"coverage":0.333,"part_offset":106,"accepted":false,"tier":"B"}

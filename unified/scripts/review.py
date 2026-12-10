@@ -16,7 +16,7 @@ Kinds (priority 1 = first):
   cluster_near_weak      3  a tier-C near pair (applied only if confirmed)
   possible_mislabel      3  a near-duplicate pair filed in different places
   language               2  a tier-A pair whose otzer label is לשון הקודש and HM library yi
-  language_series        2  an otzer series labelled לשון הקודש of a speaker with >= 3 lang_conflict flags (YK)
+  language_series        2  an otzer series labelled לשון הקודש of a speaker with a lang_conflict flag (YK, Ofen, Gopin)
   label_needs_review     3  an LLM label mapping below high confidence (overrides/subjects.json)
   unmapped_label         3  a queued label with no mapping yet (overrides/subjects.json)
   stale_override         2  an override that no longer changes anything
@@ -31,7 +31,7 @@ import norm
 import xref
 
 OVERRIDES = ()
-LANG_MIN = 3
+LANG_MIN = 1
 
 
 def run(ctx):
@@ -167,7 +167,7 @@ def run(ctx):
                 'reject', 'matches', f"file:{ms[-1]['otzer_media_id']}")
 
     # language: otzer series labelled לשון הקודש of a speaker with at least LANG_MIN lang_conflict flags (tier-A
-    # pairs where a לשון הקודש-labelled otzer file is in HM's Yiddish library): today that is YK alone
+    # pairs where a לשון הקודש-labelled otzer file is in HM's Yiddish library): YK, Ofen and Gopin today
     spk_of = ctx.state['matches.speaker']
     conflicts = collections.Counter(spk_of.get(ids.split_rid(f['rid'])[1]) for f in ctx.rows('flags')
                                     if f['code'] == 'lang_conflict')

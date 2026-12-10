@@ -15,11 +15,13 @@ Columns:
   duration_s          otzer length_s or the MP3-header estimate; HM duration_s
   part_no             otzer: position in the class's part list (1-based); HM: the part number in the title
   rebbe, work, section, parsha, cal, year, genre, topics   lists of sids (subjects facets; otzer: the class's)
+  persons             the people the recording is about (Subjects' `person` facet, sids), not the speaker;
+                      null while the subjects stage does not provide the facet
   cal_role            {cal sid: occasion | delivered | both}
   piece_sid           the first piece sid; piece_method:
-                        otzer: dibur_year (HM has a piece with the same owner, year and opening words; an
-                               undated work's maamar has year 0, its work standing for the date),
-                               dibur_only (same words only; tier C), none (no HM piece)
+                        otzer: dibur_year (HM has exactly one piece with the same owner, year and opening
+                               words; an undated work's maamar has year 0; piece_sid is then the HM sid),
+                               dibur_only (same words only, or several HM pieces; tier C), none (no HM piece)
                         HM: hm_label (from a category) or title (from the item title)
   series_id           ser_id (series stage)
   cluster_id          duplicate cluster, if any
@@ -53,6 +55,13 @@ def validate_override(ctx, name, d):
     return None
 
 
+def persons(f):
+    """The people a recording is about (Subjects' `persons` facet key: a list of `person:` sids), distinct from
+    its speaker. None while the subjects stage does not hand the facet over (a facet dict without 'persons')."""
+    p = f.get('persons')
+    return None if p is None else list(p)
+
+
 def piece_key(sid):
     """'piece:<owner>:<year>:<words>' -> (owner, year, words skeleton). The skeleton (norm.label_skel) folds the
     plene/defective spellings that differ between the sites (ויהיה/ויהי is not folded; ו/י inside words is)."""
@@ -80,29 +89,35 @@ def _variants(w):
 
 def piece_methods(ctx):
     """{shiur_id: (piece_sid, method)} for otzer classes with a piece:
-      dibur_year  HM has a piece with the same owner (rebbe or work), year (0 for an undated work's maamar) and
-                  opening words
-      dibur_only  HM has a piece with the same opening words only
+      dibur_year  HM has exactly one piece with the same owner (rebbe or work), year (0 for an undated work's
+                  maamar) and opening words: the class takes that HM piece sid
+      dibur_only  HM has pieces with the same opening words only, or several pieces with the same owner, year
+                  and words (e.g. חייב אינש (א) / (ב)): the class keeps its own sid
       none        no HM piece
     Words match exactly, or as a prefix of at least two words in either direction."""
-    full, words = set(), set()
-    for f in ctx.state['subjects.item_facets'].values():
-        for o, y, w in _keys(f):
-            for v in _variants(w) or [w]:
-                full.add((o, y, v))
-                words.add(v)
+    full, words = collections.defaultdict(set), set()
+    audio = {r['id'] for r in ctx.inputs.hm_items if r['audio_url']}
+    for i, f in ctx.state['subjects.item_facets'].items():
+        if i not in audio:
+            continue                              # an item with no audio is not a recording
+        for p in f['piece'][:1]:                  # the sid its recording row carries
+            o, y, w = piece_key(p)
+            for yy in ({y} | {int(x.split(':')[1]) for x in f['year']}) if y else {0}:
+                for v in _variants(w) or [w]:
+                    full[(o, yy, v)].add(p)
+                    words.add(v)
     out = {}
     for sid, f in ctx.state['subjects.otzer_facets'].items():
         if not f['piece']:
             continue
         cand = [(o, y, v) for o, y, w in _keys(f) for v in (_variants(w) or [w])]
-        if any(k in full for k in cand):
-            m = 'dibur_year'
-        elif any(v in words for _o, _y, v in cand):
-            m = 'dibur_only'
+        hits = set().union(*(full[k] for k in cand if k in full)) if any(k in full for k in cand) else set()
+        if len(hits) == 1:
+            out[sid] = (next(iter(hits)), 'dibur_year')
+        elif hits or any(v in words for _o, _y, v in cand):
+            out[sid] = (f['piece'][0], 'dibur_only')
         else:
-            m = 'none'
-        out[sid] = (f['piece'][0], m)
+            out[sid] = (f['piece'][0], 'none')
     return out
 
 
@@ -118,6 +133,7 @@ def run(ctx):
     ser_item = ctx.state['series.of_hm_item']
     ser_class = ctx.state['series.of_otzer_class']
     pieces = piece_methods(ctx)
+    no_person = {'persons': []} if any('persons' in f for f in hm_f.values()) else {}
     flags = collections.defaultdict(set)         # filled in by the flags stage, which runs next
     match = {m['rid']: m for m in ctx.rows('matches')}
     hm_tier = {}
@@ -141,7 +157,7 @@ def run(ctx):
         else:
             spk = ctx.state['matches.speaker'].get(oid)
             sm = 'presenter' if spk is not None else 'none'
-        f = oz_f.get(c, None) or dict(EMPTY, cal_role={}, from_title=[], piece=[])
+        f = oz_f.get(c, None) or dict(EMPTY, cal_role={}, from_title=[], piece=[], **no_person)
         pc = pieces.get(c)
         d = xref.oz_dur(r)
         row = {'rid': rid, 'src': 'otzer', 'otzer_media_id': oid, 'otzer_shiur_id': c, 'hm_item_id': None,
@@ -149,6 +165,7 @@ def run(ctx):
                'lang': r['lang'] or None, 'spoken_lang': None, 'duration_s': None if d is None else round(d, 2),
                'part_no': part_no.get(oid)}
         row.update({k: f[k] for k in FACETS})
+        row['persons'] = persons(f)
         row.update({'cal_role': f['cal_role'], 'piece_sid': pc[0] if pc else None,
                     'piece_method': pc[1] if pc else None,
                     'series_id': ser_class.get(c), 'cluster_id': cl_of.get(rid),
@@ -167,6 +184,7 @@ def run(ctx):
                'speaker_method': of_item[i][1], 'lang': '+'.join(langs) or None, 'spoken_lang': None,
                'duration_s': it['duration_s'], 'part_no': nm.get('part')}
         row.update({k: f[k] for k in FACETS})
+        row['persons'] = persons(f)
         row.update({'cal_role': f['cal_role'], 'piece_sid': f['piece'][0] if f['piece'] else None,
                     'piece_method': ('title' if 'piece' in f['from_title'] else 'hm_label') if f['piece'] else None,
                     'series_id': ser_item.get(i), 'cluster_id': cl_of.get(i), 'xmatch_tier': hm_tier.get(i),
