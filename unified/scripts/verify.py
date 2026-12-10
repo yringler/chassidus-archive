@@ -8,6 +8,7 @@ Each check is a function in CHECKS returning a list of problems ([] = pass) or N
 checks does not exist yet). Add a check by writing a function and listing it in CHECKS.
 """
 import argparse
+import collections
 import glob
 import hashlib
 import os
@@ -118,19 +119,228 @@ def check_clusters():
     return errs
 
 
-# Still to write, as their datasets land (SPEC 8): source ids resolve; one speaker per otzer term and merge
-# methods; 38 group terms reconcile and 0 of 509 untyped; one accepted match per otzer file and no X/C match
-# in a cluster; every override key resolves and every open review row names its override file; the anchors;
-# counts within 2% of the SPEC expectations.
+def _inp():
+    if not hasattr(_inp, 'v'):
+        _inp.v = inputs_mod.Inputs()
+    return _inp.v
+
+
+def check_speakers():
+    """Each otzer term in at most one speaker; merges only by exact, unique strong or override; id rule."""
+    sp = load('speakers')
+    if sp is None:
+        return None
+    inp = _inp()
+    terms = {t['id'] for t in inp.oz_terms['oz_presenter']}
+    authors = inp.by_key('hm_authors')
+    errs, seen_t, seen_a = [], {}, {}
+    for r in sp:
+        for t in r['otzer_term_ids']:
+            if t not in terms:
+                errs.append(f'speaker {r["speaker_id"]}: unknown otzer term {t}')
+            if t in seen_t:
+                errs.append(f'otzer term {t} in speakers {seen_t[t]} and {r["speaker_id"]}')
+            seen_t[t] = r['speaker_id']
+        for a in r['hm_author_ids']:
+            if a not in authors:
+                errs.append(f'speaker {r["speaker_id"]}: unknown HM author {a}')
+            if a in seen_a:
+                errs.append(f'HM author {a} in speakers {seen_a[a]} and {r["speaker_id"]}')
+            seen_a[a] = r['speaker_id']
+        if r['otzer_term_ids'] and r['hm_author_ids'] and r['method'] not in ('exact', 'strong', 'override'):
+            errs.append(f'speaker {r["speaker_id"]}: merged by {r["method"]}')
+        if len(r['hm_author_ids']) > 1 and r['method'] != 'override':
+            errs.append(f'speaker {r["speaker_id"]}: HM authors {r["hm_author_ids"]} merged without override')
+        want = min(r['hm_author_ids']) if r['hm_author_ids'] else 1000 + r['otzer_term_ids'][0]
+        if r['speaker_id'] != want:
+            errs.append(f'speaker {r["speaker_id"]}: id should be {want}')
+        if r['is_person'] == bool(set(r['hm_author_ids']) & {87, 211, 215, 205}):
+            errs.append(f'speaker {r["speaker_id"]}: is_person wrong')
+    if set(authors) - set(seen_a):
+        errs.append(f'HM authors with no speaker row: {sorted(set(authors) - set(seen_a))[:10]}')
+    if terms - set(seen_t):
+        errs.append(f'otzer terms with no speaker row: {sorted(terms - set(seen_t))[:10]}')
+    return errs
+
+
+def check_source_ids():
+    """Every source id in matches, class_matches, clusters and flags exists in its source dataset."""
+    if load('matches') is None:
+        return None
+    inp = _inp()
+    media, items = inp.by_key('oz_media'), inp.by_key('hm_items')
+    shiurim, cats = inp.by_key('oz_shiurim'), inp.by_key('hm_categories')
+
+    def rid_ok(rid):
+        return (rid - 1_000_000 in media) if rid >= 1_000_000 else rid in items
+    errs = []
+    for r in load('matches'):
+        if r['otzer_media_id'] not in media or r['rid'] != r['otzer_media_id'] + 1_000_000:
+            errs.append(f'matches {r["rid"]}: bad otzer_media_id')
+        if r['otzer_shiur_id'] is not None and r['otzer_shiur_id'] not in shiurim:
+            errs.append(f'matches {r["rid"]}: unknown shiur {r["otzer_shiur_id"]}')
+        if r['hm_item_id'] is not None and r['hm_item_id'] not in items:
+            errs.append(f'matches {r["rid"]}: unknown HM item {r["hm_item_id"]}')
+    for r in load('class_matches') or []:
+        if r['otzer_shiur_id'] not in shiurim or r['hm_category_id'] not in cats:
+            errs.append(f'class_matches {r["uid"]}: unknown shiur or category')
+    for r in load('clusters') or []:
+        errs += [f'clusters {r["cluster_id"]}: unknown rid {x}' for x in r['member_rids'] if not rid_ok(x)]
+    for r in load('flags') or []:
+        if not rid_ok(r['rid']):
+            errs.append(f'flags {r["key"]}: unknown rid {r["rid"]}')
+    return errs
+
+
+def check_matches():
+    """One row per otzer audio file; tiers valid; every A/B/C/X row names an HM item; every A match shares
+    a cluster with its HM item (cross_site edges come only from tier A, so no C/X match feeds a cluster)."""
+    ma = load('matches')
+    if ma is None:
+        return None
+    inp = _inp()
+    n_oz = sum(1 for r in inp.oz_media if (r['mime'] or '').startswith('audio/'))
+    errs = []
+    if len(ma) != n_oz:
+        errs.append(f'matches: {len(ma)} rows, expected one per otzer audio file ({n_oz})')
+    of = {}
+    for c in load('clusters') or []:
+        for x in c['member_rids']:
+            of[x] = c['cluster_id']
+    for r in ma:
+        if r['tier'] not in (None, 'A', 'B', 'C', 'X'):
+            errs.append(f'matches {r["rid"]}: tier {r["tier"]!r}')
+        if (r['tier'] is None) != (r['hm_item_id'] is None):
+            errs.append(f'matches {r["rid"]}: tier and hm_item_id disagree')
+        if r['hm_item_id'] is None:
+            continue
+        same = of.get(r['rid']) is not None and of.get(r['rid']) == of.get(r['hm_item_id'])
+        if r['tier'] == 'A' and not same:
+            errs.append(f'matches {r["rid"]}: tier A but not in the cluster of HM item {r["hm_item_id"]}')
+        if r['tier'] == 'A' and r['hm_cluster_id'] != of.get(r['hm_item_id']):
+            errs.append(f'matches {r["rid"]}: hm_cluster_id {r["hm_cluster_id"]} != {of.get(r["hm_item_id"])}')
+    return errs
+
+
+def check_anchors():
+    """SPEC 8 anchors on matches (the series_links form of the YK anchor is checked once series_links lands)."""
+    ma = load('matches')
+    if ma is None:
+        return None
+    inp = _inp()
+    items, cats = inp.by_key('hm_items'), inp.by_key('hm_categories')
+    M = {r['otzer_media_id']: r for r in ma}
+    errs = []
+    for o, h in [(2957, 9491), (11402, 6210), (9799, 6603), (5594, 6769)]:
+        if (M[o]['hm_item_id'], M[o]['tier']) != (h, 'A'):
+            errs.append(f'{o}->{h} should be tier A; got {M[o]["hm_item_id"]} tier {M[o]["tier"]}')
+    for o, h in [(5919, 4512), (2438, 1414)]:
+        if M[o]['hm_item_id'] == h and M[o]['tier'] == 'A':
+            errs.append(f'{o}->{h} must not be accepted')
+
+    def anc(i):
+        return {x for c in items[i]['category_ids'] or [] if c in cats for x in cats[c]['path_ids']}
+    want = {'תניא פרק': 717, 'שער היחוד': 690, 'אגרת התשובה': 664, 'אגרת הקודש': 651}
+    land = collections.defaultdict(collections.Counter)
+    for s in inp.oz_shiurim:
+        if s['presenter_ids'] != [763] or 'סיכום' in s['display_title'] or 6718 <= s['shiur_id'] <= 6756:
+            continue
+        book = next((k for k in want if k in s['display_title']), None)
+        for p in s['part_ids'] if book else []:
+            r = M.get(p)
+            if r and r['tier'] == 'A':
+                a = anc(r['hm_item_id'])
+                land[book][next((c for c in want.values() if c in a), 'other')] += 1
+    for book, cat in want.items():
+        top = land[book].most_common(1)
+        if not top or top[0][0] != cat:
+            errs.append(f'YK Tanya {book}: tier-A files land mostly in {top}, expected {cat}')
+    if land['תניא פרק'][717] < 274:
+        errs.append(f'YK Tanya main series: {land["תניא פרק"][717]} tier-A files in 717, expected >= 274')
+    return errs
+
+
+# SPEC section 4 expectations: (fact in summary.json, expected). A difference over 2% fails unless EXPLAINED
+# names it (the explanation moves to docs/method.md with the docs).
+EXPECTED = [
+    ('speakers_merged_exact', 28), ('speakers_merged_strong', 14), ('speakers_otzer_only', 15),
+    ('speakers_hm_only', 150),
+    ('clusters_hm_shared_urls', 845), ('clusters_hm_same_md5_groups', 255), ('clusters_hm_same_md5_items', 535),
+    ('clusters_otzer_same_md5_groups', 6), ('clusters_hm_near_pairs', 17), ('clusters_hm_near_weak_pairs', 68),
+    ('clusters_otzer_near_pairs', 43), ('clusters_cross_site', 1930),
+    ('matches_pre_A', 1939), ('matches_pre_B', 561), ('matches_pre_C', 1268), ('matches_pre_X', 849),
+    ('matches_pre_no_candidate', 3213), ('matches_pre_unmapped', 1141), ('matches_pre_hm_credit_C', 288),
+    ('class_matches_accepted', 377), ('class_matches_files', 1850),
+    ('flags_hm_filename_names_other_speaker', 28), ('flags_otzer_filename_names_other_speaker', 4),
+    ('flags_otzer_no_speaker', 15), ('flags_otzer_id3_artist_conflict', 7),
+    ('flags_same_bytes_different_author', 10),
+]
+EXPLAINED = {
+    'speakers_otzer_only': 'Piekarski (term 884) is a 16th unmerged otzer row, method ambiguous, tier B; '
+                           'the 15 are the no-match terms',
+    'clusters_cross_site': 'class alignment lifts about 200 more files to tier A than the pre-alignment '
+                           'estimate, and each tier-A file joins one cross-site cluster',
+    'matches_pre_A': '30 of the 35 Piekarski files were analyst tier A and now have no candidates (Piekarski is not '
+                     'merged, SPEC 4.1); ties broken toward dd = -3 instead of list order',
+    'matches_pre_B': 'pre-alignment B before the credit rule; ties and the narrower window',
+    'matches_pre_C': 'SPEC window hm-otzer in [-1.5, 6.5] instead of the analyst [-2, 8]; ties broken toward '
+                     'dd = -3 move about 54 analyst-D files into C',
+    'matches_pre_X': 'the SPEC window [-1.5, 6.5] drops the candidates the analyst window [-2, 8] admitted '
+                     'outside B range; those files become no_candidate',
+    'matches_pre_no_candidate': 'the narrower SPEC window (see matches_pre_X), partly offset by the 218 '
+                                'no-speaker files that now get author 0/211 candidates',
+    'matches_pre_unmapped': 'the 218 no-speaker files now get author 0/211 candidates (SPEC 4.5 step 1); the '
+                            '35 Piekarski files are unmapped',
+    'matches_pre_hm_credit_C': 'more tier-C files under the SPEC window and tie-break (see matches_pre_C)',
+    'class_matches_accepted': 'prototype figures; same-speaker category items, strict LCS, gate as SPEC',
+    'class_matches_files': 'prototype figures (see class_matches_accepted)',
+    'clusters_hm_near_weak_pairs': 'pairs, before C pairs touching an existing cluster are dropped',
+    'flags_hm_filename_names_other_speaker': '34 slug conflicts minus 4 memorial (seudas shloshim) = 30; '
+                                             'the analyst also set aside 2 more as memorial-like',
+    'flags_same_bytes_different_author': 'counts a group when author_id differs (9) or the author named in '
+                                         'a file name differs (the 10 Zwiebel/Yoel Kahn groups incl. '
+                                         '5252/48928); overlap 0',
+}
+
+
+def check_counts():
+    p = os.path.join(DATA, 'summary.json')
+    if not os.path.exists(p):
+        return None
+    import json
+    facts = json.load(open(p, encoding='utf-8'))['facts']
+    errs = []
+    for k, want in EXPECTED:
+        if k not in facts:
+            errs.append(f'{k}: not in summary.json')
+            continue
+        got = facts[k]
+        off = (got - want) / want if want else float(got != want)
+        line = f'{k}: {got} vs expected {want} ({off:+.1%})'
+        if abs(off) > 0.02:
+            if k in EXPLAINED:
+                print(f'     explained {line}: {EXPLAINED[k]}')
+            else:
+                errs.append(line)
+    return errs
+
+
 CHECKS = [
     ('shards.py verify on every dataset', check_shards),
     ('small JSON files at most 40 KB', check_small_files),
     ('no committed file over 256 KB', check_file_sizes),
     ('inputs match raw/SHA256SUMS', check_inputs),
     ('override files are well formed', check_overrides),
+    ('speakers: one speaker per term/author, merge methods, id rule', check_speakers),
+    ('source ids resolve', check_source_ids),
+    ('matches: one row per otzer file, tiers, clusters', check_matches),
+    ('anchors (SPEC 8)', check_anchors),
     ('recordings: row counts', check_recordings),
     ('clusters: disjoint, id = smallest member', check_clusters),
+    ('counts within 2% of SPEC 4, or explained', check_counts),
 ]
+# Still to write as their datasets land: 38 group terms reconcile and 0 of 509 untyped (Subjects); every
+# open review row names its override file; the YK anchor on series_links.
 
 
 def tree_hash():

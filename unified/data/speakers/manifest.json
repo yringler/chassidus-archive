@@ -1,0 +1,15 @@
+{
+ "dataset":"speakers",
+ "key":"speaker_id",
+ "format":"jsonl",
+ "sorted_by":"speaker_id",
+ "shard_rows":200,
+ "rows":208,
+ "bytes":60530,
+ "fields":["speaker_id","name_he","name_en","otzer_term_ids","hm_author_ids","method","tier","evidence","otzer_classes","otzer_hm_courtesy_classes","hm_items","is_person"],
+ "built_by":"scripts/speakers.py via scripts/build.py",
+ "shards":[
+  {"file":"ids-000008-001681.jsonl","rows":200,"key_min":8,"key_max":1681,"bytes":57895,"sha256":"f735264a9974f5f317b3022b5b91e3ba57066f4f4fdc1adba5125abd5a882c02"},
+  {"file":"ids-001682-001884.jsonl","rows":8,"key_min":1682,"key_max":1884,"bytes":2635,"sha256":"8275d4cd123c9e25a6660f260a295814f150eacdff508e2af4357fb499d2afc2"}
+ ]
+}

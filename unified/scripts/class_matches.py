@@ -1,18 +1,280 @@
-"""Stage `class_matches`: Ordered class alignment (SPEC 4.5 step 3) and the matches overrides.
+"""Stage `class_matches`: ordered class alignment (SPEC 4.5 step 3), the matches overrides, and the
+cross_site clusters (SPEC 4.6).
 
-Emits: class_matches (key uid); re-emits matches (seq / rejected_by_seq tiers, overrides) and clusters (cross_site).
-Contract: scripts/README.md. STUB: does nothing yet.
+Alignment, per otzer class with at least 2 timed audio parts (in the class's part order):
+- A strict candidate of a part is an HM item of the class's speaker pool (as in matches) with
+  hm_dur - otzer_dur in [1.5, 4.5]. Categories considered: any category of a strict candidate that holds
+  strict candidates for at least 2 parts.
+- For each, the category's items from the same pool, ordered by category_positions (unknown last), then id,
+  are aligned to the parts by a longest common subsequence on the strict test. The category with the most
+  aligned parts wins (ties: higher coverage, then lower category id).
+- Accepted when aligned >= 3 and coverage >= 0.6, or aligned >= 5, or the class has 2 parts, both align to
+  adjacent items, and (mean J >= 0.3 or a perek matches). coverage = aligned / timed parts.
+- Accepted: aligned files become tier A, method seq, matched to the aligned item. The class's other files
+  whose current A/B/C match lies outside that category (and outside the item's cluster) become X,
+  method rejected_by_seq. Below the gate: aligned files keep their tier, with `seq` filled.
+`seq` is the HM category id of the alignment a file is part of.
+
+Overrides matches.json (applied after alignment):
+  key 'class:<shiur_id>'  decision "reject" | {"hm_category_id": c, "part_offset": k}
+      accept maps the class's i-th timed part to the category's (i+k)-th item (order as above, all authors);
+      parts with no item there, and a rejected class's files, become X. decided_by override.
+  key 'file:<media_id>'   decision "reject" | {"hm_item_id": n}
+Then every tier-A match joins its otzer file to the HM item's cluster (cross_site), and clusters/ is
+re-emitted; matches.hm_cluster_id becomes the final cluster of the HM item.
+
+Emits: class_matches (key uid); re-emits matches and clusters.
+ctx.state: 'class_matches.rows', 'matches.multi_hit' (recomputed).
 """
+import bisect
+import collections
+import re
 
-# Override files this stage applies (data/overrides/<name>*.json). For each decision call
-# ctx.overrides.applied(name, key, changed) or ctx.overrides.missing(name, key, why).
+import clusters as clusters_mod
+import ids
+import matches as m
+import xref
+
 OVERRIDES = ('matches',)
+STRICT = (1.5, 4.5)
 
 
-def validate_override(ctx, name, decision):
-    """Return an error string if the decision is malformed for this stage, else None. Called before run()."""
+def validate_override(ctx, name, d):
+    k, v = d['key'], d['decision']
+    if not (isinstance(k, str) and re.fullmatch(r'(class|file):\d+', k)):
+        return "key must be 'class:<shiur_id>' or 'file:<media_id>'"
+    if v == 'reject':
+        return None
+    if k.startswith('class:'):
+        if not (isinstance(v, dict) and set(v) == {'hm_category_id', 'part_offset'}
+                and all(type(v[x]) is int for x in v)):
+            return 'decision must be "reject" or {"hm_category_id": int, "part_offset": int}'
+    elif not (isinstance(v, dict) and set(v) == {'hm_item_id'} and type(v['hm_item_id']) is int):
+        return 'decision must be "reject" or {"hm_item_id": int}'
     return None
 
 
+def lcs(P, Q, ok):
+    """Longest common subsequence of P and Q under ok(i, j) -> [(i, j)], deterministic."""
+    n, k = len(P), len(Q)
+    L = [[0] * (k + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        Li, L1 = L[i], L[i + 1]
+        for j in range(k - 1, -1, -1):
+            if ok(i, j):
+                Li[j] = L1[j + 1] + 1
+            else:
+                Li[j] = Li[j + 1] if Li[j + 1] >= L1[j] else L1[j]
+    out, i, j = [], 0, 0
+    while i < n and j < k:
+        if ok(i, j) and L[i][j] == L[i + 1][j + 1] + 1:
+            out.append((i, j))
+            i += 1
+            j += 1
+        elif L[i + 1][j] >= L[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
+def cat_order(items_in_cat, cid):
+    def pos(r):
+        p = r['category_positions']
+        if p is None:
+            return None
+        try:
+            return p[r['category_ids'].index(cid)]
+        except (ValueError, IndexError):
+            return None
+    return sorted(items_in_cat, key=lambda r: (pos(r) is None, pos(r) if pos(r) is not None else 0, r['id']))
+
+
+def feats(ctx, o, dur, c):
+    cats = ctx.inputs.by_key('hm_categories')
+    cids = c['category_ids'] or []
+    ct = cats[cids[0]]['title'] if cids and cids[0] in cats else None
+    return m.score(o['title'], o['litwork'], dur, c, xref.hm_ctext(ctx, c), ct)
+
+
+def align_all(ctx):
+    media = ctx.inputs.by_key('oz_media')
+    pools = ctx.state['matches.hm_pool']
+    speaker = ctx.state['matches.speaker']
+    durs = ctx.state['matches.durs']
+    hm_authors = ctx.state['speakers.hm_authors']
+    by_cat = {}                                     # (pool key, cat) -> ordered items
+    out = {}
+    for s in ctx.inputs.oz_shiurim:
+        parts = [p for p in s['part_ids'] if p in media and (media[p]['mime'] or '').startswith('audio/')
+                 and durs.get(p) is not None]
+        if len(parts) < 2:
+            continue
+        spk = speaker.get(parts[0])
+        key = '__none__' if spk is None else spk if hm_authors.get(spk) else None
+        if key is None or key not in pools:
+            continue
+        items, keys = pools[key]
+        holds = collections.defaultdict(set)
+        for i, p in enumerate(parts):
+            d = durs[p]
+            lo = bisect.bisect_left(keys, d + STRICT[0])
+            hi = bisect.bisect_right(keys, d + STRICT[1])
+            for c in items[lo:hi]:
+                for cid in c['category_ids'] or []:
+                    holds[cid].add(i)
+        best = None
+        for cid in sorted(c for c, v in holds.items() if len(v) >= 2):
+            k = (key, cid)
+            if k not in by_cat:
+                by_cat[k] = cat_order([r for r in items if cid in (r['category_ids'] or [])], cid)
+            Q = by_cat[k]
+            al = lcs(parts, Q, lambda i, j: STRICT[0] <= Q[j]['duration_s'] - durs[parts[i]] <= STRICT[1])
+            cand = (len(al), len(al) / len(parts), -cid)
+            if best is None or cand > best[0]:
+                best = (cand, cid, [(parts[i], Q[j]['id'], i, j) for i, j in al])
+        if best is None:
+            continue
+        (_n, cov, _c), cid, al = best
+        n = len(al)
+        ok = (n >= 3 and cov >= 0.6) or n >= 5
+        if not ok and len(parts) == 2 and n == 2 and al[1][3] == al[0][3] + 1:
+            fs = [feats(ctx, media[p], durs[p], ctx.inputs.by_key('hm_items')[c]) for p, c, _i, _j in al]
+            ok = sum(f['J'] for f in fs) / 2 >= 0.3 or any(f['pm'] for f in fs)
+        offs = collections.Counter(j - i for _p, _c, i, j in al)
+        off = sorted(offs.items(), key=lambda kv: (-kv[1], abs(kv[0]), kv[0]))[0][0]
+        out[s['shiur_id']] = dict(cid=cid, parts=parts, aligned=al, coverage=cov, offset=off, accepted=ok)
+    return out
+
+
+def apply_alignment(ctx, rows, al):
+    items = ctx.inputs.by_key('hm_items')
+    media = ctx.inputs.by_key('oz_media')
+    durs = ctx.state['matches.durs']
+    cl_of = ctx.state['clusters.of_rid']
+    edges = ctx.state['clusters.edges']
+    members = collections.defaultdict(set)
+    for k, a, b in edges:
+        members[a].add(b)
+        members[b].add(a)
+    by_oid = {r['otzer_media_id']: r for r in rows}
+    stats = collections.Counter()
+    for sid, a in sorted(al.items()):
+        aligned = {p: c for p, c, _i, _j in a['aligned']}
+        for p in a['parts']:
+            r = by_oid[p]
+            if p in aligned:
+                r['seq'] = a['cid']
+                if a['accepted']:
+                    c = items[aligned[p]]
+                    old = r['tier'] or 'none'
+                    stats[('aligned', old, 'same' if r['hm_item_id'] == c['id'] else 'other')] += 1
+                    f = feats(ctx, media[p], durs[p], c)
+                    r.update({'hm_item_id': c['id'], 'hm_cluster_id': cl_of.get(c['id']), 'dd': round(f['dd'], 2),
+                              'perek_match': f['pm'], 'part_match': f['qm'], 'j': round(f['J'], 3),
+                              'score': round(f['s'], 3), 'lead': None, 'in_class_majority': None,
+                              'tier': 'A', 'method': 'seq'})
+            elif a['accepted'] and r['tier'] in ('A', 'B', 'C') and r['hm_item_id'] is not None:
+                group = {r['hm_item_id']} | members[r['hm_item_id']]
+                if not any(a['cid'] in (items[x]['category_ids'] or []) for x in group if x in items):
+                    stats[('rejected', r['tier'])] += 1
+                    r['tier'], r['method'] = 'X', 'rejected_by_seq'
+    return stats
+
+
+def apply_overrides(ctx, rows):
+    ov = ctx.overrides
+    items = ctx.inputs.by_key('hm_items')
+    media = ctx.inputs.by_key('oz_media')
+    cats = ctx.inputs.by_key('hm_categories')
+    shiurim = ctx.inputs.by_key('oz_shiurim')
+    durs = ctx.state['matches.durs']
+    cl_of = ctx.state['clusters.of_rid']
+    by_oid = {r['otzer_media_id']: r for r in rows}
+
+    def set_match(r, c):
+        before = (r['tier'], r['hm_item_id'])
+        if c is None:
+            r.update({'tier': 'X', 'method': 'override', 'decided_by': 'override'})
+        else:
+            f = feats(ctx, media[r['otzer_media_id']], durs[r['otzer_media_id']] or 0, c)
+            r.update({'hm_item_id': c['id'], 'hm_cluster_id': cl_of.get(c['id']), 'dd': round(f['dd'], 2),
+                      'perek_match': f['pm'], 'part_match': f['qm'], 'j': round(f['J'], 3),
+                      'score': round(f['s'], 3), 'tier': 'A', 'method': 'override', 'decided_by': 'override'})
+        return before != (r['tier'], r['hm_item_id'])
+
+    for d in ov.decisions('matches'):
+        k, v = d['key'], d['decision']
+        kind, n = k.split(':')
+        n = int(n)
+        if kind == 'file':
+            r = by_oid.get(n)
+            if r is None or (v != 'reject' and v['hm_item_id'] not in items):
+                ov.missing('matches', k, 'unknown otzer audio file or HM item')
+                continue
+            ov.applied('matches', k, changed=set_match(r, None if v == 'reject' else items[v['hm_item_id']]))
+            continue
+        s = shiurim.get(n)
+        if s is None or (v != 'reject' and v['hm_category_id'] not in cats):
+            ov.missing('matches', k, 'unknown otzer class or HM category')
+            continue
+        parts = [p for p in s['part_ids'] if p in by_oid]
+        changed = False
+        if v == 'reject':
+            for p in parts:
+                changed |= set_match(by_oid[p], None)
+        else:
+            cid = v['hm_category_id']
+            Q = cat_order([r for r in items.values() if cid in (r['category_ids'] or []) and r['audio_url']], cid)
+            for i, p in enumerate(parts):
+                j = i + v['part_offset']
+                changed |= set_match(by_oid[p], Q[j] if 0 <= j < len(Q) else None)
+                by_oid[p]['seq'] = cid
+        ov.applied('matches', k, changed=changed)
+
+
 def run(ctx):
-    pass
+    rows = [dict(r) for r in ctx.rows('matches')]
+    before = {r['otzer_media_id']: r['tier'] for r in rows}
+    al = align_all(ctx)
+    stats = apply_alignment(ctx, rows, al)
+    apply_overrides(ctx, rows)
+
+    # cross_site clusters from tier-A matches
+    edges = list(ctx.state['clusters.edges'])
+    for r in rows:
+        if r['tier'] == 'A' and r['hm_item_id'] is not None:
+            edges.append(('cross_site', r['hm_item_id'], r['rid']))
+    comps, _dropped = clusters_mod.components(edges)
+    crows = clusters_mod.cluster_rows(ctx, comps)
+    ctx.emit('clusters', crows, 'cluster_id')
+    of_rid = {x: c['cluster_id'] for c in crows for x in c['member_rids']}
+    ctx.state['clusters.of_rid'] = of_rid
+    for r in rows:
+        r['hm_cluster_id'] = of_rid.get(r['hm_item_id']) if r['hm_item_id'] is not None else None
+    ctx.emit('matches', rows, 'rid')
+    ctx.state['matches.multi_hit'] = m.multi_hit(rows)
+
+    crs = []
+    for sid, a in sorted(al.items()):
+        crs.append({'uid': ids.uid_otzer(sid), 'otzer_shiur_id': sid, 'hm_category_id': a['cid'],
+                    'parts': len(a['parts']), 'aligned': len(a['aligned']), 'coverage': round(a['coverage'], 3),
+                    'part_offset': a['offset'], 'accepted': a['accepted'], 'tier': 'A' if a['accepted'] else 'B'})
+    ctx.emit('class_matches', crs, 'uid')
+    ctx.state['class_matches.rows'] = crs
+
+    acc = [a for a in al.values() if a['accepted']]
+    nfiles = sum(len(a['aligned']) for a in acc)
+    lifted = collections.Counter(before[p] for a in acc for p, _c, _i, _j in a['aligned'] if before[p] != 'A')
+    ctx.log(f'classes aligned {len(al)}, accepted {len(acc)} ({nfiles} files); '
+            f'lifted to A from {dict(sorted((k or "none", v) for k, v in lifted.items()))}')
+    ctx.log('alignment vs previous match: ' + ', '.join(f'{k}: {v}' for k, v in sorted(stats.items(), key=str)))
+    t = m.report(ctx, rows, 'after alignment')
+    ck = collections.Counter(c['kind'] for c in crows)
+    ctx.log(f'{len(crows)} clusters: {dict(sorted(ck.items()))}; HM targets hit by more than one A/B file: '
+            f"{len(ctx.state['matches.multi_hit'])}")
+    for k in ('A', 'B', 'C', 'X'):
+        ctx.fact(f'matches_{k}', t[k])
+    ctx.fact('class_matches_accepted', len(acc))
+    ctx.fact('class_matches_files', nfiles)
+    ctx.fact('clusters_cross_site', ck['cross_site'])

@@ -1,19 +1,259 @@
-"""Stage `speakers`: Unified speakers (SPEC 4.1).
+"""Stage `speakers`: unified speakers (SPEC 4.1), and the speaker of every otzer class and HM item.
+
+Rules (ported from the analyst's speakers.py, on norm.name_key):
+- An otzer oz_presenter term and an HM author pair as `exact` (same tokens after titles), `strong` (same
+  consonant skeleton, or same surname skeleton and a known first-name variant or nickname), `weak` (same
+  surname, first names share a token) or `surname-only`. Each otzer term keeps only its best class.
+- Merge on `exact`, and on `strong` only when it is unique on both sides (the term has one strong candidate
+  and the author no other exact/strong term). Never on weak, surname-only or transliteration.
+- No HM-internal merges (14/70, 217/218) without an override.
+- Unmerged otzer terms become otzer-only speakers (term id + 1,000); tier B when a candidate needs review.
 
 Emits: speakers (key speaker_id).
-Hands on: ctx.state['speakers.by_otzer_term'], ['speakers.of_class'], ['speakers.of_item'] (planned).
-Contract: scripts/README.md. STUB: does nothing yet.
+ctx.state:
+  'speakers.of_term'    {otzer term id: speaker_id}
+  'speakers.of_author'  {HM author id: speaker_id}       (author 0 has none)
+  'speakers.of_class'   {shiur_id: (speaker_id or None, method)}   method: term | override | none
+  'speakers.of_item'    {HM item id: (speaker_id or None, method)} method: author | override | none
+  'speakers.hm_authors' {speaker_id: [HM author ids]}    (for match candidates)
+  'speakers.pairs'      [(term id, author id, class, why)] every candidate pair, for review rows
+
+Overrides:
+  speakers.json      key 'otzer_term:<id>'      decision {"hm_author_ids": [..]}  ([] = otzer-only, no match)
+                     key 'hm_authors:<a>,<b>..' decision "merge" | "separate"
+  attributions.json  key 'otzer_class:<shiur_id>' | 'hm_item:<id>'   decision {"speaker_id": <id or null>}
 """
+import collections
+import re
 
-# Override files this stage applies (data/overrides/<name>*.json). For each decision call
-# ctx.overrides.applied(name, key, changed) or ctx.overrides.missing(name, key, why).
+import ids
+import norm
+
 OVERRIDES = ('speakers', 'attributions')
+NOT_PERSON = {87, 211, 215, 205}          # הרבי, שונים, שיחה יומי, מראות קודש
+RANK = {'exact': 0, 'strong': 1, 'weak': 2, 'surname-only': 3}
+HM_COURTESY = 'היכל מנחם'
 
 
-def validate_override(ctx, name, decision):
-    """Return an error string if the decision is malformed for this stage, else None. Called before run()."""
+def pair_class(o, c):
+    """(class, why) of an otzer name key vs an HM name key (speakers.score)."""
+    if not o['toks'] or not c['toks']:
+        return None, ''
+    if o['toks'] == c['toks']:
+        return 'exact', 'identical Hebrew after stripping titles'
+    if o['sk'] == c['sk']:
+        return 'strong', 'same consonant skeleton (%s vs %s)' % (' '.join(o['toks']), ' '.join(c['toks']))
+    if o['sk'][-1] == c['sk'][-1]:
+        of, cf = ' '.join(o['sk'][:-1]), ' '.join(c['sk'][:-1])
+        names = (' '.join(o['toks'][:-1]), ' '.join(c['toks'][:-1]))
+        if cf in norm.first_variants(of) or of in norm.first_variants(cf):
+            return 'strong', 'same surname, first name is a known variant (%s / %s)' % names
+        for al in c['alias']:
+            if norm.skel_token(al) in {norm.skel_token(x) for x in o['toks'][:-1]}:
+                return 'strong', 'same surname, first name matches author nickname (%s)' % al
+        if set(o['sk'][:-1]) & set(c['sk'][:-1]):
+            return 'weak', 'same surname, first names overlap partly (%s / %s)' % names
+        return 'surname-only', 'same surname, different first name (%s / %s)' % names
+    return None, ''
+
+
+def _key(name):
+    toks, sk = norm.name_key(name)
+    return dict(toks=toks, sk=sk, alias=norm.paren_aliases(name))
+
+
+def validate_override(ctx, name, d):
+    k, v = d['key'], d['decision']
+    if not isinstance(k, str):
+        return 'key must be a string'
+    if name == 'speakers':
+        if k.startswith('otzer_term:'):
+            if not (isinstance(v, dict) and set(v) == {'hm_author_ids'} and isinstance(v['hm_author_ids'], list)):
+                return 'decision must be {"hm_author_ids": [...]}'
+        elif k.startswith('hm_authors:'):
+            if v not in ('merge', 'separate'):
+                return 'decision must be "merge" or "separate"'
+        else:
+            return "key must start with 'otzer_term:' or 'hm_authors:'"
+    else:
+        if not re.fullmatch(r'(otzer_class|hm_item):\d+', k):
+            return "key must be 'otzer_class:<shiur_id>' or 'hm_item:<id>'"
+        if not (isinstance(v, dict) and set(v) == {'speaker_id'}):
+            return 'decision must be {"speaker_id": <id or null>}'
     return None
 
 
 def run(ctx):
-    pass
+    inp = ctx.inputs
+    ov = ctx.overrides
+    terms = inp.oz_terms['oz_presenter']
+    term_name = {t['id']: t['name'] for t in terms}
+    authors = inp.by_key('hm_authors')
+    shiurim = inp.oz_shiurim
+
+    otz = {t['id']: _key(t['name']) for t in terms}
+    chs = {a['id']: _key(a['name_he'] or '') for a in authors.values()}
+
+    pairs = []
+    for tid in sorted(otz):
+        for aid in sorted(chs):
+            cls, why = pair_class(otz[tid], chs[aid])
+            if cls:
+                pairs.append((tid, aid, cls, why))
+    by_term = collections.defaultdict(list)
+    for p in pairs:
+        by_term[p[0]].append(p)
+    best = {}
+    for tid, ps in by_term.items():
+        r = min(RANK[p[2]] for p in ps)
+        best[tid] = [p for p in ps if RANK[p[2]] == r]
+    # authors claimed by an exact/strong best class of some term
+    claim = collections.defaultdict(set)
+    for tid, ps in best.items():
+        for p in ps:
+            if p[2] in ('exact', 'strong'):
+                claim[p[1]].add(tid)
+
+    # term -> (author ids, method, tier, evidence)
+    plan = {}
+    for tid in sorted(term_name):
+        ps = best.get(tid, [])
+        cls = ps[0][2] if ps else None
+        if cls == 'exact' and len(ps) == 1 and claim[ps[0][1]] == {tid}:
+            plan[tid] = ([ps[0][1]], 'exact', 'A', ps[0][3])
+        elif cls == 'strong' and len(ps) == 1 and claim[ps[0][1]] == {tid}:
+            plan[tid] = ([ps[0][1]], 'strong', 'A', ps[0][3])
+        elif cls in ('exact', 'strong'):
+            ev = 'not unique: ' + '; '.join(f'{p[2]} -> HM {p[1]} {authors[p[1]]["name_en"]}' for p in ps)
+            plan[tid] = ([], 'ambiguous', 'B', ev)
+        elif ps:
+            ev = 'no merge; candidates: ' + '; '.join(f'{p[2]} -> HM {p[1]} {authors[p[1]]["name_en"]}' for p in ps)
+            plan[tid] = ([], 'otzer_only', 'B', ev)
+        else:
+            plan[tid] = ([], 'otzer_only', 'A', 'no HM author shares the surname')
+
+    # speakers.json overrides
+    hm_groups = {a: {a} for a in authors}            # HM-internal merges
+    term_ov = {}
+    for d in ov.decisions('speakers'):
+        k, v = d['key'], d['decision']
+        if k.startswith('otzer_term:'):
+            tid = int(k.split(':')[1]) if k.split(':')[1].isdigit() else None
+            bad = [a for a in v['hm_author_ids'] if a not in authors]
+            if tid not in term_name or bad:
+                ov.missing('speakers', k, f'unknown otzer term or HM author ids {bad}')
+                continue
+            term_ov[tid] = d
+        else:
+            aids = [int(x) for x in k.split(':')[1].split(',') if x.isdigit()]
+            if len(aids) < 2 or any(a not in authors for a in aids):
+                ov.missing('speakers', k, 'needs at least two known HM author ids')
+                continue
+            if v == 'merge':
+                g = set().union(*(hm_groups[a] for a in aids))
+                for a in g:
+                    hm_groups[a] = g
+            ov.applied('speakers', k, changed=(v == 'merge'))
+    for tid, d in term_ov.items():
+        new = sorted(d['decision']['hm_author_ids'])
+        old = plan[tid][0]
+        plan[tid] = (new, 'override', 'A', f'override {ov.where("speakers", d["key"])}: {d["note"]}')
+        ov.applied('speakers', d['key'], changed=(sorted(old) != new))
+
+    # assemble speaker groups: union of HM author groups joined through terms
+    group_of = {}                                     # author -> frozenset of authors
+    for a in sorted(authors):
+        g = set(hm_groups[a])
+        for tid, (aids, *_rest) in plan.items():
+            if set(aids) & g:
+                g |= set(aids)
+        group_of[a] = g
+    # close transitively
+    changed = True
+    while changed:
+        changed = False
+        for a in sorted(authors):
+            g = set().union(*(group_of[x] for x in group_of[a]))
+            if g != group_of[a]:
+                group_of[a] = g
+                changed = True
+    of_author = {a: ids.speaker_id_hm(g) for a, g in group_of.items()}
+    of_term = {}
+    for tid, (aids, *_rest) in plan.items():
+        of_term[tid] = of_author[aids[0]] if aids else ids.speaker_id_otzer(tid)
+
+    # per-class and per-item speakers
+    of_class = {}
+    for s in shiurim:
+        p = s['presenter_ids']
+        of_class[s['shiur_id']] = (of_term[p[0]], 'term') if p else (None, 'none')
+    of_item = {r['id']: ((of_author[r['author_id']], 'author') if r['author_id'] else (None, 'none'))
+               for r in inp.hm_items}
+    speaker_ids = set(of_term.values()) | set(of_author.values())
+    sh_by_id = inp.by_key('oz_shiurim')
+    for d in ov.decisions('attributions'):
+        k, v = d['key'], d['decision']
+        kind, n = k.split(':')
+        n = int(n)
+        target = of_class if kind == 'otzer_class' else of_item
+        sid = v['speaker_id']
+        if n not in target or (sid is not None and sid not in speaker_ids):
+            ov.missing('attributions', k, f'unknown {kind} {n} or speaker_id {sid}')
+            continue
+        old = target[n][0]
+        target[n] = (sid, 'override')
+        ov.applied('attributions', k, changed=(old != sid))
+
+    # rows
+    classes = collections.Counter()
+    courtesy = collections.Counter()
+    for s in shiurim:
+        spk = of_class[s['shiur_id']][0]
+        if spk is not None:
+            classes[spk] += 1
+            if HM_COURTESY in s['courtesy']:
+                courtesy[spk] += 1
+    items = collections.Counter(v[0] for v in of_item.values() if v[0] is not None)
+    del sh_by_id
+    rows = []
+    for spk in sorted(speaker_ids):
+        aids = sorted(a for a, x in of_author.items() if x == spk)
+        tids = sorted(t for t, x in of_term.items() if x == spk)
+        if aids:
+            a0 = authors[min(aids)]
+            name_he, name_en = a0['name_he'], a0['name_en']
+            meth = sorted({plan[t][1] for t in tids})
+            if not tids:
+                method, tier, ev = 'hm_only', 'A', 'no otzer term matches'
+                if len(aids) > 1:
+                    method, ev = 'override', 'HM authors merged by override'
+            else:
+                method = meth[0] if len(meth) == 1 else 'override'
+                tier = 'A'
+                ev = ' | '.join(f'term {t}: {plan[t][3]}' for t in tids)
+        else:
+            t = tids[0]
+            name_he, name_en = term_name[t], None
+            method, tier, ev = plan[t][1], plan[t][2], plan[t][3]
+        rows.append({
+            'speaker_id': spk, 'name_he': name_he, 'name_en': name_en,
+            'otzer_term_ids': tids, 'hm_author_ids': aids, 'method': method, 'tier': tier,
+            'evidence': ev[:600], 'otzer_classes': classes[spk], 'otzer_hm_courtesy_classes': courtesy[spk],
+            'hm_items': items[spk], 'is_person': not (set(aids) & NOT_PERSON),
+        })
+    ctx.emit('speakers', rows, 'speaker_id')
+
+    ctx.state['speakers.of_term'] = of_term
+    ctx.state['speakers.of_author'] = of_author
+    ctx.state['speakers.of_class'] = of_class
+    ctx.state['speakers.of_item'] = of_item
+    ctx.state['speakers.hm_authors'] = {r['speaker_id']: r['hm_author_ids'] for r in rows}
+    ctx.state['speakers.pairs'] = pairs
+    m = collections.Counter(r['method'] for r in rows if r['otzer_term_ids'])
+    ctx.fact('speakers', len(rows))
+    ctx.fact('speakers_merged_exact', m['exact'])
+    ctx.fact('speakers_merged_strong', m['strong'])
+    ctx.fact('speakers_otzer_only', sum(1 for r in rows if r['otzer_term_ids'] and not r['hm_author_ids']))
+    ctx.fact('speakers_hm_only', sum(1 for r in rows if r['hm_author_ids'] and not r['otzer_term_ids']))
+    ctx.log(f'{len(rows)} speakers: ' + ', '.join(f'{k} {v}' for k, v in sorted(m.items())) +
+            f"; otzer-only {ctx.facts['speakers_otzer_only']}, HM-only {ctx.facts['speakers_hm_only']}")

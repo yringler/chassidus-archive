@@ -1,18 +1,16 @@
-"""Stage `summary`: Counts for data/summary.json and index.json facts (from ctx.facts and the emitted datasets).
+"""Stage `summary`: data/summary.json, the counts the docs and index.json quote.
+
+For now it writes every fact the stages recorded with ctx.fact (sorted by name) and the row count of every
+emitted dataset. verify.py compares these with the SPEC expectations.
 
 Emits: summary.json.
-Contract: scripts/README.md. STUB: does nothing yet.
 """
 
-# Override files this stage applies (data/overrides/<name>*.json). For each decision call
-# ctx.overrides.applied(name, key, changed) or ctx.overrides.missing(name, key, why).
 OVERRIDES = ()
 
 
-def validate_override(ctx, name, decision):
-    """Return an error string if the decision is malformed for this stage, else None. Called before run()."""
-    return None
-
-
 def run(ctx):
-    pass
+    ctx.emit_json('summary.json', {
+        'datasets': {n: len(ctx.data[n]) for n in sorted(ctx.data)},
+        'facts': {k: ctx.facts[k] for k in sorted(ctx.facts)},
+    })
