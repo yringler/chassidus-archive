@@ -70,7 +70,7 @@ The answers file is a JSON list with **exactly one answer per label in the batch
 #### How to choose the sid
 
 - **`hm_topic`, `hm_category` (candidates `topics` or `topics+works`).**
-  - Choose the candidate whose concept **is** the label's concept: the same idea in other words, another spelling, or the Hebrew/Yiddish/English equivalent. Examples: תפילה = תפלה = Prayer; אחדות ה' = אחדות השם; יראת שמים is not יראת השם unless the list treats them as one.
+  - Choose the candidate whose concept **is** the label's concept: the same idea in other words, another spelling, or the Hebrew/Yiddish/English equivalent. Examples: תפילה = תפלה = Prayer; אחדות ה' = אחדות השם; יראת שמים = יראת השם (the user decided they are one topic, `topic:yiras_shamayim`).
   - Choose a `work:` sid only when the label names that sefer.
   - Do not map a narrower label to a broader topic (שבירת הלוחות is not just "Torah") unless the list has nothing closer **and** the broader topic is plainly what the label is about. In that case use at most `medium`.
   - If the label is a real subject concept that no candidate fits, answer with its `current` sid (the `tag:` the rules gave it). It stays a free tag.
