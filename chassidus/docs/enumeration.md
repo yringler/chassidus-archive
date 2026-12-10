@@ -25,15 +25,20 @@ Algorithm:
 
 Cost: about 16k category fetches plus a few thousand page fetches, about 20k requests, about 3 hours at 2 requests per second.
 
+## Done: full crawl of 2026-12-09/10
+
+`scripts/fetch_catalog.py` runs both options (item scan C1, tree walk C2, page reconciliation C3, authors C4, audio HEAD C5) and `scripts/build_catalog.py` turns the captures into [`../data/`](../data/README.md). The rules, rates and counts are in [`raw/README.md`](../raw/README.md#full-catalog-captures-c0c5-workraw-read-by-scriptsbuild_catalogpy). It took about 34,000 item requests, 14,700 category requests, 400 page/author requests and 26,178 audio HEADs, at about 1.8 requests per second, with no rate limiting.
+
 ## Option B: scan item IDs
 
 Simpler, gives the richest per-item data (`topics`, fresh `author.totalClasses`), and catches items reachable only through curated categories.
 
 ```bash
-for id in $(seq 1 27000) $(seq 47000 49500); do
+for id in $(seq 1 27000) $(seq 44900 45400) $(seq 47000 49500); do
   curl -s --compressed -o items/$id.json -w "%{http_code}\n" "$J/items/$id"; sleep 0.5
 done
 # keep going past the current max until about 1000 consecutive 404s (new IDs are appended)
+# the 2026-12-09 crawl found items in 1-26,851, 44,954-45,309 and 47,186-49,217 only
 ```
 
 About 29.5k requests, of which about 12% are 404. Items carry only direct `categories[]`, not the full path, so combine with Option A when you need the hierarchy.

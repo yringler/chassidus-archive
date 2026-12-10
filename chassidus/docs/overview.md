@@ -27,7 +27,7 @@ The catalog is "baked": a backend job regenerates JSON files into R2 (it appears
 - **Stack:** Expo SDK 51 web export, one 4.2 MB JS bundle, no SSR, sitemap or robots.txt. See [stack-and-hosting.md](stack-and-hosting.md).
 - **Catalog API:** static JSON, unauthenticated. See [api/json-cdn.md](api/json-cdn.md).
 - **Audio:** progressive MP3, 64 kbps / 44.1 kHz / mono, public unsigned URLs `https://media.heichalapp.com/{filePath}{fileName}.mp3`. See [media/audio.md](media/audio.md).
-- **Size (estimated):** about 26,000 item records (about 25,000 real audio files), about 16,500 categories, 184 speakers, about 11,000 hours (about 300 GB). See [catalog/size-estimates.md](catalog/size-estimates.md).
+- **Size (exact, full crawl 2026-12-09/10):** 27,021 item records, 26,178 audio files (26,077 served by the CDN), 14,567 categories, 192 speakers, 933 topics, 12,849.5 hours, 341.6 GB. See [catalog/size-estimates.md](catalog/size-estimates.md); the data is in [../data/](../data/README.md).
 - **Search:** none server-side. See [search-auth-limits.md](search-auth-limits.md).
 - **Auth:** not needed to listen. Login is needed for "Listen Later" and for the in-app Download button (plus a download agreement). The MP3 files are public regardless.
 - **Bot protection:** Cloudflare, nothing triggered at a gentle rate.

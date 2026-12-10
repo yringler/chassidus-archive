@@ -1,0 +1,18 @@
+{
+ "dataset":"topics",
+ "key":"id",
+ "format":"jsonl",
+ "sorted_by":"id",
+ "shard_rows":200,
+ "rows":933,
+ "bytes":102416,
+ "fields":["id","title_en","title_he","title_yi","item_count"],
+ "built_by":"scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-000003-000236.jsonl","rows":200,"key_min":3,"key_max":236,"bytes":21818,"sha256":"28db469494e95e76011a8600d905468f2b91f92e1285c9ca852daeb783ff2a53"},
+  {"file":"ids-000237-000477.jsonl","rows":200,"key_min":237,"key_max":477,"bytes":22208,"sha256":"0d9cebc20be55db77cd41f113a319b4ebc968079ebc292d43a7e36e38c87c4b8"},
+  {"file":"ids-000478-000746.jsonl","rows":200,"key_min":478,"key_max":746,"bytes":21767,"sha256":"524d7c1fd4b9d7f85b5902ea1481812d3b933f097fbab2647f1bca345936d521"},
+  {"file":"ids-000748-000998.jsonl","rows":200,"key_min":748,"key_max":998,"bytes":22506,"sha256":"bfac37d51b7dbd542240b8c9227c31263450ff86e6d890a677a8cfcbb1cbf539"},
+  {"file":"ids-000999-001139.jsonl","rows":133,"key_min":999,"key_max":1139,"bytes":14117,"sha256":"e36181160c553566cda73b5747a4c082aea75f749910ad7c7edfce4402f92f06"}
+ ]
+}

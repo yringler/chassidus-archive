@@ -1,0 +1,65 @@
+{
+ "cache_version_start":"2026-12-09T10:15:02.972Z",
+ "cache_version_end":"2026-12-09T10:15:02.972Z",
+ "captured_at":{
+  "cache-version":"2026-12-09T16:43:05Z",
+  "cache-version@end":"2026-12-09T23:32:15Z",
+  "config/en":"2026-12-09T16:43:06Z",
+  "config/he":"2026-12-09T16:43:07Z",
+  "config/yi":"2026-12-09T16:43:09Z",
+  "holiday-categories/en":"2026-12-09T16:43:07Z",
+  "holiday-categories/he":"2026-12-09T16:43:09Z",
+  "holiday-categories/yi":"2026-12-09T16:43:10Z",
+  "home-content/en":"2026-12-09T16:43:06Z",
+  "home-content/he":"2026-12-09T16:43:08Z",
+  "home-content/yi":"2026-12-09T16:43:10Z",
+  "weekly-categories/en":"2026-12-09T16:43:07Z",
+  "weekly-categories/he":"2026-12-09T16:43:08Z",
+  "weekly-categories/yi":"2026-12-09T16:43:10Z"
+ },
+ "status":{
+  "cache-version":200,
+  "cache-version@end":200,
+  "config/en":200,
+  "config/he":404,
+  "config/yi":200,
+  "holiday-categories/en":200,
+  "holiday-categories/he":404,
+  "holiday-categories/yi":200,
+  "home-content/en":200,
+  "home-content/he":200,
+  "home-content/yi":200,
+  "weekly-categories/en":200,
+  "weekly-categories/he":404,
+  "weekly-categories/yi":200
+ },
+ "available_libraries":{
+  "en":1,
+  "yi":96,
+  "he":378
+ },
+ "weekly_category_id_en":10,
+ "holiday_category_id_en":51028,
+ "daily_studies_en":[
+  {"name":"Tanya","entity":"item","id":15825},
+  {"name":"Geula & Moshiach","entity":"item","id":5594},
+  {"name":"Rambam","entity":"category","id":56322}
+ ],
+ "suggestions_en":[56076,56077,56079,56071],
+ "weekly_categories_en":[36],
+ "holiday_categories_en":[51037],
+ "daily_studies_he":[],
+ "suggestions_he":[379,380],
+ "weekly_category_id_yi":102,
+ "holiday_category_id_yi":103,
+ "daily_studies_yi":[
+  {"name":"תניא יומי","entity":"item","id":13824},
+  {"name":"שיחה יומי","entity":"item","id":48529},
+  {"name":"היום יום","entity":"item","id":14520},
+  {"name":"גאולה ומשיח","entity":"item","id":5572},
+  {"name":"רמב”ם יומי","entity":"category","id":56083}
+ ],
+ "suggestions_yi":[29153,56341,29149,29152,29151,29150],
+ "weekly_categories_yi":[132],
+ "holiday_categories_yi":[47689]
+}

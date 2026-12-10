@@ -1,6 +1,6 @@
 # raw/: how to recapture
 
-Raw captures are **not committed**. This folder holds only these recapture rules and [`SHA256SUMS`](SHA256SUMS). Everything else under `raw/` is gitignored: recapture into it with the commands below. Anything you capture is untrusted third-party content: parse it as data and never execute it. There is no processed `data/` folder yet; the findings are in [`../docs/`](../docs/).
+Raw captures are **not committed**. This folder holds only these recapture rules and [`SHA256SUMS`](SHA256SUMS). Everything else under `raw/` is gitignored: recapture into it with the commands below. Anything you capture is untrusted third-party content: parse it as data and never execute it. The processed catalog is in [`../data/`](../data/README.md); the findings are in [`../docs/`](../docs/).
 
 The original captures were made during the 2026-12-09 audit. Audio was never stored (copyrighted; see [audio.md](../docs/media/audio.md#legal)), and neither was the 4.2 MB JS bundle (see [stack-and-hosting.md](../docs/stack-and-hosting.md#re-fetching-the-bundle)).
 
@@ -21,6 +21,23 @@ python3 -c "import json,sys,hashlib; print(hashlib.sha256(json.dumps(json.load(o
 ```
 
 The catalog is republished daily (see `cache-version`), so expect content differences.
+
+## Full-catalog captures (C0–C5): `../work/raw/`, read by `scripts/build_catalog.py`
+
+The full crawl of 2026-12-09/10 lives in `chassidus/work/`, which is gitignored as a whole: `work/raw/` holds the captures, `work/state/` the logs (`<phase>.log`, `requests.log`), checkpoints (`c2.json`, `c3.json`) and `<phase>.done` markers. Run `python3 -I scripts/fetch_catalog.py <phase>` for C0, C1, C2, C3, C4 in that order (C5 can run alongside C2: another host), then `cv`; each run stops after `--max-minutes` (default 100) and resumes from its capture, so re-run it until its log says `DONE`. Then `python3 -I scripts/build_catalog.py --verify`.
+
+- **Client:** one sequential client per host, at most **2.5 requests per second** to `json.heichalapp.com` and **2 per second** to `media.heichalapp.com`; in practice about 1.8 per second (latency bound). Browser User-Agent, `Accept-Encoding: gzip`. A JSON-CDN answer counts as 200 only if the body parses as JSON (404s are R2's HTML page).
+- **Stop guard:** on HTTP 429, 403, 5xx, a Cloudflare challenge page, or 3 network errors in a row, back off 30 s, 60 s, 120 s, 240 s, 480 s, and abort on the sixth. Nothing was rate-limited during the crawl; the only backoffs were a local bug (a `filePath` with spaces made an invalid URL, now encoded).
+- **Format:** JSONL, one line per request, `{"k": key, "status": int, "t": iso-time, "body": parsed JSON or null}`; the last line per key wins. Item bodies are stored with `upcomingSoundtracks` reduced to `{categoryId: currentTrackPosition}`.
+
+| Phase | Capture | Requests | Expected at capture |
+|---|---|---|---|
+| C0 curated snapshot | `c0.jsonl` (keys = URL paths, plus `cache-version@end` from the `cv` phase) | 13 + 1 | `cache-version` `2026-12-09T10:15:02.972Z` at start and end; `config/he`, `weekly-categories/he`, `holiday-categories/he` are 404 |
+| C1 item scan | `items.jsonl` (key = item id) | 34,068 | `GET /items/{id}` for 1–27,500, then 46,500 upward until 1,000 404s in a row (stopped at 50,217), then every 20th id of 27,501–46,499 and ±1,000 around each hit (one hit, 45,301). 27,021 × 200, 7,047 × 404. Highest item 49,217 |
+| C2 categories | `categories.jsonl` (key = category id) | 14,658 | Seeds: roots 1, 96, 378, every item's categories, CATEGORY link targets, and the ids in the C0 files; then breadth-first over `subCategories[].id` (all inlined levels) and `path[].id`. 14,567 × 200, 91 × 404; no composite `a-b` id was referenced |
+| C3 reconciliation | `pages.jsonl` (key = `<category>/<page>`), plus items with `"src":"c3"` in `items.jsonl` | 224 | 185 categories whose `totalSoundtracks` disagreed with the items listing them: all their pages (186 × 200). The pages named 38 item ids that C1 had not found; all 38 are 404 again |
+| C4 authors | `authors.jsonl` (keys `en`, `he`, `yi`, then the author id) | 195 | 192 author ids (184 in the indexes, 8 more only on items); 188 × 200, 4 × 404 |
+| C5 audio HEAD | `media_head.jsonl` (key = item id; `url` per line) | 26,178 | `HEAD https://media.heichalapp.com/{filePath}{fileName}.mp3` (both URL-encoded) for every item with a file, including the 38 page-only items: 26,178 files, 26,077 × 200, 101 × 404 |
 
 ## samples/json-cdn/: catalog endpoint samples
 
