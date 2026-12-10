@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const fs=require('fs');
+fs.mkdirSync(__dirname+'/../raw/ajax',{recursive:true});  // gitignored working dir
 (async()=>{
   const b=await chromium.launch();
   const ctx=await b.newContext({userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'});

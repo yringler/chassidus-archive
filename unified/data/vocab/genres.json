@@ -1,0 +1,32 @@
+{
+ "about":"Hand-editable input of the subjects stage (scripts/subjects.py). Labels are compared after norm.norm; every alias is a label that means this concept. Seeded from the analyst tables, otzer terms and HM titles. genres: sid genre:<id>; labels are category labels that set the genre. structural: labels with no subject of their own (branch names); one that is also a genre label still sets the genre. oz_subject: the 9 otzer oz_subject terms by hand (subjects.md 2); [] means decided by the litwork or orientation only. topic_parents: labels whose children are concept topics.",
+ "genres":[
+  {"id":"maamar","he":"מאמר","en":"Maamar","labels":["קול רבינו: מאמר","מאמרים"]},
+  {"id":"sicha","he":"שיחה","en":"Sicha","labels":["קול רבינו: שיחה","לקט שיחות"]},
+  {"id":"farbrengen","he":"התוועדות","en":"Farbrengen","labels":["התוועדות חסידים","התוועדויות","התוועדות רבינו","לקט חזרות מהתוועדות רבינו","חזרות מהתוועדות רבינו"]},
+  {"id":"niggun","he":"ניגון","en":"Niggun","labels":["ניגונים","niggunim","heichal negina english","heichal negina","היכל נגינה","ניח\"ח","nichoach"]},
+  {"id":"story","he":"סיפור","en":"Story","labels":["סיפורים","stories","stories & history","סיפורי צדיקים"]},
+  {"id":"yechidus","he":"יחידות","en":"Yechidus","labels":["יחידויות","יחידות כללית"]},
+  {"id":"daily","he":"שיעור יומי","en":"Daily study","labels":["שיחה יומי","רמב”ם יומי","daily rambam"]},
+  {"id":"ideas","he":"רעיונות","en":"Ideas","labels":["רעיונות"]},
+  {"id":"drasha","he":"דרשה","en":"Lecture","labels":["דרשות והרצאות"]},
+  {"id":"rebbe_voice","he":"קול רבינו","en":"The Rebbe's voice","labels":["קול רבינו"]}
+ ],
+ "structural":[
+  "ספרים","קול רבינו","קול רבינו: שיחה","קול רבינו: מאמר","רעיונות","התוועדויות","לפי שנים","לפי חדשים","חלקים","פרשיות","ענינא דיומא","נושאים","שיעורים מיוחדים","התוועדות רבינו","התוועדות חסידים","לקט שיחות","יחידויות","מאמרים","סיפורים","ניגונים",
+  "הקדמה","סיכום","Overview","Seforim","Topics","Parshios","Niggunim","Stories","English Library","אידיש","לשון קודש","Intro to Holidays","Trending","Parsha","שיחה יומי","רמב”ם יומי","Daily Rambam","Yomim Tovim and Special Days","Stories & History","General Topics",
+  "הלכה","נגלה","Introduction","פרשת השבוע","Heichal Negina - English","היכל נגינה","Heichal Negina","ניח\"ח","Nichoach","יחידות כללית","לקט חזרות מהתוועדות רבינו","חזרות מהתוועדות רבינו","סיפורי צדיקים","פרשיות השבוע","מועדים וזמנים"
+ ],
+ "oz_subject":[
+  {"label":"מאמרים","sids":["genre:maamar"]},
+  {"label":"שיחות","sids":["genre:sicha"]},
+  {"label":"תניא","sids":["work:tanya"]},
+  {"label":"תורה אור ולקוטי תורה","sids":[]},
+  {"label":"דרך מצותיך","sids":["work:derech_mitzvosecha"]},
+  {"label":"קונטרסים","sids":["genre:maamar","work:kuntresim"]},
+  {"label":"פרשה ומועדים","sids":[]},
+  {"label":"נושאים בחסידות","sids":[]},
+  {"label":"דרשות והרצאות","sids":["genre:drasha"]}
+ ],
+ "topic_parents":["נושאים","General Topics","Topics","סוגיות בחסידות במשנת רבינו"]
+}

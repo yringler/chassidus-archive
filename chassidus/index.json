@@ -46,7 +46,7 @@
       "section_icon": "https://images.heichalapp.com/categories/{sectionId}.png",
       "player_deep_link": "https://chassidus-content.com/{lang}/player/{itemId}"
     },
-    "file_path_rule": "filePath = '{first 2 digits of itemId}/{itemId}/'; fileName must come from the item JSON",
+    "file_path_rule": "filePath is usually '{first 2 digits of itemId, zero-padded}/{itemId}/' (25,002 of 26,178); 1,176 exceptions, so always take filePath and fileName from the item JSON",
     "audio_format": {
       "codec": "MP3 MPEG-1 Layer III",
       "bitrate_kbps": 64,
@@ -58,28 +58,42 @@
     "item_id_ranges_observed": [
       [
         1,
-        26880
+        26851
       ],
       [
-        47100,
-        49220
+        44954,
+        45309
+      ],
+      [
+        47186,
+        49217
       ]
     ],
-    "estimates": {
-      "item_records": 26000,
-      "audio_files": 25000,
-      "categories": 16500,
-      "speakers": 184,
-      "audio_hours": 11000,
-      "storage_gb": 300
-    },
     "auth_required_for_catalog": false,
     "server_side_search": false,
     "rss_feeds": false,
     "video": false,
     "content_refresh": "cache-version timestamp changes about daily around 10:00 UTC",
     "polite_rate_limit_rps": 2,
-    "usage_terms": "Download agreement: owned by Heichel Menachem, private use only, no republishing or marketing."
+    "usage_terms": "Download agreement: owned by Heichel Menachem, private use only, no republishing or marketing.",
+    "counts": {
+      "as_of_cache_version": "2026-12-09T10:15:02.972Z",
+      "item_records": 27021,
+      "items_page_only": 38,
+      "items_with_file": 26178,
+      "audio_files_served": 26077,
+      "audio_files_404": 101,
+      "audio_bytes": 341612836169,
+      "audio_hours": 12849.5,
+      "categories": 14567,
+      "categories_404_referenced": 91,
+      "speakers": 192,
+      "topics": 933,
+      "link_items": {
+        "SOUNDTRACK": 697,
+        "CATEGORY": 233
+      }
+    }
   },
   "files": [
     {
@@ -180,7 +194,7 @@
     },
     {
       "path": "docs/catalog/size-estimates.md",
-      "about": "Catalog size estimates and method",
+      "about": "Exact catalog counts from the full crawl, the site's inconsistencies, and the earlier estimates",
       "keywords": [
         "size",
         "count",
@@ -255,32 +269,83 @@
       ]
     },
     {
-      "path": "raw/README.md",
-      "about": "Index of raw data files"
-    },
-    {
-      "path": "raw/samples/json-cdn/",
-      "about": "Real JSON responses; path mirrors https://json.heichalapp.com/<path>"
-    },
-    {
-      "path": "raw/probes/item-id-random-sample.json",
-      "about": "150 random item-ID probes used for size estimates"
-    },
-    {
-      "path": "raw/network-log/network-log.json",
-      "about": "Playwright network capture of a browsing session (458 entries)"
-    },
-    {
-      "path": "raw/screenshots/",
-      "about": "Page screenshots plus extracted text"
-    },
-    {
-      "path": "raw/site/chassidus-content.com-index.html",
-      "about": "SPA shell HTML"
+      "path": "raw/SHA256SUMS",
+      "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-09 captures, for comparing a recapture"
     },
     {
       "path": "scripts/audit/README.md",
       "about": "Audit scripts (Playwright capture, ID sampling, search check)"
+    },
+    {
+      "path": "data/README.md",
+      "about": "Column definitions and layout of the full-catalog datasets",
+      "keywords": [
+        "columns",
+        "schema",
+        "dataset",
+        "jsonl",
+        "shards"
+      ]
+    },
+    {
+      "path": "data/catalog/items/",
+      "manifest": "data/catalog/items/manifest.json",
+      "format": "jsonl",
+      "rows": 27059,
+      "key": "id",
+      "about": "one row per item: title, author, duration, file path/name, audio URL, categories (+positions), topics, link, flags"
+    },
+    {
+      "path": "data/catalog/categories/",
+      "manifest": "data/catalog/categories/manifest.json",
+      "format": "jsonl",
+      "rows": 14567,
+      "key": "id",
+      "about": "one row per category: parent, root, language, depth, path, counts, items found, reachability"
+    },
+    {
+      "path": "data/catalog/authors/",
+      "manifest": "data/catalog/authors/manifest.json",
+      "format": "jsonl",
+      "rows": 192,
+      "key": "id",
+      "about": "one row per speaker: names en/he/yi, class counts, items found"
+    },
+    {
+      "path": "data/catalog/topics/",
+      "manifest": "data/catalog/topics/manifest.json",
+      "format": "jsonl",
+      "rows": 933,
+      "key": "id",
+      "about": "one row per topic: titles en/he/yi, item count"
+    },
+    {
+      "path": "data/hosting/media_head/",
+      "manifest": "data/hosting/media_head/manifest.json",
+      "format": "jsonl",
+      "rows": 26178,
+      "key": "id",
+      "about": "HEAD of every audio file: status, content_length, etag, md5, last_modified"
+    },
+    {
+      "path": "data/site/curated.json",
+      "about": "C0 snapshot: cache-version, libraries, weekly/holiday ids, daily studies, suggestions"
+    },
+    {
+      "path": "data/site/summary.json",
+      "about": "totals recomputed by every build"
+    },
+    {
+      "path": "scripts/fetch_catalog.py",
+      "about": "full crawl C0-C5 (items, categories, pages, authors, audio HEAD), resumable, rate-capped"
+    },
+    {
+      "path": "scripts/build_catalog.py",
+      "about": "builds data/ from work/raw captures; --verify runs all cross-checks"
+    },
+    {
+      "path": "raw/README.md",
+      "about": "How to recapture each former raw capture and the full crawl C0-C5 (URLs, rates, expected counts, quirks). Captures are not committed"
     }
   ]
 }

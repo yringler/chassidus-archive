@@ -5,6 +5,7 @@ UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Ge
 base=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')+'/'
 F=json.load(open(base+'data/taxonomy/terms.json'))
 taxes=sys.argv[1].split(',')
+os.makedirs(base+'raw/tax',exist_ok=True)  # gitignored scratch for the fetched pages
 out={}
 if os.path.exists(base+'data/taxonomy/term_counts.json'): out=json.load(open(base+'data/taxonomy/term_counts.json'))
 for tax in taxes:
@@ -27,7 +28,7 @@ for tax in taxes:
                'topic':[list(x.values())[0] for x in (v.get('oz_topic') or {}).values()],
                'courtesy':v.get('courtesy')} for k,v in o['data'].items()}
         out[key]=rec
-        json.dump(out,open(base+'data/taxonomy/term_counts.json','w'),ensure_ascii=False)
+        json.dump(out,open(base+'data/taxonomy/term_counts.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
         os.remove(fn)
         print(key,t['name'],rec['results_count'],flush=True)
         time.sleep(2)

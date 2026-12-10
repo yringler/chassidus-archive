@@ -1,0 +1,15 @@
+{
+ "about":"Hand-editable input of the subjects stage (scripts/subjects.py). Labels are compared after norm.norm; every alias is a label that means this concept. Seeded from the analyst tables, otzer terms and HM titles. The author of a text (sid rebbe:<id>). years: [first, last] Hebrew year whose maamarim are credited to this rebbe when the path names no rebbe (rebbe_of_year).",
+ "rebbes":[
+  {"id":"baal_shem_tov","he":"הבעל שם טוב","en":"Baal Shem Tov","aliases":["בעש\"ט","הבעש\"ט","baal shem tov"],"years":null},
+  {"id":"maggid","he":"הרב המגיד","en":"The Maggid of Mezritch","aliases":["המגיד ממעזריטש","the maggid"],"years":null},
+  {"id":"berditchever","he":"ר' לוי יצחק מבארדיטשוב","en":"Reb Levi Yitzchak of Berditchev","aliases":[],"years":null},
+  {"id":"admur_hazaken","he":"אדמו\"ר הזקן","en":"The Alter Rebbe","aliases":["ספרי אדמו\"ר הזקן","אדה\"ז","alter rebbe"],"years":[5505,5573]},
+  {"id":"admur_haemtzai","he":"אדמו\"ר האמצעי","en":"The Mitteler Rebbe","aliases":["ספרי אדמו\"ר האמצעי","mitteler rebbe"],"years":[5574,5588]},
+  {"id":"tzemach_tzedek","he":"אדמו\"ר הצמח צדק","en":"The Tzemach Tzedek","aliases":["אדמו\"ר צמח צדק","צמח צדק","ספרי אדמו\"ר הצמח צדק","tzemach tzedek"],"years":[5589,5625]},
+  {"id":"maharash","he":"אדמו\"ר מהר\"ש","en":"The Rebbe Maharash","aliases":["אדמו\"ר מוהר\"ש","ספרי אדמו\"ר מהר\"ש","rebbe maharash"],"years":[5626,5642]},
+  {"id":"rashab","he":"אדמו\"ר מהרש\"ב","en":"The Rebbe Rashab","aliases":["אדמו\"ר הרש\"ב","ספרי אדמו\"ר מהרש\"ב","rebbe rashab"],"years":[5643,5679]},
+  {"id":"rayatz","he":"אדמו\"ר מהריי\"ץ","en":"The Rebbe Rayatz","aliases":["אדמו\"ר הריי\"צ","אדמו\"ר מהריי\"צ","ספרי אדמו\"ר מהריי\"ץ","rebbe rayatz","frierdiker rebbe"],"years":[5680,5710]},
+  {"id":"rebbe","he":"אדמו\"ר זי\"ע","en":"The Rebbe","aliases":["ספרי אדמו\"ר זי\"ע","the rebbe","הרבי"],"years":[5711,5754]}
+ ]
+}

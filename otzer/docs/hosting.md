@@ -1,6 +1,6 @@
 # Hosting and tech stack
 
-This was checked on 2026-12-09. Raw evidence is in `raw/http-headers/`, `raw/certs/` and `raw/site/wpjson.json`.
+This was checked on 2026-12-09. The raw evidence (response headers, certificate-transparency lookups, the `/wp-json/` route index) is not committed; [raw/README.md](../raw/README.md) gives the exact requests to recapture it and what they returned.
 
 ## Web server [V]
 - **DNS:**
@@ -15,10 +15,10 @@ This was checked on 2026-12-09. Raw evidence is in `raw/http-headers/`, `raw/cer
   - LiteSpeed Cache headers
 - **No CDN or Cloudflare** sits in front of the site.
 - **Domain:** registered 2013-03-03, expires 2027-03-03, registrar Bluehost.
-- **TLS:** Let's Encrypt, covering the apex and `www`. This comes from certificate-transparency logs in `raw/certs/`; the live certificate couldn't be inspected through the sandbox proxy.
+- **TLS:** Let's Encrypt, covering the apex and `www`. This comes from certificate-transparency logs (certspotter: one issuance, Let's Encrypt YR2, 2026-10-18 to 2027-01-16; see [raw/README.md](../raw/README.md)); the live certificate couldn't be inspected through the sandbox proxy.
 
 ## Application [V]
-- **WordPress 5.9.21** with a custom right-to-left Hebrew theme, `otzar`. Its JavaScript is in `raw/site/theme.js`.
+- **WordPress 5.9.21** with a custom right-to-left Hebrew theme, `otzar`. Its JavaScript is `/wp-content/themes/otzar/js/theme.js`.
 - **Player:** jPlayer plus its playlist add-on, driven by jQuery.
 - **Plugins:**
   - Yoast SEO 18.3
@@ -31,7 +31,7 @@ This was checked on 2026-12-09. Raw evidence is in `raw/http-headers/`, `raw/cer
 - **Tracking:**
   - Google Analytics: UA-47464110-1 and G-KQKHMSV2SM
   - a getsitecontrol widget
-- **Bot gate:** `POST /wp-admin/admin-ajax.php` returns a "Checking your browser…" page that sets a cookie with JavaScript. A sample is in `raw/ajax/bot_gate_page.html`. GET pages and `/wp-json/` are **not** gated.
+- **Bot gate:** `POST /wp-admin/admin-ajax.php` returns a "Checking your browser…" page that sets a cookie with JavaScript. A plain POST gets a 745-byte page; [raw/README.md](../raw/README.md) shows how to reproduce it. GET pages and `/wp-json/` are **not** gated.
 
 ## Media storage
 - **Audio (8,970 files) [V]:**

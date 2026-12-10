@@ -1,0 +1,45 @@
+# unified — one view of otzer and chassidus.com (Heichal Menachem)
+
+This project joins the two archive catalogs in this repo, [otzer/](../otzer/README.md) (otzerhachassidus.com) and [chassidus/](../chassidus/README.md) (chassidus.com, "HM"), into one view: unified speakers, subjects, series and recordings; cross-site and within-site duplicate matches; misattribution flags; a review queue with hand-editable overrides; and a ranked list of recordings where a transcript would most improve the taxonomy. It reads only the committed `data/` of those two projects. Nothing is fetched and no model is called.
+
+**Start here.** Look up your question in this table and open the file it points to. `index.json` is the same map in machine-readable form.
+
+| If you need… | Open |
+|---|---|
+| The headline numbers and what the view covers | [docs/overview.md](docs/overview.md) |
+| What was found (Yoel Kahn Tanya series, the 3 s offset, duplication, ID3 credits) | [docs/findings.md](docs/findings.md) |
+| The rules, thresholds, measured counts, fixes after the independent check and sample results | [docs/method.md](docs/method.md) |
+| How to decide a review row and which override file to edit | [docs/review-guide.md](docs/review-guide.md) |
+| Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
+| The one-time LLM label mapping: scope, prompt, gate | [docs/llm-label-mapping.md](docs/llm-label-mapping.md) |
+| **One row per recording** across both sites, with speaker, facets, series, cluster and match tier | `data/recordings/` |
+| Unified speakers (otzer terms and HM authors merged) | `data/speakers/` |
+| Subject concepts and how each source label maps to them | `data/subjects/`, `data/subject_sources/` |
+| Series, and which otzer series is which HM series | `data/series/`, `data/series_links/` |
+| Cross-site file matches and class alignments | `data/matches/`, `data/class_matches/` |
+| Duplicate clusters, within and across the sites | `data/clusters/` |
+| Misattribution and consistency flags | `data/flags/` |
+| The review queue | `data/review/` |
+| Transcript priority, one row per recording with a reason | `data/transcript_priority/` |
+| Hand-made decisions that override the rules | `data/overrides/` |
+| Column definitions, id rules, override format, recipes | [data/README.md](data/README.md) |
+| Which inputs the build reads, and their recorded hashes | [raw/README.md](raw/README.md), `raw/SHA256SUMS` |
+| The scripts, the stage list and the stage contract | [scripts/README.md](scripts/README.md) |
+| Rebuild everything | `python3 -I scripts/build.py` |
+| Check everything | `python3 -I scripts/verify.py` |
+
+## Quick facts
+From `data/summary.json`; see [docs/overview.md](docs/overview.md) and [docs/findings.md](docs/findings.md).
+
+- **[V]** 35,149 recordings: 8,971 otzer files (6,025 h) and 26,178 HM items (12,850 h).
+- **[V]** 2,080 otzer files (23.2%) are the same recording as an HM item (tier A) and 640 more probably are (tier B). HM's copy is about 3 s longer; no file is byte-identical.
+- **[V]** otzer's Yoel Kahn Tanya classes are HM's "Series #1" phone classes, one category per part of Tanya (717, 690, 664, 651).
+- **[V]** 208 unified speakers: 42 otzer presenters merged with HM authors, 1 ambiguous, 15 otzer-only, 150 HM-only.
+- **[V]** 5,261 subject concepts; 16,018 source labels, 15,033 mapped by rule and 656 by the one-time LLM mapping.
+- **[V]** 900 open review rows, 104 flags, and 9,806 recordings ranked for transcription.
+
+## Conventions
+- **[V]** marks a fact verified on the data, **[E]** an estimate or judgement, **[G]** a guess that still needs checking.
+- Hebrew text is UTF-8. JSONL shards carry no BOM.
+- Paths are relative to `unified/` unless they start with `../`.
+- "HM" is chassidus.com (Heichal Menachem); "otzer" is otzerhachassidus.com.

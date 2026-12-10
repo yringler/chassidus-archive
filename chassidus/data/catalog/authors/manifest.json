@@ -1,0 +1,14 @@
+{
+ "dataset":"authors",
+ "key":"id",
+ "format":"jsonl",
+ "sorted_by":"id",
+ "shard_rows":200,
+ "rows":192,
+ "bytes":49951,
+ "fields":["id","name_en","name_he","name_yi","total_classes","items_count_en","items_count_he","items_count_yi","in_index","detail_status","items_found"],
+ "built_by":"scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-000008-000219.jsonl","rows":192,"key_min":8,"key_max":219,"bytes":49951,"sha256":"930325af362ed417ccbe845c54c28ff9a6e9195d479e79c3bbe2dcf28e99a906"}
+ ]
+}

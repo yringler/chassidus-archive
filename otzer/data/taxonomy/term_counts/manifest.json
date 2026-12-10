@@ -1,0 +1,16 @@
+{
+ "dataset":"term_counts",
+ "key":"id",
+ "format":"jsonl",
+ "sorted_by":"id",
+ "shard_rows":200,
+ "rows":579,
+ "bytes":55308,
+ "fields":["id","tax","name","results_count","catalog_count"],
+ "built_by":"scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-000005-000419.jsonl","rows":200,"key_min":5,"key_max":419,"bytes":18470,"sha256":"292c70551af20fd6c100215f92c04f21bdc066d1ffe4ce9625ab66d955ce821e"},
+  {"file":"ids-000420-000685.jsonl","rows":200,"key_min":420,"key_max":685,"bytes":20136,"sha256":"0ccb820ff44e5f71ce729cf154e5e961f4bc377fb77c5f970b8d8de3c6220fc2"},
+  {"file":"ids-000686-001006.jsonl","rows":179,"key_min":686,"key_max":1006,"bytes":16702,"sha256":"dcd0a18f2ad2ee1fe66740eba36d2625e567fe1aafcb15f3a9cdaafa56ebcdf6"}
+ ]
+}

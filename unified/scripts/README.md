@@ -1,0 +1,140 @@
+# scripts/
+
+Python 3 standard library only. Run every script with `python3 -I` (isolated mode); each one puts its own folder on `sys.path`, and paths resolve relative to `unified/`, so they run from anywhere. Nothing here fetches from the network or calls a model.
+
+| Script | Does | Reads → Writes |
+|---|---|---|
+| `build.py` | Checks the inputs against `raw/SHA256SUMS`, loads and checks `data/overrides/`, runs the fixed stage list, then writes every dataset the stages emitted. `--only <stage>` runs the stages up to that one in memory and writes only what it emitted; `--accept-inputs` rewrites `raw/SHA256SUMS`; `--no-write` is a dry run; `--list` prints the stages. Deterministic: a rerun gives identical bytes | `../otzer/data`, `../chassidus/data`, `data/overrides/`, `data/vocab/`, `data/mappings/` → `data/` |
+| `inputs.py` | Lazy, cached loaders for every input (`Inputs().hm_items` etc.), with each shard checked against its manifest's sha256; `fingerprint()` for `SHA256SUMS`. Run alone, prints row counts and the fingerprint | `../otzer/data`, `../chassidus/data` |
+| `ids.py` | The SPEC §2 id rules (`rid_otzer`, `uid_hm`, `speaker_id`, `ser_id_otzer`, `cluster_id`, `src_key_hm_topic`, `hash_key`, `canon`, `HashKeys`), every range asserted. Run alone: self-tests | — |
+| `norm.py` | Shared Hebrew normalization: niqqud, geresh/gershayim variants, label key `norm`, title words and Jaccard, speaker-name titles/tokens/consonant skeleton/first-name variants, gematria, years. Run alone: self-tests | — |
+| `shards.py` | Byte copy of `../otzer/scripts/shards.py`: `write_shards`, `read_shards`, `write_small_json`, `python3 -I scripts/shards.py verify <dir>…` | — |
+| `speakers.py` … `summary.py` | The stages, one module each (below) | via `ctx` |
+| `label_queue.py` | *(Subjects agent)* `export` writes `work/labels/batch-NNN.json`; `import` validates the answers and writes `data/mappings/label_map/`. Not a build stage | `work/labels/` → `data/mappings/label_map/` |
+| `verify.py` | The SPEC §8 invariants; `--twice` also builds twice and compares bytes. Exit 1 on failure | `data/`, inputs |
+| `sample.py <dataset> <tier> <n> <seed> [--where col=value] [--cols a,b]` | A reproducible sample for hand-checking (SPEC §8 sample table) | `data/<dataset>/` → stdout |
+
+`norm.py`, `ids.py`, `inputs.py` and `build.py` are frozen after the scaffold commit: a change goes through Core.
+
+## The stages
+
+`build.py` runs these in this order; stage `x` is the module `scripts/x.py`. The list is fixed in `build.py` and nobody edits it.
+
+| # | Stage | Owner | Emits | Applies overrides |
+|---|---|---|---|---|
+| 1 | `speakers` | Core | `speakers/` | `speakers`, `attributions` |
+| 2 | `subjects` | Subjects | `subjects/`, `subject_sources/`, `otzer_term_tree.json` | `subjects` |
+| 3 | `clusters` | Core | `clusters/` (within-site kinds) | `clusters` |
+| 4 | `matches` | Core | `matches/` (before alignment) | — |
+| 5 | `class_matches` | Core | `class_matches/`; re-emits `matches/` (seq tiers, overrides) and `clusters/` (adds `cross_site`) | `matches` |
+| 6 | `series` | Core | `series/`, `series_links/` | — |
+| 7 | `recordings` | Core | `recordings/` | `language` |
+| 8 | `flags` | Core | `flags/` | — |
+| 9 | `review` | Core | `review/` (includes `stale_override` rows) | — |
+| 10 | `transcripts` | Core | `transcript_priority/` | — |
+| 11 | `summary` | Core | `summary.json` | — |
+
+The "Emits" and "Applies overrides" columns are the plan; the truth is each module's code and its `OVERRIDES` tuple (`build.py --list` prints the claims). A stage's owner may move an override claim between their own stages; two stages may not claim the same file.
+
+## Stage contract
+
+A stage module exposes:
+
+```python
+OVERRIDES = ('speakers', 'attributions')   # override kinds this stage applies; () if none
+
+def validate_override(ctx, name, decision):  # optional; called for each claimed decision before run()
+    return None                              # or an error string, which fails the build
+
+def run(ctx):                                # required; returns nothing
+    ...
+```
+
+`run(ctx)` reads inputs and earlier outputs from `ctx`, computes in memory, and registers its outputs with `ctx.emit` / `ctx.emit_json`. It never writes files under `data/` itself: `build.py` writes after the run (all outputs after a full build; with `--only x`, only what `x` emitted). It must be deterministic: sort everything, no clocks, no unseeded randomness, no network.
+
+### ctx
+
+| Member | What |
+|---|---|
+| `ctx.inputs` | `inputs.Inputs`: `oz_media`, `oz_shiurim`, `oz_hidden_media`, `oz_term_counts`, `oz_media_id3`, `oz_terms`, `hm_items`, `hm_categories`, `hm_authors`, `hm_topics`, `hm_media_head`, `hm_curated` (lists of dicts in key order, or parsed JSON). `ctx.inputs.by_key('hm_items')` gives `{id: row}`; `present('oz_media_id3')`. Read-only: copy before changing a row |
+| `ctx.emit(name, rows, key, shard_rows=200)` | Register dataset `data/<name>/`. Checked at once: non-empty, `key` is the first column, every row has the same columns in the same order (use `None` for missing), int keys strictly ascending. The shard caps are checked when it is written. Names under `overrides/`, `vocab/`, `mappings/` are refused |
+| `ctx.emit_json(name, obj)` | Register small file `data/<name>` (e.g. `otzer_term_tree.json`, `summary.json`); checked against 40 KB and 2,000-character lines at once |
+| `ctx.rows(name)`, `ctx.index(name)`, `ctx.has(name)` | Rows of a dataset an earlier stage emitted in this build; `{key: row}` of it; whether it exists. Reading a dataset nobody emitted yet is an error |
+| `ctx.data`, `ctx.small` | The emitted datasets and small files so far, by name |
+| `ctx.read_dataset(name, default=None)`, `ctx.read_json(name, default=None)` | Read a committed dataset or small file under `data/` from disk (for the hand-edited inputs: `vocab/works.json`, `mappings/label_map`) |
+| `ctx.state` | Free-form dict for in-memory hand-off between stages, never written. Key it `'<stage>.<thing>'` (e.g. `ctx.state['speakers.of_class']`), and say in your module docstring what you put there |
+| `ctx.fact(key, value)`, `ctx.facts` | Measured counts for `summary.json` and `index.json` facts |
+| `ctx.overrides` | See below |
+| `ctx.path(*parts)`, `ctx.data_path(name)` | Absolute path under `unified/`, and of `data/<name>` |
+| `ctx.log(msg)` | Print a line prefixed with the stage name |
+| `ctx.stage` | The running stage's name |
+
+Re-emitting: a later stage may emit a dataset an earlier stage emitted (e.g. `class_matches` amends `matches`); the last version is the one written, and the build prints a note. With `--only matches` you get `matches/` as it stands after `matches`, so commit only after a full build.
+
+Ids come from `ids.py`, never hand-rolled: `ids.rid_otzer(media_id)`, `ids.HashKeys('flags').canon_key('hm_filename_names_other_speaker', [rid])`, and so on. Text comparison goes through `norm.py`.
+
+### ctx.overrides
+
+| Member | What |
+|---|---|
+| `decisions(name)` | The decisions of one kind, in file order: dicts with exactly `key`, `decision`, `by`, `note`. Already checked for shape and unique keys |
+| `by_key(name)`, `where(name, key)`, `file_of(name)` | `{key: decision}`; `'overrides/speakers.json#3'`; `'data/overrides/speakers.json'` (for review rows' `override_file`) |
+| `applied(name, key, changed=True)` | Report a decision as applied. `changed=False`: the rules already gave that answer, so it is stale and becomes a `stale_override` review row |
+| `missing(name, key, why)` | Report a decision that names an id that does not exist: the build fails after the stage, listing all of them |
+| `stale` | `[(name, decision, where)]` of the stale decisions so far (the `review` stage reads this) |
+
+For every decision of every kind in its `OVERRIDES`, a stage must call exactly one of `applied` or `missing`; an unreported decision fails the build. A kind with decisions that no stage claims fails the build before any stage runs. Apply overrides after your rules, so `changed` is meaningful.
+
+## Subjects hand-off
+
+The `subjects` stage leaves these in `ctx.state` for later stages (all in memory, never written):
+
+| Key | Shape |
+|---|---|
+| `subjects.item_facets` | `{hm item id (int): facet dict}`, one per row of `hm_items` (link items included) |
+| `subjects.otzer_facets` | `{otzer shiur_id (int): facet dict}`, one per otzer class; a class's audio files are its `part_ids` |
+| `subjects.piece_sid` | `piece_sid(owner, year, text) -> 'piece:<owner>:<year or 0>:<w1_w2_w3>'`; `owner` is a rebbe id when the year is known (`subjects.rebbe_of_year(year)`), else the work id |
+| `subjects.rebbe_of_year` | `rebbe_of_year(5738) -> 'rebbe'` (ranges in `data/vocab/rebbes.json`) |
+| `subjects.label_review` | label_map rows with `status` `needs_review` (each becomes a review row; corrections go in `overrides/subjects.json`) |
+| `subjects.unmapped_labels` | queued labels with no label_map row: `{lk, kind, label, norm, contexts, sources, items, candidates, rule_sids}` (each becomes an `unmapped_label` review row; `override_file` is `data/overrides/subjects.json`, `override_key` is `lk:<lk>`) |
+| `subjects.label_queue`, `subjects.candidates`, `subjects.known_sids` | what `label_queue.py` exports and validates against |
+
+A facet dict is the union over every source of the recording (an HM item: all its categories plus its `topic_ids`; an otzer class: its litwork and topic terms plus its `oz_subject` terms), then title fills:
+
+```python
+{
+  'rebbe':   ['rebbe:rashab'],                    # every list holds sids, sorted, possibly empty; the author
+  'work':    ['work:tanya', 'work:tanya/likkutei_amarim'],   # a part comes with its parent work
+  'section': ['sec:tanya/likkutei_amarim:27'],    # also sec:<work>:v<n>, sec:<work>:<named slug>, sec:<work>:sefer_<chumash>
+  'parsha':  ['parsha:noach'],
+  'chumash': ['chumash:bereishis'],
+  'cal':     ['cal:03-19'],                       # cal:<MM>-<DD> (Tishrei = 01), cal:<MM> for a month, cal:<named day>
+  'cal_role': {'cal:03-19': 'occasion'},          # per cal sid: 'occasion' | 'delivered' | 'both'
+  'year':    ['year:5738'],
+  'genre':   ['genre:maamar'],
+  'topics':  ['topic:teshuva', 'tag:...'],        # topic: from data/vocab/topics.json, tag: an unmapped concept label
+  'persons': ['person:rashi', 'person:rayatz'],   # people the recording is ABOUT (data/vocab/persons.json + rebbes)
+  'piece':   ['piece:rebbe:5738:באתי_לגני'],
+  'from_title': ['year', 'cal'],                  # facets filled from the title: any of year, cal, section, piece
+}
+```
+
+Title fills only fill an empty facet: `year`, `cal` (role `delivered` when the title has a year, else `occasion`), `section` (only when there is no numbered section yet and one most-specific work, or the item's single named-section base such as a Rambam hilchos), and `piece` (titles with ד"ה; owned by the year's rebbe, else the path's or the title's work, else the single rebbe; with no owner there is no piece). HM topics add every facet except `rebbe`: a topic says what an item is about, not whose text it is. A section number in a title is read only before the ד"ה (after it, חלק is the recording's part); the year is the first one after the ד"ה, else the first in the title (המשך תרס"ו ד"ה ... תרס"ז is 5667). A number hangs from the path's named-section base (a Rambam hilchos, English chapters included), else from a work with numbered sections (labels give it numbered sections, or works.json `numbered`); never from the Rambam books or works without numbered sections (the daily Tanya, Kuntres uMaayan). The recordings stage writes a fill into `flags` as `from_title`. A recording can carry several sids per facet; pick or join as the recordings columns need.
+
+`rebbe` and `persons` differ (user decision, round 3): `rebbe:<id>` is whose text it is (the author of the maamar or sicha); `person:<id>` is who the recording is about: figures of Tanach, Tannaim, Rishonim, commentators (Rashi, Or HaChaim, Shelah), other tzaddikim, the Rebbeim's families, chassidim. Every rebbe is also a person with the same id, so a label about a rebbe's life (an HM topic naming a rebbe, a rebbe under a stories branch, his histalkus) gives `person:<rebbe>` and not `rebbe:<rebbe>`. Speakers, collectors and memorial pages are neither. `subjects` rows for persons have facet `person`; the `persons` column of recordings joins `persons`.
+
+## Core hand-off (`ctx.state`)
+
+Each Core stage's docstring is the full list; the keys later stages read:
+
+| Key | Set by | What |
+|---|---|---|
+| `speakers.of_term`, `speakers.of_author` | speakers | otzer term / HM author → `speaker_id` |
+| `speakers.of_class`, `speakers.of_item` | speakers | otzer shiur / HM item → `(speaker_id or None, method)` |
+| `speakers.hm_authors`, `speakers.pairs` | speakers | `{speaker_id: [author ids]}`; every candidate (term, author, class, why) |
+| `clusters.of_rid`, `clusters.edges` | clusters (of_rid final after class_matches) | rid → cluster_id; every edge `(kind, a, b)` |
+| `matches.speaker`, `matches.cands`, `matches.multi_hit` | matches | pre-alignment helpers |
+| `series.of_hm_item`, `series.of_otzer_class`, `series.otzer_groups`, `series.links` | series | series membership and the link rows |
+| `recordings.piece_methods` | recordings | otzer shiur → piece method |
+| `flags.refs` | flags | flag key → every rid the flag names (a pair's both sides) |
+| `transcripts.top`, `transcripts.hours`, `transcripts.series_unplaced` | transcripts | the top 100 rows, hours per reason, the unplaced otzer series |

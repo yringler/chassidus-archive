@@ -1,0 +1,102 @@
+# data/
+
+The full chassidus.com catalog metadata as of 2026-12-09 (`cache-version` `2026-12-09T10:15:02.972Z` at the start and at the end of the crawl). It was built by `scripts/build_catalog.py` from the captures of `scripts/fetch_catalog.py` (phases C0–C5, see [../raw/README.md](../raw/README.md)). No audio is stored anywhere; `hosting/media_head/` holds what an HTTP `HEAD` says about each file.
+
+## Layout
+
+```
+data/catalog/items/        one row per item (soundtrack), key id        27,059 rows
+data/catalog/categories/   one row per category, key id                 14,567 rows
+data/catalog/authors/      one row per speaker, key id                     192 rows
+data/catalog/topics/       one row per topic, key id                       933 rows
+data/hosting/media_head/   one row per audio file HEAD, key item id     26,178 rows
+data/site/curated.json     the curated/config snapshot (C0)
+data/site/summary.json     the totals the docs quote, recomputed by every build
+```
+
+Every dataset folder is JSONL shards plus a `manifest.json`, in the same format as `otzer/data/` (see [../../otzer/data/README.md](../../otzer/data/README.md#manifestjson)): one record per line, UTF-8 without BOM, every record has every key in the manifest's `fields` order, missing values are `null`, rows sorted by the integer key, 200 per shard, `ids-<min>-<max>.jsonl`. No shard is over 256 KB and no line over 2,000 characters. Check them with `python3 -I scripts/shards.py verify data/catalog/items data/catalog/categories data/catalog/authors data/catalog/topics data/hosting/media_head`, and the cross-checks with `python3 -I scripts/build_catalog.py --verify`.
+
+```python
+import sys; sys.path.insert(0, 'scripts')
+from shards import read_shards
+items = read_shards('data/catalog/items')
+```
+
+```sh
+grep -rh '^{"id":11013,' data/catalog/items/      # one item by id
+```
+
+## catalog/items/ — one row per item (27,059 rows)
+27,021 come from `GET /items/{id}` (all 34,068 IDs scanned, see [../docs/catalog/size-estimates.md](../docs/catalog/size-estimates.md)); 38 more are listed on a category page although `/items/{id}` is a 404, and are kept from the page record (`record_source` `page`).
+
+| Column | Meaning |
+|---|---|
+| `id` | Item ID |
+| `title`, `subtitle` | As served (single language: the library's) |
+| `author_id` | `author.id`; `0` means no author (2,242 items). Joins `authors/` |
+| `duration_s` | `duration` in seconds; `null` for link items |
+| `file_path`, `file_name` | `filePath`, `fileName` as served. `null` for link items |
+| `audio_url` | `https://media.heichalapp.com/` + `file_path` + URL-encoded `file_name` + `.mp3` (path segments URL-encoded too). `null` without a file |
+| `category_ids` | Categories the item is in: those its own record lists, then any added from category pages (C3). Numeric IDs; join `categories/` |
+| `category_positions` | Aligned with `category_ids`: `currentTrackPosition` from `upcomingSoundtracks` (or the position on the category page for a page edge); `null` where unknown, and the whole column `null` when none is known |
+| `topic_ids` | `topics[].id`; join `topics/` |
+| `link_type`, `link_target` | `SOUNDTRACK` (target is an item ID) or `CATEGORY` (target is a category ID); `null` for normal items |
+| `has_book_version`, `is_degraded`, `is_allow_download` | As served |
+| `series_ids` | Distinct non-null `seriesId` of the item's categories (28 items), else `null` |
+| `metadata` | As served: `null`, or the string `"hr2"` (88 items) |
+| `edge_sources` | Aligned with `category_ids`: `item` or `page` (the membership was only seen on a category page). `null` when every membership comes from the item record |
+| `record_source` | `item` or `page` (see above) |
+
+## catalog/categories/ — one row per category (14,567 rows)
+Every category ID referenced anywhere (tree, items, link targets, curated lists) was fetched once; 91 of the 14,658 IDs returned 404. Composite `{author}-{category}` IDs were never referenced from these sources, so none were fetched.
+
+| Column | Meaning |
+|---|---|
+| `id` | Category ID |
+| `title`, `subtitle` | As served |
+| `parent_id` | The second-to-last entry of `path` (`null` for a root) |
+| `root_id`, `lang` | The first entry of `path`, and its library: `1` en, `96` yi, `378` he |
+| `depth` | Length of `path` − 1 (roots are 0) |
+| `path_ids` | `path[].id` (entries of type `category`), root first, ending with the category itself |
+| `is_toggle`, `series_id` | `isToggle`, `seriesId` |
+| `total_subcategories`, `total_soundtracks`, `total_pages` | As served |
+| `items_found` | Items in `items/` whose `category_ids` contain this category |
+| `reachable_from_root` | Reachable from 1, 96 or 378 through `subCategories` |
+| `discovered_via` | `bfs` (reachable), else the first other source that named it: `item_ref` (an item's categories), `link_target`, `curated` (C0 files), `path` (only another category's path) |
+
+## catalog/authors/ — one row per speaker (192 rows)
+
+| Column | Meaning |
+|---|---|
+| `id` | Author ID (0 is not a speaker and has no row) |
+| `name_en`, `name_he`, `name_yi` | From `/authors/{id}`, else the index or an item |
+| `total_classes` | `author.totalClasses` on the author's highest-ID item (fresher than the indexes), else the index value |
+| `items_count_en`, `items_count_he`, `items_count_yi` | `itemsCount` of `/authors/{id}`, as integers (served partly as strings) |
+| `in_index` | Which `/authors/{lang}` lists name it, e.g. `["en","yi"]`; `null` if none |
+| `detail_status` | HTTP status of `/authors/{id}` (4 are 404) |
+| `items_found` | Items in `items/` with this `author_id` |
+
+The plan asked for the list of item IDs per author; for large speakers that list is over the 2,000-character line cap, so the count is stored and the list is a filter on `items.author_id`.
+
+## catalog/topics/ — one row per topic (933 rows)
+
+| Column | Meaning |
+|---|---|
+| `id` | Topic ID |
+| `title_en`, `title_he`, `title_yi` | From the items' `topics[].title` |
+| `item_count` | Items carrying the topic |
+
+## hosting/media_head/ — one row per audio file (26,178 rows)
+`HEAD` of `audio_url` for every item with a file, 2026-12-09/10 (C5).
+
+| Column | Meaning |
+|---|---|
+| `id` | Item ID |
+| `status` | HTTP status (`200`, or `404` where the CDN has no such file) |
+| `content_length` | Bytes |
+| `etag` | ETag without quotes |
+| `md5` | `etag` when it is 32 hex digits: the file's MD5 as the server asserts it (R2 single-part upload); else `null` |
+| `last_modified` | `Last-Modified` |
+
+## site/curated.json
+`cache_version_start`/`_end`, the capture time and status of each C0 file, `available_libraries`, and per language the weekly/holiday category IDs from `config`, `daily_studies` and `suggestions` from `home-content`, and the top-level IDs of `weekly-categories`/`holiday-categories`. Hebrew (`he`) has no `config`, `weekly-categories` or `holiday-categories` file (404).

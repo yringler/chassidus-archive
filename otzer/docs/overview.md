@@ -16,18 +16,19 @@ This survey was done on 2026-12-09. **[V]** marks a verified fact; **[E]** marks
 
 | Metric | Value | |
 |---|---|---|
-| Classes (shiurim) | 3,095 | V |
-| Audio parts expected (sum of `parts`) | 8,786 | V |
+| Classes (shiurim) | 3,110 (3,095 with a speaker, 15 without) | V |
+| Audio parts expected (sum of `parts`) | 8,829 | V |
 | Audio files on Linode | 8,970 | V |
-| Audio size, from WordPress metadata (7,831 files) | 203.5 GB / 5,346 h | V |
-| Audio size, total including 1,141 files with no metadata | ~220–225 GB / ~6,000+ h | E |
-| PDFs | 1,035 (~0.7 GB) | V count / E size |
+| Audio size, from WordPress metadata (7,830 Linode files) | 203.5 GB / 5,346 h | V |
+| Audio size, all 8,970 Linode files (HTTP sizes; durations of the 1,141 files with no metadata estimated from their MP3 headers) | 222.19 GB / 6,025 h | V size / E hours |
+| PDFs | 1,035 (0.75 GB) | V |
 | Images | 277 | V |
 | Speakers (`oz_presenter`) | 58 | V |
 | Books (`oz_litwork`, hierarchical) | 369 | V |
 | Topics (`oz_topic`) | 140 | V |
-| Languages | 3 (Lashon HaKodesh 1,845 classes, Yiddish 1,241, English 9) | V |
-| Media attachments reported by the REST API (`X-WP-Total`) | 10,505; 10,290 actually returned | V |
+| Languages | 3 (Lashon HaKodesh 1,848 classes, Yiddish 1,253, English 9) | V |
+| Media attachments reported by the REST API (`X-WP-Total`) | 10,505; 10,290 returned by the listing, 215 more found by ID (214 not public, 1 public) | V |
+| All 10,290 listed files, by HTTP size | 223.06 GB (Linode 222.19 GB, web server 0.87 GB) | V |
 
 ## Access
 - There is no login, paywall or DRM. Every file can be downloaded publicly.

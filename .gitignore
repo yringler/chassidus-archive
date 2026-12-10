@@ -1,3 +1,15 @@
 __pycache__/
 *.pyc
 node_modules/
+
+# Raw captures are not committed: raw/ holds only the recapture rules (README.md) and SHA256SUMS.
+# The fetch scripts write their captures here, and the build scripts read them from here.
+/*/raw/*
+!/*/raw/README.md
+!/*/raw/SHA256SUMS
+
+# Full CSV exports (scripts/export_csv.py); over the 256 KB data cap
+otzer/data/export/
+
+# Fetch captures and checkpoints (never committed); see each project's raw/README.md
+/*/work/

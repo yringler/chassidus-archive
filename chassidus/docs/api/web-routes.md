@@ -13,4 +13,4 @@ Site: `https://chassidus-content.com`. All routing happens in the client (expo-r
 
 A public deep link to a class: `https://chassidus-content.com/{lang}/player/{itemId}`.
 
-Screenshots of several of these pages: [`../../raw/screenshots/`](../../raw/screenshots/).
+Screenshots of several of these pages can be retaken with `scripts/audit/cap.js`; see [`raw/README.md`](../../raw/README.md#screenshots-page-screenshots-and-text).
