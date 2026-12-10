@@ -166,7 +166,7 @@ The teacher marked this folder as not yet organized. **To resolve:** Re-check af
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר](https://drive.google.com/drive/folders/12tIdDD8UdUwHB8Ar3mc3Grt-14JcU0dT) | 97 files |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים מח ואילך (לא כ"כ מסודר)](https://drive.google.com/drive/folders/1OVdIBK6t2VC15FGk7JmGfzw5LKCfMlth) | 11 files |
 
-### Audio problems (22 files)
+### Audio problems (25 files)
 
 Listed only when a person can act: the file failed or is quarantined (the sync stops retrying it until it changes in Drive or runs with `--retry-quarantined`), is not audio, could not be fully decoded, is noisy or very quiet, missed the loudness target, or is severely clipped (≥ 0.15% of samples at full scale). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
 
@@ -194,7 +194,10 @@ Listed only when a person can act: the file failed or is quarantined (the sync s
 | [אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 1-12.mp3](https://drive.google.com/file/d/1yTsRpjknn_UHl1ho9RSDq9QWRitXZYKp/view) | yes | noisy source: loudness is only ~12.9 dB above the background |
 | [אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 18-25.mp3](https://drive.google.com/file/d/1yPdJvVAk53Wa-V-WG2m2oy8P_tDZKkrZ/view) | **no** | skipped, not audio: source is not decodable audio (not_audio:pdf) |
 | [אידיש - היכל מנחם מונסי/תניא - סיכום/סיכום תניא - פרקים יח-כה - הרב משה גוראריה.mp3](https://drive.google.com/file/d/1yJsA8_dUi-aLYF8ykHO50Fln2auJ2I1a/view) | yes | noisy source: loudness is only ~9.5 dB above the background |
+| [אנגלית - אנ''ש - גירסא/ד"ה באתי לגני תשל"ח/Shiur 2.mp3](https://drive.google.com/file/d/14MULfVKWmk9Cm1ZcIJZfNlG0NxicMv93/view) | yes | noisy source: loudness is only ~13.7 dB above the background |
+| [אנגלית - אנ''ש - גירסא/ד"ה באתי לגני תשל"ח/Shiur 4.mp3](https://drive.google.com/file/d/1WFo9Ml1GOp09t4xv9BMrS5XQGFoCl6ZD/view) | yes | noisy source: loudness is only ~14.4 dB above the background |
+| [אנגלית - אנ''ש - גירסא/ד"ה ונחה עליו תשכ"ה/Shiur 2.mp3](https://drive.google.com/file/d/1TPDxg1sts9-EM2w0rMHBeMSlW7UoMfWr/view) | yes | noisy source: loudness is only ~14.5 dB above the background |
 
-**Audio summary** (283 synced files, 22 listed above, 57 with no warning at all): 114 of 283 sources have some clipping, median 0.011% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 171 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 25 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 11, source partially damaged 1.
+**Audio summary** (441 synced files, 25 listed above, 81 with no warning at all): 142 of 441 sources have some clipping, median 0.012% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 274 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 61 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 14, source partially damaged 1.
 
 <!-- END GENERATED REVIEW QUEUE -->

@@ -4,16 +4,18 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":100,
- "rows":283,
- "bytes":347322,
+ "rows":441,
+ "bytes":539025,
  "fields":[
   "key","drive_id","drive_path","status","r2_audio_key","ok","warnings","skip_reason","last_error","attempts","quarantined","missing_since","source_format","source_codec","source_sample_rate","source_channels","source_bit_rate","source_duration_s","source_size_bytes","source_sha256",
   "source_drive_last_modified","source_loudness_I","source_true_peak","output_duration_s","output_size_bytes","output_sha256","output_loudness_I","output_true_peak","channel_strategy","loudness_mode","correction_pass","normalizer_version","synced_at"
  ],
  "built_by":"drive-sync/scripts/sync.py",
  "shards":[
-  {"file":"ids-297671316-397501704909.jsonl","rows":100,"key_min":297671316,"key_max":397501704909,"bytes":122653,"sha256":"ca5d808a35391ba588d8b29acbaf489c48f554372e5a45563cc54a9b87c355ea"},
-  {"file":"ids-403279026782-766260493462.jsonl","rows":100,"key_min":403279026782,"key_max":766260493462,"bytes":122653,"sha256":"29c1c7393c7ca2bdc359a836241ad59aa47644ba10cf80da6829dca0537f6b8b"},
-  {"file":"ids-771595323769-1097912899992.jsonl","rows":83,"key_min":771595323769,"key_max":1097912899992,"bytes":102016,"sha256":"518d17d73503017954a069b0ab2d9a808200aea93e765f9e3b550da32380b4f6"}
+  {"file":"ids-297671316-247855012152.jsonl","rows":100,"key_min":297671316,"key_max":247855012152,"bytes":121670,"sha256":"dec40e023c7e439011ee42263f8337eab0eac9dacd9499d6c12d5889b06b1cd6"},
+  {"file":"ids-253423867749-490087665705.jsonl","rows":100,"key_min":253423867749,"key_max":490087665705,"bytes":122762,"sha256":"79ff6132a4020819e5dabdd0d0e33882e304bd7b80338e46599b16c20bcb5246"},
+  {"file":"ids-493910353276-727071411508.jsonl","rows":100,"key_min":493910353276,"key_max":727071411508,"bytes":122070,"sha256":"49974b3713aa248c00c6e6b08a91a1bf1bddb81dcc0bf6579b7d2b1652a99b23"},
+  {"file":"ids-728565619053-1001510110957.jsonl","rows":100,"key_min":728565619053,"key_max":1001510110957,"bytes":122484,"sha256":"238edeec824a05b9af1b0aa3ded0ab3d6f6be7b40bca18b0b9ee5694d63ba29d"},
+  {"file":"ids-1002063981265-1097912899992.jsonl","rows":41,"key_min":1002063981265,"key_max":1097912899992,"bytes":50039,"sha256":"8e7378ed994d16e7ab542f8115ac3c8cff7aba4dd39ed92f2babbf8805b134cf"}
  ]
 }
