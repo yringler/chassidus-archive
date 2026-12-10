@@ -3,6 +3,7 @@
 This project archives a public Google Drive folder of Chassidus shiurim by Rabbi Gurari, in Yiddish and English. The teacher and his students update the Drive often, so the project is a **live mirror**, not a snapshot. [`../drive-sync/`](../drive-sync/README.md) re-crawls the Drive, rebuilds the catalog, and uploads normalized MP3s to Cloudflare R2. Each run does only what changed since the last one.
 
 - **Source:** https://drive.google.com/drive/folders/1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr (public, no sign-in needed)
+- **Public URL:** `https://chassidus.torahlearningtools.com/gurari/…` serves the bucket (`public_base_url` in `sync.json`). Each uploaded file's full URL is `public_url` in `data/audio/files/` and in `https://chassidus.torahlearningtools.com/gurari/catalog/files.json`.
 - **R2:** bucket `chassidus`, prefix `gurari/`. `gurari/audio/<Drive path>.mp3` holds the normalized audio, and `gurari/catalog/` holds the catalog and manifest. **Originals are not copied.** They stay in Drive, and every catalog row links to its original.
 
 **Start here.** Find your question in this table and open the file it points to. `index.json` is the same map in machine-readable form.

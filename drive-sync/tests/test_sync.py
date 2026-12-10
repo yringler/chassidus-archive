@@ -48,7 +48,7 @@ socket.socket.connect_ex = _no_net
 socket.create_connection = _no_net
 
 sys.path.insert(0, str(SCRIPTS))
-import sync, normalize_audio as na, crawl_drive, tables  # noqa: E402
+import sync, normalize_audio as na, crawl_drive, project, tables  # noqa: E402
 
 FX = None  # set in main(): the temporary working directory
 FAILS = 0
@@ -515,9 +515,16 @@ def test_main_end_to_end():
         # R2 catalog copies stay single JSON files, rows in path order, without the shard key
         body = fake.objs.get("baras/catalog/files.json", {}).get("body", b"")
         cat = json.loads(body or b"null")
-        check(body == tables.as_json(rows) and isinstance(cat, list) and len(cat) == len(rows)
-              and "key" not in cat[0] and "series.json" in " ".join(fake.objs),
+        check(isinstance(cat, list) and len(cat) == len(rows) and "key" not in cat[0]
+              and [{k: v for k, v in c.items() if k != "public_url"} for c in cat] == json.loads(tables.as_json(rows))
+              and "series.json" in " ".join(fake.objs),
               "e2e: R2 catalog/files.json + series.json are single JSON lists without `key`")
+        cfg = project.load_config(mono / "baras")
+        up = {d for d, e in json.loads(fake.objs["baras/catalog/manifest.json"]["body"])["files"].items()
+              if e["status"] == "uploaded"}
+        check(all(c["public_url"] == (project.public_url(cfg, c["r2_audio_key"]) if c["drive_id"] in up else "") for c in cat)
+              and any(c["public_url"] for c in cat) == bool(cfg.get("public_base_url") and up),
+              "e2e: R2 files.json adds public_url (base + encoded key) for uploaded files only")
         n = len(fake.puts)
         rc = sync.main(["--project", str(mono / "baras"), "--no-build", "--only", did, "--tmp-dir", str(FX / "tmp")])
         audio_puts = [k for k, _ in fake.puts[n:] if "/audio/" in k]

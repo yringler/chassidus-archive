@@ -9,6 +9,7 @@
     "source_gb": 16.7,
     "audio_hours_estimate": 492,
     "r2": "bucket chassidus, prefix gurari/ (audio/<drive path>.mp3, catalog/{manifest,files,series}.json)",
+    "public_url": "https://chassidus.torahlearningtools.com/gurari/ (sync.json public_base_url; per-file public_url in data/audio/files and R2 catalog/files.json)",
     "originals": "not in R2; drive_url per catalog row",
     "sync": "../drive-sync (python3 drive-sync/scripts/sync.py --project gurari)",
     "stable_key": "drive_id (shard key: key = int(sha1(drive_id)[:10], 16))",
@@ -91,7 +92,7 @@
     },
     {
       "path": "sync.json",
-      "about": "drive root id, R2 bucket/prefix, ID3 artist/album format"
+      "about": "drive root id, R2 bucket/prefix, ID3 artist/album format, public_base_url"
     },
     {
       "path": "scripts/build_catalog.py",

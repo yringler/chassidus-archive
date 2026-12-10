@@ -3,6 +3,7 @@
 This project archives a public Google Drive folder of classes by Rabbi Baras, mostly English: Tanya, a long series on the maamar ואתה תצוה, אמונה ומסירות נפש, and farbrengens. Like [gurari/](../gurari/README.md), it is a **live mirror** kept current by [`../drive-sync/`](../drive-sync/README.md). The sources here are messier, mixing MP3, M4A, WAV, AMR and files with no extension, so every file's format is detected from its bytes.
 
 - **Source:** https://drive.google.com/drive/folders/1xupXpJj5t6jA83oAa3G_940JfYAiSC18 (public, no sign-in needed)
+- **Public URL:** `https://chassidus.torahlearningtools.com/baras/…` serves the bucket (`public_base_url` in `sync.json`). Each uploaded file's full URL is `public_url` in `data/audio/files/` and in `https://chassidus.torahlearningtools.com/baras/catalog/files.json`.
 - **R2:** bucket `chassidus`, prefix `baras/`. `baras/audio/<Drive path>.mp3` holds the normalized audio, and `baras/catalog/` holds the catalog and manifest. **Originals are not copied.** They stay in Drive, and every catalog row links to its original.
 
 **Start here.** Find your question in this table and open the file it points to. `index.json` is the same map in machine-readable form.

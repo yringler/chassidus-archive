@@ -8,5 +8,6 @@
   "{series_clean}",
   "{collection}"
  ],
- "unified_speaker_id": 73
+ "unified_speaker_id": 73,
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
 }

@@ -4,5 +4,9 @@
  "r2_bucket": "chassidus",
  "r2_prefix": "baras/",
  "artist": "Rabbi Baras",
- "album_format": ["{folder_title}", "Rabbi Baras"]
+ "album_format": [
+  "{folder_title}",
+  "Rabbi Baras"
+ ],
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
 }

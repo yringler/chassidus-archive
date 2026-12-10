@@ -10,6 +10,7 @@
     "audio_hours_estimate": 103,
     "formats": "mp3 120, m4a 53, no-extension 22, wav 3, amr 1",
     "r2": "bucket chassidus, prefix baras/",
+    "public_url": "https://chassidus.torahlearningtools.com/baras/ (sync.json public_base_url; per-file public_url in data/audio/files and R2 catalog/files.json)",
     "originals": "not in R2; drive_url per catalog row",
     "sync": "../drive-sync (python3 drive-sync/scripts/sync.py --project baras)",
     "stable_key": "drive_id (shard key: key = int(sha1(drive_id)[:10], 16))",
@@ -66,7 +67,7 @@
     },
     {
       "path": "sync.json",
-      "about": "drive root id, R2 bucket/prefix, ID3 artist/album format"
+      "about": "drive root id, R2 bucket/prefix, ID3 artist/album format, public_base_url"
     },
     {
       "path": "scripts/build_catalog.py",

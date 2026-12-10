@@ -27,7 +27,7 @@ data/export/                                  gitignored: full CSV exports (see 
 - **Caps.** A shard is at most 256 KB and a line at most 2,000 characters; a manifest at most 40 KB. Catalog and audio file tables hold 100 rows per shard (their rows run to about 1,500 characters), series and the header survey 200. The writer checks the caps before writing anything; `python3 drive-sync/scripts/tables.py verify --project baras` re-checks every table (sizes, hashes, row counts, key order, `key` = hash of the id).
 - **manifest.json** has no timestamps, so a rebuild from the same captures gives identical bytes. Fields: `dataset` (the folder name), `key` and `sorted_by` (`key`), `format` (`jsonl`), `shard_rows`, `rows`, `bytes`, `fields` (column order), `built_by` (the writing script), and `shards`: per shard `file`, `rows`, `key_min`, `key_max`, `bytes`, `sha256`.
 - **CSV.** Full CSV exports (UTF-8 with BOM, `warnings` joined with `; `, booleans `yes`/`no`, `null` empty) of `files`, `series` and `audio_files` are written to the gitignored `data/export/` by every build and sync, or on demand with `python3 drive-sync/scripts/tables.py export --project baras`. They have the old columns (no `key`) and the old row order, byte for byte what used to be committed as `catalog/files.csv`, `catalog/series.csv` and `audio/files.csv`.
-- **In R2** the catalog stays one JSON file per table: `baras/catalog/files.json` and `series.json`, the rows in path order without `key` (the same bytes the committed `files.json`/`series.json` used to have).
+- **In R2** the catalog stays one JSON file per table: `baras/catalog/files.json` and `series.json`, the rows in path order without `key`. `files.json` adds one column the committed shards lack, `public_url` (as in `audio/files` below; empty unless the manifest records the file as uploaded). It is left out of the shards because percent-encoded Hebrew would push rows past the 2,000-character line cap. Public read: `https://chassidus.torahlearningtools.com/baras/catalog/files.json`.
 
 ```sh
 # One file by drive_id (key is first on the line, drive_id second)
@@ -145,6 +145,7 @@ Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, 
 | `drive_path` | The file's Drive path when it was last synced |
 | `status` | `uploaded` (normalized MP3 is in R2), `skipped` (not audio; nothing uploaded) or `failed` (nothing uploaded yet; retried on the next run). A failed update of an uploaded file stays `uploaded`, with `last_error` |
 | `r2_audio_key` | Key of the normalized MP3 in R2. Empty unless `uploaded` |
+| `public_url` | Public URL of the normalized MP3: `public_base_url` from `sync.json` + `r2_audio_key`, percent-encoded per path segment (`drive-sync/scripts/project.py` `public_url`). Set only when `uploaded` |
 | `ok` | `normalize()`'s verdict: false when 1 s or more of the source could not be decoded (the salvaged rest is still uploaded), and always false for `skipped`/`failed` |
 | `warnings` | The normalizer's warnings (clipped source, low sample rate, partly damaged, loudness off target…), or `skipped: …` for a skipped file |
 | `skip_reason` | Why a file was skipped, e.g. `source is not decodable audio (not_audio:pdf)` |

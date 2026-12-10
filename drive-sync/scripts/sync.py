@@ -66,7 +66,7 @@ NO_JOB = ("noop", "kept_deleted", "skipped_unchanged", "excluded", "quarantined"
 SYNC_LOG_COLS = ["started_at", "finished_at", "elapsed_s", "args", "normalizer_version", "catalog_files",
                  "manifest_before", "manifest_after", "planned", "done", "failed", "bytes_downloaded",
                  "bytes_uploaded", "audio_hours_encoded", "stopped_early"]
-FILES_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "ok", "warnings", "skip_reason", "last_error",
+FILES_COLS = ["drive_id", "drive_path", "status", "r2_audio_key", "public_url", "ok", "warnings", "skip_reason", "last_error",
               "attempts", "quarantined", "missing_since", "source_format", "source_codec", "source_sample_rate",
               "source_channels", "source_bit_rate", "source_duration_s", "source_size_bytes", "source_sha256",
               "source_drive_last_modified", "source_loudness_I", "source_true_peak", "output_duration_s",
@@ -882,7 +882,9 @@ class Sync:
             s, o, p = e.get("source") or {}, e.get("output") or {}, e.get("params") or {}
             rows.append({
                 "drive_id": did, "drive_path": e.get("drive_path"), "status": e["status"],
-                "r2_audio_key": e.get("r2_audio_key"), "ok": e.get("ok"), "warnings": e.get("warnings") or [],
+                "r2_audio_key": e.get("r2_audio_key"),
+                "public_url": project.public_url(self.cfg, e.get("r2_audio_key")) if e["status"] == "uploaded" else "",
+                "ok": e.get("ok"), "warnings": e.get("warnings") or [],
                 "skip_reason": e.get("skip_reason"), "last_error": e.get("last_error"),
                 "attempts": e.get("attempts"), "quarantined": bool(e.get("quarantined")),
                 "missing_since": e.get("missing_since"),
@@ -910,8 +912,20 @@ class Sync:
 
     def upload_catalog(self) -> None:
         # R2 keeps one JSON file per table (rows in path order, no `key` column): what consumers read
+        # files.json adds public_url: sync.json public_base_url + the encoded key, only for files the manifest records as
+        # uploaded at that key (so never for excluded, skipped, failed or not-yet-synced rows). It is not in the committed
+        # catalog shards: percent-encoded Hebrew would push rows past the 2,000-char line cap (data/audio/files has it).
+        man = self.manifest["files"]
+
+        def url(r):
+            e = man.get(r["drive_id"]) or {}
+            ok = e.get("status") == "uploaded" and e.get("r2_audio_key") == r.get("r2_audio_key") and not r.get("excluded")
+            return project.public_url(self.cfg, r.get("r2_audio_key")) if ok else ""
         for name in ("files", "series"):
-            data = tables.as_json(tables.load(self.pdir, name, default=[]))
+            rows = tables.load(self.pdir, name, default=[])
+            if name == "files":
+                rows = [dict(r, public_url=url(r)) for r in rows]
+            data = tables.as_json(rows)
             self.r2.put_bytes(self.prefix + "catalog/" + name + ".json", data, "application/json; charset=utf-8",
                               CATALOG_CACHE_CONTROL)
 

@@ -10,7 +10,7 @@ TESTS = Path(__file__).resolve().parent
 REPO = TESTS.parents[1]
 SCRIPTS = REPO / "drive-sync" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-import shards, tables  # noqa: E402
+import project, shards, tables  # noqa: E402
 
 fails = 0
 MAX_DATA_BYTES = 256 * 1024
@@ -96,10 +96,29 @@ def test_committed():
           "gurari header_survey: 878 rows (gurari + baras), verified shards")
 
 
+def test_public_url():
+    cfg = {"public_base_url": "https://chassidus.torahlearningtools.com/"}
+    u = project.public_url(cfg, 'gurari/audio/אידיש - ישיבה/ד"ה בשעה/Shiur 2 (4-5).mp3')
+    check(u == "https://chassidus.torahlearningtools.com/gurari/audio/%D7%90%D7%99%D7%93%D7%99%D7%A9%20-%20"
+          "%D7%99%D7%A9%D7%99%D7%91%D7%94/%D7%93%22%D7%94%20%D7%91%D7%A9%D7%A2%D7%94/Shiur%202%20%284-5%29.mp3",
+          "public_url percent-encodes each segment and keeps '/'")
+    check(project.public_url(cfg, "") == "" and project.public_url({}, "gurari/audio/x.mp3") == "",
+          "public_url is empty without a key or a base URL")
+    for proj in ("gurari", "baras"):
+        pdir = REPO / proj
+        cfg = project.load_config(pdir)
+        check(cfg.get("public_base_url") == "https://chassidus.torahlearningtools.com/", f"{proj}: sync.json public_base_url")
+        audio = tables.load(pdir, "audio_files", default=[])
+        check(all(bool(a["public_url"]) == (a["status"] == "uploaded") for a in audio)
+              and all(a["public_url"] == project.public_url(cfg, a["r2_audio_key"]) for a in audio if a["public_url"]),
+              f"{proj}: audio public_url set exactly for uploaded files")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="drive-sync-test-tables-") as tmp:
         test_helper(Path(tmp))
     test_committed()
+    test_public_url()
     print("FAILURES:", fails)
     return fails
 

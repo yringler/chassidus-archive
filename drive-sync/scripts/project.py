@@ -11,7 +11,8 @@ sync.json:
    "r2_bucket": "chassidus",
    "r2_prefix": "gurari/",                 # every key the sync writes or deletes starts with this
    "artist": "Rabbi Gurari",               # ID3 TPE1
-   "album_format": ["{series_clean}", "{collection}"]}  # ID3 TALB; see album()
+   "album_format": ["{series_clean}", "{collection}"],  # ID3 TALB; see album()
+   "public_base_url": "https://chassidus.torahlearningtools.com/"}  # optional: public route to the bucket root
 
 `--project` accepts a folder name under the monorepo root or a path to the folder.
 """
@@ -20,6 +21,7 @@ from __future__ import annotations
 import json
 import re
 import string
+from urllib.parse import quote
 from pathlib import Path
 
 MONOREPO = Path(__file__).resolve().parents[2]
@@ -44,9 +46,19 @@ def load_config(pdir: Path) -> dict:
     pre = cfg["r2_prefix"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*/", pre):
         raise SystemExit(f"{pdir}/sync.json: r2_prefix {pre!r} must be one plain path segment ending in '/'")
+    base = cfg.get("public_base_url")
+    if base is not None and not re.fullmatch(r"https://[^/\s?#]+/(?:[^\s?#]*/)?", base):
+        raise SystemExit(f"{pdir}/sync.json: public_base_url {base!r} must be an https URL ending in '/'")
     if isinstance(cfg["album_format"], str):
         cfg["album_format"] = [cfg["album_format"]]
     return cfg
+
+
+def public_url(cfg: dict, r2_key: str | None) -> str:
+    """Public URL of an R2 key: public_base_url + the key, percent-encoded per path segment
+    ('/' kept; Hebrew, spaces, quotes and parentheses encoded). '' without a key or a base URL."""
+    base = cfg.get("public_base_url")
+    return base + quote(r2_key, safe="/") if base and r2_key else ""
 
 
 def add_project_arg(ap) -> None:
