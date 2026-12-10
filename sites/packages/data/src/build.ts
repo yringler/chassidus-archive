@@ -53,6 +53,7 @@ import {
   type Subject,
   type TeacherFields,
   type Totals,
+  type TitleMethod,
   type Unit,
   type UnitRef,
   type WorkSlice,
@@ -75,7 +76,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-4';
+const PIPELINE_VERSION = 'd1-5';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -693,22 +694,22 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const ds = mem.map((m) => details[m.o] as RecordingDetail);
     const spk = new Set(ds.map((d) => d.speaker_id));
     const src = unitSrc.get(uid) as 'hm' | 'otzer';
-    let title: string, pdf: string | null = null, courtesy: string | null = null, courtesyUrl: string | null = null, match: number | null = null;
+    let named: { title: string; method: TitleMethod }, pdf: string | null = null, courtesy: string | null = null, courtesyUrl: string | null = null, match: number | null = null;
     if (src === 'otzer') {
       const sh = SH.get(uid - 1_000_000);
-      title = classTitle((sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid)), ds.map((d) => d.title));
+      named = classTitle((sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid)), ds.map((d) => d.title));
       pdf = httpsOrNull(sh?.pdf);
       courtesy = nz(sh?.courtesy);
       courtesyUrl = httpsOrNull(sh?.courtesy_url);
       const m = cmA.find((c) => c.uid === uid);
       match = m?.hm_category_id != null && unitSrc.has(m.hm_category_id) ? m.hm_category_id : null;
     } else {
-      title = classTitle(HC.get(uid)?.title ?? String(uid), ds.map((d) => d.title));
+      named = classTitle(HC.get(uid)?.title ?? String(uid), ds.map((d) => d.title));
       const m = cmA.find((c) => c.hm_category_id === uid);
       match = m && unitSrc.has(m.uid) ? m.uid : null;
     }
     return {
-      uid, src, title, speaker_id: spk.size === 1 ? ([...spk][0] ?? null) : null, r: mem.map((m) => m.o), hours: hours(secs(ds)),
+      uid, src, title: named.title, title_method: named.method, speaker_id: spk.size === 1 ? ([...spk][0] ?? null) : null, r: mem.map((m) => m.o), hours: hours(secs(ds)),
       pdf, courtesy, courtesy_url: courtesyUrl, match, path: `/c/${uid}`,
     };
   });

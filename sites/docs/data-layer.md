@@ -85,6 +85,15 @@ This is exactly the canonical, non-duplicate rows of the subject's work slice (`
 
 **Pipeline d1-4** applies the same rule to otzer series, where `part_no` is also the part within a class (a chapter): otzer 1004847 (Shaar HaYichud) had chapter 12 before chapter 7 part 2. **[V]** 358 HM and 143 otzer series are `section`; 76 HM series, 51 otzer series and every teacher folder (111) stay `part`. 1004847 now runs 1–5, a four-part class on 5, 6, 7 #1–#3, 8 #1–#2, 10 #1–#2, 11, 12; 1006718 (Likkutei Amarim) starts with its class on the title page and introduction, then chapters ascending.
 
+<a id="class-titles"></a>
+### Class titles (pipeline d1-5)
+
+Which recordings are the parts of one class is source data, not parsed: an otzer class is its `shiur_id` with the site's own parts list (`part_ids`, `../otzer/data/README.md`), an HM class is a category; `units.json` `r` lists the parts in class order and the index column `u` gives each row its first class. The explore site folds a class's parts into one row from `u` alone.
+
+The class **title** is the one thing derived from text, here and nowhere else. Otzer names a class after its part 1 (`display_title` `המשך תרס"ו ד"ה החודש - חלק א'` for class 1006067, whose five parts run `– חלק א'` … `– חלק ה'`), so a list of classes would read "part 1" on every entry. `class-title.ts` (`classTitle`) takes, when the source title is its first part's title (dash and geresh variants counted as one) and the class has two or more parts, what every part's title shares, less a trailing part word (`חלק`, `שיעור`, `Part`, `#`). It keeps the source title unless what it drops is a part marker alone (`- חלק א'`, `#1`, `Part 1`, `(1)`, `- א'`), so a class whose parts are different maamarim (`ספר המאמרים תרנ"ט ד"ה …`, which share only the sefer) keeps its name. `Unit.title_method` records which: `source` or `parts_prefix`. Tests: `test/class-title.test.ts`.
+
+**[V]** 1,345 of 5,949 classes are `parts_prefix`, all otzer (1,372 otzer classes; no HM category title is its part 1's title); 24 titles still end in `חלק א'` because their parts' titles disagree (`נ''א` against `נ"א`, a renamed part) and stay `source`.
+
 <a id="pieces"></a>
 ### Piece kinds (pipeline d1-3)
 
@@ -116,7 +125,7 @@ This is exactly the canonical, non-duplicate rows of the subject's work slice (`
 
 ## Outputs: `dist/data/v1/`
 
-New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
+New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
 
 Sizes marked **[V]** were measured by building the file's content in a prototype over the committed data (script in [Measurements](#measurements)); compressed means gzip −9. Cloudflare compresses assets on delivery.
 
@@ -131,7 +140,7 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `series.json` | 628 series + 111 teacher folders: label parts, speaker, work, counts, hours, ordered recording ordinals, linked series | **[E]** 400 KB |
 | `pieces.json` | per piece: `sid`, label, owner, year, canonical recording ordinals, distinct speaker ids | **[E]** 250 KB |
 | `clusters.json` | tier-A clusters: id, kind, member ids, canonical id | **[V]** 144 KB, 36 KB compressed |
-| `units.json` | multi-part units: `uid`, title, speaker, ordered ordinals, `pdf`, `courtesy`, matched unit on the other site | **[E]** 700 KB; **[V]** the otzer half is 602 KB, 83 KB compressed |
+| `units.json` | multi-part units: `uid`, title and `title_method` ([class titles](#class-titles)), speaker, ordered ordinals, `pdf`, `courtesy`, matched unit on the other site | **[E]** 700 KB; **[V]** the otzer half is 602 KB, 83 KB compressed |
 | `sources/hm-categories.json`, `sources/otzer-terms.json` | the two source trees: id, title, parent | **[V]** 658 KB, 145 KB compressed; otzer far smaller |
 | `search/entities.json` | one row per speaker, subject and series: kind, id, display labels, normalized search strings (labels and aliases, both languages), URL path on the archive, recordings | **[E]** 900 KB, 130 KB compressed |
 | `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days, every `@hebcal/core` event, the daily learning (Rambam with Hebrew halachos names) | **[V]** 1.2 MB, 101 KB compressed |

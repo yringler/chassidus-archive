@@ -668,11 +668,20 @@ export interface Cluster {
 // units.json
 // ---------------------------------------------------------------------------
 
+export type TitleMethod = 'source' | 'parts_prefix';
+
 export interface Unit {
   uid: UnitId;
   src: 'hm' | 'otzer';
-  /** otzer `display_title`, or the HM category title. */
+  /** otzer `display_title`, or the HM category title; see `title_method`. */
   title: string;
+  /**
+   * Where `title` comes from. `source`: the source's class title as it is. `parts_prefix`: the
+   * source title was its part 1's title ("… - חלק א'"), so the build took what every part's
+   * title shares, less the part marker (`class-title.ts`; docs/data-layer.md "Class titles").
+   * Added in pipeline d1-5; absent in older builds and the fixture.
+   */
+  title_method?: TitleMethod;
   speaker_id: SpeakerId | null;
   /** Members in class order. */
   r: Ordinal[];

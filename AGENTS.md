@@ -11,9 +11,17 @@
 - Hebrew text is UTF-8. Exported or small committed CSVs carry a UTF-8 BOM; JSONL shards do not.
 - When you add findings, put them in the project's folder and update its `README.md` table and `index.json`.
 
-## Data first
+## Data first: sites never parse text
 
-The owner works data-first. Before a site derives structure from text (parsing titles for parts, dates, speakers, chapters), look for it in the data: `units.json` (classes, with `part_no` order), series, the facets, the index columns (`u`, `p`, `se`, …). If the structure is in the data, use it. If it is missing or wrong, fix it in the pipeline that builds `data/` (and so every site gets it), not in one page's UI. Say which field you used.
+The owner works data-first.
+
+- **Sites never split or parse text.** No site code, at runtime in the browser or in a site's page build, derives structure from titles, labels or transcripts (parts, chapters, sections, dates, speakers, series names). A site reads fields. If the field it needs is missing, it is missing from the data: add it to the data, don't work around it in a page.
+- **Look in the data first.** Before deriving anything, check what is already there: `units.json` (classes, parts in order), series, the facets, the index columns (`u`, `p`, `se`, …). Say which field you used.
+- **Deriving from text is the last resort, and it belongs in the data pipeline.** When the only source of a fact is text (titles today, transcripts later), the derivation is a pipeline step that writes a field, never a site's code. It must be explicit:
+  - the field records its method, so a reader of the data can tell a source fact from a derived one (the `*_method` columns: `speaker_method`, `piece_method`, `Unit.title_method`);
+  - a doc says what was derived, from which field of which source, by what rule, why the data could not give it directly, with counts and examples of what it gets right and wrong;
+  - the rule lives in one script with tests, and the doc names it.
+- Fix wrong or missing structure in the pipeline that builds `data/`, so every site gets the fix, not in one page.
 
 ## Central value: consumable, navigable, discoverable
 

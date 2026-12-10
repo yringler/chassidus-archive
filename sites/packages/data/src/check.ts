@@ -142,8 +142,8 @@ export const ClusterC = obj({
 
 export const UnitC = obj({
   uid: int, src: lit('hm', 'otzer'), title: str, speaker_id: nul(int), r: arr(int), hours: num, pdf: nul(str), courtesy: nul(str),
-  courtesy_url: nul(str), match: nul(int), path: str,
-});
+  courtesy_url: nul(str), match: nul(int), path: str, title_method: lit('source', 'parts_prefix'),
+}, ['title_method']);
 
 export const HmCategoryC = obj({ id: int, title: str, parent: nul(int), lang: nul(lit('en', 'yi')), series_id: nul(int) });
 export const OtzerTermC = obj({ id: int, title: str, parent: nul(int), taxonomy: lit('oz_litwork', 'oz_topic', 'oz_presenter', 'oz_lang') });
