@@ -4,7 +4,9 @@
   "clusters":3284,
   "flags":119,
   "matches":8971,
-  "speakers":208
+  "speakers":208,
+  "subject_sources":16018,
+  "subjects":6632
  },
  "facts":{
   "class_matches_accepted":359,
@@ -48,6 +50,17 @@
   "speakers_hm_only":150,
   "speakers_merged_exact":28,
   "speakers_merged_strong":14,
-  "speakers_otzer_only":16
+  "speakers_otzer_only":16,
+  "subjects.concepts":6632,
+  "subjects.hm_categories_piece":4872,
+  "subjects.hm_categories_unknown":9,
+  "subjects.hm_category_labels_unknown":8,
+  "subjects.label_map_accepted":0,
+  "subjects.label_queue":781,
+  "subjects.otzer_groups_exact":38,
+  "subjects.otzer_terms":509,
+  "subjects.otzer_terms_hm_key":441,
+  "subjects.otzer_terms_untyped":0,
+  "subjects.sources":16018
  }
 }

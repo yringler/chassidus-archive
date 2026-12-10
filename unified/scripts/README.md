@@ -84,3 +84,38 @@ Ids come from `ids.py`, never hand-rolled: `ids.rid_otzer(media_id)`, `ids.HashK
 | `stale` | `[(name, decision, where)]` of the stale decisions so far (the `review` stage reads this) |
 
 For every decision of every kind in its `OVERRIDES`, a stage must call exactly one of `applied` or `missing`; an unreported decision fails the build. A kind with decisions that no stage claims fails the build before any stage runs. Apply overrides after your rules, so `changed` is meaningful.
+
+## Subjects hand-off
+
+The `subjects` stage leaves these in `ctx.state` for later stages (all in memory, never written):
+
+| Key | Shape |
+|---|---|
+| `subjects.item_facets` | `{hm item id (int): facet dict}`, one per row of `hm_items` (link items included) |
+| `subjects.otzer_facets` | `{otzer shiur_id (int): facet dict}`, one per otzer class; a class's audio files are its `part_ids` |
+| `subjects.piece_sid` | `piece_sid(owner, year, text) -> 'piece:<owner>:<year or 0>:<w1_w2_w3>'`; `owner` is a rebbe id when the year is known (`subjects.rebbe_of_year(year)`), else the work id |
+| `subjects.rebbe_of_year` | `rebbe_of_year(5738) -> 'rebbe'` (ranges in `data/vocab/rebbes.json`) |
+| `subjects.label_review` | label_map rows with `status` `needs_review` (each becomes a review row; corrections go in `overrides/subjects.json`) |
+| `subjects.unmapped_labels` | queued labels with no label_map row: `{lk, kind, label, norm, contexts, sources, items, candidates}` (each becomes an `unmapped_label` review row; `override_file` is `data/overrides/subjects.json`, `override_key` is `lk:<lk>`) |
+| `subjects.label_queue`, `subjects.candidates`, `subjects.known_sids` | what `label_queue.py` exports and validates against |
+
+A facet dict is the union over every source of the recording (an HM item: all its categories plus its `topic_ids`; an otzer class: its litwork and topic terms plus its `oz_subject` terms), then title fills:
+
+```python
+{
+  'rebbe':   ['rebbe:rashab'],                    # every list holds sids, sorted, possibly empty
+  'work':    ['work:tanya', 'work:tanya/likkutei_amarim'],   # a part comes with its parent work
+  'section': ['sec:tanya/likkutei_amarim:27'],    # also sec:<work>:v<n>, sec:<work>:<named slug>, sec:<work>:sefer_<chumash>
+  'parsha':  ['parsha:noach'],
+  'chumash': ['chumash:bereishis'],
+  'cal':     ['cal:03-19'],                       # cal:<MM>-<DD> (Tishrei = 01), cal:<MM> for a month, cal:<named day>
+  'cal_role': {'cal:03-19': 'occasion'},          # per cal sid: 'occasion' | 'delivered' | 'both'
+  'year':    ['year:5738'],
+  'genre':   ['genre:maamar'],
+  'topics':  ['topic:teshuva', 'tag:...'],        # topic: from data/vocab/topics.json, tag: an unmapped concept label
+  'piece':   ['piece:rebbe:5738:באתי_לגני'],
+  'from_title': ['year', 'cal'],                  # facets filled from the title: any of year, cal, section, piece
+}
+```
+
+Title fills only fill an empty facet: `year`, `cal` (role `delivered` when the title has a year, else `occasion`), `section` (only when there is no numbered section yet and one most-specific work, or the item's single named-section base such as a Rambam hilchos), and `piece` (titles with ד"ה). The recordings stage writes a fill into `flags` as `from_title`. A recording can carry several sids per facet; pick or join as the recordings columns need.

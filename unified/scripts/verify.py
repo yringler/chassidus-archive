@@ -325,7 +325,48 @@ def check_counts():
     return errs
 
 
+# ---- Subjects agent: subject invariants (SPEC 4.2 and 8)
+def check_subjects():
+    """All 38 otzer group terms reconcile exact; 0 of the 509 litwork+topic terms untyped; every subjects key is
+    hash_key(sid) with no collision; every subject_sources key follows the id rule; every sid a source names is a
+    subject."""
+    import json
+    import ids
+    sub, src = load('subjects'), load('subject_sources')
+    p = os.path.join(DATA, 'otzer_term_tree.json')
+    if sub is None or src is None or not os.path.exists(p):
+        return None
+    errs = []
+    groups = json.load(open(p, encoding='utf-8'))['groups']
+    bad = {k: v for k, v in groups.items() if v[0] != 'exact'}
+    if len(groups) != 38 or bad:
+        errs.append(f'otzer term tree: {len(groups)} groups (expected 38), not exact: {bad}')
+    oz = [r for r in src if r['src_kind'] == 'otzer_term']
+    untyped = [r['src_id'] for r in oz if r['seg_type'] in (None, 'unknown')]
+    if len(oz) != 509 or untyped:
+        errs.append(f'otzer terms: {len(oz)} rows (expected 509), untyped {untyped[:10]}')
+    sids = {}
+    for r in sub:
+        if r['key'] != ids.hash_key(r['sid']):
+            errs.append(f'subjects: key {r["key"]} is not hash_key({r["sid"]!r})')
+        if r['sid'] in sids:
+            errs.append(f'subjects: sid {r["sid"]!r} twice')
+        sids[r['sid']] = r['key']
+    if len(set(sids.values())) != len(sids):
+        errs.append('subjects: key collision')
+    rule = {'otzer_term': ids.src_key_otzer_term, 'otzer_subject': ids.src_key_otzer_term,
+            'hm_category': ids.src_key_hm_category, 'hm_topic': ids.src_key_hm_topic}
+    for r in src:
+        if r['key'] != rule[r['src_kind']](r['src_id']):
+            errs.append(f'subject_sources: key {r["key"]} breaks the id rule for {r["src_kind"]} {r["src_id"]}')
+        miss = [s for s in r['sids'] + r['path_sids'] if s not in sids]
+        if miss:
+            errs.append(f'subject_sources {r["key"]}: sids not in subjects {miss[:3]}')
+    return errs[:50]
+
+
 CHECKS = [
+    ('subjects: 38 groups exact, 509 terms typed, keys', check_subjects),
     ('shards.py verify on every dataset', check_shards),
     ('small JSON files at most 40 KB', check_small_files),
     ('no committed file over 256 KB', check_file_sizes),
