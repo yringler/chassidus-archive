@@ -44,9 +44,9 @@
     ],
     "proposed_hostnames": {
       "home": "shiurim.torahlearningtools.com",
-      "archive": "shiurimarchive.torahlearningtools.com",
-      "explore": "shiurimexplore.torahlearningtools.com",
-      "mini": "shiurimcollections.torahlearningtools.com",
+      "archive": "archive.shiurim.torahlearningtools.com",
+      "explore": "explore.shiurim.torahlearningtools.com",
+      "mini": "collections.shiurim.torahlearningtools.com",
       "audio_existing_r2": "chassidus.torahlearningtools.com",
       "note": "decided by the owner 2026-12-10; the source of truth is config/site.json"
     },

@@ -2,15 +2,15 @@
  "placeholder": false,
  "sites": {
   "home": {"worker": "shiurim-home", "host": "shiurim.torahlearningtools.com", "aliases": [], "name": {"he": "ארכיון שיעורי חסידות", "en": "Chassidus Shiurim Archive"}},
-  "archive": {"worker": "shiurim-archive", "host": "shiurimarchive.torahlearningtools.com", "aliases": [], "name": {"he": "הארכיון", "en": "The Archive"}},
-  "explore": {"worker": "shiurim-explore", "host": "shiurimexplore.torahlearningtools.com", "aliases": [], "name": {"he": "סייר", "en": "Explore"}},
-  "mini": {"worker": "shiurim-collections", "host": "shiurimcollections.torahlearningtools.com", "aliases": [], "name": {"he": "אוספים", "en": "Collections"}}
+  "archive": {"worker": "shiurim-archive", "host": "archive.shiurim.torahlearningtools.com", "aliases": [], "name": {"he": "הארכיון", "en": "The Archive"}},
+  "explore": {"worker": "shiurim-explore", "host": "explore.shiurim.torahlearningtools.com", "aliases": [], "name": {"he": "סייר", "en": "Explore"}},
+  "mini": {"worker": "shiurim-collections", "host": "collections.shiurim.torahlearningtools.com", "aliases": [], "name": {"he": "אוספים", "en": "Collections"}}
  },
  "audio_host": "chassidus.torahlearningtools.com",
  "ui": {
   "default": "en",
   "available": ["en", "he"],
   "query_param": "lang",
-  "cookie": {"name": "tlt_lang", "domain": ".torahlearningtools.com", "max_age_days": 365}
+  "cookie": {"name": "tlt_lang", "domain": ".shiurim.torahlearningtools.com", "max_age_days": 365}
  }
 }

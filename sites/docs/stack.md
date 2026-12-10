@@ -41,7 +41,7 @@ One `wrangler.jsonc` per app (**[V]** the format Cloudflare recommends for new p
     "html_handling": "drop-trailing-slash",   // r/5411.html is served at /r/5411
     "not_found_handling": "404-page"          // dist/archive/404.html
   },
-  "routes": [{ "pattern": "shiurimarchive.torahlearningtools.com", "custom_domain": true }]
+  "routes": [{ "pattern": "archive.shiurim.torahlearningtools.com", "custom_domain": true }]
 }
 ```
 
@@ -63,7 +63,7 @@ One `wrangler.jsonc` per app (**[V]** the format Cloudflare recommends for new p
     "not_found_handling": "none",              // the script serves each site's own 404
     "run_worker_first": ["/today", "/*/today"] // the calendar redirects
   },
-  "routes": [{ "pattern": "shiurimcollections.torahlearningtools.com", "custom_domain": true }]
+  "routes": [{ "pattern": "collections.shiurim.torahlearningtools.com", "custom_domain": true }]
 }
 ```
 
@@ -92,9 +92,9 @@ Hashed file names (`/assets/app.3f9c1a.js`) are immutable; HTML is served with C
 | Site | Proposed hostname | Alternatives |
 |---|---|---|
 | Landing | `shiurim.torahlearningtools.com` (decided; the apex and `www` are another site, which will link here) | — |
-| Static archive | `shiurimarchive.torahlearningtools.com` | `otzar.`, `library.` |
-| Interactive | `shiurimexplore.torahlearningtools.com` | `today.`, `map.` |
-| Mini-sites | `shiurimcollections.torahlearningtools.com` | `lab.`, `kuntres.` |
+| Static archive | `archive.shiurim.torahlearningtools.com` | `otzar.`, `library.` |
+| Interactive | `explore.shiurim.torahlearningtools.com` | `today.`, `map.` |
+| Mini-sites | `collections.shiurim.torahlearningtools.com` | `lab.`, `kuntres.` |
 | Audio (exists) | `chassidus.torahlearningtools.com` | unchanged |
 
 The names are in one file, `config/site.json`; no hostname is written anywhere else in the code. Putting the landing page on the apex assumes the domain is for this project. If other tools will share it, the landing page should move to a subdomain and the apex stay free.

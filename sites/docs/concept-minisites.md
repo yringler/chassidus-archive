@@ -194,7 +194,7 @@ Theme assignments (details and the token files are in each spec):
 ## Routing inside one Worker
 
 - **Static first.** Every page is pre-rendered at build time into `dist/<slug>/…/index.html` and served by Workers Static Assets. The Worker script runs only for the dynamic cases below.
-- **Paths.** `/` index; `/<slug>/…` a mini-site; `/_shared/…` framework JS, Web Awesome bundle, fonts, icons (hashed, immutable); `/<slug>/_/…` that site's built theme CSS, card tokens and data JSON. The Wrangler form is in [stack.md](stack.md#wrangler) (`minisites/wrangler.jsonc`, assets in `dist/mini/`, placeholder host `shiurimcollections.torahlearningtools.com`).
+- **Paths.** `/` index; `/<slug>/…` a mini-site; `/_shared/…` framework JS, Web Awesome bundle, fonts, icons (hashed, immutable); `/<slug>/_/…` that site's built theme CSS, card tokens and data JSON. The Wrangler form is in [stack.md](stack.md#wrangler) (`minisites/wrangler.jsonc`, assets in `dist/mini/`, placeholder host `collections.shiurim.torahlearningtools.com`).
 - **Dynamic routes in the Worker** (all small):
   - `/<slug>/today` and `/today` (the only paths in `run_worker_first`): take the civil date in the visitor's time zone (`request.cf.timezone`, rolling to the next day at 18:00 local as an approximation of sunset **[E]**), look it up in `calendar/luach.json` through the `ASSETS` binding, and redirect to the static page the site's `today` rule names: the day in `yomi` and `kol-rabbeinu`, the week's parsha in `parsha`, the nearest coming occasion in `moadim` and `farbrengen`. No Hebrew date is computed at run time, in the Worker or the browser.
   - Unknown `/<slug>/…`: that site's themed 404; unknown slug: the index 404 (`not_found_handling: "none"` sends misses to the script).
