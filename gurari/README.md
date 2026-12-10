@@ -32,6 +32,7 @@ This project archives a public Google Drive folder of Chassidus shiurim by Rabbi
 ## Quick facts (crawl of 2026-12-10)
 - **679 files in 108 folders, 16.7 GB.** 670 are named `.mp3` and 9 are `.wav`. One "`.mp3`" is really a PDF. [V]
 - **About 492 audio hours** [E], from a header survey of every file.
+- **In R2 (sync finished 2026-12-10):** all 678 audio files under `gurari/audio/`, 491.9 hours of normalized audio (-18 LUFS, 96 kbps mono MP3), 21.4 GB. The PDF is skipped. A read-only `--reconcile` found no orphans and no missing objects. [V]
 - **Collections:** `אידיש - היכל מנחם מונסי` 187 files, `תניא - אנגלית` 161, the English אנ"ש classes 248 (127 גירסא + 121 עיון), `אידיש - ישיבה` 43, and smaller ones. See docs/catalog.md.
 - **Language:** en 425, yi 241, 13 unknown. [V]
 

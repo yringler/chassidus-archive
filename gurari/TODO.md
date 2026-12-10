@@ -166,7 +166,7 @@ The teacher marked this folder as not yet organized. **To resolve:** Re-check af
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר](https://drive.google.com/drive/folders/12tIdDD8UdUwHB8Ar3mc3Grt-14JcU0dT) | 97 files |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים מח ואילך (לא כ"כ מסודר)](https://drive.google.com/drive/folders/1OVdIBK6t2VC15FGk7JmGfzw5LKCfMlth) | 11 files |
 
-### Audio problems (39 files)
+### Audio problems (46 files)
 
 Listed only when a person can act: the file failed or is quarantined (the sync stops retrying it until it changes in Drive or runs with `--retry-quarantined`), is not audio, could not be fully decoded, is noisy or very quiet, missed the loudness target, or is severely clipped (≥ 0.15% of samples at full scale). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
 
@@ -211,7 +211,14 @@ Listed only when a person can act: the file failed or is quarantined (the sync s
 | [תניא - אנגלית/1. Likkutei Amorim/Shiur 42 (Perek 15 (2)).mp3](https://drive.google.com/file/d/19rwlTkn0KgCIluH91PARaDZbK3Iin-Q7/view) | yes | noisy source: loudness is only ~14.8 dB above the background |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2024-07-07-10-05-37.mp3](https://drive.google.com/file/d/1hhisjDiagxo-Yppsr-TqSG6TByBqZI3z/view) | yes | noisy source: loudness is only ~12.8 dB above the background |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2024-07-14-09-33-29.mp3](https://drive.google.com/file/d/1rC3xuQvMbowdOsDJcVljsvyohMMJh2rG/view) | yes | noisy source: loudness is only ~14.3 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2024-12-29-09-43-09.mp3](https://drive.google.com/file/d/1WcYt7uDFtubtpEw09Yl5niPVZCVpXe76/view) | yes | noisy source: loudness is only ~13.3 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-04-06-09-35-34.mp3](https://drive.google.com/file/d/121-KG6Cu3Tl-T-fN_ApyUO8F7Ea5M_8W/view) | yes | noisy source: loudness is only ~11.5 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-05-18-09-37-50.mp3](https://drive.google.com/file/d/1EfWiI8FcvSxP5nZwE2aOg1v4L-ogRZx1/view) | yes | noisy source: loudness is only ~13.4 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-07-13-09-51-13.mp3](https://drive.google.com/file/d/1LLcmLjZ66y_s9hp5DvGMmafR47cgUBU6/view) | yes | noisy source: loudness is only ~13.0 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/פרקים מח ואילך (לא כ"כ מסודר)/Perek 49 (1).mp3](https://drive.google.com/file/d/1PVT7wrdY2DgxawBnXKcGus3DWSGyWbIH/view) | yes | noisy source: loudness is only ~13.9 dB above the background |
+| [תניא - אנגלית/3. Igeres Hateshuva/Shiur 5 (Perek 2).mp3](https://drive.google.com/file/d/1PolQDUxeZ6eR0hqU1_lZFOnScyVwWQ84/view) | yes | noisy source: loudness is only ~10.4 dB above the background |
+| [תניא - אנגלית/3. Igeres Hateshuva/Shiur 6 (Perek 3 (1)).mp3](https://drive.google.com/file/d/110IrYicVqnkhqUiNJyQOMCvvv37Px7EJ/view) | yes | noisy source: loudness is only ~9.0 dB above the background |
 
-**Audio summary** (621 synced files, 39 listed above, 151 with no warning at all): 145 of 621 sources have some clipping, median 0.012% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 351 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 96 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 14, source partially damaged 1.
+**Audio summary** (679 synced files, 46 listed above, 179 with no warning at all): 146 of 679 sources have some clipping, median 0.012% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 375 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 101 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 14, source partially damaged 1.
 
 <!-- END GENERATED REVIEW QUEUE -->
