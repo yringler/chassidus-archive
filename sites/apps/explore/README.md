@@ -46,6 +46,8 @@ export const canonical: CanonicalFn = (r) => (r.params['id'] ? `/speakers/${r.pa
 
 The shell loads the module when a route of the view matches (`import()`, so each view is its own chunk, budget 30 KB gzip for the heaviest route: the view's static closure plus its largest lazy sub-chunk; the build also reports the view with every lazy chunk and its CSS, and holds the shell CSS to 20 KB), mounts the component, sets `document.title` (`<title> · Explore`) and points `<link rel="canonical">` at the archive URL of `canonical(route)` (an archive path, as in the data's `path` fields). When only the query changes, the component stays mounted and `route` changes: derive from it (`$derived(readBrowse(route.query, …))`), do not copy it into state once.
 
+The shell publishes two heights on `:root` for views that pin or float controls: `--xp-head-h` (the sticky header, which wraps on phones) and `--xp-player-h` (the fixed player bar, `0px` while it is hidden). Browse's dock sits under the first and its floating button above the second.
+
 ### Routes (`src/routes.ts`)
 
 | Pattern | View | Params |

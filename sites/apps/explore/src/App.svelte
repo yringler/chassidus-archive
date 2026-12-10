@@ -25,6 +25,7 @@
   let modView = $state<ViewName | null>(null);
   let loadError = $state<string | null>(null);
   let drawer = $state<ReturnType<typeof QueueDrawer> | null>(null);
+  let head = $state<HTMLElement | null>(null);
   let scheme = $state<'dark' | 'light'>(document.documentElement.classList.contains('wa-light') ? 'light' : 'dark');
 
   const route = $derived(router.route);
@@ -47,6 +48,19 @@
       },
     );
     return () => (stale = true);
+  });
+
+  // The header's height as `--xp-head-h` on :root (it wraps on phones): views pin their own
+  // bars under it (Browse's dock and rail).
+  $effect(() => {
+    if (!head) return;
+    const root = document.documentElement.style;
+    const ro = new ResizeObserver(() => root.setProperty('--xp-head-h', `${head!.offsetHeight}px`));
+    ro.observe(head);
+    return () => {
+      ro.disconnect();
+      root.removeProperty('--xp-head-h');
+    };
   });
 
   // Title and canonical link.
@@ -109,7 +123,7 @@
 <svelte:window onpopstate={() => router.sync()} onclick={onClick} onkeydown={onKey} />
 
 <a class="xp-skip" href="#main"><T en="Skip to content" he="דלג לתוכן" /></a>
-<header class="xp-head">
+<header class="xp-head" bind:this={head}>
   <a class="xp-brand" href="/">
     <span class="xp-logo" aria-hidden="true">✦</span>
     <T en={SITE.sites.explore.name.en} he={SITE.sites.explore.name.he} />
