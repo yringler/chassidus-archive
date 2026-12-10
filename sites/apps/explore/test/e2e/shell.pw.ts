@@ -98,7 +98,11 @@ test('queue and positions survive a reload; the end of a part plays the next cla
   const first = '1003412'; // otzer class 1003412: class order 1003412, 1003415, 1003413 …
   await page.goto('/browse?q=' + encodeURIComponent('יביאו לבוש מלכות'));
   const rows = page.getByTestId('browse-rows');
-  await expect(rows.locator(`[data-id="${first}"]`)).toBeVisible({ timeout: 20_000 });
+  // The parts of a class are folded under one row: open each fold.
+  await expect(rows.locator('[data-testid=browse-fold]').first()).toBeVisible({ timeout: 20_000 });
+  const closed = rows.locator('.bx-fold-btn[aria-expanded=false]');
+  while (await closed.count()) await closed.first().click();
+  await expect(rows.locator(`[data-id="${first}"]`)).toBeVisible();
   // Queue two other recordings, then play the first part now.
   const others = await rows.locator('[data-id]').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')!).filter(Boolean));
   const queued = others.filter((x) => x !== first).slice(0, 2);
@@ -138,6 +142,22 @@ test('queue and positions survive a reload; the end of a part plays the next cla
   await expect(page.locator('.tlt-p-msg')).toContainText('Next part of the class');
   expect(await page.evaluate(() => localStorage.getItem('tlt:done:1003412'))).toBe('1');
   expect(external).toEqual([]);
+});
+
+test('browse folds the parts of a class into one row that opens on its own', async ({ page }) => {
+  // otzer class 1006067: המשך תרס"ו ד"ה החודש, five parts.
+  await page.goto('/browse?se=1006046&group=work');
+  const rows = page.getByTestId('browse-rows');
+  const fold = rows.locator('[data-testid=browse-fold]').filter({ hasText: 'ד"ה החודש' });
+  await expect(fold).toBeVisible({ timeout: 20_000 });
+  await expect(fold).toHaveAttribute('data-n', '5');
+  await expect(fold.locator('.bx-fold-title')).toHaveText('המשך תרס"ו ד"ה החודש');
+  await expect(rows.locator('[data-id="1006068"]')).toHaveCount(0);
+  await fold.locator('.bx-fold-btn').click();
+  await expect(fold.locator('.bx-fold-btn')).toHaveAttribute('aria-expanded', 'true');
+  await expect(rows.locator('.bx-nest [data-id="1006068"]')).toBeVisible();
+  // The other folds stay closed.
+  await expect(rows.locator('.bx-fold-btn[aria-expanded=true]')).toHaveCount(1);
 });
 
 test('screenshots of the shell in English and Hebrew', async ({ page }) => {

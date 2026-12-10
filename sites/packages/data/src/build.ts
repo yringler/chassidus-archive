@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { classTitle } from './class-title';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
 import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type USubject } from './inputs';
@@ -695,14 +696,14 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     let title: string, pdf: string | null = null, courtesy: string | null = null, courtesyUrl: string | null = null, match: number | null = null;
     if (src === 'otzer') {
       const sh = SH.get(uid - 1_000_000);
-      title = (sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid));
+      title = classTitle((sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid)), ds.map((d) => d.title));
       pdf = httpsOrNull(sh?.pdf);
       courtesy = nz(sh?.courtesy);
       courtesyUrl = httpsOrNull(sh?.courtesy_url);
       const m = cmA.find((c) => c.uid === uid);
       match = m?.hm_category_id != null && unitSrc.has(m.hm_category_id) ? m.hm_category_id : null;
     } else {
-      title = HC.get(uid)?.title ?? String(uid);
+      title = classTitle(HC.get(uid)?.title ?? String(uid), ds.map((d) => d.title));
       const m = cmA.find((c) => c.hm_category_id === uid);
       match = m && unitSrc.has(m.uid) ? m.uid : null;
     }

@@ -22,12 +22,14 @@
   import Icon from '../../lib/Icon.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
   import Rail from './Rail.svelte';
+  import { foldParts, type Parts } from './parts';
+  import { formatDuration } from '../../lib/format';
   import { place } from '../../lib/place.svelte';
   import { DURS, LANGS, SRCS, RAIL, fullFilter, isOpen, keyOf, readLocal, tokenOf, yearList, type Grouping, type OpenState } from './model';
 
   let { route }: ViewProps = $props();
 
-  void data.load('index', 'subjects', 'speakers', 'series').catch(() => {});
+  void data.load('index', 'subjects', 'speakers', 'series', 'units').catch(() => {});
 
   // `live` is the URL as it is now and drives the queries and the controls; `shown` is the
   // state of the results on screen (the rail, the chips and the list change together, once,
@@ -57,6 +59,7 @@
   // a filter change paints at once); scrolling asks for further pages. Grouping needs every
   // row, so a grouped list asks for all of them.
   const PAGE = 100;
+  const INLINE = 400;
   const base = $derived({ filter: live.filter, text: bs.text, canonical: !bs.copies, sort, desc: bs.desc });
   let pages = $state.raw(new Map<number, readonly number[]>());
   let pending = new Set<number>();
@@ -78,6 +81,11 @@
         pages = new Map([[0, r.rows]]);
         failed = false;
         seq++;
+        // A short list comes whole, so its parts can fold (see `items`).
+        if (!all && r.total > r.rows.length && r.total <= INLINE)
+          engine.query({ ...q, limit: INLINE }).then((w) => {
+            if (!stale) pages = new Map([[0, w.rows]]);
+          });
         hours = null;
         // Hours of the whole result, after the paint (a transferred array, no copy).
         setTimeout(() => {
@@ -213,10 +221,13 @@
   // when those come to more than INLINE rows, the small groups join the outline (in their own
   // section) and the unselectable rows are paged, PAGE_ROWS a page.
   type Head = { h: string; n: number; g: FacetGroup | null; v: FacetValue | null };
-  type Item = number | Head;
+  /** A set of parts of one shiur, folded (parts.ts), and one of its rows when it is open. */
+  type Fold = { fold: Parts; open: boolean };
+  type Nested = { nest: number };
+  type Item = number | Head | Fold | Nested;
   type Group = Head & { rows: number[]; sub: string };
   const SMALL = 10;
-  const INLINE = 400;
+  // (INLINE is declared with the query, which uses it too.)
   const PAGE_ROWS = 200;
   const groupFacet = (by: Grouping): FacetGroup => (by === 'speaker' ? 'sp' : by === 'series' ? 'se' : 'work');
   function noneLabel(by: Grouping, narrower: boolean): string {
@@ -273,24 +284,50 @@
   /** Page of the unselectable rows when they are paged (back to the first when the rows change). */
   let restPage = $state(0);
   const pageKey = $derived(snap ? JSON.stringify([snap.filter, snap.bs.text, snap.bs.copies, snap.local.group]) : '');
+  /** The folds the reader opened (closed again when the rows change). */
+  let opened = $state.raw(new Set<string>());
   $effect(() => {
     void pageKey;
     restPage = 0;
+    opened = new Set();
   });
+  function toggleFold(k: string) {
+    const next = new Set(opened);
+    if (!next.delete(k)) next.add(k);
+    opened = next;
+  }
+  /** Units (classes) by uid: the fold's title and its page in the archive. */
+  const unitBy = $derived(new Map((data.units ?? []).map((u) => [u.uid, u])));
+  /** One group's rows with its parts folded; an open fold is followed by its rows. */
+  function fold(rows: readonly number[], prefix: string): Item[] {
+    const ix = data.index;
+    if (!ix) return [...rows];
+    const out: Item[] = [];
+    for (const x of foldParts(rows, (o) => ix.u[o], prefix)) {
+      if (typeof x === 'number') out.push(x);
+      else {
+        const open = opened.has(x.key);
+        out.push({ fold: x, open });
+        if (open) for (const o of x.rows) out.push({ nest: o });
+      }
+    }
+    return out;
+  }
+  const rowsOf = (x: Group): Item[] => [headOf(x), ...fold(x.rows, String(x.v))];
   const layout = $derived.by(() => {
     const gs = groups;
     if (!gs) return null;
     // One group (say, one speaker chosen while grouping by speaker): its rows, as before.
-    if (gs.length <= 1) return { outline: [] as Group[], smaller: [] as Group[], items: gs.flatMap((x): Item[] => [headOf(x), ...x.rows]), rest: null, pages: 0 };
+    if (gs.length <= 1) return { outline: [] as Group[], smaller: [] as Group[], items: gs.flatMap(rowsOf), rest: null, pages: 0 };
     const outline = gs.filter((x) => x.v !== null && x.n >= SMALL);
     const small = gs.filter((x) => x.v !== null && x.n < SMALL);
     const rest = gs.find((x) => x.v === null) ?? null;
     const inline = small.reduce((s, x) => s + x.n, 0) + (rest?.n ?? 0);
-    if (inline <= INLINE) return { outline, smaller: [] as Group[], items: [...small, ...(rest ? [rest] : [])].flatMap((x): Item[] => [headOf(x), ...x.rows]), rest: null, pages: 0 };
+    if (inline <= INLINE) return { outline, smaller: [] as Group[], items: [...small, ...(rest ? [rest] : [])].flatMap(rowsOf), rest: null, pages: 0 };
     const pages = rest && rest.n > INLINE ? Math.ceil(rest.n / PAGE_ROWS) : 0;
     const p = Math.min(restPage, Math.max(0, pages - 1));
     const rows = rest ? (pages ? rest.rows.slice(p * PAGE_ROWS, (p + 1) * PAGE_ROWS) : rest.rows) : [];
-    return { outline, smaller: small, items: rest ? [headOf(rest), ...rows] : [], rest, pages };
+    return { outline, smaller: small, items: rest ? [headOf(rest), ...fold(rows, `null:${p}`)] : [], rest, pages };
   });
   /** Groups under subheadings: series by speaker (largest first), the others in one list. */
   function bySub(xs: readonly Group[]): [string, Group[], number][] {
@@ -300,7 +337,13 @@
   }
   const outlineBy = $derived(bySub(layout?.outline ?? []));
   const smallerBy = $derived(bySub(layout?.smaller ?? []));
-  const items = $derived(layout ? layout.items : null);
+  /** Ungrouped, a list that came whole (INLINE rows at most) folds its parts too. */
+  const flat = $derived.by((): Item[] | null => {
+    if (shown.local.group || !res || res.total > INLINE) return null;
+    const all = pages.get(0);
+    return all && all.length === res.total ? fold(all, '') : null;
+  });
+  const items = $derived(layout ? layout.items : flat);
   /** The "Group:" menu: every group that a filter can select, and the one chosen now. */
   const pickable = $derived(groups && groups.length > 1 ? groups.filter((x) => x.v !== null) : []);
   const picked = $derived.by((): Head | null => {
@@ -362,6 +405,7 @@
   // filter change forces no layout of its own.
   $effect(() => {
     void layout;
+    void flat;
     if (listEl) tick().then(measure);
   });
   const length = $derived(items ? items.length : (res?.total ?? 0));
@@ -627,6 +671,37 @@
   </nav>
 {/snippet}
 
+{#snippet foldRow(it: Fold)}
+  {@const f = it.fold}
+  {@const secs = f.rows.reduce((s, o) => s + (data.index?.d[o] ?? 0), 0)}
+  {@const unit = unitBy.get(f.uid)}
+  {@const sp = shown.local.group !== 'speaker' ? nameOf(data.speaker(data.index?.sp[f.rows[0]!])) : ''}
+  <div class="bx-fold" class:open={it.open} data-testid="browse-fold" data-n={f.rows.length}>
+    <button
+      class="bx-fold-btn"
+      aria-expanded={it.open}
+      onclick={() => toggleFold(f.key)}
+      title={it.open ? tr('Hide the parts', 'הסתר את החלקים') : tr('Show the parts', 'הצג את החלקים')}
+    >
+      <span class="bx-fold-chev"><Icon name="chevronDown" /></span>
+      <span class="bx-fold-main">
+        <span class="bx-fold-title" dir="auto">{unit?.title ?? data.index?.t[f.rows[0]!] ?? ''}</span>
+        <span class="bx-fold-meta">
+          {tr(`${formatCount(f.rows.length, 'en')} parts`, `${formatCount(f.rows.length, 'he')} חלקים`)}{#if sp}{' · '}<bdi>{sp}</bdi>{/if}{#if secs}{' · '}{formatDuration(secs, ui.lang)}{/if}
+        </span>
+      </span>
+    </button>
+    <button class="bx-fold-q" onclick={() => player.enqueue(f.rows)} aria-label={tr('Queue all parts', 'הוסף את כל החלקים לתור')} title={tr('Queue all parts', 'הוסף את כל החלקים לתור')}>
+      <Icon name="queue" />
+    </button>
+    {#if unit}
+      <a class="bx-fold-q" href={archiveUrl(unit.path)} aria-label={tr('Open the class page', 'פתח את דף השיעור')} title={tr('Open the class page', 'פתח את דף השיעור')}>
+        <Icon name="external" />
+      </a>
+    {/if}
+  </div>
+{/snippet}
+
 {#snippet entry(x: Group, tid: boolean)}
   {@const g = x.g!}
   {@const v = x.v!}
@@ -852,12 +927,16 @@
 
       <div class="bx-list" bind:this={listEl} style:height={`${length * H}px`} data-testid="browse-rows">
         <!-- A row can sit under two small groups (a recording of two works), so keys carry the position. -->
-        {#each visible as { it, at } (typeof it === 'number' ? it + ':' + at : 'h' + at)}
+        {#each visible as { it, at } (typeof it === 'number' ? it + ':' + at : it && 'fold' in it ? 'f' + it.fold.key : it && 'nest' in it ? 'n' + it.nest + ':' + at : 'h' + at)}
           <div class="bx-it" style:top={`${at * H}px`}>
             {#if it === null}
               <div class="bx-ph"></div>
             {:else if typeof it === 'number'}
               <RecordingRow o={it} showSpeaker={shown.local.group !== 'speaker'} />
+            {:else if 'nest' in it}
+              <div class="bx-nest"><RecordingRow o={it.nest} showSpeaker={shown.local.group !== 'speaker'} /></div>
+            {:else if 'fold' in it}
+              {@render foldRow(it)}
             {:else}
               <div class="bx-gh">
                 {#if it.g && it.v !== null && (layout?.outline.length || layout?.smaller.length)}
@@ -1327,6 +1406,93 @@
     padding: 0 var(--wa-space-s) var(--wa-space-xs);
     font-weight: var(--wa-font-weight-semibold);
     border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  /* A folded set of parts: a row of the same height that opens to show them, indented. */
+  .bx-fold {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: var(--wa-space-s);
+    height: 100%;
+    padding: var(--wa-space-xs) var(--wa-space-s);
+    border-radius: var(--wa-border-radius-m);
+  }
+  .bx-fold:hover {
+    background: color-mix(in oklab, var(--wa-color-brand-fill-quiet) 60%, transparent);
+  }
+  .bx-fold button {
+    margin: 0;
+    color: var(--wa-color-text-normal);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .bx-fold-btn {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--wa-space-s);
+    min-width: 0;
+    padding: 0;
+    text-align: start;
+    cursor: pointer;
+  }
+  .bx-fold-chev {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--wa-color-brand-on-quiet);
+    background: var(--wa-color-brand-fill-quiet);
+    border-radius: var(--wa-border-radius-pill);
+    transition: transform 0.15s;
+  }
+  .bx-fold:not(.open) .bx-fold-chev {
+    transform: rotate(-90deg);
+  }
+  :global([dir='rtl']) .bx-fold:not(.open) .bx-fold-chev {
+    transform: rotate(90deg);
+  }
+  .bx-fold-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .bx-fold-title {
+    font-weight: var(--wa-font-weight-semibold);
+    text-align: match-parent;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bx-fold-meta {
+    color: var(--wa-color-text-quiet);
+    font-size: var(--wa-font-size-s);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .bx-fold-q {
+    color: var(--wa-color-text-normal);
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border-radius: var(--wa-border-radius-pill);
+  }
+  .bx-fold-q:hover {
+    background: var(--wa-color-neutral-fill-quiet);
+  }
+  .bx-nest {
+    height: 100%;
+    margin-inline-start: 1.5rem;
+    border-inline-start: 2px solid var(--wa-color-brand-fill-quiet);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bx-fold-chev {
+      transition: none;
+    }
   }
   .bx-gh .bx-link {
     text-align: match-parent;
