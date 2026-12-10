@@ -1,0 +1,35 @@
+{
+  "slug": "kol-rabbeinu",
+  "name": {"he": "קול רבינו", "en": "Kol Rabbeinu"},
+  "tagline": {"he": "הקלטות הרבי בקולו: התוועדויות, שיחות ומאמרים, לפי תאריך ושנה", "en": "The Rebbe in his own voice: farbrengens, sichos and maamarim by date and year"},
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "yellow", "scheme": "dark"},
+  "brand_key": "#d9902f",
+  "fonts": ["noto-serif-hebrew", "ibm-plex-sans-hebrew", "space-mono"],
+  "select": {"any": [
+    {"speaker": 87},
+    {"all": [{"has": ["genre", "genre:rebbe_voice"]}, {"has": ["genre", "genre:story"]}, {"eq": ["speaker_id", null]}]}
+  ]},
+  "featured": 3,
+  "today": "/day/:cal/",
+  "routes": [
+    {"path": "/", "module": "site:home", "title": {"he": "קול רבינו", "en": "Kol Rabbeinu"}},
+    {"path": "/day/:cal/", "module": "site:day"},
+    {"path": "/calendar/", "module": "site:day", "title": {"he": "לוח השנה", "en": "Calendar"}, "nav": {"he": "לוח", "en": "Calendar"}},
+    {"path": "/year/:year/", "module": "site:year"},
+    {"path": "/years/", "module": "site:year", "title": {"he": "שנים", "en": "Years"}, "nav": {"he": "שנים", "en": "Years"}},
+    {"path": "/f/:event/", "module": "site:event"},
+    {"path": "/sichos/", "module": "site:sichos", "title": {"he": "לקט שיחות", "en": "Sichos"}, "nav": {"he": "שיחות", "en": "Sichos"},
+      "params": {"where": {"has": ["genre", "genre:sicha"]}, "sort": "year", "chips": ["l"], "page_size": 60, "text_filter": true, "topic_min": 8}},
+    {"path": "/sichos/:topic/", "module": "site:sichos", "params": {"where": {"has": ["genre", "genre:sicha"]}, "sort": "year", "chips": [], "page_size": 60, "text_filter": true, "topic_min": 8}},
+    {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
+      "params": {"where": {"has": ["genre", "genre:maamar"]}, "page_size": 60}},
+    {"path": "/yechidus/", "module": "shelf", "title": {"he": "יחידות", "en": "Yechidus"}, "nav": {"he": "יחידות", "en": "Yechidus"},
+      "params": {"where": {"has": ["genre", "genre:yechidus"]}, "sort": "year", "chips": [], "page_size": 60, "text_filter": true}},
+    {"path": "/stories/", "module": "shelf", "title": {"he": "סיפורים", "en": "Stories"}, "nav": {"he": "סיפורים", "en": "Stories"},
+      "params": {"where": {"has": ["genre", "genre:story"]}, "sort": "class", "chips": [], "page_size": 60, "text_filter": true}},
+    {"path": "/about/", "module": "prose", "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}, "params": {"file": "about"}}
+  ]
+}
