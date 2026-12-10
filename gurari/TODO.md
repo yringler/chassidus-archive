@@ -29,6 +29,7 @@ This file tracks what still needs a person: open questions for the owner, cleanu
 - **Possible misattribution:** HM items 48443–48449, "Podo BeSholom (5726) / Series 1" in the English library, are credited to author 59, Reb Shlomo Kaplan, but their file names say `reb_moshe_gourarie`. unified has no flag on them.
 - **The +3 s offset is an HM upload batch, not otzer trimming and not a language effect.** HM files uploaded before 2024-07-01 (the bulk upload of 2024-06-03) run +3.3 s (median) longer than the Drive originals; later uploads, including Yiddish ones, run 0.0 s. unified's findings mark this as a guess; the evidence is in `docs/hm-crosswalk.md`.
 - **Hemshech 5666 pieces are split by site and by abbreviation** (`יוט_של_רה` / `יוט_של_ראש` / `יום_טוב_של`). Our ordered Hebrew and English Hemshech folders are a ready test set.
+- **`year:5675` is missing from unified's vocab** (ויהי הענן תרע"ה); unified creates year sids only for years it has seen, so our `u_year` stays empty for it. Consider exempting `year:` sids the way piece ids are exempt. Other gaps, such as Gemara and Hemshech 5666 sections, are listed in `docs/catalog.md` § Links to unified.
 - **Speaker 73 gaps the crosswalk can fill:** work for 114 of the 118 recordings that lack it, section for all 17 that lack it, and 128 of the 131 `transcript_priority` rows (`data/crosswalk/summary.json`).
 
 ## Cleanup ideas (for the owner's Drive; not done here)
