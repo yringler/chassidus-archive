@@ -21,7 +21,7 @@ Each claim is marked **[V]** (verified on the data), **[E]** (an estimate or jud
 
 - **[V]** 293 of the 524 Yoel Kahn Tanya files carry "Zirkind" (Dovid Zirkind of Heichal Menachem) in their ID3 tags; 162 have an ID3 credit only, 131 an ID3 credit and a courtesy line, and 231 no credit (`data/matches/` `hm_credit`).
 - **[V]** Across all tier-A matches, the HM credit sits in the ID3 fields `encoded_by` (1,096 files), `copyright_message` (830) and `publisher` (187). A handful of credits are in `url_artist`, `title`, `comment` and `composer` (`../otzer/data/catalog/` ID3 table).
-- **[V]** Most tier-A matches carry no HM credit at all: 1,150 of 2,080 have none, 558 have an ID3 credit, 45 a courtesy line and 327 both (`data/matches/` `hm_credit`). 242 otzer files credit HM but have no match (`hm_credit_only` in `data/summary.json`; transcript reason `hm_credit_no_match`).
+- **[V]** Most tier-A matches carry no HM credit at all: 1,150 of 2,080 have none, 558 have an ID3 credit, 45 a courtesy line and 327 both (`data/matches/` `hm_credit`). 242 otzer files credit HM but have no confident match: each has an HM candidate at tier B only, counted in the tier-B total (`hm_credit_only` in `data/summary.json`; transcript reason `hm_credit_no_match`).
 - **[E]** The credits name HM, so HM recorded these classes and otzer re-hosts them. That does not make otzer's current files HM's files: they are re-encoded (next section).
 - **[V]** Dates cannot settle direction. 17,303 of HM's files carry the `Last-Modified` date 3 Jun 2024, and the rest cluster on a few days in 2025 and 2026 (`../chassidus/data/hosting/`). **[E]** These are migration dates, so they show when files were moved, not when they were first published.
 
@@ -41,7 +41,7 @@ Each claim is marked **[V]** (verified on the data), **[E]** (an estimate or jud
 
 - **[V]** 43 of otzer's 58 presenters match an HM author: 28 identically once titles are removed, 14 as the one HM spelling variant, and Piekarski matches two HM authors (an open review question, kind `speaker_ambiguous`). 15 are otzer-only (`data/speakers/`).
 - **[V]** Boruch Wilhelm (281 otzer classes) is otzer-only. HM has no author of that name; the surname matches other Wilhelms, who are different people (`data/speakers/`, review kind `speaker_no_match`).
-- **[V]** A surname alone is never a merge key: the rules need the whole name. The independent check found all 28 exact and 14 strong merges right (`docs/method.md`).
+- **[V]** A surname alone is never a merge key: the rules need the whole name. The independent check found all 14 strong merges right and no wrong merge among the speakers it reviewed; the 28 exact merges are exact normalized-name matches and were not individually hand-checked (`docs/method.md`).
 
 ## HM's structure
 
