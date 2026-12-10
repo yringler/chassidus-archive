@@ -1,0 +1,328 @@
+{
+ "slug": "tanya",
+ "name": {
+  "he": "תניא",
+  "en": "Tanya"
+ },
+ "tagline": {
+  "he": "תניא פרק אחר פרק: כל השיעורים על כל פרק, לפי מגיד השיעור",
+  "en": "Tanya chapter by chapter: every class on every chapter, by teacher"
+ },
+ "group": "sefarim",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "rtl",
+ "wa": {
+  "theme": "default",
+  "palette": "default",
+  "brand": "blue",
+  "scheme": "light"
+ },
+ "brand_key": "#1f3a5f",
+ "fonts": [
+  "frank-ruhl-libre",
+  "heebo"
+ ],
+ "select": {
+  "all": [
+   {
+    "has": [
+     "work",
+     "work:tanya*"
+    ]
+   },
+   {
+    "not": {
+     "has": [
+      "work",
+      "work:tanya/daily"
+     ]
+    }
+   }
+  ],
+  "extra_sources": [
+   "gurari",
+   "baras"
+  ]
+ },
+ "featured": 2,
+ "routes": [
+  {
+   "path": "/",
+   "module": "site:home",
+   "params": {
+    "doors": [
+     {
+      "href": "/likkutei-amarim/",
+      "label": {
+       "he": "לקוטי אמרים",
+       "en": "Likkutei Amarim"
+      },
+      "sub": {
+       "he": "נ״ג פרקים",
+       "en": "53 chapters"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:tanya/likkutei_amarim"
+       ]
+      }
+     },
+     {
+      "href": "/shaar-hayichud/",
+      "label": {
+       "he": "שער היחוד והאמונה",
+       "en": "Shaar HaYichud VehaEmunah"
+      },
+      "sub": {
+       "he": "י״ב פרקים",
+       "en": "12 chapters"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:tanya/shaar_hayichud"
+       ]
+      }
+     },
+     {
+      "href": "/igeres-hateshuva/",
+      "label": {
+       "he": "אגרת התשובה",
+       "en": "Igeres HaTeshuvah"
+      },
+      "sub": {
+       "he": "י״ב פרקים",
+       "en": "12 chapters"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:tanya/igeres_hateshuva"
+       ]
+      }
+     },
+     {
+      "href": "/igeres-hakodesh/",
+      "label": {
+       "he": "אגרת הקודש",
+       "en": "Igeres HaKodesh"
+      },
+      "sub": {
+       "he": "ל״ב סימנים",
+       "en": "32 letters"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:tanya/igeres_hakodesh"
+       ]
+      }
+     },
+     {
+      "href": "/kuntres-acharon/",
+      "label": {
+       "he": "קונטרס אחרון",
+       "en": "Kuntres Acharon"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:tanya/kuntres_acharon"
+       ]
+      }
+     }
+    ],
+    "shelves": [
+     {
+      "title": {
+       "he": "שיעורים באנגלית",
+       "en": "Classes in English"
+      },
+      "where": {
+       "lang_en": true
+      },
+      "limit": 6,
+      "href": "/english/"
+     }
+    ],
+    "people": 10,
+    "today": {
+     "href": "/yomi/today",
+     "label": {
+      "he": "התניא היומי של היום",
+      "en": "Today's daily Tanya portion"
+     }
+    }
+   }
+  },
+  {
+   "path": "/likkutei-amarim/",
+   "module": "site:toc",
+   "params": {
+    "work": "work:tanya/likkutei_amarim",
+    "drop": [
+     "sec:tanya/likkutei_amarim:v1"
+    ]
+   },
+   "title": {
+    "he": "לקוטי אמרים",
+    "en": "Likkutei Amarim"
+   },
+   "nav": {
+    "he": "לקוטי אמרים",
+    "en": "Likkutei Amarim"
+   }
+  },
+  {
+   "path": "/likkutei-amarim/:n/",
+   "module": "section",
+   "params": {
+    "work": "work:tanya/likkutei_amarim"
+   }
+  },
+  {
+   "path": "/shaar-hayichud/",
+   "module": "site:toc",
+   "params": {
+    "work": "work:tanya/shaar_hayichud"
+   },
+   "title": {
+    "he": "שער היחוד והאמונה",
+    "en": "Shaar HaYichud VehaEmunah"
+   }
+  },
+  {
+   "path": "/shaar-hayichud/:n/",
+   "module": "section",
+   "params": {
+    "work": "work:tanya/shaar_hayichud"
+   }
+  },
+  {
+   "path": "/igeres-hateshuva/",
+   "module": "site:toc",
+   "params": {
+    "work": "work:tanya/igeres_hateshuva"
+   },
+   "title": {
+    "he": "אגרת התשובה",
+    "en": "Igeres HaTeshuvah"
+   }
+  },
+  {
+   "path": "/igeres-hateshuva/:n/",
+   "module": "section",
+   "params": {
+    "work": "work:tanya/igeres_hateshuva"
+   }
+  },
+  {
+   "path": "/igeres-hakodesh/",
+   "module": "site:toc",
+   "params": {
+    "work": "work:tanya/igeres_hakodesh"
+   },
+   "title": {
+    "he": "אגרת הקודש",
+    "en": "Igeres HaKodesh"
+   }
+  },
+  {
+   "path": "/igeres-hakodesh/:n/",
+   "module": "section",
+   "params": {
+    "work": "work:tanya/igeres_hakodesh"
+   }
+  },
+  {
+   "path": "/kuntres-acharon/",
+   "module": "site:toc",
+   "params": {
+    "work": "work:tanya/kuntres_acharon"
+   },
+   "title": {
+    "he": "קונטרס אחרון",
+    "en": "Kuntres Acharon"
+   }
+  },
+  {
+   "path": "/kuntres-acharon/:n/",
+   "module": "section",
+   "params": {
+    "work": "work:tanya/kuntres_acharon"
+   }
+  },
+  {
+   "path": "/teachers/",
+   "module": "people",
+   "params": {
+    "cover": [
+     "work:tanya/likkutei_amarim",
+     "work:tanya/shaar_hayichud",
+     "work:tanya/igeres_hateshuva",
+     "work:tanya/igeres_hakodesh",
+     "work:tanya/kuntres_acharon"
+    ]
+   },
+   "title": {
+    "he": "מגידי שיעור",
+    "en": "Teachers"
+   },
+   "nav": {
+    "he": "מגידי שיעור",
+    "en": "Teachers"
+   }
+  },
+  {
+   "path": "/teachers/:speaker/",
+   "module": "course",
+   "params": {
+    "by": "speaker",
+    "coverage": "work:tanya/likkutei_amarim",
+    "page_size": 50
+   }
+  },
+  {
+   "path": "/english/",
+   "module": "shelf",
+   "params": {
+    "where": {
+     "lang_en": true
+    },
+    "sort": "ordinal",
+    "chips": [
+     "sp"
+    ],
+    "page_size": 50,
+    "text_filter": true
+   },
+   "title": {
+    "he": "שיעורים באנגלית",
+    "en": "Classes in English"
+   },
+   "nav": {
+    "he": "באנגלית",
+    "en": "English"
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "params": {
+    "file": "about"
+   },
+   "title": {
+    "he": "אודות",
+    "en": "About"
+   },
+   "nav": {
+    "he": "אודות",
+    "en": "About"
+   }
+  }
+ ]
+}

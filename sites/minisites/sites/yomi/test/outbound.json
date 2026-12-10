@@ -1,0 +1,40 @@
+{
+ "site": "yomi",
+ "note": "Links leaving /yomi/ (sibling mini-sites, the collection index, the archive), collected from a build on real data by MF1. Every recording row also has a Details link to the archive's /r/<id> page; those are summarised under archive_rows.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/yomi/",
+    "/yomi/404.html"
+   ],
+   "pages": 478
+  },
+  {
+   "href": "/tanya/",
+   "from": [
+    "/yomi/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/yomi/",
+    "/yomi/404.html"
+   ],
+   "pages": 478
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 5264,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/13644",
+   "https://archive.shiurim.torahlearningtools.com/r/13662",
+   "https://archive.shiurim.torahlearningtools.com/r/13778",
+   "https://archive.shiurim.torahlearningtools.com/r/13797",
+   "https://archive.shiurim.torahlearningtools.com/r/13817"
+  ]
+ }
+}
