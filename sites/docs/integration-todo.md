@@ -1,0 +1,22 @@
+# Integration to-do (for I1 and the final polish pass)
+
+Collected by the lead from the package reports and screenshots. Each item names where it was seen.
+
+## Correctness
+- **Bidi isolation everywhere.** Hebrew data strings inside English chrome must be in `dir="auto"` / `<bdi>`, with truncation in CSS only. Seen scrambled in the yomi mini-site; sent to MF0 for the framework. Check the archive (A1/A2 `recordingRow`, chips) and explore (`RecordingRow`) too.
+- **One definition of "Tanya".** The explore Seforim map says 5,543 recordings / 3,282 h; the tanya mini-site says 4,041; `subjects.json` gives 3,272 h; the docs' reference count is 5,242. Recordings carry a chapter tag without the work tag, and the teacher-archive copies are counted differently. Pick one rule (in the data pipeline), and have every site show the same headline numbers.
+- **Today strip and yom tov.** The landing page's "before a yom tov" list is hand-made. Use `@hebcal/core` holidays (Chanukah was missing on 30 Kislev). Same for any `today` module.
+- **Rambam labels.** Show the Hebrew halachos name (הלכות שחיטה), not Hebcal's English ("Ritual Slaughter"), in both interface languages.
+- **Units** 5,949 vs 5,976 expected: find the 27 and confirm that the difference is a data rule, not a bug.
+
+## Polish
+- Archive: label the odd chips at the end of the chapter grid ("v1", "הקדמה"); give the header search box a placeholder; drop the work/speaker name from series titles on pages that are already about that work or speaker; remove the stray "·" in `.lede` (A1 `page.css`; also on home); move A2's inline group/grid CSS into `page.css`.
+- Player bar on phones takes three rows, in both the archive and explore. Make it one compact row with an expander.
+- Explore: highlight "Seforim" in the nav on `/voices`; a stray dot near the header on every page; the Seforim map uses only about 70% of the width, and the leaf column is unreadable strips. Show labels on hover/focus and widen the map.
+- yomi: the Tanya card shows the other year-cycle's rows too; restrict it to today's cycle.
+- Landing: load the fonts that mini-site cards name, or fall back cleanly.
+
+## Build and deploy
+- `apps/explore` and `apps/home` generate `wrangler.json(c)` at build time (gitignored). CI must build before deploying. Add the deploy steps to `.github/workflows/sites.yml` (still commented out) with every host as a Custom Domain.
+- `apps/explore/package.json` and `apps/home/package.json` don't declare the workspace packages and tools they import.
+- The data-client search benchmark is flaky under load (38 ms vs 30 ms with eight agents running). Give it headroom or mark it as a perf check outside CI.
