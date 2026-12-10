@@ -160,7 +160,7 @@ The teacher marked this folder as not yet organized. **To resolve:** Re-check af
 
 ### Audio problems (2 files)
 
-The normalizer failed or warned (clipping, very quiet, partly undecodable, …). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
+The normalizer failed or warned (clipping, very quiet, partly undecodable, …), the file is not audio, or it failed 3 times and is quarantined (the sync stops retrying it until it changes in Drive or runs with `--retry-quarantined`). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
 
 | File | ok | Warnings |
 |---|---|---|
