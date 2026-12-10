@@ -95,6 +95,30 @@ export interface Grouping {
   row?(o: Ordinal, key: string): RecordingRowOptions;
   /** Give each group an anchor (`groupId(key)`), for a table of contents. */
   anchors?: boolean;
+  /** A second level: a group whose rows have two or more sub keys is split under subheadings. */
+  sub?: SubGrouping;
+}
+
+/** Subheadings inside a group (a speaker's series on a chapter page). */
+export interface SubGrouping {
+  key(o: Ordinal): string;
+  /** Heading HTML of a subgroup. */
+  head(key: string): string;
+  /** Order of the subgroups inside a group: lower first. */
+  rank(key: string): number;
+}
+
+/** Split a group by series: the largest series first, rows in no series last. */
+export function bySeries(ctx: Ctx, model: Model): SubGrouping {
+  return {
+    key: (o) => String(model.rows[o]!.series_id ?? ''),
+    head: (k) => {
+      const se = k ? model.seriesById(k) : undefined;
+      if (!se) return ctx.ui('Not in a series', 'לא בסדרה');
+      return ctx.link(se, ctx.seriesTitle(se, { speaker: se.speaker_id }) || ctx.seriesTitle(se)) + ` <span class="count">${ctx.ui('series', 'סדרה')}</span>`;
+    },
+    rank: (k) => (k ? -(model.seriesById(k)?.count ?? 0) : 1e9),
+  };
 }
 
 /** Sorts the whole list by group, then within the group, so that pages slice it consistently. */
@@ -108,7 +132,15 @@ export function sortGrouped(model: Model, list: readonly Ordinal[], g: Grouping)
   }
   const rank = new Map<string, number>();
   for (const [k, n] of size) rank.set(k, g.rank ? g.rank(k, n) : -n);
-  const within = g.within ?? ((a: Ordinal, b: Ordinal) => classOrder(model, a, b));
+  const inner = g.within ?? ((a: Ordinal, b: Ordinal) => classOrder(model, a, b));
+  const sub = g.sub;
+  const within = sub
+    ? (a: Ordinal, b: Ordinal) => {
+        const sa = sub.key(a);
+        const sb = sub.key(b);
+        return sa === sb ? inner(a, b) : sub.rank(sa) - sub.rank(sb) || (sa < sb ? -1 : 1);
+      }
+    : inner;
   return [...list].sort((a, b) => {
     const ka = keys.get(a)!;
     const kb = keys.get(b)!;
@@ -120,21 +152,46 @@ export function sortGrouped(model: Model, list: readonly Ordinal[], g: Grouping)
 /** A list already sorted by `sortGrouped`, rendered as consecutive groups. Filterable over 50 rows. */
 export function groupedList(ctx: Ctx, model: Model, list: readonly Ordinal[], g: Grouping, opts: RecordingRowOptions = {}): string {
   if (!list.length) return '';
+  // Groups whose rows fall in two or more subgroups get subheadings.
+  const subs = new Map<string, Set<string>>();
+  if (g.sub) for (const o of list) {
+    const k = g.key(o);
+    let set = subs.get(k);
+    if (!set) subs.set(k, (set = new Set()));
+    set.add(g.sub.key(o));
+  }
+  const split = (k: string) => (subs.get(k)?.size ?? 0) > 1;
   const parts: string[] = [];
   let cur: string | null = null;
+  let curSub: string | null = null;
+  let body = '';
   let rows: string[] = [];
+  const flushSub = () => {
+    if (!rows.length) return;
+    body += curSub !== null && cur !== null && split(cur) ? `<div class="sub"><h4 class="sub-h">${g.sub!.head(curSub)}</h4><ol class="recs">${rows.join('')}</ol></div>` : `<ol class="recs">${rows.join('')}</ol>`;
+    rows = [];
+  };
   const flush = () => {
+    flushSub();
     if (cur === null) return;
     const h = g.head(cur);
     const id = g.anchors ? ` id="${groupId(cur)}"` : '';
-    parts.push(`<section data-group${id}>${h ? `<h3 class="group-h">${h}</h3>` : ''}<ol class="recs">${rows.join('')}</ol></section>`);
-    rows = [];
+    parts.push(`<section data-group${id}>${h ? `<h3 class="group-h">${h}</h3>` : ''}${body}</section>`);
+    body = '';
   };
   for (const o of list) {
     const k = g.key(o);
     if (k !== cur) {
       flush();
       cur = k;
+      curSub = null;
+    }
+    if (g.sub) {
+      const sk = g.sub.key(o);
+      if (sk !== curSub) {
+        flushSub();
+        curSub = sk;
+      }
     }
     rows.push(ctx.recordingRow(o, { ...opts, ...(g.row ? g.row(o, k) : {}) }));
   }
@@ -161,6 +218,7 @@ export function bySpeaker(ctx: Ctx, model: Model, about?: Subject): Grouping {
     },
     rank: (k, n) => (k ? -n : 1),
     row: () => ({ speaker: false }),
+    sub: bySeries(ctx, model),
   };
 }
 
@@ -288,15 +346,83 @@ export interface SubjectPageSpec {
   listHead?: string;
 }
 
-/** The shared subject page: heading, aliases, lede, `top` (page 1), the grouped paged list, pager. */
+/**
+ * What a subject page lists. Up to `OUTLINE_OVER` recordings: all of them. Above that the page is
+ * an outline (its `top` and the speakers, each opening that speaker's slice of the subject) and lists
+ * only the `rest`: recordings whose speaker has no slice of it (fewer than `SLICE_MIN`) or is not listed.
+ */
+export interface SubjectPlan {
+  list: readonly Ordinal[];
+  outline: boolean;
+  rest: readonly Ordinal[];
+}
+
+const plans = new WeakMap<Model, Map<SubjectIndex, SubjectPlan>>();
+
+export function subjectPlan(model: Model, s: Subject): SubjectPlan {
+  let m = plans.get(model);
+  if (!m) plans.set(model, (m = new Map()));
+  let p = m.get(s.i);
+  if (p) return p;
+  const list = canonical(model, model.bySubject(s.i));
+  const outline = list.length > OUTLINE_OVER;
+  const rest = outline ? list.filter((o) => speakerTarget(model, model.index.sp[o], s) === null) : list;
+  m.set(s.i, (p = { list, outline, rest }));
+  return p;
+}
+
+/** Where "this speaker on this subject" lives: the slice, the speaker page when the subject is the
+ * speaker's whole catalog, or null (fewer than `SLICE_MIN`, no speaker, or a facet without slices). */
+export function speakerTarget(model: Model, id: SpeakerId | null | undefined, s: Subject): string | null {
+  const sp = model.speaker(id);
+  if (!sp) return null;
+  const cat = catalog(model, sp.id);
+  const n = sliceCount(cat, s.i);
+  if (n >= SLICE_MIN && n < cat.rows.length) return slicePath(sp, s);
+  return n > 0 && n === cat.rows.length ? sp.path : null;
+}
+
+/**
+ * Every speaker of a subject, largest first. A speaker with a slice of it links there, with the
+ * slice's count; the others link to `fallback(id)` (their group in the list below) or to the
+ * speaker page, with their count in the list.
+ */
+function subjectSpeakers(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[], fallback: (id: SpeakerId) => string | null): string {
+  const items = speakerCounts(model, list).map(([id, n]) => {
+    const sp = model.speaker(id)!;
+    const target = speakerTarget(model, id, s);
+    const count = target ? sliceCount(catalog(model, id), s.i) : n;
+    const href = target ?? fallback(id) ?? sp.path;
+    return [`<a href="${ctx.esc(href)}">${ctx.pick(sp.name_he, sp.name_en) || ctx.label(sp)}</a>`, count] as [string, number];
+  });
+  items.sort((a, b) => b[1] - a[1]);
+  return countChips(ctx, items);
+}
+
+/** The shared subject page: heading, aliases, lede, `top` and the speakers (page 1), then the grouped
+ * paged list, or on a large subject only the recordings no speaker slice holds (`subjectPlan`). */
 export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>, spec: SubjectPageSpec = {}): string {
   const s = model.subjects[route.data.item]!;
   const { page, pages } = route.data;
   const base = s.path;
-  const g = spec.grouping ?? bySpeaker(ctx, model, s);
-  const all = sortGrouped(model, spec.list ?? canonical(model, model.bySubject(s.i)), g);
+  const plan = subjectPlan(model, s);
+  const g: Grouping = plan.outline ? { ...bySpeaker(ctx, model, s), anchors: true } : spec.grouping ?? { ...bySpeaker(ctx, model, s), anchors: true };
+  const all = sortGrouped(model, plan.outline ? plan.rest : plan.list, g);
   const rows = slicePage(all, page);
+  const anchored = g.anchors ? groupsOf(all, g) : [];
+  const anchorOf = (id: SpeakerId) => {
+    const x = anchored.find((a) => a.key === String(id));
+    return x ? `${page === x.page ? '' : pagePath(base, x.page)}#${groupId(x.key)}` : null;
+  };
   const aliases = s.aliases.filter((a) => a !== s.label_he && a !== s.label_en).slice(0, 8);
+  const speakers = subjectSpeakers(ctx, model, s, plan.list, anchorOf);
+  const note = plan.outline
+    ? `<p class="note">${ctx.ui(
+        `Too many recordings for one list: pick a part or a speaker below. Each speaker opens only his recordings on this.${plan.rest.length ? ` Speakers with fewer than ${SLICE_MIN} are listed below.` : ''}`,
+        `יותר מדי הקלטות לרשימה אחת: בחרו חלק או מגיד שיעור למטה. כל מגיד שיעור פותח רק את הקלטותיו בזה.${plan.rest.length ? ` מגידי שיעור עם פחות מ־${SLICE_MIN} מופיעים למטה.` : ''}`,
+      )}</p>`
+    : '';
+  const listHead = plan.outline ? ctx.ui('Other recordings', 'הקלטות נוספות') : (spec.listHead ?? ctx.ui('Recordings', 'הקלטות'));
   const main =
     `<h1>${ctx.name(s.label_he, s.label_en) || ctx.esc(s.sid)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
     lede(ctx, [
@@ -308,9 +434,9 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
     ]) +
     (aliases.length && page === 1 ? `<p class="count">${ctx.ui('Also called', 'נקרא גם')}: ${aliases.map((a) => ctx.text(a)).join(', ')}</p>` : '') +
     (spec.nav ?? '') +
-    (page === 1 ? (spec.top ?? '') : '') +
+    (page === 1 ? note + (spec.top ?? '') + section(ctx.ui('Speakers', 'מגידי שיעור'), speakers) : '') +
     (rows.length
-      ? `<section><h2>${spec.listHead ?? ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, rows, g)}${pager(ctx, base, page, pages)}</section>`
+      ? `<section><h2>${listHead}${plan.outline ? ` <span class="count">${ctx.count(all.length)}</span>` : ''}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, rows, g)}${pager(ctx, base, page, pages)}</section>`
       : '');
   return ctx.layout({
     title: pageTitle(s.label_en ?? s.label_he ?? s.sid, page),
@@ -323,9 +449,12 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
   });
 }
 
-/** Routes for every page of each subject (paged on the length of its list). */
+/** Routes for every page of each subject (paged on what it lists: `subjectPlan`). */
 export function subjectRoutes(model: Model, subjects: readonly Subject[]): Route<Paged<SubjectIndex>>[] {
-  return subjects.flatMap((s) => pagedRoutes(s.path, s.i, canonical(model, model.bySubject(s.i)).length));
+  return subjects.flatMap((s) => {
+    const p = subjectPlan(model, s);
+    return pagedRoutes(s.path, s.i, (p.outline ? p.rest : p.list).length);
+  });
 }
 
 /** Previous / next links among siblings. */

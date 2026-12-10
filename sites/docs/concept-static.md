@@ -140,12 +140,17 @@ One speaker on one subject: `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tany
 - Lede: facet, count, and "<subject> by all speakers" linking to the subject's own page.
 - Rows are grouped by the subject's parts when the parts hold at least half of them (Tanya → Likkutei Amarim, Igeres HaKodesh …; Likkutei Amarim → chapter 1–53), else by the first of work, parsha, year, day, topic, person, genre, rebbe that splits them. Years, days and parshiyos read in calendar order; the rest largest first.
 - A contents line above the list: a part this speaker has a slice of opens that slice; other groups jump to where they start (`page/N#g-<subject>`), so a paged slice still has named places instead of page numbers.
-- The reverse direction: on a subject page, each speaker group heading carries "all N on this →" and the "Speakers" chips' counts link to the same slice when it exists.
+- The reverse direction: on a subject page, each speaker group heading carries "all N on this →" and the "Speakers" list links to the same slice when it exists.
+- Inside a speaker's group (subject pages, slices, short speaker pages), when his rows on it come from two or more series, each series gets an indented subheading, largest series first, "Not in a series" last (`bySeries` in `pages/a2/list.ts`). Reb Yoel Kahn's 28 recordings on Tanya chapter 42 fall under 8 series.
+
+### Subject pages over 200 recordings
+
+Every subject page (sefer, rebbe, section, maamar, topic, person, genre, parsha, day, year; `renderSubject`) lists its speakers, largest first, after its own top sections (parts, chapter grid …). A speaker with a slice of the subject links to the slice with the slice's count; the others link to their group in the list below. Up to 200 recordings the page lists them all, as before. **Above 200 there is no flat list** (owner, 2026-12-10): the parts and the speakers are the way in, and the page lists only the recordings no slice holds (speakers with fewer than 10 on the subject, and "Speaker not listed"), grouped by speaker under "Other recordings". **[V]** Tanya goes from 28 pages to 1 (57 other recordings); 5 subjects still have a second page, all because of rows with no speaker or with many small speakers (Niggun 7 pages: 1,042 of its 1,236 other recordings are by speakers with fewer than 10, 194 have none).
 
 ### Seforim
 
 - `/seforim`: the seven rebbes with recordings in order, each with its works (from `../unified/data/vocab/works.json` `rebbe` and `parent`), then works with no rebbe (Rambam and others). Counts beside each.
-- Work page: its parts (Tanya has four and a daily cycle), its sections as a numbered grid for numbered works (Tanya chapter 1–53 as a table of links with recording counts) or a list for named sections, its pieces, the speakers who teach it (by count), its series, then all recordings 200 a page. **[V]** 11 works have more than 500 recordings and 5 more than 2,000, so the grid and the "by speaker" list come before the long list.
+- Work page: its parts (Tanya has four and a daily cycle), its sections as a numbered grid for numbered works (Tanya chapter 1–53 as a table of links with recording counts) or a list for named sections, its pieces, the speakers who teach it (by count), its series, then the recordings (see [subject pages over 200 recordings](#subject-pages-over-200-recordings)). **[V]** 11 works have more than 500 recordings and 5 more than 2,000.
 - Section page: the section's recordings grouped by speaker, and previous / next section (chapter 26 ← 27 → 28).
 - Piece page: label (`label_he`), its rebbe and year, and every recording of it grouped by speaker. This is the page that shows "this maamar, taught by five people".
 
