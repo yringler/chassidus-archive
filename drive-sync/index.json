@@ -17,11 +17,12 @@
     {"path": "docs/sync.md", "about": "how to run, action rules, manifest schema, tags, failure handling, timing, adding a project in 5 steps"},
     {"path": "scripts/sync.py", "about": "the sync: crawl -> catalog -> plan vs R2 manifest by drive_id -> download/normalize/upload, move, retag, delete"},
     {"path": "scripts/normalize_audio.py", "about": "probe/normalize/retag audio; VERSION constant; reasoning in gurari/docs/audio-normalization.md"},
-    {"path": "scripts/crawl_drive.py", "about": "crawl a public Drive folder tree -> <project>/raw/drive_tree.json"},
+    {"path": "scripts/crawl_drive.py", "about": "crawl a public Drive folder tree, validating every page (fails rather than return a partial tree) -> <project>/raw/drive_tree.json"},
     {"path": "scripts/probe_sizes.py", "about": "Range-request sizes and content types -> <project>/raw/drive_sizes.json"},
     {"path": "scripts/overrides.py", "about": "apply <project>/data/overrides.json to catalog rows (imported by each project's build_catalog.py)"},
     {"path": "scripts/build_todo.py", "about": "regenerate the review queue in <project>/TODO.md"},
     {"path": "scripts/project.py", "about": "--project resolution, sync.json loading, album tag templates"},
-    {"path": "scripts/requirements.txt", "about": "boto3 (plus ffmpeg/ffprobe on PATH)"}
+    {"path": "scripts/requirements.txt", "about": "boto3 (plus ffmpeg/ffprobe on PATH)"},
+    {"path": "tests/run_all.py", "about": "offline regression tests (no R2, no network): runs tests/test_sync.py, test_audio.py, test_todo.py and prints a pass/fail summary; fixtures in tests/fixtures/"}
   ]
 }

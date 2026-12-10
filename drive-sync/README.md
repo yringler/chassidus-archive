@@ -39,3 +39,18 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2   # repeat unt
 | `<prefix>catalog/sync.lock` | Present only while a sync runs |
 
 The scripts never write or delete outside the project's prefix. The bucket holds other content.
+
+## Tests
+
+```sh
+python3 drive-sync/tests/run_all.py     # all three files; exits non-zero on any failure
+```
+
+Offline regression tests (needs `ffmpeg`/`ffprobe` and `boto3`, about 20 s). They never touch R2 or the network: a fake S3 client stands in for boto3, credentials are stripped from the environment, and sockets are blocked. Everything they write goes into a temporary directory.
+
+| File | Covers |
+|---|---|
+| `tests/test_sync.py` | `sync.py` plan/run rules: probe failures, encode verdicts, crawl-page validation and prune, the R2 lock, orphans and reconcile, move ordering, quarantine, manifest saves, an end-to-end run. Copies `baras/` (read-only) into the temp dir. |
+| `tests/test_audio.py` | `normalize_audio.py` on synthetic audio: WAV header repairs, not-audio verdicts, killed decoders, Ctrl-C isolation |
+| `tests/test_todo.py` | `build_todo.py` never drops hand-written text in `TODO.md` |
+| `tests/fixtures/drive_pages/` | Saved public Drive listing pages (baras root and two empty folders) for the crawl parser |

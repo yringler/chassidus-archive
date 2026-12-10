@@ -38,10 +38,12 @@ import shutil
 import struct
 import subprocess
 import sys
+import threading
 import unicodedata
 from pathlib import Path
 
-__all__ = ["NormalizeError", "probe", "normalize", "retag", "build_tag", "TARGET", "VERSION"]
+__all__ = ["NormalizeError", "TransientError", "NOT_AUDIO_KINDS", "not_audio_kind", "probe", "normalize",
+           "retag", "build_tag", "kill_children", "TARGET", "VERSION"]
 
 # Bump when a change here changes the output bytes for the same source and tags (target,
 # filter chain, encoder settings, tag layout). sync.py re-encodes every file whose manifest
@@ -86,11 +88,33 @@ class NormalizeError(Exception):
     """Source is not decodable audio, or the output failed verification.
 
     `.result` holds whatever was gathered before the failure (may be None).
+    Use not_audio_kind(e.result) to tell a positive "this is not audio" verdict from a failure.
     """
 
     def __init__(self, message: str, result: dict | None = None):
         super().__init__(message)
         self.result = result
+
+
+class TransientError(NormalizeError):
+    """ffmpeg/ffprobe was killed (signal, OOM killer, shutdown): says nothing about the file. Retry."""
+
+
+# Sniffed kinds that are positively not audio. Only these may make a caller delete an earlier
+# upload; "unknown" (bytes we cannot identify) is not audio for us, but is not proof either.
+NOT_AUDIO_KINDS = {"pdf", "zip", "html", "playlist", "empty"}
+
+
+def not_audio_kind(result: dict | None) -> str | None:
+    """'pdf', 'html', ... or 'unknown' when the source was sniffed as non-audio; None otherwise.
+
+    A file sniffed as an audio format that then fails to decode is NOT "not audio": it is a
+    failure (damaged file, or a killed decoder) and must be retried, never treated as a verdict.
+    """
+    for i in ((result or {}).get("source") or {}).get("issues") or []:
+        if i.startswith("not_audio:"):
+            return i.split(":", 1)[1]
+    return None
 
 
 # --------------------------------------------------------------------------
@@ -124,6 +148,8 @@ def _sniff(head: bytes) -> tuple[str, int]:
             break
         pos += n
     b = head[pos:pos + 64]
+    if not head:
+        return "empty", 0
     if pos >= len(head):
         return ("mp3" if pos else "unknown"), pos  # tag larger than our window
     if b[:4] in (b"RIFF", b"RF64") and b[8:12] == b"WAVE":
@@ -616,6 +642,21 @@ def _parse_wav(mm, size: int) -> dict:
                 out["issues"].append(f"data_truncated(header={csz},present={avail})")
             elif avail - csz > 1:
                 out["trailing_bytes_after_data"] = avail - csz - (csz & 1)
+                # Is the tail more chunks (LIST, id3, ...) or audio the header forgot to count?
+                # Audio data parsed as a chunk header gives a non-ASCII id or a size past EOF.
+                j = i + 8 + csz + (csz & 1)
+                nid = bytes(mm[j:j + 4])
+                nsz = struct.unpack("<I", mm[j + 4:j + 8])[0] if j + 8 <= size else None
+                chunk_like = (len(nid) == 4 and all(32 <= c < 127 for c in nid) and nsz is not None
+                              and j + 8 + nsz <= size)
+                f = out.get("fmt") or {}
+                al = f.get("channels", 0) * ((f.get("bits_per_sample", 0) + 7) // 8)
+                half_s = al * f.get("sample_rate", 0) // 2
+                if not chunk_like and half_s and out["trailing_bytes_after_data"] >= half_s:
+                    out["issues"].append(f"data_size_short(header={csz},file_has={avail})")
+                    out["data_size_short"] = True
+                    out["data_bytes_present"] = avail - (avail % al)
+                    break
         elif cid == b"LIST" and mm[i + 8:i + 12] == b"INFO":
             j = i + 12
             while j + 8 <= i + 8 + csz:
@@ -645,21 +686,48 @@ def _parse_wav(mm, size: int) -> dict:
 # subprocess helpers
 
 
+_CHILDREN: set = set()
+_CHILDREN_LOCK = threading.Lock()
+
+
+def kill_children() -> None:
+    """Kill every ffmpeg/ffprobe this process started (they run in their own session)."""
+    with _CHILDREN_LOCK:
+        procs = list(_CHILDREN)
+    for pr in procs:
+        try:
+            pr.kill()
+        except OSError:
+            pass
+
+
 def _run(cmd: list[str], timeout: float | None = None) -> subprocess.CompletedProcess:
+    """Run a tool in its own session, so a terminal Ctrl-C meant for the caller does not kill it."""
     t = timeout or TIMEOUT_S
+    pr = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          start_new_session=True)
+    with _CHILDREN_LOCK:
+        _CHILDREN.add(pr)
     try:
-        return subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, timeout=t)
+        out, err = pr.communicate(timeout=t)
     except subprocess.TimeoutExpired as e:
-        raise NormalizeError(f"{Path(cmd[0]).name} timed out after {t:.0f}s") from e
+        pr.kill()
+        pr.communicate()
+        raise TransientError(f"{Path(cmd[0]).name} timed out after {t:.0f}s") from e
+    finally:
+        with _CHILDREN_LOCK:
+            _CHILDREN.discard(pr)
+    if pr.returncode < 0:
+        raise TransientError(f"{Path(cmd[0]).name} was killed by signal {-pr.returncode}")
+    return subprocess.CompletedProcess(cmd, pr.returncode, out, err)
 
 
-def _input_args(path: Path, demuxer: str) -> list[str]:
-    return ["-protocol_whitelist", "file", "-f", demuxer, "-i", "file:" + str(path.resolve())]
+def _input_args(path: Path, demuxer: str, opts: tuple = ()) -> list[str]:
+    return ["-protocol_whitelist", "file", *opts, "-f", demuxer, "-i", "file:" + str(path.resolve())]
 
 
-def _ffprobe(path: Path, demuxer: str) -> dict | None:
-    cmd = [FFPROBE, "-v", "error", "-hide_banner", "-protocol_whitelist", "file", "-f", demuxer,
+def _ffprobe(path: Path, demuxer: str, opts: tuple = ()) -> dict | None:
+    cmd = [FFPROBE, "-v", "error", "-hide_banner", "-protocol_whitelist", "file", *opts, "-f", demuxer,
            "-show_format", "-show_streams", "-of", "json", "file:" + str(path.resolve())]
     r = _run(cmd)
     if r.returncode != 0:
@@ -755,9 +823,9 @@ def _parse_log(text: str) -> dict:
             "noise_floor_db": nf if nf is None or nf > -200 else None}
 
 
-def _ffmpeg_cmd(path: Path, demuxer: str, loglevel: str = "info") -> list[str]:
+def _ffmpeg_cmd(path: Path, demuxer: str, loglevel: str = "info", opts: tuple = ()) -> list[str]:
     return [FFMPEG, "-nostdin", "-hide_banner", "-nostats", "-loglevel", f"repeat+level+{loglevel}",
-            "-err_detect", "ignore_err"] + _input_args(path, demuxer)
+            "-err_detect", "ignore_err"] + _input_args(path, demuxer, opts)
 
 
 def _measure_graph(channels: int, mix: str, with_channels: bool, with_loudnorm: bool = False) -> str:
@@ -790,10 +858,10 @@ def _mix_expr(channels: int, strategy: str) -> str:
 
 
 def _measure(path: Path, demuxer: str, channels: int, strategy: str, with_channels: bool,
-             expect_s: float | None = None, with_loudnorm: bool = False) -> dict:
+             expect_s: float | None = None, with_loudnorm: bool = False, opts: tuple = ()) -> dict:
     mix = _mix_expr(channels, strategy)
     graph = _measure_graph(channels, mix, with_channels, with_loudnorm)
-    cmd = _ffmpeg_cmd(path, demuxer) + ["-filter_complex", graph, "-map", "[out]", "-f", "null", "-"]
+    cmd = _ffmpeg_cmd(path, demuxer, opts=opts) + ["-filter_complex", graph, "-map", "[out]", "-f", "null", "-"]
     r = _run(cmd, timeout=300 + expect_s if expect_s else None)
     log = _parse_log(r.stderr.decode("utf-8", "replace"))
     log["returncode"] = r.returncode
@@ -853,8 +921,11 @@ def _analyze(path: Path, with_loudnorm: bool = False) -> tuple[dict, dict]:
     if tags.get("riff_info"):
         tags["issues"].append("riff_info_tags")
     p["tags"] = tags
+    # a WAV whose data size is smaller than its audio: make the demuxer read to EOF
+    opts = ("-ignore_length", "1") if fmt == "wav" and p["wav"].get("data_size_short") else ()
+    priv["input_opts"] = opts
 
-    fp = _ffprobe(path, demuxer)
+    fp = _ffprobe(path, demuxer, opts)
     astreams = [s for s in (fp or {}).get("streams", []) if s.get("codec_type") == "audio"]
     if not astreams:
         p["issues"].append("no_audio_stream")
@@ -908,7 +979,7 @@ def _analyze(path: Path, with_loudnorm: bool = False) -> tuple[dict, dict]:
     # one decode pass: decode errors, channel comparison, loudness, silence, sample count
     ch = p["channels"]
     m = _measure(path, demuxer, ch, "mix", with_channels=True, expect_s=p["duration_declared"],
-                 with_loudnorm=with_loudnorm)
+                 with_loudnorm=with_loudnorm, opts=opts)
     sr = p["sample_rate"]
     mixvd = m["volumedetect"].get("mix", {})
     p["duration_decoded"] = round(mixvd.get("n_samples", 0) / sr, 3) if sr else None
@@ -945,7 +1016,7 @@ def _analyze(path: Path, with_loudnorm: bool = False) -> tuple[dict, dict]:
     p["channels_analysis"] = ca
     if strategy != "mix":  # rare: measure exactly what will be encoded
         m2 = _measure(path, demuxer, ch, strategy, with_channels=False, expect_s=p["duration_decoded"],
-                      with_loudnorm=with_loudnorm)
+                      with_loudnorm=with_loudnorm, opts=opts)
         loud, sil, vdm, nf, ln1 = (m2["loudness"], m2["silence"], m2["volumedetect"].get("mix", {}),
                                    m2["noise_floor_db"], m2["loudnorm_pass1"])
     else:
@@ -1188,7 +1259,12 @@ def normalize(src: Path, dst: Path, tags: dict[str, str]) -> dict:
     warnings: list[str] = []
     sp, priv = _analyze(src, with_loudnorm=True)
     if not sp["is_audio"]:
-        raise NormalizeError(f"source is not decodable audio ({', '.join(sp['issues']) or sp['sniffed_format']})",
+        if not_audio_kind({"source": sp}):
+            raise NormalizeError(f"source is not decodable audio ({', '.join(sp['issues']) or sp['sniffed_format']})",
+                                 {"ok": False, "source": sp})
+        # sniffed as audio but nothing decoded: a damaged file or a broken tool, never a "not audio" verdict
+        raise NormalizeError(f"source looks like {sp['sniffed_format']} but did not decode "
+                             f"({', '.join(i for i in sp['issues'] if not i.startswith('tag:'))})",
                              {"ok": False, "source": sp})
     loud = priv.get("loudness") or {}
     if loud.get("I") is None or loud["I"] <= -70 or loud.get("TP") is None:
@@ -1246,6 +1322,10 @@ def normalize(src: Path, dst: Path, tags: dict[str, str]) -> dict:
                        ("trailing_silence", f"{sp['silence']['trailing_s']} s of trailing silence kept (never trimmed)")):
         if code in sp["issues"]:
             warnings.append(text)
+    if (sp.get("wav") or {}).get("data_size_short"):
+        w = sp["wav"]
+        warnings.append(f"WAV header counts {w['data_bytes_header']} bytes of audio but the file holds "
+                        f"{w['data_bytes_present']}; decoded all of it (header length ignored)")
     if sp.get("streams", {}).get("audio", 1) > 1:
         warnings.append("source has several audio streams; used the first")
     if sp.get("streams", {}).get("video"):
@@ -1258,7 +1338,7 @@ def normalize(src: Path, dst: Path, tags: dict[str, str]) -> dict:
         tmp_audio = dst.with_name(f".{dst.name}.{os.getpid()}.audio.tmp")
         tmp_final = dst.with_name(f".{dst.name}.{os.getpid()}.tmp")
         try:
-            cmd = _ffmpeg_cmd(src, priv["demuxer"]) + [
+            cmd = _ffmpeg_cmd(src, priv["demuxer"], opts=priv.get("input_opts", ())) + [
                 "-filter_complex", f"[0:a:0]{chain}[out]", "-map", "[out]",
                 "-map_metadata", "-1", "-map_chapters", "-1",
                 "-c:a", "libmp3lame", "-b:a", f"{bitrate}k", "-compression_level", str(TARGET["lame_quality"]),

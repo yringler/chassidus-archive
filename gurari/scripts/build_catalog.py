@@ -32,6 +32,7 @@ OUT = ROOT / "data" / "catalog"
 
 R2_AUDIO_PREFIX = "gurari/audio/"
 AUDIO_EXTS = {"mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac", "wma", "amr", "3gp", "mp4", "webm", "aif", "aiff"}
+NON_AUDIO_EXTS = {"pdf", "doc", "docx", "txt", "rtf", "jpg", "jpeg", "png", "gif", "mov", "avi", "mkv", "zip"}
 
 # Bitrate ratio of 16-bit/44.1 kHz stereo PCM (1411.2 kbps) to a 128 kbps MP3.
 # A WAV whose size is this multiple of an MP3 with the same part number is very likely
@@ -93,9 +94,16 @@ def parse_drive_date(text: str, crawl_day: date) -> str:
         return date(y, mo, d).isoformat()
     m = re.fullmatch(r"([A-Z][a-z]{2}) (\d{1,2})", text)
     if m and m.group(1) in MONTHS:
-        d = date(crawl_day.year, MONTHS[m.group(1)], int(m.group(2)))
+        mo, dd = MONTHS[m.group(1)], int(m.group(2))
+        try:
+            d = date(crawl_day.year, mo, dd)
+        except ValueError:  # Feb 29 seen in a non-leap year: it was last year's... or the year before's
+            d = date(crawl_day.year + 1, 1, 1)
         if d > crawl_day:  # 'Mon D' always means the last 12 months
-            d = date(crawl_day.year - 1, d.month, d.day)
+            try:
+                d = date(crawl_day.year - 1, mo, dd)
+            except ValueError:
+                raise ValueError(f"unrecognised Drive date: {text!r} (no such day in the last 12 months)") from None
         return d.isoformat()
     if re.fullmatch(r"\d{1,2}:\d{2}\s*[AP]M", text, re.I):
         return crawl_day.isoformat()
@@ -256,7 +264,14 @@ def main() -> None:
 
         is_audio_name = ext_l in AUDIO_EXTS
         is_audio_served = ctype.startswith("audio/")
-        is_audio = is_audio_name or is_audio_served
+        # A failed size probe (network, throttling, an HTML interstitial) says nothing about the file.
+        # "Unknown" must not become "not audio": that would drop its R2 key and make the sync delete it.
+        probe_unknown = (not sz or sz.get("ok") is False or sz.get("size") in (None, -1)
+                         or not ctype or ctype.startswith("text/html"))
+        is_audio = is_audio_name or is_audio_served or (probe_unknown and ext_l not in NON_AUDIO_EXTS)
+        if probe_unknown:
+            flags.append("probe_failed")
+            notes.append(f"size/type probe failed ({sz.get('status') if sz else 'not probed'}); kept as audio until known")
         if is_audio_name and (not is_audio_served or not icon.startswith("audio/")):
             flags.append("mislabeled_type")
             notes.append(f"named .{ext_l} but served as {ctype or '?'} with Drive icon {icon or '?'}; "

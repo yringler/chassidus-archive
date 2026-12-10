@@ -52,6 +52,23 @@ def load(root: Path, rel: str):
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
+class MarkerError(SystemExit):
+    pass
+
+
+def splice(text: str, generated: str) -> str:
+    """Replace the generated block. Hand-written text is never dropped: with exactly one BEGIN
+    followed by exactly one END the block is replaced; with neither it is appended; anything
+    else (a missing, duplicated or misordered marker) is an error and nothing is written."""
+    nb, ne = text.count(BEGIN), text.count(END)
+    if nb == 0 and ne == 0:
+        return text.rstrip() + "\n\n" + generated + "\n"
+    if nb != 1 or ne != 1 or text.index(BEGIN) > text.index(END):
+        raise MarkerError(f"TODO.md: expected one '{BEGIN[:40]}…' followed by one '{END}', found "
+                          f"{nb} BEGIN and {ne} END marker(s). Fix the markers by hand; nothing was written.")
+    return text[: text.index(BEGIN)] + generated + text[text.index(END) + len(END):]
+
+
 def link(text: str, url: str) -> str:
     return f"[{text.replace('|', '/').replace(']', ')')}]({url})"
 
@@ -101,13 +118,16 @@ def main(argv=None) -> None:
            and "audio_warning" not in (by_id[a["drive_id"]].get("acked_flags") or "")]
     if bad:
         out += [f"### Audio problems ({len(bad)} files)", "",
-                "The normalizer failed or warned (clipping, very quiet, partly undecodable, …). "
+                "The normalizer failed or warned (clipping, very quiet, partly undecodable, …), the file is not "
+                "audio, or it failed 3 times and is quarantined (the sync stops retrying it until it changes "
+                "in Drive or runs with `--retry-quarantined`). "
                 "**To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.", "",
                 "| File | ok | Warnings |", "|---|---|---|"]
         for a in bad:
             r = by_id[a["drive_id"]]
             w = "; ".join(a.get("warnings") or []).replace("|", "/")
-            out.append(f"| {link(r['drive_path'], r['drive_url'])} | {'yes' if a.get('ok') else '**no**'} | {w} |")
+            ok = "**quarantined**" if a.get("quarantined") else ("yes" if a.get("ok") else "**no**")
+            out.append(f"| {link(r['drive_path'], r['drive_url'])} | {ok} | {w} |")
         out.append("")
         total += len(bad)
 
@@ -117,14 +137,12 @@ def main(argv=None) -> None:
     generated = "\n".join(out)
 
     if TODO.exists():
-        text = TODO.read_text(encoding="utf-8").replace(LEGACY_BEGIN, BEGIN)
-        if BEGIN in text and END in text:
-            text = text[: text.index(BEGIN)] + generated + text[text.index(END) + len(END):]
-        else:
-            text = text.rstrip() + "\n\n" + generated + "\n"
+        text = splice(TODO.read_text(encoding="utf-8").replace(LEGACY_BEGIN, BEGIN), generated)
     else:
         text = f"# TODO: {ROOT.name}\n\n" + generated + "\n"
-    TODO.write_text(text, encoding="utf-8")
+    tmp = TODO.with_name(TODO.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(TODO)
     print(f"TODO.md: {total} items in the review queue")
 
 

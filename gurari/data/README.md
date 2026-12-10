@@ -47,6 +47,7 @@ Everything under `catalog/` is rebuilt by `scripts/build_catalog.py` from `raw/d
 | `likely_same_recording` | A WAV and an MP3 with the same part number whose sizes differ by the 1411.2/128 kbps ratio (±0.2%). The MP3 is probably an encode of the WAV |
 | `mislabeled_type` | Name says audio but the served type or the Drive icon says otherwise |
 | `no_size` | The size probe failed |
+| `probe_failed` | The size/type probe got no usable answer (an error, an HTML page, or no `Content-Range`). The row keeps its audio key unless its extension is plainly not audio, and the sync leaves it alone until a probe succeeds |
 | `unsorted_folder` | Under a folder whose name says it is not yet organized (`לא מסודר`, `לא כ"כ מסודר`) |
 | `name_says_missing` | The filename itself says part of the shiur, or another shiur, is missing |
 | `no_part_number` | No shiur number could be parsed from the filename |
@@ -105,16 +106,19 @@ Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, 
 |---|---|
 | `drive_id` | Google Drive file ID; joins to `catalog/files.drive_id` |
 | `drive_path` | The file's Drive path when it was last synced |
-| `status` | `uploaded` (normalized MP3 is in R2), `skipped` (not audio; nothing uploaded) or `failed` (nothing uploaded yet; retried on the next run) |
+| `status` | `uploaded` (normalized MP3 is in R2), `skipped` (not audio; nothing uploaded) or `failed` (nothing uploaded yet; retried on the next run). A failed update of an uploaded file stays `uploaded`, with `last_error` |
 | `r2_audio_key` | Key of the normalized MP3 in R2. Empty unless `uploaded` |
 | `ok` | `normalize()`'s verdict: false when 1 s or more of the source could not be decoded (the salvaged rest is still uploaded), and always false for `skipped`/`failed` |
 | `warnings` | The normalizer's warnings (clipped source, low sample rate, partly damaged, loudness off target…), or `skipped: …` for a skipped file |
 | `skip_reason` | Why a file was skipped, e.g. `source is not decodable audio (not_audio:pdf)` |
 | `last_error` | The last processing error. For an `uploaded` file, the R2 copy is from the previous source version and the update is retried next run |
-| `missing_since` | When the sync first saw that an uploaded file had disappeared from Drive. It stays in R2 unless the sync runs with `--prune` |
+| `attempts` | Failures in a row on the current source version; reset when the source changes |
+| `quarantined` | `True` after 3 failures on the same source: later runs skip it until the source changes or the sync runs with `--retry-quarantined` |
+| `missing_since` | When the sync first saw that an uploaded file had disappeared from Drive. It stays in R2 unless the sync runs with `--prune` and the file is still missing on a crawl at least 24 h later with its folder still listed |
 | `source_format` | Format sniffed from the bytes: `mp3`, `wav`, `mp4`, `amr`, or `pdf`/`html`/… for skipped files |
 | `source_codec`, `source_sample_rate`, `source_channels`, `source_bit_rate` | From ffprobe on the downloaded original |
 | `source_duration_s` | Decoded duration of the original, seconds |
+| `source_drive_last_modified` | The `Last-Modified` header Drive served for the original (second precision). A change means the file was replaced, even with the same size and date |
 | `source_size_bytes`, `source_sha256` | Size and SHA-256 of the downloaded original (the size equals `catalog/files.size_bytes`; the sync checks this) |
 | `source_loudness_I`, `source_true_peak` | Original's integrated loudness (LUFS) and true peak (dBTP) |
 | `output_duration_s`, `output_size_bytes`, `output_sha256` | The uploaded MP3 |
@@ -135,9 +139,9 @@ Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, 
 | `normalizer_version` | `normalize_audio.VERSION` during the run |
 | `catalog_files` | Rows in `catalog/files.json` |
 | `manifest_before`, `manifest_after` | Entries in the R2 manifest before and after |
-| `planned` | Planned actions, `action=count;…`: `new`, `retry`, `changed`, `reencode`, `move`, `retag`, `move_retag`, `delete_excluded`, `delete_not_audio`, `delete_pruned`, `drop`, `noop`, `skipped_unchanged`, `excluded`, `kept_deleted`, `reappeared` |
-| `done` | Outcomes, `outcome=count;…`: the action names, plus `skipped` (not audio), `unchanged_source` (Drive date changed but the bytes did not, so no re-encode), `deleted`, `dropped`, `failed` |
-| `failed` | Files that failed this run (they are retried next run) |
+| `planned` | Planned actions, `action=count;…`: `new`, `retry`, `changed`, `reencode`, `move`, `retag`, `move_retag`, `delete_excluded`, `delete_not_audio`, `delete_pruned`, `check_excluded` (excluded but never recorded as uploaded: remove any stray object at its key), `drop`, `noop`, `skipped_unchanged`, `excluded`, `kept_deleted`, `kept_not_audio` (no longer audio by name/type; kept without `--prune`), `quarantined`, `probe_failed` (size probe failed; left alone), `reappeared` |
+| `done` | Outcomes, `outcome=count;…`: the action names, plus `skipped` (not audio), `unchanged_source` (Drive date changed but the bytes did not, so no re-encode), `deleted`, `dropped`, `excluded` (`check_excluded` found nothing to remove), `failed`, `not_started` / `not_uploaded` (the run was aborted or lost its lock before the file started or before its upload) |
+| `failed` | Files that failed this run (they are retried next run, until quarantined) |
 | `bytes_downloaded`, `bytes_uploaded` | Bytes fetched from Drive and written to R2 |
 | `audio_hours_encoded` | Hours of source audio encoded this run |
 | `stopped_early` | `yes` if `--max-hours` or a signal stopped the run before all planned jobs started |
