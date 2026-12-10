@@ -1,0 +1,430 @@
+/**
+ * The landing page's templates: `/` (index.html), `/about` (about.html) and the 404.
+ * Template strings with `esc()` on every data string (build-plan.md rules).
+ */
+import type { MiniGroup, RegistryEntry, SiteKey } from '@tlt/data/types';
+import { esc, num, t, tx, url } from './html';
+import type { PageModel, Teacher } from './model';
+import { ARCHIVE_CARD_CLASSES, EXPLORE_CARD_CLASSES, HOME_CLASSES } from './ui';
+
+export interface Assets {
+  /** Minified style sheet, inlined. */
+  css: string;
+  /** Inline `<head>` scripts (language, colour scheme), in order. */
+  headScripts: string[];
+  /** Inline script at the end of the index page's body (the Today strip). */
+  todayScript: string;
+  /** The language switch HTML (from @tlt/ui). */
+  langSwitch: string;
+  /** Path of the Open Graph image. */
+  ogImage: string;
+}
+
+type Page = 'home' | 'about' | 'notfound';
+
+const GROUPS: Record<MiniGroup, [string, string]> = {
+  daily: ['Every day', 'לימוד יומי'],
+  calendar: ['By the calendar', 'לפי הזמן'],
+  sefarim: ['A sefer', 'ספרים'],
+  voices: ['Voices', 'קולות'],
+  table: ['At the table', 'התוועדות'],
+  start: ['Start here', 'להתחלה'],
+};
+
+const LANGS: Record<string, [string, string]> = {
+  yi: ['Yiddish', 'יידיש'],
+  en: ['English', 'אנגלית'],
+  he: ['Hebrew', 'לשון הקודש'],
+};
+
+const HM = 'https://chassidus.com';
+const OTZER = 'https://otzerhachassidus.com';
+
+function host(m: PageModel, k: SiteKey): string {
+  return m.config.sites[k].host;
+}
+function siteName(m: PageModel, k: SiteKey): string {
+  const n = m.config.sites[k].name;
+  return tx(n.en, n.he);
+}
+
+/** `<svg><use>` of a symbol in the sprite. */
+function icon(name: string, cls = ''): string {
+  return `<svg class="i${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+}
+
+/** The sprite: the few icons the page uses, once (paths from @tlt/ui/icons, same 24-unit grid). */
+const SPRITE =
+  `<svg xmlns="http://www.w3.org/2000/svg" hidden><defs>` +
+  `<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>` +
+  `<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>` +
+  `<symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol>` +
+  `<symbol id="i-language" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>` +
+  `<symbol id="i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>` +
+  `<symbol id="i-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="currentColor"/><path fill="#fff" d="M16 5.5c.6 3.4 4.6 5.6 4.6 10.1a4.6 4.6 0 0 1-9.2 0c0-2 1-3.3 2-4.4.2 1.6 1 2.6 2 2.6-.7-3.1-.3-5.9.6-8.3z"/><rect x="10" y="22.5" width="12" height="2.2" rx="1.1" fill="#fff" opacity=".85"/></symbol>` +
+  `</defs></svg>`;
+
+/** The calendar wheel behind the hero: a ring of day ticks with today at the top (decorative). */
+const WHEEL =
+  `<svg class="wheel" viewBox="0 0 400 400" aria-hidden="true" focusable="false">` +
+  `<circle cx="200" cy="200" r="190" fill="none" stroke="currentColor" stroke-width=".75" opacity=".5"/>` +
+  `<circle cx="200" cy="200" r="168" fill="none" stroke="currentColor" stroke-width="16" stroke-dasharray="1.2 1.67" opacity=".55"/>` +
+  `<circle cx="200" cy="200" r="140" fill="none" stroke="currentColor" stroke-width=".75" stroke-dasharray="2 6" opacity=".6"/>` +
+  `<circle cx="200" cy="200" r="96" fill="none" stroke="currentColor" stroke-width=".75" opacity=".35"/>` +
+  `<g stroke="currentColor" stroke-width="2" opacity=".5">` +
+  Array.from({ length: 12 }, (_, i) => {
+    const a = (i * Math.PI) / 6;
+    const p = (r: number) => `${(200 + r * Math.sin(a)).toFixed(1)} ${(200 - r * Math.cos(a)).toFixed(1)}`;
+    return `<path d="M${p(178)}L${p(196)}"/>`;
+  }).join('') +
+  `</g><rect class="now" x="197" y="16" width="6" height="40" rx="3"/></svg>`;
+
+function head(m: PageModel, a: Assets, page: Page): string {
+  const home = host(m, 'home');
+  const name = m.config.sites.home.name;
+  const path = page === 'about' ? '/about' : '/';
+  const canonical = url(home, path);
+  const title =
+    page === 'about' ? `About · ${name.en}` : page === 'notfound' ? `Page not found · ${name.en}` : `${name.en} · ${name.he}`;
+  const desc = `${num(m.counts.recordings)} recorded shiurim in Chassidus by ${num(m.counts.speakers)} speakers: search, browse by sefer, parsha and date, and listen. In English and Hebrew.`;
+  const og = url(home, a.ogImage);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: name.en,
+    alternateName: name.he,
+    url: url(home),
+    inLanguage: ['en', 'he'],
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: { '@type': 'EntryPoint', urlTemplate: `${url(host(m, 'archive'), '/search')}?q={search_term_string}` },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+  return (
+    `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    a.headScripts.map((s) => `<script>${s}</script>`).join('') +
+    `<title>${esc(title)}</title>` +
+    `<meta name="description" content="${esc(desc)}">` +
+    `<meta name="color-scheme" content="light dark">` +
+    `<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">` +
+    `<meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">` +
+    (page === 'notfound'
+      ? `<meta name="robots" content="noindex">`
+      : `<link rel="canonical" href="${esc(canonical)}">` +
+        `<link rel="alternate" hreflang="en" href="${esc(canonical)}?lang=en">` +
+        `<link rel="alternate" hreflang="he" href="${esc(canonical)}?lang=he">` +
+        `<link rel="alternate" hreflang="x-default" href="${esc(canonical)}">`) +
+    `<link rel="icon" href="/favicon.svg" type="image/svg+xml">` +
+    `<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(name.en)}">` +
+    `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">` +
+    `<meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(og)}">` +
+    `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">` +
+    `<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="he_IL">` +
+    `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}">` +
+    `<meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(og)}">` +
+    `<style>${a.css}</style>` +
+    (page === 'home' ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '') +
+    `</head>`
+  );
+}
+
+function header(m: PageModel, a: Assets): string {
+  return (
+    `<header class="top wrap">` +
+    `<a class="brand" href="/">${icon('mark', 'mark')}<span>${siteName(m, 'home')}</span></a>` +
+    a.langSwitch.replace(/(<a [^>]*>)/g, `$1${icon('language')}`) +
+    `</header>`
+  );
+}
+
+function searchForm(m: PageModel, id: string): string {
+  return (
+    `<form class="search" role="search" action="${esc(url(host(m, 'archive'), '/search'))}" method="get">` +
+    `<label class="vh" for="${id}">${t('Search the archive', 'חיפוש בארכיון')}</label>` +
+    `${icon('search', 'lead-i')}` +
+    `<input id="${id}" name="q" type="search" autocomplete="off" enterkeyhint="search" dir="auto"` +
+    ` placeholder="Tanya 27, a maamar, a speaker…" data-ph-he="תניא פרק כז, מאמר…">` +
+    `<button type="submit">${t('Search', 'חיפוש')}</button></form>`
+  );
+}
+
+function hero(m: PageModel): string {
+  const c = m.counts;
+  const stat = (n: number, en: string, he: string) => `<div><dt>${t(en, he)}</dt><dd>${num(n)}</dd></div>`;
+  return (
+    `<section class="hero" aria-labelledby="h-hero">${WHEEL}<div class="wrap">` +
+    `<h1 id="h-hero">${t('Every shiur in Chassidus, in one place.', 'כל שיעורי החסידות, במקום אחד.')}</h1>` +
+    `<p class="lead">${t(
+      'Recorded classes from two public archives and two teachers’ own collections, gathered into one library you can search, browse and listen to.',
+      'שיעורים מוקלטים משני ארכיונים ציבוריים ומאוספיהם של שני מלמדים, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.',
+    )}</p>` +
+    `<dl class="stats">` +
+    stat(c.recordings, 'recordings', 'הקלטות') +
+    stat(c.hours, 'hours', 'שעות') +
+    stat(c.speakers, 'speakers', 'מגידי שיעור') +
+    stat(c.sources, 'sources', 'מקורות') +
+    `</dl>` +
+    searchForm(m, 'q') +
+    `</div></section>`
+  );
+}
+
+function todayStrip(m: PageModel): string {
+  const arch = url(host(m, 'archive'), '').replace(/\/$/, '');
+  const cell = (k: string, label: [string, string], fb: [string, string], href: string) =>
+    `<a class="cell" data-k="${k}" href="${esc(arch + href)}"><span class="k">${t(label[0], label[1])}</span>` +
+    `<span class="v" dir="auto">${t(fb[0], fb[1])}</span></a>`;
+  const n = 2 + (m.links.tanya ? 1 : 0) + (m.links.rambam ? 1 : 0);
+  return (
+    `<section class="today wrap" id="today" data-archive="${esc(arch)}" aria-labelledby="h-today"><div class="today-in" style="--cells:${n}">` +
+    `<h2 class="tag" id="h-today">${icon('calendar')}${t('Today', 'היום')}</h2>` +
+    cell('date', ['Hebrew date', 'התאריך'], ['The calendar', 'לוח השנה'], m.links.calendar) +
+    cell('parsha', ['This week', 'פרשת השבוע'], ['Every parsha', 'כל הפרשיות'], m.links.parsha) +
+    (m.links.tanya ? cell('tanya', ['Tanya yomi', 'תניא יומי'], ['Tanya', 'תניא'], m.links.tanya) : '') +
+    (m.links.rambam ? cell('rambam', ['Rambam yomi', 'רמב״ם יומי'], ['Rambam', 'רמב״ם'], m.links.rambam) : '') +
+    `<a class="wheel-go" href="${esc(url(host(m, 'explore'), '/today'))}">${t('Open today’s wheel', 'לגלגל של היום')}${icon('arrow', 'fwd')}</a>` +
+    `</div></section>`
+  );
+}
+
+function ways(m: PageModel): string {
+  const a = url(host(m, 'archive'), '').replace(/\/$/, '');
+  const x = url(host(m, 'explore'), '').replace(/\/$/, '');
+  const li = (base: string, path: string, en: string, he: string) => `<li><a href="${esc(base + path)}">${t(en, he)}</a></li>`;
+  return (
+    `<section class="ways wrap" aria-labelledby="h-ways"><h2 class="vh" id="h-ways">${t('Two ways in', 'שני שערים')}</h2>` +
+    `<article class="way way-archive ${ARCHIVE_CARD_CLASSES}">` +
+    `<p class="kicker">${t('Read and listen', 'לקרוא ולהאזין')}</p>` +
+    `<h3><a href="${esc(a + '/')}">${siteName(m, 'archive')}</a></h3>` +
+    `<p class="desc">${t(
+      'Every recording, on its own page. Browse by speaker, sefer, parsha, date.',
+      'כל הקלטה בעמוד משלה. עיון לפי מגיד שיעור, ספר, פרשה ותאריך.',
+    )}</p>` +
+    `<ul class="idx">` +
+    li(a, '/speakers', 'Speakers', 'מגידי שיעור') +
+    li(a, '/seforim', 'Seforim', 'ספרים') +
+    li(a, '/calendar', 'Calendar', 'לוח השנה') +
+    li(a, '/topics', 'Topics', 'נושאים') +
+    li(a, '/series', 'Series', 'סדרות') +
+    li(a, '/sources', 'Sources', 'מקורות') +
+    `</ul>` +
+    `<p class="foot"><span>${t('Fast, printable, works everywhere.', 'מהיר, נוח להדפסה, עובד בכל מקום.')}</span>` +
+    `<a class="go" href="${esc(a + '/')}" aria-hidden="true" tabindex="-1">${icon('arrow', 'fwd')}</a></p>` +
+    `</article>` +
+    `<article class="way way-explore ${EXPLORE_CARD_CLASSES}">` +
+    `<p class="kicker">${t('Find your way', 'למצוא את הדרך')}</p>` +
+    `<h3><a href="${esc(x + '/')}">${siteName(m, 'explore')}</a></h3>` +
+    `<p class="desc">${t(
+      'The same recordings as a map: today’s learning, a sefer chapter by chapter, a queue that remembers.',
+      'אותן ההקלטות, כמפה: הלימוד של היום, ספר פרק אחר פרק, ותור שזוכר איפה עצרת.',
+    )}</p>` +
+    `<ul class="pills">` +
+    li(x, '/today', 'Today', 'היום') +
+    li(x, '/browse', 'Browse', 'עיון') +
+    li(x, '/seforim', 'Seforim', 'ספרים') +
+    li(x, '/speakers', 'Speakers', 'מגידי שיעור') +
+    `</ul>` +
+    `<p class="foot"><span>${t('Interactive, for long listening.', 'אינטראקטיבי, להאזנה ארוכה.')}</span>` +
+    `<a class="go" href="${esc(x + '/')}" aria-hidden="true" tabindex="-1">${icon('arrow', 'fwd')}</a></p>` +
+    `</article></section>`
+  );
+}
+
+/** Classes and inline custom properties of a mini-site card (types.ts `CardTokens`). */
+export function cardAttrs(e: RegistryEntry): { cls: string; style: string } {
+  const w = e.card.wa;
+  const word = /^[a-z]+$/;
+  const cls = [`wa-theme-${w.theme}`, `wa-palette-${w.palette}`, `wa-brand-${w.brand}`]
+    .filter((c) => word.test(c.split('-').pop()!))
+    .concat(w.scheme === 'dark' ? ['wa-dark'] : [])
+    .join(' ');
+  const style = Object.entries(e.card.vars)
+    .filter(([k, v]) => /^--[a-z][a-z0-9-]*$/.test(k) && isSafeCssValue(v))
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';');
+  return { cls, style };
+}
+
+/** A token value from the registry may only be a colour, a length or a font list: no url(), no braces or semicolons. */
+export function isSafeCssValue(v: string): boolean {
+  return v.length <= 200 && /^[\w\s#%.,()"'+\-/*]+$/.test(v) && !/url\s*\(|expression|image|\\/i.test(v);
+}
+
+function miniCard(m: PageModel, e: RegistryEntry, rotate?: 'before_yom_tov' | 'otherwise'): string {
+  const { cls, style } = cardAttrs(e);
+  const g = GROUPS[e.group] ?? ['', ''];
+  const badge = rotate
+    ? `<span class="g g-now">${icon('calendar')}${rotate === 'before_yom_tov' ? t('Coming up', 'לקראת החג') : t('This week', 'השבוע')}</span>`
+    : `<span class="g">${t(g[0], g[1])}</span>`;
+  return (
+    `<li${rotate ? ` data-rotate="${rotate}"${rotate === 'before_yom_tov' ? ' hidden' : ''}` : ''}>` +
+    `<a class="mini ${cls}"${style ? ` style="${esc(style)}"` : ''} href="${esc(url(host(m, 'mini'), `/${encodeURIComponent(e.slug)}/`))}">` +
+    badge +
+    `<span class="nm"><span class="ui-en"><strong lang="en">${esc(e.name.en)}</strong><span class="alt" lang="he">${esc(e.name.he)}</span></span>` +
+    `<span class="ui-he"><strong lang="he">${esc(e.name.he)}</strong><span class="alt" lang="en">${esc(e.name.en)}</span></span></span>` +
+    `<span class="tl" dir="auto">${tx(e.tagline.en, e.tagline.he)}</span>` +
+    `<span class="n">${t(`${num(e.recordings)} recordings · ${num(e.hours)} hours`, `${num(e.recordings)} שיעורים · ${num(e.hours)} שעות`)}${icon('arrow', 'fwd')}</span>` +
+    `</a></li>`
+  );
+}
+
+function minis(m: PageModel): string {
+  const cal = m.rotate.otherwise ?? m.rotate.beforeYomTov;
+  if (!m.featured.length && !cal) return '';
+  const cards =
+    m.featured.map((e) => miniCard(m, e)).join('') +
+    (m.rotate.otherwise ? miniCard(m, m.rotate.otherwise, 'otherwise') : '') +
+    (m.rotate.beforeYomTov ? miniCard(m, m.rotate.beforeYomTov, m.rotate.otherwise ? 'before_yom_tov' : undefined) : '');
+  const n = m.featured.length + (cal ? 1 : 0);
+  return (
+    `<section class="minis wrap" aria-labelledby="h-minis">` +
+    `<div class="sh"><div><h2 id="h-minis">${siteName(m, 'mini')}</h2>` +
+    `<p>${t('Small sites, each built around one way of learning.', 'אתרים קטנים, כל אחד בנוי סביב דרך לימוד אחת.')}</p></div>` +
+    `<a class="all" href="${esc(url(host(m, 'mini')))}">${t(`All collections (${m.miniCount})`, `כל האוספים (${m.miniCount})`)}${icon('arrow', 'fwd')}</a></div>` +
+    `<ul class="grid" data-n="${n}">${cards}</ul></section>`
+  );
+}
+
+function langList(ls: string[]): string {
+  const en = ls.map((l) => LANGS[l]?.[0] ?? l).join(', ');
+  const he = ls.map((l) => LANGS[l]?.[1] ?? l).join(', ');
+  return t(esc(en), esc(he));
+}
+
+function teacherCard(m: PageModel, x: Teacher): string {
+  return (
+    `<li><a class="teacher" href="${esc(url(host(m, 'archive'), x.path))}">` +
+    `<span class="av">${icon('speaker')}</span>` +
+    `<span class="tb"><strong>${tx(x.name.en, x.name.he)}</strong>` +
+    `<span class="meta">${t(`${num(x.recordings)} recordings · ${num(x.hours)} hours`, `${num(x.recordings)} הקלטות · ${num(x.hours)} שעות`)}` +
+    (x.langs.length ? ` · ${langList(x.langs)}` : '') +
+    `</span></span>${icon('arrow', 'fwd')}</a></li>`
+  );
+}
+
+function teachers(m: PageModel): string {
+  if (!m.teachers.length) return '';
+  return (
+    `<section class="teachers wrap" aria-labelledby="h-teachers"><div class="sh"><div>` +
+    `<h2 id="h-teachers">${t('Teachers’ collections', 'אוספי המלמדים')}</h2>` +
+    `<p>${t('Recordings the teachers shared themselves, kept by this project.', 'הקלטות שהמלמדים עצמם שיתפו, שמורות בפרויקט הזה.')}</p></div></div>` +
+    `<ul class="tgrid">${m.teachers.map((x) => teacherCard(m, x)).join('')}</ul></section>`
+  );
+}
+
+function teacherNames(m: PageModel, l: 'en' | 'he'): string {
+  const ns = m.teachers.map((x) => esc(x.name[l]));
+  if (ns.length < 2) return ns.join('');
+  return l === 'en' ? `${ns.slice(0, -1).join(', ')} and ${ns.at(-1)}` : `${ns.slice(0, -1).join(', ')} ו${ns.at(-1)}`;
+}
+
+function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
+  const both = num(m.counts.bothSites);
+  const block = (h: string, p: string) => `<div><${level}>${h}</${level}><p>${p}</p></div>`;
+  return (
+    block(
+      t('Where the recordings come from', 'מאין ההקלטות'),
+      t(
+        `Two public archives of shiurim, <a href="${HM}">Heichal Menachem</a> (chassidus.com) and <a href="${OTZER}">Otzer HaChassidus</a> (otzerhachassidus.com), and the recordings ${teacherNames(m, 'en')} shared. Every recording links back to its source.`,
+        `שני ארכיונים ציבוריים של שיעורים, <a href="${HM}">היכל מנחם</a> ו<a href="${OTZER}">אוצר החסידות</a>, וההקלטות ששיתפו ${teacherNames(m, 'he')}. כל הקלטה מקשרת למקורה.`,
+      ),
+    ) +
+    block(
+      t('The same recording, twice', 'אותה הקלטה, פעמיים'),
+      t(
+        `Many classes are on both sites. ${both} recordings appear on both; each is shown once, with the other copy listed beside it.`,
+        `שיעורים רבים נמצאים בשני האתרים. ${both} הקלטות מופיעות בשניהם; כל אחת מוצגת פעם אחת, והעותק השני רשום לצדה.`,
+      ),
+    ) +
+    block(
+      t('Not here yet', 'מה עוד חסר'),
+      t(
+        'There are no transcripts yet, and the dates most classes were given are unknown: a date on a recording is the day it is about, or the year of the text.',
+        'עדיין אין תמלולים, ותאריכי אמירתם של רוב השיעורים אינם ידועים: תאריך שעל הקלטה הוא היום שהיא עוסקת בו, או שנת הטקסט.',
+      ),
+    )
+  );
+}
+
+function about(m: PageModel): string {
+  return (
+    `<section class="about wrap" id="about" aria-labelledby="h-about"><div class="sh"><div><h2 id="h-about">${t('About', 'אודות')}</h2></div>` +
+    `<a class="all" href="/about">${t('More about the project', 'עוד על הפרויקט')}${icon('arrow', 'fwd')}</a></div>` +
+    `<div class="cols">${aboutBlocks(m, 'h3')}</div></section>`
+  );
+}
+
+function footer(m: PageModel): string {
+  const data = url(host(m, 'archive'), '/data/v1/manifest.json');
+  return (
+    `<footer class="foot-site"><div class="wrap">` +
+    `<p>${t('Recordings', 'ההקלטות')}: ${t('Heichal Menachem', 'היכל מנחם')} · ${t('Otzer HaChassidus', 'אוצר החסידות')}` +
+    m.teachers.map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
+    `</p><p class="links"><a href="/about">${t('About', 'אודות')}</a>` +
+    `<a href="${esc(data)}">${t('Open data', 'נתונים פתוחים')}</a>` +
+    `<a href="${esc(url(host(m, 'archive')))}">${siteName(m, 'archive')}</a>` +
+    `<a href="${esc(url(host(m, 'explore')))}">${siteName(m, 'explore')}</a>` +
+    `<a href="${esc(url(host(m, 'mini')))}">${siteName(m, 'mini')}</a>` +
+    `<span class="build">${t('Data build', 'גרסת נתונים')} <code>${esc(m.build)}</code></span></p>` +
+    `</div></footer>`
+  );
+}
+
+function shell(m: PageModel, a: Assets, page: Page, main: string, tail = ''): string {
+  return (
+    `<!doctype html><html lang="en" dir="ltr" data-ui="en" class="${HOME_CLASSES}">` +
+    head(m, a, page) +
+    `<body>${SPRITE}<a class="skip" href="#main">${t('Skip to content', 'דילוג לתוכן')}</a>` +
+    header(m, a) +
+    `<main id="main">${main}</main>` +
+    footer(m) +
+    tail +
+    `</body></html>\n`
+  );
+}
+
+export function renderIndex(m: PageModel, a: Assets): string {
+  return shell(
+    m,
+    a,
+    'home',
+    hero(m) + todayStrip(m) + ways(m) + minis(m) + teachers(m) + about(m),
+    `<script>${a.todayScript}</script>`,
+  );
+}
+
+export function renderAbout(m: PageModel, a: Assets): string {
+  const arch = host(m, 'archive');
+  const c = m.counts;
+  const main =
+    `<section class="page wrap" aria-labelledby="h-page"><h1 id="h-page">${t('About', 'אודות')}</h1>` +
+    `<p class="lead">${t(
+      `${num(c.recordings)} recordings, ${num(c.hours)} hours listed, by ${num(c.speakers)} speakers. This page says where they come from and what the sites can and cannot tell you.`,
+      `${num(c.recordings)} הקלטות, ${num(c.hours)} שעות רשומות, של ${num(c.speakers)} מגידי שיעור. כאן מוסבר מאין הן באות, ומה האתרים יודעים ומה לא.`,
+    )}</p>` +
+    `<div class="prose">${aboutBlocks(m, 'h2')}` +
+    `<div><h2>${t('Four sites, one archive', 'ארבעה אתרים, ארכיון אחד')}</h2><p>${t(
+      `This page is the front door. <a href="${esc(url(arch))}">The Archive</a> gives every recording its own page; <a href="${esc(url(host(m, 'explore')))}">Explore</a> shows the same recordings as a map; <a href="${esc(url(host(m, 'mini')))}">Collections</a> are small sites built around one way of learning. The interface is in English or Hebrew on all four, and the choice carries from one to the next.`,
+      `זה שער הכניסה. <a href="${esc(url(arch))}">הארכיון</a> נותן לכל הקלטה עמוד משלה; <a href="${esc(url(host(m, 'explore')))}">הסייר</a> מציג את אותן ההקלטות כמפה; <a href="${esc(url(host(m, 'mini')))}">האוספים</a> הם אתרים קטנים שכל אחד בנוי סביב דרך לימוד אחת. הממשק באנגלית או בעברית בכל הארבעה, והבחירה עוברת מאתר לאתר.`,
+    )}</p></div>` +
+    `<div><h2>${t('Open data', 'נתונים פתוחים')}</h2><p>${t(
+      `The catalog behind the sites is published as JSON, starting from <a href="${esc(url(arch, '/data/v1/manifest.json'))}">manifest.json</a>. Data build <code>${esc(m.build)}</code>.`,
+      `הקטלוג שמאחורי האתרים מתפרסם כ-JSON, החל מ-<a href="${esc(url(arch, '/data/v1/manifest.json'))}">manifest.json</a>. גרסת נתונים <code>${esc(m.build)}</code>.`,
+    )}</p></div>` +
+    `</div></section>`;
+  return shell(m, a, 'about', main);
+}
+
+export function renderNotFound(m: PageModel, a: Assets): string {
+  const main =
+    `<section class="page nf wrap" aria-labelledby="h-page"><p class="code" aria-hidden="true">404</p>` +
+    `<h1 id="h-page">${t('This page isn’t here.', 'העמוד הזה לא נמצא.')}</h1>` +
+    `<p class="lead">${t(
+      'The address may be mistyped, or the page may have moved. Search the archive, or start from the front page.',
+      'ייתכן שהכתובת שגויה או שהעמוד הועבר. אפשר לחפש בארכיון, או להתחיל מעמוד הבית.',
+    )}</p>` +
+    searchForm(m, 'q404') +
+    `<p><a class="back" href="/">${t('Go to the front page', 'לעמוד הבית')}${icon('arrow', 'fwd')}</a></p></section>`;
+  return shell(m, a, 'notfound', main);
+}

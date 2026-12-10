@@ -1,0 +1,61 @@
+/**
+ * The Today strip (docs/concept-landing.md, item 3). Inlined at the end of `<body>`.
+ * Reads this month's slice of the luach, `/data/today/<YYYY-MM>.json`, and fills in the
+ * Hebrew date, the parsha, the day's Tanya and Rambam, and reveals the calendar slot's
+ * `before_yom_tov` card when a yom tov is near. Without it (no JavaScript, or a date
+ * outside the luach) the page keeps its fixed links and shows the `otherwise` card.
+ * Nothing calendrical is computed here: the civil date picks a row built by the data layer.
+ */
+
+/** The shape written by src/model.ts (`TodayDay`). */
+type Reading = [string, string, string] | null;
+interface Day {
+  hd: [string, string];
+  c: string | null;
+  p: Reading;
+  t: Reading;
+  r: Reading;
+  y: 0 | 1;
+}
+
+const doc = document;
+const strip = doc.getElementById('today');
+
+function set(key: string, en: string, he: string, href: string | null): void {
+  const a = strip?.querySelector<HTMLAnchorElement>(`[data-k="${key}"]`);
+  if (!a) return;
+  const [e, h] = a.querySelectorAll('.v > span');
+  if (e) e.textContent = en;
+  if (h) h.textContent = he;
+  if (href) a.href = strip!.dataset['archive'] + href;
+  a.classList.add('is-set');
+}
+
+// The search box's placeholder in the interface language (attributes cannot carry both).
+const q = doc.querySelector<HTMLInputElement>('input[data-ph-he]');
+if (q && doc.documentElement.dataset['ui'] === 'he') q.placeholder = q.dataset['phHe'] ?? q.placeholder;
+
+if (strip) {
+  const now = new Date();
+  const m = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  fetch(`/data/today/${m}.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<{ days: (Day | null)[] }>) : null))
+    .then((j) => {
+      const d = j?.days[now.getDate() - 1];
+      if (!d) return;
+      set('date', d.hd[0], d.hd[1], d.c);
+      if (d.p) set('parsha', d.p[0], d.p[1], d.p[2]);
+      if (d.t) set('tanya', d.t[0], d.t[1], d.t[2]);
+      if (d.r) set('rambam', d.r[0], d.r[1], d.r[2]);
+      strip.classList.add('is-today');
+      if (d.y) {
+        const before = doc.querySelector<HTMLElement>('[data-rotate="before_yom_tov"]');
+        const other = doc.querySelector<HTMLElement>('[data-rotate="otherwise"]');
+        if (before) {
+          before.hidden = false;
+          if (other) other.hidden = true;
+        }
+      }
+    })
+    .catch(() => {});
+}

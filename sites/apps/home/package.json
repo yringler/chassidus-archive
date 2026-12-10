@@ -3,12 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Landing page generator (Worker tlt-home)",
+  "description": "Landing page generator (Worker shiurim-home)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/build.ts"
   },
   "scripts": {
-    "build": "node -e \"console.log('@tlt/home: no build yet (package H1)')\""
+    "build": "tsx src/build.ts",
+    "build:fixture": "tsx src/build.ts --fixture",
+    "check": "tsx scripts/check.ts",
+    "og": "tsx scripts/og.ts"
   },
   "devDependencies": {
     "lighthouse": "13.8.0",
