@@ -14,8 +14,8 @@ items included, so each plays its R2 file. **669** files, 487 h (spec [V] 669 / 
 
 | Route | Module | |
 |---|---|---|
-| `/` | `site:home` | hero, continue, doors (New, Tanya, Maamarim), the collections in a Yiddish and an English row, the latest dated classes, the site podcast feed, "also on Heichal Menachem" |
-| `/new/` | `site:new` | dated classes newest first, by month; language chips over every page (shard) |
+| `/` | `site:home` | hero, continue, doors (New, Tanya, Maamarim), the collections in a Yiddish and an English row, the latest classes by upload date, the site podcast feed, "also on Heichal Menachem" |
+| `/new/` | `site:new` | classes by the day they went up on Drive (`teacher.drive_modified_at`), newest first, by month, with the recording date where known; language chips over every page (shard) |
 | `/tanya/`, `/tanya/:book/` | `site:tanya` | each part of Tanya as a chapter × Yiddish / English table; per part, the two languages in columns |
 | `/maamarim/` | `site:maamarim` | maamarim by ד"ה and year, then sefarim and hemshechim; tracks marked, switch where both exist |
 | `/c/:collection/` | `site:collection` | a Drive collection's folders as a register (slugs and labels in this route's params) |
@@ -34,6 +34,6 @@ The modules are shared with `baras` (which imports `modules/lib.ts`, `home.ts`, 
 
 ## Not done
 
-- "New this month" by Drive upload date: the contract carries no upload date (REQUESTS.md). `/new/` and the feed order by recording date and cover the 102 dated classes.
+- Upload dates: `/new/`, the home's latest classes and the site feed (order and `pubDate`) use `teacher.drive_modified_at`. The 98 files whose catalog date is 2026-03-09/10 were re-uploaded in one sweep and count as undated (they follow in course order in the feed; their `pubDate` falls back to the recording date). Baras has no Drive time: its feeds keep the recording date.
 - A link to each original Drive *folder* (the data has file ids only; every row links to its file).
 - Catalog flags (the spec's "rows with open flags are marked"): not in the contract; only the audio warnings are.

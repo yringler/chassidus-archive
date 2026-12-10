@@ -8,7 +8,7 @@
  "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
  "brand_key": "#7a1f3d",
  "fonts": ["bellefair", "heebo"],
- "select": {"any": [{"occasion": "*"}, {"has": ["work", "work:pirkei_avos"]}]},
+ "select": {"all": [{"any": [{"occasion": "*"}, {"has": ["work", "work:pirkei_avos"]}]}, {"not": {"has": ["flags", "teacher_duplicate"]}}], "extra_sources": ["baras", "gurari"]},
  "featured": null,
  "rotate": {"when": "before_yom_tov"},
  "occasion_min": 20,

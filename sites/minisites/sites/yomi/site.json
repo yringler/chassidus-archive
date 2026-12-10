@@ -61,7 +61,7 @@
  "routes": [
   {
    "path": "/d/:cal/",
-   "module": "today",
+   "module": "site:day",
    "params": {
     "cards": [
      {
@@ -175,7 +175,7 @@
   },
   {
    "path": "/",
-   "module": "today",
+   "module": "site:day",
    "title": {
     "he": "היום",
     "en": "Today"
@@ -293,7 +293,7 @@
   },
   {
    "path": "/calendar/",
-   "module": "calendar",
+   "module": "site:calendar",
    "title": {
     "he": "לוח",
     "en": "Calendar"

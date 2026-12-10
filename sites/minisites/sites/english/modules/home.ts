@@ -14,6 +14,7 @@ import { esc, type ModuleDef } from '../../../build/context';
 import { hours, num } from '../../../framework/shared/format';
 import { bySpeaker } from '../../../framework/modules/util';
 import { pathRows, startPaths, term } from './lib';
+import { scopeHtml } from '../../_lib/headline';
 
 interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown }
 
@@ -27,7 +28,7 @@ const home: ModuleDef = {
   render(_page, route, ctx) {
     const p = route.params ?? {};
     const out: string[] = [];
-    out.push(`<header class="ms-hero en-hero"><p class="en-kicker">${B('Welcome', 'ברוכים הבאים')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${B('Audio classes on Chassidus, the inner side of Torah, taught in plain English. You don\'t need any background. Pick a path below and press play.', 'שיעורים מוקלטים בחסידות, פנימיות התורה, באנגלית פשוטה. לא צריך רקע קודם: בחרו דרך ולחצו נגן.')}</p><p>${ctx.statsHtml(ctx.rows, true)}</p></header>`);
+    out.push(`<header class="ms-hero en-hero"><p class="en-kicker">${B('Welcome', 'ברוכים הבאים')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${B('Audio classes on Chassidus, the inner side of Torah, taught in plain English. You don\'t need any background. Pick a path below and press play.', 'שיעורים מוקלטים בחסידות, פנימיות התורה, באנגלית פשוטה. לא צריך רקע קודם: בחרו דרך ולחצו נגן.')}</p><p>${scopeHtml(ctx, ctx.rows)}</p></header>`);
 
     // Three start-here paths.
     const cards = startPaths().map((sp) => {

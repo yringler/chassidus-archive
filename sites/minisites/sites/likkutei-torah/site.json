@@ -9,11 +9,35 @@
  "brand_key": "#5a3a1e",
  "fonts": ["tinos", "heebo"],
  "select": {
-  "any": [
-   {"has": ["work", "work:torah_or"]},
-   {"has": ["work", "work:likkutei_torah"]}
+  "all": [
+   {
+    "any": [
+     {
+      "has": [
+       "work",
+       "work:torah_or"
+      ]
+     },
+     {
+      "has": [
+       "work",
+       "work:likkutei_torah"
+      ]
+     }
+    ]
+   },
+   {
+    "not": {
+     "has": [
+      "flags",
+      "teacher_duplicate"
+     ]
+    }
+   }
   ],
-  "extra_sources": ["gurari"]
+  "extra_sources": [
+   "gurari"
+  ]
  },
  "today": "/week/:parsha/",
  "routes": [

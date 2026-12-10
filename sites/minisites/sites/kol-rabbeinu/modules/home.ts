@@ -5,8 +5,11 @@
  * years × months grid, and the shelves.
  * No params.
  */
-import { esc, type ModuleDef } from '../../../build/context';
+import type { Bilingual } from '@tlt/data/types';
+import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { num } from '../../../framework/shared/format';
 import { heatmap, monthStrip, pair, ribbon } from './_lib';
+import { archiveHtml, heroLines, speakerTotal } from '../../_lib/headline';
 
 const SHELVES: [string, string, string, string][] = [
   ['/sichos/', 'Sichos', 'לקט שיחות', 'genre:sicha'],
@@ -15,13 +18,19 @@ const SHELVES: [string, string, string, string][] = [
   ['/stories/', 'Stories told by the Rebbe', 'סיפורים מפי הרבי', 'genre:story'],
 ];
 
+/** Why this collection is larger than the Rebbe's total: stories in his voice that the data gives no speaker. */
+function voiceOnly(ctx: SiteCtx): Bilingual | undefined {
+  const n = ctx.rows.filter((r) => r.speaker_id === null).length;
+  return n ? { en: `(with ${num(n)} stories in his voice that the data lists without a speaker)`, he: `(כולל ${num(n)} סיפורים בקולו שבנתונים אין להם דובר)` } : undefined;
+}
+
 const home: ModuleDef = {
   name: 'site:home',
   pages(route, ctx) {
     return [{ path: route.path, vars: {}, title: route.title ?? ctx.site.name }];
   },
   render(_page, _route, ctx) {
-    const head = `<header class="kr-top"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${ctx.statsHtml(ctx.rows)}</p></header>`;
+    const head = `<header class="kr-top"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>${heroLines(ctx, archiveHtml(ctx, ctx.speakerHtml(87), speakerTotal(ctx, 87), false), ctx.rows, false, voiceOnly(ctx))}</header>`;
     const today = `<section class="kr-today"><h2>${pair('On this day', 'ביום הזה')}</h2><div class="ms-today" data-ms-today="${esc(`${ctx.base}/_/data/today.json`)}"><p class="ms-today-wait">${ctx.t('loadingToday')}</p><p><a class="ms-btn" href="${esc(`${ctx.base}/today`)}">${ctx.t('openToday')}</a></p></div></section>`;
     const cont = `<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`;
     const shelves = SHELVES.map(([href, en, he, g]) => {

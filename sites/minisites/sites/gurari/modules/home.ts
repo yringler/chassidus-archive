@@ -13,9 +13,10 @@
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import home from '../../../framework/modules/home/index';
+import { archiveHtml, heroLines, speakerTotal, swapHeroStats } from '../../_lib/headline';
 import { num } from '../../../framework/shared/format';
 import { collectionHref, collectionTitle, collections } from './collections';
-import { archiveSpeakerUrl, bil, courseOrder, feedLine, fmtDate, newestFirst, oneTeacher, params, partX, SEP, writeFeed, withoutCopies } from './lib';
+import { archiveSpeakerUrl, bil, courseOrder, feedLine, fmtDate, newestAdded, oneTeacher, params, partX, SEP, writeFeed, withoutCopies } from './lib';
 
 interface Latest { title?: Bilingual; limit?: number; href?: string }
 
@@ -41,21 +42,22 @@ function collectionDoors(ctx: SiteCtx): string {
 }
 
 function latestBlock(ctx: SiteCtx, p: Latest): string {
-  const items = newestFirst(ctx.rows).slice(0, p.limit ?? 8);
+  const items = newestAdded(ctx.rows).slice(0, p.limit ?? 8);
   if (!items.length) return '';
   const more = p.href ? ` <a class="ms-more" href="${esc(ctx.base + p.href)}">${ctx.t('all')} →</a>` : '';
   const list = ctx.list(items.map((x) => x.r), { x: (r) => {
     const x = items.find((y) => y.r === r);
     const d = x ? fmtDate(x.d, 'short') : null;
     const part = partX(r, { date: false });
-    return d ? [part ? `${d[0]} · ${part[0]}` : d[0], part ? `${d[1]} · ${part[1]}` : d[1]] : part;
+    const a: [string, string] | null = d ? [`Added ${d[0]}`, `נוסף ${d[1]}`] : null;
+    return a ? [part ? `${a[0]} · ${part[0]}` : a[0], part ? `${a[1]} · ${part[1]}` : a[1]] : part;
   } });
   return `<section class="ms-shelf-mini t-latest"><h2>${ctx.b(p.title ?? { en: 'Latest classes', he: 'השיעורים האחרונים' })}${more}</h2>${list}</section>`;
 }
 
-/** The site feed: dated rows newest first, then the undated ones in course order. */
+/** The site feed: rows with a Drive upload time newest first, then the rest in course order. */
 function siteFeed(ctx: SiteCtx, f: Record<string, unknown>): string | null {
-  const dated = newestFirst(ctx.rows).map((x) => x.r);
+  const dated = newestAdded(ctx.rows).map((x) => x.r);
   const seen = new Set(dated.map((r) => r.id));
   const rest: RecordingDetail[] = courseOrder(ctx.rows.filter((r) => !seen.has(r.id)));
   const t = bil(f['title']) ?? ctx.site.name;
@@ -77,7 +79,10 @@ const teacherHome: ModuleDef = {
   render(page, route, ctx0) {
     const ctx = withoutCopies(ctx0);
     const p = params(route);
-    let html = oneTeacher(ctx, home.render(page, route, ctx));
+    // Hero: the teacher's archive-wide total (Speaker.total) and this collection's files, labelled.
+    const sp = ctx.rows[0]?.speaker_id ?? null;
+    const archive = sp !== null ? archiveHtml(ctx, ctx.speakerHtml(sp), speakerTotal(ctx, sp), false) : '';
+    let html = oneTeacher(ctx, swapHeroStats(ctx, home.render(page, route, ctx), heroLines(ctx, archive, ctx.rows, false)));
     const extra: string[] = [];
     const tools: string[] = [];
     if (p['feed'] && typeof p['feed'] === 'object') {

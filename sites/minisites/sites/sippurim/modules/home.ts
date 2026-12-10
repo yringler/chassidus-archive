@@ -17,6 +17,7 @@ import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { bySpeaker, langChips, numParam, type Params } from '../../../framework/modules/util';
 import { MORE, persons } from './about';
 import { CHAIN, collectionLabel, rand, rowHtml, seriesPart, storyStats, type Row } from './lib';
+import { scopeLabel } from '../../_lib/headline';
 
 interface Link { sid: string; years?: Bilingual; note?: Bilingual }
 interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; max_s?: number }
@@ -102,7 +103,7 @@ ${langChips(ctx, ctx.rows)}
 <p class="sp-now-note">${ctx.b(T.tellNote)}</p>
 <details class="sp-hat"><summary>${ctx.b(T.hat)} <span class="ms-n">${nStories}</span></summary>${hatList}</details>
 </div>
-<p class="sp-total">${storyStats(ctx, ctx.rows)}</p></header>`);
+<p class="sp-total">${scopeLabel(ctx)}${storyStats(ctx, ctx.rows)}</p></header>`);
 
     if (p['continue'] !== false) out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
 

@@ -19,3 +19,5 @@ Build: `npm run build:mini -- --site parsha` → selection **3,988** recordings,
 - No per-region `/parsha/today` (REQUESTS.md); Israel visitors land on the diaspora page, which names Israel's reading.
 - The home page's "this week" shows page 1 of the week's issue; long issues continue on their own pages.
 - Language chip counts are for the page shown, not the whole parsha.
+
+**Headline totals (data d1-3).** The selection now takes gurari and baras files too (duplicates left out): **4,001** recordings, 2,442 h, and every parsha's count equals its `Subject.total` (54 of 54; before, 5 parshiyos were 2–3 short). A single parsha's masthead states that total.

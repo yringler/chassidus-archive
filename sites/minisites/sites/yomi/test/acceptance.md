@@ -29,3 +29,5 @@ The site total is 2,898 + 2,035 + 339 = 5,268: the Rambam and Sefer HaMitzvos ro
 ## Not done
 
 Streak row, remembered language choice, cycle-only cards, calendar dots and the desktop calendar-beside-the-column layout (filed or left; see `../../tanya/test/acceptance.md` for the request list). Sefer HaMitzvos stays a shelf: the luach's `learning` has no Sefer HaMitzvos schedule.
+
+**Data d1-3.** The day routes are `site:day` (`../_lib/day.ts`: the framework `today` plus the day's named days from the luach's `events`, and the Rambam cards' portion by Hebrew halachos names, `halachos[].label_he`, in both interface languages); the calendar is `site:calendar` (the framework `calendar`, shown `site:day` as `today` so its date links stay). See REQUESTS.md.

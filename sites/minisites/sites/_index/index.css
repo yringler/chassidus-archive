@@ -134,6 +134,9 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
 .ix-hdate { margin: 0; display: flex; align-items: baseline; gap: .35rem 1rem; flex-wrap: wrap; min-height: 2rem; }
 .ix-hdate bdi { font-family: var(--ix-serif); font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.1; }
 .ix-hdate bdi.ui-en:not(.ix-hd-he) { font-family: var(--ix-sans); font-size: 1rem; color: var(--ix-quiet); }
+.ix-events { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.ix-events[hidden] { display: none; }
+.ix-events li { padding: .15rem .6rem; border-radius: 999px; font: 500 .85rem/1.4 var(--ix-sans); background: color-mix(in srgb, var(--ix-accent) 12%, transparent); color: var(--ix-ink, inherit); }
 .ix-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .ix-tile {
   position: relative;

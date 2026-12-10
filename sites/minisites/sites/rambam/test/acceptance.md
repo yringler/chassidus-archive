@@ -12,3 +12,5 @@ Build: selection **3,513** recordings, 1,450 h; **1,554 pages**; CSS 24.3 KB gzi
 - Pages 1,554 against ~1,100 [E] (x1.41: the 385 `/day/` pages for today's chapters). Weight 29.5 MB, under 30 MB after compacting the book column and strips.
 - Shots: home, chapter, halachos, book, Sefer HaMitzvos, en/he x light/dark in `shots/`.
 - Not done: a played-audio test (rows checked for markup only); per-book rings / 1,000-chapter total (REQUESTS.md).
+
+**Data d1-3.** Hero: the Rambam's archive-wide total (3,440) and, labelled, this collection's 3,513 (with 73 hadranim). `/day/:cal/` is `site:day` (named days; Hebrew halachos names). Halachos pages and the book tables show the Hebrew name and hebcal's English under English chrome.

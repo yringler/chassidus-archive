@@ -26,3 +26,5 @@ Build: `npm run build:mini -- --site moadim` → selection **10,212** recordings
 ## Not done
 
 Countdowns and the visitor's month colour now use the framework's hooks (`data-ms-countdown`, `local_date`); the home box's countdowns stay empty after the today shell swaps it in (REQUESTS.md). The Worker's `/moadim/today` inside a multi-day yom tov or a running season follows the framework's rule (REQUESTS.md).
+
+**Data d1-3.** The selection now takes gurari and baras files too (duplicates left out): **10,229** recordings, 5,859 h; the hero labels it "In this collection". Named days on a date come from the luach's `events` (`../_lib/events.ts`): 30 Kislev 5787 = Chag HaBanos, Rosh Chodesh Teves, Chanukah: day 6. The home's countdowns now run inside the today shell (framework `initToday`).

@@ -10,6 +10,7 @@ import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { bySpeaker } from '../../../framework/modules/util';
 import { bookHref, bookName, numeral, rambam, t, T, type Book, type Chap, type Rambam } from './lib';
+import { archiveHtml, heroLines, subjectTotal } from '../../_lib/headline';
 
 /** Chapters with at least one class in a language, and the teacher who covers most of them. */
 export function cycleFor(ctx: SiteCtx, R: Rambam, l: 'en' | 'yi'): { n: number; best: number | null; bestN: number } {
@@ -40,6 +41,12 @@ function tile(ctx: SiteCtx, b: Book): string {
     + progress(ctx, `book-${b.key}`, b.hals.flatMap((h) => h.chaps)) + '</li>';
 }
 
+/** Why this collection differs from the Rambam's total: it adds the hadranim on the Rambam. */
+function hadranim(ctx: SiteCtx): Bilingual | undefined {
+  const n = ctx.rows.filter((r) => r.work.includes('work:hadranim') && !r.work.some((w) => w === 'work:rambam' || w.startsWith('work:rambam/'))).length;
+  return n ? { en: `(with ${num(n)} hadranim on the Rambam)`, he: `(כולל ${num(n)} הדרנים על הרמב״ם)` } : undefined;
+}
+
 const home: ModuleDef = {
   name: 'site:home',
   pages(route, ctx) {
@@ -50,7 +57,7 @@ const home: ModuleDef = {
     const out: string[] = [];
     const total = R.chaps.length;
     out.push(`<header class="ms-hero rb-hero"><p class="rb-kicker">${bi2('Mishneh Torah', 'משנה תורה')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>`
-      + `<dl class="rb-figs rb-figs-hero"><div><dt>${bi2('books', 'ספרים')}</dt><dd>${num(R.books.length)}</dd></div><div><dt>${t('halachos')}</dt><dd>${num(R.hals.filter((h) => h.chaps.length).length)}</dd></div><div><dt>${t('chapters')}</dt><dd>${num(total)}</dd></div><div><dt>${t('classes')}</dt><dd>${num(ctx.rows.length)}</dd></div></dl>${progress(ctx, 'chapters', R.chaps, ' rb-progress-all')}</header>`);
+      + `<dl class="rb-figs rb-figs-hero"><div><dt>${bi2('books', 'ספרים')}</dt><dd>${num(R.books.length)}</dd></div><div><dt>${t('halachos')}</dt><dd>${num(R.hals.filter((h) => h.chaps.length).length)}</dd></div><div><dt>${t('chapters')}</dt><dd>${num(total)}</dd></div></dl>${heroLines(ctx, archiveHtml(ctx, bi2('Rambam', 'רמב״ם'), subjectTotal(ctx, 'work:rambam')), ctx.rows, true, hadranim(ctx))}${progress(ctx, 'chapters', R.chaps, ' rb-progress-all')}</header>`);
     // Language first: the framework's language chip, remembered per site.
     const en = cycleFor(ctx, R, 'en');
     const yi = cycleFor(ctx, R, 'yi');

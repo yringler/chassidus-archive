@@ -196,7 +196,7 @@ Parts: `wa-drawer::part(dialog)` gets a 1 px border and no shadow; `wa-dialog::p
 }
 ```
 
-"Today" highlights use the warning (yellow) role, so one accent means "now" everywhere. Chart colours come from the bright palette's hues at tint 60: the seven rebbes are red, orange, yellow, green, cyan, blue and purple in order, and pink is kept for the selection. Parts: `wa-drawer::part(dialog)` has a translucent surface with `backdrop-filter`; `wa-tab::part(base)` is pill-shaped. A light scheme is offered through the same file with `wa-light`.
+"Today" highlights use the warning (yellow) role, so one accent means "now" everywhere. Chart colours come from the bright palette's hues at tint 60: the seven rebbes, in `ord` order, are green-50, indigo-60, red-50, blue-60, orange-50, purple-50 and yellow-60 (a colour-blind-safe categorical order, checked with a CVD simulation; `apps/explore/src/lib/rebbe-colors.ts`), and pink is kept for the selection. Parts: `wa-drawer::part(dialog)` has a translucent surface with `backdrop-filter`; `wa-tab::part(base)` is pill-shaped. A light scheme is offered through the same file with `wa-light`.
 
 **Home: calm and large.** `<html class="wa-theme-default wa-palette-default wa-brand-blue shiurim-home">`
 

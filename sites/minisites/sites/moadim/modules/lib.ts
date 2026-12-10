@@ -7,13 +7,14 @@
  * - a day occasion (`cal:MM-DD`) falls on that Hebrew date, computed with hebcal for any year;
  * - a named occasion without a fixed date (`cal:bein_hametzarim`, `cal:shabbos_shuva` …) falls on
  *   the luach days whose `named` carries it;
- * - the named days shown on a date are hebcal's holidays on it (diaspora), plus the luach's own
- *   named periods that hebcal does not name (Aseres Yemei Teshuva, Sefiras HaOmer …).
+ * - the named days shown on a date are the luach's `events` (diaspora, named as in _lib/events),
+ *   plus the luach's own named periods that hebcal does not name (Aseres Yemei Teshuva, Sefiras HaOmer …).
  */
-import { HDate, HebrewCalendar, Locale, flags, type Event } from '@hebcal/core';
+import { HDate, HebrewCalendar, Locale, flags } from '@hebcal/core';
 import type { Bilingual, LuachDay, RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import { MONTH_ORDER } from '../../../framework/modules/util';
+import { dayEvents } from '../../_lib/events';
 
 export const REBBE = 87;
 const DAY_RE = /^cal:(\d\d)-(\d\d)$/;
@@ -106,30 +107,17 @@ export function monthLabel(ctx: SiteCtx, mm: string, y?: number): Bilingual {
 // Named days on a date
 // ---------------------------------------------------------------------------
 
-/** hebcal events left out: Israeli modern holidays, Yom Kippur Katan and BeHaB (not days this site is about). */
-const SKIP = flags.MODERN_HOLIDAY | flags.YOM_KIPPUR_KATAN | flags.BEHAB;
-/** Luach named sids that the luach itself takes from hebcal's events (so hebcal already names them). */
+/** Luach named sids that the luach itself takes from hebcal's events (so the events already name them). */
 const FROM_HEBCAL = /^cal:(rosh_chodesh|parshas_\w+|shabbos_(hagadol|chazon|nachamu|shuva))$/;
-
-const strip = (s: string): string => s.replace(/\s+\d{4}$/, '').trim();
 
 export interface Named { label: Bilingual; sid: Sid | null }
 
-/** Every named day on a civil date: hebcal's holidays (diaspora) and the luach's own named periods. */
+/** Every named day on a civil date: the luach's events (diaspora; _lib/events) and its own named periods. */
 export function namedOn(ctx: SiteCtx, iso: string): Named[] {
   const memo = ctx.cache('mo:named', () => new Map<string, Named[]>());
   let out = memo.get(iso);
   if (out) return out;
-  out = [];
-  const seen = new Set<string>();
-  const evs: Event[] = HebrewCalendar.getHolidaysOnDate(hdOf(iso), false) ?? [];
-  for (const e of evs) {
-    if (e.getFlags() & SKIP) continue;
-    const label = { en: strip(e.render('ashkenazi')), he: strip(e.render('he-x-NoNikud')) };
-    if (seen.has(label.en)) continue;
-    seen.add(label.en);
-    out.push({ label, sid: null });
-  }
+  out = dayEvents(luachDay(ctx, iso)).map((e) => ({ label: { en: e.en, he: e.he }, sid: null }));
   const day = luachDay(ctx, iso);
   for (const sid of day?.named ?? []) {
     if (FROM_HEBCAL.test(sid)) continue;
@@ -335,6 +323,9 @@ export function monthStyle(mm: string | null): string {
 // ---------------------------------------------------------------------------
 // What is next for a date (the home page's "Coming next")
 // ---------------------------------------------------------------------------
+
+/** hebcal kinds left out of "what is next": Israeli modern holidays, Yom Kippur Katan and BeHaB. */
+const SKIP = flags.MODERN_HOLIDAY | flags.YOM_KIPPUR_KATAN | flags.BEHAB;
 
 /** hebcal holiday basenames on a date (`Chanukah`, `Sukkot` …), skipped kinds left out. */
 function basenames(iso: string): string[] {

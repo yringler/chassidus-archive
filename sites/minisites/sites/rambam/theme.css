@@ -198,3 +198,7 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 .rb-mgrid a { background: var(--wa-color-surface-raised); border: 1px solid var(--rb-rule); border-block-end: 2px solid var(--ms-book-6); text-decoration: none; }
 .rb-mgrid-n a { border-block-end-color: var(--ms-book-1); }
 .rb-mgrid li.off { color: var(--wa-color-text-quiet); opacity: 0.6; }
+
+/* The day's named days (luach events, _lib/day.ts). */
+.ms-day-events { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.ms-day-events li { padding: .1rem .65rem; border-radius: 999px; font-size: .9rem; background: color-mix(in srgb, var(--wa-color-brand-fill-loud) 14%, transparent); }

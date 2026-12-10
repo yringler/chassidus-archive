@@ -114,7 +114,7 @@
   },
   {
    "path": "/day/:cal/",
-   "module": "today",
+   "module": "site:day",
    "params": {
     "cards": [
      {

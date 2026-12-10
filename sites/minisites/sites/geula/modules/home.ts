@@ -10,6 +10,7 @@
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
+import { scopeHtml } from '../../_lib/headline';
 
 interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; limit?: number }
 const B = (en: string, he: string) => `<span class="ui-en">${en}</span><span class="ui-he" lang="he" dir="rtl">${he}</span>`;
@@ -24,7 +25,7 @@ const home: ModuleDef = {
     const list = (k: string) => (Array.isArray(p[k]) ? p[k] : []) as Door[];
     const url = (h: string) => esc(ctx.base + h);
     const out: string[] = [];
-    out.push(`<header class="ms-hero dawn-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${ctx.statsHtml(ctx.rows, true)}</p></header><div class="horizon" aria-hidden="true"></div>`);
+    out.push(`<header class="ms-hero dawn-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${scopeHtml(ctx, ctx.rows)}</p></header><div class="horizon" aria-hidden="true"></div>`);
     out.push(`<section class="daily-box" aria-labelledby="daily-h"><h2 id="daily-h" class="ms-vh">${B("Today's piece", 'הקטע היומי')}</h2><div class="ms-today" data-ms-today="${esc(`${ctx.base}/_/data/today.json`)}"><p class="ms-today-wait">${ctx.t('loadingToday')}</p><p class="daily-fallback"><a class="ms-btn" href="${esc(`${ctx.base}/today`)}">${B("Open today's piece", 'לקטע היומי')}</a></p></div></section>`);
     out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
     const card = (d: Door, cls: string) => {

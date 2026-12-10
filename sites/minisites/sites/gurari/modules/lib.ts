@@ -145,6 +145,28 @@ export function courseOrder(rows: RecordingDetail[]): RecordingDetail[] {
   });
 }
 
+/**
+ * When the file was put on Drive: `teacher.drive_modified_at` (the Last-Modified time Drive served
+ * at sync; for a file not edited since, its upload time). The 98 gurari files whose catalog date
+ * is 2026-03-09/10 were re-uploaded or moved in one sweep (docs/data-layer.md, teacher files), so
+ * their Drive time says nothing about when the class was added: they count as undated. Baras files
+ * carry no Drive time. Day only (the time is UTC, not the teacher's).
+ */
+export function addedDate(r: RecordingDetail): (RecDate & { at: string }) | null {
+  const t = r.teacher;
+  const at = t?.drive_modified_at;
+  if (!t || !at || /^2026-03-(09|10)$/.test(t.drive_modified ?? '')) return null;
+  return { iso: at.slice(0, 10), time: null, at };
+}
+
+/** Rows with a Drive upload time, newest first (the rest left out). */
+export function newestAdded(rows: RecordingDetail[]): { r: RecordingDetail; d: RecDate }[] {
+  return rows
+    .map((r) => ({ r, d: addedDate(r) }))
+    .filter((x): x is { r: RecordingDetail; d: RecDate & { at: string } } => x.d !== null)
+    .sort((a, b) => b.d.at.localeCompare(a.d.at) || a.r.o - b.r.o);
+}
+
 /** Dated rows, newest first (undated left out). */
 export function newestFirst(rows: RecordingDetail[]): { r: RecordingDetail; d: RecDate }[] {
   return rows
@@ -336,7 +358,8 @@ export function writeFeed(ctx: SiteCtx, f: FeedSpec): string | null {
   const self = miniUrl(ctx, f.path);
   const it = items.map((r, i) => {
     const p = r.play as NonNullable<RecordingDetail['play']>;
-    const d = recDate(r);
+    // pubDate: when the file went up on Drive, else when it was recorded.
+    const d = addedDate(r) ?? recDate(r);
     const bytes = r.duration_s && p.kbps ? Math.round((r.duration_s * p.kbps * 1000) / 8) : 0;
     const ep = f.episode ? f.episode(r, i) : null;
     const desc = [r.teacher?.part_ref, r.teacher?.series ?? null, r.teacher?.collection ?? null].filter(Boolean).join(' · ') || r.title;

@@ -7,6 +7,7 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
 import home from '../../../framework/modules/home/index';
+import { archiveHtml, heroLines, speakerTotal, swapHeroStats } from '../../_lib/headline';
 import { courseBoard, longCourses, oneTeacher, params } from './lib';
 
 interface CoursesP { title?: Bilingual; min_hours?: number; complete?: string[]; limit?: number; href?: string; where?: unknown }
@@ -15,7 +16,10 @@ const ryHome: ModuleDef = {
   name: 'site:home',
   pages: (route, ctx) => home.pages(route, ctx),
   render(page, route, ctx) {
-    const html = oneTeacher(ctx, home.render(page, route, ctx));
+    // Hero: Reb Yoel's archive-wide total (Speaker.total); this collection is all of it.
+    const sp = ctx.rows[0]?.speaker_id ?? null;
+    const archive = sp !== null ? archiveHtml(ctx, ctx.speakerHtml(sp), speakerTotal(ctx, sp), false) : '';
+    const html = oneTeacher(ctx, swapHeroStats(ctx, home.render(page, route, ctx), heroLines(ctx, archive, ctx.rows, false)));
     const c = params(route)['courses'] as CoursesP | undefined;
     if (!c) return html;
     const all = longCourses(ctx, c.min_hours ?? 10, (c.complete ?? []).map(String), c.where);

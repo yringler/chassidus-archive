@@ -14,7 +14,7 @@ The Mishneh Torah chapter by chapter (spec: `sites/docs/minisites/rambam.md`). B
 | `/hadranim/`, `/more/` | `shelf` | hadranim; Rambam rows on no chapter (sichos, introductions) |
 | `/about/` | `prose` | |
 
-`modules/lib.ts` holds the structure: books from `subjects.json`, halachos in the Rambam's order with URL slugs and English names (`HAL`, `HAL_EN`; subjects.json orders them alphabetically). The order was checked against the luach's `rambam3` cycle: identical. The halachos' English translations (`Ritual Slaughter`) come from the luach's hebcal labels.
+`modules/lib.ts` holds the structure: books from `subjects.json`, halachos in the Rambam's order with URL slugs and English names (`HAL`, `HAL_EN`; subjects.json orders them alphabetically). The order was checked against the luach's `rambam3` cycle: identical. Under English chrome each halachos also shows its Hebrew name and hebcal's English (`הלכות שחיטה · Ritual Slaughter`), both from the luach's `halachos[]`. The day pages (`/day/:cal/`, `site:day` in `../_lib/day.ts`: the framework `today` plus the day's named days from the luach's `events`) name the day's portion by its Hebrew halachos names (`הלכות נחלות פרק ו–ח`) in both interface languages. The home hero gives the Rambam's archive-wide total (`Subject.total`) and, labelled, this collection's count (which adds the hadranim).
 
 **Draft, for owner review:** the transliterated halachos names and slugs in `modules/lib.ts` (`HAL`, `HAL_EN`), the tagline, and `content/about.{en,he}.md`.
 

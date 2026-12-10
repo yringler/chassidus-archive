@@ -16,7 +16,7 @@
   "routes": [
     {"path": "/", "module": "site:home", "params": {
       "doors": [
-        {"href": "/new/", "label": {"he": "חדש", "en": "New"}, "sub": {"he": "השיעורים האחרונים, לפי תאריך", "en": "The latest classes, by date"}},
+        {"href": "/new/", "label": {"he": "חדש", "en": "New"}, "sub": {"he": "השיעורים האחרונים, לפי תאריך ההעלאה", "en": "The latest classes, by upload date"}},
         {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "פרק אחר פרק, אידיש ואנגלית זה לצד זה", "en": "Chapter by chapter, Yiddish and English side by side"}, "where": {"has": ["work", "work:tanya"]}},
         {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "לפי ד\"ה ושנה; עיון וגירסא", "en": "By maamar and year; Iyun and Girsa"}}
       ],

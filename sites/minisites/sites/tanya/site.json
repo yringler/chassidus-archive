@@ -28,9 +28,19 @@
  "select": {
   "all": [
    {
-    "has": [
-     "work",
-     "work:tanya*"
+    "any": [
+     {
+      "has": [
+       "work",
+       "work:tanya*"
+      ]
+     },
+     {
+      "has": [
+       "section",
+       "sec:tanya/*"
+      ]
+     }
     ]
    },
    {
@@ -40,11 +50,19 @@
       "work:tanya/daily"
      ]
     }
+   },
+   {
+    "not": {
+     "has": [
+      "flags",
+      "teacher_duplicate"
+     ]
+    }
    }
   ],
   "extra_sources": [
-   "gurari",
-   "baras"
+   "baras",
+   "gurari"
   ]
  },
  "featured": 2,

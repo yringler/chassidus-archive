@@ -13,6 +13,7 @@ import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { hebYear } from '../../../framework/modules/course/index';
 import { entry, escText, labelHasYear, legend, ownerShort, pieces, s, S, sortKey, norm, type PieceInfo } from './lib';
+import { scopeLabel } from '../../_lib/headline';
 
 function finder(ctx: SiteCtx): string {
   const byLabel = new Map<string, PieceInfo[]>();
@@ -45,7 +46,7 @@ const home: ModuleDef = {
     const p = route.params ?? {};
     const all = [...pieces(ctx).values()];
     const out: string[] = [];
-    out.push(`<header class="ms-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${num(all.length)} ${s('maamarim')} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(all.flatMap((x) => x.rows), true)}</p></header>`);
+    out.push(`<header class="ms-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${scopeLabel(ctx)}${num(all.length)} ${s('maamarim')} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(all.flatMap((x) => x.rows), true)}</p></header>`);
     out.push(finder(ctx));
     const doors = [
       { mod: 'site:rebbe', t: 'lineage', sub: 'lineageSub' },

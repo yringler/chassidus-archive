@@ -72,3 +72,7 @@ main[data-module="today"] > .ms-pagehead:first-child h1 { font-size: var(--wa-fo
    the row title already carries the Hebrew year, so show the digits in both languages. */
 :root[data-ui="he"] [data-card="sicha"] .ms-row-x .ui-en { display: inline !important; }
 [data-card="sicha"] .ms-row-x .ui-he { display: none !important; }
+
+/* The day's named days (luach events, _lib/day.ts). */
+.ms-day-events { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.ms-day-events li { padding: .1rem .65rem; border-radius: 999px; font-size: .9rem; background: color-mix(in srgb, var(--wa-color-brand-fill-loud) 14%, transparent); }

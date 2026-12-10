@@ -7,6 +7,7 @@ import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { numParam } from '../../../framework/modules/util';
 import { allHemshechim, courseTitle, hasPage, hoursHtml, placed } from './order';
+import { scopeLabel } from '../../_lib/headline';
 
 const home: ModuleDef = {
   name: 'site:home',
@@ -26,7 +27,7 @@ const home: ModuleDef = {
         + `<span class="hm-door-h">${hoursHtml(secs)}</span>`
         + `<span class="ms-door-n">${num(p.h.maamarim.length)} <span class="ui-en">maamarim</span><span class="ui-he" lang="he" dir="rtl">מאמרים</span> · ${num(p.rows.length)} <span class="ui-en">recordings</span><span class="ui-he" lang="he" dir="rtl">שיעורים</span> · ${num(teachers)} <span class="ui-en">teachers</span><span class="ui-he" lang="he" dir="rtl">מגידי שיעור</span></span></a></li>`;
     }).join('');
-    const hero = `<header class="ms-hero hm-hero wa-dark"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p class="hm-hero-h">${hoursHtml(allSecs)} <span class="hm-hero-sub">${num(ctx.rows.length)} <span class="ui-en">recordings</span><span class="ui-he" lang="he" dir="rtl">שיעורים</span> · ${num(ctx.stats(ctx.rows).speakers)} <span class="ui-en">teachers</span><span class="ui-he" lang="he" dir="rtl">מגידי שיעור</span></span></p><nav class="ms-doors hm-doors"><ul>${doors}</ul></nav></header>`;
+    const hero = `<header class="ms-hero hm-hero wa-dark"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p class="hm-scope">${scopeLabel(ctx)}</p><p class="hm-hero-h">${hoursHtml(allSecs)} <span class="hm-hero-sub">${num(ctx.rows.length)} <span class="ui-en">recordings</span><span class="ui-he" lang="he" dir="rtl">שיעורים</span> · ${num(ctx.stats(ctx.rows).speakers)} <span class="ui-en">teachers</span><span class="ui-he" lang="he" dir="rtl">מגידי שיעור</span></span></p><nav class="ms-doors hm-doors"><ul>${doors}</ul></nav></header>`;
     const teachers = hs.map((p) => {
       const items = p.courses.filter(hasPage).slice(0, nTeachers).map((c) => {
         const far = c.reach.size ? Math.max(...c.reach) + 1 : 0;

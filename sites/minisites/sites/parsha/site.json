@@ -19,7 +19,7 @@
  },
  "brand_key": "#2f6fdb",
  "fonts": ["suez-one", "assistant", "dm-serif-display"],
- "select": {"has": ["parsha", "parsha:*"]},
+ "select": {"all": [{"has": ["parsha", "parsha:*"]}, {"not": {"has": ["flags", "teacher_duplicate"]}}], "extra_sources": ["baras", "gurari"]},
  "rotate": {"when": "otherwise"},
  "routes": [
   {"path": "/", "module": "site:week", "title": {"he": "השבוע", "en": "This week"}, "nav": {"he": "השבוע", "en": "This week"}},

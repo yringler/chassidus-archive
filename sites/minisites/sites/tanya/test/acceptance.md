@@ -48,3 +48,5 @@ Gurari has 277 Tanya files (spec 278); 130 of them are tier-A copies of HM items
 | 12 | data: `likkutei_amarim:v1` is a mis-parse of הקדמת המלקט חלק א | data-side; tanya drops the cell in a site-local toc |
 
 Site-local modules: `modules/toc.ts` (front-matter label, `drop`), `modules/home.ts` (link to today's portion in yomi).
+
+**Headline totals (data d1-3).** The selection now also takes rows tagged only with a Tanya section (15) and leaves out the 3 gurari duplicates: **4,053** recordings, 2,884 h. The hero gives Tanya's archive-wide `Subject.total` (5,540 recordings, 3,281 h, 31 teachers) and, labelled "In this collection", 4,053, with the reason: the 1,487 daily Tanya classes are on `yomi`. Every section's count equals its `total`.

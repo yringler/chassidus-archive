@@ -14,16 +14,18 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { HDate, HebrewCalendar, flags } from '@hebcal/core';
 import { build as esbuild } from 'esbuild';
-import type { Registry, RegistryEntry } from '@tlt/data/types';
+import type { LuachEvent, Registry, RegistryEntry } from '@tlt/data/types';
 import { langSnippetFromConfig } from '@tlt/ui/node';
 import { brandScale } from '../../build/brand-scale.mjs';
 import { copyFonts, fontFaces, fontRegistry } from '../../build/fonts';
 import { SCHEME_SCRIPT } from '../../build/layout';
 import { CONFIG_DIR, DEFAULT_DATA, DEFAULT_OUT, SITES_DIR, SITES_ROOT } from '../../build/paths';
 import { tokensOf } from '../../build/theme';
+import { dayEvents } from '../_lib/events';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAX_TAGLINE = 90;
@@ -45,6 +47,8 @@ interface SiteCfg { slug: string; brand_key: string; fonts: string[]; wa: { sche
 export interface IndexDay {
   /** Hebrew date [he, en]. */
   h: [string, string];
+  /** the day's named days [he, en] (LuachDay.events, named as in ../_lib/events) */
+  e: [string, string][];
   /** today's learning (yomi) */
   y: string | null;
   /** the week's parsha page and its name [he, en] */
@@ -234,6 +238,82 @@ function cardCss(sites: RegistryEntry[]): { css: string; fontFiles: Map<string, 
 }
 
 // ---------------------------------------------------------------------------
+// /favicon.ico: the favicon's stripes drawn at 32 × 32 (point-sampled), as a PNG inside an ICO
+// ---------------------------------------------------------------------------
+
+const CRC = new Uint32Array(256).map((_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function crc32(b: Buffer): number {
+  let c = 0xffffffff;
+  for (const x of b) c = (CRC[(c ^ x) & 0xff] as number) ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function chunk(type: string, data: Buffer): Buffer {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length);
+  const td = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(td));
+  return Buffer.concat([len, td, crc]);
+}
+
+/** The favicon SVG's shapes (a rounded #f4f0e6 square, one bar per site) as a 32 × 32 ICO. */
+export function faviconIco(bars: string[]): Buffer {
+  const S = 32;
+  const px = Buffer.alloc(S * (S * 4 + 1));
+  const rgb = (h: string): [number, number, number] => {
+    const m = /^#([0-9a-f]{6})$/i.exec(h);
+    const v = m ? parseInt(m[1] as string, 16) : 0x888888;
+    return [v >> 16, (v >> 8) & 255, v & 255];
+  };
+  const bg = rgb('#f4f0e6');
+  const cols = bars.map(rgb);
+  const w = S / Math.max(1, bars.length);
+  const r = 7;
+  for (let y = 0; y < S; y++) {
+    px[y * (S * 4 + 1)] = 0;
+    for (let x = 0; x < S; x++) {
+      const cx = x + 0.5;
+      const cy = y + 0.5;
+      const dx = Math.max(r - cx, 0, cx - (S - r));
+      const dy = Math.max(r - cy, 0, cy - (S - r));
+      let c: [number, number, number] | null = dx * dx + dy * dy <= r * r ? bg : null;
+      const i = Math.min(cols.length - 1, Math.floor(cx / w));
+      const top = i % 2 ? 9 : 6;
+      const h = i % 2 ? 17 : 20;
+      if (cols[i] && cy >= top && cy < top + h) c = cols[i] as [number, number, number];
+      const o = y * (S * 4 + 1) + 1 + x * 4;
+      if (c) {
+        px[o] = c[0];
+        px[o + 1] = c[1];
+        px[o + 2] = c[2];
+        px[o + 3] = 255;
+      }
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(S, 0);
+  ihdr.writeUInt32BE(S, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(px)), chunk('IEND', Buffer.alloc(0))]);
+  const head = Buffer.alloc(22);
+  head.writeUInt16LE(0, 0);
+  head.writeUInt16LE(1, 2); // icon
+  head.writeUInt16LE(1, 4); // one image
+  head[6] = S;
+  head[7] = S;
+  head.writeUInt16LE(1, 10); // planes
+  head.writeUInt16LE(32, 12); // bits per pixel
+  head.writeUInt32LE(png.length, 14);
+  head.writeUInt32LE(22, 18);
+  return Buffer.concat([head, png]);
+}
+
+// ---------------------------------------------------------------------------
 // The Today strip's month files
 // ---------------------------------------------------------------------------
 
@@ -258,6 +338,7 @@ function todayDays(out: string, data: string, cfg: IndexConfig, rot: Set<string>
   const occ = today(cfg.today.occasion, 'next.json') ?? today(cfg.today.occasion);
   const kr = today(cfg.today.on_this_day);
   const idx = new Map(luach.map((d, i) => [d.d, i]));
+  const events = new Map(readJson<{ days: { d: string; events?: LuachEvent[] }[] }>(join(data, 'calendar/luach.json')).days.map((d) => [d.d, dayEvents(d).map((x): [string, string] => [x.he, x.en])]));
   const months = new Map<string, (IndexDay | null)[]>();
   for (const day of luach) {
     const i = idx.get(day.d) as number;
@@ -280,7 +361,7 @@ function todayDays(out: string, data: string, cfg: IndexConfig, rot: Set<string>
       }
     }
     const pl = day.parsha.length ? (day.parsha.map(label).reduce((a, b) => [`${a[0]}–${b[0]}`, `${a[1]}–${b[1]}`]) as [string, string]) : null;
-    const entry: IndexDay = { h: [day.hd.he, day.hd.en], y: at(yomi, day.d), p: at(parsha, day.d), pl, o, ol, on, k: at(kr, day.d), r: rot.has(day.d) ? 1 : 0 };
+    const entry: IndexDay = { h: [day.hd.he, day.hd.en], e: events.get(day.d) ?? [], y: at(yomi, day.d), p: at(parsha, day.d), pl, o, ol, on, k: at(kr, day.d), r: rot.has(day.d) ? 1 : 0 };
     const key = day.d.slice(0, 7);
     const list = months.get(key) ?? new Array<IndexDay | null>(31).fill(null);
     list[Number(day.d.slice(8)) - 1] = entry;
@@ -304,8 +385,9 @@ const bi = (b: Bi, tag = 'span', attrs = ''): string =>
 function card(s: RegistryEntry, i: number, dark: boolean): string {
   const langs = s.ui_langs.map((l) => (l === 'he' ? '<span lang="he">עברית</span>' : '<span lang="en">English</span>')).join(' · ');
   const counts = {
-    en: `${num(s.recordings)} recordings · ${num(s.hours)} hours`,
-    he: `${num(s.recordings)} הקלטות · ${num(s.hours)} שעות`,
+    // The collection's own selection, labelled as such (headline totals are per work and speaker).
+    en: `In this collection: ${num(s.recordings)} recordings · ${num(s.hours)} hours`,
+    he: `באוסף זה: ${num(s.recordings)} הקלטות · ${num(s.hours)} שעות`,
   };
   const rank = s.featured !== null ? ` data-featured="${s.featured}"` : '';
   return (
@@ -399,7 +481,7 @@ function page(o: {
 <ol class="ix-spectrum" aria-label="The collections">${spectrum}</ol>
 </section>
 <section class="ix-today" aria-labelledby="today-h" data-ix-today>
-<div class="ix-today-head"><h2 id="today-h">${bi({ en: 'Today', he: 'היום' })}</h2><p class="ix-hdate" data-ix-hd></p></div>
+<div class="ix-today-head"><h2 id="today-h">${bi({ en: 'Today', he: 'היום' })}</h2><p class="ix-hdate" data-ix-hd></p><ul class="ix-events" data-ix-ev role="list" hidden></ul></div>
 <ul class="ix-tiles" role="list">${tiles}</ul>
 </section>
 <nav class="ix-jump" aria-label="Groups"><ul role="list">${jump}</ul></nav>
@@ -513,6 +595,9 @@ export async function buildIndex(opts: { out?: string; data?: string } = {}): Pr
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#f4f0e6"/>${bars.map((c, i) => `<rect x="${(i * w).toFixed(2)}" y="${i % 2 ? 9 : 6}" width="${(w + 0.05).toFixed(2)}" height="${i % 2 ? 17 : 20}" fill="${esc(c)}"/>`).join('')}</svg>`;
   const icon = `favicon.${hash(svg)}.svg`;
   put(join(out, '_index', icon), svg, files);
+  // The same stripes as /favicon.ico: browsers ask for it on every page that names no icon (the
+  // mini-site pages do not), and a missing one is a console 404 on every site.
+  put(join(out, 'favicon.ico'), faviconIco(bars), files);
 
   const siteCfg = readJson<{ sites: Record<string, { host: string; name: Bi }>; ui: unknown }>(join(CONFIG_DIR, 'site.json'));
   const hosts: Hosts = {

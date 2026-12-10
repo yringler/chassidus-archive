@@ -6,7 +6,7 @@
 import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { bySpeaker, langChips } from '../../../framework/modules/util';
-import { bookHref, bookName, chapHref, chapterOrder, crumbs, figures, halHref, halName, halTitle, layout, numeral, pn, rambam, strip, t, type Hal } from './lib';
+import { bookHref, bookName, chapHref, chapterOrder, crumbs, figures, halHref, halName, halTitle, layout, numeral, pn, rambam, strip, t, trHtml, type Hal } from './lib';
 
 const halachos: ModuleDef = {
   name: 'site:halachos',
@@ -25,7 +25,7 @@ const halachos: ModuleDef = {
     const b = h.book;
     const teachers = bySpeaker(h.rows).filter(([id]) => id !== null);
     const head = `${crumbs(ctx, [{ href: bookHref(ctx, b), html: bookName(b), book: b.n }, { href: null, html: halName(h) }])}`
-      + `<header class="ms-pagehead rb-head" data-book="${b.n}"><p class="rb-kicker">${bookName(b)}</p><h1>${halName(h)}</h1>${h.tr ? `<p class="rb-tr ui-en">${esc(h.tr)}</p>` : ''}`
+      + `<header class="ms-pagehead rb-head" data-book="${b.n}"><p class="rb-kicker">${bookName(b)}</p><h1>${halName(h)}</h1>${h.tr ? `<p class="rb-tr ui-en">${trHtml(h)}</p>` : ''}`
       + `${figures([[h.chaps.length, t('chapters')], [h.rows.length, t('classes')], [teachers.length, ctx.t('teachers')]])}</header>`;
     const parts: string[] = [head];
     if (h.chaps.length) {

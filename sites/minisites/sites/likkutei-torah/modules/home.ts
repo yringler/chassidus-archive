@@ -8,6 +8,7 @@ import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { numParam } from '../../../framework/modules/util';
 import { allSefarim, hrs, secs, speakersOf, teacherHref } from './sefer';
+import { archiveHtml, scopeHtml, subjectTotal } from '../../_lib/headline';
 
 const AUTHOR = { he: 'מאת רבינו הזקן', en: 'by the Alter Rebbe' };
 
@@ -35,7 +36,7 @@ const home: ModuleDef = {
     const cont = `<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`;
     const top = speakersOf(ctx.rows).slice(0, n).map(([id, k]) => `<li><a href="${esc(teacherHref(ctx, id))}"><span class="lt-t">${ctx.speakerHtml(id)}</span><span class="lt-n">${num(k)}</span></a></li>`).join('');
     const teachers = top ? `<section class="lt-home-teachers"><h2>${ctx.t('teachers')} <a class="ms-more" href="${esc(`${ctx.base}/teachers/`)}">${ctx.t('all')} →</a></h2><ul class="toc lt-teacher-list">${top}</ul></section>` : '';
-    const hero = `<header class="ms-hero lt-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${ctx.statsHtml(ctx.rows, true)}</p></header>`;
+    const hero = `<header class="ms-hero lt-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>${['work:torah_or', 'work:likkutei_torah'].map((w) => `<p class="ms-headline">${archiveHtml(ctx, ctx.subjectHtml(w), subjectTotal(ctx, w))}</p>`).join('')}<p class="ms-headline-scope">${scopeHtml(ctx, ctx.rows)}</p></header>`;
     return `${hero}${week}${cont}<ul class="lt-book">${pages}</ul>${teachers}`;
   },
 };

@@ -16,6 +16,7 @@ import { hdOf, monthLabel, monthStyle, nextFor, nextMap, occasions, t2, todayIso
 import { heroHtml } from './occasion';
 import { monthCount, smallCount } from './month';
 import { wheelSvg } from './wheel';
+import { scopeHtml } from '../../_lib/headline';
 
 const home: ModuleDef = {
   name: 'site:home',
@@ -27,7 +28,7 @@ const home: ModuleDef = {
     const iso = todayIso(ctx);
     const hd = hdOf(iso);
     const next = nextFor(ctx, iso);
-    const hero = `<header class="mo-home-hero ms-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${ctx.statsHtml(ctx.rows, true)}</p></header>`;
+    const hero = `<header class="mo-home-hero ms-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${scopeHtml(ctx, ctx.rows)}</p></header>`;
     const box = next
       ? `<section class="mo-next" aria-labelledby="mo-next-h"><h2 id="mo-next-h">${t2('Coming next', 'המועד הבא')}</h2><div class="ms-today" data-ms-today="${esc(ctx.shard('next', nextMap(ctx)))}">${heroHtml(ctx, next, iso)}</div></section>`
       : '';

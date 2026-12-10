@@ -9,11 +9,35 @@
  "brand_key": "#0f5c6e",
  "fonts": ["noto-serif-hebrew", "alef", "source-sans-3"],
  "select": {
-  "any": [
-   {"has": ["work", "work:hemshech_samach_vav"]},
-   {"has": ["work", "work:hemshech_ayin_beis"]}
+  "all": [
+   {
+    "any": [
+     {
+      "has": [
+       "work",
+       "work:hemshech_samach_vav"
+      ]
+     },
+     {
+      "has": [
+       "work",
+       "work:hemshech_ayin_beis"
+      ]
+     }
+    ]
+   },
+   {
+    "not": {
+     "has": [
+      "flags",
+      "teacher_duplicate"
+     ]
+    }
+   }
   ],
-  "extra_sources": ["gurari"]
+  "extra_sources": [
+   "gurari"
+  ]
  },
  "routes": [
   {"path": "/", "module": "site:home", "params": {"teachers": 6}},

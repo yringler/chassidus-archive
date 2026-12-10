@@ -228,6 +228,7 @@ async function initToday(main: HTMLElement): Promise<void> {
     markHeard(box);
     initFilters(main);
     initPrefs(box);
+    initCountdowns(box, day);
   } catch {
     box.querySelector('.ms-today-wait')?.remove();
   }

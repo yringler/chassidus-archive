@@ -13,6 +13,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
 import { numParam, type Params } from '../../../framework/modules/util';
 import { albums, collectionOf, conf, dedupe, inCats, listHtml, rand, sleeves, stats, type Row } from './lib';
+import { scopeLabel } from '../../_lib/headline';
 
 const T = {
   shuffle: { en: 'Shuffle', he: 'ערבב ונגן' },
@@ -38,7 +39,7 @@ const home: ModuleDef = {
     const n = numParam(p, 'mix', 48);
     const pool = dedupe(ctx, ctx.rows).filter((r) => r.play && (r.duration_s ?? 0) >= 90 && (r.duration_s ?? 1e9) <= 480 && !/מקורות|speach|speech/i.test(r.title));
     const mix: Row[] = [...pool].sort((a, b) => rand(a.id) - rand(b.id)).slice(0, n);
-    out.push(`<header class="ms-hero ng-hero"><div class="ng-hero-disc" aria-hidden="true"></div><div class="ng-hero-text"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${stats(ctx, ctx.rows)}</p>
+    out.push(`<header class="ms-hero ng-hero"><div class="ng-hero-disc" aria-hidden="true"></div><div class="ng-hero-text"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${scopeLabel(ctx)}${stats(ctx, ctx.rows)}</p>
 <div class="ng-now" data-ms-queue><button type="button" class="ms-btn ng-shuffle" data-ms-shuffle><svg class="ms-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4V8h-2.6l-3 4 3 4H17v-3l4 4-4 4v-3h-3.6l-3.4-4.5L6.6 18H3v-2h2.6l3-4-3-4H3V6h3.6L10 10.5 13.4 6H17z"/></svg> ${ctx.b(T.shuffle)}</button>
 <p class="ng-now-note">${ctx.b(T.shuffleNote)}</p>
 <details class="ng-mix"><summary>${ctx.b(T.mix)} <span class="ms-n">${mix.length}</span></summary>${listHtml(ctx, mix)}</details></div></div></header>`);

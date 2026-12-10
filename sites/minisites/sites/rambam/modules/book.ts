@@ -4,7 +4,7 @@
  */
 import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { bookHref, bookName, bookTitle, crumbs, figures, halHref, halName, layout, numeral, pn, rambam, strip, t, type Book } from './lib';
+import { bookHref, bookName, bookTitle, crumbs, figures, halHref, halName, layout, numeral, pn, rambam, strip, t, trHtml, type Book } from './lib';
 
 const book: ModuleDef = {
   name: 'site:book',
@@ -21,7 +21,7 @@ const book: ModuleDef = {
     const head = `${crumbs(ctx, [{ href: null, html: bookName(b), book: b.n }])}<header class="ms-pagehead rb-head" data-book="${b.n}"><p class="rb-kicker">${numeral(b.n)} / ${numeral(14)}</p><h1>${bookName(b)}</h1>${figures([[b.hals.length, t('halachos')], [nCh, t('chapters')], [b.rows.length, t('classes')], [sp.size, ctx.t('teachers')]])}</header>`;
     const rows = b.hals.map((h, k) => {
       const tsp = new Set(h.rows.map((r) => r.speaker_id).filter((x) => x !== null));
-      return `<tr><td class="rb-num">${numeral(k + 1)}</td><th scope="row"><a href="${esc(halHref(ctx, h))}">${halName(h)}</a>${h.tr ? `<span class="rb-tr ui-en">${esc(h.tr)}</span>` : ''}</th><td class="rb-num">${num(h.chaps.length)}</td><td class="rb-num">${num(h.rows.length)}</td><td class="rb-num">${num(tsp.size)}</td><td class="rb-stripcell">${h.chaps.length ? strip(ctx, h, null, 'book') : ''}</td></tr>`;
+      return `<tr><td class="rb-num">${numeral(k + 1)}</td><th scope="row"><a href="${esc(halHref(ctx, h))}">${halName(h)}</a>${h.tr ? `<span class="rb-tr ui-en">${trHtml(h)}</span>` : ''}</th><td class="rb-num">${num(h.chaps.length)}</td><td class="rb-num">${num(h.rows.length)}</td><td class="rb-num">${num(tsp.size)}</td><td class="rb-stripcell">${h.chaps.length ? strip(ctx, h, null, 'book') : ''}</td></tr>`;
     });
     const table = `<table class="rb-table rb-hal-table" data-book="${b.n}"><thead><tr><th scope="col"><span class="ms-vh">#</span></th><th scope="col">${t('halachos')}</th><th scope="col">${t('chapters')}</th><th scope="col">${t('classes')}</th><th scope="col">${ctx.t('teachers')}</th><th scope="col"><span class="ms-vh">${t('chapters')}</span></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
     const prev = R.books[i - 1];

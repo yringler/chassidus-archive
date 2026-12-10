@@ -9,6 +9,7 @@ import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { indexShard, longCourses, numP, params, scriptTag, seferHref, shortCourses, teacherHref, t2, T, type Course } from './lib';
 import { courseTable, lenKey, totals } from './table';
+import { scopeLabel } from '../../_lib/headline';
 
 function radios(name: string, legend: string, opts: [string, string, number][]): string {
   const items = opts.map(([v, label, n], i) => `<input type="radio" name="${name}" id="${name}-${v || 'all'}" value="${v}"${i === 0 ? ' checked' : ''}><label for="${name}-${v || 'all'}">${label}${n >= 0 ? ` <span class="ms-n num">${num(n)}</span>` : ''}</label>`).join('');
@@ -35,7 +36,7 @@ const home: ModuleDef = {
     const p = params(route);
     const long = longCourses(ctx);
     const short = shortCourses(ctx);
-    const hero = `<header class="sr-hero"><div><h1>${ctx.b(ctx.site.name)}</h1><p class="sr-tagline">${ctx.b(ctx.site.tagline)}</p><p class="sr-totals">${totals(ctx, long)}</p></div>${heroArt()}</header>`;
+    const hero = `<header class="sr-hero"><div><h1>${ctx.b(ctx.site.name)}</h1><p class="sr-tagline">${ctx.b(ctx.site.tagline)}</p><p class="sr-totals">${scopeLabel(ctx)}${totals(ctx, long)}</p></div>${heroArt()}</header>`;
     const how = ctx.href('site:how');
     const cont = `<section class="sr-continue" data-sr-continue="${esc(indexShard(ctx))}" hidden><h2>${ctx.b({ en: 'Continue your courses', he: 'המשיכו את הקורסים שלכם' })}</h2><ol class="sr-cont-list"></ol>${how ? `<p class="sr-q"><a href="${esc(how)}">${ctx.b({ en: 'Progress is kept in this browser only. Back it up', he: 'ההתקדמות נשמרת בדפדפן זה בלבד. גבו אותה' })}</a></p>` : ''}</section>`;
     // Filters: language and length, counted over the 20 h courses.

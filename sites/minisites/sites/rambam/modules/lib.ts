@@ -82,8 +82,8 @@ const NOT_HILCHOS = new Set(['seder-hatefillah', 'nusach-hahaggadah']);
 export interface Chap { sid: string; n: number; rows: RecordingDetail[]; hal: Hal; i: number }
 export interface Hal {
   sid: string; key: string; he: string; en: string;
-  /** hebcal's English name (from the luach's rambam1 labels), e.g. "Ritual Slaughter". */
-  tr: string | null;
+  /** The luach's names (rambam1 `halachos[]`): Hebrew `הלכות שחיטה` and hebcal's English `Ritual Slaughter`. */
+  tr: { he: string; en: string } | null;
   book: Book; chaps: Chap[];
   /** Rows on the halachos as a whole (no chapter). */
   loose: RecordingDetail[];
@@ -110,17 +110,27 @@ export function isRambam(r: RecordingDetail): boolean {
   return r.work.some((w) => w === 'work:rambam' || w.startsWith('work:rambam/'));
 }
 
-/** hebcal's English halachos names from the luach's one-chapter cycle: halachos sid → name. */
-function translations(ctx: SiteCtx): Map<string, string> {
-  const m = new Map<string, string>();
+/**
+ * The luach's names for each halachos (rambam1 `halachos[]`): halachos sid → its Hebrew name
+ * (`הלכות נחלות`, shown in both interface languages) and hebcal's English (`Inheritances`).
+ */
+function translations(ctx: SiteCtx): Map<string, { he: string; en: string }> {
+  const m = new Map<string, { he: string; en: string }>();
   for (const d of ctx.model.luach.days) {
     const r = d.learning?.['rambam1'];
     const sid = r?.sids[0];
-    if (!r || !sid || r.sids.length !== 1) continue;
+    const h = r?.halachos?.[0];
+    if (!r || !sid || !h || r.sids.length !== 1 || r.halachos?.length !== 1) continue;
     const hal = sid.replace(/:\d+$/, '');
-    if (!m.has(hal) && r.label.en) m.set(hal, r.label.en.replace(/\s+[\d-]+$/, ''));
+    if (!m.has(hal)) m.set(hal, { he: h.he, en: h.en });
   }
   return m;
+}
+
+/** A halachos' names under English chrome: the Hebrew name (isolated) and hebcal's English. */
+export function trHtml(h: Hal): string {
+  if (!h.tr) return '';
+  return `<bdi lang="he" dir="rtl">${esc(h.tr.he)}</bdi>${h.tr.en ? ` · ${esc(h.tr.en)}` : ''}`;
 }
 
 export function rambam(ctx: SiteCtx): Rambam {

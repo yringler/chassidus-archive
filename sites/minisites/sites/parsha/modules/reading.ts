@@ -101,7 +101,10 @@ function whenTable(ctx: SiteCtx, sids: Sid[]): string {
 function masthead(ctx: SiteCtx, sids: Sid[], all: RecordingDetail[]): string {
   const ps = sids.map((s) => info(ctx, s));
   const label = readingLabel(ctx, sids);
-  const st = ctx.stats(all);
+  // One parsha: its headline total (Subject.total, the same number on every site); a double
+  // reading: the union of its rows (the selection holds every counted parsha row, so they agree).
+  const tot = sids.length === 1 ? ctx.subject(sids[0] as Sid)?.total : undefined;
+  const st = tot ? { n: tot.recordings, h: tot.hours >= 10 ? Math.round(tot.hours) : tot.hours, speakers: tot.speakers } : ctx.stats(all);
   const blocks = new Set(all.filter((r) => bandOf(r) === 'maamarim').map((r) => (r.piece_sid && !r.piece_sid.startsWith('piece:none:') ? r.piece_sid : r.id))).size;
   const stats = `${num(st.n)} ${ctx.t('recordings')} <span class="ms-sep" aria-hidden="true">·</span> ${num(st.h)} ${ctx.t('hours')} <span class="ms-sep" aria-hidden="true">·</span> ${num(blocks)} ${ctx.b(T.maamarim)} <span class="ms-sep" aria-hidden="true">·</span> ${num(st.speakers)} ${ctx.t('speakers')}`;
   const ch = ps[0]?.chumash ?? 'bereishis';

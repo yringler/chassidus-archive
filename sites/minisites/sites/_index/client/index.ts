@@ -65,6 +65,7 @@ document.addEventListener('click', (e) => {
 
 interface Day {
   h: [string, string];
+  e?: [string, string][];
   y: string | null;
   p: string | null; pl: [string, string] | null;
   o: string | null; ol: [string, string] | null; on: number;
@@ -139,6 +140,16 @@ async function today(): Promise<void> {
     c.lang = 'he';
     c.textContent = day.h[0];
     hd.replaceChildren(c, a, b);
+  }
+  // The day's named days (Rosh Chodesh Teves, Chanukah day 6 …): Hebrew data, isolated per chip.
+  const ev = box.querySelector<HTMLElement>('[data-ix-ev]');
+  if (ev && day.e?.length) {
+    ev.replaceChildren(...day.e.map((x) => {
+      const li = document.createElement('li');
+      value(li, x);
+      return li;
+    }));
+    ev.hidden = false;
   }
   const tile = (k: string) => box.querySelector<HTMLAnchorElement>(`[data-ix="${k}"]`);
   const set = (k: string, href: string | null, label: [string, string] | null, w?: [string, string]) => {
