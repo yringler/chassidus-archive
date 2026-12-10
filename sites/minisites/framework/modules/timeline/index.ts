@@ -23,7 +23,7 @@ function byYear(rows: RecordingDetail[]): Map<number, RecordingDetail[]> {
 }
 
 function yearHtml(y: number): string {
-  return `<span class="ui-en">${y}</span><span class="ui-he" lang="he">${hebYear(y)}</span>`;
+  return `<span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>`;
 }
 
 function monthOf(r: RecordingDetail): string | null {

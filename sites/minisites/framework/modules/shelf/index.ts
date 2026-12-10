@@ -4,16 +4,18 @@
  *   where?: expr            narrows the site's selection
  *   sort?:  "ordinal" | "title" | "duration" | "year" | "year_desc" | "cal" | "class"   (default "class")
  *   chips?: ["l", "sp"]     language and teacher chips (default ["l"])
- *   page_size?: 100         longer lists get /p/2/ … pages and a data shard the chips filter across
+ *   page_size?: 75          rows per page (10–200); longer lists get /page/2/ … pages and a data
+ *                           shard that the chips and title filter search across
  *   by?: "speaker" | "person" | "year" | "genre" | "topic" | "work"
  *        with `:key` in the path: one shelf per value; without it: an index of the values
+ *        (300 per page)
  *   text_filter?: true
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { STRINGS } from '../../shared/i18n';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../shared/format';
-import { bool, calOrder, langChips, numParam, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
+import { bool, calOrder, chunkGroups, chunkList, INDEX_SIZE, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
 
 const BY = ['speaker', 'person', 'year', 'genre', 'topic', 'work'] as const;
 type By = (typeof BY)[number];
@@ -73,16 +75,17 @@ const shelf: ModuleDef = {
     const hasVar = route.path.includes(':key');
     if (hasVar && !by) throw new Error(`module shelf: path ${route.path} has :key but no params.by`);
     const base = ctx.filter(ctx.rows, p['where']);
-    const size = numParam(p, 'page_size', 100);
+    const size = pageSize(p);
     const sort = str(p, 'sort') ?? 'class';
     const title = route.title ?? ctx.site.name;
     const paged = (rows: RecordingDetail[], path: string, key: string | null, t: PageSpec['title']): PageSpec[] => {
       const sorted = sortRows(rows, sort);
-      const pages = Math.max(1, Math.ceil(sorted.length / size));
+      const chunks = chunkGroups(ctx, [{ group: 0, rows: sorted }], size);
+      const pages = chunks.length;
       const out: PageSpec[] = [];
       for (let i = 0; i < pages; i++) {
-        const data: ShelfData = { rows: sorted.slice(i * size, (i + 1) * size), page: i + 1, pages, key, base: path, all: sorted };
-        out.push({ path: i === 0 ? path : `${path}p/${i + 1}/`, vars: key ? { key: key } : {}, title: t, data });
+        const data: ShelfData = { rows: (chunks[i] ?? []).flatMap((c) => c.rows), page: i + 1, pages, key, base: path, all: sorted };
+        out.push({ path: pagePath(path, i + 1), vars: key ? { key: key } : {}, title: pageTitle(t, i + 1), data });
       }
       return out;
     };
@@ -96,24 +99,29 @@ const shelf: ModuleDef = {
       }
       return out;
     }
-    if (by) return [{ path: route.path, vars: {}, title, data: null }];
+    if (by) {
+      const pages = chunkList([...groups(ctx, base, by).keys()], INDEX_SIZE);
+      return pages.map((_, i) => ({ path: pagePath(route.path, i + 1), vars: {}, title: pageTitle(title, i + 1), data: { index: i + 1, pages: pages.length } }));
+    }
     return paged(base, route.path, null, title);
   },
   render(page, route, ctx) {
     const p = (route.params ?? {}) as Params;
     const by = str(p, 'by') as By | undefined;
-    const data = page.data as ShelfData | null;
-    if (!data && by) {
+    const data = page.data as ShelfData | { index: number; pages: number };
+    if ('index' in data) {
+      if (!by) throw new Error('shelf: index page without params.by');
+      const ix = data;
       // Index of the values.
       const g = [...groups(ctx, ctx.filter(ctx.rows, p['where']), by).entries()].sort((a, b) => b[1].length - a[1].length);
-      const items = g.map(([k, rows]) => {
+      const items = (chunkList(g, INDEX_SIZE)[ix.index - 1] ?? []).map(([k, rows]) => {
         const href = ctx.href('shelf', (q) => q['by'] === by && JSON.stringify(q['where'] ?? null) === JSON.stringify(p['where'] ?? null), { key: urlKey(ctx, by, k) });
         const inner = `<span class="ms-idx-t">${valueHtml(ctx, by, k)}</span> <span class="ms-n">${num(rows.length)}</span>`;
         return `<li>${href ? `<a href="${esc(href)}">${inner}</a>` : inner}</li>`;
       });
-      return pageHead(ctx, ctx.b(route.title ?? ctx.site.name)) + `<ul class="ms-index">${items.join('')}</ul>`;
+      return pageHead(ctx, ctx.b(route.title ?? ctx.site.name)) + `<ul class="ms-index">${items.join('')}</ul>` + pagerHtml(ctx, { base: route.path, page: ix.index, pages: ix.pages });
     }
-    const d = data as ShelfData;
+    const d = data;
     const title = d.key && by ? valueHtml(ctx, by, d.key) : ctx.b(route.title ?? ctx.site.name);
     const chips = (Array.isArray(p['chips']) ? p['chips'] : ['l']) as string[];
     let chipHtml = '';
@@ -128,7 +136,7 @@ const shelf: ModuleDef = {
       const url = ctx.shard(name, d.all.map((r) => ctx.rowData(r)));
       shardAttr = ` data-ms-shard="${esc(url)}"`;
     }
-    const pager = d.pages > 1 ? pagerHtml(ctx, d) : '';
+    const pager = pagerHtml(ctx, { base: d.base, page: d.page, pages: d.pages });
     return `${pageHead(ctx, title, ctx.statsHtml(d.all, true))}<div class="ms-tools-row">${chipHtml}${filter}</div><div class="ms-shelf" data-ms-filterable${shardAttr} data-ms-queue>${ctx.list(d.rows)}</div>${pager}`;
   },
 };
@@ -137,12 +145,4 @@ function ctxText(k: keyof typeof STRINGS, i = 0): string {
   return STRINGS[k][i as 0 | 1];
 }
 
-function pagerHtml(ctx: SiteCtx, d: ShelfData): string {
-  const href = (n: number) => ctx.base + (n === 1 ? d.base : `${d.base}p/${n}/`);
-  const links: string[] = [];
-  for (let n = 1; n <= d.pages; n++) {
-    links.push(n === d.page ? `<span aria-current="page">${n}</span>` : `<a href="${esc(href(n))}">${n}</a>`);
-  }
-  return `<nav class="ms-pager" data-ms-pager aria-label="pages"><span class="ms-pager-k">${ctx.t('page')}</span> ${links.join(' ')}</nav>`;
-}
 export default shelf;

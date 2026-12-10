@@ -37,6 +37,8 @@ export interface Chrome {
   base: string;
   /** @tlt/ui langSnippet() for config/site.json `ui`. */
   langSnippet: string;
+  /** URL of the header progress shard (site.json `progress`), or null. */
+  progress?: string | null;
 }
 
 const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras' };
@@ -51,7 +53,7 @@ export function page(ch: Chrome, o: { title: Bilingual; main: string; module: st
     ? `<nav class="ms-nav" aria-label="${esc(s.name.en)}"><ul>${ch.nav.map((n) => `<li><a href="${esc(n.href)}"${n.href === here ? ' aria-current="page"' : ''}>${bi(n.label.en, n.label.he)}</a></li>`).join('')}</ul></nav>`
     : '';
   const langBtn = s.ui_langs.length > 1
-    ? `<button type="button" class="ms-tool" data-ms-lang aria-label="${esc(STRINGS.langToggleLabel[0])}" data-he-label="${esc(STRINGS.langToggleLabel[1])}">${t('langToggle')}</button>`
+    ? `<button type="button" class="ms-tool" data-ms-lang aria-label="${esc(STRINGS.langToggleLabel[0])}" data-he-label="${esc(STRINGS.langToggleLabel[1])}"><span class="ui-en" lang="he" dir="rtl">${STRINGS.langToggle[0]}</span><span class="ui-he" lang="en" dir="ltr">${STRINGS.langToggle[1]}</span></button>`
     : '';
   const schemeBtn = `<button type="button" class="ms-tool" data-ms-scheme aria-label="${esc(STRINGS.schemeToggle[0])}" data-he-label="${esc(STRINGS.schemeToggle[1])}"><svg class="ms-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor"/></svg></button>`;
   const credits = ch.sources.map((x) => `<li>${t(SRC_KEY[x])}</li>`).join('');
@@ -76,6 +78,7 @@ ${ch.preload.map((f) => `<link rel="preload" href="/_shared/fonts/${esc(f)}" as=
 <a class="ms-brand" href="${esc(ch.base)}/">${bi(s.name.en, s.name.he)}</a>
 ${nav}
 <div class="ms-tools"><a href="/">${t('allSites')}</a>${langBtn}${schemeBtn}</div>
+${ch.progress ? `<div class="ms-hprogress" data-ms-hprogress="${esc(ch.progress)}" hidden><span class="ms-hprogress-bar"></span><span class="ms-vh" data-ms-hprogress-t></span></div>` : ''}
 </header>
 <main id="main" data-module="${esc(o.module)}" data-title-he="${esc(titleHe)}" data-title-en="${esc(titleEn)}">
 ${o.main}

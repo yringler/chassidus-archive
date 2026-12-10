@@ -27,8 +27,9 @@ const HEB_HUNDREDS = ['', 'ק', 'ר', 'ש', 'ת'];
 
 /** 27 → "כז", 15 → "טו", 16 → "טז" (for chapter numbers; 1–499). */
 export function hebNum(n: number): string {
-  if (!Number.isInteger(n) || n <= 0 || n >= 500) return String(n);
-  const h = HEB_HUNDREDS[Math.floor(n / 100)] ?? '';
+  if (!Number.isInteger(n) || n <= 0 || n >= 1000) return String(n);
+  const hd = Math.floor(n / 100);
+  const h = 'ת'.repeat(Math.floor(hd / 4)) + (HEB_HUNDREDS[hd % 4] ?? '');
   const rest = n % 100;
   if (rest === 15) return `${h}טו`;
   if (rest === 16) return `${h}טז`;

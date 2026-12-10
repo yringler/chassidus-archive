@@ -195,13 +195,20 @@ export class SiteCtx {
    * pass `match`, with `vars` filled in. Null when there is none (the caller leaves the link out).
    */
   href(module: string, match: (params: Record<string, unknown>) => boolean = () => true, vars: Record<string, string> = {}): string | null {
+    // Of the routes whose vars are all given, the one that uses the most of them wins
+    // (so `/d/:cal/` beats a var-less `/` of the same module); ties go to the first listed.
+    let best: RouteConfig | null = null;
+    let bestN = -1;
     for (const r of this.routes) {
       if (r.module !== module || !match(r.params ?? {})) continue;
       const need = pathVars(r.path);
       if (!need.every((k) => vars[k] !== undefined)) continue;
-      return this.base + fillPath(r.path, vars);
+      if (need.length > bestN) {
+        best = r;
+        bestN = need.length;
+      }
     }
-    return null;
+    return best ? this.base + fillPath(best.path, vars) : null;
   }
 
   /** Writes `/<slug>/_/data/<name>.json` and returns its URL. */

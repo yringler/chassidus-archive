@@ -8,6 +8,7 @@
 import { PlayerCore, formatTime, type Track } from '@tlt/ui/player';
 import { clock } from '../shared/format';
 import { pushRecent, store, type RowLite } from './store';
+import { addDay } from './prefs';
 import { tr, uiLang } from './i18n';
 
 const ICON = {
@@ -93,6 +94,7 @@ export class MsPlayer extends HTMLElement {
     });
     c.addEventListener('next', (e) => {
       e.preventDefault();
+      addDay();
       if (this.stopAtEnd) {
         this.stopAtEnd = false;
         return;
@@ -201,7 +203,18 @@ export class MsPlayer extends HTMLElement {
     this.$<HTMLElement>('[part~="title"]').textContent = r?.t ?? '';
     const sp = r?.s ? (uiLang() === 'he' ? (r.s[0] ?? r.s[1]) : (r.s[1] ?? r.s[0])) : null;
     const n = this.queue.length > 1 ? `${this.pos + 1} / ${this.queue.length}` : '';
-    this.$<HTMLElement>('[part~="meta"]').textContent = [sp, n].filter(Boolean).join(' · ');
+    // Data strings each in their own isolate, so a Hebrew name can't reorder the separators.
+    const meta = this.$<HTMLElement>('[part~="meta"]');
+    meta.replaceChildren();
+    const add = (text: string, auto: boolean) => {
+      if (meta.childNodes.length) meta.append(' · ');
+      const b = document.createElement('bdi');
+      if (auto) b.dir = 'auto';
+      b.textContent = text;
+      meta.append(b);
+    };
+    if (sp) add(sp, true);
+    if (n) add(n, false);
     const link = this.$<HTMLAnchorElement>('[part~="link"]');
     const failed = c.state === 'error';
     link.hidden = !(failed && r?.k);

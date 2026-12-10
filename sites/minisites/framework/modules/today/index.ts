@@ -4,8 +4,12 @@
  *   by?: "day" (default; path var :cal = MM-DD) | "parsha" (:parsha) | "occasion" (:occ)
  *   cards: [{ key, title: {he,en}, where?: expr,
  *             match?: "day" | "parsha" | "occasion" | "learning:tanya" | "learning:rambam1" | "learning:rambam3",
- *             group?: "l" | "year" | "none", langs?: ["yi","en"], color?: "#rrggbb" }]
+ *             group?: "l" | "year" | "none", langs?: ["yi","en"], color?: "#rrggbb",
+ *             cycle?: "match" }]   ("match": of rows tagged leap/regular (build/derive.ts), keep
+ *                                   only those matching the page's year; untagged rows stay)
  *   (match defaults to the page kind: day → rows carrying the day's cal sid)
+ *   streak?: false   a "last seven days" row ticked from the visitor's listening days
+ *   page_size?: 75   a day with more rows is split at /page/2/ … (cards continue across pages)
  * A route of this module without a path var is the "today" page: it shows the day the
  * visitor is on, looked up in /<slug>/_/data/today.json (no Hebrew date is computed in the browser).
  */
@@ -14,10 +18,10 @@ import type { RouteConfig } from '../../../build/config';
 import { esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { occasionSids, type DayCopy } from '../../../build/derive';
 import { STRINGS } from '../../shared/i18n';
-import { calOrder, dayHtml, langChips, sortInClass, str, yearNum, type Params } from '../util';
+import { calOrder, chunkGroups, dayHtml, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
 import { hebYear } from '../course/index';
 
-interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string }
+interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match' }
 type Kind = 'day' | 'parsha' | 'occasion';
 const VAR: Record<Kind, string> = { day: ':cal', parsha: ':parsha', occasion: ':occ' };
 
@@ -73,17 +77,14 @@ function cardRows(ctx: SiteCtx, c: Card, kind: Kind, sid: Sid, occ: DayCopy | un
   return { rows: base.filter((r) => r.cal.includes(sid)), label: null };
 }
 
-function renderCard(ctx: SiteCtx, c: Card, rows: RecordingDetail[], label: Bilingual | null, occ: DayCopy | undefined): string {
+/** A card's rows sorted and split into language runs (`l` null = one run). */
+interface Prepared { c: Card; label: Bilingual | null; runs: { l: string | null; rows: RecordingDetail[] }[]; missing: string[] }
+
+function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilingual | null, occ: DayCopy | undefined): Prepared {
   const cyc = ctx.env.cycle;
   const leap = occ?.leap ?? false;
-  const x = (r: RecordingDetail): [string, string] | null => {
-    const parts: [string, string][] = [];
-    const cy = cyc?.get(r.id);
-    if (cy) parts.push(cy === 'leap' ? [...STRINGS.leapYear] : [...STRINGS.regularYear]);
-    const y = yearNum(r.year[0] ?? '');
-    if (c.group === 'year' && y) parts.push([String(y), hebYear(y)]);
-    return parts.length ? [parts.map((p) => p[0]).join(' · '), parts.map((p) => p[1]).join(' · ')] : null;
-  };
+  const want = leap ? 'leap' : 'regular';
+  const rows = c.cycle === 'match' && occ ? all.filter((r) => (cyc?.get(r.id) ?? want) === want) : all;
   const sorted = sortInClass(rows).sort((a, b) => {
     const ca = cyc?.get(a.id);
     const cb = cyc?.get(b.id);
@@ -93,23 +94,50 @@ function renderCard(ctx: SiteCtx, c: Card, rows: RecordingDetail[], label: Bilin
     if (c.group === 'year') return (yearNum(a.year[0] ?? '') ?? 0) - (yearNum(b.year[0] ?? '') ?? 0);
     return 0;
   });
-  let body = '';
+  const runs: Prepared['runs'] = [];
   const missing: string[] = [];
   if (c.group === 'l' || c.langs) {
     const langs = c.langs ?? (['he', 'yi', 'en'] as const).filter((l) => sorted.some((r) => r.l === l));
     for (const l of langs) {
       const rs = sorted.filter((r) => r.l === l);
-      if (rs.length) body += `<div class="ms-sub" data-l-group="${l}"><h3 class="ms-subhead">${ctx.t(l)}</h3>${ctx.list(rs, { x, toolbar: false })}</div>`;
+      if (rs.length) runs.push({ l, rows: rs });
       else missing.push(`${ctx.t(l)}: ${ctx.t('missing')}`);
     }
     const rest = sorted.filter((r) => !langs.includes(r.l as 'he'));
-    if (rest.length) body += ctx.list(rest, { x, toolbar: false });
-  } else body = ctx.list(sorted, { x, toolbar: false });
+    if (rest.length) runs.push({ l: null, rows: rest });
+  } else if (sorted.length) runs.push({ l: null, rows: sorted });
+  return { c, label, runs, missing };
+}
+
+function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l: string | null }>[], first: boolean): string {
+  const { c, label } = pc;
+  const cyc = ctx.env.cycle;
+  const x = (r: RecordingDetail): [string, string] | null => {
+    const parts: [string, string][] = [];
+    const cy = cyc?.get(r.id);
+    if (cy) parts.push(cy === 'leap' ? [...STRINGS.leapYear] : [...STRINGS.regularYear]);
+    const y = yearNum(r.year[0] ?? '');
+    if (c.group === 'year' && y) parts.push([String(y), hebYear(y)]);
+    return parts.length ? [parts.map((p) => p[0]).join(' · '), parts.map((p) => p[1]).join(' · ')] : null;
+  };
+  let body = '';
+  for (const ch of chunks) {
+    const l = ch.group.l;
+    body += l ? `<div class="ms-sub" data-l-group="${l}"><h3 class="ms-subhead">${ctx.t(l as 'he')}</h3>${ctx.list(ch.rows, { x, toolbar: false })}</div>` : ctx.list(ch.rows, { x, toolbar: false });
+  }
+  const missing = first ? pc.missing : [];
   if (!body && !missing.length) return '';
+  const cont = chunks[0]?.cont || (chunks[0] && chunks[0].group.l !== (pc.runs[0]?.l ?? null)) ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   const color = c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? ` style="--cycle-color:${c.color}"` : '';
-  const lab = label ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '';
+  const lab = label && !cont ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '';
   const miss = missing.length ? `<p class="ms-missing">${missing.join(' · ')}</p>` : '';
-  return `<section class="ms-card cycle" data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}</h2>${lab}${body}${miss}</section>`;
+  return `<section class="ms-card cycle" data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${body}${miss}</section>`;
+}
+
+interface TodayPage { sid: Sid; prepared: Prepared[]; chunks: Chunk<{ card: number; l: string | null }>[]; paging: Paging }
+
+export function emittedKeys(ctx: SiteCtx, path: string): Sid[] {
+  return ctx.cache(`today-emitted:${path}`, () => [] as Sid[]);
 }
 
 const today: ModuleDef = {
@@ -121,16 +149,28 @@ const today: ModuleDef = {
     const v = VAR[kind];
     if (!route.path.includes(':')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'היום', en: 'Today' }, data: null }];
     if (!route.path.includes(v)) throw new Error(`module today: by=${kind} needs ${v} in the path`);
+    const size = pageSize(p);
     const out: PageSpec[] = [];
+    const emitted = emittedKeys(ctx, route.path);
     for (const sid of todayKeys(ctx, kind)) {
       const occ = occurrence(ctx, kind, sid);
-      const any = (p['cards'] as Card[]).some((c) => cardRows(ctx, c, kind, sid, occ).rows.length > 0);
+      const prepared = (p['cards'] as Card[]).map((c) => {
+        const { rows, label } = cardRows(ctx, c, kind, sid, occ);
+        return prepareCard(ctx, c, rows, label, occ);
+      });
+      const any = prepared.some((x) => x.runs.length > 0);
       if (!any && kind !== 'day') continue;
       if (!any && !occ) continue;
       const k = keyOf(ctx, kind, sid);
       const s = ctx.subject(sid);
       const title = s ? { he: s.label_he ?? sid, en: s.label_en ?? s.label_he ?? sid } : { he: occ?.hd.he.replace(/\s+\S+$/, '') ?? sid, en: occ?.hd.en.replace(/\s+\d+$/, '') ?? sid };
-      out.push({ path: route.path.replace(v, k), vars: { [v.slice(1)]: k }, title, data: sid });
+      const base = route.path.replace(v, k);
+      emitted.push(sid);
+      const pages = chunkGroups(ctx, prepared.flatMap((x, card) => x.runs.map((r) => ({ group: { card, l: r.l }, rows: r.rows }))), size);
+      pages.forEach((chunks, i) => {
+        const data: TodayPage = { sid, prepared, chunks, paging: { base, page: i + 1, pages: pages.length } };
+        out.push({ path: pagePath(base, i + 1), vars: { [v.slice(1)]: k }, title: pageTitle(title, i + 1), data });
+      });
     }
     return out;
   },
@@ -141,29 +181,33 @@ const today: ModuleDef = {
     if (page.data === null) {
       return `${pageHead(ctx, ctx.t('today'))}<div class="ms-today" data-ms-today="${esc(`${ctx.base}/_/data/today.json`)}"><p class="ms-today-wait">${ctx.t('loadingToday')}</p><p><a class="ms-btn" href="${esc(`${ctx.base}/today`)}">${ctx.t('openToday')}</a></p></div>`;
     }
-    const sid = page.data as Sid;
+    void cards;
+    const { sid, prepared, chunks, paging } = page.data as TodayPage;
     const occ = occurrence(ctx, kind, sid);
-    const all: RecordingDetail[] = [];
-    const body = cards.map((c) => {
-      const { rows, label } = cardRows(ctx, c, kind, sid, occ);
-      all.push(...rows);
-      return renderCard(ctx, c, rows, label, occ);
+    const all = chunks.flatMap((c) => c.rows);
+    const body = prepared.map((pc, card) => {
+      const mine = chunks.filter((c) => c.group.card === card);
+      if (!mine.length && !(paging.page === 1 && pc.runs.length === 0)) return '';
+      return renderCard(ctx, pc, mine, paging.page === 1 || pc.runs.length === 0 || (mine[0] !== undefined && !mine[0].cont && mine[0].group.l === (pc.runs[0]?.l ?? null)));
     }).join('');
     const title = kind === 'day' ? dayHtml(ctx, sid) : ctx.subjectHtml(sid);
     const sub = occ ? `<span dir="auto">${ctx.b(occ.hd)}</span>` : '';
-    const keys = todayKeys(ctx, kind);
+    // Prev / next over the pages this route actually emitted (a day with no rows and no
+    // luach day, e.g. a 30 Adar that the data names but no year in the luach has, is skipped).
+    const keys = emittedKeys(ctx, route.path);
     const i = keys.indexOf(sid);
     const nb = (j: number) => {
       const s = keys[j];
       if (!s) return null;
-      const href = ctx.href('today', (q) => (str(q, 'by') ?? 'day') === kind, { [VAR[kind].slice(1)]: keyOf(ctx, kind, s) });
+      const href = ctx.base + route.path.replace(VAR[kind], keyOf(ctx, kind, s));
       return href ? { href, label: kind === 'day' ? dayHtml(ctx, s) : ctx.subjectHtml(s) } : null;
     };
     const playAll = all.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-btn-big ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
     const content = body
       ? `${playAll}${langChips(ctx, all)}<div class="ms-cards" data-ms-filterable>${body}</div>`
       : `<p class="ms-missing">${ctx.t('nothingToday')}</p>`;
-    return `<div data-ms-today-content data-ms-queue>${pageHead(ctx, title, sub)}${content}</div>${prevNext(ctx, nb(i - 1), nb(i + 1))}`;
+    const streak = p['streak'] === true ? `<section class="ms-streak" data-ms-streak hidden><h2>${ctx.t('streak')}</h2><ol class="ms-streak-days" aria-hidden="true"></ol><p><span data-ms-streak-n>0</span> ${ctx.t('streakDays')}</p></section>` : '';
+    return `<div data-ms-today-content data-ms-queue>${pageHead(ctx, title, sub)}${streak}${content}</div>${pagerHtml(ctx, paging)}${prevNext(ctx, nb(i - 1), nb(i + 1))}`;
   },
 };
 export default today;

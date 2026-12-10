@@ -42,6 +42,8 @@ export interface SiteJson {
   occasion_min?: number;
   /** A route path (with its `:var`) whose module is `today` and that the Worker's /<slug>/today redirects to. */
   today?: string;
+  /** A thin progress line under the header: the share of `work`'s sections with a heard recording. */
+  progress?: { work: string };
 }
 
 const GROUPS: MiniGroup[] = ['daily', 'calendar', 'sefarim', 'voices', 'table', 'start'];
@@ -109,5 +111,9 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
   });
   if (!seen.has('/')) throw e('routes must include "/"');
   if (s['today'] !== undefined && !seen.has(String(s['today']))) throw e(`today "${String(s['today'])}" is not a route path`);
+  if (s['progress'] !== undefined) {
+    const pr = s['progress'] as Record<string, unknown> | null;
+    if (!pr || typeof pr !== 'object' || typeof pr['work'] !== 'string' || !/^work:/.test(pr['work'])) throw e('progress must be {"work": "work:…"}');
+  }
   return j as SiteJson;
 }

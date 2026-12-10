@@ -10,6 +10,7 @@ import type { RowData } from '../shared/row';
 import { normalize } from '@tlt/data-client';
 import { recent, store, type RowLite } from './store';
 import { tr } from './i18n';
+import { initPrefs, langChip, updateProgress } from './prefs';
 
 const LABELS = {
   play: [...STRINGS.play] as [string, string],
@@ -20,26 +21,70 @@ const LABELS = {
   lang: { he: [...STRINGS.he] as [string, string], yi: [...STRINGS.yi] as [string, string], en: [...STRINGS.en] as [string, string] },
 };
 
+const MP3 = 'audio/mpeg';
+const HEB = /[\u0590-\u05ff]/;
+
+/** A row's playable data, read back from its markup (see renderRow). */
 export function rowLite(li: Element): RowLite | null {
+  const id = li.getAttribute('data-id');
+  if (!id) return null;
+  let au: { p?: { u: string; m?: string }; a?: { u: string; m?: string }[] } = {};
   try {
-    return JSON.parse(li.getAttribute('data-row') ?? 'null') as RowLite | null;
+    au = JSON.parse(li.getAttribute('data-row') ?? '{}') as typeof au;
   } catch {
-    return null;
+    /* link-only */
   }
+  const full = (x: { u: string; m?: string }) => ({ u: x.u, m: x.m ?? MP3 });
+  const sp = li.querySelector('.ms-row-sp');
+  let s: RowLite['s'] = null;
+  if (sp) {
+    const he = sp.querySelector('.ui-he')?.textContent ?? null;
+    const en = sp.querySelector('.ui-en')?.textContent ?? null;
+    const one = he === null && en === null ? sp.textContent : null;
+    s = one !== null ? (HEB.test(one) ? [one, null] : [null, one]) : [he, en];
+  }
+  const d = Number(li.getAttribute('data-d'));
+  return {
+    id,
+    t: li.querySelector('.ms-row-t')?.textContent ?? '',
+    s,
+    d: Number.isFinite(d) && d > 0 ? d : null,
+    p: au.p ? full(au.p) : null,
+    a: (au.a ?? []).map(full),
+    k: li.querySelector<HTMLAnchorElement>('.ms-row-src, .ms-play-link')?.getAttribute('href') ?? null,
+  };
 }
 
 export function markHeard(root: ParentNode): void {
+  updateProgress();
   for (const li of Array.from(root.querySelectorAll('.ms-row[data-id]'))) {
     li.classList.toggle('is-heard', store.isDone(li.getAttribute('data-id') ?? ''));
   }
   for (const c of Array.from(root.querySelectorAll('[data-ms-course]'))) {
-    const rows = Array.from(c.querySelectorAll('.ms-row[data-id]'));
-    const n = rows.filter((r) => r.classList.contains('is-heard')).length;
-    const p = c.querySelector('progress');
-    if (p) p.value = n;
-    const t = c.querySelector('[data-ms-heard]');
-    if (t) t.textContent = String(n);
+    const set = (n: number) => {
+      const p = c.querySelector('progress');
+      if (p) p.value = n;
+      const t = c.querySelector('[data-ms-heard]');
+      if (t) t.textContent = String(n);
+    };
+    const url = c.querySelector('[data-ms-ids]')?.getAttribute('data-ms-ids');
+    if (url) {
+      // A paged course: count over every page's ids.
+      void courseIds(url).then((ids) => set(ids.filter((id) => store.isDone(id)).length));
+    } else {
+      set(Array.from(c.querySelectorAll('.ms-row[data-id]')).filter((r) => r.classList.contains('is-heard')).length);
+    }
   }
+}
+
+const idCache = new Map<string, Promise<string[]>>();
+function courseIds(url: string): Promise<string[]> {
+  let p = idCache.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => (r.ok ? (r.json() as Promise<string[]>) : [])).catch(() => []);
+    idCache.set(url, p);
+  }
+  return p;
 }
 
 export function markCurrent(id: string | null): void {
@@ -59,8 +104,17 @@ async function loadShard(box: HTMLElement): Promise<void> {
     const res = await fetch(url);
     if (!res.ok) return;
     const rows = (await res.json()) as RowData[];
-    const ul = box.querySelector('[data-ms-list]');
+    let ul = box.querySelector('[data-ms-list]');
     if (!ul) return;
+    if (box.querySelectorAll('[data-ms-list]').length > 1 || box.querySelector('.ms-group, .ms-sub')) {
+      // A grouped page (section, piece …): the filtered view of every page is one flat list.
+      const flat = document.createElement('ul');
+      flat.className = 'ms-list';
+      flat.setAttribute('data-ms-list', '');
+      for (const c of Array.from(box.children)) if (!c.classList.contains('ms-listbar')) c.remove();
+      box.append(flat);
+      ul = flat;
+    }
     const frag = document.createDocumentFragment();
     for (const r of rows) {
       const n = toDom(renderRow(r, LABELS), document);
@@ -108,9 +162,18 @@ function initFilters(main: HTMLElement): void {
       if (!b) return;
       for (const x of Array.from(g.querySelectorAll('.ms-chip'))) x.setAttribute('aria-pressed', String(x === b));
       st[key] = b.dataset['v'] ?? '';
+      if (key === 'l') langChip.set(st.l);
       void run();
     });
+    // The language chip choice carries over between pages (when this page offers it).
+    const saved = key === 'l' ? langChip.get() : null;
+    const chip = saved ? g.querySelector<HTMLButtonElement>(`.ms-chip[data-v="${CSS.escape(saved)}"]`) : null;
+    if (chip) {
+      for (const x of Array.from(g.querySelectorAll('.ms-chip'))) x.setAttribute('aria-pressed', String(x === chip));
+      st.l = saved as string;
+    }
   }
+  if (st.l) void run();
   const input = main.querySelector<HTMLInputElement>('[data-ms-textfilter]');
   if (input) {
     let t: ReturnType<typeof setTimeout> | undefined;
@@ -175,6 +238,7 @@ async function initToday(main: HTMLElement): Promise<void> {
     box.appendChild(a);
     markHeard(box);
     initFilters(main);
+    initPrefs(box);
   } catch {
     box.querySelector('.ms-today-wait')?.remove();
   }
@@ -182,6 +246,7 @@ async function initToday(main: HTMLElement): Promise<void> {
 
 export function initPage(main: HTMLElement, currentId: string | null): void {
   initFilters(main);
+  initPrefs(main);
   initContinue(main);
   markHeard(main);
   markCurrent(currentId);

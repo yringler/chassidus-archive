@@ -15,6 +15,10 @@ CSS size, and fails on a bad `site.json`, a brand key that can't reach 4.5:1, a 
 AA, a remote URL in CSS, or a budget miss (shared JS 120 KB gzip, page CSS 25 KB gzip, 15,000 files).
 Never run `npm run build:data -- --fixture`: it overwrites the shared real data.
 
+## Text direction
+
+Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` (or `<bdi>`); chrome uses `ui-en` / `ui-he` spans with `dir`. Cut long text with CSS `text-overflow`, never by slicing and appending "…". `build/test/bidi.test.ts` checks the story pages; site modules should follow the same rule.
+
 ## Files
 
 | file | what |
@@ -40,6 +44,7 @@ Never run `npm run build:data -- --fixture`: it overwrites the shared real data.
 | `routes` | `[{path, module, params?, title?, nav?}]`; `path` may hold vars (`/teachers/:speaker/`) that the module expands; `nav: {he,en}` puts it in the header |
 | `featured`, `rotate` | index-page card options |
 | `occasion_min`, `today` | occasion threshold and the `/today` rule for the Worker |
+| `progress` | `{"work": sid}`: a thin line under the header, the share of the work's sections the visitor has heard |
 
 ## Select DSL
 
@@ -50,11 +55,34 @@ Never run `npm run build:data -- --fixture`: it overwrites the shared real data.
 Top level only: `sources` (default `["hm","otzer"]`), `extra_sources` (adds e.g. `gurari`, `baras`),
 `include_copies` (default false: canonical rows only, which is what the spec counts use).
 
-## Modules
+## Modules: parameters (frozen)
 
-`home`, `toc`, `section`, `shelf`, `people`, `course`, `today`, `calendar`, `timeline`, `piece`,
-`queue`, `prose`. Each module's params are documented at the top of
-`framework/modules/<name>/index.ts`, and every module has a story at `/_dev/<name>/` after a
-`--dev` build (four frames: en/he × light/dark, plus a "bare" variant with every optional field
-missing). If a shared module lacks something, try a site module first; otherwise file a line in
-`minisites/REQUESTS.md`.
+**The module parameters below are frozen** (MF0, 2026-12-10). Site packages may rely on them;
+a change to a shared module after the phase-B gate needs the lead. New needs go to a site
+module (`site:<name>`) first, then to `minisites/REQUESTS.md`. Every module's story is at
+`/_dev/<name>/` after a `--dev` build (en/he × light/dark, plus a "bare" variant with every
+optional field missing). `expr` is the select DSL above; `{he,en}` a bilingual string.
+
+**Paging (every list module).** A list longer than `page_size` rows (default 75, 10–200), or
+than about 120 KB of row HTML, is split into static pages: page 1 at the route path, page n at
+`<path>page/<n>/` (the archive's convention, no query strings). Each page has prev / next links
+and a jump list of all pages; groups continue across pages, marked "(continued)". Index lists
+(pieces, albums, shelf values) hold 300 entries per page. The build fails on any HTML page over
+150 KB.
+
+| module | path vars | params |
+|---|---|---|
+| `home` | – | `doors?: [{href, label:{he,en}, sub?:{he,en}, where?: expr}]`; `shelves?: [{title:{he,en}, where?: expr, sort?: "ordinal"\|"recent"\|"duration", limit?: 8, href?}]`; `people?: number` (teachers strip, default 0); `continue?: false` |
+| `toc` | – | `work: sid`; `hide_empty?: false`. Cells link to the `section` route whose `params.work` is the cell's parent |
+| `section` | `:n` (required) | `work: sid` (parent); `group?: "speaker"\|"series"\|"none"` (default speaker); `page_size?`. Paged sections ship a shard, so chips filter every page |
+| `shelf` | `:key` with `by` | `where?: expr`; `sort?: "class"\|"ordinal"\|"title"\|"duration"\|"year"\|"year_desc"\|"cal"`; `chips?: ["l","sp"]` (default `["l"]`); `page_size?`; `by?: "speaker"\|"person"\|"year"\|"genre"\|"topic"\|"work"` (with `:key` one shelf per value, without it an index of values); `text_filter?: true`. Paged shelves ship a data shard, so chips and the title filter search every page |
+| `people` | – | `kind?: "speakers"\|"persons"`; `cover?: [sid…]`; `min?: 1`. Links to the `course` route with `by:"speaker"` / the `shelf` route with `by:"person"` |
+| `course` | `:series`/`:speaker`/`:event`/`:unit` with `by` | `series?: id` (one fixed course) or `by: "series"\|"speaker"\|"event"\|"unit"`; `where?: expr`; `min?: 2`; `coverage?: sid`; `complete?: [series id…]` ("Complete cycle" badge); `my_teacher?: false` (by speaker: "Make him my teacher"; section pages then open on his group); `page_size?`. Progress counts the whole course on every page |
+| `today` | `:cal` / `:parsha` / `:occ`, or none (the "today" shell) | `by?: "day"\|"parsha"\|"occasion"`; `cards: [{key, title:{he,en}, where?: expr, match?: "day"\|"parsha"\|"occasion"\|"learning:tanya"\|"learning:rambam1"\|"learning:rambam3", group?: "l"\|"year"\|"none", langs?: ["he","yi","en"], color?: "#rrggbb", cycle?: "match"}]`; `streak?: false` (last-seven-days row); `page_size?` |
+| `calendar` | `:month` (optional) | `where?: expr`; `cards?: [{key, title, where?, color?}]`; `role?: "any"\|"occasion"\|"delivered"`; at most 8 cards. On a big selection use `:month`: one page for all months can pass 150 KB |
+| `timeline` | `:year` (optional) | `where?: expr`; `events?: false` |
+| `piece` | `:piece` (optional) | `where?: expr`; `source_speaker?: 87`; `min?: 1`; `page_size?` |
+| `queue` | `:album` with `by` | `where?: expr`; `by?: "album"`; `min?: 2`; `sort?: "class"\|"ordinal"\|"duration"`; `page_size?`. Play all and shuffle work on the page shown |
+| `prose` | – | `file: name` → `content/<name>.{en,he}.md` |
+
+Route keys: `path`, `module`, `params?`, `title?: {he,en}`, `nav?: {he,en}`.

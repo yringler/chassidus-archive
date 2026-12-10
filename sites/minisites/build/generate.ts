@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { RegistryEntry, Src } from '@tlt/data/types';
 import { MODULE_DEFS } from '../framework/modules/index';
+import { rowsUnder } from '../framework/modules/util';
 import { todayTargets } from '../framework/modules/today/index';
 import { validateSite, type RouteConfig, type SiteJson } from './config';
 import { SiteCtx, type ModuleDef, type PageSpec } from './context';
@@ -105,7 +106,15 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     sources: (['hm', 'otzer', 'gurari', 'baras'] as Src[]).filter((s) => srcs.has(s)),
     base,
     langSnippet: o.langSnippet,
+    progress: null,
   };
+  if (site.progress) {
+    // One id list per section of the work that has recordings in the selection.
+    const w = ctx.subject(site.progress.work);
+    if (!w) throw new Error(`${site.slug}: progress.work ${site.progress.work} is not in subjects.json`);
+    const kids = (model.children.get(w.i) ?? []).map((k) => rowsUnder(ctx, rows, k.sid).map((r) => r.id)).filter((l) => l.length);
+    chrome.progress = ctx.shard('progress', kids);
+  }
   const files: string[] = [];
   const all: [RouteConfig, PageSpec][] = [];
   for (const route of site.routes) {

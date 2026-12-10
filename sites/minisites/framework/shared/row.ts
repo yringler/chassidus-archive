@@ -56,6 +56,13 @@ export function icon(path: string, cls = 'ms-i'): VNode {
   return h('svg', { class: cls, viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: path }));
 }
 
+const MP3 = 'audio/mpeg';
+/** `{u, m?}` with the common mime left out; alts only when there are any. */
+function slimAudio(r: RowData): { p: { u: string; m?: string }; a?: { u: string; m?: string }[] } {
+  const one = (x: { u: string; m: string }) => (x.m === MP3 ? { u: x.u } : x);
+  return { p: one(r.p as { u: string; m: string }), ...(r.a.length ? { a: r.a.map(one) } : {}) };
+}
+
 export function renderRow(r: RowData, L: RowLabels): VNode {
   const meta: Child[] = [];
   const sep = () => h('span', { class: 'ms-sep', 'aria-hidden': 'true' }, '·');
@@ -89,7 +96,9 @@ export function renderRow(r: RowData, L: RowLabels): VNode {
       'data-id': r.id,
       'data-l': r.l ?? '',
       'data-sp': r.sp ?? '',
-      'data-row': JSON.stringify({ id: r.id, t: r.t, s: r.s, d: r.d, p: r.p, a: r.a, k: r.k }),
+      'data-d': r.d ?? null,
+      // Only what the DOM doesn't already hold (title, speaker, links are read back by rowLite).
+      'data-row': r.p ? JSON.stringify(slimAudio(r)) : null,
     },
     action,
     h(

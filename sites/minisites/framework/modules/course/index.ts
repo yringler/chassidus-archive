@@ -9,13 +9,19 @@
  *   where?: expr                          narrows the rows first
  *   min?: 2                               leave out series/events/units with fewer rows
  *   coverage?: sid                        a work whose numbered sections become a tick bar
+ *   complete?: ["717", …]                series ids marked "Complete cycle" in their heading
+ *   my_teacher?: false                    by=speaker: a "Make him my teacher" button (section pages
+ *                                          then open on his group)
+ *   page_size?: 75                        rows per page; a longer course is split at /page/2/ …
+ *                                          (progress counts the whole course)
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hebNum } from '../../shared/format';
-import { bySeries, dayHtml, numParam, numericTail, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Params } from '../util';
+import { bySeries, chunkGroups, dayHtml, numParam, numericTail, pagePath, pagerHtml, pageSize, pageTitle, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
 
 interface CourseData { title: string; parts: { title: string | null; rows: RecordingDetail[] }[]; all: RecordingDetail[] }
+interface CoursePage { course: CourseData; chunks: Chunk<{ title: string | null; n: number }>[]; paging: Paging }
 
 const VARS: Record<string, string> = { series: ':series', speaker: ':speaker', event: ':event', unit: ':unit' };
 
@@ -71,7 +77,7 @@ function build(route: { path: string; params?: Params; title?: Bilingual }, ctx:
       if (e.rows.length < Math.min(min, 1)) continue;
       const y = e.year ? yearNum(e.year) : null;
       const label = e.label ? `<span dir="auto">${esc(e.label)}</span> · ` : '';
-      const t = `${label}${dayHtml(ctx, e.cal)}${y ? ` <span class="ui-en">${y}</span><span class="ui-he" lang="he">${hebYear(y)}</span>` : ''}`;
+      const t = `${label}${dayHtml(ctx, e.cal)}${y ? ` <span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>` : ''}`;
       out.push(mk(route.path.replace(':event', e.key), { [v]: e.key }, { title: t, parts: [{ title: e.speaker !== null ? ctx.speakerHtml(e.speaker) : null, rows: e.rows }], all: e.rows }));
     }
   } else if (by === 'unit') {
@@ -108,22 +114,51 @@ function coverageBar(ctx: SiteCtx, work: string, rows: RecordingDetail[]): strin
   return `<figure class="ms-coverage"><figcaption>${ctx.t('coverage')}: ${ctx.subjectHtml(work)} — ${have} / ${kids.length}</figcaption><ol class="ms-ticks" style="--n:${kids.length}">${ticks}</ol></figure>`;
 }
 
+/** One course → its pages (page 1 at the course path, then /page/n/). */
+function paginate(ctx: SiteCtx, spec: PageSpec, size: number): PageSpec[] {
+  const d = spec.data as CourseData;
+  const pages = chunkGroups(ctx, d.parts.map((x, n) => ({ group: { title: x.title, n }, rows: x.rows })), size);
+  const multi = d.parts.filter((x) => x.rows.length).length > 1;
+  const labels = pages.map((c) => (multi && c[0]?.group.title ? c[0].group.title : ''));
+  return pages.map((chunks, i) => ({
+    path: pagePath(spec.path, i + 1),
+    vars: spec.vars,
+    title: pageTitle(spec.title, i + 1),
+    data: { course: d, chunks, paging: { base: spec.path, page: i + 1, pages: pages.length, labels } } satisfies CoursePage,
+  }));
+}
+
 const course: ModuleDef = {
   name: 'course',
-  pages: build,
+  pages(route, ctx) {
+    const size = pageSize(route.params ?? {});
+    return build(route, ctx).flatMap((s) => paginate(ctx, s, size));
+  },
   render(page, route, ctx) {
-    const d = page.data as CourseData;
+    const { course: d, chunks, paging } = page.data as CoursePage;
     const cov = str(route.params ?? {}, 'coverage');
-    const progress = `<div class="ms-progress" data-ms-progress><progress max="${d.all.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${d.all.length} ${ctx.t('heard')}</span></div>`;
-    const parts = d.parts
-      .filter((x) => x.rows.length)
-      .map((x) => {
-        const list = ctx.list(x.rows, { x: (_r, i) => partLabel(i + 1), toolbar: false, cls: 'ms-course' });
-        return x.title && d.parts.length > 1 ? `<section class="ms-course-part"><h2>${x.title}</h2>${list}</section>` : list;
+    // Progress counts the whole course: on a paged course the ids come from a shard.
+    const ids = paging.pages > 1 ? ` data-ms-ids="${esc(ctx.shard(`course-${paging.base.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`, d.all.map((r) => r.id)))}"` : '';
+    const progress = `<div class="ms-progress" data-ms-progress${ids}><progress max="${d.all.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${d.all.length} ${ctx.t('heard')}</span></div>`;
+    const multi = d.parts.filter((x) => x.rows.length).length > 1;
+    const cp = (route.params ?? {})['complete'];
+    const complete = new Set(Array.isArray(cp) ? cp.map(String) : []);
+    const parts = chunks
+      .map((c) => {
+        const list = ctx.list(c.rows, { x: (_r, i) => partLabel(c.start + i + 1), toolbar: false, cls: 'ms-course' });
+        const sid = d.parts[c.group.n]?.rows[0]?.series_id ?? null;
+        const badge = sid && complete.has(sid) ? ` <span class="ms-badge">${ctx.t('completeCycle')}</span>` : '';
+        const h = c.group.title && multi ? `<h2>${c.group.title}${badge}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}</h2>` : '';
+        return h ? `<section class="ms-course-part">${h}${list}</section>` : list;
       })
       .join('');
     const playAll = d.all.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    return `${pageHead(ctx, d.title, ctx.statsHtml(d.all))}${cov ? coverageBar(ctx, cov, d.all) : ''}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>`;
+    const pager = pagerHtml(ctx, paging);
+    const sp = page.vars['speaker'];
+    const mt = sp && str(route.params ?? {}, 'by') === 'speaker' && (route.params ?? {})['my_teacher'] === true
+      ? `<p><button type="button" class="ms-btn ms-myteacher" data-ms-myteacher="${esc(sp)}" aria-pressed="false">${ctx.t('myTeacherSet')}</button></p>`
+      : '';
+    return `${pageHead(ctx, d.title, ctx.statsHtml(d.all))}${mt}${cov ? coverageBar(ctx, cov, d.all) : ''}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>${pager}`;
   },
 };
 export default course;

@@ -1,5 +1,5 @@
 /** Helpers shared by the page modules (build time). */
-import type { RecordingDetail, Series } from '@tlt/data/types';
+import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../build/context';
 import { orderIn } from '../../build/derive';
 import { hebNum, num } from '../shared/format';
@@ -119,7 +119,7 @@ export function speakerChips(ctx: SiteCtx, rows: RecordingDetail[], max = 12): s
 /** The large chapter mark: Hebrew letters under data-ui=he, digits otherwise. */
 export function bigNumber(n: number | null, fallback: string): string {
   if (n === null) return `<span dir="auto">${esc(fallback)}</span>`;
-  return `<span class="ui-en">${n}</span><span class="ui-he" lang="he">${hebNum(n)}</span>`;
+  return `<span class="ui-en">${n}</span><span class="ui-he" lang="he" dir="rtl">${hebNum(n)}</span>`;
 }
 
 /** Numeric tail of a sid (`sec:tanya/likkutei_amarim:27` → 27), else null. */
@@ -138,7 +138,7 @@ const MONTH_FALLBACK: Record<string, [string, string]> = {
 export function monthHtml(ctx: SiteCtx, mm: string): string {
   const s = ctx.subject(`cal:${mm}`);
   const f = MONTH_FALLBACK[mm] ?? [mm, mm];
-  return `<span class="ui-en">${esc(s?.label_en ?? f[0])}</span><span class="ui-he" lang="he">${esc(s?.label_he ?? f[1])}</span>`;
+  return `<span class="ui-en">${esc(s?.label_en ?? f[0])}</span><span class="ui-he" lang="he" dir="rtl">${esc(s?.label_he ?? f[1])}</span>`;
 }
 /** `cal:03-19` → sort key by Hebrew month order. */
 export function calOrder(sid: string): number {
@@ -154,7 +154,7 @@ export function dayHtml(ctx: SiteCtx, sid: string): string {
   if (!m) return `<span dir="auto">${esc(sid)}</span>`;
   const f = MONTH_FALLBACK[m[1] as string] ?? ['', ''];
   const d = Number(m[2]);
-  return `<span class="ui-en">${d} ${esc(f[0])}</span><span class="ui-he" lang="he">${hebNum(d)} ${esc(f[1])}</span>`;
+  return `<span class="ui-en">${d} ${esc(f[0])}</span><span class="ui-he" lang="he" dir="rtl">${hebNum(d)} ${esc(f[1])}</span>`;
 }
 
 export function yearNum(sid: string): number | null {
@@ -167,8 +167,125 @@ export function partLabel(i: number): [string, string] {
 }
 
 /** `<section class="ms-group">` with a heading; empty string when there is no body. */
-export function group(title: string, body: string, opts: { open?: boolean; count?: number; cls?: string } = {}): string {
+export function group(title: string, body: string, opts: { open?: boolean; count?: number; cls?: string; sp?: number | null } = {}): string {
   if (!body) return '';
   const n = opts.count !== undefined ? ` <span class="ms-n">${num(opts.count)}</span>` : '';
-  return `<details class="ms-group${opts.cls ? ` ${opts.cls}` : ''}"${opts.open === false ? '' : ' open'}><summary><span class="ms-group-t">${title}</span>${n}</summary>${body}</details>`;
+  const sp = opts.sp !== undefined && opts.sp !== null ? ` data-sp="${opts.sp}"` : '';
+  return `<details class="ms-group${opts.cls ? ` ${opts.cls}` : ''}"${sp}${opts.open === false ? '' : ' open'}><summary><span class="ms-group-t">${title}</span>${n}</summary>${body}</details>`;
+}
+
+// --- paging ------------------------------------------------------------------
+//
+// Long lists are split into static pages, as in the archive: page 1 at the route's path,
+// page n at `<path>page/<n>/` (no query strings). Every page carries prev / next links and a
+// jump list of all pages. A row is about 1.9 KB of HTML, so the default of 75 rows keeps a
+// page near 150 KB with its chrome.
+
+export const PAGE_SIZE = 75;
+
+export function pageSize(p: Params): number {
+  const n = numParam(p, 'page_size', PAGE_SIZE);
+  if (!Number.isInteger(n) || n < 10 || n > 200) throw new Error(`params.page_size must be an integer 10–200 (got ${n})`);
+  return n;
+}
+
+export function pagePath(base: string, n: number): string {
+  return n <= 1 ? base : `${base}page/${n}/`;
+}
+
+/** Title of page n (n ≥ 2 gets "· Page n"). */
+export function pageTitle(t: Bilingual, n: number): Bilingual {
+  return n <= 1 ? t : { en: `${t.en} · ${STRINGS.page[0]} ${n}`, he: `${t.he} · ${STRINGS.page[1]} ${n}` };
+}
+
+export interface Paging {
+  /** Path of page 1 (site-relative). */
+  base: string;
+  page: number;
+  pages: number;
+  /** Optional HTML label per page for the jump list (e.g. the first group on it). */
+  labels?: string[];
+}
+
+/** One group of rows, possibly split over pages (`cont` = continued from the previous page). */
+export interface Chunk<G> { group: G; rows: RecordingDetail[]; cont: boolean; /** index of rows[0] in the group */ start: number }
+
+/** HTML bytes of the rows on one page at most (chrome, chips and pager come on top). */
+export const PAGE_BYTES = 120 * 1024;
+/** Allowance for a group's heading and list wrapper. */
+const GROUP_BYTES = 600;
+
+/** A row's rendered size in bytes (memoised per site). */
+export function rowBytes(ctx: SiteCtx): (r: RecordingDetail) => number {
+  const m = ctx.cache('rowBytes', () => new Map<string, number>());
+  return (r) => {
+    let n = m.get(r.id);
+    if (n === undefined) {
+      n = Buffer.byteLength(ctx.row(r)) + 150; // + part / year label
+      m.set(r.id, n);
+    }
+    return n;
+  };
+}
+
+/**
+ * Split groups of rows into pages of at most `size` rows and PAGE_BYTES of row HTML. A group
+ * that would start in the last quarter of a page moves to the next page; a group longer than
+ * a page is split.
+ */
+export function chunkGroups<G>(ctx: SiteCtx, groups: { group: G; rows: RecordingDetail[] }[], size: number): Chunk<G>[][] {
+  const w = rowBytes(ctx);
+  const pages: Chunk<G>[][] = [];
+  let cur: Chunk<G>[] = [];
+  let n = 0;
+  let bytes = 0;
+  const flush = () => {
+    if (cur.length) pages.push(cur);
+    cur = [];
+    n = 0;
+    bytes = 0;
+  };
+  for (const g of groups) {
+    if (!g.rows.length) continue;
+    if (n > 0 && n + g.rows.length > size && size - n < size / 4) flush();
+    let i = 0;
+    while (i < g.rows.length) {
+      const start = i;
+      bytes += GROUP_BYTES;
+      while (i < g.rows.length && n < size && (n === 0 || bytes + w(g.rows[i] as RecordingDetail) <= PAGE_BYTES)) {
+        bytes += w(g.rows[i] as RecordingDetail);
+        n++;
+        i++;
+      }
+      if (i > start) cur.push({ group: g.group, rows: g.rows.slice(start, i), cont: start > 0, start });
+      if (i < g.rows.length) flush();
+    }
+  }
+  flush();
+  return pages.length ? pages : [[]];
+}
+
+/** Prev / next and a jump list; '' for a single page. */
+export function pagerHtml(ctx: SiteCtx, pg: Paging): string {
+  if (pg.pages <= 1) return '';
+  const href = (n: number) => esc(ctx.base + pagePath(pg.base, n));
+  const prev = pg.page > 1 ? `<a class="ms-pg-prev" rel="prev" href="${href(pg.page - 1)}">${ctx.t('newer')}</a>` : '<span aria-hidden="true"></span>';
+  const next = pg.page < pg.pages ? `<a class="ms-pg-next" rel="next" href="${href(pg.page + 1)}">${ctx.t('older')}</a>` : '<span aria-hidden="true"></span>';
+  const items: string[] = [];
+  for (let n = 1; n <= pg.pages; n++) {
+    const l = pg.labels?.[n - 1];
+    const label = l && l !== pg.labels?.[n - 2] ? ` <span class="ms-jump-l">${l}</span>` : '';
+    items.push(n === pg.page ? `<li><span aria-current="page">${n}</span>${label}</li>` : `<li><a href="${href(n)}">${n}</a>${label}</li>`);
+  }
+  const at = `<span class="ms-pg-at">${ctx.t('page')} ${num(pg.page)} ${ctx.t('of')} ${num(pg.pages)}</span>`;
+  return `<nav class="ms-pager" data-ms-pager aria-label="pages">${prev}${at}${next}<details class="ms-jump"><summary>${ctx.t('allPages')}</summary><ol class="ms-jump-list">${items.join('')}</ol></details></nav>`;
+}
+
+/** Index lists (pieces, values, albums): entries per page. */
+export const INDEX_SIZE = 300;
+
+export function chunkList<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out.length ? out : [[]];
 }
