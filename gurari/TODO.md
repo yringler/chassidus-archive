@@ -166,7 +166,7 @@ The teacher marked this folder as not yet organized. **To resolve:** Re-check af
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר](https://drive.google.com/drive/folders/12tIdDD8UdUwHB8Ar3mc3Grt-14JcU0dT) | 97 files |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים מח ואילך (לא כ"כ מסודר)](https://drive.google.com/drive/folders/1OVdIBK6t2VC15FGk7JmGfzw5LKCfMlth) | 11 files |
 
-### Audio problems (25 files)
+### Audio problems (39 files)
 
 Listed only when a person can act: the file failed or is quarantined (the sync stops retrying it until it changes in Drive or runs with `--retry-quarantined`), is not audio, could not be fully decoded, is noisy or very quiet, missed the loudness target, or is severely clipped (≥ 0.15% of samples at full scale). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
 
@@ -197,7 +197,21 @@ Listed only when a person can act: the file failed or is quarantined (the sync s
 | [אנגלית - אנ''ש - גירסא/ד"ה באתי לגני תשל"ח/Shiur 2.mp3](https://drive.google.com/file/d/14MULfVKWmk9Cm1ZcIJZfNlG0NxicMv93/view) | yes | noisy source: loudness is only ~13.7 dB above the background |
 | [אנגלית - אנ''ש - גירסא/ד"ה באתי לגני תשל"ח/Shiur 4.mp3](https://drive.google.com/file/d/1WFo9Ml1GOp09t4xv9BMrS5XQGFoCl6ZD/view) | yes | noisy source: loudness is only ~14.4 dB above the background |
 | [אנגלית - אנ''ש - גירסא/ד"ה ונחה עליו תשכ"ה/Shiur 2.mp3](https://drive.google.com/file/d/1TPDxg1sts9-EM2w0rMHBeMSlW7UoMfWr/view) | yes | noisy source: loudness is only ~14.5 dB above the background |
+| [אנגלית - ישיבה/לקו''ש חלק יט אגה''ת שיחה ב/Shiur 1 (1-4).mp3](https://drive.google.com/file/d/1uzZ3XDvsDCkor58MqHJ_-aRzjaxEaU-H/view) | yes | noisy source: loudness is only ~13.4 dB above the background |
+| [אנגלית - ישיבה/לקו''ש חלק יט אגה''ת שיחה ב/Shiur 2 (5-6).mp3](https://drive.google.com/file/d/1yEl54KuFPss3xzHmDbOGMEA27CXQAFNi/view) | yes | noisy source: loudness is only ~14.8 dB above the background |
+| [גמרא/Bava Basra/Shiur 1 (2a).mp3](https://drive.google.com/file/d/1Nn6fV9jeZNImyd-zs-7wPaWW36u_nZaf/view) | yes | noisy source: loudness is only ~11.6 dB above the background |
+| [גמרא/Bava Basra/Shiur 11 (2b).mp3](https://drive.google.com/file/d/198UXuwF10LX2kX2_tZE9KEtpUDiw7lk0/view) | yes | noisy source: loudness is only ~12.4 dB above the background |
+| [גמרא/Bava Basra/Shiur 2 (2a).mp3](https://drive.google.com/file/d/1ZTnZ4G3K6W7dvYO_Zl3nb7TJvDqmbuRp/view) | yes | noisy source: loudness is only ~14.9 dB above the background |
+| [גמרא/Bava Basra/Shiur 7 (2ab).mp3](https://drive.google.com/file/d/1MciVTLjSht7eEXExT4mQLxFJtKIexFrU/view) | yes | noisy source: loudness is only ~13.0 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/Shiur 23 (Perek 8 (3)).mp3](https://drive.google.com/file/d/1offQ2cEExBxPcxiW9NMIJfNlJOaGcLiJ/view) | yes | noisy source: loudness is only ~13.5 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/Shiur 27 (Perek 10 (1)).mp3](https://drive.google.com/file/d/19i6T8897JWTvcw_Q5AMoiGBLh0mox433/view) | yes | noisy source: loudness is only ~13.5 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/Shiur 31 (Perek 11 (2)).mp3](https://drive.google.com/file/d/10YxwR-pGi9WprF4bb3bocrcqd2dV9KYs/view) | yes | noisy source: loudness is only ~14.6 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/Shiur 40 (Perek 14 (2)).mp3](https://drive.google.com/file/d/1LkJZ_-aN9BNVH1EwbUWUR5WP2KnE87z6/view) | yes | noisy source: loudness is only ~14.7 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/Shiur 41 (Perek 15 (1)).mp3](https://drive.google.com/file/d/10p89XIN_jASw3n60SblO1BuFKDR7v_93/view) | yes | noisy source: loudness is only ~11.2 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/Shiur 42 (Perek 15 (2)).mp3](https://drive.google.com/file/d/19rwlTkn0KgCIluH91PARaDZbK3Iin-Q7/view) | yes | noisy source: loudness is only ~14.8 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2024-07-07-10-05-37.mp3](https://drive.google.com/file/d/1hhisjDiagxo-Yppsr-TqSG6TByBqZI3z/view) | yes | noisy source: loudness is only ~12.8 dB above the background |
+| [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2024-07-14-09-33-29.mp3](https://drive.google.com/file/d/1rC3xuQvMbowdOsDJcVljsvyohMMJh2rG/view) | yes | noisy source: loudness is only ~14.3 dB above the background |
 
-**Audio summary** (441 synced files, 25 listed above, 81 with no warning at all): 142 of 441 sources have some clipping, median 0.012% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 274 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 61 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 14, source partially damaged 1.
+**Audio summary** (621 synced files, 39 listed above, 151 with no warning at all): 145 of 621 sources have some clipping, median 0.012% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 351 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 96 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 14, source partially damaged 1.
 
 <!-- END GENERATED REVIEW QUEUE -->
