@@ -4,7 +4,7 @@
  *
  * Owned by package P0. Do not edit after phase 0: if something here is wrong,
  * stop and report it; the lead changes it once for everyone (docs/build-plan.md).
- * Changes since are additive only: optional keys marked "added in pipeline d1-3", present in
+ * Changes since are additive only: optional keys marked "added in pipeline d1-3" (or d1-4), present in
  * every real build from then on and absent in the fixture.
  *
  * Conventions for every file below:
@@ -283,6 +283,12 @@ export interface RecordingIndex {
   pl: (0 | 1)[];
   /** 1 when a transcript exists (all 0 today). */
   tr: (0 | 1)[];
+  /**
+   * 1 when the row is a teacher-file duplicate (`teacher.duplicate_of` is set, flag
+   * `teacher_duplicate`): one recording filed twice, left out of every headline total, so a list
+   * that hides copies hides these too. Added in pipeline d1-4; absent in older builds and the fixture.
+   */
+  dup?: (0 | 1)[];
 }
 
 // ---------------------------------------------------------------------------
@@ -547,7 +553,13 @@ export interface Subject {
    * headline number** (cards, maps, page heads); `recordings`/`canonical`/`hours` above count the
    * subject's own tag only. Added in pipeline d1-3.
    */
-  total?: Totals;
+  total?: Totals;  /**
+   * Pieces only: what the piece is (`PieceKind`, the same as its `pieces.json` row), so a view
+   * that draws pieces from `subjects.json` alone (explore's Seforim map) can leave out the HM
+   * category names and mis-parsed labels. Added in pipeline d1-4; absent on other facets and in
+   * older builds.
+   */
+  kind?: PieceKind;
 }
 
 // ---------------------------------------------------------------------------
@@ -595,11 +607,11 @@ export interface Series {
   /** Ordered members, by the rule in `order` (`part_no`, then id, in builds before d1-3). */
   r: Ordinal[];
   /**
-   * How `r` is ordered (pipeline d1-3). `section`: an HM series whose members mostly carry a
+   * How `r` is ordered (pipeline d1-3; otzer series too from d1-4). `section`: an HM or otzer series whose members mostly carry a
    * section — by section in book order (front matter such as הקדמה first, then numbered sections
    * ascending; a row on several sections goes under its first, after the rows on that section
-   * alone), then `part_no` (in HM the part within the chapter), then id. `part`: `part_no`, then id
-   * (otzer series, teacher folders, HM series not on sections).
+   * alone), then `part_no` (the part within the chapter), then id. `part`: `part_no`, then id
+   * (teacher folders, and HM and otzer series not on sections).
    */
   order?: 'section' | 'part';
   /** Matched series on the other site (`../unified/data/series_links/`). */

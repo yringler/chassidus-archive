@@ -69,7 +69,7 @@ function firstBy(index: RecordingIndex, subject: SubjectIndex, sp: number, not: 
   let best: Ordinal | null = null;
   let bestPart = Infinity;
   for (let r = 0; r < index.n; r++) {
-    if (r === not || index.sp[r] !== sp || index.c[r] != null) continue;
+    if (r === not || index.sp[r] !== sp || index.c[r] != null || index.dup?.[r]) continue;
     if (!(index.f[r] ?? []).includes(subject)) continue;
     const p = index.p[r] ?? Infinity;
     if (best === null || p < bestPart) {

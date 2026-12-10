@@ -41,7 +41,7 @@ All read their behaviour from route params; none names Reb Yoel.
 | `site:plus` | any framework module (`inner`) with a line of `links` under its heading |
 | `lib.ts` | shared helpers: `seriesLabel` (HM category paths and otzer labels cleaned for display), `longCourses`, `courseBoard`, `oneTeacher` |
 
-Two data quirks the modules handle, both worth fixing in the data layer some day: HM series are ordered by `part_no`, which is the part *within a chapter*, so the Tanya phone classes would play chapter 10 before chapter 6 (the data now orders HM series by section (`Series.order`), but otzer series stay `part`, and two of Reb Yoel's otzer series on Tanya, 1004847 and 1006718, still play chapter 12 before chapter 7 part 2; the framework course's `order: "section"` sorts those, so it stays); and many HM category names were parsed as maamarim (`piece:none:*`, niggun albums, farbrengen dates), which `drop` and `where` keep off the maamarim board.
+Two data quirks the modules handle, both worth fixing in the data layer some day: series were ordered by `part_no`, which is the part *within a chapter*, so the Tanya phone classes would play chapter 10 before chapter 6 (fixed in the data: since pipeline d1-4 both HM and otzer series on sections are in section order (`Series.order`), including Reb Yoel's otzer Tanya series 1004847 and 1006718, so `/courses/:series/` no longer passes the framework course's `order: "section"`; the build with and without it was byte-identical); and many HM category names were parsed as maamarim (`piece:none:*`, niggun albums, farbrengen dates), which `drop` and `where` keep off the maamarim board.
 
 ## How to make a site for another teacher
 

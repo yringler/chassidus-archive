@@ -31,7 +31,7 @@
     const counts = new Map<SpeakerId, Record<string, number>>();
     for (let o = 0; o < x.n; o++) {
       const s = x.sp[o];
-      if (s == null || x.c[o] != null) continue;
+      if (s == null || x.c[o] != null || x.dup?.[o]) continue;
       let c = counts.get(s);
       if (!c) counts.set(s, (c = {}));
       const l = x.l[o] ?? 'x';

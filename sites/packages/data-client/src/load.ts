@@ -61,6 +61,7 @@ const COLUMNS = ['id', 't', 'sp', 'd', 'l', 'src', 'f', 'se', 'p', 'c', 'u', 'pl
 export async function loadIndex(src: DataSource): Promise<RecordingIndex> {
   const x = await loadJson<RecordingIndex>(src, DATA_FILES.index);
   for (const k of COLUMNS) if (x[k]?.length !== x.n) fail(`index column ${k} is not ${x.n} long`);
+  if (x.dup !== undefined && x.dup.length !== x.n) fail(`index column dup is not ${x.n} long`);
   return x;
 }
 

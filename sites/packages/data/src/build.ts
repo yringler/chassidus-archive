@@ -74,7 +74,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-3';
+const PIPELINE_VERSION = 'd1-4';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -585,6 +585,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ord: ORD.get(s) as number, aliases: row.aliases ?? [], slug, path: subjectPath(s, row.facet, slug),
       recordings: a.all, canonical: a.canon, hours: hours(a.secs), speakers: a.sp.size,
       total: { recordings: (tot[i] as (typeof tot)[number]).n, hours: hours((tot[i] as (typeof tot)[number]).secs), speakers: (tot[i] as (typeof tot)[number]).sp.size },
+      ...(row.facet === 'piece' ? { kind: pieceKind(s, row.label_he, row.parent_sid) } : {}),
     };
   });
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -627,9 +628,13 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     return best;
   };
-  /** HM series mostly on sections: by section, then rows on that section alone first, then part, then id (types.ts `Series.order`). */
+  /**
+   * HM and otzer series mostly on sections: by section, then rows on that section alone first, then
+   * part, then id (types.ts `Series.order`). In both sources `part_no` is the part within a class
+   * (a chapter), so part order alone plays chapter 10 before 6. Teacher folders keep part order.
+   */
   const memberOrder = (ds: RecordingDetail[], src: Src): { r: number[]; order: 'section' | 'part' } => {
-    if (src !== 'hm') return { r: byPart(ds), order: 'part' };
+    if (src !== 'hm' && src !== 'otzer') return { r: byPart(ds), order: 'part' };
     const keyed = ds.map((d) => ({ d, k: firstSection(d) }));
     if (keyed.filter((x) => x.k !== null).length * 2 <= ds.length) return { r: byPart(ds), order: 'part' };
     keyed.sort((a, b) => {
@@ -781,6 +786,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     u: details.map((d) => d.units[0]?.uid ?? null),
     pl: details.map((d) => (d.play ? 1 : 0)),
     tr: details.map(() => 0),
+    dup: details.map((d) => (d.teacher?.duplicate_of ? 1 : 0)),
   };
   files.set(DATA_FILES.index, index);
 

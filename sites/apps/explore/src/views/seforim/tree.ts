@@ -69,11 +69,15 @@ export function getTree(index: RecordingIndex, subjects: Subject[]): Tree {
 }
 
 export function buildTree(index: RecordingIndex, subjects: Subject[]): Tree {
-  // Only maamarim and sichos are pieces here: `piece:none:…` sids are HM leaf categories
-  // (`PieceKind` 'category': sicha topics, niggun albums, dates), never a maamar.
+  // Only maamarim and sichos are pieces here: `PieceKind` 'category' (`piece:none:…`, HM leaf
+  // categories: sicha topics, niggun albums, dates) and 'label' (a mis-parsed series name or chapter
+  // range, such as "ר' יואל כהן - Series #1" under Derech Mitzvosecha) are left out. `kind` is on
+  // piece subjects from pipeline d1-4; the sid prefix covers older builds.
   const isTree = (i: number) => {
     const s = subjects[i]!;
-    return TREE.has(s.facet) && !(s.facet === 'piece' && s.sid.startsWith('piece:none:'));
+    if (!TREE.has(s.facet)) return false;
+    if (s.facet !== 'piece') return true;
+    return s.kind ? s.kind === 'maamar' || s.kind === 'sicha' : !s.sid.startsWith('piece:none:');
   };
   const up = (i: number): number => {
     const s = subjects[i]!;
@@ -94,7 +98,7 @@ export function buildTree(index: RecordingIndex, subjects: Subject[]): Tree {
   const closure = new Set<number>();
   const inner = new Set<number>();
   for (let o = 0; o < index.n; o++) {
-    if (index.c[o] != null) continue;
+    if (index.c[o] != null || index.dup?.[o]) continue; // copies and teacher-file duplicates
     closure.clear();
     inner.clear();
     for (const t of index.f[o] ?? []) {

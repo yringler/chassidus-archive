@@ -80,7 +80,7 @@ export interface Fact {
 export function facts(x: RecordingIndex, look: Look, sp?: SpeakerId): Fact[] {
   const out: Fact[] = [];
   for (let o = 0; o < x.n; o++) {
-    if (x.c[o] != null) continue;
+    if (x.c[o] != null || x.dup?.[o]) continue; // copies and teacher-file duplicates
     if (sp !== undefined && x.sp[o] !== sp) continue;
     const r = new Set<number>();
     const w = new Set<number>();

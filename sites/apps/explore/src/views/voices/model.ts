@@ -27,7 +27,7 @@ export function voicesOf(index: RecordingIndex, keys: Set<SubjectIndex>): Voice[
   const rows: Ordinal[] = [];
   const mine = new Set<Ordinal>();
   for (let o = 0; o < index.n; o++) {
-    if (index.c[o] != null) continue;
+    if (index.c[o] != null || index.dup?.[o]) continue; // copies and teacher-file duplicates
     const f = index.f[o];
     if (f && f.some((i) => keys.has(i))) {
       rows.push(o);

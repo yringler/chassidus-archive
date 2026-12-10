@@ -76,8 +76,8 @@ export const ManifestC = obj({
 
 export const RecordingIndexC = obj({
   n: int, id: arr(str), t: arr(str), sp: arr(nul(int)), d: arr(nul(num)), l: arr(nul(lang)), src: arr(src), f: arr(arr(int)),
-  se: arr(nul(str)), p: arr(nul(num)), c: arr(nul(int)), u: arr(nul(int)), pl: arr(lit(0, 1)), tr: arr(lit(0, 1)),
-});
+  se: arr(nul(str)), p: arr(nul(num)), c: arr(nul(int)), u: arr(nul(int)), pl: arr(lit(0, 1)), tr: arr(lit(0, 1)), dup: arr(lit(0, 1)),
+}, ['dup']);
 
 export const AudioIndexC = obj({
   n: int, play_bases: arr(str), pb: arr(nul(int)), pu: arr(nul(str)), link_bases: arr(str), lb: arr(nul(int)), lu: arr(nul(str)),
@@ -117,7 +117,8 @@ export const SpeakerC = obj({
 export const SubjectC = obj({
   i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), ord: int, aliases: arr(str),
   slug: str, path: str, recordings: int, canonical: int, hours: num, speakers: int, total: totals,
-}, ['total']);
+  kind: lit('maamar', 'sicha', 'category', 'label'),
+}, ['total', 'kind']);
 
 export const SeriesC = obj({
   id: str, kind: lit('series', 'teacher_folder'), src, speaker_id: nul(int), work: nul(str), section_scope: arr(str), label: str,

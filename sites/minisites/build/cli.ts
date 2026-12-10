@@ -155,7 +155,7 @@ async function main(): Promise<void> {
     `media-src ${[...media].sort().join(' ') || "'none'"}`,
     "frame-src 'self'",
   ].join('; ');
-  write(join(out, '_headers'), `/_shared/ms.*\n  Cache-Control: public, max-age=31536000, immutable\n/_shared/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/*/_/theme.*\n  Cache-Control: public, max-age=31536000, immutable\n/*/_/data/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=86400\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: ${csp}\n`);
+  write(join(out, '_headers'), `/_shared/ms.*\n  Cache-Control: public, max-age=31536000, immutable\n/_shared/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/:site/_/theme.*\n  Cache-Control: public, max-age=31536000, immutable\n/:site/_/data/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=86400\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: ${csp}\n`);
 
   // Report and budgets.
   const jsGz = gzipSync(js.code, { level: 9 }).length;

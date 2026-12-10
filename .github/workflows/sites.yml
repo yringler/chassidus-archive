@@ -1,5 +1,6 @@
-# Build and test the four sites (sites/docs/stack.md#ci). Deploy steps are commented out
-# until package I1 enables them with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Build and test the four sites (sites/docs/stack.md#ci). The deploy steps at the end are
+# written but commented out: the owner turns them on after the first manual deploy, following
+# sites/docs/deploy.md (repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
 name: sites
 
 on:
@@ -93,17 +94,78 @@ jobs:
       - run: npm run build:home   # reads dist/mini/sites.json
       - run: npx playwright install --with-deps chromium
       - run: npm test
-      # Pull requests: upload a preview version of each Worker without touching production.
-      # - if: github.event_name == 'pull_request'
-      #   env:
-      #     CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      #     CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      #   run: |
-      #     for app in apps/archive apps/explore apps/home minisites; do (cd "$app" && npx wrangler versions upload); done
-      # Production deploy from main.
-      # - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      #   env:
-      #     CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      #     CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      #   run: |
-      #     for app in apps/archive apps/explore apps/home minisites; do (cd "$app" && npx wrangler deploy); done
+      - run: npm run check:links    # cross-site links (archive, explore, home, collections)
+      - run: npm run check:mini     # MF3: file counts, /today through `wrangler dev` (local), contact sheet
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contact-sheets
+          path: sites/minisites/test/contact-*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Deploy: the four Workers, each host a Workers Custom Domain from config/site.json (owner
+  # decision 7). Commented out until the owner has done the first deploy by hand
+  # (sites/docs/deploy.md) and added the two repository secrets. The job rebuilds from the same
+  # commit (about 40 s; the build is deterministic within a calendar month) so the generated
+  # Wrangler configs of explore and home (gitignored) exist next to their dist/ folders.
+  # Order: the archive first (the other three link into it), then explore and the collection,
+  # the landing page last.
+  #
+  # preview:
+  #   needs: home-and-test
+  #   if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22
+  #         cache: npm
+  #         cache-dependency-path: sites/package-lock.json
+  #     - run: npm ci
+  #     - run: npm run build
+  #     - run: npm run check:deploy
+  #     # A new version of each Worker with a preview URL, without changing what the hosts serve.
+  #     - env:
+  #         CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  #         CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  #       run: |
+  #         for app in apps/archive apps/explore minisites apps/home; do
+  #           (cd "$app" && npx wrangler versions upload --message "PR #${{ github.event.number }} ${{ github.sha }}")
+  #         done
+  #
+  # deploy:
+  #   needs: home-and-test
+  #   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  #   runs-on: ubuntu-latest
+  #   environment: production
+  #   concurrency:
+  #     group: sites-deploy
+  #     cancel-in-progress: false
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22
+  #         cache: npm
+  #         cache-dependency-path: sites/package-lock.json
+  #     - run: npm ci
+  #     - run: npm run build
+  #     - run: npm run check:deploy   # names, Custom Domain hosts and dist/ folders match config/site.json
+  #     - name: Deploy shiurim-archive (archive.shiurim.torahlearningtools.com)
+  #       working-directory: sites/apps/archive
+  #       env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+  #       run: npx wrangler deploy --message "${{ github.sha }}"
+  #     - name: Deploy shiurim-explore (explore.shiurim.torahlearningtools.com)
+  #       working-directory: sites/apps/explore
+  #       env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+  #       run: npx wrangler deploy --message "${{ github.sha }}"
+  #     - name: Deploy shiurim-collections (collections.shiurim.torahlearningtools.com)
+  #       working-directory: sites/minisites
+  #       env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+  #       run: npx wrangler deploy --message "${{ github.sha }}"
+  #     - name: Deploy shiurim-home (shiurim.torahlearningtools.com)
+  #       working-directory: sites/apps/home
+  #       env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}' }
+  #       run: npx wrangler deploy --message "${{ github.sha }}"

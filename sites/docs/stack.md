@@ -232,6 +232,7 @@ Its two site cards carry `class="wa-theme-default … shiurim-archive"` and `cla
   5. `npx wrangler deploy` in each app, with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from repository secrets
 - Pull requests run steps 1–4 and upload a preview version of each Worker (`wrangler versions upload`), without changing production.
 - Local: the same npm scripts; `npx wrangler dev` in an app serves its `dist/` folder.
+- **Status (I1, 2026-12-10):** steps 1–4 run in `.github/workflows/sites.yml`, plus `check:links` and `check:mini`; the preview and deploy jobs are written and commented out. The first deploy is manual: [deploy.md](deploy.md).
 - A data refresh (a new crawl committed under `../unified/data` and the others) therefore redeploys all four sites with no code change. The first archive deploy uploads about 52,000 files; later ones upload only changed files.
 
 <a id="owner-decisions"></a>

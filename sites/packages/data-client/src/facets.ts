@@ -63,7 +63,8 @@ export function buildFacets(index: RecordingIndex, subjectFacet?: readonly Facet
     put('se', index.se[o], o);
     const d = index.d[o];
     if (d !== null && d !== undefined) put('dur', durationBucket(d), o);
-    put('canonical', index.c[o] == null ? 1 : 0, o);
+    // 'canonical' = counted: not a cluster copy and not a teacher-file duplicate (`dup`, d1-4).
+    put('canonical', index.c[o] == null && !index.dup?.[o] ? 1 : 0, o);
     put('pl', index.pl[o], o);
     put('copy', inCluster[o], o);
   }

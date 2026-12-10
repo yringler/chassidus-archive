@@ -2,8 +2,8 @@
  * reb-yoel's course pages: the framework `course` with `by: "series"`, kept to the long series
  * (the same list as the courses board), with cleaned series titles and the "Complete cycle"
  * badge under the title (the framework puts it only on multi-part headings).
- * params: those of `course` (`by` must be "series"; `complete` and `order: "section"` are the
- *   shared params: a chapter-by-chapter HM series plays in chapter order), and
+ * params: those of `course` (`by` must be "series"; `complete` and `order` are the shared params;
+ *   `order: "section"` is no longer needed, the data orders HM and otzer series by section), and
  *   min_hours?: 10   series with fewer hours of canonical rows get no page (complete ones always do)
  */
 import type { PageSpec } from '../../../build/context';

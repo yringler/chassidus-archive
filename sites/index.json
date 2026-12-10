@@ -1,8 +1,8 @@
 {
   "project": "sites",
-  "subject": "Design (and later code) of four public websites on Cloudflare Workers over the archive data: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, all fed by one shared TypeScript data layer",
+  "subject": "Design and code of four public websites on Cloudflare Workers over the archive data: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, all fed by one shared TypeScript data layer",
   "entry_doc": "README.md",
-  "status": "phase 0 done: npm workspace, frozen contract (packages/data/src/types.ts), config files, fixture data set; no site code yet. docs/owner-decisions.md overrides the other docs",
+  "status": "built, not deployed (2026-12-10): all four sites build from the committed data in about 35 s, all tests pass, 0 broken cross-site links; first-deploy steps in docs/deploy.md, owner-review drafts in docs/owner-review.md, check results in docs/checks.md. docs/owner-decisions.md overrides the other docs",
   "facts": {
     "kind": "tooling and design (no data of its own; generated output is gitignored)",
     "inputs": [
@@ -61,7 +61,35 @@
       ],
       "decision": "all four sites, one token set each; archive and home load CSS only"
     },
-    "pipeline_language": "TypeScript 6 strict (Node 22), npm workspace"
+    "pipeline_language": "TypeScript 6 strict (Node 22), npm workspace",
+    "built_2026_12_10": {
+      "pipeline": "d1-4",
+      "data_build": "4cc1d2b29f92023a",
+      "build_seconds": {
+        "data": 3.6,
+        "verify": 3.2,
+        "archive": 10.3,
+        "explore": 2.3,
+        "mini": 15.1,
+        "home": 0.7,
+        "total": 35
+      },
+      "worker_files": {
+        "shiurim-archive": 51954,
+        "shiurim-explore": 153,
+        "shiurim-home": 57,
+        "shiurim-collections": 9046
+      },
+      "archive_pages": 51709,
+      "mini_sites": 18,
+      "tests": {
+        "files": 28,
+        "tests": 170,
+        "failed": 0
+      },
+      "cross_site_links_broken": 0,
+      "note": "measured on a 4-core container; see docs/checks.md"
+    }
   },
   "files": [
     {
@@ -99,6 +127,22 @@
     {
       "path": "docs/minisites/build-plan.md",
       "about": "work packages for the mini-site team: MF0 framework, MF1 pilots, per-site packages, integration; folder ownership and acceptance checks"
+    },
+    {
+      "path": "docs/deploy.md",
+      "about": "first deploy by the owner: wrangler login or API token, build and checks, dry runs, the four wrangler deploy commands in order; DNS and Custom Domain notes for the nested shiurim. hosts; workers.dev; smoke-test checklist; rollback"
+    },
+    {
+      "path": "docs/owner-review.md",
+      "about": "every hand-written \"draft, for owner review\" item across the four sites, and what the owner settles before going public"
+    },
+    {
+      "path": "docs/checks.md",
+      "about": "I1 and MF3 results: build times, cross-site link check (0 broken), file counts per Worker, /today redirects for 14 dates, contact sheet, audio-policy modes, and every [G] in the mini-site specs with what the builders found"
+    },
+    {
+      "path": "docs/integration-todo.md",
+      "about": "the integration to-do list with each item marked done, open or accepted, and why"
     },
     {
       "path": "docs/minisites/baras.md",
@@ -206,7 +250,23 @@
     },
     {
       "path": "../.github/workflows/sites.yml",
-      "about": "CI: npm ci, typecheck, build:data, verify, site builds, tests; deploy steps commented out"
+      "about": "CI: npm ci, typecheck, data build and verify, the three site builds in parallel, home, tests, check:links and check:mini; the preview and deploy jobs (four wrangler deploys, Custom Domains) are written but commented out until the owner enables them (docs/deploy.md)"
+    },
+    {
+      "path": "test/cross-site.ts",
+      "about": "npm run check:links: every link between the four sites (and between mini-sites, and every outbound.json) resolved against dist/ and config/site.json hosts"
+    },
+    {
+      "path": "test/deploy-config.ts",
+      "about": "npm run check:deploy: each Wrangler config names its Worker, attaches the config/site.json host as a Custom Domain and points at a built dist/ folder under the file limits"
+    },
+    {
+      "path": "test/audio-modes.ts",
+      "about": "npm run check:audio: full builds under link, hide and play with a scan for HM/otzer audio URLs and source links"
+    },
+    {
+      "path": "minisites/test/collection.ts",
+      "about": "npm run check:mini (MF3): file counts, /today redirects through wrangler dev, contact sheet of the 18 home pages (minisites/test/contact-*.png, gitignored)"
     }
   ]
 }

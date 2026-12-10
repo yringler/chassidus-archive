@@ -226,8 +226,10 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const dup = d.teacher?.duplicate_of ?? null;
     if (dup !== null && (!ids.has(dup) || dup === d.id || details[ids.get(dup) as number]?.teacher?.duplicate_of != null)) bad(`${d.id}: duplicate_of ${dup} is not a kept teacher file`);
     if ((dup !== null) !== d.flags.includes('teacher_duplicate')) bad(`${d.id}: teacher_duplicate flag disagrees with duplicate_of`);
+    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null)) bad(`${d.id}: index dup column disagrees with duplicate_of`);
   }
   const kindOf = new Map(pieces.map((p) => [p.sid, p.kind]));
+  for (const s of subjects) if (s.kind !== undefined && (s.facet !== 'piece' || (kindOf.has(s.sid) && kindOf.get(s.sid) !== s.kind))) bad(`subject ${s.sid}: kind ${s.kind} disagrees with pieces.json`);
   for (const d of details) if (d.piece_sid !== null && kindOf.get(d.piece_sid) !== undefined && (kindOf.get(d.piece_sid) !== 'maamar') !== d.flags.includes('piece_not_maamar')) bad(`${d.id}: piece_not_maamar flag disagrees with the piece kind`);
   if (k.headline && k.headline.recordings > k.canonical) bad('manifest headline recordings exceed canonical');
   for (const s of series) if (s.order === 'section') {

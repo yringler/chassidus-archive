@@ -1,0 +1,105 @@
+# Integration checks (I1, MF3)
+
+The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1) and [minisites/build-plan.md](minisites/build-plan.md) (MF3), run on 2026-12-10 on the real data (build `4cc1d2b29f92023a`, pipeline d1-4, audio policy `play` everywhere), on a 4-core container. Nothing was deployed: every Worker ran through `wrangler dev` (local) or `wrangler deploy --dry-run`. How to rerun each check is in the last column of each table; their output files are gitignored.
+
+## Build times
+
+`npm run build` from an empty `dist/` (data, verify, archive, explore, mini-sites, home), `npm ci` already done:
+
+| Step | Time | Output |
+|---|---|---|
+| `build:data` | 3.6 s | 194 files, 125 MiB, `dist/data/v1/` |
+| `verify` | 3.2 s | passes |
+| `build:archive` | 10.3 s | 51,709 pages (36,017 recordings, 5,949 classes …), 557 MB of HTML |
+| `build:explore` | 2.3 s | first view 52.5 KB gzip of a 90 KB budget, shell CSS 18.0 of 20 KB |
+| `build:mini` | 15.1 s | 18 sites, 9,046 files |
+| `build:home` | 0.7 s | 57 files, `index.html` 25.4 KB gzip |
+| **total** | **35 s** | the acceptance asks for under 10 minutes (I1) and the collection under 5 (MF3) |
+
+`npm test` (Vitest, 28 files, 170 tests) takes another 26 s; the three checks below about 3 minutes with the screenshots. A rebuild after the d1-4 data changes took the same time.
+
+## Cross-site links: 0 broken
+
+`npm run check:links` ([../test/cross-site.ts](../test/cross-site.ts)) reads every `href`/`src` of every built HTML page and every `minisites/sites/*/test/outbound.json`, keeps the links that go to another of the four hosts of `config/site.json` (or, in the collection, to another mini-site), and resolves each against that site's `dist/` with its Worker's rules: the archive and home `drop-trailing-slash` (`/r/5411` is `r/5411.html`), the collection `force-trailing-slash` plus its script's `/today` redirects, explore's router table (`apps/explore/src/routes.ts`) with the entity checked (a `/voices/<slug>` subject, a `/speakers/<id>` speaker, a `/day/<MM-DD>` day). For `/browse?…` every query key must be one explore reads and every value must resolve through `readBrowse`, so an archive "Explore this" link opens the matching filter. Explore builds its archive links at run time (`archiveUrl` over `Subject.path`, `Speaker.path`, `Series.path`, `/r/<id>`), so the check resolves every such path in the data instead. A self-test makes sure the resolvers reject made-up paths.
+
+| From → to | Links | Distinct targets |
+|---|---|---|
+| archive → explore (`/browse?…` "Explore this", speakers) | 51,715 | 6,088 |
+| archive → home | 51,709 | 1 |
+| explore (data: every subject, speaker, series and recording with recordings) → archive | 42,103 | 10,201 |
+| explore header → archive, home, collections | 3 | 3 |
+| home → archive / explore / collections | 24 / 12 / 12 | 13 / 5 / 7 |
+| collections → archive (`/r/<id>` Details links and others) | 107,580 | 31,898 |
+| mini-site → another mini-site | 2,592 | 966 |
+| collections → home, explore | 2, 2 | 2 |
+| `outbound.json` (18 files) | 619 | |
+
+**Broken: 0.** Pages scanned: archive 51,709, collections 8,270, home 3, explore 1 (the shell). The first run flagged 136 explore→archive paths; all were subjects (128 pieces, 3 rebbes, 2 persons, a work, a named day) and one speaker with no recordings, which have no archive page and which explore never shows, so the data rule now skips subjects and speakers with no recordings.
+
+## File counts per Worker
+
+`npm run check:mini` ([../minisites/test/collection.ts](../minisites/test/collection.ts)) and `npm run check:deploy` ([../test/deploy-config.ts](../test/deploy-config.ts)). Workers Paid allows 100,000 files per Worker version and 25 MiB per file ([stack.md](stack.md)).
+
+| Worker | Files | Of 100,000 | Size | Largest file |
+|---|---|---|---|---|
+| `shiurim-archive` | 51,954 | 52% | 692 MB | `data/v1/recordings/index.json`, 4.1 MiB |
+| `shiurim-explore` | 153 | 0.2% | 60 MB | the same, 4.1 MiB |
+| `shiurim-home` | 57 | 0.1% | 1.2 MB | `index.html`, 0.15 MiB |
+| `shiurim-collections` | 9,046 (cap 15,000) | 9% | 260 MB | `yomi/_/data/shelf-rambam.json`, 0.8 MiB |
+
+`_headers` is one of the files and is not uploaded as an asset. `wrangler deploy --dry-run` prints "Read 52,325 files" for the archive and 17,646 for the collection: Wrangler 4.173 counts folders in that message (`readdir` with `recursive`), but leaves them out of the asset manifest it uploads and checks (read in `node_modules/wrangler/wrangler-dist/cli.js`, `buildAssetManifest`). The dry runs pass for all four.
+
+## `/today` redirects
+
+Through `wrangler dev` (local) with `?date=` (and `?hour=`, `?il=`), for every site with a `today.json` (farbrengen, geula, kol-rabbeinu, likkutei-torah, maamarim, moadim, parsha, rambam, yomi) and the root `/today` (yomi). Dates were chosen with `@hebcal/core`. Every answer was a 302 to a page that answers 200; past the luach every site falls back to its home page; Israel and the diaspora get different weeks on parsha, maamarim and likkutei-torah; 14 Nisan at 19:00 equals 15 Nisan.
+
+| Case | Date | Hebrew date, events | Parsha | `/today` · parsha · moadim · kol-rabbeinu |
+|---|---|---|---|---|
+| inside Chanukah, 6th day and Rosh Chodesh | 2026-12-10 | 30 Kislev 5787 | Miketz | `/yomi/d/03-30/` · `/parsha/miketz/` · `/moadim/03-25/` (Chanukah) · `/kol-rabbeinu/day/03-30/` |
+| inside Chanukah, 2nd day | 2026-12-06 | 26 Kislev | Miketz | `/yomi/d/03-26/` · `/parsha/miketz/` · `/moadim/03-25/` · `/kol-rabbeinu/day/03-26/` |
+| **Adar I** (Purim Katan) | 2027-02-22 | 15 Adar I | Ki Sisa | `/yomi/d/13-15/` · `/parsha/ki-sisa/` · `/moadim/parshas-shekalim/` · `/kol-rabbeinu/day/13-15/` |
+| Purim | 2027-03-23 | 14 Adar II | Tzav | `/yomi/d/06-14/` · `/parsha/tzav/` · `/moadim/06-14/` · `/kol-rabbeinu/day/06-14/` |
+| **double parsha** week | 2027-07-14 | 9 Tammuz | Chukas-Balak | `/yomi/d/10-09/` · `/parsha/chukas-balak/` · `/moadim/10-12/` · `/kol-rabbeinu/day/10-09/` |
+| **Israel and the diaspora differ**, diaspora | 2027-06-16 | 11 Sivan | Naso | `/parsha/naso/`, maamarim and likkutei-torah `week/naso/` |
+| the same, Israel (`?il=1`) | 2027-06-16 | 11 Sivan | Behaaloscha | `/parsha/behaaloscha/`, maamarim and likkutei-torah `week/behaaloscha/` |
+| **day after a yom tov** (Acharon shel Pesach) | 2027-04-30 | 23 Nisan | Acharei | `/yomi/d/07-23/` · `/parsha/acharei/` · `/moadim/sefiras-haomer/` · `/kol-rabbeinu/day/07-24/` |
+| day after Shavuos | 2027-06-13 | 8 Sivan | Naso | `/yomi/d/09-08/` · `/parsha/naso/` · `/moadim/09-12/` · `/kol-rabbeinu/day/09-09/` |
+| Erev Pesach at 19:00 | 2027-04-21 | 14 Nisan → 15 Nisan | (Shabbos Chol HaMoed) | `/yomi/d/07-15/` · `/parsha/yom-tov/` · `/moadim/07-15/` · `/kol-rabbeinu/day/07-15/` |
+| Yud Shvat | 2027-01-18 | 10 Shvat | Beshalach | `/yomi/d/05-10/` · `/parsha/beshalach/` · `/moadim/05-10/` · `/kol-rabbeinu/day/05-10/` |
+| Rosh Hashana | 2027-10-02 | 1 Tishrei 5788 | | `/yomi/d/01-01/` · `/parsha/yom-tov/` · `/moadim/01-01/` · `/kol-rabbeinu/day/01-01/` |
+| last day of the luach | 2029-11-30 | 23 Kislev 5790 | Vayeshev | `/yomi/d/03-23/` · `/parsha/vayeshev/` · `/moadim/` · `/kol-rabbeinu/day/03-23/` |
+| past the luach | 2029-12-05 | | | every site's home page |
+
+Notes. kol-rabbeinu goes to the next day that has a farbrengen recording (24 Nisan, 9 Sivan), and moadim to the coming occasion (Shekalim, Sefiras HaOmer), by their specs. On the luach's last day moadim and farbrengen already fall back to their home pages, because their "coming" look-ahead runs past the luach; the luach starts each build at the first of the current month and runs three years, so this only matters for a build left undeployed for three years. The full table with every site is in `minisites/test/report.json` after a run. While running, `wrangler dev` reported two invalid rules in the collection's `_headers` (`/*/_/theme.*`, `/*/_/data/*`: only one `*` per rule); the build now writes `/:site/_/theme.*` and `/:site/_/data/*` (`minisites/build/cli.ts`) and the check fails if Wrangler reports an invalid rule again.
+
+## Contact sheet
+
+`minisites/test/contact-light.png`, `contact-dark.png` and `contact-both.png` (gitignored; regenerated by `npm run check:mini`; CI keeps them as the `contact-sheets` artifact): the eighteen home pages at 1280 × 860 in each scheme (`?scheme=`). They read as eighteen different places: each has its own surface colour, brand colour and heading face, and the layouts differ (baras' orange band, the hemshechim's green panel, niggunim's record sleeve, sippurim's fire, the moadim wheel, the series metro lines, reb-yoel's black-on-white notice board). In dark mode every site switches; reb-yoel keeps a light header bar over a black page, by its notice-board theme. The check also fails if a page does not take the `?scheme=` it is given.
+
+## Audio-policy modes
+
+`npm run check:audio` ([../test/audio-modes.ts](../test/audio-modes.ts)): a full build (data, verify, the four sites, the link check) with `hm` and `otzer` in `link`, then `hide`, then back to `play` (through `build:data -- --audio`; `config/audio-policy.json` is never edited), each followed by a scan of every HTML, JS, JSON and XML file in the four `dist/` folders.
+
+| Mode (hm, otzer) | Playable rows | Files with an HM/otzer audio URL (archive, explore, collections, home) | Files with an HM/otzer source link | Links | Time |
+|---|---|---|---|---|---|
+| `link` | 1,168 | 0, 0, 0, 0 | 35,393, 72, 7,259, 0 | 0 broken | 59 s |
+| `hide` | 1,168 | 0, 0, 0, 0 | 0, 0, 0, 0 | 0 broken | 57 s |
+| `play` (committed) | 35,916 | 41,388, 73, 7,481, 0 | 41,248, 72, 7,454, 0 | 0 broken | 61 s |
+
+In `link` and `hide` mode the 1,168 playable rows all play from R2 (`chassidus.torahlearningtools.com`): the 868 teacher files and 300 HM rows of a tier-A cluster that borrow a teacher file's R2 copy (the `gurari_crosswalk` rule of data-layer.md). otzer's `wp-content` PDFs (the source texts on class pages) stay in every mode; they are not audio.
+
+<a id="guesses"></a>
+## Every [G] in the mini-site specs, and what the builders found
+
+| Spec | The guess | What the builders found |
+|---|---|---|
+| [baras.md](minisites/baras.md) | The about page's text and full name come from the owner | Written from what the catalog shows (no first name or biography is in the data); **draft, for owner review** ([owner-review.md](owner-review.md)). |
+| [baras.md](minisites/baras.md), [gurari.md](minisites/gurari.md) (and concept-minisites.md "Data needs") | Where the teacher-catalog columns (`collection`, `track`, `part_ref`, `recorded_date`, sync `warnings`) come from | Settled in phase 0: detail rows carry a `teacher` object, so the mini-site build reads `dist/data/v1/` only (README "Contract decisions"). Upload dates came later (`drive_modified_at`, pipeline d1-3); catalog flags other than audio warnings are not in the contract. |
+| [gurari.md](minisites/gurari.md) | About text and full name from the owner | Short bio from the catalog; draft for owner review. |
+| [reb-yoel.md](minisites/reb-yoel.md) | The biography is not in the data | Written from public information (1930–2021, chief chozer, mashpia at Tomchei Temimim 770, editor of Sefer HaErchim Chabad); draft for owner review. |
+| [english.md](minisites/english.md) | A subject with no `label_en` shows its Hebrew with a transliteration from a small hand list | No transliteration list was made: the framework shows `label_en` where the data has one and otherwise the Hebrew label in its own bidi isolate; the site's glossary (53 terms, `glossary.json`, draft for owner review) explains the words a newcomer meets. Still open if the owner wants transliterations. |
+| [hemshechim.md](minisites/hemshechim.md) | The maamar order inside each hemshech is not in the data | Confirmed: no section sids and no printed order. `hemshechim/data/order.json` was made by hand from piece years, occasions and series order and checked against gurari's "על הסדר" folder and two HM courses (Samach-Vav 42 maamarim, Ayin-Beis 43); uncertain entries carry a "to check" flag. Draft for owner review. |
+| [likkutei-torah.md](minisites/likkutei-torah.md) | The section order must be supplied as a list | Confirmed: `likkutei-torah/data/order.json`, generated once and edited by hand, in Chumash order; open points (the Pekudei additions, Parshas Zachor, Shoftim with no sid, Vezos HaBerachah, the folded Megillah and Shir HaShirim sids) are listed in its README. Draft for owner review. |
+| [maamarim.md](minisites/maamarim.md) | A readable Hebrew slug vs a hash | The framework chose the 10-hex hash of `piece_sid` (`/maamarim/m/<key>/`), with the ד"ה in the title. |
+| [niggunim.md](minisites/niggunim.md) | The Yiddish- and English-library Heichal Negina trees may be the same recordings twice | Confirmed: two editions of one collection (no shared audio URL, lengths a few seconds apart). The build pairs 18 sub-collections and 230 tracks; mixes and kinds show each pair once, album pages keep both editions and link each other (`niggunim/test/acceptance.md`). |
+| [concept-minisites.md](concept-minisites.md) theming | `::part()` names in the specs are illustrative | Builders used the real names from Web Awesome's `custom-elements.json` and put card rules on the host or `body`; the per-site AA check passes in both schemes. |

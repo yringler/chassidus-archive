@@ -1,8 +1,8 @@
 # sites — public websites over the archive data
 
-This project holds the design, and later the code, of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md) and [baras/](../baras/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
+This project holds the design and the code of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md) and [baras/](../baras/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
 
-**Status: phase 0 done.** The npm workspace, the frozen contract (`packages/data/src/types.ts`), the two config files and a fixture data set exist; no site code yet. `docs/build-plan.md` is the plan for writing it; `docs/owner-decisions.md` overrides the docs where they differ.
+**Status: built, not deployed (2026-12-10).** All four sites build from the committed data in about 35 seconds (`npm run build`), every test passes, the cross-site link check finds 0 broken links, and the four Workers run locally under `wrangler dev`. Nothing has been deployed: the owner's first-deploy steps are in [docs/deploy.md](docs/deploy.md), and the hand-written drafts waiting for the owner are gathered in [docs/owner-review.md](docs/owner-review.md). The results of the final checks (build times, links, file counts per Worker, `/today` redirects, audio-policy modes, the mini-site contact sheet) are in [docs/checks.md](docs/checks.md); [docs/integration-todo.md](docs/integration-todo.md) lists what is done and what is still open. `docs/owner-decisions.md` overrides the other docs where they differ.
 
 **Start here.** Look up your question in this table and open the file it points to. `index.json` is the same map in machine-readable form.
 
@@ -18,14 +18,18 @@ This project holds the design, and later the code, of four public websites built
 | One spec per mini-site (18): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
 | Work packages for the mini-site team (MF0–MF3 and one per site) | [docs/minisites/build-plan.md](docs/minisites/build-plan.md) |
 | How to reproduce the measured numbers | [docs/data-layer.md#measurements](docs/data-layer.md#measurements) |
+| How to deploy: sign-in, deploy order, DNS and Custom Domains for the nested hosts, smoke test, rollback | [docs/deploy.md](docs/deploy.md) |
+| Every "draft, for owner review" item across the sites, and what to settle before going public | [docs/owner-review.md](docs/owner-review.md) |
+| The final checks: build times, cross-site links, file counts per Worker, `/today` redirects, audio-policy modes, contact sheet, the mini-site specs' [G]s | [docs/checks.md](docs/checks.md) |
+| What the integration pass fixed and what is still open | [docs/integration-todo.md](docs/integration-todo.md) |
 
 ## Quick facts
 
 - **[V]** 36,017 recordings on the sites: 35,149 from `../unified/` and 868 teacher-archive files in R2 (669 gurari, 199 baras).
 - **[V]** Only those 868 are on storage the owner controls. HM (26,178) and otzer (8,971) audio can only be hotlinked, and both sources require permission; playback is a per-source switch that defaults to "link out".
 - **[V]** The whole catalog as one columnar index is 3.3 MB, 471 KB gzip, so search and faceting run in the browser with no server.
-- **[E]** The static archive is about 52,000 HTML files, over the Workers Free limit (20,000 files) and inside the Paid limit (100,000).
-- Four Workers: `archive` (static, no script), `explore` (single-page app, no script), `home` (landing, no script), `mini` (mini-site collection, a small script for redirects and 404s).
+- **[V]** The built static archive is 51,954 files (51,709 pages), over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection is 9,046, explore 153, home 57 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
+- Four Workers, each host a Custom Domain from `config/site.json`: `shiurim-archive` (static, no script), `shiurim-explore` (single-page app, no script), `shiurim-home` (landing, no script), `shiurim-collections` (mini-site collection, a small script for `/today` redirects and 404s).
 - All four use Web Awesome 3.16.0 (free tier, npm, self-hosted) with a different token set each; the archive loads only its CSS.
 
 ## Layout
@@ -43,7 +47,8 @@ sites/
   packages/data-client/   @tlt/data-client (D2)
   packages/ui/            @tlt/ui (U1)
   apps/archive/ apps/explore/ apps/home/   @tlt/archive, @tlt/explore, @tlt/home
-  minisites/              @tlt/minisites
+  minisites/              @tlt/minisites (minisites/test/: the MF3 collection checks)
+  test/                   I1 checks: cross-site links, deploy config, audio-policy modes
   dist/                   generated, gitignored: data/v1/ and the four sites
 ```
 
@@ -60,6 +65,28 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 | `npm run build:archive`, `build:explore`, `build:mini`, `build:home` | build one site into `dist/<site>/` (`build:home` reads `dist/mini/sites.json`) |
 | `npm run build` | all of the above in order |
 | `npm test` | Vitest over every package |
+| `npm run check:links` | every link between the four sites (and between mini-sites, and every `outbound.json`) resolved against the built `dist/` folders and the hosts in `config/site.json` (`test/cross-site.ts`) |
+| `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the eighteen home pages (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
+| `npm run check:deploy` | each Wrangler config's Worker name, Custom Domain host and `dist/` folder against `config/site.json`, file limits (`test/deploy-config.ts`) |
+| `npm run check:audio` | a full build and scan under each audio-policy mode (`link`, `hide`, then `play`); about 3 minutes (`test/audio-modes.ts`) |
+
+## Build and preview locally
+
+```sh
+cd sites
+npm ci                 # once
+npm run build          # about 35 s: dist/data/v1, dist/archive, dist/explore, dist/mini, dist/home
+npm test && npm run check:links && npm run check:deploy
+
+# Each Worker as Cloudflare serves it (local only; nothing is deployed). One at a time, or give
+# each its own --port and --inspector-port to run them side by side.
+(cd apps/archive && npx wrangler dev --port 8801)   # http://localhost:8801/r/5411
+(cd apps/explore && npx wrangler dev --port 8802)   # the single-page app, any path
+(cd minisites    && npx wrangler dev --port 8799)   # /tanya/, /today?date=2027-02-22
+(cd apps/home    && npx wrangler dev --port 8803)
+```
+
+Links between the sites use the real hosts (`archive.shiurim.torahlearningtools.com` …), so locally they leave `localhost`; `npm run check:links` is the check for them. `npm run build:data -- --fixture` swaps in the 58-row fixture for fast work on one site; `npm run build:mini -- --site <slug>` builds one mini-site.
 
 Each root script calls the package's own `build` / `verify` script, so a package changes its entry point without touching the root `package.json`.
 

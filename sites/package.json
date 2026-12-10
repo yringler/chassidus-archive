@@ -23,6 +23,10 @@
     "build:mini": "npm run build --workspace @tlt/minisites --",
     "build:home": "npm run build --workspace @tlt/home --",
     "build": "npm run build:data && npm run verify && npm run build:archive && npm run build:explore && npm run build:mini && npm run build:home",
+    "check:links": "tsx test/cross-site.ts",
+    "check:mini": "tsx minisites/test/collection.ts",
+    "check:deploy": "tsx test/deploy-config.ts",
+    "check:audio": "tsx test/audio-modes.ts",
     "typecheck": "tsc -b",
     "test": "vitest run --passWithNoTests"
   },
