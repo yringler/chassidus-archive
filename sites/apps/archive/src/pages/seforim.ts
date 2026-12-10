@@ -13,7 +13,6 @@ import { definePage, type Ctx, type Model, type Route } from '../build/contract'
 import { S } from '../build/strings';
 import {
   byFacet,
-  canonical,
   grid,
   isNumbered,
   liveChildren,
@@ -21,7 +20,6 @@ import {
   renderSubject,
   section,
   siblingNav,
-  speakerChips,
   subjectRoutes,
   subjectsWithPages,
   maamarim,
@@ -92,11 +90,9 @@ function index(model: Model, ctx: Ctx, path: string): string {
 
 function rebbePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): string {
   const s = model.subjects[route.data.item]!;
-  const list = canonical(model, model.bySubject(s.i));
   const pieces = maamarim(model, s.i).sort((a, b) => tot(b) - tot(a) || a.ord - b.ord);
   const top =
     section(ctx.ui('Works', 'ספרים'), workTree(ctx, model, liveChildren(model, s.i, 'work'))) +
-    section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, list, undefined, s)) +
     section(
       ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'),
       pieces.length
@@ -111,7 +107,6 @@ function rebbePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): s
 
 function workPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): string {
   const s = model.subjects[route.data.item]!;
-  const list = canonical(model, model.bySubject(s.i));
   const secs = liveChildren(model, s.i, 'section');
   const numbered = secs.filter(isNumbered);
   const named = secs.filter((x) => !isNumbered(x));
@@ -126,7 +121,6 @@ function workPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): st
         grid(ctx, named),
     ) +
     section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, pieces)) +
-    section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, list, undefined, s)) +
     section(ctx.ui('Series', 'סדרות'), seriesOf(ctx, model, s.sid));
   return renderSubject(model, ctx, route, { top });
 }

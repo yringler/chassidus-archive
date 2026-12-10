@@ -20,6 +20,7 @@ import { definePage, type Crumb, type Ctx, type Model, type Route } from '../bui
 import { LANG_NAMES, S, SRC_NAMES } from '../build/strings';
 import {
   byFacet,
+  bySeries,
   type Catalog,
   catalog,
   classOrder,
@@ -170,6 +171,7 @@ function splitRows(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, rows: read
     within: (a, b) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
     row: () => ({ speaker: false }),
     anchors: true,
+    sub: bySeries(ctx, model),
   };
 }
 
@@ -311,6 +313,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
       ...byFacet(ctx, model, 'work', ctx.ui('Not tied to a work', 'ללא ספר')),
       within: (a: Ordinal, b: Ordinal) => sectionOrd(model, a) - sectionOrd(model, b) || classOrder(model, a, b),
       anchors: true,
+      sub: bySeries(ctx, model),
     };
     const sorted = sortGrouped(model, cat.rows, g);
     what = outline(ctx, model, sp, cat, new Set(sorted.map((o) => g.key(o))));
