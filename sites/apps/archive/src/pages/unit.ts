@@ -8,6 +8,8 @@ import { definePage, type Ctx, type Model } from '../build/contract';
 import { S, SRC_NAMES } from '../build/strings';
 import { recordingCrumbs, slimSources } from './recording';
 import { attrJson } from '../build/html';
+import { LIST_MAX } from './a2/list';
+import { levelKeys } from './a2/scope';
 
 /** Parts chained into "Play all" as whole tracks; later parts are opened by link. */
 const CHAIN = 60;
@@ -47,6 +49,43 @@ function playAll(model: Model, u: Unit): { first: RecordingDetail; track: Track 
   return { first, track: { ...track(model, first), next } };
 }
 
+/**
+ * A class over `LIST_MAX` parts (Sicha Yomi, 990) keeps class order on one page, its consecutive
+ * runs of one year and month under their own heading, with a contents line (the series page's
+ * pattern for a long ordered list). '' when no year or month splits it.
+ */
+function partRuns(ctx: Ctx, model: Model, u: Unit): string {
+  if (u.r.length <= LIST_MAX) return '';
+  const keyOf = (o: Ordinal): SubjectIndex[] =>
+    (['year', 'calendar'] as const).flatMap((k) => levelKeys(model, o, k, undefined).slice(0, 1).flatMap((e) => (e.k === 's' ? [e.i] : [])));
+  const runs: { key: SubjectIndex[]; rows: Ordinal[] }[] = [];
+  for (const o of u.r) {
+    const key = keyOf(o);
+    const last = runs[runs.length - 1];
+    if (last && last.key.join() === key.join()) last.rows.push(o);
+    else runs.push({ key, rows: [o] });
+  }
+  if (runs.length < 2) return '';
+  const label = (key: SubjectIndex[]) => (key.length ? key.map((i) => ctx.label(model.subjects[i]!)).join(' · ') : ctx.ui('Other parts', 'חלקים נוספים'));
+  let start = 1;
+  return (
+    `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">${ctx.ui('Contents', 'תוכן')}</h2><ul class="chips">` +
+    runs.map((r, k) => `<li><a href="#p-${k + 1}">${label(r.key)}</a> <span class="count">${ctx.count(r.rows.length)}</span></li>`).join('') +
+    `</ul></nav><div class="groups" data-filter>` +
+    runs
+      .map((r, k) => {
+        const html =
+          `<section data-group id="p-${k + 1}"><h3 class="group-h">${label(r.key)}</h3><ol class="recs parts" start="${start}">` +
+          r.rows.map((o) => ctx.recordingRow(o, { lead: '', speaker: model.rows[o]?.speaker_id !== u.speaker_id })).join('') +
+          `</ol></section>`;
+        start += r.rows.length;
+        return html;
+      })
+      .join('') +
+    `</div>`
+  );
+}
+
 export function renderUnit(model: Model, ctx: Ctx, u: Unit, path: string): string {
   const sp = model.speaker(u.speaker_id);
   const total = u.r.reduce((s, o) => s + (model.rows[o]?.duration_s ?? 0), 0);
@@ -74,7 +113,9 @@ export function renderUnit(model: Model, ctx: Ctx, u: Unit, path: string): strin
         `<audio controls preload="none" src="${ctx.esc(all.track.sources[0]!.url)}"></audio></tlt-player></section>`
       : '') +
     `<section><h2 id="parts-h">${ctx.ui('Parts', 'חלקים')}</h2>` +
-    `<ol class="recs parts"${u.r.length > 50 ? ' data-filter' : ''}>${u.r.map((o, k) => ctx.recordingRow(o, { lead: '', speaker: model.rows[o]?.speaker_id !== u.speaker_id })).join('')}</ol></section>` +
+    (partRuns(ctx, model, u) ||
+      `<ol class="recs parts"${u.r.length > 50 ? ' data-filter' : ''}>${u.r.map((o) => ctx.recordingRow(o, { lead: '', speaker: model.rows[o]?.speaker_id !== u.speaker_id })).join('')}</ol>`) +
+    `</section>` +
     (extra.length ? `<p>${extra.join(' · ')}</p>` : '') +
     (shared.length ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${ctx.chips(shared)}</section>` : '') +
     (match

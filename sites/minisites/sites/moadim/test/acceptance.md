@@ -15,13 +15,13 @@ Build: `npm run build:mini -- --site moadim` → selection **10,212** recordings
 ## Spec acceptance
 
 - `/moadim/today` (Worker, `today.json`): 11 Kislev 5788 → `/moadim/03-19/`; the day after Chanuka 5788 → `/moadim/04-10/` (Asara BeTeves). The home box's own map (`next.json`) gives the same, and also Chanuka on its third day and Pesach on Chol HaMoed (the Worker's map does not; REQUESTS.md).
-- Yud-Tes Kislev: 931 recordings in five bands over 14 pages; no daily row of another Kislev day.
+- Yud-Tes Kislev: 931 recordings in five bands over 14 pages; no daily row of another Kislev day. (Dec 2026: over 400, so the page is an outline by band; its 671 farbrengens split by decade, `/03-19/farbrengen/5770s/` on two pages.)
 - Accent: the header rule is rgb(196, 127, 23) on the Kislev page and rgb(47, 143, 208) on the Nissan page.
 - All 52 occasions with 20 or more recordings have a page. Of the 349 smaller ones, 142 are listed on their month page (the grid links to them); 207 have only daily-cycle rows, which the spec keeps off the months, so their day shows in the grid with no count.
 
 ## Common checks
 
-1. Counts above. 2. 6,777 internal hrefs, none broken (anchors checked); outbound links in `outbound.json` (`/farbrengen/`, `/yomi/`, `/kol-rabbeinu/`, `/`, the archive). 3. `wa-theme-default wa-palette-default wa-brand-purple`, Bellefair + Heebo, the spec's tokens, thirteen month scales; shots in `shots/` (home and 19 Kislev, en/he × light/dark, plus phone width). 4. Policy is `play` everywhere: the first row of home, an occasion page (pages 1 and 2), a month page and Pirkei Avos has a Source link and plays (audio answered locally). 5. Tab reaches the wheel's months and dots, the rows, chips, pager and player; the build's AA checks pass and every month key passes brand-scale. 6. 194 pages against ~80 [E]: the spec counted one page per occasion; at the framework's 150 KB cap a page holds about 70 rows, so the 8,058 occasion rows take 136 pages and the month pages 41. 23.5 MB. 7. Only `sites/moadim/` and two appended lines in `REQUESTS.md`.
+1. Counts above. 2. 6,777 internal hrefs, none broken (anchors checked); outbound links in `outbound.json` (`/farbrengen/`, `/yomi/`, `/kol-rabbeinu/`, `/`, the archive). 3. `wa-theme-default wa-palette-default wa-brand-purple`, Bellefair + Heebo, the spec's tokens, thirteen month scales; shots in `shots/` (home and 19 Kislev, en/he × light/dark, plus phone width). 4. Policy is `play` everywhere: the first row of home, an occasion page (page 1, and page 2 of `/03-19/farbrengen/5770s/`), a month page and Pirkei Avos has a Source link and plays (audio answered locally). 5. Tab reaches the wheel's months and dots, the rows, chips, pager and player; the build's AA checks pass and every month key passes brand-scale. 6. 194 pages against ~80 [E]: the spec counted one page per occasion; at the framework's 150 KB cap a page holds about 70 rows, so the 8,058 occasion rows take 136 pages and the month pages 41. 23.5 MB. 7. Only `sites/moadim/` and two appended lines in `REQUESTS.md`.
 
 ## Not done
 

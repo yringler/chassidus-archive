@@ -10,7 +10,7 @@ Spec: [docs/minisites/moadim.md](../../../docs/minisites/moadim.md). Build: `npm
 | `modules/lib.ts` | occasions, their rows (daily-cycle rows only on the day's own page), dates and named days |
 | `modules/home.ts` | `/`: the wheel and "Coming next" |
 | `modules/wheel.ts` | the year wheel (SVG, build time) |
-| `modules/occasion.ts` | `/:occ/`: one page per occasion with 20+ recordings, five bands, paged |
+| `modules/occasion.ts` | `/:occ/`: one page per occasion with 20+ recordings, five bands, 200 a page; over 400 recordings an outline by band (`/:occ/<band>/`), a band over 400 by sefer or decade |
 | `modules/month.ts` | `/month/:month/` (13) and `/months/` |
 | `modules/avos.ts` | `/pirkei-avos/` |
 | `modules/prose.ts` | `/about/`: the framework's prose in the month's colour |

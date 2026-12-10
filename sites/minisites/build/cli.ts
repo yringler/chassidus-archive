@@ -24,8 +24,8 @@ import { buildStories } from './stories';
 const BUDGET_JS_GZ = 120 * 1024;
 const BUDGET_CSS_GZ = 25 * 1024;
 const MAX_FILES = 15000;
-/** Largest HTML page; modules page their lists to stay under it (page_size). */
-const MAX_PAGE = 150 * 1024;
+/** Largest HTML page; modules page their lists at 200 rows and util.PAGE_BYTES of row HTML to stay under it. */
+const MAX_PAGE = 450 * 1024;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
@@ -172,7 +172,7 @@ async function main(): Promise<void> {
     for (const w of b.warnings) console.log(`  warning: ${w}`);
     const big = b.files.filter((f) => f.endsWith('.html')).map((f) => [f, statSync(f).size] as const).filter(([, n]) => n > MAX_PAGE).sort((x, y) => y[1] - x[1]);
     if (big.length) {
-      problems.push(`${b.site.slug}: ${big.length} pages over ${kb(MAX_PAGE)} (lower page_size or narrow the route)`);
+      problems.push(`${b.site.slug}: ${big.length} pages over ${kb(MAX_PAGE)} (narrow the route or outline the list: framework/modules/outline.ts)`);
       for (const [f, n] of big.slice(0, 10)) console.log(`  big: ${f.slice(out.length)} ${kb(n)}`);
     }
   }

@@ -32,7 +32,7 @@ A front door: "start here" paths, the English teachers, and the English shelves 
 |---|---|---|
 | `/english/` | `home` | three "start here" paths; teachers; shelves |
 | `/english/start/<path>/` | `course` | a hand-picked sequence (below) |
-| `/english/teachers/` and `/<speaker_id>/` | `people`, `shelf` | 29 teachers with what each teaches |
+| `/english/teachers/` and `/<speaker_id>/` | `people`, `shelf` | 29 teachers with what each teaches. A teacher with over 400 classes here (Reb Moshe Eliyohu Gourarie, 433) gets an outline by sefer (Tanya, Hemshech 5666, Sefer HaMaamarim Melukat, Likkutei Sichos, Toras Menachem), each count opening `/<speaker_id>/<sefer>/`, series by series; his classes of no sefer stay on his page under series headings |
 | `/english/topics/<topic>/` | `shelf` | chinuch, women, Moshiach, general |
 | `/english/sefarim/` | `toc` | Tanya, the Rebbe's maamarim, Rebbe Rashab, Pirkei Avos; links out to `tanya`, `rambam` |
 | `/english/short/` | `queue` | under ten minutes |

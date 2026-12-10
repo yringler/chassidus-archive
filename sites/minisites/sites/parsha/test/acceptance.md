@@ -21,3 +21,7 @@ Build: `npm run build:mini -- --site parsha` → selection **3,988** recordings,
 - Language chip counts are for the page shown, not the whole parsha.
 
 **Headline totals (data d1-3).** The selection now takes gurari and baras files too (duplicates left out): **4,001** recordings, 2,442 h, and every parsha's count equals its `Subject.total` (54 of 54; before, 5 parshiyos were 2–3 short). A single parsha's masthead states that total.
+
+## Pagination (2026-12-10)
+
+No list is past 2 pages (`/english/` 284 and `/chukas-balak/` are two). On `/english/` a band heading's count is the English classes on that parsha; the link to the parsha's page (every class, all languages) is now separate text beside it ("Every class on the parsha"), not the heading with the count. `page_size` params removed.

@@ -1,12 +1,15 @@
 /**
  * section: one section of a work — its recordings grouped by speaker, then series, in part order.
  * route path has `:n`, the section key (numeric tail, ASCII tail, or subject slug).
- * params: { work: sid (the parent), group?: "speaker" | "series" | "none", page_size?: 75 }
+ * params: { work: sid (the parent), group?: "speaker" | "series" | "none", outline?: [levels] }
  * If the visitor chose "my teacher" (course `my_teacher`), his group comes first, open.
- * A section with more rows than page_size is split at /page/2/ … (groups continue across pages).
+ * Up to 400 rows: 200 a page at /page/2/ … (groups continue across pages). A section over 400
+ * rows becomes an outline (framework/modules/outline.ts; default speaker, series, part, decade,
+ * year). (`page_size` is ignored.)
  */
 import type { RecordingDetail, Subject } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 import { bigNumber, bySeries, bySpeaker, chunkGroups, group, langChips, need, numericTail, pagePath, pagerHtml, pageSize, pageTitle, rowsUnder, seriesTitle, sortInClass, str, type Chunk, type Paging, type Params } from '../util';
 
 function sections(ctx: SiteCtx, work: string): Subject[] {
@@ -26,7 +29,7 @@ function sections(ctx: SiteCtx, work: string): Subject[] {
 
 /** A run of rows under one speaker (or none) and one series (or none). */
 interface Seg { sp: number | null | undefined; series: string | null | undefined; subheads: boolean }
-interface SectionPage { sid: string; rows: RecordingDetail[]; chunks: Chunk<Seg>[]; paging: Paging }
+interface SectionPage { sid: string; rows: RecordingDetail[]; chunks: Chunk<Seg>[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean }
 
 function segments(rows: RecordingDetail[], mode: string): { group: Seg; rows: RecordingDetail[] }[] {
   if (mode === 'none') return [{ group: { sp: undefined, series: undefined, subheads: false }, rows: sortInClass(rows) }];
@@ -50,29 +53,43 @@ const section: ModuleDef = {
     if (!route.path.includes(':n')) throw new Error(`module section: path ${route.path} needs :n`);
     const size = pageSize(p);
     const mode = str(p, 'group') ?? 'speaker';
+    const levels = outlineLevels(ctx, p, ['speaker', 'series', 'part', 'decade', 'year']);
     return sections(ctx, work).flatMap((s) => {
-      const base = route.path.replace(':n', ctx.sectionKey(s.sid));
-      const rows = rowsUnder(ctx, ctx.rows, s.sid);
-      const pages = chunkGroups(ctx, segments(rows, mode), size);
       const title = { he: s.label_he ?? s.sid, en: s.label_en ?? s.label_he ?? s.sid };
-      return pages.map((chunks, i) => ({
-        path: pagePath(base, i + 1),
+      return outlinePages(ctx, rowsUnder(ctx, ctx.rows, s.sid), {
+        path: route.path.replace(':n', ctx.sectionKey(s.sid)),
+        title,
         vars: { n: ctx.sectionKey(s.sid) },
-        title: pageTitle(title, i + 1),
-        data: { sid: s.sid, rows, chunks, paging: { base, page: i + 1, pages: pages.length } } satisfies SectionPage,
-      }));
+        levels,
+        extra: s.sid,
+        stamp: { sid: s.sid },
+        leaf: (rows, at) => {
+          const pages = chunkGroups(ctx, segments(rows, mode), size);
+          return pages.map((chunks, i) => ({
+            path: pagePath(at.path, i + 1),
+            vars: at.vars,
+            title: pageTitle(at.title, i + 1),
+            data: { sid: s.sid, rows, chunks, paging: { base: at.path, page: i + 1, pages: pages.length }, trail: at.trail, label: at.label, unsplit: at.unsplit === true } satisfies SectionPage,
+          }));
+        },
+      });
     });
   },
   render(page, route, ctx) {
     const p = route.params ?? {};
     const work = need(p, 'work', 'section');
-    const { sid, rows, chunks, paging } = page.data as SectionPage;
     const sibs = sections(ctx, work);
-    const i = sibs.findIndex((s) => s.sid === sid);
     const link = (s: Subject | undefined) =>
       s ? { href: ctx.base + route.path.replace(':n', ctx.sectionKey(s.sid)), label: ctx.subjectHtml(s.sid) } : null;
+    const od = page.data;
+    if (isOutline(od)) {
+      const j = sibs.findIndex((s) => s.sid === od.extra);
+      return renderOutline(ctx, page) + prevNext(ctx, link(sibs[j - 1]), link(sibs[j + 1]));
+    }
+    const { sid, rows, chunks, paging, trail, unsplit, label: sub } = page.data as SectionPage;
+    const i = sibs.findIndex((s) => s.sid === sid);
     const n = numericTail(sid);
-    const head = pageHead(ctx, `${n !== null ? `<span class="ms-bignum">${bigNumber(n, sid)}</span> ` : ''}${ctx.subjectHtml(sid)}`, ctx.statsHtml(rows, true));
+    const head = pageHead(ctx, `${n !== null ? `<span class="ms-bignum">${bigNumber(n, sid)}</span> ` : ''}${ctx.subjectHtml(sid)}${sub ? ` · ${sub}` : ''}`, ctx.statsHtml(rows, true)) + trailHtml(ctx, trail, unsplit);
     const serTitle = (id: string | null) => (id && ctx.model.series.get(id) ? seriesTitle(ctx, ctx.model.series.get(id)!) : ctx.t('other'));
     const total = (pred: (r: RecordingDetail) => boolean) => rows.filter(pred).length;
     let body = '';

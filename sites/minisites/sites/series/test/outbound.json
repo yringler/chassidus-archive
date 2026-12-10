@@ -7,18 +7,18 @@
    "from": [
     "/series/404.html",
     "/series/c/1000251/",
-    "/series/c/1000251/page/2/"
+    "/series/c/1001550/"
    ],
-   "pages": 256
+   "pages": 189
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/series/404.html",
     "/series/c/1000251/",
-    "/series/c/1000251/page/2/"
+    "/series/c/1001550/"
    ],
-   "pages": 256
+   "pages": 189
   }
  ],
  "archive_rows": {
@@ -29,7 +29,7 @@
    "https://archive.shiurim.torahlearningtools.com/r/555",
    "https://archive.shiurim.torahlearningtools.com/r/556",
    "https://archive.shiurim.torahlearningtools.com/r/557",
-   "https://archive.shiurim.torahlearningtools.com/r/530"
+   "https://archive.shiurim.torahlearningtools.com/r/1005262"
   ]
  }
 }

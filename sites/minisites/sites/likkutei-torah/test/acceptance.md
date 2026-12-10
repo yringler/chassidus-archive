@@ -23,3 +23,7 @@ Build: `npm run build:mini -- --site likkutei-torah` → selection **1,674** rec
 ## Not done
 
 The printed order of maamarim within each section.
+
+## Pagination (2026-12-10, owner's rule: 200 a page, no list past 2 pages)
+
+`/teachers/1587/` (R' Boruch Wilhelm, 417 classes) was 3 pages; it is now an outline by sefer: Torah Or 292 → `/teachers/1587/torah-or/` (2 pages), Likkutei Torah 125 → `/teachers/1587/lt/`; each is one series. Any teacher over 400 gets the same split; inside a section, classes from two or more of his series get series subheadings. On a section page the per-teacher counts under each maamar now open that teacher's group on the maamar page (`#t<id>`), not his whole run (661 such links checked: each anchor's group count equals the link's). 468 pages; largest `/teachers/58/` 385 KB.

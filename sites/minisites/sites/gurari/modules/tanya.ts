@@ -5,7 +5,9 @@
  *   `/tanya/:book/`  one part: per chapter, the Yiddish classes and the English classes in two
  *                    columns, paged at `page_size` rows; classes not yet sorted by chapter last
  * Chapters come from the rows' `section` sids (`sec:tanya/likkutei_amarim:12`), parts from `work`.
- * params: page_size?: 60
+ * Pages hold 200 rows, measured by the bytes of their own rendered row (two columns of numbered
+ * rows are heavier than a plain list), so a part's page stays under the build's page limit.
+ * params: page_size? (ignored: 200)
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
@@ -28,6 +30,23 @@ function chapterOf(r: RecordingDetail, key: string): number | null {
   return null;
 }
 
+/** Bytes of one row as this page renders it (numbered row with its part line). */
+function rowW(ctx: SiteCtx): (r: RecordingDetail) => number {
+  const m = ctx.cache('g:tanya:w', () => new Map<string, number>());
+  return (r) => {
+    let n = m.get(r.id);
+    if (n === undefined) {
+      n = Buffer.byteLength(numberedList(ctx, [r], (x) => partX(x), { n: () => null }));
+      m.set(r.id, n);
+    }
+    return n;
+  };
+}
+
+function pagesOf(ctx: SiteCtx, p: { chapters: Ch[] }, size: number): Chunk<Ch>[][] {
+  return chunkGroups(ctx, p.chapters.map((c) => ({ group: c, rows: c.rows })), size, rowW(ctx));
+}
+
 function parts(ctx: SiteCtx, size: number): Part[] {
   return ctx.cache(`g:tanya:${size}`, () => {
     const out: Part[] = [];
@@ -42,7 +61,7 @@ function parts(ctx: SiteCtx, size: number): Part[] {
       }
       const chapters = [...by.entries()].sort((a, b) => (a[0] ?? 1e6) - (b[0] ?? 1e6)).map(([n, rs]) => ({ n, rows: courseOrder(rs) }));
       const part: Part = { key, slug: key.replace(/_/g, '-'), work, chapters, rows, at: new Map() };
-      chunkGroups(ctx, chapters.map((c) => ({ group: c, rows: c.rows })), size).forEach((pg, i) => {
+      pagesOf(ctx, part, size).forEach((pg, i) => {
         for (const c of pg) if (!part.at.has(c.group.n)) part.at.set(c.group.n, i + 1);
       });
       out.push(part);
@@ -96,7 +115,7 @@ const tanya: ModuleDef = {
     const out: PageSpec[] = [];
     for (const p of all) {
       const base = route.path.replace(':book', p.slug);
-      const pages = chunkGroups(ctx, p.chapters.map((c) => ({ group: c, rows: c.rows })), size);
+      const pages = pagesOf(ctx, p, size);
       pages.forEach((chunks, i) => out.push({ path: pagePath(base, i + 1), vars: { book: p.slug }, title: pageTitle(partPlain(ctx, p), i + 1), data: { part: p, chunks, paging: { base, page: i + 1, pages: pages.length } } satisfies BookPage }));
     }
     return out;

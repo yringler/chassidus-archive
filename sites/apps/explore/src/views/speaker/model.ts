@@ -224,3 +224,143 @@ export function getFacts(x: RecordingIndex, look: Look, sp?: SpeakerId): Fact[] 
   }
   return f;
 }
+
+// ---------------------------------------------------------------------------------------------
+// The list under the charts (AGENTS.md "Pagination and counts"): at most FULL rows are listed in
+// full; above that, outlines whose entries open the matching Browse filter, with the count Browse
+// will show, and only the rows no outline entry holds are listed.
+// ---------------------------------------------------------------------------------------------
+
+/** Rows listed in full; above this the list becomes an outline. */
+export const FULL = 400;
+
+/** Levels an outline may split by, in order of preference: the work, the series, then subject facets. */
+export const LEVELS = ['work', 'se', 'genre', 'calendar', 'parsha', 'year', 'topic', 'person'] as const;
+export type Level = (typeof LEVELS)[number];
+
+export interface OutlineEntry {
+  /** Subject index (subject levels), series id (`se`), or year (`page`). */
+  v: number | string;
+  /** Rows the target shows: Browse's count for its filter, or this page's for a year. */
+  n: number;
+}
+
+export interface OutlineSection {
+  /** `page`: years of the text, opened on this page (`from`/`to`), used when Browse cannot express the selection. */
+  level: Level | 'page';
+  entries: OutlineEntry[];
+}
+
+export interface ListPlan {
+  /** Empty when the rows are listed in full. */
+  sections: OutlineSection[];
+  /** The rows listed on the page: all of them, or the ones no entry holds. */
+  rest: Fact[];
+}
+
+/** Each subject's depth within its facet (0 = top level). */
+function depthOf(look: Look): Int8Array {
+  const ss = look.subjects;
+  const d = new Int8Array(ss.length);
+  for (const s of ss) for (let p = s; p.parent != null && ss[p.parent]?.facet === s.facet && d[s.i]! < 20; p = ss[p.parent]!) d[s.i] = d[s.i]! + 1;
+  return d;
+}
+
+function isUnder(look: Look, i: number, top: number): boolean {
+  for (let p = look.subjects[i]; p && p.parent != null; p = look.subjects[p.parent]) if (p.parent === top) return true;
+  return false;
+}
+
+/**
+ * The values of `level` one row carries at `depth` within the facet (below `under` when given),
+ * as Browse matches them: `f` holds the subject itself, so Browse's `<facet>=<slug>` returns
+ * exactly the rows counted here.
+ */
+export function valuesOf(x: RecordingIndex, look: Look, dep: Int8Array, o: Ordinal, level: Level, depth = 0, under: number | null = null): (number | string)[] {
+  if (level === 'se') return x.se[o] != null ? [x.se[o]!] : [];
+  const out: number[] = [];
+  for (const i of x.f[o] ?? []) {
+    if (look.subjects[i]?.facet !== level || dep[i] !== depth) continue;
+    if (under !== null && !isUnder(look, i, under)) continue;
+    out.push(i);
+  }
+  return out;
+}
+
+/**
+ * Plans the list for `listed` (the rows passing `sel`). A row counts in an entry only when Browse
+ * would return it for the speaker, the selection and that value: Browse matches a rebbe by the
+ * subject on the row, where the charts also derive it through the subject tree, and it has no
+ * "none" value. Each level splits at the shallowest depth giving two or more entries (a speaker
+ * whose rows are all on one sefer is split by its parts). Under a selected work the entries are
+ * its parts, which replace it in the Browse filter (a part implies its work). Rows Browse cannot
+ * reach stay on the page, or, when still more than FULL, are split by year of the text on this
+ * page.
+ */
+export function planList(x: RecordingIndex, look: Look, listed: readonly Fact[], sel: Sel, full = FULL): ListPlan {
+  if (listed.length <= full) return { sections: [], rest: [...listed] };
+  const expressible = sel.rebbe !== NONE && sel.work !== NONE;
+  const reach = (f: Fact) =>
+    expressible && (sel.rebbe === null || (x.f[f.o] ?? []).includes(sel.rebbe)) && (sel.work === null || (x.f[f.o] ?? []).includes(sel.work));
+  const reachable = listed.filter(reach);
+  const dep = depthOf(look);
+  const sections: OutlineSection[] = [];
+  let rest = [...listed];
+  // A selected year range would join a year entry in one Browse group (an OR), so that level is skipped.
+  const left = new Set<Level>(LEVELS.filter((l) => !(l === 'year' && sel.from !== null)));
+  while (rest.length > full && reachable.length) {
+    let best: { level: Level; values: (o: Ordinal) => (number | string)[]; counts: Map<number | string, number>; covered: Set<Ordinal> } | null = null;
+    for (const level of LEVELS) {
+      if (!left.has(level)) continue;
+      const under = level === 'work' && sel.work !== null ? sel.work : null;
+      let found: { values: (o: Ordinal) => (number | string)[]; counts: Map<number | string, number> } | null = null;
+      for (let d = under === null ? 0 : dep[under]! + 1, k = 0; k < 4 && !found; d++, k++) {
+        const values = (o: Ordinal) => valuesOf(x, look, dep, o, level, d, under);
+        const counts = new Map<number | string, number>();
+        for (const f of reachable) for (const v of values(f.o)) counts.set(v, (counts.get(v) ?? 0) + 1);
+        if (counts.size >= 2) found = { values, counts };
+        else if (level === 'se' || counts.size === 0) break;
+      }
+      if (!found) {
+        left.delete(level);
+        continue;
+      }
+      const covered = new Set<Ordinal>();
+      for (const f of rest) if (reach(f) && found.values(f.o).length) covered.add(f.o);
+      if (!best || covered.size > best.covered.size) best = { level, ...found, covered };
+    }
+    if (!best || !best.covered.size) break;
+    left.delete(best.level);
+    const entries = [...best.counts].map(([v, n]) => ({ v, n }));
+    // Years in order, the rest largest first.
+    entries.sort((a, b) => (best.level === 'year' ? look.yearOf[a.v as number]! - look.yearOf[b.v as number]! : b.n - a.n));
+    sections.push({ level: best.level, entries });
+    const cov = best.covered;
+    rest = rest.filter((f) => !cov.has(f.o));
+  }
+  if (rest.length > full) {
+    // Browse cannot hold these (a "none" selection): split them by year of the text on this page,
+    // whose own `from`/`to` selection lists exactly the counted rows.
+    const counts = new Map<number, number>();
+    for (const f of listed) for (const y of new Set(f.y)) counts.set(y, (counts.get(y) ?? 0) + 1);
+    if (counts.size >= 2) {
+      sections.push({ level: 'page', entries: [...counts].sort((a, b) => a[0] - b[0]).map(([v, n]) => ({ v, n })) });
+      rest = rest.filter((f) => !f.y.length);
+    }
+  }
+  return { sections, rest };
+}
+
+/** Rows grouped by series in order of first appearance, rows in no series last. */
+export function bySeries<T extends { o: Ordinal }>(x: RecordingIndex, rows: readonly T[]): { se: string | null; rows: T[] }[] {
+  const m = new Map<string | null, T[]>();
+  for (const f of rows) {
+    const k = x.se[f.o] ?? null;
+    let l = m.get(k);
+    if (!l) m.set(k, (l = []));
+    l.push(f);
+  }
+  const out = [...m].filter(([k]) => k !== null).map(([se, rows]) => ({ se, rows }));
+  if (m.has(null)) out.push({ se: null, rows: m.get(null)! });
+  return out;
+}

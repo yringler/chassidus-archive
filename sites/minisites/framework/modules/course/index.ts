@@ -12,8 +12,11 @@
  *   complete?: ["717", …]                series ids marked "Complete cycle" in their heading
  *   my_teacher?: false                    by=speaker: a "Make him my teacher" button (section pages
  *                                          then open on his group)
- *   page_size?: 75                        rows per page; a longer course is split at /page/2/ …
- *                                          (progress counts the whole course)
+ *   outline?: [levels]                    a course over 400 rows becomes an outline of narrower courses
+ *                                          (framework/modules/outline.ts; default book, series, part,
+ *                                          decade, year, month); up to 400 rows: 200 a page at
+ *                                          /page/2/ (progress counts the whole course on every page).
+ *                                          (`page_size` is ignored.)
  *   order?: "series" | "section"          "series" (default): the series' own member order.
  *                                          "section": a series whose rows mostly carry a numbered
  *                                          section of its work plays in section order (front matter
@@ -28,11 +31,12 @@
  */
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { hebNum, hours, num } from '../../shared/format';
-import { bySeries, chunkGroups, dayHtml, numParam, numericTail, pagePath, pagerHtml, pageSize, pageTitle, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
+import { hours, num } from '../../shared/format';
+import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
+import { bySeries, chunkGroups, dayHtml, hebYear, numParam, numericTail, pagePath, pagerHtml, pageSize, pageTitle, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
 
 interface CourseData { title: string; parts: { title: string | null; rows: RecordingDetail[] }[]; all: RecordingDetail[] }
-interface CoursePage { course: CourseData; chunks: Chunk<{ title: string | null; n: number }>[]; paging: Paging; pageIds?: string[][] }
+interface CoursePage { course: CourseData; chunks: Chunk<{ title: string | null; n: number }>[]; paging: Paging; pageIds?: string[][]; trail?: Crumb[]; unsplit?: boolean }
 
 const VARS: Record<string, string> = { series: ':series', speaker: ':speaker', event: ':event', unit: ':unit' };
 
@@ -140,11 +144,8 @@ function build(route: { path: string; params?: Params; title?: Bilingual }, ctx:
   return out;
 }
 
-/** 5752 → תשנ"ב (thousands dropped). */
-export function hebYear(y: number): string {
-  const s = hebNum(y % 1000);
-  return s.length > 1 ? `${s.slice(0, -1)}״${s.slice(-1)}` : `${s}׳`;
-}
+/** Kept here for the modules that import it from course. */
+export { hebYear };
 
 function coverageBar(ctx: SiteCtx, work: string, rows: RecordingDetail[]): string {
   const w = ctx.subject(work);
@@ -161,8 +162,19 @@ function coverageBar(ctx: SiteCtx, work: string, rows: RecordingDetail[]): strin
   return `<figure class="ms-coverage"><figcaption>${ctx.t('coverage')}: ${ctx.subjectHtml(work)} — ${have} / ${kids.length}</figcaption><ol class="ms-ticks" style="--n:${kids.length}">${ticks}</ol></figure>`;
 }
 
+/** The course narrowed to `rows` (an outline's child), parts and order kept. */
+function narrow(d: CourseData, rows: RecordingDetail[], label: string | null): CourseData {
+  if (rows.length === d.all.length) return d;
+  const set = new Set(rows);
+  return {
+    title: label ? `${d.title} · ${label}` : d.title,
+    parts: d.parts.map((x) => ({ title: x.title, rows: x.rows.filter((r) => set.has(r)) })).filter((x) => x.rows.length),
+    all: d.all.filter((r) => set.has(r)),
+  };
+}
+
 /** One course → its pages (page 1 at the course path, then /page/n/). */
-function paginate(ctx: SiteCtx, spec: PageSpec, size: number): PageSpec[] {
+function paginate(ctx: SiteCtx, spec: PageSpec, size: number, trail: Crumb[] = [], unsplit = false): PageSpec[] {
   const d = spec.data as CourseData;
   const pages = chunkGroups(ctx, d.parts.map((x, n) => ({ group: { title: x.title, n }, rows: x.rows })), size);
   const multi = d.parts.filter((x) => x.rows.length).length > 1;
@@ -172,7 +184,7 @@ function paginate(ctx: SiteCtx, spec: PageSpec, size: number): PageSpec[] {
     path: pagePath(spec.path, i + 1),
     vars: spec.vars,
     title: pageTitle(spec.title, i + 1),
-    data: { course: d, chunks, paging: { base: spec.path, page: i + 1, pages: pages.length, labels }, pageIds } satisfies CoursePage,
+    data: { course: d, chunks, paging: { base: spec.path, page: i + 1, pages: pages.length, labels }, pageIds, trail, unsplit } satisfies CoursePage,
   }));
 }
 
@@ -180,10 +192,22 @@ const course: ModuleDef = {
   name: 'course',
   pages(route, ctx) {
     const size = pageSize(route.params ?? {});
-    return build(route, ctx).flatMap((s) => paginate(ctx, s, size));
+    const levels = outlineLevels(ctx, (route.params ?? {}) as Params, ['book', 'series', 'part', 'decade', 'year', 'month']);
+    return build(route, ctx).flatMap((s) => {
+      const d = s.data as CourseData;
+      return outlinePages(ctx, d.all, {
+        path: s.path,
+        title: s.title,
+        vars: s.vars,
+        levels,
+        stamp: { course: d },
+        leaf: (rows, at) => paginate(ctx, { path: at.path, vars: at.vars, title: at.title, data: narrow(d, rows, at.label) }, size, at.trail, at.unsplit === true),
+      });
+    });
   },
   render(page, route, ctx) {
-    const { course: d, chunks, paging, pageIds } = page.data as CoursePage;
+    if (isOutline(page.data)) return renderOutline(ctx, page);
+    const { course: d, chunks, paging, pageIds, trail, unsplit } = page.data as CoursePage;
     const rp = (route.params ?? {}) as Params;
     const cov = str(rp, 'coverage');
     const slugOf = (pre: string) => `${pre}-${paging.base.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`;
@@ -222,7 +246,7 @@ const course: ModuleDef = {
     const mt = sp && str(route.params ?? {}, 'by') === 'speaker' && (route.params ?? {})['my_teacher'] === true
       ? `<p><button type="button" class="ms-btn ms-myteacher" data-ms-myteacher="${esc(sp)}" aria-pressed="false">${ctx.t('myTeacherSet')}</button></p>`
       : '';
-    return `${pageHead(ctx, d.title, ctx.statsHtml(d.all))}${mt}${cov ? coverageBar(ctx, cov, d.all) : ''}<div data-ms-queue data-ms-course${marks}>${progress}${next}${playAll}${parts}</div>${pager}`;
+    return `${pageHead(ctx, d.title, ctx.statsHtml(d.all))}${trailHtml(ctx, trail ?? [], unsplit === true)}${mt}${cov ? coverageBar(ctx, cov, d.all) : ''}<div data-ms-queue data-ms-course${marks}>${progress}${next}${playAll}${parts}</div>${pager}`;
   },
 };
 export default course;

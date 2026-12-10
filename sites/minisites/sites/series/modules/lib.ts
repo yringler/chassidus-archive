@@ -15,7 +15,8 @@ import type { RouteConfig } from '../../../build/config';
 import { DEFAULT_OUT } from '../../../build/paths';
 import { select } from '../../../build/select';
 import { hebNum, hours, num } from '../../../framework/shared/format';
-import { rowBytes } from '../../../framework/modules/util';
+import { PAGE_BYTES, PAGE_SIZE, rowBytes } from '../../../framework/modules/util';
+import { GROUP_MIN } from '../../../framework/modules/outline';
 
 export type Params = Record<string, unknown>;
 export const params = (route: RouteConfig): Params => (route.params ?? {}) as Params;
@@ -412,46 +413,62 @@ export function courseShards(ctx: SiteCtx, c: Course, pages: string[][]): { ids:
 
 export interface PageChunk { ci: number; stations: Station[]; cont: boolean; start: number }
 
-/** Stations per page at most, and HTML bytes of stations (the page budget is 150 KB). */
-export const PAGE_STATIONS = 100;
-const PAGE_BYTES = 138 * 1024;
+/**
+ * Listed classes per page at most (the framework's 200: a course of up to 400 classes is one or
+ * two pages, AGENTS.md "Pagination and counts"). Gap and copy stations do not count as rows.
+ */
+export const PAGE_STATIONS = PAGE_SIZE;
 
 /**
- * A course's pages: classes in order, a class never starting in the last quarter of a page,
- * a class longer than a page split ("continued"). Same rule for courses and libraries.
+ * A course's pages: classes in order, a class longer than a page split ("continued"). A class
+ * moves to a fresh page when it would start in the last quarter of one, but only when that does
+ * not add a page (the framework's chunkGroups rule). Same rule for courses and libraries.
  */
 export function pagesOf(ctx: SiteCtx, c: Course): PageChunk[][] {
   return ctx.cache(`sr:pages:${c.id}`, () => {
     const w = rowBytes(ctx);
-    const sb = (x: Station) => (x.kind === 'row' ? w(x.r) + 120 : 420);
-    const pages: PageChunk[][] = [];
-    let cur: PageChunk[] = [];
-    let n = 0;
-    let bytes = 0;
-    const flush = () => {
-      if (cur.length) pages.push(cur);
-      cur = [];
-      n = 0;
-      bytes = 0;
-    };
-    c.classes.forEach((cl, ci) => {
-      const size = cl.stations.length;
-      if (n > 0 && (n + size > PAGE_STATIONS || bytes + cl.stations.reduce((a, x) => a + sb(x), 0) > PAGE_BYTES) && PAGE_STATIONS - n < PAGE_STATIONS / 4) flush();
-      let i = 0;
-      while (i < size) {
-        const start = i;
-        bytes += 900;
-        while (i < size && n < PAGE_STATIONS && (n === 0 || bytes + sb(cl.stations[i] as Station) <= PAGE_BYTES)) {
-          bytes += sb(cl.stations[i] as Station);
-          n++;
-          i++;
+    // Bytes of a station as course.ts renders it: a row is its list row (rowBytes already allows
+    // for the part label); a gap or copy is one short line; a class heading (with a library's
+    // own counter) about 700.
+    const sb = (x: Station) => (x.kind === 'row' ? w(x.r) : 400);
+    const isRow = (x: Station) => (x.kind === 'row' ? 1 : 0);
+    const fill = (budget: number | null): PageChunk[][] => {
+      const pages: PageChunk[][] = [];
+      let cur: PageChunk[] = [];
+      let n = 0;
+      let bytes = 0;
+      let left = c.rows.length;
+      const flush = () => {
+        if (cur.length) pages.push(cur);
+        cur = [];
+        n = 0;
+        bytes = 0;
+      };
+      c.classes.forEach((cl, ci) => {
+        const size = cl.stations.length;
+        const rows = cl.rows.length;
+        if (budget !== null && n > 0 && n + rows > PAGE_STATIONS && PAGE_STATIONS - n < PAGE_STATIONS / 4 && left <= (budget - pages.length - 1) * PAGE_STATIONS) flush();
+        let i = 0;
+        while (i < size) {
+          const start = i;
+          bytes += 700;
+          while (i < size && (n < PAGE_STATIONS || !isRow(cl.stations[i] as Station)) && (n === 0 || bytes + sb(cl.stations[i] as Station) <= PAGE_BYTES)) {
+            bytes += sb(cl.stations[i] as Station);
+            n += isRow(cl.stations[i] as Station);
+            i++;
+          }
+          if (i > start) cur.push({ ci, stations: cl.stations.slice(start, i), cont: start > 0, start });
+          if (i < size) flush();
         }
-        if (i > start) cur.push({ ci, stations: cl.stations.slice(start, i), cont: start > 0, start });
-        if (i < size) flush();
-      }
-    });
-    flush();
-    return pages.length ? pages : [[]];
+        left -= rows;
+      });
+      flush();
+      return pages;
+    };
+    const tight = fill(null);
+    if (!tight.length) return [[]];
+    const moved = fill(tight.length);
+    return moved.length <= tight.length ? moved : tight;
   });
 }
 
@@ -476,4 +493,64 @@ export function indexShard(ctx: SiteCtx): string {
       }),
     ),
   );
+}
+
+// --- volumes ---------------------------------------------------------------------
+
+function depth(ctx: SiteCtx, sid: string): number {
+  let d = 0;
+  let s = ctx.subject(sid);
+  while (s && s.parent !== null) {
+    d++;
+    s = ctx.model.subjects[s.parent];
+  }
+  return d;
+}
+
+/** The deepest section of a row, else its deepest work (the archive's series "volume"). */
+function volumeOfRow(ctx: SiteCtx, r: RecordingDetail): string | null {
+  for (const facet of [r.section, r.work]) {
+    let best: string | null = null;
+    let bd = -1;
+    for (const sid of facet) {
+      const d = depth(ctx, sid);
+      if (d > bd) { best = sid; bd = d; }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+
+/** Per class, the volume its first listed row is on (null: none). */
+export function classVolumes(ctx: SiteCtx, c: Course): (string | null)[] {
+  return ctx.cache(`sr:vols:${c.id}`, () => c.classes.map((cl) => {
+    const r = cl.rows[0] ?? cl.stations.find((x): x is Extract<Station, { r: RecordingDetail }> => x.kind !== 'gap')?.r;
+    return r ? volumeOfRow(ctx, r) : null;
+  }));
+}
+
+/** A run of consecutive classes on one volume. */
+export interface VolumeRun { vol: string | null; first: number; last: number; rows: number }
+
+/**
+ * Volume headings for a long course (the archive's rule for long series): a course over one page
+ * (PAGE_SIZE classes) whose classes fall in consecutive runs of two or more volumes, each run of
+ * at least GROUP_MIN classes, keeps its order and gets a heading per run. Null otherwise (runs
+ * of a chapter or two would only clutter the rail).
+ */
+export function courseVolumes(ctx: SiteCtx, c: Course): VolumeRun[] | null {
+  return ctx.cache(`sr:volruns:${c.id}`, () => {
+    if (c.rows.length <= PAGE_SIZE) return null;
+    const v = classVolumes(ctx, c);
+    const runs: VolumeRun[] = [];
+    v.forEach((x, i) => {
+      const n = (c.classes[i] as ClassGroup).rows.length;
+      const l = runs[runs.length - 1];
+      if (l && l.vol === x) {
+        l.last = i;
+        l.rows += n;
+      } else runs.push({ vol: x, first: i, last: i, rows: n });
+    });
+    return runs.length >= 2 && runs.every((r) => r.rows >= GROUP_MIN) ? runs : null;
+  });
 }

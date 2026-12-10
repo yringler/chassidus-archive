@@ -28,7 +28,7 @@ A music player: albums, collections by kind of niggun, shuffle, play-through.
 | `/niggunim/album/<id>/` | `queue` | one album or sub-collection, in track order (about 100 pages) |
 | `/niggunim/kind/<slug>/` | `queue` | התוועדות, שמחה, דביקות, by Rebbe … (about 15 pages) |
 | `/niggunim/rebbe/` | `queue` | niggunim sung at the Rebbe's farbrengens |
-| `/niggunim/all/` | `shelf` | everything, with a title filter |
+| `/niggunim/all/` | `site:tracks` | every niggun (~1,170, over the 400 a list may show): the albums under their collections, each linking to its album page with that page's track count, and the few tracks in no album listed below with a title filter |
 
 About 120 static pages **[E]**.
 

@@ -2,7 +2,7 @@
  * likkutei-torah's maamar page: one maamar (piece) of a sefer, every class on it grouped by
  * teacher, each group in class order with a link to the teacher's run through the sefer.
  * Prev / next walk the maamarim in the sefer's order.
- * path: /<sefer>/:section/:piece/ ; params: { sefer, page_size? }
+ * path: /<sefer>/:section/:piece/ ; params: { sefer } (200 rows a page)
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef } from '../../../build/context';
@@ -40,7 +40,9 @@ const maamar: ModuleDef = {
     const body = chunks.map((c) => {
       const run = c.group !== null && !c.cont ? `<a class="lt-run" href="${esc(teacherHref(ctx, c.group))}"><span class="ui-en">his classes through the sefer</span><span class="ui-he" lang="he" dir="rtl">כל שיעוריו על הספר</span> →</a>` : '';
       const t = `${ctx.speakerHtml(c.group)}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`;
-      return group(t, ctx.list(c.rows, { toolbar: false }) + run, { count: count(c.group), sp: c.group });
+      // `#t<speaker>`: the section page's per-teacher counts open this group.
+      const anchor = c.group !== null && !c.cont ? `<span id="t${c.group}"></span>` : '';
+      return anchor + group(t, ctx.list(c.rows, { toolbar: false }) + run, { count: count(c.group), sp: c.group });
     }).join('');
     // Prev / next over every maamar of the sefer with recordings, in order.
     const flat: [SectionAt, PieceAt][] = sf.sections.flatMap((s) => s.pieces.filter((x) => x.rows.length).map((x) => [s, x] as [SectionAt, PieceAt]));

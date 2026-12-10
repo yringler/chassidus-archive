@@ -49,7 +49,7 @@
   {"path": "/torah-or/:section/:piece/", "module": "site:maamar", "params": {"sefer": "torah-or"}},
   {"path": "/lt/:section/:piece/", "module": "site:maamar", "params": {"sefer": "lt"}},
   {"path": "/teachers/", "module": "site:teacher", "title": {"he": "מגידי שיעור", "en": "Teachers"}, "nav": {"he": "מגידי שיעור", "en": "Teachers"}},
-  {"path": "/teachers/:speaker/", "module": "site:teacher", "params": {"page_size": 60}},
+  {"path": "/teachers/:speaker/", "module": "site:teacher", "params": {}},
   {"path": "/week/:parsha/", "module": "site:week"},
   {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
  ]

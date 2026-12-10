@@ -134,7 +134,9 @@ writeFileSync(
 // 6. Sizes. Budgets: the first view's JS (shell + Today) 90 KB gzip; the shell's CSS (the @tlt/ui
 // sheet and the app's own) 20 KB; each view 30 KB of JS, counting what it imports statically and
 // every lazy sub-chunk it can load (Speaker's index and page), with the CSS of those chunks reported
-// beside it. A chunk shared with the shell is the shell's.
+// beside it. A chunk shared with the shell is the shell's. Speaker has 32 KB: its recording list carries
+// the outline and the paged remainder of the pagination rule (AGENTS.md; owner decision 13).
+const viewBudget = (k: string): number => (k === 'views/speaker' ? 32 : 30);
 const gz = (file: string) => gzipSync(readFileSync(join(OUT_DIR, file)), { level: 9 }).length;
 const entryKey = Object.keys(manifest).find((k) => manifest[k]!.isEntry && k.endsWith('index.html'))!;
 const closure = (keys: string[], seen = new Set<string>()): Set<string> => {
@@ -209,12 +211,12 @@ console.log(
     `shell CSS ${kb(sizes.shell_css_gzip)} (budget 20 KB); all CSS ${kb(sizes.css_gzip)}`,
 );
 for (const [k, v] of Object.entries(views))
-  console.log(`  ${k} JS ${kb(v)} (budget 30 KB)${viewsAll[k] !== v ? `, ${kb(viewsAll[k]!)} with every lazy chunk` : ''}; CSS ${kb(viewsCss[k]!)}`);
+  console.log(`  ${k} JS ${kb(v)} (budget ${viewBudget(k)} KB)${viewsAll[k] !== v ? `, ${kb(viewsAll[k]!)} with every lazy chunk` : ''}; CSS ${kb(viewsCss[k]!)}`);
 
 const over: string[] = [];
 if (sizes.first_view_js_gzip > 90 * 1024) over.push('first-view JS over 90 KB gzip');
 if (sizes.shell_css_gzip > 20 * 1024) over.push('shell CSS over 20 KB gzip');
-for (const [k, v] of Object.entries(views)) if (v > 30 * 1024) over.push(`${k} over 30 KB gzip`);
+for (const [k, v] of Object.entries(views)) if (v > viewBudget(k) * 1024) over.push(`${k} over ${viewBudget(k)} KB gzip`);
 if (over.length && !process.argv.includes('--no-budget')) {
   console.error('@tlt/explore: over budget: ' + over.join('; '));
   process.exit(1);

@@ -32,7 +32,7 @@ A farbrengen's parts (`שיחה א`, `מאמר`, `שיחה ד` …) share HM cat
 | `/kol-rabbeinu/day/<MM-DD>/` | `today` | all years for that date, newest first (277 pages) |
 | `/kol-rabbeinu/year/<yyyy>/` | `timeline` | the year as a list of events by month (42 pages) |
 | `/kol-rabbeinu/f/<yyyy>-<MM-DD>/` | `course` | one farbrengen: its parts in order, total length, play-through (about 1,008 pages) |
-| `/kol-rabbeinu/sichos/` | `shelf` | the sicha selections with topic chips |
+| `/kol-rabbeinu/sichos/` | `shelf` | the sicha selections with topic chips; over 400 sichos, so an outline by decade, then year (`"outline": ["decade", "year"]`) |
 | `/kol-rabbeinu/maamarim/` | `shelf` | by year; each links to the classes on it in `maamarim` (49 have classes **[V]**) |
 | `/kol-rabbeinu/yechidus/` | `shelf` | by date and year |
 | `/kol-rabbeinu/about/` | `prose` | sources |

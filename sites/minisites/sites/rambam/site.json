@@ -197,9 +197,7 @@
   {
    "path": "/sefer-hamitzvos/",
    "module": "site:mitzvos",
-   "params": {
-    "page_size": 75
-   },
+   "params": {},
    "title": {
     "he": "ספר המצוות",
     "en": "Sefer HaMitzvos"
@@ -224,9 +222,7 @@
   {
    "path": "/teachers/:speaker/",
    "module": "site:teacher",
-   "params": {
-    "page_size": 75
-   }
+   "params": {}
   },
   {
    "path": "/hadranim/",
@@ -242,7 +238,6 @@
     "chips": [
      "l"
     ],
-    "page_size": 75,
     "text_filter": true
    },
    "title": {
@@ -289,7 +284,6 @@
      "l",
      "sp"
     ],
-    "page_size": 75,
     "text_filter": true
    },
    "title": {

@@ -3,7 +3,7 @@
  * each labelled with its mitzvos read from the title (`P159, N323` → positive 159, negative 323),
  * a title filter that searches every page (type `N323`), and on page 1 a mitzvah index:
  * positive 1–248 and negative 1–365, each number linking to the first class on it.
- * params: { where?: expr (default: the Sefer HaMitzvos rows), page_size?: 75 }
+ * params: { where?: expr (default: the Sefer HaMitzvos rows) } (200 a page, the framework's size)
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';

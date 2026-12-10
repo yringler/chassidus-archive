@@ -15,7 +15,7 @@ items included, so each plays its R2 file. **669** files, 487 h (spec [V] 669 / 
 | Route | Module | |
 |---|---|---|
 | `/` | `site:home` | hero, continue, doors (New, Tanya, Maamarim), the collections in a Yiddish and an English row, the latest classes by upload date, the site podcast feed, "also on Heichal Menachem" |
-| `/new/` | `site:new` | classes by the day they went up on Drive (`teacher.drive_modified_at`), newest first, by month, with the recording date where known; language chips over every page (shard) |
+| `/new/`, `/new/<year>/` | `site:new` | classes by the day they went up on Drive (`teacher.drive_modified_at`), newest first, with the recording date where known. Over 400 classes, so `/new/` is an outline of the years they were added (counts linking `/new/<year>/`); a year page lists that year by month, with language chips |
 | `/tanya/`, `/tanya/:book/` | `site:tanya` | each part of Tanya as a chapter × Yiddish / English table; per part, the two languages in columns |
 | `/maamarim/` | `site:maamarim` | maamarim by ד"ה and year, then sefarim and hemshechim; tracks marked, switch where both exist |
 | `/c/:collection/` | `site:collection` | a Drive collection's folders as a register (slugs and labels in this route's params) |

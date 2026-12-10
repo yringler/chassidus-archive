@@ -2,7 +2,7 @@
  * `/seforim` and the rebbe, work, section and piece pages under it (concept-static.md#seforim). A2.
  *
  * - `/seforim`: the rebbes in order with their works (parts nested), then works with no rebbe.
- * - `/seforim/<rebbe>`: works, speakers, maamarim and sichos, recordings by work.
+ * - `/seforim/<rebbe>`: works, speakers, every maamar and sicha (by year of the text over 60), recordings by work.
  * - `/seforim/w/<work>`: parts, sections as a numbered grid (Tanya chapters 1–53) or a list,
  *   pieces, speakers, series, then the recordings by speaker, 200 a page.
  * - `/seforim/s/<section>`: previous / next section, sub-sections, recordings by speaker.
@@ -28,7 +28,35 @@ import {
   seriesTree,
 } from './a2/list';
 
-const PIECES_SHOWN = 60;
+/** A rebbe's maamarim and sichos over this many are grouped by year (the Rebbe 481, the Rashab 204). */
+const PIECES_GROUP_OVER = 60;
+
+/** Pieces as one grid, or over `PIECES_GROUP_OVER` a grid per year of the text (in order, "Year not listed" last), each with its count, and a contents line. */
+function piecesByYear(ctx: Ctx, model: Model, pieces: readonly Subject[]): string {
+  if (pieces.length <= PIECES_GROUP_OVER) return grid(ctx, pieces);
+  const by = new Map<number, Subject[]>();
+  for (const s of pieces) {
+    const y = model.piece(s.sid)?.year ?? 0;
+    let l = by.get(y);
+    if (!l) by.set(y, (l = []));
+    l.push(s);
+  }
+  const years = [...by.keys()].sort((a, b) => (a || 1e9) - (b || 1e9));
+  const label = (y: number) => {
+    const ys = y ? model.subject(`year:${y}`) : undefined;
+    return ys ? ctx.label(ys) : y ? String(y) : ctx.ui('Year not listed', 'שנה לא צוינה');
+  };
+  return (
+    `<ul class="chips">${years.map((y) => `<li><a href="#py-${y}">${label(y)}</a> <span class="count">${ctx.count(by.get(y)!.length)}</span></li>`).join('')}</ul>` +
+    years
+      .map((y) => {
+        const ys = y ? model.subject(`year:${y}`) : undefined;
+        const head = ys && ys.recordings > 0 ? ctx.link(ys) : label(y);
+        return `<h3 class="grid-h" id="py-${y}">${head} <span class="count">${ctx.count(by.get(y)!.length)}</span></h3>` + grid(ctx, by.get(y)!);
+      })
+      .join('')
+  );
+}
 
 type Data = Paged<SubjectIndex> | null;
 
@@ -61,7 +89,7 @@ function seriesOf(ctx: Ctx, model: Model, sid: string): string {
     },
   );
   // The page is about the work and each line names the speaker: the title keeps only what is left of the path.
-  return seriesTree(ctx, groups, (s) => ctx.seriesTitle(s, { work: sid, speaker: s.speaker_id }) || ctx.seriesTitle(s));
+  return seriesTree(ctx, model, groups, (s) => ctx.seriesTitle(s, { work: sid, speaker: s.speaker_id }) || ctx.seriesTitle(s));
 }
 
 function index(model: Model, ctx: Ctx, path: string): string {
@@ -95,12 +123,7 @@ function rebbePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): s
     section(ctx.ui('Works', 'ספרים'), workTree(ctx, model, liveChildren(model, s.i, 'work'))) +
     section(
       ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'),
-      pieces.length
-        ? grid(ctx, pieces.slice(0, PIECES_SHOWN)) +
-            (pieces.length > PIECES_SHOWN
-              ? `<p class="more">${ctx.ui(`The ${PIECES_SHOWN} with the most recordings of ${pieces.length}.`, `${PIECES_SHOWN} עם הכי הרבה הקלטות מתוך ${pieces.length}.`)}</p>`
-              : '')
-        : '',
+      piecesByYear(ctx, model, pieces),
     );
   return renderSubject(model, ctx, route, { top, grouping: byFacet(ctx, model, 'work', ctx.ui('Not tied to a work', 'ללא ספר')) });
 }

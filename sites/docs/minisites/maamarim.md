@@ -28,11 +28,11 @@ One page per maamar (ד"ה): the Rebbe's own recording of it where one exists, t
 | Route | Module | Content |
 |---|---|---|
 | `/maamarim/` | `home` | search-as-you-type over ד"ה (client-side, 1,154 labels); "most taught" shelf; this week's and the coming occasion's maamarim |
-| `/maamarim/m/<piece-slug>/` | `piece` | header (ד"ה, whose, year, parsha/occasion); the Rebbe's recording; teachers as columns, their parts as rows |
+| `/maamarim/m/<piece-slug>/` | `piece` | header (ד"ה, whose, year, parsha/occasion); the Rebbe's recording; teachers as columns, their parts as rows. Pages of 200 rows (each page carries the next slice of every column), so the longest pieces (231, 204 rows) take two pages |
 | `/maamarim/rebbe/<rebbe>/` | `timeline` | one Rebbe's maamarim by year |
 | `/maamarim/sefer/<work>/` | `toc` | Torah Or, Likkutei Torah, Samach-Vav … by section |
-| `/maamarim/alef-beis/` | `toc` | alphabetical index of ד"ה |
-| `/maamarim/most-taught/` | `shelf` | the 168 with three or more teachers |
+| `/maamarim/alef-beis/` | `site:alefbeis` | alphabetical index of ד"ה: the letters with counts; a letter of 10 or more maamarim has its own page, `/maamarim/alef-beis/<letter>/` (`alef`, `beis` … `vav`, the largest, ~300), the smaller letters (ג, ט, ס) are listed in place |
+| `/maamarim/most-taught/` | `site:most` | the 168 with three or more teachers, on one page |
 
 About 1,300 static pages **[E]** (one per maamar).
 

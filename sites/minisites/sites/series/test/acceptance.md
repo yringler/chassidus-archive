@@ -17,7 +17,7 @@ Build: `npm run build:mini -- --site series` → selection **6,916** recordings,
 - Home lists 74 courses; `/series/sefer/tanya-likkutei-amarim/` compares 23 (and 11 shorter ones below).
 - Each of the 122 courses: listed rows and the sum of their durations equal the table's classes and hours (check.mjs, 0 differences).
 - Progress: three classes marked heard survive a reload; the counter says 3, next-up says class 4, pace counts what is left, home shows the course under "continue"; the exported file holds the three ids; importing it in a fresh browser profile restores them (check.mjs `--progress`, all pass).
-- Libraries: 16 otzer groups of more than 40 classes render as sub-courses, e.g. `/series/c/1001575/` (R' Yoel Kahn, Sefer HaMaamarim, 154 classes) on 8 pages.
+- Libraries: 16 otzer groups of more than 40 classes render as sub-courses, e.g. `/series/c/1001575/` (R' Yoel Kahn, Sefer HaMaamarim, 314 classes) on 2 pages under 7 volume headings (see Pagination below).
 
 ## Common checks
 
@@ -29,3 +29,7 @@ Build: `npm run build:mini -- --site series` → selection **6,916** recordings,
 - IBM Plex Mono is not in `shared/fonts` (kol-rabbeinu's request); numerals use Plex Sans Hebrew with tabular figures.
 - The catalogue's sefer and teacher filters are links to their comparison pages, not in-table filters; language and length filter in place with no script.
 - Export/import, next-up and pace-from-progress use a site script (see README and REQUESTS.md).
+
+## Pagination (2026-12-10, owner's rule: 200 a page, no list past 2 pages)
+
+`lib.ts` `pagesOf` now pages at the framework's 200 listed classes (gap and copy stations do not count) and `util.PAGE_BYTES`, moving a class to a fresh page only when that adds no page (the `chunkGroups` rule). Copy stations are shorter (the "filed under another course" text is the link). Before: 15 courses on 3–8 pages (1001575 on 8). After: every course on one or two pages; 188 pages (was 255); largest page `/series/c/1001575/` 419 KB (limit 450 KB). `/series/c/1001575/` gets volume headings (`courseVolumes`: a course over 200 classes whose runs per volume are all 10 or more) and a "Volumes" line on page 1 linking where each starts: Sefer HaMaamarim Melukat 5 (57), 6 (31), 1 Tishrei–Cheshvan (14), 2 Kislev–Shevat (26), 3 Adar–Sivan (38), 4 Tamuz–Elul (36), Sefer HaMaamarim without a volume (112). `test/check.mjs` on that build: 189 pages, 1,826 internal hrefs, 0 broken; 122 courses, 0 whose hours differ; its `--progress` step still opens `/series/c/1001575/page/2/`, which exists.

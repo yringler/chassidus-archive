@@ -10,7 +10,7 @@ The Mishneh Torah chapter by chapter (spec: `sites/docs/minisites/rambam.md`). B
 | `/:book/:hal/` | `site:halachos` | chapter strip; chapters × teachers table; classes on the whole halachos |
 | `/:book/:hal/:n/` | `site:chapter` | one chapter; prev/next walk the whole work, across halachos and books |
 | `/sefer-hamitzvos/` | `site:mitzvos` | R' Bell's classes with the mitzvah parser (`P159, N323`), a 248 + 365 index, a filter over all pages |
-| `/teachers/`, `/teachers/:speaker/` | `site:teachers`, `site:teacher` | coverage per teacher; one teacher's cycle in the Rambam's order |
+| `/teachers/`, `/teachers/:speaker/`, `/teachers/:speaker/<book>/` | `site:teachers`, `site:teacher` | coverage per teacher; one teacher's cycle in the Rambam's order (over 400 classes: an outline of the 14 books, each book its own page) |
 | `/hadranim/`, `/more/` | `shelf` | hadranim; Rambam rows on no chapter (sichos, introductions) |
 | `/about/` | `prose` | |
 

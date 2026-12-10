@@ -10,3 +10,14 @@
 - Never commit raw captures. Docs cite `data/` or the recapture rule in `raw/README.md`, not a raw file.
 - Hebrew text is UTF-8. Exported or small committed CSVs carry a UTF-8 BOM; JSONL shards do not.
 - When you add findings, put them in the project's folder and update its `README.md` table and `index.json`.
+
+## Pagination and counts (all sites: archive, explore, mini-sites)
+
+The owner's rule (2026-12-10; `sites/docs/owner-decisions.md` #10–12):
+
+- **No list runs past 2 pages** (at most 400 rows at 200 a page). A longer list becomes a hierarchy: an outline of the next level down (parts and chapters, speakers, series, years, months, days, albums), each entry linking to a narrower page, and the page itself lists only what no narrower page holds, under labeled headings. Pick the levels from the data (what actually splits the rows), not a fixed scheme.
+- **Exception: rows nothing can split.** When the rows left over have no tag that divides them (no work, year, series, speaker …), plain numbered pages are fine for that remainder until the data improves. Say on the page why it is paged.
+- **A count links to exactly what it counts.** "Tanya 494" on a speaker page opens that speaker's Tanya recordings, not Tanya for every speaker, and not the speaker's own page.
+- **Never hide items behind "and N more"** or "the 30 largest" without a link. Group them instead (series by speaker or by sefer, speakers by count).
+- Inside a group, rows from two or more series get series subheadings.
+- Before you finish, check the built output: `find dist/<site> -type d -name page` must show no list with more than 2 pages.

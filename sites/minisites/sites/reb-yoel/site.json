@@ -27,7 +27,7 @@
 
     {"path": "/sefarim/", "module": "site:index", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
       "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "intro": {"he": "שיעוריו לפי ספר. תניא, ספר המאמרים מלוקט ודרך מצותיך לפי פרק וחלק; השאר כרשימה.", "en": "His classes by sefer. Tanya, Sefer HaMaamarim Melukat and Derech Mitzvosecha by chapter and part; the rest as a list."}}},
-    {"path": "/sefarim/:key/", "module": "site:index", "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "sort": "class", "chips": ["l"], "page_size": 75}},
+    {"path": "/sefarim/:key/", "module": "site:index", "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "sort": "class", "chips": ["l"], "maamar": "/maamarim/:piece/"}},
     {"path": "/sefarim/tanya/", "module": "site:toc", "params": {"work": "work:tanya", "hide_empty": true}, "title": {"he": "תניא", "en": "Tanya"}},
     {"path": "/sefarim/tanya/likkutei-amarim/:n/", "module": "site:section", "params": {"work": "work:tanya/likkutei_amarim", "group": "series"}},
     {"path": "/sefarim/tanya/shaar-hayichud/:n/", "module": "site:section", "params": {"work": "work:tanya/shaar_hayichud", "group": "series"}},
@@ -41,7 +41,7 @@
 
     {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
       "params": {"min_hours": 10, "complete": ["717", "690", "664", "651"], "intro": {"he": "הסדרות הארוכות, כל אחת כקורס לפי הסדר. ארבעת מחזורי התניא של השיעורים בטלפון שלמים, ובראש.", "en": "The long series, each as a course in order. The four Tanya cycles from the phone classes are complete, and come first."}}},
-    {"path": "/courses/:series/", "module": "site:course", "params": {"by": "series", "min_hours": 10, "complete": ["717", "690", "664", "651"], "page_size": 75}},
+    {"path": "/courses/:series/", "module": "site:course", "params": {"by": "series", "min_hours": 10, "complete": ["717", "690", "664", "651"]}},
 
     {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
       "params": {
@@ -59,10 +59,10 @@
           {"href": "/concepts/", "label": {"he": "נושאים", "en": "Concepts"}, "sub": {"he": "לפי הזמן בשנה", "en": "Through the year"}, "where": {"has": ["genre", "genre:ideas"]}},
           {"href": "/more/", "label": {"he": "עוד שיעורים", "en": "More classes"}, "sub": {"he": "שלא נכנסו למדור אחר", "en": "Not filed anywhere else"}, "where": {"not": {"any": [{"has": ["work", "work:*"]}, {"not": {"eq": ["piece_sid", null]}}, {"has": ["genre", "genre:farbrengen"]}, {"has": ["genre", "genre:niggun"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}}}
         ]}},
-    {"path": "/sugyos/all/", "module": "site:plus", "title": {"he": "כל הסוגיות", "en": "All sugyos"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "לפי סוגיה", "en": "By sugya"}}], "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}, "sort": "class", "chips": ["l"], "page_size": 75}},
-    {"path": "/sugyos/:key/", "module": "site:index", "params": {"by": "topic", "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}, "skip": ["topic:sugyos"], "min": 3, "sort": "class", "chips": ["l"], "page_size": 75}},
-    {"path": "/concepts/", "module": "site:plus", "title": {"he": "נושאים", "en": "Concepts"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "סוגיות", "en": "Sugyos"}}], "where": {"has": ["genre", "genre:ideas"]}, "sort": "cal", "chips": ["l"], "page_size": 75}},
-    {"path": "/more/", "module": "site:plus", "title": {"he": "עוד שיעורים", "en": "More classes"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "סוגיות", "en": "Sugyos"}}], "where": {"not": {"any": [{"has": ["work", "work:*"]}, {"not": {"eq": ["piece_sid", null]}}, {"has": ["genre", "genre:farbrengen"]}, {"has": ["genre", "genre:niggun"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}}, "sort": "class", "chips": ["l"], "page_size": 75}},
+    {"path": "/sugyos/all/", "module": "site:plus", "title": {"he": "כל הסוגיות", "en": "All sugyos"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "לפי סוגיה", "en": "By sugya"}}], "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}, "sort": "class", "chips": ["l"]}},
+    {"path": "/sugyos/:key/", "module": "site:index", "params": {"by": "topic", "where": {"any": [{"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}, "skip": ["topic:sugyos"], "min": 3, "sort": "class", "chips": ["l"]}},
+    {"path": "/concepts/", "module": "site:plus", "title": {"he": "נושאים", "en": "Concepts"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "סוגיות", "en": "Sugyos"}}], "where": {"has": ["genre", "genre:ideas"]}, "sort": "cal", "chips": ["l"]}},
+    {"path": "/more/", "module": "site:plus", "title": {"he": "עוד שיעורים", "en": "More classes"}, "params": {"inner": "shelf", "links": [{"href": "/sugyos/", "label": {"he": "סוגיות", "en": "Sugyos"}}], "where": {"not": {"any": [{"has": ["work", "work:*"]}, {"not": {"eq": ["piece_sid", null]}}, {"has": ["genre", "genre:farbrengen"]}, {"has": ["genre", "genre:niggun"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["topics", "topic:sugyos"]}, {"has": ["topics", "topic:sugya_*"]}]}}, "sort": "class", "chips": ["l"]}},
 
     {"path": "/farbrengens/", "module": "timeline", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"}, "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},
     {"path": "/farbrengens/:year/", "module": "timeline", "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},

@@ -8,10 +8,9 @@
     "/parsha/",
     "/parsha/404.html",
     "/parsha/about/",
-    "/parsha/acharei-kedoshim/",
-    "/parsha/acharei-kedoshim/page/2/"
+    "/parsha/acharei-kedoshim/"
    ],
-   "pages": 120
+   "pages": 119
   },
   {
    "href": "/maamarim/",
@@ -34,10 +33,9 @@
     "/parsha/",
     "/parsha/404.html",
     "/parsha/about/",
-    "/parsha/acharei-kedoshim/",
-    "/parsha/acharei-kedoshim/page/2/"
+    "/parsha/acharei-kedoshim/"
    ],
-   "pages": 120
+   "pages": 119
   }
  ],
  "archive_rows": {

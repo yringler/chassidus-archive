@@ -17,6 +17,8 @@ A course is one unified series (`series.json`, kind `series`, HM or otzer) with 
 
 ## Progress
 
+Course pages hold 200 listed classes each (gap and copy stations do not count), so every course is one or two pages (AGENTS.md "Pagination and counts"). A course over 200 classes whose classes fall in runs of 10 or more per volume (the row's deepest section, else its deepest work, as the archive's long series) gets a heading per run and a "Volumes" line on page 1 (`lib.ts` `courseVolumes`; today only `/series/c/1001575/`).
+
 Progress is the framework's own heard set (`localStorage` `tlt:ms:series:done:<id>`, set by the player when a class plays to its end). The course counter is the framework's `[data-ms-course]` block over an id shard, so it counts every page.
 
 Progress uses the framework's client hooks: next-up across pages with hours left (`data-ms-next`), "mark heard" toggles on the rail (`data-ms-marks`), sortable course tables (`table[data-ms-table]`) and the progress file on `/how/` (`prose` with `progress_file: true`; the file format is the one this site exported before, so old files import). What stays site-specific is in `client/series.js`, a small same-origin script that `modules/lib.ts` copies to `/series/_/series.<hash>.js`: the pace presets recomputed from what is left, and the home's "continue" row with the tables' "You" column. It only reads the framework store's keys. The catalogue's "no course matches both filters" note is CSS (`data-e` lists the empty pairs).

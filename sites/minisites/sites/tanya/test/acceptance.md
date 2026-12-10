@@ -18,7 +18,7 @@ Gurari has 277 Tanya files (spec 278); 130 of them are tier-A copies of HM items
 ## Spec acceptance
 
 - `/tanya/likkutei-amarim/` shows 53 chapters, none empty (2–119 recordings each). Front matter sits in one labelled row above the grid; the `v1` cell is dropped (see REQUESTS).
-- Chapter 1: 119 recordings, 22 teachers (7 on page 1, the rest on `/page/2/`: the section module now pages at 75 rows). Every one of the 53 chapter pages has an English chip with at least one English class on its first page.
+- Chapter 1: 119 recordings, 22 teachers, on one page (the section module pages at 200 rows since 2026-12-10). Every one of the 53 chapter pages has an English chip with at least one English class on its first page.
 - HM 4958 (Igeres HaKodesh 26) is one row; its gurari twin `g-acykqp3q` is not listed; Play requests `chassidus.torahlearningtools.com/gurari/…`.
 - Playing a class on chapter 3 and clicking "next" to chapter 4: same recording, still `playing`, page swapped.
 
@@ -28,7 +28,7 @@ Gurari has 277 Tanya files (spec 278); 130 of them are tier-A copies of HM items
 
 ## Not done
 
-"My teacher" mode, the header progress line, and the complete-cycle flag on R' Yoel Kahn's phone series need framework work (filed). Chapter pages over 75 rows are split into two pages, and their language chips filter one page at a time.
+"My teacher" mode, the header progress line, and the complete-cycle flag on R' Yoel Kahn's phone series need framework work (filed). Chapter pages over 200 rows are split into two pages, and their language chips filter one page at a time.
 
 ## REQUESTS.md items raised by MF1 (both sites), and how each stands
 
@@ -50,3 +50,7 @@ Gurari has 277 Tanya files (spec 278); 130 of them are tier-A copies of HM items
 Site-local modules: `modules/toc.ts` (front-matter label, `drop`), `modules/home.ts` (link to today's portion in yomi).
 
 **Headline totals (data d1-3).** The selection now also takes rows tagged only with a Tanya section (15) and leaves out the 3 gurari duplicates: **4,053** recordings, 2,884 h. The hero gives Tanya's archive-wide `Subject.total` (5,540 recordings, 3,281 h, 31 teachers) and, labelled "In this collection", 4,053, with the reason: the 1,487 daily Tanya classes are on `yomi`. Every section's count equals its `total`.
+
+## Pagination (2026-12-10, owner's rule: 200 a page, no list past 2 pages)
+
+No list is past 2 pages. The framework outline does the long ones with its default levels, as the plan asks (part of the sefer, then the teacher's series): `/tanya/teachers/8/` (1,165) → Likkutei Amarim 717, Shaar HaYichud 216, Igeres HaTeshuvah 119, Igeres HaKodesh 113; Likkutei Amarim → 13 series pages (Series 1 283 … Series 14 11), 5 smaller series inline with series subheadings. `/tanya/teachers/58/` (494) → five parts. `/tanya/english/` (524) → parts, Likkutei Amarim (461) by teacher. Every outline count equals its page's count. The home doors now count what their pages list (`where` takes the part's work or any of its sections, like the toc): Igeres HaTeshuvah 268 (was 259), Igeres HaKodesh 306 (was 297). `page_size` params removed (ignored). Largest page `/tanya/teachers/73/` 441 KB (limit 450 KB; P5's english work on teacher 73 decides it).

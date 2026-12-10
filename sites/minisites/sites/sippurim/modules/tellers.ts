@@ -1,14 +1,40 @@
 /**
  * sippurim's tellers. Without a path var: the tellers as cards (the Rebbe's own stories, which
  * carry no speaker, link to `rebbe`). With `:speaker`: one teller's stories as a course, one
- * part per HM shelf (a Rebbe, or a numbered series), in series order.
+ * part per HM shelf (a Rebbe, or a numbered series), in series order, 200 a page.
+ * A teller with over 400 stories (Reb Yosef Wineberg's Toldos v'Sippurim, ~400) gets an outline
+ * instead (AGENTS.md "Pagination and counts"): by the person the story is about (the first Rebbe of
+ * the chain it names), each linking to `/tellers/:speaker/<person>/` with exactly those stories;
+ * persons with under 10 stories stay inline.
  * params: rebbe_href?: "/rebbe/" (the card for the speaker-less stories); notes?: {"<id>": {he,en}};
- *         min?: 3 (a teller with fewer stories gets a card but no page); page_size?: 75
+ *         min?: 3 (a teller with fewer stories gets a card but no page);
+ *         outline?: levels (default: the person a story is about)
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { isOutline, outlineHtml, outlineLevels, outlinePages, trailHtml, type Level, type OutlineAt } from '../../../framework/modules/outline';
 import { bySpeaker, chunkGroups, langChips, numParam, pagePath, pageSize, str, type Params } from '../../../framework/modules/util';
-import { byLeaf, collectionLabel, groupPage, pageGroups, renderGroups, shardName, storyStats, textFilter, type GroupPage } from './lib';
+import { byLeaf, chainIndex, collectionLabel, groupPage, mainPerson, pageGroups, renderGroups, shardName, storyStats, textFilter, type GroupPage } from './lib';
+
+/** The person a story is about (lib.mainPerson), in chain order: a teller's outline level. */
+function personLevel(ctx: SiteCtx): Level {
+  return {
+    name: 'person',
+    keys: (r) => {
+      const k = mainPerson(r);
+      return k ? [k] : [];
+    },
+    label: (k) => ctx.subjectHtml(k),
+    title: (k) => {
+      const s = ctx.subject(k);
+      return { he: s?.label_he ?? s?.label_en ?? k, en: s?.label_en ?? s?.label_he ?? k };
+    },
+    slug: (k) => ctx.sectionKey(k).toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
+    order: (a, b) => chainIndex(a) - chainIndex(b) || a.localeCompare(b),
+  };
+}
+
+type TellerPage = GroupPage & { at: OutlineAt };
 
 /** The route that builds the teller pages (its `min` decides who has one). */
 export function pageRoute(ctx: SiteCtx) {
@@ -25,7 +51,13 @@ const tellers: ModuleDef = {
       .flatMap(([id, rs]) => {
         const sp = ctx.speakerPair(id);
         const title = { he: sp?.[0] ?? String(id), en: sp?.[1] ?? sp?.[0] ?? String(id) };
-        return pageGroups(ctx, route.path.replace(':speaker', String(id)), title, { speaker: String(id) }, byLeaf(ctx, rs), pageSize(p));
+        return outlinePages(ctx, rs, {
+          path: route.path.replace(':speaker', String(id)),
+          title,
+          vars: { speaker: String(id) },
+          levels: outlineLevels(ctx, p, [personLevel(ctx)]),
+          leaf: (rows, at) => pageGroups(ctx, at.path, at.title, at.vars, byLeaf(ctx, rows), pageSize(p)).map((pg) => ({ ...pg, data: { ...pg.data, at } satisfies TellerPage })),
+        });
       });
   },
   render(page, route, ctx) {
@@ -42,16 +74,22 @@ const tellers: ModuleDef = {
       });
       return pageHead(ctx, ctx.b(route.title ?? { he: 'המספרים', en: 'Storytellers' }), storyStats(ctx, ctx.rows)) + `<ul class="sp-cards">${cards.join('')}</ul>`;
     }
-    const d = page.data as GroupPage;
     const id = page.vars['speaker'] as string;
     const note = notes[id] ? `<p class="sp-intro">${ctx.b(notes[id])}</p>` : '';
+    if (isOutline(page.data)) {
+      const o = page.data;
+      return `${pageHead(ctx, ctx.speakerHtml(Number(id)), storyStats(ctx, o.rows))}${note}${outlineHtml(ctx, o)}`;
+    }
+    const d = page.data as TellerPage;
+    const sub = d.at.trail.length > 0;
     // The teller's shelves as chips that jump to them.
     const pages = chunkGroups(ctx, d.groups.map((g, n) => ({ group: n, rows: g.rows })), pageSize(p));
     const jump = d.groups.length > 1
       ? `<nav class="sp-jump" aria-label="shelves"><ul>${d.groups.map((g, n) => `<li><a class="sp-chip" href="${esc(`${ctx.base}${pagePath(d.paging.base, groupPage(pages, n))}#${g.anchor ?? ''}`)}">${g.title} <span class="ms-n">${g.rows.length}</span></a></li>`).join('')}</ul></nav>`
       : '';
     const tools = `<div class="ms-tools-row">${langChips(ctx, d.all)}${d.all.length > 10 ? textFilter(ctx) : ''}</div>`;
-    return `${pageHead(ctx, ctx.speakerHtml(Number(id)), storyStats(ctx, d.all))}${note}${jump}${tools}${renderGroups(ctx, d, { shard: shardName(`${route.path}${id}`), headings: true })}`;
+    const title = sub ? `${ctx.speakerHtml(Number(id))} <span class="ms-sep" aria-hidden="true">·</span> ${d.at.label ?? ''}` : ctx.speakerHtml(Number(id));
+    return `${pageHead(ctx, title, storyStats(ctx, d.all))}${sub ? trailHtml(ctx, d.at.trail) : note}${jump}${tools}${renderGroups(ctx, d, { shard: shardName(`${d.at.path}`), headings: true })}`;
   },
 };
 export default tellers;

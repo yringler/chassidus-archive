@@ -10,7 +10,7 @@ Mini-site for Torah Or and Likkutei Torah (spec: `sites/docs/minisites/likkutei-
 | `modules/toc.ts` | `/torah-or/`, `/lt/`: the two-column table of contents |
 | `modules/section.ts` | `/<sefer>/<section>/`: the maamarim of one parsha or festival |
 | `modules/maamar.ts` | `/<sefer>/<section>/<maamar>/`: all classes on one maamar, grouped by teacher |
-| `modules/teacher.ts` | `/teachers/`, `/teachers/<id>/`: one teacher through both sefarim |
+| `modules/teacher.ts` | `/teachers/`, `/teachers/<id>/`: one teacher through both sefarim (over 400 classes: an outline by sefer, `/teachers/<id>/torah-or/` and `/lt/`) |
 | `modules/week.ts` | `/week/<parsha>/`: this week's section in each sefer (target of `/likkutei-torah/today`) |
 | `modules/home.ts` | `/`: the two title pages, this week, continue, teachers |
 | `content/about.*.md` | **Draft, for owner review.** About page |

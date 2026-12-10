@@ -10,7 +10,7 @@ Mini-site package MS5. Spec: [../../../docs/minisites/maamarim.md](../../../docs
 | `/maamarim/m/<key>/` | `site:piece` | one maamar: catalogue-card header; the Rebbe's recording with its date and links to `kol-rabbeinu`; teachers as columns (four across, tabs on a phone); `dibur_only` rows under "Year not confirmed"; other maamarim with the same ד"ה |
 | `/maamarim/rebbe/`, `/rebbe/<rebbe>/` | `site:rebbe` | the seven Rebbeim in order; one Rebbe's maamarim on a year axis, undated ones by sefer |
 | `/maamarim/sefer/`, `/sefer/<work>/` | `site:sefer` | sefarim that own maamarim; one sefer by section (parshiyos in Torah order) |
-| `/maamarim/alef-beis/` | `site:alefbeis` | every ד"ה by first letter, three pages |
+| `/maamarim/alef-beis/` | `site:alefbeis` | every ד"ה by first letter: the letters with counts, each letter of 10 or more on its own page (`/alef-beis/<letter>/`, e.g. `vav/`), the smaller letters listed in place |
 | `/maamarim/most-taught/` | `site:most` | the 168 maamarim with three or more voices, as a table, three pages |
 | `/maamarim/week/<parsha>/` | `site:week` | the target of `/maamarim/today` and the home page's week box |
 | `/maamarim/about/` | `prose` | |

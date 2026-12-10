@@ -35,7 +35,7 @@ All read their behaviour from route params; none names Reb Yoel.
 | `site:home` | framework `home` + `courses: {title, min_hours, complete, limit, href}` after the doors; drops "· 1 teachers" |
 | `site:courses` | the courses board: series with `min_hours` or more, `complete` ones first, big hours figure, language, local progress (the framework's `[data-ms-course]` counter over an id shard per course) |
 | `site:course` | framework `course` (`by: "series"`) limited to the same long series, with cleaned titles, the complete badge in the header; `order: "section"` is the framework's (below) |
-| `site:index` | a numbered board of one facet (`by: "work" \| "topic"`, `where`, `min`, `skip`, `first`, `extra`) and, on a `:key` route, the framework `shelf` for each value it links to |
+| `site:index` | a numbered board of one facet (`by: "work" \| "topic"`, `where`, `min`, `skip`, `first`, `extra`) and, on a `:key` route, the framework `shelf` for each value it links to. With `maamar: "/maamarim/:piece/"`, a value over 400 classes (Sefer HaMaamarim, 748) becomes an outline by decade, each decade page listing its maamarim (linking the maamar's page where it holds exactly the classes counted) |
 | `site:toc`, `site:section` | framework `toc` / `section` with `drop` (leave out `piece:*` children), named cells in natural order, work-name prefixes stripped from cell labels, cleaned series headings, and a class's parts kept together |
 | `site:maamarim`, `site:piece` | the maamarim board by owner (`owners` order) and year, `drop`, `where`; `others` + `others_key` build the link to the sister site |
 | `site:plus` | any framework module (`inner`) with a line of `links` under its heading |

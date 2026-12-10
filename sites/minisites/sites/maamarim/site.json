@@ -13,7 +13,7 @@
   "today": "/week/:parsha/",
   "routes": [
     {"path": "/", "module": "site:home", "params": {"most": 10}},
-    {"path": "/m/:piece/", "module": "site:piece", "params": {"page_size": 60}},
+    {"path": "/m/:piece/", "module": "site:piece"},
     {"path": "/rebbe/", "module": "site:rebbe", "title": {"he": "רבותינו נשיאינו", "en": "The Rebbeim"}, "nav": {"he": "רבותינו", "en": "Rebbeim"}},
     {"path": "/rebbe/:rebbe/", "module": "site:rebbe"},
     {"path": "/sefer/", "module": "site:sefer", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"}},

@@ -11,7 +11,6 @@ import { S } from '../build/strings';
 import { grid, type Paged, renderSubject, section, siblingNav, subjectRoutes, subjectsWithPages } from './a2/list';
 
 type Data = Paged<SubjectIndex> | null;
-const PIECES_SHOWN = 60;
 
 const years = (model: Model): Subject[] =>
   subjectsWithPages(model, ['year']).sort((a, b) => Number(a.sid.slice(5)) - Number(b.sid.slice(5)));
@@ -65,10 +64,8 @@ function yearPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): st
     nav: siblingNav(ctx, all[k - 1], all[k + 1]),
     top: section(
       ctx.ui('Maamarim and sichos of this year', 'מאמרים ושיחות משנה זו'),
-      pieces.length
-        ? grid(ctx, pieces.slice(0, PIECES_SHOWN)) +
-            (pieces.length > PIECES_SHOWN ? `<p class="more">${ctx.ui(`The ${PIECES_SHOWN} with the most recordings of ${pieces.length}.`, `${PIECES_SHOWN} עם הכי הרבה הקלטות מתוך ${pieces.length}.`)}</p>` : '')
-        : '',
+      // Every one (the largest year has fewer than 60), most recordings first.
+      grid(ctx, pieces),
     ),
   });
 }

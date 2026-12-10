@@ -4,7 +4,8 @@
  * `topic_min` sichos, most first). With `:topic`: one shelf per such topic, the same shelf params
  * narrowed to the topic. Rendering is the framework shelf's; this module only adds the chips and
  * keeps the topic pages to the topics worth a page (there are 478 topics, most with one sicha).
- * params: those of `shelf` (without `by`), and `topic_min?: 5`.
+ * params: those of `shelf` (without `by`; `outline: ["decade", "year"]` splits a list over 400 sichos
+ * by decade, then year), and `topic_min?: 5`.
  */
 import type { RouteConfig } from '../../../build/config';
 import { esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';

@@ -25,9 +25,9 @@ The two sefarim as one table of contents, maamar by maamar, with every class on 
 |---|---|---|
 | `/likkutei-torah/` | `home` | the two sefarim side by side as two "title pages"; this week's maamarim |
 | `/likkutei-torah/torah-or/`, `/likkutei-torah/lt/` | `toc` | sections in the sefer's order, each with its maamarim |
-| `/likkutei-torah/<sefer>/<section>/` | `toc` | the maamarim of one parsha or section |
+| `/likkutei-torah/<sefer>/<section>/` | `toc` | the maamarim of one parsha or section; under each, its teachers with their counts, each opening that teacher's group on the maamar page (`#t<id>`), not his whole run |
 | `/likkutei-torah/<sefer>/<section>/<piece>/` | `piece` | one maamar: teachers and their parts |
-| `/likkutei-torah/teachers/<speaker_id>/` | `course` | one teacher's run through the sefer (R' Wilhelm: 97 classes on Torah Or **[V]**) |
+| `/likkutei-torah/teachers/<speaker_id>/` | `site:teacher` | one teacher's run through the sefer in printed order, a heading per section (series subheadings when a section mixes his series). Over 400 classes (R' Wilhelm, 417): an outline by sefer, each count opening `/likkutei-torah/teachers/<id>/torah-or/` or `/lt/` (292 and 125) |
 
 About 400 static pages **[E]**.
 

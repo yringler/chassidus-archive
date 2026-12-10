@@ -3,15 +3,58 @@
  *   by: "kind" with `/kind/:kind/`: one page per kind of the home route's `kinds`, grouped by album
  *   cats?: [id], speakers?: [id]   tracks of these categories or singers (the Rebbe's farbrengens)
  *   neither: every track (the "all" shelf), with language chips and a title filter over every page
- * params: group?: true (album headings), intro?: {he,en}, link?: {href, label: {he,en}}, page_size?: 75
+ * params: group?: true (album headings), intro?: {he,en}, link?: {href, label: {he,en}}
+ *
+ * 200 rows a page, at most two (pageSize). A list over 400 tracks (the "all" shelf, ~1,170) is an
+ * outline instead (AGENTS.md "Pagination and counts"): its albums under their collections, each
+ * linking to the album's own page with that page's track count (an album is linked only when every
+ * track on its page is in this list), and the tracks no linked album holds listed inline.
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, langChips, pagePath, pagerHtml, pageSize, pageTitle, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
-import { albumHref, albumOf, bar, conf, dedupe, inCats, listHtml, rowData, stats, type Kind, type Row } from './lib';
+import type { Album } from '../../../build/derive';
+import { num } from '../../../framework/shared/format';
+import { chunkGroups, langChips, LIST_MAX, pagePath, pagerHtml, pageSize, pageTitle, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
+import { albumHref, albumOf, albums, bar, collectionOf, conf, dedupe, inCats, listHtml, rowData, stats, type Kind, type Row } from './lib';
 
 interface G { title: string; href: string | null; rows: Row[] }
-interface TPage { groups: G[]; chunks: Chunk<number>[]; paging: Paging; all: Row[]; kind: Kind | null }
+/** One collection of an outlined list: its albums, each linking to its page with that page's count. */
+interface Shelf { title: string; items: { href: string; title: string; n: number }[] }
+interface TPage {
+  groups: G[];
+  chunks: Chunk<number>[];
+  paging: Paging;
+  /** The rows listed (all pages): on an outlined list, only the tracks no linked album holds. */
+  all: Row[];
+  kind: Kind | null;
+  /** An outlined list: its albums by collection, and every track of the list (for the stats). */
+  shelves?: Shelf[];
+  total?: Row[];
+}
+
+/**
+ * The albums of a long list under their collections (conf order, then other parents), linked
+ * only when every track on the album's page is in the list (`raw`, before the duplicate check),
+ * and the tracks of `rows` that no linked album holds.
+ */
+function albumOutline(ctx: SiteCtx, rows: Row[], raw: Row[]): { shelves: Shelf[]; loose: Row[] } {
+  const ids = new Set(raw.map((r) => r.id));
+  const linked = albums(ctx).filter((a) => a.rows.length > 0 && a.rows.every((r) => ids.has(r.id)) && albumHref(ctx, a) !== null);
+  const held = new Set(linked.flatMap((a) => a.rows.map((r) => r.id)));
+  const cols = conf(ctx).collections;
+  const key = (a: Album) => collectionOf(ctx, a)?.id ?? a.parent?.id ?? a.id;
+  const by = new Map<number, Album[]>();
+  for (const a of linked) by.set(key(a), [...(by.get(key(a)) ?? []), a]);
+  const ord = (id: number) => (cols.findIndex((c) => c.id === id) + 1 || cols.length + 1);
+  const shelves = [...by.entries()].sort((x, y) => ord(x[0]) - ord(y[0]) || x[0] - y[0]).map(([id, as]): Shelf => {
+    const c = cols.find((x) => x.id === id);
+    return {
+      title: c ? ctx.b(c.title) : `<span dir="auto">${esc(ctx.model.hmCats.get(id)?.title ?? String(id))}</span>`,
+      items: as.map((a) => ({ href: albumHref(ctx, a) as string, title: `<span dir="auto">${esc(a.title)}</span>`, n: a.rows.length })),
+    };
+  });
+  return { shelves, loose: rows.filter((r) => !held.has(r.id)) };
+}
 
 function groupByAlbum(ctx: SiteCtx, rows: Row[], cats: number[] | null): G[] {
   const m = new Map<number, Row[]>();
@@ -63,7 +106,14 @@ const tracks: ModuleDef = {
       const inC = new Set(cats ? inCats(ctx, cats).map((r) => r.id) : []);
       rows = rows.filter((r) => inC.has(r.id) || (sp !== null && r.speaker_id !== null && sp.includes(r.speaker_id)));
     }
+    const raw = rows;
     rows = dedupe(ctx, rows);
+    if (rows.length > LIST_MAX && p['group'] !== false) {
+      const { shelves, loose } = albumOutline(ctx, rows, raw);
+      const pages = loose.length ? chunkGroups(ctx, [{ group: 0, rows: loose }], pageSize(p)) : [[]];
+      const groups: G[] = [{ title: '', href: null, rows: loose }];
+      return pages.map((chunks, i) => ({ path: pagePath(route.path, i + 1), vars: {}, title: pageTitle(title, i + 1), data: { groups, chunks, paging: { base: route.path, page: i + 1, pages: pages.length }, all: loose, kind: null, shelves, total: rows } satisfies TPage }));
+    }
     const groups = p['group'] === false ? [{ title: '', href: null, rows: [...rows].sort((a, b) => a.title.localeCompare(b.title, 'he')) }] : groupByAlbum(ctx, rows, cats);
     return make(ctx, route, p, route.path, title, {}, groups, null);
   },
@@ -90,7 +140,14 @@ const tracks: ModuleDef = {
       : '';
     const tools = `<div class="ms-tools-row">${langChips(ctx, d.all)}${filter}</div>`;
     const rows = d.chunks.flatMap((c) => c.rows);
-    return `${pageHead(ctx, title, stats(ctx, d.all))}${intro}${link}${tools}<div class="ng-list" data-ms-filterable data-ms-queue${shard}>${bar(ctx, rows)}${body}</div>${pagerHtml(ctx, d.paging)}`;
+    let outline = '';
+    if (d.shelves) {
+      const shelves = d.paging.page === 1
+        ? `<section class="ms-outline ng-outline"><h2>${ctx.b({ en: 'By album', he: 'לפי אלבום' })}</h2>${d.shelves.map((s) => `<h3 class="ng-group-h">${s.title}</h3><ul class="ms-index ms-outline-list">${s.items.map((x) => `<li><a href="${esc(x.href)}"><span class="ms-idx-t">${x.title}</span> <span class="ms-n">${num(x.n)}</span></a></li>`).join('')}</ul>`).join('')}</section>`
+        : '';
+      outline = shelves + (d.all.length ? `<h2>${ctx.b({ en: 'Tracks in no album', he: 'ניגונים שאינם באלבום' })} <span class="ms-n">${num(d.all.length)}</span></h2>` : '');
+    }
+    return `${pageHead(ctx, title, stats(ctx, d.total ?? d.all))}${intro}${link}${outline}${d.all.length ? tools : ''}<div class="ng-list" data-ms-filterable data-ms-queue${shard}>${bar(ctx, rows)}${body}</div>${pagerHtml(ctx, d.paging)}`;
   },
 };
 export default tracks;

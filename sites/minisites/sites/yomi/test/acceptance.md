@@ -31,3 +31,7 @@ The site total is 2,898 + 2,035 + 339 = 5,268: the Rambam and Sefer HaMitzvos ro
 Streak row, remembered language choice, cycle-only cards, calendar dots and the desktop calendar-beside-the-column layout (filed or left; see `../../tanya/test/acceptance.md` for the request list). Sefer HaMitzvos stays a shelf: the luach's `learning` has no Sefer HaMitzvos schedule.
 
 **Data d1-3.** The day routes are `site:day` (`../_lib/day.ts`: the framework `today` plus the day's named days from the luach's `events`, and the Rambam cards' portion by Hebrew halachos names, `halachos[].label_he`, in both interface languages); the calendar is `site:calendar` (the framework `calendar`, shown `site:day` as `today` so its date links stay). See REQUESTS.md.
+
+## Pagination (2026-12-10, owner's rule: 200 a page, no list past 2 pages)
+
+`/tanya/` (1,487), `/sicha/` (990) and `/rambam/` (2,035) are `site:daily` (`modules/daily.ts`). Tanya and Sicha: an outline of the 13 months (Tanya 60–176, Sicha 26–103), each month page with a heading per day (count of the rows under it, and a separate "The whole day" link to `/d/<MM-DD>/`, which holds every cycle of the day and so is never a count's link). Rambam: the 14 books (86–288), each with halachos headings in the Rambam's order (rambam's `lib.ts`); 12 rows on no book stay inline. `/hayom-yom/` (403): `shelf` with `outline: ["month"]` (29–88). Before: Tanya by teacher, Sicha by year (framework defaults). 448 pages; every outline count equals its page; largest page `/rambam/zemanim/` 303 KB.

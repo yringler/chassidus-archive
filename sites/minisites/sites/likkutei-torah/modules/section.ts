@@ -8,7 +8,7 @@
 import { esc, pageHead, prevNext, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { need } from '../../../framework/modules/util';
-import { hrs, parshaSiteHref, pieceHref, pieceName, secName, sectionHref, secs, sefer, speakersOf, teacherHref } from './sefer';
+import { hrs, parshaSiteHref, pieceHref, pieceName, secName, sectionHref, secs, sefer, speakersOf } from './sefer';
 
 const section: ModuleDef = {
   name: 'site:section',
@@ -29,7 +29,8 @@ const section: ModuleDef = {
     const part = sf.def.parts[at.part];
     const crumb = `<p class="lt-crumb"><a href="${esc(`${ctx.base}/${key}/`)}">${ctx.b(sf.def.name)}</a>${part ? ` · ${ctx.b(part.name)}` : ''}</p>`;
     const items = at.pieces.filter((p) => p.rows.length).map((p) => {
-      const sp = speakersOf(p.rows).map(([id, n]) => `<li><a href="${esc(teacherHref(ctx, id))}">${ctx.speakerHtml(id)}</a> <span class="ms-n">${num(n)}</span></li>`).join('');
+      // A teacher's count opens his classes on this maamar (its group on the maamar page), not his whole run.
+      const sp = speakersOf(p.rows).map(([id, n]) => `<li><a href="${esc(`${pieceHref(ctx, key, at.def, p)}#t${id}`)}">${ctx.speakerHtml(id)} <span class="ms-n">${num(n)}</span></a></li>`).join('');
       return `<li class="lt-mm"><a class="lt-mm-a" href="${esc(pieceHref(ctx, key, at.def, p))}"><span class="lt-t">${pieceName(p)}</span><span class="lt-n">${num(p.rows.length)}</span></a><span class="lt-mm-h"><span class="ui-en">${hrs(secs(p.rows))} h</span><span class="ui-he" lang="he" dir="rtl">${hrs(secs(p.rows))} שעות</span></span><ul class="lt-sp">${sp}</ul></li>`;
     }).join('');
     const loose = at.loose.length

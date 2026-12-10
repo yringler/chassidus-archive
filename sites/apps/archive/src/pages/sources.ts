@@ -4,14 +4,15 @@
  * The two source sites' own trees, for people who know them.
  * - An HM node (a category with children; no node has more than 84) lists its children:
  *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
- *   recording; then any items filed directly in the node.
+ *   recording; then every item filed directly in the node (over `LIST_MAX`: `classOutline`).
  * - An otzer work or topic term lists its child terms, then the recordings filed under it
- *   grouped by class, 200 a page. Speaker and language terms get no page (`otzerTermHasPage`).
+ *   grouped by class, 200 a page; over `LIST_MAX` (two pages) one page with `classOutline`
+ *   instead. Speaker and language terms get no page (`otzerTermHasPage`).
  */
 import type { HmCategory, Ordinal, OtzerTerm } from '@tlt/data/types';
 import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
-import { classOrder, groupedList, type Grouping, lede, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, section, slicePage, sortGrouped } from './a2/list';
+import { bySeries, classOrder, groupedList, groupId, type Grouping, lede, LIST_MAX, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, section, slicePage, sortGrouped } from './a2/list';
 
 type Data = { k: 'index' } | { k: 'hm'; id: number } | ({ k: 'otzer' } & Paged<number>);
 
@@ -48,6 +49,72 @@ function maps(model: Model): Maps {
   m = { hmDirect, hmTotal, otzer };
   cache.set(model, m);
   return m;
+}
+
+/**
+ * A long source list as an outline of its classes: grouped by speaker (largest first, "Speaker not
+ * listed" last), a speaker's series under subheadings when there are two or more; each class is one
+ * line linking to `/c/<uid>` with its parts (the count of that page), single recordings are listed
+ * as rows. A contents line of the speakers above.
+ */
+function classOutline(ctx: Ctx, model: Model, list: readonly Ordinal[]): string {
+  const g: Grouping = {
+    key: (o) => String(model.index.sp[o] ?? ''),
+    head: (k) => {
+      const sp = k ? model.speaker(Number(k)) : undefined;
+      return sp ? ctx.link(sp) : ctx.ui(...S.noSpeaker);
+    },
+    rank: (k, n) => (k ? -n : 1),
+    anchors: true,
+    sub: bySeries(ctx, model),
+  };
+  const sorted = sortGrouped(model, list, g);
+  const sp = new Map<string, Ordinal[]>();
+  for (const o of sorted) {
+    const k = g.key(o);
+    let l = sp.get(k);
+    if (!l) sp.set(k, (l = []));
+    l.push(o);
+  }
+  const bucket = (rows: readonly Ordinal[]) => {
+    const seen = new Set<number>();
+    const classes: string[] = [];
+    const singles: Ordinal[] = [];
+    for (const o of rows) {
+      const u = model.unit(model.rows[o]!.units[0]?.uid);
+      if (!u) singles.push(o);
+      else if (!seen.has(u.uid)) {
+        seen.add(u.uid);
+        classes.push(`<li>${ctx.link(u)} <span class="count">${ctx.ui(`${u.r.length} parts`, `${u.r.length} חלקים`)}</span></li>`);
+      }
+    }
+    return (classes.length ? `<ul class="classes">${classes.join('')}</ul>` : '') + (singles.length ? `<ol class="recs">${singles.map((o) => ctx.recordingRow(o, { speaker: false })).join('')}</ol>` : '');
+  };
+  const sub = g.sub!;
+  const body = [...sp]
+    .map(([k, rows]) => {
+      const series = [...new Set(rows.map((o) => sub.key(o)))];
+      const inner =
+        series.length > 1
+          ? series.map((se) => `<div class="sub"><h4 class="sub-h">${sub.head(se)}</h4>${bucket(rows.filter((o) => sub.key(o) === se))}</div>`).join('')
+          : bucket(rows);
+      return `<section data-group id="${groupId(k)}"><h3 class="group-h">${g.head(k)}</h3>${inner}</section>`;
+    })
+    .join('');
+  const toc =
+    sp.size > 1
+      ? `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">${ctx.ui('Contents', 'תוכן')}</h2><ul class="chips">${[...sp]
+          .map(([k, rows]) => `<li><a href="#${groupId(k)}">${g.head(k).replace(/<a [^>]*>|<\/a>/g, '')}</a> <span class="count">${ctx.count(rows.length)}</span></li>`)
+          .join('')}</ul></nav>`
+      : '';
+  return (
+    `<p class="note">${ctx.ui(
+      `Too many recordings for one list: each class is one line, opening its parts; single recordings are listed.`,
+      `יותר מדי הקלטות לרשימה אחת: כל שיעור בשורה אחת, הפותחת את חלקיו; הקלטות בודדות מופיעות ברשימה.`,
+    )}</p>` +
+    toc +
+    `<div class="groups">${body}</div>`
+  );
 }
 
 const sourcesCrumb = (ctx: Ctx): Crumb => ({ label: ctx.ui(...S.sources), href: '/sources', name: S.sources[0] });
@@ -127,7 +194,10 @@ function hmPage(model: Model, ctx: Ctx, path: string, id: number): string {
     `<h1>${ctx.text(c.title)}</h1>` +
     lede(ctx, [ctx.ui('Heichal Menachem', 'היכל מנחם'), nRecordings(ctx, hmTotal.get(id) ?? 0), ser ? `${ctx.ui('Series', 'סדרה')}: ${ctx.link(ser)}` : '']) +
     section(ctx.ui('In this category', 'בקטגוריה זו'), kids.length ? `<ul>${kids.map(item).join('')}</ul>` : '') +
-    section(ctx.ui('Recordings filed here', 'הקלטות בקטגוריה זו'), direct.length ? `<ol class="recs">${direct.slice(0, 200).map((o) => ctx.recordingRow(o)).join('')}</ol>` : '');
+    section(
+      ctx.ui('Recordings filed here', 'הקלטות בקטגוריה זו'),
+      direct.length > LIST_MAX ? classOutline(ctx, model, direct) : direct.length ? `<ol class="recs">${direct.map((o) => ctx.recordingRow(o)).join('')}</ol>` : '',
+    );
   return ctx.layout({
     title: c.title || `#${c.id}`,
     path,
@@ -150,8 +220,10 @@ function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string 
     head: (k) => (k ? ctx.link(model.unit(Number(k))!) : ctx.ui('Single recordings', 'הקלטות בודדות')),
     rank: (k) => (k ? 0 : 1),
   };
-  const list = sortGrouped(model, otzer.get(id) ?? [], g);
-  const rows = slicePage(list, page);
+  const all = otzer.get(id) ?? [];
+  const long = all.length > LIST_MAX;
+  const list = long ? all : sortGrouped(model, all, g);
+  const rows = long ? [] : slicePage(list, page);
   const main =
     `<h1>${ctx.text(t.title)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
     lede(ctx, [`${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}: ${ctx.ui(...TAXONOMY[t.taxonomy])}`, nRecordings(ctx, list.length)]) +
@@ -161,6 +233,7 @@ function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string 
           kids.length ? `<ul class="chips">${kids.map((k) => `<li>${ctx.link(k)} <span class="count">${ctx.count(otzer.get(k.id)?.length ?? 0)}</span></li>`).join('')}</ul>` : '',
         )
       : '') +
+    (long ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${classOutline(ctx, model, all)}</section>` : '') +
     (rows.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, rows, g)}${pager(ctx, `/sources/otzer/${id}`, page, pages)}</section>` : '');
   return ctx.layout({
     title: pageTitle(t.title || `#${t.id}`, page),
@@ -173,12 +246,15 @@ function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string 
   });
 }
 
+/** Rows an otzer term's routes are paged on: one page over `LIST_MAX` (`classOutline`). */
+const otzerPaged = (n: number): number => (n > LIST_MAX ? 1 : n);
+
 export default definePage<Data>({
   routes: (model) => [
     { path: '/sources', data: { k: 'index' } as Data },
     ...model.hmCategories.filter((c) => model.hmChildren(c.id).length).map((c) => ({ path: `/sources/hm/${c.id}`, data: { k: 'hm', id: c.id } as Data })),
     ...model.otzerTerms.filter(otzerTermHasPage).flatMap((t) =>
-      pagedRoutes(`/sources/otzer/${t.id}`, t.id, maps(model).otzer.get(t.id)?.length ?? 0).map((r) => ({ path: r.path, data: { k: 'otzer', ...r.data } as Data })),
+      pagedRoutes(`/sources/otzer/${t.id}`, t.id, otzerPaged(maps(model).otzer.get(t.id)?.length ?? 0)).map((r) => ({ path: r.path, data: { k: 'otzer', ...r.data } as Data })),
     ),
   ],
   render: (route, model, ctx) => {

@@ -14,7 +14,7 @@ The Yiddish- and English-library Heichal Negina trees are two editions of the sa
 
 - Shuffle on the home page played three tracks in a row with no interaction (10069, 11225, 8215; test audio).
 - Album pages list tracks by leading number (Nichoach Vol 10: 1, 2, 3, 4, 5, 6 … although HM order has 6 before 5).
-- `/all/`: 1,169 rows over 16 pages, no id twice.
+- `/all/`: 1,169 rows over 16 pages, no id twice. (Dec 2026: an outline instead, the 96 albums under their collections linking their album pages with those pages' counts, and the 6 tracks in no album below.)
 - Speaker-less rows show their album ("Zalman Goldstein · Non-Stop Chabad"); the 3 tracks outside any album show their HM category.
 
 ## Common checks

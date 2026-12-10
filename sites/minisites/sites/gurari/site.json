@@ -25,9 +25,9 @@
       "feed": {"title": {"he": "שיעורי ר' משה אליהו גורארי'", "en": "Reb Moshe Eliyohu Gourarie: classes"}, "description": "Classes of Reb Moshe Eliyohu Gourarie in Tanya, maamarim and sichos, in Yiddish and English. Newest first."},
       "also": true
     }},
-    {"path": "/new/", "module": "site:new", "title": {"he": "חדש", "en": "New"}, "nav": {"he": "חדש", "en": "New"}, "params": {"page_size": 75}},
+    {"path": "/new/", "module": "site:new", "title": {"he": "חדש", "en": "New"}, "nav": {"he": "חדש", "en": "New"}},
     {"path": "/tanya/", "module": "site:tanya", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"}},
-    {"path": "/tanya/:book/", "module": "site:tanya", "params": {"page_size": 60}},
+    {"path": "/tanya/:book/", "module": "site:tanya"},
     {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"}, "params": {"subjects": ["מאמרים", "הדרנים"]}},
     {"path": "/c/:collection/", "module": "site:collection", "params": {
       "collections": [
@@ -48,7 +48,7 @@
         "monsey": [{"href": "/tanya/", "label": {"he": "התניא לפי פרקים", "en": "Tanya by chapter"}}]
       }
     }},
-    {"path": "/s/:series/", "module": "site:series", "params": {"page_size": 75}},
+    {"path": "/s/:series/", "module": "site:series"},
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
   ]
 }

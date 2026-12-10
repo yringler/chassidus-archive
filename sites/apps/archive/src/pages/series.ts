@@ -4,12 +4,16 @@
  *
  * - `/series`: one page, a section per top-level work with its series grouped by speaker.
  * - A series: its source path, speaker, work and sections, "Play from the start", the
- *   matched series on the other site, then its recordings in series order, 200 a page.
+ *   matched series on the other site, then its recordings in series order (`seriesRows`: a copy
+ *   whose canonical is in the same series is left out), 200 a page. Over `LIST_MAX` (two pages)
+ *   one page instead, the runs of one volume or section under their own heading with a contents
+ *   line (`volumes`).
  */
 import type { Series } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S, SRC_NAMES } from '../build/strings';
-import { groupSeries, lede, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, PAGE, plainList, section, seriesTree, slicePage, topWork } from './a2/list';
+import type { Ordinal } from '@tlt/data/types';
+import { deepest, groupSeries, lede, LIST_MAX, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, PAGE, plainList, section, seriesRows, seriesTree, slicePage, topWork } from './a2/list';
 
 type Data = Paged<string | null>;
 
@@ -43,7 +47,7 @@ function index(model: Model, ctx: Ctx, route: Route<Data>): string {
       return (
         `<section id="${id(g.key)}"><h2>${head(g.key)} <span class="count">${ctx.ui(`${g.series.length} series`, `${g.series.length} סדרות`)}</span></h2>` +
         // Each line names the speaker and the section names the work: the title keeps what is left (the part, the series number).
-        seriesTree(ctx, bySpeaker(g.series), (s) => ctx.seriesTitle(s, { work: top, speaker: s.speaker_id }) || ctx.seriesTitle(s)) +
+        seriesTree(ctx, model, bySpeaker(g.series), (s) => ctx.seriesTitle(s, { work: top, speaker: s.speaker_id }) || ctx.seriesTitle(s)) +
         `</section>`
       );
     })
@@ -64,6 +68,41 @@ function index(model: Model, ctx: Ctx, route: Route<Data>): string {
   });
 }
 
+/** Consecutive runs of rows on one volume (the deepest section, else the deepest work), in series order. */
+function volumes(model: Model, rows: readonly Ordinal[]): { key: string; rows: Ordinal[] }[] {
+  const out: { key: string; rows: Ordinal[] }[] = [];
+  for (const o of rows) {
+    const v = deepest(model, o, 'section') ?? deepest(model, o, 'work');
+    const key = v ? String(v.i) : '';
+    const last = out[out.length - 1];
+    if (last && last.key === key) last.rows.push(o);
+    else out.push({ key, rows: [o] });
+  }
+  return out;
+}
+
+/** A long series on one page: a contents line of its runs, then each run under its heading, numbered on through the series. */
+function volumeList(ctx: Ctx, model: Model, rows: readonly Ordinal[]): string {
+  const runs = volumes(model, rows);
+  const head = (r: { key: string }) => (r.key ? ctx.link(model.subjects[Number(r.key)]!) : ctx.ui('Other recordings', 'הקלטות נוספות'));
+  const name = (r: { key: string }) => (r.key ? ctx.label(model.subjects[Number(r.key)]!) : ctx.ui('Other recordings', 'הקלטות נוספות'));
+  let start = 1;
+  return (
+    `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">${ctx.ui('Contents', 'תוכן')}</h2><ul class="chips">` +
+    runs.map((r, k) => `<li><a href="#v-${k + 1}">${name(r)}</a> <span class="count">${ctx.count(r.rows.length)}</span></li>`).join('') +
+    `</ul></nav>` +
+    `<div class="groups"${rows.length > 50 ? ' data-filter' : ''}>` +
+    runs
+      .map((r, k) => {
+        const html = `<section data-group id="v-${k + 1}"><h3 class="group-h">${head(r)}</h3>${plainList(ctx, r.rows, () => ({ speaker: false }), start)}</section>`;
+        start += r.rows.length;
+        return html;
+      })
+      .join('') +
+    `</div>`
+  );
+}
+
 const LINK_TIER: Record<'A' | 'B', readonly [string, string]> = { A: ['The same series on the other site', 'אותה סדרה באתר השני'], B: ['May be the same series', 'ייתכן שזו אותה סדרה'] };
 
 /** The series page; teachers.ts renders folders through it too. */
@@ -72,8 +111,9 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
   const s = model.seriesById(route.data.item)!;
   const sp = model.speaker(s.speaker_id);
   const w = model.subject(s.work);
-  const rows = slicePage(s.r, page);
-  const first = s.r.map((o) => model.rows[o]!).find((r) => r.play) ?? model.rows[s.r[0]!];
+  const list = seriesRows(model, s);
+  const rows = slicePage(list, page);
+  const first = list.map((o) => model.rows[o]!).find((r) => r.play) ?? model.rows[list[0]!];
   const links = s.links
     .map((l) => ({ l, x: model.seriesById(l.id) }))
     .filter((x) => !!x.x)
@@ -86,7 +126,8 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
     lede(ctx, [
       sp ? ctx.link(sp) : ctx.ui(...S.noSpeaker),
       w ? ctx.link(w) : '',
-      nRecordings(ctx, s.count),
+      nRecordings(ctx, list.length),
+      list.length < s.r.length && ctx.ui(`${ctx.count(s.r.length)} listings with copies`, `${ctx.count(s.r.length)} רישומים כולל עותקים`),
       s.hours > 0 && ctx.hours(s.hours),
       ctx.ui(...(SRC_NAMES[s.src] ?? [s.src, s.src])),
     ]) +
@@ -98,8 +139,7 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
         section(ctx.ui('On the other site', 'באתר השני'), links ? `<ul>${links}</ul>` : '')
       : '') +
     `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>` +
-    plainList(ctx, rows, () => ({ speaker: false }), (page - 1) * PAGE + 1) +
-    pager(ctx, s.path, page, pages) +
+    (list.length > LIST_MAX ? volumeList(ctx, model, list) : plainList(ctx, rows, () => ({ speaker: false }), (page - 1) * PAGE + 1) + pager(ctx, s.path, page, pages)) +
     `</section>`;
   const title = s.teacher?.folder_path ?? s.label_parts.slice(-2).join(' / ');
   return ctx.layout({
@@ -107,17 +147,23 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
     path: route.path,
     main,
     crumbs: [...crumbs, { label: ctx.seriesTitle(s), name: title || s.label }],
-    description: `${title || s.label}: ${s.count} recordings`,
+    description: `${title || s.label}: ${list.length} recordings`,
     explore: `/browse?se=${encodeURIComponent(s.id)}`,
-    jsonLd: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: title || s.label, numberOfItems: s.r.length, url: ctx.abs(s.path) }],
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: title || s.label, numberOfItems: list.length, url: ctx.abs(s.path) }],
     bodyClass: 'page-series',
   });
 }
 
+/** Rows a series' routes are paged on: its list, or one page over `LIST_MAX` (`volumeList`). */
+export const seriesPages = (model: Model, s: Series): number => {
+  const n = seriesRows(model, s).length;
+  return n > LIST_MAX ? 1 : n;
+};
+
 export default definePage<Data>({
   routes: (model) => [
     { path: '/series', data: { item: null, page: 1, pages: 1 } },
-    ...model.series.filter((s) => s.kind === 'series').flatMap((s) => pagedRoutes<string | null>(s.path, s.id, s.r.length)),
+    ...model.series.filter((s) => s.kind === 'series').flatMap((s) => pagedRoutes<string | null>(s.path, s.id, seriesPages(model, s))),
   ],
   render: (route, model, ctx) =>
     route.data.item === null

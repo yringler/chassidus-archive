@@ -14,3 +14,7 @@ Build: selection **3,513** recordings, 1,450 h; **1,554 pages**; CSS 24.3 KB gzi
 - Not done: a played-audio test (rows checked for markup only); per-book rings / 1,000-chapter total (REQUESTS.md).
 
 **Data d1-3.** Hero: the Rambam's archive-wide total (3,440) and, labelled, this collection's 3,513 (with 73 hadranim). `/day/:cal/` is `site:day` (named days; Hebrew halachos names). Halachos pages and the book tables show the Hebrew name and hebcal's English under English chrome.
+
+## Pagination (2026-12-10, owner's rule: 200 a page, no list past 2 pages)
+
+`/teachers/99/` (1,018) and `/teachers/214/` (1,017) were 6 pages each. A teacher over 400 classes now gets an outline of the 14 books under the coverage table, each count opening `/teachers/<id>/<book>/` (43–144 a book), halachos headings in the Rambam's order; the 12 classes on no halachos stay on the teacher's page. Other teachers are one or two pages of 200. `page_size` params removed (ignored). 1,537 pages; largest `/teachers/92/` 361 KB.
