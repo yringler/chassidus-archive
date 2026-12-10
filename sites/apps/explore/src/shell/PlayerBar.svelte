@@ -23,11 +23,11 @@
   let bar = $state<HTMLElement | null>(null);
   $effect(() => {
     const root = document.documentElement.style;
-    if (!bar) {
+    const el = bar;
+    if (!el || !show) {
       root.setProperty('--xp-player-h', '0px');
       return;
     }
-    const el = bar;
     const ro = new ResizeObserver(() => root.setProperty('--xp-player-h', `${el.offsetHeight}px`));
     ro.observe(el);
     return () => {
@@ -41,8 +41,12 @@
   }
 </script>
 
-{#if show}
-  <div class="xp-bar" data-state={player.state} bind:this={bar}>
+<!--
+  The bar is always in the document and slides in when something is playing or queued. A
+  fixed element inserted on Play is not painted by WebKit (iOS Safari) until the page scrolls,
+  so the bar keeps its own layer from the first paint and only its transform changes.
+-->
+<div class="xp-bar" class:shown={show} data-state={player.state} bind:this={bar} aria-hidden={!show} inert={!show}>
     <div class="tlt-p" role="group" aria-label={tr('Player', 'נגן')}>
       <button class="tlt-p-prev" onclick={() => player.prev()} aria-label={tr('Previous', 'הקודם')} disabled={!queue.hasPrev && !player.now}>
         <Icon name="previous" />
@@ -105,7 +109,6 @@
       </p>
     </div>
   </div>
-{/if}
 
 <style>
   .xp-bar {
@@ -116,6 +119,25 @@
     z-index: 20;
     padding: var(--wa-space-xs) var(--wa-space-s) max(var(--wa-space-xs), env(safe-area-inset-bottom));
     pointer-events: none;
+    visibility: hidden;
+    transform: translateY(calc(100% + 1rem));
+    will-change: transform;
+    transition:
+      transform 200ms cubic-bezier(0.2, 0.7, 0.3, 1),
+      visibility 0s linear 200ms;
+  }
+  .xp-bar.shown {
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 200ms cubic-bezier(0.2, 0.7, 0.3, 1),
+      visibility 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xp-bar,
+    .xp-bar.shown {
+      transition: none;
+    }
   }
   .xp-bar .tlt-p {
     max-width: 72rem;
