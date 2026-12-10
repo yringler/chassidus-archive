@@ -166,14 +166,35 @@ The teacher marked this folder as not yet organized. **To resolve:** Re-check af
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר](https://drive.google.com/drive/folders/12tIdDD8UdUwHB8Ar3mc3Grt-14JcU0dT) | 97 files |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים מח ואילך (לא כ"כ מסודר)](https://drive.google.com/drive/folders/1OVdIBK6t2VC15FGk7JmGfzw5LKCfMlth) | 11 files |
 
-### Audio problems (1 file)
+### Audio problems (22 files)
 
 Listed only when a person can act: the file failed or is quarantined (the sync stops retrying it until it changes in Drive or runs with `--retry-quarantined`), is not audio, could not be fully decoded, is noisy or very quiet, missed the loudness target, or is severely clipped (≥ 0.15% of samples at full scale). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
 
 | File | ok | Issues |
 |---|---|---|
+| [אידיש - היכל מנחם מונסי/אגרת התשובה/Shiur 6 (Perek 4 (1)).mp3](https://drive.google.com/file/d/1dvLC1KJXPwNWtAg8xHkszlarDX4e2aOb/view) | yes | noisy source: loudness is only ~14.1 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 23 (Perek 12 (2)).mp3](https://drive.google.com/file/d/18i2NgG13HwOEpxkG2xdVCEileWZ2iHX1/view) | yes | noisy source: loudness is only ~13.8 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 24 (Perek 13 (1)).mp3](https://drive.google.com/file/d/1ejgf-8o3Itl9C6y0-BqaJXPGvPyhDhDl/view) | yes | noisy source: loudness is only ~13.4 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 26 (Perek 14 (1)).mp3](https://drive.google.com/file/d/1SsVl9QtGTAoUURgEidw7I41SsGE1uIz7/view) | yes | noisy source: loudness is only ~12.7 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 31 (Perek 17).mp3](https://drive.google.com/file/d/1APInwulAs0pYPoyne-O__VC_wAAm_ag5/view) | yes | noisy source: loudness is only ~14.2 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 35 (Perek 19 (2)).mp3](https://drive.google.com/file/d/1OoFCQ0f-_OMvAUB-ng_1pITz6G0KgOwD/view) | yes | noisy source: loudness is only ~14.7 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 41 (Perek 22 (1)).mp3](https://drive.google.com/file/d/145fQj8XUU-9DPgt-vAHJqQ_Xgop9QlcY/view) | yes | noisy source: loudness is only ~14.9 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 43 (Perek 23 (1)).mp3](https://drive.google.com/file/d/19eUM9DFKCKUvnVtv9JpJ_B6dXEIKhSIm/view) | yes | noisy source: loudness is only ~13.6 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 44 (Perek 23 (2)).mp3](https://drive.google.com/file/d/1IfbrQv34EBp461S7KPpPzLMMI9Owdqsw/view) | yes | noisy source: loudness is only ~14.5 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 45 (Perek 23 (3)).mp3](https://drive.google.com/file/d/1cCmBfKQZdVqt6M6GlcNaZ3AymPfJu1jP/view) | yes | noisy source: loudness is only ~14.2 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 46 (Perek 24 (1)).mp3](https://drive.google.com/file/d/1SWhaZzAVTbQ_GKb9jHeB5jmFpdyr0APe/view) | yes | noisy source: loudness is only ~13.5 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי אמרים - תניא/Shiur 47 (Perek 24 (2)).mp3](https://drive.google.com/file/d/1P-ImgqygmtPkKGpJm9WDLap8PmjtqKy_/view) | yes | noisy source: loudness is only ~13.7 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי תורה ד"ה מה טובו/Shiur 1.mp3](https://drive.google.com/file/d/1--LVdLkSjAFSiYGtHDM5r3rnfiqU-zTM/view) | yes | noisy source: loudness is only ~12.9 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי תורה ד"ה מה טובו/Shiur 3.mp3](https://drive.google.com/file/d/1Hq1RJP7IsleWrLcA6rBoKXkcPg-03-u1/view) | yes | noisy source: loudness is only ~12.5 dB above the background |
+| [אידיש - היכל מנחם מונסי/לקוטי תורה ד"ה מה טובו/Shiur 7.mp3](https://drive.google.com/file/d/1yPbE8rWfg0coHoVnBbAaeFWzFDi0LFD6/view) | yes | noisy source: loudness is only ~14.2 dB above the background |
+| [אידיש - היכל מנחם מונסי/מועדים/Aseres Yemei Teshuva.mp3](https://drive.google.com/file/d/1xlfNyycvXT_np71dCLjTbvlV7rheL-tp/view) | yes | noisy source: loudness is only ~14.6 dB above the background |
+| [אידיש - היכל מנחם מונסי/פדה בשלום תשל"ט/Shiur 2.mp3](https://drive.google.com/file/d/1IHY4_8-P7_BYutQPfX-NEYPrmUVE5tG6/view) | yes | noisy source: loudness is only ~11.7 dB above the background |
+| [אידיש - היכל מנחם מונסי/שער היחוד והאמונה/Shiur 2.mp3](https://drive.google.com/file/d/1cePgsmYIaBt8Qs3JETkIviKxP2TfALBG/view) | yes | noisy source: loudness is only ~13.9 dB above the background |
+| [אידיש - היכל מנחם מונסי/תורה אור ד''ה פתח אליהו/Shiur 2.mp3](https://drive.google.com/file/d/1mtrZV2bCGeORUfex5i5cJf-U5D1W1dJ7/view) | yes | noisy source: loudness is only ~12.9 dB above the background |
+| [אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 1-12.mp3](https://drive.google.com/file/d/1yTsRpjknn_UHl1ho9RSDq9QWRitXZYKp/view) | yes | noisy source: loudness is only ~12.9 dB above the background |
 | [אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 18-25.mp3](https://drive.google.com/file/d/1yPdJvVAk53Wa-V-WG2m2oy8P_tDZKkrZ/view) | **no** | skipped, not audio: source is not decodable audio (not_audio:pdf) |
+| [אידיש - היכל מנחם מונסי/תניא - סיכום/סיכום תניא - פרקים יח-כה - הרב משה גוראריה.mp3](https://drive.google.com/file/d/1yJsA8_dUi-aLYF8ykHO50Fln2auJ2I1a/view) | yes | noisy source: loudness is only ~9.5 dB above the background |
 
-**Audio summary** (5 synced files, 1 listed above, 3 with no warning at all): 1 was recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source partially damaged 1.
+**Audio summary** (283 synced files, 22 listed above, 57 with no warning at all): 114 of 283 sources have some clipping, median 0.011% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 171 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 25 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 11, source partially damaged 1.
 
 <!-- END GENERATED REVIEW QUEUE -->
