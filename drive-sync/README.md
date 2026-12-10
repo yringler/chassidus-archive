@@ -16,18 +16,23 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2   # repeat unt
 | The sync itself | `scripts/sync.py` |
 | Why the audio output looks the way it does (96 kbps mono, −18 LUFS, tags), with measurements | [gurari/docs/audio-normalization.md](../gurari/docs/audio-normalization.md) |
 | The normalizer: `probe()`, `normalize()`, `retag()`, `VERSION` | `scripts/normalize_audio.py` |
-| Crawl a Drive folder tree (no auth) → `<project>/raw/drive_tree.json` | `scripts/crawl_drive.py --project P` |
-| File sizes and served types without downloading → `<project>/raw/drive_sizes.json` | `scripts/probe_sizes.py --project P` |
+| Crawl a Drive folder tree (no auth) → `<project>/raw/drive_tree.json` (a gitignored capture; see the project's `raw/README.md`) | `scripts/crawl_drive.py --project P` |
+| File sizes and served types without downloading → `<project>/raw/drive_sizes.json` (gitignored capture) | `scripts/probe_sizes.py --project P` |
+| Read/write the projects' sharded JSONL tables (`files`, `series`, `audio_files`; key `key` = `hash_key(drive_id)`), verify them, export full CSVs | `scripts/tables.py` (`verify` / `export --project P`) on top of `scripts/shards.py` |
 | Human decisions (`exclude`, `set`, `ack_flags`) re-applied on every build; imported by each project's `build_catalog.py` | `scripts/overrides.py` |
-| Regenerate the review queue in `<project>/TODO.md` | `scripts/build_todo.py --project P` |
+| Regenerate the review queue in `<project>/TODO.md` (flags, plus the audio triage: rows only for actionable results, counts for the rest) | `scripts/build_todo.py --project P` |
 | `--project` resolution, `sync.json` loading, the album-tag template | `scripts/project.py` |
 | Python packages | `scripts/requirements.txt` (`boto3`; also needs `ffmpeg`/`ffprobe` on PATH) |
 
 ## What stays in each project
 
 - `sync.json`: Drive root ID, R2 bucket and prefix, ID3 artist and album format.
-- `scripts/build_catalog.py`: the taxonomy, which is specific to each archive. It reads `raw/` and writes `data/catalog/`.
-- `raw/`, `data/` (`catalog/`, `audio/files.*`, `audio/sync_log.csv`, `overrides.json`), `docs/`, `TODO.md`.
+- `scripts/build_catalog.py`: the taxonomy, which is specific to each archive. It reads the captures in `raw/` and writes `data/catalog/` through `scripts/tables.py`.
+- `raw/` (only `README.md` with the recapture rules and `SHA256SUMS` are committed; the captures are gitignored), `data/` (`catalog/files/`, `catalog/series/`, `catalog/folders.csv`, `audio/files/`, `audio/sync_log.csv`, `overrides.json`; gitignored `export/` with full CSVs), `docs/`, `TODO.md`.
+
+## Data format
+
+Tables are sharded JSONL plus `manifest.json`, the monorepo format of `otzer/data/` and `unified/data/` (no committed file over 256 KB, no line over 2,000 characters). `scripts/shards.py` is a **verbatim copy** of `unified/scripts/shards.py` (keep it identical; `tests/test_tables.py` checks), and `scripts/tables.py` adds what the Drive projects need: the integer shard key `key = hash_key(<id>)` = `int(sha1(id)[:10], 16)` (the rule of `unified/scripts/ids.py`) of `drive_id` (series: `folder_drive_id`), `load()` in path order, the single-JSON form uploaded to R2, and CSV export. Every reader and writer (both `build_catalog.py`, `sync.py`, `build_todo.py`, `gurari/scripts/audio_header_survey.py`, the tests) goes through it. Layout and columns: each project's `data/README.md`.
 
 ## Where things live in R2 (bucket `chassidus`)
 
@@ -35,7 +40,7 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2   # repeat unt
 |---|---|
 | `<prefix>audio/<Drive path>.mp3` | Normalized audio. Metadata: `drive-id`, `source-sha256`, `normalizer-version` |
 | `<prefix>catalog/manifest.json` | What is uploaded, per drive_id: the source of truth for the sync |
-| `<prefix>catalog/files.json`, `series.json` | The project's catalog, including `drive_url` links to the originals |
+| `<prefix>catalog/files.json`, `series.json` | The project's catalog as single JSON lists (rows in path order, no shard `key`), including `drive_url` links to the originals |
 | `<prefix>catalog/sync.lock` | Present only while a sync runs |
 
 The scripts never write or delete outside the project's prefix. The bucket holds other content.
@@ -43,14 +48,15 @@ The scripts never write or delete outside the project's prefix. The bucket holds
 ## Tests
 
 ```sh
-python3 drive-sync/tests/run_all.py     # all three files; exits non-zero on any failure
+python3 drive-sync/tests/run_all.py     # all four files; exits non-zero on any failure
 ```
 
-Offline regression tests (needs `ffmpeg`/`ffprobe` and `boto3`, about 20 s). They never touch R2 or the network: a fake S3 client stands in for boto3, credentials are stripped from the environment, and sockets are blocked. Everything they write goes into a temporary directory.
+Offline regression tests (needs `ffmpeg`/`ffprobe` and `boto3`, about 20 s). `test_sync.py` copies `baras/raw/`, which is not committed: on a fresh clone, recapture it first (`baras/raw/README.md`). They never touch R2 or the network: a fake S3 client stands in for boto3, credentials are stripped from the environment, and sockets are blocked. Everything they write goes into a temporary directory.
 
 | File | Covers |
 |---|---|
 | `tests/test_sync.py` | `sync.py` plan/run rules: probe failures, encode verdicts, crawl-page validation and prune, the R2 lock, orphans and reconcile, move ordering, quarantine, manifest saves, an end-to-end run. Copies `baras/` (read-only) into the temp dir. |
 | `tests/test_audio.py` | `normalize_audio.py` on synthetic audio: WAV header repairs, not-audio verdicts, killed decoders, Ctrl-C isolation |
-| `tests/test_todo.py` | `build_todo.py` never drops hand-written text in `TODO.md` |
+| `tests/test_todo.py` | `build_todo.py` never drops hand-written text in `TODO.md`; the audio triage lists only actionable results (severe-clipping threshold, informational warnings, `audio_warning` acks, summary counts) |
+| `tests/test_tables.py` | `tables.py`/`shards.py`: round trip, caps, collisions, empty tables, R2 JSON and CSV formats; the committed gurari/baras tables verify, no tracked file over 256 KB, `raw/` tracks only README.md and SHA256SUMS |
 | `tests/fixtures/drive_pages/` | Saved public Drive listing pages (baras root and two empty folders) for the crawl parser |

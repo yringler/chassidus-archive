@@ -7,7 +7,7 @@ import os, subprocess, sys, time
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
-FILES = ["test_sync.py", "test_audio.py", "test_todo.py"]
+FILES = ["test_sync.py", "test_audio.py", "test_todo.py", "test_tables.py"]
 
 
 def main():

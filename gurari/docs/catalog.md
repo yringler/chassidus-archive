@@ -32,7 +32,7 @@ The same maamar is often taught in several collections. For example `ונחה ע
 
 ## How each field is computed
 
-The script reads only `raw/drive_tree.json` and `raw/drive_sizes.json`, so the same crawl always gives the same output, byte for byte [V: ran it twice and compared checksums].
+The script reads only the Drive crawl and the size probe (captures that are not committed; how to recapture them, and what they held on 2026-12-10, is in [../raw/README.md](../raw/README.md)), so the same crawl always gives the same output, byte for byte [V: ran it twice and compared checksums; also after the move to sharded JSONL, where the reassembled rows matched the old `files.json`/`series.json` exactly].
 
 - **Paths.** `drive_path` is rebuilt from the parent chain of names, not taken from the crawl's `path` field, so that a name containing `/` cannot split a segment. Each segment is sanitized the same way as the R2 keys. No name in this crawl needed any change [V].
 - **`drive_modified`.** Drive's folder view gives `M/D/YY` for older items and `Mon D` for items changed in the current year. `Mon D` is placed in the crawl's year, or the year before if that would be after the crawl date. A bare time (Drive's format for today) would become the crawl date; none occur. 132 files show a 2026 date [V]. This is Drive's modification time, which is usually the upload time, not the recording date.

@@ -1,0 +1,18 @@
+{
+ "dataset":"files",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":100,
+ "rows":199,
+ "bytes":232992,
+ "fields":[
+  "key","drive_id","drive_url","drive_download_url","drive_path","folder_path","filename","ext","drive_icon_type","drive_modified_raw","drive_modified","size_bytes","served_content_type","collection","language","language_label","audience","track","venue","subject",
+  "book","series","perek","part_number","part_suffix","part_ref","recorded_date","hebrew_date","title","r2_audio_key","inferred_fields","flags","notes","excluded","acked_flags","overridden_fields","override_note"
+ ],
+ "built_by":"scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-683335392-470377123672.jsonl","rows":100,"key_min":683335392,"key_max":470377123672,"bytes":117067,"sha256":"7a22f3fc92393807691319c8bd597cb1cf420d8b975ee4a936bd5cbb25f13e38"},
+  {"file":"ids-471259556827-1089936404039.jsonl","rows":99,"key_min":471259556827,"key_max":1089936404039,"bytes":115925,"sha256":"d3e42f1e1411da93472e71275809d3e855de2ecf1efa81607b39d8647522ab1e"}
+ ]
+}

@@ -8,7 +8,7 @@ Evidence:
 
 - `data/audio/source_probe_sample.json`: a full `probe()` of 25 hand-picked files (17 gurari, 8 baras). Each file was downloaded and decoded end to end.
 - `data/audio/normalize_sample.json`: `normalize()` run on the same 25 files, plus 7 hand-damaged test files.
-- `data/audio/header_survey.json`: the first 256 KB and last 128 bytes of all 679 gurari and 199 baras files, fetched with HTTP Range requests and parsed. This covers headers only: format, ID3, first MPEG frame, Xing/LAME, WAV `fmt`.
+- `data/audio/header_survey/` (sharded JSONL): the first 256 KB and last 128 bytes of all 679 gurari and 199 baras files, fetched with HTTP Range requests and parsed. This covers headers only: format, ID3, first MPEG frame, Xing/LAME, WAV `fmt`.
 
 Field definitions are in [../data/README.md](../data/README.md).
 

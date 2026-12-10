@@ -40,7 +40,7 @@ By language: 189 files are set to `en` (all inferred), 10 are left empty [V]. By
 
 ## How each field is computed
 
-The script reads only `raw/drive_tree.json` and `raw/drive_sizes.json`, so the same crawl always gives the same output, byte for byte [V: ran it twice and compared checksums].
+The script reads only the Drive crawl and the size probe (captures that are not committed; how to recapture them, and what they held on 2026-12-10, is in [../raw/README.md](../raw/README.md)), so the same crawl always gives the same output, byte for byte [V: ran it twice and compared checksums; also after the move to sharded JSONL, where the reassembled rows matched the old `files.json`/`series.json` exactly].
 
 - **Paths.** `drive_path` is rebuilt from the parent chain of names, not taken from the crawl's `path` field, so a name containing `/` cannot split a segment. Each segment is sanitized as in gurari (control characters, whitespace, `\` and `/`). No name in this crawl needed any change [V].
 - **`ext` and the stem.** The text after the last dot counts as an extension only if it is a known media or document extension (mp3, m4a, wav, amr, mp4, aac, ogg, opus, flac, wma, 3gp, pdf, …), compared case-insensitively; it is then lowercased into `ext`. Otherwise `ext` is empty, the whole filename is the stem, and the row gets the flag `no_extension`. This matters for names such as `Loving G-d, a guide for dummies. Text based class` and `To sacrifice your self: a superhuman feat? The uniqueness of Jewish self sacrifice.`, whose last dot is punctuation. gurari split on any last dot, which is safe there because every gurari name ends in `.mp3` or `.wav`.

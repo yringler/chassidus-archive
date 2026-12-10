@@ -18,7 +18,7 @@ This file tracks what still needs a person: open questions for the owner, cleanu
 
 ### Audio format (applies to every project; the default is in effect)
 - **Bitrate: 96 kbps mono MP3 (default) or 64 kbps?** Most gurari sources are 56–64 kbps at 44.1 kHz. An A/B test on 5 sources found 96k ≈5 dB cleaner than 64k on those, because each re-encode adds its own artifacts. 96k makes gurari ≈21 GB in R2; 64k would make it ≈14 GB.
-- **Clipped recordings:** 7 of 24 sampled files were already clipped in the source. That can't be repaired; they appear in the audio section of the review queue.
+- **Clipped recordings:** 7 of 24 sampled files were already clipped in the source. That can't be repaired. The review queue lists a file only when the clipping is severe (0.15% or more of its samples at full scale; `SEVERE_CLIP_FRACTION` in `drive-sync/scripts/build_todo.py`); the rest are counted in its audio summary.
 - **`Perokim 18-25.mp3` is really a 2-page PDF** (Tanya summary notes?). Should it be stored in R2 as a PDF? Right now it's skipped.
 
 ### ID3 tags on the R2 copies (to be confirmed)
@@ -136,7 +136,7 @@ Language could not be inferred from folder names. **To resolve:** Set language (
 | [גמרא/Bava Basra/Shiur 12 (2b).mp3](https://drive.google.com/file/d/1w7ArKwuxlzsc3a5dmLI7s-lczOK8DcMS/view) | `1w7ArKwuxlzsc3a5dmLI7s-lczOK8DcMS` |  |
 | [שונות/Reshimas HaMenorah.mp3](https://drive.google.com/file/d/1w4Fb1w_JiPwjj4vsmXo77F7HGfUpqhAW/view) | `1w4Fb1w_JiPwjj4vsmXo77F7HGfUpqhAW` |  |
 
-### `part_gaps` (6 seriess)
+### `part_gaps` (6 series)
 
 Shiur numbers skip; the missing ones may be absent from Drive. **To resolve:** Ack if they never existed.
 
@@ -149,7 +149,7 @@ Shiur numbers skip; the missing ones may be absent from Drive. **To resolve:** A
 | [אנגלית - אנ"ש - עיון/שער היחוד והאמונה](https://drive.google.com/drive/folders/13sv-7e5tknIVYMKwRNWpJMNum3Ca3YU5) | missing: 3,4,5,6,7 |
 | [אנגלית - אנ''ש - גירסא/ד"ה כימי צאתך תשל"ט](https://drive.google.com/drive/folders/1lQc76bfYLAd6SKSgs7EL-OPZX7PnGhkV) | missing: 2 |
 
-### `unsorted_folder` (2 seriess)
+### `unsorted_folder` (2 series)
 
 The teacher marked this folder as not yet organized. **To resolve:** Re-check after Drive is reorganized.
 
@@ -158,13 +158,14 @@ The teacher marked this folder as not yet organized. **To resolve:** Re-check af
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר](https://drive.google.com/drive/folders/12tIdDD8UdUwHB8Ar3mc3Grt-14JcU0dT) | 97 files |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים מח ואילך (לא כ"כ מסודר)](https://drive.google.com/drive/folders/1OVdIBK6t2VC15FGk7JmGfzw5LKCfMlth) | 11 files |
 
-### Audio problems (2 files)
+### Audio problems (1 file)
 
-The normalizer failed or warned (clipping, very quiet, partly undecodable, …), the file is not audio, or it failed 3 times and is quarantined (the sync stops retrying it until it changes in Drive or runs with `--retry-quarantined`). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
+Listed only when a person can act: the file failed or is quarantined (the sync stops retrying it until it changes in Drive or runs with `--retry-quarantined`), is not audio, could not be fully decoded, is noisy or very quiet, missed the loudness target, or is severely clipped (≥ 0.15% of samples at full scale). **To resolve:** listen, then exclude, replace in Drive, or ack with `audio_warning`.
 
-| File | ok | Warnings |
+| File | ok | Issues |
 |---|---|---|
-| [אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 18-25.mp3](https://drive.google.com/file/d/1yPdJvVAk53Wa-V-WG2m2oy8P_tDZKkrZ/view) | **no** | skipped: source is not decodable audio (not_audio:pdf) |
-| [אנגלית - אנ''ש - גירסא/ד"ה כי ישאלך תשל"ח/Shiur 4.mp3](https://drive.google.com/file/d/1geT600wuwjz91GpMeM652wJQ81uz3blK/view) | yes | source partially damaged: 1 decode error(s), ~0.02 s of audio lost or damaged; salvaged the rest; source is 24000 Hz; upsampled, no added bandwidth |
+| [אידיש - היכל מנחם מונסי/תניא - סיכום/Perokim 18-25.mp3](https://drive.google.com/file/d/1yPdJvVAk53Wa-V-WG2m2oy8P_tDZKkrZ/view) | **no** | skipped, not audio: source is not decodable audio (not_audio:pdf) |
+
+**Audio summary** (5 synced files, 1 listed above, 3 with no warning at all): 1 was recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source partially damaged 1.
 
 <!-- END GENERATED REVIEW QUEUE -->

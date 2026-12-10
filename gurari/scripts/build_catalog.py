@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Build the gurari catalog from the raw Drive crawl.
 
-Reads  raw/drive_tree.json  (crawl_drive.py) and raw/drive_sizes.json (probe_sizes.py).
-Writes data/catalog/files.csv|.json, series.csv|.json, folders.csv.
+Reads  raw/drive_tree.json  (crawl_drive.py) and raw/drive_sizes.json (probe_sizes.py); these captures are
+not committed, see raw/README.md for how to recapture them.
+Writes data/catalog/files/ and data/catalog/series/ (sharded JSONL + manifest.json, via
+drive-sync/scripts/tables.py), data/catalog/folders.csv, and full CSV exports of files and series in
+data/export/ (gitignored).
 
 Stdlib only. Deterministic: the output depends only on the two raw files, so re-running
-after a fresh crawl rebuilds everything. CSVs are UTF-8 with BOM; JSON is UTF-8, indent 1.
+after a fresh crawl rebuilds everything. CSVs are UTF-8 with BOM; JSONL shards are UTF-8 without BOM.
 
 The r2_audio_key column is a contract read by the sync script; see
 data/README.md and docs/catalog.md before changing how they are built.
@@ -24,6 +27,7 @@ from pathlib import Path
 # overrides.py is shared by every Drive project: <monorepo>/drive-sync/scripts/
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "drive-sync" / "scripts"))
 import overrides  # noqa: E402
+import tables  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_TREE = ROOT / "raw" / "drive_tree.json"
@@ -225,6 +229,10 @@ def classify(segs: list[str]) -> dict:
 
 # ---------------------------------------------------------------- build
 def main() -> None:
+    for raw in (RAW_TREE, RAW_SIZES):
+        if not raw.exists():
+            raise SystemExit(f"{raw}: missing. Raw captures are not committed; recapture them as raw/README.md says "
+                             f"(python3 drive-sync/scripts/crawl_drive.py --project {ROOT.name}, then probe_sizes.py)")
     tree = json.loads(RAW_TREE.read_text(encoding="utf-8"))
     sizes = json.loads(RAW_SIZES.read_text(encoding="utf-8"))
     crawl_day = datetime.strptime(tree["crawled_at"][:10], "%Y-%m-%d").date()
@@ -478,11 +486,13 @@ def main() -> None:
 
     # ---- write
     OUT.mkdir(parents=True, exist_ok=True)
-    write_csv(OUT / "files.csv", CSV_FILES_COLS, rows)
-    write_json(OUT / "files.json", rows, CSV_FILES_COLS)
-    write_csv(OUT / "series.csv", CSV_SERIES_COLS, series_rows)
-    write_json(OUT / "series.json", series_rows, CSV_SERIES_COLS)
+    built_by = "scripts/build_catalog.py"
+    tables.save(ROOT, "files", project_rows(rows, CSV_FILES_COLS), built_by)
+    tables.save(ROOT, "series", project_rows(series_rows, CSV_SERIES_COLS), built_by)
     write_csv(OUT / "folders.csv", CSV_FOLDER_COLS, folder_rows)
+    for old in ("files.json", "files.csv", "series.json", "series.csv"):   # pre-shard layout
+        (OUT / old).unlink(missing_ok=True)
+    tables.export(ROOT, ["files", "series"])
 
     # ---- summary to stdout
     print(f"files: {len(rows)}  series: {len(series_rows)}  folders: {len(folder_rows)}")
@@ -498,9 +508,8 @@ def write_csv(path: Path, cols: list[str], rows: list[dict]) -> None:
             w.writerow({c: ("" if r.get(c) is None else r.get(c)) for c in cols})
 
 
-def write_json(path: Path, rows: list[dict], cols: list[str]) -> None:
-    data = [{c: r.get(c) for c in cols} for r in rows]
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+def project_rows(rows: list[dict], cols: list[str]) -> list[dict]:
+    return [{c: r.get(c) for c in cols} for r in rows]
 
 
 if __name__ == "__main__":

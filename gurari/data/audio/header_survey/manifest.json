@@ -1,0 +1,18 @@
+{
+ "dataset":"header_survey",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":878,
+ "bytes":624717,
+ "fields":["key","project","drive_id","name","path","size","served_content_type","sniffed_format","id3v2","id3v1","first_frame","xing","lame","wav_fmt","wav_issues","mp4_brand","est_duration_s"],
+ "built_by":"scripts/audio_header_survey.py",
+ "shards":[
+  {"file":"ids-297671316-219938966632.jsonl","rows":200,"key_min":297671316,"key_max":219938966632,"bytes":142097,"sha256":"49840d07cacecf6b33ea9e87c96ea088118c15f1546a4c5d36fbeb4d0dfa1199"},
+  {"file":"ids-221130864660-480645480708.jsonl","rows":200,"key_min":221130864660,"key_max":480645480708,"bytes":141245,"sha256":"2254f5d834d47c9519b360eefaebf9c0bf494d85fe15d49cbab6c163f8e788df"},
+  {"file":"ids-481088185327-732019852270.jsonl","rows":200,"key_min":481088185327,"key_max":732019852270,"bytes":142532,"sha256":"0d4c019d2f26392f81766d95a0493542827552ebb0b0cb03b8d337d1c2e35930"},
+  {"file":"ids-732707852039-1001175681738.jsonl","rows":200,"key_min":732707852039,"key_max":1001175681738,"bytes":141954,"sha256":"37023bcd30080ad9501379abba3819dd4fe79915583b075b2c6f3832d283461f"},
+  {"file":"ids-1001281401881-1097912899992.jsonl","rows":78,"key_min":1001281401881,"key_max":1097912899992,"bytes":56889,"sha256":"82b939fafbf08ebb65ec5d91a5c3768bacc675719ed53d9472a6f10b99d5c936"}
+ ]
+}

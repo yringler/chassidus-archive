@@ -1,12 +1,54 @@
 # data/
 
-These are the processed outputs. Each JSON file holds the same rows as the CSV of the same name. The CSVs are UTF-8 with a BOM; the JSON is UTF-8 with Hebrew unescaped. Empty numeric fields are blank in the CSV and `null` in the JSON.
+These are the processed outputs. Large tables are sharded JSONL (format below); small ones are CSV (UTF-8 with a BOM) or JSON (UTF-8, Hebrew unescaped).
 
-Everything under `catalog/` is rebuilt by `scripts/build_catalog.py` from `raw/drive_tree.json` and `raw/drive_sizes.json`. Do not edit it by hand; fix the script and re-run it. Rows are sorted by path with a natural sort (`Shiur 2` before `Shiur 10`). How the derived fields are worked out is in [../docs/catalog.md](../docs/catalog.md).
+Everything under `catalog/` is rebuilt by `scripts/build_catalog.py` from the Drive crawl and size probe (not committed; how to recapture them is in [../raw/README.md](../raw/README.md)). Do not edit it by hand; fix the script and re-run it. In path order, rows are sorted with a natural sort (`Shiur 2` before `Shiur 10`). How the derived fields are worked out is in [../docs/catalog.md](../docs/catalog.md).
 
-## catalog/files.csv / .json — one row per Drive file (679 rows)
+## Format: sharded JSONL tables
+
+The large tables are stored as sharded JSONL so that no committed file is over 256 KB, in the same format as [otzer/data/](../../otzer/data/README.md) and [unified/data/](../../unified/data/README.md). `drive-sync/scripts/tables.py` writes and reads them (on top of `shards.py`, a verbatim copy of `unified/scripts/shards.py`), so every writer and reader uses one helper.
+
+```
+data/catalog/files/manifest.json              one row per Drive file (679 rows, 7 shards), key key = hash_key(drive_id)
+data/catalog/files/ids-<min>-<max>.jsonl      ...
+data/catalog/series/manifest.json             one row per folder holding files (93 rows, 1 shard), key key = hash_key(folder_drive_id)
+data/audio/files/manifest.json                one row per synced file (5 rows so far, 1 shard), key key = hash_key(drive_id)
+data/audio/header_survey/manifest.json        header facts for every gurari and baras file (878 rows, 5 shards), key key = hash_key(drive_id)
+data/audio/source_probe_sample.json           25-file probe sample (small JSON, 83 KB)
+data/audio/normalize_sample.json              25-file normalize sample (small JSON, 114 KB)
+data/catalog/folders.csv                      every Drive folder (small; committed CSV with BOM)
+data/audio/sync_log.csv                       one line per real sync run (small; appended)
+data/overrides.json                           human decisions
+data/export/                                  gitignored: full CSV exports (see below)
+```
+
+- **A table** is a folder holding `manifest.json` plus shards named `ids-<key_min>-<key_max>.jsonl`. One record per line, UTF-8 **without** BOM, LF line ends, written as `json.dumps(r, ensure_ascii=False, separators=(',',':'))`. Every record has every column, in the manifest's `fields` order; a missing value is `null`, an empty text is `""`; numbers stay numbers, `warnings` stays a list and `ok` a boolean.
+- **The key column `key`** is the first column of every record: `key = int(sha1(<id>)[:10], 16)`, a 40-bit integer from the row's string id, the `hash_key` rule of `unified/scripts/ids.py`. The id is `drive_id` for files, audio files and the header survey, and `folder_drive_id` for series (`folder_path` is empty for the root, so it cannot be hashed). The id itself stays a column and is still the stable key to join on; `key` exists because shards need an integer to sort and range by. The writer fails on a hash collision or a repeated id.
+- **Order.** Records are sorted by `key`, which scatters them. To get the old order (by path, natural sort), load with `tables.load(project_dir, "files")` (or `"series"`, `"audio_files"`), which re-sorts.
+- **Caps.** A shard is at most 256 KB and a line at most 2,000 characters; a manifest at most 40 KB. Catalog and audio file tables hold 100 rows per shard (their rows run to about 1,500 characters), series and the header survey 200. The writer checks the caps before writing anything; `python3 drive-sync/scripts/tables.py verify --project gurari` re-checks every table (sizes, hashes, row counts, key order, `key` = hash of the id).
+- **manifest.json** has no timestamps, so a rebuild from the same captures gives identical bytes. Fields: `dataset` (the folder name), `key` and `sorted_by` (`key`), `format` (`jsonl`), `shard_rows`, `rows`, `bytes`, `fields` (column order), `built_by` (the writing script), and `shards`: per shard `file`, `rows`, `key_min`, `key_max`, `bytes`, `sha256`.
+- **CSV.** Full CSV exports (UTF-8 with BOM, `warnings` joined with `; `, booleans `yes`/`no`, `null` empty) of `files`, `series` and `audio_files` are written to the gitignored `data/export/` by every build and sync, or on demand with `python3 drive-sync/scripts/tables.py export --project gurari`. They have the old columns (no `key`) and the old row order, byte for byte what used to be committed as `catalog/files.csv`, `catalog/series.csv` and `audio/files.csv`.
+- **In R2** the catalog stays one JSON file per table: `gurari/catalog/files.json` and `series.json`, the rows in path order without `key` (the same bytes the committed `files.json`/`series.json` used to have).
+
+```sh
+# One file by drive_id (key is first on the line, drive_id second)
+grep -rh '"drive_id":"1w4Fb1w_JiPwjj4vsmXo77F7HGfUpqhAW"' gurari/data/catalog/files/
+# Which shard holds a drive_id
+python3 -c "import sys; sys.path.insert(0,'drive-sync/scripts'); import tables; k=tables.hash_key('1w4Fb1w_JiPwjj4vsmXo77F7HGfUpqhAW'); import json; m=json.load(open('gurari/data/catalog/files/manifest.json')); print(next(s['file'] for s in m['shards'] if s['key_min']<=k<=s['key_max']))"
+```
+
+```python
+import sys; sys.path.insert(0, 'drive-sync/scripts')
+import tables
+files = tables.load('gurari', 'files')         # list of dicts, in path order, with `key`
+series = tables.load('gurari', 'series')
+audio = tables.load('gurari', 'audio_files', default=[])
+```
+
+## catalog/files/ — one row per Drive file (679 rows)
 | Column | Meaning |
 |---|---|
+| `key` | `hash_key(drive_id)`: the integer shard key (see Format above). Derived; join on `drive_id` |
 | `drive_id` | Google Drive file ID. Stable across renames and moves; the primary key |
 | `drive_url` | Link to the original file's page in Google Drive (`https://drive.google.com/file/d/<drive_id>/view`). The original is kept only in Drive |
 | `drive_download_url` | Direct download URL of the original bytes, no sign-in; `confirm=t` skips Drive's virus-scan page for large files |
@@ -53,9 +95,10 @@ Everything under `catalog/` is rebuilt by `scripts/build_catalog.py` from `raw/d
 | `no_part_number` | No shiur number could be parsed from the filename |
 | `no_language` | No folder on the path names a language |
 
-## catalog/series.csv / .json — one row per folder that directly holds files (93 rows)
+## catalog/series/ — one row per folder that directly holds files (93 rows)
 | Column | Meaning |
 |---|---|
+| `key` | `hash_key(folder_drive_id)`: the integer shard key |
 | `folder_path` | Folder path; joins to `files.folder_path` |
 | `folder_drive_id` | Drive ID of the folder |
 | `folder_drive_url` | Link to the folder in Google Drive |
@@ -98,12 +141,13 @@ Columns that overrides add to `files` (`series` gets the last three):
 | `overridden_fields` | Which derived fields came from overrides.json rather than the builder |
 | `override_note` | The reason recorded with the decision |
 
-## audio/files.csv / .json — sync status, one row per synced Drive file
+## audio/files/ — sync status, one row per synced Drive file
 
-Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, from the R2 manifest (`<r2_prefix>catalog/manifest.json`, the record of what is uploaded). There is one row per `drive_id` the sync has handled: uploaded, skipped as not audio, or failed. Files not yet synced have no row. `drive-sync/scripts/build_todo.py` reads `drive_id`, `ok` and `warnings` from the JSON for the review queue. In the JSON, `warnings` is a list and `ok`/`correction_pass` are booleans. In the CSV, `warnings` is joined with `; ` and booleans are `yes`/`no`. The manifest schema is in [drive-sync/docs/sync.md](../../drive-sync/docs/sync.md).
+Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, from the R2 manifest (`<r2_prefix>catalog/manifest.json`, the record of what is uploaded). There is one row per `drive_id` the sync has handled: uploaded, skipped as not audio, or failed. Files not yet synced have no row. `drive-sync/scripts/build_todo.py` reads it for the audio triage of the review queue (`ok`, `status`, `quarantined`, `warnings`, and the source duration, sample rate and channels for the clipped fraction). In the shards `warnings` is a list and `ok`/`quarantined`/`correction_pass` are booleans; in the CSV export `warnings` is joined with `; ` and booleans are `yes`/`no`. Rows written before the sync recorded them have no `attempts`, `quarantined` or `source_drive_last_modified` column yet; the next real run writes every column. The manifest schema is in [drive-sync/docs/sync.md](../../drive-sync/docs/sync.md).
 
 | Column | Meaning |
 |---|---|
+| `key` | `hash_key(drive_id)`: the integer shard key |
 | `drive_id` | Google Drive file ID; joins to `catalog/files.drive_id` |
 | `drive_path` | The file's Drive path when it was last synced |
 | `status` | `uploaded` (normalized MP3 is in R2), `skipped` (not audio; nothing uploaded) or `failed` (nothing uploaded yet; retried on the next run). A failed update of an uploaded file stays `uploaded`, with `last_error` |
@@ -137,7 +181,7 @@ Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, 
 | `elapsed_s` | Wall time of the run |
 | `args` | Command-line arguments |
 | `normalizer_version` | `normalize_audio.VERSION` during the run |
-| `catalog_files` | Rows in `catalog/files.json` |
+| `catalog_files` | Rows in `catalog/files/` |
 | `manifest_before`, `manifest_after` | Entries in the R2 manifest before and after |
 | `planned` | Planned actions, `action=count;…`: `new`, `retry`, `changed`, `reencode`, `move`, `retag`, `move_retag`, `delete_excluded`, `delete_not_audio`, `delete_pruned`, `check_excluded` (excluded but never recorded as uploaded: remove any stray object at its key), `drop`, `noop`, `skipped_unchanged`, `excluded`, `kept_deleted`, `kept_not_audio` (no longer audio by name/type; kept without `--prune`), `quarantined`, `probe_failed` (size probe failed; left alone), `reappeared` |
 | `done` | Outcomes, `outcome=count;…`: the action names, plus `skipped` (not audio), `unchanged_source` (Drive date changed but the bytes did not, so no re-encode), `deleted`, `dropped`, `excluded` (`check_excluded` found nothing to remove), `failed`, `not_started` / `not_uploaded` (the run was aborted or lost its lock before the file started or before its upload) |
@@ -157,10 +201,10 @@ Each entry of `files`:
 | Field | Meaning |
 |---|---|
 | `drive.project` | `gurari` or `baras`: which archive the file belongs to |
-| `drive.drive_id`, `drive.name`, `drive.path` | From that project's `raw/drive_tree.json` |
+| `drive.drive_id`, `drive.name`, `drive.path` | From that project's Drive crawl (its `raw/README.md`; the same values as `catalog/files`) |
 | `drive.name_extension` | Extension in the Drive name, lowercased; `null` when the name has none (a few baras files) |
 | `drive.icon_type` | MIME type of Drive's icon |
-| `drive.served_content_type`, `drive.drive_size` | From `raw/drive_sizes.json` |
+| `drive.served_content_type`, `drive.drive_size` | From the size probe (as `catalog/files.served_content_type`, `size_bytes`) |
 | `drive.drive_modified` | Drive's date text as crawled |
 | `drive.why_sampled` | Why this file is in the sample |
 | `probe_seconds` | Wall time `probe()` took, run 4 at a time |
@@ -225,13 +269,14 @@ Each entry of `files`:
 
 `synthetic_tests`: the same per-file fields (without `drive` and `tags_in`, with `file` and `size` instead) for 7 hand-made test files. They are copies of one sample MP3 with 2 KB garbled (`small_damage`), 80 KB garbled (`big_damage`), 40 KB cut out (`hole`) or cut in half (`truncated`), plus a fake HTML page, an empty file and an `#EXTM3U` playlist, all named `.mp3`.
 
-## audio/header_survey.json — header-level facts for every file (gurari 679, baras 199)
+## audio/header_survey/ — header-level facts for every file (gurari 679, baras 199)
 
-Written by `scripts/audio_header_survey.py`, which uses HTTP Range requests for the first 256 KB and the last 128 bytes of each file, so the audio itself is never downloaded. It is parsed with the same code as `probe()`. Top level: `generated_by`, `projects`, `files`.
+Written by `scripts/audio_header_survey.py`, which uses HTTP Range requests for the first 256 KB and the last 128 bytes of each file, so the audio itself is never downloaded. It is parsed with the same code as `probe()`. A sharded table (878 rows, 200 per shard; format above), one row per file of both projects; the former top-level `generated_by` is the manifest's `built_by`, and `projects` is the set of `project` values. A file whose fetch failed would have an extra `error` column (none did).
 
 | Field | Meaning |
 |---|---|
-| `project`, `drive_id`, `name`, `path`, `size`, `served_content_type` | From the project's `raw/` files |
+| `key` | `hash_key(drive_id)`: the integer shard key |
+| `project`, `drive_id`, `name`, `path`, `size`, `served_content_type` | From that project's Drive crawl and size probe (`name`/`path` as Drive shows them; `size` and `served_content_type` as `catalog/files.size_bytes`, `served_content_type`) |
 | `sniffed_format` | As in `probe` |
 | `id3v2` | List of leading ID3v2 tags: `version`, `size`, `pictures`, `encodings` (text encodings used by its frames), `frame_ids`, `issues` (text problems found) |
 | `id3v1` | True if the file ends in an ID3v1 tag |
@@ -242,3 +287,55 @@ Written by `scripts/audio_header_survey.py`, which uses HTTP Range requests for 
 | `est_duration_s` | Seconds. MP3: Xing frame count when present, else audio bytes × 8 ÷ the first frame's bitrate (exact for CBR). WAV: data bytes ÷ (rate × block size). `null` for MP4 and AMR, which need the whole file |
 | `error` | Present only if the file could not be fetched or parsed |
 
+
+## crosswalk/ — the same recordings on chassidus.com (HM) and in unified/
+
+Written by `scripts/hm_crosswalk.py` (stdlib only; `--check` rebuilds in memory and compares) from `catalog/files/`, `audio/files/`, `audio/header_survey/`, `chassidus/data/catalog/` + `hosting/media_head/`, and `unified/data/recordings|series|transcript_priority/`. Method, windows and chance rates: [../docs/hm-crosswalk.md](../docs/hm-crosswalk.md). Two sharded tables in the format above (200 rows per shard; check with `python3 drive-sync/scripts/shards.py verify gurari/data/crosswalk/hm gurari/data/crosswalk/series`) and one small JSON.
+
+```
+data/crosswalk/hm/manifest.json       one row per Drive file with a tier A or B HM match (262 rows), key key = hash_key(drive_id)
+data/crosswalk/series/manifest.json   one row per Drive folder x HM sequence group (108 rows), key key = hash_key("<folder_path>|<seq group>")
+data/crosswalk/summary.json           counts, windows, chance-rate runs, unified gains (what the doc quotes)
+```
+
+### crosswalk/hm/ — one row per matched Drive file (262 rows: A 239, B 23)
+`key` is the same `hash_key(drive_id)` as in `catalog/files/`, so the two join on `key` or on `drive_id`. Tier C (in the window, nothing else agrees) is counted in `summary.json` and `series/` but not written: shifted-duration runs produce more C than the real run.
+
+| Column | Meaning |
+|---|---|
+| `key` | `hash_key(drive_id)` |
+| `drive_id`, `drive_path` | The Drive file, as in `catalog/files/` |
+| `hm_item_id` | The matched HM item (`chassidus/data/catalog/items` `id`) |
+| `hm_title` | Its title, trimmed |
+| `hm_category_id`, `hm_category_path` | Its main category: the one under `ספרים`/`Seforim` with the deepest path, else the first that is not a calendar/parsha/topic/Trending listing; path titles joined with ` / ` |
+| `hm_author_id` | HM author: 73 (Reb Moshe Eliyohu Gourarie) for every row so far |
+| `hm_copy_item_ids` | Other HM items that are the same recording re-uploaded (same library and part number, duration within 2 s), e.g. a `Trending` copy or a second category's copy. List, maybe empty |
+| `unified_rid`, `unified_series_id`, `unified_speaker_id` | The HM item's row in `unified/data/recordings` (rid = HM item id); `null` if unified has none |
+| `drive_duration_s`, `drive_duration_source` | The Drive duration that matched, and where it came from: `decoded` (`audio/files.source_duration_s`, preferred) or `header_estimate` (`audio/header_survey.est_duration_s`) |
+| `hm_duration_s` | HM `duration_s` (whole seconds) |
+| `hm_upload_batch` | `legacy` (HM media `Last-Modified` before 2024-07-01, HM's bulk upload of 2024-06-03) or `plain` (uploaded later). Sets the window |
+| `delta_s` | `hm_duration_s − drive_duration_s`. Legacy: +2.3…+4.3; plain: −0.7…+0.7 |
+| `tier` | `A`: in a sequence of ≥ 3 Drive parts that line up with ≥ 3 HM items of one series, in order, each step at most 4 places on either side, all in the window. `B`: not in such a sequence, but the only recording in the window (after folding re-uploads) and the titles agree |
+| `method` | `seq_chain` (A), `unique_titled` (B, one candidate), `titled_among_several` (B, several candidates in the window and exactly one with title agreement) |
+| `evidence` | `; `-joined: chain length and HM sequence group, and every agreement found: `part N`, `perek N of la/shy/it/ik` (same Tanya book and chapters), `ref 3-4` (seif range), `words …` (shared Hebrew heading words), `transliterated heading`, `latin …` (shared Latin file-name words), `year 57xx`; and disagreements `part N!=M`, `year differs` |
+
+### crosswalk/series/ — Drive folder ↔ HM series coverage (108 rows)
+One row per (Drive folder, HM sequence group) pair with at least one A/B match; one row per Drive folder with none (`hm_*` null); one row per HM sequence group that no folder matched (`folder_path` null). An HM sequence group is the unified series of the item if it has one, else its main category; `English Library / Trending` is split by title (Tanya Shiur, Basi L'gani, Hadran, …).
+
+| Column | Meaning |
+|---|---|
+| `key` | `hash_key("<folder_path>|<sequence group>")` (`None` for a missing side) |
+| `folder_path`, `collection`, `language` | The Drive folder, as in `catalog/series/` |
+| `drive_audio_files` | Audio files in the folder with a duration |
+| `hm_group_id`, `hm_group_kind` | The unified series id (`unified_series`) or HM category id (`hm_category`) |
+| `hm_group_label` | The series label or category path; a Trending group adds ` [<first title>]` |
+| `hm_lang` | HM library of the group: `yi` or `en` |
+| `unified_series_id` | Set when the group is a unified series |
+| `hm_group_items` | Items of the HM pool in the group |
+| `hm_group_items_matched` | Of those, matched by this folder (copies included); for an HM-only row, matched by any folder |
+| `tier_a`, `tier_b`, `tier_c` | Drive files of the folder whose best match falls in this group, per tier |
+| `median_delta_s` | Median `delta_s` of the A/B matches |
+| `status` | `matched`, `drive_only` (no HM copy found), `hm_only` (no Drive copy found), `hm_copies_only` (every item is a re-upload of an item matched elsewhere) |
+
+### crosswalk/summary.json
+`windows_s`, `legacy_before`, `min_chain`, `max_gap`; input counts (`drive_audio_files_with_duration`, `drive_duration_sources`, `hm_pool_items`, `hm_pool_by_author`, `hm_pool_by_lang_batch`); `tiers` (real run, C included) and `rows_written`; `chance_by_shift` (tier counts with every Drive duration shifted by ±45, ±60, ±90 s), `chance_mean`, `chance_rate` (= chance mean ÷ real count), `chance_extended` (22 shifts, ±30…±180 s); `delta_s_tier_a` per batch; `by_collection` (files per tier, `-` = no candidate); `hm_items_matched_incl_copies`, `hm_items_unmatched`, `hm_unmatched_by_group`; `unified` (speaker-73 recordings with no work / no section and how many the crosswalk covers; `transcript_priority` rows covered, by reason).

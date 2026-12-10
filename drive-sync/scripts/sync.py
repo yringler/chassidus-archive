@@ -44,6 +44,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import normalize_audio as na  # noqa: E402
 import project  # noqa: E402
+import tables  # noqa: E402
 
 DOWNLOAD_URL = "https://drive.usercontent.google.com/download?id={}&export=download&confirm=t"
 DOWNLOAD_TRIES = 5            # first try + 4 retries
@@ -899,20 +900,19 @@ class Sync:
             })
             if e.get("last_error") and e["status"] == "uploaded":
                 rows[-1]["warnings"] = rows[-1]["warnings"] + [f"update failed: {e['last_error']}"]
+        # data/audio/files/: sharded JSONL keyed by hash_key(drive_id); full CSV in data/export/ (gitignored)
+        tables.save(self.pdir, "audio_files", [{c: r[c] for c in FILES_COLS} for r in rows],
+                    "drive-sync/scripts/sync.py")
         d = self.pdir / "data" / "audio"
-        d.mkdir(parents=True, exist_ok=True)
-        (d / "files.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        with (d / "files.csv").open("w", encoding="utf-8-sig", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=FILES_COLS, lineterminator="\n")
-            w.writeheader()
-            for r in rows:
-                w.writerow({k: ("; ".join(v) if isinstance(v, list) else ("" if v is None else
-                            ("yes" if v is True else "no" if v is False else v))) for k, v in r.items()})
+        for old in ("files.json", "files.csv"):   # pre-shard layout
+            (d / old).unlink(missing_ok=True)
+        tables.export(self.pdir, ["audio_files"])
 
     def upload_catalog(self) -> None:
-        for name in ("files.json", "series.json"):
-            data = (self.pdir / "data" / "catalog" / name).read_bytes()
-            self.r2.put_bytes(self.prefix + "catalog/" + name, data, "application/json; charset=utf-8",
+        # R2 keeps one JSON file per table (rows in path order, no `key` column): what consumers read
+        for name in ("files", "series"):
+            data = tables.as_json(tables.load(self.pdir, name, default=[]))
+            self.r2.put_bytes(self.prefix + "catalog/" + name + ".json", data, "application/json; charset=utf-8",
                               CATALOG_CACHE_CONTROL)
 
     def append_log(self, row: dict) -> None:
@@ -974,7 +974,11 @@ def run_step(args: list[str]) -> None:
 
 
 def crawl_ctx(pdir: Path) -> Ctx:
-    tree = json.loads((pdir / "raw" / "drive_tree.json").read_text(encoding="utf-8"))
+    tree_p = pdir / "raw" / "drive_tree.json"
+    if not tree_p.exists():
+        raise SystemExit(f"{tree_p}: missing. Raw captures are not committed; run without --no-crawl "
+                         "(or see raw/README.md) to recapture")
+    tree = json.loads(tree_p.read_text(encoding="utf-8"))
     sizes_p = pdir / "raw" / "drive_sizes.json"
     sizes = json.loads(sizes_p.read_text(encoding="utf-8")) if sizes_p.exists() else {}
     folders_csv = pdir / "data" / "catalog" / "folders.csv"
@@ -1042,7 +1046,9 @@ def main(argv=None) -> int:
             run_step([str(HERE / "probe_sizes.py")] + proj)
         run_step([str(pdir / "scripts" / "build_catalog.py")])
         run_step([str(HERE / "build_todo.py")] + proj)
-    rows = json.loads((pdir / "data" / "catalog" / "files.json").read_text(encoding="utf-8"))
+    rows = tables.load(pdir, "files")
+    if rows is None:
+        raise SystemExit(f"{pdir}/data/catalog/files/: no catalog (run without --no-build to build it)")
     bad = [r["r2_audio_key"] for r in rows if r.get("r2_audio_key")
            and not r["r2_audio_key"].startswith(cfg["r2_prefix"] + "audio/")]
     if bad:
@@ -1117,7 +1123,11 @@ def main(argv=None) -> int:
         if s.lock_lost.is_set():
             raise LockLost()
         s.save_manifest(force=True)
-        s.write_local()
+        try:
+            s.write_local()
+        except ValueError as e:   # a shard cap (row over 2,000 chars, shard over 256 KB): R2 is fine, report it
+            log(f"ERROR: data/audio/files/ not rewritten: {e}")
+            rc = 1
         run_step([str(HERE / "build_todo.py")] + proj)   # audio warnings feed the review queue
         s.upload_catalog()
     except LockLost:
@@ -1161,7 +1171,7 @@ def main(argv=None) -> int:
         log(f"FAILED {did} {path}: {err}")
     if probe_failed:
         log(f"WARNING: {len(probe_failed)} size probe(s) failed; those files were not checked this run")
-    return 1 if s.failures or probe_failed else 0
+    return 1 if s.failures or probe_failed or rc else 0
 
 
 def verify_uploaded(s: Sync, man: dict) -> None:

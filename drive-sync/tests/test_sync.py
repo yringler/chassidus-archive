@@ -8,7 +8,8 @@ Never touches R2 or the network: a FakeS3 (with conditional-PUT semantics) stand
 are removed from the environment, boto3.client and outbound sockets are made to raise, and Drive listing pages come
 from tests/fixtures/drive_pages/. Everything the tests write (a scratch copy of the baras project, tmp dirs, encoded
 audio) goes into a temporary directory. The baras copy is read from the live baras/ folder (raw/, data/, scripts/,
-sync.json); the originals are only read.
+sync.json); the originals are only read. baras/raw/ is not committed: on a fresh clone, recapture it first
+(baras/raw/README.md).
 """
 import copy, csv, hashlib, io, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
 from pathlib import Path
@@ -47,7 +48,7 @@ socket.socket.connect_ex = _no_net
 socket.create_connection = _no_net
 
 sys.path.insert(0, str(SCRIPTS))
-import sync, normalize_audio as na, crawl_drive  # noqa: E402
+import sync, normalize_audio as na, crawl_drive, tables  # noqa: E402
 
 FX = None  # set in main(): the temporary working directory
 FAILS = 0
@@ -170,7 +171,7 @@ def test_probe_failure_catalog():
     sizes[noext2] = {"size": None, "content_type": None, "status": "error: timed out"}   # legacy format, no 'ok'
     sizes_p.write_text(json.dumps(sizes))
     subprocess.run([sys.executable, str(mono / "baras/scripts/build_catalog.py")], check=True, capture_output=True)
-    rows = {r["drive_id"]: r for r in json.loads((mono / "baras/data/catalog/files.json").read_text())}
+    rows = {r["drive_id"]: r for r in tables.load(mono / "baras", "files")}
     for d in (noext, noext2):
         check(rows[d]["r2_audio_key"].startswith("baras/audio/") and "probe_failed" in rows[d]["flags"],
               f"#1 probe failure keeps the R2 key of extensionless {d[:8]} (flag probe_failed)")
@@ -178,7 +179,7 @@ def test_probe_failure_catalog():
     sizes[noext] = {"size": 1234, "content_type": "text/html; charset=utf-8", "status": 200}
     sizes_p.write_text(json.dumps(sizes))
     subprocess.run([sys.executable, str(mono / "baras/scripts/build_catalog.py")], check=True, capture_output=True)
-    rows = {r["drive_id"]: r for r in json.loads((mono / "baras/data/catalog/files.json").read_text())}
+    rows = {r["drive_id"]: r for r in tables.load(mono / "baras", "files")}
     check(bool(rows[noext]["r2_audio_key"]), "#1 text/html probe answer keeps the R2 key")
     # plan: an uploaded file whose probe failed is left alone
     man = {"files": {noext2: uploaded(noext2, rows[noext2]["r2_audio_key"])}}
@@ -488,7 +489,7 @@ def test_main_end_to_end():
     fake = FakeS3()
     orig_r2, orig_dl = sync.R2, sync.download
     src = FX / "audio" / "src.mp3"
-    rows = json.loads((mono / "baras/data/catalog/files.json").read_text())
+    rows = tables.load(mono / "baras", "files")
     did = "1Q_PSOpioAbongQ4dbZA2ExSNhKWmhjRP"
     sync.R2 = lambda b, p, read_only: orig_r2(b, p, read_only, client=fake)
 
@@ -503,6 +504,20 @@ def test_main_end_to_end():
         check(rc == 0 and key in fake.objs and man["files"][did]["status"] == "uploaded"
               and man["files"][did].get("drive_parent_id") and "baras/catalog/sync.lock" not in fake.objs,
               f"e2e: upload recorded with parent id, lock released (rc={rc})")
+        # local audio table: sharded JSONL keyed by hash_key(drive_id), no single JSON/CSV in data/audio/
+        adir = mono / "baras/data/audio/files"
+        arows = tables.load(mono / "baras", "audio_files") or []
+        check(not tables.shards.verify(str(adir)) and [r["drive_id"] for r in arows] == [did]
+              and arows[0]["key"] == tables.hash_key(did) and arows[0]["status"] == "uploaded"
+              and not (mono / "baras/data/audio/files.json").exists()
+              and (mono / "baras/data/export/audio_files.csv").exists(),
+              "e2e: data/audio/files/ written as verified shards (key = hash_key(drive_id)) + CSV export")
+        # R2 catalog copies stay single JSON files, rows in path order, without the shard key
+        body = fake.objs.get("baras/catalog/files.json", {}).get("body", b"")
+        cat = json.loads(body or b"null")
+        check(body == tables.as_json(rows) and isinstance(cat, list) and len(cat) == len(rows)
+              and "key" not in cat[0] and "series.json" in " ".join(fake.objs),
+              "e2e: R2 catalog/files.json + series.json are single JSON lists without `key`")
         n = len(fake.puts)
         rc = sync.main(["--project", str(mono / "baras"), "--no-build", "--only", did, "--tmp-dir", str(FX / "tmp")])
         audio_puts = [k for k, _ in fake.puts[n:] if "/audio/" in k]

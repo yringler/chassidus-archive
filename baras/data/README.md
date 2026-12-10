@@ -1,14 +1,53 @@
 # data/
 
-These are the processed outputs. Each JSON file holds the same rows as the CSV of the same name. The CSVs are UTF-8 with a BOM; the JSON is UTF-8 with Hebrew unescaped. Empty numeric fields are blank in the CSV and `null` in the JSON.
+These are the processed outputs. Large tables are sharded JSONL (format below); small ones are CSV (UTF-8 with a BOM) or JSON (UTF-8, Hebrew unescaped).
 
-Everything under `catalog/` is rebuilt by `scripts/build_catalog.py` from `raw/drive_tree.json` and `raw/drive_sizes.json`. Do not edit it by hand; fix the script and re-run it. Rows are sorted by path with a natural sort (`Perek 9` before `Perek 10`). How the derived fields are worked out is in [../docs/catalog.md](../docs/catalog.md).
+Everything under `catalog/` is rebuilt by `scripts/build_catalog.py` from the Drive crawl and size probe (not committed; how to recapture them is in [../raw/README.md](../raw/README.md)). Do not edit it by hand; fix the script and re-run it. In path order, rows are sorted with a natural sort (`Perek 9` before `Perek 10`). How the derived fields are worked out is in [../docs/catalog.md](../docs/catalog.md).
 
 The columns are the same as in `gurari/data/catalog/`, with the same names and meanings, so the two catalogs can be stacked and queried together. This catalog adds three file columns (`perek`, `part_suffix`, `hebrew_date`) and one series column (`perek`). `language_label`, `track` and `venue` are kept for compatibility and are always empty here.
 
-## catalog/files.csv / .json — one row per Drive file (199 rows)
+## Format: sharded JSONL tables
+
+The large tables are stored as sharded JSONL so that no committed file is over 256 KB, in the same format as [otzer/data/](../../otzer/data/README.md) and [unified/data/](../../unified/data/README.md). `drive-sync/scripts/tables.py` writes and reads them (on top of `shards.py`, a verbatim copy of `unified/scripts/shards.py`), so every writer and reader uses one helper.
+
+```
+data/catalog/files/manifest.json              one row per Drive file (199 rows, 2 shards), key key = hash_key(drive_id)
+data/catalog/files/ids-<min>-<max>.jsonl      ...
+data/catalog/series/manifest.json             one row per folder holding files (18 rows, 1 shard), key key = hash_key(folder_drive_id)
+data/audio/files/manifest.json                one row per synced file (199 rows, 2 shards), key key = hash_key(drive_id)
+data/catalog/folders.csv                      every Drive folder (small; committed CSV with BOM)
+data/audio/sync_log.csv                       one line per real sync run (small; appended)
+data/overrides.json                           human decisions
+data/export/                                  gitignored: full CSV exports (see below)
+```
+
+- **A table** is a folder holding `manifest.json` plus shards named `ids-<key_min>-<key_max>.jsonl`. One record per line, UTF-8 **without** BOM, LF line ends, written as `json.dumps(r, ensure_ascii=False, separators=(',',':'))`. Every record has every column, in the manifest's `fields` order; a missing value is `null`, an empty text is `""`; numbers stay numbers, `warnings` stays a list and `ok` a boolean.
+- **The key column `key`** is the first column of every record: `key = int(sha1(<id>)[:10], 16)`, a 40-bit integer from the row's string id, the `hash_key` rule of `unified/scripts/ids.py`. The id is `drive_id` for files, audio files and the header survey, and `folder_drive_id` for series (`folder_path` is empty for the root, so it cannot be hashed). The id itself stays a column and is still the stable key to join on; `key` exists because shards need an integer to sort and range by. The writer fails on a hash collision or a repeated id.
+- **Order.** Records are sorted by `key`, which scatters them. To get the old order (by path, natural sort), load with `tables.load(project_dir, "files")` (or `"series"`, `"audio_files"`), which re-sorts.
+- **Caps.** A shard is at most 256 KB and a line at most 2,000 characters; a manifest at most 40 KB. Catalog and audio file tables hold 100 rows per shard (their rows run to about 1,500 characters), series and the header survey 200. The writer checks the caps before writing anything; `python3 drive-sync/scripts/tables.py verify --project baras` re-checks every table (sizes, hashes, row counts, key order, `key` = hash of the id).
+- **manifest.json** has no timestamps, so a rebuild from the same captures gives identical bytes. Fields: `dataset` (the folder name), `key` and `sorted_by` (`key`), `format` (`jsonl`), `shard_rows`, `rows`, `bytes`, `fields` (column order), `built_by` (the writing script), and `shards`: per shard `file`, `rows`, `key_min`, `key_max`, `bytes`, `sha256`.
+- **CSV.** Full CSV exports (UTF-8 with BOM, `warnings` joined with `; `, booleans `yes`/`no`, `null` empty) of `files`, `series` and `audio_files` are written to the gitignored `data/export/` by every build and sync, or on demand with `python3 drive-sync/scripts/tables.py export --project baras`. They have the old columns (no `key`) and the old row order, byte for byte what used to be committed as `catalog/files.csv`, `catalog/series.csv` and `audio/files.csv`.
+- **In R2** the catalog stays one JSON file per table: `baras/catalog/files.json` and `series.json`, the rows in path order without `key` (the same bytes the committed `files.json`/`series.json` used to have).
+
+```sh
+# One file by drive_id (key is first on the line, drive_id second)
+grep -rh '"drive_id":"1Q_PSOpioAbongQ4dbZA2ExSNhKWmhjRP"' baras/data/catalog/files/
+# Which shard holds a drive_id
+python3 -c "import sys; sys.path.insert(0,'drive-sync/scripts'); import tables; k=tables.hash_key('1Q_PSOpioAbongQ4dbZA2ExSNhKWmhjRP'); import json; m=json.load(open('baras/data/catalog/files/manifest.json')); print(next(s['file'] for s in m['shards'] if s['key_min']<=k<=s['key_max']))"
+```
+
+```python
+import sys; sys.path.insert(0, 'drive-sync/scripts')
+import tables
+files = tables.load('baras', 'files')         # list of dicts, in path order, with `key`
+series = tables.load('baras', 'series')
+audio = tables.load('baras', 'audio_files', default=[])
+```
+
+## catalog/files/ — one row per Drive file (199 rows)
 | Column | Meaning |
 |---|---|
+| `key` | `hash_key(drive_id)`: the integer shard key (see Format above). Derived; join on `drive_id` |
 | `drive_id` | Google Drive file ID. Stable across renames and moves; the primary key |
 | `drive_url` | Link to the original file's page in Google Drive (`https://drive.google.com/file/d/<drive_id>/view`). The original is kept only in Drive |
 | `drive_download_url` | Direct download URL of the original bytes, no sign-in; `confirm=t` skips Drive's virus-scan page for large files |
@@ -61,9 +100,10 @@ The columns are the same as in `gurari/data/catalog/`, with the same names and m
 | `no_part_number` | No class number could be parsed from the filename |
 | `no_language` | No language could be set |
 
-## catalog/series.csv / .json — one row per folder that directly holds files (18 rows)
+## catalog/series/ — one row per folder that directly holds files (18 rows)
 | Column | Meaning |
 |---|---|
+| `key` | `hash_key(folder_drive_id)`: the integer shard key |
 | `folder_path` | Folder path; joins to `files.folder_path`. Empty for the root's two loose files |
 | `folder_drive_id` | Drive ID of the folder |
 | `folder_drive_url` | Link to the folder in Google Drive |
@@ -91,12 +131,13 @@ The columns are the same as in `gurari/data/catalog/`, with the same names and m
 | `file_count_recursive` | Files anywhere under the folder |
 | `bytes_recursive` | Sum of their sizes |
 
-## audio/files.csv / .json — sync status, one row per synced Drive file
+## audio/files/ — sync status, one row per synced Drive file
 
-Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, from the R2 manifest (`<r2_prefix>catalog/manifest.json`, the record of what is uploaded). There is one row per `drive_id` the sync has handled: uploaded, skipped as not audio, or failed. Files not yet synced have no row. `drive-sync/scripts/build_todo.py` reads `drive_id`, `ok` and `warnings` from the JSON for the review queue. In the JSON, `warnings` is a list and `ok`/`correction_pass` are booleans. In the CSV, `warnings` is joined with `; ` and booleans are `yes`/`no`. The manifest schema is in [drive-sync/docs/sync.md](../../drive-sync/docs/sync.md).
+Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, from the R2 manifest (`<r2_prefix>catalog/manifest.json`, the record of what is uploaded). There is one row per `drive_id` the sync has handled: uploaded, skipped as not audio, or failed. Files not yet synced have no row. `drive-sync/scripts/build_todo.py` reads it for the audio triage of the review queue (`ok`, `status`, `quarantined`, `warnings`, and the source duration, sample rate and channels for the clipped fraction). In the shards `warnings` is a list and `ok`/`quarantined`/`correction_pass` are booleans; in the CSV export `warnings` is joined with `; ` and booleans are `yes`/`no`. Rows written before the sync recorded them have no `attempts`, `quarantined` or `source_drive_last_modified` column yet; the next real run writes every column. The manifest schema is in [drive-sync/docs/sync.md](../../drive-sync/docs/sync.md).
 
 | Column | Meaning |
 |---|---|
+| `key` | `hash_key(drive_id)`: the integer shard key |
 | `drive_id` | Google Drive file ID; joins to `catalog/files.drive_id` |
 | `drive_path` | The file's Drive path when it was last synced |
 | `status` | `uploaded` (normalized MP3 is in R2), `skipped` (not audio; nothing uploaded) or `failed` (nothing uploaded yet; retried on the next run). A failed update of an uploaded file stays `uploaded`, with `last_error` |
@@ -130,7 +171,7 @@ Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, 
 | `elapsed_s` | Wall time of the run |
 | `args` | Command-line arguments |
 | `normalizer_version` | `normalize_audio.VERSION` during the run |
-| `catalog_files` | Rows in `catalog/files.json` |
+| `catalog_files` | Rows in `catalog/files/` |
 | `manifest_before`, `manifest_after` | Entries in the R2 manifest before and after |
 | `planned` | Planned actions, `action=count;…`: `new`, `retry`, `changed`, `reencode`, `move`, `retag`, `move_retag`, `delete_excluded`, `delete_not_audio`, `delete_pruned`, `check_excluded` (excluded but never recorded as uploaded: remove any stray object at its key), `drop`, `noop`, `skipped_unchanged`, `excluded`, `kept_deleted`, `kept_not_audio` (no longer audio by name/type; kept without `--prune`), `quarantined`, `probe_failed` (size probe failed; left alone), `reappeared` |
 | `done` | Outcomes, `outcome=count;…`: the action names, plus `skipped` (not audio), `unchanged_source` (Drive date changed but the bytes did not, so no re-encode), `deleted`, `dropped`, `excluded` (`check_excluded` found nothing to remove), `failed`, `not_started` / `not_uploaded` (the run was aborted or lost its lock before the file started or before its upload) |

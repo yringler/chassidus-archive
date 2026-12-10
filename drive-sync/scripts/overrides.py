@@ -27,7 +27,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-PROTECTED = {"drive_id", "drive_url", "drive_download_url", "drive_path", "folder_path", "filename", "ext",
+# key / drive_id / folder_drive_id are the tables' identity (key = hash_key of the id; drive-sync/scripts/tables.py)
+PROTECTED = {"key", "folder_drive_id", "drive_id", "drive_url", "drive_download_url", "drive_path", "folder_path",
+             "filename", "ext",
              "drive_icon_type", "drive_modified_raw", "drive_modified", "size_bytes", "served_content_type",
              "r2_audio_key", "flags", "acked_flags", "excluded", "overridden_fields", "override_note"}
 EXTRA_FILE_COLS = ["excluded", "acked_flags", "overridden_fields", "override_note"]

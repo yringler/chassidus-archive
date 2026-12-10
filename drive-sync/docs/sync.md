@@ -27,8 +27,8 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2  # one chunk o
 | `--retry-quarantined` | Retry files that failed 3 runs in a row on the same source (see Quarantine) |
 | `--reconcile` | List `<r2_prefix>audio/` and report every object the manifest does not explain, plus manifest entries whose object is missing. Does no other work and skips the catalog rebuild. Read-only unless `--prune` is also given |
 | `--verify` | HEAD every uploaded object first; any that is missing or is not what the manifest says gets re-encoded |
-| `--no-crawl` | Reuse `raw/` (skip the crawl and size probe), but still rebuild the catalog. Use it after editing `overrides.json` |
-| `--no-build` | Use `data/catalog/` exactly as it is. For tests |
+| `--no-crawl` | Reuse the captures in `raw/` (skip the crawl and size probe), but still rebuild the catalog. Use it after editing `overrides.json`. Captures are not committed, so a fresh clone has none: run without it once (or recapture by hand, see the project's `raw/README.md`) |
+| `--no-build` | Use `data/catalog/` exactly as it is (the committed shards). For tests |
 | `--tmp-dir DIR` | Where per-file temp folders go (default: the system temp dir). Needs about 2× the largest source file per job |
 | `--show N` | Planned jobs listed per action (default 25) |
 
@@ -38,7 +38,7 @@ Ctrl-C or SIGTERM once behaves like `--max-hours`: running files finish and the 
 
 ## What one run does
 
-1. **Catalog.** `crawl_drive.py` (which validates every folder page: it must be a real listing, every entry on it must parse, and an empty folder must show Drive's empty-folder marker; a page that fails is retried 4 times, then the whole crawl fails and the run stops) → `probe_sizes.py` → the project's `scripts/build_catalog.py`, which applies `data/overrides.json` → `build_todo.py`. These write the project's `raw/`, `data/catalog/` and `TODO.md`.
+1. **Catalog.** `crawl_drive.py` (which validates every folder page: it must be a real listing, every entry on it must parse, and an empty folder must show Drive's empty-folder marker; a page that fails is retried 4 times, then the whole crawl fails and the run stops) → `probe_sizes.py` → the project's `scripts/build_catalog.py`, which applies `data/overrides.json` → `build_todo.py`. These write the project's `raw/` captures (gitignored; recapture rules in its `raw/README.md`), `data/catalog/` (sharded JSONL tables `files/` and `series/`, plus `folders.csv`; full CSVs in the gitignored `data/export/`) and `TODO.md`.
 2. **Manifest.** Reads `<r2_prefix>catalog/manifest.json` from R2. This is the source of truth for what is uploaded. It does not matter which machine ran the last sync. A manifest that exists but cannot be parsed stops the run; it is never overwritten.
 3. **Plan.** Every catalog row is compared with its manifest entry by `drive_id`. Keys are built from Drive paths and change when a file is renamed or moved; the ID does not. The rules are below.
 4. **Work.** Jobs that touch only R2 (deletes, copies, retags) run first, then downloads and encodes, `--jobs` at a time. For each file the sync:
@@ -47,7 +47,7 @@ Ctrl-C or SIGTERM once behaves like `--max-hours`: running files finish and the 
    - hashes it (SHA-256) and calls `normalize_audio.normalize()` with tags from the catalog. The module treats the file as untrusted: it sniffs the format from the bytes, gives ffmpeg an explicit demuxer and allows only local files;
    - uploads the MP3 with a single PUT: `Content-Type: audio/mpeg`, `Cache-Control: public, max-age=2592000`, Content-MD5, and metadata `x-amz-meta-drive-id`, `-source-sha256`, `-normalizer-version`. A HEAD then checks the size and ETag (= MD5);
    - deletes the temp folder.
-5. **Save.** The manifest is rewritten in R2 after every 10 finished files, every 5 minutes, and at the end. One PUT replaces the object atomically. Then the sync writes `data/audio/files.csv|json` and appends to `data/audio/sync_log.csv` (both defined in the project's `data/README.md`), reruns `build_todo.py` so audio warnings reach TODO.md, and uploads the catalog's `files.json` and `series.json` to `<r2_prefix>catalog/`.
+5. **Save.** The manifest is rewritten in R2 after every 10 finished files, every 5 minutes, and at the end. One PUT replaces the object atomically. Then the sync writes `data/audio/files/` (sharded JSONL keyed by `hash_key(drive_id)`, plus a CSV export in the gitignored `data/export/audio_files.csv`) and appends to `data/audio/sync_log.csv` (both defined in the project's `data/README.md`), reruns `build_todo.py` so actionable audio results reach TODO.md, and uploads the catalog to `<r2_prefix>catalog/` as two single JSON files, `files.json` and `series.json` (rebuilt from the shards: rows in path order, without the shard `key`). If a row breaks a shard cap (a line over 2,000 characters), the R2 side is unaffected: the run logs the error, leaves the local table as it was and exits 1.
 6. **Summary.** Prints counts per action, bytes moved, audio hours encoded and every failure.
 
 A run lock (`<r2_prefix>catalog/sync.lock`) stops two people from syncing the same project at once. Every write to it is conditional: it is created with `If-None-Match: *`; a lock that has not been refreshed for 20 minutes belongs to a dead run and is taken over with `If-Match` on the ETag that was read, so of two runs racing for a stale lock only one wins; the heartbeat (every 5 minutes) and the release also use `If-Match`. If a heartbeat gets 412 or 404, another run owns the lock: this run stops starting files, uploads nothing more, does **not** save the manifest (the other run's copy wins), and exits with status 3.
@@ -79,7 +79,7 @@ Manifest saves are serialized: one save at a time takes a snapshot and PUTs it, 
 | Nothing changed | `noop` | — |
 
 **Prune rules.** `--prune` deletes the object of a file gone from Drive only if all of these hold:
-- the crawl was validated as complete (`raw/drive_tree.json` has `"complete": true`, which only the current `crawl_drive.py` writes);
+- the crawl was validated as complete (the crawl capture has `"complete": true`, which only the current `crawl_drive.py` writes; the gurari and baras captures of 2026-12-10 predate it, see their `raw/README.md`);
 - the file was already missing on an earlier crawl at least 24 hours before this one (`missing_since` is set from the crawl time the first time a file is missed, so one bad crawl can never delete anything);
 - its parent folder is in this crawl (by `drive_parent_id`, or by the folder path for entries written before that field existed). If the whole folder vanished, a person should look first;
 - the crawl did not shrink below half the manifest (otherwise `--prune` refuses to run at all).
@@ -131,7 +131,7 @@ Manifest saves are serialized: one save at a time takes a snapshot and PUTs it, 
 }
 ```
 
-Other objects under `<r2_prefix>catalog/`: `files.json` and `series.json` (the project's catalog, with `drive_url` links to the originals; join to the manifest on `drive_id` to see what is actually uploaded) and, while a sync runs, `sync.lock`.
+Other objects under `<r2_prefix>catalog/`: `files.json` and `series.json` (the project's catalog as one JSON list each, rows in path order, with `drive_url` links to the originals; join to the manifest on `drive_id` to see what is actually uploaded) and, while a sync runs, `sync.lock`. In the repo the same tables are sharded JSONL (`data/catalog/files/`, `series/`) because of the 256 KB cap on committed files; the R2 copies carry the same rows and columns except the derived shard `key`.
 
 ## Tags written
 
@@ -147,10 +147,10 @@ Other objects under `<r2_prefix>catalog/`: `files.json` and `series.json` (the p
 
 ## Adding a new Drive project in 5 steps
 
-1. Make the folder: `mkdir -p <name>/{scripts,data,docs,raw}` and add `<name>/data/overrides.json` containing `{"folders": {}, "files": {}}`.
+1. Make the folder: `mkdir -p <name>/{scripts,data,docs,raw}` and add `<name>/data/overrides.json` containing `{"folders": {}, "files": {}}`. Captures in `raw/` are gitignored: write `<name>/raw/README.md` (recapture rules: URLs, params, scripts, rate, expected counts, quirks; copy baras's) and, after the first crawl, `raw/SHA256SUMS`.
 2. Write `<name>/sync.json`: `{"name": "<name>", "drive_root_id": "<folder id from the Drive URL>", "r2_bucket": "chassidus", "r2_prefix": "<name>/", "artist": "...", "album_format": ["{series_clean}", "{collection}"]}`. The prefix must be new and must not be used by anything else in the bucket.
 3. Crawl: `python3 drive-sync/scripts/crawl_drive.py --project <name>` and `python3 drive-sync/scripts/probe_sizes.py --project <name>`.
-4. Copy `baras/scripts/build_catalog.py` to `<name>/scripts/` (its extension handling is the more defensive of the two), set `R2_AUDIO_PREFIX = "<name>/audio/"`, and adapt the taxonomy (`classify`, the filename parsing) to the new folder layout. Keep the output columns, so all catalogs can be queried together; `drive_id`, `drive_url`, `drive_path`, `folder_path`, `size_bytes`, `drive_modified`, `title`, `series`, `part_number`, `recorded_date`, `language`, `r2_audio_key` and `excluded` are what the sync reads. Run it, read the flags, and write `docs/catalog.md` and `data/README.md` (copy the `audio/` sections from an existing project).
+4. Copy `baras/scripts/build_catalog.py` to `<name>/scripts/` (its extension handling is the more defensive of the two), set `R2_AUDIO_PREFIX = "<name>/audio/"`, and adapt the taxonomy (`classify`, the filename parsing) to the new folder layout. It writes `data/catalog/files/` and `series/` through `drive-sync/scripts/tables.py` (sharded JSONL keyed by `hash_key(drive_id)` / `hash_key(folder_drive_id)`). Keep the output columns, so all catalogs can be queried together; `drive_id`, `drive_url`, `drive_path`, `folder_path`, `size_bytes`, `drive_modified`, `title`, `series`, `part_number`, `recorded_date`, `language`, `r2_audio_key` and `excluded` are what the sync reads. Run it, read the flags, and write `docs/catalog.md` and `data/README.md` (copy the `audio/` sections from an existing project).
 5. `sync.py --project <name> --dry-run`, then a pilot with `--only` on a few odd files, then the full run (in `--max-hours` chunks if needed). Add the project to the root `README.md`.
 
 ## How long it takes
@@ -169,6 +169,7 @@ A run with nothing to do takes about 25 s for baras and 1.5 minutes for gurari, 
 - **Drive download problems** (HTML instead of the file, wrong size, network): 5 tries with backoff. Then the file is `failed` and retried next run.
 - **Not audio:** `skipped`, with its reason in TODO.md's audio section.
 - **Damaged audio:** if normalize can salvage it, it is uploaded with `ok: false` and warnings, and listed in TODO.md for a person to listen to.
+- **Audio warnings in TODO.md:** a file gets a row only for something a person can act on: failed, quarantined, skipped (not audio), `ok: false`, noisy, very quiet, loudness off target, a failed update, or severe clipping (at least 0.15% of the source's samples at full scale: full-scale samples ÷ (duration × sample rate × channels counted), `SEVERE_CLIP_FRACTION` in `build_todo.py`, chosen so that only the clear outliers of baras, 14 of 158 clipped files, are listed). Everything else (milder clipping, a source true peak over 0 dBTP, upsampling, minor decode errors) is one summary paragraph of counts. Ack a listed file with `audio_warning` in `ack_flags`.
 - **Killed mid-run:** the manifest is never more than 10 files or 5 minutes behind. Objects uploaded after the last save are simply redone. The R2 copy is overwritten with identical bytes (the encode is deterministic).
 - **Crawl failure:** a folder page that is not a listing, or whose entries do not all parse, fails the whole crawl after retries, and the run stops before planning. Even a crawl that passes validation but misses files deletes nothing on its own: deletions need `--prune` and a second crawl at least 24 hours later that still misses the file while listing its folder.
 - **Size probe failure:** the row keeps its audio key, is flagged `probe_failed` in the catalog and is left alone by the sync; the run exits 1.

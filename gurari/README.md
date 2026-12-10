@@ -12,14 +12,15 @@ This project archives a public Google Drive folder of Chassidus shiurim by Rabbi
 | **What still needs a human:** owner questions, decisions taken, review queue | [TODO.md](TODO.md) |
 | How the Drive is organized, how each catalog field is derived, anomalies | [docs/catalog.md](docs/catalog.md) |
 | Audio problems in the sources and the output spec (96 kbps mono MP3, −18 LUFS), with measurements | [docs/audio-normalization.md](docs/audio-normalization.md) |
-| **One row per Drive file**: taxonomy, part number, Drive links, R2 key, flags | `data/catalog/files.csv` / `.json` |
-| One row per folder of shiurim, with part ranges and gaps | `data/catalog/series.csv` / `.json` |
+| **One row per Drive file**: taxonomy, part number, Drive links, R2 key, flags | `data/catalog/files/` (sharded JSONL) |
+| One row per folder of shiurim, with part ranges and gaps | `data/catalog/series/` |
 | Every folder in the tree | `data/catalog/folders.csv` |
-| What was uploaded, with per-file audio results and warnings | `data/audio/files.csv` / `.json` |
+| What was uploaded, with per-file audio results and warnings | `data/audio/files/` |
+| Header-level facts (format, ID3, bitrate, duration estimate) of every gurari and baras file | `data/audio/header_survey/` |
 | History of sync runs | `data/audio/sync_log.csv` |
 | Human decisions re-applied on every rebuild | `data/overrides.json` |
-| Column definitions | [data/README.md](data/README.md) |
-| Untouched crawl output (tree, sizes) | `raw/drive_tree.json`, `raw/drive_sizes.json` |
+| Column definitions, the shard format (JSONL + `manifest.json`, key `key` = hash of `drive_id`), CSV exports | [data/README.md](data/README.md) |
+| How to recapture the Drive crawl and size probe (not committed), expected counts, quirks | [raw/README.md](raw/README.md) |
 | How to run a sync | [../drive-sync/docs/sync.md](../drive-sync/docs/sync.md) |
 | Sync settings (Drive root, R2 prefix, ID3 artist/album) | `sync.json` |
 | The taxonomy rules for this archive | `scripts/build_catalog.py` |
@@ -36,9 +37,9 @@ set -a; source /path/outside/repo/r2.env; set +a
 python3 drive-sync/scripts/sync.py --project gurari --dry-run      # see what changed
 python3 drive-sync/scripts/sync.py --project gurari --max-hours 2  # do it, rerun until done
 ```
-Then commit the changed `raw/`, `data/` and `TODO.md`.
+Then commit the changed `data/` and `TODO.md` (not `raw/`: captures are gitignored; `raw/SHA256SUMS` records past ones). Full CSVs land in the gitignored `data/export/`.
 
 ## Conventions
 - **[V]** marks a verified fact. **[E]** marks an estimate.
-- Names and paths are Hebrew/Yiddish/English, UTF-8. CSVs carry a UTF-8 BOM.
-- `drive_id` is the stable key. R2 keys follow Drive paths and move when the owner renames or moves a file.
+- Names and paths are Hebrew/Yiddish/English, UTF-8. CSVs carry a UTF-8 BOM; JSONL shards do not.
+- `drive_id` is the stable key (the shards' integer `key` is derived from it). R2 keys follow Drive paths and move when the owner renames or moves a file.

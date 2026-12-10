@@ -11,7 +11,8 @@ WORKDIR receives the downloaded files (untrusted, named <drive_id>.bin) and the
 normalized outputs (WORKDIR/out/<drive_id>.mp3). Delete it afterwards. Files are
 fetched without auth from drive.usercontent.google.com (confirm=t skips the
 virus-scan page) and rejected if the body is HTML or the size differs from
-raw/drive_sizes.json. The format is sniffed from content by normalize_audio,
+raw/drive_sizes.json (a capture that is not committed; recapture as raw/README.md says). Both outputs are
+single JSON files under the 256 KB data cap. The format is sniffed from content by normalize_audio,
 never taken from the name or the served Content-Type.
 """
 import argparse
@@ -62,6 +63,8 @@ SAMPLE = [
 def load_meta():
     meta = {}
     for proj in sorted({p for p, _, _ in SAMPLE}):
+        if not (MONO / proj / "raw/drive_tree.json").exists():
+            sys.exit(f"{proj}/raw/drive_tree.json missing: recapture it first (see {proj}/raw/README.md)")
         tree = json.loads((MONO / proj / "raw/drive_tree.json").read_text())
         sizes = json.loads((MONO / proj / "raw/drive_sizes.json").read_text())
         items = tree["items"] if isinstance(tree, dict) else tree

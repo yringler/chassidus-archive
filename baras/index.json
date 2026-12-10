@@ -12,7 +12,8 @@
     "r2": "bucket chassidus, prefix baras/",
     "originals": "not in R2; drive_url per catalog row",
     "sync": "../drive-sync (python3 drive-sync/scripts/sync.py --project baras)",
-    "stable_key": "drive_id"
+    "stable_key": "drive_id (shard key: key = int(sha1(drive_id)[:10], 16))",
+    "data_format": "large tables are JSONL shards + manifest.json (drive-sync/scripts/tables.py); full CSV exports in gitignored data/export/"
   },
   "files": [
     {
@@ -25,17 +26,17 @@
     },
     {
       "path": "data/README.md",
-      "about": "column definitions for catalog, audio, overrides"
+      "about": "shard format and manifest, column definitions for catalog, audio, overrides"
     },
     {
-      "path": "data/catalog/files.csv",
-      "about": "one row per Drive file; also .json",
-      "key": "drive_id"
+      "path": "data/catalog/files/manifest.json",
+      "about": "one row per Drive file; sharded JSONL (data/catalog/files/ids-*.jsonl); full CSV export in gitignored data/export/files.csv",
+      "key": "key = hash_key(drive_id); join on drive_id"
     },
     {
-      "path": "data/catalog/series.csv",
-      "about": "one row per folder that holds files; also .json",
-      "key": "folder_path"
+      "path": "data/catalog/series/manifest.json",
+      "about": "one row per folder that holds files; sharded JSONL",
+      "key": "key = hash_key(folder_drive_id); join on folder_path or folder_drive_id"
     },
     {
       "path": "data/catalog/folders.csv",
@@ -43,9 +44,9 @@
       "key": "drive_id"
     },
     {
-      "path": "data/audio/files.csv",
-      "about": "per uploaded file: R2 key, ok, warnings, source/output audio facts; also .json",
-      "key": "drive_id"
+      "path": "data/audio/files/manifest.json",
+      "about": "per synced file: R2 key, ok, warnings, source/output audio facts; sharded JSONL, written by drive-sync/scripts/sync.py",
+      "key": "key = hash_key(drive_id); join on drive_id"
     },
     {
       "path": "data/audio/sync_log.csv",
@@ -56,12 +57,12 @@
       "about": "human decisions (set/exclude/ack_flags) re-applied on every build"
     },
     {
-      "path": "raw/drive_tree.json",
-      "about": "untouched crawl: every folder and file"
+      "path": "raw/README.md",
+      "about": "recapture rules for the Drive crawl (drive_tree.json) and size probe (drive_sizes.json): URLs, params, scripts, rate, expected counts as of 2026-12-10, quirks. Captures are not committed"
     },
     {
-      "path": "raw/drive_sizes.json",
-      "about": "byte size + served content type per file"
+      "path": "raw/SHA256SUMS",
+      "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-10 captures"
     },
     {
       "path": "sync.json",
@@ -69,7 +70,7 @@
     },
     {
       "path": "scripts/build_catalog.py",
-      "about": "project-specific taxonomy: raw/ -> data/catalog/"
+      "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv"
     }
   ]
 }

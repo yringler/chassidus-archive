@@ -12,14 +12,14 @@ This project archives a public Google Drive folder of classes by Rabbi Baras, mo
 | **What still needs a human:** owner questions, decisions taken, review queue | [TODO.md](TODO.md) |
 | How the Drive is organized, how each field is derived, anomalies, differences from gurari | [docs/catalog.md](docs/catalog.md) |
 | The audio output spec and source problems (shared with gurari) | [../gurari/docs/audio-normalization.md](../gurari/docs/audio-normalization.md) |
-| **One row per Drive file**: taxonomy, perek, part, recorded date, Drive links, R2 key, flags | `data/catalog/files.csv` / `.json` |
-| One row per folder of classes | `data/catalog/series.csv` / `.json` |
+| **One row per Drive file**: taxonomy, perek, part, recorded date, Drive links, R2 key, flags | `data/catalog/files/` (sharded JSONL) |
+| One row per folder of classes | `data/catalog/series/` |
 | Every folder in the tree | `data/catalog/folders.csv` |
-| What was uploaded, with per-file audio results and warnings | `data/audio/files.csv` / `.json` |
+| What was uploaded, with per-file audio results and warnings | `data/audio/files/` |
 | History of sync runs | `data/audio/sync_log.csv` |
 | Human decisions re-applied on every rebuild | `data/overrides.json` |
-| Column definitions | [data/README.md](data/README.md) |
-| Untouched crawl output | `raw/drive_tree.json`, `raw/drive_sizes.json` |
+| Column definitions, the shard format (JSONL + `manifest.json`, key `key` = hash of `drive_id`), CSV exports | [data/README.md](data/README.md) |
+| How to recapture the Drive crawl and size probe (not committed), expected counts, quirks | [raw/README.md](raw/README.md) |
 | How to run a sync | [../drive-sync/docs/sync.md](../drive-sync/docs/sync.md) |
 | Sync settings | `sync.json` |
 | The taxonomy rules for this archive | `scripts/build_catalog.py` |
@@ -36,7 +36,7 @@ set -a; source /path/outside/repo/r2.env; set +a
 python3 drive-sync/scripts/sync.py --project baras --dry-run
 python3 drive-sync/scripts/sync.py --project baras --max-hours 2
 ```
-Then commit the changed `raw/`, `data/` and `TODO.md`.
+Then commit the changed `data/` and `TODO.md` (not `raw/`: captures are gitignored; `raw/SHA256SUMS` records past ones). Full CSVs land in the gitignored `data/export/`.
 
 ## Conventions
-The same as gurari: **[V]** verified, **[E]** estimated, UTF-8, CSVs with BOM, and `drive_id` is the stable key.
+The same as gurari: **[V]** verified, **[E]** estimated, UTF-8, CSVs with BOM (JSONL shards without), and `drive_id` is the stable key (the shards' integer `key` is derived from it).

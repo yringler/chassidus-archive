@@ -1,0 +1,23 @@
+{
+ "dataset":"files",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":100,
+ "rows":679,
+ "bytes":903509,
+ "fields":[
+  "key","drive_id","drive_url","drive_download_url","drive_path","folder_path","filename","ext","drive_icon_type","drive_modified_raw","drive_modified","size_bytes","served_content_type","collection","language","language_label","audience","track","venue","subject",
+  "book","series","part_number","part_ref","recorded_date","title","r2_audio_key","inferred_fields","flags","notes","excluded","acked_flags","overridden_fields","override_note"
+ ],
+ "built_by":"scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-297671316-149382373804.jsonl","rows":100,"key_min":297671316,"key_max":149382373804,"bytes":133732,"sha256":"e47c3154d5d5ef59b567701929f76322154c5ac95e4cfe2b675f988c792a5c33"},
+  {"file":"ids-149682242454-306558625565.jsonl","rows":100,"key_min":149682242454,"key_max":306558625565,"bytes":134186,"sha256":"7dc43d4046638f895985ae40b590db3c7abf14b16ee1118ce6a85d3d44421b0f"},
+  {"file":"ids-308449695955-481809815121.jsonl","rows":100,"key_min":308449695955,"key_max":481809815121,"bytes":132384,"sha256":"a4387189a758eba909284eb5b7fd6369c6b52b778fd7299622919dae3baa392c"},
+  {"file":"ids-482084696507-636330446717.jsonl","rows":100,"key_min":482084696507,"key_max":636330446717,"bytes":134064,"sha256":"675b9b49263e4a0637209d7f73ea9f405a9b10e8b066b0d0e2d89cda5117c4c6"},
+  {"file":"ids-640212385621-792473435202.jsonl","rows":100,"key_min":640212385621,"key_max":792473435202,"bytes":133166,"sha256":"6e8bca77091ad676f318ca419f7d3fd0a951eba1b8ea349f1411e72387834a02"},
+  {"file":"ids-796725413010-979827996175.jsonl","rows":100,"key_min":796725413010,"key_max":979827996175,"bytes":132442,"sha256":"005709121f699c7c0e29691b06f654553096dd24e95508f2f259c4f6966d47fc"},
+  {"file":"ids-980133651738-1097912899992.jsonl","rows":79,"key_min":980133651738,"key_max":1097912899992,"bytes":103535,"sha256":"0e19dc94591bc666a62ab7baed93543bfa54b406e80e55dda026613380d9548b"}
+ ]
+}

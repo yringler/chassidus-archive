@@ -6,7 +6,9 @@ each Drive file with HTTP Range requests and reads them with normalize_audio's
 parsers: sniffed format, ID3v2 version/encodings/pictures, ID3v1, first MPEG frame
 (version, sample rate, bitrate, channel mode), Xing/Info/LAME header, WAV fmt fields.
 Estimates duration from size and bitrate (CBR assumption; exact when a Xing frame
-count is present). Writes gurari/data/audio/header_survey.json.
+count is present). Reads each project's raw/drive_tree.json and raw/drive_sizes.json (not committed;
+recapture as that project's raw/README.md says). Writes gurari/data/audio/header_survey/: sharded JSONL
+plus manifest.json, keyed by hash_key(drive_id) (drive-sync/scripts/tables.py).
 
     audio_header_survey.py [PROJECT ...]     (default: gurari baras)
 """
@@ -23,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 MONO = HERE.parent.parent
 sys.path.insert(0, str(MONO / "drive-sync" / "scripts"))  # normalize_audio lives in the shared tooling
 import normalize_audio as na  # noqa: E402
+import tables  # noqa: E402
 
 URL = "https://drive.usercontent.google.com/download?id={}&export=download&confirm=t"
 HEAD = 256 * 1024
@@ -106,6 +109,8 @@ def main():
     projects = sys.argv[1:] or ["gurari", "baras"]
     items = []
     for proj in projects:
+        if not (MONO / proj / "raw/drive_tree.json").exists():
+            sys.exit(f"{proj}/raw/drive_tree.json missing: recapture it first (see {proj}/raw/README.md)")
         tree = json.loads((MONO / proj / "raw/drive_tree.json").read_text())
         sizes = json.loads((MONO / proj / "raw/drive_sizes.json").read_text())
         for it in (tree["items"] if isinstance(tree, dict) else tree):
@@ -121,10 +126,10 @@ def main():
                     "error": f"{type(e).__name__}: {e}"}
     with ThreadPoolExecutor(8) as ex:
         recs = list(ex.map(safe, items))
-    out = HERE.parent / "data/audio/header_survey.json"
-    out.write_text(json.dumps({"generated_by": "scripts/audio_header_survey.py", "projects": projects,
-                               "files": recs}, ensure_ascii=False, indent=1) + "\n")
-    print(f"{len(recs)} files -> {out}", file=sys.stderr)
+    out = HERE.parent / "data/audio/header_survey"
+    # rows with an "error" (failed fetch) lack the header columns; write_table fills them with null
+    m = tables.write_table(out, recs, "drive_id", "scripts/audio_header_survey.py", shard_rows=200)
+    print(f"{len(recs)} files ({', '.join(projects)}) -> {out}/ ({len(m['shards'])} shards)", file=sys.stderr)
 
 
 if __name__ == "__main__":
