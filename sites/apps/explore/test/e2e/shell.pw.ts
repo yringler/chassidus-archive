@@ -162,3 +162,36 @@ test('screenshots of the shell in English and Hebrew', async ({ page }) => {
   await expect(page.getByTestId('browse-rows').locator('[data-id]').first()).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: join(SHOTS, 'browse-he-phone.png') });
 });
+
+for (const viewport of [
+  { width: 1280, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`Play on the home page shows the player bar at the bottom at once, without scrolling (${viewport.width}px)`, async ({ page }) => {
+    await stubAudio(page);
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const bar = page.locator('.xp-bar');
+    // Before anything plays the bar is out of sight and out of the tab order.
+    await expect(bar).toBeHidden();
+    const play = page.locator('.xp-row-play').first();
+    await expect(play).toBeVisible({ timeout: 20_000 });
+    await play.click();
+    await expect(bar).toBeVisible();
+    // Settled at the bottom edge of the viewport (not below it), with no scroll needed.
+    await expect
+      .poll(async () => {
+        const b = await page.locator('.xp-bar .tlt-p').boundingBox();
+        const gap = b ? viewport.height - (b.y + b.height) : -1;
+        return gap >= 0 && gap < 40;
+      })
+      .toBe(true);
+    await expect(bar).toHaveCSS('transform', 'none');
+    const hit = await page.evaluate(() => {
+      const r = document.querySelector('.xp-bar .tlt-p')!.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!el?.closest('.xp-bar');
+    });
+    expect(hit).toBe(true);
+  });
+}
