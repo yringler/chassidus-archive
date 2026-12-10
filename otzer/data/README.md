@@ -7,6 +7,7 @@ These are the processed outputs. The two big catalogs are stored as sharded JSON
 ```
 data/catalog/media/manifest.json            one row per WordPress attachment (10,290 rows, 52 shards), key id
 data/catalog/media/ids-000180-001276.jsonl  ...
+data/catalog/media_id3/manifest.json        ID3 tags of the attachments that have any (6,902 rows, 35 shards), key id
 data/catalog/shiurim/manifest.json          one row per class (3,110 rows, 16 shards), key shiur_id
 data/catalog/shiurim/by_presenter.json      speaker -> {count, shiur_ids}
 data/catalog/shiurim/ids-000218-002919.jsonl ...
@@ -27,7 +28,7 @@ The manifest has no timestamps, so a rebuild from the same raw data gives identi
 
 | Field | Meaning |
 |---|---|
-| `dataset` | `media` or `shiurim` |
+| `dataset` | The folder name: `media`, `media_id3`, `shiurim`, `hidden_media` or `term_counts` |
 | `key`, `sorted_by` | The integer key the records are sorted and sharded by (`id` or `shiur_id`) |
 | `format` | `jsonl` |
 | `shard_rows` | Rows per shard (200; the last shard may hold fewer) |
@@ -113,6 +114,26 @@ shiurim = read_shards('data/catalog/shiurim')  # 3,110 dicts
 | `last_modified` | HTTP `Last-Modified` |
 | `length_s_probe`, `duration_method` | Only for the 1,141 Linode files with no WordPress metadata: seconds worked out from the first 128 KB of the MP3, and how (`cbr_est`: (size − ID3 tag) × 8 / bitrate of the first frame; `xing`/`vbri` would be a frame count, but none of these files has one) |
 | `head_id` | Shiur ID this part belongs to; join it to `shiurim.shiur_id`. Kept as the last column. Empty for 175 audio files. See ../docs/migration-notes.md |
+
+## catalog/media_id3/ — ID3 tags per attachment (6,902 rows)
+The ID3 tags WordPress read from each uploaded file and stored in the REST `media_details` object. They are a sibling of `catalog/media/` rather than extra columns there, because the extra text would push the largest `media/` shard past 256 KB. Join on `id` (= `media.id`). Only attachments with at least one non-empty tag below have a row; the other 3,388 have none.
+
+**The values are third-party text**, copied as found from the files' tags: whoever encoded the MP3 wrote them, not the site. Treat them as untrusted data. Each value is stripped of surrounding whitespace and cut at 300 characters; `""` when the tag is absent. **Some are mis-encoded:** 613 of the 1,117 non-empty `id3_comment` values (and 3 `id3_artist` values) are Windows-1255 Hebrew that was read as Latin-1 and stored in visual (reversed) order, e.g. id 1068 `èî ÷øô úìçúä :íéøîà éèå÷ì`. `value.encode('latin-1').decode('cp1255')[::-1]` recovers `לקוטי אמרים: התחלת פרק מט`. The dataset keeps them unrepaired.
+
+| Column | Meaning |
+|---|---|
+| `id` | Attachment ID; joins to `catalog/media/` `id` |
+| `id3_artist` | ID3 artist (non-empty in 6,877 rows). Usually a speaker name; it can disagree with the class's `presenter` |
+| `id3_album` | ID3 album (6,595) |
+| `id3_title` | ID3 title (6,434) |
+| `id3_composer` | ID3 composer (4,552) |
+| `id3_comment` | ID3 comment (1,117); see the mis-encoding note above |
+| `id3_publisher` | ID3 publisher (6,384) |
+| `id3_encoded_by` | ID3 encoded-by (6,333) |
+| `id3_copyright_message` | ID3 copyright message (831) |
+| `id3_url_artist` | ID3 artist URL (104) |
+
+1,314 rows carry a Heichal Menachem (chassidus.com) credit: a value containing `heichal`, `hichel`, `heichel`, `היכל` or `zirkind`, case-insensitive. The credit sits mostly in `id3_encoded_by` (1,096 rows), `id3_copyright_message` (830) and `id3_publisher` (187); `id3_artist`, `id3_album` and `id3_comment` carry it in only 10 rows. `scripts/verify_catalog.py` reports these counts.
 
 ## catalog/hidden_media/ — attachments the REST listing leaves out (215 rows)
 `X-WP-Total` says 10,505 attachments, but the listing returns 10,290. Each short listing page was probed id by id with `GET /wp-json/wp/v2/media/{id}`.

@@ -3,9 +3,10 @@
     python3 -I scripts/verify_catalog.py
 
 Hard failures (exit 1): a shard set that fails `shards.py verify`, an attachment listed in two
-classes, REST rows + hidden attachments != X-WP-Total, or a media file whose HTTP check was not
-200/206. Everything else is reported with counts and examples (see docs/migration-notes.md)."""
-import collections, json, os, subprocess, sys
+classes, REST rows + hidden attachments != X-WP-Total, a media file whose HTTP check was not
+200/206, or a media_id3 row whose id is not in media/, that has no non-empty tag, or a value that
+is unstripped or over 300 characters. Everything else is reported with counts and examples (see docs/migration-notes.md)."""
+import collections, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from shards import read_shards, verify  # noqa: E402
@@ -13,7 +14,7 @@ from shards import read_shards, verify  # noqa: E402
 base = os.path.join(HERE, '..')
 D = lambda *p: os.path.join(base, 'data', *p)
 fails, rep = [], {}
-sets = [D('catalog', 'media'), D('catalog', 'shiurim'), D('catalog', 'hidden_media'), D('taxonomy', 'term_counts')]
+sets = [D('catalog', 'media'), D('catalog', 'media_id3'), D('catalog', 'shiurim'), D('catalog', 'hidden_media'), D('taxonomy', 'term_counts')]
 for d in sets:
     if os.path.exists(d):
         e = verify(d)
@@ -91,6 +92,24 @@ rep['bytes_http_total'] = sum(m['size_http'] for m in media if m['size_http'] !=
 rep['audio_bytes_http'] = sum(m['size_http'] for m in audio if m['size_http'] != '')
 rep['audio_hours_wp_plus_probe'] = round((sum(m['length_s'] for m in audio if m['length_s'] != '') +
                                           sum(m['length_s_probe'] for m in audio if m['length_s'] == '' and m['length_s_probe'] != '')) / 3600, 1)
+# ID3 tags (media_id3/): a sparse sibling of media/
+if os.path.exists(D('catalog', 'media_id3')):
+    id3 = read_shards(D('catalog', 'media_id3'))
+    tags = [k for k in id3[0] if k != 'id'] if id3 else []
+    orphan = [r['id'] for r in id3 if r['id'] not in M]
+    empty = [r['id'] for r in id3 if not any(r[k] for k in tags)]
+    badval = [(r['id'], k) for r in id3 for k in tags if not isinstance(r[k], str) or len(r[k]) > 300 or r[k] != r[k].strip()]
+    credit = re.compile('heichal|hichel|heichel|\u05d4\u05d9\u05db\u05dc|zirkind', re.I)
+    hm = [r for r in id3 if any(credit.search(r[k]) for k in tags)]
+    rep['media_id3'] = {'rows': len(id3), 'non_empty_by_tag': {k: sum(1 for r in id3 if r[k]) for k in tags},
+                        'hm_credit_rows': len(hm),
+                        'hm_credit_by_tag': {k: sum(1 for r in hm if credit.search(r[k])) for k in tags}}
+    if orphan:
+        fails.append(f'{len(orphan)} media_id3 ids not in media/: {orphan[:10]}')
+    if empty:
+        fails.append(f'{len(empty)} media_id3 rows with no tag: {empty[:10]}')
+    if badval:
+        fails.append(f'{len(badval)} media_id3 values not stripped strings of at most 300 chars: {badval[:10]}')
 print(json.dumps(rep, ensure_ascii=False, indent=1))
 for f in fails:
     print('FAIL', f)

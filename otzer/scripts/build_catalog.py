@@ -143,6 +143,22 @@ cat=base+'data/catalog/'
 m=write_shards(cat+'media',rows,'id')
 print('media',m['rows'],'rows',len(m['shards']),'shards')
 
+# media_id3/: the ID3 tags WordPress copied into media_details (third-party text, as found; some
+# comments are mis-encoded). A sibling of media/ because the extra columns would push media/ shards
+# past the 256 KB cap. Only rows with at least one non-empty tag.
+ID3=['artist','album','title','composer','comment','publisher','encoded_by','copyright_message','url_artist']
+def id3_val(md,k):
+    v=md.get(k) if isinstance(md,dict) else None
+    return v.strip()[:300] if isinstance(v,str) else ''
+id3=[]
+for x in M:
+    md=x.get('media_details') or {}
+    r=dict(id=x['id'],**{'id3_'+k:id3_val(md,k) for k in ID3})
+    if any(r['id3_'+k] for k in ID3): id3.append(r)
+id3.sort(key=lambda r:r['id'])
+m=write_shards(cat+'media_id3',id3,'id')
+print('media_id3',m['rows'],'rows',len(m['shards']),'shards')
+
 # hidden attachments (O3): ids the REST listing drops (401 on /wp-json/wp/v2/media/{id})
 HID=load_jsonl(base+'work/raw/hidden_media.jsonl')
 hidden=[]
