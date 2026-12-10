@@ -226,6 +226,7 @@ export function pieceLabel(ctx: SiteCtx, sid: string): { he: string; owner: stri
   const s = ctx.subject(sid);
   const owner = pc?.owner ? ctx.subjectHtml(pc.owner) : '';
   // The maamarim site's page key: the first 10 hex of sha256(piece_sid); `piece:none:…` are no maamarim.
-  const slug = sid.startsWith('piece:none:') ? null : createHash('sha256').update(sid).digest('hex').slice(0, 10);
+  // Pieces whose data kind is not 'maamar' (label, category, sicha) get no page there either.
+  const slug = sid.startsWith('piece:none:') || (pc?.kind && pc.kind !== 'maamar') ? null : createHash('sha256').update(sid).digest('hex').slice(0, 10);
   return { he: pc?.label_he ?? s?.label_he ?? sid, owner, year: pc?.year ?? null, slug };
 }

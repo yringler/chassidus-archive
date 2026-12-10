@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 127
+   "pages": 294
   },
   {
    "href": "/farbrengen/",
@@ -18,12 +18,620 @@
     "/moadim/01-15/farbrengen/",
     "/moadim/02-20/"
    ],
-   "pages": 36
+   "pages": 34
   },
   {
    "href": "/kol-rabbeinu/",
    "from": [
     "/moadim/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/025ae5652f/",
+   "from": [
+    "/moadim/10-03/maamar/sefer-hamaamarim/025ae5652f/",
+    "/moadim/10-12/maamar/sefer-hamaamarim-melukat/025ae5652f/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/02a516126f/",
+   "from": [
+    "/moadim/01-15/maamar/hemshech-samach-vav/02a516126f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0a542fe48d/",
+   "from": [
+    "/moadim/07-15/maamar/likkutei-torah/0a542fe48d/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0b5c0508c5/",
+   "from": [
+    "/moadim/01-15/maamar/sefer-hamaamarim/0b5c0508c5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/13b1f895b9/",
+   "from": [
+    "/moadim/07-15/maamar/sefer-hamaamarim/13b1f895b9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/148ad4414b/",
+   "from": [
+    "/moadim/03-25/maamar/torah-or/148ad4414b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1744d36fee/",
+   "from": [
+    "/moadim/03-25/maamar/sefer-hamaamarim-melukat/1744d36fee/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1c7e466c0e/",
+   "from": [
+    "/moadim/07-11/maamar/sefer-hamaamarim/1c7e466c0e/",
+    "/moadim/07-15/maamar/sefer-hamaamarim-melukat/1c7e466c0e/",
+    "/moadim/07-15/maamar/sefer-hamaamarim/1c7e466c0e/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/1daccb7e01/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim-melukat/1daccb7e01/",
+    "/moadim/09-06/maamar/sefer-hamaamarim/1daccb7e01/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1e6c094012/",
+   "from": [
+    "/moadim/06-14/maamar/siddur-im-dach/1e6c094012/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1ea7b2a9b5/",
+   "from": [
+    "/moadim/05-10/maamar/sefer-hamaamarim/1ea7b2a9b5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2227b660c5/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim-melukat/2227b660c5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/224143db05/",
+   "from": [
+    "/moadim/01-01/maamar/hemshech-samach-vav/224143db05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/227b191e04/",
+   "from": [
+    "/moadim/01-15/maamar/sefer-hamaamarim/227b191e04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/248f84eb22/",
+   "from": [
+    "/moadim/07-15/maamar/likkutei-torah/248f84eb22/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/269eea0465/",
+   "from": [
+    "/moadim/09-06/maamar/likkutei-torah/269eea0465/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2aac130e08/",
+   "from": [
+    "/moadim/01-01/maamar/likkutei-torah/2aac130e08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2df60a261a/",
+   "from": [
+    "/moadim/07-15/maamar/sefer-hamaamarim-melukat/2df60a261a/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2e7aba3cae/",
+   "from": [
+    "/moadim/01-15/maamar/sefer-hamaamarim/2e7aba3cae/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2e93c4b54c/",
+   "from": [
+    "/moadim/06-14/maamar/torah-or/2e93c4b54c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/34423d8864/",
+   "from": [
+    "/moadim/07-15/maamar/likkutei-torah/34423d8864/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/35666c83d7/",
+   "from": [
+    "/moadim/01-01/maamar/hemshech-samach-vav/35666c83d7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3574f1007e/",
+   "from": [
+    "/moadim/10-12/maamar/sefer-hamaamarim/3574f1007e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3ae18a0b8b/",
+   "from": [
+    "/moadim/01-01/maamar/hemshech-ayin-beis/3ae18a0b8b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3ed615f481/",
+   "from": [
+    "/moadim/05-10/maamar/sefer-hamaamarim-melukat/3ed615f481/",
+    "/moadim/05-10/maamar/sefer-hamaamarim/3ed615f481/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/3fbcf6cc33/",
+   "from": [
+    "/moadim/03-25/maamar/torah-or/3fbcf6cc33/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4087afd051/",
+   "from": [
+    "/moadim/07-15/maamar/sefer-hamaamarim/4087afd051/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/41d51034ec/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/41d51034ec/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/42152a835f/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim/42152a835f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/487f357dfe/",
+   "from": [
+    "/moadim/07-15/maamar/sefer-hamaamarim-melukat/487f357dfe/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4f3da388ca/",
+   "from": [
+    "/moadim/06-14/maamar/sefer-hamaamarim-melukat/4f3da388ca/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/51cb07b4b9/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/51cb07b4b9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5228a71289/",
+   "from": [
+    "/moadim/05-10/maamar/sefer-hamaamarim-melukat/5228a71289/",
+    "/moadim/05-10/maamar/sefer-hamaamarim/5228a71289/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/56ba49f1b7/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim/56ba49f1b7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/59d66d876e/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/59d66d876e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5a52940222/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/5a52940222/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/607c1cf7eb/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/607c1cf7eb/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/610a0999bb/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim-melukat/610a0999bb/",
+    "/moadim/01-01/maamar/sefer-hamaamarim/610a0999bb/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/620dbe0a87/",
+   "from": [
+    "/moadim/03-25/maamar/siddur-im-dach/620dbe0a87/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6515b32714/",
+   "from": [
+    "/moadim/03-25/maamar/torah-or/6515b32714/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/66f36b7c08/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/66f36b7c08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/670d064f78/",
+   "from": [
+    "/moadim/06-14/maamar/torah-or/670d064f78/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/68217030f2/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/68217030f2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6aca90edcf/",
+   "from": [
+    "/moadim/07-15/maamar/hemshech-samach-vav/6aca90edcf/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6e9a12d41e/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim/6e9a12d41e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/715df62bf9/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim/715df62bf9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/7ab70aa1d7/",
+   "from": [
+    "/moadim/01-01/maamar/hemshech-samach-vav/7ab70aa1d7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/7e758e552f/",
+   "from": [
+    "/moadim/06-14/maamar/torah-or/7e758e552f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/80bd330109/",
+   "from": [
+    "/moadim/09-06/maamar/likkutei-torah/80bd330109/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/84e3be9f40/",
+   "from": [
+    "/moadim/05-10/maamar/sefer-hamaamarim/84e3be9f40/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/88d6624c7c/",
+   "from": [
+    "/moadim/03-25/maamar/sefer-hamaamarim-melukat/88d6624c7c/",
+    "/moadim/03-25/maamar/sefer-hamaamarim/88d6624c7c/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/8a59faa673/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim/8a59faa673/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/8d8a603dc5/",
+   "from": [
+    "/moadim/05-10/maamar/sefer-hamaamarim-melukat/8d8a603dc5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/8ec6c84a24/",
+   "from": [
+    "/moadim/09-06/maamar/hemshech-ayin-beis/8ec6c84a24/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/90b196f4f3/",
+   "from": [
+    "/moadim/01-01/maamar/hemshech-samach-vav/90b196f4f3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/92edb89a23/",
+   "from": [
+    "/moadim/07-15/maamar/sefer-hamaamarim-melukat/92edb89a23/",
+    "/moadim/07-15/maamar/sefer-hamaamarim/92edb89a23/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/94a877d063/",
+   "from": [
+    "/moadim/10-12/maamar/sefer-hamaamarim/94a877d063/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/96a97d5bc3/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim/96a97d5bc3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9ca65a92c6/",
+   "from": [
+    "/moadim/03-25/maamar/torah-or/9ca65a92c6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9f9f455424/",
+   "from": [
+    "/moadim/07-15/maamar/sefer-hamaamarim/9f9f455424/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a29111528c/",
+   "from": [
+    "/moadim/05-10/maamar/sefer-hamaamarim/a29111528c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a84bd8beb2/",
+   "from": [
+    "/moadim/03-19/maamar/sefer-hamaamarim-melukat/a84bd8beb2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ab27c982d8/",
+   "from": [
+    "/moadim/07-15/maamar/likkutei-torah/ab27c982d8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b09613cbef/",
+   "from": [
+    "/moadim/10-12/maamar/sefer-hamaamarim/b09613cbef/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b333c6a43c/",
+   "from": [
+    "/moadim/03-25/maamar/sefer-hamaamarim/b333c6a43c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b3f8340b2b/",
+   "from": [
+    "/moadim/01-15/maamar/hemshech-samach-vav/b3f8340b2b/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b595097f0e/",
+   "from": [
+    "/moadim/09-06/maamar/sefer-hamaamarim-melukat/b595097f0e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/bcc6cc00a4/",
+   "from": [
+    "/moadim/03-19/maamar/sefer-hamaamarim-melukat/bcc6cc00a4/",
+    "/moadim/03-19/maamar/sefer-hamaamarim/bcc6cc00a4/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/c796a323ec/",
+   "from": [
+    "/moadim/06-14/maamar/torah-or/c796a323ec/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c9dde23f5f/",
+   "from": [
+    "/moadim/10-12/maamar/sefer-hamaamarim-melukat/c9dde23f5f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/cba991cc3f/",
+   "from": [
+    "/moadim/01-15/maamar/sefer-hamaamarim/cba991cc3f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/cbe58832e3/",
+   "from": [
+    "/moadim/09-06/maamar/torah-or/cbe58832e3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d13381d4ee/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/d13381d4ee/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d2f8009706/",
+   "from": [
+    "/moadim/01-01/maamar/likkutei-torah/d2f8009706/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d5b2bef7e1/",
+   "from": [
+    "/moadim/05-10/maamar/sefer-hamaamarim-melukat/d5b2bef7e1/",
+    "/moadim/05-10/maamar/sefer-hamaamarim/d5b2bef7e1/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d70de9a58d/",
+   "from": [
+    "/moadim/01-01/maamar/hemshech-samach-vav/d70de9a58d/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/moadim/10-03/maamar/sefer-hamaamarim/dc0041b1cb/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/def36c3e2c/",
+   "from": [
+    "/moadim/01-01/maamar/sefer-hamaamarim/def36c3e2c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e19748d471/",
+   "from": [
+    "/moadim/10-03/maamar/sefer-hamaamarim-melukat/e19748d471/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e4130a4c68/",
+   "from": [
+    "/moadim/07-15/maamar/hemshech-samach-vav/e4130a4c68/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/moadim/07-11/maamar/sefer-hamaamarim-melukat/e7182210e6/",
+    "/moadim/07-11/maamar/sefer-hamaamarim/e7182210e6/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/eb3b4a49e0/",
+   "from": [
+    "/moadim/03-19/maamar/sefer-hamaamarim-melukat/eb3b4a49e0/",
+    "/moadim/03-19/maamar/sefer-hamaamarim/eb3b4a49e0/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/eee24661d4/",
+   "from": [
+    "/moadim/06-14/maamar/torah-or/eee24661d4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/facb8cfc11/",
+   "from": [
+    "/moadim/06-14/maamar/torah-or/facb8cfc11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/fadb28285d/",
+   "from": [
+    "/moadim/03-25/maamar/torah-or/fadb28285d/"
    ],
    "pages": 1
   },
@@ -41,7 +649,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 127
+   "pages": 294
   }
  ],
  "archive_rows": {
