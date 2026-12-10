@@ -20,3 +20,5 @@ Collected by the lead from the package reports and screenshots. Each item names 
 - `apps/explore` and `apps/home` generate `wrangler.json(c)` at build time (gitignored). CI must build before deploying. Add the deploy steps to `.github/workflows/sites.yml` (still commented out) with every host as a Custom Domain.
 - `apps/explore/package.json` and `apps/home/package.json` don't declare the workspace packages and tools they import.
 - The data-client search benchmark is flaky under load (38 ms vs 30 ms with eight agents running). Give it headroom or mark it as a perf check outside CI.
+- Explore: `build.ts` counts view CSS toward the shell's 20 KB budget (should be per-chunk); `/favicon.ico` 404s; `RecordingRow` truncates Hebrew titles at the start (same bidi issue as above). The Today view's role split downloads about 400 KB of detail chunks per day: add a `role` column to the day's counts or a per-day slice.
+- Explore Today: on 30 Kislev the centre shows "Rosh Chodesh" but not Chanukah (Zos Chanuka appears under Coming up, so the data knows it). Show every named day that applies, from `@hebcal/core`.
