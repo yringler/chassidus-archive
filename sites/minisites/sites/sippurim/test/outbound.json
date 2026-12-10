@@ -1,0 +1,39 @@
+{
+ "site": "sippurim",
+ "note": "Links leaving /sippurim/ (sibling mini-sites, the collection index, the archive), collected from a build on real data by MS8. Every recording row also has a Details link to the archive's /r/<id> page; those are counted under archive_rows. Source-site links (chassidus-content.com) are left out.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/sippurim/",
+    "/sippurim/404.html",
+    "/sippurim/short/"
+   ],
+   "pages": 94
+  },
+  {
+   "href": "/farbrengen/",
+   "from": [
+    "/sippurim/about-this-site/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/kol-rabbeinu/",
+   "from": [
+    "/sippurim/about-this-site/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/sippurim/",
+    "/sippurim/404.html",
+    "/sippurim/short/"
+   ],
+   "pages": 48
+  }
+ ],
+ "archive_rows": 1873
+}

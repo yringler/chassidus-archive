@@ -1,0 +1,132 @@
+/**
+ * sippurim's home (sippurim.md "Pages" and "Distinctive features"):
+ *  - "Tell me a story": one big button that shuffles a hat of stories and plays them one after
+ *    another; the language chips choose which stories are in the hat (the choice is remembered).
+ *  - the chain of the Rebbeim, Baal Shem Tov to the Rebbe, each link with its story count;
+ *  - the tellers; doors to the short stories, the English stories and the Rebbe's own stories.
+ * params:
+ *   chain: [{sid, years: {he,en}, note: {he,en}}]   lineage order (hand-made text: owner review)
+ *   hat?: {per_lang?: 20, max_s?: 2400}             stories in the hat, per language
+ *   doors?: [{href, label: {he,en}, sub?: {he,en}, where?: expr, max_s?: number}]
+ *   tellers?: {href: "/tellers/", notes?: {"<speaker id | null>": {he,en}}, rebbe_href?: "/rebbe/"}
+ *   others_min?: 3                                   other persons with a page of their own
+ */
+import type { Bilingual } from '@tlt/data/types';
+import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { bySpeaker, langChips, numParam, type Params } from '../../../framework/modules/util';
+import { MORE, persons } from './about';
+import { CHAIN, collectionLabel, listHtml, rand, seriesPart, storyStats, type Row } from './lib';
+
+interface Link { sid: string; years?: Bilingual; note?: Bilingual }
+interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; max_s?: number }
+
+const T = {
+  tell: { en: 'Tell me a story', he: 'ספרו לי סיפור' },
+  tellNote: {
+    en: 'A story picked at random. When it ends, the next one starts by itself. For bedtime, the player has a sleep timer.',
+    he: 'סיפור שנבחר באקראי. כשהוא נגמר, הבא מתחיל מעצמו; בנגן יש טיימר שינה.',
+  },
+  hat: { en: 'What is in the hat', he: 'מה יש בכובע' },
+  chain: { en: 'The chain', he: 'שלשלת הדורות' },
+  chainSub: {
+    en: 'From the Baal Shem Tov to the Rebbe, teacher to student. Choose a link to hear stories about him.',
+    he: 'מהבעל שם טוב ועד הרבי, רב ותלמיד. בחרו חוליה ושמעו סיפורים עליו.',
+  },
+  also: { en: 'Also: chassidim and tzaddikim', he: 'ועוד: חסידים וצדיקים' },
+  more: { en: 'More stories', he: 'עוד סיפורים' },
+  tellers: { en: 'The storytellers', he: 'המספרים' },
+  allTellers: { en: 'All storytellers', he: 'כל המספרים' },
+  ways: { en: 'Other ways in', he: 'דרכים נוספות' },
+};
+
+/** The hat: stand-alone stories and first parts, up to `per` per language, picked by a stable hash. */
+function hat(ctx: SiteCtx, per: number, maxS: number): Row[] {
+  const out: Row[] = [];
+  for (const l of ['yi', 'en', 'he'] as const) {
+    const cand = ctx.rows.filter((r) => r.l === l && r.play && (r.duration_s ?? 0) > 60 && (r.duration_s ?? 1e9) <= maxS && (seriesPart(r.title)?.n ?? 1) === 1 && !/part\s*[2-9]/i.test(r.title));
+    out.push(...cand.sort((a, b) => rand(a.id) - rand(b.id)).slice(0, per));
+  }
+  return out.sort((a, b) => rand(`h${a.id}`) - rand(`h${b.id}`));
+}
+
+/** A link of the chain drawn as an oval ring (inline SVG; the stroke follows --ms-chain). */
+const RING = '<svg class="sp-ring" viewBox="0 0 40 64" aria-hidden="true" focusable="false"><path d="M20 4c9 0 14 6 14 14v28c0 9-5 14-14 14S6 55 6 46V18C6 9 11 4 20 4z" /></svg>';
+
+const FIRE = `<svg class="sp-fire" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+<path class="f3" d="M60 12c6 18 30 30 30 58a30 30 0 0 1-60 0c0-14 8-22 12-30 2 10 8 14 12 14-4-14 0-30 6-42z"/>
+<path class="f2" d="M60 46c4 10 18 18 18 34a18 18 0 0 1-36 0c0-8 5-13 7-17 2 6 5 8 8 8-2-9 0-18 3-25z"/>
+<path class="f1" d="M60 72c2 6 9 10 9 18a9 9 0 0 1-18 0c0-5 4-9 9-18z"/>
+<path class="logs" d="M22 104l76-14M98 104L22 90" /></svg>`;
+
+const home: ModuleDef = {
+  name: 'site:home',
+  pages(route, ctx) {
+    return [{ path: route.path, vars: {}, title: route.title ?? ctx.site.name }];
+  },
+  render(_page, route, ctx) {
+    const p = (route.params ?? {}) as Params;
+    const out: string[] = [];
+    const h = (p['hat'] ?? {}) as { per_lang?: number; max_s?: number };
+    const pool = hat(ctx, h.per_lang ?? 20, h.max_s ?? 2400);
+
+    // Hero: the fire, the name, and the one big button.
+    out.push(`<header class="ms-hero sp-hero">${FIRE}<h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>
+<div class="sp-now" data-ms-queue data-ms-filterable>
+<button type="button" class="ms-btn story-now" data-ms-shuffle><svg class="ms-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> ${ctx.b(T.tell)}</button>
+${langChips(ctx, ctx.rows)}
+<p class="sp-now-note">${ctx.b(T.tellNote)}</p>
+<details class="sp-hat"><summary>${ctx.b(T.hat)} <span class="ms-n">${pool.length}</span></summary>${listHtml(ctx, pool)}</details>
+</div>
+<p class="sp-total">${storyStats(ctx, ctx.rows)}</p></header>`);
+
+    if (p['continue'] !== false) out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
+
+    // The chain.
+    const min = numParam(p, 'others_min', 3);
+    const { main, more } = persons(ctx, min);
+    const counts = new Map(main.map((w) => [w.sid, w.rows.length]));
+    const aboutHref = (sid: string) => ctx.href('site:about', () => true, { person: ctx.sectionKey(sid) });
+    const links = ((p['chain'] ?? []) as Link[]).map((l, i) => {
+      const n = counts.get(l.sid) ?? 0;
+      const href = n ? aboutHref(l.sid) : null;
+      const inner = `<span class="sp-link-i" aria-hidden="true">${i + 1}</span><span class="sp-link-body"><span class="sp-link-name">${ctx.subjectHtml(l.sid)}</span>${l.years ? `<span class="sp-link-years">${ctx.b(l.years)}</span>` : ''}${l.note ? `<span class="sp-link-note">${ctx.b(l.note)}</span>` : ''}</span><span class="sp-link-n"><b>${n}</b> <span class="ui-en">stories</span><span class="ui-he" lang="he" dir="rtl">סיפורים</span></span>`;
+      return `<li class="sp-link">${RING}${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
+    });
+    if (links.length) out.push(`<section class="sp-chain-wrap"><h2>${ctx.b(T.chain)}</h2><p class="ms-sub">${ctx.b(T.chainSub)}</p><ol class="sp-chain">${links.join('')}</ol></section>`);
+
+    // Persons off the chain with a page of their own, then "more".
+    const chainSids = new Set(((p['chain'] ?? []) as Link[]).map((l) => l.sid));
+    const others = main.filter((w) => w.sid && !chainSids.has(w.sid) && !CHAIN.includes(w.sid));
+    const moreHref = ctx.href('site:about', () => true, { person: MORE });
+    if (others.length || more.length) {
+      const items = others.map((w) => `<li><a class="sp-chip" href="${esc(aboutHref(w.sid as string) ?? '#')}">${ctx.subjectHtml(w.sid as string)} <span class="ms-n">${w.rows.length}</span></a></li>`);
+      if (more.length && moreHref) items.push(`<li><a class="sp-chip sp-chip-more" href="${esc(moreHref)}">${ctx.b(T.more)} <span class="ms-n">${more.length}</span></a></li>`);
+      out.push(`<section class="sp-also"><h2>${ctx.b(T.also)}</h2><ul class="sp-chips">${items.join('')}</ul></section>`);
+    }
+
+    // The tellers.
+    const tp = (p['tellers'] ?? {}) as { href?: string; notes?: Record<string, Bilingual>; rebbe_href?: string };
+    const tellers = bySpeaker(ctx.rows).filter(([, rs]) => rs.length >= 10).map(([id, rs]) => {
+      const href = id === null ? (tp.rebbe_href ? ctx.base + tp.rebbe_href : null) : ctx.href('site:tellers', () => true, { speaker: String(id) });
+      const name = id === null ? ctx.b({ en: 'The Rebbe, in his own voice', he: 'הרבי, בקולו' }) : ctx.speakerHtml(id);
+      const sub = id === null ? `<span class="sp-card-sub" dir="auto">${esc(collectionLabel(ctx, rs[0] as Row) ?? '')}</span>` : '';
+      const note = tp.notes?.[String(id)] ? `<span class="sp-card-note">${ctx.b(tp.notes[String(id)])}</span>` : '';
+      const inner = `<span class="sp-card-t">${name}</span>${sub}${note}<span class="sp-card-n">${storyStats(ctx, rs)}</span>`;
+      return `<li class="sp-card">${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
+    });
+    if (tellers.length) {
+      const all = tp.href ? ` <a class="ms-more" href="${esc(ctx.base + tp.href)}">${ctx.b(T.allTellers)} →</a>` : '';
+      out.push(`<section class="sp-tellers"><h2>${ctx.b(T.tellers)}${all}</h2><ul class="sp-cards">${tellers.join('')}</ul></section>`);
+    }
+
+    // Doors.
+    const doors = ((p['doors'] ?? []) as Door[]).map((d) => {
+      let rows = ctx.filter(ctx.rows, d.where);
+      if (d.max_s) rows = rows.filter((r) => r.duration_s !== null && r.duration_s < (d.max_s as number));
+      return `<li><a class="ms-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(d.label)}</span>${d.sub ? `<span class="ms-door-sub">${ctx.b(d.sub)}</span>` : ''}<span class="ms-door-n">${storyStats(ctx, rows)}</span></a></li>`;
+    });
+    if (doors.length) out.push(`<section class="sp-ways"><h2>${ctx.b(T.ways)}</h2><nav class="ms-doors"><ul>${doors.join('')}</ul></nav></section>`);
+    return out.join('\n');
+  },
+};
+export default home;
