@@ -1,0 +1,14 @@
+{
+ "dataset":"series_links",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":126,
+ "bytes":15287,
+ "fields":["key","otzer_ser_id","hm_ser_id","files_matched","share","method","tier"],
+ "built_by":"scripts/series.py via scripts/build.py",
+ "shards":[
+  {"file":"ids-144613957-1089794606489.jsonl","rows":126,"key_min":144613957,"key_max":1089794606489,"bytes":15287,"sha256":"541d41c6b04c8ba5c877f2ceabf446e57861a295dc2997bdd4eb08e17fda0125"}
+ ]
+}

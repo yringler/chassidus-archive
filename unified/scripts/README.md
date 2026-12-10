@@ -119,3 +119,19 @@ A facet dict is the union over every source of the recording (an HM item: all it
 ```
 
 Title fills only fill an empty facet: `year`, `cal` (role `delivered` when the title has a year, else `occasion`), `section` (only when there is no numbered section yet and one most-specific work, or the item's single named-section base such as a Rambam hilchos), and `piece` (titles with ד"ה). The recordings stage writes a fill into `flags` as `from_title`. A recording can carry several sids per facet; pick or join as the recordings columns need.
+
+## Core hand-off (`ctx.state`)
+
+Each Core stage's docstring is the full list; the keys later stages read:
+
+| Key | Set by | What |
+|---|---|---|
+| `speakers.of_term`, `speakers.of_author` | speakers | otzer term / HM author → `speaker_id` |
+| `speakers.of_class`, `speakers.of_item` | speakers | otzer shiur / HM item → `(speaker_id or None, method)` |
+| `speakers.hm_authors`, `speakers.pairs` | speakers | `{speaker_id: [author ids]}`; every candidate (term, author, class, why) |
+| `clusters.of_rid`, `clusters.edges` | clusters (of_rid final after class_matches) | rid → cluster_id; every edge `(kind, a, b)` |
+| `matches.speaker`, `matches.cands`, `matches.multi_hit` | matches | pre-alignment helpers |
+| `series.of_hm_item`, `series.of_otzer_class`, `series.otzer_groups`, `series.links` | series | series membership and the link rows |
+| `recordings.piece_methods` | recordings | otzer shiur → piece method |
+| `flags.refs` | flags | flag key → every rid the flag names (a pair's both sides) |
+| `transcripts.top`, `transcripts.hours`, `transcripts.series_unplaced` | transcripts | the top 100 rows, hours per reason, the unplaced otzer series |

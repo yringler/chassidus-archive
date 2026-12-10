@@ -1,0 +1,18 @@
+{
+ "dataset":"review",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":928,
+ "bytes":398556,
+ "fields":["key","kind","priority","refs","question","evidence","suggested","status","override_file","override_key"],
+ "built_by":"scripts/review.py via scripts/build.py",
+ "shards":[
+  {"file":"ids-548718653-240391847702.jsonl","rows":200,"key_min":548718653,"key_max":240391847702,"bytes":85229,"sha256":"9e9d396ace27dd846c752888b054fd40858c5580f8404bb5eb9ef619de40b8ff"},
+  {"file":"ids-242268611822-440268290509.jsonl","rows":200,"key_min":242268611822,"key_max":440268290509,"bytes":85173,"sha256":"a68c8f4ff7abc5f1d71f1b5d350c34979ee3a81045d8aec8ad05306919f2b21b"},
+  {"file":"ids-440564595704-681153182555.jsonl","rows":200,"key_min":440564595704,"key_max":681153182555,"bytes":87496,"sha256":"dbd9e913189506ad550223977c95942dda9d16a7c728db2fb4a3318deef53170"},
+  {"file":"ids-684999055633-956746986101.jsonl","rows":200,"key_min":684999055633,"key_max":956746986101,"bytes":86249,"sha256":"8793c067891d58ef7c9400b3b61fef677f906d513f1a1f2e27ba8ab21f965443"},
+  {"file":"ids-958472827397-1098479110747.jsonl","rows":128,"key_min":958472827397,"key_max":1098479110747,"bytes":54409,"sha256":"ed67c96052b7d8a3702aa5927d006511a0fb63b207a61e24db9708562679df79"}
+ ]
+}

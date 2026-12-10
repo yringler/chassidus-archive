@@ -1,0 +1,17 @@
+{
+ "dataset":"series",
+ "key":"ser_id",
+ "format":"jsonl",
+ "sorted_by":"ser_id",
+ "shard_rows":200,
+ "rows":628,
+ "bytes":215366,
+ "fields":["ser_id","src","speaker_id","work","section_scope","label","hm_category_id","otzer_shiur_ids_count","units","recordings","hours"],
+ "built_by":"scripts/series.py via scripts/build.py",
+ "shards":[
+  {"file":"ids-000614-032311.jsonl","rows":200,"key_min":614,"key_max":32311,"bytes":74075,"sha256":"e0be3eb9a55903ab7086b9149367153a4a7e9d10c8f280d8358ae90ebd6c34ff"},
+  {"file":"ids-032314-055898.jsonl","rows":200,"key_min":32314,"key_max":55898,"bytes":80657,"sha256":"8bc7d3848063005087e2b88d36f047d45ca82fa892fb761d1cbd525f7a03eaee"},
+  {"file":"ids-056007-1011118.jsonl","rows":200,"key_min":56007,"key_max":1011118,"bytes":53566,"sha256":"93ebccf858bfb4c990c11bb00a09510857fa637b4cbac958e1440920f7822a3d"},
+  {"file":"ids-1011287-1046089.jsonl","rows":28,"key_min":1011287,"key_max":1046089,"bytes":7068,"sha256":"65b19a3d39448dbd305296c417e5f94d9c34679229d9b2b72d9595935b0e3a6b"}
+ ]
+}

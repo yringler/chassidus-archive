@@ -17,7 +17,8 @@ Codes (one row per flagged recording, or per group/pair with its smallest rid):
                                       in classes with different books (litwork)
   lang_conflict                    B  tier-A match where otzer says לשון הקודש and the HM item is in yi
 
-Emits: flags (key = hash of 'code|refs').
+Emits: flags (key = hash of 'code|refs'); re-emits recordings with the codes in its `flags` column.
+ctx.state: 'flags.refs' {flag key: every rid the flag names} (review and transcripts read pairs from it).
 """
 import collections
 import re
@@ -46,7 +47,10 @@ def run(ctx):
     items = inp.by_key('hm_items')
     media = inp.by_key('oz_media')
 
+    all_refs = []                               # (code, every rid the flag names)
+
     def add(code, refs, detail, sugg, tier):
+        all_refs.append((code, refs))
         rows.append({'key': hk.canon_key(code, refs), 'rid': refs[0], 'code': code, 'detail': detail[:600],
                      'suggested_speaker_id': sugg, 'tier': tier})
 
@@ -157,6 +161,18 @@ def run(ctx):
 
     rows.sort(key=lambda r: r['key'])
     ctx.emit('flags', rows, 'key')
+    ctx.state['flags.refs'] = {hk.canon_key(code, refs): list(refs) for code, refs in all_refs}
+    if ctx.has('recordings'):                   # recordings runs first; add the flag codes to its rows
+        codes = collections.defaultdict(set)
+        for code, refs in all_refs:
+            for x in refs:
+                codes[x].add(code)
+        rec = []
+        for r in ctx.rows('recordings'):
+            if r['rid'] in codes:
+                r = dict(r, flags=sorted(codes[r['rid']]) + [x for x in r['flags'] if x.startswith('from_title')])
+            rec.append(r)
+        ctx.emit('recordings', rec, 'rid')
     c = collections.Counter(r['code'] for r in rows)
     for k, v in c.items():
         ctx.fact(f'flags_{k}', v)

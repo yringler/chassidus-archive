@@ -4,10 +4,239 @@
   "clusters":3284,
   "flags":119,
   "matches":8971,
+  "recordings":35149,
+  "review":928,
+  "series":628,
+  "series_links":126,
   "speakers":208,
   "subject_sources":16018,
-  "subjects":6632
+  "subjects":5768,
+  "transcript_priority":10989
  },
+ "tiers":{
+  "class_matches":{
+   "A":359,
+   "B":97
+  },
+  "clusters":{
+   "A":3189,
+   "B":46,
+   "C":49
+  },
+  "flags":{
+   "B":87,
+   "C":32
+  },
+  "matches":{
+   "A":2110,
+   "B":629,
+   "C":1118,
+   "X":627,
+   "none":4487
+  },
+  "series_links":{
+   "A":15,
+   "B":111
+  },
+  "speakers":{
+   "A":200,
+   "B":8
+  },
+  "subject_sources":{
+   "A":15212,
+   "B":654,
+   "none":152
+  }
+ },
+ "speakers":{
+  "ambiguous":1,
+  "exact":28,
+  "hm_only":150,
+  "otzer_only":15,
+  "strong":14
+ },
+ "clusters":{
+  "cross_site":2093,
+  "hm_near":15,
+  "hm_near_weak":49,
+  "hm_same_md5":255,
+  "hm_same_url":839,
+  "otzer_near":27,
+  "otzer_same_md5":6
+ },
+ "matches":{
+  "hm_credit_only":242,
+  "no_candidate":3529,
+  "rejected_by_seq":42,
+  "score":2425,
+  "seq":1775,
+  "unmapped":958
+ },
+ "recordings":{
+  "hm":{
+   "rows":26178,
+   "hours":12849.5
+  },
+  "otzer":{
+   "rows":8971,
+   "hours":6024.7
+  }
+ },
+ "recordings_piece_method":{
+  "hm":{
+   "hm_label":7220,
+   "none":18808,
+   "title":150
+  },
+  "otzer":{
+   "dibur_only":1404,
+   "dibur_year":2461,
+   "none":5106
+  }
+ },
+ "recordings_spoken_lang":{},
+ "series":{
+  "hm":434,
+  "otzer":194
+ },
+ "review":{
+  "attribution":{
+   "rows":79,
+   "open":79,
+   "priority":1
+  },
+  "cluster_near":{
+   "rows":47,
+   "open":47,
+   "priority":3
+  },
+  "cluster_near_weak":{
+   "rows":53,
+   "open":53,
+   "priority":3
+  },
+  "label_needs_review":{
+   "rows":147,
+   "open":147,
+   "priority":3
+  },
+  "language":{
+   "rows":12,
+   "open":12,
+   "priority":2
+  },
+  "language_series":{
+   "rows":9,
+   "open":9,
+   "priority":2
+  },
+  "match_class":{
+   "rows":419,
+   "open":419,
+   "priority":2
+  },
+  "match_multi_hit":{
+   "rows":110,
+   "open":110,
+   "priority":1
+  },
+  "possible_mislabel":{
+   "rows":28,
+   "open":28,
+   "priority":3
+  },
+  "speaker_ambiguous":{
+   "rows":1,
+   "open":1,
+   "priority":1
+  },
+  "speaker_hm_duplicate":{
+   "rows":2,
+   "open":2,
+   "priority":1
+  },
+  "speaker_no_match":{
+   "rows":7,
+   "open":7,
+   "priority":2
+  },
+  "speaker_strong_check":{
+   "rows":14,
+   "open":14,
+   "priority":3
+  }
+ },
+ "transcripts":{
+  "dup_ambiguous":{
+   "rows":419,
+   "hours":229.8
+  },
+  "hm_credit_no_match":{
+   "rows":53,
+   "hours":37.3
+  },
+  "lang_suspect":{
+   "rows":21,
+   "hours":18.0
+  },
+  "near_dup_within":{
+   "rows":90,
+   "hours":74.5
+  },
+  "no_section":{
+   "rows":4525,
+   "hours":2401.5
+  },
+  "no_work":{
+   "rows":3708,
+   "hours":1620.0
+  },
+  "piece_dibur_only":{
+   "rows":327,
+   "hours":231.7
+  },
+  "piece_unmatched":{
+   "rows":253,
+   "hours":184.0
+  },
+  "possible_mislabel":{
+   "rows":27,
+   "hours":17.2
+  },
+  "series_unplaced":{
+   "rows":26,
+   "hours":20.4
+  },
+  "speaker_conflict":{
+   "rows":57,
+   "hours":37.7
+  },
+  "speaker_identity":{
+   "rows":2,
+   "hours":1.4
+  },
+  "speaker_unknown":{
+   "rows":2243,
+   "hours":188.3
+  }
+ },
+ "transcripts_need":{
+  "first_2min":10451,
+  "first_2min_both":511,
+  "full":27
+ },
+ "transcripts_top10":[
+  {"rank":1,"rid":1001550,"score":1869,"reasons":["lang_suspect","no_section","piece_unmatched"],"need":"first_2min","leverage":267,"title":"ספר המאמרים תרנ\"ז ד\"ה וידעת (מאסקווא) – חלק א'"},
+  {"rank":2,"rid":1004111,"score":1172,"reasons":["series_unplaced"],"need":"first_2min","leverage":293,"title":"ספר המאמרים מלוקט ד\"ה באתי לגני תשי\"א – חלק א'"},
+  {"rank":3,"rid":1007177,"score":995,"reasons":["no_section","series_unplaced"],"need":"first_2min","leverage":199,"title":"ספר המאמרים עת\"ר ד\"ה אחת שאלתי – חלק א'"},
+  {"rank":4,"rid":1005266,"score":984,"reasons":["no_section","piece_unmatched","series_unplaced"],"need":"first_2min","leverage":123,"title":"ספר המאמרים תרמ\"ג  ד\"ה האומנם – חלק א'"},
+  {"rank":5,"rid":1004602,"score":692,"reasons":["series_unplaced"],"need":"first_2min","leverage":173,"title":"ספר המאמרים מלוקט ד\"ה באתי לגני תשי\"ג – חלק א'"},
+  {"rank":6,"rid":1045372,"score":660,"reasons":["series_unplaced"],"need":"first_2min","leverage":165,"title":"כרך ל״ו – ט״ו בשבט – חלק א׳"},
+  {"rank":7,"rid":1003566,"score":580,"reasons":["series_unplaced"],"need":"first_2min","leverage":145,"title":"תניא דף השער"},
+  {"rank":8,"rid":1005564,"score":564,"reasons":["series_unplaced"],"need":"first_2min","leverage":141,"title":"ספר המאמרים מלוקט ד\"ה בלילה ההוא תשכ\"ה – חלק א'"},
+  {"rank":9,"rid":1006004,"score":504,"reasons":["no_section","piece_dibur_only","series_unplaced"],"need":"first_2min","leverage":63,"title":"המשך תרס\"ו ד\"ה שובה ישראל – חלק א'"},
+  {"rank":10,"rid":1002211,"score":440,"reasons":["series_unplaced"],"need":"first_2min","leverage":110,"title":"תורה אור פרשת וארא ד\"ה לכן אמור – חלק א'"}
+ ],
  "facts":{
   "class_matches_accepted":359,
   "class_matches_files":1775,
@@ -46,21 +275,64 @@
   "matches_pre_no_candidate":3529,
   "matches_pre_no_duration":0,
   "matches_pre_unmapped":958,
+  "piece_method_dibur_only":327,
+  "piece_method_dibur_year":797,
+  "piece_method_none":253,
+  "recordings_from_title":11481,
+  "recordings_hm":26178,
+  "recordings_hm_hours":12849.5,
+  "recordings_otzer":8971,
+  "recordings_otzer_hours":6024.7,
+  "recordings_with_work":20606,
+  "review_attribution":79,
+  "review_cluster_near":47,
+  "review_cluster_near_weak":53,
+  "review_label_needs_review":147,
+  "review_language":12,
+  "review_language_series":9,
+  "review_match_class":419,
+  "review_match_multi_hit":110,
+  "review_open":928,
+  "review_possible_mislabel":28,
+  "review_speaker_ambiguous":1,
+  "review_speaker_hm_duplicate":2,
+  "review_speaker_no_match":7,
+  "review_speaker_strong_check":14,
+  "series_hm":434,
+  "series_hm_numbered":339,
+  "series_links":126,
+  "series_links_A":15,
+  "series_otzer":194,
   "speakers":208,
   "speakers_hm_only":150,
   "speakers_merged_exact":28,
   "speakers_merged_strong":14,
   "speakers_otzer_only":16,
-  "subjects.concepts":6632,
+  "subjects.concepts":5768,
   "subjects.hm_categories_piece":4872,
   "subjects.hm_categories_unknown":9,
   "subjects.hm_category_labels_unknown":8,
-  "subjects.label_map_accepted":0,
-  "subjects.label_queue":781,
+  "subjects.label_map_accepted":547,
+  "subjects.label_queue":694,
   "subjects.otzer_groups_exact":38,
   "subjects.otzer_terms":509,
-  "subjects.otzer_terms_hm_key":441,
+  "subjects.otzer_terms_hm_key":448,
   "subjects.otzer_terms_untyped":0,
-  "subjects.sources":16018
+  "subjects.sources":16018,
+  "transcripts_dup_ambiguous":419,
+  "transcripts_hm_credit_no_match":53,
+  "transcripts_lang_suspect":21,
+  "transcripts_near_dup_within":90,
+  "transcripts_no_section":4525,
+  "transcripts_no_work":3708,
+  "transcripts_piece_dibur_only":327,
+  "transcripts_piece_unmatched":253,
+  "transcripts_possible_mislabel":27,
+  "transcripts_rows":10989,
+  "transcripts_series_unplaced":26,
+  "transcripts_series_unplaced_series":26,
+  "transcripts_speaker_conflict":57,
+  "transcripts_speaker_identity":2,
+  "transcripts_speaker_unknown":2243
  }
 }

@@ -260,6 +260,92 @@ def check_anchors():
     return errs
 
 
+def check_series():
+    """SPEC 8 YK anchor on series_links: otzer YK (term 763) series link to HM 717, 690, 664, 651 as tier A;
+    every link names an otzer series and an HM series."""
+    ser, links = load('series'), load('series_links')
+    if ser is None or links is None:
+        return None
+    S = {r['ser_id']: r for r in ser}
+    errs = []
+    for l in links:
+        if S.get(l['otzer_ser_id'], {}).get('src') != 'otzer' or S.get(l['hm_ser_id'], {}).get('src') != 'hm':
+            errs.append(f'series_links {l["key"]}: bad series ids {l["otzer_ser_id"]} -> {l["hm_ser_id"]}')
+        if (l['tier'] == 'A') != (l['share'] >= 0.8 and l['files_matched'] >= 5):
+            errs.append(f'series_links {l["key"]}: tier {l["tier"]} breaks the share rule')
+    yk = 8                                      # speaker_id of otzer term 763 = HM author 8
+    got = {l['hm_ser_id'] for l in links if l['tier'] == 'A' and S[l['otzer_ser_id']]['speaker_id'] == yk}
+    miss = [c for c in (717, 690, 664, 651) if c not in got]
+    if miss:
+        errs.append(f'YK series_links: no tier-A link to HM series {miss}')
+    return errs
+
+
+def check_review():
+    """Every open review row names its override file and key; the file is one of the six override names."""
+    rv = load('review')
+    if rv is None:
+        return None
+    names = {f'data/overrides/{n}.json' for n in build.OVERRIDE_NAMES}
+    errs = []
+    for r in rv:
+        if r['status'] not in ('open', 'decided'):
+            errs.append(f'review {r["key"]}: status {r["status"]!r}')
+        if r['status'] == 'open' and (r['override_file'] not in names or not r['override_key']):
+            errs.append(f'review {r["key"]} ({r["kind"]}): open but names no override file/key')
+    return errs
+
+
+def check_transcripts():
+    """rank is 1..n by score; score = gain x leverage; gain = sum of weights; the YK 6718-6756 set is covered by
+    series_unplaced."""
+    tp, rec = load('transcript_priority'), load('recordings')
+    if tp is None or rec is None:
+        return None
+    import transcripts
+    errs = []
+    ranks = sorted(r['rank'] for r in tp)
+    if ranks != list(range(1, len(tp) + 1)):
+        errs.append('transcript_priority: ranks are not 1..n')
+    order = sorted(tp, key=lambda r: (-r['score'], r['rid']))
+    if [r['rank'] for r in order] != list(range(1, len(tp) + 1)):
+        errs.append('transcript_priority: rank is not score desc, then rid')
+    for r in tp:
+        if r['gain'] != sum(transcripts.WEIGHTS[k] for k in r['reasons']) or r['score'] != r['gain'] * r['leverage']:
+            errs.append(f'transcript_priority {r["rid"]}: gain/score do not add up')
+    covered = {x for r in tp if 'series_unplaced' in r['reasons'] for x in [r['rid']] + r['refs']}
+    yk = [r['rid'] for r in rec if r['src'] == 'otzer' and r['otzer_shiur_id'] is not None
+          and 6718 <= r['otzer_shiur_id'] <= 6756]
+    miss = [x for x in yk if x not in covered]
+    if not yk or miss:
+        errs.append(f'YK 6718-6756: {len(miss)} of {len(yk)} recordings not under series_unplaced')
+    return errs[:50]
+
+
+def check_recording_ids():
+    """recordings: source ids exist; speaker, series and cluster ids exist in their datasets."""
+    rec = load('recordings')
+    if rec is None:
+        return None
+    inp = _inp()
+    media, items = inp.by_key('oz_media'), inp.by_key('hm_items')
+    spk = {r['speaker_id'] for r in load('speakers') or []}
+    ser = {r['ser_id'] for r in load('series') or []}
+    cl = {r['cluster_id'] for r in load('clusters') or []}
+    errs = []
+    for r in rec:
+        if r['src'] == 'otzer':
+            ok = r['otzer_media_id'] in media and r['rid'] == r['otzer_media_id'] + 1_000_000
+        else:
+            ok = r['hm_item_id'] in items and r['rid'] == r['hm_item_id']
+        if not ok:
+            errs.append(f'recordings {r["rid"]}: bad source id')
+        for col, have in (('speaker_id', spk), ('series_id', ser), ('cluster_id', cl)):
+            if r[col] is not None and r[col] not in have:
+                errs.append(f'recordings {r["rid"]}: {col} {r[col]} unknown')
+    return errs[:50]
+
+
 # SPEC section 4 expectations: (fact in summary.json, expected). A difference over 2% fails unless EXPLAINED
 # names it (the explanation moves to docs/method.md with the docs).
 EXPECTED = [
@@ -274,6 +360,11 @@ EXPECTED = [
     ('flags_hm_filename_names_other_speaker', 28), ('flags_otzer_filename_names_other_speaker', 4),
     ('flags_otzer_no_speaker', 15), ('flags_otzer_id3_artist_conflict', 7),
     ('flags_same_bytes_different_author', 10),
+    ('recordings_otzer', 8971), ('piece_method_dibur_year', 721), ('piece_method_dibur_only', 392),
+    ('piece_method_none', 302),
+    ('subjects.otzer_terms', 509), ('subjects.otzer_terms_untyped', 0), ('subjects.otzer_groups_exact', 38),
+    ('subjects.otzer_terms_hm_key', 429), ('subjects.hm_categories_unknown', 359),
+    ('subjects.hm_category_labels_unknown', 250),
 ]
 EXPLAINED = {
     'speakers_otzer_only': 'Piekarski (term 884) is a 16th unmerged otzer row, method ambiguous, tier B; '
@@ -300,6 +391,19 @@ EXPLAINED = {
     'flags_same_bytes_different_author': 'counts a group when author_id differs (9) or the author named in '
                                          'a file name differs (the 10 Zwiebel/Yoel Kahn groups incl. '
                                          '5252/48928); overlap 0',
+    'piece_method_dibur_year': 'classes; an undated work\'s maamar (Torah Or, Likkutei Torah, ...) matches on '
+                               'owner and words with year 0, which adds about 340 classes the strict year rule '
+                               'left dibur_only; 1,124 classes match in all (analyst 1,113)',
+    'piece_method_dibur_only': 'the other side of piece_method_dibur_year (undated-work maamarim move up)',
+    'piece_method_none': 'prefix matching (>= 2 skeleton words, either direction) places about 50 more classes '
+                         'than the analyst three-word rule',
+    'subjects.otzer_terms_hm_key': 'more otzer terms match an HM key than the analyst 429 (it moves as '
+                                   'the Subjects vocabulary grows); the Subjects agent confirms the reason in '
+                                   'docs/method.md',
+    'subjects.hm_categories_unknown': 'SPEC 359 counts categories before the rule fixes; the build types all '
+                                      'but 9, all internal (see the subjects log line)',
+    'subjects.hm_category_labels_unknown': 'the same rule fixes (see subjects.hm_categories_unknown); 8 labels '
+                                           'remain and are in the label queue',
 }
 
 
@@ -377,18 +481,21 @@ CHECKS = [
     ('matches: one row per otzer file, tiers, clusters', check_matches),
     ('anchors (SPEC 8)', check_anchors),
     ('recordings: row counts', check_recordings),
+    ('recordings: source, speaker, series and cluster ids resolve', check_recording_ids),
+    ('series_links: share rule, YK anchor 717/690/664/651 tier A', check_series),
+    ('review: every open row names its override file and key', check_review),
+    ('transcript_priority: ranks, scores, YK 6718-6756 series_unplaced', check_transcripts),
     ('clusters: disjoint, id = smallest member', check_clusters),
     ('counts within 2% of SPEC 4, or explained', check_counts),
 ]
-# Still to write as their datasets land: 38 group terms reconcile and 0 of 509 untyped (Subjects); every
-# open review row names its override file; the YK anchor on series_links.
 
 
 def tree_hash():
     h = {}
     for p in sorted(glob.glob(os.path.join(DATA, '**', '*'), recursive=True)):
-        if os.path.isfile(p):
-            h[os.path.relpath(p, DATA)] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+        rel = os.path.relpath(p, DATA)
+        if os.path.isfile(p) and rel.split(os.sep)[0] not in build.PROTECTED:    # hand-edited: not build output
+            h[rel] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
     return h
 
 
