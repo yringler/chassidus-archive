@@ -1,0 +1,15 @@
+{
+ "dataset":"hidden_media",
+ "key":"id",
+ "format":"jsonl",
+ "sorted_by":"id",
+ "shard_rows":200,
+ "rows":215,
+ "bytes":35300,
+ "fields":["id","rest_status","shiur_id","part_no","url","url_source","page"],
+ "built_by":"scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-000030-012155.jsonl","rows":200,"key_min":30,"key_max":12155,"bytes":33656,"sha256":"ee97a0cc69160c745728637f995f72c2b8ebde341fbaad7d9c310b3477fd00a9"},
+  {"file":"ids-012207-013415.jsonl","rows":15,"key_min":12207,"key_max":13415,"bytes":1644,"sha256":"1cda15744653aca315165bef319836438afed9ec2ee69de1314e7cbfcf9778d3"}
+ ]
+}

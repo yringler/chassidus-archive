@@ -1,0 +1,14 @@
+{
+ "dataset":"flags",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":104,
+ "bytes":26260,
+ "fields":["key","rid","code","detail","suggested_speaker_id","tier"],
+ "built_by":"scripts/flags.py via scripts/build.py",
+ "shards":[
+  {"file":"ids-4386812782-1096930587488.jsonl","rows":104,"key_min":4386812782,"key_max":1096930587488,"bytes":26260,"sha256":"2957e383afcc27f22f772b91e6130403873dd680b049d6d4b5dfa67c63a09c00"}
+ ]
+}

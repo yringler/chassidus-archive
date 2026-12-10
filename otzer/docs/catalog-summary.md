@@ -5,9 +5,14 @@ All figures are **[V]** and come from the site's own data. Regenerate them from 
 ## Classes by language
 | Language | Classes |
 |---|---|
-| לשון הקודש | 1,845 |
-| אידיש | 1,241 |
+| לשון הקודש | 1,848 |
+| אידיש | 1,253 |
 | English | 9 |
+
+These are the site's own language counts, and they cover all 3,110 classes. The 15 classes with no speaker (12 Yiddish Tanya classes and 3 Lashon HaKodesh maamarim) are the difference from the 3,095 found by speaker; the earlier 1,845 / 1,241 counted only those 3,095.
+
+## Site counts per term vs the catalog
+`data/taxonomy/term_counts/` holds the site's `results_count` for all 579 terms next to the number of catalog classes carrying the term. They agree for 541 terms: every speaker, language and subject, 341 of 369 books and 130 of 140 topics. The 38 exceptions (28 `oz_litwork`, 10 `oz_topic`) all have `results_count` > `catalog_count`, and they are group terms such as תניא (758 vs 31), ספרי אדמו"ר הזקן (1,229 vs 37), פרשיות השבוע (945 vs 57) and the five books of the Torah. The site's query includes child terms, while a class carries only its leaf term, so these are parent terms of the book/topic hierarchy. `terms.json` has no parent field, so the hierarchy itself is not captured.
 
 ## Classes by subject (`oz_subject`)
 | Subject | Classes |
@@ -55,7 +60,7 @@ The full table, with Hebrew names, is in `data/catalog/by_presenter.csv`.
 - Likkutei Sichos: 129
 
 ## Multi-part classes
-- The classes have 8,786 parts in total.
+- The classes have 8,829 parts in total (8,786 for the 3,095 classes with a speaker).
 - The largest has 54 parts.
 
 ## Companion PDFs

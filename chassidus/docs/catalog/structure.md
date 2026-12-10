@@ -8,7 +8,7 @@ Library root (one per language) → sections → sub-sections (sefer / Rebbe / m
   he: 378 "לשון קודש"        → very small: ספרים → נגלה → 5 חומשים
 ```
 
-Root IDs come from `/config/{lang}` → `sideBar.availableLibraries` = `{"en":1,"yi":96,"he":378}`. Samples: [categories/1.json](../../raw/samples/json-cdn/categories/1.json), [96.json](../../raw/samples/json-cdn/categories/96.json), [378.json](../../raw/samples/json-cdn/categories/378.json).
+Root IDs come from `/config/{lang}` → `sideBar.availableLibraries` = `{"en":1,"yi":96,"he":378}`. Samples: [categories/1.json](https://json.heichalapp.com/categories/1), [96.json](https://json.heichalapp.com/categories/96), [378.json](https://json.heichalapp.com/categories/378).
 
 ## Things that cut across the tree
 
@@ -26,4 +26,4 @@ Root IDs come from `/config/{lang}` → `sideBar.availableLibraries` = `{"en":1,
 
 ## UI views
 
-Screenshots with extracted text: [`raw/screenshots/`](../../raw/screenshots/): author index, an author page, a category, the player, an English category.
+Screenshots with extracted text were taken of the author index, an author page, a category, the player and an English category. They are not committed; [`raw/README.md`](../../raw/README.md#screenshots-page-screenshots-and-text) says how to retake them with `scripts/audit/cap.js`.

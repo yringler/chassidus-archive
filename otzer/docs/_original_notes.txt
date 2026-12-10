@@ -6,5 +6,5 @@ Enumeration recipes:
    20 results/page, JSON {results:{id:{...}},order:[ids],results_count}. Behind a JS cookie gate ("Checking your browser"); works from a real browser (Playwright, scripts/pw_enum.js).
    Parts of a multi-part shiur: same action with parts=<head_id> (not walked); parts are the following attachment IDs with filename suffix -2,-3...
 3) Server-rendered first page (no gate): GET /play/?filter[oz_presenter][]=<slug> -> inline "var browseFilter = {...}" JSON (first 20 + results_count).
-4) Term lists (ids, names, slugs): parsed from /play/ filter accordion -> raw/filters.json (oz_litwork 369, oz_presenter 58, oz_topic 140, oz_lang 3).
+4) Term lists (ids, names, slugs): parsed from /play/ filter accordion -> data/taxonomy/terms.json (oz_litwork 369, oz_presenter 58, oz_topic 140, oz_lang 3).
 Shiur ID == attachment ID of part 1.

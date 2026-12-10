@@ -1,6 +1,8 @@
 import os,json,random,subprocess,time,urllib.parse,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from shards import read_shards
 base=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')+'/'
-r=json.load(open(base+'data/catalog/media.json'))
+r=read_shards(base+'data/catalog/media')
 random.seed(int(sys.argv[2]) if len(sys.argv)>2 else 1)
 n=int(sys.argv[1])
 aud=[x for x in r if x['mime'].startswith('audio')]
