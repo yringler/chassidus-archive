@@ -6,15 +6,14 @@ This file tracks what still needs a person: open questions for the owner, cleanu
 
 ## Open questions for the owner
 
-1. **Nyack WAVs vs. MP3s.** The 9 WAVs in `תרס"ו - נייאק - אידיש` are the originals of the 9 MP3s in `אידיש - ישיבה/המשך תרס"ו/1. יום טוב...` (each WAV is ≈11.02× the MP3's size, the CD-to-128 kbps ratio). Both are converted for now. Should R2 keep only the WAV-derived version? Recommended: yes, it's the better source.
-2. **Monsey audience.** `היכל מנחם מונסי` classes are labeled audience `קהל`, meaning a public shul class. Is that right?
-3. **Nyack = yeshiva?** The Nyack WAVs are labeled `ישיבה` only because they match the yeshiva MP3s. Are the Yiddish yeshiva classes given in Nyack?
-4. **Language of `גמרא` and `שונות`.** No folder name says. Are they Yiddish or English?
-5. **`Shiur 14 (missing)`** is a full 26.6 MB file. What does "missing" mean here?
-6. **`באתי לגני תשי"א` (Girsa): `Shiur 2` and `Shiur 4` are byte-identical.** One shiur is probably missing from the Drive, and the other number is a copy.
-7. **`כימי צאתך תשל"ט`: `MG Pesach 1` and `Shiur 1` are byte-identical.** Is one of them a copy?
-8. **`תניא - אנגלית` has folders `1.` and `3.` but no `2.`.** Is that intentional?
-9. **Igeres Hateshuva (Monsey) switches from `Shiur 15` to `MG 16`–`MG 21`.** They're parsed as parts 16–21. What does "MG" stand for?
+1. **Monsey audience.** `היכל מנחם מונסי` classes are labeled audience `קהל`, meaning a public shul class. Is that right?
+2. **Nyack = yeshiva?** The Nyack WAVs are labeled `ישיבה` only because they match the yeshiva MP3s. Are the Yiddish yeshiva classes given in Nyack?
+3. **Language of `גמרא` and `שונות`.** No folder name says. Are they Yiddish or English?
+4. **`Shiur 14 (missing)`** is a full 26.6 MB file. What does "missing" mean here?
+5. **`באתי לגני תשי"א` (Girsa): `Shiur 2` and `Shiur 4` are byte-identical.** One shiur is probably missing from the Drive, and the other number is a copy.
+6. **`כימי צאתך תשל"ט`: `MG Pesach 1` and `Shiur 1` are byte-identical.** Is one of them a copy?
+7. **`תניא - אנגלית` has folders `1.` and `3.` but no `2.`.** Is that intentional?
+8. **Igeres Hateshuva (Monsey) switches from `Shiur 15` to `MG 16`–`MG 21`.** They're parsed as parts 16–21. What does "MG" stand for?
 
 ### Audio format (applies to every project; the default is in effect)
 - **Bitrate: 96 kbps mono MP3 (default) or 64 kbps?** Most gurari sources are 56–64 kbps at 44.1 kHz. An A/B test on 5 sources found 96k ≈5 dB cleaner than 64k on those, because each re-encode adds its own artifacts. 96k makes gurari ≈21 GB in R2; 64k would make it ≈14 GB.
@@ -43,6 +42,7 @@ This file tracks what still needs a person: open questions for the owner, cleanu
 
 ## Decided
 
+- **2026-12-10: Nyack — keep only the WAV-derived versions.** The 9 MP3s in `אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו` are lossy copies of the 9 WAVs in `תרס"ו - נייאק - אידיש/יום טוב` (same part numbers, each WAV ≈11× the MP3). The MP3 folder is excluded in `data/overrides.json`, its 9 R2 objects were deleted, and they stay in the catalog with `excluded=yes` and their Drive links.
 - **2026-12-10: ID3 artist is `Reb Moshe Eliyohu Gourarie`**, the spelling chassidus.com (Heichal Menachem) uses for him as author 73. He is also unified speaker 73; this is recorded as `unified_speaker_id` in `sync.json`. His own Drive files say "R' Moshe Gurary" / "הרב משה גוראריה".
 - **2026-12-10: loudness target −18 LUFS** (true peak −1.5 dBTP, LRA 11), instead of the proposed −16. The reason is headroom: at −16, MP3 encoding pushed true peaks up to +1 dBTP, and 11 of 24 sample files had samples at full scale. This applies to all projects.
 - **2026-12-10: originals are not stored in R2.** They stay in Google Drive, and the catalog keeps `drive_url` / `drive_download_url` for every file. Only the normalized MP3s go to R2.
@@ -80,31 +80,6 @@ Byte-identical size to another file: probably the same recording. **To resolve:*
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-03-02-09-34-45.mp3](https://drive.google.com/file/d/1wwv4CfZmt7vz_KDM5xzfQpk2QzAFVaQc/view) | `1wwv4CfZmt7vz_KDM5xzfQpk2QzAFVaQc` | same size as תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-03-02-09-34-45.mp3 [1pzD32K4] |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-03-09-09-37-45.mp3](https://drive.google.com/file/d/10pWVio6R3GzjIwTrurFbAuSiAs0HCXHO/view) | `10pWVio6R3GzjIwTrurFbAuSiAs0HCXHO` | same size as תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-03-09-09-37-45.mp3 [172TEVKm] |
 | [תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-03-09-09-37-45.mp3](https://drive.google.com/file/d/172TEVKmZs7yBM_NFrkLDWbZcUp7sWQLf/view) | `172TEVKmZs7yBM_NFrkLDWbZcUp7sWQLf` | same size as תניא - אנגלית/1. Likkutei Amorim/פרקים יח ואילך - עוד לא מסודר/SoundRecord-2025-03-09-09-37-45.mp3 [10pWVio6] |
-
-### `likely_same_recording` (18 files)
-
-Looks like the same recording in another format (e.g. WAV original + MP3 encode). **To resolve:** Keep the better source and exclude the other, or keep both.
-
-| File | drive_id | Notes |
-|---|---|---|
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 1.mp3](https://drive.google.com/file/d/1QdyXK4LUTW9DmD7Qzbicf9Do957jpKcl/view) | `1QdyXK4LUTW9DmD7Qzbicf9Do957jpKcl` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/שעור1.wav (size ratio 11.022) |
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 2.mp3](https://drive.google.com/file/d/1Ai4sRbUXfAjWOCuiNE_82JXY8Sq347al/view) | `1Ai4sRbUXfAjWOCuiNE_82JXY8Sq347al` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/שיעור2.wav (size ratio 11.022) |
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 3.mp3](https://drive.google.com/file/d/10Gj3RIk1Wwn8-yT7UVW6spzHTDeUznYk/view) | `10Gj3RIk1Wwn8-yT7UVW6spzHTDeUznYk` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/שיעור3.wav (size ratio 11.020) |
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 4.mp3](https://drive.google.com/file/d/1Kt2F25Guu5lSonWrGJDkgkHhhm_wF4oi/view) | `1Kt2F25Guu5lSonWrGJDkgkHhhm_wF4oi` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/שיעור4.wav (size ratio 11.021) |
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 5.mp3](https://drive.google.com/file/d/11C4G6VpV_1Hb4GGJWtZak5GjificVjdG/view) | `11C4G6VpV_1Hb4GGJWtZak5GjificVjdG` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/שיעור5.wav (size ratio 11.022) |
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 6.mp3](https://drive.google.com/file/d/1WM5o4n1igJFiWxd4eZKSjYnl8J6Su1ti/view) | `1WM5o4n1igJFiWxd4eZKSjYnl8J6Su1ti` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/שיעור 6.wav (size ratio 11.022) |
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 7.mp3](https://drive.google.com/file/d/18PAKpgJwWD3UWRdXsoAaocCvW1FuI8yb/view) | `18PAKpgJwWD3UWRdXsoAaocCvW1FuI8yb` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/שיעור 7.wav (size ratio 11.021) |
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 8.mp3](https://drive.google.com/file/d/1fl1anGg5tZz5h7RorI_7xu7rfDND0Shz/view) | `1fl1anGg5tZz5h7RorI_7xu7rfDND0Shz` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/שיעור 8.wav (size ratio 11.021) |
-| [אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 9.mp3](https://drive.google.com/file/d/1mKJXpoC1AuGdwr9NCiDVSRx05atAWTej/view) | `1mKJXpoC1AuGdwr9NCiDVSRx05atAWTej` | likely a 128 kbps encode of תרס"ו - נייאק - אידיש/יום טוב/shiur 9.wav (size ratio 11.021) |
-| [תרס"ו - נייאק - אידיש/יום טוב/shiur 9.wav](https://drive.google.com/file/d/1ZqikcG7cwBRpRPxO4z1kQ96ieoT_kFq7/view) | `1ZqikcG7cwBRpRPxO4z1kQ96ieoT_kFq7` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 9.mp3 (size ratio 11.021) |
-| [תרס"ו - נייאק - אידיש/יום טוב/שיעור2.wav](https://drive.google.com/file/d/1Pxsr8FjUQY7mD_tC0d2iG002EuEgi33F/view) | `1Pxsr8FjUQY7mD_tC0d2iG002EuEgi33F` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 2.mp3 (size ratio 11.022) |
-| [תרס"ו - נייאק - אידיש/יום טוב/שיעור3.wav](https://drive.google.com/file/d/1vBCnhjEqQSchnYomKfgmnLnP3zMHO8jg/view) | `1vBCnhjEqQSchnYomKfgmnLnP3zMHO8jg` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 3.mp3 (size ratio 11.020) |
-| [תרס"ו - נייאק - אידיש/יום טוב/שיעור4.wav](https://drive.google.com/file/d/1PBEIZzzRdAx3QIhFEtPild9xGjlILlcL/view) | `1PBEIZzzRdAx3QIhFEtPild9xGjlILlcL` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 4.mp3 (size ratio 11.021) |
-| [תרס"ו - נייאק - אידיש/יום טוב/שיעור5.wav](https://drive.google.com/file/d/1eH7IRyvVIEAqWVP4vaMMT_W4BF5JV6V-/view) | `1eH7IRyvVIEAqWVP4vaMMT_W4BF5JV6V-` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 5.mp3 (size ratio 11.022) |
-| [תרס"ו - נייאק - אידיש/יום טוב/שיעור 6.wav](https://drive.google.com/file/d/17RPkGVb4EE4TmzmHXKNZWOe1j5nK8rx7/view) | `17RPkGVb4EE4TmzmHXKNZWOe1j5nK8rx7` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 6.mp3 (size ratio 11.022) |
-| [תרס"ו - נייאק - אידיש/יום טוב/שיעור 7.wav](https://drive.google.com/file/d/1KMJ1H8Wx7SMO2E3VSUskbvkC6sLlvZxZ/view) | `1KMJ1H8Wx7SMO2E3VSUskbvkC6sLlvZxZ` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 7.mp3 (size ratio 11.021) |
-| [תרס"ו - נייאק - אידיש/יום טוב/שיעור 8.wav](https://drive.google.com/file/d/1jXVH-S5FEj5NAwT4RQD2GshiRZq-Lctl/view) | `1jXVH-S5FEj5NAwT4RQD2GshiRZq-Lctl` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 8.mp3 (size ratio 11.021) |
-| [תרס"ו - נייאק - אידיש/יום טוב/שעור1.wav](https://drive.google.com/file/d/1ZrTZhRzfFyK3-WsasZQ7T2SmwB03FRxL/view) | `1ZrTZhRzfFyK3-WsasZQ7T2SmwB03FRxL` | likely the original of אידיש - ישיבה/המשך תרס"ו/1. יום טוב של ראש השנה תרס"ו/Shiur 1.mp3 (size ratio 11.022) |
 
 ### `mislabeled_type` (1 file)
 
@@ -219,6 +194,6 @@ Listed only when a person can act: the file failed or is quarantined (the sync s
 | [תניא - אנגלית/3. Igeres Hateshuva/Shiur 5 (Perek 2).mp3](https://drive.google.com/file/d/1PolQDUxeZ6eR0hqU1_lZFOnScyVwWQ84/view) | yes | noisy source: loudness is only ~10.4 dB above the background |
 | [תניא - אנגלית/3. Igeres Hateshuva/Shiur 6 (Perek 3 (1)).mp3](https://drive.google.com/file/d/110IrYicVqnkhqUiNJyQOMCvvv37Px7EJ/view) | yes | noisy source: loudness is only ~9.0 dB above the background |
 
-**Audio summary** (679 synced files, 46 listed above, 179 with no warning at all): 146 of 679 sources have some clipping, median 0.012% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 375 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 101 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 14, source partially damaged 1.
+**Audio summary** (670 synced files, 46 listed above, 172 with no warning at all): 146 of 670 sources have some clipping, median 0.012% of samples; it cannot be repaired, so a file is listed above only at 0.15% or more (0 files); 373 have a source true peak over 0 dBTP (informational; the output is limited to −1.5 dBTP); 101 were recorded below 44.1 kHz and upsampled (informational); other warnings, not listed per file: source has genuinely different channels; kept stereo at N kbps 14, source partially damaged 1.
 
 <!-- END GENERATED REVIEW QUEUE -->

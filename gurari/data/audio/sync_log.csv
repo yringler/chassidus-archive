@@ -7,3 +7,4 @@
 2026-12-10T08:54:26Z,2026-12-10T10:44:11Z,6585,--project gurari --max-hours 1.8 --jobs 4 --tmp-dir /tmp/claude-0/s/165240045640/scratchpad/synctmp,2,679,283,441,new=396;noop=282;skipped_unchanged=1,new=158,0,3081633706,4651630947,107.005,yes
 2026-12-10T10:44:19Z,2026-12-10T12:34:00Z,6581,--project gurari --max-hours 1.8 --jobs 4 --tmp-dir /tmp/claude-0/s/165240045640/scratchpad/synctmp,2,679,441,621,new=238;noop=440;skipped_unchanged=1,new=180,0,3707434048,4781707617,110.683,yes
 2026-12-10T12:34:07Z,2026-12-10T13:08:49Z,2081,--project gurari --max-hours 1.8 --jobs 4 --tmp-dir /tmp/claude-0/s/165240045640/scratchpad/synctmp,2,679,621,679,new=58;noop=620;skipped_unchanged=1,new=58,0,2172951963,1350198954,31.253,
+2026-12-10T13:14:41Z,2026-12-10T13:14:45Z,4,--project gurari --no-crawl,2,679,679,670,delete_excluded=9;noop=669;skipped_unchanged=1,deleted=9,0,0,0,0.0,
