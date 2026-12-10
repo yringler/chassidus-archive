@@ -28,7 +28,7 @@ This project holds the design and the code of four public websites built from th
 - **[V]** 36,017 recordings on the sites: 35,149 from `../unified/` and 868 teacher-archive files in R2 (669 gurari, 199 baras).
 - **[V]** Only those 868 are on storage the owner controls. HM (26,178) and otzer (8,971) audio can only be hotlinked, and both sources require permission; playback is a per-source switch that defaults to "link out".
 - **[V]** The whole catalog as one columnar index is 3.3 MB, 471 KB gzip, so search and faceting run in the browser with no server.
-- **[V]** The built static archive is 51,954 files (51,709 pages), over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection is 9,046, explore 153, home 57 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
+- **[V]** The built static archive is 54,072 files (53,828 pages), over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection is 9,046, explore 153, home 57 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
 - Four Workers, each host a Custom Domain from `config/site.json`: `shiurim-archive` (static, no script), `shiurim-explore` (single-page app, no script), `shiurim-home` (landing, no script), `shiurim-collections` (mini-site collection, a small script for `/today` redirects and 404s).
 - All four use Web Awesome 3.16.0 (free tier, npm, self-hosted) with a different token set each; the archive loads only its CSS.
 

@@ -60,7 +60,7 @@ export default definePage<Subject>({
 });
 ```
 
-- **`routes(model)`** returns `Route[]` (any iterable): `{ path, data, sitemap? }`. `path` is the URL: lower-case ASCII matching `ROUTE_PATH` (`/`, `/r/5411`, `/speakers/8-reb-yoel-kahn/page/2`), no trailing slash, no query. `/` is written to `index.html`, every other path to `<path>.html`. Duplicate paths across modules fail the build. Use the `path` fields the data already carries (`Speaker.path`, `Subject.path`, `Series.path`, `Unit.path`); recordings are `/r/<id>`.
+- **`routes(model)`** returns `Route[]` (any iterable): `{ path, data, sitemap? }`. `path` is the URL: lower-case ASCII matching `ROUTE_PATH` (`/`, `/r/5411`, `/speakers/8-reb-yoel-kahn/seforim/w/tanya/page/2`), no trailing slash, no query. `/` is written to `index.html`, every other path to `<path>.html`. Duplicate paths across modules fail the build. Use the `path` fields the data already carries (`Speaker.path`, `Subject.path`, `Series.path`, `Unit.path`); recordings are `/r/<id>`.
 - **`render(route, model, ctx)`** returns the whole document, normally `ctx.layout({...})`. It must be a pure function of its arguments (the optional Free-plan worker F1 would call it at request time).
 - Pages are template strings. **Every string from the data goes through `ctx.esc`, `ctx.text`, `ctx.name`, `ctx.pick` or `ctx.label`**; never interpolate a data string raw, never build a URL from data except `play`/`link` URLs (done for you in the recording page) and the `path` fields.
 - Chrome strings are written in both languages with `ctx.ui('Speakers', 'דוברים')` (owner decision 9: one URL per page, `html[data-ui]` picks the set). `strings.ts` holds the shared ones (`S.speakers`, …); add page-specific ones inline with `ctx.ui`.

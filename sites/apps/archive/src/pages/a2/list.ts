@@ -9,7 +9,7 @@
  * - at most `PAGE` recording rows (or table rows) per page, further pages at `<path>/page/<n>`;
  * - every data string goes through a ctx helper; numbers are the only interpolated values.
  */
-import type { Facet, Ordinal, Sid, Subject, SubjectIndex, Totals } from '@tlt/data/types';
+import type { Facet, Ordinal, Sid, Speaker, SpeakerId, Subject, SubjectIndex, Totals } from '@tlt/data/types';
 import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
 import { FACET_NAMES, S } from '../../build/strings';
 
@@ -93,6 +93,8 @@ export interface Grouping {
   within?(a: Ordinal, b: Ordinal): number;
   /** Row options for a row in the group. */
   row?(o: Ordinal, key: string): RecordingRowOptions;
+  /** Give each group an anchor (`groupId(key)`), for a table of contents. */
+  anchors?: boolean;
 }
 
 /** Sorts the whole list by group, then within the group, so that pages slice it consistently. */
@@ -124,7 +126,8 @@ export function groupedList(ctx: Ctx, model: Model, list: readonly Ordinal[], g:
   const flush = () => {
     if (cur === null) return;
     const h = g.head(cur);
-    parts.push(`<section data-group>${h ? `<h3 class="group-h">${h}</h3>` : ''}<ol class="recs">${rows.join('')}</ol></section>`);
+    const id = g.anchors ? ` id="${groupId(cur)}"` : '';
+    parts.push(`<section data-group${id}>${h ? `<h3 class="group-h">${h}</h3>` : ''}<ol class="recs">${rows.join('')}</ol></section>`);
     rows = [];
   };
   for (const o of list) {
@@ -145,13 +148,16 @@ export function plainList(ctx: Ctx, list: readonly Ordinal[], opts: (o: Ordinal,
   return `<ol class="recs"${start > 1 ? ` start="${start}"` : ''}${list.length > 50 ? ' data-filter' : ''}>${list.map((o, k) => ctx.recordingRow(o, opts(o, k))).join('')}</ol>`;
 }
 
-/** Group by speaker: largest first, "Speaker not listed" last; the speaker is in the heading, not the rows. */
-export function bySpeaker(ctx: Ctx, model: Model): Grouping {
+/** Group by speaker: largest first, "Speaker not listed" last; the speaker is in the heading, not the rows.
+ * On a subject's page (`about`), a speaker with a slice page on it gets a link there beside the name. */
+export function bySpeaker(ctx: Ctx, model: Model, about?: Subject): Grouping {
   return {
     key: (o) => String(model.index.sp[o] ?? ''),
     head: (k) => {
       const sp = k ? model.speaker(Number(k)) : undefined;
-      return sp ? ctx.link(sp) : ctx.ui(...S.noSpeaker);
+      if (!sp) return ctx.ui(...S.noSpeaker);
+      const href = about ? sliceHref(model, sp.id, about) : null;
+      return ctx.link(sp) + (href ? ` <a class="slice" href="${ctx.esc(href)}">${sliceLabel(ctx, sliceCount(catalog(model, sp.id), about!.i))}</a>` : '');
     },
     rank: (k, n) => (k ? -n : 1),
     row: () => ({ speaker: false }),
@@ -287,7 +293,7 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
   const s = model.subjects[route.data.item]!;
   const { page, pages } = route.data;
   const base = s.path;
-  const g = spec.grouping ?? bySpeaker(ctx, model);
+  const g = spec.grouping ?? bySpeaker(ctx, model, s);
   const all = sortGrouped(model, spec.list ?? canonical(model, model.bySubject(s.i)), g);
   const rows = slicePage(all, page);
   const aliases = s.aliases.filter((a) => a !== s.label_he && a !== s.label_en).slice(0, 8);
@@ -364,11 +370,112 @@ export const isNumbered = (s: Subject): boolean => /^(?:chapter |perek |siman |s
 /** Every sid of a list of subjects (for chips). */
 export const sids = (l: readonly Subject[]): Sid[] => l.map((s) => s.sid);
 
-/** The speakers of a list with their counts, the largest `cap`. */
-export function speakerChips(ctx: Ctx, model: Model, list: readonly Ordinal[], cap = 15): string {
+/** "all 494 on this →": the link from a subject page to one speaker's slice of it. */
+export const sliceLabel = (ctx: Ctx, n: number): string => ctx.ui(`all ${ctx.count(n)} on this →`, `כל ה־${ctx.count(n)} בנושא זה ←`);
+
+/** The speakers of a list with their counts, the largest `cap`. On a subject's page (`about`), a
+ * speaker's count links to that speaker's slice of the subject when it has one. */
+export function speakerChips(ctx: Ctx, model: Model, list: readonly Ordinal[], cap = 15, about?: Subject): string {
   const counts = speakerCounts(model, list);
-  const shown = counts.slice(0, cap).map(([id, n]) => [ctx.link(model.speaker(id)!, ctx.pick(model.speaker(id)!.name_he, model.speaker(id)!.name_en)), n] as [string, number]);
+  const shown = counts.slice(0, cap).map(([id, n]) => {
+    const sp = model.speaker(id)!;
+    const name = ctx.link(sp, ctx.pick(sp.name_he, sp.name_en));
+    const href = about ? sliceHref(model, id, about) : null;
+    return href ? `<li>${name} <a class="count" href="${ctx.esc(href)}">${ctx.count(n)}</a></li>` : `<li>${name} <span class="count">${ctx.count(n)}</span></li>`;
+  });
   const rest = counts.length - shown.length;
-  return countChips(ctx, shown) + (rest > 0 ? `<p class="more">${ctx.ui(`and ${rest} more`, `ועוד ${rest}`)}</p>` : '');
+  return (shown.length ? `<ul class="chips">${shown.join('')}</ul>` : '') + (rest > 0 ? `<p class="more">${ctx.ui(`and ${rest} more`, `ועוד ${rest}`)}</p>` : '');
 }
 
+
+// ---------------------------------------------------------------------------
+// Speaker × subject slices (concept-static.md#speaker-speakersid-slug)
+// ---------------------------------------------------------------------------
+
+/** A speaker × subject pair gets its own page from this many recordings (owner decision 2026-12-10). */
+export const SLICE_MIN = 10;
+/** Speaker pages over this many recordings show an outline instead of the whole list. */
+export const OUTLINE_OVER = PAGE;
+/** Facets that can be sliced by speaker. Tags are free-text labels and stay out. */
+export const SLICE_FACETS: ReadonlySet<Facet> = new Set<Facet>([
+  'rebbe', 'work', 'section', 'piece', 'chumash', 'parsha', 'calendar', 'year', 'genre', 'topic', 'person',
+]);
+
+/** A speaker's canonical rows, and those rows per subject. A row counts for a subject when it is
+ * tagged with it or with anything under it (a Tanya chapter counts for Tanya), as `Subject.total` does. */
+export interface Catalog {
+  rows: readonly Ordinal[];
+  by: ReadonlyMap<SubjectIndex, readonly Ordinal[]>;
+}
+
+const catalogs = new WeakMap<Model, Map<SpeakerId, Catalog>>();
+
+export function catalog(model: Model, id: SpeakerId): Catalog {
+  let m = catalogs.get(model);
+  if (!m) catalogs.set(model, (m = new Map()));
+  let c = m.get(id);
+  if (c) return c;
+  const rows = canonical(model, model.bySpeaker(id));
+  const by = new Map<SubjectIndex, Ordinal[]>();
+  for (const o of rows) {
+    const seen = new Set<SubjectIndex>();
+    for (const i of model.index.f[o]!)
+      for (const a of model.ancestors(i)) {
+        if (seen.has(a.i) || !SLICE_FACETS.has(a.facet)) continue;
+        seen.add(a.i);
+        let l = by.get(a.i);
+        if (!l) by.set(a.i, (l = []));
+        l.push(o);
+      }
+  }
+  m.set(id, (c = { rows, by }));
+  return c;
+}
+
+/** How many of the speaker's recordings are on the subject. */
+export const sliceCount = (cat: Catalog, i: SubjectIndex): number => cat.by.get(i)?.length ?? 0;
+/** Does the pair have a page? At least `SLICE_MIN` recordings, and not the speaker's whole catalog (that is the speaker page). */
+export const isSlice = (cat: Catalog, i: SubjectIndex): boolean => {
+  const n = sliceCount(cat, i);
+  return n >= SLICE_MIN && n < cat.rows.length;
+};
+/** `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tanya`. */
+export const slicePath = (sp: Speaker, s: Subject): string => `${sp.path}${s.path}`;
+/** Every subject the speaker has a slice page for. */
+export const slicesOf = (model: Model, id: SpeakerId): Subject[] => {
+  const cat = catalog(model, id);
+  return [...cat.by.keys()].filter((i) => isSlice(cat, i)).map((i) => model.subjects[i]!);
+};
+/** The slice page of a speaker on a subject, or null when the pair has none. */
+export function sliceHref(model: Model, id: SpeakerId, s: Subject): string | null {
+  const sp = model.speaker(id);
+  return sp && isSlice(catalog(model, id), s.i) ? slicePath(sp, s) : null;
+}
+
+/** Anchor id of a group in a grouped list. */
+export const groupId = (key: string): string => `g-${key || 'none'}`;
+
+/** Groups of a sorted list with their first page and size, for a table of contents. */
+export function groupsOf(list: readonly Ordinal[], g: Grouping): { key: string; page: number; n: number }[] {
+  const out: { key: string; page: number; n: number }[] = [];
+  list.forEach((o, k) => {
+    const key = g.key(o);
+    const last = out[out.length - 1];
+    if (last && last.key === key) last.n++;
+    else out.push({ key, page: Math.floor(k / PAGE) + 1, n: 1 });
+  });
+  return out;
+}
+
+/** A table of contents of a grouped list: each group with its count, linked to `href(key)` when given (a narrower page), else to where it starts. */
+export function groupToc(ctx: Ctx, base: string, list: readonly Ordinal[], g: Grouping, label: (key: string) => string, href?: (key: string) => string | null): string {
+  const groups = groupsOf(list, g);
+  if (groups.length < 2) return '';
+  return (
+    `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">${ctx.ui('Contents', 'תוכן')}</h2><ul class="chips">` +
+    groups
+      .map((x) => `<li><a href="${ctx.esc(href?.(x.key) ?? `${pagePath(base, x.page)}#${groupId(x.key)}`)}">${label(x.key)}</a> <span class="count">${ctx.count(x.n)}</span></li>`)
+      .join('') +
+    `</ul></nav>`
+  );
+}
