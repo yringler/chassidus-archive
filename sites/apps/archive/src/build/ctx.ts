@@ -3,7 +3,7 @@
  * recording rows and the page layout. Pure functions of the model and the built asset names.
  */
 import type { Facet, RecordingDetail, Series, Sid, Subject, SubjectIndex } from '@tlt/data/types';
-import type { ChipOptions, Crumb, Ctx, Entity, Model, PageSpec, RecordingRowOptions, SeriesTitleWithin } from './contract';
+import { otzerTermHasPage, type ChipOptions, type Crumb, type Ctx, type Entity, type Model, type PageSpec, type RecordingRowOptions, type SeriesTitleWithin } from './contract';
 import { esc, isHebrew, jsonScript, plain } from './html';
 import { FACET_NAMES, LANG_NAMES, S, type StringKey } from './strings';
 
@@ -101,7 +101,7 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
     if ('label_parts' in e) return e.path;
     if ('uid' in e) return e.path;
     if ('owner' in e) return model.subject(e.sid)?.path ?? null;
-    if ('taxonomy' in e) return `/sources/otzer/${e.id}`;
+    if ('taxonomy' in e) return otzerTermHasPage(e) ? `/sources/otzer/${e.id}` : null;
     // HM category: a node with children has a source-tree page; a leaf that is a class has /c/<id>.
     if (model.hmChildren(e.id).length) return `/sources/hm/${e.id}`;
     return model.unit(e.id)?.path ?? null;

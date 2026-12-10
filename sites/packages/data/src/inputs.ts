@@ -109,6 +109,8 @@ export interface OtzerShiur {
   courtesy: string;
   courtesy_url: string;
   part_ids: number[];
+  presenter_ids: number[];
+  lang_ids: number[];
   litwork_ids: number[];
   topic_ids: number[];
 }

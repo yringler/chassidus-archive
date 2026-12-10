@@ -72,6 +72,12 @@ export interface PageModule<D = unknown> {
 }
 
 /** Helper for type inference: `export default definePage<MyData>({ routes, render })`. */
+/**
+ * Whether an otzer term gets a `/sources/otzer/<id>` page. Speaker and language terms do not:
+ * the archive's own speaker pages cover the first, and a language term would list every class.
+ */
+export const otzerTermHasPage = (t: { taxonomy: string }): boolean => t.taxonomy === 'oz_litwork' || t.taxonomy === 'oz_topic';
+
 export function definePage<D>(m: PageModule<D>): PageModule<D> {
   return m;
 }

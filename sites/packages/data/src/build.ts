@@ -484,7 +484,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ids: {
         rid: r.rid, otzer_media_id: r.otzer_media_id, otzer_shiur_id: r.otzer_shiur_id, hm_item_id: r.hm_item_id,
         hm_category_ids: r.hm_category_ids ?? [],
-        otzer_term_ids: sh ? [...new Set([...sh.litwork_ids, ...sh.topic_ids])].sort((a, b) => a - b) : [],
+        otzer_term_ids: sh ? [...new Set([...sh.presenter_ids, ...sh.lang_ids, ...sh.litwork_ids, ...sh.topic_ids])].sort((a, b) => a - b) : [],
         drive_id: x.teacher ? x.teacher.file.drive_id : null, teacher_key: x.teacher ? x.teacher.file.key : null,
       },
       hm_paths: (r.hm_category_ids ?? []).flatMap((c) => {

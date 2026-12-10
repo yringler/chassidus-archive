@@ -4,7 +4,7 @@
  */
 import { playback } from '@tlt/data-client';
 import type { Ordinal, PlaySource, RecordingDetail, Subject } from '@tlt/data/types';
-import { definePage, type Crumb, type Ctx, type Model } from '../build/contract';
+import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model } from '../build/contract';
 import { LANG_NAMES, S, SRC_NAMES } from '../build/strings';
 import { attrJson } from '../build/html';
 
@@ -274,7 +274,8 @@ function sourcePaths(ctx: Ctx, model: Model, r: RecordingDetail): string {
     const segs = path.map((id) => model.hmCategory(id)).filter((c) => !!c).slice(-4);
     if (segs.length) items.push(`<li>${ctx.ui('Heichal Menachem', 'היכל מנחם')}: <span class="path">${segs.map((c) => `<span>${ctx.link(c)}</span>`).join('')}</span></li>`);
   }
-  const terms = r.ids.otzer_term_ids.map((id) => model.otzerTerm(id)).filter((t) => !!t);
+  // Speaker and language terms have no source page; the speaker is in the heading already.
+  const terms = r.ids.otzer_term_ids.map((id) => model.otzerTerm(id)).filter((t): t is NonNullable<typeof t> => !!t && otzerTermHasPage(t));
   if (terms.length) items.push(`<li>${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}: ${terms.map((t) => ctx.link(t)).join(', ')}</li>`);
   return items.length
     ? `<section><h2 id="src-h">${ctx.ui('Where it sits on the source site', 'היכן הוא באתר המקור')}</h2><ul class="src-path">${items.join('')}</ul></section>`

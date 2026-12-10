@@ -70,7 +70,7 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 | Language | `/languages/<yi\|he\|en>` | 3 |
 | Series index, series | `/series`, `/series/<ser_id>` | **[V]** 628 + 10 further list pages |
 | Teacher archive, folder | `/teachers/<gurari\|baras>`, `/teachers/<name>/<k>` | **[V]** 2 + 111 (93 + 18) |
-| Source trees | `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` | **[V]** 2,450 HM categories that have children; **[V]** 570 otzer terms (`../otzer/data/taxonomy/terms.json`) |
+| Source trees | `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` | **[V]** 2,450 HM categories that have children; the otzer work and topic terms (`../otzer/data/taxonomy/terms.json`; speaker and language terms get no page) |
 | Search | `/search` | 1 |
 | About, data, credits, 404 | `/about`, `/about/data`, `/about/credits`, `/404` | 4 |
 | Further pages of subject lists | `…/page/<n>` | **[V]** 509 at 200 rows a page |

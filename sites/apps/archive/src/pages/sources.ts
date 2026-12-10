@@ -5,11 +5,11 @@
  * - An HM node (a category with children; no node has more than 84) lists its children:
  *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
  *   recording; then any items filed directly in the node.
- * - An otzer term (every one in `sources/otzer-terms.json`) lists its child terms, then the
- *   recordings filed under it grouped by class, 200 a page.
+ * - An otzer work or topic term lists its child terms, then the recordings filed under it
+ *   grouped by class, 200 a page. Speaker and language terms get no page (`otzerTermHasPage`).
  */
 import type { HmCategory, Ordinal, OtzerTerm } from '@tlt/data/types';
-import { definePage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
+import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
 import { classOrder, groupedList, type Grouping, lede, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, section, slicePage, sortGrouped } from './a2/list';
 
@@ -89,7 +89,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
       ctx.ui('Heichal Menachem (chassidus.com)', 'היכל מנחם (chassidus.com)'),
       `<ul>${hm.map((c) => `<li>${ctx.link(c)} <span class="count">${ctx.count(hmTotal.get(c.id) ?? 0)}</span></li>`).join('')}</ul>`,
     ) +
-    (['oz_litwork', 'oz_topic', 'oz_presenter', 'oz_lang'] as const)
+    (['oz_litwork', 'oz_topic'] as const)
       .map((tx) => {
         const l = roots.filter((t) => t.taxonomy === tx);
         return section(
@@ -177,7 +177,7 @@ export default definePage<Data>({
   routes: (model) => [
     { path: '/sources', data: { k: 'index' } as Data },
     ...model.hmCategories.filter((c) => model.hmChildren(c.id).length).map((c) => ({ path: `/sources/hm/${c.id}`, data: { k: 'hm', id: c.id } as Data })),
-    ...model.otzerTerms.flatMap((t) =>
+    ...model.otzerTerms.filter(otzerTermHasPage).flatMap((t) =>
       pagedRoutes(`/sources/otzer/${t.id}`, t.id, maps(model).otzer.get(t.id)?.length ?? 0).map((r) => ({ path: r.path, data: { k: 'otzer', ...r.data } as Data })),
     ),
   ],
