@@ -1,0 +1,358 @@
+/**
+ * Shared helpers of A2's entity and list pages (paging, grouped recording lists, count
+ * lists, the subject page template). This folder is not a page module: the driver only
+ * imports the `*.ts` files directly in `src/pages/`.
+ *
+ * Rules every list here follows (concept-static.md):
+ * - lists show canonical recordings only (a row with copies says "N copies"); a subject
+ *   whose rows are all copies lists the copies instead, so no page is empty;
+ * - at most `PAGE` recording rows (or table rows) per page, further pages at `<path>/page/<n>`;
+ * - every data string goes through a ctx helper; numbers are the only interpolated values.
+ */
+import type { Facet, Ordinal, Sid, Subject, SubjectIndex } from '@tlt/data/types';
+import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
+import { FACET_NAMES, S } from '../../build/strings';
+
+export const PAGE = 200;
+
+/** Route data of a paged page: what it lists, which page, how many. */
+export interface Paged<T> {
+  item: T;
+  page: number;
+  pages: number;
+}
+
+export const pageCount = (n: number): number => Math.max(1, Math.ceil(n / PAGE));
+export const pagePath = (base: string, page: number): string => (page > 1 ? `${base}/page/${page}` : base);
+
+/** One route per page of a list of `n` rows. */
+export function pagedRoutes<T>(base: string, item: T, n: number): Route<Paged<T>>[] {
+  const pages = pageCount(n);
+  return Array.from({ length: pages }, (_, k) => ({ path: pagePath(base, k + 1), data: { item, page: k + 1, pages } }));
+}
+
+export const slicePage = <T>(list: readonly T[], page: number): T[] => list.slice((page - 1) * PAGE, page * PAGE);
+
+/** "(page 2 of 7)" in both languages, or `''` on an unpaged list. */
+export function pageNote(ctx: Ctx, page: number, pages: number): string {
+  return pages > 1 ? ` <span class="count">${ctx.ui(`page ${page} of ${pages}`, `עמוד ${page} מתוך ${pages}`)}</span>` : '';
+}
+export const pageTitle = (title: string, page: number): string => (page > 1 ? `${title} (${page})` : title);
+
+/** The page links of a paged list: first, a window around the current page, last, previous / next. */
+export function pager(ctx: Ctx, base: string, page: number, pages: number): string {
+  if (pages <= 1) return '';
+  const want = new Set([1, pages, page - 2, page - 1, page, page + 1, page + 2].filter((p) => p >= 1 && p <= pages));
+  const nums = [...want].sort((a, b) => a - b);
+  const items: string[] = [];
+  if (page > 1) items.push(`<li><a class="chip" rel="prev" href="${pagePath(base, page - 1)}">${ctx.ui('← Previous', '→ הקודם')}</a></li>`);
+  let last = 0;
+  for (const p of nums) {
+    if (p > last + 1) items.push('<li aria-hidden="true">…</li>');
+    items.push(p === page ? `<li><span class="chip" aria-current="page">${p}</span></li>` : `<li><a class="chip" href="${pagePath(base, p)}">${p}</a></li>`);
+    last = p;
+  }
+  if (page < pages) items.push(`<li><a class="chip" rel="next" href="${pagePath(base, page + 1)}">${ctx.ui('Next →', 'הבא ←')}</a></li>`);
+  return `<nav class="pager" aria-labelledby="pager-h"><h2 id="pager-h" class="vh">${ctx.ui('Pages', 'עמודים')}</h2><ul class="chips">${items.join('')}</ul></nav>`;
+}
+
+/** Canonical ordinals of a list; all of them when none is canonical (a subject only copies carry). */
+export function canonical(model: Model, list: readonly Ordinal[]): Ordinal[] {
+  const c = list.filter((o) => model.index.c[o] === null);
+  return c.length ? c : [...list];
+}
+
+/** Rows sorted so that a class's parts stay together in class order (classes placed by their
+ * earliest part), then by part number, then ordinal. */
+export function classOrder(model: Model, a: Ordinal, b: Ordinal): number {
+  const ka = classKey(model, a);
+  const kb = classKey(model, b);
+  return ka[0] - kb[0] || ka[1] - kb[1] || (model.rows[a]!.part_no ?? 0) - (model.rows[b]!.part_no ?? 0) || a - b;
+}
+
+const unitFirst = new WeakMap<Model, Map<number, number>>();
+function classKey(model: Model, o: Ordinal): [number, number] {
+  const ref = model.rows[o]!.units[0];
+  if (!ref) return [o, 0];
+  let m = unitFirst.get(model);
+  if (!m) unitFirst.set(model, (m = new Map()));
+  let first = m.get(ref.uid);
+  if (first === undefined) m.set(ref.uid, (first = Math.min(...(model.unit(ref.uid)?.r ?? [o]))));
+  return [first, ref.ord];
+}
+
+/** A group key per row; rows with the same key are listed under one heading. */
+export interface Grouping {
+  key(o: Ordinal): string;
+  /** Heading HTML of a group (`''`: no heading). */
+  head(key: string): string;
+  /** Order of the groups: lower first. Default: by size, largest first. */
+  rank?(key: string, size: number): number;
+  /** Order inside a group (default: `classOrder`). */
+  within?(a: Ordinal, b: Ordinal): number;
+  /** Row options for a row in the group. */
+  row?(o: Ordinal, key: string): RecordingRowOptions;
+}
+
+/** Sorts the whole list by group, then within the group, so that pages slice it consistently. */
+export function sortGrouped(model: Model, list: readonly Ordinal[], g: Grouping): Ordinal[] {
+  const keys = new Map<Ordinal, string>();
+  const size = new Map<string, number>();
+  for (const o of list) {
+    const k = g.key(o);
+    keys.set(o, k);
+    size.set(k, (size.get(k) ?? 0) + 1);
+  }
+  const rank = new Map<string, number>();
+  for (const [k, n] of size) rank.set(k, g.rank ? g.rank(k, n) : -n);
+  const within = g.within ?? ((a: Ordinal, b: Ordinal) => classOrder(model, a, b));
+  return [...list].sort((a, b) => {
+    const ka = keys.get(a)!;
+    const kb = keys.get(b)!;
+    if (ka !== kb) return rank.get(ka)! - rank.get(kb)! || (ka < kb ? -1 : 1);
+    return within(a, b);
+  });
+}
+
+/** A list already sorted by `sortGrouped`, rendered as consecutive groups. Filterable over 50 rows. */
+export function groupedList(ctx: Ctx, model: Model, list: readonly Ordinal[], g: Grouping, opts: RecordingRowOptions = {}): string {
+  if (!list.length) return '';
+  const parts: string[] = [];
+  let cur: string | null = null;
+  let rows: string[] = [];
+  const flush = () => {
+    if (cur === null) return;
+    const h = g.head(cur);
+    parts.push(`<section data-group>${h ? `<h3 style="font-size:1.1em">${h}</h3>` : ''}<ol class="recs">${rows.join('')}</ol></section>`);
+    rows = [];
+  };
+  for (const o of list) {
+    const k = g.key(o);
+    if (k !== cur) {
+      flush();
+      cur = k;
+    }
+    rows.push(ctx.recordingRow(o, { ...opts, ...(g.row ? g.row(o, k) : {}) }));
+  }
+  flush();
+  return `<div class="groups"${list.length > 50 ? ' data-filter' : ''}>${parts.join('')}</div>`;
+}
+
+/** A plain ordered list of recordings (series and folder order). */
+export function plainList(ctx: Ctx, list: readonly Ordinal[], opts: (o: Ordinal, k: number) => RecordingRowOptions = () => ({}), start = 1): string {
+  if (!list.length) return '';
+  return `<ol class="recs"${start > 1 ? ` start="${start}"` : ''}${list.length > 50 ? ' data-filter' : ''}>${list.map((o, k) => ctx.recordingRow(o, opts(o, k))).join('')}</ol>`;
+}
+
+/** Group by speaker: largest first, "Speaker not listed" last; the speaker is in the heading, not the rows. */
+export function bySpeaker(ctx: Ctx, model: Model): Grouping {
+  return {
+    key: (o) => String(model.index.sp[o] ?? ''),
+    head: (k) => {
+      const sp = k ? model.speaker(Number(k)) : undefined;
+      return sp ? ctx.link(sp) : ctx.ui(...S.noSpeaker);
+    },
+    rank: (k, n) => (k ? -n : 1),
+    row: () => ({ speaker: false }),
+  };
+}
+
+/** The deepest subject of a facet on a row (a part of a work before the work), or undefined. */
+export function deepest(model: Model, o: Ordinal, facet: Facet): Subject | undefined {
+  let best: Subject | undefined;
+  for (const i of model.index.f[o]!) {
+    const s = model.subjects[i]!;
+    if (s.facet === facet && (!best || s.sid.length > best.sid.length)) best = s;
+  }
+  return best;
+}
+
+/** Group by a facet (work, year …): largest first, rows without it last under `none`. */
+export function byFacet(ctx: Ctx, model: Model, facet: Facet, none: string, rank?: (s: Subject | undefined, n: number) => number): Grouping {
+  return {
+    key: (o) => {
+      const s = deepest(model, o, facet);
+      return s ? String(s.i) : '';
+    },
+    head: (k) => (k ? ctx.link(model.subjects[Number(k)]!) : none),
+    rank: (k, n) => (rank ? rank(k ? model.subjects[Number(k)] : undefined, n) : k ? -n : 1),
+  };
+}
+
+/** Count of rows per subject of a facet over a list of ordinals, largest first. */
+export function facetCounts(model: Model, list: readonly Ordinal[], facet: Facet, deep = false): [Subject, number][] {
+  const m = new Map<SubjectIndex, number>();
+  for (const o of list) {
+    if (deep) {
+      const s = deepest(model, o, facet);
+      if (s) m.set(s.i, (m.get(s.i) ?? 0) + 1);
+    } else
+      for (const i of model.index.f[o]!) if (model.subjects[i]!.facet === facet) m.set(i, (m.get(i) ?? 0) + 1);
+  }
+  return [...m].map(([i, n]) => [model.subjects[i]!, n] as [Subject, number]).sort((a, b) => b[1] - a[1] || a[0].i - b[0].i);
+}
+
+/** Count of rows per speaker, largest first, speakers only. */
+export function speakerCounts(model: Model, list: readonly Ordinal[]): [number, number][] {
+  const m = new Map<number, number>();
+  for (const o of list) {
+    const sp = model.index.sp[o];
+    if (sp !== null && sp !== undefined) m.set(sp, (m.get(sp) ?? 0) + 1);
+  }
+  return [...m].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+}
+
+/** Links with counts as chips: `[html link, count][]`. */
+export function countChips(ctx: Ctx, items: readonly [string, number][]): string {
+  if (!items.length) return '';
+  return `<ul class="chips">${items.map(([l, n]) => `<li>${l} <span class="count">${ctx.count(n)}</span></li>`).join('')}</ul>`;
+}
+
+/** A section with a heading, or `''` when the body is empty. */
+export const section = (head: string, body: string): string => (body ? `<section><h2>${head}</h2>${body}</section>` : '');
+
+/** "1,234 recordings · 56.7 h · 12 speakers" as a lede. */
+export function lede(ctx: Ctx, parts: (string | false | null | undefined)[]): string {
+  const p = parts.filter((x): x is string => !!x);
+  return p.length ? `<p class="lede">${p.map((x) => `<span>${x}</span>`).join('')}</p>` : '';
+}
+export const nRecordings = (ctx: Ctx, n: number): string =>
+  n === 1 ? ctx.ui('1 recording', 'הקלטה אחת') : ctx.ui(`${ctx.count(n)} recordings`, `${ctx.count(n)} הקלטות`);
+export const nSpeakers = (ctx: Ctx, n: number): string =>
+  n === 1 ? ctx.ui('1 speaker', 'מגיד שיעור אחד') : ctx.ui(`${ctx.count(n)} speakers`, `${ctx.count(n)} מגידי שיעור`);
+
+/** The explore site's Browse filter for a subject (apps/explore/src/lib/browse.ts encoding). */
+export const exploreSubject = (s: Subject): string => `/browse?${s.facet}=${encodeURIComponent(s.slug)}`;
+
+/** Bilingual facet name. */
+export const facetName = (ctx: Ctx, f: Facet): string => ctx.ui(...FACET_NAMES[f]);
+
+/** Subjects that get a page: every one with recordings, and every ancestor of one (a chumash has none of its own). */
+export function subjectsWithPages(model: Model, facets: readonly Facet[]): Subject[] {
+  const keep = new Set<SubjectIndex>();
+  for (const s of model.subjects) {
+    if (s.recordings <= 0) continue;
+    for (const a of model.ancestors(s.i)) keep.add(a.i);
+  }
+  return model.subjects.filter((s) => keep.has(s.i) && facets.includes(s.facet));
+}
+
+/** Child subjects that have a page (recordings somewhere below them). */
+export function liveChildren(model: Model, i: SubjectIndex | null, facet?: Facet): Subject[] {
+  return model
+    .children(i)
+    .map((c) => model.subjects[c]!)
+    .filter((c) => (facet ? c.facet === facet : true) && hasRecordingsBelow(model, c));
+}
+
+function hasRecordingsBelow(model: Model, s: Subject): boolean {
+  if (s.recordings > 0) return true;
+  return model.children(s.i).some((c) => hasRecordingsBelow(model, model.subjects[c]!));
+}
+
+export interface SubjectPageSpec {
+  /** HTML shown above the list on page 1 only (grids, children, speakers …). */
+  top?: string;
+  /** How the recordings are grouped (default: by speaker). */
+  grouping?: Grouping;
+  /** Rows to list (default: the subject's canonical rows). */
+  list?: readonly Ordinal[];
+  /** HTML after the lede on every page (neighbours). */
+  nav?: string;
+  crumbs?: Crumb[];
+  /** Extra lede items. */
+  lede?: string[];
+  /** Heading of the list (default "Recordings"). */
+  listHead?: string;
+}
+
+/** The shared subject page: heading, aliases, lede, `top` (page 1), the grouped paged list, pager. */
+export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>, spec: SubjectPageSpec = {}): string {
+  const s = model.subjects[route.data.item]!;
+  const { page, pages } = route.data;
+  const base = s.path;
+  const g = spec.grouping ?? bySpeaker(ctx, model);
+  const all = sortGrouped(model, spec.list ?? canonical(model, model.bySubject(s.i)), g);
+  const rows = slicePage(all, page);
+  const aliases = s.aliases.filter((a) => a !== s.label_he && a !== s.label_en).slice(0, 8);
+  const main =
+    `<h1>${ctx.name(s.label_he, s.label_en) || ctx.esc(s.sid)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
+    lede(ctx, [
+      facetName(ctx, s.facet),
+      s.canonical > 0 && nRecordings(ctx, s.canonical),
+      s.hours > 0 && ctx.hours(s.hours),
+      s.speakers > 0 && nSpeakers(ctx, s.speakers),
+      ...(spec.lede ?? []),
+    ]) +
+    (aliases.length && page === 1 ? `<p class="count">${ctx.ui('Also called', 'נקרא גם')}: ${aliases.map((a) => ctx.text(a)).join(', ')}</p>` : '') +
+    (spec.nav ?? '') +
+    (page === 1 ? (spec.top ?? '') : '') +
+    (rows.length
+      ? `<section><h2>${spec.listHead ?? ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${groupedList(ctx, model, rows, g)}${pager(ctx, base, page, pages)}</section>`
+      : '');
+  return ctx.layout({
+    title: pageTitle(s.label_en ?? s.label_he ?? s.sid, page),
+    path: route.path,
+    main,
+    crumbs: spec.crumbs ?? ctx.crumbs(s),
+    description: [s.label_en, s.label_he].filter(Boolean).join(' · ') + `: ${s.canonical} recordings`,
+    explore: exploreSubject(s),
+    bodyClass: `page-subject page-${s.facet}`,
+  });
+}
+
+/** Routes for every page of each subject (paged on the length of its list). */
+export function subjectRoutes(model: Model, subjects: readonly Subject[]): Route<Paged<SubjectIndex>>[] {
+  return subjects.flatMap((s) => pagedRoutes(s.path, s.i, canonical(model, model.bySubject(s.i)).length));
+}
+
+/** Previous / next links among siblings. */
+export function siblingNav(ctx: Ctx, prev: Subject | undefined, next: Subject | undefined): string {
+  if (!prev && !next) return '';
+  return (
+    `<ul class="nav-pn">` +
+    (prev ? `<li class="prev"><a rel="prev" href="${ctx.esc(prev.path)}">${ctx.ui('←', '→')} ${ctx.label(prev)}</a></li>` : '') +
+    (next ? `<li class="next"><a rel="next" href="${ctx.esc(next.path)}">${ctx.label(next)} ${ctx.ui('→', '←')}</a></li>` : '') +
+    `</ul>`
+  );
+}
+
+/** A subject's label as a short grid cell: the number for numbered sections ("27" / "כז"), else the label. */
+export function cellLabel(ctx: Ctx, s: Subject): string {
+  const m = /^(?:chapter |perek |siman |section )?(\d+)$/i.exec(s.label_en ?? '');
+  if (m) {
+    const he = s.label_he?.replace(/^(פרק|סימן|אות)\s+/, '') ?? null;
+    return ctx.pick(he, m[1]!);
+  }
+  return ctx.label(s);
+}
+
+/** Subjects as a grid of cells with counts (numbered sections, days, parshiyos). */
+export function grid(ctx: Ctx, items: readonly Subject[], cell: (s: Subject) => string = (s) => cellLabel(ctx, s), numbered = false): string {
+  if (!items.length) return '';
+  return (
+    `<ul class="chips grid"${numbered ? ' style="display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.3rem"' : ''}>` +
+    items
+      .map(
+        (s) =>
+          `<li><a class="chip" href="${ctx.esc(s.path)}">${cell(s)}${s.recordings > 0 ? ` <span class="count">${ctx.count(s.canonical || s.recordings)}</span>` : ''}</a></li>`,
+      )
+      .join('') +
+    `</ul>`
+  );
+}
+
+/** Is this sid's label a number (numbered sections form a grid)? */
+export const isNumbered = (s: Subject): boolean => /^(?:chapter |perek |siman |section )?\d+$/i.test(s.label_en ?? '');
+
+/** Every sid of a list of subjects (for chips). */
+export const sids = (l: readonly Subject[]): Sid[] => l.map((s) => s.sid);
+
+/** The speakers of a list with their counts, the largest `cap`. */
+export function speakerChips(ctx: Ctx, model: Model, list: readonly Ordinal[], cap = 15): string {
+  const counts = speakerCounts(model, list);
+  const shown = counts.slice(0, cap).map(([id, n]) => [ctx.link(model.speaker(id)!, ctx.pick(model.speaker(id)!.name_he, model.speaker(id)!.name_en)), n] as [string, number]);
+  const rest = counts.length - shown.length;
+  return countChips(ctx, shown) + (rest > 0 ? `<p class="more">${ctx.ui(`and ${rest} more`, `ועוד ${rest}`)}</p>` : '');
+}
+
