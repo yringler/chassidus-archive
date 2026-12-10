@@ -29,6 +29,9 @@ import {
   facetName,
   type Grouping,
   groupedList,
+  groupSeries,
+  seriesTree,
+  topWork,
   groupId,
   groupToc,
   isSlice,
@@ -51,7 +54,6 @@ import {
   totHours,
 } from './a2/list';
 
-const SERIES_SHOWN = 30;
 
 interface SpeakerData {
   kind: 'speaker';
@@ -268,20 +270,16 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
   return html ? `<dl class="facets outline">${html}</dl>` : '';
 }
 
+/** Every series of the speaker, grouped by the top-level work it is on. */
 function seriesOf(model: Model, ctx: Ctx, id: SpeakerId): string {
-  const list = model.series.filter((s) => s.speaker_id === id).sort((a, b) => b.count - a.count || (a.id < b.id ? -1 : 1));
-  if (!list.length) return '';
-  const shown = list.slice(0, SERIES_SHOWN);
-  return (
-    countChips(
-      ctx,
-      // The page is about the speaker: leave their name out of each series title.
-      shown.map((s) => [ctx.link(s, ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s)), s.count]),
-    ) +
-    (list.length > shown.length
-      ? `<p class="more">${ctx.ui(`The ${shown.length} largest of ${list.length} series.`, `${shown.length} הגדולות מתוך ${list.length} סדרות.`)} <a href="${ctx.esc(ctx.explore(`/speakers/${id}`))}">${ctx.ui('All of them in the interactive site', 'כולן באתר האינטראקטיבי')}</a></p>`
-      : '')
+  const list = model.series.filter((s) => s.speaker_id === id);
+  const groups = groupSeries(
+    list,
+    (s) => String(topWork(model, s)?.i ?? ''),
+    (k) => (k ? ctx.link(model.subjects[Number(k)]!) : ctx.ui('Not tied to a work', 'ללא ספר')),
   );
+  // The page is about the speaker and each line names the work: leave both out of each series title.
+  return seriesTree(ctx, groups, (s) => ctx.seriesTitle(s, { speaker: id, work: topWork(model, s)?.sid ?? null }) || ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s));
 }
 
 function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string {

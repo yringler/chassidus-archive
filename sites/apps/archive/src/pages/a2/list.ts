@@ -9,7 +9,7 @@
  * - at most `PAGE` recording rows (or table rows) per page, further pages at `<path>/page/<n>`;
  * - every data string goes through a ctx helper; numbers are the only interpolated values.
  */
-import type { Facet, Ordinal, Sid, Speaker, SpeakerId, Subject, SubjectIndex, Totals } from '@tlt/data/types';
+import type { Facet, Ordinal, Series, Sid, Speaker, SpeakerId, Subject, SubjectIndex, Totals } from '@tlt/data/types';
 import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
 import { FACET_NAMES, S } from '../../build/strings';
 
@@ -606,5 +606,64 @@ export function groupToc(ctx: Ctx, base: string, list: readonly Ordinal[], g: Gr
       .map((x) => `<li><a href="${ctx.esc(href?.(x.key) ?? `${pagePath(base, x.page)}#${groupId(x.key)}`)}">${label(x.key)}</a> <span class="count">${ctx.count(x.n)}</span></li>`)
       .join('') +
     `</ul></nav>`
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Series grouped (sefer pages by speaker, speaker pages by sefer, the series index)
+// ---------------------------------------------------------------------------
+
+/** The top-level work a series is on (Tanya for a Likkutei Amarim series), or undefined. */
+export function topWork(model: Model, s: Series): Subject | undefined {
+  const w = model.subject(s.work);
+  return w ? model.ancestors(w.i).find((a) => a.facet === 'work') : undefined;
+}
+
+export interface SeriesGroup {
+  key: string;
+  /** Heading HTML. */
+  head: string;
+  series: Series[];
+}
+
+/** Series of one work part together (the part with the most recordings first), then largest first. */
+function bySeriesWork(l: readonly Series[]): (a: Series, b: Series) => number {
+  const size = new Map<string, number>();
+  for (const s of l) size.set(s.work ?? '', (size.get(s.work ?? '') ?? 0) + s.count);
+  return (a, b) => {
+    const wa = a.work ?? '';
+    const wb = b.work ?? '';
+    return wa === wb ? b.count - a.count || (a.id < b.id ? -1 : 1) : size.get(wb)! - size.get(wa)! || (wa < wb ? -1 : 1);
+  };
+}
+
+/** Series grouped by `key`, groups by their recordings (largest first, `''` last); inside a group, series of one part together. */
+export function groupSeries(list: readonly Series[], key: (s: Series) => string, head: (key: string, series: Series[]) => string): SeriesGroup[] {
+  const m = new Map<string, Series[]>();
+  for (const s of list) {
+    const k = key(s);
+    let l = m.get(k);
+    if (!l) m.set(k, (l = []));
+    l.push(s);
+  }
+  const sum = (l: Series[]) => l.reduce((n, s) => n + s.count, 0);
+  return [...m]
+    .map(([k, l]) => ({ key: k, head: head(k, l), series: l.sort(bySeriesWork(l)) }))
+    .sort((a, b) => (a.key === '' ? 1 : 0) - (b.key === '' ? 1 : 0) || sum(b.series) - sum(a.series) || (a.key < b.key ? -1 : 1));
+}
+
+/** Groups as a tree: each heading with its series count, its series as chips one level down. */
+export function seriesTree(ctx: Ctx, groups: readonly SeriesGroup[], label: (s: Series) => string): string {
+  if (!groups.length) return '';
+  return (
+    `<ul class="tree">` +
+    groups
+      .map(
+        (g) =>
+          `<li>${g.head} <span class="count">${g.series.length === 1 ? ctx.ui('1 series', 'סדרה אחת') : ctx.ui(`${g.series.length} series`, `${g.series.length} סדרות`)}</span>` +
+          `<ul class="chips">${g.series.map((s) => `<li>${ctx.link(s, label(s))} <span class="count">${ctx.count(s.count)}</span></li>`).join('')}</ul></li>`,
+      )
+      .join('') +
+    `</ul>`
   );
 }

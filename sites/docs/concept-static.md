@@ -126,7 +126,7 @@ A multi-part class as one playlist: the title (otzer `display_title`, or the HM 
 
 - Name in both languages, counts (recordings, hours, distinct after duplicates), which sources (`otzer_classes`, `hm_items` from `../unified/data/speakers/`).
 - "What he teaches": an outline of the speaker's recordings by seforim (each work with its parts one level down), rebbes, genres, topics, people, parshiyos (chumash → parsha), days of the year (month → day), years of the text, maamarim and sichos, and languages. A count includes everything under the subject (Tanya counts its chapters). **Every count opens that speaker's slice of the subject** (below), never the subject's page for all speakers: the count promises "his recordings on this", so the link must deliver that (owner, 2026-12-10).
-- Series by this speaker (`series.json` where `speaker_id` matches).
+- Series by this speaker (`series.json` where `speaker_id` matches): all of them, grouped by the top-level work they are on. A sefer page lists every series on the work or its parts, grouped by speaker (no "and N more").
 - Up to 200 recordings (`OUTLINE_OVER`): every recording on the page, grouped by work then section, in part order. Outline entries with fewer than 10 recordings link to their group in this list.
 - Over 200 (29 speakers **[V]**): no flat list and no pager. The outline is the way in, showing only subjects with a slice. The recordings no slice holds are listed under "Other recordings", each group under its own subject with a contents line (at most about 190 for any speaker, 10 for Reb Yoel Kahn, none for The Rebbe **[V]**). So every recording is reachable from the speaker page in at most two clicks.
 - Canonical recordings only; a row whose recording has copies shows "2 copies".
@@ -166,7 +166,7 @@ One list template: label in both languages, aliases (`subjects.json` `aliases`),
 
 ### Series
 
-- `/series`: a table: label, speaker, work, recordings, hours; sortable by a 1 KB script, pre-sorted by work. **[V]** 628 series, 296 with at least 5 recordings, median 4.
+- `/series`: one page (owner, 2026-12-10): a contents line of seforim, then a section per top-level work, largest first, with its series grouped by speaker (a line per speaker, his series under it, series of one part together). No paging. **[V]** 628 series, 296 with at least 5 recordings, median 4.
 - Series page: the recordings in order (`part_no`, then id), "Play from the start", the linked series on the other site (`../unified/data/series_links/`, tier A shown as "the same series", tier B as "may be the same").
 - HM series labels are category paths (`אידיש / ספרים / … / Series #1`); the page shows the last two segments as the title and the rest as breadcrumbs. otzer series labels are synthetic (`work:torah_or | אידיש | 22 classes`) **[V]** and are replaced by "<work> — <speaker> (<language>)" built from the row's columns.
 

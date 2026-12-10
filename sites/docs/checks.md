@@ -10,7 +10,7 @@ The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1
 |---|---|---|
 | `build:data` | 3.6 s | 194 files, 125 MiB, `dist/data/v1/` |
 | `verify` | 3.2 s | passes |
-| `build:archive` | 11.5 s | 53,373 pages (36,017 recordings, 5,949 classes, 2,243 speaker × subject slices …), 573 MB of HTML |
+| `build:archive` | 11.5 s | 53,370 pages (36,017 recordings, 5,949 classes, 2,243 speaker × subject slices …), 573 MB of HTML |
 | `build:explore` | 2.3 s | first view 52.5 KB gzip of a 90 KB budget, shell CSS 18.0 of 20 KB |
 | `build:mini` | 15.1 s | 18 sites, 9,046 files |
 | `build:home` | 0.7 s | 57 files, `index.html` 25.4 KB gzip |
@@ -25,7 +25,7 @@ The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1
 | From → to | Links | Distinct targets |
 |---|---|---|
 | archive → explore (`/browse?…` "Explore this", speakers) | 51,715 | 6,088 |
-| archive → home | 53,373 | 1 |
+| archive → home | 53,370 | 1 |
 | explore (data: every subject, speaker, series and recording with recordings) → archive | 42,103 | 10,201 |
 | explore header → archive, home, collections | 3 | 3 |
 | home → archive / explore / collections | 24 / 12 / 12 | 13 / 5 / 7 |
@@ -34,7 +34,7 @@ The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1
 | collections → home, explore | 2, 2 | 2 |
 | `outbound.json` (18 files) | 619 | |
 
-**Broken: 0.** Pages scanned: archive 53,373, collections 8,270, home 3, explore 1 (the shell). The first run flagged 136 explore→archive paths; all were subjects (128 pieces, 3 rebbes, 2 persons, a work, a named day) and one speaker with no recordings, which have no archive page and which explore never shows, so the data rule now skips subjects and speakers with no recordings.
+**Broken: 0.** Pages scanned: archive 53,370, collections 8,270, home 3, explore 1 (the shell). The first run flagged 136 explore→archive paths; all were subjects (128 pieces, 3 rebbes, 2 persons, a work, a named day) and one speaker with no recordings, which have no archive page and which explore never shows, so the data rule now skips subjects and speakers with no recordings.
 
 ## File counts per Worker
 
@@ -42,7 +42,7 @@ The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1
 
 | Worker | Files | Of 100,000 | Size | Largest file |
 |---|---|---|---|---|
-| `shiurim-archive` | 53,617 | 54% | 692 MB | `data/v1/recordings/index.json`, 4.1 MiB |
+| `shiurim-archive` | 53,614 | 54% | 692 MB | `data/v1/recordings/index.json`, 4.1 MiB |
 | `shiurim-explore` | 153 | 0.2% | 60 MB | the same, 4.1 MiB |
 | `shiurim-home` | 57 | 0.1% | 1.2 MB | `index.html`, 0.15 MiB |
 | `shiurim-collections` | 9,046 (cap 15,000) | 9% | 260 MB | `yomi/_/data/shelf-rambam.json`, 0.8 MiB |
