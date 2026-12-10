@@ -4,7 +4,7 @@ The exact steps for the first deploy, by hand or from GitHub Actions, then the D
 
 | Worker | Folder (run Wrangler here) | Host, attached as a Custom Domain | Serves | Script |
 |---|---|---|---|---|
-| `shiurim-archive` | `apps/archive/` | `archive.shiurim.torahlearningtools.com` | `dist/archive/` (53,617 files) | none |
+| `shiurim-archive` | `apps/archive/` | `archive.shiurim.torahlearningtools.com` | `dist/archive/` (53,614 files) | none |
 | `shiurim-explore` | `apps/explore/` | `explore.shiurim.torahlearningtools.com` | `dist/explore/` (153) | none |
 | `shiurim-collections` | `minisites/` | `collections.shiurim.torahlearningtools.com` | `dist/mini/` (9,046) | `src/worker.ts` (`/today` redirects, themed 404s) |
 | `shiurim-home` | `apps/home/` | `shiurim.torahlearningtools.com` | `dist/home/` (57) | none |
@@ -13,7 +13,7 @@ The exact steps for the first deploy, by hand or from GitHub Actions, then the D
 
 ## Before the first deploy
 
-1. **The account.** The Cloudflare account that holds the `torahlearningtools.com` zone, on **Workers Paid** (owner decision 8: the archive's 53,617 files are over the Free plan's 20,000). The zone must be active on Cloudflare (its nameservers point there), because a Workers Custom Domain can only be attached in a zone of the same account.
+1. **The account.** The Cloudflare account that holds the `torahlearningtools.com` zone, on **Workers Paid** (owner decision 8: the archive's 53,614 files are over the Free plan's 20,000). The zone must be active on Cloudflare (its nameservers point there), because a Workers Custom Domain can only be attached in a zone of the same account.
 2. **The four hostnames must be free.** In the zone's DNS, there must be no record named `shiurim`, `archive.shiurim`, `explore.shiurim` or `collections.shiurim`. Wrangler creates the record for each Custom Domain itself and stops with an error if a record (A, AAAA or CNAME) of that name already exists; delete it first. Leave the apex, `www` and `chassidus.` (the R2 audio host) alone.
 3. **Node 22 and the tools**, in `sites/`: `npm ci`. Wrangler is a pinned dev dependency, so every command is `npx wrangler …` from the folder in the table.
 4. **Sign in**, one of:

@@ -24,9 +24,10 @@ import {
   subjectsWithPages,
   maamarim,
   tot,
+  groupSeries,
+  seriesTree,
 } from './a2/list';
 
-const SERIES_SHOWN = 30;
 const PIECES_SHOWN = 60;
 
 type Data = Paged<SubjectIndex> | null;
@@ -46,22 +47,21 @@ function workTree(ctx: Ctx, model: Model, works: readonly Subject[]): string {
   );
 }
 
+/** Every series on the work (or its parts), grouped by speaker: a speaker with several series gets them under one line. */
 function seriesOf(ctx: Ctx, model: Model, sid: string): string {
-  const list = model.series.filter((s) => s.work === sid).sort((a, b) => b.count - a.count || (a.id < b.id ? -1 : 1));
-  if (!list.length) return '';
-  const shown = list.slice(0, SERIES_SHOWN);
-  return (
-    `<ul class="series-list">${shown
-      .map((s) => {
-        // The page is about the work and names the speaker: the title keeps only what is left of the path.
-        const sp = model.speaker(s.speaker_id);
-        const spName = sp ? ctx.pick(sp.name_he, sp.name_en) : '';
-        const t = ctx.seriesTitle(s, { work: sid, speaker: s.speaker_id });
-        const label = t ? t + (spName ? ` · ${spName}` : '') : spName || ctx.seriesTitle(s);
-        return `<li>${ctx.link(s, label)} <span class="count">${ctx.count(s.count)}</span></li>`;
-      })
-      .join('')}</ul>` + (list.length > shown.length ? `<p class="more">${ctx.ui(`and ${list.length - shown.length} more`, `ועוד ${list.length - shown.length}`)}</p>` : '')
+  const w = model.subject(sid);
+  const under = (x: string | null) => !!x && (x === sid || (w ? model.ancestors(model.subject(x)?.i ?? -1).some((a) => a.i === w.i) : false));
+  const list = model.series.filter((s) => under(s.work));
+  const groups = groupSeries(
+    list,
+    (s) => String(s.speaker_id ?? ''),
+    (k) => {
+      const sp = k ? model.speaker(Number(k)) : undefined;
+      return sp ? ctx.link(sp, ctx.pick(sp.name_he, sp.name_en)) : ctx.ui(...S.noSpeaker);
+    },
   );
+  // The page is about the work and each line names the speaker: the title keeps only what is left of the path.
+  return seriesTree(ctx, groups, (s) => ctx.seriesTitle(s, { work: sid, speaker: s.speaker_id }) || ctx.seriesTitle(s));
 }
 
 function index(model: Model, ctx: Ctx, path: string): string {

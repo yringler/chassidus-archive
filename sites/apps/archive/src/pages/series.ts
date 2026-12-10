@@ -2,54 +2,59 @@
  * `/series` and `/series/<id>` (concept-static.md#series). A2. Teacher folders (`/teachers/…`)
  * are teachers.ts.
  *
- * - `/series`: a sortable table (title, speaker, work, recordings, hours), pre-sorted by work,
- *   200 rows a page.
+ * - `/series`: one page, a section per top-level work with its series grouped by speaker.
  * - A series: its source path, speaker, work and sections, "Play from the start", the
  *   matched series on the other site, then its recordings in series order, 200 a page.
  */
 import type { Series } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S, SRC_NAMES } from '../build/strings';
-import { lede, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, PAGE, plainList, section, slicePage } from './a2/list';
+import { groupSeries, lede, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, PAGE, plainList, section, seriesTree, slicePage, topWork } from './a2/list';
 
 type Data = Paged<string | null>;
 
-function sorted(model: Model): Series[] {
-  const workKey = (s: Series) => {
-    const w = model.subject(s.work);
-    return w ? (w.label_en ?? w.label_he ?? w.sid) : '￿';
-  };
-  return model.series
-    .filter((s) => s.kind === 'series')
-    .sort((a, b) => {
-      const ka = workKey(a);
-      const kb = workKey(b);
-      return ka < kb ? -1 : ka > kb ? 1 : b.count - a.count || (a.id < b.id ? -1 : 1);
-    });
-}
+const seriesOnly = (model: Model): Series[] => model.series.filter((s) => s.kind === 'series');
 
+/**
+ * One page: a section per top-level work (largest first, "Not tied to a work" last), each with its
+ * series grouped by speaker, and a contents line of the works at the top.
+ */
 function index(model: Model, ctx: Ctx, route: Route<Data>): string {
-  const { page, pages } = route.data;
-  const all = sorted(model);
-  const rows = slicePage(all, page);
-  const table =
-    `<table data-sort><thead><tr><th scope="col">${ctx.ui('Series', 'סדרה')}</th><th scope="col">${ctx.ui(...S.speaker)}</th><th scope="col">${ctx.ui('Work', 'ספר')}</th>` +
-    `<th scope="col">${ctx.ui('Recordings', 'הקלטות')}</th><th scope="col">${ctx.ui('Hours', 'שעות')}</th></tr></thead><tbody>` +
-    rows
-      .map((s) => {
-        const sp = model.speaker(s.speaker_id);
-        const w = model.subject(s.work);
-        return `<tr><td>${ctx.link(s)}</td><td>${sp ? ctx.link(sp, ctx.pick(sp.name_he, sp.name_en)) : ''}</td><td>${w ? ctx.link(w) : ''}</td><td data-v="${s.count}">${ctx.count(s.count)}</td><td data-v="${s.hours}">${s.hours}</td></tr>`;
-      })
-      .join('') +
-    `</tbody></table>`;
+  const all = seriesOnly(model);
+  const works = groupSeries(all, (s) => String(topWork(model, s)?.i ?? ''), () => '');
+  const head = (k: string) => (k ? ctx.link(model.subjects[Number(k)]!) : ctx.ui('Not tied to a work', 'ללא ספר'));
+  const bySpeaker = (list: Series[]) =>
+    groupSeries(
+      list,
+      (s) => String(s.speaker_id ?? ''),
+      (k) => {
+        const sp = k ? model.speaker(Number(k)) : undefined;
+        return sp ? ctx.link(sp, ctx.pick(sp.name_he, sp.name_en)) : ctx.ui(...S.noSpeaker);
+      },
+    );
+  const id = (k: string) => `w-${k || 'none'}`;
+  const toc =
+    `<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">${ctx.ui('Seforim', 'ספרים')}</h2><ul class="chips">` +
+    works.map((g) => `<li><a href="#${id(g.key)}">${g.key ? ctx.label(model.subjects[Number(g.key)]!) : ctx.ui('Not tied to a work', 'ללא ספר')}</a> <span class="count">${ctx.count(g.series.length)}</span></li>`).join('') +
+    `</ul></nav>`;
+  const sections = works
+    .map((g) => {
+      const top = g.key ? model.subjects[Number(g.key)]!.sid : null;
+      return (
+        `<section id="${id(g.key)}"><h2>${head(g.key)} <span class="count">${ctx.ui(`${g.series.length} series`, `${g.series.length} סדרות`)}</span></h2>` +
+        // Each line names the speaker and the section names the work: the title keeps what is left (the part, the series number).
+        seriesTree(ctx, bySpeaker(g.series), (s) => ctx.seriesTitle(s, { work: top, speaker: s.speaker_id }) || ctx.seriesTitle(s)) +
+        `</section>`
+      );
+    })
+    .join('');
   const main =
-    `<h1>${ctx.ui('Series', 'סדרות')}${pageNote(ctx, page, pages)}</h1>` +
-    lede(ctx, [ctx.ui(`${all.length} series`, `${all.length} סדרות`), ctx.ui('by work', 'לפי ספר'), `<a href="/teachers/gurari">${ctx.ui(...SRC_NAMES['gurari']!)}</a>`, `<a href="/teachers/baras">${ctx.ui(...SRC_NAMES['baras']!)}</a>`]) +
-    table +
-    pager(ctx, '/series', page, pages);
+    `<h1>${ctx.ui('Series', 'סדרות')}</h1>` +
+    lede(ctx, [ctx.ui(`${all.length} series`, `${all.length} סדרות`), ctx.ui('by sefer, then speaker', 'לפי ספר ומגיד שיעור'), `<a href="/teachers/gurari">${ctx.ui(...SRC_NAMES['gurari']!)}</a>`, `<a href="/teachers/baras">${ctx.ui(...SRC_NAMES['baras']!)}</a>`]) +
+    toc +
+    sections;
   return ctx.layout({
-    title: pageTitle('Series', page),
+    title: 'Series',
     path: route.path,
     main,
     crumbs: [{ label: ctx.ui(...S.series), name: S.series[0] }],
@@ -111,7 +116,7 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
 
 export default definePage<Data>({
   routes: (model) => [
-    ...pagedRoutes<string | null>('/series', null, sorted(model).length),
+    { path: '/series', data: { item: null, page: 1, pages: 1 } },
     ...model.series.filter((s) => s.kind === 'series').flatMap((s) => pagedRoutes<string | null>(s.path, s.id, s.r.length)),
   ],
   render: (route, model, ctx) =>
