@@ -1,7 +1,8 @@
 /**
  * sippurim's home (sippurim.md "Pages" and "Distinctive features"):
  *  - "Tell me a story": one big button that shuffles a hat of stories and plays them one after
- *    another; the language chips choose which stories are in the hat (the choice is remembered).
+ *    another, a numbered series right through (`data-ms-run`); the language chips choose which
+ *    stories are in the hat (the choice is remembered).
  *  - the chain of the Rebbeim, Baal Shem Tov to the Rebbe, each link with its story count;
  *  - the tellers; doors to the short stories, the English stories and the Rebbe's own stories.
  * params:
@@ -15,7 +16,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { bySpeaker, langChips, numParam, type Params } from '../../../framework/modules/util';
 import { MORE, persons } from './about';
-import { CHAIN, collectionLabel, listHtml, rand, seriesPart, storyStats, type Row } from './lib';
+import { CHAIN, collectionLabel, rand, rowHtml, seriesPart, storyStats, type Row } from './lib';
 
 interface Link { sid: string; years?: Bilingual; note?: Bilingual }
 interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; max_s?: number }
@@ -39,14 +40,36 @@ const T = {
   ways: { en: 'Other ways in', he: 'דרכים נוספות' },
 };
 
-/** The hat: stand-alone stories and first parts, up to `per` per language, picked by a stable hash. */
-function hat(ctx: SiteCtx, per: number, maxS: number): Row[] {
-  const out: Row[] = [];
+/**
+ * The hat: up to `per` stories per language, picked by a stable hash. A story is a stand-alone
+ * recording or a whole numbered series (#1, #2 … of one HM class, in order); a series goes in as
+ * one run (`data-ms-run`), so "Tell me a story" plays its parts through before the next story.
+ */
+function hat(ctx: SiteCtx, per: number, maxS: number): { rows: Row[]; run: Map<string, string> } {
+  const stories: Row[][] = [];
   for (const l of ['yi', 'en', 'he'] as const) {
-    const cand = ctx.rows.filter((r) => r.l === l && r.play && (r.duration_s ?? 0) > 60 && (r.duration_s ?? 1e9) <= maxS && (seriesPart(r.title)?.n ?? 1) === 1 && !/part\s*[2-9]/i.test(r.title));
-    out.push(...cand.sort((a, b) => rand(a.id) - rand(b.id)).slice(0, per));
+    const ok = (r: Row) => r.l === l && !!r.play && (r.duration_s ?? 0) > 60 && (r.duration_s ?? 1e9) <= maxS;
+    const by = new Map<string, Row[]>();
+    for (const r of ctx.rows) {
+      if (r.l !== l) continue;
+      const sp = seriesPart(r.title);
+      const k = sp ? `${r.units[0]?.uid ?? r.speaker_id ?? ''}|${sp.stem}` : r.id;
+      by.set(k, [...(by.get(k) ?? []), r]);
+    }
+    const cand: Row[][] = [];
+    for (const rows of by.values()) {
+      const parts = [...rows].sort((a, b) => (seriesPart(a.title)?.n ?? 0) - (seriesPart(b.title)?.n ?? 0) || a.o - b.o);
+      const first = parts[0] as Row;
+      if ((seriesPart(first.title)?.n ?? 1) !== 1 || /part\s*[2-9]/i.test(first.title)) continue;
+      if (!parts.every(ok)) continue;
+      cand.push(parts);
+    }
+    stories.push(...cand.sort((a, b) => rand((a[0] as Row).id) - rand((b[0] as Row).id)).slice(0, per));
   }
-  return out.sort((a, b) => rand(`h${a.id}`) - rand(`h${b.id}`));
+  stories.sort((a, b) => rand(`h${(a[0] as Row).id}`) - rand(`h${(b[0] as Row).id}`));
+  const run = new Map<string, string>();
+  for (const st of stories) if (st.length > 1) for (const r of st) run.set(r.id, `s${(st[0] as Row).id}`);
+  return { rows: stories.flat(), run };
 }
 
 /** A link of the chain drawn as an oval ring (inline SVG; the stroke follows --ms-chain). */
@@ -67,7 +90,9 @@ const home: ModuleDef = {
     const p = (route.params ?? {}) as Params;
     const out: string[] = [];
     const h = (p['hat'] ?? {}) as { per_lang?: number; max_s?: number };
-    const pool = hat(ctx, h.per_lang ?? 20, h.max_s ?? 2400);
+    const { rows: pool, run } = hat(ctx, h.per_lang ?? 20, h.max_s ?? 2400);
+    const nStories = new Set(pool.map((r) => run.get(r.id) ?? r.id)).size;
+    const hatList = pool.length ? `<ul class="ms-list" data-ms-list>${pool.map((r) => { const k = run.get(r.id); const li = rowHtml(ctx, r); return k ? li.replace(/^<li /, `<li data-ms-run="${esc(k)}" `) : li; }).join('')}</ul>` : '';
 
     // Hero: the fire, the name, and the one big button.
     out.push(`<header class="ms-hero sp-hero">${FIRE}<h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>
@@ -75,7 +100,7 @@ const home: ModuleDef = {
 <button type="button" class="ms-btn story-now" data-ms-shuffle><svg class="ms-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> ${ctx.b(T.tell)}</button>
 ${langChips(ctx, ctx.rows)}
 <p class="sp-now-note">${ctx.b(T.tellNote)}</p>
-<details class="sp-hat"><summary>${ctx.b(T.hat)} <span class="ms-n">${pool.length}</span></summary>${listHtml(ctx, pool)}</details>
+<details class="sp-hat"><summary>${ctx.b(T.hat)} <span class="ms-n">${nStories}</span></summary>${hatList}</details>
 </div>
 <p class="sp-total">${storyStats(ctx, ctx.rows)}</p></header>`);
 

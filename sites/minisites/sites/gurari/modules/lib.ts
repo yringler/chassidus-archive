@@ -4,12 +4,11 @@
  * `series.json`'s teacher folders (the contract); nothing reads ../gurari or ../baras.
  * baras's modules import from here, so the two sites stay one code path.
  */
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
-import { DEFAULT_OUT } from '../../../build/paths';
 import { num } from '../../../framework/shared/format';
 
 export type Params = Record<string, unknown>;
@@ -38,29 +37,13 @@ export function dt(s: string | null | undefined): string {
 
 // --- duplicates --------------------------------------------------------------
 
-/** `05 VTZ Hakdama - Copy.m4a` → `05 vtz hakdama`. */
-function fileKey(name: string): string {
-  return name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/\s*-\s*copy(\s*\(\d+\))?$/i, '').replace(/\s*\(\d+\)$/, '').trim().toLowerCase();
-}
-
 /**
- * Files that are copies of another file in the same folder: the same name (once " - Copy" or
- * "(1)" is dropped) and the same length to the second. The Drive holds a few (uploaded twice);
- * the lists and feeds show the first only. Ids of the copies.
+ * Files that are the same recording uploaded twice: the data marks the copies
+ * (`teacher.duplicate_of`, the kept file's id; flag `teacher_duplicate`), and the lists and
+ * feeds show the kept file only. Ids of the copies.
  */
 export function copies(ctx: SiteCtx): Set<string> {
-  return ctx.cache('t:copies', () => {
-    const seen = new Map<string, RecordingDetail>();
-    const out = new Set<string>();
-    for (const r of ctx.rows) {
-      const t = r.teacher;
-      if (!t) continue;
-      const k = `${t.folder_path}|${fileKey(t.filename)}|${r.duration_s ?? ''}`;
-      if (seen.has(k)) out.add(r.id);
-      else seen.set(k, r);
-    }
-    return out;
-  });
+  return ctx.cache('t:copies', () => new Set(ctx.rows.filter((r) => r.teacher?.duplicate_of).map((r) => r.id)));
 }
 
 /** The selection without the copies. */
@@ -305,29 +288,20 @@ export function findRoute(ctx: SiteCtx, module: string, pred: (p: Params) => boo
 
 // --- podcast feeds -----------------------------------------------------------
 //
-// The build writes only index.html pages and JSON shards, so the feeds are written here,
-// next to the pages, into the same output folder the CLI uses (`--out`, else dist/mini).
-// Stories (another base) get none.
-
-function outDir(ctx: SiteCtx): string | null {
-  if (ctx.base !== `/${ctx.site.slug}`) return null;
-  const i = process.argv.indexOf('--out');
-  const out = i >= 0 && process.argv[i + 1] ? resolve(process.argv[i + 1] as string) : DEFAULT_OUT;
-  return join(out, ctx.site.slug);
-}
+// Feeds are static files written with the framework's `ctx.file`; the site feed is announced in
+// every page's head with `ctx.alternate` (home's pages()).
 
 export function xml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
 
-/** Feed artwork: `<site>/assets/podcast.png` copied to `/<slug>/_/podcast.png` once. */
-function artwork(ctx: SiteCtx, dir: string): string | null {
+/** Feed artwork: `<site>/assets/podcast.png`, written once as `/<slug>/podcast.png`. */
+function artwork(ctx: SiteCtx): string | null {
   return ctx.cache('t:artwork', () => {
     const src = join(dirname(ctx.contentDir), 'assets', 'podcast.png');
     if (!existsSync(src)) return null;
-    mkdirSync(join(dir, '_'), { recursive: true });
-    copyFileSync(src, join(dir, '_', 'podcast.png'));
-    return miniUrl(ctx, '/_/podcast.png');
+    ctx.file('/podcast.png', readFileSync(src));
+    return miniUrl(ctx, '/podcast.png');
   });
 }
 
@@ -351,16 +325,13 @@ export interface FeedSpec {
  * Returns the feed's absolute href on the site, or null when no feed was written.
  */
 export function writeFeed(ctx: SiteCtx, f: FeedSpec): string | null {
-  const dir = outDir(ctx);
-  const href = `${ctx.base}${f.path}`;
-  if (!dir) return href;
   const audioHost = ctx.model.site.audio_host;
   const items = f.rows.filter((r) => r.play && r.play.src === 'r2' && new URL(r.play.url).host === audioHost);
   if (!items.length) return null;
   const sp = items[0]?.speaker_id !== null && items[0]?.speaker_id !== undefined ? ctx.model.speakers.get(items[0].speaker_id) : undefined;
   const author = sp?.name_en ?? sp?.name_he ?? ctx.site.name.en;
   const lang = langOf(items) ?? 'en';
-  const img = artwork(ctx, dir);
+  const img = artwork(ctx);
   const link = miniUrl(ctx, f.page);
   const self = miniUrl(ctx, f.path);
   const it = items.map((r, i) => {
@@ -406,10 +377,7 @@ export function writeFeed(ctx: SiteCtx, f: FeedSpec): string | null {
     '</rss>',
     '',
   ].filter(Boolean).join('\n');
-  const file = join(dir, f.path);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, body);
-  return href;
+  return ctx.file(f.path, body);
 }
 
 /** The feed and download line under a course heading. */

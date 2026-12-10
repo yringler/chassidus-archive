@@ -6,9 +6,9 @@
  */
 import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, pageSize, pageTitle, speakerChips, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, durChips, pagePath, pagerHtml, pageSize, pageTitle, speakerChips, type Chunk, type Paging } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { info, lengthChips, parshiyos, plList, readingHref } from './_lib';
+import { info, parshiyos, plList, readingHref } from './_lib';
 
 interface EnPage { chunks: Chunk<Sid>[]; paging: Paging; all: RecordingDetail[]; counts: Map<Sid, number> }
 
@@ -47,7 +47,7 @@ const english: ModuleDef = {
     }).join('');
     const playable = onPage.some((r) => r.play);
     const st = ctx.statsHtml(all, true);
-    return `<div data-ms-queue>${pageHead(ctx, ctx.b(T.title), `${ctx.b(T.sub)} ${st}`)}<div class="pl-tools">${playable ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : ''}${speakerChips(ctx, onPage)}${lengthChips(ctx, onPage)}</div><div class="pl-bands" data-ms-filterable>${body}</div></div>${pagerHtml(ctx, paging)}`;
+    return `<div data-ms-queue>${pageHead(ctx, ctx.b(T.title), `${ctx.b(T.sub)} ${st}`)}<div class="pl-tools">${playable ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : ''}${speakerChips(ctx, onPage)}${durChips(ctx, onPage)}</div><div class="pl-bands" data-ms-filterable>${body}</div></div>${pagerHtml(ctx, paging)}`;
   },
 };
 export default english;

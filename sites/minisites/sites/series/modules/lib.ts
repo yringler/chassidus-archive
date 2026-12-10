@@ -372,10 +372,10 @@ export function paceText(seconds: number, min: number): [string, string] {
 // --- client --------------------------------------------------------------------
 
 /**
- * The site's small browser script (progress export/import, next-up, pace from what is left,
- * "mark heard", catalogue sort, the continue row). It works on the framework's own progress
- * store (localStorage `tlt:ms:series:done:<id>`), so the framework's counters and these views
- * always agree. Written once per build next to the theme, as `/series/_/series.<hash>.js`
+ * The site's small browser script: the pace presets from what is left, and the home's
+ * "continue" row with the tables' "You" column. Next-up, "mark heard", sorting and the progress
+ * file are the framework's hooks. It reads the framework's own progress store (localStorage
+ * `tlt:ms:series:done:<id>`), so the framework's counters and these views always agree. Written once per build next to the theme, as `/series/_/series.<hash>.js`
  * (same origin, so the CSP's script-src 'self' allows it). Null in story builds.
  */
 export function clientScript(ctx: SiteCtx): string | null {
@@ -399,7 +399,7 @@ export function scriptTag(ctx: SiteCtx): string {
 
 /**
  * Shards for progress: `ids-<id>` (flat ids, for the framework's [data-ms-ids] counter) and
- * `c-<id>` ({p: ids per page, d: seconds per id in order}) for next-up and the pace line.
+ * `c-<id>` ({p: ids per page, d: seconds per id in order}) for the framework's next-up and the pace line.
  */
 export function courseShards(ctx: SiteCtx, c: Course, pages: string[][]): { ids: string; c: string } {
   return ctx.cache(`sr:shards:${c.id}`, () => ({

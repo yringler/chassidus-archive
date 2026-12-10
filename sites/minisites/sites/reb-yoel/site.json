@@ -41,7 +41,7 @@
 
     {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
       "params": {"min_hours": 10, "complete": ["717", "690", "664", "651"], "intro": {"he": "הסדרות הארוכות, כל אחת כקורס לפי הסדר. ארבעת מחזורי התניא של השיעורים בטלפון שלמים, ובראש.", "en": "The long series, each as a course in order. The four Tanya cycles from the phone classes are complete, and come first."}}},
-    {"path": "/courses/:series/", "module": "site:course", "params": {"by": "series", "min_hours": 10, "reorder": "section", "complete": ["717", "690", "664", "651"], "page_size": 75}},
+    {"path": "/courses/:series/", "module": "site:course", "params": {"by": "series", "min_hours": 10, "order": "section", "complete": ["717", "690", "664", "651"], "page_size": 75}},
 
     {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
       "params": {

@@ -18,7 +18,7 @@
   "scheme": "light"
  },
  "brand_key": "#2f6fdb",
- "fonts": ["suez-one", "assistant"],
+ "fonts": ["suez-one", "assistant", "dm-serif-display"],
  "select": {"has": ["parsha", "parsha:*"]},
  "rotate": {"when": "otherwise"},
  "routes": [

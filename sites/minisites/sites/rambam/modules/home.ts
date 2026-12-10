@@ -1,15 +1,15 @@
 /**
  * rambam's home: the language choice (remembered: it is the framework's language chip, saved
  * per site), today's chapters (the framework's today shell over this site's /day/:cal/ pages),
- * "continue listening", the fourteen book tiles with a progress bar each, the two complete
- * cycles, the teachers and the shelves.
+ * "continue listening", the fourteen book tiles with a ring of chapters heard each (and the total
+ * over every chapter in the hero), the two complete cycles, the teachers and the shelves.
  * params: { shelves?: [{href, label:{he,en}, where?: expr}] }
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { bySpeaker } from '../../../framework/modules/util';
-import { bookHref, bookName, numeral, rambam, t, T, type Book, type Rambam } from './lib';
+import { bookHref, bookName, numeral, rambam, t, T, type Book, type Chap, type Rambam } from './lib';
 
 /** Chapters with at least one class in a language, and the teacher who covers most of them. */
 export function cycleFor(ctx: SiteCtx, R: Rambam, l: 'en' | 'yi'): { n: number; best: number | null; bestN: number } {
@@ -24,16 +24,20 @@ export function cycleFor(ctx: SiteCtx, R: Rambam, l: 'en' | 'yi'): { n: number; 
   return { n, best: top?.[0] ?? null, bestN: top?.[1] ?? 0 };
 }
 
-function progress(ctx: SiteCtx, name: string, ids: string[]): string {
-  const url = ctx.shard(name, ids);
-  return `<div data-ms-course><div class="ms-progress rb-progress" data-ms-ids="${esc(url)}"><progress max="${ids.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(ids.length)} <span class="ms-vh">${t('classesHeard')}</span></span></div></div>`;
+/**
+ * Chapters heard (client hook `data-ms-ids-groups`): a shard of the chapters' recording ids, one
+ * group per chapter; a chapter counts once any class on it was heard. The ring reads `--p`.
+ */
+function progress(ctx: SiteCtx, name: string, chaps: Chap[], cls = ''): string {
+  const url = ctx.shard(name, chaps.map((c) => c.rows.map((r) => r.id)));
+  return `<div class="ms-progress rb-progress${cls}" data-ms-ids-groups="${esc(url)}"><span class="rb-ring" aria-hidden="true"></span><progress max="${chaps.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(chaps.length)} <span class="rb-ph">${t('chaptersHeard')}</span></span></div>`;
 }
 
 function tile(ctx: SiteCtx, b: Book): string {
   const nCh = b.hals.reduce((s, h) => s + h.chaps.length, 0);
   return `<li class="rb-tile" data-book="${b.n}"><a href="${esc(bookHref(ctx, b))}"><span class="rb-tile-n">${numeral(b.n)}</span><span class="rb-tile-t">${bookName(b)}</span>`
     + `<span class="rb-tile-m"><span><b>${num(b.hals.length)}</b> ${t('halachos')}</span><span><b>${num(nCh)}</b> ${t('chapters')}</span><span><b>${num(b.rows.length)}</b> ${t('classes')}</span></span></a>`
-    + progress(ctx, `book-${b.key}`, b.rows.map((r) => r.id)) + '</li>';
+    + progress(ctx, `book-${b.key}`, b.hals.flatMap((h) => h.chaps)) + '</li>';
 }
 
 const home: ModuleDef = {
@@ -46,7 +50,7 @@ const home: ModuleDef = {
     const out: string[] = [];
     const total = R.chaps.length;
     out.push(`<header class="ms-hero rb-hero"><p class="rb-kicker">${bi2('Mishneh Torah', 'משנה תורה')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>`
-      + `<dl class="rb-figs rb-figs-hero"><div><dt>${bi2('books', 'ספרים')}</dt><dd>${num(R.books.length)}</dd></div><div><dt>${t('halachos')}</dt><dd>${num(R.hals.filter((h) => h.chaps.length).length)}</dd></div><div><dt>${t('chapters')}</dt><dd>${num(total)}</dd></div><div><dt>${t('classes')}</dt><dd>${num(ctx.rows.length)}</dd></div></dl></header>`);
+      + `<dl class="rb-figs rb-figs-hero"><div><dt>${bi2('books', 'ספרים')}</dt><dd>${num(R.books.length)}</dd></div><div><dt>${t('halachos')}</dt><dd>${num(R.hals.filter((h) => h.chaps.length).length)}</dd></div><div><dt>${t('chapters')}</dt><dd>${num(total)}</dd></div><div><dt>${t('classes')}</dt><dd>${num(ctx.rows.length)}</dd></div></dl>${progress(ctx, 'chapters', R.chaps, ' rb-progress-all')}</header>`);
     // Language first: the framework's language chip, remembered per site.
     const en = cycleFor(ctx, R, 'en');
     const yi = cycleFor(ctx, R, 'yi');

@@ -308,6 +308,11 @@ export function monthNameEn(hd: HDate): string {
 }
 
 /** A date or a span: civil date(s) and the Hebrew date. */
+/** "in 12 days" / "tomorrow" / "today", filled in the browser from the visitor's date (empty without script). */
+export function countdownHtml(iso: string): string {
+  return ` <time class="mo-cd" data-ms-countdown datetime="${esc(iso)}"></time>`;
+}
+
 export function whenHtml(w: When): string {
   if (w.from === w.to) return `${civilHtml(w.from)} <span class="ms-sep" aria-hidden="true">·</span> ${hebHtml(w.from)}`;
   return `${civilHtml(w.from)} – ${civilHtml(w.to)} <span class="ms-sep" aria-hidden="true">·</span> ${hebHtml(w.from)} – ${hebHtml(w.to)}`;

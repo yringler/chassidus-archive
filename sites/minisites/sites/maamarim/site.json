@@ -8,7 +8,7 @@
   "wa": {"theme": "shoelace", "palette": "shoelace", "brand": "red", "scheme": "light"},
   "brand_key": "#7a2e2e",
   "fonts": ["bona-nova", "noto-sans-hebrew"],
-  "select": {"not": {"eq": ["piece_sid", null]}},
+  "select": {"all": [{"not": {"eq": ["piece_sid", null]}}, {"not": {"like": ["piece_sid", "piece:none:*"]}}]},
   "featured": null,
   "today": "/week/:parsha/",
   "routes": [

@@ -4,7 +4,7 @@
 :where(:root), .wa-light, .wa-dark, .wa-invert {
   --wa-font-family-heading: "Noto Serif Hebrew", "IBM Plex Serif", serif;
   --wa-font-family-body: "IBM Plex Sans Hebrew", "IBM Plex Sans", system-ui, sans-serif;
-  --wa-font-family-code: "IBM Plex Mono", "Space Mono", ui-monospace, monospace;
+  --wa-font-family-code: "IBM Plex Mono", ui-monospace, monospace;
   --wa-font-size-scale: 1;
   --wa-border-radius-scale: 0;
   --wa-space-scale: 1;

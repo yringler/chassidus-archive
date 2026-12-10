@@ -7,7 +7,7 @@ Build: `npm run build:mini -- --site kol-rabbeinu` (from `sites/`). Acceptance n
 |---|---|
 | `site.json` | selection `speaker(87)` + the 161 speaker-less story clips (`rebbe_voice` + `story`), routes |
 | `theme.css` | the spec's tape-archive tokens, the grid's heat scale, layout |
-| `modules/_lib.ts` | shared helpers: farbrengen events (year + delivered day), the years × months grid, ribbon, month strip, the maamarim bridge |
+| `modules/_lib.ts` | shared helpers: farbrengen events (the framework's `ctx.events()`, one page per year + delivered day), the years × months grid, ribbon, month strip, the maamarim bridge |
 | `modules/home.ts` | `site:home`: "On this day" (from `today.json`), ribbon, months, grid, shelves |
 | `modules/day.ts` | `site:day`: `/day/<MM-DD>/` (every year, newest first) and `/calendar/` |
 | `modules/year.ts` | `site:year`: `/year/<yyyy>/` (dates by month) and `/years/` |

@@ -75,7 +75,7 @@ function rail(ctx: SiteCtx, c: Course, chunks: PageChunk[]): string {
       return label + ch.stations.map((x) => station(ctx, x, cl)).join('');
     })
     .join('');
-  return `<ul class="ms-list sr-rail" data-ms-list>${items}</ul>`;
+  return `<ul class="ms-list sr-rail" data-ms-list data-ms-marks>${items}</ul>`;
 }
 
 function pace(ctx: SiteCtx, c: Course, shard: string): string {
@@ -84,7 +84,7 @@ function pace(ctx: SiteCtx, c: Course, shard: string): string {
     const [en, he] = paceText(c.seconds, m);
     return `<span class="sr-pace-o" data-m="${m}"><span class="ui-en">At ${m} minutes a day you finish in <b data-sr-v="en">${en}</b>.</span><span class="ui-he" lang="he" dir="rtl">ב־${m} דקות ביום תסיימו בעוד <b data-sr-v="he">${he}</b>.</span></span>`;
   }).join('');
-  return `<section class="sr-pace" data-sr-pace="${esc(shard)}" data-sr-total="${c.seconds}" aria-labelledby="sr-pace-h"><h2 id="sr-pace-h">${ctx.b({ en: 'Pace', he: 'קצב' })}</h2><fieldset class="sr-pace-pick"><legend>${ctx.b({ en: 'Minutes a day', he: 'דקות ביום' })}</legend>${radios}</fieldset><p class="sr-pace-out" aria-live="polite">${outs}</p><p class="sr-pace-left" data-sr-pace-left hidden></p></section>`;
+  return `<section class="sr-pace" data-sr-pace="${esc(shard)}" data-sr-total="${c.seconds}" aria-labelledby="sr-pace-h"><h2 id="sr-pace-h">${ctx.b({ en: 'Pace', he: 'קצב' })}</h2><fieldset class="sr-pace-pick"><legend>${ctx.b({ en: 'Minutes a day', he: 'דקות ביום' })}</legend>${radios}</fieldset><p class="sr-pace-out" aria-live="polite">${outs}</p></section>`;
 }
 
 function legend(ctx: SiteCtx, c: Course): string {
@@ -131,7 +131,7 @@ function render(page: PageSpec, route: { path: string }, ctx: SiteCtx): string {
   const stats = `<span class="num">${num(c.rows.length)}</span> ${t2(T.classes)}${sep}${hoursHtml(c.seconds)} ${ctx.t('hours')}${sep}<span class="num">${num(avgMin(c))}</span> ${ctx.t('minutes')} ${t2(T.avg)}${sep}${gapsTxt}${c.library ? `${sep}<span class="num">${num(c.classes.length)}</span> ${ctx.b({ en: 'sub-courses', he: 'תת־קורסים' })}` : ''}`;
   const head = pageHead(ctx, l.html, `${kind}${sep}${meta}`).replace('<header class="ms-pagehead">', '<header class="ms-pagehead sr-head">');
   const progress = `<div class="sr-progress" data-ms-course><div class="ms-progress" data-ms-progress data-ms-ids="${esc(sh.ids)}"><progress max="${c.rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(c.rows.length)} ${ctx.t('heard')}</span></div></div>`;
-  const next = `<p class="sr-next" data-sr-next="${esc(sh.c)}" data-sr-base="${esc(ctx.base + base)}" hidden></p>`;
+  const next = `<p class="sr-next ms-nextup" data-ms-next="${esc(sh.c)}" data-ms-base="${esc(ctx.base + base)}" hidden></p>`;
   const first = d.page === 1;
   const libNote = c.library && first
     ? `<p class="sr-libnote">${ctx.b({ en: `This group holds ${num(c.s.units ?? c.classes.length)} separate classes by one teacher on one sefer, so it is a library: each class below is a short course of its own.`, he: `בקבוצה זו ${num(c.s.units ?? c.classes.length)} שיעורים נפרדים של מגיד שיעור אחד על ספר אחד, ולכן היא ספרייה: כל שיעור להלן הוא קורס קצר בפני עצמו.` })}</p>`

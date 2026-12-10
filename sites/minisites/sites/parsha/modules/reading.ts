@@ -8,18 +8,19 @@
  * It also writes `/parsha/_/data/today.json` for the Worker's `/parsha/today` and the home
  * page's "this week" box: per luach day, the coming Shabbos's diaspora reading (the joined
  * page for a double parsha, `/parsha/yom-tov/` when Yom Tov displaces the parsha), with
- * `#w<date>` pointing at that Shabbos in the page's "Read on" table. The site has no
+ * `#w<date>` pointing at that Shabbos in the page's "Read on" table, and `p_il`, the same for
+ * Israel's reading (the Worker and the home box use it for visitors in Israel). The site has no
  * framework `today` route, so the framework does not write the file over this one.
  *
  * Route: path with `:parsha`; params: `page_size?` (default 200: pages are cut by the framework's 120 KB of row HTML).
  */
 import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, langChips, pagePath, pagerHtml, pageTitle, pageSize, type Chunk, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, durChips, langChips, pagePath, pagerHtml, pageTitle, pageSize, type Chunk, type Paging } from '../../../framework/modules/util';
 import { hebYear } from '../../../framework/modules/course/index';
 import { num } from '../../../framework/shared/format';
 import {
-  BAND_SUB, BAND_TITLE, bandOf, civil, chumashLabel, doubles, info, lengthChips, parshiyos, pieceLabel, plList,
+  BAND_SUB, BAND_TITLE, bandOf, civil, chumashLabel, doubles, info, parshiyos, pieceLabel, plList,
   readingGroups, readingHref, readingKey, readingLabel, readingLink, REBBE, shabbosOf, weeksOf, yearX, type Band, type Group,
 } from './_lib';
 
@@ -52,19 +53,21 @@ function readings(ctx: SiteCtx): Sid[][] {
   ].sort((a, b) => info(ctx, a[0] as Sid).i - info(ctx, b[0] as Sid).i || a.length - b.length));
 }
 
-/** today.json: one target per luach day. */
+/** today.json: one target per luach day; `p_il` (Israel's reading) when it differs anywhere. */
 function writeToday(ctx: SiteCtx, emitted: Set<string>): void {
   const days = ctx.days;
-  const p = days.map((_, i) => {
+  const target = (il: boolean) => days.map((_, i) => {
     const sh = shabbosOf(days, i);
     const day = sh ?? days[i];
-    const list = day?.parsha ?? [];
+    const list = (il ? day?.parsha_il : day?.parsha) ?? [];
     const anchor = sh ? `#w${sh.d}` : '';
     if (!list.length) return `${ctx.base}/yom-tov/${anchor}`;
     const k = readingKey(ctx, list);
     return emitted.has(k) ? `${ctx.base}/${k}/${anchor}` : `${ctx.base}/`;
   });
-  ctx.shard('today', { from: days[0]?.d, to: days[days.length - 1]?.d, p });
+  const p = target(false);
+  const pil = target(true);
+  ctx.shard('today', { from: days[0]?.d, to: days[days.length - 1]?.d, p, ...(pil.some((x, i) => x !== p[i]) ? { p_il: pil } : {}) });
 }
 
 function whenTable(ctx: SiteCtx, sids: Sid[]): string {
@@ -213,7 +216,7 @@ const reading: ModuleDef = {
     const onPage = chunks.flatMap((c) => c.rows);
     const when = paging.page === 1 ? `<aside class="pl-when" aria-label="${esc(T.readOn.en)}"><h2 class="pl-when-h">${ctx.b(T.readOn)}</h2>${whenTable(ctx, sids)}</aside>` : '';
     const playable = onPage.some((r) => r.play);
-    const tools = `<div class="pl-tools">${playable ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-btn-big ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : ''}${langChips(ctx, onPage)}${lengthChips(ctx, onPage)}</div>`;
+    const tools = `<div class="pl-tools">${playable ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-btn-big ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : ''}${langChips(ctx, onPage)}${durChips(ctx, onPage)}</div>`;
     const list = parshiyos(ctx);
     const first = info(ctx, sids[0] as Sid).i;
     const last = info(ctx, sids[sids.length - 1] as Sid).i;

@@ -7,7 +7,7 @@
   "dir_default": "rtl",
   "wa": {"theme": "default", "palette": "default", "brand": "yellow", "scheme": "dark"},
   "brand_key": "#d9902f",
-  "fonts": ["noto-serif-hebrew", "ibm-plex-sans-hebrew", "space-mono"],
+  "fonts": ["noto-serif-hebrew", "ibm-plex-sans-hebrew", "ibm-plex-mono"],
   "select": {"any": [
     {"speaker": 87},
     {"all": [{"has": ["genre", "genre:rebbe_voice"]}, {"has": ["genre", "genre:story"]}, {"eq": ["speaker_id", null]}]}

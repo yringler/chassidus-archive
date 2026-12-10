@@ -2,7 +2,7 @@
    ground, copper for the one thing to press, cream text, no bright whites. Wide rows like places
    at a long table, generous line height, years as quiet labels at the side. */
 :where(:root), .wa-light, .wa-dark, .wa-invert {
-  --wa-font-family-heading: "Miriam Libre", "Bitter", serif;
+  --wa-font-family-heading: "Bitter", "Miriam Libre", serif;
   --wa-font-family-body: "Alef", system-ui, sans-serif;
   --wa-font-size-scale: 1.06;
   --wa-font-weight-heading: 700;
@@ -86,7 +86,7 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 .fb-d-t { font-family: var(--wa-font-family-heading); font-weight: 700; }
 .fb-d-n, .fb-d-r { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
 .fb-monthonly { margin-block: var(--wa-space-m); }
-.fb-monthonly > summary, .fb-parts-d > summary { cursor: pointer; color: var(--wa-color-text-quiet); padding-block: var(--wa-space-xs); }
+.fb-monthonly > summary { cursor: pointer; color: var(--wa-color-text-quiet); padding-block: var(--wa-space-xs); }
 
 /* Years axis. */
 .fb-axis { list-style: none; padding: 0; margin: 0; }
@@ -111,9 +111,11 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 .fb-top .ms-tagline { color: var(--wa-color-text-quiet); margin: var(--wa-space-xs) auto 0; max-inline-size: 36rem; }
 .fb-coming, .fb-sit, .fb-mashpiim { margin-block: var(--wa-space-xl); padding: var(--wa-space-l); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-l); box-shadow: var(--wa-shadow-m); }
 .fb-today .ms-pagehead h1 { font-size: var(--wa-font-size-xl); }
-.fb-sit-what { font-size: var(--wa-font-size-l); margin-block: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-m); align-items: baseline; }
-.fb-sit-who { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-xl); }
-.fb-sit-when { color: var(--fb-copper); }
+.fb-sit-what { font-size: var(--wa-font-size-l); margin-block: 0 var(--wa-space-m); max-inline-size: 40em; }
+.fb-sit-pool > summary { cursor: pointer; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.fb-sit-pool ul { list-style: none; padding: 0; margin: var(--wa-space-s) 0 0; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.fb-sit-pool li { margin: 0; padding-block: 0.3em; }
+.fb-sit-who { font-weight: 700; color: var(--wa-color-text-normal); margin-inline-end: 0.4em; }
 .fb-latest { margin-block: var(--wa-space-l); padding: var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-l); background: var(--wa-color-surface-lowered); }
 .fb-latest > h2 { font-size: var(--wa-font-size-m); display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-s); align-items: baseline; margin-block-start: 0; }
 

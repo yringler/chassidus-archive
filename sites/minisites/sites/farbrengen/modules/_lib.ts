@@ -1,15 +1,11 @@
 /**
  * farbrengen: shared helpers for the site's own modules (not a route module itself).
  *
- * Events (farbrengen.md, "Data needs"). The framework's `ctx.events()` groups by the delivered
- * day and the first HM path's leaf, which drops the rows dated by month only (321 here) and
- * splits a speaker-less evening filed under two HM trees into two. This site groups instead by
- *   (speaker, or for a speaker-less row the set of its HM leaf categories) × (its whole `cal`
- *   set: days, months, named days) × year,
- * which is the spec's "distinct (speaker, date, year)" count and keeps every row in an event.
- * The event's name is the HM category title (the "התוועדות חסידים" tree first).
- * Parts are ordered by the HM class most parts belong to (`units[].ord`), then part_no, then
- * ordinal.
+ * Events (farbrengen.md, "Data needs") are the framework's `ctx.events()`, which follows this
+ * site's rule: rows group by (speaker, or for a speaker-less row the set of its HM leaf
+ * categories) × (its whole `cal` set: days, months, named days) × year, the spec's "distinct
+ * (speaker, date, year)" count, every row in an event. The event's name is the HM category title
+ * (the "התוועדות חסידים" tree first); parts are in HM class order.
  *
  * Dates and years. Almost every row's day is its *occasion* (cal_role "occasion"): the
  * farbrengen is for Yud-Tes Kislev, not necessarily held on it. `year` is the year the source
@@ -139,67 +135,21 @@ export interface Ev {
   secs: number;
 }
 
-function leaves(r: Row): number[] {
-  return [...new Set(r.hm_paths.map((p) => p[p.length - 1]).filter((x): x is number => x !== undefined))].sort((a, b) => a - b);
-}
-
-/** The HM category name of a row: its "התוועדות חסידים" path first; a bare month leaf gets its parent. */
-function catLabel(ctx: SiteCtx, r: Row): string | null {
-  const paths = r.hm_paths.map((p) => p.map((id) => ctx.model.hmCats.get(id)?.title?.trim() ?? ''));
-  const p = paths.find((x) => x.includes('התוועדות חסידים')) ?? paths[0];
-  if (!p || !p.length) return null;
-  const leaf = p[p.length - 1] as string;
-  const parent = p.length > 1 ? (p[p.length - 2] as string) : '';
-  const months = new Set(MONTH_ORDER.map((m) => ctx.subject(`cal:${m}`)?.label_he).filter(Boolean));
-  if (months.has(leaf) && parent && parent !== 'נושאים') return `${parent} · ${leaf}`;
-  const q = parent.split(' - ').slice(1).join(' - ').trim();
-  if (q && !leaf.includes(q)) return `${leaf} · ${q}`;
-  return leaf || null;
-}
-
-function order(rows: Row[]): Row[] {
-  const freq = new Map<number, number>();
-  for (const r of rows) for (const u of r.units) freq.set(u.uid, (freq.get(u.uid) ?? 0) + 1);
-  const uid = [...freq.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
-  const ord = (r: Row) => r.units.find((u) => u.uid === uid)?.ord ?? r.part_no ?? 100000 + r.o;
-  return [...rows].sort((a, b) => ord(a) - ord(b) || a.o - b.o);
-}
-
-/** Every event, chronological: year (no year last), then month order. */
+/** Every event, chronological: year (no year last), then month order (the framework's `ctx.events()`). */
 export function events(ctx: SiteCtx): Ev[] {
-  return ctx.cache('fb:events', () => {
-    const by = new Map<string, Ev>();
-    for (const r of ctx.rows) {
-      const who = r.speaker_id !== null ? `s${r.speaker_id}` : `c${leaves(r).join('+')}`;
-      const cal = [...r.cal].sort((a, b) => calOrder(a) - calOrder(b) || a.localeCompare(b));
-      const y = yearOf(r);
-      const g = `${who}|${cal.join(',')}|${y ?? ''}`;
-      let e = by.get(g);
-      if (!e) {
-        const ds = cal.filter((s) => DAY_RE.test(s));
-        const mo = ds.length ? null : (cal.find((s) => MONTH_RE.test(s))?.slice(4) ?? null);
-        e = { key: g, speaker: r.speaker_id, year: y, cal, days: ds, month: mo, label: catLabel(ctx, r), rows: [], secs: 0 };
-        by.set(g, e);
-      }
-      e.rows.push(r);
-    }
-    const out = [...by.values()];
-    const used = new Map<string, number>();
-    for (const e of out) {
-      e.rows = order(e.rows);
-      e.secs = secs(e.rows);
-    }
-    out.sort((a, b) => (a.year ?? 1e5) - (b.year ?? 1e5) || calOrder(a.cal[0] ?? '') - calOrder(b.cal[0] ?? '') || (a.speaker ?? 1e9) - (b.speaker ?? 1e9) || a.key.localeCompare(b.key));
-    for (const e of out) {
-      const when = e.days[0] ? dayKey(e.days[0]) : e.month ?? 'x';
-      const who = e.speaker !== null ? String(e.speaker) : (() => { const l = leaves(e.rows[0] as Row)[0]; return l !== undefined ? `c${l}` : 'n'; })();
-      const base = `${e.year ?? 0}-${when}-${who}`;
-      const n = (used.get(base) ?? 0) + 1;
-      used.set(base, n);
-      e.key = n === 1 ? base : `${base}-${n}`;
-    }
-    return out;
-  });
+  return ctx.cache('fb:events', () =>
+    ctx.events().map((e) => ({
+      key: e.key,
+      speaker: e.speaker,
+      year: e.year ? Number(e.year.slice(5)) : null,
+      cal: e.cals,
+      days: e.days,
+      month: e.month,
+      label: e.label,
+      rows: e.rows,
+      secs: e.secs,
+    })),
+  );
 }
 
 export function eventMap(ctx: SiteCtx): Map<string, Ev> {
@@ -315,16 +265,6 @@ export function eventList(ctx: SiteCtx, evs: Ev[], show: { who?: boolean; when?:
   return evs.length ? `<ul class="fb-events">${evs.map((e) => eventRow(ctx, e, show)).join('')}</ul>` : '';
 }
 
-/** A stable pseudo-random number in [0, 1) from a string. */
-export function rand(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return ((h >>> 0) % 100000) / 100000;
-}
-
 /** Complete farbrengens of an hour or more that can be played through. */
 export function longEvents(ctx: SiteCtx): Ev[] {
   return ctx.cache('fb:long', () => events(ctx).filter((e) => e.secs >= SIT_MIN_S && e.speaker !== null && e.rows.every((r) => r.play || r.link)));
@@ -351,13 +291,11 @@ export function partsList(ctx: SiteCtx, e: Ev): string {
 }
 
 /** A playable evening: progress, the big "Play the whole evening" button and the parts. */
-export function evening(ctx: SiteCtx, e: Ev, big = true, collapse = false): string {
+export function evening(ctx: SiteCtx, e: Ev, big = true): string {
   const playable = e.rows.some((r) => r.play);
   const progress = e.rows.length > 1 ? `<div class="ms-progress" data-ms-progress><progress max="${e.rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${e.rows.length} ${ctx.t('heard')}</span></div>` : '';
   const play = playable ? `<div class="ms-listbar"><button type="button" class="ms-btn${big ? ' ms-btn-big' : ''} ms-playall fb-playall" data-ms-playall>${pair('Play the whole evening', 'נגן את כל ההתוועדות')}</button></div>` : '';
-  const list = partsList(ctx, e);
-  const parts = collapse ? `<details class="fb-parts-d"><summary>${pair('The parts', 'החלקים')} <span class="ms-n">${e.rows.length}</span></summary>${list}</details>` : list;
-  return `<div data-ms-queue data-ms-course>${progress}${play}${parts}</div>`;
+  return `<div data-ms-queue data-ms-course>${progress}${play}${partsList(ctx, e)}</div>`;
 }
 
 /** The strip to the farbrengen niggunim in the niggunim collection. */

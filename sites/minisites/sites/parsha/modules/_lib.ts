@@ -6,8 +6,8 @@
  *   (`parsha` / `parsha_il`, empty on a yom tov Shabbos), and the joined (double) readings.
  * - A parsha page's bands: the Rebbe's voice; maamarim grouped by `piece_sid`; sichos;
  *   short ideas; the remaining classes.
- * - Rows with a length mark (`data-len`) for the CSS-only length chips in theme.css.
  */
+import { createHash } from 'node:crypto';
 import type { Bilingual, RecordingDetail, Sid, Subject } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import type { DayCopy } from '../../../build/derive';
@@ -211,25 +211,9 @@ export function bandCounts(ctx: SiteCtx, sid: Sid): Record<Band, number> & { blo
 
 // --- rows -------------------------------------------------------------------------
 
-/** Length marks for the chips: s = under 20 minutes, h = about an hour (40–90 min), c = part of a class. */
-export function lenMarks(r: RecordingDetail): string {
-  const m: string[] = [];
-  const d = r.duration_s ?? 0;
-  if (d > 0 && d < 1200) m.push('s');
-  if (d >= 2400 && d <= 5400) m.push('h');
-  if (r.units.length) m.push('c');
-  return m.join(' ');
-}
-
-/** A row with its length marks. */
-export function plRow(ctx: SiteCtx, r: RecordingDetail, x?: [string, string] | null): string {
-  const html = ctx.row(r, x);
-  return html.replace(/^<li /, `<li data-len="${lenMarks(r)}" `);
-}
-
 export function plList(ctx: SiteCtx, rows: RecordingDetail[], x?: (r: RecordingDetail) => [string, string] | null): string {
   if (!rows.length) return '';
-  return `<div class="ms-listwrap"><ul class="ms-list" data-ms-list>${rows.map((r) => plRow(ctx, r, x ? x(r) : null)).join('')}</ul></div>`;
+  return `<div class="ms-listwrap"><ul class="ms-list" data-ms-list>${rows.map((r) => ctx.row(r, x ? x(r) : null)).join('')}</ul></div>`;
 }
 
 export const yearX = (r: RecordingDetail): [string, string] | null => {
@@ -237,25 +221,11 @@ export const yearX = (r: RecordingDetail): [string, string] | null => {
   return y ? [String(y), hebYear(y)] : null;
 };
 
-/** The length chips: radio buttons that theme.css reads with :has() (no script). */
-export function lengthChips(ctx: SiteCtx, rows: RecordingDetail[]): string {
-  const n = { s: 0, h: 0, c: 0 };
-  for (const r of rows) for (const k of lenMarks(r).split(' ')) if (k === 's' || k === 'h' || k === 'c') n[k]++;
-  const opts: [string, Bilingual, number][] = [
-    ['s', { en: 'Under 20 minutes', he: 'עד 20 דקות' }, n.s],
-    ['h', { en: 'About an hour', he: 'כשעה' }, n.h],
-    ['c', { en: 'Part of a series', he: 'חלק מסדרה' }, n.c],
-  ];
-  const shown = opts.filter((o) => o[2] > 0);
-  if (!shown.length) return '';
-  const opt = (v: string, label: string, count: number | null, checked = false) =>
-    `<label class="pl-len-o"><input type="radio" name="pl-len" value="${v}"${checked ? ' checked' : ''}><span>${label}${count !== null ? ` <span class="ms-n">${num(count)}</span>` : ''}</span></label>`;
-  return `<fieldset class="pl-len"><legend class="ms-chips-k">${ctx.b({ en: 'Length', he: 'אורך' })}</legend>${opt('', ctx.t('all'), null, true)}${shown.map((o) => opt(o[0], ctx.b(o[1]), o[2])).join('')}</fieldset>`;
-}
-
 export function pieceLabel(ctx: SiteCtx, sid: string): { he: string; owner: string; year: number | null; slug: string | null } {
   const pc = ctx.model.pieces.get(sid);
   const s = ctx.subject(sid);
   const owner = pc?.owner ? ctx.subjectHtml(pc.owner) : '';
-  return { he: pc?.label_he ?? s?.label_he ?? sid, owner, year: pc?.year ?? null, slug: s?.slug ?? null };
+  // The maamarim site's page key: the first 10 hex of sha256(piece_sid); `piece:none:…` are no maamarim.
+  const slug = sid.startsWith('piece:none:') ? null : createHash('sha256').update(sid).digest('hex').slice(0, 10);
+  return { he: pc?.label_he ?? s?.label_he ?? sid, owner, year: pc?.year ?? null, slug };
 }

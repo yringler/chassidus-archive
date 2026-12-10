@@ -4,7 +4,7 @@ The Mishneh Torah chapter by chapter (spec: `sites/docs/minisites/rambam.md`). B
 
 | Route | Module | What |
 |---|---|---|
-| `/` | `site:home` | language choice (the framework's language chip, remembered), today's chapters (today shell over `/day/:cal/`), continue, 14 book tiles with a progress bar, teachers, shelves |
+| `/` | `site:home` | language choice (the framework's language chip, remembered), today's chapters (today shell over `/day/:cal/`), continue, 14 book tiles with a ring of chapters heard, teachers, shelves |
 | `/day/:cal/` | `today` | today's `rambam3` and `rambam1` chapters from the luach's `learning` field (R' Schwartzberg and R' Rubin); `/rambam/today` redirects here |
 | `/:book/` | `site:book` | the halachos as a table with chapter strips |
 | `/:book/:hal/` | `site:halachos` | chapter strip; chapters × teachers table; classes on the whole halachos |
@@ -18,4 +18,4 @@ The Mishneh Torah chapter by chapter (spec: `sites/docs/minisites/rambam.md`). B
 
 **Draft, for owner review:** the transliterated halachos names and slugs in `modules/lib.ts` (`HAL`, `HAL_EN`), the tagline, and `content/about.{en,he}.md`.
 
-Known gaps: the book progress is a bar of *classes heard*, not a ring of chapters (needs the framework request in `REQUESTS.md`); Source Serif 4 is not in `shared/fonts/`, so Latin headings use David Libre.
+Progress: each book tile has a ring of *chapters heard* (the framework's `data-ms-ids-groups`: a chapter counts once any class on it is heard), and the hero a ring over all chapters. Fonts: Source Serif 4 for Latin headings, David Libre for Hebrew, Assistant for the body.

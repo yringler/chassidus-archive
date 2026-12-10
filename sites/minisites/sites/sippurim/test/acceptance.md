@@ -15,4 +15,4 @@ Build: `npm run build:mini -- --site sippurim` → selection **742** recordings,
 
 ## Not done
 
-"Tell me a story" does not queue the rest of the chosen story's series (needs a framework change, filed); the hat holds stand-alone stories and first parts only. Tellers with fewer than 3 stories (2) get a card but no page, to stay inside the page estimate.
+"Tell me a story" plays a numbered series right through: the hat holds stand-alone stories and whole series, each series one `data-ms-run` block that the shuffle keeps together in part order. Tellers with fewer than 3 stories (2) get a card but no page, to stay inside the page estimate.

@@ -16,7 +16,7 @@ Build: `npm run build:mini -- --site reb-yoel` → selection **4,787** recording
 ## Spec acceptance
 
 - Home total is 4,787 (canonical), not 5,887.
-- The four Tanya phone-class series (717, 690, 664, 651) lead the courses board and home with a "Complete cycle" badge; their course pages carry it under the title. They play in chapter order: the source series order (`part_no`, then id) puts chapter 10 before 6 in 717, so `site:course` sorts chapter-by-chapter series by section (`reorder: "section"`); a script over the built pages finds no chapter out of order and no part inversion within a chapter in any of the four. "Play all" on `/courses/717/` played rows 1–4 in turn (test audio served locally).
+- The four Tanya phone-class series (717, 690, 664, 651) lead the courses board and home with a "Complete cycle" badge; their course pages carry it under the title. They play in chapter order: the source series order (`part_no`, then id) puts chapter 10 before 6 in 717, so the course route sorts chapter-by-chapter series by section (the framework's `order: "section"`); a script over the built pages finds no chapter out of order and no part inversion within a chapter in any of the four. "Play all" on `/courses/717/` played rows 1–4 in turn (test audio served locally).
 - A maamar links to a `maamarim` page that exists: 135 maamarim with other teachers link to `/maamarim/m/<sha256-10>/`; all 135 exist in the current `maamarim` build.
 - No class appears twice on any shelf: no page of the 553 has the same recording id twice.
 

@@ -77,6 +77,7 @@
        ]
       },
       "match": "day",
+      "cycle": "match",
       "langs": [
        "yi",
        "en"
@@ -194,6 +195,7 @@
        ]
       },
       "match": "day",
+      "cycle": "match",
       "langs": [
        "yi",
        "en"

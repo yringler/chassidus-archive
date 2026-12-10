@@ -67,7 +67,9 @@ const home: ModuleDef = {
     const allS = ctx.href('site:shelf', (q) => q['by'] === 'work');
     const allT = ctx.href('site:shelf', (q) => q['by'] === 'speaker');
     const chips = `<div class="sr-chiprow"><span class="sr-chiprow-k">${t2(T.sefer)}</span><ul class="sr-chips">${seferim}${allS ? `<li><a class="sr-more" href="${esc(allS)}">${ctx.b({ en: 'all', he: 'הכל' })}</a></li>` : ''}</ul></div><div class="sr-chiprow"><span class="sr-chiprow-k">${t2(T.teacher)}</span><ul class="sr-chips">${teachers}${allT ? `<li><a class="sr-more" href="${esc(allT)}">${ctx.b({ en: 'all', he: 'הכל' })}</a></li>` : ''}</ul></div>`;
-    const empty = `<p class="sr-none">${ctx.b({ en: 'No course matches both filters.', he: 'אין קורס שמתאים לשני המסננים.' })}</p>`;
+    // The filter pairs that match no course: theme.css shows the note for them (no script).
+    const none = ['he', 'yi', 'en'].flatMap((l) => ['s', 'm', 'l'].map((n) => `${l}-${n}`)).filter((k) => !long.some((c) => `${c.l}-${lenKey(c)}` === k));
+    const empty = `<p class="sr-none" data-e="${none.join(' ')}">${ctx.b({ en: 'No course matches both filters.', he: 'אין קורס שמתאים לשני המסננים.' })}</p>`;
     const cat = `<section class="sr-cat" aria-labelledby="sr-cat-h"><h2 id="sr-cat-h">${ctx.b({ en: 'The catalogue: courses of 20 hours or more', he: 'הקטלוג: קורסים של 20 שעות ומעלה' })}</h2><div class="sr-filters">${lang}${len}</div>${chips}${courseTable(ctx, long, { id: 'sr-catalogue' })}${empty}</section>`;
     const shorter = short.length
       ? `<details class="sr-shorter"><summary><h2>${ctx.b({ en: 'Shorter courses (10–20 hours)', he: 'קורסים קצרים יותר (10–20 שעות)' })} <span class="ms-n num">${num(short.length)}</span></h2></summary>${courseTable(ctx, short)}</details>`

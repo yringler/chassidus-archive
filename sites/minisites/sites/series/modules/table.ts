@@ -15,8 +15,9 @@ export function lenKey(c: Course): 's' | 'm' | 'l' | 'x' {
   return h < 20 ? 'x' : h < 50 ? 's' : h < 100 ? 'm' : 'l';
 }
 
+/** A sortable column head (the framework's `table[data-ms-table]`); text columns sort A–Z first. */
 function th(key: string, label: [string, string], numeric = false): string {
-  return `<th scope="col"${numeric ? ' class="num-col"' : ''}><button type="button" class="sr-sortb" data-sr-sort="${key}">${t2(label)}</button></th>`;
+  return `<th scope="col"${numeric ? ' class="num-col"' : ''}><button type="button" class="sr-sortb" data-ms-sort="${key}"${numeric ? '' : ' data-ms-text'}>${t2(label)}</button></th>`;
 }
 
 /**
@@ -46,7 +47,7 @@ export function courseTable(ctx: SiteCtx, courses: Course[], opts: { hide?: Col[
       hide.has('teacher') ? '' : `<td class="c-sp">${speakerLink(ctx, c.speaker)}</td>`
     }<td class="c-l">${langHtml(ctx, c.l)}</td><td class="num-col c-n">${num(c.rows.length)}</td><td class="num-col c-h">${num(hours(c.seconds))}</td><td class="num-col c-a">${num(avgMin(c))}</td><td class="num-col c-g${c.gaps && c.numbered >= 0.5 ? ' sr-has-gaps' : ''}">${gaps}</td><td class="num-col c-y" data-sr-prog="${esc(c.id)}"></td></tr>`;
   });
-  return `<div class="sr-tablewrap"><table class="sr-table" data-sr-table data-sr-index="${esc(indexShard(ctx))}"${opts.id ? ` id="${esc(opts.id)}"` : ''}><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table></div><p class="sr-tnote">${ctx.b({ en: 'Hours and classes count each recording once. Average class in minutes. Missing parts: part numbers absent from the recording set (– where the source does not number the classes).', he: 'השעות והשיעורים סופרים כל הקלטה פעם אחת. שיעור ממוצע בדקות. חלקים חסרים: מספרי חלקים שאינם בהקלטות (– כשהמקור אינו ממספר את השיעורים).' })}</p>`;
+  return `<div class="sr-tablewrap"><table class="sr-table" data-ms-table data-sr-index="${esc(indexShard(ctx))}"${opts.id ? ` id="${esc(opts.id)}"` : ''}><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table></div><p class="sr-tnote">${ctx.b({ en: 'Hours and classes count each recording once. Average class in minutes. Missing parts: part numbers absent from the recording set (– where the source does not number the classes).', he: 'השעות והשיעורים סופרים כל הקלטה פעם אחת. שיעור ממוצע בדקות. חלקים חסרים: מספרי חלקים שאינם בהקלטות (– כשהמקור אינו ממספר את השיעורים).' })}</p>`;
 }
 
 /** "74 courses · 6,916 classes · 4,864 hours · 21 teachers" */

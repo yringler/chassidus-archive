@@ -3,7 +3,7 @@
    numerals prominent. The position in 14 / 83 / 1,000 shows on every page (breadcrumb,
    book column, chapter strip). */
 :where(:root), .wa-light, .wa-dark, .wa-invert {
-  --wa-font-family-heading: "David Libre", "Source Serif 4", serif;
+  --wa-font-family-heading: "Source Serif 4", "David Libre", serif;
   --wa-font-family-body: "Assistant", system-ui, sans-serif;
   --wa-font-family-longform: "David Libre", serif;
   --wa-font-size-scale: 0.975;
@@ -165,7 +165,12 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 .rb-tile-m { display: flex; flex-wrap: wrap; gap: 0 0.8em; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
 .rb-tile-m b { color: var(--wa-color-text-normal); font-variant-numeric: tabular-nums; }
 .rb-tile .ms-progress { margin: var(--wa-space-xs) var(--wa-space-m) var(--wa-space-s); font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
-.rb-tile progress { accent-color: var(--book); block-size: 0.4rem; }
+/* Chapters heard: a ring filled by the hook's --p (0…1); the <progress> stays for assistive tech. */
+.rb-progress { display: flex; align-items: center; gap: 0.5em; }
+.rb-progress progress { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.rb-ring { --ring: var(--book, var(--wa-color-brand-fill-loud)); inline-size: 1.6rem; block-size: 1.6rem; flex: none; border-radius: 50%; background: radial-gradient(closest-side, var(--wa-color-surface-raised) 62%, transparent 64%), conic-gradient(var(--ring) calc(var(--p, 0) * 360deg), var(--rb-rule) 0); }
+.rb-progress-all { margin-block-start: var(--wa-space-m); font-size: var(--wa-font-size-s); }
+.rb-progress-all .rb-ring { --ring: var(--wa-color-brand-fill-loud); inline-size: 2.4rem; block-size: 2.4rem; background: radial-gradient(closest-side, var(--wa-color-surface-default) 66%, transparent 68%), conic-gradient(var(--ring) calc(var(--p, 0) * 360deg), var(--rb-rule) 0); }
 .rb-tlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 var(--wa-space-l); }
 .rb-tlist li { margin: 0; border-block-end: 1px solid var(--rb-rule); }
 .rb-tlist a { display: flex; gap: 0.5em; align-items: baseline; padding: 0.35em 0; text-decoration: none; color: var(--wa-color-text-normal); }

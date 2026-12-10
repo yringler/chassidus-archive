@@ -1,8 +1,8 @@
 /**
  * maamarim's piece page (maamarim.md, "Pages"): one maamar.
  * - a catalogue-card header: the ד"ה large, the year small, whose it is, parsha and occasion;
- * - the Rebbe's own recording first, with the date it was said and links to that date and
- *   year in `kol-rabbeinu`;
+ * - the Rebbe's own recording first, with the date it was said and links to the farbrengen it
+ *   was said at (else that date) and that year in `kol-rabbeinu`;
  * - every teacher as a column (up to four across on a desk, tabs on a phone), the column head
  *   giving hours, language and parts, the parts as rows; rows matched on the opening words
  *   only (`dibur_only`) sit under a "year not confirmed" note at the foot of their column;
@@ -60,7 +60,24 @@ function deliveredDay(r: RecordingDetail): string | null {
   return days.find((c) => r.cal_role[c] === 'delivered' || r.cal_role[c] === 'both') ?? (days.length === 1 ? (days[0] as string) : null);
 }
 
-/** The date line and kol-rabbeinu links for the Rebbe's recording(s). */
+/**
+ * kol-rabbeinu's farbrengen pages, `/kol-rabbeinu/f/<yyyy>-<MM-DD>/`: one per year and delivered
+ * day of the Rebbe's canonical `genre:farbrengen` recordings (kol-rabbeinu.md, "Data needs").
+ */
+function kolEvents(ctx: SiteCtx): Set<string> {
+  return ctx.cache('maamarim:kol-events', () => {
+    const out = new Set<string>();
+    for (const r of ctx.model.rows) {
+      if (!r.canonical || (r.src !== 'hm' && r.src !== 'otzer') || r.speaker_id !== REBBE || !r.genre.includes('genre:farbrengen')) continue;
+      const day = deliveredDay(r);
+      const y = yearNum(r.year[0] ?? '');
+      if (day && y) out.add(`${y}-${day.slice(4)}`);
+    }
+    return out;
+  });
+}
+
+/** The date line and kol-rabbeinu links for the Rebbe's recording(s): the farbrengen it was said at, else that day; that year. */
 function sourceMeta(ctx: SiteCtx, rows: RecordingDetail[]): string {
   const seen = new Set<string>();
   const lines: string[] = [];
@@ -72,7 +89,9 @@ function sourceMeta(ctx: SiteCtx, rows: RecordingDetail[]): string {
     seen.add(k);
     const when = [day ? dayHtml(ctx, day) : '', y ? `<span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>` : ''].filter(Boolean).join(' ');
     const links: string[] = [];
-    if (day) links.push(`<a href="${KOL}/day/${esc(day.slice(4))}/">${s('thatDay')}</a>`);
+    const ev = day && y ? `${y}-${day.slice(4)}` : null;
+    if (ev && kolEvents(ctx).has(ev)) links.push(`<a href="${KOL}/f/${esc(ev)}/">${s('thatFarbrengen')}</a>`);
+    else if (day) links.push(`<a href="${KOL}/day/${esc(day.slice(4))}/">${s('thatDay')}</a>`);
     if (y) links.push(`<a href="${KOL}/year/${y}/">${s('thatYear')}</a>`);
     lines.push(`<li><span class="src-when">${s('said')} ${when}</span> <span class="src-kol">${s('inKol')}: ${links.join(' · ')}</span></li>`);
   }

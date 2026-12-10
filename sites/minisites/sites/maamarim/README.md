@@ -19,7 +19,7 @@ Mini-site package MS5. Spec: [../../../docs/minisites/maamarim.md](../../../docs
 
 ## Selection
 
-The spec's selection is `piece_sid` set and not `piece:none:…`. The select DSL has no prefix match on scalar columns, so `site.json` selects `not eq piece_sid null` (9,363 rows) and the modules (`modules/lib.ts`, `pieces()`) drop the `piece:none` rows. Every page and every count on a page uses the remaining **7,727 recordings, 5,658 h, 1,154 maamarim, 81 teachers**, the spec's [V] numbers. The build's printed selection and the registry card still say 9,363 / 6,174 h until `REQUESTS.md` (MS5, select) is resolved; then `select` becomes `{"all": [{"not": {"eq": ["piece_sid", null]}}, {"not": {"eq": ["piece_sid", "piece:none:*"]}}]}` or similar.
+The spec's selection is `piece_sid` set and not `piece:none:…`: `site.json` says so with the select DSL's `like` (`{"all": [{"not": {"eq": ["piece_sid", null]}}, {"not": {"like": ["piece_sid", "piece:none:*"]}}]}`), so the build's selection, the registry card and every page use the same **7,727 recordings, 5,658 h, 1,154 maamarim, 81 teachers**, the spec's [V] numbers.
 
 ## Draft content, for owner review
 

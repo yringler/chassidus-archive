@@ -7,8 +7,8 @@ and `node minisites/sites/gurari/test/play.mjs /baras/tanya/24/ …`.
 ## Selection
 
 `{"sources": ["baras"], "include_copies": true, "src": "baras"}`: **199** files, 103 h (spec [V] 199 / 103.2 h), the three
-"Farbrengens secretly recorded by bochurim" included (owner decision 3). Two " - Copy" files in Ve'ateh Tetzaveh are left
-out of the lists and feeds, so that course lists 49 of its 51 files and says so.
+"Farbrengens secretly recorded by bochurim" included (owner decision 3). The three files the data marks as duplicates
+(`teacher.duplicate_of`: two " - Copy" files in Ve'ateh Tetzaveh, one talk uploaded twice) are left out of the lists and feeds.
 
 ## Routes
 
@@ -21,7 +21,7 @@ out of the lists and feeds, so that course lists 49 of its 51 files and says so.
 | `/talks/` | `site:talks` | one card per talk, titles large, by folder; `feed.xml` |
 | `/about/` | `prose` | |
 
-Feeds: `/baras/feed.xml`, one per chapter page, Ve'ateh Tetzaveh and talks (17). Artwork: `assets/podcast.png`.
+Feeds: `/baras/feed.xml`, one per chapter page, Ve'ateh Tetzaveh and talks (17). Artwork: `assets/podcast.png`. Feeds are written with the framework's `ctx.file`; the site feed is in every page's head (`ctx.alternate`).
 
 ## Draft, for owner review
 
@@ -30,4 +30,4 @@ Feeds: `/baras/feed.xml`, one per chapter page, Ve'ateh Tetzaveh and talks (17).
 
 ## Not done
 
-- Exact-duplicate files are hidden on the pages but still counted in the selection and registry (REQUESTS.md).
+- Duplicate files are hidden on the pages but still counted in the selection and registry (the data keeps them; they are left out of headline `total`s).

@@ -16,7 +16,7 @@ import { esc, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../.
 import { hebYear } from '../../../framework/modules/course/index';
 import { bySpeaker, chunkGroups, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { REBBE, isDaySid, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
+import { REBBE, countdownHtml, isDaySid, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
 
 type Band = 'rebbe' | 'maamar' | 'farbrengen' | 'classes' | 'story';
 const BANDS: Band[] = ['rebbe', 'maamar', 'farbrengen', 'classes', 'story'];
@@ -103,7 +103,7 @@ export function heroHtml(ctx: SiteCtx, o: Occ, iso: string): string {
   const pagePathOf = (x: Occ) => `${ctx.base}/${x.key}/`;
   const name = `<p class="mo-hero-name"><a href="${esc(pagePathOf(o))}">${ctx.b(o.label)}</a></p>`;
   const now = w && w.from <= iso && iso <= w.to ? `<span class="mo-now">${t2('Now', 'עכשיו')}</span> <span class="ms-sep" aria-hidden="true">·</span> ` : '';
-  const when = w ? `<p class="mo-when">${now}${whenHtml(w)}</p>${namedHtml(ctx, namedOn(ctx, running ? iso : w.from))}` : '';
+  const when = w ? `<p class="mo-when">${now}${whenHtml(w)}${now ? '' : countdownHtml(w.from)}</p>${namedHtml(ctx, namedOn(ctx, running ? iso : w.from))}` : '';
   const stats = `<p class="ms-sub">${ctx.statsHtml(o.rows, true)}</p>`;
   const picks = startWithOne(ctx, o.rows);
   const start = picks.length
@@ -118,7 +118,7 @@ export function heroHtml(ctx: SiteCtx, o: Occ, iso: string): string {
   const from = w?.from ?? iso;
   const then = upcoming(ctx, from).filter((x) => x.o.sid !== o.sid && x.w.from > from).slice(0, 2);
   const thenHtml = then.length
-    ? `<nav class="mo-then"><h2>${t2('Then', 'ואחר כך')}</h2><ul>${then.map((x) => `<li><a href="${esc(pagePathOf(x.o))}">${ctx.b(x.o.label)}</a> <span class="mo-d">${whenHtml(x.w)}</span></li>`).join('')}</ul></nav>`
+    ? `<nav class="mo-then"><h2>${t2('Then', 'ואחר כך')}</h2><ul>${then.map((x) => `<li><a href="${esc(pagePathOf(x.o))}">${ctx.b(x.o.label)}</a> <span class="mo-d">${whenHtml(x.w)}${countdownHtml(x.w.from)}</span></li>`).join('')}</ul></nav>`
     : '';
   return `<div class="mo-hero" data-ms-today-content data-ms-queue>${name}${when}${stats}${start}${thenHtml}</div>`;
 }

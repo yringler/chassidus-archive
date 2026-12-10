@@ -19,7 +19,7 @@ The Yiddish- and English-library Heichal Negina trees are two editions of the sa
 
 ## Common checks
 
-1. 1,399 = spec. 2. 8,606 internal hrefs, none broken; `outbound.json`. 3. `wa-theme-awesome wa-palette-bright wa-brand-yellow wa-dark`, Karantina + Heebo (Bebas Neue is not self-hosted; Karantina carries Latin), key #b8860b. Shots: home, album 56354 and kind `farbrengen`, en/he × light/dark. 4. As sippurim. 5. As sippurim. 6. 134 pages, 6.2 MB. 7. As sippurim.
+1. 1,399 = spec. 2. 8,606 internal hrefs, none broken; `outbound.json`. 3. `wa-theme-awesome wa-palette-bright wa-brand-yellow wa-dark`, Karantina + Heebo, Bebas Neue for the Latin display, key #b8860b. Shots: home, album 56354 and kind `farbrengen`, en/he × light/dark. 4. As sippurim. 5. As sippurim. 6. 134 pages, 6.2 MB. 7. As sippurim.
 
 ## Not done
 

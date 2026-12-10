@@ -23,7 +23,8 @@
  "brand_key": "#8c1c2c",
  "fonts": [
   "david-libre",
-  "assistant"
+  "assistant",
+  "source-serif-4"
  ],
  "select": {
   "any": [

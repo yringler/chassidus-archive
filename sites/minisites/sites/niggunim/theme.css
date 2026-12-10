@@ -1,9 +1,9 @@
 /* niggunim: a record sleeve (docs/minisites/niggunim.md). Deep plum ground, brass accents, tall
    condensed display type like an old concert poster; a wall of square sleeves; the player
-   dominates the bottom of the screen. Dark by default. (Bebas Neue is not among the
-   self-hosted fonts; Karantina carries the Latin display too.) */
+   dominates the bottom of the screen. Dark by default. Display: Bebas Neue for Latin, Karantina
+   for Hebrew (Bebas has no Hebrew glyphs). */
 :where(:root), .wa-light, .wa-dark, .wa-invert {
-  --wa-font-family-heading: "Karantina", "Heebo", sans-serif;
+  --wa-font-family-heading: "Bebas Neue", "Karantina", "Heebo", sans-serif;
   --wa-font-family-body: "Heebo", system-ui, sans-serif;
   --wa-font-family-longform: "Heebo", system-ui, sans-serif;
   --wa-font-size-scale: 1.05;

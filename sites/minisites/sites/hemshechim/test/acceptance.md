@@ -25,4 +25,4 @@ Placed on a maamar: 1,343; one gurari summary class is under "Other classes".
 
 ## Not done
 
-The course gauge shows hours as a number; the progress bar counts classes heard, not hours (the framework's progress is per item).
+The course progress bar is in hours (the framework's `data-ms-hours` over an `{ids, d}` shard: "12 / 117 hours heard").

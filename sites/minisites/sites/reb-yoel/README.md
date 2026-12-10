@@ -34,14 +34,14 @@ All read their behaviour from route params; none names Reb Yoel.
 |---|---|
 | `site:home` | framework `home` + `courses: {title, min_hours, complete, limit, href}` after the doors; drops "· 1 teachers" |
 | `site:courses` | the courses board: series with `min_hours` or more, `complete` ones first, big hours figure, language, local progress (the framework's `[data-ms-course]` counter over an id shard per course) |
-| `site:course` | framework `course` (`by: "series"`) limited to the same long series, with cleaned titles, the complete badge in the header and `reorder: "section"` (below) |
+| `site:course` | framework `course` (`by: "series"`) limited to the same long series, with cleaned titles, the complete badge in the header; `order: "section"` is the framework's (below) |
 | `site:index` | a numbered board of one facet (`by: "work" \| "topic"`, `where`, `min`, `skip`, `first`, `extra`) and, on a `:key` route, the framework `shelf` for each value it links to |
 | `site:toc`, `site:section` | framework `toc` / `section` with `drop` (leave out `piece:*` children), named cells in natural order, work-name prefixes stripped from cell labels, cleaned series headings, and a class's parts kept together |
 | `site:maamarim`, `site:piece` | the maamarim board by owner (`owners` order) and year, `drop`, `where`; `others` + `others_key` build the link to the sister site |
 | `site:plus` | any framework module (`inner`) with a line of `links` under its heading |
 | `lib.ts` | shared helpers: `seriesLabel` (HM category paths and otzer labels cleaned for display), `longCourses`, `courseBoard`, `oneTeacher` |
 
-Two data quirks the modules handle, both worth fixing in the data layer some day: HM series are ordered by `part_no`, which is the part *within a chapter*, so the Tanya phone classes would play chapter 10 before chapter 6 (`reorder: "section"` sorts a chapter-by-chapter series by its sections); and many HM category names were parsed as maamarim (`piece:none:*`, niggun albums, farbrengen dates), which `drop` and `where` keep off the maamarim board.
+Two data quirks the modules handle, both worth fixing in the data layer some day: HM series are ordered by `part_no`, which is the part *within a chapter*, so the Tanya phone classes would play chapter 10 before chapter 6 (the data now orders HM series by section (`Series.order`), but otzer series stay `part`, and two of Reb Yoel's otzer series on Tanya, 1004847 and 1006718, still play chapter 12 before chapter 7 part 2; the framework course's `order: "section"` sorts those, so it stays); and many HM category names were parsed as maamarim (`piece:none:*`, niggun albums, farbrengen dates), which `drop` and `where` keep off the maamarim board.
 
 ## How to make a site for another teacher
 
@@ -56,7 +56,7 @@ Two data quirks the modules handle, both worth fixing in the data layer some day
    - `/maamarim/` `owners` (group order) and `drop` (mis-parsed pieces: build once and read the board);
    - `/sugyos/` `where` / `first` to his topic tags, or drop the route and its door if he has none;
    - `/farbrengens/`, `/niggunim/`: keep or drop;
-   - `/courses/` `min_hours` (10 suits a large teacher; 5 for a smaller one) and `reorder`.
+   - `/courses/` `min_hours` (10 suits a large teacher; 5 for a smaller one) and `order`.
 4. Write `content/about.{en,he}.md`: a short factual bio from public sources, marked in the README as a draft for owner review.
 5. Build, then compare the printed selection count with `speakers.json`'s `canonical` for him, run a link check, and take the shots (home and one inner page, en/he × light/dark).
 

@@ -26,6 +26,5 @@ Build: `npm run build:mini -- --site kol-rabbeinu` → selection **5,790** recor
 ## Not done / differences
 
 - Day pages list farbrengens as links to their event pages and keep the playable rows for sichos, maamarim, yechidus and stories: repeating every farbrengen part on day pages took the site to 33.6 MB, over the 30 MB budget.
-- Dates are in Space Mono, not IBM Plex Mono (not among the self-hosted fonts; filed in REQUESTS.md).
 - Day pages, year pages, event pages, home and calendar are site-local modules (`site:*`), not the framework's `today` / `timeline` / `course` / `calendar`: the spec's newest-first order, `/f/<yyyy>-<MM-DD>/` keys and farbrengen-only events need them. Sichos and the other shelves use the framework `shelf`.
 - The maamarim bridge links to `/maamarim/m/<sha256(piece_sid)[:10]>/`, MS5's key; all 51 targets existed in its build of 2026-12-10.

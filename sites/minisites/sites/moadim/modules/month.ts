@@ -124,8 +124,8 @@ function yearPage(ctx: SiteCtx): string {
     const list = ps.length ? `<ul>${ps.map((o) => `<li><a href="${esc(`${ctx.base}/${o.key}/`)}">${ctx.b(o.label)}</a><span class="ms-n">${num(o.rows.length)}</span></li>`).join('')}</ul>` : '';
     return `<li${monthStyle(mm)}><h2><a href="${esc(`${ctx.base}/month/${mm}/`)}">${ctx.b(monthLabel(ctx, mm, y))}</a></h2><p class="ms-sub">${w ? whenHtml(w) : ''}<br>${num(n)} ${ctx.t('recordings')}</p>${list}</li>`;
   });
-  const cur = hdOf(iso);
-  return `<div class="mo-yearwrap" data-ms-month="${mmOf(cur)}"><header class="ms-pagehead"><h1>${t2('The months', 'החודשים')}</h1><p class="ms-sub">${t2('Every month with its dates. Occasions with 20 or more recordings have a page of their own; the rest are on their month.', 'כל חודש וימיו. למועד שיש לו 20 הקלטות ומעלה יש עמוד משלו; השאר בעמוד החודש.')}</p></header><ul class="mo-year">${cards.join('')}</ul></div>`;
+
+  return `<div class="mo-yearwrap" data-ms-local><header class="ms-pagehead"><h1>${t2('The months', 'החודשים')}</h1><p class="ms-sub">${t2('Every month with its dates. Occasions with 20 or more recordings have a page of their own; the rest are on their month.', 'כל חודש וימיו. למועד שיש לו 20 הקלטות ומעלה יש עמוד משלו; השאר בעמוד החודש.')}</p></header><ul class="mo-year">${cards.join('')}</ul></div>`;
 }
 
 const month: ModuleDef = {

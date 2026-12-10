@@ -7,7 +7,7 @@
  "dir_default": "rtl",
  "wa": {"theme": "awesome", "palette": "bright", "brand": "yellow", "scheme": "dark"},
  "brand_key": "#b8860b",
- "fonts": ["karantina", "heebo"],
+ "fonts": ["karantina", "heebo", "bebas-neue"],
  "select": {"has": ["genre", "genre:niggun"]},
  "featured": null,
  "routes": [

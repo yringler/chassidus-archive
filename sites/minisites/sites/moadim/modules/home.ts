@@ -4,14 +4,15 @@
  * after it. That box is built for the build's date and, in the browser, replaced through the
  * framework's today shell (`data-ms-today`, today.json from site.json `today`) with the block of
  * the occasion page that is next for the visitor's own date. Then the months, Pirkei Avos and
- * every occasion page by month. The page takes the colour of the build's month.
+ * every occasion page by month. The page takes the colour of the visitor's month (site.json
+ * `local_date`: `<html data-month>`, read by theme.css), and the month list marks it.
  *
  * params: { avos?: "/pirkei-avos/" }
  */
 import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { MONTH_ORDER, str, type Params } from '../../../framework/modules/util';
-import { hdOf, mmOf, monthLabel, monthStyle, nextFor, nextMap, occasions, t2, todayIso } from './lib';
+import { hdOf, monthLabel, monthStyle, nextFor, nextMap, occasions, t2, todayIso } from './lib';
 import { heroHtml } from './occasion';
 import { monthCount, smallCount } from './month';
 import { wheelSvg } from './wheel';
@@ -25,7 +26,6 @@ const home: ModuleDef = {
     const p = (route.params ?? {}) as Params;
     const iso = todayIso(ctx);
     const hd = hdOf(iso);
-    const mm = mmOf(hd);
     const next = nextFor(ctx, iso);
     const hero = `<header class="mo-home-hero ms-hero"><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p><p>${ctx.statsHtml(ctx.rows, true)}</p></header>`;
     const box = next
@@ -37,7 +37,7 @@ const home: ModuleDef = {
     const occ = occasions(ctx);
     const months = `<ul class="mo-months">${MONTH_ORDER.map((m) => {
       const n = monthCount(ctx, m);
-      return `<li><a href="${esc(`${ctx.base}/month/${m}/`)}"${monthStyle(m)}${m === mm ? ' aria-current="date"' : ''}>${ctx.b(monthLabel(ctx, m))}<span class="ms-n">${num(n)}</span></a></li>`;
+      return `<li><a href="${esc(`${ctx.base}/month/${m}/`)}"${monthStyle(m)} data-m="${m}">${ctx.b(monthLabel(ctx, m))}<span class="ms-n">${num(n)}</span></a></li>`;
     }).join('')}</ul>`;
 
     const avosHref = str(p, 'avos');
@@ -56,7 +56,7 @@ const home: ModuleDef = {
       return `<section${monthStyle(m)}><h3><a href="${esc(`${ctx.base}/month/${m}/`)}">${ctx.b(monthLabel(ctx, m))}</a></h3><ul>${ps.map((o) => `<li><a href="${esc(`${ctx.base}/${o.key}/`)}">${ctx.b(o.label)}</a><span class="ms-n">${num(o.rows.length)}</span></li>`).join('')}${more}</ul></section>`;
     }).join('')}</div></section>`;
 
-    return `<div class="mo-home" data-ms-month="${mm}">${hero}<div class="mo-home-grid">${wheel}${box}</div>${cont}${months}${summer ? avos : ''}${index}${summer ? '' : avos}</div>`;
+    return `<div class="mo-home" data-ms-local>${hero}<div class="mo-home-grid">${wheel}${box}</div>${cont}${months}${summer ? avos : ''}${index}${summer ? '' : avos}</div>`;
   },
 };
 export default home;

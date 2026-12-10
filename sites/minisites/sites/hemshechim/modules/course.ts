@@ -1,13 +1,14 @@
 /**
  * hemshechim's course page: one teacher's run through a hemshech, in the order of the
  * maamarim (data/order.json), with the depth gauge: total hours in large type, hours per
- * maamar, and the framework's progress bar over the whole course (heard classes).
+ * maamar, and the framework's progress bar over the whole course in hours ("12 / 117 hours heard").
  * A course is a series, a gurari folder group, or a teacher's HM / Otzer classes with no series.
  * path: /<h>/course/:series/ ; params: { hemshech, min?: 2, page_size? }
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { chunkGroups, need, numParam, pagePath, pagerHtml, pageSize, pageTitle, partLabel, type Chunk, type Paging } from '../../../framework/modules/util';
+import { hours, num } from '../../../framework/shared/format';
 import { courseTitle, hoursHtml, MIN_COURSE, OTHER_KEY, placed, whenHtml } from './order';
 
 interface Data { id: string; chunks: Chunk<number>[]; paging: Paging }
@@ -73,8 +74,10 @@ const course: ModuleDef = {
       const list = ctx.list(ch.rows, { x: (r) => partLabel(start.get(r.id) ?? 0), toolbar: false, cls: 'ms-course' });
       return `<section class="hm-part">${h}${list}</section>`;
     }).join('');
-    const ids = paging.pages > 1 ? ` data-ms-ids="${esc(ctx.shard(`course-${key}-${id.replace(/[^a-z0-9]+/gi, '-')}`, c.rows.map((r) => r.id)))}"` : '';
-    const progress = `<div class="ms-progress" data-ms-progress${ids}><progress max="${c.rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${c.rows.length} ${ctx.t('heard')}</span></div>`;
+    // Progress in hours over the whole course (every page): the shard carries ids and seconds.
+    const durs = c.rows.map((r) => r.duration_s ?? 0);
+    const url = ctx.shard(`course-${key}-${id.replace(/[^a-z0-9]+/gi, '-')}`, { ids: c.rows.map((r) => r.id), d: durs });
+    const progress = `<div class="ms-progress" data-ms-progress data-ms-hours data-ms-ids="${esc(url)}"><progress max="${c.seconds}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(hours(c.seconds))} ${ctx.t('hoursHeard')}</span></div>`;
     const gauge = `<div class="hm-gauge">${hoursHtml(c.seconds)}<span class="hm-gauge-sub"><span class="ui-en">${c.rows.length} classes · reaches maamar ${far} of ${total}</span><span class="ui-he" lang="he" dir="rtl">${c.rows.length} שיעורים · מגיע עד מאמר ${far} מתוך ${total}</span></span></div>`;
     const crumbs = `<p class="hm-crumb"><a href="${esc(`${ctx.base}/${key}/`)}">${ctx.b(pl.h.name)}</a></p>`;
     const playAll = c.rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';

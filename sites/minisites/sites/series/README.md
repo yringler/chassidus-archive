@@ -19,7 +19,7 @@ A course is one unified series (`series.json`, kind `series`, HM or otzer) with 
 
 Progress is the framework's own heard set (`localStorage` `tlt:ms:series:done:<id>`, set by the player when a class plays to its end). The course counter is the framework's `[data-ms-course]` block over an id shard, so it counts every page.
 
-What the framework could not do from a site module (export/import, next-up across pages, pace from what is left, "mark heard", the continue row, table sorting) is in `client/series.js`, a small same-origin script that `modules/lib.ts` copies to `/series/_/series.<hash>.js` and every page loads from `<main>`. It reads and writes only the framework store's keys. It is a workaround, filed in `minisites/REQUESTS.md` (MS11) to become a shared feature.
+Progress uses the framework's client hooks: next-up across pages with hours left (`data-ms-next`), "mark heard" toggles on the rail (`data-ms-marks`), sortable course tables (`table[data-ms-table]`) and the progress file on `/how/` (`prose` with `progress_file: true`; the file format is the one this site exported before, so old files import). What stays site-specific is in `client/series.js`, a small same-origin script that `modules/lib.ts` copies to `/series/_/series.<hash>.js`: the pace presets recomputed from what is left, and the home's "continue" row with the tables' "You" column. It only reads the framework store's keys. The catalogue's "no course matches both filters" note is CSS (`data-e` lists the empty pairs).
 
 ## Files
 
@@ -32,7 +32,6 @@ What the framework could not do from a site module (export/import, next-up acros
 | `modules/course.ts` | `/c/:series/`: the rail, next-up, pace, gap legend, library |
 | `modules/shelf.ts` | `/sefer/`, `/sefer/:work/`, `/teacher/`, `/teacher/:speaker/`: comparison tables |
 | `modules/table.ts` | the shared course table |
-| `modules/how.ts` | `/how/`: prose plus the export/import box |
 | `client/series.js` | the browser script (above) |
 | `content/how.{en,he}.md` | how progress is kept. **Draft, for owner review.** |
 | `test/check.mjs`, `test/outbound.json`, `test/acceptance.md` | checks and their results |

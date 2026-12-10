@@ -8,7 +8,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
 import { chunkGroups, langChips, numericTail, pagePath, pagerHtml, pageSize, pageTitle, rowsUnder, sortInClass, str, type Chunk, type Paging, type Params } from '../../../framework/modules/util';
-import { hdOf, mmOf, t2, todayIso } from './lib';
+import { t2 } from './lib';
 
 interface Seg { n: number | null; head: string }
 interface AvosPage { chunks: Chunk<Seg>[]; paging: Paging; pageOf: Map<number, number>; rows: RecordingDetail[]; counts: Map<number, number> }
@@ -62,7 +62,7 @@ const avos: ModuleDef = {
     const pageRows = chunks.flatMap((c) => c.rows);
     const shard = paging.pages > 1 ? ` data-ms-shard="${esc(ctx.shard('pirkei-avos', rows.map((r) => ctx.rowData(r))))}"` : '';
     const playAll = pageRows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    return `<div class="mo-avos" data-ms-month="${mmOf(hdOf(todayIso(ctx)))}">${head}<ol class="mo-chapters">${cells}</ol>${langChips(ctx, paging.pages > 1 ? rows : pageRows)}<div class="mo-band" data-ms-queue data-ms-filterable${shard}>${playAll}${body}</div>${pagerHtml(ctx, paging)}</div>`;
+    return `<div class="mo-avos" data-ms-local>${head}<ol class="mo-chapters">${cells}</ol>${langChips(ctx, paging.pages > 1 ? rows : pageRows)}<div class="mo-band" data-ms-queue data-ms-filterable${shard}>${playAll}${body}</div>${pagerHtml(ctx, paging)}</div>`;
   },
 };
 export default avos;

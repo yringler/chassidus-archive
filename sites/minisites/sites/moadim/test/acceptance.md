@@ -25,4 +25,4 @@ Build: `npm run build:mini -- --site moadim` → selection **10,212** recordings
 
 ## Not done
 
-Countdowns ("in 12 days") and the visitor's own month colour on the home page need client code (REQUESTS.md); dates are shown instead and the home uses the build's month. The Worker's `/moadim/today` inside a multi-day yom tov or a running season follows the framework's rule (REQUESTS.md).
+Countdowns and the visitor's month colour now use the framework's hooks (`data-ms-countdown`, `local_date`); the home box's countdowns stay empty after the today shell swaps it in (REQUESTS.md). The Worker's `/moadim/today` inside a multi-day yom tov or a running season follows the framework's rule (REQUESTS.md).

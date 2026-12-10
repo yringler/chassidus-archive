@@ -12,6 +12,7 @@
  "featured": null,
  "rotate": {"when": "before_yom_tov"},
  "occasion_min": 20,
+ "local_date": true,
  "today": "/:occ/",
  "routes": [
   {"path": "/", "module": "site:home", "params": {"avos": "/pirkei-avos/"}},

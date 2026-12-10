@@ -1,13 +1,12 @@
 /* parsha: a weekly magazine (docs/minisites/parsha.md). White page, a tall masthead with the
-   parsha's name set very large in Suez One, clear section heads, two columns of maamar blocks,
+   parsha's name set very large in Suez One (DM Serif Display for Latin), clear section heads, two columns of maamar blocks,
    and one hue per chumash: the year has five seasons of colour. */
 :where(:root), .wa-light, .wa-dark, .wa-invert {
   --wa-font-family-heading: "Assistant", system-ui, sans-serif;
   --wa-font-family-body: "Assistant", system-ui, sans-serif;
   --wa-font-family-longform: "Assistant", system-ui, sans-serif;
-  /* DM Serif Display (the spec's Latin display face) is not among the self-hosted fonts;
-     Suez One carries Latin too. */
-  --ms-font-display: "Suez One", serif;
+  /* Display: DM Serif Display for Latin, Suez One for Hebrew (DM Serif has no Hebrew glyphs). */
+  --ms-font-display: "DM Serif Display", "Suez One", serif;
   --wa-font-size-scale: 1.05;
   --wa-font-weight-heading: 800;
   --wa-border-radius-scale: 1;
@@ -95,20 +94,6 @@
 .pl-tools .ms-playall { border-radius: 999px; }
 
 /* Length chips: radio buttons read by :has() (no script). */
-.pl-len { border: 0; padding: 0; margin: var(--wa-space-xs) 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs); align-items: center; }
-.pl-len legend { float: inline-start; padding: 0; margin-inline-end: var(--wa-space-2xs); }
-.pl-len-o { position: relative; }
-.pl-len-o input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.pl-len-o > span { display: inline-block; font-size: var(--wa-font-size-s); border: 1px solid var(--wa-color-brand-border-normal); background: var(--wa-color-surface-raised); border-radius: 999px; padding: 0.2em 0.8em; }
-.pl-len-o input:checked + span { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); border-color: transparent; }
-.pl-len-o input:checked + span .ms-n { color: inherit; }
-.pl-len-o input:focus-visible + span { outline: 2px solid var(--wa-color-brand-fill-loud); outline-offset: 2px; }
-main:has(.pl-len input[value="s"]:checked) .pl-bands .ms-row:not([data-len~="s"]),
-main:has(.pl-len input[value="h"]:checked) .pl-bands .ms-row:not([data-len~="h"]),
-main:has(.pl-len input[value="c"]:checked) .pl-bands .ms-row:not([data-len~="c"]),
-main:has(.pl-len input[value="s"]:checked) .pl-bands :is(.pl-block, .pl-band):not(:has(.ms-row[data-len~="s"])),
-main:has(.pl-len input[value="h"]:checked) .pl-bands :is(.pl-block, .pl-band):not(:has(.ms-row[data-len~="h"])),
-main:has(.pl-len input[value="c"]:checked) .pl-bands :is(.pl-block, .pl-band):not(:has(.ms-row[data-len~="c"])) { display: none; }
 
 /* Bands */
 .pl-band { margin-block: var(--wa-space-xl) 0; }
@@ -189,3 +174,5 @@ main:has(.pl-len input[value="c"]:checked) .pl-bands :is(.pl-block, .pl-band):no
 .ms-chip[aria-pressed="true"] { border-color: transparent; }
 /* Bamidbar's amber is 3:1 on white: its masthead uses the deeper tint in the light scheme. */
 .wa-light [data-chumash="bamidbar"] .masthead { color: var(--wa-color-brand-40); }
+/* A band whose rows the length or language chips hide all of goes too. */
+.pl-bands .pl-band:has(.ms-row):not(:has(.ms-row:not([hidden]))) { display: none; }

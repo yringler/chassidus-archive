@@ -7,7 +7,7 @@
   "dir_default": "rtl",
   "wa": {"theme": "default", "palette": "default", "brand": "orange", "scheme": "dark"},
   "brand_key": "#a8472a",
-  "fonts": ["miriam-libre", "alef"],
+  "fonts": ["miriam-libre", "alef", "bitter"],
   "select": {"all": [{"has": ["genre", "genre:farbrengen"]}, {"not": {"speaker": 87}}], "extra_sources": ["baras"]},
   "featured": null,
   "today": "/day/:cal/",

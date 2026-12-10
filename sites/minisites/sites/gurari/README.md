@@ -8,7 +8,7 @@ The teacher's own archive at `/gurari/` (spec: `sites/docs/minisites/gurari.md`)
 
 `{"sources": ["gurari"], "include_copies": true, "src": "gurari"}`: every gurari file in the data, copies of HM
 items included, so each plays its R2 file. **669** files, 487 h (spec [V] 669 / 487.1 h). Three exact duplicates
-(the same file twice in a folder) are left out of the lists and feeds (`modules/lib.ts` `copies`), so the pages list 666.
+(the same file twice in a folder; the data marks them, `teacher.duplicate_of`) are left out of the lists and feeds (`modules/lib.ts` `copies`), so the pages list 666.
 
 ## Routes
 
@@ -23,7 +23,7 @@ items included, so each plays its R2 file. **669** files, 487 h (spec [V] 669 / 
 | `/about/` | `prose` | |
 
 Podcast feeds (RSS 2.0 with iTunes tags, enclosures on `chassidus.torahlearningtools.com`): `/gurari/feed.xml` and
-`/gurari/s/<id>/feed.xml` per folder (93). Artwork: `assets/podcast.png` (1400 × 1400), copied to `/gurari/_/podcast.png`.
+`/gurari/s/<id>/feed.xml` per folder (93). Artwork: `assets/podcast.png` (1400 × 1400), written to `/gurari/podcast.png`. Feeds are written with the framework's `ctx.file`; the site feed is in every page's head (`ctx.alternate`).
 The modules are shared with `baras` (which imports `modules/lib.ts`, `home.ts`, `series.ts`).
 
 ## Draft, for owner review

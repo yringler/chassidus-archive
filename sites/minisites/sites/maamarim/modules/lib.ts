@@ -4,6 +4,7 @@
  *
  * A "maamar" is a `piece_sid` whose owner part is not `none` (maamarim.md, Data selection):
  * the 1,018 `piece:none:…` sids are HM leaf-category names (ניטל, a niggun album …), not maamarim.
+ * `site.json` leaves them out with the select DSL's `like`, so every row here is a maamar.
  * The page key is the first 10 hex digits of sha256(piece_sid): transliteration-free and stable
  * across builds, so other sites can link to `/maamarim/m/<key>/` with the same formula.
  */
@@ -56,10 +57,6 @@ export function pieceKey(sid: string): string {
   return createHash('sha256').update(sid).digest('hex').slice(0, 10);
 }
 
-export function isMaamar(sid: string | null): sid is string {
-  return !!sid && !sid.startsWith('piece:none:');
-}
-
 /** The Rebbe above a subject (itself when it is one). */
 export function rebbeOf(ctx: SiteCtx, sid: Sid | null): Sid | null {
   let s = sid ? ctx.subject(sid) : undefined;
@@ -75,7 +72,7 @@ export function pieces(ctx: SiteCtx): Map<Sid, PieceInfo> {
   return ctx.cache('maamarim:pieces', () => {
     const by = new Map<Sid, RecordingDetail[]>();
     for (const r of ctx.rows) {
-      if (!isMaamar(r.piece_sid)) continue;
+      if (!r.piece_sid) continue;
       const l = by.get(r.piece_sid) ?? [];
       l.push(r);
       by.set(r.piece_sid, l);
@@ -198,6 +195,7 @@ export const S = {
   source: ["The Rebbe's recording", 'הקלטת הרבי'],
   said: ['Said on', 'נאמר ב'],
   inKol: ['In Kol Rabbeinu', 'בקול רבינו'],
+  thatFarbrengen: ['the farbrengen', 'ההתוועדות'],
   thatDay: ['that date, every year', 'התאריך בכל השנים'],
   thatYear: ['that year', 'השנה ההיא'],
   kolMaamarim: ["the Rebbe's maamarim", 'מאמרי הרבי'],

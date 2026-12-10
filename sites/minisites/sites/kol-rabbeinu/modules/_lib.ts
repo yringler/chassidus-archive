@@ -3,9 +3,9 @@
  *
  * Events. A farbrengen is the `speaker(87)` rows with `genre:farbrengen` that share a year and a
  * delivered day (kol-rabbeinu.md, "Data needs"). Key `<yyyy>-<MM-DD>`, the URL of /f/<key>/.
- * Parts are ordered by the HM class the most parts belong to (`units[].ord`), then part_no, then
- * ordinal. The other voice rows of the same year and day (sichos, maamarim, yechidus) are the
- * event's `extras`.
+ * Grouping, part order and labels are the framework's (`ctx.events()`), merged per (year,
+ * delivered day). The other voice rows of the same year and day (sichos, maamarim, yechidus) are
+ * the event's `extras`, in ordinal order.
  *
  * `year` in the data is the year of the text or the event the row is about, not a recording
  * date; pages call it "year" and the about page says so.
@@ -126,50 +126,42 @@ export interface Ev {
   secs: number;
 }
 
-function order(rows: RecordingDetail[]): RecordingDetail[] {
-  const freq = new Map<number, number>();
-  for (const r of rows) for (const u of r.units) freq.set(u.uid, (freq.get(u.uid) ?? 0) + 1);
-  const uid = [...freq.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
-  const ord = (r: RecordingDetail) => r.units.find((u) => u.uid === uid)?.ord ?? r.part_no ?? 100000 + r.o;
-  return [...rows].sort((a, b) => ord(a) - ord(b) || a.o - b.o);
-}
+/** The framework's farbrengen events (ctx.events) over the Rebbe's own farbrengen rows. */
+const FARBRENGEN = { all: [{ speaker: REBBE }, { has: ['genre', 'genre:farbrengen'] }] };
 
-function eventLabel(ctx: SiteCtx, r: RecordingDetail): string | null {
-  const paths = r.hm_paths.map((p) => p.map((id) => ctx.model.hmCats.get(id)?.title ?? ''));
-  const byMonth = paths.find((p) => p.includes('לפי חדשים')) ?? paths[0];
-  const t = byMonth?.[byMonth.length - 1];
-  return t ? t.trim() : null;
-}
-
-/** Every farbrengen event, chronological (year, then Hebrew month order). */
+/**
+ * Every farbrengen event, chronological (year, then Hebrew month order). The parts, their order
+ * and the event label come from `ctx.events()`; this site's page is one (year, delivered day), so
+ * the framework events of one year and delivered day (their other dates differ) are one page.
+ */
 export function events(ctx: SiteCtx): Ev[] {
   return ctx.cache('kr:events', () => {
     const by = new Map<string, Ev>();
-    const extra = new Map<string, RecordingDetail[]>();
-    for (const r of voice(ctx)) {
-      const y = yearOf(r);
-      const d = deliveredDay(r);
+    for (const fe of ctx.events(FARBRENGEN)) {
+      const first = fe.rows[0];
+      const y = first ? yearOf(first) : null;
+      const d = first ? deliveredDay(first) : null;
       if (y === null || d === null) continue;
       const key = `${y}-${dayKey(d)}`;
-      if (!isFarbrengen(r)) {
-        extra.set(key, [...(extra.get(key) ?? []), r]);
-        continue;
-      }
       let e = by.get(key);
       if (!e) {
-        e = { key, year: y, cal: d, rows: [], extras: [], label: eventLabel(ctx, r), parsha: [], occasions: [], secs: 0 };
+        e = { key, year: y, cal: d, rows: [], extras: [], label: fe.label, parsha: [], occasions: [], secs: 0 };
         by.set(key, e);
       }
-      e.rows.push(r);
-      for (const p of r.parsha) if (!e.parsha.includes(p)) e.parsha.push(p);
-      for (const s of days(r)) if (s !== d && (r.cal_role[s] === 'occasion' || r.cal_role[s] === 'both') && !e.occasions.includes(s)) e.occasions.push(s);
+      e.rows.push(...fe.rows);
+      for (const r of fe.rows) for (const p of r.parsha) if (!e.parsha.includes(p)) e.parsha.push(p);
+      for (const o of fe.occasions) if (o !== d && DAY_RE.test(o) && !e.occasions.includes(o)) e.occasions.push(o);
+    }
+    // The other voice rows of the same year and delivered day (sichos, maamarim, yechidus).
+    for (const r of voice(ctx)) {
+      if (isFarbrengen(r)) continue;
+      const y = yearOf(r);
+      const d = deliveredDay(r);
+      const e = y !== null && d !== null ? by.get(`${y}-${dayKey(d)}`) : undefined;
+      if (e) e.extras.push(r);
     }
     const out = [...by.values()];
-    for (const e of out) {
-      e.rows = order(e.rows);
-      e.extras = order(extra.get(e.key) ?? []);
-      e.secs = secs(e.rows);
-    }
+    for (const e of out) e.secs = secs(e.rows);
     return out.sort((a, b) => a.year - b.year || dayOrder(a.cal) - dayOrder(b.cal));
   });
 }

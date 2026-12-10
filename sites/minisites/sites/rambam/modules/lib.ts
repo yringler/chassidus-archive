@@ -217,7 +217,7 @@ export const T = {
   todayTitle: ['Today’s chapters', 'הפרקים של היום'],
   langChoice: ['I learn in', 'אני לומד ב'],
   progress: ['Your cycle', 'המחזור שלך'],
-  classesHeard: ['classes heard', 'שיעורים נשמעו'],
+  chaptersHeard: ['chapters heard', 'פרקים נשמעו'],
   englishCycle: ['English cycle', 'מחזור באנגלית'],
   yiddishCycle: ['Yiddish cycle', 'מחזור באידיש'],
   complete: ['complete', 'שלם'],

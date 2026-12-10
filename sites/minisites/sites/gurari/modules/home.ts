@@ -4,8 +4,9 @@
  *   collections?: true                      the Drive's collections as doors, one row per language
  *                                            (gurari.md "language switch")
  *   latest?: {title, limit?: 8, href?}      the newest dated classes
- *   feed?: {title:{he,en}, description}     writes /<slug>/feed.xml: dated classes newest first,
- *                                            then the rest in course order; linked here
+ *   feed?: {title:{he,en}, description}     writes /<slug>/feed.xml (ctx.file): dated classes newest
+ *                                            first, then the rest in course order; linked here and
+ *                                            in every page's head (ctx.alternate)
  *   also?: true                             "also on Heichal Menachem": the teacher's page in the archive
  * and the framework home's own params (doors, shelves, continue).
  */
@@ -63,7 +64,16 @@ function siteFeed(ctx: SiteCtx, f: Record<string, unknown>): string | null {
 
 const teacherHome: ModuleDef = {
   name: 'site:home',
-  pages: (route, ctx) => home.pages(route, withoutCopies(ctx)),
+  pages(route, ctx0) {
+    const ctx = withoutCopies(ctx0);
+    const p = params(route);
+    // The site feed: written once, and announced in every page's head.
+    if (p['feed'] && typeof p['feed'] === 'object') {
+      const href = ctx.cache('t:sitefeed', () => siteFeed(ctx, p['feed'] as Record<string, unknown>));
+      if (href) ctx.alternate('/feed.xml', 'application/rss+xml', bil((p['feed'] as Record<string, unknown>)['title']) ?? ctx.site.name);
+    }
+    return home.pages(route, ctx);
+  },
   render(page, route, ctx0) {
     const ctx = withoutCopies(ctx0);
     const p = params(route);
