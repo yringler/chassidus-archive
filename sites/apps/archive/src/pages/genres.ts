@@ -11,7 +11,7 @@ export default definePage<Paged<SubjectIndex>>({
   render: (route, model, ctx) => {
     const s = model.subjects[route.data.item]!;
     return renderSubject(model, ctx, route, {
-      top: section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, canonical(model, model.bySubject(s.i)))),
+      top: section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, canonical(model, model.bySubject(s.i)), undefined, s)),
     });
   },
 });

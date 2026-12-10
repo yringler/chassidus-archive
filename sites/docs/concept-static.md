@@ -55,7 +55,7 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 | Home | `/` | 1 |
 | Recording | `/r/<id>` | **[V]** 36,017. `<id>` is the unified `rid` (`/r/5411`, `/r/1004280`); a teacher-archive file is `g-<k>` or `b-<k>`, `k` = its shard `key` in base 36 |
 | Class (a multi-part unit) | `/c/<uid>` | **[V]** 5,976: 1,372 otzer classes with more than one part and 4,604 HM leaf categories with at least 2 items |
-| Speaker index, speaker | `/speakers`, `/speakers/<speaker_id>-<slug>` | **[V]** 209 + 146 further list pages |
+| Speaker index, speaker, speaker × subject | `/speakers`, `/speakers/<speaker_id>-<slug>`, `/speakers/<speaker_id>-<slug><subject path>` | **[V]** 209 + 2,029 slices + 214 further slice pages |
 | Seforim index | `/seforim` | 1 |
 | Rebbe | `/seforim/<rebbe>` (`/seforim/rashab`) | **[V]** 7 with recordings |
 | Work, part of a work | `/seforim/w/<work path>` (`/seforim/w/tanya/likkutei_amarim`) | **[V]** 57 |
@@ -125,10 +125,22 @@ A multi-part class as one playlist: the title (otzer `display_title`, or the HM 
 ### Speaker `/speakers/<id>-<slug>`
 
 - Name in both languages, counts (recordings, hours, distinct after duplicates), which sources (`otzer_classes`, `hm_items` from `../unified/data/speakers/`).
-- "What he teaches": the speaker's recordings counted by rebbe, work and genre, as three short link lists (each link is the list below, filtered).
+- "What he teaches": an outline of the speaker's recordings by seforim (each work with its parts one level down), rebbes, genres, topics, people, parshiyos (chumash → parsha), days of the year (month → day), years of the text, maamarim and sichos, and languages. A count includes everything under the subject (Tanya counts its chapters). **Every count opens that speaker's slice of the subject** (below), never the subject's page for all speakers: the count promises "his recordings on this", so the link must deliver that (owner, 2026-12-10).
 - Series by this speaker (`series.json` where `speaker_id` matches).
-- All recordings, 200 a page, grouped by work then section, in part order. Canonical recordings only; a row whose recording has copies shows "2 copies".
+- Up to 200 recordings (`OUTLINE_OVER`): every recording on the page, grouped by work then section, in part order. Outline entries with fewer than 10 recordings link to their group in this list.
+- Over 200 (29 speakers **[V]**): no flat list and no pager. The outline is the way in, showing only subjects with a slice. The recordings no slice holds are listed under "Other recordings", each group under its own subject with a contents line (at most about 190 for any speaker, 10 for Reb Yoel Kahn, none for The Rebbe **[V]**). So every recording is reachable from the speaker page in at most two clicks.
+- Canonical recordings only; a row whose recording has copies shows "2 copies".
 - For the 4 non-person speakers ("The Rebbe" as a voice, Maros Kodesh, Various, Sicha Yomi, `is_person` false **[V]**) the heading says what the entry is.
+
+### Speaker × subject (slice) `/speakers/<id>-<slug><subject path>`
+
+One speaker on one subject: `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tanya`. A pair gets a page when the speaker has at least **10** recordings on the subject (`SLICE_MIN`; owner, 2026-12-10) and they are not his whole catalog (that is the speaker page). Facets: every one but `tag`. **[V]** 2,029 slices (plus 214 further pages for the 89 over 200 rows), built in `pages/speakers.ts` with `catalog()` / `isSlice()` in `pages/a2/list.ts`.
+
+- Heading: the subject, then the speaker. Breadcrumbs: Speakers › speaker › the subject's ancestors this speaker has slices of › subject.
+- Lede: facet, count, and "<subject> by all speakers" linking to the subject's own page.
+- Rows are grouped by the subject's parts when the parts hold at least half of them (Tanya → Likkutei Amarim, Igeres HaKodesh …; Likkutei Amarim → chapter 1–53), else by the first of work, parsha, year, day, topic, person, genre, rebbe that splits them. Years, days and parshiyos read in calendar order; the rest largest first.
+- A contents line above the list: a part this speaker has a slice of opens that slice; other groups jump to where they start (`page/N#g-<subject>`), so a paged slice still has named places instead of page numbers.
+- The reverse direction: on a subject page, each speaker group heading carries "all N on this →" and the "Speakers" chips' counts link to the same slice when it exists.
 
 ### Seforim
 

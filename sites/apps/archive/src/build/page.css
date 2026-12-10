@@ -256,6 +256,37 @@
     margin-block-start: var(--wa-space-xs);
   }
 
+  /* Speaker outline and slices */
+  .outline .tree {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--wa-space-2xs);
+  }
+  .outline .tree > li > .chips {
+    margin-block-start: var(--wa-space-3xs);
+    padding-inline-start: var(--wa-space-m);
+    font-size: var(--wa-font-size-s);
+  }
+  .toc {
+    margin-block: var(--wa-space-m);
+  }
+  .toc h2 {
+    font-size: var(--wa-font-size-m);
+  }
+  .group-h .slice,
+  a.count {
+    font-size: var(--wa-font-size-s);
+    font-weight: normal;
+  }
+  .h-by {
+    display: block;
+    font-size: 0.55em;
+    font-weight: normal;
+    color: var(--wa-color-text-quiet);
+  }
+
   /* Player block */
   .listen {
     margin-block: var(--wa-space-m);
