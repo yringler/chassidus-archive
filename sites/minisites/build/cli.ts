@@ -7,6 +7,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import type { Registry, RegistryEntry } from '@tlt/data/types';
 import { langSnippetFromConfig } from '@tlt/ui/node';
@@ -15,7 +16,7 @@ import { loadModel } from './data';
 import { deriveCycle, deriveDays } from './derive';
 import { copyFonts } from './fonts';
 import { generateSite, loadSiteModules, readSite, write, type Built } from './generate';
-import { cspHash, SCHEME_SCRIPT } from './layout';
+import { cspHash, DATE_SCRIPT, SCHEME_SCRIPT } from './layout';
 import { DEFAULT_DATA, DEFAULT_OUT, FIXTURE_DATA, NODE_MODULES, SITES_DIR } from './paths';
 import { select } from './select';
 import { buildStories } from './stories';
@@ -67,7 +68,8 @@ async function main(): Promise<void> {
 
   const only = arg('--site')?.split(',').filter(Boolean);
   const all = readdirSync(SITES_DIR).filter((d) => existsSync(join(SITES_DIR, d, 'site.json')));
-  const slugs = only ?? all.filter((d) => !d.startsWith('_'));
+  // `_index` is the root index (no site.json): `--site _index` runs only its build step below.
+  const slugs = only ? only.filter((d) => d !== '_index') : all.filter((d) => !d.startsWith('_'));
   for (const s of slugs) if (!all.includes(s)) throw new Error(`no site folder sites/${s}/ with a site.json`);
   if (!only && existsSync(out)) rmSync(out, { recursive: true });
   for (const s of slugs) rmSync(join(out, s), { recursive: true, force: true });
@@ -105,7 +107,8 @@ async function main(): Promise<void> {
 
   // Registry (merged with the entries already there when only some sites were built).
   const regFile = join(out, 'sites.json');
-  const prev: RegistryEntry[] = only && existsSync(regFile) ? (JSON.parse(readFileSync(regFile, 'utf8')) as Registry).sites : [];
+  const prevReg = only && existsSync(regFile) ? (JSON.parse(readFileSync(regFile, 'utf8')) as Registry & { rotate_rule?: unknown }) : null;
+  const prev: RegistryEntry[] = prevReg?.sites ?? [];
   const entries = new Map(prev.map((e) => [e.slug, e]));
   for (const b of built) {
     if (b.site.slug.startsWith('_')) continue;
@@ -117,7 +120,21 @@ async function main(): Promise<void> {
     entries.set(e.slug, e);
   }
   const registry: Registry = { schema: 1, build: model.manifest.build, sites: [...entries.values()].sort((a, b) => a.slug.localeCompare(b.slug)) };
-  write(regFile, JSON.stringify(registry, null, 1));
+  // A partial build keeps the index's calendar rule (`rotate_rule`) until the index runs again.
+  write(regFile, JSON.stringify(prevReg?.rotate_rule !== undefined ? { ...registry, rotate_rule: prevReg.rotate_rule } : registry, null, 1));
+
+  // The root index (sites/_index/build.ts, MF2) runs last: it writes `/`, `/404.html` and adds the
+  // calendar slot's `rotate_rule` to sites.json. Skipped when building only some sites (`--site`),
+  // unless `_index` is among them; `--no-index` skips it.
+  const indexBuild = join(SITES_DIR, '_index', 'build.ts');
+  const wantIndex = !has('--no-index') && existsSync(indexBuild) && (!only || only.includes('_index'));
+
+  if (wantIndex) {
+    const ix = (await import(pathToFileURL(indexBuild).href)) as { buildIndex: (o: { out?: string; data?: string }) => Promise<{ cards: number; warnings: string[] }> };
+    const r = await ix.buildIndex({ out, data });
+    for (const w of r.warnings) console.log(`  _index warning: ${w}`);
+    console.log(`_index: ${r.cards} cards`);
+  }
 
   // Root placeholder until sites/_index (MF2) exists.
   if (!existsSync(join(SITES_DIR, '_index')) && !existsSync(join(out, 'index.html'))) {
@@ -130,7 +147,7 @@ async function main(): Promise<void> {
   for (const r of model.rows) for (const p of [r.play, ...r.alts]) if (p) media.add(new URL(p.url).origin);
   const csp = [
     "default-src 'self'",
-    `script-src 'self' '${lang.hash.replace(/^'|'$/g, '')}' ${cspHash(SCHEME_SCRIPT)}`,
+    `script-src 'self' '${lang.hash.replace(/^'|'$/g, '')}' ${cspHash(SCHEME_SCRIPT)} ${cspHash(DATE_SCRIPT)}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",

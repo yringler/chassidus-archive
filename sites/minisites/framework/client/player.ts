@@ -95,6 +95,7 @@ export class MsPlayer extends HTMLElement {
     c.addEventListener('next', (e) => {
       e.preventDefault();
       addDay();
+      this.dispatchEvent(new CustomEvent('ms-heard', { bubbles: true, detail: this.queue[this.pos]?.id ?? null }));
       if (this.stopAtEnd) {
         this.stopAtEnd = false;
         return;

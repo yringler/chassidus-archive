@@ -6,7 +6,8 @@ import './wa';
 import { setUiLang, type LangPolicy } from '@tlt/ui/lang';
 import { timeFromUrl } from '@tlt/ui/player';
 import { definePlayer, type MsPlayer } from './player';
-import { initPage, markCurrent, markHeard, rowLite } from './page';
+import { initPage, markCurrent, refreshHeard, rowLite } from './page';
+import { pickRandom, shuffleRuns } from './hooks';
 import { setScheme, slug, type RowLite } from './store';
 import { uiLang } from './i18n';
 
@@ -93,19 +94,23 @@ document.addEventListener('click', (e) => {
   const all = t.closest('[data-ms-playall], [data-ms-shuffle]');
   if (all) {
     let q = queueOf(all);
-    if (all.hasAttribute('data-ms-shuffle')) {
-      q = [...q];
-      for (let i = q.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [q[i], q[j]] = [q[j] as Element, q[i] as Element];
-      }
-    }
+    // Rows sharing data-ms-run (a story and its next parts) stay together, in page order.
+    if (all.hasAttribute('data-ms-shuffle')) q = shuffleRuns(q);
     start(q, 0);
+    return;
+  }
+  const go = t.closest('[data-ms-random-go]');
+  const box = go?.closest('[data-ms-random]') ?? (go ? document.querySelector('[data-ms-random]') : null);
+  if (go && box) {
+    e.preventDefault();
+    pickRandom(box, (rows) => start(rows, 0));
   }
 });
 
 player.addEventListener('ms-track', (e) => markCurrent((e as CustomEvent<string>).detail));
-player.addEventListener('ms-track', () => setTimeout(() => markHeard(document), 0));
+player.addEventListener('ms-track', () => setTimeout(() => refreshHeard(), 0));
+// A recording played to its end (also the last of a queue): refresh counters and next-up.
+player.addEventListener('ms-heard', () => setTimeout(() => refreshHeard(), 0));
 
 // --- router: swap <main>, keep the player ---------------------------------------
 

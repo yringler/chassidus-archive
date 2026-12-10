@@ -116,6 +116,44 @@ export function speakerChips(ctx: SiteCtx, rows: RecordingDetail[], max = 12): s
   return `<div class="ms-chips" role="group" data-ms-chips="sp"><span class="ms-chips-k">${ctx.t('teachers')}</span><button type="button" class="ms-chip" data-v="" aria-pressed="true">${ctx.t('all')}</button>${btns}</div>`;
 }
 
+/**
+ * Duration chips (`data-ms-chips="d"`, client hook): buckets split at `mins` minutes (default
+ * under 20 / 20–40 / 40–90 / over 90), only buckets that hold rows, only when two or more do.
+ * Chip values are "lo-hi" in seconds; Play all skips the rows a chip hides.
+ */
+export function durChips(ctx: SiteCtx, rows: RecordingDetail[], mins: number[] = [20, 40, 90]): string {
+  const cuts = [...mins].sort((a, b) => a - b);
+  const edges = [0, ...cuts.map((m) => m * 60), Infinity];
+  const buckets = edges.slice(0, -1).map((lo, i) => ({ lo, hi: edges[i + 1] as number, n: 0 }));
+  for (const r of rows) {
+    const d = r.duration_s ?? 0;
+    if (d <= 0) continue;
+    const b = buckets.find((x) => d >= x.lo && d < x.hi);
+    if (b) b.n++;
+  }
+  const used = buckets.filter((b) => b.n > 0);
+  if (used.length < 2) return '';
+  const label = (b: { lo: number; hi: number }) => {
+    const a = b.lo / 60;
+    const z = b.hi / 60;
+    const [k, va, vb] = b.lo === 0 ? (['durUnder', z, 0] as const) : b.hi === Infinity ? (['durOver', a, 0] as const) : (['durRange', a, z] as const);
+    const f = (x: string) => x.replace('{a}', String(va)).replace('{b}', String(vb));
+    return `<span class="ui-en">${f(STRINGS[k][0])}</span><span class="ui-he" lang="he" dir="rtl">${f(STRINGS[k][1])}</span>`;
+  };
+  const btns = used
+    .map((b) => `<button type="button" class="ms-chip" data-v="${b.lo || ''}-${b.hi === Infinity ? '' : b.hi}" aria-pressed="false">${label(b)} <span class="ms-n">${num(b.n)}</span></button>`)
+    .join('');
+  return `<div class="ms-chips" role="group" data-ms-chips="d"><span class="ms-chips-k">${ctx.t('length')}</span><button type="button" class="ms-chip" data-v="" aria-pressed="true">${ctx.t('all')}</button>${btns}</div>`;
+}
+
+/**
+ * The progress-file box (client hook `data-ms-io`): how many classes are marked heard in this
+ * browser, a "save" button and a "load" file input. Any page may include it.
+ */
+export function progressIoHtml(ctx: SiteCtx): string {
+  return `<section class="ms-io" data-ms-io><h2>${ctx.t('progressFile')}</h2><p>${ctx.t('progressFileText')}</p><p><span data-ms-io-n>0</span> ${ctx.t('heardHere')}</p><p class="ms-io-b"><button type="button" class="ms-btn" data-ms-export>${ctx.t('exportProgress')}</button> <label class="ms-btn ms-io-load">${ctx.t('importProgress')}<input type="file" accept="application/json,.json" data-ms-import class="ms-vh"></label></p><p class="ms-io-msg" data-ms-io-msg aria-live="polite"></p></section>`;
+}
+
 /** The large chapter mark: Hebrew letters under data-ui=he, digits otherwise. */
 export function bigNumber(n: number | null, fallback: string): string {
   if (n === null) return `<span dir="auto">${esc(fallback)}</span>`;

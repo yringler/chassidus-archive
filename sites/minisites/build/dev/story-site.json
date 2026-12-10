@@ -8,6 +8,7 @@
   "brand_key": "#1f3a5f",
   "fonts": ["frank-ruhl-libre", "heebo"],
   "select": {"extra_sources": ["gurari", "baras"]},
+  "local_date": true,
   "routes": [
     {"path": "/", "module": "home", "params": {
       "doors": [
@@ -19,10 +20,10 @@
       "people": 6}},
     {"path": "/likkutei-amarim/", "module": "toc", "params": {"work": "work:tanya/likkutei_amarim"}, "nav": {"he": "פרקים", "en": "Chapters"}},
     {"path": "/likkutei-amarim/:n/", "module": "section", "params": {"work": "work:tanya/likkutei_amarim"}},
-    {"path": "/all/", "module": "shelf", "params": {"chips": ["l", "sp"], "page_size": 20}, "title": {"he": "כל השיעורים", "en": "All recordings"}, "nav": {"he": "הכל", "en": "All"}},
+    {"path": "/all/", "module": "shelf", "params": {"chips": ["l", "sp", "d"], "page_size": 20}, "title": {"he": "כל השיעורים", "en": "All recordings"}, "nav": {"he": "הכל", "en": "All"}},
     {"path": "/teachers/", "module": "people", "params": {"cover": ["work:tanya/likkutei_amarim", "work:torah_or", "work:sefer_hamaamarim"]}, "nav": {"he": "מגידי שיעור", "en": "Teachers"}},
     {"path": "/teachers/:speaker/", "module": "course", "params": {"by": "speaker", "coverage": "work:tanya/likkutei_amarim"}},
-    {"path": "/series/:series/", "module": "course", "params": {"by": "series"}},
+    {"path": "/series/:series/", "module": "course", "params": {"by": "series", "order": "section", "progress": "hours", "next_up": true, "marks": true}},
     {"path": "/today/", "module": "today", "params": {"cards": [{"key": "daily", "title": {"he": "תניא יומי", "en": "Daily Tanya"}, "where": {"has": ["work", "work:tanya/daily"]}}]}, "nav": {"he": "היום", "en": "Today"}},
     {"path": "/d/:cal/", "module": "today", "params": {"by": "day", "cards": [
       {"key": "daily", "title": {"he": "תניא יומי", "en": "Daily Tanya"}, "where": {"has": ["work", "work:tanya/daily"]}, "langs": ["yi", "en"], "color": "#0e9f6e"},
@@ -42,6 +43,6 @@
     {"path": "/listen/", "module": "queue", "params": {"where": {"any": [{"has": ["genre", "genre:niggun"]}, {"has": ["genre", "genre:farbrengen"]}]}}},
     {"path": "/albums/", "module": "queue", "params": {"by": "album", "min": 2}},
     {"path": "/albums/:album/", "module": "queue", "params": {"by": "album", "min": 2}},
-    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "nav": {"he": "אודות", "en": "About"}}
+    {"path": "/about/", "module": "prose", "params": {"file": "about", "progress_file": true}, "nav": {"he": "אודות", "en": "About"}}
   ]
 }

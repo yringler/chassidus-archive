@@ -66,6 +66,10 @@ export class SiteCtx {
   private memo = new Map<string, unknown>();
   /** Data shards written by modules: site-relative file name → JSON value. */
   readonly shards = new Map<string, unknown>();
+  /** Other static files written by modules (feeds …): site-relative path → content. */
+  readonly files = new Map<string, string | Uint8Array>();
+  /** `<link rel="alternate">` entries for every page's head (registered in `pages()`). */
+  readonly alternates: { href: string; type: string; title: Bilingual }[] = [];
 
   constructor(
     readonly site: SiteJson,
@@ -215,6 +219,30 @@ export class SiteCtx {
   shard(name: string, value: unknown): string {
     this.shards.set(`${name}.json`, value);
     return `${this.base}/_/data/${name}.json`;
+  }
+
+  /**
+   * Writes a non-HTML static file under the site, e.g. `ctx.file('/feed.xml', xml)` →
+   * `dist/mini/<slug>/feed.xml`, and returns its URL. Paths are site-relative, start with `/`, hold
+   * `[a-z0-9._/-]` only, have an extension and may not be `.html` (pages come from routes) or sit
+   * under `/_/` (the build's own files). Writing one path twice fails.
+   */
+  file(path: string, content: string | Uint8Array): string {
+    if (!/^\/[a-z0-9][a-z0-9._/-]*\.[a-z0-9]+$/.test(path) || path.includes('..') || path.includes('//') || /\.html?$/.test(path) || path.startsWith('/_/'))
+      throw new Error(`${this.site.slug}: ctx.file("${path}"): expected a site-relative path like /feed.xml (no .html, nothing under /_/)`);
+    if (this.files.has(path)) throw new Error(`${this.site.slug}: ctx.file("${path}") written twice`);
+    this.files.set(path, content);
+    return this.base + path;
+  }
+
+  /**
+   * Adds `<link rel="alternate" type="…" href="…" title="…">` to the head of every page of the
+   * site (a podcast or RSS feed). Call it from a module's `pages()`: all pages() run before any page
+   * is written. `href` is a site-relative path (`/feed.xml`) or an absolute URL.
+   */
+  alternate(href: string, type: string, title: Bilingual): void {
+    const h = href.startsWith('/') ? this.base + href : href;
+    if (!this.alternates.some((a) => a.href === h)) this.alternates.push({ href: h, type, title });
   }
 
   events(where?: unknown): FEvent[] {

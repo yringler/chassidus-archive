@@ -76,7 +76,10 @@
 }
 :where(.ms-chip[aria-pressed="true"]) { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); border-color: transparent; }
 :where(.ms-chip .ms-n) { margin-inline-start: 0.35em; }
-:where(.ms-group > summary .ms-n) { margin-inline-start: auto; }
+/* A collapsible bar's count sits next to its label; the open/close arrow goes to the far end
+   (Web Awesome's native summary is space-between, which put the count in the middle). */
+:where(details > summary) { justify-content: flex-start; gap: 0.5em; }
+:where(details > summary)::after { margin-inline-start: auto; }
 :where(.ms-chip[aria-pressed="true"] .ms-n) { color: inherit; }
 :where(.ms-textfilter input) { font: inherit; padding: 0.35em 0.7em; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-raised); color: inherit; min-inline-size: 14rem; }
 :where(:focus-visible) { outline: var(--wa-focus-ring, 2px solid var(--wa-color-focus)); outline-offset: 2px; }
@@ -238,3 +241,15 @@
 :where(.ms-myteacher[aria-pressed="true"]) { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
 :where(.ms-group.is-mine > summary) { box-shadow: inset 3px 0 0 var(--wa-color-brand-fill-loud); }
 :where(.ms-badge) { display: inline-block; font-size: var(--wa-font-size-xs); font-weight: 600; padding: 0.1em 0.5em; border-radius: var(--wa-border-radius-pill); background: var(--wa-color-brand-fill-quiet); color: var(--wa-color-brand-on-quiet); vertical-align: middle; }
+
+/* Client hooks, batch 2 (framework/client/hooks.ts). */
+:where(.ms-mark) { font: inherit; font-size: var(--wa-font-size-xs); padding: 0.1em 0.5em; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-pill, 999px); background: transparent; color: var(--wa-color-text-quiet); cursor: pointer; }
+:where(.ms-mark[aria-pressed="true"]) { color: var(--wa-color-success-on-quiet, inherit); background: var(--wa-color-success-fill-quiet, transparent); }
+:where(.ms-nextup) { margin-block: var(--wa-space-s); font-weight: 600; }
+:where(.ms-nextup .ms-left) { font-weight: normal; color: var(--wa-color-text-quiet); }
+:where(.ms-row.is-next) { box-shadow: inset 3px 0 0 var(--wa-color-brand-fill-loud); }
+:where(.ms-io) { margin-block: var(--wa-space-l); padding: var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); }
+:where(.ms-io-load) { cursor: pointer; }
+:where(.ms-io-load:focus-within) { outline: 2px solid var(--wa-color-focus); }
+:where(time.is-counted) { font-variant-numeric: tabular-nums; }
+:where(table[data-ms-table] [data-ms-sort]) { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }

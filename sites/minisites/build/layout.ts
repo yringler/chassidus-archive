@@ -21,6 +21,19 @@ export const SCHEME_SCRIPT =
   "try{s=s||localStorage.getItem('tlt:ms:'+d.getAttribute('data-site')+':scheme')}catch(e){}" +
   "if(s=='light'||s=='dark'){d.classList.remove('wa-light','wa-dark');d.classList.add('wa-'+s)}})(document.documentElement)";
 
+/**
+ * Before first paint, for sites with site.json `local_date: true`: the visitor's Hebrew date from
+ * their own clock (rolling to the next day at 18:00, as the today pages do), through the browser's
+ * Hebrew calendar (Intl), as `<html data-month="MM" data-cal="MM-DD">` in the data's numbering
+ * (Tishrei 01 … Elul 12; Adar and Adar II 06, Adar I 13). Sites colour by it in theme.css
+ * (`html[data-month="03"] { … }`). Same text on every page, so one CSP hash covers it.
+ */
+export const DATE_SCRIPT =
+  "(function(h){try{var d=new Date();if(d.getHours()>=18)d.setDate(d.getDate()+1);" +
+  "var m='',n='';new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric'}).formatToParts(d).forEach(function(x){if(x.type=='month')m=x.value;if(x.type=='day')n=x.value});" +
+  "var k=m=='Adar I'?'13':{tis:'01',hes:'02',che:'02',kis:'03',tev:'04',she:'05',ada:'06',nis:'07',iya:'08',siv:'09',tam:'10',av:'11',elu:'12'}[m.slice(0,3).toLowerCase()];" +
+  "if(k&&n){h.setAttribute('data-month',k);h.setAttribute('data-cal',k+'-'+('0'+n).slice(-2))}}catch(e){}})(document.documentElement)";
+
 export function cspHash(script: string): string {
   return `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
 }
@@ -39,6 +52,8 @@ export interface Chrome {
   langSnippet: string;
   /** URL of the header progress shard (site.json `progress`), or null. */
   progress?: string | null;
+  /** `<link rel="alternate">` entries (ctx.alternate), e.g. feeds. */
+  alternates?: { href: string; type: string; title: Bilingual }[];
 }
 
 const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras' };
@@ -68,8 +83,8 @@ export function page(ch: Chrome, o: { title: Bilingual; main: string; module: st
 <meta name="tlt-ui" content="${esc(JSON.stringify(ch.config.ui))}">
 <script>${ch.langSnippet}</script>
 <script>${SCHEME_SCRIPT}</script>
-${ch.preload.map((f) => `<link rel="preload" href="/_shared/fonts/${esc(f)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
-<link rel="stylesheet" href="${esc(ch.css)}">
+${s.local_date === true ? `<script>${DATE_SCRIPT}</script>\n` : ''}${ch.preload.map((f) => `<link rel="preload" href="/_shared/fonts/${esc(f)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
+${(ch.alternates ?? []).map((a) => `<link rel="alternate" type="${esc(a.type)}" href="${esc(a.href)}" title="${esc(a.title.en)}">\n`).join('')}<link rel="stylesheet" href="${esc(ch.css)}">
 <script type="module" src="${esc(ch.js)}"></script>
 </head>
 <body>

@@ -5,6 +5,7 @@
  */
 import type { LuachDay, RecordingDetail, Sid, SpeakerId } from '@tlt/data/types';
 import type { Model } from './data';
+import { flags, HDate, HebrewCalendar } from '@hebcal/core';
 
 // ---------------------------------------------------------------------------
 // Daily Tanya cycle
@@ -52,57 +53,114 @@ const DAY_RE = /^cal:\d\d-\d\d$/;
 // ---------------------------------------------------------------------------
 
 export interface FEvent {
-  /** URL-safe: `<year>-<MM-DD>-<speaker id | c<category>>`. */
+  /**
+   * URL-safe: `<year|0>-<MM-DD | MM | x>-<speaker id | c<smallest leaf category> | n>`, with `-2`, `-3` …
+   * on a clash (two events of one speaker on one date and year that differ in their other dates).
+   * The same keys as the farbrengen site's own events.
+   */
   key: string;
   speaker: SpeakerId | null;
-  /** HM leaf category for speaker-less rows. */
+  /** Smallest HM leaf category of a speaker-less event's first row, else null. */
   category: number | null;
-  /** Delivered day (`cal:MM-DD`). */
+  /** The event's date: its first day (month order), else its month (`cal:MM`), else its first named day, else ''. */
   cal: Sid;
   /** Year sid (`year:5752`) or null. */
   year: Sid | null;
-  /** HM category title of the first row, or null. */
+  /** HM category name: the "התוועדות חסידים" path first; a bare month leaf gets its parent. */
   label: string | null;
   rows: RecordingDetail[];
   /** Occasion sids any row is about (a Purim maamar said on 11 Adar is found under both). */
   occasions: Sid[];
+  /** Every cal sid of the event: days (month order), then months, then named days. */
+  cals: Sid[];
+  /** Its day sids (`cal:MM-DD`). */
+  days: Sid[];
+  /** `MM` when the source gives a month and no day, else null. */
+  month: string | null;
+  /** Total seconds. */
+  secs: number;
 }
 
-function leafCategory(r: RecordingDetail): number | null {
-  const p = r.hm_paths[0];
-  return p && p.length ? (p[p.length - 1] ?? null) : null;
+const MONTH_RE = /^cal:\d\d$/;
+/** Tishrei first; Adar I (13) before Adar (06). */
+const MONTHS = ['01', '02', '03', '04', '05', '13', '06', '07', '08', '09', '10', '11', '12'];
+
+/** Sort key of any cal sid by Hebrew month order (months before their days; named days last). */
+export function calSortKey(sid: Sid): number {
+  const m = /^cal:(\d\d)(?:-(\d\d))?$/.exec(sid);
+  if (!m) return 1e6;
+  return MONTHS.indexOf(m[1] as string) * 100 + (m[2] ? Number(m[2]) : 0);
+}
+
+function leaves(r: RecordingDetail): number[] {
+  return [...new Set(r.hm_paths.map((p) => p[p.length - 1]).filter((x): x is number => x !== undefined))].sort((a, b) => a - b);
+}
+
+/** The HM category name of a row: its "התוועדות חסידים" path first; a bare month leaf gets its parent. */
+function catLabel(m: Model, r: RecordingDetail): string | null {
+  const paths = r.hm_paths.map((p) => p.map((id) => m.hmCats.get(id)?.title?.trim() ?? ''));
+  const p = paths.find((x) => x.includes('התוועדות חסידים')) ?? paths[0];
+  if (!p || !p.length) return null;
+  const leaf = p[p.length - 1] as string;
+  const parent = p.length > 1 ? (p[p.length - 2] as string) : '';
+  const months = new Set(MONTHS.map((x) => m.bySid.get(`cal:${x}`)?.label_he).filter(Boolean));
+  if (months.has(leaf) && parent && parent !== 'נושאים') return `${parent} · ${leaf}`;
+  const q = parent.split(' - ').slice(1).join(' - ').trim();
+  if (q && !leaf.includes(q)) return `${leaf} · ${q}`;
+  return leaf || null;
+}
+
+/** Parts in the order of the HM class most of them belong to (`units[].ord`), then part_no, then ordinal. */
+function orderParts(rows: RecordingDetail[]): RecordingDetail[] {
+  const freq = new Map<number, number>();
+  for (const r of rows) for (const u of r.units) freq.set(u.uid, (freq.get(u.uid) ?? 0) + 1);
+  const uid = [...freq.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
+  const ord = (r: RecordingDetail) => r.units.find((u) => u.uid === uid)?.ord ?? r.part_no ?? 100000 + r.o;
+  return [...rows].sort((a, b) => ord(a) - ord(b) || a.o - b.o);
 }
 
 /**
- * Groups rows by (speaker, or HM category when there is none; delivered day; year).
- * Rows with no delivered day fall back to their single occasion day; rows with neither are left out.
+ * Farbrengen events (the farbrengen site's rule, so every site agrees on what an event is):
+ * rows group by (speaker, or for a speaker-less row the set of its HM leaf categories) × (its whole
+ * `cal` set: days, months, named days) × year. Every row is in an event: rows dated by month only,
+ * by a named day only, or not at all are kept (their `cal` is the month, the named day, or '').
+ * Order: year (no year last), date in month order, speaker.
  */
 export function deriveEvents(rows: RecordingDetail[], m: Model): FEvent[] {
   const by = new Map<string, FEvent>();
   for (const r of rows) {
-    const days = r.cal.filter((s) => DAY_RE.test(s));
-    const delivered = days.filter((s) => r.cal_role[s] === 'delivered' || r.cal_role[s] === 'both');
-    const cal = delivered[0] ?? (days.length === 1 ? days[0] : undefined);
-    if (!cal) continue;
+    const who = r.speaker_id !== null ? `s${r.speaker_id}` : `c${leaves(r).join('+')}`;
+    const cals = [...r.cal].sort((a, b) => calSortKey(a) - calSortKey(b) || a.localeCompare(b));
     const year = r.year[0] ?? null;
-    const cat = r.speaker_id === null ? leafCategory(r) : null;
-    const who = r.speaker_id !== null ? String(r.speaker_id) : cat !== null ? `c${cat}` : 'x';
-    const key = `${year ? year.slice(5) : '0'}-${cal.slice(4)}-${who}`;
-    let e = by.get(key);
+    const g = `${who}|${cals.join(',')}|${year ?? ''}`;
+    let e = by.get(g);
     if (!e) {
-      const lc = leafCategory(r);
-      e = { key, speaker: r.speaker_id, category: cat, cal, year, label: lc !== null ? (m.hmCats.get(lc)?.title ?? null) : null, rows: [], occasions: [] };
-      by.set(key, e);
+      const days = cals.filter((s) => DAY_RE.test(s));
+      const month = days.length ? null : (cals.find((s) => MONTH_RE.test(s))?.slice(4) ?? null);
+      const cal = days[0] ?? (month !== null ? `cal:${month}` : (cals[0] ?? ''));
+      e = { key: g, speaker: r.speaker_id, category: r.speaker_id === null ? (leaves(r)[0] ?? null) : null, cal, year, label: catLabel(m, r), rows: [], occasions: [], cals, days, month, secs: 0 };
+      by.set(g, e);
     }
     e.rows.push(r);
-    for (const s of days) if ((r.cal_role[s] === 'occasion' || r.cal_role[s] === 'both') && !e.occasions.includes(s)) e.occasions.push(s);
+    for (const s of r.cal) if ((r.cal_role[s] === 'occasion' || r.cal_role[s] === 'both') && !e.occasions.includes(s)) e.occasions.push(s);
   }
   const out = [...by.values()];
   for (const e of out) {
-    const uid = e.rows[0]?.units[0]?.uid ?? null;
-    e.rows.sort((a, b) => orderIn(a, uid) - orderIn(b, uid) || a.o - b.o);
+    e.rows = orderParts(e.rows);
+    e.secs = e.rows.reduce((a, r) => a + (r.duration_s ?? 0), 0);
   }
-  return out.sort((a, b) => a.key.localeCompare(b.key));
+  const yn = (y: Sid | null) => (y ? Number(y.slice(5)) : 1e5);
+  out.sort((a, b) => yn(a.year) - yn(b.year) || calSortKey(a.cals[0] ?? '') - calSortKey(b.cals[0] ?? '') || (a.speaker ?? 1e9) - (b.speaker ?? 1e9) || a.key.localeCompare(b.key));
+  const used = new Map<string, number>();
+  for (const e of out) {
+    const when = e.days[0] ? e.days[0].slice(4) : (e.month ?? 'x');
+    const who = e.speaker !== null ? String(e.speaker) : (() => { const l = leaves(e.rows[0] as RecordingDetail)[0]; return l !== undefined ? `c${l}` : 'n'; })();
+    const base = `${e.year ? e.year.slice(5) : 0}-${when}-${who}`;
+    const n = (used.get(base) ?? 0) + 1;
+    used.set(base, n);
+    e.key = n === 1 ? base : `${base}-${n}`;
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -169,16 +227,56 @@ export function occasionSids(m: Model, min: number): Set<Sid> {
   return s;
 }
 
-export function deriveDays(m: Model, occMin = 5): DayCopy[] {
+/** hebcal kinds that are not yom tov runs (Israeli modern holidays, Yom Kippur Katan, BeHaB). */
+const SKIP_FLAGS = flags.MODERN_HOLIDAY | flags.YOM_KIPPUR_KATAN | flags.BEHAB | flags.ROSH_CHODESH | flags.SHABBAT_MEVARCHIM | flags.SPECIAL_SHABBAT | flags.OMER_COUNT | flags.DAF_YOMI | flags.PARSHA_HASHAVUA;
+
+/** hebcal holiday basenames on a civil date (diaspora): `Chanukah`, `Sukkot`, `Pesach` … */
+export function holidayBasenames(iso: string): string[] {
+  const [y, mo, d] = iso.split('-').map(Number) as [number, number, number];
+  const evs = HebrewCalendar.getHolidaysOnDate(new HDate(new Date(y, mo - 1, d)), false) ?? [];
+  return [...new Set(evs.filter((e) => !(e.getFlags() & SKIP_FLAGS)).map((e) => e.basename()))];
+}
+
+/**
+ * The luach with each day's nearest occasion (`next_occ`). An occasion is a cal day or named day
+ * with at least `occMin` canonical occasion recordings (a site's `occasion_min`). A day inside a
+ * yom tov of several days (one hebcal basename on consecutive days: Chanukah, Sukkot, Pesach …)
+ * whose own date is no occasion takes the run's latest occasion so far, else its first one, so
+ * 30 Kislev is Chanukah, not Asara BeTeves. `holidays: false` turns the run rule off.
+ */
+export function deriveDays(m: Model, occMin = 5, opts: { holidays?: boolean } = {}): DayCopy[] {
   const occ = occasionSids(m, occMin);
   const days = m.luach.days;
   const out: DayCopy[] = new Array(days.length);
   let next: { d: string; sid: Sid } | null = null;
+  const own: ({ d: string; sid: Sid } | null)[] = new Array(days.length).fill(null);
   for (let i = days.length - 1; i >= 0; i--) {
     const x = days[i] as LuachDay;
     const hit = [x.cal, ...x.named].find((s) => occ.has(s));
-    if (hit) next = { d: x.d, sid: hit };
+    if (hit) {
+      next = { d: x.d, sid: hit };
+      own[i] = next;
+    }
     out[i] = { d: x.d, hy: x.hy, leap: isLeapYear(x.hy), cal: x.cal, hd: x.hd, parsha: x.parsha, parsha_il: x.parsha_il, named: x.named, next_occ: next };
+  }
+  if (opts.holidays === false) return out;
+  const names = days.map((x) => holidayBasenames(x.d));
+  for (let i = 0; i < days.length; i++) {
+    if (own[i]) continue;
+    for (const b of names[i] as string[]) {
+      let lo = i;
+      let hi = i;
+      while (lo > 0 && (names[lo - 1] as string[]).includes(b)) lo--;
+      while (hi < days.length - 1 && (names[hi + 1] as string[]).includes(b)) hi++;
+      if (hi === lo) continue;
+      let pick: { d: string; sid: Sid } | null = null;
+      for (let j = i; j >= lo && !pick; j--) pick = own[j] ?? null;
+      for (let j = i + 1; j <= hi && !pick; j++) pick = own[j] ?? null;
+      if (pick) {
+        (out[i] as DayCopy).next_occ = pick;
+        break;
+      }
+    }
   }
   return out;
 }

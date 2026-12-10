@@ -11,6 +11,7 @@ import { normalize } from '@tlt/data-client';
 import { recent, store, type RowLite } from './store';
 import { tr } from './i18n';
 import { initPrefs, langChip, updateProgress } from './prefs';
+import { inRange, initCountdowns, initIO, initMarks, initNext, initTables, updateCounters } from './hooks';
 
 const LABELS = {
   play: [...STRINGS.play] as [string, string],
@@ -60,31 +61,16 @@ export function markHeard(root: ParentNode): void {
   for (const li of Array.from(root.querySelectorAll('.ms-row[data-id]'))) {
     li.classList.toggle('is-heard', store.isDone(li.getAttribute('data-id') ?? ''));
   }
-  for (const c of Array.from(root.querySelectorAll('[data-ms-course]'))) {
-    const set = (n: number) => {
-      const p = c.querySelector('progress');
-      if (p) p.value = n;
-      const t = c.querySelector('[data-ms-heard]');
-      if (t) t.textContent = String(n);
-    };
-    const url = c.querySelector('[data-ms-ids]')?.getAttribute('data-ms-ids');
-    if (url) {
-      // A paged course: count over every page's ids.
-      void courseIds(url).then((ids) => set(ids.filter((id) => store.isDone(id)).length));
-    } else {
-      set(Array.from(c.querySelectorAll('.ms-row[data-id]')).filter((r) => r.classList.contains('is-heard')).length);
-    }
-  }
+  // Course blocks (count or hours, over every page's ids) and id-group blocks.
+  updateCounters(root);
 }
 
-const idCache = new Map<string, Promise<string[]>>();
-function courseIds(url: string): Promise<string[]> {
-  let p = idCache.get(url);
-  if (!p) {
-    p = fetch(url).then((r) => (r.ok ? (r.json() as Promise<string[]>) : [])).catch(() => []);
-    idCache.set(url, p);
-  }
-  return p;
+/** After a row is marked heard by hand or by the player: every view of the heard set. */
+export function refreshHeard(): void {
+  const m = document.querySelector('main');
+  if (!m) return;
+  markHeard(m);
+  void initNext(m);
 }
 
 export function markCurrent(id: string | null): void {
@@ -94,7 +80,7 @@ export function markCurrent(id: string | null): void {
 
 // --- filters ---------------------------------------------------------------
 
-interface FilterState { l: string; sp: string; q: string }
+interface FilterState { l: string; sp: string; d: string; q: string }
 
 async function loadShard(box: HTMLElement): Promise<void> {
   const url = box.getAttribute('data-ms-shard');
@@ -133,7 +119,7 @@ function apply(main: HTMLElement, st: FilterState): void {
   const words = q.split(' ').filter(Boolean);
   for (const box of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-filterable]'))) {
     for (const li of Array.from(box.querySelectorAll<HTMLElement>('.ms-row'))) {
-      let ok = (!st.l || li.dataset['l'] === st.l) && (!st.sp || li.dataset['sp'] === st.sp);
+      let ok = (!st.l || li.dataset['l'] === st.l) && (!st.sp || li.dataset['sp'] === st.sp) && inRange(li.dataset['d'], st.d);
       if (ok && words.length) {
         const t = normalize(li.querySelector('.ms-row-t')?.textContent ?? '');
         ok = words.every((w) => t.includes(w));
@@ -149,14 +135,15 @@ function apply(main: HTMLElement, st: FilterState): void {
 }
 
 function initFilters(main: HTMLElement): void {
-  const st: FilterState = { l: '', sp: '', q: '' };
-  const active = () => !!(st.l || st.sp || st.q);
+  const st: FilterState = { l: '', sp: '', d: '', q: '' };
+  const active = () => !!(st.l || st.sp || st.d || st.q);
   const run = async () => {
     if (active()) for (const b of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-shard]'))) await loadShard(b);
     apply(main, st);
   };
   for (const g of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-chips]'))) {
-    const key = g.dataset['msChips'] as 'l' | 'sp';
+    const key = g.dataset['msChips'] as 'l' | 'sp' | 'd';
+    if (key !== 'l' && key !== 'sp' && key !== 'd') continue;
     g.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('.ms-chip');
       if (!b) return;
@@ -220,10 +207,12 @@ async function initToday(main: HTMLElement): Promise<void> {
   const box = main.querySelector<HTMLElement>('[data-ms-today]');
   if (!box) return;
   try {
-    const t = (await (await fetch(box.getAttribute('data-ms-today') as string)).json()) as { from: string; p: string[] };
+    const t = (await (await fetch(box.getAttribute('data-ms-today') as string)).json()) as { from: string; p: string[]; p_il?: string[] };
     const day = localDay();
     const i = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${t.from}T00:00:00Z`)) / 86400000);
-    const target = t.p[i];
+    // Israel's schedule (today.json p_il) for a visitor whose clock is on Israel time, as the Worker does.
+    const il = Array.isArray(t.p_il) && /^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '');
+    const target = (il ? t.p_il?.[i] : undefined) ?? t.p[i];
     if (!target) throw new Error('out of range');
     const html = await (await fetch(target)).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -248,7 +237,12 @@ export function initPage(main: HTMLElement, currentId: string | null): void {
   initFilters(main);
   initPrefs(main);
   initContinue(main);
+  initMarks(main, refreshHeard);
   markHeard(main);
+  void initNext(main);
+  initIO(main);
+  initTables(main);
+  initCountdowns(main, localDay());
   markCurrent(currentId);
   void initToday(main);
 }

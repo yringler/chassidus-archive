@@ -44,6 +44,8 @@ export interface SiteJson {
   today?: string;
   /** A thin progress line under the header: the share of `work`'s sections with a heard recording. */
   progress?: { work: string };
+  /** `<html data-month data-cal>` from the visitor's local Hebrew date before first paint (build/layout.ts DATE_SCRIPT). */
+  local_date?: boolean;
 }
 
 const GROUPS: MiniGroup[] = ['daily', 'calendar', 'sefarim', 'voices', 'table', 'start'];
@@ -115,5 +117,6 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
     const pr = s['progress'] as Record<string, unknown> | null;
     if (!pr || typeof pr !== 'object' || typeof pr['work'] !== 'string' || !/^work:/.test(pr['work'])) throw e('progress must be {"work": "work:…"}');
   }
+  if (s['local_date'] !== undefined && typeof s['local_date'] !== 'boolean') throw e('local_date must be true or false');
   return j as SiteJson;
 }

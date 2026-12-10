@@ -212,15 +212,18 @@ const today: ModuleDef = {
 };
 export default today;
 
-/** For the Worker: the site path for each luach day, following the route the site's `today` names. */
-export function todayTargets(ctx: SiteCtx, route: RouteConfig, exists: Set<string>): string[] {
+/**
+ * For the Worker: the site path for each luach day, following the route the site's `today` names.
+ * `il`: Israel's parsha schedule (today.json `p_il`, used for visitors in Israel).
+ */
+export function todayTargets(ctx: SiteCtx, route: RouteConfig, exists: Set<string>, opts: { il?: boolean } = {}): string[] {
   const kindVar = route.path.includes(':cal') ? 'day' : route.path.includes(':parsha') ? 'parsha' : route.path.includes(':occ') ? 'occasion' : null;
   return ctx.days.map((d, i) => {
     for (let j = i; j < Math.min(ctx.days.length, i + 60); j++) {
       const day = ctx.days[j] as DayCopy;
       let path: string | null = null;
       if (kindVar === 'day') path = route.path.replace(':cal', day.cal.slice(4));
-      else if (kindVar === 'parsha' && day.parsha[0]) path = route.path.replace(':parsha', ctx.sectionKey(day.parsha[0]));
+      else if (kindVar === 'parsha' && (opts.il ? day.parsha_il : day.parsha)[0]) path = route.path.replace(':parsha', ctx.sectionKey((opts.il ? day.parsha_il : day.parsha)[0] as Sid));
       else if (kindVar === 'occasion' && day.next_occ) path = route.path.replace(':occ', keyOf(ctx, 'occasion', day.next_occ.sid));
       else if (kindVar === null) path = route.path;
       if (path && exists.has(path)) return ctx.base + path;

@@ -125,7 +125,10 @@ export function buildTheme(site: SiteJson, siteThemeCss: string): ThemeOut {
     siteThemeCss,
   ].join('\n');
 
-  const L = { ...scale.tokens.both, ...scale.tokens.light, ...siteTokens.light };
+  // Card tokens in the site's default scheme (a dark site's card is dark in sites.json).
+  const L = site.wa.scheme === 'dark'
+    ? { ...scale.tokens.both, ...scale.tokens.light, ...siteTokens.light, ...scale.tokens.dark, ...siteTokens.dark }
+    : { ...scale.tokens.both, ...scale.tokens.light, ...siteTokens.light };
   const pickVars = ['--wa-color-brand-fill-loud', '--wa-color-brand-on-loud', '--wa-color-surface-default', '--wa-color-surface-raised', '--wa-color-surface-border', '--wa-color-text-normal', '--wa-color-text-quiet', '--wa-font-family-heading', '--ms-accent'];
   const vars: Record<`--${string}`, string> = {};
   for (const k of pickVars) {

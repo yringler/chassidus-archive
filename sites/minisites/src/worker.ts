@@ -7,6 +7,9 @@
  *   sunset), look it up in the site's `/<slug>/_/data/today.json` (written by the build from
  *   the luach; no Hebrew date is computed here) and redirect. `/today` uses `TODAY_SITE`.
  *   `?date=YYYY-MM-DD&hour=H` and `?tz=Area/City` override the inputs (tests, sharing a day).
+ *   When today.json has `p_il` (Israel's schedule, e.g. a parsha site in a week Israel reads ahead),
+ *   it is used for visitors in Israel: `request.cf.country` IL or the time zone Asia/Jerusalem
+ *   (`?il=1` / `?il=0` override).
  * - a miss under `/<slug>/`: that site's themed `/<slug>/404.html`, status 404; anything else
  *   the index's `/404.html`.
  */
@@ -23,6 +26,13 @@ interface TodayFile {
   from: string;
   to: string;
   p: string[];
+  /** Optional: the same for visitors in Israel. */
+  p_il?: string[];
+}
+
+/** Is the visitor in Israel (by country, else time zone)? */
+export function inIsrael(country: string | null | undefined, tz: string | null | undefined): boolean {
+  return country === 'IL' || tz === 'Asia/Jerusalem' || tz === 'Asia/Tel_Aviv';
 }
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
@@ -47,9 +57,9 @@ export function effectiveDate(date: string, hour: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function targetFor(t: TodayFile, date: string): string | null {
+export function targetFor(t: TodayFile, date: string, il = false): string | null {
   const i = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${t.from}T00:00:00Z`)) / 86400000);
-  return t.p[i] ?? null;
+  return (il && Array.isArray(t.p_il) ? t.p_il[i] : undefined) ?? t.p[i] ?? null;
 }
 
 async function today(req: Request, env: Env, slug: string): Promise<Response> {
@@ -57,7 +67,7 @@ async function today(req: Request, env: Env, slug: string): Promise<Response> {
   const res = await env.ASSETS.fetch(new Request(new URL(`/${slug}/_/data/today.json`, url)));
   if (!res.ok) return notFound(req, env, slug);
   const t = (await res.json()) as TodayFile;
-  const cf = (req as Request & { cf?: { timezone?: string } }).cf;
+  const cf = (req as Request & { cf?: { timezone?: string; country?: string } }).cf;
   const tz = url.searchParams.get('tz') ?? cf?.timezone ?? 'UTC';
   let { date, hour } = localParts(new Date(), tz);
   const qd = url.searchParams.get('date');
@@ -65,7 +75,9 @@ async function today(req: Request, env: Env, slug: string): Promise<Response> {
     date = qd;
     hour = Number(url.searchParams.get('hour') ?? '12');
   }
-  const target = targetFor(t, effectiveDate(date, hour)) ?? `/${slug}/`;
+  const qil = url.searchParams.get('il');
+  const il = qil !== null ? qil === '1' : inIsrael(cf?.country, tz);
+  const target = targetFor(t, effectiveDate(date, hour), il) ?? `/${slug}/`;
   return new Response(null, { status: 302, headers: { location: new URL(target, url).toString(), 'cache-control': 'no-store' } });
 }
 

@@ -14,14 +14,25 @@
  *                                          then open on his group)
  *   page_size?: 75                        rows per page; a longer course is split at /page/2/ …
  *                                          (progress counts the whole course)
+ *   order?: "series" | "section"          "series" (default): the series' own member order.
+ *                                          "section": a series whose rows mostly carry a numbered
+ *                                          section of its work plays in section order (front matter
+ *                                          first), keeping the series order within a section (HM
+ *                                          part_no is the part within a chapter, so upload order can
+ *                                          put chapter 10 before 6)
+ *   progress?: "count" | "hours"          "hours": the bar weighs each class by its length
+ *                                          ("12 / 117 hours heard")
+ *   next_up?: false                       a "Next up: class 12 of 80" link to the first class not heard,
+ *                                          across the course's pages (client hook data-ms-next)
+ *   marks?: false                         a "mark heard" toggle on each row (client hook data-ms-marks)
  */
-import type { Bilingual, RecordingDetail } from '@tlt/data/types';
+import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { hebNum } from '../../shared/format';
+import { hebNum, hours, num } from '../../shared/format';
 import { bySeries, chunkGroups, dayHtml, numParam, numericTail, pagePath, pagerHtml, pageSize, pageTitle, partLabel, rowsUnder, seriesTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
 
 interface CourseData { title: string; parts: { title: string | null; rows: RecordingDetail[] }[]; all: RecordingDetail[] }
-interface CoursePage { course: CourseData; chunks: Chunk<{ title: string | null; n: number }>[]; paging: Paging }
+interface CoursePage { course: CourseData; chunks: Chunk<{ title: string | null; n: number }>[]; paging: Paging; pageIds?: string[][] }
 
 const VARS: Record<string, string> = { series: ':series', speaker: ':speaker', event: ':event', unit: ':unit' };
 
@@ -32,9 +43,42 @@ function plain(ctx: SiteCtx, html: string): Bilingual {
   return { en: t.trim(), he: h.trim() };
 }
 
-function seriesPart(ctx: SiteCtx, id: string | null, rows: RecordingDetail[]) {
+/**
+ * A series' member order (ordinals) by section: when at least half its rows carry a numbered
+ * section of the series' work, rows sort by that section (named front-matter sections first, by
+ * subject order), keeping the series order within a section; a row with no section keeps the rank
+ * of the row before it. Otherwise the series order unchanged.
+ */
+export function sectionOrder(ctx: SiteCtx, s: Series): number[] {
+  const rows = s.r.map((o) => ctx.model.rows[o]).filter((r): r is RecordingDetail => r !== undefined);
+  const scope = s.work ? `sec:${s.work.slice(5)}:` : null;
+  const rank = (r: RecordingDetail): number | null => {
+    let best: number | null = null;
+    for (const sid of r.section) {
+      const sub = ctx.subject(sid);
+      if (!sub || (scope && !sid.startsWith(scope))) continue;
+      const n = numericTail(sid);
+      const k = n !== null ? 100000 + n : sub.ord;
+      if (best === null || k < best) best = k;
+    }
+    return best;
+  };
+  const numbered = rows.filter((r) => r.section.some((x) => numericTail(x) !== null && (!scope || x.startsWith(scope)))).length;
+  if (!rows.length || numbered < rows.length / 2) return s.r;
+  let last = -1;
+  const keyed = rows.map((r, i) => {
+    const k = rank(r) ?? last;
+    last = k;
+    return { o: r.o, k, i };
+  });
+  keyed.sort((a, b) => a.k - b.k || a.i - b.i);
+  return keyed.map((x) => x.o);
+}
+
+function seriesPart(ctx: SiteCtx, id: string | null, rows: RecordingDetail[], by: 'series' | 'section' = 'series') {
   const s = id ? ctx.model.series.get(id) : undefined;
-  const order = s ? new Map(s.r.map((o, i) => [o, i])) : null;
+  const members = s ? (by === 'section' ? ctx.cache(`course:secorder:${s.id}`, () => sectionOrder(ctx, s)) : s.r) : null;
+  const order = members ? new Map(members.map((o, i) => [o, i])) : null;
   const sorted = order ? [...rows].sort((a, b) => (order.get(a.o) ?? 1e9) - (order.get(b.o) ?? 1e9)) : sortInClass(rows);
   return { title: s ? seriesTitle(ctx, s) : null, rows: sorted };
 }
@@ -45,10 +89,13 @@ function build(route: { path: string; params?: Params; title?: Bilingual }, ctx:
   const min = numParam(p, 'min', 2);
   const by = str(p, 'by');
   const fixed = str(p, 'series');
+  const ord = str(p, 'order') ?? 'series';
+  if (ord !== 'series' && ord !== 'section') throw new Error('module course: params.order must be "series" or "section"');
+  const sp = (ctx2: SiteCtx, id: string | null, rs: RecordingDetail[]) => seriesPart(ctx2, id, rs, ord);
   const mk = (path: string, vars: Record<string, string>, d: CourseData): PageSpec => ({ path, vars, title: route.title ?? plain(ctx, d.title), data: d });
   if (fixed) {
     const rs = rows.filter((r) => r.series_id === fixed);
-    const part = seriesPart(ctx, fixed, rs);
+    const part = sp(ctx, fixed, rs);
     return [mk(route.path, {}, { title: part.title ?? esc(fixed), parts: [{ title: null, rows: part.rows }], all: part.rows })];
   }
   if (!by || !VARS[by]) throw new Error('module course: params.series or params.by (series | speaker | event | unit) is required');
@@ -58,7 +105,7 @@ function build(route: { path: string; params?: Params; title?: Bilingual }, ctx:
   if (by === 'series') {
     for (const [id, rs] of bySeries(rows)) {
       if (!id || rs.length < min) continue;
-      const part = seriesPart(ctx, id, rs);
+      const part = sp(ctx, id, rs);
       out.push(mk(route.path.replace(':series', id), { [v]: id }, { title: part.title ?? esc(id), parts: [{ title: null, rows: part.rows }], all: part.rows }));
     }
   } else if (by === 'speaker') {
@@ -67,7 +114,7 @@ function build(route: { path: string; params?: Params; title?: Bilingual }, ctx:
     for (const [id, rs] of m) {
       if (rs.length < 1) continue;
       const parts = bySeries(rs).map(([sid, xs]) => {
-        const part = seriesPart(ctx, sid, xs);
+        const part = sp(ctx, sid, xs);
         return { ...part, title: part.title ?? ctx.t('other') };
       });
       out.push(mk(route.path.replace(':speaker', String(id)), { [v]: String(id) }, { title: ctx.speakerHtml(id), parts, all: rs }));
@@ -77,8 +124,8 @@ function build(route: { path: string; params?: Params; title?: Bilingual }, ctx:
       if (e.rows.length < Math.min(min, 1)) continue;
       const y = e.year ? yearNum(e.year) : null;
       const label = e.label ? `<span dir="auto">${esc(e.label)}</span> · ` : '';
-      const t = `${label}${dayHtml(ctx, e.cal)}${y ? ` <span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>` : ''}`;
-      out.push(mk(route.path.replace(':event', e.key), { [v]: e.key }, { title: t, parts: [{ title: e.speaker !== null ? ctx.speakerHtml(e.speaker) : null, rows: e.rows }], all: e.rows }));
+      const t = `${label}${e.cal ? dayHtml(ctx, e.cal) : ''}${y ? ` <span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>` : ''}`;
+      out.push(mk(route.path.replace(':event', e.key), { [v]: e.key }, { title: t || ctx.t('other'), parts: [{ title: e.speaker !== null ? ctx.speakerHtml(e.speaker) : null, rows: e.rows }], all: e.rows }));
     }
   } else if (by === 'unit') {
     const m = new Map<number, RecordingDetail[]>();
@@ -120,11 +167,12 @@ function paginate(ctx: SiteCtx, spec: PageSpec, size: number): PageSpec[] {
   const pages = chunkGroups(ctx, d.parts.map((x, n) => ({ group: { title: x.title, n }, rows: x.rows })), size);
   const multi = d.parts.filter((x) => x.rows.length).length > 1;
   const labels = pages.map((c) => (multi && c[0]?.group.title ? c[0].group.title : ''));
+  const pageIds = pages.map((chunks) => chunks.flatMap((c) => c.rows.map((r) => r.id)));
   return pages.map((chunks, i) => ({
     path: pagePath(spec.path, i + 1),
     vars: spec.vars,
     title: pageTitle(spec.title, i + 1),
-    data: { course: d, chunks, paging: { base: spec.path, page: i + 1, pages: pages.length, labels } } satisfies CoursePage,
+    data: { course: d, chunks, paging: { base: spec.path, page: i + 1, pages: pages.length, labels }, pageIds } satisfies CoursePage,
   }));
 }
 
@@ -135,11 +183,27 @@ const course: ModuleDef = {
     return build(route, ctx).flatMap((s) => paginate(ctx, s, size));
   },
   render(page, route, ctx) {
-    const { course: d, chunks, paging } = page.data as CoursePage;
-    const cov = str(route.params ?? {}, 'coverage');
-    // Progress counts the whole course: on a paged course the ids come from a shard.
-    const ids = paging.pages > 1 ? ` data-ms-ids="${esc(ctx.shard(`course-${paging.base.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`, d.all.map((r) => r.id)))}"` : '';
-    const progress = `<div class="ms-progress" data-ms-progress${ids}><progress max="${d.all.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${d.all.length} ${ctx.t('heard')}</span></div>`;
+    const { course: d, chunks, paging, pageIds } = page.data as CoursePage;
+    const rp = (route.params ?? {}) as Params;
+    const cov = str(rp, 'coverage');
+    const slugOf = (pre: string) => `${pre}-${paging.base.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`;
+    const byHours = str(rp, 'progress') === 'hours';
+    const durs = () => d.all.map((r) => r.duration_s ?? 0);
+    let progress: string;
+    if (byHours) {
+      // Hours: every class weighs its length; the shard carries the ids and their durations.
+      const total = durs().reduce((a, b) => a + b, 0);
+      const url = ctx.shard(slugOf('course-h'), { ids: d.all.map((r) => r.id), d: durs() });
+      progress = `<div class="ms-progress" data-ms-progress data-ms-hours data-ms-ids="${esc(url)}"><progress max="${total}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(hours(total))} ${ctx.t('hoursHeard')}</span></div>`;
+    } else {
+      // Progress counts the whole course: on a paged course the ids come from a shard.
+      const ids = paging.pages > 1 ? ` data-ms-ids="${esc(ctx.shard(slugOf('course'), d.all.map((r) => r.id)))}"` : '';
+      progress = `<div class="ms-progress" data-ms-progress${ids}><progress max="${d.all.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${d.all.length} ${ctx.t('heard')}</span></div>`;
+    }
+    const next = rp['next_up'] === true && pageIds
+      ? `<p class="ms-nextup" data-ms-next="${esc(ctx.shard(slugOf('next'), { p: pageIds, d: durs() }))}" data-ms-base="${esc(ctx.base + paging.base)}" hidden></p>`
+      : '';
+    const marks = rp['marks'] === true ? ' data-ms-marks' : '';
     const multi = d.parts.filter((x) => x.rows.length).length > 1;
     const cp = (route.params ?? {})['complete'];
     const complete = new Set(Array.isArray(cp) ? cp.map(String) : []);
@@ -158,7 +222,7 @@ const course: ModuleDef = {
     const mt = sp && str(route.params ?? {}, 'by') === 'speaker' && (route.params ?? {})['my_teacher'] === true
       ? `<p><button type="button" class="ms-btn ms-myteacher" data-ms-myteacher="${esc(sp)}" aria-pressed="false">${ctx.t('myTeacherSet')}</button></p>`
       : '';
-    return `${pageHead(ctx, d.title, ctx.statsHtml(d.all))}${mt}${cov ? coverageBar(ctx, cov, d.all) : ''}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>${pager}`;
+    return `${pageHead(ctx, d.title, ctx.statsHtml(d.all))}${mt}${cov ? coverageBar(ctx, cov, d.all) : ''}<div data-ms-queue data-ms-course${marks}>${progress}${next}${playAll}${parts}</div>${pager}`;
   },
 };
 export default course;

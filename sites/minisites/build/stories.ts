@@ -31,7 +31,7 @@ export function emptyBlocks(html: string): string[] {
   const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
   const cleaned = main.replace(/<section class="ms-continue"[\s\S]*?<\/section>/g, '');
   const out: string[] = [];
-  for (const m of cleaned.matchAll(/<(ul|ol|section|div|p|h[1-6]|li|span|details|dd|td|nav|article)(\s[^>]*)?>\s*<\/\1>/g)) if (!/aria-hidden="true"/.test(m[2] ?? '')) out.push(m[0].slice(0, 120));
+  for (const m of cleaned.matchAll(/<(ul|ol|section|div|p|h[1-6]|li|span|details|dd|td|nav|article)(\s[^>]*)?>\s*<\/\1>/g)) if (!/aria-hidden="true"|data-ms-next|data-ms-io-msg/.test(m[2] ?? '')) out.push(m[0].slice(0, 120));
   return out;
 }
 

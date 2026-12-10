@@ -12,6 +12,7 @@ import type { RegistryEntry, Src } from '@tlt/data/types';
 import { MODULE_DEFS } from '../framework/modules/index';
 import { rowsUnder } from '../framework/modules/util';
 import { todayTargets } from '../framework/modules/today/index';
+import { deriveDays } from './derive';
 import { validateSite, type RouteConfig, type SiteJson } from './config';
 import { SiteCtx, type ModuleDef, type PageSpec } from './context';
 import type { Model } from './data';
@@ -89,7 +90,9 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
   const rows = select(model.rows, site.select, o.env);
   const base = o.base ?? `/${site.slug}`;
   const siteOut = o.siteOut ?? join(o.out, site.slug);
-  const ctx = new SiteCtx(site, model, rows, o.env, o.days, site.routes, { contentDir: join(dir, 'content'), base });
+  // The luach's next occasion follows the site's own `occasion_min` (default 5, as o.days).
+  const days = site.occasion_min !== undefined && site.occasion_min !== 5 && o.days.length ? deriveDays(model, site.occasion_min) : o.days;
+  const ctx = new SiteCtx(site, model, rows, o.env, days, site.routes, { contentDir: join(dir, 'content'), base });
   const themeCss = existsSync(join(dir, 'theme.css')) ? readFileSync(join(dir, 'theme.css'), 'utf8') : '';
   const theme = buildTheme(site, themeCss);
   const cssName = `theme.${hash(theme.css)}.css`;
@@ -122,6 +125,7 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     if (!mod) throw new Error(`${site.slug}: module ${route.module} not found (a site module needs modules/<name>.ts exporting a ModuleDef as default)`);
     for (const p of mod.pages(route, ctx)) all.push([route, p]);
   }
+  chrome.alternates = ctx.alternates;
   const seen = new Set<string>();
   for (const [route, p] of all) {
     if (seen.has(p.path)) throw new Error(`${site.slug}: two pages at ${p.path}`);
@@ -134,11 +138,20 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
     files.push(f);
   }
   for (const [name, value] of ctx.shards) write(join(siteOut, '_', 'data', name), JSON.stringify(value));
+  for (const [path, content] of ctx.files) {
+    if (seen.has(path)) throw new Error(`${site.slug}: ctx.file("${path}") clashes with a page`);
+    const f = join(siteOut, path);
+    write(f, content);
+    files.push(f);
+  }
   // The Worker's /<slug>/today: a path per luach day.
   const todayRoute = site.today ? site.routes.find((r) => r.path === site.today) : site.routes.find((r) => r.module === 'today' && r.path.includes(':'));
-  if (todayRoute && o.days.length) {
+  if (todayRoute && days.length) {
     const p = todayTargets(ctx, todayRoute, seen);
-    write(join(siteOut, '_', 'data', 'today.json'), JSON.stringify({ from: o.days[0]?.d, to: o.days[o.days.length - 1]?.d, p }));
+    // Israel's schedule, only when it leads anywhere else (a parsha route in a week the readings differ).
+    const pil = todayTargets(ctx, todayRoute, seen, { il: true });
+    const il = pil.some((x, i) => x !== p[i]) ? { p_il: pil } : {};
+    if (!ctx.shards.has('today.json')) write(join(siteOut, '_', 'data', 'today.json'), JSON.stringify({ from: days[0]?.d, to: days[days.length - 1]?.d, p, ...il }));
   }
   // Themed 404.
   const nf = `<div class="ms-404"><h1>${bi(STRINGS.notFound[0], STRINGS.notFound[1])}</h1><p>${bi(STRINGS.notFoundText[0], STRINGS.notFoundText[1])}</p><p><a class="ms-btn" href="${base}/">${bi(STRINGS.backHome[0], STRINGS.backHome[1])}</a></p></div>`;

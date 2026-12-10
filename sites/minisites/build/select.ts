@@ -6,6 +6,8 @@
  *   {"has": [column, sid | sid*]}     list column contains the sid (trailing `*` = prefix)
  *   {"eq": [column, value]}           scalar column equals (null allowed)
  *   {"in": [column, [values]]}        scalar column is one of
+ *   {"like": [column, "piece:none:*"]} scalar column matches a glob (`*` = any run of characters,
+ *                                     anywhere; no `*` = equals); null and non-string values never match
  *   {"occasion": sid | [sids] | "*"}  a `cal` sid whose cal_role is occasion or both
  *   {"delivered": sid | [sids] | "*"} the same for delivered
  *   {"speaker": id | [ids] | null}    speaker_id (null = no speaker)
@@ -27,6 +29,7 @@ export type Expr =
   | { has: [string, string] }
   | { eq: [string, string | number | boolean | null] }
   | { in: [string, (string | number | null)[]] }
+  | { like: [string, string] }
   | { occasion: string | string[] }
   | { delivered: string | string[] }
   | { speaker: number | null | (number | null)[] }
@@ -47,7 +50,7 @@ const SCALAR_COLUMNS = new Set([
   'id', 'src', 'title', 'speaker_id', 'lang', 'spoken_lang', 'l', 'duration_s', 'part_no', 'piece_sid', 'piece_method',
   'series_id', 'canonical', 'xmatch_tier', 'dead', 'transcript', 'download',
 ]);
-const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle']);
+const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle']);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
 const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras']);
 
@@ -63,6 +66,13 @@ function sidMatch(pattern: string): (s: string) => boolean {
     return (s) => s.startsWith(p);
   }
   return (s) => s === pattern;
+}
+
+/** A glob over a whole string: `*` matches any run of characters (`piece:none:*`, `*:none:*`). */
+export function globMatch(pattern: string): (s: string) => boolean {
+  if (!pattern.includes('*')) return (s) => s === pattern;
+  const re = new RegExp(`^${pattern.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`, 's');
+  return (s) => re.test(s);
 }
 
 function many<T>(v: T | T[]): T[] {
@@ -95,6 +105,10 @@ export function validateExpr(e: unknown, path = 'select'): void {
       if (!Array.isArray(v) || v.length !== 2 || !SCALAR_COLUMNS.has(String(v[0])))
         throw new Error(`${path}.${op}: expected [scalar column, value]; columns: ${[...SCALAR_COLUMNS].join(', ')}`);
       if (op === 'in' && !Array.isArray(v[1])) throw new Error(`${path}.in: second item must be a list`);
+      return;
+    case 'like':
+      if (!Array.isArray(v) || v.length !== 2 || !SCALAR_COLUMNS.has(String(v[0])) || typeof v[1] !== 'string')
+        throw new Error(`${path}.like: expected [scalar column, "glob*"]; columns: ${[...SCALAR_COLUMNS].join(', ')}`);
       return;
     case 'occasion':
     case 'delivered':
@@ -144,6 +158,14 @@ export function compile(e: Expr, env: EvalEnv = {}): Pred {
       const [col, vals] = v as [string, unknown[]];
       const set = new Set(vals);
       return (r) => set.has((r as unknown as Record<string, unknown>)[col]);
+    }
+    case 'like': {
+      const [col, pat] = v as [string, string];
+      const m = globMatch(pat);
+      return (r) => {
+        const x = (r as unknown as Record<string, unknown>)[col];
+        return typeof x === 'string' && m(x);
+      };
     }
     case 'occasion':
     case 'delivered': {

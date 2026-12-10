@@ -3,7 +3,8 @@
  * params:
  *   where?: expr            narrows the site's selection
  *   sort?:  "ordinal" | "title" | "duration" | "year" | "year_desc" | "cal" | "class"   (default "class")
- *   chips?: ["l", "sp"]     language and teacher chips (default ["l"])
+ *   chips?: ["l", "sp", "d"] language, teacher and duration chips (default ["l"]; "d": under 20 /
+ *                           20–40 / 40–90 / over 90 min, Play all skips what a chip hides)
  *   page_size?: 75          rows per page (10–200); longer lists get /page/2/ … pages and a data
  *                           shard that the chips and title filter search across
  *   by?: "speaker" | "person" | "year" | "genre" | "topic" | "work"
@@ -15,7 +16,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { STRINGS } from '../../shared/i18n';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../shared/format';
-import { bool, calOrder, chunkGroups, chunkList, INDEX_SIZE, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
+import { bool, calOrder, chunkGroups, durChips, chunkList, INDEX_SIZE, langChips, pagePath, pagerHtml, pageSize, pageTitle, sortInClass, speakerChips, str, yearNum, type Params } from '../util';
 
 const BY = ['speaker', 'person', 'year', 'genre', 'topic', 'work'] as const;
 type By = (typeof BY)[number];
@@ -127,6 +128,7 @@ const shelf: ModuleDef = {
     let chipHtml = '';
     if (chips.includes('l')) chipHtml += langChips(ctx, d.all);
     if (chips.includes('sp') && by !== 'speaker') chipHtml += speakerChips(ctx, d.all);
+    if (chips.includes('d')) chipHtml += durChips(ctx, d.all);
     const filter = bool(p, 'text_filter', true) && d.all.length > 10
       ? `<label class="ms-textfilter"><span class="ms-vh">${ctx.t('filter')}</span><input type="search" data-ms-textfilter placeholder="${esc(ctxText('filterPlaceholder'))}" data-he-placeholder="${esc(ctxText('filterPlaceholder', 1))}"></label>`
       : '';
