@@ -139,6 +139,8 @@ export interface TeacherFile {
   key: number;
   drive_id: string;
   drive_url: string;
+  /** Drive's "last modified" date as crawled, `YYYY-MM-DD` (or empty). */
+  drive_modified: string;
   folder_path: string;
   filename: string;
   collection: string;
@@ -166,6 +168,8 @@ export interface TeacherFile {
   u_year: string;
   u_genre: string;
   u_piece: string;
+  /** Semicolon list of catalog anomaly flags. */
+  flags: string;
 }
 
 export interface TeacherFolderRow {
@@ -188,6 +192,10 @@ export interface TeacherAudio {
   output_duration_s: number | null;
   output_size_bytes: number | null;
   warnings: string[] | null;
+  /** sha256 of the original file's bytes. */
+  source_sha256?: string | null;
+  /** The HTTP `Last-Modified` Drive served for the original (`Mon, 09 Mar 2026 10:11:12 GMT`). */
+  source_drive_last_modified?: string | null;
 }
 
 export interface Crosswalk {

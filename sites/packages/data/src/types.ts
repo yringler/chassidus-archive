@@ -4,6 +4,8 @@
  *
  * Owned by package P0. Do not edit after phase 0: if something here is wrong,
  * stop and report it; the lead changes it once for everyone (docs/build-plan.md).
+ * Changes since are additive only: optional keys marked "added in pipeline d1-3", present in
+ * every real build from then on and absent in the fixture.
  *
  * Conventions for every file below:
  * - JSON, UTF-8, Hebrew unescaped, no BOM.
@@ -218,6 +220,28 @@ export interface ManifestCounts {
   clusters: number;
   /** Rows of `pieces.json`. */
   pieces: number;
+  /**
+   * The archive's headline numbers (added in pipeline d1-3; absent in older builds and the fixture):
+   * counted recordings (canonical, not a teacher-file duplicate) and their hours. See `Totals`.
+   */
+  headline?: { recordings: number; hours: number };
+}
+
+/**
+ * Headline totals: the one number every site shows for a work, rebbe, section, month,
+ * chumash or speaker (docs/data-layer.md#totals). A recording counts when it is
+ * **counted** — canonical (`c` is null) and not a teacher-file duplicate (`teacher.duplicate_of`
+ * is null) — and, for a subject, carries the subject **or any subject under it** (parent
+ * chain: a chapter tag counts for its book and work, a work for its rebbe, a day for its month).
+ * Added in pipeline d1-3; absent in older builds and the fixture.
+ */
+export interface Totals {
+  /** Counted recordings. */
+  recordings: number;
+  /** Their hours, one decimal. */
+  hours: number;
+  /** Distinct speakers of them. */
+  speakers: number;
 }
 
 export interface ManifestFile {
@@ -369,6 +393,25 @@ export interface TeacherFields {
   taught_year: number | null;
   /** The audio sync's `warnings` for the file. */
   warnings: string[];
+  /**
+   * Google Drive's "last modified" date of the file as crawled (catalog `drive_modified`,
+   * `YYYY-MM-DD`). Drive gives no upload or creation time; for a file never edited after upload
+   * this is the upload day. Every teacher file has one. Added in pipeline d1-3.
+   */
+  drive_modified?: string | null;
+  /**
+   * The same to the second, from the `Last-Modified` header Drive served when the sync fetched
+   * the original (audio `source_drive_last_modified`), as ISO UTC `YYYY-MM-DDTHH:MM:SSZ`; null
+   * when the sync did not record it (every baras file, some gurari files). Added in pipeline d1-3.
+   */
+  drive_modified_at?: string | null;
+  /**
+   * When this file's original audio is byte-identical (`source_sha256`) to another uploaded file
+   * of the same teacher, the id of the one kept (a ` - Copy`, a second upload, or the same file
+   * filed in two folders); null otherwise. Duplicates are left out of every headline count
+   * (`Totals`); a site should leave them out of lists and feeds. Added in pipeline d1-3.
+   */
+  duplicate_of?: RecordingId | null;
 }
 
 export interface RecordingDetail {
@@ -408,7 +451,11 @@ export interface RecordingDetail {
   /** True when `cluster` is null or this row is its canonical member. */
   canonical: boolean;
   xmatch_tier: Tier | null;
-  /** Unified flag codes (`otzer_no_speaker`, `lang_conflict`, `from_title:piece` …). */
+  /**
+   * Unified flag codes (`otzer_no_speaker`, `lang_conflict`, `from_title:piece` …), plus the data
+   * layer's own (pipeline d1-3): `piece_not_maamar` (the row's `piece_sid` is a piece whose
+   * `kind` is not `maamar`, see `PieceKind`) and `teacher_duplicate` (`teacher.duplicate_of` is set).
+   */
   flags: string[];
   /** Every class of two or more recordings the row is in (each is a row of `units.json`), first unit first. One-recording classes are left out. */
   units: UnitRef[];
@@ -449,6 +496,8 @@ export interface Speaker {
   canonical: number;
   /** Hours of canonical rows, one decimal. */
   hours: number;
+  /** Headline totals (`Totals`): counted rows of this speaker. Added in pipeline d1-3. */
+  total?: Totals;
   /** Rows per source (zero where none). */
   by_src: Record<Src, number>;
   otzer_term_ids: number[];
@@ -493,6 +542,12 @@ export interface Subject {
   hours: number;
   /** Distinct speakers of canonical rows. */
   speakers: number;
+  /**
+   * Headline totals (`Totals`) over this subject and every subject under it. **Use these for any
+   * headline number** (cards, maps, page heads); `recordings`/`canonical`/`hours` above count the
+   * subject's own tag only. Added in pipeline d1-3.
+   */
+  total?: Totals;
 }
 
 // ---------------------------------------------------------------------------
@@ -537,8 +592,16 @@ export interface Series {
   /** Rows in the series. */
   count: number;
   hours: number;
-  /** Ordered members: `part_no`, then id. */
+  /** Ordered members, by the rule in `order` (`part_no`, then id, in builds before d1-3). */
   r: Ordinal[];
+  /**
+   * How `r` is ordered (pipeline d1-3). `section`: an HM series whose members mostly carry a
+   * section — by section in book order (front matter such as הקדמה first, then numbered sections
+   * ascending; a row on several sections goes under its first, after the rows on that section
+   * alone), then `part_no` (in HM the part within the chapter), then id. `part`: `part_no`, then id
+   * (otzer series, teacher folders, HM series not on sections).
+   */
+  order?: 'section' | 'part';
   /** Matched series on the other site (`../unified/data/series_links/`). */
   links: SeriesLink[];
   /** `/series/<id>`, or `/teachers/<gurari|baras>/<k>`. */
@@ -562,7 +625,19 @@ export interface Piece {
   r: Ordinal[];
   /** Distinct speakers of those, ascending. */
   speakers: SpeakerId[];
+  /** What the piece is (`PieceKind`). Only `maamar` pieces belong on a maamarim list. Added in pipeline d1-3. */
+  kind?: PieceKind;
 }
+
+/**
+ * `maamar`: a maamar (or other discourse) with an owner rebbe or work.
+ * `sicha`: a sicha filed under Likkutei Sichos.
+ * `category`: an HM leaf-category name parsed as a piece (`piece:none:…`, no owner): sicha topics,
+ * niggun albums, farbrengen dates, stories.
+ * `label`: a mis-parsed label: a speaker's series name (`ר' יואל כהן - Series #1`) or a range of
+ * chapters (`כמה פרקים`, `תניא פרקים א-יז`).
+ */
+export type PieceKind = 'maamar' | 'sicha' | 'category' | 'label';
 
 // ---------------------------------------------------------------------------
 // clusters.json
@@ -675,6 +750,32 @@ export interface LuachDay {
   named: Sid[];
   /** The day's portions of the daily learning cycles, from `@hebcal/learning`. */
   learning: DailyLearning;
+  /**
+   * Every named day `@hebcal/core` gives for this date (`HebrewCalendar.getHolidaysOnDate`, both
+   * schedules), in its order: holidays and their eves, Rosh Chodesh, Chanukah days, fasts, special
+   * Shabbosos, modern days. 30 Kislev has Rosh Chodesh Teves and Chanukah day 6. Added in
+   * pipeline d1-3; absent in older builds and the fixture.
+   */
+  events?: LuachEvent[];
+}
+
+export interface LuachEvent {
+  /** hebcal's `getDesc()`: stable English name, also the English display (`Chanukah: 7 Candles`, `Rosh Chodesh Tevet`). */
+  desc: string;
+  /** hebcal's Hebrew `render('he')`, nikud stripped: `חנוכה: ז׳ נרות`. */
+  he: string;
+  /** hebcal's categories joined with `/`: `holiday/major`, `holiday/minor`, `roshchodesh`, `holiday/fast`, `holiday/modern`, `holiday/shabbat` … */
+  cat: string;
+  /** True for a yom tov (hebcal `CHAG`: work forbidden) in the schedule(s) the event applies to. */
+  chag: boolean;
+  /** True for an eve (hebcal `EREV`: the event begins that evening, as `Erev Pesach`, `Chanukah: 1 Candle`). */
+  erev: boolean;
+  /** Chanukah: the day of Chanukah (1–8) the date is; else null. */
+  day: number | null;
+  /** `diaspora` or `israel` when the event is on this date in one schedule only; null for both. */
+  only: 'diaspora' | 'israel' | null;
+  /** The archive's `cal:` named-day sid for the event (`cal:rosh_chodesh`, `cal:parshas_zachor`), or null. */
+  sid: Sid | null;
 }
 
 /**
@@ -693,10 +794,27 @@ export interface DailyReading {
   /** `@hebcal/learning`'s `render('he')` (nikud stripped) and `render('en')`: `הלכות שחיטה פרק יג`, `Ritual Slaughter 13`. */
   label: Bilingual;
   /**
+   * Rambam only: each halachos the portion covers, with its Hebrew name (`הלכות שחיטה`), Hebcal's
+   * English (`Ritual Slaughter`), the chapters, and a Hebrew label with gematria chapters
+   * (`הלכות נחלות פרק ו–ח`). Show `he` in both interface languages. Added in pipeline d1-3.
+   */
+  halachos?: RambamPortion[];
+  /**
    * The archive's section sids the portion covers, in order (`sec:rambam/…:13`,
    * `sec:tanya/likkutei_amarim:4`); empty when the reading maps to no subject in `subjects.json`.
    */
   sids: Sid[];
+}
+
+export interface RambamPortion {
+  /** The halachos' Hebrew name as hebcal gives it, nikud stripped: `הלכות שחיטה` (a few portions are not halachos, such as the introduction). */
+  he: string;
+  /** Hebcal's English name: `Ritual Slaughter`. */
+  en: string;
+  /** Chapters of the portion, ascending (empty when hebcal gives none). */
+  chapters: number[];
+  /** Hebrew display: `הלכות נחלות פרק ו–ח`, `הלכות שחיטה פרק יג`. */
+  label_he: string;
 }
 
 export interface Luach {
@@ -716,6 +834,25 @@ export interface CalRoleCounts {
 export interface CalendarCounts {
   cal: Record<Sid, CalRoleCounts>;
   parsha: Record<Sid, number>;
+  /**
+   * Per `cal` sid (days, months, named days), the ordinals of every row (copies included) by
+   * role, so a view can split any filtered list into "about the day" (role `occasion` or `both`)
+   * and "said on the day" (`delivered` or `both`) without fetching detail rows. Rows tagged with
+   * the sid that are in neither list have role `occasion`. Ascending. Added in pipeline d1-3.
+   */
+  roles?: Record<Sid, CalRoleRows>;
+  /**
+   * Per `cal` sid, headline counts by role over counted rows (`Totals` rule: canonical, no
+   * teacher duplicates): `about` = occasion + both, `said` = delivered + both. Added in pipeline d1-3.
+   */
+  by_role?: Record<Sid, { about: number; said: number }>;
+}
+
+export interface CalRoleRows {
+  /** Rows with role `delivered`. */
+  delivered: Ordinal[];
+  /** Rows with role `both`. */
+  both: Ordinal[];
 }
 
 // ---------------------------------------------------------------------------

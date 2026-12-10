@@ -65,6 +65,34 @@ Settings: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. Ru
 - **Teacher-archive facets.** The `u_*` columns (sids joined with `;`) become the same facet lists as unified rows. Each `u_piece` not already in `subjects.json` is added as a piece subject with its label taken from `book`.
 - **Canonical recording.** For a tier-A cluster, `canonical_rid` from `../unified/data/clusters/`. A gurari file with a tier-A HM crosswalk row joins the cluster of its `unified_rid` (240 files **[V]**); the HM row stays canonical and gains the R2 URL as its play source. Tier B and C clusters are ignored.
 - **Unit (class).** otzer: `otzer_shiur_id` + 1,000,000 with `part_ids` order. HM: each leaf category the item is in, ordered by `category_positions`, then `part_no`, then id. A unit with one recording is kept in the data and gets no page.
+- **Unit count.** **[V]** `units.json` has 5,949 rows: 1,372 otzer classes and 4,577 HM categories with two or more **recordings**. concept-static.md's 5,976 counted HM categories with two or more **catalog items** (4,604). The 27 categories between them reach two only through HM link items that have no audio of their own (`link_type` `SOUNDTRACK` or `CATEGORY`, `audio_url` null; 881 such items in the catalog, none of them in `../unified/data/recordings/`), so they hold at most one recording. The rule is the data's, not a bug: a class page lists recordings, and an item with no audio is not one.
+
+<a id="totals"></a>
+### Headline totals (pipeline d1-3)
+
+Every site shows the same number for a work, rebbe, section, month, chumash or speaker: the `total` (`Totals`) on its row of `subjects.json` or `speakers.json`, and `manifest.counts.headline` for the whole archive. The rule:
+
+1. **Counted rows.** A recording counts when it is canonical (index `c` null: one row per tier-A cluster, so an HM item, its otzer twin and its gurari R2 copy count once) and is not a teacher-file duplicate (`teacher.duplicate_of` null).
+2. **Belonging.** A recording belongs to a subject when it carries the subject **or any subject under it** by the parent chain: a Tanya chapter tag counts for Likkutei Amarim, Tanya and the Alter Rebbe even when the row has no work tag; a piece counts for its owner work or rebbe; a day (`cal:03-30`) counts for its month (`cal:03`). A row counts once per subject, however many of its tags fall under it.
+3. **Hours** are the counted rows' `duration_s`, summed, one decimal; **speakers** the distinct `speaker_id`s of the counted rows.
+
+This is exactly the canonical, non-duplicate rows of the subject's work slice (`slices/work/`), so a site that loads the slice and counts gets the same number. **[V]** Tanya: 5,540 recordings, 3,280.8 h, 31 speakers (the explore map's 5,543 included three gurari duplicates; the tanya mini-site's 4,041 and the docs' 5,242 were other selections; `recordings`/`canonical`/`hours` on the subject row still count the `work:tanya` tag alone, 5,528 / 3,272.3 h). Archive: 32,558 recordings, 17,413.7 h.
+
+<a id="series-order"></a>
+### Series member order (pipeline d1-3)
+
+`series.json` `r` follows `order`. In HM `part_no` is the part **within a chapter** (every row of Reb Yoel's phone-class Tanya series 717, 690, 664 and 651 has part 1 for its chapter's first class), so ordering by `part_no` put chapter 10 before 6. An HM series where more than half the members carry a section is ordered `section`: by the row's first section in book order (front matter such as `בלאט_הקדמה` or `הקדמה_פרק` first, then numbered sections ascending, so 6 before 10), rows on that section alone before rows spanning it and the next, then `part_no`, then id; rows with no section go last. **[V]** 358 HM series are `section`, 76 HM series and every otzer series (194) and teacher folder (111) stay `part` (`part_no`, then id). Checked: 717 runs הקדמה, 1 #1–#3, 2 #1–#4 … 53 #6; 690, 664 and 651 likewise.
+
+<a id="pieces"></a>
+### Piece kinds (pipeline d1-3)
+
+`pieces.json` `kind` (`PieceKind`) says which pieces are maamarim. **[V]** 1,308 `maamar`; 17 `sicha` (owner `work:likkutei_sichos`); 1,032 `category`, every `piece:none:…` sid: HM leaf-category names that unified's `hm_label` rule parsed as pieces (sicha topics, 712 niggun-album rows, farbrengen dates, stories); 4 `label`, mis-parsed labels: a speaker's series name (`ר' יואל כהן - Series #1`, `ר' ליבל אלטיין - Series #1`, matched by `Series #`) and two chapter ranges (`כמה פרקים`, `תניא פרקים א-יז`, listed by sid in `build.ts`). Rows whose piece is not a `maamar` carry the flag `piece_not_maamar`, so a mini-site `where` can test `flags` instead of a sid prefix. A maamarim list shows `kind === 'maamar'` only.
+
+<a id="teacher-files"></a>
+### Teacher duplicates and Drive dates (pipeline d1-3)
+
+- **Duplicates.** Uploaded files of one teacher whose originals have the same `source_sha256` (`../<teacher>/data/audio/files/`) are one recording filed twice. The one kept is the file not named `… - Copy`, then the one with fewer catalog `flags`, then the earlier `drive_modified`, then the smaller `drive_id`; the others get `teacher.duplicate_of` = the kept id and the flag `teacher_duplicate`. **[V]** gurari 3 (the same `SoundRecord-2025-…` file uploaded twice into `פרקים יח ואילך - עוד לא מסודר`), baras 3 (two `- Copy` files in `Ve'ateh Tetzaveh`, and `can we actually bring Moshiach?` in `אמונה ומס'נ`, byte-identical to `35 VTZ answering questions.m4a`). The catalog's `same_size_duplicate` pairs whose bytes differ (gurari `Shiur 2`/`Shiur 4` of באתי לגני, `MG Pesach 1`/`Shiur 1`) are not flagged. Duplicates stay in the data (the 669 / 199 counts are unchanged) and are left out of every `total`.
+- **Drive dates.** Drive gives no upload or creation time. What the data has: `teacher.drive_modified`, the "last modified" date Drive showed when the folder was crawled (catalog `drive_modified`, every file), and `teacher.drive_modified_at`, the same to the second from the `Last-Modified` header Drive served when the sync fetched the original (audio `source_drive_last_modified`; all 669 gurari files, no baras file). For a file not edited after upload it is the upload time. **[V]** 98 gurari files share 2026-03-09/10 (a re-upload or reorganization of the Drive), so "new this month" by this date overstates those days.
 
 <a id="audio-policy"></a>
 ## Audio policy
@@ -86,6 +114,8 @@ Settings: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. Ru
 
 ## Outputs: `dist/data/v1/`
 
+New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3": every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
+
 Sizes marked **[V]** were measured by building the file's content in a prototype over the committed data (script in [Measurements](#measurements)); compressed means gzip −9. Cloudflare compresses assets on delivery.
 
 | File | Content | Size |
@@ -102,8 +132,8 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `units.json` | multi-part units: `uid`, title, speaker, ordered ordinals, `pdf`, `courtesy`, matched unit on the other site | **[E]** 700 KB; **[V]** the otzer half is 602 KB, 83 KB compressed |
 | `sources/hm-categories.json`, `sources/otzer-terms.json` | the two source trees: id, title, parent | **[V]** 658 KB, 145 KB compressed; otzer far smaller |
 | `search/entities.json` | one row per speaker, subject and series: kind, id, display labels, normalized search strings (labels and aliases, both languages), URL path on the archive, recordings | **[E]** 900 KB, 130 KB compressed |
-| `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days | **[E]** 60 KB |
-| `calendar/counts.json` | recordings per `cal` sid and per parsha, by role | under 15 KB |
+| `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days, every `@hebcal/core` event, the daily learning (Rambam with Hebrew halachos names) | **[V]** 1.2 MB, 101 KB compressed |
+| `calendar/counts.json` | recordings per `cal` sid and per parsha, by role; per `cal` sid the ordinals with role `delivered` / `both` and the headline about/said counts | **[V]** 106 KB |
 | `slices/speaker/<speaker_id>.json` | for each speaker with at least 20 recordings: his detail rows, **paged** (below) | **[V]** 68 speakers, 70 files, the largest part 3.8 MB |
 | `slices/work/<slug>.json` | for each top-level work: its detail rows and its subject subtree, **paged** (below) | **[V]** 33 works, 37 files; Tanya is 6,462 rows (with the teacher files) in three parts |
 | `transcripts/` | reserved; empty | 0 |
@@ -142,6 +172,12 @@ Data files are requested by plain path and served with `Cache-Control: public, m
 
 `calendar/luach.json` is computed at build time with `@hebcal/core`: Hebrew date → the data's `cal:<MM>-<DD>` (Tishrei = 01, Adar and Adar II = 06, Adar I = 13, as `../unified/data/vocab/calendar.json` defines), the week's parsha for both schedules mapped to `parsha:` sids (a double parsha gives two), and the named days the vocabulary knows. `verify` checks that every sid in the file exists in `subjects.json`. The browser never computes a Hebrew date.
 
+Pipeline d1-3 adds:
+
+- **`events`** on every day: each event `HebrewCalendar.getHolidaysOnDate` gives for the date in either schedule, merged by name, with `desc` (hebcal's English), `he` (nikud stripped), `cat` (hebcal categories), `chag` (yom tov), `erev`, `day` (Chanukah day 1–8), `only` (`diaspora` / `israel` / null) and the matching `cal:` named-day sid if any. 30 Kislev 5787 (2026-12-10) has Chag HaBanot, Rosh Chodesh Tevet (`cal:rosh_chodesh`) and Chanukah: 7 Candles (`day` 6). A site that needs "today's named days" or "the next yom tov" reads this, not a hand list: `named` keeps only the days that are subjects.
+- **`halachos`** on `rambam1` and `rambam3`: each halachos of the portion with its Hebrew name from hebcal's Hebrew locale (`הלכות שחיטה`), Hebcal's English (`Ritual Slaughter`), the chapters, and `label_he` with gematria chapters (`הלכות נחלות פרק ו–ח`). Sites show `he`/`label_he` in both interface languages.
+- **`calendar/counts.json` `roles` and `by_role`.** `roles[sid]` lists the ordinals (copies included) with role `delivered` and with role `both`; every other row tagged with the sid has role `occasion`. A view splits any filtered list into "about the day" (`occasion` or `both`) and "said on the day" (`delivered` or `both`) from this one file, without detail chunks. `by_role[sid]` = `{about, said}` over counted rows (the totals rule), for headline numbers.
+
 <a id="mini-site-contract"></a>
 ## Mini-site contract
 
@@ -156,10 +192,10 @@ The mini-site collection is designed in [concept-minisites.md](concept-minisites
 | 1. `audio_url`, `alt_audio_urls` | `play` (the resolved source) and `alts` (the other tier-A cluster members' sources, in preference order) in detail rows. Both follow the audio policy, so they are absent for a source in `link` mode |
 | 1. `order` | `ord` in each of a detail row's `units`: the position within that class (otzer part order; HM `category_positions`, then `part_no`, then id) |
 | 1. `hm_path` | `hm_paths` in detail rows: for each HM category, the list of category ids root-first; titles in `sources/hm-categories.json` |
-| 2. speakers | `speakers.json`, with canonical counts and hours |
+| 2. speakers | `speakers.json`, with canonical counts and hours; headline numbers from `total` ([totals](#totals)) |
 | 3. subjects in section order | `subjects.json`; each row has `ord`, its place among its siblings (numeric for numbered sections, `vocab` order for works, parshiyos and months) |
 | 4. series with ordered members | `series.json` |
-| 5. pieces | `pieces.json`: per `piece_sid`, label, owner, year, canonical recording ids, distinct speaker ids |
+| 5. pieces | `pieces.json`: per `piece_sid`, label, owner, year, canonical recording ids, distinct speaker ids, `kind` (only `maamar` is a maamar; [pieces](#pieces)) |
 | 6. clusters | `alts` on each row covers player fallback; `clusters.json` lists tier-A clusters with members |
 | 7. gurari and baras | they are ordinary rows (`src` `gurari` / `baras`) with facets from the `u_*` columns, `play` from `public_url`, duration from `output_duration_s`, and the cluster link to their HM twin |
 | 8. calendar | `calendar/luach.json` (date → sids), `subjects.json` for labels, `calendar/counts.json` |
@@ -186,7 +222,8 @@ The mini-site collection is designed in [concept-minisites.md](concept-minisites
 - every slug is unique within its page type and matches `^[a-z0-9/_-]+$`;
 - every `play.url` is `https:` and on a host listed in the audio policy;
 - no file exceeds 5 MiB (25 MiB is the Workers limit), `manifest.json` stays under 40 KB, `recordings/index.json` under 5 MB and 700 KB gzip, and the folder has fewer than 1,000 files (these size budgets are reported as "OVER BUDGET" and fail with `npm run verify -- --strict`);
-- every exported type has a runtime check on a sample of each file (the checks are hand-written, no schema library).
+- every exported type has a runtime check on a sample of each file (the checks are hand-written, no schema library);
+- (d1-3, when present) every luach event sid and `roles` row resolves, `duplicate_of` names a kept teacher file and agrees with the `teacher_duplicate` flag, `piece_not_maamar` agrees with the piece's `kind`, and a `section`-ordered series on one book has ascending numbered sections.
 
 <a id="measurements"></a>
 ## Measurements

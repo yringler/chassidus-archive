@@ -57,6 +57,7 @@ const lang = lit('he', 'yi', 'en');
 const facet = lit(...FACETS);
 const bilingual = obj({ he: str, en: str });
 const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int });
+const totals = obj({ recordings: int, hours: num, speakers: int });
 
 export const PlaySourceC = obj({ src: audioSrc, url: str, mime: str, kbps: nul(num), id: str });
 
@@ -67,7 +68,8 @@ export const ManifestC = obj({
   counts: obj({
     recordings: int, by_src: bySrc, canonical: int, playable: int, hours: num, canonical_hours: num, speakers: int, subjects: int,
     by_facet: obj(Object.fromEntries(FACETS.map((f) => [f, int]))), series: int, teacher_folders: int, units: int, clusters: int, pieces: int,
-  }),
+    headline: obj({ recordings: int, hours: num }),
+  }, ['headline']),
   audio: obj({ r2: mode, hm: mode, otzer: mode }),
   files: arr(obj({ path: str, bytes: int, sha256: str })),
 });
@@ -100,7 +102,8 @@ export const RecordingDetailC = obj({
     collection: nul(str), folder_path: str, filename: str, language_label: nul(str), audience: nul(str), track: nul(str),
     venue: nul(str), subject: nul(str), book: nul(str), series: nul(str), perek: nul(str), part_number: nul(num),
     part_suffix: nul(str), part_ref: nul(str), recorded_date: nul(str), hebrew_date: nul(str), taught_year: nul(int), warnings: arr(str),
-  })),
+    drive_modified: nul(str), drive_modified_at: nul(str), duplicate_of: nul(str),
+  }, ['drive_modified', 'drive_modified_at', 'duplicate_of'])),
   transcript: bool,
 });
 
@@ -108,25 +111,28 @@ export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDet
 
 export const SpeakerC = obj({
   id: int, name_he: nul(str), name_en: nul(str), slug: str, path: str, is_person: bool, recordings: int, canonical: int, hours: num,
-  by_src: bySrc, otzer_term_ids: arr(int), hm_author_ids: arr(int), otzer_classes: nul(int), hm_items: nul(int),
-});
+  by_src: bySrc, otzer_term_ids: arr(int), hm_author_ids: arr(int), otzer_classes: nul(int), hm_items: nul(int), total: totals,
+}, ['total']);
 
 export const SubjectC = obj({
   i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), ord: int, aliases: arr(str),
-  slug: str, path: str, recordings: int, canonical: int, hours: num, speakers: int,
-});
+  slug: str, path: str, recordings: int, canonical: int, hours: num, speakers: int, total: totals,
+}, ['total']);
 
 export const SeriesC = obj({
   id: str, kind: lit('series', 'teacher_folder'), src, speaker_id: nul(int), work: nul(str), section_scope: arr(str), label: str,
-  label_parts: arr(str), hm_category_id: nul(int), units: nul(int), count: int, hours: num, r: arr(int),
+  label_parts: arr(str), hm_category_id: nul(int), units: nul(int), count: int, hours: num, r: arr(int), order: lit('section', 'part'),
   links: arr(obj({ id: str, tier: lit('A', 'B'), share: num, files_matched: int })), path: str,
   teacher: nul(obj({
     collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
     missing_parts: arr(int),
   })),
-});
+}, ['order']);
 
-export const PieceC = obj({ sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int) });
+export const PieceC = obj(
+  { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label') },
+  ['kind'],
+);
 
 export const ClusterC = obj({
   id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), members: arr(str), canonical: str,
@@ -148,15 +154,23 @@ export const SearchEntityC = union(
   obj({ k: lit('series'), id: str, ...entityBase }),
 );
 
-const reading = nul(obj({ label: bilingual, sids: arr(str) }));
+const reading = nul(obj({
+  label: bilingual, sids: arr(str), halachos: arr(obj({ he: str, en: str, chapters: arr(int), label_he: str })),
+}, ['halachos']));
+const luachEvent = obj({
+  desc: str, he: str, cat: str, chag: bool, erev: bool, day: nul(int), only: nul(lit('diaspora', 'israel')), sid: nul(str),
+});
 export const LuachC = obj({
   from: str, to: str,
   days: arr(obj({
     d: str, hy: int, cal: str, hd: bilingual, parsha: arr(str), parsha_il: arr(str), named: arr(str),
-    learning: obj({ rambam1: reading, rambam3: reading, tanya: reading }),
-  })),
+    learning: obj({ rambam1: reading, rambam3: reading, tanya: reading }), events: arr(luachEvent),
+  }, ['events'])),
 });
 
-export const CalendarCountsC = obj({ cal: rec(obj({ occasion: int, delivered: int, both: int })), parsha: rec(int) });
+export const CalendarCountsC = obj({
+  cal: rec(obj({ occasion: int, delivered: int, both: int })), parsha: rec(int),
+  roles: rec(obj({ delivered: arr(int), both: arr(int) })), by_role: rec(obj({ about: int, said: int })),
+}, ['roles', 'by_role']);
 export const SpeakerSliceC = obj({ speaker_id: int, part: int, parts: int, rows: arr(RecordingDetailC) });
 export const WorkSliceC = obj({ sid: str, slug: str, part: int, parts: int, subjects: arr(int), rows: arr(RecordingDetailC) });

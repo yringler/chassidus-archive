@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build';
 import { verify } from '../src/verify';
-import { DATA_FILES } from '../src/types';
+import { DATA_FILES, workSlicePath, type CalendarCounts, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type WorkSlice } from '../src/types';
 
 const pkg = resolve(import.meta.dirname, '..');
 const sitesRoot = resolve(pkg, '../..');
@@ -106,6 +106,37 @@ describe.skipIf(!haveData)('the real build', () => {
     });
     expect(diags).toEqual([]);
   }, 180_000);
+
+  it('d1-3: totals, series order, piece kinds, duplicates, calendar', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const subjects = j<Subject[]>(DATA_FILES.subjects);
+    const tanya = subjects.find((s) => s.sid === 'work:tanya') as Subject;
+    // the work slice's rows, canonical and not duplicates, are exactly the headline count
+    const parts = j<WorkSlice>('slices/work/tanya.json').parts;
+    const rows = Array.from({ length: parts }, (_, i) => j<WorkSlice>(workSlicePath('tanya', i + 1)).rows).flat();
+    expect(tanya.total?.recordings).toBe(rows.filter((d) => d.canonical && !d.teacher?.duplicate_of).length);
+    expect(tanya.total?.recordings).toBeGreaterThan(tanya.canonical);
+    // series 717 (Reb Yoel, Tanya by phone): chapter 6 before chapter 10
+    const series = j<Series[]>(DATA_FILES.series);
+    const s717 = series.find((s) => s.id === '717') as Series;
+    expect(s717.order).toBe('section');
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const sub = new Map(subjects.map((s) => [s.i, s.sid]));
+    const chapter = (o: number): number => Number(/:(\d+)$/.exec(idx.f[o]?.map((i) => sub.get(i) ?? '').find((x) => x.startsWith('sec:')) ?? '')?.[1] ?? -1);
+    const chs = s717.r.map(chapter).filter((c) => c > 0);
+    expect(chs.indexOf(6)).toBeLessThan(chs.indexOf(10));
+    expect([...chs].sort((x, y) => x - y)).toEqual(chs);
+    const pieces = j<Piece[]>(DATA_FILES.pieces);
+    expect(pieces.filter((p) => p.sid.startsWith('piece:none:')).every((p) => p.kind === 'category')).toBe(true);
+    expect(pieces.find((p) => p.sid === 'piece:derech_mitzvosecha:0:ר_יואל_כהן')?.kind).toBe('label');
+    const luach = j<Luach>(DATA_FILES.luach);
+    const k30 = luach.days.find((d) => d.d === '2026-12-10');
+    expect(k30?.events?.map((e) => e.desc)).toEqual(expect.arrayContaining(['Rosh Chodesh Tevet', 'Chanukah: 7 Candles']));
+    expect(k30?.events?.find((e) => e.desc.startsWith('Chanukah'))?.day).toBe(6);
+    expect(k30?.learning.rambam1?.halachos?.[0]?.he).toBe('הלכות שחיטה');
+    const counts = j<CalendarCounts>(DATA_FILES.calendarCounts);
+    expect(counts.by_role?.['cal:03-30']).toBeDefined();
+  }, 60_000);
 
   it('with hm and otzer in link mode no file names their audio hosts', () => {
     const c = mkdtempSync(join(tmpdir(), 'tlt-data-link-'));

@@ -4,10 +4,10 @@
  * and the day's Rambam (one and three chapters) and Tanya Yomi portions from
  * `@hebcal/learning` (owner decision 5).
  */
-import { DailyLearning, HDate, HebrewCalendar, Locale, type Event } from '@hebcal/core';
+import { DailyLearning, HDate, HebrewCalendar, Locale, flags as HF, gematriya, type Event } from '@hebcal/core';
 import '@hebcal/learning';
 import type { Vocab } from './inputs';
-import type { DailyReading, Luach, LuachDay, Sid } from './types';
+import type { DailyReading, Luach, LuachDay, LuachEvent, RambamPortion, Sid } from './types';
 
 /** hebcal month (Nisan = 1 … Adar = 12, Adar II = 13) → sid month (Tishrei = 01; Adar and Adar II 06; Adar I 13). */
 const MONTH: Record<number, number> = { 1: 7, 2: 8, 3: 9, 4: 10, 5: 11, 6: 12, 7: 1, 8: 2, 9: 3, 10: 4, 11: 5 };
@@ -123,10 +123,46 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
     const sid = tail === undefined ? undefined : `sec:tanya/${part}:${tail}`;
     return sid && sids.has(sid) ? [sid] : [];
   };
-  const reading = (cycle: string, hd: HDate, map: (rs: Reading[]) => Sid[]): DailyReading | null => {
+  const halachos = (rs: Reading[]): RambamPortion[] =>
+    rs.filter((r) => r.name).map((r) => {
+      const name = r.name as string;
+      const he = stripNikud(Locale.gettext(name, 'he')).trim();
+      const chs = chapters(r.perek);
+      const g = (n: number): string => gematriya(n).replace(/[׳״]/g, '');
+      const range = chs.length === 0 ? '' : chs.length === 1 ? ` פרק ${g(chs[0] as number)}` : ` פרק ${g(chs[0] as number)}–${g(chs[chs.length - 1] as number)}`;
+      return { he, en: name, chapters: chs, label_he: he + range };
+    });
+  const reading = (cycle: string, hd: HDate, map: (rs: Reading[]) => Sid[], rambam = false): DailyReading | null => {
     const e = DailyLearning.lookup(cycle, hd, false);
     if (!e) return null;
-    return { label: { he: stripNikud(e.render('he')), en: e.render('en') }, sids: map(readingsOf(e)) };
+    const rs = readingsOf(e);
+    const out: DailyReading = { label: { he: stripNikud(e.render('he')), en: e.render('en') }, sids: map(rs) };
+    if (rambam) out.halachos = halachos(rs);
+    return out;
+  };
+  /** Every hebcal event of the date in both schedules, in hebcal's order (diaspora first). */
+  const eventsOf = (hd: HDate, dow: number): LuachEvent[] => {
+    const byDesc = new Map<string, { e: Event; dia: boolean; il: boolean }>();
+    for (const il of [false, true]) for (const e of HebrewCalendar.getHolidaysOnDate(hd, il) ?? []) {
+      const k = e.getDesc();
+      const x = byDesc.get(k);
+      if (x) x[il ? 'il' : 'dia'] = true;
+      else byDesc.set(k, { e, dia: !il, il });
+    }
+    return [...byDesc.values()].map(({ e, dia, il }) => {
+      const desc = e.getDesc();
+      const f = e.getFlags();
+      const named = NAMED_SHABBOS[desc];
+      const sid = desc.startsWith('Rosh Chodesh') ? 'cal:rosh_chodesh' : named && dow === 6 ? `cal:${named}` : desc === 'Pesach I' || desc === 'Pesach II' ? 'cal:pesach_first_days' : null;
+      const day = (e as unknown as { chanukahDay?: number }).chanukahDay;
+      return {
+        desc, he: stripNikud(e.render('he')), cat: (e.getCategories?.() ?? []).join('/'),
+        chag: (f & HF.CHAG) !== 0, erev: (f & HF.EREV) !== 0,
+        day: typeof day === 'number' ? day : null,
+        only: dia && il ? null : dia ? 'diaspora' : 'israel',
+        sid: sid !== null && sids.has(sid) ? sid : null,
+      };
+    });
   };
 
   const sedra = new Map<string, ReturnType<typeof HebrewCalendar.getSedra>>();
@@ -179,10 +215,11 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
       parsha_il: parshaOf(sat, true),
       named: [...new Set(named)].map((n) => `cal:${n}`).filter((s) => sids.has(s)),
       learning: {
-        rambam1: reading('rambam1', hd, rambamSids),
-        rambam3: reading('rambam3', hd, rambamSids),
+        rambam1: reading('rambam1', hd, rambamSids, true),
+        rambam3: reading('rambam3', hd, rambamSids, true),
         tanya: reading('tanyaYomi', hd, tanyaSids),
       },
+      events: eventsOf(hd, dow),
     });
   }
   const first = days[0];

@@ -31,12 +31,14 @@ import {
   type Facet,
   type HmCategory,
   type LangCode,
+  type CalRoleRows,
   type Manifest,
   type ManifestCounts,
   type ManifestFile,
   type ManifestInput,
   type OtzerTerm,
   type Piece,
+  type PieceKind,
   type RecordingDetail,
   type RecordingIndex,
   type SearchEntity,
@@ -49,6 +51,7 @@ import {
   type Src,
   type Subject,
   type TeacherFields,
+  type Totals,
   type Unit,
   type UnitRef,
   type WorkSlice,
@@ -71,7 +74,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-2';
+const PIPELINE_VERSION = 'd1-3';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -91,6 +94,23 @@ const httpsOrNull = (v: string | null | undefined): string | null => {
     return null;
   }
 };
+
+/** `Mon, 09 Mar 2026 10:11:12 GMT` → `2026-03-09T10:11:12Z`; null when absent or unparseable. */
+const httpDateIso = (v: string | null | undefined): string | null => {
+  if (!v) return null;
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? null : new Date(t).toISOString().replace(/\.\d{3}Z$/, 'Z');
+};
+const isoDateOrNull = (v: string | null | undefined): string | null => (v && /^\d{4}-\d\d-\d\d$/.test(v) ? v : null);
+
+/** Owned pieces that are not maamarim: a range of chapters parsed as a piece (docs/data-layer.md#pieces). */
+const LABEL_PIECES = new Set(['piece:tanya/igeres_hateshuva:0:כמה_פרקים', 'piece:tanya/likkutei_amarim:0:תניא_פרקים_א']);
+export function pieceKind(sid: Sid, label: string | null, owner: Sid | null): PieceKind {
+  if (owner === null || sid.startsWith('piece:none:')) return 'category';
+  if (LABEL_PIECES.has(sid) || /series\s*#/i.test(label ?? '')) return 'label';
+  if (owner === 'work:likkutei_sichos') return 'sicha';
+  return 'maamar';
+}
 
 /** A row of the model before its detail fields are assembled. */
 interface Row {
@@ -131,6 +151,8 @@ export function build(opts: BuildOptions): BuildResult {
 interface Model {
   rows: Row[];
   details: RecordingDetail[];
+  /** Ids of teacher duplicates (types.ts `TeacherFields.duplicate_of`). */
+  duplicates: Set<string>;
   subjects: Subject[];
   subjectBySid: Map<Sid, Subject>;
   subjectParentSid: Map<Sid, Sid | null>;
@@ -197,6 +219,33 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   rows.forEach((x, i) => (x.o = i));
   const ROW = new Map(rows.map((x) => [x.id, x]));
 
+  // ---- teacher duplicates: uploaded files of one teacher whose originals are byte-identical.
+  // Kept: not a " - Copy", then fewer catalog flags, then the earlier Drive date, then drive_id.
+  const duplicateOf = new Map<string, string>();
+  for (const name of ['gurari', 'baras'] as const) {
+    const bySha = new Map<string, Row[]>();
+    for (const x of rows) {
+      const sha = x.kind === name ? x.teacher?.audio.source_sha256 : undefined;
+      if (!sha) continue;
+      const l = bySha.get(sha);
+      if (l) l.push(x);
+      else bySha.set(sha, [x]);
+    }
+    for (const group of bySha.values()) {
+      if (group.length < 2) continue;
+      const rank = (x: Row): [number, number, string, string] => {
+        const f = x.teacher?.file as TeacherFile;
+        return [/ - copy(\.[a-z0-9]+)?$/i.test(f.filename) ? 1 : 0, split(f.flags).length, f.drive_modified || '9999', f.drive_id];
+      };
+      const sorted = [...group].sort((a, b) => {
+        const ra = rank(a), rb = rank(b);
+        return ra[0] - rb[0] || ra[1] - rb[1] || cmp(ra[2], rb[2]) || cmp(ra[3], rb[3]);
+      });
+      const kept = sorted[0] as Row;
+      for (const x of sorted.slice(1)) duplicateOf.set(x.id, kept.id);
+    }
+  }
+
   // ---- clusters: tier A, plus gurari files crosswalked (tier A) to an HM row
   const clusters = new Map<number, Cluster>();
   for (const c of inp.clusters.rows) {
@@ -236,6 +285,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     ALL.set(p, { key: sidKey(p), sid: p, facet: 'piece', label_he: nz(book), label_en: null, parent_sid: parent, aliases: [] });
   }
   const SIDS = [...ALL.keys()].sort(cmp);
+  const pieceFlag = (sid: Sid | null): boolean => {
+    const row = sid === null ? undefined : ALL.get(sid);
+    return !!row && pieceKind(row.sid, row.label_he, row.parent_sid) !== 'maamar';
+  };
   const SI = new Map(SIDS.map((s, i) => [s, i]));
 
   const monthId = new Map(inp.vocab.months.map((m) => [m.num, m.id]));
@@ -412,6 +465,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         series: nz(tf.series), perek: nz(tf.perek), part_number: tf.part_number, part_suffix: nz(tf.part_suffix),
         part_ref: nz(tf.part_ref), recorded_date: nz(tf.recorded_date), hebrew_date: nz(tf.hebrew_date),
         taught_year: tf.taught_year, warnings: [...(x.teacher.audio.warnings ?? [])],
+        drive_modified: isoDateOrNull(tf.drive_modified), drive_modified_at: httpDateIso(x.teacher.audio.source_drive_last_modified),
+        duplicate_of: duplicateOf.get(x.id) ?? null,
       };
     }
     const dead = r.src === 'hm' && HEAD.get(r.rid as number)?.status === 404;
@@ -423,7 +478,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       piece_sid: r.piece_sid, piece_method: r.piece_method, f,
       series_id: x.teacher ? x.folder : r.series_id === null ? null : String(r.series_id),
       cluster: cl ? { id: cl.id, kind: cl.kind, canonical: cl.canonical, members: cl.members } : null,
-      canonical: canonicalOf(x.id) === x.id, xmatch_tier: r.xmatch_tier, flags: r.flags ?? [],
+      canonical: canonicalOf(x.id) === x.id, xmatch_tier: r.xmatch_tier,
+      flags: [...(r.flags ?? []), ...(pieceFlag(r.piece_sid) ? ['piece_not_maamar'] : []), ...(duplicateOf.has(x.id) ? ['teacher_duplicate'] : [])],
       units: rowUnits.get(x.id) ?? [],
       ids: {
         rid: r.rid, otzer_media_id: r.otzer_media_id, otzer_shiur_id: r.otzer_shiur_id, hm_item_id: r.hm_item_id,
@@ -441,6 +497,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   });
   const canon = details.filter((d) => d.canonical);
   const secs = (ds: RecordingDetail[]): number => ds.reduce((s, d) => s + (d.duration_s ?? 0), 0);
+  /** The headline rule (types.ts `Totals`): canonical and not a teacher duplicate. */
+  const counted = details.filter((d) => d.canonical && !duplicateOf.has(d.id));
+  const totalsOf = (ds: RecordingDetail[]): Totals => ({
+    recordings: ds.length, hours: hours(secs(ds)),
+    speakers: new Set(ds.map((d) => d.speaker_id).filter((x) => x !== null)).size,
+  });
 
   // ---- speakers
   const bySpeaker = new Map<number, RecordingDetail[]>();
@@ -464,6 +526,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return {
       id: s.id, name_he: s.name_he, name_en: s.name_en, slug, path: slug ? `/speakers/${s.id}-${slug}` : `/speakers/${s.id}`,
       is_person: s.is_person, recordings: ds.length, canonical: cs.length, hours: hours(secs(cs)),
+      total: totalsOf(cs.filter((d) => !duplicateOf.has(d.id))),
       by_src: { hm: 0, otzer: 0, gurari: 0, baras: 0, ...Object.fromEntries(SRCS.map((k) => [k, ds.filter((d) => d.src === k).length])) } as Record<Src, number>,
       otzer_term_ids: s.otzer_term_ids, hm_author_ids: s.hm_author_ids, otzer_classes: s.otzer_classes, hm_items: s.hm_items,
     };
@@ -482,6 +545,35 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       if (d.speaker_id !== null) a.sp.add(d.speaker_id);
     }
   }
+  // headline totals: each counted row counts once for every subject it carries and every ancestor of those
+  const parentIdx = SIDS.map((s) => {
+    const p = (ALL.get(s) as USubject).parent_sid;
+    return p === null ? null : (SI.get(p) ?? null);
+  });
+  const lineage = new Map<number, number[]>();
+  const lineageOf = (i: number): number[] => {
+    let l = lineage.get(i);
+    if (l) return l;
+    l = [i];
+    const seen = new Set([i]);
+    for (let p = parentIdx[i] ?? null; p !== null && !seen.has(p); p = parentIdx[p] ?? null) {
+      seen.add(p);
+      l.push(p);
+    }
+    lineage.set(i, l);
+    return l;
+  };
+  const tot = SIDS.map(() => ({ n: 0, secs: 0, sp: new Set<number>() }));
+  for (const d of counted) {
+    const all = new Set<number>();
+    for (const i of d.f) for (const a of lineageOf(i)) all.add(a);
+    for (const a of all) {
+      const t = tot[a] as (typeof tot)[number];
+      t.n++;
+      t.secs += d.duration_s ?? 0;
+      if (d.speaker_id !== null) t.sp.add(d.speaker_id);
+    }
+  }
   const subjects: Subject[] = SIDS.map((s, i) => {
     const row = ALL.get(s) as USubject;
     const slug = subjectSlug(s, row.key);
@@ -492,6 +584,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       i, sid: s, key: row.key, facet: row.facet as Facet, label_he: row.label_he, label_en: row.label_en, parent,
       ord: ORD.get(s) as number, aliases: row.aliases ?? [], slug, path: subjectPath(s, row.facet, slug),
       recordings: a.all, canonical: a.canon, hours: hours(a.secs), speakers: a.sp.size,
+      total: { recordings: (tot[i] as (typeof tot)[number]).n, hours: hours((tot[i] as (typeof tot)[number]).secs), speakers: (tot[i] as (typeof tot)[number]).sp.size },
     };
   });
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -504,8 +597,47 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     if (l) l.push(d);
     else bySeries.set(d.series_id, [d]);
   }
-  const memberOrder = (ds: RecordingDetail[]): number[] =>
+  const byPart = (ds: RecordingDetail[]): number[] =>
     [...ds].sort((a, b) => (a.part_no ?? 0) - (b.part_no ?? 0) || a.o - b.o).map((d) => d.o);
+  // Book order of a section: its chain of ancestors, root first; each step is [0, sibling ord] for a
+  // work, rebbe or named (front-matter) section and [1, n] for a numbered section, so front matter
+  // comes before chapter 1 and chapter 6 before chapter 10.
+  const secKey = new Map<Sid, number[]>();
+  const sectionKey = (sid: Sid): number[] => {
+    let k = secKey.get(sid);
+    if (k) return k;
+    const chain: Sid[] = [];
+    for (let x: Sid | null = sid; x !== null && !chain.includes(x); x = (ALL.get(x) as USubject | undefined)?.parent_sid ?? null) chain.unshift(x);
+    k = chain.flatMap((x) => {
+      const m = /:(\d+)$/.exec(x);
+      return (ALL.get(x) as USubject).facet === 'section' && m ? [1, Number(m[1])] : [0, ORD.get(x) ?? 0];
+    });
+    secKey.set(sid, k);
+    return k;
+  };
+  const cmpKey = (a: number[], b: number[]): number => {
+    for (let i = 0; i < Math.min(a.length, b.length); i++) if ((a[i] as number) !== (b[i] as number)) return (a[i] as number) - (b[i] as number);
+    return a.length - b.length;
+  };
+  const firstSection = (d: RecordingDetail): number[] | null => {
+    let best: number[] | null = null;
+    for (const s of d.section) if (ALL.has(s)) {
+      const k = sectionKey(s);
+      if (best === null || cmpKey(k, best) < 0) best = k;
+    }
+    return best;
+  };
+  /** HM series mostly on sections: by section, then rows on that section alone first, then part, then id (types.ts `Series.order`). */
+  const memberOrder = (ds: RecordingDetail[], src: Src): { r: number[]; order: 'section' | 'part' } => {
+    if (src !== 'hm') return { r: byPart(ds), order: 'part' };
+    const keyed = ds.map((d) => ({ d, k: firstSection(d) }));
+    if (keyed.filter((x) => x.k !== null).length * 2 <= ds.length) return { r: byPart(ds), order: 'part' };
+    keyed.sort((a, b) => {
+      if (a.k === null || b.k === null) return a.k === b.k ? (a.d.part_no ?? 0) - (b.d.part_no ?? 0) || a.d.o - b.d.o : a.k === null ? 1 : -1;
+      return cmpKey(a.k, b.k) || a.d.section.length - b.d.section.length || (a.d.part_no ?? 0) - (b.d.part_no ?? 0) || a.d.o - b.d.o;
+    });
+    return { r: keyed.map((x) => x.d.o), order: 'section' };
+  };
   const unifiedSeriesIds = new Set(inp.series.rows.map((s) => s.ser_id));
   const series: Series[] = [];
   for (const s of [...inp.series.rows].sort((a, b) => a.ser_id - b.ser_id)) {
@@ -517,10 +649,11 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       const other = l.otzer_ser_id === s.ser_id ? l.hm_ser_id : l.hm_ser_id === s.ser_id ? l.otzer_ser_id : null;
       if (other !== null && unifiedSeriesIds.has(other)) links.push({ id: String(other), tier: l.tier, share: l.share, files_matched: l.files_matched });
     }
+    const mo = memberOrder(ds, s.src);
     series.push({
       id, kind: 'series', src: s.src, speaker_id: s.speaker_id, work: s.work, section_scope: s.section_scope ?? [], label: s.label,
       label_parts: s.label.split(sep).map((p) => p.trim()).filter((p) => p.length > 0), hm_category_id: s.hm_category_id,
-      units: s.units, count: ds.length, hours: hours(secs(ds)), r: memberOrder(ds), links, path: `/series/${id}`, teacher: null,
+      units: s.units, count: ds.length, hours: hours(secs(ds)), r: mo.r, order: mo.order, links, path: `/series/${id}`, teacher: null,
     });
   }
   for (const t of [inp.baras, inp.gurari]) {
@@ -530,7 +663,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       series.push({
         id, kind: 'teacher_folder', src: t.name, speaker_id: t.speakerId, work: split(fo.u_work).at(-1) ?? null, section_scope: [],
         label: fo.folder_path, label_parts: fo.folder_path.split('/').map((p) => p.trim()).filter((p) => p.length > 0),
-        hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)), r: memberOrder(ds), links: [],
+        hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)), r: byPart(ds), order: 'part', links: [],
         path: `/teachers/${t.name}/${b36(fo.key)}`,
         teacher: {
           collection: fo.collection, folder_path: fo.folder_path, language: LANG[fo.language] ?? null, book: nz(fo.book),
@@ -587,6 +720,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return {
       sid: s.sid, i: s.i, label_he: s.label_he, owner: subjectParentSid.get(s.sid) ?? null, year: Number.isInteger(y) && y > 0 ? y : null,
       r: cs.map((d) => d.o), speakers: [...new Set(cs.map((d) => d.speaker_id).filter((x): x is number => x !== null))].sort((a, b) => a - b),
+      kind: pieceKind(s.sid, s.label_he, subjectParentSid.get(s.sid) ?? null),
     };
   });
 
@@ -610,7 +744,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   otzerTerms.sort((a, b) => a.id - b.id);
 
   return {
-    rows, details, subjects, subjectBySid, subjectParentSid, speakers, series, units,
+    rows, details, duplicates: new Set(duplicateOf.keys()), subjects, subjectBySid, subjectParentSid, speakers, series, units,
     clusters: [...clusters.values()].sort((a, b) => a.id - b.id), pieces, hmCategories, otzerTerms,
   };
 }
@@ -720,8 +854,20 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     for (const [c, role] of Object.entries(d.cal_role)) (cal[c] ??= { occasion: 0, delivered: 0, both: 0 })[role]++;
     for (const p of d.parsha) parsha[p] = (parsha[p] ?? 0) + 1;
   }
+  const roles: Record<Sid, CalRoleRows> = {};
+  const byRole: Record<Sid, { about: number; said: number }> = {};
+  for (const d of details) {
+    for (const [c, role] of Object.entries(d.cal_role)) {
+      if (role !== 'occasion') (roles[c] ??= { delivered: [], both: [] })[role].push(d.o);
+      if (d.canonical && !m.duplicates.has(d.id)) {
+        const b = (byRole[c] ??= { about: 0, said: 0 });
+        if (role !== 'delivered') b.about++;
+        if (role !== 'occasion') b.said++;
+      }
+    }
+  }
   const sortRec = <T>(o: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(o).sort((a, b) => cmp(a[0], b[0])));
-  const counts: CalendarCounts = { cal: sortRec(cal), parsha: sortRec(parsha) };
+  const counts: CalendarCounts = { cal: sortRec(cal), parsha: sortRec(parsha), roles: sortRec(roles), by_role: sortRec(byRole) };
   files.set(DATA_FILES.calendarCounts, counts);
 
   // slices/speaker/<id>.json
@@ -809,6 +955,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     units: m.units.length,
     clusters: m.clusters.length,
     pieces: m.pieces.length,
+    headline: { recordings: canon.filter((x) => !m.duplicates.has(x.id)).length, hours: hours(secs(canon.filter((x) => !m.duplicates.has(x.id)))) },
   };
   const manifest: Manifest = { schema: SCHEMA_VERSION, build, inputs, counts, audio: audioModes, files: listed };
   writeFileSync(join(opts.out, DATA_FILES.manifest), dump(manifest));

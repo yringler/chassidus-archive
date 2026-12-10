@@ -216,6 +216,29 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     for (const l of [d.learning.rambam1, d.learning.rambam3, d.learning.tanya]) for (const s of l?.sids ?? []) if (!sidSet.has(s)) bad(`luach ${d.d}: ${s} is not a subject`);
   }
   for (const s of [...Object.keys(calCounts.cal), ...Object.keys(calCounts.parsha)]) if (!sidSet.has(s)) bad(`calendar counts: ${s} is not a subject`);
+  // ---- d1-3 additions (optional keys; checked when present)
+  for (const d of luach.days) for (const e of d.events ?? []) if (e.sid !== null && !sidSet.has(e.sid)) bad(`luach ${d.d}: event ${e.desc} sid ${e.sid} is not a subject`);
+  for (const [s, r] of Object.entries(calCounts.roles ?? {})) {
+    if (!sidSet.has(s)) bad(`calendar roles: ${s} is not a subject`);
+    for (const o of [...r.delivered, ...r.both]) if (!ordOk(o) || !(details[o]?.cal.includes(s) ?? false)) bad(`calendar roles ${s}: row ${o} is not tagged with it`);
+  }
+  for (const d of details) {
+    const dup = d.teacher?.duplicate_of ?? null;
+    if (dup !== null && (!ids.has(dup) || dup === d.id || details[ids.get(dup) as number]?.teacher?.duplicate_of != null)) bad(`${d.id}: duplicate_of ${dup} is not a kept teacher file`);
+    if ((dup !== null) !== d.flags.includes('teacher_duplicate')) bad(`${d.id}: teacher_duplicate flag disagrees with duplicate_of`);
+  }
+  const kindOf = new Map(pieces.map((p) => [p.sid, p.kind]));
+  for (const d of details) if (d.piece_sid !== null && kindOf.get(d.piece_sid) !== undefined && (kindOf.get(d.piece_sid) !== 'maamar') !== d.flags.includes('piece_not_maamar')) bad(`${d.id}: piece_not_maamar flag disagrees with the piece kind`);
+  if (k.headline && k.headline.recordings > k.canonical) bad('manifest headline recordings exceed canonical');
+  for (const s of series) if (s.order === 'section') {
+    const firstNum = (o: number): number | null => {
+      const ns = (details[o]?.section ?? []).map((x) => /:(\d+)$/.exec(x)).filter((m): m is RegExpExecArray => m !== null).map((m) => Number(m[1]));
+      return ns.length ? Math.min(...ns) : null;
+    };
+    const nums = s.r.map(firstNum).filter((x): x is number => x !== null);
+    const work = new Set(s.r.flatMap((o) => (details[o]?.section ?? []).map((x) => x.replace(/:[^:]*$/, ''))));
+    if (work.size === 1 && nums.some((x, i) => i > 0 && x < (nums[i - 1] as number))) bad(`series ${s.id}: section order is not ascending`);
+  }
   const partsOk = (p: string, s: { part: number; parts: number; rows: RecordingDetail[] }, path: (part: number) => string): void => {
     if (p !== path(s.part) || s.part < 1 || s.part > s.parts) bad(`${p}: part ${s.part}/${s.parts} at the wrong path`);
     if (s.rows.length > SLICE_PART_ROWS || (s.part < s.parts && s.rows.length !== SLICE_PART_ROWS)) bad(`${p}: ${s.rows.length} rows in part ${s.part}/${s.parts}`);
