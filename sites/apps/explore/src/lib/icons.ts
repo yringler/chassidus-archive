@@ -1,0 +1,37 @@
+/**
+ * The shell's inline icons: the shared set from `@tlt/ui` (packages/ui/icons), bundled as
+ * strings so the first view needs no icon request and no Web Awesome. These are the repo's
+ * own SVG files, not data, so `{@html}` is safe for them (and only for them).
+ */
+import back from '@tlt/ui/icons/back.svg?raw';
+import close from '@tlt/ui/icons/close.svg?raw';
+import external from '@tlt/ui/icons/external.svg?raw';
+import language from '@tlt/ui/icons/language.svg?raw';
+import moon from '@tlt/ui/icons/moon.svg?raw';
+import next from '@tlt/ui/icons/next.svg?raw';
+import pause from '@tlt/ui/icons/pause.svg?raw';
+import play from '@tlt/ui/icons/play.svg?raw';
+import previous from '@tlt/ui/icons/previous.svg?raw';
+import queue from '@tlt/ui/icons/queue.svg?raw';
+import sun from '@tlt/ui/icons/sun.svg?raw';
+import check from '@tlt/ui/icons/check.svg?raw';
+import chevronDown from '@tlt/ui/icons/chevron-down.svg?raw';
+
+const fix = (svg: string) => svg.replace('<svg ', '<svg aria-hidden="true" focusable="false" width="1em" height="1em" ');
+
+export const ICON = {
+  back: fix(back),
+  close: fix(close),
+  external: fix(external),
+  language: fix(language),
+  moon: fix(moon),
+  next: fix(next),
+  pause: fix(pause),
+  play: fix(play),
+  previous: fix(previous),
+  queue: fix(queue),
+  sun: fix(sun),
+  check: fix(check),
+  chevronDown: fix(chevronDown),
+} as const;
+export type IconName = keyof typeof ICON;

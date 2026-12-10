@@ -3,12 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Interactive explorer, Svelte 5 + Vite single-page app (Worker tlt-explore)",
+  "description": "Interactive explorer, Svelte 5 + Vite single-page app (Worker shiurim-explore); see README.md",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/lib/index.ts"
   },
   "scripts": {
-    "build": "node -e \"console.log('@tlt/explore: no build yet (package X1)')\""
+    "build": "tsx scripts/build.ts",
+    "dev": "tsx scripts/dev.ts",
+    "check": "svelte-check --tsconfig ./tsconfig.json --threshold warning",
+    "serve": "wrangler dev --port 8788",
+    "test:e2e": "playwright test -c playwright.config.ts"
   },
   "dependencies": {
     "@awesome.me/webawesome": "3.16.0",
