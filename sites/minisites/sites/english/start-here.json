@@ -1,0 +1,62 @@
+{
+ "_status": "draft, for owner review. Hand-picked by the MS10 builder from the data (2026-12-10); an English-speaking reviewer should confirm the picks and the order (build-plan.md, MS10).",
+ "_how": "Each path is an ordered list of recording ids (rid), grouped in parts. modules/start.ts turns a path into /english/start/<slug>/ and the home page's path cards. Every id must be in the site's selection; the build fails otherwise.",
+ "paths": [
+  {
+   "slug": "tanya",
+   "title": {"en": "Tanya from the beginning", "he": "תניא מההתחלה"},
+   "teacher": {"en": "Rabbi Yossi Jacobson", "he": "ר' יוסף יצחק יעקבסאהן"},
+   "blurb": {
+    "en": "The Tanya is the basic book of Chabad Chassidus. Rabbi Jacobson starts with who wrote it and why, then reads the first two chapters slowly, in plain English.",
+    "he": "התניא הוא ספר היסוד של חסידות חב״ד. הרב יעקבסאהן פותח במי שכתב אותו ולמה, וממשיך בשני הפרקים הראשונים, לאט ובאנגלית פשוטה."
+   },
+   "pace": {"en": "20 classes of about half an hour. One a day takes three weeks.", "he": "20 שיעורים של כחצי שעה. שיעור ליום: שלושה שבועות."},
+   "parts": [
+    {"title": {"en": "Before the book: the author and the big picture", "he": "לפני הספר: המחבר והתמונה הכללית"}, "ids": ["11285", "11286", "11287", "11288", "11289", "11290"]},
+    {"title": {"en": "Chapter 1: who we are", "he": "פרק א"}, "ids": ["11291", "11292", "11293", "11294", "11295", "11296"]},
+    {"title": {"en": "Chapter 2: the G-dly soul", "he": "פרק ב"}, "ids": ["11297", "11298", "11299", "11300", "11301", "11302", "11303", "11304"]}
+   ],
+   "next": [
+    {"href": "/english/teachers/23/", "label": {"en": "The rest of Rabbi Jacobson's Tanya (300 classes)", "he": "המשך התניא של הרב יעקבסאהן"}},
+    {"href": "/tanya/english/", "label": {"en": "Every English Tanya class, chapter by chapter", "he": "כל שיעורי התניא באנגלית"}}
+   ]
+  },
+  {
+   "slug": "stories",
+   "title": {"en": "A story a day", "he": "סיפור ליום"},
+   "teacher": {"en": "Rabbi Sholom Ber Wineberg and Rabbi Shlomo Majeski", "he": "ר' שלום דובער וויינבערג ור' שלמה מאיעסקי"},
+   "blurb": {
+    "en": "Chassidic stories, told the way they are told at a Shabbos table. First the Baal Shem Tov and the simple Jews he loved; then the life of the Alter Rebbe, who founded Chabad.",
+    "he": "סיפורי חסידים כפי שמספרים אותם ליד שולחן השבת: תחילה הבעל שם טוב והיהודים הפשוטים שאהב, ואחר כך חייו של אדמו״ר הזקן, מייסד חב״ד."
+   },
+   "pace": {"en": "24 stories of about 25 minutes. One a day for a month.", "he": "24 סיפורים של כ־25 דקות. אחד ליום, חודש."},
+   "parts": [
+    {"title": {"en": "The Baal Shem Tov and his followers (Rabbi Wineberg)", "he": "הבעל שם טוב ותלמידיו (ר' שלום דובער וויינבערג)"}, "ids": ["10339", "10342", "10362", "10355", "10378", "10424", "10425", "10426", "10427", "10336", "10337", "10365", "10370", "10363", "10364", "10382", "10383", "10423"]},
+    {"title": {"en": "The life of the Alter Rebbe, parts 1 to 6 (Rabbi Majeski)", "he": "תולדות אדמו״ר הזקן, חלקים א–ו (ר' שלמה מאיעסקי)"}, "ids": ["7005", "7006", "7007", "7008", "7009", "7010"]}
+   ],
+   "next": [
+    {"href": "/english/teachers/15/", "label": {"en": "Rabbi Majeski's lives of all the Rebbeim", "he": "תולדות כל הרביים, ר' מאיעסקי"}},
+    {"href": "/sippurim/english/", "label": {"en": "Every story in English", "he": "כל הסיפורים באנגלית"}}
+   ]
+  },
+  {
+   "slug": "five-minute-ideas",
+   "title": {"en": "Five-minute ideas", "he": "רעיון בחמש דקות"},
+   "teacher": {"en": "Rabbi Gershon Avtzon", "he": "ר' גרשון אבצן"},
+   "blurb": {
+    "en": "Short talks of four to seven minutes, each one idea from the Rebbe's sichos: on Moshiach, on raising children, and on the role of Jewish women.",
+    "he": "שיחות קצרות של ארבע עד שבע דקות, כל אחת רעיון אחד משיחות הרבי: על משיח, על חינוך הילדים ועל תפקיד האשה היהודיה."
+   },
+   "pace": {"en": "24 talks, about two hours in all. Good for the commute.", "he": "24 שיחות, כשעתיים בסך הכל."},
+   "parts": [
+    {"title": {"en": "Moshiach and the Redemption", "he": "משיח וגאולה"}, "ids": ["5587", "5588", "5589", "5590", "5591", "5592", "5593", "5594"]},
+    {"title": {"en": "Raising children (chinuch)", "he": "חינוך"}, "ids": ["8297", "8298", "8299", "8300", "8301", "8366", "8367", "8368"]},
+    {"title": {"en": "For women", "he": "לנשים"}, "ids": ["8241", "8242", "8243", "8244", "8245", "8246", "8247", "8248"]}
+   ],
+   "next": [
+    {"href": "/english/short/", "label": {"en": "Every English class under ten minutes", "he": "כל השיעורים הקצרים"}},
+    {"href": "/geula/english/", "label": {"en": "All the Moshiach digests, in order", "he": "כל הקיצורים על משיח"}}
+   ]
+  }
+ ]
+}

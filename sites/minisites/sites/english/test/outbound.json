@@ -1,0 +1,172 @@
+{
+ "site": "english",
+ "note": "Links leaving /english/ (sibling mini-sites, the collection index, the archive), from a build on real data. Every recording row also has a Details link to the archive's /r/<id> page; those are summarised under archive_rows.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/english/404.html",
+    "/english/about/",
+    "/english/glossary/"
+   ],
+   "pages": 98
+  },
+  {
+   "href": "/baras/",
+   "from": [
+    "/english/",
+    "/english/teachers/9001/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/geula/english/",
+   "from": [
+    "/english/",
+    "/english/start/five-minute-ideas/",
+    "/english/topics/moshiach/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/gurari/",
+   "from": [
+    "/english/",
+    "/english/teachers/73/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/moadim/pirkei-avos/",
+   "from": [
+    "/english/sefarim/pirkei-avos/",
+    "/english/sefarim/pirkei-avos/page/2/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/parsha/english/",
+   "from": [
+    "/english/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/",
+   "from": [
+    "/english/",
+    "/english/sefarim/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/rambam/teachers/214/",
+   "from": [
+    "/english/teachers/214/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/90/",
+   "from": [
+    "/english/teachers/90/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/91/",
+   "from": [
+    "/english/teachers/91/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/92/",
+   "from": [
+    "/english/teachers/92/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/93/",
+   "from": [
+    "/english/teachers/93/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/94/",
+   "from": [
+    "/english/teachers/94/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/95/",
+   "from": [
+    "/english/teachers/95/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/96/",
+   "from": [
+    "/english/teachers/96/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/97/",
+   "from": [
+    "/english/teachers/97/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/sippurim/english/",
+   "from": [
+    "/english/",
+    "/english/start/stories/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/tanya/english/",
+   "from": [
+    "/english/",
+    "/english/sefarim/",
+    "/english/start/tanya/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/yomi/tanya/",
+   "from": [
+    "/english/",
+    "/english/sefarim/",
+    "/english/short/"
+   ],
+   "pages": 9
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/english/404.html",
+    "/english/about/",
+    "/english/glossary/"
+   ],
+   "pages": 98
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 2550,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/6879",
+   "https://archive.shiurim.torahlearningtools.com/r/6880",
+   "https://archive.shiurim.torahlearningtools.com/r/10138",
+   "https://archive.shiurim.torahlearningtools.com/r/10152",
+   "https://archive.shiurim.torahlearningtools.com/r/10153"
+  ]
+ }
+}

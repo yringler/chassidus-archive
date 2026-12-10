@@ -1,0 +1,484 @@
+{
+ "slug": "geula",
+ "name": {
+  "en": "Geula and Moshiach",
+  "he": "גאולה ומשיח"
+ },
+ "tagline": {
+  "en": "Classes on Moshiach and the Redemption, with a short piece for every day",
+  "he": "שיעורים בעניני גאולה ומשיח, וקטע קצר לכל יום"
+ },
+ "group": "start",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "rtl",
+ "wa": {
+  "theme": "default",
+  "palette": "default",
+  "brand": "blue",
+  "scheme": "light"
+ },
+ "brand_key": "#1673ad",
+ "fonts": [
+  "bellefair",
+  "assistant"
+ ],
+ "select": {
+  "has": [
+   "topics",
+   "topic:geula_moshiach"
+  ]
+ },
+ "routes": [
+  {
+   "path": "/",
+   "module": "site:home",
+   "params": {
+    "depths": [
+     {
+      "href": "/short/",
+      "label": {
+       "en": "Short · קצר",
+       "he": "קצר"
+      },
+      "sub": {
+       "en": "Pieces under fifteen minutes",
+       "he": "קטעים של פחות מרבע שעה"
+      }
+     },
+     {
+      "href": "/sugyos/",
+      "label": {
+       "en": "In depth · עיון",
+       "he": "עיון"
+      },
+      "sub": {
+       "en": "The sugya classes on the maamarim",
+       "he": "שיעורי הסוגיות על המאמרים"
+      },
+      "where": {
+       "has": [
+        "topics",
+        "topic:sugyos"
+       ]
+      }
+     }
+    ],
+    "bands": [
+     {
+      "href": "/rebbe/",
+      "label": {
+       "en": "The Rebbe's own words",
+       "he": "בקול הרבי"
+      },
+      "sub": {
+       "en": "Sichos on the Redemption in the Rebbe's voice",
+       "he": "שיחות על הגאולה בקולו של הרבי"
+      },
+      "where": {
+       "speaker": 87
+      },
+      "limit": 3
+     },
+     {
+      "href": "/maamarim/",
+      "label": {
+       "en": "The maamarim",
+       "he": "המאמרים"
+      },
+      "sub": {
+       "en": "Classes on the maamarim that speak of the Geula",
+       "he": "שיעורים על המאמרים העוסקים בגאולה"
+      },
+      "where": {
+       "has": [
+        "genre",
+        "genre:maamar"
+       ]
+      }
+     },
+     {
+      "href": "/english/",
+      "label": {
+       "en": "In English",
+       "he": "באנגלית"
+      },
+      "sub": {
+       "en": "Rabbi Avtzon's five-minute digests and Rabbi Greenberg's course",
+       "he": "הקיצורים של ר' גרשון אבצן והסדרה של ר' הירש גרינבערג"
+      },
+      "where": {
+       "all": [
+        {
+         "speaker": [
+          88,
+          94
+         ]
+        },
+        {
+         "lang_en": true
+        }
+       ]
+      },
+      "limit": 3
+     }
+    ],
+    "side": [
+     {
+      "href": "/topics/beis-hamikdash/",
+      "label": {
+       "en": "Beis HaMikdash",
+       "he": "בית המקדש"
+      }
+     },
+     {
+      "href": "/topics/techiyas-hameisim/",
+      "label": {
+       "en": "Techiyas HaMeisim",
+       "he": "תחיית המתים"
+      }
+     },
+     {
+      "href": "/topics/galus/",
+      "label": {
+       "en": "Galus",
+       "he": "גלות"
+      }
+     },
+     {
+      "href": "/topics/bein-hametzarim/",
+      "label": {
+       "en": "Bein HaMetzarim",
+       "he": "בין המצרים"
+      },
+      "sub": {
+       "en": "The Three Weeks",
+       "he": "שלושת השבועות"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/daily/:n/",
+   "module": "site:daily",
+   "params": {
+    "max_s": 600,
+    "season_max_s": 1800,
+    "banners": {
+     "bein": {
+      "text": {
+       "en": "These are the Three Weeks, Bein HaMetzarim. More on the exile and the Beis HaMikdash:",
+       "he": "ימי בין המצרים. עוד על הגלות ועל בית המקדש:"
+      },
+      "links": [
+       {
+        "href": "/geula/topics/bein-hametzarim/",
+        "label": {
+         "en": "Bein HaMetzarim",
+         "he": "בין המצרים"
+        }
+       },
+       {
+        "href": "/geula/topics/beis-hamikdash/",
+        "label": {
+         "en": "Beis HaMikdash",
+         "he": "בית המקדש"
+        }
+       },
+       {
+        "href": "/geula/topics/galus/",
+        "label": {
+         "en": "Galus",
+         "he": "גלות"
+        }
+       }
+      ]
+     },
+     "nissan": {
+      "text": {
+       "en": "The month of Nissan, the month of redemption, and the Rebbe's birthday on 11 Nissan:",
+       "he": "חודש ניסן, חודש הגאולה, ויום הולדת הרבי ביא ניסן:"
+      },
+      "links": [
+       {
+        "href": "/moadim/07-11/",
+        "label": {
+         "en": "11 Nissan",
+         "he": "יא ניסן"
+        }
+       },
+       {
+        "href": "/geula/rebbe/",
+        "label": {
+         "en": "The Rebbe's own words",
+         "he": "בקול הרבי"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "path": "/rebbe/",
+   "module": "shelf",
+   "title": {
+    "en": "The Rebbe's own words",
+    "he": "בקול הרבי"
+   },
+   "nav": {
+    "en": "The Rebbe",
+    "he": "הרבי"
+   },
+   "params": {
+    "where": {
+     "speaker": 87
+    },
+    "sort": "year",
+    "chips": [
+     "l"
+    ]
+   }
+  },
+  {
+   "path": "/maamarim/",
+   "module": "site:maamarim",
+   "title": {
+    "en": "The maamarim",
+    "he": "המאמרים"
+   },
+   "nav": {
+    "en": "Maamarim",
+    "he": "מאמרים"
+   }
+  },
+  {
+   "path": "/english/",
+   "module": "site:narrow",
+   "title": {
+    "en": "In English",
+    "he": "באנגלית"
+   },
+   "nav": {
+    "en": "English",
+    "he": "באנגלית"
+   },
+   "params": {
+    "module": "queue",
+    "where": {
+     "all": [
+      {
+       "speaker": [
+        88,
+        94
+       ]
+      },
+      {
+       "lang_en": true
+      }
+     ]
+    },
+    "order": [
+     88,
+     94
+    ],
+    "sort": "ordinal",
+    "intro": {
+     "en": "Rabbi Gershon Avtzon's numbered digests (about four minutes each, in order), then Rabbi Heschel Greenberg's 24-part course on Moshiach.",
+     "he": "הקיצורים הממוספרים של ר' גרשון אבצן (כארבע דקות כל אחד, לפי הסדר), ואחריהם סדרת 24 השיעורים של ר' הירש גרינבערג."
+    },
+    "more": [
+     {
+      "href": "/english/topics/moshiach/",
+      "label": {
+       "en": "More on Moshiach in English",
+       "he": "עוד על משיח באנגלית"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/sugyos/",
+   "module": "shelf",
+   "title": {
+    "en": "In depth",
+    "he": "עיון"
+   },
+   "nav": {
+    "en": "In depth",
+    "he": "עיון"
+   },
+   "params": {
+    "where": {
+     "has": [
+      "topics",
+      "topic:sugyos"
+     ]
+    },
+    "sort": "class",
+    "chips": [
+     "l",
+     "sp"
+    ],
+    "page_size": 60
+   }
+  },
+  {
+   "path": "/short/",
+   "module": "site:narrow",
+   "title": {
+    "en": "Short pieces",
+    "he": "קטעים קצרים"
+   },
+   "nav": {
+    "en": "Short",
+    "he": "קצר"
+   },
+   "params": {
+    "module": "queue",
+    "max_s": 900,
+    "sort": "duration",
+    "intro": {
+     "en": "Everything under fifteen minutes, shortest first.",
+     "he": "כל הקטעים של פחות מרבע שעה, הקצרים תחילה."
+    }
+   }
+  },
+  {
+   "path": "/topics/beis-hamikdash/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "from": {
+     "has": [
+      "topics",
+      "topic:beis_hamikdash"
+     ]
+    },
+    "sort": "class",
+    "chips": [
+     "l",
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "Classes on the Holy Temple, past and future.",
+     "he": "שיעורים על בית המקדש."
+    }
+   },
+   "title": {
+    "en": "Beis HaMikdash",
+    "he": "בית המקדש"
+   }
+  },
+  {
+   "path": "/topics/techiyas-hameisim/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "from": {
+     "has": [
+      "topics",
+      "topic:techiyas_hameisim_schar_veonesh"
+     ]
+    },
+    "sort": "class",
+    "chips": [
+     "l",
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "The resurrection of the dead, reward and punishment.",
+     "he": "תחיית המתים, שכר ועונש."
+    }
+   },
+   "title": {
+    "en": "Techiyas HaMeisim",
+    "he": "תחיית המתים"
+   }
+  },
+  {
+   "path": "/topics/galus/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "from": {
+     "has": [
+      "topics",
+      "topic:galus"
+     ]
+    },
+    "sort": "class",
+    "chips": [
+     "l",
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "What exile is, and what it is for.",
+     "he": "מהות הגלות ותכליתה."
+    }
+   },
+   "title": {
+    "en": "Galus",
+    "he": "גלות"
+   }
+  },
+  {
+   "path": "/topics/bein-hametzarim/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "from": {
+     "has": [
+      "cal",
+      "cal:bein_hametzarim"
+     ]
+    },
+    "sort": "class",
+    "chips": [
+     "l",
+     "sp"
+    ],
+    "page_size": 60,
+    "intro": {
+     "en": "Classes for the Three Weeks, from 17 Tammuz to Tisha B'Av.",
+     "he": "שיעורים לימי בין המצרים, מי״ז בתמוז עד תשעה באב."
+    },
+    "more": [
+     {
+      "href": "/moadim/",
+      "label": {
+       "en": "The yearly calendar on the Moadim site",
+       "he": "לוח השנה באתר המועדים"
+      }
+     }
+    ]
+   },
+   "title": {
+    "en": "Bein HaMetzarim",
+    "he": "בין המצרים"
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "params": {
+    "file": "about"
+   },
+   "title": {
+    "en": "About",
+    "he": "אודות"
+   },
+   "nav": {
+    "en": "About",
+    "he": "אודות"
+   }
+  }
+ ]
+}
