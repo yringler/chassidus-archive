@@ -1,0 +1,75 @@
+{
+  "project": "baras",
+  "subject": "Rabbi Baras's classes (mostly English: Tanya, Ve'ateh Tetzaveh, farbrengens) from a public Google Drive; live-mirrored to R2 as normalized MP3s",
+  "entry_doc": "README.md",
+  "facts": {
+    "drive_root": "https://drive.google.com/drive/folders/1xupXpJj5t6jA83oAa3G_940JfYAiSC18",
+    "files": 199,
+    "folders": 22,
+    "source_gb": 3.7,
+    "audio_hours_estimate": 103,
+    "formats": "mp3 120, m4a 53, no-extension 22, wav 3, amr 1",
+    "r2": "bucket chassidus, prefix baras/",
+    "originals": "not in R2; drive_url per catalog row",
+    "sync": "../drive-sync (python3 drive-sync/scripts/sync.py --project baras)",
+    "stable_key": "drive_id"
+  },
+  "files": [
+    {
+      "path": "TODO.md",
+      "about": "owner questions, decisions taken, generated review queue (flags + audio warnings)"
+    },
+    {
+      "path": "docs/catalog.md",
+      "about": "Drive organization, field derivation, taxonomy decisions, anomalies"
+    },
+    {
+      "path": "data/README.md",
+      "about": "column definitions for catalog, audio, overrides"
+    },
+    {
+      "path": "data/catalog/files.csv",
+      "about": "one row per Drive file; also .json",
+      "key": "drive_id"
+    },
+    {
+      "path": "data/catalog/series.csv",
+      "about": "one row per folder that holds files; also .json",
+      "key": "folder_path"
+    },
+    {
+      "path": "data/catalog/folders.csv",
+      "about": "every folder",
+      "key": "drive_id"
+    },
+    {
+      "path": "data/audio/files.csv",
+      "about": "per uploaded file: R2 key, ok, warnings, source/output audio facts; also .json",
+      "key": "drive_id"
+    },
+    {
+      "path": "data/audio/sync_log.csv",
+      "about": "one line per sync run"
+    },
+    {
+      "path": "data/overrides.json",
+      "about": "human decisions (set/exclude/ack_flags) re-applied on every build"
+    },
+    {
+      "path": "raw/drive_tree.json",
+      "about": "untouched crawl: every folder and file"
+    },
+    {
+      "path": "raw/drive_sizes.json",
+      "about": "byte size + served content type per file"
+    },
+    {
+      "path": "sync.json",
+      "about": "drive root id, R2 bucket/prefix, ID3 artist/album format"
+    },
+    {
+      "path": "scripts/build_catalog.py",
+      "about": "project-specific taxonomy: raw/ -> data/catalog/"
+    }
+  ]
+}

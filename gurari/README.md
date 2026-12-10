@@ -1,0 +1,44 @@
+# gurari: Rabbi Gurari's shiurim (Google Drive archive)
+
+This project archives a public Google Drive folder of Chassidus shiurim by Rabbi Gurari, in Yiddish and English. The teacher and his students update the Drive often, so the project is a **live mirror**, not a snapshot. [`../drive-sync/`](../drive-sync/README.md) re-crawls the Drive, rebuilds the catalog, and uploads normalized MP3s to Cloudflare R2. Each run does only what changed since the last one.
+
+- **Source:** https://drive.google.com/drive/folders/1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr (public, no sign-in needed)
+- **R2:** bucket `chassidus`, prefix `gurari/`. `gurari/audio/<Drive path>.mp3` holds the normalized audio, and `gurari/catalog/` holds the catalog and manifest. **Originals are not copied.** They stay in Drive, and every catalog row links to its original.
+
+**Start here.** Find your question in this table and open the file it points to. `index.json` is the same map in machine-readable form.
+
+| If you need… | Open |
+|---|---|
+| **What still needs a human:** owner questions, decisions taken, review queue | [TODO.md](TODO.md) |
+| How the Drive is organized, how each catalog field is derived, anomalies | [docs/catalog.md](docs/catalog.md) |
+| Audio problems in the sources and the output spec (96 kbps mono MP3, −18 LUFS), with measurements | [docs/audio-normalization.md](docs/audio-normalization.md) |
+| **One row per Drive file**: taxonomy, part number, Drive links, R2 key, flags | `data/catalog/files.csv` / `.json` |
+| One row per folder of shiurim, with part ranges and gaps | `data/catalog/series.csv` / `.json` |
+| Every folder in the tree | `data/catalog/folders.csv` |
+| What was uploaded, with per-file audio results and warnings | `data/audio/files.csv` / `.json` |
+| History of sync runs | `data/audio/sync_log.csv` |
+| Human decisions re-applied on every rebuild | `data/overrides.json` |
+| Column definitions | [data/README.md](data/README.md) |
+| Untouched crawl output (tree, sizes) | `raw/drive_tree.json`, `raw/drive_sizes.json` |
+| How to run a sync | [../drive-sync/docs/sync.md](../drive-sync/docs/sync.md) |
+| Sync settings (Drive root, R2 prefix, ID3 artist/album) | `sync.json` |
+| The taxonomy rules for this archive | `scripts/build_catalog.py` |
+
+## Quick facts (crawl of 2026-12-10)
+- **679 files in 108 folders, 16.7 GB.** 670 are named `.mp3` and 9 are `.wav`. One "`.mp3`" is really a PDF. [V]
+- **About 492 audio hours** [E], from a header survey of every file.
+- **Collections:** `אידיש - היכל מנחם מונסי` 187 files, `תניא - אנגלית` 161, the English אנ"ש classes 248 (127 גירסא + 121 עיון), `אידיש - ישיבה` 43, and smaller ones. See docs/catalog.md.
+- **Language:** en 425, yi 241, 13 unknown. [V]
+
+## How to update
+```sh
+set -a; source /path/outside/repo/r2.env; set +a
+python3 drive-sync/scripts/sync.py --project gurari --dry-run      # see what changed
+python3 drive-sync/scripts/sync.py --project gurari --max-hours 2  # do it, rerun until done
+```
+Then commit the changed `raw/`, `data/` and `TODO.md`.
+
+## Conventions
+- **[V]** marks a verified fact. **[E]** marks an estimate.
+- Names and paths are Hebrew/Yiddish/English, UTF-8. CSVs carry a UTF-8 BOM.
+- `drive_id` is the stable key. R2 keys follow Drive paths and move when the owner renames or moves a file.

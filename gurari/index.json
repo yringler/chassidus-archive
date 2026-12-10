@@ -1,0 +1,98 @@
+{
+  "project": "gurari",
+  "subject": "Rabbi Gurari's Chassidus shiurim (Yiddish/English) from a public, frequently updated Google Drive; live-mirrored to R2 as normalized MP3s",
+  "entry_doc": "README.md",
+  "facts": {
+    "drive_root": "https://drive.google.com/drive/folders/1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr",
+    "files": 679,
+    "folders": 108,
+    "source_gb": 16.7,
+    "audio_hours_estimate": 492,
+    "r2": "bucket chassidus, prefix gurari/ (audio/<drive path>.mp3, catalog/{manifest,files,series}.json)",
+    "originals": "not in R2; drive_url per catalog row",
+    "sync": "../drive-sync (python3 drive-sync/scripts/sync.py --project gurari)",
+    "stable_key": "drive_id"
+  },
+  "files": [
+    {
+      "path": "TODO.md",
+      "about": "owner questions, decisions taken, generated review queue (flags + audio warnings)"
+    },
+    {
+      "path": "docs/catalog.md",
+      "about": "Drive organization, field derivation, taxonomy decisions, anomalies"
+    },
+    {
+      "path": "docs/audio-normalization.md",
+      "about": "source audio problems, output spec (96k mono MP3, -18 LUFS), verification, timing"
+    },
+    {
+      "path": "data/audio/source_probe_sample.json",
+      "about": "full probe of 25 sampled sources (gurari+baras)"
+    },
+    {
+      "path": "data/audio/normalize_sample.json",
+      "about": "normalize() results on the sample"
+    },
+    {
+      "path": "data/audio/header_survey.json",
+      "about": "header-only survey of all gurari+baras files"
+    },
+    {
+      "path": "scripts/audio_sample_run.py",
+      "about": "produced the sample probe/normalize data"
+    },
+    {
+      "path": "scripts/audio_header_survey.py",
+      "about": "produced header_survey.json"
+    },
+    {
+      "path": "data/README.md",
+      "about": "column definitions for catalog, audio, overrides"
+    },
+    {
+      "path": "data/catalog/files.csv",
+      "about": "one row per Drive file; also .json",
+      "key": "drive_id"
+    },
+    {
+      "path": "data/catalog/series.csv",
+      "about": "one row per folder that holds files; also .json",
+      "key": "folder_path"
+    },
+    {
+      "path": "data/catalog/folders.csv",
+      "about": "every folder",
+      "key": "drive_id"
+    },
+    {
+      "path": "data/audio/files.csv",
+      "about": "per uploaded file: R2 key, ok, warnings, source/output audio facts; also .json",
+      "key": "drive_id"
+    },
+    {
+      "path": "data/audio/sync_log.csv",
+      "about": "one line per sync run"
+    },
+    {
+      "path": "data/overrides.json",
+      "about": "human decisions (set/exclude/ack_flags) re-applied on every build"
+    },
+    {
+      "path": "raw/drive_tree.json",
+      "about": "untouched crawl: every folder and file"
+    },
+    {
+      "path": "raw/drive_sizes.json",
+      "about": "byte size + served content type per file"
+    },
+    {
+      "path": "sync.json",
+      "about": "drive root id, R2 bucket/prefix, ID3 artist/album format"
+    },
+    {
+      "path": "scripts/build_catalog.py",
+      "about": "project-specific taxonomy: raw/ -> data/catalog/"
+    }
+  ]
+}
