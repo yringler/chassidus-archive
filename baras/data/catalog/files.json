@@ -31,7 +31,11 @@
   "r2_audio_key": "baras/audio/dealing with life's challenges.mp3",
   "inferred_fields": "language;subject",
   "flags": "root_file;no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1W7GVERcQngHyIewDLP7fz9a0Z8Oe0mNk",
@@ -65,7 +69,11 @@
   "r2_audio_key": "baras/audio/Farbrengens secretly recorded by bochurim/rabbi Baras 14 Kislev.mp3",
   "inferred_fields": "",
   "flags": "no_part_number;no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1KVqrhQXZCRheRkQcp5GuYDlazrRfkpCd",
@@ -99,7 +107,11 @@
   "r2_audio_key": "baras/audio/Farbrengens secretly recorded by bochurim/rabbi Baras (1).mp3",
   "inferred_fields": "",
   "flags": "no_part_number;no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1RhRp5ZDXIGJe-uZJ2RI4UIxjoLTUBjfd",
@@ -133,7 +145,11 @@
   "r2_audio_key": "baras/audio/Farbrengens secretly recorded by bochurim/rabbi Baras (2).mp3",
   "inferred_fields": "",
   "flags": "no_part_number;no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1-ixBBCIkjcAjpkeQAm48KgOTbcMM1w3Q",
@@ -167,7 +183,11 @@
   "r2_audio_key": "baras/audio/listening to your teenager.mp3",
   "inferred_fields": "language;subject",
   "flags": "root_file;no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1W81KhMSzVDR--DhAef0Yh2O4r4EErGZH",
@@ -201,7 +221,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/A Jew is a Jew is a Jew: dispelling the myth of Jewish atheism.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1uCcU3zivjuntV_mZQ0GbLzZQotlRwreJ",
@@ -235,7 +259,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/Exploring our deepest desire: 4 questions about our hidden love for Hashem.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1IV_LCgoTdb2qN2XqRC631RYwkMmbrzI-",
@@ -269,7 +297,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/Loving G-d, a guide for dummies. Text based class.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1wE2s5VRDpOr0aKs_B-1dTi-KOTDBwOY_",
@@ -303,7 +335,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/Meditation: making G-dliness our reality.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "15CZf7wK3LgzEmgLUOieWMjbGYKtDSq-H",
@@ -337,7 +373,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/Our selfless core.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1HUpx-6URpOqGT6C4cfZTcsMEzOlgmh2e",
@@ -371,7 +411,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/The gift of love. How a Jew is a new kind of being. Text based class.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1EWZsgGkOugrgT9BvP9FnYgmE9qR6i4ZK",
@@ -405,7 +449,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/The holiness of the lowest Jew. Text based class.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1tsX55GvdV0dcaWMz-YebWKZK8JwKrZId",
@@ -439,7 +487,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/The myth of the nonbelieving Jew.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1d6EiLzlLqo3Zu7LR1dNkq6NisrPEFoYH",
@@ -473,7 +525,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/The truth about bittul.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1iKEi4TN0XkG9qnjwa5V77tysO-miwuhI",
@@ -507,7 +563,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/To sacrifice your self: a superhuman feat? The uniqueness of Jewish self sacrifice.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1wffEJOF76znaaKqU5bKLgqzKJxw5okI5",
@@ -541,7 +601,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 18/Wisdom: your window to the infinite.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1jO-KiMRAfA3Cq7CQIGaaBXbDUtjkOjgB",
@@ -575,7 +639,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 19/Connection at all costs: our fear of disconnection.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "15FHNXXHqhI8kZaffqzXZBOzMMXynXMWe",
@@ -609,7 +677,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 19/Our selfless nature. Why a Jew yearns to lose himself in G-d. Text based class.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1rYIvLcJjueT5KermRQTCdVWJRp40O5G6",
@@ -643,7 +715,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 19/Self centeredness: the opposite of G-dliness.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "18bsWEu6Y1PjLX8WLU30_DffJgtEg6K7D",
@@ -677,7 +753,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 19/Sinning is temporary insanity: how our love for Hashem can be concealed.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Ygc_L_TTj1mCJDv8z1LHHt70aPCYFqUG",
@@ -711,7 +791,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 19/Suppression and Liberation: how our hidden love for Hashem gets stifled, and how our greatest enemies can help us find it.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1GZqRCpyI9qRBTFr88fWOvNVD-K2cGLjZ",
@@ -745,7 +829,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/ch 20a 5770.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1d264CQUU4K981MjuEO63sMph3ICZPZ0Z",
@@ -779,7 +867,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/Defining Emuna: Jewish vs non Jewish Faith.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1bbq_VLZ1Wq-c8h2MiYgnJdFP9B2rjaLV",
@@ -813,7 +905,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-14_21h14m12s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "163YYxQfYvrxYrI_5P-ymKeI6iRltJoYk",
@@ -847,7 +943,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-21_08h27m11s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1X3Tmnqlvy4G3AoA2OsdAiF_tqQVeWe80",
@@ -881,7 +981,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-22_08h29m02s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "19qEQB2TIAzXVa3WO7RckP39Bwlf_87jb",
@@ -915,7 +1019,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-23_08h32m37s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1tejxGOyvgSXPz2OGbIJGnY9FgxM00CoY",
@@ -949,7 +1057,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-25_08h29m30s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1WtuUo46ihp7lY2VvLeUzQvLTVqO8CY_S",
@@ -983,7 +1095,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-26_08h30m17s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1sMEC9qiOIoVcIjSeq7OIHE9KIAb1yUSf",
@@ -1017,7 +1133,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-27_08h27m36s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1c1s5AH5AES_zmAROLwClAJezywlT8iP_",
@@ -1051,7 +1171,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-28_08h11m42s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1-cp7PEGP6aevBbe8YkhqBLlT1fQEFL0Z",
@@ -1085,7 +1209,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-29_08h19m24s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "18lxCC1nxuw7pFORZge0flNWSN-VV-Y03",
@@ -1119,7 +1247,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-10-30_08h28m40s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1GXXAwYtu2CjCKR8xjO5wiX-mfKy0M_J6",
@@ -1153,7 +1285,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 20/MIC-2009-11-01_09h14m02s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1VUZc7H6zXdVezvAaMnsjUCvF8ufF2Eft",
@@ -1187,7 +1323,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-07_08h30m18s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1cvQ-5fWBnH3bnMu4I5w-yw6du0BXhFo8",
@@ -1221,7 +1361,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-08_08h28m06s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1M9VAkuEKMA8B27NwgWu3DKfuqrHi6bM8",
@@ -1255,7 +1399,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-09_08h35m38s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1NqCpCtzJPHcnprGbbQRV57aVeWQJttJR",
@@ -1289,7 +1437,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-10_08h39m26s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1pQARApTP6m469RY_aAe8vKuXV5qptzYj",
@@ -1323,7 +1475,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-11_08h28m58s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1_8CV7P182vuhScSVYmrH9PrLzVmhj6zN",
@@ -1357,7 +1513,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-12_09h45m00s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1qF96P5wKXn02MBRf_8dZQHo9wtxLQkoh",
@@ -1391,7 +1551,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-14_08h27m51s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Q_PSOpioAbongQ4dbZA2ExSNhKWmhjRP",
@@ -1425,7 +1589,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-15_07h41m32s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1JUWO79Ujb49T_CBjB37GtHqVihKsoFws",
@@ -1459,7 +1627,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-15_08h31m37s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ie2X_Ux9P3jBnmxpkhhnhLofjIkNkQqN",
@@ -1493,7 +1665,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2008-12-16_09h45m08s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1PfQLFeZFgiGdUizL-BNXJZrM-Isg_-8b",
@@ -1527,7 +1703,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2009-01-02_09h38m20s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1vwSBIn9yggpbh_9kZFeu8DzqN6-sYz-p",
@@ -1561,7 +1741,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2009-01-04_08h37m01s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1KDHUjDHBEJwwy6uTNHfetAKgyg2Z6Av8",
@@ -1595,7 +1779,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2009-01-05_08h41m32s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1O-BOrk9XsPe7iJI0OUMWtpZTrK4A0F7a",
@@ -1629,7 +1817,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 21/MIC-2009-01-06_08h49m12s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1p5LR9fpOjNIHVWu6EmeEKow3HFYlLFkO",
@@ -1663,7 +1855,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 22/MIC-2009-11-24_08h28m57s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1TqyvILAYBqwZaAtDPL76L1EMYbDygXTx",
@@ -1697,7 +1893,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 22/MIC-2009-11-25_08h28m39s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1efyMkdoesJ8hoguyELwmSB6zo1_CS-oJ",
@@ -1731,7 +1931,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 22/MIC-2009-11-26_08h30m03s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1dPd3B56o91VyaLKt5H7n2hNRxH7ZkI_T",
@@ -1765,7 +1969,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 22/MIC-2009-11-27_08h30m13s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ucqCRbD4G_EiRySO01wlYSqpdBhd3V9O",
@@ -1799,7 +2007,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 22/MIC-2009-12-02_08h27m40s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1N_CqJifWKQpFYvY4mrOoiHIDgi9wJOAq",
@@ -1833,7 +2045,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 22/Why we call it speech.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1VKgVQvidu4nr2o2JneFyzhoIPXEeMaHD",
@@ -1867,7 +2083,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-04_08h27m13s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1wAtyLwhkQXjsTmiu4huwuMtsBP9cHR8b",
@@ -1901,7 +2121,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-11_19h46m32s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1I1jb-Hc-cwshXSr__klcqxzJ478sO66-",
@@ -1935,7 +2159,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-12_19h45m51s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "10L02kX65fRVPeJYzV16wQATrAMY4ytKp",
@@ -1969,7 +2197,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-13_19h47m56s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1AIlJX9_F4rLOImOCkuUerpegfviz5PMY",
@@ -2003,7 +2235,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-28_18h34m07s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1D5FqWyO01LvZ_c5SgTBGT1RhHh_SoX7B",
@@ -2037,7 +2273,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-29_01h42m10s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1W2QiwaeA-pxfiX5wqsvz2opFD3fpwPcM",
@@ -2071,7 +2311,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-29_18h27m15s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1l5Cg071DSh3wb0w2RMNAMko4axoVaHLC",
@@ -2105,7 +2349,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-30_18h27m29s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "19FoGID8wXzueIJ3qWN3EEsKec7-GIdVZ",
@@ -2139,7 +2387,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2009-12-31_18h31m27s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "19K7fTUZkccgVEf2kgnF1DexynObepYyW",
@@ -2173,7 +2425,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2010-01-04_08h31m30s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1vVsZr30bNraVFEdGe8aNQTl51frR_zpg",
@@ -2207,7 +2463,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2010-01-07_08h29m15s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "15-pbMwLpNxKhfV5OBOh7epKs5invo-Za",
@@ -2241,7 +2501,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2010-01-08_08h29m36s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ikw4rlrvViy2ttFN1djrdCiO-bD1v0n3",
@@ -2275,7 +2539,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2010-01-12_08h44m40s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1aOmjTXTmNRnBAc7Xi5zJZlPVJakF5C8-",
@@ -2309,7 +2577,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 23/MIC-2010-01-13_08h31m11s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1F3h1gSSC8vRjt-j49dfHNg4acBhjfV8r",
@@ -2343,7 +2615,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-01-20_08h44m53s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1tD1leul7S2TXkqtE3Mtr_A_4CMN3ApnV",
@@ -2377,7 +2653,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-01-21_08h46m15s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Ke0BkSypXiO2fg1Vq4F0tS8g4CZZj6x4",
@@ -2411,7 +2691,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-01-22_08h45m05s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1RFPR5-nR-1Q8-QTcPFXHZ719T3_yqxpW",
@@ -2445,7 +2729,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-01-24_08h46m56s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "148811y3d2PplfYOUysc5zxkHP_gdgQ2g",
@@ -2479,7 +2767,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-01-28_09h44m49s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "10pskTcj1j1laswPnbLg5an6Dljgeo6Y2",
@@ -2513,7 +2805,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-01-31_08h30m38s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1fvVLmbKo-58PrUZRFA7xLYNJK5uB4Xi8",
@@ -2547,7 +2843,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-01_08h31m15s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "19DMEnsgKkg_jT1ulfDWOiYIayhABdrn3",
@@ -2581,7 +2881,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-02_08h28m33s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1LIjWoRzJhEM2eWoi-t6lfO1l91UmAFmn",
@@ -2615,7 +2919,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-03_09h42m52s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ShlmPXjKEHGfCnDjEY7M32nhw3XlEXMu",
@@ -2649,7 +2957,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-04_08h33m36s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1OU-CaZFNQ5n2maVLMhLtcbUX2sGbT52-",
@@ -2683,7 +2995,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-05_08h29m40s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1hJEZXFXkmKzX_Ya4ApxdyyBG6OPvllzw",
@@ -2717,7 +3033,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-07_08h28m00s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1-UtMiFEpokHfhCMgyYmmg0RrclBQMb-x",
@@ -2751,7 +3071,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-08_08h28m16s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1pZPo2ihevPZIfRiEysXyhDHiPzPaNzhv",
@@ -2785,7 +3109,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-11_08h23m01s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "17cHy2N9p0IzB4iJCpSkvfGHVwHKqSfR6",
@@ -2819,7 +3147,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-12_09h44m00s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1KYka9lVTzK7ZlH_mwJAYwturF619mRO1",
@@ -2853,7 +3185,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-14_08h28m13s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "19uCngoT63xJP7rInhbapVoX-9lYEp8w4",
@@ -2887,7 +3223,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-17_08h32m52s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1c85y05U_vHDaLuvt-Zwxd0LPOy0IHuU5",
@@ -2921,7 +3261,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 24/MIC-2010-02-18_08h30m13s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Dx9HupBwPgMbJgyPA7wdCL7AFNnXb_Cd",
@@ -2955,7 +3299,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-02-21_08h28m18s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "10iO8m_luEwqrbvKozc_nw4GNTlscsZ9e",
@@ -2989,7 +3337,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-02-22_08h41m51s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1rCwowR8OEeHwgU5PCsKB7czYJXx2OmXj",
@@ -3023,7 +3375,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-02-23_08h28m17s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Cdq2UlN1um6Kdzeqp7Di79-MV-CXH6QG",
@@ -3057,7 +3413,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-02-24_08h27m39s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1DP5m_XwqJR-jm16rF-REmrr0SYyzuBW0",
@@ -3091,7 +3451,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-02-25_09h45m49s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1BGF7WJGKdsfF0vFha7k92BLp7Vpo3EOJ",
@@ -3125,7 +3489,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-03-02_08h34m27s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1XBk3GsfBOFkjI-oXeMfez6xfMNLPPM_X",
@@ -3159,7 +3527,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-03-08_08h28m18s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "16ko52sOTg-2_LMiklCdSBpvLGdVZHViN",
@@ -3193,7 +3565,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-03-09_08h28m27s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ym6ekESZH9-0qjHVC4u7QkaondIh-D28",
@@ -3227,7 +3603,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-03-10_08h29m40s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Na0gDiFtzFTmalAJxsM_q_LXAPVU_WDC",
@@ -3261,7 +3641,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-03-11_08h34m02s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1zySvyCvHtvWlfH0xHAGKX1QsgaUObWmp",
@@ -3295,7 +3679,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 25/MIC-2010-03-12_09h47m21s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1izHLhR7qVBNgDODmbKFTkJ1o8PcG2qsX",
@@ -3329,7 +3717,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/MIC-2010-04-16_09h50m14s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1yTyeXBwohIZu5LZe3K4lE5Ih7e87YVSy",
@@ -3363,7 +3755,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/MIC-2010-04-18_09h02m17s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1j0NfQh4FUDl_VLaXBXCzhLFfWIbgnpT2",
@@ -3397,7 +3793,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/MIC-2010-04-19_08h53m57s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1BaUlWwQSzsdFAdLW5QGW88pOR5WBAota",
@@ -3431,7 +3831,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/MIC-2010-04-20_08h50m54s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1DQhc5o2HOlplggudVT996pjnijujfh3a",
@@ -3465,7 +3869,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/MIC-2010-04-22_08h50m15s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "16DRrEHqBcZvv9wGP26sS_Hj4VNyOJFHR",
@@ -3499,7 +3907,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/MIC-2010-04-23_08h55m45s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "10DGlVhil7sy-bydNCJtCXWST9JFKXCUq",
@@ -3533,7 +3945,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/MIC-2010-04-25_08h58m46s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "10st7zfNgi6uZrmgc3e2MG07WLVJhtsuA",
@@ -3567,7 +3983,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/MIC-2010-04-27_08h58m45s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1WzvH6g1jKG9Up9dFL8omdZjWyFkwjE-F",
@@ -3601,7 +4021,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 26/The gift of brokenness: why being shattered brings you close to Hashem.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1s0tZ8RZBIVuRBKuqIf1J0kFZQLBamc1u",
@@ -3635,7 +4059,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/MIC-2010-05-05_08h46m17s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1-RaISKaIDGvHGXRNjiuG-ogJL74aeIry",
@@ -3669,7 +4097,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/MIC-2010-05-06_08h54m12s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Q5j-g6CO7g7zG8d6F1HRCO7Pp_8s6rWY",
@@ -3703,7 +4135,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/MIC-2010-05-07_08h50m29s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1DQDZx06nDCIxG2ePiJLYMa830PLhTi7_",
@@ -3737,7 +4173,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/MIC-2010-05-09_08h59m10s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1IqRkLbIDECzup19CmTjY_nOypccEG9YK",
@@ -3771,7 +4211,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/MIC-2010-05-10_08h49m50s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1I8LeygvMAK_3v-_QJwjHwSC0OoV2Q0IO",
@@ -3805,7 +4249,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/MIC-2010-05-11_08h50m57s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1m_ihsPKbNlQ1NdwXlGiUPXEbBjgl88hz",
@@ -3839,7 +4287,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/MIC-2010-05-12_09h09m28s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1D62rQszhUExqP0Rg2YI20UJrsmAIHl38",
@@ -3873,7 +4325,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/MIC-2010-05-14_08h52m53s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "188_ADDhMduNOfumKKNIRaZF_H1YjlHyr",
@@ -3907,7 +4363,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 27/Shiur 1.mp3",
   "inferred_fields": "language",
   "flags": "no_extension",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1JLeyxSvCNXMc-ZHcDeqtsgyHEm26mS2a",
@@ -3941,7 +4401,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 28/MIC-2010-05-13_08h50m26s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1CB2xqPts5oYlCmddhrx3mqQ5n5aFl_LP",
@@ -3975,7 +4439,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 28/MIC-2010-05-14_08h50m17s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1SCi01z1Z7eu0bvHskkC9l4EaW7kibip_",
@@ -4009,7 +4477,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-05-26_08h51m42s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ahVTFalFIDQMqsL2UPbV5JIWGoq1G2AP",
@@ -4043,7 +4515,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-05-27_09h05m38s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1OoTZLEMiw5KCqwhGyGbFsNJm1yGXAd4_",
@@ -4077,7 +4553,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-05-28_09h15m22s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1L9HuGObZSqdokHccKDMEjXoI8n97vjL8",
@@ -4111,7 +4591,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-05-30_00h23m12s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Gfuepxi95RjduHZVyQFfUrzwod9c75He",
@@ -4145,7 +4629,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-05-30_09h45m11s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1IrZOqy_Lut3MbOQ6eXYiQvcX1dbsM161",
@@ -4179,7 +4667,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-05-31_09h42m05s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1UMYTyK7II6RjYimMoc64j5wXXA3EzD1E",
@@ -4213,7 +4705,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-06-01_08h56m19s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ER0iYqfr7C3rGa-i3KhxQeLUVDdin_yh",
@@ -4247,7 +4743,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-06-02_08h50m04s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1nIA3wTLjnh78LGc49rfmDYRVCB6nnXDD",
@@ -4281,7 +4781,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/MIC-2010-06-03_09h03m32s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1phBpgQP0eKJNcsVosjdJkG2nSFetBzNa",
@@ -4315,7 +4819,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 29/When your heart is blocked. Text based class.mp3",
   "inferred_fields": "language",
   "flags": "no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mpeg"
+  "notes": "no file extension; served as audio/mpeg",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1WPtTntjaqMPYGsXoDrFak4wHu69hYMCw",
@@ -4349,7 +4857,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 30/MIC-2011-06-03_08h16m00s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1n7SrUCpsHYfu9mzKYGi1SKgu4w8G5IEB",
@@ -4383,7 +4895,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 30/MIC-2011-06-07_08h49m59s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1DUfQcPMqKaf4aDxf9u29zHJ67w1-hqo3",
@@ -4417,7 +4933,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 30/MIC-2011-06-12_09h49m00s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1w4OXqSqSxHwewU0RQd_Uin8BycFb3_8S",
@@ -4451,7 +4971,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 30/MIC-2011-06-13_08h52m36s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1uVp55PEc_F0Fka_nHqoiguSMA6CWAc-a",
@@ -4485,7 +5009,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 30/MIC-2011-06-14_08h48m52s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1STFJBY5MfZws9ofrsHYnrCteFCmPGT1P",
@@ -4519,7 +5047,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 30/MIC-2011-06-16_08h49m06s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1LNRRUGP3euXEpOYlHP77wtVyrD8tBM12",
@@ -4553,7 +5085,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 30/MIC-2011-06-21_09h43m27s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1J6Tyd3lnKcMcl_kgrh3ztHDdxE1EP40g",
@@ -4587,7 +5123,11 @@
   "r2_audio_key": "baras/audio/Tanya/Likutei Amarim/Perek 30/MIC-2011-06-22_08h49m03s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1HXXX_lco9eXPdzgFn9yyyjtJr99-Tvs-",
@@ -4621,7 +5161,11 @@
   "r2_audio_key": "baras/audio/Tanya/Shaar HAyichid Veha'emuna/MIC-2009-10-25_20h43m45s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1lARAz21T0Rj_ae4jkg_jeUj9RLZn64pu",
@@ -4655,7 +5199,11 @@
   "r2_audio_key": "baras/audio/Tanya/Shaar HAyichid Veha'emuna/MIC-2009-11-01_21h45m48s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1rTZrYqkBOrWpOZuLGxKsOx7lsetyDvGs",
@@ -4689,7 +5237,11 @@
   "r2_audio_key": "baras/audio/Tanya/Shaar HAyichid Veha'emuna/MIC-2009-11-08_20h45m32s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1pcqi4EV9gjREU13xhVhVVwq-doySRLCP",
@@ -4723,7 +5275,11 @@
   "r2_audio_key": "baras/audio/Tanya/Shaar HAyichid Veha'emuna/MIC-2009-11-15_20h40m56s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1bxUcVgtA-SR4xkmQkBxsj6uHo3Gnxelj",
@@ -4757,7 +5313,11 @@
   "r2_audio_key": "baras/audio/Tanya/Shaar HAyichid Veha'emuna/MIC-2009-11-22_20h46m39s.mp3",
   "inferred_fields": "language",
   "flags": "no_part_number",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1U0nBzzo-wCvQYctElRA82BxyHVkLBVvD",
@@ -4791,7 +5351,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/05 VTZ Hakdama - Copy.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "same_size_duplicate",
-  "notes": "filename ends '- Copy' (a Windows copy); same size as Ve'ateh Tetzaveh/05 VTZ Hakdama.m4a [1M6BGnXM]"
+  "notes": "filename ends '- Copy' (a Windows copy); same size as Ve'ateh Tetzaveh/05 VTZ Hakdama.m4a [1M6BGnXM]",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1M6BGnXM0zOOwmWL-3tYyaYyJfTR1r4RE",
@@ -4825,7 +5389,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/05 VTZ Hakdama.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "same_size_duplicate",
-  "notes": "same size as Ve'ateh Tetzaveh/05 VTZ Hakdama - Copy.m4a [1U0nBzzo]"
+  "notes": "same size as Ve'ateh Tetzaveh/05 VTZ Hakdama - Copy.m4a [1U0nBzzo]",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1cJ_k2urpW3EgUob5HhvpTiIl9DWrWPfk",
@@ -4859,7 +5427,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/06 VTZ 1-2 without brackets - Copy.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "same_size_duplicate",
-  "notes": "filename ends '- Copy' (a Windows copy); same size as Ve'ateh Tetzaveh/06 VTZ 1-2 without brackets.m4a [1e5eIG4-]"
+  "notes": "filename ends '- Copy' (a Windows copy); same size as Ve'ateh Tetzaveh/06 VTZ 1-2 without brackets.m4a [1e5eIG4-]",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1e5eIG4-BZ6k1s-ElObp3ZBDMCv_xluFV",
@@ -4893,7 +5465,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/06 VTZ 1-2 without brackets.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "same_size_duplicate",
-  "notes": "same size as Ve'ateh Tetzaveh/06 VTZ 1-2 without brackets - Copy.m4a [1cJ_k2ur]"
+  "notes": "same size as Ve'ateh Tetzaveh/06 VTZ 1-2 without brackets - Copy.m4a [1cJ_k2ur]",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "12BTKFBBIsQkS34qzUncNDKnwuGkegLfv",
@@ -4927,7 +5503,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/07 VTZ 2b Rebbe Chossid.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1qTOXYwHNpphL4LZ7RGqFxZZx-3hQHb0k",
@@ -4961,7 +5541,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/08 VTZ 2b answering questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1eNNZ2E1w_Ay21Xx_i1mn7KoJ63_SdWtW",
@@ -4995,7 +5579,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/08b VTZ 2b.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1FjRBqfgTMmVpzxSDev871iGZS6QqeVOB",
@@ -5029,7 +5617,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/09 VTZ 3.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "19ay22zggCavZwddyI7RpyBW3j0LCC-Cf",
@@ -5063,7 +5655,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/10 VTZ 4a.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1hF6fR3ktA-a5kPtC9LvGjksIsd6ENvdM",
@@ -5097,7 +5693,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/11 VTZ 4b.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1I0Gf2yYsoYBkruGX6L4NjDAKQZ-oAPeX",
@@ -5131,7 +5731,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/11b VTZ 4b.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1tROGFq7DRq7wUYLsRZRuDSL_hxd4zLZz",
@@ -5165,7 +5769,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/21 VTZ notes for 5.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1XYC-qAhh3mrjoBgFmG7NpSSGyXuZJ_Cn",
@@ -5199,7 +5807,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/22 VTZ 5.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1s-IopmvedfYMnkntGAqC0X4JnmCdGKCS",
@@ -5233,7 +5845,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/23 VTZ 6a.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1BnuQYTIYveYdQu4Wx68ytP2M01Hb0lHN",
@@ -5267,7 +5883,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/25 VTZ 6b.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "17d-4J0YL0ZoniA7xx4G-YCUbmePJuJsr",
@@ -5301,7 +5921,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/26 VTZ 6b notes.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "12IJtBKMdyUYqRK_EvtB8NtAd5nHO2GUk",
@@ -5335,7 +5959,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/27 VTZ 6b answering questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1BcYF0QHMZUPro3erBu-kmOJ5F5Fc_nZ_",
@@ -5369,7 +5997,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/28 VTZ 6b notes.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1AP4eIa0F1Pq2LDenkL06WKOv9WmUk_oP",
@@ -5403,7 +6035,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/29 VTZ 6b notes.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1giCluRtgFtXAZM1Rdib-RX5CtJFVhYhw",
@@ -5437,7 +6073,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/30 VTZ 6b answering questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1XPtqqRvfnuG3O6vDpOxYh1_nzKnjZosz",
@@ -5471,7 +6111,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/31 VTZ 6b answering questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1zi1dcNq1IerOiDe189rZzOXVLYaDYbau",
@@ -5505,7 +6149,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/32 VTZ answering questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1VzNwcIEoIY4CUwte1u8IfQJd1WKsY1fh",
@@ -5539,7 +6187,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/34 VTZ 6b-7.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Ybenk0A5wYThX1f_or217FyM3aK1NIm0",
@@ -5573,7 +6225,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/35 VTZ answering questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "same_size_duplicate",
-  "notes": "same size as אמונה ומס'נ/can we actually bring Moshiach? [1nJp4M7d]"
+  "notes": "same size as אמונה ומס'נ/can we actually bring Moshiach? [1nJp4M7d]",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1lKmHaqn4aGTAPS2swcZW56dMjzUzX6aw",
@@ -5607,7 +6263,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/36 VTZ answering questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "generic_content_type",
-  "notes": "named .amr but served as application/octet-stream with Drive icon application/octet-stream; real codec to be sniffed"
+  "notes": "named .amr but served as application/octet-stream with Drive icon application/octet-stream; real codec to be sniffed",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1nY2533YziFMYYqLdv_JNJmsXlxuUmnB5",
@@ -5641,7 +6301,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/37 VTZ 8.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "17kUWxWUOlD8pXHnixsuKdszMm_ZqMVRD",
@@ -5675,7 +6339,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/38 VTZ notes.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1LGkpCmb5Hn1F-NMoKICt8gFpVyQmNMXD",
@@ -5709,7 +6377,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/39 VTZ notes.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1E4NePJDKvip1O5eiB_xbOcjiYHIvHfGY",
@@ -5743,7 +6415,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/039)_ch._18_(9)_EMUNA_1st_symptom_of_AHAVA_MISUTERES.mp3",
   "inferred_fields": "language;subject;book;perek",
   "flags": "possibly_misfiled",
-  "notes": "named as Tanya ch. 18 (running no. 39), not a VTZ class"
+  "notes": "named as Tanya ch. 18 (running no. 39), not a VTZ class",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1P-0IZHl7dTY9va6df72TIgCcr9zEhFEl",
@@ -5777,7 +6453,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/040)_ch._18_(10)._Emuna_cont._2_levels_CHAYA_and_YECHIDA.mp3",
   "inferred_fields": "language;subject;book;perek",
   "flags": "possibly_misfiled",
-  "notes": "named as Tanya ch. 18 (running no. 40), not a VTZ class"
+  "notes": "named as Tanya ch. 18 (running no. 40), not a VTZ class",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1_k_PjbCqjuDrR8LlzX1EAvDBhHG1kZtC",
@@ -5811,7 +6491,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/041)_ch._18_(11)._2_levels_of_Mesiras_Nefesh._chaya,_yechida.mp3",
   "inferred_fields": "language;subject;book;perek",
   "flags": "possibly_misfiled",
-  "notes": "named as Tanya ch. 18 (running no. 41), not a VTZ class"
+  "notes": "named as Tanya ch. 18 (running no. 41), not a VTZ class",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1Z6nYvRpJPzvQrLqffK1-YH44L0SBwT8C",
@@ -5845,7 +6529,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/042)_ch._18_(12)._cont._Chaya_vs._Yechida._.mp3",
   "inferred_fields": "language;subject;book;perek",
   "flags": "possibly_misfiled",
-  "notes": "named as Tanya ch. 18 (running no. 42), not a VTZ class"
+  "notes": "named as Tanya ch. 18 (running no. 42), not a VTZ class",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1dkTLQlzOcHHVNhU4dzsA6oes0kK8dVvt",
@@ -5879,7 +6567,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/44 VTZ questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1blqrvcwGme4-aaDUugZNO2zzH53Y-ia1",
@@ -5913,7 +6605,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/47 VTZ 9a.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1acweU7vly_30C2GLOaf9i6y_EcTd_Ap4",
@@ -5947,7 +6643,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/47b VTZ.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1SRRyFNY_iYE07Ai_l_-Szt86xxPZa9VS",
@@ -5981,7 +6681,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/49 VTZ 9b.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1wczrtybgtL6YyiiPxN3UpFvwi--otIvl",
@@ -6015,7 +6719,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/50 VTZ 9c.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1z36pQ8gdiXUaeEVerxNXih-RNfkmYdDz",
@@ -6049,7 +6757,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/51 VTZ 10a.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1C6964Sy5AxsmRWyCWN2CaTzT-LopLTNR",
@@ -6083,7 +6795,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/52 VTZ 10b.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1gKhf9Q3LmU8-73Z2XqWNtRD1TYexLL7G",
@@ -6117,7 +6833,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/53 VTZ 9-10 notes.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "12YuBQK4Z72I6Y3AsWDMcptMuwZNKnGvn",
@@ -6151,7 +6871,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/54 VTZ 10b notes.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1NBo1K8NDKfi73FZPEzYcq80RmnVgJaff",
@@ -6185,7 +6909,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/55 VTZ 10b notes.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1GIUIbfmgkN3cCFuxVrRi1543Syu9ij7_",
@@ -6219,7 +6947,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/56 VTZ 11a.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1cILJoUm0wcspJhwSnev6PxkXf2F7Z-Sy",
@@ -6253,7 +6985,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/57 VTZ 11-12b.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1E4r6M4tk15jvc5LuTPfPH6oe57sLqQLL",
@@ -6287,7 +7023,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/58 VTZ 11-12c.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1UUrWHDQCw8Abfzvq4EmiPJnR7ZxrRSrB",
@@ -6321,7 +7061,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/59 VTZ 11-12d.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1c6wJhWvMLSMDeIb7cwqwgTZbIckeR8ye",
@@ -6355,7 +7099,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/60 VTZ 11 brackets.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1OTCysTBEDTHGQwzPZ3Gl_1DKQonIIzNi",
@@ -6389,7 +7137,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/61 VTZ questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1BK3SMduDSa-Gc4HfEGuT-y9PMiqNiLxp",
@@ -6423,7 +7175,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/62 VTZ questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "19b5LdsIBoJpov6AxMa2e_aKW1H9nthjn",
@@ -6457,7 +7213,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/63 VTZ questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "12opOV1Hgst9LAjQ57h3EG-Pdpwzgtybl",
@@ -6491,7 +7251,11 @@
   "r2_audio_key": "baras/audio/Ve'ateh Tetzaveh/64 VTZ questions.mp3",
   "inferred_fields": "language;subject;book",
   "flags": "",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1nJp4M7d5f2OeXQieCxD0TmI9hE8P0UsH",
@@ -6525,7 +7289,11 @@
   "r2_audio_key": "baras/audio/אמונה ומס'נ/can we actually bring Moshiach?.mp3",
   "inferred_fields": "subject;language",
   "flags": "same_size_duplicate;no_extension;no_part_number",
-  "notes": "no file extension; served as audio/mp4; same size as Ve'ateh Tetzaveh/35 VTZ answering questions.m4a [1Ybenk0A]"
+  "notes": "no file extension; served as audio/mp4; same size as Ve'ateh Tetzaveh/35 VTZ answering questions.m4a [1Ybenk0A]",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ihfGyRU3yniYYsO1CXsvbiUAMRidCIYh",
@@ -6559,7 +7327,11 @@
   "r2_audio_key": "baras/audio/אמונה ומס'נ/Voice 065.mp3",
   "inferred_fields": "subject",
   "flags": "no_part_number;no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1nVNGYTP5NkEds5efXK-pG2BznM22bIIc",
@@ -6593,7 +7365,11 @@
   "r2_audio_key": "baras/audio/אמונה ומס'נ/אידישע אמונה ומס'נ א.mp3",
   "inferred_fields": "subject",
   "flags": "no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1qCfKrkiGHbAnahVP_xGW9DwNLArjXvRq",
@@ -6627,7 +7403,11 @@
   "r2_audio_key": "baras/audio/אמונה ומס'נ/אידישע אמונה ומס'נ ב.mp3",
   "inferred_fields": "subject",
   "flags": "no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1CACXXJC2WO3s7GwyDoQLzlCcMSetbFnJ",
@@ -6661,7 +7441,11 @@
   "r2_audio_key": "baras/audio/אמונה ומס'נ/אידישע אמונה ומס'נ ג.mp3",
   "inferred_fields": "subject",
   "flags": "no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1VhkwUmbBXBtlXxbdsME4rXgR5Qe9bft0",
@@ -6695,7 +7479,11 @@
   "r2_audio_key": "baras/audio/אמונה ומס'נ/אידישע אמונה ומס'נ ד.mp3",
   "inferred_fields": "subject",
   "flags": "no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1VNNmS13gDXxNaSmuIp0NNr28nxAwUAJk",
@@ -6729,7 +7517,11 @@
   "r2_audio_key": "baras/audio/אמונה ומס'נ/אידישע אמונה ומס'נ ה.mp3",
   "inferred_fields": "subject",
   "flags": "no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "drive_id": "1ebi27FkpoX7rWrGTNQmieqsIp7kjZEs9",
@@ -6763,6 +7555,10 @@
   "r2_audio_key": "baras/audio/אמונה ומס'נ/אידישע אמונה ומס'נ ו.mp3",
   "inferred_fields": "subject",
   "flags": "no_language",
-  "notes": ""
+  "notes": "",
+  "excluded": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  }
 ]

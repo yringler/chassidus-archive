@@ -93,3 +93,16 @@ The columns are the same as in `gurari/data/catalog/`, with the same names and m
 ## audio/...
 
 <!-- Placeholder: the audio/... sections are added by the audio pipeline (codec sniffing, normalization to MP3, R2 sync status). -->
+
+## overrides.json — human decisions, re-applied on every catalog build
+The catalog is regenerated from a fresh Drive crawl on every sync, so decisions are kept here and not in the generated tables. See the docstring of `scripts/overrides.py` for the full format.
+- `folders.<folder_path>` and `files.<drive_id>` take `set` (field → value; a file entry beats a folder entry), `exclude` (true = keep the row, but don't upload it, and remove it from R2), `ack_flags` (flags a person has reviewed) and `note`.
+- Identity, Drive and R2-key fields can't be overridden; the build fails if you try. An entry whose file or folder no longer exists in Drive prints a warning.
+
+Columns that overrides add to `files` (`series` gets the last three):
+| Column | Meaning |
+|---|---|
+| `excluded` | `yes` if a person excluded the file; the sync skips it and deletes any uploaded copy |
+| `acked_flags` | Flags a person has reviewed. They stay in `flags` but leave the TODO.md queue |
+| `overridden_fields` | Which derived fields came from overrides.json rather than the builder |
+| `override_note` | The reason recorded with the decision |

@@ -20,6 +20,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
+import overrides
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_TREE = ROOT / "raw" / "drive_tree.json"
 RAW_SIZES = ROOT / "raw" / "drive_sizes.json"
@@ -49,13 +51,13 @@ CSV_FILES_COLS = [
     "collection", "language", "language_label", "audience", "track", "venue",
     "subject", "book", "series", "part_number", "part_ref", "recorded_date", "title",
     "r2_audio_key", "inferred_fields", "flags", "notes",
-]
+] + overrides.EXTRA_FILE_COLS
 CSV_SERIES_COLS = [
     "folder_path", "folder_drive_id", "folder_drive_url", "collection", "language", "language_label", "audience",
     "track", "venue", "subject", "book", "series", "file_count", "audio_count", "total_bytes",
     "numbered_count", "part_min", "part_max", "missing_parts", "duplicate_parts",
     "first_modified", "last_modified", "flags",
-]
+] + overrides.EXTRA_SERIES_COLS
 CSV_FOLDER_COLS = [
     "drive_id", "path", "name", "depth", "drive_modified_raw", "drive_modified", "child_count",
     "subfolder_count", "file_count", "file_count_recursive", "bytes_recursive",
@@ -451,6 +453,10 @@ def main() -> None:
         if f.get("child_count") is not None and f["child_count"] != len(kids):
             print(f"warning: {path or '(root)'} reports {f['child_count']} children, crawl has {len(kids)}")
     folder_rows.sort(key=lambda r: (natural_key(r["path"]), r["path"]))
+
+    # ---- human decisions (data/overrides.json), re-applied on every build
+    for w in overrides.apply(rows, series_rows, ROOT / "data" / "overrides.json"):
+        print("warning:", w)
 
     # ---- write
     OUT.mkdir(parents=True, exist_ok=True)

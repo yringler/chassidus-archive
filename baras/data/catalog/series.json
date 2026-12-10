@@ -23,7 +23,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-20",
   "last_modified": "2020-02-20",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Farbrengens secretly recorded by bochurim",
@@ -49,7 +52,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 18",
@@ -75,7 +81,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-04-20",
   "last_modified": "2020-04-27",
-  "flags": "no_extension"
+  "flags": "no_extension",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 19",
@@ -101,7 +110,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-04-30",
   "last_modified": "2020-05-16",
-  "flags": "no_extension"
+  "flags": "no_extension",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 20",
@@ -127,7 +139,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-05-24",
-  "flags": "no_extension"
+  "flags": "no_extension",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 21",
@@ -153,7 +168,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 22",
@@ -179,7 +197,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-07-12",
-  "flags": "no_extension"
+  "flags": "no_extension",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 23",
@@ -205,7 +226,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 24",
@@ -231,7 +255,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 25",
@@ -257,7 +284,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 26",
@@ -283,7 +313,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-04-19",
-  "flags": "no_extension"
+  "flags": "no_extension",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 27",
@@ -309,7 +342,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-04-19",
-  "flags": "no_extension;mixed_numbering"
+  "flags": "no_extension;mixed_numbering",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 28",
@@ -335,7 +371,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 29",
@@ -361,7 +400,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2021-06-01",
-  "flags": "no_extension"
+  "flags": "no_extension",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Likutei Amarim/Perek 30",
@@ -387,7 +429,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Tanya/Shaar HAyichid Veha'emuna",
@@ -413,7 +458,10 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": ""
+  "flags": "",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "Ve'ateh Tetzaveh",
@@ -439,7 +487,10 @@
   "duplicate_parts": "5,6",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": "part_gaps;duplicate_parts;same_size_duplicate;generic_content_type;possibly_misfiled"
+  "flags": "part_gaps;duplicate_parts;same_size_duplicate;generic_content_type;possibly_misfiled",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  },
  {
   "folder_path": "אמונה ומס'נ",
@@ -465,6 +516,9 @@
   "duplicate_parts": "",
   "first_modified": "2020-02-08",
   "last_modified": "2020-02-08",
-  "flags": "same_size_duplicate;no_extension;mixed_numbering"
+  "flags": "same_size_duplicate;no_extension;mixed_numbering",
+  "acked_flags": "",
+  "overridden_fields": "",
+  "override_note": ""
  }
 ]
