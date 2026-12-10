@@ -16,6 +16,8 @@ interface Day {
   t: Reading;
   r: Reading;
   y: 0 | 1;
+  /** Named days, [en, he] pairs. */
+  n?: [string, string][];
 }
 
 const doc = document;
@@ -47,6 +49,14 @@ if (strip) {
       if (d.p) set('parsha', d.p[0], d.p[1], d.p[2]);
       if (d.t) set('tanya', d.t[0], d.t[1], d.t[2]);
       if (d.r) set('rambam', d.r[0], d.r[1], d.r[2]);
+      const nd = strip.querySelector<HTMLElement>('.nd');
+      if (nd && d.n?.length) {
+        // One <bdi> per name (built with textContent): each keeps its own direction.
+        nd.querySelectorAll(':scope > span').forEach((s, i) => {
+          for (const x of d.n!) s.appendChild(doc.createElement('bdi')).textContent = x[i] ?? x[0];
+        });
+        nd.hidden = false;
+      }
       strip.classList.add('is-today');
       if (d.y) {
         const before = doc.querySelector<HTMLElement>('[data-rotate="before_yom_tov"]');

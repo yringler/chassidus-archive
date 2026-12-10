@@ -39,6 +39,7 @@ export async function init(root: ParentNode): Promise<void> {
     const text = label ?? (e && (he ? e[1] || e[2] : e[2] || e[1])) ?? sid;
     const a = document.createElement(e ? 'a' : 'span');
     if (e) a.setAttribute('href', e[0]);
+    a.dir = 'auto'; // isolated: a Hebrew label keeps its order in the English interface
     a.textContent = text;
     return a;
   };
@@ -48,14 +49,23 @@ export async function init(root: ParentNode): Promise<void> {
     return p;
   };
   const list = (sids: Sid[]) => sids.flatMap((s, i) => (i ? [' – ', link(s)] : [link(s)]));
-  const out = [row(t('Today', 'היום'), link(day.cal, he ? day.hd.he : day.hd.en), ...day.named.flatMap((s) => [' · ', link(s)]))];
+  // Every named day (the luach's `events`: Rosh Chodesh and Chanukah on 30 Kislev), linked when the archive has its page;
+  // builds without `events` give the named-day sids.
+  const ev = day.events
+    ? day.events
+        .filter((e) => e.only !== 'israel' && !/modern|Banot/.test(e.cat + e.desc))
+        .map((e) => link(e.sid ?? '', e.day ? t('Chanukah, day ', 'חנוכה, יום ') + e.day : he ? e.he : e.desc))
+    : day.named.map((s) => link(s));
+  const out = [row(t('Today', 'היום'), link(day.cal, he ? day.hd.he : day.hd.en), ...ev.flatMap((x) => [' · ', x]))];
   if (day.parsha.length) out.push(row(t('This week', 'השבוע'), ...list(day.parsha)));
   if (day.parsha_il.join() !== day.parsha.join() && day.parsha_il.length)
     out.push(row(t('In Israel', 'בארץ ישראל'), ...list(day.parsha_il)));
   const L = day.learning;
+  // The Rambam by its Hebrew halachos name in both languages ("הלכות שחיטה פרק יג", not hebcal's "Ritual Slaughter 13").
   for (const [k, en, h] of [['tanya', 'Tanya Yomi', 'תניא יומי'], ['rambam1', 'Rambam', 'רמב״ם']] as const) {
     const r = L[k];
-    if (r) out.push(row(t(en, h), r.sids[0] ? link(r.sids[0], he ? r.label.he : r.label.en) : he ? r.label.he : r.label.en));
+    const l = r && (k === 'rambam1' && r.halachos?.length ? r.halachos.map((x) => x.label_he).join(', ') : he || k === 'rambam1' ? r.label.he : r.label.en);
+    if (r) out.push(row(t(en, h), r.sids[0] ? link(r.sids[0], l!) : l!));
   }
   const body = box.querySelector('[data-today-body]') ?? box;
   body.replaceChildren(...out);

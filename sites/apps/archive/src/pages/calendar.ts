@@ -13,7 +13,7 @@
 import type { CalRole, Ordinal, Subject, SubjectIndex } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
-import { deepest, grid, type Grouping, liveChildren, type Paged, renderSubject, section, siblingNav, subjectRoutes, subjectsWithPages } from './a2/list';
+import { deepest, grid, type Grouping, liveChildren, tot, type Paged, renderSubject, section, siblingNav, subjectRoutes, subjectsWithPages } from './a2/list';
 
 type Data = Paged<SubjectIndex> | null;
 
@@ -47,7 +47,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
     `<p class="intro">${ctx.ui('Shiurim for, or said on, each day of the Jewish year. The number beside a day is its recordings.', 'שיעורים לכל יום בשנה, או שנאמרו בו. המספר שליד היום הוא מספר ההקלטות.')} <a href="/parsha">${ctx.ui('By parsha', 'לפי פרשה')}</a></p>` +
     `<div class="cols">` +
     months(model)
-      .map((m) => `<section><h2>${ctx.link(m)} <span class="count">${ctx.count(m.canonical)}</span></h2>${dayGrid(ctx, model, m)}</section>`)
+      .map((m) => `<section><h2>${ctx.link(m)} <span class="count">${ctx.count(tot(m))}</span></h2>${dayGrid(ctx, model, m)}</section>`)
       .join('') +
     `</div>` +
     section(ctx.ui('Named days and seasons', 'ימים ותקופות'), grid(ctx, named(model)));

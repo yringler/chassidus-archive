@@ -143,8 +143,32 @@
     color: var(--wa-color-text-quiet);
     margin-block: 0 var(--wa-space-m);
   }
-  .lede > * + *::before {
+  /* Items of a lede are <span>s (a <t-e>/<t-h> pair is one item, not two); on a phone they stack, so no dot is left at a line end. */
+  .lede > span + span::before {
     content: ' · ';
+  }
+  @media (max-width: 40rem) {
+    .lede > span {
+      display: block;
+    }
+    .lede > span + span::before {
+      content: none;
+    }
+  }
+
+  /* A2's grouped lists and grids (were inline styles) */
+  .group-h {
+    font-size: 1.1em;
+  }
+  .chips.grid.numbered {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: 0.3rem;
+  }
+  .grid-h {
+    margin-block: var(--wa-space-m) var(--wa-space-xs);
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
   }
 
   /* Facets */

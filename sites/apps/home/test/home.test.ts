@@ -43,7 +43,7 @@ describe('landing page on the fixture', () => {
     const { html } = await build('sites.json');
     const c = (JSON.parse(readFileSync(join(DATA, 'manifest.json'), 'utf8')) as Manifest).counts;
     const stats = [...html.matchAll(/<dd>([\d,]+)<\/dd>/g)].map((m) => Number(m[1]!.replace(/,/g, '')));
-    expect(stats).toEqual([c.recordings, Math.round(c.hours), c.speakers, Object.values(c.by_src).filter((x) => x > 0).length]);
+    expect(stats).toEqual([c.headline?.recordings ?? c.recordings, Math.round(c.headline?.hours ?? c.hours), c.speakers, Object.values(c.by_src).filter((x) => x > 0).length]);
   });
 
   it('stays under 60 KB gzip with its CSS and scripts inlined, and needs no other request to render', async () => {
@@ -87,6 +87,22 @@ describe('today months', () => {
     const doubles = months.flatMap((m) => m.days).filter((d) => d?.p && d.p[0].includes('–'));
     expect(doubles.length).toBeGreaterThan(0);
   });
+
+  it('names every holiday of the day from hebcal (Chanukah on 30 Kislev) and the Rambam in Hebrew', () => {
+    const luach = JSON.parse(readFileSync(join(DATA, 'calendar/luach.json'), 'utf8'));
+    const subjects = JSON.parse(readFileSync(join(DATA, 'subjects.json'), 'utf8')) as { sid: string; path: string }[];
+    const months = todayMonths(luach, new Map(subjects.map((s) => [s.sid, s as never])), { calendar: '/calendar', parsha: '/parsha', tanya: null, rambam: '/rambam' });
+    const day = (d: string) => months.find((m) => m.m === d.slice(0, 7))!.days[Number(d.slice(8)) - 1]!;
+    const named = day('2026-12-10').n!.map((x) => x[0]);
+    expect(named).toContain('Rosh Chodesh Tevet');
+    expect(named).toContain('Chanukah, day 6');
+    expect(day('2026-12-10').n!.map((x) => x[1])).toContain('חנוכה, יום ו׳');
+    expect(day('2026-12-20').n!.map((x) => x[0])).toEqual(["Asara B'Tevet"]);
+    expect(day('2026-12-24').n).toBeUndefined();
+    const r = day('2026-12-10').r!;
+    expect(r[0]).toBe(r[1]);
+    expect(r[0]).toMatch(/^הלכות /);
+  });
 });
 
 describe('registry checks', () => {
@@ -107,5 +123,18 @@ describe('registry checks', () => {
     const e = reg().sites[0]!;
     e.card.vars['--x'] = 'url(https://evil)';
     expect(cardAttrs(e).style).not.toContain('evil');
+  });
+});
+
+describe('named days from the luach events', () => {
+  it('prefers the data layer events and reads Chanukah days as days', async () => {
+    const { namedDays, isYomTov } = await import('../src/holidays');
+    const ev = (desc: string, he: string, day: number | null = null, extra = {}) => ({ desc, he, cat: 'holiday/minor', chag: false, erev: false, day, only: null, sid: null, ...extra });
+    expect(namedDays('2026-12-10', [ev('Chag HaBanot', 'חג הבנות'), ev('Rosh Chodesh Tevet', 'ראש חודש טבת'), ev('Chanukah: 7 Candles', 'חנוכה: ז׳ נרות', 6)])).toEqual([
+      ['Rosh Chodesh Tevet', 'ראש חודש טבת'],
+      ['Chanukah, day 6', 'חנוכה, יום ו׳'],
+    ]);
+    expect(namedDays('2027-05-01', [ev('Yom HaAtzma’ut', 'יום העצמאות', null, { cat: 'holiday/modern' })])).toEqual([]);
+    expect(isYomTov('2026-12-05', 'cal:03-25', [ev('Chanukah: 2 Candles', 'חנוכה: ב׳ נרות', 1)])).toBe(true);
   });
 });

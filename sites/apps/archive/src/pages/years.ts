@@ -57,7 +57,7 @@ function yearPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): st
   const k = all.findIndex((y) => y.i === s.i);
   const y = Number(s.sid.slice(5));
   const pieces = model.pieces
-    .filter((p) => p.year === y)
+    .filter((p) => p.year === y && (p.kind === undefined || p.kind === 'maamar' || p.kind === 'sicha'))
     .map((p) => model.subjects[p.i]!)
     .filter((p) => p.recordings > 0)
     .sort((a, b) => b.canonical - a.canonical || a.i - b.i);

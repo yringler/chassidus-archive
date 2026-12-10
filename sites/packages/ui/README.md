@@ -35,7 +35,9 @@ A site copies the folder under its assets path (`/assets/ui/…`); the CSS refer
 
 Each stylesheet is, in order: Web Awesome's `layers.css`, the theme with its palette (the Awesome theme's `fonts.bunny.net` `@import` stripped by `stripRemoteFontImport`, which **throws if the line is not there**), `utilities.css` (explore only), `native.css`, the `@font-face` rules, the token file, `styles/shared.css`, `styles/<site>.css`. Hues the site does not use are removed from the palette and the variant classes. The build fails on any remaining remote `@import` or `url(http…)`.
 
-Sizes (measured 2026-12-10, gzip -9): archive CSS 73 KB, **11.5 KB gzip**; home 69 KB, **10.9 KB gzip**; explore (with utilities) 107 KB, **16.5 KB gzip**. `player.js` (core + element) 10.1 KB, **4,082 bytes gzip** against the 4,096-byte budget, which `test/unit/build.test.ts` enforces; there are only a few bytes to spare, so new player features belong in the core's callers or need something removed. Fonts: Frank Ruhl Libre Hebrew 18.7 KB + Latin 44.3 KB, Rubik Hebrew 9.3 KB + Latin 35.3 KB; a file loads only when a glyph in its `unicode-range` is used. The language snippet is about 450 bytes (concept-static.md estimated 300).
+On a phone (`max-width: 30rem`) the player is one row (play, title and seek, time, a chevron); the chevron is a CSS-only checkbox (`.tlt-p-x`, no script) that shows the skip, previous/next and speed controls on a second row. Explore's player bar uses the same checkbox.
+
+Sizes (measured 2026-12-10, gzip -9): archive CSS 73 KB, **11.5 KB gzip**; home 69 KB, **10.9 KB gzip**; explore (with utilities) 107 KB, **16.5 KB gzip**. `player.js` (core + element) 10.1 KB, **4,092 bytes gzip** against the 4,096-byte budget, which `test/unit/build.test.ts` enforces; there are only four bytes to spare, so new player features belong in the core's callers or need something removed. Fonts: Frank Ruhl Libre Hebrew 18.7 KB + Latin 44.3 KB, Rubik Hebrew 9.3 KB + Latin 35.3 KB; a file loads only when a glyph in its `unicode-range` is used. The language snippet is about 450 bytes (concept-static.md estimated 300).
 
 ## The three identities
 

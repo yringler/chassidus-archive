@@ -2,15 +2,16 @@
  * Browse (X3): the pure part. URL tokens of facet values, the view's own query keys, labels
  * of the non-subject groups, and the filter the engine gets (URL filter plus the local keys).
  *
- * Query keys beyond lib/browse.ts (which drops keys it does not know, so these stay local):
+ * Query keys Browse reads through lib/browse.ts `readExtras` (shared, so links into Browse can set them):
  * - `years=5700-5750` a range of years of the text (an OR of every `year` subject inside it);
  * - `copy=1` only rows that also exist on the other site (group `copy`);
  * - `group=speaker|work|series` group the result list.
  */
 import { FACETS, type Facet, type Subject } from '@tlt/data/types';
 import type { FacetGroup, FacetValue, Filter } from '@tlt/data-client';
+import { readExtras, type BrowseGrouping } from '../../lib/browse';
 
-export type Grouping = 'speaker' | 'work' | 'series';
+export type Grouping = BrowseGrouping;
 export interface Local {
   years: [number, number] | null;
   copy: boolean;
@@ -29,13 +30,7 @@ export function tokenOf(g: FacetGroup, v: FacetValue, subjects: readonly Subject
 }
 
 export function readLocal(q: URLSearchParams): Local {
-  const m = /^(\d{4})-(\d{4})$/.exec(q.get('years') ?? '');
-  const g = q.get('group');
-  return {
-    years: m ? [Math.min(+m[1]!, +m[2]!), Math.max(+m[1]!, +m[2]!)] : null,
-    copy: q.get('copy') === '1',
-    group: g === 'speaker' || g === 'work' || g === 'series' ? g : null,
-  };
+  return readExtras(q);
 }
 
 /** Groups open when the user has not opened or closed them (and any group with a selection). */
@@ -83,14 +78,5 @@ export const DURS: [string, string][] = [
   ['Over an hour', 'מעל שעה'],
 ];
 
-// lib/format.ts's formatCount builds an Intl.NumberFormat per call (about 4 ms for the few
-// hundred counts of one rail update); these are cached.
-const NF = new Map<string, Intl.NumberFormat>();
-const nf = (lang: 'en' | 'he', digits: number) => {
-  const k = lang + digits;
-  let f = NF.get(k);
-  if (!f) NF.set(k, (f = new Intl.NumberFormat(lang === 'he' ? 'he-IL' : 'en-US', { maximumFractionDigits: digits })));
-  return f;
-};
-export const num = (n: number, lang: 'en' | 'he' = 'en'): string => nf(lang, 0).format(n);
-export const hrs = (h: number, lang: 'en' | 'he' = 'en'): string => nf(lang, 1).format(h);
+// The cached formatters of lib/format.ts, under Browse's short names.
+export { formatCount as num, formatHours as hrs } from '../../lib/format';

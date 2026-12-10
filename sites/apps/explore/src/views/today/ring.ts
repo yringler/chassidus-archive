@@ -63,9 +63,17 @@ export function isShabbos(d: string): boolean {
   return new Date(`${d}T00:00:00Z`).getUTCDay() === 6;
 }
 
-export function dayTotal(counts: CalendarCounts | null, cal: Sid): { about: number; said: number } {
+/**
+ * A day's recordings by role: `about` (occasion or both), `said` (delivered or both) and `all`
+ * (each once). The headline counts (`by_role`, copies and teacher duplicates out) when the build
+ * has them, else the canonical role counts.
+ */
+export function dayTotal(counts: CalendarCounts | null, cal: Sid): { about: number; said: number; all: number } {
   const c = counts?.cal[cal];
-  return c ? { about: c.occasion + c.both, said: c.delivered } : { about: 0, said: 0 };
+  const b = counts?.by_role?.[cal];
+  if (!c) return { about: b?.about ?? 0, said: b?.said ?? 0, all: Math.max(b?.about ?? 0, b?.said ?? 0) };
+  const all = c.occasion + c.delivered + c.both;
+  return b ? { about: b.about, said: b.said, all: Math.min(all, b.about + b.said) } : { about: c.occasion + c.both, said: c.delivered + c.both, all };
 }
 
 export function parshaTotal(counts: CalendarCounts | null, sids: readonly Sid[]): number {

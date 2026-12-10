@@ -8,6 +8,7 @@
 import { DATA_BASE } from './config';
 import { data } from './data.svelte';
 import type { EntityHit, Query, QueryResult, Request, Response } from './engine-protocol';
+import type { Ordinal } from '@tlt/data/types';
 
 type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
 type Ask = Request extends infer R ? (R extends { id: number } ? Omit<R, 'id'> : never) : never;
@@ -63,7 +64,8 @@ class Engine {
   /** One page of results and the requested facet counts. */
   async query(q: Query): Promise<QueryResult> {
     await this.start();
-    return this.#send<QueryResult>({ op: 'query', q });
+    const r = await this.#send<Omit<QueryResult, 'rows'> & { rows: Uint32Array | Ordinal[] }>({ op: 'query', q });
+    return { ...r, rows: Array.from(r.rows) };
   }
 
   /** Every matching ordinal, ascending (pagination and counts ignored). */

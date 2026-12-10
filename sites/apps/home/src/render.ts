@@ -172,9 +172,12 @@ function hero(m: PageModel): string {
 
 function todayStrip(m: PageModel): string {
   const arch = url(host(m, 'archive'), '').replace(/\/$/, '');
+  // The date cell has a third line the Today script fills with the day's named days (Rosh Chodesh, Chanukah …).
   const cell = (k: string, label: [string, string], fb: [string, string], href: string) =>
     `<a class="cell" data-k="${k}" href="${esc(arch + href)}"><span class="k">${t(label[0], label[1])}</span>` +
-    `<span class="v" dir="auto">${t(fb[0], fb[1])}</span></a>`;
+    `<span class="v" dir="auto">${t(fb[0], fb[1])}</span>` +
+    (k === 'date' ? `<span class="nd" hidden>${t('', '')}</span>` : '') +
+    `</a>`;
   const n = 2 + (m.links.tanya ? 1 : 0) + (m.links.rambam ? 1 : 0);
   return (
     `<section class="today wrap" id="today" data-archive="${esc(arch)}" aria-labelledby="h-today"><div class="today-in" style="--cells:${n}">` +

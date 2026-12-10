@@ -91,7 +91,7 @@
     const x = data.index;
     const out: { p: Piece; s: Subject | undefined; date: Subject | null; rebbe: number }[] = [];
     for (const p of data.pieces) {
-      if (p.year !== year || !p.r.length) continue;
+      if (p.year !== year || !p.r.length || (p.kind && p.kind !== 'maamar' && p.kind !== 'sicha')) continue;
       const owner = p.owner ? data.subjectBySid(p.owner) : undefined;
       const rebbe = owner ? look.rebbeOf[owner.i]! : NONE;
       if (hide.has(slugOf(rebbe))) continue;
@@ -168,7 +168,7 @@
             <li>
               <span class="sw" style:background={color(it.rebbe)}></span>
               <span class="date">{it.date ? labelOf(it.date) : ''}</span>
-              <a class="pl" href="/voices/{it.s?.slug ?? ''}"><bdi dir="auto">{labelOf(it.s) || it.p.label_he}</bdi></a>
+              <a class="pl" dir="auto" href="/voices/{it.s?.slug ?? ''}">{labelOf(it.s) || it.p.label_he}</a>
               <span class="quiet small">{it.p.r.length} <T en="rec." he="הקל׳" /> · {it.p.speakers.length} {#if it.p.speakers.length === 1}<T en="speaker" he="מגיד" />{:else}<T en="speakers" he="מגידים" />{/if}</span>
               <button class="play" onclick={() => player.play(it.p.r[0]!)} aria-label={tr('Play the first recording', 'נגן את ההקלטה הראשונה')}><Icon name="play" /></button>
             </li>
@@ -276,6 +276,7 @@
     border-bottom: 1px solid var(--wa-color-surface-border);
   }
   .pl {
+    text-align: match-parent;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { loadModel, type PageModel } from './model';
 import { renderAbout, renderIndex, renderNotFound, type Assets } from './render';
+import { cardFamilies, cardFonts } from './card-fonts';
 import { bundleScript, cspHash, fontFiles, langSnippet, langSwitchHtml, pageCss, type FontAsset } from './ui';
 
 export const HOME_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -71,6 +72,15 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
   const policy = model.config.ui;
   const lang = langSnippet(policy);
   const cards = [...model.featured, model.rotate.otherwise, model.rotate.beforeYomTov].filter((x) => x !== null);
+  // The fonts the cards name (card-fonts.ts); a family not self-hosted falls back to the card's generic one.
+  const cf = cardFonts(cardFamilies(cards), join(SITES_ROOT, 'minisites/shared/fonts/fonts.json'), new Set(fonts.map((f) => f.family)));
+  for (const f of cf.fonts) {
+    const b = readFileSync(f.from);
+    const name = basename(f.file, '.woff2') + '.' + hash8(b) + '.woff2';
+    write(o.out, `assets/fonts/${name}`, b, files);
+    fonts.push({ family: f.family, from: f.from, path: `/assets/fonts/${name}`, range: f.range });
+  }
+  if (cf.missing.length) console.log(`@tlt/home: card fonts not self-hosted, generic fallback: ${cf.missing.join(', ')}`);
   const css = await pageCss(cards, readFileSync(join(HOME_ROOT, 'src/landing.css'), 'utf8'), fonts);
   const todayScript = await bundleScript(join(HOME_ROOT, 'src/client/today.ts'));
 

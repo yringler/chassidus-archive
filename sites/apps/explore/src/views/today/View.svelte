@@ -53,7 +53,7 @@
   const sel = $derived(at >= anchor && at - anchor < ring.days.length ? at - anchor : -1);
   const calSid = $derived(day?.cal ?? (param ? `cal:${param}` : null));
   const sub = $derived(calSid ? data.subjectBySid(calSid) : undefined);
-  const total = $derived(calSid ? dayTotal(data.counts, calSid) : { about: 0, said: 0 });
+  const total = $derived(calSid ? dayTotal(data.counts, calSid) : { about: 0, said: 0, all: 0 });
 
   // ---- navigation ---------------------------------------------------------------------
   function go(path: string, patch: Record<string, string | null> = {}, replace = true) {
@@ -142,6 +142,23 @@
   /** A date subject's label when it names the day ("Purim Katan"), not just the date. */
   const named = (s: Subject | undefined) => (s && s.label_en && !/^\d+ /.test(s.label_en) ? labelOf(s) : '');
   const sidLabel = (sid: Sid) => labelOf(data.subjectBySid(sid)) || sid.replace(/^\w+:/, '').replace(/_/g, ' ');
+  /**
+   * Every named day of the selected date: the date's own name ("Yud-Tes Kislev"), then the luach's
+   * `events` (all of hebcal's: Rosh Chodesh Teves and Chanukah day 6 on 30 Kislev), else, in a build
+   * without them, its named-day sids. Diaspora schedule; Israeli civil days left out.
+   */
+  const dayNames = $derived.by((): string[] => {
+    const out: string[] = [];
+    const add = (x: string) => x && !out.includes(x) && out.push(x);
+    add(named(sub));
+    if (day?.events) {
+      for (const e of day.events) {
+        if (e.only === 'israel' || /modern/.test(e.cat) || e.desc === 'Chag HaBanot') continue;
+        add(e.day ? tr(`Chanukah, day ${e.day}`, `חנוכה, יום ${'אבגדהוזח'[e.day - 1]}׳`) : ui.lang === 'he' ? e.he : e.desc);
+      }
+    } else for (const n of day?.named ?? []) add(sidLabel(n));
+    return out;
+  });
   const look = $derived(data.subjects ? slugMap(data.subjects) : null);
   const inDays = (n: number) =>
     n === 1 ? tr('tomorrow', 'מחר') : ui.lang === 'he' ? `בעוד ${n} ימים` : `in ${n} days`;
@@ -167,10 +184,9 @@
               <span class="td-alt" lang={ui.lang === 'he' ? 'en' : 'he'} dir={ui.lang === 'he' ? 'ltr' : 'rtl'}>{ui.lang === 'he' ? day.hd.en : day.hd.he}</span>
               <span class="td-civil" data-testid="today-civil">{civil(day.d)}</span>
             {/if}
-            {#if named(sub) || day?.named.length}
-              <span class="td-named">
-                {#if named(sub)}<span>{named(sub)}</span>{/if}
-                {#each day?.named ?? [] as n (n)}<span>{sidLabel(n)}</span>{/each}
+            {#if dayNames.length}
+              <span class="td-named" data-testid="today-named">
+                {#each dayNames as n (n)}<bdi dir="auto">{n}</bdi>{/each}
               </span>
             {/if}
             {#if day}
@@ -236,7 +252,7 @@
           {/snippet}
           {#snippet controls()}
             <div class="td-tabs" role="group" aria-label={tr('Which recordings', 'אילו הקלטות')}>
-              {#each [[null, tr('All', 'הכול'), total.about + total.said], ['about', tr('About the day', 'על היום'), total.about], ['said', tr('Said on the day', 'נאמרו ביום'), total.said]] as const as [r, label, n] (r)}
+              {#each [[null, tr('All', 'הכול'), total.all], ['about', tr('About the day', 'על היום'), total.about], ['said', tr('Said on the day', 'נאמרו ביום'), total.said]] as const as [r, label, n] (r)}
                 <button class="td-tab" data-role={r ?? 'all'} aria-pressed={role === r} onclick={() => go(route.path, { role: r }, false)}>
                   {#if r}<i class="sw {r}"></i>{/if}{label}
                   {#if spSel === null && !langSel}<span class="td-q">{fmt(n)}</span>{/if}
@@ -441,7 +457,7 @@
     gap: 0.25rem;
     margin-top: 0.35rem;
   }
-  .td-named span {
+  .td-named bdi {
     padding: 0 0.5rem;
     font-size: clamp(0.65rem, 2.5cqi, 0.8rem);
     color: var(--wa-color-warning-on-quiet);

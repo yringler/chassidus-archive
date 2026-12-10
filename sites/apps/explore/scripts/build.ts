@@ -111,6 +111,8 @@ writeFileSync(
   ].join('\n'),
 );
 writeFileSync(join(OUT_DIR, 'robots.txt'), 'User-agent: *\nAllow: /$\nDisallow: /\n');
+// The icon: an SVG for browsers that read <link rel="icon">, and /favicon.ico for those that ask for it anyway.
+for (const f of ['favicon.svg', 'favicon.ico']) cpSync(join(APP_ROOT, 'static', f), join(OUT_DIR, f));
 
 // 5. wrangler.jsonc from config/site.json.
 const ex = site.sites.explore;
@@ -129,7 +131,10 @@ writeFileSync(
     '\n',
 );
 
-// 6. Sizes.
+// 6. Sizes. Budgets: the first view's JS (shell + Today) 90 KB gzip; the shell's CSS (the @tlt/ui
+// sheet and the app's own) 20 KB; each view 30 KB of JS, counting what it imports statically and
+// every lazy sub-chunk it can load (Speaker's index and page), with the CSS of those chunks reported
+// beside it. A chunk shared with the shell is the shell's.
 const gz = (file: string) => gzipSync(readFileSync(join(OUT_DIR, file)), { level: 9 }).length;
 const entryKey = Object.keys(manifest).find((k) => manifest[k]!.isEntry && k.endsWith('index.html'))!;
 const closure = (keys: string[], seen = new Set<string>()): Set<string> => {
@@ -140,26 +145,57 @@ const closure = (keys: string[], seen = new Set<string>()): Set<string> => {
   }
   return seen;
 };
+const viewKeys = Object.keys(manifest).filter((k) => /^src\/(views\/[^/]+\/index\.ts|shell\/queue-view\.ts)$/.test(k));
+/**
+ * A view's chunks for its heaviest route: its static closure plus the largest of the lazy chunks
+ * it loads (recursively; Speaker loads either its index or its page, never both); `all` is every
+ * chunk it can load.
+ */
+const viewClosure = (k: string, size: (keys: Set<string>) => number): { route: Set<string>; all: Set<string> } => {
+  const base = closure([k]);
+  const all = new Set(base);
+  const branches: Set<string>[] = [];
+  const lazy = (from: Set<string>): string[] => [...from].flatMap((c) => manifest[c]?.dynamicImports ?? []).filter((d) => !viewKeys.includes(d));
+  for (const d of new Set(lazy(base))) {
+    const b = closure([d]);
+    for (const x of lazy(b)) for (const c of closure([x])) b.add(c);
+    for (const c of base) b.delete(c);
+    branches.push(b);
+    for (const c of b) all.add(c);
+  }
+  const worst = branches.sort((a, b) => size(b) - size(a))[0] ?? new Set<string>();
+  return { route: new Set([...base, ...worst]), all };
+};
 const jsOf = (keys: Set<string>) => [...keys].map((k) => manifest[k]!.file).filter((f) => f.endsWith('.js'));
+const cssOf = (keys: Set<string>) => [...new Set([...keys].flatMap((k) => manifest[k]!.css ?? []))];
 const sum = (fs: string[]) => fs.reduce((a, f) => a + gz(f), 0);
 const shell = closure([entryKey]);
-const viewKeys = Object.keys(manifest).filter((k) => /src\/(views\/[^/]+|shell\/queue-view)/.test(k) && manifest[k]!.isDynamicEntry);
 const views: Record<string, number> = {};
+const viewsCss: Record<string, number> = {};
+const viewsAll: Record<string, number> = {};
+const notShell = (keys: Set<string>) => new Set([...keys].filter((c) => !shell.has(c)));
 for (const k of viewKeys) {
-  const own = closure([k]);
-  for (const s of shell) own.delete(s);
-  views[k.replace(/^src\//, '').replace(/\/index\.ts$|\.ts$/, '')] = sum(jsOf(own));
+  const { route, all } = viewClosure(k, (x) => sum(jsOf(notShell(x))));
+  const name = k.replace(/^src\//, '').replace(/\/index\.ts$|\.ts$/, '');
+  views[name] = sum(jsOf(notShell(route)));
+  viewsAll[name] = sum(jsOf(notShell(all)));
+  viewsCss[name] = sum(cssOf(notShell(all)));
 }
 const todayKey = viewKeys.find((k) => k.includes('views/today/'))!;
 const firstView = new Set([...shell, ...closure([todayKey])]);
 const workerFile = assetFiles.find((f) => /\/worker-[\w-]+\.js$/.test(f));
 const cssFiles = assetFiles.filter((f) => f.endsWith('.css'));
+// The shell's CSS: the @tlt/ui sheet (linked from index.html) and the entry chunk's own.
+const shellCss = [...cssFiles.filter((f) => f.startsWith('/assets/ui/')).map((f) => f.slice(1)), ...cssOf(shell)];
 const sizes = {
   build: version,
   first_view_js_gzip: sum(jsOf(firstView)),
   shell_js_gzip: sum(jsOf(shell)),
   views_js_gzip: views,
+  views_all_js_gzip: viewsAll,
+  views_css_gzip: viewsCss,
   worker_js_gzip: workerFile ? gz(workerFile.slice(1)) : null,
+  shell_css_gzip: sum(shellCss),
   css_gzip: cssFiles.reduce((a, f) => a + gz(f.slice(1)), 0),
   css_files: cssFiles,
   files: files(OUT_DIR).length,
@@ -168,13 +204,17 @@ const sizes = {
 writeFileSync(join(SITES_ROOT, 'dist/explore.sizes.json'), JSON.stringify(sizes, null, 1) + '\n');
 const kb = (n: number | null) => (n === null ? '—' : `${(n / 1024).toFixed(1)} KB`);
 console.log(`@tlt/explore: dist/explore/ in ${((Date.now() - t0) / 1000).toFixed(1)} s, ${sizes.files} files`);
-console.log(`  first view JS ${kb(sizes.first_view_js_gzip)} gzip (budget 90 KB); shell ${kb(sizes.shell_js_gzip)}; worker ${kb(sizes.worker_js_gzip)}; CSS ${kb(sizes.css_gzip)} (budget 20 KB)`);
-for (const [k, v] of Object.entries(views)) console.log(`  ${k} ${kb(v)}`);
+console.log(
+  `  first view JS ${kb(sizes.first_view_js_gzip)} gzip (budget 90 KB); shell ${kb(sizes.shell_js_gzip)}; worker ${kb(sizes.worker_js_gzip)}; ` +
+    `shell CSS ${kb(sizes.shell_css_gzip)} (budget 20 KB); all CSS ${kb(sizes.css_gzip)}`,
+);
+for (const [k, v] of Object.entries(views))
+  console.log(`  ${k} JS ${kb(v)} (budget 30 KB)${viewsAll[k] !== v ? `, ${kb(viewsAll[k]!)} with every lazy chunk` : ''}; CSS ${kb(viewsCss[k]!)}`);
 
 const over: string[] = [];
 if (sizes.first_view_js_gzip > 90 * 1024) over.push('first-view JS over 90 KB gzip');
-if (sizes.css_gzip > 20 * 1024) over.push('CSS over 20 KB gzip');
-for (const [k, v] of Object.entries(views)) if (!k.includes('today') && v > 30 * 1024) over.push(`${k} over 30 KB gzip`);
+if (sizes.shell_css_gzip > 20 * 1024) over.push('shell CSS over 20 KB gzip');
+for (const [k, v] of Object.entries(views)) if (v > 30 * 1024) over.push(`${k} over 30 KB gzip`);
 if (over.length && !process.argv.includes('--no-budget')) {
   console.error('@tlt/explore: over budget: ' + over.join('; '));
   process.exit(1);

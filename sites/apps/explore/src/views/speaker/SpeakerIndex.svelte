@@ -112,7 +112,7 @@
       <thead><tr><th><T en="Speaker" he="מגיד שיעור" /></th><th><T en="Main language" he="שפה עיקרית" /></th><th><T en="Recordings" he="הקלטות" /></th><th><T en="Hours" he="שעות" /></th></tr></thead>
       <tbody>
         {#each list as s (s.id)}
-          <tr><td><a href="/speakers/{s.id}"><bdi dir="auto">{nameOf(s)}</bdi></a></td><td>{langName(mainLang.get(s.id) ?? 'x')}</td><td>{formatCount(s.canonical, ui.lang)}</td><td>{formatHours(s.hours, ui.lang)}</td></tr>
+          <tr><td><a href="/speakers/{s.id}"><bdi dir="auto">{nameOf(s)}</bdi></a></td><td>{langName(mainLang.get(s.id) ?? 'x')}</td><td>{formatCount(s.total?.recordings ?? s.canonical, ui.lang)}</td><td>{formatHours(s.total?.hours ?? s.hours, ui.lang)}</td></tr>
         {/each}
       </tbody>
     </table>
@@ -126,7 +126,7 @@
       {#each nodes.leaves as l (l.s.id)}
         <a
           href="/speakers/{l.s.id}"
-          aria-label={`${nameOf(l.s)}: ${formatHours(l.s.hours, ui.lang)} ${tr('hours', 'שעות')}, ${l.s.canonical} ${tr('recordings', 'הקלטות')}`}
+          aria-label={`${nameOf(l.s)}: ${formatHours(l.s.total?.hours ?? l.s.hours, ui.lang)} ${tr('hours', 'שעות')}, ${l.s.total?.recordings ?? l.s.canonical} ${tr('recordings', 'הקלטות')}`}
           onclick={(e) => go(e, l.s.id)}
           onfocus={() => (focus = l.s)}
           onblur={() => (focus = null)}
@@ -144,7 +144,7 @@
       {/each}
     </svg>
     <p class="out" aria-live="polite">
-      {#if focus}<bdi dir="auto">{nameOf(focus)}</bdi>: {formatHours(focus.hours, ui.lang)} <T en="hours" he="שעות" />, {formatCount(focus.canonical, ui.lang)} <T en="recordings" he="הקלטות" />{:else}&nbsp;{/if}
+      {#if focus}<bdi dir="auto">{nameOf(focus)}</bdi>: {formatHours(focus.total?.hours ?? focus.hours, ui.lang)} <T en="hours" he="שעות" />, {formatCount(focus.total?.recordings ?? focus.canonical, ui.lang)} <T en="recordings" he="הקלטות" />{:else}&nbsp;{/if}
     </p>
   </div>
 {/if}

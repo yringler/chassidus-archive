@@ -43,7 +43,7 @@
         <Icon name="back" /><span>30</span>
       </button>
       <div class="tlt-p-main">
-        <span class="tlt-p-title" data-testid="bar-title"><bdi dir="auto">{title}</bdi></span>
+        <span class="tlt-p-title" dir="auto" data-testid="bar-title">{title}</span>
         <input
           type="range"
           class="tlt-p-seek"
@@ -66,6 +66,8 @@
       >
         {#each SPEEDS as s (s)}<option value={String(s)}>{s}×</option>{/each}
       </select>
+      <!-- Phones: the bar is one row; this toggle (shared CSS) shows the skip, part and speed controls. -->
+      <input type="checkbox" class="tlt-p-x" aria-label={tr('More controls', 'עוד פקדים')} data-testid="bar-more" />
       <button class="xp-bar-queue" onclick={onqueue} aria-label={tr('Queue', 'תור')} data-testid="bar-queue">
         <Icon name="queue" /><span class="xp-count">{queue.items.length}</span>
       </button>
@@ -113,10 +115,9 @@
     width: 1.75rem;
     height: 1.75rem;
   }
-  /* A Hebrew title in the English interface (and the reverse) aligns with the interface. */
+  /* The title has its own direction (the ellipsis falls at its end) and aligns with the interface. */
   .xp-bar .tlt-p-title {
-    unicode-bidi: normal;
-    text-align: start;
+    text-align: match-parent;
   }
   .xp-bar button:disabled {
     opacity: 0.4;
@@ -135,6 +136,11 @@
     color: var(--wa-color-warning-on-loud);
     background: var(--wa-color-warning-fill-loud);
     border-radius: var(--wa-border-radius-pill);
+  }
+  @media (max-width: 30rem) {
+    .xp-bar .xp-bar-queue {
+      order: -1;
+    }
   }
   .tlt-p-msg a {
     margin-inline-start: var(--wa-space-xs);

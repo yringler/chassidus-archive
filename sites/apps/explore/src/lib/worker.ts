@@ -66,7 +66,13 @@ self.onmessage = async (ev: MessageEvent<Request>) => {
   } catch (e) {
     res = { id: m.id, ok: false, error: e instanceof Error ? e.message : String(e) };
   }
+  // Ordinals travel as a transferred Uint32Array (no structured-clone copy): `select`'s whole result,
+  // and a query's page of rows (engine.svelte.ts turns it back into an array).
   if (res.ok && res.result instanceof Uint32Array) self.postMessage(res, [res.result.buffer]);
-  else self.postMessage(res);
+  else if (res.ok && m.op === 'query') {
+    const r = res.result as QueryResult;
+    const rows = Uint32Array.from(r.rows);
+    self.postMessage({ ...res, result: { ...r, rows } }, [rows.buffer]);
+  } else self.postMessage(res);
 };
 

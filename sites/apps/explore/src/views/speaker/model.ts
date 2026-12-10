@@ -8,6 +8,7 @@
  * Counts are over canonical rows (copies on the other site are folded into their canonical
  * recording), the same rule as `Speaker.hours` and Browse's default.
  */
+import { rebbeColor } from '../../lib/rebbe-colors';
 import type { Ordinal, RecordingIndex, SpeakerId, Subject, SubjectIndex } from '@tlt/data/types';
 
 /** The year axis of the concept: 5547–5787. */
@@ -16,8 +17,6 @@ export const Y1 = 5787;
 /** "No rebbe" / "no work" bucket. */
 export const NONE = -1;
 
-/** Hues for the seven rebbes in `ord` order (stack.md), then the untagged bucket. */
-const HUES = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple'];
 export const SELECT = 'var(--wa-color-pink-60)';
 export const NONE_COLOR = 'var(--wa-color-gray-60)';
 
@@ -58,7 +57,7 @@ export function buildLook(subjects: readonly Subject[]): Look {
   }
   const rebbes = subjects.filter((s) => s.facet === 'rebbe' && s.recordings > 0).sort((a, b) => a.ord - b.ord);
   const color = new Map<SubjectIndex, string>();
-  rebbes.forEach((r, k) => color.set(r.i, `var(--wa-color-${HUES[k] ?? 'gray'}-60)`));
+  rebbes.forEach((r, k) => color.set(r.i, rebbeColor(k))); // lib/rebbe-colors.ts: the CVD-safe order
   color.set(NONE, NONE_COLOR);
   const bySlug = new Map(subjects.map((s) => [`${s.facet}:${s.slug}`, s]));
   return { subjects, rebbeOf, topWork, yearOf, rebbes, color, bySlug };

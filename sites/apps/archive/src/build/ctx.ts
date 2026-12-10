@@ -3,7 +3,7 @@
  * recording rows and the page layout. Pure functions of the model and the built asset names.
  */
 import type { Facet, RecordingDetail, Series, Sid, Subject, SubjectIndex } from '@tlt/data/types';
-import type { ChipOptions, Crumb, Ctx, Entity, Model, PageSpec, RecordingRowOptions } from './contract';
+import type { ChipOptions, Crumb, Ctx, Entity, Model, PageSpec, RecordingRowOptions, SeriesTitleWithin } from './contract';
 import { esc, isHebrew, jsonScript, plain } from './html';
 import { FACET_NAMES, LANG_NAMES, S, type StringKey } from './strings';
 
@@ -107,16 +107,33 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
     return model.unit(e.id)?.path ?? null;
   };
 
-  const seriesTitle = (s: Series): string => {
+  // Loose comparison of a label part with a name: quotes, geresh and spacing ignored.
+  const loose = (x: string | null | undefined): string => (x ?? '').replace(/["'״׳`]/g, '').replace(/\s+/g, ' ').trim();
+  const seriesTitle = (s: Series, within: SeriesTitleWithin = {}): string => {
+    const sp = model.speaker(s.speaker_id);
+    const dropWork = within.work !== undefined && within.work === s.work;
+    const dropSpeaker = within.speaker !== undefined && within.speaker === s.speaker_id;
     if (s.src === 'otzer' && s.kind === 'series') {
       const work = model.subject(s.work);
-      const sp = model.speaker(s.speaker_id);
       const lang = s.label_parts[1];
-      const parts = [work ? pick(work.label_he, work.label_en) : text(s.label_parts[0])];
-      if (sp) parts.push(pick(sp.name_he, sp.name_en));
-      return parts.join(' — ') + (lang ? ` (${text(lang)})` : '');
+      const parts: string[] = [];
+      if (!dropWork) parts.push(work ? pick(work.label_he, work.label_en) : text(s.label_parts[0]));
+      if (sp && !dropSpeaker) parts.push(pick(sp.name_he, sp.name_en));
+      const lead = parts.join(' — ');
+      return lead ? lead + (lang ? ` (${text(lang)})` : '') : lang ? text(lang) : '';
     }
-    const p = s.label_parts.length ? s.label_parts : [s.label];
+    let p = s.label_parts.length ? s.label_parts : [s.label];
+    if (dropWork) {
+      // Drop the path down to the part that names the page's work ("תניא - לקוטי אמרים" on Likkutei Amarim).
+      const w = model.subject(s.work);
+      const names = [w?.label_he, w?.label_en].map(loose).filter(Boolean);
+      const k = p.findLastIndex((x) => names.some((n) => loose(x).includes(n) || n.includes(loose(x))));
+      if (k >= 0) p = p.slice(k + 1);
+    }
+    if (dropSpeaker && sp) {
+      const names = new Set([sp.name_he, sp.name_en].map(loose).filter(Boolean));
+      p = p.filter((x) => !names.has(loose(x)));
+    }
     return p
       .slice(-2)
       .map((x) => text(x))
@@ -255,7 +272,7 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
       `<a class="site-name" href="/">${ui(esc(home.name.en), esc(home.name.he))}</a>` +
       `<form class="site-search" action="/search" method="get" role="search" data-search-box>` +
       `<label class="vh" for="site-q">${u('searchPlaceholder')}</label>` +
-      `<input id="site-q" type="search" name="q" dir="auto" autocomplete="off">` +
+      `<input id="site-q" type="search" name="q" dir="auto" autocomplete="off" placeholder="${S.searchPlaceholder[0]}…" data-ph-he="${S.searchPlaceholder[1]}…">` +
       `<button type="submit">${u('search')}</button></form>` +
       assets.langSwitch +
       `</div><nav class="site-nav" aria-labelledby="nav-h"><span id="nav-h" class="vh">${u('menu')}</span><ul>${navItems}</ul></nav></header>` +

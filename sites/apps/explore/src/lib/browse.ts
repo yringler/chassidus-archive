@@ -11,6 +11,9 @@
  * - `sp` speaker id, `language` (`he`|`yi`|`en`; `lang` is the interface language), `src`,
  *   `se` series id, `dur` duration bucket 0–5, `pl=1` playable only.
  * - `q` title text; `copies=1` shows non-canonical copies; `sort`, `desc=1`.
+ * - `copy=1` only rows that also exist on the other site (engine group `copy`); `years=5700-5750`
+ *   a range of years of the text (Browse turns it into an OR of the `year` subjects inside it);
+ *   `group=speaker|work|series` how Browse groups its list.
  */
 import { FACETS, type Facet, type Subject } from '@tlt/data/types';
 import type { Filter, FacetGroup, FacetValue } from '@tlt/data-client';
@@ -23,6 +26,25 @@ export interface BrowseState {
   copies: boolean;
   sort: Sort | null;
   desc: boolean;
+  /** Only rows in a tier-A cluster (`copy=1`). */
+  copy?: boolean;
+  /** A range of years of the text, inclusive (`years=A-B`). */
+  years?: [number, number] | null;
+  /** How Browse groups its list (`group=`). */
+  group?: BrowseGrouping | null;
+}
+
+export type BrowseGrouping = 'speaker' | 'work' | 'series';
+
+/** The keys beyond the filter: `copy`, `years`, `group`. */
+export function readExtras(q: URLSearchParams): { copy: boolean; years: [number, number] | null; group: BrowseGrouping | null } {
+  const m = /^(\d{4})-(\d{4})$/.exec(q.get('years') ?? '');
+  const g = q.get('group');
+  return {
+    copy: q.get('copy') === '1',
+    years: m ? [Math.min(+m[1]!, +m[2]!), Math.max(+m[1]!, +m[2]!)] : null,
+    group: g === 'speaker' || g === 'work' || g === 'series' ? g : null,
+  };
 }
 
 const NUM: Partial<Record<FacetGroup, true>> = { sp: true, dur: true, pl: true };
@@ -61,6 +83,7 @@ export function readBrowse(q: URLSearchParams, look: SubjectLookup | null): Brow
     copies: q.get('copies') === '1',
     sort: sort && SORTS.includes(sort) ? sort : null,
     desc: q.get('desc') === '1',
+    ...readExtras(q),
   };
 }
 
@@ -81,6 +104,9 @@ export function writeBrowse(s: Partial<BrowseState>, look: SubjectLookup | null)
   if (s.copies) q.set('copies', '1');
   if (s.sort) q.set('sort', s.sort);
   if (s.desc) q.set('desc', '1');
+  if (s.copy) q.set('copy', '1');
+  if (s.years) q.set('years', `${s.years[0]}-${s.years[1]}`);
+  if (s.group) q.set('group', s.group);
   return q;
 }
 

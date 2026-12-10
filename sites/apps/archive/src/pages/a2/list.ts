@@ -9,7 +9,7 @@
  * - at most `PAGE` recording rows (or table rows) per page, further pages at `<path>/page/<n>`;
  * - every data string goes through a ctx helper; numbers are the only interpolated values.
  */
-import type { Facet, Ordinal, Sid, Subject, SubjectIndex } from '@tlt/data/types';
+import type { Facet, Ordinal, Sid, Subject, SubjectIndex, Totals } from '@tlt/data/types';
 import type { Crumb, Ctx, Model, RecordingRowOptions, Route } from '../../build/contract';
 import { FACET_NAMES, S } from '../../build/strings';
 
@@ -58,7 +58,8 @@ export function pager(ctx: Ctx, base: string, page: number, pages: number): stri
 
 /** Canonical ordinals of a list; all of them when none is canonical (a subject only copies carry). */
 export function canonical(model: Model, list: readonly Ordinal[]): Ordinal[] {
-  const c = list.filter((o) => model.index.c[o] === null);
+  // Copies and teacher-file duplicates (the same file in a second folder) are left out of lists.
+  const c = list.filter((o) => model.index.c[o] === null && !model.rows[o]!.flags.includes('teacher_duplicate'));
   return c.length ? c : [...list];
 }
 
@@ -123,7 +124,7 @@ export function groupedList(ctx: Ctx, model: Model, list: readonly Ordinal[], g:
   const flush = () => {
     if (cur === null) return;
     const h = g.head(cur);
-    parts.push(`<section data-group>${h ? `<h3 style="font-size:1.1em">${h}</h3>` : ''}<ol class="recs">${rows.join('')}</ol></section>`);
+    parts.push(`<section data-group>${h ? `<h3 class="group-h">${h}</h3>` : ''}<ol class="recs">${rows.join('')}</ol></section>`);
     rows = [];
   };
   for (const o of list) {
@@ -216,6 +217,9 @@ export function lede(ctx: Ctx, parts: (string | false | null | undefined)[]): st
   const p = parts.filter((x): x is string => !!x);
   return p.length ? `<p class="lede">${p.map((x) => `<span>${x}</span>`).join('')}</p>` : '';
 }
+/** The headline count and hours of a subject or speaker (data-layer.md#totals: copies and teacher duplicates left out, sub-subjects included), else the older canonical count. */
+export const tot = (x: { total?: Totals | undefined; canonical: number }): number => x.total?.recordings ?? x.canonical;
+export const totHours = (x: { total?: Totals | undefined; hours: number }): number => x.total?.hours ?? x.hours;
 export const nRecordings = (ctx: Ctx, n: number): string =>
   n === 1 ? ctx.ui('1 recording', 'הקלטה אחת') : ctx.ui(`${ctx.count(n)} recordings`, `${ctx.count(n)} הקלטות`);
 export const nSpeakers = (ctx: Ctx, n: number): string =>
@@ -238,6 +242,18 @@ export function subjectsWithPages(model: Model, facets: readonly Facet[]): Subje
 }
 
 /** Child subjects that have a page (recordings somewhere below them). */
+/**
+ * The maamarim and sichos under a subject: its live `piece` children whose `Piece.kind` is
+ * `maamar` or `sicha` (HM category names and mis-parsed labels are pieces of kind `category` /
+ * `label` and stay off these lists). Builds without `kind` keep every piece.
+ */
+export function maamarim(model: Model, i: SubjectIndex): Subject[] {
+  return liveChildren(model, i, 'piece').filter((c) => {
+    const k = model.piece(c.sid)?.kind;
+    return k === undefined || k === 'maamar' || k === 'sicha';
+  });
+}
+
 export function liveChildren(model: Model, i: SubjectIndex | null, facet?: Facet): Subject[] {
   return model
     .children(i)
@@ -279,8 +295,8 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
     `<h1>${ctx.name(s.label_he, s.label_en) || ctx.esc(s.sid)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
     lede(ctx, [
       facetName(ctx, s.facet),
-      s.canonical > 0 && nRecordings(ctx, s.canonical),
-      s.hours > 0 && ctx.hours(s.hours),
+      tot(s) > 0 && nRecordings(ctx, tot(s)),
+      totHours(s) > 0 && ctx.hours(totHours(s)),
       s.speakers > 0 && nSpeakers(ctx, s.speakers),
       ...(spec.lede ?? []),
     ]) +
@@ -295,7 +311,7 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
     path: route.path,
     main,
     crumbs: spec.crumbs ?? ctx.crumbs(s),
-    description: [s.label_en, s.label_he].filter(Boolean).join(' · ') + `: ${s.canonical} recordings`,
+    description: [s.label_en, s.label_he].filter(Boolean).join(' · ') + `: ${tot(s)} recordings`,
     explore: exploreSubject(s),
     bodyClass: `page-subject page-${s.facet}`,
   });
@@ -331,11 +347,11 @@ export function cellLabel(ctx: Ctx, s: Subject): string {
 export function grid(ctx: Ctx, items: readonly Subject[], cell: (s: Subject) => string = (s) => cellLabel(ctx, s), numbered = false): string {
   if (!items.length) return '';
   return (
-    `<ul class="chips grid"${numbered ? ' style="display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.3rem"' : ''}>` +
+    `<ul class="chips grid${numbered ? ' numbered' : ''}">` +
     items
       .map(
         (s) =>
-          `<li><a class="chip" href="${ctx.esc(s.path)}">${cell(s)}${s.recordings > 0 ? ` <span class="count">${ctx.count(s.canonical || s.recordings)}</span>` : ''}</a></li>`,
+          `<li><a class="chip" href="${ctx.esc(s.path)}">${cell(s)}${s.recordings > 0 ? ` <span class="count">${ctx.count(tot(s) || s.recordings)}</span>` : ''}</a></li>`,
       )
       .join('') +
     `</ul>`

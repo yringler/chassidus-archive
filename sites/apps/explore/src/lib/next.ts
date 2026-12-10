@@ -1,7 +1,7 @@
 /**
  * "What comes next" (concept-interactive.md, Queue and Continue): in order, the next part of
- * the same class; the next recording of the series (`part_no`, then id: `series.json` `r`
- * order); the next section of the same work by the same speaker; otherwise nothing (the
+ * the same class; the next recording of the series (`series.json` `r` order, which follows the
+ * series' `order`: by section, or by `part_no`); the next section of the same work by the same speaker; otherwise nothing (the
  * series is complete). Pure functions over the loaded files, so they are unit-tested in Node.
  */
 import type { Ordinal, RecordingIndex, Series, SeriesId, Subject, SubjectIndex, Unit, UnitId } from '@tlt/data/types';

@@ -219,8 +219,12 @@ export interface Ctx {
   chips(of: RecordingDetail | readonly (Sid | SubjectIndex)[], opts?: ChipOptions): string;
   /** One `<li class="rec">` for a recording list: title link, part, speaker, duration, copies. Wrap rows in `<ol class="recs">` / `<ul class="recs">`. */
   recordingRow(r: Ordinal | RecordingDetail, opts?: RecordingRowOptions): string;
-  /** Readable series title (HM: last two path segments; otzer: "work — speaker (language)"). HTML. */
-  seriesTitle(s: Series): string;
+  /**
+   * Readable series title (HM: last two path segments; otzer: "work — speaker (language)"). HTML.
+   * `within` names what the page is already about: the work's part of the path and the speaker's
+   * name are then left out (`''` when nothing is left; the caller shows the speaker instead).
+   */
+  seriesTitle(s: Series, within?: SeriesTitleWithin): string;
 
   /** `1:02:03` / `42:10`; `''` for null. */
   duration(seconds: number | null | undefined): string;
@@ -237,4 +241,10 @@ export interface Ctx {
   explore(path?: string): string;
   /** The whole HTML document around `main`: head, header, breadcrumbs, footer, language snippet. */
   layout(page: PageSpec): string;
+}
+
+/** What a page is already about, for `ctx.seriesTitle(s, within)`. */
+export interface SeriesTitleWithin {
+  work?: Sid | null;
+  speaker?: SpeakerId | null;
 }

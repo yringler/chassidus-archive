@@ -7,6 +7,7 @@ import type { Sid } from '@tlt/data/types';
 import { definePage, type Model } from '../build/contract';
 import { jsonScript } from '../build/html';
 import { S } from '../build/strings';
+import { tot } from './a2/list';
 
 const TOP = 12;
 
@@ -33,27 +34,32 @@ export default definePage<null>({
   render: (route, model, ctx) => {
     const c = model.manifest.counts;
     const f = c.by_facet;
+    // Maamarim and sichos only: HM leaf categories and mis-parsed labels are pieces in the data too.
+    const pieces = model.facetSubjects('piece').filter((i) => {
+      const k = model.piece(model.subjects[i]!.sid)?.kind;
+      return k === undefined || k === 'maamar' || k === 'sicha';
+    }).length;
     const entry = (key: keyof typeof S, href: string, n: string, he: string, en: string) =>
       `<li class="tlt-card"><h2><a href="${href}">${ctx.ui(...S[key])}</a></h2><p>${ctx.ui(en, he)}</p></li>`;
-    const speakers = [...model.speakers].sort((a, b) => b.canonical - a.canonical || a.id - b.id).slice(0, TOP);
+    const speakers = [...model.speakers].sort((a, b) => tot(b) - tot(a) || a.id - b.id).slice(0, TOP);
     const works = model
       .facetSubjects('work')
       .map((i) => model.subjects[i]!)
-      .sort((a, b) => b.canonical - a.canonical || a.i - b.i)
+      .sort((a, b) => tot(b) - tot(a) || a.i - b.i)
       .slice(0, TOP);
     const name = model.site.sites.home.name;
     const main =
       `<h1>${ctx.ui(ctx.esc(name.en), ctx.esc(name.he))}</h1>` +
       `<p class="lede">${ctx.ui(
-        `${ctx.count(c.recordings)} recorded shiurim in Chassidus from Heichal Menachem, Otzer HaChassidus and two teachers’ own archives, ${ctx.count(Math.round(c.hours))} hours in all.`,
-        `${ctx.count(c.recordings)} שיעורים מוקלטים בחסידות מהיכל מנחם, מאוצר החסידות ומהארכיונים של שני מגידי שיעור, ${ctx.count(Math.round(c.hours))} שעות בסך הכל.`,
+        `${ctx.count(c.headline?.recordings ?? c.recordings)} recorded shiurim in Chassidus from Heichal Menachem, Otzer HaChassidus and two teachers’ own archives, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} hours in all.`,
+        `${ctx.count(c.headline?.recordings ?? c.recordings)} שיעורים מוקלטים בחסידות מהיכל מנחם, מאוצר החסידות ומהארכיונים של שני מגידי שיעור, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} שעות בסך הכל.`,
       )}</p>` +
       `<section id="today" class="today" aria-labelledby="today-h"><h2 id="today-h">${ctx.ui('Today', 'היום')}</h2>` +
       `<div data-today><p data-today-body><a href="/calendar">${ctx.ui('The calendar', 'לוח השנה')}</a> · <a href="/parsha">${ctx.ui('The parshiyos', 'הפרשיות')}</a></p></div>` +
       `<script type="application/json" id="today-sids">${jsonScript(todaySids(model))}</script></section>` +
       `<ul class="entry">` +
       entry('speakers', '/speakers', '', `${ctx.count(c.speakers)} מגידי שיעור`, `${ctx.count(c.speakers)} speakers`) +
-      entry('seforim', '/seforim', '', `${f.rebbe} רבותינו, ${ctx.count(f.work)} ספרים, ${ctx.count(f.section)} פרקים, ${ctx.count(f.piece)} מאמרים ושיחות`, `${f.rebbe} rebbes, ${ctx.count(f.work)} works, ${ctx.count(f.section)} sections, ${ctx.count(f.piece)} maamarim and sichos`) +
+      entry('seforim', '/seforim', '', `${f.rebbe} רבותינו, ${ctx.count(f.work)} ספרים, ${ctx.count(f.section)} פרקים, ${ctx.count(pieces)} מאמרים ושיחות`, `${f.rebbe} rebbes, ${ctx.count(f.work)} works, ${ctx.count(f.section)} sections, ${ctx.count(pieces)} maamarim and sichos`) +
       entry('calendar', '/calendar', '', `${ctx.count(f.calendar)} ימים ומועדים, ${f.parsha} פרשיות`, `${ctx.count(f.calendar)} dates and days, ${f.parsha} parshiyos`) +
       entry('topics', '/topics', '', `${ctx.count(f.topic + f.tag)} נושאים, ${f.person} אישים, ${f.genre} סוגים, ${f.year} שנים`, `${ctx.count(f.topic + f.tag)} topics, ${f.person} people, ${f.genre} genres, ${f.year} years`) +
       entry('series', '/series', '', `${ctx.count(c.series)} סדרות, ${c.teacher_folders} תיקיות בארכיוני המגידים`, `${ctx.count(c.series)} series, ${c.teacher_folders} teacher-archive folders`) +
@@ -61,10 +67,10 @@ export default definePage<null>({
       `</ul>` +
       `<div class="cols">` +
       `<section><h2 id="top-sp">${ctx.ui('Speakers with the most recordings', 'מגידי השיעור עם הכי הרבה הקלטות')}</h2><ol class="ranked">` +
-      speakers.map((s) => `<li>${ctx.link(s)} <span class="count">${ctx.count(s.canonical)}</span></li>`).join('') +
+      speakers.map((s) => `<li>${ctx.link(s)} <span class="count">${ctx.count(tot(s))}</span></li>`).join('') +
       `</ol><p class="more"><a href="/speakers">${ctx.ui('All speakers', 'כל מגידי השיעור')}</a></p></section>` +
       `<section><h2 id="top-w">${ctx.ui('Works with the most recordings', 'הספרים עם הכי הרבה הקלטות')}</h2><ol class="ranked">` +
-      works.map((s) => `<li>${ctx.link(s)} <span class="count">${ctx.count(s.canonical)}</span></li>`).join('') +
+      works.map((s) => `<li>${ctx.link(s)} <span class="count">${ctx.count(tot(s))}</span></li>`).join('') +
       `</ol><p class="more"><a href="/seforim">${ctx.ui('All seforim', 'כל הספרים')}</a></p></section>` +
       `</div>`;
     return ctx.layout({ title: name.en, path: route.path, main, description: `${name.en}: ${c.recordings} recordings`, bodyClass: 'page-home' });

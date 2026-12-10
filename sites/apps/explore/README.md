@@ -44,7 +44,7 @@ export const title: TitleFn = (r) => ({ en: 'Speakers', he: 'מגידי שיעו
 export const canonical: CanonicalFn = (r) => (r.params['id'] ? `/speakers/${r.params['id']}` : '/speakers');
 ```
 
-The shell loads the module when a route of the view matches (`import()`, so each view is its own chunk, budget 30 KB gzip), mounts the component, sets `document.title` (`<title> · Explore`) and points `<link rel="canonical">` at the archive URL of `canonical(route)` (an archive path, as in the data's `path` fields). When only the query changes, the component stays mounted and `route` changes: derive from it (`$derived(readBrowse(route.query, …))`), do not copy it into state once.
+The shell loads the module when a route of the view matches (`import()`, so each view is its own chunk, budget 30 KB gzip for the heaviest route: the view's static closure plus its largest lazy sub-chunk; the build also reports the view with every lazy chunk and its CSS, and holds the shell CSS to 20 KB), mounts the component, sets `document.title` (`<title> · Explore`) and points `<link rel="canonical">` at the archive URL of `canonical(route)` (an archive path, as in the data's `path` fields). When only the query changes, the component stays mounted and `route` changes: derive from it (`$derived(readBrowse(route.query, …))`), do not copy it into state once.
 
 ### Routes (`src/routes.ts`)
 
@@ -193,3 +193,10 @@ Tests: `test/unit/` (next-part order on fixture cases, Continue, the queue, rout
 - `apps/explore/wrangler.jsonc` is generated (gitignored) because the host lives only in `config/site.json`; CI must run the build before `wrangler deploy`.
 - The package's `package.json` does not list `@tlt/data`, `@tlt/data-client`, `@tlt/ui` (no `npm install` was allowed); they resolve through the workspace links.
 - `npm run serve` uses port 8788, which other packages' dev servers also use; the e2e test uses 8794 (`TLT_EXPLORE_PORT`).
+
+### Notes (2026-12-10)
+
+- Rebbe colours: `src/lib/rebbe-colors.ts`, Web Awesome tokens in the fixed order green-50, indigo-60, red-50, blue-60, orange-50, purple-50, yellow-60 (never cycled; an eighth is gray). Checked with the dataviz validator: adjacent pairs pass for deutan/protan/tritan on the dark and light surfaces; on light, indigo-60, blue-60 and yellow-60 are under 3:1 contrast, so colour is never the only label (legends, table view).
+- Headline numbers come from `Subject.total` / `Speaker.total` when present. The Seforim map leaves out `piece:none:` pieces (`PieceKind` category); Timeline lists only maamar and sicha pieces. A map box too thin for its label shows a floating label on hover or focus.
+- Long Hebrew titles in English pages truncate on an element with `dir="auto"` and `text-align: match-parent`, so the ellipsis is at the logical end.
+- `favicon.svg` / `favicon.ico` come from `static/`.

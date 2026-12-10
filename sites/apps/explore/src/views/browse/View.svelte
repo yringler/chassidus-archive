@@ -408,7 +408,7 @@
                 {#if it.g && it.v !== null}
                   {@const g = it.g}
                   {@const v = it.v}
-                  <button class="bx-link" onclick={() => toggle(g, v)} title={tr('Filter to this', 'סנן לפי זה')}><bdi dir="auto">{it.h}</bdi></button>
+                  <button class="bx-link" dir="auto" onclick={() => toggle(g, v)} title={tr('Filter to this', 'סנן לפי זה')}>{it.h}</button>
                 {:else}<span>{it.h}</span>{/if}
                 <span class="bx-q2">{formatCount(it.n, ui.lang)}</span>
               </div>
@@ -595,6 +595,7 @@
     border-block-end: 1px solid var(--wa-color-surface-border);
   }
   .bx-gh .bx-link {
+    text-align: match-parent;
     overflow: hidden;
     font-size: inherit;
     white-space: nowrap;

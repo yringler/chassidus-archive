@@ -144,8 +144,8 @@
     <p class="crumb"><a href="/speakers"><T en="Speakers" he="מגידי שיעור" /></a></p>
     <h1><a href={archiveUrl(sp.path)} title={tr('Speaker page on the archive', 'דף מגיד השיעור בארכיון')}><bdi dir="auto">{nameOf(sp)}</bdi></a></h1>
     <p class="quiet">
-      {formatCount(sp.canonical, ui.lang)} <T en="recordings" he="הקלטות" /> · {formatHours(sp.hours, ui.lang)} <T en="hours" he="שעות" />
-      {#if sp.recordings > sp.canonical}· {formatCount(sp.recordings - sp.canonical, ui.lang)} <T en="more are copies, counted once" he="נוספות הן עותקים, נספרות פעם אחת" />{/if}
+      {formatCount(sp.total?.recordings ?? sp.canonical, ui.lang)} <T en="recordings" he="הקלטות" /> · {formatHours(sp.total?.hours ?? sp.hours, ui.lang)} <T en="hours" he="שעות" />
+      {#if sp.recordings > (sp.total?.recordings ?? sp.canonical)}· {formatCount(sp.recordings - (sp.total?.recordings ?? sp.canonical), ui.lang)} <T en="more are copies, counted once" he="נוספות הן עותקים, נספרות פעם אחת" />{/if}
     </p>
   </header>
 
@@ -233,7 +233,7 @@
                 {#if p.started}<circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="{(p.done / Math.max(1, s.r.length)) * 94.25} 94.25" transform="rotate(-90 18 18)" />{/if}
               </svg>
               <div class="sm">
-                <a href={browseHref({ filter: { se: [s.id] } }, null)}><bdi dir="auto">{seriesName(s)}</bdi></a>
+                <a dir="auto" href={browseHref({ filter: { se: [s.id] } }, null)}>{seriesName(s)}</a>
                 <span class="quiet">
                   {#if p.started}{p.done}/{s.r.length} <T en="finished" he="נשמעו" />{:else}{s.r.length} <T en="recordings" he="הקלטות" />{/if} · {formatHours(s.hours, ui.lang)} <T en="h" he="ש׳" />
                 </span>
@@ -430,6 +430,7 @@
     flex: 1;
   }
   .sm a {
+    text-align: match-parent;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -24,6 +24,8 @@ import {
   speakerChips,
   subjectRoutes,
   subjectsWithPages,
+  maamarim,
+  tot,
 } from './a2/list';
 
 const SERIES_SHOWN = 30;
@@ -39,7 +41,7 @@ function workTree(ctx: Ctx, model: Model, works: readonly Subject[]): string {
     works
       .map((w) => {
         const parts = liveChildren(model, w.i, 'work');
-        return `<li>${ctx.link(w)} <span class="count">${ctx.count(w.canonical)}</span>${workTree(ctx, model, parts)}</li>`;
+        return `<li>${ctx.link(w)} <span class="count">${ctx.count(tot(w))}</span>${workTree(ctx, model, parts)}</li>`;
       })
       .join('') +
     `</ul>`
@@ -53,8 +55,12 @@ function seriesOf(ctx: Ctx, model: Model, sid: string): string {
   return (
     `<ul class="series-list">${shown
       .map((s) => {
+        // The page is about the work and names the speaker: the title keeps only what is left of the path.
         const sp = model.speaker(s.speaker_id);
-        return `<li>${ctx.link(s)}${sp ? ` · ${ctx.pick(sp.name_he, sp.name_en)}` : ''} <span class="count">${ctx.count(s.count)}</span></li>`;
+        const spName = sp ? ctx.pick(sp.name_he, sp.name_en) : '';
+        const t = ctx.seriesTitle(s, { work: sid, speaker: s.speaker_id });
+        const label = t ? t + (spName ? ` · ${spName}` : '') : spName || ctx.seriesTitle(s);
+        return `<li>${ctx.link(s, label)} <span class="count">${ctx.count(s.count)}</span></li>`;
       })
       .join('')}</ul>` + (list.length > shown.length ? `<p class="more">${ctx.ui(`and ${list.length - shown.length} more`, `ועוד ${list.length - shown.length}`)}</p>` : '')
   );
@@ -87,7 +93,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
 function rebbePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): string {
   const s = model.subjects[route.data.item]!;
   const list = canonical(model, model.bySubject(s.i));
-  const pieces = liveChildren(model, s.i, 'piece').sort((a, b) => b.canonical - a.canonical || a.ord - b.ord);
+  const pieces = maamarim(model, s.i).sort((a, b) => tot(b) - tot(a) || a.ord - b.ord);
   const top =
     section(ctx.ui('Works', 'ספרים'), workTree(ctx, model, liveChildren(model, s.i, 'work'))) +
     section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, list)) +
@@ -109,10 +115,16 @@ function workPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): st
   const secs = liveChildren(model, s.i, 'section');
   const numbered = secs.filter(isNumbered);
   const named = secs.filter((x) => !isNumbered(x));
-  const pieces = liveChildren(model, s.i, 'piece');
+  const pieces = maamarim(model, s.i);
   const top =
     section(ctx.ui('Parts', 'חלקים'), workTree(ctx, model, liveChildren(model, s.i, 'work'))) +
-    section(ctx.ui('Chapters and sections', 'פרקים'), grid(ctx, numbered, undefined, true) + grid(ctx, named)) +
+    section(
+      ctx.ui('Chapters and sections', 'פרקים'),
+      grid(ctx, numbered, undefined, true) +
+        // Sections without a chapter number (introductions, a title page) follow the numbered grid under their own label.
+        (named.length && numbered.length ? `<h3 class="grid-h">${ctx.ui('Introductions and other sections', 'הקדמות וחלקים נוספים')}</h3>` : '') +
+        grid(ctx, named),
+    ) +
     section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, pieces)) +
     section(ctx.ui('Speakers', 'מגידי שיעור'), speakerChips(ctx, model, list)) +
     section(ctx.ui('Series', 'סדרות'), seriesOf(ctx, model, s.sid));
@@ -127,7 +139,7 @@ function sectionPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>):
   const kids = liveChildren(model, s.i, 'section');
   const top =
     section(ctx.ui('Sections', 'פרקים'), grid(ctx, kids, undefined, kids.every(isNumbered))) +
-    section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, liveChildren(model, s.i, 'piece')));
+    section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, maamarim(model, s.i)));
   return renderSubject(model, ctx, route, { nav, top });
 }
 

@@ -14,7 +14,7 @@
   import { labelOf, tr, ui } from '../../lib/i18n.svelte';
   import { formatCount } from '../../lib/format';
   import Icon from '../../lib/Icon.svelte';
-  import { REBBE_HUES, UNOWNED, getTree, hoursText, pathTo, type TNode } from './tree';
+  import { rebbeColor, UNOWNED, getTree, hoursText, pathTo, type TNode } from './tree';
   import Icicle from './Icicle.svelte';
   import Strip from './Strip.svelte';
   import Table from './Table.svelte';
@@ -73,6 +73,7 @@
     <h1>{tr('Seforim', 'ספרים')}</h1>
     <p data-testid="seforim-missing">{tr('No recordings of this text were found.', 'לא נמצאו הקלטות של טקסט זה.')} <a href="/seforim">{tr('All seforim', 'כל הספרים')}</a></p>
   {:else}
+    {@const tot = zoom.s?.total}
     <nav class="xs-crumbs" aria-label={tr('Breadcrumb', 'פירורי לחם')}>
       {#if zoom !== tree.root}<a href={href('/seforim', keep)}>{tr('Seforim', 'ספרים')}</a>{/if}
       {#each crumbs as c (c.key)}
@@ -83,8 +84,8 @@
     <header class="xs-head">
       <h1><bdi dir="auto">{label(zoom)}</bdi></h1>
       <p class="xs-stats" data-testid="seforim-stats" data-tenths={zoom.t}>
-        {hoursText(zoom.t, ui.lang)} {tr('hours', 'שעות')} · {formatCount(zoom.n, ui.lang)} {tr('recordings', 'הקלטות')} ·
-        {formatCount(zoom.sp, ui.lang)} {tr('teachers', 'מגידי שיעור')}
+        {hoursText(tot ? Math.round(tot.hours * 10) : zoom.t, ui.lang)} {tr('hours', 'שעות')} · {formatCount(tot?.recordings ?? zoom.n, ui.lang)} {tr('recordings', 'הקלטות')} ·
+        {formatCount(tot?.speakers ?? zoom.sp, ui.lang)} {tr('teachers', 'מגידי שיעור')}
       </p>
       <p class="xs-links">
         {#if zoom.s || zoom === tree.root}
@@ -103,7 +104,7 @@
       <p class="xs-key">
         {#if zoom === tree.root}
           {#each rebbes as r (r.key)}
-            <span class="xs-sw" style:--c={`var(--wa-color-${REBBE_HUES[r.hue]}-60)`}></span><bdi dir="auto">{label(r)}</bdi>
+            <span class="xs-sw" style:--c={rebbeColor(r.hue)}></span><bdi dir="auto">{label(r)}</bdi>
           {/each}
           <span class="xs-sw" style:--c="var(--wa-color-gray-60)"></span>{tr('no rebbe', 'ללא רבי')}.
         {/if}

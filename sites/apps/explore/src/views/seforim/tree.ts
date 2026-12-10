@@ -16,8 +16,9 @@
 import type { RecordingIndex, Subject, SubjectIndex } from '@tlt/data/types';
 
 const TREE = new Set(['rebbe', 'work', 'section', 'piece']);
-/** Chart hues of the rebbes with recordings, in order (stack.md, explore identity). */
-export const REBBE_HUES = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple'] as const;
+/** Chart colours of the rebbes with recordings, in order: lib/rebbe-colors.ts (CVD-checked). */
+export { REBBE_TOKENS as REBBE_HUES, rebbeColor } from '../../lib/rebbe-colors';
+import { REBBE_TOKENS as REBBE_HUES } from '../../lib/rebbe-colors';
 
 export const ROOT = -1;
 export const UNOWNED = -2;
@@ -68,7 +69,12 @@ export function getTree(index: RecordingIndex, subjects: Subject[]): Tree {
 }
 
 export function buildTree(index: RecordingIndex, subjects: Subject[]): Tree {
-  const isTree = (i: number) => TREE.has(subjects[i]!.facet);
+  // Only maamarim and sichos are pieces here: `piece:none:…` sids are HM leaf categories
+  // (`PieceKind` 'category': sicha topics, niggun albums, dates), never a maamar.
+  const isTree = (i: number) => {
+    const s = subjects[i]!;
+    return TREE.has(s.facet) && !(s.facet === 'piece' && s.sid.startsWith('piece:none:'));
+  };
   const up = (i: number): number => {
     const s = subjects[i]!;
     if (s.parent != null && isTree(s.parent)) return s.parent;
@@ -136,7 +142,7 @@ export function buildTree(index: RecordingIndex, subjects: Subject[]): Tree {
     for (const c of x.children) visit(c, depth + 1);
   };
   visit(root, 0);
-  root.children.filter((c) => c.s?.facet === 'rebbe').forEach((r, i) => setHue(r, i % REBBE_HUES.length));
+  root.children.filter((c) => c.s?.facet === 'rebbe').forEach((r, i) => setHue(r, i < REBBE_HUES.length ? i : -1)); // never cycled: an eighth would be gray
   apportion(root, Math.round(root.value / 360));
   const bySlug = new Map<string, TNode>();
   for (const x of byKey.values()) if (x.s) bySlug.set(x.s.slug, x);

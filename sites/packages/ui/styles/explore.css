@@ -1,11 +1,21 @@
 /* Explore site layer: the night sky. Loaded after shared.css. */
 @layer tlt {
+  /*
+   * The night sky: a faint starfield tiled over the page (a 23rem tile with eight stars of
+   * different sizes), so it reads as a texture, not as four lone dots that look like stray marks.
+   */
   .shiurim-explore body {
+    --tlt-star: color-mix(in oklab, var(--wa-color-text-normal) 38%, transparent);
+    --tlt-star-dim: color-mix(in oklab, var(--wa-color-text-normal) 20%, transparent);
     background:
-      radial-gradient(1px 1px at 12% 18%, color-mix(in oklab, var(--wa-color-text-normal) 70%, transparent) 50%, transparent 51%),
-      radial-gradient(1px 1px at 72% 8%, color-mix(in oklab, var(--wa-color-text-normal) 60%, transparent) 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 46% 32%, color-mix(in oklab, var(--wa-color-text-normal) 50%, transparent) 50%, transparent 51%),
-      radial-gradient(1px 1px at 88% 44%, color-mix(in oklab, var(--wa-color-text-normal) 60%, transparent) 50%, transparent 51%),
+      radial-gradient(1px 1px at 7% 12%, var(--tlt-star) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 31% 63%, var(--tlt-star-dim) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1.5px 1.5px at 54% 27%, var(--tlt-star) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 77% 81%, var(--tlt-star-dim) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 91% 44%, var(--tlt-star) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 18% 89%, var(--tlt-star-dim) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1.5px 1.5px at 66% 6%, var(--tlt-star-dim) 50%, transparent 51%) 0 0 / 23rem 23rem,
+      radial-gradient(1px 1px at 42% 96%, var(--tlt-star) 50%, transparent 51%) 0 0 / 23rem 23rem,
       radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--wa-color-brand-50) 22%, transparent), transparent 70%),
       radial-gradient(50rem 30rem at -10% 110%, color-mix(in oklab, var(--wa-color-cyan-50) 14%, transparent), transparent 70%),
       var(--wa-color-surface-default);

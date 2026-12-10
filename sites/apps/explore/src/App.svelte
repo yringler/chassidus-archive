@@ -97,7 +97,10 @@
     }
   }
 
-  const current = (href: string) => route !== null && (href === '/' ? route.view === 'today' : route.href.startsWith(href));
+  // Voices (a maamar's or section's readers) is part of Seforim; Today owns `/`, `/today` and `/day/…`.
+  const current = (href: string) =>
+    route !== null &&
+    (href === '/' ? route.view === 'today' : href === '/seforim' ? route.view === 'seforim' || route.view === 'voices' : route.href.startsWith(href));
 </script>
 
 <svelte:window onpopstate={() => router.sync()} onclick={onClick} onkeydown={onKey} />

@@ -25,6 +25,7 @@ import type {
   Subject,
 } from '@tlt/data/types';
 import { BARAS_SPEAKER_ID } from '@tlt/data/types';
+import { isYomTov, namedDays } from './holidays';
 
 /** gurari files are speaker 73 (`../gurari/sync.json`, types.ts). */
 export const GURARI_SPEAKER_ID = 73;
@@ -35,26 +36,6 @@ export const MAX_TAGLINE = 90;
 /** Days before a yom tov in which the calendar slot shows the `before_yom_tov` entry. */
 export const YOM_TOV_WINDOW_DAYS = 14;
 
-/**
- * The days that make the calendar slot switch to its `before_yom_tov` entry: the yamim
- * tovim and the main Chassidic yomim tovim, as `cal:` sids (Tishrei = 01 … Elul = 12;
- * Adar and Adar II = 06). The window includes the day itself.
- */
-export const YOM_TOV_CAL = new Set([
-  'cal:01-01', // Rosh Hashana
-  'cal:01-10', // Yom Kippur
-  'cal:01-15', // Sukkos
-  'cal:01-22', // Shemini Atzeres
-  'cal:03-19', // Yud-Tes Kislev
-  'cal:03-25', // Chanuka
-  'cal:05-10', // Yud Shvat
-  'cal:06-14', // Purim
-  'cal:07-15', // Pesach
-  'cal:08-18', // Lag BaOmer
-  'cal:09-06', // Shavuos
-  'cal:10-12', // Yud-Beis Tammuz
-  'cal:12-18', // Chai Elul
-]);
 
 export interface InputPaths {
   /** `dist/data/v1/` (or the fixture). */
@@ -93,8 +74,10 @@ export interface TodayDay {
   p: [string, string, string] | null;
   /** Today's Tanya Yomi portion: [en, he, path]. */
   t: [string, string, string] | null;
-  /** Today's Rambam (one chapter): [en, he, path]. */
+  /** Today's Rambam (one chapter): [en, he, path]; both labels are the Hebrew halachos name (הלכות שחיטה פרק יג). */
   r: [string, string, string] | null;
+  /** The day's named days from `@hebcal/core` (Rosh Chodesh, Chanukah, a fast …): [en, he] pairs; omitted when none. */
+  n?: [string, string][];
   /** 1 within YOM_TOV_WINDOW_DAYS before a yom tov (the calendar slot shows `before_yom_tov`). */
   y: 0 | 1;
 }
@@ -180,8 +163,9 @@ export function deriveModel(r: RawInputs): PageModel {
     manifest: r.manifest,
     build: r.manifest.build,
     counts: {
-      recordings: c.recordings,
-      hours: Math.round(c.hours),
+      // The headline rule (data-layer.md#totals: canonical, no teacher duplicates) when the build has it.
+      recordings: c.headline?.recordings ?? c.recordings,
+      hours: Math.round(c.headline?.hours ?? c.hours),
       speakers: c.speakers,
       sources,
       bothSites: r.clusters.filter((k) => k.kind === 'cross_site').length,
@@ -268,18 +252,22 @@ function label(s: Subject | undefined): Bilingual | null {
 /** The luach cut into calendar months, keeping only what the Today strip shows. */
 export function todayMonths(luach: Luach, bySid: Map<string, Subject>, links: Links): TodayMonth[] {
   const days = luach.days;
-  // y: a yom tov day within the next YOM_TOV_WINDOW_DAYS days (today included).
-  const ytDates = days.filter((d) => YOM_TOV_CAL.has(d.cal)).map((d) => d.d);
+  // y: a yom tov day (holidays.ts: hebcal plus the Chassidic yomim tovim) within the next
+  // YOM_TOV_WINDOW_DAYS days (today included).
+  const ytDates = days.filter((d) => isYomTov(d.d, d.cal, d.events)).map((d) => d.d);
   const beforeYt = (d: string): boolean => {
     const end = addDays(d, YOM_TOV_WINDOW_DAYS);
     return ytDates.some((y) => y >= d && y <= end);
   };
-  const reading = (x: LuachDay['learning']['tanya'], fallback: string | null): [string, string, string] | null => {
+  const reading = (x: LuachDay['learning']['tanya'], fallback: string | null, heOnly = false): [string, string, string] | null => {
     if (!x) return null;
     const path = (x.sids.length ? bySid.get(x.sids[0]!)?.path : undefined) ?? fallback;
     // "Tanya: Likkutei Amarim, 4" → "Likkutei Amarim, 4": the strip's own label already says Tanya.
-    const en = x.label.en.replace(/^Tanya:\s*/, '');
-    const he = x.label.he.replace(/^תניא:\s*/, '');
+    // Rambam: the data's Hebrew halachos labels (`halachos[].label_he`) when the build has them.
+    const he = x.halachos?.length ? x.halachos.map((h) => h.label_he).join(', ') : x.label.he.replace(/^תניא:\s*/, '');
+    // The Rambam is named by its Hebrew halachos in both interface languages (hebcal's English
+    // names, "Ritual Slaughter", are not what anyone learning it calls it).
+    const en = heOnly ? he : x.label.en.replace(/^Tanya:\s*/, '');
     return path ? [en, he, path] : null;
   };
   const months = new Map<string, TodayMonth>();
@@ -301,9 +289,11 @@ export function todayMonths(luach: Luach, bySid: Map<string, Subject>, links: Li
       c: bySid.get(d.cal)?.path ?? null,
       p: parsha,
       t: reading(d.learning.tanya, links.tanya),
-      r: reading(d.learning.rambam1, links.rambam),
+      r: reading(d.learning.rambam1, links.rambam, true),
       y: beforeYt(d.d) ? 1 : 0,
     };
+    const named = namedDays(d.d, d.events);
+    if (named.length) month.days[Number(d.d.slice(8, 10)) - 1]!.n = named;
   }
   return [...months.values()];
 }

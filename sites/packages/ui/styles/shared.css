@@ -231,11 +231,79 @@
   tlt-player[data-state='error'] .tlt-p-play {
     opacity: 0.5;
   }
+  .tlt-p-time {
+    direction: ltr;
+  }
+  /* The "More controls" toggle: a checkbox drawn as a chevron, shown on phones only. */
+  .tlt-p .tlt-p-x {
+    display: none;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    border: 0;
+    border-radius: var(--wa-border-radius-pill);
+    appearance: none;
+    /* a down-pointing triangle from two half-squares, in the quiet text colour */
+    --c: var(--wa-color-text-quiet);
+    background:
+      linear-gradient(45deg, transparent 50%, var(--c) 50%) calc(50% - 0.25rem) 50% / 0.5rem 0.5rem no-repeat,
+      linear-gradient(135deg, var(--c) 50%, transparent 50%) calc(50% + 0.25rem) 50% / 0.5rem 0.5rem no-repeat;
+    cursor: pointer;
+    transition: rotate 0.15s;
+  }
+  .tlt-p .tlt-p-x:hover {
+    background-color: var(--wa-color-neutral-fill-quiet);
+  }
+  .tlt-p .tlt-p-x:checked {
+    rotate: 180deg;
+  }
+  /*
+   * Phones: one compact row (play, title over seek and time, the toggle); the skip, part and
+   * speed controls wrap to a second row only while the toggle is on.
+   */
   @media (max-width: 30rem) {
+    .tlt-p {
+      gap: var(--wa-space-2xs) var(--wa-space-2xs);
+      padding: var(--wa-space-xs) var(--wa-space-s);
+    }
+    .tlt-p .tlt-p-play {
+      order: -2;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
     .tlt-p-main {
       order: -1;
-      flex-basis: 100%;
+      flex: 1 1 0;
       margin: 0;
+      gap: 0 var(--wa-space-xs);
+    }
+    .tlt-p-title {
+      font-size: var(--wa-font-size-s);
+    }
+    .tlt-p-time {
+      font-size: var(--wa-font-size-xs);
+    }
+    .tlt-p .tlt-p-x {
+      display: block;
+      order: -1;
+    }
+    .tlt-p:not(:has(.tlt-p-x:checked)) > :is(.tlt-p-skip, .tlt-p-prev, .tlt-p-next, .tlt-p-speed) {
+      display: none;
+    }
+    /* Expanded: a line break (the container's ::after is a flex item), then the other controls. */
+    .tlt-p > :is(.tlt-p-skip, .tlt-p-prev, .tlt-p-next, .tlt-p-speed) {
+      order: 1;
+    }
+    .tlt-p-msg {
+      order: 2;
+    }
+    .tlt-p:has(.tlt-p-x:checked)::after {
+      content: '';
+      flex-basis: 100%;
+    }
+    .tlt-p .tlt-p-speed {
+      margin-inline-start: auto;
     }
   }
 }

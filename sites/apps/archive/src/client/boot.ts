@@ -23,6 +23,10 @@ const box = (t: EventTarget | null): void => {
   if (t instanceof Element && t.closest('[data-search-box]')) void import('./search').then((m) => m.box());
 };
 
+// The header search box's placeholder in the interface language (an attribute carries one language).
+const q = document.querySelector<HTMLInputElement>('[data-ph-he]');
+if (q && document.documentElement.dataset['ui'] === 'he') q.placeholder = q.dataset['phHe']!;
+
 scan(document);
 box(document.activeElement);
 document.addEventListener('tlt:swap', (e) => scan(e.target as ParentNode));

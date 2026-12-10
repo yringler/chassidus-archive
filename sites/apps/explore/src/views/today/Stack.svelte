@@ -1,8 +1,8 @@
 <!--
   One stack of the Today view: a card with a heading, Play / Queue all, the first rows and
   "Show more". The rows come from the engine (canonical recordings, copies folded). With
-  `role` set, the rows are split by the `cal_role` of `roleSid` in each row's detail (fetched
-  on demand: the index has no roles), "about this day" or "said on this day".
+  `role` set, the rows are split by their role for `roleSid`, "about this day" or "said on this
+  day", from `calendar/counts.json` `roles` (older builds: each row's detail, fetched on demand).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -87,15 +87,27 @@
       rows = [];
       total = null;
       const want = role === 'about' ? ['occasion', 'both'] : ['delivered', 'both'];
-      engine
-        .select({ filter: f })
-        .then((all) => Promise.all(Array.from(all, (o) => data.detail(o))))
-        .then((ds) => {
-          const list = ds.filter((d) => d && want.includes(d.cal_role[roleSid] ?? '')).map((d) => d!.o);
-          split = { key: k, list };
-          done(list.length, list.slice(0, n));
-        })
-        .catch(() => done(0, []));
+      const rr = data.counts?.roles?.[roleSid];
+      const finish = (list: Ordinal[]) => {
+        split = { key: k, list };
+        done(list.length, list.slice(0, n));
+      };
+      if (rr) {
+        // counts.json lists the sid's `delivered` and `both` rows: no detail chunk is fetched.
+        const del = new Set(rr.delivered);
+        const both = new Set(rr.both);
+        engine
+          .select({ filter: f })
+          .then((all) => finish(Array.from(all).filter((o) => (role === 'about' ? !del.has(o) : del.has(o) || both.has(o)))))
+          .catch(() => done(0, []));
+      } else {
+        // Older builds: each row's role from its detail (one 500-row chunk at a time).
+        engine
+          .select({ filter: f })
+          .then((all) => Promise.all(Array.from(all, (o) => data.detail(o))))
+          .then((ds) => finish(ds.filter((d) => d && want.includes(d.cal_role[roleSid] ?? '')).map((d) => d!.o)))
+          .catch(() => done(0, []));
+      }
     }
     return () => (stale = true);
   });

@@ -5,7 +5,8 @@
     <RecordingRow o={ordinal} />          the default row
     <RecordingRow o={o} showSpeaker={false} />
 
-  Titles are data: they are rendered as text (never {@html}) and isolated with dir="auto".
+  Titles are data: they are rendered as text (never {@html}) and isolated with dir="auto" on the
+  truncating element itself, so the ellipsis is at the end of a Hebrew title in the English page.
 -->
 <script lang="ts">
   import type { Ordinal } from '@tlt/data/types';
@@ -36,11 +37,11 @@
       <Icon name={current && player.state === 'playing' ? 'pause' : 'play'} />
     </button>
     <div class="xp-row-main">
-      <span class="xp-row-title"><bdi dir="auto">{row.title}</bdi></span>
+      <span class="xp-row-title" dir="auto">{row.title}</span>
       <span class="xp-row-meta">
-        {#if showSpeaker && speaker}<bdi dir="auto">{speaker}</bdi> · {/if}{formatDuration(row.d, ui.lang)}
-        {#if done}· <span class="xp-row-done">{tr('finished', 'נשמע')}</span>{/if}
-        {#if row.c !== null}· <span>{tr('copy', 'עותק')}</span>{/if}
+        {#if showSpeaker && speaker}<bdi dir="auto">{speaker}</bdi>{' · '}{/if}{formatDuration(row.d, ui.lang)}
+        {#if done}{' · '}<span class="xp-row-done">{tr('finished', 'נשמע')}</span>{/if}
+        {#if row.c !== null}{' · '}<span>{tr('copy', 'עותק')}</span>{/if}
       </span>
     </div>
     <button
@@ -101,7 +102,10 @@
     flex-direction: column;
     min-width: 0;
   }
+  /* The title carries its own direction (dir="auto"), so the ellipsis falls at the end of a
+     Hebrew title too, and aligns with the interface (match-parent). Truncation is CSS only. */
   .xp-row-title {
+    text-align: match-parent;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

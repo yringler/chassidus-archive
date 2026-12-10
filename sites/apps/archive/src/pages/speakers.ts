@@ -28,6 +28,8 @@ import {
   section,
   slicePage,
   sortGrouped,
+  tot,
+  totHours,
 } from './a2/list';
 
 const SHOWN = 10;
@@ -39,7 +41,7 @@ const speakersOf = (model: Model): Speaker[] => model.speakers.filter((s) => s.r
 const rowsOf = (model: Model, id: SpeakerId): Ordinal[] => canonical(model, model.bySpeaker(id));
 
 function index(model: Model, ctx: Ctx, path: string): string {
-  const all = speakersOf(model).sort((a, b) => b.canonical - a.canonical || a.id - b.id);
+  const all = speakersOf(model).sort((a, b) => tot(b) - tot(a) || a.id - b.id);
   const big = all.filter((s) => s.canonical >= 2);
   const small = all.filter((s) => s.canonical < 2);
   const srcs = (s: Speaker) =>
@@ -53,7 +55,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
     big
       .map(
         (s) =>
-          `<tr><td>${ctx.link(s)}</td><td data-v="${s.canonical}">${ctx.count(s.canonical)}</td><td data-v="${s.hours}">${s.hours}</td><td>${srcs(s)}</td></tr>`,
+          `<tr><td>${ctx.link(s)}</td><td data-v="${tot(s)}">${ctx.count(tot(s))}</td><td data-v="${totHours(s)}">${totHours(s)}</td><td>${srcs(s)}</td></tr>`,
       )
       .join('') +
     `</tbody></table>`;
@@ -103,7 +105,8 @@ function seriesOf(model: Model, ctx: Ctx, id: SpeakerId): string {
   return (
     countChips(
       ctx,
-      shown.map((s) => [ctx.link(s), s.count]),
+      // The page is about the speaker: leave their name out of each series title.
+      shown.map((s) => [ctx.link(s, ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s)), s.count]),
     ) +
     (list.length > shown.length
       ? `<p class="more">${ctx.ui(`The ${shown.length} largest of ${list.length} series.`, `${shown.length} הגדולות מתוך ${list.length} סדרות.`)} <a href="${ctx.esc(ctx.explore(`/speakers/${id}`))}">${ctx.ui('All of them in the interactive site', 'כולן באתר האינטראקטיבי')}</a></p>`
@@ -135,9 +138,9 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<Paged<SpeakerId>>): st
   const main =
     `<h1>${ctx.label(sp)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
     lede(ctx, [
-      nRecordings(ctx, sp.canonical),
-      sp.hours > 0 && ctx.hours(sp.hours),
-      sp.recordings > sp.canonical && ctx.ui(`${ctx.count(sp.recordings)} listings with copies`, `${ctx.count(sp.recordings)} רישומים כולל עותקים`),
+      nRecordings(ctx, tot(sp)),
+      totHours(sp) > 0 && ctx.hours(totHours(sp)),
+      sp.recordings > tot(sp) && ctx.ui(`${ctx.count(sp.recordings)} listings with copies`, `${ctx.count(sp.recordings)} רישומים כולל עותקים`),
       srcs.map((k) => ctx.ui(...(SRC_NAMES[k] ?? [k, k]))).join(', '),
     ]) +
     (page === 1 ? top : '') +
@@ -150,7 +153,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<Paged<SpeakerId>>): st
     path: route.path,
     main,
     crumbs: [{ label: ctx.ui(...S.speakers), href: '/speakers', name: S.speakers[0] }, { label: ctx.label(sp), name: nm }],
-    description: `${[sp.name_en, sp.name_he].filter(Boolean).join(' · ')}: ${sp.canonical} recordings`,
+    description: `${[sp.name_en, sp.name_he].filter(Boolean).join(' · ')}: ${tot(sp)} recordings`,
     explore: `/speakers/${sp.id}`,
     jsonLd: [{ '@context': 'https://schema.org', '@type': sp.is_person ? 'Person' : 'Organization', name: nm, url: ctx.abs(sp.path) }],
     bodyClass: 'page-speaker',

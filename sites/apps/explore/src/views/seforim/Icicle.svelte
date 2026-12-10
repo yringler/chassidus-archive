@@ -14,7 +14,7 @@
   import { scaleSqrt } from 'd3-scale';
   import { labelOf, tr, ui } from '../../lib/i18n.svelte';
   import { formatCount } from '../../lib/format';
-  import { REBBE_HUES, hoursText, type TNode } from './tree';
+  import { hoursText, rebbeColor, type TNode } from './tree';
 
   let {
     zoom,
@@ -67,15 +67,20 @@
 
   const maxSp = $derived(Math.max(1, ...boxes.filter((b) => b.d > 0).map((b) => b.x.sp)));
   const shade = $derived(scaleSqrt().domain([0, maxSp]).range([0.28, 1]).clamp(true));
-  const fill = (x: TNode) => `var(--wa-color-${x.hue >= 0 ? REBBE_HUES[x.hue] : 'gray'}-60)`;
+  const fill = (x: TNode) => rebbeColor(x.hue);
 
   const label = (x: TNode) => (x.s ? labelOf(x.s) || x.s.slug : x.key === -2 ? tr('Other maamarim and sichos', 'מאמרים ושיחות נוספים') : tr('All seforim', 'כל הספרים'));
   const fit = (s: string, w: number) => {
     const n = Math.max(0, Math.floor((w - 10) / 7.2));
     return s.length <= n ? s : n > 2 ? s.slice(0, n - 1) + '…' : '';
   };
-  const describe = (x: TNode) =>
-    `${label(x)}: ${hoursText(x.t, ui.lang)} ${tr('hours', 'שעות')}, ${formatCount(x.n, ui.lang)} ${tr('recordings', 'הקלטות')}, ${formatCount(x.sp, ui.lang)} ${tr('teachers', 'מגידי שיעור')}`;
+  // The zoomed node shows its headline totals (`Subject.total`, the same everywhere); the boxes
+  // below share its height, so they keep the tree's own apportioned tenths.
+  const tenths = (x: TNode) => (x === zoom && x.s?.total ? Math.round(x.s.total.hours * 10) : x.t);
+  const describe = (x: TNode) => {
+    const tot = x === zoom ? x.s?.total : undefined;
+    return `${label(x)}: ${hoursText(tenths(x), ui.lang)} ${tr('hours', 'שעות')}, ${formatCount(tot?.recordings ?? x.n, ui.lang)} ${tr('recordings', 'הקלטות')}, ${formatCount(tot?.speakers ?? x.sp, ui.lang)} ${tr('teachers', 'מגידי שיעור')}`;
+  };
 
   // Focus starts on the zoomed node's first child.
   $effect(() => {
@@ -95,6 +100,13 @@
   });
   const hovered = $derived(boxes.find((b) => b.x.key === hoverKey)?.x);
   const shown = $derived(hovered ?? (hasFocus ? focused : (selected ?? focused)));
+  // A box too thin for its own label gets one floating beside it while pointed at or focused.
+  const tip = $derived.by(() => {
+    const x = hovered ?? (hasFocus ? focused : undefined);
+    const b = x && boxes.find((b) => b.x === x);
+    if (!b || b.y1 - b.y0 >= 16) return undefined;
+    return { b, top: Math.min(H - 22, Math.max(0, (b.y0 + b.y1) / 2 - 11)) };
+  });
 
   function move(x: TNode | undefined) {
     if (x) focusKey = x.key;
@@ -174,12 +186,22 @@
               {@const tx = ui.dir === 'rtl' ? x0 + w - 6 : x0 + 6}
               <text x={tx} y={b.y0 + 13} text-anchor="start">{fit(label(b.x), w)}</text>
               {#if h >= 32}
-                <text class="xi-h" x={tx} y={b.y0 + 28} text-anchor="start">{fit(`${hoursText(b.x.t, ui.lang)} ${tr('h', 'ש׳')}`, w)}</text>
+                <text class="xi-h" x={tx} y={b.y0 + 28} text-anchor="start">{fit(`${hoursText(tenths(b.x), ui.lang)} ${tr('h', 'ש׳')}`, w)}</text>
               {/if}
             {/if}
           </g>
         {/each}
       </svg>
+    {/if}
+    {#if tip}
+      <span
+        class="xi-tip"
+        aria-hidden="true"
+        data-testid="icicle-tip"
+        style:top="{tip.top}px"
+        style:inset-inline-start="{xOf(tip.b.d) + 4}px"
+        style:max-width="{Math.max(120, wOf(tip.b.d) - 8)}px"><bdi dir="auto">{label(tip.b.x)}</bdi></span
+      >
     {/if}
   </div>
   <p id="xi-info" class="xi-info" aria-live="polite" data-testid="icicle-info" data-key={shown.key} data-tenths={shown.t}>
@@ -189,6 +211,7 @@
 
 <style>
   .xi-box {
+    position: relative;
     border-radius: var(--wa-border-radius-m);
     outline-offset: 2px;
   }
@@ -230,6 +253,20 @@
   .xi-h {
     fill: var(--wa-color-text-quiet);
     font-variant-numeric: tabular-nums;
+  }
+  .xi-tip {
+    position: absolute;
+    padding: 0 0.4em;
+    border-radius: var(--wa-border-radius-s);
+    background: var(--wa-color-surface-raised);
+    color: var(--wa-color-text-normal);
+    box-shadow: var(--wa-shadow-s);
+    font-size: 12px;
+    line-height: 22px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
   }
   .xi-info {
     min-height: 1.5em;
