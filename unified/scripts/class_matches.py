@@ -24,7 +24,8 @@ Overrides matches.json (applied after alignment):
       parts with no item there, and a rejected class's files, become X. decided_by override.
   key 'file:<media_id>'   decision "reject" | {"hm_item_id": n}
 Multi-hit hold (after overrides): tier-A rule matches that claim one HM recording for otzer files that are not
-within-site duplicates of each other become tier B, method multi_hit (see hold_multi_hits).
+duplicates of each other (one within-site cluster, or one upload in two classes: lengths within 1 s and agreeing
+opening words) become tier B, method multi_hit (see hold_multi_hits).
 Then every tier-A match joins its otzer file to the HM item's cluster (cross_site), and clusters/ is
 re-emitted; matches.hm_cluster_id becomes the final cluster of the HM item.
 
@@ -101,7 +102,7 @@ def feats(ctx, o, dur, c):
     cats = ctx.inputs.by_key('hm_categories')
     cids = c['category_ids'] or []
     ct = cats[cids[0]]['title'] if cids and cids[0] in cats else None
-    return m.score(o['title'], o['litwork'], dur, c, xref.hm_ctext(ctx, c), ct)
+    return m.score(o['title'], o['litwork'], dur, c, xref.hm_ctext(ctx, c), ct, xref.dibur_match(ctx, o, c['id']))
 
 
 def evidence(ctx, media, durs, al, credit):
@@ -205,11 +206,34 @@ def apply_alignment(ctx, rows, al):
     return stats
 
 
+def _same_upload(ctx, a, b):
+    """Two otzer files in different classes that are one recording uploaded twice: lengths within 1 s and, when
+    both classes name a maamar, opening words that agree (one a prefix of the other, at least 2 words). Two parts
+    of one class are never one recording (1002864/1002865, parts 3 and 4 of one length)."""
+    media = ctx.inputs.by_key('oz_media')
+    durs = ctx.state['matches.durs']
+    ma, mb = media[a['otzer_media_id']], media[b['otzer_media_id']]
+    ca, cb = xref.oz_class_of(ma), xref.oz_class_of(mb)
+    if ca is None or cb is None or ca == cb:
+        return False
+    da, db = durs.get(ma['id']), durs.get(mb['id'])
+    if da is None or db is None or abs(da - db) > 1:
+        return False
+    oz = ctx.state['subjects.otzer_facets']
+    wa, wb = xref.piece_words(oz.get(ca)), xref.piece_words(oz.get(cb))
+    if wa and wb:
+        return any(x == y or (len(min(x, y, key=len).split()) >= 2 and
+                              (x.startswith(min(x, y, key=len)) and y.startswith(min(x, y, key=len))))
+                   for x in wa for y in wb)
+    return True
+
+
 def hold_multi_hits(ctx, rows):
     """Tier-A rule matches that claim one HM recording (an HM item, or its within-site cluster) for otzer files that
-    are not duplicates of each other (not in one within-site otzer cluster) cannot all be right: each becomes
-    tier B, method multi_hit, until a person decides (a match_multi_hit review row; matches.json file:<id>
-    {"hm_item_id": n} restores one). They do not feed cross_site. Override matches are never held."""
+    are not duplicates of each other cannot all be right: each becomes tier B, method multi_hit, until a person
+    decides (a match_multi_hit review row; matches.json file:<id> {"hm_item_id": n} restores one). They do not
+    feed cross_site. Duplicates are files in one within-site otzer cluster, or the same upload in two classes
+    (_same_upload). Override matches are never held."""
     of_rid = ctx.state['clusters.of_rid']          # within-site clusters here
     by_tgt = collections.defaultdict(list)
     for r in rows:
@@ -217,8 +241,15 @@ def hold_multi_hits(ctx, rows):
             by_tgt[of_rid.get(r['hm_item_id'], r['hm_item_id'])].append(r)
     held = 0
     for tgt, rs in by_tgt.items():
-        groups = {of_rid.get(r['rid'], r['rid']) for r in rs}
-        if len(groups) < 2:
+        if len(rs) < 2:
+            continue
+        grp = {r['rid']: of_rid.get(r['rid'], r['rid']) for r in rs}
+        for i, x in enumerate(rs):                 # join same uploads into one group
+            for y in rs[i + 1:]:
+                if grp[x['rid']] != grp[y['rid']] and _same_upload(ctx, x, y):
+                    old, new = grp[y['rid']], grp[x['rid']]
+                    grp = {k: (new if v == old else v) for k, v in grp.items()}
+        if len(set(grp.values())) < 2:
             continue
         for r in rs:
             if r['decided_by'] != 'override':

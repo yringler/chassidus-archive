@@ -9,6 +9,6 @@
  "fields":["key","otzer_ser_id","hm_ser_id","files_matched","share","method","tier"],
  "built_by":"scripts/series.py via scripts/build.py",
  "shards":[
-  {"file":"ids-144613957-1089794606489.jsonl","rows":126,"key_min":144613957,"key_max":1089794606489,"bytes":15285,"sha256":"2560e71419b20b6d32e27ea08a6cd090c254bb3ce0fb6067be5901e4f3728e4d"}
+  {"file":"ids-144613957-1089794606489.jsonl","rows":126,"key_min":144613957,"key_max":1089794606489,"bytes":15285,"sha256":"3ef07ca92b720f498a021ed11a53ff54ab49f8f8fbacbd2d60b9ca76dcd1fbd3"}
  ]
 }

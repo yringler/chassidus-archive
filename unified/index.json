@@ -1,20 +1,201 @@
 {
-  "project": "unified",
-  "subject": "One view of otzerhachassidus.com and chassidus.com (Heichal Menachem): unified speakers, subjects, series and recordings, duplicate matches, flags, a review queue with overrides, and transcript priority. Built offline from ../otzer/data and ../chassidus/data",
-  "entry_doc": "README.md",
-  "status": "scaffold: the build runs, every stage is a stub, no datasets yet",
-  "facts": {},
-  "files": [
-    {"path": "docs/overview.md", "about": "headline numbers and coverage (pending)"},
-    {"path": "docs/findings.md", "about": "findings, each marked [V]/[E]/[G] and citing data/ (pending)"},
-    {"path": "docs/method.md", "about": "fixes after the independent check, sample commands; rules and sample results (partly pending)"},
-    {"path": "docs/review-guide.md", "about": "how to decide each review kind and which override file to edit (pending)"},
-    {"path": "docs/transcript-priority.md", "about": "transcript priority: scoring, reasons with weights and trust, counts and hours, top 100"},
-    {"path": "docs/llm-label-mapping.md", "about": "the one-time LLM label mapping: scope, exact prompt, gate (pending)"},
-    {"path": "data/README.md", "about": "layout, id rules, column tables, override format, recipes"},
-    {"path": "data/overrides/", "about": "hand-edited decisions: speakers, attributions, subjects, matches, clusters, language (.json, split as -NN.json)"},
-    {"path": "raw/README.md", "about": "nothing is captured; the inputs are ../otzer/data and ../chassidus/data"},
-    {"path": "raw/SHA256SUMS", "about": "sha256 and size of every input manifest and small JSON file the build was last run on"},
-    {"path": "scripts/README.md", "about": "the scripts, the fixed stage list and the stage contract"}
+ "project": "unified",
+ "subject": "One view of otzerhachassidus.com and chassidus.com (Heichal Menachem): unified speakers, subjects, series and recordings, duplicate matches, flags, a review queue with overrides, and transcript priority. Built offline from ../otzer/data and ../chassidus/data",
+ "entry_doc": "README.md",
+ "status": "complete: the build runs end to end and verify.py passes; the review queue is open",
+ "facts": {
+  "recordings": {
+   "otzer": 8971,
+   "hm": 26178,
+   "hours_otzer": 6024.7,
+   "hours_hm": 12849.5
+  },
+  "match_tiers": {
+   "A": 2080,
+   "B": 640,
+   "C": 1137,
+   "X": 627,
+   "none": 4487
+  },
+  "class_matches_accepted": 356,
+  "speakers": {
+   "unified": 208,
+   "exact": 28,
+   "strong": 14,
+   "ambiguous": 1,
+   "otzer_only": 15,
+   "hm_only": 150
+  },
+  "subjects": 5261,
+  "subject_sources": 16018,
+  "review_open": 900,
+  "flags": 104,
+  "transcript_priority_rows": 9806,
+  "hm_longer_by_s": 3.0,
+  "byte_identical_cross_site": 0,
+  "yk_tanya_hm_series1_categories": [
+   717,
+   690,
+   664,
+   651
   ]
+ },
+ "files": [
+  {
+   "path": "docs/overview.md",
+   "about": "headline numbers and coverage, from data/summary.json"
+  },
+  {
+   "path": "docs/findings.md",
+   "about": "findings, each marked [V]/[E]/[G] and citing data/: YK Tanya = HM Series #1, the 3 s offset, provenance, overlap, speakers, structure, persons and topic decisions"
+  },
+  {
+   "path": "docs/method.md",
+   "about": "stages, rules, thresholds and counts; fixes after the independent check; sample commands and results"
+  },
+  {
+   "path": "docs/review-guide.md",
+   "about": "how to decide each review kind, which override file and key to edit, one example per override file"
+  },
+  {
+   "path": "docs/transcript-priority.md",
+   "about": "transcript priority: scoring, reasons with weights and trust, counts and hours, top 100"
+  },
+  {
+   "path": "docs/llm-label-mapping.md",
+   "about": "the one-time LLM label mapping: scope, exact prompt, gate, the user's topic and person decisions"
+  },
+  {
+   "path": "data/README.md",
+   "about": "layout, id rules, column tables, override format, recipes"
+  },
+  {
+   "path": "data/overrides/",
+   "about": "hand-edited decisions: speakers, attributions, subjects, matches, clusters, language (.json, split as -NN.json)"
+  },
+  {
+   "path": "raw/README.md",
+   "about": "nothing is captured; the inputs are ../otzer/data and ../chassidus/data"
+  },
+  {
+   "path": "raw/SHA256SUMS",
+   "about": "sha256 and size of every input manifest and small JSON file the build was last run on"
+  },
+  {
+   "path": "scripts/README.md",
+   "about": "the scripts, the fixed stage list and the stage contract"
+  },
+  {
+   "path": "data/recordings/",
+   "about": "one row per recording on either site: speaker, facets, piece, series, cluster, match tier",
+   "manifest": "data/recordings/manifest.json",
+   "rows": 35149,
+   "key": "rid"
+  },
+  {
+   "path": "data/speakers/",
+   "about": "unified speakers: otzer terms and HM authors merged",
+   "manifest": "data/speakers/manifest.json",
+   "rows": 208,
+   "key": "speaker_id"
+  },
+  {
+   "path": "data/subjects/",
+   "about": "subject concepts",
+   "manifest": "data/subjects/manifest.json",
+   "rows": 5261,
+   "key": "key"
+  },
+  {
+   "path": "data/subject_sources/",
+   "about": "every source label and the subject(s) it maps to",
+   "manifest": "data/subject_sources/manifest.json",
+   "rows": 16018,
+   "key": "key"
+  },
+  {
+   "path": "data/series/",
+   "about": "series on either site",
+   "manifest": "data/series/manifest.json",
+   "rows": 628,
+   "key": "ser_id"
+  },
+  {
+   "path": "data/series_links/",
+   "about": "otzer series to HM series links",
+   "manifest": "data/series_links/manifest.json",
+   "rows": 126,
+   "key": "key"
+  },
+  {
+   "path": "data/matches/",
+   "about": "one row per otzer file: its HM match and tier",
+   "manifest": "data/matches/manifest.json",
+   "rows": 8971,
+   "key": "rid"
+  },
+  {
+   "path": "data/class_matches/",
+   "about": "otzer class to HM category alignments",
+   "manifest": "data/class_matches/manifest.json",
+   "rows": 456,
+   "key": "uid"
+  },
+  {
+   "path": "data/clusters/",
+   "about": "duplicate clusters within and across the sites",
+   "manifest": "data/clusters/manifest.json",
+   "rows": 3248,
+   "key": "cluster_id"
+  },
+  {
+   "path": "data/flags/",
+   "about": "misattribution and consistency flags",
+   "manifest": "data/flags/manifest.json",
+   "rows": 104,
+   "key": "key"
+  },
+  {
+   "path": "data/review/",
+   "about": "the review queue",
+   "manifest": "data/review/manifest.json",
+   "rows": 900,
+   "key": "key"
+  },
+  {
+   "path": "data/transcript_priority/",
+   "about": "recordings ranked by how much a transcript would improve the taxonomy",
+   "manifest": "data/transcript_priority/manifest.json",
+   "rows": 9806,
+   "key": "rid"
+  },
+  {
+   "path": "data/summary.json",
+   "about": "every headline count: tiers, methods, review kinds, transcript reasons"
+  },
+  {
+   "path": "data/vocab/",
+   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons"
+  },
+  {
+   "path": "data/mappings/",
+   "about": "the stored one-time LLM label mapping"
+  },
+  {
+   "path": "data/otzer_term_tree.json",
+   "about": "otzer's term hierarchy recovered from term order and counts"
+  },
+  {
+   "path": "scripts/build.py",
+   "about": "rebuild data/ (python3 -I scripts/build.py)"
+  },
+  {
+   "path": "scripts/verify.py",
+   "about": "check data/ (python3 -I scripts/verify.py [--twice])"
+  },
+  {
+   "path": "scripts/sample.py",
+   "about": "draw a seeded sample of a dataset for checking"
+  }
+ ]
 }

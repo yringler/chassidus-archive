@@ -175,6 +175,53 @@ def title_numbers(s):
     return tuple(sorted(out))
 
 
+def piece_words(f):
+    """The opening-words keys (norm.label_skel of the words part) of a facet dict's piece sids."""
+    out = set()
+    for p in (f or {}).get('piece') or []:
+        parts = p.split(':', 3)
+        if len(parts) == 4 and parts[3]:
+            out.add(norm.label_skel(parts[3].replace('_', ' ')))
+    return out
+
+
+def _dibur_words(title, need_dh):
+    """Skeleton words of a title's opening phrase: the words after ד"ה (otzer), or the title's leading words
+    (HM, need_dh False), up to a dash, '(', '#', פרק or a year."""
+    t = norm.unify_quotes(norm.strip_marks(title or ''))
+    m = re.search(r'ד"ה\s+(.*)', t)
+    if m:
+        t = m.group(1)
+    elif need_dh:
+        return []
+    t = re.split(r'\s[-–]\s|[(#]|\sפרק\s|\sחלק\s', ' ' + t + ' ')[0]
+    out = []
+    for w in t.split():
+        if norm.find_year(w) or w.isdigit():
+            break
+        out.append(norm.label_skel(w))
+    return [w for w in out if w]
+
+
+def dibur_match(ctx, oz_media_row, item_id):
+    """True when the otzer file names a maamar (its title has ד"ה) by the same opening words as the HM item: the
+    pieces' words are equal, or the title words of one are a word-prefix of the other's. Also True when the
+    class and the item carry the same section sid (e.g. Tanya דף השער)."""
+    of = ctx.state.get('subjects.otzer_facets', {}).get(oz_class_of(oz_media_row)) or {}
+    hf = ctx.state.get('subjects.item_facets', {}).get(item_id) or {}
+    if piece_words(of) & piece_words(hf):
+        return True
+    if set(of.get('section') or []) & set(hf.get('section') or []):
+        return True
+    a = _dibur_words(oz_media_row['title'], True)
+    if not a:
+        return False
+    item = ctx.inputs.by_key('hm_items').get(item_id)
+    b = _dibur_words(item['title'] if item else '', False)
+    n = min(len(a), len(b))
+    return n >= 1 and a[:n] == b[:n]
+
+
 def jac_dir(a, b):
     """Share of a's words found in b (near.py's J)."""
     return len(a & b) / len(a) if a else 0.0

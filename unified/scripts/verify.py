@@ -223,6 +223,23 @@ def check_matches():
     return errs
 
 
+# Checker round 2 anchors. Tier A (otzer rid: HM item): correct matches the strong-J token minimum had dropped, and
+# duplicate uploads (Ki HaMitzvah 4423/6303, 6629/6659, DM Tzitzis/Ahavas Yisrael) the multi-hit hold had parked.
+# 1002719 (Tanya דף השער) is not listed: its two best HM candidates tie (lead 0), so it stays B by rule.
+RECALL_A = {1001620: 760, 1001641: 1325, 1001663: 1339, 1001762: 1178, 1001763: 1179, 1001975: 788,
+            1005578: 683, 1005677: 5436, 1006181: 6218, 1006182: 877, 1006186: 2347, 1006187: 2593,
+            1007521: 742, 1007546: 891, 1007547: 892, 1008334: 2016, 1008342: 653, 1008347: 657, 1008348: 658,
+            1009445: 5749, 1009612: 1138, 1009614: 89, 1011690: 6764, 1008149: 5971, 1009310: 5957,
+            1009336: 518, 1009352: 560,
+            1004424: 1000, 1004425: 1001, 1004426: 1002, 1004427: 1004, 1006304: 1000, 1006305: 1001,
+            1006306: 1002, 1006307: 1004, 1006649: 3311, 1006651: 3314, 1006654: 3317, 1006655: 3318,
+            1006660: 3311, 1006663: 3314, 1006666: 3317, 1006667: 3318}
+# Must not be tier A: wrong matches, and the classes of duration-only alignments (Adon Olam 2131; the no-speaker
+# Tanya classes 12935/12974 that aligned to niggunim).
+NOT_A = [1002864, 1002865, 1006596, 1006625, 1006683, 1006684, 1009620, 1005904, 1013686, 1006244, 1012934]
+NOT_A_CLASSES = [2131, 12935, 12974]
+
+
 def check_anchors():
     """SPEC 8 anchors on matches (the series_links form of the YK anchor is checked once series_links lands)."""
     ma = load('matches')
@@ -238,6 +255,18 @@ def check_anchors():
     for o, h in [(5919, 4512), (2438, 1414)]:
         if M[o]['hm_item_id'] == h and M[o]['tier'] == 'A':
             errs.append(f'{o}->{h} must not be accepted')
+
+    # checker round 2: correct matches that must be tier A (otzer rid -> HM item), and matches that must not be
+    by_rid = {r['rid']: r for r in ma}
+    for rid, h in RECALL_A.items():
+        if (by_rid[rid]['hm_item_id'], by_rid[rid]['tier']) != (h, 'A'):
+            errs.append(f'{rid}->{h} should be tier A; got {by_rid[rid]["hm_item_id"]} tier {by_rid[rid]["tier"]}')
+    shiur_files = collections.defaultdict(list)
+    for r in ma:
+        shiur_files[r['otzer_shiur_id']].append(r['rid'])
+    for rid in NOT_A + [x for s in NOT_A_CLASSES for x in shiur_files[s]]:
+        if by_rid[rid]['tier'] == 'A':
+            errs.append(f'{rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
 
     def anc(i):
         return {x for c in items[i]['category_ids'] or [] if c in cats for x in cats[c]['path_ids']}
@@ -389,8 +418,9 @@ EXPLAINED = {
                            'estimate, and each tier-A file joins one cross-site cluster',
     'matches_pre_A': '30 of the 35 Piekarski files were analyst tier A and now have no candidates (Piekarski is not merged, '
                      'SPEC 4.1); J counts as strong only over >= 3 otzer content words, and chapter ranges must '
-                     'match as sets (checker B4): about 130 files move from A to B',
-    'matches_pre_B': 'pre-alignment B before the credit rule; the B4 strong-J rule moves about 130 files from A to B',
+                     'match as sets (checker B4), unless the part is not contradicted and the maamar\'s opening words or the '
+                     'section match: about 30 files move from A to B',
+    'matches_pre_B': 'pre-alignment B before the credit rule',
     'matches_pre_C': 'SPEC window hm-otzer in [-1.5, 6.5] instead of the analyst [-2, 8]; ties broken toward '
                      'dd = -3 move about 54 analyst-D files into C',
     'matches_pre_X': 'the SPEC window [-1.5, 6.5] drops the candidates the analyst window [-2, 8] admitted '
@@ -417,7 +447,7 @@ EXPLAINED = {
                                'dibur_only',
     'piece_method_dibur_only': 'the other side of piece_method_dibur_year: undated-work maamarim count as dibur_year, ambiguous '
                                'HM pieces as dibur_only',
-    'piece_method_none': 'prefix matching (>= 2 skeleton words, either direction) places about 45 more classes than the '
+    'piece_method_none': 'prefix matching (>= 2 skeleton words, either direction) places about 40 more classes than the '
                          'analyst three-word rule',
     'subjects.otzer_terms_hm_key': 'more otzer terms match an HM key than the analyst 429 (it moves as '
                                    'the Subjects vocabulary grows); the Subjects agent confirms the reason in '

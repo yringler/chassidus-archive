@@ -341,6 +341,12 @@ class Classifier:
                 k = num_tok(last)
                 if k and k < 100:
                     return (v.work_alias[head], None, ('v', [k]))
+        # 'ספר המאמרים מלוקט - חלק ג - אדר-סיון': a work alias, חלק and a numeral, then anything, is that volume
+        m = re.match(r'^(.+?) (?:חלק|volume) ([א-ת]{1,2}|\d{1,2})(?: .*)?$', n)
+        if m and m.group(1) in v.work_alias:
+            k = num_tok(m.group(2), 2)
+            if k:
+                return (v.work_alias[m.group(1)], None, ('v', [k]))
         m = re.match(r'^(ספר המאמרים|ספר השיחות|המשך|sefer hamaamarim|sefer hamaamorim|sefer hasichos) (.+)$', n)
         if m:
             y = N.find_year(label)
@@ -748,7 +754,7 @@ def piece_sid(owner, year, text):
     parts = raw.split()
     toks = [t for k, t in enumerate(parts)            # drop year tokens, judged with the next word (ת"ר מצות ...)
             if N.find_year(' '.join(parts[k:k + 2])) is None or not N.find_year(t)]
-    words = N.norm(' '.join(toks)).split()[:3]
+    words = [w for w in N.norm(' '.join(toks)).split() if is_heb(w) or w.isdigit()][:3]
     if not words:
         words = ['x']
     return f'piece:{owner or "none"}:{year or 0}:{"_".join(words)}'
@@ -1141,10 +1147,11 @@ def run(ctx):
                 d['from_title'].append('section')
         if x.get('dh') and not d['piece']:
             y = int(d['year'][0][5:]) if len(d['year']) == 1 else x.get('year')
-            owner = (V.rebbe_of_year(y) if y else None) or most_specific_work(d['work']) or \
+            owner = (V.rebbe_of_year(y) if y else None) or most_specific_work(d['work']) or x.get('work') or \
                 (d['rebbe'][0][6:] if len(d['rebbe']) == 1 else None)
-            d['piece'] = [piece_sid(owner, y, title)]
-            d['from_title'].append('piece')
+            if owner:           # a piece with no owner could match any maamar of that name
+                d['piece'] = [piece_sid(owner, y, title)]
+                d['from_title'].append('piece')
         return d
 
     oz_sub_ids = {r['id']: r['name'] for r in inp.oz_term_counts if r['tax'] == 'oz_subject'}
@@ -1166,7 +1173,9 @@ def run(ctx):
         for tid in it['topic_ids'] or []:
             ts = topic_src.get(tid)
             if ts:
-                for sid in ts['state'].f['topics'] + [x for f in FACETS if f != 'topics' for x in ts['state'].f[f]]:
+                # an HM topic says what the item is about, not whose text it is: no rebbe (author) from a topic
+                for sid in ts['state'].f['topics'] + [x for f in FACETS if f not in ('topics', 'rebbe')
+                                                      for x in ts['state'].f[f]]:
                     fac = PREFIX_FACET[sid.split(':')[0]]
                     if sid not in d[fac]:
                         d[fac] = sorted(d[fac] + [sid])

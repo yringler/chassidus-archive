@@ -1,17 +1,17 @@
 {
  "datasets":{
   "class_matches":456,
-  "clusters":3206,
+  "clusters":3248,
   "flags":104,
   "matches":8971,
   "recordings":35149,
-  "review":925,
+  "review":900,
   "series":628,
   "series_links":126,
   "speakers":208,
   "subject_sources":16018,
-  "subjects":5343,
-  "transcript_priority":9810
+  "subjects":5261,
+  "transcript_priority":9806
  },
  "tiers":{
   "class_matches":{
@@ -19,17 +19,17 @@
    "B":100
   },
   "clusters":{
-   "A":3124,
+   "A":3167,
    "B":40,
-   "C":42
+   "C":41
   },
   "flags":{
    "B":81,
    "C":23
   },
   "matches":{
-   "A":2028,
-   "B":692,
+   "A":2080,
+   "B":640,
    "C":1137,
    "X":627,
    "none":4487
@@ -56,9 +56,9 @@
   "strong":14
  },
  "clusters":{
-  "cross_site":2026,
+  "cross_site":2069,
   "hm_near":15,
-  "hm_near_weak":42,
+  "hm_near_weak":41,
   "hm_same_md5":255,
   "hm_same_url":839,
   "otzer_near":23,
@@ -66,11 +66,11 @@
  },
  "matches":{
   "hm_credit_only":242,
-  "multi_hit":28,
+  "multi_hit":8,
   "no_candidate":3529,
   "rejected_by_seq":40,
-  "score":2433,
-  "seq":1741,
+  "score":2434,
+  "seq":1760,
   "unmapped":958
  },
  "recordings":{
@@ -86,13 +86,13 @@
  "recordings_piece_method":{
   "hm":{
    "hm_label":5689,
-   "none":20339,
-   "title":150
+   "none":20370,
+   "title":119
   },
   "otzer":{
-   "dibur_only":1780,
-   "dibur_year":2075,
-   "none":5116
+   "dibur_only":1756,
+   "dibur_year":2078,
+   "none":5137
   }
  },
  "recordings_spoken_lang":{},
@@ -132,8 +132,8 @@
    "priority":2
   },
   "match_class":{
-   "rows":444,
-   "open":444,
+   "rows":420,
+   "open":420,
    "priority":2
   },
   "match_file":{
@@ -142,8 +142,8 @@
    "priority":2
   },
   "match_multi_hit":{
-   "rows":108,
-   "open":108,
+   "rows":107,
+   "open":107,
    "priority":1
   },
   "possible_mislabel":{
@@ -174,8 +174,8 @@
  },
  "transcripts":{
   "dup_ambiguous":{
-   "rows":445,
-   "hours":247.2
+   "rows":421,
+   "hours":228.7
   },
   "hm_credit_no_match":{
    "rows":53,
@@ -198,12 +198,12 @@
    "hours":1620.0
   },
   "piece_dibur_only":{
-   "rows":455,
-   "hours":338.5
+   "rows":465,
+   "hours":345.8
   },
   "piece_unmatched":{
-   "rows":257,
-   "hours":188.4
+   "rows":263,
+   "hours":192.5
   },
   "possible_mislabel":{
    "rows":19,
@@ -223,13 +223,13 @@
   }
  },
  "transcripts_need":{
-  "first_2min":9276,
-  "first_2min_both":515,
+  "first_2min":9296,
+  "first_2min_both":491,
   "full":19
  },
  "series_unplaced":[
-  1002207,1002211,1002291,1003497,1003566,1003777,1003876,1004111,1004602,1004847,1005266,1005564,1005623,1005724,1006004,1006718,1006776,1007177,1008381,1009120,
-  1010716,1010971,1045372,1045375,1045521,1045553
+  1002207,1002211,1002291,1003497,1003566,1003777,1003876,1004847,1005564,1005623,1005724,1006004,1006718,1006776,1007177,1008381,1009120,1010716,1010971,1045372,
+  1045375,1045521,1045553
  ],
  "transcripts_top10":[
   {"rank":1,"rid":1006568,"score":37.746,"reasons":["dup_ambiguous","no_work"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":21,"no_work":21},"title":"מצות ידיעת השם – חלק א'"},
@@ -237,16 +237,16 @@
   {"rank":3,"rid":1005739,"score":24.416,"reasons":["dup_ambiguous","piece_dibur_only"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":8,"piece_dibur_only":15},"title":"המשך תרס\"ו ד\"ה ויולך ה' מסלול אחרת – חלק א'"},
   {"rank":4,"rid":1012885,"score":24.126,"reasons":["dup_ambiguous","piece_dibur_only"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":8,"piece_dibur_only":12},"title":"המשך תרס\"ו ד\"ה יום טוב של ר\"ה – חלק א"},
   {"rank":5,"rid":1005793,"score":23.502,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":13},"title":"המשך תרס\"ו ד\"ה אלה תולדות נח – חלק ב'"},
-  {"rank":6,"rid":1002627,"score":22.927,"reasons":["dup_ambiguous","piece_dibur_only"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":7,"piece_dibur_only":10},"title":"ספר המאמרים מלוקט ד\"ה פדה בשלום תשכ\"ו – חלק א'"},
-  {"rank":7,"rid":1009626,"score":22.297,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":11},"title":"המשך תרס\"ו ד\"ה זאת חוקת – חלק ב'"},
-  {"rank":8,"rid":1005754,"score":22.155,"reasons":["dup_ambiguous","piece_unmatched"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":6,"piece_unmatched":13},"title":"המשך תרס\"ו ד\"ה ושבתה הארץ – חלק א'"},
-  {"rank":9,"rid":1000656,"score":20.85,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":9},"title":"דרך מצותיך שורש מצות התפילה – חלק ט\"ו"},
-  {"rank":10,"rid":1012945,"score":20.85,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":9},"title":"ד\"ה באתי לגני תשל\"א – חלק ב'"}
+  {"rank":6,"rid":1009626,"score":22.297,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":11},"title":"המשך תרס\"ו ד\"ה זאת חוקת – חלק ב'"},
+  {"rank":7,"rid":1005754,"score":22.155,"reasons":["dup_ambiguous","piece_unmatched"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":6,"piece_unmatched":13},"title":"המשך תרס\"ו ד\"ה ושבתה הארץ – חלק א'"},
+  {"rank":8,"rid":1000656,"score":20.85,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":9},"title":"דרך מצותיך שורש מצות התפילה – חלק ט\"ו"},
+  {"rank":9,"rid":1012945,"score":20.85,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":9},"title":"ד\"ה באתי לגני תשל\"א – חלק ב'"},
+  {"rank":10,"rid":1005810,"score":20.363,"reasons":["dup_ambiguous","piece_dibur_only"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":5,"piece_dibur_only":9},"title":"המשך תרס\"ו ד\"ה ויאמר ה' לך לך – חלק א'"}
  ],
  "facts":{
   "class_matches_accepted":356,
   "class_matches_files":1766,
-  "clusters_cross_site":2026,
+  "clusters_cross_site":2069,
   "clusters_hm_near_pairs":17,
   "clusters_hm_near_weak_pairs":47,
   "clusters_hm_same_md5_groups":255,
@@ -269,23 +269,23 @@
   "flags_otzer_no_speaker":15,
   "flags_possible_mislabel":19,
   "flags_same_bytes_different_author":19,
-  "matches_A":2028,
-  "matches_B":692,
+  "matches_A":2080,
+  "matches_B":640,
   "matches_C":1137,
   "matches_X":627,
-  "matches_multi_hit_held":28,
-  "matches_pre_A":1779,
-  "matches_pre_B":663,
+  "matches_multi_hit_held":8,
+  "matches_pre_A":1879,
+  "matches_pre_B":563,
   "matches_pre_C":1455,
   "matches_pre_X":587,
   "matches_pre_hm_credit_C":306,
   "matches_pre_no_candidate":3529,
   "matches_pre_no_duration":0,
   "matches_pre_unmapped":958,
-  "piece_method_dibur_only":455,
-  "piece_method_dibur_year":665,
-  "piece_method_none":257,
-  "recordings_from_title":11284,
+  "piece_method_dibur_only":465,
+  "piece_method_dibur_year":649,
+  "piece_method_none":263,
+  "recordings_from_title":11256,
   "recordings_hm":26178,
   "recordings_hm_hours":12849.5,
   "recordings_otzer":8971,
@@ -297,10 +297,10 @@
   "review_label_needs_review":145,
   "review_language":6,
   "review_language_series":29,
-  "review_match_class":444,
+  "review_match_class":420,
   "review_match_file":1,
-  "review_match_multi_hit":108,
-  "review_open":925,
+  "review_match_multi_hit":107,
+  "review_open":900,
   "review_possible_mislabel":19,
   "review_speaker_ambiguous":1,
   "review_speaker_hm_duplicate":2,
@@ -316,7 +316,7 @@
   "speakers_merged_exact":28,
   "speakers_merged_strong":14,
   "speakers_otzer_only":16,
-  "subjects.concepts":5343,
+  "subjects.concepts":5261,
   "subjects.hm_categories_piece":4872,
   "subjects.hm_categories_unknown":9,
   "subjects.hm_category_labels_unknown":8,
@@ -327,18 +327,18 @@
   "subjects.otzer_terms_hm_key":448,
   "subjects.otzer_terms_untyped":0,
   "subjects.sources":16018,
-  "transcripts_dup_ambiguous":445,
+  "transcripts_dup_ambiguous":421,
   "transcripts_hm_credit_no_match":53,
   "transcripts_lang_suspect":35,
   "transcripts_near_dup_within":68,
   "transcripts_no_section":2834,
   "transcripts_no_work":3708,
-  "transcripts_piece_dibur_only":455,
-  "transcripts_piece_unmatched":257,
+  "transcripts_piece_dibur_only":465,
+  "transcripts_piece_unmatched":263,
   "transcripts_possible_mislabel":19,
-  "transcripts_rows":9810,
+  "transcripts_rows":9806,
   "transcripts_series_unplaced":0,
-  "transcripts_series_unplaced_series":26,
+  "transcripts_series_unplaced_series":23,
   "transcripts_speaker_conflict":57,
   "transcripts_speaker_identity":2,
   "transcripts_speaker_unknown":2243

@@ -10,7 +10,8 @@ One row per otzer audio file (8,971), key rid. Ported from the analyst's near.py
    -6..0 -> 1) + perek (+-2) + part (+-1) + 3J.
    Chapters compare as sets (xref.nums: 'פרקים י"ב-י"ד' is {12,13,14}); unequal sets contradict.
    Tiers on the best candidate (tiers.py): A strong (dd in [-4.5,-1.5], perek not contradicted, perek match
-   or J >= 0.5 over at least 3 otzer content words), part not contradicted, and lead >= 1 over the next candidate or in the class majority
+   or J >= 0.5 over at least 3 otzer content words, or fewer when the part is not contradicted and the
+   maamar's opening words or the section match: xref.dibur_match), part not contradicted, and lead >= 1 over the next candidate or in the class majority
    category; B dd in [-6.5,1.5], perek not contradicted, and (J >= 0.3 or perek match or class majority);
    C dd in [-4.5,-1.5]; else D, written X.
 4. hm_credit: courtesy | id3 | both | null. A tier-C file with a credit becomes B, method hm_credit_only.
@@ -37,7 +38,7 @@ NO_SPEAKER_AUTHORS = (0, 211)
 DEDUPE_BY_CLUSTER = True     # one candidate per HM duplicate cluster (SPEC 4.5 step 5)
 
 
-def score(o_title, o_litwork, o_dur, c, ctext, cat_title):
+def score(o_title, o_litwork, o_dur, c, ctext, cat_title, dib=False):
     """near.score -> feats dict."""
     dd = o_dur - c['duration_s']
     on = xref.nums(o_title)
@@ -60,15 +61,17 @@ def score(o_title, o_litwork, o_dur, c, ctext, cat_title):
         qm = on['part'] == cn['part']
         s += 1 if qm else -1
     s += 3 * J
-    return {'dd': dd, 'J': J, 'pm': pm, 'qm': qm, 's': s, 'n': len(a)}
+    return {'dd': dd, 'J': J, 'pm': pm, 'qm': qm, 's': s, 'n': len(a), 'dib': dib}
 
 
 STRONG_J_MIN_TOKENS = 3      # J counts as strong evidence only over at least this many otzer content words
 
 
 def strong(f):
-    return -4.5 <= f['dd'] <= -1.5 and f['pm'] is not False and bool(
-        f['pm'] or (f['J'] >= 0.5 and f['n'] >= STRONG_J_MIN_TOKENS))
+    # the token minimum is waived when the part is not contradicted and the maamar's opening words (or the
+    # section) match (xref.dibur_match)
+    short_ok = f['n'] >= STRONG_J_MIN_TOKENS or (f['qm'] is not False and f.get('dib'))
+    return -4.5 <= f['dd'] <= -1.5 and f['pm'] is not False and bool(f['pm'] or (f['J'] >= 0.5 and short_ok))
 
 
 def tier_of(f, lead, inmaj):
@@ -123,7 +126,8 @@ def candidates(ctx, o, dur, pool, cl_of, cache):
             cat_title = cats[cids[0]]['title'] if cids and cids[0] in cats else None
             cache[c['id']] = (xref.hm_ctext(ctx, c), cat_title)
         ctext, cat_title = cache[c['id']]
-        out.append((score(o['title'], o['litwork'], dur, c, ctext, cat_title), c['id']))
+        out.append((score(o['title'], o['litwork'], dur, c, ctext, cat_title, xref.dibur_match(ctx, o, c['id'])),
+                    c['id']))
     out.sort(key=lambda x: (-x[0]['s'], abs(x[0]['dd'] + 3), x[1]))
     seen, ded = set(), []
     for f, cid in out:

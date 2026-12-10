@@ -122,11 +122,16 @@ Hand-edited decisions that the build applies after its rules, one file per kind:
 - A file stays under 40 KB. When it would not, split it: `matches.json`, `matches-02.json`, … The build reads `overrides/<kind>.json` and `overrides/<kind>-NN.json` in name order; any other file name in `overrides/` fails the build.
 - A decision that names a missing id fails the build. One that no longer changes anything becomes a `stale_override` review row.
 
-## Recipes *(pending)*
-One recording by `rid`, all recordings of a speaker, all members of a cluster: written when `recordings/` and `clusters/` land.
+## Recipes
 
 ```python
 import sys; sys.path.insert(0, 'scripts')
 from shards import read_shards
 recordings = read_shards('data/recordings')
+by_rid = {r['rid']: r for r in recordings}
+
+one = by_rid[1001068]                                    # one recording (otzer media id + 1,000,000)
+of_speaker = [r for r in recordings if r['speaker_id'] == one['speaker_id']]
+clusters = {c['cluster_id']: c for c in read_shards('data/clusters')}
+same = clusters[one['cluster_id']]['member_rids'] if one['cluster_id'] else [one['rid']]
 ```

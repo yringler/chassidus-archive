@@ -9,7 +9,7 @@
 <seed>     integer seed for random.Random; rows are sorted by key before sampling, so the draw is stable
 --where    extra equality filters on columns (value compared as text; `null` matches None), repeatable
 --contains keep rows whose list column holds a value (compared as text); a value ending in * matches by prefix,
-           e.g. --contains flags=from_title:* ; repeatable (all must hold)
+           a|b|c holds any of them, e.g. --contains flags=from_title:year|from_title:cal ; repeatable (all must hold)
 --cols     print only these columns (the key is always first)
 
 Prints one JSON row per line, then a count line on stderr. Examples:
@@ -18,7 +18,7 @@ Prints one JSON row per line, then a count line on stderr. Examples:
     python3 -I scripts/sample.py matches X 20 4 --where method=rejected_by_seq
     python3 -I scripts/sample.py speakers A all 0 --where method=strong
     python3 -I scripts/sample.py mappings/label_map any 50 11 --where status=accepted
-    python3 -I scripts/sample.py recordings any 50 6 --contains flags=from_title:*
+    python3 -I scripts/sample.py recordings any 50 6 --contains 'flags=from_title:year|from_title:cal|from_title:section'
 """
 import argparse
 import json
@@ -61,11 +61,11 @@ def main(argv=None):
     for c in a.contains:
         col, _, val = c.partition('=')
 
-        def has(v, val=val):
+        def has(v, alts=val.split('|')):
             if not isinstance(v, (list, tuple, dict)):
                 return False
             vals = [text(x) for x in v]
-            return any(x.startswith(val[:-1]) for x in vals) if val.endswith('*') else val in vals
+            return any(any(x.startswith(a[:-1]) for x in vals) if a.endswith('*') else a in vals for a in alts)
         rows = [r for r in rows if has(r.get(col))]
     rows.sort(key=lambda r: r[key])
     n = len(rows) if a.n == 'all' else min(int(a.n), len(rows))
