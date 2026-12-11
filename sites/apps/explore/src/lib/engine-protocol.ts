@@ -2,7 +2,8 @@
 import type { Ordinal } from '@tlt/data/types';
 import type { EntityHit, FacetGroup, FacetValue, Filter } from '@tlt/data-client';
 
-export type Sort = 'relevance' | 'ordinal' | 'title' | 'duration' | 'part';
+/** `series`: series by series, each in its own order (`series-order.ts`). */
+export type Sort = 'relevance' | 'series' | 'title' | 'duration';
 
 export interface Query {
   /** Facet selection: an AND across groups of ORs within a group (`@tlt/data-client` `Filter`). Subject values are subject indexes under their facet's name (`work`, `section`, …). */
@@ -11,7 +12,7 @@ export interface Query {
   text?: string;
   /** Hide non-canonical copies (default true; concept-interactive.md: duplicates fold by default). */
   canonical?: boolean;
-  /** Default `relevance` with text, else `ordinal`. */
+  /** Default `relevance` with text, else `series`. */
   sort?: Sort;
   desc?: boolean;
   /** Page of ordinals to return (default 0, 100). `limit: 0` returns only counts. */

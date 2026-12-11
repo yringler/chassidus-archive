@@ -93,7 +93,7 @@ const r = await engine.query({
   filter: { work: [subjectIndex], sp: [73], l: ['yi'] }, // AND across groups, OR within one
   text: 'תניא',            // title words, ANDed, through the shared normalizer
   canonical: true,          // default: copies folded away
-  sort: 'title',            // 'relevance' (default with text) | 'ordinal' (default) | 'title' | 'duration' | 'part'
+  sort: 'title',            // 'relevance' (default with text) | 'series' (default; src/lib/series-order.ts) | 'title' | 'duration'
   desc: false, offset: 0, limit: 100,
   counts: ['sp', 'l', 'work'], // or true for every group; each value's count leaves its own group out
 });

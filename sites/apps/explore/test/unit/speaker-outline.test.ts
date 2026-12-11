@@ -13,7 +13,7 @@ import { index, subjects } from './fixture';
 // Every row given to one speaker, so the whole fixture is one speaker's list.
 const x: RecordingIndex = { ...index, sp: index.sp.map(() => 1) };
 const look = buildLook(subjects);
-const st: EngineState = { index: x, fx: buildFacets(x, subjects.map((s) => s.facet)), titles: [], order: new Uint32Array() };
+const st: EngineState = { index: x, fx: buildFacets(x, subjects.map((s) => s.facet)), titles: [], order: new Uint32Array(), rank: new Uint32Array() };
 const sm = slugMap(subjects);
 const none: Sel = { rebbe: null, work: null, from: null, to: null };
 

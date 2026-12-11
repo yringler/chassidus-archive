@@ -44,7 +44,7 @@
   let snap = $state.raw<typeof live | null>(null);
   const shown = $derived(snap ?? live);
   const bs = $derived(live.bs);
-  const sort = $derived<Sort>(bs.sort ?? (bs.text ? 'relevance' : 'ordinal'));
+  const sort = $derived<Sort>(bs.sort ?? (bs.text ? 'relevance' : 'series'));
 
   let res = $state.raw<QueryResult | null>(null);
   let failed = $state(false);
@@ -635,10 +635,9 @@
 
   const SORTS: [Sort, string, string][] = [
     ['relevance', 'Best match', 'התאמה'],
-    ['ordinal', 'Catalog order', 'סדר הקטלוג'],
+    ['series', 'Series order', 'סדר הסדרות'],
     ['title', 'Title', 'כותרת'],
     ['duration', 'Duration', 'אורך'],
-    ['part', 'Part order', 'סדר החלקים'],
   ];
   const nFilters = $derived(chips.length + (shown.local.years ? 1 : 0));
 </script>
