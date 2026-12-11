@@ -103,7 +103,8 @@ export const RecordingDetailC = obj({
     venue: nul(str), subject: nul(str), book: nul(str), series: nul(str), perek: nul(str), part_number: nul(num),
     part_suffix: nul(str), part_ref: nul(str), recorded_date: nul(str), hebrew_date: nul(str), taught_year: nul(int), warnings: arr(str),
     drive_modified: nul(str), drive_modified_at: nul(str), duplicate_of: nul(str),
-  }, ['drive_modified', 'drive_modified_at', 'duplicate_of'])),
+    class_date: nul(str), class_time: nul(str), class_date_method: nul(lit('file_name', 'hebrew_date')),
+  }, ['drive_modified', 'drive_modified_at', 'duplicate_of', 'class_date', 'class_time', 'class_date_method'])),
   transcript: bool,
   hemshech: obj({ hemshech: str, maamar: nul(str), method: lit('opening', 'opening_other_year', 'piece', 'hm_category', 'title', 'none') }),
 }, ['hemshech']);
@@ -129,7 +130,11 @@ export const SeriesC = obj({
   teacher: nul(obj({
     collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
     missing_parts: arr(int), course: obj({ path: str, name: str }),
-  }, ['course'])),
+    series_name: nul(str), series_no: nul(int), series_no_method: nul(lit('folder_name')), book_dibur: nul(str),
+    book_year: nul(int), book_year_he: nul(str), book_year_method: nul(lit('book_name')),
+    series_has_book: nul(bool), series_is_book: nul(bool),
+  }, ['course', 'series_name', 'series_no', 'series_no_method', 'book_dibur', 'book_year', 'book_year_he', 'book_year_method',
+    'series_has_book', 'series_is_book'])),
 }, ['order', 'lang', 'segments', 'series_no', 'series_note']);
 
 export const PieceC = obj(

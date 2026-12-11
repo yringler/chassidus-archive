@@ -52,6 +52,7 @@ import {
   type SpeakerSlice,
   type Src,
   type Subject,
+  type ClassDateMethod,
   type TeacherFields,
   type Totals,
   type TitleMethod,
@@ -485,6 +486,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         taught_year: tf.taught_year, warnings: [...(x.teacher.audio.warnings ?? [])],
         drive_modified: isoDateOrNull(tf.drive_modified), drive_modified_at: httpDateIso(x.teacher.audio.source_drive_last_modified),
         duplicate_of: duplicateOf.get(x.id) ?? null,
+        ...(tf.class_date_method === undefined ? {} : {
+          class_date: isoDateOrNull(tf.class_date), class_time: nz(tf.class_time),
+          class_date_method: (nz(tf.class_date_method) as ClassDateMethod | null),
+        }),
       };
     }
     const dead = r.src === 'hm' && HEAD.get(r.rid as number)?.status === 404;
@@ -701,6 +706,13 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           series: nz(fo.series), part_min: fo.part_min, part_max: fo.part_max,
           missing_parts: (fo.missing_parts.match(/\d+/g) ?? []).map(Number),
           ...courseOf(t.name, fo.folder_path),
+          ...(fo.series_name === undefined ? {} : {
+            series_name: nz(fo.series_name), series_no: fo.series_no ?? null,
+            series_no_method: nz(fo.series_no_method) as 'folder_name' | null,
+            book_dibur: nz(fo.book_dibur), book_year: fo.book_year ?? null, book_year_he: nz(fo.book_year_he),
+            book_year_method: nz(fo.book_year_method) as 'book_name' | null,
+            series_has_book: fo.series_has_book ?? null, series_is_book: fo.series_is_book ?? null,
+          }),
         },
       });
     }

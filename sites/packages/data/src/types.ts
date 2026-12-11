@@ -420,7 +420,24 @@ export interface TeacherFields {
    * (`Totals`); a site should leave them out of lists and feeds. Added in pipeline d1-3.
    */
   duplicate_of?: RecordingId | null;
+  /**
+   * The day the class was given, ISO `YYYY-MM-DD` (catalog `class_date`): `recorded_date`, else the
+   * Gregorian day of a full `hebrew_date`; null when the catalog knows no day. How it was set is in
+   * `class_date_method`. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  class_date?: string | null;
+  /** `HH:MM` on the recorder's clock (catalog `class_time`), only with `class_date_method` `file_name`. Added in pipeline d1-6; absent in older builds and the fixture. */
+  class_time?: string | null;
+  /**
+   * `file_name`: a recorder's time stamp in the file name; `hebrew_date`: converted from `hebrew_date`
+   * by the catalog build (drive-sync/scripts/derived_fields.py); null with no `class_date`.
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  class_date_method?: ClassDateMethod | null;
 }
+
+/** How a teacher file's `class_date` was set (catalog `class_date_method`). */
+export type ClassDateMethod = 'file_name' | 'hebrew_date';
 
 export interface RecordingDetail {
   id: RecordingId;
@@ -648,6 +665,26 @@ export interface TeacherFolder {
    * hemshech folders only). Added in pipeline d1-6; absent in older builds, the fixture and other folders.
    */
   course?: { path: string; name: string };
+  /**
+   * The folder name (`series`) without its leading sort number `N. ` (catalog `series_name`);
+   * null when the folder has no name of its own. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  series_name?: string | null;
+  /** That sort number (`5. ביום השמיני תרס"ו` → 5), for ordering inside a collection; null when none. Added in pipeline d1-6; absent in older builds and the fixture. */
+  series_no?: number | null;
+  /** `folder_name` when `series_no` is set (read off the folder name by the catalog build), else null. Added in pipeline d1-6; absent in older builds and the fixture. */
+  series_no_method?: 'folder_name' | null;
+  /** `book` without a trailing Hebrew year: a maamar's opening words (`באתי לגני`), else the book itself. Added in pipeline d1-6; absent in older builds and the fixture. */
+  book_dibur?: string | null;
+  /** The year `book` ends in, as an integer (5711), and as written (`תשי"א`); null when it ends in none. Added in pipeline d1-6; absent in older builds and the fixture. */
+  book_year?: number | null;
+  book_year_he?: string | null;
+  /** `book_name` when `book_year` is set (read off `book` by the catalog build), else null. Added in pipeline d1-6; absent in older builds and the fixture. */
+  book_year_method?: 'book_name' | null;
+  /** True when `series_name` already contains the book (quotes and spaces unified, ד"ה dropped); null with no book. Added in pipeline d1-6; absent in older builds and the fixture. */
+  series_has_book?: boolean | null;
+  /** True when `series_name` (ד"ה dropped) is the book itself; null with no book. Added in pipeline d1-6; absent in older builds and the fixture. */
+  series_is_book?: boolean | null;
 }
 
 export interface SeriesSegment {

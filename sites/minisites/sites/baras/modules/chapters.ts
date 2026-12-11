@@ -2,8 +2,8 @@
  * baras `/tanya/`: the chapters he taught as a strip of big numbered keys (count of classes and
  * the dates they were recorded), then the other parts of Tanya as doors.
  * params:
- *   book: "לקוטי אמרים"                       the strip (links to the `site:log` route with :n)
- *   more?: [{href, label:{he,en}, book}]      doors after the strip (count from the catalog `book`)
+ *   work: "work:tanya/likkutei_amarim"        the strip (links to the `site:log` route with :n)
+ *   more?: [{href, label:{he,en}, work}]      doors after the strip (count of the rows on that `work` sid)
  *   intro?: {he,en}
  */
 import type { Bilingual } from '@tlt/data/types';
@@ -18,8 +18,7 @@ const strip: ModuleDef = {
   render(_page, route, ctx0) {
     const ctx = withoutCopies(ctx0);
     const p = params(route);
-    const book = String(p['book'] ?? '');
-    const ch = chapters(ctx, book);
+    const ch = chapters(ctx, String(p['work'] ?? ''));
     const logRoute = ctx.routes.find((r) => r.module === 'site:log' && r.path.includes(':n'));
     const cells = [...ch.entries()].map(([n, rows]) => {
       const ds = rows.map(recDate).filter((d): d is NonNullable<typeof d> => d !== null).map((d) => d.iso).sort();
@@ -28,9 +27,9 @@ const strip: ModuleDef = {
       const href = logRoute ? `${ctx.base}${logRoute.path.replace(':n', String(n))}` : null;
       return `<li>${href ? `<a class="b-key" href="${esc(href)}" aria-label="${esc(`Chapter ${n}`)}">${inner}</a>` : `<span class="b-key">${inner}</span>`}</li>`;
     });
-    const more = (Array.isArray(p['more']) ? p['more'] : []) as { href: string; label: Bilingual; book: string }[];
+    const more = (Array.isArray(p['more']) ? p['more'] : []) as { href: string; label: Bilingual; work: string }[];
     const doors = more.map((m) => {
-      const rows = ctx.rows.filter((r) => r.teacher?.book === m.book);
+      const rows = ctx.rows.filter((r) => r.work.includes(m.work));
       if (!rows.length) return '';
       const ds = rows.map(recDate).filter((d): d is NonNullable<typeof d> => d !== null).sort((a, b) => a.iso.localeCompare(b.iso));
       const when = ds.length ? `${SEP}<span class="rec-date">${bi(fmtDate(ds[0]!, 'short')[0], fmtDate(ds[0]!, 'short')[1])}</span>` : '';

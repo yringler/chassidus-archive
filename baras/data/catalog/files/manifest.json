@@ -5,15 +5,15 @@
  "sorted_by":"key",
  "shard_rows":100,
  "rows":199,
- "bytes":269798,
+ "bytes":283455,
  "fields":[
   "key","drive_id","drive_url","drive_download_url","drive_path","folder_path","filename","ext","drive_icon_type","drive_modified_raw","drive_modified","size_bytes","served_content_type","collection","language","language_label","audience","track","venue","subject",
-  "book","series","perek","part_number","part_suffix","part_ref","recorded_date","hebrew_date","taught_year","title","u_rebbe","u_work","u_section","u_parsha","u_cal","u_year","u_genre","u_piece","r2_audio_key","inferred_fields",
-  "flags","notes","excluded","acked_flags","overridden_fields","override_note"
+  "book","series","perek","part_number","part_suffix","part_ref","recorded_date","hebrew_date","taught_year","class_date","class_time","class_date_method","title","u_rebbe","u_work","u_section","u_parsha","u_cal","u_year","u_genre",
+  "u_piece","r2_audio_key","inferred_fields","flags","notes","excluded","acked_flags","overridden_fields","override_note"
  ],
  "built_by":"scripts/build_catalog.py",
  "shards":[
-  {"file":"ids-683335392-470377123672.jsonl","rows":100,"key_min":683335392,"key_max":470377123672,"bytes":135641,"sha256":"5abd0b368eacf1cab606253293dd97b59a824ed019defe41269b20d44c6899a6"},
-  {"file":"ids-471259556827-1089936404039.jsonl","rows":99,"key_min":471259556827,"key_max":1089936404039,"bytes":134157,"sha256":"bc88a9dab8d868f47a3065c527130f899d57eb161a60d368197295f382170a81"}
+  {"file":"ids-683335392-470377123672.jsonl","rows":100,"key_min":683335392,"key_max":470377123672,"bytes":142509,"sha256":"2557236e12ac86a034d0d33f532e84ad61f46897c0ecd5e6df4fe5fc50bedbda"},
+  {"file":"ids-471259556827-1089936404039.jsonl","rows":99,"key_min":471259556827,"key_max":1089936404039,"bytes":140946,"sha256":"cc7f4da56757a34fb777136c557ea41f741d794fe787159e00a95bf7bcdff940"}
  ]
 }

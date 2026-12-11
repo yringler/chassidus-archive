@@ -180,6 +180,10 @@ export interface TeacherFile {
   recorded_date: string;
   hebrew_date: string;
   taught_year: number | null;
+  /** Derived columns (drive-sync/scripts/derived_fields.py); absent in catalogs built before them. */
+  class_date?: string;
+  class_time?: string;
+  class_date_method?: string;
   title: string;
   u_rebbe: string;
   u_work: string;
@@ -200,6 +204,16 @@ export interface TeacherFolderRow {
   language: string;
   book: string;
   series: string;
+  /** Derived columns (drive-sync/scripts/derived_fields.py); absent in catalogs built before them. */
+  series_name?: string;
+  series_no?: number | null;
+  series_no_method?: string;
+  book_dibur?: string;
+  book_year?: number | null;
+  book_year_he?: string;
+  book_year_method?: string;
+  series_has_book?: boolean | null;
+  series_is_book?: boolean | null;
   u_work: string;
   part_min: number | null;
   part_max: number | null;

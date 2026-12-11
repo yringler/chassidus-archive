@@ -1,3 +1,6 @@
 # sha256(bytes)  sha256(canonical JSON, or -)  bytes  path under raw/   (captures of 2026-12-10, no longer committed; see README.md)
 5c22aa719b1672a3052f81f9909c69b8f8594948a17ccb7dc474acaaec57eb7f  8dac85151f0067bde71223114af0af6c148153e135f85d6113e170e6cc843d65     76055  drive_sizes.json
 ba0fa30d1a5912e6b6e5cd455b13dca7538d15c618d20c5e74ca6ccb3c157dd3  ba47754ef135141839eea1c70e9d7515603de1488e34d5c0285717ed254e33c1    275628  drive_tree.json
+# captures of 2026-12-11 (pipeline d1-6 rebuild; same 787 items, 679 files and byte total as 2026-12-10; catalog rebuilt from it byte-identical before the new columns)
+ff59a34a5c0cce8ec9dc4ab93e3acb9105661a5331447c35261c3ee144f21ec7  4452aeda844f15d6f1698698987c9fffd979c92ab2bb12978245508f8bc49815    120869  drive_sizes.json
+520d8f29e44b36cee0c10524ca0d9d553dc8e0bfda3922d1de56bd0a20b3161f  f49d41676582417c6bb9aad03af5b3c0d86c910d7a2d4f7c13c6e67fd6d032b6    275647  drive_tree.json
