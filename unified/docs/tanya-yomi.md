@@ -116,3 +116,12 @@ Disagreements and doubtful cases:
 - **The Approbation has no subject.** That gives a null `sid` on 6 rows and 3 portions. A section subject for the הסכמות could be added in `vocab/works.json`, and the rows would then pick it up.
 - **Combined sections are not related.** Classes tagged with the combined or extra sections (`sec:tanya/likkutei_amarim:בלאט_הקדמה`, `…:הקדמה_פרק`, `…:v1`, `sec:tanya/shaar_hayichud:הקדמה_פרק`, `…:סוף_פרק`) are not linked to any portion.
 - **Leap Adar I month tag.** Leap-cycle Adar I daily rows carry the month tag `cal:06`, but their day tags are right (`cal:13-DD`). `tanya_portion` uses only the day tags, so it is not affected. The month tag comes from the HM month category `אדר` beside `אדר ב׳` (subjects stage) and is a separate fix.
+
+## TODO: exact portion boundaries from transcripts or timestamps
+
+`tanya_portion` assumes every daily class teaches exactly the scheduled portion: start at `from`, stop before `until`, and `part` follows from that. The real recording can start a little early, run past `until`, or skip some of it, and nothing in the data shows that today. Two kinds of source would make the mapping exact:
+
+- **Transcripts.** Match the transcript against the Tanya text to find which lines were actually taught. That gives the real `from`/`until` and the real `part` for each chapter.
+- **Timestamps.** Offsets where the class crosses a chapter boundary (e.g. "LA 4 ends at 12:40") would also let a site start a spanning class at the chapter the reader asked for.
+
+Either way it would be its own `*_method` value (e.g. `transcript_alignment`) next to `tanya_yomi_schedule`, so readers can still tell schedule-derived rows from measured ones. The same approach would also cover whole-chapter shiurim that actually teach only part of a chapter. See [transcript-priority.md](transcript-priority.md) for which recordings get transcribed first.
