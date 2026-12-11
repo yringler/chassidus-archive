@@ -349,10 +349,22 @@
   /** One speaker in the list (chosen, or grouped by): series need not name them. */
   const oneSpeaker = $derived(shown.local.group === 'speaker' || shown.bs.filter.sp?.length === 1);
   /** Where a series runs in its work (`Series.start_section`–`end_section`, pipeline d1-9), or ''. */
-  function spanOf(se: Series | undefined): string[] {
-    if (!se?.start_section) return [];
-    const ends = se.end_section && se.end_section !== se.start_section ? [se.start_section, se.end_section] : [se.start_section];
-    return ends.map((sid) => sectionLabel(data.subjectBySid(sid)));
+  type Span = { one: string } | { count: number; from: string; to: string };
+  /**
+   * What a series covers in its work (pipeline d1-9): one section by its label; several as their
+   * number (`sections_covered`) and the range, each end by its number (`Subject.n`) when it is a
+   * numbered section of the work itself, else by its label (front matter: `הקדמת המלקט`).
+   */
+  function spanOf(se: Series | undefined): Span | null {
+    if (!se?.start_section) return null;
+    const a = data.subjectBySid(se.start_section);
+    if (!se.end_section || se.end_section === se.start_section) return { one: sectionLabel(a) };
+    return { count: se.sections_covered ?? 0, from: endLabel(a), to: endLabel(data.subjectBySid(se.end_section)) };
+  }
+  function endLabel(s: Subject | undefined): string {
+    if (!s) return '';
+    const inSection = s.parent !== null && data.subjects?.[s.parent]?.facet === 'section';
+    return s.n != null && !inSection ? String(s.n) : sectionLabel(s);
   }
   /** A section's label, under its parent section's when it has one (`הקדמה-פרק 1`), as the chips show it. */
   function sectionLabel(s: Subject | undefined): string {
@@ -741,7 +753,8 @@
       <span class="bx-fold-main">
         <span class="bx-fold-title" dir="auto">{runLabel(r)}</span>
         <span class="bx-fold-meta">
-          {#if span.length}<bdi dir="auto">{span[0]}</bdi>{#if span[1]}{' – '}<bdi dir="auto">{span[1]}</bdi>{/if}{' · '}{/if}{tr(`${formatCount(r.rows.length, 'en')} recordings`, `${formatCount(r.rows.length, 'he')} הקלטות`)}{#if sp}{' · '}<bdi>{sp}</bdi>{/if}{#if secs}{' · '}{formatDuration(secs, ui.lang)}{/if}
+          {#if span && 'one' in span}<bdi dir="auto">{span.one}</bdi>{' · '}{:else if span}{tr(`${formatCount(span.count, 'en')} sections`, `${formatCount(span.count, 'he')} סעיפים`)}
+          (<bdi dir="auto">{span.from}</bdi>–<bdi dir="auto">{span.to}</bdi>){' · '}{/if}{tr(`${formatCount(r.rows.length, 'en')} recordings`, `${formatCount(r.rows.length, 'he')} הקלטות`)}{#if sp}{' · '}<bdi>{sp}</bdi>{/if}{#if secs}{' · '}{formatDuration(secs, ui.lang)}{/if}
         </span>
       </span>
     </button>
