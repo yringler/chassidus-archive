@@ -308,6 +308,42 @@ def check_series():
     miss = [c for c in (717, 690, 664, 651) if c not in got]
     if miss:
         errs.append(f'YK series_links: no tier-A link to HM series {miss}')
+    # `name` (series.py series_name / otzer_series_name): every series has one, made by its source's rule.
+    import series as SR
+    for r in ser:
+        want = (SR.series_name(r['path']), 'hm_path') if r['src'] == 'hm' else (r['name'], 'otzer_work_lang')
+        if not r['name'] or (r['name'], r['name_method']) != want:
+            errs.append(f'series {r["ser_id"]}: name {r["name"]!r} / {r["name_method"]} breaks its rule')
+    for path, want in (([{'label': 'אידיש', 'seg': 'structural'}, {'label': 'ונחה עליו - תשכ"ה', 'seg': 'piece'},
+                         {'label': 'Series #1', 'seg': 'series'}], 'ונחה עליו - תשכ"ה / Series #1'),
+                       ([{'label': 'Seforim', 'seg': 'structural'}, {'label': 'Reb Leibel Altein', 'seg': 'speaker'}],
+                        'Reb Leibel Altein')):
+        if SR.series_name(path) != want:
+            errs.append(f'series_name({[x["label"] for x in path]}) = {SR.series_name(path)!r}, expected {want!r}')
+    if SR.otzer_series_name('תניא', 'אידיש') != 'תניא (אידיש)':
+        errs.append('otzer_series_name: expected "תניא (אידיש)"')
+    return errs
+
+
+def check_label_year():
+    """subjects `label_year` (subjects.py label_year): a bool on every piece with a year, null elsewhere; the rule
+    on known labels (a reordered year spelling, a year with no quote mark, a label with no year)."""
+    import subjects as SJ
+    errs = []
+    for sid, label, want in (('piece:rebbe:5744:פדה_בשלום', 'פדה בשלום - י"ב תמוז תשד"מ', True),
+                             ('piece:rebbe:5700:בלילה_ההוא', 'בלילה ההוא התש', True),
+                             ('piece:rebbe:5712:כימי_צאתך_לעיונא', 'כימי צאתך לעיונא', False),
+                             ('piece:rebbe:5715:x', 'ויקח - תשט"ו', True),
+                             ('piece:none:0:x', 'x', None), ('work:tanya', 'תניא', None)):
+        if SJ.label_year(sid, label) != want:
+            errs.append(f'label_year({sid}, {label}) != {want}')
+    subj = load('subjects')
+    if subj is None:
+        return errs
+    for r in subj:
+        has_year = r['sid'].startswith('piece:') and r['sid'].split(':')[2] != '0'
+        if has_year != isinstance(r['label_year'], bool):
+            errs.append(f'subjects {r["sid"]}: label_year {r["label_year"]!r}')
     return errs
 
 
@@ -534,7 +570,8 @@ CHECKS = [
     ('anchors (SPEC 8)', check_anchors),
     ('recordings: row counts', check_recordings),
     ('recordings: source, speaker, series and cluster ids resolve', check_recording_ids),
-    ('series_links: share rule, YK anchor 717/690/664/651 tier A', check_series),
+    ('series_links: share rule, YK anchor 717/690/664/651 tier A; series name rule', check_series),
+    ('subjects label_year: a bool on every piece with a year', check_label_year),
     ('review: every open row names its override file and key', check_review),
     ('transcript_priority: ranks, scores, YK 6718-6756 series_unplaced', check_transcripts),
     ('recordings: dibur_year pieces are HM pieces', check_pieces),

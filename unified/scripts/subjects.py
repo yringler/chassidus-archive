@@ -760,6 +760,40 @@ def piece_sid(owner, year, text):
     return f'piece:{owner or "none"}:{year or 0}:{"_".join(words)}'
 
 
+_HEB_UNITS = ((400, 'ת'), (300, 'ש'), (200, 'ר'), (100, 'ק'), (90, 'צ'), (80, 'פ'), (70, 'ע'), (60, 'ס'),
+              (50, 'נ'), (40, 'מ'), (30, 'ל'), (20, 'כ'), (10, 'י'), (9, 'ט'), (8, 'ח'), (7, 'ז'), (6, 'ו'),
+              (5, 'ה'), (4, 'ד'), (3, 'ג'), (2, 'ב'), (1, 'א'))
+
+
+def heb_letters(n):
+    """745 -> 'תשמה' (15 and 16 as טו / טז), no quote marks."""
+    out = ''
+    for v, c in _HEB_UNITS:
+        if n % 100 in (15, 16) and v < 100:
+            return out + ('טו' if n % 100 == 15 else 'טז')
+        while n >= v:
+            out += c
+            n -= v
+    return out
+
+
+def label_year(sid, label):
+    """Piece `label_year`: does the label already spell the piece's year (the year in its sid)? True when the
+    label's first Hebrew year (N.find_year: any letter order, ה' prefix, תשד"מ) is that year, or when the year's
+    letters appear in the label once quotes and marks are dropped ('בלילה ההוא התש'). null for other facets and
+    for a piece with no year. Sites show a year mark beside a piece label only when this is false."""
+    if not sid.startswith('piece:'):
+        return None
+    y = int(sid.split(':')[2] or 0)
+    if not y:
+        return None
+    text = label or ''
+    if N.find_year(text) == y:
+        return True
+    flat = re.sub(r'\s+', ' ', N.strip_quotes(N.unify_quotes(N.strip_marks(text))))
+    return heb_letters(y % 1000) in flat
+
+
 def extract_dates(v, c, text):
     """cal sids of the first day+month in a text, incl. a dash range ('ט-י כסלו'), ר"ח X (X 1) and ער"ח X (29 of the
     month before X; before ניסן that is אדר)."""
@@ -1419,7 +1453,7 @@ def run(ctx):
         aliases = aliases[:12]
         subj.append({'key': HK.key(sid), 'sid': sid, 'facet': SUBJECT_FACET[sid.split(':')[0]],
                      'label_he': he, 'label_en': en, 'parent_sid': parent_of(sid), 'n': section_number(sid),
-                     'aliases': aliases,
+                     'label_year': label_year(sid, he), 'aliases': aliases,
                      'otzer_sources': cap(oz_src.get(sid, ())), 'hm_sources': cap(hm_src.get(sid, ())),
                      'otzer_recordings': oz_rec.get(sid, 0), 'hm_recordings': hm_rec.get(sid, 0)})
     subj.sort(key=lambda r: r['key'])

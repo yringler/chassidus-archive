@@ -25,6 +25,13 @@ Each series row also carries its structure, so no site splits `label`:
 - `series_no`, `series_note` (HM): from the nearest `series` segment on the path (`Series # 9 - סיכום`
   → 9, 'סיכום'), the one text parse here (SERIES_NO below; data/README.md "series"); null when the
   path has none.
+- `name`, `name_method`: the series' short display name, the one every site shows (series_name below):
+  `hm_path`: the series' own category title, after its parent category's title when the parent is not
+  `structural` (an HM series category is `Series #n` or a teacher's name, neither of which names it
+  alone: `ויאמר גו' מחר חדש - תשמ"ה / Series #2`, `Kuntres uMayon / Reb Leibel Altein`);
+  `otzer_work_lang`: the work's Hebrew label (subjects `label_he`, else `label_en`) and the classes'
+  language, `תניא (אידיש)`, the two things the group is keyed on besides its speaker. No text is parsed:
+  both are joins of fields.
 
 Emits: series (key ser_id), series_links (key key).
 ctx.state:
@@ -54,6 +61,23 @@ def best_work(sids):
 SERIES_NO = re.compile(r'^\s*series\s*#?\s*(\d+)\s*[-–]?\s*(.*?)\s*$', re.I)
 
 
+def series_name(path):
+    """HM `name`: the own category title, after the parent's when the parent is not `structural`."""
+    own = path[-1] if path else None
+    if own is None:
+        return None
+    par = path[-2] if len(path) > 1 and path[-2]['seg'] != 'structural' else None
+    parts = [x['label'].strip() for x in (par, own) if x is not None and x['label'].strip()]
+    return ' / '.join(parts) or None
+
+
+def otzer_series_name(work_label, lang):
+    """otzer `name`: the work's label, then the classes' language in brackets."""
+    if not work_label:
+        return lang or None
+    return f'{work_label} ({lang})' if lang else work_label
+
+
 def series_no(label):
     m = SERIES_NO.match(label or '')
     return (int(m.group(1)), m.group(2) or None) if m else (None, None)
@@ -68,6 +92,7 @@ def run(ctx):
     of_item = ctx.state['speakers.of_item']
     of_class = ctx.state['speakers.of_class']
     facets = ctx.state['subjects.otzer_facets']
+    subj_label = {r['sid']: r['label_he'] or r['label_en'] for r in ctx.rows('subjects')}
 
     is_series_label = {c for c, r in src.items() if r['seg_type'] == 'series'}
     has_series_below = set()
@@ -108,7 +133,8 @@ def run(ctx):
                      'label': xref.hm_path(ctx, c)[-300:], 'hm_category_id': c, 'otzer_shiur_ids_count': None,
                      'units': len(units), 'recordings': len(its),
                      'hours': round(sum(items[i]['duration_s'] for i in its) / 3600, 2),
-                     'lang': cats[c]['lang'] or None, 'path': path, 'series_no': no, 'series_note': note})
+                     'lang': cats[c]['lang'] or None, 'path': path, 'series_no': no, 'series_note': note,
+                     'name': series_name(path), 'name_method': 'hm_path'})
 
     # otzer groups
     groups = collections.defaultdict(list)
@@ -135,7 +161,8 @@ def run(ctx):
                      'section_scope': None, 'label': f'{w} | {lang} | {len(sids)} classes', 'hm_category_id': None,
                      'otzer_shiur_ids_count': len(sids), 'units': len(sids), 'recordings': len(files),
                      'hours': round(sum(xref.oz_dur(f) or 0 for f in files) / 3600, 2),
-                     'lang': lang or None, 'path': None, 'series_no': None, 'series_note': None})
+                     'lang': lang or None, 'path': None, 'series_no': None, 'series_note': None,
+                     'name': otzer_series_name(subj_label.get(w), lang or None), 'name_method': 'otzer_work_lang'})
         del secs
     rows.sort(key=lambda r: r['ser_id'])
     ctx.emit('series', rows, 'ser_id')

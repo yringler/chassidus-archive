@@ -53,8 +53,9 @@ Common confidence columns: `method`, `score` (number or `null`), `tier` (`A` aut
 `speaker_id, name_he, name_en, otzer_term_ids, hm_author_ids, method, tier, evidence, otzer_classes, otzer_hm_courtesy_classes, hm_items, is_person`
 
 ### subjects/ (key `key`) *(pending)*
-`key, sid, facet, label_he, label_en, parent_sid, n, aliases, otzer_sources, hm_sources, otzer_recordings, hm_recordings`
+`key, sid, facet, label_he, label_en, parent_sid, n, label_year, aliases, otzer_sources, hm_sources, otzer_recordings, hm_recordings`
 
+- `label_year` (pieces): whether `label_he` already spells the piece's year (the year in its sid), so a site that shows a year beside the label knows it would repeat it. `true` when the label's first Hebrew year (`norm.find_year`: any letter order, as in `תשד"מ`, `תנש"א`; an `ה'` prefix) is that year, or when the year's letters appear in the label once quotes and niqqud are dropped (`בלילה ההוא התש`); `false` otherwise; `null` on other facets and on pieces with year 0 (`subjects.py` `label_year`). This is the one parse of the label it rests on; it replaced a site-side substring test that missed reordered spellings. **[V]** 840 pieces with a year: 448 `true`, 392 `false`; the site test said `true` for 442 (it missed 6 reordered spellings such as `תשח"י`, `תנש"א`, `תשד"מ`, `תער"ב`).
 - `n`: a numbered section's number (chapter, siman, shaar), else null. The classifier builds a numbered section's sid from the number it parsed out of the source label (`section_of`: `פרק כ"ז` → `sec:tanya/likkutei_amarim:27`), so `n` is that sid's tail; volumes (`…:v4`) and named sections are null. **[V]** 1,221 sections. Sites read `n` to show a chapter grid, never the label or the sid. Where the label disagrees (`sec:kuntres_haavoda:4` is labelled `פרק א - פרק ז`), `n` follows the sid.
 
 ### subject_sources/ (key `key`) *(pending)*
@@ -73,7 +74,7 @@ One row per otzer audio attachment (8,971) and per HM item with an `audio_url` (
 - `flags`: flag codes from `flags/`, plus `from_title:<facet>` when a facet was filled from the title.
 
 ### series/ (key `ser_id`) and series_links/ (key `key`)
-`ser_id, src, speaker_id, work, section_scope, label, hm_category_id, otzer_shiur_ids_count, units, recordings, hours, lang, path, series_no, series_note`
+`ser_id, src, speaker_id, work, section_scope, label, hm_category_id, otzer_shiur_ids_count, units, recordings, hours, lang, path, series_no, series_note, name, name_method`
 
 HM series (434): a `Series #n` category, or a speaker-typed category with a work on its path and no numbered series below it. otzer series (194): classes grouped by (speaker, most specific work sid, `lang`).
 
@@ -81,6 +82,9 @@ HM series (434): a `Series #n` category, or a speaker-typed category with a work
 - `lang`: the source's language label, as recordings `lang`: the HM category's own `lang` (its library, `en` / `yi`), or the otzer classes' `lang` (לשון הקודש / אידיש / אנגלית).
 - `path` (HM; null for otzer): the category path, root first, as `{id, label, seg}`; `seg` is that category's `subject_sources.seg_type` (`structural`, `rebbe`, `work`, `section`, `piece`, `speaker`, `series`, …), so "the teacher's node" or "the series node" is a lookup by type, not by name.
 - `series_no`, `series_note` (HM): the number, and any words after it, of the nearest `series`-typed category on the path: `Series # 9 - סיכום` → 9, `סיכום`. This is a parse of the category title (`series.py` `SERIES_NO`), because HM numbers its series only in the title; the classifier types a category `series` by the same pattern (subjects.py `SERIES_RE`). null when the path has none. **[V]** 339 HM series numbered, 13 with a note (`נלמד במיוחד להשיעורים בטלפון`, `סיכום`, `הדרן על הרמב"ם - תשל"ה`, …).
+- `name`, `name_method`: the series' short display name, the one every site shows for it (search, filters, lists, page titles), and the rule that made it. No text is parsed: both rules join fields (`series.py` `series_name`, `otzer_series_name`).
+  - `hm_path` (434): the series' own category title, after its parent category's title when the parent is not `structural`. An HM series category is a `Series #n` or a teacher's name, neither of which names the series alone: `ויאמר גו' מחר חדש - תשמ"ה / Series #2`, `ר' יואל כהן / Series # 12`, `Kuntres uMayon / Reb Leibel Altein`. **[V]** equal, on all 434, to the last two parts of `label` that sites used to take.
+  - `otzer_work_lang` (194): the work's label (subjects `label_he`, else `label_en`) and the classes' `lang` in brackets, the two things the group is keyed on besides its speaker: `תניא (אידיש)`. It replaces the last two parts of the synthetic `label` (`לשון הקודש | 12 classes`), which did not name the series.
 
 `key, otzer_ser_id, hm_ser_id, files_matched, share, method, tier`
 
