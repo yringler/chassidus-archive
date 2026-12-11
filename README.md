@@ -6,6 +6,8 @@ This is a monorepo for archiving and migrating Chassidus content. Each top-level
 |---|---|
 | [otzer/](otzer/README.md) | otzerhachassidus.com: a survey of hosting and structure, a full catalog of its 3,095 shiurim and ~9k audio files, and crawl scripts |
 | [chassidus/](chassidus/README.md) | chassidus.com → chassidus-content.com (Heichal Menachem): stack, static JSON catalog API on Cloudflare R2, catalog structure and size estimates (~26k classes), MP3 hosting, enumeration plan |
+| [chabadorg/](chabadorg/README.md) | chabad.org Torah Texts: table-of-contents metadata (ids, titles, order, URLs) of 11 Chassidus books from its JSON API, incl. Melukat, Toras Menachem, Likkutei Sichos, Torah Ohr, Likkutei Torah, Hayom Yom. Metadata only |
+| [chabadlibrary/](chabadlibrary/README.md) | chabadlibrary.org/books (Lubavitch library): book trees down to each maamar/sicha with date line, order and first page (Ayin-Beis, Melukat by printed volume, Toras Menachem 5710–5733, Rayatz SHM, Toras Shmuel …), plus six-word openings of selected maamarim. Metadata only |
 | [unified/](unified/README.md) | One view of both archives: unified speakers, subjects, series and recordings, cross-site and within-site duplicate matches, misattribution flags, a review queue with hand-editable overrides, and a ranked list of recordings where a transcript would most improve the taxonomy |
 | [gurari/](gurari/README.md) | Rabbi Gurari's shiurim (Yiddish/English) on a public Google Drive: 679 files, ~490 h. Catalog, review TODO, and a live mirror to R2 as normalized MP3s |
 | [baras/](baras/README.md) | Rabbi Baras's classes (mostly English) on a public Google Drive: 199 files of mixed formats, ~100 h. Same structure as gurari |
