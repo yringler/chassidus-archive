@@ -20,17 +20,17 @@ describe('weight', () => {
     const f = analyze(page(`<h2>A</h2><ol>${recs(10)}</ol><ul><li>x</li><li>y</li></ul>`), 'archive');
     expect(f.weight).toBe(450 + 40 + 10 * 33 + 2 * 24);
   });
-  it('leaves out what is inside a closed details, but counts its summary', () => {
+  it('leaves out what is inside a closed details, but counts its summary (archive: a summary heading is 30 px)', () => {
     const closed = analyze(page(`<details data-sec id="g-a"><summary><h2>A</h2></summary><ol>${recs(50)}</ol></details>`), 'archive');
-    expect(closed.weight).toBe(450 + 40);
+    expect(closed.weight).toBe(450 + 30);
     const open = analyze(page(`<details data-sec id="g-a" open><summary><h2>A</h2></summary><ol>${recs(50)}</ol></details>`), 'archive');
-    expect(open.weight).toBe(450 + 40 + 50 * 33);
+    expect(open.weight).toBe(450 + 30 + 50 * 33);
     const plain = analyze(page(`<details><summary>More</summary><p>x</p></details>`), 'archive');
     expect(plain.weight).toBe(450 + 44);
   });
   it('hides the summary of a details nested in a closed one', () => {
     const f = analyze(page(`<details data-sec id="g-a"><summary><h2>A</h2></summary><details data-sec id="g-b"><summary><h3>B</h3></summary><ol>${recs(3)}</ol></details></details>`), 'archive');
-    expect(f.weight).toBe(450 + 40);
+    expect(f.weight).toBe(450 + 30);
     expect(f.groups.map((g) => [g.id, g.depth, g.rows])).toEqual([
       ['g-a', 1, 3],
       ['g-b', 2, 3],

@@ -63,10 +63,12 @@ export interface Weights {
   base: number;
   row: number;
   rowCompact: number;
+  /** a heading inside a group's `<summary>` (a `details[data-sec]` group, open or closed) */
+  closedHeading: number;
 }
 export const WEIGHTS: Record<SiteKind, Weights> = {
-  archive: { base: 450, row: 33, rowCompact: 33 },
-  mini: { base: 700, row: 75, rowCompact: 44 },
+  archive: { base: 450, row: 33, rowCompact: 33, closedHeading: 30 }, // closedHeading measured 2026-12-11: 30 px on 10 pages
+  mini: { base: 700, row: 75, rowCompact: 44, closedHeading: 40 },
 };
 const W_HEADING = 40;
 const W_TR = 32;
@@ -479,7 +481,8 @@ export function analyze(html: string, site: SiteKind): PageFacts {
       if (/^h[2-4]$/.test(tag)) {
         // a group's heading in a two-column grid of groups takes half a line
         const inSummary = stack.some((x) => x.summary);
-        f.weight += inSummary && fr.pair ? W_HEADING / 2 : W_HEADING;
+        const h = inSummary ? w.closedHeading : W_HEADING;
+        f.weight += inSummary && fr.pair ? h / 2 : h;
         for (let i = stack.length - 1; i >= 0; i--) if (stack[i]!.summary) {
           stack[i]!.summary!.heading = true;
           break;
