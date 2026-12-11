@@ -114,6 +114,13 @@
    "key": "key"
   },
   {
+   "path": "data/classes/",
+   "about": "classes of two or more recordings: title (with title_method), parts in order",
+   "manifest": "data/classes/manifest.json",
+   "rows": 5949,
+   "key": "uid"
+  },
+  {
    "path": "data/series/",
    "about": "series on either site",
    "manifest": "data/series/manifest.json",

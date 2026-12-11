@@ -15,6 +15,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | **One row per recording** across both sites, with speaker, facets, series, cluster and match tier | `data/recordings/` |
 | Unified speakers (otzer terms and HM authors merged) | `data/speakers/` |
 | Subject concepts and how each source label maps to them | `data/subjects/`, `data/subject_sources/` |
+| Classes (multi-part units): title, how it was derived, parts in order | `data/classes/` |
 | Series, and which otzer series is which HM series | `data/series/`, `data/series_links/` |
 | Cross-site file matches and class alignments | `data/matches/`, `data/class_matches/` |
 | Duplicate clusters, within and across the sites | `data/clusters/` |
