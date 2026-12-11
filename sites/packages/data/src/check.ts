@@ -115,20 +115,21 @@ export const SpeakerC = obj({
 }, ['total']);
 
 export const SubjectC = obj({
-  i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), ord: int, aliases: arr(str),
+  i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), n: nul(int), ord: int, aliases: arr(str),
   slug: str, path: str, recordings: int, canonical: int, hours: num, speakers: int, total: totals,
   kind: lit('maamar', 'sicha', 'category', 'label'),
-}, ['total', 'kind']);
+}, ['total', 'kind', 'n']);
 
 export const SeriesC = obj({
   id: str, kind: lit('series', 'teacher_folder'), src, speaker_id: nul(int), work: nul(str), section_scope: arr(str), label: str,
   label_parts: arr(str), hm_category_id: nul(int), units: nul(int), count: int, hours: num, r: arr(int), order: lit('section', 'part'),
   links: arr(obj({ id: str, tier: lit('A', 'B'), share: num, files_matched: int })), path: str,
+  lang: nul(lang), segments: nul(arr(obj({ id: int, label: str, seg: nul(str) }))), series_no: nul(int), series_note: nul(str),
   teacher: nul(obj({
     collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
     missing_parts: arr(int),
   })),
-}, ['order']);
+}, ['order', 'lang', 'segments', 'series_no', 'series_note']);
 
 export const PieceC = obj(
   { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label') },
@@ -142,7 +143,7 @@ export const ClusterC = obj({
 
 export const UnitC = obj({
   uid: int, src: lit('hm', 'otzer'), title: str, speaker_id: nul(int), r: arr(int), hours: num, pdf: nul(str), courtesy: nul(str),
-  courtesy_url: nul(str), match: nul(int), path: str, title_method: lit('source', 'parts_prefix'),
+  courtesy_url: nul(str), match: nul(int), path: str, title_method: lit('source', 'parts_prefix', 'part1_marker'),
 }, ['title_method']);
 
 export const HmCategoryC = obj({ id: int, title: str, parent: nul(int), lang: nul(lit('en', 'yi')), series_id: nul(int) });
@@ -164,9 +165,9 @@ const luachEvent = obj({
 export const LuachC = obj({
   from: str, to: str,
   days: arr(obj({
-    d: str, hy: int, cal: str, hd: bilingual, parsha: arr(str), parsha_il: arr(str), named: arr(str),
+    d: str, hy: int, cal: str, hd: bilingual, dm: bilingual, month: bilingual, parsha: arr(str), parsha_il: arr(str), named: arr(str),
     learning: obj({ rambam1: reading, rambam3: reading, tanya: reading }), events: arr(luachEvent),
-  }, ['events'])),
+  }, ['events', 'dm', 'month'])),
 });
 
 export const CalendarCountsC = obj({

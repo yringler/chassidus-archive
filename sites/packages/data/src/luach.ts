@@ -206,11 +206,14 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
     if (dow === 6 && hdd >= 23 && hm !== 6) named.push('shabbos_mevarchim');
 
     const sat = hd.onOrAfter(6);
+    const monthHe = Locale.gettext(hd.getMonthName(), 'he-x-NoNikud');
     days.push({
       d: d.toISOString().slice(0, 10),
       hy,
       cal,
       hd: { he: hd.renderGematriya(true), en: `${hdd} ${hd.getMonthName()} ${hy}` },
+      dm: { he: `${gematriya(hdd)} ${monthHe}`, en: `${hdd} ${hd.getMonthName()}` },
+      month: { he: monthHe, en: hd.getMonthName() },
       parsha: parshaOf(sat, false),
       parsha_il: parshaOf(sat, true),
       named: [...new Set(named)].map((n) => `cal:${n}`).filter((s) => sids.has(s)),

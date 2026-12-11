@@ -22,6 +22,7 @@ This project holds the design and the code of four public websites built from th
 | Every "draft, for owner review" item across the sites, and what to settle before going public | [docs/owner-review.md](docs/owner-review.md) |
 | The final checks: build times, cross-site links, file counts per Worker, `/today` redirects, audio-policy modes, contact sheet, the mini-site specs' [G]s | [docs/checks.md](docs/checks.md) |
 | What the integration pass fixed and what is still open | [docs/integration-todo.md](docs/integration-todo.md) |
+| Site code that still reads meaning out of titles, labels or date strings, and the field that would replace each | [docs/text-parsing-audit.md](docs/text-parsing-audit.md) |
 
 ## Quick facts
 

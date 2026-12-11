@@ -22,6 +22,7 @@ The owner works data-first.
   - a doc says what was derived, from which field of which source, by what rule, why the data could not give it directly, with counts and examples of what it gets right and wrong;
   - the rule lives in one script with tests, and the doc names it.
 - Fix wrong or missing structure in the pipeline that builds `data/`, so every site gets the fix, not in one page.
+- The places in the sites that still break this, each with the field that would replace it: `sites/docs/text-parsing-audit.md`. Don't add to it.
 
 ## Central value: consumable, navigable, discoverable
 

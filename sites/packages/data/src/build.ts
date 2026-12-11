@@ -583,7 +583,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const parent = row.parent_sid === null ? null : (SI.get(row.parent_sid) ?? null);
     if (row.parent_sid !== null && parent === null) warnings.push(`subject ${s}: parent ${row.parent_sid} is missing`);
     return {
-      i, sid: s, key: row.key, facet: row.facet as Facet, label_he: row.label_he, label_en: row.label_en, parent,
+      i, sid: s, key: row.key, facet: row.facet as Facet, label_he: row.label_he, label_en: row.label_en, parent, n: row.n ?? null,
       ord: ORD.get(s) as number, aliases: row.aliases ?? [], slug, path: subjectPath(s, row.facet, slug),
       recordings: a.all, canonical: a.canon, hours: hours(a.secs), speakers: a.sp.size,
       total: { recordings: (tot[i] as (typeof tot)[number]).n, hours: hours((tot[i] as (typeof tot)[number]).secs), speakers: (tot[i] as (typeof tot)[number]).sp.size },
@@ -661,6 +661,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       id, kind: 'series', src: s.src, speaker_id: s.speaker_id, work: s.work, section_scope: s.section_scope ?? [], label: s.label,
       label_parts: s.label.split(sep).map((p) => p.trim()).filter((p) => p.length > 0), hm_category_id: s.hm_category_id,
       units: s.units, count: ds.length, hours: hours(secs(ds)), r: mo.r, order: mo.order, links, path: `/series/${id}`, teacher: null,
+      lang: s.lang === null ? null : (LANG[s.lang] ?? null), segments: s.path, series_no: s.series_no, series_note: s.series_note,
     });
   }
   for (const t of [inp.baras, inp.gurari]) {
@@ -671,7 +672,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         id, kind: 'teacher_folder', src: t.name, speaker_id: t.speakerId, work: split(fo.u_work).at(-1) ?? null, section_scope: [],
         label: fo.folder_path, label_parts: fo.folder_path.split('/').map((p) => p.trim()).filter((p) => p.length > 0),
         hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)), r: byPart(ds), order: 'part', links: [],
-        path: `/teachers/${t.name}/${b36(fo.key)}`,
+        path: `/teachers/${t.name}/${b36(fo.key)}`, lang: LANG[fo.language] ?? null, segments: null, series_no: null, series_note: null,
         teacher: {
           collection: fo.collection, folder_path: fo.folder_path, language: LANG[fo.language] ?? null, book: nz(fo.book),
           series: nz(fo.series), part_min: fo.part_min, part_max: fo.part_max,

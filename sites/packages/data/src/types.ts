@@ -527,6 +527,12 @@ export interface Subject {
   label_en: string | null;
   /** Parent subject (from `parent_sid`), or null. */
   parent: SubjectIndex | null;
+  /**
+   * A numbered section's number (chapter, siman), from unified `n` (the number the classifier
+   * parsed when it built the sid); null on every other subject. Show it, never parse a label.
+   * Added in pipeline d1-5; absent in older builds and the fixture.
+   */
+  n?: number | null;
   /** Position among its siblings from 1: numeric for numbered sections, vocab order for works, parshiyos, months; else label order. */
   ord: number;
   aliases: string[];
@@ -586,6 +592,13 @@ export interface TeacherFolder {
   missing_parts: number[];
 }
 
+export interface SeriesSegment {
+  /** HM category id. */
+  id: number;
+  label: string;
+  seg: string | null;
+}
+
 export interface Series {
   id: SeriesId;
   kind: 'series' | 'teacher_folder';
@@ -596,8 +609,22 @@ export interface Series {
   section_scope: Sid[];
   /** The source label as is: an HM category path or an otzer synthetic label. */
   label: string;
-  /** `label` split on ` / ` (HM, teacher folders) or ` | ` (otzer). */
+  /** `label` split on ` / ` (HM, teacher folders) or ` | ` (otzer). For display; read the fields below for its structure. */
   label_parts: string[];
+  /**
+   * The series' language: the HM category's library or the otzer classes' language (unified
+   * `lang`, mapped to a code); a teacher folder's `teacher.language`. Added in pipeline d1-5.
+   */
+  lang?: LangCode | null;
+  /**
+   * HM: the category path, root first, each category with its type (unified `path`; `seg` is
+   * subject_sources `seg_type`: structural, rebbe, work, section, piece, speaker, series, …);
+   * null for otzer series and teacher folders. Added in pipeline d1-5.
+   */
+  segments?: SeriesSegment[] | null;
+  /** HM: the number and the words after it of the series' `Series #n` category (unified `series_no`, `series_note`). Added in pipeline d1-5. */
+  series_no?: number | null;
+  series_note?: string | null;
   hm_category_id: number | null;
   /** Classes in the series (unified `units`); null for teacher folders. */
   units: number | null;
@@ -668,7 +695,7 @@ export interface Cluster {
 // units.json
 // ---------------------------------------------------------------------------
 
-export type TitleMethod = 'source' | 'parts_prefix';
+export type TitleMethod = 'source' | 'parts_prefix' | 'part1_marker';
 
 export interface Unit {
   uid: UnitId;
@@ -678,7 +705,8 @@ export interface Unit {
   /**
    * Where `title` comes from. `source`: the source's class title as it is. `parts_prefix`: the
    * source title was its part 1's title ("… - חלק א'"), so the build took what every part's
-   * title shares, less the part marker (`class-title.ts`; docs/data-layer.md "Class titles").
+   * title shares, less the part marker. `part1_marker`: the parts share less than that, so only
+   * the title's explicit part-1 marker was dropped (`class-title.ts`; docs/data-layer.md "Class titles").
    * Added in pipeline d1-5; absent in older builds and the fixture.
    */
   title_method?: TitleMethod;
@@ -763,6 +791,13 @@ export interface LuachDay {
   cal: Sid;
   /** The Hebrew date for display, from `@hebcal/core`: `כ״ט כסלו תשפ״ז`, `29 Kislev 5787`. */
   hd: Bilingual;
+  /**
+   * The day and month of `hd` without the year (`כ״ט כסלו`, `29 Kislev`), and the month alone
+   * (`כסלו`, `Kislev`), from the same `@hebcal/core` date: read these, never split `hd`.
+   * Added in pipeline d1-5; absent in older builds and the fixture.
+   */
+  dm?: Bilingual;
+  month?: Bilingual;
   /** Parsha sids of the coming Shabbos, diaspora schedule (two for a double parsha; empty on a yom tov Shabbos). */
   parsha: Sid[];
   /** The same, Israel schedule. */

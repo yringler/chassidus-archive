@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Bilingual, LangCode, RecordingDetail, Series } from '@tlt/data/types';
+import type { Bilingual, LangCode, RecordingDetail, Series, SeriesSegment } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { DEFAULT_OUT } from '../../../build/paths';
@@ -86,9 +86,6 @@ function classKey(r: RecordingDetail): string {
   return u ? `u${u.uid}` : `r${r.id}`;
 }
 
-/** "… – חלק א'" at the end of an otzer class title (the first part's title) is dropped. */
-const PART_SUFFIX = /\s*[-–]\s*חלק\s+[א-ת0-9'׳"״]+\s*$/;
-
 function classTitle(ctx: SiteCtx, key: string, members: RecordingDetail[]): string | null {
   const first = members[0];
   if (!first) return null;
@@ -97,9 +94,9 @@ function classTitle(ctx: SiteCtx, key: string, members: RecordingDetail[]): stri
     const uid = first.units.find((u) => `u${u.uid}` === key || first.src === 'otzer')?.uid;
     t = uid !== undefined ? (ctx.model.units.get(uid)?.title ?? null) : null;
   }
+  // A class's title is `units.json` `title`: the data drops otzer's part-1 marker (`title_method`).
   t ??= first.title;
-  const clean = t.replace(PART_SUFFIX, '').trim();
-  return clean || t.trim() || null;
+  return t.trim() || null;
 }
 
 function ordIn(r: RecordingDetail, key: string): number | null {
@@ -228,9 +225,6 @@ export function courseById(ctx: SiteCtx, id: string): Course | undefined {
 
 // --- labels --------------------------------------------------------------------
 
-const LANG_PART: Record<string, LangCode> = { 'אידיש': 'yi', yi: 'yi', 'לשון הקודש': 'he', he: 'he', 'אנגלית': 'en', English: 'en', en: 'en' };
-const SERIES_RE = /^Series\s*#\s*(\d+)\s*(.*)$/;
-
 export interface Label { html: string; plain: Bilingual; qual: string }
 
 /**
@@ -241,18 +235,17 @@ export interface Label { html: string; plain: Bilingual; qual: string }
 export function courseLabel(ctx: SiteCtx, c: Course): Label {
   return ctx.cache(`sr:label:${c.id}`, () => {
     const s = c.s;
-    const parts = s.label_parts.map((x) => x.trim()).filter(Boolean);
     const sub = c.work ? ctx.subject(c.work) : undefined;
     const workHe = sub?.label_he ?? null;
     const workEn = sub?.label_en ?? workHe;
-    let rest: string[] = [];
-    if (s.src === 'hm') {
-      const sp = c.speaker !== null ? ctx.model.speakers.get(c.speaker) : undefined;
-      const names = new Set([sp?.name_he?.trim(), sp?.name_en?.trim()].filter((x): x is string => !!x));
-      const at = parts.findIndex((x) => names.has(x));
-      rest = at >= 0 ? parts.slice(at + 1) : [];
-      if (!c.work && at > 0) rest = [parts[at - 1] as string, ...rest];
-      rest = rest.filter((x) => !LANG_PART[x]);
+    // HM: the categories under the teacher's (the series' own path, typed in the data); with no
+    // work, the category above the teacher too. The root is the library, shown as the language.
+    let rest: SeriesSegment[] = [];
+    const segs = s.src === 'hm' ? (s.segments ?? []) : [];
+    const at = segs.findIndex((x) => x.seg === 'speaker');
+    if (at >= 0) {
+      rest = segs.slice(at + 1);
+      if (!c.work && at > 1) rest = [segs[at - 1] as SeriesSegment, ...rest];
     }
     const html: string[] = [];
     const he: string[] = [];
@@ -264,20 +257,20 @@ export function courseLabel(ctx: SiteCtx, c: Course): Label {
     }
     const qual: string[] = [];
     for (const x of rest) {
-      const m = SERIES_RE.exec(x);
-      if (m) {
-        const tail = (m[2] ?? '').replace(/^[-–\s]+/, '').trim();
-        const q = `${bi(`Series ${m[1]}`, `סדרה ${m[1]}`)}${tail ? ` <span dir="auto">${esc(tail)}</span>` : ''}`;
+      if (x.seg === 'series' && s.series_no != null) {
+        const n = s.series_no;
+        const tail = s.series_note ?? '';
+        const q = `${bi(`Series ${n}`, `סדרה ${n}`)}${tail ? ` <span dir="auto">${esc(tail)}</span>` : ''}`;
         html.push(q);
         qual.push(q);
-        he.push(`סדרה ${m[1]}${tail ? ` ${tail}` : ''}`);
-        en.push(`Series ${m[1]}${tail ? ` ${tail}` : ''}`);
+        he.push(`סדרה ${n}${tail ? ` ${tail}` : ''}`);
+        en.push(`Series ${n}${tail ? ` ${tail}` : ''}`);
       } else {
-        const q = `<span dir="auto">${esc(x)}</span>`;
+        const q = `<span dir="auto">${esc(x.label)}</span>`;
         html.push(q);
         qual.push(q);
-        he.push(x);
-        en.push(x);
+        he.push(x.label);
+        en.push(x.label);
       }
     }
     if (!html.length) {

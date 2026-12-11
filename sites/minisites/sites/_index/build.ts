@@ -47,6 +47,8 @@ interface SiteCfg { slug: string; brand_key: string; fonts: string[]; wa: { sche
 export interface IndexDay {
   /** Hebrew date [he, en]. */
   h: [string, string];
+  /** Day and month without the year [he, en] (the luach's `dm`). */
+  dm: [string, string];
   /** the day's named days [he, en] (LuachDay.events, named as in ../_lib/events) */
   e: [string, string][];
   /** today's learning (yomi) */
@@ -361,7 +363,7 @@ function todayDays(out: string, data: string, cfg: IndexConfig, rot: Set<string>
       }
     }
     const pl = day.parsha.length ? (day.parsha.map(label).reduce((a, b) => [`${a[0]}–${b[0]}`, `${a[1]}–${b[1]}`]) as [string, string]) : null;
-    const entry: IndexDay = { h: [day.hd.he, day.hd.en], e: events.get(day.d) ?? [], y: at(yomi, day.d), p: at(parsha, day.d), pl, o, ol, on, k: at(kr, day.d), r: rot.has(day.d) ? 1 : 0 };
+    const entry: IndexDay = { h: [day.hd.he, day.hd.en], dm: [(day.dm ?? day.hd).he, (day.dm ?? day.hd).en], e: events.get(day.d) ?? [], y: at(yomi, day.d), p: at(parsha, day.d), pl, o, ol, on, k: at(kr, day.d), r: rot.has(day.d) ? 1 : 0 };
     const key = day.d.slice(0, 7);
     const list = months.get(key) ?? new Array<IndexDay | null>(31).fill(null);
     list[Number(day.d.slice(8)) - 1] = entry;

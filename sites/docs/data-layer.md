@@ -85,14 +85,32 @@ This is exactly the canonical, non-duplicate rows of the subject's work slice (`
 
 **Pipeline d1-4** applies the same rule to otzer series, where `part_no` is also the part within a class (a chapter): otzer 1004847 (Shaar HaYichud) had chapter 12 before chapter 7 part 2. **[V]** 358 HM and 143 otzer series are `section`; 76 HM series, 51 otzer series and every teacher folder (111) stay `part`. 1004847 now runs 1–5, a four-part class on 5, 6, 7 #1–#3, 8 #1–#2, 10 #1–#2, 11, 12; 1006718 (Likkutei Amarim) starts with its class on the title page and introduction, then chapters ascending.
 
+<a id="sites-read-fields"></a>
+### Sites read fields, never text (pipeline d1-5)
+
+No site code (browser or page build) derives structure from a title, a label or a date string (`../../AGENTS.md` "Data first"). Pipeline d1-5 adds the fields the sites had been parsing out of text:
+
+| Field | Was parsed from | Where it comes from now |
+|---|---|---|
+| `Subject.n` | `label_en` matched against `chapter N` and `label_he` stripped of `פרק` / `סימן` (archive grid cells) | unified `subjects.n`: the number the classifier parsed when it built the numbered section's sid. **[V]** 1,221 sections; the label regex found 1,182 (it missed Igeres HaKodesh simanim, which have no English label) |
+| `Series.lang` | `label_parts[0]` / `[1]` looked up in a table of language words | unified `series.lang`: the HM category's own library (`en` / `yi`), the otzer classes' `lang`; teacher folders `teacher.language` |
+| `Series.segments` | `label_parts` and a search for the speaker's name in them | unified `series.path`: the HM category path with each category's `seg_type` (`structural`, `rebbe`, `work`, `section`, `piece`, `speaker`, `series`, …) |
+| `Series.series_no`, `series_note` | `/^Series\s*#\s*(\d+)/` on a label part | unified `series.series_no` / `series_note`, parsed once from the `series`-typed category (`../../unified/data/README.md` "series"). It also catches a category spelled `SerIes #3`, which the case-sensitive site regex missed |
+| `LuachDay.dm`, `month` | `hd` with its last word dropped, or its middle words kept | `@hebcal/core`: the same date's day and month (`gematriya(day)` and the month name), checked against `hd` on 1,500 days |
+
+`label` and `label_parts` stay, for display only.
+
 <a id="class-titles"></a>
 ### Class titles (pipeline d1-5)
 
 Which recordings are the parts of one class is source data, not parsed: an otzer class is its `shiur_id` with the site's own parts list (`part_ids`, `../otzer/data/README.md`), an HM class is a category; `units.json` `r` lists the parts in class order and the index column `u` gives each row its first class. The explore site folds a class's parts into one row from `u` alone.
 
-The class **title** is the one thing derived from text, here and nowhere else. Otzer names a class after its part 1 (`display_title` `המשך תרס"ו ד"ה החודש - חלק א'` for class 1006067, whose five parts run `– חלק א'` … `– חלק ה'`), so a list of classes would read "part 1" on every entry. `class-title.ts` (`classTitle`) takes, when the source title is its first part's title (dash and geresh variants counted as one) and the class has two or more parts, what every part's title shares, less a trailing part word (`חלק`, `שיעור`, `Part`, `#`). It keeps the source title unless what it drops is a part marker alone (`- חלק א'`, `#1`, `Part 1`, `(1)`, `- א'`), so a class whose parts are different maamarim (`ספר המאמרים תרנ"ט ד"ה …`, which share only the sefer) keeps its name. `Unit.title_method` records which: `source` or `parts_prefix`. Tests: `test/class-title.test.ts`.
+The class **title** is the one thing derived from text here. Otzer names a class after its part 1 (`display_title` `המשך תרס"ו ד"ה החודש - חלק א'` for class 1006067, whose five parts run `– חלק א'` … `– חלק ה'`), so a list of classes would read "part 1" on every entry. `class-title.ts` (`classTitle`) applies two rules, only when the class has two or more parts and its source title is its first part's title (dash and geresh variants, `''` for `"` and double spaces counted as the same), and `Unit.title_method` records which one did:
+- `parts_prefix`: what every part's title shares, less a trailing part word (`חלק`, `שיעור`, `Part`, `#`), provided what it drops is a part marker alone (`- חלק א'`, `#1`, `Part 1`, `(1)`, `- א'`).
+- `part1_marker`: when the parts share less than that (their titles are spelled differently, `נ''א` against `נ"א`, or the class holds parts of different maamarim, as `ספר המאמרים תרנ"ט ד"ה וביום השמיני עצרת`, which shares only the sefer with its other parts), only an explicit part-1 marker at the end of the title is dropped (`- חלק א'`, `#1`, `Part 1`).
+- `source`: otherwise the source title as it is.
 
-**[V]** 1,345 of 5,949 classes are `parts_prefix`, all otzer (1,372 otzer classes; no HM category title is its part 1's title); 24 titles still end in `חלק א'` because their parts' titles disagree (`נ''א` against `נ"א`, a renamed part) and stay `source`.
+Tests: `test/class-title.test.ts`. **[V]** 1,354 `parts_prefix`, 15 `part1_marker`, 3 `source` of the 1,372 otzer classes; every HM class is `source` (no HM category title is its part 1's title); no class title ends in `חלק א'`. The series mini-site used to strip `- חלק א'` from these titles itself; it now shows `title` as is.
 
 <a id="pieces"></a>
 ### Piece kinds (pipeline d1-3)
@@ -125,7 +143,7 @@ The class **title** is the one thing derived from text, here and nowhere else. O
 
 ## Outputs: `dist/data/v1/`
 
-New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
+New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
 
 Sizes marked **[V]** were measured by building the file's content in a prototype over the committed data (script in [Measurements](#measurements)); compressed means gzip −9. Cloudflare compresses assets on delivery.
 
@@ -137,7 +155,7 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `recordings/detail/<nnn>.json` | Full rows in chunks of 500 by ordinal: every field of the model, including sids, `cal_role`, cluster members, `units` (each with `uid` and `ord`), flags, source ids, `hm_paths`, `play`, `alts` and `link` | **[V]** 71 files for unified (+2), 16.2 MB in all, 1.3 MB compressed, largest 340 KB |
 | `speakers.json` | all speakers: ids, names, counts, hours, `is_person`, sources | **[V]** 61 KB |
 | `subjects.json` | all subjects: `i`, `sid`, `facet`, `label_he`, `label_en`, `parent`, `aliases`, `slug`, recordings, hours, speakers | **[V]** 1.5 MB, 269 KB compressed with every source column; less without `otzer_sources` / `hm_sources`, which are dropped |
-| `series.json` | 628 series + 111 teacher folders: label parts, speaker, work, counts, hours, ordered recording ordinals, linked series | **[E]** 400 KB |
+| `series.json` | 628 series + 111 teacher folders: label parts, language, typed HM category path (`segments`), series number, speaker, work, counts, hours, ordered recording ordinals, linked series | **[V]** 722 KB, 66 KB compressed (`segments` is 196 KB of it, 6 KB compressed) |
 | `pieces.json` | per piece: `sid`, label, owner, year, canonical recording ordinals, distinct speaker ids | **[E]** 250 KB |
 | `clusters.json` | tier-A clusters: id, kind, member ids, canonical id | **[V]** 144 KB, 36 KB compressed |
 | `units.json` | multi-part units: `uid`, title and `title_method` ([class titles](#class-titles)), speaker, ordered ordinals, `pdf`, `courtesy`, matched unit on the other site | **[E]** 700 KB; **[V]** the otzer half is 602 KB, 83 KB compressed |

@@ -263,7 +263,7 @@
           {#snippet head(n)}
             <span class="td-kicker">{isToday ? tr('For today', 'להיום') : tr('For this day', 'ליום זה')}</span>
             <h2>
-              <bdi>{named(sub) || (day ? pick(day.hd).replace(/\s+\S+$/, '') : labelOf(sub))}</bdi>
+              <bdi>{named(sub) || (day ? pick(day.dm ?? day.hd) : labelOf(sub))}</bdi>
               {#if n !== null}<span class="td-n" data-testid="day-total">{fmt(n)}</span>{/if}
             </h2>
             {#if sub}

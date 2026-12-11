@@ -210,6 +210,8 @@ export interface DayCopy {
   leap: boolean;
   cal: Sid;
   hd: LuachDay['hd'];
+  /** The day and month without the year (the luach's `dm`; `hd` in older builds). */
+  dm: LuachDay['hd'];
   parsha: Sid[];
   parsha_il: Sid[];
   named: Sid[];
@@ -257,7 +259,7 @@ export function deriveDays(m: Model, occMin = 5, opts: { holidays?: boolean } = 
       next = { d: x.d, sid: hit };
       own[i] = next;
     }
-    out[i] = { d: x.d, hy: x.hy, leap: isLeapYear(x.hy), cal: x.cal, hd: x.hd, parsha: x.parsha, parsha_il: x.parsha_il, named: x.named, next_occ: next };
+    out[i] = { d: x.d, hy: x.hy, leap: isLeapYear(x.hy), cal: x.cal, hd: x.hd, dm: x.dm ?? x.hd, parsha: x.parsha, parsha_il: x.parsha_il, named: x.named, next_occ: next };
   }
   if (opts.holidays === false) return out;
   const names = days.map((x) => holidayBasenames(x.d));

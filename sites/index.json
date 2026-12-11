@@ -117,6 +117,10 @@
       "about": "shared build pipeline: sites/ layout, inputs, why TypeScript, normalized model and ids, audio policy, every output file with sizes against Workers limits, how each Worker gets the data, search normalizer, luach, mini-site contract, verify, how to reproduce the measurements"
     },
     {
+      "path": "docs/text-parsing-audit.md",
+      "about": "site code that derives meaning from titles, labels, category names or date strings (against the data-first rule): what was moved into the data in pipeline d1-5, and each remaining place with the field that would replace it"
+    },
+    {
       "path": "docs/stack.md",
       "about": "Workers and static-asset limits, the archive's file count and the Free-plan fallback, wrangler.jsonc per site, _headers and CSP, proposed hostnames, Web Awesome findings and decision, per-site token overrides, CI, the owner's open decisions"
     },

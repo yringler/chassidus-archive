@@ -57,6 +57,8 @@ export interface USubject {
   label_he: string | null;
   label_en: string | null;
   parent_sid: string | null;
+  /** A numbered section's number (unified `n`); absent on pieces added here. */
+  n?: number | null;
   aliases: string[] | null;
 }
 
@@ -69,6 +71,13 @@ export interface USeries {
   label: string;
   hm_category_id: number | null;
   units: number | null;
+  /** The source's language label (unified `lang`). */
+  lang: string | null;
+  /** HM: the category path, root first, each category with its seg_type (unified `path`). */
+  path: { id: number; label: string; seg: string | null }[] | null;
+  /** HM: the number and note of the nearest `Series #n` category (unified `series_no`, `series_note`). */
+  series_no: number | null;
+  series_note: string | null;
 }
 
 export interface USeriesLink {

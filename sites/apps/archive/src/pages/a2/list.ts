@@ -928,14 +928,9 @@ export function siblingNav(ctx: Ctx, prev: Subject | undefined, next: Subject | 
   });
 }
 
-/** A subject's label as a short grid cell: the number for numbered sections ("27" / "כז"), else the label. */
+/** A subject's label as a short grid cell: a numbered section's number (`Subject.n`: "27" / "כז"), else the label. */
 export function cellLabel(ctx: Ctx, s: Subject): string {
-  const m = /^(?:chapter |perek |siman |section )?(\d+)$/i.exec(s.label_en ?? '');
-  if (m) {
-    const he = s.label_he?.replace(/^(פרק|סימן|אות)\s+/, '') ?? null;
-    return ctx.pick(he, m[1]!);
-  }
-  return ctx.label(s);
+  return s.n != null ? dayText(ctx, s.n) : ctx.label(s);
 }
 
 /** Subjects as a grid of cells with counts (numbered sections, days, parshiyos). */
@@ -953,8 +948,8 @@ export function grid(ctx: Ctx, items: readonly Subject[], cell: (s: Subject) => 
   );
 }
 
-/** Is this sid's label a number (numbered sections form a grid)? */
-export const isNumbered = (s: Subject): boolean => /^(?:chapter |perek |siman |section )?\d+$/i.test(s.label_en ?? '');
+/** Is this a numbered section (numbered sections form a grid)? `Subject.n`, from the data. */
+export const isNumbered = (s: Subject): boolean => s.n != null;
 
 /** Every sid of a list of subjects (for chips). */
 export const sids = (l: readonly Subject[]): Sid[] => l.map((s) => s.sid);
