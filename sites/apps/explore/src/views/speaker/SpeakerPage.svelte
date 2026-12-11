@@ -190,13 +190,28 @@
     }
     return { done, started, next };
   }
-  /** A short series name: its work (left out inside its sefer's group), then the label's last distinguishing parts (not the speaker). */
+  /**
+   * A short series name from its fields: its work (left out inside its sefer's group), then for HM the
+   * typed category path below the work without the speaker's category, for otzer the language; a
+   * teacher folder's own name.
+   */
+  const LANGS: Record<string, [string, string]> = { he: ['Hebrew', 'לשון הקודש'], yi: ['Yiddish', 'אידיש'], en: ['English', 'אנגלית'] };
   function seriesName(s: Series, inGroup = false): string {
-    const parts = s.label_parts.filter((p) => !p.startsWith('work:') && p !== sp?.name_he && p !== sp?.name_en && p !== 'ספרים');
-    if (s.kind === 'teacher_folder') return parts.join(' / ') || s.label;
+    if (s.kind === 'teacher_folder') return s.name || s.label;
     const work = s.work ? labelOf(data.subjectBySid(s.work)) : '';
-    const tail = parts.slice(-2).filter((p) => p !== work);
-    return (inGroup && tail.length ? tail : [work, ...tail]).filter(Boolean).join(' · ') || s.label;
+    let tail: string[];
+    if (s.src === 'otzer') {
+      const ln = s.lang ? LANGS[s.lang] : undefined;
+      tail = ln ? [tr(ln[0], ln[1])] : [];
+    } else if (s.segments) {
+      const k = s.segments.findLastIndex((x) => x.seg === 'work');
+      tail = s.segments
+        .slice(k + 1)
+        .filter((x) => x.seg !== 'speaker' && x.seg !== 'structural')
+        .slice(-2)
+        .map((x) => x.label);
+    } else return s.name || s.label;
+    return (inGroup && tail.length ? tail : [work, ...tail]).filter(Boolean).join(' · ') || s.name || s.label;
   }
   const hrs = (h: number) => `${formatHours(h, ui.lang)} ${tr('h', 'ש׳')}`;
   const recs = (n: number) => `${formatCount(n, ui.lang)} ${n === 1 ? tr('recording', 'הקלטה') : tr('recordings', 'הקלטות')}`;

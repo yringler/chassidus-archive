@@ -117,7 +117,7 @@
   const speakers = (): Item[] =>
     (data.speakers ?? []).map((s) => ({ v: s.id, label: nameOf(s) || String(s.id), alt: `${s.name_en ?? ''} ${s.name_he ?? ''}` }));
   const series = (): Item[] =>
-    (data.series ?? []).map((s) => ({ v: s.id, label: s.label_parts.slice(-2).join(' / ') || s.label, alt: s.label }));
+    (data.series ?? []).map((s) => ({ v: s.id, label: s.name || s.label, alt: s.label }));
   const fixed = (m: Record<string, [string, string]>) => (): Item[] => Object.entries(m).map(([v, [en, he]]) => ({ v, label: pick({ en, he }) }));
 
   const GROUPS: GroupDef[] = [
