@@ -7,7 +7,7 @@
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
-import { calText, datesNote, dayHref, durHtml, eventHref, eventMap, events, eventsBySpeaker, evening, heYear, labelRest, niggunimStrip, pair, partsHtml, whenHtml, whoHref, whoHtml, yearHref, yearHtml, type Ev } from './_lib';
+import { calText, datesNote, dayHref, durHtml, eventHref, eventMap, events, eventsBySpeaker, evening, heYear, niggunimStrip, pair, partsHtml, whenHtml, whoHref, whoHtml, yearHref, yearHtml, type Ev } from './_lib';
 
 function title(ctx: SiteCtx, e: Ev): Bilingual {
   const sp = ctx.speakerPair(e.speaker);
@@ -38,7 +38,7 @@ const event: ModuleDef = {
       `<span class="fb-yr">${yr} <span class="fb-q">${pair('(year as the source gives it)', '(השנה כפי שבמקור)')}</span></span>`,
       `<span class="fb-meta">${partsHtml(e.rows.length)}${e.secs ? ` · ${durHtml(e.secs)}` : ''}</span>`,
     ].join('');
-    const nm = e.speaker === null ? e.label : labelRest(ctx, e);
+    const nm = e.speaker === null ? e.label : e.name;
     const name = nm ? `<p class="fb-evname" dir="auto">${esc(nm)}</p>` : '';
     const head = pageHead(ctx, h1, `<span class="fb-sub">${sub}</span>`) + name;
 

@@ -5,7 +5,7 @@
  * and a hand at the build's date. Positions are Hebrew dates in the current Hebrew year
  * (hebcal), so a leap year has thirteen sectors.
  */
-import { HDate } from '@hebcal/core';
+import { HDate, Locale, gematriya } from '@hebcal/core';
 import { esc, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { hdOf, hdate, isDaySid, mmOf, monthLabel, monthNameEn, monthsOfYear, occurrence, pages, todayIso, type Occ } from './lib';
@@ -160,10 +160,11 @@ export function wheelSvg(ctx: SiteCtx): string {
   const [hx, hy] = pt(R1 + 4, ha);
   out.push(`<g class="mo-w-hand" aria-hidden="true"><line x1="0" y1="0" x2="${f(hx)}" y2="${f(hy)}"/><circle r="5"/><circle cx="${f(hx)}" cy="${f(hy)}" r="4"/></g>`);
   const dayEn = `${today.getDate()} ${monthNameEn(today)}`;
-  const dayHe = today.renderGematriya(true).replace(/\s+\S+$/, '');
+  // The day and month, and the year, from the date's parts (as the luach's `dm`), never from a rendered string.
+  const dayHe = `${gematriya(today.getDate())} ${Locale.gettext(today.getMonthName(), 'he-x-NoNikud')}`;
   out.push(`<circle class="mo-w-face" r="96" style="stroke:none"/>`);
   out.push(text(0, -12, dayEn, dayHe, 'mo-w-center-t'));
-  out.push(text(0, 22, String(y), today.renderGematriya(true).split(/\s+/).pop() ?? '', 'mo-w-center-s'));
+  out.push(text(0, 22, String(y), gematriya(y), 'mo-w-center-s'));
   out.push(...labels);
 
   const view = 'viewBox="-410 -340 820 680"';

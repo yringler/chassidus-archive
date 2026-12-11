@@ -5,7 +5,7 @@
  */
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, CalRole, SiteConfig } from './types';
+import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaCycle } from './types';
 
 export interface URecording {
   rid: number;
@@ -37,6 +37,10 @@ export interface URecording {
   cluster_id: number | null;
   xmatch_tier: 'A' | 'B' | 'C' | 'X' | null;
   flags: string[] | null;
+  /** unified `tanya_cycle` (HM daily-Tanya rows); absent on teacher rows built here. */
+  tanya_cycle?: TanyaCycle | null;
+  /** unified `hm_event` (HM rows); absent on teacher rows built here. */
+  hm_event?: HmEvent | null;
 }
 
 export interface USpeaker {
@@ -59,6 +63,8 @@ export interface USubject {
   parent_sid: string | null;
   /** A numbered section's number (unified `n`); absent on pieces added here. */
   n?: number | null;
+  /** cal: subjects only: unified `cal_kind` (month, date, named_date, named); null elsewhere. */
+  cal_kind?: 'month' | 'date' | 'named_date' | 'named' | null;
   aliases: string[] | null;
 }
 

@@ -4,7 +4,7 @@
  * older build or the fixture without them, `@hebcal/core` here (diaspora schedule). Build time
  * only: nothing here reaches the browser except the labels it returns.
  */
-import { flags, gematriya, HDate, HebrewCalendar, type Event } from '@hebcal/core';
+import { flags, gematriya, HDate, HebrewCalendar, RoshHashanaEvent, type Event } from '@hebcal/core';
 import type { LuachEvent } from '@tlt/data/types';
 
 /** Event kinds shown in the strip: yamim tovim, minor holidays, Rosh Chodesh, fasts, special Shabbosos, erev. */
@@ -24,10 +24,12 @@ const SKIP_DESC = new Set(['Chag HaBanot']);
 
 /**
  * Days that switch the calendar slot to its `before_yom_tov` card. Yamim tovim (and Purim,
- * Chanukah, Lag BaOmer) come from hebcal; the Chassidic yomim tovim it does not know are
- * listed as `cal:` sids (Tishrei = 01 … Elul = 12).
+ * Chanukah, Lag BaOmer) come from hebcal: these events by their year-free name (`LuachEvent.name`,
+ * hebcal's own `desc` for all but Rosh Hashana), and Chanukah's first day by its day number
+ * (`day` 1). The Chassidic yomim tovim it does not know are listed as `cal:` sids (Tishrei = 01 …
+ * Elul = 12).
  */
-const YT_DESC = /^(Rosh Hashana|Yom Kippur|Sukkot I|Shmini Atzeret|Pesach I|Shavuot I|Purim|Lag BaOmer)\b|^Chanukah: 2 Candles$/;
+const YT_NAMES = new Set(['Rosh Hashana', 'Rosh Hashana II', 'Yom Kippur', 'Sukkot I', 'Shmini Atzeret', 'Pesach I', 'Shavuot I', 'Purim', 'Lag BaOmer']);
 export const CHASSIDIC_YOM_TOV_CAL = new Set([
   'cal:03-19', // Yud-Tes Kislev
   'cal:05-10', // Yud Shvat
@@ -44,14 +46,35 @@ function hebcalEvents(iso: string): Event[] {
   return HebrewCalendar.getHolidaysOnDate(hdate(iso), false) ?? [];
 }
 
-/** One event's label. Chanukah's "N Candles" (lit that evening) reads as the day it is. */
-function label(desc: string, he: string, day: number | null): [string, string] {
-  const m = /^Chanukah: (\d) Candles?$/.exec(desc);
-  const d = day ?? (m ? Number(m[1]) - 1 : null);
-  if (m || (d && /^Chanukah/.test(desc))) {
-    return d ? [`Chanukah, day ${d}`, `חנוכה, יום ${gematriya(d)}`] : ['Erev Chanukah', 'ערב חנוכה'];
-  }
-  return [desc, he];
+/** The fields of an event this file reads: the luach's `LuachEvent`, or the same read off a hebcal event. */
+interface Ev {
+  desc: string;
+  he: string;
+  /** Year-free name (`LuachEvent.name.en`); absent in older builds. */
+  name: string | undefined;
+  /** Day of Chanukah (hebcal's `chanukahDay`), on Chanukah events alone. */
+  day: number | null;
+  /** Lit-candles event (hebcal flag `CHANUKAH_CANDLES`); absent in older builds. */
+  candles: boolean | undefined;
+}
+
+const fromLuach = (e: LuachEvent): Ev => ({ desc: e.desc, he: e.he, name: e.name?.en, day: e.day, candles: e.kinds?.includes('CHANUKAH_CANDLES') });
+const fromHebcal = (e: Event): Ev => {
+  const day = (e as unknown as { chanukahDay?: number }).chanukahDay;
+  return {
+    desc: e.getDesc(), he: e.render('he-x-NoNikud'), name: e instanceof RoshHashanaEvent ? e.basename() : e.getDesc(),
+    day: typeof day === 'number' ? day : null, candles: (e.getFlags() & flags.CHANUKAH_CANDLES) !== 0,
+  };
+};
+
+/**
+ * One event's label. Chanukah's "N Candles" (lit that evening) reads as the day it is (`day`);
+ * the first candle, lit on the eve (no `day`), as Erev Chanukah.
+ */
+function label(e: Ev): [string, string] {
+  if (e.day !== null) return [`Chanukah, day ${e.day}`, `חנוכה, יום ${gematriya(e.day)}`];
+  if (e.candles) return ['Erev Chanukah', 'ערב חנוכה'];
+  return [e.desc, e.he];
 }
 
 function push(out: [string, string][], l: [string, string]): void {
@@ -66,15 +89,15 @@ export function namedDays(iso: string, events?: readonly LuachEvent[]): [string,
   const out: [string, string][] = [];
   if (events) {
     for (const e of events) {
-      if (e.only === 'israel' || /modern/.test(e.cat) || SKIP_DESC.has(e.desc)) continue;
-      push(out, label(e.desc, e.he, e.day));
+      if (e.only === 'israel' || e.kinds?.includes('MODERN_HOLIDAY') || SKIP_DESC.has(e.desc)) continue;
+      push(out, label(fromLuach(e)));
     }
     return out;
   }
   for (const e of hebcalEvents(iso)) {
     const f = e.getFlags();
     if (!(f & SHOWN) || f & HIDDEN || SKIP_DESC.has(e.getDesc())) continue;
-    push(out, label(e.getDesc(), e.render('he-x-NoNikud'), null));
+    push(out, label(fromHebcal(e)));
   }
   return out;
 }
@@ -82,6 +105,6 @@ export function namedDays(iso: string, events?: readonly LuachEvent[]): [string,
 /** True when the date is the first day of a yom tov, or a Chassidic yom tov by its `cal` sid. */
 export function isYomTov(iso: string, cal: string, events?: readonly LuachEvent[]): boolean {
   if (CHASSIDIC_YOM_TOV_CAL.has(cal)) return true;
-  const descs = events ? events.filter((e) => e.only !== 'israel').map((e) => e.desc) : hebcalEvents(iso).map((e) => e.getDesc());
-  return descs.some((d) => YT_DESC.test(d));
+  const evs = events ? events.filter((e) => e.only !== 'israel').map(fromLuach) : hebcalEvents(iso).map(fromHebcal);
+  return evs.some((e) => e.day === 1 || YT_NAMES.has(e.name ?? e.desc));
 }
