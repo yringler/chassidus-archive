@@ -2,7 +2,7 @@
 # (every input manifest.json and small JSON file). build.py fails if they differ;
 # build.py --accept-inputs rewrites this file.
 e82a174df1d4251a83ac556c637d422bcd695a8f8f526046731b3a2aaf0a33da     3645  chabadlibrary/data/nodes/manifest.json
-abc5b16261f8cde51d14503724a432f0e0c72cf7de0ecbff1ff413bb0268845a      857  chabadlibrary/data/openings/manifest.json
+d06fbecc1d217ba5c19586629d46f18fa43c8e9fde7579aab129ad36d7dea3a0     1237  chabadlibrary/data/openings/manifest.json
 806cb92571a6242ac90c9dd13d60441a916b6786bb0ad2a5d7b2724936df70d0     5821  chabadorg/data/nodes/manifest.json
 1324ab0f0b01d34f26bf73aa592eb211db9b4e74dd0203c2c93da7ba03454f77      500  chassidus/data/catalog/authors/manifest.json
 20374ed0a79947493fa1e9996bca4878f663455b364414943554df44c918b05b    12847  chassidus/data/catalog/categories/manifest.json

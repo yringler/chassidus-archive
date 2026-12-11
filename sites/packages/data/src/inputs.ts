@@ -83,7 +83,7 @@ export interface USubject {
   /** A short label and where it comes from (unified `short_he`, `short_en`, `short_method`). */
   short_he?: string | null;
   short_en?: string | null;
-  short_method?: 'vocab' | 'work_prefix' | null;
+  short_method?: 'vocab' | 'work_prefix' | 'year_section' | null;
 }
 
 /** Unified `subject_sources`, as far as the pipeline reads it: the HM categories' title fields. */

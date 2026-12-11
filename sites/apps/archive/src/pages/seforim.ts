@@ -14,6 +14,7 @@ import { S } from '../build/strings';
 import { esc } from '../build/html';
 import {
   byFacet,
+  cellLabel,
   grid,
   isNumbered,
   liveChildren,
@@ -71,6 +72,11 @@ function piecesByYear(ctx: Ctx, model: Model, pieces: readonly Subject[]): strin
 }
 
 type Data = Paged<SubjectIndex> | null;
+
+/** A section's cell in a list of its siblings: the data's short label when it has one (`Subject.short`: a Melukat
+ * volume without the work's name, a Sefer HaMaamarim year `תרנ"ט`), else the usual cell. */
+const shortCell = (ctx: Ctx) => (s: Subject): string =>
+  s.short && s.n == null ? ctx.pick(s.short.he ?? s.label_he, s.short.en ?? s.label_en) || cellLabel(ctx, s) : cellLabel(ctx, s);
 
 /** Works as a nested list (parts under their work) with counts. */
 function workTree(ctx: Ctx, model: Model, works: readonly Subject[]): string {
@@ -164,7 +170,7 @@ function workPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): st
           grid(ctx, numbered, undefined, true) +
           // Sections without a chapter number (introductions, a title page) follow the numbered grid under their own label.
           (named.length && numbered.length ? `<h3 class="grid-h">${ctx.ui('Introductions and other sections', 'הקדמות וחלקים נוספים')}</h3>` : '') +
-          grid(ctx, named),
+          grid(ctx, named, shortCell(ctx)),
       },
       { head: ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), n: pieces.length, body: grid(ctx, pieces) },
       // a long tree of series (one line per speaker) starts closed: it would fill the screen
@@ -182,7 +188,7 @@ function sectionPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>):
   const nav = siblingNav(ctx, sibs[k - 1], sibs[k + 1], { label: 'Sections', at: [k + 1, sibs.length] });
   const kids = liveChildren(model, s.i, 'section');
   const top =
-    section(ctx.ui('Sections', 'פרקים'), grid(ctx, kids, undefined, kids.every(isNumbered))) +
+    section(ctx.ui('Sections', 'פרקים'), grid(ctx, kids, shortCell(ctx), kids.every(isNumbered))) +
     section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, maamarim(model, s.i)));
   return renderSubject(model, ctx, route, { nav, top });
 }

@@ -139,6 +139,21 @@ class OpeningWords(unittest.TestCase):
              '[ftnref_1_*]<b></b>\r\n(הנחה בלתי מוגה)\r\n[cup]באתי[/cup][ftnref_2_1] לגני אחותי כלה[ftnref_3_2], ואיתא')
         self.assertEqual(R.opening_words(t), 'באתי לגני אחותי כלה, ואיתא')
 
+    def test_melukat_bold_first_word(self):
+        # C3 (Melukat first pages): a bare or dashed 'הנחה' line, then the first word in bold
+        t = ('<h3>בס"ד. יום ב\' דראש השנה ה\'תש"מ[ftnref_191_*]</h3>\r\n– הנחה –\r\n'
+             '<b>וביום</b> שמחתכם ובמועדיכם ובראשי חדשיכם ותקעתם בחצוצרות גו\'')
+        self.assertEqual(R.opening_words(t), 'וביום שמחתכם ובמועדיכם ובראשי חדשיכם ותקעתם')
+        t = '<h3>בס"ד. ש"פ האזינו</h3>\r\nהנחה\r\n<b>בסוכות</b> תשבו שבעת ימים כל האזרח בישראל'
+        self.assertEqual(R.opening_words(t), 'בסוכות תשבו שבעת ימים כל האזרח')
+        # two date headings, then a drop cap
+        t = ('<h3>בס"ד. י"ג תשרי (הילולא דכ"ק אדמו"ר מהר"ש),</h3><h3>אור לערב חג הסוכות, ה\'תשל"ו</h3>\r\n'
+             '[cup]בסוכות[/cup] תשבו שבעת ימים (ומוסיף עוד ציווי)')
+        self.assertEqual(R.opening_words(t), 'בסוכות תשבו שבעת ימים (ומוסיף עוד')
+        # a bold section letter is not a first word (Toras Menachem 1400150099)
+        t = '<h3>בס"ד. כ"ה תמוז, ה\'תשי"ג.</h3>\r\n– בעת ניחום אבלים –\r\n<b>א</b>. ענין האבילות – שעל זה'
+        self.assertEqual(R.opening_words(t), '')
+
     def test_word_in_own_paragraph(self):
         t = ('<h4 class="page-number" id="5">14</h4>\r\n<p>(הנחה בלתי מוגה)</p>\r\n'
              '<p>באתי<sup><a href="#_ftn30" id="_ftnref30" class="ftnref">1</a></sup></p>\r\n'
@@ -153,3 +168,7 @@ class OpeningWords(unittest.TestCase):
              '</table> </div><p class="MsoNormal"><span>לדודי ודודי לי</span><a href="#_ftn1"><sup>2257</sup></a>'
              '<span>, ר"ת אלול (כדאיתא</span></p>')
         self.assertEqual(R.opening_words(t), 'אני לדודי ודודי לי, ר"ת אלול')
+
+
+if __name__ == "__main__":
+    unittest.main()

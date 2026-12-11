@@ -20,12 +20,17 @@ Inputs (committed data only, never raw captures; pinned in raw/SHA256SUMS throug
                  hb_toc (hemshech_toc.json `year`), co_title_en_year (Lessons, `5742` in the English title)
      occasion_he the chabadlibrary heading without `בס"ד.` (cl_heading), the מפתח `said` (hb_said); its cal and
                  parsha sids come from subjects.extract_title (occasion_method `title_rule`)
-2. same_as: entries of two lists that are one maamar, joined (never two entries of one list):
-     seq_year      chabad.org Melukat and chabadlibrary Melukat, zipped in book order within a year when both
-                   lists have the same number of maamarim in it (chabadlibrary Melukat has no openings)
+2. same_as: entries of two lists that are one maamar, joined (never two entries of one list), in this order:
      listed_twice  one maamar twice in chabad.org's Toras Menachem: same year, opening and first-print note
-     opening_year  any two lists: the same year (or the same undated book) and openings that agree (below),
-                   unique in each list
+     opening_year  (d1-8: first between the two Melukat lists, whose chabadlibrary openings are captured since C3)
+                   the same year and openings that agree (below), unique in each list
+     opening_seq_year  (d1-8) Melukat: one opening twice in a year, as many times in both lists and agreeing with
+                   nothing else left: zipped in book order
+     opening_seq_book  (d1-8) Melukat: the same, for a chabadlibrary heading with no year, against the chabad.org
+                   entries left in any year
+     seq_year      chabad.org and chabadlibrary Melukat entries still unpaired, zipped in book order within a year
+                   when both lists have the same number left
+     opening_year  any two lists: the same year (or the same undated book) and openings that agree, unique in each
 3. Matching (each with its method; only a unique candidate is taken):
      pieces: a piece of rebbe R and year Y (or undated, of work W) against the entry groups of R's books of
      that year (or of W): its opening words (sid and label) agree with a group's opening. The method names the
@@ -90,7 +95,8 @@ REC_METHODS = ('chabadorg_title_year', 'cl_opening_year', 'chabadorg_translit_ye
 
 # whole-word abbreviations of the lists and titles, written out (after N.norm: quotes gone)
 ABBREV = {'יוט': 'יום טוב', 'רה': 'ראש השנה', 'להע': 'להבין ענין', 'והי': 'והיה', 'יהי': 'יהיה', 'תהי': 'תהיה',
-          'אדהז': 'אדמור הזקן', 'בשה': 'בשעה', 'שהש': 'שיר השירים', 'יוהכ': 'יום הכפורים', 'שמעצ': 'שמיני עצרת'}
+          'אדהז': 'אדמור הזקן', 'בשה': 'בשעה', 'שהש': 'שיר השירים', 'יוהכ': 'יום הכפורים', 'שמעצ': 'שמיני עצרת',
+          'אר': 'אמר ר', 'תר': 'תנו רבנן'}         # d1-8: chabad.org's Melukat titles `א"ר אושעיא`, `ת"ר מצות`
 NAME = {'ה', 'הוי', 'הויה', 'השם', 'הוייה', 'יהוה', 'הוית'}
 FINAL = str.maketrans('ךםןףץ', 'כמנפצ')
 _YEAR_SPECIAL = {'העתר': 5675, 'שית': 5710, 'רצב': 5692, 'רצג': 5693, 'צבר': 5692}
@@ -111,7 +117,10 @@ def wskel(w):
 def owords(text, n=6):
     """The opening words of a text as skeletons (ABBREV written out first), at most n."""
     out = []
-    for w in N.norm(text or '').split():
+    # d1-8: a gloss in brackets inside the opening is not part of it (`מצותה (של נ"ח) משתשקע`); a closing bracket
+    # stays (`מזמור שיר (א)`, `להבין הטעם (אדם כי יקריב)` name which maamar)
+    text = re.sub(r'\([^()]*\)(?=\s*[א-ת])', ' ', text or '')
+    for w in N.norm(text).split():
         if not HEB.search(w):
             continue
         for x in ABBREV.get(N.strip_quotes(w), w).split():
@@ -539,17 +548,51 @@ def link(entries):
         for k in ks[1:]:
             if G.join(ks[0], k, 'listed_twice', same_list=True):
                 n['listed_twice'] += 1
+    # opening_year: per (year or undated book), openings that agree, unique in each list. Since d1-8 chabadlibrary
+    # Melukat has openings (C3), so the two Melukat lists are paired by opening first; seq_year then zips, in book
+    # order, only what is left in a year, when both lists have the same number left
+    pool = collections.defaultdict(list)
+    mel = collections.defaultdict(list)
+    for k, e in sorted(entries.items()):
+        if e['kind'] == 'maamar' and e['opening_he']:
+            pool[e['year'] or ('book', e['book'])].append(k)
+            if e['list'] in ('chabadorg:melukat', 'chabadlibrary:melukat') and e['year']:
+                mel[e['year']].append(k)
+    _opening_pass(G, entries, mel, n)
+
+    def left(ks):
+        return [k for k in ks if len(G.lists[G.find(k)] & {'chabadorg:melukat', 'chabadlibrary:melukat'}) < 2]
+    # opening_seq_year: one opening twice in a year (`פדה בשלום` 5741, `אתם נצבים` 5739), the same number of times in
+    # both lists and agreeing with nothing else left: zipped in book order
+    def zip_same(a, b, how, least):
+        ow = {k: owords(entries[k]['opening_he']) for k in a + b}
+        for k in b:
+            same_b = sorted((j for j in b if agree(ow[k], ow[j])), key=order)
+            same_a = sorted((j for j in a if agree(ow[k], ow[j])), key=order)
+            if len(same_b) >= least and len(same_a) == len(same_b) and \
+                    all({i for i in b if agree(ow[j], ow[i])} == set(same_b) for j in same_a):
+                for x, z in zip(same_a, same_b):
+                    if G.join(x, z, how):
+                        n[how] += 1
     for y in sorted(co):
-        a, b = sorted(co[y], key=order), sorted(cl.get(y, []), key=order)
+        zip_same(left(co[y]), left(cl.get(y, [])), 'opening_seq_year', 2)
+    # opening_seq_book: a chabadlibrary Melukat heading with no year (the year is on a second heading line of the
+    # page, `אור לערב חג הסוכות, ה'תשל"ו`): against the chabad.org Melukat entries left in any year, the same rule
+    zip_same(left([k for ks in co.values() for k in ks]),
+             left([k for k, e in sorted(entries.items()) if e['list'] == 'chabadlibrary:melukat' and
+                   e['kind'] == 'maamar' and not e['year'] and e['opening_he']]), 'opening_seq_book', 1)
+    for y in sorted(co):
+        a, b = sorted(left(co[y]), key=order), sorted(left(cl.get(y, [])), key=order)
         if len(a) == len(b):
             for x, z in zip(a, b):
                 if G.join(x, z, 'seq_year'):
                     n['seq_year'] += 1
-    # opening_year: per (year or undated book), openings that agree, unique in each list
-    pool = collections.defaultdict(list)
-    for k, e in sorted(entries.items()):
-        if e['kind'] == 'maamar' and e['opening_he']:
-            pool[e['year'] or ('book', e['book'])].append(k)
+    _opening_pass(G, entries, pool, n)
+    return G, n
+
+
+def _opening_pass(G, entries, pool, n):
+    """opening_year joins over pool {year or ('book', b): [entry keys]} (rule in link)."""
     for _y, ks in sorted(pool.items(), key=lambda kv: str(kv[0])):
         ow = {k: owords(entries[k]['opening_he']) for k in ks}
         for k in ks:
@@ -564,7 +607,6 @@ def link(entries):
                 back = {G.find(i) for i in ks if entries[i]['list'] == entries[k]['list'] and agree(ow[i], ow[j])}
                 if back == {G.find(k)} and G.join(k, j, 'opening_year'):
                     n['opening_year'] += 1
-    return G, n
 
 
 # ------------------------------------------------------------------ 3. matching
@@ -717,6 +759,8 @@ def run(ctx):
 
     # ---- recordings with no piece
     minted = {}
+    minted_how = {}                                    # root -> the method of the recordings that named its sid
+    fresh = set()                                      # minted sids that were no piece before
     placed_rec = {}
     for rid in sorted(rows):
         r = rows[rid]
@@ -779,18 +823,20 @@ def run(ctx):
                 st['weak'].add(sid)
                 st['sid_method'][sid] = how
                 st['label_votes'][sid][clean_label(group_opening(rt))] += 1
-            minted[rt] = sid
+                fresh.add(sid)
+            minted[rt] = sid                           # (an existing sid the group did not place: d1-8)
+            minted_how.setdefault(rt, how)
         rows[rid]['raw'], rows[rid]['how'] = sid, how
     for rt, sid in sorted(minted.items()):           # a minted sid takes the group's other recordings' pieces
         if by_root.get(rt):
-            J.join(by_root[rt][0][0], sid, st['sid_method'][sid])
+            J.join(by_root[rt][0][0], sid, st['sid_method'].get(sid) or minted_how[rt])
     upgraded = collections.Counter()
     placed_sids = {}
     for c, (rt, k, how) in placed_piece.items():
         for m in mem0[c]:
             placed_sids[m] = (rt, how)
     for rt, sid in minted.items():
-        placed_sids.setdefault(sid, (rt, st['sid_method'][sid]))
+        placed_sids.setdefault(sid, (rt, st['sid_method'].get(sid) or minted_how[rt]))
     for c in drop:
         for m in mem0[c]:
             placed_sids.pop(m, None)
@@ -897,7 +943,7 @@ def run(ctx):
     fact('ext_recordings_upgraded', sum(upgraded.values()))
     fact('ext_pieces_joined', sum(joins.values()))
     fact('ext_pieces_join_refused_ordinal', refused)
-    fact('ext_pieces_minted', len(minted))
+    fact('ext_pieces_minted', len(fresh))
     pr = ctx.rows('pieces')
     fact('ext_pieces_with_url', sum(1 for r in pr if r['ext_url']))
     fact('ext_pieces_with_ref', sum(1 for r in pr if r['ext_refs']))
@@ -908,7 +954,7 @@ def run(ctx):
                                          r['work_method'] in METHODS))
     fact('ext_pieces_work_recordings', sum(1 for r in pr if r['work_method'] == 'recordings'))
     ctx.log(f'{len(out)} entries, {len(members)} groups, links {dict(n_link)}; pieces placed {len(placed_piece)}, '
-            f'recordings placed {len(placed_rec)} ({len(minted)} new pieces), joins {dict(joins)}, upgraded '
+            f'recordings placed {len(placed_rec)} ({len(fresh)} new pieces), joins {dict(joins)}, upgraded '
             f'{dict(upgraded)}; recordings with a piece {sum(before.values())} -> {sum(after.values())}')
 
 

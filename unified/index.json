@@ -26,14 +26,14 @@
    "otzer_only": 15,
    "hm_only": 150
   },
-  "subjects": 4028,
+  "subjects": 4091,
   "pieces": 1071,
   "pieces_both_sites": 375,
-  "recordings_with_piece": 8966,
+  "recordings_with_piece": 8967,
   "subject_sources": 16018,
   "review_open": 1094,
   "flags": 104,
-  "transcript_priority_rows": 9258,
+  "transcript_priority_rows": 9231,
   "hm_longer_by_s": 3.0,
   "byte_identical_cross_site": 0,
   "yk_tanya_hm_series1_categories": [
@@ -78,11 +78,11 @@
   },
   {
    "path": "docs/maamarim.md",
-   "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections)"
+   "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections); d1-8: Sefer HaMaamarim year sections per Rebbe (sec:sefer_hamaamarim:<rebbe>:<year>), the owner's deferred to-dos"
   },
   {
    "path": "docs/external-sources.md",
-   "about": "pipeline d1-7: the external maamar lists (chabad.org, chabadlibrary, hebrewbooks מפתח) as ext_maamarim rows, linked across lists and matched to pieces and recordings (methods, transliteration rule, before/after counts, the 266 recordings-work pieces, hemshech_source_diff review rows, right and doubtful examples)"
+   "about": "pipeline d1-7: the external maamar lists (chabad.org, chabadlibrary, hebrewbooks מפתח) as ext_maamarim rows, linked across lists and matched to pieces and recordings (methods, transliteration rule, before/after counts, the 266 recordings-work pieces, hemshech_source_diff review rows, right and doubtful examples); d1-8: Melukat alignment by opening (opening_year, opening_seq_year, opening_seq_book; 210 of 211)"
   },
   {
    "path": "docs/llm-label-mapping.md",

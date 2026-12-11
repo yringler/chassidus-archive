@@ -4,13 +4,15 @@
  "format":"jsonl",
  "sorted_by":"cl_id",
  "shard_rows":200,
- "rows":599,
- "bytes":174186,
+ "rows":813,
+ "bytes":237728,
  "fields":["cl_id","book_id","page_id","page_heading","opening_he","opening_method","source_url","fetched"],
  "built_by":"scripts/build.py",
  "shards":[
   {"file":"ids-1400130003-1402580024.jsonl","rows":200,"key_min":1400130003,"key_max":1402580024,"bytes":58021,"sha256":"886c4aa9152d0edb7e7908dfbbb5c333fda111ab87b3f5b0019d7c023124fe83"},
-  {"file":"ids-1402580037-3601330111.jsonl","rows":200,"key_min":1402580037,"key_max":3601330111,"bytes":59325,"sha256":"253f3803924e01b8ad76897817a3d73c3e6389718f59c32519b38207a56c8f3b"},
-  {"file":"ids-3601330112-11200017584.jsonl","rows":199,"key_min":3601330112,"key_max":11200017584,"bytes":56840,"sha256":"5665497982b20fa7f348eb5d4537f1ab1edc3bacf6a18abd8c8c6686e6a433bb"}
+  {"file":"ids-1402580037-1500370057.jsonl","rows":200,"key_min":1402580037,"key_max":1500370057,"bytes":59096,"sha256":"a54facc41a4f24090d054ddfc197201c2fa1ec02fac22fdc188f8605768016cc"},
+  {"file":"ids-1500370058-3601330097.jsonl","rows":200,"key_min":1500370058,"key_max":3601330097,"bytes":59424,"sha256":"7e613cbb0c97b3127e694ae4459d9bc694d8772a54d4720c6cc94399172ffbd9"},
+  {"file":"ids-3601330098-11200017140.jsonl","rows":200,"key_min":3601330098,"key_max":11200017140,"bytes":57542,"sha256":"09f879c242134d6d1abf1aaa1dc8cc6b2e1eb4c36ff283317c03d70bc45f384d"},
+  {"file":"ids-11200017560-11200017584.jsonl","rows":13,"key_min":11200017560,"key_max":11200017584,"bytes":3645,"sha256":"644f1d3b614bda5476249d6a02147b75060c445e21c46c6d8094cdda7eb5acea"}
  ]
 }

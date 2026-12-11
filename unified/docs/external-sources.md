@@ -1,4 +1,4 @@
-# External maamar lists: linked to the piece layer (pipeline d1-7)
+# External maamar lists: linked to the piece layer (pipeline d1-7; Melukat openings d1-8)
 
 The repo holds three external lists of maamarim, each built from its own capture and committed as data:
 
@@ -18,7 +18,7 @@ The column definitions are in [data/README.md](../data/README.md). The self-test
 
 ## The entries (`ext_maamarim/`)
 
-**[V]** 2,679 entries in 2,283 groups (a group is one maamar across lists).
+**[V]** 2,679 entries in 2,221 groups (a group is one maamar across lists; 2,283 in d1-7, before the Melukat first pages).
 
 | src | list | entries | url |
 |---|---|---|---|
@@ -42,7 +42,7 @@ The fields below are derived from text. The method of each is in the column name
   - `co_title`: Melukat and Toras Menachem titles `מאמר <opening> <year>` (327).
   - `co_leaf_title`: a Torah Ohr or Likkutei Torah leaf title is its opening (335). Titles starting ביאור, קיצור, הוספה or הגהה are `kind` `biur`.
   - `co_lessons_chapter` (19).
-  - `cl_first_page_words`: chabadlibrary `openings/` (540).
+  - `cl_first_page_words`: chabadlibrary `openings/` (752; 540 before d1-8 added the 212 Melukat first pages).
   - `cl_heading`: the heading is the opening, not a date line (305).
   - `hb_dibur`: the מפתח (154).
 - **Year** (`year_method`):
@@ -59,8 +59,10 @@ The fields below are derived from text. The method of each is in the column name
   - `co_subtitle_en` (18).
   - Its `cal:` and `parsha:` sids come from the same title rule the subjects stage uses (`occasion_sids_method` `title_rule`, 1,049 entries).
 - **same_as** (`same_as_method`) records two entries of different lists that are one maamar:
-  - `seq_year`: chabad.org and chabadlibrary Melukat matched in book order within a year, in years where both lists have the same count. chabadlibrary Melukat has no openings. 152 pairs.
-  - `opening_year`: openings that agree, the same year, unique in each list. 242 pairs.
+  - `opening_year`: openings that agree, the same year, unique in each list. Since d1-8 the two Melukat lists are paired this way first. 435 pairs (242 in d1-7).
+  - `opening_seq_year` (d1-8): one opening twice in a year (`פדה בשלום` 5741, `אתם נצבים` 5739, `שובה ישראל` 5737), as many times in both Melukat lists and agreeing with nothing else left: zipped in book order. 12 pairs.
+  - `opening_seq_book` (d1-8): a chabadlibrary Melukat heading with no year (the year is on a second heading line of the page, `אור לערב חג הסוכות, ה'תשל"ו`), by the same rule against the chabad.org Melukat entries left in any year. 5 pairs.
+  - `seq_year`: chabad.org and chabadlibrary Melukat entries still unpaired, zipped in book order within a year, in years where both lists have the same number left. 4 pairs (152 in d1-7, when chabadlibrary Melukat had no openings; see "Melukat alignment" below).
   - `listed_twice`: one maamar listed twice in chabad.org Toras Menachem (פתח אליהו 5715, על כן קראו 5713). 2 pairs.
 
 **Openings agree** (`agree`) when the first min(3, both lengths) words are equal by spelling skeleton (`wskel`). The skeleton:
@@ -71,18 +73,18 @@ The fields below are derived from text. The method of each is in the column name
 - drops ו and י after a word's first letter;
 - expands the ABBREV list.
 
-The match must be on at least two words, unless one side is a single word.
+The match must be on at least two words, unless one side is a single word. Since d1-8 a bracketed gloss inside an opening is dropped (`מצותה (של נ"ח) משתשקע`; a closing bracket such as `(א)` stays), and ABBREV writes out `א"ר` (אמר ר') and `ת"ר` (תנו רבנן).
 
 ## Matching, by method
 
-A piece is matched against the entry groups of its rebbe's books for its year (or of its work when undated). A recording that has no piece is matched only when it sits in a `genre:maamar` path and has exactly one year.
+A piece is matched against the entry groups of its rebbe's books for its year (or of its work when undated). A recording that has no piece is matched only when it sits in a `genre:maamar` path and has exactly one year. Counts are d1-8 (d1-7: 146 / 300 and 40 / 77).
 
 | method | what agreed | pieces placed | recordings (piece_method) |
 |---|---|---|---|
-| `chabadorg_title_year` | a chabad.org Melukat/TM opening and year | 146 | 300 |
+| `chabadorg_title_year` | a chabad.org Melukat/TM opening and year | 147 | 302 |
 | `chabadorg_toc_parsha` | a Torah Ohr / Likkutei Torah leaf; a tie is broken by the parsha of the piece's recordings, then by its `(א)`/`(ב)` mark | 179 | 356 |
 | `chabadorg_translit_year` | an English title (chabad.org's style of transliteration, as HM uses) by transliteration, against that year's openings in any list (mostly chabadlibrary Toras Menachem first pages) | (27 new pieces) | 431 |
-| `cl_opening_year` | a chabadlibrary first-page opening and year | 40 | 77 |
+| `cl_opening_year` | a chabadlibrary first-page opening and year | 41 | 77 |
 | `cl_heading` | a chabadlibrary heading that is the opening | 1 | 2 |
 | `toc_number` | a hemshech piece's `list_ref` → the hand-made crosswalk → its מפתח row | 77 | 35 |
 | `hb_opening` | a מפתח opening | 1 | 0 |
@@ -132,6 +134,21 @@ Recordings by `piece_method`:
 
 The rest are new methods; their counts are in the matching table above.
 
+## Melukat alignment (pipeline d1-8)
+
+chabadlibrary's Melukat entries had no openings in d1-7, so the two Melukat lists (chabad.org 211 maamarim, chabadlibrary 211 maamarim and 3 notes, the same maamarim) were zipped in book order within a year (`seq_year`), only where both lists have the same count in that year: 152 of 211 pairs. The owner approved capturing their first pages (2026-12-11): `chabadlibrary/scripts/fetch.py melukat`, 214 requests at 2.5 s, all HTTP 200 (C3 in [chabadlibrary/raw/README.md](../../chabadlibrary/raw/README.md)). `rules.opening_words` reads 212 of the 214 (Melukat marks the first word in bold after a `הנחה` line, or with a drop cap after two heading lines; the other 2 are a note and a page that opens with a summary line).
+
+`link` now pairs the two lists by opening and year first, then zips what is left:
+
+| | d1-7 | d1-8 |
+|---|---|---|
+| Melukat maamarim paired across the two lists | 152 (`seq_year`) | **[V]** 210: `opening_year` 189, `opening_seq_year` 12, `opening_seq_book` 5, `seq_year` 4 |
+| unpaired | 59 | 1 (`יו"ט של ר"ה` 5732/5733, above) |
+
+The openings also showed that **10 of the 152 `seq_year` pairs were wrong**: in 5731, 5737 and 5727 the two lists order the year's maamarim differently (5731: ארבעה ראשי שנים, פדה בשלום, אמר ר' אלכסנדרי, וידבר אלקים, באתי לגני rotated by one; 5737: באתי לגני, הנני ממטיר, ואלה שמות; 5727: רני ושמחי / הפך ים ליבשה swapped). The other 4 `seq_year` pairs whose openings do not agree are right: `כנשר יעיר` / `כנשר יאיר` (spelling), `באתי לגני` 5711 (chabadlibrary's first line is the preface `כותב כ"ק מו"ח אדמו"ר`), `דבר אל כל עדת` / `דבר אל..קדושים תהיו`, `וידבר ה' אל משה גו' זאת` / `וידבר זאת חוקת`.
+
+What it changed, **[V]** against d1-7: pieces with a volume 227 → 274 (a Melukat piece takes its chabadlibrary part), entries with a piece 739 → 792, recordings with a piece 8,966 → 8,967, pieces placed by `chabadorg_title_year` 146 → 147 and `cl_opening_year` 40 → 41, works confirmed by a list 193 → 195. The new matches: `piece:rebbe:5739:אמר_ר_אושעיא` (no work before; now Melukat, chabad.org 3140417, by the `א"ר` abbreviation), `piece:rebbe:5721:דבר_אל_כל` (Melukat confirmed, chabad.org 3140509), `piece:rebbe:5732:יוט_של_רה` (its list work is now Melukat, chabadlibrary 1500360004, not Toras Menachem). Recordings: one more HM recording placed by `chabadorg_title_year`, one otzer `dibur_only` upgraded. The translit count stays 431. Code: `ext_sources.link`; tests `test_melukat_link` in `scripts/test_ext_sources.py`.
+
 ## The 266 pieces whose work came from their recordings
 
 These are the pieces whose `work_method` was `recordings` in d1-6 (owner question 4):
@@ -169,14 +186,14 @@ Right:
 Refused (by test): `Sholom` against {שלום רב, שלם} (two exact candidates); `זה היום מסלול` against `זה היום תחלת`; `כי מראש` against nothing passing.
 
 Doubtful:
-- `Zos Chukas (5729)` landed on the existing `piece:rebbe:5729:זאת_חוקת`, while `Vayedaber Zos Chukas HaTorah` minted `piece:rebbe:5729:וידבר_זאת_חוקת`. These are probably one maamar, opened at different words.
+- `Zos Chukas (5729)` landed on the existing `piece:rebbe:5729:זאת_חוקת`, while `Vayedaber Zos Chukas HaTorah` minted `piece:rebbe:5729:וידבר_זאת_חוקת`. d1-7 guessed one maamar; the lists show two of 5729 (Parshas Parah and 12 Tammuz), and the first piece's recordings carry both dates. An owner to-do: [maamarim.md](maamarim.md) "To do", item 2.
 - `פדה בשלום נפשי` has single-recording pieces minted in several years. Each is right if the year is.
 - `piece:rebbe:5720:לך_אמר_ליבי` keeps work `kuntresim`; its list entry is Melukat.
 
 ## What is left, and why
 
-- 14 English titles of ≤5733 are not placed: `B'Chof Hei B'Kislev` and similar. The opening is spelled with letter names (Chof Hei = כ"ה), which the transliteration does not read.
-- `Bosi LeGani 5744` / `5745`: no list in the repo covers those years past Melukat's entries.
-- `seq_year` aligns Melukat only in the years where both lists have the same count (152 of 214 chabadlibrary entries). Years with a different count wait for `opening_year`, which needs chabadlibrary Melukat openings (not captured).
-- Torah Ohr / Likkutei Torah: 114 of 291 pieces have no order. Their openings match no leaf uniquely, usually a biur or a second maamar with the same opening in that parsha.
+- 14 English titles of ≤5733 are not placed: `B'Chof Hei B'Kislev` (5716) and similar. The opening is spelled with letter names (Chof Hei = כ"ה), which the transliteration does not read. Owner to-do 3 in [maamarim.md](maamarim.md).
+- `Bosi LeGani 5744` / `5745`: no list in the repo covers those years past Melukat's entries. Owner to-do 4.
+- Melukat: 1 of 211 maamarim is not paired across the two lists: `יו"ט של ר"ה` said on ליל ערב ר"ה תשל"ג. chabadlibrary's heading names 5732 first (`כ"ט אלול ה'תשל"ב, ליל ערב ראש השנה ה'תשל"ג`), chabad.org files it under 5733. Its piece takes the chabadlibrary entry (`piece:rebbe:5732:יוט_של_רה`, Melukat). See "Melukat alignment".
+- Torah Ohr / Likkutei Torah: 114 of 291 pieces have no order. Their openings match no leaf uniquely, usually a biur or a second maamar with the same opening in that parsha. Owner to-do 5 (chabadlibrary column pages).
 - chabadlibrary Toras Menachem: 877 of 1,054 Toras Menachem entries match no piece. Most are maamarim nobody in the two archives teaches.

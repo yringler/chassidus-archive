@@ -4,7 +4,7 @@ Metadata from chabadlibrary.org/books (ספריית ליובאוויטש), captu
 
 ```
 data/nodes/manifest.json     every node of the captured trees (3,292 rows, 17 shards), key cl_id
-data/openings/manifest.json  the first words of each maamar whose first page was captured (599 rows, 3 shards), key cl_id
+data/openings/manifest.json  the first words of each maamar whose first page was captured (813 rows, 5 shards), key cl_id
 ```
 
 - **Shards** are JSONL as in `otzer/data/README.md`: one record per line, UTF-8 without BOM, LF, `json.dumps(r, ensure_ascii=False, separators=(',',':'))`, every key in the column order below, sorted by the key, 200 rows per shard, file name `ids-<min>-<max>.jsonl`. Written and verified with `otzer/scripts/shards.py` (`python3 otzer/scripts/shards.py verify chabadlibrary/data/nodes chabadlibrary/data/openings`). The manifests have no timestamps; a rebuild from the same `raw/` gives identical bytes.
@@ -49,12 +49,12 @@ One row per node: the root's 11 shelves and 73 books, and every child listed in 
 
 ## openings/
 
-One row per entry whose first page was captured: all 141 Ayin-Beis entries and the Toras Menachem maamarim of the years listed in `../raw/README.md` (C2 and C2b: 5713–5716, 5718, 5724–5726, 5729, 5731, 5732).
+One row per entry whose first page was captured: all 141 Ayin-Beis entries, all 214 Melukat entries (C3) and the Toras Menachem maamarim of the years listed in `../raw/README.md` (C2 and C2b: 5713–5716, 5718, 5724–5726, 5729, 5731, 5732).
 
 | Column | Type | Meaning |
 |---|---|---|
 | `cl_id` | int | The entry (key); its row in `nodes/` has the heading, order and pages |
-| `book_id` | int | 3600000000 Ayin-Beis or 1400000000 Toras Menachem |
+| `book_id` | int | 3600000000 Ayin-Beis, 1500000000 Melukat or 1400000000 Toras Menachem |
 | `page_id` | int | The first page's id (`left_id` of the entry) |
 | `page_heading` | string | The first page's label (`left_heading`) |
 | `opening_he` | string | The first **six** words of the maamar, markup stripped, or `""` when the rule finds none. Never more than six words |

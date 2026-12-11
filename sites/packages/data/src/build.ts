@@ -79,7 +79,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-7';
+const PIPELINE_VERSION = 'd1-8';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -337,6 +337,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     const m = /:(\d+)$/.exec(s);
     if (row.facet === 'section' && m) return [0, Number(m[1]), ''];
+    // d1-8: a work's per-Rebbe section (`sec:sefer_hamaamarim:rashab`) sorts in the Rebbeim's order (vocab rebbes)
+    if (row.facet === 'section' && REBBE_ORDER.has(s.slice(s.lastIndexOf(':') + 1))) return [0, REBBE_ORDER.get(s.slice(s.lastIndexOf(':') + 1)) ?? 999, ''];
     return [1, 0, normalize(row.label_he ?? row.label_en ?? s)];
   };
   const siblings = new Map<string, Sid[]>();

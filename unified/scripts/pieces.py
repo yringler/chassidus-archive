@@ -49,6 +49,11 @@ and each records its method.
    recording carries, else one owned by a work, else the one with the most recordings, then the smallest.
    A piece exists (in subjects/ and pieces/) only when a recording carries it.
 
+5. (pipeline d1-8) Year sections: a work printed one volume per year per Rebbe (vocab/works.json `year_series`:
+   Sefer HaMaamarim) gets `sec:<work>:<rebbe>` and `sec:<work>:<rebbe>:<year>` subject rows; its pieces with a year
+   hang under the year, and recordings get the section with `section_method` (`piece`, `work_year`) through
+   ctx.state['pieces.year_sections'] (`year_sections`; ../docs/maamarim.md "Sefer HaMaamarim by year").
+
 Emits: pieces/ (key = the subjects key of the sid); re-emits subjects/ (piece rows rebuilt from the groups:
 labels, aliases, parent = the canonical sid's owner, counts) and subject_sources/ (piece sids made canonical; a folder's
 sid no recording carries is dropped). ctx.state: pieces.of_rid {rid: (piece_sid, raw_sid, method)}.
@@ -630,6 +635,92 @@ def emit(ctx, st, extra=None):
           st['rebbes'], st['label_votes'], st['folders'], st, extra)
 
 
+# ------------------------------------------------------------------ 5. year sections (pipeline d1-8)
+
+YEAR_SECTION_METHODS = ('piece', 'work_year')
+
+
+def heb_year(y):
+    """5659 -> 'תרנ"ט', 5680 -> 'תר"פ', 5700 -> 'ת"ש' (the year without its thousands, gershayim before the last
+    letter). A number formatted, not text parsed."""
+    s = _subjects().heb_letters(y % 1000)
+    return s if len(s) < 2 else s[:-1] + '"' + s[-1]
+
+
+def year_section_sid(work, rebbe, year):
+    return f'sec:{work}:{rebbe}:{year}'
+
+
+def year_sections(pieces, recs, works, rebbe_of_year):
+    """Owner decision 2026-12-11: a work printed one volume per Hebrew year (`year_series` in vocab/works.json:
+    Sefer HaMaamarim, per rebbe) gets a section per (rebbe, year) that has a maamar or a recording, under a section
+    per rebbe: `sec:<work>:<rebbe>` > `sec:<work>:<rebbe>:<year>`. A year sits under its rebbe because the series
+    are the rebbeim's (5680 has a ספר המאמרים of the Rashab and one of the Rayatz).
+      pieces: {sid: (work, rebbe, year)} of pieces/; recs: {rid: (piece sid or None, [work ids], [rebbe ids],
+      [years])} of the recordings.
+    Returns ({piece sid: section sid}, {rid: (section sid, method)}):
+      a piece whose work has year_series, with a year and a rebbe of the series, hangs under that year;
+      a recording of such a piece takes its section (method `piece`); a recording with no piece, or whose
+      piece has no work, that is tagged with the work, with no other maamar work (genre `maamar` in works.json),
+      and with exactly one year takes the section of that year (method `work_year`) and of its one series rebbe,
+      else of the rebbe of the year (rebbes.json `years`) when that one is in the series."""
+    series = {w: set(x['year_series']) for w, x in works.items() if x.get('year_series')}
+    of_piece = {}
+    for sid, (work, rebbe, year) in pieces.items():
+        if work in series and year and rebbe in series[work]:
+            of_piece[sid] = year_section_sid(work, rebbe, year)
+    of_rec = {}
+    for rid, (p, ws, rbs, ys) in recs.items():
+        if p in of_piece:
+            of_rec[rid] = (of_piece[p], 'piece')
+            continue
+        if p and pieces.get(p, (None,))[0]:
+            continue                                   # its maamar is filed under another work
+        for w in sorted(series):
+            others = [o for o in ws if o != w and works.get(o, {}).get('genre') == 'maamar']
+            if w not in ws or others or len(ys) != 1:
+                continue
+            rb = [r for r in rbs if r in series[w]]
+            rebbe = rb[0] if len(rb) == 1 else rebbe_of_year(ys[0])
+            if rebbe in series[w]:
+                of_rec[rid] = (year_section_sid(w, rebbe, ys[0]), 'work_year')
+            break
+    return of_piece, of_rec
+
+
+def year_section_rows(of_rec, pieces_of, works, rebbe_label, HK):
+    """Subject rows for the year sections and their rebbe sections. of_rec as above; pieces_of: {piece sid:
+    section sid} (a section exists when a piece or a recording names it); rebbe_label: {rebbe id: (he, en)}."""
+    n = collections.defaultdict(collections.Counter)
+    for rid, (sec, _how) in of_rec.items():
+        n[sec]['otzer' if rid >= 1_000_000 else 'hm'] += 1
+    secs = sorted(set(n) | set(pieces_of.values()))
+    out = []
+    groups = collections.defaultdict(collections.Counter)
+    for sec in secs:
+        _s, work, rebbe, year = sec.split(':')
+        year = int(year)
+        w = works[work]
+        groups[(work, rebbe)].update(n[sec])
+        out.append({'sid': sec, 'facet': 'section', 'label_he': f"{w['he']} {heb_year(year)}",
+                    'label_en': f"{w['en']} {year}", 'parent_sid': f'sec:{work}:{rebbe}', 'n': None,
+                    'otzer_recordings': n[sec]['otzer'], 'hm_recordings': n[sec]['hm'],
+                    'short_he': heb_year(year), 'short_en': str(year), 'short_method': 'year_section'})
+    for (work, rebbe), c in sorted(groups.items()):
+        w = works[work]
+        he, en = rebbe_label.get(rebbe, (rebbe, rebbe))
+        out.append({'sid': f'sec:{work}:{rebbe}', 'facet': 'section', 'label_he': f"{w['he']} – {he}",
+                    'label_en': f"{w['en']} – {en}", 'parent_sid': f'work:{work}', 'n': None,
+                    'otzer_recordings': c['otzer'], 'hm_recordings': c['hm'],
+                    'short_he': he, 'short_en': en, 'short_method': 'year_section'})
+    cols = ('key', 'sid', 'facet', 'label_he', 'label_en', 'parent_sid', 'n', 'label_year', 'cal_kind', 'aliases',
+            'otzer_sources', 'hm_sources', 'otzer_recordings', 'hm_recordings', 'short_he', 'short_en', 'short_method')
+    for r in out:
+        r.update({'key': HK.key(r['sid']), 'label_year': None, 'cal_kind': None, 'aliases': [], 'otzer_sources': [],
+                  'hm_sources': []})
+    return [{k: r[k] for k in cols} for r in out]
+
+
 EXT_COLUMNS = ('sid_method', 'work_list', 'volume', 'volume_method', 'ext_section', 'ext_ord', 'ext_ord_method',
                'ext_url', 'ext_refs')
 
@@ -752,8 +843,10 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         # owner decision 4 (2026-12-11): a piece with a work hangs under it (its volume section when the data has
         # one, `sec:<work>:v<n>`), whatever work_method says; pieces/ keeps the method for the sites to show
         vsec = f"sec:{prow['work']}:v{prow['volume']}" if prow['work'] and prow['volume'] else None
-        parent = vsec if vsec in sec_sids else (f"work:{prow['work']}" if prow['work'] else
-                                                 (f'rebbe:{rebbe}' if rebbe else None))
+        # d1-8: a Sefer HaMaamarim piece with a year hangs under its year section (year_sections)
+        ysec = year_sections({c: (prow['work'], rebbe, prow['year'])}, {}, works, None)[0].get(c)
+        parent = ysec or (vsec if vsec in sec_sids else (f"work:{prow['work']}" if prow['work'] else
+                                                         (f'rebbe:{rebbe}' if rebbe else None)))
         o = old.get(c) or {}
         subj_rows.append({'key': key, 'sid': c, 'facet': 'piece', 'label_he': label, 'label_en': o.get('label_en'),
                           'parent_sid': parent, 'n': None, 'label_year': _label_year(c, label), 'cal_kind': None,
@@ -764,7 +857,18 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
     keep = [s for s in subj if s['facet'] != 'piece']
     for s in keep:
         HK.key(s['sid'])
-    new_subj = sorted(keep + subj_rows, key=lambda r: r['key'])
+    # ---- year sections (d1-8): the pieces' and the recordings' Sefer HaMaamarim year
+    pinfo = {r['sid']: (r['work'], r['rebbe'], r['year']) for r in piece_rows}
+    recs = {}
+    for rid, (p, _raw, _how) in out.items():
+        f = (facets.get(rid) if rid < 1_000_000 else oz_f.get(cls_of.get(rid))) or {}
+        recs[rid] = (p, [w[5:] for w in f.get('work') or []], [x[6:] for x in f.get('rebbe') or []],
+                     [int(y[5:]) for y in f.get('year') or []])
+    ys_piece, ys_rec = year_sections(pinfo, recs, works, ctx.state['subjects.rebbe_of_year'])
+    rlabel = {s['sid'][6:]: (s['label_he'], s['label_en']) for s in subj if s['facet'] == 'rebbe'}
+    ys_rows = year_section_rows(ys_rec, ys_piece, works, rlabel, HK)
+    ctx.state['pieces.year_sections'] = ys_rec
+    new_subj = sorted(keep + subj_rows + ys_rows, key=lambda r: r['key'])
     piece_rows.sort(key=lambda r: r['key'])
     ctx.emit('subjects', new_subj, 'key')
     ctx.emit('subject_sources', new_src, 'key')
@@ -791,6 +895,11 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
     for (s, how), n in sorted(m.items()):
         fact(f'pieces_method_{s}_{how}', n)
     fact('pieces_recordings', sum(1 for p, _r, _h in out.values() if p))
+    fact('year_sections', sum(1 for r in ys_rows if r['sid'].count(':') == 3))
+    fact('year_section_groups', sum(1 for r in ys_rows if r['sid'].count(':') == 2))
+    fact('year_section_pieces', len(ys_piece))
+    for k in YEAR_SECTION_METHODS:
+        fact(f'year_section_recordings_{k}', sum(1 for _s, how in ys_rec.values() if how == k))
     ctx.log(f'{len(old_pieces)} piece sids from the subjects stage, {len(piece_rows)} pieces; aliases {dict(alias_n)}; '
             f'{dropped} folder sids dropped; methods ' + ', '.join(f'{s} {h} {n}' for (s, h), n in sorted(m.items())))
 
@@ -885,6 +994,36 @@ def _selftest():
         ms = maamar_sids(json.load(fh), S.piece_sid)
     assert ms[('samach-vav', 'hachodesh')][0] == 'piece:hemshech_samach_vav:0:החודש_הזה'
     assert ms[('ayin-beis', 'shoftim')][0] != ms[('ayin-beis', 'shoftim-veshotrim')][0]
+    # 5. year sections (d1-8)
+    assert heb_year(5659) == 'תרנ"ט' and heb_year(5680) == 'תר"פ' and heb_year(5700) == 'ת"ש' and heb_year(5715) == 'תשט"ו'
+    wk = {'sefer_hamaamarim': {'genre': 'maamar', 'year_series': ['rashab', 'rayatz', 'rebbe'], 'he': 'ספר המאמרים',
+                               'en': 'Sefer HaMaamarim'},
+          'sefer_hamaamarim_melukat': {'genre': 'maamar'}, 'pirkei_avos': {'genre': None}}
+    roy = {5659: 'rashab', 5680: 'rayatz', 5562: 'admur_hazaken'}.get
+    ps = {'piece:rashab:5659:א': ('sefer_hamaamarim', 'rashab', 5659),
+          'piece:rayatz:5680:ב': ('sefer_hamaamarim', 'rayatz', 5680),
+          'piece:rashab:0:ג': ('sefer_hamaamarim', 'rashab', None),          # no year: under the work
+          'piece:rebbe:5729:ד': ('sefer_hamaamarim_melukat', 'rebbe', 5729),
+          'piece:admur_hazaken:5562:ה': ('sefer_hamaamarim', 'admur_hazaken', 5562)}   # not a series rebbe
+    rs = {1: ('piece:rashab:5659:א', ['sefer_hamaamarim'], ['rashab'], [5659]),
+          2: (None, ['sefer_hamaamarim'], ['rashab', 'rayatz'], [5680]),     # two rebbes: the year's
+          3: (None, ['sefer_hamaamarim', 'sefer_hamaamarim_melukat'], ['rebbe'], [5729]),   # Melukat: no
+          4: ('piece:rebbe:5729:ד', ['sefer_hamaamarim'], ['rebbe'], [5729]),   # filed under Melukat: no
+          5: (None, ['sefer_hamaamarim', 'pirkei_avos'], ['rebbe'], [5729]),
+          6: (None, ['sefer_hamaamarim'], ['rebbe'], [5720, 5740]),          # two years: no
+          7: (None, ['sefer_hamaamarim'], ['admur_hazaken'], [5562])}
+    op, orr = year_sections(ps, rs, wk, roy)
+    assert op == {'piece:rashab:5659:א': 'sec:sefer_hamaamarim:rashab:5659',
+                  'piece:rayatz:5680:ב': 'sec:sefer_hamaamarim:rayatz:5680'}, op
+    assert orr == {1: ('sec:sefer_hamaamarim:rashab:5659', 'piece'), 2: ('sec:sefer_hamaamarim:rayatz:5680', 'work_year'),
+                   5: ('sec:sefer_hamaamarim:rebbe:5729', 'work_year')}, orr
+    yr = {r['sid']: r for r in year_section_rows(orr, op, wk, {'rashab': ('אדמו"ר מהרש"ב', 'The Rebbe Rashab')},
+                                                   ids.HashKeys('t'))}
+    assert yr['sec:sefer_hamaamarim:rashab:5659']['label_he'] == 'ספר המאמרים תרנ"ט'
+    assert yr['sec:sefer_hamaamarim:rashab:5659']['label_en'] == 'Sefer HaMaamarim 5659'
+    assert yr['sec:sefer_hamaamarim:rashab:5659']['parent_sid'] == 'sec:sefer_hamaamarim:rashab'
+    assert yr['sec:sefer_hamaamarim:rashab']['parent_sid'] == 'work:sefer_hamaamarim'
+    assert yr['sec:sefer_hamaamarim:rashab']['hm_recordings'] == 1 and yr['sec:sefer_hamaamarim:rebbe:5729']['otzer_recordings'] == 0
     print('pieces: self-tests passed')
 
 

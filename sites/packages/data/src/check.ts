@@ -126,7 +126,7 @@ export const SubjectC = obj({
   i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), n: nul(int), ord: int, aliases: arr(str),
   slug: str, path: str, recordings: int, canonical: int, hours: num, speakers: int, total: totals,
   kind: lit('maamar', 'sicha', 'category', 'label'), cal_kind: lit('month', 'date', 'named_date', 'named'),
-  short: obj({ he: nul(str), en: nul(str), method: lit('vocab', 'work_prefix') }),
+  short: obj({ he: nul(str), en: nul(str), method: lit('vocab', 'work_prefix', 'year_section') }),
 }, ['total', 'kind', 'n', 'cal_kind', 'short']);
 
 export const SeriesC = obj({

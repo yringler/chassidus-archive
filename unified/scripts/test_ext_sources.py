@@ -73,6 +73,37 @@ def test_groups():
     assert G.find(1) == G.find(2) != G.find(3)
 
 
+
+def test_melukat_link():
+    """d1-8: the two Melukat lists paired by opening first, then the leftovers (hand-checked shapes from the data:
+    5737 שובה ישראל twice, a chabadlibrary heading without a year, a rotated year)."""
+    w = E.owords
+    assert E.agree(w('א"ר אושעיא'), w("אמר ר' אושעיא מאי דכתיב"))              # ABBREV
+    assert E.agree(w('ת"ר מצות נר חנוכה'), w("תנו רבנן מצות נר חנוכה כו'"))
+    assert E.agree(w('מצותה משתשקע החמה'), w('מצותה (של נ"ח) משתשקע החמה עד'))   # a gloss in brackets
+    assert not E.agree(w('להבין הטעם (אדם כי יקריב)'), w('להבין הטעם (שוש תשיש)'))   # closing brackets stay
+
+    def e(lst, eid, year, op, path):
+        return E._entry(lst.split(':')[0], eid, lst.split(':')[1], 'sefer_hamaamarim_melukat', 'rebbe', year=year,
+                        opening_he=op, path=path)
+    ents = {'co1': e('chabadorg:melukat', 1, 5731, 'פדה בשלום', '1.1'),
+            'co2': e('chabadorg:melukat', 2, 5731, 'ארבעה ראשי שנים', '1.2'),
+            'co3': e('chabadorg:melukat', 3, 5737, 'שובה ישראל', '1.3'),
+            'co4': e('chabadorg:melukat', 4, 5737, 'שובה ישראל', '1.4'),
+            'co5': e('chabadorg:melukat', 5, 5736, 'בסוכות תשבו', '1.5'),
+            'cl1': e('chabadlibrary:melukat', 11, 5731, 'ארבעה ראשי שנים הם באחד בניסן', '1.1'),
+            'cl2': e('chabadlibrary:melukat', 12, 5731, 'פדה בשלום נפשי מקרב לי כי', '1.2'),
+            'cl3': e('chabadlibrary:melukat', 13, 5737, "שובה ישראל עד הוי' אלקיך,", '1.3'),
+            'cl4': e('chabadlibrary:melukat', 14, 5737, "שובה ישראל עד הוי' אלקיך כי", '1.4'),
+            'cl5': e('chabadlibrary:melukat', 15, None, 'בסוכות תשבו שבעת ימים', '1.5')}
+    G, n = E.link(ents)
+    assert G.find('co1') == G.find('cl2') and G.find('co2') == G.find('cl1')   # by opening, not by order
+    assert G.how['cl2'] == 'opening_year'
+    assert G.find('co3') == G.find('cl3') and G.find('co4') == G.find('cl4') and G.how['cl3'] == 'opening_seq_year'
+    assert G.find('co5') == G.find('cl5') and G.how['cl5'] == 'opening_seq_book'
+    assert n['seq_year'] == 0
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_'):

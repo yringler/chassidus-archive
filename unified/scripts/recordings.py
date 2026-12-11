@@ -15,6 +15,9 @@ Columns:
   duration_s          otzer length_s or the MP3-header estimate; HM duration_s
   part_no             otzer: position in the class's part list (1-based); HM: the part number in the title
   rebbe, work, section, parsha, cal, year, genre, topics   lists of sids (subjects facets; otzer: the class's)
+  section_method      (d1-8) {section sid: method} for a section the subjects facets did not give: the Sefer
+                      HaMaamarim year section (`piece`: the recording's piece hangs under it; `work_year`: tagged
+                      with the work and one year; pieces.year_sections); null otherwise
   persons             the people the recording is about (Subjects' `person` facet, sids), not the speaker;
                       null while the subjects stage does not provide the facet
   cal_role            {cal sid: occasion | delivered | both}
@@ -206,6 +209,13 @@ def run(ctx):
         if not sm and r['piece_sid']:
             sm, smh = text_fields.study_mode(r['piece_raw_sid']), 'piece_raw_sid'
         r.update({'study_mode': sm, 'study_mode_method': smh if sm else None})
+    # d1-8: the Sefer HaMaamarim year section (pieces.year_sections), added to `section` with its method
+    ysec = ctx.state.get('pieces.year_sections') or {}
+    for r in rows:
+        y = ysec.get(r['rid'])
+        if y and y[0] not in r['section']:
+            r['section'] = r['section'] + [y[0]]
+        r['section_method'] = {y[0]: y[1]} if y else None
     rows.sort(key=lambda r: r['rid'])
     full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap

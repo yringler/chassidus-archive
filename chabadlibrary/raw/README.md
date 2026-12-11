@@ -6,7 +6,7 @@ Raw captures are **not committed**. This folder holds only these recapture rules
 
 **Copyright.** The library's home page says "(c) כל הזכויות שמורות Library Of Agudas Chassidei Chabad – Ohel Yosef Yitzchak Lubavitch". Most texts are Kehot editions. Only **metadata** is committed in `../data/` (ids, headings, order, page labels, and at most six opening words per maamar), with links back. The first pages captured in `pages/` hold full text and stay here. The owner approved this metadata capture on 2026-12-11. Ask `library@chabad.org` before any full-text capture.
 
-The capture was made on 2026-12-11: 450 in-scope requests (plus 162 out-of-scope ones made by a wrong descent rule and discarded), all HTTP 200. See [`../docs/capture.md`](../docs/capture.md).
+The capture was made on 2026-12-11: 664 in-scope requests (C3 included; plus 162 out-of-scope ones made by a wrong descent rule and discarded), all HTTP 200. See [`../docs/capture.md`](../docs/capture.md).
 
 ## General rules
 
@@ -52,9 +52,11 @@ Pages are 2–6 KB. 340 requests.
 
 **C2b (2026-12-11, approved):** `python3 -I scripts/fetch.py years 5713 5725 5729 5731 5732` fetches the first pages of every Toras Menachem `maamar` entry of the years given, whole years, with no cap: **259** pages (31, 62, 54, 53, 59), the same URL, rate and backoff as C2. Volumes 51–73 are Word exports (mso comments, a page-number `<h2>` before the heading); `rules.opening_words` strips both.
 
+**C3 (2026-12-11, approved):** `python3 -I scripts/fetch.py melukat` fetches the first page (`left` id) of every entry of the four Melukat parts (1500360001, 1500370001, 1500380001, 1500390001): **214** pages, the same URL, rate (2.5 s) and backoff as C2, all HTTP 200. Expected: 212 openings; the two pages without one are the note `הערות לד"ה באתי לגני, תשי"ג` and the bracketed רשימה of ויקהל 5711. Melukat quirks, handled by `rules.opening_words`: a page may open with `<h3>` headings (date line, `מכ"ק אדמו"ר שליט"א`) and a line `הנחה בלתי מוגה`, both skipped; the first word of the maamar is often bold on its own (`<b>ויאמר</b> גו'`), which is accepted as the opening's first line.
+
 ## Not fetched (deferred)
 
-Likkutei Torah and Torah Ohr columns, the first pages of all other Toras Menachem maamarim (the five deferred years were fetched in C2b), Melukat entries, the other books' entries, Likkutei Sichos 30–39 pages, Igros Kodesh, any full text.
+Likkutei Torah and Torah Ohr columns, the first pages of all other Toras Menachem maamarim (the five deferred years were fetched in C2b), the other books' entries, Likkutei Sichos 30–39 pages, Igros Kodesh, any full text.
 
 ## Quirks
 

@@ -6,6 +6,9 @@
  *   sections after them; maamarim with none are listed last. Sefarim with no sections are one
  *   list in alphabetical order. (The data's section `ord` is alphabetical, not the sefer's order.)
  *   A sefer with no sections whose maamarim mostly have a year is listed by year (`byYearOf`).
+ *   A maamar the data hangs under a section of the sefer (unified subjects `parent_sid`: Sefer
+ *   HaMaamarim's year sections since pipeline d1-8) sits in that section. Sections whose parent is
+ *   itself a section of the sefer nest under it (Sefer HaMaamarim: Rebbe → year → maamarim).
  */
 import type { Sid } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
@@ -44,6 +47,8 @@ const DECADES_OVER = 20;
  * is known, after the rows' own `parsha` column. Returns a section or parsha sid, or null.
  */
 function placeOf(ctx: SiteCtx, p: PieceInfo, inWork: Set<string>, byYear = false): Sid | null {
+  const own = ownSection(ctx, p.sid, inWork);
+  if (own) return own;
   if (byYear) return p.year ? `year:${p.year}` : null;
   const po = parshaOrder(ctx);
   const asParsha = (sid: Sid) => {
@@ -61,11 +66,21 @@ function placeOf(ctx: SiteCtx, p: PieceInfo, inWork: Set<string>, byYear = false
   return top(fine) ?? top(par) ?? top(book);
 }
 
+/** The data's parent of a subject when it is a section of this sefer (unified subjects `parent_sid`), else null. */
+function ownSection(ctx: SiteCtx, sid: Sid, inWork: Set<string>): Sid | null {
+  const s = ctx.subject(sid);
+  const par = s && s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+  return par && par.facet === 'section' && inWork.has(par.sid) ? par.sid : null;
+}
+
 /** Sort key of a place: parshiyos in Torah order, then other sections, then book-level ones. */
 function orderOf(ctx: SiteCtx, sid: Sid): number {
   if (sid.startsWith('year:')) return Number(sid.slice(5));
   if (sid.startsWith('parsha:')) return parshaOrder(ctx).get(sid.slice(7)) ?? 999;
   const s = ctx.subject(sid);
+  // a section under a section (a year of one Rebbe's Sefer HaMaamarim) sorts inside its parent
+  const par = s && s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+  if (par?.facet === 'section') return orderOf(ctx, par.sid) * 1000 + (s?.ord ?? 999);
   return (BOOK.test(sid) ? 3000 : 1000) + (s?.ord ?? 999);
 }
 
@@ -143,8 +158,28 @@ const sefer: ModuleDef = {
     // framework's section index in place of the old jump list.
     const block = (title: string, l: PieceInfo[], id: string): Sec => ({ id, label: title, count: l.length, body: `<ul lang="he" dir="rtl" class="cat-list">${alpha(l).map((p) => entry(ctx, p)).join('')}</ul>` });
     let blocks = secs.map((x) => block(ctx.subjectHtml(x), bySec.get(x) ?? [], `s-${ctx.sectionKey(x)}`));
+    // Sections the data nests under a section of the sefer (Sefer HaMaamarim: a Rebbe's series, then
+    // its years) become groups of that parent, each section inside under its short label when the data has one.
+    const outer = new Map<Sid, Sid[]>();
+    for (const x of secs) {
+      const up = ownSection(ctx, x, inWork);
+      if (up && !bySec.has(up)) outer.set(up, [...(outer.get(up) ?? []), x]);
+    }
+    if (outer.size) {
+      const short = (x: Sid) => {
+        const sub = ctx.subject(x);
+        return sub?.short ? bi(sub.short.en ?? sub.label_en ?? x, sub.short.he ?? sub.label_he ?? x) : ctx.subjectHtml(x);
+      };
+      const tops = [...new Set(secs.map((x) => (outer.has(ownSection(ctx, x, inWork) ?? '') ? (ownSection(ctx, x, inWork) as Sid) : x)))];
+      blocks = tops.sort((a, b) => orderOf(ctx, a) - orderOf(ctx, b)).map((t) => {
+        const ys = outer.get(t);
+        if (!ys) return block(ctx.subjectHtml(t), bySec.get(t) ?? [], `s-${ctx.sectionKey(t)}`);
+        const inner = ys.map((x) => ({ ...block(short(x), bySec.get(x) ?? [], `s-${ctx.sectionKey(t)}-${ctx.sectionKey(x)}`), level: 3 as const }));
+        return { id: `s-${ctx.sectionKey(t)}`, label: short(t), count: ys.reduce((a, x) => a + (bySec.get(x)?.length ?? 0), 0), body: sections(ctx, inner, { index: 'none' }) };
+      });
+    }
     // Many years: the years nested under their decades (decade → year → maamarim), so the page opens on a dozen groups.
-    if (byYear && secs.length > DECADES_OVER) {
+    if (!outer.size && byYear && secs.length > DECADES_OVER) {
       const dec = new Map<number, Sid[]>();
       for (const x of secs) {
         const d = Math.floor(orderOf(ctx, x) / 10) * 10;

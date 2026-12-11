@@ -575,16 +575,28 @@ export interface VolumeRun { vol: string | null; first: number; last: number; ro
 export function courseVolumes(ctx: SiteCtx, c: Course): VolumeRun[] | null {
   return ctx.cache(`sr:volruns:${c.id}`, () => {
     if (c.rows.length <= PAGE_SIZE) return null;
-    const v = classVolumes(ctx, c);
-    const runs: VolumeRun[] = [];
-    v.forEach((x, i) => {
-      const n = (c.classes[i] as ClassGroup).rows.length;
-      const l = runs[runs.length - 1];
-      if (l && l.vol === x) {
-        l.last = i;
-        l.rows += n;
-      } else runs.push({ vol: x, first: i, last: i, rows: n });
-    });
-    return runs.length >= 2 && runs.every((r) => r.rows >= GROUP_MIN) ? runs : null;
+    // The deepest sections first; when their runs are too short (a Sefer HaMaamarim year, pipeline d1-8),
+    // the section above them (that Rebbe's series), as long as it is still a section.
+    let v = classVolumes(ctx, c);
+    for (let lift = 0; lift < 4; lift++) {
+      const runs: VolumeRun[] = [];
+      v.forEach((x, i) => {
+        const n = (c.classes[i] as ClassGroup).rows.length;
+        const l = runs[runs.length - 1];
+        if (l && l.vol === x) {
+          l.last = i;
+          l.rows += n;
+        } else runs.push({ vol: x, first: i, last: i, rows: n });
+      });
+      if (runs.length >= 2 && runs.every((r) => r.rows >= GROUP_MIN)) return runs;
+      const up = v.map((x) => {
+        const s = x ? ctx.subject(x) : undefined;
+        const p = s && s.facet === 'section' && s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+        return p && p.facet === 'section' ? p.sid : x;
+      });
+      if (up.every((x, i) => x === v[i])) break;
+      v = up;
+    }
+    return null;
   });
 }

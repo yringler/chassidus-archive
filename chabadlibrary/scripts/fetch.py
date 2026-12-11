@@ -5,6 +5,7 @@
     python3 -I scripts/fetch.py all         # both, in order
     python3 -I scripts/fetch.py years 5713 5725   # C2b: first pages of the TM maamarim of the named years
                                                   #   (whole years; the deferred years of C2, approved 2026-12-11)
+    python3 -I scripts/fetch.py melukat     # C3: first pages (left) of the 214 Melukat entries (approved 2026-12-11)
     python3 -I scripts/fetch.py get <id>    # one node (debugging); '' or root for the root
 
 Rules (see raw/README.md): GET https://chabadlibrary.org/books/api/main?path=<id>, one request at a
@@ -270,6 +271,15 @@ def run_years(f, years):
         f.get(left, page_path(left))
 
 
+def run_melukat(f):
+    """C3: the first page (`left`) of every entry of the four Melukat parts, in book order."""
+    todo = [e['left']['id'] for part in children(load(tree_path(MELUKAT)))
+            for e in children(load(tree_path(part['id']))) if e.get('left')]
+    print(f'Melukat: {len(todo)} entries with a first page', flush=True)
+    for left in todo:
+        f.get(left, page_path(left))
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else 'all'
     f = Fetcher()
@@ -281,6 +291,8 @@ def main(argv):
             run_tree(f)
         if cmd in ('openings', 'all'):
             run_openings(f)
+        if cmd == 'melukat':
+            run_melukat(f)
         if cmd == 'years':
             run_years(f, [int(y) for y in argv[2:]])
     except Abort as e:

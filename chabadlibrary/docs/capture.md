@@ -1,12 +1,12 @@
 # The 2026-12-11 capture
 
-*(Updated the same day: a second, approved capture C2b of the five deferred Toras Menachem years; see "C2b" below.)*
+*(Updated the same day: two more approved captures, C2b of the five deferred Toras Menachem years and C3 of the Melukat first pages; see "C2b" and "C3" below.)*
 
 What was fetched from chabadlibrary.org/books, what came out of it, how the derived fields were made and how well they work. The survey that led to it is `unified/docs/chabadlibrary.md`; the recapture rule is [`../raw/README.md`](../raw/README.md); the columns are in [`../data/README.md`](../data/README.md). For the comparison with chabad.org's Melukat see `chabadorg/docs/capture.md`.
 
 ## Requests
 
-**612 requests**, one at a time, 2.5 s apart, all HTTP 200, no backoff; 450 of them in scope:
+**826 requests**, one at a time, 2.5 s apart, all HTTP 200, no backoff; 664 of them in scope:
 
 | Step | Requests |
 |---|---|
@@ -16,17 +16,18 @@ What was fetched from chabadlibrary.org/books, what came out of it, how the deri
 | C2 Ayin-Beis first pages | 141 |
 | C2 Toras Menachem first pages | 199 |
 | C2b Toras Menachem first pages, the five deferred years | 259 |
+| C3 Melukat first pages | 214 |
 
 **An over-fetch, now discarded.** The first tree run descended into the Rayatz Sefer HaMaamarim by a rule ("descend while no child carries `left`") that does not hold there: the 5692 maamarim carry no `left`, so it walked into them and their pages. It was stopped after **162 out-of-scope requests** (5692 entries and pages). Those captures were deleted and are not in `raw/SHA256SUMS` or the data; the rule was replaced by "descend only into `<h1>`/`<h2>` year headings" (`scripts/fetch.py` `TREE_ONLY`). The requests stay in `raw/manifest.jsonl` (lines with paths no longer under `raw/`).
 
-In-scope total: root 1, book trees 109 (Ayin-Beis 4, Melukat 5, Toras Menachem 74, Rayatz 5, Toras Shmuel 15, Maamarei Admur HaZaken 5, Umaayan 1), first pages 340. Sizes: tree answers 1–8 KB, pages 2–6 KB.
+In-scope total: root 1, book trees 109 (Ayin-Beis 4, Melukat 5, Toras Menachem 74, Rayatz 5, Toras Shmuel 15, Maamarei Admur HaZaken 5, Umaayan 1), first pages 340 (C2), 259 (C2b) and 214 (C3). Sizes: tree answers 1–8 KB, pages 2–6 KB.
 
 ## What is committed
 
 | Table | Rows |
 |---|---|
 | `data/nodes/` | 3,292 nodes: 11 shelves, 73 books, 102 sections, 3,106 entries |
-| `data/openings/` | 599 first pages, 540 with an opening (340 / 325 before C2b) |
+| `data/openings/` | 813 first pages, 752 with an opening (599 / 540 before C3, 340 / 325 before C2b) |
 
 Entries per book: Toras Menachem 2,300 (73 volumes, 5710–5733), Melukat 214, Maamarei Admur HaZaken 187, Toras Shmuel 160, Ayin-Beis 141, Rayatz Sefer HaMaamarim 75 (5689 25, 5692 39, 5693 11), Kuntres Umaayan 29.
 
@@ -112,6 +113,14 @@ The owner approved the deferred years as one more small capture: `python3 -I scr
 ## Melukat
 
 4 parts: **52, 57, 61, 44 = 214 entries**, the printed volumes. Each entry is headed by its date line and has its first page (`1`, `10`, `246` …). Three entries are not maamarim: `הערות לד"ה באתי לגני, תשי"ג` (part 2), and two bracketed רשימות of 5711 (part 3: `[בס"ד. ש"פ ויקהל, פ' שקלים, מבה"ח אדר שני, ה'תשי"א]`, `[בס"ד. פורים, ה'תשי"א]`). That leaves **211 maamarim, the same number as chabad.org**. Five headings carry no year (`בס"ד. י"ג תשרי (הילולא דכ"ק אדמו"ר מהר"ש),` ×2, `… הילולא דאדמו"ר מהר"ש נ"ע`, `אור ליום ה' פ' חיי שרה, כ"ף מרחשון`, `אור ליום ג' פ' ויחי, עשרה בטבת, יהפך לשמחה`). The 52/66/56/44 table in `unified/docs/chabad-org-texts.md` is chabad.org's months grouped into volumes, not the printed split; why they differ is in `chabadorg/docs/capture.md`.
+
+## C3: the Melukat first pages (2026-12-11)
+
+The owner approved the Melukat first pages so that unified could align chabad.org's Melukat with this one by opening and year: `python3 -I scripts/fetch.py melukat`, **214 requests**, 2.5 s apart, all HTTP 200, no backoff. **212 of the 214 have an opening**; the two with none are the note `הערות לד"ה באתי לגני, תשי"ג` and the ויקהל 5711 רשימה, whose page starts with its own summary lines. (The Purim 5711 רשימה has an opening; it is still not a maamar.)
+
+**The rule fixes.** Melukat pages differ from Toras Menachem in three ways, each now handled by `rules.opening_words` and tested in `scripts/test_build.py`: (1) the page may open with one or more `<h1>`–`<h3>` heading lines (the date line, `מכ"ק אדמו"ר שליט"א`), which are skipped whole (`HEADING_LINE_RE`); (2) a line `הנחה` or `הנחה בלתי מוגה` is a note, not text (`NOTE_RES`); (3) the first word is often set bold on its own (`<b>ויאמר</b> גו'`), which the first-line test used to reject; a bold word of two or more letters followed by text is now accepted (`BOLD_FIRST_RE`; a Toras Menachem page with `<b>א</b>. ענין`, a section letter, is still rejected). A comma that markup stripping had left after a space is reattached to the word before it.
+
+What the openings bought: unified's Melukat alignment with chabad.org went from 152 pairs by order within a year (10 of them wrong) to 210 of 211 by opening and year; see `unified/docs/external-sources.md` "Melukat alignment".
 
 ## Ayin-Beis
 

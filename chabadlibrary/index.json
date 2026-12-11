@@ -3,7 +3,7 @@
  "subject": "chabadlibrary.org/books (Lubavitch library) JSON API: book trees down to entries (heading, order, first page) for Ayin-Beis, Melukat, Toras Menachem 5710-5733, Rayatz SHM, Toras Shmuel, Maamarei Admur HaZaken, Umaayan; six-word openings of selected maamarim; captured 2026-12-11; metadata only",
  "entry_doc": "README.md",
  "facts": {
-  "requests_in_scope": 450,
+  "requests_in_scope": 664,
   "requests_discarded": 162,
   "captured": "2026-12-11",
   "api": "https://chabadlibrary.org/books/api/main?path=<id>",
@@ -21,8 +21,8 @@
   ],
   "toras_menachem_volumes": 73,
   "toras_menachem_entries": 2300,
-  "openings": 599,
-  "openings_found": 540,
+  "openings": 813,
+  "openings_found": 752,
   "tm_years_opened": [
    5713,
    5714,
@@ -38,7 +38,7 @@
   ],
   "tm_years_deferred": [],
   "public_url": "https://chabadlibrary.org/books/<cl_id>",
-  "copyright": "all rights reserved (Library of Agudas Chassidei Chabad / Kehot); only metadata and six-word openings committed; owner approved capture 2026-12-11; C2b (the five deferred Toras Menachem years, 259 pages) approved 2026-12-11"
+  "copyright": "all rights reserved (Library of Agudas Chassidei Chabad / Kehot); only metadata and six-word openings committed; owner approved capture 2026-12-11; C2b (the five deferred Toras Menachem years, 259 pages) and C3 (Melukat first pages, 214) approved 2026-12-11"
  },
  "files": [
   {
@@ -62,10 +62,10 @@
    "path": "data/openings/",
    "manifest": "data/openings/manifest.json",
    "format": "jsonl",
-   "rows": 599,
+   "rows": 813,
    "key": "cl_id",
    "shards": 3,
-   "about": "first six words of the maamar from its first page (cl_first_page_words): 141 Ayin-Beis and 458 Toras Menachem entries (11 years, C2 and C2b), 540 found"
+   "about": "first six words of the maamar from its first page (cl_first_page_words): 141 Ayin-Beis, 214 Melukat (C3) and 458 Toras Menachem entries (11 years, C2 and C2b), 752 found"
   },
   {
    "path": "raw/README.md",
@@ -77,7 +77,7 @@
   },
   {
    "path": "scripts/fetch.py",
-   "about": "resumable fetcher (curl --compressed), tree, openings and years (C2b) steps, English-title year selection; appends raw/manifest.jsonl"
+   "about": "resumable fetcher (curl --compressed), tree, openings, years (C2b) and melukat (C3) steps, English-title year selection; appends raw/manifest.jsonl"
   },
   {
    "path": "scripts/rules.py",

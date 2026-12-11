@@ -127,8 +127,13 @@ PARA_SPLIT_RE = re.compile(r'\r?\n|</?p[^>]*>|<br\s*/?>')
 NOTE_RES = [
     re.compile(r'^\([^()]*\)\.?$'),   # '(הנחה בלתי מוגה)' on a line of its own
     re.compile(r'^[–-].*[–-]$'),        # '– לפני התפלה, בחדרו הק' –'
+    re.compile(r'^הנחה( בלתי מוגה)?\.?$'),   # Melukat: 'הנחה' on a line of its own, no brackets
 ]
 BOLD_LINE_RE = re.compile(r'^(?:<b>[^<]*</b>|\[ftnref[^\]]*\]|\s)+$')   # a second heading line in bold
+HEADING_LINE_RE = re.compile(r'^<h[1-3][^>]*>.*</h[1-3]>$')            # a second date heading (Melukat)
+# Melukat: the first word (two letters or more) in bold, then a space and the next word ('<b>א</b>. ענין' is a
+# numbered section, not a maamar's first word)
+BOLD_FIRST_RE = re.compile(r'^<b>[\u05d0-\u05ea][\u05d0-\u05ea"\'\u05f3\u05f4]+</b>(?:\[ftnref[^\]]*\])*\s+[\u05d0-\u05ea]')
 ONE_WORD_RE = re.compile(r'^[\u05d0-\u05ea"\'\u05f3\u05f4]+$')
 
 
@@ -139,9 +144,11 @@ def opening_words(text, n=OPENING_WORDS):
     none), drop page-number headings (<h4 class="page-number">), and split the rest into lines
     (CR/LF, <p>, <br>). Skip empty lines, lines that are one parenthesised note such as
     '(הנחה בלתי מוגה)', notes between dashes such as '– לפני התפלה, בחדרו הק' –', and lines that
-    are only bold text (a second heading line). The maamar must start on the next line, in one of the two ways the site
-    marks its first word:
+    are only bold text (a second heading line); since C3 (Melukat) also a bare 'הנחה' line and further date
+    headings (Melukat pages can have two <h3> lines). The maamar must start on the next line, in one of the three
+    ways the site marks its first word:
       - the line starts with a [cup]…[/cup] drop cap;
+      - (Melukat) the line starts with its first word in bold, '<b>וביום</b> שמחתכם', and goes on after it;
       - (newer Toras Menachem pages) the line is that first word alone in its own <p>, and the
         maamar continues on the line after it.
     On Word-exported pages (vols 51-73) a conditional comment and an <h2> that holds only the page number are
@@ -157,15 +164,16 @@ def opening_words(text, n=OPENING_WORDS):
     lines = [ln.strip() for ln in PARA_SPLIT_RE.split(rest)]
     lines = [ln for ln in lines if strip_markup(ln)]
     while lines and (any(r.match(strip_markup(lines[0])) for r in NOTE_RES)
-                     or BOLD_LINE_RE.match(lines[0])):
+                     or BOLD_LINE_RE.match(lines[0]) or HEADING_LINE_RE.match(lines[0])):
         lines.pop(0)
     if not lines:
         return ''
-    if lines[0].startswith('[cup]'):
+    if lines[0].startswith('[cup]') or BOLD_FIRST_RE.match(lines[0]):
         body = lines[0]
     elif ONE_WORD_RE.match(strip_markup(lines[0])) and len(lines) > 1:
         body = lines[0] + ' ' + lines[1]
     else:
         return ''
-    words = strip_markup(body).split(' ')
+    # a tag between a word and its comma (Word-exported pages) leaves 'לי , ר"ת': the comma goes back to its word
+    words = re.sub(r' ([,.;:])', r'\1', strip_markup(body)).split(' ')
     return ' '.join(w for w in words[:n] if w)

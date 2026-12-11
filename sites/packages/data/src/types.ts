@@ -648,10 +648,11 @@ export interface Subject {
    * A short label for a place whose context already names what the label repeats (unified
    * `short_he`, `short_en`, `short_method`): `vocab` (curated: `מדע` / `Madda` for the Rambam's
    * Sefer HaMadda) or `work_prefix` (a section label that repeated its work's name, which is
-   * dropped). Either language may be null: show the label there. Present only when there is one.
+   * dropped), or `year_section` (a Sefer HaMaamarim year or Rebbe section: `תרנ"ט` / `5659`, the
+   * Rebbe's name; added in pipeline d1-8). Either language may be null: show the label there. Present only when there is one.
    * Added in pipeline d1-6; absent in older builds and the fixture.
    */
-  short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' };
+  short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' | 'year_section' };
   /** Position among its siblings from 1: numeric for numbered sections, vocab order for works, parshiyos, months; else label order. */
   ord: number;
   aliases: string[];

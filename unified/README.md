@@ -10,7 +10,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | What was found (Yoel Kahn Tanya series, the 3 s offset, duplication, ID3 credits) | [docs/findings.md](docs/findings.md) |
 | The rules, thresholds, measured counts, fixes after the independent check and sample results | [docs/method.md](docs/method.md) |
 | How to decide a review row and which override file to edit | [docs/review-guide.md](docs/review-guide.md) |
-| Maamarim (pieces): which recordings study which maamar, one piece per maamar across both sites, what is left null | [docs/maamarim.md](docs/maamarim.md) |
+| Maamarim (pieces): which recordings study which maamar, one piece per maamar across both sites, what is left null; Sefer HaMaamarim year sections (d1-8); the owner's deferred to-dos | [docs/maamarim.md](docs/maamarim.md) |
 | The external maamar lists (chabad.org, chabadlibrary, the hebrewbooks מפתח) linked to the pieces: methods, counts, the transliteration rule, right and doubtful matches | [docs/external-sources.md](docs/external-sources.md) |
 | Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
 | chabadlibrary.org as a source of maamar lists (order, occasion, year, first page) and sefer structure: its API, coverage against our data, risks, a proposed capture | [docs/chabadlibrary.md](docs/chabadlibrary.md) |
@@ -43,8 +43,8 @@ From `data/summary.json`; see [docs/overview.md](docs/overview.md) and [docs/fin
 - **[V]** 2,080 otzer files (23.2%) are the same recording as an HM item (tier A) and 640 more probably are (tier B). HM's copy is about 3 s longer; no file is byte-identical.
 - **[V]** otzer's Yoel Kahn Tanya classes are HM's "Series #1" phone classes, one category per part of Tanya (717, 690, 664, 651).
 - **[V]** 208 unified speakers: 42 otzer presenters merged with HM authors, 1 ambiguous, 15 otzer-only, 150 HM-only.
-- **[V]** 4,028 subject concepts (3,955 before d1-7, which added new pieces and the numbered sections of Kuntres uMaayan and Etz HaChaim); 16,018 source labels, 12,708 mapped by rule and 656 by the one-time LLM mapping. (Before pipeline d1-6: 5,261 concepts and 15,033 labels mapped; 2,325 HM folder labels of niggun albums, stories, sicha excerpts and series that were pieces are now `title` folders with no piece: [docs/maamarim.md](docs/maamarim.md).)
-- **[V]** 1,071 maamarim (pieces) carried by 8,966 recordings, 375 of them on both sites; every piece has a rebbe and at least one recording. 424 link to their text online (chabad.org or chabadlibrary), placed from 2,679 entries of external maamar lists (pipeline d1-7; 1,044 pieces and 8,410 recordings before).
+- **[V]** 4,091 subject concepts (4,028 before d1-8 added the 63 Sefer HaMaamarim Rebbe and year sections; 3,955 before d1-7, which added new pieces and the numbered sections of Kuntres uMaayan and Etz HaChaim); 16,018 source labels, 12,708 mapped by rule and 656 by the one-time LLM mapping. (Before pipeline d1-6: 5,261 concepts and 15,033 labels mapped; 2,325 HM folder labels of niggun albums, stories, sicha excerpts and series that were pieces are now `title` folders with no piece: [docs/maamarim.md](docs/maamarim.md).)
+- **[V]** 1,071 maamarim (pieces) carried by 8,967 recordings, 375 of them on both sites; every piece has a rebbe and at least one recording. 426 link to their text online (chabad.org or chabadlibrary), placed from 2,679 entries of external maamar lists (pipeline d1-7; 1,044 pieces and 8,410 recordings before; d1-8 aligned the two Melukat lists by opening, 210 of 211). Sefer HaMaamarim is filed by Rebbe and year: 59 year sections hold its 206 pieces and 1,863 recordings (pipeline d1-8, [docs/maamarim.md](docs/maamarim.md)).
 - **[V]** 1,094 open review rows (194 of them `hemshech_source_diff`), 104 flags, and 9,258 recordings ranked for transcription.
 
 ## Conventions
