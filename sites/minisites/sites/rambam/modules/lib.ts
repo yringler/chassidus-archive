@@ -12,7 +12,7 @@
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
-import { crumbs as fwCrumbs, siblings } from '../../../framework/modules/util';
+import { crumbs as fwCrumbs, secId, siblings } from '../../../framework/modules/util';
 
 /** Per book, the halachos in the Rambam's order: Hebrew sid tail → [URL slug, English name]. */
 export const HAL: Record<string, [string, [string, string][]]> = {
@@ -217,6 +217,22 @@ export function rambam(ctx: SiteCtx): Rambam {
 }
 
 // --- links and labels --------------------------------------------------------------
+
+/** The id of a halachos' group on a list page of halachos groups (yomi's `site:daily` with `heads: "hilchos"`). */
+export const halAnchor = (h: Pick<Hal, 'sid'>) => secId('g-', h.sid.slice(h.sid.lastIndexOf('/') + 1));
+
+/** The halachos of a chapter sid (its subject's parent), or of a halachos sid itself: read from the subjects' tree. */
+export function halOfSid(ctx: SiteCtx, sid: string): Hal | undefined {
+  const R = rambam(ctx);
+  const byHal = ctx.cache('rambam:halBySid', () => new Map(R.hals.map((h) => [h.sid, h])));
+  const chap = R.chapBySid.get(sid);
+  if (chap) return chap.hal;
+  const direct = byHal.get(sid);
+  if (direct) return direct;
+  const s = ctx.subject(sid);
+  const parent = s?.parent != null ? ctx.model.subjects[s.parent] : undefined;
+  return parent ? byHal.get(parent.sid) : undefined;
+}
 
 export const bookHref = (ctx: SiteCtx, b: Book) => `${ctx.base}/${b.key}/`;
 export const halHref = (ctx: SiteCtx, h: Hal) => `${ctx.base}/${h.book.key}/${h.key}/`;

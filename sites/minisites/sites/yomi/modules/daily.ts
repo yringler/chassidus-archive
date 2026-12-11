@@ -20,21 +20,60 @@
  *             Mishneh Torah in the Rambam's order, rows in chapter order (rambam/modules/lib).
  *             Default: no headings.
  *   chips?:   ["l", "sp"]    as shelf (default ["l"])
+ *   today_card?: key | key[]  card keys of the site's day route (`site:day` `cards[].key`, e.g.
+ *             "tanya" or ["rambam3", "rambam1"]): the root page opens with a "Today" hero that
+ *             shows today's cards for this cycle (util.todayBoxHtml; client initToday imports
+ *             `#card-<key>` from today's day page). Without script: a link to `/today#card-<key>`.
  * The day level never links `/d/<MM-DD>/` as a count: those pages hold every cycle of the day.
  * A daily-Tanya row carries the part of the chapter(s) its portion is ("Middle of Likkutei Amarim,
  * Chapter 4"), from `RecordingDetail.tanya_portion.chapters` (never from its title).
+ *
+ * Every list page registers the anchors it holds (`d-MM-DD`, a halachos' `g-…`) with
+ * `_lib/anchors.ts` under the route's path, so a day page's card can link to the page and
+ * anchor where its portion sits in this list (`_lib/day.ts`, a card's `list` param).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { STRINGS } from '../../../framework/shared/i18n';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../../../framework/modules/outline';
-import { calOrder, chunkGroups, dayHtml, group, langChips, monthGrid, monthHtml, pagePath, pagerHtml, PAGE_SIZE, pageTitle, secAllButton, secId, sections, siblings, speakerChips, str, type Chunk, type Link, type Params, type Sec } from '../../../framework/modules/util';
+import { calOrder, chunkGroups, dayHtml, group, langChips, monthGrid, monthHtml, pagePath, pagerHtml, PAGE_SIZE, pageTitle, secAllButton, sections, siblings, speakerChips, str, todayBoxHtml, type Chunk, type Link, type Params, type Sec } from '../../../framework/modules/util';
 import { bi } from '../../../build/context';
 import { portionRowLabel } from '../../../framework/modules/tanya';
 
 const t2 = (en: string, he: string): string => bi(en, he);
-import { chapterOrder, halName, rambam } from '../../rambam/modules/lib';
+import { chapterOrder, halAnchor, halName, rambam } from '../../rambam/modules/lib';
+import type { Bilingual } from '@tlt/data/types';
+import type { RouteConfig } from '../../../build/config';
+import { listAnchors } from '../../_lib/anchors';
+
+/** The day route's card keys this cycle shows today (`today_card`). */
+function todayCards(p: Params): string[] {
+  const v = p['today_card'];
+  const keys = typeof v === 'string' ? [v] : Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  return keys;
+}
+
+/** A card's colour, from the site's day route (`cards[].color`), for the hero heading. */
+function cardColor(ctx: SiteCtx, key: string): string | undefined {
+  for (const r of ctx.site.routes as RouteConfig[]) {
+    const cards = (r.params as Params | undefined)?.['cards'];
+    if (!Array.isArray(cards)) continue;
+    const c = (cards as { key?: unknown; color?: unknown }[]).find((x) => x.key === key);
+    if (c && typeof c.color === 'string') return c.color;
+  }
+  return undefined;
+}
+
+/** The "Today" hero of a cycle's root page. */
+function todayHero(ctx: SiteCtx, route: RouteConfig, keys: string[]): string {
+  const name: Bilingual = route.nav ?? route.title ?? ctx.site.name;
+  const [en, he] = STRINGS.todayFor;
+  const fallback = bi(en.replace('{}', name.en), he.replace('{}', name.he));
+  const title = `<span class="ms-today-k">${ctx.t('today')}</span> <span class="ms-today-c">${ctx.b(name)}</span>`;
+  const color = keys[0] ? cardColor(ctx, keys[0]) : undefined;
+  return todayBoxHtml(ctx, { cards: keys, title, fallback, ...(color ? { color } : {}) });
+}
 
 interface Head { key: string | null; html: string; href: string | null; count: number }
 interface Data {
@@ -113,7 +152,7 @@ function body(ctx: SiteCtx, d: Data, heads: string | undefined): string {
         : cs.map((c) => {
           const cont = c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
           const id = c.group.key && !c.cont ? ` id="d-${c.group.key.slice(4)}"` : '';
-          const more = c.group.href ? ` <a class="yo-more" href="${esc(c.group.href)}">${t2('The whole day', 'כל לימוד היום')} →</a>` : '';
+          const more = c.group.href ? ` <a class="yo-more" href="${esc(c.group.href)}">${ctx.t('wholeDay')} <span class="ms-arr" aria-hidden="true">→</span></a>` : '';
           return `<h3 class="ms-subhead"${id}>${c.group.html}${cont} <span class="ms-n">${num(c.rows.length)}</span>${more}</h3>${ctx.list(c.rows, { toolbar: false, cls: 'ms-list-c', x: (r) => portionRowLabel(ctx, r) })}`;
         }).join('');
       out.push(group(label, inner, { id: ri >= 0 ? `g-d${RUNS[ri]?.[0]}` : 'g-none', count: rows.length, hours: ctx.stats(rows).h, level: 2, open: ordered }));
@@ -122,7 +161,7 @@ function body(ctx: SiteCtx, d: Data, heads: string | undefined): string {
   }
   if (heads === 'hilchos') {
     const secs: Sec[] = chunks.map((c, i) => ({
-      id: c.group.key && !c.cont ? secId('g-', c.group.key.slice(c.group.key.lastIndexOf('/') + 1)) : `g-h${i}`,
+      id: c.group.key && !c.cont ? halAnchor({ sid: c.group.key }) : `g-h${i}`,
       label: `${c.group.html}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`,
       count: c.rows.length,
       hours: ctx.stats(c.rows).h,
@@ -152,6 +191,15 @@ const daily: ModuleDef = {
         const all = groups.flatMap((g) => g.rows);
         const days = groups.filter((g) => g.group.key).length;
         const ordered = heads === 'day' && !!month && pages.length === 1 && all.length <= ORDERED_MAX && all.length <= days * 1.5;
+        // The anchors each page holds (as body() and idList() write them).
+        const reg = listAnchors(ctx, route.path);
+        pages.forEach((chunks, i) => {
+          for (const c of chunks) {
+            if (!c.group.key || (c.cont && !ordered)) continue;
+            const id = heads === 'day' ? `d-${c.group.key.slice(4)}` : heads === 'hilchos' ? halAnchor({ sid: c.group.key }) : null;
+            if (id && !reg.has(id)) reg.set(id, pagePath(at.path, i + 1));
+          }
+        });
         return pages.map((chunks, i) => ({
           path: pagePath(at.path, i + 1),
           vars: at.vars,
@@ -170,8 +218,16 @@ const daily: ModuleDef = {
     return out;
   },
   render(page, route, ctx) {
-    if (isOutline(page.data)) return renderOutline(ctx, page);
     const p = (route.params ?? {}) as Params;
+    if (isOutline(page.data)) {
+      // The cycle's root page opens with today's portion (`today_card`), right under its h1
+      // (the hero's h2 after the page's one h1, for heading navigation), before the outline.
+      const keys = todayCards(p);
+      const root = page.data.at.trail.length === 0 && page.data.paging.page === 1;
+      if (!root || !keys.length) return renderOutline(ctx, page);
+      const head = pageHead(ctx, ctx.b(page.data.at.title), ctx.statsHtml(page.data.rows, true));
+      return renderOutline(ctx, page, head + todayHero(ctx, route, keys));
+    }
     const d = page.data as Data;
     const heads = str(p, 'heads');
     const top = ctx.b(route.title ?? ctx.site.name);

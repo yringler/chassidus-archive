@@ -531,8 +531,10 @@ export function inlineHtml(ctx: SiteCtx, chunks: Chunk<InlineHead>[]): string {
  * holds exactly those rows), the inline rows under headings, the pager. No page head.
  */
 export function outlineHtml(ctx: SiteCtx, d: OutlinePage): string {
-  const items = d.entries.map((e) => `<li><a href="${esc(e.href)}"><span class="ms-idx-t">${e.label}</span> <span class="ms-n">${num(e.count)}</span></a></li>`).join('');
-  const list = d.paging.page === 1 ? `<section class="ms-outline"><h2>${d.heading}</h2><ul class="ms-index ms-outline-list">${items}</ul></section>` : '';
+  // Machine keys for the client: the list's level (`data-level`) and each entry's group key
+  // (`data-k`: month MM, day MM-DD, a subject sid …), so it can mark today's entry.
+  const items = d.entries.map((e) => `<li${e.key !== null ? ` data-k="${esc(e.key)}"` : ''}><a href="${esc(e.href)}"><span class="ms-idx-t">${e.label}</span> <span class="ms-n">${num(e.count)}</span></a></li>`).join('');
+  const list = d.paging.page === 1 ? `<section class="ms-outline"><h2>${d.heading}</h2><ul class="ms-index ms-outline-list" data-level="${esc(d.level)}">${items}</ul></section>` : '';
   const pageRows = d.chunks.flatMap((c) => c.rows);
   const inline = pageRows.length
     ? `<section class="ms-outline" data-ms-queue>${d.entries.length ? `<h2>${ctx.t('outlineAlso')} <span class="ms-n">${num(d.inline.length)}</span></h2>` : ''}${pageRows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : ''}${inlineHtml(ctx, d.chunks)}</section>`

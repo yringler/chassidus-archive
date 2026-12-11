@@ -51,6 +51,14 @@ export const STRINGS = {
   openToday: ["Open today's page", 'לעמוד של היום'],
   loadingToday: ['Finding today…', 'מחפש את היום…'],
   nothingToday: ['Nothing for this day yet.', 'אין עדיין שיעורים ליום זה.'],
+  // The today box on a cycle's page (todayBoxHtml, client initToday with data-ms-today-card).
+  // `{}` in todayFor is the cycle's name (filled per language, not translated).
+  todayFor: ["Today's {}", '{} של היום'],
+  wholeDay: ['The whole day', 'כל לימוד היום'],
+  yesterday: ['Yesterday', 'אתמול'],
+  tomorrow: ['Tomorrow', 'מחר'],
+  inTheList: ['In the list', 'ברשימה'],
+  notScheduled: ['Nothing for this cycle today.', 'אין לימוד במחזור זה היום.'],
   missing: ['Not available', 'אין'],
   regularYear: ['Regular year', 'שנה פשוטה'],
   leapYear: ['Leap year', 'שנה מעוברת'],

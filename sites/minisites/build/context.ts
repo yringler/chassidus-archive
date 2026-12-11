@@ -287,6 +287,18 @@ export function pageHead(ctx: SiteCtx, title: string, sub?: string): string {
   return `<header class="ms-pagehead"><h1>${title}</h1>${sub ? `<p class="ms-sub">${sub}</p>` : ''}</header>`;
 }
 
+/**
+ * `extra` (a line under the heading of a page a module renders) right after the page head (pageHead: `<header class="ms-pagehead">`
+ * … `</header>`), or before everything when the page has none.
+ */
+export function afterPageHead(html: string, extra: string): string {
+  const open = html.indexOf('<header class="ms-pagehead">');
+  const close = open < 0 ? -1 : html.indexOf('</header>', open);
+  if (close < 0) return extra + html;
+  const at = close + '</header>'.length;
+  return html.slice(0, at) + extra + html.slice(at);
+}
+
 /** Prev / next links between sibling pages. */
 export function prevNext(ctx: SiteCtx, prev: { href: string; label: string } | null, next: { href: string; label: string } | null): string {
   if (!prev && !next) return '';

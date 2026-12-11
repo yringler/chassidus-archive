@@ -329,3 +329,23 @@
 :where(time.is-counted) { font-variant-numeric: tabular-nums; }
 :where(table[data-ms-table] [data-ms-sort]) { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
 :where(.ms-grid-h) { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-m) var(--wa-space-2xs); }
+
+/* Today on a cycle's page (util.todayBoxHtml with cards, client initToday): a hero over the
+   page's list, today's cards each with its own Play all, the day's date line, and
+   Yesterday · The whole day · Tomorrow. Outline entries holding today get a dot and a badge. */
+:where(.ms-today-hero) { margin-block: 0 var(--wa-space-l); padding: var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-block-start: 6px solid var(--cycle-color, var(--wa-color-brand-fill-loud)); border-radius: var(--wa-border-radius-l); background: var(--wa-color-surface-raised); }
+:where(.ms-today-hero > h2) { margin: 0; font-size: var(--wa-font-size-xl); }
+:where(.ms-today-hero .ms-today-k) { color: var(--cycle-color, var(--wa-color-brand-on-quiet)); }
+:where(.ms-today-date) { margin-block: var(--wa-space-2xs) var(--wa-space-s); color: var(--wa-color-text-quiet); }
+:where(.ms-today-date p) { margin: 0; }
+:where(.ms-today-day) { font-weight: 600; color: var(--wa-color-text-normal); }
+:where(.ms-today-card + .ms-today-card) { margin-block-start: var(--wa-space-m); }
+:where(.ms-today-hero .ms-card) { border: 0; padding: 0; box-shadow: none; background: none; }
+:where(.ms-today-links) { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs) var(--wa-space-m); margin-block-start: var(--wa-space-m); font-size: var(--wa-font-size-s); }
+:where(.ms-today-links a) { text-decoration: none; }
+:where(.ms-today-links .ms-whole) { font-weight: 600; }
+:where(.ms-card-at) { margin: 0 0 var(--wa-space-xs); font-size: var(--wa-font-size-s); }
+:where(.ms-outline-list a[aria-current]) { font-weight: 700; }
+:where(.ms-outline-list a[aria-current])::before { content: ""; display: inline-block; inline-size: 0.5em; block-size: 0.5em; margin-inline-end: 0.35em; border-radius: 50%; background: var(--wa-color-brand-fill-loud); vertical-align: middle; }
+:where(.ms-today-badge) { margin-inline-start: 0.4em; padding: 0 0.5em; border-radius: 999px; font-size: 0.75em; font-weight: 600; background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
+:where(:root[data-ui="he"] .ms-arr) { display: inline-block; transform: scaleX(-1); }
