@@ -118,7 +118,7 @@
     },
     {
       "path": "docs/text-parsing-audit.md",
-      "about": "site code that derives meaning from titles, labels, category names or date strings (against the data-first rule): what was moved into the data in pipeline d1-5, and each remaining place with the field that would replace it"
+      "about": "site code that derives meaning from titles, labels, category names or date strings (against the data-first rule): what was moved into the data in pipelines d1-5 and d1-6 (with the script each rule lives in), what remains with the field that would replace it, and what is allowed and why"
     },
     {
       "path": "docs/source-comparison.md",
