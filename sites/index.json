@@ -121,6 +121,10 @@
       "about": "site code that derives meaning from titles, labels, category names or date strings (against the data-first rule): what was moved into the data in pipeline d1-5, and each remaining place with the field that would replace it"
     },
     {
+      "path": "docs/source-comparison.md",
+      "about": "our archive and explore against the source sites (otzer, HM at chassidus-content.com) on 2026-12-11: a class, a sefer to a chapter, a speaker, a maamar, a day, search; where we are ahead, and the gaps (piece tags copied from HM folder names, duplicate maamar pages, leaked internal ids)"
+    },
+    {
       "path": "docs/stack.md",
       "about": "Workers and static-asset limits, the archive's file count and the Free-plan fallback, wrangler.jsonc per site, _headers and CSP, proposed hostnames, Web Awesome findings and decision, per-site token overrides, CI, the owner's open decisions"
     },

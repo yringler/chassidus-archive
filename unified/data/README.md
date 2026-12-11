@@ -17,8 +17,9 @@ data/clusters/              one row per duplicate cluster, key cluster_id
 data/flags/                 one row per flag, key key (hash)
 data/review/                one row per review question, key key (hash)
 data/transcript_priority/   one row per recording with a reason, key rid
+data/hemshech_maamarim/     one row per recording of a hemshech: the maamar it studies, key rid (pipeline d1-6)
 data/mappings/label_map/    LLM label mapping (label_queue.py import only), key key (hash)
-data/vocab/                 works.json parshiyos.json calendar.json rebbes.json genres.json topics.json persons.json (hand-editable)
+data/vocab/                 works.json parshiyos.json calendar.json rebbes.json genres.json topics.json persons.json hemshechim.json (hand-editable)
 data/overrides/             speakers.json attributions.json subjects.json matches.json clusters.json language.json
 data/otzer_term_tree.json   the recovered otzer term hierarchy
 data/summary.json           the counts the docs quote, recomputed by every build
@@ -121,6 +122,15 @@ One row per decision a person can make. To answer one, add `{"key": <override_ke
 `rid, rank, score, reasons, need, leverage, gain, reason_leverage, refs, refs_total`
 
 One row per recording a transcript would settle a taxonomy question for. Each question sits on one representative recording (an otzer class's first part, a pair's first rid, a series' first file); `refs` lists up to 150 of the other recordings it settles and `refs_total` counts them all. Per reason r: weight W_r (SPEC 7), trust T_r (how far a transcript settles it) and leverage lev_r (the recordings it settles, in `reason_leverage`). `score` = Σ W_r·T_r·(1 + log2 lev_r); `gain` = Σ W_r·T_r; `leverage` = the largest lev_r; `rank` by score, then `rid`. See [docs/transcript-priority.md](../docs/transcript-priority.md). `need`: `first_2min`, `first_2min_both` (both sides of a pair) or `full`. Reasons, weights and rules: `scripts/transcripts.py`.
+
+### hemshech_maamarim/ (key `rid`) (pipeline d1-6)
+`rid, hemshech, work, maamar, method, matched`
+
+Which maamar of Hemshech Samach-Vav or Ayin-Beis a recording studies. One row per recording whose `work` holds `work:hemshech_samach_vav` or `work:hemshech_ayin_beis` (1,508; none holds both). `hemshech` and `maamar` are keys of the hand-made list `vocab/hemshechim.json` (the maamarim in delivery order, a draft for owner review; moved there from the hemshechim mini-site's `data/order.json`); `maamar` is null when nothing places the row. Written by the `recordings` stage through `scripts/hemshech.py` (rule, self-tests: `python3 -I scripts/hemshech.py`); `../../gurari/scripts/hemshech_maamarim.py` applies the same rule to gurari's files (`../../gurari/data/hemshech_maamarim.json`).
+
+- **Why derived from text.** The hemshechim have no section sids, and `piece_sid` names a maamar for only some rows: HM files a teacher's whole course under the category of the maamar it starts with, so every class of the course carries that first maamar's piece. The maamar a class is on is often said only at the start of its title (`3-החודש הזה`, `המשך תרס"ו ד"ה זה היום`).
+- **Rule**, first match wins (`method`; `matched` is the pattern, piece sid or category title that placed it): `opening`: the title's opening words (`opening_of`: the leading class number `N-`/`N.`, `המשך תרס"ו`/`המשך תער"ב` and `ד"ה` dropped) match a maamar's `starts` pattern and the row's `year` facets are empty or include the maamar's year; `opening_other_year`: they match only maamarim whose year the row's years contradict (the first such); `piece`: `piece_sid` is in the maamar's `pieces`; `hm_category`: the title of one of the row's `hm_category_ids` is in its `hm`; `title`: the whole title matches its `titles` pattern (case-insensitive); `none`.
+- **[V] Counts** (`summary.json` `hemshech_*`): Samach-Vav 995 `opening`, 6 `opening_other_year`, 35 `piece`, 41 `title`; Ayin-Beis 410 `opening`, 21 `opening_other_year`; no `hm_category`, no `none`. Every row the hemshechim mini-site shows is placed exactly where its own matching placed it before d1-6 (1,269 rows compared, 0 differences). Examples: `opening_other_year` is Ayin-Beis's ואלה שמות, מצה זו, ויגש and יהודה אתה classes, which otzer dates 5672 (`העת"ר`) where the list has 5673, and 5 Samach-Vav `כי המצוה - N` classes dated 5667 (the list has 5666); `title` is R' Shlomo Kaplan's English classes (`2-HaChodesh`, `2-Vayolech Havayah Es Hayam`), whose titles have no Hebrew opening; `piece` is 35 classes whose titles spell the opening otherwise than the patterns (`המשך תרס"ו ד"ה יו"ט של ראש השנה – חלק ח'`) and whose piece sid is listed. What it can get wrong: a class that covers two maamarim goes to the one its title opens with, and a course filed under its first maamar whose class titles do not name the maamar stays on that first maamar.
 
 ### mappings/label_map/ (key `key`) *(pending)*
 `key, lk, kind, label, context, sid, confidence, mapper, mapped_on, status`

@@ -32,11 +32,13 @@ Columns:
 Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in the series), decision a
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
 
-Emits: recordings (key rid).
+Emits: recordings (key rid); hemshech_maamarim (key rid), from hemshech.py (pipeline d1-6): which maamar of
+a hemshech each recording of one studies, with the method.
 """
 import collections
 import re
 
+import hemshech
 import ids
 import norm
 import class_titles
@@ -264,6 +266,7 @@ def run(ctx):
 
     ctx.emit('recordings', rows, 'rid')
     ctx.emit('classes', classes(ctx, rows), 'uid')
+    hemshech.emit(ctx, rows)
     oz = [r for r in rows if r['src'] == 'otzer']
     hm = [r for r in rows if r['src'] == 'hm']
     pm = collections.Counter(m for _p, m in pieces.values())

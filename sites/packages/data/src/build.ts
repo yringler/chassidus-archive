@@ -29,6 +29,8 @@ import {
   type ClusterKind,
   type DetailChunk,
   type Facet,
+  type Hemshech,
+  type HemshechPlace,
   type HmCategory,
   type LangCode,
   type CalRoleRows,
@@ -445,6 +447,21 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return { src: 'otzer', url: p.link };
   };
 
+  // Hemshech maamarim (pipeline d1-6): placed by unified and gurari's pipelines, carried through.
+  const HEM = new Map<string, HemshechPlace>();
+  for (const h of inp.hemshechMaamarim.rows) HEM.set(String(h.rid), { hemshech: h.hemshech, maamar: h.maamar, method: h.method });
+  const HEM_G = new Map<string, HemshechPlace>(
+    inp.gurariHemshech.files.map((h) => [h.drive_id, { hemshech: h.hemshech, maamar: h.maamar, method: h.method }]),
+  );
+  const hemshechOf = (x: Row): HemshechPlace | undefined =>
+    x.teacher ? (x.teacher.t.name === 'gurari' ? HEM_G.get(x.teacher.file.drive_id) : undefined) : HEM.get(x.id);
+  const HEM_WORKS = new Set(inp.hemshechim.hemshechim.map((h) => h.work));
+  const hemshechField = (x: Row): { hemshech?: HemshechPlace } => {
+    const h = hemshechOf(x);
+    if (!h && (x.r.work ?? []).some((w) => HEM_WORKS.has(w))) warnings.push(`${x.id}: in a hemshech's work but not in hemshech_maamarim`);
+    return h ? { hemshech: h } : {};
+  };
+
   const details: RecordingDetail[] = rows.map((x) => {
     const r = x.r;
     const sids: Sid[] = [];
@@ -494,6 +511,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       }),
       dead, play, alts, link: linkOf(x), download: play !== null && policy.sources[play.src].download,
       teacher, transcript: false,
+      ...hemshechField(x),
     };
   });
   const canon = details.filter((d) => d.canonical);
@@ -663,6 +681,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       lang: s.lang === null ? null : (LANG[s.lang] ?? null), segments: s.path, series_no: s.series_no, series_note: s.series_note,
     });
   }
+  // A gurari hemshech folder's course folder (pipeline d1-6, `../gurari/data/hemshech_maamarim.json`).
+  const COURSE = new Map(inp.gurariHemshech.folders.map((f) => [f.folder_path, { path: f.course_path, name: f.course_name }]));
+  const courseOf = (t: string, folder: string): { course?: { path: string; name: string } } => {
+    const c = t === 'gurari' ? COURSE.get(folder) : undefined;
+    return c ? { course: c } : {};
+  };
   for (const t of [inp.baras, inp.gurari]) {
     for (const fo of [...t.folders.rows].sort((a, b) => a.key - b.key)) {
       const id = `${t.name[0]}-${b36(fo.key)}`;
@@ -676,6 +700,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           collection: fo.collection, folder_path: fo.folder_path, language: LANG[fo.language] ?? null, book: nz(fo.book),
           series: nz(fo.series), part_min: fo.part_min, part_max: fo.part_max,
           missing_parts: (fo.missing_parts.match(/\d+/g) ?? []).map(Number),
+          ...courseOf(t.name, fo.folder_path),
         },
       });
     }
@@ -836,6 +861,14 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   files.set(DATA_FILES.units, m.units);
   files.set(DATA_FILES.hmCategories, m.hmCategories);
   files.set(DATA_FILES.otzerTerms, m.otzerTerms);
+  // hemshechim.json (pipeline d1-6): the hand-made maamar list, without its matching rules.
+  const hemshechim: Hemshech[] = inp.hemshechim.hemshechim.map((h) => ({
+    key: h.key, work: h.work, name: h.name, years: h.years,
+    maamarim: h.maamarim.map((x) => ({
+      key: x.key, he: x.he, en: x.en, year: x.year ?? null, when: x.when ?? null, basis: x.basis ?? null, uncertain: x.uncertain ?? null,
+    })),
+  }));
+  files.set(DATA_FILES.hemshechim, hemshechim);
 
   // search/entities.json
   const labels = (xs: (string | null)[]): string[] => [...new Set(xs.filter((x): x is string => !!x).map(normalize).filter((x) => x.length > 0))];

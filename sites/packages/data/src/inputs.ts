@@ -219,6 +219,33 @@ export interface TeacherAudio {
   source_drive_last_modified?: string | null;
 }
 
+/** unified `hemshech_maamarim/` (pipeline d1-6). */
+export interface UHemshechMaamar {
+  rid: number;
+  hemshech: string;
+  work: string;
+  maamar: string | null;
+  method: 'opening' | 'opening_other_year' | 'piece' | 'hm_category' | 'title' | 'none';
+  matched: string | null;
+}
+
+/** `../gurari/data/hemshech_maamarim.json` (pipeline d1-6). */
+export interface TeacherHemshech {
+  files: (Omit<UHemshechMaamar, 'rid'> & { drive_id: string })[];
+  folders: { folder_path: string; course_path: string; course_name: string }[];
+}
+
+/** `../unified/data/vocab/hemshechim.json`: the hand-made maamar list (its matching rules are not read here). */
+export interface HemshechVocab {
+  hemshechim: {
+    key: string;
+    work: string;
+    name: { he: string; en: string };
+    years: { he: string; en: string };
+    maamarim: { key: string; he: string; en: string; year?: number; when?: { he: string; en: string }; basis?: string; uncertain?: string }[];
+  }[];
+}
+
 export interface Crosswalk {
   drive_id: string;
   unified_rid: number | null;
@@ -265,6 +292,9 @@ export interface Inputs {
   hmCategories: Dataset<HmCategoryRow>;
   mediaHead: Dataset<MediaHead>;
   crosswalk: Dataset<Crosswalk>;
+  hemshechMaamarim: Dataset<UHemshechMaamar>;
+  gurariHemshech: TeacherHemshech;
+  hemshechim: HemshechVocab;
   gurari: Teacher;
   baras: Teacher;
   vocab: Vocab;
@@ -317,6 +347,9 @@ export function loadInputs(sitesRoot: string): Inputs {
     hmCategories: ds('../chassidus/data/catalog/categories'),
     mediaHead: ds('../chassidus/data/hosting/media_head'),
     crosswalk: ds('../gurari/data/crosswalk/hm'),
+    hemshechMaamarim: ds('../unified/data/hemshech_maamarim'),
+    gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
+    hemshechim: vocabFile<HemshechVocab>('hemshechim'),
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', BARAS_ID, bSync.artist),
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },

@@ -107,6 +107,10 @@
       "about": "Drive <-> chassidus.com (HM author 73) <-> unified crosswalk: method, windows (+3 s 2024-06 HM batch), chance rates, coverage, unified gains"
     },
     {
+      "path": "data/hemshech_maamarim.json",
+      "about": "which maamar of Hemshech Samach-Vav each file studies (rule imported from unified/scripts/hemshech.py, with method), and each hemshech folder's course folder (ancestor at depth 3); built by scripts/hemshech_maamarim.py (pipeline d1-6)"
+    },
+    {
       "path": "data/crosswalk/hm/manifest.json",
       "about": "one row per Drive file with a tier A/B HM match (263 rows)",
       "key": "key = hash_key(drive_id)"

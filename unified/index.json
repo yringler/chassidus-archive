@@ -177,12 +177,19 @@
    "key": "rid"
   },
   {
+   "path": "data/hemshech_maamarim/",
+   "about": "one row per recording of a hemshech (Samach-Vav, Ayin-Beis): the maamar it studies and the method (pipeline d1-6; rule scripts/hemshech.py)",
+   "manifest": "data/hemshech_maamarim/manifest.json",
+   "rows": 1508,
+   "key": "rid"
+  },
+  {
    "path": "data/summary.json",
    "about": "every headline count: tiers, methods, review kinds, transcript reasons"
   },
   {
    "path": "data/vocab/",
-   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons"
+   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them"
   },
   {
    "path": "data/mappings/",

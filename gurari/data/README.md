@@ -299,6 +299,13 @@ Written by `scripts/audio_header_survey.py`, which uses HTTP Range requests for 
 | `error` | Present only if the file could not be fetched or parsed |
 
 
+## hemshech_maamarim.json — which maamar of a hemshech each file studies (pipeline d1-6)
+
+Written by `scripts/hemshech_maamarim.py` (stdlib only; `--check` rebuilds in memory and compares) from `catalog/files/`, `catalog/folders.csv` and `../../unified/data/vocab/hemshechim.json`. Do not edit by hand. Small JSON, one row per line.
+
+- `files`: one row per catalog file whose `u_work` holds `work:hemshech_samach_vav` or `work:hemshech_ayin_beis` (84, all Samach-Vav): `drive_id`, `hemshech`, `work`, `maamar` (a key of the unified list; null when nothing places the file), `method`, `matched`. The rule is unified's, imported from `../../unified/scripts/hemshech.py` (`Placer.place`) and documented with unified's `hemshech_maamarim/` in [../../unified/data/README.md](../../unified/data/README.md): opening words of `title` against the list's patterns, with `u_year`; then the first `u_piece`; then a pattern on the whole title. A teacher file has no HM categories. **[V]** 44 `opening`, 30 `title`, 9 `piece`, 1 `none` (`תרס"ו - על הסדר - Shiur Sikkum on the first 4 Maamorim`, a summary class across maamarim). The 75 files the hemshechim mini-site shows (the 9 yeshiva-Yiddish MP3 copies are excluded by `overrides.json`) land exactly where the site's own matching put them before d1-6.
+- `folders`: one row per folder holding such a file (13): `folder_path`, `course_path` and `course_name`: the folder's ancestor at depth 3 in `folders.csv` (itself when it is shallower), i.e. collection / book / run of classes. The run `אנגלית - אנ"ש - עיון/המשך תרס"ו/תרס"ו - על הסדר` keeps one folder per maamar (`1. ד"ה יום טוב של ראש השנה תרס"ו` … `7. אלה תולדות נח תרס"ו`), so its 7 folders are one course; the 2024 re-teach (`… (ה'תשפ"ד)`) is another. A lookup in the folder tree, not a parse of the folder names. It replaces the hemshechim mini-site's "first three parts of the folder path" (`label_parts.slice(0, 3)`); same groups, **[V]** 5 courses.
+
 ## crosswalk/ — the same recordings on chassidus.com (HM) and in unified/
 
 Written by `scripts/hm_crosswalk.py` (stdlib only; `--check` rebuilds in memory and compares) from `catalog/files/`, `audio/files/`, `audio/header_survey/`, `chassidus/data/catalog/` + `hosting/media_head/`, and `unified/data/recordings|series|transcript_priority/`. Method, windows and chance rates: [../docs/hm-crosswalk.md](../docs/hm-crosswalk.md). Two sharded tables in the format above (200 rows per shard; check with `python3 drive-sync/scripts/shards.py verify gurari/data/crosswalk/hm gurari/data/crosswalk/series`) and one small JSON.

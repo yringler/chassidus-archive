@@ -105,6 +105,7 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   check(C.arr(C.SearchEntityC), entities, DATA_FILES.entities);
   check(C.LuachC, luach, DATA_FILES.luach);
   check(C.CalendarCountsC, calCounts, DATA_FILES.calendarCounts);
+  if (manifest.files.some((f) => f.path === DATA_FILES.hemshechim)) check(C.arr(C.HemshechC), read(DATA_FILES.hemshechim), DATA_FILES.hemshechim);
   const details: RecordingDetail[] = [];
   for (const p of expected.filter((x) => x.startsWith('recordings/detail/'))) {
     const c = read<DetailChunk>(p);

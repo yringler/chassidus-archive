@@ -47,6 +47,8 @@ export const DATA_FILES = {
   entities: 'search/entities.json',
   luach: 'calendar/luach.json',
   calendarCounts: 'calendar/counts.json',
+  /** The maamarim of each hemshech, in order (`Hemshech`). Added in pipeline d1-6; absent in older builds and the fixture. */
+  hemshechim: 'hemshechim.json',
 } as const;
 
 /**
@@ -481,6 +483,56 @@ export interface RecordingDetail {
   /** Teacher catalog columns; null for unified rows. */
   teacher: TeacherFields | null;
   transcript: boolean;
+  /**
+   * The maamar of a hemshech this recording studies (`hemshechim.json`): unified
+   * `hemshech_maamarim/`, gurari `data/hemshech_maamarim.json`. Present only on rows of a
+   * hemshech's work. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  hemshech?: HemshechPlace;
+}
+
+/**
+ * How a recording was placed in a hemshech (`../../unified/scripts/hemshech.py`): its title's opening
+ * words against a maamar's patterns (`opening`; `opening_other_year` when only a maamar of another year
+ * matched), its piece sid, an HM category title, a pattern on the whole title, or nothing (`none`).
+ */
+export type HemshechMethod = 'opening' | 'opening_other_year' | 'piece' | 'hm_category' | 'title' | 'none';
+
+export interface HemshechPlace {
+  /** `Hemshech.key`. */
+  hemshech: string;
+  /** `HemshechMaamar.key`; null when nothing placed the row (`method` `none`). */
+  maamar: string | null;
+  method: HemshechMethod;
+}
+
+// ---------------------------------------------------------------------------
+// hemshechim.json (pipeline d1-6)
+// ---------------------------------------------------------------------------
+
+/** One maamar of a hemshech, from the hand-made `../../unified/data/vocab/hemshechim.json` (its matching rules left out). */
+export interface HemshechMaamar {
+  key: string;
+  he: string;
+  en: string;
+  /** Hebrew year the maamar was said. */
+  year: number | null;
+  /** Occasion or parsha. */
+  when: Bilingual | null;
+  /** Why it stands here in the order. */
+  basis: string | null;
+  /** Set when its place in the order is still to be checked. */
+  uncertain: string | null;
+}
+
+export interface Hemshech {
+  key: string;
+  /** Work sid. */
+  work: Sid;
+  name: Bilingual;
+  years: Bilingual;
+  /** In delivery order (a draft for owner review). */
+  maamarim: HemshechMaamar[];
 }
 
 // ---------------------------------------------------------------------------
@@ -590,6 +642,12 @@ export interface TeacherFolder {
   part_min: number | null;
   part_max: number | null;
   missing_parts: number[];
+  /**
+   * The folder's course: its ancestor at depth 3 of the Drive tree (collection / book / run), so the
+   * maamar folders of one run of classes share it (`../gurari/data/hemshech_maamarim.json` `folders`;
+   * hemshech folders only). Added in pipeline d1-6; absent in older builds, the fixture and other folders.
+   */
+  course?: { path: string; name: string };
 }
 
 export interface SeriesSegment {
