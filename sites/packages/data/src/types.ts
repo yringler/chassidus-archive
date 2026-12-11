@@ -153,8 +153,11 @@ export type Tier = 'A' | 'B' | 'C' | 'X';
 /** How a recording's speaker was set: unified `speaker_method`, or `sync` for a teacher-archive file. */
 export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync';
 
-/** Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`. */
-export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher';
+/**
+ * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
+ * `hemshech`, `hm_title` and `folder_ambiguous` added in pipeline d1-6 (unified/docs/maamarim.md).
+ */
+export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous';
 
 /**
  * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with

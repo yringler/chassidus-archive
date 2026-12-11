@@ -172,6 +172,7 @@ interface Model {
 function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): Model {
   const R = new Map(inp.recordings.rows.map((r) => [r.rid, r]));
   const SUB = new Map(inp.subjects.rows.map((s) => [s.sid, s]));
+  const PIECE_ALIAS = new Map(inp.pieces.rows.flatMap((p) => p.alias_sids.map((a): [string, string] => [a, p.sid])));
   const HI = new Map(inp.hmItems.rows.map((i) => [i.id, i]));
   const HC = new Map(inp.hmCategories.rows.map((c) => [c.id, c]));
   /** Unified's fields on HM category titles (subject_sources: `label_script`, `label_no`), by category id. */
@@ -198,7 +199,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         if (out.length !== split(v).length) warnings.push(`${t.name} ${f.key}: dropped unknown sids in ${v}`);
         return out;
       };
-      const piece = split(f.u_piece);
+      // a teacher file names a maamar by unified's piece rule; an alias sid goes to its canonical piece (pipeline d1-6)
+      const piece = [...new Set(split(f.u_piece).map((p) => PIECE_ALIAS.get(p) ?? p))];
       for (const p of piece) if (!SUB.has(p) && !extraPieces.has(p)) extraPieces.set(p, f.book);
       const cal = keep(f.u_cal);
       const fk = folderKey.get(f.folder_path);
