@@ -96,7 +96,7 @@
     },
     {
       "path": "scripts/build_catalog.py",
-      "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv; also reads data/unified_map.json and data/crosswalk/hm/ (chapters)"
+      "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv; also reads data/unified_map.json and data/crosswalk/hm/ (chapters); derived columns (class_date/class_time, series_no, book_year …, each with a *_method) via ../drive-sync/scripts/derived_fields.py, see data/README.md#derived-columns"
     },
     {
       "path": "data/unified_map.json",

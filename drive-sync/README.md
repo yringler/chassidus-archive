@@ -23,6 +23,7 @@ python3 drive-sync/scripts/sync.py --project gurari --max-hours 2   # repeat unt
 | Regenerate the review queue in `<project>/TODO.md` (flags, plus the audio triage: rows only for actionable results, counts for the rest) | `scripts/build_todo.py --project P` |
 | `--project` resolution, `sync.json` loading, the album-tag template | `scripts/project.py` |
 | Link a project's catalog to unified/'s subject vocabulary (`u_*` columns, from `<project>/data/unified_map.json`); used by both `build_catalog.py` | `scripts/unified_link.py` |
+| Derived catalog columns the sites read instead of parsing names: `class_date`/`class_time`/`class_date_method` (files), `series_name`, `series_no`, `book_dibur`, `book_year`, `series_has_book` … (series), each with its `*_method`; used by both `build_catalog.py` | `scripts/derived_fields.py` |
 | Python packages | `scripts/requirements.txt` (`boto3`; also needs `ffmpeg`/`ffprobe` on PATH) |
 
 ## What stays in each project
@@ -62,4 +63,5 @@ Offline regression tests (needs `ffmpeg`/`ffprobe` and `boto3`, about 20 s). `te
 | `tests/test_audio.py` | `normalize_audio.py` on synthetic audio: WAV header repairs, not-audio verdicts, killed decoders, Ctrl-C isolation |
 | `tests/test_todo.py` | `build_todo.py` never drops hand-written text in `TODO.md`; the audio triage lists only actionable results (severe-clipping threshold, informational warnings, `audio_warning` acks, summary counts) |
 | `tests/test_tables.py` | `tables.py`/`shards.py`: round trip, caps, collisions, empty tables, R2 JSON and CSV formats; the committed gurari/baras tables verify, no tracked file over 256 KB, `raw/` tracks only README.md and SHA256SUMS |
+| `tests/test_derived_fields.py` | `derived_fields.py`: the Hebrew-calendar conversion (fixed days; 5700–5800 consecutive), Hebrew dates, series numbers, a book's trailing year, and that the committed gurari/baras catalogs carry the derived columns as the rule gives them |
 | `tests/fixtures/drive_pages/` | Saved public Drive listing pages (baras root and two empty folders) for the crawl parser |

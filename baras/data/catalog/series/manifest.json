@@ -5,13 +5,14 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":18,
- "bytes":15385,
+ "bytes":19075,
  "fields":[
-  "key","folder_path","folder_drive_id","folder_drive_url","collection","language","language_label","audience","track","venue","subject","book","series","perek","u_rebbe","u_work","u_section","u_parsha","u_cal","u_year",
-  "u_genre","u_piece","file_count","audio_count","total_bytes","numbered_count","part_min","part_max","missing_parts","duplicate_parts","first_modified","last_modified","flags","acked_flags","overridden_fields","override_note"
+  "key","folder_path","folder_drive_id","folder_drive_url","collection","language","language_label","audience","track","venue","subject","book","series","perek","series_name","series_no","series_no_method","book_dibur","book_year","book_year_he",
+  "book_year_method","series_has_book","series_is_book","u_rebbe","u_work","u_section","u_parsha","u_cal","u_year","u_genre","u_piece","file_count","audio_count","total_bytes","numbered_count","part_min","part_max","missing_parts","duplicate_parts","first_modified",
+  "last_modified","flags","acked_flags","overridden_fields","override_note"
  ],
  "built_by":"scripts/build_catalog.py",
  "shards":[
-  {"file":"ids-9685833826-1082403335155.jsonl","rows":18,"key_min":9685833826,"key_max":1082403335155,"bytes":15385,"sha256":"2fa9417ae34a817aab9cdbf85ed31735bc7ffbe0a4739f839ce681d3a8f11452"}
+  {"file":"ids-9685833826-1082403335155.jsonl","rows":18,"key_min":9685833826,"key_max":1082403335155,"bytes":19075,"sha256":"64b8dba29a005b95b97dcc1f5666e7043d2390efdd88b64802a60df6ba38d620"}
  ]
 }

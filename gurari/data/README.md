@@ -76,6 +76,9 @@ audio = tables.load('gurari', 'audio_files', default=[])
 | `recorded_date` | ISO date from `SoundRecord-YYYY-MM-DD-…` filenames. Empty otherwise |
 | `hebrew_date` | Hebrew date or year the file name gives for the class (`23 Shevat 5782`, `9 Nissan 5782`, `5779` from `(5779)`), as written. Never converted. As in `../baras/` |
 | `taught_year` | Integer Hebrew year the class was given: the year of `hebrew_date`, else a bracketed re-teach year on the file or a folder (`(תשפ"ו)`, `(ה'תשפ"ד)`, `(תש"פ)`; a bracket holding only a year, 5700 or later). The maamar's own year in `book` is never a teaching year (rule B3 keeps it in `book` and `u_year`) |
+| `class_date` | ISO date the class was given: `recorded_date`, else the Gregorian day of a full `hebrew_date` (day, month and year). Empty otherwise. Derived; see [Derived columns](#derived-columns) |
+| `class_time` | `HH:MM` on the recorder's clock, from the same file-name time stamp as `recorded_date`. Empty otherwise |
+| `class_date_method` | How `class_date` was set: `file_name` (a recorder's time stamp in the file name), `hebrew_date` (converted from `hebrew_date`), or empty |
 | `title` | Human title: `<series without leading "N. "> - שיעור N (part_ref)`, or the series plus the cleaned filename when there is no number |
 | `u_rebbe`, `u_work`, `u_section`, `u_parsha`, `u_cal`, `u_year`, `u_genre`, `u_piece` | Links to `../unified/`: that project's subject ids (sids) for the facets of the same name (`rebbe`, `work`, `section`, `parsha`, `cal`, `year`, `genre`, `piece_sid` in `unified/data/recordings/`), several joined with `;`. Empty when nothing applies. Every sid but a piece id exists in `unified/data/subjects/` (the build asserts it); piece ids follow unified's `piece_sid` rule. From `unified_map.json` plus per-row rules; see [../docs/catalog.md](../docs/catalog.md#links-to-unified). Our Hebrew labels are not changed |
 | `r2_audio_key` | `gurari/audio/` + `drive_path` with the extension replaced by `.mp3`. Where the normalized audio goes. Empty for non-audio files. Unique |
@@ -108,6 +111,10 @@ audio = tables.load('gurari', 'audio_files', default=[])
 | `folder_drive_url` | Link to the folder in Google Drive |
 | `collection`, `language`, `language_label`, `audience`, `track`, `venue`, `subject`, `book`, `series` | As in `files` |
 | `perek` | The chapter(s) the folder name gives (`אגרת הקודש סימן כו`, `... פרקים ד-ה`); empty otherwise |
+| `series_name` | `series` without a leading sort number `N. ` (`5. ביום השמיני תרס"ו` → `ביום השמיני תרס"ו`) |
+| `series_no` | That sort number (`5`), for the folder's place in its collection; empty when the name has none. `series_no_method` is `folder_name` when it is set |
+| `book_dibur`, `book_year`, `book_year_he` | `book` split at a trailing Hebrew year: the opening words (`באתי לגני`), the year as an integer (`5711`) and as written (`תשי"א`). With no trailing year, `book_dibur` is `book` and the other two are empty. `book_year_method` is `book_name` when the year is set |
+| `series_has_book`, `series_is_book` | Whether `series_name` already contains `book`, and whether it is `book` itself (quotes and spaces unified, a leading `ד"ה` dropped); empty when there is no `book`. The sites use them to decide whether to print the book beside the folder's name |
 | `u_rebbe` … `u_piece` | As in `files`, from the folder's labels only (no per-file chapter, date or file-name entry) |
 | `file_count` | Files directly in the folder |
 | `audio_count` | Of those, files with an `r2_audio_key` |
@@ -131,6 +138,22 @@ audio = tables.load('gurari', 'audio_files', default=[])
 | `subfolder_count`, `file_count` | Direct subfolders and direct files |
 | `file_count_recursive` | Files anywhere under the folder |
 | `bytes_recursive` | Sum of their sizes |
+
+<a id="derived-columns"></a>
+## Derived columns (pipeline d1-6)
+
+Facts the sites need that the Drive gives only as text in a file or folder name. The sites never parse names (`../../AGENTS.md`, "Data first"), so the catalog build does it once, in `../../drive-sync/scripts/derived_fields.py` (shared with the other teacher catalog, tested by `../../drive-sync/tests/test_derived_fields.py`, which also checks that the committed tables match the rule). Each is computed after `overrides.json` is applied, so a corrected source column is what is parsed, and each records how it was set in a `*_method` column (empty = not set), so a reader can tell a value read off a name from a missing one.
+
+| Column(s) | Source column | Rule | Why the Drive cannot give it directly |
+|---|---|---|---|
+| `class_date`, `class_time`, `class_date_method` (files) | `recorded_date` and the file name's time stamp; `hebrew_date` | a recorder's time stamp wins (`file_name`); else a `hebrew_date` that is exactly `<day> <month> <year>` is converted to the Gregorian day by the arithmetic Hebrew calendar (`hebrew_date`). A bare year (`5779`) or a day without a year (`14 Kislev`) gives no date. Plain `Adar` in a leap year is ambiguous and gives none | Drive has no recording date; the file name is the only record |
+| `series_name`, `series_no`, `series_no_method` (series) | `series` | a leading `<digits>. ` is the sort number; the rest is the name | the folder's place in its collection exists only as that prefix |
+| `book_dibur`, `book_year`, `book_year_he`, `book_year_method` (series) | `book` | a trailing `ת…"X` year (gershayim) is the maamar's year, counted by gematria (final letters at their value); the words before it, a leading `ד"ה` dropped, are the opening words | a maamar's heading and year are one folder name |
+| `series_has_book`, `series_is_book` (series) | `series_name`, `book` | substring and equality after unifying quotes and spaces and dropping `ד"ה` | — |
+
+**[V]** (2026-12-11 capture, unchanged from 2026-12-10): `class_date` on 105 of 679 files: 97 `file_name` (`SoundRecord-YYYY-MM-DD-HH-MM-SS`), 8 `hebrew_date` (`23 Shevat 5782` → 2022-01-25 … `11 Nissan 5782` → 2022-04-12; the one bare year, `5779`, gives none). `series_no` on 12 of 93 folders (the `המשך תרס"ו` folders, `1.` … `7.`). `book_year` on 64 folders (`באתי לגני תשי"א` → 5711; `המשך תרס"ו` → 5666, a hemshech's year; `הדרן על הרמב"ם תשמ"ו` → 5746); the other 29 have a book with no year (`דרך מצותיך`, `לקוטי אמרים`) or none. `series_has_book` true on 66 (53 of them `series_is_book`), false on 25, empty on 2. The conversion agrees with ICU's Hebrew calendar on every day of 5600–5900.
+
+The site build carries these through as `teacher.class_date` / `class_time` / `class_date_method` and `Series.teacher.series_name` … `series_is_book` (`../../sites/docs/data-layer.md`, "Teacher catalog fields").
 
 <!-- The audio/... sections are added by the audio pipeline. -->
 
