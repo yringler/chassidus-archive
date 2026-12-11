@@ -16,6 +16,16 @@ files land in (an HM item counts for every series category on its categories' pa
 category). share = files landing there / the series' tier-A files. Tier A when share >= 0.8 and at least
 5 files; else B.
 
+Each series row also carries its structure, so no site splits `label`:
+- `lang`: the source's language label: the HM category's own `lang` (its library: `en` / `yi`), the
+  otzer classes' `lang` (לשון הקודש / אידיש / English).
+- `path` (HM): the category path, root first, one {id, label, seg} per category, `seg` the
+  subject_sources seg_type of that category (structural, rebbe, work, section, piece, speaker,
+  series, ...). null for otzer.
+- `series_no`, `series_note` (HM): from the nearest `series` segment on the path (`Series # 9 - סיכום`
+  → 9, 'סיכום'), the one text parse here (SERIES_NO below; data/README.md "series"); null when the
+  path has none.
+
 Emits: series (key ser_id), series_links (key key).
 ctx.state:
   'series.of_hm_item'    {item id: ser_id}  nearest series of its first category that has one
@@ -24,6 +34,7 @@ ctx.state:
   'series.links'         rows of series_links
 """
 import collections
+import re
 
 import ids
 import xref
@@ -36,6 +47,16 @@ def best_work(sids):
     if not works:
         return None
     return sorted(works, key=lambda s: (-s.count('/'), s))[0]
+
+
+# The number and any words after it in an HM category the classifier typed `series` (subjects.py
+# SERIES_RE): 'Series #3', 'Series # 1 נלמד במיוחד להשיעורים בטלפון', 'Series # 9 - סיכום'.
+SERIES_NO = re.compile(r'^\s*series\s*#?\s*(\d+)\s*[-–]?\s*(.*?)\s*$', re.I)
+
+
+def series_no(label):
+    m = SERIES_NO.match(label or '')
+    return (int(m.group(1)), m.group(2) or None) if m else (None, None)
 
 
 def run(ctx):
@@ -78,12 +99,16 @@ def run(ctx):
         r = src[c]
         units = {cid for i in its for cid in items[i]['category_ids'] or []
                  if cid in cats and c in cats[cid]['path_ids']}
+        path = [{'id': x, 'label': cats[x]['title'] or '', 'seg': src[x]['seg_type'] if x in src else None}
+                for x in cats[c]['path_ids'] if x in cats]
+        no, note = next((series_no(p['label']) for p in reversed(path) if p['seg'] == 'series'), (None, None))
         rows.append({'ser_id': ids.ser_id_hm(c), 'src': 'hm', 'speaker_id': spk[0][0] if spk else None,
                      'work': best_work(r['path_sids']),
                      'section_scope': sorted(s for s in r['path_sids'] if s.startswith('sec:')) or None,
                      'label': xref.hm_path(ctx, c)[-300:], 'hm_category_id': c, 'otzer_shiur_ids_count': None,
                      'units': len(units), 'recordings': len(its),
-                     'hours': round(sum(items[i]['duration_s'] for i in its) / 3600, 2)})
+                     'hours': round(sum(items[i]['duration_s'] for i in its) / 3600, 2),
+                     'lang': cats[c]['lang'] or None, 'path': path, 'series_no': no, 'series_note': note})
 
     # otzer groups
     groups = collections.defaultdict(list)
@@ -109,7 +134,8 @@ def run(ctx):
         rows.append({'ser_id': sid, 'src': 'otzer', 'speaker_id': spk, 'work': w,
                      'section_scope': None, 'label': f'{w} | {lang} | {len(sids)} classes', 'hm_category_id': None,
                      'otzer_shiur_ids_count': len(sids), 'units': len(sids), 'recordings': len(files),
-                     'hours': round(sum(xref.oz_dur(f) or 0 for f in files) / 3600, 2)})
+                     'hours': round(sum(xref.oz_dur(f) or 0 for f in files) / 3600, 2),
+                     'lang': lang or None, 'path': None, 'series_no': None, 'series_note': None})
         del secs
     rows.sort(key=lambda r: r['ser_id'])
     ctx.emit('series', rows, 'ser_id')

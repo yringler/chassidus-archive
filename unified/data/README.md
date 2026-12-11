@@ -53,7 +53,9 @@ Common confidence columns: `method`, `score` (number or `null`), `tier` (`A` aut
 `speaker_id, name_he, name_en, otzer_term_ids, hm_author_ids, method, tier, evidence, otzer_classes, otzer_hm_courtesy_classes, hm_items, is_person`
 
 ### subjects/ (key `key`) *(pending)*
-`key, sid, facet, label_he, label_en, parent_sid, aliases, otzer_sources, hm_sources, otzer_recordings, hm_recordings`
+`key, sid, facet, label_he, label_en, parent_sid, n, aliases, otzer_sources, hm_sources, otzer_recordings, hm_recordings`
+
+- `n`: a numbered section's number (chapter, siman, shaar), else null. The classifier builds a numbered section's sid from the number it parsed out of the source label (`section_of`: `פרק כ"ז` → `sec:tanya/likkutei_amarim:27`), so `n` is that sid's tail; volumes (`…:v4`) and named sections are null. **[V]** 1,221 sections. Sites read `n` to show a chapter grid, never the label or the sid. Where the label disagrees (`sec:kuntres_haavoda:4` is labelled `פרק א - פרק ז`), `n` follows the sid.
 
 ### subject_sources/ (key `key`) *(pending)*
 `key, src, src_kind, src_id, label, parent_src_id, seg_type, sids, path_sids, method, tier, label_key`
@@ -71,9 +73,14 @@ One row per otzer audio attachment (8,971) and per HM item with an `audio_url` (
 - `flags`: flag codes from `flags/`, plus `from_title:<facet>` when a facet was filled from the title.
 
 ### series/ (key `ser_id`) and series_links/ (key `key`)
-`ser_id, src, speaker_id, work, section_scope, label, hm_category_id, otzer_shiur_ids_count, units, recordings, hours`
+`ser_id, src, speaker_id, work, section_scope, label, hm_category_id, otzer_shiur_ids_count, units, recordings, hours, lang, path, series_no, series_note`
 
 HM series (434): a `Series #n` category, or a speaker-typed category with a work on its path and no numbered series below it. otzer series (194): classes grouped by (speaker, most specific work sid, `lang`).
+
+`label` is for display only: an HM category path joined with ` / `, or `work | lang | N classes` for otzer. A consumer that needs a part of it reads the structured columns, never splits `label`:
+- `lang`: the source's language label, as recordings `lang`: the HM category's own `lang` (its library, `en` / `yi`), or the otzer classes' `lang` (לשון הקודש / אידיש / אנגלית).
+- `path` (HM; null for otzer): the category path, root first, as `{id, label, seg}`; `seg` is that category's `subject_sources.seg_type` (`structural`, `rebbe`, `work`, `section`, `piece`, `speaker`, `series`, …), so "the teacher's node" or "the series node" is a lookup by type, not by name.
+- `series_no`, `series_note` (HM): the number, and any words after it, of the nearest `series`-typed category on the path: `Series # 9 - סיכום` → 9, `סיכום`. This is a parse of the category title (`series.py` `SERIES_NO`), because HM numbers its series only in the title; the classifier types a category `series` by the same pattern (subjects.py `SERIES_RE`). null when the path has none. **[V]** 339 HM series numbered, 13 with a note (`נלמד במיוחד להשיעורים בטלפון`, `סיכום`, `הדרן על הרמב"ם - תשל"ה`, …).
 
 `key, otzer_ser_id, hm_ser_id, files_matched, share, method, tier`
 

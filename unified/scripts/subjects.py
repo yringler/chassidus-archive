@@ -1384,6 +1384,15 @@ def run(ctx):
             return 'work:' + owner if owner != 'none' else None
         return None
 
+    def section_number(sid):
+        # A numbered section's sid ends in its number (`sec:tanya/likkutei_amarim:27`), as the
+        # classifier built it from the parsed chapter (`section_of`); volumes end in `v<n>`, named
+        # sections in a slug. Sites read `n`, never the sid or the label.
+        if not sid.startswith('sec:'):
+            return None
+        tail = sid.rsplit(':', 1)[1]
+        return int(tail) if tail.isdigit() else None
+
     def cap(xs):
         xs = sorted(xs)
         return xs[:MAX_LIST]
@@ -1409,7 +1418,8 @@ def run(ctx):
                 aliases.append(a)
         aliases = aliases[:12]
         subj.append({'key': HK.key(sid), 'sid': sid, 'facet': SUBJECT_FACET[sid.split(':')[0]],
-                     'label_he': he, 'label_en': en, 'parent_sid': parent_of(sid), 'aliases': aliases,
+                     'label_he': he, 'label_en': en, 'parent_sid': parent_of(sid), 'n': section_number(sid),
+                     'aliases': aliases,
                      'otzer_sources': cap(oz_src.get(sid, ())), 'hm_sources': cap(hm_src.get(sid, ())),
                      'otzer_recordings': oz_rec.get(sid, 0), 'hm_recordings': hm_rec.get(sid, 0)})
     subj.sort(key=lambda r: r['key'])
