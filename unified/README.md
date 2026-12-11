@@ -10,6 +10,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | What was found (Yoel Kahn Tanya series, the 3 s offset, duplication, ID3 credits) | [docs/findings.md](docs/findings.md) |
 | The rules, thresholds, measured counts, fixes after the independent check and sample results | [docs/method.md](docs/method.md) |
 | How to decide a review row and which override file to edit | [docs/review-guide.md](docs/review-guide.md) |
+| Maamarim (pieces): which recordings study which maamar, one piece per maamar across both sites, what is left null | [docs/maamarim.md](docs/maamarim.md) |
 | Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
 | chabadlibrary.org as a source of maamar lists (order, occasion, year, first page) and sefer structure: its API, coverage against our data, risks, a proposed capture | [docs/chabadlibrary.md](docs/chabadlibrary.md) |
 | hebrewbooks.org (scanned seforim): editions, volume and page anchors, the Kehot Samach-Vav מפתח checked against our hemshech list; its terms forbid scraping and deep links without written permission | [docs/hebrewbooks.md](docs/hebrewbooks.md) |
@@ -18,6 +19,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | **One row per recording** across both sites, with speaker, facets, series, cluster and match tier | `data/recordings/` |
 | Unified speakers (otzer terms and HM authors merged) | `data/speakers/` |
 | Subject concepts and how each source label maps to them | `data/subjects/`, `data/subject_sources/` |
+| One row per maamar (piece) across both sites: canonical sid, aliases, rebbe, work, year, hemshech list entry | `data/pieces/` |
 | Classes (multi-part units): title, how it was derived, parts in order | `data/classes/` |
 | Series, and which otzer series is which HM series | `data/series/`, `data/series_links/` |
 | Cross-site file matches and class alignments | `data/matches/`, `data/class_matches/` |
@@ -39,8 +41,9 @@ From `data/summary.json`; see [docs/overview.md](docs/overview.md) and [docs/fin
 - **[V]** 2,080 otzer files (23.2%) are the same recording as an HM item (tier A) and 640 more probably are (tier B). HM's copy is about 3 s longer; no file is byte-identical.
 - **[V]** otzer's Yoel Kahn Tanya classes are HM's "Series #1" phone classes, one category per part of Tanya (717, 690, 664, 651).
 - **[V]** 208 unified speakers: 42 otzer presenters merged with HM authors, 1 ambiguous, 15 otzer-only, 150 HM-only.
-- **[V]** 5,261 subject concepts; 16,018 source labels, 15,033 mapped by rule and 656 by the one-time LLM mapping.
-- **[V]** 900 open review rows, 104 flags, and 9,806 recordings ranked for transcription.
+- **[V]** 3,955 subject concepts; 16,018 source labels, 12,708 mapped by rule and 656 by the one-time LLM mapping. (Before pipeline d1-6: 5,261 concepts and 15,033 labels mapped; 2,325 HM folder labels of niggun albums, stories, sicha excerpts and series that were pieces are now `title` folders with no piece: [docs/maamarim.md](docs/maamarim.md).)
+- **[V]** 1,044 maamarim (pieces) carried by 8,410 recordings, 374 of them on both sites; every piece has a rebbe and at least one recording.
+- **[V]** 900 open review rows, 104 flags, and 9,759 recordings ranked for transcription.
 
 ## Conventions
 - **[V]** marks a fact verified on the data, **[E]** an estimate or judgement, **[G]** a guess that still needs checking.

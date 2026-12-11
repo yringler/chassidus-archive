@@ -403,6 +403,41 @@ def check_pieces():
     return [f'{len(bad)} dibur_year recordings carry a piece sid no HM recording has, e.g. {bad[:5]}'] if bad else []
 
 
+def check_piece_layer():
+    """pieces/ (pipeline d1-6): one row per piece a recording carries, the same set as the subjects' pieces, counts
+    that match the recordings, aliases that are no piece's own sid, known methods."""
+    rec, pcs, subj, src = load('recordings'), load('pieces'), load('subjects'), load('subject_sources')
+    if rec is None or pcs is None or subj is None:
+        return None
+    errs = []
+    sids = {p['sid'] for p in pcs}
+    if sids != {s['sid'] for s in subj if s['facet'] == 'piece'}:
+        errs.append('pieces/ and the piece rows of subjects/ differ')
+    n = collections.Counter((r['piece_sid'], r['src']) for r in rec if r['piece_sid'])
+    for p in pcs:
+        if (p['hm_recordings'], p['otzer_recordings']) != (n[(p['sid'], 'hm')], n[(p['sid'], 'otzer')]):
+            errs.append(f'pieces {p["sid"]}: counts differ from recordings')
+        if not p['hm_recordings'] + p['otzer_recordings']:
+            errs.append(f'pieces {p["sid"]}: no recording carries it')
+    aliases = [a for p in pcs for a in p['alias_sids']]
+    if len(aliases) != len(set(aliases)) or set(aliases) & sids:
+        errs.append('pieces: an alias sid is listed twice or is a piece of its own')
+    methods = {'dibur_year', 'dibur_only', 'none', 'hemshech', 'hm_label', 'hm_title', 'title', 'folder_ambiguous'}
+    for r in rec:
+        if r['piece_method'] is not None and r['piece_method'] not in methods:
+            errs.append(f'recordings {r["rid"]}: piece_method {r["piece_method"]}')
+        if r['piece_sid'] and r['piece_sid'] not in sids:
+            errs.append(f'recordings {r["rid"]}: piece_sid {r["piece_sid"]} not in pieces/')
+        if bool(r['piece_sid']) != bool(r['piece_raw_sid']) or (r['piece_sid'] is None) != \
+                (r['piece_method'] in (None, 'folder_ambiguous')):
+            errs.append(f'recordings {r["rid"]}: piece_sid, piece_raw_sid and piece_method disagree')
+    for r in src or []:
+        bad = [s for s in r['sids'] if s.startswith('piece:') and s not in sids]
+        if bad:
+            errs.append(f'subject_sources {r["key"]}: piece sids not in pieces/ {bad[:2]}')
+    return errs[:50]
+
+
 def check_recording_ids():
     """recordings: source ids exist; speaker, series and cluster ids exist in their datasets."""
     rec = load('recordings')
@@ -575,6 +610,7 @@ CHECKS = [
     ('review: every open row names its override file and key', check_review),
     ('transcript_priority: ranks, scores, YK 6718-6756 series_unplaced', check_transcripts),
     ('recordings: dibur_year pieces are HM pieces', check_pieces),
+    ('pieces: one per carried piece, counts, aliases, methods', check_piece_layer),
     ('clusters: disjoint, id = smallest member', check_clusters),
     ('counts within 2% of SPEC 4, or explained', check_counts),
 ]

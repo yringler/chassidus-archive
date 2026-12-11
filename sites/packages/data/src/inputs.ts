@@ -32,7 +32,9 @@ export interface URecording {
   persons: string[] | null;
   cal_role: Record<string, CalRole> | null;
   piece_sid: string | null;
-  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | null;
+  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'hemshech' | 'hm_title' | 'folder_ambiguous' | null;
+  /** The piece sid the recording's own evidence names, before cross-site identity. Added in pipeline d1-6. */
+  piece_raw_sid?: string | null;
   series_id: number | null;
   cluster_id: number | null;
   xmatch_tier: 'A' | 'B' | 'C' | 'X' | null;
@@ -267,6 +269,13 @@ export interface TeacherAudio {
   source_drive_last_modified?: string | null;
 }
 
+/** unified `pieces/`: one row per maamar, with the sids that name it elsewhere. Added in pipeline d1-6. */
+export interface UPiece {
+  key: number;
+  sid: string;
+  alias_sids: string[];
+}
+
 /** unified `hemshech_maamarim/` (pipeline d1-6). */
 export interface UHemshechMaamar {
   rid: number;
@@ -342,6 +351,8 @@ export interface Inputs {
   mediaHead: Dataset<MediaHead>;
   crosswalk: Dataset<Crosswalk>;
   hemshechMaamarim: Dataset<UHemshechMaamar>;
+  /** Added in pipeline d1-6. */
+  pieces: Dataset<UPiece>;
   gurariHemshech: TeacherHemshech;
   hemshechim: HemshechVocab;
   gurari: Teacher;
@@ -398,6 +409,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     mediaHead: ds('../chassidus/data/hosting/media_head'),
     crosswalk: ds('../gurari/data/crosswalk/hm'),
     hemshechMaamarim: ds('../unified/data/hemshech_maamarim'),
+    pieces: ds('../unified/data/pieces'),
     gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),

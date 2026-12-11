@@ -35,6 +35,7 @@ from collections import Counter, defaultdict
 
 import ids
 import norm as N
+import pieces
 import text_fields
 
 OVERRIDES = ('subjects',)
@@ -470,6 +471,7 @@ class Folder:
         self.c = cls
         self.named_reg = {}       # (work, skeleton) -> slug
         self.tag_reg = {}         # tag key -> slug
+        self.not_piece = Counter()  # reason -> leaf labels that name no piece (pieces.not_a_piece)
 
     # --- concept ids that need a registry
     def named_sid(self, work, label, base=None):
@@ -716,11 +718,15 @@ class Folder:
                 own = [self.named_sid(w, label)]
                 S.base = own[0]
             elif is_leaf or t == 'titled_with_year':
-                seg = 'piece'
                 y = val if t == 'titled_with_year' else S.year
                 owner = (v.rebbe_of_year(y) if y else None) or self.resolve_tolt(S) or S.rebbe or 'none'
+                # a niggun album, a story shelf, a sicha excerpt, a series label: a `title`, no piece (pieces.py)
+                why = pieces.not_a_piece(owner, owner in v.works or owner == 'to_lt', S.f['genre'], label)
+                seg = 'piece' if why is None else 'title'
+                if why:
+                    self.not_piece[why] += 1
                 # an English label is a title, not a dibur: no piece id (it could never meet its Hebrew sibling)
-                own = [self.piece_sid(owner, y, label)] if is_heb(label) else []
+                own = [self.piece_sid(owner, y, label)] if is_heb(label) and why is None else []
                 if y:
                     S.add(f'year:{y}')
                     S.year = y
@@ -1017,6 +1023,7 @@ def run(ctx):
         """Fold every source; forced: {(src_kind, id): sids}. -> sources dict, states."""
         F.named_reg.clear()
         F.tag_reg.clear()
+        F.not_piece.clear()
         src = {}
         oz_state = {}
         for tid in order:
@@ -1281,7 +1288,7 @@ def run(ctx):
         q = queue_of.get((kind, i))
         if (kind, i) in how:
             method = how[(kind, i)]
-        elif s['seg'] == 'unknown' or q or (s['seg'] == 'piece' and not s['own']):
+        elif s['seg'] in ('unknown', 'title') or q or (s['seg'] == 'piece' and not s['own']):
             method = 'none'
         elif other:
             method = 'exact_key'
@@ -1550,6 +1557,7 @@ def run(ctx):
     ctx.state['subjects.otzer_facets'] = otzer_facets
     ctx.state['subjects.piece_sid'] = piece_sid
     ctx.state['subjects.rebbe_of_year'] = V.rebbe_of_year
+    ctx.state['subjects.not_piece'] = dict(F.not_piece)
 
     # ---- facts and log
     oz_rows = [r for r in rows if r['src_kind'] == 'otzer_term']

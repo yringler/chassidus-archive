@@ -128,7 +128,8 @@ describe.skipIf(!haveData)('the real build', () => {
     expect([...chs].sort((x, y) => x - y)).toEqual(chs);
     const pieces = j<Piece[]>(DATA_FILES.pieces);
     expect(pieces.filter((p) => p.sid.startsWith('piece:none:')).every((p) => p.kind === 'category')).toBe(true);
-    expect(pieces.find((p) => p.sid === 'piece:derech_mitzvosecha:0:ר_יואל_כהן')?.kind).toBe('label');
+    // pipeline d1-6: a speaker's series label no longer mints a piece upstream (unified/docs/maamarim.md)
+    expect(pieces.find((p) => p.sid === 'piece:derech_mitzvosecha:0:ר_יואל_כהן')).toBeUndefined();
     const luach = j<Luach>(DATA_FILES.luach);
     const k30 = luach.days.find((d) => d.d === '2026-12-10');
     expect(k30?.events?.map((e) => e.desc)).toEqual(expect.arrayContaining(['Rosh Chodesh Tevet', 'Chanukah: 7 Candles']));

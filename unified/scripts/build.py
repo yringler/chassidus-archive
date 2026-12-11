@@ -31,7 +31,7 @@ DATA = os.path.join(UNIFIED, 'data')
 SUMS = os.path.join(UNIFIED, 'raw', 'SHA256SUMS')
 
 # The fixed stage list, in run order. Stage `x` lives in scripts/x.py and exposes run(ctx).
-STAGES = ('speakers', 'subjects', 'clusters', 'matches', 'class_matches', 'series',
+STAGES = ('speakers', 'subjects', 'clusters', 'matches', 'class_matches', 'series', 'pieces',
           'recordings', 'flags', 'review', 'transcripts', 'summary')
 
 # Override files, in the SPEC section 5 order. data/overrides/<name>.json, split as <name>-NN.json.

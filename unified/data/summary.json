@@ -6,14 +6,15 @@
   "flags":104,
   "hemshech_maamarim":1508,
   "matches":8971,
+  "pieces":1044,
   "recordings":35149,
   "review":900,
   "series":628,
   "series_links":126,
   "speakers":208,
   "subject_sources":16018,
-  "subjects":5261,
-  "transcript_priority":9806
+  "subjects":3955,
+  "transcript_priority":9759
  },
  "tiers":{
   "class_matches":{
@@ -45,9 +46,9 @@
    "B":8
   },
   "subject_sources":{
-   "A":15033,
+   "A":12708,
    "B":656,
-   "none":329
+   "none":2654
   }
  },
  "speakers":{
@@ -87,14 +88,17 @@
  },
  "recordings_piece_method":{
   "hm":{
-   "hm_label":5689,
-   "none":20370,
-   "title":119
+   "hemshech":809,
+   "hm_label":2559,
+   "hm_title":124,
+   "none":22558,
+   "title":128
   },
   "otzer":{
-   "dibur_only":1756,
-   "dibur_year":2078,
-   "none":5137
+   "dibur_only":1287,
+   "dibur_year":2070,
+   "hemshech":664,
+   "none":4950
   }
  },
  "recordings_spoken_lang":{},
@@ -192,20 +196,20 @@
    "hours":60.0
   },
   "no_section":{
-   "rows":2834,
-   "hours":874.4
+   "rows":2875,
+   "hours":913.6
   },
   "no_work":{
    "rows":3708,
    "hours":1620.0
   },
   "piece_dibur_only":{
-   "rows":465,
-   "hours":345.8
+   "rows":394,
+   "hours":281.2
   },
   "piece_unmatched":{
-   "rows":263,
-   "hours":192.5
+   "rows":231,
+   "hours":168.0
   },
   "possible_mislabel":{
    "rows":19,
@@ -225,7 +229,7 @@
   }
  },
  "transcripts_need":{
-  "first_2min":9296,
+  "first_2min":9249,
   "first_2min_both":491,
   "full":19
  },
@@ -236,14 +240,14 @@
  "transcripts_top10":[
   {"rank":1,"rid":1006568,"score":37.746,"reasons":["dup_ambiguous","no_work"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":21,"no_work":21},"title":"מצות ידיעת השם – חלק א'"},
   {"rank":2,"rid":1006629,"score":28.54,"reasons":["hm_credit_no_match","no_work"],"need":"first_2min","reason_leverage":{"hm_credit_no_match":20,"no_work":27},"title":"משיח ותחיית המתים – חלק א'"},
-  {"rank":3,"rid":1005739,"score":24.416,"reasons":["dup_ambiguous","piece_dibur_only"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":8,"piece_dibur_only":15},"title":"המשך תרס\"ו ד\"ה ויולך ה' מסלול אחרת – חלק א'"},
-  {"rank":4,"rid":1012885,"score":24.126,"reasons":["dup_ambiguous","piece_dibur_only"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":8,"piece_dibur_only":12},"title":"המשך תרס\"ו ד\"ה יום טוב של ר\"ה – חלק א"},
-  {"rank":5,"rid":1005793,"score":23.502,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":13},"title":"המשך תרס\"ו ד\"ה אלה תולדות נח – חלק ב'"},
-  {"rank":6,"rid":1009626,"score":22.297,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":11},"title":"המשך תרס\"ו ד\"ה זאת חוקת – חלק ב'"},
-  {"rank":7,"rid":1005754,"score":22.155,"reasons":["dup_ambiguous","piece_unmatched"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":6,"piece_unmatched":13},"title":"המשך תרס\"ו ד\"ה ושבתה הארץ – חלק א'"},
-  {"rank":8,"rid":1000656,"score":20.85,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":9},"title":"דרך מצותיך שורש מצות התפילה – חלק ט\"ו"},
-  {"rank":9,"rid":1012945,"score":20.85,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":9},"title":"ד\"ה באתי לגני תשל\"א – חלק ב'"},
-  {"rank":10,"rid":1005810,"score":20.363,"reasons":["dup_ambiguous","piece_dibur_only"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":5,"piece_dibur_only":9},"title":"המשך תרס\"ו ד\"ה ויאמר ה' לך לך – חלק א'"}
+  {"rank":3,"rid":1005793,"score":23.502,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":13},"title":"המשך תרס\"ו ד\"ה אלה תולדות נח – חלק ב'"},
+  {"rank":4,"rid":1009626,"score":22.297,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":11},"title":"המשך תרס\"ו ד\"ה זאת חוקת – חלק ב'"},
+  {"rank":5,"rid":1000656,"score":20.85,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":9},"title":"דרך מצותיך שורש מצות התפילה – חלק ט\"ו"},
+  {"rank":6,"rid":1012945,"score":20.85,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":9},"title":"ד\"ה באתי לגני תשל\"א – חלק ב'"},
+  {"rank":7,"rid":1005739,"score":20.0,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":8},"title":"המשך תרס\"ו ד\"ה ויולך ה' מסלול אחרת – חלק א'"},
+  {"rank":8,"rid":1006596,"score":20.0,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":8},"title":"ישראל ואורייתא – חלק ז'"},
+  {"rank":9,"rid":1012885,"score":20.0,"reasons":["dup_ambiguous"],"need":"first_2min_both","reason_leverage":{"dup_ambiguous":8},"title":"המשך תרס\"ו ד\"ה יום טוב של ר\"ה – חלק א"},
+  {"rank":10,"rid":1007485,"score":19.272,"reasons":["hm_credit_no_match","piece_dibur_only"],"need":"first_2min","reason_leverage":{"hm_credit_no_match":13,"piece_dibur_only":13},"title":"לקוטי תורה פרשת ברכה ד\"ה מזמור שיר (השני) – חלק א'"}
  ],
  "facts":{
   "class_matches_accepted":356,
@@ -295,9 +299,37 @@
   "matches_pre_no_duration":0,
   "matches_pre_unmapped":958,
   "piece_method_dibur_only":465,
-  "piece_method_dibur_year":649,
-  "piece_method_none":263,
-  "recordings_from_title":11256,
+  "piece_method_dibur_year":665,
+  "piece_method_none":247,
+  "pieces":1044,
+  "pieces_alias_otzer_hm":122,
+  "pieces_alias_prefix":49,
+  "pieces_alias_same_words":43,
+  "pieces_alias_vocab":68,
+  "pieces_both_sites":374,
+  "pieces_folder_sids_dropped":4,
+  "pieces_hm_folders_multi":74,
+  "pieces_method_hm_hemshech":809,
+  "pieces_method_hm_hm_label":2559,
+  "pieces_method_hm_hm_title":124,
+  "pieces_method_hm_title":128,
+  "pieces_method_otzer_dibur_only":1287,
+  "pieces_method_otzer_dibur_year":2070,
+  "pieces_method_otzer_hemshech":664,
+  "pieces_method_otzer_none":769,
+  "pieces_minted_by_subjects":1254,
+  "pieces_no_owner":0,
+  "pieces_not_minted_division":8,
+  "pieces_not_minted_genre":120,
+  "pieces_not_minted_no_maamar_genre":14,
+  "pieces_not_minted_no_owner":2263,
+  "pieces_not_minted_series_label":22,
+  "pieces_recordings":8410,
+  "pieces_sicha":16,
+  "pieces_with_rebbe":1044,
+  "pieces_with_work":707,
+  "pieces_with_year":688,
+  "recordings_from_title":11257,
   "recordings_hm":26178,
   "recordings_hm_hours":12849.5,
   "recordings_mitzvos":333,
@@ -330,8 +362,8 @@
   "speakers_merged_exact":28,
   "speakers_merged_strong":14,
   "speakers_otzer_only":16,
-  "subjects.concepts":5261,
-  "subjects.hm_categories_piece":4872,
+  "subjects.concepts":4165,
+  "subjects.hm_categories_piece":2445,
   "subjects.hm_categories_unknown":9,
   "subjects.hm_category_labels_unknown":8,
   "subjects.label_map_accepted":549,
@@ -351,12 +383,12 @@
   "transcripts_hm_credit_no_match":53,
   "transcripts_lang_suspect":35,
   "transcripts_near_dup_within":68,
-  "transcripts_no_section":2834,
+  "transcripts_no_section":2875,
   "transcripts_no_work":3708,
-  "transcripts_piece_dibur_only":465,
-  "transcripts_piece_unmatched":263,
+  "transcripts_piece_dibur_only":394,
+  "transcripts_piece_unmatched":231,
   "transcripts_possible_mislabel":19,
-  "transcripts_rows":9806,
+  "transcripts_rows":9759,
   "transcripts_series_unplaced":0,
   "transcripts_series_unplaced_series":23,
   "transcripts_speaker_conflict":57,

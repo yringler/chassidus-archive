@@ -11,8 +11,9 @@ Python 3 standard library only. Run every script with `python3 -I` (isolated mod
 | `text_fields.py` | The parses of titles and labels behind the `*_method` columns, in one place (`data/README.md` documents each): `title_part`, `mitzvos`, `is_talk` (recordings), `label_script`, `label_no` (subject_sources), `strip_work` (subjects short labels). Tests: `python3 -I scripts/test_text_fields.py` | — |
 | `shards.py` | Byte copy of `../otzer/scripts/shards.py`: `write_shards`, `read_shards`, `write_small_json`, `python3 -I scripts/shards.py verify <dir>…` | — |
 | `speakers.py` … `summary.py` | The stages, one module each (below) | via `ctx` |
-| `hemshech.py` | *(pipeline d1-6)* Which maamar of a hemshech a recording studies, from the hand-made `data/vocab/hemshechim.json` (rule and methods in its docstring and `../data/README.md` `hemshech_maamarim/`). Not a stage: `recordings` calls `emit`, and `../../gurari/scripts/hemshech_maamarim.py` imports `Placer`. Run alone: self-tests | `data/vocab/hemshechim.json` → `data/hemshech_maamarim/` |
+| `hemshech.py` | *(pipeline d1-6)* Which maamar of a hemshech a recording studies, from the hand-made `data/vocab/hemshechim.json` (rule and methods in its docstring and `../data/README.md` `hemshech_maamarim/`). Not a stage: `pieces` places with it and `recordings` calls `emit`, and `../../gurari/scripts/hemshech_maamarim.py` imports `Placer`. Run alone: self-tests | `data/vocab/hemshechim.json` → `data/hemshech_maamarim/` |
 | `hm_category_facts.py` | Not a stage: the recordings stage's `tanya_cycle` and `hm_event` rules, read from HM category titles (`data/README.md` "recordings"). Run alone: self-tests | — |
+| `pieces.py` | *(pipeline d1-6)* Stage `pieces`: which HM folder labels name a maamar (`not_a_piece`, called by `subjects`), the piece of each recording (`piece_method`), and one canonical piece per maamar across both sites with its aliases (rules in its docstring, findings in `../docs/maamarim.md`). Run alone: self-tests | via `ctx` → `pieces/`; re-emits `subjects/`, `subject_sources/` |
 | `label_queue.py` | *(Subjects agent)* `export` writes `work/labels/batch-NNN.json`; `import` validates the answers and writes `data/mappings/label_map/`. Not a build stage | `work/labels/` → `data/mappings/label_map/` |
 | `verify.py` | The SPEC §8 invariants; `--twice` also builds twice and compares bytes. Exit 1 on failure | `data/`, inputs |
 | `sample.py <dataset> <tier> <n> <seed> [--where col=value] [--cols a,b]` | A reproducible sample for hand-checking (SPEC §8 sample table) | `data/<dataset>/` → stdout |
@@ -21,7 +22,7 @@ Python 3 standard library only. Run every script with `python3 -I` (isolated mod
 
 ## The stages
 
-`build.py` runs these in this order; stage `x` is the module `scripts/x.py`. The list is fixed in `build.py` and nobody edits it.
+`build.py` runs these in this order; stage `x` is the module `scripts/x.py`. The list is fixed in `build.py`; pipeline d1-6 added `pieces`.
 
 | # | Stage | Owner | Emits | Applies overrides |
 |---|---|---|---|---|
@@ -31,11 +32,12 @@ Python 3 standard library only. Run every script with `python3 -I` (isolated mod
 | 4 | `matches` | Core | `matches/` (before alignment) | — |
 | 5 | `class_matches` | Core | `class_matches/`; re-emits `matches/` (seq tiers, overrides) and `clusters/` (adds `cross_site`) | `matches` |
 | 6 | `series` | Core | `series/`, `series_links/` | — |
-| 7 | `recordings` | Core | `recordings/`, `hemshech_maamarim/` (via `hemshech.py`) | `language` |
-| 8 | `flags` | Core | `flags/` | — |
-| 9 | `review` | Core | `review/` (includes `stale_override` rows) | — |
-| 10 | `transcripts` | Core | `transcript_priority/` | — |
-| 11 | `summary` | Core | `summary.json` | — |
+| 7 | `pieces` | Core (pipeline d1-6) | `pieces/`; re-emits `subjects/` (piece rows) and `subject_sources/` (canonical piece sids) | — |
+| 8 | `recordings` | Core | `recordings/` (`piece_sid`, `piece_method`, `piece_raw_sid` from `pieces`), `hemshech_maamarim/` (via `hemshech.py`) | `language` |
+| 9 | `flags` | Core | `flags/` | — |
+| 10 | `review` | Core | `review/` (includes `stale_override` rows) | — |
+| 11 | `transcripts` | Core | `transcript_priority/` | — |
+| 12 | `summary` | Core | `summary.json` | — |
 
 The "Emits" and "Applies overrides" columns are the plan; the truth is each module's code and its `OVERRIDES` tuple (`build.py --list` prints the claims). A stage's owner may move an override claim between their own stages; two stages may not claim the same file.
 

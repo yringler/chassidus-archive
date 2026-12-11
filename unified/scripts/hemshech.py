@@ -107,12 +107,20 @@ class Placer:
         return None, 'none', None
 
 
-def emit(ctx, rows):
-    """Place every unified recording of a hemshech and emit `hemshech_maamarim`."""
+def emit(ctx, rows, placed=None):
+    """Place every unified recording of a hemshech and emit `hemshech_maamarim`. `placed` {rid: (hemshech key,
+    work, maamar, method, matched)} are placements the `pieces` stage already made (with the piece sid each
+    recording carried before d1-6, so the placements do not move); rows it lacks are placed here."""
     placer = Placer(ctx.read_json(VOCAB))
     cats = ctx.inputs.by_key('hm_categories')
+    placed = placed or {}
     out = []
     for r in rows:
+        if r['rid'] in placed:
+            hk, work, key, method, matched = placed[r['rid']]
+            out.append({'rid': r['rid'], 'hemshech': hk, 'work': work, 'maamar': key, 'method': method,
+                        'matched': matched})
+            continue
         hs = placer.of_work(r['work'] or [])
         if not hs:
             continue
