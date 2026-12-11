@@ -612,6 +612,45 @@ def check_subjects():
     return errs[:50]
 
 
+def check_tanya_portion():
+    """recordings tanya_portion (d1-10, tanya_yomi.py): set with its method on every daily-Tanya row with a
+    cycle and on no other row; its tyid is a tanya_yomi/ row that lists the rid and has the same chapters; every
+    chapter sid is a subject; the schedule's self-tests pass."""
+    import tanya_yomi as TY
+    rec, ty, subj = load('recordings'), load('tanya_yomi'), load('subjects')
+    if rec is None or ty is None or subj is None:
+        return None
+    errs = []
+    try:
+        TY._test()
+    except AssertionError as e:
+        errs.append(f'tanya_yomi self-tests: {e!r}')
+    T = {t['tyid']: t for t in ty}
+    sids = {s['sid'] for s in subj}
+    listed = {rid for t in ty for rid in t['rids']}
+    for t in ty:
+        for c in t['chapters']:
+            if c['sid'] is not None and c['sid'] not in sids:
+                errs.append(f'tanya_yomi {t["tyid"]}: {c["sid"]} is not a subject')
+            if c['part'] not in ('whole', 'start', 'middle', 'end'):
+                errs.append(f'tanya_yomi {t["tyid"]}: part {c["part"]!r}')
+    for r in rec:
+        tp = r['tanya_portion']
+        daily = 'work:tanya/daily' in (r['work'] or []) and r['tanya_cycle'] is not None
+        if (tp is None) != (r['tanya_portion_method'] is None) or (tp is not None and not daily):
+            errs.append(f'recording {r["rid"]}: tanya_portion on a row that is not daily Tanya, or no method')
+            continue
+        if tp is None:
+            if r['rid'] in listed:
+                errs.append(f'recording {r["rid"]}: listed in tanya_yomi but has no tanya_portion')
+            continue
+        t = T.get(tp['tyid'])
+        if t is None or r['rid'] not in t['rids'] or t['chapters'] != tp['chapters'] or \
+                t['cycle'] != r['tanya_cycle']['cycle']:
+            errs.append(f'recording {r["rid"]}: tanya_portion {tp["tyid"]} disagrees with tanya_yomi')
+    return errs
+
+
 CHECKS = [
     ('subjects: 38 groups exact, 509 terms typed, keys', check_subjects),
     ('shards.py verify on every dataset', check_shards),
@@ -632,6 +671,7 @@ CHECKS = [
     ('recordings: dibur_year pieces are HM pieces', check_pieces),
     ('pieces: one per carried piece, counts, aliases, methods', check_piece_layer),
     ('clusters: disjoint, id = smallest member', check_clusters),
+    ('recordings tanya_portion: daily-Tanya rows only, agrees with tanya_yomi/', check_tanya_portion),
     ('counts within 2% of SPEC 4, or explained', check_counts),
 ]
 

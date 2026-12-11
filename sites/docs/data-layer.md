@@ -100,6 +100,7 @@ No site code (browser or page build) derives structure from a title, a label or 
 | `LuachDay.dm`, `month` | `hd` with its last word dropped, or its middle words kept | `@hebcal/core`: the same date's day and month (`gematriya(day)` and the month name), checked against `hd` on 1,500 days |
 | `Subject.cal_kind` (d1-6) | `/^\d/` on a `cal:` subject's `label_en`, to tell a named day from a date (moadim month grid, explore Today and its month grid) | unified `subjects.cal_kind`, from the calendar vocabulary ([calendar facts](#calendar-facts)) |
 | `RecordingDetail.tanya_cycle` (d1-6) | `מעוברת` / `leap`, `פשוטה` / `regular` in the HM category titles, in the mini-site build (`derive.ts` `deriveCycle`) | unified `recordings.tanya_cycle` |
+| `RecordingDetail.tanya_portion`, `DailyReading.portion` (d1-10) | nothing: no site knew which chapter a daily-Tanya row is in (its `section` is empty); the luach mapped only where hebcal's portion starts to one sid | unified `recordings.tanya_portion` and `tanya_yomi/`: the Tanya Yomi schedule keyed by (cycle, `cal` day), never the title ([Tanya Yomi portions](#tanya-yomi)) |
 | `RecordingDetail.hm_event` (d1-6) | the `התוועדות חסידים` path, month names and the parent title split on ` - ` (`derive.ts` `catLabel`); the year and date labels cut out of that label (farbrengen `labelRest`) | unified `recordings.hm_event` `label` and `name` |
 | `LuachEvent.name`, `base`, `kinds` (d1-6) | a trailing year cut from an event's name; `desc` tested for Chanukah, Yom Kippur Katan, BeHaB, `Chanukah: N Candles`, `1 Candle`, yom tov prefixes; `cat` + `desc` tested for `modern` / `Banot` | `@hebcal/core`'s objects: `RoshHashanaEvent`'s `basename()`, `basename()`, `getFlags()` by flag name; the Chanukah day is the existing `day` (`chanukahDay`) |
 
@@ -207,7 +208,7 @@ The class **title** is the one thing derived from text here, and it is derived i
 
 ## Outputs: `dist/data/v1/`
 
-New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; d1-6: `RecordingDetail.hemshech`, `hemshechim.json`, `TeacherFolder.course`, the teacher catalog fields (`class_date`, `class_time`, `series_name`, `book_year` …), `Subject.short`, `RecordingDetail.title_part` / `mitzvos` / `audio_kind`, `HmCategory.script` / `no`, `UnitRef.pos`, `DailyReading.brief`, `Series.name` / `name_method`, `Piece.label_year`, `Subject.cal_kind`, `RecordingDetail.tanya_cycle` / `hm_event`, `LuachEvent.name` / `base` / `kinds`; d1-7: `Piece.ext_url` / `ext_src` / `work_method`, the external-list `piece_method` values and `hm_lehavin`; d1-8: `Subject.short.method` `year_section`, the Sefer HaMaamarim Rebbe and year sections `sec:sefer_hamaamarim:<rebbe>[:<year>]` with a short label of the year; d1-9: `Series.start_section` / `end_section` / `sections_covered` / `span_recordings` / `span_method` and `Series.series_ord` / `series_ord_method` (unified `series/`, `../unified/docs/series-order.md`; null on teacher folders); see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` (now `d1-9`) is part of `manifest.build`.
+New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; d1-6: `RecordingDetail.hemshech`, `hemshechim.json`, `TeacherFolder.course`, the teacher catalog fields (`class_date`, `class_time`, `series_name`, `book_year` …), `Subject.short`, `RecordingDetail.title_part` / `mitzvos` / `audio_kind`, `HmCategory.script` / `no`, `UnitRef.pos`, `DailyReading.brief`, `Series.name` / `name_method`, `Piece.label_year`, `Subject.cal_kind`, `RecordingDetail.tanya_cycle` / `hm_event`, `LuachEvent.name` / `base` / `kinds`; d1-7: `Piece.ext_url` / `ext_src` / `work_method`, the external-list `piece_method` values and `hm_lehavin`; d1-8: `Subject.short.method` `year_section`, the Sefer HaMaamarim Rebbe and year sections `sec:sefer_hamaamarim:<rebbe>[:<year>]` with a short label of the year; d1-9: `Series.start_section` / `end_section` / `sections_covered` / `span_recordings` / `span_method` and `Series.series_ord` / `series_ord_method` (unified `series/`, `../unified/docs/series-order.md`; null on teacher folders); d1-10: `RecordingDetail.tanya_portion`, `calendar/tanya-yomi.json`, `DailyReading.portion` ([Tanya Yomi portions](#tanya-yomi)); see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` (now `d1-10`) is part of `manifest.build`.
 
 Sizes marked **[V]** were measured by building the file's content in a prototype over the committed data (script in [Measurements](#measurements)); compressed means gzip −9. Cloudflare compresses assets on delivery.
 
@@ -270,6 +271,34 @@ Pipeline d1-3 adds:
 - **`events`** on every day: each event `HebrewCalendar.getHolidaysOnDate` gives for the date in either schedule, merged by name, with `desc` (hebcal's English), `he` (nikud stripped), `cat` (hebcal categories), `chag` (yom tov), `erev`, `day` (Chanukah day 1–8), `only` (`diaspora` / `israel` / null) and the matching `cal:` named-day sid if any. 30 Kislev 5787 (2026-12-10) has Chag HaBanot, Rosh Chodesh Tevet (`cal:rosh_chodesh`) and Chanukah: 7 Candles (`day` 6). A site that needs "today's named days" or "the next yom tov" reads this, not a hand list: `named` keeps only the days that are subjects.
 - **`halachos`** on `rambam1` and `rambam3`: each halachos of the portion with its Hebrew name from hebcal's Hebrew locale (`הלכות שחיטה`), Hebcal's English (`Ritual Slaughter`), the chapters, and `label_he` with gematria chapters (`הלכות נחלות פרק ו–ח`). Sites show `he`/`label_he` in both interface languages.
 - **`calendar/counts.json` `roles` and `by_role`.** `roles[sid]` lists the ordinals (copies included) with role `delivered` and with role `both`; every other row tagged with the sid has role `occasion`. A view splits any filtered list into "about the day" (`occasion` or `both`) and "said on the day" (`delivered` or `both`) from this one file, without detail chunks. `by_role[sid]` = `{about, said}` over counted rows (the totals rule), for headline numbers.
+
+<a id="tanya-yomi"></a>
+### Tanya Yomi portions (pipeline d1-10)
+
+A day's Tanya Yomi portion is usually part of one chapter (about 92% of days), sometimes a whole chapter, and on one day a cycle crosses a chapter boundary. The yearly schedule has two divisions, regular and leap. Unified works out which chapters each portion covers, from the published schedule (hebcal's, transcribed from Sefaria) keyed by (cycle, Hebrew date). It never reads titles for this; see `../../unified/docs/tanya-yomi.md` (counts, title cross-check 148/149). Three outputs carry it:
+
+- **`RecordingDetail.tanya_portion`** on HM daily-Tanya rows (`work:tanya/daily`, 1,487): `{tyid, chapters: [{sid, unit, part}]}`, unified `recordings.tanya_portion` as is; null on other rows.
+  - `part` is `whole`, `start`, `middle` or `end`. Anything but `whole` means the row is a **part** of that chapter, so the chapter's own classes are a **superset** of it.
+  - `sid` is null for the Approbation (no subject).
+  - The chapters are **not** in `section`, `f`, or any count. A portion is not a class on the chapter, so chapter totals and facet filters are unchanged.
+- **`calendar/tanya-yomi.json`** (`TanyaYomi`) is unified `tanya_yomi/` with rids as ordinals:
+  - `portions`: 744, each `{tyid, cycle, ord, cal, from, until, chapters, r}`. That is 355 regular and 385 leap days, plus a 29+30 portion for a 29-day Cheshvan and a 29-day Kislev in each cycle.
+  - `by_sid`: chapter sid → the `tyid`s that cover it.
+  - A chapter page lists its daily-portion classes from `by_sid[sid]` → `portions[].r`, labelled by `part`. About 150 KB.
+- **`DailyReading.portion`** on each luach day's `learning.tanya`: `{cycle, cycle_year, tyid, cal, chapters, r}`.
+  - `cycle` is the cycle that applies to the date. It is `leap` when the year the current cycle began in (the last 19 Kislev) is a leap year, so 1 Tishrei – 18 Kislev follow the year before. Do not use `isLeapYear(hy)`.
+  - `cal` is the day sid(s) the portion is filed under. On the 29th of a 29-day Cheshvan or Kislev it is the 29th and the 30th, because hebcal learns both that day.
+  - `r` lists the day's portion classes.
+  - Since d1-10, `sids` is every chapter of `chapters` that has a sid. Before, it held only the chapter the portion starts in, which still comes first.
+  - The build fails if hebcal's own reading for a day does not start where the data's portion does (the committed schedule is stale; re-export it, `../../unified/raw/README.md`).
+
+With these fields, a view of "today's Tanya" builds its lists as follows:
+
+- **(a) The day's portion classes:** `portion.r`.
+- **(b) Whole-chapter classes:** each `portion.chapters[].sid`'s subject, through `f` / the subject's recordings as for any section. Label them as a superset when `part` is not `whole`, and leave out `work:tanya/daily` rows.
+- **(c) The other days' portions in the same chapter:** `by_sid`.
+
+No site splits a label to get any of this. **[V]** `real.test.ts`: 30 Kislev 5787 is `leap` (cycle year 5787), LA 4 `middle`; 1 Tishrei 5788 is still `leap`, cycle year 5787.
 
 <a id="mini-site-contract"></a>
 ## Mini-site contract

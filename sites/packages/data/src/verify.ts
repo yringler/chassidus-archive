@@ -11,7 +11,7 @@ import { readDataset, readJson, sha256 } from './io';
 import type { Summary, TeacherAudio, USubject } from './inputs';
 import {
   DATA_FILES, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
-  type AudioIndex, type CalendarCounts, type Cluster, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource,
+  type AudioIndex, type CalendarCounts, type Cluster, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
   type Subject, type Unit, type WorkSlice,
 } from './types';
@@ -106,6 +106,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   check(C.LuachC, luach, DATA_FILES.luach);
   check(C.CalendarCountsC, calCounts, DATA_FILES.calendarCounts);
   if (manifest.files.some((f) => f.path === DATA_FILES.hemshechim)) check(C.arr(C.HemshechC), read(DATA_FILES.hemshechim), DATA_FILES.hemshechim);
+  const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? read<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
+  if (tanyaYomi) check(C.TanyaYomiC, tanyaYomi, DATA_FILES.tanyaYomi);
   const details: RecordingDetail[] = [];
   for (const p of expected.filter((x) => x.startsWith('recordings/detail/'))) {
     const c = read<DetailChunk>(p);
@@ -217,6 +219,27 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     for (const l of [d.learning.rambam1, d.learning.rambam3, d.learning.tanya]) for (const s of l?.sids ?? []) if (!sidSet.has(s)) bad(`luach ${d.d}: ${s} is not a subject`);
   }
   for (const s of [...Object.keys(calCounts.cal), ...Object.keys(calCounts.parsha)]) if (!sidSet.has(s)) bad(`calendar counts: ${s} is not a subject`);
+  // ---- d1-10: Tanya Yomi portions. Every chapter sid is a subject; a portion's rows are daily-Tanya rows that
+  // name it in `tanya_portion`; by_sid indexes exactly the portions that cover each sid; a luach portion is a portion.
+  if (tanyaYomi) {
+    const byTyid = new Map(tanyaYomi.portions.map((p) => [p.tyid, p]));
+    for (const p of tanyaYomi.portions) {
+      for (const c of p.chapters) {
+        if (c.sid !== null && !sidSet.has(c.sid)) bad(`tanya-yomi ${p.tyid}: ${c.sid} is not a subject`);
+        if (c.sid !== null && !(tanyaYomi.by_sid[c.sid] ?? []).includes(p.tyid)) bad(`tanya-yomi ${p.tyid}: by_sid ${c.sid} misses it`);
+      }
+      for (const o of p.r) if (!ordOk(o) || details[o]?.tanya_portion?.tyid !== p.tyid) bad(`tanya-yomi ${p.tyid}: row ${o} is not its portion`);
+    }
+    for (const [s, ts] of Object.entries(tanyaYomi.by_sid)) for (const t of ts) if (!byTyid.get(t)?.chapters.some((c) => c.sid === s)) bad(`tanya-yomi by_sid ${s}: ${t} does not cover it`);
+    for (const d of details) {
+      const t = d.tanya_portion;
+      if (t && !(byTyid.get(t.tyid)?.r.includes(d.o) ?? false)) bad(`${d.id}: tanya_portion ${t.tyid} does not list it`);
+    }
+    for (const d of luach.days) {
+      const p = d.learning.tanya?.portion;
+      if (p && JSON.stringify(byTyid.get(p.tyid)?.r) !== JSON.stringify(p.r)) bad(`luach ${d.d}: Tanya portion ${p.tyid} is not a portion of tanya-yomi`);
+    }
+  }
   // ---- d1-3 additions (optional keys; checked when present)
   for (const d of luach.days) for (const e of d.events ?? []) if (e.sid !== null && !sidSet.has(e.sid)) bad(`luach ${d.d}: event ${e.desc} sid ${e.sid} is not a subject`);
   for (const [s, r] of Object.entries(calCounts.roles ?? {})) {

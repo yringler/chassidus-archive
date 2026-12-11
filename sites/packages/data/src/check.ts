@@ -84,6 +84,7 @@ export const AudioIndexC = obj({
 });
 
 const sids = arr(str);
+const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
   id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'none', 'sync'),
   lang: nul(str), spoken_lang: nul(str), l: nul(lang), duration_s: nul(num), part_no: nul(num),
@@ -93,6 +94,7 @@ export const RecordingDetailC = obj({
     'chabadorg_title_year', 'chabadorg_toc_parsha', 'chabadorg_translit_year', 'cl_opening_year', 'cl_heading', 'toc_number', 'hb_opening', 'hm_lehavin')), f: arr(int), series_id: nul(str),
   tanya_cycle: nul(obj({ cycle: lit('regular', 'leap'), method: lit('hm_category_title'), hm_category_id: int })),
   hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int })),
+  tanya_portion: nul(obj({ tyid: int, chapters: arr(tanyaChapter) })),
   cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int }, ['pos'])),
   ids: obj({
@@ -113,7 +115,7 @@ export const RecordingDetailC = obj({
   title_part: obj({ stem: str, n: int, method: lit('hash', 'part_word') }),
   mitzvos: obj({ p: arr(int), n: arr(int), method: lit('title') }),
   audio_kind: obj({ kind: lit('talk'), method: lit('title') }),
-}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event']);
+}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 
@@ -183,7 +185,8 @@ export const SearchEntityC = union(
 
 const reading = nul(obj({
   label: bilingual, sids: arr(str), halachos: arr(obj({ he: str, en: str, chapters: arr(int), label_he: str })), brief: bilingual,
-}, ['halachos', 'brief']));
+  portion: obj({ cycle: lit('regular', 'leap'), cycle_year: int, tyid: int, cal: arr(str), chapters: arr(tanyaChapter), r: arr(int) }),
+}, ['halachos', 'brief', 'portion']));
 const luachEvent = obj({
   desc: str, he: str, cat: str, chag: bool, erev: bool, day: nul(int), only: nul(lit('diaspora', 'israel')), sid: nul(str),
   name: bilingual, base: str, kinds: arr(str),
@@ -194,6 +197,13 @@ export const LuachC = obj({
     d: str, hy: int, cal: str, hd: bilingual, dm: bilingual, month: bilingual, parsha: arr(str), parsha_il: arr(str), named: arr(str),
     learning: obj({ rambam1: reading, rambam3: reading, tanya: reading }), events: arr(luachEvent),
   }, ['events', 'dm', 'month'])),
+});
+
+export const TanyaYomiC = obj({
+  portions: arr(obj({
+    tyid: int, cycle: lit('regular', 'leap'), ord: int, cal: arr(str), from: str, until: nul(str), chapters: arr(tanyaChapter), r: arr(int),
+  })),
+  by_sid: rec(arr(int)),
 });
 
 export const CalendarCountsC = obj({

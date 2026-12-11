@@ -46,12 +46,17 @@ Columns:
   hm_event            HM rows: {label, label_method, name, hm_category_id}: the item's category name as an
                       event label and what it says beyond its date and year (hm_category_facts.hm_event);
                       otzer rows and HM rows without categories: null
+  tanya_portion, tanya_portion_method   (d1-10) HM daily-Tanya rows: {tyid, chapters: [{sid, unit, part}]},
+                      the Tanya chapters the day's portion covers, from the Tanya Yomi schedule keyed by
+                      (tanya_cycle.cycle, the row's cal day sids) (tanya_yomi.py; tyid is its tanya_yomi/ row);
+                      method `tanya_yomi_schedule`; null otherwise and when the key is not in the schedule
 
 Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in the series), decision a
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
 
 Emits: recordings (key rid); hemshech_maamarim (key rid), from hemshech.py (pipeline d1-6): which maamar of
-a hemshech each recording of one studies, with the method. Re-emits series (key ser_id), from
+a hemshech each recording of one studies, with the method; tanya_yomi (key tyid, d1-10): one row per Tanya
+Yomi portion with the chapters it covers and the daily-Tanya recordings of it (tanya_yomi.py). Re-emits series (key ser_id), from
 series_order.py (pipeline d1-9): each series' span in its work (from its members' `section`) and its rank.
 """
 import collections
@@ -63,6 +68,7 @@ import ids
 import norm
 import class_titles
 import series_order
+import tanya_yomi
 import text_fields
 import xref
 
@@ -70,6 +76,54 @@ OVERRIDES = ('language',)
 FACETS = ('rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics')
 EMPTY = {k: [] for k in FACETS}
 TIER_RANK = {'A': 0, 'B': 1, 'C': 2, 'X': 3}
+
+
+def tanya_portions(ctx, rows):
+    """Set tanya_portion / tanya_portion_method on every row (null off work:tanya/daily) and return the
+    tanya_yomi/ rows, each with the rids of its daily recordings. Counts go to summary facts."""
+    S = tanya_yomi.Schedule.load(ctx.path('data', 'vocab', 'tanya_yomi.json'))
+    trows = S.rows()
+    sids = {s['sid'] for s in ctx.rows('subjects')}
+    for u in S.units:
+        sid = tanya_yomi.unit_sid(u)
+        if sid is not None and sid not in sids:
+            raise ValueError(f'tanya_yomi: unit {u} maps to {sid}, which is not a subject')
+    by_key = {tanya_yomi.row_key(t['cycle'], t['cal']): t for t in trows}
+    for t in trows:
+        t['rids'] = []
+    c = collections.Counter()
+    for r in rows:
+        r['tanya_portion'] = r['tanya_portion_method'] = None
+        if 'work:tanya/daily' not in (r['work'] or []):
+            continue
+        c['daily'] += 1
+        cd = tanya_yomi.cal_days(r['cal'] or [])
+        t = None
+        if r['tanya_cycle'] and cd:
+            t = by_key.get(tanya_yomi.row_key(r['tanya_cycle']['cycle'], [f'{cd[0]}-{d:02d}' for d in cd[1]]))
+        if t is None:
+            c['unresolved'] += 1
+            continue
+        t['rids'].append(r['rid'])
+        r['tanya_portion'] = {'tyid': t['tyid'], 'chapters': t['chapters']}
+        r['tanya_portion_method'] = tanya_yomi.METHOD
+        c['resolved'] += 1
+        c['spans'] += len(t['chapters']) > 1
+        c['two_days'] += len(t['cal']) > 1
+        c['null_sid'] += any(x['sid'] is None for x in t['chapters'])
+        for x in t['chapters']:
+            c['part_' + x['part']] += 1
+        chk = tanya_yomi.title_check(r['title'], t['chapters'])
+        if chk:
+            c[f'title_{chk[0]}_{"agree" if chk[1] else "disagree"}'] += 1
+    for k in ('daily', 'resolved', 'unresolved', 'spans', 'two_days', 'null_sid', 'part_whole', 'part_start',
+              'part_middle', 'part_end', 'title_opens_agree', 'title_opens_disagree', 'title_names_agree',
+              'title_names_disagree'):
+        ctx.fact(f'tanya_portion_{k}', c[k])
+    ctx.fact('tanya_yomi_portions', len(trows))
+    ctx.fact('tanya_yomi_portions_with_recordings', sum(1 for t in trows if t['rids']))
+    ctx.log(f'tanya_portion: {dict(c)}')
+    return trows
 
 
 def validate_override(ctx, name, d):
@@ -250,6 +304,9 @@ def run(ctx):
             events[r['hm_event']['label_method']] += 1
             events['named'] += r['hm_event']['name'] is not None
 
+    # d1-10: the Tanya chapters of each daily-Tanya portion, from the schedule (never the title)
+    ty_rows = tanya_portions(ctx, rows)
+
     # language overrides: series first, then single recordings
     by_rid = {r['rid']: r for r in rows}
     sers = {s['ser_id'] for s in ctx.rows('series')}
@@ -274,6 +331,7 @@ def run(ctx):
 
     ctx.emit('recordings', rows, 'rid')
     ctx.emit('classes', classes(ctx, rows), 'uid')
+    ctx.emit('tanya_yomi', ty_rows, 'tyid')
     hemshech.emit(ctx, rows, ctx.state['pieces.hemshech'])
     series_order.emit(ctx, rows)
     oz = [r for r in rows if r['src'] == 'otzer']

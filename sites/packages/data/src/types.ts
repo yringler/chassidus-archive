@@ -49,6 +49,8 @@ export const DATA_FILES = {
   calendarCounts: 'calendar/counts.json',
   /** The maamarim of each hemshech, in order (`Hemshech`). Added in pipeline d1-6; absent in older builds and the fixture. */
   hemshechim: 'hemshechim.json',
+  /** Every Tanya Yomi portion with the chapters it covers and its daily recordings (`TanyaYomi`). Added in pipeline d1-10; absent in older builds and the fixture. */
+  tanyaYomi: 'calendar/tanya-yomi.json',
 } as const;
 
 /**
@@ -494,6 +496,15 @@ export interface RecordingDetail {
    * d1-6; absent in older builds and the fixture.
    */
   hm_event?: HmEvent | null;
+  /**
+   * HM daily-Tanya rows (`work:tanya/daily`): the Tanya chapters the day's portion covers and how
+   * much of each, from unified `recordings.tanya_portion` (the Tanya Yomi schedule keyed by the
+   * row's cycle and `cal` days, method `tanya_yomi_schedule`; never the title). `tyid` is its
+   * portion in `calendar/tanya-yomi.json`. null on every other row. Not in `section` or `f`: a
+   * portion is part of a chapter, not a class on it. Added in pipeline d1-10; absent in older
+   * builds and the fixture.
+   */
+  tanya_portion?: TanyaPortion | null;
   series_id: SeriesId | null;
   /** Tier-A cluster; null when the row is in none. */
   cluster: ClusterRef | null;
@@ -704,6 +715,79 @@ export interface TanyaCycle {
   method: 'hm_category_title';
   /** The category whose title said it. */
   hm_category_id: number;
+}
+
+/**
+ * One Tanya unit a Tanya Yomi portion covers (unified `tanya_yomi.chapters`, `../unified/docs/tanya-yomi.md`).
+ * `part`: `whole` (the portion is the whole unit: the chapter's classes are on the same text), `start`
+ * (from the unit's start, ending inside it), `end` (from inside it to its end), `middle` (inside it):
+ * anything but `whole` means the portion is a part of the chapter, and the chapter's classes a superset.
+ */
+export interface TanyaChapter {
+  /** The chapter's section sid (`sec:tanya/likkutei_amarim:5`); null for the Approbation, which has no subject. */
+  sid: Sid | null;
+  /** hebcal's unit name: `LA 5`, `IK 27`, `LA, Compiler's Foreword`, `LA, Approbation`. */
+  unit: string;
+  part: TanyaPart;
+}
+
+export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
+
+/** `RecordingDetail.tanya_portion`: unified `recordings.tanya_portion` as is. */
+export interface TanyaPortion {
+  /** The portion's `TanyaYomiPortion.tyid`. */
+  tyid: number;
+  /** In book order; two when the portion spans a chapter boundary. */
+  chapters: TanyaChapter[];
+}
+
+/**
+ * `calendar/tanya-yomi.json`: every Tanya Yomi portion of both cycles (unified `tanya_yomi/`, 744),
+ * with its daily-Tanya recordings as ordinals, and each chapter's portions. A chapter page lists
+ * `by_sid[sid]`'s portions (the daily classes inside the chapter); a day's portion is the luach's
+ * `learning.tanya.portion.tyid`. Added in pipeline d1-10.
+ */
+export interface TanyaYomi {
+  portions: TanyaYomiPortion[];
+  /** Chapter sid → the `tyid`s of the portions that cover it, ascending (regular cycle first). */
+  by_sid: Record<Sid, number[]>;
+}
+
+export interface TanyaYomiPortion {
+  /** 1000 × cycle number (1 regular, 2 leap) + `ord`; + 500 + `ord` of the 29th for a 29+30 portion. */
+  tyid: number;
+  cycle: 'regular' | 'leap';
+  /** The day's place in its cycle, 1 = 19 Kislev (for a 29+30 portion, the 29th's). */
+  ord: number;
+  /** The day sid(s): one, or the 29th and 30th of Cheshvan or Kislev learned together in a 29-day month. Adar I is `cal:13`. */
+  cal: Sid[];
+  /** hebcal's reference (Sefaria numbering) of the paragraph the portion starts at: `LA 33:6`. */
+  from: string;
+  /** The next portion's start (exclusive); null on 18 Kislev, which runs to the end of Kuntres Acharon. */
+  until: string | null;
+  chapters: TanyaChapter[];
+  /** The daily-Tanya recordings of the portion (both languages), ordinals ascending. */
+  r: Ordinal[];
+}
+
+/** `DailyReading.portion` (Tanya only): the day's Tanya Yomi portion in the data's terms. */
+export interface LuachTanyaPortion {
+  /**
+   * The cycle that applies to the date: `leap` when the Hebrew year in which the current cycle began
+   * (the last 19 Kislev on or before the date) is a leap year. Not the leap status of the date's own
+   * year: 1 Tishrei – 18 Kislev belong to the cycle begun the year before.
+   */
+  cycle: 'regular' | 'leap';
+  /** The Hebrew year in which the cycle began. */
+  cycle_year: number;
+  /** The portion's `TanyaYomiPortion.tyid`. */
+  tyid: number;
+  /** The day sid(s) under which the portion is filed in that cycle (recordings `cal`): the day's own, or on the 29th of a 29-day Cheshvan or Kislev the 29th and 30th. */
+  cal: Sid[];
+  /** As `TanyaYomiPortion.chapters`: the chapter sid(s) with `part`. */
+  chapters: TanyaChapter[];
+  /** The day's own daily-Tanya recordings (ordinals): `TanyaYomiPortion.r`. */
+  r: Ordinal[];
 }
 
 /** `RecordingDetail.hm_event`: unified `recordings.hm_event` as is (`../unified/data/README.md`). */
@@ -1142,6 +1226,8 @@ export interface DailyReading {
   /**
    * The archive's section sids the portion covers, in order (`sec:rambam/…:13`,
    * `sec:tanya/likkutei_amarim:4`); empty when the reading maps to no subject in `subjects.json`.
+   * Tanya since d1-10: every chapter of `portion.chapters` that has a sid (before, only the chapter
+   * the portion starts in).
    */
   sids: Sid[];
   /**
@@ -1150,6 +1236,13 @@ export interface DailyReading {
    * Added in pipeline d1-6; absent in older builds and the fixture.
    */
   brief?: Bilingual;
+  /**
+   * Tanya only: the portion in the data's terms (cycle, `tyid`, chapters with `part`, the day's
+   * recordings), from unified `tanya_yomi/`. A site lists (a) the day's portion classes from `r` and
+   * (b) the whole-chapter classes from each `chapters[].sid`'s subject. Added in pipeline d1-10;
+   * absent in older builds and the fixture, and on a day the schedule data does not cover.
+   */
+  portion?: LuachTanyaPortion;
 }
 
 export interface RambamPortion {

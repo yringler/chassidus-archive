@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build';
 import { verify } from '../src/verify';
-import { DATA_FILES, workSlicePath, type CalendarCounts, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type WorkSlice } from '../src/types';
+import { DATA_FILES, detailChunkPath, workSlicePath, type CalendarCounts, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type TanyaYomi, type WorkSlice } from '../src/types';
 
 const pkg = resolve(import.meta.dirname, '..');
 const sitesRoot = resolve(pkg, '../..');
@@ -31,6 +31,7 @@ function typeOf(path: string): string {
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
     [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
+    [DATA_FILES.tanyaYomi]: 'TanyaYomi',
   };
   const t = fixed[path];
   if (t) return t;
@@ -165,6 +166,30 @@ describe.skipIf(!haveData)('the real build', () => {
     const bySp = new Map<number | null, number[]>();
     for (const s of unified) bySp.set(s.speaker_id, [...(bySp.get(s.speaker_id) ?? []), s.series_ord as number]);
     for (const ords of bySp.values()) expect(Math.max(...ords) - Math.min(...ords) + 1).toBe(ords.length);
+  }, 60_000);
+
+  it('d1-10: Tanya Yomi portions in the luach, the detail rows and calendar/tanya-yomi.json', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const ty = j<TanyaYomi>(DATA_FILES.tanyaYomi);
+    expect(ty.portions.length).toBe(744);
+    expect(ty.portions.every((p) => p.r.length > 0)).toBe(true);
+    const luach = j<Luach>(DATA_FILES.luach);
+    const day = (d: string) => luach.days.find((x) => x.d === d)?.learning.tanya;
+    // 30 Kislev 5787: the cycle begun 19 Kislev 5787, a leap year; LA 4:2 -> 4:5
+    const k30 = day('2026-12-10');
+    expect(k30?.portion).toMatchObject({ cycle: 'leap', cycle_year: 5787, cal: ['cal:03-30'], chapters: [{ sid: 'sec:tanya/likkutei_amarim:4', unit: 'LA 4', part: 'middle' }] });
+    expect(k30?.sids).toEqual(['sec:tanya/likkutei_amarim:4']);
+    // 1 Tishrei 5788 (a regular year) still belongs to the leap cycle begun in 5787
+    expect(day('2027-10-02')?.portion).toMatchObject({ cycle: 'leap', cycle_year: 5787 });
+    // every day has a portion; its rows are daily-Tanya rows naming that portion
+    expect(luach.days.every((d) => d.learning.tanya?.portion !== undefined)).toBe(true);
+    const o = k30?.portion?.r[0] as number;
+    const row = j<DetailChunk>(detailChunkPath(o)).rows.find((x) => x.o === o);
+    expect(row?.work).toContain('work:tanya/daily');
+    expect(row?.tanya_portion?.tyid).toBe(k30?.portion?.tyid);
+    expect(row?.section).toEqual([]);
+    // a chapter lists its portions: LA 5 is covered by three regular-cycle portions and one leap one
+    expect(ty.by_sid['sec:tanya/likkutei_amarim:5']?.length).toBeGreaterThanOrEqual(3);
   }, 60_000);
 
   it('with hm and otzer in link mode no file names their audio hosts', () => {
