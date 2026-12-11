@@ -1,0 +1,70 @@
+{
+  "about": "Hand-made input: the HebrewBooks volumes whose מפתח (table of contents) pages were captured, which PDF pages hold the מפתח, and the anchor pages that fix each volume's printed-page to PDF-page offset. scripts/fetch_toc.py fetches toc_pages and anchor pages; scripts/build.py parses the toc_pages into hemshech_toc.json and checks the offset against every anchor. See data/README.md.",
+  "volumes": [
+    {
+      "book_id": 58811,
+      "hemshech": "samach-vav",
+      "volume": 1,
+      "title_he": "ספר המאמרים תרס\"ו",
+      "edition": "Kehot, Brooklyn, 2018; 973 PDF pages",
+      "toc_pages": [5, 6, 7],
+      "year_at_start": {"he": "תרס\"ו", "year": 5666, "method": "book_title"},
+      "offset": 8,
+      "anchors": [
+        {"pdf_page": 569, "printed": "תקסא", "seen": "running page number תקסא at the head of the page, which opens ד\"ה כל השונה הלכות (מפתח no. נא, page תקסא)"}
+      ],
+      "notes": [
+        {"page": 5, "attached_to": "א", "text": "יו\"ט . . תכלית בריאת כו': כאמור בהקדמתי, הנני מעתיק בזה, מה שציין כ\"ק מו\"ח אדמו\"ר תוכן התחלת המאמר (הערת כ\"ק אדמו\"ר זי\"ע)."},
+        {"page": 6, "attached_to": "between לח and לט", "text": "דברים – ראה: בין ש\"פ דברים וש\"פ ראה תרס\"ו היו מאמרי דא\"ח ואינם מההמשך, יש רק הנחות המאמרים (שיחת כ\"ח מ\"ח תרצ\"ה). – לא ראיתים. לע\"ע, לא יכולתי לברר ההתחלות (הערת כ\"ק אדמו\"ר זי\"ע)."},
+        {"page": 6, "attached_to": "between לח and מז", "text": "דברים תרס\"ו . . . וירא תרס\"ז: ראה סה\"ש תש\"ג ע' 66; לקמן ע' תשמז."},
+        {"page": 7, "attached_to": "סא", "text": "השלמת הדרוש: לא נאמר. נכתב בתור סיום כל הענינים (רשימת כ\"ק מו\"ח אדמו\"ר) – (הערת כ\"ק אדמו\"ר זי\"ע)."}
+      ],
+      "trailer": {"text": "[קיצור ורישומי דברים לסיום ההמשך]", "page_printed": "תשכא", "about": "an unnumbered closing line after no. סא: summaries for the end of the hemshech, not a maamar; not a row"}
+    },
+    {
+      "book_id": 58807,
+      "hemshech": "ayin-beis",
+      "volume": 1,
+      "title_he": "ספר המאמרים תרע\"ב - בשעה שהקדימו תער\"ב חלק א",
+      "edition": "Kehot, Brooklyn (first edition 5737, foreword dated מוצש\"ק יו\"ד שבט תשל\"ז)",
+      "toc_pages": [7, 8],
+      "year_at_start": {"he": "תער\"ב", "year": 5672, "method": "foreword"},
+      "offset": 8,
+      "anchors": [
+        {"pdf_page": 9, "printed": "א", "seen": "printed page א at the foot of the page, which opens ד\"ה בשעה שהקדימו, חה\"ש תער\"ב (מפתח no. א, page א)"},
+        {"pdf_page": 303, "printed": "רצה", "seen": "running page number רצה, opening ד\"ה פדה בשלום, ש\"פ וישב כ' כסלו תער\"ג (מפתח no. כט, page רצה)"}
+      ],
+      "notes": []
+    },
+    {
+      "book_id": 58808,
+      "hemshech": "ayin-beis",
+      "volume": 2,
+      "title_he": "ספר המאמרים תרע\"ב - בשעה שהקדימו תער\"ב חלק ב",
+      "edition": "Kehot, Brooklyn; page numbers continue from חלק א",
+      "toc_pages": [5, 6],
+      "year_at_start": {"he": "תער\"ג", "year": 5673, "method": "carried_from_previous_volume"},
+      "offset": -326,
+      "anchors": [
+        {"pdf_page": 7, "printed": "שלג", "seen": "printed page שלג at the foot of the page, which opens ד\"ה ועשית חג שבועות, ליל א' דחה\"ש תער\"ג (מפתח no. לב, page שלג)"},
+        {"pdf_page": 198, "printed": "תקכד", "seen": "running page number תקכד, opening ד\"ה את הוי' האמרת, ש\"פ תבוא תער\"ג (מפתח no. מז, page תקכד)"}
+      ],
+      "notes": []
+    },
+    {
+      "book_id": 58809,
+      "hemshech": "ayin-beis",
+      "volume": 3,
+      "title_he": "ספר המאמרים תרע\"ב - בשעה שהקדימו תער\"ב חלק ג",
+      "edition": "Kehot, Brooklyn; page numbers continue from חלק ב",
+      "toc_pages": [5, 6],
+      "year_at_start": {"he": "תרד\"ע", "year": 5674, "method": "carried_from_previous_volume"},
+      "offset": -628,
+      "anchors": [
+        {"pdf_page": 7, "printed": "תרלה", "seen": "printed page תרלה at the foot of the page, which opens ד\"ה ואהי' אצלו אמון, ש\"פ במדבר עחה\"ש תרע\"ד (מפתח no. נז, page תרלה)"},
+        {"pdf_page": 386, "printed": "א'יד", "seen": "running page number א'יד, opening ד\"ה ויצא יעקב, ש\"פ ויצא תער\"ה (מפתח no. צ, page א'יד)"}
+      ],
+      "notes": []
+    }
+  ]
+}

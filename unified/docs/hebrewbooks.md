@@ -2,6 +2,8 @@
 
 A survey made on 2026-12-11 (about 40 page loads by hand-driven headless Chromium and curl, at least 2 s apart; two single-page PDF samples; no full PDFs). It asks whether hebrewbooks.org can fill the gaps in our maamar ("piece") and work metadata. A separate survey covers chabadlibrary.org (a text site); where the two meet is noted under [Complementing chabadlibrary.org](#complementing-chabadlibraryorg).
 
+> **Update, 2026-12-11.** The owner approved one small capture of the מפתח pages of 58811 and 58807–58809 while the permission request is pending; the result, 154 maamarim compared with `vocab/hemshechim.json`, is in [`hebrewbooks/`](../../hebrewbooks/README.md). It corrects two points below: the 58811 pages are **scans with an OCR text layer** (fonts not embedded; `כו׳` reads as `כר`), not born-digital, and the offset is measured (+8 for 58811). The 22-row check below is superseded by [`hebrewbooks/docs/hemshech-toc.md`](../../hebrewbooks/docs/hemshech-toc.md).
+
 ## Verdict
 
 **Useful, but only with permission, and mainly for three things:**
