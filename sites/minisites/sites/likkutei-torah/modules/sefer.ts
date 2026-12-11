@@ -37,21 +37,17 @@ export function pieceKey(ctx: SiteCtx, sid: string): string {
   return (s?.slug ?? sid).replace(/[^A-Za-z0-9_-]+/g, '-').toLowerCase();
 }
 
+/** The piece's label (`pieces.json`, else its subject); the sid itself when the data has neither (none today). */
 export function pieceLabel(ctx: SiteCtx, sid: string): string {
-  return ctx.model.pieces.get(sid)?.label_he ?? ctx.subject(sid)?.label_he ?? sid.slice(sid.lastIndexOf(':') + 1).replace(/_/g, ' ');
+  return ctx.model.pieces.get(sid)?.label_he ?? ctx.subject(sid)?.label_he ?? sid;
 }
 
-function titleNum(t: string): number {
-  const m = /שיעור\s+(\d+)/.exec(t) ?? /(\d+)\s*$/.exec(t) ?? /^(\d+)/.exec(t);
-  return m ? Number(m[1]) : 1e6;
-}
-
-/** Class order inside a maamar: speaker, class (unit) and its order, part number, number in the title. */
+/** Class order inside a maamar: speaker, class (unit) and its order, part number (`part_no`), ordinal. */
 export function classOrder(a: RecordingDetail, b: RecordingDetail): number {
   const ua = a.units[0]?.uid ?? null;
   const ub = b.units[0]?.uid ?? null;
   if (ua !== null && ua === ub) return orderIn(a, ua) - orderIn(b, ub);
-  return (a.series_id ?? '').localeCompare(b.series_id ?? '') || (ua ?? 0) - (ub ?? 0) || (a.part_no ?? 1e6) - (b.part_no ?? 1e6) || titleNum(a.title) - titleNum(b.title) || a.o - b.o;
+  return (a.series_id ?? '').localeCompare(b.series_id ?? '') || (ua ?? 0) - (ub ?? 0) || (a.part_no ?? 1e6) - (b.part_no ?? 1e6) || a.o - b.o;
 }
 
 export function sefer(ctx: SiteCtx, key: string): SeferAt {
