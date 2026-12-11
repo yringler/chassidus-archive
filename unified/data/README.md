@@ -204,7 +204,7 @@ One row per Tanya Yomi portion, from the schedule in `vocab/tanya_yomi.json` (he
 - `tyid`: 1000 × cycle number (1 regular, 2 leap) + `ord` for a day; + 500 + `ord` of the 29th for the 29+30 rows. `cycle`: `regular` | `leap`, as recordings `tanya_cycle.cycle`. A cycle runs 19 Kislev to 18 Kislev and is `leap` when the year it began in (on 19 Kislev) is a leap year.
 - `ord`: the day's place in its cycle, 1 = 19 Kislev. `cal`: the day sid(s), `["cal:13-05"]` (Adar I is `cal:13`, Adar and Adar II `cal:06`), or `["cal:02-29", "cal:02-30"]`. A site finds a date's row by (cycle, cal), and on the 29th of a 29-day Cheshvan or Kislev by (cycle, [29th, 30th]).
 - `from`, `until`: hebcal's references (Sefaria numbering) of the paragraph the portion starts at and of the next portion's start (exclusive); `until` is null on 18 Kislev, which runs to the end of Kuntres Acharon.
-- `chapters`: `[{sid, unit, part}]` in book order, as recordings `tanya_portion.chapters` (`part`: `whole` | `start` | `middle` | `end`; `sid` null for the Approbation). Two entries when the portion spans a chapter boundary (**[V]** 6 rows).
+- `chapters`: `[{sid, unit, part}]` in book order, as recordings `tanya_portion.chapters` (`part`: `whole` | `start` | `middle` | `end`; `sid` null for the Approbation). Two entries when the portion spans a chapter boundary (**[V]** 5 rows: 19 Kislev in both cycles, the IK 26→27 day in both cycles, regular 29+30 Kislev).
 - `method`: `tanya_yomi_schedule`. `rids`: the `work:tanya/daily` recordings of this portion (both languages), ascending; every row has at least one.
 - A chapter's daily portions are the rows whose `chapters` hold its sid (at most 12 per cycle).
 
