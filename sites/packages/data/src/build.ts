@@ -47,6 +47,7 @@ import {
   type Series,
   type SeriesLink,
   type SeriesNameMethod,
+  type SeriesSpanMethod,
   type Sid,
   type SourceLink,
   type Speaker,
@@ -79,7 +80,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-8';
+const PIPELINE_VERSION = 'd1-9';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -717,6 +718,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       units: s.units, count: ds.length, hours: hours(secs(ds)), r: mo.r, order: mo.order, links, path: `/series/${id}`, teacher: null,
       lang: s.lang === null ? null : (LANG[s.lang] ?? null), segments: s.path, series_no: s.series_no, series_note: s.series_note,
       name: s.name ?? null, name_method: s.name ? (s.name_method as SeriesNameMethod) : null,
+      start_section: s.start_section ?? null, end_section: s.end_section ?? null, sections_covered: s.sections_covered ?? null,
+      span_recordings: s.span_recordings ?? null, span_method: (s.span_method ?? null) as SeriesSpanMethod | null,
+      series_ord: s.series_ord ?? null, series_ord_method: (s.series_ord_method ?? null) as 'speaker_work_span' | null,
     });
   }
   // A gurari hemshech folder's course folder (pipeline d1-6, `../gurari/data/hemshech_maamarim.json`).
@@ -735,6 +739,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)), r: byPart(ds), order: 'part', links: [],
         path: `/teachers/${t.name}/${b36(fo.key)}`, lang: LANG[fo.language] ?? null, segments: null, series_no: null, series_note: null,
         name: teacherFolderName(fo.folder_path), name_method: teacherFolderName(fo.folder_path) === null ? null : 'teacher_folder',
+        start_section: null, end_section: null, sections_covered: null, span_recordings: null, span_method: null,
+        series_ord: null, series_ord_method: null,
         teacher: {
           collection: fo.collection, folder_path: fo.folder_path, language: LANG[fo.language] ?? null, book: nz(fo.book),
           series: nz(fo.series), part_min: fo.part_min, part_max: fo.part_max,

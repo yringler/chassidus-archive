@@ -135,6 +135,8 @@ export const SeriesC = obj({
   links: arr(obj({ id: str, tier: lit('A', 'B'), share: num, files_matched: int })), path: str,
   lang: nul(lang), segments: nul(arr(obj({ id: int, label: str, seg: nul(str) }))), series_no: nul(int), series_note: nul(str),
   name: nul(str), name_method: nul(lit('hm_path', 'otzer_work_lang', 'teacher_folder')),
+  start_section: nul(str), end_section: nul(str), sections_covered: nul(int), span_recordings: nul(int),
+  span_method: nul(lit('members', 'scope')), series_ord: nul(int), series_ord_method: nul(lit('speaker_work_span')),
   teacher: nul(obj({
     collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
     missing_parts: arr(int), course: obj({ path: str, name: str }),
@@ -143,7 +145,8 @@ export const SeriesC = obj({
     series_has_book: nul(bool), series_is_book: nul(bool),
   }, ['course', 'series_name', 'series_no', 'series_no_method', 'book_dibur', 'book_year', 'book_year_he', 'book_year_method',
     'series_has_book', 'series_is_book'])),
-}, ['order', 'lang', 'segments', 'series_no', 'series_note', 'name', 'name_method']);
+}, ['order', 'lang', 'segments', 'series_no', 'series_note', 'name', 'name_method', 'start_section', 'end_section',
+  'sections_covered', 'span_recordings', 'span_method', 'series_ord', 'series_ord_method']);
 
 export const PieceC = obj(
   { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label'),

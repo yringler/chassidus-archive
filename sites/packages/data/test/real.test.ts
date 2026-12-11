@@ -152,6 +152,21 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(counts.by_role?.['cal:03-30']).toBeDefined();
   }, 60_000);
 
+  it('d1-9: series span and rank carried from unified', () => {
+    const series = JSON.parse(readFileSync(join(a, DATA_FILES.series), 'utf8')) as Series[];
+    const unified = series.filter((s) => s.kind === 'series');
+    // series_ord: 1..N over the unified series once each; null on teacher folders
+    expect(unified.map((s) => s.series_ord).sort((x, y) => (x ?? 0) - (y ?? 0))).toEqual(unified.map((_, i) => i + 1));
+    expect(series.filter((s) => s.kind === 'teacher_folder').every((s) => s.series_ord === null && s.span_method === null)).toBe(true);
+    // Reb Yoel's Series #4 on Likkutei Amarim (HM 703): chapters 9–16, from its members
+    const s703 = series.find((s) => s.id === '703') as Series;
+    expect([s703.start_section, s703.end_section, s703.span_method]).toEqual(['sec:tanya/likkutei_amarim:9', 'sec:tanya/likkutei_amarim:16', 'members']);
+    // the series of one speaker are contiguous in series_ord
+    const bySp = new Map<number | null, number[]>();
+    for (const s of unified) bySp.set(s.speaker_id, [...(bySp.get(s.speaker_id) ?? []), s.series_ord as number]);
+    for (const ords of bySp.values()) expect(Math.max(...ords) - Math.min(...ords) + 1).toBe(ords.length);
+  }, 60_000);
+
   it('with hm and otzer in link mode no file names their audio hosts', () => {
     const c = mkdtempSync(join(tmpdir(), 'tlt-data-link-'));
     try {

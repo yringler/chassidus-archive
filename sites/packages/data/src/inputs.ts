@@ -114,6 +114,17 @@ export interface USeries {
   /** The series' short display name and its rule (unified `name`, `name_method`: `hm_path`, `otzer_work_lang`). */
   name?: string | null;
   name_method?: string | null;
+  /**
+   * Where the series starts and ends in its work, in book order, and the rank of the series among all
+   * series (unified `start_section` … `series_ord_method`, `series_order.py`; pipeline d1-9).
+   */
+  start_section?: string | null;
+  end_section?: string | null;
+  sections_covered?: number | null;
+  span_recordings?: number | null;
+  span_method?: string | null;
+  series_ord?: number;
+  series_ord_method?: string;
 }
 
 /** A class of two or more recordings with its title (`../unified/data/classes`, README "classes"). */

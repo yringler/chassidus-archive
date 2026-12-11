@@ -322,6 +322,21 @@ def check_series():
             errs.append(f'series_name({[x["label"] for x in path]}) = {SR.series_name(path)!r}, expected {want!r}')
     if SR.otzer_series_name('תניא', 'אידיש') != 'תניא (אידיש)':
         errs.append('otzer_series_name: expected "תניא (אידיש)"')
+    # span and rank (series_order.py, pipeline d1-9): the five span columns are all set or all null, start
+    # and end are sections of the series' work; series_ord is 1..N once each.
+    for r in ser:
+        span = (r['start_section'], r['end_section'], r['sections_covered'], r['span_method'])
+        if (r['span_method'] is None) != all(x is None for x in span) or \
+                r['span_method'] not in (None, 'members', 'scope') or \
+                (r['span_recordings'] is None) != (r['span_method'] != 'members'):
+            errs.append(f'series {r["ser_id"]}: span columns inconsistent {span}')
+        for x in (r['start_section'], r['end_section']):
+            if x is not None and not x.startswith('sec:' + r['work'][len('work:'):]):
+                errs.append(f'series {r["ser_id"]}: span section {x} not under {r["work"]}')
+        if r['series_ord_method'] != 'speaker_work_span':
+            errs.append(f'series {r["ser_id"]}: series_ord_method {r["series_ord_method"]!r}')
+    if sorted(r['series_ord'] for r in ser) != list(range(1, len(ser) + 1)):
+        errs.append('series_ord is not 1..N once each')
     return errs
 
 
@@ -610,7 +625,7 @@ CHECKS = [
     ('anchors (SPEC 8)', check_anchors),
     ('recordings: row counts', check_recordings),
     ('recordings: source, speaker, series and cluster ids resolve', check_recording_ids),
-    ('series_links: share rule, YK anchor 717/690/664/651 tier A; series name rule', check_series),
+    ('series_links: share rule, YK anchor 717/690/664/651 tier A; series name rule; span and rank columns', check_series),
     ('subjects label_year: a bool on every piece with a year', check_label_year),
     ('review: every open row names its override file and key', check_review),
     ('transcript_priority: ranks, scores, YK 6718-6756 series_unplaced', check_transcripts),

@@ -41,7 +41,12 @@
    690,
    664,
    651
-  ]
+  ],
+  "series_span": {
+   "members": 515,
+   "scope": 23,
+   "none": 90
+  }
  },
  "files": [
   {
@@ -75,6 +80,10 @@
   {
    "path": "docs/transcript-priority.md",
    "about": "transcript priority: scoring, reasons with weights and trust, counts and hours, top 100"
+  },
+  {
+   "path": "docs/series-order.md",
+   "about": "series span and rank (pipeline d1-9): start and end section of each series from its members' sections in book order, span_method members/scope, series_ord by speaker, work, start, series_no, size; counts; Reb Yoel Kahn's Likkutei Amarim series; why teacher folders are not ranked"
   },
   {
    "path": "docs/maamarim.md",
@@ -145,7 +154,7 @@
   },
   {
    "path": "data/series/",
-   "about": "series on either site",
+   "about": "series on either site, with each series' span in its work (start_section, end_section, sections_covered, span_method) and its rank series_ord (pipeline d1-9; rules scripts/series_order.py)",
    "manifest": "data/series/manifest.json",
    "rows": 628,
    "key": "ser_id"
@@ -255,6 +264,10 @@
   {
    "path": "scripts/hm_category_facts.py",
    "about": "recordings tanya_cycle and hm_event: the daily-Tanya cycle and the event label/name read from HM category titles (self-tests: python3 -I scripts/hm_category_facts.py)"
+  },
+  {
+   "path": "scripts/series_order.py",
+   "about": "series span and rank (pipeline d1-9), called by the recordings stage, re-emits series/; tests: python3 -I scripts/test_series_order.py"
   },
   {
    "path": "scripts/pieces.py",

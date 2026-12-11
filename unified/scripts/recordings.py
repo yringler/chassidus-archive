@@ -51,7 +51,8 @@ Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in th
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
 
 Emits: recordings (key rid); hemshech_maamarim (key rid), from hemshech.py (pipeline d1-6): which maamar of
-a hemshech each recording of one studies, with the method.
+a hemshech each recording of one studies, with the method. Re-emits series (key ser_id), from
+series_order.py (pipeline d1-9): each series' span in its work (from its members' `section`) and its rank.
 """
 import collections
 import re
@@ -61,6 +62,7 @@ import hm_category_facts as hcf
 import ids
 import norm
 import class_titles
+import series_order
 import text_fields
 import xref
 
@@ -273,6 +275,7 @@ def run(ctx):
     ctx.emit('recordings', rows, 'rid')
     ctx.emit('classes', classes(ctx, rows), 'uid')
     hemshech.emit(ctx, rows, ctx.state['pieces.hemshech'])
+    series_order.emit(ctx, rows)
     oz = [r for r in rows if r['src'] == 'otzer']
     hm = [r for r in rows if r['src'] == 'hm']
     pm = collections.Counter(m for _p, m in pieces.values())

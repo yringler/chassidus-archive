@@ -13,6 +13,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | Maamarim (pieces): which recordings study which maamar, one piece per maamar across both sites, what is left null; Sefer HaMaamarim year sections (d1-8); the owner's deferred to-dos | [docs/maamarim.md](docs/maamarim.md) |
 | The external maamar lists (chabad.org, chabadlibrary, the hebrewbooks מפתח) linked to the pieces: methods, counts, the transliteration rule, right and doubtful matches | [docs/external-sources.md](docs/external-sources.md) |
 | Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
+| Where each series starts and ends in its work, and the one rank of all series (`series_ord`): the rule, counts, Reb Yoel Kahn's Likkutei Amarim series (pipeline d1-9) | [docs/series-order.md](docs/series-order.md) |
 | chabadlibrary.org as a source of maamar lists (order, occasion, year, first page) and sefer structure: its API, coverage against our data, risks, a proposed capture | [docs/chabadlibrary.md](docs/chabadlibrary.md) |
 | hebrewbooks.org (scanned seforim): editions, volume and page anchors, the Kehot Samach-Vav מפתח checked against our hemshech list; its terms forbid scraping and deep links without written permission | [docs/hebrewbooks.md](docs/hebrewbooks.md) |
 | chabad.org Torah Texts: its open, robots-allowed JSON API (book tables of contents with article ids, full text); Sefer HaMaamarim Melukat matched against our recordings (81%); no Rashab hemshechim | [docs/chabad-org-texts.md](docs/chabad-org-texts.md) |
@@ -23,7 +24,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | One row per maamar (piece) across both sites: canonical sid, aliases, rebbe, work, year, hemshech list entry | `data/pieces/` |
 | One row per entry of an external maamar list, with book, volume, order, year, occasion, url and the piece it places | `data/ext_maamarim/` |
 | Classes (multi-part units): title, how it was derived, parts in order | `data/classes/` |
-| Series, and which otzer series is which HM series | `data/series/`, `data/series_links/` |
+| Series (with their span in the work and their rank), and which otzer series is which HM series | `data/series/`, `data/series_links/` |
 | Cross-site file matches and class alignments | `data/matches/`, `data/class_matches/` |
 | Duplicate clusters, within and across the sites | `data/clusters/` |
 | Misattribution and consistency flags | `data/flags/` |
