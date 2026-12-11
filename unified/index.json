@@ -26,11 +26,14 @@
    "otzer_only": 15,
    "hm_only": 150
   },
-  "subjects": 5261,
+  "subjects": 3955,
+  "pieces": 1044,
+  "pieces_both_sites": 374,
+  "recordings_with_piece": 8410,
   "subject_sources": 16018,
   "review_open": 900,
   "flags": 104,
-  "transcript_priority_rows": 9806,
+  "transcript_priority_rows": 9759,
   "hm_longer_by_s": 3.0,
   "byte_identical_cross_site": 0,
   "yk_tanya_hm_series1_categories": [
@@ -60,6 +63,10 @@
   {
    "path": "docs/transcript-priority.md",
    "about": "transcript priority: scoring, reasons with weights and trust, counts and hours, top 100"
+  },
+  {
+   "path": "docs/maamarim.md",
+   "about": "maamarim (pieces), pipeline d1-6: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions"
   },
   {
    "path": "docs/llm-label-mapping.md",
@@ -103,7 +110,7 @@
    "path": "data/subjects/",
    "about": "subject concepts",
    "manifest": "data/subjects/manifest.json",
-   "rows": 5261,
+   "rows": 3955,
    "key": "key"
   },
   {
@@ -173,7 +180,7 @@
    "path": "data/transcript_priority/",
    "about": "recordings ranked by how much a transcript would improve the taxonomy",
    "manifest": "data/transcript_priority/manifest.json",
-   "rows": 9806,
+   "rows": 9759,
    "key": "rid"
   },
   {
@@ -182,6 +189,13 @@
    "manifest": "data/hemshech_maamarim/manifest.json",
    "rows": 1508,
    "key": "rid"
+  },
+  {
+   "path": "data/pieces/",
+   "about": "one row per maamar (piece) a recording carries, across both sites: canonical sid, alias sids with join methods, rebbe, work and year with methods, hemshech list entry, recordings per site (pipeline d1-6; rules scripts/pieces.py)",
+   "manifest": "data/pieces/manifest.json",
+   "rows": 1044,
+   "key": "key"
   },
   {
    "path": "data/summary.json",
@@ -214,6 +228,10 @@
   {
    "path": "scripts/text_fields.py",
    "about": "the parses of titles and labels behind the *_method columns (title parts, mitzvah numbers, talks, label script and number, short labels); tests in scripts/test_text_fields.py"
+  },
+  {
+   "path": "scripts/pieces.py",
+   "about": "stage pieces (pipeline d1-6): which folder labels are maamarim, each recording's piece and piece_method, the canonical piece per maamar; self-tests: python3 -I scripts/pieces.py"
   }
  ]
 }

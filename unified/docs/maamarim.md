@@ -1,0 +1,101 @@
+# Maamarim: which piece a recording studies, and one piece per maamar
+
+Pipeline d1-6, 2026-12-11. The rules are in [`../scripts/pieces.py`](../scripts/pieces.py) (stage `pieces`, between `series` and `recordings`; self-tests: `python3 -I scripts/pieces.py`). The columns are in [`../data/README.md`](../data/README.md) (`pieces/`, recordings `piece_sid`, `piece_method`, `piece_raw_sid`). Counts are from `../data/summary.json` (`pieces_*` facts) unless marked. **[V]** = measured on the data, **[E]** = estimate, **[G]** = guess to check.
+
+## What was wrong
+
+A "piece" is one maamar (or one sicha of Likkutei Sichos): `piece:<owner>:<year or 0>:<first three words>`. Before d1-6 there were 2,350 piece subjects and 10,598 recordings carried one **[V]**. The source comparison ([../../sites/docs/source-comparison.md](../../sites/docs/source-comparison.md), gaps 1 and 2) found four faults; checking them on the data found the same, and two more.
+
+1. **HM folder labels became the piece of every item in the folder** (`piece_method` `hm_label`, 5,689 recordings). HM category 30629 (Reb Yoel Kahn, 29 items, label `החודש הזה - אדם כי יקריב`) holds five maamarim one after another (החודש הזה, ויולך, זאת חוקת, כי עמך, אדם כי יקריב); all 29 items carried `piece:hemshech_samach_vav:0:החודש_הזה`. 95 piece folders held items whose titles open with more than one maamar **[V]**.
+2. **Folders that are not maamarim minted pieces.** A leaf HM category with no owner became `piece:none:0:<label>`: 1,032 pieces, 2,246 recordings (niggun albums such as `ניח"ח #16`, 1,039 sicha excerpts of קול רבינו, story shelves, `ענינא דיומא`), and a dated one took the Rebbe as owner by its year (120 dated farbrengens of `התוועדות חסידים`, `piece:rebbe:5773:ראש_חודש_כסלו`). Speaker series labels (`ר' יואל כהן - Series #2`, 204 Derech Mitzvosecha recordings) and runs of numbered divisions (`כמה פרקים`, `מאמר א - מאמר כח`, `אות א - אות ו`) did too **[V]**.
+3. **One maamar, two pieces.** HM files Hemshech Samach-Vav under the work, otzer under the rebbe and year from the title: `piece:hemshech_samach_vav:0:החודש_הזה` (HM) and `piece:rashab:5666:החודש` (otzer) were two pages for the same maamar by the same speakers. Only 254 pieces had recordings from both sites **[V]**.
+4. **Pieces with no recordings.** 128 piece subjects were carried by no recording (an otzer class matched to an HM piece took the HM sid, leaving its own sid behind as a subject with counts but no rows) **[V]**.
+5. *(new)* **An item in two piece folders took the alphabetically first piece** (the subjects stage merged the folders' facets and sorted them), not the nearest folder.
+6. *(new)* **otzer's `dibur_year` match accepted two shared words**: `piece:torah_or:0:להבין_ענין_יפה` matched `piece:torah_or:0:להבין_ענין_לחם` because both start `להבין ענין`. 1,032 of 2,361 pieces lacked a rebbe or work: all of them the `piece:none:` pieces of fault 2.
+
+## The rules
+
+All four are in `pieces.py`; each writes its method.
+
+1. **Which HM labels name a piece** (`not_a_piece`, called by the subjects stage where it types a leaf category). A leaf label is a piece only when it has an owner (rebbe or work), is not a series label or a run of division words and numerals, and sits on a maamar path: `genre:maamar` on the path, or no niggun, story, farbrengen, yechidus or daily-study genre and either an owning work or the Rebbe's recorded voice without `genre:sicha` (קול רבינו's `אחרי מות - יא' ניסן תשכ"ב` stays a piece; its `לקט שיחות` excerpts do not). Otherwise the category's `seg_type` is `title` (a folder named by its content) and it mints nothing. Not minted, by reason (category folds): no owner 2,263, genre 120, no maamar genre 14, series label 22, division 8.
+2. **The piece of an HM recording**, first match wins:
+   - `hemshech`: the recording is in Hemshech Samach-Vav or Ayin-Beis and [`hemshech.py`](../scripts/hemshech.py) placed it from its own title (`opening`, `opening_other_year`, `title`): the maamar's piece from `vocab/hemshechim.json`. 809 HM recordings.
+   - `hm_title`: its nearest piece folder holds several maamarim (two or more distinct openings among the folder's item titles, or a label naming two, `החודש הזה - אדם כי יקריב`; 74 folders) and its own title opens with a maamar the label's first one is not: a piece from the title, with the folder's owner and year (the title's year if it has exactly one). 124.
+   - `hm_label`: the folder's piece; the title agrees with the label, or says nothing either way in a folder of one maamar. 2,559.
+   - `folder_ambiguous`: piece left null; the folder holds several maamarim and the title names none (`#3`). 0 today: every item in a multi-maamar folder has an opening in its title. The method stays for new data.
+   - `title`: no piece folder; the title has a ד"ה and the path an owner (subjects stage, unchanged). 128.
+   An item in several piece folders takes the nearest one whose label agrees with its title, else the first.
+3. **otzer** keeps its class's piece from the title's ד"ה and the match against HM (`dibur_year` 2,070 recordings, `dibur_only` 1,287, `none` 769), now against the HM recordings' own pieces, and a hit must open with the class's words or be opened by them (fault 6). A recording of a hemshech placed from its title takes the maamar's piece (`hemshech`, 664).
+4. **One piece per maamar.** Every sid a recording's evidence names (`piece_raw_sid`) is joined with the others that name the same maamar; the group is one row of `pieces/` and its canonical sid is what `piece_sid` carries. Joins, in order, with the count of alias sids each joined:
+   - `vocab` (68): the sids listed together under one maamar in `vocab/hemshechim.json` (`pieces`), plus that maamar's own sid (the listed sid owned by the hemshech's work, else `piece:<work>:0:<its first words>`).
+   - `otzer_hm` (122): an otzer class's sid and the one HM sid it matched.
+   - `same_words` (43): the same words by spelling skeleton, with an abbreviation written out (`והי'` = והיה) and a trailing study-mode or part marker dropped (`לגירסא`, `לעיונא`, `סיכום`, `קטע`, `באמצע`, `חלק`); same rebbe family; owners equal, or a work and its rebbe; years equal, or an undated work's piece and a dated one whose year the work's recordings carry.
+   - `prefix` (49): one sid's words open the other's (two words, or one when only one piece of that rebbe and year starts with it) and only one group fits.
+   A join never merges two hemshech maamarim. The canonical sid is the maamar's own sid, else one an HM recording carries, else one owned by a work, else the one with most recordings. A piece exists only when a recording carries it.
+
+`pieces/` also files each piece: `rebbe` (the owner's rebbe, every row), `work` (the sid's owner, `work_method` `sid`, 441; else the single most specific work most of its recordings carry, `recordings`, 266; else null, 337), `year` (`sid` 605, `vocab` 83, else null 356), `kind` (`maamar` 1,028, `sicha` 16), `list_ref` (the hemshechim.json entry). The subjects tree still hangs a piece from the owner its sid names; the `recordings` work is in `pieces/` for a site that wants to file it under the work.
+
+## Before and after
+
+| | Before | After |
+|---|---|---|
+| Piece subjects | 2,350 | 1,044 |
+| without rebbe or work | 1,032 | 0 |
+| carried by no recording | 128 | 0 |
+| with recordings from both sites | 254 | 374 |
+| Recordings with a piece | 10,598 | 8,410 |
+| HM `hm_label` | 5,689 | 2,559 |
+| sites `pieces.json` rows (`kind`) | 2,361 (1,308 maamar, 1,032 category, 17 sicha, 4 label) | 1,052 (1,036 maamar, 16 sicha) |
+
+The 2,188 recordings that lost a piece are the non-maamar folders of fault 2 (1,039 קול רבינו sicha excerpts, 711 niggunim, 344 with no genre: Derech Mitzvosecha series labels 208, Kuntres uMaayan `מאמר א - מאמר כח` 68, Kuntres Etz HaChaim `אות א` 25, `ענינא דיומא` 24, halacha shelves 13; 105 farbrengens, 19 yechidus, 16 stories) **[V]**. Of the 5,689 old `hm_label` rows, 2,491 keep the same piece, 751 are now `hemshech` (420 of them on a different maamar), 124 `hm_title`, 68 `hm_label` on the canonical sid of an alias, 9 `title` **[V]**.
+
+Piece pages (the archive's `pieces.json`: canonical recordings, copies folded; speaker ids) **[V]**:
+
+| Maamar (Samach-Vav) | Before | After |
+|---|---|---|
+| החודש הזה | HM page 69 (8, 40, 77), otzer `piece:rashab:5666:החודש` 10 (8, 77) | one page, 49 (8, 40, 59, 77) |
+| ויולך | 18 (77) | 74 (8, 59, 77) |
+| זאת חוקת | 23 (40, 77) | 75 (8, 40, 59, 77) |
+| כי עמך | otzer `piece:rashab:5666:כי_עמך` 18 | 41, under the work |
+| אדם כי יקריב | none | 11 (8, 59) |
+| יום טוב של ראש השנה | 108 + otzer `piece:rashab:5666:יום_טוב_של` 29 | 107 on one page (adds speakers 36, 73) |
+| גדול יהיה (5722) | 15, plus 3 more pieces (`לגירסא`, `לעיונא`, `גדול_יהיה`) | 65 on one page |
+
+R. Yoel Kahn's 49 on the old החודש הזה page counted folder 30629's other four maamarim; now his 20 are on החודש הזה and the rest on their own pages. Speaker 59 (R. Shlomo Kaplan's English classes) joins through `hemshech` (`title` placement).
+
+## Examples: right and doubtful
+
+Right: folder 30629's items go to their five maamarim (`hemshech`); folder 30679 `יו"ט של ר"ה - לכל תכלה` (5659, 34 items) splits into seven maamarim (`hm_title`: שובה ישראל, לולב וערבה, וביום השמיני, פקדת הארץ, יחיינו מיומים, וביאור הענין, לכל תכלה); `piece:rebbe:5747:החודש` joins `piece:rebbe:5747:החודש_הזה_לכם` (`prefix`); `piece:rebbe:5720:לך_אמר_ליבי` joins `לך_אמר_לבי` (`same_words`); `piece:rashab:5672:אתם_נצבים` joins Ayin-Beis's `אתם_נצבים` (`same_words`: work and rebbe, the work's recordings carry 5672).
+
+Doubtful or wrong:
+- LT folders `להבין הטעם` (34822, 1249): their items are titled after the maamar the להבין continues (`שוש תשיש - כ.`, `אדם כי יקריב - ב.`), so they go to שוש תשיש / אדם כי יקריב (`hm_title`) and the folder's own sid is dropped (one of 4 folder sids no recording carries, `pieces_folder_sids_dropped`). Whether a להבין is its own maamar is an owner question.
+- `piece:torah_or:0:מי_כה` gathers four spellings (`מי_כה_אלוקינו`, `אלקינו`, `אלוקנו`) by `prefix`; right if Torah Or has one maamar that opens so **[G]**.
+- `piece:rebbe:5731:ארבעה_ראשי_שנים` (HM) and otzer's `piece:sefer_hamaamarim_melukat:0:ארבעה_ראשי_שנים` stay apart: the otzer class carries no year, so the undated work piece cannot be dated.
+- `piece:rebbe:5737:שובה_ישראל_הא` / `_הב` and `piece:rebbe:5742:עשרה_שיושבין_הא` / `_הב` stay apart from their base: `הא`/`הב` are not in the marker list (they may be parts or years) **[G]**.
+- Labels still carry the folder's date (`את ה' האמרת - תש"ל`, `אלה הדברים - ער"ח אב תשל"ו`): the label is the folder label's first maamar, not cleaned of its occasion.
+
+## What is left null, and why
+
+- **Non-maamar folders** (2,188 recordings above): they are not maamarim. Kuntres uMaayan's `מאמר N` (68) and Kuntres Etz HaChaim's `אות N` (25) are numbered sections and would be section sids (`sec:kuntres_umaayan:N`); the subjects classifier does not make them yet.
+- **English HM titles of maamarim with a year: pending an external list, not unmatchable.** 528 HM recordings in a `genre:maamar` path have an English title and no piece; 480 of them carry a year (title `(5714)` or a year facet): 277 Toras Menachem, 213 Sefer HaMaamarim Melukat, 10 Sefer HaMaamarim **[V]**. `VeNacha Oluv (5714)` is ונחה עליו of תשי"ד; a list of the Rebbe's maamarim by year (Toras Menachem, Melukat) with transliterated openings would place them (method e.g. `chabadorg_translit_year`, below). The subjects stage gives an English label no piece id on purpose (it could never meet its Hebrew sibling by words).
+- **otzer `none`** (769 recordings, 247 classes): their opening matches no HM piece. They keep their own sid as a piece (filed under rebbe and year); a canonical list would join or confirm them.
+
+## Hook for canonical lists
+
+Identity is a union of sids with a method per join, so an external list of maamarim plugs in as one more join before `otzer_hm`: for each list entry, the sids of the recordings it places (by opening and year, or by transliteration and year), joined under one method named for the list and the rule, with `list_ref` = `<list>:<entry id>` on the piece. A join never merges two entries of one list. Candidates, none fetched here:
+
+- **chabad.org Torah Texts** ([chabad-org-texts.md](chabad-org-texts.md)): Sefer HaMaamarim Melukat, 211 maamarim with stable article ids. Matching our 2,579 Melukat recordings by opening plus year places 2,092 on one article. On the d1-6 pieces those 2,092 carry 141 pieces in 131 articles, and a `chabadorg_title` join would merge 11 more pairs in 10 articles **[V]** (before d1-6: 21 pairs in 18 articles; `same_words` and `prefix` now make the other 10). Of the 11, the like spellings are right (`מרגלא_בפומי` / `בפומיה`, `בשעה_שעלה_למרום` / `_משה`); 3 pair different years (`באתי לגני` 5711 / 5731, 5720 / 5740; `ויגש אליו יהודה` 5725 / 5728) and 2 pair different openings (`להבין ענין פסח` / `שמחת`, `זה היום מסלול` / `תחלת`), which a year check and a three-word check would refuse. Its English Toras Menachem titles would take `chabadorg_translit_year`.
+- **chabadlibrary.org** ([chabadlibrary.md](chabadlibrary.md)): Hemshech Ayin-Beis in order (141 maamarim with occasion, year, first page), Melukat 214, Toras Menachem 5710–5733. It would settle the `uncertain` Ayin-Beis entries of hemshechim.json; no Samach-Vav.
+- **hebrewbooks.org** ([hebrewbooks.md](hebrewbooks.md)): the Kehot 2018 מפתח of ספר המאמרים תרס"ו. Not to be fetched (its terms); its findings are owner questions below.
+
+## Open questions for the owner
+
+1. The hemshech lists against the Kehot מפתח. The `hebrewbooks/` project (on the integration branch, not in this tree; `hebrewbooks/docs/hemshech-toc.md`, `hebrewbooks/data/hemshech_toc.json`, `hebrewbooks/data/vocab_crosswalk.json`) read the מפתח of both hemshechim: Samach-Vav has 61 maamarim (5666–5668), Ayin-Beis 93 through Vayeshev 5675. Of our `vocab/hemshechim.json` entries, 37 Samach-Vav and 39 Ayin-Beis match one row each; **19 Samach-Vav and 8 Ayin-Beis מפתח rows are missing from our list** (e.g. כי ידעתיו, וישלח יעקב, נר חנוכה, ויגש אליו, יהודה אתה, וילך איש, כי כאשר השמים in 5666; זאת חקת, וידבר פנחס … את הוי׳ האמרת in 5673); 6 Samach-Vav occasions disagree (החודש הזה is Bo, before ויולך; כי עמך is Vayakhel-Pekudei; אשריכם is Noach; קדוש אתה is the second day of Rosh Hashanah; והי׳ אור הלבנה is Tazria-Metzora; פנים בפנים is the second night of Shavuos) and 6 entries are out of order; two of our entries are two maamarim each (`ואברהם זקן – ויתן לך`, `בסוכות תשבו – ביום השמיני`); 2 Samach-Vav and 4 Ayin-Beis entries of ours have no מפתח row. The pieces stage files recordings by `list_ref` from hemshechim.json as it stands, so every one of these changes moves pieces: a missing maamar's recordings stay unfiled by the hemshech (they keep their own piece, with no `list_ref`), and a merged entry gives two maamarim one `list_ref`. hemshechim.json is not edited here (the owner reviews it). Once it is, a rebuild refiles the pieces with no code change; the מפתח number could also become a `list_ref` of its own (method `toc_number`, see the hook above).
+2. Is a להבין (`להבין הטעם` after שוש תשיש) its own piece, or part of the maamar it follows?
+3. Are `לגירסא` / `לעיונא` classes of one maamar one piece (as now), or should a piece page tell them apart (a column, not a separate piece)?
+4. May the 266 pieces whose work comes only from their recordings (`work_method` `recordings`, mostly Sefer HaMaamarim by year) be filed under that work in the site trees? Doing so moves them off the rebbe pages and makes three archive speaker-by-work pages heavier (below).
+5. Kuntres uMaayan `מאמר N` and Etz HaChaim `אות N`: make them numbered sections?
+
+## Effect on the sites
+
+The sites read `piece_sid` and the subjects as before. `sites/packages/data` takes the three new `piece_method` values and maps a teacher file's `u_piece` through `pieces/` `alias_sids` (8 gurari/baras sids now land on the canonical piece; 5 of them, 67 rows, had a piece page of their own before, e.g. gurari's `piece:rashab:5666:יום_טוב_של` 27 rows → `piece:hemshech_samach_vav:0:יוט_של_רה`). The reb-yoel Derech Mitzvosecha section pages group by series instead of by the series-label pieces that no longer exist. `check:consumable`: 216 failures against 215 before; the archive `page-slice` R1 cell rises 46 → 49 because two speaker-by-work pages now group by maamar with series subheadings (R. Leibel Altein, Hemshech Samach-Vav: 20 maamarim instead of 2 years; R. Yosef Yitzchok Ofen, Torah Or, twice: `מי כה` now 5 recordings in 3 series). That is a layout weight on a better split, left for the site owners.
