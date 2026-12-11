@@ -266,6 +266,7 @@
   {"rank":10,"rid":1007485,"score":19.272,"reasons":["hm_credit_no_match","piece_dibur_only"],"need":"first_2min","reason_leverage":{"hm_credit_no_match":13,"piece_dibur_only":13},"title":"לקוטי תורה פרשת ברכה ד\"ה מזמור שיר (השני) – חלק א'"}
  ],
  "facts":{
+  "cal_adar_i_from_topic":6,
   "class_matches_accepted":356,
   "class_matches_files":1766,
   "clusters_cross_site":2069,

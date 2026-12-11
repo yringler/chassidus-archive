@@ -51,12 +51,21 @@ HM files Adar I days under a month category named plain `אדר` / `Adar`. Examp
 **Why the data could not give it directly.** HM's category title is `אדר` in both years. Only the children's titles say which Adar it is.
 
 **Counts.**
-- 152 recordings changed `cal` and `cal_role`: 60 leap-year daily Tanya, 30 Hayom Yom, 22 Sefer HaMaamarim Melukat, and the rest farbrengens and sichos. Before, 158 rows carried an Adar I day beside `cal:06`, 120 of them without `cal:13`. The other 38 were filed both under a plain Adar by month and under Adar I by year. Now 6 rows carry one.
+- 152 recordings changed `cal` and `cal_role`: 60 leap-year daily Tanya, 30 Hayom Yom, 22 Sefer HaMaamarim Melukat, and the rest farbrengens and sichos. Before, 158 rows carried an Adar I day beside `cal:06`, 120 of them without `cal:13`. The other 38 were filed both under a plain Adar by month and under Adar I by year. Now none do (with the topic rule below).
 - 7 rows changed `hm_event.name`, because it strips the row's month names:
   - `ואתה תצוה - · חלק ג - אדר-סיון` keeps the `אדר` it had wrongly lost;
   - a bare date label `יד אדר א'` is no longer taken as an event name, so `hm_event_named` went from 19,670 to 19,668.
 
-**Wrong or left.** 6 rows still carry `cal:06` next to `cal:13-14`. They are classes filed under an Adar day whose title or event name says פורים קטן (rid 7062, 8658, 8661, 8712, …). The Adar I day comes from the title fill, not the path, and this rule does not touch it. 2 rows carry `cal:06-DD` under a Shevat path, from title-extracted dates, which is the same kind of case.
+**From an HM topic** (`adar_i_from_topics`, same tests). Six more rows got their Adar I day from the HM topic פורים קטן (`cal:13-14`), which is added after the path is folded, while the path put them under a plain `אדר`. They are Purim sichos and maamarim in the topic trees (לקט שיחות and קול רבינו: `אדר / יד - אדר`, which holds dozens of Purim sichos tagged 14 Adar), and all six are from leap years (5687, 5738, 5741, 5744, 5746). The function applies only when every year tag of the item is a leap year: outside a leap year, Purim Katan can only be a reference. It changes the item as follows:
+- the path's `cal:06` becomes `cal:13`;
+- a path day of the same date is folded into the topic's day (`cal:06-14` beside `cal:13-14`);
+- a path day of another date stays as filed.
+
+Results (summary `cal_adar_i_from_topic` 6):
+- rid 7062, 8712, 8724 and 8726 are now `cal:13` + `cal:13-14`.
+- rid 8658 and 8661 sit under `יב - אדר`. They keep `cal:06` + `cal:06-12` and add `cal:13` beside `cal:13-14`, because neither the path nor the topic says which Adar their 12th was. Their three siblings under that folder are Pnei Menachem yechidus entries and stay 12 Adar.
+
+**Left, correctly.** Two sichos under `שבט / י - שבט` (rid 8358, 8607) carry `cal:06-07` and `cal:06-09` from the HM topics ז אדר and ט אדר. These are the days they speak about (Moshe Rabbeinu's passing, the Frierdiker Rebbe's arrival in America), with role `occasion`, not when they were said.
 
 ## Samples (SPEC §8)
 
