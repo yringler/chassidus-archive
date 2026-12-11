@@ -1393,6 +1393,18 @@ def run(ctx):
         tail = sid.rsplit(':', 1)[1]
         return int(tail) if tail.isdigit() else None
 
+    def cal_kind(sid):
+        # What a cal: subject is, from the calendar vocabulary, so a site tells a named day from a plain date
+        # without reading its label: `month` (cal:03), `date` (cal:03-05: labelled with the date, `5 Kislev`),
+        # `named_date` (cal:03-25 Chanuka: a fixed date the vocabulary names, labelled with the name), `named` (a
+        # named day with no fixed date, cal:shabbos_shuva). Other facets: null.
+        if not sid.startswith('cal:'):
+            return None
+        m = re.fullmatch(r'cal:(\d\d)(-\d\d)?', sid)
+        if m and m.group(1) in month_by_num:
+            return ('named_date' if day_by_date.get(sid) else 'date') if m.group(2) else 'month'
+        return 'named' if sid[4:] in V.days else None
+
     def cap(xs):
         xs = sorted(xs)
         return xs[:MAX_LIST]
@@ -1419,7 +1431,7 @@ def run(ctx):
         aliases = aliases[:12]
         subj.append({'key': HK.key(sid), 'sid': sid, 'facet': SUBJECT_FACET[sid.split(':')[0]],
                      'label_he': he, 'label_en': en, 'parent_sid': parent_of(sid), 'n': section_number(sid),
-                     'aliases': aliases,
+                     'cal_kind': cal_kind(sid), 'aliases': aliases,
                      'otzer_sources': cap(oz_src.get(sid, ())), 'hm_sources': cap(hm_src.get(sid, ())),
                      'otzer_recordings': oz_rec.get(sid, 0), 'hm_recordings': hm_rec.get(sid, 0)})
     subj.sort(key=lambda r: r['key'])

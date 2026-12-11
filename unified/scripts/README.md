@@ -10,6 +10,7 @@ Python 3 standard library only. Run every script with `python3 -I` (isolated mod
 | `norm.py` | Shared Hebrew normalization: niqqud, geresh/gershayim variants, label key `norm`, title words and Jaccard, speaker-name titles/tokens/consonant skeleton/first-name variants, gematria, years. Run alone: self-tests | — |
 | `shards.py` | Byte copy of `../otzer/scripts/shards.py`: `write_shards`, `read_shards`, `write_small_json`, `python3 -I scripts/shards.py verify <dir>…` | — |
 | `speakers.py` … `summary.py` | The stages, one module each (below) | via `ctx` |
+| `hm_category_facts.py` | Not a stage: the recordings stage's `tanya_cycle` and `hm_event` rules, read from HM category titles (`data/README.md` "recordings"). Run alone: self-tests | — |
 | `label_queue.py` | *(Subjects agent)* `export` writes `work/labels/batch-NNN.json`; `import` validates the answers and writes `data/mappings/label_map/`. Not a build stage | `work/labels/` → `data/mappings/label_map/` |
 | `verify.py` | The SPEC §8 invariants; `--twice` also builds twice and compares bytes. Exit 1 on failure | `data/`, inputs |
 | `sample.py <dataset> <tier> <n> <seed> [--where col=value] [--cols a,b]` | A reproducible sample for hand-checking (SPEC §8 sample table) | `data/<dataset>/` → stdout |
