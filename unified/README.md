@@ -11,6 +11,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | The rules, thresholds, measured counts, fixes after the independent check and sample results | [docs/method.md](docs/method.md) |
 | How to decide a review row and which override file to edit | [docs/review-guide.md](docs/review-guide.md) |
 | Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
+| chabadlibrary.org as a source of maamar lists (order, occasion, year, first page) and sefer structure: its API, coverage against our data, risks, a proposed capture | [docs/chabadlibrary.md](docs/chabadlibrary.md) |
 | The one-time LLM label mapping: scope, prompt, gate | [docs/llm-label-mapping.md](docs/llm-label-mapping.md) |
 | **One row per recording** across both sites, with speaker, facets, series, cluster and match tier | `data/recordings/` |
 | Unified speakers (otzer terms and HM authors merged) | `data/speakers/` |
