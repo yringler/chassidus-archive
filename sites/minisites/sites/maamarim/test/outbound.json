@@ -342,13 +342,6 @@
    "pages": 1
   },
   {
-   "href": "/kol-rabbeinu/day/13-14/",
-   "from": [
-    "/maamarim/m/58c1200758/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/kol-rabbeinu/f/5711-05-10/",
    "from": [
     "/maamarim/m/5228a71289/"
@@ -1272,6 +1265,13 @@
    "href": "/kol-rabbeinu/f/5738-12-18/",
    "from": [
     "/maamarim/m/c661070899/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5738-13-14/",
+   "from": [
+    "/maamarim/m/58c1200758/"
    ],
    "pages": 1
   },
