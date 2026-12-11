@@ -87,7 +87,7 @@
   },
   {
    "path": "data/recordings/",
-   "about": "one row per recording on either site: speaker, facets, piece, series, cluster, match tier",
+   "about": "one row per recording on either site: speaker, facets, piece, series, cluster, match tier, daily-Tanya cycle, HM event label",
    "manifest": "data/recordings/manifest.json",
    "rows": 35149,
    "key": "rid"
@@ -214,6 +214,10 @@
   {
    "path": "scripts/text_fields.py",
    "about": "the parses of titles and labels behind the *_method columns (title parts, mitzvah numbers, talks, label script and number, short labels); tests in scripts/test_text_fields.py"
+  },
+  {
+   "path": "scripts/hm_category_facts.py",
+   "about": "recordings tanya_cycle and hm_event: the daily-Tanya cycle and the event label/name read from HM category titles (self-tests: python3 -I scripts/hm_category_facts.py)"
   }
  ]
 }

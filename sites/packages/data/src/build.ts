@@ -520,6 +520,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       rebbe: r.rebbe ?? [], work: r.work ?? [], section: r.section ?? [], parsha: r.parsha ?? [], cal: r.cal ?? [],
       year: r.year ?? [], genre: r.genre ?? [], topics: r.topics ?? [], persons: r.persons ?? [], cal_role: r.cal_role ?? {},
       piece_sid: r.piece_sid, piece_method: r.piece_method, f,
+      tanya_cycle: r.tanya_cycle ?? null, hm_event: r.hm_event ?? null,
       series_id: x.teacher ? x.folder : r.series_id === null ? null : String(r.series_id),
       cluster: cl ? { id: cl.id, kind: cl.kind, canonical: cl.canonical, members: cl.members } : null,
       canonical: canonicalOf(x.id) === x.id, xmatch_tier: r.xmatch_tier,
@@ -636,6 +637,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       total: { recordings: (tot[i] as (typeof tot)[number]).n, hours: hours((tot[i] as (typeof tot)[number]).secs), speakers: (tot[i] as (typeof tot)[number]).sp.size },
       ...(row.facet === 'piece' ? { kind: pieceKind(s, row.label_he, row.parent_sid) } : {}),
       ...(row.short_method ? { short: { he: row.short_he ?? null, en: row.short_en ?? null, method: row.short_method } } : {}),
+      ...(row.cal_kind ? { cal_kind: row.cal_kind } : {}),
     };
   });
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));

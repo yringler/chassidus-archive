@@ -4,7 +4,7 @@
  * and the day's Rambam (one and three chapters) and Tanya Yomi portions from
  * `@hebcal/learning` (owner decision 5).
  */
-import { DailyLearning, HDate, HebrewCalendar, Locale, flags as HF, gematriya, type Event } from '@hebcal/core';
+import { DailyLearning, HDate, HebrewCalendar, Locale, RoshHashanaEvent, flags as HF, gematriya, type Event } from '@hebcal/core';
 import '@hebcal/learning';
 import type { Vocab } from './inputs';
 import type { DailyReading, Luach, LuachDay, LuachEvent, RambamPortion, Sid } from './types';
@@ -39,6 +39,24 @@ const TANYA_SECTION: Record<string, string> = {
 const RAMBAM_FIX: Record<string, string> = { 'ביכורים_ושאר_מתנות_כהונה_שבגבולין': 'ביכורים_ושאר_מתנות_כהונה' };
 
 const stripNikud = (s: string): string => s.normalize('NFD').replace(/[֑-ׇ]/g, '').normalize('NFC');
+
+/** hebcal's flag names (`CHAG`, `CHANUKAH_CANDLES`, `YOM_KIPPUR_KATAN` …), in hebcal's bit order. */
+const FLAG_NAMES = (Object.entries(HF) as [string, number][]).filter(([, v]) => typeof v === 'number' && v > 0).sort((a, b) => a[1] - b[1]);
+/** The names of the flags set on an event (`LuachEvent.kinds`). */
+export const flagNames = (f: number): string[] => FLAG_NAMES.filter(([, v]) => (f & v) !== 0).map(([k]) => k);
+
+/**
+ * An event's name without the year: hebcal's `RoshHashanaEvent` alone renders its year
+ * (`Rosh Hashana 5787`); its name is hebcal's `basename()` and that name's translation. Every
+ * other event's name is its rendering. No string of hebcal's is split.
+ */
+export function eventName(e: Event): { en: string; he: string } {
+  if (e instanceof RoshHashanaEvent) {
+    const b = e.basename();
+    return { en: b, he: stripNikud(Locale.gettext(b, 'he')) };
+  }
+  return { en: e.getDesc(), he: stripNikud(e.render('he')) };
+}
 
 interface Reading {
   name?: string;
@@ -161,6 +179,7 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
         desc, he: stripNikud(e.render('he')), cat: (e.getCategories?.() ?? []).join('/'),
         chag: (f & HF.CHAG) !== 0, erev: (f & HF.EREV) !== 0,
         day: typeof day === 'number' ? day : null,
+        name: eventName(e), base: e.basename(), kinds: flagNames(f),
         only: dia && il ? null : dia ? 'diaspora' : 'israel',
         sid: sid !== null && sids.has(sid) ? sid : null,
       };

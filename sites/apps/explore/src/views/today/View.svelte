@@ -157,8 +157,8 @@
   );
   const shortFmt = $derived(new Intl.DateTimeFormat(ui.lang === 'he' ? 'he-IL' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }));
   const civil = (d: string, short = false) => (short ? shortFmt : civilFmt).format(new Date(`${d}T00:00:00Z`));
-  /** A date subject's label when it names the day ("Purim Katan"), not just the date. */
-  const named = (s: Subject | undefined) => (s && s.label_en && !/^\d+ /.test(s.label_en) ? labelOf(s) : '');
+  /** A calendar subject's label when it names the day ("Purim Katan"), not just the date: its `cal_kind`. */
+  const named = (s: Subject | undefined) => (s && (s.cal_kind === 'named_date' || s.cal_kind === 'named') ? labelOf(s) : '');
   const sidLabel = (sid: Sid) => labelOf(data.subjectBySid(sid)) || sid.replace(/^\w+:/, '').replace(/_/g, ' ');
   /**
    * Every named day of the selected date: the date's own name ("Yud-Tes Kislev"), then the luach's

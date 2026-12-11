@@ -35,6 +35,11 @@ Columns:
                       title ('P159, N323'; text_fields.mitzvos), method `title`; null otherwise
   audio_kind, audio_kind_method   `talk` on a niggun (genre:niggun) whose title says it is a talk
                       ('מקורות …', 'SPEACH 2'; text_fields.is_talk), method `title`; null otherwise
+  tanya_cycle         HM daily-Tanya rows (work:tanya/daily): {cycle: regular | leap, method, hm_category_id},
+                      from the titles of the item's categories (hm_category_facts.tanya_cycle); else null
+  hm_event            HM rows: {label, label_method, name, hm_category_id}: the item's category name as an
+                      event label and what it says beyond its date and year (hm_category_facts.hm_event);
+                      otzer rows and HM rows without categories: null
 
 Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in the series), decision a
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
@@ -46,6 +51,7 @@ import collections
 import re
 
 import hemshech
+import hm_category_facts as hcf
 import ids
 import norm
 import class_titles
@@ -252,10 +258,36 @@ def run(ctx):
         talk = 'genre:niggun' in r['genre'] and text_fields.is_talk(r['title'])
         r.update({'audio_kind': 'talk' if talk else None, 'audio_kind_method': 'title' if talk else None})
     rows.sort(key=lambda r: r['rid'])
+    full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap
         for k in ('topics', 'hm_category_ids'):
             while r[k] and len(xref_dump(r)) > 1900:
                 r[k] = r[k][:-1]
+
+    # Category facts, from the item's full category list (before the cap above trims it).
+    cats = inp.by_key('hm_categories')
+    subj_he = {s['sid']: s['label_he'] for s in ctx.rows('subjects')}
+    months_he = {h for sid, h in subj_he.items() if h and re.fullmatch(r'cal:\d\d', sid)}
+    cycles = collections.Counter()
+    events = collections.Counter()
+    for r in rows:
+        r['tanya_cycle'] = r['hm_event'] = None
+        if r['src'] != 'hm':
+            continue
+        paths = []
+        for c in full_cats[r['rid']] or []:
+            cat = cats.get(c)
+            if cat:
+                paths.append([(i, (cats[i]['title'] or '').strip() if i in cats else '') for i in cat['path_ids']])
+        if 'work:tanya/daily' in (r['work'] or []):
+            r['tanya_cycle'] = hcf.tanya_cycle(paths)
+            if r['tanya_cycle']:
+                cycles[r['tanya_cycle']['cycle']] += 1
+        cal = sorted(r['cal'] or [], key=lambda s: (hcf.cal_sort_key(s), s))
+        r['hm_event'] = hcf.hm_event(paths, months_he, [subj_he[s] for s in cal if subj_he.get(s)])
+        if r['hm_event']:
+            events[r['hm_event']['label_method']] += 1
+            events['named'] += r['hm_event']['name'] is not None
 
     # language overrides: series first, then single recordings
     by_rid = {r['rid']: r for r in rows}
@@ -292,6 +324,10 @@ def run(ctx):
     ctx.fact('recordings_hm_hours', round(sum(r['duration_s'] or 0 for r in hm) / 3600, 1))
     for k in ('dibur_year', 'dibur_only', 'none'):
         ctx.fact(f'piece_method_{k}', pm[k])
+    for k in ('regular', 'leap'):
+        ctx.fact(f'tanya_cycle_{k}', cycles[k])
+    for k in ('leaf', 'month_parent', 'parent_tail', 'named'):
+        ctx.fact(f'hm_event_{k}', events[k])
     ctx.fact('recordings_with_work', sum(1 for r in rows if r['work']))
     ctx.fact('recordings_from_title', sum(1 for r in rows if any(x.startswith('from_title') for x in r['flags'])))
     for k in ('hash', 'part_word'):

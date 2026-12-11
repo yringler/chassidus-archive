@@ -476,6 +476,19 @@ export interface RecordingDetail {
   piece_method: PieceMethod | null;
   /** As the index `f` column. */
   f: SubjectIndex[];
+  /**
+   * HM daily-Tanya rows (`work:tanya/daily`): which yearly cycle the row is, from unified
+   * `recordings.tanya_cycle` (parsed there from the HM category titles, `method`
+   * `hm_category_title`); null on every other row. Added in pipeline d1-6; absent in older builds
+   * and the fixture.
+   */
+  tanya_cycle?: TanyaCycle | null;
+  /**
+   * HM rows: the row's HM category name as an event label, and what it says beyond its date and
+   * year, from unified `recordings.hm_event`; null on otzer and teacher rows. Added in pipeline
+   * d1-6; absent in older builds and the fixture.
+   */
+  hm_event?: HmEvent | null;
   series_id: SeriesId | null;
   /** Tier-A cluster; null when the row is in none. */
   cluster: ClusterRef | null;
@@ -667,7 +680,40 @@ export interface Subject {
    * older builds.
    */
   kind?: PieceKind;
+  /**
+   * `cal:` subjects only: what the subject is, from unified `cal_kind` (the calendar vocabulary,
+   * not the label): `month` (`cal:03`), `date` (`cal:03-05`, labelled with its date, `5 Kislev`),
+   * `named_date` (a fixed date the vocabulary names, labelled with the name: `cal:03-25`
+   * Chanuka), `named` (a named day with no fixed date, `cal:shabbos_shuva`). A view that
+   * shows "days with a name of their own" reads this, never the label. Absent on other facets.
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  cal_kind?: CalKind;
 }
+
+/** `RecordingDetail.tanya_cycle`: unified `recordings.tanya_cycle` as is. */
+export interface TanyaCycle {
+  cycle: 'regular' | 'leap';
+  /** Always `hm_category_title`: a `שנה מעוברת` / `Leap` or `שנה פשוטה` / `Regular` category title on the row's path. */
+  method: 'hm_category_title';
+  /** The category whose title said it. */
+  hm_category_id: number;
+}
+
+/** `RecordingDetail.hm_event`: unified `recordings.hm_event` as is (`../unified/data/README.md`). */
+export interface HmEvent {
+  /** The category name: the leaf of the row's `התוועדות חסידים` path (else its first path), with its parent where `label_method` says. */
+  label: string;
+  /** `leaf` (the leaf title), `month_parent` (`<parent> · <month leaf>`), `parent_tail` (`<leaf> · <parent after ' - '>`). */
+  label_method: 'leaf' | 'month_parent' | 'parent_tail';
+  /** What `label` says beyond its Hebrew year and the row's dates (`מלוה מלכה`); null when nothing is left. Always a parse of `label`. */
+  name: string | null;
+  /** The leaf category the label was taken from. */
+  hm_category_id: number;
+}
+
+/** `Subject.cal_kind`. */
+export type CalKind = 'month' | 'date' | 'named_date' | 'named';
 
 // ---------------------------------------------------------------------------
 // series.json
@@ -997,6 +1043,26 @@ export interface LuachEvent {
   only: 'diaspora' | 'israel' | null;
   /** The archive's `cal:` named-day sid for the event (`cal:rosh_chodesh`, `cal:parshas_zachor`), or null. */
   sid: Sid | null;
+  /**
+   * The event's name without the year, from hebcal's objects, not its strings: a
+   * `RoshHashanaEvent` (the one event hebcal renders with its year, `Rosh Hashana 5787`) is its
+   * `basename()` and that name's Hebrew (`Rosh Hashana`, `ראש השנה`); every other event is `desc`
+   * and `he`. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  name?: Bilingual;
+  /**
+   * hebcal's `basename()`: the holiday the event is a day of (`Chanukah` for every Chanukah day
+   * and its eve, `Pesach` for `Erev Pesach` … `Pesach VIII`, `Rosh Hashana` for both days).
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  base?: string;
+  /**
+   * The names of hebcal's `flags` set on the event (`getFlags()`), in hebcal's bit order:
+   * `CHAG`, `EREV`, `CHANUKAH_CANDLES`, `MINOR_HOLIDAY`, `MODERN_HOLIDAY`, `YOM_KIPPUR_KATAN`,
+   * `BEHAB`, `ROSH_CHODESH` … For an event in both schedules, the diaspora event's flags. A site
+   * tests these, never `desc`. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  kinds?: string[];
 }
 
 /**

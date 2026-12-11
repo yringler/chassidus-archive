@@ -138,10 +138,11 @@ export function yomTovRuns(cfg: IndexConfig['rotate'], from: string, to: string)
     const h = names.get(e.basename());
     if (!h) continue;
     const f = e.getFlags();
+    // Eves are not the day: Erev Pesach, and Chanukah's first candle (hebcal flags it EREV; it has no `chanukahDay`).
     if (f & flags.EREV) continue;
     if (NOT_CHAG.has(h.name)) {
-      // Chanukah by its days (not the eve's first candle); Purim itself, not Shushan or Katan.
-      if (/1 Candle$/.test(e.getDesc()) || (h.name === 'Purim' && e.getDesc() !== 'Purim')) continue;
+      // Purim itself (hebcal's event id), not Shushan or Katan.
+      if (h.name === 'Purim' && e.getDesc() !== 'Purim') continue;
     } else if (!(f & flags.CHAG)) continue;
     const d = iso(e.getDate().greg());
     if (!byDay.has(d)) byDay.set(d, { en: h.en, he: h.he });

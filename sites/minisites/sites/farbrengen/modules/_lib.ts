@@ -131,6 +131,8 @@ export interface Ev {
   /** The month when the source gives no day. */
   month: string | null;
   label: string | null;
+  /** What `label` says beyond its date and year (the first row's `hm_event.name`), or null. */
+  name: string | null;
   rows: Row[];
   secs: number;
 }
@@ -146,6 +148,7 @@ export function events(ctx: SiteCtx): Ev[] {
       days: e.days,
       month: e.month,
       label: e.label,
+      name: e.name,
       rows: e.rows,
       secs: e.secs,
     })),
@@ -224,26 +227,6 @@ export function whenHtml(ctx: SiteCtx, e: Ev, link = true): string {
   return pair('no date given', 'ללא תאריך');
 }
 
-const norm = (s: string) => s.replace(/[׳']/g, "'").replace(/[״"]/g, '"').replace(/\s+/g, ' ').trim();
-
-/**
- * What the event's HM name says beyond its date and year: "מלוה מלכה" of "י״ט כסלו ה׳תש״פ ·
- * מלוה מלכה", nothing of "סוכות ה'תשפ"ז" on a Sukkos 5787 farbrengen. Null when nothing is left.
- */
-export function labelRest(ctx: SiteCtx, e: Ev): string | null {
-  if (!e.label) return null;
-  // The year ("ה'תשפ"ב"), then each date label, matched with or without geresh/gershayim.
-  let rest = norm(e.label).replace(/(^|\s)ה?'?ת[א-ת]*"[א-ת](?=\s|$)/g, ' ');
-  // Longest labels first, so "יט כסלו" goes before the month "כסלו".
-  const labels = e.cal.map((s) => ctx.subject(s)?.label_he).filter((x): x is string => !!x).sort((a, b) => b.length - a.length);
-  for (const he of labels) {
-    const chars = norm(he).replace(/['"]/g, '').split('');
-    rest = rest.replace(new RegExp(chars.map((c) => `${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"]?`).join('')), ' ');
-  }
-  rest = rest.replace(/\s+/g, ' ').replace(/^[\s\-–·,]+|[\s\-–·,]+$/g, '').trim();
-  return rest.replace(/['"\s]/g, '').length > 2 ? rest : null;
-}
-
 /**
  * One event as a row at the long table: who (or the event name), when, year, parts and length,
  * linking to its page. `show` picks the fields the surrounding page does not already say.
@@ -251,7 +234,7 @@ export function labelRest(ctx: SiteCtx, e: Ev): string | null {
 export function eventRow(ctx: SiteCtx, e: Ev, show: { who?: boolean; when?: boolean; year?: boolean } = {}): string {
   const h = eventHref(ctx, e.key);
   const who = show.who !== false ? `<span class="fb-who">${whoHtml(ctx, e.speaker)}</span>` : '';
-  const nm = e.speaker === null ? e.label : labelRest(ctx, e);
+  const nm = e.speaker === null ? e.label : e.name;
   const name = nm ? `<span class="fb-name" dir="auto">${esc(nm)}</span>` : '';
   const when = show.when ? `<span class="fb-when">${whenHtml(ctx, e, false)}</span>` : '';
   const year = show.year ? yearHtml(e.year) : '';

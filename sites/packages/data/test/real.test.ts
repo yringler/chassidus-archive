@@ -134,6 +134,19 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(k30?.events?.map((e) => e.desc)).toEqual(expect.arrayContaining(['Rosh Chodesh Tevet', 'Chanukah: 7 Candles']));
     expect(k30?.events?.find((e) => e.desc.startsWith('Chanukah'))?.day).toBe(6);
     expect(k30?.learning.rambam1?.halachos?.[0]?.he).toBe('הלכות שחיטה');
+    // d1-6: hebcal's flags by name, its basename, and a year-free name (Rosh Hashana alone renders a year).
+    const chan = k30?.events?.find((e) => e.day === 6);
+    expect(chan?.kinds).toEqual(expect.arrayContaining(['CHANUKAH_CANDLES', 'MINOR_HOLIDAY']));
+    expect(chan?.base).toBe('Chanukah');
+    const rh = luach.days.find((d) => d.d === '2027-10-02')?.events?.find((e) => e.base === 'Rosh Hashana' && e.chag);
+    expect(rh?.desc).toBe('Rosh Hashana 5788');
+    expect(rh?.name).toEqual({ en: 'Rosh Hashana', he: 'ראש השנה' });
+    const eve = luach.days.find((d) => d.d === '2026-12-04')?.events?.find((e) => e.base === 'Chanukah');
+    expect(eve?.day).toBeNull();
+    expect(eve?.kinds).toEqual(expect.arrayContaining(['CHANUKAH_CANDLES', 'EREV']));
+    const subs = new Map(j<Subject[]>(DATA_FILES.subjects).map((x) => [x.sid, x]));
+    expect([subs.get('cal:03')?.cal_kind, subs.get('cal:03-05')?.cal_kind, subs.get('cal:03-25')?.cal_kind, subs.get('cal:shabbos_shuva')?.cal_kind]).toEqual(['month', 'date', 'named_date', 'named']);
+    expect(subs.get('work:tanya')?.cal_kind).toBeUndefined();
     const counts = j<CalendarCounts>(DATA_FILES.calendarCounts);
     expect(counts.by_role?.['cal:03-30']).toBeDefined();
   }, 60_000);

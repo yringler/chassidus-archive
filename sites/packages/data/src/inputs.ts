@@ -5,7 +5,7 @@
  */
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, CalRole, SiteConfig } from './types';
+import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaCycle } from './types';
 
 export interface URecording {
   rid: number;
@@ -47,6 +47,10 @@ export interface URecording {
   /** `talk` on a niggun whose title says so (unified; text_fields.is_talk). */
   audio_kind?: 'talk' | null;
   audio_kind_method?: 'title' | null;
+  /** unified `tanya_cycle` (HM daily-Tanya rows); absent on teacher rows built here. */
+  tanya_cycle?: TanyaCycle | null;
+  /** unified `hm_event` (HM rows); absent on teacher rows built here. */
+  hm_event?: HmEvent | null;
 }
 
 export interface USpeaker {
@@ -71,6 +75,8 @@ export interface USubject {
   n?: number | null;
   /** A piece: whether `label_he` already spells the piece's year (unified `label_year`); null on other facets, absent on pieces added here. */
   label_year?: boolean | null;
+  /** cal: subjects only: unified `cal_kind` (month, date, named_date, named); null elsewhere. */
+  cal_kind?: 'month' | 'date' | 'named_date' | 'named' | null;
   aliases: string[] | null;
   /** A short label and where it comes from (unified `short_he`, `short_en`, `short_method`). */
   short_he?: string | null;

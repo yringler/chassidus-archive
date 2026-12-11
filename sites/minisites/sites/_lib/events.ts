@@ -24,21 +24,27 @@ const ASH: [RegExp, string][] = [
   [/\bBechorot\b/g, 'Bechoros'],
   [/\bHaBanot\b/g, 'HaBanos'],
   [/\bLaBehemot\b/g, 'LaBehemos'],
-  [/\s+\d{4}$/, ''],
 ];
 
-/** Days the collection does not name: Israeli modern days, Yom Kippur Katan, BeHaB. */
+/** hebcal flags (`LuachEvent.kinds`) of days the collection does not name: Israeli modern days, Yom Kippur Katan, BeHaB. */
+const SKIP_KINDS = ['MODERN_HOLIDAY', 'YOM_KIPPUR_KATAN', 'BEHAB'];
+
+/** Days the collection does not name (a build without `kinds` skips only the other schedule's days). */
 function skipped(e: LuachEvent, israel: boolean): boolean {
   if (e.only === (israel ? 'diaspora' : 'israel')) return true;
-  return e.cat.includes('modern') || /^Yom Kippur Katan|BeHaB/.test(e.desc);
+  return (e.kinds ?? []).some((k) => SKIP_KINDS.includes(k));
 }
 
-/** One event's display name. Chanukah's days are counted by day, not by candles. */
+/**
+ * One event's display name: `name` (hebcal's name without the year), respelled the collection's
+ * way. Chanukah's days (`day`, hebcal's `chanukahDay`, set on Chanukah events alone) are counted
+ * by day, not by candles. A build without `name` shows `desc` and `he` as they are.
+ */
 export function eventLabel(e: LuachEvent): Bilingual {
-  if (e.day !== null && /^Chanukah/.test(e.desc)) return { en: `Chanukah: day ${e.day}`, he: `חנוכה: יום ${hebNum(e.day)}׳` };
-  let en = e.desc;
+  if (e.day !== null) return { en: `Chanukah: day ${e.day}`, he: `חנוכה: יום ${hebNum(e.day)}׳` };
+  let en = e.name?.en ?? e.desc;
   for (const [re, to] of ASH) en = en.replace(re, to);
-  return { en, he: e.he.replace(/\s+\d{4}$/, '') };
+  return { en, he: e.name?.he ?? e.he };
 }
 
 /** The named days of a luach day (diaspora unless `israel`), in hebcal's order. */

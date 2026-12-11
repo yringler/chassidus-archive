@@ -90,6 +90,8 @@ export const RecordingDetailC = obj({
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),
   piece_method: nul(lit('dibur_year', 'dibur_only', 'none', 'hm_label', 'title', 'teacher')), f: arr(int), series_id: nul(str),
+  tanya_cycle: nul(obj({ cycle: lit('regular', 'leap'), method: lit('hm_category_title'), hm_category_id: int })),
+  hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int })),
   cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int }, ['pos'])),
   ids: obj({
@@ -110,7 +112,7 @@ export const RecordingDetailC = obj({
   title_part: obj({ stem: str, n: int, method: lit('hash', 'part_word') }),
   mitzvos: obj({ p: arr(int), n: arr(int), method: lit('title') }),
   audio_kind: obj({ kind: lit('talk'), method: lit('title') }),
-}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind']);
+}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 
@@ -122,9 +124,9 @@ export const SpeakerC = obj({
 export const SubjectC = obj({
   i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), n: nul(int), ord: int, aliases: arr(str),
   slug: str, path: str, recordings: int, canonical: int, hours: num, speakers: int, total: totals,
-  kind: lit('maamar', 'sicha', 'category', 'label'),
+  kind: lit('maamar', 'sicha', 'category', 'label'), cal_kind: lit('month', 'date', 'named_date', 'named'),
   short: obj({ he: nul(str), en: nul(str), method: lit('vocab', 'work_prefix') }),
-}, ['total', 'kind', 'n', 'short']);
+}, ['total', 'kind', 'n', 'cal_kind', 'short']);
 
 export const SeriesC = obj({
   id: str, kind: lit('series', 'teacher_folder'), src, speaker_id: nul(int), work: nul(str), section_scope: arr(str), label: str,
@@ -180,7 +182,8 @@ const reading = nul(obj({
 }, ['halachos', 'brief']));
 const luachEvent = obj({
   desc: str, he: str, cat: str, chag: bool, erev: bool, day: nul(int), only: nul(lit('diaspora', 'israel')), sid: nul(str),
-});
+  name: bilingual, base: str, kinds: arr(str),
+}, ['name', 'base', 'kinds']);
 export const LuachC = obj({
   from: str, to: str,
   days: arr(obj({

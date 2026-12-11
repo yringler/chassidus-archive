@@ -12,6 +12,7 @@ Python 3 standard library only. Run every script with `python3 -I` (isolated mod
 | `shards.py` | Byte copy of `../otzer/scripts/shards.py`: `write_shards`, `read_shards`, `write_small_json`, `python3 -I scripts/shards.py verify <dir>…` | — |
 | `speakers.py` … `summary.py` | The stages, one module each (below) | via `ctx` |
 | `hemshech.py` | *(pipeline d1-6)* Which maamar of a hemshech a recording studies, from the hand-made `data/vocab/hemshechim.json` (rule and methods in its docstring and `../data/README.md` `hemshech_maamarim/`). Not a stage: `recordings` calls `emit`, and `../../gurari/scripts/hemshech_maamarim.py` imports `Placer`. Run alone: self-tests | `data/vocab/hemshechim.json` → `data/hemshech_maamarim/` |
+| `hm_category_facts.py` | Not a stage: the recordings stage's `tanya_cycle` and `hm_event` rules, read from HM category titles (`data/README.md` "recordings"). Run alone: self-tests | — |
 | `label_queue.py` | *(Subjects agent)* `export` writes `work/labels/batch-NNN.json`; `import` validates the answers and writes `data/mappings/label_map/`. Not a build stage | `work/labels/` → `data/mappings/label_map/` |
 | `verify.py` | The SPEC §8 invariants; `--twice` also builds twice and compares bytes. Exit 1 on failure | `data/`, inputs |
 | `sample.py <dataset> <tier> <n> <seed> [--where col=value] [--cols a,b]` | A reproducible sample for hand-checking (SPEC §8 sample table) | `data/<dataset>/` → stdout |
