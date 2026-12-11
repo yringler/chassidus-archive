@@ -36,6 +36,28 @@ How `scripts/build.py` turns the two catalogs into `data/`, with the thresholds,
 | Recall (round 3) | J ≥ 0.5 counts as strong on fewer than 3 words when the part is not contradicted and the maamar's opening words (title words after ד"ה, as a word prefix, or the piece words) or the section match (`xref.dibur_match`). The multi-hit hold treats two files in different otzer classes with lengths within 1 s and agreeing opening words as one upload, not held | tier A 2,028 → 2,080, with 0 lost and 0 changed targets; multi-hit held 28 → 8. 26 of the 27 listed correct matches came back, plus the 16 duplicate-upload files (Ki HaMitzvah 4423/6303, 6629/6659). 1002719 stays B (its two best HM candidates tie). Every listed wrong match stays out. All are anchors in `verify.py` (`RECALL_A`, `NOT_A`) |
 | Language series | `language_series` review rows for every speaker with at least one `lang_conflict` flag (was 3) | after the fixes YK has 1 such flag; the rows cover YK, Ofen and Gopin (29 series) |
 
+## Adar I under a plain Adar (subjects stage, 2026-12-11)
+
+HM files Adar I days under a month category named plain `אדר` / `Adar`. Examples are the leap-year daily Tanya trees (`אדר` with children `א אדר א` … `ל אדר א`, beside an `אדר ב׳` sibling), Hayom Yom, and the farbrengens by month (`אדר / א - אדר / א אדר א׳ תשנ"ב`). The vocabulary reads `אדר` as Adar (`cal:06`), the right reading in a regular year and for Adar II. So every recording under such a branch carried the Adar month tag next to an Adar I day (`cal:06` + `cal:13-14`).
+
+**What was derived, and from what.** The source is the HM category path and nothing else. No title is read.
+
+**The rule** is `subjects.adar_i_refine`, tested by `scripts/test_adar_i.py` and checked by `verify.py` `check_adar_i`. It works on one branch of the category path:
+- When a date segment resolves to an Adar I day (`cal:13-DD`), and the branch's month came from a month segment that resolved to `cal:06`, that inherited month becomes `cal:13`.
+- An inherited Adar day of the same date also becomes Adar I (`cal:06-01` → `cal:13-01`), because the more specific label names the month.
+- A month category whose dated children are all Adar I days is itself tagged `cal:13` in `subject_sources`. That covers the two leap-year daily Tanya `Adar` categories, 1936 and 55509.
+- A label naming both Adars, or an Adar day, is left as filed.
+
+**Why the data could not give it directly.** HM's category title is `אדר` in both years. Only the children's titles say which Adar it is.
+
+**Counts.**
+- 152 recordings changed `cal` and `cal_role`: 60 leap-year daily Tanya, 30 Hayom Yom, 22 Sefer HaMaamarim Melukat, and the rest farbrengens and sichos. Before, 158 rows carried an Adar I day beside `cal:06`, 120 of them without `cal:13`. The other 38 were filed both under a plain Adar by month and under Adar I by year. Now 6 rows carry one.
+- 7 rows changed `hm_event.name`, because it strips the row's month names:
+  - `ואתה תצוה - · חלק ג - אדר-סיון` keeps the `אדר` it had wrongly lost;
+  - a bare date label `יד אדר א'` is no longer taken as an event name, so `hm_event_named` went from 19,670 to 19,668.
+
+**Wrong or left.** 6 rows still carry `cal:06` next to `cal:13-14`. They are classes filed under an Adar day whose title or event name says פורים קטן (rid 7062, 8658, 8661, 8712, …). The Adar I day comes from the title fill, not the path, and this rule does not touch it. 2 rows carry `cal:06-DD` under a Shevat path, from title-extracted dates, which is the same kind of case.
+
 ## Samples (SPEC §8)
 
 All with `python3 -I scripts/sample.py`; rows are sorted by key before sampling, so a draw is reproducible. `--contains col=val` keeps rows whose list column holds the value (`val*` matches by prefix, `a|b` either). Round 1 was drawn on commit ca810dd, round 2 on 3e9a417, both by an independent checker agent.

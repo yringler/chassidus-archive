@@ -432,7 +432,7 @@ class Classifier:
 
 class State:
     __slots__ = ('f', 'work', 'year', 'rebbe', 'chumash', 'named_ok', 'base', 'delivered', 'topic_parent',
-                 'role', 'after_work')
+                 'role', 'after_work', 'month_seg')
 
     def __init__(self):
         self.f = {k: [] for k in FACETS}
@@ -446,6 +446,7 @@ class State:
         self.topic_parent = False
         self.role = {}            # cal sid -> occasion | delivered
         self.after_work = False
+        self.month_seg = None     # the cal month sid a month segment on this path added (Adar I refinement)
 
     def copy(self):
         s = State()
@@ -461,6 +462,29 @@ class State:
             self.f[fac].append(sid)
         if fac == 'cal':
             self.role.setdefault(sid, role or 'occasion')
+
+
+def adar_i_refine(S, day_sids):
+    """HM files Adar I days ("יד אדר א") under a month category named plain "אדר" / "Adar", which
+    resolves to Adar (`cal:06`). A day of Adar I (`cal:13-DD`) under it means that branch is Adar I:
+    replace the inherited `cal:06` month tag with `cal:13`, and an inherited Adar day of the same
+    date (`א - אדר` above `א אדר א׳ תשנ"ב`: `cal:06-01` -> `cal:13-01`), keeping their roles.
+    Only that refinement: any other month/day disagreement is left as filed.
+    docs/method.md "Adar I under a plain Adar"."""
+    if S.month_seg != 'cal:06' or not any(d.startswith('cal:13-') for d in day_sids):
+        return
+    if any(d.startswith('cal:06-') for d in day_sids):
+        return
+    swap = {'cal:06': 'cal:13'}
+    swap.update({'cal:06-' + d[7:]: d for d in day_sids if d.startswith('cal:13-')})
+    cal = S.f['cal']
+    for a, b in swap.items():
+        if a in cal:
+            cal[cal.index(a)] = b
+            role = S.role.pop(a, 'occasion')
+            S.role.setdefault(b, role)
+    cal[:] = list(dict.fromkeys(cal))
+    S.month_seg = 'cal:13'
 
 
 class Folder:
@@ -608,6 +632,7 @@ class Folder:
                 cal = [(v.day_sid(d), d) for d in val]
             y = N.find_year(label)
             role = 'delivered' if (S.delivered or y) else 'occasion'
+            adar_i_refine(S, [sid for sid, _ in cal])
             for sid, _ in cal:
                 S.add(sid, role)
             if y:
@@ -622,6 +647,7 @@ class Folder:
             seg = 'month'
             own = [v.cal_month(val)]
             S.add(own[0], 'delivered' if S.delivered else 'occasion')
+            S.month_seg = own[0]
         elif t == 'chumash' or (t == 'parsha' and S.work in TOLT and not S.chumash and len(val) == 1
                                 and val[0] in CHUMASH_IDS and P.after_work):
             ch = val if t == 'chumash' else val[0]
@@ -1045,6 +1071,18 @@ def run(ctx):
             seg, own, S = F.fold(P, c['title'], c['id'] not in has_kids, forced=forced.get(('hm_category', c['id'])))
             cat_state[c['id']] = S
             src[('hm_category', c['id'])] = dict(label=c['title'], parent=c['parent_id'], seg=seg, own=own, state=S)
+        # A plain "אדר" / "Adar" month category whose dated children are all Adar I days is Adar I
+        # (the leap-year daily Tanya trees, beside an "אדר ב׳" / "Adar II" sibling): adar_i_refine.
+        kids_days = defaultdict(list)
+        for (kind, cid), x in src.items():
+            if kind == 'hm_category' and x['seg'] in ('date', 'holiday'):
+                kids_days[x['parent']].extend(o for o in x['own'] if o.startswith('cal:') and o[6:7] == '-')
+        for (kind, cid), x in src.items():
+            if kind == 'hm_category' and x['seg'] == 'month' and x['own'] == ['cal:06']:
+                ds = kids_days.get(cid) or []
+                if ds and all(d.startswith('cal:13-') for d in ds):
+                    adar_i_refine(x['state'], ds)
+                    x['own'] = ['cal:13']
         for t in topics:
             lab = t['title_he'] if t['title_he'] not in (None, '', 'None') else t['title_en']
             P = State()

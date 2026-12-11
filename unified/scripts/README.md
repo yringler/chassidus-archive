@@ -31,7 +31,7 @@ Python 3 standard library only (except `export_tanya_yomi.mjs`, a node script ru
 | # | Stage | Owner | Emits | Applies overrides |
 |---|---|---|---|---|
 | 1 | `speakers` | Core | `speakers/` | `speakers`, `attributions` |
-| 2 | `subjects` | Subjects | `subjects/`, `subject_sources/`, `otzer_term_tree.json` | `subjects` |
+| 2 | `subjects` | Subjects (an Adar I day under a plain `אדר` month is Adar I: `adar_i_refine`, tests `python3 -I scripts/test_adar_i.py`) | `subjects/`, `subject_sources/`, `otzer_term_tree.json` | `subjects` |
 | 3 | `clusters` | Core | `clusters/` (within-site kinds) | `clusters` |
 | 4 | `matches` | Core | `matches/` (before alignment) | — |
 | 5 | `class_matches` | Core | `class_matches/`; re-emits `matches/` (seq tiers, overrides) and `clusters/` (adds `cross_site`) | `matches` |
