@@ -115,7 +115,7 @@ Disagreements and doubtful cases:
 
 - **The Approbation has no subject.** That gives a null `sid` on 6 rows and 3 portions. A section subject for the הסכמות could be added in `vocab/works.json`, and the rows would then pick it up.
 - **Combined sections are not related.** Classes tagged with the combined or extra sections (`sec:tanya/likkutei_amarim:בלאט_הקדמה`, `…:הקדמה_פרק`, `…:v1`, `sec:tanya/shaar_hayichud:הקדמה_פרק`, `…:סוף_פרק`) are not linked to any portion.
-- **Leap Adar I month tag.** Leap-cycle Adar I daily rows carry the month tag `cal:06`, but their day tags are right (`cal:13-DD`). `tanya_portion` uses only the day tags, so it is not affected. The month tag comes from the HM month category `אדר` beside `אדר ב׳` (subjects stage) and is a separate fix.
+- **Leap Adar I month tag (fixed 2026-12-11).** Leap-cycle Adar I daily rows carried the month tag `cal:06` from the HM month category `אדר` beside `אדר ב׳`. The subjects stage now tags them `cal:13` (method.md "Adar I under a plain Adar"). Their day tags were always right, so `tanya_portion` was never affected.
 
 ## TODO: exact portion boundaries from transcripts or timestamps
 

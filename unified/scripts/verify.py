@@ -612,6 +612,30 @@ def check_subjects():
     return errs[:50]
 
 
+def check_adar_i():
+    """subjects.adar_i_refine (test_adar_i.py): no recording carries an Adar I day (`cal:13-DD`) under the
+    Adar month tag (`cal:06`) without `cal:13`, except the rows whose Adar I day comes from a title or
+    event name rather than the category path (פורים קטן on a class filed under an Adar day): at most 6."""
+    import test_adar_i
+    errs = []
+    try:
+        test_adar_i._test()
+    except AssertionError as e:
+        errs.append(f'adar_i_refine self-tests: {e!r}')
+    rec = load('recordings')
+    if rec is None:
+        return None
+    bad = [r['rid'] for r in rec if 'cal:06' in (r['cal'] or []) and 'cal:13' not in r['cal']
+           and any(c.startswith('cal:13-') for c in r['cal'])]
+    daily = [r['rid'] for r in rec if 'work:tanya/daily' in (r['work'] or []) and
+             any(c.startswith('cal:13-') for c in r['cal'] or []) and 'cal:06' in r['cal']]
+    if len(bad) > 6:
+        errs.append(f'{len(bad)} rows have an Adar I day under cal:06 (allowed 6): {bad[:10]}')
+    if daily:
+        errs.append(f'daily-Tanya rows with an Adar I day still tagged cal:06: {daily[:10]}')
+    return errs
+
+
 def check_tanya_portion():
     """recordings tanya_portion (d1-10, tanya_yomi.py): set with its method on every daily-Tanya row with a
     cycle and on no other row; its tyid is a tanya_yomi/ row that lists the rid and has the same chapters; every
@@ -672,6 +696,7 @@ CHECKS = [
     ('pieces: one per carried piece, counts, aliases, methods', check_piece_layer),
     ('clusters: disjoint, id = smallest member', check_clusters),
     ('recordings tanya_portion: daily-Tanya rows only, agrees with tanya_yomi/', check_tanya_portion),
+    ('cal: an Adar I day under a plain Adar month is Adar I (adar_i_refine)', check_adar_i),
     ('counts within 2% of SPEC 4, or explained', check_counts),
 ]
 

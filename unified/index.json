@@ -304,6 +304,10 @@
   {
    "path": "scripts/ext_sources.py",
    "about": "stage ext_sources (pipeline d1-7): external maamar lists → ext_maamarim, matched to pieces and recordings with a method each; tests: python3 -I scripts/test_ext_sources.py"
+  },
+  {
+   "path": "scripts/test_adar_i.py",
+   "about": "tests of subjects.adar_i_refine: an Adar I day under a month category named plain Adar is Adar I (cal:13); see docs/method.md \"Adar I under a plain Adar\""
   }
  ]
 }
