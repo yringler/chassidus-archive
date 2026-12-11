@@ -1,7 +1,7 @@
 /**
  * Tables derived from dist/data/v1 that more than one site uses (build-plan MF0 item 6):
  * farbrengen events, albums from HM categories, the daily-Tanya cycle flag, and the
- * collection's copy of the luach with a leap-year flag and the nearest coming occasion.
+ * collection's copy of the luach with the day's Tanya Yomi cycle and the nearest coming occasion.
  */
 import type { LuachDay, RecordingDetail, Sid, SpeakerId } from '@tlt/data/types';
 import type { Model } from './data';
@@ -22,6 +22,7 @@ export function deriveCycle(m: Model): Map<string, 'regular' | 'leap'> {
   return out;
 }
 
+/** A Hebrew year's own leap status. Not the Tanya cycle of a date: that is `DayCopy.tanya_cycle`. */
 export function isLeapYear(hy: number): boolean {
   return (7 * hy + 1) % 19 < 7;
 }
@@ -188,7 +189,13 @@ export function deriveAlbums(rows: RecordingDetail[], m: Model, min = 2): Album[
 export interface DayCopy {
   d: string;
   hy: number;
-  leap: boolean;
+  /**
+   * The Tanya Yomi cycle the date is in: the luach's `learning.tanya.portion.cycle` (the cycle runs
+   * 19 Kislev to 18 Kislev, so 1 Tishrei – 18 Kislev belong to the cycle begun the year before; never
+   * the date's own leap status). null when the luach gives no portion (older builds, the fixture):
+   * no cycle known, so nothing is filtered by cycle.
+   */
+  tanya_cycle: 'regular' | 'leap' | null;
   cal: Sid;
   hd: LuachDay['hd'];
   /** The day and month without the year (the luach's `dm`; `hd` in older builds). */
@@ -240,7 +247,7 @@ export function deriveDays(m: Model, occMin = 5, opts: { holidays?: boolean } = 
       next = { d: x.d, sid: hit };
       own[i] = next;
     }
-    out[i] = { d: x.d, hy: x.hy, leap: isLeapYear(x.hy), cal: x.cal, hd: x.hd, dm: x.dm ?? x.hd, parsha: x.parsha, parsha_il: x.parsha_il, named: x.named, next_occ: next };
+    out[i] = { d: x.d, hy: x.hy, tanya_cycle: x.learning.tanya?.portion?.cycle ?? null, cal: x.cal, hd: x.hd, dm: x.dm ?? x.hd, parsha: x.parsha, parsha_il: x.parsha_il, named: x.named, next_occ: next };
   }
   if (opts.holidays === false) return out;
   const names = days.map((x) => holidayBasenames(x.d));

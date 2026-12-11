@@ -59,7 +59,9 @@
  "featured": 1,
  "local_date": true,
  "today": "/d/:cal/",
- "parents": {"/d/": "/calendar/"},
+ "parents": {
+  "/d/": "/calendar/"
+ },
  "routes": [
   {
    "path": "/d/:cal/",
@@ -78,14 +80,23 @@
         "work:tanya/daily"
        ]
       },
-      "match": "day",
+      "match": "learning:tanya-portion",
       "cycle": "match",
       "langs": [
        "yi",
        "en"
       ],
       "color": "#0e9f6e",
-      "list": "/tanya/"
+      "list": "/tanya/",
+      "chapters": {
+       "href": {
+        "work:tanya/likkutei_amarim": "/tanya/likkutei-amarim/:n/",
+        "work:tanya/shaar_hayichud": "/tanya/shaar-hayichud/:n/",
+        "work:tanya/igeres_hateshuva": "/tanya/igeres-hateshuva/:n/",
+        "work:tanya/igeres_hakodesh": "/tanya/igeres-hakodesh/:n/",
+        "work:tanya/kuntres_acharon": "/tanya/kuntres-acharon/:n/"
+       }
+      }
      },
      {
       "key": "hayomyom",
@@ -201,14 +212,23 @@
         "work:tanya/daily"
        ]
       },
-      "match": "day",
+      "match": "learning:tanya-portion",
       "cycle": "match",
       "langs": [
        "yi",
        "en"
       ],
       "color": "#0e9f6e",
-      "list": "/tanya/"
+      "list": "/tanya/",
+      "chapters": {
+       "href": {
+        "work:tanya/likkutei_amarim": "/tanya/likkutei-amarim/:n/",
+        "work:tanya/shaar_hayichud": "/tanya/shaar-hayichud/:n/",
+        "work:tanya/igeres_hateshuva": "/tanya/igeres-hateshuva/:n/",
+        "work:tanya/igeres_hakodesh": "/tanya/igeres-hakodesh/:n/",
+        "work:tanya/kuntres_acharon": "/tanya/kuntres-acharon/:n/"
+       }
+      }
      },
      {
       "key": "hayomyom",

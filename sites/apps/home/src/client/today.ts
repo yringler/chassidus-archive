@@ -1,7 +1,8 @@
 /**
  * The Today strip (docs/concept-landing.md, item 3). Inlined at the end of `<body>`.
  * Reads this month's slice of the luach, `/data/today/<YYYY-MM>.json`, and fills in the
- * Hebrew date, the parsha, the day's Tanya and Rambam, and reveals the calendar slot's
+ * Hebrew date, the parsha, the day's Tanya (today's portion, and under it the whole chapter or
+ * chapters it is part of, linked to the archive) and Rambam, and reveals the calendar slot's
  * `before_yom_tov` card when a yom tov is near. Without it (no JavaScript, or a date
  * outside the luach) the page keeps its fixed links and shows the `otherwise` card.
  * Nothing calendrical is computed here: the civil date picks a row built by the data layer.
@@ -18,7 +19,12 @@ interface Day {
   y: 0 | 1;
   /** Named days, [en, he] pairs. */
   n?: [string, string][];
+  /** The chapters today's Tanya portion is part of: [en, he, archive path, part, recordings]. */
+  tc?: [string, string, string, keyof typeof PART, number][];
 }
+
+/** How much of the chapter the portion is (`TanyaPart`), [en, he]; the same words as the other sites. */
+const PART = { whole: ['The whole of', 'כל'], start: ['Start of', 'תחילת'], middle: ['Middle of', 'אמצע'], end: ['End of', 'סוף'] } as const;
 
 const doc = document;
 const strip = doc.getElementById('today');
@@ -71,6 +77,23 @@ if (strip) {
           for (const x of d.n!) s.appendChild(doc.createElement('bdi')).textContent = x[i] ?? x[0];
         });
         nd.hidden = false;
+      }
+      // Under today's Tanya portion: each chapter it is part of, the whole chapter on the archive with
+      // that page's count (every class on the chapter; daily portion rows are not in it).
+      const tc = strip.querySelector<HTMLElement>('.tc');
+      if (tc && d.tc?.length) {
+        tc.querySelectorAll(':scope > span').forEach((s, i) => {
+          for (const c of d.tc!) {
+            const n = c[4].toLocaleString('en-US');
+            const a = s.appendChild(doc.createElement('a'));
+            a.href = strip.dataset['archive'] + c[2];
+            a.dir = 'auto';
+            a.textContent = i
+              ? `${PART[c[3]][1]} ${c[1]} · הפרק כולו: ${n} שיעורים`
+              : `${PART[c[3]][0]} ${c[0]} · whole chapter: ${n} classes`;
+          }
+        });
+        tc.hidden = false;
       }
       strip.classList.add('is-today');
       if (d.y) {

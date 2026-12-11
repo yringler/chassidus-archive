@@ -7,7 +7,7 @@
 import { DailyLearning, HDate, HebrewCalendar, Locale, RoshHashanaEvent, flags as HF, gematriya, type Event } from '@hebcal/core';
 import '@hebcal/learning';
 import type { Vocab } from './inputs';
-import type { DailyReading, Luach, LuachDay, LuachEvent, RambamPortion, Sid } from './types';
+import type { DailyReading, Luach, LuachDay, LuachEvent, LuachTanyaPortion, RambamPortion, Sid, TanyaYomiPortion } from './types';
 
 /** hebcal month (Nisan = 1 … Adar = 12, Adar II = 13) → sid month (Tishrei = 01; Adar and Adar II 06; Adar I 13). */
 const MONTH: Record<number, number> = { 1: 7, 2: 8, 3: 9, 4: 10, 5: 11, 6: 12, 7: 1, 8: 2, 9: 3, 10: 4, 11: 5 };
@@ -35,6 +35,12 @@ const TANYA_BOOK: Record<string, string> = {
 const TANYA_SECTION: Record<string, string> = {
   "Compiler's Foreword": 'הקדמת_המלקט', 'Title Page': 'דף_השער', 'Chinukh Katan': 'חינוך_קטן',
 };
+/** hebcal's Tanya book names → the abbreviations of its `tanyaYomi.json` (and of unified `tanya_yomi.from`). */
+const TANYA_ABBR: Record<string, string> = {
+  'Likkutei Amarim': 'LA', 'Shaar HaYichud VehaEmunah': 'SY', 'Iggeret HaTeshuvah': 'IT', 'Iggeret HaKodesh': 'IK', 'Kuntres Acharon': 'KA',
+};
+/** Day of Kislev on which each Tanya Yomi cycle begins. */
+const TANYA_CYCLE_START = 19;
 /** Rambam halachos whose hebcal Hebrew name differs from the data's. */
 const RAMBAM_FIX: Record<string, string> = { 'ביכורים_ושאר_מתנות_כהונה_שבגבולין': 'ביכורים_ושאר_מתנות_כהונה' };
 
@@ -63,6 +69,7 @@ interface Reading {
   perek?: number | string;
   book?: string;
   chap?: number;
+  verse?: number;
   section?: string;
 }
 
@@ -76,7 +83,31 @@ export interface LuachOptions {
   from: string;
   /** Years of days to emit. */
   years: number;
+  /**
+   * Every Tanya Yomi portion (`calendar/tanya-yomi.json`, from unified `tanya_yomi/`). With it, each
+   * day's `learning.tanya` gets `portion` and its `sids` are the portion's chapters (d1-10).
+   */
+  tanyaYomi?: TanyaYomiPortion[];
 }
+
+/**
+ * The Tanya Yomi cycle of a date, as hebcal's `tanyaYomi` picks its table: the cycle begins on
+ * 19 Kislev, so 1 Tishrei – 18 Kislev belong to the cycle begun the year before; the cycle is
+ * `leap` when the year it began in is a leap year.
+ */
+export function tanyaCycle(hd: HDate): { cycle: 'regular' | 'leap'; cycle_year: number } {
+  const m = hd.getMonth();
+  const y = hd.getFullYear();
+  const cy = m === 7 || m === 8 || (m === 9 && hd.getDate() < TANYA_CYCLE_START) ? y - 1 : y;
+  return { cycle: HDate.isLeapYear(cy) ? 'leap' : 'regular', cycle_year: cy };
+}
+
+/** hebcal's Tanya reading as the reference unified's schedule uses (`LA 33:6`, `LA, Compiler's Foreword 9`); built from its fields. */
+const tanyaRef = (r: Reading): string | null => {
+  const abbr = r.book ? TANYA_ABBR[r.book] : undefined;
+  if (!abbr || r.verse === undefined) return null;
+  return `${abbr}${r.section ? `, ${r.section}` : ''} ${r.chap !== undefined ? `${r.chap}:` : ''}${r.verse}`;
+};
 
 export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOptions): Luach {
   const parshaId = new Map<string, string>();
@@ -141,6 +172,21 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
     const sid = tail === undefined ? undefined : `sec:tanya/${part}:${tail}`;
     return sid && sids.has(sid) ? [sid] : [];
   };
+  const portionOf = new Map((opts.tanyaYomi ?? []).map((p) => [`${p.cycle}|${p.cal.join('+')}`, p]));
+  /** The day's Tanya Yomi portion from the data, checked against hebcal's own reading for the date. */
+  const tanyaPortion = (hd: HDate, cal: Sid, rs: Reading[]): LuachTanyaPortion | undefined => {
+    if (!opts.tanyaYomi) return undefined;
+    const { cycle, cycle_year } = tanyaCycle(hd);
+    const m = hd.getMonth();
+    // a 29-day Cheshvan or Kislev learns the 30th's portion on the 29th (hebcal's rule); HM files it under both days
+    const short = (m === 8 || m === 9) && hd.getDate() === 29 && HDate.daysInMonth(m, hd.getFullYear()) === 29;
+    const cals = short ? [cal, cal.replace(/-29$/, '-30')] : [cal];
+    const p = portionOf.get(`${cycle}|${cals.join('+')}`);
+    if (!p) return undefined;
+    const ref = rs[0] ? tanyaRef(rs[0]) : null;
+    if (ref !== p.from) throw new Error(`luach: ${hd.toString()} Tanya Yomi starts at ${ref} in hebcal but ${p.from} in the data (tyid ${p.tyid}); re-export unified/data/vocab/tanya_yomi.json`);
+    return { cycle, cycle_year, tyid: p.tyid, cal: p.cal, chapters: p.chapters, r: p.r };
+  };
   const halachos = (rs: Reading[]): RambamPortion[] =>
     rs.filter((r) => r.name).map((r) => {
       const name = r.name as string;
@@ -150,14 +196,21 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
       const range = chs.length === 0 ? '' : chs.length === 1 ? ` פרק ${g(chs[0] as number)}` : ` פרק ${g(chs[0] as number)}–${g(chs[chs.length - 1] as number)}`;
       return { he, en: name, chapters: chs, label_he: he + range };
     });
-  const reading = (cycle: string, hd: HDate, map: (rs: Reading[]) => Sid[], rambam = false): DailyReading | null => {
+  const reading = (cycle: string, hd: HDate, map: (rs: Reading[]) => Sid[], rambam = false, cal?: Sid): DailyReading | null => {
     const e = DailyLearning.lookup(cycle, hd, false);
     if (!e) return null;
     const rs = readingsOf(e);
     const out: DailyReading = { label: { he: stripNikud(e.render('he')), en: e.render('en') }, sids: map(rs) };
     if (rambam) out.halachos = halachos(rs);
     // Tanya Yomi: hebcal's own rendering without the cycle's name ("Likkutei Amarim 33").
-    if (cycle === 'tanyaYomi') out.brief = { he: stripNikud(e.renderBrief('he')), en: e.renderBrief('en') };
+    if (cycle === 'tanyaYomi') {
+      out.brief = { he: stripNikud(e.renderBrief('he')), en: e.renderBrief('en') };
+      const portion = cal === undefined ? undefined : tanyaPortion(hd, cal, rs);
+      if (portion) {
+        out.portion = portion;
+        out.sids = portion.chapters.map((c) => c.sid).filter((x): x is Sid => x !== null && sids.has(x));
+      }
+    }
     return out;
   };
   /** Every hebcal event of the date in both schedules, in hebcal's order (diaspora first). */
@@ -241,7 +294,7 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
       learning: {
         rambam1: reading('rambam1', hd, rambamSids, true),
         rambam3: reading('rambam3', hd, rambamSids, true),
-        tanya: reading('tanyaYomi', hd, tanyaSids),
+        tanya: reading('tanyaYomi', hd, tanyaSids, false, cal),
       },
       events: eventsOf(hd, dow),
     });

@@ -25,6 +25,8 @@ import {
   type Speaker,
   type Subject,
   type SubjectIndex,
+  type TanyaYomi,
+  type TanyaYomiPortion,
   type Unit,
 } from '@tlt/data/types';
 import type { Model } from './contract';
@@ -67,6 +69,9 @@ export function loadModel(dataDir: string, configDir: string): Model {
   const otzerTerms = f<OtzerTerm[]>(DATA_FILES.otzerTerms);
   const luach = f<Luach>(DATA_FILES.luach);
   const calendarCounts = f<CalendarCounts>(DATA_FILES.calendarCounts);
+  // Pipeline d1-10: absent in older builds and the fixture.
+  const tanyaYomi = manifest.files.some((x) => x.path === DATA_FILES.tanyaYomi) ? f<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
+  const portionByTyid = new Map<number, TanyaYomiPortion>((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p]));
   const site = readJson<SiteConfig>(join(configDir, 'site.json'));
   const policy = readJson<AudioPolicy>(join(configDir, 'audio-policy.json'));
 
@@ -126,6 +131,7 @@ export function loadModel(dataDir: string, configDir: string): Model {
     otzerTerms,
     luach,
     calendarCounts,
+    tanyaYomi,
     recording: (id) => (typeof id === 'number' ? rows[id] : byId.get(id)),
     speaker: (id) => (id === null || id === undefined ? undefined : speakerById.get(id)),
     subject,
@@ -151,5 +157,8 @@ export function loadModel(dataDir: string, configDir: string): Model {
     hmChildren: (p) => hmKids.get(p ?? -1)?.map((c) => c.id) ?? EMPTY,
     otzerChildren: (p) => otzerKids.get(p ?? -1)?.map((t) => t.id) ?? EMPTY,
     facetSubjects: (facet: Facet) => facetSubjects.get(facet)?.map((s) => s.i) ?? EMPTY,
+    tanyaPortions: (sid) =>
+      (tanyaYomi?.by_sid[sid] ?? []).map((t) => portionByTyid.get(t)).filter((p): p is TanyaYomiPortion => !!p),
+    tanyaPortion: (tyid) => portionByTyid.get(tyid),
   };
 }

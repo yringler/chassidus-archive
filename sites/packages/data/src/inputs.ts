@@ -5,7 +5,7 @@
  */
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaCycle } from './types';
+import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
 
 export interface URecording {
   rid: number;
@@ -53,6 +53,9 @@ export interface URecording {
   tanya_cycle?: TanyaCycle | null;
   /** unified `hm_event` (HM rows); absent on teacher rows built here. */
   hm_event?: HmEvent | null;
+  /** unified `tanya_portion` (HM daily-Tanya rows, pipeline d1-10) and its method (`tanya_yomi_schedule`); absent on teacher rows built here. */
+  tanya_portion?: TanyaPortion | null;
+  tanya_portion_method?: 'tanya_yomi_schedule' | null;
 }
 
 export interface USpeaker {
@@ -294,6 +297,20 @@ export interface UPiece {
   ext_refs?: { src: string; list: string; ext_id: string; url: string | null; method: string | null }[] | null;
 }
 
+/** unified `tanya_yomi/` (pipeline d1-10): one row per Tanya Yomi portion (`../unified/docs/tanya-yomi.md`). */
+export interface UTanyaYomi {
+  tyid: number;
+  cycle: 'regular' | 'leap';
+  ord: number;
+  cal: string[];
+  from: string;
+  until: string | null;
+  chapters: TanyaChapter[];
+  method: 'tanya_yomi_schedule';
+  /** unified rids of the portion's daily-Tanya recordings. */
+  rids: number[];
+}
+
 /** unified `hemshech_maamarim/` (pipeline d1-6). */
 export interface UHemshechMaamar {
   rid: number;
@@ -371,6 +388,8 @@ export interface Inputs {
   hemshechMaamarim: Dataset<UHemshechMaamar>;
   /** Added in pipeline d1-6. */
   pieces: Dataset<UPiece>;
+  /** Added in pipeline d1-10. */
+  tanyaYomi: Dataset<UTanyaYomi>;
   gurariHemshech: TeacherHemshech;
   hemshechim: HemshechVocab;
   gurari: Teacher;
@@ -428,6 +447,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     crosswalk: ds('../gurari/data/crosswalk/hm'),
     hemshechMaamarim: ds('../unified/data/hemshech_maamarim'),
     pieces: ds('../unified/data/pieces'),
+    tanyaYomi: ds('../unified/data/tanya_yomi'),
     gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),

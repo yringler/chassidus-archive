@@ -23,6 +23,7 @@ import type {
   SiteConfig,
   Speaker,
   Subject,
+  TanyaPart,
 } from '@tlt/data/types';
 import { BARAS_SPEAKER_ID } from '@tlt/data/types';
 import { isYomTov, namedDays } from './holidays';
@@ -91,8 +92,17 @@ export interface TodayDay {
   c: string | null;
   /** This week's parsha (diaspora): [en, he, path], or null on a yom tov week. */
   p: [string, string, string] | null;
-  /** Today's Tanya Yomi portion: [en, he, path]. */
+  /** Today's Tanya Yomi portion: [en, he, path] (the luach's `brief`; path: the starting chapter's page). */
   t: [string, string, string] | null;
+  /**
+   * The chapter(s) today's Tanya portion is part of (`learning.tanya.portion.chapters` with a sid, in
+   * book order; two when it spans a chapter boundary): [label en, label he, archive path, part, n].
+   * `part` is how much of the chapter the portion is (`TanyaPart`); `n` the chapter's recordings
+   * (`Subject.total.recordings`, else `canonical`), the number its archive page heads with, so the
+   * count links to exactly what it counts. Every class on the whole chapter: a superset of the
+   * portion. Omitted when the luach has no `portion` (the fixture, builds before pipeline d1-10).
+   */
+  tc?: [string, string, string, TanyaPart, number][];
   /** Today's Rambam (one chapter): [en, he, path]; both labels are the Hebrew halachos name (הלכות שחיטה פרק יג). */
   r: [string, string, string] | null;
   /** The day's named days from `@hebcal/core` (Rosh Chodesh, Chanukah, a fast …): [en, he] pairs; omitted when none. */
@@ -276,9 +286,33 @@ function label(s: Subject | undefined): Bilingual | null {
   return en && he ? { en, he } : null;
 }
 
+/**
+ * `TodayDay.tc`: each chapter of the day's Tanya portion that has a subject with a page, by its own
+ * label ("Chapter 4"), and with its part of the book ("Shaar HaYichud · Chapter 1") when that differs
+ * from the first chapter's (the cell's label names that one). Labels joined from two subjects; nothing is parsed. `unit` (hebcal's
+ * name) is only for the Approbation, which has no sid, and is not shown here.
+ */
+export function tanyaChapters(x: LuachDay['learning']['tanya'], bySid: Map<string, Subject>, byIndex: Map<number, Subject>): NonNullable<TodayDay['tc']> {
+  const out: NonNullable<TodayDay['tc']> = [];
+  let first: number | null | undefined;
+  for (const c of x?.portion?.chapters ?? []) {
+    const s = c.sid ? bySid.get(c.sid) : undefined;
+    const l = label(s);
+    if (!s || !l || !s.path) continue;
+    // The cell's label (`brief`) already names the part of the book; a second chapter in another part
+    // (the end of Likkutei Amarim into Shaar HaYichud) says its part.
+    if (first === undefined) first = s.parent;
+    const w = s.parent === null || s.parent === first ? undefined : byIndex.get(s.parent);
+    const wl = w && w.facet === 'work' && w.sid !== 'work:tanya' ? label(w) : null;
+    out.push([wl ? `${wl.en} · ${l.en}` : l.en, wl ? `${wl.he} · ${l.he}` : l.he, s.path, c.part, s.total?.recordings ?? s.canonical]);
+  }
+  return out;
+}
+
 /** The luach cut into calendar months, keeping only what the Today strip shows. */
 export function todayMonths(luach: Luach, bySid: Map<string, Subject>, links: Links): TodayMonth[] {
   const days = luach.days;
+  const byIndex = new Map([...bySid.values()].map((s) => [s.i, s]));
   // y: a yom tov day (holidays.ts: hebcal plus the Chassidic yomim tovim) within the next
   // YOM_TOV_WINDOW_DAYS days (today included).
   const ytDates = days.filter((d) => isYomTov(d.d, d.cal, d.events)).map((d) => d.d);
@@ -288,7 +322,11 @@ export function todayMonths(luach: Luach, bySid: Map<string, Subject>, links: Li
   };
   const reading = (x: LuachDay['learning']['tanya'], fallback: string | null, heOnly = false): [string, string, string] | null => {
     if (!x) return null;
-    const path = (x.sids.length ? bySid.get(x.sids[0]!)?.path : undefined) ?? fallback;
+    // Tanya with a portion: the portion's own entry on its first chapter's page (`#ty-<tyid>`, the
+    // archive's daily-Tanya block, which lists exactly the portion's classes); else the chapter.
+    const p = x.portion;
+    const first = p?.chapters.map((c) => (c.sid ? bySid.get(c.sid)?.path : undefined)).find((v) => !!v);
+    const path = (p && first ? `${first}#ty-${p.tyid}` : undefined) ?? (x.sids.length ? bySid.get(x.sids[0]!)?.path : undefined) ?? fallback;
     // Tanya: the luach's `brief` ("Likkutei Amarim 33"), as the strip's own label already says Tanya;
     // the full label in builds without it. Rambam: the data's Hebrew halachos labels (`halachos[].label_he`).
     const he = x.halachos?.length ? x.halachos.map((h) => h.label_he).join(', ') : (x.brief ?? x.label).he;
@@ -319,6 +357,8 @@ export function todayMonths(luach: Luach, bySid: Map<string, Subject>, links: Li
       r: reading(d.learning.rambam1, links.rambam, true),
       y: beforeYt(d.d) ? 1 : 0,
     };
+    const tc = tanyaChapters(d.learning.tanya, bySid, byIndex);
+    if (tc.length) month.days[Number(d.d.slice(8, 10)) - 1]!.tc = tc;
     const named = namedDays(d.d, d.events);
     if (named.length) month.days[Number(d.d.slice(8, 10)) - 1]!.n = named;
   }

@@ -218,6 +218,10 @@
 }
 :where(.ms-card h2) { margin: 0; font-size: var(--wa-font-size-l); }
 :where(.ms-card-sub) { margin: 0.2em 0 var(--wa-space-s); color: var(--wa-color-text-quiet); }
+:where(.ms-card-part) { margin: 0 0 var(--wa-space-2xs); }
+:where(.ms-card-whole) { margin: 0 0 var(--wa-space-s); }
+:where(.ms-portion) { margin-block-end: var(--wa-space-s); }
+:where(.ms-portion-h) { font-size: var(--wa-font-size-m); margin: var(--wa-space-xs) 0; }
 
 /* Calendar */
 :where(.ms-calendar) { display: grid; gap: var(--wa-space-l); grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }

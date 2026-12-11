@@ -1,7 +1,8 @@
 <!--
   One section or piece with its Voices: title, counts, links (the archive page, Browse, the
   map or this panel on its own page), previous / next sibling keeping the chosen teacher, and
-  the Voices list. Used by /voices/<slug> (standalone) and as the Seforim view's panel.
+  the Voices list. On a Tanya chapter, the daily Tanya portions inside it (Portions.svelte; none
+  elsewhere: only sections in `tanya-yomi.json` `by_sid` have any). Used by /voices/<slug> (standalone) and as the Seforim view's panel.
 -->
 <svelte:options css="injected" />
 
@@ -16,6 +17,7 @@
   import Icon from '../../lib/Icon.svelte';
   import { hoursText, pathTo, type TNode } from '../seforim/tree';
   import Voices from './Voices.svelte';
+  import Portions from './Portions.svelte';
 
   let { node, route, standalone = false }: { node: TNode; route: Route; standalone?: boolean } = $props();
 
@@ -90,6 +92,7 @@
     </nav>
   {/if}
   <Voices {node} {route} top={standalone ? 12 : 4} />
+  {#if node.s?.facet === 'section'}<Portions sid={node.s.sid} />{/if}
 </section>
 
 <style>

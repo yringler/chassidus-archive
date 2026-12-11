@@ -31,6 +31,7 @@ import {
   type Facet,
   type Hemshech,
   type HemshechPlace,
+  type TanyaYomi,
   type HmCategory,
   type LangCode,
   type CalRoleRows,
@@ -80,7 +81,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-9';
+const PIPELINE_VERSION = 'd1-10';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -525,7 +526,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       rebbe: r.rebbe ?? [], work: r.work ?? [], section: r.section ?? [], parsha: r.parsha ?? [], cal: r.cal ?? [],
       year: r.year ?? [], genre: r.genre ?? [], topics: r.topics ?? [], persons: r.persons ?? [], cal_role: r.cal_role ?? {},
       piece_sid: r.piece_sid, piece_method: r.piece_method, f,
-      tanya_cycle: r.tanya_cycle ?? null, hm_event: r.hm_event ?? null,
+      tanya_cycle: r.tanya_cycle ?? null, hm_event: r.hm_event ?? null, tanya_portion: r.tanya_portion ?? null,
       series_id: x.teacher ? x.folder : r.series_id === null ? null : String(r.series_id),
       cluster: cl ? { id: cl.id, kind: cl.kind, canonical: cl.canonical, members: cl.members } : null,
       canonical: canonicalOf(x.id) === x.id, xmatch_tier: r.xmatch_tier,
@@ -955,8 +956,19 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   ];
   files.set(DATA_FILES.entities, entities);
 
+  // calendar/tanya-yomi.json (d1-10): unified tanya_yomi/ with its rids as ordinals, and each chapter's portions
+  const ordOfRid = new Map(m.details.filter((d) => d.src === 'hm' || d.src === 'otzer').map((d) => [d.ids.rid, d.o]));
+  const tanyaYomi: TanyaYomi = { portions: [], by_sid: {} };
+  for (const t of inp.tanyaYomi.rows) {
+    const r = t.rids.map((x) => ordOfRid.get(x)).filter((o): o is number => o !== undefined).sort((a, b) => a - b);
+    if (r.length !== t.rids.length) warnings.push(`tanya_yomi ${t.tyid}: a rid is not a recording`);
+    tanyaYomi.portions.push({ tyid: t.tyid, cycle: t.cycle, ord: t.ord, cal: t.cal, from: t.from, until: t.until, chapters: t.chapters, r });
+    for (const c of t.chapters) if (c.sid !== null) (tanyaYomi.by_sid[c.sid] ??= []).push(t.tyid);
+  }
+  files.set(DATA_FILES.tanyaYomi, tanyaYomi);
+
   // calendar/luach.json, calendar/counts.json
-  const luach = buildLuach(new Set(m.subjects.map((s) => s.sid)), inp.vocab, { from: opts.luachFrom, years: opts.luachYears ?? 3 });
+  const luach = buildLuach(new Set(m.subjects.map((s) => s.sid)), inp.vocab, { from: opts.luachFrom, years: opts.luachYears ?? 3, tanyaYomi: tanyaYomi.portions });
   files.set(DATA_FILES.luach, luach);
   const cal: Record<Sid, CalRoleCounts> = {};
   const parsha: Record<Sid, number> = {};
@@ -1029,7 +1041,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
   const datasets = [
     inp.recordings, inp.speakers, inp.subjects, inp.subjectSources, inp.series, inp.seriesLinks, inp.clusters, inp.classMatches,
     inp.otzerMedia, inp.otzerShiurim, inp.hmItems, inp.hmCategories, inp.mediaHead, inp.crosswalk,
-    inp.gurari.files, inp.gurari.folders, inp.gurari.audio, inp.baras.files, inp.baras.folders, inp.baras.audio,
+    inp.gurari.files, inp.gurari.folders, inp.gurari.audio, inp.baras.files, inp.baras.folders, inp.baras.audio, inp.tanyaYomi,
   ];
   const inputs: ManifestInput[] = datasets.map((d) => ({ path: d.path, rows: d.rows.length, sha256: d.sha256 }));
   const audioModes = modes(policy);

@@ -16,6 +16,8 @@ import {
   type RecordingDetail,
   type Series,
   type SiteConfig,
+  type TanyaYomi,
+  type TanyaYomiPortion,
   type Speaker,
   type Subject,
   type Unit,
@@ -39,6 +41,10 @@ export interface Model {
   hmCats: Map<number, HmCategory>;
   luach: Luach;
   counts: CalendarCounts;
+  /** `calendar/tanya-yomi.json` (every Tanya Yomi portion); null when the manifest does not list it (older builds, the fixture). */
+  tanyaYomi: TanyaYomi | null;
+  /** `TanyaYomiPortion` by `tyid` (empty without `tanyaYomi`). */
+  portionByTyid: Map<number, TanyaYomiPortion>;
   site: SiteConfig;
   policy: AudioPolicy;
 }
@@ -64,6 +70,7 @@ export function loadModel(dir: string): Model {
     children.set(s.parent, l);
   }
   for (const l of children.values()) l.sort((a, b) => a.ord - b.ord || a.sid.localeCompare(b.sid));
+  const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? json<TanyaYomi>(join(dir, DATA_FILES.tanyaYomi)) : null;
   return {
     dir,
     manifest,
@@ -79,6 +86,8 @@ export function loadModel(dir: string): Model {
     hmCats: new Map(json<HmCategory[]>(join(dir, DATA_FILES.hmCategories)).map((c) => [c.id, c])),
     luach: json<Luach>(join(dir, DATA_FILES.luach)),
     counts: json<CalendarCounts>(join(dir, DATA_FILES.calendarCounts)),
+    tanyaYomi,
+    portionByTyid: new Map((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p])),
     site: json<SiteConfig>(join(CONFIG_DIR, 'site.json')),
     policy: json<AudioPolicy>(join(CONFIG_DIR, 'audio-policy.json')),
   };

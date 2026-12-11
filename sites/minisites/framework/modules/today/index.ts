@@ -5,9 +5,22 @@
  *   cards: [{ key, title: {he,en}, where?: expr,
  *             match?: "day" | "parsha" | "occasion" | "learning:tanya" | "learning:rambam1" | "learning:rambam3",
  *             group?: "l" | "year" | "none", langs?: ["yi","en"], color?: "#rrggbb",
- *             cycle?: "match" }]   ("match": of rows tagged leap/regular (build/derive.ts), keep
- *                                   only those matching the page's year; untagged rows stay)
+ *             cycle?: "match",    ("match": of rows tagged leap/regular (`tanya_cycle`), keep only
+ *                                  those of the page day's Tanya Yomi cycle, the luach's
+ *                                  `learning.tanya.portion.cycle` (DayCopy.tanya_cycle; never the
+ *                                  date's own leap year). No cycle known: every row stays)
+ *             chapters?: { href: { <work sid>: "/<site>/<path>/:n/" } } }]
  *   (match defaults to the page kind: day → rows carrying the day's cal sid)
+ *   match "learning:tanya" = rows on the chapter(s) the day's Tanya portion covers (section ∈ sids:
+ *     the whole chapters, a superset of the portion).
+ *   match "learning:tanya-portion" = the day's own portion classes: rows whose ordinal is in the
+ *     luach's `learning.tanya.portion.r`. The card is labelled with the portion (`brief`), the part
+ *     of each chapter it is (start / middle / end / whole, from `portion.chapters[].part`) and its
+ *     cycle, and lists "The whole chapter" per chapter with a sid: a link to the chapter's page on
+ *     a sister site (`chapters.href`, keyed by the chapter subject's parent work sid, `:n` ←
+ *     ctx.sectionKey(sid)) and a link to the archive's chapter page with its count
+ *     (`Subject.total.recordings`, the number that page shows). Without a portion (older builds,
+ *     the fixture, a date the schedule does not cover) the card falls back to match "day".
  *   streak?: false   a "last seven days" row ticked from the visitor's listening days
  *   outline?: [levels]  a page with over 400 rows (all cards together) becomes an outline
  *                   (framework/modules/outline.ts; default genre, speaker, decade, year): each
@@ -16,16 +29,17 @@
  * A route of this module without a path var is the "today" page: it shows the day the
  * visitor is on, looked up in /<slug>/_/data/today.json (no Hebrew date is computed in the browser).
  */
-import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
+import type { Bilingual, LuachDay, LuachTanyaPortion, RecordingDetail, Sid } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
 import { esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { occasionSids, type DayCopy } from '../../../build/derive';
 import { STRINGS } from '../../shared/i18n';
 import { hours, num } from '../../shared/format';
 import { calOrder, chunkGroups, dayHtml, group, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, todayBoxHtml, yearNum, type Chunk, type Paging, type Params } from '../util';
+import { archiveSubjectUrl, chapterName, cycleHtml, partHtml, subjectCount, workOf } from '../tanya';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 
-interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match' }
+interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match'; chapters?: { href: Record<string, string> } }
 type Kind = 'day' | 'parsha' | 'occasion';
 const VAR: Record<Kind, string> = { day: ':cal', parsha: ':parsha', occasion: ':occ' };
 
@@ -66,38 +80,53 @@ function occurrence(ctx: SiteCtx, kind: Kind, sid: Sid): DayCopy | undefined {
   return ctx.days.find((d) => d.cal === sid || d.named.includes(sid));
 }
 
-function cardRows(ctx: SiteCtx, c: Card, kind: Kind, sid: Sid, occ: DayCopy | undefined): { rows: RecordingDetail[]; label: Bilingual | null } {
+/** The luach day a page stands for. */
+function luachDay(ctx: SiteCtx, occ: DayCopy | undefined): LuachDay | undefined {
+  if (!occ) return undefined;
+  const idx = ctx.cache('today:luachIdx', () => new Map(ctx.model.luach.days.map((d) => [d.d, d])));
+  return idx.get(occ.d);
+}
+
+function cardRows(ctx: SiteCtx, c: Card, kind: Kind, sid: Sid, occ: DayCopy | undefined): { rows: RecordingDetail[]; label: Bilingual | null; portion: LuachTanyaPortion | null } {
   const base = ctx.filter(ctx.rows, c.where);
   const m = c.match ?? kind;
+  if (m === 'learning:tanya-portion') {
+    const reading = luachDay(ctx, occ)?.learning.tanya ?? null;
+    const portion = reading?.portion ?? null;
+    if (portion) {
+      const set = new Set(portion.r);
+      return { rows: base.filter((r) => set.has(r.o)), label: reading?.brief ?? reading?.label ?? null, portion };
+    }
+    return { rows: kind === 'day' ? base.filter((r) => r.cal.includes(sid)) : [], label: null, portion: null };
+  }
   if (m.startsWith('learning:')) {
     const cyc = m.slice(9) as 'tanya' | 'rambam1' | 'rambam3';
-    const day = occ ? ctx.model.luach.days.find((d) => d.d === occ.d) : undefined;
-    const reading = day?.learning[cyc] ?? null;
-    if (!reading) return { rows: [], label: null };
+    const reading = luachDay(ctx, occ)?.learning[cyc] ?? null;
+    if (!reading) return { rows: [], label: null, portion: null };
     const set = new Set(reading.sids);
-    return { rows: base.filter((r) => r.section.some((s) => set.has(s))), label: reading.label };
+    return { rows: base.filter((r) => r.section.some((s) => set.has(s))), label: reading.label, portion: null };
   }
-  if (m === 'parsha') return { rows: base.filter((r) => r.parsha.includes(sid)), label: null };
-  return { rows: base.filter((r) => r.cal.includes(sid)), label: null };
+  if (m === 'parsha') return { rows: base.filter((r) => r.parsha.includes(sid)), label: null, portion: null };
+  return { rows: base.filter((r) => r.cal.includes(sid)), label: null, portion: null };
 }
 
 /** A card's rows sorted and split into language runs (`l` null = one run). */
 interface Prepared {
-  c: Card; label: Bilingual | null; runs: { l: string | null; rows: RecordingDetail[] }[]; missing: string[];
+  c: Card; label: Bilingual | null; runs: { l: string | null; rows: RecordingDetail[] }[]; missing: string[]; portion?: LuachTanyaPortion | null;
   /** Optional HTML after the card's label, set by a wrapping site module (e.g. a link to where the portion sits in a list). */
   at?: string;
 }
 
-function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilingual | null, occ: DayCopy | undefined): Prepared {
+function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilingual | null, occ: DayCopy | undefined, portion: LuachTanyaPortion | null = null): Prepared {
   const cyc = ctx.env.cycle;
-  const leap = occ?.leap ?? false;
-  const want = leap ? 'leap' : 'regular';
-  const rows = c.cycle === 'match' && occ ? all.filter((r) => (cyc?.get(r.id) ?? want) === want) : all;
+  // The day's Tanya Yomi cycle (19 Kislev – 18 Kislev), from the luach; null = not known, keep all.
+  const want = occ?.tanya_cycle ?? null;
+  const rows = c.cycle === 'match' && want ? all.filter((r) => (cyc?.get(r.id) ?? want) === want) : all;
   const sorted = sortInClass(rows).sort((a, b) => {
     const ca = cyc?.get(a.id);
     const cb = cyc?.get(b.id);
-    const wa = ca ? ((ca === 'leap') === leap ? 0 : 1) : 0;
-    const wb = cb ? ((cb === 'leap') === leap ? 0 : 1) : 0;
+    const wa = ca && want ? (ca === want ? 0 : 1) : 0;
+    const wb = cb && want ? (cb === want ? 0 : 1) : 0;
     if (wa !== wb) return wa - wb;
     if (c.group === 'year') return (yearNum(a.year[0] ?? '') ?? 0) - (yearNum(b.year[0] ?? '') ?? 0);
     return 0;
@@ -114,7 +143,7 @@ function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilin
     const rest = sorted.filter((r) => !langs.includes(r.l as 'he'));
     if (rest.length) runs.push({ l: null, rows: rest });
   } else if (sorted.length) runs.push({ l: null, rows: sorted });
-  return { c, label, runs, missing };
+  return { c, label, runs, missing, portion };
 }
 
 /** Rows of a card's first language run shown open on a day page. */
@@ -146,13 +175,45 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
     body += l ? `<div class="ms-sub" data-l-group="${l}">${lone ? '' : `<h3 class="ms-subhead">${ctx.t(l as 'he')}</h3>`}${ctx.list(ch.rows, { x, toolbar: false })}</div>` : ctx.list(ch.rows, { x, toolbar: false });
   }
   const missing = first ? pc.missing : [];
-  if (!body && !missing.length) return '';
+  const por = first && pc.portion ? portionHtml(ctx, c, pc.portion) : '';
+  if (!body && !missing.length && !por) return '';
   const cont = chunks[0]?.cont || (chunks[0] && chunks[0].group.l !== (pc.runs[0]?.l ?? null)) ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   const color = c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? ` style="--cycle-color:${c.color}"` : '';
   const lab = (label && !cont ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '') + (pc.at && !cont ? `<p class="ms-card-at">${pc.at}</p>` : '');
   const miss = missing.length ? `<p class="ms-missing">${missing.join(' · ')}</p>` : '';
   const cid = cont ? '' : ` id="card-${esc(c.key)}"`;
-  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${body}${miss}</section>`;
+  return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${por}${body}${miss}</section>`;
+}
+
+/**
+ * A Tanya portion card's context: which part of which chapter(s) the day's portion is, in which
+ * cycle, and "The whole chapter" per chapter (a superset of the portion): the chapter's page on a
+ * sister site (`chapters.href`) and the archive's chapter page with the count that page shows.
+ */
+function portionHtml(ctx: SiteCtx, c: Card, portion: LuachTanyaPortion): string {
+  const sisterHref = (sid: string): string | null => {
+    const s = ctx.subject(sid);
+    const w = s ? workOf(ctx, s) : undefined;
+    const tpl = w ? c.chapters?.href[w.sid] : undefined;
+    return tpl ? tpl.replace(':n', ctx.sectionKey(sid)) : null;
+  };
+  const parts = portion.chapters.map((ch) => partHtml(ctx, ch, ch.sid ? sisterHref(ch.sid) : null)).join(' <span aria-hidden="true">·</span> ');
+  const head = `<p class="ms-card-part"><strong>${ctx.t('thisPortion')}:</strong> ${parts} <span class="ms-sep" aria-hidden="true">·</span> <span class="ms-cycle" data-cycle="${portion.cycle}">${cycleHtml(ctx, portion.cycle)}</span></p>`;
+  const items = portion.chapters.flatMap((ch) => {
+    const s = ch.sid ? ctx.subject(ch.sid) : undefined;
+    if (!s || !ch.sid) return [];
+    const name = chapterName(ctx, ch);
+    const sister = sisterHref(ch.sid);
+    const arch = archiveSubjectUrl(ctx, ch.sid);
+    const nameHtml = sister ? `<a href="${esc(sister)}">${ctx.b(name)}</a>` : ctx.b(name);
+    const n = subjectCount(s);
+    const count = arch ? ` <span class="ms-sep" aria-hidden="true">·</span> <a href="${esc(arch)}" data-count="${n}">${num(n)} ${ctx.t('recordings')} ${ctx.t('inArchive')}</a>` : '';
+    return [`<span class="ms-card-chapter">${nameHtml}${count}</span>`];
+  });
+  const whole = items.length
+    ? `<p class="ms-card-whole"><strong>${ctx.t(items.length > 1 ? 'wholeChapters' : 'wholeChapter')}:</strong> ${items.join(' <span aria-hidden="true">;</span> ')} <span class="ms-note">(${ctx.t(portion.chapters.some((ch) => ch.part !== 'whole') ? 'wholeChapterNote' : 'wholeChapterNoteWhole')})</span></p>`
+    : '';
+  return `<div class="ms-card-portion" data-tyid="${portion.tyid}">${head}${whole}</div>`;
 }
 
 interface TodayPage { sid: Sid; prepared: Prepared[]; chunks: Chunk<{ card: number; l: string | null }>[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean }
@@ -177,8 +238,8 @@ const today: ModuleDef = {
     for (const sid of todayKeys(ctx, kind)) {
       const occ = occurrence(ctx, kind, sid);
       const prepared = (p['cards'] as Card[]).map((c) => {
-        const { rows, label } = cardRows(ctx, c, kind, sid, occ);
-        return prepareCard(ctx, c, rows, label, occ);
+        const { rows, label, portion } = cardRows(ctx, c, kind, sid, occ);
+        return prepareCard(ctx, c, rows, label, occ, portion);
       });
       const any = prepared.some((x) => x.runs.length > 0);
       if (!any && kind !== 'day') continue;

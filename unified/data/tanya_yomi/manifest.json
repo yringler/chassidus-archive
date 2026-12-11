@@ -1,0 +1,17 @@
+{
+ "dataset":"tanya_yomi",
+ "key":"tyid",
+ "format":"jsonl",
+ "sorted_by":"tyid",
+ "shard_rows":200,
+ "rows":744,
+ "bytes":170903,
+ "fields":["tyid","cycle","ord","cal","from","until","chapters","method","rids"],
+ "built_by":"scripts/recordings.py via scripts/build.py",
+ "shards":[
+  {"file":"ids-001001-001200.jsonl","rows":200,"key_min":1001,"key_max":1200,"bytes":46288,"sha256":"24acbfdb4f3fa5c62d0a8c67df223ab327ed752d54481bb5b9828d37f2189f0f"},
+  {"file":"ids-001201-002043.jsonl","rows":200,"key_min":1201,"key_max":2043,"bytes":46258,"sha256":"2547d4eea5cb4d3af969eb35ef7d7015d8779b11f36d2084fe7ca59c8ed43660"},
+  {"file":"ids-002044-002243.jsonl","rows":200,"key_min":2044,"key_max":2243,"bytes":45533,"sha256":"7d547365f646b4c4f4d8e3b7daa70099e5b38a9bc4b800877913ba04a706dbc4"},
+  {"file":"ids-002244-002866.jsonl","rows":144,"key_min":2244,"key_max":2866,"bytes":32824,"sha256":"a23f96b898a9500c6b0ae9498dd6161b5952448e4d112f33893767230f2ba450"}
+ ]
+}

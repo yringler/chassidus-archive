@@ -46,6 +46,15 @@
    "members": 515,
    "scope": 23,
    "none": 90
+  },
+  "tanya_portion": {
+   "daily_rows": 1487,
+   "resolved": 1487,
+   "unresolved": 0,
+   "spanning_rows": 10,
+   "portions": 744,
+   "title_agree": 148,
+   "title_checked": 149
   }
  },
  "files": [
@@ -86,6 +95,10 @@
    "about": "series span and rank (pipeline d1-9): start and end section of each series from its members' sections in book order, span_method members/scope, series_ord by speaker, work, start, series_no, size; counts; Reb Yoel Kahn's Likkutei Amarim series; why teacher folders are not ranked"
   },
   {
+   "path": "docs/tanya-yomi.md",
+   "about": "Tanya Yomi (pipeline d1-10): which Tanya chapters each daily-Tanya recording's portion covers and how much of each (part whole/start/middle/end), from hebcal's schedule keyed by (cycle, cal day); counts; title cross-check 148/149; why not in section"
+  },
+  {
    "path": "docs/maamarim.md",
    "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections); d1-8: Sefer HaMaamarim year sections per Rebbe (sec:sefer_hamaamarim:<rebbe>:<year>), the owner's deferred to-dos"
   },
@@ -119,7 +132,7 @@
   },
   {
    "path": "data/recordings/",
-   "about": "one row per recording on either site: speaker, facets, piece, series, cluster, match tier, daily-Tanya cycle, HM event label",
+   "about": "one row per recording on either site: speaker, facets, piece, series, cluster, match tier, daily-Tanya cycle and the Tanya chapters of its portion (tanya_portion, d1-10), HM event label",
    "manifest": "data/recordings/manifest.json",
    "rows": 35149,
    "key": "rid"
@@ -135,7 +148,7 @@
    "path": "data/subjects/",
    "about": "subject concepts",
    "manifest": "data/subjects/manifest.json",
-   "rows": 4028,
+   "rows": 4091,
    "key": "key"
   },
   {
@@ -205,7 +218,7 @@
    "path": "data/transcript_priority/",
    "about": "recordings ranked by how much a transcript would improve the taxonomy",
    "manifest": "data/transcript_priority/manifest.json",
-   "rows": 9258,
+   "rows": 9231,
    "key": "rid"
   },
   {
@@ -230,12 +243,19 @@
    "key": "key"
   },
   {
+   "path": "data/tanya_yomi/",
+   "about": "one row per Tanya Yomi portion (cycle, day; 29+30 rows for a short Cheshvan/Kislev): from/until refs, the chapters it covers with part, and its daily recordings (pipeline d1-10; rule scripts/tanya_yomi.py)",
+   "manifest": "data/tanya_yomi/manifest.json",
+   "rows": 744,
+   "key": "tyid"
+  },
+  {
    "path": "data/summary.json",
    "about": "every headline count: tiers, methods, review kinds, transcript reasons"
   },
   {
    "path": "data/vocab/",
-   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them"
+   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them; tanya_yomi.json: the Tanya Yomi schedule exported from @hebcal/learning by scripts/export_tanya_yomi.mjs (not hand-edited)"
   },
   {
    "path": "data/mappings/",
@@ -264,6 +284,14 @@
   {
    "path": "scripts/hm_category_facts.py",
    "about": "recordings tanya_cycle and hm_event: the daily-Tanya cycle and the event label/name read from HM category titles (self-tests: python3 -I scripts/hm_category_facts.py)"
+  },
+  {
+   "path": "scripts/tanya_yomi.py",
+   "about": "Tanya Yomi schedule and the chapters each portion covers (pipeline d1-10), called by the recordings stage for tanya_portion and tanya_yomi/; self-tests: python3 -I scripts/tanya_yomi.py"
+  },
+  {
+   "path": "scripts/export_tanya_yomi.mjs",
+   "about": "node, run by hand: export @hebcal/learning's Tanya Yomi table to data/vocab/tanya_yomi.json"
   },
   {
    "path": "scripts/series_order.py",
