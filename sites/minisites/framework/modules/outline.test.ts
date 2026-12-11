@@ -96,6 +96,9 @@ describe('outline', () => {
     const html = renderOutline(ctx, r.outlines[0]!);
     expect(html).toContain('href="/t/all/03/"');
     expect(html).toContain('ms-outline-list');
+    // Machine keys for the client's "today" marks: the level on the list, the key on each entry.
+    expect(html).toContain('<ul class="ms-index ms-outline-list" data-level="month">');
+    expect(html).toContain('<li data-k="03"><a href="/t/all/03/">');
   });
 
   it('honours the levels it is given and recurses into a child over 400', () => {
