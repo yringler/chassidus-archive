@@ -172,6 +172,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const SUB = new Map(inp.subjects.rows.map((s) => [s.sid, s]));
   const HI = new Map(inp.hmItems.rows.map((i) => [i.id, i]));
   const HC = new Map(inp.hmCategories.rows.map((c) => [c.id, c]));
+  /** Unified's fields on HM category titles (subject_sources: `label_script`, `label_no`), by category id. */
+  const HCS = new Map(inp.subjectSources.rows.filter((r) => r.src_kind === 'hm_category').map((r) => [r.src_id, r]));
   const HEAD = new Map(inp.mediaHead.rows.map((h) => [h.id, h]));
   const OM = new Map(inp.otzerMedia.rows.map((m) => [m.id, m]));
   const SH = new Map(inp.otzerShiurim.rows.map((s) => [s.shiur_id, s]));
@@ -398,7 +400,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           missingCats++;
           continue;
         }
-        refs.push({ uid: cat, ord: ords.get(r.rid as number) as number });
+        // pos: the item's position in the category as HM serves it (`category_positions`, the
+        // album's track number), when known.
+        const it = HI.get(r.rid as number);
+        const k = it?.category_ids?.indexOf(cat) ?? -1;
+        const pos = k >= 0 ? it?.category_positions?.[k] : null;
+        refs.push({ uid: cat, ord: ords.get(r.rid as number) as number, ...(typeof pos === 'number' ? { pos } : {}) });
         unitSrc.set(cat, 'hm');
       }
     }
@@ -495,6 +502,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       }),
       dead, play, alts, link: linkOf(x), download: play !== null && policy.sources[play.src].download,
       teacher, transcript: false,
+      // Title parses done upstream (unified text_fields.py), each with its method; keys only where set.
+      ...(r.title_stem && r.title_part != null && r.title_part_method ? { title_part: { stem: r.title_stem, n: r.title_part, method: r.title_part_method } } : {}),
+      ...(r.mitzvos && r.mitzvos_method ? { mitzvos: { p: r.mitzvos.p, n: r.mitzvos.n, method: r.mitzvos_method } } : {}),
+      ...(r.audio_kind && r.audio_kind_method ? { audio_kind: { kind: r.audio_kind, method: r.audio_kind_method } } : {}),
     };
   });
   const canon = details.filter((d) => d.canonical);
@@ -588,6 +599,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       recordings: a.all, canonical: a.canon, hours: hours(a.secs), speakers: a.sp.size,
       total: { recordings: (tot[i] as (typeof tot)[number]).n, hours: hours((tot[i] as (typeof tot)[number]).secs), speakers: (tot[i] as (typeof tot)[number]).sp.size },
       ...(row.facet === 'piece' ? { kind: pieceKind(s, row.label_he, row.parent_sid) } : {}),
+      ...(row.short_method ? { short: { he: row.short_he ?? null, en: row.short_en ?? null, method: row.short_method } } : {}),
     };
   });
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -738,7 +750,11 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   for (const s of series) if (s.hm_category_id !== null) for (const c of HC.get(s.hm_category_id)?.path_ids ?? []) cats.add(c);
   const hmCategories: HmCategory[] = [...cats].filter((c) => HC.has(c)).sort((a, b) => a - b).map((c) => {
     const h = HC.get(c) as NonNullable<ReturnType<typeof HC.get>>;
-    return { id: c, title: h.title, parent: h.parent_id, lang: h.lang === 'en' || h.lang === 'yi' ? h.lang : null, series_id: h.series_id };
+    const u = HCS.get(c);
+    return {
+      id: c, title: h.title, parent: h.parent_id, lang: h.lang === 'en' || h.lang === 'yi' ? h.lang : null, series_id: h.series_id,
+      ...(u?.label_script ? { script: u.label_script } : {}), ...(u?.label_no != null ? { no: u.label_no } : {}),
+    };
   });
   const TAX = ['oz_litwork', 'oz_topic', 'oz_presenter', 'oz_lang'] as const;
   const termIds = new Set<number>();
@@ -925,7 +941,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
 
 function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOptions, files: Map<string, unknown>): Manifest {
   const datasets = [
-    inp.recordings, inp.speakers, inp.subjects, inp.series, inp.seriesLinks, inp.clusters, inp.classMatches,
+    inp.recordings, inp.speakers, inp.subjects, inp.subjectSources, inp.series, inp.seriesLinks, inp.clusters, inp.classMatches,
     inp.otzerMedia, inp.otzerShiurim, inp.hmItems, inp.hmCategories, inp.mediaHead, inp.crosswalk,
     inp.gurari.files, inp.gurari.folders, inp.gurari.audio, inp.baras.files, inp.baras.folders, inp.baras.audio,
   ];

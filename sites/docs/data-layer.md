@@ -34,6 +34,7 @@ Only committed files, read through each dataset's `manifest.json` (the shard lis
 |---|---|
 | `../unified/data/{recordings,speakers,subjects,series,series_links,clusters,class_matches,flags}/` | the core model |
 | `../unified/data/vocab/*.json` | work order, rebbe order, parsha order and chumash, month names |
+| `../unified/data/subject_sources/` | HM categories only: `label_script`, `label_no` (pipeline d1-6; `HmCategory.script`, `no`) |
 | `../unified/data/summary.json` | the counts `verify` must reproduce |
 | `../otzer/data/catalog/media/` | `url`, `mime`, `bitrate_kbps`, `filesize` of each otzer file |
 | `../otzer/data/catalog/shiurim/` | class title, `part_ids`, `pdf`, `courtesy` |
@@ -44,7 +45,7 @@ Only committed files, read through each dataset's `manifest.json` (the shard lis
 | `../gurari/data/{catalog/files,catalog/series,audio/files,crosswalk/hm}/`, `../baras/data/{catalog/files,catalog/series,audio/files}/` | the teacher archives, their `public_url`, and gurari's HM crosswalk |
 | `../gurari/sync.json`, `../baras/sync.json` | `unified_speaker_id` (gurari is speaker 73), the artist name |
 
-Not read: `review/`, `overrides/`, `transcript_priority/`, `matches/`, `mappings/`, `subject_sources/`. They are maintainers' data (the build's effects of them are already in `recordings/`). Everything read is third-party text, so every string is HTML-escaped at render time and never evaluated.
+Not read: `review/`, `overrides/`, `transcript_priority/`, `matches/`, `mappings/`, and of `subject_sources/` everything but the two HM-category title fields. They are maintainers' data (the build's effects of them are already in `recordings/`). Everything read is third-party text, so every string is HTML-escaped at render time and never evaluated.
 
 ## Why TypeScript, when the repo's build scripts are Python
 
@@ -100,6 +101,23 @@ No site code (browser or page build) derives structure from a title, a label or 
 
 `label` and `label_parts` stay, for display only.
 
+### Short labels, title parts, mitzvos, track numbers (pipeline d1-6)
+
+More fields the sites had been reading out of text. Each text parse is now a column of committed data with its method (`../../unified/data/README.md`; the rules are `../../unified/scripts/text_fields.py`, tested by `test_text_fields.py`); this build only carries them through.
+
+| Field | Was parsed from | Where it comes from now |
+|---|---|---|
+| `Subject.short` (`he`, `en`, `method`) | rambam `bookColumn` stripped `ספר ` / `Sefer ` / `Ha`; reb-yoel `toc` split the rendered HTML on `{work label} - ` | unified `subjects.short_he` / `short_en` / `short_method`: `vocab`, curated in `vocab/works.json` (**[V]** the 14 Rambam books: `מדע` / `Madda`); `work_prefix`, a section label that repeated its work's name loses it (**[V]** 4, Sefer HaMaamarim Melukat's volumes: `חלק א - תשרי-חשון`). Either language may be null: show the label there. Present only when there is one |
+| `DailyReading.brief` (Tanya) | home `todayMonths` stripped `תניא:` / `Tanya:` from `label` | hebcal's own `renderBrief('he' / 'en')`, the portion without the cycle's name. The luach is computed here from `@hebcal/learning`, so this stays in this build: it is hebcal's field, not a parse |
+| `RecordingDetail.mitzvos` (`p`, `n`, `method`) | rambam `parseMitzvos`: `P159, N323` in the title | unified `recordings.mitzvos` / `mitzvos_method` (`title`), Sefer HaMitzvos rows only. **[V]** 333 of 339 |
+| `RecordingDetail.title_part` (`stem`, `n`, `method`) | sippurim `seriesPart` (`… #N`) and `/part\s*[2-9]/` | unified `recordings.title_stem` / `title_part` / `title_part_method` (`hash`: `… #N`, **[V]** 6,967; `part_word`: `… - Part N`, **[V]** 122). Rows of one unit with the same `stem` are the parts of one story |
+| `RecordingDetail.audio_kind` (`kind: 'talk'`, `method`) | niggunim home dropped titles matching `מקורות` / `speech` from the mix | unified `recordings.audio_kind` / `audio_kind_method` (`title`), niggun rows only. **[V]** 16 |
+| `HmCategory.script` | niggunim: Hebrew letters in an album title chose the collection's Hebrew or English name | unified `subject_sources.label_script` (`hebr` / `latn`), joined by category id. The script of the title, not the library (17 Yiddish-library albums have English titles) |
+| `HmCategory.no` | sippurim `byLeaf`: a leading `N -` in a category title, for shelf order | unified `subject_sources.label_no`. **[V]** 42 categories. HM serves no order for sibling categories, only titles |
+| `UnitRef.pos` | niggunim `leadNum`: the track number from the start of a title | not a parse: HM's `category_positions` (`currentTrackPosition`) of the item in that category, carried from `../chassidus/data` (HM units only; absent when HM gave none). **[V]** on niggun albums it equals the title's leading number on all 632 numbered tracks; `ord` is the rank (1, 2, 3 …) where `pos` can skip |
+
+Rambam chapters and halachos are now told apart by `Subject.n` and the parent (a halachos is a section under a book, a chapter a numbered section under a halachos), not a regex on the sid.
+
 <a id="class-titles"></a>
 ### Class titles (pipeline d1-5)
 
@@ -143,7 +161,7 @@ Tests: `test/class-title.test.ts`. **[V]** 1,354 `parts_prefix`, 15 `part1_marke
 
 ## Outputs: `dist/data/v1/`
 
-New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
+New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; see [Sites read fields](#sites-read-fields); d1-6: `Subject.short`, `RecordingDetail.title_part` / `mitzvos` / `audio_kind`, `HmCategory.script` / `no`, `UnitRef.pos`, `DailyReading.brief`): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
 
 Sizes marked **[V]** were measured by building the file's content in a prototype over the committed data (script in [Measurements](#measurements)); compressed means gzip −9. Cloudflare compresses assets on delivery.
 

@@ -138,6 +138,8 @@ export function buildLuach(sids: ReadonlySet<Sid>, vocab: Vocab, opts: LuachOpti
     const rs = readingsOf(e);
     const out: DailyReading = { label: { he: stripNikud(e.render('he')), en: e.render('en') }, sids: map(rs) };
     if (rambam) out.halachos = halachos(rs);
+    // Tanya Yomi: hebcal's own rendering without the cycle's name ("Likkutei Amarim 33").
+    if (cycle === 'tanyaYomi') out.brief = { he: stripNikud(e.renderBrief('he')), en: e.renderBrief('en') };
     return out;
   };
   /** Every hebcal event of the date in both schedules, in hebcal's order (diaspora first). */

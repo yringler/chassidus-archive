@@ -345,6 +345,12 @@ export interface UnitRef {
   uid: UnitId;
   /** Position within the class from 1: otzer `part_ids` order; HM `category_positions`, then `part_no`, then id. */
   ord: number;
+  /**
+   * HM only: the item's position in the category as HM serves it (`category_positions`, from
+   * `currentTrackPosition`): an album's track number, which can skip (a track with no audio) where
+   * `ord` counts on. Absent when HM gave none. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  pos?: number;
 }
 
 /** The tier-A cluster a recording belongs to. */
@@ -481,6 +487,24 @@ export interface RecordingDetail {
   /** Teacher catalog columns; null for unified rows. */
   teacher: TeacherFields | null;
   transcript: boolean;
+  /**
+   * A title that ends in a part marker (unified `title_stem`, `title_part`, `title_part_method`):
+   * `stem` is the title without it, `n` the number, `method` `hash` (`… #2`) or `part_word`
+   * (`… - Part 2`). Rows of one unit with the same `stem` are the parts of one story or class.
+   * Present only when the title has a marker. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  title_part?: { stem: string; n: number; method: 'hash' | 'part_word' };
+  /**
+   * Sefer HaMitzvos rows: the mitzvos the title names (unified `mitzvos`, method `title`):
+   * `p` positive, `n` negative, in title order. Present only when there are any.
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  mitzvos?: { p: number[]; n: number[]; method: 'title' };
+  /**
+   * `talk` on a niggun that is a spoken talk, not a song (unified `audio_kind`, method `title`).
+   * Present only on those rows. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  audio_kind?: { kind: 'talk'; method: 'title' };
 }
 
 // ---------------------------------------------------------------------------
@@ -533,6 +557,14 @@ export interface Subject {
    * Added in pipeline d1-5; absent in older builds and the fixture.
    */
   n?: number | null;
+  /**
+   * A short label for a place whose context already names what the label repeats (unified
+   * `short_he`, `short_en`, `short_method`): `vocab` (curated: `מדע` / `Madda` for the Rambam's
+   * Sefer HaMadda) or `work_prefix` (a section label that repeated its work's name, which is
+   * dropped). Either language may be null: show the label there. Present only when there is one.
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' };
   /** Position among its siblings from 1: numeric for numbered sections, vocab order for works, parshiyos, months; else label order. */
   ord: number;
   aliases: string[];
@@ -736,6 +768,18 @@ export interface HmCategory {
   lang: 'en' | 'yi' | null;
   /** HM `series_id` of the category, when it is a series. */
   series_id: number | null;
+  /**
+   * The script of `title` (unified `subject_sources.label_script`): `hebr` with a Hebrew letter,
+   * else `latn`; absent when it has neither. Not the library: 17 Yiddish-library albums have
+   * English titles. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  script?: 'hebr' | 'latn';
+  /**
+   * The number `title` starts with (`9 - Making Chassidim` → 9; unified `subject_sources.label_no`):
+   * the publisher's order of sibling categories, which HM serves nowhere else. Present only when
+   * the title has one. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  no?: number;
 }
 
 export interface OtzerTerm {
@@ -860,6 +904,12 @@ export interface DailyReading {
    * `sec:tanya/likkutei_amarim:4`); empty when the reading maps to no subject in `subjects.json`.
    */
   sids: Sid[];
+  /**
+   * Tanya only: hebcal's brief rendering, the portion without the cycle's name
+   * (`renderBrief`: `Likkutei Amarim 33`, where `label` is `Tanya: Likkutei Amarim 33`).
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  brief?: Bilingual;
 }
 
 export interface RambamPortion {
