@@ -4,7 +4,7 @@ Metadata from chabadlibrary.org/books (ספריית ליובאוויטש), captu
 
 ```
 data/nodes/manifest.json     every node of the captured trees (3,292 rows, 17 shards), key cl_id
-data/openings/manifest.json  the first words of each maamar whose first page was captured (340 rows, 2 shards), key cl_id
+data/openings/manifest.json  the first words of each maamar whose first page was captured (599 rows, 3 shards), key cl_id
 ```
 
 - **Shards** are JSONL as in `otzer/data/README.md`: one record per line, UTF-8 without BOM, LF, `json.dumps(r, ensure_ascii=False, separators=(',',':'))`, every key in the column order below, sorted by the key, 200 rows per shard, file name `ids-<min>-<max>.jsonl`. Written and verified with `otzer/scripts/shards.py` (`python3 otzer/scripts/shards.py verify chabadlibrary/data/nodes chabadlibrary/data/openings`). The manifests have no timestamps; a rebuild from the same `raw/` gives identical bytes.
@@ -49,7 +49,7 @@ One row per node: the root's 11 shelves and 73 books, and every child listed in 
 
 ## openings/
 
-One row per entry whose first page was captured: all 141 Ayin-Beis entries and the Toras Menachem maamarim of the years listed in `../raw/README.md` (C2).
+One row per entry whose first page was captured: all 141 Ayin-Beis entries and the Toras Menachem maamarim of the years listed in `../raw/README.md` (C2 and C2b: 5713–5716, 5718, 5724–5726, 5729, 5731, 5732).
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -62,7 +62,7 @@ One row per entry whose first page was captured: all 141 Ayin-Beis entries and t
 | `source_url` | string | `…/api/main?path=<page_id>` |
 | `fetched` | string | When the page was fetched (UTC) |
 
-**The rule** (`rules.opening_words`): on the first page, take the text after the entry's date heading (the first `</h1>`–`</h3>`; the whole page if it has none), drop `<h4 class="page-number">` headings, and split it into lines (CR/LF, `<p>`, `<br>`). Skip empty lines, a parenthesised note on its own line (`(הנחה בלתי מוגה)`), a note between dashes (`– לפני התפלה, בחדרו הק' –`) and a line of bold text only (a second heading line). The next line must start the maamar with its first word marked: a `[cup]` drop cap, or (newer Toras Menachem pages) that word alone in its own `<p>`, the maamar going on in the next one. Strip markup (including `<sup>` footnote numbers) and keep the first six words. Anything else gives `""`: a later `[cup]` opens a chapter (`ה) [cup]והדוגמא[/cup]`), and a talk that is not a maamar (a condolence visit, a blessing) starts with plain text. Counts and failures: `../docs/capture.md`.
+**The rule** (`rules.opening_words`): on the first page, take the text after the entry's date heading (the first `</h1>`–`</h3>`; the whole page if it has none), drop `<h4 class="page-number">` headings (and, first, the mso conditional comments and digit-only `<h2>` page numbers of the Word-exported volumes 51–73), and split it into lines (CR/LF, `<p>`, `<br>`). Skip empty lines, a parenthesised note on its own line (`(הנחה בלתי מוגה)`), a note between dashes (`– לפני התפלה, בחדרו הק' –`) and a line of bold text only (a second heading line). The next line must start the maamar with its first word marked: a `[cup]` drop cap, or (newer Toras Menachem pages) that word alone in its own `<p>`, the maamar going on in the next one. Strip markup (including `<sup>` footnote numbers) and keep the first six words. Anything else gives `""`: a later `[cup]` opens a chapter (`ה) [cup]והדוגמא[/cup]`), and a talk that is not a maamar (a condolence visit, a blessing) starts with plain text. Counts and failures: `../docs/capture.md`.
 
 ### Recipes
 

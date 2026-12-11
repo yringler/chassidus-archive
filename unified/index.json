@@ -26,14 +26,14 @@
    "otzer_only": 15,
    "hm_only": 150
   },
-  "subjects": 3955,
-  "pieces": 1044,
-  "pieces_both_sites": 374,
-  "recordings_with_piece": 8410,
+  "subjects": 4028,
+  "pieces": 1071,
+  "pieces_both_sites": 375,
+  "recordings_with_piece": 8966,
   "subject_sources": 16018,
-  "review_open": 900,
+  "review_open": 1094,
   "flags": 104,
-  "transcript_priority_rows": 9759,
+  "transcript_priority_rows": 9258,
   "hm_longer_by_s": 3.0,
   "byte_identical_cross_site": 0,
   "yk_tanya_hm_series1_categories": [
@@ -78,7 +78,11 @@
   },
   {
    "path": "docs/maamarim.md",
-   "about": "maamarim (pieces), pipeline d1-6: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions"
+   "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections)"
+  },
+  {
+   "path": "docs/external-sources.md",
+   "about": "pipeline d1-7: the external maamar lists (chabad.org, chabadlibrary, hebrewbooks מפתח) as ext_maamarim rows, linked across lists and matched to pieces and recordings (methods, transliteration rule, before/after counts, the 266 recordings-work pieces, hemshech_source_diff review rows, right and doubtful examples)"
   },
   {
    "path": "docs/llm-label-mapping.md",
@@ -122,7 +126,7 @@
    "path": "data/subjects/",
    "about": "subject concepts",
    "manifest": "data/subjects/manifest.json",
-   "rows": 3955,
+   "rows": 4028,
    "key": "key"
   },
   {
@@ -185,14 +189,14 @@
    "path": "data/review/",
    "about": "the review queue",
    "manifest": "data/review/manifest.json",
-   "rows": 900,
+   "rows": 1094,
    "key": "key"
   },
   {
    "path": "data/transcript_priority/",
    "about": "recordings ranked by how much a transcript would improve the taxonomy",
    "manifest": "data/transcript_priority/manifest.json",
-   "rows": 9759,
+   "rows": 9258,
    "key": "rid"
   },
   {
@@ -204,9 +208,16 @@
   },
   {
    "path": "data/pieces/",
-   "about": "one row per maamar (piece) a recording carries, across both sites: canonical sid, alias sids with join methods, rebbe, work and year with methods, hemshech list entry, recordings per site (pipeline d1-6; rules scripts/pieces.py)",
+   "about": "one row per maamar (piece) a recording carries, across both sites: canonical sid, alias sids with join methods, rebbe, work and year with methods, hemshech list entry, recordings per site (pipeline d1-6; rules scripts/pieces.py); d1-7: sid_method, work_list, volume, book order, external url and refs (scripts/ext_sources.py)",
    "manifest": "data/pieces/manifest.json",
-   "rows": 1044,
+   "rows": 1071,
+   "key": "key"
+  },
+  {
+   "path": "data/ext_maamarim/",
+   "about": "one row per entry of an external maamar list (chabad.org, chabadlibrary, hebrewbooks מפתח): book, volume, order, opening, year, occasion with cal/parsha sids, url, same_as across lists, the piece it places, each with its method (pipeline d1-7; scripts/ext_sources.py)",
+   "manifest": "data/ext_maamarim/manifest.json",
+   "rows": 2679,
    "key": "key"
   },
   {
@@ -248,6 +259,10 @@
   {
    "path": "scripts/pieces.py",
    "about": "stage pieces (pipeline d1-6): which folder labels are maamarim, each recording's piece and piece_method, the canonical piece per maamar; self-tests: python3 -I scripts/pieces.py"
+  },
+  {
+   "path": "scripts/ext_sources.py",
+   "about": "stage ext_sources (pipeline d1-7): external maamar lists → ext_maamarim, matched to pieces and recordings with a method each; tests: python3 -I scripts/test_ext_sources.py"
   }
  ]
 }

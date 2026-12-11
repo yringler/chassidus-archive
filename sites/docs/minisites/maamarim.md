@@ -28,9 +28,9 @@ One page per maamar (ד"ה): the Rebbe's own recording of it where one exists, t
 | Route | Module | Content |
 |---|---|---|
 | `/maamarim/` | `home` | search-as-you-type over ד"ה (client-side, 1,134 labels); "most taught" shelf; this week's and the coming occasion's maamarim |
-| `/maamarim/m/<piece-slug>/` | `piece` | header (ד"ה, whose, year, parsha/occasion); the Rebbe's recording; teachers as columns, their parts as rows. Pages of 200 rows (each page carries the next slice of every column), so the longest pieces (231, 204 rows) take two pages |
+| `/maamarim/m/<piece-slug>/` | `piece` | header (ד"ה, whose, year, parsha/occasion; since d1-7 a "Read the maamar on Chabad.org / ChabadLibrary.org" link from pieces.json `ext_url`, and "sefer inferred from its recordings" beside the sefer when `work_method` is `recordings`); the Rebbe's recording; teachers as columns, their parts as rows. Pages of 200 rows (each page carries the next slice of every column), so the longest pieces (231, 204 rows) take two pages |
 | `/maamarim/rebbe/<rebbe>/` | `timeline` | one Rebbe's maamarim by year |
-| `/maamarim/sefer/<work>/` | `toc` | Torah Or, Likkutei Torah, Samach-Vav … by section |
+| `/maamarim/sefer/<work>/` | `toc` | Torah Or, Likkutei Torah, Samach-Vav … by section; a sefer with no sections whose maamarim mostly have a year (Sefer HaMaamarim, filed there since d1-7) by year, nested under decades when over 20 years |
 | `/maamarim/alef-beis/` | `site:alefbeis` | alphabetical index of ד"ה: the letters with counts; a letter of 10 or more maamarim has its own page, `/maamarim/alef-beis/<letter>/` (`alef`, `beis` … `vav`, the largest, ~300), the smaller letters (ג, ט, ס) are listed in place |
 | `/maamarim/most-taught/` | `site:most` | the 168 with three or more teachers, on one page |
 

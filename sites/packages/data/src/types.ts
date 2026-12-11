@@ -157,7 +157,9 @@ export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync';
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
  * `hemshech`, `hm_title` and `folder_ambiguous` added in pipeline d1-6 (unified/docs/maamarim.md).
  */
-export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous';
+export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous'
+  // Added in pipeline d1-7 (unified/docs/external-sources.md): placed by an external maamar list; `hm_lehavin` a להבין as its own piece.
+  | 'chabadorg_title_year' | 'chabadorg_toc_parsha' | 'chabadorg_translit_year' | 'cl_opening_year' | 'cl_heading' | 'toc_number' | 'hb_opening' | 'hm_lehavin';
 
 /**
  * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with
@@ -868,6 +870,18 @@ export interface Piece {
    * pipeline d1-6; absent in older builds and the fixture.
    */
   label_year?: boolean | null;
+  /**
+   * The maamar's text online (unified pieces `ext_url`: chabad.org preferred, then chabadlibrary), and which
+   * site it is on, for a "read the maamar" link. Present only when the data has one. Added in pipeline d1-7.
+   */
+  ext_url?: string;
+  ext_src?: 'chabadorg' | 'chabadlibrary';
+  /**
+   * How the piece's work (its `owner` when that is a work) was decided (unified pieces `work_method`): `sid`
+   * (the sid names it), `recordings` (inferred from its recordings: a page says so), or an external list's
+   * method. Present only when the piece has a work. Added in pipeline d1-7.
+   */
+  work_method?: string;
 }
 
 /**

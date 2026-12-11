@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 291
+   "pages": 290
   },
   {
    "href": "/farbrengen/",
@@ -89,9 +89,10 @@
   {
    "href": "/maamarim/m/1daccb7e01/",
    "from": [
-    "/moadim/09-06/maamar/sefer-hamaamarim-melukat/1daccb7e01/"
+    "/moadim/09-06/maamar/sefer-hamaamarim-melukat/1daccb7e01/",
+    "/moadim/09-06/maamar/sefer-hamaamarim/1daccb7e01/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/maamarim/m/1e6c094012/",
@@ -621,7 +622,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 291
+   "pages": 290
   }
  ],
  "archive_rows": {

@@ -1,12 +1,17 @@
 # sha256  bytes  path from the repo root: the inputs unified/ was last built from
 # (every input manifest.json and small JSON file). build.py fails if they differ;
 # build.py --accept-inputs rewrites this file.
+e82a174df1d4251a83ac556c637d422bcd695a8f8f526046731b3a2aaf0a33da     3645  chabadlibrary/data/nodes/manifest.json
+abc5b16261f8cde51d14503724a432f0e0c72cf7de0ecbff1ff413bb0268845a      857  chabadlibrary/data/openings/manifest.json
+806cb92571a6242ac90c9dd13d60441a916b6786bb0ad2a5d7b2724936df70d0     5821  chabadorg/data/nodes/manifest.json
 1324ab0f0b01d34f26bf73aa592eb211db9b4e74dd0203c2c93da7ba03454f77      500  chassidus/data/catalog/authors/manifest.json
 20374ed0a79947493fa1e9996bca4878f663455b364414943554df44c918b05b    12847  chassidus/data/catalog/categories/manifest.json
 c970fac38018100b78232128823f93cbedc3939ed68e88fe7c8e3bebd63c029a    23736  chassidus/data/catalog/items/manifest.json
 9c8705c224de6ac889b4331e791e747bab7be77c6f5ac14703d5faead50ee3ec     1077  chassidus/data/catalog/topics/manifest.json
 6d470820726d269dbfa3bbd7941b8ce35ff2268c5170215c98c8f0a609b0216c    22558  chassidus/data/hosting/media_head/manifest.json
 e463f2bcc72c817edce092d36da5f420280c9e837904ce5c9cb00c317680a17c     2111  chassidus/data/site/curated.json
+9cedbac0a88d78bf2ddd73d11b2137ca380b18bbbe1e0322b20642deab65be1d    89836  hebrewbooks/data/hemshech_toc.json
+02e11f039f66e010262dde853604de76a9e11178f01f5449221609b3d6745dff    11847  hebrewbooks/data/vocab_crosswalk.json
 b94ed5aa0997eae44d39dbbce79426a563cd5e1e7391d2c903606006e6404e3e      600  otzer/data/catalog/hidden_media/manifest.json
 769fcbb68ecf332c1263a6afb2b2b266ff4734d7da1131aff9f4e9dd630c6c1e     9430  otzer/data/catalog/media/manifest.json
 fe4b71c702189bf94c879aeee5fb95a9ac4c0052f8b7fc69e744911deca0c99a     6273  otzer/data/catalog/media_id3/manifest.json

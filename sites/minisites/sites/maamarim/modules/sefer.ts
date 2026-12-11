@@ -5,9 +5,11 @@
  *   its recordings carry most often (see `placeOf`); parshiyos come in Torah order, other
  *   sections after them; maamarim with none are listed last. Sefarim with no sections are one
  *   list in alphabetical order. (The data's section `ord` is alphabetical, not the sefer's order.)
+ *   A sefer with no sections whose maamarim mostly have a year is listed by year (`byYearOf`).
  */
 import type { Sid } from '@tlt/data/types';
-import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { hebYear } from '../../../framework/modules/course/index';
 import { num } from '../../../framework/shared/format';
 import { sections, subtree, type Sec } from '../../../framework/modules/util';
 import { entry, legend, pieces, REBBEIM, rebbeOf, s, sidKey, sortKey, type PieceInfo } from './lib';
@@ -33,13 +35,16 @@ function parshaOrder(ctx: SiteCtx): Map<string, number> {
 }
 
 const BOOK = /:sefer_[a-z]+$/;
+/** A sefer listed by year with more years than this nests them under decades. */
+const DECADES_OVER = 20;
 
 /**
  * Where a maamar sits in its sefer. Sections named after a parsha (Torah Or, Likkutei Torah)
  * become that parsha; book-level sections (`sefer_bereishis`) are used only when nothing finer
  * is known, after the rows' own `parsha` column. Returns a section or parsha sid, or null.
  */
-function placeOf(ctx: SiteCtx, p: PieceInfo, inWork: Set<string>): Sid | null {
+function placeOf(ctx: SiteCtx, p: PieceInfo, inWork: Set<string>, byYear = false): Sid | null {
+  if (byYear) return p.year ? `year:${p.year}` : null;
   const po = parshaOrder(ctx);
   const asParsha = (sid: Sid) => {
     const tail = sid.slice(sid.lastIndexOf(':') + 1);
@@ -58,9 +63,22 @@ function placeOf(ctx: SiteCtx, p: PieceInfo, inWork: Set<string>): Sid | null {
 
 /** Sort key of a place: parshiyos in Torah order, then other sections, then book-level ones. */
 function orderOf(ctx: SiteCtx, sid: Sid): number {
+  if (sid.startsWith('year:')) return Number(sid.slice(5));
   if (sid.startsWith('parsha:')) return parshaOrder(ctx).get(sid.slice(7)) ?? 999;
   const s = ctx.subject(sid);
   return (BOOK.test(sid) ? 3000 : 1000) + (s?.ord ?? 999);
+}
+
+/**
+ * A sefer with no sections of its own in the data whose maamarim mostly carry a year (the Rebbeim's
+ * Sefer HaMaamarim, printed by year) is listed by the year of each maamar (pieces.json `year`).
+ */
+function byYearOf(ctx: SiteCtx, w: Sid): boolean {
+  return ctx.cache(`maamarim:sefer-by-year:${w}`, () => {
+    const ps = works(ctx).get(w) ?? [];
+    const own = [...subtree(ctx, w)].some((x) => ctx.subject(x)?.facet === 'section');
+    return !own && ps.filter((p) => p.year).length * 2 > ps.length;
+  });
 }
 
 /** A sefer's maamarim in the order its page lists them: by section, alphabetical inside; unplaced last. */
@@ -68,9 +86,10 @@ export function seferOrder(ctx: SiteCtx, w: Sid): PieceInfo[] {
   return ctx.cache(`maamarim:sefer-order:${w}`, () => {
     const ps = works(ctx).get(w) ?? [];
     const inWork = subtree(ctx, w);
+    const byYear = byYearOf(ctx, w);
     const bySec = new Map<Sid | null, PieceInfo[]>();
     for (const p of ps) {
-      const sec = placeOf(ctx, p, inWork);
+      const sec = placeOf(ctx, p, inWork, byYear);
       bySec.set(sec, [...(bySec.get(sec) ?? []), p]);
     }
     const alpha = (l: PieceInfo[]) => [...l].sort((a, b) => sortKey(a.label).localeCompare(sortKey(b.label), 'he') || (a.year ?? 0) - (b.year ?? 0));
@@ -112,9 +131,10 @@ const sefer: ModuleDef = {
     const w = page.data as Sid;
     const ps = ws.get(w) ?? [];
     const inWork = subtree(ctx, w);
+    const byYear = byYearOf(ctx, w);
     const bySec = new Map<Sid | null, PieceInfo[]>();
     for (const p of ps) {
-      const sec = placeOf(ctx, p, inWork);
+      const sec = placeOf(ctx, p, inWork, byYear);
       bySec.set(sec, [...(bySec.get(sec) ?? []), p]);
     }
     const alpha = (l: PieceInfo[]) => l.sort((a, b) => sortKey(a.label).localeCompare(sortKey(b.label), 'he') || (a.year ?? 0) - (b.year ?? 0));
@@ -122,9 +142,21 @@ const sefer: ModuleDef = {
     // Sections: collapsible groups (closed when two or more hold over 20 maamarim), with the
     // framework's section index in place of the old jump list.
     const block = (title: string, l: PieceInfo[], id: string): Sec => ({ id, label: title, count: l.length, body: `<ul lang="he" dir="rtl" class="cat-list">${alpha(l).map((p) => entry(ctx, p)).join('')}</ul>` });
-    const blocks = secs.map((x) => block(ctx.subjectHtml(x), bySec.get(x) ?? [], `s-${ctx.sectionKey(x)}`));
+    let blocks = secs.map((x) => block(ctx.subjectHtml(x), bySec.get(x) ?? [], `s-${ctx.sectionKey(x)}`));
+    // Many years: the years nested under their decades (decade → year → maamarim), so the page opens on a dozen groups.
+    if (byYear && secs.length > DECADES_OVER) {
+      const dec = new Map<number, Sid[]>();
+      for (const x of secs) {
+        const d = Math.floor(orderOf(ctx, x) / 10) * 10;
+        dec.set(d, [...(dec.get(d) ?? []), x]);
+      }
+      blocks = [...dec.entries()].map(([d, ys]) => {
+        const inner = ys.map((x) => ({ ...block(ctx.subjectHtml(x), bySec.get(x) ?? [], `s-${ctx.sectionKey(x)}`), level: 3 as const }));
+        return { id: `s-d${d}`, label: bi(`${d}–${d + 9}`, `${hebYear(d)}–${hebYear(d + 9)}`), count: ys.reduce((a, x) => a + (bySec.get(x)?.length ?? 0), 0), body: sections(ctx, inner, { index: 'none' }) };
+      });
+    }
     const rest = bySec.get(null);
-    if (rest?.length && secs.length) blocks.push(block(s('noSection'), rest, 's-none'));
+    if (rest?.length && secs.length) blocks.push(block(s(byYear ? 'noYear' : 'noSection'), rest, 's-none'));
     const body = blocks.length ? sections(ctx, blocks, { index: 'auto' }) : rest?.length ? `<ul lang="he" dir="rtl" class="cat-list cat-cols">${alpha(rest).map((p) => entry(ctx, p)).join('')}</ul>` : '';
     const jump = '';
     const rows = ps.reduce((a, p) => a + p.rows.length, 0);

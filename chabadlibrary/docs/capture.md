@@ -1,5 +1,7 @@
 # The 2026-12-11 capture
 
+*(Updated the same day: a second, approved capture C2b of the five deferred Toras Menachem years; see "C2b" below.)*
+
 What was fetched from chabadlibrary.org/books, what came out of it, how the derived fields were made and how well they work. The survey that led to it is `unified/docs/chabadlibrary.md`; the recapture rule is [`../raw/README.md`](../raw/README.md); the columns are in [`../data/README.md`](../data/README.md). For the comparison with chabad.org's Melukat see `chabadorg/docs/capture.md`.
 
 ## Requests
@@ -13,6 +15,7 @@ What was fetched from chabadlibrary.org/books, what came out of it, how the deri
 | C1 tree, second run (after the fix below) | 23 |
 | C2 Ayin-Beis first pages | 141 |
 | C2 Toras Menachem first pages | 199 |
+| C2b Toras Menachem first pages, the five deferred years | 259 |
 
 **An over-fetch, now discarded.** The first tree run descended into the Rayatz Sefer HaMaamarim by a rule ("descend while no child carries `left`") that does not hold there: the 5692 maamarim carry no `left`, so it walked into them and their pages. It was stopped after **162 out-of-scope requests** (5692 entries and pages). Those captures were deleted and are not in `raw/SHA256SUMS` or the data; the rule was replaced by "descend only into `<h1>`/`<h2>` year headings" (`scripts/fetch.py` `TREE_ONLY`). The requests stay in `raw/manifest.jsonl` (lines with paths no longer under `raw/`).
 
@@ -23,7 +26,7 @@ In-scope total: root 1, book trees 109 (Ayin-Beis 4, Melukat 5, Toras Menachem 7
 | Table | Rows |
 |---|---|
 | `data/nodes/` | 3,292 nodes: 11 shelves, 73 books, 102 sections, 3,106 entries |
-| `data/openings/` | 340 first pages, 325 with an opening |
+| `data/openings/` | 599 first pages, 540 with an opening (340 / 325 before C2b) |
 
 Entries per book: Toras Menachem 2,300 (73 volumes, 5710–5733), Melukat 214, Maamarei Admur HaZaken 187, Toras Shmuel 160, Ayin-Beis 141, Rayatz Sefer HaMaamarim 75 (5689 25, 5692 39, 5693 11), Kuntres Umaayan 29.
 
@@ -96,7 +99,15 @@ The Toras Menachem years to open came from `unified/data/recordings` (read only;
 
 The cap was 200 first pages, and the 11 years hold 435 maamar entries. The script takes whole years in order of how many recordings need them and skips any year that would go past the cap. It opened **5714, 5715, 5716, 5718, 5724, 5726 (199 entries)** and deferred 5713, 5725, 5729, 5731 and 5732. **185 of the 199 have an opening.** All **19 pairs in the opened years (18 distinct openings) are found** among them, e.g. VeNacha Oluv 5714 → 1400170020 `ונחה עליו רוח הוי' רוח חכמה`, Boruch SheAsah Nisim 5715 → 1400200018 `ברוך שעשה נסים לאבותינו בימים ההם`, Bosi LeGani 5724 → 1402740007 `באתי לגני אחותי כלה, ומבאר בעל`, Podo BeSholom 5726 → 1402780063 `פדה בשלום נפשי מקרב לי כי`. The 10 deferred pairs need about 236 more requests (5713 31, 5725 62, 5729 54, 5731 53, 5732 59 maamar entries by the current rule).
 
-Matching these openings to the recordings is a later step in `unified/`, not done here.
+Matching these openings to the recordings is a later step in `unified/`, not done here (it is done there since pipeline d1-7: `unified/docs/external-sources.md`).
+
+## C2b: the deferred years (2026-12-11)
+
+The owner approved the deferred years as one more small capture: `python3 -I scripts/fetch.py years 5713 5725 5729 5731 5732` (whole years, no cap), **259 requests**, 2.5 s apart, all HTTP 200. The pages are 5713 31, 5725 62, 5729 54, 5731 53 and 5732 59 maamar entries.
+
+**A layout change, and the rule fix.** Volumes 51–73 (from about 5729) are Word exports. A page carries mso conditional comments, and an `<h2>` that holds only the page number comes before the `<h1>` heading. So the first version of `opening_words` read the page number as the heading's end and found no opening in any page of 5729, 5731 or 5732. `rules.opening_words` now strips mso comments and digit-only `<h2>` headings first (`MSO_COMMENT_RE`, `H2_PAGE_RE`; `scripts/test_build.py` has a Word-exported page). With the fix, **215 of the 259 have an opening** (5713 23, 5725 62, 5729 43, 5731 41, 5732 46). The ones with none start mid-text or with a sicha.
+
+**All 10 deferred pairs are now placed** by unified's transliteration match (`chabadorg_translit_year`). Examples: Al Kein Koru 5713 → `על כן קראו`, Bosi LeGani 5725 → `באתי לגני`, Zeh HaYom 5725 → `זה היום תחלת`, VeDovid Avdi 5732 → `ודוד עבדי`, ArbaAh Roshei Shonim 5731 → the Melukat piece `ארבעה ראשי שנים`. Tefilah LeMoshe 5729 already had its piece from its HM folder.
 
 ## Melukat
 

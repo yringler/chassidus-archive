@@ -86,6 +86,7 @@ main[data-module="prose"] { --ms-column: 52rem; }
 /* The piece page: a catalogue card for a header, then the apparatus. */
 .piece-head { border-block: 3px double var(--wa-color-surface-border); padding-block: var(--wa-space-l); text-align: center; }
 .piece-kicker a { color: inherit; }
+.piece-inferred { font-variant: normal; letter-spacing: 0; font-size: var(--wa-font-size-xs); }
 .piece-kicker { margin: 0; font-variant: small-caps; letter-spacing: 0.06em; color: var(--wa-color-text-quiet); }
 .piece-head h1 { font-size: var(--wa-font-size-4xl); margin-block: 0.1em; }
 .piece-dh { color: var(--wa-color-text-normal); }

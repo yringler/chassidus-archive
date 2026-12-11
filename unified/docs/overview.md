@@ -32,7 +32,7 @@
 ## What needs a person
 
 - **Flags** (`data/flags/`): 104 misattribution and consistency flags, 81 tier B and 23 tier C.
-- **Review queue** (`data/review/`): 900 open rows. Priority 1 is 79 attribution, 107 multi-hit match, 1 ambiguous speaker and 2 HM duplicate author rows. Priority 2 is 420 class matches, 35 language rows, 7 unmatched speakers and 1 file match. Priority 3 is near clusters, mislabels, strong speaker merges and 145 low-confidence labels. [review-guide.md](review-guide.md) says how to answer each.
+- **Review queue** (`data/review/`): 1,094 open rows (900 before pipeline d1-7, which added 194 `hemshech_source_diff` rows, priority 2). Priority 1 is 79 attribution, 107 multi-hit match, 1 ambiguous speaker and 2 HM duplicate author rows. Priority 2 is 420 class matches, 35 language rows, 7 unmatched speakers and 1 file match. Priority 3 is near clusters, mislabels, strong speaker merges and 145 low-confidence labels. [review-guide.md](review-guide.md) says how to answer each.
 - **Transcript priority** (`data/transcript_priority/`): 9,806 recordings where a transcript would most improve the taxonomy. 9,296 need only the first two minutes, 491 the first two minutes of both copies, and 19 a full transcript ([transcript-priority.md](transcript-priority.md)).
 
 ## Where to read more

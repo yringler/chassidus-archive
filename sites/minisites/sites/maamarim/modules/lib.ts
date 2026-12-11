@@ -57,6 +57,11 @@ export interface PieceInfo {
   occ: Sid[];
   /** Same label, other pieces (other years or owners). */
   siblings: Sid[];
+  /** The maamar's text online and its site (pieces.json `ext_url`, `ext_src`; pipeline d1-7), or null. */
+  extUrl: string | null;
+  extSrc: 'chabadorg' | 'chabadlibrary' | null;
+  /** How the owner work was decided (pieces.json `work_method`): `recordings` means inferred from its recordings. */
+  workMethod: string | null;
 }
 
 export function pieceKey(sid: string): string {
@@ -118,6 +123,9 @@ export function pieces(ctx: SiteCtx): Map<Sid, PieceInfo> {
         parsha,
         occ,
         siblings: [],
+        extUrl: pc?.ext_url ?? null,
+        extSrc: pc?.ext_src ?? null,
+        workMethod: pc?.work_method ?? null,
       });
     }
     const byLabel = new Map<string, Sid[]>();
@@ -235,6 +243,9 @@ export const S = {
   whose: ['Whose', 'של'],
   parsha: ['Parsha', 'פרשה'],
   occasion: ['Occasion', 'זמן'],
+  text: ['Text', 'נוסח'],
+  readAt: ['Read the maamar on', 'לקריאת המאמר ב'],
+  workInferred: ['sefer inferred from its recordings', 'הספר נקבע לפי ההקלטות'],
   sameDh: ['Other maamarim with this ד"ה', 'מאמרים נוספים בד״ה זה'],
   find: ['Find a maamar by its opening words', 'חיפוש מאמר לפי הדיבור המתחיל'],
   findPh: ['Type a few letters of the ד"ה', 'הקלידו כמה אותיות מהד״ה'],

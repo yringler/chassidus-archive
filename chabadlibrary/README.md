@@ -8,7 +8,7 @@ The book trees of the Lubavitch library's online text library, **chabadlibrary.o
 |---|---|
 | What was captured, request counts, how each derived field was made and how well it works, the English-title years, Toras Menachem id blocks, Melukat | [docs/capture.md](docs/capture.md) |
 | **One row per node** (shelf, book, part/volume/year, entry): id, parent, order, heading, first page, next entry's first page, Toras Menachem genre, URL | `data/nodes/` (JSONL shards + `manifest.json`, key `cl_id`) |
-| **The opening words (ד"ה) of 140 Ayin-Beis and 185 Toras Menachem maamarim** | `data/openings/` (key `cl_id`) |
+| **The opening words (ד"ה) of 140 Ayin-Beis and 400 Toras Menachem maamarim** (eleven years; 540 of 599 first pages) | `data/openings/` (key `cl_id`) |
 | Column definitions, derivation rules, recipes | [data/README.md](data/README.md) |
 | How to recapture (URL, curl/brotli, rate, backoff, expected counts, quirks, copyright) | [raw/README.md](raw/README.md) |
 | Hashes of the 2026-12-11 captures | `raw/SHA256SUMS` |

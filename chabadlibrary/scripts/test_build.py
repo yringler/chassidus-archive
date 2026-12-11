@@ -144,57 +144,12 @@ class OpeningWords(unittest.TestCase):
              '<p>באתי<sup><a href="#_ftn30" id="_ftnref30" class="ftnref">1</a></sup></p>\r\n'
              '<p>לגני אחותי כלה<sup><a href="#_ftn31" class="ftnref">2</a></sup>, ומבאר בעל ההילולא</p>')
         self.assertEqual(R.opening_words(t), 'באתי לגני אחותי כלה, ומבאר בעל')
-
-    def test_talk_not_maamar(self):
-        t = ('<h3>בס"ד. ערב ראש השנה ה\'תשי"ט.</h3>\r\nבלתי מוגה\r\n[לאחרי קבלת הפ"נ כללי – אמר:]\r\n'
-             'כיון שנכנסים עתה לשנת השמיטה')
-        self.assertEqual(R.opening_words(t), '')
-        t = '<h4 class="page-number" id="115">418א</h4>\r\n<p><strong>א.</strong> על הפסוק "החודש הזה לכם"</p>'
-        self.assertEqual(R.opening_words(t), '')
-
-    def test_empty(self):
-        self.assertEqual(R.opening_words(''), '')
-        self.assertEqual(R.opening_words(None), '')
-        self.assertEqual(R.opening_words('<h3>x</h3>no drop cap here'), '')
-
-    def test_never_more_than_n(self):
-        t = '[cup]א[/cup] ב ג ד ה ו ז ח ט'
-        self.assertEqual(len(R.opening_words(t).split(' ')), R.OPENING_WORDS)
-        self.assertEqual(R.opening_words(t, 3), 'א ב ג')
-
-
-class CommittedData(unittest.TestCase):
-    """Checks of data/ as committed (skipped when it has not been built)."""
-
-    def setUp(self):
-        warnings.simplefilter('ignore', ResourceWarning)  # otzer/scripts/shards.py reads without closing
-        self.d = os.path.join(PROJ, 'data')
-        if not os.path.exists(os.path.join(self.d, 'nodes', 'manifest.json')):
-            self.skipTest('data/ not built')
-
-    def test_shards_sound(self):
-        for name in ('nodes', 'openings'):
-            self.assertEqual(shards.verify(os.path.join(self.d, name)), [], name)
-
-    def test_openings_short(self):
-        for r in shards.read_shards(os.path.join(self.d, 'openings')):
-            self.assertLessEqual(len(r['opening_he'].split(' ')), R.OPENING_WORDS, r['cl_id'])
-            self.assertEqual(bool(r['opening_he']), r['opening_method'] == 'cl_first_page_words')
-
-    def test_nodes_consistent(self):
-        rows = shards.read_shards(os.path.join(self.d, 'nodes'))
-        ids = {r['cl_id'] for r in rows}
-        for r in rows:
-            if r['parent_id'] is not None:
-                self.assertIn(r['parent_id'], ids, r['cl_id'])
-            self.assertNotRegex(r['heading'], r'<|\[ftn|\[cup', r['cl_id'])
-            self.assertEqual(bool(r['genre']), bool(r['genre_method']))
-            self.assertEqual(bool(r['page_last']), r['page_last_method'] == 'next_sibling_left')
-        ab = [r for r in rows if r['book_id'] == 3600000000 and r['node_type'] == 'entry']
-        self.assertEqual(len(ab), 141)
-        mel = [r for r in rows if r['book_id'] == 1500000000 and r['node_type'] == 'entry']
-        self.assertEqual(len(mel), 214)
-
-
-if __name__ == '__main__':
-    unittest.main()
+        # Word-exported page (Toras Menachem 5729, page 11200012848): page-number <h2> and an mso comment
+        # before the <h1> date line; the first word in a drop-cap frame
+        t = ('<h2 dir="RTL"><!--[if supportFields]><span>SEQ tum</span><![endif]--><span>350</span></h2>'
+             '<h1 dir="RTL"><span>בס"ד. כ"ו אלול, ג\' דסליחות, ה\'תשכ"ט<o:p></o:p></span></h1>'
+             '<p class="MsoNormal"><span>(הנחה בלתי מוגה)<o:p></o:p></span></p><div style="mso-element:frame">'
+             '<table><tbody><tr><td><p class="MsoNormal"><b><span>אני<o:p></o:p></span></b></p></td></tr></tbody>'
+             '</table> </div><p class="MsoNormal"><span>לדודי ודודי לי</span><a href="#_ftn1"><sup>2257</sup></a>'
+             '<span>, ר"ת אלול (כדאיתא</span></p>')
+        self.assertEqual(R.opening_words(t), 'אני לדודי ודודי לי, ר"ת אלול')

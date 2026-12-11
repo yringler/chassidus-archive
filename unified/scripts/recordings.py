@@ -33,6 +33,9 @@ Columns:
                       all null otherwise
   mitzvos, mitzvos_method   Sefer HaMitzvos (work:sefer_hamitzvos) only: {p: [...], n: [...]} from the
                       title ('P159, N323'; text_fields.mitzvos), method `title`; null otherwise
+  study_mode, study_mode_method   (d1-7) `girsa` / `iyun` when the title (method `title`) or else the piece sid its
+                      evidence names (`piece_raw_sid`, from a folder label or title) says לגירסא / לעיונא
+                      (text_fields.study_mode); null otherwise. The two classes share one piece (owner decision 3)
   audio_kind, audio_kind_method   `talk` on a niggun (genre:niggun) whose title says it is a talk
                       ('מקורות …', 'SPEACH 2'; text_fields.is_talk), method `title`; null otherwise
   tanya_cycle         HM daily-Tanya rows (work:tanya/daily): {cycle: regular | leap, method, hm_category_id},
@@ -198,6 +201,11 @@ def run(ctx):
         r.update({'mitzvos': mz, 'mitzvos_method': 'title' if mz else None})
         talk = 'genre:niggun' in r['genre'] and text_fields.is_talk(r['title'])
         r.update({'audio_kind': 'talk' if talk else None, 'audio_kind_method': 'title' if talk else None})
+        # owner decision 3 (d1-7): לגירסא / לעיונא classes of one maamar share its piece; the mode is a column
+        sm, smh = text_fields.study_mode(r['title']), 'title'
+        if not sm and r['piece_sid']:
+            sm, smh = text_fields.study_mode(r['piece_raw_sid']), 'piece_raw_sid'
+        r.update({'study_mode': sm, 'study_mode_method': smh if sm else None})
     rows.sort(key=lambda r: r['rid'])
     full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap
@@ -272,6 +280,8 @@ def run(ctx):
     ctx.fact('recordings_from_title', sum(1 for r in rows if any(x.startswith('from_title') for x in r['flags'])))
     for k in ('hash', 'part_word'):
         ctx.fact(f'title_part_{k}', sum(1 for r in rows if r['title_part_method'] == k))
+    for k in ('girsa', 'iyun'):
+        ctx.fact(f'study_mode_{k}', sum(1 for r in rows if r['study_mode'] == k))
     ctx.fact('recordings_mitzvos', sum(1 for r in rows if r['mitzvos']))
     ctx.fact('recordings_talk', sum(1 for r in rows if r['audio_kind'] == 'talk'))
     ctx.log(f'{len(rows)} recordings: otzer {len(oz)}, HM {len(hm)}; otzer class pieces {dict(pm)}')

@@ -540,6 +540,12 @@ function scopeView(model: Model, ctx: Ctx, route: Route<ScopeData>): string {
       row: () => ({ speaker: false }),
       id: (k) => (!k ? 'g-none' : k[0] === 's' ? subjectId(model.subjects[Number(k.slice(1))]) : `g-${k}`),
       sub: bySeries(ctx, model),
+      // The groups under the level that names them (parts, parshiyos, years …), as the outline above is.
+      outer: {
+        key: (k) => (k ? String(keyOf.get(sc.rest.find((o) => g.key(o) === k)!)!.level) : ''),
+        head: (lk) => (lk ? ctx.ui(...LEVEL_HEAD[kinds[Number(lk)]!]) : ctx.ui('No subject listed', 'ללא נושא')),
+        id: (lk) => `g-lv-${lk ? kinds[Number(lk)] : 'none'}`,
+      },
     };
     const sorted = sortGrouped(model, sc.rest, g);
     const rb = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });

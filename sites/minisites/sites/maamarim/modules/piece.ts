@@ -112,6 +112,10 @@ function column(ctx: SiteCtx, p: PieceInfo, sp: number | null, rows: RecordingDe
 function header(ctx: SiteCtx, p: PieceInfo): string {
   const facts: string[] = [];
   if (p.parsha.length) facts.push(`<li><span class="pf-k">${s('parsha')}</span> ${p.parsha.map((x) => ctx.subjectHtml(x)).join(', ')}</li>`);
+  if (p.extUrl && p.extSrc) {
+    const host = p.extSrc === 'chabadorg' ? 'Chabad.org' : 'ChabadLibrary.org';
+    facts.push(`<li><span class="pf-k">${s('text')}</span> <a href="${esc(p.extUrl)}" rel="external noopener">${s('readAt')} ${host}</a></li>`);
+  }
   if (p.occ.length) facts.push(`<li><span class="pf-k">${s('occasion')}</span> ${p.occ.map((x) => (/^cal:\d\d-\d\d$/.test(x) ? dayHtml(ctx, x) : ctx.subjectHtml(x))).join(', ')}</li>`);
   const st = ctx.stats(p.rows);
   const stats = [`${num(st.n)} ${st.n === 1 ? ctx.t('recording') : ctx.t('recordings')}`, st.h > 0 ? `${num(st.h)} ${ctx.t('hours')}` : '', st.speakers ? `${num(st.speakers)} ${st.speakers === 1 ? s('teacher1') : ctx.t('speakers')}` : ''].filter(Boolean).join(' <span class="ms-sep" aria-hidden="true">·</span> ');
@@ -120,6 +124,8 @@ function header(ctx: SiteCtx, p: PieceInfo): string {
   if (p.owner?.startsWith('work:')) {
     const href = ctx.href('site:sefer', () => true, { work: sidKey(p.owner) });
     kick.push(href ? `<a href="${esc(href)}">${ctx.subjectHtml(p.owner)}</a>` : ctx.subjectHtml(p.owner));
+    // The sefer is inferred from the recordings' filing, not from the maamar's sid or a source list (pipeline d1-7).
+    if (p.workMethod === 'recordings') kick[kick.length - 1] += ` <span class="piece-inferred">(${s('workInferred')})</span>`;
   }
   if (p.rebbe) {
     const href = ctx.href('site:rebbe', () => true, { rebbe: sidKey(p.rebbe) });

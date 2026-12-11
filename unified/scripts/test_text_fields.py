@@ -22,6 +22,33 @@ class TitlePart(unittest.TestCase):
             self.assertEqual(T.title_part(t), (None, None, None), t)
 
 
+class StudyMode(unittest.TestCase):
+    def test_words(self):
+        self.assertEqual(T.study_mode("גדול יהי' כבוד הבית לגירסא - חלק ב"), 'girsa')
+        self.assertEqual(T.study_mode('piece:rebbe:5722:גדול_יהיה_לעיונא'), 'iyun')
+        self.assertEqual(T.study_mode('Gadol Yihyeh (Girsa)'), 'girsa')
+        for t in ('עיון תפלה', 'ועיון תפלה כו', None, 'לגירסא ולעיונא'):
+            self.assertIsNone(T.study_mode(t), t)
+
+
+class NumberedDivision(unittest.TestCase):
+    W = ['מאמר', 'אות', 'mamar']
+
+    def test_hebrew(self):
+        self.assertEqual(T.numbered_division('מאמר ב - 1', self.W), [2])
+        self.assertEqual(T.numbered_division('מאמר ו וז - 1', self.W), [6, 7])
+        self.assertEqual(T.numbered_division('אות טז - יז - 1', self.W), [16, 17])
+        self.assertEqual(T.numbered_division('אות ט - י - יא - 1', self.W), [9, 10, 11])
+        self.assertEqual(T.numbered_division('מאמר יא - 1', self.W), [11])
+
+    def test_english(self):
+        self.assertEqual(T.numbered_division('Mamar 7 Perek 1-2', self.W), [7])
+
+    def test_none(self):
+        for t in ('מאמרים', 'מאמר רבי', 'קונטרס עץ החיים – חלק ח\'', '#3', None):
+            self.assertEqual(T.numbered_division(t, self.W), [], t)
+
+
 class Mitzvos(unittest.TestCase):
     def test_numbers(self):
         self.assertEqual(T.mitzvos('P159, N323, P160, N324'), {'p': [159, 160], 'n': [323, 324]})

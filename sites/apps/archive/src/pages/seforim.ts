@@ -11,6 +11,7 @@
 import type { Ordinal, Subject, SubjectIndex } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
+import { esc } from '../build/html';
 import {
   byFacet,
   grid,
@@ -191,7 +192,11 @@ function piecePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): s
   const p = model.piece(s.sid);
   const owner = model.subject(p?.owner);
   const year = p?.year ? model.subject(`year:${p.year}`) : undefined;
-  const extra = [owner ? ctx.link(owner) : '', year && year.recordings > 0 ? `${ctx.ui('text of ', 'טקסט משנת ')}${ctx.link(year)}` : ''].filter(Boolean);
+  // pipeline d1-7: a work inferred from the recordings' filing says so; the maamar's text online when the data has it.
+  const inferred = owner?.facet === 'work' && p?.work_method === 'recordings' ? ` <small>(${ctx.ui('sefer inferred from its recordings', 'הספר נקבע לפי ההקלטות')})</small>` : '';
+  const host = p?.ext_src === 'chabadorg' ? 'Chabad.org' : 'ChabadLibrary.org';
+  const read = p?.ext_url ? `<a href="${esc(p.ext_url)}" rel="external noopener">${ctx.ui('Read the maamar on ', 'לקריאת המאמר ב')}${host}</a>` : '';
+  const extra = [owner ? ctx.link(owner) + inferred : '', year && year.recordings > 0 ? `${ctx.ui('text of ', 'טקסט משנת ')}${ctx.link(year)}` : '', read].filter(Boolean);
   return renderSubject(model, ctx, route, { lede: extra });
 }
 

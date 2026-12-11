@@ -1187,6 +1187,15 @@ def run(ctx):
             if b:
                 d['section'] = sorted(set(d['section']) | {f'{b}:{"v" if kind == "v" else ""}{k}' for k in nums})
                 d['from_title'].append('section')
+        if not any(re.fullmatch(r'sec:.+:v?\d+', s) for s in d['section']):
+            # pipeline d1-7 (owner decision 5): a work whose titles open with a division word before the number
+            # (works.json section_words: Kuntres uMaayan `מאמר ב`, Etz HaChaim `אות ט - י`)
+            w = most_specific_work(d['work'])
+            sw = (V.works.get(w) or {}).get('section_words') if w else None
+            nums = text_fields.numbered_division(title, sw) if sw else []
+            if nums:
+                d['section'] = sorted(set(d['section']) | {f'sec:{w}:{k}' for k in nums})
+                d['from_title'].append('section')
         if x.get('dh') and not d['piece']:
             y = int(d['year'][0][5:]) if len(d['year']) == 1 else x.get('year')
             owner = (V.rebbe_of_year(y) if y else None) or most_specific_work(d['work']) or x.get('work') or \

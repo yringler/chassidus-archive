@@ -352,11 +352,13 @@ def check_review():
     rv = load('review')
     if rv is None:
         return None
-    names = {f'data/overrides/{n}.json' for n in build.OVERRIDE_NAMES}
+    names = {f'data/overrides/{n}.json' for n in build.OVERRIDE_NAMES} | {'data/vocab/hemshechim.json'}
     errs = []
     for r in rv:
         if r['status'] not in ('open', 'decided'):
             errs.append(f'review {r["key"]}: status {r["status"]!r}')
+        if r['override_file'] == 'data/vocab/hemshechim.json' and r['kind'] != 'hemshech_source_diff':
+            errs.append(f'review {r["key"]}: only hemshech_source_diff rows name hemshechim.json')
         if r['status'] == 'open' and (r['override_file'] not in names or not r['override_key']):
             errs.append(f'review {r["key"]} ({r["kind"]}): open but names no override file/key')
     return errs
@@ -422,7 +424,10 @@ def check_piece_layer():
     aliases = [a for p in pcs for a in p['alias_sids']]
     if len(aliases) != len(set(aliases)) or set(aliases) & sids:
         errs.append('pieces: an alias sid is listed twice or is a piece of its own')
-    methods = {'dibur_year', 'dibur_only', 'none', 'hemshech', 'hm_label', 'hm_title', 'title', 'folder_ambiguous'}
+    methods = {'dibur_year', 'dibur_only', 'none', 'hemshech', 'hm_label', 'hm_title', 'title', 'folder_ambiguous',
+               # pipeline d1-7 (ext_sources.py)
+               'chabadorg_title_year', 'chabadorg_toc_parsha', 'cl_opening_year', 'cl_heading', 'toc_number',
+               'hb_opening', 'chabadorg_translit_year', 'hm_lehavin'}
     for r in rec:
         if r['piece_method'] is not None and r['piece_method'] not in methods:
             errs.append(f'recordings {r["rid"]}: piece_method {r["piece_method"]}')

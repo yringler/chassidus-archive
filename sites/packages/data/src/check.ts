@@ -89,7 +89,8 @@ export const RecordingDetailC = obj({
   lang: nul(str), spoken_lang: nul(str), l: nul(lang), duration_s: nul(num), part_no: nul(num),
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),
-  piece_method: nul(lit('dibur_year', 'dibur_only', 'none', 'hm_label', 'title', 'teacher', 'hemshech', 'hm_title', 'folder_ambiguous')), f: arr(int), series_id: nul(str),
+  piece_method: nul(lit('dibur_year', 'dibur_only', 'none', 'hm_label', 'title', 'teacher', 'hemshech', 'hm_title', 'folder_ambiguous',
+    'chabadorg_title_year', 'chabadorg_toc_parsha', 'chabadorg_translit_year', 'cl_opening_year', 'cl_heading', 'toc_number', 'hb_opening', 'hm_lehavin')), f: arr(int), series_id: nul(str),
   tanya_cycle: nul(obj({ cycle: lit('regular', 'leap'), method: lit('hm_category_title'), hm_category_id: int })),
   hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int })),
   cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
@@ -146,8 +147,8 @@ export const SeriesC = obj({
 
 export const PieceC = obj(
   { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label'),
-    label_year: nul(bool) },
-  ['kind', 'label_year'],
+    label_year: nul(bool), ext_url: str, ext_src: lit('chabadorg', 'chabadlibrary'), work_method: str },
+  ['kind', 'label_year', 'ext_url', 'ext_src', 'work_method'],
 );
 
 export const ClusterC = obj({

@@ -119,6 +119,10 @@ def classify_tm_volume(entries):
 OPENING_WORDS = 6
 HEADING_END_RE = re.compile(r'</h[1-3]>')
 PAGE_NUMBER_RE = re.compile(r'<h4 class="page-number"[^>]*>.*?</h4>', re.S)
+# Word-exported pages (Toras Menachem vols 51-73, 5728-5733): a conditional comment and an <h2> holding only
+# the page number come before the <h1> date heading; both are dropped before the heading is looked for
+MSO_COMMENT_RE = re.compile(r'<!--\[if[^\]]*\]>.*?<!\[endif\]-->', re.S)
+H2_PAGE_RE = re.compile(r'<h2[^>]*>((?:(?!</h2>).)*)</h2>', re.S)
 PARA_SPLIT_RE = re.compile(r'\r?\n|</?p[^>]*>|<br\s*/?>')
 NOTE_RES = [
     re.compile(r'^\([^()]*\)\.?$'),   # '(הנחה בלתי מוגה)' on a line of its own
@@ -140,10 +144,14 @@ def opening_words(text, n=OPENING_WORDS):
       - the line starts with a [cup]…[/cup] drop cap;
       - (newer Toras Menachem pages) the line is that first word alone in its own <p>, and the
         maamar continues on the line after it.
+    On Word-exported pages (vols 51-73) a conditional comment and an <h2> that holds only the page number are
+    dropped first; their first word then stands alone in a drop-cap frame, the second way above.
     Anything else gives '': a later [cup] opens a chapter, not the maamar. The words are taken
     with markup removed, never more than n."""
     if not text:
         return ''
+    text = MSO_COMMENT_RE.sub('', text)
+    text = H2_PAGE_RE.sub(lambda mm: '' if strip_markup(mm.group(1)).isdigit() else mm.group(0), text)
     m = HEADING_END_RE.search(text)
     rest = PAGE_NUMBER_RE.sub('\n', text[m.end():] if m else text)
     lines = [ln.strip() for ln in PARA_SPLIT_RE.split(rest)]

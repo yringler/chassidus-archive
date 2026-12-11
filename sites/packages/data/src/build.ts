@@ -79,7 +79,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-6';
+const PIPELINE_VERSION = 'd1-7';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -791,14 +791,26 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     if (l) l.push(d);
     else canonBySubject.set(i, [d]);
   }
+  const UPIECE = new Map(inp.pieces.rows.map((p) => [p.sid, p]));
+  // A piece's owner is its rebbe or work: since d1-7 a piece may hang under its work's volume section
+  // (unified owner decision 4), so a `sec:` parent is followed up to the work.
+  const pieceOwner = (sid: Sid): Sid | null => {
+    let p = subjectParentSid.get(sid) ?? null;
+    while (p !== null && p.startsWith('sec:')) p = subjectParentSid.get(p) ?? null;
+    return p;
+  };
   const pieces: Piece[] = subjects.filter((s) => s.facet === 'piece').map((s) => {
     const cs = canonBySubject.get(s.i) ?? [];
     const y = Number(s.sid.split(':')[2]);
+    const up = UPIECE.get(s.sid);
+    const extSrc = up?.ext_url ? up.ext_refs?.find((x) => x.url === up.ext_url)?.src : undefined;
     return {
-      sid: s.sid, i: s.i, label_he: s.label_he, owner: subjectParentSid.get(s.sid) ?? null, year: Number.isInteger(y) && y > 0 ? y : null,
+      sid: s.sid, i: s.i, label_he: s.label_he, owner: pieceOwner(s.sid), year: Number.isInteger(y) && y > 0 ? y : null,
       r: cs.map((d) => d.o), speakers: [...new Set(cs.map((d) => d.speaker_id).filter((x): x is number => x !== null))].sort((a, b) => a - b),
-      kind: pieceKind(s.sid, s.label_he, subjectParentSid.get(s.sid) ?? null),
+      kind: pieceKind(s.sid, s.label_he, pieceOwner(s.sid)),
       ...(ALL.get(s.sid)?.label_year !== undefined ? { label_year: ALL.get(s.sid)?.label_year ?? null } : {}),
+      ...(up?.ext_url && (extSrc === 'chabadorg' || extSrc === 'chabadlibrary') ? { ext_url: up.ext_url, ext_src: extSrc } : {}),
+      ...(up?.work && up.work_method ? { work_method: up.work_method } : {}),
     };
   });
 

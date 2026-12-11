@@ -20,6 +20,9 @@ Kinds (priority 1 = first):
   label_needs_review     3  an LLM label mapping below high confidence (overrides/subjects.json)
   unmapped_label         3  a queued label with no mapping yet (overrides/subjects.json)
   stale_override         2  an override that no longer changes anything
+  hemshech_source_diff   2-3 (pipeline d1-7) the Kehot מפתח (hebrewbooks/) or chabadlibrary's Ayin-Beis list differs
+                            from data/vocab/hemshechim.json (ext_sources.review_rows); the owner edits that
+                            file, so these rows stay open until the lists agree
 
 Emits: review (key = hash of 'kind|override_key' or the refs).
 """
@@ -31,6 +34,7 @@ import norm
 import xref
 
 OVERRIDES = ()
+VOCAB_HEMSHECHIM = 'data/vocab/hemshechim.json'
 LANG_MIN = 1
 
 
@@ -195,6 +199,17 @@ def run(ctx):
     for name, d, where in ov.stale:
         add('stale_override', 2, [where], f'{where} no longer changes anything: remove it?',
             json.dumps(d, ensure_ascii=False), None, name, d['key'])
+
+    # pipeline d1-7: where the external lists differ from the hand-made hemshech list (ext_sources.review_rows);
+    # the decision is an edit of data/vocab/hemshechim.json, not an override, so these rows stay open
+    for q in ctx.state.get('ext_sources.review_rows', []):
+        key = hk.canon_key(q['kind'], [q['override_key'].replace(',', ';')])
+        if key in rows:
+            continue
+        rows[key] = {'key': key, 'kind': q['kind'], 'priority': q['priority'], 'refs': [str(r) for r in q['refs']][:60],
+                     'question': q['question'][:400], 'evidence': q['evidence'][:700],
+                     'suggested': None if q['suggested'] is None else json.dumps(q['suggested'], ensure_ascii=False),
+                     'status': 'open', 'override_file': VOCAB_HEMSHECHIM, 'override_key': q['override_key']}
 
     out = sorted(rows.values(), key=lambda r: r['key'])
     ctx.emit('review', out, 'key')

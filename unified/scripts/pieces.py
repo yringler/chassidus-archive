@@ -23,6 +23,8 @@ and each records its method.
                      titles, or a label that names two maamarim, `החודש הזה - אדם כי יקריב`) and its own title
                      opens with a maamar the folder label does not: a piece from the title, with the
                      folder's owner and year (the title's year if it has one)
+     hm_lehavin      (d1-7, owner decision 2) its folder is named for a להבין and its title names the maamar
+                     the להבין follows: the להבין's own piece, `<owner>:0:להבין_<word>_<that maamar's first word>`
      hm_label        its folder's piece: the title agrees with the label, or says nothing either way in a
                      folder of one maamar
      folder_ambiguous  piece null: the folder holds several maamarim and the title names none (`#3`)
@@ -80,6 +82,10 @@ HEMSHECH_TITLE_METHODS = ('opening', 'opening_other_year', 'title')
 # Melukat article ids, chabadlibrary.org's Ayin-Beis order; docs/maamarim.md "Hook for canonical lists") plugs in
 # the same way: one more `(method, {entry: [sids]})` join before otzer_hm, e.g. method `chabadorg_title`.
 JOIN_METHODS = ('self', 'vocab', 'otzer_hm', 'same_words', 'prefix')
+# joins ext_sources (pipeline d1-7) adds after these: two sids whose pieces or recordings one external list entry
+# places (methods in ext_sources.py); counted with the others in pieces_alias_<method>
+EXT_JOIN_METHODS = ('chabadorg_title_year', 'cl_opening_year', 'chabadorg_toc_parsha', 'toc_number', 'hb_opening',
+                    'chabadorg_translit_year')
 
 
 def _subjects():
@@ -212,6 +218,11 @@ def item_piece(title, folders, mint):
         return None, None
     ws = words(title)
     for f in folders:
+        # owner decision 2 (2026-12-11): a להבין is its own maamar. A folder named for one (`להבין הטעם`) whose
+        # items are titled after the maamar it follows (`אדם כי יקריב - ב.`) keeps them: one piece per להבין
+        # and the maamar it follows, method hm_lehavin
+        if f.words[:1] == ['להבין'] and is_dibur(ws) and not agree(ws, f.words):
+            return mint(f, ' '.join(f.words[:2]) + ' ' + ' '.join(ws[:1])), 'hm_lehavin'
         if is_dibur(ws) and f.agrees(ws):
             if f.multi and not agree(ws, f.words):
                 return mint(f, title), 'hm_title'      # names a later maamar of the label (`אדם כי יקריב`)
@@ -434,11 +445,13 @@ def maamar_sids(vocab, piece_sid):
     return out
 
 
-def canonical(members, maamar_sid, hm_sids, works, counts):
-    """The sid a group of sids is known by (module docstring, rule 4)."""
+def canonical(members, maamar_sid, hm_sids, works, counts, weak=frozenset()):
+    """The sid a group of sids is known by (module docstring, rule 4). A `weak` sid (minted by ext_sources from an
+    external list, pipeline d1-7) is chosen only when the group has no other."""
     if maamar_sid and maamar_sid in members:
         return maamar_sid
-    return min(members, key=lambda s: (s not in hm_sids, s.split(':')[1] not in works, -counts.get(s, 0), len(s), s))
+    return min(members, key=lambda s: (s in weak, s not in hm_sids, s.split(':')[1] not in works, -counts.get(s, 0),
+                                       len(s), s))
 
 
 # ------------------------------------------------------------------ the stage
@@ -497,6 +510,9 @@ def run(ctx):
             raw, how = item_piece(it['title'], fl, mint)
             if how == 'hm_title':
                 label_votes[raw][_label(it['title'])] += 1
+            elif how == 'hm_lehavin':
+                f0 = next(f for f in fl if f.words[:1] == ['להבין'])
+                label_votes[raw][f"{_label(f0.label)} ({_label(it['title']).split(' - ')[0]})"] += 1
         elif f['piece']:
             raw, how = f['piece'][0], ('title' if 'piece' in f['from_title'] else 'hm_label')
         else:
@@ -560,12 +576,31 @@ def run(ctx):
         if r['hit'] and r['hit'] != r['raw']:
             J.join(r['hit'], r['raw'], 'otzer_hm')
     Identity(works, rebbes, ctx_years).join_words(J, J.parent)
+    for r in src:                                       # folder labels as label votes
+        if r['src_kind'] != 'otzer_term':
+            for s in r['sids']:
+                if s.startswith('piece:'):
+                    label_votes[s][_label(r['label'])] += 1
+    # everything a later stage needs to add evidence and finish again (ext_sources, pipeline d1-7)
+    st = {'rows': rows, 'J': J, 'msids': msids, 'own_of': own_of, 'works': works, 'rebbes': rebbes,
+          'label_votes': label_votes, 'folders': folders, 'cls': cls, 'subj0': subj, 'src0': src,
+          'hm_sids': {r['raw'] for rid, r in rows.items() if rid < 1_000_000 and r['raw']}, 'weak': set(),
+          'sid_method': {}}
+    ctx.state['pieces.work'] = st
+    finish(ctx, st)
+    emit(ctx, st)
+
+
+def finish(ctx, st):
+    """Groups -> canonical sids -> each recording's (piece_sid, raw sid, method); sets ctx.state['pieces.of_rid'].
+    Run again by a later stage after it adds rows' evidence and joins to st (st['rows'], st['J'])."""
+    rows, J, msids, own_of, works = st['rows'], st['J'], st['msids'], st['own_of'], st['works']
+    counts = collections.Counter(r['raw'] for r in rows.values() if r['raw'])
     groups = J.groups()
-    hm_sids = {r['raw'] for rid, r in rows.items() if rid < 1_000_000 and r['raw']}
     canon_of, maamar_of = {}, {}
     for root, members in groups.items():
         mk = J.maamar.get(root)
-        c = canonical(members, own_of.get(mk), hm_sids, works, counts)
+        c = canonical(members, own_of.get(mk), st['hm_sids'], works, counts, st['weak'])
         maamar_of[c] = mk
         for m in members:
             canon_of[m] = c
@@ -583,18 +618,25 @@ def run(ctx):
         else:
             out[rid] = (None, None, r['how'])
     ctx.state['pieces.of_rid'] = out
-    ctx.state['pieces.class_methods'] = cls
-    for r in src:                                       # folder labels as label votes
-        if r['src_kind'] != 'otzer_term':
-            for s in r['sids']:
-                if s.startswith('piece:'):
-                    label_votes[s][_label(r['label'])] += 1
-    _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_votes, folders)
+    ctx.state['pieces.class_methods'] = st['cls']
+    st.update(out=out, groups=groups, canon_of=canon_of, maamar_of=maamar_of)
+    return st
 
 
-def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_votes, folders):
-    subj = ctx.rows('subjects')
-    src = ctx.rows('subject_sources')
+def emit(ctx, st, extra=None):
+    """Emit pieces/, subjects/ and subject_sources/ from the last finish(). `extra(canonical sid, row)` may add
+    or fill columns of a pieces/ row (ext_sources); without it the external columns are null."""
+    _emit(ctx, st['out'], st['groups'], st['canon_of'], st['maamar_of'], st['J'], st['msids'], st['works'],
+          st['rebbes'], st['label_votes'], st['folders'], st, extra)
+
+
+EXT_COLUMNS = ('sid_method', 'work_list', 'volume', 'volume_method', 'ext_section', 'ext_ord', 'ext_ord_method',
+               'ext_url', 'ext_refs')
+
+
+def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_votes, folders, st, extra=None):
+    subj = st['subj0']
+    src = st['src0']
     old = {s['sid']: s for s in subj}
     rec_n = collections.defaultdict(collections.Counter)
     by_piece = collections.defaultdict(list)
@@ -650,6 +692,7 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
 
     # ---- pieces/ and the piece rows of subjects/
     HK = ids.HashKeys('subjects')
+    sec_sids = {s['sid'] for s in subj if s['facet'] != 'piece' and s['sid'].startswith('sec:')}
     piece_rows, subj_rows = [], []
     alias_n = collections.Counter()
     for c in sorted(live):
@@ -696,12 +739,21 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         alias_n.update(methods)
         # the subjects tree hangs a piece from the owner its sid names (as before d1-6); a work found only from
         # the recordings (work_method `recordings`) is in pieces/ for a consumer that wants it
-        parent = f'work:{owner}' if owner in works else (f'rebbe:{rebbe}' if rebbe else None)
         key = HK.key(c)
-        piece_rows.append({'key': key, 'sid': c, 'label_he': label, 'rebbe': rebbe, 'work': work,
-                           'work_method': work_how, 'year': yr, 'year_method': yr_how, 'kind': kind,
-                           'list_ref': f'hemshechim:{mk[0]}/{mk[1]}' if mk else None, 'alias_sids': aliases[:40], 'alias_methods': methods[:40],
-                           'hm_recordings': rec_n[c]['hm'], 'otzer_recordings': rec_n[c]['otzer']})
+        prow = {'key': key, 'sid': c, 'label_he': label, 'rebbe': rebbe, 'work': work,
+                'work_method': work_how, 'year': yr, 'year_method': yr_how, 'kind': kind,
+                'list_ref': f'hemshechim:{mk[0]}/{mk[1]}' if mk else None, 'alias_sids': aliases[:40], 'alias_methods': methods[:40],
+                'hm_recordings': rec_n[c]['hm'], 'otzer_recordings': rec_n[c]['otzer']}
+        prow.update({k: None for k in EXT_COLUMNS})
+        prow['sid_method'] = st['sid_method'].get(c, 'recording')
+        if extra:
+            extra(c, prow)
+        piece_rows.append(prow)
+        # owner decision 4 (2026-12-11): a piece with a work hangs under it (its volume section when the data has
+        # one, `sec:<work>:v<n>`), whatever work_method says; pieces/ keeps the method for the sites to show
+        vsec = f"sec:{prow['work']}:v{prow['volume']}" if prow['work'] and prow['volume'] else None
+        parent = vsec if vsec in sec_sids else (f"work:{prow['work']}" if prow['work'] else
+                                                 (f'rebbe:{rebbe}' if rebbe else None))
         o = old.get(c) or {}
         subj_rows.append({'key': key, 'sid': c, 'facet': 'piece', 'label_he': label, 'label_en': o.get('label_en'),
                           'parent_sid': parent, 'n': None, 'label_year': _label_year(c, label), 'cal_kind': None,
@@ -729,7 +781,7 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
     fact('pieces_no_owner', sum(1 for r in piece_rows if not r['rebbe'] and not r['work']))
     fact('pieces_both_sites', sum(1 for r in piece_rows if r['hm_recordings'] and r['otzer_recordings']))
     fact('pieces_sicha', sum(1 for r in piece_rows if r['kind'] == 'sicha'))
-    for k in JOIN_METHODS[1:]:
+    for k in JOIN_METHODS[1:] + EXT_JOIN_METHODS:
         fact(f'pieces_alias_{k}', alias_n[k])
     fact('pieces_folder_sids_dropped', dropped)
     fact('pieces_hm_folders_multi', sum(1 for f in folders.values() if f.multi))
@@ -784,6 +836,9 @@ def _selftest():
     assert item_piece('אדם כי יקריב - 2', [many], mint) == ('minted:אדם_כי_יקריב', 'hm_title')
     assert item_piece('#7', [many], mint) == (None, 'folder_ambiguous')
     assert item_piece('x', [], mint) == (None, None)
+    leh = Folder(4, 'piece:likkutei_torah:0:להבין_הטעם', 'להבין הטעם', ['אדם כי יקריב - ב. - #1', 'שוש תשיש - כ. - #1'])
+    assert item_piece('אדם כי יקריב - ב. - #2', [leh], mint) == ('minted:להבין_הטעם_אדם', 'hm_lehavin')
+    assert item_piece('להבין הטעם - ג: - #1', [leh], mint) == (leh.sid, 'hm_label')
     m = mint_from(lambda y: 'rashab' if 5643 <= y <= 5680 else None)
     f5667 = Folder(3, 'piece:rashab:5667:והי_אור_הלבנה', 'והי\' אור הלבנה - תרס"ז - אם בחקתי תלכו', [])
     assert f5667.multi

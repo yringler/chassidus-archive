@@ -50,9 +50,11 @@ Entries (maamarim, sichos, chapters) are listed in their parent's answer and are
 
 Pages are 2–6 KB. 340 requests.
 
+**C2b (2026-12-11, approved):** `python3 -I scripts/fetch.py years 5713 5725 5729 5731 5732` fetches the first pages of every Toras Menachem `maamar` entry of the years given, whole years, with no cap: **259** pages (31, 62, 54, 53, 59), the same URL, rate and backoff as C2. Volumes 51–73 are Word exports (mso comments, a page-number `<h2>` before the heading); `rules.opening_words` strips both.
+
 ## Not fetched (deferred)
 
-Likkutei Torah and Torah Ohr columns, the first pages of all other Toras Menachem maamarim and of the deferred years, Melukat entries, the other books' entries, Likkutei Sichos 30–39 pages, Igros Kodesh, any full text.
+Likkutei Torah and Torah Ohr columns, the first pages of all other Toras Menachem maamarim (the five deferred years were fetched in C2b), Melukat entries, the other books' entries, Likkutei Sichos 30–39 pages, Igros Kodesh, any full text.
 
 ## Quirks
 

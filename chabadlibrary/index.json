@@ -21,25 +21,24 @@
   ],
   "toras_menachem_volumes": 73,
   "toras_menachem_entries": 2300,
-  "openings": 340,
-  "openings_found": 325,
+  "openings": 599,
+  "openings_found": 540,
   "tm_years_opened": [
+   5713,
    5714,
    5715,
    5716,
    5718,
    5724,
-   5726
-  ],
-  "tm_years_deferred": [
-   5713,
    5725,
+   5726,
    5729,
    5731,
    5732
   ],
+  "tm_years_deferred": [],
   "public_url": "https://chabadlibrary.org/books/<cl_id>",
-  "copyright": "all rights reserved (Library of Agudas Chassidei Chabad / Kehot); only metadata and six-word openings committed; owner approved capture 2026-12-11"
+  "copyright": "all rights reserved (Library of Agudas Chassidei Chabad / Kehot); only metadata and six-word openings committed; owner approved capture 2026-12-11; C2b (the five deferred Toras Menachem years, 259 pages) approved 2026-12-11"
  },
  "files": [
   {
@@ -63,10 +62,10 @@
    "path": "data/openings/",
    "manifest": "data/openings/manifest.json",
    "format": "jsonl",
-   "rows": 340,
+   "rows": 599,
    "key": "cl_id",
-   "shards": 2,
-   "about": "first six words of the maamar from its first page (cl_first_page_words): 141 Ayin-Beis and 199 Toras Menachem entries, 325 found"
+   "shards": 3,
+   "about": "first six words of the maamar from its first page (cl_first_page_words): 141 Ayin-Beis and 458 Toras Menachem entries (11 years, C2 and C2b), 540 found"
   },
   {
    "path": "raw/README.md",
@@ -78,7 +77,7 @@
   },
   {
    "path": "scripts/fetch.py",
-   "about": "resumable fetcher (curl --compressed), tree and openings steps, English-title year selection; appends raw/manifest.jsonl"
+   "about": "resumable fetcher (curl --compressed), tree, openings and years (C2b) steps, English-title year selection; appends raw/manifest.jsonl"
   },
   {
    "path": "scripts/rules.py",

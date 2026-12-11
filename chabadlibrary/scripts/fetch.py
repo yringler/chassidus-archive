@@ -3,6 +3,8 @@
     python3 -I scripts/fetch.py tree        # step C1: root + the book trees in BOOKS
     python3 -I scripts/fetch.py openings    # step C2: first pages (left) of Ayin-Beis and selected TM maamarim
     python3 -I scripts/fetch.py all         # both, in order
+    python3 -I scripts/fetch.py years 5713 5725   # C2b: first pages of the TM maamarim of the named years
+                                                  #   (whole years; the deferred years of C2, approved 2026-12-11)
     python3 -I scripts/fetch.py get <id>    # one node (debugging); '' or root for the root
 
 Rules (see raw/README.md): GET https://chabadlibrary.org/books/api/main?path=<id>, one request at a
@@ -259,6 +261,15 @@ def run_openings(f):
             f.get(left, page_path(left))
 
 
+def run_years(f, years):
+    """C2b: the first pages of every Toras Menachem `maamar` entry of the named years (whole years, no cap)."""
+    by_year = tm_maamarim_by_year()
+    todo = [(y, left) for y in sorted(years) for (_, left) in by_year.get(y, [])]
+    print(f'TM years {sorted(years)}: {len(todo)} maamar entries', flush=True)
+    for _y, left in todo:
+        f.get(left, page_path(left))
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else 'all'
     f = Fetcher()
@@ -270,6 +281,8 @@ def main(argv):
             run_tree(f)
         if cmd in ('openings', 'all'):
             run_openings(f)
+        if cmd == 'years':
+            run_years(f, [int(y) for y in argv[2:]])
     except Abort as e:
         print(f'{now()} ABORT: {e}', flush=True)
         return 3

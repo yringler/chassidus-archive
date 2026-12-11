@@ -874,10 +874,9 @@
    "href": "/maamarim/m/427309c186/",
    "from": [
     "/parsha/tazria-metzora/",
-    "/parsha/tazria/",
-    "/parsha/vayikra/"
+    "/parsha/tazria/"
    ],
-   "pages": 3
+   "pages": 2
   },
   {
    "href": "/maamarim/m/4380611177/",
@@ -1523,6 +1522,13 @@
    "href": "/maamarim/m/82fff16998/",
    "from": [
     "/parsha/vayetzei/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/842bd43a09/",
+   "from": [
+    "/parsha/vayikra/"
    ],
    "pages": 1
   },
@@ -2635,6 +2641,13 @@
    "href": "/maamarim/m/e451af135c/",
    "from": [
     "/parsha/terumah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e5839182ea/",
+   "from": [
+    "/parsha/vayikra/"
    ],
    "pages": 1
   },

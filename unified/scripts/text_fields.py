@@ -11,6 +11,10 @@ data/README.md with counts; test_text_fields.py tests them.
   label_script(label)    'hebr' when the label has Hebrew letters, else 'latn' (null if neither)  subject_sources
   label_no(label)        the number a category label starts with: '9 - Making Chassidim' -> 9    subject_sources
   strip_work(label, w)   a label that repeats its work's name: 'W - חלק א - …' -> 'חלק א - …'    subjects
+  study_mode(text)       (d1-7) 'girsa' / 'iyun' from a study-mode word: 'גדול יהי' לגירסא' -> 'girsa'  recordings
+  numbered_division(title, words)  (d1-7) the numbers a title opens with after a division word:
+                         'מאמר ו וז - 1' -> [6, 7], 'אות ט - י - יא - 1' -> [9, 10, 11], 'Mamar 7 Perek 1-2' -> [7]
+                                                                                            subjects (section)
 """
 import re
 
@@ -80,3 +84,56 @@ def strip_work(label, work_label):
     if label.startswith(pre) and label[len(pre):].strip():
         return label[len(pre):].strip()
     return None
+
+
+# A class of a maamar studied for its plain reading (girsa) or in depth (iyun): owner decision 3 (2026-12-11),
+# one piece with two classes. The words as the titles and labels spell them.
+GIRSA = re.compile(r'(?:^|[\s_(\-])(?:ו?ל?גירס[אה]|girsa|girsah)(?:$|[\s_)\-])', re.I)
+IYUN = re.compile(r'(?:^|[\s_(\-])(?:ו?ל?עיונא|ו?לעיון|iyun|iyyun)(?:$|[\s_)\-])', re.I)
+
+
+def study_mode(text):
+    """'girsa', 'iyun', or None when the text names neither (or both)."""
+    g, i = bool(GIRSA.search(text or '')), bool(IYUN.search(text or ''))
+    return 'girsa' if g and not i else ('iyun' if i and not g else None)
+
+
+_HEB_NUM = {'א': 1, 'ב': 2, 'ג': 3, 'ד': 4, 'ה': 5, 'ו': 6, 'ז': 7, 'ח': 8, 'ט': 9, 'י': 10, 'כ': 20, 'ל': 30,
+            'מ': 40, 'נ': 50, 'ס': 60, 'ע': 70, 'פ': 80, 'צ': 90, 'ק': 100}
+
+
+def _num(tok):
+    t = re.sub('[\'"׳״]', '', tok)
+    if t.isdigit():
+        return int(t)
+    if t in ('טו', 'טז'):
+        return 15 if t == 'טו' else 16
+    if not t or len(t) > 3 or any(c not in _HEB_NUM for c in t):
+        return None
+    v = [_HEB_NUM[c] for c in t]
+    return sum(v) if all(a >= b for a, b in zip(v, v[1:])) else None
+
+
+def numbered_division(title, words):
+    """The numbers a title opens with after one of `words` (a work's division word: מאמר, אות, Mamar). Hebrew:
+    the Hebrew numerals that follow, joined by ` - `, a space or a leading ו (`מאמר ו וז`, `אות ט - י - יא`),
+    up to the first digit (` - 1` is the class number). English: the one number after the word (`Mamar 7
+    Perek 1-2` -> [7]). [] when the title does not open so."""
+    t = re.sub(r'^\d+\s*-\s*(?=\D)', '', (title or '').strip())
+    m = re.match(r'^(%s)\s+(.*)$' % '|'.join(re.escape(w) for w in words), t, re.I)
+    if not m:
+        return []
+    toks = [x for x in re.split(r'\s*-\s*|\s+', m.group(2)) if x]
+    if re.search(r'[A-Za-z]', m.group(1)):
+        return [int(toks[0])] if toks and toks[0].isdigit() else []
+    out = []
+    for tok in toks:
+        if tok.isdigit():
+            break
+        n = _num(tok)
+        if n is None and tok.startswith('ו'):
+            n = _num(tok[1:])
+        if n is None:
+            break
+        out.append(n)
+    return out

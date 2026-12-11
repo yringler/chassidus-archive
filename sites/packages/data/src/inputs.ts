@@ -274,6 +274,13 @@ export interface UPiece {
   key: number;
   sid: string;
   alias_sids: string[];
+  /** The work the piece is filed under, and how that was decided (`sid`, `recordings`, or an external list's method). Added in pipeline d1-7. */
+  work?: string | null;
+  work_method?: string | null;
+  /** The maamar's text online (chabad.org preferred, then chabadlibrary). Added in pipeline d1-7. */
+  ext_url?: string | null;
+  /** Every external list entry of the maamar (`src` `chabadorg` | `chabadlibrary` | `hebrewbooks`). Added in pipeline d1-7. */
+  ext_refs?: { src: string; list: string; ext_id: string; url: string | null; method: string | null }[] | null;
 }
 
 /** unified `hemshech_maamarim/` (pipeline d1-6). */
