@@ -26,6 +26,34 @@
    "pages": 1
   },
   {
+   "href": "/yomi/today#card-hayomyom",
+   "from": [
+    "/yomi/hayom-yom/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/today#card-rambam3",
+   "from": [
+    "/yomi/rambam/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/today#card-sicha",
+   "from": [
+    "/yomi/sicha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/today#card-tanya",
+   "from": [
+    "/yomi/tanya/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/yomi/",
