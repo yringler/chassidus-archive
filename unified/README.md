@@ -13,6 +13,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
 | chabadlibrary.org as a source of maamar lists (order, occasion, year, first page) and sefer structure: its API, coverage against our data, risks, a proposed capture | [docs/chabadlibrary.md](docs/chabadlibrary.md) |
 | hebrewbooks.org (scanned seforim): editions, volume and page anchors, the Kehot Samach-Vav מפתח checked against our hemshech list; its terms forbid scraping and deep links without written permission | [docs/hebrewbooks.md](docs/hebrewbooks.md) |
+| chabad.org Torah Texts: its open, robots-allowed JSON API (book tables of contents with article ids, full text); Sefer HaMaamarim Melukat matched against our recordings (81%); no Rashab hemshechim | [docs/chabad-org-texts.md](docs/chabad-org-texts.md) |
 | The one-time LLM label mapping: scope, prompt, gate | [docs/llm-label-mapping.md](docs/llm-label-mapping.md) |
 | **One row per recording** across both sites, with speaker, facets, series, cluster and match tier | `data/recordings/` |
 | Unified speakers (otzer terms and HM authors merged) | `data/speakers/` |

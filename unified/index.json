@@ -54,6 +54,10 @@
    "about": "hebrewbooks.org: book metadata (author, edition, OCLC/NLI ids), page URLs, the text-layer מפתח of Kehot's Sefer HaMaamarim 5666 against vocab/hemshechim.json, coverage of Chabad seforim; Terms of Use forbid crawling, databases and deep links without written consent; a recapture rule to run only with permission"
   },
   {
+   "path": "docs/chabad-org-texts.md",
+   "about": "chabad.org Torah Texts API (/api/v2/chabadorg/torahtexts: categories, books, book-navigation, book-content): 66 books, Melukat 211 maamarim with article ids, TO/LT/Likkutei Sichos/Igros Kodesh/Toras Menachem tables of contents; Melukat matched to 2,092 of our 2,579 recordings; copyright, rate (5 s), recapture rule, field mapping"
+  },
+  {
    "path": "docs/findings.md",
    "about": "findings, each marked [V]/[E]/[G] and citing data/: YK Tanya = HM Series #1, the 3 s offset, provenance, overlap, speakers, structure, persons and topic decisions"
   },
