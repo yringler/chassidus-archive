@@ -29,11 +29,14 @@ import {
   type SpeakerId,
   type Subject,
   type SubjectIndex,
+  type TanyaYomi,
+  type TanyaYomiPortion,
   type Unit,
   type UnitId,
 } from '@tlt/data/types';
 import { openData, type DataClient } from '@tlt/data-client';
 import { DATA_BASE } from './config';
+import { portionMap, portionsOf } from './tanya';
 
 /** The files `load()` knows. `index` is `recordings/index.json`. */
 export type DataName =
@@ -47,7 +50,8 @@ export type DataName =
   | 'units'
   | 'pieces'
   | 'clusters'
-  | 'entities';
+  | 'entities'
+  | 'tanyaYomi';
 
 export type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -79,6 +83,7 @@ const PATHS: Record<Exclude<DataName, 'manifest'>, string> = {
   pieces: DATA_FILES.pieces,
   clusters: DATA_FILES.clusters,
   entities: DATA_FILES.entities,
+  tanyaYomi: DATA_FILES.tanyaYomi,
 };
 
 export class DataStore {
@@ -95,11 +100,13 @@ export class DataStore {
   pieces = $state.raw<Piece[] | null>(null);
   clusters = $state.raw<Cluster[] | null>(null);
   entities = $state.raw<SearchEntity[] | null>(null);
+  /** `calendar/tanya-yomi.json`; stays null in a build without it (older builds, the fixture). */
+  tanyaYomi = $state.raw<TanyaYomi | null>(null);
 
   /** Per file: idle → loading → ready | error. */
   status = $state<Record<DataName, LoadState>>({
     manifest: 'idle', luach: 'idle', counts: 'idle', index: 'idle', speakers: 'idle', subjects: 'idle',
-    series: 'idle', units: 'idle', pieces: 'idle', clusters: 'idle', entities: 'idle',
+    series: 'idle', units: 'idle', pieces: 'idle', clusters: 'idle', entities: 'idle', tanyaYomi: 'idle',
   });
   /** The last load error, for the shell's banner. */
   error = $state<string | null>(null);
@@ -113,6 +120,7 @@ export class DataStore {
   #seriesById = new Map<SeriesId, Series>();
   #unitById = new Map<UnitId, Unit>();
   #dayByDate = new Map<string, LuachDay>();
+  #portionByTyid = new Map<number, TanyaYomiPortion>();
   #pending = new Map<DataName, Promise<void>>();
 
   constructor(base = DATA_BASE, fetcher?: typeof fetch) {
@@ -215,6 +223,20 @@ export class DataStore {
       case 'entities':
         this.entities = await c.entities();
         return;
+      case 'tanyaYomi': {
+        // Optional (pipeline d1-10): a build without it, or a failed fetch, leaves it null
+        // without the shell's error banner.
+        try {
+          const m = await c.manifest();
+          if (!m.files.some((f) => f.path === PATHS.tanyaYomi)) return;
+          const x = await c.json<TanyaYomi>(PATHS.tanyaYomi);
+          this.#portionByTyid = portionMap(x);
+          this.tanyaYomi = x;
+        } catch {
+          this.tanyaYomi = null;
+        }
+        return;
+      }
     }
   }
 
@@ -287,6 +309,17 @@ export class DataStore {
   day(date: string): LuachDay | undefined {
     void this.luach;
     return this.#dayByDate.get(date);
+  }
+
+  /** A Tanya Yomi portion by `tyid` (needs `tanyaYomi`). */
+  portion(tyid: number): TanyaYomiPortion | undefined {
+    void this.tanyaYomi;
+    return this.#portionByTyid.get(tyid);
+  }
+
+  /** The daily-Tanya portions inside a chapter (`by_sid`; needs `tanyaYomi`), each a part of it. */
+  portionsOf(sid: Sid): TanyaYomiPortion[] {
+    return portionsOf(this.tanyaYomi, this.#portionByTyid, sid);
   }
 
   /** The full detail row (fetches its 500-row chunk once). */

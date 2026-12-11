@@ -5,6 +5,13 @@
   Shabbos's parsha, what is coming up, and the day's portions of the daily cycles
   (Rambam 1 and 3 chapters, Tanya Yomi; owner decision 5).
 
+  Tanya Yomi, when the luach day has `learning.tanya.portion` (pipeline d1-10): two stacks. "Today's
+  portion" is the day's daily-Tanya classes (`portion.r`), with the cycle (`portion.cycle`, never
+  the date's own year) and, per chapter, its `part` ("Middle of <chapter>"). "The whole chapter"
+  is every class on each `portion.chapters[].sid` (the section facet; daily rows are not in it), a
+  superset of the portion, with its count and the same filter in Browse. Without `portion` (older
+  builds, the fixture) the single stack over `learning.tanya.sids` stays.
+
   URL state: `/today` or `/day/MM-DD` (the selected day), `night=1` (after nightfall: the
   anchor moves to the next Hebrew date), `table=1` (the wheel as a table), `sp`, `language`
   and `role=about|said` (the day stack's filters).
@@ -26,6 +33,7 @@
   import MonthGrid from './MonthGrid.svelte';
   import { place } from '../../lib/place.svelte';
   import { buildRing, comingUp, dayIndex, dayTotal, findCal, isShabbos, mmdd } from './ring';
+  import { CYCLE, chapterName, partPrefix } from '../../lib/tanya';
 
   let { route }: ViewProps = $props();
 
@@ -138,6 +146,8 @@
     return f as Filter;
   };
   const parsha = $derived(subs(day?.parsha ?? []));
+  /** A Tanya chapter with its work (`Igeres HaKodesh 27`), from the subject and its parent. */
+  const chName = (s: Subject) => chapterName(s, data.subject(s.parent), ui.lang);
   const parshaIl = $derived(subs(day?.parsha_il ?? []));
   const ilDiffers = $derived(!!day && day.parsha.join() !== day.parsha_il.join());
   const upcoming = $derived(at >= 0 ? comingUp(days, at, data.counts) : []);
@@ -384,6 +394,65 @@
           {#each LEARN as c (c.key)}
             {@const r = day.learning[c.key]}
             {@const ss = subs(r?.sids ?? [])}
+            {#if c.key === 'tanya' && r?.portion}
+              {@const pt = r.portion}
+              {@const chs = pt.chapters.map((x) => ({ ...x, s: x.sid ? data.subjectBySid(x.sid) : undefined }))}
+              {@const whole = subs(pt.chapters.flatMap((x) => (x.sid ? [x.sid] : [])))}
+              {@const wf = filterOf(whole)}
+              <div class="td-tycol" data-testid="tanya-col">
+                <Stack id="stack-tanya" filter={null} ordinals={pt.r}>
+                  {#snippet head(n)}
+                    <span class="td-kicker">{pick(c)} · {isToday ? tr("Today's portion", 'השיעור של היום') : tr("The day's portion", 'השיעור של יום זה')}</span>
+                    <h3 data-testid="learn-tanya"><bdi>{pick(r.brief ?? r.label)}</bdi>
+                      {#if n !== null}<span class="td-n" data-testid="portion-n">{fmt(n)}</span>{/if}
+                    </h3>
+                    <p class="td-parts">
+                      <span class="td-cycle" data-testid="tanya-cycle" data-cycle={pt.cycle}>{tr(CYCLE[pt.cycle].en, CYCLE[pt.cycle].he)}</span>
+                      {#each chs as x, k (k)}
+                        <span class="td-q" data-part={x.part}>{partPrefix(x.part, ui.lang)}
+                          {#if x.s}<a href={archiveUrl(x.s.path)}><bdi>{chName(x.s)}</bdi></a>{:else}<bdi dir="auto">{x.unit}</bdi>{/if}</span>
+                      {/each}
+                    </p>
+                    {#if wf}<span class="td-q">{pt.chapters.some((x) => x.part !== 'whole')
+                      ? tr('Part of the chapter: every class on the whole chapter is below.', 'חלק מהפרק: כל השיעורים על הפרק כולו למטה.')
+                      : tr('The whole chapter: every class on it is below.', 'הפרק כולו: כל השיעורים עליו למטה.')}</span>{/if}
+                  {/snippet}
+                  {#snippet empty()}
+                    <p class="td-q">{tr('No daily classes on this portion in the archive yet.', 'אין עדיין שיעורים יומיים על קטע זה בארכיון.')}</p>
+                  {/snippet}
+                </Stack>
+                {#if wf}
+                  <Stack id="stack-tanya-chapter" filter={wf}>
+                    {#snippet head(n)}
+                      <span class="td-kicker">{whole.length > 1 ? tr('The whole chapters', 'הפרקים כולם') : tr('The whole chapter', 'הפרק כולו')}</span>
+                      <h3 data-testid="learn-tanya-chapter"><bdi>{whole.map(chName).join(' · ')}</bdi>
+                        {#if n !== null}<span class="td-n" data-testid="chapter-n">{fmt(n)}</span>{/if}
+                      </h3>
+                      <span class="td-q">{pt.chapters.some((x) => x.part !== 'whole')
+                        ? (isToday
+                          ? tr("Every class on the chapter; today's portion is part of it.", 'כל השיעורים על הפרק; השיעור של היום הוא חלק ממנו.')
+                          : tr("Every class on the chapter; the day's portion is part of it.", 'כל השיעורים על הפרק; השיעור של יום זה הוא חלק ממנו.'))
+                        : tr('Every class on the chapter, not only the daily ones.', 'כל השיעורים על הפרק, לא רק היומיים.')}</span>
+                      <ul class="td-chs">
+                        {#each whole as w (w.sid)}
+                          <li>
+                            <bdi>{chName(w)}</bdi>:
+                            <a class="td-out" href={archiveUrl(w.path)}>{tr('Section page', 'דף הפרק')} <Icon name="external" /></a>
+                            · <a href="/voices/{w.slug}">{tr('Voices', 'קולות')}</a>
+                          </li>
+                        {/each}
+                        {#if n !== null && look}
+                          <li><a href={browseHref({ filter: wf }, look)} data-testid="chapter-browse">{tr(`All ${fmt(n)} in Browse`, `כל ה־${fmt(n)} בעיון`)}</a></li>
+                        {/if}
+                      </ul>
+                    {/snippet}
+                    {#snippet empty()}
+                      <p class="td-q">{tr('No classes on this chapter in the archive yet.', 'אין עדיין שיעורים על פרק זה בארכיון.')}</p>
+                    {/snippet}
+                  </Stack>
+                {/if}
+              </div>
+            {:else}
             <Stack id="stack-{c.key}" filter={r ? filterOf(ss) : null}>
               {#snippet head(n)}
                 <span class="td-kicker">{pick(c)}</span>
@@ -398,6 +467,7 @@
                 <p class="td-q">{tr('No classes on this portion in the archive yet.', 'אין עדיין שיעורים על קטע זה בארכיון.')}</p>
               {/snippet}
             </Stack>
+            {/if}
           {/each}
         </div>
       </section>
@@ -665,6 +735,32 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     gap: var(--wa-space-l);
+  }
+  .td-tycol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wa-space-m);
+    min-width: 0;
+  }
+  .td-parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wa-space-2xs) var(--wa-space-s);
+    margin: 0.1rem 0;
+  }
+  .td-cycle {
+    padding: 0 0.5rem;
+    font-size: var(--wa-font-size-xs);
+    color: var(--wa-color-brand-on-quiet);
+    background: var(--wa-color-brand-fill-quiet);
+    border-radius: var(--wa-border-radius-pill);
+  }
+  .td-chs {
+    margin: var(--wa-space-2xs) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--wa-font-size-s);
   }
   .td-next {
     display: flex;

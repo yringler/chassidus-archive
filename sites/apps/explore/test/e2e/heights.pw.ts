@@ -12,6 +12,7 @@ const URLS = [
   '/speakers/73',
   '/voices/tanya?sp=8',
   '/voices/tanya',
+  '/voices/tanya/igeres_hakodesh/26',
   '/voices/sefer_hamaamarim_melukat/v3?sp=8',
   '/day/03-19',
   '/day/06-14',

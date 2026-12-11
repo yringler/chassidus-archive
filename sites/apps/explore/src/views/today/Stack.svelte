@@ -9,6 +9,9 @@
   same rows narrowed to that value: in Browse, or through `narrow` (the day stack's own speaker
   and language filters, which also keep the role split). Each count is what its link shows; rows
   with no value for the level are listed under the outline (AGENTS.md "Pagination and counts").
+
+  With `ordinals` set the rows are exactly those (a data field's list, such as a Tanya Yomi
+  portion's `r`), in that order; `filter` and `role` are then not used to select them.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -29,6 +32,7 @@
   type Level = 'sp' | 'l';
   let {
     filter,
+    ordinals = null,
     role = null,
     roleSid = null,
     counts = [],
@@ -41,6 +45,8 @@
     tone = 'brand',
   }: {
     filter: Filter | null;
+    /** The rows themselves, bypassing the engine (no outline: callers pass short lists). */
+    ordinals?: readonly Ordinal[] | null;
     role?: Role | null;
     roleSid?: Sid | null;
     counts?: FacetGroup[];
@@ -58,13 +64,18 @@
   let busy = $state(false);
   let queued = $state(false);
 
-  const key = $derived(JSON.stringify([filter, role, roleSid]));
+  const key = $derived(JSON.stringify([filter, ordinals, role, roleSid]));
   $effect(() => {
     void key;
     queued = false;
   });
 
   $effect(() => {
+    if (ordinals) {
+      list = [...ordinals];
+      busy = false;
+      return;
+    }
     const f = filter;
     if (!f) {
       list = null;
