@@ -94,7 +94,7 @@
 :where(.ms-row[hidden]) { display: none; }
 :where(.ms-row-main) { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; }
 :where(.ms-row-t) { overflow-wrap: anywhere; }
-:where(.ms-row-meta) { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+:where(.ms-row-meta) { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); display: flex; flex-wrap: wrap; align-items: baseline; }
 :where(.ms-row-links) { display: flex; gap: var(--wa-space-xs); font-size: var(--wa-font-size-xs); white-space: nowrap; }
 :where(.ms-row-links a) { color: var(--wa-color-text-quiet); }
 :where(.ms-play) {
@@ -115,6 +115,13 @@
 :where(.ms-group > summary)::-webkit-details-marker { display: none; }
 :where(.ms-group > summary)::after { content: ""; margin-inline-start: auto; align-self: center; inline-size: .5em; block-size: .5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; opacity: .6; }
 :where(.ms-group[open] > summary)::after { transform: rotate(-135deg); }
+/* Narrow screens: the nowrap links column would squeeze the title (overflow-wrap: anywhere lets it
+   shrink to one glyph), so the links move under the title. */
+@media (max-width: 40rem) {
+  :where(.ms-row) { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--wa-space-2xs); }
+  :where(.ms-row-links) { grid-column: 2; flex-wrap: wrap; }
+  :where(.ms-group > :not(summary)) { padding-inline: var(--wa-space-2xs); }
+}
 .ms-group > summary > .ms-group-t { font: inherit; margin: 0; }
 :where(.ms-group > summary) { padding-block: var(--wa-space-xs); }
 :where(.ms-group > summary .ms-n) { font-weight: 400; color: var(--wa-color-text-quiet); }
