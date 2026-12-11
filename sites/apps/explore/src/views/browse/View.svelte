@@ -23,6 +23,7 @@
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
   import Rail from './Rail.svelte';
   import { foldParts, type Parts } from './parts';
+  import { FOLD_OVER, seriesRuns, type Run } from './sections';
   import { formatDuration } from '../../lib/format';
   import { place } from '../../lib/place.svelte';
   import { DURS, LANGS, SRCS, RAIL, fullFilter, isOpen, keyOf, readLocal, tokenOf, yearList, type Grouping, type OpenState } from './model';
@@ -68,7 +69,8 @@
     if (!look) return;
     const q = base;
     const now = live;
-    const all = now.local.group !== null;
+    // Series order splits the list into series (sections.ts), which needs every row too.
+    const all = now.local.group !== null || q.sort === 'series';
     let stale = false;
     pending = new Set();
     engine.query({ ...q, limit: all ? 1e7 : PAGE, counts: countGroups }).then(
@@ -103,7 +105,7 @@
     return () => (stale = true);
   });
   function need(p: number) {
-    if (shown.local.group || pages.has(p) || pending.has(p)) return;
+    if (shown.local.group || base.sort === 'series' || pages.has(p) || pending.has(p)) return;
     pending.add(p);
     const q = base;
     const mine = pending;
@@ -220,11 +222,14 @@
   // groups (under SMALL rows) and rows no filter can select are listed below it under headings;
   // when those come to more than INLINE rows, the small groups join the outline (in their own
   // section) and the unselectable rows are paged, PAGE_ROWS a page.
-  type Head = { h: string; n: number; g: FacetGroup | null; v: FacetValue | null };
+  /** `link`: the heading opens its group alone (a series heading in Series order); `sub`: who it is by. */
+  type Head = { h: string; n: number; g: FacetGroup | null; v: FacetValue | null; link?: boolean; sub?: string };
   /** A set of parts of one shiur, folded (parts.ts), and one of its rows when it is open. */
-  type Fold = { fold: Parts; open: boolean };
+  type Fold = { fold: Parts; open: boolean; inner?: boolean };
   type Nested = { nest: number };
-  type Item = number | Head | Fold | Nested;
+  /** In Series order, a series of more than FOLD_OVER rows, collapsed under its heading until opened. */
+  type Sec = { sec: Run; open: boolean };
+  type Item = number | Head | Fold | Nested | Sec;
   type Group = Head & { rows: number[]; sub: string };
   const SMALL = 10;
   // (INLINE is declared with the query, which uses it too.)
@@ -283,7 +288,7 @@
   const headOf = (x: Group): Head => ({ h: x.h, n: x.n, g: x.g, v: x.v });
   /** Page of the unselectable rows when they are paged (back to the first when the rows change). */
   let restPage = $state(0);
-  const pageKey = $derived(snap ? JSON.stringify([snap.filter, snap.bs.text, snap.bs.copies, snap.local.group]) : '');
+  const pageKey = $derived(snap ? JSON.stringify([snap.filter, snap.bs.text, snap.bs.copies, snap.local.group, snap.bs.sort]) : '');
   /** The folds the reader opened (closed again when the rows change). */
   let opened = $state.raw(new Set<string>());
   $effect(() => {
@@ -313,7 +318,43 @@
     }
     return out;
   }
-  const rowsOf = (x: Group): Item[] => [headOf(x), ...fold(x.rows, String(x.v))];
+  /** The list in Series order (not grouped by series, where each group is one series already). */
+  const sectioned = $derived(
+    (shown.bs.sort ?? (shown.bs.text ? 'relevance' : 'series')) === 'series' && shown.local.group !== 'series',
+  );
+  /**
+   * Rows in Series order, a section per series (sections.ts): a heading and its rows, or, for a
+   * series of more than FOLD_OVER rows, one collapsed row that opens to show them. A list of one
+   * series is not collapsed: its heading already names it.
+   */
+  function sections(rows: readonly number[], prefix: string): Item[] {
+    const ix = data.index;
+    if (!ix) return [...rows];
+    const runs = seriesRuns(rows, (o) => ix.se[o], prefix);
+    const out: Item[] = [];
+    for (const r of runs) {
+      if (runs.length > 1 && r.rows.length > FOLD_OVER) {
+        const open = opened.has(r.key);
+        out.push({ sec: r, open });
+        // Its rows indented under it, so the reader sees where the series ends.
+        if (open) for (const x of fold(r.rows, r.key)) out.push(typeof x === 'number' ? { nest: x } : 'fold' in x ? { ...x, inner: true } : x);
+      } else {
+        const sub = oneSpeaker ? '' : nameOf(data.speaker(ix.sp[r.rows[0]!]));
+        out.push({ h: runLabel(r), n: r.rows.length, g: r.se === null ? null : 'se', v: r.se, link: r.se !== null, sub }, ...fold(r.rows, r.key));
+      }
+    }
+    return out;
+  }
+  /** One speaker in the list (chosen, or grouped by): series need not name them. */
+  const oneSpeaker = $derived(shown.local.group === 'speaker' || shown.bs.filter.sp?.length === 1);
+  function runLabel(r: Run): string {
+    if (r.se === null) return tr('No series', 'ללא סדרה');
+    const se = data.seriesOf(r.se);
+    return se ? se.name || se.label : r.se;
+  }
+  /** A group's (or the whole list's) rows: in sections in Series order, else with their parts folded. */
+  const body = (rows: readonly number[], prefix: string): Item[] => (sectioned ? sections(rows, prefix) : fold(rows, prefix));
+  const rowsOf = (x: Group): Item[] => [headOf(x), ...body(x.rows, String(x.v))];
   const layout = $derived.by(() => {
     const gs = groups;
     if (!gs) return null;
@@ -327,7 +368,7 @@
     const pages = rest && rest.n > INLINE ? Math.ceil(rest.n / PAGE_ROWS) : 0;
     const p = Math.min(restPage, Math.max(0, pages - 1));
     const rows = rest ? (pages ? rest.rows.slice(p * PAGE_ROWS, (p + 1) * PAGE_ROWS) : rest.rows) : [];
-    return { outline, smaller: small, items: rest ? [headOf(rest), ...fold(rows, `null:${p}`)] : [], rest, pages };
+    return { outline, smaller: small, items: rest ? [headOf(rest), ...body(rows, `null:${p}`)] : [], rest, pages };
   });
   /** Groups under subheadings: series by speaker (largest first), the others in one list. */
   function bySub(xs: readonly Group[]): [string, Group[], number][] {
@@ -339,9 +380,9 @@
   const smallerBy = $derived(bySub(layout?.smaller ?? []));
   /** Ungrouped, a list that came whole (INLINE rows at most) folds its parts too. */
   const flat = $derived.by((): Item[] | null => {
-    if (shown.local.group || !res || res.total > INLINE) return null;
+    if (shown.local.group || !res || (res.total > INLINE && !sectioned)) return null;
     const all = pages.get(0);
-    return all && all.length === res.total ? fold(all, '') : null;
+    return all && all.length === res.total ? body(all, '') : null;
   });
   const items = $derived(layout ? layout.items : flat);
   /** The "Group:" menu: every group that a filter can select, and the one chosen now. */
@@ -670,6 +711,41 @@
   </nav>
 {/snippet}
 
+{#snippet secRow(it: Sec)}
+  {@const r = it.sec}
+  {@const secs = r.rows.reduce((s, o) => s + (data.index?.d[o] ?? 0), 0)}
+  {@const se = r.se === null ? undefined : data.seriesOf(r.se)}
+  {@const sp = oneSpeaker ? '' : nameOf(data.speaker(data.index?.sp[r.rows[0]!]))}
+  <div class="bx-fold bx-sec" class:open={it.open} data-testid="browse-series" data-n={r.rows.length}>
+    <button
+      class="bx-fold-btn"
+      aria-expanded={it.open}
+      onclick={() => toggleFold(r.key)}
+      title={it.open ? tr('Hide this series', 'הסתר סדרה זו') : tr('Show this series', 'הצג סדרה זו')}
+    >
+      <span class="bx-fold-chev"><Icon name="chevronDown" /></span>
+      <span class="bx-fold-main">
+        <span class="bx-fold-title" dir="auto">{runLabel(r)}</span>
+        <span class="bx-fold-meta">
+          {tr(`${formatCount(r.rows.length, 'en')} recordings`, `${formatCount(r.rows.length, 'he')} הקלטות`)}{#if sp}{' · '}<bdi>{sp}</bdi>{/if}{#if secs}{' · '}{formatDuration(secs, ui.lang)}{/if}
+        </span>
+      </span>
+    </button>
+    <button class="bx-fold-q" onclick={() => player.enqueue(r.rows)} aria-label={tr('Queue the series', 'הוסף את הסדרה לתור')} title={tr('Queue the series', 'הוסף את הסדרה לתור')}>
+      <Icon name="queue" />
+    </button>
+    {#if r.se !== null}
+      {@const v = r.se}
+      <a class="bx-link bx-sec-only" href={groupHref('se', v)} onclick={(e) => onEntry(e, 'se', v)} title={tr('Show only this series', 'הצג רק סדרה זו')}>{tr('Only this', 'רק זו')}</a>
+    {/if}
+    {#if se}
+      <a class="bx-fold-q" href={archiveUrl(se.path)} aria-label={tr('Open the series page', 'פתח את דף הסדרה')} title={tr('Open the series page', 'פתח את דף הסדרה')}>
+        <Icon name="external" />
+      </a>
+    {/if}
+  </div>
+{/snippet}
+
 {#snippet foldRow(it: Fold)}
   {@const f = it.fold}
   {@const secs = f.rows.reduce((s, o) => s + (data.index?.d[o] ?? 0), 0)}
@@ -926,7 +1002,7 @@
 
       <div class="bx-list" bind:this={listEl} style:height={`${length * H}px`} data-testid="browse-rows">
         <!-- A row can sit under two small groups (a recording of two works), so keys carry the position. -->
-        {#each visible as { it, at } (typeof it === 'number' ? it + ':' + at : it && 'fold' in it ? 'f' + it.fold.key : it && 'nest' in it ? 'n' + it.nest + ':' + at : 'h' + at)}
+        {#each visible as { it, at } (typeof it === 'number' ? it + ':' + at : it && 'sec' in it ? 'S' + it.sec.key : it && 'fold' in it ? 'f' + it.fold.key : it && 'nest' in it ? 'n' + it.nest + ':' + at : 'h' + at)}
           <div class="bx-it" style:top={`${at * H}px`}>
             {#if it === null}
               <div class="bx-ph"></div>
@@ -934,16 +1010,18 @@
               <RecordingRow o={it} showSpeaker={shown.local.group !== 'speaker'} />
             {:else if 'nest' in it}
               <div class="bx-nest"><RecordingRow o={it.nest} showSpeaker={shown.local.group !== 'speaker'} /></div>
+            {:else if 'sec' in it}
+              {@render secRow(it)}
             {:else if 'fold' in it}
-              {@render foldRow(it)}
+              {#if it.inner}<div class="bx-nest">{@render foldRow(it)}</div>{:else}{@render foldRow(it)}{/if}
             {:else}
               <div class="bx-gh">
-                {#if it.g && it.v !== null && (layout?.outline.length || layout?.smaller.length)}
+                {#if it.g && it.v !== null && (it.link || layout?.outline.length || layout?.smaller.length)}
                   {@const g = it.g}
                   {@const v = it.v}
                   <a class="bx-link" dir="auto" href={groupHref(g, v)} onclick={(e) => onEntry(e, g, v)} title={tr('Show only this group', 'הצג רק קבוצה זו')}>{it.h}</a>
                 {:else}<span dir="auto">{it.h}</span>{/if}
-                <span class="bx-q2">{formatCount(it.n, ui.lang)}</span>
+                <span class="bx-q2">{formatCount(it.n, ui.lang)}{#if it.sub}{' · '}<bdi>{it.sub}</bdi>{/if}</span>
               </div>
             {/if}
           </div>
@@ -1405,6 +1483,18 @@
     padding: 0 var(--wa-space-s) var(--wa-space-xs);
     font-weight: var(--wa-font-weight-semibold);
     border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  /* Series order: a series collapsed under its heading (title, count, speaker; queue, only it, its page). */
+  .bx-fold.bx-sec {
+    grid-template-columns: 1fr auto auto auto;
+    border-block-end: 1px solid var(--wa-color-surface-border);
+  }
+  .bx-sec-only {
+    font-size: var(--wa-font-size-s);
+    white-space: nowrap;
+  }
+  .bx-sec .bx-fold-title {
+    font-weight: var(--wa-font-weight-semibold);
   }
   /* A folded set of parts: a row of the same height that opens to show them, indented. */
   .bx-fold {
