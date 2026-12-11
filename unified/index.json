@@ -50,6 +50,10 @@
    "about": "chabadlibrary.org/books (Agudas Chassidei Chabad library): its JSON API, which seforim it carries (Hemshech Ayin-Beis in order, Sefer HaMaamarim Melukat, Toras Menachem 5710-5733, LT/TO, Toras Shmuel), what it lacks (Samach-Vav, names), copyright, a proposed capture and field mapping"
   },
   {
+   "path": "docs/hebrewbooks.md",
+   "about": "hebrewbooks.org: book metadata (author, edition, OCLC/NLI ids), page URLs, the text-layer מפתח of Kehot's Sefer HaMaamarim 5666 against vocab/hemshechim.json, coverage of Chabad seforim; Terms of Use forbid crawling, databases and deep links without written consent; a recapture rule to run only with permission"
+  },
+  {
    "path": "docs/findings.md",
    "about": "findings, each marked [V]/[E]/[G] and citing data/: YK Tanya = HM Series #1, the 3 s offset, provenance, overlap, speakers, structure, persons and topic decisions"
   },
