@@ -42,7 +42,8 @@ About 400 static pages **[E]**.
 A month list (`/hayom-yom/05/`, `/tanya/06/`, `/rambam/<sefer>/`) opens with the month's calendar grid (C4). A month with about one class a day (60 rows or fewer) is one ordered list: each day's first row holds a `#d-MM-DD` anchor, and the page is `data-long="ordered"` (allowed up to 4,000 px). Other months put their days into closed ten-day groups (C2), with a subhead per day. Siblings (the previous and next month) sit at the foot. `/hayom-yom/` is now `site:daily`. The day pages (`/d/<MM-DD>/`) and the calendar come from the framework's `today` and `calendar` modules. `/yomi/sefer-hamitzvos/` is a framework shelf whose rows carry no tag that could split them.
 
 ## Distinctive features
-- **Leap-year awareness.** The page picks the regular or leap Tanya cycle from the current Hebrew year; in a leap year Adar I and Adar II resolve to `cal:13-DD` and `cal:06-DD`.
+- **Leap-year awareness.** The page picks the regular or leap Tanya cycle from the luach's `learning.tanya.portion.cycle` (the cycle runs 19 Kislev – 18 Kislev, so 1 Tishrei – 18 Kislev belong to the cycle begun the year before; never the date's own leap year; `DayCopy.tanya_cycle` in `build/derive.ts`); in a leap year Adar I and Adar II resolve to `cal:13-DD` and `cal:06-DD`.
+- **Today's portion and the whole chapter.** The Daily Tanya card (`today` card `match: "learning:tanya-portion"`) lists the day's own portion classes (`portion.r`), labelled with the portion (`brief`), the part of each chapter it is ("Middle of Likkutei Amarim, Chapter 4"; start / middle / end / whole from `portion.chapters[].part`) and its cycle ("Leap year": a `/d/<MM-DD>/` page stands for that date's first luach occurrence, and the same date can fall in the other cycle in another year). Under it, "The whole chapter" (or "The whole chapters" on a day that spans two) names each chapter with a sid: linked to its page on `tanya` (`chapters.href` in site.json, by work) and to the archive's chapter page with the count that page shows (`Subject.total.recordings`), a superset of the day's portion. Without a portion in the luach the card falls back to the day's rows, every cycle kept. Rows on `/yomi/tanya/<MM>/` carry the part of the chapter(s) their portion is (`RecordingDetail.tanya_portion`).
 - **Language preference.** One switch (אידיש / English) chooses which Tanya and Rambam recordings the cards show; Hayom Yom and Sicha Yomi exist in Yiddish only **[V]** and say so.
 - **Streak, locally.** A row of the last seven days with ticks from the local "heard" set. No account, no notifications.
 - **Rambam schedule.** From `@hebcal/learning` (`rambam1`, `rambam3`), computed by the data pipeline into the calendar output; see [../owner-decisions.md](../owner-decisions.md).
@@ -92,6 +93,7 @@ Concept items 1 (with `hm_path`), 2, 6, 8. Specific: for each daily Tanya row a 
 
 ## Acceptance
 - `/yomi/today` lands on the right Hebrew date for a client in New York at 23:00 and in Jerusalem at 07:00.
-- For a regular-year date and a leap-year date, the Tanya card plays the recording whose HM path names that cycle.
+- For a regular-year date and a leap-year date, the Tanya card plays the recording whose HM path names that cycle; the cycle is the luach portion's (30 Kislev 5787 and 1 Tishrei 5788 are both leap; `build/test/tanya-yomi.test.ts`).
+- The Tanya card names the part of the chapter(s) the portion is and links "The whole chapter" to `tanya` and to the archive chapter page with its count; a day spanning two chapters shows both.
 - Every `/yomi/d/<MM-DD>/` page has a Tanya card in both languages, or says which is missing.
 - "Play all" advances from Tanya to Hayom Yom without a tap.

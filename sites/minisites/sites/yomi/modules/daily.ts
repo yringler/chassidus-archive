@@ -21,6 +21,8 @@
  *             Default: no headings.
  *   chips?:   ["l", "sp"]    as shelf (default ["l"])
  * The day level never links `/d/<MM-DD>/` as a count: those pages hold every cycle of the day.
+ * A daily-Tanya row carries the part of the chapter(s) its portion is ("Middle of Likkutei Amarim,
+ * Chapter 4"), from `RecordingDetail.tanya_portion.chapters` (never from its title).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
@@ -29,6 +31,7 @@ import { STRINGS } from '../../../framework/shared/i18n';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../../../framework/modules/outline';
 import { calOrder, chunkGroups, dayHtml, group, langChips, monthGrid, monthHtml, pagePath, pagerHtml, PAGE_SIZE, pageTitle, secAllButton, secId, sections, siblings, speakerChips, str, type Chunk, type Link, type Params, type Sec } from '../../../framework/modules/util';
 import { bi } from '../../../build/context';
+import { portionRowLabel } from '../../../framework/modules/tanya';
 
 const t2 = (en: string, he: string): string => bi(en, he);
 import { chapterOrder, halName, rambam } from '../../rambam/modules/lib';
@@ -86,7 +89,7 @@ function dayOf(key: string | null): number {
  *  (the row keeps its own `r<id>` id, which deep links use). */
 function idList(ctx: SiteCtx, groups: { group: Head; rows: RecordingDetail[] }[]): string {
   const items = groups.map((g) => g.rows.map((r, i) => {
-    const li = ctx.row(r);
+    const li = ctx.row(r, portionRowLabel(ctx, r));
     return i === 0 && g.group.key ? li.replace(/^(<li[^>]*>)/, `$1<span class="ms-anchor" id="d-${g.group.key.slice(4)}"></span>`) : li;
   }).join('')).join('');
   return `<div class="ms-listwrap"><ul class="ms-list ms-list-c" data-ms-list>${items}</ul></div>`;
@@ -111,7 +114,7 @@ function body(ctx: SiteCtx, d: Data, heads: string | undefined): string {
           const cont = c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
           const id = c.group.key && !c.cont ? ` id="d-${c.group.key.slice(4)}"` : '';
           const more = c.group.href ? ` <a class="yo-more" href="${esc(c.group.href)}">${t2('The whole day', 'כל לימוד היום')} →</a>` : '';
-          return `<h3 class="ms-subhead"${id}>${c.group.html}${cont} <span class="ms-n">${num(c.rows.length)}</span>${more}</h3>${ctx.list(c.rows, { toolbar: false, cls: 'ms-list-c' })}`;
+          return `<h3 class="ms-subhead"${id}>${c.group.html}${cont} <span class="ms-n">${num(c.rows.length)}</span>${more}</h3>${ctx.list(c.rows, { toolbar: false, cls: 'ms-list-c', x: (r) => portionRowLabel(ctx, r) })}`;
         }).join('');
       out.push(group(label, inner, { id: ri >= 0 ? `g-d${RUNS[ri]?.[0]}` : 'g-none', count: rows.length, hours: ctx.stats(rows).h, level: 2, open: ordered }));
     }

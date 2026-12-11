@@ -31,8 +31,8 @@ Open a chapter and see every class on it, grouped by teacher, in order. Pick one
 |---|---|---|
 | `/tanya/` | `home` | the five parts as doors; "continue from chapter N"; teachers strip |
 | `/tanya/likkutei-amarim/` | `toc` | 53 chapters as a grid with recordings and speaker counts; front matter (דף השער, הקדמת המלקט) as a row above |
-| `/tanya/likkutei-amarim/<n>/` | `section` | one chapter: teachers as collapsible groups, each with its parts in order; language chips; prev/next chapter |
-| `/tanya/shaar-hayichud/`, `/igeres-hateshuva/`, `/igeres-hakodesh/`, `/kuntres-acharon/` and `/<n>/` under each | `toc`, `section` | same pattern per part |
+| `/tanya/likkutei-amarim/<n>/` | `site:section` | one chapter: teachers as collapsible groups, each with its parts in order; language chips; prev/next chapter; then the daily Tanya portions inside the chapter (below) |
+| `/tanya/shaar-hayichud/`, `/igeres-hateshuva/`, `/igeres-hakodesh/`, `/kuntres-acharon/` and `/<n>/` under each | `site:toc`, `site:section` | same pattern per part |
 | `/tanya/teachers/` | `people` | every teacher with hours and which parts he covers |
 | `/tanya/teachers/<speaker_id>/` | `course` | his series as courses, with a chapter coverage bar (which of the 53 he taught). Over 400 classes (R' Yoel Kahn 1,165, R' Gurary 494): the framework outline, part of the sefer first (`/tanya/teachers/8/likkutei-amarim/`), then, for a part still over 400 (R' Kahn's Likkutei Amarim, 717), his series (`…/likkutei-amarim/s717/`), small series inline with series subheadings. Series (outline entries, subheadings and course groups) are in the order of their numbers (Series # 1, 2, 3 … 16), not by size |
 | `/tanya/english/` | `shelf` | the English classes (524): outline by part of the sefer, Likkutei Amarim (461) then by teacher |
@@ -45,6 +45,7 @@ About 230 static pages **[E]**.
 - **"My teacher" mode.** Choose a teacher once; every chapter page then opens on his classes and "next" follows his series.
 - **Progress in the sefer.** A thin 53-step progress line in the header, filled from the local "heard" set.
 - **Link to today's portion** in `yomi`.
+- **Daily portions on a chapter page.** `site:section` (`sites/tanya/modules/section.ts`, the framework `section` plus one block) lists, under the chapter's classes, "Daily Tanya portions in this chapter": the Tanya Yomi portions that fall in it (`calendar/tanya-yomi.json` `by_sid`), as two closed groups, Regular year then Leap year, each with its count of classes; one entry per portion (`id="ty-<tyid>"`, the anchor the archive and home link to) in cycle order, headed by its day(s) linked to `/yomi/d/<MM-DD>/`, the part of this chapter it is (start / middle / end / whole) and the other chapter it spans, then its classes (`portion.r`). A note says they are parts of the chapter, filed under the daily learning and not counted in the chapter's classes; the hero and the chapter counts are unchanged (the daily rows stay out of the selection). A line under the page head links to the block. A build without `tanya-yomi.json` shows no block.
 
 ## Visual theme: a sefer on the shtender
 Calm, bookish, serious. Parchment page, ink-blue type, a single gilt accent used only for the current chapter and the play button. Generous margins and a centred column like a printed page; chapter numbers in large Hebrew letters (א, ב … נג). The reason: this audience sits down to learn, often for an hour; the site should feel like opening the sefer, not like a media app.

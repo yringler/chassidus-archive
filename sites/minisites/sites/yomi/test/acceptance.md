@@ -18,7 +18,7 @@ The site total is 2,898 + 2,035 + 339 = 5,268: the Rambam and Sefer HaMitzvos ro
 ## Spec acceptance
 
 - `/yomi/today` (Worker, `localParts` + `effectiveDate` + today.json): New York 23:00 on 10 Dec 2026 → 11 Dec → `/yomi/d/04-01/` (1 Teves 5787); Jerusalem 07:00 on 11 Dec → `/yomi/d/04-01/`. Adar I 5787 → `/yomi/d/13-03/`, Adar II → `/yomi/d/06-05/`.
-- Leap/regular: on all 385 day pages the first Yiddish and first English Tanya row belongs to the cycle of that day's next occurrence (e.g. `/d/03-30/` 30 Kislev 5787, leap; `/d/01-10/` 10 Tishrei 5788, regular). The other cycle's rows follow, labelled.
+- Leap/regular: on all 385 day pages the first Yiddish and first English Tanya row belongs to the cycle of that day's next occurrence (e.g. `/d/03-30/` 30 Kislev 5787, leap; `/d/01-10/` 10 Tishrei 5788, regular). The other cycle's rows follow, labelled. *Superseded by "Tanya Yomi portions" below: 10 Tishrei 5788 is in the leap cycle begun 19 Kislev 5787.*
 - Every `/yomi/d/<MM-DD>/` page (385, including Adar I) has a Tanya card with both a Yiddish and an English run.
 - "Play all" on `/yomi/d/03-30/` plays the 7 Tanya rows and moves on to Hayom Yom with no tap.
 
@@ -35,3 +35,12 @@ Streak row, remembered language choice, cycle-only cards, calendar dots and the 
 ## Pagination (2026-12-10, owner's rule: 200 a page, no list past 2 pages)
 
 `/tanya/` (1,487), `/sicha/` (990) and `/rambam/` (2,035) are `site:daily` (`modules/daily.ts`). Tanya and Sicha: an outline of the 13 months (Tanya 60–176, Sicha 26–103), each month page with a heading per day (count of the rows under it, and a separate "The whole day" link to `/d/<MM-DD>/`, which holds every cycle of the day and so is never a count's link). Rambam: the 14 books (86–288), each with halachos headings in the Rambam's order (rambam's `lib.ts`); 12 rows on no book stay inline. `/hayom-yom/` (403): `shelf` with `outline: ["month"]` (29–88). Before: Tanya by teacher, Sicha by year (framework defaults). 448 pages; every outline count equals its page; largest page `/rambam/zemanim/` 303 KB.
+
+## Tanya Yomi portions (data d1-10, 2026-12-11)
+
+The Daily Tanya card is `match: "learning:tanya-portion"` with `cycle: "match"` and `chapters.href` for the five Tanya works (site.json). Build: `npm run build:mini -- --site yomi,tanya` on real data → yomi 450 pages, 22.1 MB.
+
+- Cycle from the luach portion (`DayCopy.tanya_cycle`), never the date's own year: `/d/03-30/` (30 Kislev 5787) leap, `/d/01-10/` (10 Tishrei 5788) leap (cycle begun 19 Kislev 5787), `/d/03-19/` (19 Kislev 5788) regular. Unit test: `build/test/tanya-yomi.test.ts` (30 Kislev 5787 → leap, 1 Tishrei 5788 → leap, synthetic luach days).
+- All 385 `/d/<MM-DD>/` pages carry the portion block: "The day's portion: Middle of Likkutei Amarim, Chapter 4 · Leap year" (part from `portion.chapters[].part`, chapter names from the chapter and work subjects), and "The whole chapter: <chapter on /tanya/> · N recordings in the archive" (N = `Subject.total.recordings`, linking the archive chapter page, which shows that number). The card's rows are exactly `portion.r` (one Yiddish, one English). `/d/02-10/` spans two chapters (End of Igeres HaKodesh 26 · Start of 27) and lists both under "The whole chapters".
+- `/tanya/<MM>/` rows carry the part of the chapter(s) their portion is (`tanya_portion.chapters`).
+- Consumable: `site:day` R1 failures 91 (baseline 93); no list past 2 pages; `outbound.json` regenerated (links to `/tanya/<work>/<n>/` and archive chapter pages); `check:links` 0 broken.

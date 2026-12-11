@@ -247,9 +247,12 @@
   },
   {
    "path": "/likkutei-amarim/:n/",
-   "module": "section",
+   "module": "site:section",
    "params": {
-    "work": "work:tanya/likkutei_amarim"
+    "work": "work:tanya/likkutei_amarim",
+    "portions": {
+     "day": "/yomi/d/:cal/"
+    }
    }
   },
   {
@@ -265,9 +268,12 @@
   },
   {
    "path": "/shaar-hayichud/:n/",
-   "module": "section",
+   "module": "site:section",
    "params": {
-    "work": "work:tanya/shaar_hayichud"
+    "work": "work:tanya/shaar_hayichud",
+    "portions": {
+     "day": "/yomi/d/:cal/"
+    }
    }
   },
   {
@@ -283,9 +289,12 @@
   },
   {
    "path": "/igeres-hateshuva/:n/",
-   "module": "section",
+   "module": "site:section",
    "params": {
-    "work": "work:tanya/igeres_hateshuva"
+    "work": "work:tanya/igeres_hateshuva",
+    "portions": {
+     "day": "/yomi/d/:cal/"
+    }
    }
   },
   {
@@ -301,9 +310,12 @@
   },
   {
    "path": "/igeres-hakodesh/:n/",
-   "module": "section",
+   "module": "site:section",
    "params": {
-    "work": "work:tanya/igeres_hakodesh"
+    "work": "work:tanya/igeres_hakodesh",
+    "portions": {
+     "day": "/yomi/d/:cal/"
+    }
    }
   },
   {
@@ -319,9 +331,12 @@
   },
   {
    "path": "/kuntres-acharon/:n/",
-   "module": "section",
+   "module": "site:section",
    "params": {
-    "work": "work:tanya/kuntres_acharon"
+    "work": "work:tanya/kuntres_acharon",
+    "portions": {
+     "day": "/yomi/d/:cal/"
+    }
    }
   },
   {
