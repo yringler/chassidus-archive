@@ -5,7 +5,8 @@
  * - `/seforim/<rebbe>`: works, speakers, every maamar and sicha (by year of the text over 60), recordings by work.
  * - `/seforim/w/<work>`: parts, sections as a numbered grid (Tanya chapters 1–53) or a list,
  *   pieces, speakers, series, then the recordings by speaker, 200 a page.
- * - `/seforim/s/<section>`: previous / next section, sub-sections, recordings by speaker.
+ * - `/seforim/s/<section>`: previous / next section, sub-sections, a Tanya chapter's daily Tanya Yomi
+ *   portions by cycle (a2/tanya.ts), recordings by speaker.
  * - `/seforim/p/<piece>`: owner and year, every recording of it by speaker.
  */
 import type { Ordinal, Subject, SubjectIndex } from '@tlt/data/types';
@@ -30,6 +31,7 @@ import {
   seriesTree,
 } from './a2/list';
 import { folds, yearGrid } from './a2/secs';
+import { portionsBlock } from './a2/tanya';
 
 /** A rebbe's maamarim and sichos over this many are grouped by year (the Rebbe 481, the Rashab 204). */
 const PIECES_GROUP_OVER = 60;
@@ -189,7 +191,9 @@ function sectionPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>):
   const kids = liveChildren(model, s.i, 'section');
   const top =
     section(ctx.ui('Sections', 'פרקים'), grid(ctx, kids, shortCell(ctx), kids.every(isNumbered))) +
-    section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, maamarim(model, s.i)));
+    section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, maamarim(model, s.i))) +
+    // A Tanya chapter: the daily Tanya Yomi portions inside it (subsets, outside its counts).
+    portionsBlock(ctx, model, s);
   return renderSubject(model, ctx, route, { nav, top });
 }
 

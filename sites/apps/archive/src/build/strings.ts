@@ -74,3 +74,21 @@ export const SRC_NAMES: Record<string, readonly [string, string]> = {
   baras: ['Rabbi Baras’s archive', 'הארכיון של הרב בארס'],
   r2: ['this archive', 'הארכיון'],
 };
+
+/**
+ * How much of a Tanya chapter a Tanya Yomi portion is (`TanyaChapter.part`), as the words before the
+ * chapter's name: "Middle of Likkutei Amarim 4" / "אמצע לקוטי אמרים ד". The same wording as the
+ * landing page, explore and the collections.
+ */
+export const TANYA_PART: Readonly<Record<import('@tlt/data/types').TanyaPart, readonly [string, string]>> = {
+  whole: ['The whole of', 'כל'],
+  start: ['Start of', 'תחילת'],
+  middle: ['Middle of', 'אמצע'],
+  end: ['End of', 'סוף'],
+};
+
+/** The Tanya Yomi cycle (`TanyaYomiPortion.cycle`, `LuachTanyaPortion.cycle`), never computed from a date. */
+export const TANYA_CYCLE: Readonly<Record<'regular' | 'leap', readonly [string, string]>> = {
+  regular: ['Regular year', 'שנה פשוטה'],
+  leap: ['Leap year', 'שנה מעוברת'],
+};

@@ -9,6 +9,8 @@ import { LANG_NAMES, S, SRC_NAMES } from '../build/strings';
 import { attrJson } from '../build/html';
 import { speakerTarget } from './a2/list';
 import { sibs } from './a2/secs';
+import { partOf, portionId } from './a2/tanya';
+import { TANYA_CYCLE } from '../build/strings';
 
 /** Parts of a class listed on a recording page before the list is windowed around the current part. */
 const CLASS_WINDOW = 5;
@@ -330,6 +332,24 @@ function sourcePaths(ctx: Ctx, model: Model, r: RecordingDetail): string {
     : '';
 }
 
+/**
+ * A daily-Tanya row (`tanya_portion`, pipeline d1-10): the chapter(s) its portion is part of, each
+ * linked to the chapter page, and the portion's entry there (`#ty-<tyid>`: every class on this day's
+ * portion). The cycle is the portion's (`TanyaYomiPortion.cycle`, else the row's `tanya_cycle`), never a date's.
+ */
+function tanyaPortion(ctx: Ctx, model: Model, r: RecordingDetail): string {
+  const tp = r.tanya_portion;
+  const chs = tp?.chapters.filter((c) => model.subject(c.sid)) ?? [];
+  if (!tp || !chs.length) return '';
+  const first = model.subject(chs[0]!.sid)!;
+  const cycle = model.tanyaPortion(tp.tyid)?.cycle ?? r.tanya_cycle?.cycle;
+  const cy = cycle ? ` <span class="count">(${ctx.ui(...TANYA_CYCLE[cycle])})</span>` : '';
+  return (
+    `<p class="lede ty-of"><span>${ctx.ui('Part of', 'חלק מ')}: ${chs.map((c) => partOf(ctx, model, c, { full: true })).join(` ${ctx.ui('and', 'ו')} `)}${cy}</span>` +
+    `<span><a href="${ctx.esc(first.path)}#${portionId(tp.tyid)}">${ctx.ui('The other classes on this day’s portion', 'שאר השיעורים על השיעור היומי הזה')}</a></span></p>`
+  );
+}
+
 function notes(ctx: Ctx, r: RecordingDetail): string {
   const n = r.flags.map((f) => FLAG_NOTES[f]).filter((x) => !!x);
   if (!n.length) return '';
@@ -353,6 +373,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
     (canon
       ? `<p class="note">${ctx.ui('This is a copy of another listing.', 'זהו עותק של רישום אחר.')} ${ctx.link(canon, ctx.ui('Main page', 'העמוד הראשי'))}</p>`
       : '') +
+    tanyaPortion(ctx, model, r) +
     player +
     facts(ctx, r) +
     (teach ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${teach}${moreBy(ctx, model, r)}</section>` : '') +

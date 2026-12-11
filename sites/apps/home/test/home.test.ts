@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Manifest, Registry } from '@tlt/data/types';
 import { buildHome, PAGE_BUDGET_GZIP, SITES_ROOT } from '../src/build';
-import { checkRegistry, todayMonths } from '../src/model';
+import { checkRegistry, tanyaChapters, todayMonths } from '../src/model';
 import { cardAttrs, isSafeCssValue } from '../src/render';
 
 const FIX = join(SITES_ROOT, 'packages/data/fixtures');
@@ -112,6 +112,61 @@ describe('today months', () => {
     const r = day('2026-12-10').r!;
     expect(r[0]).toBe(r[1]);
     expect(r[0]).toMatch(/^הלכות /);
+  });
+});
+
+describe('today’s Tanya: the portion and the whole chapters it is part of', () => {
+  // Synthetic: the fixture's luach has no `portion` (pipeline d1-10).
+  const subj = (i: number, sid: string, en: string, he: string, path: string, parent: number | null, facet: string, total?: number) =>
+    ({ i, sid, label_en: en, label_he: he, path, parent, facet, canonical: 5, total: total === undefined ? undefined : { recordings: total, hours: 1, speakers: 1 } }) as never;
+  const subjects = [
+    subj(0, 'work:tanya/likkutei_amarim', 'Likkutei Amarim', 'לקוטי אמרים', '/seforim/w/la', null, 'work'),
+    subj(1, 'sec:tanya/likkutei_amarim:4', 'Chapter 4', 'פרק ד', '/seforim/s/la/4', 0, 'section', 97),
+    subj(2, 'sec:tanya/likkutei_amarim:5', 'Chapter 5', 'פרק ה', '/seforim/s/la/5', 0, 'section'),
+  ];
+  const bySid = new Map(subjects.map((s: { sid: string }) => [s.sid, s as never]));
+  const byIndex = new Map(subjects.map((s: { i: number }) => [s.i, s as never]));
+  const reading = {
+    label: { en: 'Tanya: Likkutei Amarim 4', he: 'תניא: לקוטי אמרים ד' },
+    brief: { en: 'Likkutei Amarim 4', he: 'לקוטי אמרים ד' },
+    sids: ['sec:tanya/likkutei_amarim:4', 'sec:tanya/likkutei_amarim:5'],
+    portion: {
+      cycle: 'leap' as const,
+      cycle_year: 5787,
+      tyid: 2013,
+      cal: ['cal:04-01'],
+      chapters: [
+        { sid: 'sec:tanya/likkutei_amarim:4', unit: 'LA 4', part: 'end' as const },
+        { sid: 'sec:tanya/likkutei_amarim:5', unit: 'LA 5', part: 'start' as const },
+        { sid: null, unit: 'LA, Approbation', part: 'whole' as const },
+      ],
+      r: [12710, 14711],
+    },
+  };
+
+  it('lists every chapter with a page, its part and the count its page heads with', () => {
+    expect(tanyaChapters(reading, bySid, byIndex)).toEqual([
+      ['Chapter 4', 'פרק ד', '/seforim/s/la/4', 'end', 97],
+      ['Chapter 5', 'פרק ה', '/seforim/s/la/5', 'start', 5],
+    ]);
+    expect(tanyaChapters({ ...reading, portion: undefined } as never, bySid, byIndex)).toEqual([]);
+  });
+
+  it('links the portion cell to the portion’s entry on its first chapter and leaves `tc` out without a portion', () => {
+    const day = { d: '2026-12-11', hd: { en: '1 Teves 5787', he: 'א טבת' }, cal: 'cal:04-01', parsha: [], events: [], learning: { tanya: reading, rambam1: null, rambam3: null } };
+    const links = { calendar: '/calendar', parsha: '/parsha', tanya: '/seforim/w/tanya', rambam: null };
+    const [m] = todayMonths({ days: [day] } as never, bySid, links);
+    const d = m!.days[10]!;
+    expect(d.t).toEqual(['Likkutei Amarim 4', 'לקוטי אמרים ד', '/seforim/s/la/4#ty-2013']);
+    expect(d.tc?.map((c) => c[3])).toEqual(['end', 'start']);
+    const [m2] = todayMonths({ days: [{ ...day, learning: { ...day.learning, tanya: { ...reading, portion: undefined } } }] } as never, bySid, links);
+    expect(m2!.days[10]!.tc).toBeUndefined();
+    expect(m2!.days[10]!.t![2]).toBe('/seforim/s/la/4');
+  });
+
+  it('renders the Tanya cell with a hidden second line for the whole chapters', async () => {
+    const { html } = await build('sites.json');
+    expect(html).toMatch(/<div class="cell cell-two"><a class="cell-a" data-k="tanya" href="[^"]+\/yomi\/today" data-mini="">[^]*?<\/a><span class="tc" hidden>/);
   });
 });
 

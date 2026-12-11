@@ -191,10 +191,17 @@ function todayStrip(m: PageModel): string {
     ? `<a ${attrs('nd', 'occasion', { href: mini + occ, mini: true })} hidden>${t('', '')}</a>`
     : `<span class="nd" hidden>${t('', '')}</span>`;
   const date =
-    `<div class="cell cell-date"><a class="cell-a" data-k="date" href="${esc(arch + m.links.calendar)}">${inner(['Hebrew date', 'התאריך'], ['The calendar', 'לוח השנה'])}</a>` +
+    `<div class="cell cell-two"><a class="cell-a" data-k="date" href="${esc(arch + m.links.calendar)}">${inner(['Hebrew date', 'התאריך'], ['The calendar', 'לוח השנה'])}</a>` +
     nd +
     `</div>`;
-  const tanya = m.links.tanya || m.mini.tanya ? cell('tanya', ['Tanya yomi', 'תניא יומי'], ['Tanya', 'תניא'], target(m.links.tanya ?? '', m.mini.tanya)) : '';
+  // The Tanya cell: the cell opens today's portion (its classes); its second line, filled by the
+  // Today script from `TodayDay.tc`, links each chapter the portion is part of on the archive, the
+  // whole chapter with its count (a superset of today's portion). Sibling links, as in the date cell.
+  const tanya =
+    m.links.tanya || m.mini.tanya
+      ? `<div class="cell cell-two"><a ${attrs('cell-a', 'tanya', target(m.links.tanya ?? '', m.mini.tanya))}>${inner(['Tanya yomi', 'תניא יומי'], ['Tanya', 'תניא'])}</a>` +
+        `<span class="tc" hidden>${t('', '')}</span></div>`
+      : '';
   const rambam = m.links.rambam || m.mini.rambam ? cell('rambam', ['Rambam yomi', 'רמב״ם יומי'], ['Rambam', 'רמב״ם'], target(m.links.rambam ?? '', m.mini.rambam)) : '';
   const n = 2 + (tanya ? 1 : 0) + (rambam ? 1 : 0);
   return (

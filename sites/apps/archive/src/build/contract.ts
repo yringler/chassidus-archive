@@ -31,6 +31,8 @@ import type {
   SpeakerId,
   Subject,
   SubjectIndex,
+  TanyaYomi,
+  TanyaYomiPortion,
   Unit,
   UnitId,
   ClusterId,
@@ -111,6 +113,8 @@ export interface Model {
   otzerTerms: readonly OtzerTerm[];
   luach: Luach;
   calendarCounts: CalendarCounts;
+  /** `calendar/tanya-yomi.json`; null when the build lacks it (the fixture, builds before pipeline d1-10). */
+  tanyaYomi: TanyaYomi | null;
 
   /** A recording by id or ordinal. */
   recording(id: RecordingId | Ordinal): RecordingDetail | undefined;
@@ -140,6 +144,10 @@ export interface Model {
   otzerChildren(parent: number | null): readonly number[];
   /** The facet subjects present in `subjects` with at least one recording, per facet. */
   facetSubjects(facet: Facet): readonly SubjectIndex[];
+  /** The Tanya Yomi portions that cover a chapter (`TanyaYomi.by_sid`), in `tyid` order; empty without the file. */
+  tanyaPortions(sid: Sid): readonly TanyaYomiPortion[];
+  /** A Tanya Yomi portion by `tyid`. */
+  tanyaPortion(tyid: number): TanyaYomiPortion | undefined;
 }
 
 // ---------------------------------------------------------------------------

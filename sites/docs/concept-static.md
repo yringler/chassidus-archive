@@ -94,7 +94,7 @@ Field names are those of `dist/data/v1` ([data-layer.md](data-layer.md)); the so
 ### Home `/`
 
 - The six entry points as plain link lists with counts (speakers 209, works 57, and so on, from `manifest.json` `counts`).
-- "This week" and "Today": the current parsha and Hebrew date link to `/parsha/…` and `/calendar/…`. Without JavaScript the block shows the two index links; a 1 KB script reads `calendar/luach.json` and fills in today's.
+- "This week" and "Today": the current parsha and Hebrew date link to `/parsha/…` and `/calendar/…`. Without JavaScript the block shows the two index links; a 1.2 KB script reads `calendar/luach.json` and fills in today's. Tanya Yomi, when the luach has `learning.tanya.portion` (pipeline d1-10): first today's portion (`brief`), linked to its entry on its chapter page (`#ty-<tyid>`) with the number of its own classes (`portion.r`); then one line per chapter it is part of (`portion.chapters` with a sid; two when it spans a boundary), "Middle of Likkutei Amarim · Chapter 4", linked to the chapter page with that page's count (`tot`): the whole chapter, a superset of today's portion. The page embeds each sid's `[path, he, en, count]` (`#today-sids`) and the Tanya words (`#today-l`).
 - Largest speakers (top 12 by recordings) and largest works (top 12), from `speakers.json` and `subjects.json`.
 
 ### Recording `/r/<id>`
@@ -113,6 +113,7 @@ The page for one audio file. It is the canonical URL every other site links to.
 | Same recording | other members of `cluster_id`, by kind: "also on otzer", "listed twice on HM". Tier A only. A non-canonical member carries `<link rel="canonical">` to `canonical_rid`'s page |
 | More on this piece | up to 10 other recordings of the same `piece_sid` by other speakers, then a link to the piece page (385 pieces have two or more speakers **[V]**) |
 | Where it sits on the source | the HM category path(s) (`hm_category_ids` → `sources/hm-categories.json`) or the otzer terms, each linking into `/sources/…` |
+| Tanya Yomi portion | daily-Tanya rows only (`tanya_portion`, pipeline d1-10): "Part of: End of Likkutei Amarim · Chapter 37 (Regular year)", each chapter linked, and "The other classes on this day's portion" to `#ty-<tyid>` on the chapter page. The cycle is the portion's, never a date's |
 | Notes | a plain sentence per public flag: `otzer_no_speaker`, `lang_conflict`, speaker conflicts (104 flags **[V]**). `from_title:*` is not shown |
 | Transcript | an empty `<section id="transcript">` that is not rendered until `transcripts/` has a row for the id (see [Room for transcripts](#room-for-transcripts)) |
 
@@ -171,7 +172,7 @@ Owner decisions #9–13 and the markup contract in `sites/test/consumable.ts` (`
 - `/seforim`: the seven rebbes with recordings in order, each with its works (from `../unified/data/vocab/works.json` `rebbe` and `parent`), then works with no rebbe (Rambam and others). Counts beside each.
 - Rebbe page: works, speakers, every maamar and sicha as a grid (by year of the text, with a contents line, over 60), then the recordings by work.
 - Work page: its parts (Tanya has four and a daily cycle), its sections as a numbered grid for numbered works (Tanya chapter 1–53 as a table of links with recording counts) or a list for named sections, its pieces, the speakers who teach it (by count), its series, then the recordings (see [subject pages over 200 recordings](#subject-pages-over-200-recordings)). **[V]** 11 works have more than 500 recordings and 5 more than 2,000.
-- Section page: the section's recordings grouped by speaker, and previous / next section (chapter 26 ← 27 → 28).
+- Section page: the section's recordings grouped by speaker, and previous / next section (chapter 26 ← 27 → 28). A Tanya chapter also lists its daily Tanya Yomi portions ("Daily Tanya portions in this chapter", `calendar/tanya-yomi.json` `by_sid`, `pages/a2/tanya.ts`): one C2 group per cycle (regular year, then leap year; closed over 36 rows), each portion in cycle order (`ord`) with `id="ty-<tyid>"`, its day(s) (`cal`, linked), how much of this chapter it is (`part`: start, middle, end, whole), the other chapter it runs into, and its classes (`r`). A note says each is a part of the chapter, filed under Today's Learning and not counted in the chapter's total.
 - Piece page: label (`label_he`), its rebbe and year, and every recording of it grouped by speaker. This is the page that shows "this maamar, taught by five people".
 
 ### Calendar and parsha
@@ -256,7 +257,7 @@ One custom element, `<tlt-player>`, from `packages/ui` (plain DOM, no framework,
 | `filter.js` | list pages over 50 rows | 3 KB | filter the rendered rows by speaker, language, duration; text filter (opens the groups that hold matches) |
 | `sections.js` | pages with `details[data-sec]` groups | 0.6 KB | opens the groups around a `#target`; "Expand all / Collapse all" (hidden without script) |
 | `search.js` + worker | `/search`, or first focus of the header box | 6 KB + the index | search |
-| `today.js` | home | 1 KB | today's date and parsha |
+| `today.js` | home | 1.2 KB | today's date, parsha, Tanya portion with its chapters, Rambam |
 | Web Awesome components | only inside the search page and the mobile filter drawer, loaded on demand | **[V]** about 41 KB for the first component, see [stack.md](stack.md#web-awesome) | dialog, drawer, select |
 
 A page with no interaction runs 0.3 KB of script.
