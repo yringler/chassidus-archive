@@ -56,7 +56,7 @@ export function continueItems(ctx: ContinueContext, l: Listening, max = 12): Con
     if (u) groups.push({ kind: 'unit', id: u.uid, title: u.title, r: u.r });
     const sid = index.se[o];
     const s = sid != null ? ctx.series(sid) : undefined;
-    if (s && s.r.length > 1) groups.push({ kind: 'series', id: s.id, title: s.label_parts.at(-1) ?? s.label, r: s.r });
+    if (s && s.r.length > 1) groups.push({ kind: 'series', id: s.id, title: s.name || s.label, r: s.r });
     // A class inside a series shows once, as the class.
     const g = groups[0];
     if (!g) continue;

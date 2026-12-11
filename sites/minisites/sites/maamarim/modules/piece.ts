@@ -126,7 +126,7 @@ function header(ctx: SiteCtx, p: PieceInfo): string {
     kick.push(href ? `<a href="${esc(href)}">${ctx.subjectHtml(p.rebbe)}</a>` : ctx.subjectHtml(p.rebbe));
   }
   const kicker = kick.length ? `<p class="piece-kicker">${kick.join(' <span class="ms-sep" aria-hidden="true">·</span> ')}</p>` : '';
-  return `<header class="piece-head ms-pagehead">${kicker}<h1><span class="piece-dh" dir="auto">${esc(p.label)}</span>${yearMark(p.year, 'piece-y', p.label)}</h1><p class="ms-sub"><span class="ms-stats">${stats}</span></p>${facts.length ? `<ul class="piece-facts">${facts.join('')}</ul>` : ''}</header>`;
+  return `<header class="piece-head ms-pagehead">${kicker}<h1><span class="piece-dh" dir="auto">${esc(p.label)}</span>${yearMark(p, 'piece-y')}</h1><p class="ms-sub"><span class="ms-stats">${stats}</span></p>${facts.length ? `<ul class="piece-facts">${facts.join('')}</ul>` : ''}</header>`;
 }
 
 function diburNote(ctx: SiteCtx, p: PieceInfo): string {
@@ -344,7 +344,7 @@ function ownerSeq(ctx: SiteCtx): Map<string, { list: PieceInfo[]; i: number }> {
 function sibNav(ctx: SiteCtx, p: PieceInfo): string {
   const seq = ownerSeq(ctx).get(p.sid);
   if (!seq || seq.list.length < 2) return '';
-  const l = (x: PieceInfo | undefined) => (x ? { href: pieceHref(ctx, x), label: `<span dir="auto">${esc(x.label)}</span>${yearMark(x.year, 'cat-y', x.label)}` } : null);
+  const l = (x: PieceInfo | undefined) => (x ? { href: pieceHref(ctx, x), label: `<span dir="auto">${esc(x.label)}</span>${yearMark(x, 'cat-y')}` } : null);
   return siblings(ctx, { label: S.maamarim[0], prev: l(seq.list[seq.i - 1]), next: l(seq.list[seq.i + 1]), at: [seq.i + 1, seq.list.length] });
 }
 

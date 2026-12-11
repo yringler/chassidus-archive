@@ -63,15 +63,18 @@ export function sortInClass(rows: RecordingDetail[]): RecordingDetail[] {
   });
 }
 
+/**
+ * A series' title from its fields: otzer, its work and language; HM, its `name`; a teacher folder,
+ * its own folder name (`teacher.series`: these pages already sit under the teacher), else `name`.
+ */
 export function seriesTitle(ctx: SiteCtx, s: Series): string {
-  if (s.teacher) return `<span dir="auto">${esc(s.teacher.series ?? s.label_parts[s.label_parts.length - 1] ?? s.label)}</span>`;
+  if (s.teacher) return `<span dir="auto">${esc(s.teacher.series || s.name || s.label)}</span>`;
   if (s.src === 'otzer') {
     const w = s.work ? ctx.subjectHtml(s.work) : '';
-    const lang = s.label_parts[1] ?? '';
-    return `${w}${w && lang ? ' · ' : ''}<span dir="auto">${esc(lang)}</span>`;
+    const lang = s.lang ? ctx.t(s.lang) : '';
+    return `${w}${w && lang ? ' · ' : ''}${lang}`;
   }
-  const parts = s.label_parts.slice(-2).filter(Boolean);
-  return `<span dir="auto">${esc(parts.join(' · ') || s.label)}</span>`;
+  return `<span dir="auto">${esc(s.name || s.label)}</span>`;
 }
 
 /** Groups rows by speaker (most rows first; no speaker last). */
@@ -89,7 +92,7 @@ export function bySpeaker(rows: RecordingDetail[]): [number | null, RecordingDet
 export function seriesName(ctx: SiteCtx, id: string): string {
   const s = ctx.model.series.get(id);
   if (!s) return id;
-  return (s.teacher?.series ?? s.label_parts.slice(-2).filter(Boolean).join(' · ')) || s.label || id;
+  return s.teacher?.series || s.name || s.label || id;
 }
 
 const NATURAL = new Intl.Collator(['he', 'en'], { numeric: true, sensitivity: 'base' });

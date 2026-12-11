@@ -125,15 +125,17 @@ export const SeriesC = obj({
   label_parts: arr(str), hm_category_id: nul(int), units: nul(int), count: int, hours: num, r: arr(int), order: lit('section', 'part'),
   links: arr(obj({ id: str, tier: lit('A', 'B'), share: num, files_matched: int })), path: str,
   lang: nul(lang), segments: nul(arr(obj({ id: int, label: str, seg: nul(str) }))), series_no: nul(int), series_note: nul(str),
+  name: nul(str), name_method: nul(lit('hm_path', 'otzer_work_lang', 'teacher_folder')),
   teacher: nul(obj({
     collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
     missing_parts: arr(int),
   })),
-}, ['order', 'lang', 'segments', 'series_no', 'series_note']);
+}, ['order', 'lang', 'segments', 'series_no', 'series_note', 'name', 'name_method']);
 
 export const PieceC = obj(
-  { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label') },
-  ['kind'],
+  { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label'),
+    label_year: nul(bool) },
+  ['kind', 'label_year'],
 );
 
 export const ClusterC = obj({

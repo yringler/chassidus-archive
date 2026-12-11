@@ -12,7 +12,7 @@
 import { bi, esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { hebYear } from '../../../framework/modules/course/index';
-import { entry, escText, labelHasYear, legend, ownerShort, pieces, s, S, sortKey, norm, type PieceInfo } from './lib';
+import { entry, escText, showsYear, legend, ownerShort, pieces, s, S, sortKey, norm, type PieceInfo } from './lib';
 import { scopeLabel } from '../../_lib/headline';
 
 function finder(ctx: SiteCtx): string {
@@ -25,7 +25,7 @@ function finder(ctx: SiteCtx): string {
       const first = ps[0] as PieceInfo;
       // Hrefs are relative to the home page (`m/<key>/`): about 11 KB less over a thousand lines.
       if (ps.length === 1) {
-        return `<li class="ms-row"><a class="ms-row-t" href="m/${first.key}/">${escText(first.label)}${first.year && !labelHasYear(first.label, first.year) ? ` <small>${hebYear(first.year)}</small>` : ''}</a></li>`;
+        return `<li class="ms-row"><a class="ms-row-t" href="m/${first.key}/">${escText(first.label)}${first.year && showsYear(first) ? ` <small>${hebYear(first.year)}</small>` : ''}</a></li>`;
       }
       const links = ps.map((p) => `<a href="m/${p.key}/">${escText(p.year ? hebYear(p.year) : ownerShort(ctx, p.owner))}</a>`).join(' ');
       return `<li class="ms-row"><span class="ms-row-t">${escText(first.label)}</span> ${links}</li>`;

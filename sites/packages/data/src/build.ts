@@ -45,6 +45,7 @@ import {
   type SearchEntity,
   type Series,
   type SeriesLink,
+  type SeriesNameMethod,
   type Sid,
   type SourceLink,
   type Speaker,
@@ -104,6 +105,19 @@ const httpDateIso = (v: string | null | undefined): string | null => {
   return Number.isNaN(t) ? null : new Date(t).toISOString().replace(/\.\d{3}Z$/, 'Z');
 };
 const isoDateOrNull = (v: string | null | undefined): string | null => (v && /^\d{4}-\d\d-\d\d$/.test(v) ? v : null);
+
+/**
+ * A teacher folder's `name` (method `teacher_folder`): its own folder's name after its parent
+ * folder's, the same "own and parent" shape as an HM series (unified `series.name`, `hm_path`).
+ * The folders are the levels of `folder_path`, which the teacher catalog joins with `/` (the
+ * Drive tree's levels, not prose). This is done here, not in `<teacher>/scripts/build_catalog.py`,
+ * because that script reads the Drive crawl in `<teacher>/raw/`, which is not committed: the
+ * catalog cannot be rebuilt to add the column. null for the root folder (an empty path).
+ */
+export function teacherFolderName(folderPath: string): string | null {
+  const levels = folderPath.split('/').map((p) => p.trim()).filter((p) => p.length > 0);
+  return levels.slice(-2).join(' / ') || null;
+}
 
 /** Owned pieces that are not maamarim: a range of chapters parsed as a piece (docs/data-layer.md#pieces). */
 const LABEL_PIECES = new Set(['piece:tanya/igeres_hateshuva:0:כמה_פרקים', 'piece:tanya/likkutei_amarim:0:תניא_פרקים_א']);
@@ -662,6 +676,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       label_parts: s.label.split(sep).map((p) => p.trim()).filter((p) => p.length > 0), hm_category_id: s.hm_category_id,
       units: s.units, count: ds.length, hours: hours(secs(ds)), r: mo.r, order: mo.order, links, path: `/series/${id}`, teacher: null,
       lang: s.lang === null ? null : (LANG[s.lang] ?? null), segments: s.path, series_no: s.series_no, series_note: s.series_note,
+      name: s.name ?? null, name_method: s.name ? (s.name_method as SeriesNameMethod) : null,
     });
   }
   for (const t of [inp.baras, inp.gurari]) {
@@ -673,6 +688,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         label: fo.folder_path, label_parts: fo.folder_path.split('/').map((p) => p.trim()).filter((p) => p.length > 0),
         hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)), r: byPart(ds), order: 'part', links: [],
         path: `/teachers/${t.name}/${b36(fo.key)}`, lang: LANG[fo.language] ?? null, segments: null, series_no: null, series_note: null,
+        name: teacherFolderName(fo.folder_path), name_method: teacherFolderName(fo.folder_path) === null ? null : 'teacher_folder',
         teacher: {
           collection: fo.collection, folder_path: fo.folder_path, language: LANG[fo.language] ?? null, book: nz(fo.book),
           series: nz(fo.series), part_min: fo.part_min, part_max: fo.part_max,
@@ -729,6 +745,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       sid: s.sid, i: s.i, label_he: s.label_he, owner: subjectParentSid.get(s.sid) ?? null, year: Number.isInteger(y) && y > 0 ? y : null,
       r: cs.map((d) => d.o), speakers: [...new Set(cs.map((d) => d.speaker_id).filter((x): x is number => x !== null))].sort((a, b) => a - b),
       kind: pieceKind(s.sid, s.label_he, subjectParentSid.get(s.sid) ?? null),
+      ...(ALL.get(s.sid)?.label_year !== undefined ? { label_year: ALL.get(s.sid)?.label_year ?? null } : {}),
     };
   });
 
@@ -847,7 +864,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
       k: 'subject', id: s.i, facet: s.facet, he: s.label_he, en: s.label_en, n: labels([s.label_he, s.label_en, ...s.aliases]), path: s.path, r: s.canonical,
     })),
     ...m.series.map((s): SearchEntity => {
-      const he = s.label_parts.slice(-2).join(' / ') || s.label;
+      const he = s.name || s.label;
       return { k: 'series', id: s.id, he, en: null, n: labels([he]), path: s.path, r: canonBySeries.get(s.id) ?? 0 };
     }),
   ];

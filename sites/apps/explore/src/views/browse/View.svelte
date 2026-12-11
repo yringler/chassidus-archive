@@ -184,7 +184,7 @@
       href = sp ? sp.path : null;
     } else if (g === 'se') {
       const se = data.seriesOf(String(v));
-      label = se ? se.label_parts.slice(-2).join(' / ') || se.label : label;
+      label = se ? se.name || se.label : label;
       href = se ? se.path : null;
     } else if (g === 'l') {
       label = pick({ en: LANGS[v]?.[0] ?? null, he: LANGS[v]?.[1] ?? null }) || label;

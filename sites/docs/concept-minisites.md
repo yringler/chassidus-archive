@@ -14,7 +14,7 @@ Markers: **[V]** verified on the data or on a page fetched on 2026-12-10, **[E]*
 
 - `has(work, "work:tanya")`: the list column `work` contains that sid.
 - `occasion(cal)`: the `cal` sids whose `cal_role` is `occasion` or `both`; `delivered(cal)` likewise.
-- `lang_en`: `lang in ("en", "אנגלית")`. `lang` is the source site's label, not the spoken language; `spoken_lang` is null on every row today **[V]**, so no spec depends on it.
+- `lang_en`: the row's language code `l` is `en` (`l` is the spoken language when set, else the source site's language label mapped to a code in `packages/data`; it was `lang in ("en", "אנגלית")`, the raw label, until pipeline d1-6). `spoken_lang` is null on every row today **[V]**, so the two give the same rows.
 - `speaker(87)`: `speaker_id == 87`.
 - gurari and baras rows are selected over their own catalogs (`gurari/data/catalog/files/`, `baras/data/catalog/files/`) by the `u_*` sid columns, and play from `public_url` in `data/audio/files/`.
 

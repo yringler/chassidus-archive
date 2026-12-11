@@ -59,6 +59,8 @@ export interface USubject {
   parent_sid: string | null;
   /** A numbered section's number (unified `n`); absent on pieces added here. */
   n?: number | null;
+  /** A piece: whether `label_he` already spells the piece's year (unified `label_year`); null on other facets, absent on pieces added here. */
+  label_year?: boolean | null;
   aliases: string[] | null;
 }
 
@@ -78,6 +80,9 @@ export interface USeries {
   /** HM: the number and note of the nearest `Series #n` category (unified `series_no`, `series_note`). */
   series_no: number | null;
   series_note: string | null;
+  /** The series' short display name and its rule (unified `name`, `name_method`: `hm_path`, `otzer_work_lang`). */
+  name?: string | null;
+  name_method?: string | null;
 }
 
 export interface USeriesLink {

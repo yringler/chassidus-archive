@@ -12,7 +12,7 @@
  *   {"delivered": sid | [sids] | "*"} the same for delivered
  *   {"speaker": id | [ids] | null}    speaker_id (null = no speaker)
  *   {"src": src | [srcs]}
- *   {"lang_en": true}                 lang in ("en", "אנגלית")
+ *   {"lang_en": true}                 l = "en" (the row's language code)
  *   {"cycle": "regular" | "leap"}     daily-Tanya cycle derived from hm_paths (build/derive.ts)
  *
  * The top-level object may also carry `sources` (default ["hm", "otzer"]),
@@ -185,7 +185,8 @@ export function compile(e: Expr, env: EvalEnv = {}): Pred {
       return (r) => set.has(r.src);
     }
     case 'lang_en':
-      return v ? (r) => r.lang === 'en' || r.lang === 'אנגלית' : (r) => !(r.lang === 'en' || r.lang === 'אנגלית');
+      // The row's language code (`l`: the spoken language when set, else the source's, mapped in packages/data).
+      return v ? (r) => r.l === 'en' : (r) => r.l !== 'en';
     case 'cycle':
       return (r) => env.cycle?.get(r.id) === v;
   }

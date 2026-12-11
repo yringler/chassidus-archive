@@ -100,6 +100,19 @@ No site code (browser or page build) derives structure from a title, a label or 
 
 `label` and `label_parts` stay, for display only.
 
+### Series names and piece years (pipeline d1-6)
+
+| Field | Was parsed from | Where it comes from now |
+|---|---|---|
+| `Series.name`, `name_method` | `label_parts.slice(-2)` or `.at(-1)` as a short name (archive `seriesTitle` and series page, minisites `seriesTitle` / `seriesName`, explore Rail, browse chip, Voices, continue shelf, search entities); `label_parts[1]` as the otzer language | One rule per source, computed once. `hm_path` and `otzer_work_lang`: unified `series.name` (`../../unified/data/README.md` "series"): an HM series' own category title after its parent's (`ונחה עליו - תשכ"ה / Series #1`), an otzer group's work label and language (`תניא (אידיש)`). `teacher_folder`: the folder's own name after its parent folder's (`Likutei Amarim / Perek 29`), the last two levels of the teacher catalog's `folder_path`, made in `build.ts` (`teacherFolderName`) because the teacher catalogs cannot be rebuilt without their uncommitted Drive crawl. **[V]** 739 series: 434 `hm_path` (each equal to the old `label_parts.slice(-2)`), 194 `otzer_work_lang`, 110 `teacher_folder`, 1 null (a teacher's root folder) |
+| `Series.lang` read where `label_parts[1]` was | archive and minisites otzer titles, explore speaker page | the code, shown through each site's language names (`LANG_NAMES`, `STRINGS.he/yi/en`) |
+| `Series.segments` read by `seg` | archive `seriesTitle` within a work or a speaker (the path cut where a part's text contained the work's name; a part equal to the speaker's name dropped); explore speaker page (parts equal to the speaker's name or `ספרים` dropped) | the typed path: below the last `work` segment, without `speaker` (and on the speaker page `structural`) segments |
+| `Piece.label_year` | `labelHasYear`: the piece's Hebrew year as a substring of the label (maamarim year marks) | unified subjects `label_year` (`norm.find_year` on the label, or the year's letters in it). It also catches reordered spellings (`תשד"מ`, `תנש"א`) the substring missed. Absent on the 11 pieces only a teacher file names: no year mark is shown there |
+| `Piece.kind` read by maamarim `courseLike` | `/Series\s*#\s*\d/` on a piece label, or the label containing the speaker's name | `kind === 'label'` (already the data's verdict that a piece is a series name; `pieces()` leaves such pieces out, so it never matched) |
+| `RecordingDetail.l` read by the select DSL's `lang_en` | `lang === 'en' \|\| lang === 'אנגלית'`, a raw source value | `l === 'en'`, the code (the same rows: `spoken_lang` is null everywhere) |
+
+A site whose page already sits under a teacher (minisites teacher-folder titles) may show `teacher.series`, the folder's own name alone; everywhere else a series shows `name`, falling back to the plain `label` when the key is absent.
+
 <a id="class-titles"></a>
 ### Class titles (pipeline d1-5)
 
@@ -143,7 +156,7 @@ Tests: `test/class-title.test.ts`. **[V]** 1,354 `parts_prefix`, 15 `part1_marke
 
 ## Outputs: `dist/data/v1/`
 
-New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
+New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; d1-6: `Series.name` / `name_method`, `Piece.label_year`; see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
 
 Sizes marked **[V]** were measured by building the file's content in a prototype over the committed data (script in [Measurements](#measurements)); compressed means gzip −9. Cloudflare compresses assets on delivery.
 
@@ -155,8 +168,8 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `recordings/detail/<nnn>.json` | Full rows in chunks of 500 by ordinal: every field of the model, including sids, `cal_role`, cluster members, `units` (each with `uid` and `ord`), flags, source ids, `hm_paths`, `play`, `alts` and `link` | **[V]** 71 files for unified (+2), 16.2 MB in all, 1.3 MB compressed, largest 340 KB |
 | `speakers.json` | all speakers: ids, names, counts, hours, `is_person`, sources | **[V]** 61 KB |
 | `subjects.json` | all subjects: `i`, `sid`, `facet`, `label_he`, `label_en`, `parent`, `aliases`, `slug`, recordings, hours, speakers | **[V]** 1.5 MB, 269 KB compressed with every source column; less without `otzer_sources` / `hm_sources`, which are dropped |
-| `series.json` | 628 series + 111 teacher folders: label parts, language, typed HM category path (`segments`), series number, speaker, work, counts, hours, ordered recording ordinals, linked series | **[V]** 722 KB, 66 KB compressed (`segments` is 196 KB of it, 6 KB compressed) |
-| `pieces.json` | per piece: `sid`, label, owner, year, canonical recording ordinals, distinct speaker ids | **[E]** 250 KB |
+| `series.json` | 628 series + 111 teacher folders: label parts, short display `name`, language, typed HM category path (`segments`), series number, speaker, work, counts, hours, ordered recording ordinals, linked series | **[V]** 722 KB, 66 KB compressed (`segments` is 196 KB of it, 6 KB compressed) |
+| `pieces.json` | per piece: `sid`, label, owner, year, whether the label spells the year (`label_year`), canonical recording ordinals, distinct speaker ids | **[E]** 250 KB |
 | `clusters.json` | tier-A clusters: id, kind, member ids, canonical id | **[V]** 144 KB, 36 KB compressed |
 | `units.json` | multi-part units: `uid`, title and `title_method` ([class titles](#class-titles)), speaker, ordered ordinals, `pdf`, `courtesy`, matched unit on the other site | **[E]** 700 KB; **[V]** the otzer half is 602 KB, 83 KB compressed |
 | `sources/hm-categories.json`, `sources/otzer-terms.json` | the two source trees: id, title, parent | **[V]** 658 KB, 145 KB compressed; otzer far smaller |

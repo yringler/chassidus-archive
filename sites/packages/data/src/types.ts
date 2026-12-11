@@ -599,6 +599,14 @@ export interface SeriesSegment {
   seg: string | null;
 }
 
+/**
+ * `hm_path`: the HM series category's title after its parent category's (unified `series.name`).
+ * `otzer_work_lang`: the otzer group's work label and language (unified `series.name`).
+ * `teacher_folder`: the folder's own and its parent folder's names, the last two levels of the teacher
+ * catalog's `folder_path` (packages/data `teacherFolderName`; the catalog cannot be rebuilt here).
+ */
+export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder';
+
 export interface Series {
   id: SeriesId;
   kind: 'series' | 'teacher_folder';
@@ -625,6 +633,18 @@ export interface Series {
   /** HM: the number and the words after it of the series' `Series #n` category (unified `series_no`, `series_note`). Added in pipeline d1-5. */
   series_no?: number | null;
   series_note?: string | null;
+  /**
+   * The series' short display name, the one every site shows for it (search, filters, lists, page
+   * titles); `label` and `label_parts` are the full source text. HM: its own category's title after
+   * its parent's (`ויאמר גו' מחר חדש - תשמ"ה / Series #2`, `Kuntres uMayon / Reb Leibel Altein`);
+   * otzer: the work's label and the classes' language (`תניא (אידיש)`); teacher folder: its own
+   * folder's name after its parent folder's (`Likutei Amarim / Perek 29`). null when there is none
+   * (the teacher's root folder).
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  name?: string | null;
+  /** How `name` was made (`SeriesNameMethod`). Added in pipeline d1-6; absent in older builds and the fixture. */
+  name_method?: SeriesNameMethod | null;
   hm_category_id: number | null;
   /** Classes in the series (unified `units`); null for teacher folders. */
   units: number | null;
@@ -666,6 +686,12 @@ export interface Piece {
   speakers: SpeakerId[];
   /** What the piece is (`PieceKind`). Only `maamar` pieces belong on a maamarim list. Added in pipeline d1-3. */
   kind?: PieceKind;
+  /**
+   * The label already spells `year` (unified subjects `label_year`), so a year mark beside it would
+   * repeat it. null when the piece has no year; absent on a piece only a teacher file names. Added in
+   * pipeline d1-6; absent in older builds and the fixture.
+   */
+  label_year?: boolean | null;
 }
 
 /**
