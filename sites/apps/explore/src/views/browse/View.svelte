@@ -8,6 +8,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import type { FacetGroup, FacetValue, Filter } from '@tlt/data-client';
+  import type { Series, Subject } from '@tlt/data/types';
   import type { ViewProps } from '../../lib/view';
   import type { QueryResult, Sort } from '../../lib/engine-protocol';
   import { data } from '../../lib/data.svelte';
@@ -347,6 +348,18 @@
   }
   /** One speaker in the list (chosen, or grouped by): series need not name them. */
   const oneSpeaker = $derived(shown.local.group === 'speaker' || shown.bs.filter.sp?.length === 1);
+  /** Where a series runs in its work (`Series.start_section`–`end_section`, pipeline d1-9), or ''. */
+  function spanOf(se: Series | undefined): string[] {
+    if (!se?.start_section) return [];
+    const ends = se.end_section && se.end_section !== se.start_section ? [se.start_section, se.end_section] : [se.start_section];
+    return ends.map((sid) => sectionLabel(data.subjectBySid(sid)));
+  }
+  /** A section's label, under its parent section's when it has one (`הקדמה-פרק 1`), as the chips show it. */
+  function sectionLabel(s: Subject | undefined): string {
+    if (!s) return '';
+    const parent = s.parent !== null ? data.subjects?.[s.parent] : undefined;
+    return (parent?.facet === 'section' ? labelOf(parent) + ' ' : '') + labelOf(s);
+  }
   function runLabel(r: Run): string {
     if (r.se === null) return tr('No series', 'ללא סדרה');
     const se = data.seriesOf(r.se);
@@ -716,6 +729,7 @@
   {@const secs = r.rows.reduce((s, o) => s + (data.index?.d[o] ?? 0), 0)}
   {@const se = r.se === null ? undefined : data.seriesOf(r.se)}
   {@const sp = oneSpeaker ? '' : nameOf(data.speaker(data.index?.sp[r.rows[0]!]))}
+  {@const span = spanOf(se)}
   <div class="bx-fold bx-sec" class:open={it.open} data-testid="browse-series" data-n={r.rows.length}>
     <button
       class="bx-fold-btn"
@@ -727,7 +741,7 @@
       <span class="bx-fold-main">
         <span class="bx-fold-title" dir="auto">{runLabel(r)}</span>
         <span class="bx-fold-meta">
-          {tr(`${formatCount(r.rows.length, 'en')} recordings`, `${formatCount(r.rows.length, 'he')} הקלטות`)}{#if sp}{' · '}<bdi>{sp}</bdi>{/if}{#if secs}{' · '}{formatDuration(secs, ui.lang)}{/if}
+          {#if span.length}<bdi dir="auto">{span[0]}</bdi>{#if span[1]}{' – '}<bdi dir="auto">{span[1]}</bdi>{/if}{' · '}{/if}{tr(`${formatCount(r.rows.length, 'en')} recordings`, `${formatCount(r.rows.length, 'he')} הקלטות`)}{#if sp}{' · '}<bdi>{sp}</bdi>{/if}{#if secs}{' · '}{formatDuration(secs, ui.lang)}{/if}
         </span>
       </span>
     </button>

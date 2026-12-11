@@ -3,19 +3,14 @@
  * series by series, each series in its own order. Read from fields only (AGENTS.md: sites never
  * parse text):
  *
- * - Series are ranked by
- *   1. speaker (`Series.speaker_id`), the speaker with the most recordings first, none last;
- *   2. work (`Series.work`) in book order: the `Subject.ord` path from the root (rebbe → work);
- *   3. where the series starts: its first `section_scope` section in book order, a series not
- *      limited to sections (empty scope) first;
- *   4. `series_no` (the source's `Series #n`), unnumbered last;
- *   5. size (`Series.count`), largest first; then `id`.
- * - Inside a series, the series' own order: its position in `Series.r` (the data build's `order`
- *   rule: sections in book order, then `part_no`).
+ * - Series by `Series.series_ord`, the data's rank (unified `series/`, pipeline d1-9: speaker, work
+ *   and start section in book order, `series_no`, size; `../../../../unified/docs/series-order.md`).
+ *   Series without one (teacher folders; builds before d1-9) follow, by speaker, `series_no`, size.
+ * - Speakers in the order of their first ranked series; speakers with none after, most recordings first.
+ * - Inside a series, its own order: its position in `Series.r` (the data build's `order` rule:
+ *   sections in book order, then `part_no`).
  * - Rows in no series come after the series of their speaker, by their first section in book
  *   order, then `part_no` (`p`), then ordinal.
- *
- * Steps 1–5 rank series in this site; a committed series rank in the data would replace them.
  */
 import type { RecordingIndex, Series, Subject } from '@tlt/data/types';
 
@@ -43,43 +38,38 @@ export function seriesRank(index: RecordingIndex, series: readonly Series[], sub
     paths.set(i, p);
     return p;
   };
-  const bySid = new Map(subjects.map((s, i) => [s.sid, i]));
-  const sidPath = (sid: string | null | undefined): Path | null => {
-    const i = sid == null ? undefined : bySid.get(sid);
-    return i === undefined ? null : pathOf(i);
-  };
 
-  // 1. speakers by recordings in the index, most first
+  // Speakers: by their best `series_ord`, then by recordings in the index.
   const spCount = new Map<number, number>();
   for (let o = 0; o < n; o++) {
     const sp = index.sp[o];
     if (sp != null) spCount.set(sp, (spCount.get(sp) ?? 0) + 1);
   }
-  const spRank = new Map([...spCount].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([sp], i) => [sp, i]));
+  const spBest = new Map<number, number>();
+  for (const s of series)
+    if (s.speaker_id != null && s.series_ord != null) spBest.set(s.speaker_id, Math.min(spBest.get(s.speaker_id) ?? Infinity, s.series_ord));
+  const spRank = new Map(
+    [...spCount]
+      .sort((a, b) => (spBest.get(a[0]) ?? Infinity) - (spBest.get(b[0]) ?? Infinity) || b[1] - a[1] || a[0] - b[0])
+      .map(([sp], i) => [sp, i]),
+  );
   const spOf = (sp: number | null | undefined): number => (sp == null ? spRank.size : (spRank.get(sp) ?? spRank.size));
 
-  // 2–5. series
-  const keyed = series.map((s) => ({
-    s,
-    sp: spOf(s.speaker_id),
-    work: sidPath(s.work),
-    start: s.section_scope.length ? s.section_scope.map(sidPath).filter((p): p is Path => p !== null).sort(cmpPath)[0] ?? null : [],
-  }));
-  keyed.sort(
+  // Series: the data's rank, then (unranked) speaker, series_no, size, id.
+  const keyed = [...series].sort(
     (a, b) =>
-      a.sp - b.sp ||
-      cmpPath(a.work, b.work) ||
-      cmpPath(a.start, b.start) ||
-      (a.s.series_no ?? Infinity) - (b.s.series_no ?? Infinity) ||
-      b.s.count - a.s.count ||
-      (a.s.id < b.s.id ? -1 : a.s.id > b.s.id ? 1 : 0),
+      (a.series_ord ?? Infinity) - (b.series_ord ?? Infinity) ||
+      spOf(a.speaker_id) - spOf(b.speaker_id) ||
+      (a.series_no ?? Infinity) - (b.series_no ?? Infinity) ||
+      b.count - a.count ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );
 
   // Each row's place: [speaker, series rank, position in series] for rows in a series;
   // [speaker, after every series, …] for the rest, ordered below.
   const sRank = new Uint32Array(n).fill(0xffffffff);
   const pos = new Uint32Array(n);
-  keyed.forEach(({ s }, i) => s.r.forEach((o, j) => {
+  keyed.forEach((s, i) => s.r.forEach((o, j) => {
     if (o < n && sRank[o] === 0xffffffff) {
       sRank[o] = i;
       pos[o] = j;

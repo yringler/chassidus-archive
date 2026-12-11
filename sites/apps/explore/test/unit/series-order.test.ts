@@ -24,17 +24,18 @@ describe('seriesRank', () => {
     }
   });
 
-  it('puts numbered series of one speaker and work in series_no order', () => {
-    const groups = new Map<string, typeof series>();
-    for (const s of series) {
-      if (s.series_no == null || !s.r.length || s.section_scope.length) continue;
-      const k = `${s.speaker_id}|${s.work}`;
-      (groups.get(k) ?? groups.set(k, []).get(k)!).push(s);
-    }
-    for (const g of groups.values()) {
-      const sorted = [...g].sort((a, b) => rank[a.r[0]!]! - rank[b.r[0]!]!);
-      expect(sorted.map((s) => s.series_no)).toEqual(sorted.map((s) => s.series_no).sort((a, b) => a! - b!));
-    }
+  it('orders series by series_ord when the data has it', () => {
+    // The fixture predates series_ord (d1-9): give one speaker's series a rank, reversed.
+    const sp = series.find((s) => s.r.length && s.speaker_id != null)!.speaker_id;
+    const mine = series.filter((s) => s.speaker_id === sp && s.r.some((o) => o < index.n));
+    const ranked = series.map((s) => {
+      const i = mine.indexOf(s);
+      return i < 0 ? s : { ...s, series_ord: mine.length - i };
+    });
+    expect(mine.length).toBeGreaterThan(1);
+    const r = seriesRank(index, ranked, subjects);
+    const firsts = mine.map((s) => r[s.r.find((o) => o < index.n)!]!);
+    expect(firsts).toEqual([...firsts].sort((a, b) => b - a));
   });
 
   it('puts rows in no series after the series of their speaker', () => {
