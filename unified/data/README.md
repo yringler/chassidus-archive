@@ -105,7 +105,7 @@ One row per class (unit) of two or more recordings: 1,372 otzer classes (uid 1,0
 - `parts`: recordings in the class. Their order is the otzer parts list, or the HM category's `category_positions`, then `part_no`, then `rid`.
 
 ### series/ (key `ser_id`) and series_links/ (key `key`)
-`ser_id, src, speaker_id, work, section_scope, label, hm_category_id, otzer_shiur_ids_count, units, recordings, hours, lang, path, series_no, series_note, name, name_method`
+`ser_id, src, speaker_id, work, section_scope, label, hm_category_id, otzer_shiur_ids_count, units, recordings, hours, lang, path, series_no, series_note, name, name_method, start_section, end_section, sections_covered, span_recordings, span_method, series_ord, series_ord_method`
 
 HM series (434): a `Series #n` category, or a speaker-typed category with a work on its path and no numbered series below it. otzer series (194): classes grouped by (speaker, most specific work sid, `lang`).
 
@@ -116,6 +116,20 @@ HM series (434): a `Series #n` category, or a speaker-typed category with a work
 - `name`, `name_method`: the series' short display name, the one every site shows for it (search, filters, lists, page titles), and the rule that made it. No text is parsed: both rules join fields (`series.py` `series_name`, `otzer_series_name`).
   - `hm_path` (434): the series' own category title, after its parent category's title when the parent is not `structural`. An HM series category is a `Series #n` or a teacher's name, neither of which names the series alone: `ויאמר גו' מחר חדש - תשמ"ה / Series #2`, `ר' יואל כהן / Series # 12`, `Kuntres uMayon / Reb Leibel Altein`. **[V]** equal, on all 434, to the last two parts of `label` that sites used to take.
   - `otzer_work_lang` (194): the work's label (subjects `label_he`, else `label_en`) and the classes' `lang` in brackets, the two things the group is keyed on besides its speaker: `תניא (אידיש)`. It replaces the last two parts of the synthetic `label` (`לשון הקודש | 12 classes`), which did not name the series.
+- `start_section`, `end_section`, `sections_covered`, `span_recordings`, `span_method` (pipeline d1-9, `scripts/series_order.py`, [docs/series-order.md](../docs/series-order.md)) say where the series starts and ends in its `work`. `start_section` and `end_section` are the first and last section sids of its span in book order (the sites' `Subject.ord` order: front matter, then numbered sections ascending). `sections_covered` is the number of distinct sections in the span. The span is derived from fields, and no text is parsed.
+  - `members` (**[V]** 515): the sections of the work carried by the series' member recordings (`recordings.series_id`), keeping the most specific section per recording. `span_recordings` is the number of members that carry one.
+  - `scope` (**[V]** 23): no member carries a section of the work, so the span is the work's sections in `section_scope`. `span_recordings` is null.
+  - null (**[V]** 90): neither applies (series on a maamar, works without sections). All five columns are null.
+  - Reb Yoel Kahn's Series #4 on Likkutei Amarim (703): `sec:tanya/likkutei_amarim:9` to `…:16`, 6 sections, `members`.
+- `series_ord`, `series_ord_method` (pipeline d1-9): the series' rank among all 628, from 1. Method `speaker_work_span`. Series are sorted by:
+  1. speaker, most recordings in `recordings/` first, no speaker last;
+  2. `work` in book order, no work last;
+  3. `start_section` in book order, a series with no span first;
+  4. `series_no`, unnumbered last;
+  5. `recordings`, largest first;
+  6. `ser_id`.
+
+  The series of one speaker, and of one speaker and work, are contiguous. Sort by `series_ord` to list series in reading order. Teacher-archive folders are not unified series and have no rank ([docs/series-order.md](../docs/series-order.md)).
 
 `key, otzer_ser_id, hm_ser_id, files_matched, share, method, tier`
 

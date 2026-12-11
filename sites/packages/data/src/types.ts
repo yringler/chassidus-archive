@@ -786,6 +786,14 @@ export interface SeriesSegment {
  */
 export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder';
 
+/**
+ * How a series' span (`start_section`, `end_section`, `sections_covered`) was found (unified `span_method`):
+ * `members`: from the `section` of its member recordings (those whose series is this one), keeping
+ * only sections of the series' work and, per recording, the most specific; `scope`: no member carries a
+ * section of the work, so the sections on the HM category path (`section_scope`).
+ */
+export type SeriesSpanMethod = 'members' | 'scope';
+
 export interface Series {
   id: SeriesId;
   kind: 'series' | 'teacher_folder';
@@ -824,6 +832,33 @@ export interface Series {
   name?: string | null;
   /** How `name` was made (`SeriesNameMethod`). Added in pipeline d1-6; absent in older builds and the fixture. */
   name_method?: SeriesNameMethod | null;
+  /**
+   * Where the series starts and ends in its work: the first and last section sid of its span in book
+   * order (the order of `Subject.ord`: front matter such as הקדמה before chapter 1, then numbered sections
+   * ascending), and how many distinct sections the span holds (unified `start_section`, `end_section`,
+   * `sections_covered`). A series on Likkutei Amarim chapters 9–16: `sec:tanya/likkutei_amarim:9`,
+   * `sec:tanya/likkutei_amarim:16`, 6. null when no member and no `section_scope` names a section of
+   * its work (a series on a maamar, a work without sections) and for teacher folders.
+   * Added in pipeline d1-9; absent in older builds and the fixture.
+   */
+  start_section?: Sid | null;
+  end_section?: Sid | null;
+  sections_covered?: number | null;
+  /** `members` spans: the member recordings that carry a section of the work (of `count`); null otherwise. Added in pipeline d1-9; absent in older builds and the fixture. */
+  span_recordings?: number | null;
+  /** How the span was found (`SeriesSpanMethod`); null with no span. Added in pipeline d1-9; absent in older builds and the fixture. */
+  span_method?: SeriesSpanMethod | null;
+  /**
+   * The series' rank among all HM and otzer series, 1 first (unified `series_ord`): by speaker (most
+   * recordings in unified `recordings/` first, no speaker last), then `work` in book order, then
+   * `start_section` in book order (no span first), then `series_no` (unnumbered last), then size
+   * (largest first), then id. Sort by it to list series in reading order; the series of one speaker
+   * (and of one speaker and work) are contiguous. null for teacher folders, which the unified build
+   * does not read. Added in pipeline d1-9; absent in older builds and the fixture.
+   */
+  series_ord?: number | null;
+  /** The rule `series_ord` follows: `speaker_work_span`; null for teacher folders. Added in pipeline d1-9; absent in older builds and the fixture. */
+  series_ord_method?: 'speaker_work_span' | null;
   hm_category_id: number | null;
   /** Classes in the series (unified `units`); null for teacher folders. */
   units: number | null;

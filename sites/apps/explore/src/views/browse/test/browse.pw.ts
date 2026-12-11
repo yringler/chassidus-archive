@@ -604,6 +604,30 @@ test('grouped: outline entries are links that open exactly their rows', async ({
   await close();
 });
 
+test('series order: a heading per series, a series over 3 rows collapsed until opened', async ({ browser }) => {
+  const { page, close } = await open(browser, DESKTOP, '/browse?sp=8&work=tanya/likkutei_amarim');
+  expect(await page.inputValue('[data-testid=browse-sort]')).toBe('series');
+  const secs = page.getByTestId('browse-series');
+  await expect(secs.first()).toBeVisible();
+  const ns = (await secs.evaluateAll((es) => es.map((e) => Number(e.getAttribute('data-n'))))) as number[];
+  expect(ns.length).toBeGreaterThan(1);
+  expect(Math.min(...ns)).toBeGreaterThan(3);
+  // Collapsed, the list is short; one series opened adds its rows (parts of a class stay folded).
+  const rows = page.getByTestId('browse-rows');
+  const before = await rows.evaluate((e) => e.getBoundingClientRect().height);
+  const sec = secs.nth(1);
+  await sec.locator('.bx-fold-btn').click();
+  await expect(sec.locator('.bx-fold-btn')).toHaveAttribute('aria-expanded', 'true');
+  const after = await rows.evaluate((e) => e.getBoundingClientRect().height);
+  expect(after).toBeGreaterThan(before);
+  expect(after - before).toBeLessThanOrEqual(ns[1]! * 60);
+  // "Only this" opens exactly that series.
+  await sec.locator('.bx-sec-only').click();
+  await expect(page).toHaveURL(/[?&]se=\d+/);
+  await expect(page.getByTestId('browse-total')).toHaveAttribute('data-total', String(ns[1]));
+  await close();
+});
+
 test('grouped by series: the outline is by speaker and fits about two screens', async ({ browser }) => {
   const { page, close } = await open(browser, DESKTOP, '/browse?group=series');
   await expect(page.locator('.bx-spk').first()).toBeVisible();

@@ -49,7 +49,7 @@ export function readExtras(q: URLSearchParams): { copy: boolean; years: [number,
 
 const NUM: Partial<Record<FacetGroup, true>> = { sp: true, dur: true, pl: true };
 const PLAIN: readonly FacetGroup[] = ['sp', 'src', 'se', 'dur', 'pl'];
-const SORTS: readonly Sort[] = ['relevance', 'ordinal', 'title', 'duration', 'part'];
+const SORTS: readonly Sort[] = ['relevance', 'series', 'title', 'duration'];
 
 /** Subject lookups the encoding needs (`data.subjects`). */
 export interface SubjectLookup {

@@ -12,6 +12,8 @@ export interface EngineState {
   titles: string[];
   /** Ordinals sorted by title (collator order). */
   order: Uint32Array;
+  /** Each ordinal's place in Series order (`series-order.ts`). */
+  rank: Uint32Array;
 }
 
 export function runQuery(s: EngineState, q: Query, all: true): Uint32Array;
@@ -33,20 +35,14 @@ export function runQuery(s: EngineState, q: Query, all = false): QueryResult | U
   const rows = select(fx, filter, base);
   if (all) return Uint32Array.from(rows.toArray());
 
-  const sort = q.sort ?? (ranked ? 'relevance' : 'ordinal');
+  const sort = q.sort ?? (ranked ? 'relevance' : 'series');
   let list: number[];
   if (sort === 'relevance' && ranked) list = ranked.filter((o) => rows.has(o));
   else if (sort === 'title') list = Array.from(s.order).filter((o) => rows.has(o));
   else {
     list = rows.toArray();
     if (sort === 'duration') list.sort((a, b) => (index.d[a] ?? 0) - (index.d[b] ?? 0) || a - b);
-    else if (sort === 'part')
-      list.sort(
-        (a, b) =>
-          String(index.se[a] ?? '￿').localeCompare(String(index.se[b] ?? '￿')) ||
-          (index.p[a] ?? Infinity) - (index.p[b] ?? Infinity) ||
-          a - b,
-      );
+    else list.sort((a, b) => s.rank[a]! - s.rank[b]!);
   }
   if (q.desc) list.reverse();
   const offset = q.offset ?? 0;

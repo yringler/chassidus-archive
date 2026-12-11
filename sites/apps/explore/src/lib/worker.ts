@@ -13,9 +13,10 @@ import {
   type DataClient,
   type EntitySearch,
 } from '@tlt/data-client';
-import type { Facet, Subject } from '@tlt/data/types';
+import type { Facet, Series, Subject } from '@tlt/data/types';
 import type { Query, QueryResult, Request, Response } from './engine-protocol';
 import { runQuery, type EngineState } from './query';
+import { seriesRank } from './series-order';
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -26,13 +27,13 @@ let ents: Promise<EntitySearch> | null = null;
 function init(base: string): Promise<unknown> {
   client ??= openData({ base });
   const c = client;
-  state ??= Promise.all([c.index(), c.json<Subject[]>('subjects.json')]).then(([index, subjects]) => {
+  state ??= Promise.all([c.index(), c.json<Subject[]>('subjects.json'), c.json<Series[]>('series.json')]).then(([index, subjects, series]) => {
     const facetOf: Facet[] = subjects.map((s) => s.facet);
     const fx = buildFacets(index, facetOf);
     const titles = prepareTitles(index);
     const coll = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
     const order = Uint32Array.from({ length: index.n }, (_, i) => i).sort((a, b) => coll.compare(index.t[a]!, index.t[b]!) || a - b);
-    return { index, fx, titles, order };
+    return { index, fx, titles, order, rank: seriesRank(index, series, subjects) };
   });
   state.catch(() => (state = null));
   return state.then((s) => ({ n: s.index.n }));
