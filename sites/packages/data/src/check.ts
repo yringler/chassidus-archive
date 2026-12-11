@@ -105,7 +105,8 @@ export const RecordingDetailC = obj({
     drive_modified: nul(str), drive_modified_at: nul(str), duplicate_of: nul(str),
   }, ['drive_modified', 'drive_modified_at', 'duplicate_of'])),
   transcript: bool,
-});
+  hemshech: obj({ hemshech: str, maamar: nul(str), method: lit('opening', 'opening_other_year', 'piece', 'hm_category', 'title', 'none') }),
+}, ['hemshech']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 
@@ -127,8 +128,8 @@ export const SeriesC = obj({
   lang: nul(lang), segments: nul(arr(obj({ id: int, label: str, seg: nul(str) }))), series_no: nul(int), series_note: nul(str),
   teacher: nul(obj({
     collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
-    missing_parts: arr(int),
-  })),
+    missing_parts: arr(int), course: obj({ path: str, name: str }),
+  }, ['course'])),
 }, ['order', 'lang', 'segments', 'series_no', 'series_note']);
 
 export const PieceC = obj(
@@ -145,6 +146,11 @@ export const UnitC = obj({
   uid: int, src: lit('hm', 'otzer'), title: str, speaker_id: nul(int), r: arr(int), hours: num, pdf: nul(str), courtesy: nul(str),
   courtesy_url: nul(str), match: nul(int), path: str, title_method: lit('source', 'parts_prefix', 'part1_marker'),
 }, ['title_method']);
+
+export const HemshechC = obj({
+  key: str, work: str, name: bilingual, years: bilingual,
+  maamarim: arr(obj({ key: str, he: str, en: str, year: nul(int), when: nul(bilingual), basis: nul(str), uncertain: nul(str) })),
+});
 
 export const HmCategoryC = obj({ id: int, title: str, parent: nul(int), lang: nul(lit('en', 'yi')), series_id: nul(int) });
 export const OtzerTermC = obj({ id: int, title: str, parent: nul(int), taxonomy: lit('oz_litwork', 'oz_topic', 'oz_presenter', 'oz_lang') });

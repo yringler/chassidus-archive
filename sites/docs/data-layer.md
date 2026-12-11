@@ -100,6 +100,18 @@ No site code (browser or page build) derives structure from a title, a label or 
 
 `label` and `label_parts` stay, for display only.
 
+### Hemshech maamarim (pipeline d1-6)
+
+The hemshechim mini-site used to place each recording on a maamar itself, by matching titles, HM category titles and piece sids against patterns in its own `data/order.json`, and to group gurari's folders into courses by the first three parts of the folder path. Both are now in the committed data and carried through:
+
+| Field | Was parsed from | Where it comes from now |
+|---|---|---|
+| `RecordingDetail.hemshech` (`{ hemshech, maamar, method }`, rows of a hemshech's work only) | the title's opening words (class number, `המשך תרס"ו`, `ד"ה` stripped), the HM category leaf titles and the title, against the site's regexes | unified `hemshech_maamarim/` (the `recordings` stage, rule `../../unified/scripts/hemshech.py`) and, for gurari files, `../../gurari/data/hemshech_maamarim.json` (same rule, imported). `method` is `opening`, `opening_other_year`, `piece`, `hm_category`, `title` or `none` ([../../unified/data/README.md](../../unified/data/README.md), `hemshech_maamarim/`) |
+| `hemshechim.json` (`Hemshech[]`) | the site's `data/order.json` | the hand-made list, moved to `../../unified/data/vocab/hemshechim.json`; the data layer writes it without its matching patterns |
+| `TeacherFolder.course` (`{ path, name }`, gurari hemshech folders only) | `label_parts.slice(0, 3)` and its last part | `../../gurari/data/hemshech_maamarim.json` `folders`: the folder's ancestor at depth 3 in `folders.csv` |
+
+**[V]** Unified: Samach-Vav 995 `opening`, 6 `opening_other_year`, 35 `piece`, 41 `title`; Ayin-Beis 410 `opening`, 21 `opening_other_year`. gurari: 44 `opening`, 30 `title`, 9 `piece`, 1 `none`. All 1,344 rows the mini-site shows sit on the same maamar, in the same order and the same 24 courses as before. The site also dropped its title-number tiebreak (`titleNum`, a number at the start or end of the title, after `part_no`): it decided no pair of rows in either hemshech or in likkutei-torah, so removing it changed no page. A course's own label is now the folder's `course.name`, or the series' `lang` (and `series_no`), instead of `label_parts[1]` / the last label part (R' Shlomo Kaplan's English series read "Reb Shlomo Kaplan Reb Shlomo Kaplan"; it now reads "Reb Shlomo Kaplan English").
+
 <a id="class-titles"></a>
 ### Class titles (pipeline d1-5)
 

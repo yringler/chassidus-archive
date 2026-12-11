@@ -30,7 +30,7 @@ function typeOf(path: string): string {
     [DATA_FILES.speakers]: 'Speaker[]', [DATA_FILES.subjects]: 'Subject[]', [DATA_FILES.series]: 'Series[]',
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
-    [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts',
+    [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
   };
   const t = fixed[path];
   if (t) return t;

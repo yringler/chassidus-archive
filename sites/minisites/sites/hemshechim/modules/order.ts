@@ -1,31 +1,21 @@
 /**
- * hemshechim: the hand-made maamar order (data/order.json, draft for owner review) and what
- * the site's modules derive from it: which maamar each recording belongs to, and the
- * teachers' courses (a series, a gurari folder group, or a teacher's HM classes that have no
- * series). Not a route module; the site's modules import it.
+ * hemshechim: the maamar order of each hemshech (`hemshechim.json` in the data, hand-made in
+ * `unified/data/vocab/hemshechim.json`, draft for owner review) and what the site's modules build
+ * from it: the recordings of each maamar and the teachers' courses (a series, a gurari course folder,
+ * or a teacher's HM classes that have no series). Not a route module; the site's modules import it.
+ *
+ * Fields read (pipeline d1-6; nothing here reads a title or a label): `RecordingDetail.hemshech`
+ * (which maamar a row is on, placed by the data pipeline), the teacher folder's `teacher.course`
+ * (the course a gurari folder belongs to), `Series.lang` and `series_no`.
  */
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import type { Bilingual, RecordingDetail } from '@tlt/data/types';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATA_FILES, type Hemshech, type HemshechMaamar, type RecordingDetail } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import { orderIn } from '../../../build/derive';
 
-export interface Maamar {
-  key: string;
-  he: string;
-  en: string;
-  year?: number;
-  when?: Bilingual;
-  pieces?: string[];
-  hm?: string[];
-  titles?: string[];
-  /** Patterns on the opening words of the title (see openingOf); tried before pieces. */
-  starts?: string[];
-  basis?: string;
-  uncertain?: string;
-}
-export interface Hemshech { key: string; work: string; name: Bilingual; years: Bilingual; maamarim: Maamar[] }
-interface OrderFile { hemshechim: Hemshech[] }
+export type Maamar = HemshechMaamar;
+export type { Hemshech };
 
 /** A course: one teacher's run through one hemshech. */
 export interface Course {
@@ -58,105 +48,56 @@ export function hasPage(c: { rows: unknown[] }): boolean {
   return c.rows.length >= MIN_COURSE;
 }
 
-function loadOrder(ctx: SiteCtx): OrderFile {
-  return ctx.cache('hm:order', () => JSON.parse(readFileSync(join(dirname(ctx.contentDir), 'data', 'order.json'), 'utf8')) as OrderFile);
+/** The data's hemshech list; empty in a build without it (older builds, the fixture). */
+function loadOrder(ctx: SiteCtx): Hemshech[] {
+  return ctx.cache('hm:order', () => {
+    const p = join(ctx.model.dir, DATA_FILES.hemshechim);
+    return existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as Hemshech[]) : [];
+  });
 }
 
 export function hemshech(ctx: SiteCtx, key: string): Hemshech {
-  const h = loadOrder(ctx).hemshechim.find((x) => x.key === key);
-  if (!h) throw new Error(`hemshechim: no hemshech "${key}" in data/order.json`);
-  return h;
+  const h = loadOrder(ctx).find((x) => x.key === key);
+  if (h) return h;
+  // A build without hemshechim.json: the hemshech with no maamarim (every row under "other").
+  const work = key === 'ayin-beis' ? 'work:hemshech_ayin_beis' : 'work:hemshech_samach_vav';
+  return { key, work, name: { he: key, en: key }, years: { he: '', en: '' }, maamarim: [] };
 }
 
 export function allHemshechim(ctx: SiteCtx): Hemshech[] {
-  return loadOrder(ctx).hemshechim;
+  return loadOrder(ctx);
 }
 
-/** The last (deepest) HM category title of each of the row's paths. */
-function hmLeaves(ctx: SiteCtx, r: RecordingDetail): string[] {
-  return r.hm_paths.map((p) => ctx.model.hmCats.get(p[p.length - 1] as number)?.title.trim() ?? '').filter(Boolean);
-}
-
-/** Leading number in a title ("3-HaChodesh", "שיעור 7"), for order inside a maamar. */
-function titleNum(t: string): number {
-  const m = /^(\d+)\s*[-.]/.exec(t) ?? /שיעור\s+(\d+)/.exec(t) ?? /\b(\d+)\s*$/.exec(t);
-  return m ? Number(m[1]) : 1e6;
-}
-
-/** Course id of a row: its series, a gurari folder group, or `hm-<speaker>` for loose rows. */
-function courseId(ctx: SiteCtx, r: RecordingDetail, gurariGroups: Map<string, string>): string {
+/** Course id of a row: its series, a gurari course folder, or `hm-<speaker>` for loose rows. */
+function courseId(ctx: SiteCtx, r: RecordingDetail): string {
   if (r.series_id) {
     const s = ctx.model.series.get(r.series_id);
-    if (s?.teacher) return gurariGroups.get(r.series_id) ?? r.series_id;
-    return r.series_id;
+    const c = s?.teacher?.course;
+    return c ? `${s.src}:${c.path}` : r.series_id;
   }
   return `${r.src === 'otzer' ? 'oz' : 'hm'}-${r.speaker_id ?? 'x'}`;
-}
-
-/** gurari folders: group by the first three levels of the folder path (one run of classes). */
-/** A title's opening words: no class number, no 'המשך תרס"ו/תער"ב', no 'ד"ה'. */
-export function openingOf(title: string): string {
-  return title
-    .replace(/^\s*\d+\s*[-.]\s*/, '')
-    .replace(/^המשך\s+(תרס"ו|תער"ב)\s*/, '')
-    .replace(/^ד"ה\s*/, '')
-    .trim();
-}
-
-function gurariGroupOf(parts: string[]): string {
-  return parts.slice(0, Math.min(3, parts.length)).join('/');
 }
 
 export function placed(ctx: SiteCtx, key: string): Placed {
   return ctx.cache(`hm:placed:${key}`, () => {
     const h = hemshech(ctx, key);
     const rows = ctx.rows.filter((r) => r.work.includes(h.work));
-    const byPiece = new Map<string, number>();
-    const byHm = new Map<string, number>();
-    const pats: [RegExp, number][] = [];
-    const starts: [RegExp, number][] = [];
-    h.maamarim.forEach((m, i) => {
-      for (const t of m.starts ?? []) starts.push([new RegExp(t), i]);
-      for (const p of m.pieces ?? []) byPiece.set(p, i);
-      for (const c of m.hm ?? []) byHm.set(c, i);
-      for (const t of m.titles ?? []) pats.push([new RegExp(t, 'i'), i]);
-    });
+    const at = new Map(h.maamarim.map((m, i) => [m.key, i]));
     const idx = new Map<string, number>();
     for (const r of rows) {
-      // Opening words first (HM often files a whole course under its first maamar); an entry
-      // whose year the recording contradicts loses to a later one that fits.
-      const open = openingOf(r.title);
-      let i: number | undefined;
-      let loose: number | undefined;
-      for (const [re, j] of starts) {
-        if (!re.test(open)) continue;
-        const y = h.maamarim[j]?.year;
-        if (y === undefined || r.year.length === 0 || r.year.includes(`year:${y}`)) { i = j; break; }
-        loose ??= j;
-      }
-      i ??= loose;
-      if (i === undefined && r.piece_sid !== null) i = byPiece.get(r.piece_sid);
-      if (i === undefined) for (const c of hmLeaves(ctx, r)) if ((i = byHm.get(c)) !== undefined) break;
-      if (i === undefined) for (const [re, j] of pats) if (re.test(r.title)) { i = j; break; }
-      idx.set(r.id, i ?? -1);
+      const m = r.hemshech?.hemshech === h.key ? r.hemshech.maamar : null;
+      idx.set(r.id, m === null ? -1 : (at.get(m) ?? -1));
     }
-    // gurari folder groups → the smallest series id in the group names the course.
-    const groups = new Map<string, string[]>();
+    // A gurari course is named by the smallest series id among its folders.
+    const courseName = new Map<string, string>();
     for (const r of rows) {
-      const s = r.series_id ? ctx.model.series.get(r.series_id) : undefined;
-      if (!s?.teacher) continue;
-      const g = gurariGroupOf(s.label_parts);
-      const l = groups.get(g) ?? [];
-      if (!l.includes(s.id)) l.push(s.id);
-      groups.set(g, l);
+      if (!r.series_id) continue;
+      const c = courseId(ctx, r);
+      if (c === r.series_id) continue;
+      const n = courseName.get(c);
+      if (n === undefined || r.series_id < n) courseName.set(c, r.series_id);
     }
-    const gurariGroups = new Map<string, string>();
-    for (const ids of groups.values()) {
-      const name = [...ids].sort()[0] as string;
-      for (const id of ids) gurariGroups.set(id, name);
-    }
-    // Course order: maamar, then the class (unit) as it comes, its order, part number,
-    // a number in the title, ordinal.
+    // Course order: maamar, then the class (unit) as it comes, its order, part number, ordinal.
     const sortRows = (a: RecordingDetail, b: RecordingDetail) => {
       const ia = idx.get(a.id) ?? -1;
       const ib = idx.get(b.id) ?? -1;
@@ -164,7 +105,7 @@ export function placed(ctx: SiteCtx, key: string): Placed {
       const ua = a.units[0]?.uid ?? null;
       const ub = b.units[0]?.uid ?? null;
       if (ua !== null && ua === ub) return orderIn(a, ua) - orderIn(b, ub);
-      return (a.series_id ?? '').localeCompare(b.series_id ?? '') || (ua ?? 0) - (ub ?? 0) || (a.part_no ?? 1e6) - (b.part_no ?? 1e6) || titleNum(a.title) - titleNum(b.title) || a.o - b.o;
+      return (a.series_id ?? '').localeCompare(b.series_id ?? '') || (ua ?? 0) - (ub ?? 0) || (a.part_no ?? 1e6) - (b.part_no ?? 1e6) || a.o - b.o;
     };
     const byMaamar: RecordingDetail[][] = h.maamarim.map(() => []);
     const other: RecordingDetail[] = [];
@@ -175,7 +116,8 @@ export function placed(ctx: SiteCtx, key: string): Placed {
     }
     const cm = new Map<string, Course>();
     for (const r of [...rows].sort(sortRows)) {
-      const id = courseId(ctx, r, gurariGroups);
+      const c0 = courseId(ctx, r);
+      const id = courseName.get(c0) ?? c0;
       let c = cm.get(id);
       if (!c) {
         c = { id, speaker: r.speaker_id, label: courseLabel(ctx, id, r), rows: [], seconds: 0, reach: new Set() };
@@ -192,22 +134,24 @@ export function placed(ctx: SiteCtx, key: string): Placed {
   });
 }
 
-const SRC_LABEL: Record<string, Bilingual> = {
+const SRC_LABEL: Record<string, { en: string; he: string }> = {
   hm: { en: 'Heichal Menachem classes', he: 'שיעורים מהיכל מנחם' },
   oz: { en: 'Otzer HaChassidus classes', he: 'שיעורים מאוצר החסידות' },
 };
 
+/**
+ * A course's own label: a teacher course folder's name; a series' language (`Series.lang`), with
+ * its number (`series_no`) when it has one; the plain series label when it has neither.
+ */
 function courseLabel(ctx: SiteCtx, id: string, r: RecordingDetail): string {
   const s = r.series_id ? ctx.model.series.get(r.series_id) : undefined;
-  if (s?.teacher) {
-    const g = gurariGroupOf(s.label_parts).split('/');
-    return `<span dir="auto">${esc(g[g.length - 1] ?? s.label)}</span>`;
+  if (s?.teacher) return `<span dir="auto">${esc(s.teacher.course?.name ?? s.label)}</span>`;
+  if (s) {
+    const parts = [s.lang ? ctx.t(s.lang) : '', s.series_no !== null && s.series_no !== undefined ? `#${s.series_no}` : ''].filter(Boolean);
+    return parts.length ? parts.join(' ') : `<span dir="auto">${esc(s.label)}</span>`;
   }
-  // otzer's series label: language only (its class count is the series', not this site's).
-  if (s?.src === 'otzer') return `<span dir="auto">${esc(s.label_parts[1] ?? s.label)}</span>`;
-  if (s) return `<span dir="auto">${esc(s.label_parts[s.label_parts.length - 1] ?? s.label)}</span>`;
   const k = id.slice(0, 2);
-  return ctx.b(SRC_LABEL[k] ?? SRC_LABEL['hm']);
+  return ctx.b(SRC_LABEL[k] ?? (SRC_LABEL['hm'] as { en: string; he: string }));
 }
 
 /** Course title: the teacher, then the course label. */
@@ -225,7 +169,7 @@ export function hoursHtml(seconds: number): string {
   return `<span class="hm-hours"><b>${h}</b> <span class="ui-en">h</span><span class="ui-he" lang="he" dir="rtl">שעות</span></span>`;
 }
 
-export function hebYearOf(y: number | undefined): string {
+export function hebYearOf(y: number | null | undefined): string {
   if (!y) return '';
   const ones = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
   const tens = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];

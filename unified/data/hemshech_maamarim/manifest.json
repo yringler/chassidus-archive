@@ -1,0 +1,21 @@
+{
+ "dataset":"hemshech_maamarim",
+ "key":"rid",
+ "format":"jsonl",
+ "sorted_by":"rid",
+ "shard_rows":200,
+ "rows":1508,
+ "bytes":223041,
+ "fields":["rid","hemshech","work","maamar","method","matched"],
+ "built_by":"scripts/recordings.py via scripts/build.py",
+ "shards":[
+  {"file":"ids-000540-001188.jsonl","rows":200,"key_min":540,"key_max":1188,"bytes":29406,"sha256":"925696ecf74a2bcad0e2cdeae81a867f1136e0b9eb60a078654e3a1478dd65a7"},
+  {"file":"ids-001260-004710.jsonl","rows":200,"key_min":1260,"key_max":4710,"bytes":28625,"sha256":"da2b7abc414830bf69fbe1a351b3fb9cd7dfa71835eeb85cff2ac7d4799adc94"},
+  {"file":"ids-004711-005379.jsonl","rows":200,"key_min":4711,"key_max":5379,"bytes":28757,"sha256":"a4765374257e2cfd5485917c7b4d23198cf8f6199d9abe27e7c7b20a7c628e6a"},
+  {"file":"ids-005380-047492.jsonl","rows":200,"key_min":5380,"key_max":47492,"bytes":29433,"sha256":"5b542c00f0cf93cd6aebcb6bd9f1d04a790f7610f285a27c0db7bb852d7cd4a2"},
+  {"file":"ids-047493-1005811.jsonl","rows":200,"key_min":47493,"key_max":1005811,"bytes":30344,"sha256":"78c54ec2c5ca99d61cafa7ad2cfc0cf413ce0e567e40fe770ceac32a74443d08"},
+  {"file":"ids-1005812-1006215.jsonl","rows":200,"key_min":1005812,"key_max":1006215,"bytes":30019,"sha256":"e06dc5acb6a3f0d79fe104ee3744351a461bfb60dd6b8249a5dd6322b4f1379f"},
+  {"file":"ids-1006216-1010825.jsonl","rows":200,"key_min":1006216,"key_max":1010825,"bytes":30557,"sha256":"62e0c1798e6ebddad467c2fc72aec9083ca98cd91bc0c91bb8e35d53e7f359fe"},
+  {"file":"ids-1010827-1038698.jsonl","rows":108,"key_min":1010827,"key_max":1038698,"bytes":15900,"sha256":"af6803c5f13bfec00b930ba40702548c30d790f7de8e9fc57f75e25a6b3d44fa"}
+ ]
+}
