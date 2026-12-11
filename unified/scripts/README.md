@@ -8,6 +8,7 @@ Python 3 standard library only. Run every script with `python3 -I` (isolated mod
 | `inputs.py` | Lazy, cached loaders for every input (`Inputs().hm_items` etc.), with each shard checked against its manifest's sha256; `fingerprint()` for `SHA256SUMS`. Run alone, prints row counts and the fingerprint | `../otzer/data`, `../chassidus/data` |
 | `ids.py` | The SPEC §2 id rules (`rid_otzer`, `uid_hm`, `speaker_id`, `ser_id_otzer`, `cluster_id`, `src_key_hm_topic`, `hash_key`, `canon`, `HashKeys`), every range asserted. Run alone: self-tests | — |
 | `norm.py` | Shared Hebrew normalization: niqqud, geresh/gershayim variants, label key `norm`, title words and Jaccard, speaker-name titles/tokens/consonant skeleton/first-name variants, gematria, years. Run alone: self-tests | — |
+| `text_fields.py` | The parses of titles and labels behind the `*_method` columns, in one place (`data/README.md` documents each): `title_part`, `mitzvos`, `is_talk` (recordings), `label_script`, `label_no` (subject_sources), `strip_work` (subjects short labels). Tests: `python3 -I scripts/test_text_fields.py` | — |
 | `shards.py` | Byte copy of `../otzer/scripts/shards.py`: `write_shards`, `read_shards`, `write_small_json`, `python3 -I scripts/shards.py verify <dir>…` | — |
 | `speakers.py` … `summary.py` | The stages, one module each (below) | via `ctx` |
 | `label_queue.py` | *(Subjects agent)* `export` writes `work/labels/batch-NNN.json`; `import` validates the answers and writes `data/mappings/label_map/`. Not a build stage | `work/labels/` → `data/mappings/label_map/` |
