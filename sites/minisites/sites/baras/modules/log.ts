@@ -4,15 +4,16 @@
  * the audio sync's warnings as a short "recorded on a dictaphone" note; a link to the same chapter
  * in the `tanya` collection; download and a podcast feed (`<page>/feed.xml`).
  * params:
- *   book: "לקוטי אמרים"        catalog `book` of the rows
- *   with `:n` in the path      one page per numeric `perek` of that book (else one page for the book)
+ *   work: "work:tanya/likkutei_amarim"   the rows' `work` sid (the page's name is the work's label)
+ *   with `:n` in the path      one page per chapter of that work: rows on exactly one of its sections
+ *                              (lib.chaptersIn, `Subject.n`); else one page for the work
  *   tanya?: "/tanya/likkutei-amarim/"   the sibling site's page (`<n>/` is appended with :n)
  *   title?: {he,en}            heading of a page without :n
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
-import { bil, feedLine, fmtDate, natCmp, numberedList, oneTeacher, params, partX, recDate, SEP, warningNotes, writeFeed, withoutCopies } from '../../gurari/modules/lib';
+import { bil, chaptersIn, feedLine, fmtDate, natCmp, numberedList, oneTeacher, params, partX, recDate, SEP, warningNotes, writeFeed, withoutCopies } from '../../gurari/modules/lib';
 
 interface LogPage { n: number | null; rows: RecordingDetail[]; title: string; plain: Bilingual }
 
@@ -31,16 +32,18 @@ export function logOrder(rows: RecordingDetail[]): RecordingDetail[] {
   });
 }
 
-export function perekOf(r: RecordingDetail): number | null {
-  const p = r.teacher?.perek;
-  return p && /^\d+$/.test(p) ? Number(p) : null;
+/** The row's chapter of `work` when it is on exactly one (a class on a range of chapters has none). */
+export function chapterOf(ctx: SiteCtx, r: RecordingDetail, work: string): number | null {
+  if (!r.work.includes(work)) return null;
+  const ns = chaptersIn(ctx, r, work);
+  return ns.length === 1 ? (ns[0] as number) : null;
 }
 
-export function chapters(ctx: SiteCtx, book: string): Map<number, RecordingDetail[]> {
-  return ctx.cache(`b:chapters:${book}`, () => {
+export function chapters(ctx: SiteCtx, work: string): Map<number, RecordingDetail[]> {
+  return ctx.cache(`b:chapters:${work}`, () => {
     const m = new Map<number, RecordingDetail[]>();
     for (const r of ctx.rows) {
-      const n = r.teacher?.book === book ? perekOf(r) : null;
+      const n = chapterOf(ctx, r, work);
       if (n !== null) m.set(n, [...(m.get(n) ?? []), r]);
     }
     return new Map([...m.entries()].sort((a, b) => a[0] - b[0]).map(([n, rs]) => [n, logOrder(rs)]));
@@ -61,28 +64,30 @@ const log: ModuleDef = {
   pages(route, ctx0) {
     const ctx = withoutCopies(ctx0);
     const p = params(route);
-    const book = String(p['book'] ?? '');
+    const work = String(p['work'] ?? '');
     if (route.path.includes(':n')) {
-      return [...chapters(ctx, book).entries()].map(([n, rows]): PageSpec => ({
+      return [...chapters(ctx, work).entries()].map(([n, rows]): PageSpec => ({
         path: route.path.replace(':n', String(n)), vars: { n: String(n) },
         title: { en: `Chapter ${n}`, he: `פרק ${hebNum(n)}` },
         data: { n, rows, title: `<span class="b-bign" aria-hidden="true">${n}</span> ${bi(`Chapter ${n}`, `פרק ${hebNum(n)}`)}`, plain: { en: `Chapter ${n}`, he: `פרק ${hebNum(n)}` } } satisfies LogPage,
       }));
     }
-    const rows = logOrder(ctx.rows.filter((r) => r.teacher?.book === book));
-    const t = bil(route.title) ?? { he: book, en: book };
+    const rows = logOrder(ctx.rows.filter((r) => r.work.includes(work)));
+    const w = ctx.subject(work);
+    const t = bil(route.title) ?? { he: w?.label_he ?? work, en: w?.label_en ?? w?.label_he ?? work };
     return rows.length ? [{ path: route.path, vars: {}, title: t, data: { n: null, rows, title: ctx.b(t), plain: t } satisfies LogPage }] : [];
   },
   render(page, route, ctx0) {
     const ctx = withoutCopies(ctx0);
     const p = params(route);
     const d = page.data as LogPage;
-    const book = String(p['book'] ?? '');
+    const work = String(p['work'] ?? '');
+    const w = ctx.subject(work);
     const dated = d.rows.map(recDate).filter((y): y is NonNullable<typeof y> => y !== null).sort((a, b) => a.iso.localeCompare(b.iso));
     const span = dated.length
       ? `${SEP}<span class="rec-date">${bi(`${fmtDate(dated[0]!, 'short')[0]} – ${fmtDate(dated[dated.length - 1]!, 'short')[0]}`, `${fmtDate(dated[0]!, 'short')[1]} – ${fmtDate(dated[dated.length - 1]!, 'short')[1]}`)}</span>`
       : '';
-    const sub = `<span dir="auto">${esc(book)}</span>${SEP}${oneTeacher(ctx, ctx.statsHtml(d.rows))}${span}`;
+    const sub = `<span dir="auto">${esc(w?.label_he ?? work)}</span>${SEP}${oneTeacher(ctx, ctx.statsHtml(d.rows))}${span}`;
     const notes = warningNotes(d.rows);
     const dict = dated.length
       ? `<p class="b-dict"><span class="b-rec" aria-hidden="true"></span> ${bi(`Live classes, recorded on a pocket dictaphone${notes.length ? `: ${notes.map((n) => n[0]).join('; ')}` : ''}.`, `שיעורים חיים, שהוקלטו ברשמקול כיס${notes.length ? `: ${notes.map((n) => n[1]).join('; ')}` : ''}.`)}</p>`
@@ -92,14 +97,14 @@ const log: ModuleDef = {
     const feedPath = `${page.path}feed.xml`;
     const feed = ctx.cache(`b:feed:${page.path}`, () => writeFeed(ctx, {
       path: feedPath, page: page.path,
-      title: `${ctx.site.name.en}: Tanya, ${book === 'לקוטי אמרים' ? 'Likkutei Amarim' : d.plain.en}${d.n !== null ? `, chapter ${d.n}` : ''}`,
-      description: `${ctx.site.name.en}'s classes on Tanya${d.n !== null ? `, Likkutei Amarim chapter ${d.n}` : `, ${d.plain.en}`}, in the order they were recorded.`,
+      title: `${ctx.site.name.en}: Tanya, ${d.n !== null ? (w?.label_en ?? d.plain.en) : d.plain.en}${d.n !== null ? `, chapter ${d.n}` : ''}`,
+      description: `${ctx.site.name.en}'s classes on Tanya${d.n !== null ? `, ${w?.label_en ?? ''} chapter ${d.n}` : `, ${d.plain.en}`}, in the order they were recorded.`,
       rows: d.rows, serial: true, episode: (_r, i) => i + 1,
     }));
     const list = numberedList(ctx, d.rows, x, { n: () => null });
     let nav = '';
     if (d.n !== null) {
-      const ns = [...chapters(ctx, book).keys()];
+      const ns = [...chapters(ctx, work).keys()];
       const i = ns.indexOf(d.n);
       const link = (n: number | undefined) => (n === undefined ? null : { href: `${ctx.base}${route.path.replace(':n', String(n))}`, label: bi(`Chapter ${n}`, `פרק ${hebNum(n)}`) });
       nav = prevNext(ctx, link(ns[i - 1]), link(ns[i + 1]));

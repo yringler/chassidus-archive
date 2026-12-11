@@ -1,24 +1,15 @@
 /**
  * gurari `/maamarim/`: the maamarim he taught, by ד"ה and year (catalog `book` of the rows whose
- * `subject` is in `subjects`), each with its folders: language, עיון / גירסא, classes. Sefarim and
+ * `subject` is in `subjects`; the opening words and year are the folder's `teacher.book_dibur`,
+ * `book_year`, `book_year_he`), each with its folders: language, עיון / גירסא, classes. Sefarim and
  * hemshechim (a `book` with no year) follow. A maamar taught in both tracks gets the switch.
  * params: subjects?: ["מאמרים", "הדרנים"]
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef } from '../../../build/context';
-import { collectionOf, collectionTitle, normName } from './collections';
+import { collectionOf, collectionTitle } from './collections';
 import { dt, langOf, natCmp, oneTeacher, params, SEP, seriesName, seriesRows, seriesTrack, trackTag, withoutCopies } from './lib';
 import { trackSwitch } from './series';
-
-const LETTERS: Record<string, number> = { 'א': 1, 'ב': 2, 'ג': 3, 'ד': 4, 'ה': 5, 'ו': 6, 'ז': 7, 'ח': 8, 'ט': 9, 'י': 10, 'כ': 20, 'ל': 30, 'מ': 40, 'נ': 50, 'ס': 60, 'ע': 70, 'פ': 80, 'צ': 90, 'ק': 100, 'ר': 200, 'ש': 300, 'ת': 400 };
-
-/** `באתי לגני תשי"א` → { dibur: "באתי לגני", year: 5711, label: 'תשי"א' }. */
-export function splitYear(book: string): { dibur: string; year: number | null; label: string | null } {
-  const m = /^(.*?)\s+(ת[א-ת]{0,3}["״][א-ת])$/.exec(normName(book));
-  if (!m) return { dibur: normName(book), year: null, label: null };
-  const n = [...(m[2] as string)].reduce((a, c) => a + (LETTERS[c] ?? 0), 0);
-  return { dibur: (m[1] as string).replace(/^ד"ה\s*/, ''), year: 5000 + n, label: m[2] as string };
-}
 
 interface Book { book: string; dibur: string; year: number | null; label: string | null; series: { id: string; rows: RecordingDetail[] }[]; n: number }
 
@@ -32,8 +23,9 @@ const maamarim: ModuleDef = {
     for (const [id, rows] of seriesRows(ctx)) {
       const t = rows[0]?.teacher;
       if (!t?.book || !subj.has(t.subject ?? '')) continue;
-      const k = normName(t.book);
-      const y = splitYear(t.book);
+      const f = ctx.model.series.get(id)?.teacher;
+      const k = t.book;
+      const y = { dibur: f?.book_dibur ?? t.book, year: f?.book_year ?? null, label: f?.book_year_he ?? null };
       const b = books.get(k) ?? { book: t.book, ...y, series: [], n: 0 };
       b.series.push({ id, rows });
       b.n += rows.length;
@@ -48,7 +40,7 @@ const maamarim: ModuleDef = {
           const l = langOf(rows);
           const col = rows[0] ? collectionOf(ctx, rows[0]) : undefined;
           const name = s ? seriesName(s) : id;
-          const showName = normName(name).replace(/^ד"ה\s*/, '') !== normName(b.book);
+          const showName = s?.teacher?.series_is_book !== true;
           const label = [showName ? dt(name) : '', l ? ctx.t(l) : '', trackTag(ctx, seriesTrack(rows)), col && !seriesTrack(rows) ? collectionTitle(ctx, col) : ''].filter(Boolean).join(SEP);
           const inner = `${label} <span class="ms-n">${rows.length}</span>`;
           return `<li>${href ? `<a href="${esc(href)}">${inner}</a>` : inner}</li>`;

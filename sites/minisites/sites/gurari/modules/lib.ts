@@ -65,41 +65,18 @@ export function withoutCopies(ctx: SiteCtx): SiteCtx {
 
 // --- dates -------------------------------------------------------------------
 
-const HEB_MONTHS: Record<string, string> = { nissan: 'nisan', 'cheshvan': 'heshvan', tammuz: 'tamuz', teves: 'tevet', 'adar 1': 'adar i', 'adar 2': 'adar ii', iyar: 'iyar', sivan: 'sivan', elul: 'elul', tishrei: 'tishri', kislev: 'kislev', shevat: 'shevat', av: 'av' };
-const hebFmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const hebMemo = new Map<string, string | null>();
-
-/** "11 Nissan 5782" → "2022-04-12" (Gregorian, by search over the Hebrew year); null when not a full date. */
-export function hebrewToIso(s: string): string | null {
-  if (hebMemo.has(s)) return hebMemo.get(s) as string | null;
-  let out: string | null = null;
-  const m = /^(\d{1,2})\s+(.+?)\s+(5\d{3})$/.exec(s.trim());
-  if (m) {
-    const month = (m[2] as string).toLowerCase();
-    const want = `${Number(m[1])} ${HEB_MONTHS[month] ?? month} ${m[3]}`;
-    const y = Number(m[3]) - 3761;
-    const d = new Date(Date.UTC(y - 1, 8, 1));
-    for (let i = 0; i < 800 && out === null; i++, d.setUTCDate(d.getUTCDate() + 1)) {
-      if (hebFmt.format(d).toLowerCase() === want) out = d.toISOString().slice(0, 10);
-    }
-  }
-  hebMemo.set(s, out);
-  return out;
-}
-
 export interface RecDate { iso: string; time: string | null }
 
-/** When the class was recorded: `recorded_date` (with the hh:mm a dictaphone file name carries), or a full Hebrew date. */
+/**
+ * When the class was given: `teacher.class_date` and `class_time` (the catalog's: a recorder's time
+ * stamp in the file name, or a full Hebrew date converted; `class_date_method` says which). A build
+ * older than the field gives `recorded_date` alone.
+ */
 export function recDate(r: RecordingDetail): RecDate | null {
   const t = r.teacher;
   if (!t) return null;
-  const tm = /(\d{4}-\d\d-\d\d)[ _T](\d\d)[:.](\d\d)/.exec(`${r.title} ${t.filename}`);
-  if (t.recorded_date) return { iso: t.recorded_date, time: tm && tm[1] === t.recorded_date ? `${tm[2]}:${tm[3]}` : null };
-  if (t.hebrew_date) {
-    const iso = hebrewToIso(t.hebrew_date);
-    if (iso) return { iso, time: null };
-  }
-  return null;
+  const iso = t.class_date !== undefined ? t.class_date : t.recorded_date;
+  return iso ? { iso, time: t.class_time ?? null } : null;
 }
 
 const enLong = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -214,18 +191,33 @@ export function numberedList(ctx: SiteCtx, rows: RecordingDetail[], x: (r: Recor
   return `<div class="ms-listwrap">${bar}<ul class="ms-list t-register" data-ms-list>${items}</ul></div>`;
 }
 
-// --- series (teacher folders) -------------------------------------------------
+// --- chapters ----------------------------------------------------------------
 
-/** The folder's own name with a leading sort number ("5. ביום השמיני תרס"ו") dropped. */
-export function seriesName(s: Series): string {
-  const raw = s.teacher?.series ?? s.label_parts[s.label_parts.length - 1] ?? s.label;
-  return raw.replace(/^\d+\.\s*/, '').trim() || raw;
+/**
+ * The chapters of `work` a row is on: the `n` (`Subject.n`) of each of its `section` subjects whose
+ * parent is that work, in the row's section order. Empty when it names none.
+ */
+export function chaptersIn(ctx: SiteCtx, r: RecordingDetail, work: string): number[] {
+  const w = ctx.subject(work);
+  if (!w) return [];
+  const out: number[] = [];
+  for (const sid of r.section) {
+    const s = ctx.subject(sid);
+    if (s && s.parent === w.i && s.n !== null && s.n !== undefined) out.push(s.n);
+  }
+  return out;
 }
 
-/** The leading sort number of a folder name, for ordering inside a collection. */
+// --- series (teacher folders) -------------------------------------------------
+
+/** The folder's own name without its sort number (`teacher.series_name`; the folder name as is in older builds). */
+export function seriesName(s: Series): string {
+  return s.teacher?.series_name ?? s.teacher?.series ?? s.label_parts[s.label_parts.length - 1] ?? s.label;
+}
+
+/** The folder's sort number (`teacher.series_no`), for ordering inside a collection. */
 export function seriesNo(s: Series): number | null {
-  const m = /^(\d+)\.\s/.exec(s.teacher?.series ?? '');
-  return m ? Number(m[1]) : null;
+  return s.teacher?.series_no ?? null;
 }
 
 /** Selection rows per teacher folder, in course order. */

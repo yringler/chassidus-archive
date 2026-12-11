@@ -4,7 +4,8 @@
  *   `/tanya/`        each part of Tanya as a table: chapter | Yiddish | English (counts, linked)
  *   `/tanya/:book/`  one part: per chapter, the Yiddish classes and the English classes in two
  *                    columns, paged at 200 rows; classes not yet sorted by chapter last
- * Chapters come from the rows' `section` sids (`sec:tanya/likkutei_amarim:12`), parts from `work`.
+ * Chapters come from the rows' `section` sids: the first whose subject is a child of the part's work,
+ * read as its `Subject.n` (the chapter number); parts from `work`.
  * Pages hold 200 rows, measured by the bytes of their own rendered row (two columns of numbered
  * rows are heavier than a plain list), so a part's page stays under the build's page limit.
  */
@@ -12,7 +13,7 @@ import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sections, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { hebNum, num } from '../../../framework/shared/format';
-import { courseOrder, oneTeacher, params, partX, numberedList, SEP, withoutCopies } from './lib';
+import { chaptersIn, courseOrder, oneTeacher, params, partX, numberedList, SEP, withoutCopies } from './lib';
 
 const PARTS = ['likkutei_amarim', 'shaar_hayichud', 'igeres_hateshuva', 'igeres_hakodesh', 'kuntres_acharon'];
 const LANGS = ['yi', 'en'] as const;
@@ -21,12 +22,9 @@ interface Ch { n: number | null; rows: RecordingDetail[] }
 interface Part { key: string; slug: string; work: string; chapters: Ch[]; rows: RecordingDetail[]; /** chapter → page */ at: Map<number | null, number> }
 interface BookPage { part: Part; chunks: Chunk<Ch>[]; paging: Paging }
 
-function chapterOf(r: RecordingDetail, key: string): number | null {
-  for (const s of r.section) {
-    const m = new RegExp(`^sec:tanya/${key}:(\\d+)$`).exec(s);
-    if (m) return Number(m[1]);
-  }
-  return null;
+/** The row's chapter in the part: the first of its chapters under the part's work. */
+function chapterOf(ctx: SiteCtx, r: RecordingDetail, work: string): number | null {
+  return chaptersIn(ctx, r, work)[0] ?? null;
 }
 
 /** Bytes of one row as this page renders it (numbered row with its part line). */
@@ -55,7 +53,7 @@ function parts(ctx: SiteCtx, size: number): Part[] {
       if (!rows.length) continue;
       const by = new Map<number | null, RecordingDetail[]>();
       for (const r of rows) {
-        const n = chapterOf(r, key);
+        const n = chapterOf(ctx, r, work);
         by.set(n, [...(by.get(n) ?? []), r]);
       }
       const chapters = [...by.entries()].sort((a, b) => (a[0] ?? 1e6) - (b[0] ?? 1e6)).map(([n, rs]) => ({ n, rows: courseOrder(rs) }));

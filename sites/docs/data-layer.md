@@ -100,6 +100,22 @@ No site code (browser or page build) derives structure from a title, a label or 
 
 `label` and `label_parts` stay, for display only.
 
+<a id="teacher-catalog-fields"></a>
+### Teacher catalog fields (pipeline d1-6)
+
+The gurari and baras mini-sites had parsed four facts out of catalog text: a Hebrew date string into a day (`hebrewToIso`), the hh:mm out of a title or file name, the `N.` sort number off a folder name, and a maamar's opening words and year off `book` (`splitYear`, and an `includes` test of the book against the folder name). They are now columns of the teacher catalogs, written by their own builds (`../../gurari/scripts/build_catalog.py`, `../../baras/scripts/build_catalog.py`, through `../../drive-sync/scripts/derived_fields.py`; rules, reasons and counts in `../../gurari/data/README.md` "Derived columns"), committed with the catalog, and this build only carries them through. Each records its method.
+
+| Field | Was parsed from (site) | Where it comes from now |
+|---|---|---|
+| `teacher.class_date`, `class_time`, `class_date_method` | `hebrew_date` matched and searched day by day with `Intl` (`lib.ts` `hebrewToIso`); `/\d{4}-\d\d-\d\d[ _T]\d\d[:.]\d\d/` on the title and file name (`recDate`) | catalog `class_date` / `class_time` / `class_date_method`: `file_name` (a recorder's time stamp: gurari `SoundRecord-…`, baras `MIC-…`) or `hebrew_date` (the arithmetic Hebrew calendar; agrees with ICU on every day of 5600–5900). **[V]** gurari 97 `file_name` + 8 `hebrew_date`, baras 113 `file_name` |
+| `Series.teacher.series_name`, `series_no`, `series_no_method` | `/^\d+\.\s*/` on `teacher.series` (`seriesName`, `seriesNo`) | catalog series `series_name`, `series_no`. **[V]** 12 gurari folders numbered |
+| `Series.teacher.book_dibur`, `book_year`, `book_year_he`, `book_year_method` | a trailing `ת…"X` year cut off `book` and counted by a letter table (`maamarim.ts` `splitYear`; it counted final letters as 0) | catalog series columns of the same names. **[V]** 64 gurari folders with a year |
+| `Series.teacher.series_has_book`, `series_is_book` | `normName(name).includes(normName(book) − ד"ה)` (`collection.ts`), `!==` (`maamarim.ts`) | catalog series columns of the same names |
+| chapter of a Tanya row | the digits at the end of a `sec:tanya/<part>:N` sid (gurari `tanya.ts`); `teacher.perek` matched against `^\d+$` (baras `log.ts`) | no new field: `section` sids whose subject's `parent` is the part's work, read as `Subject.n` (`lib.ts` `chaptersIn`; baras keeps rows on exactly one chapter, as before) |
+| the book of a baras page | `teacher.book === 'לקוטי אמרים'` (raw catalog value) | no new field: the rows' `work` sid (`work:tanya/likkutei_amarim`, from catalog `u_work`), a route param; the heading is the work subject's label |
+
+The gurari and baras pages built from these are byte-identical to the ones built by parsing. A build older than d1-6 lacks the keys; the sites then show `recorded_date` alone and the folder name as is, and parse nothing.
+
 <a id="class-titles"></a>
 ### Class titles (pipeline d1-5)
 
