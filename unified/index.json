@@ -26,11 +26,14 @@
    "otzer_only": 15,
    "hm_only": 150
   },
-  "subjects": 5261,
+  "subjects": 4091,
+  "pieces": 1071,
+  "pieces_both_sites": 375,
+  "recordings_with_piece": 8967,
   "subject_sources": 16018,
-  "review_open": 900,
+  "review_open": 1094,
   "flags": 104,
-  "transcript_priority_rows": 9806,
+  "transcript_priority_rows": 9231,
   "hm_longer_by_s": 3.0,
   "byte_identical_cross_site": 0,
   "yk_tanya_hm_series1_categories": [
@@ -44,6 +47,18 @@
   {
    "path": "docs/overview.md",
    "about": "headline numbers and coverage, from data/summary.json"
+  },
+  {
+   "path": "docs/chabadlibrary.md",
+   "about": "chabadlibrary.org/books (Agudas Chassidei Chabad library): its JSON API, which seforim it carries (Hemshech Ayin-Beis in order, Sefer HaMaamarim Melukat, Toras Menachem 5710-5733, LT/TO, Toras Shmuel), what it lacks (Samach-Vav, names), copyright, a proposed capture and field mapping"
+  },
+  {
+   "path": "docs/hebrewbooks.md",
+   "about": "hebrewbooks.org: book metadata (author, edition, OCLC/NLI ids), page URLs, the text-layer מפתח of Kehot's Sefer HaMaamarim 5666 against vocab/hemshechim.json, coverage of Chabad seforim; Terms of Use forbid crawling, databases and deep links without written consent; a recapture rule to run only with permission"
+  },
+  {
+   "path": "docs/chabad-org-texts.md",
+   "about": "chabad.org Torah Texts API (/api/v2/chabadorg/torahtexts: categories, books, book-navigation, book-content): 66 books, Melukat 211 maamarim with article ids, TO/LT/Likkutei Sichos/Igros Kodesh/Toras Menachem tables of contents; Melukat matched to 2,092 of our 2,579 recordings; copyright, rate (5 s), recapture rule, field mapping"
   },
   {
    "path": "docs/findings.md",
@@ -60,6 +75,14 @@
   {
    "path": "docs/transcript-priority.md",
    "about": "transcript priority: scoring, reasons with weights and trust, counts and hours, top 100"
+  },
+  {
+   "path": "docs/maamarim.md",
+   "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections); d1-8: Sefer HaMaamarim year sections per Rebbe (sec:sefer_hamaamarim:<rebbe>:<year>), the owner's deferred to-dos"
+  },
+  {
+   "path": "docs/external-sources.md",
+   "about": "pipeline d1-7: the external maamar lists (chabad.org, chabadlibrary, hebrewbooks מפתח) as ext_maamarim rows, linked across lists and matched to pieces and recordings (methods, transliteration rule, before/after counts, the 266 recordings-work pieces, hemshech_source_diff review rows, right and doubtful examples); d1-8: Melukat alignment by opening (opening_year, opening_seq_year, opening_seq_book; 210 of 211)"
   },
   {
    "path": "docs/llm-label-mapping.md",
@@ -87,7 +110,7 @@
   },
   {
    "path": "data/recordings/",
-   "about": "one row per recording on either site: speaker, facets, piece, series, cluster, match tier",
+   "about": "one row per recording on either site: speaker, facets, piece, series, cluster, match tier, daily-Tanya cycle, HM event label",
    "manifest": "data/recordings/manifest.json",
    "rows": 35149,
    "key": "rid"
@@ -103,7 +126,7 @@
    "path": "data/subjects/",
    "about": "subject concepts",
    "manifest": "data/subjects/manifest.json",
-   "rows": 5261,
+   "rows": 4028,
    "key": "key"
   },
   {
@@ -112,6 +135,13 @@
    "manifest": "data/subject_sources/manifest.json",
    "rows": 16018,
    "key": "key"
+  },
+  {
+   "path": "data/classes/",
+   "about": "classes of two or more recordings: title (with title_method), parts in order",
+   "manifest": "data/classes/manifest.json",
+   "rows": 5949,
+   "key": "uid"
   },
   {
    "path": "data/series/",
@@ -159,15 +189,36 @@
    "path": "data/review/",
    "about": "the review queue",
    "manifest": "data/review/manifest.json",
-   "rows": 900,
+   "rows": 1094,
    "key": "key"
   },
   {
    "path": "data/transcript_priority/",
    "about": "recordings ranked by how much a transcript would improve the taxonomy",
    "manifest": "data/transcript_priority/manifest.json",
-   "rows": 9806,
+   "rows": 9258,
    "key": "rid"
+  },
+  {
+   "path": "data/hemshech_maamarim/",
+   "about": "one row per recording of a hemshech (Samach-Vav, Ayin-Beis): the maamar it studies and the method (pipeline d1-6; rule scripts/hemshech.py)",
+   "manifest": "data/hemshech_maamarim/manifest.json",
+   "rows": 1508,
+   "key": "rid"
+  },
+  {
+   "path": "data/pieces/",
+   "about": "one row per maamar (piece) a recording carries, across both sites: canonical sid, alias sids with join methods, rebbe, work and year with methods, hemshech list entry, recordings per site (pipeline d1-6; rules scripts/pieces.py); d1-7: sid_method, work_list, volume, book order, external url and refs (scripts/ext_sources.py)",
+   "manifest": "data/pieces/manifest.json",
+   "rows": 1071,
+   "key": "key"
+  },
+  {
+   "path": "data/ext_maamarim/",
+   "about": "one row per entry of an external maamar list (chabad.org, chabadlibrary, hebrewbooks מפתח): book, volume, order, opening, year, occasion with cal/parsha sids, url, same_as across lists, the piece it places, each with its method (pipeline d1-7; scripts/ext_sources.py)",
+   "manifest": "data/ext_maamarim/manifest.json",
+   "rows": 2679,
+   "key": "key"
   },
   {
    "path": "data/summary.json",
@@ -175,7 +226,7 @@
   },
   {
    "path": "data/vocab/",
-   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons"
+   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them"
   },
   {
    "path": "data/mappings/",
@@ -196,6 +247,22 @@
   {
    "path": "scripts/sample.py",
    "about": "draw a seeded sample of a dataset for checking"
+  },
+  {
+   "path": "scripts/text_fields.py",
+   "about": "the parses of titles and labels behind the *_method columns (title parts, mitzvah numbers, talks, label script and number, short labels); tests in scripts/test_text_fields.py"
+  },
+  {
+   "path": "scripts/hm_category_facts.py",
+   "about": "recordings tanya_cycle and hm_event: the daily-Tanya cycle and the event label/name read from HM category titles (self-tests: python3 -I scripts/hm_category_facts.py)"
+  },
+  {
+   "path": "scripts/pieces.py",
+   "about": "stage pieces (pipeline d1-6): which folder labels are maamarim, each recording's piece and piece_method, the canonical piece per maamar; self-tests: python3 -I scripts/pieces.py"
+  },
+  {
+   "path": "scripts/ext_sources.py",
+   "about": "stage ext_sources (pipeline d1-7): external maamar lists → ext_maamarim, matched to pieces and recordings with a method each; tests: python3 -I scripts/test_ext_sources.py"
   }
  ]
 }

@@ -7,7 +7,7 @@
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec } from '../../../build/context';
-import { collections, collectionTitle, normName, type Collection } from './collections';
+import { collections, collectionTitle, type Collection } from './collections';
 import { dt, natCmp, oneTeacher, params, SEP, seriesName, seriesNo, seriesRows, seriesTrack, trackTag, withoutCopies } from './lib';
 
 const collection: ModuleDef = {
@@ -31,7 +31,7 @@ const collection: ModuleDef = {
     const li = items.map(({ id, s, rows }) => {
       const name = seriesName(s!);
       const book = rows[0]?.teacher?.book;
-      const showBook = book && !normName(name).includes(normName(book).replace(/^ד"ה\s*/, ''));
+      const showBook = book && s!.teacher?.series_has_book !== true;
       const href = ctx.href('site:series', () => true, { series: id });
       const meta = [showBook ? dt(book) : '', trackTag(ctx, seriesTrack(rows)), oneTeacher(ctx, ctx.statsHtml(rows))].filter(Boolean).join(SEP);
       const no = seriesNo(s!);

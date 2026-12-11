@@ -11,6 +11,20 @@
 - Hebrew text is UTF-8. Exported or small committed CSVs carry a UTF-8 BOM; JSONL shards do not.
 - When you add findings, put them in the project's folder and update its `README.md` table and `index.json`.
 
+## Data first: sites never parse text
+
+The owner works data-first. **The data is the most important part of this repository.** The sites and the code are views generated from it: they could be deleted tomorrow and rebuilt differently, by another agent or another person, and nothing would be lost as long as the data is good. A UI can be made up from nothing; the data has to come from somewhere. Good data also guides whoever builds on it: an agent reading clear, well-documented fields builds something that uses them. So effort spent making the data complete, structured and documented is worth more than effort spent in any one site.
+
+- **"In the data" means the committed `data/` folders** (`unified/data/`, `otzer/data/`, `chassidus/data/`, `<teacher>/data/`), built by each project's `scripts/` and documented in its `data/README.md`. The sites' data build (`sites/packages/data`, writing the uncommitted `sites/dist/data/`) only carries committed fields through to the sites (renames, reshapes, joins). A fact derived only there lives in one consumer's code, not in the data: move it upstream. (Exception: the luach, computed from `@hebcal/core` for a rolling window at build time.)
+- **Sites never split or parse text.** No site code, at runtime in the browser or in a site's page build, derives structure from titles, labels or transcripts (parts, chapters, sections, dates, speakers, series names). A site reads fields. If the field it needs is missing, it is missing from the data: add it to the data, don't work around it in a page.
+- **Look in the data first.** Before deriving anything, check what is already there: `units.json` (classes, parts in order), series, the facets, the index columns (`u`, `p`, `se`, …). Say which field you used.
+- **Deriving from text is the last resort, and it belongs in the data pipeline.** When the only source of a fact is text (titles today, transcripts later), the derivation is a pipeline step that writes a field, never a site's code. It must be explicit:
+  - the field records its method, so a reader of the data can tell a source fact from a derived one (the `*_method` columns: `speaker_method`, `piece_method`, `Unit.title_method`);
+  - a doc says what was derived, from which field of which source, by what rule, why the data could not give it directly, with counts and examples of what it gets right and wrong;
+  - the rule lives in one script with tests, and the doc names it.
+- Fix wrong or missing structure in the pipeline that builds `data/`, so every site gets the fix, not in one page.
+- The places in the sites that still break this, each with the field that would replace it: `sites/docs/text-parsing-audit.md`. Don't add to it.
+
 ## Central value: consumable, navigable, discoverable
 
 Every page on every site (archive, explore, mini-sites) has to be **consumable** (a reader can take it in: a desktop page more than about 2 screens tall needs a better way in, such as a section index, collapsible sections, narrower pages, or a grid that shows how the items relate) and **navigable**: a clear taxonomy (sefer → part → chapter, speaker → subject → series, year → month → day) that a reader can dig deeper into, always knowing where they are (breadcrumbs, the current level named) and seeing other places to go (parent, siblings, related speakers, works or days). **Discoverable** comes out of those two: a reader finds what's here because each page is small enough to read and well linked enough to move through. Weigh every design choice against this.

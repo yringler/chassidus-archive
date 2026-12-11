@@ -15,4 +15,4 @@ Build: `npm run build:mini -- --site sippurim` → selection **742** recordings,
 
 ## Not done
 
-"Tell me a story" plays a numbered series right through: the hat holds stand-alone stories and whole series, each series one `data-ms-run` block that the shuffle keeps together in part order. Tellers with fewer than 3 stories (2) get a card but no page, to stay inside the page estimate.
+"Tell me a story" plays a numbered series right through: the hat holds stand-alone stories and whole series, each series one `data-ms-run` block that the shuffle keeps together in part order. (Pipeline d1-6: a series is the rows of one HM class with the same `title_part.stem`, so English stories told in `Part 1`, `Part 2` … go in whole as well, where a stray `Part 11` used to be picked alone.) Tellers with fewer than 3 stories (2) get a card but no page, to stay inside the page estimate.

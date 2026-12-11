@@ -21,8 +21,14 @@ Names (attribute = list of dicts in key order, or the parsed JSON for small file
     hm_topics        chassidus/data/catalog/topics     key id
     hm_media_head    chassidus/data/hosting/media_head key id (item id)   HTTP HEAD of each audio file
     hm_curated       chassidus/data/site/curated.json  curated/config snapshot
+    co_nodes         chabadorg/data/nodes              key aid       chabad.org Torah Texts tree nodes (pipeline d1-7)
+    cl_nodes         chabadlibrary/data/nodes          key cl_id     chabadlibrary.org tree nodes (pipeline d1-7)
+    cl_openings      chabadlibrary/data/openings       key cl_id     first six words of captured maamarim (d1-7)
+    hb_toc           hebrewbooks/data/hemshech_toc.json    the Kehot מפתח of both hemshechim (pipeline d1-7)
+    hb_crosswalk     hebrewbooks/data/vocab_crosswalk.json hemshechim.json entries -> מפתח rows, hand-made (d1-7)
 
-Column meanings: otzer/data/README.md and chassidus/data/README.md. All values are untrusted third-party text.
+Column meanings: otzer/data/README.md, chassidus/data/README.md, chabadorg/data/README.md,
+chabadlibrary/data/README.md and hebrewbooks/data/README.md. All values are untrusted third-party text.
 """
 import hashlib
 import json
@@ -48,11 +54,17 @@ DATASETS = {
     'hm_authors': ('chassidus/data/catalog/authors', 'id', True),
     'hm_topics': ('chassidus/data/catalog/topics', 'id', True),
     'hm_media_head': ('chassidus/data/hosting/media_head', 'id', True),
+    # pipeline d1-7: the external maamar lists (read by the ext_sources stage only)
+    'co_nodes': ('chabadorg/data/nodes', 'aid', True),
+    'cl_nodes': ('chabadlibrary/data/nodes', 'cl_id', True),
+    'cl_openings': ('chabadlibrary/data/openings', 'cl_id', True),
 }
 # name -> (path relative to the repo root, required)
 SMALL = {
     'oz_terms': ('otzer/data/taxonomy/terms.json', True),
     'hm_curated': ('chassidus/data/site/curated.json', True),
+    'hb_toc': ('hebrewbooks/data/hemshech_toc.json', True),
+    'hb_crosswalk': ('hebrewbooks/data/vocab_crosswalk.json', True),
 }
 NAMES = tuple(DATASETS) + tuple(SMALL)
 
@@ -171,6 +183,8 @@ def main():
         print(f'{n:16} {len(rows):6} rows  {DATASETS[n][0]}{flag}')
     print(f'{"oz_terms":16} {sum(len(v) for v in inp.oz_terms.values()):6} terms  {SMALL["oz_terms"][0]}')
     print(f'{"hm_curated":16} {len(inp.hm_curated):6} keys   {SMALL["hm_curated"][0]}')
+    for n in ('hb_toc', 'hb_crosswalk'):
+        print(f'{n:16} {len(getattr(inp, n)["rows"]):6} rows   {SMALL[n][0]}')
     print('fingerprint:')
     for sha, n, rel in fingerprint():
         print(f'  {sha}  {n:6}  {rel}')

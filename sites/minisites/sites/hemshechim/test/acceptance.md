@@ -15,7 +15,7 @@ Placed on a maamar: 1,343; one gurari summary class is under "Other classes".
 
 ## Spec acceptance
 
-- Both hemshech pages list their maamarim in order (Samach-Vav 42, Ayin-Beis 43). The order is a **draft for owner review**: see `../README.md` and `../data/order.json`. Entries to check carry a "to check" flag.
+- Both hemshech pages list their maamarim in order (Samach-Vav 42, Ayin-Beis 43). The order is a **draft for owner review**: see `../README.md` and `unified/data/vocab/hemshechim.json`. Entries to check carry a "to check" flag.
 - Course hours: every otzer series that touches the hemshechim has all of its rows in the site, so a series course's hours are the series' hours (R' Zalman Gopin's series 1007594: 7 rows, 8.8 h). R' Gopin's 117 h in the spec is his HM classes, which have no series; they form the course `hm-40` (117 h).
 - Resume: the home page opens with the framework's continue block (`data-ms-continue`).
 

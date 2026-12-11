@@ -47,6 +47,8 @@ export const DATA_FILES = {
   entities: 'search/entities.json',
   luach: 'calendar/luach.json',
   calendarCounts: 'calendar/counts.json',
+  /** The maamarim of each hemshech, in order (`Hemshech`). Added in pipeline d1-6; absent in older builds and the fixture. */
+  hemshechim: 'hemshechim.json',
 } as const;
 
 /**
@@ -151,8 +153,13 @@ export type Tier = 'A' | 'B' | 'C' | 'X';
 /** How a recording's speaker was set: unified `speaker_method`, or `sync` for a teacher-archive file. */
 export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync';
 
-/** Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`. */
-export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher';
+/**
+ * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
+ * `hemshech`, `hm_title` and `folder_ambiguous` added in pipeline d1-6 (unified/docs/maamarim.md).
+ */
+export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous'
+  // Added in pipeline d1-7 (unified/docs/external-sources.md): placed by an external maamar list; `hm_lehavin` a להבין as its own piece.
+  | 'chabadorg_title_year' | 'chabadorg_toc_parsha' | 'chabadorg_translit_year' | 'cl_opening_year' | 'cl_heading' | 'toc_number' | 'hb_opening' | 'hm_lehavin';
 
 /**
  * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with
@@ -345,6 +352,12 @@ export interface UnitRef {
   uid: UnitId;
   /** Position within the class from 1: otzer `part_ids` order; HM `category_positions`, then `part_no`, then id. */
   ord: number;
+  /**
+   * HM only: the item's position in the category as HM serves it (`category_positions`, from
+   * `currentTrackPosition`): an album's track number, which can skip (a track with no audio) where
+   * `ord` counts on. Absent when HM gave none. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  pos?: number;
 }
 
 /** The tier-A cluster a recording belongs to. */
@@ -418,7 +431,24 @@ export interface TeacherFields {
    * (`Totals`); a site should leave them out of lists and feeds. Added in pipeline d1-3.
    */
   duplicate_of?: RecordingId | null;
+  /**
+   * The day the class was given, ISO `YYYY-MM-DD` (catalog `class_date`): `recorded_date`, else the
+   * Gregorian day of a full `hebrew_date`; null when the catalog knows no day. How it was set is in
+   * `class_date_method`. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  class_date?: string | null;
+  /** `HH:MM` on the recorder's clock (catalog `class_time`), only with `class_date_method` `file_name`. Added in pipeline d1-6; absent in older builds and the fixture. */
+  class_time?: string | null;
+  /**
+   * `file_name`: a recorder's time stamp in the file name; `hebrew_date`: converted from `hebrew_date`
+   * by the catalog build (drive-sync/scripts/derived_fields.py); null with no `class_date`.
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  class_date_method?: ClassDateMethod | null;
 }
+
+/** How a teacher file's `class_date` was set (catalog `class_date_method`). */
+export type ClassDateMethod = 'file_name' | 'hebrew_date';
 
 export interface RecordingDetail {
   id: RecordingId;
@@ -451,6 +481,19 @@ export interface RecordingDetail {
   piece_method: PieceMethod | null;
   /** As the index `f` column. */
   f: SubjectIndex[];
+  /**
+   * HM daily-Tanya rows (`work:tanya/daily`): which yearly cycle the row is, from unified
+   * `recordings.tanya_cycle` (parsed there from the HM category titles, `method`
+   * `hm_category_title`); null on every other row. Added in pipeline d1-6; absent in older builds
+   * and the fixture.
+   */
+  tanya_cycle?: TanyaCycle | null;
+  /**
+   * HM rows: the row's HM category name as an event label, and what it says beyond its date and
+   * year, from unified `recordings.hm_event`; null on otzer and teacher rows. Added in pipeline
+   * d1-6; absent in older builds and the fixture.
+   */
+  hm_event?: HmEvent | null;
   series_id: SeriesId | null;
   /** Tier-A cluster; null when the row is in none. */
   cluster: ClusterRef | null;
@@ -481,6 +524,74 @@ export interface RecordingDetail {
   /** Teacher catalog columns; null for unified rows. */
   teacher: TeacherFields | null;
   transcript: boolean;
+  /**
+   * A title that ends in a part marker (unified `title_stem`, `title_part`, `title_part_method`):
+   * `stem` is the title without it, `n` the number, `method` `hash` (`… #2`) or `part_word`
+   * (`… - Part 2`). Rows of one unit with the same `stem` are the parts of one story or class.
+   * Present only when the title has a marker. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  title_part?: { stem: string; n: number; method: 'hash' | 'part_word' };
+  /**
+   * Sefer HaMitzvos rows: the mitzvos the title names (unified `mitzvos`, method `title`):
+   * `p` positive, `n` negative, in title order. Present only when there are any.
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  mitzvos?: { p: number[]; n: number[]; method: 'title' };
+  /**
+   * `talk` on a niggun that is a spoken talk, not a song (unified `audio_kind`, method `title`).
+   * Present only on those rows. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  audio_kind?: { kind: 'talk'; method: 'title' };
+  /**
+   * The maamar of a hemshech this recording studies (`hemshechim.json`): unified
+   * `hemshech_maamarim/`, gurari `data/hemshech_maamarim.json`. Present only on rows of a
+   * hemshech's work. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  hemshech?: HemshechPlace;
+}
+
+/**
+ * How a recording was placed in a hemshech (`../../unified/scripts/hemshech.py`): its title's opening
+ * words against a maamar's patterns (`opening`; `opening_other_year` when only a maamar of another year
+ * matched), its piece sid, an HM category title, a pattern on the whole title, or nothing (`none`).
+ */
+export type HemshechMethod = 'opening' | 'opening_other_year' | 'piece' | 'hm_category' | 'title' | 'none';
+
+export interface HemshechPlace {
+  /** `Hemshech.key`. */
+  hemshech: string;
+  /** `HemshechMaamar.key`; null when nothing placed the row (`method` `none`). */
+  maamar: string | null;
+  method: HemshechMethod;
+}
+
+// ---------------------------------------------------------------------------
+// hemshechim.json (pipeline d1-6)
+// ---------------------------------------------------------------------------
+
+/** One maamar of a hemshech, from the hand-made `../../unified/data/vocab/hemshechim.json` (its matching rules left out). */
+export interface HemshechMaamar {
+  key: string;
+  he: string;
+  en: string;
+  /** Hebrew year the maamar was said. */
+  year: number | null;
+  /** Occasion or parsha. */
+  when: Bilingual | null;
+  /** Why it stands here in the order. */
+  basis: string | null;
+  /** Set when its place in the order is still to be checked. */
+  uncertain: string | null;
+}
+
+export interface Hemshech {
+  key: string;
+  /** Work sid. */
+  work: Sid;
+  name: Bilingual;
+  years: Bilingual;
+  /** In delivery order (a draft for owner review). */
+  maamarim: HemshechMaamar[];
 }
 
 // ---------------------------------------------------------------------------
@@ -527,6 +638,21 @@ export interface Subject {
   label_en: string | null;
   /** Parent subject (from `parent_sid`), or null. */
   parent: SubjectIndex | null;
+  /**
+   * A numbered section's number (chapter, siman), from unified `n` (the number the classifier
+   * parsed when it built the sid); null on every other subject. Show it, never parse a label.
+   * Added in pipeline d1-5; absent in older builds and the fixture.
+   */
+  n?: number | null;
+  /**
+   * A short label for a place whose context already names what the label repeats (unified
+   * `short_he`, `short_en`, `short_method`): `vocab` (curated: `מדע` / `Madda` for the Rambam's
+   * Sefer HaMadda) or `work_prefix` (a section label that repeated its work's name, which is
+   * dropped), or `year_section` (a Sefer HaMaamarim year or Rebbe section: `תרנ"ט` / `5659`, the
+   * Rebbe's name; added in pipeline d1-8). Either language may be null: show the label there. Present only when there is one.
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' | 'year_section' };
   /** Position among its siblings from 1: numeric for numbered sections, vocab order for works, parshiyos, months; else label order. */
   ord: number;
   aliases: string[];
@@ -560,7 +686,40 @@ export interface Subject {
    * older builds.
    */
   kind?: PieceKind;
+  /**
+   * `cal:` subjects only: what the subject is, from unified `cal_kind` (the calendar vocabulary,
+   * not the label): `month` (`cal:03`), `date` (`cal:03-05`, labelled with its date, `5 Kislev`),
+   * `named_date` (a fixed date the vocabulary names, labelled with the name: `cal:03-25`
+   * Chanuka), `named` (a named day with no fixed date, `cal:shabbos_shuva`). A view that
+   * shows "days with a name of their own" reads this, never the label. Absent on other facets.
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  cal_kind?: CalKind;
 }
+
+/** `RecordingDetail.tanya_cycle`: unified `recordings.tanya_cycle` as is. */
+export interface TanyaCycle {
+  cycle: 'regular' | 'leap';
+  /** Always `hm_category_title`: a `שנה מעוברת` / `Leap` or `שנה פשוטה` / `Regular` category title on the row's path. */
+  method: 'hm_category_title';
+  /** The category whose title said it. */
+  hm_category_id: number;
+}
+
+/** `RecordingDetail.hm_event`: unified `recordings.hm_event` as is (`../unified/data/README.md`). */
+export interface HmEvent {
+  /** The category name: the leaf of the row's `התוועדות חסידים` path (else its first path), with its parent where `label_method` says. */
+  label: string;
+  /** `leaf` (the leaf title), `month_parent` (`<parent> · <month leaf>`), `parent_tail` (`<leaf> · <parent after ' - '>`). */
+  label_method: 'leaf' | 'month_parent' | 'parent_tail';
+  /** What `label` says beyond its Hebrew year and the row's dates (`מלוה מלכה`); null when nothing is left. Always a parse of `label`. */
+  name: string | null;
+  /** The leaf category the label was taken from. */
+  hm_category_id: number;
+}
+
+/** `Subject.cal_kind`. */
+export type CalKind = 'month' | 'date' | 'named_date' | 'named';
 
 // ---------------------------------------------------------------------------
 // series.json
@@ -584,7 +743,48 @@ export interface TeacherFolder {
   part_min: number | null;
   part_max: number | null;
   missing_parts: number[];
+  /**
+   * The folder's course: its ancestor at depth 3 of the Drive tree (collection / book / run), so the
+   * maamar folders of one run of classes share it (`../gurari/data/hemshech_maamarim.json` `folders`;
+   * hemshech folders only). Added in pipeline d1-6; absent in older builds, the fixture and other folders.
+   */
+  course?: { path: string; name: string };
+  /**
+   * The folder name (`series`) without its leading sort number `N. ` (catalog `series_name`);
+   * null when the folder has no name of its own. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  series_name?: string | null;
+  /** That sort number (`5. ביום השמיני תרס"ו` → 5), for ordering inside a collection; null when none. Added in pipeline d1-6; absent in older builds and the fixture. */
+  series_no?: number | null;
+  /** `folder_name` when `series_no` is set (read off the folder name by the catalog build), else null. Added in pipeline d1-6; absent in older builds and the fixture. */
+  series_no_method?: 'folder_name' | null;
+  /** `book` without a trailing Hebrew year: a maamar's opening words (`באתי לגני`), else the book itself. Added in pipeline d1-6; absent in older builds and the fixture. */
+  book_dibur?: string | null;
+  /** The year `book` ends in, as an integer (5711), and as written (`תשי"א`); null when it ends in none. Added in pipeline d1-6; absent in older builds and the fixture. */
+  book_year?: number | null;
+  book_year_he?: string | null;
+  /** `book_name` when `book_year` is set (read off `book` by the catalog build), else null. Added in pipeline d1-6; absent in older builds and the fixture. */
+  book_year_method?: 'book_name' | null;
+  /** True when `series_name` already contains the book (quotes and spaces unified, ד"ה dropped); null with no book. Added in pipeline d1-6; absent in older builds and the fixture. */
+  series_has_book?: boolean | null;
+  /** True when `series_name` (ד"ה dropped) is the book itself; null with no book. Added in pipeline d1-6; absent in older builds and the fixture. */
+  series_is_book?: boolean | null;
 }
+
+export interface SeriesSegment {
+  /** HM category id. */
+  id: number;
+  label: string;
+  seg: string | null;
+}
+
+/**
+ * `hm_path`: the HM series category's title after its parent category's (unified `series.name`).
+ * `otzer_work_lang`: the otzer group's work label and language (unified `series.name`).
+ * `teacher_folder`: the folder's own and its parent folder's names, the last two levels of the teacher
+ * catalog's `folder_path` (packages/data `teacherFolderName`; the catalog cannot be rebuilt here).
+ */
+export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder';
 
 export interface Series {
   id: SeriesId;
@@ -596,8 +796,34 @@ export interface Series {
   section_scope: Sid[];
   /** The source label as is: an HM category path or an otzer synthetic label. */
   label: string;
-  /** `label` split on ` / ` (HM, teacher folders) or ` | ` (otzer). */
+  /** `label` split on ` / ` (HM, teacher folders) or ` | ` (otzer). For display; read the fields below for its structure. */
   label_parts: string[];
+  /**
+   * The series' language: the HM category's library or the otzer classes' language (unified
+   * `lang`, mapped to a code); a teacher folder's `teacher.language`. Added in pipeline d1-5.
+   */
+  lang?: LangCode | null;
+  /**
+   * HM: the category path, root first, each category with its type (unified `path`; `seg` is
+   * subject_sources `seg_type`: structural, rebbe, work, section, piece, speaker, series, …);
+   * null for otzer series and teacher folders. Added in pipeline d1-5.
+   */
+  segments?: SeriesSegment[] | null;
+  /** HM: the number and the words after it of the series' `Series #n` category (unified `series_no`, `series_note`). Added in pipeline d1-5. */
+  series_no?: number | null;
+  series_note?: string | null;
+  /**
+   * The series' short display name, the one every site shows for it (search, filters, lists, page
+   * titles); `label` and `label_parts` are the full source text. HM: its own category's title after
+   * its parent's (`ויאמר גו' מחר חדש - תשמ"ה / Series #2`, `Kuntres uMayon / Reb Leibel Altein`);
+   * otzer: the work's label and the classes' language (`תניא (אידיש)`); teacher folder: its own
+   * folder's name after its parent folder's (`Likutei Amarim / Perek 29`). null when there is none
+   * (the teacher's root folder).
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  name?: string | null;
+  /** How `name` was made (`SeriesNameMethod`). Added in pipeline d1-6; absent in older builds and the fixture. */
+  name_method?: SeriesNameMethod | null;
   hm_category_id: number | null;
   /** Classes in the series (unified `units`); null for teacher folders. */
   units: number | null;
@@ -639,6 +865,24 @@ export interface Piece {
   speakers: SpeakerId[];
   /** What the piece is (`PieceKind`). Only `maamar` pieces belong on a maamarim list. Added in pipeline d1-3. */
   kind?: PieceKind;
+  /**
+   * The label already spells `year` (unified subjects `label_year`), so a year mark beside it would
+   * repeat it. null when the piece has no year; absent on a piece only a teacher file names. Added in
+   * pipeline d1-6; absent in older builds and the fixture.
+   */
+  label_year?: boolean | null;
+  /**
+   * The maamar's text online (unified pieces `ext_url`: chabad.org preferred, then chabadlibrary), and which
+   * site it is on, for a "read the maamar" link. Present only when the data has one. Added in pipeline d1-7.
+   */
+  ext_url?: string;
+  ext_src?: 'chabadorg' | 'chabadlibrary';
+  /**
+   * How the piece's work (its `owner` when that is a work) was decided (unified pieces `work_method`): `sid`
+   * (the sid names it), `recordings` (inferred from its recordings: a page says so), or an external list's
+   * method. Present only when the piece has a work. Added in pipeline d1-7.
+   */
+  work_method?: string;
 }
 
 /**
@@ -668,11 +912,21 @@ export interface Cluster {
 // units.json
 // ---------------------------------------------------------------------------
 
+export type TitleMethod = 'source' | 'parts_prefix' | 'part1_marker';
+
 export interface Unit {
   uid: UnitId;
   src: 'hm' | 'otzer';
-  /** otzer `display_title`, or the HM category title. */
+  /** otzer `display_title`, or the HM category title; see `title_method`. */
   title: string;
+  /**
+   * Where `title` comes from. `source`: the source's class title as it is. `parts_prefix`: the
+   * source title was its part 1's title ("… - חלק א'"), so the build took what every part's
+   * title shares, less the part marker. `part1_marker`: the parts share less than that, so only
+   * the title's explicit part-1 marker was dropped (unified `classes`, `../unified/scripts/class_titles.py`; docs/data-layer.md "Class titles").
+   * Added in pipeline d1-5; absent in older builds and the fixture.
+   */
+  title_method?: TitleMethod;
   speaker_id: SpeakerId | null;
   /** Members in class order. */
   r: Ordinal[];
@@ -699,6 +953,18 @@ export interface HmCategory {
   lang: 'en' | 'yi' | null;
   /** HM `series_id` of the category, when it is a series. */
   series_id: number | null;
+  /**
+   * The script of `title` (unified `subject_sources.label_script`): `hebr` with a Hebrew letter,
+   * else `latn`; absent when it has neither. Not the library: 17 Yiddish-library albums have
+   * English titles. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  script?: 'hebr' | 'latn';
+  /**
+   * The number `title` starts with (`9 - Making Chassidim` → 9; unified `subject_sources.label_no`):
+   * the publisher's order of sibling categories, which HM serves nowhere else. Present only when
+   * the title has one. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  no?: number;
 }
 
 export interface OtzerTerm {
@@ -754,6 +1020,13 @@ export interface LuachDay {
   cal: Sid;
   /** The Hebrew date for display, from `@hebcal/core`: `כ״ט כסלו תשפ״ז`, `29 Kislev 5787`. */
   hd: Bilingual;
+  /**
+   * The day and month of `hd` without the year (`כ״ט כסלו`, `29 Kislev`), and the month alone
+   * (`כסלו`, `Kislev`), from the same `@hebcal/core` date: read these, never split `hd`.
+   * Added in pipeline d1-5; absent in older builds and the fixture.
+   */
+  dm?: Bilingual;
+  month?: Bilingual;
   /** Parsha sids of the coming Shabbos, diaspora schedule (two for a double parsha; empty on a yom tov Shabbos). */
   parsha: Sid[];
   /** The same, Israel schedule. */
@@ -788,6 +1061,26 @@ export interface LuachEvent {
   only: 'diaspora' | 'israel' | null;
   /** The archive's `cal:` named-day sid for the event (`cal:rosh_chodesh`, `cal:parshas_zachor`), or null. */
   sid: Sid | null;
+  /**
+   * The event's name without the year, from hebcal's objects, not its strings: a
+   * `RoshHashanaEvent` (the one event hebcal renders with its year, `Rosh Hashana 5787`) is its
+   * `basename()` and that name's Hebrew (`Rosh Hashana`, `ראש השנה`); every other event is `desc`
+   * and `he`. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  name?: Bilingual;
+  /**
+   * hebcal's `basename()`: the holiday the event is a day of (`Chanukah` for every Chanukah day
+   * and its eve, `Pesach` for `Erev Pesach` … `Pesach VIII`, `Rosh Hashana` for both days).
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  base?: string;
+  /**
+   * The names of hebcal's `flags` set on the event (`getFlags()`), in hebcal's bit order:
+   * `CHAG`, `EREV`, `CHANUKAH_CANDLES`, `MINOR_HOLIDAY`, `MODERN_HOLIDAY`, `YOM_KIPPUR_KATAN`,
+   * `BEHAB`, `ROSH_CHODESH` … For an event in both schedules, the diaspora event's flags. A site
+   * tests these, never `desc`. Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  kinds?: string[];
 }
 
 /**
@@ -816,6 +1109,12 @@ export interface DailyReading {
    * `sec:tanya/likkutei_amarim:4`); empty when the reading maps to no subject in `subjects.json`.
    */
   sids: Sid[];
+  /**
+   * Tanya only: hebcal's brief rendering, the portion without the cycle's name
+   * (`renderBrief`: `Likkutei Amarim 33`, where `label` is `Tanya: Likkutei Amarim 33`).
+   * Added in pipeline d1-6; absent in older builds and the fixture.
+   */
+  brief?: Bilingual;
 }
 
 export interface RambamPortion {

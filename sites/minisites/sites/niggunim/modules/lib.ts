@@ -38,23 +38,19 @@ export function conf(ctx: SiteCtx): Conf {
   });
 }
 
-/** Leading track number of a title: "5 - Nigun L'Shabbos" → 5, "01 - V'Somachta" → 1. */
-export function leadNum(t: string): number | null {
-  const m = /^\s*(\d{1,3})\s*[-.)]/.exec(t);
-  return m ? Number(m[1]) : null;
+/** A track's number on its album: HM's position of the item in the category (`UnitRef.pos`), when HM gives one. */
+export function trackNo(r: Row, albumId: number): number | null {
+  return r.units.find((u) => u.uid === albumId)?.pos ?? null;
 }
 
-/** Albums with their tracks in order: by leading number when most titles carry one, else HM order. */
+/**
+ * Albums with their tracks in HM's order (the class order, from HM's track positions; build/derive.ts).
+ * The leading numbers of the titles ("5 - Nigun L'Shabbos") agree with it on every numbered album.
+ */
 export function albums(ctx: SiteCtx): Album[] {
   return ctx.cache('ng-albums', () => {
     const ex = new Set(conf(ctx).exclude);
-    return ctx.albums(undefined, 2).filter((a) => !ex.has(a.id)).map((a) => {
-      const nums = a.rows.map((r) => leadNum(r.title));
-      const most = nums.filter((n) => n !== null).length >= a.rows.length * 0.6;
-      if (!most) return a;
-      const ord = (r: Row) => r.units.find((u) => u.uid === a.id)?.ord ?? 1e6;
-      return { ...a, rows: [...a.rows].sort((x, y) => (leadNum(x.title) ?? 1e6) - (leadNum(y.title) ?? 1e6) || ord(x) - ord(y)) };
-    });
+    return ctx.albums(undefined, 2).filter((a) => !ex.has(a.id));
   });
 }
 
@@ -76,12 +72,16 @@ export function collectionOf(ctx: SiteCtx, a: Album): Collection | null {
   return conf(ctx).collections.find((c) => c.id === a.parent?.id || c.id === a.id) ?? null;
 }
 
-/** "Nichoach · Vol 10" (the collection's name in the language of the album's own title). */
+/** The collection's name in the script of the album's own title (`HmCategory.script`; English when unknown). */
+function inScript(ctx: SiteCtx, a: Album, t: Bilingual): string {
+  return ctx.model.hmCats.get(a.id)?.script === 'hebr' ? t.he : t.en;
+}
+
+/** "Nichoach · Vol 10" (the collection's name in the script of the album's own title). */
 export function albumLabel(ctx: SiteCtx, a: Album): string {
   const c = collectionOf(ctx, a);
   if (!c || c.id === a.id) return a.title;
-  const heb = /[֐-׿]/.test(a.title);
-  return `${heb ? c.title.he : c.title.en} · ${a.title}`;
+  return `${inScript(ctx, a, c.title)} · ${a.title}`;
 }
 
 export function rowData(ctx: SiteCtx, r: Row, x?: [string, string] | null): RowData {
@@ -139,8 +139,7 @@ export function sleeve(ctx: SiteCtx, a: Album, opts: { big?: boolean; n?: boolea
   const h = HUES[a.id % HUES.length] as number;
   const pat = Math.floor(a.id / HUES.length) % 4;
   const c = collectionOf(ctx, a);
-  const heb = /[֐-׿]/.test(a.title);
-  const top = c && c.id !== a.id ? `<span class="ng-sleeve-c" dir="auto">${esc(heb ? c.title.he : c.title.en)}</span>` : '';
+  const top = c && c.id !== a.id ? `<span class="ng-sleeve-c" dir="auto">${esc(inScript(ctx, a, c.title))}</span>` : '';
   const n = opts.n === false ? '' : `<span class="ng-sleeve-n">${a.rows.length}</span>`;
   return `<span class="ng-sleeve ng-p${pat}${opts.big ? ' ng-sleeve-big' : ''}" style="--h:${h}" aria-hidden="true">${top}<span class="ng-sleeve-t" dir="auto">${esc(a.title)}</span>${n}</span>`;
 }

@@ -131,7 +131,8 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
     .filter((x) => !!x.x)
     .map(({ l, x }) => `<li>${ctx.ui(...LINK_TIER[l.tier])}: ${ctx.link(x!)} <span class="count">${ctx.ui(`${l.files_matched} matching files`, `${l.files_matched} קבצים תואמים`)}</span></li>`)
     .join('');
-  const path = s.kind === 'series' && s.label_parts.length > 2 ? s.label_parts.slice(0, -2) : [];
+  // HM: the category path above the two categories `name` is made of (its own and its parent).
+  const path = (s.segments ?? []).slice(0, -2).map((x) => x.label);
   const scope = s.section_scope.map((x) => model.subject(x)).filter((x) => !!x && x.recordings > 0);
   const main =
     `<h1>${ctx.seriesTitle(s)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
@@ -157,7 +158,7 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
       ? volumeList(ctx, model, list)
       : (pages > 1 ? pagedWhy(ctx) : '') + orderedChunks(ctx, model, rows, { start: (page - 1) * PAGE + 1, row: () => ({ speaker: false }) }) + pager(ctx, s.path, page, pages)) +
     `</section>`;
-  const title = s.teacher?.folder_path ?? s.label_parts.slice(-2).join(' / ');
+  const title = s.teacher?.folder_path ?? s.name ?? '';
   return ctx.layout({
     title: pageTitle(title || s.label, page),
     path: route.path,

@@ -181,7 +181,7 @@ const today: ModuleDef = {
       if (!any && !occ) continue;
       const k = keyOf(ctx, kind, sid);
       const s = ctx.subject(sid);
-      const title = s ? { he: s.label_he ?? sid, en: s.label_en ?? s.label_he ?? sid } : { he: occ?.hd.he.replace(/\s+\S+$/, '') ?? sid, en: occ?.hd.en.replace(/\s+\d+$/, '') ?? sid };
+      const title = s ? { he: s.label_he ?? sid, en: s.label_en ?? s.label_he ?? sid } : { he: occ?.dm.he ?? sid, en: occ?.dm.en ?? sid };
       const base = route.path.replace(v, k);
       emitted.push(sid);
       const seen = new Set<RecordingDetail>();

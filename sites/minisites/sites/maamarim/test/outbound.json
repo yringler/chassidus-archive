@@ -9,7 +9,7 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1239
+   "pages": 1129
   },
   {
    "href": "/kol-rabbeinu/",
@@ -75,13 +75,6 @@
    "pages": 1
   },
   {
-   "href": "/kol-rabbeinu/day/03-20/",
-   "from": [
-    "/maamarim/m/a6a490d513/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/kol-rabbeinu/day/03-23/",
    "from": [
     "/maamarim/m/ba29587f64/"
@@ -100,9 +93,10 @@
   {
    "href": "/kol-rabbeinu/day/04-28/",
    "from": [
+    "/maamarim/m/29d2e2c1a7/",
     "/maamarim/m/d4d4689612/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/kol-rabbeinu/day/05-01/",
@@ -116,9 +110,9 @@
    "from": [
     "/maamarim/m/75580b54a1/",
     "/maamarim/m/a29111528c/",
-    "/maamarim/m/a6256f1cf2/"
+    "/maamarim/m/bd4241a68c/"
    ],
-   "pages": 5
+   "pages": 4
   },
   {
    "href": "/kol-rabbeinu/day/05-13/",
@@ -270,9 +264,10 @@
   {
    "href": "/kol-rabbeinu/day/09-28/",
    "from": [
-    "/maamarim/m/574d0010af/"
+    "/maamarim/m/574d0010af/",
+    "/maamarim/m/7aa5984512/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/kol-rabbeinu/day/10-03/",
@@ -327,9 +322,10 @@
   {
    "href": "/kol-rabbeinu/day/11-25/",
    "from": [
-    "/maamarim/m/8f561018db/"
+    "/maamarim/m/8f561018db/",
+    "/maamarim/m/97cdc1a655/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/kol-rabbeinu/day/12-28/",
@@ -362,7 +358,7 @@
   {
    "href": "/kol-rabbeinu/f/5711-10-12/",
    "from": [
-    "/maamarim/m/dce3d451a9/"
+    "/maamarim/m/ccbe3de3dd/"
    ],
    "pages": 1
   },
@@ -567,6 +563,13 @@
    "href": "/kol-rabbeinu/f/5723-03-19/",
    "from": [
     "/maamarim/m/cbf0f98a53/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/kol-rabbeinu/f/5723-04-24/",
+   "from": [
+    "/maamarim/m/86836767c3/"
    ],
    "pages": 1
   },
@@ -804,9 +807,10 @@
   {
    "href": "/kol-rabbeinu/f/5732-04-24/",
    "from": [
-    "/maamarim/m/73c9502273/"
+    "/maamarim/m/73c9502273/",
+    "/maamarim/m/fc5e9b92fd/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/kol-rabbeinu/f/5732-05-10/",
@@ -1246,7 +1250,7 @@
   {
    "href": "/kol-rabbeinu/f/5738-10-12/",
    "from": [
-    "/maamarim/m/8f767a6e49/"
+    "/maamarim/m/e0e63920a4/"
    ],
    "pages": 1
   },
@@ -1295,7 +1299,7 @@
   {
    "href": "/kol-rabbeinu/f/5739-03-19/",
    "from": [
-    "/maamarim/m/01d2c13a7b/"
+    "/maamarim/m/aa3cc5d017/"
    ],
    "pages": 1
   },
@@ -1351,9 +1355,10 @@
   {
    "href": "/kol-rabbeinu/f/5740-03-10/",
    "from": [
+    "/maamarim/m/545a087db2/",
     "/maamarim/m/a818436db1/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/kol-rabbeinu/f/5740-05-10/",
@@ -1408,13 +1413,6 @@
    "href": "/kol-rabbeinu/f/5741-05-10/",
    "from": [
     "/maamarim/m/8038d14c31/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/kol-rabbeinu/f/5741-07-04/",
-   "from": [
-    "/maamarim/m/66b8fe06a3/"
    ],
    "pages": 1
   },
@@ -1615,39 +1613,10 @@
    "pages": 1
   },
   {
-   "href": "/kol-rabbeinu/year/5672/",
-   "from": [
-    "/maamarim/m/a6a490d513/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/kol-rabbeinu/year/5687/",
-   "from": [
-    "/maamarim/m/17aa63ed5c/",
-    "/maamarim/m/41d5dbaa09/"
-   ],
-   "pages": 2
-  },
-  {
-   "href": "/kol-rabbeinu/year/5701/",
-   "from": [
-    "/maamarim/m/bac1923a6e/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/kol-rabbeinu/year/5702/",
-   "from": [
-    "/maamarim/m/a6256f1cf2/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/kol-rabbeinu/year/5711/",
    "from": [
     "/maamarim/m/5228a71289/",
-    "/maamarim/m/dce3d451a9/"
+    "/maamarim/m/ccbe3de3dd/"
    ],
    "pages": 2
   },
@@ -1705,7 +1674,7 @@
   {
    "href": "/kol-rabbeinu/year/5720/",
    "from": [
-    "/maamarim/m/0bfeee7fcc/",
+    "/maamarim/m/93548540a1/",
     "/maamarim/m/97145195ad/",
     "/maamarim/m/dd19ddc207/"
    ],
@@ -1736,7 +1705,7 @@
     "/maamarim/m/1f74bc5ecd/",
     "/maamarim/m/40e0bf32fd/"
    ],
-   "pages": 5
+   "pages": 6
   },
   {
    "href": "/kol-rabbeinu/year/5724/",
@@ -1817,7 +1786,7 @@
     "/maamarim/m/1bafc671b8/",
     "/maamarim/m/3badeea04a/"
    ],
-   "pages": 10
+   "pages": 11
   },
   {
    "href": "/kol-rabbeinu/year/5733/",
@@ -1871,25 +1840,25 @@
     "/maamarim/m/07afea3b64/",
     "/maamarim/m/0c6251a30c/"
    ],
-   "pages": 31
+   "pages": 32
   },
   {
    "href": "/kol-rabbeinu/year/5739/",
    "from": [
-    "/maamarim/m/01d2c13a7b/",
     "/maamarim/m/046b9da4f9/",
-    "/maamarim/m/0872aaf421/"
+    "/maamarim/m/0872aaf421/",
+    "/maamarim/m/099767ee8d/"
    ],
-   "pages": 32
+   "pages": 35
   },
   {
    "href": "/kol-rabbeinu/year/5740/",
    "from": [
     "/maamarim/m/0ca3fb4fb5/",
-    "/maamarim/m/57eee07b79/",
-    "/maamarim/m/64b2819f72/"
+    "/maamarim/m/545a087db2/",
+    "/maamarim/m/57eee07b79/"
    ],
-   "pages": 13
+   "pages": 15
   },
   {
    "href": "/kol-rabbeinu/year/5741/",
@@ -1898,7 +1867,7 @@
     "/maamarim/m/2f907a1a26/",
     "/maamarim/m/5a2db01827/"
    ],
-   "pages": 9
+   "pages": 8
   },
   {
    "href": "/kol-rabbeinu/year/5742/",
@@ -1950,12 +1919,12 @@
     "/maamarim/404.html",
     "/maamarim/about/"
    ],
-   "pages": 1239
+   "pages": 1129
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 7487,
+  "distinct": 7660,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1965,8 +1934,10 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3655,
-  "chassidus.torahlearningtools.com": 50,
-  "otzerhachassidus.com": 1
+  "chabadlibrary.org": 83,
+  "chassidus-content.com": 3798,
+  "chassidus.torahlearningtools.com": 80,
+  "otzerhachassidus.com": 1,
+  "www.chabad.org": 320
  }
 }

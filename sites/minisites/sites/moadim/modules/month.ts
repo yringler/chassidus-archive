@@ -41,9 +41,12 @@ export function smallCount(ctx: SiteCtx, mm: string): number {
 
 const anchorOf = (sid: string) => `d-${sid.slice(4).replace(/_/g, '-')}`;
 
-/** A data label that is a name, not just a date ("Chanuka", not "19 Kislev"). */
-function realName(o: Occ | undefined): boolean {
-  return !!o && !/^\d/.test(o.label.en) && isDaySid(o.sid);
+/**
+ * A date the data names ("Chanuka", not "5 Kislev"): the subject's `cal_kind` is `named_date`
+ * (docs/data-layer.md "Calendar subjects"). A build without `cal_kind` names none.
+ */
+function realName(ctx: SiteCtx, o: Occ | undefined): boolean {
+  return !!o && isDaySid(o.sid) && ctx.subject(o.sid)?.cal_kind === 'named_date';
 }
 
 /** An occasion's rows on a month page: no daily-cycle rows (they would flood the month). */
@@ -90,7 +93,7 @@ function grid(ctx: SiteCtx, mm: string, pageOf: Map<string, number>, base: strin
     const o = occBySid(ctx, sid);
     // Each name once (a day's own name is often also hebcal's), two at most in view; all in the title.
     const named = namedOn(ctx, day).map((x) => x.label);
-    if (realName(o) && o) named.unshift(o.label);
+    if (realName(ctx, o) && o) named.unshift(o.label);
     const seen = new Set<string>();
     const uniq = named.filter((x) => !seen.has(x.en) && !!seen.add(x.en));
     const names = uniq.map((x) => ctx.b(x));

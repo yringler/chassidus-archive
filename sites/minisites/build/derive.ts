@@ -11,21 +11,14 @@ import { flags, HDate, HebrewCalendar } from '@hebcal/core';
 // Daily Tanya cycle
 // ---------------------------------------------------------------------------
 
-const LEAP_RE = /מעוברת|leap/i;
-const REGULAR_RE = /פשוטה|regular/i;
-
-/** `regular` / `leap` for each daily-Tanya row, from the titles on its HM category paths. */
+/**
+ * `regular` / `leap` for each daily-Tanya row: the row's `tanya_cycle` (unified
+ * `recordings.tanya_cycle`, docs/data-layer.md "Daily-Tanya cycle and event labels"). A build
+ * without it gives no cycle.
+ */
 export function deriveCycle(m: Model): Map<string, 'regular' | 'leap'> {
   const out = new Map<string, 'regular' | 'leap'>();
-  for (const r of m.rows) {
-    if (!r.work.includes('work:tanya/daily')) continue;
-    for (const path of r.hm_paths) {
-      const titles = path.map((id) => m.hmCats.get(id)?.title ?? '');
-      if (titles.some((t) => LEAP_RE.test(t))) out.set(r.id, 'leap');
-      else if (titles.some((t) => REGULAR_RE.test(t))) out.set(r.id, 'regular');
-      if (out.has(r.id)) break;
-    }
-  }
+  for (const r of m.rows) if (r.tanya_cycle) out.set(r.id, r.tanya_cycle.cycle);
   return out;
 }
 
@@ -66,8 +59,10 @@ export interface FEvent {
   cal: Sid;
   /** Year sid (`year:5752`) or null. */
   year: Sid | null;
-  /** HM category name: the "התוועדות חסידים" path first; a bare month leaf gets its parent. */
+  /** HM category name of its first row (`hm_event.label`: the "התוועדות חסידים" path first; a bare month leaf gets its parent). */
   label: string | null;
+  /** What `label` says beyond its date and year (`hm_event.name`), or null. */
+  name: string | null;
   rows: RecordingDetail[];
   /** Occasion sids any row is about (a Purim maamar said on 11 Adar is found under both). */
   occasions: Sid[];
@@ -94,20 +89,6 @@ export function calSortKey(sid: Sid): number {
 
 function leaves(r: RecordingDetail): number[] {
   return [...new Set(r.hm_paths.map((p) => p[p.length - 1]).filter((x): x is number => x !== undefined))].sort((a, b) => a - b);
-}
-
-/** The HM category name of a row: its "התוועדות חסידים" path first; a bare month leaf gets its parent. */
-function catLabel(m: Model, r: RecordingDetail): string | null {
-  const paths = r.hm_paths.map((p) => p.map((id) => m.hmCats.get(id)?.title?.trim() ?? ''));
-  const p = paths.find((x) => x.includes('התוועדות חסידים')) ?? paths[0];
-  if (!p || !p.length) return null;
-  const leaf = p[p.length - 1] as string;
-  const parent = p.length > 1 ? (p[p.length - 2] as string) : '';
-  const months = new Set(MONTHS.map((x) => m.bySid.get(`cal:${x}`)?.label_he).filter(Boolean));
-  if (months.has(leaf) && parent && parent !== 'נושאים') return `${parent} · ${leaf}`;
-  const q = parent.split(' - ').slice(1).join(' - ').trim();
-  if (q && !leaf.includes(q)) return `${leaf} · ${q}`;
-  return leaf || null;
 }
 
 /** Parts in the order of the HM class most of them belong to (`units[].ord`), then part_no, then ordinal. */
@@ -138,7 +119,7 @@ export function deriveEvents(rows: RecordingDetail[], m: Model): FEvent[] {
       const days = cals.filter((s) => DAY_RE.test(s));
       const month = days.length ? null : (cals.find((s) => MONTH_RE.test(s))?.slice(4) ?? null);
       const cal = days[0] ?? (month !== null ? `cal:${month}` : (cals[0] ?? ''));
-      e = { key: g, speaker: r.speaker_id, category: r.speaker_id === null ? (leaves(r)[0] ?? null) : null, cal, year, label: catLabel(m, r), rows: [], occasions: [], cals, days, month, secs: 0 };
+      e = { key: g, speaker: r.speaker_id, category: r.speaker_id === null ? (leaves(r)[0] ?? null) : null, cal, year, label: r.hm_event?.label ?? null, name: r.hm_event?.name ?? null, rows: [], occasions: [], cals, days, month, secs: 0 };
       by.set(g, e);
     }
     e.rows.push(r);
@@ -210,6 +191,8 @@ export interface DayCopy {
   leap: boolean;
   cal: Sid;
   hd: LuachDay['hd'];
+  /** The day and month without the year (the luach's `dm`; `hd` in older builds). */
+  dm: LuachDay['hd'];
   parsha: Sid[];
   parsha_il: Sid[];
   named: Sid[];
@@ -257,7 +240,7 @@ export function deriveDays(m: Model, occMin = 5, opts: { holidays?: boolean } = 
       next = { d: x.d, sid: hit };
       own[i] = next;
     }
-    out[i] = { d: x.d, hy: x.hy, leap: isLeapYear(x.hy), cal: x.cal, hd: x.hd, parsha: x.parsha, parsha_il: x.parsha_il, named: x.named, next_occ: next };
+    out[i] = { d: x.d, hy: x.hy, leap: isLeapYear(x.hy), cal: x.cal, hd: x.hd, dm: x.dm ?? x.hd, parsha: x.parsha, parsha_il: x.parsha_il, named: x.named, next_occ: next };
   }
   if (opts.holidays === false) return out;
   const names = days.map((x) => holidayBasenames(x.d));

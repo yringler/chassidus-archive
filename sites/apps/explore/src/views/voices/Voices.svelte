@@ -83,7 +83,7 @@
     if (g.unit != null) return data.unit(g.unit)?.title ?? '';
     if (g.series != null) {
       const s = data.seriesOf(g.series);
-      return s ? (s.label_parts.at(-1) ?? s.label) : '';
+      return s ? s.name || s.label : '';
     }
     return '';
   }

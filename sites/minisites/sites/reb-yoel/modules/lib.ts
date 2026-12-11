@@ -3,7 +3,7 @@
  * Nothing here names Reb Yoel: the teacher comes from the site's selection, so another
  * teacher's site can reuse these modules unchanged (see the README).
  */
-import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
+import type { Bilingual, RecordingDetail, Series, SeriesSegment } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { num } from '../../../framework/shared/format';
@@ -19,60 +19,38 @@ export function strList(p: Params, k: string): string[] {
   return Array.isArray(v) ? v.map(String) : [];
 }
 
-const LANG_PARTS: Record<string, 'he' | 'yi' | 'en'> = {
-  'אידיש': 'yi', yi: 'yi', 'לשון הקודש': 'he', he: 'he', 'אנגלית': 'en', English: 'en', en: 'en',
-};
-
-/** The speakers' Hebrew names in the selection (a series path part equal to one is dropped). */
-function speakerNames(ctx: SiteCtx): Set<string> {
-  return ctx.cache('ry:speakerNames', () => {
-    const out = new Set<string>();
-    for (const r of ctx.rows) {
-      if (r.speaker_id === null) continue;
-      const s = ctx.model.speakers.get(r.speaker_id);
-      if (s?.name_he) out.add(s.name_he.trim());
-    }
-    return out;
-  });
-}
-
-const SERIES_RE = /^Series\s*#\s*(\d+)\s*(.*)$/;
-
 export interface SeriesLabel {
   /** HTML: data parts in isolates, the "Series N" token as chrome in both languages. */
   html: string;
   /** Plain text for <title>. */
   plain: Bilingual;
-  /** Language of the series' source category, when the label says. */
+  /** Language of the series (`Series.lang`: the HM library or the otzer classes' language). */
   lang: 'he' | 'yi' | 'en' | null;
 }
 
+const LANG_EN = { he: 'Hebrew', yi: 'Yiddish', en: 'English' } as const;
+const LANG_HE = { he: 'לשון הקודש', yi: 'אידיש', en: 'אנגלית' } as const;
+
 /**
- * A series label cleaned for display (reb-yoel.md "Data needs"). HM labels are whole category
- * paths (`אידיש / ספרים / אדמו"ר הזקן / תניא / תניא - לקוטי אמרים / ר' יואל כהן / Series # 1 …`);
- * otzer labels are `work | language | N classes`. Kept: the part naming the sefer or maamar and
- * the series number; dropped: the language root, the shelf names and the teacher's own name.
+ * A series label for display (reb-yoel.md "Data needs"), from the series' typed path
+ * (`Series.segments`). HM: the category above the teacher's and those under it, with the
+ * `Series #n` category as "Series n" (`series_no`, `series_note`); the library root and the
+ * teacher's own category are dropped. otzer: the sefer and the language.
  */
 export function seriesLabel(ctx: SiteCtx, s: Series): SeriesLabel {
   return ctx.cache(`ry:serlabel:${s.id}`, () => {
-    const parts = s.label_parts.map((x) => x.trim()).filter(Boolean);
-    let lang: SeriesLabel['lang'] = null;
+    const lang: SeriesLabel['lang'] = s.lang ?? null;
     const workHe = s.work ? (ctx.subject(s.work)?.label_he ?? null) : null;
     const workEn = s.work ? (ctx.subject(s.work)?.label_en ?? null) : null;
-    let keep: string[];
-    if (parts[0]?.startsWith('work:')) {
-      lang = LANG_PARTS[parts[1] ?? ''] ?? null;
-      keep = [];
-    } else {
-      if (parts[0] && LANG_PARTS[parts[0]]) lang = LANG_PARTS[parts[0]] ?? null;
-      const names = speakerNames(ctx);
-      const at = parts.findIndex((x) => names.has(x));
-      if (at > 0) keep = [parts[at - 1] as string, ...parts.slice(at + 1)];
-      else keep = parts.slice(-2);
-      keep = keep.filter((x) => !LANG_PARTS[x] && !names.has(x));
+    const segs = s.segments ?? [];
+    let keep: SeriesSegment[] = [];
+    if (segs.length) {
+      const at = segs.findIndex((x) => x.seg === 'speaker');
+      keep = at > 0 ? [segs[at - 1] as SeriesSegment, ...segs.slice(at + 1)] : segs.slice(-2);
+      keep = keep.filter((x) => x !== segs[0] && x.seg !== 'speaker');
     }
-    // The sefer's name leads unless a kept part already names it.
-    const lead = workHe && !keep.some((x) => x.includes(workHe)) ? workHe : null;
+    // The sefer's name leads unless a kept category is a work (it names the sefer).
+    const lead = workHe && !keep.some((x) => x.seg === 'work') ? workHe : null;
     const htmlParts: string[] = [];
     const he: string[] = [];
     const en: string[] = [];
@@ -81,23 +59,22 @@ export function seriesLabel(ctx: SiteCtx, s: Series): SeriesLabel {
       he.push(lead);
       en.push(workEn ?? lead);
     }
-    if (parts[0]?.startsWith('work:') && parts[1]) {
-      const l = LANG_PARTS[parts[1]];
-      htmlParts.push(l ? ctx.t(l) : `<span dir="auto">${esc(parts[1])}</span>`);
-      he.push(parts[1]);
-      en.push(l === 'he' ? 'Hebrew' : l === 'yi' ? 'Yiddish' : l === 'en' ? 'English' : parts[1]);
+    if (s.src === 'otzer' && lang) {
+      htmlParts.push(ctx.t(lang));
+      he.push(LANG_HE[lang]);
+      en.push(LANG_EN[lang]);
     }
     for (const x of keep) {
-      const m = SERIES_RE.exec(x);
-      if (m) {
-        const rest = (m[2] ?? '').replace(/^[-–\s]+/, '').trim();
-        htmlParts.push(`${bi(`Series ${m[1]}`, `סדרה ${m[1]}`)}${rest ? ` <span dir="auto">${esc(rest)}</span>` : ''}`);
-        he.push(`סדרה ${m[1]}${rest ? ` ${rest}` : ''}`);
-        en.push(`Series ${m[1]}${rest ? ` ${rest}` : ''}`);
+      if (x.seg === 'series' && s.series_no != null) {
+        const n = s.series_no;
+        const rest = s.series_note ?? '';
+        htmlParts.push(`${bi(`Series ${n}`, `סדרה ${n}`)}${rest ? ` <span dir="auto">${esc(rest)}</span>` : ''}`);
+        he.push(`סדרה ${n}${rest ? ` ${rest}` : ''}`);
+        en.push(`Series ${n}${rest ? ` ${rest}` : ''}`);
       } else {
-        htmlParts.push(`<span dir="auto">${esc(x)}</span>`);
-        he.push(x);
-        en.push(x);
+        htmlParts.push(`<span dir="auto">${esc(x.label)}</span>`);
+        he.push(x.label);
+        en.push(x.label);
       }
     }
     if (!htmlParts.length) {

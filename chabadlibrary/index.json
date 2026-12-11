@@ -1,0 +1,95 @@
+{
+ "project": "chabadlibrary",
+ "subject": "chabadlibrary.org/books (Lubavitch library) JSON API: book trees down to entries (heading, order, first page) for Ayin-Beis, Melukat, Toras Menachem 5710-5733, Rayatz SHM, Toras Shmuel, Maamarei Admur HaZaken, Umaayan; six-word openings of selected maamarim; captured 2026-12-11; metadata only",
+ "entry_doc": "README.md",
+ "facts": {
+  "requests_in_scope": 664,
+  "requests_discarded": 162,
+  "captured": "2026-12-11",
+  "api": "https://chabadlibrary.org/books/api/main?path=<id>",
+  "rate": "one at a time, 2.5 s apart; curl --compressed (brotli)",
+  "nodes": 3292,
+  "entries": 3106,
+  "ayin_beis_entries": 141,
+  "melukat_entries": 214,
+  "melukat_maamarim": 211,
+  "melukat_parts": [
+   52,
+   57,
+   61,
+   44
+  ],
+  "toras_menachem_volumes": 73,
+  "toras_menachem_entries": 2300,
+  "openings": 813,
+  "openings_found": 752,
+  "tm_years_opened": [
+   5713,
+   5714,
+   5715,
+   5716,
+   5718,
+   5724,
+   5725,
+   5726,
+   5729,
+   5731,
+   5732
+  ],
+  "tm_years_deferred": [],
+  "public_url": "https://chabadlibrary.org/books/<cl_id>",
+  "copyright": "all rights reserved (Library of Agudas Chassidei Chabad / Kehot); only metadata and six-word openings committed; owner approved capture 2026-12-11; C2b (the five deferred Toras Menachem years, 259 pages) and C3 (Melukat first pages, 214) approved 2026-12-11"
+ },
+ "files": [
+  {
+   "path": "docs/capture.md",
+   "about": "requests (incl. the discarded over-fetch), counts, derived fields with checks: strip_markup, page_last, TM genre (id block holds only in vols 31-50), openings; English-title years and what was found; Melukat"
+  },
+  {
+   "path": "data/README.md",
+   "about": "column definitions, derivation rules and recipes for nodes/ and openings/"
+  },
+  {
+   "path": "data/nodes/",
+   "manifest": "data/nodes/manifest.json",
+   "format": "jsonl",
+   "rows": 3292,
+   "key": "cl_id",
+   "shards": 17,
+   "about": "one row per node: book, parent, depth, ord, heading (strip_markup), node_type, children, left (first page), page_last (next_sibling_left), id_block, TM genre (cl_id_block / cl_heading_type_word), URL, source_url, fetched"
+  },
+  {
+   "path": "data/openings/",
+   "manifest": "data/openings/manifest.json",
+   "format": "jsonl",
+   "rows": 813,
+   "key": "cl_id",
+   "shards": 3,
+   "about": "first six words of the maamar from its first page (cl_first_page_words): 141 Ayin-Beis, 214 Melukat (C3) and 458 Toras Menachem entries (11 years, C2 and C2b), 752 found"
+  },
+  {
+   "path": "raw/README.md",
+   "about": "recapture rules C1 (trees) and C2 (first pages): URL, curl/brotli, rate, backoff, expected counts, deferred items, quirks, untrusted-content and copyright notes"
+  },
+  {
+   "path": "raw/SHA256SUMS",
+   "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-11 captures"
+  },
+  {
+   "path": "scripts/fetch.py",
+   "about": "resumable fetcher (curl --compressed), tree, openings, years (C2b) and melukat (C3) steps, English-title year selection; appends raw/manifest.jsonl"
+  },
+  {
+   "path": "scripts/rules.py",
+   "about": "derivation rules: strip_markup, volume_year, id_block, heading_type, classify_tm_volume, opening_words"
+  },
+  {
+   "path": "scripts/build.py",
+   "about": "raw/ -> data/ (nodes/, openings/) and raw/SHA256SUMS; deterministic"
+  },
+  {
+   "path": "scripts/test_build.py",
+   "about": "unit tests of rules.py and checks of the committed data"
+  }
+ ]
+}

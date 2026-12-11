@@ -1,13 +1,8 @@
 {
  "R1": {
   "archive": {
-   "page-series-index": 1,
-   "page-slice": 46,
-   "page-source": 2,
-   "page-speaker": 13,
-   "page-subject page-calendar": 4,
-   "page-subject page-genre": 1,
-   "page-subject page-parsha": 1,
+   "page-slice": 5,
+   "page-speaker": 7,
    "page-subject page-work": 1
   },
   "mini/_root": {
@@ -36,7 +31,7 @@
   "mini/maamarim": {
    "site:alefbeis": 1,
    "site:piece": 1,
-   "site:rebbe": 4,
+   "site:rebbe": 3,
    "site:sefer": 2
   },
   "mini/moadim": {
@@ -54,7 +49,7 @@
   },
   "mini/reb-yoel": {
    "site:maamarim": 1,
-   "site:section": 3,
+   "site:section": 2,
    "site:toc": 1
   },
   "mini/sippurim": {

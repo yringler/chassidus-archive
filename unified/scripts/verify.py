@@ -308,6 +308,42 @@ def check_series():
     miss = [c for c in (717, 690, 664, 651) if c not in got]
     if miss:
         errs.append(f'YK series_links: no tier-A link to HM series {miss}')
+    # `name` (series.py series_name / otzer_series_name): every series has one, made by its source's rule.
+    import series as SR
+    for r in ser:
+        want = (SR.series_name(r['path']), 'hm_path') if r['src'] == 'hm' else (r['name'], 'otzer_work_lang')
+        if not r['name'] or (r['name'], r['name_method']) != want:
+            errs.append(f'series {r["ser_id"]}: name {r["name"]!r} / {r["name_method"]} breaks its rule')
+    for path, want in (([{'label': 'אידיש', 'seg': 'structural'}, {'label': 'ונחה עליו - תשכ"ה', 'seg': 'piece'},
+                         {'label': 'Series #1', 'seg': 'series'}], 'ונחה עליו - תשכ"ה / Series #1'),
+                       ([{'label': 'Seforim', 'seg': 'structural'}, {'label': 'Reb Leibel Altein', 'seg': 'speaker'}],
+                        'Reb Leibel Altein')):
+        if SR.series_name(path) != want:
+            errs.append(f'series_name({[x["label"] for x in path]}) = {SR.series_name(path)!r}, expected {want!r}')
+    if SR.otzer_series_name('תניא', 'אידיש') != 'תניא (אידיש)':
+        errs.append('otzer_series_name: expected "תניא (אידיש)"')
+    return errs
+
+
+def check_label_year():
+    """subjects `label_year` (subjects.py label_year): a bool on every piece with a year, null elsewhere; the rule
+    on known labels (a reordered year spelling, a year with no quote mark, a label with no year)."""
+    import subjects as SJ
+    errs = []
+    for sid, label, want in (('piece:rebbe:5744:פדה_בשלום', 'פדה בשלום - י"ב תמוז תשד"מ', True),
+                             ('piece:rebbe:5700:בלילה_ההוא', 'בלילה ההוא התש', True),
+                             ('piece:rebbe:5712:כימי_צאתך_לעיונא', 'כימי צאתך לעיונא', False),
+                             ('piece:rebbe:5715:x', 'ויקח - תשט"ו', True),
+                             ('piece:none:0:x', 'x', None), ('work:tanya', 'תניא', None)):
+        if SJ.label_year(sid, label) != want:
+            errs.append(f'label_year({sid}, {label}) != {want}')
+    subj = load('subjects')
+    if subj is None:
+        return errs
+    for r in subj:
+        has_year = r['sid'].startswith('piece:') and r['sid'].split(':')[2] != '0'
+        if has_year != isinstance(r['label_year'], bool):
+            errs.append(f'subjects {r["sid"]}: label_year {r["label_year"]!r}')
     return errs
 
 
@@ -316,11 +352,13 @@ def check_review():
     rv = load('review')
     if rv is None:
         return None
-    names = {f'data/overrides/{n}.json' for n in build.OVERRIDE_NAMES}
+    names = {f'data/overrides/{n}.json' for n in build.OVERRIDE_NAMES} | {'data/vocab/hemshechim.json'}
     errs = []
     for r in rv:
         if r['status'] not in ('open', 'decided'):
             errs.append(f'review {r["key"]}: status {r["status"]!r}')
+        if r['override_file'] == 'data/vocab/hemshechim.json' and r['kind'] != 'hemshech_source_diff':
+            errs.append(f'review {r["key"]}: only hemshech_source_diff rows name hemshechim.json')
         if r['status'] == 'open' and (r['override_file'] not in names or not r['override_key']):
             errs.append(f'review {r["key"]} ({r["kind"]}): open but names no override file/key')
     return errs
@@ -365,6 +403,44 @@ def check_pieces():
     bad = [r['rid'] for r in rec if r['src'] == 'otzer' and r['piece_method'] == 'dibur_year'
            and r['piece_sid'] not in hm]
     return [f'{len(bad)} dibur_year recordings carry a piece sid no HM recording has, e.g. {bad[:5]}'] if bad else []
+
+
+def check_piece_layer():
+    """pieces/ (pipeline d1-6): one row per piece a recording carries, the same set as the subjects' pieces, counts
+    that match the recordings, aliases that are no piece's own sid, known methods."""
+    rec, pcs, subj, src = load('recordings'), load('pieces'), load('subjects'), load('subject_sources')
+    if rec is None or pcs is None or subj is None:
+        return None
+    errs = []
+    sids = {p['sid'] for p in pcs}
+    if sids != {s['sid'] for s in subj if s['facet'] == 'piece'}:
+        errs.append('pieces/ and the piece rows of subjects/ differ')
+    n = collections.Counter((r['piece_sid'], r['src']) for r in rec if r['piece_sid'])
+    for p in pcs:
+        if (p['hm_recordings'], p['otzer_recordings']) != (n[(p['sid'], 'hm')], n[(p['sid'], 'otzer')]):
+            errs.append(f'pieces {p["sid"]}: counts differ from recordings')
+        if not p['hm_recordings'] + p['otzer_recordings']:
+            errs.append(f'pieces {p["sid"]}: no recording carries it')
+    aliases = [a for p in pcs for a in p['alias_sids']]
+    if len(aliases) != len(set(aliases)) or set(aliases) & sids:
+        errs.append('pieces: an alias sid is listed twice or is a piece of its own')
+    methods = {'dibur_year', 'dibur_only', 'none', 'hemshech', 'hm_label', 'hm_title', 'title', 'folder_ambiguous',
+               # pipeline d1-7 (ext_sources.py)
+               'chabadorg_title_year', 'chabadorg_toc_parsha', 'cl_opening_year', 'cl_heading', 'toc_number',
+               'hb_opening', 'chabadorg_translit_year', 'hm_lehavin'}
+    for r in rec:
+        if r['piece_method'] is not None and r['piece_method'] not in methods:
+            errs.append(f'recordings {r["rid"]}: piece_method {r["piece_method"]}')
+        if r['piece_sid'] and r['piece_sid'] not in sids:
+            errs.append(f'recordings {r["rid"]}: piece_sid {r["piece_sid"]} not in pieces/')
+        if bool(r['piece_sid']) != bool(r['piece_raw_sid']) or (r['piece_sid'] is None) != \
+                (r['piece_method'] in (None, 'folder_ambiguous')):
+            errs.append(f'recordings {r["rid"]}: piece_sid, piece_raw_sid and piece_method disagree')
+    for r in src or []:
+        bad = [s for s in r['sids'] if s.startswith('piece:') and s not in sids]
+        if bad:
+            errs.append(f'subject_sources {r["key"]}: piece sids not in pieces/ {bad[:2]}')
+    return errs[:50]
 
 
 def check_recording_ids():
@@ -534,10 +610,12 @@ CHECKS = [
     ('anchors (SPEC 8)', check_anchors),
     ('recordings: row counts', check_recordings),
     ('recordings: source, speaker, series and cluster ids resolve', check_recording_ids),
-    ('series_links: share rule, YK anchor 717/690/664/651 tier A', check_series),
+    ('series_links: share rule, YK anchor 717/690/664/651 tier A; series name rule', check_series),
+    ('subjects label_year: a bool on every piece with a year', check_label_year),
     ('review: every open row names its override file and key', check_review),
     ('transcript_priority: ranks, scores, YK 6718-6756 series_unplaced', check_transcripts),
     ('recordings: dibur_year pieces are HM pieces', check_pieces),
+    ('pieces: one per carried piece, counts, aliases, methods', check_piece_layer),
     ('clusters: disjoint, id = smallest member', check_clusters),
     ('counts within 2% of SPEC 4, or explained', check_counts),
 ]

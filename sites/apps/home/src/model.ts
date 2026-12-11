@@ -289,12 +289,12 @@ export function todayMonths(luach: Luach, bySid: Map<string, Subject>, links: Li
   const reading = (x: LuachDay['learning']['tanya'], fallback: string | null, heOnly = false): [string, string, string] | null => {
     if (!x) return null;
     const path = (x.sids.length ? bySid.get(x.sids[0]!)?.path : undefined) ?? fallback;
-    // "Tanya: Likkutei Amarim, 4" → "Likkutei Amarim, 4": the strip's own label already says Tanya.
-    // Rambam: the data's Hebrew halachos labels (`halachos[].label_he`) when the build has them.
-    const he = x.halachos?.length ? x.halachos.map((h) => h.label_he).join(', ') : x.label.he.replace(/^תניא:\s*/, '');
+    // Tanya: the luach's `brief` ("Likkutei Amarim 33"), as the strip's own label already says Tanya;
+    // the full label in builds without it. Rambam: the data's Hebrew halachos labels (`halachos[].label_he`).
+    const he = x.halachos?.length ? x.halachos.map((h) => h.label_he).join(', ') : (x.brief ?? x.label).he;
     // The Rambam is named by its Hebrew halachos in both interface languages (hebcal's English
     // names, "Ritual Slaughter", are not what anyone learning it calls it).
-    const en = heOnly ? he : x.label.en.replace(/^Tanya:\s*/, '');
+    const en = heOnly ? he : (x.brief ?? x.label).en;
     return path ? [en, he, path] : null;
   };
   const months = new Map<string, TodayMonth>();

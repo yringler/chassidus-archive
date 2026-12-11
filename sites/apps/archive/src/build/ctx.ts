@@ -107,37 +107,38 @@ export function createCtx(model: Model, assets: CtxAssets): Ctx {
     return model.unit(e.id)?.path ?? null;
   };
 
-  // Loose comparison of a label part with a name: quotes, geresh and spacing ignored.
-  const loose = (x: string | null | undefined): string => (x ?? '').replace(/["'״׳`]/g, '').replace(/\s+/g, ' ').trim();
+  // A series' title reads its fields (`name`, `lang`, typed `segments`), never its label text.
   const seriesTitle = (s: Series, within: SeriesTitleWithin = {}): string => {
     const sp = model.speaker(s.speaker_id);
     const dropWork = within.work !== undefined && within.work === s.work;
     const dropSpeaker = within.speaker !== undefined && within.speaker === s.speaker_id;
     if (s.src === 'otzer' && s.kind === 'series') {
       const work = model.subject(s.work);
-      const lang = s.label_parts[1];
+      const ln = s.lang ? LANG_NAMES[s.lang] : undefined;
+      const lang = ln ? ui(ln[0], ln[1]) : '';
       const parts: string[] = [];
-      if (!dropWork) parts.push(work ? pick(work.label_he, work.label_en) : text(s.label_parts[0]));
+      if (!dropWork) parts.push(work ? pick(work.label_he, work.label_en) : text(s.name ?? s.label));
       if (sp && !dropSpeaker) parts.push(pick(sp.name_he, sp.name_en));
       const lead = parts.join(' — ');
-      return lead ? lead + (lang ? ` (${text(lang)})` : '') : lang ? text(lang) : '';
+      return lead ? lead + (lang ? ` (${lang})` : '') : lang;
     }
-    let p = s.label_parts.length ? s.label_parts : [s.label];
-    if (dropWork) {
-      // Drop the path down to the part that names the page's work ("תניא - לקוטי אמרים" on Likkutei Amarim).
-      const w = model.subject(s.work);
-      const names = [w?.label_he, w?.label_en].map(loose).filter(Boolean);
-      const k = p.findLastIndex((x) => names.some((n) => loose(x).includes(n) || n.includes(loose(x))));
-      if (k >= 0) p = p.slice(k + 1);
+    // A teacher folder keeps its `name` (own and parent folder) in every context: its parent folder is
+    // often the collection (language, venue), which tells two copies of a course apart.
+    // HM: within a work or a speaker, the typed path below the work's category, without the speaker's.
+    const segs = s.segments;
+    if (segs && (dropWork || dropSpeaker)) {
+      let p = segs;
+      if (dropWork) {
+        const k = p.findLastIndex((x) => x.seg === 'work');
+        if (k >= 0) p = p.slice(k + 1);
+      }
+      if (dropSpeaker) p = p.filter((x) => x.seg !== 'speaker');
+      return p
+        .slice(-2)
+        .map((x) => text(x.label))
+        .join(' / ');
     }
-    if (dropSpeaker && sp) {
-      const names = new Set([sp.name_he, sp.name_en].map(loose).filter(Boolean));
-      p = p.filter((x) => !names.has(loose(x)));
-    }
-    return p
-      .slice(-2)
-      .map((x) => text(x))
-      .join(' / ');
+    return text(s.name || s.label);
   };
 
   const label = (e: Entity): string => {

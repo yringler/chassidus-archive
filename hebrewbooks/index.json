@@ -1,0 +1,30 @@
+{
+  "project": "hebrewbooks",
+  "subject": "The Kehot מפתח (table of contents) of Hemshech Samach-Vav (HebrewBooks 58811) and Hemshech Ayin-Beis (58807-58809), captured 2026-12-11 with the owner's approval while a permission request to hebrewbooks.org is pending, as one row per maamar, compared with unified/data/vocab/hemshechim.json",
+  "entry_doc": "README.md",
+  "facts": {
+    "volumes": {"58811": "ספר המאמרים תרס\"ו (Samach-Vav), 61 rows", "58807": "בשעה שהקדימו תער\"ב ח\"א, 31 rows", "58808": "ח\"ב, 25 rows", "58809": "ח\"ג, 37 rows"},
+    "rows": 154,
+    "requests": "18 single-page PDFs from https://beta.hebrewbooks.org/pagefeed/hebrewbooks_org_<id>_<n>.pdf, 3.5 s apart, 2026-12-11",
+    "text_source": "HebrewBooks' OCR text layer of scanned pages (fonts not embedded), read by word position; every row checked against the page image; 70 fields and 1 heading corrected by hand",
+    "pdf_page_offsets": {"58811": 8, "58807": 8, "58808": -326, "58809": -628},
+    "ayin_beis_coverage": "nos. 1-93 (Shavuos 5672 - Vayeshev 5675) of the 144 maamarim the foreword counts; the rest are in a volume not captured",
+    "comparison": "samach-vav: 42 ours vs 61 מפתח rows; 19 missing from ours, 6 occasions differ, 6 entries out of order, 2 merged entries, 2 not in the מפתח. ayin-beis (5672-5673): 43 ours vs 47 rows; 8 missing from ours, 1 occasion differs, 4 of ours not in the hemshech",
+    "permission": "Terms of Use forbid scripted copying (4b) and deep links (4i) without consent; this capture only, owner-approved 2026-12-11; request pending"
+  },
+  "files": [
+    {"path": "docs/hemshech-toc.md", "about": "what the מפתח lists; comparison with vocab/hemshechim.json (matches, splits, order, occasions, missing, with counts); method and what was not verified"},
+    {"path": "data/README.md", "about": "column definitions of every data file"},
+    {"path": "data/hemshech_toc.json", "format": "json", "rows": 154, "key": "hemshech + no", "about": "one row per maamar per volume: hemshech, book_id, volume, no, dibur, summary, said, year, sections (Ayin-Beis), page_printed, pdf_page (offset_measured), source_url, text_method, fixed_fields, note"},
+    {"path": "data/volumes.json", "about": "hand-made: the four volumes, their מפתח pages, offset anchors, year at start, footnotes"},
+    {"path": "data/toc_corrections.json", "about": "hand-made: 71 OCR corrections, each checked against the page image; verified by build.py"},
+    {"path": "data/vocab_crosswalk.json", "rows": 85, "about": "hand-made: each entry of unified/data/vocab/hemshechim.json -> מפתח row numbers, match and occasion verdicts"},
+    {"path": "raw/README.md", "about": "recapture rules: URLs, ids, pages, rate, expected sizes, OCR quirks, ToS and the owner's approval"},
+    {"path": "raw/SHA256SUMS", "about": "sha256 of bytes and of the text layer, and size, of the 18 captured PDFs"},
+    {"path": "scripts/fetch_toc.py", "about": "fetch the listed pages (stdlib, 3.5 s apart, max 40)"},
+    {"path": "scripts/tocparse.py", "about": "parse a מפתח page from pdftotext -bbox word boxes; Hebrew numerals"},
+    {"path": "scripts/build.py", "about": "build data/hemshech_toc.json with corrections and checks"},
+    {"path": "scripts/compare.py", "about": "check the crosswalk and print the comparison counts"},
+    {"path": "scripts/test_tocparse.py", "about": "unit tests of parser and normalisation"}
+  ]
+}

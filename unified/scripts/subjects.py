@@ -35,6 +35,8 @@ from collections import Counter, defaultdict
 
 import ids
 import norm as N
+import pieces
+import text_fields
 
 OVERRIDES = ('subjects',)
 
@@ -469,6 +471,7 @@ class Folder:
         self.c = cls
         self.named_reg = {}       # (work, skeleton) -> slug
         self.tag_reg = {}         # tag key -> slug
+        self.not_piece = Counter()  # reason -> leaf labels that name no piece (pieces.not_a_piece)
 
     # --- concept ids that need a registry
     def named_sid(self, work, label, base=None):
@@ -715,11 +718,15 @@ class Folder:
                 own = [self.named_sid(w, label)]
                 S.base = own[0]
             elif is_leaf or t == 'titled_with_year':
-                seg = 'piece'
                 y = val if t == 'titled_with_year' else S.year
                 owner = (v.rebbe_of_year(y) if y else None) or self.resolve_tolt(S) or S.rebbe or 'none'
+                # a niggun album, a story shelf, a sicha excerpt, a series label: a `title`, no piece (pieces.py)
+                why = pieces.not_a_piece(owner, owner in v.works or owner == 'to_lt', S.f['genre'], label)
+                seg = 'piece' if why is None else 'title'
+                if why:
+                    self.not_piece[why] += 1
                 # an English label is a title, not a dibur: no piece id (it could never meet its Hebrew sibling)
-                own = [self.piece_sid(owner, y, label)] if is_heb(label) else []
+                own = [self.piece_sid(owner, y, label)] if is_heb(label) and why is None else []
                 if y:
                     S.add(f'year:{y}')
                     S.year = y
@@ -758,6 +765,40 @@ def piece_sid(owner, year, text):
     if not words:
         words = ['x']
     return f'piece:{owner or "none"}:{year or 0}:{"_".join(words)}'
+
+
+_HEB_UNITS = ((400, 'ת'), (300, 'ש'), (200, 'ר'), (100, 'ק'), (90, 'צ'), (80, 'פ'), (70, 'ע'), (60, 'ס'),
+              (50, 'נ'), (40, 'מ'), (30, 'ל'), (20, 'כ'), (10, 'י'), (9, 'ט'), (8, 'ח'), (7, 'ז'), (6, 'ו'),
+              (5, 'ה'), (4, 'ד'), (3, 'ג'), (2, 'ב'), (1, 'א'))
+
+
+def heb_letters(n):
+    """745 -> 'תשמה' (15 and 16 as טו / טז), no quote marks."""
+    out = ''
+    for v, c in _HEB_UNITS:
+        if n % 100 in (15, 16) and v < 100:
+            return out + ('טו' if n % 100 == 15 else 'טז')
+        while n >= v:
+            out += c
+            n -= v
+    return out
+
+
+def label_year(sid, label):
+    """Piece `label_year`: does the label already spell the piece's year (the year in its sid)? True when the
+    label's first Hebrew year (N.find_year: any letter order, ה' prefix, תשד"מ) is that year, or when the year's
+    letters appear in the label once quotes and marks are dropped ('בלילה ההוא התש'). null for other facets and
+    for a piece with no year. Sites show a year mark beside a piece label only when this is false."""
+    if not sid.startswith('piece:'):
+        return None
+    y = int(sid.split(':')[2] or 0)
+    if not y:
+        return None
+    text = label or ''
+    if N.find_year(text) == y:
+        return True
+    flat = re.sub(r'\s+', ' ', N.strip_quotes(N.unify_quotes(N.strip_marks(text))))
+    return heb_letters(y % 1000) in flat
 
 
 def extract_dates(v, c, text):
@@ -982,6 +1023,7 @@ def run(ctx):
         """Fold every source; forced: {(src_kind, id): sids}. -> sources dict, states."""
         F.named_reg.clear()
         F.tag_reg.clear()
+        F.not_piece.clear()
         src = {}
         oz_state = {}
         for tid in order:
@@ -1145,6 +1187,15 @@ def run(ctx):
             if b:
                 d['section'] = sorted(set(d['section']) | {f'{b}:{"v" if kind == "v" else ""}{k}' for k in nums})
                 d['from_title'].append('section')
+        if not any(re.fullmatch(r'sec:.+:v?\d+', s) for s in d['section']):
+            # pipeline d1-7 (owner decision 5): a work whose titles open with a division word before the number
+            # (works.json section_words: Kuntres uMaayan `מאמר ב`, Etz HaChaim `אות ט - י`)
+            w = most_specific_work(d['work'])
+            sw = (V.works.get(w) or {}).get('section_words') if w else None
+            nums = text_fields.numbered_division(title, sw) if sw else []
+            if nums:
+                d['section'] = sorted(set(d['section']) | {f'sec:{w}:{k}' for k in nums})
+                d['from_title'].append('section')
         if x.get('dh') and not d['piece']:
             y = int(d['year'][0][5:]) if len(d['year']) == 1 else x.get('year')
             owner = (V.rebbe_of_year(y) if y else None) or most_specific_work(d['work']) or x.get('work') or \
@@ -1246,7 +1297,7 @@ def run(ctx):
         q = queue_of.get((kind, i))
         if (kind, i) in how:
             method = how[(kind, i)]
-        elif s['seg'] == 'unknown' or q or (s['seg'] == 'piece' and not s['own']):
+        elif s['seg'] in ('unknown', 'title') or q or (s['seg'] == 'piece' and not s['own']):
             method = 'none'
         elif other:
             method = 'exact_key'
@@ -1257,7 +1308,10 @@ def run(ctx):
         path = sorted({x for f in FACETS for x in S.f[f]} | set(s['own']))
         rows.append({'key': key, 'src': site, 'src_kind': kind, 'src_id': i, 'label': s['label'],
                      'parent_src_id': s['parent'], 'seg_type': s['seg'], 'sids': list(s['own']),
-                     'path_sids': path, 'method': method, 'tier': tier, 'label_key': q[0] if q else None})
+                     'path_sids': path, 'method': method, 'tier': tier, 'label_key': q[0] if q else None,
+                     # HM categories: the label's script and its leading number (text_fields.py; README)
+                     'label_script': text_fields.label_script(s['label']) if kind == 'hm_category' else None,
+                     'label_no': text_fields.label_no(s['label']) if kind == 'hm_category' else None})
     rows.sort(key=lambda r: r['key'])
 
     # ---- the otzer oz_subject terms (9) as sources too
@@ -1265,7 +1319,7 @@ def run(ctx):
         sids = V.oz_subject.get(N.norm(nm), [])
         rows.append({'key': ids.src_key_otzer_term(tid), 'src': 'otzer', 'src_kind': 'otzer_subject', 'src_id': tid,
                      'label': nm, 'parent_src_id': None, 'seg_type': 'structural', 'sids': sids, 'path_sids': sids,
-                     'method': 'rule', 'tier': 'A', 'label_key': None})
+                     'method': 'rule', 'tier': 'A', 'label_key': None, 'label_script': None, 'label_no': None})
     rows.sort(key=lambda r: r['key'])
     ids.assert_unique([r['key'] for r in rows], 'subject_sources')
 
@@ -1384,6 +1438,27 @@ def run(ctx):
             return 'work:' + owner if owner != 'none' else None
         return None
 
+    def section_number(sid):
+        # A numbered section's sid ends in its number (`sec:tanya/likkutei_amarim:27`), as the
+        # classifier built it from the parsed chapter (`section_of`); volumes end in `v<n>`, named
+        # sections in a slug. Sites read `n`, never the sid or the label.
+        if not sid.startswith('sec:'):
+            return None
+        tail = sid.rsplit(':', 1)[1]
+        return int(tail) if tail.isdigit() else None
+
+    def cal_kind(sid):
+        # What a cal: subject is, from the calendar vocabulary, so a site tells a named day from a plain date
+        # without reading its label: `month` (cal:03), `date` (cal:03-05: labelled with the date, `5 Kislev`),
+        # `named_date` (cal:03-25 Chanuka: a fixed date the vocabulary names, labelled with the name), `named` (a
+        # named day with no fixed date, cal:shabbos_shuva). Other facets: null.
+        if not sid.startswith('cal:'):
+            return None
+        m = re.fullmatch(r'cal:(\d\d)(-\d\d)?', sid)
+        if m and m.group(1) in month_by_num:
+            return ('named_date' if day_by_date.get(sid) else 'date') if m.group(2) else 'month'
+        return 'named' if sid[4:] in V.days else None
+
     def cap(xs):
         xs = sorted(xs)
         return xs[:MAX_LIST]
@@ -1409,10 +1484,36 @@ def run(ctx):
                 aliases.append(a)
         aliases = aliases[:12]
         subj.append({'key': HK.key(sid), 'sid': sid, 'facet': SUBJECT_FACET[sid.split(':')[0]],
-                     'label_he': he, 'label_en': en, 'parent_sid': parent_of(sid), 'aliases': aliases,
+                     'label_he': he, 'label_en': en, 'parent_sid': parent_of(sid), 'n': section_number(sid),
+                     'label_year': label_year(sid, he), 'cal_kind': cal_kind(sid), 'aliases': aliases,
                      'otzer_sources': cap(oz_src.get(sid, ())), 'hm_sources': cap(hm_src.get(sid, ())),
                      'otzer_recordings': oz_rec.get(sid, 0), 'hm_recordings': hm_rec.get(sid, 0)})
+    # short labels: a curated one in works.json (short_he / short_en), else a section label that repeats its
+    # work's name loses it ('ספר המאמרים מלוקט - חלק א - …' -> 'חלק א - …'; text_fields.strip_work)
+    by_sid = {r['sid']: r for r in subj}
+
+    def work_of(r):
+        p = by_sid.get(r['parent_sid'])
+        while p is not None and not p['sid'].startswith('work:'):
+            p = by_sid.get(p['parent_sid'])
+        return p
+
+    for r in subj:
+        pre, rest = r['sid'].split(':', 1)
+        w = V.works.get(rest) if pre == 'work' else None
+        he = en = how = None
+        if w and (w.get('short_he') or w.get('short_en')):
+            he, en, how = w.get('short_he'), w.get('short_en'), 'vocab'
+        elif pre == 'sec':
+            wk = work_of(r)
+            if wk:
+                he = text_fields.strip_work(r['label_he'], wk['label_he'])
+                en = text_fields.strip_work(r['label_en'], wk['label_en'])
+                how = 'work_prefix' if he or en else None
+        r.update({'short_he': he, 'short_en': en, 'short_method': how})
     subj.sort(key=lambda r: r['key'])
+    ctx.fact('subjects_short_vocab', sum(1 for r in subj if r['short_method'] == 'vocab'))
+    ctx.fact('subjects_short_work_prefix', sum(1 for r in subj if r['short_method'] == 'work_prefix'))
     ctx.emit('subjects', subj, 'key')
     ctx.emit('subject_sources', rows, 'key')
     known = {r['sid'] for r in subj}
@@ -1465,6 +1566,7 @@ def run(ctx):
     ctx.state['subjects.otzer_facets'] = otzer_facets
     ctx.state['subjects.piece_sid'] = piece_sid
     ctx.state['subjects.rebbe_of_year'] = V.rebbe_of_year
+    ctx.state['subjects.not_piece'] = dict(F.not_piece)
 
     # ---- facts and log
     oz_rows = [r for r in rows if r['src_kind'] == 'otzer_term']

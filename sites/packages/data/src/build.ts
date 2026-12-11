@@ -29,6 +29,8 @@ import {
   type ClusterKind,
   type DetailChunk,
   type Facet,
+  type Hemshech,
+  type HemshechPlace,
   type HmCategory,
   type LangCode,
   type CalRoleRows,
@@ -44,14 +46,17 @@ import {
   type SearchEntity,
   type Series,
   type SeriesLink,
+  type SeriesNameMethod,
   type Sid,
   type SourceLink,
   type Speaker,
   type SpeakerSlice,
   type Src,
   type Subject,
+  type ClassDateMethod,
   type TeacherFields,
   type Totals,
+  type TitleMethod,
   type Unit,
   type UnitRef,
   type WorkSlice,
@@ -74,7 +79,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-4';
+const PIPELINE_VERSION = 'd1-8';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -102,6 +107,19 @@ const httpDateIso = (v: string | null | undefined): string | null => {
   return Number.isNaN(t) ? null : new Date(t).toISOString().replace(/\.\d{3}Z$/, 'Z');
 };
 const isoDateOrNull = (v: string | null | undefined): string | null => (v && /^\d{4}-\d\d-\d\d$/.test(v) ? v : null);
+
+/**
+ * A teacher folder's `name` (method `teacher_folder`): its own folder's name after its parent
+ * folder's, the same "own and parent" shape as an HM series (unified `series.name`, `hm_path`).
+ * The folders are the levels of `folder_path`, which the teacher catalog joins with `/` (the
+ * Drive tree's levels, not prose). This is done here, not in `<teacher>/scripts/build_catalog.py`,
+ * because that script reads the Drive crawl in `<teacher>/raw/`, which is not committed: the
+ * catalog cannot be rebuilt to add the column. null for the root folder (an empty path).
+ */
+export function teacherFolderName(folderPath: string): string | null {
+  const levels = folderPath.split('/').map((p) => p.trim()).filter((p) => p.length > 0);
+  return levels.slice(-2).join(' / ') || null;
+}
 
 /** Owned pieces that are not maamarim: a range of chapters parsed as a piece (docs/data-layer.md#pieces). */
 const LABEL_PIECES = new Set(['piece:tanya/igeres_hateshuva:0:כמה_פרקים', 'piece:tanya/likkutei_amarim:0:תניא_פרקים_א']);
@@ -168,8 +186,11 @@ interface Model {
 function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): Model {
   const R = new Map(inp.recordings.rows.map((r) => [r.rid, r]));
   const SUB = new Map(inp.subjects.rows.map((s) => [s.sid, s]));
+  const PIECE_ALIAS = new Map(inp.pieces.rows.flatMap((p) => p.alias_sids.map((a): [string, string] => [a, p.sid])));
   const HI = new Map(inp.hmItems.rows.map((i) => [i.id, i]));
   const HC = new Map(inp.hmCategories.rows.map((c) => [c.id, c]));
+  /** Unified's fields on HM category titles (subject_sources: `label_script`, `label_no`), by category id. */
+  const HCS = new Map(inp.subjectSources.rows.filter((r) => r.src_kind === 'hm_category').map((r) => [r.src_id, r]));
   const HEAD = new Map(inp.mediaHead.rows.map((h) => [h.id, h]));
   const OM = new Map(inp.otzerMedia.rows.map((m) => [m.id, m]));
   const SH = new Map(inp.otzerShiurim.rows.map((s) => [s.shiur_id, s]));
@@ -192,7 +213,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         if (out.length !== split(v).length) warnings.push(`${t.name} ${f.key}: dropped unknown sids in ${v}`);
         return out;
       };
-      const piece = split(f.u_piece);
+      // a teacher file names a maamar by unified's piece rule; an alias sid goes to its canonical piece (pipeline d1-6)
+      const piece = [...new Set(split(f.u_piece).map((p) => PIECE_ALIAS.get(p) ?? p))];
       for (const p of piece) if (!SUB.has(p) && !extraPieces.has(p)) extraPieces.set(p, f.book);
       const cal = keep(f.u_cal);
       const fk = folderKey.get(f.folder_path);
@@ -315,6 +337,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     const m = /:(\d+)$/.exec(s);
     if (row.facet === 'section' && m) return [0, Number(m[1]), ''];
+    // d1-8: a work's per-Rebbe section (`sec:sefer_hamaamarim:rashab`) sorts in the Rebbeim's order (vocab rebbes)
+    if (row.facet === 'section' && REBBE_ORDER.has(s.slice(s.lastIndexOf(':') + 1))) return [0, REBBE_ORDER.get(s.slice(s.lastIndexOf(':') + 1)) ?? 999, ''];
     return [1, 0, normalize(row.label_he ?? row.label_en ?? s)];
   };
   const siblings = new Map<string, Sid[]>();
@@ -396,7 +420,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           missingCats++;
           continue;
         }
-        refs.push({ uid: cat, ord: ords.get(r.rid as number) as number });
+        // pos: the item's position in the category as HM serves it (`category_positions`, the
+        // album's track number), when known.
+        const it = HI.get(r.rid as number);
+        const k = it?.category_ids?.indexOf(cat) ?? -1;
+        const pos = k >= 0 ? it?.category_positions?.[k] : null;
+        refs.push({ uid: cat, ord: ords.get(r.rid as number) as number, ...(typeof pos === 'number' ? { pos } : {}) });
         unitSrc.set(cat, 'hm');
       }
     }
@@ -444,6 +473,21 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return { src: 'otzer', url: p.link };
   };
 
+  // Hemshech maamarim (pipeline d1-6): placed by unified and gurari's pipelines, carried through.
+  const HEM = new Map<string, HemshechPlace>();
+  for (const h of inp.hemshechMaamarim.rows) HEM.set(String(h.rid), { hemshech: h.hemshech, maamar: h.maamar, method: h.method });
+  const HEM_G = new Map<string, HemshechPlace>(
+    inp.gurariHemshech.files.map((h) => [h.drive_id, { hemshech: h.hemshech, maamar: h.maamar, method: h.method }]),
+  );
+  const hemshechOf = (x: Row): HemshechPlace | undefined =>
+    x.teacher ? (x.teacher.t.name === 'gurari' ? HEM_G.get(x.teacher.file.drive_id) : undefined) : HEM.get(x.id);
+  const HEM_WORKS = new Set(inp.hemshechim.hemshechim.map((h) => h.work));
+  const hemshechField = (x: Row): { hemshech?: HemshechPlace } => {
+    const h = hemshechOf(x);
+    if (!h && (x.r.work ?? []).some((w) => HEM_WORKS.has(w))) warnings.push(`${x.id}: in a hemshech's work but not in hemshech_maamarim`);
+    return h ? { hemshech: h } : {};
+  };
+
   const details: RecordingDetail[] = rows.map((x) => {
     const r = x.r;
     const sids: Sid[] = [];
@@ -467,6 +511,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         taught_year: tf.taught_year, warnings: [...(x.teacher.audio.warnings ?? [])],
         drive_modified: isoDateOrNull(tf.drive_modified), drive_modified_at: httpDateIso(x.teacher.audio.source_drive_last_modified),
         duplicate_of: duplicateOf.get(x.id) ?? null,
+        ...(tf.class_date_method === undefined ? {} : {
+          class_date: isoDateOrNull(tf.class_date), class_time: nz(tf.class_time),
+          class_date_method: (nz(tf.class_date_method) as ClassDateMethod | null),
+        }),
       };
     }
     const dead = r.src === 'hm' && HEAD.get(r.rid as number)?.status === 404;
@@ -476,6 +524,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       rebbe: r.rebbe ?? [], work: r.work ?? [], section: r.section ?? [], parsha: r.parsha ?? [], cal: r.cal ?? [],
       year: r.year ?? [], genre: r.genre ?? [], topics: r.topics ?? [], persons: r.persons ?? [], cal_role: r.cal_role ?? {},
       piece_sid: r.piece_sid, piece_method: r.piece_method, f,
+      tanya_cycle: r.tanya_cycle ?? null, hm_event: r.hm_event ?? null,
       series_id: x.teacher ? x.folder : r.series_id === null ? null : String(r.series_id),
       cluster: cl ? { id: cl.id, kind: cl.kind, canonical: cl.canonical, members: cl.members } : null,
       canonical: canonicalOf(x.id) === x.id, xmatch_tier: r.xmatch_tier,
@@ -493,6 +542,11 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       }),
       dead, play, alts, link: linkOf(x), download: play !== null && policy.sources[play.src].download,
       teacher, transcript: false,
+      ...hemshechField(x),
+      // Title parses done upstream (unified text_fields.py), each with its method; keys only where set.
+      ...(r.title_stem && r.title_part != null && r.title_part_method ? { title_part: { stem: r.title_stem, n: r.title_part, method: r.title_part_method } } : {}),
+      ...(r.mitzvos && r.mitzvos_method ? { mitzvos: { p: r.mitzvos.p, n: r.mitzvos.n, method: r.mitzvos_method } } : {}),
+      ...(r.audio_kind && r.audio_kind_method ? { audio_kind: { kind: r.audio_kind, method: r.audio_kind_method } } : {}),
     };
   });
   const canon = details.filter((d) => d.canonical);
@@ -581,11 +635,13 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const parent = row.parent_sid === null ? null : (SI.get(row.parent_sid) ?? null);
     if (row.parent_sid !== null && parent === null) warnings.push(`subject ${s}: parent ${row.parent_sid} is missing`);
     return {
-      i, sid: s, key: row.key, facet: row.facet as Facet, label_he: row.label_he, label_en: row.label_en, parent,
+      i, sid: s, key: row.key, facet: row.facet as Facet, label_he: row.label_he, label_en: row.label_en, parent, n: row.n ?? null,
       ord: ORD.get(s) as number, aliases: row.aliases ?? [], slug, path: subjectPath(s, row.facet, slug),
       recordings: a.all, canonical: a.canon, hours: hours(a.secs), speakers: a.sp.size,
       total: { recordings: (tot[i] as (typeof tot)[number]).n, hours: hours((tot[i] as (typeof tot)[number]).secs), speakers: (tot[i] as (typeof tot)[number]).sp.size },
       ...(row.facet === 'piece' ? { kind: pieceKind(s, row.label_he, row.parent_sid) } : {}),
+      ...(row.short_method ? { short: { he: row.short_he ?? null, en: row.short_en ?? null, method: row.short_method } } : {}),
+      ...(row.cal_kind ? { cal_kind: row.cal_kind } : {}),
     };
   });
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -659,8 +715,16 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       id, kind: 'series', src: s.src, speaker_id: s.speaker_id, work: s.work, section_scope: s.section_scope ?? [], label: s.label,
       label_parts: s.label.split(sep).map((p) => p.trim()).filter((p) => p.length > 0), hm_category_id: s.hm_category_id,
       units: s.units, count: ds.length, hours: hours(secs(ds)), r: mo.r, order: mo.order, links, path: `/series/${id}`, teacher: null,
+      lang: s.lang === null ? null : (LANG[s.lang] ?? null), segments: s.path, series_no: s.series_no, series_note: s.series_note,
+      name: s.name ?? null, name_method: s.name ? (s.name_method as SeriesNameMethod) : null,
     });
   }
+  // A gurari hemshech folder's course folder (pipeline d1-6, `../gurari/data/hemshech_maamarim.json`).
+  const COURSE = new Map(inp.gurariHemshech.folders.map((f) => [f.folder_path, { path: f.course_path, name: f.course_name }]));
+  const courseOf = (t: string, folder: string): { course?: { path: string; name: string } } => {
+    const c = t === 'gurari' ? COURSE.get(folder) : undefined;
+    return c ? { course: c } : {};
+  };
   for (const t of [inp.baras, inp.gurari]) {
     for (const fo of [...t.folders.rows].sort((a, b) => a.key - b.key)) {
       const id = `${t.name[0]}-${b36(fo.key)}`;
@@ -669,17 +733,27 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         id, kind: 'teacher_folder', src: t.name, speaker_id: t.speakerId, work: split(fo.u_work).at(-1) ?? null, section_scope: [],
         label: fo.folder_path, label_parts: fo.folder_path.split('/').map((p) => p.trim()).filter((p) => p.length > 0),
         hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)), r: byPart(ds), order: 'part', links: [],
-        path: `/teachers/${t.name}/${b36(fo.key)}`,
+        path: `/teachers/${t.name}/${b36(fo.key)}`, lang: LANG[fo.language] ?? null, segments: null, series_no: null, series_note: null,
+        name: teacherFolderName(fo.folder_path), name_method: teacherFolderName(fo.folder_path) === null ? null : 'teacher_folder',
         teacher: {
           collection: fo.collection, folder_path: fo.folder_path, language: LANG[fo.language] ?? null, book: nz(fo.book),
           series: nz(fo.series), part_min: fo.part_min, part_max: fo.part_max,
           missing_parts: (fo.missing_parts.match(/\d+/g) ?? []).map(Number),
+          ...courseOf(t.name, fo.folder_path),
+          ...(fo.series_name === undefined ? {} : {
+            series_name: nz(fo.series_name), series_no: fo.series_no ?? null,
+            series_no_method: nz(fo.series_no_method) as 'folder_name' | null,
+            book_dibur: nz(fo.book_dibur), book_year: fo.book_year ?? null, book_year_he: nz(fo.book_year_he),
+            book_year_method: nz(fo.book_year_method) as 'book_name' | null,
+            series_has_book: fo.series_has_book ?? null, series_is_book: fo.series_is_book ?? null,
+          }),
         },
       });
     }
   }
 
-  // ---- units.json
+  // ---- units.json (titles from unified `classes`, where the title rule lives)
+  const UCL = new Map(inp.classes.rows.map((c): [number, { title: string; method: TitleMethod }] => [c.uid, { title: c.title, method: c.title_method }]));
   const unitMembers = new Map<number, { o: number; ord: number }[]>();
   for (const d of details) for (const u of d.units) {
     const l = unitMembers.get(u.uid);
@@ -692,22 +766,22 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const ds = mem.map((m) => details[m.o] as RecordingDetail);
     const spk = new Set(ds.map((d) => d.speaker_id));
     const src = unitSrc.get(uid) as 'hm' | 'otzer';
-    let title: string, pdf: string | null = null, courtesy: string | null = null, courtesyUrl: string | null = null, match: number | null = null;
+    let named: { title: string; method: TitleMethod }, pdf: string | null = null, courtesy: string | null = null, courtesyUrl: string | null = null, match: number | null = null;
     if (src === 'otzer') {
       const sh = SH.get(uid - 1_000_000);
-      title = (sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid));
+      named = UCL.get(uid) ?? { title: (sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid)), method: 'source' };
       pdf = httpsOrNull(sh?.pdf);
       courtesy = nz(sh?.courtesy);
       courtesyUrl = httpsOrNull(sh?.courtesy_url);
       const m = cmA.find((c) => c.uid === uid);
       match = m?.hm_category_id != null && unitSrc.has(m.hm_category_id) ? m.hm_category_id : null;
     } else {
-      title = HC.get(uid)?.title ?? String(uid);
+      named = UCL.get(uid) ?? { title: HC.get(uid)?.title ?? String(uid), method: 'source' };
       const m = cmA.find((c) => c.hm_category_id === uid);
       match = m && unitSrc.has(m.uid) ? m.uid : null;
     }
     return {
-      uid, src, title, speaker_id: spk.size === 1 ? ([...spk][0] ?? null) : null, r: mem.map((m) => m.o), hours: hours(secs(ds)),
+      uid, src, title: named.title, title_method: named.method, speaker_id: spk.size === 1 ? ([...spk][0] ?? null) : null, r: mem.map((m) => m.o), hours: hours(secs(ds)),
       pdf, courtesy, courtesy_url: courtesyUrl, match, path: `/c/${uid}`,
     };
   });
@@ -719,13 +793,26 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     if (l) l.push(d);
     else canonBySubject.set(i, [d]);
   }
+  const UPIECE = new Map(inp.pieces.rows.map((p) => [p.sid, p]));
+  // A piece's owner is its rebbe or work: since d1-7 a piece may hang under its work's volume section
+  // (unified owner decision 4), so a `sec:` parent is followed up to the work.
+  const pieceOwner = (sid: Sid): Sid | null => {
+    let p = subjectParentSid.get(sid) ?? null;
+    while (p !== null && p.startsWith('sec:')) p = subjectParentSid.get(p) ?? null;
+    return p;
+  };
   const pieces: Piece[] = subjects.filter((s) => s.facet === 'piece').map((s) => {
     const cs = canonBySubject.get(s.i) ?? [];
     const y = Number(s.sid.split(':')[2]);
+    const up = UPIECE.get(s.sid);
+    const extSrc = up?.ext_url ? up.ext_refs?.find((x) => x.url === up.ext_url)?.src : undefined;
     return {
-      sid: s.sid, i: s.i, label_he: s.label_he, owner: subjectParentSid.get(s.sid) ?? null, year: Number.isInteger(y) && y > 0 ? y : null,
+      sid: s.sid, i: s.i, label_he: s.label_he, owner: pieceOwner(s.sid), year: Number.isInteger(y) && y > 0 ? y : null,
       r: cs.map((d) => d.o), speakers: [...new Set(cs.map((d) => d.speaker_id).filter((x): x is number => x !== null))].sort((a, b) => a - b),
-      kind: pieceKind(s.sid, s.label_he, subjectParentSid.get(s.sid) ?? null),
+      kind: pieceKind(s.sid, s.label_he, pieceOwner(s.sid)),
+      ...(ALL.get(s.sid)?.label_year !== undefined ? { label_year: ALL.get(s.sid)?.label_year ?? null } : {}),
+      ...(up?.ext_url && (extSrc === 'chabadorg' || extSrc === 'chabadlibrary') ? { ext_url: up.ext_url, ext_src: extSrc } : {}),
+      ...(up?.work && up.work_method ? { work_method: up.work_method } : {}),
     };
   });
 
@@ -735,7 +822,11 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   for (const s of series) if (s.hm_category_id !== null) for (const c of HC.get(s.hm_category_id)?.path_ids ?? []) cats.add(c);
   const hmCategories: HmCategory[] = [...cats].filter((c) => HC.has(c)).sort((a, b) => a - b).map((c) => {
     const h = HC.get(c) as NonNullable<ReturnType<typeof HC.get>>;
-    return { id: c, title: h.title, parent: h.parent_id, lang: h.lang === 'en' || h.lang === 'yi' ? h.lang : null, series_id: h.series_id };
+    const u = HCS.get(c);
+    return {
+      id: c, title: h.title, parent: h.parent_id, lang: h.lang === 'en' || h.lang === 'yi' ? h.lang : null, series_id: h.series_id,
+      ...(u?.label_script ? { script: u.label_script } : {}), ...(u?.label_no != null ? { no: u.label_no } : {}),
+    };
   });
   const TAX = ['oz_litwork', 'oz_topic', 'oz_presenter', 'oz_lang'] as const;
   const termIds = new Set<number>();
@@ -833,6 +924,14 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   files.set(DATA_FILES.units, m.units);
   files.set(DATA_FILES.hmCategories, m.hmCategories);
   files.set(DATA_FILES.otzerTerms, m.otzerTerms);
+  // hemshechim.json (pipeline d1-6): the hand-made maamar list, without its matching rules.
+  const hemshechim: Hemshech[] = inp.hemshechim.hemshechim.map((h) => ({
+    key: h.key, work: h.work, name: h.name, years: h.years,
+    maamarim: h.maamarim.map((x) => ({
+      key: x.key, he: x.he, en: x.en, year: x.year ?? null, when: x.when ?? null, basis: x.basis ?? null, uncertain: x.uncertain ?? null,
+    })),
+  }));
+  files.set(DATA_FILES.hemshechim, hemshechim);
 
   // search/entities.json
   const labels = (xs: (string | null)[]): string[] => [...new Set(xs.filter((x): x is string => !!x).map(normalize).filter((x) => x.length > 0))];
@@ -844,7 +943,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
       k: 'subject', id: s.i, facet: s.facet, he: s.label_he, en: s.label_en, n: labels([s.label_he, s.label_en, ...s.aliases]), path: s.path, r: s.canonical,
     })),
     ...m.series.map((s): SearchEntity => {
-      const he = s.label_parts.slice(-2).join(' / ') || s.label;
+      const he = s.name || s.label;
       return { k: 'series', id: s.id, he, en: null, n: labels([he]), path: s.path, r: canonBySeries.get(s.id) ?? 0 };
     }),
   ];
@@ -922,7 +1021,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
 
 function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOptions, files: Map<string, unknown>): Manifest {
   const datasets = [
-    inp.recordings, inp.speakers, inp.subjects, inp.series, inp.seriesLinks, inp.clusters, inp.classMatches,
+    inp.recordings, inp.speakers, inp.subjects, inp.subjectSources, inp.series, inp.seriesLinks, inp.clusters, inp.classMatches,
     inp.otzerMedia, inp.otzerShiurim, inp.hmItems, inp.hmCategories, inp.mediaHead, inp.crosswalk,
     inp.gurari.files, inp.gurari.folders, inp.gurari.audio, inp.baras.files, inp.baras.folders, inp.baras.audio,
   ];

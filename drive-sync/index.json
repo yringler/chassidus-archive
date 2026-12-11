@@ -65,11 +65,19 @@
     },
     {
       "path": "tests/run_all.py",
-      "about": "offline regression tests (no R2, no network): runs tests/test_sync.py, test_audio.py, test_todo.py, test_tables.py and prints a pass/fail summary; fixtures in tests/fixtures/"
+      "about": "offline regression tests (no R2, no network): runs tests/test_sync.py, test_audio.py, test_todo.py, test_tables.py, test_derived_fields.py and prints a pass/fail summary; fixtures in tests/fixtures/"
     },
     {
       "path": "scripts/unified_link.py",
       "about": "links Drive catalogs to unified/'s subject vocabulary (u_* columns) via each project's data/unified_map.json; imports unified/scripts/{norm,subjects} read-only"
+    },
+    {
+      "path": "scripts/derived_fields.py",
+      "about": "derived catalog columns the sites read instead of parsing names (class_date/class_time from a recorder time stamp or a Hebrew date; series_name, series_no; book_dibur, book_year; series_has_book, series_is_book), each with a *_method; used by both build_catalog.py"
+    },
+    {
+      "path": "tests/test_derived_fields.py",
+      "about": "derived_fields.py: Hebrew calendar, dates, series numbers, book years; the committed gurari/baras catalogs carry the columns"
     }
   ]
 }

@@ -3,11 +3,12 @@
  * maamarim (`piece:` subjects) beside their volumes (Sefer HaMaamarim Melukat): those cells
  * would duplicate the maamarim index, so `drop` leaves them out.
  * Named cells (volumes, front matter) are put in natural sid order (`v1` … `v6`; the data's
- * sibling order can put v5 first), and a cell label that repeats the work's name
- * ("ספר המאמרים מלוקט - חלק א - …") loses that prefix.
+ * sibling order can put v5 first), and cells show the subject's short label where the data
+ * gives one (`Subject.short`: "חלק א - תשרי-חשון" for "ספר המאמרים מלוקט - חלק א - …", whose
+ * work the page already names).
  * params: those of `toc`, and `drop?: [sid…]` (a trailing * matches a prefix, e.g. "piece:*").
  */
-import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { bi, type ModuleDef, type SiteCtx } from '../../../build/context';
 import toc from '../../../framework/modules/toc/index';
 import { oneTeacher, params, strList } from './lib';
 
@@ -35,9 +36,12 @@ const ryToc: ModuleDef = {
     // Cells link to the `section` route of their parent; here that is `site:section`.
     const c = Object.create(ctx) as SiteCtx;
     c.href = (module, match, vars) => ctx.href(module === 'section' ? 'site:section' : module, match, vars) ?? ctx.href(module, match, vars);
-    let html = frontOrder(dropCells(toc.render(page, route, c), strList(params(route), 'drop')));
-    const w = ctx.subject(String(route.params?.['work'] ?? ''));
-    if (w?.label_he) html = html.split(`>${esc(w.label_he)} - `).join('>');
+    // Labels: the short label in each language that has one (the page names the work), else the label.
+    c.subjectHtml = (sid) => {
+      const s = ctx.subject(sid);
+      return s?.short ? bi(s.short.en ?? s.label_en, s.short.he ?? s.label_he) || ctx.subjectHtml(sid) : ctx.subjectHtml(sid);
+    };
+    const html = frontOrder(dropCells(toc.render(page, route, c), strList(params(route), 'drop')));
     return oneTeacher(ctx, html);
   },
 };

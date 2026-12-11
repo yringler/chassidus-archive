@@ -144,7 +144,13 @@ describe('named days from the luach events', () => {
       ['Rosh Chodesh Tevet', 'ראש חודש טבת'],
       ['Chanukah, day 6', 'חנוכה, יום ו׳'],
     ]);
-    expect(namedDays('2027-05-01', [ev('Yom HaAtzma’ut', 'יום העצמאות', null, { cat: 'holiday/modern' })])).toEqual([]);
+    expect(namedDays('2027-05-01', [ev('Yom HaAtzma’ut', 'יום העצמאות', null, { cat: 'holiday/modern', kinds: ['MODERN_HOLIDAY'] })])).toEqual([]);
+    // The first candle, lit on the eve, has no day: hebcal's CHANUKAH_CANDLES flag says what it is.
+    expect(namedDays('2026-12-04', [ev('Chanukah: 1 Candle', 'חנוכה: א׳ נר', null, { erev: true, kinds: ['EREV', 'CHANUKAH_CANDLES'] })])).toEqual([['Erev Chanukah', 'ערב חנוכה']]);
     expect(isYomTov('2026-12-05', 'cal:03-25', [ev('Chanukah: 2 Candles', 'חנוכה: ב׳ נרות', 1)])).toBe(true);
+    // Rosh Hashana by its year-free name; days that only begin with a yom tov's name are not one.
+    expect(isYomTov('2027-10-02', 'cal:01-01', [ev('Rosh Hashana 5788', 'ראש השנה 5788', null, { name: { en: 'Rosh Hashana', he: 'ראש השנה' } })])).toBe(true);
+    expect(isYomTov('2027-01-07', 'cal:04-29', [ev("Yom Kippur Katan Sh'vat", 'יום כיפור קטן שבט', null, { kinds: ['MINOR_FAST', 'YOM_KIPPUR_KATAN'] })])).toBe(false);
+    expect(isYomTov('2027-02-21', 'cal:13-14', [ev('Purim Katan', 'פורים קטן')])).toBe(false);
   });
 });

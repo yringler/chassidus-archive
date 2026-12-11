@@ -16,7 +16,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { bySpeaker, langChips, numParam, type Params } from '../../../framework/modules/util';
 import { MORE, persons } from './about';
-import { CHAIN, collectionLabel, rand, rowHtml, seriesPart, storyStats, type Row } from './lib';
+import { CHAIN, collectionLabel, rand, rowHtml, storyPart, storyStats, type Row } from './lib';
 import { scopeLabel } from '../../_lib/headline';
 
 interface Link { sid: string; years?: Bilingual; note?: Bilingual }
@@ -43,7 +43,7 @@ const T = {
 
 /**
  * The hat: up to `per` stories per language, picked by a stable hash. A story is a stand-alone
- * recording or a whole numbered series (#1, #2 … of one HM class, in order); a series goes in as
+ * recording or a story told in parts (`title_part`: #1, #2 … or Part 1, Part 2 … of one HM class, in order); it goes in as
  * one run (`data-ms-run`), so "Tell me a story" plays its parts through before the next story.
  */
 function hat(ctx: SiteCtx, per: number, maxS: number): { rows: Row[]; run: Map<string, string> } {
@@ -53,15 +53,16 @@ function hat(ctx: SiteCtx, per: number, maxS: number): { rows: Row[]; run: Map<s
     const by = new Map<string, Row[]>();
     for (const r of ctx.rows) {
       if (r.l !== l) continue;
-      const sp = seriesPart(r.title);
+      const sp = storyPart(r);
       const k = sp ? `${r.units[0]?.uid ?? r.speaker_id ?? ''}|${sp.stem}` : r.id;
       by.set(k, [...(by.get(k) ?? []), r]);
     }
     const cand: Row[][] = [];
     for (const rows of by.values()) {
-      const parts = [...rows].sort((a, b) => (seriesPart(a.title)?.n ?? 0) - (seriesPart(b.title)?.n ?? 0) || a.o - b.o);
+      const parts = [...rows].sort((a, b) => (storyPart(a)?.n ?? 0) - (storyPart(b)?.n ?? 0) || a.o - b.o);
       const first = parts[0] as Row;
-      if ((seriesPart(first.title)?.n ?? 1) !== 1 || /part\s*[2-9]/i.test(first.title)) continue;
+      // A story starts at part 1: a later part without its part 1 here is left out.
+      if ((storyPart(first)?.n ?? 1) !== 1) continue;
       if (!parts.every(ok)) continue;
       cand.push(parts);
     }

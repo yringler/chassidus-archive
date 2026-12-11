@@ -75,6 +75,9 @@ audio = tables.load('baras', 'audio_files', default=[])
 | `recorded_date` | ISO date from `MIC-YYYY-MM-DD_HHhMMmSSs` recorder filenames. Empty otherwise |
 | `hebrew_date` | Hebrew date or year as written in the filename (`14 Kislev`, `5770`). Never converted to a Gregorian date |
 | `taught_year` | Integer Hebrew year of `hebrew_date` when it has one (`5770`); empty otherwise (no conversion from `recorded_date`) |
+| `class_date` | ISO date the class was given: `recorded_date`, else the Gregorian day of a full `hebrew_date` (day, month and year). Empty otherwise. Derived; see [Derived columns](#derived-columns) |
+| `class_time` | `HH:MM` on the recorder's clock, from the same file-name time stamp as `recorded_date`. Empty otherwise |
+| `class_date_method` | How `class_date` was set: `file_name` (a recorder's time stamp in the file name), `hebrew_date` (converted from `hebrew_date`), or empty |
 | `title` | Human title; see docs/catalog.md for the rules. Descriptive English titles are kept as written, minus trailing dots; `VTZ` is expanded to `Ve'ateh Tetzaveh` |
 | `u_rebbe`, `u_work`, `u_section`, `u_parsha`, `u_cal`, `u_year`, `u_genre`, `u_piece` | Links to `../unified/`: its subject ids (sids) for the facets of the same name, several joined with `;`, empty when nothing applies. Every sid exists in `unified/data/subjects/` (asserted by the build). From `unified_map.json` plus per-row rules (a `perek` gives `sec:tanya/likkutei_amarim:<n>`; a farbrengen's `hebrew_date` gives `cal:MM-DD`); see [../docs/catalog.md](../docs/catalog.md#links-to-unified) |
 | `r2_audio_key` | `baras/audio/` + folder path + `/` + stem + `.mp3`. Where the normalized audio goes. Empty for non-audio files (none in this crawl). Unique |
@@ -110,6 +113,10 @@ audio = tables.load('baras', 'audio_files', default=[])
 | `folder_drive_id` | Drive ID of the folder |
 | `folder_drive_url` | Link to the folder in Google Drive |
 | `collection`, `language`, `language_label`, `audience`, `track`, `venue`, `subject`, `book`, `series`, `perek` | As in `files`, at folder level (`language` is empty for `אמונה ומס'נ`, where it varies by file) |
+| `series_name` | `series` without a leading sort number `N. ` (`5. ביום השמיני תרס"ו` → `ביום השמיני תרס"ו`) |
+| `series_no` | That sort number (`5`), for the folder's place in its collection; empty when the name has none. `series_no_method` is `folder_name` when it is set |
+| `book_dibur`, `book_year`, `book_year_he` | `book` split at a trailing Hebrew year: the opening words (`באתי לגני`), the year as an integer (`5711`) and as written (`תשי"א`). With no trailing year, `book_dibur` is `book` and the other two are empty. `book_year_method` is `book_name` when the year is set |
+| `series_has_book`, `series_is_book` | Whether `series_name` already contains `book`, and whether it is `book` itself (quotes and spaces unified, a leading `ד"ה` dropped); empty when there is no `book`. The sites use them to decide whether to print the book beside the folder's name |
 | `u_rebbe` … `u_piece` | As in `files`, from the folder's labels only |
 | `file_count` | Files directly in the folder |
 | `audio_count` | Of those, files with an `r2_audio_key` |
@@ -185,6 +192,22 @@ Written by `drive-sync/scripts/sync.py` at the end of every real (non-dry) run, 
 | `stopped_early` | `yes` if `--max-hours` or a signal stopped the run before all planned jobs started |
 
 The audio-format research (sample probes, normalization tests, header survey covering both projects) is in `gurari/data/audio/`; see [gurari/docs/audio-normalization.md](../../gurari/docs/audio-normalization.md).
+
+<a id="derived-columns"></a>
+## Derived columns (pipeline d1-6)
+
+Facts the sites need that the Drive gives only as text in a file or folder name. The sites never parse names (`../../AGENTS.md`, "Data first"), so the catalog build does it once, in `../../drive-sync/scripts/derived_fields.py` (shared with the other teacher catalog, tested by `../../drive-sync/tests/test_derived_fields.py`, which also checks that the committed tables match the rule). Each is computed after `overrides.json` is applied, so a corrected source column is what is parsed, and each records how it was set in a `*_method` column (empty = not set), so a reader can tell a value read off a name from a missing one.
+
+| Column(s) | Source column | Rule | Why the Drive cannot give it directly |
+|---|---|---|---|
+| `class_date`, `class_time`, `class_date_method` (files) | `recorded_date` and the file name's time stamp; `hebrew_date` | a recorder's time stamp wins (`file_name`); else a `hebrew_date` that is exactly `<day> <month> <year>` is converted to the Gregorian day by the arithmetic Hebrew calendar (`hebrew_date`). A bare year (`5779`) or a day without a year (`14 Kislev`) gives no date. Plain `Adar` in a leap year is ambiguous and gives none | Drive has no recording date; the file name is the only record |
+| `series_name`, `series_no`, `series_no_method` (series) | `series` | a leading `<digits>. ` is the sort number; the rest is the name | the folder's place in its collection exists only as that prefix |
+| `book_dibur`, `book_year`, `book_year_he`, `book_year_method` (series) | `book` | a trailing `ת…"X` year (gershayim) is the maamar's year, counted by gematria (final letters at their value); the words before it, a leading `ד"ה` dropped, are the opening words | a maamar's heading and year are one folder name |
+| `series_has_book`, `series_is_book` (series) | `series_name`, `book` | substring and equality after unifying quotes and spaces and dropping `ד"ה` | — |
+
+**[V]** (2026-12-11 capture): `class_date` on 113 of 199 files, all `file_name` (`MIC-YYYY-MM-DD_HHhMMmSSs`); the two `hebrew_date` values (`14 Kislev`, `5770`) name no single day. No folder has a sort number or a book ending in a year, so `series_no` and `book_year` are empty on all 18; `series_has_book` is false on 15 and empty on 3.
+
+The site build carries these through as `teacher.class_date` / `class_time` / `class_date_method` and `Series.teacher.series_name` … `series_is_book` (`../../sites/docs/data-layer.md`, "Teacher catalog fields").
 
 ## unified_map.json — hand-made map to unified/ subject ids
 

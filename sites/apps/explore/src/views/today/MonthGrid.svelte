@@ -30,8 +30,8 @@
     const k = dayIndex(days, todayIso());
     return k >= 0 ? mmdd(days[k]!.cal) : null;
   });
-  /** Days with a name of their own ("Yud-Tes Kislev"), not just a date. */
-  const named = $derived(cells.filter((c) => c.s?.label_en && !/^\d+ /.test(c.s.label_en)));
+  /** Days with a name of their own ("Chanuka"), not just a date: `cal_kind` `named_date`. */
+  const named = $derived(cells.filter((c) => c.s?.cal_kind === 'named_date'));
   /** 1–30 in Hebrew letters (15 and 16 as ט״ו, ט״ז). */
   const heb = (d: number) => (d === 15 ? 'טו' : d === 16 ? 'טז' : ' יכל'[Math.floor(d / 10)]!.trim() + ' אבגדהוזחט'[d % 10]!.trim());
   const num = (d: number) => (ui.lang === 'he' ? heb(d) : String(d));

@@ -1,6 +1,6 @@
 /**
  * hemshechim's toc: one hemshech as a route down the page. Each stop is a maamar in the
- * draft order of data/order.json, with its occasion and year, the recordings and hours on it,
+ * draft order of the data's hemshechim.json, with its occasion and year, the recordings and hours on it,
  * and the teachers whose courses reach it. Stops the visitor has heard something on turn gold
  * (hidden `.ms-row` markers that the framework marks heard), the one playing gets a marker.
  * Above the route: how far each teacher's recordings reach.

@@ -11,8 +11,10 @@
 import type { Ordinal, Subject, SubjectIndex } from '@tlt/data/types';
 import { definePage, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
+import { esc } from '../build/html';
 import {
   byFacet,
+  cellLabel,
   grid,
   isNumbered,
   liveChildren,
@@ -70,6 +72,11 @@ function piecesByYear(ctx: Ctx, model: Model, pieces: readonly Subject[]): strin
 }
 
 type Data = Paged<SubjectIndex> | null;
+
+/** A section's cell in a list of its siblings: the data's short label when it has one (`Subject.short`: a Melukat
+ * volume without the work's name, a Sefer HaMaamarim year `תרנ"ט`), else the usual cell. */
+const shortCell = (ctx: Ctx) => (s: Subject): string =>
+  s.short && s.n == null ? ctx.pick(s.short.he ?? s.label_he, s.short.en ?? s.label_en) || cellLabel(ctx, s) : cellLabel(ctx, s);
 
 /** Works as a nested list (parts under their work) with counts. */
 function workTree(ctx: Ctx, model: Model, works: readonly Subject[]): string {
@@ -163,7 +170,7 @@ function workPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): st
           grid(ctx, numbered, undefined, true) +
           // Sections without a chapter number (introductions, a title page) follow the numbered grid under their own label.
           (named.length && numbered.length ? `<h3 class="grid-h">${ctx.ui('Introductions and other sections', 'הקדמות וחלקים נוספים')}</h3>` : '') +
-          grid(ctx, named),
+          grid(ctx, named, shortCell(ctx)),
       },
       { head: ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), n: pieces.length, body: grid(ctx, pieces) },
       // a long tree of series (one line per speaker) starts closed: it would fill the screen
@@ -181,7 +188,7 @@ function sectionPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>):
   const nav = siblingNav(ctx, sibs[k - 1], sibs[k + 1], { label: 'Sections', at: [k + 1, sibs.length] });
   const kids = liveChildren(model, s.i, 'section');
   const top =
-    section(ctx.ui('Sections', 'פרקים'), grid(ctx, kids, undefined, kids.every(isNumbered))) +
+    section(ctx.ui('Sections', 'פרקים'), grid(ctx, kids, shortCell(ctx), kids.every(isNumbered))) +
     section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, maamarim(model, s.i)));
   return renderSubject(model, ctx, route, { nav, top });
 }
@@ -191,7 +198,11 @@ function piecePage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): s
   const p = model.piece(s.sid);
   const owner = model.subject(p?.owner);
   const year = p?.year ? model.subject(`year:${p.year}`) : undefined;
-  const extra = [owner ? ctx.link(owner) : '', year && year.recordings > 0 ? `${ctx.ui('text of ', 'טקסט משנת ')}${ctx.link(year)}` : ''].filter(Boolean);
+  // pipeline d1-7: a work inferred from the recordings' filing says so; the maamar's text online when the data has it.
+  const inferred = owner?.facet === 'work' && p?.work_method === 'recordings' ? ` <small>(${ctx.ui('sefer inferred from its recordings', 'הספר נקבע לפי ההקלטות')})</small>` : '';
+  const host = p?.ext_src === 'chabadorg' ? 'Chabad.org' : 'ChabadLibrary.org';
+  const read = p?.ext_url ? `<a href="${esc(p.ext_url)}" rel="external noopener">${ctx.ui('Read the maamar on ', 'לקריאת המאמר ב')}${host}</a>` : '';
+  const extra = [owner ? ctx.link(owner) + inferred : '', year && year.recordings > 0 ? `${ctx.ui('text of ', 'טקסט משנת ')}${ctx.link(year)}` : '', read].filter(Boolean);
   return renderSubject(model, ctx, route, { lede: extra });
 }
 

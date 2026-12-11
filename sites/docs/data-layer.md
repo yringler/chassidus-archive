@@ -34,6 +34,7 @@ Only committed files, read through each dataset's `manifest.json` (the shard lis
 |---|---|
 | `../unified/data/{recordings,speakers,subjects,series,series_links,clusters,class_matches,flags}/` | the core model |
 | `../unified/data/vocab/*.json` | work order, rebbe order, parsha order and chumash, month names |
+| `../unified/data/subject_sources/` | HM categories only: `label_script`, `label_no` (pipeline d1-6; `HmCategory.script`, `no`) |
 | `../unified/data/summary.json` | the counts `verify` must reproduce |
 | `../otzer/data/catalog/media/` | `url`, `mime`, `bitrate_kbps`, `filesize` of each otzer file |
 | `../otzer/data/catalog/shiurim/` | class title, `part_ids`, `pdf`, `courtesy` |
@@ -44,7 +45,7 @@ Only committed files, read through each dataset's `manifest.json` (the shard lis
 | `../gurari/data/{catalog/files,catalog/series,audio/files,crosswalk/hm}/`, `../baras/data/{catalog/files,catalog/series,audio/files}/` | the teacher archives, their `public_url`, and gurari's HM crosswalk |
 | `../gurari/sync.json`, `../baras/sync.json` | `unified_speaker_id` (gurari is speaker 73), the artist name |
 
-Not read: `review/`, `overrides/`, `transcript_priority/`, `matches/`, `mappings/`, `subject_sources/`. They are maintainers' data (the build's effects of them are already in `recordings/`). Everything read is third-party text, so every string is HTML-escaped at render time and never evaluated.
+Not read: `review/`, `overrides/`, `transcript_priority/`, `matches/`, `mappings/`, and of `subject_sources/` everything but the two HM-category title fields. They are maintainers' data (the build's effects of them are already in `recordings/`). Everything read is third-party text, so every string is HTML-escaped at render time and never evaluated.
 
 ## Why TypeScript, when the repo's build scripts are Python
 
@@ -85,10 +86,100 @@ This is exactly the canonical, non-duplicate rows of the subject's work slice (`
 
 **Pipeline d1-4** applies the same rule to otzer series, where `part_no` is also the part within a class (a chapter): otzer 1004847 (Shaar HaYichud) had chapter 12 before chapter 7 part 2. **[V]** 358 HM and 143 otzer series are `section`; 76 HM series, 51 otzer series and every teacher folder (111) stay `part`. 1004847 now runs 1–5, a four-part class on 5, 6, 7 #1–#3, 8 #1–#2, 10 #1–#2, 11, 12; 1006718 (Likkutei Amarim) starts with its class on the title page and introduction, then chapters ascending.
 
+<a id="sites-read-fields"></a>
+### Sites read fields, never text (pipeline d1-5)
+
+No site code (browser or page build) derives structure from a title, a label or a date string (`../../AGENTS.md` "Data first"). Pipeline d1-5 adds the fields the sites had been parsing out of text:
+
+| Field | Was parsed from | Where it comes from now |
+|---|---|---|
+| `Subject.n` | `label_en` matched against `chapter N` and `label_he` stripped of `פרק` / `סימן` (archive grid cells) | unified `subjects.n`: the number the classifier parsed when it built the numbered section's sid. **[V]** 1,221 sections; the label regex found 1,182 (it missed Igeres HaKodesh simanim, which have no English label) |
+| `Series.lang` | `label_parts[0]` / `[1]` looked up in a table of language words | unified `series.lang`: the HM category's own library (`en` / `yi`), the otzer classes' `lang`; teacher folders `teacher.language` |
+| `Series.segments` | `label_parts` and a search for the speaker's name in them | unified `series.path`: the HM category path with each category's `seg_type` (`structural`, `rebbe`, `work`, `section`, `piece`, `speaker`, `series`, …) |
+| `Series.series_no`, `series_note` | `/^Series\s*#\s*(\d+)/` on a label part | unified `series.series_no` / `series_note`, parsed once from the `series`-typed category (`../../unified/data/README.md` "series"). It also catches a category spelled `SerIes #3`, which the case-sensitive site regex missed |
+| `LuachDay.dm`, `month` | `hd` with its last word dropped, or its middle words kept | `@hebcal/core`: the same date's day and month (`gematriya(day)` and the month name), checked against `hd` on 1,500 days |
+| `Subject.cal_kind` (d1-6) | `/^\d/` on a `cal:` subject's `label_en`, to tell a named day from a date (moadim month grid, explore Today and its month grid) | unified `subjects.cal_kind`, from the calendar vocabulary ([calendar facts](#calendar-facts)) |
+| `RecordingDetail.tanya_cycle` (d1-6) | `מעוברת` / `leap`, `פשוטה` / `regular` in the HM category titles, in the mini-site build (`derive.ts` `deriveCycle`) | unified `recordings.tanya_cycle` |
+| `RecordingDetail.hm_event` (d1-6) | the `התוועדות חסידים` path, month names and the parent title split on ` - ` (`derive.ts` `catLabel`); the year and date labels cut out of that label (farbrengen `labelRest`) | unified `recordings.hm_event` `label` and `name` |
+| `LuachEvent.name`, `base`, `kinds` (d1-6) | a trailing year cut from an event's name; `desc` tested for Chanukah, Yom Kippur Katan, BeHaB, `Chanukah: N Candles`, `1 Candle`, yom tov prefixes; `cat` + `desc` tested for `modern` / `Banot` | `@hebcal/core`'s objects: `RoshHashanaEvent`'s `basename()`, `basename()`, `getFlags()` by flag name; the Chanukah day is the existing `day` (`chanukahDay`) |
+
+`label` and `label_parts` stay, for display only.
+
+### Hemshech maamarim (pipeline d1-6)
+
+The hemshechim mini-site used to place each recording on a maamar itself, by matching titles, HM category titles and piece sids against patterns in its own `data/order.json`, and to group gurari's folders into courses by the first three parts of the folder path. Both are now in the committed data and carried through:
+
+| Field | Was parsed from | Where it comes from now |
+|---|---|---|
+| `RecordingDetail.hemshech` (`{ hemshech, maamar, method }`, rows of a hemshech's work only) | the title's opening words (class number, `המשך תרס"ו`, `ד"ה` stripped), the HM category leaf titles and the title, against the site's regexes | unified `hemshech_maamarim/` (the `recordings` stage, rule `../../unified/scripts/hemshech.py`) and, for gurari files, `../../gurari/data/hemshech_maamarim.json` (same rule, imported). `method` is `opening`, `opening_other_year`, `piece`, `hm_category`, `title` or `none` ([../../unified/data/README.md](../../unified/data/README.md), `hemshech_maamarim/`) |
+| `hemshechim.json` (`Hemshech[]`) | the site's `data/order.json` | the hand-made list, moved to `../../unified/data/vocab/hemshechim.json`; the data layer writes it without its matching patterns |
+| `TeacherFolder.course` (`{ path, name }`, gurari hemshech folders only) | `label_parts.slice(0, 3)` and its last part | `../../gurari/data/hemshech_maamarim.json` `folders`: the folder's ancestor at depth 3 in `folders.csv` |
+
+**[V]** Unified: Samach-Vav 995 `opening`, 6 `opening_other_year`, 35 `piece`, 41 `title`; Ayin-Beis 410 `opening`, 21 `opening_other_year`. gurari: 44 `opening`, 30 `title`, 9 `piece`, 1 `none`. All 1,344 rows the mini-site shows sit on the same maamar, in the same order and the same 24 courses as before. The site also dropped its title-number tiebreak (`titleNum`, a number at the start or end of the title, after `part_no`): it decided no pair of rows in either hemshech or in likkutei-torah, so removing it changed no page. A course's own label is now the folder's `course.name`, or the series' `lang` (and `series_no`), instead of `label_parts[1]` / the last label part (R' Shlomo Kaplan's English series read "Reb Shlomo Kaplan Reb Shlomo Kaplan"; it now reads "Reb Shlomo Kaplan English").
+
+<a id="teacher-catalog-fields"></a>
+### Teacher catalog fields (pipeline d1-6)
+
+The gurari and baras mini-sites had parsed four facts out of catalog text: a Hebrew date string into a day (`hebrewToIso`), the hh:mm out of a title or file name, the `N.` sort number off a folder name, and a maamar's opening words and year off `book` (`splitYear`, and an `includes` test of the book against the folder name). They are now columns of the teacher catalogs, written by their own builds (`../../gurari/scripts/build_catalog.py`, `../../baras/scripts/build_catalog.py`, through `../../drive-sync/scripts/derived_fields.py`; rules, reasons and counts in `../../gurari/data/README.md` "Derived columns"), committed with the catalog, and this build only carries them through. Each records its method.
+
+| Field | Was parsed from (site) | Where it comes from now |
+|---|---|---|
+| `teacher.class_date`, `class_time`, `class_date_method` | `hebrew_date` matched and searched day by day with `Intl` (`lib.ts` `hebrewToIso`); `/\d{4}-\d\d-\d\d[ _T]\d\d[:.]\d\d/` on the title and file name (`recDate`) | catalog `class_date` / `class_time` / `class_date_method`: `file_name` (a recorder's time stamp: gurari `SoundRecord-…`, baras `MIC-…`) or `hebrew_date` (the arithmetic Hebrew calendar; agrees with ICU on every day of 5600–5900). **[V]** gurari 97 `file_name` + 8 `hebrew_date`, baras 113 `file_name` |
+| `Series.teacher.series_name`, `series_no`, `series_no_method` | `/^\d+\.\s*/` on `teacher.series` (`seriesName`, `seriesNo`) | catalog series `series_name`, `series_no`. **[V]** 12 gurari folders numbered |
+| `Series.teacher.book_dibur`, `book_year`, `book_year_he`, `book_year_method` | a trailing `ת…"X` year cut off `book` and counted by a letter table (`maamarim.ts` `splitYear`; it counted final letters as 0) | catalog series columns of the same names. **[V]** 64 gurari folders with a year |
+| `Series.teacher.series_has_book`, `series_is_book` | `normName(name).includes(normName(book) − ד"ה)` (`collection.ts`), `!==` (`maamarim.ts`) | catalog series columns of the same names |
+| chapter of a Tanya row | the digits at the end of a `sec:tanya/<part>:N` sid (gurari `tanya.ts`); `teacher.perek` matched against `^\d+$` (baras `log.ts`) | no new field: `section` sids whose subject's `parent` is the part's work, read as `Subject.n` (`lib.ts` `chaptersIn`; baras keeps rows on exactly one chapter, as before) |
+| the book of a baras page | `teacher.book === 'לקוטי אמרים'` (raw catalog value) | no new field: the rows' `work` sid (`work:tanya/likkutei_amarim`, from catalog `u_work`), a route param; the heading is the work subject's label |
+
+The gurari and baras pages built from these are byte-identical to the ones built by parsing. A build older than d1-6 lacks the keys; the sites then show `recorded_date` alone and the folder name as is, and parse nothing.
+
+### Short labels, title parts, mitzvos, track numbers (pipeline d1-6)
+
+More fields the sites had been reading out of text. Each text parse is now a column of committed data with its method (`../../unified/data/README.md`; the rules are `../../unified/scripts/text_fields.py`, tested by `test_text_fields.py`); this build only carries them through.
+
+| Field | Was parsed from | Where it comes from now |
+|---|---|---|
+| `Subject.short` (`he`, `en`, `method`) | rambam `bookColumn` stripped `ספר ` / `Sefer ` / `Ha`; reb-yoel `toc` split the rendered HTML on `{work label} - ` | unified `subjects.short_he` / `short_en` / `short_method`: `vocab`, curated in `vocab/works.json` (**[V]** the 14 Rambam books: `מדע` / `Madda`); `work_prefix`, a section label that repeated its work's name loses it (**[V]** 4, Sefer HaMaamarim Melukat's volumes: `חלק א - תשרי-חשון`). `year_section` (added in pipeline d1-8), the Sefer HaMaamarim sections: a year section's short label is its year (`תרנ"ט` / `5659`), a Rebbe section's the Rebbe's label (**[V]** 63). Either language may be null: show the label there. Present only when there is one |
+| `DailyReading.brief` (Tanya) | home `todayMonths` stripped `תניא:` / `Tanya:` from `label` | hebcal's own `renderBrief('he' / 'en')`, the portion without the cycle's name. The luach is computed here from `@hebcal/learning`, so this stays in this build: it is hebcal's field, not a parse |
+| `RecordingDetail.mitzvos` (`p`, `n`, `method`) | rambam `parseMitzvos`: `P159, N323` in the title | unified `recordings.mitzvos` / `mitzvos_method` (`title`), Sefer HaMitzvos rows only. **[V]** 333 of 339 |
+| `RecordingDetail.title_part` (`stem`, `n`, `method`) | sippurim `seriesPart` (`… #N`) and `/part\s*[2-9]/` | unified `recordings.title_stem` / `title_part` / `title_part_method` (`hash`: `… #N`, **[V]** 6,967; `part_word`: `… - Part N`, **[V]** 122). Rows of one unit with the same `stem` are the parts of one story |
+| `RecordingDetail.audio_kind` (`kind: 'talk'`, `method`) | niggunim home dropped titles matching `מקורות` / `speech` from the mix | unified `recordings.audio_kind` / `audio_kind_method` (`title`), niggun rows only. **[V]** 16 |
+| `HmCategory.script` | niggunim: Hebrew letters in an album title chose the collection's Hebrew or English name | unified `subject_sources.label_script` (`hebr` / `latn`), joined by category id. The script of the title, not the library (17 Yiddish-library albums have English titles) |
+| `HmCategory.no` | sippurim `byLeaf`: a leading `N -` in a category title, for shelf order | unified `subject_sources.label_no`. **[V]** 42 categories. HM serves no order for sibling categories, only titles |
+| `UnitRef.pos` | niggunim `leadNum`: the track number from the start of a title | not a parse: HM's `category_positions` (`currentTrackPosition`) of the item in that category, carried from `../chassidus/data` (HM units only; absent when HM gave none). **[V]** on niggun albums it equals the title's leading number on all 632 numbered tracks; `ord` is the rank (1, 2, 3 …) where `pos` can skip |
+
+Rambam chapters and halachos are now told apart by `Subject.n` and the parent (a halachos is a section under a book, a chapter a numbered section under a halachos), not a regex on the sid.
+
+### Series names and piece years (pipeline d1-6)
+
+| Field | Was parsed from | Where it comes from now |
+|---|---|---|
+| `Series.name`, `name_method` | `label_parts.slice(-2)` or `.at(-1)` as a short name (archive `seriesTitle` and series page, minisites `seriesTitle` / `seriesName`, explore Rail, browse chip, Voices, continue shelf, search entities); `label_parts[1]` as the otzer language | One rule per source, computed once. `hm_path` and `otzer_work_lang`: unified `series.name` (`../../unified/data/README.md` "series"): an HM series' own category title after its parent's (`ונחה עליו - תשכ"ה / Series #1`), an otzer group's work label and language (`תניא (אידיש)`). `teacher_folder`: the folder's own name after its parent folder's (`Likutei Amarim / Perek 29`), the last two levels of the teacher catalog's `folder_path`, made in `build.ts` (`teacherFolderName`) because the teacher catalogs cannot be rebuilt without their uncommitted Drive crawl. **[V]** 739 series: 434 `hm_path` (each equal to the old `label_parts.slice(-2)`), 194 `otzer_work_lang`, 110 `teacher_folder`, 1 null (a teacher's root folder) |
+| `Series.lang` read where `label_parts[1]` was | archive and minisites otzer titles, explore speaker page | the code, shown through each site's language names (`LANG_NAMES`, `STRINGS.he/yi/en`) |
+| `Series.segments` read by `seg` | archive `seriesTitle` within a work or a speaker (the path cut where a part's text contained the work's name; a part equal to the speaker's name dropped); explore speaker page (parts equal to the speaker's name or `ספרים` dropped) | the typed path: below the last `work` segment, without `speaker` (and on the speaker page `structural`) segments |
+| `Piece.label_year` | `labelHasYear`: the piece's Hebrew year as a substring of the label (maamarim year marks) | unified subjects `label_year` (`norm.find_year` on the label, or the year's letters in it). It also catches reordered spellings (`תשד"מ`, `תנש"א`) the substring missed. Absent on the 11 pieces only a teacher file names: no year mark is shown there |
+| `Piece.kind` read by maamarim `courseLike` | `/Series\s*#\s*\d/` on a piece label, or the label containing the speaker's name | `kind === 'label'` (already the data's verdict that a piece is a series name; `pieces()` leaves such pieces out, so it never matched) |
+| `RecordingDetail.l` read by the select DSL's `lang_en` | `lang === 'en' \|\| lang === 'אנגלית'`, a raw source value | `l === 'en'`, the code (the same rows: `spoken_lang` is null everywhere) |
+
+A site whose page already sits under a teacher (minisites teacher-folder titles) may show `teacher.series`, the folder's own name alone; everywhere else a series shows `name`, falling back to the plain `label` when the key is absent.
+<a id="calendar-facts"></a>
+### Calendar subjects, hebcal events, daily-Tanya cycle and event labels (pipeline d1-6)
+
+- **`Subject.cal_kind`** on `cal:` subjects: `month`, `date` (labelled with its date, `5 Kislev`), `named_date` (a fixed date the vocabulary names, labelled with the name: `cal:03-25` Chanuka; `cal:03-19` is labelled `19 Kislev`, so it is a `date`) or `named` (no fixed date: `cal:shabbos_shuva`). It is unified `subjects.cal_kind` (`../../unified/data/README.md` "subjects"), from `vocab/calendar.json`: a date is `named_date` when the vocabulary has a named day on it. No label is read. **[V]** 13 / 366 / 20 / 16; it agrees with the old "label starts with a digit" test on every dated subject, and the moadim and explore month grids are unchanged.
+- **`LuachEvent.name`**, **`base`**, **`kinds`** (`luach.ts`, from hebcal's objects, never its strings): `name` is the event's name without the year: hebcal renders one event with its year, `RoshHashanaEvent` (`Rosh Hashana 5787`), whose name is its `basename()` and that name's Hebrew; every other event's name is `desc` / `he`. `base` is `basename()` (`Chanukah` for each day and the eve). `kinds` is the names of the `flags` set (`CHAG`, `EREV`, `CHANUKAH_CANDLES`, `MODERN_HOLIDAY`, `YOM_KIPPUR_KATAN`, `BEHAB` …; the diaspora event's flags for an event in both schedules). The Chanukah day was already `day` (hebcal's `chanukahDay`: `2 Candles` is day 1, `8th Day` day 8, the first candle on the eve has none). Sites skip Israeli modern days, Yom Kippur Katan and BeHaB by `kinds`, label Chanukah by `day`, and tell the first-candle eve by `CHANUKAH_CANDLES` without a `day`. The luach is generated for a rolling three years at build time, so these live here, not in `../unified`.
+- **`RecordingDetail.tanya_cycle`** (HM daily-Tanya rows: `{cycle, method, hm_category_id}`, `cycle` `regular` / `leap`) and **`RecordingDetail.hm_event`** (HM rows: `{label, label_method, name, hm_category_id}`) are unified `recordings.tanya_cycle` and `hm_event` as they are. Both are parsed from HM category titles in `../../unified/scripts/hm_category_facts.py` (tested), which documents the rules and counts in `../../unified/data/README.md` "recordings": 714 `regular` and 773 `leap` rows; event labels `leaf` 22,831, `month_parent` 594, `parent_tail` 2,752, with a `name` on 19,670. The mini-site build had parsed these itself (`derive.ts` `deriveCycle` and `catLabel`, farbrengen `labelRest`); the unified rule gives the same value as that code on all 36,017 rows, and every mini-site page is byte-identical.
+
+<a id="class-titles"></a>
+### Class titles (pipeline d1-5)
+
+Which recordings are the parts of one class is source data, not parsed: an otzer class is its `shiur_id` with the site's own parts list (`part_ids`, `../otzer/data/README.md`), an HM class is a category; `units.json` `r` lists the parts in class order and the index column `u` gives each row its first class. The explore site folds a class's parts into one row from `u` alone.
+
+The class **title** is the one thing derived from text here, and it is derived in the unified pipeline, not in this build: `../unified/data/classes/` has every class with `title`, `title_method` and `source_title` (`../unified/data/README.md` "classes", rule and self-tests in `../unified/scripts/class_titles.py`). This build copies `title` and `title_method` into `units.json`. Otzer names a class after its part 1 (`display_title` `המשך תרס"ו ד"ה החודש - חלק א'` for class 1006067), so the rule drops that marker: `parts_prefix` (what every part's title shares) or `part1_marker` (only an explicit part-1 marker, when the parts' titles disagree). **[V]** 1,354 `parts_prefix`, 15 `part1_marker`, the other 4,580 classes `source`; no class title ends in `חלק א'`.
+
 <a id="pieces"></a>
 ### Piece kinds (pipeline d1-3)
 
-`pieces.json` `kind` (`PieceKind`) says which pieces are maamarim. **[V]** 1,308 `maamar`; 17 `sicha` (owner `work:likkutei_sichos`); 1,032 `category`, every `piece:none:…` sid: HM leaf-category names that unified's `hm_label` rule parsed as pieces (sicha topics, 712 niggun-album rows, farbrengen dates, stories); 4 `label`, mis-parsed labels: a speaker's series name (`ר' יואל כהן - Series #1`, `ר' ליבל אלטיין - Series #1`, matched by `Series #`) and two chapter ranges (`כמה פרקים`, `תניא פרקים א-יז`, listed by sid in `build.ts`). Rows whose piece is not a `maamar` carry the flag `piece_not_maamar`, so a mini-site `where` can test `flags` instead of a sid prefix. A maamarim list shows `kind === 'maamar'` only. From pipeline d1-4 the piece's row in `subjects.json` carries the same `kind`, so a view that draws pieces from `subjects.json` alone (explore's Seforim map) can leave out `category` and `label` pieces without loading `pieces.json`.
+`pieces.json` `kind` (`PieceKind`) says which pieces are maamarim. **[V]** 1,308 `maamar`; 17 `sicha` (owner `work:likkutei_sichos`); 1,032 `category`, every `piece:none:…` sid: HM leaf-category names that unified's `hm_label` rule parsed as pieces (sicha topics, 712 niggun-album rows, farbrengen dates, stories); 4 `label`, mis-parsed labels: a speaker's series name (`ר' יואל כהן - Series #1`, `ר' ליבל אלטיין - Series #1`, matched by `Series #`) and two chapter ranges (`כמה פרקים`, `תניא פרקים א-יז`, listed by sid in `build.ts`). Rows whose piece is not a `maamar` carry the flag `piece_not_maamar`, so a mini-site `where` can test `flags` instead of a sid prefix. A maamarim list shows `kind === 'maamar'` only. From pipeline d1-4 the piece's row in `subjects.json` carries the same `kind`, so a view that draws pieces from `subjects.json` alone (explore's Seforim map) can leave out `category` and `label` pieces without loading `pieces.json`. From pipeline d1-6 unified mints no `category` or `label` pieces (its `pieces/` dataset holds one canonical piece per maamar; [../../unified/docs/maamarim.md](../../unified/docs/maamarim.md)): **[V]** 1,036 `maamar`, 16 `sicha`, and a teacher file's `u_piece` is mapped through `pieces/` `alias_sids` to the canonical sid in `build.ts`.
 
 <a id="teacher-files"></a>
 ### Teacher duplicates and Drive dates (pipeline d1-3)
@@ -116,7 +207,7 @@ This is exactly the canonical, non-duplicate rows of the subject's work slice (`
 
 ## Outputs: `dist/data/v1/`
 
-New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` is part of `manifest.build`.
+New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; d1-6: `RecordingDetail.hemshech`, `hemshechim.json`, `TeacherFolder.course`, the teacher catalog fields (`class_date`, `class_time`, `series_name`, `book_year` …), `Subject.short`, `RecordingDetail.title_part` / `mitzvos` / `audio_kind`, `HmCategory.script` / `no`, `UnitRef.pos`, `DailyReading.brief`, `Series.name` / `name_method`, `Piece.label_year`, `Subject.cal_kind`, `RecordingDetail.tanya_cycle` / `hm_event`, `LuachEvent.name` / `base` / `kinds`; d1-7: `Piece.ext_url` / `ext_src` / `work_method`, the external-list `piece_method` values and `hm_lehavin`; d1-8: `Subject.short.method` `year_section`, the Sefer HaMaamarim Rebbe and year sections `sec:sefer_hamaamarim:<rebbe>[:<year>]` with a short label of the year; see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` (now `d1-8`) is part of `manifest.build`.
 
 Sizes marked **[V]** were measured by building the file's content in a prototype over the committed data (script in [Measurements](#measurements)); compressed means gzip −9. Cloudflare compresses assets on delivery.
 
@@ -128,10 +219,10 @@ Sizes marked **[V]** were measured by building the file's content in a prototype
 | `recordings/detail/<nnn>.json` | Full rows in chunks of 500 by ordinal: every field of the model, including sids, `cal_role`, cluster members, `units` (each with `uid` and `ord`), flags, source ids, `hm_paths`, `play`, `alts` and `link` | **[V]** 71 files for unified (+2), 16.2 MB in all, 1.3 MB compressed, largest 340 KB |
 | `speakers.json` | all speakers: ids, names, counts, hours, `is_person`, sources | **[V]** 61 KB |
 | `subjects.json` | all subjects: `i`, `sid`, `facet`, `label_he`, `label_en`, `parent`, `aliases`, `slug`, recordings, hours, speakers | **[V]** 1.5 MB, 269 KB compressed with every source column; less without `otzer_sources` / `hm_sources`, which are dropped |
-| `series.json` | 628 series + 111 teacher folders: label parts, speaker, work, counts, hours, ordered recording ordinals, linked series | **[E]** 400 KB |
-| `pieces.json` | per piece: `sid`, label, owner, year, canonical recording ordinals, distinct speaker ids | **[E]** 250 KB |
+| `series.json` | 628 series + 111 teacher folders: label parts, short display `name`, language, typed HM category path (`segments`), series number, speaker, work, counts, hours, ordered recording ordinals, linked series | **[V]** 722 KB, 66 KB compressed (`segments` is 196 KB of it, 6 KB compressed) |
+| `pieces.json` | per piece: `sid`, label, owner (its rebbe or work; a `sec:` parent is followed up to the work), year, whether the label spells the year (`label_year`), canonical recording ordinals, distinct speaker ids; d1-7: the text online (`ext_url`, `ext_src`, from unified pieces `ext_url`) and how the work was decided (`work_method`; `recordings` = inferred) | **[E]** 250 KB |
 | `clusters.json` | tier-A clusters: id, kind, member ids, canonical id | **[V]** 144 KB, 36 KB compressed |
-| `units.json` | multi-part units: `uid`, title, speaker, ordered ordinals, `pdf`, `courtesy`, matched unit on the other site | **[E]** 700 KB; **[V]** the otzer half is 602 KB, 83 KB compressed |
+| `units.json` | multi-part units: `uid`, title and `title_method` ([class titles](#class-titles)), speaker, ordered ordinals, `pdf`, `courtesy`, matched unit on the other site | **[E]** 700 KB; **[V]** the otzer half is 602 KB, 83 KB compressed |
 | `sources/hm-categories.json`, `sources/otzer-terms.json` | the two source trees: id, title, parent | **[V]** 658 KB, 145 KB compressed; otzer far smaller |
 | `search/entities.json` | one row per speaker, subject and series: kind, id, display labels, normalized search strings (labels and aliases, both languages), URL path on the archive, recordings | **[E]** 900 KB, 130 KB compressed |
 | `calendar/luach.json` | per civil date for three years from the build date: `cal` sid, `parsha` sid (diaspora and Israel), named days, every `@hebcal/core` event, the daily learning (Rambam with Hebrew halachos names) | **[V]** 1.2 MB, 101 KB compressed |

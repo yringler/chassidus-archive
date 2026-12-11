@@ -5,7 +5,7 @@
  */
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, CalRole, SiteConfig } from './types';
+import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaCycle } from './types';
 
 export interface URecording {
   rid: number;
@@ -32,11 +32,27 @@ export interface URecording {
   persons: string[] | null;
   cal_role: Record<string, CalRole> | null;
   piece_sid: string | null;
-  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | null;
+  piece_method: 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'hemshech' | 'hm_title' | 'folder_ambiguous' | null;
+  /** The piece sid the recording's own evidence names, before cross-site identity. Added in pipeline d1-6. */
+  piece_raw_sid?: string | null;
   series_id: number | null;
   cluster_id: number | null;
   xmatch_tier: 'A' | 'B' | 'C' | 'X' | null;
   flags: string[] | null;
+  /** A trailing part marker of the title (unified; text_fields.title_part). Absent on teacher rows. */
+  title_stem?: string | null;
+  title_part?: number | null;
+  title_part_method?: 'hash' | 'part_word' | null;
+  /** Sefer HaMitzvos: the mitzvos the title names (unified; text_fields.mitzvos). */
+  mitzvos?: { p: number[]; n: number[] } | null;
+  mitzvos_method?: 'title' | null;
+  /** `talk` on a niggun whose title says so (unified; text_fields.is_talk). */
+  audio_kind?: 'talk' | null;
+  audio_kind_method?: 'title' | null;
+  /** unified `tanya_cycle` (HM daily-Tanya rows); absent on teacher rows built here. */
+  tanya_cycle?: TanyaCycle | null;
+  /** unified `hm_event` (HM rows); absent on teacher rows built here. */
+  hm_event?: HmEvent | null;
 }
 
 export interface USpeaker {
@@ -57,7 +73,26 @@ export interface USubject {
   label_he: string | null;
   label_en: string | null;
   parent_sid: string | null;
+  /** A numbered section's number (unified `n`); absent on pieces added here. */
+  n?: number | null;
+  /** A piece: whether `label_he` already spells the piece's year (unified `label_year`); null on other facets, absent on pieces added here. */
+  label_year?: boolean | null;
+  /** cal: subjects only: unified `cal_kind` (month, date, named_date, named); null elsewhere. */
+  cal_kind?: 'month' | 'date' | 'named_date' | 'named' | null;
   aliases: string[] | null;
+  /** A short label and where it comes from (unified `short_he`, `short_en`, `short_method`). */
+  short_he?: string | null;
+  short_en?: string | null;
+  short_method?: 'vocab' | 'work_prefix' | 'year_section' | null;
+}
+
+/** Unified `subject_sources`, as far as the pipeline reads it: the HM categories' title fields. */
+export interface USubjectSource {
+  key: number;
+  src_kind: string;
+  src_id: number;
+  label_script: 'hebr' | 'latn' | null;
+  label_no: number | null;
 }
 
 export interface USeries {
@@ -69,6 +104,26 @@ export interface USeries {
   label: string;
   hm_category_id: number | null;
   units: number | null;
+  /** The source's language label (unified `lang`). */
+  lang: string | null;
+  /** HM: the category path, root first, each category with its seg_type (unified `path`). */
+  path: { id: number; label: string; seg: string | null }[] | null;
+  /** HM: the number and note of the nearest `Series #n` category (unified `series_no`, `series_note`). */
+  series_no: number | null;
+  series_note: string | null;
+  /** The series' short display name and its rule (unified `name`, `name_method`: `hm_path`, `otzer_work_lang`). */
+  name?: string | null;
+  name_method?: string | null;
+}
+
+/** A class of two or more recordings with its title (`../unified/data/classes`, README "classes"). */
+export interface UClass {
+  uid: number;
+  src: 'hm' | 'otzer';
+  title: string;
+  title_method: 'source' | 'parts_prefix' | 'part1_marker';
+  source_title: string | null;
+  parts: number;
 }
 
 export interface USeriesLink {
@@ -161,6 +216,10 @@ export interface TeacherFile {
   recorded_date: string;
   hebrew_date: string;
   taught_year: number | null;
+  /** Derived columns (drive-sync/scripts/derived_fields.py); absent in catalogs built before them. */
+  class_date?: string;
+  class_time?: string;
+  class_date_method?: string;
   title: string;
   u_rebbe: string;
   u_work: string;
@@ -181,6 +240,16 @@ export interface TeacherFolderRow {
   language: string;
   book: string;
   series: string;
+  /** Derived columns (drive-sync/scripts/derived_fields.py); absent in catalogs built before them. */
+  series_name?: string;
+  series_no?: number | null;
+  series_no_method?: string;
+  book_dibur?: string;
+  book_year?: number | null;
+  book_year_he?: string;
+  book_year_method?: string;
+  series_has_book?: boolean | null;
+  series_is_book?: boolean | null;
   u_work: string;
   part_min: number | null;
   part_max: number | null;
@@ -198,6 +267,47 @@ export interface TeacherAudio {
   source_sha256?: string | null;
   /** The HTTP `Last-Modified` Drive served for the original (`Mon, 09 Mar 2026 10:11:12 GMT`). */
   source_drive_last_modified?: string | null;
+}
+
+/** unified `pieces/`: one row per maamar, with the sids that name it elsewhere. Added in pipeline d1-6. */
+export interface UPiece {
+  key: number;
+  sid: string;
+  alias_sids: string[];
+  /** The work the piece is filed under, and how that was decided (`sid`, `recordings`, or an external list's method). Added in pipeline d1-7. */
+  work?: string | null;
+  work_method?: string | null;
+  /** The maamar's text online (chabad.org preferred, then chabadlibrary). Added in pipeline d1-7. */
+  ext_url?: string | null;
+  /** Every external list entry of the maamar (`src` `chabadorg` | `chabadlibrary` | `hebrewbooks`). Added in pipeline d1-7. */
+  ext_refs?: { src: string; list: string; ext_id: string; url: string | null; method: string | null }[] | null;
+}
+
+/** unified `hemshech_maamarim/` (pipeline d1-6). */
+export interface UHemshechMaamar {
+  rid: number;
+  hemshech: string;
+  work: string;
+  maamar: string | null;
+  method: 'opening' | 'opening_other_year' | 'piece' | 'hm_category' | 'title' | 'none';
+  matched: string | null;
+}
+
+/** `../gurari/data/hemshech_maamarim.json` (pipeline d1-6). */
+export interface TeacherHemshech {
+  files: (Omit<UHemshechMaamar, 'rid'> & { drive_id: string })[];
+  folders: { folder_path: string; course_path: string; course_name: string }[];
+}
+
+/** `../unified/data/vocab/hemshechim.json`: the hand-made maamar list (its matching rules are not read here). */
+export interface HemshechVocab {
+  hemshechim: {
+    key: string;
+    work: string;
+    name: { he: string; en: string };
+    years: { he: string; en: string };
+    maamarim: { key: string; he: string; en: string; year?: number; when?: { he: string; en: string }; basis?: string; uncertain?: string }[];
+  }[];
 }
 
 export interface Crosswalk {
@@ -235,7 +345,9 @@ export interface Inputs {
   recordings: Dataset<URecording>;
   speakers: Dataset<USpeaker>;
   subjects: Dataset<USubject>;
+  subjectSources: Dataset<USubjectSource>;
   series: Dataset<USeries>;
+  classes: Dataset<UClass>;
   seriesLinks: Dataset<USeriesLink>;
   clusters: Dataset<UCluster>;
   classMatches: Dataset<UClassMatch>;
@@ -245,6 +357,11 @@ export interface Inputs {
   hmCategories: Dataset<HmCategoryRow>;
   mediaHead: Dataset<MediaHead>;
   crosswalk: Dataset<Crosswalk>;
+  hemshechMaamarim: Dataset<UHemshechMaamar>;
+  /** Added in pipeline d1-6. */
+  pieces: Dataset<UPiece>;
+  gurariHemshech: TeacherHemshech;
+  hemshechim: HemshechVocab;
   gurari: Teacher;
   baras: Teacher;
   vocab: Vocab;
@@ -286,7 +403,9 @@ export function loadInputs(sitesRoot: string): Inputs {
     recordings: ds('../unified/data/recordings'),
     speakers: ds('../unified/data/speakers'),
     subjects: ds('../unified/data/subjects'),
+    subjectSources: ds('../unified/data/subject_sources'),
     series: ds('../unified/data/series'),
+    classes: ds('../unified/data/classes'),
     seriesLinks: ds('../unified/data/series_links'),
     clusters: ds('../unified/data/clusters'),
     classMatches: ds('../unified/data/class_matches'),
@@ -296,6 +415,10 @@ export function loadInputs(sitesRoot: string): Inputs {
     hmCategories: ds('../chassidus/data/catalog/categories'),
     mediaHead: ds('../chassidus/data/hosting/media_head'),
     crosswalk: ds('../gurari/data/crosswalk/hm'),
+    hemshechMaamarim: ds('../unified/data/hemshech_maamarim'),
+    pieces: ds('../unified/data/pieces'),
+    gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
+    hemshechim: vocabFile<HemshechVocab>('hemshechim'),
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', BARAS_ID, bSync.artist),
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },

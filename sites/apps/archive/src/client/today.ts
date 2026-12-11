@@ -53,7 +53,8 @@ export async function init(root: ParentNode): Promise<void> {
   // builds without `events` give the named-day sids.
   const ev = day.events
     ? day.events
-        .filter((e) => e.only !== 'israel' && !/modern|Banot/.test(e.cat + e.desc))
+        // Israeli modern days by hebcal's flag (`kinds`), Chag HaBanot by hebcal's event id.
+        .filter((e) => e.only !== 'israel' && !e.kinds?.includes('MODERN_HOLIDAY') && e.desc !== 'Chag HaBanot')
         .map((e) => link(e.sid ?? '', e.day ? t('Chanukah, day ', 'חנוכה, יום ') + e.day : he ? e.he : e.desc))
     : day.named.map((s) => link(s));
   const out = [row(t('Today', 'היום'), link(day.cal, he ? day.hd.he : day.hd.en), ...ev.flatMap((x) => [' · ', x]))];

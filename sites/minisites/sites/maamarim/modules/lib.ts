@@ -34,6 +34,12 @@ export interface PieceInfo {
   key: string;
   label: string;
   year: number | null;
+  /**
+   * The label already spells `year` (pieces.json `label_year`, unified subjects `label_year`).
+   * undefined when the data does not say (a piece only a teacher file names, older builds): the
+   * label is then shown as it is, with no year mark.
+   */
+  labelYear: boolean | null | undefined;
   /** `rebbe:…` or `work:…` (the sid's owner part, as pieces.json gives it). */
   owner: Sid | null;
   /** The Rebbe the maamar belongs to: the owner, or the Rebbe above the owner work. */
@@ -51,6 +57,11 @@ export interface PieceInfo {
   occ: Sid[];
   /** Same label, other pieces (other years or owners). */
   siblings: Sid[];
+  /** The maamar's text online and its site (pieces.json `ext_url`, `ext_src`; pipeline d1-7), or null. */
+  extUrl: string | null;
+  extSrc: 'chabadorg' | 'chabadlibrary' | null;
+  /** How the owner work was decided (pieces.json `work_method`): `recordings` means inferred from its recordings. */
+  workMethod: string | null;
 }
 
 export function pieceKey(sid: string): string {
@@ -101,6 +112,7 @@ export function pieces(ctx: SiteCtx): Map<Sid, PieceInfo> {
         key,
         label: (pc?.label_he ?? s?.label_he ?? sid).trim(),
         year: pc?.year ?? null,
+        labelYear: pc?.label_year,
         owner,
         rebbe: rebbeOf(ctx, owner),
         rows,
@@ -111,6 +123,9 @@ export function pieces(ctx: SiteCtx): Map<Sid, PieceInfo> {
         parsha,
         occ,
         siblings: [],
+        extUrl: pc?.ext_url ?? null,
+        extSrc: pc?.ext_src ?? null,
+        workMethod: pc?.work_method ?? null,
       });
     }
     const byLabel = new Map<string, Sid[]>();
@@ -130,9 +145,9 @@ export function escText(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/** True when the label already spells the year (`… תשי"ט`). */
-export function labelHasYear(label: string, y: number | null): boolean {
-  return !!y && norm(label).includes(norm(hebYear(y)));
+/** True when the piece's year belongs beside its label: it has one and the data says the label does not spell it. */
+export function showsYear(p: Pick<PieceInfo, 'year' | 'labelYear'>): boolean {
+  return !!p.year && p.labelYear === false;
 }
 
 /** Hebrew collation of two labels (sofit letters sort with their base letter). */
@@ -149,11 +164,12 @@ export function pieceHref(ctx: SiteCtx, p: PieceInfo): string {
 }
 
 /**
- * Year mark: Hebrew letters in both interfaces (it sits beside a Hebrew title), digits in a
- * title attribute. Left out when `label` already ends in the year (`… - תשל"א`).
+ * Year mark of a piece: Hebrew letters in both interfaces (it sits beside a Hebrew title), digits
+ * in a title attribute. Left out unless the data says the label does not spell the year (`showsYear`).
  */
-export function yearMark(y: number | null, cls = 'cat-y', label?: string): string {
-  if (!y || (label !== undefined && labelHasYear(label, y))) return '';
+export function yearMark(p: Pick<PieceInfo, 'year' | 'labelYear'>, cls = 'cat-y'): string {
+  const y = p.year;
+  if (!y || !showsYear(p)) return '';
   return `<span class="${cls}" lang="he" dir="rtl" title="${y}">${hebYear(y)}</span>`;
 }
 
@@ -185,7 +201,7 @@ export function hrs(seconds: number): number {
 export function entry(ctx: SiteCtx, p: PieceInfo, opts: { owner?: boolean } = {}): string {
   const own = opts.owner && p.owner ? ` <span class="cat-o" dir="auto">${esc(ownerShort(ctx, p.owner))}</span>` : '';
   const src = p.hasRebbe ? ' <span class="cat-src" aria-hidden="true">◉</span>' : '';
-  return `<li class="cat"><a href="${esc(pieceHref(ctx, p))}"><span class="cat-dh" dir="auto">${esc(p.label)}</span>${yearMark(p.year, 'cat-y', p.label)}</a>${own}${src} <span class="cat-n"><span class="ms-n">${num(p.rows.length)}</span><span class="cat-sp">${num(p.speakers.length)}</span></span></li>`;
+  return `<li class="cat"><a href="${esc(pieceHref(ctx, p))}"><span class="cat-dh" dir="auto">${esc(p.label)}</span>${yearMark(p, 'cat-y')}</a>${own}${src} <span class="cat-n"><span class="ms-n">${num(p.rows.length)}</span><span class="cat-sp">${num(p.speakers.length)}</span></span></li>`;
 }
 
 /** Legend for the two numbers after every entry. */
@@ -195,20 +211,12 @@ export function legend(ctx: SiteCtx): string {
 
 /**
  * A "maamar" that is really one teacher's whole course filed under one name (the source's
- * category label, e.g. "ר' יואל כהן - Series #1" on Derech Mitzvosecha): more than 40 classes,
- * one speaker, and a label that names him or a numbered series. Its page lists the classes by
- * the section they are on instead of as parts of one maamar (DESIGN §5; the data side is fixed
- * in packages/data, after which no piece matches).
+ * category label, e.g. "ר' יואל כהן - Series #1" on Derech Mitzvosecha). The data says so: the
+ * piece's `kind` is `label` (pieces.json; DESIGN §5). `pieces()` already leaves such pieces out,
+ * so this is a guard: a course that reaches a page lists its classes by section, not as parts.
  */
 export function courseLike(ctx: SiteCtx, p: PieceInfo): boolean {
-  return ctx.cache(`maamarim:courselike:${p.sid}`, () => {
-    if (p.rows.length <= 40) return false;
-    const sp = new Set(p.rows.map((r) => r.speaker_id));
-    if (sp.size !== 1) return false;
-    const id = [...sp][0];
-    const name = id !== null && id !== undefined ? ctx.model.speakers.get(id)?.name_he?.trim() : undefined;
-    return /Series\s*#\s*\d/i.test(p.label) || (!!name && p.label.includes(name));
-  });
+  return ctx.model.pieces.get(p.sid)?.kind === 'label';
 }
 
 /** Strings of this site, [en, he]. */
@@ -235,6 +243,9 @@ export const S = {
   whose: ['Whose', 'של'],
   parsha: ['Parsha', 'פרשה'],
   occasion: ['Occasion', 'זמן'],
+  text: ['Text', 'נוסח'],
+  readAt: ['Read the maamar on', 'לקריאת המאמר ב'],
+  workInferred: ['sefer inferred from its recordings', 'הספר נקבע לפי ההקלטות'],
   sameDh: ['Other maamarim with this ד"ה', 'מאמרים נוספים בד״ה זה'],
   find: ['Find a maamar by its opening words', 'חיפוש מאמר לפי הדיבור המתחיל'],
   findPh: ['Type a few letters of the ד"ה', 'הקלידו כמה אותיות מהד״ה'],

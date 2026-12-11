@@ -37,6 +37,7 @@ import overrides  # noqa: E402
 import tables  # noqa: E402
 
 import unified_link as UL  # noqa: E402  (drive-sync/scripts: links to unified/'s vocabulary)
+import derived_fields as DF  # noqa: E402  (drive-sync/scripts: class date, series number, maamar year)
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_TREE = ROOT / "raw" / "drive_tree.json"
@@ -67,12 +68,12 @@ CSV_FILES_COLS = [
     "drive_icon_type", "drive_modified_raw", "drive_modified", "size_bytes", "served_content_type",
     "collection", "language", "language_label", "audience", "track", "venue",
     "subject", "book", "series", "perek", "part_number", "part_suffix", "part_ref",
-    "recorded_date", "hebrew_date", "taught_year", "title", *UL.U_COLS,
+    "recorded_date", "hebrew_date", "taught_year", *DF.FILE_COLS, "title", *UL.U_COLS,
     "r2_audio_key", "inferred_fields", "flags", "notes",
 ] + overrides.EXTRA_FILE_COLS
 CSV_SERIES_COLS = [
     "folder_path", "folder_drive_id", "folder_drive_url", "collection", "language", "language_label", "audience",
-    "track", "venue", "subject", "book", "series", "perek", *UL.U_COLS, "file_count", "audio_count", "total_bytes",
+    "track", "venue", "subject", "book", "series", "perek", *DF.SERIES_COLS, *UL.U_COLS, "file_count", "audio_count", "total_bytes",
     "numbered_count", "part_min", "part_max", "missing_parts", "duplicate_parts",
     "first_modified", "last_modified", "flags",
 ] + overrides.EXTRA_SERIES_COLS
@@ -394,6 +395,7 @@ def main() -> None:
             "part_suffix": p["suffix"],
             "part_ref": p["ref"],
             "recorded_date": p["rec"],
+            "class_time": p["rec_time"],   # the recorder's clock; class_* set after overrides
             "hebrew_date": hebrew_date,
             "taught_year": int(y.group(0)) if (y := re.search(r"57\d\d", hebrew_date)) else None,
             "title": title,
@@ -537,6 +539,12 @@ def main() -> None:
     # ---- human decisions (data/overrides.json), re-applied on every build
     for w in overrides.apply(rows, series_rows, ROOT / "data" / "overrides.json"):
         print("warning:", w)
+
+    # ---- derived columns (drive-sync/scripts/derived_fields.py), after the overrides so a corrected source is parsed
+    for r in rows:
+        r.update(DF.file_fields(r["recorded_date"], r.get("class_time") or "", r["hebrew_date"]))
+    for r in series_rows:
+        r.update(DF.series_fields(r["series"], r["book"]))
 
     # ---- links to unified/ (after the overrides, so a corrected book maps; an overridden u_ column is kept)
     link_unified(rows, series_rows)

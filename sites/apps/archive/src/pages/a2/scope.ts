@@ -7,7 +7,8 @@
  * Up to `LIST_MAX` rows a scope is a list (≤ 2 pages of 200). Above that it is an outline: levels are
  * tried in `LEVELS` order (the last element's own parts, then work, parsha, year, calendar month,
  * topic, person, genre, rebbe, HM folder) and kept while they take rows off the page, until what no
- * linked page holds is at most `LIST_MAX`. A group of `SLICE_MIN` or more links to the page that holds
+ * linked page holds is at most `PAGE` (one page; before 2026-12-11 `LIST_MAX`, which let a level that
+ * took a dozen rows off leave nearly 400 listed inline). A group of `SLICE_MIN` or more links to the page that holds
  * exactly its rows (an existing slice or scope when one has the same rows, else a new, narrower scope);
  * the rest is listed inline. Every count is the number of rows on the page it links to.
  *
@@ -15,7 +16,7 @@
  */
 import type { Facet, Ordinal, SpeakerId, Subject, SubjectIndex } from '@tlt/data/types';
 import type { Model } from '../../build/contract';
-import { catalog, isSlice, LIST_MAX, SLICE_MIN, slicePath, unlistedSlices, UNLISTED } from './list';
+import { catalog, isSlice, LIST_MAX, PAGE, SLICE_MIN, slicePath, unlistedSlices, UNLISTED } from './list';
 
 /** One step of a scope's chain: a subject, or a Heichal Menachem folder (`/sources/hm/<id>`). */
 export type Elem = { k: 's'; i: SubjectIndex } | { k: 'hm'; id: number };
@@ -223,7 +224,7 @@ function outlineOf(model: Model, sc: Scope): { levels: { kind: LevelKind; groups
   const levels: { kind: LevelKind; groups: { key: Elem; rows: Ordinal[] }[] }[] = [];
   let rest = sc.rows;
   for (const kind of LEVELS) {
-    if (rest.length <= LIST_MAX) break;
+    if (rest.length <= PAGE) break;
     if (kind === 'hm' ? hasHm : kind !== 'part' && taken.has(kind)) continue;
     const groups = new Map<string, { key: Elem; rows: Ordinal[] }>();
     for (const o of sc.rows)

@@ -43,7 +43,7 @@ Breadcrumbs and prev/next use the framework's `crumbs()` and `siblings()`. A cha
 - **Cycle progress.** A ring per book and a total out of 1,000 chapters from the local "heard" set.
 - **Today's chapters.** From `@hebcal/learning` (`rambam1`, `rambam3`) through the calendar output; see [../owner-decisions.md](../owner-decisions.md).
 - **Language is the first choice**, remembered: English (four teachers, one complete) or Yiddish (one complete).
-- **Mitzvah index.** Sefer HaMitzvos titles are parsed (`P159`, `N323`) into positive/negative numbers for lookup **[G: 339 titles, format seen on a sample]**.
+- **Mitzvah index.** Sefer HaMitzvos titles are parsed (`P159`, `N323`) into positive/negative numbers for lookup **[G: 339 titles, format seen on a sample]**. (Pipeline d1-6: the parse is unified's `recordings.mitzvos`, method `title`, **[V]** 333 of 339 titles; the site reads `RecordingDetail.mitzvos`.)
 
 ## Visual theme: a codex
 Ordered, dense, exact. A light grey-white ground, slate text, crimson brand, and fourteen book hues as thin rules and tabs. Tables rather than cards; small radius; numerals prominent. The reason: this is a legal code with a fixed structure of 14 / 83 / 1,000; the design should make position in that structure obvious at every moment.

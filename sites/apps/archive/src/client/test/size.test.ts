@@ -17,7 +17,7 @@ const BUDGET: Record<string, number> = {
   'nav.ts': 3 * KB,
   'filter.ts': 3 * KB,
   'search.ts+worker': 6 * KB,
-  'today.ts': 1 * KB,
+  'today.ts': 1.05 * KB, // the doc's 1 KB, plus 50 bytes to read hebcal's flags (`LuachEvent.kinds`) instead of matching event text
   'sections.ts': 0.6 * KB, // open the group a link points at, "Expand all"
   'wa.ts': 48 * KB, // stack.md: "about 41 KB for the first component" (the drawer is 43 KB)
 };

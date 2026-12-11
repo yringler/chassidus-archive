@@ -65,6 +65,7 @@ document.addEventListener('click', (e) => {
 
 interface Day {
   h: [string, string];
+  dm?: [string, string];
   e?: [string, string][];
   y: string | null;
   p: string | null; pl: [string, string] | null;
@@ -162,7 +163,7 @@ async function today(): Promise<void> {
   set('y', day.y, null, ['Ready to play', 'מוכן להשמעה']);
   set('p', day.p, day.pl);
   set('o', day.o, day.ol, when(day.on));
-  set('k', day.k, [day.h[0].replace(/\s+\S+$/, ''), day.h[1].replace(/\s+\d+$/, '')], ['Farbrengens and sichos of this date', 'התוועדויות ושיחות מתאריך זה']);
+  set('k', day.k, day.dm ?? day.h, ['Farbrengens and sichos of this date', 'התוועדויות ושיחות מתאריך זה']);
   // The calendar slot: one of parsha / moadim is "in season".
   const want = day.r ? 'before_yom_tov' : 'otherwise';
   for (const el of Array.from(box.querySelectorAll<HTMLElement>('[data-ix-rot]'))) {

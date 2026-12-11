@@ -96,7 +96,7 @@
     },
     {
       "path": "scripts/build_catalog.py",
-      "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv; also reads data/unified_map.json and data/crosswalk/hm/ (chapters)"
+      "about": "project-specific taxonomy: Drive crawl (raw/, see raw/README.md) -> data/catalog/ shards + folders.csv; also reads data/unified_map.json and data/crosswalk/hm/ (chapters); derived columns (class_date/class_time, series_no, book_year …, each with a *_method) via ../drive-sync/scripts/derived_fields.py, see data/README.md#derived-columns"
     },
     {
       "path": "data/unified_map.json",
@@ -105,6 +105,10 @@
     {
       "path": "docs/hm-crosswalk.md",
       "about": "Drive <-> chassidus.com (HM author 73) <-> unified crosswalk: method, windows (+3 s 2024-06 HM batch), chance rates, coverage, unified gains"
+    },
+    {
+      "path": "data/hemshech_maamarim.json",
+      "about": "which maamar of Hemshech Samach-Vav each file studies (rule imported from unified/scripts/hemshech.py, with method), and each hemshech folder's course folder (ancestor at depth 3); built by scripts/hemshech_maamarim.py (pipeline d1-6)"
     },
     {
       "path": "data/crosswalk/hm/manifest.json",

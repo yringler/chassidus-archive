@@ -52,12 +52,6 @@ function rank(cal: Sid): number {
   return r * 100 + Number(m[2]);
 }
 
-/** Drops the day number and the year from a luach display date (`21 Kislev 5787` → `Kislev`). */
-export function monthName(hd: string): string {
-  const w = hd.trim().split(/\s+/);
-  return w.length > 2 ? w.slice(1, -1).join(' ') : hd;
-}
-
 /** Saturday, read from the civil date string (no Hebrew calendar arithmetic). */
 export function isShabbos(d: string): boolean {
   return new Date(`${d}T00:00:00Z`).getUTCDay() === 6;
@@ -122,7 +116,7 @@ export function buildRing(days: readonly LuachDay[], start: number, counts: Cale
     out.push({ k, day, month, about, said, parsha });
     const last = months[months.length - 1];
     if (last && last.month === month) last.to = k;
-    else months.push({ month, en: monthName(day.hd.en), he: monthName(day.hd.he), from: k, to: k });
+    else months.push({ month, en: (day.month ?? day.hd).en, he: (day.month ?? day.hd).he, from: k, to: k });
   }
   return { days: out, months, max, maxParsha };
 }
