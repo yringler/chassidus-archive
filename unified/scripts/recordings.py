@@ -39,6 +39,7 @@ import re
 
 import ids
 import norm
+import class_titles
 import xref
 
 OVERRIDES = ('language',)
@@ -119,6 +120,49 @@ def piece_methods(ctx):
         else:
             out[sid] = (f['piece'][0], 'none')
     return out
+
+
+def classes(ctx, rows):
+    """Classes of two or more recordings, with their titles (data/README.md "classes").
+
+    otzer: a shiur (uid 1,000,000 + shiur_id) whose site parts list (`part_ids`) holds two or more
+    recordings, parts in that order. HM: a catalog category holding two or more recordings, parts in
+    the category's own order (`category_positions`), then part_no, then rid. The title is the otzer
+    display_title (else part 1's title) or the HM category title, put through class_titles.class_title.
+    """
+    inp = ctx.inputs
+    cats = inp.by_key('hm_categories')
+    items = inp.by_key('hm_items')
+    by_rid = {r['rid']: r for r in rows}
+    out = []
+    for s in inp.oz_shiurim:
+        mem = [by_rid[ids.rid_otzer(p)] for p in s['part_ids'] if ids.rid_otzer(p) in by_rid]
+        if len(mem) < 2:
+            continue
+        src_title = (s['display_title'] or '').strip() or mem[0]['title']
+        out.append(('otzer', ids.rid_otzer(s['shiur_id']), src_title, mem))
+    members = collections.defaultdict(list)
+    for r in rows:
+        for c in r['hm_category_ids'] or []:
+            members[c].append(r)
+    for c, mem in members.items():
+        if len(mem) < 2 or c not in cats:
+            continue
+
+        def pos(r, c=c):
+            it = items.get(r['hm_item_id']) or {}
+            cs = it.get('category_ids') or []
+            ps = it.get('category_positions') or []
+            i = cs.index(c) if c in cs else -1
+            return ps[i] if 0 <= i < len(ps) and ps[i] is not None else 10 ** 9
+        mem = sorted(mem, key=lambda r: (pos(r), r['part_no'] or 0, r['rid']))
+        out.append(('hm', c, cats[c]['title'] or str(c), mem))
+    res = []
+    for src, uid, src_title, mem in sorted(out, key=lambda x: x[1]):
+        title, method = class_titles.class_title(src_title, [r['title'] or '' for r in mem])
+        res.append({'uid': uid, 'src': src, 'title': title, 'title_method': method,
+                    'source_title': src_title if title != src_title else None, 'parts': len(mem)})
+    return res
 
 
 def run(ctx):
@@ -219,6 +263,7 @@ def run(ctx):
         ov.applied('language', d['key'], changed=changed)
 
     ctx.emit('recordings', rows, 'rid')
+    ctx.emit('classes', classes(ctx, rows), 'uid')
     oz = [r for r in rows if r['src'] == 'otzer']
     hm = [r for r in rows if r['src'] == 'hm']
     pm = collections.Counter(m for _p, m in pieces.values())

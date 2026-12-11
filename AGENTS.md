@@ -13,8 +13,9 @@
 
 ## Data first: sites never parse text
 
-The owner works data-first.
+The owner works data-first. **The data is the most important part of this repository.** The sites and the code are views generated from it: they could be deleted tomorrow and rebuilt differently, by another agent or another person, and nothing would be lost as long as the data is good. A UI can be made up from nothing; the data has to come from somewhere. Good data also guides whoever builds on it: an agent reading clear, well-documented fields builds something that uses them. So effort spent making the data complete, structured and documented is worth more than effort spent in any one site.
 
+- **"In the data" means the committed `data/` folders** (`unified/data/`, `otzer/data/`, `chassidus/data/`, `<teacher>/data/`), built by each project's `scripts/` and documented in its `data/README.md`. The sites' data build (`sites/packages/data`, writing the uncommitted `sites/dist/data/`) only carries committed fields through to the sites (renames, reshapes, joins). A fact derived only there lives in one consumer's code, not in the data: move it upstream. (Exception: the luach, computed from `@hebcal/core` for a rolling window at build time.)
 - **Sites never split or parse text.** No site code, at runtime in the browser or in a site's page build, derives structure from titles, labels or transcripts (parts, chapters, sections, dates, speakers, series names). A site reads fields. If the field it needs is missing, it is missing from the data: add it to the data, don't work around it in a page.
 - **Look in the data first.** Before deriving anything, check what is already there: `units.json` (classes, parts in order), series, the facets, the index columns (`u`, `p`, `se`, …). Say which field you used.
 - **Deriving from text is the last resort, and it belongs in the data pipeline.** When the only source of a fact is text (titles today, transcripts later), the derivation is a pipeline step that writes a field, never a site's code. It must be explicit:

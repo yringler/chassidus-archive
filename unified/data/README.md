@@ -72,6 +72,19 @@ One row per otzer audio attachment (8,971) and per HM item with an `audio_url` (
 - `xmatch_tier`: otzer, its match tier; HM, the best tier of any otzer file matched to it.
 - `flags`: flag codes from `flags/`, plus `from_title:<facet>` when a facet was filled from the title.
 
+### classes/ (key `uid`)
+`uid, src, title, title_method, source_title, parts`
+
+One row per class (unit) of two or more recordings: 1,372 otzer classes (uid 1,000,000 + `shiur_id`, a shiur whose site parts list `part_ids` holds two or more recordings) and 4,577 HM categories that hold two or more recordings. Emitted by the `recordings` stage.
+- `title`: the class's name. The source title is the otzer `display_title` (else part 1's title) or the HM category title. Otzer names a class after its part 1 (`המשך תרס"ו ד"ה החודש - חלק א'`), so `scripts/class_titles.py` derives a title from the parts' titles, and `title_method` says how:
+  - `parts_prefix`: what every part's title shares, less a trailing part word, when what it drops is a part marker alone. **[V]** 1,354.
+  - `part1_marker`: the parts' titles disagree (`נ''א` against `נ"א`, or parts of different maamarim that share only the sefer), so only an explicit part-1 marker (`- חלק א'`, `#1`, `Part 1`) at the end of the title is dropped. **[V]** 15.
+  - `source`: the source title as is. **[V]** 4,580 (every HM class: no HM category title is its part 1's title).
+
+  Both rules apply only when the source title is its first part's title (dash and geresh variants, `''` for `"`, and runs of spaces count as the same). No `title` ends in `חלק א'`.
+- `source_title`: the source title when `title` differs from it, else null.
+- `parts`: recordings in the class. Their order is the otzer parts list, or the HM category's `category_positions`, then `part_no`, then `rid`.
+
 ### series/ (key `ser_id`) and series_links/ (key `key`)
 `ser_id, src, speaker_id, work, section_scope, label, hm_category_id, otzer_shiur_ids_count, units, recordings, hours, lang, path, series_no, series_note`
 

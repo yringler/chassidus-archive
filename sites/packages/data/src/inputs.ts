@@ -80,6 +80,16 @@ export interface USeries {
   series_note: string | null;
 }
 
+/** A class of two or more recordings with its title (`../unified/data/classes`, README "classes"). */
+export interface UClass {
+  uid: number;
+  src: 'hm' | 'otzer';
+  title: string;
+  title_method: 'source' | 'parts_prefix' | 'part1_marker';
+  source_title: string | null;
+  parts: number;
+}
+
 export interface USeriesLink {
   otzer_ser_id: number;
   hm_ser_id: number;
@@ -245,6 +255,7 @@ export interface Inputs {
   speakers: Dataset<USpeaker>;
   subjects: Dataset<USubject>;
   series: Dataset<USeries>;
+  classes: Dataset<UClass>;
   seriesLinks: Dataset<USeriesLink>;
   clusters: Dataset<UCluster>;
   classMatches: Dataset<UClassMatch>;
@@ -296,6 +307,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     speakers: ds('../unified/data/speakers'),
     subjects: ds('../unified/data/subjects'),
     series: ds('../unified/data/series'),
+    classes: ds('../unified/data/classes'),
     seriesLinks: ds('../unified/data/series_links'),
     clusters: ds('../unified/data/clusters'),
     classMatches: ds('../unified/data/class_matches'),

@@ -6,7 +6,6 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { classTitle } from './class-title';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
 import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type USubject } from './inputs';
@@ -682,7 +681,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
   }
 
-  // ---- units.json
+  // ---- units.json (titles from unified `classes`, where the title rule lives)
+  const UCL = new Map(inp.classes.rows.map((c): [number, { title: string; method: TitleMethod }] => [c.uid, { title: c.title, method: c.title_method }]));
   const unitMembers = new Map<number, { o: number; ord: number }[]>();
   for (const d of details) for (const u of d.units) {
     const l = unitMembers.get(u.uid);
@@ -698,14 +698,14 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     let named: { title: string; method: TitleMethod }, pdf: string | null = null, courtesy: string | null = null, courtesyUrl: string | null = null, match: number | null = null;
     if (src === 'otzer') {
       const sh = SH.get(uid - 1_000_000);
-      named = classTitle((sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid)), ds.map((d) => d.title));
+      named = UCL.get(uid) ?? { title: (sh?.display_title ?? '').trim() || (ds[0]?.title ?? String(uid)), method: 'source' };
       pdf = httpsOrNull(sh?.pdf);
       courtesy = nz(sh?.courtesy);
       courtesyUrl = httpsOrNull(sh?.courtesy_url);
       const m = cmA.find((c) => c.uid === uid);
       match = m?.hm_category_id != null && unitSrc.has(m.hm_category_id) ? m.hm_category_id : null;
     } else {
-      named = classTitle(HC.get(uid)?.title ?? String(uid), ds.map((d) => d.title));
+      named = UCL.get(uid) ?? { title: HC.get(uid)?.title ?? String(uid), method: 'source' };
       const m = cmA.find((c) => c.hm_category_id === uid);
       match = m && unitSrc.has(m.uid) ? m.uid : null;
     }

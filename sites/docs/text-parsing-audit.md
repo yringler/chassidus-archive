@@ -12,7 +12,7 @@ These read fields now ([data-layer.md, "Sites read fields"](data-layer.md#sites-
 |---|---|
 | series mini-site `courseLabel`: `Series #N`, language words and the speaker's name found in `label_parts` | `Series.segments`, `series_no`, `series_note` |
 | reb-yoel `seriesLabel`: the same, plus "does a kept part contain the work's name" | `Series.segments` (`seg === 'work'`), `lang`, `series_no`, `series_note` |
-| series mini-site `classTitle`: `- חלק א'` stripped from class titles | `Unit.title` (`title_method`, [class titles](data-layer.md#class-titles)) |
+| series mini-site `classTitle`: `- חלק א'` stripped from class titles | `Unit.title` from `unified/data/classes` (`title_method`; rule in `unified/scripts/class_titles.py`, [class titles](data-layer.md#class-titles)) |
 | archive `cellLabel`, `isNumbered`: `chapter N` matched on `label_en`, `פרק` / `סימן` stripped from `label_he` | `Subject.n` |
 | today module page titles, `_index` Today strip, explore Today (`ring.ts` `monthName`, `View.svelte`): the Hebrew date string split to drop the year or keep the month | `LuachDay.dm`, `month` |
 

@@ -706,7 +706,7 @@ export interface Unit {
    * Where `title` comes from. `source`: the source's class title as it is. `parts_prefix`: the
    * source title was its part 1's title ("… - חלק א'"), so the build took what every part's
    * title shares, less the part marker. `part1_marker`: the parts share less than that, so only
-   * the title's explicit part-1 marker was dropped (`class-title.ts`; docs/data-layer.md "Class titles").
+   * the title's explicit part-1 marker was dropped (unified `classes`, `../unified/scripts/class_titles.py`; docs/data-layer.md "Class titles").
    * Added in pipeline d1-5; absent in older builds and the fixture.
    */
   title_method?: TitleMethod;

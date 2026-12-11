@@ -105,12 +105,7 @@ No site code (browser or page build) derives structure from a title, a label or 
 
 Which recordings are the parts of one class is source data, not parsed: an otzer class is its `shiur_id` with the site's own parts list (`part_ids`, `../otzer/data/README.md`), an HM class is a category; `units.json` `r` lists the parts in class order and the index column `u` gives each row its first class. The explore site folds a class's parts into one row from `u` alone.
 
-The class **title** is the one thing derived from text here. Otzer names a class after its part 1 (`display_title` `המשך תרס"ו ד"ה החודש - חלק א'` for class 1006067, whose five parts run `– חלק א'` … `– חלק ה'`), so a list of classes would read "part 1" on every entry. `class-title.ts` (`classTitle`) applies two rules, only when the class has two or more parts and its source title is its first part's title (dash and geresh variants, `''` for `"` and double spaces counted as the same), and `Unit.title_method` records which one did:
-- `parts_prefix`: what every part's title shares, less a trailing part word (`חלק`, `שיעור`, `Part`, `#`), provided what it drops is a part marker alone (`- חלק א'`, `#1`, `Part 1`, `(1)`, `- א'`).
-- `part1_marker`: when the parts share less than that (their titles are spelled differently, `נ''א` against `נ"א`, or the class holds parts of different maamarim, as `ספר המאמרים תרנ"ט ד"ה וביום השמיני עצרת`, which shares only the sefer with its other parts), only an explicit part-1 marker at the end of the title is dropped (`- חלק א'`, `#1`, `Part 1`).
-- `source`: otherwise the source title as it is.
-
-Tests: `test/class-title.test.ts`. **[V]** 1,354 `parts_prefix`, 15 `part1_marker`, 3 `source` of the 1,372 otzer classes; every HM class is `source` (no HM category title is its part 1's title); no class title ends in `חלק א'`. The series mini-site used to strip `- חלק א'` from these titles itself; it now shows `title` as is.
+The class **title** is the one thing derived from text here, and it is derived in the unified pipeline, not in this build: `../unified/data/classes/` has every class with `title`, `title_method` and `source_title` (`../unified/data/README.md` "classes", rule and self-tests in `../unified/scripts/class_titles.py`). This build copies `title` and `title_method` into `units.json`. Otzer names a class after its part 1 (`display_title` `המשך תרס"ו ד"ה החודש - חלק א'` for class 1006067), so the rule drops that marker: `parts_prefix` (what every part's title shares) or `part1_marker` (only an explicit part-1 marker, when the parts' titles disagree). **[V]** 1,354 `parts_prefix`, 15 `part1_marker`, the other 4,580 classes `source`; no class title ends in `חלק א'`.
 
 <a id="pieces"></a>
 ### Piece kinds (pipeline d1-3)

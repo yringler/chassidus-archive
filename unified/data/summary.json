@@ -1,6 +1,7 @@
 {
  "datasets":{
   "class_matches":456,
+  "classes":5949,
   "clusters":3248,
   "flags":104,
   "matches":8971,
