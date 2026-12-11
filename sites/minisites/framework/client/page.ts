@@ -5,7 +5,8 @@
  */
 import { renderRow } from '../shared/row';
 import { toDom } from '../shared/vnode';
-import { STRINGS } from '../shared/i18n';
+import { STRINGS, type StringKey } from '../shared/i18n';
+import { heroId } from '../shared/today';
 import type { RowData } from '../shared/row';
 import { normalize } from '@tlt/data-client';
 import { recent, store, type RowLite } from './store';
@@ -143,9 +144,11 @@ function initFilters(main: HTMLElement): void {
     if (active()) for (const b of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-shard]'))) await loadShard(b);
     apply(main, st);
   };
-  for (const g of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-chips]'))) {
+  // Bound once: initToday runs this again after it fills its boxes, for what they brought.
+  for (const g of Array.from(main.querySelectorAll<HTMLElement>('[data-ms-chips]:not([data-ms-bound])'))) {
     const key = g.dataset['msChips'] as 'l' | 'sp' | 'd';
     if (key !== 'l' && key !== 'sp' && key !== 'd') continue;
+    g.setAttribute('data-ms-bound', '');
     g.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('.ms-chip');
       if (!b) return;
@@ -163,8 +166,9 @@ function initFilters(main: HTMLElement): void {
     }
   }
   if (st.l) void run();
-  const input = main.querySelector<HTMLInputElement>('[data-ms-textfilter]');
+  const input = main.querySelector<HTMLInputElement>('[data-ms-textfilter]:not([data-ms-bound])');
   if (input) {
+    input.setAttribute('data-ms-bound', '');
     let t: ReturnType<typeof setTimeout> | undefined;
     input.addEventListener('input', () => {
       clearTimeout(t);
@@ -205,35 +209,255 @@ export function localDay(now = new Date()): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-async function initToday(main: HTMLElement): Promise<void> {
-  const box = main.querySelector<HTMLElement>('[data-ms-today]');
-  if (!box) return;
+interface TodayJson { from: string; p: string[]; p_il?: string[] }
+
+/** The day page the visitor is on (today.json, read once per url and page load). */
+const todayJson = new Map<string, Promise<TodayJson>>();
+const dayPages = new Map<string, Promise<Document>>();
+
+/**
+ * The day pages of the day before, the day itself and the day after, from today.json's schedule
+ * (the Worker's: one page per civil day from `from`; Israel's `p_il` for a visitor whose clock is
+ * on Israel time). Yesterday and tomorrow are null outside the schedule.
+ */
+function schedule(t: TodayJson, day: string): { prev: string | null; target: string; next: string | null } {
+  const i = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${t.from}T00:00:00Z`)) / 86400000);
+  const il = Array.isArray(t.p_il) && /^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '');
+  const at = (j: number): string | null => (j < 0 ? null : ((il ? t.p_il?.[j] : undefined) ?? t.p[j] ?? null));
+  const target = at(i);
+  if (!target) throw new Error('out of range');
+  return { prev: at(i - 1), target, next: at(i + 1) };
+}
+
+/** A string in both interface languages (the toggle switches them by CSS, as server-built text). */
+function biText(k: StringKey): DocumentFragment {
+  const f = document.createDocumentFragment();
+  const en = document.createElement('span');
+  en.className = 'ui-en';
+  en.textContent = STRINGS[k][0];
+  const he = document.createElement('span');
+  he.className = 'ui-he';
+  he.lang = 'he';
+  he.dir = 'rtl';
+  he.textContent = STRINGS[k][1];
+  f.append(en, he);
+  return f;
+}
+
+/** An aria-label in the current language that main.ts relabel() switches with the toggle. */
+function biLabel(el: Element, k: StringKey): void {
+  el.setAttribute('data-en-label', STRINGS[k][0]);
+  el.setAttribute('data-he-label', STRINGS[k][1]);
+  el.setAttribute('aria-label', tr(k));
+}
+
+function fetchOnce<T>(cache: Map<string, Promise<T>>, url: string, read: (r: Response) => Promise<T>): Promise<T> {
+  let p = cache.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return read(r);
+    });
+    p.catch(() => cache.delete(url));
+    cache.set(url, p);
+  }
+  return p;
+}
+
+/** An outline entry marked as today's: aria-current and a "Today" badge (once). */
+function markOutlineLink(a: Element, kind: 'date' | 'true'): void {
+  a.setAttribute('aria-current', kind);
+  if (a.querySelector('.ms-today-badge')) return;
+  const b = document.createElement('span');
+  b.className = 'ms-today-badge';
+  b.appendChild(biText('today'));
+  a.appendChild(b);
+}
+
+/**
+ * Outline links that hold today's portion: the `[data-ms-at]` links of the imported cards name
+ * the list page (and anchor) where today's rows sit; the outline entry whose path is that page's
+ * path, or the longest that leads to it (a page 2 under the entry's path), is marked.
+ */
+function markAt(main: HTMLElement, box: HTMLElement): void {
+  const links = Array.from(main.querySelectorAll<HTMLAnchorElement>('.ms-outline-list a[href]'));
+  for (const at of Array.from(box.querySelectorAll<HTMLAnchorElement>('a[data-ms-at]'))) {
+    const want = new URL(at.href, location.href).pathname;
+    let best: HTMLAnchorElement | null = null;
+    let len = 0;
+    for (const a of links) {
+      const p = new URL(a.href, location.href).pathname;
+      if ((want === p || (p.endsWith('/') && want.startsWith(p))) && p.length > len) {
+        best = a;
+        len = p.length;
+      }
+    }
+    if (best) markOutlineLink(best, 'true');
+  }
+}
+
+/** The day page's header as a date line (its h1 becomes a paragraph: the box is not the page). */
+function dateLine(doc: Document): HTMLElement | null {
+  const head = doc.querySelector('[data-ms-today-content] .ms-pagehead');
+  if (!head) return null;
+  const out = document.createElement('div');
+  out.className = 'ms-today-date';
+  for (const c of Array.from(head.children)) {
+    if (c.tagName === 'H1') {
+      const p = document.createElement('p');
+      p.className = 'ms-today-day';
+      p.append(...Array.from(c.childNodes).map((n) => document.importNode(n, true)));
+      out.appendChild(p);
+    } else out.appendChild(document.importNode(c, true));
+  }
+  return out;
+}
+
+/**
+ * Yesterday · The whole day · Tomorrow, each at the card's anchor. Yesterday and tomorrow come
+ * from today.json's schedule (the day page's own prev/next step through the pages the site
+ * built, which skip or add days a given year has not: 30 Cheshvan, Adar I); a neighbour keeps
+ * the date label of the day page's prev/next link only when that link is the same page.
+ */
+function dayLinks(doc: Document, days: { prev: string | null; target: string; next: string | null }, key: string): HTMLElement {
+  const nav = document.createElement('nav');
+  nav.className = 'ms-today-links';
+  biLabel(nav, 'today');
+  const label = (cls: string, href: string): Element | null => {
+    const a = doc.querySelector<HTMLAnchorElement>(`nav.ms-prevnext a.${cls}`);
+    return a && a.getAttribute('href') === href ? a.querySelector('.ms-pn-l') : null;
+  };
+  const add = (href: string, k: StringKey, date: Element | null, cls: string) => {
+    const a = document.createElement('a');
+    a.href = `${href}#card-${key}`;
+    a.className = cls;
+    const s = document.createElement('span');
+    s.className = 'ms-pn-k';
+    s.appendChild(biText(k));
+    a.appendChild(s);
+    if (date) {
+      const d = document.createElement('span');
+      d.className = 'ms-pn-l';
+      d.append(...Array.from(date.childNodes).map((n) => document.importNode(n, true)));
+      a.append(' ', d);
+    }
+    nav.appendChild(a);
+  };
+  if (days.prev) add(days.prev, 'yesterday', label('ms-prev', days.prev), 'ms-prev');
+  add(days.target, 'wholeDay', null, 'ms-whole');
+  if (days.next) add(days.next, 'tomorrow', label('ms-next', days.next), 'ms-next');
+  return nav;
+}
+
+/** The ids inside an imported card, renamed so none repeats one of the page's own (shared/today). */
+function renameIds(card: Element): void {
+  for (const el of Array.from(card.querySelectorAll('[id]'))) el.id = heroId(el.id);
+}
+
+/** Open one language group of a card: the remembered language chip's, else the first. */
+function openGroup(card: Element): void {
+  const groups = Array.from(card.querySelectorAll<HTMLElement>('.ms-sub[data-l-group]'));
+  if (!groups.length) return;
+  const saved = langChip.get();
+  const g = (saved ? groups.find((x) => x.getAttribute('data-l-group') === saved) : undefined) ?? groups[0];
+  const d = g?.querySelector<HTMLDetailsElement>(':scope > details');
+  if (d) d.open = true;
+}
+
+/** A box with `data-ms-today-card`: today's cards for one cycle, each its own Play-all queue. */
+function fillCards(box: HTMLElement, doc: Document, days: { prev: string | null; target: string; next: string | null }, keys: string[]): boolean {
+  const found = keys.map((k) => doc.getElementById(`card-${k}`)).filter((x): x is HTMLElement => x !== null);
+  if (!found.length) return false;
+  const frag = document.createDocumentFragment();
+  const date = dateLine(doc);
+  if (date) frag.appendChild(date);
+  for (const card of found) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ms-today-card';
+    wrap.setAttribute('data-ms-queue', '');
+    wrap.setAttribute('data-ms-filterable', '');
+    const mine = document.importNode(card, true);
+    renameIds(mine);
+    openGroup(mine);
+    if (mine.querySelector('.ms-row:not(.ms-row-linkonly)')) {
+      // Under the card's heading, label and list link: the card's own Play all.
+      const bar = document.createElement('div');
+      bar.className = 'ms-listbar';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ms-btn ms-playall';
+      b.setAttribute('data-ms-playall', '');
+      b.appendChild(biText('playAll'));
+      bar.appendChild(b);
+      const heads = Array.from(mine.children).filter((c) => c.matches('h2, .ms-card-sub, .ms-card-at'));
+      const last = heads[heads.length - 1];
+      if (last) last.after(bar);
+      else mine.prepend(bar);
+    }
+    wrap.appendChild(mine);
+    frag.appendChild(wrap);
+  }
+  frag.appendChild(dayLinks(doc, days, keys[0] as string));
+  box.replaceChildren(frag);
+  return true;
+}
+
+async function fillToday(main: HTMLElement, box: HTMLElement, day: string): Promise<boolean> {
+  const wait = box.querySelector<HTMLElement>('.ms-today-wait');
+  if (wait) wait.hidden = false;
   try {
-    const t = (await (await fetch(box.getAttribute('data-ms-today') as string)).json()) as { from: string; p: string[]; p_il?: string[] };
-    const day = localDay();
-    const i = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${t.from}T00:00:00Z`)) / 86400000);
-    // Israel's schedule (today.json p_il) for a visitor whose clock is on Israel time, as the Worker does.
-    const il = Array.isArray(t.p_il) && /^Asia\/(Jerusalem|Tel_Aviv)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '');
-    const target = (il ? t.p_il?.[i] : undefined) ?? t.p[i];
-    if (!target) throw new Error('out of range');
-    const html = await (await fetch(target)).text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const content = doc.querySelector('[data-ms-today-content]');
-    if (!content) throw new Error('no content');
-    box.replaceChildren(document.importNode(content, true));
-    const a = document.createElement('p');
-    const link = document.createElement('a');
-    link.href = target;
-    link.textContent = tr('openToday');
-    a.appendChild(link);
-    box.appendChild(a);
+    const t = await fetchOnce(todayJson, box.getAttribute('data-ms-today') as string, (r) => r.json() as Promise<TodayJson>);
+    const days = schedule(t, day);
+    const target = days.target;
+    const doc = await fetchOnce(dayPages, target, async (r) => new DOMParser().parseFromString(await r.text(), 'text/html'));
+    const keys = (box.getAttribute('data-ms-today-card') ?? '').split(' ').filter(Boolean);
+    if (keys.length) {
+      if (!fillCards(box, doc, days, keys)) {
+        // The day has none of this cycle's cards: keep the fallback link, say so.
+        box.querySelector('.ms-today-wait')?.remove();
+        const p = document.createElement('p');
+        p.className = 'ms-missing';
+        p.appendChild(biText('notScheduled'));
+        box.prepend(p);
+        return false;
+      }
+      markAt(main, box);
+    } else {
+      const content = doc.querySelector('[data-ms-today-content]');
+      if (!content) throw new Error('no content');
+      const mine = document.importNode(content, true);
+      // The day page's h1 becomes a paragraph: the box is not the page (one h1 per page).
+      for (const h of Array.from(mine.querySelectorAll('h1'))) {
+        const p = document.createElement('p');
+        p.className = 'ms-today-day';
+        p.append(...Array.from(h.childNodes));
+        h.replaceWith(p);
+      }
+      box.replaceChildren(mine);
+      const a = document.createElement('p');
+      const link = document.createElement('a');
+      link.href = target;
+      link.appendChild(biText('openToday'));
+      a.appendChild(link);
+      box.appendChild(a);
+    }
     markHeard(box);
-    initFilters(main);
     initPrefs(box);
     initCountdowns(box, day);
+    return true;
   } catch {
     box.querySelector('.ms-today-wait')?.remove();
+    return false;
   }
+}
+
+/** Every today box on the page (`data-ms-today`; `data-ms-today-card` for one cycle's cards). */
+async function initToday(main: HTMLElement): Promise<void> {
+  const boxes = Array.from(main.querySelectorAll<HTMLElement>('[data-ms-today]'));
+  if (!boxes.length) return;
+  const day = localDay();
+  const filled = await Promise.all(boxes.map((b) => fillToday(main, b, day)));
+  if (filled.some(Boolean)) initFilters(main);
 }
 
 let hashBound = false;
@@ -260,8 +484,16 @@ function initSections(main: HTMLElement): void {
       sync();
     });
   }
+  // Today (html[data-cal], [data-month] from site.json `local_date`): the grid cell and the
+  // outline entries of today's month and day.
   const cal = document.documentElement.getAttribute('data-cal');
+  const month = document.documentElement.getAttribute('data-month');
   if (cal) main.querySelector(`[data-grid] li[data-d="${cal}"]`)?.setAttribute('aria-current', 'date');
+  for (const [lvl, k] of [['month', month], ['day', cal]] as const) {
+    if (!k) continue;
+    const a = main.querySelector(`.ms-outline-list[data-level="${lvl}"] > li[data-k="${CSS.escape(k)}"] > a`);
+    if (a) markOutlineLink(a, 'date');
+  }
 }
 
 export function initPage(main: HTMLElement, currentId: string | null): void {

@@ -645,3 +645,24 @@ export function chunkList<T>(items: T[], size: number): T[][] {
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
   return out.length ? out : [[]];
 }
+
+/**
+ * The today box: a shell the client fills from the day the visitor is on (client/page.ts
+ * initToday, via `/_/data/today.json`). Without `cards` it imports the day page's whole content
+ * (the `today` module's own page). With `cards` (card keys of the site's day route, e.g.
+ * `["rambam3", "rambam1"]`) it imports just those cards (`#card-<key>`), each with its own Play
+ * all, the day's date line and Yesterday · The whole day · Tomorrow; with `title` it is a hero
+ * section under that heading. Without script the box is its fallback link (`fallback`, default
+ * "Open today's page") to `/today`, at the first card's anchor; the "Finding today…" line is
+ * `hidden` until the client starts looking.
+ */
+export function todayBoxHtml(ctx: SiteCtx, o: { cards?: string[]; title?: string; fallback?: string; color?: string } = {}): string {
+  const cards = (o.cards ?? []).filter((k) => /^[a-z0-9_-]+$/i.test(k));
+  const href = `${ctx.base}/today${cards.length ? `#card-${cards[0]}` : ''}`;
+  const attrs = cards.length ? ` data-ms-today-card="${esc(cards.join(' '))}"` : '';
+  const box = `<div class="ms-today" data-ms-today="${esc(`${ctx.base}/_/data/today.json`)}"${attrs}><p class="ms-today-wait" hidden>${ctx.t('loadingToday')}</p><p class="ms-today-open"><a class="ms-btn" href="${esc(href)}">${o.fallback ?? ctx.t('openToday')}</a></p></div>`;
+  if (!o.title) return box;
+  const color = o.color && /^#[0-9a-f]{6}$/i.test(o.color) ? ` style="--cycle-color:${o.color}"` : '';
+  const id = `today-h${cards.length ? `-${cards[0]}` : ''}`;
+  return `<section class="ms-today-hero" aria-labelledby="${esc(id)}"${color}><h2 id="${esc(id)}">${o.title}</h2>${box}</section>`;
+}

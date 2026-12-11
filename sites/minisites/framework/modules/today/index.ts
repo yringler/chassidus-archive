@@ -22,7 +22,7 @@ import { esc, pageHead, prevNext, type ModuleDef, type PageSpec, type SiteCtx } 
 import { occasionSids, type DayCopy } from '../../../build/derive';
 import { STRINGS } from '../../shared/i18n';
 import { hours, num } from '../../shared/format';
-import { calOrder, chunkGroups, dayHtml, group, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, yearNum, type Chunk, type Paging, type Params } from '../util';
+import { calOrder, chunkGroups, dayHtml, group, hebYear, langChips, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, str, todayBoxHtml, yearNum, type Chunk, type Paging, type Params } from '../util';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
 
 interface Card { key: string; title: Bilingual; where?: unknown; match?: string; group?: string; langs?: ('he' | 'yi' | 'en')[]; color?: string; cycle?: 'match' }
@@ -82,7 +82,11 @@ function cardRows(ctx: SiteCtx, c: Card, kind: Kind, sid: Sid, occ: DayCopy | un
 }
 
 /** A card's rows sorted and split into language runs (`l` null = one run). */
-interface Prepared { c: Card; label: Bilingual | null; runs: { l: string | null; rows: RecordingDetail[] }[]; missing: string[] }
+interface Prepared {
+  c: Card; label: Bilingual | null; runs: { l: string | null; rows: RecordingDetail[] }[]; missing: string[];
+  /** Optional HTML after the card's label, set by a wrapping site module (e.g. a link to where the portion sits in a list). */
+  at?: string;
+}
 
 function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilingual | null, occ: DayCopy | undefined): Prepared {
   const cyc = ctx.env.cycle;
@@ -145,7 +149,7 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
   if (!body && !missing.length) return '';
   const cont = chunks[0]?.cont || (chunks[0] && chunks[0].group.l !== (pc.runs[0]?.l ?? null)) ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   const color = c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? ` style="--cycle-color:${c.color}"` : '';
-  const lab = label && !cont ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '';
+  const lab = (label && !cont ? `<p class="ms-card-sub">${ctx.b(label)}</p>` : '') + (pc.at && !cont ? `<p class="ms-card-at">${pc.at}</p>` : '');
   const miss = missing.length ? `<p class="ms-missing">${missing.join(' · ')}</p>` : '';
   const cid = cont ? '' : ` id="card-${esc(c.key)}"`;
   return `<section class="ms-card cycle"${cid} data-card="${esc(c.key)}"${color}><h2>${ctx.b(c.title)}${cont}</h2>${lab}${body}${miss}</section>`;
@@ -213,7 +217,7 @@ const today: ModuleDef = {
     const kind = kindOf(p);
     const cards = p['cards'] as Card[];
     if (page.data === null) {
-      return `${pageHead(ctx, ctx.t('today'))}<div class="ms-today" data-ms-today="${esc(`${ctx.base}/_/data/today.json`)}"><p class="ms-today-wait">${ctx.t('loadingToday')}</p><p><a class="ms-btn" href="${esc(`${ctx.base}/today`)}">${ctx.t('openToday')}</a></p></div>`;
+      return `${pageHead(ctx, ctx.t('today'))}${todayBoxHtml(ctx)}`;
     }
     void cards;
     // Prev / next over the pages this route actually emitted (a day with no rows and no

@@ -57,6 +57,7 @@
   ]
  },
  "featured": 1,
+ "local_date": true,
  "today": "/d/:cal/",
  "parents": {"/d/": "/calendar/"},
  "routes": [
@@ -83,7 +84,8 @@
        "yi",
        "en"
       ],
-      "color": "#0e9f6e"
+      "color": "#0e9f6e",
+      "list": "/tanya/"
      },
      {
       "key": "hayomyom",
@@ -98,7 +100,8 @@
        ]
       },
       "match": "day",
-      "color": "#e0a100"
+      "color": "#e0a100",
+      "list": "/hayom-yom/"
      },
      {
       "key": "sicha",
@@ -111,7 +114,8 @@
       },
       "match": "day",
       "group": "year",
-      "color": "#2f6fdb"
+      "color": "#2f6fdb",
+      "list": "/sicha/"
      },
      {
       "key": "rambam3",
@@ -140,7 +144,8 @@
        "yi",
        "en"
       ],
-      "color": "#8c1c2c"
+      "color": "#8c1c2c",
+      "list": "/rambam/"
      },
      {
       "key": "rambam1",
@@ -169,7 +174,8 @@
        "yi",
        "en"
       ],
-      "color": "#b0456a"
+      "color": "#b0456a",
+      "list": "/rambam/"
      }
     ]
    }
@@ -201,7 +207,8 @@
        "yi",
        "en"
       ],
-      "color": "#0e9f6e"
+      "color": "#0e9f6e",
+      "list": "/tanya/"
      },
      {
       "key": "hayomyom",
@@ -216,7 +223,8 @@
        ]
       },
       "match": "day",
-      "color": "#e0a100"
+      "color": "#e0a100",
+      "list": "/hayom-yom/"
      },
      {
       "key": "sicha",
@@ -229,7 +237,8 @@
       },
       "match": "day",
       "group": "year",
-      "color": "#2f6fdb"
+      "color": "#2f6fdb",
+      "list": "/sicha/"
      },
      {
       "key": "rambam3",
@@ -258,7 +267,8 @@
        "yi",
        "en"
       ],
-      "color": "#8c1c2c"
+      "color": "#8c1c2c",
+      "list": "/rambam/"
      },
      {
       "key": "rambam1",
@@ -287,7 +297,8 @@
        "yi",
        "en"
       ],
-      "color": "#b0456a"
+      "color": "#b0456a",
+      "list": "/rambam/"
      }
     ]
    }
@@ -330,7 +341,8 @@
      "month",
      "day"
     ],
-    "heads": "day"
+    "heads": "day",
+    "today_card": "tanya"
    }
   },
   {
@@ -355,7 +367,8 @@
     "outline": [
      "month"
     ],
-    "heads": "day"
+    "heads": "day",
+    "today_card": "hayomyom"
    }
   },
   {
@@ -378,7 +391,8 @@
      "month",
      "day"
     ],
-    "heads": "day"
+    "heads": "day",
+    "today_card": "sicha"
    }
   },
   {
@@ -416,12 +430,16 @@
     "outline": [
      "book"
     ],
-    "heads": "hilchos"
+    "heads": "hilchos",
+    "today_card": [
+     "rambam3",
+     "rambam1"
+    ]
    }
   },
   {
    "path": "/sefer-hamitzvos/",
-   "module": "shelf",
+   "module": "site:shelf",
    "title": {
     "he": "ספר המצוות",
     "en": "Sefer HaMitzvos"
@@ -439,7 +457,18 @@
     },
     "sort": "ordinal",
     "chips": [],
-    "text_filter": true
+    "text_filter": true,
+    "note": {
+     "en": "Today's portion isn't in this site's calendar yet: browse by mitzvah.",
+     "he": "המנה של היום עדיין אינה בלוח של האתר: עיון לפי מצווה."
+    },
+    "note_link": {
+     "href": "/",
+     "label": {
+      "en": "Today's learning",
+      "he": "הלימוד של היום"
+     }
+    }
    }
   },
   {

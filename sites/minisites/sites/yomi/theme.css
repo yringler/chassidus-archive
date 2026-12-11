@@ -85,3 +85,19 @@ main[data-module="today"] > .ms-pagehead:first-child h1 { font-size: var(--wa-fo
 /* Day anchors inside ordered month lists (daily.ts idList): out of the row grid. */
 .ms-row > .ms-anchor { position: absolute; scroll-margin-block-start: 4rem; }
 .ms-card > .ms-sub > .ms-group { margin-block: var(--wa-space-2xs); }
+
+/* Today on each cycle page (site:daily `today_card`): a compact hero in the cycle's colour
+   (the card's `color`, also --ms-cycle-* above) over the 52rem list column; the imported cards
+   lose their own frame inside it, the hero is the frame. */
+.ms-today-hero { padding: var(--wa-space-m); border-block-start-width: 6px; box-shadow: var(--wa-shadow-m); }
+.ms-today-hero > h2 { display: flex; align-items: baseline; gap: 0.4em; font-size: var(--wa-font-size-xl); }
+.ms-today-hero .ms-today-k { color: var(--cycle-color, var(--wa-color-brand-on-quiet)); text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--wa-font-size-s); }
+.ms-today-hero .ms-card { padding: 0; border: 0; box-shadow: none; background: none; }
+.ms-today-hero .ms-card h2 { font-size: var(--wa-font-size-l); }
+.ms-today-hero .ms-today-date .ms-day-events { margin-block-start: 0.3rem; }
+.ms-today-hero .ms-today-links a { padding: 0.2rem 0.8rem; border-radius: 999px; background: var(--wa-color-surface-lowered); }
+.ms-today-badge { background: var(--cycle-color, var(--wa-color-brand-fill-loud)); }
+.yo-note { margin-block: 0 var(--wa-space-m); }
+.ms-today-hero .ms-playall { inline-size: 100%; min-block-size: 3rem; font-weight: 700; border-radius: 999px; background: var(--cycle-color, var(--wa-color-brand-fill-loud)); color: #fff; }
+.ms-today-hero :is(.ms-card[data-card="hayomyom"], .ms-card[data-card="tanya"]) .ms-playall { color: #10221b; }
+.ms-today-links .ms-whole .ms-pn-k { color: var(--wa-color-text-link); font-size: inherit; }
