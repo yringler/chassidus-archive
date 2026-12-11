@@ -54,15 +54,19 @@ Common confidence columns: `method`, `score` (number or `null`), `tier` (`A` aut
 `speaker_id, name_he, name_en, otzer_term_ids, hm_author_ids, method, tier, evidence, otzer_classes, otzer_hm_courtesy_classes, hm_items, is_person`
 
 ### subjects/ (key `key`) *(pending)*
-`key, sid, facet, label_he, label_en, parent_sid, n, aliases, otzer_sources, hm_sources, otzer_recordings, hm_recordings`
+`key, sid, facet, label_he, label_en, parent_sid, n, aliases, otzer_sources, hm_sources, otzer_recordings, hm_recordings, short_he, short_en, short_method`
 
 - `n`: a numbered section's number (chapter, siman, shaar), else null. The classifier builds a numbered section's sid from the number it parsed out of the source label (`section_of`: `פרק כ"ז` → `sec:tanya/likkutei_amarim:27`), so `n` is that sid's tail; volumes (`…:v4`) and named sections are null. **[V]** 1,221 sections. Sites read `n` to show a chapter grid, never the label or the sid. Where the label disagrees (`sec:kuntres_haavoda:4` is labelled `פרק א - פרק ז`), `n` follows the sid.
+- `short_he`, `short_en`, `short_method`: a short label, for a place whose context already names what the full label repeats (a list of a work's volumes, the column of the Rambam's fourteen books). `short_method` says where it comes from: `vocab`, curated in `vocab/works.json` (`short_he` / `short_en` of a work; **[V]** the 14 Rambam books, `ספר מדע` → `מדע`, `Sefer HaMadda` → `Madda`); `work_prefix`, a section label that starts with its nearest work's label and ` - ` loses that prefix (`scripts/text_fields.py` `strip_work`; **[V]** 4, the volumes of Sefer HaMaamarim Melukat: `ספר המאמרים מלוקט - חלק א - תשרי-חשון` → `חלק א - תשרי-חשון`; their English labels have no such prefix, so `short_en` is null). All three null otherwise: show the label. A site never strips a label itself.
 
 ### subject_sources/ (key `key`) *(pending)*
-`key, src, src_kind, src_id, label, parent_src_id, seg_type, sids, path_sids, method, tier, label_key`
+`key, src, src_kind, src_id, label, parent_src_id, seg_type, sids, path_sids, method, tier, label_key, label_script, label_no`
+
+- `label_script` (HM categories; null for other sources): `hebr` when the label has a Hebrew letter, else `latn` when it has a Latin one, else null (`scripts/text_fields.py` `label_script`). It is the script of the title, not the category's library (`lang` of `../chassidus/data` categories): **[V]** of 14,567 categories 12,641 `hebr`, 1,920 `latn`, 6 null; 17 niggun albums of the Yiddish library have English titles (Zalman Goldstein's albums, `Yossi Cohen Kapelle`). A site that pairs a title with a name in the same language reads this.
+- `label_no` (HM categories): the number a label starts with, `9 - Making Chassidim` → 9 (`text_fields.label_no`, `^\s*(\d+)\s*-`). HM serves no order for sibling categories (the catalog has no position for a category, only for an item in a category: `category_positions`), and some publishers number them in the title instead. **[V]** 42 categories, all story shelves (Wineberg's `1 - The Despondent Tailor` … `39 - Forced to Become Revealed`). null otherwise.
 
 ### recordings/ (key `rid`)
-`rid, src, otzer_media_id, otzer_shiur_id, hm_item_id, hm_category_ids, title, speaker_id, speaker_method, lang, spoken_lang, duration_s, part_no, rebbe, work, section, parsha, cal, year, genre, topics, persons, cal_role, piece_sid, piece_method, series_id, cluster_id, xmatch_tier, flags`
+`rid, src, otzer_media_id, otzer_shiur_id, hm_item_id, hm_category_ids, title, speaker_id, speaker_method, lang, spoken_lang, duration_s, part_no, rebbe, work, section, parsha, cal, year, genre, topics, persons, cal_role, piece_sid, piece_method, series_id, cluster_id, xmatch_tier, flags, title_stem, title_part, title_part_method, mitzvos, mitzvos_method, audio_kind, audio_kind_method`
 
 One row per otzer audio attachment (8,971) and per HM item with an `audio_url` (26,178).
 - `lang` is the **site's label**: otzer `lang` (לשון הקודש / אידיש / English), HM library (`en` / `yi`). It is not the spoken language.
@@ -72,6 +76,9 @@ One row per otzer audio attachment (8,971) and per HM item with an `audio_url` (
 - `piece_method`: otzer `dibur_year` (HM has exactly one piece with the same owner, year and opening words; `piece_sid` is then that HM sid), `dibur_only` (same words only, or several HM pieces), `none`; HM `hm_label` or `title`.
 - `xmatch_tier`: otzer, its match tier; HM, the best tier of any otzer file matched to it.
 - `flags`: flag codes from `flags/`, plus `from_title:<facet>` when a facet was filled from the title.
+- `title_stem`, `title_part`, `title_part_method`: a title that ends in a part marker, split into the title without it and the number (`scripts/text_fields.py` `title_part`). `hash`: `… #N` / `… - #N` (**[V]** 6,967: 6,954 HM, 13 otzer; on HM it is the same number as `part_no` on all but 5); `part_word`: `… - Part N` (**[V]** 122, all HM, `Making Chassidim - Part 9`, `16 - The Rebbetzin Devorah Leah - Part 2`, where `part_no` is the leading 16). Hebrew `חלק א'` endings are not parsed here (otzer classes have their parts list; the class title rule is the sites build's `class-title.ts`). Recordings with the same unit (HM category) and `title_stem` are the parts of one story or class. All null otherwise.
+- `mitzvos`, `mitzvos_method`: Sefer HaMitzvos recordings (`work:sefer_hamitzvos`) only: the mitzvos a title names, `{"p": [159, 160], "n": [323, 324]}` from `P159, N323, P160, N324` (`text_fields.mitzvos`: `P`/`N` and 1–3 digits, positive 1–248, negative 1–365, first-seen order, no repeats), method `title`. No subject exists per mitzvah; the titles are the only source. **[V]** 333 of 339; the other 6 name no mitzvah (`Nusach Birchas Hamazon`, `Rambam's Introduction`, `The Principles - Part 1`…`3`, `Nusach Berachos, Berachos, 36`). null otherwise.
+- `audio_kind`, `audio_kind_method`: `talk` on a niggun (`genre:niggun`) that is a spoken talk, not a song, by its title (`text_fields.is_talk`: `מקורות`, `speech`, `speach`), method `title`. **[V]** 16: Heichal Negina's ten `מקורות …` lectures and Nichoach Vol 10's six `N - SPEACH` clips. Only niggunim are tested (`מקורות` in a maamar title means something else). null otherwise.
 
 ### classes/ (key `uid`)
 `uid, src, title, title_method, source_title, parts`

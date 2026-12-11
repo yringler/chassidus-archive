@@ -6,7 +6,7 @@
 import { esc, prevNext, type ModuleDef } from '../../../build/context';
 import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sections, type Sec } from '../../../framework/modules/util';
 import type { Album } from '../../../build/derive';
-import { albumHref, albums, bar, collectionOf, dupes, leadNum, listHtml, sleeve, stats } from './lib';
+import { albumHref, albums, bar, collectionOf, dupes, listHtml, sleeve, stats, trackNo } from './lib';
 
 interface AlbumPage { id: number; page: number; pages: number; start: number; rows: Album['rows'] }
 
@@ -40,7 +40,7 @@ const album: ModuleDef = {
       : '';
     const head = `<header class="ng-albumhead">${sleeve(ctx, a, { big: true, n: false })}<div><h1 dir="auto">${esc(a.title)}</h1>${colTitle}<p class="ms-sub">${stats(ctx, a.rows)}</p>${twin}${bar(ctx, d.rows)}</div></header>`;
     const x = (r: Album['rows'][number], i: number): [string, string] => {
-      const n = leadNum(r.title) ?? d.start + i + 1;
+      const n = trackNo(r, a.id) ?? d.start + i + 1;
       return [`#${n}`, `#${n}`];
     };
     // Over 40 tracks: runs of 20 ("Tracks 1–20"), collapsible, so the sleeve and the run index

@@ -37,6 +37,16 @@ export interface URecording {
   cluster_id: number | null;
   xmatch_tier: 'A' | 'B' | 'C' | 'X' | null;
   flags: string[] | null;
+  /** A trailing part marker of the title (unified; text_fields.title_part). Absent on teacher rows. */
+  title_stem?: string | null;
+  title_part?: number | null;
+  title_part_method?: 'hash' | 'part_word' | null;
+  /** Sefer HaMitzvos: the mitzvos the title names (unified; text_fields.mitzvos). */
+  mitzvos?: { p: number[]; n: number[] } | null;
+  mitzvos_method?: 'title' | null;
+  /** `talk` on a niggun whose title says so (unified; text_fields.is_talk). */
+  audio_kind?: 'talk' | null;
+  audio_kind_method?: 'title' | null;
 }
 
 export interface USpeaker {
@@ -60,6 +70,19 @@ export interface USubject {
   /** A numbered section's number (unified `n`); absent on pieces added here. */
   n?: number | null;
   aliases: string[] | null;
+  /** A short label and where it comes from (unified `short_he`, `short_en`, `short_method`). */
+  short_he?: string | null;
+  short_en?: string | null;
+  short_method?: 'vocab' | 'work_prefix' | null;
+}
+
+/** Unified `subject_sources`, as far as the pipeline reads it: the HM categories' title fields. */
+export interface USubjectSource {
+  key: number;
+  src_kind: string;
+  src_id: number;
+  label_script: 'hebr' | 'latn' | null;
+  label_no: number | null;
 }
 
 export interface USeries {
@@ -295,6 +318,7 @@ export interface Inputs {
   recordings: Dataset<URecording>;
   speakers: Dataset<USpeaker>;
   subjects: Dataset<USubject>;
+  subjectSources: Dataset<USubjectSource>;
   series: Dataset<USeries>;
   classes: Dataset<UClass>;
   seriesLinks: Dataset<USeriesLink>;
@@ -350,6 +374,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     recordings: ds('../unified/data/recordings'),
     speakers: ds('../unified/data/speakers'),
     subjects: ds('../unified/data/subjects'),
+    subjectSources: ds('../unified/data/subject_sources'),
     series: ds('../unified/data/series'),
     classes: ds('../unified/data/classes'),
     seriesLinks: ds('../unified/data/series_links'),

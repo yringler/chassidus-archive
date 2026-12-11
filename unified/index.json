@@ -210,6 +210,10 @@
   {
    "path": "scripts/sample.py",
    "about": "draw a seeded sample of a dataset for checking"
+  },
+  {
+   "path": "scripts/text_fields.py",
+   "about": "the parses of titles and labels behind the *_method columns (title parts, mitzvah numbers, talks, label script and number, short labels); tests in scripts/test_text_fields.py"
   }
  ]
 }

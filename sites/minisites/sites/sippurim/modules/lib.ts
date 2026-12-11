@@ -57,21 +57,23 @@ export function rand(s: string): number {
   return ((h >>> 0) % 100000) / 100000;
 }
 
-/** Numbered series: "… - #2" → stem and number. */
-export function seriesPart(title: string): { stem: string; n: number } | null {
-  const m = /^(.*?)\s*-?\s*#\s*(\d+)\s*$/.exec(title.trim());
-  return m ? { stem: (m[1] as string).trim(), n: Number(m[2]) } : null;
+/**
+ * A story told in parts: the title's stem and part number (`RecordingDetail.title_part`, from a
+ * trailing `#2` or `Part 2`, parsed upstream), or null for a story in one part.
+ */
+export function storyPart(r: Row): { stem: string; n: number } | null {
+  return r.title_part ? { stem: r.title_part.stem, n: r.title_part.n } : null;
 }
 
 /**
  * Story order inside a group: the HM class order (Wineberg's person categories hold the
- * numbered series in order, so #1, #2, #3 sit together), then the title's series number.
+ * numbered series in order, so #1, #2, #3 sit together), then the part number.
  */
 export function storyOrder(rows: Row[]): Row[] {
   const uid = (r: Row) => r.units[0]?.uid ?? -1;
   const ord = (r: Row) => r.units[0]?.ord ?? 1e6;
   return [...rows].sort((a, b) => {
-    if (uid(a) === uid(b)) return ord(a) - ord(b) || (seriesPart(a.title)?.n ?? 0) - (seriesPart(b.title)?.n ?? 0) || a.o - b.o;
+    if (uid(a) === uid(b)) return ord(a) - ord(b) || (storyPart(a)?.n ?? 0) - (storyPart(b)?.n ?? 0) || a.o - b.o;
     return uid(a) - uid(b);
   });
 }
@@ -211,14 +213,12 @@ export function byLeaf(ctx: SiteCtx, rows: Row[]): Group[] {
     const leaf = p?.[p.length - 1] ?? -1;
     m.set(leaf, [...(m.get(leaf) ?? []), r]);
   }
-  const lead = (t: string) => {
-    const x = /^(\d+)\s*-/.exec(t);
-    return x ? Number(x[1]) : 1e6;
-  };
+  // The publisher's order of the shelves: the number their titles start with (`HmCategory.no`).
+  const no = (id: number) => ctx.model.hmCats.get(id)?.no ?? 1e6;
   const dominant = (rs: Row[]) => Math.min(...rs.map((r) => chainIndex(mainPerson(r) ?? '')));
   return [...m.entries()]
     .map(([id, rs]) => ({ id, rs, t: ctx.model.hmCats.get(id)?.title ?? '' }))
-    .sort((a, b) => dominant(a.rs) - dominant(b.rs) || lead(a.t) - lead(b.t) || a.t.localeCompare(b.t))
+    .sort((a, b) => dominant(a.rs) - dominant(b.rs) || no(a.id) - no(b.id) || a.t.localeCompare(b.t))
     .map(({ id, rs, t }) => ({ key: String(id), title: `<span dir="auto">${esc(t || String(id))}</span>`, rows: storyOrder(rs), anchor: `c${id}` }));
 }
 

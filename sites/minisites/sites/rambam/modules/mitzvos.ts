@@ -12,7 +12,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
 import { group, langChips, pagePath, pagerHtml, pageTitle, secAllButton } from '../../../framework/modules/util';
-import { crumbs, isShm, parseMitzvos, t, T } from './lib';
+import { crumbs, isShm, mitzvosOf, t, T } from './lib';
 
 interface MPage { all: RecordingDetail[]; page: number; pages: number; split: number }
 const RUN = 40;
@@ -22,7 +22,7 @@ function rowsOf(ctx: SiteCtx, where: unknown): RecordingDetail[] {
 }
 
 function label(r: RecordingDetail): [string, string] | null {
-  const m = parseMitzvos(r.title);
+  const m = mitzvosOf(r);
   if (!m.p.length && !m.n.length) return null;
   const en = [...m.p.map((n) => `+${n}`), ...m.n.map((n) => `−${n}`)].join(' ');
   const he = [...m.p.map((n) => `עשה ${hebNum(n)}`), ...m.n.map((n) => `ל״ת ${hebNum(n)}`)].join(' · ');
@@ -58,7 +58,7 @@ const mitzvos: ModuleDef = {
       // First class on each mitzvah, as a link relative to page 1.
       const first = new Map<string, string>();
       all.forEach((r, i) => {
-        const m = parseMitzvos(r.title);
+        const m = mitzvosOf(r);
         const href = `${pageOf(i) > 1 ? 'page/2/' : ''}#r${r.id}`;
         for (const n of m.p) if (!first.has(`p${n}`)) first.set(`p${n}`, href);
         for (const n of m.n) if (!first.has(`n${n}`)) first.set(`n${n}`, href);

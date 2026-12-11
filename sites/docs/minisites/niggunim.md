@@ -34,7 +34,7 @@ About 120 static pages **[E]**.
 
 ## Distinctive features
 - **It is a music player.** Shuffle, repeat, queue, previous/next on the lock screen; the docked player is larger here and shows the album.
-- **Track order** from the titles' leading numbers (`5 - Nigun L'Shabbos V'Yom Tov`) and the data layer's `order`.
+- **Track order** from HM's track positions (`category_positions`: the unit `ord`, and `UnitRef.pos` as the track number); they agree with the titles' leading numbers (`5 - Nigun L'Shabbos V'Yom Tov`) on every numbered album, which the site does not read.
 - **Sleeves from type.** No cover art exists in the data; each album gets a generated sleeve: its name set large on a colour derived from its id.
 - **Cross-links**: a niggun kind links to farbrengens in `farbrengen`; the Rebbe's niggunim to `kol-rabbeinu`.
 
@@ -78,7 +78,7 @@ Concept item 1 with `hm_path` and `order` (albums exist only as HM categories), 
 
 ## Acceptance
 - Shuffle-all plays three tracks in a row without interaction.
-- An album page lists its tracks in the order of their leading numbers.
+- An album page lists its tracks in HM's track order (the same as their leading numbers).
 - No track appears twice in "all" (after the duplicate check above).
 - Rows without a speaker show the album name.
 

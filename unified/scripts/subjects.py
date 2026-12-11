@@ -35,6 +35,7 @@ from collections import Counter, defaultdict
 
 import ids
 import norm as N
+import text_fields
 
 OVERRIDES = ('subjects',)
 
@@ -1257,7 +1258,10 @@ def run(ctx):
         path = sorted({x for f in FACETS for x in S.f[f]} | set(s['own']))
         rows.append({'key': key, 'src': site, 'src_kind': kind, 'src_id': i, 'label': s['label'],
                      'parent_src_id': s['parent'], 'seg_type': s['seg'], 'sids': list(s['own']),
-                     'path_sids': path, 'method': method, 'tier': tier, 'label_key': q[0] if q else None})
+                     'path_sids': path, 'method': method, 'tier': tier, 'label_key': q[0] if q else None,
+                     # HM categories: the label's script and its leading number (text_fields.py; README)
+                     'label_script': text_fields.label_script(s['label']) if kind == 'hm_category' else None,
+                     'label_no': text_fields.label_no(s['label']) if kind == 'hm_category' else None})
     rows.sort(key=lambda r: r['key'])
 
     # ---- the otzer oz_subject terms (9) as sources too
@@ -1265,7 +1269,7 @@ def run(ctx):
         sids = V.oz_subject.get(N.norm(nm), [])
         rows.append({'key': ids.src_key_otzer_term(tid), 'src': 'otzer', 'src_kind': 'otzer_subject', 'src_id': tid,
                      'label': nm, 'parent_src_id': None, 'seg_type': 'structural', 'sids': sids, 'path_sids': sids,
-                     'method': 'rule', 'tier': 'A', 'label_key': None})
+                     'method': 'rule', 'tier': 'A', 'label_key': None, 'label_script': None, 'label_no': None})
     rows.sort(key=lambda r: r['key'])
     ids.assert_unique([r['key'] for r in rows], 'subject_sources')
 
@@ -1422,7 +1426,32 @@ def run(ctx):
                      'aliases': aliases,
                      'otzer_sources': cap(oz_src.get(sid, ())), 'hm_sources': cap(hm_src.get(sid, ())),
                      'otzer_recordings': oz_rec.get(sid, 0), 'hm_recordings': hm_rec.get(sid, 0)})
+    # short labels: a curated one in works.json (short_he / short_en), else a section label that repeats its
+    # work's name loses it ('ספר המאמרים מלוקט - חלק א - …' -> 'חלק א - …'; text_fields.strip_work)
+    by_sid = {r['sid']: r for r in subj}
+
+    def work_of(r):
+        p = by_sid.get(r['parent_sid'])
+        while p is not None and not p['sid'].startswith('work:'):
+            p = by_sid.get(p['parent_sid'])
+        return p
+
+    for r in subj:
+        pre, rest = r['sid'].split(':', 1)
+        w = V.works.get(rest) if pre == 'work' else None
+        he = en = how = None
+        if w and (w.get('short_he') or w.get('short_en')):
+            he, en, how = w.get('short_he'), w.get('short_en'), 'vocab'
+        elif pre == 'sec':
+            wk = work_of(r)
+            if wk:
+                he = text_fields.strip_work(r['label_he'], wk['label_he'])
+                en = text_fields.strip_work(r['label_en'], wk['label_en'])
+                how = 'work_prefix' if he or en else None
+        r.update({'short_he': he, 'short_en': en, 'short_method': how})
     subj.sort(key=lambda r: r['key'])
+    ctx.fact('subjects_short_vocab', sum(1 for r in subj if r['short_method'] == 'vocab'))
+    ctx.fact('subjects_short_work_prefix', sum(1 for r in subj if r['short_method'] == 'work_prefix'))
     ctx.emit('subjects', subj, 'key')
     ctx.emit('subject_sources', rows, 'key')
     known = {r['sid'] for r in subj}

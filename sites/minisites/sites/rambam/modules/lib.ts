@@ -6,7 +6,8 @@
  *   name come from HAL below (the Rambam's order, checked against the luach's rambam3 cycle).
  *   A halachos the data has but HAL lacks is added at the end of its book with the subject slug.
  * - Chapters: the numbered children of a halachos that have rows in the selection.
- * Also the mitzvah-number parser for Sefer HaMitzvos titles (`P159, N323`).
+ * - Chapters and halachos are told apart by the subjects' fields (`Subject.n`, the parent), not the sid.
+ * Also the Sefer HaMitzvos rows' mitzvah numbers (`RecordingDetail.mitzvos`).
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
@@ -91,7 +92,12 @@ export interface Hal {
   rows: RecordingDetail[];
   i: number;
 }
-export interface Book { sid: string; key: string; n: number; he: string; en: string; hals: Hal[]; rows: RecordingDetail[] }
+export interface Book {
+  sid: string; key: string; n: number; he: string; en: string;
+  /** Short names for the book column: `Subject.short` (`מדע` / `Madda`), else `he` / `en`. */
+  short: { he: string; en: string };
+  hals: Hal[]; rows: RecordingDetail[];
+}
 export interface Rambam {
   books: Book[]; hals: Hal[]; chaps: Chap[];
   chapBySid: Map<string, Chap>;
@@ -101,8 +107,6 @@ export interface Rambam {
   shm: RecordingDetail[];
 }
 
-const CHAP_RE = /^sec:rambam\/([a-z]+):([^:]+):(\d+)$/;
-const HAL_RE = /^sec:rambam\/([a-z]+):([^:]+)$/;
 
 export function isShm(r: RecordingDetail): boolean {
   return r.work.includes('work:sefer_hamitzvos');
@@ -140,6 +144,17 @@ export function rambam(ctx: SiteCtx): Rambam {
     const root = ctx.subject('work:rambam');
     if (!root) throw new Error('rambam: work:rambam is not in subjects.json');
     const bookSubs = (ctx.model.children.get(root.i) ?? []).filter((s) => s.sid.startsWith('work:rambam/')).sort((a, b) => a.ord - b.ord);
+    // A halachos is a section whose parent is a book; a chapter is a numbered section (`n`) whose parent is a halachos.
+    const books = new Set(bookSubs.map((b) => b.i));
+    const isHal = (sid: string): boolean => {
+      const s = ctx.subject(sid);
+      return !!s && s.facet === 'section' && s.parent !== null && books.has(s.parent);
+    };
+    const isChap = (sid: string): boolean => {
+      const s = ctx.subject(sid);
+      const p = s?.parent != null ? ctx.model.subjects[s.parent] : undefined;
+      return !!s && s.n != null && !!p && isHal(p.sid);
+    };
     const byChap = new Map<string, RecordingDetail[]>();
     const byHal = new Map<string, RecordingDetail[]>();
     const other: RecordingDetail[] = [];
@@ -150,20 +165,24 @@ export function rambam(ctx: SiteCtx): Rambam {
         continue;
       }
       if (!isRambam(r)) continue;
-      const ch = r.section.filter((s) => CHAP_RE.test(s));
+      const ch = r.section.filter(isChap);
       for (const s of ch) byChap.set(s, [...(byChap.get(s) ?? []), r]);
       if (ch.length) continue;
-      const hs = r.section.filter((s) => HAL_RE.test(s));
+      const hs = r.section.filter(isHal);
       for (const s of hs) byHal.set(s, [...(byHal.get(s) ?? []), r]);
       if (!hs.length) other.push(r);
     }
-    const books: Book[] = [];
+    const out: Book[] = [];
     const hals: Hal[] = [];
     const chaps: Chap[] = [];
     bookSubs.forEach((bs, bi) => {
       const key = bs.sid.slice('work:rambam/'.length);
       const conf = HAL[key];
-      const book: Book = { sid: bs.sid, key, n: bi + 1, he: bs.label_he ?? key, en: conf?.[0] ?? bs.label_en ?? key, hals: [], rows: [] };
+      const he = bs.label_he ?? key;
+      const en = conf?.[0] ?? bs.label_en ?? key;
+      // The book column's short names: the subject's short label (curated in the vocab), else the name.
+      const short = { he: bs.short?.he ?? he, en: bs.short?.en ?? en };
+      const book: Book = { sid: bs.sid, key, n: bi + 1, he, en, short, hals: [], rows: [] };
       const subs = ctx.model.children.get(bs.i) ?? [];
       const order = conf?.[1] ?? [];
       const known = new Map(order.map(([tail, slug], i) => [`sec:rambam/${key}:${tail}`, { slug, i }]));
@@ -174,11 +193,11 @@ export function rambam(ctx: SiteCtx): Rambam {
         const name = HAL_EN[slug];
         const en = name ? (NOT_HILCHOS.has(slug) ? name : `Hilchos ${name}`) : (hs.label_en ?? hs.label_he ?? slug);
         const hal: Hal = { sid: hs.sid, key: slug, he: hs.label_he ?? hs.sid, en, tr: tr.get(hs.sid) ?? null, book, chaps: [], loose: byHal.get(hs.sid) ?? [], rows: [], i: 0 };
-        const kids = (ctx.model.children.get(hs.i) ?? []).map((c) => ({ c, n: /:(\d+)$/.exec(c.sid) })).filter((x) => x.n).sort((a, b) => Number(a.n?.[1]) - Number(b.n?.[1]));
-        for (const { c, n } of kids) {
+        const kids = (ctx.model.children.get(hs.i) ?? []).filter((c) => c.n != null).sort((a, b) => (a.n as number) - (b.n as number));
+        for (const c of kids) {
           const rows = byChap.get(c.sid) ?? [];
           if (!rows.length) continue;
-          const chap: Chap = { sid: c.sid, n: Number(n?.[1]), rows, hal, i: chaps.length };
+          const chap: Chap = { sid: c.sid, n: c.n as number, rows, hal, i: chaps.length };
           hal.chaps.push(chap);
           chaps.push(chap);
         }
@@ -191,9 +210,9 @@ export function rambam(ctx: SiteCtx): Rambam {
       }
       const seen = new Set<string>();
       book.rows = book.hals.flatMap((h) => h.rows).filter((r) => !seen.has(r.id) && seen.add(r.id));
-      books.push(book);
+      out.push(book);
     });
-    return { books, hals, chaps, chapBySid: new Map(chaps.map((c) => [c.sid, c])), other, shm };
+    return { books: out, hals, chaps, chapBySid: new Map(chaps.map((c) => [c.sid, c])), other, shm };
   });
 }
 
@@ -264,7 +283,7 @@ export function crumbs(ctx: SiteCtx, parts: { href: string | null; html: string;
 export function bookColumn(ctx: SiteCtx, R: Rambam, current: Book | null): string {
   const li = R.books.map((b) => {
     const cur = current && current.key === b.key ? ' aria-current="page"' : '';
-    return `<li data-book="${b.n}"><a href="${esc(bookHref(ctx, b))}"${cur} data-he="${esc(b.he.replace(/^ספר\s+/, ''))}"><i>${b.n}</i><span>${esc(b.en.replace(/^Sefer\s+/, '').replace(/^Ha(?=[A-Z])/, ''))}</span></a></li>`;
+    return `<li data-book="${b.n}"><a href="${esc(bookHref(ctx, b))}"${cur} data-he="${esc(b.short.he)}"><i>${b.n}</i><span>${esc(b.short.en)}</span></a></li>`;
   });
   return `<nav class="rb-books" aria-label="${esc(T.books[0])}"><ol>${li.join('')}</ol></nav>`;
 }
@@ -313,16 +332,10 @@ export function chapterOrder(ctx: SiteCtx, rows: RecordingDetail[]): RecordingDe
 export interface Mitzvos { p: number[]; n: number[] }
 
 /**
- * Mitzvah numbers in a Sefer HaMitzvos title: `P159, N323, P160` → {p: [159, 160], n: [323]}.
- * P = positive (1–248), N = negative (1–365); numbers out of range and bare numbers are ignored.
+ * The mitzvos a Sefer HaMitzvos recording is on: the data's `mitzvos` (positive `p`, negative `n`;
+ * parsed once from the title upstream, unified `mitzvos`, method `title`). None when it has none
+ * or the build predates the field.
  */
-export function parseMitzvos(title: string): Mitzvos {
-  const out: Mitzvos = { p: [], n: [] };
-  for (const m of title.matchAll(/(?:^|[^A-Za-z])([PN])\s*-?\s*(\d{1,3})(?!\d)/g)) {
-    const k = m[1] as 'P' | 'N';
-    const n = Number(m[2]);
-    if (k === 'P' && n >= 1 && n <= 248 && !out.p.includes(n)) out.p.push(n);
-    if (k === 'N' && n >= 1 && n <= 365 && !out.n.includes(n)) out.n.push(n);
-  }
-  return out;
+export function mitzvosOf(r: RecordingDetail): Mitzvos {
+  return r.mitzvos ? { p: r.mitzvos.p, n: r.mitzvos.n } : { p: [], n: [] };
 }
