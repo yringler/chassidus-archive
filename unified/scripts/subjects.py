@@ -487,6 +487,44 @@ def adar_i_refine(S, day_sids):
     S.month_seg = 'cal:13'
 
 
+def is_leap(y):
+    """A Hebrew leap year (13 months, Adar I and Adar II)."""
+    return (7 * y + 1) % 19 < 7
+
+
+def adar_i_from_topics(d, sts, topic_cal):
+    """An HM item whose topics give it an Adar I day (the topic פורים קטן: `cal:13-14`) while its category
+    path puts it under a plain "אדר" month (`cal:06`, adar_i_refine's month_seg), in a leap year. The path's
+    Adar is then Adar I where the topic says so:
+      - the month `cal:06` -> `cal:13` (kept beside it if a plain Adar day of another date stays);
+      - a path day of the same date (`cal:06-14` under the topic's `cal:13-14`) -> dropped into the topic's day;
+      - a path day of another date (`יב - אדר` above a sicha about Purim Katan) stays as filed: neither the
+        path nor the topic says which Adar its 12th was.
+    Only items whose every year is a leap year: outside one, Purim Katan is a reference, not a date.
+    docs/method.md "Adar I under a plain Adar"."""
+    adar_i = [s for s in topic_cal if s.startswith('cal:13-')]
+    if not adar_i or 'cal:06' not in d['cal'] or not any(S.month_seg == 'cal:06' for S in sts):
+        return False
+    years = [int(y[5:]) for y in d['year']]
+    if not years or not all(is_leap(y) for y in years):
+        return False
+    role = d['cal_role']
+    same = {'cal:06-' + s[7:]: s for s in adar_i}
+    for a, b in same.items():
+        if a in d['cal']:
+            r = role.pop(a)
+            role[b] = r if role.get(b, r) == r else 'both'
+    cal = [s for s in d['cal'] if s not in same] + ['cal:13']
+    if not any(s.startswith('cal:06-') for s in cal):
+        cal.remove('cal:06')
+        role.setdefault('cal:13', role.pop('cal:06'))
+    else:
+        role.setdefault('cal:13', role.get('cal:06', 'occasion'))
+    d['cal'] = sorted(set(cal))
+    d['cal_role'] = {s: role.get(s, 'occasion') for s in d['cal']}
+    return True
+
+
 class Folder:
     """Folds a path of labels into facets, one segment at a time (subjects.md 5.2)."""
 
@@ -1256,12 +1294,15 @@ def run(ctx):
 
     topic_src = {t['id']: src[('hm_topic', t['id'])] for t in topics}
     item_facets = {}
+    adar_i_topic = 0
     for it in inp.hm_items:
         sts = [cat_state[c] for c in it['category_ids'] if c in cat_state]
         d = merge(sts)
+        topic_cal = []
         for tid in it['topic_ids'] or []:
             ts = topic_src.get(tid)
             if ts:
+                topic_cal += [s for s in ts['state'].f['cal'] if s not in d['cal']]
                 # an HM topic says what the item is about, not whose text it is: no rebbe (author) from a topic
                 for sid in ts['state'].f['topics'] + [x for f in FACETS if f not in ('topics', 'rebbe')
                                                       for x in ts['state'].f[f]]:
@@ -1273,6 +1314,9 @@ def run(ctx):
         bases = {S.base for S in sts if S.base}
         title = (it['title'] or '') + ' ' + (it['subtitle'] if it['subtitle'] not in (None, 'None') else '')
         item_facets[it['id']] = fill_from_title(d, title, base=next(iter(bases)) if len(bases) == 1 else None)
+        if adar_i_from_topics(d, sts, topic_cal):
+            adar_i_topic += 1
+    ctx.fact('cal_adar_i_from_topic', adar_i_topic)
 
     # ---- overrides: report
     for key, d in ov.items():

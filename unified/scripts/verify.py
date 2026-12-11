@@ -613,9 +613,8 @@ def check_subjects():
 
 
 def check_adar_i():
-    """subjects.adar_i_refine (test_adar_i.py): no recording carries an Adar I day (`cal:13-DD`) under the
-    Adar month tag (`cal:06`) without `cal:13`, except the rows whose Adar I day comes from a title or
-    event name rather than the category path (פורים קטן on a class filed under an Adar day): at most 6."""
+    """subjects.adar_i_refine and adar_i_from_topics (test_adar_i.py): no recording carries an Adar I day
+    (`cal:13-DD`) beside the Adar month tag (`cal:06`) without `cal:13`."""
     import test_adar_i
     errs = []
     try:
@@ -629,8 +628,8 @@ def check_adar_i():
            and any(c.startswith('cal:13-') for c in r['cal'])]
     daily = [r['rid'] for r in rec if 'work:tanya/daily' in (r['work'] or []) and
              any(c.startswith('cal:13-') for c in r['cal'] or []) and 'cal:06' in r['cal']]
-    if len(bad) > 6:
-        errs.append(f'{len(bad)} rows have an Adar I day under cal:06 (allowed 6): {bad[:10]}')
+    if bad:
+        errs.append(f'{len(bad)} rows have an Adar I day under cal:06 without cal:13: {bad[:10]}')
     if daily:
         errs.append(f'daily-Tanya rows with an Adar I day still tagged cal:06: {daily[:10]}')
     return errs
