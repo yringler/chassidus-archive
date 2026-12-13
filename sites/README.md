@@ -24,6 +24,7 @@ This project holds the design and the code of four public websites built from th
 | What the integration pass fixed and what is still open | [docs/integration-todo.md](docs/integration-todo.md) |
 | Our sites against the otzer and HM sites: a class, a chapter, a speaker, a maamar, a day; what we do better and the gaps | [docs/source-comparison.md](docs/source-comparison.md) |
 | Site code that still reads meaning out of titles, labels or date strings, and the field that would replace each | [docs/text-parsing-audit.md](docs/text-parsing-audit.md) |
+| Whether to add user accounts (verdict: not now), the no-account work instead (heard marks, continue shelf, saved list, streak, progress files, feeds, cross-site shared state), and the deferred design for one login on the home Worker | [docs/accounts.md](docs/accounts.md) |
 
 ## Quick facts
 
