@@ -1526,8 +1526,8 @@ export interface WorkSlice {
 // The mini-site registry: dist/mini/sites.json
 // ---------------------------------------------------------------------------
 
-/** The six groups of the collection's index (docs/concept-minisites.md). */
-export type MiniGroup = 'daily' | 'calendar' | 'sefarim' | 'voices' | 'table' | 'start';
+/** The groups of the collection's index (docs/concept-minisites.md): `rebbe` is the Rebbe's own voice, `voices` one teacher each. */
+export type MiniGroup = 'daily' | 'calendar' | 'sefarim' | 'rebbe' | 'voices' | 'table' | 'start';
 
 export type WaTheme = 'default' | 'awesome' | 'shoelace';
 export type WaPalette = 'default' | 'bright' | 'shoelace';
@@ -1549,6 +1549,10 @@ export interface CardTokens {
 export interface RegistryEntry {
   slug: string;
   name: Bilingual;
+  /** The name on the landing page's directory pills: site.json `short_name`, or `name` when the site sets none. */
+  short_name: Bilingual;
+  /** Other spellings the landing page's filter also matches (site.json `aka`), e.g. "זליגסון" beside "זעליגסאן". */
+  aka?: string[];
   /** At most 90 characters each. */
   tagline: Bilingual;
   group: MiniGroup;

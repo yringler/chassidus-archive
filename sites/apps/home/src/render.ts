@@ -26,7 +26,8 @@ const GROUPS: Record<MiniGroup, [string, string]> = {
   daily: ['Every day', 'לימוד יומי'],
   calendar: ['By the calendar', 'לפי הזמן'],
   sefarim: ['A sefer', 'ספרים'],
-  voices: ['Voices', 'קולות'],
+  rebbe: ['The Rebbe', 'הרבי'],
+  voices: ['Teachers', 'מגידי שיעור'],
   table: ['At the table', 'התוועדות'],
   start: ['Start here', 'להתחלה'],
 };

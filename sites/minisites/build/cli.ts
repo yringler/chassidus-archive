@@ -114,9 +114,10 @@ async function main(): Promise<void> {
   for (const b of built) {
     if (b.site.slug.startsWith('_')) continue;
     const e: RegistryEntry = {
-      slug: b.site.slug, name: b.site.name, tagline: b.site.tagline, group: b.site.group,
+      slug: b.site.slug, name: b.site.name, short_name: b.site.short_name ?? b.site.name, tagline: b.site.tagline, group: b.site.group,
       recordings: b.selection, hours: b.hours, card: b.card, featured: b.site.featured ?? null, ui_langs: b.site.ui_langs,
       ...(b.site.rotate ? { rotate: b.site.rotate } : {}),
+      ...(b.site.aka?.length ? { aka: b.site.aka } : {}),
     };
     entries.set(e.slug, e);
   }

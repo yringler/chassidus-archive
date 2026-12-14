@@ -1,20 +1,28 @@
 {
- "_comment": "The collection's root index (package MF2). Groups follow docs/concept-minisites.md 'The root index'. A site's card appears in the group named by its own site.json `group`; `order` only sorts within a group (unlisted slugs go last, by name). Copy is chrome, written here in both languages.",
+ "_comment": "The collection's root index (package MF2). Groups follow docs/concept-minisites.md 'The root index'. A site's card appears in the group named by its own site.json `group`. Inside a group, `order` sorts the listed slugs first (unlisted slugs go last, by name); `sort: \"hours\"` sorts the whole group by the registry's `hours`, most first. Copy is chrome, written here in both languages, and carries no counts: every number on the page is generated from sites.json.",
  "title": {
   "en": "Collections",
   "he": "אוספים"
  },
  "kicker": {
-  "en": "Chassidus shiurim · the collections",
-  "he": "שיעורי חסידות · האוספים"
+  "en": "Chassidus shiurim",
+  "he": "שיעורי חסידות"
+ },
+ "collections": {
+  "en": "{n} collections",
+  "he": "{n} אוספים"
  },
  "headline": {
-  "en": "Eighteen ways into the archive",
-  "he": "שמונה עשר פתחים לארכיון"
+  "en": "Chassidus to listen to, one collection at a time",
+  "he": "חסידות להאזנה, אוסף אחר אוסף"
  },
  "lede": {
-  "en": "Each collection is a small site built around one reason to listen: today's learning, a sefer from start to finish, the Rebbe's own voice, a story at bedtime. Each has its own look. Pick a door.",
-  "he": "כל אוסף הוא אתר קטן שנבנה סביב סיבה אחת להאזין: הלימוד של היום, ספר מתחילתו ועד סופו, קול הרבי, סיפור לפני השינה. לכל אחד מראה משלו. בחרו פתח."
+  "en": "Each collection is a small site built around one reason to listen: today's learning, a sefer start to finish, the Rebbe's voice, one teacher's classes.",
+  "he": "כל אוסף הוא אתר קטן שנבנה סביב סיבה אחת להאזין: הלימוד של היום, ספר מתחילתו ועד סופו, קול הרבי, השיעורים של מגיד שיעור אחד."
+ },
+ "directory": {
+  "en": "All collections",
+  "he": "כל האוספים"
  },
  "groups": [
   {
@@ -66,20 +74,17 @@
    ]
   },
   {
-   "key": "voices",
+   "key": "rebbe",
    "name": {
-    "en": "Voices",
-    "he": "קולות"
+    "en": "The Rebbe",
+    "he": "הרבי"
    },
    "blurb": {
-    "en": "The Rebbe, and three teachers, each in full.",
-    "he": "הרבי, ושלושה מגידי שיעור, כל אחד במלואו."
+    "en": "The Rebbe's own voice: farbrengens, sichos and maamarim.",
+    "he": "קול הרבי: התוועדויות, שיחות ומאמרים."
    },
    "order": [
-    "kol-rabbeinu",
-    "reb-yoel",
-    "gurari",
-    "baras"
+    "kol-rabbeinu"
    ]
   },
   {
@@ -99,10 +104,22 @@
    ]
   },
   {
+   "key": "voices",
+   "name": {
+    "en": "Teachers",
+    "he": "מגידי שיעור"
+   },
+   "blurb": {
+    "en": "One teacher each: his classes as he gave them.",
+    "he": "מגיד שיעור אחד בכל אוסף: השיעורים שלו כפי שמסר אותם."
+   },
+   "sort": "hours"
+  },
+  {
    "key": "start",
    "name": {
-    "en": "Start here, or follow a theme",
-    "he": "להתחיל כאן, או לפי נושא"
+    "en": "In English, or by theme",
+    "he": "באנגלית, או לפי נושא"
    },
    "blurb": {
     "en": "A front door in English, and one theme followed through.",

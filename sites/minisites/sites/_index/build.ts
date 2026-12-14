@@ -29,11 +29,14 @@ import { dayEvents } from '../_lib/events';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAX_TAGLINE = 90;
+const MAX_SHORT = 22;
 
 type Bi = { en: string; he: string };
-interface GroupCfg { key: string; name: Bi; blurb: Bi; order: string[] }
+/** A group of the index: `order` lists slugs to put first; `sort: "hours"` orders the whole group by `hours`, most first. */
+interface GroupCfg { key: string; name: Bi; blurb: Bi; order?: string[]; sort?: 'hours' }
 interface IndexConfig {
-  title: Bi; kicker: Bi; headline: Bi; lede: Bi;
+  /** `collections` has `{n}`, the number of built sites. */
+  title: Bi; kicker: Bi; collections: Bi; headline: Bi; lede: Bi; directory: Bi;
   groups: GroupCfg[];
   today: { yomi: string; parsha: string; occasion: string; on_this_day: string };
   rotate: { window_days: number; hebcal: { name: string; en: string; he: string }[]; chassidic: { month: string; day: number; en: string; he: string }[] };
@@ -91,16 +94,17 @@ const iso = (dt: Date): string => `${dt.getFullYear()}-${String(dt.getMonth() + 
 // Registry checks
 // ---------------------------------------------------------------------------
 
-/** The build-time checks of the registry (MF2 acceptance; the landing page repeats them). Throws. */
-export function checkRegistry(reg: Registry, groups: string[]): void {
+/** The build-time checks of the registry (MF2 acceptance; the landing page repeats them). Throws on errors, returns warnings. */
+export function checkRegistry(reg: Registry, groups: string[]): string[] {
   const errors: string[] = [];
+  const warnings: string[] = [];
   const seen = new Set<string>();
   const ranks = new Map<number, string>();
   for (const s of reg.sites) {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(s.slug)) errors.push(`bad slug ${JSON.stringify(s.slug)}`);
     if (seen.has(s.slug)) errors.push(`duplicate slug ${s.slug}`);
     seen.add(s.slug);
-    for (const k of ['name', 'tagline'] as const) {
+    for (const k of ['name', 'short_name', 'tagline'] as const) {
       for (const l of ['en', 'he'] as const) {
         const v = s[k]?.[l];
         if (typeof v !== 'string' || !v.trim()) errors.push(`${s.slug}: ${k}.${l} is missing`);
@@ -109,6 +113,9 @@ export function checkRegistry(reg: Registry, groups: string[]): void {
     for (const l of ['en', 'he'] as const) {
       const n = [...(s.tagline?.[l] ?? '')].length;
       if (n > MAX_TAGLINE) errors.push(`${s.slug}: tagline.${l} is ${n} characters (at most ${MAX_TAGLINE})`);
+      // The framework fills short_name from name when site.json sets none, so a long one only warns.
+      const k = [...(s.short_name?.[l] ?? '')].length;
+      if (k > MAX_SHORT) warnings.push(`${s.slug}: short_name.${l} is ${k} characters; set a short_name of at most ${MAX_SHORT} in its site.json for the directory`);
     }
     if (!groups.includes(s.group)) errors.push(`${s.slug}: group ${JSON.stringify(s.group)} is not one of the index's groups (${groups.join(', ')})`);
     if (!Number.isInteger(s.recordings) || s.recordings < 0 || !Number.isFinite(s.hours)) errors.push(`${s.slug}: recordings/hours are not counts`);
@@ -122,7 +129,27 @@ export function checkRegistry(reg: Registry, groups: string[]): void {
     if (reg.sites.filter((s) => s.rotate?.when === when).length > 1) errors.push(`more than one rotate entry for ${when}`);
   }
   if (errors.length) throw new Error(`_index: the registry fails its checks:\n  ${errors.join('\n  ')}`);
+  return warnings;
 }
+
+/** Sites in a group, in the group's order (`sort: "hours"`, or `order` then name). */
+export function sortGroup(g: GroupCfg, ss: RegistryEntry[]): RegistryEntry[] {
+  const out = [...ss];
+  if (g.sort === 'hours') return out.sort((a, b) => b.hours - a.hours || a.name.en.localeCompare(b.name.en));
+  const order = g.order ?? [];
+  const rank = (s: RegistryEntry) => { const i = order.indexOf(s.slug); return i < 0 ? 1e6 : i; };
+  return out.sort((a, b) => rank(a) - rank(b) || a.name.en.localeCompare(b.name.en));
+}
+
+/**
+ * The text the page's filter matches (`data-f` on each card): slug, name, short name, other
+ * spellings (`aka`) and tagline in both languages, folded by `fold` (client/index.ts folds the query the same way).
+ */
+export function fold(s: string): string {
+  return s.normalize('NFKD').replace(/[\u0300-\u036f\u0591-\u05c7]/g, '').replace(/['"`׳״’‘“”]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+export const filterText = (s: RegistryEntry): string =>
+  fold([s.slug, s.name.en, s.name.he, s.short_name.en, s.short_name.he, ...(s.aka ?? []), s.tagline.en, s.tagline.he].join(' | '));
 
 // ---------------------------------------------------------------------------
 // The calendar slot's rule, from @hebcal/core
@@ -263,7 +290,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([len, td, crc]);
 }
 
-/** The favicon SVG's shapes (a rounded #f4f0e6 square, one bar per site) as a 32 × 32 ICO. */
+/** The favicon SVG's shapes (a rounded #f4f0e6 square, one bar per group) as a 32 × 32 ICO. */
 export function faviconIco(bars: string[]): Buffer {
   const S = 32;
   const px = Buffer.alloc(S * (S * 4 + 1));
@@ -377,29 +404,47 @@ function todayDays(out: string, data: string, cfg: IndexConfig, rot: Set<string>
 // HTML
 // ---------------------------------------------------------------------------
 
-const EN_NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-const HE_NUM = ['', 'אחד', 'שני', 'שלושה', 'ארבעה', 'חמישה', 'שישה', 'שבעה', 'שמונה', 'תשעה', 'עשרה', 'אחד עשר', 'שנים עשר', 'שלושה עשר', 'ארבעה עשר', 'חמישה עשר', 'שישה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר', 'עשרים'];
 const num = (n: number): string => n.toLocaleString('en-US');
 
 /** Chrome text in both languages: the shared CSS shows the one matching html[data-ui]. */
 const bi = (b: Bi, tag = 'span', attrs = ''): string =>
   `<${tag} class="ui-en"${attrs}>${esc(b.en)}</${tag}><${tag} class="ui-he" lang="he" dir="rtl"${attrs}>${esc(b.he)}</${tag}>`;
+/** A site's name: English or Hebrew as the interface, each in its own language. */
+const nameBi = (b: Bi): string => `<span class="ui-en" lang="en">${esc(b.en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(b.he)}</span>`;
+/** The other language's name, under the name. */
+const altBi = (b: Bi): string => `<span class="ui-en" lang="he" dir="rtl">${esc(b.he)}</span><span class="ui-he" lang="en" dir="ltr">${esc(b.en)}</span>`;
+const fill = (b: Bi, n: number): Bi => ({ en: b.en.replace('{n}', num(n)), he: b.he.replace('{n}', num(n)) });
 
-function card(s: RegistryEntry, i: number, dark: boolean): string {
-  const langs = s.ui_langs.map((l) => (l === 'he' ? '<span lang="he">עברית</span>' : '<span lang="en">English</span>')).join(' · ');
-  const counts = {
-    // The collection's own selection, labelled as such (headline totals are per work and speaker).
-    en: `In this collection: ${num(s.recordings)} recordings · ${num(s.hours)} hours`,
-    he: `באוסף זה: ${num(s.recordings)} הקלטות · ${num(s.hours)} שעות`,
-  };
+/** The interface languages, short: "EN · עב". */
+function langs(s: RegistryEntry): string {
+  const ab = s.ui_langs.map((l) => (l === 'he' ? '<span lang="he">עב</span>' : '<span lang="en">EN</span>')).join(' · ');
+  const full = s.ui_langs.map((l) => (l === 'he' ? 'עברית' : 'English')).join(', ');
+  return `<span class="ix-langs" title="${esc(full)}"><span class="ix-vh">${bi({ en: 'Interface languages:', he: 'שפות הממשק:' })} </span>${ab}</span>`;
+}
+
+/** A card: `full` (name, other name, tagline, counts) or `compact` (one teacher: name, other name, hours). */
+export function card(s: RegistryEntry, i: number, dark: boolean, compact = false): string {
+  const counts = compact
+    ? { en: `${num(s.hours)} hours`, he: `${num(s.hours)} שעות` }
+    : { en: `${num(s.recordings)} recordings · ${num(s.hours)} h`, he: `${num(s.recordings)} הקלטות · ${num(s.hours)} שע׳` };
+  const start = s.featured !== null ? `<span class="ix-start">${bi({ en: 'Start here', he: 'להתחיל כאן' })}</span>` : '';
   const rank = s.featured !== null ? ` data-featured="${s.featured}"` : '';
   return (
-    `<li><a class="ix-card ix-c-${esc(s.slug)}${dark ? ' ix-dark' : ''}" href="/${esc(s.slug)}/" style="--ix-i:${i}"${rank} data-slug="${esc(s.slug)}">` +
-    `<span class="ix-mark" aria-hidden="true" lang="he" dir="rtl">${esc(s.name.he)}</span>` +
-    `<span class="ix-name"><span class="ui-en" lang="en">${esc(s.name.en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(s.name.he)}</span></span>` +
-    `<span class="ix-alt"><span class="ui-en" lang="he" dir="rtl">${esc(s.name.he)}</span><span class="ui-he" lang="en" dir="ltr">${esc(s.name.en)}</span></span>` +
-    `<span class="ix-tag">${bi(s.tagline)}</span>` +
-    `<span class="ix-foot"><span class="ix-num">${bi(counts)}</span><span class="ix-langs" aria-label="Interface languages">${langs}</span></span>` +
+    `<li data-slug="${esc(s.slug)}"><a class="ix-card${compact ? ' ix-card-s' : ''} ix-c-${esc(s.slug)}${dark ? ' ix-dark' : ''}" href="/${esc(s.slug)}/"${compact ? ` title="${esc(s.name.en)} · ${esc(s.name.he)}"` : ''} style="--ix-i:${i}"${rank} data-slug="${esc(s.slug)}" data-f="${esc(filterText(s))}">` +
+    (compact ? '' : `<span class="ix-mark" aria-hidden="true" lang="he" dir="rtl">${esc(s.name.he)}</span>`) +
+    start +
+    (compact
+      ? // The name; under it the other name and the hours; then two lines of tagline. The interface
+        // languages are in the card's title and its accessible text: a third item on the meta line
+        // wrapped it under a long English name on the Hebrew page.
+        `<span class="ix-name">${nameBi(s.name)}</span>` +
+        `<span class="ix-meta"><span class="ix-alt">${altBi(s.name)}</span><span class="ix-num" title="In this collection · באוסף זה">${bi(counts)}</span><span class="ix-vh">${langs(s)}</span></span>` +
+        `<span class="ix-tag" title="${esc(s.tagline.en)}">${bi(s.tagline)}</span>`
+      : `<span class="ix-name">${nameBi(s.name)}</span>` +
+        `<span class="ix-alt">${altBi(s.name)}</span>` +
+        `<span class="ix-tag">${bi(s.tagline)}</span>` +
+        // The collection's own selection (headline totals elsewhere are per work and speaker).
+        `<span class="ix-foot"><span class="ix-num" title="In this collection · באוסף זה">${bi(counts)}</span>${langs(s)}</span>`) +
     `</a></li>`
   );
 }
@@ -410,24 +455,36 @@ function tile(slug: string, key: string, kicker: Bi, fallback: Bi, site: Registr
   if (!site) return '';
   return (
     `<li><a class="ix-tile ix-c-${esc(slug)}${dark ? ' ix-dark' : ''}" href="/${esc(slug)}/today" data-ix="${key}"${extra}>` +
+    `<span class="ix-tile-site">${nameBi(site.short_name)}</span>` +
     `<span class="ix-tile-k">${bi(kicker)}<span class="ix-season">${bi({ en: 'In season', he: 'בעונתו' })}</span></span>` +
     `<strong class="ix-tile-v" data-ix-v>${bi(fallback)}</strong>` +
     `<span class="ix-tile-when" data-ix-w></span>` +
-    `<span class="ix-tile-site">${bi(site.name)} <span aria-hidden="true" class="ix-arrow">→</span></span>` +
     `</a></li>`
   );
 }
 
-function page(o: {
+/** A group with this many sites gets the directory's second column on a wide screen (teachers, as they grow). */
+const MANY = 10;
+
+/** "All collections": one row per group, its label and count, then a pill per site (swatch + short name). */
+function directory(label: Bi, groups: [GroupCfg, RegistryEntry[]][]): string {
+  const rows = groups.filter(([, ss]) => ss.length).map(([g, ss]) =>
+    `<li class="ix-dir-row${ss.length >= MANY ? ' ix-dir-many' : ''}" data-g="${esc(g.key)}"><a class="ix-dir-g" href="#g-${esc(g.key)}">${bi(g.name)}<span class="ix-dir-n">${ss.length}</span></a>` +
+    `<ul class="ix-pills" role="list">${ss.map((s) =>
+      `<li data-slug="${esc(s.slug)}"><a class="ix-pill ix-c-${esc(s.slug)}" href="/${esc(s.slug)}/" title="${esc(s.name.en)} · ${esc(s.name.he)}"><span class="ix-sw" aria-hidden="true"></span>${nameBi(s.short_name)}</a></li>`).join('')}</ul></li>`).join('');
+  const split = groups.some(([, ss]) => ss.length >= MANY) ? ' ix-dir-split' : '';
+  const others = groups.filter(([, ss]) => ss.length && ss.length < MANY).length;
+  return `<nav class="ix-dir" id="all" aria-labelledby="all-h"><h2 id="all-h">${bi(label)}</h2><ul class="ix-dir-rows${split}" role="list" style="--ix-rows:${Math.max(1, others)}">${rows}</ul></nav>`;
+}
+
+/** The groups whose cards are compact (one teacher each): many sites, scanned rather than read. */
+const COMPACT = new Set(['voices']);
+
+export function page(o: {
   cfg: IndexConfig; sites: RegistryEntry[]; groups: [GroupCfg, RegistryEntry[]][]; dark: Set<string>;
   css: string; js: string; icon: string; lang: string; meta: string; hosts: Hosts; rotate: { before: string | null; otherwise: string | null };
 }): string {
   const { cfg, sites, hosts } = o;
-  const n = sites.length;
-  const headline: Bi = {
-    en: o.cfg.headline.en.replace(/^\w+/, (EN_NUM[n] ?? String(n)).replace(/^./, (c) => c.toUpperCase())),
-    he: o.cfg.headline.he.replace(/^שמונה עשר/, HE_NUM[n] ?? String(n)),
-  };
   const bySlug = new Map(sites.map((s) => [s.slug, s]));
   const t = cfg.today;
   const rotAttr = (slug: string) => (slug === o.rotate.before ? ' data-ix-rot="before_yom_tov"' : slug === o.rotate.otherwise ? ' data-ix-rot="otherwise"' : '');
@@ -437,18 +494,17 @@ function page(o: {
     tile(t.occasion, 'o', { en: 'Coming up', he: 'בקרוב' }, { en: 'The next yom tov', he: 'המועד הקרוב' }, bySlug.get(t.occasion), o.dark.has(t.occasion), rotAttr(t.occasion)),
     tile(t.on_this_day, 'k', { en: 'On this day', he: 'ביום הזה' }, { en: 'The Rebbe on this date', he: 'הרבי בתאריך הזה' }, bySlug.get(t.on_this_day), o.dark.has(t.on_this_day)),
   ].join('');
-  const spectrum = o.groups.flatMap(([, ss]) => ss).map((s) =>
-    `<li><a class="ix-c-${esc(s.slug)}" href="#c-${esc(s.slug)}" title="${esc(s.name.en)} · ${esc(s.name.he)}"><span class="ix-vh">${esc(s.name.en)}</span></a></li>`).join('');
   let ci = 0;
-  const groups = o.groups.map(([g, ss], gi) =>
-    `<section class="ix-group" id="g-${esc(g.key)}" aria-labelledby="gh-${esc(g.key)}">` +
-    `<header class="ix-ghead"><span class="ix-gnum" aria-hidden="true">${String(gi + 1).padStart(2, '0')}</span>` +
-    `<h2 id="gh-${esc(g.key)}">${bi(g.name)}</h2>` +
-    `<p class="ix-galt"><span class="ui-en" lang="he" dir="rtl">${esc(g.name.he)}</span><span class="ui-he" lang="en" dir="ltr">${esc(g.name.en)}</span></p>` +
-    `<p class="ix-gblurb">${bi(g.blurb)}</p></header>` +
-    `<ul class="ix-cards" role="list">${ss.map((s) => card(s, ci++, o.dark.has(s.slug)).replace('<li>', `<li id="c-${esc(s.slug)}">`)).join('')}</ul></section>`).join('\n');
-  const jump = o.groups.map(([g]) => `<li><a href="#g-${esc(g.key)}">${bi(g.name)}</a></li>`).join('');
+  const groups = o.groups.filter(([, ss]) => ss.length).map(([g, ss]) =>
+    // A group of 1–3 full cards takes only that many of the four columns, so two small groups share a row.
+    `<section class="ix-group${ss.length < 4 && !COMPACT.has(g.key) ? ' ix-group-narrow' : ''}" id="g-${esc(g.key)}" data-g="${esc(g.key)}" style="--ix-n:${ss.length}" aria-labelledby="gh-${esc(g.key)}">` +
+    `<header class="ix-ghead">` +
+    `<h2 id="gh-${esc(g.key)}">${bi(g.name)} <span class="ix-gcount">${ss.length}</span></h2>` +
+    `<p class="ix-gblurb"><span class="ix-galt">${altBi(g.name)}</span> ${bi(g.blurb)}</p>` +
+    `<a class="ix-up" href="#all"><span aria-hidden="true">↑</span> ${bi(cfg.directory)}</a></header>` +
+    `<ul class="ix-cards${COMPACT.has(g.key) ? ' ix-cards-s' : ''}" role="list">${ss.map((s) => card(s, ci++, o.dark.has(s.slug), COMPACT.has(g.key))).join('')}</ul></section>`).join('\n');
   const title: Bi = { en: `${cfg.title.en} · ${hosts.mini.en === cfg.title.en ? 'Chassidus shiurim' : hosts.mini.en}`, he: `${cfg.title.he} · שיעורי חסידות` };
+  const explore = `https://${esc(hosts.explore)}`;
   return `<!doctype html>
 <html lang="en" dir="ltr" data-ui="en" data-site="_index" class="ix">
 <head>
@@ -466,37 +522,41 @@ function page(o: {
 <link rel="alternate" type="application/json" href="/sites.json">
 </head>
 <body>
-<a class="ix-skip" href="#main">${bi({ en: 'Skip to the collections', he: 'דלג לאוספים' })}</a>
+<a class="ix-skip" href="#all">${bi({ en: 'Skip to the collections', he: 'דלג לאוספים' })}</a>
 <header class="ix-top">
 <a class="ix-home" href="https://${esc(hosts.home)}/">${bi({ en: 'Chassidus Shiurim', he: 'שיעורי חסידות' })}</a>
 <nav class="ix-tools" aria-label="Site">
-<a href="https://${esc(hosts.archive)}/">${bi({ en: 'Archive', he: 'הארכיון' })}</a>
-<a href="https://${esc(hosts.explore)}/">${bi({ en: 'Search everything', he: 'חיפוש בכל' })}</a>
+<a class="ix-wide" href="https://${esc(hosts.archive)}/">${bi({ en: 'Archive', he: 'הארכיון' })}</a>
+<a href="${explore}/">${bi({ en: 'Search', he: 'חיפוש' })}</a>
 <a class="ix-btn" href="?lang=he" data-ix-lang hreflang="he"><span class="ui-en" lang="he" dir="rtl">עברית</span><span class="ui-he" lang="en" dir="ltr">English</span></a>
 <button type="button" class="ix-btn" data-ix-scheme aria-label="Dark / light" data-he-label="כהה / בהיר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
 </nav>
 </header>
 <main id="main" data-title-en="${esc(title.en)}" data-title-he="${esc(title.he)}">
 <section class="ix-hero">
-<p class="ix-kicker">${bi(cfg.kicker)}</p>
-<h1>${bi(headline)}</h1>
+<p class="ix-kicker">${bi(cfg.kicker)} · ${bi(fill(cfg.collections, sites.length))}</p>
+<h1>${bi(cfg.headline)}</h1>
+<div class="ix-hero-row">
 <p class="ix-lede">${bi(cfg.lede)}</p>
-<ol class="ix-spectrum" aria-label="The collections">${spectrum}</ol>
+<div class="ix-find" data-ix-find data-explore="${explore}"><a class="ix-find-all" href="${explore}/browse">${bi({ en: 'Search every recording', he: 'חיפוש בכל ההקלטות' })} <span aria-hidden="true" class="ix-arrow">→</span></a></div>
+</div>
 </section>
+${directory(cfg.directory, o.groups)}
 <section class="ix-today" aria-labelledby="today-h" data-ix-today>
 <div class="ix-today-head"><h2 id="today-h">${bi({ en: 'Today', he: 'היום' })}</h2><p class="ix-hdate" data-ix-hd></p><ul class="ix-events" data-ix-ev role="list" hidden></ul></div>
 <ul class="ix-tiles" role="list">${tiles}</ul>
 </section>
-<nav class="ix-jump" aria-label="Groups"><ul role="list">${jump}</ul></nav>
+<div class="ix-groups">
 ${groups}
+</div>
 <aside class="ix-search">
 <p>${bi({ en: 'Looking for one recording, a speaker or a date? The whole archive is searchable on Explore.', he: 'מחפשים הקלטה אחת, מגיד שיעור או תאריך? בסייר אפשר לחפש בכל הארכיון.' })}</p>
-<a class="ix-btn ix-btn-loud" href="https://${esc(hosts.explore)}/">${bi({ en: 'Search the archive', he: 'חיפוש בארכיון' })} <span aria-hidden="true" class="ix-arrow">→</span></a>
+<a class="ix-btn ix-btn-loud" href="${explore}/">${bi({ en: 'Search the archive', he: 'חיפוש בארכיון' })} <span aria-hidden="true" class="ix-arrow">→</span></a>
 </aside>
 </main>
 <footer class="ix-foot-page">
-<p>${bi({ en: 'Recordings from Chassidus.com (HM), Otzar HaChassidus, and the archives of Rabbi Gurari and Rabbi Baras. Every recording links to its source.', he: 'ההקלטות מאתר Chassidus.com, מאוצר החסידות, ומהארכיונים של הרב גורארי והרב בראס. כל הקלטה מקשרת למקורה.' })}</p>
-<p><a href="https://${esc(hosts.home)}/">${esc(hosts.home)}</a> · <a href="/sites.json">sites.json</a></p>
+<p>${bi({ en: 'Every recording links to its source.', he: 'כל הקלטה מקשרת למקורה.' })} <a href="https://${esc(hosts.archive)}/sources">${bi({ en: 'Where the recordings come from', he: 'מאין ההקלטות' })}</a></p>
+<p><a href="https://${esc(hosts.home)}/">${esc(hosts.home)}</a> · <a href="https://${esc(hosts.archive)}/">${bi({ en: 'Archive', he: 'הארכיון' })}</a> · <a href="${explore}/">${bi({ en: 'Explore', he: 'סייר' })}</a></p>
 </footer>
 </body>
 </html>
@@ -545,19 +605,14 @@ export async function buildIndex(opts: { out?: string; data?: string } = {}): Pr
   const warnings: string[] = [];
   const files: string[] = [];
 
-  checkRegistry(registry, cfg.groups.map((g) => g.key));
+  warnings.push(...checkRegistry(registry, cfg.groups.map((g) => g.key)));
   // Only sites that are built get a card (and a site appears as soon as its folder builds).
   const sites = registry.sites.filter((s) => {
     const ok = existsSync(join(out, s.slug, 'index.html'));
     if (!ok) warnings.push(`${s.slug} is in sites.json but not built under ${out}; no card`);
     return ok;
   });
-  const groups: [GroupCfg, RegistryEntry[]][] = cfg.groups.map((g) => {
-    const ss = sites.filter((s) => s.group === g.key);
-    const rank = (s: RegistryEntry) => { const i = g.order.indexOf(s.slug); return i < 0 ? 1e6 : i; };
-    ss.sort((a, b) => rank(a) - rank(b) || a.name.en.localeCompare(b.name.en));
-    return [g, ss];
-  });
+  const groups: [GroupCfg, RegistryEntry[]][] = cfg.groups.map((g) => [g, sortGroup(g, sites.filter((s) => s.group === g.key))]);
   for (const [g, ss] of groups) if (!ss.length) warnings.push(`group ${g.key} has no built site`);
 
   // The calendar slot's rule, written into the registry for the landing page.
@@ -592,8 +647,8 @@ export async function buildIndex(opts: { out?: string; data?: string } = {}): Pr
   const months = todayDays(out, data, cfg, rot);
   for (const [m, days] of months) put(join(out, '_index/today', `${m}.json`), JSON.stringify({ m, days }), files);
 
-  // Favicon: the collection's colours as stripes.
-  const bars = groups.flatMap(([, ss]) => ss).map((s) => s.card.vars['--wa-color-brand-fill-loud'] ?? '#888');
+  // Favicon: one stripe per group, in the colour of the group's first site (one per site stopped reading past 20).
+  const bars = groups.filter(([, ss]) => ss.length).map(([, ss]) => (ss[0] as RegistryEntry).card.vars['--wa-color-brand-fill-loud'] ?? '#888');
   const w = 32 / Math.max(1, bars.length);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#f4f0e6"/>${bars.map((c, i) => `<rect x="${(i * w).toFixed(2)}" y="${i % 2 ? 9 : 6}" width="${(w + 0.05).toFixed(2)}" height="${i % 2 ? 17 : 20}" fill="${esc(c)}"/>`).join('')}</svg>`;
   const icon = `favicon.${hash(svg)}.svg`;

@@ -34,7 +34,9 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 |---|---|
 | `slug` | folder name, `[a-z0-9-]` |
 | `name`, `tagline` | `{he, en}`; tagline at most 90 characters |
-| `group` | index group (see the build plan) |
+| `short_name` | optional `{he, en}`, at most 22 characters each: the site's pill in the landing page's "All collections" directory ("Moadim", "Likkutei Torah"). Defaults to `name`; the index warns when that is over 22 characters |
+| `aka` | optional list of other spellings the landing page's filter also matches, never shown (`["זליגסון"]` beside the data's `זעליגסאן`) |
+| `group` | the landing page's group: `daily`, `calendar`, `sefarim`, `rebbe` (the Rebbe's own voice), `voices` (one teacher each, shown as "Teachers" in compact cards, ordered by hours), `table`, `start`. A new speaker site is `voices` |
 | `ui_langs` | chrome languages, `["en","he"]`; the visitor flips with the header button, `?lang=` or the `tlt_lang` cookie |
 | `dir_default` | `rtl` or `ltr`, the content direction of row titles |
 | `wa` | `{theme: default\|awesome\|shoelace, palette, brand, scheme: light\|dark}`, free Web Awesome only |

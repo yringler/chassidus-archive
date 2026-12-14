@@ -60,3 +60,12 @@ Collected by the lead from the package reports and screenshots. Each item names 
 - **His name, three forms** ("Rabbi Michoel A. Seligson" in sippurim's credit, "Rabbi Michoel Seligson" elsewhere). — **Done**: every site, the landing page and the archive use the data's speaker record (`Reb Michoel Seligson`, `ר' מיכאל זעליגסאן`); the mini-sites read it from the data (`tellerName`, `minisites/sites/_lib/stories.ts`).
 - **seligson's own recording pages** (`/seligson/r/<id>/`, 493). — **Kept**, owner decision #14 (2026-12-14): every recording must be in the archive (audio and core fields); beyond that, what each surface shows is a case-by-case design decision (a mini-site may be leaner, like `tanya`, or richer, like `seligson`). concept-minisites.md "Page budget" no longer lists seligson as an exception.
 - Zichronos audio is hotlinked (anchor.fm, audio.zichronos.app); playback follows `config/audio-policy.json`. — **Open**: permission from zichronos.app, as for HM and otzer.
+
+## The collections landing page: navigation for 35 sites (2026-12-14)
+- **The colour bar said nothing** (owner: "cute, but not useful, cuz there's no text saying what minisite it goes to"). — **Done**: replaced by the "All collections" directory, one row per group with a pill per site (brand swatch + `short_name`) linking to the site; every link on the page has visible text (`_index/test/check.mjs`).
+- **"2 rows?"** with the new speaker sites. — **Done**: the directory gives every site one pill; on a desktop the teachers' row takes its own column once a group has 10 or more sites; their cards are compact, four a row (two on a phone), ordered by hours. Checked at 35 sites with `_index/test/synthetic.ts`.
+- **Voices split**: `rebbe` (kol-rabbeinu) is its own group; `voices` is now "Teachers", so speaker sites that copy `"group": "voices"` land there. — **Done** (`MiniGroup` gained `rebbe`; the home page's group labels follow).
+- **Written counts in copy** ("Eighteen ways…", "three teachers"). — **Done**: every number on the page is generated from `sites.json`.
+- **A filter on the landing page.** — **Done** (`client/index.ts`): matches names, short names, `aka` and taglines in both languages; empty result links to Explore's `/browse?q=`.
+- **Phone directory at 35 sites** is about 850 px against a 560 px budget (20 teacher pills at a 32 px tap height). — **Open**: acceptable (the whole page stays under its budget); if it grows, give long speaker names a `short_name` in their `site.json`, or collapse the teachers' row on a phone.
+

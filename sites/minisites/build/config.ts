@@ -22,6 +22,13 @@ export interface RouteConfig {
 export interface SiteJson {
   slug: string;
   name: Bilingual;
+  /**
+   * A short name, at most 22 characters each, for the landing page's directory of all collections
+   * ("Gourarie", "Likkutei Torah"). Optional: the registry falls back to `name`.
+   */
+  short_name?: Bilingual;
+  /** Other spellings of the name for the landing page's filter (not shown): ["זליגסון"]. */
+  aka?: string[];
   /** At most 90 characters each. */
   tagline: Bilingual;
   group: MiniGroup;
@@ -56,7 +63,7 @@ export interface SiteJson {
   parents?: Record<string, string>;
 }
 
-const GROUPS: MiniGroup[] = ['daily', 'calendar', 'sefarim', 'voices', 'table', 'start'];
+const GROUPS: MiniGroup[] = ['daily', 'calendar', 'sefarim', 'rebbe', 'voices', 'table', 'start'];
 const THEMES: WaTheme[] = ['default', 'awesome', 'shoelace'];
 const PALETTES: WaPalette[] = ['default', 'bright', 'shoelace'];
 const HUES: WaHue[] = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'indigo', 'purple', 'pink', 'gray'];
@@ -79,6 +86,8 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
   try {
     bilingual(s['name'], 'name');
     bilingual(s['tagline'], 'tagline', 90);
+    if (s['short_name'] !== undefined) bilingual(s['short_name'], 'short_name', 22);
+    if (s['aka'] !== undefined && !(Array.isArray(s['aka']) && s['aka'].every((x) => typeof x === 'string' && x.trim()))) throw new Error('aka: expected a list of strings');
   } catch (x) {
     throw e((x as Error).message);
   }

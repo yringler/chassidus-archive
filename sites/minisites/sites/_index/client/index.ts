@@ -1,8 +1,9 @@
 /**
  * The index's script (/_index/index.<hash>.js): the language and scheme toggles, and the
  * Today strip, filled from /_index/today/<YYYY-MM>.json (built from the luach and the sites'
- * own today rules; no Hebrew date is computed here). Without it the page still works: the
- * language link navigates to ?lang=, and the Today tiles go to /<slug>/today (the Worker).
+ * own today rules; no Hebrew date is computed here), and the filter over the collections. Without
+ * it the page still works: the language link navigates to ?lang=, the Today tiles go to
+ * /<slug>/today (the Worker), and every pill and card shows (the filter field is never rendered).
  */
 import { setUiLang, type LangPolicy } from '@tlt/ui/lang';
 
@@ -28,6 +29,8 @@ function relabel(): void {
   if (t) document.title = t;
   const l = document.querySelector<HTMLAnchorElement>('[data-ix-lang]');
   if (l) l.href = `?lang=${he() ? 'en' : 'he'}`;
+  const q = document.querySelector<HTMLInputElement>('#ix-q');
+  if (q) q.placeholder = he() ? 'סינון האוספים: תניא, סיפורים, שם של מגיד שיעור…' : 'Find a collection: Tanya, stories, a teacher’s name…';
 }
 
 function isDark(): boolean {
@@ -172,5 +175,69 @@ async function today(): Promise<void> {
   box.classList.add('ix-today-ready');
 }
 
+// --- Filter --------------------------------------------------------------------
+// Matches the query against each card's `data-f` (slug, names, short names and taglines in both
+// languages, folded by build.ts `fold`), whatever the interface language. Pills, cards, directory
+// rows and group sections with no match are hidden; with none at all, a link to Explore's search.
+
+/** Same folding as build.ts `fold`. */
+const fold = (s: string): string =>
+  s.normalize('NFKD').replace(/[\u0300-\u036f\u0591-\u05c7]/g, '').replace(/['"`׳״’‘“”]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+function filter(): void {
+  const box = document.querySelector<HTMLElement>('[data-ix-find]');
+  if (!box) return;
+  const explore = box.dataset['explore'] ?? '';
+  const input = document.createElement('input');
+  input.type = 'search';
+  input.id = 'ix-q';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('aria-describedby', 'ix-none');
+  const label = document.createElement('label');
+  label.className = 'ix-vh';
+  label.htmlFor = 'ix-q';
+  both(label, 'Find a collection', 'סינון האוספים');
+  const none = document.createElement('p');
+  none.className = 'ix-none';
+  none.id = 'ix-none';
+  none.setAttribute('role', 'status');
+  none.hidden = true;
+  box.prepend(label, input, none);
+  relabel();
+
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.ix-card[data-f]')).map((a) => ({ slug: a.dataset['slug'] ?? '', f: a.dataset['f'] ?? '', li: a.closest('li') as HTMLElement }));
+  const pills = Array.from(document.querySelectorAll<HTMLElement>('.ix-pills > li[data-slug]'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.ix-dir-row, .ix-group'));
+  let hits: string[] = [];
+
+  const run = (): void => {
+    const raw = input.value.trim();
+    const q = fold(raw);
+    const on = new Set(cards.filter((c) => !q || c.f.includes(q)).map((c) => c.slug));
+    hits = [...on];
+    for (const c of cards) c.li.hidden = !on.has(c.slug);
+    for (const p of pills) p.hidden = !on.has(p.dataset['slug'] ?? '');
+    for (const r of rows) r.hidden = !r.querySelector('li[data-slug]:not([hidden])');
+    document.querySelector<HTMLElement>('[data-ix-today]')?.toggleAttribute('hidden', !!q);
+    none.hidden = !q || on.size > 0;
+    document.querySelector<HTMLElement>('.ix-dir')?.toggleAttribute('hidden', on.size === 0);
+    if (!none.hidden) {
+      const a = document.createElement('a');
+      a.href = `${explore}/browse?q=${encodeURIComponent(raw)}`;
+      both(a, 'search every recording for it', 'חיפוש בכל ההקלטות');
+      const t = document.createElement('span');
+      both(t, `No collection matches “${raw}” · `, `אין אוסף שמתאים ל״${raw}״ · `);
+      none.replaceChildren(t, a);
+    }
+  };
+  input.addEventListener('input', run);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && hits.length === 1 && input.value.trim()) location.href = `/${hits[0]}/`;
+    else if (e.key === 'Escape') { input.value = ''; run(); }
+  });
+}
+
+filter();
 relabel();
 void today();

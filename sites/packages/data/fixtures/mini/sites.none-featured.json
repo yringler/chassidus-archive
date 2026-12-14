@@ -8,6 +8,10 @@
     "he": "לימוד יומי",
     "en": "Daily Study"
    },
+   "short_name": {
+    "he": "לימוד יומי",
+    "en": "Daily Study"
+   },
    "tagline": {
     "he": "השיעור של היום: תניא, היום יום, שיחה יומית ורמב״ם",
     "en": "Today's shiur: Tanya, Hayom Yom, the daily sicha and Rambam"
@@ -36,6 +40,10 @@
   {
    "slug": "tanya",
    "name": {
+    "he": "תניא",
+    "en": "Tanya"
+   },
+   "short_name": {
     "he": "תניא",
     "en": "Tanya"
    },
@@ -70,11 +78,15 @@
     "he": "קול רבינו",
     "en": "Kol Rabbeinu"
    },
+   "short_name": {
+    "he": "קול רבינו",
+    "en": "Kol Rabbeinu"
+   },
    "tagline": {
     "he": "קולו של הרבי לפי תאריך ושנה",
     "en": "The Rebbe's own voice by date and year"
    },
-   "group": "voices",
+   "group": "rebbe",
    "recordings": 5629,
    "hours": 2363,
    "card": {
@@ -98,6 +110,10 @@
   {
    "slug": "sippurim",
    "name": {
+    "he": "סיפורים",
+    "en": "Stories"
+   },
+   "short_name": {
     "he": "סיפורים",
     "en": "Stories"
    },
@@ -129,6 +145,10 @@
   {
    "slug": "moadim",
    "name": {
+    "he": "מועדים",
+    "en": "Yom Tov"
+   },
+   "short_name": {
     "he": "מועדים",
     "en": "Yom Tov"
    },
@@ -166,6 +186,10 @@
     "he": "פרשת השבוע",
     "en": "Weekly Parsha"
    },
+   "short_name": {
+    "he": "פרשת השבוע",
+    "en": "Weekly Parsha"
+   },
    "tagline": {
     "he": "חסידות על פרשת השבוע",
     "en": "Chassidus on the weekly parsha"
@@ -197,6 +221,10 @@
   {
    "slug": "gurari",
    "name": {
+    "he": "הרב גורארי׳",
+    "en": "Rabbi Gurari"
+   },
+   "short_name": {
     "he": "הרב גורארי׳",
     "en": "Rabbi Gurari"
    },

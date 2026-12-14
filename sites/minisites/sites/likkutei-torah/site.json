@@ -1,6 +1,7 @@
 {
  "slug": "likkutei-torah",
  "name": {"he": "תורה אור ולקוטי תורה", "en": "Torah Or and Likkutei Torah"},
+ "short_name": {"he": "תורה אור ולקוטי תורה", "en": "Likkutei Torah"},
  "tagline": {"he": "שני הספרים כתוכן עניינים אחד: כל מאמר, וכל השיעורים עליו", "en": "The two sefarim as one table of contents: every maamar, and every class on it"},
  "group": "sefarim",
  "ui_langs": ["en", "he"],

@@ -64,23 +64,43 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 
 ## The root index (`/`)
 
-The index is itself a small themed page, neutral on purpose so that the mini-sites carry the colour.
+The index is itself a small themed page, neutral on purpose so that the mini-sites carry the colour. Built by `sites/minisites/sites/_index/` (its README has the commands and checks). It is designed for about 35 sites (one per speaker with over 250 hours is being added) and more later; nothing on it is written per site.
 
-- **Hero strip: "Today".** The Hebrew date, the parsha of the week and the nearest occasion, each a deep link: today's Tanya in `yomi`, this week's page in `parsha`, the coming date in `moadim`, and "on this day" in `kol-rabbeinu`. Computed in the Worker from the request's time zone (see Routing).
-- **Groups.** Mini-sites are grouped by *why you came*, not by data type:
+From top to bottom:
 
-  | Group | Mini-sites |
-  |---|---|
-  | Every day (לימוד יומי) | `yomi`, `rambam` |
-  | By the calendar (לפי הזמן) | `parsha`, `moadim` |
-  | A sefer, start to finish (ספרים) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` |
-  | Voices (קולות) | `kol-rabbeinu`, `reb-yoel`, `gurari`, `baras`, `seligson` |
-  | Around the table (התוועדות) | `farbrengen`, `sippurim`, `niggunim` |
-  | Start here / a theme (English, נושאים) | `english`, `geula` |
+- **Hero.** Kicker with the number of collections (from `sites.json`), a one-line headline with no number, one sentence of lede, and beside it a **filter** and a link to search every recording on Explore.
+- **"All collections", the directory.** One row per group: the group's label and count (linking to its section), then a **pill per site**: a swatch in the site's brand colour and its `short_name`, linking to the site. This replaced the old colour bar (one unlabelled stripe per site, which said nothing about where it went) and the group chips. On a wide screen, once a group has 10 or more sites (the teachers) it takes a second column of its own, so the directory stays about 350 px tall at 35 sites.
+- **Today.** Four tiles (today's learning in `yomi`, this week's parsha in `parsha`, the coming date in `moadim`, "on this day" in `kol-rabbeinu`), each led by a chip in its site's colour and name; the calendar slot's rule is in `config.json` `rotate`. A 2 × 2 grid on a phone.
+- **Groups.** Mini-sites are grouped by *why you came*, not by data type. A site's own `site.json` `group` puts it in a group; `config.json` names the groups, orders them and orders inside them (`order`, or `sort: "hours"`). Each header shows a generated count and a link back to the directory. On a wide screen a group of 1–3 cards spans only its cards, so two small groups share a row.
 
-- **Cards.** Each mini-site is a card drawn *in its own theme*: the card sets that site's `wa-theme-*`/brand classes and loads a 1 KB "card token" subset of its theme (brand colour, surface, heading font), so the index previews the place you are about to enter. A card shows the Hebrew and English name, one sentence, and one live number from the build (`5,242 שיעורים · 3,102 שעות`).
-- **Language.** Hebrew-first, RTL, with an English toggle (`/?lang=en` remembered in `localStorage`). Each card says which interface languages its site has.
-- **No search here.** Search over the whole archive belongs to the exploration site; the index links to it.
+  | Group (`key`) | Mini-sites | Inside the group |
+  |---|---|---|
+  | Every day, לימוד יומי (`daily`) | `yomi`, `rambam` | `order` |
+  | By the calendar, לפי הזמן (`calendar`) | `parsha`, `moadim` | `order` |
+  | A sefer, start to finish, ספרים (`sefarim`) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` | `order` |
+  | The Rebbe, הרבי (`rebbe`) | `kol-rabbeinu` | |
+  | Around the table, התוועדות (`table`) | `farbrengen`, `sippurim`, `niggunim` | `order` |
+  | Teachers, מגידי שיעור (`voices`) | `reb-yoel`, `gurari`, `seligson`, `baras`, and every new speaker site | `sort: "hours"`, most first |
+  | In English, or by theme, באנגלית, או לפי נושא (`start`) | `english`, `geula` | `order` |
+
+  The teachers keep the key `voices` (the speaker sites copy it from the existing ones); the Rebbe has his own group. The teachers are ordered by hours, not A–Z: an alphabetical order would mean parsing surnames out of names; if one is wanted, add a sort field to `site.json`.
+- **Cards.** Each mini-site is a card drawn *in its own theme* (the registry's ~1 KB card tokens, dark tokens from its `theme.css`, its heading font), so the index previews the place you are about to enter. A **full card** shows the name, the other language's name, the tagline (3 lines at most) and "5,268 recordings · 1,485 h · EN · עב". The teachers get a **compact card**: a brand bar on the leading edge, the name, the other name and the hours on one line, two lines of tagline (none on a phone); four a row on a desktop, two on a phone. Featured sites (`featured` rank 1–4) say "Start here" in words.
+- **Search.** The page's filter matches the collections only: `name`, `short_name`, `aka` (other spellings, e.g. "זליגסון") and `tagline` in both languages, whatever the interface language. When nothing matches it links to Explore's `/browse?q=`; search over the recordings themselves belongs to Explore, linked from the hero, the header and the end of the page. Without JS there is no field and every pill and card shows.
+- **Language.** English chrome by default with a Hebrew toggle (`?lang=he`, remembered), RTL with logical properties throughout. Each card says which interface languages its site has.
+- **Footer.** "Every recording links to its source", with a link to the archive's sources page (no hand-written list of sources to go stale).
+
+`site.json` fields the index reads besides `name`, `tagline`, `group`, `featured` and `rotate`: `short_name` (optional, at most 22 characters, defaults to `name`; the index warns when the default is longer) and `aka` (optional). See `_template/README.md`.
+
+**Size budgets** (checked by `_index/test/check.mjs --shots`, at 1280 × 800 and 390 × 664, English and Hebrew; `_index/test/synthetic.ts` builds the page with 16 made-up teachers to check them at 35 sites):
+
+| Measure | Desktop | Phone | At 19 sites (EN desktop / phone) | At 35 sites |
+|---|---|---|---|---|
+| Hero | ≤ 240 | ≤ 220 | 222 / 187 | same |
+| Directory | ≤ 380 | ≤ 560 | 371 / 527 | 350 / 851 (phone over: 20 teacher pills at 32 px) |
+| Today | ≤ 220 | ≤ 260 | 217 / 244 | same |
+| First pill at y | < 500 | < 560 | 327 / 277 | same |
+| Teachers section | ≤ 700 | ≤ 1,350 | 211 / 314 | 659 / 1,047 |
+| Whole page | ≤ 4,200 | ≤ 7,500 | 3,159 / 5,337 | 3,586 / 6,394 |
 
 ## One codebase: modules, site configs, themes
 
