@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 307
+   "pages": 319
   },
   {
    "href": "/maamarim/",
@@ -119,6 +119,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/kamh37x0a/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2c72c6bf10/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k4l9hu2o1/"
    ],
    "pages": 2
   },
@@ -531,14 +539,6 @@
    "pages": 2
   },
   {
-   "href": "/maamarim/m/facb8cfc11/",
-   "from": [
-    "/reb-chaim-shalom/maamarim/",
-    "/reb-chaim-shalom/maamarim/k9mi1dkrc/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/fadb28285d/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -553,7 +553,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 307
+   "pages": 319
   }
  ],
  "archive_rows": {

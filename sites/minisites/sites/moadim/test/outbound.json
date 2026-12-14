@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 300
+   "pages": 307
   },
   {
    "href": "/farbrengen/",
@@ -31,9 +31,10 @@
    "href": "/maamarim/m/025ae5652f/",
    "from": [
     "/moadim/10-03/maamar/sefer-hamaamarim/025ae5652f/",
-    "/moadim/10-12/maamar/sefer-hamaamarim-melukat/025ae5652f/"
+    "/moadim/10-12/maamar/sefer-hamaamarim-melukat/025ae5652f/",
+    "/moadim/10-12/maamar/sefer-hamaamarim/025ae5652f/"
    ],
-   "pages": 2
+   "pages": 3
   },
   {
    "href": "/maamarim/m/0293e076b5/",
@@ -53,13 +54,6 @@
    "href": "/maamarim/m/0b5c0508c5/",
    "from": [
     "/moadim/01-15/maamar/sefer-hamaamarim/0b5c0508c5/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/13b1f895b9/",
-   "from": [
-    "/moadim/07-15/maamar/sefer-hamaamarim/13b1f895b9/"
    ],
    "pages": 1
   },
@@ -89,10 +83,9 @@
   {
    "href": "/maamarim/m/1daccb7e01/",
    "from": [
-    "/moadim/09-06/maamar/sefer-hamaamarim-melukat/1daccb7e01/",
-    "/moadim/09-06/maamar/sefer-hamaamarim/1daccb7e01/"
+    "/moadim/09-06/maamar/sefer-hamaamarim-melukat/1daccb7e01/"
    ],
-   "pages": 2
+   "pages": 1
   },
   {
    "href": "/maamarim/m/1e6c094012/",
@@ -147,6 +140,13 @@
    "href": "/maamarim/m/2aac130e08/",
    "from": [
     "/moadim/01-01/maamar/likkutei-torah/2aac130e08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2c72c6bf10/",
+   "from": [
+    "/moadim/06-14/maamar/torah-or/2c72c6bf10/"
    ],
    "pages": 1
   },
@@ -232,9 +232,10 @@
   {
    "href": "/maamarim/m/487f357dfe/",
    "from": [
-    "/moadim/07-15/maamar/sefer-hamaamarim-melukat/487f357dfe/"
+    "/moadim/07-15/maamar/sefer-hamaamarim-melukat/487f357dfe/",
+    "/moadim/07-15/maamar/sefer-hamaamarim/487f357dfe/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/maamarim/m/4f3da388ca/",
@@ -595,13 +596,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/facb8cfc11/",
-   "from": [
-    "/moadim/06-14/maamar/torah-or/facb8cfc11/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/fadb28285d/",
    "from": [
     "/moadim/03-25/maamar/torah-or/fadb28285d/"
@@ -622,12 +616,12 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 300
+   "pages": 307
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8823,
+  "distinct": 8713,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
@@ -637,7 +631,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 5818,
+  "chassidus-content.com": 5834,
   "chassidus.torahlearningtools.com": 41,
   "drive.google.com": 17,
   "otzerhachassidus.com": 1,

@@ -181,8 +181,7 @@ def run(ctx):
             if r['rid'] in codes:
                 r = dict(r, flags=sorted(codes[r['rid']]) + [x for x in r['flags'] if x.startswith('from_title')])
             rec.append(r)
-        # gap 1 (team 2): 170 rows a shard, as in recordings.py (the 256 KB cap)
-        ctx.emit('recordings', rec, 'rid', shard_rows=170)
+        ctx.emit('recordings', rec, 'rid')
     c = collections.Counter(r['code'] for r in rows)
     for k, v in c.items():
         ctx.fact(f'flags_{k}', v)

@@ -26,7 +26,7 @@
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { bySpeaker, crumbs, group, hebYear, langChips, PAGE_SIZE, pieceTable, related, siblings, sortInClass, str, type Params, type PieceRow, type Sec } from '../../../framework/modules/util';
+import { bySpeaker, onMaamarimSite, crumbs, group, hebYear, langChips, PAGE_SIZE, pieceTable, related, siblings, sortInClass, str, type Params, type PieceRow, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { REBBE, countdownHtml, isDaySid, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
 import { OPEN_MAX, allClosed, rowList, byYear, pieceKey, pieceLabel, teacherBlock, yearHtml, yearSecs, yearX, type XFn, secsHtml, sourceSplit } from './groups';
@@ -324,7 +324,7 @@ function renderNode(ctx: SiteCtx, n: ONode, farb: string): string {
   if (n.kind === 'maamar') {
     const pc = n.piece ?? '';
     const p = pc ? ctx.model.pieces.get(pc) : undefined;
-    const rel = p && !pc.startsWith('piece:none:') ? related(ctx, [{ href: `/maamarim/m/${pieceKey(pc)}/`, label: t2('This maamar in the Maamarim collection', 'המאמר באוסף המאמרים') }]) : '';
+    const rel = p && onMaamarimSite(ctx, pc) ? related(ctx, [{ href: `/maamarim/m/${pieceKey(pc)}/`, label: t2('This maamar in the Maamarim collection', 'המאמר באוסף המאמרים') }]) : '';
     return `${rowsWrap(ctx, n.rows, teacherBlock(ctx, n.rows, { x: maamarX }), n.rows.length <= OPEN_MAX)}${sibsOf(ctx, n, 'Maamarim')}${rel}`;
   }
   // year

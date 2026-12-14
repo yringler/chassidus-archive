@@ -60,7 +60,9 @@ export function secs(ctx: Ctx, list: readonly Sec[], o: { closed: boolean; level
         `<summary><h${level} class="group-h">${unlink(s.label)}</h${level}> <span class="n">${s.meta ?? recCount(ctx, s.n)}</span></summary>` +
         (s.links ? `<p class="sec-links">${s.links}</p>` : '') +
         s.body +
-        (s.kids?.length ? secs(ctx, s.kids, { closed: o.closed, level: Math.min(4, level + 1) as 3 | 4 }) : '') +
+        // the nested groups in a div of their own, so three or more closed ones sit side by side
+        // like top-level groups (page.css; a <details> is not a grid container there)
+        (s.kids?.length ? `<div class="sec-kids">${secs(ctx, s.kids, { closed: o.closed, level: Math.min(4, level + 1) as 3 | 4 })}</div>` : '') +
         `</details>`
       );
     })

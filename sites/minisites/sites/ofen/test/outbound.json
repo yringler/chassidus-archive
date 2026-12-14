@@ -9,7 +9,7 @@
     "/ofen/404.html",
     "/ofen/about/"
    ],
-   "pages": 152
+   "pages": 151
   },
   {
    "href": "/hemshechim/ayin-beis/m/anochi/",
@@ -1549,12 +1549,12 @@
     "/ofen/404.html",
     "/ofen/about/"
    ],
-   "pages": 152
+   "pages": 151
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 711,
+  "distinct": 709,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002207",
    "https://archive.shiurim.torahlearningtools.com/r/1002208",
@@ -1565,6 +1565,6 @@
  },
  "source_links": {
   "chassidus-content.com": 137,
-  "otzerhachassidus.com": 87
+  "otzerhachassidus.com": 86
  }
 }

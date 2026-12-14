@@ -32,7 +32,7 @@ The manifest has no timestamps, so a rebuild from the same raw data gives identi
 | `dataset` | The folder name: `media`, `media_id3`, `media_dates`, `shiurim`, `hidden_media` or `term_counts` |
 | `key`, `sorted_by` | The integer key the records are sorted and sharded by (`id` or `shiur_id`) |
 | `format` | `jsonl` |
-| `shard_rows` | Rows per shard (200; the last shard may hold fewer) |
+| `shard_rows` | Most rows a shard holds (200 unless the writer says otherwise). A shard holds fewer when it is the last one, or when the next row would take it past 256 KB (`shards.py` closes it early; since 2026-12-14). Each shard's `rows` below is the count |
 | `rows`, `bytes` | Totals over all shards |
 | `fields` | Column names, in the order every record's keys appear |
 | `built_by` | The script that wrote it |

@@ -303,7 +303,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   }
   const partsOk = (p: string, s: { part: number; parts: number; rows: RecordingDetail[] }, path: (part: number) => string): void => {
     if (p !== path(s.part) || s.part < 1 || s.part > s.parts) bad(`${p}: part ${s.part}/${s.parts} at the wrong path`);
-    if (s.rows.length > SLICE_PART_ROWS || (s.part < s.parts && s.rows.length !== SLICE_PART_ROWS)) bad(`${p}: ${s.rows.length} rows in part ${s.part}/${s.parts}`);
+    // d1-13: a part closes at SLICE_PART_ROWS rows or, earlier, at SLICE_PART_BYTES (build.ts paginate)
+    if (s.rows.length > SLICE_PART_ROWS || (s.part < s.parts && s.rows.length === 0)) bad(`${p}: ${s.rows.length} rows in part ${s.part}/${s.parts}`);
     for (let q = 1; q <= s.parts; q++) if (!onDisk.includes(path(q))) bad(`${p}: part ${q} (${path(q)}) is missing`);
     if (s.rows.some((r, i) => i > 0 && (s.rows[i - 1] as RecordingDetail).o >= r.o)) bad(`${p}: rows not in ordinal order`);
   };

@@ -58,10 +58,19 @@ export const DATA_FILES = {
 } as const;
 
 /**
- * Rows per slice part. A slice with more rows is paged: parts are numbered from 1, each
- * holds at most this many rows in ordinal order, and every part carries `part` and `parts`.
+ * Most rows per slice part. A slice with more rows (or more than `SLICE_PART_BYTES` of them) is
+ * paged: parts are numbered from 1, each holds at most this many rows in ordinal order, and every
+ * part carries `part` and `parts`.
  */
 export const SLICE_PART_ROWS = 3000;
+
+/**
+ * Bytes of rows per slice part (pipeline d1-13): a part also closes before the row that would take its
+ * rows past this, so no part passes the 5 MiB file budget (the rest of the file, `subjects` included, is
+ * well under the 512 KiB left). `SLICE_PART_ROWS` is therefore a maximum: read `parts`, never assume
+ * a part's row count.
+ */
+export const SLICE_PART_BYTES = 4.5 * 1024 * 1024;
 
 /**
  * Paths of slice parts. Part 1 is `slices/speaker/<speaker_id>.json` / `slices/work/<slug>.json`
@@ -935,6 +944,9 @@ export interface Speaker {
 // subjects.json
 // ---------------------------------------------------------------------------
 
+/** unified subjects `level` (team 5, `unified/scripts/sections.py` LEVELS). */
+export type SectionLevel = 'volume' | 'rebbe' | 'year' | 'book' | 'parsha' | 'hilchos' | 'maamar' | 'front_matter' | 'named' | 'chapter' | 'os' | 'siman' | 'seif';
+
 export interface Subject {
   i: SubjectIndex;
   sid: Sid;
@@ -963,6 +975,17 @@ export interface Subject {
   short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' | 'year_section' | 'volume' };
   /** Position among its siblings from 1: numeric for numbered sections, vocab order for works, parshiyos, months; else label order. */
   ord: number;
+  /**
+   * How unified ordered this subject among its siblings (unified subjects `ord_method`, team 5): `front_matter`,
+   * `number`, `vocab`, `occasion`, `ext_ord`, `label`. Present where unified gives an `ord` (pipeline d1-13).
+   */
+  ord_method?: 'front_matter' | 'number' | 'vocab' | 'occasion' | 'ext_ord' | 'label';
+  /**
+   * A section's level in its work (unified subjects `level`, team 5): `volume`, `rebbe`, `year`, `book`,
+   * `parsha`, `hilchos`, `maamar` (a hemshech maamar: the section is one maamar), `front_matter`, `named`,
+   * and for numbered sections the work's division: `chapter`, `os`, `siman`, `seif`. Sections only (pipeline d1-13).
+   */
+  level?: SectionLevel;
   aliases: string[];
   /** The part of the sid after the facet prefix with `:` turned into `/` when ASCII; else `k` + base-36 `key`. Unique per facet. */
   slug: string;

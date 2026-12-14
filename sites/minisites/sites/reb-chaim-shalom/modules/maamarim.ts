@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebYear } from '../../../framework/modules/course/index';
-import { sections, sortInClass, type Sec } from '../../../framework/modules/util';
+import { sections, sortInClass, type Sec, onMaamarimSite } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { params, strList, type Params } from './lib';
 
@@ -37,7 +37,7 @@ export function othersHref(ctx: SiteCtx, p: Params, sid: string): string | null 
   const pat = typeof p['others'] === 'string' ? p['others'] : null;
   const pc = ctx.model.pieces.get(sid);
   const min = typeof p['min_speakers'] === 'number' ? p['min_speakers'] : 2;
-  if (!pat || !pc || pc.speakers.length < min) return null;
+  if (!pat || !pc || pc.speakers.length < min || !onMaamarimSite(ctx, sid)) return null;
   const key = p['others_key'] === 'slug' ? pieceKey(ctx, sid) : createHash('sha256').update(sid).digest('hex').slice(0, 10);
   return pat.replace(':piece', key);
 }

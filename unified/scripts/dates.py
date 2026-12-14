@@ -405,3 +405,17 @@ def apply(ctx, rows):
     for k, n in sorted(collections.Counter(r['date_ceiling_method'] or 'none' for r in rows).items()):
         ctx.fact(f'dates_ceiling_{k}', n)
     ctx.log(f'class dates: {sum(meth.values())} stated ({dict(meth)}), rejected {dict(rejected)}')
+
+
+def split(rows):
+    """Take the COLUMNS off the recordings rows (`apply` set them) and return them as the rows of the dataset
+    `recording_dates/` (key rid, sorted): one row per recording with a stated date or a ceiling. They are a
+    side dataset, as `recording_facts/` is, because `recordings/` is at its shard and manifest size limits
+    (the merge of 2026-12-14, pipeline d1-13; ../docs/class-dates.md)."""
+    out = []
+    for r in rows:
+        v = {k: r.pop(k) for k in COLUMNS}
+        if v['date_method'] or v['date_ceiling']:
+            out.append({'rid': r['rid'], **v})
+    out.sort(key=lambda x: x['rid'])
+    return out

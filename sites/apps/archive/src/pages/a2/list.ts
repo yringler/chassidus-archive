@@ -359,8 +359,9 @@ function planPage(ctx: Ctx, model: Model, rows: readonly Ordinal[], g: Grouping,
       groups += 1 + (split?.secs.length ?? 0);
       into.push({ href: href(id), label: label(run.key), n: run.rows.length, ...(split ? { kids: split.entries } : {}) });
       if (render)
-        // The only group opens onto its closed parts.
-        out += secs(ctx, [{ id, label: g.head(run.key) || label(run.key), n: run.rows.length, meta: groupMeta(ctx, model, run.rows), links, body: split ? secs(ctx, split.secs, { closed, level: Math.min(4, lv + 1) as 3 | 4 }) : body(run), ...(split && list.length === 1 ? { open: true } : {}) }], { closed, level: lv });
+        // The only group opens onto its closed parts, in a div of their own so that three or more
+        // closed ones sit side by side (page.css: a <details> is not a grid container there).
+        out += secs(ctx, [{ id, label: g.head(run.key) || label(run.key), n: run.rows.length, meta: groupMeta(ctx, model, run.rows), links, body: split ? `<div class="sec-kids">${secs(ctx, split.secs, { closed, level: Math.min(4, lv + 1) as 3 | 4 })}</div>` : body(run), ...(split && list.length === 1 ? { open: true } : {}) }], { closed, level: lv });
     }
     flush();
     if (gathered.length) {
@@ -902,9 +903,9 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
   const all = sortGrouped(model, plan.outline ? plan.rest : plan.list, g);
   let block = groupedBlock(ctx, model, all, g, { base, page, ...(pages > 1 ? {} : {}) });
   // Under an outline (parts and the speakers' table above it) the speakers' leftovers start closed when
-  // they make three groups or more and more than 8 rows: side by side they are one line each, open they
-  // pushed big subjects past two screens (check:heights, 2026-12-14).
-  if (plan.outline && !block.closed && block.groups >= 3 && all.length > 8) block = groupedBlock(ctx, model, all, g, { base, page, closed: true });
+  // they make two groups or more (three before d1-13, as speaker pages) and more than 8 rows: side by side they
+  // are one line each, open they pushed big subjects past two screens (check:heights, 2026-12-14).
+  if (plan.outline && !block.closed && block.groups >= 2 && all.length > 8) block = groupedBlock(ctx, model, all, g, { base, page, closed: true });
   const aliases = s.aliases.filter((a) => a !== s.label_he && a !== s.label_en).slice(0, 8);
   const who = whoTeaches(ctx, model, s, plan.list, bySp ? block.entries : null, all);
   const index = bySp ? '' : spec.index ? spec.index(block) : gridIndex(ctx, model, block);
@@ -928,7 +929,7 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
     (spec.nav ?? '') +
     (page === 1 ? note + (spec.top ?? '') : '') +
     (page === 1 || bySp ? section(ctx.ui('Speakers', 'מגידי שיעור'), who) : '') +
-    (page === 1 ? storiesBlock(ctx, model, plan.stories) : '') +
+    (page === 1 ? storiesBlock(ctx, model, plan.stories, plan.outline) : '') +
     (all.length
       ? `<section><h2>${listHead}${plan.outline ? ` <span class="count">${ctx.count(all.length)}</span>` : ''}${pageNote(ctx, page, pages)}</h2>${pages > 1 ? pagedWhy(ctx) : ''}${index}${block.html}${pager(ctx, base, page, pages)}</section>`
       : '');
@@ -946,19 +947,24 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
 /**
  * "Stories about this · Zichronos of the Rebbe": a subject's zichronos.app recordings (`SubjectPlan.stories`),
  * apart from its classes, each with Rabbi Seligson's number; over `TRIGGER` in closed runs of 25.
+ * With `fold` (an outlined subject, whose parts and speakers fill the page) the block is one closed
+ * fold, its heading and count the summary (check:heights: Torah Or, 2026-12-14).
  */
-function storiesBlock(ctx: Ctx, model: Model, stories: readonly Ordinal[]): string {
+function storiesBlock(ctx: Ctx, model: Model, stories: readonly Ordinal[], fold = false): string {
   if (!stories.length) return '';
   const sorted = [...stories].sort((a, b) => (model.rows[a]!.zichronos?.feed_order ?? 0) - (model.rows[b]!.zichronos?.feed_order ?? 0) || a - b);
   const lead = (o: Ordinal) => {
     const n = model.rows[o]!.zichronos?.n;
     return n ? ctx.ui(`No. ${ctx.esc(n)}`, `מס׳ ${ctx.esc(n)}`) : '';
   };
+  const head = `${ctx.ui('Stories about this', 'סיפורים על זה')} · <a href="/sources/zichronos">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a>`;
   return (
-    `<section id="stories"><h2>${ctx.ui('Stories about this', 'סיפורים על זה')} · <a href="/sources/zichronos">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a> <span class="count">${ctx.count(stories.length)}</span></h2>` +
+    (fold
+      ? `<details class="fold sub-fold" id="stories"><summary><h2>${unlink(head)}</h2> <span class="count">${ctx.count(stories.length)}</span></summary><p class="sec-links"><a href="/sources/zichronos">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a></p>`
+      : `<section id="stories"><h2>${head} <span class="count">${ctx.count(stories.length)}</span></h2>`) +
     `<p class="count">${ctx.ui('Stories and insights of the Rebbe told by Reb Michoel Seligson (zichronos.app), filed here by his index; not classes on the text, so not in the list of classes.', 'סיפורים ותובנות על הרבי בסיפורו של ר\' מיכאל זעליגסאן (zichronos.app), מתויקים כאן לפי המפתח שלו; אינם שיעורים על הטקסט, ולכן אינם ברשימת השיעורים.')}</p>` +
     (sorted.length > TRIGGER ? orderedChunks(ctx, model, sorted, { row: (o) => ({ lead: lead(o) }), id: 'st', strip: false }) : `<ol class="recs">${sorted.map((o) => ctx.recordingRow(o, { lead: lead(o) })).join('')}</ol>`) +
-    `</section>`
+    (fold ? `</details>` : `</section>`)
   );
 }
 

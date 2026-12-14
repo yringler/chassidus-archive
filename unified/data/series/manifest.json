@@ -4,18 +4,18 @@
  "format":"jsonl",
  "sorted_by":"ser_id",
  "shard_rows":200,
- "rows":842,
- "bytes":892462,
+ "rows":841,
+ "bytes":896457,
  "fields":[
   "ser_id","src","speaker_id","work","section_scope","label","hm_category_id","otzer_shiur_ids_count","units","recordings","hours","lang","path","series_no","series_note","name","name_method","series_method","start_section","end_section",
   "sections_covered","span_recordings","span_method","series_ord","series_ord_method","series_pos_method"
  ],
  "built_by":"scripts/recordings.py via scripts/build.py",
  "shards":[
-  {"file":"ids-000525-030651.jsonl","rows":200,"key_min":525,"key_max":30651,"bytes":223849,"sha256":"fd04105adae3684bf805952301dbede3fe6a3e57009f88d4bb5f9c14f3fe67b9"},
-  {"file":"ids-030652-032521.jsonl","rows":200,"key_min":30652,"key_max":32521,"bytes":255073,"sha256":"0bac19f7deddf06b2bbd6b9e02bca724dc3385fc8058278e756699b91027599e"},
-  {"file":"ids-032522-063417.jsonl","rows":200,"key_min":32522,"key_max":63417,"bytes":239451,"sha256":"4d4c90e7279e3c7a67f66ce15e04b1655c576735d3ec861af07855eee4360572"},
-  {"file":"ids-063418-1010971.jsonl","rows":200,"key_min":63418,"key_max":1010971,"bytes":144375,"sha256":"33dab2776d90126c5dcf3feafdfa678e6f35e9b424fd0878ec32978a4010d0bc"},
-  {"file":"ids-1010995-734520077.jsonl","rows":42,"key_min":1010995,"key_max":734520077,"bytes":29714,"sha256":"264558f5c262906da8955c20aaf5791f72afcace6e567d03cf9b85620d5fea14"}
+  {"file":"ids-000525-030651.jsonl","rows":200,"key_min":525,"key_max":30651,"bytes":226095,"sha256":"2fd4bfacd850c9cd2cdb65b2ee3ac20145023b4e39cc03fc5bf6fb3e0a5a6b8f"},
+  {"file":"ids-030652-032521.jsonl","rows":200,"key_min":30652,"key_max":32521,"bytes":255944,"sha256":"52e8ddd64bf703b0152d731a07ed6f5638da9bd3f9e9fa7d443a7f3f567aea0b"},
+  {"file":"ids-032522-063417.jsonl","rows":200,"key_min":32522,"key_max":63417,"bytes":239999,"sha256":"50b0eb23e636af850a263baea3e1b1f1485025d914b90412d1b1132c0bcb6a2e"},
+  {"file":"ids-063418-1010971.jsonl","rows":200,"key_min":63418,"key_max":1010971,"bytes":145207,"sha256":"b075c7d7eea861f4450d629bb380052ee8de09571c4d1733c0d73105e1817d7d"},
+  {"file":"ids-1010995-734520077.jsonl","rows":41,"key_min":1010995,"key_max":734520077,"bytes":29212,"sha256":"58d5ff0d03cc78a4078fd4c9f01afef02228cd085a4f802c67d1c30a312bf8f8"}
  ]
 }

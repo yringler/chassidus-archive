@@ -2,7 +2,7 @@
 
 The speaker mini-sites could not show a "latest", a "current course" or a by-year page, because no field said when a class was given. `recordings.year` is the year of the **text** (the maamar's year, the sicha's date), not of the class. This adds the class date to `recordings`, from what the two sources state, and keeps it apart from upload times, which only bound it.
 
-Rule: [`scripts/dates.py`](../scripts/dates.py), called once by the `recordings` stage (a marked hook). Tests: `python3 -I scripts/test_dates.py`. Columns: [data/README.md](../data/README.md#recordings-key-rid). Counts are from the build of 2026-12-14 (summary `dates_*`).
+Rule: [`scripts/dates.py`](../scripts/dates.py), called once by the `recordings` stage (a marked hook; hook 2 of the order in [scripts/README.md](../scripts/README.md)). Tests: `python3 -I scripts/test_dates.py`. Since pipeline d1-13 the columns are a dataset of their own, `data/recording_dates/` (key `rid`, the rows with a date or a ceiling: 35,126), split off `recordings/` by `dates.split` so that a `recordings/` shard stays under 256 KB with every team's columns: [data/README.md](../data/README.md#recording_dates-key-rid-gap-1-a-dataset-of-its-own-since-pipeline-d1-13). After the merge with team 6's clusters, the `cluster` method gives 325 rows and 11,000 have `taught_year` (summary `dates_*`); the counts below are from the team's own build. Counts are from the build of 2026-12-14 (summary `dates_*`).
 
 ## What each source has, and what it means
 

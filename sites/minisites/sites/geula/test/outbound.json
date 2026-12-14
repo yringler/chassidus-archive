@@ -110,13 +110,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/8d8a603dc5/",
-   "from": [
-    "/geula/maamarim/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/92edb89a23/",
    "from": [
     "/geula/maamarim/"
@@ -207,13 +200,13 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 422,
+  "distinct": 411,
   "sample": [
-   "https://archive.shiurim.torahlearningtools.com/r/1002439",
-   "https://archive.shiurim.torahlearningtools.com/r/1002440",
-   "https://archive.shiurim.torahlearningtools.com/r/1002441",
-   "https://archive.shiurim.torahlearningtools.com/r/1002442",
-   "https://archive.shiurim.torahlearningtools.com/r/1002443"
+   "https://archive.shiurim.torahlearningtools.com/r/1002627",
+   "https://archive.shiurim.torahlearningtools.com/r/1002628",
+   "https://archive.shiurim.torahlearningtools.com/r/1002629",
+   "https://archive.shiurim.torahlearningtools.com/r/1002630",
+   "https://archive.shiurim.torahlearningtools.com/r/1002631"
   ]
  },
  "source_links": {

@@ -168,7 +168,9 @@ export const SubjectC = obj({
   slug: str, path: str, recordings: int, canonical: int, hours: num, speakers: int, total: totals,
   kind: lit('maamar', 'sicha', 'category', 'label'), cal_kind: lit('month', 'date', 'named_date', 'named'),
   short: obj({ he: nul(str), en: nul(str), method: lit('vocab', 'work_prefix', 'year_section', 'volume') }),
-}, ['total', 'kind', 'n', 'cal_kind', 'short']);
+  level: lit('volume', 'rebbe', 'year', 'book', 'parsha', 'hilchos', 'maamar', 'front_matter', 'named', 'chapter', 'os', 'siman', 'seif'),
+  ord_method: lit('front_matter', 'number', 'vocab', 'occasion', 'ext_ord', 'label'),
+}, ['total', 'kind', 'n', 'cal_kind', 'short', 'level', 'ord_method']);
 
 export const SeriesC = obj({
   id: str, kind: lit('series', 'teacher_folder'), src, speaker_id: nul(int), work: nul(str), section_scope: arr(str), label: str,

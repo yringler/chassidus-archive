@@ -2,7 +2,8 @@
  * section: one section of a work — its recordings grouped by speaker, then series, in part order.
  * route path has `:n`, the section key (numeric tail, ASCII tail, or subject slug).
  * params: { work: sid (the parent), group?: "speaker" | "series" | "piece" | "none", outline?: [levels] }
- *   "piece": one group per maamar or sicha (`piece_sid`, in order of first part), its series as
+ *   "piece": one group per maamar or sicha (`piece_sid`, in order of first part; those with one
+ *   recording together in a last group), its series as
  *   subheadings, so a volume taught in one series per maamar is not one tiny group per class.
  * If the visitor chose "my teacher" (course `my_teacher`), his group comes first, open.
  * Up to 400 rows: 200 a page at /page/2/ … (groups continue across pages). A section over 400
@@ -32,7 +33,7 @@ function sections(ctx: SiteCtx, work: string): Subject[] {
 
 /** A run of rows under one speaker (or none) and one series (or none). */
 /** `one`: the trailing group of teachers with one recording each (rows show the teacher). */
-interface Seg { sp: number | null | undefined; series: string | null | undefined; subheads: boolean; one?: boolean; few?: number; piece?: string | null }
+interface Seg { sp: number | null | undefined; series: string | null | undefined; subheads: boolean; one?: boolean; few?: number; piece?: string | null; /** the "one each" group of `group: "piece"` */ pieces?: boolean }
 interface SectionPage { sid: string; rows: RecordingDetail[]; chunks: Chunk<Seg>[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean; /** speaker (or "one") → page holding his group */ at?: [string, number][] }
 
 function segments(rows: RecordingDetail[], mode: string): { group: Seg; rows: RecordingDetail[] }[] {
@@ -46,11 +47,18 @@ function segments(rows: RecordingDetail[], mode: string): { group: Seg; rows: Re
     }
     // pieces in order of first recording, rows with no piece last
     const keys: (string | null)[] = [...by.keys()].filter((k) => k !== null);
-    if (by.has(null)) keys.push(null);
-    return keys.flatMap((piece) => {
+    // Maamarim with one recording share a trailing group, as teachers with one do below (d1-13:
+    // Melukat vol. 3 has 70 maamarim on two pages, 25 of them taught once).
+    const singles = keys.filter((k) => by.get(k)!.length === 1);
+    const fold = singles.length >= 2 && keys.length >= 3;
+    const kept = fold ? keys.filter((k) => by.get(k)!.length > 1) : keys;
+    if (by.has(null)) kept.push(null);
+    const out = kept.flatMap((piece) => {
       const ser = bySeries(by.get(piece)!);
       return ser.map(([id, xs]) => ({ group: { sp: undefined, series: id, subheads: ser.length > 1, piece } as Seg, rows: sortInClass(xs) }));
     });
+    if (fold) out.push({ group: { sp: null, series: undefined, subheads: false, one: true, few: 1, pieces: true }, rows: singles.flatMap((k) => by.get(k)!) });
+    return out;
   }
   const sps = bySpeaker(rows);
   // Teachers with one recording share a trailing group; with more than 12 teachers, those with up to
@@ -184,7 +192,7 @@ const section: ModuleDef = {
         continue;
       }
       if (c.group.one) {
-        body += group(ctx.t(c.group.few === 3 ? 'fewerEach' : c.group.few === 2 ? 'fewEach' : 'oneEach'), ctx.list(c.rows, { toolbar: false }), { count: c.rows.length, id: 't-one' });
+        body += group(ctx.t(c.group.pieces ? 'oneEachPiece' : c.group.few === 3 ? 'fewerEach' : c.group.few === 2 ? 'fewEach' : 'oneEach'), ctx.list(c.rows, { toolbar: false }), { count: c.rows.length, id: 't-one' });
         k++;
         continue;
       }

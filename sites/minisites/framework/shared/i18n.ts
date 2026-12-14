@@ -150,6 +150,7 @@ export const STRINGS = {
   inSeries: ['in', 'ב־'],
   seriesN: ['series', 'סדרות'],
   oneEach: ['One recording each', 'שיעור אחד לכל אחד'],
+  oneEachPiece: ['Maamarim taught once', 'מאמרים שנלמדו פעם אחת'],
   fewEach: ['One or two recordings each', 'שיעור או שניים לכל אחד'],
   fewerEach: ['Three recordings or fewer each', 'עד שלושה שיעורים לכל אחד'],
   allOwnPage: ['All on their own page', 'כולם בעמוד משלהם'],

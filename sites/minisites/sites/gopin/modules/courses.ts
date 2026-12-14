@@ -8,7 +8,7 @@
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { byClass, closedGroups, courseOrder, courseHref, courseName, courses, hoursOf, langChip, LANGS, params, SEP, spanHtml, type Course, type Lang } from './lib';
+import { byClass, closedGroups, courseOrder, courseHref, courseName, courses, groupHtml, hoursOf, langChip, LANGS, params, SEP, spanHtml, type Course, type Lang } from './lib';
 
 export function progressHtml(ctx: SiteCtx, key: string, ids: string[]): string {
   const url = ctx.shard(`ids-${key}`, ids);
@@ -26,8 +26,37 @@ export function courseCard(ctx: SiteCtx, c: Course): string {
   return `<li class="gp-course" data-l="${c.lang ?? ''}"><a href="${esc(courseHref(ctx, c))}"><span class="gp-big" aria-hidden="true">${num(Math.round(hoursOf(c.rows)))}<span class="gp-big-u">${bi('h', 'ש׳')}</span></span><span class="gp-course-t">${courseName(ctx, c)}${span ? ` <span class="gp-span">${span}</span>` : ''}</span><span class="gp-course-m">${langChip(ctx, c.lang)} ${meta}</span></a>${progressHtml(ctx, c.id, c.rows.map((r) => r.id))}</li>`;
 }
 
+/** A run of this many courses on one sefer, or more, is one closed group (its sefer named). */
+const FOLD_RUN = 3;
+
+/**
+ * The course cards in order. Consecutive courses on one sefer (`Course.work`, from the series),
+ * FOLD_RUN or more of them, fold into one closed group named after the sefer: the hm_class
+ * series of pipeline d1-12 made each maamar of Hemshech Samach Vov a course of its own (11 in
+ * Yiddish), and a card each ran the page to 2,900 px.
+ */
 export function courseBoard(ctx: SiteCtx, list: Course[]): string {
-  return `<ol class="gp-courses">${list.map((c) => courseCard(ctx, c)).join('')}</ol>`;
+  const runs: Course[][] = [];
+  for (const c of list) {
+    const last = runs[runs.length - 1];
+    if (last && c.work && last[0]!.work === c.work) last.push(c);
+    else runs.push([c]);
+  }
+  const ol = (cs: Course[]) => `<ol class="gp-courses">${cs.map((c) => courseCard(ctx, c)).join('')}</ol>`;
+  let flat: Course[] = [];
+  let out = '';
+  for (const run of runs) {
+    if (run.length < FOLD_RUN) {
+      flat.push(...run);
+      continue;
+    }
+    if (flat.length) out += ol(flat);
+    flat = [];
+    const rows = run.flatMap((c) => c.rows);
+    const title = `${ctx.subjectHtml(run[0]!.work as string)} <span class="ms-n">${num(run.length)} ${ctx.b({ en: 'courses', he: 'קורסים' })}</span>`;
+    out += groupHtml(title, ol(run), { id: `w-${run[0]!.lang ?? 'x'}-${run[0]!.id}`, count: rows.length, hours: hoursOf(rows), level: 3, open: false });
+  }
+  return out + (flat.length ? ol(flat) : '');
 }
 
 const TRACK: Record<Lang, Bilingual> = { yi: { en: 'In Yiddish', he: 'באידיש' }, he: { en: 'In Hebrew', he: 'בלשון הקודש' } };

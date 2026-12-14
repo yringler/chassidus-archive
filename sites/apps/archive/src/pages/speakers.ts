@@ -359,8 +359,11 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
         `יותר מדי הקלטות לרשימה אחת: בחרו ספר או נושא. כל מספר פותח רק את הקלטותיו בו.${rest.length ? ` נושאים עם פחות מ־${SLICE_MIN} מופיעים למטה.` : ''}`,
       )}</p>` + outline(ctx, model, sp, cat, null);
     let b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
-    // Under the outline the leftovers start closed at three groups and more than 8 rows (as subject pages; check:heights).
-    if (!b.closed && b.groups >= 3 && sorted.length > 8) b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false }, closed: true });
+    // Under the outline the leftovers start closed past 8 rows, in any number of groups (check:heights):
+    // the outline above is the page's way in. Since d1-13: Reb Fishel Oster's 17 leftovers in two
+    // open groups, and Reb Leibel Altein's 12 in one group under series subheadings, each put the
+    // page over two screens.
+    if (!b.closed && sorted.length > 8) b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false }, closed: true });
     list = sorted.length
       ? `<section><h2>${ctx.ui('Other recordings', 'הקלטות נוספות')} <span class="count">${ctx.count(sorted.length)}</span></h2>` + gridIndex(ctx, model, b) + b.html + `</section>`
       : '';

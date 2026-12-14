@@ -82,14 +82,22 @@ export interface URecording {
   /** unified `tanya_portion` (HM daily-Tanya rows, pipeline d1-10) and its method (`tanya_yomi_schedule`); absent on teacher rows built here. */
   tanya_portion?: TanyaPortion | null;
   tanya_portion_method?: 'tanya_yomi_schedule' | null;
-  /** unified class-date columns (gap 1, `scripts/dates.py`); absent on teacher rows built here and in older builds. */
-  taught_year?: number | null;
-  recorded_date?: string | null;
-  recorded_cal?: string | null;
-  date_precision?: 'day' | 'hebrew_year' | null;
-  date_method?: StatedDateMethod | null;
-  date_ceiling?: string | null;
-  date_ceiling_method?: ClassDate['ceiling_method'];
+}
+
+/**
+ * unified `recording_dates/` (gap 1, `scripts/dates.py`, `../unified/docs/class-dates.md`): when the class was
+ * given, one row per recording with a stated date or a ceiling. A side dataset of `recordings/` since pipeline
+ * d1-13 (the columns were on recordings in team 2's branch; `recordings/` is at its size limits).
+ */
+export interface URecordingDates {
+  rid: number;
+  taught_year: number | null;
+  recorded_date: string | null;
+  recorded_cal: string | null;
+  date_precision: 'day' | 'hebrew_year' | null;
+  date_method: StatedDateMethod | null;
+  date_ceiling: string | null;
+  date_ceiling_method: ClassDate['ceiling_method'];
 }
 
 export interface USpeaker {
@@ -626,6 +634,8 @@ export interface Inputs {
   tanyaYomi: Dataset<UTanyaYomi>;
   /** Data gaps (team 3): unified `recording_facts/`. */
   recordingFacts: Dataset<URecordingFacts>;
+  /** Gap 1 (team 2), split off in d1-13: unified `recording_dates/`. */
+  recordingDates: Dataset<URecordingDates>;
   gurariHemshech: TeacherHemshech;
   hemshechim: HemshechVocab;
   gurari: Teacher;
@@ -691,6 +701,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     pieces: ds('../unified/data/pieces'),
     tanyaYomi: ds('../unified/data/tanya_yomi'),
     recordingFacts: ds('../unified/data/recording_facts'),
+    recordingDates: ds('../unified/data/recording_dates'),
     gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),

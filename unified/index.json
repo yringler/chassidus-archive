@@ -17,7 +17,7 @@
    "X": 580,
    "none": 4417
   },
-  "class_matches_accepted": 403,
+  "class_matches_accepted": 356,
   "speakers": {
    "unified": 207,
    "exact": 28,
@@ -37,9 +37,9 @@
   "pieces_both_sites": 409,
   "recordings_with_piece": 9475,
   "subject_sources": 16018,
-  "review_open": 1093,
-  "flags": 104,
-  "transcript_priority_rows": 9231,
+  "review_open": 1095,
+  "flags": 97,
+  "transcript_priority_rows": 8879,
   "hm_longer_by_s": 3.0,
   "byte_identical_cross_site": 0,
   "yk_tanya_hm_series1_categories": [
@@ -62,14 +62,16 @@
    "title_agree": 148,
    "title_checked": 149
   },
-  "recordings_with_taught_year": 10947,
+  "recordings_with_taught_year": 11000,
   "recordings_with_recorded_day": 7775,
   "spoken_lang": {
    "otzer_lang": 8796,
    "hm_library_en": 6180,
    "otzer_match": 2067,
    "null": 18106
-  }
+  },
+  "courses": 3981,
+  "recordings_in_course": 27749
  },
  "files": [
   {
@@ -183,14 +185,14 @@
    "path": "data/speakers/",
    "about": "unified speakers: otzer terms and HM authors merged",
    "manifest": "data/speakers/manifest.json",
-   "rows": 208,
+   "rows": 207,
    "key": "speaker_id"
   },
   {
    "path": "data/subjects/",
    "about": "subject concepts",
    "manifest": "data/subjects/manifest.json",
-   "rows": 4091,
+   "rows": 4383,
    "key": "key"
   },
   {
@@ -211,28 +213,28 @@
    "path": "data/series/",
    "about": "series on either site, with each series' span in its work (start_section, end_section, sections_covered, span_method) and its rank series_ord (pipeline d1-9; rules scripts/series_order.py); series_method (how gathered, incl. hm_class, hm_shelf, otzer_subject) and series_pos_method (d1-12)",
    "manifest": "data/series/manifest.json",
-   "rows": 842,
+   "rows": 841,
    "key": "ser_id"
   },
   {
    "path": "data/series_links/",
    "about": "otzer series to HM series links",
    "manifest": "data/series_links/manifest.json",
-   "rows": 126,
+   "rows": 142,
    "key": "key"
   },
   {
    "path": "data/placements/",
    "about": "a recording's primary class and place in it, its place in its series, every series it belongs to (own or by cluster) and its course (pipeline d1-12)",
    "manifest": "data/placements/manifest.json",
-   "rows": 31711,
+   "rows": 31715,
    "key": "rid"
   },
   {
    "path": "data/courses/",
    "about": "courses: one speaker's recordings of one thing taught, across sites and languages, with course_method, missing_parts and course_ord (pipeline d1-12)",
    "manifest": "data/courses/manifest.json",
-   "rows": 3847,
+   "rows": 3981,
    "key": "key"
   },
   {
@@ -246,35 +248,35 @@
    "path": "data/class_matches/",
    "about": "otzer class to HM category alignments",
    "manifest": "data/class_matches/manifest.json",
-   "rows": 456,
+   "rows": 472,
    "key": "uid"
   },
   {
    "path": "data/clusters/",
    "about": "duplicate clusters within and across the sites",
    "manifest": "data/clusters/manifest.json",
-   "rows": 3248,
+   "rows": 3513,
    "key": "cluster_id"
   },
   {
    "path": "data/flags/",
    "about": "misattribution and consistency flags",
    "manifest": "data/flags/manifest.json",
-   "rows": 104,
+   "rows": 97,
    "key": "key"
   },
   {
    "path": "data/review/",
    "about": "the review queue",
    "manifest": "data/review/manifest.json",
-   "rows": 1094,
+   "rows": 1098,
    "key": "key"
   },
   {
    "path": "data/transcript_priority/",
    "about": "recordings ranked by how much a transcript would improve the taxonomy",
    "manifest": "data/transcript_priority/manifest.json",
-   "rows": 9231,
+   "rows": 8879,
    "key": "rid"
   },
   {
@@ -288,7 +290,7 @@
    "path": "data/pieces/",
    "about": "one row per maamar (piece) a recording carries, across both sites: canonical sid, alias sids with join methods, rebbe, work and year with methods, hemshech list entry, recordings per site (pipeline d1-6; rules scripts/pieces.py); d1-7: sid_method, work_list, volume, book order, external url and refs (scripts/ext_sources.py)",
    "manifest": "data/pieces/manifest.json",
-   "rows": 1071,
+   "rows": 1267,
    "key": "key"
   },
   {
@@ -309,7 +311,14 @@
    "path": "data/recording_facts/",
    "about": "per-recording facts with their methods (data gaps; scripts/rec_facts.py): part_no_method and class_ord, title_method, facet_fill_method, rebbe_method, class_kind, occasion, lesson (side a/b), audio_status",
    "manifest": "data/recording_facts/manifest.json",
-   "rows": 24085,
+   "rows": 24178,
+   "key": "rid"
+  },
+  {
+   "path": "data/recording_dates/",
+   "about": "the class date of a recording (gap 1; scripts/dates.py): taught_year, recorded_date, recorded_cal, date_precision, date_method, and the upper bound date_ceiling with its method; a dataset of its own since pipeline d1-13 (split off recordings/ to keep its shards under 256 KB)",
+   "manifest": "data/recording_dates/manifest.json",
+   "rows": 35126,
    "key": "rid"
   },
   {

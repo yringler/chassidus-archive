@@ -612,12 +612,13 @@ export function rowBytes(ctx: SiteCtx): (r: RecordingDetail) => number {
  * Split groups of rows into pages of at most `size` rows and PAGE_BYTES of row HTML, in as few
  * pages as a greedy fill needs (so a list of at most 2 × size rows of ordinary size gets at most
  * two pages). A group longer than the room left is split (`cont`). A group that would start in
- * the last quarter of a page moves to the next page, but only when that costs no extra page.
- * `w` overrides the byte measure (tests).
+ * the last quarter of a page moves to the next page, but only when that costs no extra page. A paged list
+ * with more than `PAGE_GROUPS` groups on a page spreads them evenly over its pages when that costs no extra
+ * page (d1-13). `w` overrides the byte measure (tests).
  */
 export function chunkGroups<G>(ctx: SiteCtx | null, groups: { group: G; rows: RecordingDetail[] }[], size: number, w: (r: RecordingDetail) => number = ctx ? rowBytes(ctx) : () => 0): Chunk<G>[][] {
   const gs = groups.filter((g) => g.rows.length);
-  const fill = (budget: number | null): Chunk<G>[][] => {
+  const fill = (budget: number | null, gcap: number | null = null): Chunk<G>[][] => {
     const pages: Chunk<G>[][] = [];
     let cur: Chunk<G>[] = [];
     let n = 0;
@@ -633,6 +634,8 @@ export function chunkGroups<G>(ctx: SiteCtx | null, groups: { group: G; rows: Re
       // Move the group to a fresh page when it would start in the page's last quarter and the
       // rest still fits in the pages the budget allows.
       if (budget !== null && n > 0 && n + g.rows.length > size && size - n < size / 4 && leftRows <= (budget - pages.length - 1) * size) flush();
+      // At most `gcap` groups on a page (when asked): many small groups are a page of summaries.
+      if (gcap !== null && cur.length >= gcap) flush();
       let i = 0;
       while (i < g.rows.length) {
         const start = i;
@@ -653,8 +656,22 @@ export function chunkGroups<G>(ctx: SiteCtx | null, groups: { group: G; rows: Re
   const tight = fill(null);
   if (!tight.length) return [[]];
   const moved = fill(tight.length);
-  return moved.length <= tight.length ? moved : tight;
+  const best = moved.length <= tight.length ? moved : tight;
+  // d1-13: a page with more than PAGE_GROUPS groups shares them with the other pages the list needs anyway,
+  // as evenly as costs no extra page (Reb Yoel's Melukat volumes once their maamarim had pieces: 30 groups
+  // and 197 rows on page 1, 5 groups and 19 rows on page 2).
+  const most = Math.max(...best.map((pg) => pg.length));
+  if (best.length > 1 && most > PAGE_GROUPS) {
+    for (let cap = Math.ceil(gs.length / best.length); cap < most; cap++) {
+      const capped = fill(best.length, cap);
+      if (capped.length <= best.length) return capped;
+    }
+  }
+  return best;
 }
+
+/** More groups than this on one page of a paged list and chunkGroups spreads them over its pages. */
+export const PAGE_GROUPS = 24;
 
 /** Prev / next and a jump list; '' for a single page. */
 export function pagerHtml(ctx: SiteCtx, pg: Paging): string {
@@ -700,4 +717,15 @@ export function todayBoxHtml(ctx: SiteCtx, o: { cards?: string[]; title?: string
   const color = o.color && /^#[0-9a-f]{6}$/i.test(o.color) ? ` style="--cycle-color:${o.color}"` : '';
   const id = `today-h${cards.length ? `-${cards[0]}` : ''}`;
   return `<section class="ms-today-hero" aria-labelledby="${esc(id)}"${color}><h2 id="${esc(id)}">${o.title}</h2>${box}</section>`;
+}
+
+/**
+ * Whether the `maamarim` site has a page (`/maamarim/m/<key>/`) for this piece: its pieces.json `kind` is
+ * `maamar` (or not given) and it is not a `piece:none:` folder name. The maamarim site's own rule
+ * (`sites/maamarim/modules/lib.ts` `pieces`); a Likkutei Sichos sicha (`kind` `sicha`, d1-13) has none.
+ */
+export function onMaamarimSite(ctx: SiteCtx, sid: string | null | undefined): boolean {
+  if (!sid || sid.startsWith('piece:none:')) return false;
+  const k = ctx.model.pieces.get(sid)?.kind;
+  return !k || k === 'maamar';
 }

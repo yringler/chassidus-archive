@@ -562,13 +562,13 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 825,
+  "distinct": 764,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/100",
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1001",
    "https://archive.shiurim.torahlearningtools.com/r/1001643",
-   "https://archive.shiurim.torahlearningtools.com/r/1001644"
+   "https://archive.shiurim.torahlearningtools.com/r/1001649"
   ]
  },
  "source_links": {

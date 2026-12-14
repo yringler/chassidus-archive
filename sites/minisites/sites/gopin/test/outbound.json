@@ -9,7 +9,7 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 129
+   "pages": 147
   },
   {
    "href": "/hemshechim/samach-vav/",
@@ -482,12 +482,12 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 129
+   "pages": 147
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 927,
+  "distinct": 924,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1001791",
    "https://archive.shiurim.torahlearningtools.com/r/1001792",

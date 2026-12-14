@@ -52,14 +52,14 @@ Columns:
                       the Tanya chapters the day's portion covers, from the Tanya Yomi schedule keyed by
                       (tanya_cycle.cycle, the row's cal day sids) (tanya_yomi.py; tyid is its tanya_yomi/ row);
                       method `tanya_yomi_schedule`; null otherwise and when the key is not in the schedule
-  taught_year, recorded_date, recorded_cal, date_precision, date_method, date_ceiling, date_ceiling_method
-                      (gap 1, team 2) when the class was given, from dates.py: the Hebrew year / ISO day a
-                      source states, how it was read, and an upper bound (upload or file time) kept apart
 
 Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in the series), decision a
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
 
-Emits: recordings (key rid); recording_facts (key rid, data gaps 3/9/13/15/16/17, team 3): the methods of the
+Emits: recordings (key rid); recording_dates (key rid, gap 1, team 2; d1-13): taught_year, recorded_date,
+recorded_cal, date_precision, date_method, date_ceiling, date_ceiling_method from dates.py, when the class was
+given (the Hebrew year / ISO day a source states, how it was read, and an upper bound kept apart), one row per
+recording with a date or a ceiling; recording_facts (key rid, data gaps 3/9/13/15/16/17, team 3): the methods of the
 corrections rec_facts.py makes to part_no, title, rebbe and the facets, and the new per-recording facts; hemshech_maamarim (key rid), from hemshech.py (pipeline d1-6): which maamar of
 a hemshech each recording of one studies, with the method; tanya_yomi (key tyid, d1-10): one row per Tanya
 Yomi portion with the chapters it covers and the daily-Tanya recordings of it (tanya_yomi.py). Re-emits series (key ser_id), from
@@ -287,6 +287,8 @@ def run(ctx):
     # >>> gap 1 (class dates, team 2): taught_year, recorded_date, recorded_cal, date_precision, date_method,
     # date_ceiling, date_ceiling_method (rules and doc in dates.py, ../docs/class-dates.md)
     dates.apply(ctx, rows)
+    # d1-13 (merge): the date columns go to their own dataset, recording_dates/ (recordings/ is at its size limits)
+    date_rows = dates.split(rows)
     # <<< gap 1
     # ---- team 5 (sections.py): sections from the piece (hemshech maamar, Kuntres Acharon siman, piece peers) and
     # the methods of the sections the row rules gave or narrowed (title_narrow, title, ls_sicha), in section_method
@@ -368,7 +370,8 @@ def run(ctx):
             r['spoken_lang_method'] = 'override'      # data-gaps team 1 (gap 14)
         ov.applied('language', d['key'], changed=changed)
 
-    ctx.emit('recordings', rows, 'rid', shard_rows=170)  # see SHARD note below
+    ctx.emit('recordings', rows, 'rid')
+    ctx.emit('recording_dates', date_rows, 'rid')   # gap 1 (team 2), split off in d1-13
     ctx.emit('classes', class_rows, 'uid')      # team 4 (d1-12): built by units.py (was classes() above)
     ctx.emit('tanya_yomi', ty_rows, 'tyid')
     hemshech.emit(ctx, rows, ctx.state['pieces.hemshech'])

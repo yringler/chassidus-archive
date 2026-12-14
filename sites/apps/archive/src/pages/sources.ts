@@ -59,7 +59,7 @@ function maps(model: Model): Maps {
  * line linking to `/c/<uid>` with its parts (the count of that page), single recordings are listed
  * as rows. A contents line of the speakers above.
  */
-function classOutline(ctx: Ctx, model: Model, list: readonly Ordinal[]): string {
+function classOutline(ctx: Ctx, model: Model, list: readonly Ordinal[], why: 'rows' | 'classes' = 'rows'): string {
   const g: Grouping = {
     key: (o) => String(model.index.sp[o] ?? ''),
     head: (k) => {
@@ -93,19 +93,34 @@ function classOutline(ctx: Ctx, model: Model, list: readonly Ordinal[]): string 
     return (classes.length ? `<ul class="classes">${classes.join('')}</ul>` : '') + (singles.length ? `<ol class="recs">${singles.map((o) => ctx.recordingRow(o, { speaker: false })).join('')}</ol>` : '');
   };
   const sub = g.sub!;
+  // A class is listed once, under the series of its first row (a chelek_run class can join parts filed in two series).
+  const classSub = new Map<number, string>();
+  for (const o of sorted) {
+    const u = model.rows[o]!.units[0]?.uid;
+    if (u !== undefined && !classSub.has(u)) classSub.set(u, sub.key(o));
+  }
+  const subOf = (o: Ordinal): string => {
+    const u = model.rows[o]!.units[0]?.uid;
+    return u !== undefined ? (classSub.get(u) as string) : sub.key(o);
+  };
   const groups: Sec[] = [...sp].map(([k, rows]) => {
-    const series = [...new Set(rows.map((o) => sub.key(o)))];
+    const series = [...new Set(rows.map(subOf))];
     const inner =
       series.length > 1
-        ? series.map((se) => `<div class="sub"><h4 class="sub-h">${sub.head(se)}</h4>${bucket(rows.filter((o) => sub.key(o) === se))}</div>`).join('')
+        ? series.map((se) => `<div class="sub"><h4 class="sub-h">${sub.head(se)}</h4>${bucket(rows.filter((o) => subOf(o) === se))}</div>`).join('')
         : bucket(rows);
     return { id: groupId(k), label: g.head(k), n: rows.length, links: linksOf(g.head(k)), body: inner };
   });
   return (
-    `<p class="note">${ctx.ui(
-      `Too many recordings for one list: each class is one line, opening its parts; single recordings are listed.`,
-      `יותר מדי הקלטות לרשימה אחת: כל שיעור בשורה אחת, הפותחת את חלקיו; הקלטות בודדות מופיעות ברשימה.`,
-    )}</p>` +
+    `<p class="note">${why === 'rows'
+      ? ctx.ui(
+        `Too many recordings for one list: each class is one line, opening its parts; single recordings are listed.`,
+        `יותר מדי הקלטות לרשימה אחת: כל שיעור בשורה אחת, הפותחת את חלקיו; הקלטות בודדות מופיעות ברשימה.`,
+      )
+      : ctx.ui(
+        `Too many classes to show each one's parts here: each class is one line, opening its parts; single recordings are listed.`,
+        `יותר מדי שיעורים להצגת חלקיהם כאן: כל שיעור בשורה אחת, הפותחת את חלקיו; הקלטות בודדות מופיעות ברשימה.`,
+      )}</p>` +
     (groups.length > 1 ? sectionIndex(ctx, groups.map((x) => ({ href: `#${x.id}`, label: x.label, n: x.n })), { all: true }) : '') +
     `<div class="groups">${secs(ctx, groups, { closed: groups.length > 1 })}</div>`
   );
@@ -242,7 +257,8 @@ function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string 
       },
       id: (k) => `t-${k || 'none'}`,
     };
-  const long = all.length > LIST_MAX;
+  const outline = otzerOutline(model, all);
+  const long = outline !== false;
   const list = long ? all : sortGrouped(model, all, g);
   const rows = long ? [] : slicePage(list, page);
   const ob = groupedBlock(ctx, model, long ? [] : list, g, { base: `/sources/otzer/${id}`, page });
@@ -255,7 +271,7 @@ function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string 
           kids.length ? `<ul class="chips">${kids.map((k) => `<li>${ctx.link(k)} <span class="count">${ctx.count(otzer.get(k.id)?.length ?? 0)}</span></li>`).join('')}</ul>` : '',
         )
       : '') +
-    (long ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${classOutline(ctx, model, all)}</section>` : '') +
+    (outline ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${classOutline(ctx, model, all, outline)}</section>` : '') +
     (rows.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}${pageNote(ctx, page, pages)}</h2>${pages > 1 ? pagedWhy(ctx) : ''}${blockIndex(ctx, ob)}${ob.html}${pager(ctx, `/sources/otzer/${id}`, page, pages)}</section>` : '');
   return ctx.layout({
     title: pageTitle(t.title || `#${t.id}`, page),
@@ -268,15 +284,44 @@ function otzerPage(model: Model, ctx: Ctx, route: Route<Paged<number>>): string 
   });
 }
 
-/** Rows an otzer term's routes are paged on: one page over `LIST_MAX` (`classOutline`). */
-const otzerPaged = (n: number): number => (n > LIST_MAX ? 1 : n);
+/**
+ * More classes than this on one source page and the page is an outline of them (`classOutline`, one line a
+ * class) instead of each class's parts under its own heading: 33 headings plus their index made the Likkutei
+ * Sichos term (otzer 621) over two screens once unified joined its single-part shiurim into `chelek_run`
+ * classes (d1-12). Twice the 12 at which the classes are grouped by speaker.
+ */
+const OUTLINE_CLASSES = 24;
+
+/**
+ * The number of classes (`units[0]`) of a list of rows when every one of them is whole in it (each class's
+ * parts all in the list, so a class line's "N parts" is also what the list holds of it), else null.
+ */
+const wholeClasses = (model: Model, list: readonly Ordinal[]): number | null => {
+  const n = new Map<number, number>();
+  for (const o of list) {
+    const u = model.rows[o]!.units[0]?.uid;
+    if (u !== undefined) n.set(u, (n.get(u) ?? 0) + 1);
+  }
+  for (const [u, k] of n) if (model.unit(u)?.r.length !== k) return null;
+  return n.size;
+};
+
+/**
+ * Whether an otzer term's page is the class outline: over `LIST_MAX` rows, or over `OUTLINE_CLASSES` classes
+ * that are all whole on it (a class only partly under the term stays a group of its rows here).
+ */
+const otzerOutline = (model: Model, list: readonly Ordinal[]): false | 'rows' | 'classes' =>
+  list.length > LIST_MAX ? 'rows' : (wholeClasses(model, list) ?? 0) > OUTLINE_CLASSES ? 'classes' : false;
+
+/** Rows an otzer term's routes are paged on: one page when it is the class outline (`classOutline`). */
+const otzerPaged = (model: Model, list: readonly Ordinal[]): number => (otzerOutline(model, list) ? 1 : list.length);
 
 export default definePage<Data>({
   routes: (model) => [
     { path: '/sources', data: { k: 'index' } as Data },
     ...model.hmCategories.filter((c) => model.hmChildren(c.id).length).map((c) => ({ path: `/sources/hm/${c.id}`, data: { k: 'hm', id: c.id } as Data })),
     ...model.otzerTerms.filter(otzerTermHasPage).flatMap((t) =>
-      pagedRoutes(`/sources/otzer/${t.id}`, t.id, otzerPaged(maps(model).otzer.get(t.id)?.length ?? 0)).map((r) => ({ path: r.path, data: { k: 'otzer', ...r.data } as Data })),
+      pagedRoutes(`/sources/otzer/${t.id}`, t.id, otzerPaged(model, maps(model).otzer.get(t.id) ?? [])).map((r) => ({ path: r.path, data: { k: 'otzer', ...r.data } as Data })),
     ),
   ],
   render: (route, model, ctx) => {

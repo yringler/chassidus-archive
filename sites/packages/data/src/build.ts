@@ -17,6 +17,7 @@ import {
   DETAIL_CHUNK_SIZE,
   FACETS,
   SCHEMA_VERSION,
+  SLICE_PART_BYTES,
   SLICE_PART_ROWS,
   speakerSlicePath,
   workSlicePath,
@@ -57,6 +58,7 @@ import {
   type Speaker,
   type SpeakerSlice,
   type Src,
+  type SectionLevel,
   type Subject,
   type ClassDateMethod,
   type TeacherFields,
@@ -89,7 +91,7 @@ export interface BuildResult {
 
 const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-11';
+const PIPELINE_VERSION = 'd1-13';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -217,6 +219,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const R = new Map(inp.recordings.rows.map((r) => [r.rid, r]));
   /** Data gaps (team 3): unified `recording_facts/` by rid. */
   const RF = new Map(inp.recordingFacts.rows.map((f) => [f.rid, f]));
+  /** Gap 1 (team 2): unified `recording_dates/` by rid (a side dataset of recordings since d1-13). */
+  const RD = new Map(inp.recordingDates.rows.map((f) => [f.rid, f]));
   const SUB = new Map(inp.subjects.rows.map((s) => [s.sid, s]));
   const PIECE_ALIAS = new Map(inp.pieces.rows.flatMap((p) => p.alias_sids.map((a): [string, string] => [a, p.sid])));
   const HI = new Map(inp.hmItems.rows.map((i) => [i.id, i]));
@@ -702,14 +706,14 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(r.mitzvos && r.mitzvos_method ? { mitzvos: { p: r.mitzvos.p, n: r.mitzvos.n, method: r.mitzvos_method } } : {}),
       ...(r.audio_kind && r.audio_kind_method ? { audio_kind: { kind: r.audio_kind, method: r.audio_kind_method } } : {}),
       ...factFields(x.teacher || x.z ? undefined : RF.get(r.rid as number)),
-      // gap 1 (team 2): when the class was given, unified recordings' date columns as they are (no parsing here).
-      ...(r.date_method || r.date_ceiling ? {
+      // gap 1 (team 2): when the class was given, unified `recording_dates/` as it is (no parsing here).
+      ...((dt) => dt && (dt.date_method || dt.date_ceiling) ? {
         class_date: {
-          taught_year: r.taught_year ?? null, recorded_date: r.recorded_date ?? null, recorded_cal: r.recorded_cal ?? null,
-          precision: r.date_precision ?? null, method: r.date_method ?? null,
-          ceiling: r.date_ceiling ?? null, ceiling_method: r.date_ceiling_method ?? null,
+          taught_year: dt.taught_year, recorded_date: dt.recorded_date, recorded_cal: dt.recorded_cal,
+          precision: dt.date_precision, method: dt.date_method,
+          ceiling: dt.date_ceiling, ceiling_method: dt.date_ceiling_method,
         },
-      } : {}),
+      } : {})(x.teacher || x.z ? undefined : RD.get(r.rid as number)),
     };
   });
   const canon = details.filter((d) => d.canonical);
@@ -820,6 +824,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(row.facet === 'piece' ? { kind: pieceKind(s, row.label_he, ownerOf(s)) } : {}),
       ...(row.short_method ? { short: { he: row.short_he ?? null, en: row.short_en ?? null, method: row.short_method } } : {}),
       ...(row.cal_kind ? { cal_kind: row.cal_kind } : {}),
+      // d1-13: team 5's level and ord method, carried as they are
+      ...(row.level ? { level: row.level as SectionLevel } : {}),
+      ...(row.ord_method && row.ord != null ? { ord_method: row.ord_method as NonNullable<Subject['ord_method']> } : {}),
     };
   });
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -1078,10 +1085,25 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   };
 }
 
-/** Split slice rows into parts of at most `SLICE_PART_ROWS` (types.ts). */
+/**
+ * Split slice rows into parts of at most `SLICE_PART_ROWS` rows, closing a part early before the row that
+ * would take its rows past `SLICE_PART_BYTES` (types.ts; d1-13, so no part passes the 5 MiB budget).
+ */
 function paginate<T>(rows: T[]): T[][] {
   const out: T[][] = [];
-  for (let i = 0; i < rows.length; i += SLICE_PART_ROWS) out.push(rows.slice(i, i + SLICE_PART_ROWS));
+  let cur: T[] = [];
+  let bytes = 0;
+  for (const r of rows) {
+    const n = Buffer.byteLength(JSON.stringify(r)) + 2;
+    if (cur.length && (cur.length === SLICE_PART_ROWS || bytes + n > SLICE_PART_BYTES)) {
+      out.push(cur);
+      cur = [];
+      bytes = 0;
+    }
+    cur.push(r);
+    bytes += n;
+  }
+  if (cur.length) out.push(cur);
   return out.length ? out : [[]];
 }
 
@@ -1273,6 +1295,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     inp.gurari.files, inp.gurari.folders, inp.gurari.audio, inp.baras.files, inp.baras.folders, inp.baras.audio, inp.tanyaYomi,
     inp.zichronos.recordings, inp.zichronos.installments, inp.zichronos.subjects, inp.zichronos.subjectRefs, inp.zichronos.archiveIds,
     ...(inp.placements.rows.length ? [inp.classes, inp.placements, inp.courses] : []),
+    inp.recordingFacts, inp.recordingDates,
   ];
   const inputs: ManifestInput[] = datasets.map((d) => ({ path: d.path, rows: d.rows.length, sha256: d.sha256 }));
   const audioModes = modes(policy);

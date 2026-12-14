@@ -1,8 +1,8 @@
 {
  "R1": {
   "archive": {
-   "page-slice": 4,
-   "page-speaker": 5
+   "page-slice": 3,
+   "page-speaker": 4
   },
   "mini/farbrengen": {
    "site:day": 1
@@ -15,7 +15,6 @@
    "site:home": 1
   },
   "mini/maamarim": {
-   "site:alefbeis": 1,
    "site:rebbe": 1,
    "site:sefer": 1
   },
@@ -30,7 +29,6 @@
    "site:teacher": 2
   },
   "mini/reb-yoel": {
-   "site:section": 1,
    "site:toc": 1
   },
   "mini/sippurim": {

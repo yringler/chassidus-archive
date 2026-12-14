@@ -9,7 +9,7 @@
     "/series/404.html",
     "/series/c/"
    ],
-   "pages": 203
+   "pages": 246
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -18,12 +18,12 @@
     "/series/404.html",
     "/series/c/"
    ],
-   "pages": 203
+   "pages": 246
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8569,
+  "distinct": 9982,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1000266",
@@ -33,7 +33,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 2418,
+  "chassidus-content.com": 3554,
   "chassidus.torahlearningtools.com": 96,
   "otzerhachassidus.com": 1
  }
