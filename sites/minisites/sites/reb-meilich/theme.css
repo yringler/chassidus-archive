@@ -1,0 +1,131 @@
+/* reb-meilich: a sefer open on a shtender (docs/minisites/reb-meilich.md "Theme"). A parchment page,
+   one dark olive (the brand key, #55602a), a narrow single column; shiurim set like a margin gloss,
+   the shiur's place in its course in Hebrew letters in the margin, a thin rule between them.
+   David Libre for headings, Heebo for the body. No pictures: the home page is typographic. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "David Libre", "Frank Ruhl Libre", serif;
+  --wa-font-family-longform: "David Libre", serif;
+  --wa-font-family-body: "Heebo", system-ui, sans-serif;
+  --wa-font-size-scale: 1.03;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.25;
+  --wa-space-scale: 1;
+  --ms-column: 48rem;
+  --ms-olive: #55602a;
+  --ms-rule: 1px solid var(--wa-color-surface-border);
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f5efe0;
+  --wa-color-surface-raised: #fbf7ec;
+  --wa-color-surface-lowered: #ece4d0;
+  --wa-color-surface-border: #d6caad;
+  --wa-color-text-normal: #2a2618;
+  --wa-color-text-quiet: #5b543f;
+  --wa-color-text-link: #4a5424;
+  --wa-shadow-s: none;
+  --wa-shadow-m: 0 1px 0 #d6caad;
+  --ms-gloss: #55602a;
+  --ms-play-bg: #55602a;
+  --ms-play-fg: #fbf7ec;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #1b1a14;
+  --wa-color-surface-raised: #23221a;
+  --wa-color-surface-lowered: #141310;
+  --wa-color-surface-border: #3d3a2c;
+  --wa-color-text-normal: #ece4cf;
+  --wa-color-text-quiet: #b3aa92;
+  --wa-color-text-link: #c3cd93;
+  --wa-shadow-s: none;
+  --wa-shadow-m: none;
+  --ms-gloss: #b9c48a;
+  --ms-play-bg: #b9c48a;
+  --ms-play-fg: #1b1a14;
+}
+
+body { background: var(--wa-color-surface-default); }
+a { color: var(--wa-color-text-link); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, h3 { font-family: var(--wa-font-family-heading); font-weight: 700; letter-spacing: 0; }
+
+/* Header: a quiet running head over the page, with a rule like a book's. */
+.ms-header { background: transparent; border-block-end: 1px solid var(--wa-color-surface-border); }
+
+/* Title page */
+.rm-hero { text-align: center; padding-block: var(--wa-space-2xl) var(--wa-space-l); border-block-end: 3px double var(--wa-color-surface-border); margin-block-end: var(--wa-space-l); }
+.rm-hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; margin-block: var(--wa-space-2xs) var(--wa-space-s); }
+.rm-hero .ms-tagline { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); color: var(--wa-color-text-quiet); max-inline-size: 36rem; margin-inline: auto; }
+.rm-kicker { text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--wa-font-size-xs); color: var(--ms-gloss); margin: 0; }
+.rm-hero .ms-headline, .rm-dup { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); margin-block: var(--wa-space-2xs); }
+
+.rm-start { margin-block: var(--wa-space-l); }
+.rm-start h2, .rm-tanya h2 { font-size: var(--wa-font-size-l); border-block-end: var(--ms-rule); padding-block-end: var(--wa-space-2xs); }
+.rm-start ol { margin: 0; padding-inline-start: 1.6em; }
+.rm-start li { margin-block: var(--wa-space-s); }
+.rm-start li::marker { font-family: var(--wa-font-family-heading); color: var(--ms-gloss); font-weight: 700; }
+.rm-start-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; }
+.rm-why { display: block; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+
+.rm-doors ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--wa-space-s); list-style: none; padding: 0; }
+.rm-door { display: flex; flex-direction: column; gap: var(--wa-space-2xs); padding: var(--wa-space-m); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-block-start: 3px solid var(--ms-gloss); text-decoration: none; color: inherit; block-size: 100%; }
+.rm-door:hover { background: var(--wa-color-surface-lowered); }
+.rm-door .ms-door-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; color: var(--wa-color-text-link); }
+.rm-door .ms-door-sub, .rm-door .ms-door-n { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.rm-deep, .rm-more { margin-block: var(--wa-space-m); }
+.rm-more { text-align: center; font-size: var(--wa-font-size-s); }
+.rm-or { color: var(--wa-color-text-quiet); }
+
+/* Catalogue lists */
+.rm-intro { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-m); }
+.rm-note, .rm-gaps { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); border-inline-start: 3px solid var(--wa-color-surface-border); padding-inline-start: var(--wa-space-s); }
+.rm-cat { list-style: none; margin: 0; padding: 0; }
+.rm-cat > li { padding-block: var(--wa-space-xs); border-block-end: var(--ms-rule); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--wa-space-s); }
+.rm-cat a, .rm-cat .rm-m-t, .rm-deep .rm-m-t { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-m); }
+.rm-year { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); font-weight: 400; }
+.rm-cat-n, .rm-runs, .rm-when, .rm-alt { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.rm-runs, .rm-when, .rm-tags { inline-size: 100%; }
+.rm-tags { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs); }
+.rm-tag { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); padding-inline: 0.4em; }
+.rm-hem > li { display: grid; grid-template-columns: 2.4em 1fr; }
+.rm-pos { font-family: var(--wa-font-family-heading); font-weight: 700; color: var(--ms-gloss); font-size: var(--wa-font-size-l); }
+.rm-cat-main { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--wa-space-s); }
+.rm-loose { margin-block: var(--wa-space-m); }
+.rm-loose-h { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); margin-block-end: 0; }
+.rm-links { display: flex; flex-wrap: wrap; gap: var(--wa-space-s) var(--wa-space-l); font-size: var(--wa-font-size-s); }
+
+/* A run: heading, the hours bar, the gloss */
+.rm-run { margin-block: var(--wa-space-m); }
+.rm-run-h, .rm-ch-h { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-s) var(--wa-space-2xs); }
+.rm-run-st { font-family: var(--wa-font-family-body); font-weight: 400; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.rm-src { color: var(--ms-gloss); }
+.rm-bar progress { accent-color: var(--ms-gloss); }
+
+/* The gloss: the shiur's place in Hebrew letters in the margin (CSS counter, `hebrew` style). */
+.rm-gloss { counter-reset: gloss; }
+.rm-gloss > .ms-row { counter-increment: gloss; grid-template-columns: 2em auto 1fr auto; border-block-end: var(--ms-rule); }
+.rm-gloss > .ms-row::before { content: counter(gloss, hebrew); font-family: var(--wa-font-family-heading); font-weight: 700; color: var(--ms-gloss); text-align: center; font-size: var(--wa-font-size-m); }
+@media (max-width: 40rem) {
+  .rm-gloss > .ms-row { grid-template-columns: 1.6em auto minmax(0, 1fr); }
+  .rm-gloss > .ms-row > .ms-row-links { grid-column: 3; }
+}
+.ms-row.is-current { background: color-mix(in srgb, var(--ms-gloss) 14%, transparent); }
+
+/* Tanya: chapters × courses */
+.rm-table-w { overflow-x: auto; }
+.rm-table { border-collapse: collapse; inline-size: 100%; font-size: var(--wa-font-size-s); }
+.rm-table th, .rm-table td { border-block-end: var(--ms-rule); padding: var(--wa-space-2xs) var(--wa-space-xs); text-align: start; vertical-align: baseline; }
+.rm-table thead th { font-weight: 700; vertical-align: bottom; }
+.rm-tcol-n, .rm-cell-h { display: block; font-weight: 400; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-xs); }
+.rm-table td a { font-weight: 700; }
+.rm-empty { color: var(--wa-color-text-quiet); }
+.rm-table tbody th { white-space: nowrap; }
+
+.ms-group { background: var(--wa-color-surface-raised); border-radius: var(--wa-border-radius-s); }
+
+/* Runs of a maamar and chapters of a course read down the page, one under the other. */
+.ms-secs-grid { display: block; }
+.ms-pagehead h1 .rm-m-t { font: inherit; }
+.rm-bar progress { appearance: none; -webkit-appearance: none; block-size: 0.4rem; border: 1px solid var(--wa-color-surface-border); border-radius: 0.2rem; background: var(--wa-color-surface-lowered); }
+.rm-bar progress::-webkit-progress-bar { background: var(--wa-color-surface-lowered); }
+.rm-bar progress::-webkit-progress-value { background: var(--ms-gloss); }
+.rm-bar progress::-moz-progress-bar { background: var(--ms-gloss); }
