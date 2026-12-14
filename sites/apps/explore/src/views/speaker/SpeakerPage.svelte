@@ -22,7 +22,7 @@
   import { place } from '../../lib/place.svelte';
   import T from '../../lib/T.svelte';
   import RecordingRow from '../../lib/components/RecordingRow.svelte';
-  import { bySeries, getFacts, getLook, groupBy, h1, NONE, pass, planList, readRange, yearLabel, yearStacks, type Bar, type Dim, type Fact, type OutlineSection, type Sel } from './model';
+  import { bySeries, getFacts, getFolded, getLook, groupBy, h1, NONE, pass, planList, readRange, yearLabel, yearStacks, type Bar, type Dim, type Fact, type OutlineSection, type Sel } from './model';
   import Bars from './Bars.svelte';
   import Treemap from './Treemap.svelte';
   import YearChart from './YearChart.svelte';
@@ -74,7 +74,10 @@
   const listedHours = $derived(listed.reduce((s, f) => s + f.h, 0));
 
   // At most FULL rows in full; above that, outlines into Browse (model.ts `planList`).
-  const plan = $derived(data.index && look ? planList(data.index, look, listed, sel) : { sections: [], rest: listed });
+  // Beyond the counted recordings: zichronos pieces inside his own longer recordings (index `pc`), then copies.
+  const pieces = $derived(sp && data.index && look ? getFolded(data.index, look, sp.id).length : 0);
+  const copies = $derived(sp ? Math.max(0, sp.recordings - (sp.total?.recordings ?? sp.canonical) - pieces) : 0);
+  const plan = $derived(data.index && look ? planList(data.index, look, listed, sel, undefined, getFolded(data.index, look, id)) : { sections: [], rest: listed });
   // A remainder no tag can split stays paged, 200 a page, until the data improves (AGENTS.md exception).
   let restPage = $state(1);
   const restPages = $derived(plan.rest.length > 400 ? Math.ceil(plan.rest.length / 200) : 1);
@@ -238,7 +241,8 @@
     <h1><a href={archiveUrl(sp.path)} title={tr('Speaker page on the archive', 'דף מגיד השיעור בארכיון')}><bdi dir="auto">{nameOf(sp)}</bdi></a></h1>
     <p class="quiet">
       {formatCount(sp.total?.recordings ?? sp.canonical, ui.lang)} <T en="recordings" he="הקלטות" /> · {formatHours(sp.total?.hours ?? sp.hours, ui.lang)} <T en="hours" he="שעות" />
-      {#if sp.recordings > (sp.total?.recordings ?? sp.canonical)}· {formatCount(sp.recordings - (sp.total?.recordings ?? sp.canonical), ui.lang)} <T en="more are copies, counted once" he="נוספות הן עותקים, נספרות פעם אחת" />{/if}
+      {#if copies > 0}· {formatCount(copies, ui.lang)} <T en="more are copies, counted once" he="נוספות הן עותקים, נספרות פעם אחת" />{/if}
+      {#if pieces > 0}· {formatCount(pieces, ui.lang)} <T en="more are parts of his longer recordings, listed with them" he="נוספות הן חלקים מהקלטות ארוכות שלו, ומופיעות איתן" />{/if}
     </p>
   </header>
 

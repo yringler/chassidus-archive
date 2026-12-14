@@ -4,7 +4,7 @@
  * 1. Vite + Svelte build of the app (index.html, hashed chunks, the worker, the @tlt/ui assets).
  * 2. The service worker `/sw.js`, with the shell's file list and its hash filled in.
  * 3. A copy of `dist/data/v1/` without `slices/` and `sources/` (data-layer.md: each Worker
- *    serves its own copy) under `/data/v1/`.
+ *    serves its own copy) under `/data/v1/`, but with `sources/zichronos-subjects.json` (the Stories view).
  * 4. `_headers` (cache rules and the CSP, whose media hosts come from the data's play URLs)
  *    and `robots.txt` (only `/` is crawlable; the archive is the indexed copy).
  * 5. `apps/explore/wrangler.jsonc`, generated from config/site.json (gitignored).
@@ -73,7 +73,8 @@ cpSync(DATA_SRC, dataOut, {
   recursive: true,
   filter: (src) => {
     const rel = relative(DATA_SRC, src).split('\\').join('/');
-    return !(rel === 'slices' || rel.startsWith('slices/') || rel === 'sources' || rel.startsWith('sources/'));
+    if (rel === 'sources' || rel === 'sources/zichronos-subjects.json') return true; // Rabbi Seligson's index (Stories)
+    return !(rel === 'slices' || rel.startsWith('slices/') || rel.startsWith('sources/'));
   },
 });
 

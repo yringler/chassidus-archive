@@ -42,6 +42,7 @@
         {#if showSpeaker && speaker}<bdi dir="auto">{speaker}</bdi>{' · '}{/if}{formatDuration(row.d, ui.lang)}
         {#if done}{' · '}<span class="xp-row-done">{tr('finished', 'נשמע')}</span>{/if}
         {#if row.c !== null}{' · '}<span>{tr('copy', 'עותק')}</span>{/if}
+        {#if data.index?.pc?.[o] != null}{' · '}<span>{tr('part of a longer recording', 'חלק מהקלטה ארוכה')}</span>{/if}
       </span>
     </div>
     <button

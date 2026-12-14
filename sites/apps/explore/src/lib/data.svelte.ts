@@ -33,6 +33,7 @@ import {
   type TanyaYomiPortion,
   type Unit,
   type UnitId,
+  type ZichronosSubject,
 } from '@tlt/data/types';
 import { openData, type DataClient } from '@tlt/data-client';
 import { DATA_BASE } from './config';
@@ -51,7 +52,8 @@ export type DataName =
   | 'pieces'
   | 'clusters'
   | 'entities'
-  | 'tanyaYomi';
+  | 'tanyaYomi'
+  | 'zichronos';
 
 export type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -84,6 +86,7 @@ const PATHS: Record<Exclude<DataName, 'manifest'>, string> = {
   clusters: DATA_FILES.clusters,
   entities: DATA_FILES.entities,
   tanyaYomi: DATA_FILES.tanyaYomi,
+  zichronos: DATA_FILES.zichronosSubjects,
 };
 
 export class DataStore {
@@ -102,11 +105,14 @@ export class DataStore {
   entities = $state.raw<SearchEntity[] | null>(null);
   /** `calendar/tanya-yomi.json`; stays null in a build without it (older builds, the fixture). */
   tanyaYomi = $state.raw<TanyaYomi | null>(null);
+  /** `sources/zichronos-subjects.json`, Rabbi Seligson's index; stays null in a build without it (before d1-11, the fixture). */
+  zichronos = $state.raw<ZichronosSubject[] | null>(null);
 
   /** Per file: idle → loading → ready | error. */
   status = $state<Record<DataName, LoadState>>({
     manifest: 'idle', luach: 'idle', counts: 'idle', index: 'idle', speakers: 'idle', subjects: 'idle',
     series: 'idle', units: 'idle', pieces: 'idle', clusters: 'idle', entities: 'idle', tanyaYomi: 'idle',
+    zichronos: 'idle',
   });
   /** The last load error, for the shell's banner. */
   error = $state<string | null>(null);
@@ -234,6 +240,17 @@ export class DataStore {
           this.tanyaYomi = x;
         } catch {
           this.tanyaYomi = null;
+        }
+        return;
+      }
+      case 'zichronos': {
+        // Optional (pipeline d1-11), like tanyaYomi.
+        try {
+          const m = await c.manifest();
+          if (!m.files.some((f) => f.path === PATHS.zichronos)) return;
+          this.zichronos = await c.json<ZichronosSubject[]>(PATHS.zichronos);
+        } catch {
+          this.zichronos = null;
         }
         return;
       }

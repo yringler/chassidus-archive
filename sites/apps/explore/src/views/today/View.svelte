@@ -34,6 +34,8 @@
   import { place } from '../../lib/place.svelte';
   import { buildRing, comingUp, dayIndex, dayTotal, findCal, isShabbos, mmdd } from './ring';
   import { CYCLE, chapterName, partPrefix } from '../../lib/tanya';
+  import { engine } from '../../lib/engine.svelte';
+  import { daySubjects, storyFilter } from '../stories/model';
 
   let { route }: ViewProps = $props();
 
@@ -130,6 +132,18 @@
     if (spSel !== null) f.sp = [spSel];
     if (langSel) f.l = [langSel];
     return f;
+  });
+
+  // ---- stories of the Rebbe for the day (zichronos.app): the same filter as /stories and Browse ----
+  const storySubs = $derived(day && data.subjects ? daySubjects(day, (sid) => data.subjectBySid(sid)) : sub ? [sub] : []);
+  let stories = $state(0);
+  $effect(() => {
+    const subs = storySubs;
+    stories = 0;
+    if (!subs.length || !data.manifest?.counts.by_src.zichronos) return;
+    let stale = false;
+    engine.query({ filter: storyFilter(subs), limit: 0 }).then((r) => !stale && (stories = r.total), () => {});
+    return () => (stale = true);
   });
 
   // ---- Shabbos, coming up, daily learning -----------------------------------------------
@@ -278,6 +292,9 @@
             </h2>
             {#if sub}
               <a class="td-out" href={archiveUrl(sub.path)}>{tr('Calendar page', 'דף בלוח')} <Icon name="external" /></a>
+            {/if}
+            {#if stories && look}
+              <a class="td-out" href={browseHref({ filter: storyFilter(storySubs) }, look)} data-testid="day-stories">{fmt(stories)} {stories === 1 ? tr('story of the Rebbe', 'סיפור על הרבי') : tr('stories of the Rebbe', 'סיפורים על הרבי')}</a>
             {/if}
           {/snippet}
           {#snippet controls()}

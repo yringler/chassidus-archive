@@ -10,7 +10,10 @@ export interface Query {
   filter?: Filter;
   /** Title text, through the shared normalizer; words are ANDed. */
   text?: string;
-  /** Hide non-canonical copies (default true; concept-interactive.md: duplicates fold by default). */
+  /**
+   * Show each recording once (default true; concept-interactive.md: duplicates fold by default): hide
+   * non-canonical copies and duplicates, and zichronos pieces whose full recording is in the result.
+   */
   canonical?: boolean;
   /** Default `relevance` with text, else `series`. */
   sort?: Sort;
@@ -29,6 +32,8 @@ export interface QueryResult {
   rows: Ordinal[];
   /** Per group: [value, count] for every value of the group (zero counts included). */
   counts: Partial<Record<FacetGroup, [FacetValue, number][]>>;
+  /** Zichronos pieces left out because their full recording is in the result (index `pc`); absent when none. */
+  folded?: Ordinal[];
   /** Milliseconds the worker spent. */
   ms: number;
 }

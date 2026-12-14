@@ -68,6 +68,7 @@ export const SRCS: Record<string, [string, string]> = {
   otzer: ['Otzer HaChassidus', 'אוצר החסידות'],
   gurari: ['Rabbi Gourarie’s archive', 'ארכיון הרב גורארי'],
   baras: ['Rabbi Baras’s archive', 'ארכיון הרב בראס'],
+  zichronos: ['Zichronos of the Rebbe', 'זכרונות פון רבי׳ן'],
 };
 export const DURS: [string, string][] = [
   ['Under 10 min', 'עד 10 דק׳'],

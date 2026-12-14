@@ -10,6 +10,8 @@
   import { formatTime } from '../lib/format';
   import { recordingPage } from '../lib/config';
   import Icon from '../lib/Icon.svelte';
+  import { data } from '../lib/data.svelte';
+  import { chapterAt, chaptersOf, pieceStart } from '../lib/chapters';
 
   let { onqueue }: { onqueue: () => void } = $props();
 
@@ -35,6 +37,17 @@
       root.setProperty('--xp-player-h', '0px');
     };
   });
+
+  // Chapters (zichronos installments) of the loaded recording, and the chapter at the playhead.
+  const chapters = $derived(chaptersOf(player.now?.detail));
+  const at = $derived(chapterAt(chapters, player.time));
+  // A zichronos piece: where it starts inside its full recording (index `pc`, `zichronos.piece_of`).
+  const inFull = $derived.by(() => {
+    const p = pieceStart(player.now?.detail);
+    const o = p ? data.ordinalOf(p.id) : undefined;
+    return p && o !== undefined ? { o, at: p.at, title: data.row(o)?.title ?? '' } : null;
+  });
+  let chOpen = $state(false);
 
   function onSeek(e: Event) {
     player.seek(Number((e.currentTarget as HTMLInputElement).value));
@@ -107,6 +120,29 @@
               : tr('Next section, same teacher', 'הפרק הבא, אותו מגיד שיעור')}
         {/if}
       </p>
+      {#if chapters.length}
+        <details class="xp-ch" bind:open={chOpen} data-testid="bar-chapters">
+          <summary>
+            <span>{tr('Chapter', 'פרק')} {Math.max(1, at + 1)}/{chapters.length}</span>
+            {#if at >= 0}<bdi dir="auto" class="xp-ch-t">{chapters[at]!.title}</bdi>{/if}
+          </summary>
+          <ol>
+            {#each chapters as c, k (c.i)}
+              <li aria-current={k === at ? 'true' : undefined}>
+                <button onclick={() => player.seek(c.at_sec)} data-at={c.at_sec}>
+                  <span class="xp-ch-n" dir="ltr">{formatTime(c.at_sec)}</span><bdi dir="auto">{c.title}</bdi>
+                </button>
+              </li>
+            {/each}
+          </ol>
+        </details>
+      {/if}
+      {#if inFull}
+        <p class="xp-ch" data-testid="bar-infull">
+          {tr('Also inside a longer recording', 'גם בתוך הקלטה ארוכה יותר')}:
+          <button class="xp-ch-go" onclick={() => player.from(inFull.o, inFull.at)}><bdi dir="auto">{inFull.title}</bdi>{' · '}{tr('play from', 'נגן מ־')}{' '}<span dir="ltr">{formatTime(inFull.at)}</span></button>
+        </p>
+      {/if}
     </div>
   </div>
 
@@ -180,6 +216,77 @@
     .xp-bar .xp-bar-queue {
       order: -1;
     }
+  }
+  .xp-ch {
+    flex: 1 0 100%;
+    margin: 0;
+    min-width: 0;
+    font-size: var(--wa-font-size-s);
+    color: var(--wa-color-text-quiet);
+  }
+  details.xp-ch {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .xp-ch summary {
+    display: flex;
+    justify-content: start;
+    gap: var(--wa-space-xs);
+    align-items: center;
+    padding: 0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  /* Open, the bar is a panel, not a pill. */
+  .xp-bar:has(details.xp-ch[open]) .tlt-p {
+    border-radius: var(--wa-border-radius-l);
+  }
+  .xp-ch-t {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xp-ch ol {
+    max-height: min(40vh, 18rem);
+    overflow-y: auto;
+    margin: var(--wa-space-2xs) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .xp-ch li[aria-current] button {
+    color: var(--wa-color-text-normal);
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  .xp-ch button {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--wa-space-s);
+    width: 100%;
+    height: auto;
+    white-space: normal;
+    padding: var(--wa-space-3xs) var(--wa-space-2xs);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+  }
+  .xp-ch button:hover {
+    background: var(--wa-color-neutral-fill-quiet);
+  }
+  .xp-ch li {
+    margin: 0;
+  }
+  .xp-ch .xp-ch-go {
+    display: inline;
+    width: auto;
+    padding: 0;
+    color: var(--wa-color-brand-on-quiet);
+    text-decoration: underline;
+  }
+  .xp-ch-n {
+    font-variant-numeric: tabular-nums;
   }
   .tlt-p-msg a {
     margin-inline-start: var(--wa-space-xs);

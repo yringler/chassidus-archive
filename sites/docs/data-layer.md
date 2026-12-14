@@ -264,7 +264,7 @@ Each app's build **copies** what it needs from `dist/data/v1/` into its own asse
 | Worker | Copies |
 |---|---|
 | `archive` | everything (it is also the public home of the open data, with `Access-Control-Allow-Origin: *` on `/data/*`) |
-| `explore` | everything but `slices/` and `sources/` |
+| `explore` | everything but `slices/` and `sources/`, except `sources/zichronos-subjects.json` (the Stories view, d1-11) |
 | `home` | `manifest.json`, `calendar/luach.json` |
 | `mini` | none wholesale: its build reads `dist/data/v1/` and writes per-site selections under `/<slug>/_/data/` ([concept-minisites.md](concept-minisites.md)) |
 

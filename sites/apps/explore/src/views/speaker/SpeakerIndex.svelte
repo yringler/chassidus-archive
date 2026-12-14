@@ -11,6 +11,7 @@
   import { router, type Route } from '../../lib/router.svelte';
   import { data } from '../../lib/data.svelte';
   import T from '../../lib/T.svelte';
+  import { foldedHere } from './model';
 
   let { route }: { route: Route } = $props();
 
@@ -32,6 +33,7 @@
     for (let o = 0; o < x.n; o++) {
       const s = x.sp[o];
       if (s == null || x.c[o] != null || x.dup?.[o]) continue;
+      if (foldedHere(x, o, s)) continue; // a zichronos piece of the same speaker's full recording
       let c = counts.get(s);
       if (!c) counts.set(s, (c = {}));
       const l = x.l[o] ?? 'x';

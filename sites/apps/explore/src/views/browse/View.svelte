@@ -260,21 +260,25 @@
       if (l) l.push(o);
       else m.set(k, [o]);
     };
-    for (const o of res.rows) {
-      if (by === 'work') {
-        let any = false;
-        for (const s of ix.f[o] ?? []) {
-          const subj = subjects[s];
-          if (subj?.facet !== 'work') continue;
-          const p = subj.parent;
-          const level = within.size ? p !== null && within.has(p) : p === null || subjects[p]?.facet !== 'work';
-          if (level) {
-            add(s, o);
-            any = true;
-          }
-        }
-        if (!any) add(null, o);
-      } else add((by === 'speaker' ? ix.sp[o] : ix.se[o]) ?? null, o);
+    /** The groups a row is in (works: every work of the level it carries). */
+    const keysOf = (o: number): (FacetValue | null)[] => {
+      if (by !== 'work') return [(by === 'speaker' ? ix.sp[o] : ix.se[o]) ?? null];
+      const ks: FacetValue[] = [];
+      for (const s of ix.f[o] ?? []) {
+        const subj = subjects[s];
+        if (subj?.facet !== 'work') continue;
+        const p = subj.parent;
+        if (within.size ? p !== null && within.has(p) : p === null || subjects[p]?.facet !== 'work') ks.push(s);
+      }
+      return ks.length ? ks : [null];
+    };
+    for (const o of res.rows) for (const k of keysOf(o)) add(k, o);
+    // A zichronos piece folded into its full recording is listed in a group its full recording is not
+    // in (a clip of the Rebbe's voice inside one of Rabbi Seligson's recordings, by speaker), as that
+    // group's filter shows it; a group always lists what its link opens.
+    for (const o of res.folded ?? []) {
+      const full = keysOf(ix.pc?.[o] ?? o);
+      for (const k of keysOf(o)) if (k !== null && !full.includes(k)) add(k, o);
     }
     const out: Group[] = [];
     for (const [k, rows] of m) {

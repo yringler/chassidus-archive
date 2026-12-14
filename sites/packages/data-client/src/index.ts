@@ -12,7 +12,8 @@ export {
 } from './search';
 export { Bitset } from './bitset';
 export {
-  buildFacets, select, counts, durationBucket, DURATION_BUCKETS,
-  type FacetIndex, type FacetGroup, type FacetValue, type Filter,
+  buildFacets, select, counts, foldPieces, durationBucket, DURATION_BUCKETS,
+  type FacetIndex, type PieceFold, type FacetGroup, type FacetValue, type Filter,
 } from './facets';
+export { listOnce } from './fold';
 export { playback, nextSource, audioAt, type Playback } from './play';
