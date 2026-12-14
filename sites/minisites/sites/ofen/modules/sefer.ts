@@ -6,11 +6,11 @@
  * params:
  *   where: expr                 the rows
  *   by?: "section" | "work" | "occasion" | "none"   (default section)
- *        section:  the most specific of the rows' `section` sids (lib.ts `leaf`)
+ *        section:  the most specific of the rows' `section` sids (lib.ts `leaf`: `Subject.parent`, `Subject.level`)
  *        work:     the most specific of the rows' `work` sids; rows with none under `genre`, else "Other"
- *        occasion: lib.ts `occasion` (`cal` day or period, else the first topic)
- *        year:     `year`, latest first (farbrengens: the year of the farbrengen)
- *   tag?: "occasion"            each class's occasion (`cal`) beside its title
+ *        occasion: lib.ts `occasion` (a farbrengen's `occasion`, else the finest `cal` sid, else the first topic)
+ *        year:     the year the class was given (`class_date.taught_year`), latest first; rows with none under "Other"
+ *   tag?: "occasion"            each class's occasion (lib.ts `occasion`) beside its title
  *   outer?: true                a level above: the heading subject's parent, when the rows have two or more
  *   chips?: true                language chips (`l`)
  *   missing?: sid               list the sections of this work that have no row ("not in the archive")
@@ -19,37 +19,38 @@
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef } from '../../../build/context';
 import { langChips, sections, type Sec } from '../../../framework/modules/util';
-import { hebNum, num } from '../../../framework/shared/format';
-import { bil, coursesHtml, groupsHtml, leaf, maamarGroups, occasion, occasionOrder, oneTeacher, params, pathCmp, subjPath, type MGroup, type Params } from './lib';
+import { num } from '../../../framework/shared/format';
+import { bil, coursesHtml, groupsHtml, leaf, maamarGroups, occasion, occasionOrder, oneTeacher, params, pathCmp, subjPath, taughtYear, type MGroup, type Params } from './lib';
 import type { SiteCtx } from '../../../build/context';
 
 const OTHER = '~other';
 
-/** Heading label of a subject: its short label, else its labels when both languages have one, else "Chapter n" for a numbered section (`Subject.n`), else its label. */
+/** Heading label of a subject: its short label, else its label (team 5 labels every numbered section from `n`: `פרק א` / `Chapter 1`). */
 export function headLabel(ctx: SiteCtx, sid: string): string {
   if (sid === OTHER) return ctx.t('other');
   const s = ctx.subject(sid);
   if (!s) return ctx.subjectHtml(sid);
   if (s.short && (s.short.he || s.short.en)) return bi(s.short.en ?? s.label_en ?? s.short.he, s.short.he ?? s.label_he);
-  if (s.label_en && s.label_he) return ctx.subjectHtml(sid);
-  // A numbered section whose labels say less than its number (Kuntres HaAvoda's read "פרק א - פרק ז"): `Subject.n`.
-  if (sid.startsWith('sec:') && typeof s.n === 'number' && s.n > 0) return bi(`Chapter ${s.n}`, `פרק ${hebNum(s.n)}`);
   return ctx.subjectHtml(sid);
 }
 
 function keyOf(ctx: SiteCtx, r: RecordingDetail, by: string): string {
   if (by === 'section') return leaf(ctx, r.section) ?? OTHER;
   if (by === 'work') return leaf(ctx, r.work) ?? r.genre[0] ?? OTHER;
-  if (by === 'occasion') return occasion(r) ?? OTHER;
-  if (by === 'year') return r.year[0] ?? OTHER;
+  if (by === 'occasion') return occasion(ctx, r) ?? OTHER;
+  if (by === 'year') {
+    // The year subject of the year the class was given (`year:<n>` is that subject's sid).
+    const y = taughtYear(r);
+    return y !== null && ctx.subject(`year:${y}`) ? `year:${y}` : OTHER;
+  }
   return OTHER;
 }
 
 function order(ctx: SiteCtx, by: string): (a: string, b: string) => number {
   return (a, b) => {
     if (a === OTHER || b === OTHER) return a === b ? 0 : a === OTHER ? 1 : -1;
-    if (by === 'occasion') return occasionOrder(a) - occasionOrder(b) || a.localeCompare(b);
-    if (by === 'year') return b.localeCompare(a);
+    if (by === 'occasion') return pathCmp(occasionOrder(ctx, a), occasionOrder(ctx, b)) || a.localeCompare(b);
+    if (by === 'year') return pathCmp(subjPath(ctx, b), subjPath(ctx, a));
     return pathCmp(subjPath(ctx, a), subjPath(ctx, b)) || a.localeCompare(b, 'en', { numeric: true });
   };
 }

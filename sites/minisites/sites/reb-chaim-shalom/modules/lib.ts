@@ -7,6 +7,7 @@ import type { Bilingual, RecordingDetail, Series, SeriesSegment } from '@tlt/dat
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { num } from '../../../framework/shared/format';
+import { hebYear } from '../../../framework/modules/util';
 
 export type Params = Record<string, unknown>;
 
@@ -148,20 +149,19 @@ export function oneTeacher(ctx: SiteCtx, html: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Courses (reb-chaim-shalom.md): a course is one of the teacher's series, or a class
-// (`Unit`) named in site.json that has no series of its own. Everything below reads fields:
-// `Series.r`, `Series.work`, `Series.lang`, `Unit.r`, row `section`, `units[].uid` / `ord`,
-// `rebbe`, `l`, `Subject.parent` / `facet` / `ord`.
+// Courses (reb-chaim-shalom.md): a course is one of the teacher's series (`series_id`), its rows in
+// `Series.r` order. Since team 4 (d1-12) a class that HM files with no series of its own is a series
+// too (`Series.series_method` `hm_class`: Kuntres UMaayan 30612, Kuntres HaAvoda 30613), and `Series.r`
+// follows unified `series_pos` (`Series.order_method`: section → class → part, never interleaved).
+// Everything below reads fields: `Series.r`, `Series.work`, `Series.lang`, `Series.series_method`,
+// row `section`, `units[].uid` / `ord`, `rebbe`, `Subject.parent` / `facet` / `ord` / `level`.
 // ---------------------------------------------------------------------------
 
 export interface Course {
-  /** URL key: the series id, or `u<uid>` for a class course. */
+  /** URL key: the series id. */
   key: string;
-  kind: 'series' | 'unit';
-  series: Series | null;
-  /** The class of a class course. */
-  uid: number | null;
-  /** The course's rows in play order (Series.r, or the class's part order). */
+  series: Series;
+  /** The course's rows in play order (`Series.r`). */
   rows: RecordingDetail[];
   work: string | null;
   lang: 'he' | 'yi' | 'en' | null;
@@ -170,20 +170,11 @@ export interface Course {
   seconds: number;
 }
 
-export interface CourseOpts {
-  /** Series with fewer canonical rows of the selection get no course (default 5). */
-  min_rows?: number;
-  /** Classes (Unit uids) that are courses of their own (no series row in the data). */
-  units?: number[];
-}
-
-export function courseOpts(ctx: SiteCtx): CourseOpts {
+/** Series with fewer canonical rows of the selection get no course (the course route's `min_rows`, default 5). */
+export function minRows(ctx: SiteCtx): number {
   const r = ctx.routes.find((x) => x.module === 'site:course');
   const p = (r?.params ?? {}) as Params;
-  return {
-    min_rows: typeof p['min_rows'] === 'number' ? p['min_rows'] : 5,
-    units: Array.isArray(p['units']) ? (p['units'] as unknown[]).map(Number) : [],
-  };
+  return typeof p['min_rows'] === 'number' ? p['min_rows'] : 5;
 }
 
 function majority<T>(vals: (T | null)[], share: number): T | null {
@@ -198,8 +189,7 @@ function majority<T>(vals: (T | null)[], share: number): T | null {
 /** Every course of the selection, by Rebbe (chronological, `Subject.ord`), then `series_ord`. */
 export function allCourses(ctx: SiteCtx): Course[] {
   return ctx.cache('rc:courses', () => {
-    const o = courseOpts(ctx);
-    const min = o.min_rows ?? 5;
+    const min = minRows(ctx);
     const inSel = new Map(ctx.rows.map((r) => [r.o, r]));
     const out: Course[] = [];
     const bySeries = new Map<string, number>();
@@ -208,25 +198,12 @@ export function allCourses(ctx: SiteCtx): Course[] {
       const s = ctx.model.series.get(id);
       if (!s || n < min) continue;
       const rows = s.r.map((x) => inSel.get(x)).filter((r): r is RecordingDetail => r !== undefined);
-      out.push(mk(ctx, id, 'series', s, null, rows, s.work, (s.lang as Course['lang']) ?? null));
-    }
-    for (const uid of o.units ?? []) {
-      const u = ctx.model.units.get(uid);
-      if (!u) continue;
-      const rows = u.r.map((x) => inSel.get(x)).filter((r): r is RecordingDetail => r !== undefined);
-      if (!rows.length) continue;
-      const work = majority(rows.map((r) => r.work[r.work.length - 1] ?? null), 0.8);
-      const lang = majority(rows.map((r) => (r.l as Course['lang']) ?? null), 0.5);
-      out.push(mk(ctx, `u${uid}`, 'unit', null, uid, rows, work, lang));
+      const rebbe = majority(rows.map((r) => r.rebbe[0] ?? null), 0.8);
+      out.push({ key: id, series: s, rows, work: s.work, lang: (s.lang as Course['lang']) ?? null, rebbe, seconds: rows.reduce((a, r) => a + (r.duration_s ?? 0), 0) });
     }
     const rank = (c: Course) => (c.rebbe ? ctx.subject(c.rebbe)?.ord ?? 900 : 999);
-    return out.sort((a, b) => rank(a) - rank(b) || (a.series?.series_ord ?? 1e9) - (b.series?.series_ord ?? 1e9) || a.key.localeCompare(b.key));
+    return out.sort((a, b) => rank(a) - rank(b) || (a.series.series_ord ?? 1e9) - (b.series.series_ord ?? 1e9) || a.key.localeCompare(b.key));
   });
-}
-
-function mk(ctx: SiteCtx, key: string, kind: Course['kind'], s: Series | null, uid: number | null, rows: RecordingDetail[], work: string | null, lang: Course['lang']): Course {
-  const rebbe = majority(rows.map((r) => r.rebbe[0] ?? null), 0.8);
-  return { key, kind, series: s, uid, rows, work, lang, rebbe, seconds: rows.reduce((a, r) => a + (r.duration_s ?? 0), 0) };
 }
 
 export function courseByKey(ctx: SiteCtx, key: string): Course | undefined {
@@ -238,32 +215,62 @@ export function courseRowIds(ctx: SiteCtx): Set<string> {
   return ctx.cache('rc:courseIds', () => new Set(allCourses(ctx).flatMap((c) => c.rows.map((r) => r.id))));
 }
 
-/** The course's title: the cleaned series label, or for a class course its work and language. */
+/**
+ * The course's title. A series of one HM class (`series_method` `hm_class`) is named by its work: its
+ * category's own title is the class's range ("פרק א - פרק ז"), and the plain title (for <title>) adds the
+ * language, to tell it from his other course on the same sefer. Any other series: the cleaned series label.
+ */
 export function courseTitle(ctx: SiteCtx, c: Course): SeriesLabel {
-  // The language is shown as a chip beside the title, so the title leaves it out.
-  if (c.series) return seriesLabel(ctx, c.series, false);
+  // The language is shown as a chip beside the title, so the HTML title leaves it out.
+  if (c.series.series_method !== 'hm_class' || !c.work) return seriesLabel(ctx, c.series, false);
   return ctx.cache(`rc:ctitle:${c.key}`, () => {
-    const w = c.work ? ctx.subject(c.work) : undefined;
-    // The plain title (for <title>) keeps the language; the HTML title leaves it to the chip.
+    const w = ctx.subject(c.work as string);
     const he = [w?.label_he ?? w?.label_en ?? '', c.lang ? LANG_HE[c.lang] : ''].filter(Boolean);
     const en = [w?.label_en ?? w?.label_he ?? '', c.lang ? LANG_EN[c.lang] : ''].filter(Boolean);
-    const html = c.work ? ctx.subjectHtml(c.work) : (c.lang ? ctx.t(c.lang) : '');
-    return { html, plain: { he: he.join(' · '), en: en.join(' · ') }, lang: c.lang };
+    return { html: ctx.subjectHtml(c.work as string), plain: { he: he.join(' · '), en: en.join(' · ') }, lang: c.lang };
   });
 }
 
-/** The leaf sections of a work in book order (children of the work, then their children; pieces left out). */
+/**
+ * Sections too broad to be a place in the sefer: a `book` section of Torah Or / Likkutei Torah
+ * (`Subject.level`; a row carries it beside its parsha) and the levels above a chapter.
+ */
+const BROAD = new Set(['volume', 'rebbe', 'book']);
+
+/** Of a row's sections, the ones to file it under: the finest (`Subject.level`), dropping a broad level when a finer one is there. */
+export function placeSections(ctx: SiteCtx, secs: string[]): string[] {
+  const fine = secs.filter((s) => !BROAD.has(ctx.subject(s)?.level ?? ''));
+  return fine.length ? fine : secs;
+}
+
+/** Subject.ord from the root down, to sort sections in book order across levels (a year under its Rebbe). */
+export function ordPath(ctx: SiteCtx, sid: string): number[] {
+  const out: number[] = [];
+  let s = ctx.subject(sid);
+  for (let guard = 0; s && guard < 20; guard++) {
+    out.unshift(s.ord ?? 0);
+    s = s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+  }
+  return out;
+}
+
+export function ordCmp(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if ((a[i] as number) !== (b[i] as number)) return (a[i] as number) - (b[i] as number);
+  return a.length - b.length;
+}
+
+/** The leaf sections of a work in book order (children of the work, then their children; pieces and broad levels left out). */
 export function workSections(ctx: SiteCtx, work: string): string[] {
   return ctx.cache(`rc:wsecs:${work}`, () => {
     const w = ctx.subject(work);
     if (!w) return [];
     const out: string[] = [];
     const walk = (i: number) => {
-      for (const k of ctx.model.children.get(i) ?? []) {
-        if (k.facet !== 'section') continue;
+      const kids = [...(ctx.model.children.get(i) ?? [])].filter((k) => k.facet === 'section').sort((a, b) => a.ord - b.ord);
+      for (const k of kids) {
         const sub = (ctx.model.children.get(k.i) ?? []).filter((x) => x.facet === 'section');
         if (sub.length) walk(k.i);
-        else out.push(k.sid);
+        else if (!BROAD.has(k.level ?? '')) out.push(k.sid);
       }
     };
     walk(w.i);
@@ -271,21 +278,30 @@ export function workSections(ctx: SiteCtx, work: string): string[] {
   });
 }
 
-/** See `coverage`. */
-export const MAX_ROW_SECTIONS = 3;
-
 export interface Coverage { secs: string[]; on: Set<string>; have: number; total: number }
 
-/** Which of the work's sections the course's rows carry. */
+/** Which of the work's sections the course's rows carry (each row its own chapter: `section_method` `title_narrow`, team 5). */
 export function coverage(ctx: SiteCtx, c: Course): Coverage | null {
   if (!c.work) return null;
   const secs = workSections(ctx, c.work);
   if (!secs.length) return null;
-  // A row tagged with more than MAX_ROW_SECTIONS sections carries a range (a whole kuntres), not
-  // the chapters it was taught on: it does not count towards coverage.
-  const carried = new Set(c.rows.filter((r) => r.section.length <= MAX_ROW_SECTIONS).flatMap((r) => r.section));
+  const carried = new Set(c.rows.flatMap((r) => r.section));
   const on = new Set(secs.filter((s) => carried.has(s)));
   return on.size ? { secs, on, have: on.size, total: secs.length } : null;
+}
+
+/**
+ * "Taught 5776–5777": the Hebrew years the course was given (`RecordingDetail.class_date.taught_year`, a
+ * date a source states, never the `ceiling`), when at least 80% of its rows have one; else ''.
+ */
+export function taughtHtml(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const ys = rows.map((r) => r.class_date?.taught_year ?? null).filter((y): y is number => y !== null);
+  if (!rows.length || ys.length < rows.length * 0.8) return '';
+  const a = Math.min(...ys);
+  const z = Math.max(...ys);
+  const he = a === z ? hebYear(a) : `${hebYear(a)}–${hebYear(z)}`;
+  const en = a === z ? String(a) : `${a}–${z}`;
+  return `<span class="rc-taught">${ctx.b({ en: `Taught ${en}`, he: `נלמד ${he}` })}</span>`;
 }
 
 /** "Complete": the course covers every section of its work. */
@@ -320,7 +336,7 @@ export function courseCards(ctx: SiteCtx, list: Course[]): string {
     const t = courseTitle(ctx, c);
     const st = ctx.stats(c.rows);
     const done = isComplete(ctx, c) ? ` <span class="ms-badge">${ctx.b({ en: 'Whole sefer', he: 'כל הספר' })}</span>` : '';
-    const units = new Set(c.rows.map((r) => r.units[0]?.uid ?? `r${r.id}`)).size;
+    const units = new Set(c.rows.map((r) => (r.units.find((u) => u.primary) ?? r.units[0])?.uid ?? `r${r.id}`)).size;
     const meta = `<span class="rc-card-meta">${langChip(ctx, c.lang)} <span class="rc-nh">${ctx.b({ en: `${units === 1 ? '1 class' : `${num(units)} classes`} · ${num(st.n)} recordings · ${num(st.h)} h`, he: `${units === 1 ? 'שיעור אחד' : `${num(units)} שיעורים`} · ${num(st.n)} הקלטות · ${num(st.h)} שעות` })}</span>${done}</span>`;
     const ids = ctx.shard(`ids-${c.key}`, c.rows.map((r) => r.id));
     const progress = `<div class="rc-card-pr" data-ms-course><div class="ms-progress" data-ms-progress data-ms-ids="${esc(ids)}"><progress max="${st.n}" value="0"></progress><span class="ms-progress-t"><span data-ms-heard>0</span> / ${num(st.n)} ${ctx.t('heard')}</span></div></div>`;

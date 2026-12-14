@@ -72,6 +72,14 @@ Layout personality: a narrow list with the route line on the start side; large h
 ## Data needs
 Concept items 1 (with `order`), 4, 5, 7. Specific: an ordered piece list per hemshech (see the [G] above).
 
+## Data gaps (pipeline d1-12 and d1-13)
+What the site now reads, and what is still open (`sites/docs/integration-todo.md` "Data gaps from the speaker mini-sites"):
+1. **Hemshech maamarim as sections** (gap 6, team 5). **Done**: every hemshech recording carries its maamar's section (`sec:hemshech_samach_vav:<maamar>`, `Subject.level` `maamar`, `Subject.ord` the order of `hemshechim.json`, `ord_method` `vocab`), the same maamar as its `hemshech.maamar` on every row (0 differ). The site keeps reading `hemshech.maamar` and `hemshechim.json`, which carry each maamar's occasion, year and "to check" flag; the sections make the same order a field the archive shares.
+2. **Leima Wilhelm's Ayin-Beis is a series** (gap 4, team 4): series 30677 (`series_method` `hm_class`), 231 rows. Team 4 also made each of the other teachers' HM hemshech classes a series of its own (`hm_class`: 39 more, one maamar or a few each: R' Yoel Kahn 16, R' Zalman Gopin 10, R' Meilich Zwiebel 8, R' Leibel Altein 4, R' Shlomo Zarchi 1), which split a teacher's run through the hemshech into one course per class (R' Gopin's 117 h became ten courses; the site went to 150 pages, 114 with this fix). The site's course is the teacher's run, so `order.ts` `courseId` treats an `hm_class` series like the classes with no series: one course per teacher and source (`hm-<speaker>`), labelled as the series when all its rows are one (R' Leima Wilhelm's `hm-13` is exactly series 30677, "Yiddish"). Course URLs are unchanged (`/ayin-beis/course/hm-13/`, `/samach-vav/course/hm-40/`).
+3. **Order inside a course** (gap 2): rows of one series on one maamar follow `series_pos` (class, then part). `Series.r` itself is not used for the maamar order: for hemshech series it runs in section-sid order (30677 opens with אני לדודי, `start_section` too), not `Subject.ord`. **Open** upstream (`series_pos` should sort sections by `Subject.ord`).
+4. **When a course was taught** (gap 1): a course whose rows are 80% or more dated says so beside its hours ("Taught 5776–5782", `class_date.taught_year`, stated dates only): R' Leima Wilhelm (213 of 231 rows, HM file names), R' Leibel Altein's HM classes (102 of 102, 5767–5768), his otzer series 1004423 (87 of 104). Most courses have no stated date.
+5. **The printed order** of each hemshech is still the hand-made `unified/data/vocab/hemshechim.json` (draft, for owner review), now also `Subject.ord` of the maamar sections.
+
 ## Acceptance
 - Both hemshech pages list their maamarim in an order the owner accepts.
 - A course page's hours equal the series' hours in the data layer.

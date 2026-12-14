@@ -3,93 +3,92 @@
  * played in that order.
  *
  * Order, from fields only:
- * - chapters: a row's sections of the course's work (`section`); a row on one section sits under
- *   it, a row on several under a heading naming all of them; rows on no section of the work sit
- *   under their maamar (`piece_sid`), else under "other". Chapters come in the order the course's
- *   rows first reach them (`Series.r` is in book order, `Series.order: "section"`);
- * - classes: `units[0].uid`, in the order the course first reaches them; a row with no class is a
- *   class of its own;
- * - parts: `units[0].ord`.
- * This keeps a class's parts together where `Series.r` interleaves two classes on one section
- * (reb-chaim-shalom.md "Data gaps" 1).
+ * - chapters: a row's sections of the course's work (`section`, each row its own chapter since team 5's
+ *   `title_narrow`), the finest level only (lib.ts `placeSections`: a Torah Or row's book section is
+ *   dropped beside its parsha, `Subject.level`); a row on two sections (Kuntres UMaayan "ג וד") sits
+ *   under a heading naming both; rows on no section of the work sit under their maamar (`piece_sid`),
+ *   else under "other". Chapters in book order (`Subject.ord` from the root down), the maamar and
+ *   "other" groups after them in the order the course reaches them;
+ * - classes and parts: `Series.r`, which follows unified `series_pos` (`Series.order_method`: section →
+ *   class → part), so a class's parts are never interleaved with another's. A row's class is its primary
+ *   unit (`UnitRef.primary`), its part number `units[].ord`.
  *
  * params (on the route `/courses/:course/`):
  *   min_rows?: 5        series with fewer rows get no course (lib.ts `allCourses`)
- *   units?: [uid…]      classes with no series that are courses of their own
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { chunkGroups, group, PAGE_SIZE, pagePath, pagerHtml, pageTitle, partLabel, secAllButton, sectionIndex, secId, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { allCourses, classesHtml, courseByKey, courseHref, courseTitle, coverageHtml, isComplete, langChip, rebbeLabel, type Course } from './lib';
+import { allCourses, classesHtml, courseByKey, courseHref, courseTitle, coverageHtml, isComplete, langChip, ordCmp, ordPath, placeSections, rebbeLabel, taughtHtml, type Course } from './lib';
 
 /** Most chapters on a page shown as a group each; more are grouped in runs. */
 const BLOCK = 8;
 /** A page with more rows than this opens with its groups closed. */
 const OPEN_MAX = 12;
 
-interface Chapter { key: string; label: string; rows: RecordingDetail[] }
+interface Chapter { key: string; label: string; first: string | null; rows: RecordingDetail[] }
 interface CoursePage { key: string; chunks: Chunk<{ key: string; label: string }>[]; paging: Paging }
 
-function chapterOf(ctx: SiteCtx, c: Course, r: RecordingDetail): { key: string; label: string } {
+function chapterOf(ctx: SiteCtx, c: Course, r: RecordingDetail): { key: string; label: string; first: string | null } {
   const scope = c.work ? `sec:${c.work.slice(5)}:` : null;
   const secs = r.section.filter((s) => !scope || s.startsWith(scope));
-  const all = secs.length ? secs : r.section;
+  const all = placeSections(ctx, secs.length ? secs : r.section);
   if (all.length) {
-    const sorted = [...all].sort((a, b) => (ctx.subject(a)?.ord ?? 0) - (ctx.subject(b)?.ord ?? 0));
+    const sorted = [...all].sort((a, b) => ordCmp(ordPath(ctx, a), ordPath(ctx, b)));
     const label = sorted.map((s) => {
       const sub = ctx.subject(s);
       // A year section's short label drops its Rebbe, which a course across Rebbeim needs.
       return sub?.short && sub.short.method !== 'year_section' ? bi(sub.short.en ?? sub.label_en, sub.short.he ?? sub.label_he) || ctx.subjectHtml(s) : ctx.subjectHtml(s);
     }).join(' <span class="ms-sep" aria-hidden="true">·</span> ');
-    return { key: sorted.join('+'), label };
+    return { key: sorted.join('+'), label, first: sorted[0] ?? null };
   }
   if (r.piece_sid) {
     const pc = ctx.model.pieces.get(r.piece_sid);
-    return { key: r.piece_sid, label: `<span dir="auto">${esc(pc?.label_he ?? ctx.subject(r.piece_sid)?.label_he ?? r.piece_sid)}</span>` };
+    return { key: r.piece_sid, label: `<span dir="auto">${esc(pc?.label_he ?? ctx.subject(r.piece_sid)?.label_he ?? r.piece_sid)}</span>`, first: null };
   }
-  return { key: '~', label: ctx.t('other') };
+  return { key: '~', label: ctx.t('other'), first: null };
 }
 
 /** The course's rows as chapters → classes → parts (see the header). */
 export function chapters(ctx: SiteCtx, c: Course): Chapter[] {
   return ctx.cache(`rc:chapters:${c.key}`, () => {
     const chs = new Map<string, Chapter>();
-    const classAt = new Map<string, number>();
-    c.rows.forEach((r, i) => {
+    for (const r of c.rows) {
       const ch = chapterOf(ctx, c, r);
       const cur = chs.get(ch.key) ?? { ...ch, rows: [] };
       cur.rows.push(r);
       chs.set(ch.key, cur);
-      const ck = `${ch.key}|${classKey(c, r)}`;
-      if (!classAt.has(ck)) classAt.set(ck, i);
-    });
-    for (const ch of chs.values()) {
-      const pos = new Map(c.rows.map((r, i) => [r.id, i]));
-      ch.rows.sort((a, b) =>
-        (classAt.get(`${ch.key}|${classKey(c, a)}`) ?? 0) - (classAt.get(`${ch.key}|${classKey(c, b)}`) ?? 0)
-        || partOrd(c, a) - partOrd(c, b)
-        || (pos.get(a.id) ?? 0) - (pos.get(b.id) ?? 0));
     }
-    return [...chs.values()];
+    const list = [...chs.values()];
+    const at = new Map(list.map((ch, i) => [ch.key, i]));
+    return list.sort((a, b) => {
+      if (a.first && b.first) return ordCmp(ordPath(ctx, a.first), ordPath(ctx, b.first)) || a.key.localeCompare(b.key);
+      if (a.first || b.first) return a.first ? -1 : 1;
+      return (at.get(a.key) ?? 0) - (at.get(b.key) ?? 0);
+    });
   });
 }
 
-function classKey(c: Course, r: RecordingDetail): string {
-  const u = c.uid !== null ? r.units.find((x) => x.uid === c.uid) : r.units[0];
+/** The row's class: its primary unit (`UnitRef.primary`), else its first. */
+function unitOf(r: RecordingDetail) {
+  return r.units.find((x) => x.primary) ?? r.units[0];
+}
+
+function classKey(r: RecordingDetail): string {
+  const u = unitOf(r);
   return u ? `u${u.uid}` : `r${r.id}`;
 }
 
-function partOrd(c: Course, r: RecordingDetail): number {
-  const u = c.uid !== null ? r.units.find((x) => x.uid === c.uid) : r.units[0];
-  return u?.ord ?? r.part_no ?? 0;
+function partOrd(r: RecordingDetail): number {
+  return unitOf(r)?.ord ?? r.part_no ?? 0;
 }
 
 /** One chapter's rows on a page: a heading per class when the chapter holds several. */
 function chapterBody(ctx: SiteCtx, c: Course, rows: RecordingDetail[], hl: 3 | 4 = 3): string {
   const classes: { key: string; rows: RecordingDetail[] }[] = [];
   for (const r of rows) {
-    const k = classKey(c, r);
+    const k = classKey(r);
     const last = classes[classes.length - 1];
     if (last && last.key === k) last.rows.push(r);
     else classes.push({ key: k, rows: [r] });
@@ -98,7 +97,7 @@ function chapterBody(ctx: SiteCtx, c: Course, rows: RecordingDetail[], hl: 3 | 4
     if (!cls.key.startsWith('u')) return null;
     const uid = Number(cls.key.slice(1));
     const u = ctx.model.units.get(uid);
-    return u && u.r.length > 1 ? partLabel(partOrd(c, r)) : null;
+    return u && u.r.length > 1 ? partLabel(partOrd(r)) : null;
   };
   if (classes.length === 1) return ctx.list(rows, { x: x(classes[0] as { key: string; rows: RecordingDetail[] }), toolbar: false, cls: 'ms-course' });
   return classes.map((cls) => {
@@ -134,6 +133,7 @@ const rcCourse: ModuleDef = {
     const tags: string[] = [langChip(ctx, c.lang)];
     if (isComplete(ctx, c)) tags.push(`<span class="ms-badge">${ctx.b({ en: 'Whole sefer', he: 'כל הספר' })}</span>`);
     tags.push(`<span class="rc-rebbe">${rebbeLabel(ctx, c.rebbe)}</span>`);
+    tags.push(taughtHtml(ctx, c.rows));
     // The same sefer in the other language (pairs by `work`, fields only).
     const pair = allCourses(ctx).filter((o) => o.key !== c.key && o.work && o.work === c.work && o.lang !== c.lang);
     for (const o of pair) {
@@ -142,7 +142,7 @@ const rcCourse: ModuleDef = {
     }
     const back = ctx.href('site:courses', (q) => !q['lang']);
     if (back) tags.push(`<a class="ry-back" href="${esc(back)}">${ctx.b({ en: 'All courses', he: 'כל הקורסים' })}</a>`);
-    const units = new Set(all.map((r) => r.units[0]?.uid ?? `r${r.id}`)).size;
+    const units = new Set(all.map((r) => classKey(r))).size;
     const sub = `${classesHtml(ctx, units)} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(all)}`;
     const ids = ctx.shard(`ids-${c.key}`, all.map((r) => r.id));
     const progress = `<div class="ms-progress" data-ms-progress data-ms-ids="${esc(ids)}"><progress max="${all.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(all.length)} ${ctx.t('heard')}</span></div>`;

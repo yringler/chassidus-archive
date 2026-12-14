@@ -9,7 +9,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { chunkGroups, need, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, group, secId, sections as secList, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { hours, num } from '../../../framework/shared/format';
-import { courseTitle, hoursHtml, MIN_COURSE, OTHER_KEY, placed, whenHtml } from './order';
+import { courseTitle, hoursHtml, MIN_COURSE, OTHER_KEY, placed, taughtHtml, whenHtml } from './order';
 
 interface Data { id: string; chunks: Chunk<number>[]; paging: Paging }
 
@@ -107,7 +107,8 @@ const course: ModuleDef = {
     const durs = c.rows.map((r) => r.duration_s ?? 0);
     const url = ctx.shard(`course-${key}-${id.replace(/[^a-z0-9]+/gi, '-')}`, { ids: c.rows.map((r) => r.id), d: durs });
     const progress = `<div class="ms-progress" data-ms-progress data-ms-hours data-ms-ids="${esc(url)}"><progress max="${c.seconds}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(hours(c.seconds))} ${ctx.t('hoursHeard')}</span></div>`;
-    const gauge = `<div class="hm-gauge">${hoursHtml(c.seconds)}<span class="hm-gauge-sub"><span class="ui-en">${c.rows.length} classes · reaches maamar ${far} of ${total}</span><span class="ui-he" lang="he" dir="rtl">${c.rows.length} שיעורים · מגיע עד מאמר ${far} מתוך ${total}</span></span></div>`;
+    const taught = taughtHtml(c.rows);
+    const gauge = `<div class="hm-gauge">${hoursHtml(c.seconds)}<span class="hm-gauge-sub"><span class="ui-en">${c.rows.length} classes · reaches maamar ${far} of ${total}</span><span class="ui-he" lang="he" dir="rtl">${c.rows.length} שיעורים · מגיע עד מאמר ${far} מתוך ${total}</span>${taught ? ` · ${taught}` : ''}</span></div>`;
     const crumbs = '';
     const playAll = c.rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
     return `${crumbs}${pageHead(ctx, courseTitle(ctx, c))}${gauge}${why}<div data-ms-queue data-ms-course>${progress}${playAll}${sections}</div>${pagerHtml(ctx, paging)}`;

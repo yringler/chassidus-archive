@@ -9,7 +9,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type Crumb, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { siblings } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { classes, classHref, dt, leaf, groupPiece, groupPlain, groupTitle, othersLink, partsHtml, partX, pdfLink, SEP, unitOf, type MGroup } from './lib';
+import { classes, classHref, dt, leaf, groupPiece, groupPlain, groupTitle, othersLink, partsHtml, partX, pdfLink, SEP, unitOf, whenHtml, type MGroup } from './lib';
 
 interface UnitPage { uid: number; rows: RecordingDetail[] }
 
@@ -75,7 +75,7 @@ const unit: ModuleDef = {
     const home = homeOf(ctx, d.rows);
     const work = leaf(ctx, d.rows[0]?.work ?? []);
     const sefer = work ? ctx.subjectHtml(work) : '';
-    const sub = [sefer, partsHtml(ctx, d.rows)].filter(Boolean).join(SEP);
+    const sub = [sefer, whenHtml(ctx, d.rows), partsHtml(ctx, d.rows)].filter(Boolean).join(SEP);
     const head = pageHead(ctx, groupTitle(ctx, g), sub);
     const ids = ctx.shard(`unit-${d.uid}`, d.rows.map((r) => r.id));
     const progress = `<div class="ms-progress" data-ms-progress data-ms-ids="${esc(ids)}"><progress max="${d.rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(d.rows.length)} ${ctx.t('heard')}</span></div>`;

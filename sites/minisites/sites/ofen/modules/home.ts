@@ -4,13 +4,14 @@
  * params: those of `home`, and
  *   start?: { title: {he,en}, note?: {he,en}, items: [Item] }
  *   Item: { unit: uid, sub?: {he,en} }                 a class: its title, parts and hours from units.json
- *       | { latest: expr, sub?: {he,en}, title?: {he,en} }   the class of the latest row (by `year`, then ordinal) matching expr
+ *       | { latest: expr, sub?: {he,en}, title?: {he,en} }   the class of the latest row matching expr, by when it
+ *         was given (`class_date.taught_year`, then `recorded_date`; stated dates only), then ordinal
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
 import home from '../../../framework/modules/home/index';
 import { archiveHtml, heroLines, speakerTotal, swapHeroStats } from '../../_lib/headline';
-import { classes, classHref, groupTitle, oneTeacher, params, partsHtml, pdfLink, yearOfRow } from './lib';
+import { classes, classHref, groupTitle, oneTeacher, params, partsHtml, pdfLink } from './lib';
 
 interface Item { unit?: number; latest?: unknown; sub?: Bilingual; title?: Bilingual }
 interface Start { title?: Bilingual; note?: Bilingual; items?: Item[] }
@@ -29,7 +30,9 @@ const ofHome: ModuleDef = {
       let uid: number | undefined = it.unit;
       if (it.latest !== undefined) {
         const rows = ctx.filter(ctx.rows, it.latest).filter((r) => cl.of.has(r.id));
-        const last = rows.sort((a: RecordingDetail, b: RecordingDetail) => (yearOfRow(b) ?? 0) - (yearOfRow(a) ?? 0) || b.o - a.o)[0];
+        const y = (r: RecordingDetail) => r.class_date?.taught_year ?? 0;
+        const d = (r: RecordingDetail) => r.class_date?.recorded_date ?? '';
+        const last = rows.sort((a: RecordingDetail, b: RecordingDetail) => y(b) - y(a) || d(b).localeCompare(d(a)) || b.o - a.o)[0];
         uid = last ? cl.of.get(last.id) : undefined;
       }
       const rows = uid !== undefined ? cl.byUid.get(uid) : undefined;

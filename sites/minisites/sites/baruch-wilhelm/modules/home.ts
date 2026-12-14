@@ -6,7 +6,7 @@
  */
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { AVOS_WORKS, chapters, nextUpHtml, PARSHA_WORKS, progressHtml, SEP, seriesRows, stats, t2, talkRows, tanyaBooks, workName } from './lib';
+import { AVOS_WORKS, chapters, nextUpHtml, PARSHA_WORKS, progressHtml, SEP, seriesRows, speakerName, stats, t2, talkRows, tanyaBooks, workName } from './lib';
 
 function path(ctx: SiteCtx, module: string, withVar = false): string {
   const r = ctx.routes.find((x) => x.module === module && x.path.includes(':') === withVar);
@@ -35,7 +35,7 @@ const home: ModuleDef = {
       ? `<a class="bw-start-a" href="${esc(`${ctx.base}${bookPath(first.slug)}#r${c0.rows[0]?.id}`)}"><span class="bw-start-k">${t2('Start here', 'מתחילים כאן')}</span> ${ctx.b(workName(ctx, first.work))}: <span dir="auto">${esc(c0.title)}</span></a>`
       : '';
 
-    out.push(`<header class="ms-hero bw-hero"><p class="bw-kicker">${t2('A course in Chassidus', 'סדר לימוד בחסידות')}</p><h1>${ctx.b(ctx.site.name)}</h1>
+    out.push(`<header class="ms-hero bw-hero"><p class="bw-kicker">${t2('A course in Chassidus', 'סדר לימוד בחסידות')}</p><h1>${speakerName(ctx)}</h1>
 <p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>
 <p class="bw-total">${stats(ctx, ctx.rows)}${SEP}${t2('all in Hebrew, from Otzar HaChassidus', 'הכל בלשון הקודש, מאוצר החסידות')}</p>
 <p class="bw-start">${start}<a class="ms-btn bw-week" href="${esc(`${ctx.base}/today`)}">${t2('This week’s parsha', 'פרשת השבוע')}</a></p></header>`);

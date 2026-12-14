@@ -14,11 +14,11 @@ A curriculum. The archive's speaker page is one flat list of 1,555 rows, and the
 | Slice | Filter / field | Count |
 |---|---|---|
 | All | `speaker(58)` | **[V]** 1,555 rec / 966.9 h (1,616 raw); otzer 1,252, HM 303; `l` he 1,245, yi 310 |
-| Courses | series with 5+ rows (21) + classes `30612`, `30613` | **[V]** 23 courses, 1,489 rows / 920 h |
+| Courses | series with 5+ rows (24, among them the class series `30612`, `30613`, `series_method` `hm_class`, and `1005615`, `otzer_subject`) | **[V]** 24 courses, 1,500 rows / 924 h (pipeline d1-13) |
 | Courses in לשון הקודש / אידיש | `Series.lang`, or the class rows' `l` | **[V]** 16 / 7 courses |
 | Tanya | `has(work,"work:tanya")` | **[V]** 494 (Likkutei Amarim 306, Igeres HaKodesh 92, Shaar HaYichud 49, Igeres HaTeshuva 26, Kuntres Acharon 18) |
 | Sefer HaMaamarim / Melukat | `work:sefer_hamaamarim`, `…_melukat` | **[V]** 301 / 88; series 1004111 (293) holds both |
-| Kuntres HaAvoda / HaTefila / UMaayan | `work:kuntres_*` | **[V]** 89 (he 59 in series 1003876, yi 30 in class 30613) / 29 / 46 (class 30612) |
+| Kuntres HaAvoda / HaTefila / UMaayan | `work:kuntres_*` | **[V]** 89 (he 59 in series 1003876, yi 30 in series 30613) / 29 / 46 (series 30612) |
 | Siddur im Dach, Derech Mitzvosecha, Derech Chaim, Shaar HaYichud (Mitteler) | `work:` | **[V]** 157, 64, 57, 35 |
 | Avodas hatefila | `has(topics,"topic:tefila")` | **[V]** 193 |
 | Maamarim | distinct `piece_sid` | **[V]** 120 maamarim, 725 rows |
@@ -44,7 +44,7 @@ A curriculum. The archive's speaker page is one flat list of 1,555 rows, and the
 304 pages (+404). Largest list: course 1004111 (293 rows, 2 pages, `data-paged-why`).
 
 ## Course order (fields only)
-Chapters: a row's sections of the course's work (`section`), in the order the course's rows first reach them (`Series.r`, which is in book order). A row on two or three sections sits under a heading naming them; a row on more is a range. Rows with no section sit under their maamar (`piece_sid`). Classes: `units[0].uid` (for a class course, that class), in first-reached order; parts by `units[].ord`. This keeps every class's parts together, where `Series.r` interleaves them (data gap 1). A page with more than 8 chapters groups them in runs ("פרק א – פרק ו"); a page with more than 12 rows opens with its groups closed.
+Chapters: a row's sections of the course's work (`section`; one chapter per row since team 5's `section_method` `title_narrow`), the finest level only (a Torah Or row's `book` section is dropped beside its `parsha`, `Subject.level`), in book order (`Subject.ord` from the root down: the title page and introductions first). A row on two sections (Kuntres UMaayan "ג וד", which spans both) sits under a heading naming both. Rows with no section sit under their maamar (`piece_sid`), after the chapters. Classes and parts: `Series.r`, which follows unified `series_pos` (`Series.order_method`: section → class → part), a row's class its primary unit (`UnitRef.primary`), its part `units[].ord`. A page with more than 8 chapters groups them in runs ("פרק א – פרק ו"); a page with more than 12 rows opens with its groups closed. A course whose rows are 80% or more dated says when it was taught ("Taught 5776–5777", `class_date.taught_year`): 30612, 30613 and 19309.
 
 Coverage: the work's leaf `section` subjects (`Subject.parent`, `facet`), in `Subject.ord` order; a tick is filled when a course row carries that section. Rows tagged with more than 3 sections don't count (they carry the kuntres' range, not a chapter: data gap 3). "Whole sefer" means every section is covered. Over 80 sections (Sefer HaMaamarim): the numbers only.
 
@@ -78,23 +78,26 @@ A syllabus pinned inside a sefer's cover. A deep ink-blue cover band (header, ca
 ```
 
 ## Data gaps (for the upstream batch in `unified/`; the site designs around each)
-1. **Class order within a series.** `Series.r` (`order: section`) sorts by section, then `part_no`, so two classes on one section interleave (1004111: 118 unit breaks; Torah Or 1002211: 76; Siddur 1003969: 45; Likkutei Torah 1003497: 33; Or HaTorah 1005044: 33; Kuntres Acharon 1003848: 4). Wanted: section → class (unit) → part. The order of classes within one section (maamarim within a parsha) has no field at all; a position field would fix it.
-2. **Kuntres UMaayan has no series.** 46 rows / 42.5 h, HM Yiddish, class 30612, `series_id` null. The site lists the class as a course (`units` in `site.json`); a series row would give it a proper name and `sections_covered`.
-3. **Yiddish Kuntres HaAvoda: no series, no per-row sections.** 30 rows / 26.9 h, HM, class 30613: every row carries all seven `sec:kuntres_haavoda:1..7` (the category's range). The course page is one undivided list of the class's 30 parts, with no chapter outline and no coverage bar. Wanted: per-row `section` (from the HM item titles' chapter, a pipeline step with a `*_method`) and a series.
-4. **Two works have no sections:** Or HaTorah (49 rows, 3 classes) and Kuntres Acharon (18, pieces only): outlined by maamar (`piece_sid`), no coverage bar.
+Switched to the data (pipeline d1-12 and d1-13, `sites/docs/integration-todo.md` "Data gaps from the speaker mini-sites"):
+1. **Class order within a series** (gap 2). **Done**: `Series.r` follows `placements.series_pos` (`order_method` `section_class_part` / `parsha_class_part`); 0 interleaving classes in every course (1004111 had 118). The course page's own class-first re-sort is gone (`course.ts` `chapters`): chapters are in `Subject.ord`, rows within a chapter in `Series.r`. The front-matter order is still wrong *in* `Series.r` (Likkutei Amarim 1003566 runs הקדמת המלקט before דף השער: `series_pos` sorts sections by the pre-d1-13 order), which the chapter sort by `Subject.ord` covers; the fix belongs in `unified/scripts/courses.py` / `series_pos`.
+2. **Kuntres UMaayan has no series** (gap 4). **Done**: series 30612 (`series_method` `hm_class`). The site's hand list of class courses (`units: [30612, 30613]` in `site.json`) and the class-course code in `lib.ts` / `course.ts` are gone; the course is `/courses/30612/` (was `/courses/u30612/`).
+3. **Yiddish Kuntres HaAvoda: no series, no per-row sections** (gaps 4, 6). **Done**: series 30613, and each of its 30 rows is on one chapter (`section_method` `title_narrow`). Its course page now has the chapter outline (פרק א … ז) and the coverage bar (7 of 7: "whole sefer"); `MAX_ROW_SECTIONS` (a row on more than three sections did not count toward coverage) is gone, as no row carries a range now.
+4. **Two works had no sections** (gap 6, team 5). **Done in part**: Or HaTorah's 49 rows are on its parts (`section_method` `title`: Inyanim 35, Shir HaShirim 12, Pesach, Bamidbar), so course 1005044 is outlined by part; Kuntres Acharon 15 of 18 are on a siman (course 1003848 by siman, with its coverage bar), 3 still on none (**Open**: no siman evidence), listed by maamar after the simanim.
 5. **Language pairing.** No field links "the same sefer in the other language"; the site pairs courses by `Series.work` (a field). Not blocking.
-6. **Rows outside any class:** 121 rows have no unit (37 in HM 722); each is shown as a class of one. 5 rows have no `part_no`.
-7. **HM series names.** HM 716 and 722 are `Series.name` "ר' חיים שלום דייטש / Series #1" / "#2"; the site composes "תניא - לקוטי אמרים · סדרה 1" from `Series.segments` and `series_no`. A display name with the work in `Series.name` would serve every site.
-8. **Front matter order in coverage bars.** `Subject.ord` of Likkutei Amarim's named sections (דף השער, הקדמת המלקט) sorts them after the numbered chapters, (and a `v1` section) so the bar's front-matter ticks sit at its end; ords 54–58. Book order for front matter (as `start_section` already uses) on `Subject.ord` would fix it.
-9. **Biography** is not in the data.
-10. **Igeres HaKodesh rows without their part.** 3 otzer rows of series 1003777 (ids 1003777, 1003845, 1003846) carry `work: ["work:tanya"]` and sections `sec:tanya/igeres_hakodesh:10/31/32`, but not `work:tanya/igeres_hakodesh`. The sefarim board leaves `work:tanya` off (its parts are listed), so these 3 are on no sefer entry. The part work should follow from the row's section (`Subject.parent` of the section).
-11. **Sefer HaMaamarim and Melukat overlap.** 85 rows carry both `work:sefer_hamaamarim` and `work:sefer_hamaamarim_melukat` (series 1004111's work plus the row's own), and 7 carry `work:sefer_hamaamarim` with `work:pirkei_avos`. The board shows Melukat as a sub-entry of Sefer HaMaamarim (`nest` in site.json) so it does not read as a separate 88; a `Subject.parent` from Melukat to Sefer HaMaamarim (or one work per row) would make that a field.
+6. **Rows outside any class:** 121 rows have no unit (37 in HM 722); each is shown as a class of one. Every course row now has a `part_no`.
+7. **HM series names** (gap 17). **Done**: `Series.name` `תניא - לקוטי אמרים / Series #1` (`name_method` `hm_path_work`). The site still composes its label from `Series.segments` and `series_no` ("תניא - לקוטי אמרים · סדרה 1"), because `name` carries the English token "Series #1" in a Hebrew name; both are fields. A class series (`hm_class`) is titled by its `work` (its category's own title is the range, "פרק א - פרק ז").
+8. **Front matter order in coverage bars** (gap 7). **Done**: Likkutei Amarim front matter has `Subject.ord` 1–4 (`ord_method` `front_matter`); the bars and chapter outlines put them first. Book-level sections (`level` `book`) are left out of the bars.
+9. **Biography** is not in any source (gap 14); the about page stays a draft.
+10. **Igeres HaKodesh rows without their part** (gap 9). **Done**: 1003777, 1003845, 1003846 now carry `work:tanya/igeres_hakodesh` (`fills` `section_parent`) and sit on the sefer board. No site change.
+11. **Sefer HaMaamarim and Melukat overlap** (gap 17). Recorded upstream in `unified/data/vocab/work_relations.json`, but not carried into the sites' data (no `Subject.parent` or relation field), so the board keeps `nest` in site.json. Wanted: the relation in `subjects.json`.
+12. **Dates** (gap 1). 116 of 1,555 rows have a stated year (`class_date.taught_year`: HM file names), all on a few HM classes: only those three courses say when they were taught; no "latest" or by-year page (7%).
+13. **Section labels** (gap 7 **Open**): 49 sections archive-wide still have no `label_en`.
 
 ## Acceptance
 - Home total reads 1,555 / 967 h. **Pass.**
 - Likkutei Amarim (1003566) shows 55 of 58 sections and plays in chapter order. **Pass** (no section descends in the built page).
 - No class's parts interleave with another's on any course page. **Pass** (all 23 courses checked over the built HTML: every class contiguous, parts ascending).
-- Kuntres UMaayan has a course page: `/courses/u30612/`. **Pass.**
+- Kuntres UMaayan has a course page: `/courses/30612/` (its series since d1-12; was `/courses/u30612/`). **Pass.**
 - `find dist/mini/reb-chaim-shalom -type d -name page`: only `courses/1004111/page` (2 pages). **Pass.**
 - `npm run check:consumable`: no cell above the baseline; the site adds no failures. **Pass.**
 
