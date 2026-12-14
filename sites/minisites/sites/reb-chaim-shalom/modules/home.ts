@@ -14,7 +14,7 @@ import home from '../../../framework/modules/home/index';
 import { num } from '../../../framework/shared/format';
 import { archiveHtml, heroLines, speakerTotal, swapHeroStats } from '../../_lib/headline';
 import { pieceKey } from './maamarim';
-import { allCourses, byRebbe, courseByKey, courseHref, courseTitle, langChip, oneTeacher, params, rebbeAnchor, rebbeLabel } from './lib';
+import { allCourses, byRebbe, coursesHtml, courseByKey, courseHref, courseTitle, langChip, oneTeacher, params, rebbeAnchor, rebbeLabel } from './lib';
 
 interface StartP { course?: string; piece?: string; label: Bilingual; sub?: Bilingual }
 interface LangP { lang: string; href: string; label: Bilingual }
@@ -59,7 +59,7 @@ const rcHome: ModuleDef = {
     if (langs.length) {
       const items = langs.map((l) => {
         const cs = allCourses(ctx).filter((c) => c.lang === l.lang);
-        return `<li><a href="${esc(ctx.base + l.href)}"><span class="rc-lang rc-lang-${esc(l.lang)}">${ctx.b(l.label)}</span> <span class="ms-n">${num(cs.length)} ${ctx.b({ en: 'courses', he: 'קורסים' })} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(cs.flatMap((c) => c.rows))}</span></a></li>`;
+        return `<li><a href="${esc(ctx.base + l.href)}"><span class="rc-lang rc-lang-${esc(l.lang)}">${ctx.b(l.label)}</span> <span class="ms-n">${coursesHtml(ctx, cs.length)} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(cs.flatMap((c) => c.rows))}</span></a></li>`;
       }).join('');
       blocks.push(`<nav class="rc-langs" aria-label="language"><h2 class="rc-langs-h">${ctx.b({ en: 'Courses by language', he: 'קורסים לפי שפה' })}</h2><ul>${items}</ul></nav>`);
     }
@@ -68,7 +68,7 @@ const rcHome: ModuleDef = {
     if (rb) {
       const items = byRebbe(ctx, allCourses(ctx)).map((g) => {
         const rows = g.courses.flatMap((c) => c.rows);
-        return `<li><a href="${esc(`${ctx.base}${rb.href}#${rebbeAnchor(g.rebbe)}`)}"><span class="rc-shelf-t">${rebbeLabel(ctx, g.rebbe)}</span><span class="ms-n">${num(g.courses.length)} ${ctx.b({ en: 'courses', he: 'קורסים' })} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(rows)}</span></a></li>`;
+        return `<li><a href="${esc(`${ctx.base}${rb.href}#${rebbeAnchor(g.rebbe)}`)}"><span class="rc-shelf-t">${rebbeLabel(ctx, g.rebbe)}</span><span class="ms-n">${coursesHtml(ctx, g.courses.length)} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(rows)}</span></a></li>`;
       }).join('');
       blocks.push(`<section class="rc-home-rebbeim"><h2>${ctx.b(rb.title ?? { en: 'By Rebbe', he: 'לפי רבי' })}</h2><ol class="rc-shelves">${items}</ol></section>`);
     }

@@ -210,3 +210,13 @@ ms-player::part(play) { background: var(--ms-ochre-text); color: #fff; }
 .rc-ch + .rc-ch { margin-block-start: var(--wa-space-s); }
 .rc-ch-t { font-size: var(--wa-font-size-m); margin: var(--wa-space-xs) 0; border-block-end: 2px solid var(--ms-margin); color: var(--wa-color-text-link); }
 .rc-ch-t .ms-n { font-family: var(--wa-font-family-body); font-weight: 400; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+
+/* Phones: the stats under the name, each figure kept whole; the doors two to a row. */
+.rc-shelf-t { flex: none; }
+.rc-shelves .ms-n, .rc-langs .ms-n { text-align: end; }
+@media (max-width: 40rem) {
+  .rc-shelves a { flex-direction: column; gap: 0; }
+  .rc-shelves .ms-n { text-align: start; }
+  .rc-langs a { flex-wrap: wrap; border-radius: var(--wa-border-radius-l); }
+  .ms-doors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -87,6 +87,8 @@ A syllabus pinned inside a sefer's cover. A deep ink-blue cover band (header, ca
 7. **HM series names.** HM 716 and 722 are `Series.name` "ר' חיים שלום דייטש / Series #1" / "#2"; the site composes "תניא - לקוטי אמרים · סדרה 1" from `Series.segments` and `series_no`. A display name with the work in `Series.name` would serve every site.
 8. **Front matter order in coverage bars.** `Subject.ord` of Likkutei Amarim's named sections (דף השער, הקדמת המלקט) sorts them after the numbered chapters, (and a `v1` section) so the bar's front-matter ticks sit at its end; ords 54–58. Book order for front matter (as `start_section` already uses) on `Subject.ord` would fix it.
 9. **Biography** is not in the data.
+10. **Igeres HaKodesh rows without their part.** 3 otzer rows of series 1003777 (ids 1003777, 1003845, 1003846) carry `work: ["work:tanya"]` and sections `sec:tanya/igeres_hakodesh:10/31/32`, but not `work:tanya/igeres_hakodesh`. The sefarim board leaves `work:tanya` off (its parts are listed), so these 3 are on no sefer entry. The part work should follow from the row's section (`Subject.parent` of the section).
+11. **Sefer HaMaamarim and Melukat overlap.** 85 rows carry both `work:sefer_hamaamarim` and `work:sefer_hamaamarim_melukat` (series 1004111's work plus the row's own), and 7 carry `work:sefer_hamaamarim` with `work:pirkei_avos`. The board shows Melukat as a sub-entry of Sefer HaMaamarim (`nest` in site.json) so it does not read as a separate 88; a `Subject.parent` from Melukat to Sefer HaMaamarim (or one work per row) would make that a field.
 
 ## Acceptance
 - Home total reads 1,555 / 967 h. **Pass.**
@@ -95,3 +97,13 @@ A syllabus pinned inside a sefer's cover. A deep ink-blue cover band (header, ca
 - Kuntres UMaayan has a course page: `/courses/u30612/`. **Pass.**
 - `find dist/mini/reb-chaim-shalom -type d -name page`: only `courses/1004111/page` (2 pages). **Pass.**
 - `npm run check:consumable`: no cell above the baseline; the site adds no failures. **Pass.**
+
+## Review (2026-12-14)
+
+Checked against `sites/dist/data/v1/` (`slices/speaker/58.json`): 1,555 canonical rows / 966.9 h on the home page; 23 courses (21 series of 5+ rows plus classes 30612, 30613) hold 1,489 rows; `/sefarim/` 1,528 rows with a work; `/sichos/` 27 without; `/tefila/all/` 193 (`topic:tefila`); `/maamarim/` 120 maamarim, 725 rows. No in-site link is broken (all 307 pages crawled, anchors included); only `courses/1004111` is paged (2 pages, with its note). Fixed in review:
+
+- "1 classes" / "1 courses" now read "1 class" / "1 course" (שיעור אחד / קורס אחד).
+- The course page's pair link read "Also inYiddish"; it has its space.
+- The two class courses (Kuntres UMaayan, Kuntres HaAvoda in Yiddish) showed the language twice (title and chip); the chip alone carries it now. The `<title>` keeps it, to tell the two Kuntres HaAvoda courses apart.
+- The sefarim board listed Sefer HaMaamarim Melukat as its own top entry beside Sefer HaMaamarim, though 85 of its 88 rows are also in Sefer HaMaamarim's 301; it is a sub-entry now (data gap 11).
+- Phone: the home page's Rebbe shelves and language pills broke "125 שעות" across lines; the stats now sit under the name, and the doors are two to a row.

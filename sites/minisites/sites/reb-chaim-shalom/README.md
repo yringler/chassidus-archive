@@ -14,7 +14,7 @@ Build: `npm run build:mini -- --site reb-chaim-shalom` (in `sites/`). Acceptance
 
 ## Site modules
 
-`index`, `toc`, `section`, `maamarim`, `piece`, `plus` are reb-yoel's single-teacher modules, copied unchanged except: `index` and `toc` open a sefer page with its courses (`coursesOnHtml`), `maamarim` shows owners as closed groups with an index. New here:
+`index`, `toc`, `section`, `maamarim`, `piece`, `plus` are reb-yoel's single-teacher modules, copied unchanged except: `index` and `toc` open a sefer page with its courses (`coursesOnHtml`), `index` takes `nest: {work: parentWork}` to show a work as a sub-entry of another on the board, `maamarim` shows owners as closed groups with an index. New here:
 
 | module | does |
 |---|---|

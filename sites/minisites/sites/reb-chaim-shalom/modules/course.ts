@@ -21,7 +21,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { chunkGroups, group, PAGE_SIZE, pagePath, pagerHtml, pageTitle, partLabel, secAllButton, sectionIndex, secId, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { allCourses, courseByKey, courseHref, courseTitle, coverageHtml, isComplete, langChip, rebbeLabel, type Course } from './lib';
+import { allCourses, classesHtml, courseByKey, courseHref, courseTitle, coverageHtml, isComplete, langChip, rebbeLabel, type Course } from './lib';
 
 /** Most chapters on a page shown as a group each; more are grouped in runs. */
 const BLOCK = 8;
@@ -138,12 +138,12 @@ const rcCourse: ModuleDef = {
     const pair = allCourses(ctx).filter((o) => o.key !== c.key && o.work && o.work === c.work && o.lang !== c.lang);
     for (const o of pair) {
       const h = courseHref(ctx, o);
-      if (h) tags.push(`<a class="rc-pair" href="${esc(h)}">${ctx.b({ en: 'Also in', he: 'גם ב' })}${ctx.t(o.lang ?? 'he')}${pair.length > 1 ? `: ${courseTitle(ctx, o).html}` : ''}</a>`);
+      if (h) tags.push(`<a class="rc-pair" href="${esc(h)}">${ctx.b({ en: 'Also in ', he: 'גם ב' })}${ctx.t(o.lang ?? 'he')}${pair.length > 1 ? `: ${courseTitle(ctx, o).html}` : ''}</a>`);
     }
     const back = ctx.href('site:courses', (q) => !q['lang']);
     if (back) tags.push(`<a class="ry-back" href="${esc(back)}">${ctx.b({ en: 'All courses', he: 'כל הקורסים' })}</a>`);
     const units = new Set(all.map((r) => r.units[0]?.uid ?? `r${r.id}`)).size;
-    const sub = `${ctx.b({ en: `${num(units)} classes`, he: `${num(units)} שיעורים` })} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(all)}`;
+    const sub = `${classesHtml(ctx, units)} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(all)}`;
     const ids = ctx.shard(`ids-${c.key}`, all.map((r) => r.id));
     const progress = `<div class="ms-progress" data-ms-progress data-ms-ids="${esc(ids)}"><progress max="${all.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(all.length)} ${ctx.t('heard')}</span></div>`;
     const playAll = all.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';

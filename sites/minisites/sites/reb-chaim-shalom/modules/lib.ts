@@ -244,9 +244,10 @@ export function courseTitle(ctx: SiteCtx, c: Course): SeriesLabel {
   if (c.series) return seriesLabel(ctx, c.series, false);
   return ctx.cache(`rc:ctitle:${c.key}`, () => {
     const w = c.work ? ctx.subject(c.work) : undefined;
+    // The plain title (for <title>) keeps the language; the HTML title leaves it to the chip.
     const he = [w?.label_he ?? w?.label_en ?? '', c.lang ? LANG_HE[c.lang] : ''].filter(Boolean);
     const en = [w?.label_en ?? w?.label_he ?? '', c.lang ? LANG_EN[c.lang] : ''].filter(Boolean);
-    const html = [c.work ? ctx.subjectHtml(c.work) : '', c.lang ? ctx.t(c.lang) : ''].filter(Boolean).join(' <span class="ms-sep" aria-hidden="true">·</span> ');
+    const html = c.work ? ctx.subjectHtml(c.work) : (c.lang ? ctx.t(c.lang) : '');
     return { html, plain: { he: he.join(' · '), en: en.join(' · ') }, lang: c.lang };
   });
 }
@@ -320,7 +321,7 @@ export function courseCards(ctx: SiteCtx, list: Course[]): string {
     const st = ctx.stats(c.rows);
     const done = isComplete(ctx, c) ? ` <span class="ms-badge">${ctx.b({ en: 'Whole sefer', he: 'כל הספר' })}</span>` : '';
     const units = new Set(c.rows.map((r) => r.units[0]?.uid ?? `r${r.id}`)).size;
-    const meta = `<span class="rc-card-meta">${langChip(ctx, c.lang)} <span class="rc-nh">${ctx.b({ en: `${num(units)} classes · ${num(st.n)} recordings · ${num(st.h)} h`, he: `${num(units)} שיעורים · ${num(st.n)} הקלטות · ${num(st.h)} שעות` })}</span>${done}</span>`;
+    const meta = `<span class="rc-card-meta">${langChip(ctx, c.lang)} <span class="rc-nh">${ctx.b({ en: `${units === 1 ? '1 class' : `${num(units)} classes`} · ${num(st.n)} recordings · ${num(st.h)} h`, he: `${units === 1 ? 'שיעור אחד' : `${num(units)} שיעורים`} · ${num(st.n)} הקלטות · ${num(st.h)} שעות` })}</span>${done}</span>`;
     const ids = ctx.shard(`ids-${c.key}`, c.rows.map((r) => r.id));
     const progress = `<div class="rc-card-pr" data-ms-course><div class="ms-progress" data-ms-progress data-ms-ids="${esc(ids)}"><progress max="${st.n}" value="0"></progress><span class="ms-progress-t"><span data-ms-heard>0</span> / ${num(st.n)} ${ctx.t('heard')}</span></div></div>`;
     const inner = `<span class="rc-card-t">${t.html}</span>${meta}${coverageHtml(ctx, c)}`;
@@ -364,4 +365,13 @@ export function afterHead(html: string, block: string): string {
   if (!block) return html;
   const at = html.indexOf('</header>');
   return at < 0 ? block + html : html.slice(0, at + 9) + block + html.slice(at + 9);
+}
+
+/** "N classes" / "N courses" with the singular for one. */
+export function classesHtml(ctx: SiteCtx, n: number): string {
+  return ctx.b(n === 1 ? { en: '1 class', he: 'שיעור אחד' } : { en: `${num(n)} classes`, he: `${num(n)} שיעורים` });
+}
+
+export function coursesHtml(ctx: SiteCtx, n: number): string {
+  return ctx.b(n === 1 ? { en: '1 course', he: 'קורס אחד' } : { en: `${num(n)} courses`, he: `${num(n)} קורסים` });
 }

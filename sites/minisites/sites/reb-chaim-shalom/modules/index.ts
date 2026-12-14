@@ -196,9 +196,18 @@ const ryIndex: ModuleDef = {
     const link = (k: string) => (by === 'work' ? tocHref(ctx, k) : null) ?? keyHref(ctx, p, k);
     const items: string[] = [];
     const nested = by === 'work';
+    // `nest`: works shown as a sub-entry of another work that holds the same rows (site.json),
+    // besides a part of a work (`work:tanya/likkutei_amarim` under `work:tanya`).
+    const nest = (p['nest'] && typeof p['nest'] === 'object' ? p['nest'] : {}) as Record<string, string>;
+    const parentOf = (k: string): string | null => {
+      const n = nest[k];
+      if (n && m.has(n)) return n;
+      const cut = k.lastIndexOf('/');
+      return cut > 0 && m.has(k.slice(0, cut)) ? k.slice(0, cut) : null;
+    };
     for (const k of keys) {
-      if (nested && k.includes('/') && m.has(k.slice(0, k.lastIndexOf('/')))) continue;
-      const kids = nested ? keys.filter((x) => x.startsWith(`${k}/`)) : [];
+      if (nested && parentOf(k) !== null) continue;
+      const kids = nested ? keys.filter((x) => x !== k && (parentOf(x) === k || x.startsWith(`${k}/`))) : [];
       const sub = kids.length ? `<ul class="ry-board-sub">${kids.map((x) => entry(ctx, link(x), ctx.subjectHtml(x), m.get(x) ?? [])).join('')}</ul>` : '';
       items.push(entry(ctx, link(k), ctx.subjectHtml(k), m.get(k) ?? [], sub));
     }

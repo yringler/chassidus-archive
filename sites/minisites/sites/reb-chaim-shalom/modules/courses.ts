@@ -12,7 +12,7 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { allCourses, byRebbe, courseCards, params, rebbeAnchor, rebbeLabel, strList, type Course } from './lib';
+import { allCourses, byRebbe, courseCards, coursesHtml, params, rebbeAnchor, rebbeLabel, strList, type Course } from './lib';
 
 const rcCourses: ModuleDef = {
   name: 'site:courses',
@@ -27,7 +27,7 @@ const rcCourses: ModuleDef = {
     if (path.length) list = path.map((k) => list.find((c) => c.key === k)).filter((c): c is Course => c !== undefined);
     const rows = list.flatMap((c) => c.rows);
     const intro = p['intro'] ? `<p class="ry-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
-    const head = pageHead(ctx, ctx.b(page.title), `${num(list.length)} ${ctx.b({ en: 'courses', he: 'קורסים' })} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(rows)}`);
+    const head = pageHead(ctx, ctx.b(page.title), `${coursesHtml(ctx, list.length)} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(rows)}`);
     let body: string;
     if (path.length) body = courseCards(ctx, list);
     else {
