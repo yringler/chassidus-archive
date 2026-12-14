@@ -278,9 +278,12 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     }
     const want = [...(z.year_place ? [z.year_place.cal] : []), ...z.subject_cal].filter((x) => sidSet.has(x));
     if (JSON.stringify([...new Set(want)]) !== JSON.stringify(d.cal)) bad(`${d.id}: cal ${d.cal.join(';')} is not its year place and subjects' sids`);
+    const facets = new Set([...d.topics ?? [], ...d.persons ?? [], ...d.work, ...d.parsha]);
+    for (const x of z.subject_topics) if (sidSet.has(x) && !facets.has(x)) bad(`${d.id}: subject topic ${x} is in no facet`);
+    if (!d.genre.includes('genre:story')) bad(`${d.id}: a zichronos row without genre:story`);
   }
   for (const zs of zSubjects ?? []) {
-    for (const x of [...zs.cal, ...zs.year]) if (!sidSet.has(x)) bad(`zichronos subject ${zs.name}: ${x} is not a subject`);
+    for (const x of [...zs.cal, ...zs.year, ...zs.topics]) if (!sidSet.has(x)) bad(`zichronos subject ${zs.name}: ${x} is not a subject`);
     for (const r of zs.refs) if (index.id[r.o] !== r.id || index.src[r.o] !== 'zichronos') bad(`zichronos subject ${zs.name}: ref ${r.n} at ${r.o} is not ${r.id}`);
   }
   const kindOf = new Map(pieces.map((p) => [p.sid, p.kind]));

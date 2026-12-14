@@ -691,6 +691,10 @@ export interface ZichronosFields {
   /** The calendar and year sids those subjects give (`ZichronosSubject.cal` / `year`), without repeats. */
   subject_cal: Sid[];
   subject_year: Sid[];
+  /** The archive subjects (topic, person, work, tag, parsha sids) its index topic subjects are about (`ZichronosSubject.topics`), without repeats; the row's `topics`/`persons`/`work`/`parsha` facets carry them. */
+  subject_topics: Sid[];
+  /** Unified speakers its index topic subjects are about (`ZichronosSubject.topic_speakers`): a person the stories are about who is also a speaker in the archive (Rabbi Yoel Kahan, 8). Not the recording's speaker. */
+  subject_speakers: number[];
   /** Hebrew (5400–5799) and Gregorian years named in the title, method `derived_title_regex`: what a story is about, never a recording date. Not in the `year` facet. */
   title_heb_years: number[];
   title_greg_years: number[];
@@ -722,8 +726,8 @@ export interface ZichronosSubjectRef {
 /**
  * `sources/zichronos-subjects.json`: the 237 subjects of Rabbi Seligson's index (zichronos.app `subjects.json`),
  * in the index's order, each with its place in the year and the archive's sids for it. Recordings carry the
- * sids in their `cal` / `year` facets; a topic (people, places, books, themes) has no archive subject and lives
- * only here. Added in pipeline d1-11.
+ * sids in their `cal` / `year` facets, and a topic's archive subjects (`topics`, pipeline d1-12) in their
+ * `topics` / `persons` / `work` / `parsha` facets. Added in pipeline d1-11.
  */
 export interface ZichronosSubject {
   /** `../zichronos/data/subjects` `key` (also in `ZichronosFields.subjects`). */
@@ -749,6 +753,11 @@ export interface ZichronosSubject {
   /** The archive's year sids (`year:5741`); `[]` / null for topics. */
   year: Sid[];
   year_method: 'derived_year_number' | null;
+  /** For a `topic`: the archive subjects it is about (`person:rashi`, `work:hayom_yom`, `tag:עיריית_ליובאוויטש`), and unified speakers it is about; `[]` when nothing in the archive is the same thing. */
+  topics: Sid[];
+  topic_speakers: number[];
+  /** `derived_exact_name` (its English name equals one archive subject's label after normalizing), `hand_topic_table` (by hand), `hand_no_match` (read by hand: no archive subject is the same thing); null for non-topics. */
+  topic_method: 'derived_exact_name' | 'hand_topic_table' | 'hand_no_match' | null;
   refs: ZichronosSubjectRef[];
 }
 

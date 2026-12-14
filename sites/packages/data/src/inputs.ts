@@ -409,6 +409,10 @@ export interface ZSubject {
   cal_sids_method: '' | 'derived_calendar_key' | 'hand_occasion_table';
   year_sids: string[];
   year_sids_method: '' | 'derived_year_number';
+  /** A `topic` subject's archive subjects (unified topic/person/work/tag/parsha sids) and unified speakers it is about. */
+  topic_sids: string[];
+  topic_speaker_ids: number[];
+  topic_sids_method: '' | 'derived_exact_name' | 'hand_topic_table' | 'hand_no_match';
 }
 
 /** `../zichronos/data/subject_refs/`. */
@@ -433,9 +437,12 @@ export interface ZArchiveIds {
   year_cal_method: '' | 'derived_calendar_key';
   subject_cal_sids: string[];
   subject_year_sids: string[];
-  /** `genre:rebbe_voice` on the clips of the Rebbe's own voice (method `source_voice`). */
+  /** `genre:story` on every recording (the archive owner's statement about the collection), plus `genre:rebbe_voice` on the clips of the Rebbe's own voice. */
   genre_sids: string[];
-  genre_method: '' | 'source_voice';
+  genre_method: 'source_owner_statement' | 'source_owner_statement+source_voice';
+  /** The `topic_sids` / `topic_speaker_ids` of the recording's index subjects, in order, without repeats. */
+  subject_topic_sids: string[];
+  subject_speaker_ids: number[];
 }
 
 export interface Zichronos {

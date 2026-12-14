@@ -223,6 +223,13 @@ describe.skipIf(!haveData)('the real build', () => {
     const zs = j<ZichronosSubject[]>(DATA_FILES.zichronosSubjects);
     expect(zs.length).toBe(237);
     expect(zs.find((s) => s.name === 'Purim Katan')?.cal).toEqual(['cal:13-14']);
+    // d1-12: every zichronos row is a story (owner statement); topic subjects carry archive subjects into the facets
+    const kStory = subjects.find((s) => s.sid === 'genre:story') as Subject;
+    expect(z.every((o) => idx.f[o]?.includes(kStory.i))).toBe(true);
+    expect(zs.filter((s) => s.kind === 'topic' && s.topic_method !== null).length).toBe(165);
+    expect(zs.find((s) => s.name === 'Rashi')).toMatchObject({ topics: ['person:rashi'], topic_method: 'derived_exact_name' });
+    const rashiO = zs.find((s) => s.name === 'Rashi')?.refs[0]?.o as number;
+    expect(rowOf(rashiO)?.persons).toContain('person:rashi');
   }, 60_000);
 
   it('with hm and otzer in link mode no file names their audio hosts', () => {

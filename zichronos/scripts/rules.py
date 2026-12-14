@@ -12,6 +12,10 @@ Three families (see docs/derived-fields.md for the rules, counts and known error
 4. The archive's ids for what 1-2 found: calendar sids (`cal:09-28`, unified/data/vocab/calendar.json),
    year sids (`year:5741`) and unified speaker ids, so the shared data layer joins zichronos to the
    other sources by field, never by text. Key tables, plus two hand tables (OCCASIONS' sids, UNIFIED_SPEAKERS).
+5. topic_ids: the archive's subjects (unified topic/person/work/tag/parsha sids) and unified speakers that a
+   `topic` subject of the index is about: an exact match of the normalized English name against unified's
+   English labels and aliases, else the hand table TOPIC_TABLE (every other topic subject, read by hand).
+6. The genre of every recording: genre:story, a collection-level fact from the archive's owner.
 """
 import re
 
@@ -291,6 +295,18 @@ UNIFIED_SPEAKERS = {'Rabbi Michoel A. Seligson': 98, 'The Lubavitcher Rebbe': 87
 # The source's `voice` = `rebbe` (a clip of the Rebbe's own voice) is the archive's genre "The Rebbe's voice".
 # No other genre is set: the site is "mostly stories", but no field says which recording is one.
 REBBE_VOICE_GENRE = 'genre:rebbe_voice'
+# Every recording of zichronos.app is a story: the archive owner's statement about the whole collection
+# ("It's 100% stories", 2026-12-14). Not read from any title or field; method `source_owner_statement`.
+STORY_GENRE = 'genre:story'
+OWNER_GENRE_METHOD = 'source_owner_statement'
+
+
+def genre_ids(voice):
+    """(genre sids, method) of a recording: genre:story for every recording (owner statement), plus
+    genre:rebbe_voice when the source `voice` is `rebbe` (method then `source_owner_statement+source_voice`)."""
+    if voice == 'rebbe':
+        return [STORY_GENRE, REBBE_VOICE_GENRE], OWNER_GENRE_METHOD + '+source_voice'
+    return [STORY_GENRE], OWNER_GENRE_METHOD
 
 
 def cal_month_sid(mk):
@@ -350,3 +366,215 @@ def subject_years(parsed):
         return []
     return [f'year:{x}' for x in range(y, (ye or y) + 1)]
 
+
+
+# ---------------------------------------------------------------- 5. topic subjects -> the archive's subjects
+# A `topic` subject of the index (people, places, books, themes) gets the archive's own ids for what it is
+# about. Two steps, first match wins (docs/derived-fields.md section 6):
+#  1. TOPIC_TABLE, by hand: every topic subject the exact rule does not settle, read with its references.
+#     A value of ([], []) means "read, and the archive has no subject that is the same thing".
+#  2. derived_exact_name: the subject's name, normalized (norm_en), equals the normalized English label or a
+#     Latin alias of exactly ONE unified subject of facet topic, person, work or parsha. Several matches, or a
+#     match of another facet (genre:story for "Story"), are left to the hand table.
+# Only same-concept matches: "Camp Gan Yisrael" is not "summer camp"; "Sefer Torah" is not "writing a
+# Sefer Torah". Speakers: a subject about a person who is also a unified speaker gets that speaker_id.
+EXACT_FACETS = ('topic', 'person', 'work', 'parsha')
+
+
+def norm_en(text):
+    """Lower case, curly quotes straightened, anything but a-z0-9 a space, a leading 'the ' and a trailing
+    ', The' dropped, spaces collapsed: 'Mitteler Rebbe, The' -> 'mitteler rebbe'."""
+    import unicodedata
+    s = unicodedata.normalize('NFKD', text or '').lower()
+    s = s.replace('’', "'").replace('‘', "'")
+    s = re.sub(r'[^a-z0-9 ]+', ' ', s)
+    s = ' '.join(s.split())
+    s = re.sub(r'^the ', '', s)
+    s = re.sub(r' the$', '', s)
+    return s
+
+
+def exact_index(subjects):
+    """norm_en(label) -> set of sids, over unified subjects (dicts with sid, facet, label_en, aliases) of
+    EXACT_FACETS; English label and every alias with a Latin letter."""
+    idx = {}
+    for s in subjects:
+        if s['facet'] not in EXACT_FACETS:
+            continue
+        for lab in [s['label_en']] + [a for a in (s['aliases'] or []) if re.search('[A-Za-z]', a or '')]:
+            if lab:
+                idx.setdefault(norm_en(lab), set()).add(s['sid'])
+    return idx
+
+
+# name of the subject, exactly as subjects.json gives it -> (sids, unified speaker ids)
+TOPIC_TABLE = {
+    '770': ([], []),
+    'Accident': ([], []),
+    'Air Conditioner / Sleep': ([], []),
+    'Angels': (['tag:מלאכים'], []),
+    'Arizal (Rabbi Isaac Luria)': (['person:arizal'], []),
+    'Arts': ([], []),
+    'Baal Shem Tov, Rabbi Yisrael': (['person:baal_shem_tov'], []),
+    'Barditchev, Rabbi Levi Yitzchak': (['person:berditchever'], []),
+    'Beard, Growing a Beard': ([], []),
+    'Bikkurim (First Fruits)': (['tag:ביכורים'], []),
+    'Books': ([], []),
+    'Camp Gan Yisrael': ([], []),
+    'Car / Carriage': ([], []),
+    'Chaim Avrohom, son of the Alter Rebbe': ([], []),
+    'Chasam Sofer': ([], []),
+    'Chassid, Mode of Living': (['tag:הנהגת_חסידים'], []),
+    'Chazarah of Chassidus': ([], []),
+    'Chess': ([], []),
+    'Children of Tzivos Hashem': ([], []),
+    'Chitas (Chumash, Tehillim, Tanya)': (['tag:חתת'], []),
+    'Chuppah': ([], []),
+    'Dov Ber, the Maggid of Mezritch': (['person:maggid'], []),
+    'Drawings': ([], []),
+    'Elections': (['tag:בחירות'], []),
+    'Entebbe': ([], []),
+    'Etiquette': ([], []),
+    'Farbrengen, by year': (['tag:התוועדות'], []),
+    'Fast of Hours': ([], []),
+    'Fast': (['tag:תענית', 'tag:צום'], []),
+    'Fasts of Bhab': ([], []),
+    'Fisher, Rabbi Michoel, Dayan (England)': ([], []),
+    'Friedman, the holy Rabbi Yisrael': ([], []),
+    'Game': ([], []),
+    'Good Humor': ([], []),
+    'Gordon, Reb Yochanan': ([], []),
+    'Gorlin, Baruch': ([], []),
+    'Haftorah': ([], []),
+    'Haggadah': (['tag:הגדה_של_פסח'], []),
+    'Hakhel Year': (['topic:hakhel'], []),
+    'Harlig, Meir': ([], []),
+    'Harlig, Mordechai': ([], []),
+    'Hayom Yom, Notes and References': (['work:hayom_yom'], []),
+    'Hecht, R. Shlomo': ([], []),
+    'Hecht, R. Yaakov Yehuda': ([], []),
+    'Hemshech “Basi L’Gani”': (['tag:באתי_לגני'], []),
+    'Hemshech 5666 (1906)': (['work:hemshech_samach_vav'], []),
+    'Hemshech 5672 (1912)': (['work:hemshech_ayin_beis'], []),
+    'Holy of Holies': ([], []),
+    'Home; Jewish home': ([], []),
+    'Incident': ([], []),
+    'Mafteach, Index of Topics': ([], []),
+    'Kahan, R. Yoel': ([], [8]),
+    'Katz, R. Yaakov': ([], []),
+    'Kinus Torah': ([], []),
+    'Korbon, Korbonos': (['topic:korbanos'], []),
+    'Kuntreisim of the Rebbe Rashab': ([], []),
+    'Language': ([], []),
+    'Leap Year': (['tag:שנה_מעוברת', 'tag:שנת_העיבור'], []),
+    'Levitin, R. Shmuel': (['person:r_shmuel_levitin'], []),
+    'Lubavitch (the town)': (['tag:עיריית_ליובאוויטש'], []),
+    'Luria, R. Yitzchak (the Arizal)': (['person:arizal'], []),
+    'Maamar “Heichaltzu”': (['work:kuntres_heichaltzu'], []),
+    'Maamar “Va’eira”': ([], []),
+    'Maamorim of our Rebbeim': ([], []),
+    'Majeski, R. Yaakov Yehuda': ([], []),
+    'Medicine': (['tag:רפואה'], []),
+    'Melava Malka': (['tag:מלוה_מלכה'], []),
+    'Michtav Kloli/public message- Letter': ([], []),
+    'Mivtza Matzah': ([], []),
+    'Mivtza Neshek': ([], []),
+    'Mivtza Tefillin': (['tag:מבצע_תפילין'], []),
+    'Mivtza Ufaratzta': ([], []),
+    'Mivtza, Mivtzoim': (['topic:mivtzoim'], []),
+    'Moon, Lunar': (['tag:לבנה'], []),
+    'Neshei U’Bnos Chabad': ([], []),
+    'Newpapers, journalism': ([], []),
+    'Niggun (Melody)': ([], []),
+    'Niggun, Alter Rebbe’s (4 Bavos)': ([], []),
+    'Niggunim: Chabad Nichoach Record #1': ([], []),
+    'Niggunim: Chabad Nichoach Record #2': ([], []),
+    'Niggunim: Chabad Nichoach Record #3': ([], []),
+    'Niggunim: Chabad Nichoach Record #4': ([], []),
+    'Niggunim: Chabad Nichoach Record #5': ([], []),
+    'Niggunim: Traditional Chabad': ([], []),
+    'Niggunim of the Rebbe': ([], []),
+    'Niggunim – Of our Rebbeim (according to generational order)': ([], []),
+    'Niggunim – Of the Rebbe': ([], []),
+    'Nittel Nacht': (['tag:ניטל'], []),
+    'Number': (['tag:מספר'], []),
+    'Ohel, the': ([], []),
+    'Ohr HaChaim HaKadosh': (['person:or_hachaim'], []),
+    'One thousand, the number': ([], []),
+    'Parade': ([], []),
+    'Paritch, Rav Hillel': (['person:r_hillel_paritcher'], []),
+    'Parshas Vayeitzei': (['parsha:vayetzei'], []),
+    'Photographer': ([], []),
+    'Picture, Drawing': ([], []),
+    'Profession': ([], []),
+    'Radio': (['tag:רדיו_ומייקרפון'], []),
+    'Ramak': ([], []),
+    'Rambam, Mishneh Torah': (['work:rambam'], []),
+    'Rebbe Rashab, Maamarim of Hemshech 5666': (['person:rashab', 'work:hemshech_samach_vav'], []),
+    'Rebbe, Our Rebbes and Leaders': (['tag:רבותינו_נשיאינו', 'topic:rebbe'], []),
+    'Rebbe, The': (['person:rebbe'], []),
+    'Rebbe’s Haggadah, The': (['tag:הגדה_של_פסח'], []),
+    'Rebbe’s lulav': (['tag:לולב'], []),
+    'Rebbe’s Maamorim, The': ([], []),
+    'Rebbe’s Room': ([], []),
+    'Redemption': (['topic:geula_moshiach'], []),
+    'Reinin, Reb Sender, etc': ([], []),
+    'Release Time Classes': ([], []),
+    'Rozin, Rabbi Yosef, the Rogatchover': (['person:rogatchover'], []),
+    'Schneerson, R. Levi Yitzchak, His Teachings': (['person:r_levi_yitzchak_father_of_the_rebbe', 'work:likkutei_levi_yitzchak'], []),
+    'Schneerson, R. Yisroel Aryeh Leib': ([], []),
+    'Schneerson, Rebbetzin Chana': (['person:rebbetzin_chana'], []),
+    'Schneerson, Rebbetzin Chaya Mushka': ([], []),
+    'Schneerson, Rebbetzin Sterna Sarah': (['person:rebbetzin_sterna_sarah'], []),
+    'Sefer Torah': ([], []),
+    'Sefer Torah, of Moshiach': ([], []),
+    'Seligson, R. Avraham A., the doctor': ([], []),
+    'Shabbos Farbrengens': (['tag:התוועדות'], []),
+    'Shabbos, Events': ([], []),
+    'Shalom Zachar': ([], []),
+    'Shnas Hachinuch/Year of Education': ([], []),
+    'Shtreimel': ([], []),
+    'Shul': (['tag:בית_הכנסת'], []),
+    'Sicha, Sichos Kodesh': ([], []),
+    'Six Day War': (['tag:מלחמת_ששת_הימים'], []),
+    'Snow': ([], []),
+    'Speech, Positive': ([], []),
+    'Story': ([], []),
+    'Summer': (['tag:קיץ'], []),
+    'Tenenbaum, R. Eli’': ([], []),
+    'The Rebbe’s Library': ([], []),
+    'Thirty Years': ([], []),
+    'Time': (['tag:זמן'], []),
+    'Torah Ohr and Likkutei Torah': (['work:torah_or', 'work:likkutei_torah'], []),
+    'Torah Study, Set Times': ([], []),
+    'Torah, Oral Review': ([], []),
+    'Toras Shmuel (Book)': ([], []),
+    'Tzivos Hashem': ([], []),
+    'USA': (['tag:ארצות_הברית', 'tag:אמעריקה'], []),
+    'Wagon Ride': ([], []),
+    'Who is a Jew?': (['tag:מיהו_יהודי'], []),
+    'Year': ([], []),
+    'Yechidus': (['tag:יחידות'], []),
+    'Yehoshua Bin Nun': ([], []),
+    'Yeshiva, Study': ([], []),
+    'Yeshivas Tomchei Temimim': (['tag:תומכי_תמימים'], []),
+    'Yiddish language': ([], []),
+    'Yom Kippur War, (5734/1977)': (['tag:מלחמת_יוכ'], []),
+    'Yomim Tovim, the meals on the second floor': ([], []),
+}
+
+
+def topic_ids(name, kind, index):
+    """(sids, speaker ids, method) of one subject of the index. Only `topic` subjects get any.
+    method: `hand_topic_table` (TOPIC_TABLE gives sids or speakers), `hand_no_match` (TOPIC_TABLE: read,
+    nothing in the archive is the same thing), `derived_exact_name` (one unified subject's English label
+    or alias equals the name after norm_en), or '' (not a topic, or a topic nobody has read yet)."""
+    if kind != 'topic':
+        return [], [], ''
+    if name in TOPIC_TABLE:
+        sids, spk = TOPIC_TABLE[name]
+        return list(sids), list(spk), ('hand_topic_table' if sids or spk else 'hand_no_match')
+    got = index.get(norm_en(name), set())
+    if len(got) == 1:
+        return sorted(got), [], 'derived_exact_name'
+    return [], [], ''

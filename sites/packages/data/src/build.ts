@@ -263,14 +263,17 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       return out;
     };
     const cal = known([...(arch.year_cal_sid ? [arch.year_cal_sid] : []), ...arch.subject_cal_sids]);
+    // the index's topic subjects, filed by the facet their sid belongs to (topic: and tag: are both `topics`)
+    const zTopic = known(arch.subject_topic_sids ?? []);
+    const byFacet = (...pre: string[]): string[] => zTopic.filter((x) => pre.some((p) => x.startsWith(p)));
     rows.push({
       id: `z-${zr.id}`, kind: 'zichronos', l: LANG[zr.lang] ?? null, z: { rec: zr, arch }, folder: null, o: 0,
       r: {
         rid: null, src: 'zichronos', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
         title: zr.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source', lang: nz(zr.lang), spoken_lang: null,
         duration_s: zr.dur_sec, part_no: null,
-        rebbe: [], work: [], section: [], parsha: [], cal, year: known(arch.subject_year_sids),
-        genre: known(arch.genre_sids), topics: [], persons: [],
+        rebbe: [], work: byFacet('work:'), section: [], parsha: byFacet('parsha:'), cal, year: known(arch.subject_year_sids),
+        genre: known(arch.genre_sids), topics: byFacet('topic:', 'tag:'), persons: byFacet('person:'),
         cal_role: Object.fromEntries(cal.map((c) => [c, 'occasion' as const])),
         piece_sid: null, piece_method: null, series_id: null, cluster_id: null, xmatch_tier: null, flags: [],
       },
@@ -543,7 +546,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const HEM_WORKS = new Set(inp.hemshechim.hemshechim.map((h) => h.work));
   const hemshechField = (x: Row): { hemshech?: HemshechPlace } => {
     const h = hemshechOf(x);
-    if (!h && (x.r.work ?? []).some((w) => HEM_WORKS.has(w))) warnings.push(`${x.id}: in a hemshech's work but not in hemshech_maamarim`);
+    // a zichronos row in a hemshech's work is a story or overview ABOUT the hemshech (its index topic), not a study of one of its maamarim
+    if (!h && !x.z && (x.r.work ?? []).some((w) => HEM_WORKS.has(w))) warnings.push(`${x.id}: in a hemshech's work but not in hemshech_maamarim`);
     return h ? { hemshech: h } : {};
   };
 
@@ -571,6 +575,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           day_order: z.year_day_order ?? 0, method: z.year_method, cal: a.year_cal_sid,
         } : null,
         subjects: z.subject_keys, subject_cal: a.subject_cal_sids, subject_year: a.subject_year_sids,
+        subject_topics: a.subject_topic_sids ?? [], subject_speakers: a.subject_speaker_ids ?? [],
         title_heb_years: z.title_heb_years, title_greg_years: z.title_greg_years,
         shelf: z.shelf ? { shelf: z.shelf, group: nz(z.shelf_group), order: z.shelf_order } : null,
       },
@@ -964,6 +969,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     day: zs.day, end_month_key: nz(zs.end_month_key), end_day: zs.end_day, heb_year: zs.heb_year, heb_year_end: zs.heb_year_end,
     calendar_method: nz(zs.calendar_method), cal: zs.cal_sids, cal_method: zs.cal_sids_method || null,
     year: zs.year_sids, year_method: zs.year_sids_method || null,
+    topics: zs.topic_sids ?? [], topic_speakers: zs.topic_speaker_ids ?? [], topic_method: zs.topic_sids_method || null,
     refs: (zRefs.get(zs.key) ?? []).flatMap((r) => {
       const row = ROW.get(`z-${r.recording_id}`);
       if (!row) {
