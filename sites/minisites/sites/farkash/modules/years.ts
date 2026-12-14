@@ -24,7 +24,7 @@ const years: ModuleDef = {
       const more = loose.length ? `<span class="fk-loose">${ctx.b({ en: `+ ${num(loose.length)} other classes`, he: `ועוד ${num(loose.length)} שיעורים` })}</span>` : '';
       const big = b.year !== null ? `<span class="fk-yr">${yearNumeral(b)}</span>` : '';
       // A year line: the numeral is its name; Melukat's line is named by its volumes.
-      const t = b.year !== null ? of : b.vols.map((v) => `<span dir="auto">${esc(ctx.subject(v)?.short?.he ?? ctx.subject(v)?.label_he ?? v)}</span>`).join(SEP);
+      const t = b.year !== null ? of : `<span dir="rtl" lang="he">${b.vols.map((v) => `<span>${esc(ctx.subject(v)?.short?.he ?? ctx.subject(v)?.label_he ?? v)}</span>`).join(SEP)}</span>`;
       const meta = [b.year === null ? of : '', more].filter(Boolean).join('');
       return `<li class="fk-year"><a href="${esc(href ?? '#')}">${big}<span class="fk-year-t">${t}</span><span class="fk-lead" aria-hidden="true"></span>${nh(ctx, b.rows)}${meta ? `<span class="fk-year-m">${meta}</span>` : ''}</a></li>`;
     };

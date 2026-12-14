@@ -81,6 +81,18 @@ export function books(ctx: SiteCtx, where: unknown, rebbes: string[] = []): Book
         if (key === 'melukat' && !b.vols.includes(s)) b.vols.push(s);
       }
     }
+    // A book's Rebbe is the one every row of it carries (a row of תר"פ carries both the Rashab
+    // and the Rayatz; `rebbe[0]` alone would file the Rayatz's year under the Rashab).
+    for (const b of by.values()) {
+      if (b.key === 'melukat') continue;
+      const common = b.rows.reduce<string[] | null>((acc, r) => (acc === null ? [...r.rebbe] : acc.filter((x) => r.rebbe.includes(x))), null) ?? [];
+      if (common.length === 1) b.rebbe = common[0] as Sid;
+      else if (common.length > 1) {
+        const n = new Map<string, number>();
+        for (const r of b.rows) for (const x of r.rebbe) if (common.includes(x)) n.set(x, (n.get(x) ?? 0) + (r.rebbe.length === 1 ? 2 : 1));
+        b.rebbe = ([...n.entries()].sort((a, c) => c[1] - a[1])[0]?.[0] ?? b.rebbe) as Sid;
+      }
+    }
     // A book's year is its section's year: the year its rows carry most often.
     for (const b of by.values()) {
       if (b.key === 'melukat') continue;

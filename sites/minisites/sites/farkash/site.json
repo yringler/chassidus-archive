@@ -51,7 +51,7 @@
    {"key": "sicha", "title": {"he": "שיחה באידיש", "en": "A talk in Yiddish"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, "match": "parsha", "group": "none"}
   ]}},
 
-  {"path": "/weekly/", "module": "site:weekly", "title": {"he": "שיעור שבועי", "en": "Weekly shiur"},
+  {"path": "/weekly/", "module": "site:weekly", "title": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "nav": {"he": "שיעור שבועי", "en": "Weekly"},
    "params": {"where": {"all": [{"src": "hm"}, {"not": {"has": ["work", "work:*"]}}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}}},
 
   {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},

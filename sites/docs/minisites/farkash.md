@@ -28,7 +28,7 @@ The five doors are disjoint and cover all 531 rows.
 | Route | Module | Content | Fields | Pages |
 |---|---|---|---|---|
 | `/farkash/` | `site:home` | hero with his archive total; **Start here**: (1) this week's parsha (`/farkash/today`), (2) Tanya from chapter 1 with progress over series 1007287, (3) the whole year 5679 with progress over its 75 rows; five doors with counts | `series_id`, the doors' `where` | 1 |
-| `/farkash/maamarim/` | `site:years` | a מפתח of years by Rebbe: year numeral, "N of M maamarim", "+ N other classes", classes and hours; Melukat by volume | `section`, `rebbe`, `year`, `piece_sid`; M from `pieces.json` (`kind` maamar, same `year`, `owner` Sefer HaMaamarim or the Rebbe) | 1 |
+| `/farkash/maamarim/` | `site:years` | a מפתח of years by Rebbe (the `rebbe` every row of the year carries; see gap 10): year numeral, "N of M maamarim", "+ N other classes", classes and hours; Melukat by volume | `section`, `rebbe`, `year`, `piece_sid`; M from `pieces.json` (`kind` maamar, same `year`, `owner` Sefer HaMaamarim or the Rebbe) | 1 |
 | `/farkash/maamarim/<year>/`, `/melukat/` | `site:book` | the year by chumash, then "Yom tov and special days" (from Tishrei on); a one-part maamar is a playable row titled by its ד"ה, a longer one a line with its part count to its page; "+N" to the `maamarim` collection; rows with no `piece_sid` last under their own heading; Melukat by volume; local progress; prev / next year | `parsha` (chumash = parent subject, `ord`), `cal` (named days placed by the luach), `piece_sid`, `pieces.json` `label_he`, `speakers` | 9 |
 | `/farkash/maamarim/<year>/<piece>/` | `site:maamar` | a maamar in two or more classes: parts in class order with `part_no`, "read the maamar" (`ext_url`), "+N other teachers", prev / next | `units[].ord`, `part_no`, `ext_url` | 26 |
 | `/farkash/tanya/` | `site:tanya` | reb-yoel's toc (only his chapters), then the Kuntres classes in a closed group | `section`, `work` | 1 |
@@ -66,6 +66,8 @@ Fix upstream (`unified/`, `otzer/`, `chassidus/`), with a `*_method` field and a
 7. **Part numbers.** 5671 ולקחתם לכם: `part_no` runs …9, 11–15, 10 in class order (ordinal 30601 is part 10 but last). `piece:rebbe:5720:באתי_לגני` has two rows with `part_no` 1; one of them (34343, "תש"כ ותש"מ – השלמות") is also filed in Melukat v1.
 8. **Named days have no month.** `cal:shabbos_shuva`, `cal:parshas_shekalim`, `cal:bein_hametzarim` and the other named days have no parent month in the subjects; the site places them by the first luach day that names them (`DayCopy.named`).
 9. **No recording dates** on the otzer courses (only the upload date in `otzer/data`, which the data build does not carry), so there is no "by year taught" view. `spoken_lang` is null on all 531 rows; the rows' language is the source label `l`.
+
+10. **A year's Rebbe.** 4 of the 5 rows of 5680 (`sec:sefer_hamaamarim:rayatz:5680`) carry `rebbe` `[rashab, rayatz]` with the Rashab first, so `rebbe[0]` would file the Rayatz's year under the Rashab. The site takes the Rebbe every row of a book shares. Needed: a `rebbe` on the section subject (its parent `sec:sefer_hamaamarim:rayatz` names it, but only by sid), or the rows' `rebbe` without the Rashab where the maamar is the Rayatz's.
 
 ## Acceptance
 - Selection 531 rows / 309.4 h **[V]**.
