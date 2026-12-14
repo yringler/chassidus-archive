@@ -1,0 +1,60 @@
+{
+  "slug": "reb-shlomo-kaplan",
+  "name": {"he": "ר' שלמה קפלן", "en": "Reb Shlomo Kaplan"},
+  "tagline": {
+    "he": "מאמר אחר מאמר, שיעור אחר שיעור: הקורסים שלו באידיש ובאנגלית",
+    "en": "One maamar at a time, session by session: his courses in Yiddish and English"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "indigo", "scheme": "light"},
+  "brand_key": "#3d405b",
+  "fonts": ["david-libre", "assistant"],
+  "select": {"speaker": 59},
+  "featured": null,
+  "today": "/parsha/:parsha/",
+  "parents": {"/courses/": "/sefarim/"},
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "start": {
+        "en": [
+          {"course": "w-kuntresim-inyana-shel-toras-hachassidus", "l": "en", "why": {"en": "The Rebbe's kuntres on what Chassidus is: the place to begin.", "he": "קונטרס הרבי על מהותה של תורת החסידות: המקום להתחיל."}},
+          {"course": "m-kcqcbowe8", "l": "en", "why": {"en": "A whole maamar of the Rebbe, taught twice through.", "he": "מאמר שלם של הרבי, נלמד פעמיים מתחילתו ועד סופו."}}
+        ],
+        "yi": [
+          {"course": "w-kuntresim-inyana-shel-toras-hachassidus", "l": "yi", "why": {"en": "The same kuntres, in Yiddish.", "he": "אותו קונטרס, באידיש."}},
+          {"course": "s-k6eia10s8", "l": "yi", "why": {"en": "Derech Mitzvosecha: the mitzva of believing in G-dliness, his longest course.", "he": "דרך מצותיך: מצות האמנת אלקות, הקורס הארוך ביותר שלו."}}
+        ]
+      },
+      "long_min": 10
+    }},
+    {"path": "/english/", "module": "site:lang", "params": {"l": "en"}, "title": {"he": "באנגלית", "en": "In English"}, "nav": {"he": "אנגלית", "en": "English"}},
+    {"path": "/yiddish/", "module": "site:lang", "params": {"l": "yi"}, "title": {"he": "באידיש", "en": "In Yiddish"}, "nav": {"he": "אידיש", "en": "Yiddish"}},
+    {"path": "/sefarim/", "module": "site:sefarim", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"}, "params": {
+      "works": [
+        {"work": "work:sefer_hamaamarim_melukat", "key": "melukat", "group": "section", "intro": {"en": "The Rebbe's maamarim, each taught as a course, by volume.", "he": "מאמרי הרבי, כל מאמר כקורס, לפי כרך."}},
+        {"work": "work:derech_mitzvosecha", "key": "derech-mitzvosecha", "intro": {"en": "Nine mitzvos, in the order of the sefer.", "he": "תשע מצוות, כסדר הספר."}},
+        {"work": "work:hemshech_samach_vav", "key": "samach-vav", "intro": {"en": "Eight maamarim of the hemshech, in its order.", "he": "שמונה מאמרים מן ההמשך, כסדרו."}},
+        {"work": "work:torah_or", "key": "torah-or", "group": "parsha", "intro": {"en": "By parsha.", "he": "לפי פרשה."}},
+        {"work": "work:likkutei_torah", "key": "likkutei-torah", "group": "parsha", "intro": {"en": "By parsha.", "he": "לפי פרשה."}},
+        {"work": "work:likkutei_sichos", "key": "likkutei-sichos", "group": "section", "intro": {"en": "By volume; each sicha under its parsha or day.", "he": "לפי חלק; כל שיחה לפי פרשתה או יומה."}},
+        {"work": "work:kuntresim", "key": "kuntresim"},
+        {"work": "work:hadranim", "key": "hadranim"},
+        {"work": "work:toras_menachem", "key": "toras-menachem"},
+        {"work": "work:siddur_im_dach", "key": "siddur"}
+      ]
+    }},
+    {"path": "/sefarim/:work/", "module": "site:sefarim"},
+    {"path": "/courses/:course/", "module": "site:course"},
+    {"path": "/parsha/", "module": "site:parsha", "title": {"he": "לפי פרשה", "en": "By parsha"}, "nav": {"he": "פרשה", "en": "Parsha"}},
+    {"path": "/parsha/:parsha/", "module": "today", "params": {"by": "parsha", "cards": [
+      {"key": "maamarim", "title": {"he": "מאמרים: תורה אור ולקוטי תורה", "en": "Maamarim: Torah Or and Likkutei Torah"}, "where": {"any": [{"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}]}, "group": "none"},
+      {"key": "sichos", "title": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "where": {"has": ["work", "work:likkutei_sichos"]}, "group": "none"},
+      {"key": "more", "title": {"he": "עוד שיעורים", "en": "More classes"}, "where": {"not": {"any": [{"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}, {"has": ["work", "work:likkutei_sichos"]}]}}, "group": "none"}
+    ]}},
+    {"path": "/year/", "module": "site:year", "title": {"he": "במשך השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "Year"}},
+    {"path": "/year/:month/", "module": "site:year"},
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}
