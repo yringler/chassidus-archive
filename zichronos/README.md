@@ -12,11 +12,13 @@ A full catalog of **https://zichronos.app/**, *Zichronos of the Rebbe* (זכרו
 |---|---|
 | How the site is built, its two JSON endpoints, every source key, ids and numbers, full/short/pieces/copies, parts, what is **not** available | [docs/site.md](docs/site.md) |
 | Which fields are derived from text (month/day of the year, subject kinds and dates, years, part counts) and how accurate they are | [docs/derived-fields.md](docs/derived-fields.md) |
+| Which archive subjects (people, works, themes, places) each of the 165 topic subjects is about: 13 by exact name, 57 by hand, 95 read and left without | `data/subjects/` `topic_sids`; [docs/derived-fields.md](docs/derived-fields.md) §6 |
+| Whether any recording is the same audio as Rabbi Seligson's 417 HM/otzer recordings: checked, none (those are Yiddish daily luach readings) | [docs/derived-fields.md](docs/derived-fields.md) §8 |
 | **One row per recording**: id, number, title, description, speaker, language, listing, page URL, duration, audio URL/bytes/type, Spotify link, feed date, parts, piece→full links, shelf, month/day of the year, years, subjects | `data/recordings/` (sharded JSONL) |
 | One row per installment of a recording, with start/end and the separately posted piece | `data/installments/` |
 | One row per subject of Rabbi Seligson's index, with kind (date/occasion/month/year/topic) and calendar place | `data/subjects/` |
 | One row per subject → recording reference, with the index's label | `data/subject_refs/` |
-| The archive's ids for each recording: unified speaker (98 Seligson, 87 the Rebbe), calendar day/month sids (`cal:03-19`), year sids and `genre:rebbe_voice`, for the shared data layer of `../sites/` | `data/archive_ids/`; rules in [docs/derived-fields.md](docs/derived-fields.md) §5 |
+| The archive's ids for each recording: unified speaker (98 Seligson, 87 the Rebbe), calendar day/month sids (`cal:03-19`), year sids, the index's topic sids (`person:rashi`, `work:hayom_yom`), and genre (`genre:story` on all 916, the owner's statement; `genre:rebbe_voice` on 7), for the shared data layer of `../sites/` | `data/archive_ids/`; rules in [docs/derived-fields.md](docs/derived-fields.md) §5–7 |
 | Counts and hours of the build | `data/summary.json` |
 | Column definitions, shard format, keys | [data/README.md](data/README.md) |
 | How to recapture, rate, expected counts, quirks | [raw/README.md](raw/README.md) |

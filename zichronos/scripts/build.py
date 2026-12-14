@@ -63,18 +63,20 @@ def listing(e):
 
 
 def unified_ids():
-    """The committed unified subject sids and speaker ids (unified/data/), which the archive-id columns must name."""
+    """The committed unified subjects and speaker ids (unified/data/), which the archive-id columns must name:
+    (set of sids, set of speaker ids, the exact-name index of rules.exact_index)."""
     root = os.path.dirname(PROJ)
-    sids = {r['sid'] for r in shards.read_shards(os.path.join(root, 'unified', 'data', 'subjects'))}
+    subjects = shards.read_shards(os.path.join(root, 'unified', 'data', 'subjects'))
+    sids = {r['sid'] for r in subjects}
     speakers = {r['speaker_id'] for r in shards.read_shards(os.path.join(root, 'unified', 'data', 'speakers'))}
-    return sids, speakers
+    return sids, speakers, R.exact_index(subjects)
 
 
 def build():
     eps = load('episodes.json')
-    known_sids, known_speakers = unified_ids()
+    known_sids, known_speakers, exact = unified_ids()
     assert set(R.UNIFIED_SPEAKERS.values()) <= known_speakers, 'UNIFIED_SPEAKERS names a speaker unified does not have'
-    assert R.REBBE_VOICE_GENRE in known_sids
+    assert R.REBBE_VOICE_GENRE in known_sids and R.STORY_GENRE in known_sids
     subs = load('subjects.json')
     heads = load('audio_head.json') if os.path.exists(os.path.join(RAW, 'audio_head.json')) else {}
     for e in eps:
@@ -95,9 +97,11 @@ def build():
         p = R.parse_subject(name)
         cal_sids, cal_method = R.subject_cal(name, p)
         year_sids = R.subject_years(p)
-        missing = [x for x in cal_sids + year_sids if x not in known_sids]
+        t_sids, t_spk, t_method = R.topic_ids(name, p['kind'], exact)
+        missing = [x for x in cal_sids + year_sids + t_sids if x not in known_sids]
         assert not missing, f'subject {name}: {missing} are not unified subjects'
-        subj_ids[skey] = (cal_sids, year_sids)
+        assert set(t_spk) <= known_speakers, f'subject {name}: {t_spk} are not unified speakers'
+        subj_ids[skey] = (cal_sids, year_sids, t_sids, t_spk)
         rec_ids = []
         for pos, (n, label) in enumerate(s['r'], 1):
             tgt = by_num.get(n)
@@ -124,6 +128,7 @@ def build():
             ('ref_count', len(s['r'])), ('recording_ids', rec_ids),
             ('cal_sids', cal_sids), ('cal_sids_method', cal_method),
             ('year_sids', year_sids), ('year_sids_method', 'derived_year_number' if year_sids else ''),
+            ('topic_sids', t_sids), ('topic_speaker_ids', t_spk), ('topic_sids_method', t_method),
         ]))
 
     # ---- recordings
@@ -158,6 +163,9 @@ def build():
         skeys = subj_of.get(e['id'], [])
         s_cal = list(dict.fromkeys(x for k in skeys for x in subj_ids[k][0]))
         s_year = list(dict.fromkeys(x for k in skeys for x in subj_ids[k][1]))
+        s_topic = list(dict.fromkeys(x for k in skeys for x in subj_ids[k][2]))
+        s_spk = list(dict.fromkeys(x for k in skeys for x in subj_ids[k][3]))
+        g_sids, g_method = R.genre_ids(e.get('voice'))
         rec_rows.append(OrderedDict([
             ('key', hash_key(e['id'])), ('id', e['id']), ('n', n), ('title', e['title']), ('desc', e.get('desc', '')),
             ('speaker', speaker), ('voice', e.get('voice', '')),
@@ -190,8 +198,8 @@ def build():
             ('unified_speaker_id', R.UNIFIED_SPEAKERS[speaker]), ('unified_speaker_method', 'hand_table'),
             ('year_cal_sid', ycal), ('year_cal_method', 'derived_calendar_key' if ycal else ''),
             ('subject_cal_sids', s_cal), ('subject_year_sids', s_year),
-            ('genre_sids', [R.REBBE_VOICE_GENRE] if e.get('voice') == 'rebbe' else []),
-            ('genre_method', 'source_voice' if e.get('voice') == 'rebbe' else ''),
+            ('genre_sids', g_sids), ('genre_method', g_method),
+            ('subject_topic_sids', s_topic), ('subject_speaker_ids', s_spk),
         ]))
         topics = e.get('topics') or []
         for i, t in enumerate(topics, 1):
@@ -251,12 +259,19 @@ def summary(eps, recs, insts, subjs, refs, arch):
         ('recordings_in_a_subject', len({r['recording_id'] for r in refs if r['recording_id']})),
         ('subjects_with_cal_sids', dict(sorted(Counter(s['cal_sids_method'] or 'none' for s in subjs).items()))),
         ('subjects_with_year_sids', sum(1 for s in subjs if s['year_sids'])),
+        ('topic_subjects_by_method', dict(sorted(Counter(s['topic_sids_method'] or 'none' for s in subjs if s['kind'] == 'topic').items()))),
+        ('topic_subjects_with_ids', sum(1 for s in subjs if s['topic_sids'] or s['topic_speaker_ids'])),
+        ('topic_sids_by_facet', dict(sorted(Counter(x.split(':')[0] for s in subjs for x in s['topic_sids']).items()))),
         ('with_year_cal_sid', sum(1 for r in arch if r['year_cal_sid'])),
         ('with_subject_cal_sids', sum(1 for r in arch if r['subject_cal_sids'])),
         ('with_any_cal_sid', sum(1 for r in arch if r['year_cal_sid'] or r['subject_cal_sids'])),
         ('listed_with_any_cal_sid', sum(1 for r in arch if r['id'] in listed_ids and (r['year_cal_sid'] or r['subject_cal_sids']))),
         ('with_subject_year_sids', sum(1 for r in arch if r['subject_year_sids'])),
         ('with_genre_sids', sum(1 for r in arch if r['genre_sids'])),
+        ('by_genre_method', dict(sorted(Counter(r['genre_method'] for r in arch).items()))),
+        ('with_subject_topic_sids', sum(1 for r in arch if r['subject_topic_sids'])),
+        ('listed_with_subject_topic_sids', sum(1 for r in arch if r['id'] in listed_ids and r['subject_topic_sids'])),
+        ('with_subject_speaker_ids', sum(1 for r in arch if r['subject_speaker_ids'])),
         ('by_unified_speaker', {str(k): v for k, v in sorted(Counter(r['unified_speaker_id'] for r in arch).items())}),
     ])
 

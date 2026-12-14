@@ -95,13 +95,14 @@ export const ZichronosFieldsC = obj({
   year_place: nul(obj({
     month_key: str, month_name: str, month_order: int, day: nul(int), day_order: int, method: lit('source', 'derived_title_site_rule'), cal: str,
   })),
-  subjects: arr(int), subject_cal: sids, subject_year: sids, title_heb_years: arr(int), title_greg_years: arr(int),
+  subjects: arr(int), subject_cal: sids, subject_year: sids, subject_topics: sids, subject_speakers: arr(int), title_heb_years: arr(int), title_greg_years: arr(int),
   shelf: nul(obj({ shelf: str, group: nul(str), order: nul(num) })),
 });
 export const ZichronosSubjectC = obj({
   key: int, no: int, name: str, kind: lit('date', 'occasion', 'month', 'year', 'topic'), month_key: nul(str), month_name: nul(str),
   day: nul(int), end_month_key: nul(str), end_day: nul(int), heb_year: nul(int), heb_year_end: nul(int), calendar_method: nul(str),
   cal: sids, cal_method: nul(lit('derived_calendar_key', 'hand_occasion_table')), year: sids, year_method: nul(lit('derived_year_number')),
+  topics: sids, topic_speakers: arr(int), topic_method: nul(lit('derived_exact_name', 'hand_topic_table', 'hand_no_match')),
   refs: arr(obj({ pos: int, n: str, label: str, id: str, o: int, label_parts: arr(int), label_minutes: nul(int), label_heb_years: arr(int) })),
 });
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });

@@ -9,7 +9,7 @@ data/recordings/manifest.json     one row per entry of the site's episodes.json 
 data/installments/manifest.json   one row per installment ("topics") of a recording (1,506 rows), key `key`
 data/subjects/manifest.json       one row per subject of Rabbi Seligson's index, subjects.json (237 rows), key `key`
 data/subject_refs/manifest.json   one row per (subject, referenced recording) pair, in the index's order (439 rows), key `key`
-data/archive_ids/manifest.json    one row per recording (916): the archive's ids for it (unified speaker, calendar and year sids), key `key`
+data/archive_ids/manifest.json    one row per recording (916): the archive's ids for it (unified speaker, calendar, year and topic sids, genre), key `key`
 data/summary.json                 counts and hours of this build (the numbers quoted in ../README.md)
 ```
 
@@ -121,6 +121,9 @@ From `subjects.json` (`[{s, r: [[n, label], …]}]`), in the index's order. The 
 | `cal_sids_method` | text | `derived_calendar_key` (from `month_key`/`day` by the month-number table `CAL_MONTH`), `hand_occasion_table` (OCCASIONS / `MONTH_SUBJECT_SIDS`), or `""` |
 | `year_sids` | list[text] | The archive's year subjects (`year:5741`): every year of a `year` subject's span, or the year a date, occasion or month subject names (`28 Sivan 5701` → `year:5701`); `[]` for topics, even those that name a year (`Hemshech 5666` is a work's year) |
 | `year_sids_method` | text | `derived_year_number` when `year_sids` is set, else `""` |
+| `topic_sids` | list[text] | For a `topic`: the archive's subjects it is about, unified sids of facet `person`, `work`, `topic`, `tag` or `parsha` (`Rashi` → `person:rashi`, `Lubavitch (the town)` → `tag:עיריית_ליובאוויטש`, `Hemshech 5666 (1906)` → `work:hemshech_samach_vav`); `[]` when the archive has no subject that is the same thing, and for non-topics. Every sid is a unified subject (the build fails otherwise). 70 of 165 topics have sids or speakers ([`../docs/derived-fields.md`](../docs/derived-fields.md) §6) |
+| `topic_speaker_ids` | list[int] | Unified speakers (`../../unified/data/speakers/`) the topic is about: `Kahan, R. Yoel` → `[8]` (Reb Yoel Kahn); else `[]`. A person the stories are about, never the speaker of the recordings |
+| `topic_sids_method` | text | `derived_exact_name` (the name, normalized by `rules.norm_en`, equals the English label or an alias of exactly one unified subject of facet topic/person/work/parsha: 13), `hand_topic_table` (`TOPIC_TABLE` in rules.py gives sids or speakers: 57), `hand_no_match` (read by hand, the archive has nothing that is the same thing: 95), `""` (not a topic) |
 
 ## subject_refs/: one row per reference from a subject to a recording
 
@@ -153,8 +156,10 @@ The fields by which the shared data layer (`../../sites/packages/data`) joins zi
 | `year_cal_method` | text | `derived_calendar_key` when `year_cal_sid` is set (a key table on `year_*`, whose own method is `year_method`), else `""` |
 | `subject_cal_sids` | list[text] | The `cal_sids` of the recording's subjects (`subject_keys`), in order, without repeats: where Rabbi Seligson's index files it in the year |
 | `subject_year_sids` | list[text] | The `year_sids` of its subjects, likewise |
-| `genre_sids` | list[text] | `["genre:rebbe_voice"]` (the archive's genre "The Rebbe's voice") on the 7 clips whose source `voice` is `rebbe`, else `[]`. No other genre: the site is mostly stories, but no field says which recording is one |
-| `genre_method` | text | `source_voice` when `genre_sids` is set, else `""` |
+| `genre_sids` | list[text] | `["genre:story"]` on every recording, `["genre:story", "genre:rebbe_voice"]` on the 7 clips whose source `voice` is `rebbe`. `genre:story` is a **collection-level fact from the archive's owner** (2026-12-14: every zichronos recording is a story), not derived from titles or any field ([`../docs/derived-fields.md`](../docs/derived-fields.md) §7) |
+| `genre_method` | text | `source_owner_statement` (909) or `source_owner_statement+source_voice` (7: the owner's statement for `genre:story`, the source `voice` for `genre:rebbe_voice`) |
+| `subject_topic_sids` | list[text] | The `topic_sids` of the recording's subjects (`subject_keys`), in order, without repeats (106 recordings) |
+| `subject_speaker_ids` | list[int] | The `topic_speaker_ids` of its subjects, likewise (1 recording) |
 
 ## summary.json
 

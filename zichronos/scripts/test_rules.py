@@ -174,6 +174,47 @@ ZOS = R.ZOS_CHANUKA_ORDER
 
 
 @unittest.skipUnless(os.path.exists(os.path.join(DATA, 'recordings', 'manifest.json')), 'no data/ built')
+class TopicIds(unittest.TestCase):
+    """Rule 5: topic subjects -> the archive's subjects (exact normalized name, else the hand table)."""
+    SUBJ = [
+        {'sid': 'person:admur_haemtzai', 'facet': 'person', 'label_en': 'The Mitteler Rebbe', 'aliases': ['mitteler rebbe']},
+        {'sid': 'person:rebbe', 'facet': 'person', 'label_en': 'The Rebbe', 'aliases': []},
+        {'sid': 'topic:rebbe', 'facet': 'topic', 'label_en': 'Rebbe', 'aliases': []},
+        {'sid': 'topic:galus', 'facet': 'topic', 'label_en': 'Exile', 'aliases': ['גלות']},
+        {'sid': 'genre:story', 'facet': 'genre', 'label_en': 'Story', 'aliases': []},
+        {'sid': 'work:likkutei_sichos', 'facet': 'work', 'label_en': 'Likkutei Sichos', 'aliases': ['likutei sichos']},
+    ]
+
+    def setUp(self):
+        self.idx = R.exact_index(self.SUBJ)
+
+    def test_norm(self):
+        self.assertEqual(R.norm_en('Mitteler Rebbe, The'), 'mitteler rebbe')
+        self.assertEqual(R.norm_en('Rebbe’s lulav'), 'rebbe s lulav')
+        self.assertEqual(R.norm_en('The Rebbe'), 'rebbe')
+
+    def test_exact(self):
+        self.assertEqual(R.topic_ids('Mitteler Rebbe, The', 'topic', self.idx), (['person:admur_haemtzai'], [], 'derived_exact_name'))
+        self.assertEqual(R.topic_ids('Exile', 'topic', self.idx), (['topic:galus'], [], 'derived_exact_name'))
+        self.assertEqual(R.topic_ids('Likutei Sichos', 'topic', self.idx), (['work:likkutei_sichos'], [], 'derived_exact_name'))
+
+    def test_ambiguous_and_other_facets_are_not_exact(self):
+        self.assertEqual(R.topic_ids('Unheard of', 'topic', self.idx), ([], [], ''))
+        idx = R.exact_index(self.SUBJ)
+        self.assertEqual(idx['rebbe'], {'person:rebbe', 'topic:rebbe'})   # two: left to the hand table
+        self.assertNotIn('story', idx)                                       # genre facet is not matched
+
+    def test_hand_table_wins(self):
+        self.assertEqual(R.topic_ids('Rebbe, The', 'topic', self.idx), (['person:rebbe'], [], 'hand_topic_table'))
+        self.assertEqual(R.topic_ids('Story', 'topic', self.idx), ([], [], 'hand_no_match'))
+        self.assertEqual(R.topic_ids('Kahan, R. Yoel', 'topic', self.idx), ([], [8], 'hand_topic_table'))
+        self.assertEqual(R.topic_ids('Chanukah', 'occasion', self.idx), ([], [], ''))
+
+    def test_genre(self):
+        self.assertEqual(R.genre_ids(''), (['genre:story'], 'source_owner_statement'))
+        self.assertEqual(R.genre_ids('rebbe'), (['genre:story', 'genre:rebbe_voice'], 'source_owner_statement+source_voice'))
+
+
 class CommittedData(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -225,14 +266,34 @@ class CommittedData(unittest.TestCase):
             self.assertEqual(bool(a['year_cal_sid']), bool(a['year_cal_method']))
             for x in [a['year_cal_sid']] * bool(a['year_cal_sid']) + a['subject_cal_sids'] + a['subject_year_sids']:
                 self.assertIn(x, sids)
-            self.assertEqual(a['genre_sids'], ['genre:rebbe_voice'] if r['voice'] == 'rebbe' else [])
+            self.assertEqual(a['genre_sids'], ['genre:story', 'genre:rebbe_voice'] if r['voice'] == 'rebbe' else ['genre:story'])
+            self.assertEqual(a['genre_method'], 'source_owner_statement' + ('+source_voice' if r['voice'] == 'rebbe' else ''))
             self.assertIn(R.REBBE_VOICE_GENRE, sids)
+            self.assertIn(R.STORY_GENRE, sids)
+            want_t = [x for k in r['subject_keys'] for x in subj[k]['topic_sids']]
+            self.assertEqual(a['subject_topic_sids'], list(dict.fromkeys(want_t)))
+            for x in a['subject_topic_sids']:
+                self.assertIn(x, sids)
+            for x in a['subject_speaker_ids']:
+                self.assertIn(x, sp)
             want = [x for k in r['subject_keys'] for x in subj[k]['cal_sids']]
             self.assertEqual(a['subject_cal_sids'], list(dict.fromkeys(want)))
         for s in self.subj:
             for x in s['cal_sids'] + s['year_sids']:
                 self.assertIn(x, sids, s['name'])
             self.assertEqual(bool(s['cal_sids']), bool(s['cal_sids_method']))
+            for x in s['topic_sids']:
+                self.assertIn(x, sids, s['name'])
+            # every topic subject has been decided (exact rule or the hand table), and nothing else has topic ids
+            self.assertEqual(s['kind'] == 'topic', bool(s['topic_sids_method']), s['name'])
+            self.assertEqual(bool(s['topic_sids'] or s['topic_speaker_ids']), s['topic_sids_method'] in ('derived_exact_name', 'hand_topic_table'), s['name'])
+
+    def test_topic_table_names_are_index_subjects(self):
+        names = {s['name'] for s in self.subj if s['kind'] == 'topic'}
+        self.assertEqual(set(R.TOPIC_TABLE) - names, set())
+        exact = {s['name'] for s in self.subj if s['topic_sids_method'] == 'derived_exact_name'}
+        self.assertEqual(len(exact), 13)
+        self.assertEqual(exact & set(R.TOPIC_TABLE), set())
 
     def test_installments_cover_recording(self):
         by = {}
