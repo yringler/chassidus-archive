@@ -26,7 +26,7 @@
     {"href": "/maamarim/", "label": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "sub": {"he": "הרש\"ב, הריי\"צ והרבי, לפי שנה ומאמר", "en": "The Rashab, the Frierdiker Rebbe and the Rebbe, by year and maamar"}, "where": {"has": ["work", "work:sefer_hamaamarim*"]}},
     {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "פרק אחר פרק, בלשון הקודש", "en": "Chapter by chapter, in Hebrew"}, "where": {"any": [{"has": ["work", "work:tanya*"]}, {"has": ["work", "work:kuntresim*"]}]}},
     {"href": "/parsha/", "label": {"he": "פרשה ומועדים", "en": "Parsha and yom tov"}, "sub": {"he": "שיחות באידיש", "en": "Talks in Yiddish"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}},
-    {"href": "/weekly/", "label": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "sub": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "where": {"all": [{"src": "hm"}, {"not": {"has": ["work", "work:*"]}}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}},
+    {"href": "/weekly/", "label": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "sub": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "where": {"eq": ["series_id", "391490085"]}},
     {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "י' שבט, י\"א ניסן, ח\"י אלול", "en": "Yud Shvat, Yud-Alef Nissan, Chai Elul"}, "where": {"has": ["genre", "genre:farbrengen"]}}
    ]
   }},
@@ -52,7 +52,7 @@
   ]}},
 
   {"path": "/weekly/", "module": "site:weekly", "title": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "nav": {"he": "שיעור שבועי", "en": "Weekly"},
-   "params": {"where": {"all": [{"src": "hm"}, {"not": {"has": ["work", "work:*"]}}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}}},
+   "params": {"where": {"eq": ["series_id", "391490085"]}, "series": "391490085"}},
 
   {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
    "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},

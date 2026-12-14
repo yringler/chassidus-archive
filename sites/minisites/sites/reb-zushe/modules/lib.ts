@@ -8,7 +8,9 @@
  *   that month is also there (Subject.parent);
  * - its sefer group is the rows' `rebbe` and the piece's `owner`;
  * - a Samach-Vav row's place in the hemshech is `RecordingDetail.hemshech.maamar`, looked up in
- *   `hemshechim.json`.
+ *   `hemshechim.json`;
+ * - a summary (a whole maamar in one class) is `class_kind.kind` `summary` (unified
+ *   `recording_facts.class_kind`, method `title` or `hm_event_label`).
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -101,6 +103,14 @@ export function courses(ctx: SiteCtx): Course[] {
 
 function sefRank(ctx: SiteCtx, c: Course): number {
   return c.rebbe ? (ctx.subject(c.rebbe)?.ord ?? 999) : 999;
+}
+
+/** A page's or door's `kind`: `summary` keeps the summaries (`class_kind`), `other` drops them. */
+export function byKind(rows: RecordingDetail[], kind: unknown): RecordingDetail[] {
+  if (kind === 'summary') return rows.filter((r) => r.class_kind?.kind === 'summary');
+  if (kind === 'other') return rows.filter((r) => r.class_kind?.kind !== 'summary');
+  if (kind !== undefined) throw new Error(`reb-zushe: kind "${String(kind)}" (expected summary or other)`);
+  return rows;
 }
 
 /** Row ids in a course. */

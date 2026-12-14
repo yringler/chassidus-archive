@@ -34,6 +34,27 @@
      {
       "all": [
        {
+        "eq": [
+         "spoken_lang",
+         "en"
+        ]
+       },
+       {
+        "not": {
+         "has": [
+          "genre",
+          "genre:niggun"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "src": "gurari"
+       },
+       {
         "lang_en": true
        },
        {

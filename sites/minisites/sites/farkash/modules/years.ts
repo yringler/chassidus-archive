@@ -42,7 +42,7 @@ const years: ModuleDef = {
     const inTwo = bs.reduce((a, b) => a + b.rows.length, 0) - all.length;
     const note = inTwo > 0 ? `<p class="fk-note">${ctx.b({ en: `${num(inTwo)} ${inTwo === 1 ? 'class is' : 'classes are'} filed under two books and counted in each.`, he: `${num(inTwo)} ${inTwo === 1 ? 'שיעור מתויק' : 'שיעורים מתויקים'} בשני ספרים ונספר בכל אחד.` })}</p>` : '';
     const intro = p['intro'] ? `<p class="fk-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
-    const legend = `<p class="fk-legend">${ctx.b({ en: '"N of M": the maamarim of that year he taught, of those the archive catalogues for it.', he: '"N מתוך M": המאמרים של השנה שלימד, מתוך אלה שבקטלוג הארכיון לאותה שנה.' })}</p>`;
+    const legend = `<p class="fk-legend">${ctx.b({ en: '"N of M": the maamarim of that year he taught, of those the archive files under that year of Sefer HaMaamarim. Most of the Rebbe\'s maamarim are filed under Melukat or Toras Menachem instead.', he: '"N מתוך M": המאמרים של השנה שלימד, מתוך אלה שהארכיון מתייק תחת אותה שנה בספר המאמרים. רוב מאמרי הרבי מתויקים במלוקט או בתורת מנחם.' })}</p>`;
     return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(all))}${intro}${body}${legend}${note}`;
   },
 };

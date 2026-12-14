@@ -9,8 +9,10 @@
  * - a maamar is a `piece_sid` (label and year from `pieces.json`); parts are ordered by
  *   `units[].ord` (the class order, build/derive `orderIn`) and labelled by `part_no`;
  * - the place in the year comes from `parsha` (chumash = the parsha subject's parent; order =
- *   the subjects' `ord`) and `cal`. A named day with no month in the subjects (`cal:shabbos_shuva`)
- *   takes the month of the first luach day that names it (`DayCopy.named`).
+ *   the subjects' `ord`) and `cal` (a named day's month is its parent subject, see `calPos`);
+ *   maamarim on one parsha or day follow the piece subject's `ord`;
+ * - a book's Rebbe is its rows' `rebbe` (one per row: `rebbe_method` `piece_owner`), and "N of M"
+ *   counts the pieces whose subject hangs under the book's year section.
  */
 import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
@@ -74,24 +76,20 @@ export function books(ctx: SiteCtx, where: unknown, rebbes: string[] = []): Book
         } else continue;
         let b = by.get(key);
         if (!b) {
-          b = { key, sid, rebbe: r.rebbe[0] ?? null, year: null, rows: [], vols: [] };
+          b = { key, sid, rebbe: null, year: null, rows: [], vols: [] };
           by.set(key, b);
         } else if (b.sid !== sid) throw new Error(`farkash: book key ${key} for both ${b.sid} and ${sid}`);
         if (!b.rows.includes(r)) b.rows.push(r);
         if (key === 'melukat' && !b.vols.includes(s)) b.vols.push(s);
       }
     }
-    // A book's Rebbe is the one every row of it carries (a row of תר"פ carries both the Rashab
-    // and the Rayatz; `rebbe[0]` alone would file the Rayatz's year under the Rashab).
+    // A book's Rebbe: its rows' `rebbe`, one Rebbe per row since the data cut a row that named two
+    // to its piece's owner (`rebbe_method` `piece_owner`: the Rayatz's תר"פ). Two would be a data error.
     for (const b of by.values()) {
       if (b.key === 'melukat') continue;
-      const common = b.rows.reduce<string[] | null>((acc, r) => (acc === null ? [...r.rebbe] : acc.filter((x) => r.rebbe.includes(x))), null) ?? [];
-      if (common.length === 1) b.rebbe = common[0] as Sid;
-      else if (common.length > 1) {
-        const n = new Map<string, number>();
-        for (const r of b.rows) for (const x of r.rebbe) if (common.includes(x)) n.set(x, (n.get(x) ?? 0) + (r.rebbe.length === 1 ? 2 : 1));
-        b.rebbe = ([...n.entries()].sort((a, c) => c[1] - a[1])[0]?.[0] ?? b.rebbe) as Sid;
-      }
+      const rebbes = new Set(b.rows.flatMap((r) => r.rebbe));
+      if (rebbes.size > 1) throw new Error(`farkash: book ${b.key} has rows of ${[...rebbes].join(', ')}`);
+      b.rebbe = ([...rebbes][0] ?? null) as Sid | null;
     }
     // A book's year is its section's year: the year its rows carry most often.
     for (const b of by.values()) {
@@ -127,16 +125,17 @@ export function yearNumeral(b: Book): string {
 }
 
 /**
- * The maamarim of that year that the archive's catalogue knows (`pieces.json`: kind `maamar`, the
- * same `year`, owned by Sefer HaMaamarim or the book's Rebbe). An approximation: a piece has no
- * section field (see the spec's data gaps).
+ * The maamarim of that year that the archive's catalogue knows: `pieces.json` pieces of kind
+ * `maamar` whose subject hangs under the book's year section (unified pieces `section`, carried
+ * as the piece subject's `parent`).
  */
 export function catalogMaamarim(ctx: SiteCtx, b: Book): number | null {
-  if (b.year === null) return null;
-  const owners = new Set(['work:sefer_hamaamarim', b.rebbe ?? '']);
+  if (b.key === 'melukat') return null;
+  const sec = ctx.subject(b.sid);
+  if (!sec) return null;
   let n = 0;
-  for (const p of ctx.model.pieces.values()) if (p.kind === 'maamar' && p.year === b.year && p.owner && owners.has(p.owner)) n++;
-  return n;
+  for (const p of ctx.model.pieces.values()) if (p.kind === 'maamar' && ctx.model.subjects[p.i]?.parent === sec.i) n++;
+  return n || null;
 }
 
 export interface Maamar { sid: Sid; label: string; rows: RecordingDetail[] }
@@ -153,6 +152,15 @@ export function maamarim(ctx: SiteCtx, rows: RecordingDetail[]): { pieces: Maama
   return { pieces, loose: inClassOrder(loose) };
 }
 
+/**
+ * A maamar's place among its year's maamarim: its subject's `ord` (unified pieces `ord`, by the
+ * occasion each maamar was said for), when unified ordered it by more than its label.
+ */
+export function pieceOrd(ctx: SiteCtx, m: Maamar): number {
+  const s = ctx.subject(m.sid);
+  return s && s.ord_method && s.ord_method !== 'label' ? s.ord : 1e6;
+}
+
 /** URL key of a maamar: the piece subject's slug folded to `[a-z0-9-]` (as the framework `piece` keys it). */
 export function pieceKey(ctx: SiteCtx, sid: string): string {
   const s = ctx.subject(sid);
@@ -161,18 +169,29 @@ export function pieceKey(ctx: SiteCtx, sid: string): string {
 
 // --- place in the year ---------------------------------------------------------------------
 
-/** Position of a `cal` sid in the year (month order × 100 + day); named days by the luach; null if unknown. */
+/**
+ * Position of a `cal` sid in the year (month order × 100 + day); null if unknown. A named day sits
+ * under its parent in the subjects: a day (its date) or a month (`vocab/calendar.json` `month`:
+ * Shabbos Shuva in Tishrei, the four parshiyos in Adar). The data names the month, not the day, so
+ * the day in that month is the luach's (`DayCopy.named`, the computed calendar), else after the
+ * month's dated days by the named days' `ord`. A named day with no parent spans several months
+ * (`cal:bein_hametzarim`): it takes the first luach day that names it.
+ */
 export function calPos(ctx: SiteCtx, sid: Sid): number | null {
   if (/^cal:\d\d-\d\d$/.test(sid)) return calOrder(sid);
   const mm = /^cal:(\d\d)$/.exec(sid);
   if (mm) return MONTH_ORDER.indexOf(mm[1] as string) * 100;
   const s = ctx.subject(sid);
-  if (s?.parent !== null && s?.parent !== undefined) {
-    const p = ctx.model.subjects[s.parent];
-    if (p && /^cal:\d\d-\d\d$/.test(p.sid)) return calOrder(p.sid);
+  if (!s) return null;
+  const p = s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+  if (p?.cal_kind === 'date') return calPos(ctx, p.sid);
+  const days = ctx.days.filter((d) => d.named.includes(sid) || d.cal === sid).map((d) => calOrder(d.cal));
+  if (p?.cal_kind === 'month') {
+    const m = calPos(ctx, p.sid);
+    if (m === null) return null;
+    return days.find((x) => x > m && x < m + 100) ?? m + s.ord;
   }
-  const day = ctx.days.find((d) => d.named.includes(sid) || d.cal === sid);
-  return day ? calOrder(day.cal) : null;
+  return days.length ? Math.min(...days) : null;
 }
 
 export interface Place {
@@ -214,10 +233,13 @@ export function placeLabel(ctx: SiteCtx, group: string): string {
   return bi('Not tied to a date', 'לא לפי זמן');
 }
 
-/** Items grouped by their place, groups and items in year order. */
-export function byPlace<T>(ctx: SiteCtx, items: T[], rowsOf: (t: T) => RecordingDetail[]): { group: string; items: T[] }[] {
-  const placed = items.map((t) => ({ t, p: placeOf(ctx, rowsOf(t)), o: Math.min(...rowsOf(t).map((r) => r.o)) }));
-  placed.sort((a, b) => a.p.pos - b.p.pos || a.o - b.o);
+/**
+ * Items grouped by their place, groups and items in year order. `ordOf` breaks ties between items
+ * on the same parsha or day (a maamar's place in its year: `pieceOrd`); then upload order.
+ */
+export function byPlace<T>(ctx: SiteCtx, items: T[], rowsOf: (t: T) => RecordingDetail[], ordOf: (t: T) => number = () => 0): { group: string; items: T[] }[] {
+  const placed = items.map((t) => ({ t, p: placeOf(ctx, rowsOf(t)), k: ordOf(t), o: Math.min(...rowsOf(t).map((r) => r.o)) }));
+  placed.sort((a, b) => a.p.pos - b.p.pos || a.k - b.k || a.o - b.o);
   const out = new Map<string, { group: string; items: T[]; pos: number }>();
   for (const x of placed) {
     const g = out.get(x.p.group) ?? { group: x.p.group, items: [], pos: x.p.pos };
@@ -236,6 +258,12 @@ export function placeTag(ctx: SiteCtx, rows: RecordingDetail[]): [string, string
   if (!s) return null;
   const he = s.label_he ?? s.label_en ?? '';
   return [s.label_en ?? he, he];
+}
+
+/** "5786" / `תשפ"ו` where the data states the year the class was given. */
+export function taughtTag(r: RecordingDetail): [string, string] | null {
+  const y = r.class_date?.taught_year;
+  return y ? [String(y), hebYear(y)] : null;
 }
 
 // --- small markup --------------------------------------------------------------------------

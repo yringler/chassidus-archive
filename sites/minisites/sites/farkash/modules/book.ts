@@ -14,7 +14,7 @@ import { toHtml } from '../../../framework/shared/vnode';
 import { num } from '../../../framework/shared/format';
 import { ROW_LABELS } from '../../../build/context';
 import { othersLink } from '../../reb-yoel/modules/maamarim';
-import { bookFullTitle, bookTitle, books, byPlace, catalogMaamarim, maamarim, nh, params, pieceKey, placeLabel, placeTag, progress, type Book, type Maamar } from './lib';
+import { bookFullTitle, bookTitle, books, byPlace, catalogMaamarim, maamarim, nh, params, pieceKey, pieceOrd, placeLabel, placeTag, progress, type Book, type Maamar } from './lib';
 
 /** A one-part maamar as a playable row titled by its ד"ה; a longer one as a line to its page. */
 export function maamarItem(ctx: SiteCtx, b: Book, m: Maamar, others: Record<string, unknown>): string {
@@ -63,7 +63,7 @@ const book: ModuleDef = {
         secs.push({ id: secId('v-', ctx.sectionKey(v)), label: `<span dir="auto">${esc(ctx.subject(v)?.short?.he ?? ctx.subject(v)?.label_he ?? v)}</span>`, count: rows.length, hours: ctx.stats(rows).h, body: listOf(ctx, b, ms, p) });
       }
     } else {
-      for (const g of byPlace(ctx, pieces, (m) => m.rows)) {
+      for (const g of byPlace(ctx, pieces, (m) => m.rows, (m) => pieceOrd(ctx, m))) {
         const rows = g.items.flatMap((m) => m.rows);
         secs.push({ id: secId('g-', g.group), label: placeLabel(ctx, g.group), count: rows.length, hours: ctx.stats(rows).h, body: listOf(ctx, b, g.items, p) });
       }
@@ -75,7 +75,7 @@ const book: ModuleDef = {
       });
     }
     const m = catalogMaamarim(ctx, b);
-    const of = b.key !== 'melukat' && m ? ctx.b({ en: `${num(pieces.length)} of the ${num(m)} maamarim of the year in the archive's catalogue`, he: `${num(pieces.length)} מתוך ${num(m)} מאמרי השנה שבקטלוג הארכיון` }) : ctx.b({ en: `${num(pieces.length)} maamarim`, he: `${num(pieces.length)} מאמרים` });
+    const of = b.key !== 'melukat' && m ? ctx.b({ en: `${num(pieces.length)} of the ${num(m)} maamarim the archive files under this year`, he: `${num(pieces.length)} מתוך ${num(m)} המאמרים שהארכיון מתייק תחת שנה זו` }) : ctx.b({ en: `${num(pieces.length)} maamarim`, he: `${num(pieces.length)} מאמרים` });
     const sub = `${ctx.statsHtml(b.rows)} <span class="ms-sep" aria-hidden="true">·</span> ${of}`;
     const legend = `<p class="fk-legend">${ctx.b({ en: 'A maamar in one class plays here; a number before a maamar is its count of parts, and opens it.', he: 'מאמר בשיעור אחד מתנגן כאן; מספר לפני מאמר הוא מספר חלקיו, ופותח אותו.' })}</p>`;
     const nav = (x: Book | undefined) => {

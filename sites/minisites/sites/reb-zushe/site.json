@@ -22,8 +22,8 @@
       "doors": [
         {"href": "/courses/", "label": {"he": "קורסים", "en": "Courses"}, "sub": {"he": "לפי ספר: מהרש\"ב, מהריי\"ץ, ספר המאמרים מלוקט", "en": "By sefer: the Rebbe Rashab, the Rebbe Rayatz, Sefer HaMaamarim Melukat"}, "courses": "only"},
         {"href": "/occasions/", "label": {"he": "לפי זמן", "en": "By occasion"}, "sub": {"he": "ראש השנה, סוכות, שבועות, תמוז ועוד", "en": "Rosh Hashana, Sukkos, Shavuos, Tammuz and more"}, "occasion": true},
-        {"href": "/summaries/", "label": {"he": "מאמר בשיעור אחד", "en": "One-class maamarim"}, "sub": {"he": "המשך תרס\"ו וספר המאמרים מלוקט", "en": "Hemshech Samach-Vav and Sefer HaMaamarim Melukat"}, "where": {"not": {"eq": ["piece_sid", null]}}, "courses": "none"},
-        {"href": "/more/", "label": {"he": "עוד", "en": "More"}, "sub": {"he": "תניא, שיעורים בעניינים, ובאידיש", "en": "Tanya, classes on concepts, and in Yiddish"}, "where": {"eq": ["piece_sid", null]}, "courses": "none"}
+        {"href": "/summaries/", "label": {"he": "סיכומים", "en": "Summaries"}, "sub": {"he": "מאמר שלם בשיעור אחד: המשך תרס\"ו וספר המאמרים מלוקט", "en": "A whole maamar in one class: Hemshech Samach-Vav and Sefer HaMaamarim Melukat"}, "kind": "summary"},
+        {"href": "/more/", "label": {"he": "עוד", "en": "More"}, "sub": {"he": "תניא, שיעורים בעניינים, התוועדות", "en": "Tanya, classes on concepts, a farbrengen"}, "kind": "other", "courses": "none"}
       ],
       "start": {
         "title": {"en": "Start here", "he": "להתחיל כאן"},
@@ -45,23 +45,24 @@
       "params": {"intro": {"he": "הימים והזמנים שהשיעורים שייכים אליהם, לפי סדר השנה. בחרו קורס ליום טוב הקרוב.", "en": "The days and seasons his classes belong to, in the order of the year. Pick a course for the coming Yom Tov."}}},
     {"path": "/occasions/:cal/", "module": "site:occasions", "params": {"moadim": "/moadim/:occ/", "moadim_month": "/moadim/month/:month/"}},
 
-    {"path": "/summaries/", "module": "site:groups", "title": {"he": "מאמר בשיעור אחד", "en": "One-class maamarim"}, "nav": {"he": "בשיעור אחד", "en": "One class"},
-      "params": {"where": {"not": {"eq": ["piece_sid", null]}}, "courses": "none",
-        "intro": {"he": "מאמרים שלמים בשיעור אחד או שניים.", "en": "Whole maamarim in one class, or two."},
+    {"path": "/summaries/", "module": "site:groups", "title": {"he": "סיכומים", "en": "Summaries"}, "nav": {"he": "סיכומים", "en": "Summaries"},
+      "params": {"kind": "summary",
+        "intro": {"he": "סיכומים: מאמר שלם בשיעור אחד (אחד מהם בשני חלקים).", "en": "Summaries: a whole maamar in one class (one of them in two parts)."},
         "groups": [
           {"title": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "sub": {"he": "מאמרים מתוך ההמשך, לפי סדרם בהמשך. לא ההמשך כולו.", "en": "Maamarim of the hemshech, in its order. Not the whole hemshech."},
             "where": {"has": ["work", "work:hemshech_samach_vav"]}, "split": "hemshech", "link": "/hemshechim/samach-vav/m/:key/", "link_label": {"he": "המאמר אצל כל מגידי השיעור", "en": "This maamar with every teacher"}},
           {"title": {"he": "ספר המאמרים מלוקט", "en": "Sefer HaMaamarim Melukat"},
-            "where": {"has": ["work", "work:sefer_hamaamarim_melukat"]}, "split": "piece", "link": "/maamarim/m/:key/", "link_label": {"he": "המאמר אצל כל מגידי השיעור", "en": "This maamar with every teacher"}}
+            "where": {"has": ["work", "work:sefer_hamaamarim_melukat"]}, "split": "piece", "link": "/maamarim/m/:key/", "link_label": {"he": "המאמר אצל כל מגידי השיעור", "en": "This maamar with every teacher"}},
+          {"title": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "sub": {"he": "סיכום מספר המאמרים תרנ\"ט; על איזה מאמר, אין בנתונים.", "en": "A summary from Sefer HaMaamarim 5659; the data does not say of which maamar."}, "where": {"src": "hm"}}
         ]}},
 
     {"path": "/more/", "module": "site:groups", "title": {"he": "עוד שיעורים", "en": "More classes"}, "nav": {"he": "עוד", "en": "More"},
-      "params": {"where": {"eq": ["piece_sid", null]}, "courses": "none",
+      "params": {"kind": "other", "courses": "none",
         "intro": {"he": "השיעורים שאינם על מאמר מסוים.", "en": "The classes that are not on a particular maamar."},
         "groups": [
           {"title": {"he": "תניא", "en": "Tanya"}, "where": {"has": ["work", "work:tanya"]}, "split": "section", "link": "/tanya/likkutei-amarim/:key/", "link_label": {"he": "הפרק אצל כל מגידי השיעור", "en": "This chapter with every teacher"}},
-          {"title": {"he": "שיעורים בעניינים", "en": "Classes on concepts"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}},
-          {"title": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "where": {"src": "hm"}}
+          {"title": {"he": "שיעורים בעניינים", "en": "Classes on concepts"}, "where": {"has": ["genre", "genre:ideas"]}},
+          {"title": {"he": "התוועדות", "en": "Farbrengen"}, "where": {"has": ["genre", "genre:farbrengen"]}}
         ]}},
 
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}

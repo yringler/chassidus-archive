@@ -6,9 +6,16 @@
  * params: where, intro?: {he,en}
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
-import { esc, pageHead, type ModuleDef } from '../../../build/context';
-import { sections, secId, type Sec } from '../../../framework/modules/util';
-import { byPlace, params, placeLabel, placeTag } from './lib';
+import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { hebYear, sections, secId, type Sec } from '../../../framework/modules/util';
+import { num } from '../../../framework/shared/format';
+import { byPlace, params, placeLabel, placeTag, taughtTag } from './lib';
+
+/** The row's parsha or day, then the year the class was given where the data states it. */
+function tag(ctx: SiteCtx, r: RecordingDetail): [string, string] | null {
+  const parts = [placeTag(ctx, [r]), taughtTag(r)].filter((x): x is [string, string] => x !== null);
+  return parts.length ? [parts.map((x) => x[0]).join(' · '), parts.map((x) => x[1]).join(' · ')] : null;
+}
 
 const talks: ModuleDef = {
   name: 'site:talks',
@@ -19,7 +26,7 @@ const talks: ModuleDef = {
     const groups = byPlace(ctx, rows, (r) => [r]);
     const secs: Sec[] = groups.map((g) => ({
       id: secId('g-', g.group), label: placeLabel(ctx, g.group), count: g.items.length, hours: ctx.stats(g.items).h,
-      body: ctx.list(g.items, { cls: 'fk-talks', x: (r: RecordingDetail) => placeTag(ctx, [r]) }),
+      body: ctx.list(g.items, { cls: 'fk-talks', x: (r: RecordingDetail) => tag(ctx, r) }),
     }));
     // The parshiyos he has a page for, by chumash (the parsha pages are the `today` route's).
     const chumashim = new Map<string, string[]>();
@@ -40,8 +47,15 @@ const talks: ModuleDef = {
     }).join('');
     const week = `<p class="fk-week"><a class="ms-btn" href="${esc(ctx.base)}/today">${ctx.b({ en: "This week's parsha", he: 'פרשת השבוע' })} <span class="ms-arr" aria-hidden="true">→</span></a></p>`;
     const pz = lines ? `<nav class="fk-parshiyos" aria-labelledby="fk-pz-h"><h2 id="fk-pz-h">${ctx.b({ en: 'Each parsha: the talk and the maamarim on it', he: 'כל פרשה: השיחה והמאמרים עליה' })}</h2><ul>${lines}</ul></nav>` : '';
+    // When they were given: the years the data states (`class_date.taught_year`), with the coverage.
+    const ys = [...new Set(rows.map((r) => r.class_date?.taught_year).filter((y): y is number => !!y))].sort();
+    const dated = rows.filter((r) => r.class_date?.taught_year).length;
+    const when = dated ? `<p class="fk-note">${ctx.b({
+      en: `${num(dated)} of the ${num(rows.length)} talks carry the year they were given: ${ys.join(', ')}. The year is on the row.`,
+      he: `ל־${num(dated)} מתוך ${num(rows.length)} השיחות ידועה השנה שבה נאמרו: ${ys.map(hebYear).join(', ')}. השנה מופיעה בשורה.`,
+    })}</p>` : '';
     const intro = p['intro'] ? `<p class="fk-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
-    return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows))}${intro}${week}${sections(ctx, secs)}${pz}`;
+    return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows))}${intro}${when}${week}${sections(ctx, secs)}${pz}`;
   },
 };
 export default talks;

@@ -8,7 +8,7 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { othersLink } from '../../reb-yoel/modules/maamarim';
-import { bookFullTitle, books, byPlace, maamarim, params, pieceKey, placeTag, progress, SEP, type Book, type Maamar } from './lib';
+import { bookFullTitle, books, byPlace, maamarim, params, pieceKey, pieceOrd, placeTag, progress, SEP, type Book, type Maamar } from './lib';
 
 interface Data { book: string; sid: string }
 
@@ -18,7 +18,7 @@ function multi(ctx: SiteCtx, b: Book): Maamar[] {
     const { pieces } = maamarim(ctx, b.rows);
     const ordered = b.key === 'melukat'
       ? b.vols.flatMap((v) => pieces.filter((m) => m.rows.some((r) => r.section.includes(v)) && !b.vols.slice(0, b.vols.indexOf(v)).some((w) => m.rows.some((r) => r.section.includes(w)))))
-      : byPlace(ctx, pieces, (m) => m.rows).flatMap((g) => g.items);
+      : byPlace(ctx, pieces, (m) => m.rows, (m) => pieceOrd(ctx, m)).flatMap((g) => g.items);
     return ordered.filter((m) => m.rows.length > 1);
   });
 }
