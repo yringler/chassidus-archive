@@ -26,10 +26,10 @@
    "otzer_only": 15,
    "hm_only": 150
   },
-  "subjects": 4091,
-  "pieces": 1071,
-  "pieces_both_sites": 375,
-  "recordings_with_piece": 8967,
+  "subjects": 4383,
+  "pieces": 1267,
+  "pieces_both_sites": 409,
+  "recordings_with_piece": 9475,
   "subject_sources": 16018,
   "review_open": 1094,
   "flags": 104,
@@ -93,6 +93,10 @@
   {
    "path": "docs/series-order.md",
    "about": "series span and rank (pipeline d1-9): start and end section of each series from its members' sections in book order, span_method members/scope, series_ord by speaker, work, start, series_no, size; counts; Reb Yoel Kahn's Likkutei Amarim series; why teacher folders are not ranked"
+  },
+  {
+   "path": "docs/sections.md",
+   "about": "team 5 (2026-12-14): recording sections from titles and pieces (section_method title_narrow, title, ls_sicha, hemshech, piece_vocab, piece_peer); subjects label_method, level, ord, ord_method; the Likkutei Sichos sicha as a piece (piece_method ls_sicha); piece label_method, label_en, rebbe_method, section, ord; counts before and after, right and wrong examples"
   },
   {
    "path": "docs/tanya-yomi.md",
@@ -302,12 +306,24 @@
    "about": "stage pieces (pipeline d1-6): which folder labels are maamarim, each recording's piece and piece_method, the canonical piece per maamar; self-tests: python3 -I scripts/pieces.py"
   },
   {
+   "path": "scripts/sections.py",
+   "about": "team 5: section rules (from the title, from the piece), recordings section_method, and the subjects columns level, ord, ord_method, label_method"
+  },
+  {
+   "path": "scripts/sichos.py",
+   "about": "team 5: Likkutei Sichos sicha identity (volume, occasion, number) and its piece sid"
+  },
+  {
    "path": "scripts/ext_sources.py",
    "about": "stage ext_sources (pipeline d1-7): external maamar lists → ext_maamarim, matched to pieces and recordings with a method each; tests: python3 -I scripts/test_ext_sources.py"
   },
   {
    "path": "scripts/test_adar_i.py",
    "about": "tests of subjects.adar_i_refine: an Adar I day under a month category named plain Adar is Adar I (cal:13); see docs/method.md \"Adar I under a plain Adar\""
+  },
+  {
+   "path": "scripts/test_sections.py",
+   "about": "tests of sections.py, sichos.py and the pieces/subjects title rules of team 5"
   }
  ]
 }

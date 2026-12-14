@@ -130,7 +130,8 @@ def numbered_division(title, words):
     for tok in toks:
         if tok.isdigit():
             break
-        n = _num(tok)
+        # team 5: after a number, a leading ו is `and` (`מאמר ג וד` is 3 and 4, not 3 and 10)
+        n = _num(tok) if not (out and tok.startswith('ו') and len(tok) > 1) else None
         if n is None and tok.startswith('ו'):
             n = _num(tok[1:])
         if n is None:

@@ -204,6 +204,25 @@ The class **title** is the one thing derived from text here, and it is derived i
 - **Stories for a Hebrew day.** The luach day's `cal` (`cal:03-19`) is a subject; its zichronos recordings are the index rows with `src` `zichronos` whose `f` holds that subject (or, from detail rows, `cal` includes the sid); `calendar/counts.json` counts them with the rest. A month page uses the month sid (`cal:03`), whose `total` includes its days. Named days with no fixed date (`cal:bein_hametzarim`, `cal:shabbos_chazon`, `cal:aseres_yemei_teshuva`) come through the luach's `named`. Adar: the site has one `adar` key, so a title's Adar is `cal:06` (Adar, Adar II); only the index's Purim Katan is Adar I (`cal:13-14`). **[V]** 408 zichronos rows carry a calendar sid (240 of the listed 492); e.g. `cal:03-19` has zichronos rows.
 
 <a id="audio-policy"></a>
+<a id="sections-sichos"></a>
+### Sections, sichos and sibling order (team 5, 2026-12-14)
+
+Unified now decides each subject's place among its siblings: subjects `ord` and `ord_method`, with front matter before chapter 1, volumes by number, Torah Or sections in parsha order, and pieces by occasion. The sort key that `build.ts` used to compute for `Subject.ord` now takes that `ord` when the row has one, and keeps its own key for pieces that only a teacher file names.
+
+The rest is carried through additively. In `inputs.ts`, `USubject` gains `label_method`, `level`, `ord` and `ord_method`, and `UPiece` gains:
+
+- `label_method`, `label_en`, `label_en_method`;
+- `rebbe`, `rebbe_method`;
+- `section`, `section_method`;
+- `ord`, `ord_method`.
+
+There are two new enum values:
+
+- `Subject.short.method` `volume`: `חלק ט"ז` / `Vol. 16`;
+- `PieceMethod` `ls_sicha`: a Likkutei Sichos sicha, `piece:likkutei_sichos:0:v<vol>_<occasion>[_<n>]`.
+
+A sicha now hangs under its volume section, so `Subject.kind` and the `piece_not_maamar` flag follow `sec:` parents up to the work, as `Piece.owner` already did. Rules and counts are in [../../unified/docs/sections.md](../../unified/docs/sections.md).
+
 ## Audio policy
 
 `config/audio-policy.json`, hand-edited, read by the pipeline:
@@ -226,7 +245,7 @@ The class **title** is the one thing derived from text here, and it is derived i
 
 ## Outputs: `dist/data/v1/`
 
-New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; d1-6: `RecordingDetail.hemshech`, `hemshechim.json`, `TeacherFolder.course`, the teacher catalog fields (`class_date`, `class_time`, `series_name`, `book_year` …), `Subject.short`, `RecordingDetail.title_part` / `mitzvos` / `audio_kind`, `HmCategory.script` / `no`, `UnitRef.pos`, `DailyReading.brief`, `Series.name` / `name_method`, `Piece.label_year`, `Subject.cal_kind`, `RecordingDetail.tanya_cycle` / `hm_event`, `LuachEvent.name` / `base` / `kinds`; d1-7: `Piece.ext_url` / `ext_src` / `work_method`, the external-list `piece_method` values and `hm_lehavin`; d1-8: `Subject.short.method` `year_section`, the Sefer HaMaamarim Rebbe and year sections `sec:sefer_hamaamarim:<rebbe>[:<year>]` with a short label of the year; d1-9: `Series.start_section` / `end_section` / `sections_covered` / `span_recordings` / `span_method` and `Series.series_ord` / `series_ord_method` (unified `series/`, `../unified/docs/series-order.md`; null on teacher folders); d1-10: `RecordingDetail.tanya_portion`, `calendar/tanya-yomi.json`, `DailyReading.portion` ([Tanya Yomi portions](#tanya-yomi)); d1-11: zichronos: `Src` / `AudioSource` `zichronos`, `SpeakerMethod` `source`, `RecordingDetail.zichronos`, the index `pc` column and `dup` on zichronos copies, `by_src.zichronos`, `manifest.audio.zichronos`, `sources/zichronos-subjects.json` ([zichronos](#zichronos)); see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` (now `d1-11`) is part of `manifest.build`.
+New keys added after phase 0 are optional in `types.ts` and marked "pipeline d1-3" (or d1-4: the index `dup` column, `Subject.kind` on pieces, `section` order for otzer series; d1-5: `Unit.title_method`, `Subject.n`, `Series.lang` / `segments` / `series_no` / `series_note`, `LuachDay.dm` / `month`; d1-6: `RecordingDetail.hemshech`, `hemshechim.json`, `TeacherFolder.course`, the teacher catalog fields (`class_date`, `class_time`, `series_name`, `book_year` …), `Subject.short`, `RecordingDetail.title_part` / `mitzvos` / `audio_kind`, `HmCategory.script` / `no`, `UnitRef.pos`, `DailyReading.brief`, `Series.name` / `name_method`, `Piece.label_year`, `Subject.cal_kind`, `RecordingDetail.tanya_cycle` / `hm_event`, `LuachEvent.name` / `base` / `kinds`; d1-7: `Piece.ext_url` / `ext_src` / `work_method`, the external-list `piece_method` values and `hm_lehavin`; d1-8: `Subject.short.method` `year_section`, the Sefer HaMaamarim Rebbe and year sections `sec:sefer_hamaamarim:<rebbe>[:<year>]` with a short label of the year; d1-9: `Series.start_section` / `end_section` / `sections_covered` / `span_recordings` / `span_method` and `Series.series_ord` / `series_ord_method` (unified `series/`, `../unified/docs/series-order.md`; null on teacher folders); d1-10: `RecordingDetail.tanya_portion`, `calendar/tanya-yomi.json`, `DailyReading.portion` ([Tanya Yomi portions](#tanya-yomi)); d1-11: zichronos: `Src` / `AudioSource` `zichronos`, `SpeakerMethod` `source`, `RecordingDetail.zichronos`, the index `pc` column and `dup` on zichronos copies, `by_src.zichronos`, `manifest.audio.zichronos`, `sources/zichronos-subjects.json` ([zichronos](#zichronos)); team 5 (2026-12-14): `Subject.ord` from the unified `ord`, `Subject.short.method` `volume`, `PieceMethod` `ls_sicha` ([Sections, sichos and sibling order](#sections-sichos)); see [Sites read fields](#sites-read-fields)): every real build has them, the committed fixture (`packages/data/fixtures/v1/`) does not, so a consumer must treat them as possibly absent. `PIPELINE_VERSION` in `build.ts` (now `d1-11`) is part of `manifest.build`.
 
 Sizes marked **[V]** were measured by building the file's content in a prototype over the committed data (script in [Measurements](#measurements)); compressed means gzip −9. Cloudflare compresses assets on delivery.
 

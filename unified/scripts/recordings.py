@@ -67,6 +67,7 @@ import hm_category_facts as hcf
 import ids
 import norm
 import class_titles
+import sections
 import series_order
 import tanya_yomi
 import text_fields
@@ -272,6 +273,9 @@ def run(ctx):
         if y and y[0] not in r['section']:
             r['section'] = r['section'] + [y[0]]
         r['section_method'] = {y[0]: y[1]} if y else None
+    # ---- team 5 (sections.py): sections from the piece (hemshech maamar, Kuntres Acharon siman, piece peers) and
+    # the methods of the sections the row rules gave or narrowed (title_narrow, title, ls_sicha), in section_method
+    sections.apply(ctx, rows)
     rows.sort(key=lambda r: r['rid'])
     full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap

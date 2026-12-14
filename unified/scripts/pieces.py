@@ -80,7 +80,8 @@ _HASHNO = re.compile(r'\s*[-–]?\s*\d*\s*#\s*\d*\s*$')
 _DAF = re.compile(r'^[א-ת]{1,3}["\'״׳]?[א-ת]?[.:]$')
 # words a piece sid may carry that do not belong to the opening (rule 4 compares without them)
 MARKERS = {'לגירסא', 'לגירסה', 'לעיונא', 'לעיון', 'סיכום', 'קטע', 'באמצע', 'חלק', 'פרק', 'המשך', 'מאמר'}
-ABBREV = {'והי': 'והיה', 'יהי': 'יהיה', 'תהי': 'תהיה', 'ויהי': 'ויהי'}
+ABBREV = {'והי': 'והיה', 'יהי': 'יהיה', 'תהי': 'תהיה', 'ויהי': 'ויהי',
+          'ה': 'השם'}     # team 5: `וירד ה'` is `וירד השם` (the sid drops the geresh)
 HEMSHECH_TITLE_METHODS = ('opening', 'opening_other_year', 'title')
 # A canonical list of maamarim (today only data/vocab/hemshechim.json) joins its entries' sids with its own method
 # and names the entry in pieces/ `list_ref` (`<list>:<entry>`). An external list derived later (chabad.org's
@@ -371,16 +372,17 @@ class Joiner:
 class Identity:
     """Rule 4 over a set of sids: owner families, owner/year compatibility and the joins."""
 
-    def __init__(self, works, rebbes, ctx_years):
+    def __init__(self, works, rebbes, ctx_years, ctx_occ=None):
         self.works, self.rebbes, self.ctx_years = works, rebbes, ctx_years
+        self.ctx_occ = ctx_occ or {}      # team 5: sid -> the parsha and day sids its recordings carry
 
     def parts(self, s):
         """(owner, year, compared words): the skeleton words, with an abbreviated word written out (`והי'` is
         והיה) and a trailing study-mode or part marker dropped (`אני לדודי לגירסא`, `כי המצוה סיכום`)."""
         o, y, _w = piece_key(s)
         ws = [ABBREV.get(w, w) for w in s.split(':', 3)[3].split('_')]
-        while len(ws) > 1 and ws[-1] in MARKERS:
-            ws.pop()
+        while len(ws) > 1 and (ws[-1] in MARKERS or ws[-1].isdigit()):
+            ws.pop()                     # team 5: also a trailing shiur number (`כי תשמע #2` -> `כי_תשמע_2`)
         return o, y, [N.label_skel(w) for w in ws]
 
     def fam(self, s):
@@ -424,6 +426,11 @@ class Identity:
                 if len(wa) < 2:          # one word: only when one maamar of that rebbe and year starts with it
                     starts = {J.find(b) for b, wb in ys if b != a and wb[:1] == wa and self.compatible(a, b)}
                     if len(starts) != 1:
+                        continue
+                    # team 5: and not when both are tied to occasions and they differ (`החודש` of פרשת החודש is
+                    # not `החודש פרשת בא`; `זכור` of Purim is not `זכור ה' מה היה לנו` of Devarim)
+                    oa = self.ctx_occ.get(a) or set()
+                    if oa and any((self.ctx_occ.get(b) or set()) and not (oa & self.ctx_occ[b]) for b in longer):
                         continue
                 if len({J.find(b) for b in longer}) == 1:
                     J.join(a, longer[0], 'prefix')
@@ -486,6 +493,7 @@ def run(ctx):
         if r['src_kind'] == 'hm_category' and r['seg_type'] == 'piece' and ps:
             piece_of_cat[r['src_id']] = ps[0]
     audio = [it for it in inp.hm_items if it['audio_url']]
+    media_of = inp.by_key('oz_media')
 
     # ---- 2. HM: nearest piece folders, each folder's items, then each item's piece
     def near(it):
@@ -538,6 +546,23 @@ def run(ctx):
             'hit': pc[0] if pc and pc[1] == 'dibur_year' else None, 'title': r['title'],
             'work': f['work'] if f else [], 'years': f['year'] if f else [], 'old': pc[0] if pc else None, 'cats': []}
 
+    # ---- team 5: a Likkutei Sichos sicha is its own piece (sichos.py: volume, parsha or day, number)
+    import sichos
+    for it in audio:
+        sc = item_f[it['id']].get('sicha')
+        if sc is not None and sc.sid:
+            rows[ids.rid_hm(it['id'])].update(raw=sc.sid, how='ls_sicha', hit=None)
+    for r in xref.oz_audio(ctx):
+        c = xref.oz_class_of(r)
+        sc = (oz_f.get(c) or {}).get('sicha') if c is not None else None
+        if sc is not None and sc.sid:
+            rows[ids.rid_otzer(r['id'])].update(raw=sc.sid, how='ls_sicha', hit=None)
+    for rid, r in rows.items():
+        f = item_f.get(rid) if rid < 1_000_000 else None
+        if f is None and rid >= 1_000_000:
+            f = oz_f.get(xref.oz_class_of(media_of[rid - 1_000_000])) if rid - 1_000_000 in media_of else None
+        r['occ'] = {x for x in (f or {}).get('parsha', []) + (f or {}).get('cal', []) if not re.fullmatch(r'cal:\d\d', x)}
+
     # ---- hemshech placements (hemshech.py; the same inputs as before d1-6, so hemshech_maamarim is unchanged)
     vocab = ctx.read_json(hemshech.VOCAB)
     placer = hemshech.Placer(vocab)
@@ -580,7 +605,12 @@ def run(ctx):
     for rid, r in sorted(rows.items()):
         if r['hit'] and r['hit'] != r['raw']:
             J.join(r['hit'], r['raw'], 'otzer_hm')
-    Identity(works, rebbes, ctx_years).join_words(J, J.parent)
+    ctx_occ = collections.defaultdict(set)
+    for r in rows.values():
+        if r['raw']:
+            ctx_occ[r['raw']] |= r['occ']
+    # team 5: a Likkutei Sichos sid names its sicha exactly; word joins would merge sichos of one parsha
+    Identity(works, rebbes, ctx_years, ctx_occ).join_words(J, [s for s in J.parent if not sichos.is_sicha_sid(s)])
     for r in src:                                       # folder labels as label votes
         if r['src_kind'] != 'otzer_term':
             for s in r['sids']:
@@ -721,6 +751,22 @@ def year_section_rows(of_rec, pieces_of, works, rebbe_label, HK):
     return [{k: r[k] for k in cols} for r in out]
 
 
+def label_from_titles(sid, titles):
+    """Team 5: a piece label written out from a recording title when the only label is the sid's words, which
+    lost their quote marks (`piece:rayatz:5703:יוט_של_רה`): the words after a title's ד"ה whose normalized form
+    is the sid's words (`ד"ה יו"ט של ר"ה תש"ג` -> `יו"ט של ר"ה`). None when no title has them."""
+    want = sid.split(':', 3)[3].split('_')
+    for t in titles:
+        raw = N.unify_quotes(N.strip_marks(t or ''))
+        m = re.search(r'(?:^|\s)ד"ה\s+(.*)$', raw)
+        if not m:
+            continue
+        toks = m.group(1).split()
+        if len(toks) >= len(want) and [N.norm(x) for x in toks[:len(want)]] == want:
+            return ' '.join(toks[:len(want)])
+    return None
+
+
 EXT_COLUMNS = ('sid_method', 'work_list', 'volume', 'volume_method', 'ext_section', 'ext_ord', 'ext_ord_method',
                'ext_url', 'ext_refs')
 
@@ -736,6 +782,26 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
             rec_n[p]['otzer' if rid >= 1_000_000 else 'hm'] += 1
             by_piece[p].append(rid)
     live = set(rec_n)
+    # team 5: Likkutei Sichos sichos (sichos.py), the vocabulary, labels decided here
+    import sichos
+    V = ctx.state['subjects.vocab']
+    sicha_of = {}
+    for p, rids in by_piece.items():
+        if sichos.is_sicha_sid(p):
+            vol, occ, num = sichos.parse_sid(p)
+            sicha_of[p] = sichos.Sicha(vol, occ, num, {})
+    subj_label = {x['sid']: (x['label_he'], x['label_en']) for x in subj}
+
+    def occ_label(occ):
+        if occ.startswith('avos_'):
+            n = int(occ[5:])
+            return f'פרקי אבות פרק {sichos.heb(n)}', f'Pirkei Avos ch. {n}'
+        for sid in ('parsha:' + occ, 'cal:' + occ):
+            if sid in subj_label:
+                he, en = subj_label[sid]
+                return he or en or occ, en or he or occ
+        return occ, occ
+    piece_labels = {}
     work_votes = collections.defaultdict(collections.Counter)
     facets = ctx.state['subjects.item_facets']
     oz_f = ctx.state['subjects.otzer_facets']
@@ -794,6 +860,7 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         owner, year, _w = c.split(':', 3)[1], int(c.split(':', 3)[2]), None
         rebbe = family(owner, works, rebbes)
         rebbe = rebbe if rebbe in rebbes else None
+        rebbe_how = 'owner' if rebbe else None
         if owner in works:
             work, work_how = owner, 'sid'
         else:
@@ -807,20 +874,39 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         else:
             ys = {int(m.split(':')[2]) for m in aliases if int(m.split(':')[2])}
             yr, yr_how = (ys.pop(), 'alias') if len(ys) == 1 else (None, None)
+        if not rebbe and yr and ctx.state['subjects.rebbe_of_year'](yr) in rebbes:
+            # team 5: a piece owned by a work with no rebbe (Kuntresim, Sefer HaMaamarim) is its year's Rebbe's
+            rebbe, rebbe_how = ctx.state['subjects.rebbe_of_year'](yr), 'year'
         genre = (works.get(work) or {}).get('genre')
         kind = 'sicha' if genre == 'sicha' else 'maamar'
         votes = collections.Counter()
         for m in [c] + aliases:
             votes.update(label_votes.get(m, {}))
         own_votes = label_votes.get(c) or {}
-        if entry:
-            label = entry['he']
+        sc = sicha_of.get(c)
+        if sc is not None:                                    # team 5: a Likkutei Sichos sicha (sichos.py)
+            label, label_en = sichos.labels(V, sc, occ_label(sc.occ))
+            label_how = label_en_how = 'sicha'
+        elif entry:
+            label, label_how = entry['he'], 'vocab'
         elif own_votes:
-            label = sorted(own_votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+            label, label_how = sorted(own_votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0], 'votes'
         elif votes:
-            label = sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+            label, label_how = sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0], 'votes'
         else:
             label = (old.get(c) or {}).get('label_he') or c.split(':', 3)[3].replace('_', ' ')
+            label_how = 'sid' if (old.get(c) or {}).get('label_method') in (None, 'sid') else 'source'
+            if label_how == 'sid':                            # team 5: `יוט של רה` -> `יו"ט של ר"ה` from a title
+                t = label_from_titles(c, [st['rows'][rid]['title'] for rid in sorted(by_piece[c])])
+                if t:
+                    label, label_how = t, 'title'
+        if sc is None:
+            label_en, label_en_how = (entry.get('en'), 'vocab') if entry and entry.get('en') else (None, None)
+            if not label_en:
+                lat = sorted(((l, n) for l, n in votes.items() if re.search('[A-Za-z]', l) and
+                              not re.search('[א-ת]', l)), key=lambda kv: (-kv[1], kv[0]))
+                if lat:
+                    label_en, label_en_how = lat[0][0], 'votes'
         al = []
         for a in [l for l, _n in sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))] + \
                  [x for m in [c] + aliases for x in ([(old.get(m) or {}).get('label_he')] + ((old.get(m) or {}).get('aliases') or []))]:
@@ -839,7 +925,12 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         prow['sid_method'] = st['sid_method'].get(c, 'recording')
         if extra:
             extra(c, prow)
+        if sc is not None and prow['volume'] is None:
+            prow['volume'], prow['volume_method'] = sc.vol, 'ls_sicha'
+        prow.update({'label_method': label_how, 'label_en': label_en, 'label_en_method': label_en_how,
+                     'rebbe_method': rebbe_how})
         piece_rows.append(prow)
+        piece_labels[c] = (label, label_en, label_how)
         # owner decision 4 (2026-12-11): a piece with a work hangs under it (its volume section when the data has
         # one, `sec:<work>:v<n>`), whatever work_method says; pieces/ keeps the method for the sites to show
         vsec = f"sec:{prow['work']}:v{prow['volume']}" if prow['work'] and prow['volume'] else None
@@ -848,7 +939,8 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
         parent = ysec or (vsec if vsec in sec_sids else (f"work:{prow['work']}" if prow['work'] else
                                                          (f'rebbe:{rebbe}' if rebbe else None)))
         o = old.get(c) or {}
-        subj_rows.append({'key': key, 'sid': c, 'facet': 'piece', 'label_he': label, 'label_en': o.get('label_en'),
+        subj_rows.append({'key': key, 'sid': c, 'facet': 'piece', 'label_he': label, 'label_en': label_en,
+                          'label_method': label_how,
                           'parent_sid': parent, 'n': None, 'label_year': _label_year(c, label), 'cal_kind': None,
                           'aliases': al[:12],
                           'otzer_sources': sorted(oz_src.get(c, ()))[:120], 'hm_sources': sorted(hm_src.get(c, ()))[:120],
@@ -868,7 +960,55 @@ def _emit(ctx, out, groups, canon_of, maamar_of, J, msids, works, rebbes, label_
     rlabel = {s['sid'][6:]: (s['label_he'], s['label_en']) for s in subj if s['facet'] == 'rebbe'}
     ys_rows = year_section_rows(ys_rec, ys_piece, works, rlabel, HK)
     ctx.state['pieces.year_sections'] = ys_rec
-    new_subj = sorted(keep + subj_rows + ys_rows, key=lambda r: r['key'])
+    # ---- team 5 (sections.py): sections from the recording's piece, the piece columns, the subject columns
+    import hemshech
+    import sections
+    rec_secs = {}
+    rec_occ = {}
+    for rid in out:
+        f = (facets.get(rid) if rid < 1_000_000 else oz_f.get(cls_of.get(rid))) or {}
+        rec_secs[rid] = list(f.get('section') or []) + ([ys_rec[rid][0]] if rid in ys_rec else [])
+        rec_occ[rid] = [x for x in (f.get('parsha') or []) + (f.get('cal') or []) if not re.fullmatch(r'cal:\d\d', x)]
+    adds, new_secs = sections.rid_sections(ctx.state['pieces.hemshech'], ctx.read_json(hemshech.VOCAB), out, rec_secs,
+                                           works, agree, words)
+    ctx.state['sections.of_rid'] = adds
+    sec_n = collections.defaultdict(collections.Counter)
+    for rid, xs in adds.items():
+        for sec, _how in xs:
+            sec_n[sec]['otzer' if rid >= 1_000_000 else 'hm'] += 1
+            rec_secs[rid].append(sec)
+    keep = [dict(r, otzer_recordings=r['otzer_recordings'] + sec_n[r['sid']]['otzer'],
+                 hm_recordings=r['hm_recordings'] + sec_n[r['sid']]['hm']) if r['sid'] in sec_n else r for r in keep]
+    have = {r['sid'] for r in keep}
+    for sec, (he, en, parent, _i) in sorted(new_secs.items()):
+        if sec not in have:
+            keep.append({'key': HK.key(sec), 'sid': sec, 'facet': 'section', 'label_he': he, 'label_en': en,
+                         'label_method': 'vocab', 'parent_sid': parent, 'n': None, 'label_year': None,
+                         'cal_kind': None, 'aliases': [], 'otzer_sources': [], 'hm_sources': [],
+                         'otzer_recordings': sec_n[sec]['otzer'], 'hm_recordings': sec_n[sec]['hm'],
+                         'short_he': None, 'short_en': None, 'short_method': None})
+    pindex = {p: i for i, p in enumerate(V.parsha)}
+    hints = {}
+    psec = {}
+    for prow in piece_rows:
+        c = prow['sid']
+        occ = collections.Counter(x for rid in by_piece[c] for x in rec_occ.get(rid, ()))
+        days = [sections.occasion_day(pindex, x) for x, _n in occ.most_common(1)]
+        hints[c] = (days[0] if days else None, prow['ext_ord'])
+        sv = collections.Counter(x for rid in by_piece[c] for x in rec_secs.get(rid, ())
+                                 if prow['work'] and x.startswith(f"sec:{prow['work']}:"))
+        if sv:
+            top, n = sv.most_common(1)[0]
+            if n * 2 > len(by_piece[c]):
+                psec[c] = (top, 'recordings')
+    new_subj = sections.finish_subjects(V, keep + subj_rows + ys_rows, piece_hints=hints)
+    by_s = {r['sid']: r for r in new_subj}
+    for prow in piece_rows:
+        sr = by_s[prow['sid']]
+        sec, how = (sr['parent_sid'], 'parent') if (sr['parent_sid'] or '').startswith('sec:') else \
+            psec.get(prow['sid'], (None, None))
+        prow.update({'section': sec, 'section_method': how, 'ord': sr['ord'], 'ord_method': sr['ord_method']})
+    new_subj.sort(key=lambda r: r['key'])
     piece_rows.sort(key=lambda r: r['key'])
     ctx.emit('subjects', new_subj, 'key')
     ctx.emit('subject_sources', new_src, 'key')

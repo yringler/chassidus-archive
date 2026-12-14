@@ -442,7 +442,8 @@ def check_piece_layer():
     methods = {'dibur_year', 'dibur_only', 'none', 'hemshech', 'hm_label', 'hm_title', 'title', 'folder_ambiguous',
                # pipeline d1-7 (ext_sources.py)
                'chabadorg_title_year', 'chabadorg_toc_parsha', 'cl_opening_year', 'cl_heading', 'toc_number',
-               'hb_opening', 'chabadorg_translit_year', 'hm_lehavin'}
+               'hb_opening', 'chabadorg_translit_year', 'hm_lehavin',
+               'ls_sicha'}                      # team 5 (sichos.py): a Likkutei Sichos sicha
     for r in rec:
         if r['piece_method'] is not None and r['piece_method'] not in methods:
             errs.append(f'recordings {r["rid"]}: piece_method {r["piece_method"]}')
