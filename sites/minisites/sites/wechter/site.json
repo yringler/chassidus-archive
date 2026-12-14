@@ -1,0 +1,80 @@
+{
+  "slug": "wechter",
+  "name": {"he": "ר' מענדל וועכטר", "en": "Reb Mendel Wechter"},
+  "tagline": {
+    "he": "שיעורים בעיון בתניא, במאמרים ובלקוטי שיחות, לפי ספר, פרק וחלק",
+    "en": "In-depth classes on Tanya, maamarim and Likkutei Sichos, by sefer, chapter and part"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "cyan", "scheme": "light"},
+  "brand_key": "#1d4e5f",
+  "fonts": ["david-libre", "assistant"],
+  "select": {"speaker": 82},
+  "featured": null,
+  "parents": {"/day/": "/year/"},
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "פרק אחר פרק, מדף השער", "en": "Chapter by chapter, from the title page"}, "where": {"has": ["work", "work:tanya"]}},
+        {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "ספר המאמרים, מלוקט, קונטרסים", "en": "Sefer HaMaamarim, Melukat, Kuntresim"}, "where": {"all": [{"like": ["piece_sid", "piece:*"]}, {"not": {"like": ["piece_sid", "piece:none:*"]}}]}},
+        {"href": "/likkutei-sichos/", "label": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "sub": {"he": "לפי חלק", "en": "By volume"}, "where": {"any": [{"has": ["work", "work:likkutei_sichos"]}, {"has": ["section", "sec:likkutei_sichos*"]}]}},
+        {"href": "/derech-mitzvosecha/", "label": {"he": "דרך מצותיך", "en": "Derech Mitzvosecha"}, "sub": {"he": "לפי מצוה", "en": "By mitzvah"}, "where": {"has": ["work", "work:derech_mitzvosecha"]}},
+        {"href": "/yiddish/", "label": {"he": "שיחות באידיש", "en": "Talks in Yiddish"}, "sub": {"he": "מהיכל מנחם: נושאים, מועדים ופרשה", "en": "From Heichal Menachem: ideas, festivals, parsha"}, "where": {"all": [{"src": "hm"}, {"eq": ["series_id", null]}]}},
+        {"href": "/year/", "label": {"he": "במעגל השנה", "en": "Through the year"}, "sub": {"he": "לפי חודש ויום", "en": "By month and day"}, "where": {"has": ["cal", "cal:*"]}}
+      ],
+      "start": {"title": {"he": "להתחיל כאן", "en": "Start here"}, "items": [
+        {"href": "/tanya/likkutei-amarim/kdz2ay4sp/", "label": {"he": "תניא, מדף השער ואחריו פרק א", "en": "Tanya, from the title page, then chapter 1"}, "sub": {"he": "הקורס הנוכחי שלו, בשיעורים ארוכים", "en": "His current course, in long sessions"}},
+        {"href": "/sefarim/k9ug3qh1j/", "label": {"he": "מאמר שלם וקצר: קונטרס יב-יג תמוז תר״צ", "en": "One short, complete maamar: Kuntres 12-13 Tammuz 5690"}, "sub": {"he": "10 חלקים, כ-5 שעות", "en": "10 parts, about 5 hours"}},
+        {"href": "/likkutei-sichos/v16/", "label": {"he": "לקוטי שיחות חלק ט״ז", "en": "Likkutei Sichos, volume 16"}, "sub": {"he": "החלק שלמד הכי הרבה", "en": "The volume he taught most"}},
+        {"href": "/courses/19304/", "label": {"he": "באידיש: אחדות ה' בדרך מצותיך", "en": "In Yiddish: Achdus Hashem in Derech Mitzvosecha"}, "sub": {"he": "15 שיעורים; או השיחות הקצרות למועדים", "en": "15 classes; or the short festival talks"}}
+      ], "note": {"he": "רשימה ראשונה, לעיון.", "en": "A first list, for review."}},
+      "courses": {"title": {"he": "הקורסים הארוכים", "en": "The long courses"}, "min_hours": 5, "complete": [], "limit": 6, "href": "/courses/"}
+    }},
+
+    {"path": "/sefarim/", "module": "site:index", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
+      "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "intro": {"he": "שיעוריו לפי ספר. תניא לפי פרק, לקוטי שיחות וספר המאמרים מלוקט לפי חלק, דרך מצותיך לפי מצוה; השאר כרשימה.", "en": "His classes by sefer. Tanya by chapter, Likkutei Sichos and Sefer HaMaamarim Melukat by volume, Derech Mitzvosecha by mitzvah; the rest as a list."}}},
+    {"path": "/sefarim/:key/", "module": "site:index", "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "sort": "class", "chips": ["l"], "maamar": "/maamarim/:piece/"}},
+
+    {"path": "/tanya/", "module": "site:toc", "params": {"work": "work:tanya", "hide_empty": true, "links": [{"href": "/tanya/more/", "label": {"he": "קונטרס אחרון, ושיעורים בלי פרק", "en": "Kuntres Acharon, and classes with no chapter"}}]}, "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"}},
+    {"path": "/tanya/more/", "module": "site:plus", "title": {"he": "תניא: בלי פרק", "en": "Tanya: no chapter"}, "params": {"inner": "shelf", "links": [{"href": "/tanya/", "label": {"he": "תניא לפי פרק", "en": "Tanya by chapter"}}], "where": {"all": [{"has": ["work", "work:tanya"]}, {"not": {"has": ["section", "sec:tanya*"]}}]}, "sort": "class", "chips": ["l"]}},
+    {"path": "/tanya/likkutei-amarim/:n/", "module": "site:section", "params": {"work": "work:tanya/likkutei_amarim", "group": "series"}},
+    {"path": "/tanya/shaar-hayichud/:n/", "module": "site:section", "params": {"work": "work:tanya/shaar_hayichud", "group": "series"}},
+    {"path": "/tanya/igeres-hakodesh/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hakodesh", "group": "series"}},
+    {"path": "/tanya/kuntres-acharon/:n/", "module": "site:section", "params": {"work": "work:tanya/kuntres_acharon", "group": "series"}},
+
+    {"path": "/likkutei-sichos/", "module": "site:toc", "params": {"work": "work:likkutei_sichos", "hide_empty": true, "drop": ["piece:*"], "labels": {"sec:likkutei_sichos:v1": {"he": "חלק א׳", "en": "Volume 1"}, "sec:likkutei_sichos:v2": {"he": "חלק ב׳", "en": "Volume 2"}, "sec:likkutei_sichos:v3": {"he": "חלק ג׳", "en": "Volume 3"}, "sec:likkutei_sichos:v4": {"he": "חלק ד׳", "en": "Volume 4"}, "sec:likkutei_sichos:v5": {"he": "חלק ה׳", "en": "Volume 5"}, "sec:likkutei_sichos:v6": {"he": "חלק ו׳", "en": "Volume 6"}, "sec:likkutei_sichos:v7": {"he": "חלק ז׳", "en": "Volume 7"}, "sec:likkutei_sichos:v8": {"he": "חלק ח׳", "en": "Volume 8"}, "sec:likkutei_sichos:v9": {"he": "חלק ט׳", "en": "Volume 9"}, "sec:likkutei_sichos:v10": {"he": "חלק י׳", "en": "Volume 10"}, "sec:likkutei_sichos:v11": {"he": "חלק י״א", "en": "Volume 11"}, "sec:likkutei_sichos:v12": {"he": "חלק י״ב", "en": "Volume 12"}, "sec:likkutei_sichos:v13": {"he": "חלק י״ג", "en": "Volume 13"}, "sec:likkutei_sichos:v14": {"he": "חלק י״ד", "en": "Volume 14"}, "sec:likkutei_sichos:v15": {"he": "חלק ט״ו", "en": "Volume 15"}, "sec:likkutei_sichos:v16": {"he": "חלק ט״ז", "en": "Volume 16"}, "sec:likkutei_sichos:v17": {"he": "חלק י״ז", "en": "Volume 17"}, "sec:likkutei_sichos:v18": {"he": "חלק י״ח", "en": "Volume 18"}, "sec:likkutei_sichos:v19": {"he": "חלק י״ט", "en": "Volume 19"}, "sec:likkutei_sichos:v20": {"he": "חלק כ׳", "en": "Volume 20"}, "sec:likkutei_sichos:v21": {"he": "חלק כ״א", "en": "Volume 21"}, "sec:likkutei_sichos:v23": {"he": "חלק כ״ג", "en": "Volume 23"}, "sec:likkutei_sichos:v24": {"he": "חלק כ״ד", "en": "Volume 24"}, "sec:likkutei_sichos:v26": {"he": "חלק כ״ו", "en": "Volume 26"}, "sec:likkutei_sichos:v28": {"he": "חלק כ״ח", "en": "Volume 28"}, "sec:likkutei_sichos:v29": {"he": "חלק כ״ט", "en": "Volume 29"}, "sec:likkutei_sichos:v30": {"he": "חלק ל׳", "en": "Volume 30"}, "sec:likkutei_sichos:v31": {"he": "חלק ל״א", "en": "Volume 31"}, "sec:likkutei_sichos:v32": {"he": "חלק ל״ב", "en": "Volume 32"}, "sec:likkutei_sichos:v36": {"he": "חלק ל״ו", "en": "Volume 36"}, "sec:likkutei_sichos:v37": {"he": "חלק ל״ז", "en": "Volume 37"}}}, "title": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "nav": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}},
+    {"path": "/likkutei-sichos/:n/", "module": "site:section", "params": {"work": "work:likkutei_sichos", "group": "series", "drop": ["piece:*"], "natural": true, "labels": {"sec:likkutei_sichos:v1": {"he": "חלק א׳", "en": "Volume 1"}, "sec:likkutei_sichos:v2": {"he": "חלק ב׳", "en": "Volume 2"}, "sec:likkutei_sichos:v3": {"he": "חלק ג׳", "en": "Volume 3"}, "sec:likkutei_sichos:v4": {"he": "חלק ד׳", "en": "Volume 4"}, "sec:likkutei_sichos:v5": {"he": "חלק ה׳", "en": "Volume 5"}, "sec:likkutei_sichos:v6": {"he": "חלק ו׳", "en": "Volume 6"}, "sec:likkutei_sichos:v7": {"he": "חלק ז׳", "en": "Volume 7"}, "sec:likkutei_sichos:v8": {"he": "חלק ח׳", "en": "Volume 8"}, "sec:likkutei_sichos:v9": {"he": "חלק ט׳", "en": "Volume 9"}, "sec:likkutei_sichos:v10": {"he": "חלק י׳", "en": "Volume 10"}, "sec:likkutei_sichos:v11": {"he": "חלק י״א", "en": "Volume 11"}, "sec:likkutei_sichos:v12": {"he": "חלק י״ב", "en": "Volume 12"}, "sec:likkutei_sichos:v13": {"he": "חלק י״ג", "en": "Volume 13"}, "sec:likkutei_sichos:v14": {"he": "חלק י״ד", "en": "Volume 14"}, "sec:likkutei_sichos:v15": {"he": "חלק ט״ו", "en": "Volume 15"}, "sec:likkutei_sichos:v16": {"he": "חלק ט״ז", "en": "Volume 16"}, "sec:likkutei_sichos:v17": {"he": "חלק י״ז", "en": "Volume 17"}, "sec:likkutei_sichos:v18": {"he": "חלק י״ח", "en": "Volume 18"}, "sec:likkutei_sichos:v19": {"he": "חלק י״ט", "en": "Volume 19"}, "sec:likkutei_sichos:v20": {"he": "חלק כ׳", "en": "Volume 20"}, "sec:likkutei_sichos:v21": {"he": "חלק כ״א", "en": "Volume 21"}, "sec:likkutei_sichos:v23": {"he": "חלק כ״ג", "en": "Volume 23"}, "sec:likkutei_sichos:v24": {"he": "חלק כ״ד", "en": "Volume 24"}, "sec:likkutei_sichos:v26": {"he": "חלק כ״ו", "en": "Volume 26"}, "sec:likkutei_sichos:v28": {"he": "חלק כ״ח", "en": "Volume 28"}, "sec:likkutei_sichos:v29": {"he": "חלק כ״ט", "en": "Volume 29"}, "sec:likkutei_sichos:v30": {"he": "חלק ל׳", "en": "Volume 30"}, "sec:likkutei_sichos:v31": {"he": "חלק ל״א", "en": "Volume 31"}, "sec:likkutei_sichos:v32": {"he": "חלק ל״ב", "en": "Volume 32"}, "sec:likkutei_sichos:v36": {"he": "חלק ל״ו", "en": "Volume 36"}, "sec:likkutei_sichos:v37": {"he": "חלק ל״ז", "en": "Volume 37"}}}},
+
+    {"path": "/sefarim/sefer-hamaamarim-melukat/", "module": "site:toc", "params": {"work": "work:sefer_hamaamarim_melukat", "links": [{"href": "/maamarim/", "label": {"he": "כל המאמרים, אחד אחד (גם שיעורים שאין להם חלק או שנה)", "en": "Every maamar, one by one (also classes with no volume or year)"}}], "hide_empty": true, "drop": ["piece:*"], "labels": {"sec:sefer_hamaamarim_melukat:v1": {"he": "חלק א׳: תשרי–חשון", "en": "Volume 1: Tishrei–Cheshvan"}, "sec:sefer_hamaamarim_melukat:v2": {"he": "חלק ב׳: כסלו–שבט", "en": "Volume 2: Kislev–Shevat"}, "sec:sefer_hamaamarim_melukat:v3": {"he": "חלק ג׳: אדר–סיון", "en": "Volume 3: Adar–Sivan"}, "sec:sefer_hamaamarim_melukat:v4": {"he": "חלק ד׳: תמוז–אלול", "en": "Volume 4: Tammuz–Elul"}, "sec:sefer_hamaamarim_melukat:v5": {"he": "חלק ה׳", "en": "Volume 5"}, "sec:sefer_hamaamarim_melukat:v6": {"he": "חלק ו׳", "en": "Volume 6"}}}, "title": {"he": "ספר המאמרים מלוקט", "en": "Sefer HaMaamarim Melukat"}},
+    {"path": "/sefarim/sefer-hamaamarim-melukat/:n/", "module": "site:section", "params": {"work": "work:sefer_hamaamarim_melukat", "group": "piece", "drop": ["piece:*"], "natural": true, "labels": {"sec:sefer_hamaamarim_melukat:v1": {"he": "חלק א׳: תשרי–חשון", "en": "Volume 1: Tishrei–Cheshvan"}, "sec:sefer_hamaamarim_melukat:v2": {"he": "חלק ב׳: כסלו–שבט", "en": "Volume 2: Kislev–Shevat"}, "sec:sefer_hamaamarim_melukat:v3": {"he": "חלק ג׳: אדר–סיון", "en": "Volume 3: Adar–Sivan"}, "sec:sefer_hamaamarim_melukat:v4": {"he": "חלק ד׳: תמוז–אלול", "en": "Volume 4: Tammuz–Elul"}, "sec:sefer_hamaamarim_melukat:v5": {"he": "חלק ה׳", "en": "Volume 5"}, "sec:sefer_hamaamarim_melukat:v6": {"he": "חלק ו׳", "en": "Volume 6"}}}},
+    {"path": "/sefarim/sefer-hamaamarim/", "module": "site:toc", "params": {"work": "work:sefer_hamaamarim", "links": [{"href": "/maamarim/", "label": {"he": "כל המאמרים, אחד אחד (גם שיעורים שאין להם חלק או שנה)", "en": "Every maamar, one by one (also classes with no volume or year)"}}], "hide_empty": true, "drop": ["piece:*"]}, "title": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}},
+    {"path": "/sefarim/sefer-hamaamarim/:n/", "module": "site:section", "params": {"work": "work:sefer_hamaamarim", "group": "piece", "drop": ["piece:*"]}},
+    {"path": "/sefarim/sefer-hamaamarim/rashab/:n/", "module": "site:section", "params": {"work": "sec:sefer_hamaamarim:rashab", "group": "piece", "drop": ["piece:*"]}},
+    {"path": "/sefarim/sefer-hamaamarim/rayatz/:n/", "module": "site:section", "params": {"work": "sec:sefer_hamaamarim:rayatz", "group": "piece", "drop": ["piece:*"]}},
+
+    {"path": "/derech-mitzvosecha/", "module": "site:toc", "params": {"work": "work:derech_mitzvosecha", "hide_empty": true, "drop": ["piece:*"]}, "title": {"he": "דרך מצותיך", "en": "Derech Mitzvosecha"}},
+    {"path": "/derech-mitzvosecha/:n/", "module": "site:section", "params": {"work": "work:derech_mitzvosecha", "group": "series", "drop": ["piece:*"]}},
+
+    {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
+      "params": {
+        "owners": ["work:torah_or", "work:likkutei_torah", "work:maamarei_admur_hazaken", "rebbe:admur_hazaken", "work:or_hatorah", "rebbe:rashab", "rebbe:rayatz", "rebbe:rebbe", "work:sefer_hamaamarim_melukat"],
+        "drop": ["piece:none:*"],
+        "others": "/maamarim/m/:piece/",
+        "intro": {"he": "המאמרים שביאר, לפי הרבי שאמרם ולפי שנה. ליד כל מאמר שלמדו גם אחרים: קישור לכל השיעורים עליו.", "en": "The maamarim he explained, by the Rebbe who said them and by year. Where others taught one too, a link leads to every class on it."}}},
+    {"path": "/maamarim/:piece/", "module": "site:piece", "params": {"drop": ["piece:none:*"], "others": "/maamarim/m/:piece/"}},
+
+    {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
+      "params": {"min_hours": 5, "complete": [], "intro": {"he": "הסדרות הארוכות, כל אחת כקורס לפי הסדר.", "en": "The long series, each as a course in order."}}},
+    {"path": "/courses/:series/", "module": "site:course", "params": {"by": "series", "min_hours": 5, "complete": []}},
+
+    {"path": "/yiddish/", "module": "site:plus", "title": {"he": "שיחות באידיש", "en": "Talks in Yiddish"}, "nav": {"he": "אידיש", "en": "Yiddish"}, "params": {"inner": "shelf", "links": [{"href": "/year/", "label": {"he": "במעגל השנה", "en": "Through the year"}}], "where": {"all": [{"src": "hm"}, {"eq": ["series_id", null]}]}, "sort": "cal", "chips": ["d"]}},
+    {"path": "/year/", "module": "site:year", "title": {"he": "במעגל השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "Year"}, "params": {"where": {"has": ["cal", "cal:*"]}}},
+    {"path": "/year/:month/", "module": "site:year", "params": {"where": {"has": ["cal", "cal:*"]}}},
+    {"path": "/day/:cal/", "module": "site:days", "params": {"by": "day", "cards": [{"key": "all", "title": {"he": "שיעוריו ליום זה", "en": "His classes for this day"}, "where": {"has": ["cal", "cal:*"]}, "match": "day", "group": "none"}]}},
+    {"path": "/more/", "module": "site:plus", "title": {"he": "עוד שיעורים", "en": "More classes"}, "params": {"inner": "shelf", "links": [{"href": "/sefarim/", "label": {"he": "ספרים", "en": "Sefarim"}}], "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, "sort": "cal", "chips": ["l"]}},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}
