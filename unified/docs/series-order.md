@@ -28,19 +28,16 @@ HM files a series under a category path, and only some of those paths name a sec
 
 ## Book order
 
-This is the order the sites already use for `Subject.ord` and for a series' member order (`sites/packages/data/src/build.ts` `sortKey` and `sectionKey`). Unified does not store an `ord`: the sites data build computes it from unified's own sources, and this script uses those same sources. They are the subjects' `parent_sid` and sid, and the order of `data/vocab/works.json`, `rebbes.json` and `parshiyos.json`.
+Since data gap 20 (2026-12-14) book order is unified's own subjects `ord` (the order `sections.py` `finish_subjects` gives each parent's children, which the sites show as `Subject.ord`): front matter first in `vocab/works.json` `front_matter` order, then numbered sections by number, hemshech maamarim in `vocab/hemshechim.json` order, named sections by label. A section's key is its chain of ancestors, root first, one `ord` per step (`series_order.BookOrder.key`). The same key orders `start_section` / `end_section`, `series_ord` and each series' members (`placements.series_pos`, [classes-courses.md](classes-courses.md) "Member order").
 
-A section's key is its chain of ancestors, root first:
+Before, the key was the sites build's old `sectionKey`: a numbered section was `(1, n)` and any other subject `(0, sibling key, sid)`, with a named section sorted by its `normalize`d label. That put every named section, title page and introduction alike, before chapter 1 in alphabetical order, and ordered a hemshech's maamarim (all named sections) by the alphabet. That rule is kept only for a subject with no `ord` (test fixtures).
 
-- A numbered section (a sid ending in `:<digits>`) is `(1, n)`. Front matter therefore comes before chapter 1, and chapter 6 comes before chapter 10.
-- Any other subject is `(0, sibling key, sid)`:
-  - a work by its place in the works vocabulary;
-  - a Rebbe, or a per-Rebbe section such as `sec:sefer_hamaamarim:rashab`, by the rebbes vocabulary;
-  - a named section by its label after the sites' `normalize` (ported as `series_order.normalize`).
+**[V]** What changed with the switch: 78 series have a new `start_section`, 35 series reorder some members (1,451 rows; together with gap 19's primary-class fix and two member-order rules in `series_order.member_order`: a hemshech maamar now orders 24 hemshech series by section rather than by parsha, and a broad section, `level` `volume`, `rebbe` or `book`, no longer places a row that has a finer one, so Likkutei Torah's Shir HaShirim rows, which also carry `sefer_devarim` (`ord` 25), no longer play before Re'eh (`ord` 29) in Reb Chaim Shalom Deitsch's 1003497), 61 `series_ord` values move. Examples:
 
-**[V]** On the current data this orders all 1,637 works and sections exactly as the sites build does: each of their 135 sibling groups, and the whole list. This was checked once against `sites/dist/data/v1/subjects.json`.
+- Leima Wilhelm's Ayin-Beis (30677) opened with אני לדודי (`ord` 19, first in the alphabet); it now starts at בשעה שהקדימו (`ord` 1) and its `start_section` is `sec:hemshech_ayin_beis:bshaah_shehikdimu`. otzer 1004287 (Samach-Vav) now opens with יום טוב של ראש השנה, 1010822 (Ayin-Beis) with ויחן שם ישראל.
+- otzer 1003566 and 1006848 (Likkutei Amarim) put הקדמת המלקט (`ord` 3) before דף השער (שער בלאט, `ord` 1); the title page now comes first and is the `start_section`.
 
-Known weak spot: named front-matter sections sort by label, not by their real place in the book. Likkutei Amarim's `הקדמה - פרק א`, `הקדמת המלקט`, `שער בלאט` and `שער בלאט - הקדמה` come in that (alphabetical) order. A front-matter order in `vocab/works.json` would fix this for the sites and here alike.
+What it still gets wrong is whatever `Subject.ord` gets wrong: a named section with no `front_matter` or vocabulary entry sorts by label among its siblings.
 
 ## Rank: `series_ord`, `series_ord_method`
 

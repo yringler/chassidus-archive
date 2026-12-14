@@ -1471,7 +1471,8 @@ export interface Unit {
   /**
    * A run of a maamar the speaker taught more than once in this source (unified `classes.run_no`, `runs`,
    * `run_method`: `series_no` (HM Series #1/#2), `title_marker` (otzer `מסלול אחרת`), `uid_order`). null with
-   * one run. Added by team 4 (d1-12).
+   * one run, and on an introduction to the maamar (unified `run_method` `introduction`, data gap 23: it is not
+   * a run, and the other classes are numbered without it). Added by team 4 (d1-12).
    */
   run?: { no: number; of: number; method: 'series_no' | 'title_marker' | 'uid_order' } | null;
 }

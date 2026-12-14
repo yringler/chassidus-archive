@@ -61,6 +61,48 @@ def test_primary_hm():
     assert units.primary_hm({'id': 10, 'category_ids': [2, 1]}, m2, cats)[0] == 2
 
 
+def test_primary_one_per_class():
+    # data gap 19: VeAta Tetzaveh 5741, two mirrored 'Series #1' categories (35234, 32259); each item lists them in
+    # its own order, and item 5241's series is the other copy. Per item, 5241 went to 35234 and the rest to 32259
+    cats = {35234: {'path_ids': [32641, 35234]}, 32259: {'path_ids': [32257, 32259]}, 34356: {'path_ids': [34356]}}
+    items = {5238: {'id': 5238, 'category_ids': [54084, 32259, 35234, 34356]},
+             5239: {'id': 5239, 'category_ids': [54084, 32259, 34356, 35234]},
+             5240: {'id': 5240, 'category_ids': [32259, 34356, 35234, 54084]},
+             5241: {'id': 5241, 'category_ids': [35234, 34356, 32259, 54084]}}
+    members = {35234: [5238, 5239, 5240, 5241], 32259: [5238, 5239, 5240, 5241], 34356: [5238, 5239, 5240, 5241, 1, 2]}
+    ser = {5238: 32259, 5239: 32259, 5240: 32259, 5241: 35234}
+    old = {i: units.primary_hm(it, members, cats, ser[i])[0] for i, it in items.items()}
+    assert old == {5238: 32259, 5239: 32259, 5240: 32259, 5241: 35234}
+    rank = units.class_rank(members, {**items, 1: {'category_ids': [34356]}, 2: {'category_ids': [34356]}})
+    under = units.class_under(members, cats, ser.get)
+    assert under == {35234: False, 32259: True, 34356: False}
+    new = {i: units.primary_hm(it, members, cats, ser[i], rank, under)[0] for i, it in items.items()}
+    assert set(new.values()) == {32259}
+    # no series: the listing rank decides, the same for every member (ofen 12539: 38045 first, its siblings 48233)
+    m2 = {38045: [1, 2, 3], 48233: [1, 2, 3]}
+    it2 = {1: {'id': 1, 'category_ids': [38045, 48233]}, 2: {'id': 2, 'category_ids': [48233, 38045]},
+           3: {'id': 3, 'category_ids': [48233, 38045]}}
+    r2 = units.class_rank(m2, it2)
+    assert {units.primary_hm(it, m2, {}, None, r2, {38045: False, 48233: False})[0] for it in it2.values()} == {48233}
+
+
+def test_runs_introduction():
+    # data gap 23: otzer 1005819 (כל השונה, the introduction) and 1005823 (the maamar) are one run, not two
+    def c(uid, title):
+        return {'uid': uid, 'src': 'otzer', 'speaker_id': 77, 'lang': 'x', 'piece_sid': 'piece:p', 'title': title,
+                'source_title': None, 'parts': 4, 'primary_parts': 4}
+    cs = [c(1005819, 'המשך תרס"ו ד"ה כל השונה תרס"ז (הקדמה)'), c(1005823, 'המשך תרס"ו ד"ה כל השונה תרס"ז')]
+    intro = lambda x: tf.intro_marker(x['title'])  # noqa: E731
+    units.number_runs(cs, lambda x: None, lambda x: False, intro)
+    assert [(x['run_no'], x['runs'], x['run_method']) for x in cs] == [(None, None, 'introduction'), (None, None, None)]
+    cs.append(c(1005900, 'המשך תרס"ו ד"ה כל השונה תרס"ז'))
+    units.number_runs(cs, lambda x: None, lambda x: False, intro)
+    assert [(x['run_no'], x['runs'], x['run_method']) for x in cs] == [(None, None, 'introduction'), (1, 2, 'uid_order'),
+                                                                       (2, 2, 'uid_order')]
+    assert tf.intro_marker('תניא הקדמת המלקט') and tf.intro_marker('Introduction')
+    assert not tf.intro_marker('ד"ה כימי צאתך') and not tf.intro_marker('המקדמת')
+
+
 def test_runs():
     def c(uid, src, title, sn=None):
         return {'uid': uid, 'src': src, 'speaker_id': 7, 'lang': 'x', 'piece_sid': 'piece:p', 'title': title,
@@ -107,6 +149,30 @@ def test_member_order():
     # numbered sections (Sefer HaMaamarim years) win over parsha
     mem = [_m(1, 10, 1, ['sec:w:2'], ['parsha:bereishis']), _m(2, 20, 1, ['sec:w:1'], ['parsha:noach'])]
     assert series_order.member_order(mem, bo) == ('section_class_part', [2, 1])
+    # data gap 20: hemshech maamarim (level `maamar`, in Subject.ord) order a series over its parshiyos
+    hb = series_order.BookOrder([
+        {'sid': 'work:h', 'facet': 'work', 'label_he': 'h', 'label_en': None, 'parent_sid': None, 'ord': 1},
+        {'sid': 'sec:h:vayoleich', 'facet': 'section', 'label_he': 'ויולך', 'label_en': None, 'parent_sid': 'work:h',
+         'ord': 11, 'level': 'maamar'},
+        {'sid': 'sec:h:kadesh', 'facet': 'section', 'label_he': 'קדש', 'label_en': None, 'parent_sid': 'work:h',
+         'ord': 42, 'level': 'maamar'},
+        {'sid': 'parsha:shemos', 'facet': 'parsha', 'label_he': 'שמות', 'label_en': None, 'parent_sid': None, 'ord': 13},
+        {'sid': 'parsha:beshalach', 'facet': 'parsha', 'label_he': 'בשלח', 'label_en': None, 'parent_sid': None, 'ord': 16},
+    ], {'works': [{'id': 'h'}]})
+    mem = [_m(1, 10, 1, ['sec:h:kadesh'], ['parsha:shemos']), _m(2, 20, 1, ['sec:h:vayoleich'], ['parsha:beshalach'])]
+    assert series_order.member_order(mem, hb) == ('section_class_part', [2, 1])
+    # a broad section (level `book`) does not place a row that has a finer one (Likkutei Torah Shir HaShirim)
+    lb = series_order.BookOrder([
+        {'sid': 'work:lt', 'facet': 'work', 'label_he': 'lt', 'label_en': None, 'parent_sid': None, 'ord': 1},
+        {'sid': 'sec:lt:sefer_devarim', 'facet': 'section', 'label_he': 'ספר דברים', 'label_en': None,
+         'parent_sid': 'work:lt', 'ord': 25, 'level': 'book'},
+        {'sid': 'sec:lt:reeh', 'facet': 'section', 'label_he': 'ראה', 'label_en': None, 'parent_sid': 'work:lt',
+         'ord': 29, 'level': 'parsha'},
+        {'sid': 'sec:lt:shir_hashirim', 'facet': 'section', 'label_he': 'שיר השירים', 'label_en': None,
+         'parent_sid': 'work:lt', 'ord': 44, 'level': 'parsha'},
+    ], {'works': [{'id': 'lt'}]})
+    mem = [_m(1, 10, 1, ['sec:lt:sefer_devarim', 'sec:lt:shir_hashirim']), _m(2, 20, 1, ['sec:lt:reeh'])]
+    assert series_order.member_order(mem, lb) == ('section_class_part', [2, 1])
     # no sections: class, then part; hemshech order first
     mem = [_m(1, 10, 1), _m(2, 20, 1), _m(3, 10, 2), _m(4, 20, 2), _m(5, None, None, part=1)]
     assert series_order.member_order(mem, bo) == ('class_part', [1, 3, 2, 4, 5])

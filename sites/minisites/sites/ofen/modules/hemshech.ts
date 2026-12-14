@@ -108,11 +108,9 @@ const hemshech: ModuleDef = {
       const other = arch.has(m.key) ? `<a class="of-hm-out" href="/hemshechim/${esc(h.key)}/m/${encodeURIComponent(m.key)}/">${bi('other teachers', 'מגידי שיעור אחרים')} <span aria-hidden="true">→</span></a>` : '';
       return `<li class="is-not"><span class="of-hm-no">${num(i + 1)}</span>${name}<span class="of-hm-meta"><span class="of-hm-when">${when}</span><span>${bi('not taught', 'לא נלמד')}</span>${other}</span></li>`;
     });
-    const groups = maamarGroups(ctx, [...rs].sort((a, b) => {
-      const ia = h.maamarim.findIndex((m) => m.key === a.hemshech?.maamar);
-      const ib = h.maamarim.findIndex((m) => m.key === b.hemshech?.maamar);
-      return ia - ib || a.o - b.o;
-    }));
+    // His classes in his series' order (`series_pos`: the hemshech's maamarim in `Subject.ord`, then class,
+    // then part; one series per hemshech, 1004287 and 1010822).
+    const groups = maamarGroups(ctx, [...rs].sort((a, b) => (a.series_id ?? '').localeCompare(b.series_id ?? '') || (a.series_pos ?? 1e9) - (b.series_pos ?? 1e9) || a.o - b.o));
     const sub = `${ctx.b(h.years)}${SEP}${oneTeacher(ctx, ctx.statsHtml(rs))}`;
     const note = `<p class="ms-note">${bi('The order of the hemshech is a draft for owner review (hemshechim.json). These are the maamarim he taught, not a complete course.', 'סדר ההמשך הוא טיוטה לבדיקה (hemshechim.json). אלה המאמרים שלימד, לא קורס שלם.')}</p>`;
     // Head each class with its maamar's number and name in the hemshech (hemshechim.json), not the

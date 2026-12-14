@@ -17,14 +17,14 @@ carries `…:כלים` counts once, on `:5`). If any member keeps one, the span 
 `members`). Otherwise, if the series has a `section_scope` (the sections on its HM category path), the
 span is the scope's sections under the work (method `scope`). Otherwise all five span columns are null.
 
-Book order. The same rule the sites data build uses for `Subject.ord` and a series' member order
-(`sites/packages/data/src/build.ts` `sortKey`, `sectionKey`), from the same sources: unified `subjects`
-(`parent_sid`, the sid) and the order of `data/vocab/` works, rebbes, parshiyos and chumashim. A section's
-key is its chain of ancestors, root first; one step per ancestor: a numbered section (sid ends in
-`:<digits>`) is (1, n), so front matter (named sections such as הקדמה) comes before chapter 1 and chapter
-6 before chapter 10; any other subject is (0, its sibling sort key, its sid): a work by its place in
-vocab/works.json, a rebbe by vocab/rebbes.json, a per-Rebbe section (`sec:sefer_hamaamarim:rashab`) by
-vocab/rebbes.json, a named section by its `normalize`d label.
+Book order (data gap 20). A section's key is its chain of ancestors, root first, one step per ancestor:
+the ancestor's `ord` from unified `subjects` (its place among its parent's children: front matter first,
+then numbered sections by n, hemshech maamarim by vocab/hemshechim.json, named sections by label; what the
+sites show as `Subject.ord`). So the title page (דף השער) comes before the compiler's introduction, and a
+hemshech's maamarim follow the hemshech, not their sids' alphabet. A subject with no `ord` (only test
+fixtures) falls back to the rule the sites build used before: a numbered section (sid ends in `:<digits>`)
+is (1, n), any other subject (0, its sibling sort key, its sid), a work by vocab/works.json, a rebbe and a
+per-Rebbe section by vocab/rebbes.json, a named section by its `normalize`d label.
 
 Rank (`rank_key`): speaker (most recordings in unified `recordings/` first, ties by speaker_id, no
 speaker last); then work in book order (no work last); then start section in book order (a series with
@@ -77,8 +77,12 @@ class BookOrder:
         self._keys = {}
 
     def sibling_key(self, sid):
-        """The sites build's `sortKey`: how a subject sorts among its siblings."""
+        """How a subject sorts among its siblings: its `ord` (the subjects stage's order of a parent's children,
+        what the sites show as `Subject.ord`); a row with none (only in tests) falls back to the sites build's
+        old `sortKey`."""
         row = self.row[sid]
+        if row.get('ord') is not None:
+            return (0, row['ord'], '')
         tail = sid[sid.index(':') + 1:]
         f = row['facet']
         if f in ('parsha', 'chumash', 'work', 'rebbe'):
@@ -107,14 +111,17 @@ class BookOrder:
         return out
 
     def key(self, sid):
-        """The sites build's `sectionKey`, as a tuple of steps: (1, n) for a numbered section,
-        (0, sibling key, sid) for anything else."""
+        """Book order, as a tuple of steps, one per ancestor, root first: (0, sibling key, sid) for a subject
+        with an `ord` (every unified subject: front matter, numbered sections and named sections in the order
+        `Subject.ord` gives them, data gap 20); without one, (1, n) for a numbered section and (0, sibling
+        key, sid) for anything else (the sites build's old `sectionKey`, which put every named section, the
+        title page and the compiler's introduction alike, before chapter 1 in label order)."""
         k = self._keys.get(sid)
         if k is None:
             steps = []
             for x in self.chain(sid):
                 m = _NUM.search(x)
-                if self.row[x]['facet'] == 'section' and m:
+                if self.row[x].get('ord') is None and self.row[x]['facet'] == 'section' and m:
                     steps.append((1, int(m.group(1))))
                 else:
                     steps.append((0, self.sibling_key(x), x))
@@ -202,6 +209,7 @@ def add_columns(series_rows, recordings, bo):
 
 # ---- team 4 (d1-12): the order of a series' members and the series of a mirrored course. Begin block. ----
 POS_METHODS = ('parsha_class_part', 'section_class_part', 'class_part')
+BROAD = ('volume', 'rebbe', 'book')          # subjects `level`s too broad to place a row beside a finer section
 
 
 def member_order(members, bo, hem_idx=None):
@@ -209,10 +217,12 @@ def member_order(members, bo, hem_idx=None):
     class_ord, part_no). The method is the first that fits:
       parsha_class_part   more than half the members carry a `parsha` and no more than half a numbered
                           section (a chapter, a year: those order a Sefer HaMaamarim series by year, not
-                          by parsha): by parsha in book order (rows with none after), then section, then
-                          class, then part;
+                          by parsha) or a hemshech maamar (subjects `level` `maamar`: a hemshech runs in
+                          its own order, not the parshiyos'; data gap 20): by parsha in book order (rows
+                          with none after), then section, then class, then part;
       section_class_part  more than half carry a section: by the row's first section in book order (rows with
-                          none after), then class, then part;
+                          none after; a `volume`, `rebbe` or `book` section only when the row has no finer
+                          one), then class, then part;
       class_part          by class, then part.
     Classes in one place are ordered by their hemshech maamar (`hem_idx`: rid -> the maamar's index in
     vocab/hemshechim.json), then by their first recording (the lowest rid: upload order on both sites). A
@@ -225,11 +235,19 @@ def member_order(members, bo, hem_idx=None):
         return min(ks) if ks else None
 
     def sec(r):
-        return first(bo.key(x) for x in r['section'] or [] if x in bo.row)
+        xs = [x for x in r['section'] or [] if x in bo.row]
+        # a broad section (a volume, a Rebbe, a Torah Or / Likkutei Torah book) does not place a row that also
+        # carries a finer one: Likkutei Torah's Shir HaShirim rows carry `sefer_devarim` too (data gap 20)
+        fine = [x for x in xs if bo.row[x].get('level') not in BROAD]
+        return first(bo.key(x) for x in (fine or xs))
 
     def par(r):
         return first(bo.key(x) for x in r['parsha'] or [] if x in bo.row)
-    numbered = sum(1 for r in members if any(_NUM.search(x) and x in bo.row for x in r['section'] or []))
+    def ordered(x):
+        # a numbered section (a chapter, a year) or a hemshech maamar (subjects `level` `maamar`, in hemshech
+        # order): either places a row in its book better than its parsha does
+        return x in bo.row and (_NUM.search(x) is not None or bo.row[x].get('level') == 'maamar')
+    numbered = sum(1 for r in members if any(ordered(x) for x in r['section'] or []))
     if numbered * 2 <= n and sum(1 for r in members if par(r) is not None) * 2 > n:
         how = 'parsha_class_part'
     elif sum(1 for r in members if sec(r) is not None) * 2 > n:

@@ -211,7 +211,7 @@ export interface UClass {
   primary_parts?: number;
   run_no?: number | null;
   runs?: number | null;
-  run_method?: 'series_no' | 'title_marker' | 'uid_order' | null;
+  run_method?: 'series_no' | 'title_marker' | 'uid_order' | 'introduction' | null;
 }
 
 /** Where a recording sits: its primary class, its place in its series, its course (`../unified/data/placements`; team 4, d1-12). */

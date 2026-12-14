@@ -45,6 +45,22 @@ class Normalize(unittest.TestCase):
 
 
 class BookOrder(unittest.TestCase):
+    def test_subject_ord(self):
+        # data gap 20: with `ord` (every unified subject has one) book order is Subject.ord, not the label: the
+        # title page (שער בלאט, ord 1) before the compiler's introduction (ord 3), hemshech maamarim in vocab order
+        def o(sid, parent, ord_, he):
+            return dict(sub(sid, 'section', parent, he), ord=ord_)
+        subj = [dict(sub(LA, 'work', None, 'ליקוטי אמרים'), ord=1),
+                o('sec:la:דף_השער', LA, 1, 'שער בלאט'), o('sec:la:הקדמת_המלקט', LA, 3, 'הקדמת המלקט'),
+                o('sec:la:1', LA, 5, 'פרק א'), o('sec:la:2', LA, 7, 'פרק ב'),
+                o('sec:h:atem_nitzavim', LA, 17, 'אתם נצבים'), o('sec:h:ani_ledodi', LA, 19, 'אני לדודי'),
+                o('sec:h:anochi', LA, 37, "אנכי הוי'")]
+        b = S.BookOrder(subj, VOCAB)
+        got = sorted([s['sid'] for s in subj[1:]], key=b.key)
+        self.assertEqual(got, [s['sid'] for s in subj[1:]])
+        got = S.span(LA, None, [['sec:h:anochi'], ['sec:h:ani_ledodi'], ['sec:h:atem_nitzavim']], b)
+        self.assertEqual((got['start_section'], got['end_section']), ('sec:h:atem_nitzavim', 'sec:h:anochi'))
+
     def test_numbers_not_text(self):
         b = bo()
         got = sorted(['sec:tanya/likkutei_amarim:10', 'sec:tanya/likkutei_amarim:6', 'sec:tanya/likkutei_amarim:2'],

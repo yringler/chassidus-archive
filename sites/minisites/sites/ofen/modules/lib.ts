@@ -54,27 +54,16 @@ export interface Classes {
 
 /**
  * The site's classes. A row can sit in two units (HM files a farbrengen under its year and its date,
- * the same recordings in each); the data marks one as the row's primary class (`UnitRef.primary`,
- * unified `placements.class_uid`) and counts, per unit, the rows it is primary for (`Unit.primary_parts`).
- * The flag is set per HM item, and where the two units tie the data's last tie-break (the category HM
- * lists first) differs between items of one class (ofen.md "Data gaps" 8): so a row's class is, of its
- * units that hold two or more of the site's rows, the one the data makes primary for more parts
- * (`primary_parts`), then the smaller uid; the same for every part of a class. A row in no such unit
- * stands alone.
+ * the same recordings in each); its class is the one the data marks primary (`UnitRef.primary`,
+ * unified `placements.class_uid`), which since data gap 19 is the same for every part of a class and
+ * its mirror. A class holding fewer than two of the site's rows is no class here: its row stands alone.
  */
 export function classes(ctx: SiteCtx): Classes {
   return ctx.cache('of:classes', () => {
-    const n = new Map<number, number>();
-    for (const r of ctx.rows) for (const u of r.units) n.set(u.uid, (n.get(u.uid) ?? 0) + 1);
-    const prim = (uid: number) => ctx.model.units.get(uid)?.primary_parts ?? 0;
     const pick = new Map<string, number>();
     for (const r of ctx.rows) {
-      let best: number | null = null;
-      for (const u of r.units) {
-        if ((n.get(u.uid) ?? 0) < 2) continue;
-        if (best === null || prim(u.uid) > prim(best) || (prim(u.uid) === prim(best) && u.uid < best)) best = u.uid;
-      }
-      if (best !== null) pick.set(r.id, best);
+      const p = r.units.find((u) => u.primary);
+      if (p) pick.set(r.id, p.uid);
     }
     const by = new Map<number, RecordingDetail[]>();
     for (const r of ctx.rows) {
