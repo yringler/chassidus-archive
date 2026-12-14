@@ -1,0 +1,349 @@
+{
+ "site": "reb-zushe",
+ "note": "Links leaving /reb-zushe/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/reb-zushe/",
+    "/reb-zushe/404.html",
+    "/reb-zushe/about/"
+   ],
+   "pages": 30
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ashreichem/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/basukos-teshvu/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/bayom-hashmini/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/eileh-hadevarim/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-hamitzva/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-savo-ushavsa/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/tiku-bachodesh/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/umikneh-rav/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayikach-korach/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayomer-lech-lecha/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehavi-amar/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehaya-or-halevana/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0b5c0508c5/",
+   "from": [
+    "/reb-zushe/courses/1008455/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1bafc671b8/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/33d78e5c49/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/41d51034ec/",
+   "from": [
+    "/reb-zushe/courses/1008494/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/45a69a4136/",
+   "from": [
+    "/reb-zushe/courses/1007166/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/51cb07b4b9/",
+   "from": [
+    "/reb-zushe/courses/1009645/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5a52940222/",
+   "from": [
+    "/reb-zushe/courses/1009762/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/607c1cf7eb/",
+   "from": [
+    "/reb-zushe/courses/1009706/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/66f36b7c08/",
+   "from": [
+    "/reb-zushe/courses/1005533/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/8a59faa673/",
+   "from": [
+    "/reb-zushe/courses/1009689/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/93548540a1/",
+   "from": [
+    "/reb-zushe/summaries/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c9dde23f5f/",
+   "from": [
+    "/reb-zushe/courses/1009728/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d13381d4ee/",
+   "from": [
+    "/reb-zushe/courses/1008481/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/reb-zushe/courses/1005277/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/def36c3e2c/",
+   "from": [
+    "/reb-zushe/courses/1005268/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/reb-zushe/courses/1009743/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/01-01/",
+   "from": [
+    "/reb-zushe/courses/1005268/",
+    "/reb-zushe/courses/1005533/",
+    "/reb-zushe/courses/1008481/"
+   ],
+   "pages": 8
+  },
+  {
+   "href": "/moadim/01-15/",
+   "from": [
+    "/reb-zushe/courses/1008455/",
+    "/reb-zushe/occasions/01-15/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/moadim/01-22/",
+   "from": [
+    "/reb-zushe/occasions/01-22/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/07-11/",
+   "from": [
+    "/reb-zushe/courses/1009743/",
+    "/reb-zushe/occasions/07-11/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/moadim/09-06/",
+   "from": [
+    "/reb-zushe/courses/1007166/",
+    "/reb-zushe/courses/1009689/",
+    "/reb-zushe/occasions/09-06/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/moadim/10-03/",
+   "from": [
+    "/reb-zushe/courses/1005277/",
+    "/reb-zushe/occasions/10-03/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/moadim/10-12/",
+   "from": [
+    "/reb-zushe/courses/1009728/",
+    "/reb-zushe/occasions/10-12/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/moadim/12-18/",
+   "from": [
+    "/reb-zushe/occasions/12-18/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/month/12/",
+   "from": [
+    "/reb-zushe/occasions/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/sefiras-haomer/",
+   "from": [
+    "/reb-zushe/occasions/sefiras_haomer/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/1/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/2/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/3/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/4/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/5/",
+   "from": [
+    "/reb-zushe/more/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/reb-zushe/",
+    "/reb-zushe/404.html",
+    "/reb-zushe/about/"
+   ],
+   "pages": 30
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 275,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1005268",
+   "https://archive.shiurim.torahlearningtools.com/r/1005277",
+   "https://archive.shiurim.torahlearningtools.com/r/1005281",
+   "https://archive.shiurim.torahlearningtools.com/r/1005287",
+   "https://archive.shiurim.torahlearningtools.com/r/1005294"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 4,
+  "otzerhachassidus.com": 14,
+  "www.chabad.org": 5
+ }
+}

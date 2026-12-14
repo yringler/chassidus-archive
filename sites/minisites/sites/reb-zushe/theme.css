@@ -1,0 +1,134 @@
+/* reb-zushe: a page of a sefer under a lamp (docs/minisites/reb-zushe.md). Quiet and narrow,
+   cream paper, a serif Hebrew face for headings (David Libre), one aubergine key (#5c2d6b);
+   courses look like a book's table of contents, the progress bar a row of ticks, one per class. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "David Libre", "Frank Ruhl Libre", serif;
+  --wa-font-family-longform: "David Libre", serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.04;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.4;
+  --wa-space-scale: 1;
+  --ms-column: 54rem;
+  --ms-plum: #5c2d6b;
+  --ms-lamp: #b8862e;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f8f3e8;
+  --wa-color-surface-raised: #fffcf4;
+  --wa-color-surface-lowered: #efe7d6;
+  --wa-color-surface-border: #ddd1ba;
+  --wa-color-text-normal: #2a2230;
+  --wa-color-text-quiet: #6b6070;
+  --wa-color-text-link: #5c2d6b;
+  --ms-tick-off: #e4d9c4;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #1b1620;
+  --wa-color-surface-raised: #241d2a;
+  --wa-color-surface-lowered: #141018;
+  --wa-color-surface-border: #3d3245;
+  --wa-color-text-normal: #eee6da;
+  --wa-color-text-quiet: #b1a6b4;
+  --wa-color-text-link: #d3b1df;
+  --ms-plum: #c9a2d8;
+  --ms-lamp: #e0b45e;
+  --ms-tick-off: #3a3040;
+}
+
+h1, h2, h3 { font-family: var(--wa-font-family-heading); letter-spacing: 0; }
+a { text-underline-offset: 0.18em; }
+
+/* Header: the plum band; the page under it is paper. */
+.ms-header { background: #5c2d6b; color: #fffcf4; border-block-end: 3px solid var(--ms-lamp); }
+.ms-header a, .ms-header .ms-tool { color: #fffcf4; }
+.ms-brand { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); }
+.ms-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--ms-lamp); text-decoration-thickness: 2px; }
+
+/* Hero: centred like a title page. */
+.ms-hero { text-align: center; padding-block: var(--wa-space-xl) var(--wa-space-m); border-block-end: 1px solid var(--wa-color-surface-border); }
+.ms-hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.05; margin-block-end: var(--wa-space-2xs); }
+.ms-hero .ms-tagline { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); color: var(--wa-color-text-normal); max-inline-size: 38rem; margin-inline: auto; }
+.ms-hero p { margin-inline: auto; }
+.rz-what { max-inline-size: 40rem; margin: var(--wa-space-m) auto; text-align: center; color: var(--wa-color-text-quiet); }
+.rz-intro, .rz-gsub, .rz-note { max-inline-size: 42rem; color: var(--wa-color-text-quiet); }
+.ms-pagehead { border-block-end: 1px solid var(--wa-color-surface-border); margin-block-end: var(--wa-space-m); }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); line-height: 1.15; }
+.rz-year { color: var(--wa-color-text-quiet); font-weight: 400; }
+
+/* Doors: four quiet boxes. */
+.rz-doors ul { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.ms-door { background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); }
+.ms-door-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); color: var(--ms-plum); }
+
+/* Section headings: a thin rule, a small lamp-coloured mark. */
+.rz-start > h2, .rz-home-courses > h2, .rz-sec > h2, .rz-sefer > h2 {
+  font-size: var(--wa-font-size-xl); border-block-end: 1px solid var(--wa-color-surface-border);
+  padding-block-end: 0.15em; margin-block: var(--wa-space-xl) var(--wa-space-s);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-s);
+}
+.rz-start > h2::before, .rz-home-courses > h2::before, .rz-sec > h2::before, .rz-sefer > h2::before { content: "❧"; color: var(--ms-lamp); font-weight: 400; }
+.rz-occ h3 { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-m) var(--wa-space-2xs); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-s); }
+.ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+
+/* Course cards: a contents line, then a row of ticks that fills as you listen. */
+.rz-cards { list-style: none; padding: 0; margin: 0; }
+.rz-cards > li, .rz-occ-l > li, .rz-subs > li, .rz-start-l > li, .rz-idx li { margin-inline-start: 0; }
+.rz-card { border-block-end: 1px dotted var(--wa-color-surface-border); padding-block: var(--wa-space-xs); }
+.rz-card-a { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t m" "s s" "n n"; gap: 0 var(--wa-space-m); align-items: baseline; text-decoration: none; color: inherit; }
+.rz-card-t { grid-area: t; font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; color: var(--ms-plum); }
+a.rz-card-a:hover .rz-card-t { text-decoration: underline; }
+.rz-card-meta { grid-area: m; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rz-card-sefer { grid-area: s; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.rz-card-note { grid-area: n; font-size: var(--wa-font-size-s); }
+.rz-pdf { border: 1px solid currentColor; border-radius: 0.3em; padding: 0 0.3em; margin-inline-start: 0.4em; font-size: 0.85em; }
+.rz-card-pr .ms-progress { display: flex; align-items: center; gap: var(--wa-space-s); margin-block: 0.25rem 0; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.rz-card-pr progress { flex: 1; max-inline-size: 22rem; block-size: 0.5rem; }
+/* The ticks: a gap every 1/n of the bar (one class each), over the fill. */
+.rz-card-pr .ms-progress { --tick: calc(100% / var(--n, 1)); }
+.rz-card-pr progress {
+  appearance: none; -webkit-appearance: none; border: 0; border-radius: 0;
+  background: var(--ms-tick-off); accent-color: var(--ms-plum);
+  -webkit-mask: repeating-linear-gradient(to right, #000 0 calc(var(--tick) - 2px), transparent calc(var(--tick) - 2px) var(--tick));
+          mask: repeating-linear-gradient(to right, #000 0 calc(var(--tick) - 2px), transparent calc(var(--tick) - 2px) var(--tick));
+}
+:root[dir="rtl"] .rz-card-pr progress { -webkit-mask: repeating-linear-gradient(to left, #000 0 calc(var(--tick) - 2px), transparent calc(var(--tick) - 2px) var(--tick)); mask: repeating-linear-gradient(to left, #000 0 calc(var(--tick) - 2px), transparent calc(var(--tick) - 2px) var(--tick)); }
+progress::-webkit-progress-bar { background: var(--ms-tick-off); }
+progress::-webkit-progress-value { background: var(--ms-plum); }
+progress::-moz-progress-bar { background: var(--ms-plum); }
+
+/* Start here: three numbered steps. */
+.rz-start-l { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wa-space-m); }
+.rz-start-i { display: grid; grid-template-columns: 2.2rem 1fr; gap: var(--wa-space-s); align-items: start; }
+.rz-step { font-family: var(--wa-font-family-heading); font-size: 1.6rem; line-height: 1; color: var(--ms-lamp); text-align: center; border: 1px solid var(--ms-lamp); border-radius: 50%; inline-size: 2.2rem; block-size: 2.2rem; display: grid; place-items: center; }
+.rz-start-note { margin: 0 0 var(--wa-space-2xs); font-weight: 600; }
+
+/* Chips under a page title: PDF first, links out after. */
+.rz-chips { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); margin-block: 0 var(--wa-space-s); }
+.rz-chip { font-size: var(--wa-font-size-s); border: 1px solid var(--wa-color-surface-border); background: var(--wa-color-surface-raised); border-radius: 999px; padding: 0.1em 0.7em; text-decoration: none; }
+.rz-chip:hover { border-color: var(--ms-plum); }
+.rz-chip-pdf { background: #5c2d6b; color: #fffcf4; border-color: #5c2d6b; font-weight: 600; }
+.wa-dark .rz-chip-pdf { background: var(--ms-plum); color: #1b1620; border-color: var(--ms-plum); }
+.rz-out .rz-chip { background: transparent; }
+
+/* Indexes: a short contents list. */
+.rz-idx ol, .rz-occ-l { list-style: none; padding: 0; margin: 0 0 var(--wa-space-m); }
+.rz-idx ol { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-m); }
+.rz-occ-l > li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 var(--wa-space-m); align-items: baseline; border-block-end: 1px dotted var(--wa-color-surface-border); padding-block: var(--wa-space-xs); }
+.rz-occ-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; }
+
+/* Sub-headings (one maamar of the hemshech, one chapter). */
+.rz-subs { list-style: none; padding: 0; margin: 0; }
+.rz-sub { padding-block: var(--wa-space-xs); border-block-end: 1px dotted var(--wa-color-surface-border); }
+.rz-sub h3 { font-size: var(--wa-font-size-l); margin: 0; display: inline; }
+.rz-sub-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+.rz-sub > .rz-chip { margin-inline-start: var(--wa-space-xs); }
+
+/* Rows and player. */
+.ms-play { background: var(--ms-plum); color: #fffcf4; }
+.wa-dark .ms-play { color: #1b1620; }
+.ms-row.is-current { box-shadow: inset 3px 0 0 var(--ms-lamp); }
+:root[dir="rtl"] .ms-row.is-current { box-shadow: inset -3px 0 0 var(--ms-lamp); }
+ms-player::part(play) { background: #5c2d6b; color: #fffcf4; }
+.ms-btn { border-radius: 999px; }
+:root[dir="rtl"] .rz-arr { display: inline-block; transform: scaleX(-1); }
