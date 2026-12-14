@@ -25,10 +25,10 @@ The archive speaker page gives counts, the series site gives one 244-row otzer s
 ## Pages and navigation
 | Route | Module | Content |
 |---|---|---|
-| `/` | `site:home` | hero; what a course is (one line); continue; four doors (Courses 241, By occasion 252, One class 16, More 18); "start here" (3 hand-picked steps, draft for owner review); the 13 courses under occasion headings (closed groups, Rosh Hashana open), each linking to its occasion page |
+| `/` | `site:home` | hero; what a course is (one line); continue; four doors (Courses 241, By occasion 252, One class 16, More 18); "start here" (3 hand-picked steps, draft for owner review; a step's `then` links the courses to go on to); the 13 courses under occasion headings (closed groups, Rosh Hashana open), each linking to its occasion page |
 | `/courses/` | `site:courses` | the 13 by Rebbe and sefer, then the maamar's year; a contents line per course (name, year, sefer, classes, hours, PDF mark) and a tick bar of progress, one tick per class |
 | `/courses/:unit/` | `site:course` → framework `course` `by: "unit"` | one course in part order, progress by hours, next-up, mark-heard; chips: the PDF, the text online (`Piece.ext_url`), its occasion, its sefer group; out: the same maamar on `/maamarim/m/<sha10>/`, the occasion on `/moadim/<slug>/` |
-| `/occasions/`, `/occasions/:cal/` | `site:occasions` | the 10 occasions in calendar order with counts; each page: its courses, then single classes; link to moadim |
+| `/occasions/`, `/occasions/:cal/` | `site:occasions` | the 10 occasions in calendar order with counts; each page: its courses, then single classes; link to moadim. `:cal` is `ctx.sectionKey(sid)`, the key moadim uses for the same occasion (`01-01`, `sefiras-haomer`, `12`) |
 | `/summaries/` | `site:groups` | Samach-Vav (by place in the hemshech, "N of 42", each linking to `/hemshechim/samach-vav/m/<key>/`) and Melukat (each linking to the maamarim site); closed groups, small ones open |
 | `/more/` | `site:groups` | Tanya by chapter (linking `/tanya/likkutei-amarim/<n>/`), classes on concepts, the Yiddish HM recordings |
 | `/about/` | `prose` | draft, for owner review |
@@ -71,8 +71,11 @@ Quiet and narrow (54 rem column); cream paper, a plum header band with a lamp-go
 7. **The 5 non-maamar otzer rows have no genre** (they do have `topics`: seder_hishtalshelus ×2, achdus_hashem, tefila ×2). Tagging them `genre:ideas` upstream would let `/more/` group by genre instead of by "otzer, no work".
 8. **Piece owner mix.** לך אמר ליבי תש"כ is owned by `work:kuntresim` and אני לדודי תשל"ב by `rebbe:rebbe` though both rows carry `work:sefer_hamaamarim_melukat`; the summaries shelf shows the owner as given.
 
+9. **Piece label without gershayim.** `piece:rayatz:5703:יוט_של_רה` has `label_he` "יוט של רה" (from the sid), not יו"ט של ר"ה; the course card and page title print it as given. 1 piece, 13 rows.
+
 ## Acceptance
 - 275 rows, 284.5 h (build prints 275 / 285 h).
 - 13 course pages with 44, 31, 22, 22, 21, 19, 16, 15, 13, 13, 9, 8, 8 classes in part order, each with a PDF link. **[V]**
 - `/occasions/01-01/` holds 154 rows: 7 courses (153) plus 1 single class. **[V]**
 - No `page/` directory; `check:consumable`, `check:pages`, `check:links` and `check:mini` pass. **[V]**
+- Phone (390 px): course cards stack the name over the sefer and the counts, so long maamar names keep the full width. **[V]**

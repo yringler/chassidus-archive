@@ -6,7 +6,8 @@
  *   doors?: [{href, label, sub?, where?, courses?: "only" | "none", occasion?: true}]
  *           counts: `where` over the selection; `courses` keeps only course rows / drops them;
  *           `occasion` keeps rows with an occasion
- *   start?: {title, items: [{unit?: id, row?: id, note: {he,en}}]}   hand-picked, a draft for owner review
+ *   start?: {title, items: [{unit?: id, row?: id, note: {he,en}, then?: [unit ids]}]}   hand-picked, a draft for owner review;
+ *           `then` names the courses to go on to, each linked to its page
  *   by_occasion?: {title}
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
@@ -14,10 +15,11 @@ import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import home from '../../../framework/modules/home/index';
 import { secId, sections, type Sec } from '../../../framework/modules/util';
 import { archiveHtml, heroLines, speakerTotal, swapHeroStats } from '../../_lib/headline';
-import { cardList, courseCard, courseIds, courses, occasions, occasionsOf, occHref, oneTeacher, params, type Params } from './lib';
+import { num } from '../../../framework/shared/format';
+import { cardList, courseCard, courseHref, courseIds, courses, occasions, occasionsOf, occHref, oneTeacher, params, pieceName, SEP, type Params } from './lib';
 
 interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; courses?: 'only' | 'none'; occasion?: boolean }
-interface Start { title?: Bilingual; items?: { unit?: number; row?: string; note: Bilingual }[] }
+interface Start { title?: Bilingual; items?: { unit?: number; row?: string; note: Bilingual; then?: number[] }[] }
 
 export function doorRows(ctx: SiteCtx, d: { where?: unknown; courses?: 'only' | 'none'; occasion?: boolean }): RecordingDetail[] {
   const ids = courseIds(ctx);
@@ -47,7 +49,14 @@ function startHtml(ctx: SiteCtx, s: Start | undefined): string {
     if (it.unit !== undefined) {
       const c = cs.get(it.unit);
       if (!c) throw new Error(`reb-zushe home: start unit ${it.unit} is not a course`);
-      return `<li class="rz-start-i">${n}<div><p class="rz-start-note">${ctx.b(it.note)}</p><ol class="rz-cards">${courseCard(ctx, c)}</ol></div></li>`;
+      const then = (it.then ?? []).map((u) => {
+        const t = cs.get(u);
+        const h = courseHref(ctx, u);
+        if (!t || !h) throw new Error(`reb-zushe home: start "then" unit ${u} is not a course`);
+        return `<a href="${esc(h)}">${pieceName(ctx, t.piece, t.unit?.title ?? String(u))}</a> <span class="ms-n">${num(t.rows.length)}</span>`;
+      });
+      const thenHtml = then.length ? `<p class="rz-start-then">${ctx.b({ en: 'Then: ', he: 'ואחר כך: ' })}${then.join(SEP)}</p>` : '';
+      return `<li class="rz-start-i">${n}<div><p class="rz-start-note">${ctx.b(it.note)}</p><ol class="rz-cards">${courseCard(ctx, c)}</ol>${thenHtml}</div></li>`;
     }
     const r = it.row ? ctx.model.byId.get(it.row) : undefined;
     if (!r || !ctx.rows.includes(r)) throw new Error(`reb-zushe home: start row ${it.row} is not in the selection`);

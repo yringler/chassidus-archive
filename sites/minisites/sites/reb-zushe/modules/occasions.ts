@@ -8,7 +8,7 @@ import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { sortInClass } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { afterHead, cardList, courses, moadimHref, occasions, occHref, params, SEP } from './lib';
+import { afterHead, cardList, courses, moadimHref, occasions, occHref, occKey, params, SEP } from './lib';
 
 const rzOcc: ModuleDef = {
   name: 'site:occasions',
@@ -16,7 +16,7 @@ const rzOcc: ModuleDef = {
     if (!route.path.includes(':cal')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'זמנים', en: 'Occasions' } }];
     return occasions(ctx).map(([sid]) => {
       const s = ctx.subject(sid);
-      const slug = s?.slug ?? sid;
+      const slug = occKey(ctx, sid);
       const t = { he: s?.label_he ?? slug, en: s?.label_en ?? s?.label_he ?? slug };
       return { path: route.path.replace(':cal', slug), vars: { cal: slug }, title: t, data: sid };
     });
@@ -32,7 +32,7 @@ const rzOcc: ModuleDef = {
         const href = occHref(ctx, sid);
         const nc = cs.filter((c) => c.occ === sid).length;
         const ncs = nc ? `${SEP}<span class="rz-nc">${num(nc)} ${ctx.b({ en: nc === 1 ? 'course' : 'courses', he: nc === 1 ? 'קורס' : 'קורסים' })}</span>` : '';
-        return `<li><a href="${esc(href ?? '#')}"><span class="rz-occ-t">${ctx.subjectHtml(sid)}</span></a> <span class="ms-n">${ctx.statsHtml(rows)}${ncs}</span></li>`;
+        return `<li>${href ? `<a href="${esc(href)}"><span class="rz-occ-t">${ctx.subjectHtml(sid)}</span></a>` : `<span class="rz-occ-t">${ctx.subjectHtml(sid)}</span>`} <span class="ms-n">${ctx.statsHtml(rows)}${ncs}</span></li>`;
       }).join('');
       const untagged = ctx.rows.length - tagged.size;
       const note = untagged > 0 ? `<p class="rz-note">${ctx.b({ en: `${num(untagged)} classes carry no occasion in the data; they are under Courses, One-class maamarim and More.`, he: `ל־${num(untagged)} שיעורים אין זמן בנתונים; הם תחת קורסים, מאמרים בשיעור אחד ועוד.` })}</p>` : '';

@@ -113,10 +113,14 @@ export function courseHref(ctx: SiteCtx, uid: number): string | null {
   return ctx.href('site:course', () => true, { unit: String(uid) });
 }
 
+/** An occasion's URL key: `ctx.sectionKey`, the key moadim uses for the same sid (`01-01`, `sefiras-haomer`, `12`). */
+export function occKey(ctx: SiteCtx, sid: string): string {
+  return ctx.sectionKey(sid);
+}
+
 /** The occasion page. */
 export function occHref(ctx: SiteCtx, sid: string): string | null {
-  const s = ctx.subject(sid);
-  return s ? ctx.href('site:occasions', () => true, { cal: s.slug }) : null;
+  return ctx.subject(sid) ? ctx.href('site:occasions', () => true, { cal: occKey(ctx, sid) }) : null;
 }
 
 /** Maamar name: `pieces.json` `label_he`, with its year when the label does not already spell it. */
@@ -149,12 +153,12 @@ export function sha10(sid: string): string {
   return createHash('sha256').update(sid).digest('hex').slice(0, 10);
 }
 
-/** moadim's page of an occasion: a month at `/moadim/month/<slug>/`, any other at `/moadim/<slug with - for _>/`. */
+/** moadim's page of an occasion: a month at `/moadim/month/<key>/`, any other at `/moadim/<key>/` (key: occKey, as moadim builds it). */
 export function moadimHref(ctx: SiteCtx, p: Params, sid: string): string | null {
   const s: Subject | undefined = ctx.subject(sid);
   if (!s) return null;
   const pat = s.cal_kind === 'month' ? p['moadim_month'] : p['moadim'];
-  return fill(pat, s.slug.replace(/_/g, '-'));
+  return fill(pat, occKey(ctx, sid));
 }
 
 /** hemshechim.json (empty in a build without it). */

@@ -30,7 +30,7 @@
         "items": [
           {"row": "1009642", "note": {"en": "One maamar in one class, about an hour: hear how he teaches.", "he": "מאמר שלם בשיעור אחד, כשעה: לשמוע איך הוא מלמד."}},
           {"unit": 1005277, "note": {"en": "The shortest course: eight classes.", "he": "הקורס הקצר ביותר: שמונה שיעורים."}},
-          {"unit": 1009762, "note": {"en": "For Elul and Rosh Hashana: then the Rebbe Rashab’s Tiku of 5661 and 5664.", "he": "לאלול ולראש השנה; ואחריו תקעו של הרש\"ב, תרס\"א ותרס\"ד."}}
+          {"unit": 1009762, "note": {"en": "For Elul and Rosh Hashana; then the Rebbe Rashab’s Tiku of 5661 and 5664.", "he": "לאלול ולראש השנה; ואחריו תקעו של הרש\"ב, תרס\"א ותרס\"ד."}, "then": [1005268, 1009645]}
         ]
       },
       "by_occasion": {"title": {"en": "The courses, by occasion", "he": "הקורסים, לפי זמן"}}

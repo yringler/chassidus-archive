@@ -81,6 +81,11 @@ a.rz-card-a:hover .rz-card-t { text-decoration: underline; }
 .rz-card-meta { grid-area: m; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rz-card-sefer { grid-area: s; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
 .rz-card-note { grid-area: n; font-size: var(--wa-font-size-s); }
+/* Phones: the meta goes under the name, so a long maamar name keeps the full width. */
+@media (max-width: 34rem) {
+  .rz-card-a { grid-template-columns: 1fr; grid-template-areas: "t" "s" "m" "n"; }
+  .rz-card-meta { white-space: normal; }
+}
 .rz-pdf { border: 1px solid currentColor; border-radius: 0.3em; padding: 0 0.3em; margin-inline-start: 0.4em; font-size: 0.85em; }
 .rz-card-pr .ms-progress { display: flex; align-items: center; gap: var(--wa-space-s); margin-block: 0.25rem 0; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
 .rz-card-pr progress { flex: 1; max-inline-size: 22rem; block-size: 0.5rem; }
@@ -102,6 +107,7 @@ progress::-moz-progress-bar { background: var(--ms-plum); }
 .rz-start-i { display: grid; grid-template-columns: 2.2rem 1fr; gap: var(--wa-space-s); align-items: start; }
 .rz-step { font-family: var(--wa-font-family-heading); font-size: 1.6rem; line-height: 1; color: var(--ms-lamp); text-align: center; border: 1px solid var(--ms-lamp); border-radius: 50%; inline-size: 2.2rem; block-size: 2.2rem; display: grid; place-items: center; }
 .rz-start-note { margin: 0 0 var(--wa-space-2xs); font-weight: 600; }
+.rz-start-then { margin: var(--wa-space-2xs) 0 0; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
 
 /* Chips under a page title: PDF first, links out after. */
 .rz-chips { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); margin-block: 0 var(--wa-space-s); }
