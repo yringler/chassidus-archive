@@ -200,6 +200,126 @@ def add_columns(series_rows, recordings, bo):
     return out
 
 
+# ---- team 4 (d1-12): the order of a series' members and the series of a mirrored course. Begin block. ----
+POS_METHODS = ('parsha_class_part', 'section_class_part', 'class_part')
+
+
+def member_order(members, bo, hem_idx=None):
+    """(method, [rids in order]) of one series' member rows (dicts with rid, parsha, section, class_uid,
+    class_ord, part_no). The method is the first that fits:
+      parsha_class_part   more than half the members carry a `parsha` and no more than half a numbered
+                          section (a chapter, a year: those order a Sefer HaMaamarim series by year, not
+                          by parsha): by parsha in book order (rows with none after), then section, then
+                          class, then part;
+      section_class_part  more than half carry a section: by the row's first section in book order (rows with
+                          none after), then class, then part;
+      class_part          by class, then part.
+    Classes in one place are ordered by their hemshech maamar (`hem_idx`: rid -> the maamar's index in
+    vocab/hemshechim.json), then by their first recording (the lowest rid: upload order on both sites). A
+    class's parts follow `class_ord`; a row in no class is a class of its own, by `part_no`."""
+    hem_idx = hem_idx or {}
+    n = len(members)
+
+    def first(keys):
+        ks = [k for k in keys if k is not None]
+        return min(ks) if ks else None
+
+    def sec(r):
+        return first(bo.key(x) for x in r['section'] or [] if x in bo.row)
+
+    def par(r):
+        return first(bo.key(x) for x in r['parsha'] or [] if x in bo.row)
+    numbered = sum(1 for r in members if any(_NUM.search(x) and x in bo.row for x in r['section'] or []))
+    if numbered * 2 <= n and sum(1 for r in members if par(r) is not None) * 2 > n:
+        how = 'parsha_class_part'
+    elif sum(1 for r in members if sec(r) is not None) * 2 > n:
+        how = 'section_class_part'
+    else:
+        how = 'class_part'
+
+    def place(r):
+        if how == 'class_part':
+            return ()
+        p, s = par(r), sec(r)
+        out = ()
+        if how == 'parsha_class_part':
+            out = (0, p) if p is not None else (1, ())
+        return out + ((0, s) if s is not None else (1, ()))
+    cls = {}
+    for r in members:
+        c = ('c', r['class_uid']) if r['class_uid'] is not None else ('r', r['rid'])
+        h = hem_idx.get(r['rid'])
+        k = cls.get(c)
+        cls[c] = (min(k[0], h if h is not None else 10 ** 6) if k else (h if h is not None else 10 ** 6),
+                  min(k[1], r['rid']) if k else r['rid'])
+
+    def key(r):
+        c = ('c', r['class_uid']) if r['class_uid'] is not None else ('r', r['rid'])
+        part = r['class_ord'] if r['class_uid'] is not None else (r['part_no'] or 0)
+        return (place(r), cls[c], part, r['rid'])
+    return how, [r['rid'] for r in sorted(members, key=key)]
+
+
+def positions(ctx, rows):
+    """Set `series_pos` (the row's place in its `series_id`, from 1), `series_ids` and `series_ids_method` on
+    the recordings rows; return {ser_id: series_pos_method}.
+
+    `series_ids`: the row's own series, then, on the canonical row of a tier-A cluster, the series of the
+    cluster's other members (method `cluster`: a course mirrored on the other site, whose canonical row is
+    the copy that is not in the series). `series_ids_method`: {ser_id: 'own' | 'cluster'}. Both null when
+    the row is in no series."""
+    bo = book_order(ctx)
+    hem = {}
+    hs = ctx.read_json('vocab/hemshechim.json')['hemshechim']
+    idx = {(h['key'], m['key']): i for h in hs for i, m in enumerate(h['maamarim'])}
+    for rid, (hk, _w, key, _how, _m) in (ctx.state.get('pieces.hemshech') or {}).items():
+        if (hk, key) in idx:
+            hem[rid] = idx[(hk, key)]
+    by = collections.defaultdict(list)
+    for r in rows:
+        if r['series_id'] is not None:
+            by[r['series_id']].append(r)
+    pos, how_of = {}, {}
+    for sid, mem in by.items():
+        how, order = member_order(mem, bo, hem)
+        how_of[sid] = how
+        for i, rid in enumerate(order, 1):
+            pos[rid] = i
+    by_rid = {r['rid']: r for r in rows}
+    extra = collections.defaultdict(set)
+    for c in ctx.rows('clusters'):
+        if c['tier'] != 'A':
+            continue
+        can = by_rid.get(c['canonical_rid'])
+        if can is None:
+            continue
+        for m in c['member_rids']:
+            o = by_rid.get(m)
+            if o is not None and o['series_id'] is not None and o['series_id'] != can['series_id']:
+                extra[can['rid']].add(o['series_id'])
+    for r in rows:
+        own = [r['series_id']] if r['series_id'] is not None else []
+        more = sorted(extra.get(r['rid'], ()))
+        r['series_pos'] = pos.get(r['rid'])
+        r['series_ids'] = (own + more) or None
+        r['series_ids_method'] = ({str(x): 'own' for x in own} | {str(x): 'cluster' for x in more}) or None
+    ctx.fact('recordings_series_ids_cluster', sum(1 for r in rows if extra.get(r['rid'])))
+    ctx.fact('recordings_series_ids_cluster_no_own', sum(1 for r in rows if extra.get(r['rid']) and r['series_id'] is None))
+    for k in POS_METHODS:
+        ctx.fact(f'series_pos_{k}', sum(1 for v in how_of.values() if v == k))
+    ctx.state['series_order.pos_method'] = how_of
+    return how_of
+
+
+def book_order(ctx):
+    vocab = {'works': ctx.read_json('vocab/works.json')['works'],
+             'rebbes': ctx.read_json('vocab/rebbes.json')['rebbes'],
+             'parshiyos': ctx.read_json('vocab/parshiyos.json')['parshiyos'],
+             'chumashim': ctx.read_json('vocab/parshiyos.json')['chumashim']}
+    return BookOrder(ctx.rows('subjects'), vocab)
+# ---- team 4: end block. ----
+
+
 def emit(ctx, recordings):
     vocab = {'works': ctx.read_json('vocab/works.json')['works'],
              'rebbes': ctx.read_json('vocab/rebbes.json')['rebbes'],
@@ -207,6 +327,9 @@ def emit(ctx, recordings):
              'chumashim': ctx.read_json('vocab/parshiyos.json')['chumashim']}
     bo = BookOrder(ctx.rows('subjects'), vocab)
     rows = add_columns(ctx.rows('series'), recordings, bo)
+    pm = ctx.state.get('series_order.pos_method') or {}      # team 4 (d1-12): how series_pos is ordered
+    for x in rows:
+        x['series_pos_method'] = pm.get(x['ser_id'])
     ctx.emit('series', rows, 'ser_id')
     by = collections.Counter(r['span_method'] for r in rows)
     ctx.fact('series_span_members', by['members'])

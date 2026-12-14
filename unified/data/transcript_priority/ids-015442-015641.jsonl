@@ -25,7 +25,7 @@
 {"rid":15466,"rank":7492,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15467,"rank":7493,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15468,"rank":7494,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
-{"rid":15469,"rank":2563,"score":2.0,"reasons":["no_section"],"need":"first_2min","leverage":2,"gain":1.0,"reason_leverage":{"no_section":2},"refs":[14046],"refs_total":1}
+{"rid":15469,"rank":2565,"score":2.0,"reasons":["no_section"],"need":"first_2min","leverage":2,"gain":1.0,"reason_leverage":{"no_section":2},"refs":[14046],"refs_total":1}
 {"rid":15470,"rank":7495,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15471,"rank":7496,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15472,"rank":7497,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
@@ -78,7 +78,7 @@
 {"rid":15519,"rank":7544,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15520,"rank":7545,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15521,"rank":7546,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
-{"rid":15522,"rank":430,"score":5.2,"reasons":["near_dup_within","no_section"],"need":"first_2min_both","leverage":2,"gain":2.6,"reason_leverage":{"near_dup_within":2,"no_section":2},"refs":[15745],"refs_total":1}
+{"rid":15522,"rank":432,"score":5.2,"reasons":["near_dup_within","no_section"],"need":"first_2min_both","leverage":2,"gain":2.6,"reason_leverage":{"near_dup_within":2,"no_section":2},"refs":[15745],"refs_total":1}
 {"rid":15523,"rank":7547,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15524,"rank":7548,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15525,"rank":7549,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
@@ -96,7 +96,7 @@
 {"rid":15537,"rank":7561,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15538,"rank":7562,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15539,"rank":7563,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
-{"rid":15540,"rank":2564,"score":2.0,"reasons":["no_section"],"need":"first_2min","leverage":2,"gain":1.0,"reason_leverage":{"no_section":2},"refs":[14085],"refs_total":1}
+{"rid":15540,"rank":2566,"score":2.0,"reasons":["no_section"],"need":"first_2min","leverage":2,"gain":1.0,"reason_leverage":{"no_section":2},"refs":[14085],"refs_total":1}
 {"rid":15541,"rank":7564,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15542,"rank":7565,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":15543,"rank":7566,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}

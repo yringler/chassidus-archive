@@ -1,0 +1,148 @@
+"""Tests of the team 4 rules (pipeline d1-12): text_fields.title_part_chelek / run_marker, units.py (classes,
+primary class, runs), series_order.member_order, series.series_name_work, courses.py (course key, missing parts).
+
+    python3 -I scripts/test_units.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import courses  # noqa: E402
+import series  # noqa: E402
+import series_order  # noqa: E402
+import text_fields as tf  # noqa: E402
+import units  # noqa: E402
+
+
+def test_chelek():
+    assert tf.title_part_chelek("תניא פרק ז' – חלק א'") == ("תניא פרק ז'", 1, 'chelek')
+    assert tf.title_part_chelek('מאמר הרבי הריי״צ תרצ״ב ד״ה דעו כי הוי׳ הוא אלקים חלק ה׳')[1:] == (5, 'chelek')
+    assert tf.title_part_chelek('המשך תרס"ו ד"ה יו"ט של ר"ה – חלק י"א')[:2] == ('המשך תרס"ו ד"ה יו"ט של ר"ה', 11)
+    assert tf.title_part_chelek('X – חלק ט"ו')[1] == 15
+    assert tf.title_part_chelek('X – חלק 3')[1] == 3
+    # a Likkutei Sichos volume, not a part
+    assert tf.title_part_chelek('כה תשרי – בעשרה מאמרות חלק א ליקוטי שיחות חלק ל') == (None, None, None)
+    assert tf.title_part_chelek('יוסף ובנימין שבחלקם') == (None, None, None)
+    assert tf.title_part_chelek('חלק א') == (None, None, None)
+    assert tf.run_marker('זאת חוקת תשכ"ט מסלול אחרת - חלק א')
+    assert not tf.run_marker('ד"ה כימי צאתך תשי"ב')
+
+
+def _row(rid, title, shiur, spk=1, lang='אידיש'):
+    stem, n, how = tf.title_part_chelek(title)
+    return {'rid': rid, 'title': title, 'otzer_shiur_id': shiur, 'speaker_id': spk, 'lang': lang,
+            'title_stem': stem, 'title_part': n, 'title_part_method': how}
+
+
+def test_chelek_runs():
+    rows = [_row(1_000_012, "ד\"ה פתח אליהו – חלק ב'", 12), _row(1_000_010, "ד\"ה פתח אליהו – חלק א'", 10),
+            _row(1_000_014, "ד\"ה פתח אליהו – חלק ג'", 14),
+            _row(1_000_020, "ד\"ה אחר – חלק א'", 20),                       # alone: no run
+            _row(1_000_030, "ד\"ה פתח אליהו – חלק ד'", 30, spk=2),          # another speaker
+            _row(1_000_040, "ד\"ה פתח אליהו – חלק ה'", 40)]                 # in a multi-part shiur
+    runs = units.chelek_runs(rows, lambda r: r['otzer_shiur_id'] != 40)
+    assert list(runs) == [1_000_010]
+    assert [r['rid'] for r in runs[1_000_010]] == [1_000_010, 1_000_012, 1_000_014]
+
+
+def test_primary_hm():
+    cats = {1: {'path_ids': [9, 1]}, 2: {'path_ids': [8, 2]}, 3: {'path_ids': [3]}}
+    members = {1: [10, 11, 12], 2: [10, 11], 3: list(range(100))}
+    it = {'id': 10, 'category_ids': [3, 1, 2]}
+    assert units.primary_hm(it, members, cats) == (2, 'hm_primary')          # the fewest recordings
+    assert units.primary_hm(it, members, cats, ser_cat=9) == (1, 'hm_primary')  # under its series
+    assert units.primary_hm({'id': 10, 'category_ids': [1, 7]}, members, cats) == (1, 'hm_only')
+    assert units.primary_hm({'id': 10, 'category_ids': [7]}, members, cats) == (None, None)
+    m2 = {1: [10, 11], 2: [10, 11]}                                          # mirrors: the item's order
+    assert units.primary_hm({'id': 10, 'category_ids': [2, 1]}, m2, cats)[0] == 2
+
+
+def test_runs():
+    def c(uid, src, title, sn=None):
+        return {'uid': uid, 'src': src, 'speaker_id': 7, 'lang': 'x', 'piece_sid': 'piece:p', 'title': title,
+                'source_title': None, 'parts': 4, 'primary_parts': 4, '_sn': sn}
+    cs = [c(5, 'otzer', 'ד"ה כימי צאתך מסלול אחרת'), c(9, 'otzer', 'ד"ה כימי צאתך'), c(3, 'hm', 'Series #2', 2),
+          c(4, 'hm', 'Series #1', 1)]
+    units.number_runs(cs, lambda x: x['_sn'], lambda x: x['src'] == 'otzer' and tf.run_marker(x['title']))
+    got = {x['uid']: (x['run_no'], x['runs'], x['run_method']) for x in cs}
+    assert got == {9: (1, 2, 'title_marker'), 5: (2, 2, 'title_marker'), 4: (1, 2, 'series_no'), 3: (2, 2, 'series_no')}
+    lone = [c(1, 'hm', 'a')]
+    units.number_runs(lone, lambda x: None, lambda x: False)
+    assert lone[0]['run_no'] is None
+    mirror = [c(1, 'hm', 'a'), dict(c(2, 'hm', 'a'), primary_parts=0)]     # a mirror category is no run
+    units.number_runs(mirror, lambda x: None, lambda x: False)
+    assert mirror[0]['run_no'] is None
+
+
+def _bo():
+    subjects = [
+        {'sid': 'work:w', 'facet': 'work', 'label_he': 'w', 'label_en': None, 'parent_sid': None},
+        {'sid': 'sec:w:1', 'facet': 'section', 'label_he': None, 'label_en': None, 'parent_sid': 'work:w'},
+        {'sid': 'sec:w:2', 'facet': 'section', 'label_he': None, 'label_en': None, 'parent_sid': 'work:w'},
+        {'sid': 'parsha:noach', 'facet': 'parsha', 'label_he': 'נח', 'label_en': None, 'parent_sid': None},
+        {'sid': 'parsha:bereishis', 'facet': 'parsha', 'label_he': 'בראשית', 'label_en': None, 'parent_sid': None},
+    ]
+    return series_order.BookOrder(subjects, {'works': [{'id': 'w'}], 'parshiyos': [{'id': 'bereishis'}, {'id': 'noach'}]})
+
+
+def _m(rid, cls, ord_, sec=(), parsha=(), part=None):
+    return {'rid': rid, 'class_uid': cls, 'class_ord': ord_, 'section': list(sec), 'parsha': list(parsha),
+            'part_no': part}
+
+
+def test_member_order():
+    bo = _bo()
+    # two classes on one section must not interleave (the old order was section, then part_no)
+    mem = [_m(1, 100, 1, ['sec:w:2']), _m(2, 200, 1, ['sec:w:2']), _m(3, 100, 2, ['sec:w:2']), _m(4, 200, 2, ['sec:w:2']),
+           _m(5, 300, 1, ['sec:w:1'])]
+    assert series_order.member_order(mem, bo) == ('section_class_part', [5, 1, 3, 2, 4])
+    # parsha first: all part 1s then all part 2s was the bug
+    mem = [_m(1, 10, 1, parsha=['parsha:noach']), _m(2, 10, 2, parsha=['parsha:noach']),
+           _m(3, 20, 1, parsha=['parsha:bereishis']), _m(4, 20, 2, parsha=['parsha:bereishis'])]
+    assert series_order.member_order(mem, bo) == ('parsha_class_part', [3, 4, 1, 2])
+    # numbered sections (Sefer HaMaamarim years) win over parsha
+    mem = [_m(1, 10, 1, ['sec:w:2'], ['parsha:bereishis']), _m(2, 20, 1, ['sec:w:1'], ['parsha:noach'])]
+    assert series_order.member_order(mem, bo) == ('section_class_part', [2, 1])
+    # no sections: class, then part; hemshech order first
+    mem = [_m(1, 10, 1), _m(2, 20, 1), _m(3, 10, 2), _m(4, 20, 2), _m(5, None, None, part=1)]
+    assert series_order.member_order(mem, bo) == ('class_part', [1, 3, 2, 4, 5])
+    assert series_order.member_order(mem, bo, {2: 0, 4: 0})[1][:2] == [2, 4]
+
+
+def test_series_name_work():
+    path = [{'id': 1, 'label': 'אידיש', 'seg': 'structural'}, {'id': 2, 'label': 'תניא - לקוטי אמרים', 'seg': 'work'},
+            {'id': 3, 'label': "ר' חיים שלום דייטש", 'seg': 'speaker'}, {'id': 4, 'label': 'Series #1', 'seg': 'series'}]
+    assert series.series_name_work(path) == ('תניא - לקוטי אמרים / Series #1', 'hm_path_work')
+    p2 = path[:2] + [{'id': 5, 'label': "ויאמר גו'", 'seg': 'piece'}, path[3]]
+    assert series.series_name_work(p2) == ("ויאמר גו' / Series #1", 'hm_path')
+    assert series.ser_id_class(29149, 85, True) == 391_490_085 and series.ser_id_class(30612, 58, False) == 30612
+
+
+def test_courses():
+    parent = {'work:a/b': 'work:a', 'work:a': None}
+    ser = {7: {'section_scope': ['sec:x'], '_multi_piece': False}, 8: {'section_scope': None, '_multi_piece': False},
+           9: {'section_scope': None, '_multi_piece': True}}
+    base = {'genre': [], 'speaker_id': 1, 'piece_sid': None, 'series_id': None, 'work': [], 'year': [], 'title_stem': None}
+    k = lambda **x: courses.course_key(dict(base, **x), ser, parent, lambda r: x.get('_u', []))  # noqa: E731
+    assert k(genre=['genre:ideas'], piece_sid='piece:p') == (None, None)
+    assert k(series_id=9, piece_sid='piece:p') == ('s:9', 'class')
+    assert k(piece_sid='piece:p', series_id=7) == ('p:piece:p', 'piece')
+    assert k(series_id=7) == ('c:sec:x', 'section')
+    assert k(work=['work:a', 'work:a/b'], year=['year:5700']) == ('w:work:a/b:year:5700', 'work_year')
+    assert k(work=['work:a'], series_id=8) == ('w:work:a:', 'work_year')
+    assert k(series_id=8) == ('s:8', 'series')
+    assert k(_u=[(5, 3), (4, 3), (6, 9)]) == ('u:6', 'unit')
+    assert k(title_stem='X') == ('t:X', 'stem')
+    assert k() == (None, None)
+    mp = courses.missing_parts
+    assert mp([{'title_part': 1, 'part_no': 1}, {'title_part': 4, 'part_no': 2}]) == [2, 3]
+    assert mp([{'title_part': None, 'part_no': None}]) is None
+    assert mp([{'title_part': None, 'part_no': 1}, {'title_part': None, 'part_no': 2}]) == []
+
+
+if __name__ == '__main__':
+    for name, fn in sorted(globals().items()):
+        if name.startswith('test_'):
+            fn()
+    print('test_units: ok')

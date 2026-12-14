@@ -8,7 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
-import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type USubject, type ZArchiveIds, type ZRecording } from './inputs';
+import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type UPlacement, type USubject, type ZArchiveIds, type ZRecording } from './inputs';
 import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -26,6 +26,9 @@ import {
   type CalendarCounts,
   type CalRoleCounts,
   type Cluster,
+  type Course,
+  type SeriesMethod,
+  type SeriesOrderMethod,
   type ClusterKind,
   type DetailChunk,
   type Facet,
@@ -190,10 +193,22 @@ interface Model {
   speakers: Speaker[];
   series: Series[];
   units: Unit[];
+  /** courses.json (team 4, d1-12). */
+  courses: Course[];
   clusters: Cluster[];
   pieces: Piece[];
   hmCategories: HmCategory[];
   otzerTerms: OtzerTerm[];
+}
+
+/** Team 4 (d1-12): the `RecordingDetail` fields from a unified `placements` row (absent keys when there is none). */
+function placementFields(p: UPlacement | undefined): Pick<RecordingDetail, 'series_ids' | 'series_pos' | 'course'> {
+  if (!p) return {};
+  return {
+    ...(p.series_ids ? { series_ids: p.series_ids.map((id) => ({ id: String(id), method: p.series_ids_method?.[String(id)] ?? 'own' })) } : {}),
+    ...(p.series_pos !== null ? { series_pos: p.series_pos } : {}),
+    ...(p.course_id !== null ? { course: { id: p.course_id, method: p.course_method ?? '' } } : {}),
+  };
 }
 
 function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): Model {
@@ -426,6 +441,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     throw new Error(`subject ${s}: unknown facet ${facet}`);
   };
 
+  // ---- team 4 (d1-12): where each recording sits (unified `placements`: primary class, series position, course)
+  const PL = new Map(inp.placements.rows.map((p) => [p.rid, p]));
   // ---- units (classes)
   const hmMembers = new Map<number, number[]>();
   for (const r of inp.recordings.rows) for (const c of r.hm_category_ids ?? []) {
@@ -460,6 +477,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           unitSrc.set(1_000_000 + sh.shiur_id, 'otzer');
         }
       }
+      // team 4 (d1-12): a `chelek_run` class (single-part otzer shiurim joined by their titles' part marker)
+      const pl = PL.get(r.rid as number);
+      if (pl?.class_method === 'chelek_run' && pl.class_uid !== null && pl.class_ord !== null) {
+        refs.push({ uid: pl.class_uid, ord: pl.class_ord });
+        unitSrc.set(pl.class_uid, 'otzer');
+      }
     } else {
       for (const cat of r.hm_category_ids ?? []) {
         const ords = hmOrder.get(cat) as Map<number, number>;
@@ -477,7 +500,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         unitSrc.set(cat, 'hm');
       }
     }
-    rowUnits.set(x.id, refs);
+    const prim = PL.get(r.rid as number)?.class_uid;               // team 4: the primary class
+    rowUnits.set(x.id, refs.map((u) => (u.uid === prim ? { ...u, primary: true as const } : u)));
   }
   if (missingCats) warnings.push(`${missingCats} HM category references name a category missing from the catalog; no unit for them`);
 
@@ -627,6 +651,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         ...(zCopyOf.has(x.id) ? ['zichronos_copy'] : []), ...(zPieceOf.has(x.id) ? ['zichronos_piece'] : []),
       ],
       units: rowUnits.get(x.id) ?? [],
+      ...placementFields(x.kind === 'u' && r.rid !== null ? PL.get(r.rid) : undefined),
       ids: {
         rid: r.rid, otzer_media_id: r.otzer_media_id, otzer_shiur_id: r.otzer_shiur_id, hm_item_id: r.hm_item_id,
         hm_category_ids: r.hm_category_ids ?? [],
@@ -823,7 +848,11 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       const other = l.otzer_ser_id === s.ser_id ? l.hm_ser_id : l.hm_ser_id === s.ser_id ? l.otzer_ser_id : null;
       if (other !== null && unifiedSeriesIds.has(other)) links.push({ id: String(other), tier: l.tier, share: l.share, files_matched: l.files_matched });
     }
-    const mo = memberOrder(ds, s.src);
+    // team 4 (d1-12): the order is unified `placements.series_pos` (section or parsha, then class, then part)
+    const posOf = (d: RecordingDetail): number | undefined => d.series_pos;
+    const mo = s.series_pos_method && ds.every((d) => posOf(d) !== undefined)
+      ? { r: [...ds].sort((a, b) => (posOf(a) as number) - (posOf(b) as number)).map((d) => d.o), order: (s.series_pos_method === 'class_part' ? 'part' : 'section') as 'section' | 'part' }
+      : memberOrder(ds, s.src);
     series.push({
       id, kind: 'series', src: s.src, speaker_id: s.speaker_id, work: s.work, section_scope: s.section_scope ?? [], label: s.label,
       label_parts: s.label.split(sep).map((p) => p.trim()).filter((p) => p.length > 0), hm_category_id: s.hm_category_id,
@@ -833,6 +862,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       start_section: s.start_section ?? null, end_section: s.end_section ?? null, sections_covered: s.sections_covered ?? null,
       span_recordings: s.span_recordings ?? null, span_method: (s.span_method ?? null) as SeriesSpanMethod | null,
       series_ord: s.series_ord ?? null, series_ord_method: (s.series_ord_method ?? null) as 'speaker_work_span' | null,
+      ...(s.series_method ? { series_method: s.series_method as SeriesMethod, order_method: (s.series_pos_method ?? null) as SeriesOrderMethod | null } : {}),
     });
   }
   // A gurari hemshech folder's course folder (pipeline d1-6, `../gurari/data/hemshech_maamarim.json`).
@@ -852,7 +882,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         path: `/teachers/${t.name}/${b36(fo.key)}`, lang: LANG[fo.language] ?? null, segments: null, series_no: null, series_note: null,
         name: teacherFolderName(fo.folder_path), name_method: teacherFolderName(fo.folder_path) === null ? null : 'teacher_folder',
         start_section: null, end_section: null, sections_covered: null, span_recordings: null, span_method: null,
-        series_ord: null, series_ord_method: null,
+        series_ord: null, series_ord_method: null, series_method: null, order_method: null,
         teacher: {
           collection: fo.collection, folder_path: fo.folder_path, language: LANG[fo.language] ?? null, book: nz(fo.book),
           series: nz(fo.series), part_min: fo.part_min, part_max: fo.part_max,
@@ -872,6 +902,16 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
 
   // ---- units.json (titles from unified `classes`, where the title rule lives)
   const UCL = new Map(inp.classes.rows.map((c): [number, { title: string; method: TitleMethod }] => [c.uid, { title: c.title, method: c.title_method }]));
+  const UCX = new Map(inp.classes.rows.map((c) => [c.uid, c]));     // team 4 (d1-12): the class columns
+  const unitFields = (uid: number): Partial<Unit> => {
+    const c = UCX.get(uid);
+    if (!c || c.class_method === undefined) return {};
+    return {
+      class_method: c.class_method, l: c.lang ? (LANG[c.lang] ?? null) : null, work: c.work ?? null,
+      work_method: (c.work_method ?? null) as 'members_all' | 'members_most' | null, piece_sid: c.piece_sid ?? null, primary_parts: c.primary_parts ?? 0,
+      run: c.run_no && c.runs && c.run_method ? { no: c.run_no, of: c.runs, method: c.run_method } : null,
+    };
+  };
   const unitMembers = new Map<number, { o: number; ord: number }[]>();
   for (const d of details) for (const u of d.units) {
     const l = unitMembers.get(u.uid);
@@ -900,9 +940,21 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     }
     return {
       uid, src, title: named.title, title_method: named.method, speaker_id: spk.size === 1 ? ([...spk][0] ?? null) : null, r: mem.map((m) => m.o), hours: hours(secs(ds)),
-      pdf, courtesy, courtesy_url: courtesyUrl, match, path: `/c/${uid}`,
+      pdf, courtesy, courtesy_url: courtesyUrl, match, path: `/c/${uid}`, ...unitFields(uid),
     };
   });
+
+  // ---- courses.json (team 4, d1-12): unified `courses`, members by `placements.course_id`
+  const byCourse = new Map<number, number[]>();
+  for (const d of details) if (d.course) {
+    const l = byCourse.get(d.course.id);
+    if (l) l.push(d.o);
+    else byCourse.set(d.course.id, [d.o]);
+  }
+  const courses: Course[] = [...inp.courses.rows].sort((a, b) => a.course_ord - b.course_ord).map((c) => ({
+    id: c.key, speaker_id: c.speaker_id, method: c.course_method, name: c.name, work: c.work,
+    r: (byCourse.get(c.key) ?? []).sort((a, b) => a - b), missing_parts: c.missing_parts, ord: c.course_ord,
+  }));
 
   // ---- pieces
   const canonBySubject = new Map<number, RecordingDetail[]>();
@@ -981,7 +1033,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   }));
 
   return {
-    rows, details, duplicates: new Set([...duplicateOf.keys(), ...zCopyOf.keys()]), uncounted, calOf: new Map(details.filter((d) => d.src === 'zichronos').map((d) => [d.id, new Set(d.cal)])), zichronosSubjects, subjects, subjectBySid, subjectParentSid, speakers, series, units,
+    rows, details, duplicates: new Set([...duplicateOf.keys(), ...zCopyOf.keys()]), uncounted, calOf: new Map(details.filter((d) => d.src === 'zichronos').map((d) => [d.id, new Set(d.cal)])), zichronosSubjects, subjects, subjectBySid, subjectParentSid, speakers, series, units, courses,
     clusters: [...clusters.values()].sort((a, b) => a.id - b.id), pieces, hmCategories, otzerTerms,
   };
 }
@@ -1064,6 +1116,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   files.set(DATA_FILES.pieces, m.pieces);
   files.set(DATA_FILES.clusters, m.clusters);
   files.set(DATA_FILES.units, m.units);
+  if (m.courses.length) files.set(DATA_FILES.courses, m.courses);
   files.set(DATA_FILES.hmCategories, m.hmCategories);
   files.set(DATA_FILES.otzerTerms, m.otzerTerms);
   // hemshechim.json (pipeline d1-6): the hand-made maamar list, without its matching rules.
@@ -1179,6 +1232,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     inp.otzerMedia, inp.otzerShiurim, inp.hmItems, inp.hmCategories, inp.mediaHead, inp.crosswalk,
     inp.gurari.files, inp.gurari.folders, inp.gurari.audio, inp.baras.files, inp.baras.folders, inp.baras.audio, inp.tanyaYomi,
     inp.zichronos.recordings, inp.zichronos.installments, inp.zichronos.subjects, inp.zichronos.subjectRefs, inp.zichronos.archiveIds,
+    ...(inp.placements.rows.length ? [inp.classes, inp.placements, inp.courses] : []),
   ];
   const inputs: ManifestInput[] = datasets.map((d) => ({ path: d.path, rows: d.rows.length, sha256: d.sha256 }));
   const audioModes = modes(policy);

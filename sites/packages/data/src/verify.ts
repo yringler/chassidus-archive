@@ -106,6 +106,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   check(C.LuachC, luach, DATA_FILES.luach);
   check(C.CalendarCountsC, calCounts, DATA_FILES.calendarCounts);
   if (manifest.files.some((f) => f.path === DATA_FILES.hemshechim)) check(C.arr(C.HemshechC), read(DATA_FILES.hemshechim), DATA_FILES.hemshechim);
+  // team 4 (d1-12): courses.json, and every course row is a recording ordinal
+  if (manifest.files.some((f) => f.path === DATA_FILES.courses)) check(C.arr(C.CourseC), read(DATA_FILES.courses), DATA_FILES.courses);
   const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? read<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
   if (tanyaYomi) check(C.TanyaYomiC, tanyaYomi, DATA_FILES.tanyaYomi);
   const zSubjects = manifest.files.some((f) => f.path === DATA_FILES.zichronosSubjects) ? read<ZichronosSubject[]>(DATA_FILES.zichronosSubjects) : null;

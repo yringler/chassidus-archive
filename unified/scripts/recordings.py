@@ -67,9 +67,11 @@ import hm_category_facts as hcf
 import ids
 import norm
 import class_titles
+import courses
 import series_order
 import tanya_yomi
 import text_fields
+import units
 import xref
 
 OVERRIDES = ('language',)
@@ -273,6 +275,13 @@ def run(ctx):
             r['section'] = r['section'] + [y[0]]
         r['section_method'] = {y[0]: y[1]} if y else None
     rows.sort(key=lambda r: r['rid'])
+    # ---- team 4 (d1-12): classes and primary class (units.py), series positions and mirrored-course series
+    # (series_order.positions), courses (courses.py). Begin block. ----
+    class_rows = units.apply(ctx, rows)
+    series_order.positions(ctx, rows)
+    courses.apply(ctx, rows, class_rows)
+    units.emit_placements(ctx, rows)
+    # ---- team 4: end block. ----
     full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap
         for k in ('topics', 'hm_category_ids'):
@@ -330,7 +339,7 @@ def run(ctx):
         ov.applied('language', d['key'], changed=changed)
 
     ctx.emit('recordings', rows, 'rid')
-    ctx.emit('classes', classes(ctx, rows), 'uid')
+    ctx.emit('classes', class_rows, 'uid')      # team 4 (d1-12): built by units.py (was classes() above)
     ctx.emit('tanya_yomi', ty_rows, 'tyid')
     hemshech.emit(ctx, rows, ctx.state['pieces.hemshech'])
     series_order.emit(ctx, rows)

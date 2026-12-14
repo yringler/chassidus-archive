@@ -99,6 +99,10 @@
    "about": "Tanya Yomi (pipeline d1-10): which Tanya chapters each daily-Tanya recording's portion covers and how much of each (part whole/start/middle/end), from hebcal's schedule keyed by (cycle, cal day); counts; title cross-check 148/149; why not in section"
   },
   {
+   "path": "docs/classes-courses.md",
+   "about": "classes, series membership, series member order and courses (pipeline d1-12): chelek_run classes, primary class, runs of a maamar, speaker_parent titles, hm_class/hm_shelf/otzer_subject series, hm_path_work names, series_pos, series_ids by cluster, courses (kaplan's join + class rule); counts and checks"
+  },
+  {
    "path": "docs/maamarim.md",
    "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections); d1-8: Sefer HaMaamarim year sections per Rebbe (sec:sefer_hamaamarim:<rebbe>:<year>), the owner's deferred to-dos"
   },
@@ -160,16 +164,16 @@
   },
   {
    "path": "data/classes/",
-   "about": "classes of two or more recordings: title (with title_method), parts in order",
+   "about": "classes of two or more recordings: title (with title_method), parts in order; class_method (otzer_parts, chelek_run, hm_category), speaker, lang, work, piece, runs (d1-12)",
    "manifest": "data/classes/manifest.json",
-   "rows": 5949,
+   "rows": 6048,
    "key": "uid"
   },
   {
    "path": "data/series/",
-   "about": "series on either site, with each series' span in its work (start_section, end_section, sections_covered, span_method) and its rank series_ord (pipeline d1-9; rules scripts/series_order.py)",
+   "about": "series on either site, with each series' span in its work (start_section, end_section, sections_covered, span_method) and its rank series_ord (pipeline d1-9; rules scripts/series_order.py); series_method (how gathered, incl. hm_class, hm_shelf, otzer_subject) and series_pos_method (d1-12)",
    "manifest": "data/series/manifest.json",
-   "rows": 628,
+   "rows": 842,
    "key": "ser_id"
   },
   {
@@ -177,6 +181,20 @@
    "about": "otzer series to HM series links",
    "manifest": "data/series_links/manifest.json",
    "rows": 126,
+   "key": "key"
+  },
+  {
+   "path": "data/placements/",
+   "about": "a recording's primary class and place in it, its place in its series, every series it belongs to (own or by cluster) and its course (pipeline d1-12)",
+   "manifest": "data/placements/manifest.json",
+   "rows": 31713,
+   "key": "rid"
+  },
+  {
+   "path": "data/courses/",
+   "about": "courses: one speaker's recordings of one thing taught, across sites and languages, with course_method, missing_parts and course_ord (pipeline d1-12)",
+   "manifest": "data/courses/manifest.json",
+   "rows": 3883,
    "key": "key"
   },
   {
@@ -296,6 +314,18 @@
   {
    "path": "scripts/series_order.py",
    "about": "series span and rank (pipeline d1-9), called by the recordings stage, re-emits series/; tests: python3 -I scripts/test_series_order.py"
+  },
+  {
+   "path": "scripts/units.py",
+   "about": "classes, primary class, runs (pipeline d1-12), called by the recordings stage; emits classes/ and placements/; tests: python3 -I scripts/test_units.py"
+  },
+  {
+   "path": "scripts/courses.py",
+   "about": "courses (pipeline d1-12), called by the recordings stage; emits courses/; tests: python3 -I scripts/test_units.py"
+  },
+  {
+   "path": "data/vocab/class_series.json",
+   "about": "hand rules for class and shelf series (pipeline d1-12): min_recordings, exclude_works, shelves"
   },
   {
    "path": "scripts/pieces.py",

@@ -3,6 +3,7 @@
  * as far as the pipeline reads them, and one loader that checks every shard hash.
  * Rows are third-party data; only the fields named here are used.
  */
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
 import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
@@ -42,7 +43,7 @@ export interface URecording {
   /** A trailing part marker of the title (unified; text_fields.title_part). Absent on teacher rows. */
   title_stem?: string | null;
   title_part?: number | null;
-  title_part_method?: 'hash' | 'part_word' | null;
+  title_part_method?: 'hash' | 'part_word' | 'chelek' | null;
   /** Sefer HaMitzvos: the mitzvos the title names (unified; text_fields.mitzvos). */
   mitzvos?: { p: number[]; n: number[] } | null;
   mitzvos_method?: 'title' | null;
@@ -128,6 +129,10 @@ export interface USeries {
   span_method?: string | null;
   series_ord?: number;
   series_ord_method?: string;
+  /** How the series' members were gathered (unified `series_method`; team 4, d1-12). */
+  series_method?: string;
+  /** How `placements.series_pos` orders the members (unified `series_pos_method`; team 4, d1-12). */
+  series_pos_method?: string | null;
 }
 
 /** A class of two or more recordings with its title (`../unified/data/classes`, README "classes"). */
@@ -135,9 +140,53 @@ export interface UClass {
   uid: number;
   src: 'hm' | 'otzer';
   title: string;
-  title_method: 'source' | 'parts_prefix' | 'part1_marker';
+  title_method: 'source' | 'parts_prefix' | 'part1_marker' | 'chelek_stem' | 'speaker_parent';
   source_title: string | null;
   parts: number;
+  /** Team 4 (d1-12), `unified/scripts/units.py`: how the class was formed, its majority speaker, language, work, piece, runs. */
+  class_method?: 'otzer_parts' | 'chelek_run' | 'hm_category';
+  speaker_id?: number | null;
+  lang?: string | null;
+  lang_method?: string | null;
+  work?: string | null;
+  work_method?: string | null;
+  piece_sid?: string | null;
+  primary_parts?: number;
+  run_no?: number | null;
+  runs?: number | null;
+  run_method?: 'series_no' | 'title_marker' | 'uid_order' | null;
+}
+
+/** Where a recording sits: its primary class, its place in its series, its course (`../unified/data/placements`; team 4, d1-12). */
+export interface UPlacement {
+  rid: number;
+  class_uid: number | null;
+  class_ord: number | null;
+  class_method: 'otzer_parts' | 'chelek_run' | 'hm_only' | 'hm_primary' | null;
+  series_pos: number | null;
+  series_ids: number[] | null;
+  series_ids_method: Record<string, 'own' | 'cluster'> | null;
+  course_id: number | null;
+  course_method: string | null;
+}
+
+/** One speaker's course (`../unified/data/courses`; team 4, d1-12, `unified/scripts/courses.py`). */
+export interface UCourse {
+  key: number;
+  course_key: string;
+  speaker_id: number;
+  course_method: string;
+  name: string | null;
+  work: string | null;
+  recordings: number;
+  hours: number;
+  langs: string[] | null;
+  series_ids: number[] | null;
+  classes: number[] | null;
+  missing_parts: number[] | null;
+  missing_method: 'part_numbers' | null;
+  course_ord: number;
+  course_ord_method: 'speaker_work_place';
 }
 
 export interface USeriesLink {
@@ -491,6 +540,9 @@ export interface Inputs {
   subjectSources: Dataset<USubjectSource>;
   series: Dataset<USeries>;
   classes: Dataset<UClass>;
+  /** Added by team 4 (d1-12); empty when the unified build predates it. */
+  placements: Dataset<UPlacement>;
+  courses: Dataset<UCourse>;
   seriesLinks: Dataset<USeriesLink>;
   clusters: Dataset<UCluster>;
   classMatches: Dataset<UClassMatch>;
@@ -525,6 +577,8 @@ export const BARAS_ID = 9001;
 
 export function loadInputs(sitesRoot: string): Inputs {
   const ds = <T>(rel: string): Dataset<T> => readDataset<T>(sitesRoot, rel);
+  const optDs = <T>(rel: string): Dataset<T> =>
+    existsSync(join(sitesRoot, rel, 'manifest.json')) ? ds<T>(rel) : { path: rel, rows: [], sha256: '' };
   const fileHashes: string[] = [];
   const json = <T>(rel: string): T => {
     const v = readJson<T>(join(sitesRoot, rel));
@@ -553,6 +607,8 @@ export function loadInputs(sitesRoot: string): Inputs {
     subjectSources: ds('../unified/data/subject_sources'),
     series: ds('../unified/data/series'),
     classes: ds('../unified/data/classes'),
+    placements: optDs('../unified/data/placements'),
+    courses: optDs('../unified/data/courses'),
     seriesLinks: ds('../unified/data/series_links'),
     clusters: ds('../unified/data/clusters'),
     classMatches: ds('../unified/data/class_matches'),
