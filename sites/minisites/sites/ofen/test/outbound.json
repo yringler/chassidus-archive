@@ -1,0 +1,1570 @@
+{
+ "site": "ofen",
+ "note": "Links leaving /ofen/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/ofen/",
+    "/ofen/404.html",
+    "/ofen/about/"
+   ],
+   "pages": 152
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/anochi/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/atem-nitzavim/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/basukos/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/bayom-hashmini/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/behaaloscha/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/bshaah-shehikdimu/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/ki-merosh/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/ki-savo/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/ki-seitzei/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/mai-chanukah/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/matza-zu/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/mi-mana/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/nachamu/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/oteh-or/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/pada-bshalom/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/rashei-hamatos/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/shoftim/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/toldos-yitzchak/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/tziyon/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/tzohar/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/uvrashei-chodsheichem/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/vaasim-devarai/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/vaatah-yisroel/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/vayigash/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/vayikach-korach/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/vayishlach/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/veavraham-zaken/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/veeileh-shemos/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/vehaeven/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/vehu-omed/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/velo-yachol/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/ayin-beis/m/yehuda-ata/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/acharei/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/adam-ki-yakriv/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/adam-ki-yihyeh/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/anochi/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ashreichem/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/az-yashir/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/basukos-teshvu/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/bshaah-shehikdimu-5667/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/eileh-hadevarim/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/hachodesh/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/hayoshevet/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/im-bechukosai/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/kadesh-yisroel/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/kadosh-ata/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-hamitzva/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-imcha/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-savo-ushavsa/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ko-amar/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/kol-hashoneh/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/lulav-vaarava/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/panim-bpanim/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/tiku-bachodesh/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/umikneh-rav/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/usfartem/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vaydaber-kedoshim/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayeitzei/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayikach-korach/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayoleich/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayomer-lech-lecha-5667/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayomer-lech-lecha/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/veavraham-zaken/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehavi-amar/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehaya-ki-savo-5667/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehaya-ki-savo/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehaya-or-halevana/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/zos-chukas/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0162f95dc1/",
+   "from": [
+    "/ofen/m/1010945/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/03d59cb2cc/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/04049eb33a/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/08da9e35eb/",
+   "from": [
+    "/ofen/m/1005025/",
+    "/ofen/maamarim/rashab/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/096b153699/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0a542fe48d/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0b5c0508c5/",
+   "from": [
+    "/ofen/m/1005020/",
+    "/ofen/maamarim/rashab/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/0d5fabbd73/",
+   "from": [
+    "/ofen/m/1005018/",
+    "/ofen/maamarim/rashab/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/0da37ce872/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0fe259af52/",
+   "from": [
+    "/ofen/m/547/",
+    "/ofen/maamarim/maharash/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/110c625a8c/",
+   "from": [
+    "/ofen/m/3257/",
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/likkutei-torah/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/15d8afb86f/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/likkutei-torah/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1880a17d32/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/19564483d3/",
+   "from": [
+    "/ofen/m/1004710/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/1968b953ed/",
+   "from": [
+    "/ofen/m/1004703/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/1b698d5cff/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1ea7b2a9b5/",
+   "from": [
+    "/ofen/m/1004602/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/201d7d2fd6/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2227b660c5/",
+   "from": [
+    "/ofen/m/1004723/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/238fb91bc9/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/likkutei-torah/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2596adfcff/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010856/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/26561b8802/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2798e7ca13/",
+   "from": [
+    "/ofen/m/1011075/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/29223a3f2c/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/298fe4b398/",
+   "from": [
+    "/ofen/m/1004939/",
+    "/ofen/maamarim/rashab/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/2aa0bff25c/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2d9eaeed31/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2f1707f88a/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/35666c83d7/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/",
+    "/ofen/m/1004287/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/357873a540/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/35db7229d4/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3670afa3de/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3836d18731/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3a25eb546b/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3ae13af4db/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3db5d5129f/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3df1469759/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010848/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/427309c186/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/42d8f4f19e/",
+   "from": [
+    "/ofen/m/1010918/",
+    "/ofen/maamarim/rayatz/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/43f3961d1d/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4520c4b78d/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/45a715467d/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4836a07adf/",
+   "from": [
+    "/ofen/m/1004610/",
+    "/ofen/m/1004707/",
+    "/ofen/maamarim/rebbe/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/49d262bc8b/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4d9c10a801/",
+   "from": [
+    "/ofen/m/1011099/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/4fce974553/",
+   "from": [
+    "/ofen/m/1011964/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/500a46c5f4/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/",
+    "/ofen/m/1004343/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/52b07f806b/",
+   "from": [
+    "/ofen/m/3263/",
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/likkutei-torah/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/53cf502527/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5436235c02/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010883/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/556fa66b3f/",
+   "from": [
+    "/ofen/m/1002224/",
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/torah-or/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/56aa77484a/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/56ba49f1b7/",
+   "from": [
+    "/ofen/m/1005033/",
+    "/ofen/maamarim/rashab/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/56fd37127e/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/58ca17fed9/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5b2e6053ea/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5dc2539a62/",
+   "from": [
+    "/ofen/m/1004740/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/5f0dda6380/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/619856e68f/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/64a735b128/",
+   "from": [
+    "/ofen/m/1010953/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/66f36b7c08/",
+   "from": [
+    "/ofen/m/1004941/",
+    "/ofen/maamarim/rashab/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/67e7e6ae7a/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/69ef0b166d/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/",
+    "/ofen/m/1004315/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/6c04bb5e53/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/743613e552/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/74a0c6f2f3/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/",
+    "/ofen/m/1004323/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/7547e03452/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/77d4c83e7c/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/78fafa5db0/",
+   "from": [
+    "/ofen/m/1004738/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/79a37f04fe/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010827/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/7e758e552f/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/808f759ce6/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010822/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/84e3be9f40/",
+   "from": [
+    "/ofen/m/1010920/",
+    "/ofen/maamarim/rayatz/",
+    "/ofen/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/85ecf74a05/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/86f8f4a951/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010877/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/9157a7269c/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/92603594ad/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/926f3c8ef2/",
+   "from": [
+    "/ofen/m/1010948/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/9295cc9c97/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/92edb89a23/",
+   "from": [
+    "/ofen/m/1004727/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/93548540a1/",
+   "from": [
+    "/ofen/m/1004630/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/98683390f4/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010867/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/9942550d80/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9955f02418/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/99df57f889/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9ca65a92c6/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9f66232307/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a375fb294f/",
+   "from": [
+    "/ofen/m/1004701/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/a43e80c52a/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010842/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/a4dd175bf1/",
+   "from": [
+    "/ofen/maamarim/rebbe/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/abeaf3151d/",
+   "from": [
+    "/ofen/m/1011279/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/b01a4b1e20/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b05564b54d/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b595097f0e/",
+   "from": [
+    "/ofen/m/1011158/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/b644e9cc3f/",
+   "from": [
+    "/ofen/m/1010939/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/b73e035938/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b74502d75b/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b96e2df112/",
+   "from": [
+    "/ofen/m/1004722/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/b9a56a481e/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/bc5e0b50d8/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c1d43ef987/",
+   "from": [
+    "/ofen/m/1004605/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/c23b96a476/",
+   "from": [
+    "/ofen/m/32514/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/c2856faffb/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c72b0da8b5/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c83683741b/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/likkutei-torah/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/cbe58832e3/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/cc6d15b498/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/cd397778cf/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d2f8009706/",
+   "from": [
+    "/ofen/m/3249/",
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/likkutei-torah/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/d32b09e673/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d335ba0bbc/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d3371841af/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/",
+    "/ofen/m/1004334/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/d414db78c5/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d60b07d6b7/",
+   "from": [
+    "/ofen/m/1010780/",
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/likkutei-torah/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/d70de9a58d/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/",
+    "/ofen/m/1004309/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/da2f594604/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/ofen/m/1010956/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/e0e63920a4/",
+   "from": [
+    "/ofen/m/1004725/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/e593aac71b/",
+   "from": [
+    "/ofen/maamarim/rebbe/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e94d4fdd11/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/eae44e67a1/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/eb01b37189/",
+   "from": [
+    "/ofen/m/29149/",
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/torah-or/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/maamarim/m/eb03db06e2/",
+   "from": [
+    "/ofen/m/1004155/",
+    "/ofen/maamarim/admur-hazaken/",
+    "/ofen/sefarim/torah-or/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/ebfaec6531/",
+   "from": [
+    "/ofen/m/1010943/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/ed537cc21c/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ed78b47d64/",
+   "from": [
+    "/ofen/hemshechim/ayin-beis/",
+    "/ofen/m/1010838/",
+    "/ofen/maamarim/rashab/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/eee24661d4/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f24c83f7fe/",
+   "from": [
+    "/ofen/m/1004627/",
+    "/ofen/maamarim/rebbe/",
+    "/ofen/sefarim/melukat/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/maamarim/m/f343598e39/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f58b08296f/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/fadb28285d/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/fcd93be06e/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/fd74e1761f/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ffdd30d26d/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/ofen/",
+    "/ofen/404.html",
+    "/ofen/about/"
+   ],
+   "pages": 152
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 711,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1002207",
+   "https://archive.shiurim.torahlearningtools.com/r/1002208",
+   "https://archive.shiurim.torahlearningtools.com/r/1002223",
+   "https://archive.shiurim.torahlearningtools.com/r/1002224",
+   "https://archive.shiurim.torahlearningtools.com/r/1002231"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 137,
+  "otzerhachassidus.com": 87
+ }
+}

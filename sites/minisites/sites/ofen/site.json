@@ -1,0 +1,89 @@
+{
+  "slug": "ofen",
+  "name": {"he": "ר' יוסף יצחק אופן", "en": "Reb Yosef Yitzchok Ofen"},
+  "tagline": {
+    "he": "מאמרי חסידות בעיון, כל מאמר כקורס קצר: לפי ספר, מאמר וחלק",
+    "en": "Maamarim of Chassidus in depth, each a short course: by sefer, maamar and part"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "indigo", "scheme": "light"},
+  "brand_key": "#27406b",
+  "fonts": ["david-libre", "assistant"],
+  "select": {"speaker": 36},
+  "featured": null,
+  "parents": {"/m/": "/maamarim/"},
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/sefarim/", "label": {"he": "ספרים", "en": "Sefarim"}, "sub": {"he": "תורה אור, לקוטי תורה, ספר המאמרים, קונטרס העבודה, תניא", "en": "Torah Or, Likkutei Torah, Sefer HaMaamarim, Kuntres HaAvoda, Tanya"}, "where": {"has": ["work", "work:*"]}},
+        {"href": "/hemshechim/", "label": {"he": "המשכים", "en": "Hemshechim"}, "sub": {"he": "המאמרים שלימד מהמשך תרס\"ו ותער\"ב", "en": "The maamarim he taught of Samach-Vav and Ayin-Beis"}, "where": {"any": [{"has": ["work", "work:hemshech_samach_vav"]}, {"has": ["work", "work:hemshech_ayin_beis"]}]}},
+        {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "לפי הרבי שאמרם ולפי שנה", "en": "By the Rebbe who said them, and year"}, "where": {"all": [{"not": {"eq": ["piece_sid", null]}}, {"not": {"like": ["piece_sid", "piece:none:*"]}}, {"not": {"has": ["flags", "piece_not_maamar"]}}]}},
+        {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "התוועדות סוכות שלו, שנה אחר שנה", "en": "His Sukkos farbrengen, year by year"}, "where": {"has": ["genre", "genre:farbrengen"]}},
+        {"href": "/inyanim/", "label": {"he": "ענינים", "en": "Inyanim"}, "sub": {"he": "שיעורים על תפילה, תשובה ומועדים", "en": "Classes on tefila, teshuva and the yomim tovim"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}},
+        {"href": "/yiddish/", "label": {"he": "אידיש", "en": "Yiddish"}, "sub": {"he": "שיעוריו באידיש, מלבד ההתוועדויות", "en": "His classes in Yiddish, besides the farbrengens"}, "where": {"all": [{"eq": ["l", "yi"]}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}}
+      ],
+      "start": {
+        "title": {"he": "להתחיל כאן", "en": "Start here"},
+        "note": {"he": "כל אחד קורס קצר ושלם. רשימה זמנית, לבדיקת הבעלים.", "en": "Each one a whole short course. A draft list, for owner review."},
+        "items": [
+          {"unit": 1010268, "title": {"he": "תפילה", "en": "Tefila"}, "sub": {"he": "שיעור על עבודת התפילה", "en": "A class on the avoda of tefila"}},
+          {"unit": 1005948, "title": {"he": "תשובה", "en": "Teshuva"}, "sub": {"he": "לפני ראש השנה", "en": "Before Rosh Hashana"}},
+          {"unit": 1005951, "title": {"he": "קונטרס העבודה", "en": "Kuntres HaAvoda"}, "sub": {"he": "הפרק הראשון", "en": "The first chapter"}},
+          {"unit": 1004287, "title": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "sub": {"he": "פתיחת ההמשך", "en": "The opening of the hemshech"}},
+          {"latest": {"all": [{"has": ["genre", "genre:farbrengen"]}, {"has": ["cal", "cal:01-15"]}]}, "title": {"he": "לדוברי אידיש", "en": "For Yiddish speakers"}, "sub": {"he": "התוועדות סוכות האחרונה", "en": "The latest Sukkos farbrengen"}}
+        ]
+      }
+    }},
+
+    {"path": "/sefarim/", "module": "site:shelf", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
+      "params": {
+        "intro": {"he": "שיעוריו לפי ספר. בכל ספר, כל מאמר הוא קורס קצר של כמה חלקים, לפי הסדר.", "en": "His classes by sefer. In each sefer, every maamar is a short course of several parts, in order."},
+        "works": [
+          {"sid": "work:torah_or", "href": "/sefarim/torah-or/", "where": {"has": ["work", "work:torah_or"]}},
+          {"sid": "work:likkutei_torah", "href": "/sefarim/likkutei-torah/", "where": {"has": ["work", "work:likkutei_torah"]}},
+          {"sid": "work:sefer_hamaamarim_melukat", "href": "/sefarim/melukat/", "where": {"has": ["section", "sec:sefer_hamaamarim_melukat:*"]}},
+          {"sid": "work:sefer_hamaamarim", "href": "/sefarim/sefer-hamaamarim/", "where": {"all": [{"has": ["work", "work:sefer_hamaamarim"]}, {"not": {"has": ["section", "sec:sefer_hamaamarim_melukat:*"]}}]}},
+          {"sid": "work:hemshech_samach_vav", "href": "/hemshechim/samach-vav/", "where": {"has": ["work", "work:hemshech_samach_vav"]}},
+          {"sid": "work:hemshech_ayin_beis", "href": "/hemshechim/ayin-beis/", "where": {"has": ["work", "work:hemshech_ayin_beis"]}},
+          {"sid": "work:kuntres_haavoda", "href": "/sefarim/kuntres-haavoda/", "where": {"has": ["work", "work:kuntres_haavoda"]}},
+          {"sid": "work:tanya", "href": "/sefarim/tanya/", "where": {"has": ["work", "work:tanya"]}},
+          {"sid": "work:derech_mitzvosecha", "href": "/sefarim/derech-mitzvosecha/", "where": {"has": ["work", "work:derech_mitzvosecha"]}},
+          {"sid": "more", "href": "/sefarim/more/", "label": {"he": "ספרים נוספים", "en": "More sefarim"}, "sub": {"he": "לקוטי שיחות, תורת מנחם, קונטרס עץ החיים ועוד", "en": "Likkutei Sichos, Toras Menachem, Kuntres Etz HaChaim and more"},
+            "where": {"all": [{"has": ["work", "work:*"]}, {"not": {"any": [{"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}, {"has": ["work", "work:sefer_hamaamarim"]}, {"has": ["section", "sec:sefer_hamaamarim_melukat:*"]}, {"has": ["work", "work:hemshech_samach_vav"]}, {"has": ["work", "work:hemshech_ayin_beis"]}, {"has": ["work", "work:kuntres_haavoda"]}, {"has": ["work", "work:tanya"]}, {"has": ["work", "work:derech_mitzvosecha"]}]}}]}}
+        ]}},
+    {"path": "/sefarim/torah-or/", "module": "site:sefer", "title": {"he": "תורה אור", "en": "Torah Or"},
+      "params": {"where": {"has": ["work", "work:torah_or"]}, "by": "section", "intro": {"he": "לפי פרשה. מאמר שלימד בכמה חלקים מופיע כקורס אחד.", "en": "By parsha. A maamar he taught in several parts is one course."}}},
+    {"path": "/sefarim/likkutei-torah/", "module": "site:sefer", "title": {"he": "לקוטי תורה", "en": "Likkutei Torah"},
+      "params": {"where": {"has": ["work", "work:likkutei_torah"]}, "by": "section", "chips": true, "intro": {"he": "לפי פרשה ומועד.", "en": "By parsha and yom tov."}}},
+    {"path": "/sefarim/melukat/", "module": "site:sefer", "title": {"he": "ספר המאמרים מלוקט", "en": "Sefer HaMaamarim Melukat"},
+      "params": {"where": {"has": ["section", "sec:sefer_hamaamarim_melukat:*"]}, "by": "section", "chips": true, "intro": {"he": "מאמרי הרבי, לפי חלק, מאמר אחר מאמר.", "en": "The Rebbe's maamarim, by volume, maamar by maamar."}}},
+    {"path": "/sefarim/sefer-hamaamarim/", "module": "site:sefer", "title": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"},
+      "params": {"where": {"all": [{"has": ["work", "work:sefer_hamaamarim"]}, {"not": {"has": ["section", "sec:sefer_hamaamarim_melukat:*"]}}]}, "by": "section", "outer": true, "chips": true, "intro": {"he": "לפי הרבי ולפי שנה.", "en": "By Rebbe, then by year."}}},
+    {"path": "/sefarim/kuntres-haavoda/", "module": "site:sefer", "title": {"he": "קונטרס העבודה", "en": "Kuntres HaAvoda"},
+      "params": {"where": {"has": ["work", "work:kuntres_haavoda"]}, "by": "section", "missing": "work:kuntres_haavoda", "intro": {"he": "פרק אחר פרק, כל פרק קורס של כמה חלקים.", "en": "Chapter by chapter, each chapter a course of several parts."}}},
+    {"path": "/sefarim/tanya/", "module": "site:sefer", "title": {"he": "תניא", "en": "Tanya"},
+      "params": {"where": {"has": ["work", "work:tanya"]}, "by": "section", "outer": true, "chips": true, "intro": {"he": "לקוטי אמרים ושער היחוד והאמונה, לפי פרק.", "en": "Likkutei Amarim and Shaar HaYichud VehaEmunah, by chapter."}}},
+    {"path": "/sefarim/derech-mitzvosecha/", "module": "site:sefer", "title": {"he": "דרך מצותיך", "en": "Derech Mitzvosecha"},
+      "params": {"where": {"has": ["work", "work:derech_mitzvosecha"]}, "by": "section", "intro": {"he": "לפי מצוה.", "en": "By mitzvah."}}},
+    {"path": "/sefarim/more/", "module": "site:sefer", "title": {"he": "ספרים נוספים", "en": "More sefarim"},
+      "params": {"where": {"all": [{"has": ["work", "work:*"]}, {"not": {"any": [{"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}, {"has": ["work", "work:sefer_hamaamarim"]}, {"has": ["section", "sec:sefer_hamaamarim_melukat:*"]}, {"has": ["work", "work:hemshech_samach_vav"]}, {"has": ["work", "work:hemshech_ayin_beis"]}, {"has": ["work", "work:kuntres_haavoda"]}, {"has": ["work", "work:tanya"]}, {"has": ["work", "work:derech_mitzvosecha"]}]}}]}, "by": "work", "chips": true}},
+
+    {"path": "/hemshechim/", "module": "site:hemshech", "title": {"he": "המשכים", "en": "Hemshechim"}, "nav": {"he": "המשכים", "en": "Hemshechim"}},
+    {"path": "/hemshechim/:key/", "module": "site:hemshech"},
+
+    {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"}},
+    {"path": "/maamarim/:rebbe/", "module": "site:maamarim"},
+    {"path": "/m/:unit/", "module": "site:unit"},
+
+    {"path": "/farbrengens/", "module": "site:sefer", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
+      "params": {"where": {"has": ["genre", "genre:farbrengen"]}, "by": "year", "tag": "occasion", "intro": {"he": "באידיש, לפי שנה, האחרונה ראשונה. רובן התוועדויות סוכות.", "en": "In Yiddish, by year, latest first. Most are his Sukkos farbrengens."}}},
+    {"path": "/inyanim/", "module": "site:sefer", "title": {"he": "ענינים", "en": "Inyanim"},
+      "params": {"where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, "by": "occasion", "chips": true, "intro": {"he": "שיעורים שאינם על ספר אחד: לפי הזמן בשנה או הנושא.", "en": "Classes not on one sefer: by the time of year or the subject."}}},
+    {"path": "/yiddish/", "module": "site:sefer", "title": {"he": "אידיש", "en": "Yiddish"},
+      "params": {"where": {"all": [{"eq": ["l", "yi"]}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}, "by": "work", "intro": {"he": "שיעוריו באידיש, לפי ספר. ההתוועדויות בעמוד משלהן.", "en": "His classes in Yiddish, by sefer. The farbrengens have their own page."}}},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

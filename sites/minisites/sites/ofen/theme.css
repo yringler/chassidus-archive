@@ -1,0 +1,155 @@
+/* ofen: the open sefer (docs/minisites/ofen.md). A quiet study desk in a beis medrash: warm
+   page-coloured paper, deep ink-blue type, one ochre accent for the part that is playing. Serif
+   Hebrew headings (David Libre), Assistant for the body, generous line height, small radius.
+   The header is a printed title page (a double rule under the name), not a coloured band; a
+   maamar's ד"ה is the big type, and its parts are numbered like a sefer's אותיות. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "David Libre", "Assistant", Georgia, serif;
+  --wa-font-family-longform: "David Libre", Georgia, serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.04;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.35;
+  --wa-space-scale: 1.05;
+  --wa-line-height-normal: 1.7;
+  --of-ink: #27406b;
+  --of-ochre: #a8741a;
+  --of-page: #faf5ea;
+  --of-rule: double 4px var(--of-ink);
+  --ms-column: 62rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f6efe0;
+  --wa-color-surface-raised: #fdf9f0;
+  --wa-color-surface-lowered: #ede3cf;
+  --wa-color-surface-border: #d8c9a9;
+  --wa-color-text-normal: #1e2638;
+  --wa-color-text-quiet: #5b5f6b;
+  --wa-color-text-link: #27406b;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #161a22;
+  --wa-color-surface-raised: #1e232d;
+  --wa-color-surface-lowered: #11141a;
+  --wa-color-surface-border: #3a3f4b;
+  --wa-color-text-normal: #ece4d3;
+  --wa-color-text-quiet: #aba597;
+  --wa-color-text-link: #a9c0e8;
+  --of-ink: #a9c0e8;
+  --of-ochre: #e0ad55;
+  --of-page: #1e232d;
+}
+
+body { line-height: 1.7; }
+a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, h3, h4 { font-family: var(--wa-font-family-heading); color: var(--of-ink); letter-spacing: 0; }
+
+/* Header: a title page. Paper, the name in ink, a double rule under it. */
+.ms-header { background: var(--wa-color-surface-default); color: var(--of-ink); border-block-end: var(--of-rule); }
+.ms-header a, .ms-header .ms-brand { color: var(--of-ink); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); }
+.ms-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--of-ochre); text-decoration-thickness: 3px; }
+.ms-footer { border-block-start: var(--of-rule); }
+
+/* Hero: centred like a sefer's shaar blatt. */
+.ms-hero { text-align: center; padding-block: var(--wa-space-xl) var(--wa-space-l); border-block-end: 1px solid var(--wa-color-surface-border); }
+.ms-hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.15; margin-block-end: var(--wa-space-xs); }
+.ms-hero .ms-tagline { font-family: var(--wa-font-family-longform); font-size: var(--wa-font-size-l); color: var(--wa-color-text-normal); max-inline-size: 40rem; margin-inline: auto; }
+
+.ms-pagehead { border-block-end: 1px solid var(--wa-color-surface-border); padding-block-end: var(--wa-space-s); margin-block-end: var(--wa-space-m); }
+.ms-pagehead h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.2; }
+.of-intro { font-family: var(--wa-font-family-longform); font-size: var(--wa-font-size-m); max-inline-size: 42rem; }
+
+/* Doors: pages of a sefer laid on the desk. */
+.ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--wa-space-m); }
+.ms-door { background: var(--of-page); border: 1px solid var(--wa-color-surface-border); border-inline-start: 4px solid var(--of-ink); border-radius: var(--wa-border-radius-s); box-shadow: none; }
+.ms-door:hover, .ms-door:focus-visible { border-inline-start-color: var(--of-ochre); }
+.ms-door-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); color: var(--of-ink); }
+
+/* Start here. */
+.of-start h2 { margin-block: var(--wa-space-xl) var(--wa-space-2xs); }
+.of-start-note { color: var(--wa-color-text-quiet); margin-block: 0 var(--wa-space-s); font-size: var(--wa-font-size-s); }
+.of-start ol.of-start-l { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wa-space-s); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.of-start-i { background: var(--of-page); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); padding: var(--wa-space-s) var(--wa-space-m); display: flex; flex-direction: column; gap: var(--wa-space-3xs); }
+.of-start-i > a:first-child { text-decoration: none; display: flex; flex-direction: column; }
+.of-start-k { font-size: var(--wa-font-size-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--of-ochre); font-weight: 700; }
+.of-start-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); line-height: 1.3; color: var(--of-ink); }
+.of-start-i > a:first-child:hover .of-start-t { text-decoration: underline; }
+.of-start-m, .of-start-sub { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.of-start-lang { border: 1px solid var(--wa-color-surface-border); border-radius: 1em; padding: 0 .5em; font-size: var(--wa-font-size-xs); }
+
+/* The shelf: numbered spines. */
+.of-shelf { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wa-space-xs); }
+.of-spine { display: grid; grid-template-columns: 2.5rem 1fr; column-gap: var(--wa-space-s); align-items: baseline; padding: var(--wa-space-s) var(--wa-space-m); background: var(--of-page); border: 1px solid var(--wa-color-surface-border); border-inline-start: 4px solid var(--of-ink); border-radius: var(--wa-border-radius-s); text-decoration: none; color: inherit; }
+.of-spine:hover { border-inline-start-color: var(--of-ochre); }
+.of-spine-no { grid-row: span 3; font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-2xl); color: var(--of-ochre); line-height: 1; }
+.of-spine-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); color: var(--of-ink); }
+.of-spine-sub, .of-spine-meta, .of-shelf-sub, .of-shelf-meta { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+
+/* A maamar-course block: the ד"ה big, its parts numbered. */
+.of-m { margin-block: var(--wa-space-m) var(--wa-space-l); padding-inline-start: var(--wa-space-m); border-inline-start: 2px solid var(--wa-color-surface-border); }
+.of-m-t { font-size: var(--wa-font-size-xl); line-height: 1.3; margin-block: 0 var(--wa-space-3xs); }
+.of-m-t a { color: var(--of-ink); text-decoration: none; }
+.of-m-t a:hover { text-decoration: underline; }
+.of-m-tags { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-m); align-items: baseline; margin-block: 0 var(--wa-space-xs); font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.of-occ { font-weight: 700; color: var(--of-ochre); }
+.of-sub { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-l) var(--wa-space-xs); border-block-end: 1px solid var(--wa-color-surface-border); }
+.of-missing { font-style: italic; }
+.of-pdf::before { content: "❧ "; color: var(--of-ochre); }
+.of-others { white-space: nowrap; }
+.of-parts .ms-row-x { font-family: var(--wa-font-family-heading); color: var(--of-ochre); }
+
+/* The class page: parts beside the text. */
+.of-unit.has-side { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: var(--wa-space-l); align-items: start; }
+.of-side { position: sticky; inset-block-start: var(--wa-space-m); display: flex; flex-direction: column; gap: var(--wa-space-s); }
+.of-inside { background: var(--of-page); border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--of-ochre); border-radius: var(--wa-border-radius-s); padding: var(--wa-space-m); }
+.of-pdf-big { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; }
+.of-inside-why, .of-courtesy { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); margin-block: var(--wa-space-xs) 0; }
+.of-side p { margin: 0; }
+@media (max-width: 50rem) { .of-unit.has-side { grid-template-columns: 1fr; } .of-side { position: static; order: -1; } }
+
+/* Hemshech coverage: a strip of the hemshech's maamarim, filled where he taught. */
+.of-hcards { list-style: none; padding: 0; display: grid; gap: var(--wa-space-l); }
+.of-hcard { background: var(--of-page); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); padding: var(--wa-space-m) var(--wa-space-l); }
+.of-hcard h2 { margin: 0; }
+.of-hcard-y { margin: 0 0 var(--wa-space-xs); color: var(--wa-color-text-quiet); }
+.of-cov { list-style: none; padding: 0; margin: var(--wa-space-xs) 0; display: flex; flex-wrap: wrap; gap: 3px; }
+.of-cov li { position: relative; flex: 0 0 1.4rem; inline-size: 1.4rem; block-size: 1.8rem; margin: 0; padding: 0; border-radius: 2px; background: var(--wa-color-surface-lowered); border: 1px solid var(--wa-color-surface-border); }
+.of-cov li.is-taught { background: var(--of-ink); border-color: var(--of-ink); }
+.of-cov li a, .of-cov li > .of-cov-no { display: flex; align-items: center; justify-content: center; block-size: 100%; text-decoration: none; }
+.of-cov-no { font-size: 0.62rem; line-height: 1; color: var(--wa-color-text-quiet); font-variant-numeric: tabular-nums; }
+.of-cov li a .of-cov-no { display: inline; color: #fff; }
+.wa-dark .of-cov li a .of-cov-no { color: #11141a; }
+.of-cov li.is-taught { background: var(--of-ink); }
+.of-cov li a:hover { background: var(--of-ochre); }
+.of-vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.of-cov-n { font-weight: 700; }
+.of-hm { list-style: none; padding: 0; margin: 0 0 var(--wa-space-m); columns: 2 22rem; column-gap: var(--wa-space-xl); }
+.of-hm li { break-inside: avoid; display: grid; grid-template-columns: 2rem 1fr; column-gap: var(--wa-space-xs); padding-block: 2px; border-block-end: 1px dotted var(--wa-color-surface-border); line-height: 1.35; }
+.of-hm li > * { justify-self: start; }
+.of-hm-no { grid-row: span 2; color: var(--wa-color-text-quiet); font-variant-numeric: tabular-nums; }
+.of-hm-meta { display: flex; flex-wrap: wrap; gap: 0 var(--wa-space-xs); }
+.of-hm .is-taught .of-hm-no { color: var(--of-ochre); font-weight: 700; }
+.of-hm .is-taught .of-hm-he { font-weight: 700; }
+.of-hm .is-not { color: var(--wa-color-text-quiet); }
+.of-hm-when, .of-hm-meta { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+
+/* The maamarim index. */
+.of-mlist { columns: 2 18rem; column-gap: var(--wa-space-xl); padding-inline-start: 1.5em; margin: 0; }
+.of-mlist li { break-inside: avoid; }
+.of-y, .of-y-n { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+
+/* One teacher: his name on every row says nothing. */
+.ms-row-sp, .ms-row-sp + .ms-sep { display: none; }
+
+/* The part that is playing: the one ochre. */
+.ms-row.is-playing, .ms-row[aria-current="true"] { box-shadow: inset 4px 0 0 var(--of-ochre); }
+.playing { color: var(--of-ochre); }
+ms-player::part(play) { background: var(--of-ink); color: #fff; }
+
+.of-hm-all { margin-block: var(--wa-space-l); border-block-start: 1px solid var(--wa-color-surface-border); }
+.of-hm-all > summary { cursor: pointer; }
+.of-hm-all > summary h2 { display: inline; font-size: var(--wa-font-size-l); }
+.of-shelf > li, .of-start-l > li, .of-hcards > li, .of-hm > li, .of-cov > li { margin-inline-start: 0; }
+.ms-group > summary + .of-m, .ms-group > summary + .of-sub, .ms-group > summary + .of-loose { margin-block-start: var(--wa-space-xs); }
