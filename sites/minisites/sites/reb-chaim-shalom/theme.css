@@ -140,7 +140,7 @@ a { text-underline-offset: 0.18em; }
 
 /* Course pages. */
 .ry-course-tags { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs) var(--wa-space-s); align-items: center; margin-block: 0 var(--wa-space-s); }
-.rc-rebbe { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.rc-rebbe, .rc-taught { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
 .rc-pair, .ry-back, .ry-others { font-size: var(--wa-font-size-s); font-weight: 700; }
 .rc-class { font-size: var(--wa-font-size-m); font-family: var(--wa-font-family-body); margin: var(--wa-space-s) 0 var(--wa-space-2xs); color: var(--wa-color-text-link); border-block-end: 1px solid var(--ms-line); }
 .rc-class .ms-n { font-weight: 400; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }

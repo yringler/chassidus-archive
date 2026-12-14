@@ -27,5 +27,5 @@ one he taught within 60 days, else the home page.
 ## Draft content, for owner review
 
 - `content/about.{en,he}.md`: who he is (and that he is not R' Leima Wilhelm).
-- The English name "Rabbi Boruch Wilhelm" in `site.json`: now the data's `name_en` for speaker 1587 (method `id3_artist`: the spelling on his files' ID3 tags; `unified/docs/speakers.md`). It was a guess, "Baruch", while the data had none.
+- The name: the home page's heading reads the speaker record (speaker 1587, `name_he` / `name_en` "Rabbi Boruch Wilhelm", `name_en_method` `id3_artist`; `unified/docs/speakers.md`). `site.json` `name` (the header and the collection's registry, which the framework reads from site.json only) repeats it, and the build warns if the two differ (`lib.ts` `speakerName`).
 - The tagline and the one-line descriptions of the stages on the home page.

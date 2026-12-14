@@ -19,9 +19,9 @@
   {"path": "/tanya/", "module": "site:tanya", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"}},
   {"path": "/tanya/:book/", "module": "site:tanya"},
   {"path": "/parsha/", "module": "site:parsha", "title": {"he": "חסידות על הפרשה", "en": "Chassidus on the parsha"}, "nav": {"he": "פרשה", "en": "Parsha"},
-   "params": {"extra": [{"section": "sec:torah_or:megillas_esther", "chumash": "chumash:shemos", "after": "parsha:tetzaveh", "label": {"en": "Megillas Esther"}}]}},
+   "params": {"extra": [{"section": "sec:torah_or:megillas_esther", "chumash": "chumash:shemos", "after": "parsha:tetzaveh"}]}},
   {"path": "/parsha/:parsha/", "module": "site:parsha",
-   "params": {"extra": [{"section": "sec:torah_or:megillas_esther", "chumash": "chumash:shemos", "after": "parsha:tetzaveh", "label": {"en": "Megillas Esther"}}]}},
+   "params": {"extra": [{"section": "sec:torah_or:megillas_esther", "chumash": "chumash:shemos", "after": "parsha:tetzaveh"}]}},
   {"path": "/avos/", "module": "site:course", "title": {"he": "פרקי אבות", "en": "Pirkei Avos"}, "nav": {"he": "פרקי אבות", "en": "Pirkei Avos"}, "params": {"works": ["work:pirkei_avos"]}},
   {"path": "/talks/", "module": "site:talks", "title": {"he": "שיחות", "en": "Talks"}, "nav": {"he": "שיחות", "en": "Talks"}},
   {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}

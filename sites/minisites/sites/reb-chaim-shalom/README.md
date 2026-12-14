@@ -6,7 +6,7 @@ Build: `npm run build:mini -- --site reb-chaim-shalom` (in `sites/`). Acceptance
 
 | file | what |
 |---|---|
-| `site.json` | identity, `select: {"speaker": 58}`, routes; the editorial lists (start doors, the tefila path, the class courses) are here |
+| `site.json` | identity, `select: {"speaker": 58}`, routes; the editorial lists (start doors, the tefila path) are here |
 | `theme.css` | the look |
 | `content/about.{en,he}.md` | the about page. **Draft, for owner review**; no biography (not in the data) |
 | `modules/` | site modules (below) |
@@ -18,9 +18,9 @@ Build: `npm run build:mini -- --site reb-chaim-shalom` (in `sites/`). Acceptance
 
 | module | does |
 |---|---|
-| `lib.ts` | `allCourses` (series with `min_rows`+ rows, plus classes named in `units`), course title, coverage (leaf sections of the work, by `Subject.parent`/`facet`), course cards, grouping by Rebbe |
+| `lib.ts` | `allCourses` (series with `min_rows`+ rows; a class HM files with no series is one since d1-12, `series_method` `hm_class`), course title, coverage (leaf sections of the work, by `Subject.parent`/`facet`/`ord`/`level`), "taught" years (`class_date.taught_year`), course cards, grouping by Rebbe |
 | `site:home` | framework `home` + `start` (courses or a maamar), `langs` (the language switch), `rebbeim` (courses by Rebbe, linking to the board's groups) |
 | `site:courses` | the course board; `lang` filters by language, `path` lists given courses in a given order |
-| `site:course` | one course: chapters (row `section`) → classes (`units[].uid`) → parts (`units[].ord`); see the spec "Course order" |
+| `site:course` | one course: chapters (row `section`, finest `Subject.level`, in `Subject.ord`) → classes and parts in `Series.r` (`series_pos`: class, then part); see the spec "Course order" |
 
 Everything is read from fields; no title or label is parsed.

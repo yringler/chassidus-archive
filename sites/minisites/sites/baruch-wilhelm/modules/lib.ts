@@ -7,12 +7,13 @@
  *   - a class is `units[0].uid` (`units.json`), or the row alone when it is in no unit; its parts are
  *     ordered by `units[].ord`, then `part_no`; its title is `Unit.title`, else the row's title, shown as is;
  *     its source sheet is `Unit.pdf`;
- *   - the source order is the position in `Series.r` (otzer's own order). In the Tanya and Pirkei Avos
- *     series it is chapter and part order; in the two parsha series it is alphabetical by title, so the
- *     parsha pages order parshiyos by the `parsha` facet (`Subject.ord`) and say that the maamarim inside a
- *     parsha are alphabetical;
- *   - chapters are the row's `section` sid under the book's work (`Subject.parent`), parshiyos its `parsha`
- *     sid, the extra cells (Megillas Esther) a configured `section` sid.
+ *   - the source order is the position in `Series.r`, which follows unified `series_pos` (team 4,
+ *     `Series.order_method`): section or parsha → class → part, so a class's parts are together and in order;
+ *   - chapters are the row's `section` sid under the book's work (`Subject.parent`), in book order
+ *     (`Subject.ord`, team 5: the title page and the introductions first); parshiyos its `parsha` sid, the
+ *     extra cells (Megillas Esther) a configured `section` sid; the maamarim inside a parsha in the order of
+ *     their pieces (`Subject.ord` of `piece_sid`, `ord_method` `occasion`: the day of the year, then the
+ *     sefer's order where the data has it, then the name), then `Series.r`.
  */
 import type { Bilingual, RecordingDetail, Series, Unit } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
@@ -93,8 +94,6 @@ export interface Cls {
   pdf: string | null;
   /** Source order of the class: its earliest member in `Series.r`. */
   pos: number;
-  /** Rows in no unit that share a maamar, gathered here (`mergeUnjoined`): their order is not known. */
-  unjoined?: boolean;
 }
 
 function partKey(r: RecordingDetail): number {
@@ -120,43 +119,10 @@ export function classesOf(ctx: SiteCtx, rows: RecordingDetail[]): Cls[] {
   return out.sort((a, b) => a.pos - b.pos);
 }
 
-/** Rows that are in no unit but share a maamar (`piece_sid`) with another such row in `cls`: parts the data did not join. */
-export function unjoined(cls: Cls[]): Set<string> {
-  const by = new Map<string, number>();
-  for (const c of cls) if (!c.unit && c.rows[0]?.piece_sid) by.set(c.rows[0].piece_sid, (by.get(c.rows[0].piece_sid) ?? 0) + 1);
-  return new Set(cls.filter((c) => !c.unit && c.rows[0]?.piece_sid && (by.get(c.rows[0].piece_sid) ?? 0) > 1).map((c) => c.key));
-}
-
-/**
- * The unjoined rows of one maamar (`unjoined`) as one entry, in source order, marked `unjoined`: the
- * data has them as separate one-recording classes with no part number (spec, data gap 4).
- */
-export function mergeUnjoined(cls: Cls[]): Cls[] {
-  const loose = unjoined(cls);
-  const out: Cls[] = [];
-  const at = new Map<string, Cls>();
-  for (const c of cls) {
-    const ps = c.rows[0]?.piece_sid;
-    if (!loose.has(c.key) || !ps) {
-      out.push(c);
-      continue;
-    }
-    const m = at.get(ps);
-    if (m) m.rows.push(...c.rows);
-    else {
-      const n: Cls = { ...c, key: `j${c.key}`, rows: [...c.rows], pdf: null, unjoined: true };
-      at.set(ps, n);
-      out.push(n);
-    }
-  }
-  return out;
-}
-
 /** "Part 2" / "חלק 2" beside a row of a class of two or more parts. */
 export function partX(c: Cls, i: number): [string, string] | null {
-  if (c.unjoined) return null;
-  // The part's place in its unit (`units[].ord` of `Unit.r.length`), so a class with a part left out (a copy,
-  // spec data gap 6) still says "Part 3 of 3"; else its place among the parts shown.
+  // The part's place in its unit (`units[].ord` of `Unit.r.length`), so a class with a part not in the
+  // selection still says "Part 3 of 3"; else its place among the parts shown.
   const total = c.unit?.r.length ?? c.rows.length;
   if (total < 2) return null;
   const no = c.unit ? c.rows[i]?.units[0]?.ord ?? i + 1 : i + 1;
@@ -206,12 +172,13 @@ export function workName(ctx: SiteCtx, sid: string): Bilingual {
 
 // --- chapters -----------------------------------------------------------------------------
 
+/** `pos`: the chapter's `Subject.ord` (-1 for the rows with no chapter). */
 export interface Chapter { sid: string | null; classes: Cls[]; rows: RecordingDetail[]; pos: number }
 
 /**
- * The rows by chapter: the first `section` sid whose subject's parent is `work`. Chapters in source
- * order (their earliest class); rows with no such section form one group (`sid` null) at the head, since
- * the two of them are introductions with no section in the data (spec, data gap 5).
+ * The rows by chapter: the first `section` sid whose subject's parent is `work`. Chapters in book order
+ * (`Subject.ord`); rows with no such section form one group (`sid` null) at the head, since the two of
+ * them are introductions with no section in the data (spec, data gap 5).
  */
 export function chapters(ctx: SiteCtx, rows: RecordingDetail[], work: string): Chapter[] {
   const w = ctx.subject(work);
@@ -222,7 +189,7 @@ export function chapters(ctx: SiteCtx, rows: RecordingDetail[], work: string): C
   }
   return [...by].map(([sid, rs]) => {
     const classes = classesOf(ctx, rs);
-    return { sid, classes, rows: classes.flatMap((c) => c.rows), pos: sid === null ? -1 : Math.min(...classes.map((c) => c.pos)) };
+    return { sid, classes, rows: classes.flatMap((c) => c.rows), pos: sid === null ? -1 : (ctx.subject(sid)?.ord ?? 1e6) };
   }).sort((a, b) => a.pos - b.pos);
 }
 
@@ -264,4 +231,18 @@ export function gridIndex(ctx: SiteCtx, secs: (Sec & { short?: string })[], kind
   if (secs.length <= INDEX_MIN) return '';
   const items = secs.map((s) => `<li><a href="#${esc(s.id)}">${s.short ?? s.label}</a> <span class="ms-n" data-n="${s.count}">${num(s.count)}</span></li>`).join('');
   return `<nav class="ms-secs bw-secgrid" data-sec-index data-grid="${esc(kind)}" aria-labelledby="secs-h"><h2 id="secs-h" class="ms-secs-h">${ctx.t('onThisPage')}</h2><ol>${items}</ol></nav>`;
+}
+
+/**
+ * The speaker's name from the speaker record (`speakers.json` `name_he`, `name_en`, `name_en_method`): the
+ * home page's heading. site.json's `name` (the header, the registry) must say the same; the build warns
+ * when it does not.
+ */
+export function speakerName(ctx: SiteCtx): string {
+  const sp = speakerId(ctx);
+  const pair = ctx.speakerPair(sp);
+  if (pair && (pair[0] !== ctx.site.name.he || pair[1] !== ctx.site.name.en)) {
+    console.warn(`baruch-wilhelm: site.json name ${JSON.stringify(ctx.site.name)} differs from speaker ${sp}'s record (${pair[0]} / ${pair[1]})`);
+  }
+  return ctx.speakerHtml(sp);
 }

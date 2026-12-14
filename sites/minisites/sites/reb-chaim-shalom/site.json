@@ -37,7 +37,7 @@
 
     {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
       "params": {"intro": {"he": "כל סדרה שלו כקורס שלם לפי סדר הספר, לפי הרבי שהספר שלו. הפס מראה אילו פרקים שבספר לימד.", "en": "Each of his series as a whole course in the order of the sefer, by the Rebbe whose sefer it is. The bar shows which sections of the sefer he taught."}}},
-    {"path": "/courses/:course/", "module": "site:course", "params": {"min_rows": 5, "units": [30612, 30613]}},
+    {"path": "/courses/:course/", "module": "site:course", "params": {"min_rows": 5}},
     {"path": "/lashon-hakodesh/", "module": "site:courses", "title": {"he": "קורסים בלשון הקודש", "en": "Courses in Hebrew"}, "params": {"lang": "he"}},
     {"path": "/yiddish/", "module": "site:courses", "title": {"he": "קורסים באידיש", "en": "Courses in Yiddish"}, "params": {"lang": "yi"}},
 
