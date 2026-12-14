@@ -36,3 +36,10 @@ Collected by the lead from the package reports and screenshots. Each item names 
 ## Found in this pass
 - The collection's `_headers` had two rules with two `*` each, which Wrangler rejects ("only one wildcard per rule"), so its theme files and data shards had no cache headers. — **Done**: written as `/:site/_/theme.*` and `/:site/_/data/*`; `npm run check:mini` fails if `wrangler dev` reports an invalid rule.
 - On the luach's last day moadim's and farbrengen's `/today` already fall back to their home pages (their look-ahead runs past the luach). — **Open**, harmless: the luach runs three years from the build month, so it matters only for a build left undeployed that long.
+
+## Zichronos of the Rebbe and Rabbi Seligson (2026-12-14)
+- New mini-site `seligson` (spec [minisites/seligson.md](minisites/seligson.md)): Rabbi Michoel Seligson's stories from zichronos.app through the year, by his index, by shelf, a page per story with its timed parts; his 417 archive classes as a second part. — **Done**. The framework gained `zichronos` as a select source, the footer credit for it, and a `data-ms-seek` client hook.
+- Stories in other mini-sites, selected by field (`src` = zichronos, `genre:story`, `work:`): `sippurim` `/zichronos/` (the whole collection, by month and shelf), `moadim` (a "Zichronos of the Rebbe" subheading in the story band and on month pages), and a "Stories about this sefer" section on `hemshechim`, `likkutei-torah`, `rambam` and `yomi`'s Hayom Yom (`minisites/sites/_lib/stories.ts`). — **Done**.
+- Landing page: a card for `seligson` among the teachers, and zichronos.app in "Where the recordings come from". — **Done**.
+- `seligson` about text and Hebrew spelling of the name. — **Open**, draft for owner review.
+- Zichronos audio is hotlinked (anchor.fm, audio.zichronos.app); playback follows `config/audio-policy.json`. — **Open**: permission from zichronos.app, as for HM and otzer.

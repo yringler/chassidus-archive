@@ -44,6 +44,7 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 | 16 | Rabbi Gurari's shiurim | `gurari` | 679 files, 487 h in R2 | medium, an existing following | build |
 | 17 | Moshiach and Geula | `geula` | 445 / 287 h | medium | build |
 | 18 | Rabbi Baras's classes | `baras` | 199 files, about 103 h [E] | small, an existing following | build |
+| 19 | Rabbi Michoel Seligson: *Zichronos of the Rebbe* stories through the year, and his Hayom Yom classes | `seligson` | 1,314 rows / 265 h: 493 counted stories (176 h) from zichronos.app + 417 archive classes (22 h) | medium-large, an existing following (podcast, WhatsApp) | build (2026-12-14; spec [minisites/seligson.md](minisites/seligson.md)) |
 
 ### Dropped, and why
 
@@ -73,7 +74,7 @@ The index is itself a small themed page, neutral on purpose so that the mini-sit
   | Every day (לימוד יומי) | `yomi`, `rambam` |
   | By the calendar (לפי הזמן) | `parsha`, `moadim` |
   | A sefer, start to finish (ספרים) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` |
-  | Voices (קולות) | `kol-rabbeinu`, `reb-yoel`, `gurari`, `baras` |
+  | Voices (קולות) | `kol-rabbeinu`, `reb-yoel`, `gurari`, `baras`, `seligson` |
   | Around the table (התוועדות) | `farbrengen`, `sippurim`, `niggunim` |
   | Start here / a theme (English, נושאים) | `english`, `geula` |
 
@@ -188,8 +189,9 @@ Theme assignments (details and the token files are in each spec):
 | `gurari` | Default | Premium | light | `#2d5a3d` blackboard green | Frank Ruhl Libre / Assistant | a classroom |
 | `baras` | Awesome | Brutalist | light | `#e85d04` orange | Rubik / Rubik + Space Mono | a dictaphone |
 | `geula` | Default | Glossy | light | `#1e88c8` sky to `#f2b134` gold | Bellefair / Assistant | dawn |
+| `seligson` | Default | Default | light | `#2e4a7d` ink blue + `#b7862c` candle gold | Fraunces / Source Sans 3 + Noto Sans Hebrew | an evening notebook |
 
-**Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The eighteen sites use eighteen Hebrew-capable families between them, several shared; a site loads only its own two or three files.
+**Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The nineteen sites use Hebrew-capable families between them, several shared; a site loads only its own two or three files.
 
 ### Long lists
 
@@ -248,7 +250,7 @@ Owner decisions #9–13 and the design for consumable pages: a page opens within
   - `/<slug>` → `/<slug>/` is done by the asset handler (`force-trailing-slash`), not the script.
 - **`/sites.json`** is a static file the build writes (`dist/mini/sites.json`): per site `slug`, `name.he|en`, `tagline.he|en` (at most 90 characters), `group`, `recordings`, `hours`, `card` (the card's token subset), `featured` (a rank or null) and `rotate`. The index and the landing page's build both read it.
 - **Calendar data is shared.** `calendar/luach.json` gives, per civil date, the `cal` sid and the parsha for both schedules. The mini-site build adds what it alone needs to its own copy: whether the Hebrew year is a leap year (for the two daily-Tanya cycles) and each date's nearest coming occasion.
-- **Page budget.** Mini-sites do not own a page per recording. A recording is a row in a list, playable in place, with a stable anchor (`#r<id>`) and a "full details" link to the archive's page for it, `<archive host>/r/<id>`. Estimated static pages across the eighteen sites: about 9,000 **[E]** (the largest are `rambam` at ~1,100, `kol-rabbeinu` at ~1,400 and `maamarim` at ~1,300). **[V]** The limit is 20,000 files per Worker version on Workers Free and 100,000 on Paid (stack.md), so the collection fits either plan; the build fails if it passes 15,000.
+- **Page budget.** Mini-sites do not own a page per recording. A recording is a row in a list, playable in place, with a stable anchor (`#r<id>`) and a "full details" link to the archive's page for it, `<archive host>/r/<id>`. Estimated static pages across the eighteen sites: about 9,000 **[E]**. Exception: `seligson` has a page per counted story (`/seligson/r/<id>/`, 493), because a zichronos recording has a description and timed parts that no archive page shows (the largest are `rambam` at ~1,100, `kol-rabbeinu` at ~1,400 and `maamarim` at ~1,300). **[V]** The limit is 20,000 files per Worker version on Workers Free and 100,000 on Paid (stack.md), so the collection fits either plan; the build fails if it passes 15,000.
 
 ## Shared and per-site assets
 

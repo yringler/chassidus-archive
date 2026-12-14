@@ -156,3 +156,20 @@ export function teacherBlock(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn
   const title = o.title ?? `<span class="ui-en">All ${rows.length}, by teacher</span><span class="ui-he" lang="he" dir="rtl">כל ה־${rows.length}, לפי מגיד שיעור</span>`;
   return table + group(title, inner, { id: `${pre}all`, count: rows.length, hours: ctx.stats(rows).h, level: lv, open: rows.length <= OPEN_MAX });
 }
+
+/** A zichronos.app story (Rabbi Seligson's Zichronos of the Rebbe): `src`, a field. */
+export const isZichronos = (r: RecordingDetail): boolean => r.src === 'zichronos';
+
+/**
+ * Rows by source: the archive's rows as `render` lays them out, then Rabbi Seligson's zichronos
+ * stories under their own labelled subheading (`zrender`, default a plain list). Without zichronos
+ * rows, just `render(rows)`.
+ */
+export function sourceSplit(ctx: SiteCtx, rows: RecordingDetail[], render: (rs: RecordingDetail[]) => string, o: { h?: 'h3' | 'h4'; zrender?: (rs: RecordingDetail[]) => string } = {}): string {
+  const z = rows.filter(isZichronos);
+  if (!z.length) return render(rows);
+  const rest = rows.filter((r) => !isZichronos(r));
+  const h = o.h ?? 'h4';
+  const head = `<${h} class="ms-subhead mo-src"><span class="ui-en">Zichronos of the Rebbe · Rabbi Michoel Seligson</span><span class="ui-he" lang="he" dir="rtl">זכרונות פון רבי׳ן · הרב מיכאל זליגסון</span> <span class="ms-n">${z.length}</span></${h}>`;
+  return `${rest.length ? render(rest) : ''}${head}${(o.zrender ?? ((rs) => rowList(ctx, rs)))(z)}`;
+}

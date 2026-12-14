@@ -15,7 +15,7 @@ This project holds the design and the code of four public websites built from th
 | The shared build step: inputs, the normalized model, every output file and its size, search, the calendar file, the audio policy, **the contract mini-sites consume** | [docs/data-layer.md](docs/data-layer.md) |
 | Workers setup and limits, `wrangler.jsonc` per site, proposed hostnames, the Web Awesome decision and each site's token overrides, CI, **the owner's open decisions** | [docs/stack.md](docs/stack.md) |
 | Work packages for parallel agents: file ownership, acceptance checks, order | [docs/build-plan.md](docs/build-plan.md) |
-| One spec per mini-site (18): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
+| One spec per mini-site (19): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
 | Work packages for the mini-site team (MF0–MF3 and one per site) | [docs/minisites/build-plan.md](docs/minisites/build-plan.md) |
 | How to reproduce the measured numbers | [docs/data-layer.md#measurements](docs/data-layer.md#measurements) |
 | How to deploy: sign-in, deploy order, DNS and Custom Domains for the nested hosts, smoke test, rollback | [docs/deploy.md](docs/deploy.md) |
@@ -70,7 +70,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 | `npm run check:links` | every link between the four sites (and between mini-sites, and every `outbound.json`) resolved against the built `dist/` folders and the hosts in `config/site.json` (`test/cross-site.ts`) |
 | `npm run check:pages` | no list on any built archive or collection page runs past 2 pages, and no "and N more" without a link (`test/pagination.ts`; AGENTS.md "Pagination and counts") |
 | `npm run outbound:mini` | rewrite every `minisites/sites/<slug>/test/outbound.json` (the links leaving each mini-site) from the built `dist/mini/`; `-- --check` exits 1 when one is stale (`minisites/test/outbound.ts`) |
-| `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the eighteen home pages (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
+| `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the nineteen home pages (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
 | `npm run check:deploy` | each Wrangler config's Worker name, Custom Domain host and `dist/` folder against `config/site.json`, file limits (`test/deploy-config.ts`) |
 | `npm run check:audio` | a full build and scan under each audio-policy mode (`link`, `hide`, then `play`); about 3 minutes (`test/audio-modes.ts`) |
 

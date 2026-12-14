@@ -10,6 +10,7 @@ import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/cont
 import { num } from '../../../framework/shared/format';
 import { hebYear, need, sections, type Sec } from '../../../framework/modules/util';
 import { courseTitle, hasPage, hoursHtml, markers, OTHER_KEY, placed, whenHtml, type Course, type Placed } from './order';
+import { withStories } from '../../_lib/stories';
 
 function maamarHref(ctx: SiteCtx, h: string, key: string): string {
   return `${ctx.base}/${h}/m/${encodeURIComponent(key)}/`;
@@ -109,4 +110,4 @@ const toc: ModuleDef = {
     return `${pageHead(ctx, ctx.b(p.h.name), sub)}<p class="hm-total">${hoursHtml(all)}</p>${reachTable(ctx, p)}<section class="hm-route-wrap"><h2><span class="ui-en">The maamarim, in order</span><span class="ui-he" lang="he" dir="rtl">המאמרים לפי הסדר</span></h2>${routeHtml}${note}</section>`;
   },
 };
-export default toc;
+export default withStories(toc, (route) => ({ 'samach-vav': 'work:hemshech_samach_vav', 'ayin-beis': 'work:hemshech_ayin_beis' } as Record<string, string>)[String(route.params?.['hemshech'] ?? '')] ?? null);

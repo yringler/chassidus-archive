@@ -12,7 +12,7 @@
  *    `?il=1`), the day after a yom tov, the 18:00 roll-over, and the luach's edges. Every
  *    redirect must be a 302 to a page that answers 200; the Israel week must differ for the
  *    weekly sites; past the luach, the site's home page.
- * 3. The contact sheet: the 18 home pages, light and dark (`?scheme=`), side by side in
+ * 3. The contact sheet: the 19 home pages, light and dark (`?scheme=`), side by side in
  *    `minisites/test/contact-light.png`, `contact-dark.png` and `contact-both.png` (gitignored).
  *
  * Writes `minisites/test/report.json` (gitignored) and exits 1 on any failure.
@@ -164,7 +164,7 @@ try {
 
   // ------------------------------------------------------------------------- 3. contact sheet
   if (!noShots) {
-    console.log('3. contact sheet (18 home pages, light and dark)');
+    console.log('3. contact sheet (19 home pages, light and dark)');
     const { chromium } = await import('playwright');
     // Playwright's own Chromium when installed, else TLT_CHROMIUM, else the newest under
     // PLAYWRIGHT_BROWSERS_PATH (the same rule as apps/explore/playwright.config.ts; nothing is downloaded).

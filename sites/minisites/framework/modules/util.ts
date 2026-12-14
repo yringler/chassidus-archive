@@ -327,10 +327,11 @@ export function secAllButton(ctx: SiteCtx): string {
  * with `href` and no body is an index entry only (its own page holds it); without an index it is
  * a link line in the body.
  */
-export function sections(ctx: SiteCtx, secs: Sec[], o: { index?: 'auto' | 'list' | 'none'; open?: string[] } = {}): string {
+export function sections(ctx: SiteCtx, secs: Sec[], o: { index?: 'auto' | 'list' | 'none'; open?: string[]; closed?: boolean } = {}): string {
   const inBody = secs.filter((s) => s.body);
   const rows = inBody.reduce((a, s) => a + s.count, 0);
-  const closed = inBody.length >= 2 && rows > TRIGGER_ROWS;
+  // `closed: true` closes the groups below TRIGGER_ROWS too (a page whose other parts already fill it).
+  const closed = inBody.length >= 2 && (o.closed || rows > TRIGGER_ROWS);
   const want = o.index ?? 'auto';
   const showIndex = want === 'list' || (want === 'auto' && secs.length > INDEX_MIN);
   const openSet = new Set(o.open ?? []);

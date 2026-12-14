@@ -91,6 +91,23 @@ document.addEventListener('click', (e) => {
     start(q, q.indexOf(li));
     return;
   }
+  // A chapter of a recording (`data-ms-seek="<seconds>"` with `data-ms-for="<recording id>"`): play
+  // that row from there; on the row already playing, seek. The queue is the row's own list.
+  const sk = t.closest<HTMLElement>('[data-ms-seek]');
+  if (sk) {
+    const at = Number(sk.getAttribute('data-ms-seek'));
+    const li = document.getElementById(`r${sk.getAttribute('data-ms-for') ?? ''}`);
+    if (!li || !li.classList.contains('ms-row') || li.classList.contains('ms-row-linkonly') || !Number.isFinite(at)) return;
+    e.preventDefault();
+    if (player.currentId === li.getAttribute('data-id')) {
+      player.core.seek(at);
+      void player.core.play();
+      return;
+    }
+    const q = queueOf(li);
+    start(q, q.indexOf(li), { start: at, autoplay: true });
+    return;
+  }
   const all = t.closest('[data-ms-playall], [data-ms-shuffle]');
   if (all) {
     let q = queueOf(all);

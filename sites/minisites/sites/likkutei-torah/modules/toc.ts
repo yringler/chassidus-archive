@@ -10,6 +10,7 @@ import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { need, sections, type Sec } from '../../../framework/modules/util';
 import { hrs, partId, pieceHref, pieceName, secName, sectionHref, secs, sefer } from './sefer';
+import { withStories } from '../../_lib/stories';
 
 const toc: ModuleDef = {
   name: 'site:toc',
@@ -43,4 +44,4 @@ const toc: ModuleDef = {
     return `${pageHead(ctx, `<span class="lt-title">${ctx.b(sf.def.name)}</span>`, sub)}<hr class="lt-rule">${legend}${sections(ctx, parts, { index: 'auto' })}${other}<p class="lt-hours"><span class="ui-en">${hrs(secs(sf.rows))} hours in all</span><span class="ui-he" lang="he" dir="rtl">${hrs(secs(sf.rows))} שעות בסך הכול</span></p>`;
   },
 };
-export default toc;
+export default withStories(toc, (route) => ({ 'torah-or': 'work:torah_or', lt: 'work:likkutei_torah' } as Record<string, string>)[String(route.params?.['sefer'] ?? '')] ?? null);

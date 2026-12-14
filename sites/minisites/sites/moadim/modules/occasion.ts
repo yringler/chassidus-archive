@@ -29,7 +29,7 @@ import { esc, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '..
 import { bySpeaker, crumbs, group, hebYear, langChips, PAGE_SIZE, pieceTable, related, siblings, sortInClass, str, type Params, type PieceRow, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { REBBE, countdownHtml, isDaySid, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
-import { OPEN_MAX, allClosed, rowList, byYear, pieceKey, pieceLabel, teacherBlock, yearHtml, yearSecs, yearX, type XFn, secsHtml } from './groups';
+import { OPEN_MAX, allClosed, rowList, byYear, pieceKey, pieceLabel, teacherBlock, yearHtml, yearSecs, yearX, type XFn, secsHtml, sourceSplit } from './groups';
 
 type Band = 'rebbe' | 'maamar' | 'farbrengen' | 'classes' | 'story';
 const BANDS: Band[] = ['rebbe', 'maamar', 'farbrengen', 'classes', 'story'];
@@ -44,6 +44,8 @@ const BAND_T: Record<Band, [string, string]> = {
 const BAND_NAME: Record<Band, [string, string]> = { ...BAND_T, maamar: ['Maamarim', 'מאמרים'] };
 
 function bandOf(r: RecordingDetail): Band {
+  // Rabbi Seligson's zichronos.app stories (the Rebbe's voice clips among them) are stories.
+  if (r.src === 'zichronos') return 'story';
   if (r.speaker_id === REBBE) return 'rebbe';
   if (r.genre.includes('genre:story')) return 'story';
   if (r.genre.includes('genre:farbrengen')) return 'farbrengen';
@@ -247,7 +249,9 @@ function bandSecs(ctx: SiteCtx, b: Band, rows: RecordingDetail[], node: ONode | 
     const { grid, secs } = yearSecs(ctx, rows, { level: 2, pages });
     return { top: grid, secs };
   }
-  return { top: teacherBlock(ctx, rows, { x: yearX, level: lv, ...(node ? {} : { prefix: `${b}-t-` }) }), secs: [] };
+  // Stories: the archive's by teacher, then Rabbi Seligson's zichronos.app stories under their own heading.
+  const tb = (rs: RecordingDetail[]) => teacherBlock(ctx, rs, { x: yearX, level: lv, ...(node ? {} : { prefix: `${b}-t-` }) });
+  return { top: b === 'story' ? sourceSplit(ctx, rows, tb, { h: lv === 2 ? 'h3' : 'h4' }) : tb(rows), secs: [] };
 }
 
 function bandBody(ctx: SiteCtx, b: Band, rows: RecordingDetail[], node: ONode | null): string {

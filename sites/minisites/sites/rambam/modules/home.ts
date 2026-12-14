@@ -11,6 +11,7 @@ import { num } from '../../../framework/shared/format';
 import { bySpeaker } from '../../../framework/modules/util';
 import { bookHref, bookName, numeral, rambam, t, T, type Book, type Chap, type Rambam } from './lib';
 import { archiveHtml, heroLines, subjectTotal } from '../../_lib/headline';
+import { withStories } from '../../_lib/stories';
 
 /** Chapters with at least one class in a language, and the teacher who covers most of them. */
 export function cycleFor(ctx: SiteCtx, R: Rambam, l: 'en' | 'yi'): { n: number; best: number | null; bestN: number } {
@@ -95,4 +96,4 @@ function bi2(en: string, he: string): string {
   return `<span class="ui-en">${esc(en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(he)}</span>`;
 }
 
-export default home;
+export default withStories(home, () => 'work:rambam');
