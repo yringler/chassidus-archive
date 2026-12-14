@@ -1,4 +1,4 @@
-# seligson — Rabbi Michoel Seligson
+# seligson — Reb Michoel Seligson
 
 Spec for the mini-site at `/seligson/`. Conventions: [../concept-minisites.md](../concept-minisites.md). Source projects: [../../../zichronos/README.md](../../../zichronos/README.md) for the stories; the archive's speaker 98 for the classes. Data reference: [../data-layer.md#zichronos](../data-layer.md#zichronos).
 
@@ -34,7 +34,7 @@ Named periods (`cal:shabbos_chazon`, `cal:aseres_yemei_teshuva`, `cal:bein_hamet
 | `/seligson/index/` | `site:index` | his index's five kinds | 1 |
 | `/seligson/index/<kind>/` | `site:index` | the subjects of a kind (topics in closed letter groups) | 5 |
 | `/seligson/index/<kind>/<no>/` | `site:index` | a subject's recordings, with his note for each | 237 |
-| `/seligson/r/<site id>/` | `site:rec` | one story: player, its parts with start times (tap to seek), description, where it is filed, links to zichronos.app, Spotify and the archive | 493 |
+| `/seligson/r/<site id>/` | `site:rec` | one story: player, its parts with start times (tap to seek), description, where it is filed, links to zichronos.app, Spotify and the archive. The site's own pages, a design choice for this curated experience (owner decision #14: every recording must be in the archive with its audio and core fields; beyond that, what each surface shows is a design question) | 493 |
 | `/seligson/full/`, `/short/` (+ `/a-z/`) | `site:shelf` | by month; undated ones on the A–Z page in letter groups | 4 |
 | `/seligson/hebrew/` | `site:shelf` | the Hebrew stories | 1 |
 | `/seligson/classes/` | `site:classes` | his classes by sefer; Hayom Yom (413) as a month index linking `/year/<MM>/#c-hayom-yom` | 1 |
@@ -57,6 +57,9 @@ Ink-blue and warm paper, with a candle-gold accent: a story told in the evening,
 - **Web Awesome:** `default / default / blue / light`; `brand_key` `#2e4a7d`.
 - **Fonts:** Fraunces (headings), Source Sans 3 (body), Noto Sans Hebrew.
 - **Tokens:** `--zk-ink #22365d` (header band; `#0d1424` dark), `--zk-gold #b7862c` (rules, current month; `#d9ab52` dark), paper `#fbf7ef`, raised `#ffffff`, lowered `#f1ebdf`, border `#ddd3c0`, text `#1d2433`, link `#2a4a85`; dark surfaces `#121826 / #1a2234 / #0c111c`. Full CSS: `minisites/sites/seligson/theme.css`.
+
+## Name
+His name is the data's speaker record for speaker 98 (`speakers.json`: `Reb Michoel Seligson`, `ר' מיכאל זעליגסאן`) everywhere: the site's name, the about page, and every credit the other sites print (read from the data by `tellerName`, `sites/_lib/stories.ts`). Shorter mentions ("Rabbi Seligson's index") are unchanged.
 
 ## Open
 - About text and Hebrew name spelling: **[G]** draft, for owner review.

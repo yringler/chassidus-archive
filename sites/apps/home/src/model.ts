@@ -30,7 +30,7 @@ import { isYomTov, namedDays } from './holidays';
 
 /** gurari files are speaker 73 (`../gurari/sync.json`, types.ts). */
 export const GURARI_SPEAKER_ID = 73;
-/** Rabbi Michoel Seligson, the teller of zichronos.app (data-layer.md#zichronos). */
+/** Reb Michoel Seligson, the teller of zichronos.app (data-layer.md#zichronos). */
 export const SELIGSON_SPEAKER_ID = 98;
 /** Featured cards shown at most (docs/concept-landing.md#the-mini-site-slot). */
 export const MAX_FEATURED = 4;
@@ -277,7 +277,7 @@ function teachers(r: RawInputs): Teacher[] {
       host: 'archive',
     });
   }
-  // Rabbi Michoel Seligson (speaker 98): his stories from zichronos.app and his archive classes,
+  // Reb Michoel Seligson (speaker 98): his stories from zichronos.app and his archive classes,
   // gathered on his own mini-site. Counts are the mini-site's selection (registry), languages
   // are those of the rows the selection reads (src zichronos, or speaker 98).
   const site = r.registry.sites.find((x) => x.slug === 'seligson');

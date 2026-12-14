@@ -1034,7 +1034,7 @@
       <div class="bx-list" bind:this={listEl} style:height={`${length * H}px`} data-testid="browse-rows">
         <!-- A row can sit under two small groups (a recording of two works), so keys carry the position. -->
         {#each visible as { it, at } (typeof it === 'number' ? it + ':' + at : it && 'sec' in it ? 'S' + it.sec.key : it && 'fold' in it ? 'f' + it.fold.key : it && 'nest' in it ? 'n' + it.nest + ':' + at : 'h' + at)}
-          <div class="bx-it" style:top={`${at * H}px`}>
+          <div class="bx-it" style:top={`${at * H}px`} data-at={at}>
             {#if it === null}
               <div class="bx-ph"></div>
             {:else if typeof it === 'number'}

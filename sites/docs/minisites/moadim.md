@@ -35,7 +35,7 @@ The daily-cycle rows (1,900 of the 10,158 carry `genre:daily` **[V]**) are exclu
 | `/moadim/pirkei-avos/` | `toc` | six chapters |
 | `/moadim/about/` | `prose` | |
 
-**Zichronos of the Rebbe** (2026-12-14): the selection adds `extra_sources: ["zichronos"]` and drops `flags: zichronos_copy`. Zichronos rows go to the story band (`src` = zichronos), and on occasion and month pages they sit under their own subheading "Zichronos of the Rebbe · Rabbi Michoel Seligson" after the archive's rows (`groups.ts` `sourceSplit`). A piece whose full recording is on the same list is left out (`occRows`). Recording links go to `/seligson/r/<id>/`.
+**Zichronos of the Rebbe** (2026-12-14): the selection adds `extra_sources: ["zichronos"]` and drops `flags: zichronos_copy`. Zichronos rows go to the story band (`src` = zichronos), and on occasion and month pages they sit under their own subheading "Zichronos of the Rebbe · Reb Michoel Seligson" after the archive's rows (`groups.ts` `sourceSplit`). A piece whose full recording is on the same list is left out (`occRows`). Recording links go to `/seligson/r/<id>/`.
 
 About 80 static pages **[E]**: an occasion gets a page when it has 20 or more recordings (64), smaller ones appear on their month page.
 

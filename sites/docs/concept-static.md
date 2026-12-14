@@ -204,7 +204,7 @@ The HM category tree and the otzer term tree, for people who know the original s
 <a id="zichronos"></a>
 ### zichronos.app hub `/sources/zichronos`
 
-zichronos.app (*Zichronos of the Rebbe*, Rabbi Michoel A. Seligson, pipeline d1-11/12) in its own arrangement; `pages/zichronos.ts`, rules in `pages/a2/zichronos.ts`. Every page reads fields only (`RecordingDetail.zichronos`, `sources/zichronos-subjects.json`, index `src` / `dup` / `pc`).
+zichronos.app (*Zichronos of the Rebbe*, Reb Michoel Seligson, pipeline d1-11/12) in its own arrangement; `pages/zichronos.ts`, rules in `pages/a2/zichronos.ts`. Every page reads fields only (`RecordingDetail.zichronos`, `sources/zichronos-subjects.json`, index `src` / `dup` / `pc`).
 
 - **Counting.** The hub counts the rows of the headline totals: no copy (`dup`), no piece (`pc`). **[V]** 493. Each sits in exactly one place: **Through the year** (233: listed `full`/`short`/`hebrew` with a `year_place`), else its **listing page** (full 132, short 115, Hebrew 12: no `year_place`), else "Not listed on zichronos.app on its own" on the hub (1). So no page lists what a narrower page holds, and every count on the hub opens a page with exactly that many rows.
 - **Hub.** Lede, a short intro, the ways in with counts, the months as chips, the Rebbe's own voice (6 counted clips, `rebbe_voice`), the unlisted row.

@@ -1,4 +1,4 @@
-# seligson: Rabbi Michoel Seligson
+# seligson: Reb Michoel Seligson
 
 His own site at `/seligson/` (spec: `sites/docs/minisites/seligson.md`). Built with
 `npm run build:mini -- --site seligson` from `sites/`.

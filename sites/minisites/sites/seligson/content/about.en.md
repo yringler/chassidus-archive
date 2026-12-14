@@ -1,8 +1,8 @@
 # About this site
 
-## Rabbi Michoel A. Seligson
+## Reb Michoel Seligson
 
-Rabbi Michoel A. Seligson tells stories and insights of the Rebbe that he saw and heard himself, and that he gathered from others. He began recording them on 12 Tishrei 5778 (2017) and has numbered more than 1,200 since; he posts them on his own site, [Zichronos of the Rebbe (zichronos.app)](https://zichronos.app/), and as a podcast. He also gave a daily class on Hayom Yom in Yiddish, posted on Heichal Menachem (chassidus.com).
+Reb Michoel Seligson tells stories and insights of the Rebbe that he saw and heard himself, and that he gathered from others. He began recording them on 12 Tishrei 5778 (2017) and has numbered more than 1,200 since; he posts them on his own site, [Zichronos of the Rebbe (zichronos.app)](https://zichronos.app/), and as a podcast. He also gave a daily class on Hayom Yom in Yiddish, posted on Heichal Menachem (chassidus.com).
 
 *This text is a draft, for the owner's review.*
 

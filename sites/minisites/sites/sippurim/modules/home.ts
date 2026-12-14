@@ -19,6 +19,7 @@ import { MORE, persons } from './about';
 import { CHAIN, collectionLabel, rand, rowHtml, storyPart, storyStats, type Row } from './lib';
 import { scopeLabel } from '../../_lib/headline';
 import { zStories } from './zichronos';
+import { tellerName } from '../../_lib/stories';
 
 interface Link { sid: string; years?: Bilingual; note?: Bilingual }
 interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; max_s?: number }
@@ -151,7 +152,7 @@ ${langChips(ctx, ctx.rows)}
     const z = zStories(ctx);
     const zHref = ctx.href('site:zichronos', () => true, {});
     if (z.length && zHref) {
-      out.push(`<section class="sp-source"><h2>${ctx.b({ en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' })}</h2><ul class="sp-cards"><li class="sp-card"><a href="${esc(zHref)}"><span class="sp-card-t">${ctx.b({ en: 'Rabbi Michoel A. Seligson', he: 'הרב מיכאל א. זליגסון' })}</span><span class="sp-card-note">${ctx.b({ en: 'Stories of the Rebbe he saw and heard, through the year (from zichronos.app)', he: 'סיפורים על הרבי שראה ושמע, לאורך השנה (מתוך zichronos.app)' })}</span><span class="sp-card-n">${storyStats(ctx, z)}</span></a></li></ul></section>`);
+      out.push(`<section class="sp-source"><h2>${ctx.b({ en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' })}</h2><ul class="sp-cards"><li class="sp-card"><a href="${esc(zHref)}"><span class="sp-card-t">${ctx.b(tellerName(ctx))}</span><span class="sp-card-note">${ctx.b({ en: 'Stories of the Rebbe he saw and heard, through the year (from zichronos.app)', he: 'סיפורים על הרבי שראה ושמע, לאורך השנה (מתוך zichronos.app)' })}</span><span class="sp-card-n">${storyStats(ctx, z)}</span></a></li></ul></section>`);
     }
 
     // Doors.

@@ -351,13 +351,15 @@ function teacherNames(m: PageModel, l: 'en' | 'he', host?: 'archive' | 'mini'): 
 
 function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
   const both = num(m.counts.bothSites);
+  // The teller of zichronos.app as his card names him (the mini-site's name, the data's speaker form).
+  const z = m.teachers.find((x) => x.key === 'seligson')?.name ?? { en: 'Reb Michoel Seligson', he: "ר' מיכאל זעליגסאן" };
   const block = (h: string, p: string) => `<div><${level}>${h}</${level}><p>${p}</p></div>`;
   return (
     block(
       t('Where the recordings come from', 'מאין ההקלטות'),
       t(
-        `Two public archives of shiurim, <a href="${HM}">Heichal Menachem</a> (chassidus.com) and <a href="${OTZER}">Otzer HaChassidus</a> (otzerhachassidus.com), the recordings ${teacherNames(m, 'en', 'archive')} shared, and Rabbi Michoel Seligson's stories from <a href="${ZICHRONOS}">Zichronos of the Rebbe</a> (zichronos.app). Every recording links back to its source.`,
-        `שני ארכיונים ציבוריים של שיעורים, <a href="${HM}">היכל מנחם</a> ו<a href="${OTZER}">אוצר החסידות</a>, ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}, וסיפוריו של הרב מיכאל זליגסון מ<a href="${ZICHRONOS}">״זכרונות פון רבי׳ן״</a>. כל הקלטה מקשרת למקורה.`,
+        `Two public archives of shiurim, <a href="${HM}">Heichal Menachem</a> (chassidus.com) and <a href="${OTZER}">Otzer HaChassidus</a> (otzerhachassidus.com), the recordings ${teacherNames(m, 'en', 'archive')} shared, and ${esc(z.en)}'s stories from <a href="${ZICHRONOS}">Zichronos of the Rebbe</a> (zichronos.app). Every recording links back to its source.`,
+        `שני ארכיונים ציבוריים של שיעורים, <a href="${HM}">היכל מנחם</a> ו<a href="${OTZER}">אוצר החסידות</a>, ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}, וסיפוריו של ${esc(z.he)} מ<a href="${ZICHRONOS}">״זכרונות פון רבי׳ן״</a>. כל הקלטה מקשרת למקורה.`,
       ),
     ) +
     block(

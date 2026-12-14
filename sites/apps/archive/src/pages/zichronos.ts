@@ -1,6 +1,6 @@
 /**
  * `/sources/zichronos/…`: the hub of zichronos.app, *Zichronos of the Rebbe* (stories and insights
- * of the Rebbe told by Rabbi Michoel A. Seligson; pipeline d1-11), in the source's own arrangement
+ * of the Rebbe told by Reb Michoel Seligson; pipeline d1-11), in the source's own arrangement
  * (concept-static.md#zichronos). Helpers and the counting rules: `a2/zichronos.ts`.
  *
  * - `/sources/zichronos`: what the source is, its ways in with their counts, the Rebbe's voice.
@@ -66,7 +66,7 @@ const rows = (ctx: Ctx, model: Model, list: readonly Ordinal[]): string => `<ol 
 
 const seligson = (ctx: Ctx, model: Model): string => {
   const sp = model.speaker(SELIGSON_SPEAKER_ID);
-  return sp ? ctx.link(sp) : ctx.ui('Rabbi Michoel A. Seligson', 'הרב מיכאל א. זעליגסאן');
+  return sp ? ctx.link(sp) : ctx.ui('Reb Michoel Seligson', 'ר\' מיכאל זעליגסאן');
 };
 
 function hub(model: Model, ctx: Ctx, path: string): string {
@@ -78,8 +78,8 @@ function hub(model: Model, ctx: Ctx, path: string): string {
     `<h1>${ctx.ui(...NAME)}</h1>` +
     lede(ctx, [ctx.ui('zichronos.app', 'zichronos.app'), seligson(ctx, model), nRecordings(ctx, z.counted.length), z.hours > 0 && ctx.hours(z.hours)]) +
     `<p class="intro">${ctx.ui(
-      'Stories and insights of the Rebbe, told by Rabbi Michoel A. Seligson and arranged by him around the year. Here they are in his own arrangement: by the day of the year, by his index of subjects, and the rest by length. Each recording counts once; a story also posted on its own is shown inside its full recording.',
-      'סיפורים ותובנות על הרבי, בסיפורו של הרב מיכאל א. זעליגסאן, מסודרים על ידו לפי מעגל השנה. כאן הם בסידור שלו: לפי היום בשנה, לפי מפתח הנושאים שלו, והשאר לפי אורך. כל הקלטה נספרת פעם אחת; סיפור שפורסם גם בנפרד מופיע בתוך ההקלטה המלאה שלו.',
+      'Stories and insights of the Rebbe, told by Reb Michoel Seligson and arranged by him around the year. Here they are in his own arrangement: by the day of the year, by his index of subjects, and the rest by length. Each recording counts once; a story also posted on its own is shown inside its full recording.',
+      'סיפורים ותובנות על הרבי, בסיפורו של ר\' מיכאל זעליגסאן, מסודרים על ידו לפי מעגל השנה. כאן הם בסידור שלו: לפי היום בשנה, לפי מפתח הנושאים שלו, והשאר לפי אורך. כל הקלטה נספרת פעם אחת; סיפור שפורסם גם בנפרד מופיע בתוך ההקלטה המלאה שלו.',
     )} <a href="${SITE_URL}" rel="noopener external">${ctx.ui('The source site', 'אתר המקור')}</a></p>` +
     section(ctx.ui('Ways in', 'דרכי כניסה'), waysIn(ctx, model)) +
     section(`<a href="${YEAR}">${ctx.ui(...YEAR_NAME)}</a>`, months) +
@@ -94,7 +94,7 @@ function hub(model: Model, ctx: Ctx, path: string): string {
     path,
     main,
     crumbs: crumbs(ctx),
-    description: 'Zichronos of the Rebbe (zichronos.app): stories of the Rebbe told by Rabbi Michoel A. Seligson, by the day of the year and by subject.',
+    description: 'Zichronos of the Rebbe (zichronos.app): stories of the Rebbe told by Reb Michoel Seligson, by the day of the year and by subject.',
     explore: '/browse?src=zichronos',
     bodyClass: 'page-zichronos',
   });

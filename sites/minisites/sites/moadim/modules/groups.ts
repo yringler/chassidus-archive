@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { esc, type SiteCtx } from '../../../build/context';
 import { bySpeaker, group, hebYear, INDEX_MIN, secAllButton, sectionIndex, sortInClass, whoTable, yearNum, yearGrid, type Sec, type Teach } from '../../../framework/modules/util';
 import { t2 } from './lib';
+import { tellerName } from '../../_lib/stories';
 
 /**
  * A group opens on its own only up to this many rows: under a page head, a table and the
@@ -170,6 +171,7 @@ export function sourceSplit(ctx: SiteCtx, rows: RecordingDetail[], render: (rs: 
   if (!z.length) return render(rows);
   const rest = rows.filter((r) => !isZichronos(r));
   const h = o.h ?? 'h4';
-  const head = `<${h} class="ms-subhead mo-src"><span class="ui-en">Zichronos of the Rebbe · Rabbi Michoel Seligson</span><span class="ui-he" lang="he" dir="rtl">זכרונות פון רבי׳ן · הרב מיכאל זליגסון</span> <span class="ms-n">${z.length}</span></${h}>`;
+  const name = tellerName(ctx);
+  const head = `<${h} class="ms-subhead mo-src"><span class="ui-en">Zichronos of the Rebbe · ${esc(name.en)}</span><span class="ui-he" lang="he" dir="rtl">זכרונות פון רבי׳ן · ${esc(name.he)}</span> <span class="ms-n">${z.length}</span></${h}>`;
   return `${rest.length ? render(rest) : ''}${head}${(o.zrender ?? ((rs) => rowList(ctx, rs)))(z)}`;
 }

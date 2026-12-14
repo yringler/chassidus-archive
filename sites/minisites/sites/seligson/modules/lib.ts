@@ -31,8 +31,8 @@ export function zf(r: Row): ZichronosFields {
 export const t2 = (en: string, he: string): string => `<span class="ui-en">${esc(en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(he)}</span>`;
 export const SEP = ' <span class="ms-sep" aria-hidden="true">·</span> ';
 
-/** The teller, as the site credits him (zichronos.app's own wording). */
-export const TELLER: Bilingual = { en: 'Rabbi Michoel A. Seligson', he: 'הרב מיכאל א. זליגסון' };
+/** The teller: his name as the data's speaker record gives it (`_lib/stories.ts`). */
+export { TELLER_ID, tellerName } from '../../_lib/stories';
 export const SOURCE_URL = 'https://zichronos.app/';
 
 // --- rows ------------------------------------------------------------------------------

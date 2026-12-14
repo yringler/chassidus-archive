@@ -164,7 +164,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
     (zichronos(model).all.length
       ? section(
           ctx.ui('Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן (zichronos.app)'),
-          `<ul><li><a href="${ZICHRONOS_HUB}">${ctx.ui('Stories of the Rebbe told by Rabbi Michoel A. Seligson, in his own arrangement', 'סיפורים על הרבי בסיפורו של הרב מיכאל א. זעליגסאן, בסידור שלו')}</a> <span class="count">${ctx.count(zichronos(model).counted.length)}</span></li></ul>`,
+          `<ul><li><a href="${ZICHRONOS_HUB}">${ctx.ui('Stories of the Rebbe told by Reb Michoel Seligson, in his own arrangement', 'סיפורים על הרבי בסיפורו של ר\' מיכאל זעליגסאן, בסידור שלו')}</a> <span class="count">${ctx.count(zichronos(model).counted.length)}</span></li></ul>`,
         )
       : '');
   return ctx.layout({

@@ -14,11 +14,11 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { MONTH_ORDER, monthName, sections, siblings, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
+import { tellerName } from '../../_lib/stories';
 import { KINDS, KIND_T, dayLabel, dayOrder, isDay, kindOf, listHtml, monthsOf, order, playAll, type Kind, type Row } from '../../seligson/modules/lib';
 
 const T = {
   title: { en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' },
-  by: { en: 'Stories of the Rebbe told by Rabbi Michoel A. Seligson, from his site', he: 'סיפורים על הרבי מפי הרב מיכאל א. זליגסון, מתוך האתר שלו' },
   year: { en: 'Through the year', he: 'במשך השנה' },
   undated: { en: 'Not tied to a date', he: 'בלי תאריך' },
   more: { en: 'His index of subjects, and a page for every recording with its parts: on Rabbi Seligson’s site →', he: 'המפתח שלו לפי נושאים, ודף לכל הקלטה עם חלקיה: באתר של הרב זליגסון ←' },
@@ -72,7 +72,9 @@ const zichronos: ModuleDef = {
   render(page, route, ctx) {
     const base = route.path.includes(':key') ? route.path.slice(0, route.path.indexOf(':key')) : route.path;
     const d = page.data as { mm?: string; k?: Kind } | undefined;
-    const credit = `<p class="sp-intro">${ctx.b(T.by)} <a href="https://zichronos.app/" rel="noopener">zichronos.app</a>.</p>`;
+    const name = tellerName(ctx);
+    const by = { en: `Stories of the Rebbe told by ${name.en}, from his site`, he: `סיפורים על הרבי מפי ${name.he}, מתוך האתר שלו` };
+    const credit = `<p class="sp-intro">${ctx.b(by)} <a href="https://zichronos.app/" rel="noopener">zichronos.app</a>.</p>`;
     const more = `<p class="ms-more-line"><a href="/seligson/">${ctx.b(T.more)}</a></p>`;
     if (!d) {
       const all = zStories(ctx);

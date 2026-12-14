@@ -952,7 +952,7 @@ function storiesBlock(ctx: Ctx, model: Model, stories: readonly Ordinal[]): stri
   };
   return (
     `<section id="stories"><h2>${ctx.ui('Stories about this', 'סיפורים על זה')} · <a href="/sources/zichronos">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a> <span class="count">${ctx.count(stories.length)}</span></h2>` +
-    `<p class="count">${ctx.ui('Stories and insights of the Rebbe told by Rabbi Michoel A. Seligson (zichronos.app), filed here by his index; not classes on the text, so not in the list of classes.', 'סיפורים ותובנות על הרבי בסיפורו של הרב מיכאל א. זעליגסאן (zichronos.app), מתויקים כאן לפי המפתח שלו; אינם שיעורים על הטקסט, ולכן אינם ברשימת השיעורים.')}</p>` +
+    `<p class="count">${ctx.ui('Stories and insights of the Rebbe told by Reb Michoel Seligson (zichronos.app), filed here by his index; not classes on the text, so not in the list of classes.', 'סיפורים ותובנות על הרבי בסיפורו של ר\' מיכאל זעליגסאן (zichronos.app), מתויקים כאן לפי המפתח שלו; אינם שיעורים על הטקסט, ולכן אינם ברשימת השיעורים.')}</p>` +
     (sorted.length > TRIGGER ? orderedChunks(ctx, model, sorted, { row: (o) => ({ lead: lead(o) }), id: 'st', strip: false }) : `<ol class="recs">${sorted.map((o) => ctx.recordingRow(o, { lead: lead(o) })).join('')}</ol>`) +
     `</section>`
   );

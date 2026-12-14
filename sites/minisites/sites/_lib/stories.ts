@@ -8,8 +8,8 @@
  * they get their own labelled section on the sefer's page, linking each to its page on the
  * `seligson` site.
  */
-import type { RecordingDetail, Sid } from '@tlt/data/types';
-import { ROW_LABELS, type ModuleDef, type PageSpec, type SiteCtx } from '../../build/context';
+import type { Bilingual, RecordingDetail, Sid } from '@tlt/data/types';
+import { ROW_LABELS, esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../build/context';
 import type { RouteConfig } from '../../build/config';
 import { renderRow } from '../../framework/shared/row';
 import { toHtml } from '../../framework/shared/vnode';
@@ -17,6 +17,16 @@ import { num } from '../../framework/shared/format';
 
 /** The site that holds a page for every story (`/seligson/r/<site id>/`). */
 export const STORY_SITE = '/seligson';
+
+/** The teller of zichronos.app, the archive's speaker 98 (docs/data-layer.md#zichronos). */
+export const TELLER_ID = 98;
+
+/** His name as the data's speaker record gives it (`speakers.json` `name_en`, `name_he`), so every site names him alike. */
+export function tellerName(ctx: SiteCtx): Bilingual {
+  const s = ctx.model.speakers.get(TELLER_ID);
+  if (!s) throw new Error(`stories: speaker ${TELLER_ID} is not in the data`);
+  return { en: s.name_en ?? s.name_he ?? '', he: s.name_he ?? s.name_en ?? '' };
+}
 
 export function storiesAbout(ctx: SiteCtx, work: Sid): RecordingDetail[] {
   return ctx.cache(`stories:${work}`, () => ctx.model.rows.filter((r) =>
@@ -34,7 +44,8 @@ export function storiesSection(ctx: SiteCtx, work: Sid): string {
     return toHtml(renderRow(d, ROW_LABELS));
   }).join('');
   const h = `<span class="ui-en">Stories about this sefer · Zichronos of the Rebbe</span><span class="ui-he" lang="he" dir="rtl">סיפורים על הספר · זכרונות פון רבי׳ן</span>`;
-  const credit = `<p class="ms-sub"><span class="ui-en">Told by Rabbi Michoel Seligson, from <a href="https://zichronos.app/" rel="noopener">zichronos.app</a>. More on <a href="${STORY_SITE}/">his site</a>.</span><span class="ui-he" lang="he" dir="rtl">מפי הרב מיכאל זליגסון, מתוך <a href="https://zichronos.app/" rel="noopener">zichronos.app</a>. עוד <a href="${STORY_SITE}/">באתר שלו</a>.</span></p>`;
+  const name = tellerName(ctx);
+  const credit = `<p class="ms-sub"><span class="ui-en">Told by ${esc(name.en)}, from <a href="https://zichronos.app/" rel="noopener">zichronos.app</a>. More on <a href="${STORY_SITE}/">his site</a>.</span><span class="ui-he" lang="he" dir="rtl">מפי ${esc(name.he)}, מתוך <a href="https://zichronos.app/" rel="noopener">zichronos.app</a>. עוד <a href="${STORY_SITE}/">באתר שלו</a>.</span></p>`;
   // Closed: the stories follow the sefer's own lists and must not lengthen its page; a link to #stories opens it.
   return `<details class="ms-group ms-stories" id="stories" data-ms-queue><summary><h2>${h} <span class="ms-n">${num(rows.length)}</span></h2></summary>${credit}<ul class="ms-list" data-ms-list>${items}</ul></details>`;
 }
