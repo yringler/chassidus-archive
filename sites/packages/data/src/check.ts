@@ -124,7 +124,7 @@ export const RecordingDetailC = obj({
   fills: rec(lit('section_parent', 'piece_work', 'piece_rows', 'cluster', 'work_genre', 'oz_subject_ideas', 'title_parsha')),
   title_method: lit('strip_bidi', 'strip_bidi_rlo_part'),
   rebbe_method: lit('piece_owner'),
-  cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
+  cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int, primary: bool }, ['pos', 'primary'])),
   series_ids: arr(obj({ id: str, method: lit('own', 'cluster') })), series_pos: int, course: obj({ id: int, method: str }),
   ids: obj({
@@ -198,9 +198,9 @@ export const PieceC = obj(
 );
 
 export const ClusterC = obj({
-  id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), members: arr(str), canonical: str,
-  authors_differ: bool, langs_differ: bool,
-});
+  id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk'), members: arr(str), canonical: str,
+  authors_differ: bool, langs_differ: bool, parts: (v, at, e) => void (v === true || fail(e, at, 'true', v)),
+}, ['parts']);
 
 export const UnitC = obj({
   uid: int, src: lit('hm', 'otzer'), title: str, speaker_id: nul(int), r: arr(int), hours: num, pdf: nul(str), courtesy: nul(str),

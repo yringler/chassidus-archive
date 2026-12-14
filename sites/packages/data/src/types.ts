@@ -194,9 +194,11 @@ export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 't
 /**
  * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with
  * no unified cluster that a gurari file joins through a tier-A crosswalk row; its id is the
- * HM rid and the HM row is canonical.
+ * HM rid and the HM row is canonical. `hm_same_name` (data gap 10, `unified/scripts/pairing.py`):
+ * two HM uploads of one recording, the same file name (words in any order) with the publisher's
+ * recording code and lengths within 5 s, whose bytes differ (a second upload).
  */
-export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'gurari_crosswalk';
+export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk';
 
 /** A Hebrew/English pair where both are required. */
 export interface Bilingual {
@@ -1349,6 +1351,12 @@ export interface Cluster {
   canonical: RecordingId;
   authors_differ: boolean;
   langs_differ: boolean;
+  /**
+   * Data gap 10: true when the cluster joins an HM recording to two or more otzer files of one
+   * class that are its parts cut apart (unified cluster `method` has `part_sum`): those members are
+   * pieces of the canonical recording, not whole copies. Absent otherwise.
+   */
+  parts?: true;
 }
 
 // ---------------------------------------------------------------------------

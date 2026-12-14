@@ -186,11 +186,16 @@ def build_rows(ctx, cands, speaker, durs):
 
 
 def multi_hit(rows):
+    """{HM cluster or item: [otzer rids]} hit by more than one A/B file. The files of one part_sum class (halves of
+    one HM item, pairing.py) are one claimant."""
     hit = collections.defaultdict(list)
+    who = collections.defaultdict(set)
     for r in rows:
         if r['tier'] in ('A', 'B') and r['hm_item_id'] is not None:
-            hit[r['hm_cluster_id'] or r['hm_item_id']].append(r['rid'])
-    return {k: v for k, v in sorted(hit.items()) if len(v) > 1}
+            k = r['hm_cluster_id'] or r['hm_item_id']
+            hit[k].append(r['rid'])
+            who[k].add(('class', r['otzer_shiur_id']) if r['method'] == 'part_sum' else r['rid'])
+    return {k: v for k, v in sorted(hit.items()) if len(who[k]) > 1}
 
 
 def report(ctx, rows, prefix):

@@ -4,11 +4,11 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":200,
- "rows":126,
- "bytes":15285,
+ "rows":142,
+ "bytes":17244,
  "fields":["key","otzer_ser_id","hm_ser_id","files_matched","share","method","tier"],
  "built_by":"scripts/series.py via scripts/build.py",
  "shards":[
-  {"file":"ids-144613957-1089794606489.jsonl","rows":126,"key_min":144613957,"key_max":1089794606489,"bytes":15285,"sha256":"3ef07ca92b720f498a021ed11a53ff54ab49f8f8fbacbd2d60b9ca76dcd1fbd3"}
+  {"file":"ids-144613957-1095387293802.jsonl","rows":142,"key_min":144613957,"key_max":1095387293802,"bytes":17244,"sha256":"a185c0c91d5d4b2da410d9701c9b1b89a03ae3db268f56a6ce11ddd8000c92a1"}
  ]
 }

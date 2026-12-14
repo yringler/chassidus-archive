@@ -238,6 +238,14 @@ RECALL_A = {1001620: 760, 1001641: 1325, 1001663: 1339, 1001762: 1178, 1001763: 
 # Tanya classes 12935/12974 that aligned to niggunim).
 NOT_A = [1002864, 1002865, 1006596, 1006625, 1006683, 1006684, 1009620, 1005904, 1013686, 1006244, 1012934]
 NOT_A_CLASSES = [2131, 12935, 12974]
+# --- gap 10 (pairing.py, team 6): title_part (Reb Meilich ויולך 5741, בשעה שעלה 12743), part_sum (Reb Leibel נר חנוכה
+# halves 1727+1740 -> 1032), a hand override (Etz HaChaim 1944+1955 -> 1244); class 3877 (קונטרס העבודה) is not
+# Kuntres UMaayan 4488 (J 0.5 alone is no evidence); clusters: 6053 tier A with 1007755 and 1011250 (a redundant
+# otzer_near edge), the Reb Fishel second upload 19975/47606 one cluster, baruch-wilhelm 1013259/1013273 not merged.
+GAP10_A = {1005741: 5355, 1012743: 5276, 1001727: 1032, 1001740: 1032, 1001944: 1244, 1001955: 1244}
+GAP10_NOT_A_CLASSES = [3877]
+GAP10_SAME_CLUSTER = [(6053, 1007755, 1011250), (19975, 47606), (1032, 1001727, 1001740)]
+GAP10_APART = [(1013259, 1013273)]
 
 
 def check_anchors():
@@ -267,6 +275,22 @@ def check_anchors():
     for rid in NOT_A + [x for s in NOT_A_CLASSES for x in shiur_files[s]]:
         if by_rid[rid]['tier'] == 'A':
             errs.append(f'{rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
+    # --- gap 10 anchors
+    for rid, h in GAP10_A.items():
+        if (by_rid[rid]['hm_item_id'], by_rid[rid]['tier']) != (h, 'A'):
+            errs.append(f'gap 10: {rid}->{h} should be tier A; got {by_rid[rid]["hm_item_id"]} tier {by_rid[rid]["tier"]}')
+    for rid in [x for s in GAP10_NOT_A_CLASSES for x in shiur_files[s]]:
+        if by_rid[rid]['tier'] == 'A':
+            errs.append(f'gap 10: {rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
+    cl = load('clusters') or []
+    of = {x: c for c in cl for x in c['member_rids']}
+    for grp in GAP10_SAME_CLUSTER:
+        cs = {of.get(x, {}).get('cluster_id') for x in grp}
+        if len(cs) != 1 or None in cs or of[grp[0]]['tier'] != 'A':
+            errs.append(f'gap 10: {grp} should be one tier-A cluster')
+    for a, b in GAP10_APART:
+        if a in of and of[a] is of.get(b):
+            errs.append(f'gap 10: {a} and {b} must not be one cluster (same bytes, different maamarim)')
 
     def anc(i):
         return {x for c in items[i]['category_ids'] or [] if c in cats for x in cats[c]['path_ids']}
@@ -514,7 +538,12 @@ EXPLAINED = {
     'speakers_otzer_only': 'Piekarski (term 884) is a 16th unmerged otzer row, method ambiguous, tier B; '
                            'the 15 are the no-match terms',
     'clusters_cross_site': 'class alignment lifts about 200 more files to tier A than the pre-alignment '
-                           'estimate, and each tier-A file joins one cross-site cluster',
+                           'estimate, and each tier-A file joins one cross-site cluster; gap 10 (pairing.py) adds '
+                           'the title_part and part_sum pairs (about 250 files, docs/pairing.md)',
+    'clusters_hm_near_pairs': 'gap 10 (pairing.py): 11 near pairs that share a file name with a recording code are '
+                              'hm_same_name (tier A) instead',
+    'clusters_otzer_same_md5_groups': 'gap 10 (pairing.py): baruch-wilhelm 1013259/1013273 share bytes but name '
+                                      'different maamarim, a wrong file at the source; left unmerged and flagged',
     'matches_pre_A': '30 of the 35 Piekarski files were analyst tier A and now have no candidates (Piekarski is not merged, '
                      'SPEC 4.1); J counts as strong only over >= 3 otzer content words, and chapter ranges must '
                      'match as sets (checker B4), unless the part is not contradicted and the maamar\'s opening words or the '

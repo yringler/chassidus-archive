@@ -11,13 +11,13 @@
    "hours_hm": 12849.5
   },
   "match_tiers": {
-   "A": 2080,
-   "B": 640,
-   "C": 1137,
-   "X": 627,
-   "none": 4487
+   "A": 2344,
+   "B": 649,
+   "C": 981,
+   "X": 580,
+   "none": 4417
   },
-  "class_matches_accepted": 356,
+  "class_matches_accepted": 403,
   "speakers": {
    "unified": 208,
    "exact": 28,
@@ -79,6 +79,10 @@
   {
    "path": "docs/findings.md",
    "about": "findings, each marked [V]/[E]/[G] and citing data/: YK Tanya = HM Series #1, the 3 s offset, provenance, overlap, speakers, structure, persons and topic decisions"
+  },
+  {
+   "path": "docs/pairing.md",
+   "about": "duplicate pairing (gap 10): why duplicates stayed unpaired, rules title_part, part_sum, hm_same_name and the md5 title conflict (scripts/pairing.py), counts, speaker hours before and after, hand decisions, examples, what is left open"
   },
   {
    "path": "docs/method.md",

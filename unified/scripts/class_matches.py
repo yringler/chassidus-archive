@@ -26,8 +26,15 @@ Overrides matches.json (applied after alignment):
 Multi-hit hold (after overrides): tier-A rule matches that claim one HM recording for otzer files that are not
 duplicates of each other (one within-site cluster, or one upload in two classes: lengths within 1 s and agreeing
 opening words) become tier B, method multi_hit (see hold_multi_hits).
-Then every tier-A match joins its otzer file to the HM item's cluster (cross_site), and clusters/ is
+Then the gap-10 rules of pairing.py (part_sum, then title_part) pair files the alignment and the score left
+below A; they never touch a tier-A row or an override.
+Then every tier-A match joins its otzer file to the HM item's cluster (cross_site; when two or more tier-A files
+of one otzer class are on one HM item, by rule or override, by a `part_sum` edge, so the cluster's `method` says
+the HM item is those otzer files joined), and clusters/ is
 re-emitted; matches.hm_cluster_id becomes the final cluster of the HM item.
+class_matches `method`: `seq` (the ordered alignment above), `part_sum` (a class pairs by pairing.part_sum: the
+category of its runs, `aligned` = files in accepted runs), `title_part` (a class with at least 2 title_part or
+tier-A files in one HM category: that category, `aligned` = those files). The last two are tier A, accepted.
 
 Emits: class_matches (key uid); re-emits matches and clusters.
 ctx.state: 'class_matches.rows', 'matches.multi_hit' (recomputed).
@@ -39,6 +46,7 @@ import re
 import clusters as clusters_mod
 import ids
 import matches as m
+import pairing
 import xref
 
 OVERRIDES = ('matches',)
@@ -316,12 +324,20 @@ def run(ctx):
     stats = apply_alignment(ctx, rows, al)
     apply_overrides(ctx, rows)
     held = hold_multi_hits(ctx, rows)
+    # gap 10 (pairing.py): halves of an HM class, and title-confirmed pairs
+    pf = lambda o, d, c: feats(ctx, o, d, c)       # noqa: E731
+    n_ps = pairing.part_sum(ctx, rows, al, pf)
+    n_tp = pairing.title_part(ctx, rows, al, pf)
 
     # cross_site clusters from tier-A matches
+    # two or more tier-A files of one otzer class on one HM item are its parts (part_sum, by rule or override)
     edges = list(ctx.state['clusters.edges'])
+    per = collections.Counter((r['otzer_shiur_id'], r['hm_item_id']) for r in rows
+                              if r['tier'] == 'A' and r['hm_item_id'] is not None and r['otzer_shiur_id'] is not None)
     for r in rows:
         if r['tier'] == 'A' and r['hm_item_id'] is not None:
-            edges.append(('cross_site', r['hm_item_id'], r['rid']))
+            ps = per[(r['otzer_shiur_id'], r['hm_item_id'])] > 1
+            edges.append(('part_sum' if ps else 'cross_site', r['hm_item_id'], r['rid']))
     comps, _dropped = clusters_mod.components(edges)
     crows = clusters_mod.cluster_rows(ctx, comps)
     ctx.emit('clusters', crows, 'cluster_id')
@@ -332,11 +348,27 @@ def run(ctx):
     ctx.emit('matches', rows, 'rid')
     ctx.state['matches.multi_hit'] = m.multi_hit(rows)
 
-    crs = []
+    crs = {}
     for sid, a in sorted(al.items()):
-        crs.append({'uid': ids.uid_otzer(sid), 'otzer_shiur_id': sid, 'hm_category_id': a['cid'],
+        crs[sid] = {'uid': ids.uid_otzer(sid), 'otzer_shiur_id': sid, 'hm_category_id': a['cid'],
                     'parts': len(a['parts']), 'aligned': len(a['aligned']), 'coverage': round(a['coverage'], 3),
-                    'part_offset': a['offset'], 'accepted': a['accepted'], 'tier': 'A' if a['accepted'] else 'B'})
+                    'part_offset': a['offset'], 'accepted': a['accepted'], 'tier': 'A' if a['accepted'] else 'B',
+                    'method': 'seq'}
+    durs = ctx.state['matches.durs']
+    shiurim = ctx.inputs.by_key('oz_shiurim')
+    media = ctx.inputs.by_key('oz_media')
+    for method, done in (('part_sum', ctx.state['pairing.part_sum_classes']),
+                         ('title_part', ctx.state['pairing.title_part_classes'])):
+        for sid, (cid, x) in sorted(done.items()):
+            if crs.get(sid, {}).get('accepted') or (sid in crs and crs[sid]['method'] != 'seq'):
+                continue
+            timed = [p for p in shiurim[sid]['part_ids'] if p in media and durs.get(p) is not None
+                     and (media[p]['mime'] or '').startswith('audio/')]
+            n = sum(len(ps) for ps, _q in x) if method == 'part_sum' else x
+            crs[sid] = {'uid': ids.uid_otzer(sid), 'otzer_shiur_id': sid, 'hm_category_id': cid, 'parts': len(timed),
+                        'aligned': n, 'coverage': round(n / len(timed), 3) if timed else 0.0, 'part_offset': 0,
+                        'accepted': True, 'tier': 'A', 'method': method}
+    crs = [crs[k] for k in sorted(crs)]
     ctx.emit('class_matches', crs, 'uid')
     ctx.state['class_matches.rows'] = crs
 
@@ -347,6 +379,12 @@ def run(ctx):
             f'lifted to A from {dict(sorted((k or "none", v) for k, v in lifted.items()))}')
     ctx.log(f'multi-hit: {held} tier-A files held at B (one HM recording, otzer files not duplicates)')
     ctx.fact('matches_multi_hit_held', held)
+    ctx.log(f'pairing: part_sum {n_ps} files in {len(ctx.state["pairing.part_sum_classes"])} classes, '
+            f'title_part {n_tp} files, title_part_edit {ctx.state["pairing.title_part_edit"]} (tier B)')
+    ctx.fact('matches_title_part_edit_files', ctx.state['pairing.title_part_edit'])
+    ctx.fact('matches_part_sum_files', n_ps)
+    ctx.fact('matches_part_sum_classes', len(ctx.state['pairing.part_sum_classes']))
+    ctx.fact('matches_title_part_files', n_tp)
     ctx.log('alignment vs previous match: ' + ', '.join(f'{k}: {v}' for k, v in sorted(stats.items(), key=str)))
     t = m.report(ctx, rows, 'after alignment')
     ck = collections.Counter(c['kind'] for c in crows)

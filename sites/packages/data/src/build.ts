@@ -340,6 +340,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     clusters.set(c.cluster_id, {
       id: c.cluster_id, kind: c.kind as ClusterKind, members: c.member_rids.map(String),
       canonical: String(c.canonical_rid), authors_differ: c.authors_differ, langs_differ: c.langs_differ,
+      // data gap 10: otzer parts of the HM recording (unified pairing.py part_sum)
+      ...(c.method.split('+').includes('part_sum') ? { parts: true as const } : {}),
     });
   }
   const memberCluster = new Map<string, number>();

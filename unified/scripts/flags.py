@@ -16,6 +16,8 @@ Codes (one row per flagged recording, or per group/pair with its smallest rid):
                                       library whose categories differ but carry the same label; otzer pairs
                                       in classes with different books (litwork)
   lang_conflict                    B  tier-A match where otzer says לשון הקודש and the HM item is in yi
+  otzer_same_bytes_different_title B  (gap 10, pairing.py) two otzer files with one MD5 whose titles name
+                                      different maamarim: a wrong file at the source, left unmerged
 
 Emits: flags (key = hash of 'code|refs'); re-emits recordings with the codes in its `flags` column.
 ctx.state: 'flags.refs' {flag key: every rid the flag names} (review and transcripts read pairs from it).
@@ -158,6 +160,13 @@ def run(ctx):
                 and 'yi' in xref.hm_langs(ctx, items[r['hm_item_id']]):
             add('lang_conflict', [r['rid']], f"otzer lang לשון הקודש; HM item {r['hm_item_id']} is in the yi library",
                 None, 'B')
+
+    # --- gap 10 (pairing.py, team 6): same bytes, different maamarim; the clusters stage left the pair unmerged
+    for a, b in ctx.state.get('pairing.md5_conflicts', []):
+        ma, mb = media[ids.split_rid(a)[1]], media[ids.split_rid(b)[1]]
+        add('otzer_same_bytes_different_title', [a, b],
+            f"same MD5, different maamarim: '{ma['title']}' | '{mb['title']}'", None, 'B')
+    # --- end gap 10
 
     rows.sort(key=lambda r: r['key'])
     ctx.emit('flags', rows, 'key')
