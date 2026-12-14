@@ -27,7 +27,6 @@
    },
    "english": {
     "title": {"en": "In English: two courses", "he": "באנגלית: שני קורסים"},
-    "where": {"eq": ["l", "en"]},
     "doors": [
      {"href": "/tanya/", "label": {"en": "Tanya: Likkutei Amarim", "he": "תניא: לקוטי אמרים"}, "sub": {"en": "The complete course: the introduction, chapters 1–53 and two summations", "he": "הקורס השלם: הקדמה, פרקים א–נג ושני סיכומים"}, "where": {"eq": ["series_id", "55898"]}},
      {"href": "/igeres-hateshuva/", "label": {"en": "Igeres HaTeshuva", "he": "אגרת התשובה"}, "sub": {"en": "Chapters 1–6 of 12: the course stops there", "he": "פרקים א–ו מתוך יב: הקורס נעצר שם"}, "where": {"eq": ["series_id", "56022"]}},

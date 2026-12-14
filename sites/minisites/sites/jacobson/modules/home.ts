@@ -4,7 +4,8 @@
  *   course: key                the Tanya course (its next-up link and progress, from site:course)
  *   start: {title, steps: [{rid, href} | {label, href}]}   the start-here path: a step names a
  *                              recording (its title is the step's label) or carries its own label
- *   english: {title, where, doors: [{href, label, sub?, where}]}   the English courses; each count is its door's rows
+ *   english: {title, doors: [{href, label, sub?, where}]}   the English courses; each count is its door's rows (no
+ *                              total: no page holds all of them)
  *   yiddish: {title, href, where}                             the Yiddish door, its count from `where`
  */
 import type { Bilingual } from '@tlt/data/types';
@@ -51,13 +52,13 @@ const home: ModuleDef = {
     const yi = p['yiddish'] as { title?: unknown; href: string; where?: unknown } | undefined;
     const blocks: string[] = [];
     if (en?.doors?.length) {
-      const all = ctx.filter(ctx.rows, en.where);
+      // No total in the heading: no single page holds the English rows, and a count links to exactly what it counts.
       const doors = en.doors.map((d) => {
         const rows = ctx.filter(ctx.rows, d.where);
         const sub = bil(d.sub);
         return `<li><a class="ms-door jc-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(bil(d.label) as Bilingual)}</span>${sub ? `<span class="ms-door-sub">${ctx.b(sub)}</span>` : ''}<span class="ms-door-n">${ctx.statsHtml(rows)}</span></a></li>`;
       }).join('');
-      blocks.push(`<section class="jc-room jc-room-en"><h2>${ctx.b(bil(en.title) as Bilingual)} <span class="jc-room-n">${ctx.statsHtml(all)}</span></h2><nav class="ms-doors jc-doors"><ul>${doors}</ul></nav></section>`);
+      blocks.push(`<section class="jc-room jc-room-en"><h2>${ctx.b(bil(en.title) as Bilingual)}</h2><nav class="ms-doors jc-doors"><ul>${doors}</ul></nav></section>`);
     }
     if (yi) {
       // The Yiddish room: its four pages as doors (the hub's own doors and counts), the room's count linking to the hub.

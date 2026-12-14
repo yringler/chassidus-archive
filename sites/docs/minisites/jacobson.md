@@ -27,10 +27,10 @@ The archive's speaker page is one outline of 437 rows, and `/tanya/teachers/23/`
 ## Pages and navigation
 | Route | Module | Content | Fields |
 |---|---|---|---|
-| `/jacobson/` | `site:home` | hero; "Start Tanya from the beginning" (Historical Overview → General Overview → Author's Forward → Chapter 1), course progress and next-up; a Yiddish entry "אידיש: שיחות און שיעורים"; continue listening; the English courses (3 doors) and the Yiddish room (4 doors) | `l`, `series_id`, `duration_s` |
+| `/jacobson/` | `site:home` | hero; "Start Tanya from the beginning" (Historical Overview → General Overview → Author's Forward → Chapter 1), course progress and next-up; a Yiddish entry "אידיש: שיחות און שיעורים"; continue listening; the English courses (3 doors, each counting its own page; no English total, since no page holds all 337) and the Yiddish room (4 doors; its total links to `/yiddish/`) | `l`, `series_id`, `duration_s` |
 | `/tanya/` | `site:course` grid | intro card, 53-cell chapter grid (count and hours per cell, a bar that fills as the visitor listens), summations card; hours progress; next-up across the whole course | `series_id`, `section` → Subject `n`, `units[].ord` |
 | `/tanya/intro/`, `/tanya/summations/` | `site:course` | the Overview unit's two halves, from two rid lists in `site.json` (gap 1) | `id` |
-| `/tanya/<n>/` | `site:course` | the chapter's recordings in `units[].ord` order, mark heard, chapter progress; "Next: Chapter n+1" after the last; chapter strip and prev/next; other teachers on the `tanya` site; his Yiddish class where one has the chapter's `section` (ch. 1–2) | `units[].ord`, `section` |
+| `/tanya/<n>/` | `site:course` | the chapter's recordings in `units[].ord` order, mark heard, chapter progress; "Next: Chapter n+1" after the last; chapter strip and prev/next; other teachers on the `tanya` site (labeled with the course and chapter); his Yiddish class where one has the chapter's `section` (ch. 1–2) | `units[].ord`, `section` |
 | `/igeres-hateshuva/`, `/<n>/` | `site:course` | as above; cells 7–12 "not recorded"; dead rows are source links | `dead`, `play`, `link` |
 | `/yiddish/` | `site:yiddish` | four doors, each count the rows of its page; the build fails when a row is on two pages or none | the pages' `where` |
 | `/yiddish/likkutei-sichos/` | `site:shelf` | 12 volume groups; a sicha's parts together; link to `/parsha/<key>/` | `section`, `title_part`, otzer `units`, `parsha` |
@@ -74,6 +74,7 @@ Layout: an ink header with an amber rule; the start-here block as an ink panel w
 5. **Yiddish Tanya hakdama** (2 rows, series 627) has no `section`; same fix as 1.
 6. **Igeres HaTeshuva dead audio**: 9 rows with `play: null` and no `alts`; check other hosts.
 7. **Series names** of 55898 and 56022 end in "/ Reb Yossi Jacobson"; the site sets its own titles in `site.json`.
+8. **Parts of a Yiddish shiur.** 11 Yiddish rows are parts of 4 shiurim that share one title but have no `title_part` (3 "מיכלא דמהימנותא", 3 "מהותה של גלות", 3 "מט"ו באב סגולת לימוד התורה בלילה", 2 "קרבן פסח ברוחניות"), so `/yiddish/shiurim/` lists them unjoined. Their HM units are "ideas" categories (19243, 47770, ...) that mix unrelated items, so `units` cannot join them either. Add `title_part` (stem, n, with its `*_method`) from the HM source for these rows.
 
 ## Acceptance
 - Home total 437 / 345 h. **[V]**

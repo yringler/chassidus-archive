@@ -108,7 +108,7 @@ const courseModule: ModuleDef = {
     const out: string[] = [];
     if (s.n !== null) {
       const o = othersHref(c, s.n);
-      if (o) out.push(`<li><a href="${esc(o)}">${t2(`Other teachers on ${s.title.en} (Tanya collection)`, `מגידי שיעור אחרים על ${s.title.he} (אוסף התניא)`)}</a></li>`);
+      if (o) out.push(`<li><a href="${esc(o)}">${t2(`Other teachers on ${c.title.en}, ${s.title.en} (Tanya collection)`, `מגידי שיעור אחרים על ${c.title.he}, ${s.title.he} (אוסף התניא)`)}</a></li>`);
     }
     out.push(`<li><a href="${esc(ctx.base + c.route.path)}">${t2('Every chapter of the course', 'כל פרקי הקורס')}</a></li>`);
     let also = '';
