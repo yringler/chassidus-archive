@@ -128,11 +128,74 @@
 .sp-group-h { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-s) var(--wa-space-2xs); scroll-margin-block-start: 5rem; }
 .sp-group-h .ms-n { font-size: 0.7em; font-weight: normal; }
 .sp-group .ms-list > li:last-child { border-block-end: 0; }
-.ms-row { padding-block: var(--wa-space-s); }
+.ms-list:not(.ms-list-c) .ms-row { padding-block: var(--wa-space-s); }
 .ms-row-t { font-size: var(--wa-font-size-m); }
-.ms-play { inline-size: 3rem; block-size: 3rem; }
+.ms-list:not(.ms-list-c) .ms-play { inline-size: 3rem; block-size: 3rem; }
 .ms-row.is-current { background: color-mix(in srgb, var(--ms-flame) 22%, transparent); border-radius: 1rem; }
 .ms-btn { border-radius: 999px; padding: 0.6em 1.4em; }
 .ms-btn-quiet { background: var(--wa-color-brand-fill-quiet); color: var(--wa-color-brand-on-quiet); }
 .ms-continue { background: var(--wa-color-surface-raised); border-radius: 1.6rem; padding: var(--wa-space-2xs) var(--wa-space-l) var(--wa-space-m); border: 2px dashed var(--wa-color-surface-border); }
 .ms-footer { border-block-start: 3px solid var(--wa-color-surface-border); }
+/* On a wide screen the chain runs three links to a row, in order (1–3, 4–6, 7–9), so the home fits
+   two screens (check:heights, 2026-12-14); the rings join links only when they stack. */
+@media (min-width: 52rem) {
+  .sp-chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wa-space-s); max-inline-size: none; }
+  .sp-chain > li .sp-ring { display: none; }
+  .sp-link > a, .sp-link > span { block-size: 100%; padding: var(--wa-space-s) var(--wa-space-m); gap: var(--wa-space-s); border-radius: 1.6rem; }
+  .sp-source-ways { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: var(--wa-space-l); align-items: start; }
+  .sp-source-ways .sp-ways { margin-block: 0; }
+  .sp-source-ways .sp-cards { grid-template-columns: 1fr; }
+  /* The hero in two columns: the name on one side, Tell me a story on the other (check:heights). */
+  .sp-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--wa-space-xl); align-items: center; }
+  .sp-hero > :not(.sp-now) { grid-column: 1; }
+  .sp-hero > .sp-now { grid-column: 2; grid-row: 1 / span 4; }
+  .sp-hero { padding-block: 0; row-gap: var(--wa-space-2xs); }
+  .sp-hero .ms-tagline { margin-block-end: 0; font-size: var(--wa-font-size-m); }
+  .sp-hero h1 { font-size: clamp(2.2rem, 4vw, 3rem); margin: 0; }
+  .sp-hero > .sp-fire { inline-size: 3.5rem; block-size: 3.5rem; margin-block-end: 0; }
+  .sp-card-t, .ms-door-t { font-size: var(--wa-font-size-m); }
+  .sp-card-sub, .sp-card-note, .sp-card-n { line-height: 1.4; }
+  .sp-now { gap: var(--wa-space-xs); }
+  .ms-btn.story-now { min-block-size: 3.4rem; font-size: 1.25em; }
+  .sp-now .ms-chip, .sp-chip { padding: 0.3em 0.9em; font-size: var(--wa-font-size-s); }
+  .sp-hat > summary { padding-block: var(--wa-space-2xs); }
+  .sp-source h2, .sp-ways h2 { font-size: var(--wa-font-size-l); }
+  /* The heading on the chips' first line. */
+  .sp-also { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--wa-space-xs) var(--wa-space-m); }
+  .sp-also h2 { margin: 0; font-size: var(--wa-font-size-l); }
+  .sp-also .sp-chips { margin: 0; display: contents; }
+  .sp-chips { gap: var(--wa-space-xs); }
+  .sp-now-note { font-size: var(--wa-font-size-xs); }
+  /* A link of the chain: the years on the name's line. */
+  .sp-link-body { display: block; line-height: 1.3; }
+  .sp-link-name { display: inline; margin-inline-end: 0.4em; }
+  .sp-link-years { display: inline-block; white-space: nowrap; }
+  .sp-link > a, .sp-link > span { padding-block: var(--wa-space-xs); }
+  .sp-link-note { display: block; }
+  .sp-chain-wrap { margin-block: var(--wa-space-m) var(--wa-space-s); }
+  .sp-tellers { margin-block: var(--wa-space-m); }
+  .sp-source-ways { margin-block-start: var(--wa-space-m); }
+  .sp-chain-wrap .ms-sub { margin-block: 0; }
+  .sp-card > a, .sp-card > span, .ms-door { gap: 0.1em; }
+  .sp-chain-wrap { margin-block: var(--wa-space-l); }
+  .sp-chain { margin-block-start: var(--wa-space-s); }
+  .sp-link-name { font-size: var(--wa-font-size-m); }
+  .sp-link-years, .sp-link-note { font-size: var(--wa-font-size-xs); line-height: 1.35; }
+  .sp-tellers, .sp-ways { margin-block: var(--wa-space-l); }
+  .sp-card > a, .sp-card > span, .ms-door { padding: var(--wa-space-s) var(--wa-space-m); }
+  .sp-cards { margin-block: var(--wa-space-s); gap: var(--wa-space-s); }
+  .sp-chain-wrap h2, .sp-tellers h2, .sp-ways h2, .sp-also h2 { font-size: var(--wa-font-size-xl); }
+}
+main[data-module="site:home"] { --ms-column: 72rem; }
+@media (min-width: 52rem) {
+  .sp-source-ways :is(.sp-source, .sp-ways) h2 { font-size: var(--wa-font-size-l); }
+  .sp-ways .ms-door { line-height: 1.4; }
+}
+/* Story lists at desktop width: a shorter filter box, Play all and title, and compact rows in a tighter
+   line height, so a teller's subject page of 17 stories fits in two screens (check:heights). */
+@media (min-width: 52rem) {
+  .ms-pagehead h1 { font-size: var(--wa-font-size-2xl); }
+  .ms-textfilter input { padding-block: 0.35em; }
+  .ms-listbar .ms-playall { padding-block: 0.3em; min-block-size: 0; }
+  .ms-list-c .ms-row { line-height: 1.3; }
+}

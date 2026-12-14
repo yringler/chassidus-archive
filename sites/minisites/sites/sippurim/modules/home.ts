@@ -152,7 +152,7 @@ ${langChips(ctx, ctx.rows)}
     const z = zStories(ctx);
     const zHref = ctx.href('site:zichronos', () => true, {});
     if (z.length && zHref) {
-      out.push(`<section class="sp-source"><h2>${ctx.b({ en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' })}</h2><ul class="sp-cards"><li class="sp-card"><a href="${esc(zHref)}"><span class="sp-card-t">${ctx.b(tellerName(ctx))}</span><span class="sp-card-note">${ctx.b({ en: 'Stories of the Rebbe he saw and heard, through the year (from zichronos.app)', he: 'סיפורים על הרבי שראה ושמע, לאורך השנה (מתוך zichronos.app)' })}</span><span class="sp-card-n">${storyStats(ctx, z)}</span></a></li></ul></section>`);
+      out.push(`<div class="sp-source-ways"><section class="sp-source"><h2>${ctx.b({ en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' })}</h2><ul class="sp-cards"><li class="sp-card"><a href="${esc(zHref)}"><span class="sp-card-t">${ctx.b(tellerName(ctx))}</span><span class="sp-card-note">${ctx.b({ en: 'Stories of the Rebbe he saw and heard, through the year (from zichronos.app)', he: 'סיפורים על הרבי שראה ושמע, לאורך השנה (מתוך zichronos.app)' })}</span><span class="sp-card-n">${storyStats(ctx, z)}</span></a></li></ul></section>`);
     }
 
     // Doors.
@@ -162,6 +162,8 @@ ${langChips(ctx, ctx.rows)}
       return `<li><a class="ms-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(d.label)}</span>${d.sub ? `<span class="ms-door-sub">${ctx.b(d.sub)}</span>` : ''}<span class="ms-door-n">${storyStats(ctx, rows)}</span></a></li>`;
     });
     if (doors.length) out.push(`<section class="sp-ways"><h2>${ctx.b(T.ways)}</h2><nav class="ms-doors"><ul>${doors.join('')}</ul></nav></section>`);
+    // The Zichronos card beside the doors (one row on a wide screen).
+    if (z.length && zHref) out.push('</div>');
     return out.join('\n');
   },
 };

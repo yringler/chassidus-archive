@@ -71,7 +71,8 @@ const who: ModuleDef = {
       : '';
     const blk = (yrs: [number | null, Ev[]][], lv: number) => yrs.map(([y, list]) => `<section class="fb-yr-block" id="y${y ?? 'none'}"><h${lv} class="fb-yr-h">${yearHtml(y)}</h${lv}>${eventList(ctx, list, { who: false, when: true })}</section>`).join('');
     // Over 12 farbrengens: a year grid and closed decade groups; fewer stay as open year blocks.
-    const blocks = evs.length > 12 ? `<div class="fb-earlier">${decades(ctx, years, blk)}</div>` : blk(years, 2);
+    // Up to 12: one list with the year on each row (a heading per year would mostly hold one row).
+    const blocks = evs.length > 12 ? `<div class="fb-earlier">${decades(ctx, years, blk)}</div>` : eventList(ctx, years.flatMap(([, l]) => l), { who: false, when: true, year: true });
     const jump = '';
     const back = ctx.href('site:who');
     return `${pageHead(ctx, whoHtml(ctx, sp), sub)}${intro}${jump}${blocks}${datesNote()}${back ? `<p class="fb-more"><a href="${esc(back)}">${pair("All the mashpi'im", 'כל המשפיעים')} →</a></p>` : ''}`;

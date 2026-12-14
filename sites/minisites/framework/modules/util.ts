@@ -1,6 +1,6 @@
 /** Helpers shared by the page modules (build time). */
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
-import { esc, type Crumb, type Link, type SiteCtx } from '../../build/context';
+import { COMPACT_ROWS, esc, type Crumb, type Link, type SiteCtx } from '../../build/context';
 import { orderIn } from '../../build/derive';
 import { hebNum, num } from '../shared/format';
 import { STRINGS } from '../shared/i18n';
@@ -265,6 +265,12 @@ export type { Crumb, Link } from '../../build/context';
 
 /** Compact rows visible before a page must collapse its groups (DESIGN thresholds). */
 export const TRIGGER_ROWS = 20;
+/** Groups with fewer rows close when rows and group chrome weigh more than this (px, about). */
+export const TRIGGER_WEIGHT = 900;
+/** The trigger's weight of `rows` rows in `groups` groups: compact rows (44 px) past COMPACT_ROWS, else 75 px; 100 px a group. */
+export function rowsWeight(rows: number, groups: number, subheads = 0): number {
+  return rows * (rows > COMPACT_ROWS ? 44 : 75) + groups * 100 + subheads * 40;
+}
 /** More groups than this get a section index (C1); up to 8 closed summaries are their own index. */
 export const INDEX_MIN = 8;
 
@@ -331,7 +337,8 @@ export function sections(ctx: SiteCtx, secs: Sec[], o: { index?: 'auto' | 'list'
   const inBody = secs.filter((s) => s.body);
   const rows = inBody.reduce((a, s) => a + s.count, 0);
   // `closed: true` closes the groups below TRIGGER_ROWS too (a page whose other parts already fill it).
-  const closed = inBody.length >= 2 && (o.closed || rows > TRIGGER_ROWS);
+  // Fewer rows close too when their weight with group chrome passes the build's trigger (build/sections.ts).
+  const closed = inBody.length >= 2 && (o.closed || rows > TRIGGER_ROWS || (rows > 4 && rowsWeight(rows, inBody.length) > TRIGGER_WEIGHT));
   const want = o.index ?? 'auto';
   const showIndex = want === 'list' || (want === 'auto' && secs.length > INDEX_MIN);
   const openSet = new Set(o.open ?? []);
@@ -348,7 +355,32 @@ export function sections(ctx: SiteCtx, secs: Sec[], o: { index?: 'auto' | 'list'
     })
     .join('');
   const idx = showIndex ? sectionIndex(ctx, secs) : closed ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : '';
-  return idx + (closed && inBody.length >= 4 ? `<div class="ms-secs-grid">${body}</div>` : body);
+  return idx + (closed && inBody.length >= 3 ? `<div class="ms-secs-grid">${body}</div>` : body);
+}
+
+/** Ordered lists longer than RUN_AT rows are shown in runs of RUN (closed groups with an index). */
+export const RUN_AT = 24;
+export const RUN = 20;
+/**
+ * An ordered list (a course, the parts of an evening) of more than RUN_AT items (`o.at`) as even
+ * runs of at most RUN in closed groups (`p-<from>`, or `o.id` + from, labelled "from–to" by `label`,
+ * default the place in the list), with the runs as an index when there are more than three;
+ * `o.openFirst` opens the first run. `render` draws one run. Shorter lists: `render` of them all.
+ * One Play all queue around it still plays every run in order.
+ */
+export function runSections<T>(ctx: SiteCtx, items: T[], render: (run: T[], from: number) => string, o: { label?: (x: T, i: number) => string; start?: number; id?: string; at?: number; openFirst?: boolean } = {}): string {
+  if (items.length <= (o.at ?? RUN_AT)) return render(items, 0);
+  const start = o.start ?? 0;
+  const lab = o.label ?? ((_x: T, i: number) => String(start + i + 1));
+  // Runs of at most RUN, evened out (22 items: 11 + 11, not 20 + 2).
+  const size = Math.ceil(items.length / Math.max(2, Math.ceil(items.length / RUN)));
+  const runs: Sec[] = [];
+  for (let i = 0; i < items.length; i += size) {
+    const rs = items.slice(i, i + size);
+    runs.push({ id: `${o.id ?? 'p-'}${start + i + 1}`, label: `${lab(rs[0] as T, i)}–${lab(rs[rs.length - 1] as T, i + rs.length - 1)}`, count: rs.length, body: render(rs, i) });
+  }
+  // Two or three runs need no index of their own; more get one.
+  return sections(ctx, runs, { index: runs.length > 3 ? 'list' : 'none', closed: true, ...(o.openFirst ? { open: [runs[0]?.id ?? ''] } : {}) });
 }
 
 /**

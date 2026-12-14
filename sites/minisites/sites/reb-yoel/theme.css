@@ -162,3 +162,4 @@ ms-player::part(play) { background: var(--ms-red); color: #ffffff; border-radius
 :is(.ry-courses, .ry-board, .ry-board-sub, .ry-jump ul) > li { margin-inline-start: 0; }
 .ry-board-sub > li > a:hover .ry-board-t { text-decoration: underline; text-decoration-thickness: 2px; }
 :root[dir="rtl"] .ry-arr { display: inline-block; transform: scaleX(-1); }
+main[data-module="site:toc"] { --ms-cell: 4.25rem; }

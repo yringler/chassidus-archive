@@ -120,9 +120,12 @@ a.t-seg:hover { text-decoration: underline; }
 @media (max-width: 48rem) { .g-cols { grid-template-columns: 1fr; } }
 
 /* Maamarim index. */
-.g-mlist { list-style: none; padding: 0; columns: 24rem; column-gap: var(--wa-space-xl); }
-.g-m { break-inside: avoid; padding-block: var(--wa-space-xs); border-block-end: 1px dashed var(--wa-color-surface-border); }
-.g-m-t { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); }
+.g-mlist { list-style: none; padding: 0; columns: 19rem; column-gap: var(--wa-space-l); }
+.g-m { break-inside: avoid; padding-block: 0.2em; border-block-end: 1px dashed var(--wa-color-surface-border); }
+.g-m-t { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-m); }
+/* The maamarim index: a wider page, three columns (check:heights). */
+main[data-module="site:maamarim"] { --ms-column: 74rem; }
+.g-m-s { line-height: 1.35; }
 .g-year { color: var(--wa-color-text-quiet); font-weight: 400; margin-inline-start: 0.3em; }
 .g-m-s { list-style: none; padding: 0; margin: 0.1em 0 0; font-size: var(--wa-font-size-s); }
 .g-m .t-switch { margin-block: 0.2em; display: flex; inline-size: fit-content; }
@@ -135,3 +138,23 @@ ms-player::part(play) { background: var(--ms-board); color: var(--ms-chalk); }
 .g-col .ms-playall { font-size: var(--wa-font-size-xs); padding: 0.25em 0.8em; }
 /* Web Awesome's native li indent, on the site's own lists. */
 :is(.g-series, .g-mlist, .g-m-s, .b-keys) > li { margin-inline-start: 0; }
+/* A collection's folders two to a row on a wide screen (check:heights, 2026-12-14). */
+@media (min-width: 52rem) { .g-series { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--wa-space-l); } }
+/* A maamar with one class: its class on the title's line. */
+.g-m:not(:has(.t-switch)):has(.g-m-s > li:only-child) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6em; }
+main[data-module="site:maamarim"] h2 { font-size: var(--wa-font-size-xl); margin-block: var(--wa-space-m) var(--wa-space-s); }
+
+/* Home at desktop width: the three language shelves side by side, each a column of short doors, so
+   the page stays within two screens (check:heights). */
+@media (min-width: 1000px) {
+  .g-langs { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .g-lang .ms-doors ul { grid-template-columns: minmax(0, 1fr); gap: var(--wa-space-xs); }
+  .g-lang .ms-door { padding: var(--wa-space-xs) var(--wa-space-s); min-block-size: 0; }
+  .g-lang .ms-door-t { font-size: var(--wa-font-size-m); }
+  main[data-module="site:home"] .ms-hero { padding-block: var(--wa-space-m) var(--wa-space-s); }
+  main[data-module="site:home"] > .ms-doors .ms-door { padding-block: var(--wa-space-xs); }
+  main[data-module="site:home"] > .ms-doors ul { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: var(--wa-space-s); }
+  main[data-module="site:home"] .ms-hero p { margin-block: 0.3em; }
+  .t-latest .ms-row { padding-block: 2px; }
+  .t-latest .ms-play { inline-size: 2rem; block-size: 2rem; }
+}

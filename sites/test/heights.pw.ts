@@ -6,6 +6,11 @@
  *
  *   npm run check:heights                                     (dist/archive and dist/mini)
  *   npm run check:heights -- --only mini --mini <dir> [--per 3] [--seed 1]
+ *   npm run check:heights -- --only mini --urls /moadim/,/tanya/   (just these pages, no sample)
+ *
+ * Documented exceptions: `test/heights.exceptions.json` maps a page (`mini /x/` or `archive /x`) to
+ * its own limit, at most 1,700 px, with the reason; each is listed in `docs/checks.md`. A page over
+ * its exception's limit fails like any other.
  *
  * Chromium: Playwright's own, else TLT_CHROMIUM. Each build is served from a local port with the
  * page rules of the real hosts (`/x` → `x.html`, `/x/` → `x/index.html`). Results:
@@ -21,6 +26,9 @@ const ROOT = resolve(import.meta.dirname, '..');
 const OUT = join(ROOT, 'test-results/heights.json');
 const LIMIT = 1600;
 const LONG = 4000;
+/** The most a documented exception may allow (sites/docs/checks.md). */
+const EXCEPTION_MAX = 1700;
+const EXCEPTIONS = join(ROOT, 'test/heights.exceptions.json');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 function args() {
@@ -35,6 +43,7 @@ function args() {
     mini: only === 'archive' ? null : resolve(get('--mini') ?? join(ROOT, 'dist/mini')),
     per: Number(get('--per') ?? 3),
     seed: Number(get('--seed') ?? 1),
+    urls: get('--urls')?.split(',').filter(Boolean),
   };
 }
 
@@ -95,7 +104,7 @@ async function main(): Promise<void> {
   for (const [kind, dir] of [['archive', a.archive], ['mini', a.mini]] as const) {
     if (!dir) continue;
     if (!existsSync(dir)) throw new Error(`${dir} is not a built folder`);
-    const pages = pick(kind, dir, a.per, a.seed);
+    const pages = a.urls ? a.urls.map((url) => ({ url, family: 'listed', weight: 0 })) : pick(kind, dir, a.per, a.seed);
     const { server, base } = await serve(dir);
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
@@ -114,11 +123,16 @@ async function main(): Promise<void> {
     console.log(`${kind}: rendered ${pages.length} pages`);
   }
   await browser.close();
-  const over = results.filter((r) => Math.max(r.en, r.he) > (r.long ? LONG : LIMIT));
+  const ex: Record<string, { max: number; why: string }> = existsSync(EXCEPTIONS) ? JSON.parse(readFileSync(EXCEPTIONS, 'utf8')) : {};
+  for (const [k, v] of Object.entries(ex)) if (!(v.max <= EXCEPTION_MAX) || !v.why) throw new Error(`${EXCEPTIONS}: ${k} needs a max of at most ${EXCEPTION_MAX} and a why`);
+  const limit = (r: (typeof results)[number]) => (r.long ? LONG : ex[`${r.site} ${r.url}`]?.max ?? LIMIT);
+  const excepted = results.filter((r) => !r.long && Math.max(r.en, r.he) > LIMIT && Math.max(r.en, r.he) <= limit(r));
+  for (const r of excepted) console.log(`excepted\t${r.site}\t${r.family}\t${r.url}\t${r.en}/${r.he} px (limit ${limit(r)})`);
+  const over = results.filter((r) => Math.max(r.en, r.he) > limit(r));
   for (const r of over.sort((x, y) => Math.max(y.en, y.he) - Math.max(x.en, x.he))) console.log(`over\t${r.site}\t${r.family}\t${r.url}\t${r.en}/${r.he} px (weight ${r.weight})`);
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(results, null, 1) + '\n');
-  console.log(`check:heights: ${results.length} pages rendered, ${over.length} over the limit; ${relative(process.cwd(), OUT)}`);
+  console.log(`check:heights: ${results.length} pages rendered, ${over.length} over the limit, ${excepted.length} within a documented exception; ${relative(process.cwd(), OUT)}`);
   if (over.length) process.exit(1);
 }
 

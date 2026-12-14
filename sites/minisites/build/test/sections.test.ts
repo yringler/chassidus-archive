@@ -50,9 +50,9 @@ describe('finishMain', () => {
 });
 
 describe('compactLists', () => {
-  it('marks every list once the page has more than 12 rows', () => {
-    expect(compactLists(list(5) + list(5, 10))).not.toContain('ms-list-c');
-    expect(compactLists(list(7) + list(7, 10)).match(/ms-list-c/g)).toHaveLength(2);
+  it('marks every list once the page has more than 8 rows', () => {
+    expect(compactLists(list(4) + list(4, 10))).not.toContain('ms-list-c');
+    expect(compactLists(list(5) + list(5, 10)).match(/ms-list-c/g)).toHaveLength(2);
   });
 });
 

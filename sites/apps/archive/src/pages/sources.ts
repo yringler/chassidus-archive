@@ -195,7 +195,7 @@ function hmPage(model: Model, ctx: Ctx, path: string, id: number): string {
   const main =
     `<h1>${ctx.text(c.title)}</h1>` +
     lede(ctx, [ctx.ui('Heichal Menachem', 'היכל מנחם'), nRecordings(ctx, hmTotal.get(id) ?? 0), ser ? `${ctx.ui('Series', 'סדרה')}: ${ctx.link(ser)}` : '']) +
-    section(ctx.ui('In this category', 'בקטגוריה זו'), kids.length ? `<ul>${kids.map(item).join('')}</ul>` : '') +
+    section(ctx.ui('In this category', 'בקטגוריה זו'), kids.length ? `<ul${kids.length > 12 ? ' class="cols"' : ''}>${kids.map(item).join('')}</ul>` : '') +
     section(
       ctx.ui('Recordings filed here', 'הקלטות בקטגוריה זו'),
       direct.length > LIST_MAX ? classOutline(ctx, model, direct) : direct.length ? orderedChunks(ctx, model, direct) : '',

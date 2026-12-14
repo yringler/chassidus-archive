@@ -141,3 +141,34 @@ main h2 { font-size: var(--wa-font-size-xl); margin-block: var(--wa-space-xl) va
 .ms-row.is-current { background: var(--ms-coral-tint); box-shadow: inset 4px 0 0 var(--ms-accent); }
 ms-player::part(play) { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
 .gl-first { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); margin-inline-start: 0.5em; }
+/* Wide screens: the home page in about one screenful (check:heights). The hero beside the words
+   box; the paths, doors and site map denser. */
+@media (min-width: 64rem) {
+  main[data-module="site:home"] { --ms-column: 74rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--wa-space-xl); align-items: center; }
+  main[data-module="site:home"] > * { grid-column: 1 / -1; }
+  main[data-module="site:home"] > .en-hero { grid-column: 1; grid-row: 1; padding-block: var(--wa-space-m) var(--wa-space-s); }
+  main[data-module="site:home"] > .words { grid-column: 2; grid-row: 1; margin-block: var(--wa-space-m) 0; }
+  .en-hero .ms-tagline { font-size: var(--wa-font-size-m); }
+  .path-cards { margin-block: var(--wa-space-s); gap: var(--wa-space-s); }
+  .path-card { padding: var(--wa-space-m); }
+  main[data-module="site:home"] .ms-doors ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .map-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  main[data-module="site:home"] > section > h2 { margin-block: var(--wa-space-m) var(--wa-space-2xs); }
+  .words .gl-term { min-block-size: 0; block-size: auto; padding: 0.3em 0.9em; }
+  .words .word-row { margin-block: var(--wa-space-xs); }
+  main[data-module="site:home"] > .words { padding-block: var(--wa-space-s); }
+  .words h2 { font-size: var(--wa-font-size-l); margin-block-end: var(--wa-space-2xs); }
+  .words p { margin-block: var(--wa-space-2xs); font-size: var(--wa-font-size-s); }
+  .path-title { font-size: var(--wa-font-size-l); }
+  .path-blurb { font-size: var(--wa-font-size-s); line-height: 1.45; }
+  .map-list a { padding-block: 0.2em; }
+  main[data-module="site:home"] .ms-door { padding-block: var(--wa-space-s); }
+}
+/* The teachers grid: four across on a wide screen, each card short (check:heights). */
+@media (min-width: 64rem) {
+  main:has(> .t-grid) { --ms-column: 74rem; }
+  .t-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--wa-space-xs); }
+  .t-grid .ms-person > a { padding: var(--wa-space-xs) var(--wa-space-s); }
+  .t-grid .ms-person-n { font-size: var(--wa-font-size-m); }
+  .t-grid .ms-person-meta, .t-grid .ms-person > a > :last-child { font-size: var(--wa-font-size-xs); line-height: 1.4; }
+}

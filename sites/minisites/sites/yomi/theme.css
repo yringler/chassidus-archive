@@ -33,6 +33,19 @@
    column widens so a row's title and meta sit on one line (DESIGN C9: 127 px rows at 480 px). */
 main[data-module="shelf"], main[data-module="calendar"], main[data-module="prose"], main[data-module="site:daily"] { --ms-column: 52rem; }
 @media (min-width: 900px) { main[data-module="today"], main[data-module="site:day"] { --ms-column: 48rem; } }
+/* On a desk a day's cycles flow down two columns, so a short card leaves no hole; Play all is a
+   button, not a bar (check:heights, 2026-12-14). */
+@media (min-width: 1100px) {
+  main[data-module="site:day"] { --ms-column: 70rem; }
+  main[data-module="site:day"] .ms-cards { display: block; columns: 2; column-gap: var(--wa-space-m); }
+  main[data-module="site:day"] .ms-cards > .ms-card { break-inside: avoid; margin-block: 0 var(--wa-space-m); }
+  main[data-module="site:day"] .ms-playall.ms-btn-big:not(.ms-card *) { inline-size: auto; min-block-size: 0; padding-inline: 2.5em; }
+  main[data-module="site:day"] .ms-card .ms-row { padding-block: 2px; }
+  main[data-module="site:day"] .ms-card .ms-play { inline-size: 2.2rem; block-size: 2.2rem; }
+  /* Play all and the language chips on one line. */
+  main[data-module="site:day"] [data-ms-today-content] > :is(.ms-listbar, .ms-chips) { display: inline-flex; vertical-align: middle; margin-block: var(--wa-space-xs); margin-inline-end: var(--wa-space-l); }
+  main[data-module="site:day"] .ms-card > h2 { font-size: var(--wa-font-size-xl); }
+}
 
 .ms-header { background: var(--wa-color-surface-raised); box-shadow: 0 1px 0 var(--wa-color-surface-border); }
 .ms-brand { font-weight: 700; color: var(--wa-color-brand-on-quiet); }

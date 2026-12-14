@@ -14,10 +14,16 @@
   {
    "href": "/rambam/today",
    "from": [
-    "/rambam/",
     "/rambam/about/"
    ],
-   "pages": 2
+   "pages": 1
+  },
+  {
+   "href": "/rambam/today#card-rambam3",
+   "from": [
+    "/rambam/"
+   ],
+   "pages": 1
   },
   {
    "href": "/seligson/",

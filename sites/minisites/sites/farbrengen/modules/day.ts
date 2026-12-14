@@ -51,7 +51,8 @@ function earlier(ctx: SiteCtx, ys: [number | null, Ev[]][], recent: number): str
   const old = ys.slice(recent);
   if (!old.length) return '';
   const h2 = `<h2>${pair('Earlier years', 'שנים קודמות')}</h2>`;
-  if (old.flatMap((y) => y[1]).length <= 12) return `<section class="fb-earlier">${h2}${yearBlocks(ctx, old)}</section>`;
+  // Few earlier farbrengens: one list with the year on each row (a heading per year would hold one row each).
+  if (old.flatMap((y) => y[1]).length <= 12) return `<section class="fb-earlier">${h2}${eventList(ctx, old.flatMap((y) => y[1]), { who: true, year: true })}</section>`;
   return `<section class="fb-earlier">${h2}${decades(ctx, old, (yrs, lv) => yearBlocks(ctx, yrs, lv), ys)}</section>`;
 }
 

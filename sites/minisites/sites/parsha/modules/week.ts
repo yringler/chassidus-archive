@@ -49,9 +49,10 @@ function weekRow(ctx: SiteCtx, w: Week): string {
 function schedule(ctx: SiteCtx): string {
   const byYear = new Map<number, Week[]>();
   for (const w of weeks(ctx)) byYear.set(w.hy, [...(byYear.get(w.hy) ?? []), w]);
-  const years = [...byYear.entries()].map(([hy, ws], i) =>
-    `<details class="ms-group pl-year"${i === 0 ? ' open' : ''}><summary><span class="ms-group-t"><span class="ui-en">${hy}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(hy)}</span></span><span class="ms-n">${num(ws.length)}</span></summary><ol class="pl-weeks">${ws.map((w) => weekRow(ctx, w)).join('')}</ol></details>`).join('');
-  return `<section class="pl-schedule"><h2>${ctx.b(T.schedule)}</h2><p class="pl-band-sub">${ctx.b(T.scheduleSub)}</p>${years}</section>`;
+  // Every year closed, two to a row (this week's reading is in the box above; check:heights).
+  const years = [...byYear.entries()].map(([hy, ws]) =>
+    `<details class="ms-group pl-year"><summary><span class="ms-group-t"><span class="ui-en">${hy}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(hy)}</span></span><span class="ms-n">${num(ws.length)}</span></summary><ol class="pl-weeks">${ws.map((w) => weekRow(ctx, w)).join('')}</ol></details>`).join('');
+  return `<section class="pl-schedule"><h2>${ctx.b(T.schedule)}</h2><p class="pl-band-sub">${ctx.b(T.scheduleSub)}</p><div class="ms-secs-grid">${years}</div></section>`;
 }
 
 function books(ctx: SiteCtx): string {

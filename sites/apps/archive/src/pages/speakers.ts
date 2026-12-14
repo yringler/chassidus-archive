@@ -341,7 +341,9 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
         `Too many recordings for one list: pick a sefer or subject. Each count opens only his recordings on it.${rest.length ? ` Subjects with fewer than ${SLICE_MIN} are listed below.` : ''}`,
         `יותר מדי הקלטות לרשימה אחת: בחרו ספר או נושא. כל מספר פותח רק את הקלטותיו בו.${rest.length ? ` נושאים עם פחות מ־${SLICE_MIN} מופיעים למטה.` : ''}`,
       )}</p>` + outline(ctx, model, sp, cat, null);
-    const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
+    let b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
+    // Under the outline the leftovers start closed at three groups and more than 8 rows (as subject pages; check:heights).
+    if (!b.closed && b.groups >= 3 && sorted.length > 8) b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false }, closed: true });
     list = sorted.length
       ? `<section><h2>${ctx.ui('Other recordings', 'הקלטות נוספות')} <span class="count">${ctx.count(sorted.length)}</span></h2>` + gridIndex(ctx, model, b) + b.html + `</section>`
       : '';

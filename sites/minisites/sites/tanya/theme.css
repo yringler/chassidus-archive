@@ -85,3 +85,10 @@ ms-player::part(play) { background: var(--ms-accent); color: #1d2433; }
 .ms-today-link .ms-btn { background: transparent; color: var(--wa-color-text-link); border: 1px solid var(--ms-accent); }
 .ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
 :root[dir="rtl"] .ms-today-link [aria-hidden="true"] { display: inline-block; transform: scaleX(-1); }
+/* Closed groups side by side: the summary at body size, so a teacher's name and count fit one line
+   (check:heights); the page's index in smaller type. */
+.ms-secs-grid > .ms-group:not([open]) > summary { font-size: var(--wa-font-size-m); }
+@media (min-width: 64rem) {
+  main[data-module="site:section"] .ms-secs { font-size: var(--wa-font-size-s); }
+  main[data-module="site:section"] .ms-pagehead { padding-block-end: var(--wa-space-xs); margin-block-end: var(--wa-space-xs); }
+}

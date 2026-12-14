@@ -109,7 +109,7 @@ const rebbe: ModuleDef = {
     const sub = `${num(ps.length)} ${s('maamarim')} <span class="ms-sep" aria-hidden="true">·</span> ${num(rows)} ${ctx.t('recordings')}`;
     const up = ctx.routes.find((r) => r.module === 'site:rebbe' && !r.path.includes(':'));
     const back = up ? `<p class="ms-note"><a href="${esc(ctx.base + up.path)}"><span class="ms-arr" aria-hidden="true">←</span> ${s('lineage')}</a></p>` : '';
-    return `${back}${pageHead(ctx, ctx.subjectHtml(rb), sub)}<details class="rb-axis"${paging.page === 1 ? ' open' : ''}><summary>${ctx.t('year')}</summary><ol class="ms-timeline" data-sec-index>${axis}</ol></details>${legend(ctx)}${secAllButton(ctx)}${paging.pages > 1 && paging.page === 1 ? `<p class="ms-note" data-paged-why>${s('rebbePaged')}</p>` : ''}${mine.map((b) => b.html).join('')}${pagerHtml(ctx, paging)}`;
+    return `${back}${pageHead(ctx, ctx.subjectHtml(rb), sub)}<details class="rb-axis"${paging.page === 1 ? ' open' : ''}><summary>${ctx.t('year')}</summary><ol class="ms-timeline" data-sec-index>${axis}</ol></details>${legend(ctx)}${secAllButton(ctx)}${paging.pages > 1 && paging.page === 1 ? `<p class="ms-note" data-paged-why>${s('rebbePaged')}</p>` : ''}<div class="ms-secs-grid">${mine.map((b) => b.html).join('')}</div>${pagerHtml(ctx, paging)}`;
   },
 };
 export default rebbe;

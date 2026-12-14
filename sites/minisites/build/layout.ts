@@ -104,8 +104,8 @@ ${ch.progress ? `<div class="ms-hprogress" data-ms-hprogress="${esc(ch.progress)
 ${o.main}
 </main>
 <footer class="ms-footer">
-${credits ? `<p>${t('credits')}:</p><ul>${credits}</ul>` : ''}
-<p><a href="${esc(archive)}">${t('archiveLink')}</a> · <a href="/">${t('allSites')}</a></p>
+<div class="ms-footer-row">${credits ? `<p>${t('credits')}:</p><ul>${credits}</ul>` : ''}
+<p class="ms-footer-links"><a href="${esc(archive)}">${t('archiveLink')}</a> · <a href="/">${t('allSites')}</a></p></div>
 </footer>
 <ms-player hidden></ms-player>
 </body>

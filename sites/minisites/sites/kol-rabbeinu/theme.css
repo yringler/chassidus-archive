@@ -144,3 +144,19 @@ h2 { font-size: var(--wa-font-size-l); font-weight: 500; }
   .kr-what { margin-inline-start: 0; }
   .kr-ribbon ol { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
 }
+/* Home at desktop width (check:heights): shorter heat-map rows (1.5rem is 32 px here), and a
+   tighter "On this day" box. */
+@media (min-width: 64rem) {
+  .kr-hm th, .kr-hm td { line-height: 1.2; font-size: var(--wa-font-size-xs); }
+  .kr-hm td { block-size: 1.15rem; }
+  .kr-hm tbody th { padding-block: 0; }
+  .kr-hm td a, .kr-hm td > span { min-block-size: 1.15rem; }
+  .kr-today .ms-today { padding-block: var(--wa-space-s); }
+  .kr-daysum .ms-pagehead { margin-block: 0; }
+  .kr-daysum .ms-pagehead > * { margin-block: 0.15em; }
+  .kr-months a { padding-block: 0.15em; padding-inline: 0.55em; font-size: var(--wa-font-size-s); }
+  .kr-doors ul { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: var(--wa-space-s); }
+  .kr-doors .ms-door { padding: var(--wa-space-s) var(--wa-space-m); }
+  .kr-doors .ms-door-t { font-size: var(--wa-font-size-m); }
+  .kr-today h2 + .ms-today { margin-block-start: 0; }
+}

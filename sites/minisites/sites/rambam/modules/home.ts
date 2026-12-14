@@ -8,7 +8,7 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { bySpeaker } from '../../../framework/modules/util';
+import { bySpeaker, todayBoxHtml } from '../../../framework/modules/util';
 import { bookHref, bookName, numeral, rambam, t, T, type Book, type Chap, type Rambam } from './lib';
 import { archiveHtml, heroLines, subjectTotal } from '../../_lib/headline';
 import { withStories } from '../../_lib/stories';
@@ -57,7 +57,7 @@ const home: ModuleDef = {
     const R = rambam(ctx);
     const out: string[] = [];
     const total = R.chaps.length;
-    out.push(`<header class="ms-hero rb-hero"><p class="rb-kicker">${bi2('Mishneh Torah', 'משנה תורה')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>`
+    out.push(`<div class="rb-top"><div class="rb-lead"><header class="ms-hero rb-hero"><p class="rb-kicker">${bi2('Mishneh Torah', 'משנה תורה')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>`
       + `<dl class="rb-figs rb-figs-hero"><div><dt>${bi2('books', 'ספרים')}</dt><dd>${num(R.books.length)}</dd></div><div><dt>${t('halachos')}</dt><dd>${num(R.hals.filter((h) => h.chaps.length).length)}</dd></div><div><dt>${t('chapters')}</dt><dd>${num(total)}</dd></div></dl>${heroLines(ctx, archiveHtml(ctx, bi2('Rambam', 'רמב״ם'), subjectTotal(ctx, 'work:rambam')), ctx.rows, true, hadranim(ctx))}${progress(ctx, 'chapters', R.chaps, ' rb-progress-all')}</header>`);
     // Language first: the framework's language chip, remembered per site.
     const en = cycleFor(ctx, R, 'en');
@@ -67,9 +67,8 @@ const home: ModuleDef = {
       return `<button type="button" class="ms-chip rb-lang" data-v="${l}" aria-pressed="false"><span class="rb-lang-l">${ctx.t(l)}</span><span class="rb-cyc"><b>${num(c.n)}</b> ${t('chapters')}</span>${who}<span class="ms-vh"> ${t(label)}</span></button>`;
     };
     out.push(`<section class="rb-choose"><h2>${t('langChoice')}</h2><div class="ms-chips rb-langs" role="group" data-ms-chips="l">${cyc('en', en, 'englishCycle')}${cyc('yi', yi, 'yiddishCycle')}<button type="button" class="ms-chip rb-lang rb-lang-all" data-v="" aria-pressed="true">${ctx.t('all')}</button></div></section>`);
-    out.push(`<section class="rb-today"><h2>${t('todayTitle')}</h2><div class="ms-today" data-ms-today="${esc(`${ctx.base}/_/data/today.json`)}"><p class="ms-today-wait">${ctx.t('loadingToday')}</p><p><a class="ms-btn" href="${esc(`${ctx.base}/today`)}">${ctx.t('openToday')}</a></p></div></section>`);
-    out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
-    out.push(`<section class="rb-booksec"><h2>${t('books')}</h2><ol class="rb-tiles">${R.books.map((b) => tile(ctx, b)).join('')}</ol></section>`);
+    // Today's two cycles as compact cards (the day route's card keys), not the whole day page.
+    const today = `<section class="rb-today"><h2>${t('todayTitle')}</h2>${todayBoxHtml(ctx, { cards: ['rambam3', 'rambam1'] })}</section>`;
     // Teachers, with chapters covered.
     const per = new Map<number, Set<string>>();
     for (const c of R.chaps) for (const r of c.rows) if (r.speaker_id !== null) per.set(r.speaker_id, (per.get(r.speaker_id) ?? new Set()).add(c.sid));
@@ -88,6 +87,10 @@ const home: ModuleDef = {
       });
       out.push(`<nav class="ms-doors rb-doors"><ul>${li.join('')}</ul></nav>`);
     }
+    // Close the lead column (hero, language, teachers, shelves) and set today beside it.
+    out.push(`</div>${today}</div>`);
+    out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
+    out.push(`<section class="rb-booksec"><h2>${t('books')}</h2><ol class="rb-tiles">${R.books.map((b) => tile(ctx, b)).join('')}</ol></section>`);
     return out.join('');
   },
 };
