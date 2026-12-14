@@ -73,6 +73,13 @@ JSONL captures have one line per request, `{"k": key, "status": int, "t": iso-ti
 - **Web server** (`otzerhachassidus.com/wp-content/uploads/`, 1 per second): `HEAD` each of the 1,320 files. 1,320 × 200, about 22 minutes.
 - **Format:** `body` holds the response headers `content-length`, `content-range`, `etag`, `last-modified`, `content-type`, `accept-ranges`, `server`; range requests add `probe: {size, length_s, duration_method, id3_bytes, first_frame, bitrate, sample_rate, mpeg, layer}`.
 
+### O5 `work/raw/media_dates.jsonl`: the ID3 date tags (read by `scripts/build_media_dates.py`, not by `build_catalog.py`)
+- **Why:** the first build kept nine ID3 tags (`data/catalog/media_id3/`) but not the date tags `year` (TYER), `date` (TDAT, `DDMM`) and `time` (TIME, `HHMM`) that WordPress also copies into `media_details`. They were added on 2026-12-14 for the class dates (`../../unified/docs/class-dates.md`).
+- **Fetch:** `python3 -I scripts/fetch_media_dates.py`, then `python3 -I scripts/build_media_dates.py` (writes `data/catalog/media_dates/`).
+- **Request:** the REST media listing again, `GET /wp-json/wp/v2/media?per_page=100&page=N&orderby=id&order=asc&_fields=id,date,media_details`, N = 1..`X-WP-TotalPages`. Only `id`, `date` and the three date tags of each record are stored (not the rest of `media_details`, so none of the embedded lyrics).
+- **Rate:** one request at a time, 1.2 s apart, through `netguard.py`'s stop guard. With the narrow `_fields` each page answered in about a second: 106 requests, about 2 minutes.
+- **Expected at capture (2026-12-14):** `X-WP-Total` 10,505, 106 pages, 10,290 records (the same ids as `rest-media/`, and every `date` equal to `data/catalog/media/`); 896 attachments with at least one date tag, 337 with a `year`. One line per page, 846,800 bytes, sha256 `98b53d44b8bacd98d0f06c9c23f514a72f2342421f03e428ed510b1814e2d2f9`.
+
 ## Evidence captures (cited by the docs; not used by the build)
 
 | Former path | How to recapture | Expected at capture |

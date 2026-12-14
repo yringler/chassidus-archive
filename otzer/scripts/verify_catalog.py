@@ -15,6 +15,8 @@ base = os.path.join(HERE, '..')
 D = lambda *p: os.path.join(base, 'data', *p)
 fails, rep = [], {}
 sets = [D('catalog', 'media'), D('catalog', 'media_id3'), D('catalog', 'shiurim'), D('catalog', 'hidden_media'), D('taxonomy', 'term_counts')]
+if os.path.exists(D('catalog', 'media_dates')):   # O5, scripts/build_media_dates.py
+    sets.append(D('catalog', 'media_dates'))
 for d in sets:
     if os.path.exists(d):
         e = verify(d)

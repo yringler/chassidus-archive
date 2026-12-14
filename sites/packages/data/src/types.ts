@@ -503,6 +503,26 @@ export interface TeacherFields {
 /** How a teacher file's `class_date` was set (catalog `class_date_method`). */
 export type ClassDateMethod = 'file_name' | 'hebrew_date';
 
+/** `RecordingDetail.class_date`: the unified class-date columns of one recording (gap 1). */
+export interface ClassDate {
+  /** Hebrew year the class was given (5778); null when no source states one. */
+  taught_year: number | null;
+  /** ISO Gregorian day (the daytime of the Hebrew day) when the source states the day; else null. */
+  recorded_date: string | null;
+  /** That day as a calendar subject sid (`cal:10-03` = 3 Tammuz); else null. */
+  recorded_cal: string | null;
+  precision: 'day' | 'hebrew_year' | null;
+  method: StatedDateMethod | null;
+  /** ISO day, or `YYYY`, the recording existed by: an upper bound, never the class date. */
+  ceiling: string | null;
+  ceiling_method: 'otzer_upload' | 'id3_date' | 'id3_year' | 'hm_file_modified' | null;
+}
+
+/** unified `recordings.date_method` (rules: `../unified/scripts/dates.py`). */
+export type StatedDateMethod =
+  | 'hm_filename_date' | 'hm_filename_farbrengen' | 'hm_filename_year' | 'title_date' | 'title_year'
+  | 'filename_date' | 'filename_year' | 'id3_year' | 'cluster';
+
 export interface RecordingDetail {
   id: RecordingId;
   o: Ordinal;
@@ -639,6 +659,16 @@ export interface RecordingDetail {
    * Present only on those rows. Added in pipeline d1-6; absent in older builds and the fixture.
    */
   audio_kind?: { kind: 'talk'; method: 'title' };
+  /**
+   * When the class was given (gap 1, team 2): unified `recordings.taught_year`, `recorded_date`,
+   * `recorded_cal`, `date_precision`, `date_method`, `date_ceiling`, `date_ceiling_method`
+   * (`../unified/docs/class-dates.md`). `taught_year` / `recorded_date` are only ever a date a source
+   * STATES (`method` says where); `ceiling` is an upper bound (an upload or file time: the class was
+   * given on or before it) and must never be shown as the class date. Present on unified rows with a
+   * stated date or a ceiling; absent on teacher rows (their dates are in `teacher`), in older builds
+   * and the fixture.
+   */
+  class_date?: ClassDate;
   /**
    * The maamar of a hemshech this recording studies (`hemshechim.json`): unified
    * `hemshech_maamarim/`, gurari `data/hemshech_maamarim.json`. Present only on rows of a

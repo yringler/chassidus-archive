@@ -14,6 +14,7 @@ e463f2bcc72c817edce092d36da5f420280c9e837904ce5c9cb00c317680a17c     2111  chass
 02e11f039f66e010262dde853604de76a9e11178f01f5449221609b3d6745dff    11847  hebrewbooks/data/vocab_crosswalk.json
 b94ed5aa0997eae44d39dbbce79426a563cd5e1e7391d2c903606006e6404e3e      600  otzer/data/catalog/hidden_media/manifest.json
 769fcbb68ecf332c1263a6afb2b2b266ff4734d7da1131aff9f4e9dd630c6c1e     9430  otzer/data/catalog/media/manifest.json
+2fcd0b4b827437289b0f402f34577b98c9226c5ca4a8869f70340f3b31d2f20f     1128  otzer/data/catalog/media_dates/manifest.json
 fe4b71c702189bf94c879aeee5fb95a9ac4c0052f8b7fc69e744911deca0c99a     6273  otzer/data/catalog/media_id3/manifest.json
 9ff37e7c9ab47905951837455f34e1e5b4b8463ce6f5bee15fd2e9220562d016     3209  otzer/data/catalog/shiurim/manifest.json
 3ebd9083bde9c3a8a7528f8b0d62e8f08041f114b7727b6fe7fc20ef0ed0927b      746  otzer/data/taxonomy/term_counts/manifest.json

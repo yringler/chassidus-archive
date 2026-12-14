@@ -47,6 +47,8 @@ grep -rh '^{"id":11013,' data/catalog/items/      # one item by id
 | `edge_sources` | Aligned with `category_ids`: `item` or `page` (the membership was only seen on a category page). `null` when every membership comes from the item record |
 | `record_source` | `item` or `page` (see above) |
 
+**No date.** An item record has no created, published or recorded date (`/items/{id}` serves none; see [../docs/api/json-cdn.md](../docs/api/json-cdn.md)). What dates a class is in `file_name`: most speakers' series put the class's Hebrew year after the speaker's name (`…_page_299_reb_yoel_kahn_5778_mr187-d_part_1`; a year before the name is the text's), the Rebbe's talks are named by their Hebrew date (`5739-12-06d Sicha 3`), chassidim's farbrengens (`his<n>`) by the occasion (`19_kislev_5756_01_…`), and Sicha Yomi's by the day the sicha is scheduled for. `hosting/media_head/` `last_modified` is when the file was last written (an upper bound). `../../unified/docs/class-dates.md` reads them into `recordings`.
+
 ## catalog/categories/ — one row per category (14,567 rows)
 Every category ID referenced anywhere (tree, items, link targets, curated lists) was fetched once; 91 of the 14,658 IDs returned 404. Composite `{author}-{category}` IDs were never referenced from these sources, so none were fetched.
 
@@ -96,7 +98,7 @@ The plan asked for the list of item IDs per author; for large speakers that list
 | `content_length` | Bytes |
 | `etag` | ETag without quotes |
 | `md5` | `etag` when it is 32 hex digits: the file's MD5 as the server asserts it (R2 single-part upload); else `null` |
-| `last_modified` | `Last-Modified` |
+| `last_modified` | `Last-Modified`: when the R2 object was last written, so an upper bound on when the class was given, never that date. 17,303 files share 3 June 2024 (the bulk upload) |
 
 ## site/curated.json
 `cache_version_start`/`_end`, the capture time and status of each C0 file, `available_libraries`, and per language the weekly/holiday category IDs from `config`, `daily_studies` and `suggestions` from `home-content`, and the top-level IDs of `weekly-categories`/`holiday-categories`. Hebrew (`he`) has no `config`, `weekly-categories` or `holiday-categories` file (404).

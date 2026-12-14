@@ -51,6 +51,9 @@ Columns:
                       the Tanya chapters the day's portion covers, from the Tanya Yomi schedule keyed by
                       (tanya_cycle.cycle, the row's cal day sids) (tanya_yomi.py; tyid is its tanya_yomi/ row);
                       method `tanya_yomi_schedule`; null otherwise and when the key is not in the schedule
+  taught_year, recorded_date, recorded_cal, date_precision, date_method, date_ceiling, date_ceiling_method
+                      (gap 1, team 2) when the class was given, from dates.py: the Hebrew year / ISO day a
+                      source states, how it was read, and an upper bound (upload or file time) kept apart
 
 Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in the series), decision a
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
@@ -70,6 +73,7 @@ import ids
 import norm
 import class_titles
 import courses
+import dates
 import rec_facts  # data gaps 3, 9, 13, 15, 16, 17 (team 3)
 import sections
 import series_order
@@ -278,6 +282,10 @@ def run(ctx):
         if y and y[0] not in r['section']:
             r['section'] = r['section'] + [y[0]]
         r['section_method'] = {y[0]: y[1]} if y else None
+    # >>> gap 1 (class dates, team 2): taught_year, recorded_date, recorded_cal, date_precision, date_method,
+    # date_ceiling, date_ceiling_method (rules and doc in dates.py, ../docs/class-dates.md)
+    dates.apply(ctx, rows)
+    # <<< gap 1
     # ---- team 5 (sections.py): sections from the piece (hemshech maamar, Kuntres Acharon siman, piece peers) and
     # the methods of the sections the row rules gave or narrowed (title_narrow, title, ls_sicha), in section_method
     sections.apply(ctx, rows)
@@ -354,7 +362,7 @@ def run(ctx):
             r['spoken_lang'] = d['decision']
         ov.applied('language', d['key'], changed=changed)
 
-    ctx.emit('recordings', rows, 'rid')
+    ctx.emit('recordings', rows, 'rid', shard_rows=170)  # see SHARD note below
     ctx.emit('classes', class_rows, 'uid')      # team 4 (d1-12): built by units.py (was classes() above)
     ctx.emit('tanya_yomi', ty_rows, 'tyid')
     hemshech.emit(ctx, rows, ctx.state['pieces.hemshech'])

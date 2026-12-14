@@ -16,6 +16,7 @@ This folder holds research into **otzerhachassidus.com**, a Hebrew/Yiddish Chass
 | **One row per class (shiur)**, with taxonomy, part count and PDF | `data/catalog/shiurim/` (JSONL shards + `manifest.json`) |
 | **One row per file** (audio, PDF, image), with URL, size, duration, HTTP size/ETag/MD5 and the class it belongs to | `data/catalog/media/` (JSONL shards + `manifest.json`) |
 | The ID3 tags of each file (artist, album, title, comment, publisher, encoded-by, copyright…; third-party text, some comments mis-encoded), incl. the 1,314 files with a Heichal Menachem credit | `data/catalog/media_id3/` |
+| The ID3 date tags of each file (year, day-month, time; when a file was made or tagged, not when the class was given) | `data/catalog/media_dates/` |
 | The 215 attachments the REST listing hides | `data/catalog/hidden_media/` |
 | The class IDs of one speaker | `data/catalog/shiurim/by_presenter.json` |
 | Totals per speaker | `data/catalog/by_presenter.csv` |
