@@ -1,0 +1,62 @@
+{
+ "slug": "farkash",
+ "name": {"he": "ר' אשר פרקש", "en": "Reb Asher Farkash"},
+ "tagline": {
+  "he": "הקורסים שלו: שנה שלמה במאמרי הרש\"ב, תניא פרק אחר פרק, ושיחה לפרשה באידיש",
+  "en": "His courses: a whole year of the Rashab's maamarim, Tanya by chapter, Yiddish parsha talks"
+ },
+ "group": "voices",
+ "ui_langs": ["en", "he"],
+ "dir_default": "rtl",
+ "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
+ "brand_key": "#4a2545",
+ "fonts": ["frank-ruhl-libre", "assistant"],
+ "select": {"speaker": 85},
+ "featured": null,
+ "today": "/parsha/:parsha/",
+ "parents": {"/tanya/likkutei-amarim/": "/tanya/", "/tanya/igeres-hateshuva/": "/tanya/"},
+ "routes": [
+  {"path": "/", "module": "site:home", "params": {
+   "start": {
+    "week": {"label": {"he": "פרשת השבוע", "en": "This week's parsha"}, "sub": {"he": "מאמריו על פרשת השבוע, ושיחתו עליה באידיש", "en": "His maamarim on this week's parsha, and his Yiddish talk on it"}},
+    "course": {"href": "/tanya/likkutei-amarim/1/", "series": "1007287", "label": {"he": "תניא מפרק א", "en": "Tanya from chapter 1"}, "sub": {"he": "הקורס בלשון הקודש, פרק אחר פרק, מהתחלה", "en": "The Hebrew course, chapter by chapter, from the start"}},
+    "year": {"book": "5679", "label": {"he": "שנה שלמה: תרע\"ט", "en": "A whole year: 5679"}, "sub": {"he": "כל מאמרי השנה, לפי סדר הפרשיות והמועדים", "en": "Every maamar of the year, by parsha and yom tov"}}
+   },
+   "doors": [
+    {"href": "/maamarim/", "label": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "sub": {"he": "הרש\"ב, הריי\"צ והרבי, לפי שנה ומאמר", "en": "The Rashab, the Frierdiker Rebbe and the Rebbe, by year and maamar"}, "where": {"has": ["work", "work:sefer_hamaamarim*"]}},
+    {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "פרק אחר פרק, בלשון הקודש", "en": "Chapter by chapter, in Hebrew"}, "where": {"any": [{"has": ["work", "work:tanya*"]}, {"has": ["work", "work:kuntresim*"]}]}},
+    {"href": "/parsha/", "label": {"he": "פרשה ומועדים", "en": "Parsha and yom tov"}, "sub": {"he": "שיחות באידיש", "en": "Talks in Yiddish"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}},
+    {"href": "/weekly/", "label": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "sub": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "where": {"all": [{"src": "hm"}, {"not": {"has": ["work", "work:*"]}}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}},
+    {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "י' שבט, י\"א ניסן, ח\"י אלול", "en": "Yud Shvat, Yud-Alef Nissan, Chai Elul"}, "where": {"has": ["genre", "genre:farbrengen"]}}
+   ]
+  }},
+
+  {"path": "/maamarim/", "module": "site:years", "title": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
+   "params": {"where": {"has": ["work", "work:sefer_hamaamarim*"]}, "rebbes": ["rebbe:rashab", "rebbe:rayatz", "rebbe:rebbe"],
+    "intro": {"he": "הוא לימד את המאמרים כקורסים: שנה אחר שנה, מאמר אחר מאמר. כל שנה כאן היא דף, וכל מאמר בכמה חלקים הוא דף משלו.", "en": "He taught the maamarim as courses: year by year, maamar by maamar. Each year here is a page, and each maamar in several parts has a page of its own."}}},
+  {"path": "/maamarim/:book/", "module": "site:book", "params": {"where": {"has": ["work", "work:sefer_hamaamarim*"]}, "others": "/maamarim/m/:piece/"}},
+  {"path": "/maamarim/:book/:piece/", "module": "site:maamar", "params": {"where": {"has": ["work", "work:sefer_hamaamarim*"]}, "others": "/maamarim/m/:piece/"}},
+
+  {"path": "/tanya/", "module": "site:tanya", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"},
+   "params": {"work": "work:tanya", "hide_empty": true, "extra": {"where": {"has": ["work", "work:kuntresim*"]}, "title": {"he": "קונטרס ענינה של תורת החסידות", "en": "Kuntres Inyana shel Toras HaChassidus"}},
+    "intro": {"he": "הקורס בלשון הקודש: לקוטי אמרים מהשער ועד פרק מג, ואגרת התשובה פרק ז. רק הפרקים שלימד מופיעים.", "en": "The Hebrew course: Likkutei Amarim from the title page to chapter 43, and Igeres HaTeshuva chapter 7. Only the chapters he taught are shown."}}},
+  {"path": "/tanya/likkutei-amarim/:n/", "module": "site:section", "params": {"work": "work:tanya/likkutei_amarim", "group": "series", "sister": "/tanya/likkutei-amarim/:n/"}},
+  {"path": "/tanya/igeres-hateshuva/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hateshuva", "group": "series", "sister": "/tanya/igeres-hateshuva/:n/"}},
+
+  {"path": "/parsha/", "module": "site:talks", "title": {"he": "פרשה ומועדים", "en": "Parsha and yom tov"}, "nav": {"he": "פרשה", "en": "Parsha"},
+   "params": {"where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]},
+    "intro": {"he": "שיחה קצרה לכל פרשה ולכל מועד, באידיש. הפרשה של השבוע, עם מאמר הרש\"ב עליה, בדף של כל פרשה.", "en": "A short talk on each parsha and yom tov, in Yiddish. Each parsha's own page adds the Rashab's maamar on it."}}},
+  {"path": "/parsha/:parsha/", "module": "today", "params": {"by": "parsha", "cards": [
+   {"key": "maamar", "title": {"he": "מאמרים על הפרשה", "en": "Maamarim on the parsha"}, "where": {"has": ["work", "work:sefer_hamaamarim*"]}, "match": "parsha", "group": "none"},
+   {"key": "sicha", "title": {"he": "שיחה באידיש", "en": "A talk in Yiddish"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, "match": "parsha", "group": "none"}
+  ]}},
+
+  {"path": "/weekly/", "module": "site:weekly", "title": {"he": "שיעור שבועי", "en": "Weekly shiur"},
+   "params": {"where": {"all": [{"src": "hm"}, {"not": {"has": ["work", "work:*"]}}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}}},
+
+  {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
+   "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},
+
+  {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+ ]
+}

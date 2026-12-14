@@ -1,0 +1,165 @@
+/* farkash: a sefer's table of contents (docs/minisites/farkash.md). Parchment ground, deep
+   plum ink (a leather binding), Frank Ruhl Libre headings; the year pages read like the מפתח of a Sefer
+   HaMaamarim: the ד"ה on the right in a heavy serif, a dotted leader, classes and hours on the
+   left, the year as a large numeral. One warm accent (gold leaf) for the playing row. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", "Noto Serif Hebrew", serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.04;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.25;
+  --wa-space-scale: 1;
+  --ms-column: 62rem;
+  --fk-rule: 1px solid var(--wa-color-surface-border);
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f5efe1;
+  --wa-color-surface-raised: #fbf7ee;
+  --wa-color-surface-lowered: #ece3cf;
+  --wa-color-surface-border: #cdbf9f;
+  --wa-color-text-normal: #2a1a28;
+  --wa-color-text-quiet: #67566a;
+  --wa-color-text-link: #5a2d55;
+  --fk-ink: #4a2545;
+  --fk-paper: #f5efe1;
+  --fk-wax: #8a5d00;
+  --fk-on-wax: #ffffff;
+  --fk-leader: #b3a481;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #1a1419;
+  --wa-color-surface-raised: #241b23;
+  --wa-color-surface-lowered: #120d11;
+  --wa-color-surface-border: #4a3a47;
+  --wa-color-text-normal: #eee3d6;
+  --wa-color-text-quiet: #b3a3ad;
+  --wa-color-text-link: #e0b9d8;
+  --fk-ink: #e0b9d8;
+  --fk-paper: #1a1419;
+  --fk-wax: #e2b04c;
+  --fk-on-wax: #1a1419;
+  --fk-leader: #6a5566;
+}
+
+a { color: var(--wa-color-text-link); text-underline-offset: 0.18em; }
+h1, h2, h3 { font-family: var(--wa-font-family-heading); letter-spacing: 0; }
+
+/* Header: an ink band with a thin double rule under it, like a title page. */
+.ms-header { background: var(--fk-ink); color: var(--fk-paper); border-block-end: 3px double var(--fk-leader); }
+.wa-dark .ms-header { background: #2a1628; color: #eee3d6; }
+.ms-header a, .ms-header .ms-tool { color: inherit; }
+.ms-brand { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); font-weight: 700; }
+.ms-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--fk-leader); }
+
+/* Page heads: centred like a sefer's title, ruled with an ornament. */
+.ms-pagehead { text-align: center; border-block-end: 3px double var(--wa-color-surface-border); padding-block-end: var(--wa-space-s); margin-block-end: var(--wa-space-m); }
+.ms-pagehead h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; }
+.ms-hero { text-align: center; padding-block: var(--wa-space-xl) var(--wa-space-m); border-block-end: 3px double var(--wa-color-surface-border); }
+.ms-hero h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1; }
+.ms-hero .ms-tagline { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); color: var(--wa-color-text-normal); max-inline-size: 40rem; margin-inline: auto; }
+.fk-intro { max-inline-size: 44rem; margin-inline: auto; text-align: center; font-size: var(--wa-font-size-l); }
+.fk-legend, .fk-note { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.fk-legend { text-align: center; }
+
+/* Start here: three numbered cards. */
+.fk-start { margin-block: var(--wa-space-l); }
+.fk-start > h2, .ms-continue h2, .fk-rebbe > h2, .fk-extra > h2, .fk-parshiyos > h2 {
+  font-size: var(--wa-font-size-xl); text-align: center; margin-block: var(--wa-space-l) var(--wa-space-s);
+}
+.fk-start > h2::before, .fk-start > h2::after { content: "❧"; color: var(--fk-leader); margin-inline: 0.5em; font-size: 0.8em; }
+.fk-start-l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--wa-space-m); }
+.fk-start-l > li { margin: 0; }
+.fk-start-c { background: var(--wa-color-surface-raised); border: var(--fk-rule); border-block-start: 4px solid var(--fk-ink); display: flex; flex-direction: column; }
+.fk-start-c > a { align-content: start; display: grid; grid-template-columns: auto 1fr; column-gap: var(--wa-space-s); padding: var(--wa-space-m); text-decoration: none; color: inherit; flex: 1; }
+.fk-start-n { grid-row: 1 / span 2; font-family: var(--wa-font-family-heading); font-size: 2.6rem; line-height: 1; color: var(--fk-ink); }
+.fk-start-t { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); line-height: 1.2; }
+.fk-start-c > a:hover .fk-start-t { text-decoration: underline; }
+.fk-start-s { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.fk-start-m { margin: 0; padding-inline: var(--wa-space-m); }
+.fk-progress { padding-inline: var(--wa-space-m); }
+.fk-progress .ms-progress { font-size: var(--wa-font-size-xs); margin-block: var(--wa-space-2xs) var(--wa-space-s); }
+main > .fk-progress { max-inline-size: 30rem; margin-inline: auto; }
+progress { accent-color: var(--fk-ink); }
+
+/* Doors: plain bordered tiles on the parchment. */
+.ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--wa-space-s); }
+.ms-door { border: var(--fk-rule); background: var(--wa-color-surface-raised); box-shadow: none; }
+.ms-door-t { font-family: var(--wa-font-family-heading); font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 700; overflow-wrap: anywhere; line-height: 1.2; }
+
+/* The מפתח: a year line or a maamar line with a dotted leader to its numbers. */
+.fk-nh { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.fk-n::after { content: " classes"; }
+.fk-p::after { content: " parts"; }
+.fk-n1::after { content: " class"; }
+.fk-h::before { content: "· "; }
+.fk-h::after { content: " h"; }
+:root[data-ui="he"] .fk-n::after { content: " שיעורים"; }
+:root[data-ui="he"] .fk-p::after { content: " חלקים"; }
+:root[data-ui="he"] .fk-n1::after { content: " שיעור"; }
+:root[data-ui="he"] .fk-h::after { content: " שעות"; }
+.fk-lead { flex: 1; min-inline-size: 1.5rem; border-block-end: 2px dotted var(--fk-leader); margin-inline: 0.4em; transform: translateY(-0.35em); }
+.fk-h2-n { display: block; font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+
+.fk-mafteach { list-style: none; margin: 0 0 var(--wa-space-l); padding: 0; border-block-start: var(--fk-rule); }
+.fk-mafteach > li { margin: 0; border-block-end: var(--fk-rule); }
+.fk-year > a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-s); padding: var(--wa-space-s) 0; text-decoration: none; color: inherit; }
+.fk-yr { font-family: var(--wa-font-family-heading); font-weight: 900; font-size: 2.4rem; line-height: 1; min-inline-size: 4.2ch; color: var(--fk-ink); }
+.fk-year-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; }
+.fk-year > a:hover .fk-year-t { text-decoration: underline; }
+.fk-year-m { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 var(--wa-space-m); padding-inline-start: 4.2ch; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.fk-year:not(:has(.fk-yr)) .fk-year-m { padding-inline-start: 0; }
+.fk-of { color: var(--wa-color-text-normal); font-weight: 600; }
+
+/* Year page: rows titled by the ד"ה, and lines to the maamarim of several parts. */
+.fk-list > li { margin: 0; }
+.fk-list .ms-row-t { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); }
+.fk-multi { border-block-end: 1px solid var(--wa-color-surface-lowered); display: flex; align-items: baseline; gap: var(--wa-space-xs); }
+.fk-multi > a:not(.ry-others) { flex: 1; display: flex; align-items: baseline; gap: var(--wa-space-s); padding-block: 0.4rem; text-decoration: none; color: inherit; min-inline-size: 0; }
+.fk-multi-i { flex: none; inline-size: 2.25rem; block-size: 2.25rem; display: grid; place-items: center; border: 2px solid var(--fk-ink); color: var(--fk-ink); font-family: var(--wa-font-family-heading); font-weight: 700; border-radius: 50%; align-self: center; }
+.fk-multi-main { display: flex; flex-direction: column; min-inline-size: 0; }
+.fk-dh { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); }
+.fk-multi > a:not(.ry-others):hover .fk-dh { text-decoration: underline; }
+.fk-tag { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.fk-dh-pre { font-weight: 400; color: var(--wa-color-text-quiet); font-size: 0.6em; vertical-align: middle; }
+.ry-others { font-size: var(--wa-font-size-xs); border: 1px solid currentColor; border-radius: 1em; padding: 0 0.45em; text-decoration: none; white-space: nowrap; }
+.fk-links { text-align: center; display: flex; justify-content: center; gap: var(--wa-space-m); flex-wrap: wrap; }
+.fk-read { font-weight: 700; }
+
+/* Groups: quiet, ruled, headings in the serif. */
+.ms-group { border: var(--fk-rule); background: var(--wa-color-surface-raised); }
+.ms-group > summary { font-family: var(--wa-font-family-heading); }
+.ms-secs { border: var(--fk-rule); background: var(--wa-color-surface-raised); }
+
+/* Talks: the title does the selling. */
+.fk-talks .ms-row-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; line-height: 1.3; }
+.fk-week { text-align: center; }
+.fk-parshiyos > ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wa-space-xs); }
+.fk-parshiyos > ul > li { margin: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-s); align-items: baseline; border-block-end: var(--fk-rule); padding-block: var(--wa-space-2xs); }
+.fk-pz-c { font-family: var(--wa-font-family-heading); font-weight: 700; min-inline-size: 5rem; }
+.fk-parshiyos ul ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.15em 0.9em; }
+.fk-parshiyos ul ul li { margin: 0; }
+
+/* Weekly: numbered. */
+.fk-numbered > .ms-row { counter-increment: fk; }
+.fk-numbered > .ms-row .ms-row-main::before { content: counter(fk) "."; font-variant-numeric: tabular-nums; color: var(--wa-color-text-quiet); margin-inline-end: 0.4em; font-size: var(--wa-font-size-s); }
+
+/* Toc cells: square-ish, ink on hover. */
+.ms-cell > a, .ms-cell > span { border: var(--fk-rule); background: var(--wa-color-surface-raised); }
+.ms-cell > a:hover, .ms-cell > a:focus-visible { background: var(--fk-ink); color: var(--fk-paper); }
+.ms-cell > a:hover * { color: var(--fk-paper); }
+
+/* Rows and the player: ink buttons; the playing row in sealing-wax red. */
+.ms-play { background: var(--fk-ink); color: var(--fk-paper); }
+.ms-row.is-current { box-shadow: inset 3px 0 0 var(--fk-wax); }
+:root[dir="rtl"] .ms-row.is-current { box-shadow: inset -3px 0 0 var(--fk-wax); }
+.ms-row.is-current .ms-row-t { color: var(--fk-wax); }
+.ms-row.is-current .ms-play { background: var(--fk-wax); color: var(--fk-on-wax); }
+.ms-btn { background: var(--fk-ink); color: var(--fk-paper); }
+ms-player::part(play) { background: var(--fk-wax); color: var(--fk-on-wax); }
+ms-player::part(base) { border-block-start: 3px double var(--fk-leader); }
+
+/* One teacher: his name on every row says nothing here. */
+.ms-row-sp, .ms-row-sp + .ms-sep { display: none; }
+.ms-sib-strip a[aria-current="page"] { background: var(--fk-ink); color: var(--fk-paper); }
+.ms-strip a { direction: ltr; unicode-bidi: isolate; }
