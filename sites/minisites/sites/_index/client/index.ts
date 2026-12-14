@@ -180,6 +180,28 @@ async function today(): Promise<void> {
 // languages, folded by build.ts `fold`), whatever the interface language. Pills, cards, directory
 // rows and group sections with no match are hidden; with none at all, a link to Explore's search.
 
+// --- Directory fold (phone) ----------------------------------------------------
+// A big group (teachers) shows its first pills on a phone, then a button that shows the rest in
+// place. The CSS hides `.ix-later` only under `.ix-fold:not(.ix-open)` on a narrow screen, so with
+// no script, on a wide screen or while the filter has text, every pill shows.
+function foldDirectory(): void {
+  for (const row of document.querySelectorAll<HTMLElement>('.ix-dir-many')) {
+    if (!row.querySelector('.ix-later')) continue;
+    const n = row.querySelectorAll('.ix-pills > li[data-slug]').length;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ix-pill ix-more';
+    both(b, `Show all ${n}`, `להציג את כל ה־${n}`);
+    b.addEventListener('click', () => {
+      row.classList.add('ix-open');
+      b.remove();
+      row.querySelector<HTMLElement>('.ix-later a')?.focus();
+    });
+    row.append(b);
+    row.classList.add('ix-fold');
+  }
+}
+
 /** Same folding as build.ts `fold`. */
 const fold = (s: string): string =>
   s.normalize('NFKD').replace(/[\u0300-\u036f\u0591-\u05c7]/g, '').replace(/['"`׳״’‘“”]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -220,6 +242,7 @@ function filter(): void {
     for (const p of pills) p.hidden = !on.has(p.dataset['slug'] ?? '');
     for (const r of rows) r.hidden = !r.querySelector('li[data-slug]:not([hidden])');
     document.querySelector<HTMLElement>('[data-ix-today]')?.toggleAttribute('hidden', !!q);
+    document.querySelector<HTMLElement>('.ix-dir')?.classList.toggle('ix-q', !!q);
     none.hidden = !q || on.size > 0;
     document.querySelector<HTMLElement>('.ix-dir')?.toggleAttribute('hidden', on.size === 0);
     if (!none.hidden) {
@@ -238,6 +261,7 @@ function filter(): void {
   });
 }
 
+foldDirectory();
 filter();
 relabel();
 void today();

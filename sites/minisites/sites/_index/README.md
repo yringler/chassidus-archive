@@ -16,6 +16,6 @@ npx vitest run minisites/sites/_index              # registry, group order, filt
 
 **The filter** (`client/index.ts`): inserted by the script (no field without JS, where every pill and card shows). It matches each card's `data-f` (slug, `name`, `short_name`, `aka` and `tagline` in both languages, folded by `build.ts` `fold`), hides pills, cards and groups with no match, shows "No collection matches … · search every recording for it" linking to Explore's `/browse?q=`, and Enter on a single match opens that site.
 
-**Sizes.** `check.mjs --shots` holds the page to the budgets in docs/concept-minisites.md ("The root index"). At 19 sites every budget passes; at 35 the phone directory (about 850 px for 20 teacher pills at 32 px each) is over its 560 px budget, everything else passes.
+**Sizes.** `check.mjs --shots` holds the page to the budgets in docs/concept-minisites.md ("The root index"). Every budget passes at 19 sites and at 35. At 35 the phone directory fits because a group of 10 or more sites (the teachers) shows its first 4 pills and a "Show all N" button on a phone (`foldDirectory` in `client/index.ts`; `build.ts` marks the rest `ix-later`); `check.mjs` checks that the button and the filter bring every pill back.
 
 Copy and group order live in `config.json`. Card counts come from `sites.json` (`recordings`, `hours`), which the framework fills with each site's build count.

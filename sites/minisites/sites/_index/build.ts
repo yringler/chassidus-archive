@@ -465,13 +465,16 @@ function tile(slug: string, key: string, kicker: Bi, fallback: Bi, site: Registr
 
 /** A group with this many sites gets the directory's second column on a wide screen (teachers, as they grow). */
 const MANY = 10;
+/** On a phone such a group shows its first FOLD pills (the card order: for teachers, the most hours) and a
+ * "Show all N" button the client adds; without the script every pill shows. */
+const FOLD = 4;
 
 /** "All collections": one row per group, its label and count, then a pill per site (swatch + short name). */
 function directory(label: Bi, groups: [GroupCfg, RegistryEntry[]][]): string {
   const rows = groups.filter(([, ss]) => ss.length).map(([g, ss]) =>
     `<li class="ix-dir-row${ss.length >= MANY ? ' ix-dir-many' : ''}" data-g="${esc(g.key)}"><a class="ix-dir-g" href="#g-${esc(g.key)}">${bi(g.name)}<span class="ix-dir-n">${ss.length}</span></a>` +
-    `<ul class="ix-pills" role="list">${ss.map((s) =>
-      `<li data-slug="${esc(s.slug)}"><a class="ix-pill ix-c-${esc(s.slug)}" href="/${esc(s.slug)}/" title="${esc(s.name.en)} · ${esc(s.name.he)}"><span class="ix-sw" aria-hidden="true"></span>${nameBi(s.short_name)}</a></li>`).join('')}</ul></li>`).join('');
+    `<ul class="ix-pills" role="list">${ss.map((s, i) =>
+      `<li data-slug="${esc(s.slug)}"${ss.length >= MANY && i >= FOLD ? ' class="ix-later"' : ''}><a class="ix-pill ix-c-${esc(s.slug)}" href="/${esc(s.slug)}/" title="${esc(s.name.en)} · ${esc(s.name.he)}"><span class="ix-sw" aria-hidden="true"></span>${nameBi(s.short_name)}</a></li>`).join('')}</ul></li>`).join('');
   const split = groups.some(([, ss]) => ss.length >= MANY) ? ' ix-dir-split' : '';
   const others = groups.filter(([, ss]) => ss.length && ss.length < MANY).length;
   return `<nav class="ix-dir" id="all" aria-labelledby="all-h"><h2 id="all-h">${bi(label)}</h2><ul class="ix-dir-rows${split}" role="list" style="--ix-rows:${Math.max(1, others)}">${rows}</ul></nav>`;

@@ -69,7 +69,7 @@ The index is itself a small themed page, neutral on purpose so that the mini-sit
 From top to bottom:
 
 - **Hero.** Kicker with the number of collections (from `sites.json`), a one-line headline with no number, one sentence of lede, and beside it a **filter** and a link to search every recording on Explore.
-- **"All collections", the directory.** One row per group: the group's label and count (linking to its section), then a **pill per site**: a swatch in the site's brand colour and its `short_name`, linking to the site. This replaced the old colour bar (one unlabelled stripe per site, which said nothing about where it went) and the group chips. On a wide screen, once a group has 10 or more sites (the teachers) it takes a second column of its own, so the directory stays about 350 px tall at 35 sites.
+- **"All collections", the directory.** One row per group: the group's label and count (linking to its section), then a **pill per site**: a swatch in the site's brand colour and its `short_name`, linking to the site. This replaced the old colour bar (one unlabelled stripe per site, which said nothing about where it went) and the group chips. On a wide screen, once a group has 10 or more sites (the teachers) it takes a second column of its own, so the directory stays about 350 px tall at 35 sites. On a phone such a group shows its first four pills (the most hours) and a "Show all 20" button that opens the rest in place, so the directory stays one screen; the filter and the page without JS show every pill, and every teacher also has a card in the Teachers section.
 - **Today.** Four tiles (today's learning in `yomi`, this week's parsha in `parsha`, the coming date in `moadim`, "on this day" in `kol-rabbeinu`), each led by a chip in its site's colour and name; the calendar slot's rule is in `config.json` `rotate`. A 2 × 2 grid on a phone.
 - **Groups.** Mini-sites are grouped by *why you came*, not by data type. A site's own `site.json` `group` puts it in a group; `config.json` names the groups, orders them and orders inside them (`order`, or `sort: "hours"`). Each header shows a generated count and a link back to the directory. On a wide screen a group of 1–3 cards spans only its cards, so two small groups share a row.
 
@@ -96,11 +96,11 @@ From top to bottom:
 | Measure | Desktop | Phone | At 19 sites (EN desktop / phone) | At 35 sites |
 |---|---|---|---|---|
 | Hero | ≤ 240 | ≤ 220 | 222 / 187 | same |
-| Directory | ≤ 380 | ≤ 560 | 371 / 527 | 350 / 851 (phone over: 20 teacher pills at 32 px) |
+| Directory | ≤ 380 | ≤ 560 | 371 / 527 | 350 / 527 (teachers folded to 4 pills + "Show all 20" on a phone) |
 | Today | ≤ 220 | ≤ 260 | 217 / 244 | same |
 | First pill at y | < 500 | < 560 | 327 / 277 | same |
 | Teachers section | ≤ 700 | ≤ 1,350 | 211 / 314 | 659 / 1,047 |
-| Whole page | ≤ 4,200 | ≤ 7,500 | 3,159 / 5,337 | 3,586 / 6,394 |
+| Whole page | ≤ 4,200 | ≤ 7,500 | 3,159 / 5,337 | 3,586 / 6,070 |
 
 ## One codebase: modules, site configs, themes
 

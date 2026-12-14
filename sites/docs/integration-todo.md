@@ -67,5 +67,5 @@ Collected by the lead from the package reports and screenshots. Each item names 
 - **Voices split**: `rebbe` (kol-rabbeinu) is its own group; `voices` is now "Teachers", so speaker sites that copy `"group": "voices"` land there. — **Done** (`MiniGroup` gained `rebbe`; the home page's group labels follow).
 - **Written counts in copy** ("Eighteen ways…", "three teachers"). — **Done**: every number on the page is generated from `sites.json`.
 - **A filter on the landing page.** — **Done** (`client/index.ts`): matches names, short names, `aka` and taglines in both languages; empty result links to Explore's `/browse?q=`.
-- **Phone directory at 35 sites** is about 850 px against a 560 px budget (20 teacher pills at a 32 px tap height). — **Open**: acceptable (the whole page stays under its budget); if it grows, give long speaker names a `short_name` in their `site.json`, or collapse the teachers' row on a phone.
+- **Phone directory at 35 sites** was about 850 px against a 560 px budget (20 teacher pills at a 32 px tap height). — **Done**: on a phone a group of 10 or more sites shows its first 4 pills and "Show all N" (`_index/client/index.ts` `foldDirectory`); 527 px at 35 sites. Without JS, or while the filter has text, every pill shows.
 

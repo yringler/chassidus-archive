@@ -153,6 +153,8 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
   font-size: .9rem; line-height: 1.2; text-decoration: none; white-space: nowrap;
 }
 .ix-pill:hover { border-color: var(--wa-color-brand-fill-loud); background: color-mix(in srgb, var(--wa-color-brand-fill-loud) 10%, var(--ix-bg)); }
+/* "Show all N" (client/index.ts foldDirectory): only on a phone, where a big group shows its first pills. */
+.ix-more { display: none; font: inherit; font-weight: 600; cursor: pointer; border-style: dashed; padding-inline: .75rem; color: var(--ix-accent); }
 .ix-sw { flex: none; width: .95rem; height: .95rem; border-radius: 50%; background: var(--wa-color-brand-fill-loud); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
 
 /* --- today --------------------------------------------------------------- */
@@ -193,6 +195,8 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
 }
 .ix-tile-k { display: flex; justify-content: space-between; align-self: stretch; gap: .5rem; margin-block-start: .3rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--wa-color-text-quiet); }
 [data-ui="he"] .ix-tile-k { letter-spacing: 0; font-size: .88rem; }
+/* The yomi tile's kicker repeats its chip ("Today's Learning"). */
+.ix-tile[data-ix="y"] .ix-tile-k { display: none; }
 .ix-tile-v { font-family: var(--wa-font-family-heading); font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
 .ix-tile-when { font-size: .9rem; color: var(--wa-color-text-link, var(--wa-color-text-quiet)); font-weight: 600; }
 .ix-tile-when:empty { display: none; }
@@ -376,6 +380,9 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
   .ix-pills { display: contents; }
   .ix-pill { min-height: 2rem; padding-inline: .3rem .5rem; gap: .3rem; font-size: .82rem; }
   .ix-sw { width: .75rem; height: .75rem; }
+  .ix-more { display: inline-flex; font-size: .82rem; padding-inline: .6rem; }
+  .ix-dir:not(.ix-q) .ix-fold:not(.ix-open) .ix-later { display: none; }
+  .ix-dir.ix-q .ix-more { display: none; }
   .ix-today { padding: .6rem; margin-block: .9rem .6rem; }
   .ix-today-head { margin-block-end: .5rem; }
   .ix-hdate bdi { font-size: 1.15rem; }
@@ -391,7 +398,6 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
   .ix-tiles { grid-template-columns: 1fr 1fr; gap: .5rem; }
   .ix-tile { padding: .5rem .6rem .5rem; }
   /* On the yomi tile the kicker repeats the site's name in the chip above it. */
-  .ix-tile[data-ix="y"] .ix-tile-k { display: none; }
   .ix-tile-k { font-size: .68rem; letter-spacing: .05em; }
   [data-ui="he"] .ix-tile-k { font-size: .8rem; }
   .ix-tile-v { font-size: 1rem; }

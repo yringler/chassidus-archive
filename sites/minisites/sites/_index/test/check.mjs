@@ -117,7 +117,7 @@ if (argv.includes('--shots')) {
         pill: box('.ix-dir a[href^="/"]')?.top,
         textless: links.filter((a) => !a.innerText.trim()).map((a) => a.outerHTML.slice(0, 80)),
         small: links.filter((a) => rect(a).width < 24 || rect(a).height < 24).map((a) => `${a.innerText.trim().slice(0, 30)} ${Math.round(rect(a).width)}×${Math.round(rect(a).height)}`),
-        pillMin: Math.min(...[...document.querySelectorAll('.ix-pill')].map((e) => rect(e).height)),
+        pillMin: Math.min(...[...document.querySelectorAll('.ix-pill')].filter(vis).map((e) => rect(e).height)),
         full: Math.max(0, ...[...document.querySelectorAll('.ix-card:not(.ix-card-s)')].map((e) => rect(e).height)),
         compact: Math.max(0, ...compact.map((r) => r.height)),
         compactPerRow: compact.length ? compact.filter((r) => Math.abs(r.top - compact[0].top) < 2).length : 0,
@@ -138,6 +138,19 @@ if (argv.includes('--shots')) {
       if (m.pillMin < 32) fail.push(`${name}: a pill is ${m.pillMin}px tall (at least 32)`);
     }
     if (m.hscroll) fail.push(`${name}: the page scrolls sideways`);
+    // Phone fold: a big group shows its first pills and "Show all N"; the filter and the button show the rest.
+    if (dev === 'phone' && (await page.$('.ix-more'))) {
+      const shown = () => page.evaluate(() => [...document.querySelectorAll('.ix-pills > li[data-slug]')].filter((e) => e.getBoundingClientRect().height > 0).length);
+      const late = await page.$eval('.ix-later', (e) => e.dataset.slug);
+      const folded = await shown();
+      await page.fill('#ix-q', late);
+      const found = await page.$eval(`.ix-pills > li[data-slug="${late}"]`, (e) => e.getBoundingClientRect().height > 0);
+      await page.fill('#ix-q', '');
+      await page.click('.ix-more');
+      const open = await shown();
+      console.log(`${name} fold: ${folded} pills folded, ${open} after "Show all", "${late}" found by the filter: ${found}`);
+      if (open !== n || !found || folded >= n) fail.push(`${name}: the directory fold does not show every pill (folded ${folded}, open ${open}, filter ${found})`);
+    }
     if (dev === 'desktop' && lang === 'en') {
       if (!(await page.$eval('[data-ix-today]', (e) => e.classList.contains('ix-today-ready')))) fail.push('Today strip did not fill');
       // The filter.
