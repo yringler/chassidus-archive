@@ -32,7 +32,7 @@ The archive page `/speakers/82-reb-mendel-wechter` is one 820-row list, and the 
 |---|---|---|
 | `/wechter/` | `site:home` | six doors (Tanya, Maamarim, Likkutei Sichos, Derech Mitzvosecha, Yiddish talks, the year), "start here", the long courses |
 | `/tanya/`, `/tanya/<book>/<ch>/` | `site:toc`, `site:section` | chapter strip per book; each chapter its parts in order; `/tanya/more/` holds Kuntres Acharon and the class with no chapter |
-| `/likkutei-sichos/`, `/v<n>/` | `site:toc`, `site:section` | 25 volumes, labelled by `Subject.short`; a volume page groups its rows by sicha (`piece_method` `ls_sicha`) in the volume's order (`Subject.ord`) |
+| `/likkutei-sichos/`, `/v<n>/` | `site:toc`, `site:section` | 25 volumes, labelled by `Subject.short`; a volume page groups its rows by sicha (`piece_method` `ls_sicha`) in the volume's order (`Piece.ord`, unified pieces `ord`, carried since 2026-12-14: integration-todo row 22) |
 | `/derech-mitzvosecha/…` | `site:toc`, `site:section` | by mitzvah |
 | `/sefarim/`, `/sefarim/:key/` | `site:index` | his sefarim; the rest as shelves |
 | `/sefarim/sefer-hamaamarim/`, `/<rebbe>/`, `/<rebbe>/<year>/` | `site:toc`, `site:section` | Rebbe, then year (10 year pages), then maamar groups; the toc links to `/maamarim/` for the 12 rows with no Rebbe section |

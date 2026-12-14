@@ -1026,6 +1026,13 @@ export interface Subject {
    * Added in pipeline d1-6; absent in older builds and the fixture.
    */
   cal_kind?: CalKind;
+  /**
+   * Works only: another work that prints the same maamarim (unified `vocab/work_relations.json`, relation
+   * `same_maamarim`): `sid` the other work, `section` where in it (its series of `rebbe`). Neither work is a part of
+   * the other (no `parent` joins them), so a site may show this work beside or under `sid`, never as a part of it.
+   * Sefer HaMaamarim Melukat → Sefer HaMaamarim (`sec:sefer_hamaamarim:rebbe`). Added in the upstream-gaps round (row 22).
+   */
+  also_in?: { sid: Sid; relation: 'same_maamarim'; section: Sid | null };
 }
 
 /** `RecordingDetail.tanya_cycle`: unified `recordings.tanya_cycle` as is. */
@@ -1371,6 +1378,19 @@ export interface Piece {
    * method. Present only when the piece has a work. Added in pipeline d1-7.
    */
   work_method?: string;
+  /**
+   * The section the piece sits in (unified pieces `section`), and how: `parent` (its subject's parent is that
+   * section) or `recordings` (the section most of its recordings carry). Present only when the data has one.
+   * Added in the upstream-gaps round (row 22).
+   */
+  section?: Sid;
+  section_method?: 'parent' | 'recordings';
+  /**
+   * Its place among its siblings (unified pieces `ord`, the same order as its `Subject.ord`), and the sort key
+   * (`ord_method`: `occasion`, `ext_ord`, `label` …). Present where unified gives one. Added in the upstream-gaps round.
+   */
+  ord?: number;
+  ord_method?: string;
 }
 
 /**
@@ -1476,6 +1496,23 @@ export interface Course {
   missing_parts: number[] | null;
   /** Rank of the course among all courses (unified `course_ord`, method `speaker_work_place`). */
   ord: number;
+  /** unified `courses.course_key`: the rule's key (an opaque string to compare, never to parse). Added in the upstream-gaps round (row 21). */
+  key?: string;
+  /**
+   * The subject the course is keyed on (unified `courses.subject`): the piece (`method` `piece`), the section
+   * (`section`) or the deepest work (`work_year`); null for the other rules. Added in the upstream-gaps round.
+   */
+  subject?: Sid | null;
+  /** A `work_year` course's year sid (`year:5749`); null otherwise. Added in the upstream-gaps round. */
+  year?: Sid | null;
+  /**
+   * An English name, where the data has an English label for what the course is keyed on (unified
+   * `courses.name_en`), and how (`name_en_method`): `subject_label` (the piece's or section's `label_en`),
+   * `work_year_label` (the work's `label_en` and the year's). null otherwise; `name` is never translated.
+   * Added in the upstream-gaps round.
+   */
+  name_en?: string | null;
+  name_en_method?: 'subject_label' | 'work_year_label' | null;
 }
 
 // ---------------------------------------------------------------------------

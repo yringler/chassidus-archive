@@ -2,7 +2,7 @@
  * A short page of labelled groups (the one-class maamarim, the rest). Every row of the page's
  * scope must fall in exactly one group, or the build fails: the counts on the page add up.
  * params:
- *   where?: expr                    the page's scope (with `courses` and `kind`)
+ *   where?: expr                    the page's scope (with `courses`); the summaries are `{"class_kind": "summary"}`
  *   courses?: "none" | "any"        "none" (default): rows of a course are left out
  *   kind?: "summary" | "other"      only the summaries (`class_kind`), or everything else
  *   intro?: {he,en}
@@ -19,14 +19,14 @@
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { secId, sections, sortInClass, type Sec } from '../../../framework/modules/util';
-import { byKind, courseIds, fill, hemshechPlace, params, pieceName, sha10 } from './lib';
+import { courseIds, fill, hemshechPlace, params, pieceName, sha10 } from './lib';
 
 interface G { title: Bilingual; sub?: Bilingual; where?: unknown; split?: 'hemshech' | 'piece' | 'section'; link?: string; link_label?: Bilingual }
 interface Sub { key: string; rank: number; label: string; note: string; href: string | null; rows: RecordingDetail[] }
 
 function scope(ctx: SiteCtx, p: Record<string, unknown>): RecordingDetail[] {
   const ids = courseIds(ctx);
-  const rows = byKind(ctx.filter(ctx.rows, p['where']), p['kind']);
+  const rows = ctx.filter(ctx.rows, p['where']);
   return p['courses'] === 'any' ? rows : rows.filter((r) => !ids.has(r.id));
 }
 

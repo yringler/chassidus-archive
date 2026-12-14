@@ -11,7 +11,7 @@ import { readDataset, readJson, sha256 } from './io';
 import type { Summary, TeacherAudio, USubject } from './inputs';
 import {
   DATA_FILES, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
-  type AudioIndex, type CalendarCounts, type Cluster, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type TanyaYomi,
+  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
   type Subject, type Unit, type WorkSlice, type ZichronosSubject,
 } from './types';
@@ -216,6 +216,12 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     if (u.match !== null && !unitIds.has(u.match)) bad(`unit ${u.uid}: match ${u.match} missing`);
   }
   for (const p of pieces) for (const o of p.r) if (!ordOk(o) || !details[o]?.canonical) bad(`piece ${p.sid}: member ${o} wrong`);
+  // upstream-gaps rows 21, 22: the sids the new fields name are subjects
+  for (const p of pieces) if (p.section !== undefined && !sidSet.has(p.section)) bad(`piece ${p.sid}: section ${p.section} is not a subject`);
+  for (const s of subjects) if (s.also_in && (!sidSet.has(s.also_in.sid) || (s.also_in.section !== null && !sidSet.has(s.also_in.section)))) bad(`subject ${s.sid}: also_in names a missing subject`);
+  if (manifest.files.some((f) => f.path === DATA_FILES.courses)) {
+    for (const c of read<Course[]>(DATA_FILES.courses)) for (const x of [c.subject, c.year]) if (x != null && !sidSet.has(x)) bad(`course ${c.id}: ${x} is not a subject`);
+  }
   for (const c of clusters) {
     if (!c.members.includes(c.canonical)) bad(`cluster ${c.id}: canonical not a member`);
     for (const m of c.members) if (!ids.has(m)) bad(`cluster ${c.id}: member ${m} missing`);

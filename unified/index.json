@@ -136,7 +136,7 @@
   },
   {
    "path": "docs/classes-courses.md",
-   "about": "classes, series membership, series member order and courses (pipeline d1-12): chelek_run classes, primary class, runs of a maamar, speaker_parent titles, hm_class/hm_shelf/otzer_subject series, hm_path_work names, series_pos, series_ids by cluster, courses (kaplan's join + class rule); counts and checks"
+   "about": "classes, series membership, series member order and courses (pipeline d1-12): chelek_run classes, primary class, runs of a maamar, speaker_parent titles, hm_class/hm_shelf/otzer_subject series, hm_path_work names, series_pos, series_ids by cluster, courses (kaplan's join + class rule), a course's keyed subject and name_en (upstream-gaps round); counts and checks"
   },
   {
    "path": "docs/recording-facts.md",

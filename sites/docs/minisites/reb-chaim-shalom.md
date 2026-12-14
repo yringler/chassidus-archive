@@ -89,7 +89,7 @@ Switched to the data (pipeline d1-12 and d1-13, `sites/docs/integration-todo.md`
 8. **Front matter order in coverage bars** (gap 7). **Done**: Likkutei Amarim front matter has `Subject.ord` 1–4 (`ord_method` `front_matter`); the bars and chapter outlines put them first. Book-level sections (`level` `book`) are left out of the bars.
 9. **Biography** is not in any source (gap 14); the about page stays a draft.
 10. **Igeres HaKodesh rows without their part** (gap 9). **Done**: 1003777, 1003845, 1003846 now carry `work:tanya/igeres_hakodesh` (`fills` `section_parent`) and sit on the sefer board. No site change.
-11. **Sefer HaMaamarim and Melukat overlap** (gap 17). Recorded upstream in `unified/data/vocab/work_relations.json`, but not carried into the sites' data (no `Subject.parent` or relation field), so the board keeps `nest` in site.json. Wanted: the relation in `subjects.json`.
+11. **Sefer HaMaamarim and Melukat overlap** (gap 17; integration-todo row 22). **Done** (2026-12-14): `unified/data/vocab/work_relations.json` is carried into `subjects.json` as `Subject.also_in` on the Melukat work (`{sid: work:sefer_hamaamarim, relation: same_maamarim, section: sec:sefer_hamaamarim:rebbe}`); the board shows Melukat as a sub-entry of Sefer HaMaamarim from it, and the `nest` setting is gone from site.json. Pages unchanged.
 12. **Dates** (gap 1). 116 of 1,555 rows have a stated year (`class_date.taught_year`: HM file names), all on a few HM classes: only those three courses say when they were taught; no "latest" or by-year page (7%).
 13. **Section labels** (gap 7 **Open**): 49 sections archive-wide still have no `label_en`.
 

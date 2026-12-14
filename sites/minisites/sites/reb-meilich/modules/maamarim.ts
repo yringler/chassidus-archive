@@ -77,7 +77,7 @@ const maamarim: ModuleDef = {
     }
     for (const r of loose) g(groupOf(r)).loose.push(r);
     const year = (sid: string) => ctx.model.pieces.get(sid)?.year ?? 1e6;
-    const ord = (sid: string) => ctx.subject(sid)?.ord ?? 1e6;
+    const ord = (sid: string) => ctx.model.pieces.get(sid)?.ord ?? 1e6;   // `Piece.ord` (unified pieces `ord`)
     const byYear = p['order'] === 'year';
     const keys = [...groups.keys()].sort((a, b) => (a === '' ? 1 : 0) - (b === '' ? 1 : 0) || secOrd(a) - secOrd(b));
     const list = (k: string): string => {

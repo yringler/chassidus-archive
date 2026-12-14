@@ -44,7 +44,7 @@ const rySection: ModuleDef = {
     }
     ctx.cache(`ry:dropped:${route.path}`, () => new Set(gone.map((pg) => ctx.base + pg.path)));
     const byPiece = params(route)['group'] === 'piece';
-    const pieceOrd = (rows: RecordingDetail[]) => (rows[0]?.piece_sid ? (ctx.subject(rows[0].piece_sid)?.ord ?? 1e6) : 2e6);
+    const pieceOrd = (rows: RecordingDetail[]) => (rows[0]?.piece_sid ? (ctx.model.pieces.get(rows[0].piece_sid)?.ord ?? 1e6) : 2e6);
     for (const pg of all) {
       const d = pg.data as { chunks: { group: { one?: boolean }; rows: RecordingDetail[] }[]; paging?: { pages: number } };
       for (const c of d.chunks) c.rows = seriesOrder(c.rows);

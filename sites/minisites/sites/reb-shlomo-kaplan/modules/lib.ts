@@ -77,6 +77,8 @@ export interface Course {
   key: string;
   /** `courses.json` `method`: `piece`, `section`, `work_year`, `unit`, `stem` … */
   rule: string;
+  /** `courses.json` `subject`: the piece, section or work the course is keyed on; null for the other rules. */
+  subject: Sid | null;
   rows: Row[];
   tracks: Track[];
   label: Bilingual;
@@ -96,15 +98,6 @@ export interface Course {
 /** Session order: `part_no` as the data gives it (holes kept), then the catalog order. */
 export function sessionSort(rows: Row[]): Row[] {
   return [...rows].sort((a, b) => (a.part_no ?? 1e9) - (b.part_no ?? 1e9) || a.o - b.o);
-}
-
-/** The deepest of a row's works (a subject whose parent is one of the others): names a `work_year` course. */
-function deepestWork(ctx: SiteCtx, r: Row): Sid | null {
-  for (const w of r.work) {
-    const hasChild = r.work.some((x) => x !== w && parentSid(ctx, x) === w);
-    if (!hasChild) return w;
-  }
-  return null;
 }
 
 export function parentSid(ctx: SiteCtx, sid: Sid): Sid | null {
@@ -127,26 +120,20 @@ function sectionUnder(ctx: SiteCtx, r: Row, work: Sid): Sid | null {
 }
 
 /**
- * A course's label: `courses.json` `name`, in English too where the data has an English label for
- * what the course is keyed on (the piece's subject; for `work_year`, the work and the year).
+ * A course's label: `courses.json` `name`, and `name_en` where the data has an English label for what
+ * the course is keyed on (unified `courses.py` `course_names`: `subject_label`, `work_year_label`). A
+ * `work_year` course's Hebrew is its work (`subject`) and its year (`year`) in Hebrew numerals, as the
+ * year is written elsewhere on the site.
  */
 function courseLabel(ctx: SiteCtx, d: DataCourse, first: Row): Bilingual {
   const name = d.name ?? first.id;
-  if (d.method === 'piece' && first.piece_sid) {
-    const pc = ctx.model.pieces.get(first.piece_sid);
-    const s = ctx.subject(first.piece_sid);
-    const he = pc?.label_he ?? s?.label_he ?? name;
-    return { he, en: s?.label_en ?? he };
+  const en = d.name_en ?? name;
+  if (d.method === 'work_year' && d.subject) {
+    const y = d.year ? yearNum(d.year) : null;
+    const he = subjBi(ctx, d.subject).he;
+    return { he: y ? `${he} ${hebYear(y)}` : he, en };
   }
-  if (d.method === 'work_year') {
-    const w = deepestWork(ctx, first);
-    if (w) {
-      const y = first.year[0] ? yearNum(first.year[0]) : null;
-      const base = subjBi(ctx, w);
-      return y ? { he: `${base.he} ${hebYear(y)}`, en: `${base.en} ${y}` } : base;
-    }
-  }
-  return { he: name, en: name };
+  return { he: name, en };
 }
 
 function trackOf(r: Row): string {
@@ -214,13 +201,13 @@ export function courses(ctx: SiteCtx): Course[] {
       const tracks: Track[] = [...tm.entries()]
         .map(([key, rs]) => ({ key, l: rs[0]?.l ?? null, series: rs[0]?.series_id ?? null, label: trackLabel(ctx, key, rs, tm), rows: rs }))
         .sort((a, b) => (LANG_ORDER[a.l ?? ''] ?? 9) - (LANG_ORDER[b.l ?? ''] ?? 9) || (ctx.model.series.get(a.series ?? '')?.series_no ?? 0) - (ctx.model.series.get(b.series ?? '')?.series_no ?? 0) || a.key.localeCompare(b.key));
-      const pieceSlug = d.method === 'piece' && first.piece_sid ? ctx.subject(first.piece_sid)?.slug : undefined;
+      const pieceSlug = d.method === 'piece' && d.subject ? ctx.subject(d.subject)?.slug : undefined;
       const key = pieceSlug ? `m-${slug(pieceSlug)}` : `c-${d.id}`;
       if (keys.has(key)) throw new Error(`reb-shlomo-kaplan: course key ${key} is shared by two courses`);
       keys.add(key);
       const work = d.work;
       out.push({
-        id: d.id, key, rule: d.method, rows, tracks, farbrengen, work,
+        id: d.id, key, rule: d.method, subject: d.subject ?? null, rows, tracks, farbrengen, work,
         group: work ? groupOf(ctx, conf.get(work), work, first) : null,
         label: courseLabel(ctx, d, first),
         missing: d.missing_parts ?? [],

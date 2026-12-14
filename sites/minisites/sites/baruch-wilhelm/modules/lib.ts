@@ -12,7 +12,7 @@
  *   - chapters are the row's `section` sid under the book's work (`Subject.parent`), in book order
  *     (`Subject.ord`, team 5: the title page and the introductions first); parshiyos its `parsha` sid, the
  *     extra cells (Megillas Esther) a configured `section` sid; the maamarim inside a parsha in the order of
- *     their pieces (`Subject.ord` of `piece_sid`, `ord_method` `occasion`: the day of the year, then the
+ *     their pieces (`Piece.ord` of `piece_sid`, `ord_method` `occasion`: the day of the year, then the
  *     sefer's order where the data has it, then the name), then `Series.r`.
  */
 import type { Bilingual, RecordingDetail, Series, Unit } from '@tlt/data/types';
@@ -235,14 +235,9 @@ export function gridIndex(ctx: SiteCtx, secs: (Sec & { short?: string })[], kind
 
 /**
  * The speaker's name from the speaker record (`speakers.json` `name_he`, `name_en`, `name_en_method`): the
- * home page's heading. site.json's `name` (the header, the registry) must say the same; the build warns
- * when it does not.
+ * home page's heading. The site's name (the header, the registry) is the same record (site.json
+ * `name_from: "speaker"`).
  */
 export function speakerName(ctx: SiteCtx): string {
-  const sp = speakerId(ctx);
-  const pair = ctx.speakerPair(sp);
-  if (pair && (pair[0] !== ctx.site.name.he || pair[1] !== ctx.site.name.en)) {
-    console.warn(`baruch-wilhelm: site.json name ${JSON.stringify(ctx.site.name)} differs from speaker ${sp}'s record (${pair[0]} / ${pair[1]})`);
-  }
-  return ctx.speakerHtml(sp);
+  return ctx.speakerHtml(speakerId(ctx));
 }

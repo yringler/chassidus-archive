@@ -97,7 +97,7 @@ const course: ModuleDef = {
     const progress = `<div class="ms-progress" data-ms-progress><progress max="${c.rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(c.rows.length)} ${ctx.t('heard')}</span></div>`;
 
     // Other teachers on this maamar: the `maamarim` collection's page (its key: maamarim/modules/lib.ts pieceKey).
-    const sid = c.rule === 'piece' ? c.rows[0]?.piece_sid ?? null : null;
+    const sid = c.rule === 'piece' ? c.subject : null;
     const pc = sid ? ctx.model.pieces.get(sid) : undefined;
     // Counted as that page counts them: teachers other than him, and the Rebbe's own recording apart.
     const otherSp = pc ? pc.speakers.filter((x) => x !== SPEAKER && x !== REBBE) : [];

@@ -15,6 +15,7 @@ import { bundleClient, bundleFrameworkOnly } from './bundle';
 import { loadModel } from './data';
 import { deriveCycle, deriveDays } from './derive';
 import { copyFonts } from './fonts';
+import { resolveName } from './config';
 import { generateSite, loadSiteModules, readSite, write, type Built } from './generate';
 import { cspHash, DATE_SCRIPT, SCHEME_SCRIPT } from './layout';
 import { DEFAULT_DATA, DEFAULT_OUT, FIXTURE_DATA, NODE_MODULES, SITES_DIR } from './paths';
@@ -90,7 +91,8 @@ async function main(): Promise<void> {
   const opts = { model, env, days, out, js: js.name, langSnippet: lang.snippet };
   for (const s of slugs) {
     const dir = join(SITES_DIR, s);
-    const site = readSite(dir);
+    // `name_from: "speaker"`: the name (header, titles and the registry entry below) is the speaker record's.
+    const site = resolveName(readSite(dir), (id) => model.speakers.get(id));
     if (site.slug !== s) throw new Error(`sites/${s}/site.json: slug is "${site.slug}"`);
     const b = generateSite(site, dir, { ...opts, siteModules: await loadSiteModules(site, dir) });
     built.push(b);

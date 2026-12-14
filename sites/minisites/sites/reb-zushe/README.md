@@ -17,10 +17,10 @@ Build: `npm run build:mini -- --site reb-zushe` (in `sites/`).
 | module | does |
 |---|---|
 | `lib.ts` | `courses` (units with `min` rows or more, `units[].ord` order), `occasionsOf` (`cal` with role occasion, a month dropped when one of its days is there), the course card, hemshech places, sister-site hrefs |
-| `site:home` | framework `home` hero and continue, plus the what-a-course-is line, doors (counts from `where` + `courses: only/none` + `occasion` + `kind: summary/other`), start-here (a step's `then` links the next courses), the courses by occasion as closed groups |
+| `site:home` | framework `home` hero and continue, plus the what-a-course-is line, doors (counts from `where` (the summaries: the select operator `{"class_kind": "summary"}`) + `courses: only/none` + `occasion`), start-here (a step's `then` links the next courses), the courses by occasion as closed groups |
 | `site:courses` | the courses by Rebbe and sefer (`rebbe`, piece `owner`), then year |
 | `site:course` | framework `course` `by: "unit"`, titled with the maamar, chips for PDF, text online, occasion, sefer, and the maamarim and moadim sites |
 | `site:occasions` | index and per-occasion pages (`:cal` = `ctx.sectionKey`, as on moadim): courses, then single classes |
-| `site:groups` | a page of labelled closed groups over a scope (`where`, `courses`, `kind`: lib `byKind` on `class_kind`); every row of the scope must fall in exactly one group (the build fails otherwise); `split` by hemshech maamar, piece or section |
+| `site:groups` | a page of labelled closed groups over a scope (`where`, with the framework's `class_kind` operator for the summaries; `courses`); every row of the scope must fall in exactly one group (the build fails otherwise); `split` by hemshech maamar, piece or section |
 
 Nothing reads a title or a label's text.

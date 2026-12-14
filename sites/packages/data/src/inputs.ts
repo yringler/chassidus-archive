@@ -244,6 +244,16 @@ export interface UCourse {
   missing_method: 'part_numbers' | null;
   course_ord: number;
   course_ord_method: 'speaker_work_place';
+  /**
+   * The sids the course is keyed on (`courses.py` `keyed_subject`): the piece (`piece`), the section
+   * (`section`), or the deepest work (`work_year`) and its year sid; null for the other rules. And an English
+   * name where the data has an English label for that subject (`name_en_method`: `subject_label`,
+   * `work_year_label`). Absent in older builds.
+   */
+  subject?: string | null;
+  year?: string | null;
+  name_en?: string | null;
+  name_en_method?: 'subject_label' | 'work_year_label' | null;
 }
 
 export interface USeriesLink {
@@ -451,6 +461,14 @@ export interface TeacherHemshech {
   folders: { folder_path: string; course_path: string; course_name: string }[];
 }
 
+/**
+ * `../unified/data/vocab/work_relations.json`: relation `same_maamarim`: every maamar of `work` is also printed
+ * in `also_in` (in `also_in_section`, the series of `rebbe`); neither is a part of the other.
+ */
+export interface WorkRelationsVocab {
+  relations: { work: string; relation: 'same_maamarim'; also_in: string; also_in_section?: string | null; rebbe?: string | null }[];
+}
+
 /** `../unified/data/vocab/hemshechim.json`: the hand-made maamar list (its matching rules are not read here). */
 export interface HemshechVocab {
   hemshechim: {
@@ -638,6 +656,8 @@ export interface Inputs {
   recordingDates: Dataset<URecordingDates>;
   gurariHemshech: TeacherHemshech;
   hemshechim: HemshechVocab;
+  /** `../unified/data/vocab/work_relations.json` (hand-made, data gap 17): how two works a row carries together relate. Empty when absent. */
+  workRelations: WorkRelationsVocab;
   gurari: Teacher;
   baras: Teacher;
   /** Added in pipeline d1-11. */
@@ -704,6 +724,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     recordingDates: ds('../unified/data/recording_dates'),
     gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
+    workRelations: existsSync(join(sitesRoot, '../unified/data/vocab/work_relations.json')) ? vocabFile<WorkRelationsVocab>('work_relations') : { relations: [] },
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', BARAS_ID, bSync.artist),
     zichronos: {

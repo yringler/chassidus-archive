@@ -48,7 +48,7 @@
     {"path": "/tefila/all/", "module": "site:plus", "title": {"he": "שיעורים בנושא תפילה", "en": "Classes on prayer"}, "params": {"inner": "shelf", "links": [{"href": "/tefila/", "label": {"he": "הדרך", "en": "The path"}}], "where": {"has": ["topics", "topic:tefila"]}, "sort": "class", "chips": ["l"]}},
 
     {"path": "/sefarim/", "module": "site:index", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
-      "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "skip": ["work:kuntresim", "work:tanya"], "nest": {"work:sefer_hamaamarim_melukat": "work:sefer_hamaamarim"}, "intro": {"he": "שיעוריו לפי ספר. התניא לפי חלק ופרק; לכל ספר אחר רשימה לפי סדר השיעורים.", "en": "His classes by sefer. Tanya by part and chapter; every other sefer as a list in class order."}}},
+      "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "skip": ["work:kuntresim", "work:tanya"], "intro": {"he": "שיעוריו לפי ספר. התניא לפי חלק ופרק; לכל ספר אחר רשימה לפי סדר השיעורים.", "en": "His classes by sefer. Tanya by part and chapter; every other sefer as a list in class order."}}},
     {"path": "/sefarim/:key/", "module": "site:index", "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "skip": ["work:kuntresim", "work:tanya"], "sort": "class", "chips": ["l"]}},
     {"path": "/sefarim/tanya/likkutei-amarim/", "module": "site:toc", "params": {"work": "work:tanya/likkutei_amarim", "hide_empty": true}, "title": {"he": "לקוטי אמרים", "en": "Likkutei Amarim"}},
     {"path": "/sefarim/tanya/shaar-hayichud/", "module": "site:toc", "params": {"work": "work:tanya/shaar_hayichud", "hide_empty": true}, "title": {"he": "שער היחוד והאמונה", "en": "Shaar HaYichud VehaEmunah"}},

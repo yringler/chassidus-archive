@@ -810,6 +810,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       if (d.speaker_id !== null) t.sp.add(d.speaker_id);
     }
   }
+  const ALSO_IN = new Map(inp.workRelations.relations.filter((x) => ALL.has(x.work) && ALL.has(x.also_in)).map((x) => [x.work, {
+    sid: x.also_in, relation: x.relation, section: x.also_in_section && ALL.has(x.also_in_section) ? x.also_in_section : null,
+  }]));
+  for (const x of inp.workRelations.relations) if (!ALL.has(x.work) || !ALL.has(x.also_in)) warnings.push(`vocab/work_relations.json: ${x.work} or ${x.also_in} is not a subject`);
   const subjects: Subject[] = SIDS.map((s, i) => {
     const row = ALL.get(s) as USubject;
     const slug = subjectSlug(s, row.key);
@@ -827,6 +831,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       // d1-13: team 5's level and ord method, carried as they are
       ...(row.level ? { level: row.level as SectionLevel } : {}),
       ...(row.ord_method && row.ord != null ? { ord_method: row.ord_method as NonNullable<Subject['ord_method']> } : {}),
+      // upstream-gaps row 22: vocab/work_relations.json, on the work that is also printed in another
+      ...(ALSO_IN.has(s) ? { also_in: ALSO_IN.get(s) as NonNullable<Subject['also_in']> } : {}),
     };
   });
   const subjectBySid = new Map(subjects.map((s) => [s.sid, s]));
@@ -1001,6 +1007,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const courses: Course[] = [...inp.courses.rows].sort((a, b) => a.course_ord - b.course_ord).map((c) => ({
     id: c.key, speaker_id: c.speaker_id, method: c.course_method, name: c.name, work: c.work,
     r: (byCourse.get(c.key) ?? []).sort((a, b) => a - b), missing_parts: c.missing_parts, ord: c.course_ord,
+    // upstream-gaps row 21: what the course is keyed on, and its English name (unified courses.py `course_names`)
+    key: c.course_key,
+    ...(c.subject !== undefined ? { subject: c.subject, year: c.year ?? null, name_en: c.name_en ?? null, name_en_method: c.name_en_method ?? null } : {}),
   }));
 
   // ---- pieces
@@ -1030,6 +1039,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(ALL.get(s.sid)?.label_year !== undefined ? { label_year: ALL.get(s.sid)?.label_year ?? null } : {}),
       ...(up?.ext_url && (extSrc === 'chabadorg' || extSrc === 'chabadlibrary') ? { ext_url: up.ext_url, ext_src: extSrc } : {}),
       ...(up?.work && up.work_method ? { work_method: up.work_method } : {}),
+      // upstream-gaps row 22: team 5's section and ord, carried as they are
+      ...(up?.section && up.section_method ? { section: up.section, section_method: up.section_method } : {}),
+      ...(up?.ord != null && up.ord_method ? { ord: up.ord, ord_method: up.ord_method } : {}),
     };
   });
 

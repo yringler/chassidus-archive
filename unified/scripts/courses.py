@@ -26,7 +26,9 @@ course. A recording that is not canonical takes its canonical member's course (m
 Course columns: `key` (40-bit hash of 'course|<speaker>|<course_key>'), `course_key` (`p:<piece sid>`,
 `c:<section sid>`, `w:<work sid>:<year sid or ''>`, `s:<ser_id>` (rules class and series), `u:<uid>`, `t:<stem>`), `speaker_id`,
 `course_method`, `name` (the piece's, section's or work's subject label (with the year's), the series'
-`name`, the class's `title`, or the stem), `work` (the top work of the first recording's piece owner or
+`name`, the class's `title`, or the stem), `subject` and `year` (the sids the key names: the piece, the
+section, or the work and its year; null for the other rules: `keyed_subject`), `name_en` and
+`name_en_method` (`subject_label`, `work_year_label`, else null: `course_names`), `work` (the top work of the first recording's piece owner or
 deepest work: the sefer the course sits under), `recordings` (canonical members), `hours`, `langs`,
 `series_ids` (the series its recordings are in), `classes` (their primary classes, at most 40),
 `missing_parts`, `missing_method`, `course_ord`, `course_ord_method`.
@@ -49,6 +51,7 @@ import ids
 import series_order
 
 METHODS = ('class', 'piece', 'section', 'work_year', 'series', 'unit', 'stem')
+NAME_EN_METHODS = ('subject_label', 'work_year_label')
 MAX_CLASSES = 40
 MAX_PART = 200
 
@@ -99,6 +102,50 @@ def course_key(r, ser, parent, his_units):
     return None, None
 
 
+def keyed_subject(how, ck):
+    """(subject sid, year sid) the course is keyed on, read from its own key (not from any text): the piece
+    (`piece`), the section (`section`) or the deepest work and its year (`work_year`); (None, None) for the
+    other rules, whose key is a series, a class or a title stem."""
+    rest = ck[2:]
+    if how in ('piece', 'section'):
+        return rest, None
+    if how == 'work_year':
+        if ':year:' in rest:
+            w, _, y = rest.rpartition(':year:')
+            return w, f'year:{y}'
+        return rest.rstrip(':'), None
+    return None, None
+
+
+def course_names(how, ck, label, label_en, ser, classes):
+    """(name, name_en, name_en_method) of a course from what it is keyed on.
+
+    `name`: the keyed subject's label (with the year's), the series' `name`, the class's `title`, or the stem.
+    `name_en` is set only where the data has an English label for what the course is keyed on
+    (`name_en_method`): `subject_label` (a piece or section course: that subject's `label_en`),
+    `work_year_label` (a work_year course: the work's `label_en`, then the year's `label_en` when it has one;
+    the year alone is never enough). Else both null: no source gives an English name for a series, a class
+    or a title stem, and the Hebrew `name` is not translated."""
+    rest = ck[2:]
+    subj, yr = keyed_subject(how, ck)
+    if how in ('piece', 'section'):
+        name = label.get(subj)
+        en = label_en.get(subj)
+        return name, en, ('subject_label' if en else None)
+    if how == 'work_year':
+        name = ' '.join(x for x in (label.get(subj), label.get(yr) if yr else None) if x) or None
+        w_en = label_en.get(subj)
+        if not w_en:
+            return name, None, None
+        en = ' '.join(x for x in (w_en, label_en.get(yr) if yr else None) if x)
+        return name, en, 'work_year_label'
+    if how in ('series', 'class'):
+        return ser[int(rest)]['name'], None, None
+    if how == 'unit':
+        return classes[int(rest)]['title'], None, None
+    return rest, None, None
+
+
 def missing_parts(rows):
     nums = {r['title_part'] if r['title_part'] is not None else r['part_no'] for r in rows}
     nums.discard(None)
@@ -112,6 +159,7 @@ def apply(ctx, rows, class_rows):
     parent = {s['sid']: s['parent_sid'] for s in subjects}
     facet = {s['sid']: s['facet'] for s in subjects}
     label = {s['sid']: s['label_he'] or s['label_en'] for s in subjects}
+    label_en = {s['sid']: s['label_en'] for s in subjects if s['label_en']}
     ser = {s['ser_id']: dict(s) for s in ctx.rows('series')}
     pieces_of = collections.defaultdict(set)
     for r in rows:
@@ -164,20 +212,8 @@ def apply(ctx, rows, class_rows):
         first = mem[0]
         how = first['course_method']
         ck = keys[cid]
-        rest = ck[2:]
-        if how == 'piece':
-            name = label.get(rest)
-        elif how == 'section':
-            name = label.get(rest)
-        elif how == 'work_year':
-            w, _, y = rest.rpartition(':year:') if ':year:' in rest else (rest.rstrip(':'), '', '')
-            name = ' '.join(x for x in (label.get(w), label.get(f'year:{y}') if y else None) if x) or None
-        elif how in ('series', 'class'):
-            name = ser[int(rest)]['name']
-        elif how == 'unit':
-            name = classes[int(rest)]['title']
-        else:
-            name = rest
+        subj, yr_sid = keyed_subject(how, ck)
+        name, name_en, name_en_method = course_names(how, ck, label, label_en, ser, classes)
         own = pieces_owner.get(first['piece_sid']) if first['piece_sid'] else None
         own = own if own and own in (first['work'] or []) else deepest_work(first['work'], parent)
         work = top_work(own, parent, facet) if own else None
@@ -195,6 +231,7 @@ def apply(ctx, rows, class_rows):
         sers = sorted({r['series_id'] for r in mem if r['series_id'] is not None})
         cls = sorted({r['class_uid'] for r in mem if r['class_uid'] is not None})
         out.append({'key': cid, 'course_key': ck, 'speaker_id': sp, 'course_method': how, 'name': name,
+                    'subject': subj, 'year': yr_sid, 'name_en': name_en, 'name_en_method': name_en_method,
                     'work': work, 'recordings': len(mem),
                     'hours': round(sum(r['duration_s'] or 0 for r in mem) / 3600, 2),
                     'langs': sorted({r['lang'] for r in mem if r['lang']}) or None,
@@ -214,6 +251,9 @@ def apply(ctx, rows, class_rows):
     for m in METHODS:
         ctx.fact(f'courses_{m}', by[m])
     ctx.fact('courses', len(out))
+    by_en = collections.Counter(c['name_en_method'] for c in out)
+    for m in NAME_EN_METHODS:
+        ctx.fact(f'courses_name_en_{m}', by_en[m])
     ctx.fact('recordings_in_course', sum(1 for r in rows if r['course_id'] is not None))
     ctx.fact('courses_with_missing_parts', sum(1 for c in out if c['missing_parts']))
     ctx.log(f'{len(out)} courses {dict(by)}; {ctx.facts["recordings_in_course"]} recordings in one')

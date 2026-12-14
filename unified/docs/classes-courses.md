@@ -76,10 +76,19 @@ A non-canonical recording takes its canonical member's course (`cluster`). **[V]
 
 **Check against Reb Leibel's hand list** (the `course` entries in `sites/minisites/sites/reb-leibel/site.json`: 11 classes). Seven classes are one course each, exactly: 30667 (`series`), 30672, 30671, 30669, 30668, 30674, 30670 (`class`; without the new rule the piece rule cut the four Samach-Vav classes into 22 maamar courses). Four differ by design, because a course here, as on Kaplan's site, is the speaker's teaching of a text in every language and on both sites: Yiddish 30673 and English 600 are one `work_year` course (Kuntres uMaayan, 43 rows, two languages); 30666 is one course with the 29 otzer Etz HaChaim rows (46); 30676 (נר חנוכה) is one `piece` course with its 17 otzer parts (26). A site that wants one language or one source picks those rows of the course by `lang` or `src`.
 
+### What a course is keyed on, and its English name (`subject`, `year`, `name_en`)
+
+Added in the upstream-gaps round (sites integration-todo row 21), `courses.py` `keyed_subject` and `course_names`, tests in `test_units.py` `test_course_names`.
+
+- `subject`, `year`: the sids the course's own key names, so a reader need not take `course_key` apart: the piece (`piece`, 1,946), the section (`section`, 57), or the deepest work and its year sid (`work_year`, 158; `year` null for the 2 keyed on a work with no year). Null for `class`, `series`, `unit` and `stem`, whose key is a series, a class or a title stem. Not derived: read from the rule's key.
+- `name_en`, `name_en_method`: an English name where the data has an English label for what the course is keyed on. **Derived** (from labels, not from text): `subject_label` (the piece's or section's subjects `label_en`; **[V]** 347: 341 pieces, 6 sections) and `work_year_label` (the work's `label_en`, then the year's `label_en`, `Derech Mitzvosecha 5784`, `Hadranim 5749`; **[V]** 156). Null on the other 3,478: 1,605 pieces and 51 sections with no `label_en` (most maamarim have no English source; `pieces/` `label_en` covers sichos and vocab pieces), the 2 kuntresim with no English work label, and every `class`, `series`, `unit` and `stem` course (no source names them in English; `name` is never translated).
+- Why: reb-shlomo-kaplan's site built this label in its page code from the first row's piece subject or its "deepest work" and year; the course row now carries it.
+- What it gets right and wrong: right where the label is (`תקעו בחודש שופר` → `Tik'u VaChodesh`, `חלק ו' - שמות - שיחה ב'` → `Vol. 6 - Shemos - Sicha 2`). A section course's English name is only the section's own label (`Chapter 4`, as the Hebrew `name` is `פרק ד`), without its work; a reader shows it under the work. A `work_year` name gives the year as a number (`5749`), where the Hebrew `name` has the year's label (`תשמט`).
+
 ## Fields added, by dataset
 
 - `recordings/`: `title_part_method` value `chelek` (with `title_stem`, `title_part`).
 - `classes/`: `class_method`, `speaker_id`, `lang`, `lang_method`, `work`, `work_method`, `piece_sid`, `primary_parts`, `run_no`, `runs`, `run_method`; `title_method` values `chelek_stem`, `speaker_parent`.
 - `series/`: `series_method`, `series_pos_method`; `name_method` values `hm_path_work`, `hm_shelf_speaker`, `otzer_subject_lang`; new series rows of the three new methods.
 - `placements/` (new, key `rid`): `class_uid`, `class_ord`, `class_method`, `series_pos`, `series_ids`, `series_ids_method`, `course_id`, `course_method`. A separate dataset because the recordings shards are within 4% of the 256 KB cap.
-- `courses/` (new, key `key`).
+- `courses/` (new, key `key`); `subject`, `year`, `name_en`, `name_en_method` (upstream-gaps round).

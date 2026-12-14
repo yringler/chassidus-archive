@@ -101,11 +101,11 @@ function volumeGroups(ctx: SiteCtx, rows: RecordingDetail[], work: number): Grou
   });
 }
 
-/** Rows by piece, pieces in their `Subject.ord` order, rows with none last. */
+/** Rows by piece, pieces in their order (`Piece.ord`, unified pieces `ord`), rows with none last. */
 function byPiece(ctx: SiteCtx, rows: RecordingDetail[]): { piece: string | null; rows: RecordingDetail[] }[] {
   const m = new Map<string | null, RecordingDetail[]>();
   for (const r of rows) m.set(r.piece_sid, [...(m.get(r.piece_sid) ?? []), r]);
-  const ord = (p: string | null) => (p ? (ctx.subject(p)?.ord ?? 1e6) : 2e6);
+  const ord = (p: string | null) => (p ? (ctx.model.pieces.get(p)?.ord ?? 1e6) : 2e6);
   return [...m.entries()].sort((a, b) => ord(a[0]) - ord(b[0])).map(([piece, rs]) => ({ piece, rows: rs }));
 }
 

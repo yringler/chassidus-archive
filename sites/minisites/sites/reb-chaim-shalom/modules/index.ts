@@ -196,11 +196,11 @@ const ryIndex: ModuleDef = {
     const link = (k: string) => (by === 'work' ? tocHref(ctx, k) : null) ?? keyHref(ctx, p, k);
     const items: string[] = [];
     const nested = by === 'work';
-    // `nest`: works shown as a sub-entry of another work that holds the same rows (site.json),
-    // besides a part of a work (`work:tanya/likkutei_amarim` under `work:tanya`).
-    const nest = (p['nest'] && typeof p['nest'] === 'object' ? p['nest'] : {}) as Record<string, string>;
+    // A work that prints the same maamarim as another (`Subject.also_in`, unified vocab/work_relations.json:
+    // Melukat and Sefer HaMaamarim) is shown as a sub-entry beside it, not as a part of it; and a part of a
+    // work (`work:tanya/likkutei_amarim` under `work:tanya`) under the work.
     const parentOf = (k: string): string | null => {
-      const n = nest[k];
+      const n = by === 'work' ? ctx.subject(k)?.also_in?.sid : undefined;
       if (n && m.has(n)) return n;
       const cut = k.lastIndexOf('/');
       return cut > 0 && m.has(k.slice(0, cut)) ? k.slice(0, cut) : null;

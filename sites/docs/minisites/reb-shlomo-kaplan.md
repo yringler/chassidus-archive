@@ -34,7 +34,7 @@ Result **[V]**: 120 courses (111 plus 9 farbrengens): `piece` 96 (the Likkutei S
 
 URL keys: a maamar course is `m-<piece subject slug>` as before; every other course is `c-<courses.json id>` (the id is a hash of speaker and course key, stable across builds). The `start` picks in `site.json` name `c-61585029243` (Kuntres Inyana) and `c-933685736464` (Derech Mitzvosecha, the mitzva of believing in G-dliness).
 
-Labels: `courses.json` `name`, with the English from the data where it has one: a piece course is `Piece.label_he` and the piece subject's `label_en` (`Vol. 25 - Noach - Sicha 2` for a sicha); a `work_year` course the deepest work's labels and the year (`Hadranim 5735`).
+Labels: `courses.json` `name`, with `name_en` where the data has one (unified `courses.py` `course_names`, `name_en_method`): a piece course's English is the piece's `label_en` (`subject_label`: `Vol. 25 - Noach - Sicha 2` for a sicha), a `work_year` course's the work's and the year's (`work_year_label`: `Hadranim 5735`); its Hebrew is the work (`courses.json` `subject`) and the year (`year`) in Hebrew numerals. A maamar course's URL key is the slug of its `subject`.
 
 **Kuntres Inyana, se'if by se'if.** Each of its 23 sessions now carries the se'ifim it covers (`section`, method `title`, level `seif`; data gap 6). The course page opens with a table (closed by default): each se'if in book order (`Subject.ord`) with the session numbers of the Yiddish and the English track on it, each linking its session. Any course in two or more tracks whose sessions all carry a section of level se'if, chapter, os or siman gets it; today only Kuntres Inyana does.
 
@@ -75,11 +75,12 @@ Switched to the data's fields on 2026-12-14 (`../integration-todo.md`, "Data gap
 2. **Se'if** for Kuntres Inyana (row 6, Done): the se'if table on its course page. **Open: the Hadran (26 rows) has no se'if in any title**, so its tracks cannot be aligned.
 3. **Likkutei Sichos sicha identity** (row 8, Done): 41 of 42 rows carry the sicha; the site's own label (parsha or day · volume, for a course keyed on an HM class) is gone. One row has no sicha and stays a `stem` course (`י' כסלו`).
 4. **A course record** (row 5, Done): `courses.json` and `RecordingDetail.course` replace the site's 6-rule join; its `missing_parts` replaces the site's own count of holes.
+5. **What a course is keyed on, and its English name** (integration-todo row 21, Done 2026-12-14): `courses.json` carries `key` (unified `course_key`), `subject`, `year`, `name_en`, `name_en_method`. The site's lookups of the first row's piece subject and of its "deepest work" (`deepestWork`) are gone; the pages are byte-identical to before. His 120 courses: `name_en` on 26 pieces and 3 `work_year`; the 70 other pieces, 9 mitzvos (`section`), 8 farbrengens (`unit`) and 4 `stem` courses have none (no English label in the data) and show `name` in both languages.
 
 Still open:
 - **Page reference** (`page_ref`): about 319 file names carry `page_<n>`; Torah Or / Likkutei Torah titles carry the daf. Not asked of the data teams yet.
 - **Biography** for /about/: in no source (row 14).
-- **An English name for a course** keyed on a section or a stem: `courses.json` gives `name` in one language and not the subject it was keyed on (`course_key` stays in unified). The site reads the piece's subject for maamar courses and the deepest work for `work_year` ones; carrying the keyed subject sid (or `name_en`) into `courses.json` would let it drop that.
+- **English names** for the 9 Derech Mitzvosecha mitzvos and 70 maamarim: their subjects have no `label_en` (no English source), so `name_en` is null.
 - The Yiddish Kuntres Inyana sessions mostly carry one se'if while their file names name a range (`seif_1-3`); the title names only the first. Worth a look upstream.
 
 ## Acceptance

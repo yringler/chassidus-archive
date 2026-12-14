@@ -32,7 +32,7 @@ function bySicha(ctx: SiteCtx, rows: RecordingDetail[]): { piece: string | null;
     const k = r.piece_method === 'ls_sicha' ? r.piece_sid : null;
     m.set(k, [...(m.get(k) ?? []), r]);
   }
-  const ord = (p: string | null) => (p ? (ctx.subject(p)?.ord ?? 1e6) : 2e6);
+  const ord = (p: string | null) => (p ? (ctx.model.pieces.get(p)?.ord ?? 1e6) : 2e6);
   const inClass = (a: RecordingDetail, b: RecordingDetail) => ordIn(a, uid) - ordIn(b, uid) || a.o - b.o;
   return [...m.entries()].sort((a, b) => ord(a[0]) - ord(b[0])).map(([piece, rs]) => ({ piece, rows: [...rs].sort(inClass) }));
 }

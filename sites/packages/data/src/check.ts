@@ -170,7 +170,8 @@ export const SubjectC = obj({
   short: obj({ he: nul(str), en: nul(str), method: lit('vocab', 'work_prefix', 'year_section', 'volume') }),
   level: lit('volume', 'rebbe', 'year', 'book', 'parsha', 'hilchos', 'maamar', 'front_matter', 'named', 'chapter', 'os', 'siman', 'seif'),
   ord_method: lit('front_matter', 'number', 'vocab', 'occasion', 'ext_ord', 'label'),
-}, ['total', 'kind', 'n', 'cal_kind', 'short', 'level', 'ord_method']);
+  also_in: obj({ sid: str, relation: lit('same_maamarim'), section: nul(str) }),
+}, ['total', 'kind', 'n', 'cal_kind', 'short', 'level', 'ord_method', 'also_in']);
 
 export const SeriesC = obj({
   id: str, kind: lit('series', 'teacher_folder'), src, speaker_id: nul(int), work: nul(str), section_scope: arr(str), label: str,
@@ -195,8 +196,9 @@ export const SeriesC = obj({
 
 export const PieceC = obj(
   { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label'),
-    label_year: nul(bool), ext_url: str, ext_src: lit('chabadorg', 'chabadlibrary'), work_method: str },
-  ['kind', 'label_year', 'ext_url', 'ext_src', 'work_method'],
+    label_year: nul(bool), ext_url: str, ext_src: lit('chabadorg', 'chabadlibrary'), work_method: str,
+    section: str, section_method: lit('parent', 'recordings'), ord: int, ord_method: str },
+  ['kind', 'label_year', 'ext_url', 'ext_src', 'work_method', 'section', 'section_method', 'ord', 'ord_method'],
 );
 
 export const ClusterC = obj({
@@ -213,7 +215,8 @@ export const UnitC = obj({
 
 export const CourseC = obj({
   id: int, speaker_id: int, method: str, name: nul(str), work: nul(str), r: arr(int), missing_parts: nul(arr(int)), ord: int,
-});
+  key: str, subject: nul(str), year: nul(str), name_en: nul(str), name_en_method: nul(lit('subject_label', 'work_year_label')),
+}, ['key', 'subject', 'year', 'name_en', 'name_en_method']);
 
 export const HemshechC = obj({
   key: str, work: str, name: bilingual, years: bilingual,

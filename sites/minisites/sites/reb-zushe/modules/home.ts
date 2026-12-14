@@ -3,9 +3,9 @@
  * is, the doors, "start here", and the courses under occasion headings.
  * params:
  *   what?:  {he,en}                 the line under the hero
- *   doors?: [{href, label, sub?, where?, courses?: "only" | "none", occasion?: true, kind?: "summary" | "other"}]
+ *   doors?: [{href, label, sub?, where?, courses?: "only" | "none", occasion?: true}]
  *           counts: `where` over the selection; `courses` keeps only course rows / drops them;
- *           `occasion` keeps rows with an occasion; `kind` keeps the summaries / drops them (lib `byKind`)
+ *           `occasion` keeps rows with an occasion; the summaries are `where: {"class_kind": "summary"}`
  *   start?: {title, items: [{unit?: id, row?: id, note: {he,en}, then?: [unit ids]}]}   hand-picked, a draft for owner review;
  *           `then` names the courses to go on to, each linked to its page
  *   by_occasion?: {title}
@@ -16,14 +16,14 @@ import home from '../../../framework/modules/home/index';
 import { secId, sections, type Sec } from '../../../framework/modules/util';
 import { archiveHtml, heroLines, speakerTotal, swapHeroStats } from '../../_lib/headline';
 import { num } from '../../../framework/shared/format';
-import { byKind, cardList, courseCard, courseHref, courseIds, courses, occasions, occasionsOf, occHref, oneTeacher, params, pieceName, SEP, type Params } from './lib';
+import { cardList, courseCard, courseHref, courseIds, courses, occasions, occasionsOf, occHref, oneTeacher, params, pieceName, SEP, type Params } from './lib';
 
-interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; courses?: 'only' | 'none'; occasion?: boolean; kind?: 'summary' | 'other' }
+interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; courses?: 'only' | 'none'; occasion?: boolean }
 interface Start { title?: Bilingual; items?: { unit?: number; row?: string; note: Bilingual; then?: number[] }[] }
 
-export function doorRows(ctx: SiteCtx, d: { where?: unknown; courses?: 'only' | 'none'; occasion?: boolean; kind?: 'summary' | 'other' }): RecordingDetail[] {
+export function doorRows(ctx: SiteCtx, d: { where?: unknown; courses?: 'only' | 'none'; occasion?: boolean }): RecordingDetail[] {
   const ids = courseIds(ctx);
-  let rows = byKind(ctx.filter(ctx.rows, d.where), d.kind);
+  let rows = ctx.filter(ctx.rows, d.where);
   if (d.courses === 'only') rows = rows.filter((r) => ids.has(r.id));
   if (d.courses === 'none') rows = rows.filter((r) => !ids.has(r.id));
   if (d.occasion) rows = rows.filter((r) => occasionsOf(ctx, r).length > 0);

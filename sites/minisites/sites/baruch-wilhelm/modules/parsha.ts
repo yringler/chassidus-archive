@@ -121,8 +121,8 @@ const parsha: ModuleDef = {
     const i = cells.findIndex((c) => c.sid === page.data);
     const cell = cells[i] as Cell;
     const ch = chumashim.find((x) => x.cells.includes(cell));
-    // The maamar's place in the sefer (`Subject.ord` of the piece), then the source order.
-    const ord = (c: Cls) => { const ps = c.rows[0]?.piece_sid; return ps ? ctx.subject(ps)?.ord ?? 1e6 : 1e6; };
+    // The maamar's place in the sefer (`Piece.ord`, unified pieces `ord`), then the source order.
+    const ord = (c: Cls) => { const ps = c.rows[0]?.piece_sid; return ps ? ctx.model.pieces.get(ps)?.ord ?? 1e6 : 1e6; };
     const cls = classesOf(ctx, cell.rows).sort((a, b) => ord(a) - ord(b) || a.pos - b.pos);
     const perPiece = new Map<string, number>();
     for (const c of cls) {

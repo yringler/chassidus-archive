@@ -34,6 +34,7 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 |---|---|
 | `slug` | folder name, `[a-z0-9-]` |
 | `name`, `tagline` | `{he, en}`; tagline at most 90 characters |
+| `name_from` | optional `"speaker"`, instead of `name`: the name is the speaker record's (`speakers.json` `name_he`, `name_en`) of the one speaker `select` names (`{"speaker": id}`); the build fills `name` (`build/config.ts` `resolveName`), so the header, the titles and the registry say what the data says |
 | `short_name` | optional `{he, en}`, at most 22 characters each: the site's pill in the landing page's "All collections" directory ("Moadim", "Likkutei Torah"). Defaults to `name`; the index warns when that is over 22 characters |
 | `aka` | optional list of other spellings the landing page's filter also matches, never shown (`["זליגסון"]` beside the data's `זעליגסאן`) |
 | `group` | the landing page's group: `daily`, `calendar`, `sefarim`, `rebbe` (the Rebbe's own voice), `voices` (one teacher each, shown as "Teachers" in compact cards, ordered by hours), `table`, `start`. A new speaker site is `voices` |
@@ -57,7 +58,8 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 `{"like": [col, "piece:none:*"]}` (scalar columns; `*` matches any run, anywhere; null never matches),
 `{"in": [col, [v…]]}`, `{"all": [...]}`, `{"any": [...]}`, `{"not": e}`,
 `{"speaker": 87}`, `{"src": "otzer"}` (sources: hm, otzer, gurari, baras, zichronos), `{"lang_en": true}`, `{"occasion": sid | "*"}`,
-`{"delivered": sid | [sid…] | "*"}`, `{"cycle": "leap" | "regular"}`.
+`{"delivered": sid | [sid…] | "*"}`, `{"cycle": "leap" | "regular"}`,
+`{"class_kind": "summary" | [kinds] | null}` (`class_kind.kind`: `summary`, `supplement`, `course_part`; null = none).
 Top level only: `sources` (default `["hm","otzer"]`), `extra_sources` (adds e.g. `gurari`, `baras`),
 `include_copies` (default false: canonical rows only, which is what the spec counts use).
 

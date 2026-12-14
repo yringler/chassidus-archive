@@ -144,6 +144,28 @@ def test_courses():
     assert mp([{'title_part': None, 'part_no': 1}, {'title_part': None, 'part_no': 2}]) == []
 
 
+def test_course_names():
+    ks = courses.keyed_subject
+    assert ks('piece', 'p:piece:rebbe:5711:באתי_לגני') == ('piece:rebbe:5711:באתי_לגני', None)
+    assert ks('section', 'c:sec:x') == ('sec:x', None)
+    assert ks('work_year', 'w:work:a/b:year:5700') == ('work:a/b', 'year:5700')
+    assert ks('work_year', 'w:work:a:') == ('work:a', None)
+    assert ks('unit', 'u:6') == (None, None) and ks('stem', 't:X') == (None, None)
+    label = {'piece:p': 'באתי לגני', 'sec:x': 'מצות האמנת אלקות', 'work:a': 'דרך מצותיך', 'year:5784': 'תשפד', 'work:k': 'קונטרס'}
+    label_en = {'piece:p': 'Basi LeGani', 'work:a': 'Derech Mitzvosecha', 'year:5784': '5784'}
+    ser = {9: {'name': 'סדרה'}}
+    classes = {6: {'title': 'שיעור'}}
+    cn = lambda how, ck: courses.course_names(how, ck, label, label_en, ser, classes)  # noqa: E731
+    assert cn('piece', 'p:piece:p') == ('באתי לגני', 'Basi LeGani', 'subject_label')
+    assert cn('section', 'c:sec:x') == ('מצות האמנת אלקות', None, None)       # no English label: none made up
+    assert cn('work_year', 'w:work:a:year:5784') == ('דרך מצותיך תשפד', 'Derech Mitzvosecha 5784', 'work_year_label')
+    assert cn('work_year', 'w:work:a:') == ('דרך מצותיך', 'Derech Mitzvosecha', 'work_year_label')
+    assert cn('work_year', 'w:work:k:year:5784') == ('קונטרס תשפד', None, None)  # the year alone is not a name
+    assert cn('class', 's:9') == ('סדרה', None, None)
+    assert cn('unit', 'u:6') == ('שיעור', None, None)
+    assert cn('stem', 't:X') == ('X', None, None)
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_'):

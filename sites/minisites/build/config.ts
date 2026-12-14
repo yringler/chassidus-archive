@@ -21,7 +21,16 @@ export interface RouteConfig {
 
 export interface SiteJson {
   slug: string;
+  /**
+   * The site's name (header, page titles, registry). Required unless `name_from` is set; then the build fills
+   * it (`resolveName`) and a hand-set `name` is an error.
+   */
   name: Bilingual;
+  /**
+   * `"speaker"`: the name is the speaker record's (`speakers.json` `name_he`, `name_en`) of the one speaker
+   * `select` names (`{"speaker": id}`), so a site of one speaker never spells it differently from the data.
+   */
+  name_from?: 'speaker';
   /**
    * A short name, at most 22 characters each, for the landing page's directory of all collections
    * ("Gourarie", "Likkutei Torah"). Optional: the registry falls back to `name`.
@@ -77,14 +86,37 @@ function bilingual(v: unknown, path: string, max?: number): void {
   }
 }
 
+/** The one speaker a top-level `select` names (`{"speaker": id}`), else null. */
+export function speakerOf(sel: unknown): number | null {
+  const v = sel && typeof sel === 'object' ? (sel as Record<string, unknown>)['speaker'] : undefined;
+  return typeof v === 'number' && Number.isInteger(v) ? v : null;
+}
+
+/**
+ * Fills `name` for a site with `name_from` (`"speaker"`: the speaker record of its `select`'s speaker,
+ * looked up by `speaker`). Throws when the record or either name is missing. A site with `name` is returned as it is.
+ */
+export function resolveName(site: SiteJson, speaker: (id: number) => { name_he: string | null; name_en: string | null } | undefined): SiteJson {
+  if (site.name_from !== 'speaker') return site;
+  const id = speakerOf(site.select) as number;
+  const sp = speaker(id);
+  if (!sp?.name_he || !sp.name_en) throw new Error(`sites/${site.slug}/site.json: name_from "speaker": speaker ${id} has no record with both names`);
+  return { ...site, name: { he: sp.name_he, en: sp.name_en } };
+}
+
 /** Throws on the first problem, naming the field. */
 export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json'): SiteJson {
   const e = (m: string) => new Error(`${file}: ${m}`);
   if (typeof j !== 'object' || j === null) throw e('not an object');
   const s = j as Record<string, unknown>;
   if (typeof s['slug'] !== 'string' || !/^[a-z0-9][a-z0-9-]*$|^_[a-z]+$/.test(s['slug'])) throw e('slug must match ^[a-z0-9][a-z0-9-]*$');
+  if (s['name_from'] !== undefined) {
+    if (s['name_from'] !== 'speaker') throw e('name_from must be "speaker"');
+    if (s['name'] !== undefined) throw e('name and name_from: set one (name_from "speaker" takes the name from the speaker record)');
+    if (speakerOf(s['select']) === null) throw e('name_from "speaker" needs a select of one speaker: {"speaker": id}');
+  }
   try {
-    bilingual(s['name'], 'name');
+    if (s['name_from'] === undefined) bilingual(s['name'], 'name');
     bilingual(s['tagline'], 'tagline', 90);
     if (s['short_name'] !== undefined) bilingual(s['short_name'], 'short_name', 22);
     if (s['aka'] !== undefined && !(Array.isArray(s['aka']) && s['aka'].every((x) => typeof x === 'string' && x.trim()))) throw new Error('aka: expected a list of strings');

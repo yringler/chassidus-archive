@@ -105,13 +105,6 @@ function sefRank(ctx: SiteCtx, c: Course): number {
   return c.rebbe ? (ctx.subject(c.rebbe)?.ord ?? 999) : 999;
 }
 
-/** A page's or door's `kind`: `summary` keeps the summaries (`class_kind`), `other` drops them. */
-export function byKind(rows: RecordingDetail[], kind: unknown): RecordingDetail[] {
-  if (kind === 'summary') return rows.filter((r) => r.class_kind?.kind === 'summary');
-  if (kind === 'other') return rows.filter((r) => r.class_kind?.kind !== 'summary');
-  if (kind !== undefined) throw new Error(`reb-zushe: kind "${String(kind)}" (expected summary or other)`);
-  return rows;
-}
 
 /** Row ids in a course. */
 export function courseIds(ctx: SiteCtx): Set<string> {
