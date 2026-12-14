@@ -57,6 +57,8 @@ Indigo ink on warm off-white, a brass accent for progress and "next". The header
 8. **Megillas Esther** (26 rows) has no `parsha` or `cal` tag; a Purim `cal` would surface it at Purim.
 9. **Speaker record.** `name_en` is null and `slug` empty for speaker 1587; the site's English name is a draft.
 10. **No dates.** No class has a date, so there is no "new" or "by year" page.
+11. **No short label for a class.** The 7 maamarim with two classes each (a maamar and its ביאור, or הא'/הב') share one `piece_sid`, and `Piece.label_he` drops what tells the two apart; the site shows `Unit.title` whole for those. Needs a unit-level short label (with a `*_method`) or a piece sid per class.
+12. **English section labels.** `Subject.label_en` is null for `sec:torah_or:megillas_esther` (and for the Tanya front-matter sections such as `sec:tanya/likkutei_amarim:דף_השער`). The parsha grid takes "Megillas Esther" from `params.extra[].label.en` in `site.json` until the subject has it.
 
 ## Acceptance
 - The home total is 715 recordings and 344.1 h. **[V]**
@@ -64,6 +66,15 @@ Indigo ink on warm off-white, a brass accent for progress and "next". The header
 - Each Tanya book plays from its first class to its last in order (one queue per book page). **[V]** (title page order: gap 3)
 - Every count opens exactly its rows. **[V]**
 - `npm run check:consumable` passes. **[V]**
+
+## Review (2026-12-14)
+A second pass over the built site (desktop 1366 and phone 390 screenshots, en and he; all checks rerun):
+- Part labels read the part's place in its unit (`units[].ord` of `Unit.r.length`), so the Vayeshev class with its copy left out says "Part 1 of 3", "Part 3 of 3", not "1 of 2", "2 of 2".
+- The Megillas Esther cell and page had a Hebrew-only name in the English chrome; it now has a configured English label (gap 12).
+- A parsha page's chumash in its subtitle links to that chumash on the grid (`/parsha/#<chumash>`), the missing breadcrumb level.
+- "classes" in Hebrew was "שיעורים", the same word as "recordings" beside it; it is now "יחידות לימוד".
+- On a phone the five Tanya books on the home page are compact rows, not tall cards (home 2,690 px → 2,350 px).
+- No site code splits or matches a title or label: the only string work is on sids and route paths (the Tanya book slug from its `work` sid, which matches the tanya site's book routes).
 
 ## Verdict
 Built (2026-12-14). The `speaker-review.md` verdict file is not in this branch; the verdict is recorded here.

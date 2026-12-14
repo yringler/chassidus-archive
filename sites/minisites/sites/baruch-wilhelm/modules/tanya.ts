@@ -41,7 +41,7 @@ function coverage(ctx: SiteCtx, b: Book): string {
 
 function indexPage(ctx: SiteCtx, books: Book[], bookPath: (b: Book) => string): string {
   const all = books.flatMap((b) => b.rows);
-  const cards = books.map((b, i) => `<li class="bw-stage-item"><span class="bw-step" aria-hidden="true">${num(i + 1)}</span><div><h2><a href="${esc(ctx.base + bookPath(b))}">${bookTitle(ctx, b)}</a></h2><p class="ms-sub">${stats(ctx, b.rows)}${SEP}${num(b.series.units)} ${t2('classes', 'שיעורים')}</p>${coverage(ctx, b)}${progressHtml(ctx, `tanya-${b.slug}`, b.rows)}</div></li>`).join('');
+  const cards = books.map((b, i) => `<li class="bw-stage-item"><span class="bw-step" aria-hidden="true">${num(i + 1)}</span><div><h2><a href="${esc(ctx.base + bookPath(b))}">${bookTitle(ctx, b)}</a></h2><p class="ms-sub">${stats(ctx, b.rows)}${SEP}${num(b.series.units)} ${t2('classes', 'יחידות לימוד')}</p>${coverage(ctx, b)}${progressHtml(ctx, `tanya-${b.slug}`, b.rows)}</div></li>`).join('');
   return `${pageHead(ctx, t2('Tanya', 'תניא'), `${t2('All five books, chapter by chapter, in Hebrew', 'כל חמשת חלקי התניא, פרק אחר פרק, בלשון הקודש')}${SEP}${stats(ctx, all)}`)}<ol class="bw-stages">${cards}</ol>`;
 }
 

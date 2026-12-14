@@ -116,3 +116,13 @@ ms-player::part(play) { background: var(--bw-ink); color: #fff; }
 .bw-ch + .bw-ch { border-block-start: 1px solid var(--wa-color-surface-border); }
 .bw-ch-t { font-size: var(--wa-font-size-l); margin: 0 0 var(--wa-space-2xs); color: var(--bw-ink); }
 .bw-ch-t .ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+
+/* Phone: the five Tanya books as compact rows under the stage, not tall cards (review). */
+@media (max-width: 40rem) {
+  .bw-stage, .bw-stage-item { grid-template-columns: 2.2rem 1fr; gap: var(--wa-space-s); }
+  .bw-books { gap: var(--wa-space-2xs); }
+  .bw-book { padding: var(--wa-space-2xs) var(--wa-space-s); }
+  .bw-book-t { font-size: var(--wa-font-size-m); }
+  .bw-book .ms-progress { margin-block: var(--wa-space-3xs); }
+  .bw-book .ms-nextup { margin: 0; }
+}

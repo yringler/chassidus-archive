@@ -16,8 +16,9 @@ import { sections, siblings, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { archiveSubjectUrl, classesOf, classList, courseWrap, dt, mergeUnjoined, params, pdfLink, PARSHA_WORKS, SEP, seriesRows, stats, t2, workName, type Cls, type Params, gridIndex } from './lib';
 
-interface Extra { section: string; chumash: string; after: string }
-interface Cell { sid: string; key: string; label: Subject | undefined; rows: RecordingDetail[]; works: string[] }
+/** A cell for a section with no parsha. `label`: its English name, while the section's `Subject.label_en` is null (spec, data gaps). */
+interface Extra { section: string; chumash: string; after: string; label?: { en?: string } }
+interface Cell { sid: string; key: string; label: Subject | undefined; en: string | null; rows: RecordingDetail[]; works: string[] }
 interface Chumash { sid: string; cells: Cell[] }
 
 function extras(p: Params): Extra[] {
@@ -38,7 +39,9 @@ function cellRows(ctx: SiteCtx, p: Params): { chumashim: Chumash[]; other: Recor
     }
     const mk = (sid: string): Cell => {
       const rs = by.get(sid) ?? [];
-      return { sid, key: ctx.sectionKey(sid), label: ctx.subject(sid), rows: rs, works: PARSHA_WORKS.filter((w) => rs.some((r) => r.work.includes(w))) };
+      const label = ctx.subject(sid);
+      const en = label?.label_en ?? ex.find((x) => x.section === sid)?.label?.en ?? null;
+      return { sid, key: ctx.sectionKey(sid), label, en, rows: rs, works: PARSHA_WORKS.filter((w) => rs.some((r) => r.work.includes(w))) };
     };
     const chumashim = ctx.model.subjects.filter((s) => s.facet === 'chumash').sort((a, b) => a.ord - b.ord).map((c): Chumash => {
       const cells: Cell[] = [];
@@ -53,7 +56,7 @@ function cellRows(ctx: SiteCtx, p: Params): { chumashim: Chumash[]; other: Recor
 }
 
 function cellLabel(ctx: SiteCtx, c: Cell): string {
-  return ctx.subjectHtml(c.sid);
+  return c.label && !c.label.label_en && c.en ? ctx.b({ he: c.label.label_he ?? c.en, en: c.en }) : ctx.subjectHtml(c.sid);
 }
 
 function workBadges(ctx: SiteCtx, c: Cell): string {
@@ -108,7 +111,7 @@ const parsha: ModuleDef = {
     if (!route.path.includes(':parsha')) return [{ path: route.path, vars: {}, title: route.title ?? { he: 'חסידות על הפרשה', en: 'Chassidus on the parsha' } }];
     const { chumashim } = cellRows(ctx, p);
     return chumashim.flatMap((ch) => ch.cells).filter((c) => c.rows.length).map((c): PageSpec => ({
-      path: route.path.replace(':parsha', c.key), vars: { parsha: c.key }, title: { he: c.label?.label_he ?? c.key, en: c.label?.label_en ?? c.label?.label_he ?? c.key }, data: c.sid,
+      path: route.path.replace(':parsha', c.key), vars: { parsha: c.key }, title: { he: c.label?.label_he ?? c.key, en: c.en ?? c.label?.label_he ?? c.key }, data: c.sid,
     }));
   },
   render(page, route, ctx) {
@@ -137,8 +140,9 @@ const parsha: ModuleDef = {
     const prev = i > 0 ? { href: href(cells[i - 1] as Cell), label: lab(cells[i - 1] as Cell) } : null;
     const next = i < cells.length - 1 ? { href: href(cells[i + 1] as Cell), label: lab(cells[i + 1] as Cell) } : null;
     const sib = siblings(ctx, { label: 'Parshiyos', prev, next, at: [i + 1, cells.length] });
-    const where = ch ? `${ctx.subjectHtml(ch.sid)}${SEP}` : '';
-    const sub = `${where}${workBadges(ctx, cell)}${SEP}${stats(ctx, rows)}${SEP}${num(cls.length)} ${t2('classes', 'שיעורים')}`;
+    const gridRoute = ctx.routes.find((r) => r.module === 'site:parsha' && !r.path.includes(':parsha'));
+    const where = ch ? `<a href="${esc(`${ctx.base}${gridRoute?.path ?? '/'}#${ctx.sectionKey(ch.sid)}`)}">${ctx.subjectHtml(ch.sid)}</a>${SEP}` : '';
+    const sub = `${where}${workBadges(ctx, cell)}${SEP}${stats(ctx, rows)}${SEP}${num(cls.length)} ${t2('classes', 'יחידות לימוד')}`;
     const order = `<p class="ms-note">${t2('The maamarim are listed alphabetically, as the source lists them: their order in the sefer is not in the data yet.', 'המאמרים מסודרים לפי א-ב, כפי שהמקור מסדר אותם: סדרם בספר עוד אינו בנתונים.')}</p>`;
     return `${pageHead(ctx, cellLabel(ctx, cell), sub)}${order}${courseWrap(ctx, `parsha-${cell.key}`, rows, page.path, gridIndex(ctx, secs, 'maamarim') + sections(ctx, secs, { index: 'none', closed: secs.length > 3 }))}${sib}`;
   },

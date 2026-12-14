@@ -154,7 +154,13 @@ export function mergeUnjoined(cls: Cls[]): Cls[] {
 
 /** "Part 2" / "חלק 2" beside a row of a class of two or more parts. */
 export function partX(c: Cls, i: number): [string, string] | null {
-  return c.rows.length > 1 && !c.unjoined ? [`Part ${i + 1} of ${c.rows.length}`, `חלק ${i + 1} מתוך ${c.rows.length}`] : null;
+  if (c.unjoined) return null;
+  // The part's place in its unit (`units[].ord` of `Unit.r.length`), so a class with a part left out (a copy,
+  // spec data gap 6) still says "Part 3 of 3"; else its place among the parts shown.
+  const total = c.unit?.r.length ?? c.rows.length;
+  if (total < 2) return null;
+  const no = c.unit ? c.rows[i]?.units[0]?.ord ?? i + 1 : i + 1;
+  return [`Part ${no} of ${total}`, `חלק ${no} מתוך ${total}`];
 }
 
 /** The class's source sheet, when otzer has one (`Unit.pdf`). */
