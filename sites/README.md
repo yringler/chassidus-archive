@@ -15,7 +15,7 @@ This project holds the design and the code of four public websites built from th
 | The shared build step: inputs, the normalized model, every output file and its size, search, the calendar file, the audio policy, **the contract mini-sites consume** | [docs/data-layer.md](docs/data-layer.md) |
 | Workers setup and limits, `wrangler.jsonc` per site, proposed hostnames, the Web Awesome decision and each site's token overrides, CI, **the owner's open decisions** | [docs/stack.md](docs/stack.md) |
 | Work packages for parallel agents: file ownership, acceptance checks, order | [docs/build-plan.md](docs/build-plan.md) |
-| One spec per mini-site (19): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
+| One spec per mini-site (20): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
 | Work packages for the mini-site team (MF0–MF3 and one per site) | [docs/minisites/build-plan.md](docs/minisites/build-plan.md) |
 | How to reproduce the measured numbers | [docs/data-layer.md#measurements](docs/data-layer.md#measurements) |
 | How to deploy: sign-in, deploy order, DNS and Custom Domains for the nested hosts, smoke test, rollback | [docs/deploy.md](docs/deploy.md) |

@@ -1,0 +1,127 @@
+{
+ "slug": "jacobson",
+ "name": {"he": "ר' יוסף יצחק יעקבסאהן", "en": "Reb Yossi Jacobson"},
+ "tagline": {
+  "he": "תניא באנגלית, שיעור אחר שיעור עד פרק נג; שיחות ושיעורים באידיש",
+  "en": "Tanya in English, class by class to chapter 53; sichos and shiurim in Yiddish"
+ },
+ "group": "voices",
+ "ui_langs": ["en", "he"],
+ "dir_default": "ltr",
+ "wa": {"theme": "default", "palette": "default", "brand": "cyan", "scheme": "light"},
+ "brand_key": "#12504a",
+ "fonts": ["source-serif-4", "source-sans-3", "frank-ruhl-libre", "assistant"],
+ "select": {"speaker": 23},
+ "featured": null,
+ "routes": [
+  {"path": "/", "module": "site:home", "params": {
+   "course": "tanya",
+   "start": {
+    "title": {"en": "Start Tanya from the beginning", "he": "התחילו את התניא מההתחלה"},
+    "steps": [
+     {"rid": "11285", "href": "/tanya/intro/"},
+     {"rid": "11287", "href": "/tanya/intro/"},
+     {"rid": "11289", "href": "/tanya/intro/"},
+     {"label": {"en": "Chapter 1", "he": "פרק א"}, "href": "/tanya/1/"}
+    ]
+   },
+   "english": {
+    "title": {"en": "In English: two courses", "he": "באנגלית: שני קורסים"},
+    "doors": [
+     {"href": "/tanya/", "label": {"en": "Tanya: Likkutei Amarim", "he": "תניא: לקוטי אמרים"}, "sub": {"en": "The complete course: the introduction, chapters 1–53 and two summations", "he": "הקורס השלם: הקדמה, פרקים א–נג ושני סיכומים"}, "where": {"eq": ["series_id", "55898"]}},
+     {"href": "/igeres-hateshuva/", "label": {"en": "Igeres HaTeshuva", "he": "אגרת התשובה"}, "sub": {"en": "Chapters 1–6 of 12: the course stops there", "he": "פרקים א–ו מתוך יב: הקורס נעצר שם"}, "where": {"eq": ["series_id", "56022"]}},
+     {"href": "/more/", "label": {"en": "More in English", "he": "עוד באנגלית"}, "sub": {"en": "Torah Or, Emunah, Chanukah, Yud-Tes Kislev, the Beis HaMikdash", "he": "תורה אור, אמונה, חנוכה, י\"ט כסלו, בית המקדש"}, "where": {"all": [{"eq": ["l", "en"]}, {"not": {"in": ["series_id", ["55898", "56022"]]}}]}}
+    ]
+   },
+   "yiddish": {
+    "title": {"en": "In Yiddish: sichos and shiurim", "he": "אידיש: שיחות און שיעורים"},
+    "href": "/yiddish/",
+    "where": {"eq": ["l", "yi"]}
+   }
+  }},
+
+  {"path": "/tanya/", "module": "site:course", "title": {"en": "Tanya: Likkutei Amarim", "he": "תניא: לקוטי אמרים"}, "nav": {"en": "Tanya", "he": "תניא"},
+   "params": {"course": "tanya", "kind": "grid",
+    "series": "55898", "work": "work:tanya/likkutei_amarim",
+    "intro": {"en": "The whole of Likkutei Amarim as one course of 150 classes, given in English. Each class was recorded as two sides, and both are listed. Start with the introduction, then go chapter by chapter; the numbers fill in as you listen, on this device.", "he": "כל לקוטי אמרים כקורס אחד של 150 שיעורים באנגלית. כל שיעור הוקלט בשני צדדים, ושניהם ברשימה. התחילו בהקדמה, ואחר כך פרק אחר פרק; המספרים מתמלאים כשאתם מאזינים, במכשיר זה."},
+    "before": {"key": "intro", "path": "/tanya/intro/", "title": {"en": "Introduction: historical overview, general overview, the author's forward", "he": "פתיחה: רקע היסטורי, סקירה כללית, הקדמת המחבר"}, "short": {"en": "Introduction", "he": "פתיחה"},
+     "rids": ["11285", "11286", "11287", "11288", "11289", "11290"]},
+    "after": {"key": "summations", "path": "/tanya/summations/", "title": {"en": "Summations: chapters 1–25 and 26–53", "he": "סיכומים: פרקים א–כה ו־כו–נג"}, "short": {"en": "Summations", "he": "סיכומים"},
+     "rids": ["11589", "11590", "11591", "11592"]},
+    "others": "/tanya/likkutei-amarim/:n/",
+    "also": {"title": {"en": "His Yiddish class on this chapter", "he": "שיעורו באידיש על פרק זה"}, "where": {"all": [{"eq": ["l", "yi"]}, {"has": ["work", "work:tanya/likkutei_amarim"]}]}}
+   }},
+  {"path": "/tanya/intro/", "module": "site:course", "params": {"course": "tanya", "kind": "before"}},
+  {"path": "/tanya/summations/", "module": "site:course", "params": {"course": "tanya", "kind": "after"}},
+  {"path": "/tanya/:n/", "module": "site:course", "params": {"course": "tanya", "kind": "chapter"}},
+
+  {"path": "/igeres-hateshuva/", "module": "site:course", "title": {"en": "Igeres HaTeshuva", "he": "אגרת התשובה"}, "nav": {"en": "Igeres HaTeshuva", "he": "אגרת התשובה"},
+   "params": {"course": "ih", "kind": "grid",
+    "series": "56022", "work": "work:tanya/igeres_hateshuva", "chapters": 12,
+    "intro": {"en": "A second course in English, on the third part of Tanya. It was not finished: chapters 1–6 are here, chapters 7–12 were not recorded. Nine files of chapters 4–6 no longer play at the source; they are listed with a link to their page there.", "he": "קורס שני באנגלית, על החלק השלישי של התניא. הוא לא הושלם: פרקים א–ו נמצאים כאן, פרקים ז–יב לא הוקלטו. תשעה קבצים של פרקים ד–ו אינם מתנגנים עוד במקור; הם ברשימה עם קישור לדף שלהם שם."},
+    "others": "/tanya/igeres-hateshuva/:n/"
+   }},
+  {"path": "/igeres-hateshuva/:n/", "module": "site:course", "params": {"course": "ih", "kind": "chapter"}},
+
+  {"path": "/yiddish/", "module": "site:yiddish", "title": {"en": "In Yiddish", "he": "אידיש"}, "nav": {"en": "Yiddish", "he": "אידיש"},
+   "params": {"where": {"eq": ["l", "yi"]},
+    "intro": {"en": "His classes in Yiddish: sichos of the Rebbe from Likkutei Sichos, a farbrengen, shiurim for the time of year and on Geula, and classes on sefarim. Every class is on exactly one of these four pages.", "he": "שיעוריו באידיש: שיחות מלקוטי שיחות, התוועדות, שיעורים לזמני השנה ועל הגאולה, ושיעורים בספרים. כל שיעור נמצא בדיוק באחד מארבעת הדפים."},
+    "doors": [
+     {"href": "/yiddish/likkutei-sichos/", "label": {"en": "Likkutei Sichos", "he": "לקוטי שיחות"}, "sub": {"en": "Twenty sichos by volume, each in its parts", "he": "עשרים שיחות לפי חלק, כל אחת בחלקיה"}},
+     {"href": "/yiddish/farbrengen-5772/", "label": {"en": "Farbrengen, Yud-Beis Tammuz 5772", "he": "התוועדות י״ב-י״ג תמוז תשע״ב"}, "sub": {"en": "Ten parts, played through", "he": "עשרה חלקים ברצף"}},
+     {"href": "/yiddish/shiurim/", "label": {"en": "Shiurim through the year", "he": "שיעורים לזמני השנה"}, "sub": {"en": "Pesach, Bein HaMetzarim, 15 Av, Tishrei; Geula and Moshiach", "he": "פסח, בין המצרים, ט״ו באב, תשרי; גאולה ומשיח"}},
+     {"href": "/yiddish/sefarim/", "label": {"en": "Sefarim", "he": "ספרים"}, "sub": {"en": "Tanya, Derech Mitzvosecha, Reshimos, Sefer HaSichos", "he": "תניא, דרך מצותיך, רשימות, ספר השיחות"}}
+    ]}},
+  {"path": "/yiddish/likkutei-sichos/", "module": "site:shelf", "title": {"en": "Likkutei Sichos", "he": "לקוטי שיחות"},
+   "params": {"rtl": true, "where": {"all": [{"eq": ["l", "yi"]}, {"has": ["work", "work:likkutei_sichos"]}]},
+    "intro": {"en": "Sichos of the Rebbe explained in Yiddish, by volume of Likkutei Sichos. A sicha given over several classes is listed as one, its parts in order.", "he": "שיחות הרבי בביאור באידיש, לפי חלקי לקוטי שיחות. שיחה שנלמדה בכמה שיעורים מופיעה פעם אחת, חלקיה לפי הסדר."},
+    "parsha": "/parsha/:key/",
+    "groups": [
+     {"title": {"en": "Volume 12", "he": "חלק יב"}, "where": {"has": ["section", "sec:likkutei_sichos:v12"]}},
+     {"title": {"en": "Volume 15", "he": "חלק טו"}, "where": {"has": ["section", "sec:likkutei_sichos:v15"]}},
+     {"title": {"en": "Volume 16", "he": "חלק טז"}, "where": {"has": ["section", "sec:likkutei_sichos:v16"]}},
+     {"title": {"en": "Volume 17", "he": "חלק יז"}, "where": {"has": ["section", "sec:likkutei_sichos:v17"]}},
+     {"title": {"en": "Volume 20", "he": "חלק כ"}, "where": {"has": ["section", "sec:likkutei_sichos:v20"]}},
+     {"title": {"en": "Volume 21", "he": "חלק כא"}, "where": {"has": ["section", "sec:likkutei_sichos:v21"]}},
+     {"title": {"en": "Volume 23", "he": "חלק כג"}, "where": {"has": ["section", "sec:likkutei_sichos:v23"]}},
+     {"title": {"en": "Volume 28", "he": "חלק כח"}, "where": {"has": ["section", "sec:likkutei_sichos:v28"]}},
+     {"title": {"en": "Volume 29", "he": "חלק כט"}, "where": {"has": ["section", "sec:likkutei_sichos:v29"]}},
+     {"title": {"en": "Volume 30", "he": "חלק ל"}, "where": {"has": ["section", "sec:likkutei_sichos:v30"]}},
+     {"title": {"en": "Volume 33", "he": "חלק לג"}, "where": {"has": ["section", "sec:likkutei_sichos:v33"]}},
+     {"title": {"en": "Volume 37", "he": "חלק לז"}, "where": {"has": ["section", "sec:likkutei_sichos:v37"]}}
+    ]}},
+  {"path": "/yiddish/farbrengen-5772/", "module": "site:shelf", "title": {"en": "Farbrengen, Yud-Beis–Yud-Gimmel Tammuz 5772", "he": "התוועדות י״ב-י״ג תמוז תשע״ב"},
+   "params": {"rtl": true, "where": {"all": [{"eq": ["l", "yi"]}, {"has": ["genre", "genre:farbrengen"]}, {"has": ["year", "year:5772"]}]}, "flat": true,
+    "intro": {"en": "A farbrengen for Yud-Beis Tammuz, the Frierdiker Rebbe's day of liberation, in ten parts. Play all to hear it through.", "he": "התוועדות לי״ב תמוז, חג הגאולה של הרבי הריי״צ, בעשרה חלקים. ״נגן הכל״ כדי לשמוע אותה ברצף."}}},
+  {"path": "/yiddish/shiurim/", "module": "site:shelf", "title": {"en": "Shiurim through the year", "he": "שיעורים לזמני השנה"},
+   "params": {"rtl": true, "where": {"all": [{"eq": ["l", "yi"]}, {"not": {"has": ["work", "work:*"]}}, {"not": {"has": ["genre", "genre:farbrengen"]}}]},
+    "intro": {"en": "Shiurim for a time of year come first, in the order of the year from Nissan; then those on a subject. A shiur given in parts is kept together.", "he": "שיעורים לזמן בשנה קודם, לפי סדר השנה מניסן; אחר כך שיעורים לפי נושא. שיעור בכמה חלקים נשאר יחד."},
+    "groups": [
+     {"title": {"en": "Pesach", "he": "פסח"}, "where": {"any": [{"has": ["cal", "cal:07"]}, {"has": ["cal", "cal:07-15"]}, {"has": ["cal", "cal:pesach_first_days"]}]}},
+     {"title": {"en": "Bein HaMetzarim", "he": "בין המצרים"}, "where": {"has": ["cal", "cal:bein_hametzarim"]}},
+     {"title": {"en": "Fifteenth of Av", "he": "ט״ו באב"}, "where": {"has": ["cal", "cal:11-15"]}},
+     {"title": {"en": "Tishrei: Rosh Hashana and Kol Nidrei", "he": "תשרי: ראש השנה וכל נדרי"}, "where": {"has": ["cal", "cal:01"]}},
+     {"title": {"en": "Geula and Moshiach", "he": "גאולה ומשיח"}, "where": {"has": ["topics", "topic:geula_moshiach"]}},
+     {"title": {"en": "Techiyas HaMeisim", "he": "תחיית המתים"}, "where": {"has": ["topics", "topic:yud_gimmel_ikkarim"]}},
+     {"title": {"en": "Nisyonos: trials", "he": "ניסיונות"}, "where": {"has": ["topics", "topic:nisyonos"]}}
+    ]}},
+  {"path": "/yiddish/sefarim/", "module": "site:shelf", "title": {"en": "Sefarim", "he": "ספרים"},
+   "params": {"rtl": true, "where": {"all": [{"eq": ["l", "yi"]}, {"has": ["work", "work:*"]}, {"not": {"has": ["work", "work:likkutei_sichos"]}}]},
+    "intro": {"en": "Classes in Yiddish on a sefer: the start of Tanya, a mitzva of Derech Mitzvosecha, two of the Rebbe's Reshimos and a sicha of 5749.", "he": "שיעורים באידיש על ספר: תחילת התניא, מצוה בדרך מצותיך, שתי רשימות של הרבי ושיחה משנת תשמ״ט."},
+    "groups": [
+     {"title": {"en": "Tanya", "he": "תניא"}, "where": {"has": ["work", "work:tanya"]}, "links": [{"href": "/tanya/", "label": {"en": "The English course on Tanya", "he": "הקורס באנגלית על התניא"}}]},
+     {"title": {"en": "Derech Mitzvosecha", "he": "דרך מצותיך"}, "where": {"has": ["work", "work:derech_mitzvosecha"]}},
+     {"title": {"en": "Reshimos", "he": "רשימות"}, "where": {"has": ["work", "work:reshimos"]}},
+     {"title": {"en": "Sefer HaSichos 5749", "he": "ספר השיחות תשמ״ט"}, "where": {"has": ["work", "work:sefer_hasichos"]}}
+    ]}},
+  {"path": "/more/", "module": "site:shelf", "title": {"en": "More in English", "he": "עוד באנגלית"}, "nav": {"en": "More", "he": "עוד"},
+   "params": {"where": {"all": [{"eq": ["l", "en"]}, {"not": {"in": ["series_id", ["55898", "56022"]]}}]},
+    "intro": {"en": "His English classes outside the two courses.", "he": "שיעוריו באנגלית שמחוץ לשני הקורסים."},
+    "groups": [
+     {"title": {"en": "Torah Or", "he": "תורה אור"}, "where": {"has": ["work", "work:torah_or"]}},
+     {"title": {"en": "Emunah", "he": "אמונה"}, "where": {"has": ["topics", "topic:emuna"]}},
+     {"title": {"en": "Through the year", "he": "לזמני השנה"}, "where": {"has": ["cal", "cal:*"]}}
+    ]}},
+  {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
+ ]
+}
