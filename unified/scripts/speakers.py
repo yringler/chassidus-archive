@@ -6,7 +6,9 @@ Rules (ported from the analyst's speakers.py, on norm.name_key):
   surname, first names share a token) or `surname-only`. Each otzer term keeps only its best class.
 - Merge on `exact`, and on `strong` only when it is unique on both sides (the term has one strong candidate
   and the author no other exact/strong term). Never on weak, surname-only or transliteration.
-- No HM-internal merges (14/70, 217/218) without an override.
+- No HM-internal merges (14/70, 217/218) without an override. 217/218 (Reb Chaim Wolosow) are merged by one
+  (two HM author ids for one teacher of one course, category 56077; docs/speakers.md).
+- `name_en`, `name_en_method`: speaker_names.py (HM author's name, else the otzer files' ID3 artist tag).
 - Unmerged otzer terms become otzer-only speakers (term id + 1,000); tier B when a candidate needs review.
 
 Emits: speakers (key speaker_id).
@@ -21,6 +23,7 @@ ctx.state:
 Overrides:
   speakers.json      key 'otzer_term:<id>'      decision {"hm_author_ids": [..]}  ([] = otzer-only, no match)
                      key 'hm_authors:<a>,<b>..' decision "merge" | "separate"
+                     key 'name_en:<speaker_id>'  decision the English name (name_en_method `override`)
   attributions.json  key 'otzer_class:<shiur_id>' | 'hm_item:<id>'   decision {"speaker_id": <id or null>}
 """
 import collections
@@ -28,6 +31,7 @@ import re
 
 import ids
 import norm
+import speaker_names
 
 OVERRIDES = ('speakers', 'attributions')
 NOT_PERSON = {87, 211, 215, 205}          # הרבי, שונים, שיחה יומי, מראות קודש
@@ -73,8 +77,11 @@ def validate_override(ctx, name, d):
         elif k.startswith('hm_authors:'):
             if v not in ('merge', 'separate'):
                 return 'decision must be "merge" or "separate"'
+        elif k.startswith('name_en:'):
+            if not re.fullmatch(r'name_en:\d+', k) or not (isinstance(v, str) and v.strip() == v and v):
+                return "key must be 'name_en:<speaker_id>', decision a non-empty trimmed string"
         else:
-            return "key must start with 'otzer_term:' or 'hm_authors:'"
+            return "key must start with 'otzer_term:', 'hm_authors:' or 'name_en:'"
     else:
         if not re.fullmatch(r'(otzer_class|hm_item):\d+', k):
             return "key must be 'otzer_class:<shiur_id>' or 'hm_item:<id>'"
@@ -135,8 +142,12 @@ def run(ctx):
     # speakers.json overrides
     hm_groups = {a: {a} for a in authors}            # HM-internal merges
     term_ov = {}
+    name_ov = []
     for d in ov.decisions('speakers'):
         k, v = d['key'], d['decision']
+        if k.startswith('name_en:'):
+            name_ov.append(d)                         # applied once the rows exist
+            continue
         if k.startswith('otzer_term:'):
             tid = int(k.split(':')[1]) if k.split(':')[1].isdigit() else None
             bad = [a for a in v['hm_author_ids'] if a not in authors]
@@ -215,6 +226,7 @@ def run(ctx):
                 courtesy[spk] += 1
     items = collections.Counter(v[0] for v in of_item.values() if v[0] is not None)
     del sh_by_id
+    tags_of_term = speaker_names.otzer_tags(inp)
     rows = []
     for spk in sorted(speaker_ids):
         aids = sorted(a for a, x in of_author.items() if x == spk)
@@ -235,12 +247,22 @@ def run(ctx):
             t = tids[0]
             name_he, name_en = term_name[t], None
             method, tier, ev = plan[t][1], plan[t][2], plan[t][3]
+        name_en, name_en_method = speaker_names.name_en(name_en, tids, name_he, tags_of_term)
         rows.append({
-            'speaker_id': spk, 'name_he': name_he, 'name_en': name_en,
+            'speaker_id': spk, 'name_he': name_he, 'name_en': name_en, 'name_en_method': name_en_method,
             'otzer_term_ids': tids, 'hm_author_ids': aids, 'method': method, 'tier': tier,
             'evidence': ev[:600], 'otzer_classes': classes[spk], 'otzer_hm_courtesy_classes': courtesy[spk],
             'hm_items': items[spk], 'is_person': not (set(aids) & NOT_PERSON),
         })
+    by_spk = {r['speaker_id']: r for r in rows}
+    for d in name_ov:
+        n = int(d['key'].split(':')[1])
+        if n not in by_spk:
+            ov.missing('speakers', d['key'], f'no speaker {n}')
+            continue
+        r = by_spk[n]
+        ov.applied('speakers', d['key'], changed=(r['name_en'] != d['decision']))
+        r['name_en'], r['name_en_method'] = d['decision'], 'override'
     ctx.emit('speakers', rows, 'speaker_id')
 
     ctx.state['speakers.of_term'] = of_term
@@ -254,6 +276,10 @@ def run(ctx):
     ctx.fact('speakers_merged_exact', m['exact'])
     ctx.fact('speakers_merged_strong', m['strong'])
     ctx.fact('speakers_otzer_only', sum(1 for r in rows if r['otzer_term_ids'] and not r['hm_author_ids']))
+    nm = collections.Counter(r['name_en_method'] for r in rows)
+    for k in ('hm_author', 'id3_artist', 'override'):
+        ctx.fact(f'speakers_name_en_{k}', nm[k])
+    ctx.fact('speakers_name_en_null', nm[None])
     ctx.fact('speakers_hm_only', sum(1 for r in rows if r['hm_author_ids'] and not r['otzer_term_ids']))
     ctx.log(f'{len(rows)} speakers: ' + ', '.join(f'{k} {v}' for k, v in sorted(m.items())) +
             f"; otzer-only {ctx.facts['speakers_otzer_only']}, HM-only {ctx.facts['speakers_hm_only']}")

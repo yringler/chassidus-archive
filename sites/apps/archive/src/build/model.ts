@@ -2,7 +2,7 @@
  * Loads `dist/data/v1/` (and the two config files) into a `Model` (contract.ts).
  * Node only. Apps read `dist/data/v1/` or the fixture, never another project's folder.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   DATA_FILES,
@@ -18,6 +18,7 @@ import {
   type Ordinal,
   type OtzerTerm,
   type Piece,
+  type Registry,
   type RecordingDetail,
   type RecordingIndex,
   type Series,
@@ -30,7 +31,7 @@ import {
   type Unit,
   type ZichronosSubject,
 } from '@tlt/data/types';
-import type { Model } from './contract';
+import type { MiniSpeakerPage, Model } from './contract';
 
 const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T;
 
@@ -46,8 +47,28 @@ function group<K, V>(items: Iterable<V>, key: (v: V) => K | undefined): Map<K, V
   return m;
 }
 
-/** `dataDir` = a `v1/` folder; `configDir` = `sites/config`. */
-export function loadModel(dataDir: string, configDir: string): Model {
+/**
+ * The collection's speaker pages by speaker (`Model.miniPages`), from its registry (`dist/mini/sites.json`);
+ * empty without the file. Registry order: site slug, then path.
+ */
+export function miniPagesOf(registryFile: string | null): Map<number, MiniSpeakerPage[]> {
+  const out = new Map<number, MiniSpeakerPage[]>();
+  if (!registryFile || !existsSync(registryFile)) return out;
+  const reg = readJson<Registry>(registryFile);
+  for (const e of [...reg.sites].sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0)))
+    for (const p of e.speaker_pages ?? []) {
+      const l = out.get(p.speaker) ?? [];
+      l.push({ slug: e.slug, site: e.name, path: p.path, title: p.title });
+      out.set(p.speaker, l);
+    }
+  return out;
+}
+
+/**
+ * `dataDir` = a `v1/` folder; `configDir` = `sites/config`; `registryFile` = the collection's `sites.json`
+ * (`Model.miniPages`; none: no collection links).
+ */
+export function loadModel(dataDir: string, configDir: string, registryFile: string | null = null): Model {
   const f = <T>(p: string) => readJson<T>(join(dataDir, p));
   const manifest = f<Manifest>(DATA_FILES.manifest);
   if (manifest.schema !== SCHEMA_VERSION) throw new Error(`manifest schema ${manifest.schema}, expected ${SCHEMA_VERSION}`);
@@ -114,6 +135,7 @@ export function loadModel(dataDir: string, configDir: string): Model {
     (s) => s.facet,
   );
   const EMPTY: readonly never[] = Object.freeze([]);
+  const mini = miniPagesOf(registryFile);
 
   const subject = (s: string | number | null | undefined): Subject | undefined =>
     s === null || s === undefined ? undefined : typeof s === 'number' ? subjects[s] : subjectBySid.get(s);
@@ -136,6 +158,7 @@ export function loadModel(dataDir: string, configDir: string): Model {
     calendarCounts,
     tanyaYomi,
     zichronosSubjects,
+    miniPages: (id) => mini.get(id) ?? EMPTY,
     recording: (id) => (typeof id === 'number' ? rows[id] : byId.get(id)),
     speaker: (id) => (id === null || id === undefined ? undefined : speakerById.get(id)),
     subject,

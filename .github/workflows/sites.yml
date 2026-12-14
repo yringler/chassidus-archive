@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        site: [archive, explore, mini]
+        site: [explore, mini]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,8 +68,37 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
-  home-and-test:
+  # The archive after the collection: its speaker pages link to the collection pages dedicated to each
+  # speaker, read from the collection's registry dist/mini/sites.json (`speaker_pages`).
+  archive:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-v1
+          path: sites/dist/data/v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-mini
+          path: sites/dist/mini
+      - run: npm run build:archive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-archive
+          path: sites/dist/archive
+          if-no-files-found: ignore
+          retention-days: 3
+
+  home-and-test:
+    needs: [build, archive]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -1,4 +1,4 @@
-# baruch-wilhelm: Rabbi Baruch Wilhelm (הרב ברוך וילהלם)
+# baruch-wilhelm: Rabbi Boruch Wilhelm (הרב ברוך וילהלם)
 
 His own site at `/baruch-wilhelm/` (spec: `sites/docs/minisites/baruch-wilhelm.md`). Built with
 `npm run build:mini -- --site baruch-wilhelm` from `sites/`.
@@ -27,5 +27,5 @@ one he taught within 60 days, else the home page.
 ## Draft content, for owner review
 
 - `content/about.{en,he}.md`: who he is (and that he is not R' Leima Wilhelm).
-- The English name "Rabbi Baruch Wilhelm" in `site.json`: the data has no `name_en` for speaker 1587.
+- The English name "Rabbi Boruch Wilhelm" in `site.json`: now the data's `name_en` for speaker 1587 (method `id3_artist`: the spelling on his files' ID3 tags; `unified/docs/speakers.md`). It was a guess, "Baruch", while the data had none.
 - The tagline and the one-line descriptions of the stages on the home page.

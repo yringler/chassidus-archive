@@ -1,12 +1,12 @@
 # About this site
 
-## Rabbi Baruch Wilhelm
+## Rabbi Boruch Wilhelm
 
-Rabbi Baruch Wilhelm teaches Chassidus in Hebrew. His classes on Otzar HaChassidus go through the whole of Tanya, chapter by chapter, and through the maamarim of Torah Or and Likkutei Torah on the parsha, with a source sheet for most classes. He also gave a series on Pirkei Avos and short talks on emuna, bitachon and simcha.
+Rabbi Boruch Wilhelm teaches Chassidus in Hebrew. His classes on Otzar HaChassidus go through the whole of Tanya, chapter by chapter, and through the maamarim of Torah Or and Likkutei Torah on the parsha, with a source sheet for most classes. He also gave a series on Pirkei Avos and short talks on emuna, bitachon and simcha.
 
 He is not Rabbi Leima Wilhelm.
 
-*This text is a draft, for the owner's review. The English spelling of his name is also for review: the archive has his name in Hebrew only.*
+*This text is a draft, for the owner's review. The English spelling of his name is the one on his recordings' files (their ID3 tags; the data's `name_en`, method `id3_artist`).*
 
 ## How to use this site
 
@@ -20,4 +20,4 @@ What you have heard is kept in this browser and marks your place in each course.
 
 ## Sources
 
-Every recording is from [Otzar HaChassidus](https://otzerhachassidus.com/), and every one has its own page in the [archive](https://archive.shiurim.torahlearningtools.com/speakers/1587).
+Every recording is from [Otzar HaChassidus](https://otzerhachassidus.com/), and every one has its own page in the [archive](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).

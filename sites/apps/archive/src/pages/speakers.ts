@@ -322,6 +322,23 @@ function seriesOf(model: Model, ctx: Ctx, id: SpeakerId): string {
   return seriesTree(ctx, model, groups, (s) => ctx.seriesTitle(s, { speaker: id, work: topWork(model, s)?.sid ?? null }) || ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s), { fold: true });
 }
 
+/**
+ * The collection's pages dedicated to this speaker (`Model.miniPages`, from the registry's `speaker_pages`):
+ * his own site, his teacher page on a topic site (rambam, tanya …), his hemshech courses. `''` when none.
+ */
+function miniBlock(model: Model, ctx: Ctx, id: SpeakerId): string {
+  const pages = model.miniPages(id);
+  if (!pages.length) return '';
+  const host = `https://${model.site.sites.mini.host}`;
+  const li = pages.map((p) => {
+    const site = ctx.pick(p.site.he, p.site.en);
+    const own = p.title.en === p.site.en && p.title.he === p.site.he;
+    return `<a href="${ctx.esc(host + p.path)}">${own ? site : `${site}: ${ctx.pick(p.title.he, p.title.en)}`}</a>`;
+  });
+  // One line under the lede, as a way out to his pages there (not a section: it is a few links, not content).
+  return `<p class="mini-links">${ctx.ui('On the collections site:', 'באתר האוספים:')} ${li.join(' · ')}</p>`;
+}
+
 function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string {
   const id = route.data.id;
   const sp = model.speaker(id)!;
@@ -374,6 +391,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
           'This entry is not one person: the source sites file these recordings under this name.',
           'רשומה זו אינה אדם אחד: אתרי המקור מתייקים את ההקלטות האלה תחת שם זה.',
         )}</p>`) +
+    miniBlock(model, ctx, id) +
     zichronosBlock(ctx, model, id, long) +
     section(ctx.ui('What he teaches', 'במה הוא עוסק'), what) +
     section(ctx.ui('Series', 'סדרות'), seriesOf(model, ctx, id)) +

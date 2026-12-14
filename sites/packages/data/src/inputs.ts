@@ -43,6 +43,8 @@ export interface URecording {
   speaker_method: 'author' | 'term' | 'none';
   lang: string | null;
   spoken_lang: string | null;
+  /** How `spoken_lang` is known (data-gaps gap 14); absent in builds before it. */
+  spoken_lang_method?: string | null;
   duration_s: number | null;
   part_no: number | null;
   rebbe: string[] | null;
@@ -94,6 +96,8 @@ export interface USpeaker {
   speaker_id: number;
   name_he: string | null;
   name_en: string | null;
+  /** How `name_en` is known (data-gaps gap 18); absent in builds before it. */
+  name_en_method?: string | null;
   otzer_term_ids: number[] | null;
   hm_author_ids: number[] | null;
   otzer_classes: number | null;

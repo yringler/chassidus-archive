@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { RegistryEntry, Src } from '@tlt/data/types';
+import type { RecordingDetail, RegistryEntry, SpeakerPage, Src } from '@tlt/data/types';
 import { MODULE_DEFS } from '../framework/modules/index';
 import { rowsUnder } from '../framework/modules/util';
 import { todayTargets } from '../framework/modules/today/index';
@@ -37,6 +37,44 @@ export interface Built {
   card: RegistryEntry['card'];
   warnings: string[];
   cssBytes: number;
+  /** The site's pages dedicated to one speaker (`RegistryEntry.speaker_pages`). */
+  speakerPages: SpeakerPage[];
+}
+
+/** A page of a paged list past its first: `/…/page/2/`. */
+const LATER_PAGE = /\/page\/\d+\/$/;
+
+/**
+ * The pages of a site dedicated to one speaker (`RegistryEntry.speaker_pages`), read from fields, never from
+ * titles or paths' wording:
+ * - the site's home, when the site is one voice (site.json `group` `voices`, one teacher each, or `rebbe`, the
+ *   Rebbe's own) and one speaker holds more than half of its selected rows (Seligson's site also has
+ *   zichronos.app's rows; a topic site such as sippurim, half one teller, is not his);
+ * - every page a module marks: `PageSpec.speaker`, else a `speaker` route variable that is a speaker id in
+ *   the data (`/teachers/:speaker/`);
+ * then first pages only (no `/page/N/`), and only the shallowest page of a speaker (`/teachers/1587/`, not its
+ * `/teachers/1587/torah-or/`; on a teacher's own site, only its home). Paths are the collection's (`/<slug>/…`). Sorted by speaker, then path.
+ */
+export function speakerPages(site: SiteJson, base: string, rows: readonly RecordingDetail[], pages: readonly PageSpec[], known: (id: number) => boolean): SpeakerPage[] {
+  const out: SpeakerPage[] = [];
+  const n = new Map<number, number>();
+  for (const r of rows) if (r.speaker_id !== null) n.set(r.speaker_id, (n.get(r.speaker_id) ?? 0) + 1);
+  const oneVoice = site.group === 'voices' || site.group === 'rebbe';
+  for (const [sp, c] of n) if (oneVoice && c * 2 > rows.length && known(sp)) out.push({ speaker: sp, path: `${base}/`, title: site.name });
+  const marked: [number, PageSpec][] = [];
+  for (const p of pages) {
+    const v = p.vars.speaker;
+    const sp = p.speaker ?? (v !== undefined && /^\d+$/.test(v) ? Number(v) : null);
+    if (sp !== null && known(sp) && !LATER_PAGE.test(p.path)) marked.push([sp, p]);
+  }
+  for (const [sp, p] of marked) {
+    const path = `${base}${p.path}`;
+    // Under a page already listed for this speaker (the site's home included): that page is the way in.
+    const under = out.some((e) => e.speaker === sp && path.startsWith(e.path)) ||
+      marked.some(([s2, q]) => s2 === sp && q.path !== p.path && p.path.startsWith(q.path));
+    if (!under) out.push({ speaker: sp, path, title: p.title });
+  }
+  return out.sort((a, b) => a.speaker - b.speaker || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
 export function write(file: string, data: string | Uint8Array): void {
@@ -209,5 +247,6 @@ export function generateSite(site: SiteJson, dir: string, o: GenOpts): Built {
   const nf = `<div class="ms-404"><h1>${bi(STRINGS.notFound[0], STRINGS.notFound[1])}</h1><p>${bi(STRINGS.notFoundText[0], STRINGS.notFoundText[1])}</p><p><a class="ms-btn" href="${base}/">${bi(STRINGS.backHome[0], STRINGS.backHome[1])}</a></p></div>`;
   write(join(siteOut, '404.html'), page(chrome, { title: { en: STRINGS.notFound[0], he: STRINGS.notFound[1] }, main: nf, module: '404', path: '/404/' }));
   const st = ctx.stats(rows);
-  return { site, pages: all.length, selection: rows.length, hours: st.h, files, fontFiles: theme.fontFiles, card: theme.card, warnings: [...theme.warnings, ...unsplitLists(ctx).map((u) => `unsplit list (no level divides it; paged with a note): /${site.slug}${u.path} ${u.rows} rows`)], cssBytes: Buffer.byteLength(theme.css) };
+  const spPages = speakerPages(site, base, rows, all.map(([, p]) => p), (id) => model.speakers.has(id));
+  return { speakerPages: spPages, site, pages: all.length, selection: rows.length, hours: st.h, files, fontFiles: theme.fontFiles, card: theme.card, warnings: [...theme.warnings, ...unsplitLists(ctx).map((u) => `unsplit list (no level divides it; paged with a note): /${site.slug}${u.path} ${u.rows} rows`)], cssBytes: Buffer.byteLength(theme.css) };
 }

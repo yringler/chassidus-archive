@@ -227,7 +227,7 @@ Its two site cards carry `class="wa-theme-default … shiurim-archive"` and `cla
 - **[V]** The repo has no CI today. Proposed: one GitHub Actions workflow, `.github/workflows/sites.yml`, triggered by pushes to `main` that touch `sites/**` or any `*/data/**`:
   1. `npm ci` in `sites/`
   2. `npm run build:data && npm run verify`
-  3. `npm run build:archive`, `build:explore`, `build:mini`, then `build:home` (which reads the mini-site registry); the first three in parallel jobs, each downloading the data artifact
+  3. `npm run build:explore` and `build:mini` in parallel jobs, each downloading the data artifact; then `build:archive` (which reads the mini-site registry for its speaker pages' collection links, `speaker_pages`), then `build:home` (which reads the registry too)
   4. `npm test` (unit tests, link check, size budgets)
   5. `npx wrangler deploy` in each app, with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from repository secrets
 - Pull requests run steps 1–4 and upload a preview version of each Worker (`wrangler versions upload`), without changing production.

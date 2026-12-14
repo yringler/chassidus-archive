@@ -55,7 +55,7 @@ Indigo ink on warm off-white, a brass accent for progress and "next". The header
 6. **A wrong file at the source.** 1013273 (Vayeshev "וישב יעקב" part ב') is byte-identical to 1013259 (Vayishlach part ב'); the Vayeshev class loses its part 2 and the page names it.
 7. **Section labels in Igeres HaKodesh.** Some sections are labelled "פרק" and others "סימן" (`Subject.label_he`).
 8. **Megillas Esther** (26 rows) has no `parsha` or `cal` tag; a Purim `cal` would surface it at Purim.
-9. **Speaker record.** `name_en` is null and `slug` empty for speaker 1587; the site's English name is a draft.
+9. **Speaker record.** `name_en` is null and `slug` empty for speaker 1587; the site's English name is a draft. — **Done** (data-gaps team 1): `name_en` "Rabbi Boruch Wilhelm" (method `id3_artist`, the spelling on his files' ID3 tags), slug `rabbi-boruch-wilhelm`; the site's name now matches (it had guessed "Baruch").
 10. **No dates.** No class has a date, so there is no "new" or "by year" page.
 11. **No short label for a class.** The 7 maamarim with two classes each (a maamar and its ביאור, or הא'/הב') share one `piece_sid`, and `Piece.label_he` drops what tells the two apart; the site shows `Unit.title` whole for those. Needs a unit-level short label (with a `*_method`) or a piece sid per class.
 12. **English section labels.** `Subject.label_en` is null for `sec:torah_or:megillas_esther` (and for the Tanya front-matter sections such as `sec:tanya/likkutei_amarim:דף_השער`). The parsha grid takes "Megillas Esther" from `params.extra[].label.en` in `site.json` until the subject has it.
