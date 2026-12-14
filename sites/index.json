@@ -209,6 +209,10 @@
       "about": "mini-site spec: rambam — רמב\"ם, פרק ליום ושלושה פרקים"
     },
     {
+      "path": "docs/minisites/reb-chaim-shalom.md",
+      "about": "mini-site spec: reb-chaim-shalom — ר' חיים שלום דייטש"
+    },
+    {
       "path": "docs/minisites/reb-yoel.md",
       "about": "mini-site spec: reb-yoel — ר' יואל כהן"
     },
