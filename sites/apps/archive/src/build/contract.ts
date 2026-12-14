@@ -12,6 +12,7 @@
  */
 import type {
   AudioPolicy,
+  Bilingual,
   CalendarCounts,
   Cluster,
   HmCategory,
@@ -151,6 +152,23 @@ export interface Model {
   tanyaPortions(sid: Sid): readonly TanyaYomiPortion[];
   /** A Tanya Yomi portion by `tyid`. */
   tanyaPortion(tyid: number): TanyaYomiPortion | undefined;
+  /**
+   * The collection's pages dedicated to a speaker (a teacher's own site, a rambam or tanya teacher page, a
+   * hemshechim course), from the collection's registry `dist/mini/sites.json` (`RegistryEntry.speaker_pages`),
+   * in registry order (site slug, then path); empty when the build had no registry.
+   */
+  miniPages(id: SpeakerId): readonly MiniSpeakerPage[];
+}
+
+/** One collection page dedicated to a speaker (`Model.miniPages`). */
+export interface MiniSpeakerPage {
+  /** The mini-site's slug and name. */
+  slug: string;
+  site: Bilingual;
+  /** Collection path: `/rambam/teachers/99/`. */
+  path: string;
+  /** The page's title (the site's name for a teacher's own site). */
+  title: Bilingual;
 }
 
 // ---------------------------------------------------------------------------

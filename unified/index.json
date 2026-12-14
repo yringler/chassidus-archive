@@ -19,19 +19,25 @@
   },
   "class_matches_accepted": 356,
   "speakers": {
-   "unified": 208,
+   "unified": 207,
    "exact": 28,
    "strong": 14,
    "ambiguous": 1,
    "otzer_only": 15,
-   "hm_only": 150
+   "hm_only": 149,
+   "name_en": {
+    "hm_author": 191,
+    "id3_artist": 14,
+    "override": 2,
+    "null": 0
+   }
   },
   "subjects": 4091,
   "pieces": 1071,
   "pieces_both_sites": 375,
   "recordings_with_piece": 8967,
   "subject_sources": 16018,
-  "review_open": 1094,
+  "review_open": 1093,
   "flags": 104,
   "transcript_priority_rows": 9231,
   "hm_longer_by_s": 3.0,
@@ -55,12 +61,26 @@
    "portions": 744,
    "title_agree": 148,
    "title_checked": 149
+  },
+  "spoken_lang": {
+   "otzer_lang": 8796,
+   "hm_library_en": 6180,
+   "otzer_match": 2067,
+   "null": 18106
   }
  },
  "files": [
   {
    "path": "docs/overview.md",
    "about": "headline numbers and coverage, from data/summary.json"
+  },
+  {
+   "path": "docs/speakers.md",
+   "about": "speaker records (data-gaps gap 18): name_en from HM or the otzer files' ID3 artist tags (name_en_method), the 16 names that were null, the Reb Chaim Wolosow merge of HM authors 217/218 (id 218 retired), an audit of duplicate names and slugs; no biography in any source"
+  },
+  {
+   "path": "docs/spoken-lang.md",
+   "about": "recordings spoken_lang (data-gaps gap 14): otzer language terms, HM English Library, tier-A matches; HM's Yiddish library also holds Hebrew classes; counts and what can be wrong"
   },
   {
    "path": "docs/chabadlibrary.md",

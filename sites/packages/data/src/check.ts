@@ -108,7 +108,7 @@ export const ZichronosSubjectC = obj({
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
   id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'none', 'sync', 'source'),
-  lang: nul(str), spoken_lang: nul(str), l: nul(lang), duration_s: nul(num), part_no: nul(num),
+  lang: nul(str), spoken_lang: nul(str), spoken_lang_method: nul(lit('otzer_lang', 'hm_library_en', 'otzer_match', 'override')), l: nul(lang), duration_s: nul(num), part_no: nul(num),
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),
   piece_method: nul(lit('dibur_year', 'dibur_only', 'none', 'hm_label', 'title', 'teacher', 'hemshech', 'hm_title', 'folder_ambiguous',
@@ -137,14 +137,14 @@ export const RecordingDetailC = obj({
   mitzvos: obj({ p: arr(int), n: arr(int), method: lit('title') }),
   audio_kind: obj({ kind: lit('talk'), method: lit('title') }),
   zichronos: ZichronosFieldsC,
-}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos']);
+}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos', 'spoken_lang_method']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 
 export const SpeakerC = obj({
-  id: int, name_he: nul(str), name_en: nul(str), slug: str, path: str, is_person: bool, recordings: int, canonical: int, hours: num,
+  id: int, name_he: nul(str), name_en: nul(str), name_en_method: nul(lit('hm_author', 'id3_artist', 'override', 'source')), slug: str, path: str, is_person: bool, recordings: int, canonical: int, hours: num,
   by_src: bySrc, otzer_term_ids: arr(int), hm_author_ids: arr(int), otzer_classes: nul(int), hm_items: nul(int), total: totals,
-}, ['total']);
+}, ['total', 'name_en_method']);
 
 export const SubjectC = obj({
   i: int, sid: str, key: int, facet, label_he: nul(str), label_en: nul(str), parent: nul(int), n: nul(int), ord: int, aliases: arr(str),

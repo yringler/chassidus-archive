@@ -8,7 +8,7 @@
 {"rid":14043,"rank":6877,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":14044,"rank":6878,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":14045,"rank":6879,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
-{"rid":14046,"rank":428,"score":5.2,"reasons":["near_dup_within","no_section"],"need":"first_2min_both","leverage":2,"gain":2.6,"reason_leverage":{"near_dup_within":2,"no_section":2},"refs":[15469],"refs_total":1}
+{"rid":14046,"rank":427,"score":5.2,"reasons":["near_dup_within","no_section"],"need":"first_2min_both","leverage":2,"gain":2.6,"reason_leverage":{"near_dup_within":2,"no_section":2},"refs":[15469],"refs_total":1}
 {"rid":14047,"rank":6880,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":14048,"rank":6881,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":14049,"rank":6882,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
@@ -47,7 +47,7 @@
 {"rid":14082,"rank":6915,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":14083,"rank":6916,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":14084,"rank":6917,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
-{"rid":14085,"rank":429,"score":5.2,"reasons":["near_dup_within","no_section"],"need":"first_2min_both","leverage":2,"gain":2.6,"reason_leverage":{"near_dup_within":2,"no_section":2},"refs":[15540],"refs_total":1}
+{"rid":14085,"rank":428,"score":5.2,"reasons":["near_dup_within","no_section"],"need":"first_2min_both","leverage":2,"gain":2.6,"reason_leverage":{"near_dup_within":2,"no_section":2},"refs":[15540],"refs_total":1}
 {"rid":14086,"rank":6918,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":14087,"rank":6919,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}
 {"rid":14088,"rank":6920,"score":1.0,"reasons":["no_section"],"need":"first_2min","leverage":1,"gain":1.0,"reason_leverage":{"no_section":1},"refs":[],"refs_total":0}

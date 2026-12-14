@@ -66,7 +66,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 | `npm run typecheck` (`npx tsc -b`) | type-check every package |
 | `npm run build:data` | build `dist/data/v1/` from the real data (D1); `-- --fixture` copies `packages/data/fixtures/v1/` there instead |
 | `npm run verify` | check `dist/data/v1/` (D1) |
-| `npm run build:archive`, `build:explore`, `build:mini`, `build:home` | build one site into `dist/<site>/` (`build:home` reads `dist/mini/sites.json`) |
+| `npm run build:archive`, `build:explore`, `build:mini`, `build:home` | build one site into `dist/<site>/` (`build:archive` and `build:home` read `dist/mini/sites.json`: build the collection first) |
 | `npm run build` | all of the above in order |
 | `npm test` | Vitest over every package |
 | `npm run check:links` | every link between the four sites (and between mini-sites, and every `outbound.json`) resolved against the built `dist/` folders and the hosts in `config/site.json` (`test/cross-site.ts`) |
@@ -81,7 +81,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 ```sh
 cd sites
 npm ci                 # once
-npm run build          # about 35 s: dist/data/v1, dist/archive, dist/explore, dist/mini, dist/home
+npm run build          # dist/data/v1, dist/mini, dist/archive, dist/explore, dist/home
 npm test && npm run check:links && npm run check:pages && npm run check:deploy
 
 # Each Worker as Cloudflare serves it (local only; nothing is deployed). One at a time, or give

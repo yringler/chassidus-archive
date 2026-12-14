@@ -59,7 +59,10 @@ const course: ModuleDef = {
         const m = pl.h.maamarim[i];
         return m ? `<span lang="he" dir="rtl">${esc(m.he)}</span>` : '';
       });
+      // One teacher's course: the registry lists it on his archive page (RegistryEntry.speaker_pages).
+      const speaker = c.speaker !== null && c.rows.every((r) => r.speaker_id === c.speaker) ? { speaker: c.speaker } : {};
       return pages.map((chunks, n) => ({
+        ...speaker,
         path: pagePath(base, n + 1),
         vars: { series: c.id },
         title: pageTitle(title, n + 1),

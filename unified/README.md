@@ -12,6 +12,8 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | How to decide a review row and which override file to edit | [docs/review-guide.md](docs/review-guide.md) |
 | Maamarim (pieces): which recordings study which maamar, one piece per maamar across both sites, what is left null; Sefer HaMaamarim year sections (d1-8); the owner's deferred to-dos | [docs/maamarim.md](docs/maamarim.md) |
 | The external maamar lists (chabad.org, chabadlibrary, the hebrewbooks מפתח) linked to the pieces: methods, counts, the transliteration rule, right and doubtful matches | [docs/external-sources.md](docs/external-sources.md) |
+| Speaker records: English names (`name_en_method`, from the otzer files' ID3 tags), the Reb Chaim Wolosow merge (217/218), the audit of duplicate and missing names, why there is no biography (data-gaps gap 18) | [docs/speakers.md](docs/speakers.md) |
+| The spoken language of each recording (`spoken_lang_method`): what otzer's language terms and HM's libraries say, counts, what is left null (data-gaps gap 14) | [docs/spoken-lang.md](docs/spoken-lang.md) |
 | Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
 | Where each series starts and ends in its work, and the one rank of all series (`series_ord`): the rule, counts, Reb Yoel Kahn's Likkutei Amarim series (pipeline d1-9) | [docs/series-order.md](docs/series-order.md) |
 | Which Tanya chapters each daily-Tanya (Tanya Yomi) recording covers, and how much of each: the schedule, the rule, counts, the title cross-check (pipeline d1-10) | [docs/tanya-yomi.md](docs/tanya-yomi.md) |
@@ -45,10 +47,10 @@ From `data/summary.json`; see [docs/overview.md](docs/overview.md) and [docs/fin
 - **[V]** 35,149 recordings: 8,971 otzer files (6,025 h) and 26,178 HM items (12,850 h).
 - **[V]** 2,080 otzer files (23.2%) are the same recording as an HM item (tier A) and 640 more probably are (tier B). HM's copy is about 3 s longer; no file is byte-identical.
 - **[V]** otzer's Yoel Kahn Tanya classes are HM's "Series #1" phone classes, one category per part of Tanya (717, 690, 664, 651).
-- **[V]** 208 unified speakers: 42 otzer presenters merged with HM authors, 1 ambiguous, 15 otzer-only, 150 HM-only.
+- **[V]** 207 unified speakers: 42 otzer presenters merged with HM authors, 1 ambiguous, 15 otzer-only, 149 HM-only (150 before HM authors 217 and 218, Reb Chaim Wolosow, were merged). Every one has an English name ([docs/speakers.md](docs/speakers.md)). 17,043 recordings have a spoken language from a source label ([docs/spoken-lang.md](docs/spoken-lang.md)).
 - **[V]** 4,091 subject concepts (4,028 before d1-8 added the 63 Sefer HaMaamarim Rebbe and year sections; 3,955 before d1-7, which added new pieces and the numbered sections of Kuntres uMaayan and Etz HaChaim); 16,018 source labels, 12,708 mapped by rule and 656 by the one-time LLM mapping. (Before pipeline d1-6: 5,261 concepts and 15,033 labels mapped; 2,325 HM folder labels of niggun albums, stories, sicha excerpts and series that were pieces are now `title` folders with no piece: [docs/maamarim.md](docs/maamarim.md).)
 - **[V]** 1,071 maamarim (pieces) carried by 8,967 recordings, 375 of them on both sites; every piece has a rebbe and at least one recording. 426 link to their text online (chabad.org or chabadlibrary), placed from 2,679 entries of external maamar lists (pipeline d1-7; 1,044 pieces and 8,410 recordings before; d1-8 aligned the two Melukat lists by opening, 210 of 211). Sefer HaMaamarim is filed by Rebbe and year: 59 year sections hold its 206 pieces and 1,863 recordings (pipeline d1-8, [docs/maamarim.md](docs/maamarim.md)).
-- **[V]** 1,094 open review rows (194 of them `hemshech_source_diff`), 104 flags, and 9,258 recordings ranked for transcription.
+- **[V]** 1,093 open review rows (194 of them `hemshech_source_diff`; 1,094 before the Wolosow merge decided one), 104 flags, and 9,258 recordings ranked for transcription.
 
 ## Conventions
 - **[V]** marks a fact verified on the data, **[E]** an estimate or judgement, **[G]** a guess that still needs checking.

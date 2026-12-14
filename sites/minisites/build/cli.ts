@@ -119,6 +119,7 @@ async function main(): Promise<void> {
       recordings: b.selection, hours: b.hours, card: b.card, featured: b.site.featured ?? null, ui_langs: b.site.ui_langs,
       ...(b.site.rotate ? { rotate: b.site.rotate } : {}),
       ...(b.site.aka?.length ? { aka: b.site.aka } : {}),
+      ...(b.speakerPages.length ? { speaker_pages: b.speakerPages } : {}),
     };
     entries.set(e.slug, e);
   }

@@ -502,8 +502,16 @@ export interface RecordingDetail {
   speaker_method: SpeakerMethod;
   /** The source site's label (`yi`, `en`, `לשון הקודש`, `אידיש`, `אנגלית`), not the spoken language. */
   lang: string | null;
-  /** The spoken language when a decision set it (null on every row today). */
+  /** The spoken language (`yi`, `he`, `en`) where a source or a decision gives it, else null. */
   spoken_lang: string | null;
+  /**
+   * How `spoken_lang` is known (unified `recordings.spoken_lang_method`, data-gaps gap 14): `otzer_lang` (the
+   * otzer class's language term), `hm_library_en` (an item in HM's English Library), `otzer_match` (an HM item
+   * matched at tier A to otzer files that agree), `override` (a hand decision); null with `spoken_lang` null
+   * (HM's Yiddish library also holds Hebrew classes, so it names no language). Teacher and zichronos rows: null.
+   * Absent in the fixture (older than the field).
+   */
+  spoken_lang_method?: SpokenLangMethod | null;
   /** As the index `l` column. */
   l: LangCode | null;
   duration_s: number | null;
@@ -809,10 +817,22 @@ export interface Hemshech {
 // speakers.json
 // ---------------------------------------------------------------------------
 
+/** `Speaker.name_en_method` (data-gaps gap 18). */
+export type NameEnMethod = 'hm_author' | 'id3_artist' | 'override' | 'source';
+
+/** `RecordingDetail.spoken_lang_method` (data-gaps gap 14). */
+export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override';
+
 export interface Speaker {
   id: SpeakerId;
   name_he: string | null;
   name_en: string | null;
+  /**
+   * How `name_en` is known (unified `speakers.name_en_method`, data-gaps gap 18): `hm_author` (HM's English
+   * name, "Reb …"), `id3_artist` (an otzer-only speaker, from its files' ID3 artist tags, "Rabbi …"),
+   * `override` (a hand decision); `source` for Rabbi Baras (his feed's artist name). Absent in the fixture.
+   */
+  name_en_method?: NameEnMethod | null;
   /** From `name_en`; `""` when there is none (the path is then the id alone). */
   slug: string;
   /** Archive path: `/speakers/<id>-<slug>`, or `/speakers/<id>`. */
@@ -1566,6 +1586,24 @@ export interface RegistryEntry {
   rotate?: { when: 'before_yom_tov' | 'otherwise' };
   /** Interface languages the site offers; chrome defaults to English everywhere (owner decision #9). */
   ui_langs: UiLang[];
+  /**
+   * The site's pages dedicated to one speaker, so the archive's speaker page can link to each
+   * (`minisites/build/generate.ts` `speakerPages`): the site's home when the site is one voice (`group`
+   * `voices` or `rebbe`) and one speaker holds more than half of its selected rows, and every page a module marks as one speaker's (a route
+   * variable `:speaker` holding a speaker id, or `PageSpec.speaker`: a rambam or tanya teacher, a
+   * hemshechim course), first pages only, the shallowest per speaker. Sorted by speaker, then path.
+   * Absent in registries written before data-gaps team 1.
+   */
+  speaker_pages?: SpeakerPage[];
+}
+
+/** One `RegistryEntry.speaker_pages` entry. */
+export interface SpeakerPage {
+  speaker: SpeakerId;
+  /** Collection path, the site's slug first: `/rambam/teachers/99/`. */
+  path: string;
+  /** The page's title (for the site's home, the site's name). */
+  title: Bilingual;
 }
 
 export interface Registry {

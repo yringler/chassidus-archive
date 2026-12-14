@@ -39,6 +39,11 @@ export interface PageSpec {
   crumb?: string;
   /** One clear sequence (a month of Hayom Yom): `<main data-long="ordered">`, may run to 4,000 px with a grid on top. */
   long?: 'ordered';
+  /**
+   * The one speaker this page is dedicated to (a teacher's course), for the registry's `speaker_pages`.
+   * Not needed when the route has a `:speaker` variable holding the speaker id: the build reads that.
+   */
+  speaker?: number;
 }
 
 export interface ModuleDef {

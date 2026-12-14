@@ -9,10 +9,10 @@
   "matches":8971,
   "pieces":1071,
   "recordings":35149,
-  "review":1094,
+  "review":1093,
   "series":628,
   "series_links":126,
-  "speakers":208,
+  "speakers":207,
   "subject_sources":16018,
   "subjects":4091,
   "tanya_yomi":744,
@@ -44,7 +44,7 @@
    "B":111
   },
   "speakers":{
-   "A":200,
+   "A":199,
    "B":8
   },
   "subject_sources":{
@@ -56,8 +56,9 @@
  "speakers":{
   "ambiguous":1,
   "exact":28,
-  "hm_only":150,
+  "hm_only":148,
   "otzer_only":15,
+  "override":1,
   "strong":14
  },
  "clusters":{
@@ -112,7 +113,11 @@
    "toc_number":35
   }
  },
- "recordings_spoken_lang":{},
+ "recordings_spoken_lang":{
+  "en":6189,
+  "he":4979,
+  "yi":5875
+ },
  "series":{
   "hm":434,
   "otzer":194
@@ -179,8 +184,8 @@
    "priority":1
   },
   "speaker_hm_duplicate":{
-   "rows":2,
-   "open":2,
+   "rows":1,
+   "open":1,
    "priority":1
   },
   "speaker_no_match":{
@@ -236,8 +241,8 @@
    "hours":37.7
   },
   "speaker_identity":{
-   "rows":2,
-   "hours":1.4
+   "rows":1,
+   "hours":0.4
   },
   "speaker_unknown":{
    "rows":2243,
@@ -245,8 +250,8 @@
   }
  },
  "transcripts_need":{
-  "first_2min":8721,
-  "first_2min_both":491,
+  "first_2min":8722,
+  "first_2min_both":490,
   "full":19
  },
  "series_unplaced":[
@@ -428,10 +433,10 @@
   "review_match_class":420,
   "review_match_file":1,
   "review_match_multi_hit":107,
-  "review_open":1094,
+  "review_open":1093,
   "review_possible_mislabel":19,
   "review_speaker_ambiguous":1,
-  "review_speaker_hm_duplicate":2,
+  "review_speaker_hm_duplicate":1,
   "review_speaker_no_match":7,
   "review_speaker_strong_check":14,
   "series_hm":434,
@@ -442,11 +447,19 @@
   "series_span_members":515,
   "series_span_none":90,
   "series_span_scope":23,
-  "speakers":208,
-  "speakers_hm_only":150,
+  "speakers":207,
+  "speakers_hm_only":149,
   "speakers_merged_exact":28,
   "speakers_merged_strong":14,
+  "speakers_name_en_hm_author":191,
+  "speakers_name_en_id3_artist":14,
+  "speakers_name_en_null":0,
+  "speakers_name_en_override":2,
   "speakers_otzer_only":16,
+  "spoken_lang_hm_library_en":6180,
+  "spoken_lang_null":18106,
+  "spoken_lang_otzer_lang":8796,
+  "spoken_lang_otzer_match":2067,
   "study_mode_girsa":80,
   "study_mode_iyun":73,
   "subjects.concepts":4211,
@@ -495,7 +508,7 @@
   "transcripts_series_unplaced":0,
   "transcripts_series_unplaced_series":23,
   "transcripts_speaker_conflict":57,
-  "transcripts_speaker_identity":2,
+  "transcripts_speaker_identity":1,
   "transcripts_speaker_unknown":2243,
   "year_section_groups":4,
   "year_section_pieces":206,

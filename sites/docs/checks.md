@@ -4,7 +4,7 @@ The results of the final cross-site checks of [build-plan.md](build-plan.md) (I1
 
 ## Build times
 
-`npm run build` from an empty `dist/` (data, verify, archive, explore, mini-sites, home), `npm ci` already done:
+`npm run build` from an empty `dist/` (data, verify, mini-sites, archive, explore, home; the mini-sites before the archive since 2026-12-14, because the archive's speaker pages link to the collection pages in its registry), `npm ci` already done:
 
 | Step | Time | Output |
 |---|---|---|

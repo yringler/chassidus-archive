@@ -10,8 +10,9 @@ Columns:
   speaker_id, speaker_method   otzer: the class's speaker (term | override | none); orphans: by presenter
                       name (presenter); HM: the item's author's speaker (author | override | none)
   lang                the SITE's label: otzer oz_lang (לשון הקודש / אידיש / English); HM library (en / yi)
-  spoken_lang         the spoken language, set only by overrides/language.json (null = not established).
-                      This is where spoken language lives: `lang` stays the site label
+  spoken_lang, spoken_lang_method   the spoken language (`yi`, `he`, `en`) and how it is known: `otzer_lang`,
+                      `hm_library_en`, `otzer_match` (spoken_lang.py, data-gaps gap 14) or `override`
+                      (overrides/language.json); both null when not established. `lang` stays the site label
   duration_s          otzer length_s or the MP3-header estimate; HM duration_s
   part_no             otzer: position in the class's part list (1-based); HM: the part number in the title
   rebbe, work, section, parsha, cal, year, genre, topics   lists of sids (subjects facets; otzer: the class's)
@@ -68,6 +69,7 @@ import ids
 import norm
 import class_titles
 import series_order
+import spoken_lang
 import tanya_yomi
 import text_fields
 import xref
@@ -307,6 +309,10 @@ def run(ctx):
     # d1-10: the Tanya chapters of each daily-Tanya portion, from the schedule (never the title)
     ty_rows = tanya_portions(ctx, rows)
 
+    # --- data-gaps team 1 (gap 14): spoken language from the source labels (spoken_lang.py) ---
+    rows = spoken_lang.fill(ctx, rows)
+    # --- end data-gaps team 1 ---
+
     # language overrides: series first, then single recordings
     by_rid = {r['rid']: r for r in rows}
     sers = {s['ser_id'] for s in ctx.rows('series')}
@@ -327,6 +333,7 @@ def run(ctx):
         changed = any(r['spoken_lang'] != d['decision'] for r in targets)
         for r in targets:
             r['spoken_lang'] = d['decision']
+            r['spoken_lang_method'] = 'override'      # data-gaps team 1 (gap 14)
         ov.applied('language', d['key'], changed=changed)
 
     ctx.emit('recordings', rows, 'rid')

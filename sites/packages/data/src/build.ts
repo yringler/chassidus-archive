@@ -65,6 +65,8 @@ import {
   type ZichronosFields,
   type ZichronosInstallment,
   type ZichronosSubject,
+  type NameEnMethod,
+  type SpokenLangMethod,
 } from './types';
 
 export interface BuildOptions {
@@ -240,7 +242,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         o: 0,
         r: {
           rid: null, src: t.name, otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-          title: f.title, speaker_id: t.speakerId, speaker_method: 'sync', lang: nz(f.language_label), spoken_lang: null,
+          title: f.title, speaker_id: t.speakerId, speaker_method: 'sync', lang: nz(f.language_label), spoken_lang: null, spoken_lang_method: null,
           duration_s: a.output_duration_s === null ? null : Math.round(a.output_duration_s), part_no: f.part_number,
           rebbe: keep(f.u_rebbe), work: keep(f.u_work), section: keep(f.u_section), parsha: keep(f.u_parsha), cal,
           year: keep(f.u_year), genre: keep(f.u_genre), topics: [], persons: [],
@@ -270,7 +272,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       id: `z-${zr.id}`, kind: 'zichronos', l: LANG[zr.lang] ?? null, z: { rec: zr, arch }, folder: null, o: 0,
       r: {
         rid: null, src: 'zichronos', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-        title: zr.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source', lang: nz(zr.lang), spoken_lang: null,
+        title: zr.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source', lang: nz(zr.lang), spoken_lang: null, spoken_lang_method: null,
         duration_s: zr.dur_sec, part_no: null,
         rebbe: [], work: byFacet('work:'), section: [], parsha: byFacet('parsha:'), cal, year: known(arch.subject_year_sids),
         genre: known(arch.genre_sids), topics: byFacet('topic:', 'tag:'), persons: byFacet('person:'),
@@ -614,7 +616,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const dead = r.src === 'hm' && HEAD.get(r.rid as number)?.status === 404;
     return {
       id: x.id, o: x.o, src: r.src, title: r.title, speaker_id: r.speaker_id, speaker_method: r.speaker_method,
-      lang: r.lang, spoken_lang: r.spoken_lang, l: x.l, duration_s: r.duration_s, part_no: r.part_no,
+      lang: r.lang, spoken_lang: r.spoken_lang, spoken_lang_method: (r.spoken_lang_method ?? null) as SpokenLangMethod | null, l: x.l, duration_s: r.duration_s, part_no: r.part_no,
       rebbe: r.rebbe ?? [], work: r.work ?? [], section: r.section ?? [], parsha: r.parsha ?? [], cal: r.cal ?? [],
       year: r.year ?? [], genre: r.genre ?? [], topics: r.topics ?? [], persons: r.persons ?? [], cal_role: r.cal_role ?? {},
       piece_sid: r.piece_sid, piece_method: r.piece_method, f,
@@ -679,17 +681,17 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   const speakerSlug = (name: string | null): string => latinSlug(name ?? '');
   const speakerRows = [
     ...inp.speakers.rows.map((s) => ({
-      id: s.speaker_id, name_he: s.name_he, name_en: s.name_en, is_person: s.is_person, otzer_term_ids: s.otzer_term_ids ?? [],
+      id: s.speaker_id, name_he: s.name_he, name_en: s.name_en, name_en_method: (s.name_en_method ?? null) as NameEnMethod | null, is_person: s.is_person, otzer_term_ids: s.otzer_term_ids ?? [],
       hm_author_ids: s.hm_author_ids ?? [], otzer_classes: s.otzer_classes, hm_items: s.hm_items,
     })),
-    { id: BARAS_ID, name_he: 'הרב בראס', name_en: inp.baras.artist, is_person: true, otzer_term_ids: [], hm_author_ids: [], otzer_classes: null, hm_items: null },
+    { id: BARAS_ID, name_he: 'הרב בראס', name_en: inp.baras.artist, name_en_method: 'source' as NameEnMethod | null, is_person: true, otzer_term_ids: [], hm_author_ids: [], otzer_classes: null, hm_items: null },
   ].sort((a, b) => a.id - b.id);
   const speakers: Speaker[] = speakerRows.map((s) => {
     const ds = bySpeaker.get(s.id) ?? [];
     const cs = ds.filter((d) => d.canonical);
     const slug = speakerSlug(s.name_en);
     return {
-      id: s.id, name_he: s.name_he, name_en: s.name_en, slug, path: slug ? `/speakers/${s.id}-${slug}` : `/speakers/${s.id}`,
+      id: s.id, name_he: s.name_he, name_en: s.name_en, name_en_method: s.name_en_method, slug, path: slug ? `/speakers/${s.id}-${slug}` : `/speakers/${s.id}`,
       is_person: s.is_person, recordings: ds.length, canonical: cs.length, hours: hours(secs(cs)),
       total: totalsOf(cs.filter((d) => !dups.has(d.id) && (!zPieceOf.has(d.id) || fullOf(d)?.speaker_id !== d.speaker_id))),
       by_src: { hm: 0, otzer: 0, gurari: 0, baras: 0, zichronos: 0, ...Object.fromEntries(SRCS.map((k) => [k, ds.filter((d) => d.src === k).length])) } as Record<Src, number>,
