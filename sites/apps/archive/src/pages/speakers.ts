@@ -86,7 +86,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const small = all.filter((s) => s.canonical < 2);
   const srcs = (s: Speaker) =>
     (Object.keys(s.by_src) as (keyof typeof s.by_src)[])
-      .filter((k) => s.by_src[k] > 0)
+      .filter((k) => (s.by_src[k] ?? 0) > 0)
       .map((k) => ctx.ui(...(SRC_NAMES[k] ?? [k, k])))
       .join(', ');
   const table = (l: Speaker[]) =>
@@ -355,7 +355,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
     const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
     list = sorted.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${gridIndex(ctx, model, b)}${b.html}</section>` : '';
   }
-  const srcs = (Object.keys(sp.by_src) as (keyof typeof sp.by_src)[]).filter((k) => sp.by_src[k] > 0);
+  const srcs = (Object.keys(sp.by_src) as (keyof typeof sp.by_src)[]).filter((k) => (sp.by_src[k] ?? 0) > 0);
   const main =
     `<h1>${ctx.label(sp)}</h1>` +
     lede(ctx, [

@@ -35,7 +35,7 @@ if (command === 'build' && args.includes('--fixture')) {
   const modeOverride: Partial<Record<AudioSource, AudioMode>> = {};
   for (const kv of (opt('--audio') ?? '').split(',').filter(Boolean)) {
     const [s, m] = kv.split('=');
-    if (!['r2', 'hm', 'otzer'].includes(s ?? '') || !['play', 'link', 'hide'].includes(m ?? '')) throw new Error(`bad --audio ${kv}`);
+    if (!['r2', 'hm', 'otzer', 'zichronos'].includes(s ?? '') || !['play', 'link', 'hide'].includes(m ?? '')) throw new Error(`bad --audio ${kv}`);
     modeOverride[s as AudioSource] = m as AudioMode;
   }
   const out = resolve(opt('--out') ?? defaultOut);

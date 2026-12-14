@@ -5,11 +5,11 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":237,
- "bytes":71007,
- "fields":["key","subject_no","name","kind","month_key","month_name","month_order","day","end_month_key","end_day","heb_year","heb_year_end","calendar_method","ref_count","recording_ids"],
+ "bytes":90553,
+ "fields":["key","subject_no","name","kind","month_key","month_name","month_order","day","end_month_key","end_day","heb_year","heb_year_end","calendar_method","ref_count","recording_ids","cal_sids","cal_sids_method","year_sids","year_sids_method"],
  "built_by":"zichronos/scripts/build.py",
  "shards":[
-  {"file":"ids-1554070781-941760273127.jsonl","rows":200,"key_min":1554070781,"key_max":941760273127,"bytes":60128,"sha256":"230d7665eb94e73699685bdcddf5d532593f04f3a4271a4bec72ba9fae9f20e0"},
-  {"file":"ids-944699770778-1097200491002.jsonl","rows":37,"key_min":944699770778,"key_max":1097200491002,"bytes":10879,"sha256":"4e59abd76678af6b0855b94f199f3f0cbc3f6700bef736c2fd7118f4a889bcbe"}
+  {"file":"ids-1554070781-941760273127.jsonl","rows":200,"key_min":1554070781,"key_max":941760273127,"bytes":76528,"sha256":"67b215f8efef9d9efcea5d96954832717667279d3c5aea77d5414a6c3e080036"},
+  {"file":"ids-944699770778-1097200491002.jsonl","rows":37,"key_min":944699770778,"key_max":1097200491002,"bytes":14025,"sha256":"4369dcf2cdd79bf9cfca08a96e57afa0c1759b28a7d683c29aa5bef9e02b762b"}
  ]
 }

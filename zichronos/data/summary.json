@@ -82,5 +82,21 @@
  },
  "subject_refs":439,
  "subject_refs_resolved":439,
- "recordings_in_a_subject":331
+ "recordings_in_a_subject":331,
+ "subjects_with_cal_sids":{
+  "derived_calendar_key":35,
+  "hand_occasion_table":22,
+  "none":180
+ },
+ "subjects_with_year_sids":22,
+ "with_year_cal_sid":401,
+ "with_subject_cal_sids":104,
+ "with_any_cal_sid":408,
+ "listed_with_any_cal_sid":240,
+ "with_subject_year_sids":41,
+ "with_genre_sids":7,
+ "by_unified_speaker":{
+  "87":7,
+  "98":909
+ }
 }

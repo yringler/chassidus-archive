@@ -1,6 +1,6 @@
 # sites — public websites over the archive data
 
-This project holds the design and the code of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md) and [baras/](../baras/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
+This project holds the design and the code of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md), [baras/](../baras/README.md) and [zichronos/](../zichronos/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
 
 **Status: built, not deployed (2026-12-10).** All four sites build from the committed data in about 35 seconds (`npm run build`), every test passes, the cross-site link check finds 0 broken links, and the four Workers run locally under `wrangler dev`. Nothing has been deployed yet. GitHub Actions deploys all four on a push to `main` or a manual run once the two Cloudflare secrets are set; the steps are in [docs/deploy.md](docs/deploy.md), and the hand-written drafts waiting for the owner are gathered in [docs/owner-review.md](docs/owner-review.md). The results of the final checks (build times, links, file counts per Worker, `/today` redirects, audio-policy modes, the mini-site contact sheet) are in [docs/checks.md](docs/checks.md); [docs/integration-todo.md](docs/integration-todo.md) lists what is done and what is still open. `docs/owner-decisions.md` overrides the other docs where they differ.
 
@@ -27,10 +27,10 @@ This project holds the design and the code of four public websites built from th
 
 ## Quick facts
 
-- **[V]** 36,017 recordings on the sites: 35,149 from `../unified/` and 868 teacher-archive files in R2 (669 gurari, 199 baras).
-- **[V]** Only those 868 are on storage the owner controls. HM (26,178) and otzer (8,971) audio can only be hotlinked, and both sources require permission; playback is a per-source switch that defaults to "link out".
+- **[V]** 36,933 recordings on the sites: 35,149 from `../unified/`, 868 teacher-archive files in R2 (669 gurari, 199 baras) and 916 from zichronos.app (pipeline d1-11, `z-<site id>`: Rabbi Seligson's stories, speaker 98; 405 are pieces of a full recording and 19 copies, so 493 count in headline totals). Headline: 33,051 recordings, 17,589.6 h ([data-layer.md](docs/data-layer.md#zichronos)).
+- **[V]** Only those 868 are on storage the owner controls. HM (26,178), otzer (8,971) and zichronos (916: anchor.fm, audio.zichronos.app) audio can only be hotlinked; playback is a per-source switch in `config/audio-policy.json` (owner decision 6: `play` everywhere, with a source link).
 - **[V]** The whole catalog as one columnar index is 3.3 MB, 471 KB gzip, so search and faceting run in the browser with no server.
-- **[V]** The built static archive is 53,620 files (53,376 pages), over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection is 8,457, explore 152, home 56 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
+- **[V]** The built static archive is 54,203 files (53,953 HTML, 2026-12-14 with the 916 zichronos recording pages; 53,620 / 53,376 before), over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection is 8,457, explore 152, home 56 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
 - Four Workers, each host a Custom Domain from `config/site.json`: `shiurim-archive` (static, no script), `shiurim-explore` (single-page app, no script), `shiurim-home` (landing, no script), `shiurim-collections` (mini-site collection, a small script for `/today` redirects and 404s).
 - All four use Web Awesome 3.16.0 (free tier, npm, self-hosted) with a different token set each; the archive loads only its CSS.
 

@@ -50,13 +50,13 @@ const union = (...cs: Check[]): Check => (v, at, e) => {
   fail(e, at, 'one of the union members', v);
 };
 
-const src = lit('hm', 'otzer', 'gurari', 'baras');
-const audioSrc = lit('r2', 'hm', 'otzer');
+const src = lit('hm', 'otzer', 'gurari', 'baras', 'zichronos');
+const audioSrc = lit('r2', 'hm', 'otzer', 'zichronos');
 const mode = lit('play', 'link', 'hide');
 const lang = lit('he', 'yi', 'en');
 const facet = lit(...FACETS);
 const bilingual = obj({ he: str, en: str });
-const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int });
+const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int, zichronos: int }, ['zichronos']);
 const totals = obj({ recordings: int, hours: num, speakers: int });
 
 export const PlaySourceC = obj({ src: audioSrc, url: str, mime: str, kbps: nul(num), id: str });
@@ -70,23 +70,43 @@ export const ManifestC = obj({
     by_facet: obj(Object.fromEntries(FACETS.map((f) => [f, int]))), series: int, teacher_folders: int, units: int, clusters: int, pieces: int,
     headline: obj({ recordings: int, hours: num }),
   }, ['headline']),
-  audio: obj({ r2: mode, hm: mode, otzer: mode }),
+  audio: obj({ r2: mode, hm: mode, otzer: mode, zichronos: mode }, ['zichronos']),
   files: arr(obj({ path: str, bytes: int, sha256: str })),
 });
 
 export const RecordingIndexC = obj({
   n: int, id: arr(str), t: arr(str), sp: arr(nul(int)), d: arr(nul(num)), l: arr(nul(lang)), src: arr(src), f: arr(arr(int)),
   se: arr(nul(str)), p: arr(nul(num)), c: arr(nul(int)), u: arr(nul(int)), pl: arr(lit(0, 1)), tr: arr(lit(0, 1)), dup: arr(lit(0, 1)),
-}, ['dup']);
+  pc: arr(nul(int)),
+}, ['dup', 'pc']);
 
 export const AudioIndexC = obj({
   n: int, play_bases: arr(str), pb: arr(nul(int)), pu: arr(nul(str)), link_bases: arr(str), lb: arr(nul(int)), lu: arr(nul(str)),
 });
 
 const sids = arr(str);
+const zPieceMethod = lit('derived_exact_at', 'derived_nearest_at');
+export const ZichronosFieldsC = obj({
+  site_id: str, n: nul(str), listing: lit('full', 'short', 'hebrew', 'in_full', 'same_as'), desc: nul(str), is_full: bool,
+  rebbe_voice: bool, spotify_url: nul(str), feed_date: nul(str), feed_order: int, parts: nul(int),
+  installments: arr(obj({ i: int, title: str, at_sec: num, end_sec: num, pieces: arr(str), piece_method: nul(zPieceMethod) })),
+  piece_of: nul(obj({ id: str, at_sec: nul(num), installment: nul(int), method: nul(zPieceMethod) })),
+  same_as: nul(str),
+  year_place: nul(obj({
+    month_key: str, month_name: str, month_order: int, day: nul(int), day_order: int, method: lit('source', 'derived_title_site_rule'), cal: str,
+  })),
+  subjects: arr(int), subject_cal: sids, subject_year: sids, title_heb_years: arr(int), title_greg_years: arr(int),
+  shelf: nul(obj({ shelf: str, group: nul(str), order: nul(num) })),
+});
+export const ZichronosSubjectC = obj({
+  key: int, no: int, name: str, kind: lit('date', 'occasion', 'month', 'year', 'topic'), month_key: nul(str), month_name: nul(str),
+  day: nul(int), end_month_key: nul(str), end_day: nul(int), heb_year: nul(int), heb_year_end: nul(int), calendar_method: nul(str),
+  cal: sids, cal_method: nul(lit('derived_calendar_key', 'hand_occasion_table')), year: sids, year_method: nul(lit('derived_year_number')),
+  refs: arr(obj({ pos: int, n: str, label: str, id: str, o: int, label_parts: arr(int), label_minutes: nul(int), label_heb_years: arr(int) })),
+});
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
-  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'none', 'sync'),
+  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'none', 'sync', 'source'),
   lang: nul(str), spoken_lang: nul(str), l: nul(lang), duration_s: nul(num), part_no: nul(num),
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),
@@ -115,7 +135,8 @@ export const RecordingDetailC = obj({
   title_part: obj({ stem: str, n: int, method: lit('hash', 'part_word') }),
   mitzvos: obj({ p: arr(int), n: arr(int), method: lit('title') }),
   audio_kind: obj({ kind: lit('talk'), method: lit('title') }),
-}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion']);
+  zichronos: ZichronosFieldsC,
+}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 

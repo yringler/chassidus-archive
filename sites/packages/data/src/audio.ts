@@ -11,6 +11,9 @@ export function audioHosts(r2Host: string): Record<AudioSource, string[]> {
     r2: [r2Host],
     hm: ['media.heichalapp.com'],
     otzer: ['us-east-1.linodeobjects.com', 'otzerhachassidus.com'],
+    // zichronos.app's audio (pipeline d1-11): the Spotify feed's anchor.fm URLs (they redirect to cloudfront),
+    // the site's own archive files, and one megaphone file.
+    zichronos: ['anchor.fm', 'audio.zichronos.app', 'traffic.megaphone.fm'],
   };
 }
 
@@ -21,6 +24,7 @@ export function audioHosts(r2Host: string): Record<AudioSource, string[]> {
 export const AUDIO_MARKERS: Record<Exclude<AudioSource, 'r2'>, RegExp> = {
   hm: /media\.heichalapp\.com/,
   otzer: /linodeobjects\.com|otzerhachassidus\.com\/wp-content\/uploads\/[^"]*\.(?:mp3|wav|m4a|ogg)/i,
+  zichronos: /anchor\.fm\/s\/|audio\.zichronos\.app|traffic\.megaphone\.fm/,
 };
 
 /** The row's own audio file, before policy. */
@@ -32,7 +36,7 @@ export interface OwnFile {
 }
 
 export function modes(policy: AudioPolicy): Record<AudioSource, AudioMode> {
-  return { r2: policy.sources.r2.mode, hm: policy.sources.hm.mode, otzer: policy.sources.otzer.mode };
+  return { r2: policy.sources.r2.mode, hm: policy.sources.hm.mode, otzer: policy.sources.otzer.mode, zichronos: policy.sources.zichronos.mode };
 }
 
 /** Apply the policy's prefix rewrites. */

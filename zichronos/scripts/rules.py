@@ -9,6 +9,9 @@ Three families (see docs/derived-fields.md for the rules, counts and known error
    ("14 Kislev", "Yud Shevat 5710", "Year 5712 (1951–52)", "Chanukah", "770").
 3. label_parts / years_in: part counts and Hebrew/Gregorian years named in a label or title
    ("5739, 50th anniversary, 2 parts").
+4. The archive's ids for what 1-2 found: calendar sids (`cal:09-28`, unified/data/vocab/calendar.json),
+   year sids (`year:5741`) and unified speaker ids, so the shared data layer joins zichronos to the
+   other sources by field, never by text. Key tables, plus two hand tables (OCCASIONS' sids, UNIFIED_SPEAKERS).
 """
 import re
 
@@ -138,24 +141,26 @@ _GREG = re.compile(r'\b(1[89]\d\d|20\d\d)\b')
 # Named days and seasons with a fixed place in the year: (pattern on the whole name, month, day, end_month, end_day).
 # Hand-made; each one is listed in docs/derived-fields.md.
 OCCASIONS = [
-    (r'^Erev Pesach\b', 'nisan', 14, None, None),
-    (r'^Pesach Sheni\b', 'iyar', 14, None, None),
-    (r'^Pesach\b', 'nisan', 15, 'nisan', 22),
-    (r'^Lag B.?Omer\b', 'iyar', 18, None, None),
-    (r'^Tisha B.?Av\b', 'av', 9, None, None),
-    (r'^Three Weeks\b', 'tamuz', 17, 'av', 9),
-    (r'^Zos Chanuk', 'tevet', 2, None, None),          # the eighth day of Chanukah: 2 Teves (3 Teves when Kislev is short)
-    (r'^Chanukah\b', 'kislev', 25, 'tevet', 2),
-    (r'^Purim Katan\b', 'adar', 14, None, None),        # 14 Adar I
-    (r'^Purim\b', 'adar', 14, None, None),
-    (r'^Shavuos\b', 'sivan', 6, None, None),
-    (r'^Sukkos\b', 'tishri', 15, 'tishri', 23),
-    (r'^Shmini Atzeres and Simchas Torah\b', 'tishri', 22, 'tishri', 23),
-    (r'^Simchas Torah\b', 'tishri', 23, None, None),
-    (r'^Tashlich\b', 'tishri', 1, None, None),
-    (r'^Yomim Nor', 'tishri', 1, 'tishri', 10),
+    # (pattern, month, day, end_month, end_day, the archive's calendar sid(s) for it: a hand table, each sid a
+    # unified calendar subject; a named day with no fixed date keeps its named sid)
+    (r'^Erev Pesach\b', 'nisan', 14, None, None, ['cal:07-14']),
+    (r'^Pesach Sheni\b', 'iyar', 14, None, None, ['cal:08-14']),
+    (r'^Pesach\b', 'nisan', 15, 'nisan', 22, ['cal:07-15']),
+    (r'^Lag B.?Omer\b', 'iyar', 18, None, None, ['cal:08-18']),
+    (r'^Tisha B.?Av\b', 'av', 9, None, None, ['cal:11-09']),
+    (r'^Three Weeks\b', 'tamuz', 17, 'av', 9, ['cal:bein_hametzarim']),
+    (r'^Zos Chanuk', 'tevet', 2, None, None, ['cal:04-02']),          # the eighth day of Chanukah: 2 Teves (3 Teves when Kislev is short)
+    (r'^Chanukah\b', 'kislev', 25, 'tevet', 2, ['cal:03-25']),
+    (r'^Purim Katan\b', 'adar', 14, None, None, ['cal:13-14']),      # 14 Adar I (the archive's month 13)
+    (r'^Purim\b', 'adar', 14, None, None, ['cal:06-14']),
+    (r'^Shavuos\b', 'sivan', 6, None, None, ['cal:09-06']),
+    (r'^Sukkos\b', 'tishri', 15, 'tishri', 23, ['cal:01-15']),
+    (r'^Shmini Atzeres and Simchas Torah\b', 'tishri', 22, 'tishri', 23, ['cal:01-22', 'cal:01-23']),
+    (r'^Simchas Torah\b', 'tishri', 23, None, None, ['cal:01-23']),
+    (r'^Tashlich\b', 'tishri', 1, None, None, ['cal:01-01']),
+    (r'^Yomim Nor', 'tishri', 1, 'tishri', 10, ['cal:aseres_yemei_teshuva']),
 ]
-OCCASIONS = [(re.compile(p, I), m, d, em, ed) for p, m, d, em, ed in OCCASIONS]
+OCCASIONS = [(re.compile(p, I), m, d, em, ed, sids) for p, m, d, em, ed, sids in OCCASIONS]
 # Subjects about a whole month (or a season inside one month without a fixed day).
 MONTH_SUBJECTS = [
     (r'^Cheshvan$', 'heshvan'), (r'^Kislev, the month of$', 'kislev'), (r'^Nissan, Month of$', 'nisan'),
@@ -226,7 +231,7 @@ def parse_subject(name):
             out.update(kind='date', month_key=SUBJ_MONTH[re.sub(r'\s+', ' ', m.group('month').lower())], day=d,
                        calendar_method='letter_day', heb_year=years[0] if years else None)
             return out
-    for rx, mk, d, emk, ed in OCCASIONS:
+    for rx, mk, d, emk, ed, _sids in OCCASIONS:
         if rx.search(s):
             out.update(kind='occasion', month_key=mk, day=d, end_month_key=emk, end_day=ed,
                        calendar_method='named_occasion', heb_year=years[0] if years else None)
@@ -269,3 +274,79 @@ def greg_years_in(text):
         if int(y) not in out:
             out.append(int(y))
     return out
+
+
+# ---------------------------------------------------------------- 4. the archive's ids
+# A zichronos month key -> the month number of the archive's calendar sids (unified/data/vocab/calendar.json
+# `months`: Tishrei = 01 ... Elul = 12; Adar and Adar II share 06, Adar I is 13). The site has one key for
+# every Adar, so a title's Adar is 06; only the hand table above knows an Adar I day (Purim Katan).
+CAL_MONTH = {k: i + 1 for i, k in enumerate(MONTH_KEYS)}
+ZOS_CHANUKA_ORDER = 32          # the site's day order for Zos Chanuka (sorts after Kislev's days)
+ZOS_CHANUKA_SID = 'cal:04-02'   # the archive's named day Zos Chanuka (unified vocab `zos_chanuka`)
+# A month subject whose concept the archive has as a named day of its own, not the whole month.
+MONTH_SUBJECT_SIDS = {'Shabbos Chazon': 'cal:shabbos_chazon'}
+# The source's `speaker` -> unified speaker_id (unified/data/speakers/), by hand: 98 is "Reb Michoel Seligson"
+# (ר' מיכאל זעליגסאן, 417 HM items), 87 is "The Rebbe" (הרבי). Checked by test_rules.py against the committed table.
+UNIFIED_SPEAKERS = {'Rabbi Michoel A. Seligson': 98, 'The Lubavitcher Rebbe': 87}
+# The source's `voice` = `rebbe` (a clip of the Rebbe's own voice) is the archive's genre "The Rebbe's voice".
+# No other genre is set: the site is "mostly stories", but no field says which recording is one.
+REBBE_VOICE_GENRE = 'genre:rebbe_voice'
+
+
+def cal_month_sid(mk):
+    return f'cal:{CAL_MONTH[mk]:02d}'
+
+
+def cal_day_sid(mk, day):
+    return f'cal:{CAL_MONTH[mk]:02d}-{day:02d}'
+
+
+def year_cal_sid(mk, day_order, known=None):
+    """The archive's calendar sid of a recording's place in the year (`year_month_key`, `year_day_order`):
+    a day sid for days 1-30, Zos Chanuka's named day for order 32, else (0: the month as a whole) the month
+    sid. '' with no month. With `known` (the set of unified sids), a day the calendar lacks (a 30th of a
+    29-day month) falls back to the month."""
+    if not mk:
+        return ''
+    if day_order == ZOS_CHANUKA_ORDER:
+        return ZOS_CHANUKA_SID
+    if day_order and 1 <= day_order <= 30:
+        sid = cal_day_sid(mk, day_order)
+        if known is None or sid in known:
+            return sid
+    return cal_month_sid(mk)
+
+
+def subject_cal(name, parsed):
+    """(cal sids, method) of one subject of the index, from parse_subject's result:
+    date -> each day of it (`12-13 Tammuz` -> two), method `derived_calendar_key`;
+    occasion -> OCCASIONS' hand sids, `hand_occasion_table`;
+    month -> the month sid (or MONTH_SUBJECT_SIDS), `derived_calendar_key` / `hand_occasion_table`;
+    year with a month -> the month sid; anything else -> ([], '')."""
+    kind, mk = parsed['kind'], parsed['month_key']
+    if kind == 'occasion':
+        for rx, *_rest, sids in OCCASIONS:
+            if rx.search(name.strip()):
+                return list(sids), 'hand_occasion_table'
+    if kind == 'date':
+        d, ed = parsed['day'], parsed['end_day']
+        last = ed if ed and parsed['end_month_key'] in (None, '', mk) else d
+        return [cal_day_sid(mk, x) for x in range(d, last + 1)], 'derived_calendar_key'
+    if kind == 'month':
+        if name.strip() in MONTH_SUBJECT_SIDS:
+            return [MONTH_SUBJECT_SIDS[name.strip()]], 'hand_occasion_table'
+        return [cal_month_sid(mk)], 'derived_calendar_key'
+    if kind == 'year' and mk:
+        return [cal_month_sid(mk)], 'derived_calendar_key'
+    return [], ''
+
+
+def subject_years(parsed):
+    """The archive's year sids of a subject: every year of a `year` subject's span, or the one year a date,
+    occasion or month subject names (`28 Sivan 5701`). Topics that name a year (`Hemshech 5666`) get none:
+    the year is a work's, not a time the stories are about."""
+    y, ye = parsed['heb_year'], parsed['heb_year_end']
+    if parsed['kind'] == 'topic' or not y:
+        return []
+    return [f'year:{x}' for x in range(y, (ye or y) + 1)]
+

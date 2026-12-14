@@ -1,12 +1,12 @@
 /**
  * A full build under each audio-policy mode (I1, MF3): `play` (the committed policy), then
- * `link` and `hide` for the two hotlinked sources (hm, otzer; r2 stays `play`), each through
+ * `link` and `hide` for the hotlinked sources (hm, otzer, and from pipeline d1-11 zichronos; r2 stays `play`), each through
  * data → verify → archive → explore → mini → home, then the cross-site link check. After each
  * build it scans what ships:
  *
- * - `link`: no HM or otzer audio URL anywhere in `dist/` (HTML, JS, JSON), every source page
+ * - `link`: no HM, otzer or zichronos audio URL anywhere in `dist/` (HTML, JS, JSON), every source page
  *   link still there, the 868 R2 recordings still playable;
- * - `hide`: no HM or otzer audio URL and no HM or otzer source link either;
+ * - `hide`: no HM, otzer or zichronos audio URL and no source link of theirs either;
  * - `play`: both present.
  *
  *   npx tsx test/audio-modes.ts            (takes about 3 minutes; ends with a `play` build)
@@ -20,8 +20,9 @@ import { join, resolve } from 'node:path';
 const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
 // Audio files only: otzer's wp-content also holds the source-text PDFs, which every mode keeps.
-const AUDIO = /https:\/\/(media\.heichalapp\.com|us-east-1\.linodeobjects\.com|otzerhachassidus\.com\/wp-content)\/[^"'\s<>]*\.(mp3|m4a|wav|ogg|aac)\b/i;
-const LINKS = /https:\/\/(chassidus-content\.com\/(yi|en)\/player|otzerhachassidus\.com\/play)\//;
+// zichronos (anchor.fm feed URLs end in an encoded cloudfront URL, so they are matched by path, not extension).
+const AUDIO = /https:\/\/(media\.heichalapp\.com|us-east-1\.linodeobjects\.com|otzerhachassidus\.com\/wp-content)\/[^"'\s<>]*\.(mp3|m4a|wav|ogg|aac)\b|https:\/\/(anchor\.fm\/s\/|audio\.zichronos\.app\/|traffic\.megaphone\.fm\/)/i;
+const LINKS = /https:\/\/(chassidus-content\.com\/(yi|en)\/player|otzerhachassidus\.com\/play|zichronos\.app\/\d)/;
 const R2 = /https:\/\/chassidus\.torahlearningtools\.com\//;
 const failures: string[] = [];
 
@@ -42,7 +43,7 @@ const run = (cmd: string) => execSync(cmd, { cwd: ROOT, stdio: ['ignore', 'pipe'
 const results: Record<string, unknown> = {};
 for (const mode of ['link', 'hide', 'play'] as const) {
   const t0 = Date.now();
-  run(`npm run build:data -- ${mode === 'play' ? '' : `--audio hm=${mode},otzer=${mode}`}`);
+  run(`npm run build:data -- ${mode === 'play' ? '' : `--audio hm=${mode},otzer=${mode},zichronos=${mode}`}`);
   const v = run('npm run verify');
   const playable = /playable (\d+)/.exec(v)?.[1];
   for (const s of ['archive', 'explore', 'mini', 'home']) run(`npm run build:${s}`);

@@ -120,6 +120,59 @@ class Labels(unittest.TestCase):
         self.assertEqual(R.heb_years_in('1000 stories'), [])
 
 
+class ArchiveIds(unittest.TestCase):
+    """Section 4: the archive's calendar, year and speaker ids."""
+    def cal(self, name):
+        return R.subject_cal(name, R.parse_subject(name))
+
+    def test_month_numbers_follow_unified_vocab(self):
+        vocab = os.path.join(os.path.dirname(PROJ), 'unified', 'data', 'vocab', 'calendar.json')
+        with open(vocab, encoding='utf-8') as f:
+            months = {m['id']: m['num'] for m in json.load(f)['months']}
+        # the site's keys (Intl/hebcal) against unified's month ids, one by one
+        pairs = {'tishri': 'tishrei', 'heshvan': 'cheshvan', 'kislev': 'kislev', 'tevet': 'teves', 'shevat': 'shvat',
+                 'adar': 'adar', 'nisan': 'nisan', 'iyar': 'iyar', 'sivan': 'sivan', 'tamuz': 'tamuz', 'av': 'av', 'elul': 'elul'}
+        for k, u in pairs.items():
+            self.assertEqual(R.CAL_MONTH[k], months[u], k)
+
+    def test_recording_place(self):
+        self.assertEqual(R.year_cal_sid('kislev', 19), 'cal:03-19')
+        self.assertEqual(R.year_cal_sid('kislev', 0), 'cal:03')
+        self.assertEqual(R.year_cal_sid('kislev', ZOS), 'cal:04-02')
+        self.assertEqual(R.year_cal_sid('adar', 14), 'cal:06-14')
+        self.assertEqual(R.year_cal_sid('tevet', 30, {'cal:04'}), 'cal:04')   # no 30 Teves in the calendar
+        self.assertEqual(R.year_cal_sid(None, None), '')
+
+    def test_subjects(self):
+        self.assertEqual(self.cal('19 Kislev'), (['cal:03-19'], 'derived_calendar_key'))
+        self.assertEqual(self.cal('9–10 Kislev'), (['cal:03-09', 'cal:03-10'], 'derived_calendar_key'))
+        self.assertEqual(self.cal('Yud Shevat 5710'), (['cal:05-10'], 'derived_calendar_key'))
+        self.assertEqual(self.cal('Purim Katan'), (['cal:13-14'], 'hand_occasion_table'))
+        self.assertEqual(self.cal('Purim, the Days of Purim'), (['cal:06-14'], 'hand_occasion_table'))
+        self.assertEqual(self.cal('Chanukah Pamphlet'), (['cal:03-25'], 'hand_occasion_table'))
+        self.assertEqual(self.cal('Three Weeks'), (['cal:bein_hametzarim'], 'hand_occasion_table'))
+        self.assertEqual(self.cal('Shmini Atzeres and Simchas Torah by the Rebbe'), (['cal:01-22', 'cal:01-23'], 'hand_occasion_table'))
+        self.assertEqual(self.cal('Shabbos Chazon'), (['cal:shabbos_chazon'], 'hand_occasion_table'))
+        self.assertEqual(self.cal('Cheshvan'), (['cal:02'], 'derived_calendar_key'))
+        self.assertEqual(self.cal('Year 5732 Tishrei'), (['cal:01'], 'derived_calendar_key'))
+        self.assertEqual(self.cal('Year 5712 (1951–52)'), ([], ''))
+        self.assertEqual(self.cal('770'), ([], ''))
+
+    def test_years(self):
+        y = lambda n: R.subject_years(R.parse_subject(n))
+        self.assertEqual(y('Years 5739–5741 (1978–81), grouped by years'), ['year:5739', 'year:5740', 'year:5741'])
+        self.assertEqual(y('28 Sivan 5701'), ['year:5701'])
+        self.assertEqual(y('Hemshech 5666 (1906)'), [])
+        self.assertEqual(y('19 Kislev'), [])
+
+    def test_every_occasion_has_sids(self):
+        for rx, *_rest, sids in R.OCCASIONS:
+            self.assertTrue(sids and all(x.startswith('cal:') for x in sids), rx.pattern)
+
+
+ZOS = R.ZOS_CHANUKA_ORDER
+
+
 @unittest.skipUnless(os.path.exists(os.path.join(DATA, 'recordings', 'manifest.json')), 'no data/ built')
 class CommittedData(unittest.TestCase):
     @classmethod
@@ -128,9 +181,10 @@ class CommittedData(unittest.TestCase):
         cls.inst = shards.read_shards(os.path.join(DATA, 'installments'))
         cls.subj = shards.read_shards(os.path.join(DATA, 'subjects'))
         cls.refs = shards.read_shards(os.path.join(DATA, 'subject_refs'))
+        cls.arch = shards.read_shards(os.path.join(DATA, 'archive_ids'))
 
     def test_shards_verify(self):
-        for d in ('recordings', 'installments', 'subjects', 'subject_refs'):
+        for d in ('recordings', 'installments', 'subjects', 'subject_refs', 'archive_ids'):
             self.assertEqual(shards.verify(os.path.join(DATA, d)), [], d)
 
     def test_links_resolve(self):
@@ -154,6 +208,31 @@ class CommittedData(unittest.TestCase):
             self.assertEqual(bool(r['year_month_key']), bool(r['year_method']))
         for s in self.subj:
             self.assertEqual(s['kind'] != 'topic' or s['heb_year'] is not None, bool(s['calendar_method']), s['name'])
+
+    def test_archive_ids_resolve(self):
+        root = os.path.dirname(PROJ)
+        sids = {r['sid'] for r in shards.read_shards(os.path.join(root, 'unified', 'data', 'subjects'))}
+        sp = {r['speaker_id']: r for r in shards.read_shards(os.path.join(root, 'unified', 'data', 'speakers'))}
+        self.assertEqual(sp[98]['name_en'], 'Reb Michoel Seligson')
+        self.assertEqual(sp[87]['name_en'], 'The Rebbe')
+        self.assertEqual(sorted(r['id'] for r in self.arch), sorted(r['id'] for r in self.recs))
+        recs = {r['id']: r for r in self.recs}
+        subj = {s['key']: s for s in self.subj}
+        for a in self.arch:
+            r = recs[a['id']]
+            self.assertEqual(a['unified_speaker_id'], R.UNIFIED_SPEAKERS[r['speaker']])
+            self.assertEqual(bool(a['year_cal_sid']), bool(r['year_month_key']))
+            self.assertEqual(bool(a['year_cal_sid']), bool(a['year_cal_method']))
+            for x in [a['year_cal_sid']] * bool(a['year_cal_sid']) + a['subject_cal_sids'] + a['subject_year_sids']:
+                self.assertIn(x, sids)
+            self.assertEqual(a['genre_sids'], ['genre:rebbe_voice'] if r['voice'] == 'rebbe' else [])
+            self.assertIn(R.REBBE_VOICE_GENRE, sids)
+            want = [x for k in r['subject_keys'] for x in subj[k]['cal_sids']]
+            self.assertEqual(a['subject_cal_sids'], list(dict.fromkeys(want)))
+        for s in self.subj:
+            for x in s['cal_sids'] + s['year_sids']:
+                self.assertIn(x, sids, s['name'])
+            self.assertEqual(bool(s['cal_sids']), bool(s['cal_sids_method']))
 
     def test_installments_cover_recording(self):
         by = {}

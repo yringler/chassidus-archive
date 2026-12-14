@@ -69,8 +69,17 @@ export function pager(ctx: Ctx, base: string, page: number, pages: number): stri
 
 /** Canonical ordinals of a list; all of them when none is canonical (a subject only copies carry). */
 export function canonical(model: Model, list: readonly Ordinal[]): Ordinal[] {
-  // Copies and teacher-file duplicates (the same file in a second folder) are left out of lists.
-  const c = list.filter((o) => model.index.c[o] === null && !model.rows[o]!.flags.includes('teacher_duplicate'));
+  // Copies, teacher-file duplicates (the same file in a second folder) and zichronos copies (index `dup`)
+  // are left out of lists, and so is a zichronos piece (index `pc`) whose full recording the list also
+  // holds: it is reached from that recording. The same rule as the headline totals (types.ts `Totals`).
+  const dup = model.index.dup;
+  const pc = model.index.pc;
+  const inList = pc ? new Set(list) : null;
+  const c = list.filter((o) => {
+    if (model.index.c[o] !== null || model.rows[o]!.flags.includes('teacher_duplicate') || dup?.[o] === 1) return false;
+    const full = pc?.[o];
+    return full == null || !inList!.has(full);
+  });
   return c.length ? c : [...list];
 }
 

@@ -338,6 +338,114 @@ export interface HemshechVocab {
   }[];
 }
 
+/** `../zichronos/data/recordings/` (pipeline d1-11; columns in ../zichronos/data/README.md), as far as the pipeline reads it. */
+export interface ZRecording {
+  key: number;
+  id: string;
+  n: string;
+  title: string;
+  desc: string;
+  speaker: string;
+  voice: string;
+  lang: string;
+  lang_method: string;
+  listing: 'full' | 'short' | 'hebrew' | 'in_full' | 'same_as';
+  is_full: boolean;
+  page_url: string;
+  page_opens_id: string;
+  dur_sec: number;
+  audio_url: string;
+  audio_bytes: number | null;
+  audio_content_type: string;
+  spotify_url: string;
+  feed_date: string;
+  parts: number | null;
+  in_id: string;
+  at_sec: number | null;
+  in_installment: number | null;
+  in_installment_method: '' | 'derived_exact_at' | 'derived_nearest_at';
+  same_id: string;
+  shelf: string;
+  shelf_group: string;
+  shelf_order: number | null;
+  year_month_key: string;
+  year_month_name: string;
+  year_month_order: number | null;
+  year_day: number | null;
+  year_day_order: number | null;
+  year_method: '' | 'source' | 'derived_title_site_rule';
+  title_heb_years: number[];
+  title_greg_years: number[];
+  subject_keys: number[];
+  feed_order: number;
+}
+
+/** `../zichronos/data/installments/`. */
+export interface ZInstallment {
+  recording_id: string;
+  i: number;
+  title: string;
+  at_sec: number;
+  end_sec: number;
+  piece_ids: string[];
+  piece_method: '' | 'derived_exact_at' | 'derived_nearest_at';
+}
+
+/** `../zichronos/data/subjects/`. */
+export interface ZSubject {
+  key: number;
+  subject_no: number;
+  name: string;
+  kind: 'date' | 'occasion' | 'month' | 'year' | 'topic';
+  month_key: string;
+  month_name: string;
+  day: number | null;
+  end_month_key: string;
+  end_day: number | null;
+  heb_year: number | null;
+  heb_year_end: number | null;
+  calendar_method: string;
+  cal_sids: string[];
+  cal_sids_method: '' | 'derived_calendar_key' | 'hand_occasion_table';
+  year_sids: string[];
+  year_sids_method: '' | 'derived_year_number';
+}
+
+/** `../zichronos/data/subject_refs/`. */
+export interface ZSubjectRef {
+  subject_key: number;
+  pos: number;
+  n: string;
+  label: string;
+  recording_id: string;
+  label_parts: number[];
+  label_minutes: number | null;
+  label_heb_years: number[];
+}
+
+/** `../zichronos/data/archive_ids/`: the archive's ids for each recording (pipeline d1-11). */
+export interface ZArchiveIds {
+  key: number;
+  id: string;
+  unified_speaker_id: number;
+  unified_speaker_method: 'hand_table';
+  year_cal_sid: string;
+  year_cal_method: '' | 'derived_calendar_key';
+  subject_cal_sids: string[];
+  subject_year_sids: string[];
+  /** `genre:rebbe_voice` on the clips of the Rebbe's own voice (method `source_voice`). */
+  genre_sids: string[];
+  genre_method: '' | 'source_voice';
+}
+
+export interface Zichronos {
+  recordings: Dataset<ZRecording>;
+  installments: Dataset<ZInstallment>;
+  subjects: Dataset<ZSubject>;
+  subjectRefs: Dataset<ZSubjectRef>;
+  archiveIds: Dataset<ZArchiveIds>;
+}
+
 export interface Crosswalk {
   drive_id: string;
   unified_rid: number | null;
@@ -394,6 +502,8 @@ export interface Inputs {
   hemshechim: HemshechVocab;
   gurari: Teacher;
   baras: Teacher;
+  /** Added in pipeline d1-11. */
+  zichronos: Zichronos;
   vocab: Vocab;
   otzerTerms: OtzerTermsFile;
   otzerTermParent: Record<string, number | null>;
@@ -452,6 +562,13 @@ export function loadInputs(sitesRoot: string): Inputs {
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', BARAS_ID, bSync.artist),
+    zichronos: {
+      recordings: ds('../zichronos/data/recordings'),
+      installments: ds('../zichronos/data/installments'),
+      subjects: ds('../zichronos/data/subjects'),
+      subjectRefs: ds('../zichronos/data/subject_refs'),
+      archiveIds: ds('../zichronos/data/archive_ids'),
+    },
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),
     otzerTermParent: json<{ parent: Record<string, number | null> }>('../unified/data/otzer_term_tree.json').parent,

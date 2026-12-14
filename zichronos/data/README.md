@@ -9,6 +9,7 @@ data/recordings/manifest.json     one row per entry of the site's episodes.json 
 data/installments/manifest.json   one row per installment ("topics") of a recording (1,506 rows), key `key`
 data/subjects/manifest.json       one row per subject of Rabbi Seligson's index, subjects.json (237 rows), key `key`
 data/subject_refs/manifest.json   one row per (subject, referenced recording) pair, in the index's order (439 rows), key `key`
+data/archive_ids/manifest.json    one row per recording (916): the archive's ids for it (unified speaker, calendar and year sids), key `key`
 data/summary.json                 counts and hours of this build (the numbers quoted in ../README.md)
 ```
 
@@ -116,6 +117,10 @@ From `subjects.json` (`[{s, r: [[n, label], …]}]`), in the index's order. The 
 | `calendar_method` | text | `derived_numeric_day`, `derived_letter_day` (`Yud Shevat`, `Bais Nissan`), `derived_rosh_chodesh`, `derived_named_occasion` (hand list in rules.py `OCCASIONS`), `derived_month_name`, `derived_year_number`, or `""` (no calendar place) |
 | `ref_count` | int | Number of references (rows in subject_refs/) |
 | `recording_ids` | list[text] | `id`s of the referenced recordings, in index order, without repeats |
+| `cal_sids` | list[text] | The archive's calendar subjects (unified `cal:` sids, `../../unified/data/vocab/calendar.json`) for the subject: a `date` gives each of its days (`9–10 Kislev` → `cal:03-09`, `cal:03-10`); an `occasion` the sid(s) of the hand table `OCCASIONS` in rules.py (`Chanukah` → `cal:03-25`, `Purim Katan` → `cal:13-14` Adar I, `Three Weeks` → `cal:bein_hametzarim`); a `month` its month (`cal:02`; `Shabbos Chazon` → `cal:shabbos_chazon`); a `year` subject that names a month that month; else `[]`. Every sid is a unified subject (the build fails otherwise) |
+| `cal_sids_method` | text | `derived_calendar_key` (from `month_key`/`day` by the month-number table `CAL_MONTH`), `hand_occasion_table` (OCCASIONS / `MONTH_SUBJECT_SIDS`), or `""` |
+| `year_sids` | list[text] | The archive's year subjects (`year:5741`): every year of a `year` subject's span, or the year a date, occasion or month subject names (`28 Sivan 5701` → `year:5701`); `[]` for topics, even those that name a year (`Hemshech 5666` is a work's year) |
+| `year_sids_method` | text | `derived_year_number` when `year_sids` is set, else `""` |
 
 ## subject_refs/: one row per reference from a subject to a recording
 
@@ -133,6 +138,23 @@ From `subjects.json` (`[{s, r: [[n, label], …]}]`), in the index's order. The 
 | `label_minutes` | int | "N minutes" in the label, else null |
 | `label_heb_years` | list[int] | Hebrew years named in the label (`5739, 50th anniversary` → `[5739]`) |
 | `label_method` | text | Always `derived_label_regex` (the three `label_*` columns) |
+
+## archive_ids/: one row per recording, the archive's ids for it
+
+The fields by which the shared data layer (`../../sites/packages/data`) joins zichronos to the rest of the archive. They are a table of their own because `recordings/` lines are already near the 2,000-character cap. Built from the columns above, never from text the site layer reads.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `key` | int | `hash_key(id)`, as recordings/ |
+| `id` | text | The recording's `id` |
+| `unified_speaker_id` | int | The `speaker` as a unified speaker (`../../unified/data/speakers/`): `Rabbi Michoel A. Seligson` → **98** (`Reb Michoel Seligson`, ר' מיכאל זעליגסאן, 417 HM items), `The Lubavitcher Rebbe` → **87** (`The Rebbe`) |
+| `unified_speaker_method` | text | Always `hand_table` (`UNIFIED_SPEAKERS` in rules.py; test_rules.py checks both names in the committed speaker table) |
+| `year_cal_sid` | text | The recording's place in the year (`year_month_key`, `year_day_order`) as a calendar sid: `cal:<MM>-<DD>` for a day 1–30, `cal:04-02` (the archive's Zos Chanuka) for day order 32, `cal:<MM>` for the month as a whole (order 0); a day the calendar lacks falls back to the month. Month numbers are unified's (Tishrei 01 … Elul 12; the site's one `adar` is 06, Adar/Adar II). `""` with no month |
+| `year_cal_method` | text | `derived_calendar_key` when `year_cal_sid` is set (a key table on `year_*`, whose own method is `year_method`), else `""` |
+| `subject_cal_sids` | list[text] | The `cal_sids` of the recording's subjects (`subject_keys`), in order, without repeats: where Rabbi Seligson's index files it in the year |
+| `subject_year_sids` | list[text] | The `year_sids` of its subjects, likewise |
+| `genre_sids` | list[text] | `["genre:rebbe_voice"]` (the archive's genre "The Rebbe's voice") on the 7 clips whose source `voice` is `rebbe`, else `[]`. No other genre: the site is mostly stories, but no field says which recording is one |
+| `genre_method` | text | `source_voice` when `genre_sids` is set, else `""` |
 
 ## summary.json
 

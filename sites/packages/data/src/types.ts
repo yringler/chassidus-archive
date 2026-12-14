@@ -51,6 +51,8 @@ export const DATA_FILES = {
   hemshechim: 'hemshechim.json',
   /** Every Tanya Yomi portion with the chapters it covers and its daily recordings (`TanyaYomi`). Added in pipeline d1-10; absent in older builds and the fixture. */
   tanyaYomi: 'calendar/tanya-yomi.json',
+  /** Rabbi Seligson's subject index of zichronos.app with its calendar/year sids and references (`ZichronosSubject[]`). Added in pipeline d1-11; absent in older builds and the fixture. */
+  zichronosSubjects: 'sources/zichronos-subjects.json',
 } as const;
 
 /**
@@ -74,6 +76,13 @@ export function workSlicePath(slug: string, part = 1): string {
 /** Rabbi Baras is not a unified speaker; the data layer gives him this id. gurari files are speaker 73 (`../gurari/sync.json`). */
 export const BARAS_SPEAKER_ID = 9001;
 
+/**
+ * Rabbi Michoel A. Seligson, the speaker of zichronos.app, is unified speaker 98 ("Reb Michoel Seligson",
+ * who also has HM items); the site's 7 clips of the Rebbe's own voice are speaker 87 ("The Rebbe").
+ * From `../zichronos/data/archive_ids` `unified_speaker_id` (a hand table in zichronos/scripts/rules.py).
+ */
+export const SELIGSON_SPEAKER_ID = 98;
+
 // ---------------------------------------------------------------------------
 // Primitive ids and enums
 // ---------------------------------------------------------------------------
@@ -81,13 +90,15 @@ export const BARAS_SPEAKER_ID = 9001;
 /**
  * A recording id. The unified `rid` in decimal (`"5411"`, `"1004280"`: HM item id,
  * or otzer media id + 1,000,000), or `g-<k>` / `b-<k>` for a gurari or baras file,
- * `k` = the file's shard `key` in base 36. Stable across builds.
+ * `k` = the file's shard `key` in base 36, or `z-<site id>` for a zichronos.app recording
+ * (`z-35780854-2212`, `z-en-1101`, `z-join-3-tamuz`: the site's own stable `id`, `[a-z0-9-]`;
+ * pipeline d1-11). Stable across builds.
  */
 export type RecordingId = string;
 
 /**
  * Position of a recording in the build's sort order (unified ids numerically, then
- * `b-`, then `g-`, each by key), from 0. Valid only within one build (`manifest.build`).
+ * `b-`, then `g-`, each by key, then `z-` by the zichronos shard key), from 0. Valid only within one build (`manifest.build`).
  */
 export type Ordinal = number;
 
@@ -112,11 +123,20 @@ export type UnitId = number;
 /** Unified `cluster_id` (the smallest rid in the cluster). */
 export type ClusterId = number;
 
-/** Where the recording's row comes from. */
-export type Src = 'hm' | 'otzer' | 'gurari' | 'baras';
+/** Where the recording's row comes from. `zichronos` (zichronos.app, `../zichronos/data/`) added in pipeline d1-11. */
+export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos';
 
-/** Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket. */
-export type AudioSource = 'r2' | 'hm' | 'otzer';
+/**
+ * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
+ * from pipeline d1-11 and absent in older builds and the fixture.
+ */
+export type SrcCounts = Record<Exclude<Src, 'zichronos'>, number> & { zichronos?: number };
+
+/**
+ * Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket,
+ * zichronos.app's hosts (anchor.fm → cloudfront, audio.zichronos.app, one megaphone file; pipeline d1-11).
+ */
+export type AudioSource = 'r2' | 'hm' | 'otzer' | 'zichronos';
 
 /** `play`: embed a player; `link`: no player, link to the source site; `hide`: neither. */
 export type AudioMode = 'play' | 'link' | 'hide';
@@ -152,8 +172,12 @@ export type CalRole = 'occasion' | 'delivered' | 'both';
 /** Unified confidence tiers. */
 export type Tier = 'A' | 'B' | 'C' | 'X';
 
-/** How a recording's speaker was set: unified `speaker_method`, or `sync` for a teacher-archive file. */
-export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync';
+/**
+ * How a recording's speaker was set: unified `speaker_method`, `sync` for a teacher-archive file, or
+ * `source` for a zichronos row (the source's `speaker`, mapped to a unified speaker by the hand table
+ * `UNIFIED_SPEAKERS` in `../zichronos/scripts/rules.py`, archive_ids `unified_speaker_method` `hand_table`; pipeline d1-11).
+ */
+export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync' | 'source';
 
 /**
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
@@ -187,8 +211,8 @@ export interface Manifest {
   /** Each input dataset that went into the build. */
   inputs: ManifestInput[];
   counts: ManifestCounts;
-  /** The audio policy modes this build was made with (the link templates stay in `config/audio-policy.json`). */
-  audio: Record<AudioSource, AudioMode>;
+  /** The audio policy modes this build was made with (the link templates stay in `config/audio-policy.json`). `zichronos` from pipeline d1-11. */
+  audio: Record<Exclude<AudioSource, 'zichronos'>, AudioMode> & { zichronos?: AudioMode };
   /** Every other file in `dist/data/v1/`, sorted by path. */
   files: ManifestFile[];
 }
@@ -204,7 +228,7 @@ export interface ManifestInput {
 export interface ManifestCounts {
   /** 36,017 on the real data: unified + gurari uploaded + baras uploaded. */
   recordings: number;
-  by_src: Record<Src, number>;
+  by_src: SrcCounts;
   /** Rows whose index `c` column is null. */
   canonical: number;
   /** Rows whose `play` is not null under this build's policy. */
@@ -231,7 +255,7 @@ export interface ManifestCounts {
   pieces: number;
   /**
    * The archive's headline numbers (added in pipeline d1-3; absent in older builds and the fixture):
-   * counted recordings (canonical, not a teacher-file duplicate) and their hours. See `Totals`.
+   * counted recordings (canonical, not a duplicate, not a zichronos piece) and their hours. See `Totals`.
    */
   headline?: { recordings: number; hours: number };
 }
@@ -239,10 +263,14 @@ export interface ManifestCounts {
 /**
  * Headline totals: the one number every site shows for a work, rebbe, section, month,
  * chumash or speaker (docs/data-layer.md#totals). A recording counts when it is
- * **counted** — canonical (`c` is null) and not a teacher-file duplicate (`teacher.duplicate_of`
- * is null) — and, for a subject, carries the subject **or any subject under it** (parent
- * chain: a chapter tag counts for its book and work, a work for its rebbe, a day for its month).
- * Added in pipeline d1-3; absent in older builds and the fixture.
+ * **counted** — canonical (`c` is null) and not a duplicate (index `dup` is 0: no teacher-file
+ * duplicate, no zichronos copy) — and, for a subject, carries the subject **or any subject under it**
+ * (parent chain: a chapter tag counts for its book and work, a work for its rebbe, a day for its month).
+ * A zichronos piece (index `pc` set) is inside its full recording, so it counts only where that recording
+ * does not: never in `ManifestCounts.headline`, for a speaker only when the full recording is another
+ * speaker's, for a subject (and a `by_role` day) only when the full recording does not carry it. A list
+ * that leaves out a piece whose full recording it also shows has exactly these counts.
+ * Added in pipeline d1-3; the zichronos rules in d1-11.
  */
 export interface Totals {
   /** Counted recordings. */
@@ -294,10 +322,19 @@ export interface RecordingIndex {
   tr: (0 | 1)[];
   /**
    * 1 when the row is a teacher-file duplicate (`teacher.duplicate_of` is set, flag
-   * `teacher_duplicate`): one recording filed twice, left out of every headline total, so a list
+   * `teacher_duplicate`) or, from pipeline d1-11, a zichronos copy (`zichronos.same_as` is set, flag
+   * `zichronos_copy`): one recording filed twice, left out of every headline total, so a list
    * that hides copies hides these too. Added in pipeline d1-4; absent in older builds and the fixture.
    */
   dup?: (0 | 1)[];
+  /**
+   * "Piece of": the ordinal of the full recording this row is a piece of (a zichronos recording with
+   * `listing` `in_full`: also contained, from `zichronos.piece_of.at_sec`, inside that recording), else
+   * null. A list that shows each recording once leaves out a piece whose full recording it also shows and
+   * reaches the piece from it (its `zichronos.installments`); headline totals count the same way (`Totals`).
+   * Added in pipeline d1-11; absent in older builds and the fixture.
+   */
+  pc?: (Ordinal | null)[];
 }
 
 // ---------------------------------------------------------------------------
@@ -336,14 +373,18 @@ export interface PlaySource {
   src: AudioSource;
   /** `https:` URL on a host of the audio policy. */
   url: string;
-  /** `audio/mpeg` or `audio/wav`. */
+  /** `audio/mpeg` or `audio/wav`; zichronos also `audio/mp4` (M4A, 240 files). */
   mime: string;
   kbps: number | null;
   /** The recording whose file this is (itself, or a tier-A cluster sibling it borrows from). */
   id: RecordingId;
 }
 
-/** Where to listen on the source site: the HM player deep link, otzer's `/play/` page, the teacher file on Google Drive. */
+/**
+ * Where to listen on the source site: the HM player deep link, otzer's `/play/` page, the teacher file on Google Drive,
+ * the zichronos.app page (`https://zichronos.app/<n>`; for a copy without a number its original's page, else its
+ * Spotify episode page).
+ */
 export interface SourceLink {
   src: Src;
   url: string;
@@ -514,7 +555,8 @@ export interface RecordingDetail {
   /**
    * Unified flag codes (`otzer_no_speaker`, `lang_conflict`, `from_title:piece` …), plus the data
    * layer's own (pipeline d1-3): `piece_not_maamar` (the row's `piece_sid` is a piece whose
-   * `kind` is not `maamar`, see `PieceKind`) and `teacher_duplicate` (`teacher.duplicate_of` is set).
+   * `kind` is not `maamar`, see `PieceKind`) and `teacher_duplicate` (`teacher.duplicate_of` is set);
+   * from d1-11 `zichronos_copy` (`zichronos.same_as` is set) and `zichronos_piece` (`zichronos.piece_of` is set).
    */
   flags: string[];
   /** Every class of two or more recordings the row is in (each is a row of `units.json`), first unit first. One-recording classes are left out. */
@@ -559,6 +601,155 @@ export interface RecordingDetail {
    * hemshech's work. Added in pipeline d1-6; absent in older builds and the fixture.
    */
   hemshech?: HemshechPlace;
+  /**
+   * zichronos.app's own structure of a zichronos row (`src` `zichronos`): listing, number, description,
+   * installments with times, the full recording a piece is part of, the original of a copy, the place in
+   * the year, Rabbi Seligson's index subjects. Present only on zichronos rows. Added in pipeline d1-11;
+   * absent in older builds and the fixture.
+   */
+  zichronos?: ZichronosFields;
+}
+
+// ---------------------------------------------------------------------------
+// zichronos.app (pipeline d1-11): `RecordingDetail.zichronos`, sources/zichronos-subjects.json
+// ---------------------------------------------------------------------------
+
+/**
+ * Where zichronos.app lists a recording (`../zichronos/data/recordings` `listing`, the site's app.js rule on
+ * source fields): `full` (≥ 15 min or in parts), `short`, `hebrew` (the Hebrew series): the 492 the site lists
+ * on their own; `in_full` (a piece also inside a full recording, `piece_of`; reached from it), `same_as` (a
+ * second copy of another recording, `same_as`; not listed).
+ */
+export type ZichronosListing = 'full' | 'short' | 'hebrew' | 'in_full' | 'same_as';
+
+/** How a zichronos piece was matched to an installment of its full recording (`in_installment_method`). */
+export type ZichronosPieceMethod = 'derived_exact_at' | 'derived_nearest_at';
+
+/** One installment (chapter) of a zichronos recording (`../zichronos/data/installments`, source `topics`). */
+export interface ZichronosInstallment {
+  /** 1-based; the site's share link is `https://zichronos.app/<n>-<i>`. */
+  i: number;
+  /** As the source gives it. */
+  title: string;
+  /** Start and end, seconds from the start of the recording (end: the next installment's start, or the duration). */
+  at_sec: number;
+  end_sec: number;
+  /** The separately posted piece(s) that are this installment (their recording ids; usually 0 or 1). */
+  pieces: RecordingId[];
+  /** How `pieces` were matched; null with none. */
+  piece_method: ZichronosPieceMethod | null;
+}
+
+/** `RecordingDetail.zichronos`: the columns of `../zichronos/data/` for one recording (`../zichronos/data/README.md`). */
+export interface ZichronosFields {
+  /** The site's `id`; the recording id is `z-<site_id>`. */
+  site_id: string;
+  /** Rabbi Seligson's number, shown as "No. N" (`155`, `795-1`, `4-he`); null on 20 copies. Not unique. */
+  n: string | null;
+  listing: ZichronosListing;
+  /** The site's description (may hold newlines); null when empty. */
+  desc: string | null;
+  /** app.js `isFull`: in parts or at least 15 minutes. */
+  is_full: boolean;
+  /** True on the 7 clips of the Rebbe's own voice (source `voice` `rebbe`; speaker 87). */
+  rebbe_voice: boolean;
+  /** The episode on Spotify for Podcasters; null for the archive files not in the feed. */
+  spotify_url: string | null;
+  /** When the feed item was last re-posted (ISO date): **not** a recording date (the source has none). */
+  feed_date: string | null;
+  /** 1-based position in the site's episodes.json (newest re-post first, then the archive files). */
+  feed_order: number;
+  /** The source's `parts` (the number of installments the site counts); null when unset. */
+  parts: number | null;
+  /** This recording's installments in order; `[]` for most. */
+  installments: ZichronosInstallment[];
+  /**
+   * A piece (`listing` `in_full`): the full recording that contains it (also index `pc`), where it starts in
+   * it, and which of its installments it is (null and method null for 3 that match none within 20 s). null otherwise.
+   */
+  piece_of: { id: RecordingId; at_sec: number | null; installment: number | null; method: ZichronosPieceMethod | null } | null;
+  /** A copy: the recording with the same content (this row has flag `zichronos_copy` and index `dup` 1); else null. */
+  same_as: RecordingId | null;
+  /**
+   * The month and day of the Hebrew year the site files it under (its title rule, ported in
+   * `../zichronos/scripts/rules.py`, or 2 source fields), and the same as the archive's calendar sid
+   * (`cal`: a day `cal:03-19`, Zos Chanuka `cal:04-02`, the month as a whole `cal:03`). null with no month.
+   * `month_key` is the site's (`tishri` … `elul`, one `adar`); `day` 1–30 or null (the month as a whole);
+   * `day_order` the site's sort value (0 the month as a whole, 32 Zos Chanuka).
+   */
+  year_place: {
+    month_key: string;
+    month_name: string;
+    month_order: number;
+    day: number | null;
+    day_order: number;
+    method: 'source' | 'derived_title_site_rule';
+    cal: Sid;
+  } | null;
+  /** Keys of Rabbi Seligson's index subjects that list it (rows of `sources/zichronos-subjects.json`), in index order. */
+  subjects: number[];
+  /** The calendar and year sids those subjects give (`ZichronosSubject.cal` / `year`), without repeats. */
+  subject_cal: Sid[];
+  subject_year: Sid[];
+  /** Hebrew (5400–5799) and Gregorian years named in the title, method `derived_title_regex`: what a story is about, never a recording date. Not in the `year` facet. */
+  title_heb_years: number[];
+  title_greg_years: number[];
+  /** The site's hand-made home-page shelf (`chanuka`, `none`), its group and order; null when none. */
+  shelf: { shelf: string; group: string | null; order: number | null } | null;
+}
+
+/**
+ * Kind of a subject of Rabbi Seligson's index (`../zichronos/data/subjects` `kind`, derived from the name by
+ * `../zichronos/scripts/rules.py`): a day of the year, a named day or season, a month, a Hebrew year, or anything else.
+ */
+export type ZichronosSubjectKind = 'date' | 'occasion' | 'month' | 'year' | 'topic';
+
+/** One reference of an index subject to a recording (`../zichronos/data/subject_refs`). */
+export interface ZichronosSubjectRef {
+  pos: number;
+  /** The number referenced, as the index gives it (`448`, `146-1`). */
+  n: string;
+  /** The index's note on it, exactly as given (`5689, overview, 3 parts`). */
+  label: string;
+  id: RecordingId;
+  o: Ordinal;
+  /** Parsed from `label` (method `derived_label_regex`): every "N parts", "N minutes", the Hebrew years named. */
+  label_parts: number[];
+  label_minutes: number | null;
+  label_heb_years: number[];
+}
+
+/**
+ * `sources/zichronos-subjects.json`: the 237 subjects of Rabbi Seligson's index (zichronos.app `subjects.json`),
+ * in the index's order, each with its place in the year and the archive's sids for it. Recordings carry the
+ * sids in their `cal` / `year` facets; a topic (people, places, books, themes) has no archive subject and lives
+ * only here. Added in pipeline d1-11.
+ */
+export interface ZichronosSubject {
+  /** `../zichronos/data/subjects` `key` (also in `ZichronosFields.subjects`). */
+  key: number;
+  /** 1-based position in the index. */
+  no: number;
+  name: string;
+  kind: ZichronosSubjectKind;
+  /** The site's month key, Rabbi Seligson's spelling, 1 = Tishrei … 12 = Elul; null when none. */
+  month_key: string | null;
+  month_name: string | null;
+  day: number | null;
+  /** For a span, its last day (`Chanukah`: `tevet` 2). */
+  end_month_key: string | null;
+  end_day: number | null;
+  heb_year: number | null;
+  heb_year_end: number | null;
+  /** How the place was read from the name (`derived_numeric_day`, `derived_named_occasion` …); null for a plain topic. */
+  calendar_method: string | null;
+  /** The archive's calendar sids (`cal:03-25`, `cal:bein_hametzarim`) and how they were set; `[]` / null for topics and years without a month. */
+  cal: Sid[];
+  cal_method: 'derived_calendar_key' | 'hand_occasion_table' | null;
+  /** The archive's year sids (`year:5741`); `[]` / null for topics. */
+  year: Sid[];
+  year_method: 'derived_year_number' | null;
+  refs: ZichronosSubjectRef[];
 }
 
 /**
@@ -626,8 +817,8 @@ export interface Speaker {
   hours: number;
   /** Headline totals (`Totals`): counted rows of this speaker. Added in pipeline d1-3. */
   total?: Totals;
-  /** Rows per source (zero where none). */
-  by_src: Record<Src, number>;
+  /** Rows per source (zero where none; `zichronos` from pipeline d1-11). */
+  by_src: SrcCounts;
   otzer_term_ids: number[];
   hm_author_ids: number[];
   /** Source counts from `../unified/data/speakers/`; null for Rabbi Baras. */

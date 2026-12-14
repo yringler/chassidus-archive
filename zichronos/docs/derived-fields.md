@@ -61,3 +61,21 @@ A year in a date or occasion name is kept too (`28 Sivan 5701` → 5701; `Zos Ch
 ## 4. Piece → installment (`in_installment`, `piece_ids`; `in_installment_method`, `piece_method`)
 
 Not text, but a match between two source fields, so it has a method: a piece (source `in`, `at`) is installment *i* of its full recording when installment *i* starts at exactly `at` (`derived_exact_at`, 392 pieces), else the installment whose start is nearest, if within 20 s (`derived_nearest_at`, 10; differences 1–19 s, e.g. `Shvuos 5738 (1978) - Part 4` at 1553 s vs installment start 1538 s). 3 pieces match nothing (docs/site.md). The 20 s tolerance is `AT_TOLERANCE` in build.py.
+
+## 5. The archive's ids (archive_ids/: `unified_speaker_id`, `year_cal_sid`, `subject_cal_sids`, `subject_year_sids`; subjects/: `cal_sids`, `year_sids`)
+
+**Why.** The shared data layer of the sites (`../../sites/`) files every recording under the archive's own subjects: a day of the year is `cal:09-28`, a year `year:5741`, a speaker a unified `speaker_id`. A site that shows "stories for today" reads the day's `cal:` sid from the luach and lists the recordings tagged with it; it must never match "28 Sivan" in a title. So the places found by rules 1 and 2 are written here once more as those ids, in `scripts/rules.py` section 4 (tested by `ArchiveIds` and `CommittedData.test_archive_ids_resolve` in test_rules.py). No text is read by this step: it is key tables on the columns of sections 1 and 2, plus two hand tables.
+
+**Rules.**
+- Months: the site's key → unified's month number (`CAL_MONTH`; `unified/data/vocab/calendar.json` `months`, checked month by month in the test). The site has one `adar`, so a recording's Adar is `06` (Adar, and Adar II in a leap year); only the hand table knows an Adar I day.
+- A recording (`year_cal_sid`): day 1–30 → `cal:<MM>-<DD>`; day order 32 (the site's Zos Chanuka, after Kislev's days) → `cal:04-02`, the archive's named day Zos Chanuka (2 Teves; the site keeps it in Kislev); order 0 → `cal:<MM>`; a day the calendar lacks (a 30th of a 29-day month; none today) → the month.
+- A subject (`cal_sids`): `date` → each day of its span (`12-13 Tammuz` → two sids); `occasion` → the hand sids in `OCCASIONS` (one per row of the table in section 2: Erev Pesach `cal:07-14`, Pesach Sheni `cal:08-14`, Pesach `cal:07-15`, Lag B'Omer `cal:08-18`, Tisha B'Av `cal:11-09`, Three Weeks `cal:bein_hametzarim`, Zos Chanukah `cal:04-02`, Chanukah `cal:03-25`, Purim Katan `cal:13-14`, Purim `cal:06-14`, Shavuos `cal:09-06`, Sukkos `cal:01-15`, Shmini Atzeres and Simchas Torah `cal:01-22` + `cal:01-23`, Simchas Torah `cal:01-23`, Tashlich `cal:01-01`, Yomim Noro'im `cal:aseres_yemei_teshuva`); `month` → `cal:<MM>`, except `Shabbos Chazon` → `cal:shabbos_chazon`; a `year` subject that names a month → that month; else none.
+- `year_sids`: a `year` subject's years (`Years 5739–5741` → three); the year a date, occasion or month subject names; none for topics.
+- `unified_speaker_id`: `UNIFIED_SPEAKERS`, by hand: Rabbi Seligson is unified speaker 98, the Rebbe's voice 87.
+- `genre_sids`: the source's `voice` `rebbe` is the archive's `genre:rebbe_voice` (7 clips); no other genre is given (not derived from text: no field says which recording is a story).
+- The build fails if any sid or speaker id is not in the committed `unified/data/`.
+
+**Counts.** 57 subjects have calendar sids (35 `derived_calendar_key`, 22 `hand_occasion_table`); the 15 `year` subjects without a month and the 165 topics have none; 22 subjects have year sids. 401 recordings have a `year_cal_sid`, 104 have subject calendar sids, **408 have at least one** (240 of the 492 listed); 41 have subject year sids. Speaker: 909 → 98, 7 → 87.
+
+**What to know.** Spans of occasions are filed on the archive's named day, not on every day: Pesach is `cal:07-15` (the archive's Pesach), Sukkos `cal:01-15`, Chanukah `cal:03-25`. Yomim Noro'im is the archive's `aseres_yemei_teshuva` (1–10 Tishrei, the same span). The two places of a recording can differ (section 1, "Against the index": 4 listed recordings), and a site that wants one should prefer the index's (`subject_cal_sids`); the data layer files a recording under both.
+

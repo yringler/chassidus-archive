@@ -2,7 +2,7 @@
 
     python3 -I zichronos/scripts/build.py
 
-Writes four sharded JSONL datasets (recordings, installments, subjects, subject_refs) and summary.json.
+Writes five sharded JSONL datasets (recordings, installments, subjects, subject_refs, archive_ids) and summary.json.
 Columns are defined in data/README.md. Every text-derived field comes from scripts/rules.py and has a *_method column.
 Deterministic: the same captures give byte-identical output.
 """
@@ -62,8 +62,19 @@ def listing(e):
     return 'full' if is_full(e) else 'short'
 
 
+def unified_ids():
+    """The committed unified subject sids and speaker ids (unified/data/), which the archive-id columns must name."""
+    root = os.path.dirname(PROJ)
+    sids = {r['sid'] for r in shards.read_shards(os.path.join(root, 'unified', 'data', 'subjects'))}
+    speakers = {r['speaker_id'] for r in shards.read_shards(os.path.join(root, 'unified', 'data', 'speakers'))}
+    return sids, speakers
+
+
 def build():
     eps = load('episodes.json')
+    known_sids, known_speakers = unified_ids()
+    assert set(R.UNIFIED_SPEAKERS.values()) <= known_speakers, 'UNIFIED_SPEAKERS names a speaker unified does not have'
+    assert R.REBBE_VOICE_GENRE in known_sids
     subs = load('subjects.json')
     heads = load('audio_head.json') if os.path.exists(os.path.join(RAW, 'audio_head.json')) else {}
     for e in eps:
@@ -77,11 +88,16 @@ def build():
     n_count = Counter(e.get('n') for e in eps if e.get('n'))
 
     # ---- subjects and their references
-    subj_rows, ref_rows, subj_of = [], [], {}
+    subj_rows, ref_rows, subj_of, subj_ids = [], [], {}, {}
     for i, s in enumerate(subs, 1):
         name = s['s']
         skey = hash_key('subject:' + name)
         p = R.parse_subject(name)
+        cal_sids, cal_method = R.subject_cal(name, p)
+        year_sids = R.subject_years(p)
+        missing = [x for x in cal_sids + year_sids if x not in known_sids]
+        assert not missing, f'subject {name}: {missing} are not unified subjects'
+        subj_ids[skey] = (cal_sids, year_sids)
         rec_ids = []
         for pos, (n, label) in enumerate(s['r'], 1):
             tgt = by_num.get(n)
@@ -106,10 +122,12 @@ def build():
             ('heb_year', p['heb_year']), ('heb_year_end', p['heb_year_end']),
             ('calendar_method', ('derived_' + p['calendar_method']) if p['calendar_method'] else ''),
             ('ref_count', len(s['r'])), ('recording_ids', rec_ids),
+            ('cal_sids', cal_sids), ('cal_sids_method', cal_method),
+            ('year_sids', year_sids), ('year_sids_method', 'derived_year_number' if year_sids else ''),
         ]))
 
     # ---- recordings
-    rec_rows, inst_rows = [], []
+    rec_rows, inst_rows, arch_rows = [], [], []
     # Which installment of its full recording each piece is: the installment starting at the piece's `at`
     # (exact), else the nearest start within AT_TOLERANCE seconds. See docs/derived-fields.md.
     piece_of = {}                       # piece id -> (full id, installment i, method)
@@ -135,9 +153,14 @@ def build():
         same = e.get('same')
         in_t = by_num.get(e['in']) if e.get('in') else None
         same_t = by_num.get(same) if same else None
+        speaker = REBBE if e.get('voice') == 'rebbe' else SPEAKER
+        ycal = R.year_cal_sid(mk, dord, known_sids)
+        skeys = subj_of.get(e['id'], [])
+        s_cal = list(dict.fromkeys(x for k in skeys for x in subj_ids[k][0]))
+        s_year = list(dict.fromkeys(x for k in skeys for x in subj_ids[k][1]))
         rec_rows.append(OrderedDict([
             ('key', hash_key(e['id'])), ('id', e['id']), ('n', n), ('title', e['title']), ('desc', e.get('desc', '')),
-            ('speaker', REBBE if e.get('voice') == 'rebbe' else SPEAKER), ('voice', e.get('voice', '')),
+            ('speaker', speaker), ('voice', e.get('voice', '')),
             ('lang', e.get('lang') or 'en'), ('lang_method', 'source' if e.get('lang') else 'default_en'),
             ('listing', listing(e)), ('is_full', is_full(e)),
             ('page_url', f'{SITE}/{n}' if n else ''), ('page_opens_id', opens['id'] if opens else ''),
@@ -159,7 +182,16 @@ def build():
             ('year_method', {'source': 'source', 'title_rule': 'derived_title_site_rule'}.get(ymethod, '')),
             ('title_heb_years', R.heb_years_in(e['title'])), ('title_greg_years', R.greg_years_in(e['title'])),
             ('title_years_method', 'derived_title_regex'),
-            ('subject_keys', subj_of.get(e['id'], [])), ('feed_order', order),
+            ('subject_keys', skeys), ('feed_order', order),
+        ]))
+        # The archive's ids for this recording (a table of its own: recordings/ lines are near the 2,000-character cap)
+        arch_rows.append(OrderedDict([
+            ('key', hash_key(e['id'])), ('id', e['id']),
+            ('unified_speaker_id', R.UNIFIED_SPEAKERS[speaker]), ('unified_speaker_method', 'hand_table'),
+            ('year_cal_sid', ycal), ('year_cal_method', 'derived_calendar_key' if ycal else ''),
+            ('subject_cal_sids', s_cal), ('subject_year_sids', s_year),
+            ('genre_sids', [R.REBBE_VOICE_GENRE] if e.get('voice') == 'rebbe' else []),
+            ('genre_method', 'source_voice' if e.get('voice') == 'rebbe' else ''),
         ]))
         topics = e.get('topics') or []
         for i, t in enumerate(topics, 1):
@@ -173,7 +205,7 @@ def build():
                 ('piece_method', ('derived_exact_at' if all(m == 'derived_exact_at' for _, m in got) else 'derived_nearest_at') if got else ''),
             ]))
 
-    for rows in (rec_rows, inst_rows, subj_rows, ref_rows):
+    for rows in (rec_rows, inst_rows, subj_rows, ref_rows, arch_rows):
         rows.sort(key=lambda r: r['key'])
         assert len({r['key'] for r in rows}) == len(rows), 'hash key collision'
     by = 'zichronos/scripts/build.py'
@@ -181,12 +213,14 @@ def build():
     shards.write_shards(os.path.join(DATA, 'installments'), inst_rows, 'key', built_by=by)
     shards.write_shards(os.path.join(DATA, 'subjects'), subj_rows, 'key', built_by=by)
     shards.write_shards(os.path.join(DATA, 'subject_refs'), ref_rows, 'key', built_by=by)
-    shards.write_small_json(os.path.join(DATA, 'summary.json'), summary(eps, rec_rows, inst_rows, subj_rows, ref_rows))
+    shards.write_shards(os.path.join(DATA, 'archive_ids'), arch_rows, 'key', built_by=by)
+    shards.write_small_json(os.path.join(DATA, 'summary.json'), summary(eps, rec_rows, inst_rows, subj_rows, ref_rows, arch_rows))
 
 
-def summary(eps, recs, insts, subjs, refs):
+def summary(eps, recs, insts, subjs, refs, arch):
     hrs = lambda rows: round(sum(r['dur_sec'] for r in rows) / 3600, 1)
     listed = [r for r in recs if r['listing'] in ('full', 'short', 'hebrew')]
+    listed_ids = {r['id'] for r in listed}
     nums = sorted({int(m.group()) for r in recs if r['n'] for m in [re.match(r'\d+', r['n'])] if m})
     dated = sorted(r['feed_date'] for r in recs if r['feed_date'])
     heads = [r for r in recs if r['audio_head_ok'] is not None]
@@ -215,6 +249,15 @@ def summary(eps, recs, insts, subjs, refs):
         ('subjects', len(subjs)), ('subjects_by_kind', dict(sorted(Counter(s['kind'] for s in subjs).items()))),
         ('subject_refs', len(refs)), ('subject_refs_resolved', sum(1 for r in refs if r['recording_id'])),
         ('recordings_in_a_subject', len({r['recording_id'] for r in refs if r['recording_id']})),
+        ('subjects_with_cal_sids', dict(sorted(Counter(s['cal_sids_method'] or 'none' for s in subjs).items()))),
+        ('subjects_with_year_sids', sum(1 for s in subjs if s['year_sids'])),
+        ('with_year_cal_sid', sum(1 for r in arch if r['year_cal_sid'])),
+        ('with_subject_cal_sids', sum(1 for r in arch if r['subject_cal_sids'])),
+        ('with_any_cal_sid', sum(1 for r in arch if r['year_cal_sid'] or r['subject_cal_sids'])),
+        ('listed_with_any_cal_sid', sum(1 for r in arch if r['id'] in listed_ids and (r['year_cal_sid'] or r['subject_cal_sids']))),
+        ('with_subject_year_sids', sum(1 for r in arch if r['subject_year_sids'])),
+        ('with_genre_sids', sum(1 for r in arch if r['genre_sids'])),
+        ('by_unified_speaker', {str(k): v for k, v in sorted(Counter(r['unified_speaker_id'] for r in arch).items())}),
     ])
 
 

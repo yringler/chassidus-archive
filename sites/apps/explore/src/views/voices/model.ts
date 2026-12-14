@@ -95,4 +95,5 @@ export const SRC: Record<Src, { en: string; he: string }> = {
   otzer: { en: 'Otzer HaChassidus', he: 'אוצר החסידות' },
   gurari: { en: 'Rabbi Gurary', he: 'הרב גורארי' },
   baras: { en: 'Rabbi Baras', he: 'הרב בארס' },
+  zichronos: { en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' },
 };

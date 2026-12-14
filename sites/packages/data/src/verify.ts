@@ -13,7 +13,7 @@ import {
   DATA_FILES, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
   type AudioIndex, type CalendarCounts, type Cluster, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
-  type Subject, type Unit, type WorkSlice,
+  type Subject, type Unit, type WorkSlice, type ZichronosSubject,
 } from './types';
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -108,6 +108,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   if (manifest.files.some((f) => f.path === DATA_FILES.hemshechim)) check(C.arr(C.HemshechC), read(DATA_FILES.hemshechim), DATA_FILES.hemshechim);
   const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? read<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
   if (tanyaYomi) check(C.TanyaYomiC, tanyaYomi, DATA_FILES.tanyaYomi);
+  const zSubjects = manifest.files.some((f) => f.path === DATA_FILES.zichronosSubjects) ? read<ZichronosSubject[]>(DATA_FILES.zichronosSubjects) : null;
+  if (zSubjects) check(C.arr(C.ZichronosSubjectC), zSubjects, DATA_FILES.zichronosSubjects);
   const details: RecordingDetail[] = [];
   for (const p of expected.filter((x) => x.startsWith('recordings/detail/'))) {
     const c = read<DetailChunk>(p);
@@ -137,6 +139,7 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     gurari: teacherUploaded('gurari'),
     baras: teacherUploaded('baras'),
     folders: teacherFolders('gurari') + teacherFolders('baras'),
+    zichronos: readJson<{ rows: number }>(join(sitesRoot, '../zichronos/data/recordings/manifest.json')).rows,
   };
   const eq = (what: string, got: number, exp: number): void => {
     report.push(`${what.padEnd(28)} ${String(got).padStart(7)}   expected ${exp}${got === exp ? '' : '   MISMATCH'}`);
@@ -145,7 +148,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   eq('unified recordings', k.by_src.hm + k.by_src.otzer, want.unified);
   eq('gurari files', k.by_src.gurari, want.gurari);
   eq('baras files', k.by_src.baras, want.baras);
-  eq('recordings (index n)', n, want.unified + want.gurari + want.baras);
+  eq('zichronos recordings', k.by_src.zichronos ?? 0, want.zichronos);
+  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos);
   eq('unified speakers (+ Baras)', speakers.length - 1, want.speakers);
   const sidSet = new Set(subjects.map((s) => s.sid));
   const unifiedPresent = unifiedSids.filter((s) => sidSet.has(s)).length;
@@ -250,7 +254,34 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const dup = d.teacher?.duplicate_of ?? null;
     if (dup !== null && (!ids.has(dup) || dup === d.id || details[ids.get(dup) as number]?.teacher?.duplicate_of != null)) bad(`${d.id}: duplicate_of ${dup} is not a kept teacher file`);
     if ((dup !== null) !== d.flags.includes('teacher_duplicate')) bad(`${d.id}: teacher_duplicate flag disagrees with duplicate_of`);
-    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null)) bad(`${d.id}: index dup column disagrees with duplicate_of`);
+    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as`);
+  }
+  // ---- d1-11: zichronos. A copy names a zichronos row and has the flag; a piece's pc is its full recording's
+  // ordinal; installments' pieces point back; index subjects' references resolve; the row's sids are its places'.
+  for (const d of details) {
+    const z = d.zichronos;
+    if ((d.src === 'zichronos') !== (z !== undefined)) bad(`${d.id}: zichronos fields on a ${d.src} row`);
+    if (!z) {
+      if (index.pc && index.pc[d.o] !== null) bad(`${d.id}: pc set on a row that is no piece`);
+      continue;
+    }
+    if (d.id !== `z-${z.site_id}`) bad(`${d.id}: id is not z-<site_id>`);
+    if ((z.same_as !== null) !== d.flags.includes('zichronos_copy')) bad(`${d.id}: zichronos_copy flag disagrees with same_as`);
+    if (z.same_as !== null && details[ids.get(z.same_as) ?? -1]?.src !== 'zichronos') bad(`${d.id}: same_as ${z.same_as} is not a zichronos row`);
+    if ((z.piece_of !== null) !== d.flags.includes('zichronos_piece')) bad(`${d.id}: zichronos_piece flag disagrees with piece_of`);
+    const full = z.piece_of ? ids.get(z.piece_of.id) : undefined;
+    if (z.piece_of && full === undefined) bad(`${d.id}: piece_of ${z.piece_of.id} is no recording`);
+    if (index.pc && index.pc[d.o] !== (full ?? null)) bad(`${d.id}: index pc disagrees with piece_of`);
+    if ((z.listing === 'in_full') !== (z.piece_of !== null)) bad(`${d.id}: listing ${z.listing} disagrees with piece_of`);
+    for (const t of z.installments) for (const p of t.pieces) {
+      if (details[ids.get(p) ?? -1]?.zichronos?.piece_of?.id !== d.id) bad(`${d.id}: installment ${t.i} piece ${p} is not its piece`);
+    }
+    const want = [...(z.year_place ? [z.year_place.cal] : []), ...z.subject_cal].filter((x) => sidSet.has(x));
+    if (JSON.stringify([...new Set(want)]) !== JSON.stringify(d.cal)) bad(`${d.id}: cal ${d.cal.join(';')} is not its year place and subjects' sids`);
+  }
+  for (const zs of zSubjects ?? []) {
+    for (const x of [...zs.cal, ...zs.year]) if (!sidSet.has(x)) bad(`zichronos subject ${zs.name}: ${x} is not a subject`);
+    for (const r of zs.refs) if (index.id[r.o] !== r.id || index.src[r.o] !== 'zichronos') bad(`zichronos subject ${zs.name}: ref ${r.n} at ${r.o} is not ${r.id}`);
   }
   const kindOf = new Map(pieces.map((p) => [p.sid, p.kind]));
   for (const s of subjects) if (s.kind !== undefined && (s.facet !== 'piece' || (kindOf.has(s.sid) && kindOf.get(s.sid) !== s.kind))) bad(`subject ${s.sid}: kind ${s.kind} disagrees with pieces.json`);

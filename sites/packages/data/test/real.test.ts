@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build';
 import { verify } from '../src/verify';
-import { DATA_FILES, detailChunkPath, workSlicePath, type CalendarCounts, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type TanyaYomi, type WorkSlice } from '../src/types';
+import { DATA_FILES, detailChunkPath, workSlicePath, type CalendarCounts, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type Speaker, type TanyaYomi, type WorkSlice, type ZichronosSubject } from '../src/types';
 
 const pkg = resolve(import.meta.dirname, '..');
 const sitesRoot = resolve(pkg, '../..');
@@ -31,7 +31,7 @@ function typeOf(path: string): string {
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
     [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
-    [DATA_FILES.tanyaYomi]: 'TanyaYomi',
+    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]',
   };
   const t = fixed[path];
   if (t) return t;
@@ -192,11 +192,44 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(ty.by_sid['sec:tanya/likkutei_amarim:5']?.length).toBeGreaterThanOrEqual(3);
   }, 60_000);
 
+  it('d1-11: zichronos rows, pieces, copies, totals, calendar', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const z = idx.src.flatMap((s, o) => (s === 'zichronos' ? [o] : []));
+    expect(z.length).toBe(916);
+    // the zichronos rows are the last ordinals, z-<site id>
+    expect(z[0]).toBe(idx.n - 916);
+    expect(idx.id[z[0] as number]).toMatch(/^z-[a-z0-9-]+$/);
+    // 405 pieces point at their full recording; 19 copies are dup rows
+    expect(z.filter((o) => idx.pc?.[o] != null).length).toBe(405);
+    expect(z.filter((o) => idx.dup?.[o] === 1).length).toBe(19);
+    // counted: the 492 the site lists plus one unlisted recording whose `same` is null
+    const counted = z.filter((o) => idx.c[o] === null && idx.dup?.[o] !== 1 && idx.pc?.[o] == null);
+    expect(counted.length).toBe(493);
+    const sel = j<Speaker[]>(DATA_FILES.speakers).find((s) => s.id === 98) as Speaker;
+    expect(sel.by_src.zichronos).toBe(909);
+    // a piece: its full recording lists it among an installment's pieces
+    const rowOf = (o: number) => j<DetailChunk>(detailChunkPath(o)).rows.find((x) => x.o === o);
+    const pieceO = z.find((o) => idx.pc?.[o] != null && rowOf(o)?.zichronos?.piece_of?.installment != null) as number;
+    const piece = rowOf(pieceO);
+    const full = rowOf(idx.pc?.[pieceO] as number);
+    expect(full?.zichronos?.installments.some((t) => t.pieces.includes(piece?.id ?? ''))).toBe(true);
+    expect(piece?.flags).toContain('zichronos_piece');
+    // stories for 19 Kislev: zichronos rows carry the day sid in `f`, and the index finds them
+    const subjects = j<Subject[]>(DATA_FILES.subjects);
+    const k19 = subjects.find((s) => s.sid === 'cal:03-19') as Subject;
+    expect(z.filter((o) => idx.f[o]?.includes(k19.i)).length).toBeGreaterThanOrEqual(3);
+    // Rabbi Seligson's index: Purim Katan is 14 Adar I
+    const zs = j<ZichronosSubject[]>(DATA_FILES.zichronosSubjects);
+    expect(zs.length).toBe(237);
+    expect(zs.find((s) => s.name === 'Purim Katan')?.cal).toEqual(['cal:13-14']);
+  }, 60_000);
+
   it('with hm and otzer in link mode no file names their audio hosts', () => {
     const c = mkdtempSync(join(tmpdir(), 'tlt-data-link-'));
     try {
-      build({ sitesRoot, out: c, luachFrom: '2026-12-01', modeOverride: { hm: 'link', otzer: 'link' } });
-      for (const p of walk(c)) expect(/media\.heichalapp\.com|linodeobjects\.com/.test(readFileSync(p, 'utf8')), p).toBe(false);
+      build({ sitesRoot, out: c, luachFrom: '2026-12-01', modeOverride: { hm: 'link', otzer: 'link', zichronos: 'link' } });
+      for (const p of walk(c)) expect(/media\.heichalapp\.com|linodeobjects\.com|anchor\.fm\/s\/|audio\.zichronos\.app/.test(readFileSync(p, 'utf8')), p).toBe(false);
       expect(verify(sitesRoot, c).problems).toEqual([]);
     } finally {
       rmSync(c, { recursive: true, force: true });

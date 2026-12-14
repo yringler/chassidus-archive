@@ -8,7 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
-import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type USubject } from './inputs';
+import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type USubject, type ZArchiveIds, type ZRecording } from './inputs';
 import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -62,6 +62,9 @@ import {
   type Unit,
   type UnitRef,
   type WorkSlice,
+  type ZichronosFields,
+  type ZichronosInstallment,
+  type ZichronosSubject,
 } from './types';
 
 export interface BuildOptions {
@@ -79,9 +82,9 @@ export interface BuildResult {
   warnings: string[];
 }
 
-const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras'];
+const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-10';
+const PIPELINE_VERSION = 'd1-11';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -135,7 +138,7 @@ export function pieceKind(sid: Sid, label: string | null, owner: Sid | null): Pi
 /** A row of the model before its detail fields are assembled. */
 interface Row {
   id: string;
-  kind: 'u' | 'gurari' | 'baras';
+  kind: 'u' | 'gurari' | 'baras' | 'zichronos';
   /** Unified shape (teacher files are converted to it). */
   r: Omit<URecording, 'src' | 'rid' | 'speaker_method' | 'piece_method'> & {
     rid: number | null;
@@ -145,6 +148,8 @@ interface Row {
   };
   l: LangCode | null;
   teacher?: { t: Teacher; file: TeacherFile; audio: TeacherAudio };
+  /** A zichronos.app recording (pipeline d1-11): its row and the archive's ids for it. */
+  z?: { rec: ZRecording; arch: ZArchiveIds };
   /** Teacher folder series id. */
   folder: string | null;
   o: number;
@@ -171,8 +176,14 @@ export function build(opts: BuildOptions): BuildResult {
 interface Model {
   rows: Row[];
   details: RecordingDetail[];
-  /** Ids of teacher duplicates (types.ts `TeacherFields.duplicate_of`). */
+  /** Ids of the index `dup` rows: teacher duplicates (types.ts `TeacherFields.duplicate_of`) and zichronos copies. */
   duplicates: Set<string>;
+  /** Ids left out of every headline total besides non-canonical rows: `duplicates` and zichronos pieces (index `pc`). */
+  uncounted: Set<string>;
+  /** Each zichronos full recording's `cal` sids (a piece counts for a day only when its full recording does not). */
+  calOf: Map<string, Set<Sid>>;
+  /** sources/zichronos-subjects.json (pipeline d1-11). */
+  zichronosSubjects: ZichronosSubject[];
   subjects: Subject[];
   subjectBySid: Map<Sid, Subject>;
   subjectParentSid: Map<Sid, Sid | null>;
@@ -240,8 +251,40 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       });
     }
   }
+  // zichronos.app (pipeline d1-11): every recording of ../zichronos/data/recordings, by key, as `z-<site id>`.
+  // Speaker, calendar, year and genre sids come from its archive_ids table (rules in ../zichronos/scripts/rules.py).
+  const ZARCH = new Map(inp.zichronos.archiveIds.rows.map((a) => [a.id, a]));
+  for (const zr of [...inp.zichronos.recordings.rows].sort((a, b) => a.key - b.key)) {
+    const arch = ZARCH.get(zr.id);
+    if (!arch) throw new Error(`zichronos ${zr.id}: no archive_ids row`);
+    const known = (xs: string[]): string[] => {
+      const out = [...new Set(xs)].filter((x) => SUB.has(x));
+      if (out.length !== new Set(xs).size) warnings.push(`zichronos ${zr.id}: dropped unknown sids in ${xs.join(';')}`);
+      return out;
+    };
+    const cal = known([...(arch.year_cal_sid ? [arch.year_cal_sid] : []), ...arch.subject_cal_sids]);
+    rows.push({
+      id: `z-${zr.id}`, kind: 'zichronos', l: LANG[zr.lang] ?? null, z: { rec: zr, arch }, folder: null, o: 0,
+      r: {
+        rid: null, src: 'zichronos', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
+        title: zr.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source', lang: nz(zr.lang), spoken_lang: null,
+        duration_s: zr.dur_sec, part_no: null,
+        rebbe: [], work: [], section: [], parsha: [], cal, year: known(arch.subject_year_sids),
+        genre: known(arch.genre_sids), topics: [], persons: [],
+        cal_role: Object.fromEntries(cal.map((c) => [c, 'occasion' as const])),
+        piece_sid: null, piece_method: null, series_id: null, cluster_id: null, xmatch_tier: null, flags: [],
+      },
+    });
+  }
   rows.forEach((x, i) => (x.o = i));
   const ROW = new Map(rows.map((x) => [x.id, x]));
+  // zichronos copies (index `dup`) and pieces (index `pc`): left out of headline totals
+  const zCopyOf = new Map<string, string>();
+  const zPieceOf = new Map<string, string>();
+  for (const x of rows) if (x.z) {
+    if (x.z.rec.same_id) zCopyOf.set(x.id, `z-${x.z.rec.same_id}`);
+    if (x.z.rec.in_id) zPieceOf.set(x.id, `z-${x.z.rec.in_id}`);
+  }
 
   // ---- teacher duplicates: uploaded files of one teacher whose originals are byte-identical.
   // Kept: not a " - Copy", then fewer catalog flags, then the earlier Drive date, then drive_id.
@@ -437,6 +480,11 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
 
   // ---- detail rows
   const hosts = audioHosts(inp.site.audio_host);
+  const zichronosFile = (z: ZRecording): OwnFile | null =>
+    httpsOrNull(z.audio_url) === null ? null : {
+      src: 'zichronos', url: z.audio_url, mime: z.audio_content_type || 'audio/mpeg',
+      kbps: z.audio_bytes && z.dur_sec ? Math.round((z.audio_bytes * 8) / z.dur_sec / 1000) : null,
+    };
   const ownFile = (x: Row): OwnFile | null => {
     if (x.teacher) {
       const a = x.teacher.audio;
@@ -456,8 +504,17 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     if (!m) return null;
     return { src: 'otzer', url: m.url, mime: m.mime, kbps: typeof m.bitrate_kbps === 'number' ? m.bitrate_kbps : null };
   };
-  const OWN = new Map(rows.map((x) => [x.id, ownFile(x)]));
+  const OWN = new Map(rows.map((x) => [x.id, x.z ? zichronosFile(x.z.rec) : ownFile(x)]));
+  const ZREC = new Map(inp.zichronos.recordings.rows.map((z) => [z.id, z]));
   const linkOf = (x: Row): SourceLink | null => {
+    if (x.z) {
+      // the site's page for its number (a copy without one: its original's), else the Spotify episode
+      if (policy.sources.zichronos.mode === 'hide') return null;
+      const z = x.z.rec;
+      const page = (r: ZRecording | undefined): string | null => (r && r.page_opens_id ? httpsOrNull(r.page_url) : null);
+      const url = page(z) ?? page(z.same_id ? ZREC.get(z.same_id) : undefined) ?? httpsOrNull(z.spotify_url);
+      return url ? { src: 'zichronos', url } : null;
+    }
     if (x.teacher) {
       if (policy.sources.r2.mode === 'hide') return null;
       const url = httpsOrNull(x.teacher.file.drive_url);
@@ -488,6 +545,36 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const h = hemshechOf(x);
     if (!h && (x.r.work ?? []).some((w) => HEM_WORKS.has(w))) warnings.push(`${x.id}: in a hemshech's work but not in hemshech_maamarim`);
     return h ? { hemshech: h } : {};
+  };
+
+  // RecordingDetail.zichronos (pipeline d1-11): ../zichronos/data/ carried through
+  const ZINST = new Map<string, ZichronosInstallment[]>();
+  for (const t of [...inp.zichronos.installments.rows].sort((a, b) => a.i - b.i)) {
+    const l = ZINST.get(t.recording_id) ?? [];
+    l.push({ i: t.i, title: t.title, at_sec: t.at_sec, end_sec: t.end_sec, pieces: t.piece_ids.map((p) => `z-${p}`), piece_method: t.piece_method || null });
+    ZINST.set(t.recording_id, l);
+  }
+  const zichronosField = (x: Row): { zichronos?: ZichronosFields } => {
+    if (!x.z) return {};
+    const z = x.z.rec;
+    const a = x.z.arch;
+    const ymk = z.year_month_key;
+    return {
+      zichronos: {
+        site_id: z.id, n: nz(z.n), listing: z.listing, desc: nz(z.desc), is_full: z.is_full, rebbe_voice: z.voice === 'rebbe',
+        spotify_url: httpsOrNull(z.spotify_url), feed_date: isoDateOrNull(z.feed_date), feed_order: z.feed_order, parts: z.parts,
+        installments: ZINST.get(z.id) ?? [],
+        piece_of: z.in_id ? { id: `z-${z.in_id}`, at_sec: z.at_sec, installment: z.in_installment, method: z.in_installment_method || null } : null,
+        same_as: z.same_id ? `z-${z.same_id}` : null,
+        year_place: ymk && z.year_method && a.year_cal_sid ? {
+          month_key: ymk, month_name: z.year_month_name, month_order: z.year_month_order ?? 0, day: z.year_day,
+          day_order: z.year_day_order ?? 0, method: z.year_method, cal: a.year_cal_sid,
+        } : null,
+        subjects: z.subject_keys, subject_cal: a.subject_cal_sids, subject_year: a.subject_year_sids,
+        title_heb_years: z.title_heb_years, title_greg_years: z.title_greg_years,
+        shelf: z.shelf ? { shelf: z.shelf, group: nz(z.shelf_group), order: z.shelf_order } : null,
+      },
+    };
   };
 
   const details: RecordingDetail[] = rows.map((x) => {
@@ -530,7 +617,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       series_id: x.teacher ? x.folder : r.series_id === null ? null : String(r.series_id),
       cluster: cl ? { id: cl.id, kind: cl.kind, canonical: cl.canonical, members: cl.members } : null,
       canonical: canonicalOf(x.id) === x.id, xmatch_tier: r.xmatch_tier,
-      flags: [...(r.flags ?? []), ...(pieceFlag(r.piece_sid) ? ['piece_not_maamar'] : []), ...(duplicateOf.has(x.id) ? ['teacher_duplicate'] : [])],
+      flags: [
+        ...(r.flags ?? []), ...(pieceFlag(r.piece_sid) ? ['piece_not_maamar'] : []), ...(duplicateOf.has(x.id) ? ['teacher_duplicate'] : []),
+        ...(zCopyOf.has(x.id) ? ['zichronos_copy'] : []), ...(zPieceOf.has(x.id) ? ['zichronos_piece'] : []),
+      ],
       units: rowUnits.get(x.id) ?? [],
       ids: {
         rid: r.rid, otzer_media_id: r.otzer_media_id, otzer_shiur_id: r.otzer_shiur_id, hm_item_id: r.hm_item_id,
@@ -545,6 +635,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       dead, play, alts, link: linkOf(x), download: play !== null && policy.sources[play.src].download,
       teacher, transcript: false,
       ...hemshechField(x),
+      ...zichronosField(x),
       // Title parses done upstream (unified text_fields.py), each with its method; keys only where set.
       ...(r.title_stem && r.title_part != null && r.title_part_method ? { title_part: { stem: r.title_stem, n: r.title_part, method: r.title_part_method } } : {}),
       ...(r.mitzvos && r.mitzvos_method ? { mitzvos: { p: r.mitzvos.p, n: r.mitzvos.n, method: r.mitzvos_method } } : {}),
@@ -553,8 +644,21 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   });
   const canon = details.filter((d) => d.canonical);
   const secs = (ds: RecordingDetail[]): number => ds.reduce((s, d) => s + (d.duration_s ?? 0), 0);
-  /** The headline rule (types.ts `Totals`): canonical and not a teacher duplicate. */
-  const counted = details.filter((d) => d.canonical && !duplicateOf.has(d.id));
+  /**
+   * The headline rule (types.ts `Totals`): canonical and not a duplicate (teacher file or zichronos copy). A zichronos
+   * piece is inside its full recording, so it counts only where that recording does not: never in the archive's
+   * headline, for a speaker only when the full recording is another speaker's, for a subject only when the full
+   * recording does not carry the subject (or one under it).
+   */
+  const dups = new Set([...duplicateOf.keys(), ...zCopyOf.keys()]);
+  const uncounted = new Set([...dups, ...zPieceOf.keys()]);
+  const counted = details.filter((d) => d.canonical && !dups.has(d.id));
+  const DET = new Map(details.map((d) => [d.id, d]));
+  /** The full recording a zichronos piece is part of, or undefined. */
+  const fullOf = (d: RecordingDetail): RecordingDetail | undefined => {
+    const f = zPieceOf.get(d.id);
+    return f === undefined ? undefined : DET.get(f);
+  };
   const totalsOf = (ds: RecordingDetail[]): Totals => ({
     recordings: ds.length, hours: hours(secs(ds)),
     speakers: new Set(ds.map((d) => d.speaker_id).filter((x) => x !== null)).size,
@@ -582,8 +686,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return {
       id: s.id, name_he: s.name_he, name_en: s.name_en, slug, path: slug ? `/speakers/${s.id}-${slug}` : `/speakers/${s.id}`,
       is_person: s.is_person, recordings: ds.length, canonical: cs.length, hours: hours(secs(cs)),
-      total: totalsOf(cs.filter((d) => !duplicateOf.has(d.id))),
-      by_src: { hm: 0, otzer: 0, gurari: 0, baras: 0, ...Object.fromEntries(SRCS.map((k) => [k, ds.filter((d) => d.src === k).length])) } as Record<Src, number>,
+      total: totalsOf(cs.filter((d) => !dups.has(d.id) && (!zPieceOf.has(d.id) || fullOf(d)?.speaker_id !== d.speaker_id))),
+      by_src: { hm: 0, otzer: 0, gurari: 0, baras: 0, zichronos: 0, ...Object.fromEntries(SRCS.map((k) => [k, ds.filter((d) => d.src === k).length])) } as Record<Src, number>,
       otzer_term_ids: s.otzer_term_ids, hm_author_ids: s.hm_author_ids, otzer_classes: s.otzer_classes, hm_items: s.hm_items,
     };
   });
@@ -623,6 +727,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   for (const d of counted) {
     const all = new Set<number>();
     for (const i of d.f) for (const a of lineageOf(i)) all.add(a);
+    const full = fullOf(d);
+    if (full) for (const i of full.f) for (const a of lineageOf(i)) all.delete(a);
     for (const a of all) {
       const t = tot[a] as (typeof tot)[number];
       t.n++;
@@ -846,8 +952,30 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   }
   otzerTerms.sort((a, b) => a.id - b.id);
 
+  // ---- sources/zichronos-subjects.json (pipeline d1-11): Rabbi Seligson's index with the archive's sids
+  const zRefs = new Map<number, Inputs['zichronos']['subjectRefs']['rows']>();
+  for (const r of [...inp.zichronos.subjectRefs.rows].sort((a, b) => a.pos - b.pos)) {
+    const l = zRefs.get(r.subject_key) ?? [];
+    l.push(r);
+    zRefs.set(r.subject_key, l);
+  }
+  const zichronosSubjects: ZichronosSubject[] = [...inp.zichronos.subjects.rows].sort((a, b) => a.subject_no - b.subject_no).map((zs) => ({
+    key: zs.key, no: zs.subject_no, name: zs.name, kind: zs.kind, month_key: nz(zs.month_key), month_name: nz(zs.month_name),
+    day: zs.day, end_month_key: nz(zs.end_month_key), end_day: zs.end_day, heb_year: zs.heb_year, heb_year_end: zs.heb_year_end,
+    calendar_method: nz(zs.calendar_method), cal: zs.cal_sids, cal_method: zs.cal_sids_method || null,
+    year: zs.year_sids, year_method: zs.year_sids_method || null,
+    refs: (zRefs.get(zs.key) ?? []).flatMap((r) => {
+      const row = ROW.get(`z-${r.recording_id}`);
+      if (!row) {
+        warnings.push(`zichronos subject ${zs.name}: reference ${r.n} resolves to no recording`);
+        return [];
+      }
+      return [{ pos: r.pos, n: r.n, label: r.label, id: row.id, o: row.o, label_parts: r.label_parts, label_minutes: r.label_minutes, label_heb_years: r.label_heb_years }];
+    }),
+  }));
+
   return {
-    rows, details, duplicates: new Set(duplicateOf.keys()), subjects, subjectBySid, subjectParentSid, speakers, series, units,
+    rows, details, duplicates: new Set([...duplicateOf.keys(), ...zCopyOf.keys()]), uncounted, calOf: new Map(details.filter((d) => d.src === 'zichronos').map((d) => [d.id, new Set(d.cal)])), zichronosSubjects, subjects, subjectBySid, subjectParentSid, speakers, series, units,
     clusters: [...clusters.values()].sort((a, b) => a.id - b.id), pieces, hmCategories, otzerTerms,
   };
 }
@@ -884,12 +1012,13 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     u: details.map((d) => d.units[0]?.uid ?? null),
     pl: details.map((d) => (d.play ? 1 : 0)),
     tr: details.map(() => 0),
-    dup: details.map((d) => (d.teacher?.duplicate_of ? 1 : 0)),
+    dup: details.map((d) => (m.duplicates.has(d.id) ? 1 : 0)),
+    pc: details.map((d) => (d.zichronos?.piece_of ? (ordOf.get(d.zichronos.piece_of.id) ?? null) : null)),
   };
   files.set(DATA_FILES.index, index);
 
   // recordings/audio.json
-  const LINK_PREFIXES = ['https://chassidus-content.com/yi/player/', 'https://chassidus-content.com/en/player/', 'https://otzerhachassidus.com/play/', 'https://drive.google.com/file/d/'];
+  const LINK_PREFIXES = ['https://chassidus-content.com/yi/player/', 'https://chassidus-content.com/en/player/', 'https://otzerhachassidus.com/play/', 'https://drive.google.com/file/d/', 'https://zichronos.app/'];
   const audio: AudioIndex = { n, play_bases: [], pb: [], pu: [], link_bases: [], lb: [], lu: [] };
   const base = (list: string[], b: string): number => {
     let i = list.indexOf(b);
@@ -939,6 +1068,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
     })),
   }));
   files.set(DATA_FILES.hemshechim, hemshechim);
+  files.set(DATA_FILES.zichronosSubjects, m.zichronosSubjects);
 
   // search/entities.json
   const labels = (xs: (string | null)[]): string[] => [...new Set(xs.filter((x): x is string => !!x).map(normalize).filter((x) => x.length > 0))];
@@ -982,7 +1112,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   for (const d of details) {
     for (const [c, role] of Object.entries(d.cal_role)) {
       if (role !== 'occasion') (roles[c] ??= { delivered: [], both: [] })[role].push(d.o);
-      if (d.canonical && !m.duplicates.has(d.id)) {
+      if (d.canonical && !m.duplicates.has(d.id) && !(d.zichronos?.piece_of && m.calOf.get(d.zichronos.piece_of.id)?.has(c))) {
         const b = (byRole[c] ??= { about: 0, said: 0 });
         if (role !== 'delivered') b.about++;
         if (role !== 'occasion') b.said++;
@@ -1042,6 +1172,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     inp.recordings, inp.speakers, inp.subjects, inp.subjectSources, inp.series, inp.seriesLinks, inp.clusters, inp.classMatches,
     inp.otzerMedia, inp.otzerShiurim, inp.hmItems, inp.hmCategories, inp.mediaHead, inp.crosswalk,
     inp.gurari.files, inp.gurari.folders, inp.gurari.audio, inp.baras.files, inp.baras.folders, inp.baras.audio, inp.tanyaYomi,
+    inp.zichronos.recordings, inp.zichronos.installments, inp.zichronos.subjects, inp.zichronos.subjectRefs, inp.zichronos.archiveIds,
   ];
   const inputs: ManifestInput[] = datasets.map((d) => ({ path: d.path, rows: d.rows.length, sha256: d.sha256 }));
   const audioModes = modes(policy);
@@ -1078,7 +1209,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     units: m.units.length,
     clusters: m.clusters.length,
     pieces: m.pieces.length,
-    headline: { recordings: canon.filter((x) => !m.duplicates.has(x.id)).length, hours: hours(secs(canon.filter((x) => !m.duplicates.has(x.id)))) },
+    headline: { recordings: canon.filter((x) => !m.uncounted.has(x.id)).length, hours: hours(secs(canon.filter((x) => !m.uncounted.has(x.id)))) },
   };
   const manifest: Manifest = { schema: SCHEMA_VERSION, build, inputs, counts, audio: audioModes, files: listed };
   writeFileSync(join(opts.out, DATA_FILES.manifest), dump(manifest));

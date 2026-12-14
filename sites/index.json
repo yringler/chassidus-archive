@@ -10,19 +10,23 @@
       "../otzer/data",
       "../chassidus/data",
       "../gurari/data",
-      "../baras/data"
+      "../baras/data",
+      "../zichronos/data"
     ],
     "recordings_on_sites": {
       "unified": 35149,
       "gurari_r2": 669,
       "baras_r2": 199,
-      "total": 36017
+      "zichronos": 916,
+      "total": 36933,
+      "zichronos_note": "pipeline d1-11: ids z-<site id>; 405 pieces (index pc) and 19 copies (index dup) stay out of headline totals; 493 counted (the 492 the site lists + 1 unlisted)"
     },
     "audio_owner_hosted": 868,
     "audio_hotlink_only": {
       "hm": 26178,
       "hm_dead_404": 101,
-      "otzer": 8971
+      "otzer": 8971,
+      "zichronos": 916
     },
     "catalog_index_bytes": {
       "raw": 3313461,
@@ -114,7 +118,7 @@
     },
     {
       "path": "docs/data-layer.md",
-      "about": "shared build pipeline: sites/ layout, inputs, why TypeScript, normalized model and ids, audio policy, every output file with sizes against Workers limits, how each Worker gets the data, search normalizer, luach, mini-site contract, verify, how to reproduce the measurements"
+      "about": "shared build pipeline: sites/ layout, inputs, why TypeScript, normalized model and ids, audio policy, every output file with sizes against Workers limits, how each Worker gets the data, search normalizer, luach, mini-site contract, verify, how to reproduce the measurements; zichronos.app as a source (pipeline d1-11: ids, pieces, copies, installments, calendar sids, sources/zichronos-subjects.json)"
     },
     {
       "path": "docs/text-parsing-audit.md",
