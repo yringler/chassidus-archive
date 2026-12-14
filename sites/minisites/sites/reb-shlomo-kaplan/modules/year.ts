@@ -1,14 +1,13 @@
 /**
- * His year (`cal`, `cal_role`, `genre`). `/year/`: the farbrengens by year (`year` on the
- * farbrengen rows, the year it was held; never mixed with the maamar years), the festival talks
+ * His year (`cal`, `cal_role`, `genre`). `/year/`: the farbrengens by year (`class_date.taught_year`
+ * of the farbrengen's rows, the year it was held), the festival talks
  * (`genre:ideas`) by day, and the months as tiles. `/year/:month/`: that month's classes by day,
  * each course once with the count of its sessions on that day.
  */
-import type { Sid } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec } from '../../../build/context';
-import { calOrder, dayHtml, hebYear, monthName, MONTH_ORDER, sections, yearNum, type Sec } from '../../../framework/modules/util';
+import { calOrder, dayHtml, hebYear, monthName, MONTH_ORDER, sections, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { courseItem, courseOf, courses, dayOf, ideas, monthsOf, sessionList, t2, type Course, type Row } from './lib';
+import { courseItem, courseOf, courses, dayOf, ideas, monthsOf, sessionList, t2, taughtYears, type Course, type Row } from './lib';
 
 interface MonthPage { mm: string }
 
@@ -44,7 +43,7 @@ const year: ModuleDef = {
       const farb = courses(ctx).filter((c) => c.farbrengen);
       const byYear = new Map<number, Course[]>();
       for (const c of farb) {
-        const y = c.rows[0]?.year[0] ? yearNum(c.rows[0].year[0] as Sid) ?? 0 : 0;
+        const y = taughtYears(c.rows)[0] ?? 0;
         byYear.set(y, [...(byYear.get(y) ?? []), c]);
       }
       const farbHtml = [...byYear.entries()].sort((a, b) => a[0] - b[0]).map(([y, cs]) =>
@@ -57,13 +56,18 @@ const year: ModuleDef = {
       }).join('');
       const onDay = ctx.rows.filter((r) => r.cal.length);
       const farbRows = farb.flatMap((c) => c.rows);
+      const ty = taughtYears(talks);
+      const span = ty.length ? (ty[0] === ty[ty.length - 1] ? [`${ty[0]}`, hebYear(ty[0] as number)] : [`${ty[0]}–${ty[ty.length - 1]}`, `${hebYear(ty[0] as number)}–${hebYear(ty[ty.length - 1] as number)}`]) : null;
+      const taughtHref = ctx.href('site:taught', () => true);
+      const dated = ctx.rows.filter((r) => r.class_date?.taught_year).length;
       const secs: Sec[] = [
         { id: 'farbrengens', label: t2('Farbrengens, by year', 'התוועדויות, לפי שנה'), count: farbRows.length, body: `<ol class="kp-years">${farbHtml}</ol>` },
-        { id: 'talks', label: t2('Talks for the festivals', 'שיחות למועדים'), count: talks.length, body: `<p class="kp-intro">${t2('Single talks, each filed under its festival. The year they were given is not in the data yet.', 'שיחות בודדות, כל אחת לפי המועד. שנת אמירתן עדיין אינה בנתונים.')}</p>${talkDays(ctx, talks)}` },
+        { id: 'talks', label: t2('Talks for the festivals', 'שיחות למועדים'), count: talks.length, body: `<p class="kp-intro">${span ? t2(`Single talks, each filed under its festival, given ${span[0]}.`, `שיחות בודדות, כל אחת לפי המועד, משנות ${span[1]}.`) : t2('Single talks, each filed under its festival.', 'שיחות בודדות, כל אחת לפי המועד.')}</p>${talkDays(ctx, talks)}` },
       ];
       return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(onDay))}
 <section class="kp-months-s"><h2>${t2('Month by month', 'חודש בחודשו')}</h2><p class="kp-intro">${t2('Every class tied to a day or a month of the year: farbrengens, festival talks, maamarim and sichos for the day. The number is the count of sessions.', 'כל שיעור השייך ליום או לחודש בשנה: התוועדויות, שיחות למועדים, מאמרים ושיחות ליום. המספר הוא מספר השיעורים.')}</p><nav data-sec-index data-grid="months" aria-label="Months"><ol class="kp-grid kp-months">${tiles}</ol></nav></section>
-${sections(ctx, secs, { index: 'none', closed: true })}`;
+${sections(ctx, secs, { index: 'none', closed: true })}
+${taughtHref && dated ? `<p class="kp-others"><a href="${esc(taughtHref)}">${t2(`By the year he taught: ${num(dated)} of ${num(ctx.rows.length)} sessions are dated`, `לפי שנת הלימוד: ${num(dated)} מתוך ${num(ctx.rows.length)} שיעורים מתוארכים`)} <span class="kp-arr" aria-hidden="true">→</span></a></p>` : ''}`;
     }
     const { mm } = page.data as MonthPage;
     const rows = monthRows(ctx, mm);

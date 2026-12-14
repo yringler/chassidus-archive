@@ -14,8 +14,8 @@
  *     piece:    by maamar; groups by the maamar's year (`Piece.year`), then its parsha, then first class
  *     hemshech: by `hemshech.maamar`, in the hemshech's order (`hemshech: "samach-vav"`), with the
  *               strip of all its maamarim on top (his lit, linking to the group)
- *     unit:     by class (the row's class that is a curriculum course, else `units[0]`), largest first; parts in class order. A class that is a course of
- *               the curriculum links to its course page
+ *     unit:     by class: a row of a curriculum course under that course (in its order, linking its page), any other under
+ *               its primary class (`UnitRef.primary`), in class order; largest first
  *     parsha:   by `parsha[0]` in Torah order (chumash, then parsha); `nest: "chumash"` puts the
  *               parshiyos under their chumash (the parsha subject's parent)
  *     cal:      by the row's most specific `cal` (a day, else an occasion, else a month), in the year's order
@@ -32,7 +32,7 @@ import { DATA_FILES, type Bilingual, type Hemshech, type RecordingDetail } from 
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { calOrder, dayHtml, hebYear, MONTH_ORDER, secId, sections, sortInClass, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { courseHref, curriculum, oneTeacher, othersHref, params, type Params } from './lib';
+import { courseHref, courseOfRow, oneTeacher, othersHref, params, type Params } from './lib';
 
 type By = 'piece' | 'hemshech' | 'unit' | 'parsha' | 'cal' | 'l';
 const BYS: By[] = ['piece', 'hemshech', 'unit', 'parsha', 'cal', 'l'];
@@ -75,7 +75,6 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
     g.rows.push(r);
   };
   const other = () => ctx.b({ en: 'Other classes', he: 'שיעורים נוספים' });
-  const courseUnits = new Set(curriculum(ctx).map((c) => c.item.unit).filter((x): x is number => x !== undefined));
   if (by === 'hemshech') {
     const h = hemshechim(ctx).find((x) => x.key === p['hemshech']);
     if (!h) throw new Error(`site:grouped: hemshech ${String(p['hemshech'])} is not in hemshechim.json`);
@@ -103,9 +102,10 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
         return `<span dir="auto">${esc(t)}</span>${y}${ps}`;
       }, r);
     } else if (by === 'unit') {
-      // A row in several classes (an English class's maamar and the whole course) goes under the
-      // class that is a course of the curriculum, else its first class.
-      const u = r.units.find((x) => courseUnits.has(x.uid)) ?? r.units[0];
+      // A row of a curriculum course goes under that course; any other under its primary class (`UnitRef.primary`).
+      const c = courseOfRow(ctx).get(r.id);
+      if (c) { add(`c-${c.key}`, [0], () => c.short, r); continue; }
+      const u = r.units.find((x) => x.primary) ?? r.units[0];
       if (!u) { add(OTHER, [1e9], other, r); continue; }
       add(String(u.uid), [0], () => `<span dir="auto">${esc(ctx.model.units.get(u.uid)?.title ?? String(u.uid))}</span>`, r);
     } else if (by === 'parsha') {
@@ -130,13 +130,17 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
     return a.key.localeCompare(b.key);
   });
   for (const g of out) {
-    if (by === 'unit' && g.key !== OTHER) {
+    if (by === 'unit' && g.key.startsWith('c-')) {
+      // A curriculum course: its rows in the course's order, and a link to its page.
+      const c = g.rows[0] ? courseOfRow(ctx).get(g.rows[0].id) : undefined;
+      const at = new Map((c?.rows ?? []).map((r, i) => [r.id, i]));
+      g.rows.sort((a, b) => (at.get(a.id) ?? 0) - (at.get(b.id) ?? 0));
+      const h = c ? courseHref(ctx, c) : null;
+      if (h) g.links = `<a class="rl-golink" href="${esc(h)}">${ctx.b({ en: `As a course, with progress (course ${c?.n})`, he: `כקורס, עם מעקב התקדמות (קורס ${c?.n})` })} <span class="ry-arr" aria-hidden="true">→</span></a>`;
+    } else if (by === 'unit' && g.key !== OTHER) {
       const uid = Number(g.key);
       const ord = (r: RecordingDetail) => r.units.find((u) => u.uid === uid)?.ord ?? 0;
       g.rows.sort((a, b) => ord(a) - ord(b) || a.o - b.o);
-      const c = curriculum(ctx).find((x) => x.item.unit === uid);
-      const h = c ? courseHref(ctx, c) : null;
-      if (h) g.links = `<a class="rl-golink" href="${esc(h)}">${ctx.b({ en: `As a course, with progress (course ${c?.n})`, he: `כקורס, עם מעקב התקדמות (קורס ${c?.n})` })} <span class="ry-arr" aria-hidden="true">→</span></a>`;
     } else g.rows = sortInClass(g.rows);
     if (by === 'piece' && g.key !== OTHER) {
       const h = othersHref(ctx, typeof p['others'] === 'string' ? p['others'] : null, g.key);

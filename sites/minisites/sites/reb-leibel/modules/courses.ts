@@ -1,10 +1,10 @@
 /**
- * The curriculum board: the teacher's courses in learning order (the hand-ordered `curriculum`
+ * The curriculum board: the teacher's courses (`courses.json`) in learning order (the `curriculum`
  * of this route's params; draft, for owner review), in runs of one work under the work's name.
  * Each course has its place in the order, the hours as the big figure, "N classes · N hours", its
  * language, the complete badge and local progress.
  * params:
- *   curriculum: [{unit | series, key?, work, complete?, note?}]   (lib.ts `CourseItem`)
+ *   curriculum: [{course, l?, src?, series?, key, complete?, coverage?, note?, name?}]   (lib.ts `CourseItem`)
  *   intro?: {he,en}
  *   section_links?: {work sid: "/sefarim/…/"}   a link from a work's heading to its sefer page
  */

@@ -19,12 +19,12 @@
     {"path": "/", "module": "site:home", "params": {
       "start": {
         "en": [
-          {"course": "w-kuntresim-inyana-shel-toras-hachassidus", "l": "en", "why": {"en": "The Rebbe's kuntres on what Chassidus is: the place to begin.", "he": "קונטרס הרבי על מהותה של תורת החסידות: המקום להתחיל."}},
+          {"course": "c-61585029243", "l": "en", "why": {"en": "The Rebbe's kuntres on what Chassidus is: the place to begin.", "he": "קונטרס הרבי על מהותה של תורת החסידות: המקום להתחיל."}},
           {"course": "m-kcqcbowe8", "l": "en", "why": {"en": "A whole maamar of the Rebbe, taught twice through.", "he": "מאמר שלם של הרבי, נלמד פעמיים מתחילתו ועד סופו."}}
         ],
         "yi": [
-          {"course": "w-kuntresim-inyana-shel-toras-hachassidus", "l": "yi", "why": {"en": "The same kuntres, in Yiddish.", "he": "אותו קונטרס, באידיש."}},
-          {"course": "s-k6eia10s8", "l": "yi", "why": {"en": "Derech Mitzvosecha: the mitzva of believing in G-dliness, his longest course.", "he": "דרך מצותיך: מצות האמנת אלקות, הקורס הארוך ביותר שלו."}}
+          {"course": "c-61585029243", "l": "yi", "why": {"en": "The same kuntres, in Yiddish.", "he": "אותו קונטרס, באידיש."}},
+          {"course": "c-933685736464", "l": "yi", "why": {"en": "Derech Mitzvosecha: the mitzva of believing in G-dliness, his longest course.", "he": "דרך מצותיך: מצות האמנת אלקות, הקורס הארוך ביותר שלו."}}
         ]
       },
       "long_min": 10
@@ -55,6 +55,7 @@
     ]}},
     {"path": "/year/", "module": "site:year", "title": {"he": "במשך השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "Year"}},
     {"path": "/year/:month/", "module": "site:year"},
+    {"path": "/taught/", "module": "site:taught", "title": {"he": "לפי שנת הלימוד", "en": "By the year taught"}},
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
   ]
 }

@@ -2,17 +2,17 @@
  * Helpers shared by gopin's site modules (not a module: no route names it).
  *
  * The site's unit is the class (`Unit`: one chapter or maamar in parts) and the course (a series,
- * with its mirror on the other source folded in). Everything here is a join over fields of the
- * data; nothing reads a title or a label for structure (AGENTS.md "Sites never parse text"):
+ * with its mirror on the other source folded in). Everything here reads fields of the data; nothing
+ * reads a title or a label for structure (AGENTS.md "Sites never parse text"):
  *
- * - A row's class: the one of its `units` holding the most rows of the selection (ties: the lowest
- *   uid). A recording HM files in two categories (a holiday album and a maamar class) then sits in
- *   the class that holds its run of parts.
- * - A course's rows: its `Series.r`, each member resolved to the selection row it stands for (the
- *   row itself, or a copy's `cluster.canonical`). The canonical row of a mirrored course often has
- *   `series_id` null (README "Data gaps"), so `series_id` alone would lose most of it.
- * - Series whose resolved rows are the same set are one course (the HM category and its otzer
- *   mirror, `Series.links`); the one first in `series_ord` names it.
+ * - A row's class: its primary class (`UnitRef.primary`, unified `placements.class_uid`), named by
+ *   `Unit.title` (a class HM names after him carries its parent's name, `title_method` `speaker_parent`).
+ * - A course: one of the sources' own series (`series_method` `hm_series_label`, `hm_speaker_work`,
+ *   `otzer_group`); its rows are the selection's rows that list it in `series_ids` (its own members,
+ *   and the canonical rows of a course mirrored on the other site, method `cluster`).
+ * - Series with the same rows are one course (the HM category and its otzer mirror); the one first
+ *   in `series_ord` names it. Rows play in that series' order (`Series.r`), a mirrored row at the place
+ *   of its copy in the series (`cluster.canonical`).
  */
 import type { Bilingual, RecordingDetail, Series, Unit } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
@@ -74,16 +74,16 @@ interface Classes {
 
 export function classes(ctx: SiteCtx): Classes {
   return ctx.cache('gp:classes', () => {
+    const primary = (r: RecordingDetail) => (r.units.find((u) => u.primary) ?? r.units[0])?.uid ?? null;
     const members = new Map<number, number>();
-    for (const r of ctx.rows) for (const u of r.units) members.set(u.uid, (members.get(u.uid) ?? 0) + 1);
+    for (const r of ctx.rows) {
+      const u = primary(r);
+      if (u !== null) members.set(u, (members.get(u) ?? 0) + 1);
+    }
     const of = new Map<string, Klass>();
     const byRow = new Map<string, Klass>();
     for (const r of ctx.rows) {
-      let best: number | null = null;
-      for (const u of r.units) {
-        const n = members.get(u.uid) ?? 0;
-        if (best === null || n > (members.get(best) ?? 0) || (n === (members.get(best) ?? 0) && u.uid < best)) best = u.uid;
-      }
+      const best = primary(r);
       const key = best !== null && (members.get(best) ?? 0) > 1 ? `u${best}` : `r${r.id}`;
       let k = of.get(key);
       if (!k) {
@@ -121,11 +121,10 @@ export function byClass(ctx: SiteCtx, rows: RecordingDetail[]): { k: Klass; rows
   return out;
 }
 
-/** A class's heading: the unit's title, or (a lone row, or a class HM titles with his own name) the row title. */
+/** A class's heading: `Unit.title`, or for a lone row the row's title. */
 export function classTitle(ctx: SiteCtx, k: Klass): string {
-  const sp = ctx.rows[0]?.speaker_id ?? null;
-  const name = sp !== null ? (ctx.model.speakers.get(sp)?.name_he ?? null) : null;
-  const t = k.unit && k.unit.title.trim() && k.unit.title.trim() !== name ? k.unit.title : (k.rows[0]?.title ?? k.key);
+  void ctx;
+  const t = k.unit && k.unit.title.trim() ? k.unit.title : (k.rows[0]?.title ?? k.key);
   return `<span dir="auto">${esc(t.trim())}</span>`;
 }
 
@@ -163,62 +162,39 @@ export interface Course {
   rows: RecordingDetail[];
 }
 
+/** The sources' own series (`Series.series_method`); a class made a series (`hm_class`) is a class here, a subject grouping (`otzer_subject`) a topic. */
+const COURSE_METHODS = new Set(['hm_series_label', 'hm_speaker_work', 'otzer_group']);
+
 export function courses(ctx: SiteCtx): Course[] {
   return ctx.cache('gp:courses', () => {
-    const inSel = new Map(ctx.rows.map((r) => [r.id, r]));
-    const resolve = (o: number): RecordingDetail | null => {
-      const r = ctx.model.rows[o];
-      if (!r) return null;
-      const own = inSel.get(r.id);
-      if (own) return own;
-      return r.cluster ? (inSel.get(r.cluster.canonical) ?? null) : null;
-    };
-    // Each series with rows of the selection, its rows resolved.
-    const cand = new Map<string, { s: Series; rows: RecordingDetail[]; key: string }>();
-    for (const s of ctx.model.series.values()) {
-      if (s.kind !== 'series') continue;
-      const rows: RecordingDetail[] = [];
-      const seen = new Set<string>();
-      for (const o of s.r) {
-        const r = resolve(o);
-        if (r && !seen.has(r.id)) {
-          seen.add(r.id);
-          rows.push(r);
-        }
+    // Each course series with rows of the selection: the rows that list it in `series_ids`.
+    const cand = new Map<string, RecordingDetail[]>();
+    for (const r of ctx.rows) {
+      for (const x of r.series_ids ?? []) {
+        const s = ctx.model.series.get(x.id);
+        if (!s || s.kind !== 'series' || !COURSE_METHODS.has(s.series_method ?? '')) continue;
+        cand.set(x.id, [...(cand.get(x.id) ?? []), r]);
       }
-      if (rows.length) cand.set(s.id, { s, rows, key: [...seen].sort().join(',') });
     }
-    // Fold: the same resolved rows, or a tier-A link ("the same series", Series.links).
-    const up = new Map<string, string>();
-    const find = (x: string): string => {
-      let y = x;
-      while (up.has(y)) y = up.get(y) as string;
-      return y;
-    };
-    const join = (a: string, b: string) => {
-      const ra = find(a);
-      const rb = find(b);
-      if (ra !== rb) up.set(rb, ra);
-    };
-    const byKey = new Map<string, string>();
-    for (const [id, c] of cand) {
-      const k = byKey.get(c.key);
-      if (k) join(k, id);
-      else byKey.set(c.key, id);
-      for (const l of c.s.links) if (l.tier === 'A' && cand.has(l.id)) join(id, l.id);
-    }
-    const groups = new Map<string, Series[]>();
-    for (const id of cand.keys()) {
-      const r = find(id);
-      groups.set(r, [...(groups.get(r) ?? []), (cand.get(id) as { s: Series }).s]);
-    }
+    // Fold series with the same rows (an HM category and its otzer mirror).
     const ord = (s: Series) => s.series_ord ?? 1e9;
+    const groups = new Map<string, Series[]>();
+    for (const [id, rows] of cand) {
+      const key = rows.map((r) => r.id).sort().join(',');
+      groups.set(key, [...(groups.get(key) ?? []), ctx.model.series.get(id) as Series]);
+    }
     const out: Course[] = [];
-    for (const ids of groups.values()) {
+    for (const [, ids] of groups) {
       ids.sort((a, b) => ord(a) - ord(b) || a.id.localeCompare(b.id));
       const s = ids[0] as Series;
-      // The course's rows are its first series' (a mirror's extra rows are unclustered copies: README "Data gaps").
-      const rows = (cand.get(s.id) as { rows: RecordingDetail[] }).rows;
+      // Play order: the series' own order, a mirrored row at its copy's place (`cluster.canonical`).
+      const at = new Map<string, number>();
+      s.r.forEach((o, i) => {
+        const m = ctx.model.rows[o];
+        if (!m) return;
+        for (const id of [m.id, m.cluster?.canonical]) if (id && !at.has(id)) at.set(id, i);
+      });
+      const rows = [...(cand.get(s.id) as RecordingDetail[])].sort((a, b) => (at.get(a.id) ?? 1e9) - (at.get(b.id) ?? 1e9) || a.o - b.o);
       const lang = s.lang === 'yi' || s.lang === 'he' ? s.lang : langOf(rows[0] as RecordingDetail);
       out.push({ id: s.id, ids: ids.map((x) => x.id), series: s, lang, work: s.work, rows });
     }

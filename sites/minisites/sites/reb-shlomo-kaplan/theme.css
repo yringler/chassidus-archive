@@ -182,3 +182,8 @@ ms-player::part(play) { background: var(--kp-ink); color: #fbf9f3; }
   .kp-week .ms-today .ms-listbar { margin-block: 0.3em; }
   .kp-week .ms-today :is(.ms-card, .ms-today-card) { padding: var(--wa-space-s); }
 }
+.kp-align { margin-block: var(--wa-space-s); }
+.kp-align summary { cursor: pointer; color: var(--kp-ink); }
+.kp-align-t { border-collapse: collapse; font-size: var(--wa-font-size-s); margin-block-start: var(--wa-space-xs); }
+.kp-align-t th, .kp-align-t td { padding: 0.15em 0.6em; border-block-end: 1px solid var(--kp-line); text-align: start; }
+.kp-align-t td a { margin-inline-end: 0.3em; }

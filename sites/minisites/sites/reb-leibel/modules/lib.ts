@@ -1,15 +1,20 @@
 /**
  * Helpers shared by reb-leibel's site modules (not a module itself: no route names it).
  * Copied from reb-yoel's lib (seriesLabel, findRoute, oneTeacher) and extended with the
- * curriculum: the hand-ordered list of courses in the `/courses/` route's params. Nothing here
- * names the teacher, and nothing reads a title or a label to find structure: courses are HM
- * classes (`RecordingDetail.units[].uid`, `units.json`) or series (`series_id`), named by their
- * work's subject label and the class or series name the data gives.
+ * curriculum: the courses of the data (`courses.json`, `RecordingDetail.course`) in the learning
+ * order the `/courses/` route's params give. Nothing here names the teacher, and nothing reads a
+ * title or a label to find structure: a course's rows are the rows that name it in `course`
+ * (narrowed by `l`, `src` or `series_id` where the data's course holds more than one language or
+ * source), played in their series' order (`Series.r`), named by the data's work and the series' own
+ * class segment (`Series.segments`).
  */
 import { createHash } from 'node:crypto';
-import type { Bilingual, RecordingDetail, Series, SeriesSegment } from '@tlt/data/types';
+import { existsSync, readFileSync } from 'node:fs';
+import { join as pjoin } from 'node:path';
+import { DATA_FILES, type Bilingual, type Course as DataCourse, type RecordingDetail, type Series, type SeriesSegment } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
+import { hebYear } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 
 export type Params = Record<string, unknown>;
@@ -98,14 +103,18 @@ export function findRoute(ctx: SiteCtx, module: string, pred: (p: Params) => boo
 
 /** One course of the curriculum, as written in the `/courses/` route's `curriculum` param. */
 export interface CourseItem {
-  /** An HM class (`units.json` uid): the course plays in class order (`units[].ord`). */
-  unit?: number;
-  /** Or a series (`series.json` id), played in the series' own order. */
+  /** A course of the data (`courses.json` `id`). */
+  course: number;
+  /**
+   * Narrowing, where the data's course is wider than one course of study (it joins every language
+   * and source of a text: unified/docs/classes-courses.md): only rows with this `l`, `src` or
+   * `series_id`. The narrowed rows must be exactly one series' rows of the selection.
+   */
+  l?: string;
+  src?: string;
   series?: string;
-  /** URL key under /courses/; default the unit's uid. Required for a series. */
-  key?: string;
-  /** The work the course teaches (a subject sid): names the course and groups the board. */
-  work: string;
+  /** URL key under /courses/. */
+  key: string;
   /** A complete cycle of the work (shown with the badge). */
   complete?: boolean;
   /** A work whose numbered sections the course page shows as a tick bar (the framework course's `coverage`). */
@@ -121,11 +130,15 @@ export interface Course {
   key: string;
   /** Position in the curriculum, from 1. */
   n: number;
+  /** The data's top work of the course (`courses.json` `work`). */
+  work: string;
+  /** The series the rows are (`series_id`): the course page plays in its order. */
+  series: string;
   rows: RecordingDetail[];
   seconds: number;
-  /** Bilingual HTML title: the work, then the class's or series' own name. */
+  /** Bilingual HTML title: the work, then the class's own name. */
   html: string;
-  /** The class's own name alone (the work's name for a series), for a board under the work's heading. */
+  /** The class's own name alone (the work's name when it has none), for a board under the work's heading. */
   short: string;
   plain: Bilingual;
   lang: 'he' | 'yi' | 'en' | null;
@@ -139,58 +152,75 @@ export function curriculumItems(ctx: SiteCtx): CourseItem[] {
   return v as CourseItem[];
 }
 
+/** The data's courses (`courses.json`) by id. */
+function dataCourses(ctx: SiteCtx): Map<number, DataCourse> {
+  return ctx.cache('rl:data-courses', () => {
+    const f = pjoin(ctx.model.dir, DATA_FILES.courses);
+    if (!existsSync(f)) throw new Error(`reb-leibel: ${DATA_FILES.courses} is missing from the data build`);
+    return new Map((JSON.parse(readFileSync(f, 'utf8')) as DataCourse[]).map((c) => [c.id, c]));
+  });
+}
+
 const LANG_OF: Record<string, 'he' | 'yi' | 'en'> = { yi: 'yi', en: 'en', he: 'he' };
+/** Series segments that are the class's own name (not the library, the work or the teacher). */
+const OWN_SEG = new Set(['title', 'section', 'piece']);
 
 /** The curriculum's courses with their rows (the selection's canonical rows), in order. */
 export function curriculum(ctx: SiteCtx): Course[] {
   return ctx.cache('rl:curriculum', () => {
     const out: Course[] = [];
     for (const item of curriculumItems(ctx)) {
-      let rows: RecordingDetail[];
-      let name: string;
-      let lang: Course['lang'] = null;
-      if (item.unit !== undefined) {
-        const uid = item.unit;
-        const ord = (r: RecordingDetail) => r.units.find((u) => u.uid === uid)?.ord ?? 0;
-        rows = ctx.rows.filter((r) => r.units.some((u) => u.uid === uid)).sort((a, b) => ord(a) - ord(b) || a.o - b.o);
-        name = ctx.model.units.get(uid)?.title ?? String(uid);
-      } else if (item.series) {
-        const s = ctx.model.series.get(item.series);
-        if (!s) throw new Error(`reb-leibel: curriculum series ${item.series} is not in series.json`);
-        const at = new Map(s.r.map((o, i) => [o, i]));
-        rows = ctx.rows.filter((r) => r.series_id === item.series).sort((a, b) => (at.get(a.o) ?? 0) - (at.get(b.o) ?? 0));
-        name = '';
-        lang = s.lang ?? null;
-      } else throw new Error('reb-leibel: a curriculum item needs unit or series');
-      if (!rows.length) continue;
-      if (!lang) {
-        const ls = new Set(rows.map((r) => r.l));
-        lang = ls.size === 1 ? LANG_OF[[...ls][0] as string] ?? null : null;
-      }
-      const w = ctx.subject(item.work);
+      const d = dataCourses(ctx).get(item.course);
+      if (!d || !d.work) throw new Error(`reb-leibel: curriculum course ${item.course} is not a course with a work in courses.json`);
+      const picked = ctx.rows.filter((r) => r.course?.id === item.course && (!item.l || r.l === item.l) && (!item.src || r.src === item.src) && (!item.series || r.series_id === item.series));
+      const ser = [...new Set(picked.map((r) => r.series_id))];
+      const sid = ser[0];
+      if (ser.length !== 1 || !sid) throw new Error(`reb-leibel: curriculum course ${item.key} is in ${ser.length} series (${ser.join(', ')}); narrow it by l, src or series`);
+      const s = ctx.model.series.get(sid);
+      if (!s) throw new Error(`reb-leibel: series ${sid} is not in series.json`);
+      const all = ctx.rows.filter((r) => r.series_id === sid);
+      if (all.length !== picked.length) throw new Error(`reb-leibel: curriculum course ${item.key} has ${picked.length} rows, its series ${sid} ${all.length}`);
+      const at = new Map(s.r.map((o, i) => [o, i]));
+      const rows = picked.sort((a, b) => (at.get(a.o) ?? 0) - (at.get(b.o) ?? 0));
+      const ls = new Set(rows.map((r) => r.l));
+      const lang: Course['lang'] = s.lang ?? (ls.size === 1 ? LANG_OF[[...ls][0] as string] ?? null : null);
+      const seg = s.segments?.[s.segments.length - 1];
+      const own = seg && OWN_SEG.has(seg.seg) ? seg.label : null;
+      const w = ctx.subject(d.work);
       const sep = ' <span class="ms-sep" aria-hidden="true">·</span> ';
-      // A series is named by its work alone (its own name repeats the teacher); a class by the work and the class's name.
-      const short = item.series ? ctx.subjectHtml(item.work) : item.name ? ctx.b(item.name) : `<span dir="auto">${esc(name)}</span>`;
-      const html = item.series ? short : `${ctx.subjectHtml(item.work)}${sep}${short}`;
-      const wEn = w?.label_en ?? w?.label_he ?? item.work;
-      const wHe = w?.label_he ?? item.work;
-      const nEn = item.name?.en ?? name;
-      const nHe = item.name?.he ?? name;
-      const plain = item.series ? { en: wEn, he: wHe } : { en: `${wEn} · ${nEn}`, he: `${wHe} · ${nHe}` };
+      const nameHtml = item.name ? ctx.b(item.name) : own ? `<span dir="auto">${esc(own)}</span>` : null;
+      const short = nameHtml ?? ctx.subjectHtml(d.work);
+      const html = nameHtml ? `${ctx.subjectHtml(d.work)}${sep}${nameHtml}` : short;
+      const wEn = w?.label_en ?? w?.label_he ?? d.work;
+      const wHe = w?.label_he ?? d.work;
+      const nEn = item.name?.en ?? own;
+      const nHe = item.name?.he ?? own;
+      const plain = nEn && nHe ? { en: `${wEn} · ${nEn}`, he: `${wHe} · ${nHe}` } : { en: wEn, he: wHe };
       out.push({
-        item,
-        key: item.key ?? String(item.unit),
-        n: out.length + 1,
-        rows,
+        item, key: item.key, n: out.length + 1, work: d.work, series: sid, rows,
         seconds: rows.reduce((a, r) => a + (r.duration_s ?? 0), 0),
-        html,
-        short,
-        plain,
-        lang,
+        html, short, plain, lang,
       });
     }
     return out;
   });
+}
+
+/** The curriculum course a row is in. */
+export function courseOfRow(ctx: SiteCtx): Map<string, Course> {
+  return ctx.cache('rl:courseOf', () => new Map(curriculum(ctx).flatMap((c) => c.rows.map((r) => [r.id, c] as const))));
+}
+
+/**
+ * "Taught 5767" / "Taught 5767–5768": the Hebrew years the sources state for a course's classes
+ * (`class_date.taught_year`); '' when none is dated. The years cover only the dated classes.
+ */
+export function taughtHtml(rows: RecordingDetail[]): string {
+  const ys = [...new Set(rows.map((r) => r.class_date?.taught_year).filter((y): y is number => typeof y === 'number'))].sort((a, b) => a - b);
+  const a = ys[0];
+  const b = ys[ys.length - 1];
+  if (a === undefined || b === undefined) return '';
+  return `<span class="rl-taught">${a === b ? bi(`Taught ${a}`, `נלמד ${hebYear(a)}`) : bi(`Taught ${a}–${b}`, `נלמד ${hebYear(a)}–${hebYear(b)}`)}</span>`;
 }
 
 /** The curriculum's courses in runs of one work (the board's headings), in order. */
@@ -198,8 +228,8 @@ export function byWork(courses: Course[]): { work: string; courses: Course[] }[]
   const out: { work: string; courses: Course[] }[] = [];
   for (const c of courses) {
     const last = out[out.length - 1];
-    if (last && last.work === c.item.work) last.courses.push(c);
-    else out.push({ work: c.item.work, courses: [c] });
+    if (last && last.work === c.work) last.courses.push(c);
+    else out.push({ work: c.work, courses: [c] });
   }
   return out;
 }
@@ -220,9 +250,11 @@ export function courseBoard(ctx: SiteCtx, courses: Course[]): string {
     const st = ctx.stats(c.rows);
     const badge = c.item.complete ? ` <span class="ms-badge">${ctx.t('completeCycle')}</span>` : '';
     const lang = c.lang ? ` <span class="ms-sep" aria-hidden="true">·</span> <span class="ry-lang">${ctx.t(c.lang)}</span>` : '';
+    const taught = taughtHtml(c.rows);
+    const when = taught ? ` <span class="ms-sep" aria-hidden="true">·</span> ${taught}` : '';
     const ids = ctx.shard(`ids-${c.key}`, c.rows.map((r) => r.id));
     const note = c.item.note ? `<span class="rl-note">${ctx.b(c.item.note)}</span>` : '';
-    const inner = `<span class="rl-step" aria-hidden="true">${num(c.n)}</span><span class="ry-big">${num(st.h)}</span><span class="ry-course-t">${c.short}</span>${note}<span class="ry-course-meta">${ctx.statsHtml(c.rows)}${lang}${badge}</span>`;
+    const inner = `<span class="rl-step" aria-hidden="true">${num(c.n)}</span><span class="ry-big">${num(st.h)}</span><span class="ry-course-t">${c.short}</span>${note}<span class="ry-course-meta">${ctx.statsHtml(c.rows)}${lang}${when}${badge}</span>`;
     const progress = `<div class="ry-course-pr" data-ms-course><div class="ms-progress" data-ms-progress data-ms-ids="${esc(ids)}"><progress max="${st.n}" value="0"></progress><span class="ms-progress-t"><span data-ms-heard>0</span> / ${num(st.n)} ${ctx.t('heard')}</span></div></div>`;
     return `<li class="ry-course${c.item.complete ? ' is-complete' : ''}">${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}${progress}</li>`;
   });

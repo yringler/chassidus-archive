@@ -1,6 +1,6 @@
 # reb-leibel — ר' ליבל אלטיין
 
-Spec for the mini-site at `/reb-leibel/`. Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (over 250 counted hours): 825 canonical recordings, 596 h.
+Spec for the mini-site at `/reb-leibel/`. Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (over 250 counted hours): 825 canonical recordings, 596 h when the site was built; 764 / 563 h since the otzer half-part cuts were paired with their HM classes (data gap 10, d1-13).
 
 ## Audience
 Yiddish-speaking chassidim and bochurim who learn Chassidus "with Reb Leibel": a maamar or a kuntres of the Rebbe Rashab taken through from start to finish, and Tanya chapter by chapter. A smaller English audience for his Kuntres UMaayan course in English.
@@ -9,7 +9,7 @@ Yiddish-speaking chassidim and bochurim who learn Chassidus "with Reb Leibel": a
 One teacher's curriculum shown as a curriculum. The archive's speaker page is a flat list of 825 rows, and the topic sites show a slice of him among other teachers. This site shows his courses in a learning order, how long each is, how far the listener has come, and what comes next, with the Rashab's works at the centre (330 rows / 266 h tagged `rebbe:rashab`). No other page presents his three kuntresim (UMaayan, HaAvoda, Etz HaChaim) and Samach-Vav as a set.
 
 ## Data selection
-`speaker(9)`. Counts from `dist/data/v1` (build 6643e28c6a227950), canonical rows.
+`speaker(9)`. Counts from `dist/data/v1` (build 6643e28c6a227950), canonical rows. Since the d1-13 data build the selection is **[V]** 764 rec / 563 h (otzer cuts paired with their HM classes, `unified/docs/pairing.md`); the rows below other than All and Courses are the earlier counts.
 
 | Slice | Filter / field | Count |
 |---|---|---|
@@ -27,18 +27,18 @@ One teacher's curriculum shown as a curriculum. The archive's speaker page is a 
 | Courses | the curriculum (below) | **[V]** 12 courses, 305 rec / 280 h |
 
 ### The curriculum
-His HM classes are HM leaf categories, exposed as classes (`RecordingDetail.units[].uid` / `ord`, `units.json`); 546 of his 825 rows have no `series_id`, and his otzer "series" are work × language groupings, not courses. So the courses are a hand-ordered list in the `/courses/` route (`params.curriculum`, **draft, for owner review**), each a class uid or a series id, named by its work's subject label and the class's own `Unit.title`:
+A course is a course of the data (`courses.json`, unified `courses.py`; `RecordingDetail.course`). The `/courses/` route lists which of his courses make the curriculum and in what order (`params.curriculum`: `{course, l?, src?, series?, key, note?, name?, coverage?, complete?}`, **the order and notes are a draft, for owner review**). The data's course joins every language and source of one text (unified/docs/classes-courses.md), so three items narrow it by a field: Kuntres UMaayan by `l` (Yiddish, English), Etz HaChaim and נר חנוכה by `src` `hm` (their otzer rows are other cuts of the same classes, 19 and 10 rows that pairing did not join), and Tanya by `series` 736 (the course also holds 2 rows of series 718 and 1 otzer row). Each item's rows must be exactly one series' rows in the selection; the build fails otherwise. The course page plays the framework `course` over that series (`Series.r`, ordered by `series_pos`). Names: the data's work, and the series' own class segment (`Series.segments`, the last one when it is a title, section or piece: the HM class's name).
 
-| # | Course | Field | Rows / h |
+| # | Course | `courses.json` id (method), narrowing → series | Rows / h |
 |---|---|---|---|
-| 1 | Tanya, Likkutei Amarim | series 736 (`order: section`), coverage bar on `work:tanya/likkutei_amarim` | 80 / 73.5; chapters 1–49 of 53 |
-| 2–3 | Kuntres UMaayan, Yiddish and English | units 30673, 600 | 22 / 21.4, 21 / 19.5 |
-| 4 | Kuntres HaAvoda | unit 30667 | 28 / 25.9 |
-| 5 | Kuntres Etz HaChaim | unit 30666 | 17 / 14.8 |
-| 6–9 | Hemshech Samach-Vav, in hemshech order | units 30672 (maamarim 1–7), 30671 (22–25), 30669 (26–32, 41), 30668 (33–38) | 102 / 91.6 |
-| 10–12 | Sefer HaMaamarim 5643 נר חנוכה, 5643 ר' ברכיה פתח – האומנם ישב, 5662 והר סיני – וירד ה' | units 30676, 30674, 30670 | 9 / 8.8, 9 / 9.2, 17 / 15.2 |
+| 1 | Tanya, Likkutei Amarim | 444856782157 (`work_year`), series 736 → 736; coverage bar on `work:tanya/likkutei_amarim` | 80 / 73.5; chapters 1–49 of 53 |
+| 2–3 | Kuntres UMaayan, Yiddish and English | 788564440227 (`work_year`), `l` yi → 30673, `l` en → 56059 | 22 / 21.4, 21 / 19.5 (taught 5763) |
+| 4 | Kuntres HaAvoda | 549706912090 (`series`) → 30667; coverage bar on `work:kuntres_haavoda`, 7 of 7 (one chapter per row since data gap 6) | 28 / 25.9 |
+| 5 | Kuntres Etz HaChaim | 751756905746 (`work_year`), `src` hm → 30666 | 17 / 14.8 |
+| 6–9 | Hemshech Samach-Vav, in hemshech order | 48681319769, 288651496467, 512823353423, 1036739989133 (`class`) → 30672, 30671, 30669, 30668 | 102 / 91.6 (taught 5767–5768) |
+| 10–12 | Sefer HaMaamarim 5643 נר חנוכה, 5643 ר' ברכיה פתח – האומנם ישב, 5662 והר סיני – וירד ה' | 1047622254289 (`piece`, `src` hm), 459575440012, 317624952520 (`class`) → 30676, 30674, 30670 | 9 / 8.8, 9 / 9.2, 17 / 15.2 |
 
-The planner's draft called Tanya series 736 a complete cycle; Likkutei Amarim has 53 chapters and the series ends at 49 (`Series.end_section`), so it carries no "complete" badge.
+The URL keys stay as they were (`tanya`, then the HM class id). The planner's draft called Tanya series 736 a complete cycle; Likkutei Amarim has 53 chapters and the series ends at 49 (`Series.end_section`), so it carries no "complete" badge. A course line and page say "Taught 5767" where its classes are dated (`class_date.taught_year`): the four Samach-Vav courses and the English UMaayan; 291 of his 764 rows are dated, none of the Tanya or kuntres courses but the English one.
 
 ## Pages and navigation
 | Route | Module | Content |
@@ -50,7 +50,7 @@ The planner's draft called Tanya series 736 a complete cycle; Likkutei Amarim ha
 | `/sefarim/tanya/` + `/<part>/:n/` | `site:toc` (`grid`), `site:section` | Likkutei Amarim, Shaar HaYichud, Igeres HaTeshuva, Igeres HaKodesh by chapter |
 | `/sefarim/samach-vav/` | `site:grouped` by `hemshech` | the 42-maamar strip with his 22 lit, then a group per maamar in order; each links to the maamar with every teacher in `/hemshechim/samach-vav/m/<key>/` |
 | `/sefarim/sefer-hamaamarim/`, `/torah-or/`, `/likkutei-torah/` | `site:grouped` by `piece` | a group per maamar (by `Piece.year`, then parsha order); a maamar other teachers taught links to `/maamarim/m/<sha256-10>/` |
-| `/sefarim/kuntres-umaayan/`, `/kuntres-haavoda/`, `/kuntres-etz-hachaim/` | `site:grouped` by `unit` | a group per class, parts in class order, linking the class's course page. A row in several classes (the English UMaayan rows sit in unit 600 and in a per-maamar unit) goes under the class that is a curriculum course |
+| `/sefarim/kuntres-umaayan/`, `/kuntres-haavoda/`, `/kuntres-etz-hachaim/` | `site:grouped` by `unit` | a group per class, parts in class order, linking the class's course page. A row of a curriculum course goes under that course (the English UMaayan rows, whose primary class is a per-maamar unit, stay one group); any other under its primary class (`UnitRef.primary`) |
 | `/parsha/` | `site:grouped` by `parsha`, `nest: chumash` | five chumashim, the parshiyos under each |
 | `/year/` | `site:grouped` by `cal` | dates in the year's order, Tishrei to Elul |
 | `/more/` | `site:grouped` by `unit` | rows no other page holds |
@@ -93,22 +93,22 @@ Warm paper ground, one deep ink-blue, serif headings, thin rules and soft corner
 ```
 
 ## Data needs
-To be fixed upstream (`unified/`), never in the site; the site designs around each today.
+Switched to the data's fields on 2026-12-14 (`../integration-todo.md`, "Data gaps from the speaker mini-sites"):
+- **A course record and series for his classes** (rows 4, 5; was need 8): the curriculum names `courses.json` courses, not HM class uids; the course pages play the classes' new `hm_class` series (30673, 30667, 30666, 30672, 30671, 30669, 30668, 30676, 30674, 30670) in `Series.r` order instead of `units[].ord`.
+- **Primary class** (row 12): `/more/` and the kuntres pages file a row in several classes under `UnitRef.primary`, not "the curriculum class, else the first".
+- **Kuntres HaAvoda** one chapter per row (row 6; was need 3): its course page now has a coverage bar, 7 of 7.
+- **Dates** (row 1; was need 9): "Taught …" on the board and the course pages where classes are dated.
+- Done upstream and seen in the build without a site change: otzer half-part cuts paired with HM (row 10; need 1: the selection fell from 825 to 764 rows, the 596 h to 563 h), וירד under one `piece_sid` (row 11; need 2), the weekly shiur's work and the otzer parsha rows' genre (row 9; needs 6, 7), Etz HaChaim otzer part order (row 3; need 10), the bidi characters in 26703's title (row 17; need 11).
 
-1. **Otzer half-part cuts are not clustered with their HM classes.** Sefer HaMaamarim has 88 otzer rows (45.8 h) beside 57 HM rows; for maamarim on both sources the hours are near equal (נר חנוכה: HM unit 30676, 9 parts / 8.8 h; otzer unit 1001727, 17 parts / 8.7 h), and Etz HaChaim otzer unit 1001944 (29 rows / 15.6 h) sits beside HM unit 30666 (17 / 14.8 h). Until they are clustered both are listed, with a note on those two pages, and his total (596 h) is high by an estimated 50 h. Courses use HM classes only, so no course lists a class twice.
-2. **One maamar under two `piece_sid`s:** 5662 `piece:rashab:5662:וירד_ה` (HM, 8 rows) and `piece:rashab:5662:וירד_השם_על` (otzer, 15).
-3. **Kuntres HaAvoda:** all 28 HM rows carry all 7 `sec:kuntres_haavoda:N`; each row needs its own chapter.
-4. **Kuntres UMaayan:** `sec:kuntres_umaayan:N` means the maamar on the Yiddish rows and the perek on the English rows (43 rows); it needs separate maamar and perek levels.
-5. **`piece_sid` is null** on all Etz HaChaim (46) and HaAvoda (32) rows; the 29 otzer Etz HaChaim rows have no `section`.
-6. **The weekly shiur (HM class 29149, his 25 rows) has no `work`;** 14 carry Igeres HaTeshuva (9) or HaKodesh (5) sections, 11 nothing. They need `work:tanya/igeres_hateshuva` / `igeres_hakodesh`.
-7. **The otzer parsha thoughts have no `genre`:** 37 parsha rows and 7 dated rows need `genre:ideas`, as their HM counterparts have.
-8. **No field marks a course or the order of courses.** His HM classes with no `series_id` should become series (`name`, `start_section`, `series_ord`), so `/courses/` is not a hand list of uids.
-9. **Recording dates exist only for farbrengens** (67 rows with `year`); the shiurim cannot be shown by year.
-10. **Wrong part order in otzer unit 1001944** (Kuntres Etz HaChaim, 29 rows): `units[].ord` and `part_no` follow the title's string order, not the part number: חלק ט"ו and ט"ז get ord 10 and 11, חלק י' gets 12, so the class plays 1–9, 15, 16, 10, 11 … Needed: ord from the Hebrew part number in the otzer title (the otzer build), or from the otzer item order.
-11. **A title with bidi control characters:** row 26703 (HM, class 29149) has the title `U+202E שיעור שבועי - תניא U+2069`; the control characters should be stripped in the build.
+Still open:
+- **Kuntres UMaayan levels** (need 4): `sec:kuntres_umaayan:N` still means the maamar on the Yiddish rows and the perek on the English rows.
+- **`piece_sid` on Etz HaChaim and HaAvoda** (need 5, row 11 open part) and a section on the otzer Etz HaChaim rows that pairing left canonical.
+- **The otzer copies the data's course holds** (Etz HaChaim 19 rows, נר חנוכה 10): if they are the same classes, a pairing rule would make them non-canonical and the `src` narrowing could go.
+- 150 `title_part_edit` pairs at tier B wait for a listen (row 10 Open; few of them his).
+- **Biography** (row 14): in no source.
 
 ## Acceptance
-- The selection is 825 canonical rows / 596 h, matching `speakers.json` `canonical` for speaker 9.
-- Every course plays in class order (`units[].ord`; series 736 in section order, chapters 1–49).
+- The selection is the canonical rows of speaker 9 (764 / 563 h since d1-13), matching `speakers.json` `canonical`.
+- Every course plays in its series' order (`Series.r`; series 736 in section order, chapters 1–49).
 - The Samach-Vav strip lights 22 of 42 maamarim; every maamar link lands on a page of the Hemshechim or Maamarim collection (`npm run check:links`: 0 broken).
 - No list is paged; `check:pages`, `check:consumable` (no cell above the baseline) and `check:mini` pass.

@@ -266,22 +266,24 @@
    "params": {
     "curriculum": [
      {
+      "course": 444856782157,
       "series": "736",
       "key": "tanya",
-      "work": "work:tanya",
+      "coverage": "work:tanya/likkutei_amarim",
       "note": {
        "en": "Chapter by chapter, from 1 to 49 (of 53) in the archive",
        "he": "פרק אחר פרק, מא עד מט (מתוך נג) בארכיון"
-      },
-      "coverage": "work:tanya/likkutei_amarim"
+      }
      },
      {
-      "unit": 30673,
-      "work": "work:kuntres_umaayan"
+      "course": 788564440227,
+      "l": "yi",
+      "key": "30673"
      },
      {
-      "unit": 600,
-      "work": "work:kuntres_umaayan",
+      "course": 788564440227,
+      "l": "en",
+      "key": "600",
       "note": {
        "en": "The same kuntres, taught in English",
        "he": "אותו קונטרס, נלמד באנגלית"
@@ -292,40 +294,43 @@
       }
      },
      {
-      "unit": 30667,
-      "work": "work:kuntres_haavoda"
+      "course": 549706912090,
+      "key": "30667",
+      "coverage": "work:kuntres_haavoda"
      },
      {
-      "unit": 30666,
-      "work": "work:kuntres_etz_hachaim"
+      "course": 751756905746,
+      "src": "hm",
+      "key": "30666"
      },
      {
-      "unit": 30672,
-      "work": "work:hemshech_samach_vav"
+      "course": 48681319769,
+      "key": "30672"
      },
      {
-      "unit": 30671,
-      "work": "work:hemshech_samach_vav"
+      "course": 288651496467,
+      "key": "30671"
      },
      {
-      "unit": 30669,
-      "work": "work:hemshech_samach_vav"
+      "course": 512823353423,
+      "key": "30669"
      },
      {
-      "unit": 30668,
-      "work": "work:hemshech_samach_vav"
+      "course": 1036739989133,
+      "key": "30668"
      },
      {
-      "unit": 30676,
-      "work": "work:sefer_hamaamarim"
+      "course": 1047622254289,
+      "src": "hm",
+      "key": "30676"
      },
      {
-      "unit": 30674,
-      "work": "work:sefer_hamaamarim"
+      "course": 459575440012,
+      "key": "30674"
      },
      {
-      "unit": 30670,
-      "work": "work:sefer_hamaamarim"
+      "course": 317624952520,
+      "key": "30670"
      }
     ],
     "intro": {

@@ -22,7 +22,7 @@ All are site-local and read fields only; the joins they make are listed in `modu
 | `site:moadim` | `/moadim/`, `/moadim/:cal/` | days by month; a day in two columns |
 | `site:inyanim` | `/inyanim/`, `/inyanim/:topic/` | rows with no work and no day, by topic |
 
-Courses: a series' `r` resolved to canonical rows (the row, or a copy's `cluster.canonical`), series folded when their rows are the same or `links` says tier A; the first in `series_ord` names the course and gives its rows. Classes: the row's unit holding most of his rows.
+Courses: the sources' own series (`series_method` `hm_series_label`, `hm_speaker_work`, `otzer_group`), each with the rows that list it in `series_ids` (a mirrored course's canonical rows by method `cluster`), series with the same rows folded; the first in `series_ord` names the course and gives its order. Classes: the row's primary class (`UnitRef.primary`), titled by `Unit.title`.
 
 ## Draft, for owner review
 
@@ -31,5 +31,5 @@ Courses: a series' `r` resolved to canonical rows (the row, or a copy's `cluster
 
 ## Not done
 
-- No "latest" feed or order by date: the data has no recording dates for him.
-- Data gaps (course membership of canonical rows, an unclustered copy in Tanya ch. 23, class language/work, classes titled with his name, Torah Or section nesting): spec, "Data gaps".
+- No "latest" feed or order by date: only 16 of his rows carry a stated year (`class_date`).
+- Data gaps still open (possible duplicates in Torah Or / Likkutei Torah, Torah Or parshiyos not nested under their sefer): spec, "Data gaps".

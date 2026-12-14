@@ -6,8 +6,8 @@ Spec: [../../../docs/minisites/reb-shlomo-kaplan.md](../../../docs/minisites/reb
 | file | what |
 |---|---|
 | `site.json` | identity, theme, `select: {speaker: 59}`, routes; the start-here picks (home params) and the sefarim with their grouping (`/sefarim/` params) |
-| `modules/lib.ts` | the course join (rules in its header), labels, rows with the session number in the margin |
-| `modules/home.ts`, `lang.ts`, `sefarim.ts`, `course.ts`, `parsha.ts`, `year.ts` | the pages |
+| `modules/lib.ts` | the courses (`courses.json` and `RecordingDetail.course`), labels, years taught, rows with the session number in the margin |
+| `modules/home.ts`, `lang.ts`, `sefarim.ts`, `course.ts`, `parsha.ts`, `year.ts`, `taught.ts` | the pages |
 | `theme.css` | the study-notebook look |
 | `content/about.*.md` | about page (biography still to come from the owner) |
 | `test/outbound.json` | links leaving the site (`npm run outbound:mini`) |
