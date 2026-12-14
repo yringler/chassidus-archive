@@ -1,0 +1,128 @@
+/* baruch-wilhelm: a seder limud, a bound course-book (docs/minisites/baruch-wilhelm.md). Indigo ink on
+   warm off-white, one brass accent for progress and "next"; the home page is a numbered syllabus with
+   a progress rail down its side. Not reb-yoel's red, gurari's green, baras's orange, nor the navy of
+   tanya or the ink-and-gold band of seligson: the header here is paper with an indigo spine. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", Georgia, serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", Georgia, serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.04;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.35;
+  --bw-ink: #283593;
+  --bw-brass: #9a7224;
+  --bw-rail: #d8cfbd;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #faf7f0;
+  --wa-color-surface-raised: #fffdf8;
+  --wa-color-surface-lowered: #f0ebdf;
+  --wa-color-surface-border: #d8cfbd;
+  --wa-color-text-normal: #1c1f2e;
+  --wa-color-text-quiet: #585c6c;
+  --wa-color-text-link: #283593;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #13141c;
+  --wa-color-surface-raised: #1b1d29;
+  --wa-color-surface-lowered: #0e0f15;
+  --wa-color-surface-border: #333648;
+  --wa-color-text-normal: #ebe7dc;
+  --wa-color-text-quiet: #a6a8b6;
+  --wa-color-text-link: #aab6f2;
+  --bw-ink: #aab6f2;
+  --bw-brass: #d6ad5c;
+  --bw-rail: #333648;
+}
+
+/* Header: paper, with an indigo spine on the inline start and a brass rule under it. */
+.ms-header { border-inline-start: 0.5rem solid var(--bw-ink); border-block-end: 2px solid var(--bw-brass); }
+.ms-nav a[aria-current] { text-decoration-color: var(--bw-brass); text-decoration-thickness: 2px; }
+
+/* Hero */
+.bw-hero { padding-block: var(--wa-space-l) var(--wa-space-m); }
+.bw-hero h1 { margin: 0; font-size: var(--wa-font-size-3xl); color: var(--bw-ink); }
+.bw-kicker { margin: 0; color: var(--bw-brass); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: var(--wa-font-size-s); }
+.bw-total { color: var(--wa-color-text-quiet); }
+.bw-start { display: flex; flex-wrap: wrap; gap: var(--wa-space-s) var(--wa-space-m); align-items: center; }
+.bw-start-a { display: inline-block; padding: var(--wa-space-xs) var(--wa-space-m); border: 2px solid var(--bw-brass); border-radius: var(--wa-border-radius-m); text-decoration: none; background: var(--wa-color-surface-raised); }
+.bw-start-k { font-weight: 700; color: var(--bw-brass); }
+
+/* The syllabus: numbered stages on a rail. */
+.bw-syl-h { font-size: var(--wa-font-size-l); color: var(--wa-color-text-quiet); margin-block: var(--wa-space-l) var(--wa-space-s); }
+.bw-stages-home, .bw-stages { list-style: none; margin: 0; padding: 0; position: relative; }
+.bw-stages-home::before, .bw-stages::before { content: ""; position: absolute; inset-block: 1.2rem 1.2rem; inset-inline-start: 1.15rem; border-inline-start: 3px solid var(--bw-rail); }
+.bw-stage, .bw-stage-item { display: grid; grid-template-columns: 2.6rem 1fr; gap: var(--wa-space-m); margin-block-end: var(--wa-space-l); position: relative; }
+.bw-stage-no, .bw-step { inline-size: 2.4rem; block-size: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--bw-ink); color: var(--wa-color-surface-default); font-family: var(--wa-font-family-heading); font-weight: 700; font-size: 1.2rem; z-index: 1; }
+.bw-stage-s .bw-stage-no { background: var(--wa-color-surface-raised); color: var(--bw-ink); border: 2px solid var(--bw-ink); }
+.bw-stage-b h2, .bw-stage-item h2 { margin: 0; font-size: var(--wa-font-size-xl); }
+.bw-stage-b h2 a, .bw-stage-item h2 a { text-decoration: none; }
+.bw-stage-n { margin: 0; font-weight: 600; }
+.bw-stage-b .ms-sub { margin-block: var(--wa-space-2xs) var(--wa-space-s); }
+.bw-books { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--wa-space-s); }
+.bw-book { padding: var(--wa-space-s) var(--wa-space-m); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-inline-start: 4px solid var(--bw-ink); }
+.bw-book-t { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); text-decoration: none; }
+.bw-book .ms-n { display: block; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+
+/* Progress and "next": brass. */
+.bw-progress progress, .ms-progress progress { accent-color: var(--bw-brass); }
+.ms-nextup a, .ms-nextup-a { color: var(--bw-brass); font-weight: 700; }
+.ms-row.is-next { box-shadow: inset 4px 0 0 var(--bw-brass); }
+html[dir="rtl"] .ms-row.is-next { box-shadow: inset -4px 0 0 var(--bw-brass); }
+
+/* Coverage ticks (Tanya) */
+.bw-cov { margin: var(--wa-space-xs) 0; }
+.bw-cov figcaption { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.bw-ticks { list-style: none; padding: 0; margin: var(--wa-space-2xs) 0 0; display: grid; grid-template-columns: repeat(var(--n), minmax(2px, 1fr)); gap: 1px; max-inline-size: 36rem; }
+.bw-ticks i { display: block; block-size: .6rem; background: var(--wa-color-surface-lowered); }
+.bw-ticks i.on { background: var(--bw-ink); }
+
+/* Classes */
+.bw-class + .bw-class { margin-block-start: var(--wa-space-m); padding-block-start: var(--wa-space-s); border-block-start: 1px dashed var(--wa-color-surface-border); }
+.bw-class-t { font-size: var(--wa-font-size-m); margin: 0 0 var(--wa-space-2xs); }
+.bw-class-full { margin: 0 0 var(--wa-space-2xs); color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.bw-tools { margin: var(--wa-space-2xs) 0; font-size: var(--wa-font-size-s); }
+.bw-pdf { font-weight: 600; }
+.bw-out { font-size: var(--wa-font-size-s); }
+
+/* Parsha grid */
+.bw-grid { display: block; }
+.bw-chumash h2 { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-m) var(--wa-space-xs); }
+.bw-cells { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--wa-space-xs); }
+.bw-cell { display: flex; flex-direction: column; gap: 2px; padding: var(--wa-space-xs) var(--wa-space-s); min-block-size: 4.2rem; border: 1px solid var(--wa-color-surface-border); background: var(--wa-color-surface-raised); text-decoration: none; block-size: 100%; box-sizing: border-box; }
+a.bw-cell:hover { border-color: var(--bw-ink); }
+.bw-cell-t { font-family: var(--wa-font-family-heading); font-weight: 700; color: var(--wa-color-text-normal); }
+.bw-cell-n { color: var(--bw-ink); font-weight: 700; }
+.bw-cell-0 { background: var(--wa-color-surface-lowered); border-style: dashed; }
+.bw-cell-0 .bw-cell-t { color: var(--wa-color-text-quiet); font-weight: 400; }
+.bw-cell-none { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.bw-work { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.bw-work[data-w="likkutei_torah"] { color: var(--bw-brass); }
+
+ms-player::part(play) { background: var(--bw-ink); color: #fff; }
+.bw-stage-n a { text-decoration: none; }
+.bw-stage-n a:hover { text-decoration: underline; }
+
+/* Index of chapters / maamarim: small cells, many to a line. */
+.bw-secgrid ol { list-style: none; padding: 0; margin: var(--wa-space-2xs) 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 4px; columns: auto; }
+.bw-secgrid[data-grid="maamarim"] ol { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.bw-secgrid li { display: flex; justify-content: space-between; gap: .4rem; padding: 2px 8px; border: 1px solid var(--wa-color-surface-border); background: var(--wa-color-surface-raised); font-size: var(--wa-font-size-s); break-inside: avoid; }
+.bw-secgrid li a { text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-secgrid li a:hover { text-decoration: underline; }
+.bw-secgrid .ms-n { color: var(--wa-color-text-quiet); }
+
+/* A chapter inside a run (long Tanya books) */
+.bw-ch { padding-block: var(--wa-space-s); }
+.bw-ch + .bw-ch { border-block-start: 1px solid var(--wa-color-surface-border); }
+.bw-ch-t { font-size: var(--wa-font-size-l); margin: 0 0 var(--wa-space-2xs); color: var(--bw-ink); }
+.bw-ch-t .ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+
+/* Phone: the five Tanya books as compact rows under the stage, not tall cards (review). */
+@media (max-width: 40rem) {
+  .bw-stage, .bw-stage-item { grid-template-columns: 2.2rem 1fr; gap: var(--wa-space-s); }
+  .bw-books { gap: var(--wa-space-2xs); }
+  .bw-book { padding: var(--wa-space-2xs) var(--wa-space-s); }
+  .bw-book-t { font-size: var(--wa-font-size-m); }
+  .bw-book .ms-progress { margin-block: var(--wa-space-3xs); }
+  .bw-book .ms-nextup { margin: 0; }
+}
