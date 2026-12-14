@@ -43,13 +43,13 @@ Labels: piece (`Piece.label_he`, subject `label_en`), section and work subject l
 ## Pages and navigation
 | Route | Module | Content |
 |---|---|---|
-| `/` | `site:home` | totals; English and Yiddish doors; start here (editorial picks in `site.json`, per language); the long courses (10+ sessions); sefer doors; this week's parsha (today box); parsha and year doors |
+| `/` | `site:home` | totals; English and Yiddish doors (each names that language's four largest sefarim by sessions, and farbrengens if it has any, counted from `l` and `work`); start here (editorial picks in `site.json`, per language); the long courses (10+ sessions); sefer doors; this week's parsha (today box); parsha and year doors |
 | `/english/`, `/yiddish/` | `site:lang` | that language's courses by sefer, collapsible, then farbrengens and festival talks; each count is that language's sessions and links to its track |
 | `/sefarim/`, `/sefarim/<work>/` | `site:sefarim` | 10 sefarim; each sefer's courses in its order, under volume or parsha headings where `group` asks |
-| `/courses/<key>/` | `site:course` | sessions with the number in the margin, hours, tracks, missing numbers, flag notes, previous/next in the sefer, link to `/maamarim/m/<hash>/` when other teachers taught the maamar |
+| `/courses/<key>/` | `site:course` | sessions with the number in the margin, hours, tracks, missing numbers, flag notes, previous/next in the sefer, link to `/maamarim/m/<hash>/` when other teachers taught the maamar or the Rebbe's own recording is there (other teachers counted from `Piece.speakers` without him and without the Rebbe, speaker 87, as that page counts them) |
 | `/parsha/` | `site:parsha` | the parshiyos by chumash, his session count on each, empty ones greyed |
 | `/parsha/<parsha>/` | `today` (by parsha) | Torah Or / Likkutei Torah, Likkutei Sichos, more; the Worker's `/today` lands here |
-| `/year/`, `/year/<mm>/` | `site:year` | month tiles; farbrengens by year; festival talks by day; a month's classes by day |
+| `/year/`, `/year/<mm>/` | `site:year` | month tiles; farbrengens by year; festival talks under their day (`cal:MM-DD`), each day linking to it on its month page; a month's classes by day |
 | `/about/` | `prose` | who he is (placeholder until the owner supplies a biography); sources |
 
 190 pages **[V]**. No list comes near 400 rows (the largest sefer, 90 rows, is 11 courses). The `year` facet is used only for farbrengens; maamar years are never mixed in.
@@ -81,3 +81,11 @@ Ruled off-white paper, slate ink, session numbers in a red margin column, a colo
 - Podo BeSholom 5726 shows two English tracks (7 and 8 sessions); Kuntres Inyana shows Yiddish 12 and English 11.
 - Samach-Vav HaChodesh says sessions 4 and 5 are missing.
 - No class appears in two courses; every non-`ideas` row is in exactly one course.
+
+## Review (2026-12-14)
+Checked against the plan, the data and the AGENTS.md rules. Counts re-counted from `sites/dist/data/v1/` (420 rows: yi 271, en 149; sefer totals 90+64+41+41+36+42+23+26+24+2 = 389, plus 20 farbrengen and 11 festival-talk rows = 420). Likkutei Torah is 38 rows by `work` but 36 on its page: two rows of Zachor (`piece:torah_or:…`, works Torah Or and Likkutei Torah) sit in their piece's owner, Torah Or. Fixed:
+- The "this maamar with N other teachers" link counted the Rebbe (speaker 87) as a teacher; it now counts as the `maamarim` piece page does and names the Rebbe's recording apart.
+- The festival talks on `/year/` were one flat list with no festival named; they are now under their day.
+- The home language doors named their sefarim in fixed text; they are now counted from the data.
+- Phone: the long-courses list overflowed the screen (three track tags on one line); the sefer doors were one card per row (ten cards). Both fixed in `theme.css`.
+- "1 hours" in course stats reads "1 hour".

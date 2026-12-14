@@ -28,6 +28,8 @@ export type Row = RecordingDetail;
 export type Params = Record<string, unknown>;
 
 export const SPEAKER = 59;
+/** The Rebbe as a speaker (his own recordings of a maamar), as the `maamarim` collection counts him. */
+export const REBBE = 87;
 export const SEP = ' <span class="ms-sep" aria-hidden="true">·</span> ';
 
 export function params(route: RouteConfig): Params {
@@ -352,7 +354,8 @@ export function sessions(ctx: SiteCtx, rows: Row[]): string {
   const n = rows.length;
   const h = hours(rows);
   const s = n === 1 ? t2('1 session', 'שיעור 1') : t2(`${num(n)} sessions`, `${num(n)} שיעורים`);
-  return `<span class="ms-stats">${s}${h > 0 ? `${SEP}${num(h)} ${ctx.t('hours')}` : ''}</span>`;
+  const hs = h === 1 ? t2('1 hour', 'שעה אחת') : `${num(h)} ${ctx.t('hours')}`;
+  return `<span class="ms-stats">${s}${h > 0 ? `${SEP}${hs}` : ''}</span>`;
 }
 
 export function langTags(ctx: SiteCtx, rows: Row[]): string {

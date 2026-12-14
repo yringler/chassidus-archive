@@ -16,6 +16,20 @@ function monthRows(ctx: Parameters<ModuleDef['render']>[2], mm: string): Row[] {
   return ctx.rows.filter((r) => monthsOf(r).includes(mm));
 }
 
+/** The festival talks under their day (`cal`), each day heading linking to that day on its month page. */
+function talkDays(ctx: Parameters<ModuleDef['render']>[2], talks: Row[]): string {
+  const days = new Map<string, Row[]>();
+  for (const r of talks) {
+    const d = dayOf(r) ?? '';
+    days.set(d, [...(days.get(d) ?? []), r]);
+  }
+  return [...days.entries()].map(([d, rs]) => {
+    const label = d ? dayHtml(ctx, d) : t2('Other', 'שונות');
+    const head = d ? `<a href="${esc(`${ctx.base}/year/${d.slice(4, 6)}/#d-${d.slice(4)}`)}">${label}</a>` : label;
+    return `<h3 class="kp-day">${head} <span class="kp-h-n">${ctx.statsHtml(rs)}</span></h3>${sessionList(ctx, rs, { toolbar: false })}`;
+  }).join('');
+}
+
 const year: ModuleDef = {
   name: 'site:year',
   pages(route, ctx) {
@@ -45,7 +59,7 @@ const year: ModuleDef = {
       const farbRows = farb.flatMap((c) => c.rows);
       const secs: Sec[] = [
         { id: 'farbrengens', label: t2('Farbrengens, by year', 'התוועדויות, לפי שנה'), count: farbRows.length, body: `<ol class="kp-years">${farbHtml}</ol>` },
-        { id: 'talks', label: t2('Talks for the festivals', 'שיחות למועדים'), count: talks.length, body: `<p class="kp-intro">${t2('Single talks, each filed under its festival. The year they were given is not in the data yet.', 'שיחות בודדות, כל אחת לפי המועד. שנת אמירתן עדיין אינה בנתונים.')}</p>${sessionList(ctx, talks)}` },
+        { id: 'talks', label: t2('Talks for the festivals', 'שיחות למועדים'), count: talks.length, body: `<p class="kp-intro">${t2('Single talks, each filed under its festival. The year they were given is not in the data yet.', 'שיחות בודדות, כל אחת לפי המועד. שנת אמירתן עדיין אינה בנתונים.')}</p>${talkDays(ctx, talks)}` },
       ];
       return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(onDay))}
 <section class="kp-months-s"><h2>${t2('Month by month', 'חודש בחודשו')}</h2><p class="kp-intro">${t2('Every class tied to a day or a month of the year: farbrengens, festival talks, maamarim and sichos for the day. The number is the count of sessions.', 'כל שיעור השייך ליום או לחודש בשנה: התוועדויות, שיחות למועדים, מאמרים ושיחות ליום. המספר הוא מספר השיעורים.')}</p><nav data-sec-index data-grid="months" aria-label="Months"><ol class="kp-grid kp-months">${tiles}</ol></nav></section>

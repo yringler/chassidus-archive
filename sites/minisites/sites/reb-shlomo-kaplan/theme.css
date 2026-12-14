@@ -145,3 +145,10 @@ ms-player::part(play) { background: var(--kp-ink); color: #fbf9f3; }
 .kp-sefdoors .ms-door-t { font-size: var(--wa-font-size-l); }
 .kp-label { margin: var(--wa-space-m) 0 var(--wa-space-xs); color: var(--wa-color-text-quiet); }
 :root[data-ui="he"] .kp-arr { display: inline-block; transform: scaleX(-1); }
+.kp-day { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-s) var(--wa-space-2xs); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-s); }
+/* A long course's meta can carry three track tags: let it wrap on a phone, the tags whole. */
+.kp-course-m { white-space: normal; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4em; }
+.kp-course-m .ms-stats { white-space: nowrap; }
+/* Ten sefer doors: two to a row on a phone, not ten screens of cards. */
+.kp-sefdoors ul, .kp-yeardoors ul { grid-template-columns: repeat(auto-fill, minmax(min(10rem, 45%), 1fr)); }
+@media (max-width: 40rem) { .kp-sefdoors .ms-door { padding: var(--wa-space-xs) var(--wa-space-s); } .kp-sefdoors .ms-door-t { font-size: var(--wa-font-size-m); } }

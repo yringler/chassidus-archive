@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { esc, pageHead, type Crumb, type ModuleDef, type PageSpec } from '../../../build/context';
 import { sections, siblings, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { courseHref, courses, hours, sessionList, sessions, SEP, t2, workConf, workHref, type Course, type Row } from './lib';
+import { courseHref, courses, hours, REBBE, SPEAKER, sessionList, sessions, SEP, t2, workConf, workHref, type Course, type Row } from './lib';
 
 interface CoursePage { c: Course }
 
@@ -81,15 +81,21 @@ const course: ModuleDef = {
     // Other teachers on this maamar: the `maamarim` collection's page (its key: maamarim/modules/lib.ts pieceKey).
     const sid = c.rule === 'piece' ? c.rows[0]?.piece_sid ?? null : null;
     const pc = sid ? ctx.model.pieces.get(sid) : undefined;
-    const others = sid && pc && (pc.kind ?? 'maamar') === 'maamar' && pc.speakers.length > 1 && !c.rows.some((r) => r.flags.includes('piece_not_maamar'))
-      ? `<p class="kp-others"><a href="/maamarim/m/${createHash('sha256').update(sid).digest('hex').slice(0, 10)}/">${t2(`This maamar with ${pc.speakers.length - 1} other ${pc.speakers.length === 2 ? 'teacher' : 'teachers'}`, `המאמר אצל ${pc.speakers.length - 1} מגידי שיעור נוספים`)} <span class="kp-arr" aria-hidden="true">→</span></a></p>`
+    // Counted as that page counts them: teachers other than him, and the Rebbe's own recording apart.
+    const otherSp = pc ? pc.speakers.filter((x) => x !== SPEAKER && x !== REBBE) : [];
+    const rebbe = !!pc?.speakers.includes(REBBE);
+    const otherT = otherSp.length
+      ? t2(`This maamar with ${otherSp.length} other ${otherSp.length === 1 ? 'teacher' : 'teachers'}${rebbe ? ', and the Rebbe’s own recording' : ''}`, `המאמר אצל ${otherSp.length === 1 ? 'מגיד שיעור נוסף' : `${otherSp.length} מגידי שיעור נוספים`}${rebbe ? ', והקלטת הרבי עצמו' : ''}`)
+      : t2('The Rebbe’s own recording of this maamar', 'הקלטת הרבי עצמו של המאמר');
+    const others = sid && pc && (pc.kind ?? 'maamar') === 'maamar' && (otherSp.length || rebbe) && !c.rows.some((r) => r.flags.includes('piece_not_maamar'))
+      ? `<p class="kp-others"><a href="/maamarim/m/${createHash('sha256').update(sid).digest('hex').slice(0, 10)}/">${otherT} <span class="kp-arr" aria-hidden="true">→</span></a></p>`
       : '';
 
     // Previous / next course in the same sefer (or among the farbrengens).
     const sibs = courses(ctx).filter((x) => (c.work ? x.work === c.work : x.farbrengen && c.farbrengen));
     const i = sibs.indexOf(c);
     const link = (x: Course | undefined) => (x ? { href: courseHref(ctx, x), label: ctx.b(x.label) } : null);
-    const nav = siblings(ctx, { label: c.work ? (workConf(ctx, c.work)?.key ?? 'Courses') : 'Farbrengens', prev: link(sibs[i - 1]), next: link(sibs[i + 1]), at: [i + 1, sibs.length] });
+    const nav = siblings(ctx, { label: c.work ? `${ctx.subject(c.work)?.label_en ?? workConf(ctx, c.work)?.key ?? 'Courses'}: courses` : 'Farbrengens', prev: link(sibs[i - 1]), next: link(sibs[i + 1]), at: [i + 1, sibs.length] });
 
     return `${head}${flagNotes(c.rows)}${others}<div data-ms-queue data-ms-course>${progress}${body}</div>${nav}`;
   },

@@ -47,9 +47,10 @@ const home: ModuleDef = {
       const rows = ctx.rows.filter((r) => r.l === l);
       const href = ctx.href('site:lang', (q) => q['l'] === l);
       if (!href || !rows.length) return '';
-      const sub = l === 'en'
-        ? t2('Sefer HaMaamarim Melukat, Samach-Vav, Kuntres Inyana, Toras Menachem', 'ספר המאמרים מלוקט, המשך תרס"ו, קונטרס ענינה, תורת מנחם')
-        : t2('Derech Mitzvosecha, Torah Or, Likkutei Torah, Likkutei Sichos, farbrengens', 'דרך מצותיך, תורה אור, לקוטי תורה, לקוטי שיחות, התוועדויות');
+      // What that language holds, from the data: its sefarim by sessions, most first, then farbrengens.
+      const ws = works(ctx).map((w) => ({ w, n: all.filter((c) => c.work === w.work).flatMap((c) => c.rows).filter((r) => r.l === l).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+      const farbN = all.filter((c) => c.farbrengen).flatMap((c) => c.rows).filter((r) => r.l === l).length;
+      const sub = [...ws.slice(0, 4).map((x) => ctx.subjectHtml(x.w.work)), ...(farbN ? [t2('farbrengens', 'התוועדויות')] : [])].join(', ');
       return door(ctx, href, ctx.b(LANG_T[l]), sub, ctx.statsHtml(rows), ` kp-door-${l}`);
     }).join('');
     out.push(`<section class="kp-langs" aria-label="Languages"><p class="kp-label">${t2('Choose a language', 'בחרו שפה')}</p><nav class="ms-doors kp-langdoors"><ul>${langs}</ul></nav></section>`);
