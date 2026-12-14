@@ -116,6 +116,14 @@ export const RecordingDetailC = obj({
   tanya_cycle: nul(obj({ cycle: lit('regular', 'leap'), method: lit('hm_category_title'), hm_category_id: int })),
   hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int })),
   tanya_portion: nul(obj({ tyid: int, chapters: arr(tanyaChapter) })),
+  part_no_method: lit('otzer_title_chelek', 'otzer_parts_list', 'hm_title'),
+  class_kind: obj({ kind: lit('summary', 'supplement', 'course_part'), method: lit('title', 'hm_event_label', 'class_parts') }),
+  occasion: obj({ label: str, cal: nul(str), method: lit('cal', 'hm_event_label') }),
+  lesson: obj({ key: str, no: int, side: lit('a', 'b'), method: lit('hm_file_lesson_side', 'hm_file_lead_side', 'hm_file_part_side') }),
+  audio_status: obj({ status: lit('dead', 'dead_has_copy'), method: lit('hm_media_head') }),
+  fills: rec(lit('section_parent', 'piece_work', 'piece_rows', 'cluster', 'work_genre', 'oz_subject_ideas', 'title_parsha')),
+  title_method: lit('strip_bidi', 'strip_bidi_rlo_part'),
+  rebbe_method: lit('piece_owner'),
   cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int }, ['pos'])),
   ids: obj({
@@ -137,7 +145,8 @@ export const RecordingDetailC = obj({
   mitzvos: obj({ p: arr(int), n: arr(int), method: lit('title') }),
   audio_kind: obj({ kind: lit('talk'), method: lit('title') }),
   zichronos: ZichronosFieldsC,
-}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos']);
+}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos',
+  'part_no_method', 'class_kind', 'occasion', 'lesson', 'audio_status', 'fills', 'title_method', 'rebbe_method']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 

@@ -116,7 +116,12 @@ describe.skipIf(!haveData)('the real build', () => {
     const parts = j<WorkSlice>('slices/work/tanya.json').parts;
     const rows = Array.from({ length: parts }, (_, i) => j<WorkSlice>(workSlicePath('tanya', i + 1)).rows).flat();
     expect(tanya.total?.recordings).toBe(rows.filter((d) => d.canonical && !d.teacher?.duplicate_of).length);
-    expect(tanya.total?.recordings).toBeGreaterThan(tanya.canonical);
+    // `canonical` counts the rows that carry work:tanya itself, duplicates included; the total drops the duplicates
+    // and adds rows that carry only a Tanya part or chapter. Since unified adds a section's parent work to the row
+    // (data gap 9, `recording_facts` `section_parent`) the second set is nearly empty, so the total is at least
+    // `canonical` less the duplicates (it was larger than `canonical` before).
+    const dupRows = rows.filter((d) => d.canonical && (d.teacher?.duplicate_of || d.flags.includes('zichronos_copy'))).length;
+    expect(tanya.total?.recordings).toBeGreaterThanOrEqual(tanya.canonical - dupRows);
     // series 717 (Reb Yoel, Tanya by phone): chapter 6 before chapter 10
     const series = j<Series[]>(DATA_FILES.series);
     const s717 = series.find((s) => s.id === '717') as Series;

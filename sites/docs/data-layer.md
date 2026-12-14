@@ -34,6 +34,7 @@ Only committed files, read through each dataset's `manifest.json` (the shard lis
 |---|---|
 | `../unified/data/{recordings,speakers,subjects,series,series_links,clusters,class_matches,flags}/` | the core model |
 | `../unified/data/vocab/*.json` | work order, rebbe order, parsha order and chumash, month names |
+| `../unified/data/recording_facts/` | data gaps 3, 9, 13, 15, 16, 17: `class_ord` for otzer `units[].ord`, and the per-recording facts carried into `RecordingDetail` ([Recording facts](#recording-facts)) |
 | `../unified/data/subject_sources/` | HM categories only: `label_script`, `label_no` (pipeline d1-6; `HmCategory.script`, `no`) |
 | `../unified/data/summary.json` | the counts `verify` must reproduce |
 | `../otzer/data/catalog/media/` | `url`, `mime`, `bitrate_kbps`, `filesize` of each otzer file |
@@ -204,6 +205,21 @@ The class **title** is the one thing derived from text here, and it is derived i
 - **Stories for a Hebrew day.** The luach day's `cal` (`cal:03-19`) is a subject; its zichronos recordings are the index rows with `src` `zichronos` whose `f` holds that subject (or, from detail rows, `cal` includes the sid); `calendar/counts.json` counts them with the rest. A month page uses the month sid (`cal:03`), whose `total` includes its days. Named days with no fixed date (`cal:bein_hametzarim`, `cal:shabbos_chazon`, `cal:aseres_yemei_teshuva`) come through the luach's `named`. Adar: the site has one `adar` key, so a title's Adar is `cal:06` (Adar, Adar II); only the index's Purim Katan is Adar I (`cal:13-14`). **[V]** 408 zichronos rows carry a calendar sid (240 of the listed 492); e.g. `cal:03-19` has zichronos rows.
 
 <a id="audio-policy"></a>
+<a id="recording-facts"></a>
+### Recording facts (data gaps 3, 9, 13, 15, 16, 17)
+
+From unified `recording_facts/` (`../../unified/docs/recording-facts.md`, `../../unified/data/README.md` "recording_facts"). Every key is optional and present only where set; the fixture has none of them.
+
+- **`units[].ord` on otzer classes** is now unified `class_ord`: the parts in `part_no` order. otzer's own parts list (`part_ids`) is in the string order of the titles (ט"ו and ט"ז before י), which is how reb-meilich 1005792, reb-leibel 1001944 and farkash's ולקחתם played 15, 16 before 10. Falls back to the list position when `class_ord` is null. The corrected `part_no` itself comes in `recordings/`.
+- **`RecordingDetail.part_no_method`**: `otzer_title_chelek`, `otzer_parts_list` or `hm_title`.
+- **`RecordingDetail.class_kind`** `{kind, method}`: `summary` (a סיכום / Summation row), `supplement` (השלמות), `course_part` (a part of a multi-part class). Use it to label a summary instead of testing the title.
+- **`RecordingDetail.occasion`** `{label, cal, method}` on farbrengens: the occasion to show beside a farbrengen's title (`סוכות`, `יט כסלו`, `מוצ״ש פרשת נח`). `cal` links the day's subject when there is one.
+- **`RecordingDetail.lesson`** `{key, no, side, method}`: rows with the same `key` are side a and side b of one lesson (jacobson's 165 Tanya and Igeres HaTeshuva lessons). `no` is the lesson number.
+- **`RecordingDetail.audio_status`** `{status, method}`: `dead` (HM serves 404 and no copy plays; also `dead: true`) or `dead_has_copy`.
+- **`RecordingDetail.fills`** `{sid: method}`: the sids unified added to `work`, `section`, `parsha` or `genre` (they are already in those lists and in `f`), and the rule that added each.
+- **`RecordingDetail.title_method`** (`strip_bidi`, `strip_bidi_rlo_part`): `title` had bidi control characters, removed upstream. **`rebbe_method`** (`piece_owner`): `rebbe` was cut to its piece's owner.
+- Sefer HaMaamarim Melukat and Sefer HaMaamarim on one row is right: `../../unified/data/vocab/work_relations.json` records them as `same_maamarim` (Melukat collects the Rebbe's maamarim that are also in his yearly volumes). Neither is a part of the other.
+
 ## Audio policy
 
 `config/audio-policy.json`, hand-edited, read by the pipeline:

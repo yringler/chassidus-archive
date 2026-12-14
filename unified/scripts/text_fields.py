@@ -137,3 +137,25 @@ def numbered_division(title, words):
             break
         out.append(n)
     return out
+
+
+# ---- data gap 17 (rec_facts.py, team 3): bidi controls in titles ---------------------------------------------
+# Unicode bidi controls (LRM/RLM, the embeddings and overrides, the isolates, ALM) that some HM uploads carry.
+BIDI = re.compile('[‎‏‪-‮⁦-⁩؜]')
+# a part marker typed under a right-to-left override: logical '21#' displays as '#12'
+RLO_PART = re.compile(r'(?<![#\d])(\d+)#\s*$')
+
+
+def clean_title(title):
+    """(title, method): the title without bidi control characters, method `strip_bidi`; when the title was under
+    a right-to-left override (U+202E) and ends in digits then `#`, the marker as it displayed (`21#` -> `#12`),
+    method `strip_bidi_rlo_part`. (title, None) when there is nothing to clean."""
+    if not title or not BIDI.search(title):
+        return title, None
+    t = BIDI.sub('', title).strip()
+    if '‮' in title:
+        m = RLO_PART.search(t)
+        if m:
+            return t[:m.start()] + '#' + m.group(1)[::-1], 'strip_bidi_rlo_part'
+    return t, 'strip_bidi'
+# ---- end data gap 17 ------------------------------------------------------------------------------------------

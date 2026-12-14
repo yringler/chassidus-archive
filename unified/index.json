@@ -99,6 +99,10 @@
    "about": "Tanya Yomi (pipeline d1-10): which Tanya chapters each daily-Tanya recording's portion covers and how much of each (part whole/start/middle/end), from hebcal's schedule keyed by (cycle, cal day); counts; title cross-check 148/149; why not in section"
   },
   {
+   "path": "docs/recording-facts.md",
+   "about": "data gaps 3, 9, 13, 15, 16, 17 of the speaker mini-sites: part numbers and class order (otzer parts listed in title string order), missing work/section/parsha/genre filled with a method, class_kind (summary, supplement, course part), a farbrengen's occasion, the two sides of a taped lesson, dead HM audio, bidi controls in titles, two Rebbeim on a row, the Sefer HaMaamarim / Melukat relation; rules, counts per site before and after, right and wrong examples"
+  },
+  {
    "path": "docs/maamarim.md",
    "about": "maamarim (pieces), pipeline d1-6 and d1-7: which HM folders name a maamar, each recording's piece and piece_method, one canonical piece per maamar across both sites, what is left null, the hook for external lists, open questions; the owner decisions of 2026-12-11 (להבין its own piece, study_mode, recordings-work pieces filed under the work, numbered Umaayan/Etz HaChaim sections); d1-8: Sefer HaMaamarim year sections per Rebbe (sec:sefer_hamaamarim:<rebbe>:<year>), the owner's deferred to-dos"
   },
@@ -250,12 +254,19 @@
    "key": "tyid"
   },
   {
+   "path": "data/recording_facts/",
+   "about": "per-recording facts with their methods (data gaps; scripts/rec_facts.py): part_no_method and class_ord, title_method, facet_fill_method, rebbe_method, class_kind, occasion, lesson (side a/b), audio_status",
+   "manifest": "data/recording_facts/manifest.json",
+   "rows": 24085,
+   "key": "rid"
+  },
+  {
    "path": "data/summary.json",
    "about": "every headline count: tiers, methods, review kinds, transcript reasons"
   },
   {
    "path": "data/vocab/",
-   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them; tanya_yomi.json: the Tanya Yomi schedule exported from @hebcal/learning by scripts/export_tanya_yomi.mjs (not hand-edited)"
+   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them; tanya_yomi.json: the Tanya Yomi schedule exported from @hebcal/learning by scripts/export_tanya_yomi.mjs (not hand-edited); work_relations.json: how two works a recording carries together relate (hand-made, data gap 17)"
   },
   {
    "path": "data/mappings/",
@@ -308,6 +319,14 @@
   {
    "path": "scripts/test_adar_i.py",
    "about": "tests of subjects.adar_i_refine: an Adar I day under a month category named plain Adar is Adar I (cal:13); see docs/method.md \"Adar I under a plain Adar\""
+  },
+  {
+   "path": "scripts/rec_facts.py",
+   "about": "data gaps 3, 9, 13, 15, 16, 17 (not a stage): called by the recordings stage from one hook; corrects part_no, title, rebbe and fills facets in recordings/, emits recording_facts/; checks data/vocab/work_relations.json"
+  },
+  {
+   "path": "scripts/test_rec_facts.py",
+   "about": "tests of rec_facts.py and text_fields.clean_title: python3 -I scripts/test_rec_facts.py"
   }
  ]
 }

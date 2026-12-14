@@ -5,7 +5,30 @@
  */
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+import type { AudioPolicy, AudioStatus, CalRole, ClassKind, FillMethod, HmEvent, Lesson, Occasion, SiteConfig, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+
+/**
+ * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
+ * facts with their methods, one row per recording that has at least one. Corrections to existing columns
+ * (`part_no`, `title`, `rebbe`, the filled facets) are already in `recordings/`; these say how they were made.
+ */
+export interface URecordingFacts {
+  rid: number;
+  part_no_method: 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title' | null;
+  /** otzer: position in its class once the parts are in `part_no` order; null for HM and a class of one. */
+  class_ord: number | null;
+  title_method: 'strip_bidi' | 'strip_bidi_rlo_part' | null;
+  source_title: string | null;
+  facet_fill_method: Record<string, FillMethod> | null;
+  rebbe_method: 'piece_owner' | null;
+  source_rebbe: string[] | null;
+  class_kind: ClassKind | null;
+  class_kind_method: 'title' | 'hm_event_label' | 'class_parts' | null;
+  occasion: Occasion | null;
+  lesson: Lesson | null;
+  audio_status: AudioStatus | null;
+  audio_status_method: 'hm_media_head' | null;
+}
 
 export interface URecording {
   rid: number;
@@ -505,6 +528,8 @@ export interface Inputs {
   pieces: Dataset<UPiece>;
   /** Added in pipeline d1-10. */
   tanyaYomi: Dataset<UTanyaYomi>;
+  /** Data gaps (team 3): unified `recording_facts/`. */
+  recordingFacts: Dataset<URecordingFacts>;
   gurariHemshech: TeacherHemshech;
   hemshechim: HemshechVocab;
   gurari: Teacher;
@@ -565,6 +590,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     hemshechMaamarim: ds('../unified/data/hemshech_maamarim'),
     pieces: ds('../unified/data/pieces'),
     tanyaYomi: ds('../unified/data/tanya_yomi'),
+    recordingFacts: ds('../unified/data/recording_facts'),
     gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),

@@ -8,7 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
-import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type USubject, type ZArchiveIds, type ZRecording } from './inputs';
+import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording } from './inputs';
 import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -198,6 +198,8 @@ interface Model {
 
 function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): Model {
   const R = new Map(inp.recordings.rows.map((r) => [r.rid, r]));
+  /** Data gaps (team 3): unified `recording_facts/` by rid. */
+  const RF = new Map(inp.recordingFacts.rows.map((f) => [f.rid, f]));
   const SUB = new Map(inp.subjects.rows.map((s) => [s.sid, s]));
   const PIECE_ALIAS = new Map(inp.pieces.rows.flatMap((p) => p.alias_sids.map((a): [string, string] => [a, p.sid])));
   const HI = new Map(inp.hmItems.rows.map((i) => [i.id, i]));
@@ -456,7 +458,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         const parts = sh.part_ids.filter((p) => R.has(1_000_000 + p));
         const i = parts.indexOf(r.otzer_media_id);
         if (parts.length >= 2 && i >= 0) {
-          refs.push({ uid: 1_000_000 + sh.shiur_id, ord: i + 1 });
+          // ord: unified `recording_facts.class_ord` (the parts in `part_no` order; otzer's list is in the string
+          // order of the titles, data gap 3), else the list position
+          refs.push({ uid: 1_000_000 + sh.shiur_id, ord: RF.get(r.rid as number)?.class_ord ?? i + 1 });
           unitSrc.set(1_000_000 + sh.shiur_id, 'otzer');
         }
       }
@@ -582,6 +586,20 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     };
   };
 
+  // Data gaps (team 3): unified `recording_facts/` carried as is, each key only where set.
+  const factFields = (f: URecordingFacts | undefined): Partial<RecordingDetail> => {
+    if (!f) return {};
+    return {
+      ...(f.part_no_method ? { part_no_method: f.part_no_method } : {}),
+      ...(f.class_kind && f.class_kind_method ? { class_kind: { kind: f.class_kind, method: f.class_kind_method } } : {}),
+      ...(f.occasion ? { occasion: f.occasion } : {}),
+      ...(f.lesson ? { lesson: f.lesson } : {}),
+      ...(f.audio_status && f.audio_status_method ? { audio_status: { status: f.audio_status, method: f.audio_status_method } } : {}),
+      ...(f.facet_fill_method ? { fills: f.facet_fill_method } : {}),
+      ...(f.title_method ? { title_method: f.title_method } : {}),
+      ...(f.rebbe_method ? { rebbe_method: f.rebbe_method } : {}),
+    };
+  };
   const details: RecordingDetail[] = rows.map((x) => {
     const r = x.r;
     const sids: Sid[] = [];
@@ -645,6 +663,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(r.title_stem && r.title_part != null && r.title_part_method ? { title_part: { stem: r.title_stem, n: r.title_part, method: r.title_part_method } } : {}),
       ...(r.mitzvos && r.mitzvos_method ? { mitzvos: { p: r.mitzvos.p, n: r.mitzvos.n, method: r.mitzvos_method } } : {}),
       ...(r.audio_kind && r.audio_kind_method ? { audio_kind: { kind: r.audio_kind, method: r.audio_kind_method } } : {}),
+      ...factFields(x.teacher || x.z ? undefined : RF.get(r.rid as number)),
     };
   });
   const canon = details.filter((d) => d.canonical);
