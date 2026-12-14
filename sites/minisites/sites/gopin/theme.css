@@ -95,7 +95,7 @@ html[data-month="12"] .gp-season[data-m="12"] { display: block !important; }
 .gp-course { display: grid; grid-template-columns: 1fr minmax(9rem, 14rem); gap: var(--wa-space-s); align-items: center; padding: var(--wa-space-s) var(--wa-space-m); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-inline-start: 5px solid var(--gp-t, var(--wa-color-surface-border)); border-radius: var(--wa-border-radius-m); }
 .gp-course > a { display: grid; grid-template-columns: 3.2rem 1fr; column-gap: var(--wa-space-s); text-decoration: none; color: inherit; }
 .gp-big { grid-row: span 2; font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-2xl); font-weight: 700; color: var(--gp-t, var(--wa-color-text-normal)); text-align: center; line-height: 1.1; }
-.gp-big::after { content: "h"; font-size: 0.5em; font-weight: 400; color: var(--wa-color-text-quiet); }
+.gp-big-u { font-size: 0.5em; font-weight: 400; color: var(--wa-color-text-quiet); }
 .gp-course-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .gp-span { font-weight: 400; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-m); }
 .gp-course-m { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }

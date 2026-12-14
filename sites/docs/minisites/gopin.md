@@ -27,7 +27,7 @@ The archive's speaker page is 927 flat rows. He teaches ordered courses, most of
 | Route | Module | Content |
 |---|---|---|
 | `/` | `site:home` | two track doors (Yiddish / Hebrew, hours, recordings, courses), start here, this season (the visitor's month, from `local_date`), doors into the sefarim and the year |
-| `/yi/`, `/he/` | `site:courses` | one track's courses in reading order (`series_ord`), span from `start_section`/`end_section`, classes, parts, hours, local progress |
+| `/yi/`, `/he/` | `site:courses` | one track's courses in reading order (`series_ord`), span from `start_section`/`end_section`, classes, parts, hours, local progress; below, the track's rows in no course (yi 101, he 84) in closed groups by sefer (first `work`), the year (`cal`) and topics, so the track's count on the home door is all on the page |
 | `/courses/`, `/courses/:series/` | `site:courses`, `site:course` | both tracks side by side; one course: its classes in order, each a closed group of its parts headed by its chapter (`Subject.n`) and `Unit.title` |
 | `/tanya/`, `/tanya/:book/:n/` | `site:tanya` | the coverage grid (every numbered chapter of each part, a Yiddish and a Hebrew mark with its parts, gaps shown); a chapter: the two tracks side by side, prev/next, link to `/tanya/<part>/<n>/` |
 | `/samach-vav/`, `/samach-vav/:maamar/` | `site:samachvav` | the gauge (42 cells a row per track, from `hemshechim.json`); a maamar: two columns, link to `/hemshechim/samach-vav/m/<key>/` |

@@ -5,10 +5,10 @@
  * page (`site:course`). Courses are series folded with their mirror (lib.ts `courses`).
  * params: lang?: "yi" | "he"; intro?: {he,en}
  */
-import type { Bilingual } from '@tlt/data/types';
-import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import type { Bilingual, RecordingDetail } from '@tlt/data/types';
+import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { byClass, courseHref, courseName, courses, hoursOf, langChip, LANGS, params, SEP, spanHtml, type Course, type Lang } from './lib';
+import { byClass, closedGroups, courseOrder, courseHref, courseName, courses, hoursOf, langChip, LANGS, params, SEP, spanHtml, type Course, type Lang } from './lib';
 
 export function progressHtml(ctx: SiteCtx, key: string, ids: string[]): string {
   const url = ctx.shard(`ids-${key}`, ids);
@@ -23,7 +23,7 @@ export function courseCard(ctx: SiteCtx, c: Course): string {
     `${num(c.rows.length)} ${ctx.b({ en: 'parts', he: 'חלקים' })}`,
     `${num(hoursOf(c.rows))} ${ctx.t('hours')}`,
   ].join(SEP);
-  return `<li class="gp-course" data-l="${c.lang ?? ''}"><a href="${esc(courseHref(ctx, c))}"><span class="gp-big" aria-hidden="true">${num(Math.round(hoursOf(c.rows)))}</span><span class="gp-course-t">${courseName(ctx, c)}${span ? ` <span class="gp-span">${span}</span>` : ''}</span><span class="gp-course-m">${langChip(ctx, c.lang)} ${meta}</span></a>${progressHtml(ctx, c.id, c.rows.map((r) => r.id))}</li>`;
+  return `<li class="gp-course" data-l="${c.lang ?? ''}"><a href="${esc(courseHref(ctx, c))}"><span class="gp-big" aria-hidden="true">${num(Math.round(hoursOf(c.rows)))}<span class="gp-big-u">${bi('h', 'ש׳')}</span></span><span class="gp-course-t">${courseName(ctx, c)}${span ? ` <span class="gp-span">${span}</span>` : ''}</span><span class="gp-course-m">${langChip(ctx, c.lang)} ${meta}</span></a>${progressHtml(ctx, c.id, c.rows.map((r) => r.id))}</li>`;
 }
 
 export function courseBoard(ctx: SiteCtx, list: Course[]): string {
@@ -47,10 +47,20 @@ const mod: ModuleDef = {
       const list = all.filter((c) => c.lang === l);
       const rows = ctx.rows.filter((r) => r.l === l);
       const inCourse = new Set(list.flatMap((c) => c.rows.map((r) => r.id)));
-      const loose = rows.filter((r) => !inCourse.has(r.id)).length;
+      const looseRows = rows.filter((r) => !inCourse.has(r.id));
       const other = LANGS.find((x) => x !== l) as Lang;
-      const looseLine = loose
-        ? `<p class="gp-note">${ctx.b({ en: `${num(loose)} of his ${num(rows.length)} recordings in this language are not in a course: holiday classes, concept classes and single lectures. They are on the pages by sefer, `, he: `${num(loose)} מתוך ${num(rows.length)} ההקלטות בשפה זו אינן בקורס: שיעורים למועדים, שיעורים בעניינים והרצאות בודדות. הן בדפים לפי ספר, ` })}<a href="${esc(`${ctx.base}/moadim/`)}">${ctx.b({ en: 'through the year', he: 'במועדי השנה' })}</a> ${ctx.b({ en: 'and', he: 'וב' })}<a href="${esc(`${ctx.base}/inyanim/`)}">${ctx.b({ en: 'by topic', he: 'עניינים' })}</a>.</p>`
+      // The rows of this track in no course, listed here so the track's count is all on this page:
+      // by sefer (the row's first work), then the year (a cal sid), then the rest (topics).
+      const areas = new Map<string, RecordingDetail[]>();
+      for (const r of looseRows) {
+        const k = r.work[0] ?? (r.cal.length ? ':cal' : ':other');
+        areas.set(k, [...(areas.get(k) ?? []), r]);
+      }
+      const rank = (k: string) => (k === ':cal' ? 1e7 : k === ':other' ? 2e7 : (ctx.subject(k)?.ord ?? 0));
+      const areaKeys = [...areas.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      const areaHead = (k: string) => (k === ':cal' ? ctx.b({ en: 'Through the year', he: 'מועדי השנה' }) : k === ':other' ? ctx.b({ en: 'Topics', he: 'עניינים' }) : ctx.subjectHtml(k));
+      const looseLine = looseRows.length
+        ? `<section class="gp-loose"><h2>${ctx.b({ en: 'Not in a course', he: 'שלא בקורס' })} <span class="ms-n">${ctx.statsHtml(looseRows)}</span></h2><p class="gp-note">${ctx.b({ en: `${num(looseRows.length)} of his ${num(rows.length)} recordings in this language are not in a course: holiday classes, concept classes and single lectures.`, he: `${num(looseRows.length)} מתוך ${num(rows.length)} ההקלטות בשפה זו אינן בקורס: שיעורים למועדים, שיעורים בעניינים והרצאות בודדות.` })}</p>${closedGroups(areaKeys.map((k) => { const rs = courseOrder(ctx, areas.get(k) as RecordingDetail[]); return { id: `loose-${l}-${ctx.subject(k)?.i ?? (k === ':cal' ? 'cal' : 'other')}`, label: areaHead(k), count: rs.length, hours: hoursOf(rs), body: ctx.list(rs, { cls: 'ms-list-c' }) }; }))}</section>`
         : '';
       const sw = `<p class="gp-links"><a href="${esc(`${ctx.base}/${other}/`)}">${ctx.b(TRACK[other])} →</a></p>`;
       return `<div class="gp-track" data-l="${l}">${pageHead(ctx, ctx.b(page.title), `${langChip(ctx, l)} ${ctx.statsHtml(rows)}${SEP}${num(list.length)} ${ctx.b({ en: 'courses', he: 'קורסים' })}`)}${intro}${courseBoard(ctx, list)}${looseLine}${sw}</div>`;

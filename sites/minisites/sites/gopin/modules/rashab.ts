@@ -19,8 +19,20 @@ function years(ctx: SiteCtx, work: string, not: string | null): Year[] {
   return ctx.cache(`gp:rashab:${work}:${not}`, () => {
     const rows = ctx.rows.filter((r) => r.work.includes(work) && !(not && r.work.includes(not)));
     const by = new Map<string, RecordingDetail[]>();
+    const w = ctx.subject(work);
+    // A section's depth under the work (`Subject.parent` chain), or -1 when it is not under it.
+    const depth = (sid: string): number => {
+      let s = ctx.subject(sid);
+      for (let d = 0; s && d < 8; d++) {
+        if (s.parent === null) return -1;
+        if (w && s.parent === w.i) return d;
+        s = ctx.model.subjects[s.parent];
+      }
+      return -1;
+    };
     for (const r of rows) {
-      const sid = r.section.find((s) => s.startsWith(`sec:${work.slice(5)}:`)) ?? '';
+      // The year section: the row's deepest section under the work (Sefer HaMaamarim → Rashab → year).
+      const sid = [...r.section].filter((x) => depth(x) >= 0).sort((a, b) => depth(b) - depth(a))[0] ?? '';
       by.set(sid, [...(by.get(sid) ?? []), r]);
     }
     const ord = (sid: string) => ctx.subject(sid)?.ord ?? 1e6;
