@@ -55,9 +55,9 @@
 {"rid":20369,"class_uid":56345,"class_ord":38,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":20370,"class_uid":56345,"class_ord":39,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":20371,"class_uid":56345,"class_ord":40,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
-{"rid":20372,"class_uid":29149,"class_ord":34,"class_method":"hm_only","series_pos":14,"series_ids":[391490060],"series_ids_method":{"391490060":"own"},"course_id":127841504753,"course_method":"piece"}
-{"rid":20373,"class_uid":56077,"class_ord":9,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":400679115538,"course_method":"unit"}
-{"rid":20374,"class_uid":56077,"class_ord":127,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
+{"rid":20372,"class_uid":29149,"class_ord":34,"class_method":"hm_only","series_pos":50,"series_ids":[391490060],"series_ids_method":{"391490060":"own"},"course_id":127841504753,"course_method":"piece"}
+{"rid":20373,"class_uid":56077,"class_ord":31,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":400679115538,"course_method":"unit"}
+{"rid":20374,"class_uid":56077,"class_ord":128,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":20381,"class_uid":56346,"class_ord":1,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":20382,"class_uid":56346,"class_ord":2,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":20383,"class_uid":56346,"class_ord":3,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}

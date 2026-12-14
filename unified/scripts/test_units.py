@@ -1,4 +1,4 @@
-"""Tests of the team 4 rules (pipeline d1-12): text_fields.title_part_chelek / run_marker, units.py (classes,
+"""Tests of the team 4 rules (pipeline d1-12): units.title_part_chelek (on rec_facts.OZ_CHELEK) / text_fields.run_marker, units.py (classes,
 primary class, runs), series_order.member_order, series.series_name_work, courses.py (course key, missing parts).
 
     python3 -I scripts/test_units.py
@@ -16,21 +16,24 @@ import units  # noqa: E402
 
 
 def test_chelek():
-    assert tf.title_part_chelek("תניא פרק ז' – חלק א'") == ("תניא פרק ז'", 1, 'chelek')
-    assert tf.title_part_chelek('מאמר הרבי הריי״צ תרצ״ב ד״ה דעו כי הוי׳ הוא אלקים חלק ה׳')[1:] == (5, 'chelek')
-    assert tf.title_part_chelek('המשך תרס"ו ד"ה יו"ט של ר"ה – חלק י"א')[:2] == ('המשך תרס"ו ד"ה יו"ט של ר"ה', 11)
-    assert tf.title_part_chelek('X – חלק ט"ו')[1] == 15
-    assert tf.title_part_chelek('X – חלק 3')[1] == 3
+    assert units.title_part_chelek("תניא פרק ז' – חלק א'") == ("תניא פרק ז'", 1, 'chelek')
+    # team 3's OZ_CHELEK needs a dash before חלק: a bare trailing 'חלק ה׳' is not read (reported difference)
+    assert units.title_part_chelek('מאמר הרבי הריי״צ תרצ״ב ד״ה דעו כי הוי׳ הוא אלקים חלק ה׳') == (None, None, None)
+    # a short tag may follow the marker
+    assert units.title_part_chelek('תניא פרק ב – חלק כ״ב – סיכום')[:2] == ('תניא פרק ב', 22)
+    assert units.title_part_chelek('המשך תרס"ו ד"ה יו"ט של ר"ה – חלק י"א')[:2] == ('המשך תרס"ו ד"ה יו"ט של ר"ה', 11)
+    assert units.title_part_chelek('X – חלק ט"ו')[1] == 15
+    assert units.title_part_chelek('X – חלק 3')[1] == 3
     # a Likkutei Sichos volume, not a part
-    assert tf.title_part_chelek('כה תשרי – בעשרה מאמרות חלק א ליקוטי שיחות חלק ל') == (None, None, None)
-    assert tf.title_part_chelek('יוסף ובנימין שבחלקם') == (None, None, None)
-    assert tf.title_part_chelek('חלק א') == (None, None, None)
+    assert units.title_part_chelek('כה תשרי – בעשרה מאמרות חלק א ליקוטי שיחות חלק ל') == (None, None, None)
+    assert units.title_part_chelek('יוסף ובנימין שבחלקם') == (None, None, None)
+    assert units.title_part_chelek('חלק א') == (None, None, None)
     assert tf.run_marker('זאת חוקת תשכ"ט מסלול אחרת - חלק א')
     assert not tf.run_marker('ד"ה כימי צאתך תשי"ב')
 
 
 def _row(rid, title, shiur, spk=1, lang='אידיש'):
-    stem, n, how = tf.title_part_chelek(title)
+    stem, n, how = units.title_part_chelek(title)
     return {'rid': rid, 'title': title, 'otzer_shiur_id': shiur, 'speaker_id': spk, 'lang': lang,
             'title_stem': stem, 'title_part': n, 'title_part_method': how}
 

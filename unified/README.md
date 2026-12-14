@@ -15,6 +15,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | Which recordings to transcribe first, and why | [docs/transcript-priority.md](docs/transcript-priority.md) |
 | Where each series starts and ends in its work, and the one rank of all series (`series_ord`): the rule, counts, Reb Yoel Kahn's Likkutei Amarim series (pipeline d1-9) | [docs/series-order.md](docs/series-order.md) |
 | Which Tanya chapters each daily-Tanya (Tanya Yomi) recording covers, and how much of each: the schedule, the rule, counts, the title cross-check (pipeline d1-10) | [docs/tanya-yomi.md](docs/tanya-yomi.md) |
+| Per-recording facts the speaker mini-sites asked for (data gaps 3, 9, 13, 15, 16, 17): part order, filled work/parsha/genre, summaries, farbrengen occasions, lesson sides, dead audio; counts per site | [docs/recording-facts.md](docs/recording-facts.md) |
 | Classes (otzer `חלק` runs joined, each recording's primary class, runs of a maamar, class titles), series gathered from classes, shelves and subjects, the order inside a series, a mirrored course's series, and courses: rules, counts, examples right and wrong, the check against Kaplan's and Reb Leibel's sites (pipeline d1-12) | [docs/classes-courses.md](docs/classes-courses.md) |
 | chabadlibrary.org as a source of maamar lists (order, occasion, year, first page) and sefer structure: its API, coverage against our data, risks, a proposed capture | [docs/chabadlibrary.md](docs/chabadlibrary.md) |
 | hebrewbooks.org (scanned seforim): editions, volume and page anchors, the Kehot Samach-Vav מפתח checked against our hemshech list; its terms forbid scraping and deep links without written permission | [docs/hebrewbooks.md](docs/hebrewbooks.md) |
@@ -26,6 +27,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | One row per maamar (piece) across both sites: canonical sid, aliases, rebbe, work, year, hemshech list entry | `data/pieces/` |
 | One row per entry of an external maamar list, with book, volume, order, year, occasion, url and the piece it places | `data/ext_maamarim/` |
 | One row per Tanya Yomi portion (cycle, day): the chapters it covers, with `part`, and its daily recordings | `data/tanya_yomi/` |
+| Per-recording facts with their methods (how `part_no` was read and the class order, filled facets, class kind, occasion, lesson side, dead audio) | `data/recording_facts/` |
 | Classes (multi-part units): title, how it was derived, parts in order | `data/classes/` |
 | Series (with their span in the work and their rank), and which otzer series is which HM series | `data/series/`, `data/series_links/` |
 | Cross-site file matches and class alignments | `data/matches/`, `data/class_matches/` |

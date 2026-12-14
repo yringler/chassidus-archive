@@ -135,9 +135,9 @@
 {"rid":47589,"class_uid":63197,"class_ord":15,"class_method":"hm_only","series_pos":15,"series_ids":[63197],"series_ids_method":{"63197":"own"},"course_id":775337483336,"course_method":"work_year"}
 {"rid":47590,"class_uid":63197,"class_ord":16,"class_method":"hm_only","series_pos":16,"series_ids":[63197],"series_ids_method":{"63197":"own"},"course_id":775337483336,"course_method":"work_year"}
 {"rid":47591,"class_uid":29149,"class_ord":129,"class_method":"hm_only","series_pos":35,"series_ids":[391490078],"series_ids_method":{"391490078":"own"},"course_id":651717257453,"course_method":"piece"}
-{"rid":47592,"class_uid":29149,"class_ord":202,"class_method":"hm_only","series_pos":62,"series_ids":[391490060],"series_ids_method":{"391490060":"own"},"course_id":437084143012,"course_method":"piece"}
-{"rid":47603,"class_uid":56077,"class_ord":60,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":400679115538,"course_method":"unit"}
-{"rid":47604,"class_uid":56077,"class_ord":176,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
+{"rid":47592,"class_uid":29149,"class_ord":202,"class_method":"hm_only","series_pos":30,"series_ids":[391490060],"series_ids_method":{"391490060":"own"},"course_id":437084143012,"course_method":"piece"}
+{"rid":47603,"class_uid":56077,"class_ord":82,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":400679115538,"course_method":"unit"}
+{"rid":47604,"class_uid":56077,"class_ord":177,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":47605,"class_uid":56077,"class_ord":237,"class_method":"hm_only","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":845914115353,"course_method":"piece"}
 {"rid":47606,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":1083820589836,"course_method":"piece"}
 {"rid":47607,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":1083820589836,"course_method":"piece"}

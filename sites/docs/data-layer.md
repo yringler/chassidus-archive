@@ -34,6 +34,7 @@ Only committed files, read through each dataset's `manifest.json` (the shard lis
 |---|---|
 | `../unified/data/{recordings,speakers,subjects,series,series_links,clusters,class_matches,flags}/` | the core model |
 | `../unified/data/vocab/*.json` | work order, rebbe order, parsha order and chumash, month names |
+| `../unified/data/recording_facts/` | data gaps 3, 9, 13, 15, 16, 17: `class_ord` for otzer `units[].ord`, and the per-recording facts carried into `RecordingDetail` ([Recording facts](#recording-facts)) |
 | `../unified/data/subject_sources/` | HM categories only: `label_script`, `label_no` (pipeline d1-6; `HmCategory.script`, `no`) |
 | `../unified/data/summary.json` | the counts `verify` must reproduce |
 | `../otzer/data/catalog/media/` | `url`, `mime`, `bitrate_kbps`, `filesize` of each otzer file |
@@ -183,11 +184,11 @@ The class **title** is the one thing derived from text here, and it is derived i
 
 Carried from unified `classes/`, `series/`, the new `placements/` (per recording) and `courses/` ([../../unified/docs/classes-courses.md](../../unified/docs/classes-courses.md)); `inputs.ts` reads `placements` and `courses` as optional datasets (empty when absent). Nothing here is derived in this build.
 
-- **`units.json`**: 6,048 units (was 5,949: 99 otzer `חלק` runs, `class_method` `chelek_run`, `title_method` `chelek_stem`, whose members are separate single-part shiurim joined by the pipeline). New optional keys: `class_method`, `l`, `work` / `work_method`, `piece_sid`, `primary_parts`, `run` (`{no, of, method}` when the speaker taught the maamar more than once in this source). `title_method` `speaker_parent`: an HM class named after its teacher is named by its parent category (Gopin's 19166 `סדר השתלשלות`).
+- **`units.json`**: 6,046 units (was 5,949: 97 otzer `חלק` runs, `class_method` `chelek_run`, `title_method` `chelek_stem`, whose members are separate single-part shiurim joined by the pipeline). New optional keys: `class_method`, `l`, `work` / `work_method`, `piece_sid`, `primary_parts`, `run` (`{no, of, method}` when the speaker taught the maamar more than once in this source). `title_method` `speaker_parent`: an HM class named after its teacher is named by its parent category (Gopin's 19166 `סדר השתלשלות`).
 - **`RecordingDetail.units[].primary`**: `true` on the row's primary class (an HM item in an album and a class, or under a year and a date, has one). Otzer rows of a `chelek_run` get that unit in `units`.
 - **`RecordingDetail.series_ids`** (`[{id, method: own | cluster}]`): the canonical row of a tier-A cluster also lists the series of its copies on the other site (Gopin's Yiddish Samach-Vav 1007594 gains 101 rows). `series_pos`: the row's place in its `series_id`. `course`: `{id, method}`. `title_part.method` `chelek`.
 - **`Series.r`** follows `series_pos` when every member has one, and `order_method` says how (`section_class_part`, `parsha_class_part`, `class_part`): section or parsha in book order, then class, then part, so two classes on one chapter no longer interleave (reb-chaim-shalom 1004111 had 118 breaks, now 0). `order` stays (`section` for the first two, `part` for `class_part`). `series_method` says how the series was gathered; three kinds are new: `hm_class` (189 HM classes that are a speaker's course: Kuntres uMaayan 30612, Reb Leibel's curriculum), `hm_shelf` (4, one speaker on a shared shelf), `otzer_subject` (21). `name_method` gains `hm_path_work` (716 `תניא - לקוטי אמרים / Series #1`), `hm_shelf_speaker`, `otzer_subject_lang`. `series.json` has 842 series (was 628).
-- **`courses.json`** (`Course[]`, new, in `ord` order): 3,883 courses: `id`, `speaker_id`, `method`, `name`, `work`, `r` (ordinals), `missing_parts`, `ord`. It reproduces reb-shlomo-kaplan's 120 courses; a speaker site can read it instead of joining in `lib.ts`.
+- **`courses.json`** (`Course[]`, new, in `ord` order): 3,847 courses: `id`, `speaker_id`, `method`, `name`, `work`, `r` (ordinals), `missing_parts`, `ord`. It reproduces reb-shlomo-kaplan's 120 courses; a speaker site can read it instead of joining in `lib.ts`.
 
 **[V]** `courses.json` 746 KB (168 KB gzip); `units.json` 2.5 MB (263 KB gzip), of which the new keys are about 370 KB of characters; `series.json` 1.3 MB (111 KB gzip).
 
@@ -216,6 +217,21 @@ Carried from unified `classes/`, `series/`, the new `placements/` (per recording
 - **Stories for a Hebrew day.** The luach day's `cal` (`cal:03-19`) is a subject; its zichronos recordings are the index rows with `src` `zichronos` whose `f` holds that subject (or, from detail rows, `cal` includes the sid); `calendar/counts.json` counts them with the rest. A month page uses the month sid (`cal:03`), whose `total` includes its days. Named days with no fixed date (`cal:bein_hametzarim`, `cal:shabbos_chazon`, `cal:aseres_yemei_teshuva`) come through the luach's `named`. Adar: the site has one `adar` key, so a title's Adar is `cal:06` (Adar, Adar II); only the index's Purim Katan is Adar I (`cal:13-14`). **[V]** 408 zichronos rows carry a calendar sid (240 of the listed 492); e.g. `cal:03-19` has zichronos rows.
 
 <a id="audio-policy"></a>
+<a id="recording-facts"></a>
+### Recording facts (data gaps 3, 9, 13, 15, 16, 17)
+
+From unified `recording_facts/` (`../../unified/docs/recording-facts.md`, `../../unified/data/README.md` "recording_facts"). Every key is optional and present only where set; the fixture has none of them.
+
+- **`units[].ord` on otzer classes** is now unified `class_ord`: the parts in `part_no` order. otzer's own parts list (`part_ids`) is in the string order of the titles (ט"ו and ט"ז before י), which is how reb-meilich 1005792, reb-leibel 1001944 and farkash's ולקחתם played 15, 16 before 10. Falls back to the list position when `class_ord` is null. The corrected `part_no` itself comes in `recordings/`.
+- **`RecordingDetail.part_no_method`**: `otzer_title_chelek`, `otzer_parts_list` or `hm_title`.
+- **`RecordingDetail.class_kind`** `{kind, method}`: `summary` (a סיכום / Summation row), `supplement` (השלמות), `course_part` (a part of a multi-part class). Use it to label a summary instead of testing the title.
+- **`RecordingDetail.occasion`** `{label, cal, method}` on farbrengens: the occasion to show beside a farbrengen's title (`סוכות`, `יט כסלו`, `מוצ״ש פרשת נח`). `cal` links the day's subject when there is one.
+- **`RecordingDetail.lesson`** `{key, no, side, method}`: rows with the same `key` are side a and side b of one lesson (jacobson's 165 Tanya and Igeres HaTeshuva lessons). `no` is the lesson number.
+- **`RecordingDetail.audio_status`** `{status, method}`: `dead` (HM serves 404 and no copy plays; also `dead: true`) or `dead_has_copy`.
+- **`RecordingDetail.fills`** `{sid: method}`: the sids unified added to `work`, `section`, `parsha` or `genre` (they are already in those lists and in `f`), and the rule that added each.
+- **`RecordingDetail.title_method`** (`strip_bidi`, `strip_bidi_rlo_part`): `title` had bidi control characters, removed upstream. **`rebbe_method`** (`piece_owner`): `rebbe` was cut to its piece's owner.
+- Sefer HaMaamarim Melukat and Sefer HaMaamarim on one row is right: `../../unified/data/vocab/work_relations.json` records them as `same_maamarim` (Melukat collects the Rebbe's maamarim that are also in his yearly volumes). Neither is a part of the other.
+
 ## Audio policy
 
 `config/audio-policy.json`, hand-edited, read by the pipeline:

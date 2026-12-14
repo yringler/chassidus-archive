@@ -1,6 +1,6 @@
 # Classes, series order and courses (pipeline d1-12, team 4)
 
-The speaker mini-sites (`../../sites/docs/integration-todo.md`, data gaps 2, 4, 5, 12 and the series names of 17) each worked around the same missing structure: which recordings are the parts of one class, in what order a series plays, which series a mirrored course's canonical rows belong to, what a "course" is, and which of a recording's several classes is its own. These are now fields, built by `scripts/units.py`, `scripts/series.py` (team 4 block), `scripts/series_order.py` (team 4 block) and `scripts/courses.py`, tested by `python3 -I scripts/test_units.py`. Counts below are from the build of 2026-12-14 (`data/summary.json`).
+The speaker mini-sites (`../../sites/docs/integration-todo.md`, data gaps 2, 4, 5, 12 and the series names of 17) each worked around the same missing structure: which recordings are the parts of one class, in what order a series plays, which series a mirrored course's canonical rows belong to, what a "course" is, and which of a recording's several classes is its own. These are now fields, built by `scripts/units.py`, `scripts/series.py` (team 4 block), `scripts/series_order.py` (team 4 block) and `scripts/courses.py`, tested by `python3 -I scripts/test_units.py`. Counts below are from the build of 2026-12-14 (`data/summary.json`), on top of team 3's `rec_facts.py` (`recording-facts.md`), which runs first: it corrects otzer `part_no` from the titles inside a shiur and fills work, parsha and genre.
 
 ## Why the data could not give these directly
 
@@ -16,17 +16,17 @@ A class is two or more recordings that are the parts of one class. `class_method
 
 | Method | Rule | Classes | Recordings |
 |---|---|---|---|
-| `otzer_parts` | an otzer shiur whose parts list holds two or more recordings (uid 1,000,000 + shiur_id) | 1,372 | 7,058 |
-| `chelek_run` | single-recording otzer shiurim of one speaker and `lang` whose titles end in `חלק <n>` with the same stem (`text_fields.title_part_chelek`, compared after `norm.norm`) and at least two distinct numbers; uid 1,000,000 + the smallest shiur_id; parts by the number | 99 | 485 |
+| `otzer_parts` | an otzer shiur whose parts list holds two or more recordings (uid 1,000,000 + shiur_id); parts by `part_no` as team 3 corrected it, then the list (the same order as `recording_facts.class_ord`, **[V]** equal on all 7,058) | 1,372 | 7,058 |
+| `chelek_run` | single-recording otzer shiurim of one speaker and `lang` whose titles end in `- חלק <n>` with the same stem (`units.title_part_chelek`, compared after `norm.norm`) and at least two distinct numbers; uid 1,000,000 + the smallest shiur_id; parts by the number | 97 | 478 |
 | `hm_category` | an HM category holding two or more recordings (uid = category id); a recording may be in several | 4,577 | 21,604 primary |
 
-**The chelek parse** (`text_fields.title_part_chelek`, recordings `title_part_method` `chelek`): an otzer title that ends in `חלק` and a Hebrew numeral or digits, optionally after a dash: `תניא פרק ז' – חלק א'` → (`תניא פרק ז'`, 1). It is read only on otzer rows that have no other part marker; HM titles ending in `חלק כ` are Likkutei Sichos volumes, and an otzer stem ending in `שיחות` (`… ליקוטי שיחות חלק ל`) is skipped for the same reason. **[V]** 7,535 otzer titles; of 99 runs, none has two recordings with the same part number, 8 have a hole (a part not uploaded), 3 do not start at part 1 (`אחת שאלתי – חלק ב'`, `ג'`, `ה'`: part 1 sits in another shiur).
+**The chelek parse** (`units.title_part_chelek`, recordings `title_part_method` `chelek`): team 3's parser, `rec_facts.OZ_CHELEK` and `heb_num` (one parser for both uses): the last `- חלק <n>` of an otzer title, at its end or before a short tag (`– חלק כ״ב – סיכום`), the numeral written the canonical way: `תניא פרק ז' – חלק א'` → (`תניא פרק ז'`, 1). Team 3 uses it for the parts inside one shiur; this uses it to join shiurim of one part each. Team 4's first parser also read a bare `… אלקים חלק ה׳` with no dash; with team 3's it is not read (22 titles fewer, 2 runs fewer). It is read only on otzer rows that have no other part marker; HM titles ending in `חלק כ` are Likkutei Sichos volumes, and an otzer stem ending in `שיחות` (`… ליקוטי שיחות חלק ל`) is skipped for the same reason. **[V]** 7,513 otzer titles; of 97 runs, none has two recordings with the same part number, 6 have a hole (a part not uploaded), 3 do not start at part 1 (`אחת שאלתי – חלק ב'`, `ג'`, `ה'`: part 1 sits in another shiur).
 
-Right: Wechter's `מאמר הרבי הריי״צ תש״ט ד״ה ונחה עליו רוח ה׳ – חלק א׳` … `ז׳` (seven shiurim) are one class; his `part_no`-1 rows in a class went from 30 to 499 of 610 (469 by `chelek_run`). Wilhelm's 1013300–1013302 (Miketz, `מי כה' אלקינו`, uploaded ג, א, ב) are one class in the order א, ב, ג. Wrong or missed: titles spelled differently between parts (`מהות הבינוני – … חלק א'` against `מהות בינוני … חלק ב`) stay apart; titles with no part word have nothing to join on; most of Wechter's 111 rows left over are of these two kinds.
+Right: Wechter's `מאמר הרבי הריי״צ תש״ט ד״ה ונחה עליו רוח ה׳ – חלק א׳` … `ז׳` (seven shiurim) are one class; his otzer rows with `part_no` 1 in a class went from 30 to 491 of 609 (462 by `chelek_run`). Wilhelm's 1013300–1013302 (Miketz, `מי כה' אלקינו`, uploaded ג, א, ב) are one class in the order א, ב, ג. Wrong or missed: titles spelled differently between parts (`מהות הבינוני – … חלק א'` against `מהות בינוני … חלק ב`) stay apart; titles with no part word have nothing to join on; most of Wechter's 118 rows left over are of these two kinds.
 
 **Primary class** (`placements.class_uid`, `class_ord`, `class_method`). An otzer recording is in at most one class. Of an HM item's categories that are classes, the primary is the one under the item's series, then the one with the fewest recordings, then the one HM lists first, then the lowest uid (`hm_only` when there is one, `hm_primary` when the rule chose: **[V]** 13,722 and 7,882). Ofen's 97 farbrengen rows filed under both their year and their date get one primary each (the rule picks the smaller event folder, e.g. 38058 `סוכות ה׳תשע״ג`); a `Trending` shelf of 308 recordings never wins over a class.
 
-**Class columns.** `speaker_id` (most common), `lang` / `lang_method` and `work` / `work_method` (`members_all`: every member carries it, **[V]** all 6,048 for `lang`, 3,544 for `work`; `members_most`: more than half; else null), `piece_sid` (more than half carry it), `primary_parts`.
+**Class columns.** `speaker_id` (most common), `lang` / `lang_method` and `work` / `work_method` (`members_all`: every member carries it, **[V]** all 6,046 for `lang`, 3,543 for `work`; `members_most`: more than half; else null), `piece_sid` (more than half carry it), `primary_parts`.
 
 **Title of a class named after its teacher** (`title_method` `speaker_parent`, **[V]** 86): an HM category typed `speaker` is named by its parent category: Gopin's 19166 and 19145 (`ר' זלמן גופין`) become `סדר השתלשלות` and `השגת החיוב-השגת השלילה`; Oster's 63397 / 63398 (`Reb Fishel Oster`) become `Posach Eliyahu (5715)` and `Boruch SheAsah Nisim (5715)`. `source_title` keeps the name. A chelek run's title is its stem (`chelek_stem`, 99).
 
@@ -50,11 +50,11 @@ Every recording with a `series_id` has its place in it, from 1 (`series_order.me
 
 | Method | When | Order | Series |
 |---|---|---|---|
-| `section_class_part` | more than half the members carry a section (and, if they carry a parsha too, more than half carry a numbered one: a chapter, a year) | first section in book order, then class, then part | 446 |
-| `parsha_class_part` | more than half carry a `parsha` and no more than half a numbered section | parsha in book order, then section, then class, then part | 212 |
-| `class_part` | otherwise | class, then part | 132 |
+| `section_class_part` | more than half the members carry a section (and, if they carry a parsha too, more than half carry a numbered one: a chapter, a year) | first section in book order, then class, then part | 414 |
+| `parsha_class_part` | more than half carry a `parsha` and no more than half a numbered section | parsha in book order, then section, then class, then part | 262 |
+| `class_part` | otherwise | class, then part | 114 |
 
-Within one place, classes are ordered by their hemshech maamar (`vocab/hemshechim.json`) and then by their first recording (the lowest rid: upload order on both sites); a class's parts by `class_ord`; a row in no class is a class of its own, by `part_no`. Classes that break another's run: **[V]** 0 in 1004111 (was 118), 1002211 (76), 1003969 (45), 1003497 (33), 1005044 (33), 1003848 (4), 1013182, 1013151, 1004287, 1010822, 1004602. Wilhelm's Torah Or now plays Lech Lecha, Vayera, Chayei Sarah … each maamar's parts together. What it cannot do: the order of maamarim inside a parsha is still upload order (no source has the printed order), and a class spanning two sections is split between them.
+Within one place, classes are ordered by their hemshech maamar (`vocab/hemshechim.json`) and then by their first recording (the lowest rid: upload order on both sites); a class's parts by `class_ord` (for otzer, team 3's corrected `part_no` order); a row in no class is a class of its own, by `part_no`. Classes that break another's run: **[V]** 13 in all series (12 in 56059, where a class spans two sections), 0 in 1004111 (was 118), 1002211 (76), 1003969 (45), 1003497 (33), 1005044 (33), 1003848 (4), 1013182, 1013151, 1004287, 1010822, 1004602. Wilhelm's Torah Or now plays Lech Lecha, Vayera, Chayei Sarah … each maamar's parts together. What it cannot do: the order of maamarim inside a parsha is still upload order (no source has the printed order), and a class spanning two sections is split between them.
 
 ## Courses (`courses/`, `courses.py`)
 
@@ -65,12 +65,12 @@ A course is one speaker's recordings of one thing he taught. The rule is the joi
 | `class` (new) | its series is an `hm_class` series whose recordings carry two or more pieces: the class is a course through several maamarim | 16 |
 | `piece` | `piece_sid` (every language and run of the maamar) | 1,727 |
 | `section` | its series' `section_scope` is one section | 57 |
-| `work_year` | its deepest work, when it has a `year` or its series has no scope | 160 |
-| `series` | its series | 27 |
-| `unit` | its largest class of the same speaker, then the lowest uid | 1,536 |
-| `stem` | `title_stem` | 360 |
+| `work_year` | its deepest work, when it has a `year` or its series has no scope | 163 |
+| `series` | its series | 9 |
+| `unit` | its largest class of the same speaker, then the lowest uid | 1,517 |
+| `stem` | `title_stem` | 358 |
 
-A non-canonical recording takes its canonical member's course (`cluster`). **[V]** 3,883 courses; 28,413 recordings in one. `missing_parts` (method `part_numbers`) lists the numbers from 1 to the highest part number (`title_part`, else `part_no`) that no member carries (311 courses have one). `course_ord` (method `speaker_work_place`) ranks all courses: speaker (most recordings first), the course's top work in book order, its first recording's parsha or section, its hemshech maamar, its year, its first rid.
+A non-canonical recording takes its canonical member's course (`cluster`). **[V]** 3,847 courses; 27,743 recordings in one (team 3 tags 731 otzer talks `genre:ideas`, which are in no course). `missing_parts` (method `part_numbers`) lists the numbers from 1 to the highest part number (`title_part`, else `part_no`) that no member carries (308 courses have one). `course_ord` (method `speaker_work_place`) ranks all courses: speaker (most recordings first), the course's top work in book order, its first recording's parsha or section, its hemshech maamar, its year, its first rid.
 
 **Check against Kaplan.** Over Reb Shlomo Kaplan's canonical rows the pipeline gives 120 courses (80 piece, 22 unit, 9 section, 6 stem, 3 work_year), the same 120 member sets the site's join gives on the data before this change; the `class` rule changes none of his.
 

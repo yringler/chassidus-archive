@@ -13,7 +13,8 @@ Columns:
   spoken_lang         the spoken language, set only by overrides/language.json (null = not established).
                       This is where spoken language lives: `lang` stays the site label
   duration_s          otzer length_s or the MP3-header estimate; HM duration_s
-  part_no             otzer: position in the class's part list (1-based); HM: the part number in the title
+  part_no             otzer: position in the class's part list (1-based); HM: the part number in the title.
+                      Corrected by rec_facts.py (data gap 3; method in recording_facts.part_no_method)
   rebbe, work, section, parsha, cal, year, genre, topics   lists of sids (subjects facets; otzer: the class's)
   section_method      (d1-8) {section sid: method} for a section the subjects facets did not give: the Sefer
                       HaMaamarim year section (`piece`: the recording's piece hangs under it; `work_year`: tagged
@@ -54,7 +55,8 @@ Columns:
 Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in the series), decision a
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
 
-Emits: recordings (key rid); hemshech_maamarim (key rid), from hemshech.py (pipeline d1-6): which maamar of
+Emits: recordings (key rid); recording_facts (key rid, data gaps 3/9/13/15/16/17, team 3): the methods of the
+corrections rec_facts.py makes to part_no, title, rebbe and the facets, and the new per-recording facts; hemshech_maamarim (key rid), from hemshech.py (pipeline d1-6): which maamar of
 a hemshech each recording of one studies, with the method; tanya_yomi (key tyid, d1-10): one row per Tanya
 Yomi portion with the chapters it covers and the daily-Tanya recordings of it (tanya_yomi.py). Re-emits series (key ser_id), from
 series_order.py (pipeline d1-9): each series' span in its work (from its members' `section`) and its rank.
@@ -68,6 +70,7 @@ import ids
 import norm
 import class_titles
 import courses
+import rec_facts  # data gaps 3, 9, 13, 15, 16, 17 (team 3)
 import series_order
 import tanya_yomi
 import text_fields
@@ -275,13 +278,6 @@ def run(ctx):
             r['section'] = r['section'] + [y[0]]
         r['section_method'] = {y[0]: y[1]} if y else None
     rows.sort(key=lambda r: r['rid'])
-    # ---- team 4 (d1-12): classes and primary class (units.py), series positions and mirrored-course series
-    # (series_order.positions), courses (courses.py). Begin block. ----
-    class_rows = units.apply(ctx, rows)
-    series_order.positions(ctx, rows)
-    courses.apply(ctx, rows, class_rows)
-    units.emit_placements(ctx, rows)
-    # ---- team 4: end block. ----
     full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap
         for k in ('topics', 'hm_category_ids'):
@@ -315,6 +311,22 @@ def run(ctx):
 
     # d1-10: the Tanya chapters of each daily-Tanya portion, from the schedule (never the title)
     ty_rows = tanya_portions(ctx, rows)
+
+    # ---- data gaps 3, 9, 13, 15, 16, 17 (team 3): per-recording facts, each with its method (rec_facts.py)
+    ctx.emit('recording_facts', rec_facts.apply(ctx, rows), 'rid')
+    # ---- end team 3
+    # ---- team 4 (d1-12): classes and primary class (units.py), series positions and mirrored-course series
+    # (series_order.positions), courses (courses.py).
+    # After team 3's rec_facts: classes order otzer parts by its corrected part_no. Begin block. ----
+    class_rows = units.apply(ctx, rows)
+    series_order.positions(ctx, rows)
+    courses.apply(ctx, rows, class_rows)
+    units.emit_placements(ctx, rows)
+    for r in rows:                              # the chelek title parse lengthens rows: keep the 2,000 cap
+        for k in ('topics', 'hm_category_ids'):
+            while r[k] and len(xref_dump(r)) > 1900:
+                r[k] = r[k][:-1]
+    # ---- team 4: end block. ----
 
     # language overrides: series first, then single recordings
     by_rid = {r['rid']: r for r in rows}

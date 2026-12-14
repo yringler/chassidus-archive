@@ -6,10 +6,10 @@ returns the rows of `classes/` (data/README.md "classes"; docs/series-order.md "
 
 A class is a set of two or more recordings that are the parts of one class:
   otzer_parts   an otzer shiur whose parts list (`part_ids`) holds two or more recordings; uid 1,000,000 +
-                shiur_id; parts in the list's order.
+                shiur_id; parts by `part_no` (corrected by rec_facts.py from the titles), then the list's order.
   chelek_run    (new) otzer uploads many classes one part at a time, each part its own shiur, titled
                 '<stem> – חלק א\'', '<stem> – חלק ב\'' ... Recordings of single-recording shiurim with the same
-                speaker, `lang` and stem (`text_fields.title_part_chelek`, compared after `norm.norm`) whose part
+                speaker, `lang` and stem (`title_part_chelek`, on team 3's `rec_facts.OZ_CHELEK`; compared after `norm.norm`) whose part
                 numbers are two or more distinct numbers are one class; uid 1,000,000 + the smallest shiur_id
                 of the run (that shiur holds one recording, so it is never an otzer_parts class); parts by the
                 title's number, then rid. The run's title is the stem (title_method `chelek_stem`).
@@ -47,6 +47,7 @@ ctx.state['units.of_rid']: {rid: [(uid, ord), ...]} every class of each recordin
     python3 -I scripts/test_units.py      # tests
 """
 import collections
+import re
 
 import class_titles
 import ids
@@ -97,6 +98,24 @@ def primary_hm(item, members, cats, ser_cat=None):
 
 
 # ---------------------------------------------------------------- otzer runs
+
+def title_part_chelek(title):
+    """(stem, n, 'chelek') for an otzer title whose last `- חלק <n>` (team 3's `rec_facts.OZ_CHELEK`, the number
+    by `rec_facts.heb_num`: one parser for both) is its end, or is followed only by a short tag in a dash or
+    brackets; else (None, None, None). The stem is the title (quotes unified) before the marker. A stem ending in
+    `שיחות` is a Likkutei Sichos volume, not a part."""
+    import rec_facts
+    t = norm.unify_quotes(title or '').strip()
+    ms = list(rec_facts.OZ_CHELEK.finditer(t))
+    if not ms:
+        return None, None, None
+    m = ms[-1]
+    stem = t[:m.start()].strip(' -–—,')
+    n = rec_facts.heb_num(m.group(1))
+    if not stem or not n or re.search(r'שיחות$', stem):
+        return None, None, None
+    return stem, n, 'chelek'
+
 
 def chelek_runs(rows, single_shiur):
     """Group otzer recordings into `chelek_run` classes. `rows`: otzer rows carrying `title_stem`,
@@ -172,10 +191,10 @@ def apply(ctx, rows):
     src = {r['src_id']: r for r in ctx.rows('subject_sources') if r['src_kind'] == 'hm_category'}
     by_rid = {r['rid']: r for r in rows}
 
-    # the Hebrew part marker on otzer titles (text_fields.title_part_chelek), where no other marker was read
+    # the Hebrew part marker on otzer titles (team 3's parser, rec_facts.OZ_CHELEK), where no other marker was read
     for r in rows:
         if r['src'] == 'otzer' and r['title_part_method'] is None:
-            stem, n, how = text_fields.title_part_chelek(r['title'])
+            stem, n, how = title_part_chelek(r['title'])
             if how:
                 r.update({'title_stem': stem, 'title_part': n, 'title_part_method': how})
 
@@ -185,6 +204,11 @@ def apply(ctx, rows):
         mem = [by_rid[ids.rid_otzer(p)] for p in s['part_ids'] if ids.rid_otzer(p) in by_rid]
         shiur_size[s['shiur_id']] = len(mem)
         if len(mem) >= 2:
+            # parts by part_no (corrected by rec_facts.py, team 3: the titles' `חלק <n>` when every part has a
+            # distinct one), then the parts list, then rid: the same order as rec_facts' class_ord
+            pos = {p: i for i, p in enumerate(s['part_ids'])}
+            mem.sort(key=lambda r: (r['part_no'] if r['part_no'] is not None else 10 ** 6,
+                                    pos.get(r['otzer_media_id'], 10 ** 6), r['rid']))
             src_title = (s['display_title'] or '').strip() or mem[0]['title']
             classes.append((ids.uid_otzer(s['shiur_id']), 'otzer', 'otzer_parts', src_title, mem))
     runs = chelek_runs([r for r in rows if r['src'] == 'otzer'],

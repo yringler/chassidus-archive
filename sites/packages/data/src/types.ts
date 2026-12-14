@@ -554,6 +554,26 @@ export interface RecordingDetail {
    * builds and the fixture.
    */
   tanya_portion?: TanyaPortion | null;
+  /*
+   * Data gaps 3, 9, 13, 15, 16, 17 (team 3), from unified `recording_facts/`
+   * (`../unified/docs/recording-facts.md`). Each key only where set; absent in older builds and the fixture.
+   */
+  /** How `part_no` was read: `otzer_title_chelek` (the class's titles number every part), `otzer_parts_list`, `hm_title`. */
+  part_no_method?: PartNoMethod;
+  /** A summary, a supplement (השלמות) or a part of a multi-part class, and how that is known. */
+  class_kind?: { kind: ClassKind; method: 'title' | 'hm_event_label' | 'class_parts' };
+  /** A farbrengen's occasion: the `cal` subject's label (method `cal`) or the HM event label less its year. */
+  occasion?: Occasion;
+  /** The two sides (a, b) of one taped lesson, joined by `key`, from the HM audio file name. */
+  lesson?: Lesson;
+  /** HM answers 404 for the file: `dead` (no copy plays either) or `dead_has_copy`. */
+  audio_status?: { status: AudioStatus; method: 'hm_media_head' };
+  /** Sids added upstream to `work`, `section`, `parsha` or `genre`, each with the rule that added it. */
+  fills?: Record<Sid, FillMethod>;
+  /** `title` had bidi controls, removed upstream (`strip_bidi`; `strip_bidi_rlo_part`: also `21#` -> `#12`). */
+  title_method?: 'strip_bidi' | 'strip_bidi_rlo_part';
+  /** `rebbe` was cut to its piece's owner (the row named two Rebbeim). */
+  rebbe_method?: 'piece_owner';
   series_id: SeriesId | null;
   /** Tier-A cluster; null when the row is in none. */
   cluster: ClusterRef | null;
@@ -954,6 +974,26 @@ export interface TanyaChapter {
 }
 
 export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
+
+/** Data gaps (team 3), unified `recording_facts/`: see `RecordingDetail.part_no_method` and the fields after it. */
+export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title';
+export type ClassKind = 'summary' | 'supplement' | 'course_part';
+export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
+export type AudioStatus = 'dead' | 'dead_has_copy';
+export interface Occasion {
+  label: string;
+  /** The one `cal` day sid the farbrengen was held on (method `cal`); null for `hm_event_label`. */
+  cal: Sid | null;
+  method: 'cal' | 'hm_event_label';
+}
+export interface Lesson {
+  /** Shared by the two sides: `<first HM category>:<lesson>`. */
+  key: string;
+  /** The lesson number (`lesson_149`) or the part number of a `…_part_2a` file. */
+  no: number;
+  side: 'a' | 'b';
+  method: 'hm_file_lesson_side' | 'hm_file_lead_side' | 'hm_file_part_side';
+}
 
 /** `RecordingDetail.tanya_portion`: unified `recordings.tanya_portion` as is. */
 export interface TanyaPortion {

@@ -108,10 +108,10 @@
 {"rid":1007848,"class_uid":1007847,"class_ord":2,"class_method":"otzer_parts","series_pos":118,"series_ids":[1007732],"series_ids_method":{"1007732":"own"},"course_id":162342907427,"course_method":"cluster"}
 {"rid":1007849,"class_uid":1007847,"class_ord":3,"class_method":"otzer_parts","series_pos":119,"series_ids":[1007732],"series_ids_method":{"1007732":"own"},"course_id":162342907427,"course_method":"cluster"}
 {"rid":1007850,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":42,"series_ids":[1007732],"series_ids_method":{"1007732":"own"},"course_id":162342907427,"course_method":"cluster"}
-{"rid":1007854,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":1,"series_ids":[1007854],"series_ids_method":{"1007854":"own"},"course_id":686652919905,"course_method":"series"}
+{"rid":1007854,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":1,"series_ids":[1007854],"series_ids_method":{"1007854":"own"},"course_id":null,"course_method":null}
 {"rid":1007855,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":33,"series_ids":[1005840],"series_ids_method":{"1005840":"own"},"course_id":null,"course_method":null}
 {"rid":1007856,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":34,"series_ids":[1005840],"series_ids_method":{"1005840":"own"},"course_id":null,"course_method":null}
-{"rid":1007857,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":137,"series_ids":[1005595],"series_ids_method":{"1005595":"own"},"course_id":124918505955,"course_method":"series"}
+{"rid":1007857,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":137,"series_ids":[1005595],"series_ids_method":{"1005595":"own"},"course_id":null,"course_method":null}
 {"rid":1007858,"class_uid":1007858,"class_ord":1,"class_method":"otzer_parts","series_pos":86,"series_ids":[1007594],"series_ids_method":{"1007594":"own"},"course_id":507362236204,"course_method":"cluster"}
 {"rid":1007859,"class_uid":1007858,"class_ord":2,"class_method":"otzer_parts","series_pos":87,"series_ids":[1007594],"series_ids_method":{"1007594":"own"},"course_id":507362236204,"course_method":"piece"}
 {"rid":1007860,"class_uid":1007858,"class_ord":3,"class_method":"otzer_parts","series_pos":88,"series_ids":[1007594],"series_ids_method":{"1007594":"own"},"course_id":507362236204,"course_method":"cluster"}

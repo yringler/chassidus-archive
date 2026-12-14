@@ -1,0 +1,6 @@
+{
+ "about":"Hand-made: how two works that a recording can carry together relate (data gap 17, scripts/rec_facts.py; docs/recording-facts.md). relation `same_maamarim`: every maamar of `work` is also printed in `also_in`, in the series of `rebbe`, arranged differently; neither is a part of the other, so a recording tagged with both is right and no Subject.parent joins them. A site that lists both may show `work` beside or under `also_in`, never as a part of it.",
+ "relations":[
+  {"work":"work:sefer_hamaamarim_melukat","relation":"same_maamarim","also_in":"work:sefer_hamaamarim","also_in_section":"sec:sefer_hamaamarim:rebbe","rebbe":"rebbe:rebbe","by":"team 3 (data gaps)","note":"Melukat (6 volumes, by the calendar) collects the Rebbe's maamarim of 5711-5752, which are also in his yearly Sefer HaMaamarim volumes (the fourth series, from 5711). otzer files them under both (litwork 'חלק ד׳ | ספר המאמרים תשכ\"ו')."}
+ ]
+}

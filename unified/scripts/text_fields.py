@@ -139,26 +139,8 @@ def numbered_division(title, words):
     return out
 
 
-# ---- team 4 (d1-12, order and courses): Hebrew part markers and second runs. Begin block. ----
-# An otzer title that ends in a Hebrew part word: 'תניא פרק ז\' – חלק א\'', 'מאמר ... אלקים חלק ה׳'. The number is
-# a Hebrew numeral (or digits). Otzer uploads many classes one part at a time, each part its own shiur, so this is
-# the only place the parts of such a class are tied together (units.py `chelek_runs`). Not applied to HM titles:
-# there `… חלק כ` is a Likkutei Sichos volume. A stem that ends in 'שיחות' is a volume too ('… ליקוטי שיחות חלק ל').
-CHELEK_PART = re.compile(r'^(.*?)[\s\-–—,]*(?<![א-ת])חלק\s*([א-ת]{1,3}["״]?[א-ת]?|\d{1,3})\s*[\'׳]?\s*$')
-
-
-def title_part_chelek(title):
-    """(stem, n, 'chelek') for a title that ends in 'חלק <number>', else (None, None, None)."""
-    t = (title or '').strip()
-    m = CHELEK_PART.match(t)
-    if not m:
-        return None, None, None
-    stem = m.group(1).strip(' -–—,')
-    n = _num(m.group(2))
-    if not stem or n is None or n < 1 or re.search(r'שיחות$', stem):
-        return None, None, None
-    return stem, n, 'chelek'
-
+# ---- team 4 (d1-12, order and courses): second runs of a maamar. Begin block. ----
+# (The otzer `חלק <n>` part marker is team 3's `rec_facts.OZ_CHELEK`; units.title_part_chelek reads it.)
 
 # A second run of a maamar on otzer: 'זאת חוקת תשכ"ט מסלול אחרת' (another track through the same maamar).
 RUN_MARKER = re.compile(r'מסלול\s+(?:אחר|אחרת|שני|ב[\'׳]?)(?![א-ת])')
@@ -168,3 +150,25 @@ def run_marker(title):
     """True when an otzer class title says it is another run ('מסלול אחרת') of a maamar."""
     return bool(RUN_MARKER.search(title or ''))
 # ---- team 4: end block. ----
+
+
+# ---- data gap 17 (rec_facts.py, team 3): bidi controls in titles ---------------------------------------------
+# Unicode bidi controls (LRM/RLM, the embeddings and overrides, the isolates, ALM) that some HM uploads carry.
+BIDI = re.compile('[‎‏‪-‮⁦-⁩؜]')
+# a part marker typed under a right-to-left override: logical '21#' displays as '#12'
+RLO_PART = re.compile(r'(?<![#\d])(\d+)#\s*$')
+
+
+def clean_title(title):
+    """(title, method): the title without bidi control characters, method `strip_bidi`; when the title was under
+    a right-to-left override (U+202E) and ends in digits then `#`, the marker as it displayed (`21#` -> `#12`),
+    method `strip_bidi_rlo_part`. (title, None) when there is nothing to clean."""
+    if not title or not BIDI.search(title):
+        return title, None
+    t = BIDI.sub('', title).strip()
+    if '‮' in title:
+        m = RLO_PART.search(t)
+        if m:
+            return t[:m.start()] + '#' + m.group(1)[::-1], 'strip_bidi_rlo_part'
+    return t, 'strip_bidi'
+# ---- end data gap 17 ------------------------------------------------------------------------------------------
