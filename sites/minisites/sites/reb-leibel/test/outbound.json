@@ -1,0 +1,578 @@
+{
+ "site": "reb-leibel",
+ "note": "Links leaving /reb-leibel/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/reb-leibel/",
+    "/reb-leibel/404.html",
+    "/reb-leibel/about/"
+   ],
+   "pages": 137
+  },
+  {
+   "href": "/hemshechim/",
+   "from": [
+    "/reb-leibel/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/acharei/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ashreichem/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/bayom-hashmini/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/eileh-hadevarim/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/eileh-toldos-noach/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/im-bechukosai/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/kadosh-ata/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-hamitzva/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ko-amar/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/kol-hashoneh/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/lulav-vaarava/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/shuva-yisroel/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/tiku-bachodesh/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/umikneh-rav/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayechulu/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayomer-lech-lecha-5667/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehavi-amar/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehaya-ki-savo-5667/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehaya-ki-savo/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vehaya-or-halevana/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/yom-tov-shel-rosh-hashana/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/zeh-hayom/",
+   "from": [
+    "/reb-leibel/sefarim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/",
+   "from": [
+    "/reb-leibel/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/03a6fbcb81/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/04049eb33a/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0a542fe48d/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/10c6eed8c2/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/11c4c86a9c/",
+   "from": [
+    "/reb-leibel/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/14739a5ed9/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/201d7d2fd6/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/261897a9dd/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2aac130e08/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/34423d8864/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/37f4a26315/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3836d18731/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3ae13af4db/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4084b2a371/",
+   "from": [
+    "/reb-leibel/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/41494834ce/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/42152a835f/",
+   "from": [
+    "/reb-leibel/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/427309c186/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/45a715467d/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4d854eee99/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5441b9d061/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5b2e6053ea/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5b7b63f48e/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5c98e6fb12/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/636daeaff5/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/67e7e6ae7a/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6c04bb5e53/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/7e758e552f/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/84e3be9f40/",
+   "from": [
+    "/reb-leibel/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/859d125eff/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/99df57f889/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9ca65a92c6/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9cb6354d1c/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9f66232307/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a02bce52d8/",
+   "from": [
+    "/reb-leibel/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b01a4b1e20/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b333c6a43c/",
+   "from": [
+    "/reb-leibel/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b74502d75b/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b9a56a481e/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/bc5e0b50d8/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c2856faffb/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c83683741b/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c93202bfce/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/cbe58832e3/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d2808e9060/",
+   "from": [
+    "/reb-leibel/sefarim/sefer-hamaamarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d414db78c5/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d5192886dd/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/df63405a81/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/eae44e67a1/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ed537cc21c/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f5d96c471c/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f771bbab33/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ffc7dd8b1a/",
+   "from": [
+    "/reb-leibel/sefarim/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ffdd30d26d/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/reb-leibel/",
+    "/reb-leibel/404.html",
+    "/reb-leibel/about/"
+   ],
+   "pages": 137
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 825,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/100",
+   "https://archive.shiurim.torahlearningtools.com/r/1000",
+   "https://archive.shiurim.torahlearningtools.com/r/1001",
+   "https://archive.shiurim.torahlearningtools.com/r/1001643",
+   "https://archive.shiurim.torahlearningtools.com/r/1001644"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 629,
+  "otzerhachassidus.com": 1
+ }
+}

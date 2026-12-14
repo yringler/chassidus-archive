@@ -209,6 +209,10 @@
       "about": "mini-site spec: rambam — רמב\"ם, פרק ליום ושלושה פרקים"
     },
     {
+      "path": "docs/minisites/reb-leibel.md",
+      "about": "mini-site spec: reb-leibel — ר' ליבל אלטיין"
+    },
+    {
       "path": "docs/minisites/reb-yoel.md",
       "about": "mini-site spec: reb-yoel — ר' יואל כהן"
     },
