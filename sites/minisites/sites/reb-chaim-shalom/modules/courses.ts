@@ -12,6 +12,7 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
+import { sections, type Sec } from '../../../framework/modules/util';
 import { allCourses, byRebbe, courseCards, coursesHtml, params, rebbeAnchor, rebbeLabel, strList, type Course } from './lib';
 
 const rcCourses: ModuleDef = {
@@ -35,7 +36,13 @@ const rcCourses: ModuleDef = {
       const nav = groups.length > 2
         ? `<nav class="ry-jump" aria-label="${esc(page.title.en)}"><ul class="chips">${groups.map((g) => `<li><a href="#${rebbeAnchor(g.rebbe)}">${rebbeLabel(ctx, g.rebbe)} <span class="ms-n">${num(g.courses.length)}</span></a></li>`).join('')}</ul></nav>`
         : '';
-      body = nav + groups.map((g) => `<section class="rc-rebbe-g" id="${rebbeAnchor(g.rebbe)}"><h2>${rebbeLabel(ctx, g.rebbe)} <span class="ry-h-n">${ctx.statsHtml(g.courses.flatMap((c) => c.rows))}</span></h2>${courseCards(ctx, g.courses)}</section>`).join('');
+      // A closed group per Rebbe (the largest open), so the board fits in two screens; the chips above are its index.
+      const secs: Sec[] = groups.map((g) => {
+        const gr = g.courses.flatMap((c) => c.rows);
+        return { id: rebbeAnchor(g.rebbe), label: rebbeLabel(ctx, g.rebbe), count: gr.length, hours: Math.round(gr.reduce((a, r) => a + (r.duration_s ?? 0), 0) / 360) / 10, body: `<div class="rc-rebbe-g">${courseCards(ctx, g.courses)}</div>` };
+      });
+      const big = [...secs].sort((a, b) => b.count - a.count)[0];
+      body = nav + sections(ctx, secs, { index: 'none', closed: secs.length > 1, open: big ? [big.id] : [] });
     }
     const more = (Array.isArray(p['more']) ? p['more'] : []) as { href: string; label: Bilingual; where?: unknown }[];
     const moreHtml = more.length

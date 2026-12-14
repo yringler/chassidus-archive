@@ -242,9 +242,9 @@ const course: ModuleDef = {
       const rows = chunks.flatMap((c) => c.rows.map((r, i) => ({ r, at: c.start + i, c })));
       const first = rows[0]?.at ?? 0;
       const ps = partStrip(ctx, rows.length, 20);
-      strip = ps.strip.replace(/#p-(\d+)">(\d+)–(\d+)</g, (_m, a: string) => {
+      strip = ps.strip.replace(/#p-(\d+)">(\d+)–(\d+)</g, (_m, a: string, _b: string, z: string) => {
         const f = first + Number(a);
-        const t = Math.min(first + rows.length, f + 19);
+        const t = first + Number(z);
         return `#p-${f}">${num(f)}–${num(t)}<`;
       });
       const ttl = (r: RecordingDetail) => `<span dir="auto">${esc((r.title.trim() || r.id).slice(0, 48))}</span>`;

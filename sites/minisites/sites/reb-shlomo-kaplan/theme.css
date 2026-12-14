@@ -152,3 +152,33 @@ ms-player::part(play) { background: var(--kp-ink); color: #fbf9f3; }
 /* Ten sefer doors: two to a row on a phone, not ten screens of cards. */
 .kp-sefdoors ul, .kp-yeardoors ul { grid-template-columns: repeat(auto-fill, minmax(min(10rem, 45%), 1fr)); }
 @media (max-width: 40rem) { .kp-sefdoors .ms-door { padding: var(--wa-space-xs) var(--wa-space-s); } .kp-sefdoors .ms-door-t { font-size: var(--wa-font-size-m); } }
+/* Home from 64rem: two columns (the hero beside the language doors; Start here beside the long courses;
+   the sefarim beside this week), and compact sefer and year doors, so the home fits in two screens
+   (check:heights). */
+@media (min-width: 64rem) {
+  main[data-module="site:home"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--wa-space-2xl); align-items: start; grid-template-areas: "hero langs" "start long" "sef week"; }
+  main[data-module="site:home"] > * { min-width: 0; }
+  main[data-module="site:home"] > .kp-hero { grid-area: hero; }
+  main[data-module="site:home"] > .kp-langs { grid-area: langs; align-self: end; }
+  main[data-module="site:home"] > .kp-start-s { grid-area: start; }
+  main[data-module="site:home"] > .kp-long { grid-area: long; }
+  main[data-module="site:home"] > .kp-sefarim { grid-area: sef; }
+  main[data-module="site:home"] > .kp-week { grid-area: week; }
+  main[data-module="site:home"] > .ms-continue { grid-column: 1 / -1; }
+  .kp-hero h1 { font-size: 3rem; }
+  .kp-start-cols { grid-template-columns: 1fr; gap: var(--wa-space-s); }
+  .kp-start a { padding-block: 0.25rem; }
+  .kp-long .kp-courses > li > a { padding-block: 0.2rem; }
+  .kp-sefdoors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wa-space-2xs); }
+  .kp-sefdoors .ms-door, .kp-yeardoors .ms-door { padding: var(--wa-space-2xs) var(--wa-space-s); min-block-size: 0; }
+  .kp-sefdoors .ms-door-t { font-size: var(--wa-font-size-m); }
+  .kp-yeardoors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kp-yeardoors .ms-door-t { font-size: var(--wa-font-size-l); }
+  .kp-langdoors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kp-langdoors .ms-door-t { font-size: var(--wa-font-size-xl); }
+  .kp-week .ms-today { padding-block: 0; }
+  .kp-week .ms-today p { margin-block: 0.2em; }
+  .kp-week .ms-today :is(h2, h3) { font-size: var(--wa-font-size-l); margin-block: 0.2em; }
+  .kp-week .ms-today .ms-listbar { margin-block: 0.3em; }
+  .kp-week .ms-today :is(.ms-card, .ms-today-card) { padding: var(--wa-space-s); }
+}

@@ -4,9 +4,6 @@
    "page-slice": 4,
    "page-speaker": 5
   },
-  "mini/_root": {
-   "home": 1
-  },
   "mini/farbrengen": {
    "site:day": 1
   },

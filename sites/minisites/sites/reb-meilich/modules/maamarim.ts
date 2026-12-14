@@ -35,6 +35,8 @@ function decadeHtml(d: number): string {
   return `<span class="ui-en">${d}s</span><span class="ui-he" lang="he" dir="rtl">${hebYear(d)}–${hebYear(d + 9)}</span>`;
 }
 
+/** More maamarim than this on one page: closed groups (see render). */
+const MANY_LINES = 12;
 const maamarim: ModuleDef = {
   name: 'site:maamarim',
   pages(route, ctx) {
@@ -114,6 +116,10 @@ const maamarim: ModuleDef = {
     });
     // A maamar group is a few catalogue lines (a maamar per line), not its shiurim: open, with the index
     // above. The group of rows on no maamar lists shiurim themselves, so it starts closed.
+    // Past MANY_LINES maamarim in all, the groups close (the first stays open) and their closed
+    // summaries are the index, so the page fits in two screens (check:heights).
+    const lines = keys.reduce((a, k) => a + (groups.get(k)?.sids.length ?? 0), 0);
+    if (lines > MANY_LINES) return `${head}${sections(ctx, secs, { index: 'none', closed: true, open: secs.slice(0, 1).map((x) => x.id) })}`;
     return `${head}${sections(ctx, secs, { index: 'list', open: secs.filter((x) => x.id !== 'v-other').map((x) => x.id) })}`;
   },
 };

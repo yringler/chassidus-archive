@@ -93,6 +93,24 @@
       },
       "cross_site_links_broken": 0,
       "note": "measured on a 4-core container; see docs/checks.md"
+    },
+    "built_2026_12_14": {
+      "worker_files": {
+        "shiurim-archive": 54474,
+        "shiurim-explore": 160,
+        "shiurim-home": 56,
+        "shiurim-collections": 11759
+      },
+      "mini_sites": 31,
+      "mini_html_pages": 10688,
+      "dist_mini_files": 11760,
+      "tests": {
+        "files": 43,
+        "tests": 284,
+        "failed": 0
+      },
+      "cross_site_links_broken": 0,
+      "note": "after the 12 speaker sites, seligson and zichronos.app; see docs/checks.md"
     }
   },
   "files": [
@@ -149,6 +167,10 @@
       "about": "mini-site spec: baras — Rabbi Baras's classes"
     },
     {
+      "path": "docs/minisites/baruch-wilhelm.md",
+      "about": "mini-site spec: baruch-wilhelm — הרב ברוך וילהלם, Tanya start to finish, then Chassidus on the parsha"
+    },
+    {
       "path": "docs/minisites/build-plan.md",
       "about": "work packages for the mini-site team: MF0 framework, MF1 pilots, per-site packages, integration; folder ownership and acceptance checks"
     },
@@ -161,8 +183,16 @@
       "about": "mini-site spec: farbrengen — התוועדויות חסידים"
     },
     {
+      "path": "docs/minisites/farkash.md",
+      "about": "mini-site spec: farkash — ר' אשר פרקש, his courses"
+    },
+    {
       "path": "docs/minisites/geula.md",
       "about": "mini-site spec: geula — גאולה ומשיח"
+    },
+    {
+      "path": "docs/minisites/gopin.md",
+      "about": "mini-site spec: gopin — ר' זלמן גופין, his classes as courses"
     },
     {
       "path": "docs/minisites/gurari.md",
@@ -197,6 +227,10 @@
       "about": "mini-site spec: niggunim — ניגונים"
     },
     {
+      "path": "docs/minisites/ofen.md",
+      "about": "mini-site spec: ofen — ר' יוסף יצחק אופן, maamarim in depth by sefer, maamar and part"
+    },
+    {
       "path": "docs/minisites/parsha.md",
       "about": "mini-site spec: parsha — פרשת השבוע בחסידות"
     },
@@ -209,8 +243,20 @@
       "about": "mini-site spec: reb-chaim-shalom — ר' חיים שלום דייטש"
     },
     {
+      "path": "docs/minisites/reb-fishel.md",
+      "about": "mini-site spec: reb-fishel — ר' פישל אסטער, the weekly Torah Or and Likkutei Torah shiur"
+    },
+    {
       "path": "docs/minisites/reb-leibel.md",
       "about": "mini-site spec: reb-leibel — ר' ליבל אלטיין"
+    },
+    {
+      "path": "docs/minisites/reb-meilich.md",
+      "about": "mini-site spec: reb-meilich — ר' מיילך צוויבל, maamarim line by line in Yiddish"
+    },
+    {
+      "path": "docs/minisites/reb-shlomo-kaplan.md",
+      "about": "mini-site spec: reb-shlomo-kaplan — ר' שלמה קפלן, one maamar at a time, session by session"
     },
     {
       "path": "docs/minisites/reb-yoel.md",
@@ -221,6 +267,10 @@
       "about": "mini-site spec: reb-zushe — ר' זושא אלפרוביץ, his thirteen maamar courses"
     },
     {
+      "path": "docs/minisites/seligson.md",
+      "about": "mini-site spec: seligson — ר' מיכאל זליגסון: Zichronos of the Rebbe stories through the year (zichronos.app) and his Hayom Yom classes"
+    },
+    {
       "path": "docs/minisites/series.md",
       "about": "mini-site spec: series — קורסים שלמים, מתחילה ועד סוף"
     },
@@ -229,8 +279,16 @@
       "about": "mini-site spec: sippurim — סיפורים"
     },
     {
+      "path": "docs/minisites/speaker-review.md",
+      "about": "every speaker over 250 counted hours: hours, verdict (own site, covered, no), the site and the reason; the AGENTS.md speaker mini-site rule"
+    },
+    {
       "path": "docs/minisites/tanya.md",
       "about": "mini-site spec: tanya — תניא, פרק אחר פרק"
+    },
+    {
+      "path": "docs/minisites/wechter.md",
+      "about": "mini-site spec: wechter — ר' מענדל וועכטר, Tanya, maamarim and Likkutei Sichos by sefer, chapter and part"
     },
     {
       "path": "docs/minisites/yomi.md",
@@ -258,7 +316,7 @@
     },
     {
       "path": "minisites/test/collection.ts",
-      "about": "npm run check:mini (MF3): file counts, /today redirects through wrangler dev, contact sheet of the 18 home pages (minisites/test/contact-*.png, gitignored)"
+      "about": "npm run check:mini (MF3): file counts, /today redirects through wrangler dev, contact sheet of the 31 home pages (minisites/test/contact-*.png, gitignored)"
     },
     {
       "path": "minisites/test/outbound.ts",

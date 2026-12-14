@@ -231,6 +231,7 @@ function filter(): void {
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.ix-card[data-f]')).map((a) => ({ slug: a.dataset['slug'] ?? '', f: a.dataset['f'] ?? '', li: a.closest('li') as HTMLElement }));
   const pills = Array.from(document.querySelectorAll<HTMLElement>('.ix-pills > li[data-slug]'));
   const rows = Array.from(document.querySelectorAll<HTMLElement>('.ix-dir-row, .ix-group'));
+  const groupsFold = Array.from(document.querySelectorAll<HTMLDetailsElement>('.ix-gd'));
   let hits: string[] = [];
 
   const run = (): void => {
@@ -241,6 +242,12 @@ function filter(): void {
     for (const c of cards) c.li.hidden = !on.has(c.slug);
     for (const p of pills) p.hidden = !on.has(p.dataset['slug'] ?? '');
     for (const r of rows) r.hidden = !r.querySelector('li[data-slug]:not([hidden])');
+    // While the filter has text, every group with a match is open; cleared, groups return as they were.
+    for (const d of groupsFold) {
+      if (q && !('ixWas' in d.dataset)) d.dataset['ixWas'] = d.open ? '1' : '';
+      if (q) d.open = true;
+      else if ('ixWas' in d.dataset) { d.open = d.dataset['ixWas'] === '1'; delete d.dataset['ixWas']; }
+    }
     document.querySelector<HTMLElement>('[data-ix-today]')?.toggleAttribute('hidden', !!q);
     document.querySelector<HTMLElement>('.ix-dir')?.classList.toggle('ix-q', !!q);
     none.hidden = !q || on.size > 0;
@@ -261,7 +268,22 @@ function filter(): void {
   });
 }
 
+// --- Closed groups ---------------------------------------------------------------
+// The groups below the Today strip are closed; the directory's group label (`#g-<key>`) opens its group.
+function openGroups(): void {
+  const open = (): void => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const d = id.startsWith('g-') ? document.getElementById(id)?.querySelector<HTMLDetailsElement>('.ix-gd') : null;
+    if (d) d.open = true;
+  };
+  window.addEventListener('hashchange', open);
+  // A second click on the same label fires no hashchange.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a.ix-dir-g')) a.addEventListener('click', () => setTimeout(open));
+  open();
+}
+
 foldDirectory();
+openGroups();
 filter();
 relabel();
 void today();

@@ -504,9 +504,11 @@ export function yearGrid(ctx: SiteCtx, years: Map<number, { n: number; href: str
   return `<nav class="ms-grid ms-grid-ys" data-sec-index data-grid="years" aria-label="Years" data-he-label="${STRINGS.byYear[1]}"><ol class="ms-grid-months">${lis}</ol></nav>`;
 }
 
-/** C6: ranges of `size` parts ("1–20", "21–40" …) linking to `#p-<from>`; the caller renders a group per range. */
+/** C6: ranges of at most `size` parts, evened out, with their strip (an index) when there are 2 or more. */
 export function partStrip(ctx: SiteCtx, n: number, size = 20): { strip: string; ranges: { id: string; from: number; to: number }[] } {
   const ranges: { id: string; from: number; to: number }[] = [];
+  // Even ranges of at most `size` (21 parts: 11 + 10, not 20 + 1), as runSections.
+  if (n > size) size = Math.ceil(n / Math.ceil(n / size));
   for (let f = 1; f <= n; f += size) ranges.push({ id: `p-${f}`, from: f, to: Math.min(n, f + size - 1) });
   if (ranges.length < 2) return { strip: '', ranges };
   const lis = ranges.map((r) => `<li><a href="#${r.id}">${num(r.from)}–${num(r.to)}</a></li>`).join('');

@@ -260,8 +260,8 @@ export function archiveSubjectUrl(ctx: SiteCtx, sid: string): string | null {
  * more than INDEX_MIN groups (fewer closed summaries are their own index). Use with
  * `sections(…, { index: 'none' })`.
  */
-export function gridIndex(ctx: SiteCtx, secs: Sec[], kind: string): string {
+export function gridIndex(ctx: SiteCtx, secs: (Sec & { short?: string })[], kind: string): string {
   if (secs.length <= INDEX_MIN) return '';
-  const items = secs.map((s) => `<li><a href="#${esc(s.id)}">${s.label}</a> <span class="ms-n" data-n="${s.count}">${num(s.count)}</span></li>`).join('');
+  const items = secs.map((s) => `<li><a href="#${esc(s.id)}">${s.short ?? s.label}</a> <span class="ms-n" data-n="${s.count}">${num(s.count)}</span></li>`).join('');
   return `<nav class="ms-secs bw-secgrid" data-sec-index data-grid="${esc(kind)}" aria-labelledby="secs-h"><h2 id="secs-h" class="ms-secs-h">${ctx.t('onThisPage')}</h2><ol>${items}</ol></nav>`;
 }

@@ -138,3 +138,8 @@ progress::-moz-progress-bar { background: var(--ms-plum); }
 ms-player::part(play) { background: #5c2d6b; color: #fffcf4; }
 .ms-btn { border-radius: 999px; }
 :root[dir="rtl"] .rz-arr { display: inline-block; transform: scaleX(-1); }
+/* From 64rem a course card is one line: title and counts, then its progress bar beside them (check:heights). */
+@media (min-width: 64rem) {
+  .rz-card:has(> .rz-card-pr) { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: var(--wa-space-l); align-items: center; }
+  .rz-card > .rz-card-pr .ms-progress { margin-block: 0; }
+}

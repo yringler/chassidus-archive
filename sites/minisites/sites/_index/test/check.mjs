@@ -67,8 +67,8 @@ console.log(`teachers by hours: ${teachers.join(' ≥ ')}`);
 // --- browser -------------------------------------------------------------------
 // Section 7 of the plan: budgets for 35 sites (a smaller collection is held to the same numbers).
 const BUDGET = {
-  desktop: { hero: 240, dir: 380, today: 220, pill: 500, teachers: 700, page: 4200, full: 230, compact: 110 },
-  phone: { hero: 220, dir: 560, today: 260, pill: 560, teachers: 1350, page: 7500, full: 190, compact: 120 },
+  desktop: { hero: 240, dir: 380, today: 220, pill: 500, teachers: 700, page: 1600, full: 230, compact: 110 },
+  phone: { hero: 220, dir: 560, today: 260, pill: 560, teachers: 1350, page: 3000, full: 190, compact: 120 },
 };
 
 if (argv.includes('--shots')) {
@@ -107,7 +107,8 @@ if (argv.includes('--shots')) {
     await page.screenshot({ path: join(shots, `${tag}${name}.png`), fullPage: true });
     const m = await page.evaluate(() => {
       const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; };
-      const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+      // A card inside a closed group is not on screen (its group's summary is): skip it here.
+      const vis = (e) => { const r = e.getBoundingClientRect(); return !e.closest('details:not([open])') && r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
       const links = [...document.querySelectorAll('a')].filter(vis).filter((a) => !a.classList.contains('ix-skip'));
       const rect = (e) => e.getBoundingClientRect();
       const compact = [...document.querySelectorAll('.ix-card-s')].map((e) => rect(e));
@@ -125,6 +126,23 @@ if (argv.includes('--shots')) {
         hscroll: document.documentElement.scrollWidth > innerWidth,
       };
     });
+    // The groups start closed: open them all to measure the cards themselves.
+    const cardsM = await page.evaluate(() => {
+      for (const d of document.querySelectorAll('.ix-gd')) d.open = true;
+      const rect = (e) => e.getBoundingClientRect();
+      const compact = [...document.querySelectorAll('.ix-card-s')].map((e) => rect(e));
+      const out = {
+        teachers: document.querySelector('#g-voices')?.getBoundingClientRect().height ?? 0,
+        full: Math.max(0, ...[...document.querySelectorAll('.ix-card:not(.ix-card-s)')].map((e) => rect(e).height)),
+        compact: Math.max(0, ...compact.map((r) => r.height)),
+        compactPerRow: compact.length ? compact.filter((r) => Math.abs(r.top - compact[0].top) < 2).length : 0,
+        textOver: [...document.querySelectorAll('.ix-card')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+        textless: [...document.querySelectorAll('.ix-card')].filter((a) => !a.innerText.trim()).map((a) => a.outerHTML.slice(0, 80)),
+      };
+      for (const d of document.querySelectorAll('.ix-gd')) d.open = false;
+      return out;
+    });
+    Object.assign(m, { teachers: cardsM.teachers, full: cardsM.full, compact: cardsM.compact, compactPerRow: cardsM.compactPerRow, textOver: m.textOver + cardsM.textOver, textless: [...m.textless, ...cardsM.textless] });
     const line = `${name}: page ${m.page}, hero ${Math.round(m.hero)}, directory ${Math.round(m.dir)}, today ${Math.round(m.today)}, first pill at ${Math.round(m.pill)}, teachers ${Math.round(m.teachers)}, full card ≤${Math.round(m.full)}, compact ≤${Math.round(m.compact)} (${m.compactPerRow} a row)`;
     console.log(line);
     for (const k of ['hero', 'dir', 'today', 'teachers', 'page']) if (m[k] > b[k]) fail.push(`${name}: ${k} is ${Math.round(m[k])}px, budget ${b[k]}`);
@@ -187,7 +205,8 @@ if (argv.includes('--shots')) {
   }
   {
     const { ctx, page } = await open('phone', 'en', { js: false });
-    const r = await page.evaluate(() => ({ input: !!document.querySelector('#ix-q'), pills: [...document.querySelectorAll('.ix-pill')].filter((e) => e.getBoundingClientRect().height > 0).length, cards: [...document.querySelectorAll('.ix-card')].filter((e) => e.getBoundingClientRect().height > 0).length }));
+    // Without the script every pill shows, and every card is in a group that opens without it.
+    const r = await page.evaluate(() => ({ input: !!document.querySelector('#ix-q'), pills: [...document.querySelectorAll('.ix-pill')].filter((e) => e.getBoundingClientRect().height > 0).length, cards: [...document.querySelectorAll('.ix-gd > .ix-cards .ix-card')].length }));
     console.log(`no JS: filter field ${r.input}, ${r.pills} pills, ${r.cards} cards`);
     if (r.input || r.pills !== n || r.cards !== n) fail.push('without JS: a filter field shows, or pills or cards are missing');
     await ctx.close();

@@ -480,12 +480,29 @@ function directory(label: Bi, groups: [GroupCfg, RegistryEntry[]][]): string {
   return `<nav class="ix-dir" id="all" aria-labelledby="all-h"><h2 id="all-h">${bi(label)}</h2><ul class="ix-dir-rows${split}" role="list" style="--ix-rows:${Math.max(1, others)}">${rows}</ul></nav>`;
 }
 
+/** The sources named in the footer, in this order, from the data's `manifest.json` `counts.by_src` (a
+ * source with no rows is left out). The teachers' own archives share one name. */
+const SOURCE_NAMES: [string, Bi][] = [
+  ['hm', { en: 'Heichal Menachem', he: 'היכל מנחם' }],
+  ['otzer', { en: 'Otzer HaChassidus', he: 'אוצר החסידות' }],
+  ['zichronos', { en: 'zichronos.app', he: 'zichronos.app' }],
+  ['gurari|baras', { en: "the teachers' own archives", he: 'הארכיונים של המלמדים עצמם' }],
+];
+
+export function sourceList(bySrc: Record<string, number>, warnings: string[] = []): Bi {
+  const known = new Set(SOURCE_NAMES.flatMap(([k]) => k.split('|')));
+  for (const k of Object.keys(bySrc)) if (!known.has(k) && bySrc[k]! > 0) warnings.push(`source ${k} has no name in SOURCE_NAMES; the footer leaves it out`);
+  const names = SOURCE_NAMES.filter(([k]) => k.split('|').some((x) => (bySrc[x] ?? 0) > 0)).map(([, n]) => n);
+  const join = (l: 'en' | 'he', and: string) => (names.length < 2 ? names.map((n) => n[l]).join('') : `${names.slice(0, -1).map((n) => n[l]).join(', ')}${and}${names.at(-1)![l]}`);
+  return { en: join('en', ' and '), he: join('he', ' ו') };
+}
+
 /** The groups whose cards are compact (one teacher each): many sites, scanned rather than read. */
 const COMPACT = new Set(['voices']);
 
 export function page(o: {
   cfg: IndexConfig; sites: RegistryEntry[]; groups: [GroupCfg, RegistryEntry[]][]; dark: Set<string>;
-  css: string; js: string; icon: string; lang: string; meta: string; hosts: Hosts; rotate: { before: string | null; otherwise: string | null };
+  css: string; js: string; icon: string; lang: string; meta: string; hosts: Hosts; sources?: Bi; rotate: { before: string | null; otherwise: string | null };
 }): string {
   const { cfg, sites, hosts } = o;
   const bySlug = new Map(sites.map((s) => [s.slug, s]));
@@ -500,12 +517,15 @@ export function page(o: {
   let ci = 0;
   const groups = o.groups.filter(([, ss]) => ss.length).map(([g, ss]) =>
     // A group of 1–3 full cards takes only that many of the four columns, so two small groups share a row.
+    // A closed group (the directory above already links every site): its heading, count and blurb
+    // in a grid of closed groups; opened (by a click, the directory's group label or the filter) it
+    // spans the row and shows its cards. Keeps the page within two screens (check:heights).
     `<section class="ix-group${ss.length < 4 && !COMPACT.has(g.key) ? ' ix-group-narrow' : ''}" id="g-${esc(g.key)}" data-g="${esc(g.key)}" style="--ix-n:${ss.length}" aria-labelledby="gh-${esc(g.key)}">` +
-    `<header class="ix-ghead">` +
+    `<details class="ix-gd"><summary class="ix-ghead">` +
     `<h2 id="gh-${esc(g.key)}">${bi(g.name)} <span class="ix-gcount">${ss.length}</span></h2>` +
     `<p class="ix-gblurb"><span class="ix-galt">${altBi(g.name)}</span> ${bi(g.blurb)}</p>` +
-    `<a class="ix-up" href="#all"><span aria-hidden="true">↑</span> ${bi(cfg.directory)}</a></header>` +
-    `<ul class="ix-cards${COMPACT.has(g.key) ? ' ix-cards-s' : ''}" role="list">${ss.map((s) => card(s, ci++, o.dark.has(s.slug), COMPACT.has(g.key))).join('')}</ul></section>`).join('\n');
+    `</summary>` +
+    `<ul class="ix-cards${COMPACT.has(g.key) ? ' ix-cards-s' : ''}" role="list">${ss.map((s) => card(s, ci++, o.dark.has(s.slug), COMPACT.has(g.key))).join('')}</ul></details></section>`).join('\n');
   const title: Bi = { en: `${cfg.title.en} · ${hosts.mini.en === cfg.title.en ? 'Chassidus shiurim' : hosts.mini.en}`, he: `${cfg.title.he} · שיעורי חסידות` };
   const explore = `https://${esc(hosts.explore)}`;
   return `<!doctype html>
@@ -558,7 +578,7 @@ ${groups}
 </aside>
 </main>
 <footer class="ix-foot-page">
-<p>${bi({ en: 'Every recording links to its source.', he: 'כל הקלטה מקשרת למקורה.' })} <a href="https://${esc(hosts.archive)}/sources">${bi({ en: 'Where the recordings come from', he: 'מאין ההקלטות' })}</a></p>
+<p>${o.sources?.en ? bi({ en: `The recordings come from ${o.sources.en}; every recording links to its source.`, he: `ההקלטות מגיעות מ${o.sources.he}; כל הקלטה מקשרת למקורה.` }) : bi({ en: 'Every recording links to its source.', he: 'כל הקלטה מקשרת למקורה.' })} <a href="https://${esc(hosts.archive)}/sources">${bi({ en: 'Where the recordings come from', he: 'מאין ההקלטות' })}</a></p>
 <p><a href="https://${esc(hosts.home)}/">${esc(hosts.home)}</a> · <a href="https://${esc(hosts.archive)}/">${bi({ en: 'Archive', he: 'הארכיון' })}</a> · <a href="${explore}/">${bi({ en: 'Explore', he: 'סייר' })}</a></p>
 </footer>
 </body>
@@ -669,8 +689,10 @@ export async function buildIndex(opts: { out?: string; data?: string } = {}): Pr
   };
   const lang = langSnippetFromConfig();
   const meta = JSON.stringify(siteCfg.ui);
+  const manifest = join(data, 'manifest.json');
+  const sources = existsSync(manifest) ? sourceList(readJson<{ counts?: { by_src?: Record<string, number> } }>(manifest).counts?.by_src ?? {}, warnings) : undefined;
   const rotate = { before: sites.find((s) => s.rotate?.when === 'before_yom_tov')?.slug ?? null, otherwise: sites.find((s) => s.rotate?.when === 'otherwise')?.slug ?? null };
-  put(join(out, 'index.html'), page({ cfg, sites, groups, dark: cards.dark, css: cssName, js: jsName, icon, lang: lang.snippet, meta, hosts, rotate }), files);
+  put(join(out, 'index.html'), page({ cfg, sites, groups, dark: cards.dark, css: cssName, js: jsName, icon, lang: lang.snippet, meta, hosts, rotate, sources }), files);
   put(join(out, '404.html'), notFoundPage({ css: cssName, js: jsName, icon, lang: lang.snippet, meta }), files);
 
   return { cards: sites.length, groups: Object.fromEntries(groups.map(([g, ss]) => [g.key, ss.map((s) => s.slug)])), files, warnings };

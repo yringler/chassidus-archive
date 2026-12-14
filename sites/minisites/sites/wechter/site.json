@@ -72,7 +72,7 @@
     {"path": "/yiddish/", "module": "site:plus", "title": {"he": "שיחות באידיש", "en": "Talks in Yiddish"}, "nav": {"he": "אידיש", "en": "Yiddish"}, "params": {"inner": "shelf", "links": [{"href": "/year/", "label": {"he": "במעגל השנה", "en": "Through the year"}}], "where": {"all": [{"src": "hm"}, {"eq": ["series_id", null]}]}, "sort": "cal", "chips": ["d"]}},
     {"path": "/year/", "module": "site:year", "title": {"he": "במעגל השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "Year"}, "params": {"where": {"has": ["cal", "cal:*"]}}},
     {"path": "/year/:month/", "module": "site:year", "params": {"where": {"has": ["cal", "cal:*"]}}},
-    {"path": "/day/:cal/", "module": "site:days", "params": {"by": "day", "cards": [{"key": "all", "title": {"he": "שיעוריו ליום זה", "en": "His classes for this day"}, "where": {"has": ["cal", "cal:*"]}, "match": "day", "group": "none"}]}},
+    {"path": "/day/:cal/", "module": "site:days", "params": {"by": "day", "cards": [{"key": "all", "title": {"he": "שיעוריו ליום זה", "en": "His classes for this day"}, "where": {"has": ["cal", "cal:*"]}, "match": "day", "group": "l"}]}},
     {"path": "/more/", "module": "site:plus", "title": {"he": "עוד שיעורים", "en": "More classes"}, "params": {"inner": "shelf", "links": [{"href": "/sefarim/", "label": {"he": "ספרים", "en": "Sefarim"}}], "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, "sort": "cal", "chips": ["l"]}},
 
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}

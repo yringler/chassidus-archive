@@ -80,8 +80,8 @@ describe('components', () => {
     const y = yearGrid(ctx, new Map([[5739, { n: 2, href: '#y-5739' }], [5752, { n: 1, href: '#y-5752' }]]));
     expect(y.match(/<li><span class="ms-grid-m">/g)).toHaveLength(2);
     const p = partStrip(ctx, 45);
-    expect(p.ranges.map((r) => [r.from, r.to])).toEqual([[1, 20], [21, 40], [41, 45]]);
-    expect(p.strip).toContain('href="#p-21"');
+    expect(p.ranges.map((r) => [r.from, r.to])).toEqual([[1, 15], [16, 30], [31, 45]]);
+    expect(p.strip).toContain('href="#p-16"');
   });
   it('whoTable(): sorted by classes, singles folded when asked', () => {
     const t = whoTable(ctx, [

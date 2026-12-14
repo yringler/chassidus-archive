@@ -14,7 +14,7 @@ import { chapterLabel, chapters, classList, courseWrap, dt, pdfLink, progressHtm
 
 /** Books with more chapters than this are shown in runs of RUN chapters. */
 const RUN_OVER = 16;
-const RUN = 10;
+const RUN = 5;
 
 /** The tanya mini-site's chapter page (its `section` route `/<book>/:n/`, key `ctx.sectionKey`). */
 function otherTeachers(ctx: SiteCtx, b: Book, sid: string | null): string {
@@ -71,7 +71,7 @@ const tanya: ModuleDef = {
     };
     // A long book (Likkutei Amarim, Igeres HaKodesh) in runs of RUN chapters, each run a group with its
     // chapters as headings; a short one a group per chapter.
-    let secs: Sec[];
+    let secs: (Sec & { short?: string })[];
     if (chs.length > RUN_OVER) {
       secs = [];
       for (let k = 0; k < chs.length; k += RUN) {
@@ -79,8 +79,18 @@ const tanya: ModuleDef = {
         const first = run[0] as Chapter;
         const last = run[run.length - 1] as Chapter;
         const label = run.length > 1 ? `${chapterLabel(ctx, first.sid)} – ${chapterLabel(ctx, last.sid)}` : chapterLabel(ctx, first.sid);
-        const body = run.map((ch, j) => `<section class="bw-ch" id="ch-${k + j + 1}"><h3 class="bw-ch-t">${chapterLabel(ctx, ch.sid)} <span class="ms-n">${num(ch.rows.length)} ${ch.rows.length === 1 ? t2('recording', 'שיעור') : t2('recordings', 'שיעורים')}</span></h3>${chapterBody(ch)}</section>`).join('');
-        secs.push({ id: `run-${k / RUN + 1}`, label, count: run.reduce((a, c) => a + c.rows.length, 0), body });
+        // A chapter of one class: its source sheet and the other teachers' link on the heading's line.
+        const body = run.map((ch, j) => {
+          const one = ch.classes.length === 1 ? (ch.classes[0] as Chapter['classes'][number]) : null;
+          const tools = one ? [pdfLink(one), otherTeachers(ctx, b, ch.sid)].filter(Boolean).join(SEP) : '';
+          const head = `<h3 class="bw-ch-t">${chapterLabel(ctx, ch.sid)} <span class="ms-n">${num(ch.rows.length)} ${ch.rows.length === 1 ? t2('recording', 'שיעור') : t2('recordings', 'שיעורים')}</span></h3>`;
+          return `<section class="bw-ch" id="ch-${k + j + 1}">${one ? `<div class="bw-ch-h">${head}${tools ? `<p class="bw-tools">${tools}</p>` : ''}</div>${classList(ctx, one)}` : head + chapterBody(ch)}</section>`;
+        }).join('');
+        // The index cell: the chapter numbers only (Subject.n), else the full label.
+        const n1 = ctx.subject(first.sid ?? '')?.n;
+        const n2 = ctx.subject(last.sid ?? '')?.n;
+        const short = typeof n2 === 'number' ? `${typeof n1 === 'number' ? num(n1) : chapterLabel(ctx, first.sid)}–${num(n2)}` : undefined;
+        secs.push({ id: `run-${k / RUN + 1}`, label, count: run.reduce((a, c) => a + c.rows.length, 0), body, ...(short ? { short } : {}) });
       }
     } else {
       secs = chs.map((ch, k) => ({ id: `ch-${k + 1}`, label: chapterLabel(ctx, ch.sid), count: ch.rows.length, body: chapterBody(ch) }));

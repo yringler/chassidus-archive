@@ -67,7 +67,7 @@ function startHtml(ctx: SiteCtx, s: Start | undefined): string {
 
 function byOccasionHtml(ctx: SiteCtx, title: Bilingual | undefined): string {
   const cs = courses(ctx);
-  // One closed group per occasion (the first open): its courses, and a link to the occasion's
+  // One closed group per occasion (all closed: the home stays within two screens): its courses, and a link to the occasion's
   // page, which also holds the single classes tagged to it (the count is all of them).
   const secs: Sec[] = [];
   for (const [sid, rows] of occasions(ctx)) {
@@ -79,8 +79,7 @@ function byOccasionHtml(ctx: SiteCtx, title: Bilingual | undefined): string {
   }
   const all = ctx.href('site:courses');
   const more = all ? ` <a class="ms-more" href="${esc(all)}">${ctx.b({ en: 'By sefer', he: 'לפי ספר' })} <span class="rz-arr" aria-hidden="true">→</span></a>` : '';
-  const first = secs[0]?.id;
-  return `<section class="rz-home-courses"><h2>${ctx.b(title ?? { en: 'The courses, by occasion', he: 'הקורסים, לפי זמן' })}${more}</h2>${sections(ctx, secs, { closed: true, index: 'none', open: first ? [first] : [] })}</section>`;
+  return `<section class="rz-home-courses"><h2>${ctx.b(title ?? { en: 'The courses, by occasion', he: 'הקורסים, לפי זמן' })}${more}</h2>${sections(ctx, secs, { closed: true, index: 'none' })}</section>`;
 }
 
 const rzHome: ModuleDef = {

@@ -146,3 +146,14 @@ ms-player::part(play) { background: var(--rf-ink); color: var(--rf-paper); }
 .rf-grid > ol > li { margin: 0; }
 .rf-m { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-m) var(--wa-space-2xs); }
 .rf-mlinks { font-size: var(--wa-font-size-s); margin: 0 0 var(--wa-space-2xs); }
+/* From 64rem the five books of the weekly shiur sit in one row of five ledgers (the count in a ledger row
+   without its word, the book's heading keeps it), so /weekly/ fits in two screens (check:heights). */
+@media (min-width: 64rem) {
+  .rf-books { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 var(--wa-space-m); }
+  .rf-books h2 { font-size: var(--wa-font-size-l); }
+  .rf-books h2 .rf-nh { display: block; }
+  .rf-books .rf-ledger > li > a { grid-template-columns: 1.6rem 1fr auto; column-gap: var(--wa-space-2xs); padding-block: 0.2rem; }
+  .rf-books .rf-ledger .rf-n::after { content: ""; }
+  /* Maamarim by year: a row's title takes the line, its counts go beside the Hebrew title below. */
+  .rf-years .rf-ledger > li > a { grid-template-areas: "n t t" "n s c"; }
+}

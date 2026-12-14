@@ -175,3 +175,13 @@ html[data-month="12"] .gp-season[data-m="12"] { display: block !important; }
 .gp-front .gp-m { display: inline-block; min-inline-size: 1.4rem; }
 .gp-col > h2 .ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; }
 .gp-month-own { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; margin-inline-start: var(--wa-space-xs); }
+/* From 64rem a course card in the two tracks is tighter: its progress bar right under the counts. */
+@media (min-width: 64rem) {
+  .gp-tracks .gp-course { row-gap: 0; padding-block: var(--wa-space-xs); }
+  .gp-tracks .gp-course .ms-progress { margin-block: 0; }
+  .gp-tracks .gp-courses { gap: var(--wa-space-xs); }
+}
+@media (min-width: 64rem) {
+  main[data-module="site:tanya"] h2 { margin-block: var(--wa-space-m) var(--wa-space-2xs); }
+  main[data-module="site:tanya"] h3 { margin-block: var(--wa-space-s) var(--wa-space-2xs); }
+}
