@@ -1,0 +1,44 @@
+/**
+ * baruch-wilhelm's talks: his rows in no series (22), under headings from their subjects: the first
+ * `topics` sid, else the first `cal` sid (Purim). A talk in two or more parts stays together, in part
+ * order (`units[].ord`). Headings in the order their first talk comes in the data.
+ */
+import type { RecordingDetail } from '@tlt/data/types';
+import { pageHead, type ModuleDef } from '../../../build/context';
+import { sections, type Sec } from '../../../framework/modules/util';
+import { num } from '../../../framework/shared/format';
+import { classesOf, courseWrap, partX, SEP, stats, t2, talkRows, type Cls } from './lib';
+
+function headOf(r: RecordingDetail): string | null {
+  return r.topics[0] ?? r.cal[0] ?? null;
+}
+
+const talks: ModuleDef = {
+  name: 'site:talks',
+  pages(route, ctx) {
+    return [{ path: route.path, vars: {}, title: route.title ?? { he: 'שיחות', en: 'Talks' } }];
+  },
+  render(page, _route, ctx) {
+    const cls = classesOf(ctx, talkRows(ctx)).sort((a, b) => (a.rows[0]?.o ?? 0) - (b.rows[0]?.o ?? 0));
+    const by = new Map<string | null, Cls[]>();
+    for (const c of cls) {
+      const k = headOf(c.rows[0] as RecordingDetail);
+      by.set(k, [...(by.get(k) ?? []), c]);
+    }
+    const secs: Sec[] = [...by].map(([sid, cs], k) => {
+      const rows = cs.flatMap((c) => c.rows);
+      const xs = new Map<string, [string, string] | null>();
+      for (const c of cs) c.rows.forEach((r, i) => xs.set(r.id, partX(c, i)));
+      return {
+        id: `t-${k + 1}`,
+        label: sid ? ctx.subjectHtml(sid) : t2('Other', 'שונות'),
+        count: rows.length,
+        body: ctx.list(rows, { x: (r) => xs.get(r.id) ?? null, toolbar: false }),
+      };
+    });
+    const all = secs.length ? cls.flatMap((c) => c.rows) : [];
+    const sub = `${t2('Short talks on emuna, bitachon, simcha, ahava and tefila, and two for Purim', 'שיחות קצרות על אמונה, בטחון, שמחה, אהבה ותפילה, ושתיים לפורים')}${SEP}${stats(ctx, all)}${SEP}${num(cls.length)} ${t2('talks', 'שיחות')}`;
+    return `${pageHead(ctx, ctx.b(page.title), sub)}${courseWrap(ctx, 'talks', secs.length ? [...by.values()].flat().flatMap((c) => c.rows) : [], page.path, sections(ctx, secs, { index: 'auto' }))}`;
+  },
+};
+export default talks;

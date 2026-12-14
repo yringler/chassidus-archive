@@ -1,0 +1,1707 @@
+{
+ "site": "baruch-wilhelm",
+ "note": "Links leaving /baruch-wilhelm/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/baruch-wilhelm/",
+    "/baruch-wilhelm/404.html",
+    "/baruch-wilhelm/about/"
+   ],
+   "pages": 41
+  },
+  {
+   "href": "/baruch-wilhelm/today",
+   "from": [
+    "/baruch-wilhelm/",
+    "/baruch-wilhelm/parsha/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/1/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/10/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/11/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/12/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/13/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/14/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/15/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/16/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/17/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/18/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/19/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/2/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/20/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/21/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/22/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/23/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/24/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/25/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/26/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/27/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/28/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/29/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/3/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/30/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/31/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/32/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/4/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/5/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/6/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/7/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/8/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/9/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hakodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/1/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/10/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/11/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/12/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/2/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/3/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/4/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/5/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/6/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/7/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/8/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hateshuva/9/",
+   "from": [
+    "/baruch-wilhelm/tanya/igeres-hateshuva/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/1/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/2/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/3/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/4/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/5/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/6/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/7/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/8/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/kuntres-acharon/9/",
+   "from": [
+    "/baruch-wilhelm/tanya/kuntres-acharon/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/1/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/10/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/11/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/12/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/13/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/14/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/15/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/16/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/17/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/18/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/19/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/2/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/20/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/21/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/22/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/23/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/24/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/25/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/26/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/27/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/28/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/29/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/3/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/30/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/31/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/32/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/33/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/34/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/35/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/36/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/37/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/38/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/39/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/4/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/40/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/41/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/42/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/43/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/44/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/45/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/46/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/47/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/48/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/49/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/5/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/50/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/51/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/52/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/53/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/6/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/7/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/8/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/9/",
+   "from": [
+    "/baruch-wilhelm/tanya/likkutei-amarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/1/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/10/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/11/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/12/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/2/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/3/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/4/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/5/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/6/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/7/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/8/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/9/",
+   "from": [
+    "/baruch-wilhelm/tanya/shaar-hayichud/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/baruch-wilhelm/",
+    "/baruch-wilhelm/404.html",
+    "/baruch-wilhelm/about/"
+   ],
+   "pages": 41
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k146kzx06",
+   "from": [
+    "/baruch-wilhelm/parsha/vayakhel/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k16sr8kp1",
+   "from": [
+    "/baruch-wilhelm/parsha/vayikra/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k1bhsnc40",
+   "from": [
+    "/baruch-wilhelm/parsha/vaera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k1f01fynn",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k1k4j75z0",
+   "from": [
+    "/baruch-wilhelm/parsha/ki-sisa/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k1r8rrgul",
+   "from": [
+    "/baruch-wilhelm/parsha/vayechi/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k1ua2r2ql",
+   "from": [
+    "/baruch-wilhelm/parsha/vayeshev/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k1wg529h2",
+   "from": [
+    "/baruch-wilhelm/parsha/naso/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k24b41srh",
+   "from": [
+    "/baruch-wilhelm/parsha/vayeshev/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k251hdm9l",
+   "from": [
+    "/baruch-wilhelm/parsha/mishpatim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k25zin2r0",
+   "from": [
+    "/baruch-wilhelm/parsha/behaaloscha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k28uaf6n3",
+   "from": [
+    "/baruch-wilhelm/parsha/chayei-sarah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k2o8i0yw5",
+   "from": [
+    "/baruch-wilhelm/parsha/megillas-esther/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k2vhm3yet",
+   "from": [
+    "/baruch-wilhelm/parsha/mishpatim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k2w2w1t7p",
+   "from": [
+    "/baruch-wilhelm/parsha/pekudei/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k2wsqi82n",
+   "from": [
+    "/baruch-wilhelm/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k2wyxkht6",
+   "from": [
+    "/baruch-wilhelm/parsha/vayetzei/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k31jpokhf",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k31mea77h",
+   "from": [
+    "/baruch-wilhelm/parsha/vayishlach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3b6x6kl",
+   "from": [
+    "/baruch-wilhelm/parsha/emor/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3gjkna3b",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3iq87703",
+   "from": [
+    "/baruch-wilhelm/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3k01gj7w",
+   "from": [
+    "/baruch-wilhelm/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3mmgthh1",
+   "from": [
+    "/baruch-wilhelm/parsha/vayera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3qsvrnwj",
+   "from": [
+    "/baruch-wilhelm/parsha/vayetzei/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3rliwqg7",
+   "from": [
+    "/baruch-wilhelm/parsha/naso/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3zla1b2z",
+   "from": [
+    "/baruch-wilhelm/parsha/behaaloscha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k40a707os",
+   "from": [
+    "/baruch-wilhelm/parsha/vaera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k41hm43qr",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k43vjba5q",
+   "from": [
+    "/baruch-wilhelm/parsha/emor/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k43wjmhf9",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k47j7vjzv",
+   "from": [
+    "/baruch-wilhelm/parsha/lech-lecha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k49rs91fq",
+   "from": [
+    "/baruch-wilhelm/parsha/shemos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4dwxzp2r",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4elgfdf0",
+   "from": [
+    "/baruch-wilhelm/parsha/vayechi/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4ewok9pk",
+   "from": [
+    "/baruch-wilhelm/parsha/vayishlach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4h55fdgs",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4jbdmcz0",
+   "from": [
+    "/baruch-wilhelm/parsha/ki-sisa/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4maw5w50",
+   "from": [
+    "/baruch-wilhelm/parsha/vaera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4nx2eylh",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4tcmh606",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4tumrqd4",
+   "from": [
+    "/baruch-wilhelm/parsha/lech-lecha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k4zlnvin9",
+   "from": [
+    "/baruch-wilhelm/parsha/vayeshev/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k5020vaf4",
+   "from": [
+    "/baruch-wilhelm/parsha/naso/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k506qfvui",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k555wl2gt",
+   "from": [
+    "/baruch-wilhelm/parsha/shemini/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k57bh3x9e",
+   "from": [
+    "/baruch-wilhelm/parsha/bo/",
+    "/baruch-wilhelm/parsha/lech-lecha/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k5amq3zzn",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k5e9lr75p",
+   "from": [
+    "/baruch-wilhelm/parsha/vayeshev/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k5gq8aum7",
+   "from": [
+    "/baruch-wilhelm/parsha/emor/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k5hndw9hn",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k5i2als5h",
+   "from": [
+    "/baruch-wilhelm/parsha/vayetzei/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k5opcb1uv",
+   "from": [
+    "/baruch-wilhelm/parsha/lech-lecha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k679ldrc2",
+   "from": [
+    "/baruch-wilhelm/parsha/vayishlach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k67vaipx4",
+   "from": [
+    "/baruch-wilhelm/parsha/vayigash/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k6hrioa0v",
+   "from": [
+    "/baruch-wilhelm/parsha/vayishlach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k6mngrt3q",
+   "from": [
+    "/baruch-wilhelm/parsha/megillas-esther/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k6p0bamts",
+   "from": [
+    "/baruch-wilhelm/parsha/vayetzei/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k6tu8r2ey",
+   "from": [
+    "/baruch-wilhelm/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k6umvvh79",
+   "from": [
+    "/baruch-wilhelm/parsha/tetzaveh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k6xcwycvb",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k6xfwq0dz",
+   "from": [
+    "/baruch-wilhelm/parsha/toldos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k70b5i539",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k729wbtpj",
+   "from": [
+    "/baruch-wilhelm/parsha/vaera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k743ngo7",
+   "from": [
+    "/baruch-wilhelm/parsha/balak/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7617qh8q",
+   "from": [
+    "/baruch-wilhelm/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k786ko6d4",
+   "from": [
+    "/baruch-wilhelm/parsha/vayishlach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7edjuqkc",
+   "from": [
+    "/baruch-wilhelm/parsha/mishpatim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7gmfrqml",
+   "from": [
+    "/baruch-wilhelm/parsha/vayechi/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7huaegla",
+   "from": [
+    "/baruch-wilhelm/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7k4xv53y",
+   "from": [
+    "/baruch-wilhelm/parsha/vayikra/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7mugai7x",
+   "from": [
+    "/baruch-wilhelm/parsha/vayechi/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7o7bd4qq",
+   "from": [
+    "/baruch-wilhelm/parsha/tetzaveh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7whvz4qx",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k7x4t1lc8",
+   "from": [
+    "/baruch-wilhelm/parsha/yisro/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k81qx59x2",
+   "from": [
+    "/baruch-wilhelm/parsha/vayechi/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k8ak6ewwh",
+   "from": [
+    "/baruch-wilhelm/parsha/shemos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k8e3b5mwo",
+   "from": [
+    "/baruch-wilhelm/parsha/vayikra/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k8kt2xa98",
+   "from": [
+    "/baruch-wilhelm/parsha/vayigash/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k8yh0s6v5",
+   "from": [
+    "/baruch-wilhelm/parsha/vaera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k91cet7i1",
+   "from": [
+    "/baruch-wilhelm/parsha/shemos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k9g33fmcr",
+   "from": [
+    "/baruch-wilhelm/parsha/megillas-esther/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k9lrmbhc2",
+   "from": [
+    "/baruch-wilhelm/parsha/chayei-sarah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k9mi1dkrc",
+   "from": [
+    "/baruch-wilhelm/parsha/megillas-esther/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k9oepg9w2",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k9pmiac4h",
+   "from": [
+    "/baruch-wilhelm/parsha/mishpatim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/ka27h7b88",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/ka4x549lz",
+   "from": [
+    "/baruch-wilhelm/parsha/yisro/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/ka7s0yt9g",
+   "from": [
+    "/baruch-wilhelm/parsha/vayetzei/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/ka9taqz6",
+   "from": [
+    "/baruch-wilhelm/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kaahfisio",
+   "from": [
+    "/baruch-wilhelm/parsha/toldos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kaakj2pg5",
+   "from": [
+    "/baruch-wilhelm/parsha/shemos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kadk3eko7",
+   "from": [
+    "/baruch-wilhelm/parsha/shemos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kamlhbjyv",
+   "from": [
+    "/baruch-wilhelm/parsha/terumah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/karr630q2",
+   "from": [
+    "/baruch-wilhelm/parsha/megillas-esther/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kaur1wded",
+   "from": [
+    "/baruch-wilhelm/parsha/megillas-esther/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kavb78b8w",
+   "from": [
+    "/baruch-wilhelm/parsha/behaaloscha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kaw8405no",
+   "from": [
+    "/baruch-wilhelm/parsha/chayei-sarah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kb7o4wsu9",
+   "from": [
+    "/baruch-wilhelm/parsha/yisro/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kbnbxyyjz",
+   "from": [
+    "/baruch-wilhelm/parsha/lech-lecha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kbrg1ap7h",
+   "from": [
+    "/baruch-wilhelm/parsha/lech-lecha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kbv20jze8",
+   "from": [
+    "/baruch-wilhelm/parsha/vayishlach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kc1s741vw",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kc63zaw2c",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kc6pk12t6",
+   "from": [
+    "/baruch-wilhelm/parsha/vayeshev/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kc7ud73hq",
+   "from": [
+    "/baruch-wilhelm/parsha/bo/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kcgmlm9l",
+   "from": [
+    "/baruch-wilhelm/parsha/vayakhel/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kcnqiaxbi",
+   "from": [
+    "/baruch-wilhelm/parsha/emor/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kcodxgdus",
+   "from": [
+    "/baruch-wilhelm/parsha/tetzaveh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kcppocbyk",
+   "from": [
+    "/baruch-wilhelm/parsha/megillas-esther/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kcz2m9xu1",
+   "from": [
+    "/baruch-wilhelm/parsha/toldos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kd22vrtzy",
+   "from": [
+    "/baruch-wilhelm/parsha/vayera/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kd8isxf8b",
+   "from": [
+    "/baruch-wilhelm/parsha/miketz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kdc5i8yr2",
+   "from": [
+    "/baruch-wilhelm/parsha/beshalach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kdm0zglnk",
+   "from": [
+    "/baruch-wilhelm/parsha/vayikra/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kdnsety8i",
+   "from": [
+    "/baruch-wilhelm/parsha/balak/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/krp0chs0",
+   "from": [
+    "/baruch-wilhelm/parsha/toldos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/kua8cval",
+   "from": [
+    "/baruch-wilhelm/parsha/yisro/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/speakers/1587",
+   "from": [
+    "/baruch-wilhelm/about/"
+   ],
+   "pages": 1
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 716,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1006846",
+   "https://archive.shiurim.torahlearningtools.com/r/1006847",
+   "https://archive.shiurim.torahlearningtools.com/r/1006848",
+   "https://archive.shiurim.torahlearningtools.com/r/1006849",
+   "https://archive.shiurim.torahlearningtools.com/r/1006850"
+  ]
+ },
+ "source_links": {
+  "otzerhachassidus.com": 166,
+  "www.chabad.org": 91
+ }
+}
