@@ -17,28 +17,28 @@ The archive speaker page gives speaker×work slices; the topic mini-sites mix hi
 | Yiddish / English | `l` | **[V]** 271 / 149 |
 | Sefer HaMaamarim Melukat | `work` | **[V]** 90 (11 courses, by volume) |
 | Derech Mitzvosecha | `work` | **[V]** 64 (9 mitzvos, 9 series) |
-| Likkutei Sichos | `work` | **[V]** 42 (19 courses; 40 rows have no `piece_sid`) |
+| Likkutei Sichos | `work` | **[V]** 42 (19 courses; 41 rows carry their sicha as `piece_sid`, `piece_method` `ls_sicha`) |
 | Torah Or / Likkutei Torah | `work` | **[V]** 41 / 38 (31 / 25 courses, by `parsha`) |
 | Samach-Vav | `work`, `hemshech.maamar` | **[V]** 41 (8 maamarim, in hemshechim.json order) |
 | Hadranim, Toras Menachem, Kuntres Inyana, Siddur | `work` | **[V]** 26, 24, 23, 2 |
-| Farbrengens | `genre:farbrengen` | **[V]** 20 rows, 9 farbrengens (5775–5782; `year` from `from_title:year`) |
-| Festival talks | `genre:ideas` | **[V]** 11, Yiddish, `cal` set, no year, no course |
+| Farbrengens | `genre:farbrengen` | **[V]** 20 rows, 9 farbrengens (5775–5782; `class_date.taught_year`, method `hm_filename_farbrengen`) |
+| Festival talks | `genre:ideas` | **[V]** 11, Yiddish, `cal` set, no course; all 11 dated 5776–5781 (`class_date`) |
+| Dated | `class_date.taught_year` | **[V]** 250 of 420 (`hm_filename_year` 227, `hm_filename_farbrengen` 20, `cluster` 3), 5774–5785; 12 to the day |
 | On a parsha / on a day | `parsha` / `cal` | **[V]** 117 / 116 |
 | Flagged | `flags` | **[V]** 5 `same_bytes_different_author` (Lehavin Inyan Neiros 5726, English), 2 `possible_mislabel`: kept, with a note on the course page |
 
 ## Courses
-A course is a join over existing fields, done in the site build (`modules/lib.ts`, `courses()`); no title is read. The key of a row is the first rule that applies:
+A course is a row of the data's `courses.json` (unified `courses/`, `unified/scripts/courses.py`, doc `unified/docs/classes-courses.md`); every recording names its course in `RecordingDetail.course`. The rule is the join this site made itself until 2026-12-14 (`piece_sid`, then a series scoped to one section, then work and year, series, his largest class, `title_stem`); the site now reads the result (`modules/lib.ts` `courses()`), and the build fails if the rows in courses differ from the rows that name a course. `courses.json` `r` holds the non-canonical copies too; the site keeps the selection's rows.
 
-1. `piece_sid`: the maamar, all languages and runs together (233 rows, 80 courses)
-2. a series whose `section_scope` is one section: that section (the 9 Derech Mitzvosecha mitzvos, 64 rows)
-3. a work and either a `year` or a series without section scope: that work in that year (Kuntres Inyana yi+en, Hadran on the Rambam 5735 in three runs, Hadran on Shas 5749; 49 rows, 3 courses)
-4. a series (none left over)
-5. his largest unit (`units`, units.json `speaker_id` 59; ties: lowest `uid`) (57 rows, 22 courses: Likkutei Sichos and farbrengens)
-6. `title_part.stem` (6 rows, 6 courses)
+Result **[V]**: 120 courses (111 plus 9 farbrengens): `piece` 96 (the Likkutei Sichos sichos are pieces now, data gap 8), `section` 9 (the Derech Mitzvosecha mitzvos), `unit` 8 (farbrengens), `stem` 4, `work_year` 3 (Kuntres Inyana yi+en, Hadranim 5735 and 5749). Order: the sefarim in the `/sefarim/` route's order (curated), the volume or parsha heading, then `courses.json` `ord` (unified `course_ord`: book order, section, hemshech maamar, year). Inside a course the tracks are its series (`series_id`), else its languages (`l`); three texts have both languages (Kuntres Inyana, Zos Chukas 5729, Hadran on the Rambam 5735), Podo BeSholom 5726 has two English runs. Sessions are ordered by `part_no` as given, then catalog order; the numbers no recording carries are `missing_parts` (Samach-Vav HaChodesh: 4 and 5).
 
-Result **[V]**: 120 courses (111 plus 9 farbrengens), 45 with 3 sessions or more. Inside a course the tracks are its series (`series_id`), else its languages (`l`); three texts have both languages (Kuntres Inyana, Zos Chukas 5729, Hadran on the Rambam 5735), Podo BeSholom 5726 has two English runs. Sessions are ordered by `part_no` as given (holes kept and named on the page: Samach-Vav HaChodesh has 1, 2, 3, 6), then catalog order.
+URL keys: a maamar course is `m-<piece subject slug>` as before; every other course is `c-<courses.json id>` (the id is a hash of speaker and course key, stable across builds). The `start` picks in `site.json` name `c-61585029243` (Kuntres Inyana) and `c-933685736464` (Derech Mitzvosecha, the mitzva of believing in G-dliness).
 
-Labels: piece (`Piece.label_he`, subject `label_en`), section and work subject labels (+ the year), Likkutei Sichos: parsha or day label · volume label, units: `Unit.title`, stems: `hm_event.label`.
+Labels: `courses.json` `name`, with the English from the data where it has one: a piece course is `Piece.label_he` and the piece subject's `label_en` (`Vol. 25 - Noach - Sicha 2` for a sicha); a `work_year` course the deepest work's labels and the year (`Hadranim 5735`).
+
+**Kuntres Inyana, se'if by se'if.** Each of its 23 sessions now carries the se'ifim it covers (`section`, method `title`, level `seif`; data gap 6). The course page opens with a table (closed by default): each se'if in book order (`Subject.ord`) with the session numbers of the Yiddish and the English track on it, each linking its session. Any course in two or more tracks whose sessions all carry a section of level se'if, chapter, os or siman gets it; today only Kuntres Inyana does.
+
+**Dates.** A course line and a course page say "Taught 5776" or "Taught 5775–5779" from its sessions' `class_date.taught_year` (a year a source states, the HM file name; never the upload ceiling). 250 of 420 sessions are dated, so a course with none dated says nothing.
 
 ## Pages and navigation
 | Route | Module | Content |
@@ -46,13 +46,14 @@ Labels: piece (`Piece.label_he`, subject `label_en`), section and work subject l
 | `/` | `site:home` | totals; English and Yiddish doors (each names that language's four largest sefarim by sessions, and farbrengens if it has any, counted from `l` and `work`); start here (editorial picks in `site.json`, per language); the long courses (10+ sessions); sefer doors; this week's parsha (today box); parsha and year doors |
 | `/english/`, `/yiddish/` | `site:lang` | that language's courses by sefer, collapsible, then farbrengens and festival talks; each count is that language's sessions and links to its track |
 | `/sefarim/`, `/sefarim/<work>/` | `site:sefarim` | 10 sefarim; each sefer's courses in its order, under volume or parsha headings where `group` asks |
-| `/courses/<key>/` | `site:course` | sessions with the number in the margin, hours, tracks, missing numbers, flag notes, previous/next in the sefer, link to `/maamarim/m/<hash>/` when other teachers taught the maamar or the Rebbe's own recording is there (other teachers counted from `Piece.speakers` without him and without the Rebbe, speaker 87, as that page counts them) |
+| `/courses/<key>/` | `site:course` | sessions with the number in the margin, hours, years taught, tracks, missing numbers (`missing_parts`), the se'if table (Kuntres Inyana), flag notes, previous/next in the sefer, link to `/maamarim/m/<hash>/` when other teachers taught the maamar or the Rebbe's own recording is there (other teachers counted from `Piece.speakers` without him and without the Rebbe, speaker 87, as that page counts them) |
 | `/parsha/` | `site:parsha` | the parshiyos by chumash, his session count on each, empty ones greyed |
 | `/parsha/<parsha>/` | `today` (by parsha) | Torah Or / Likkutei Torah, Likkutei Sichos, more; the Worker's `/today` lands here |
-| `/year/`, `/year/<mm>/` | `site:year` | month tiles; farbrengens by year; festival talks under their day (`cal:MM-DD`), each day linking to it on its month page; a month's classes by day |
+| `/year/`, `/year/<mm>/` | `site:year` | month tiles; farbrengens by the year held (`class_date`); festival talks under their day (`cal:MM-DD`), each day linking to it on its month page, with the years they were given; a link to `/taught/`; a month's classes by day |
+| `/taught/` | `site:taught` | his courses by the year he taught them (`class_date.taught_year`), latest first, one closed section per year (5774–5785), each course with that year's sessions; says that 250 of 420 sessions are dated and the rest are left out |
 | `/about/` | `prose` | who he is (placeholder until the owner supplies a biography); sources |
 
-190 pages **[V]**. No list comes near 400 rows (the largest sefer, 90 rows, is 11 courses). The `year` facet is used only for farbrengens; maamar years are never mixed in.
+191 pages **[V]**. No list comes near 400 rows (the largest sefer, 90 rows, is 11 courses). The `year` facet (the year of the text) is not used for when he taught; that is `class_date`.
 
 ## Visual theme: a study notebook
 Ruled off-white paper, slate ink, session numbers in a red margin column, a colored rule per language track (Yiddish brown, English blue), one highlighter yellow for the playing session.
@@ -68,19 +69,24 @@ Ruled off-white paper, slate ink, session numbers in a red margin column, a colo
 --kp-margin: #d98b8b; --kp-mark: #fff27a; --kp-yi: #8a5a2b; --kp-en: #2f6f8f;
 ```
 
-## Data gaps (fix upstream in `unified/`, with a `*_method`, doc and tests)
-1. **Year taught** (`taught_year`, `taught_year_method: file_name`): in the HM audio file name only, about 225 of 420 rows. Would give a "by year taught" page and date the 11 festival talks.
-2. **Page reference** (`page_ref`): about 319 file names carry `page_<n>`; Torah Or / Likkutei Torah titles carry the daf.
-3. **Se'if** for Kuntres Inyana and the Hadran (`section` empty; named only in titles): needed to align the Yiddish and English tracks se'if by se'if.
-4. **Likkutei Sichos sicha identity**: 40 of 42 rows have no `piece_sid`; the site falls back to HM units (several units per sicha).
-5. **A course record** (`course_id` + `course_method`, `missing_parts`): the join above would serve Seligson's and later speaker sites too.
-6. **Biography** for /about/: not in the data.
+## Data gaps
+Switched to the data's fields on 2026-12-14 (`../integration-todo.md`, "Data gaps from the speaker mini-sites"):
+1. **Year taught** (row 1, Done): `class_date.taught_year`, 250 of 420 rows. Used for "Taught …" on course lines and pages, the farbrengens by year (was the text's `year`), the years of the festival talks (was "not in the data yet") and the new `/taught/` page.
+2. **Se'if** for Kuntres Inyana (row 6, Done): the se'if table on its course page. **Open: the Hadran (26 rows) has no se'if in any title**, so its tracks cannot be aligned.
+3. **Likkutei Sichos sicha identity** (row 8, Done): 41 of 42 rows carry the sicha; the site's own label (parsha or day · volume, for a course keyed on an HM class) is gone. One row has no sicha and stays a `stem` course (`י' כסלו`).
+4. **A course record** (row 5, Done): `courses.json` and `RecordingDetail.course` replace the site's 6-rule join; its `missing_parts` replaces the site's own count of holes.
+
+Still open:
+- **Page reference** (`page_ref`): about 319 file names carry `page_<n>`; Torah Or / Likkutei Torah titles carry the daf. Not asked of the data teams yet.
+- **Biography** for /about/: in no source (row 14).
+- **An English name for a course** keyed on a section or a stem: `courses.json` gives `name` in one language and not the subject it was keyed on (`course_key` stays in unified). The site reads the piece's subject for maamar courses and the deepest work for `work_year` ones; carrying the keyed subject sid (or `name_en`) into `courses.json` would let it drop that.
+- The Yiddish Kuntres Inyana sessions mostly carry one se'if while their file names name a range (`seif_1-3`); the title names only the first. Worth a look upstream.
 
 ## Acceptance
 - Home total is 420 recordings, 418 h.
 - Podo BeSholom 5726 shows two English tracks (7 and 8 sessions); Kuntres Inyana shows Yiddish 12 and English 11.
 - Samach-Vav HaChodesh says sessions 4 and 5 are missing.
-- No class appears in two courses; every non-`ideas` row is in exactly one course.
+- No class appears in two courses; every non-`ideas` row is in exactly one course (the build checks it against `RecordingDetail.course`).
 
 ## Review (2026-12-14)
 Checked against the plan, the data and the AGENTS.md rules. Counts re-counted from `sites/dist/data/v1/` (420 rows: yi 271, en 149; sefer totals 90+64+41+41+36+42+23+26+24+2 = 389, plus 20 farbrengen and 11 festival-talk rows = 420). Likkutei Torah is 38 rows by `work` but 36 on its page: two rows of Zachor (`piece:torah_or:…`, works Torah Or and Likkutei Torah) sit in their piece's owner, Torah Or. Fixed:

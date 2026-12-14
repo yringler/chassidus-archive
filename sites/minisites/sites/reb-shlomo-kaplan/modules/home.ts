@@ -65,7 +65,7 @@ const home: ModuleDef = {
 
     // The long courses.
     const min = typeof p['long_min'] === 'number' ? p['long_min'] : 8;
-    const long = all.filter((c) => !c.farbrengen && c.rows.length >= min).sort((a, b) => b.rows.length - a.rows.length || a.ord[a.ord.length - 1]! - b.ord[b.ord.length - 1]!);
+    const long = all.filter((c) => !c.farbrengen && c.rows.length >= min).sort((a, b) => b.rows.length - a.rows.length || a.ord - b.ord);
     if (long.length) {
       const items = long.map((c) => `<li class="kp-course"><a href="${esc(courseHref(ctx, c))}"><span class="kp-big" aria-hidden="true">${num(c.rows.length)}</span><span class="kp-course-t">${ctx.b(c.label)}</span><span class="kp-course-m">${sessions(ctx, c.rows)} ${c.tracks.map((t) => `<span class="kp-lang kp-lang-${t.l}">${ctx.b(t.label)}</span>`).join(' ')}</span></a></li>`).join('');
       out.push(`<section class="kp-long" aria-labelledby="kp-long-h"><h2 id="kp-long-h">${t2(`The long courses: ${min} sessions or more`, `הקורסים הארוכים: ${min} שיעורים ומעלה`)}</h2><ol class="kp-courses">${items}</ol></section>`);

@@ -10,13 +10,15 @@ import { sectionIndex, sections, type Sec } from '../../../framework/modules/uti
 import { chapterHtml, classList, closedGroups, hoursOf, params, SEP, langsLine } from './lib';
 
 /**
- * The row's most specific section: of its sections that are no other's parent, the one with the
- * fewest recordings in the archive (`Subject.canonical`). A row tagged with a sefer of the Chumash
- * and a parsha (siblings in the data) goes under the parsha.
+ * The row's most specific section: of its sections that are no other's parent, one that is not a
+ * whole book (`Subject.level` `book`), then the one with the fewest recordings in the archive
+ * (`Subject.canonical`). A row tagged with a sefer of the Chumash and a parsha (siblings in the data,
+ * levels `book` and `parsha`) goes under the parsha.
  */
 export function leafSection(ctx: SiteCtx, r: RecordingDetail): string | null {
   const subs = r.section.map((s) => ctx.subject(s)).filter((s): s is NonNullable<typeof s> => !!s);
-  const leaves = subs.filter((s) => !subs.some((x) => x.parent === s.i)).sort((a, b) => a.canonical - b.canonical || a.i - b.i);
+  const book = (s: (typeof subs)[number]) => (s.level === 'book' ? 1 : 0);
+  const leaves = subs.filter((s) => !subs.some((x) => x.parent === s.i)).sort((a, b) => book(a) - book(b) || a.canonical - b.canonical || a.i - b.i);
   return leaves[0]?.sid ?? null;
 }
 

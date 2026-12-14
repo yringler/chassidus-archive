@@ -1,26 +1,18 @@
 /**
  * reb-shlomo-kaplan's helpers (not a module: no route names it). The site's unit is the course:
- * one maamar, mitzva, kuntres or sicha he taught, its sessions in order. A course is a join over
- * fields of the data layer; nothing here reads a title or a label to find structure
+ * one maamar, mitzva, kuntres or sicha he taught, its sessions in order. A course is a row of the
+ * data's `courses.json` (unified `courses/`, `unified/scripts/courses.py`): its members (`r`), the rule
+ * that keyed it (`method`), its top work, `missing_parts` and its rank (`ord`). Each recording names
+ * its course in `RecordingDetail.course`. Nothing here reads a title or a label to find structure
  * (docs/minisites/reb-shlomo-kaplan.md "Courses").
- *
- * Course key of a row, the first rule that applies:
- *   1. `piece_sid`                                  → the maamar (every language and run of it)
- *   2. a series whose `section_scope` is one section → that section (a Derech Mitzvosecha mitzva)
- *   3. a work and (a `year`, or a series with no section scope)
- *                                                    → that work in that year (a kuntres, a hadran)
- *   4. a series                                      → the series
- *   5. a unit of his (`units`, units.json `speaker_id` 59): the largest, then the lowest `uid`
- *   6. `title_part.stem` (the data layer's own field)
- * Rows with no key (the `genre:ideas` talks) are not in a course; /year/ lists them by day.
+ * Rows in no course (the `genre:ideas` talks) are listed by day on /year/.
  * Inside a course the tracks are its series (`series_id`), else its languages (`l`).
  */
-import type { Bilingual, LangCode, RecordingDetail, Sid, Unit } from '@tlt/data/types';
+import { DATA_FILES, type Bilingual, type Course as DataCourse, type LangCode, type RecordingDetail, type Sid } from '@tlt/data/types';
 import { COMPACT_ROWS, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { hebYear, yearNum } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join as pjoin } from 'node:path';
 
@@ -79,19 +71,26 @@ export interface Track {
 }
 
 export interface Course {
-  id: string;
-  /** URL segment under /courses/. */
+  /** `courses.json` `id`. */
+  id: number;
+  /** URL segment under /courses/: `m-<piece slug>` for a maamar, else `c-<id>`. */
   key: string;
-  rule: 'piece' | 'section' | 'work_year' | 'series' | 'unit' | 'stem';
+  /** `courses.json` `method`: `piece`, `section`, `work_year`, `unit`, `stem` … */
+  rule: string;
   rows: Row[];
   tracks: Track[];
   label: Bilingual;
-  /** The sefer the course sits under (a top-level work), null for farbrengens. */
+  /** The sefer the course sits under (`courses.json` `work`), null for farbrengens. */
   work: Sid | null;
   farbrengen: boolean;
   /** Heading inside the sefer page, and its order. */
   group: { key: string; label: Bilingual; ord: number } | null;
-  ord: number[];
+  /** `courses.json` `missing_parts`: session numbers no recording of the course carries. */
+  missing: number[];
+  /** `courses.json` `ord`. */
+  ord: number;
+  /** Hebrew years he taught it (`class_date.taught_year` of its sessions), ascending; empty when none is dated. */
+  taught: number[];
 }
 
 /** Session order: `part_no` as the data gives it (holes kept), then the catalog order. */
@@ -99,24 +98,13 @@ export function sessionSort(rows: Row[]): Row[] {
   return [...rows].sort((a, b) => (a.part_no ?? 1e9) - (b.part_no ?? 1e9) || a.o - b.o);
 }
 
-function hisUnit(ctx: SiteCtx, r: Row): Unit | null {
-  let best: Unit | null = null;
-  for (const u of r.units) {
-    const x = ctx.model.units.get(u.uid);
-    if (!x || x.speaker_id !== SPEAKER) continue;
-    if (!best || x.r.length > best.r.length || (x.r.length === best.r.length && x.uid < best.uid)) best = x;
-  }
-  return best;
-}
-
-/** The deepest of a row's works (a subject whose parent is one of the others). */
+/** The deepest of a row's works (a subject whose parent is one of the others): names a `work_year` course. */
 function deepestWork(ctx: SiteCtx, r: Row): Sid | null {
-  const set = new Set(r.work);
   for (const w of r.work) {
     const hasChild = r.work.some((x) => x !== w && parentSid(ctx, x) === w);
     if (!hasChild) return w;
   }
-  return set.size ? (r.work[0] as Sid) : null;
+  return null;
 }
 
 export function parentSid(ctx: SiteCtx, sid: Sid): Sid | null {
@@ -125,52 +113,7 @@ export function parentSid(ctx: SiteCtx, sid: Sid): Sid | null {
   return ctx.model.subjects[s.parent]?.sid ?? null;
 }
 
-/** The top-level work above a work (climbing parents of facet `work`). */
-export function topWork(ctx: SiteCtx, sid: Sid): Sid {
-  let cur = sid;
-  for (;;) {
-    const p = parentSid(ctx, cur);
-    if (!p || ctx.subject(p)?.facet !== 'work') return cur;
-    cur = p;
-  }
-}
-
-function courseId(ctx: SiteCtx, r: Row): { id: string; rule: Course['rule'] } | null {
-  if (r.genre.includes('genre:ideas')) return null;
-  if (r.piece_sid) return { id: `p:${r.piece_sid}`, rule: 'piece' };
-  const s = r.series_id ? ctx.model.series.get(r.series_id) : undefined;
-  if (s && s.section_scope.length === 1) return { id: `c:${s.section_scope[0]}`, rule: 'section' };
-  const w = deepestWork(ctx, r);
-  if (w && (r.year.length || (s && !s.section_scope.length))) return { id: `w:${w}:${r.year[0] ?? ''}`, rule: 'work_year' };
-  if (s) return { id: `s:${s.id}`, rule: 'series' };
-  const u = hisUnit(ctx, r);
-  if (u) return { id: `u:${u.uid}`, rule: 'unit' };
-  if (r.title_part) return { id: `t:${r.title_part.stem}`, rule: 'stem' };
-  return null;
-}
-
 const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-function urlKey(ctx: SiteCtx, id: string, rule: Course['rule'], rows: Row[]): string {
-  const rest = id.slice(2);
-  switch (rule) {
-    case 'piece':
-    case 'section':
-      return `${rule === 'piece' ? 'm' : 's'}-${slug(ctx.subject(rest)?.slug ?? createHash('sha256').update(rest).digest('hex').slice(0, 10))}`;
-    case 'work_year': {
-      const cut = rest.lastIndexOf(':year:');
-      const w = cut < 0 ? rest.slice(0, -1) : rest.slice(0, cut);
-      const y = cut < 0 ? '' : rest.slice(cut + 6);
-      return `w-${slug(ctx.subject(w)?.slug ?? w)}${y ? `-${y}` : ''}`;
-    }
-    case 'series':
-      return `series-${rest}`;
-    case 'unit':
-      return `u-${rest}`;
-    default:
-      return `r-${rows[0]?.id}`;
-  }
-}
 
 function subjBi(ctx: SiteCtx, sid: Sid): Bilingual {
   const s = ctx.subject(sid);
@@ -178,50 +121,35 @@ function subjBi(ctx: SiteCtx, sid: Sid): Bilingual {
   return { he, en: s?.label_en ?? he };
 }
 
-function join(a: Bilingual, b: Bilingual): Bilingual {
-  return { he: `${a.he} · ${b.he}`, en: `${a.en} · ${b.en}` };
-}
-
 /** The volume of Likkutei Sichos a row is in: its `section` whose parent is the work. */
 function sectionUnder(ctx: SiteCtx, r: Row, work: Sid): Sid | null {
   return r.section.find((s) => parentSid(ctx, s) === work) ?? null;
 }
 
-function courseLabel(ctx: SiteCtx, id: string, rule: Course['rule'], first: Row, work: Sid | null): Bilingual {
-  const rest = id.slice(2);
-  if (rule === 'piece') {
-    const pc = ctx.model.pieces.get(rest);
-    const s = ctx.subject(rest);
-    const he = pc?.label_he ?? s?.label_he ?? rest;
+/**
+ * A course's label: `courses.json` `name`, in English too where the data has an English label for
+ * what the course is keyed on (the piece's subject; for `work_year`, the work and the year).
+ */
+function courseLabel(ctx: SiteCtx, d: DataCourse, first: Row): Bilingual {
+  const name = d.name ?? first.id;
+  if (d.method === 'piece' && first.piece_sid) {
+    const pc = ctx.model.pieces.get(first.piece_sid);
+    const s = ctx.subject(first.piece_sid);
+    const he = pc?.label_he ?? s?.label_he ?? name;
     return { he, en: s?.label_en ?? he };
   }
-  if (rule === 'section') return subjBi(ctx, rest);
-  if (rule === 'work_year') {
-    const w = deepestWork(ctx, first) as Sid;
-    const y = first.year[0] ? yearNum(first.year[0]) : null;
-    const base = subjBi(ctx, w);
-    return y ? { he: `${base.he} ${hebYear(y)}`, en: `${base.en} ${y}` } : base;
+  if (d.method === 'work_year') {
+    const w = deepestWork(ctx, first);
+    if (w) {
+      const y = first.year[0] ? yearNum(first.year[0]) : null;
+      const base = subjBi(ctx, w);
+      return y ? { he: `${base.he} ${hebYear(y)}`, en: `${base.en} ${y}` } : base;
+    }
   }
-  // Likkutei Sichos without a sicha id (gap 4): the volume and the parsha or day.
-  if (work === 'work:likkutei_sichos') {
-    const vol = sectionUnder(ctx, first, work);
-    const at = first.parsha[0] ?? first.cal.find((c) => /^cal:\d\d-\d\d$/.test(c)) ?? null;
-    if (vol && at) return join(subjBi(ctx, at), subjBi(ctx, vol));
-  }
-  if (rule === 'series') {
-    const s = ctx.model.series.get(rest);
-    const n = s?.name ?? s?.label ?? rest;
-    return { he: n, en: n };
-  }
-  if (rule === 'unit') {
-    const t = ctx.model.units.get(Number(rest))?.title ?? rest;
-    return { he: t, en: t };
-  }
-  const t = first.hm_event?.label ?? first.title_part?.stem ?? first.id;
-  return { he: t, en: t };
+  return { he: name, en: name };
 }
 
-function trackOf(ctx: SiteCtx, r: Row): string {
+function trackOf(r: Row): string {
   return r.series_id ? `s${r.series_id}` : `l${r.l ?? 'x'}`;
 }
 
@@ -243,18 +171,6 @@ export function parshaOrd(ctx: SiteCtx, sid: Sid): number {
   return book * 1000 + s.ord;
 }
 
-function hemshechOrd(ctx: SiteCtx, r: Row): number {
-  const h = r.hemshech;
-  if (!h?.maamar) return 1e6;
-  const list = ctx.cache('k:hemshechim', () => {
-    const f = pjoin(ctx.model.dir, 'hemshechim.json');
-    return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as { key: string; maamarim: { key: string }[] }[]) : [];
-  });
-  const hs = list.find((x) => x.key === h.hemshech);
-  const i = hs ? hs.maamarim.findIndex((m) => m.key === h.maamar) : -1;
-  return i < 0 ? 1e6 : i;
-}
-
 function groupOf(ctx: SiteCtx, conf: WorkConf | undefined, work: Sid, r: Row): Course['group'] {
   const g = conf?.group ?? 'none';
   if (g === 'parsha') {
@@ -270,54 +186,62 @@ function groupOf(ctx: SiteCtx, conf: WorkConf | undefined, work: Sid, r: Row): C
   return null;
 }
 
-/** Every course, in a fixed order (by sefer, then the sefer's order). */
+/** His rows of `courses.json`. */
+function dataCourses(ctx: SiteCtx): DataCourse[] {
+  return ctx.cache('k:data-courses', () => {
+    const f = pjoin(ctx.model.dir, DATA_FILES.courses);
+    if (!existsSync(f)) throw new Error(`reb-shlomo-kaplan: ${DATA_FILES.courses} is missing from the data build`);
+    return (JSON.parse(readFileSync(f, 'utf8')) as DataCourse[]).filter((c) => c.speaker_id === SPEAKER);
+  });
+}
+
+/** Every course, in a fixed order: the sefarim in `params.works` order, then the heading, then the data's `ord`. */
 export function courses(ctx: SiteCtx): Course[] {
   return ctx.cache('k:courses', () => {
-    const by = new Map<string, { rule: Course['rule']; rows: Row[] }>();
-    for (const r of ctx.rows) {
-      const k = courseId(ctx, r);
-      if (!k) continue;
-      const e = by.get(k.id) ?? { rule: k.rule, rows: [] };
-      e.rows.push(r);
-      by.set(k.id, e);
-    }
+    const inSel = new Map(ctx.rows.map((r) => [r.o, r]));
     const conf = new Map(works(ctx).map((w) => [w.work, w]));
     const wOrd = new Map(works(ctx).map((w, i) => [w.work, i]));
     const out: Course[] = [];
-    const keys = new Map<string, string>();
-    for (const [id, e] of by) {
-      const rows = sessionSort(e.rows);
-      const first = rows[0] as Row;
-      const pc = first.piece_sid ? ctx.model.pieces.get(first.piece_sid) : undefined;
-      const own = pc?.owner && first.work.includes(pc.owner) ? pc.owner : deepestWork(ctx, first);
-      const work = own ? topWork(ctx, own) : null;
+    const keys = new Set<string>();
+    for (const d of dataCourses(ctx)) {
+      // `r` holds the non-canonical copies too; the selection is canonical rows.
+      const rows = sessionSort(d.r.map((o) => inSel.get(o)).filter((r): r is Row => !!r));
+      const first = rows[0];
+      if (!first) continue;
       const farbrengen = rows.every((r) => r.genre.includes('genre:farbrengen'));
       const tm = new Map<string, Row[]>();
-      for (const r of rows) tm.set(trackOf(ctx, r), [...(tm.get(trackOf(ctx, r)) ?? []), r]);
+      for (const r of rows) tm.set(trackOf(r), [...(tm.get(trackOf(r)) ?? []), r]);
       const tracks: Track[] = [...tm.entries()]
         .map(([key, rs]) => ({ key, l: rs[0]?.l ?? null, series: rs[0]?.series_id ?? null, label: trackLabel(ctx, key, rs, tm), rows: rs }))
         .sort((a, b) => (LANG_ORDER[a.l ?? ''] ?? 9) - (LANG_ORDER[b.l ?? ''] ?? 9) || (ctx.model.series.get(a.series ?? '')?.series_no ?? 0) - (ctx.model.series.get(b.series ?? '')?.series_no ?? 0) || a.key.localeCompare(b.key));
-      const key = urlKey(ctx, id, e.rule, rows);
-      const clash = keys.get(key);
-      if (clash) throw new Error(`reb-shlomo-kaplan: course key ${key} is shared by ${clash} and ${id}`);
-      keys.set(key, id);
-      const group = work ? groupOf(ctx, conf.get(work), work, first) : null;
-      const sec = work ? sectionUnder(ctx, first, work) : null;
-      const year = pc?.year ?? (first.year[0] ? yearNum(first.year[0]) ?? 0 : 0);
-      const firstYear = farbrengen && first.year[0] ? yearNum(first.year[0]) ?? 0 : 0;
+      const pieceSlug = d.method === 'piece' && first.piece_sid ? ctx.subject(first.piece_sid)?.slug : undefined;
+      const key = pieceSlug ? `m-${slug(pieceSlug)}` : `c-${d.id}`;
+      if (keys.has(key)) throw new Error(`reb-shlomo-kaplan: course key ${key} is shared by two courses`);
+      keys.add(key);
+      const work = d.work;
       out.push({
-        id, key, rule: e.rule, rows, tracks, farbrengen, work, group,
-        label: courseLabel(ctx, id, e.rule, first, work),
-        ord: [work ? wOrd.get(work) ?? 99 : 100, group?.ord ?? 0, hemshechOrd(ctx, first), sec ? ctx.subject(sec)?.ord ?? 0 : 0, firstYear || year || 0, first.o],
+        id: d.id, key, rule: d.method, rows, tracks, farbrengen, work,
+        group: work ? groupOf(ctx, conf.get(work), work, first) : null,
+        label: courseLabel(ctx, d, first),
+        missing: d.missing_parts ?? [],
+        ord: d.ord,
+        taught: taughtYears(rows),
       });
     }
+    const rank = (c: Course) => [c.work ? wOrd.get(c.work) ?? 99 : 100, c.group?.ord ?? 0, c.ord];
     out.sort((a, b) => {
-      for (let i = 0; i < a.ord.length; i++) {
-        const d = (a.ord[i] ?? 0) - (b.ord[i] ?? 0);
+      const x = rank(a);
+      const y = rank(b);
+      for (let i = 0; i < x.length; i++) {
+        const d = (x[i] ?? 0) - (y[i] ?? 0);
         if (d) return d;
       }
       return 0;
     });
+    // Every row but the festival talks is in exactly one course (`RecordingDetail.course`).
+    const n = out.reduce((a, c) => a + c.rows.length, 0);
+    const want = ctx.rows.filter((r) => r.course).length;
+    if (n !== want) throw new Error(`reb-shlomo-kaplan: ${n} rows in courses, ${want} rows name a course`);
     return out;
   });
 }
@@ -363,11 +287,26 @@ export function langTags(ctx: SiteCtx, rows: Row[]): string {
   return ls.map((l) => `<span class="kp-lang kp-lang-${l}">${ctx.b(LANG_T[l])}</span>`).join(' ');
 }
 
+/** The Hebrew years some sessions were given (`class_date.taught_year`, a year a source states), ascending. */
+export function taughtYears(rows: Row[]): number[] {
+  return [...new Set(rows.map((r) => r.class_date?.taught_year).filter((y): y is number => typeof y === 'number'))].sort((a, b) => a - b);
+}
+
+/** "Taught 5776" / "Taught 5775–5779" from the sessions' `class_date`; '' when none is dated. */
+export function taughtHtml(rows: Row[]): string {
+  const ys = taughtYears(rows);
+  const a = ys[0];
+  const b = ys[ys.length - 1];
+  if (a === undefined || b === undefined) return '';
+  return `<span class="kp-taught">${a === b ? t2(`Taught ${a}`, `נלמד ${hebYear(a)}`) : t2(`Taught ${a}–${b}`, `נלמד ${hebYear(a)}–${hebYear(b)}`)}</span>`;
+}
+
 /** One course as a ruled line in a list: title, sessions and hours, languages. */
 export function courseItem(ctx: SiteCtx, c: Course, opts: { rows?: Row[]; track?: Track | null; lang?: boolean; note?: string } = {}): string {
   const rows = opts.rows ?? c.rows;
   const lang = opts.lang !== false ? ` ${langTags(ctx, rows)}` : '';
-  return `<li class="kp-course"><a href="${esc(courseHref(ctx, c, opts.track ?? null))}"><span class="kp-course-t">${ctx.b(c.label)}</span><span class="kp-course-m">${sessions(ctx, rows)}${lang}${opts.note ?? ''}</span></a></li>`;
+  const taught = taughtHtml(rows);
+  return `<li class="kp-course"><a href="${esc(courseHref(ctx, c, opts.track ?? null))}"><span class="kp-course-t">${ctx.b(c.label)}</span><span class="kp-course-m">${sessions(ctx, rows)}${taught ? `${SEP}${taught}` : ''}${lang}${opts.note ?? ''}</span></a></li>`;
 }
 
 /** A row with the session number (`part_no`, as given) in the margin. */

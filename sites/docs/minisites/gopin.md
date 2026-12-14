@@ -13,7 +13,7 @@ The archive's speaker page is 927 flat rows. He teaches ordered courses, most of
 
 | Slice | Filter | Count |
 |---|---|---|
-| All | `speaker(40)` | **[V]** 927 rec / 731.6 h (build prints 732 h); he 520 / 375.9 h, yi 407 / 355.7 h |
+| All | `speaker(40)` | **[V]** 927 rec / 731.6 h (build prints 732 h); he 520 / 375.9 h, yi 407 / 355.7 h. Since d1-13: 924 / 728 h (three copies paired, data gap 10) |
 | Tanya | `has(work,"work:tanya")` | **[V]** 290 / 257 h: Likkutei Amarim 225 (Hebrew only: ch. 1–8, 25, 31–32; Yiddish only: 34–36, 38–53; both: 18–24, 33, 37; neither: 9–17, 26–30), Shaar HaYichud 51 (he, ch. 1–11 and the intro), Igeres HaKodesh 14 (yi, 20 and 25) |
 | Samach-Vav | `has(work,"work:hemshech_samach_vav")` | **[V]** 178 / 181 h; every row placed by `hemshech.maamar`: yi 10 of 42 maamarim (1–8, 12–13), he 7 (1–5, 12, 14) |
 | Sefer HaMaamarim | `work:sefer_hamaamarim`, not Melukat | **[V]** 139 rows over 8 years (5643, 5659–5662, 5664, 5665, 5670); Melukat 11 rows, 3 maamarim of the Rebbe |
@@ -21,7 +21,7 @@ The archive's speaker page is 927 flat rows. He teaches ordered courses, most of
 | Torah Or, Likkutei Torah, Derech Mitzvosecha | | **[V]** 69, 17, 3 |
 | Through the year | `has(cal,"*")` | **[V]** 409 rows on 23 days and months (Rosh Hashana 110, Purim 46, Sukkos 44 …) |
 | Topics | no `work`, no `cal` | **[V]** 91 rows (89 with a topic) |
-| Courses | `Series.r` resolved to canonical rows, mirrors folded | **[V]** 15 courses (yi 7, he 8), 742 rows; 185 rows in no course (yi 101, he 84) |
+| Courses | the sources' own series (`series_method` `hm_series_label`, `hm_speaker_work`, `otzer_group`), rows by `series_ids`, mirrors folded | **[V]** 15 courses (yi 7, he 8); since d1-13 183 rows in no course (yi 99, he 84) |
 
 ## Pages and navigation
 | Route | Module | Content |
@@ -48,15 +48,19 @@ An open sefer with a Yiddish column and a Hebrew column. Quiet and studious: Dav
 - **Signature:** the Tanya coverage grid and the Samach-Vav gauge, rows of small cells.
 - **Group:** `voices`.
 
-## Data gaps (for the data team; the site reads fields and works around them)
-1. **Course membership of canonical rows.** A mirrored course's canonical rows have `series_id` null: 101 of 108 rows of Yiddish Samach-Vav (otzer 1007594), all 9 of Yiddish Sefer HaMaamarim (1007585), all 7 of Yiddish Likkutei Torah (1008770), 12 of 48 of Yiddish Torah Or (1003465). The site resolves `Series.r` through `cluster.canonical`. Wanted: unified gives the canonical row the course of its cluster (`series_ids[]`, method `cluster`).
-2. **Unclustered copy in a tier-A mirror.** HM 6053 and otzer 1007755 (Tanya ch. 23 part 5, Yiddish, 3,858 s / 3,855 s) are both canonical, so ch. 23 shows the part twice and the speaker total counts it twice. Series 630 and 1007732 are linked tier A with 119 files matched, yet this pair is not clustered.
-3. **Classes carry no language or work.** `Unit` has no `l` or `work`; the site reads them from member rows. Recordings filed in two HM categories (album and class, e.g. units 1193 / 34519 / 54302) have several `units`; the site picks the unit holding most of his rows. Wanted: a `primary` unit per row.
-4. **Two HM classes titled with his name** (uids 19166, 19145; 12 rows). The site shows the first row's title. Wanted: a class title in unified `classes`.
-5. **Possible duplicates in Torah Or / Likkutei Torah** ("וארא אל אברהם" HM 1332, 34469, otzer 1007569; "חייב אינש (א)" 3273 / 54047; "ששת ימים (א)" 1193 / 34519). Not confirmed.
-6. **Torah Or sections are siblings, not nested.** A Vaera row carries `sec:torah_or:sefer_shemos` and `sec:torah_or:vaera` as two children of the work; the site files it under the section with fewer recordings. Wanted: parsha sections parented to their sefer.
-7. **No recording dates.** No "latest" feed, no order by when he taught.
-8. **Hand content:** the about text and the start-here list (owner review).
+## Data gaps
+Switched to the data's fields on 2026-12-14 (`../integration-todo.md`, "Data gaps from the speaker mini-sites"):
+1. **Course membership of canonical rows** (row 4, Done): a course's rows are the rows that list its series in `series_ids` (own, or `cluster` for the canonical row of a mirrored course: 1007594 101 rows, 1007585 9, 1008770 7, 1003465 12). The site no longer resolves `Series.r` through `cluster.canonical` to find members; it still maps a mirrored row to its copy's place in `Series.r` to play the course in order, since a row's `series_pos` is its place in its own `series_id` only. Series with the same rows fold into one course (630 / 1007732, 640 / 1007718, 19324 / 1006023); the `Series.links` tier-A join and "the first series' rows" are gone. The new series kinds are left out of the course list on purpose: `hm_class` (an HM class made a series: here it stays a class inside its course, e.g. the ten Samach-Vav maamar classes 30600–30611 inside 1007594) and `otzer_subject` (his parsha and topic talks, still on the track pages by sefer, year and topic).
+2. **Unclustered copy** (row 10, Done): HM 6053 / otzer 1007755 are tier A now; ch. 23 lists the part once.
+3. **Primary class** (row 12, Done): a row's class is `UnitRef.primary`, not "the unit holding most of his rows".
+4. **Classes titled with his name** (row 12, Done): 19166 and 19145 are `סדר השתלשלות` and `השגת החיוב-השגת השלילה` (`title_method` `speaker_parent`); the site's fallback to the first row's title is gone.
+6. **Torah Or sections are siblings**: still siblings, but sections now carry `Subject.level`; the Torah Or and Kuntres HaAvoda pages file a row under its section that is not a whole `book`, so a Vaera row goes under Vaera by level rather than by which has fewer recordings. Kuntres HaAvoda rows now carry one chapter each (row 6).
+
+Still open:
+5. **Possible duplicates in Torah Or / Likkutei Torah** (1332 / 34469 / 1007569, 3273 / 54047, 1193 / 34519): not confirmed; for row 10's tier-B pairs and a listen.
+6. **Parsha sections parented to their sefer** (`sec:torah_or:vaera` under `sec:torah_or:sefer_shemos`): not in the data; `level` is enough for this site.
+7. **Dates**: only 16 of his 924 rows carry a stated year (`class_date.taught_year`), so the site shows none: no "latest" feed or order by when he taught.
+8. **Hand content:** the about text (no biography in any source, row 14) and the start-here list (owner review).
 
 ## Acceptance
 - Home total 927 (canonical), Yiddish 407 and Hebrew 520 on the doors.
