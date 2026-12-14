@@ -140,15 +140,21 @@ For each otzer series, the HM series its tier-A files land in; `share` = those f
 ### matches/ (key `rid` of the otzer file) and class_matches/ (key `uid`)
 `rid, otzer_media_id, otzer_shiur_id, hm_item_id, hm_cluster_id, dd, perek_match, part_match, j, score, lead, in_class_majority, seq, hm_credit, tier, method, decided_by`
 
-`uid, otzer_shiur_id, hm_category_id, parts, aligned, coverage, part_offset, accepted, tier`
+`uid, otzer_shiur_id, hm_category_id, parts, aligned, coverage, part_offset, accepted, tier, method`
 
-`method` of a match: `score` (best candidate), `seq` (class alignment, tier A), `hm_credit_only` (a credited tier-C file raised to B), `rejected_by_seq` (X: outside an accepted class's category), `multi_hit` (B: a tier-A match held because another otzer file that is not its duplicate claims the same HM recording; it does not join a `cross_site` cluster until a `match_multi_hit` review decision), `override`, `no_candidate`, `unmapped`, `no_duration`. `perek_match` compares chapter sets (`פרקים י"ב-י"ד` is {12, 13, 14}). Rules: `scripts/matches.py`, `scripts/class_matches.py`.
+`method` of a class alignment (gap 10): `seq` (the class's parts align one to one with an HM category, the old rule), `part_sum` (the class's parts were cut differently and runs of 1–3 parts add up to HM items), `title_part` (accepted from its files' `title_part` matches). Rules: `scripts/pairing.py`, [docs/pairing.md](../docs/pairing.md).
+
+`method` of a match: `score` (best candidate), `seq` (class alignment, tier A), `hm_credit_only` (a credited tier-C file raised to B), `rejected_by_seq` (X: outside an accepted class's category), `multi_hit` (B: a tier-A match held because another otzer file that is not its duplicate claims the same HM recording; it does not join a `cross_site` cluster until a `match_multi_hit` review decision), `override`, `no_candidate`, `unmapped`, `no_duration`; since gap 10 ([docs/pairing.md](../docs/pairing.md), `scripts/pairing.py`): `part_sum` (A: a run of 1–3 consecutive otzer parts whose lengths add up to one HM item, 3–4.5 s short; `dd` is the run's sum minus HM, `seq` the HM category; **[V]** 63), `title_part` (A: the same maamar words and part number in a timed class, otzer 15 s shorter to 6.5 s longer; **[V]** 194), `title_part_edit` (B: the same, otzer 15 s to 6% longer, not shown to be the same audio; **[V]** 150). `perek_match` compares chapter sets (`פרקים י"ב-י"ד` is {12, 13, 14}). Rules: `scripts/matches.py`, `scripts/class_matches.py`.
 
 ### clusters/ (key `cluster_id`)
 `cluster_id, kind, scope, member_rids, canonical_rid, method, tier, authors_differ, langs_differ`
 
+`method` joins the edge kinds that built the cluster with `+`. Gap 10 ([docs/pairing.md](../docs/pairing.md)) adds the edge kinds `hm_same_name` (A: two HM items of one author whose file names have the same words and an upload code, `TO177`, `LT240`, 1.5–4.5 s apart; **[V]** 47 pairs, 45 clusters, kind `hm_same_name`) and `part_sum` (a `cross_site` cluster of an HM item and two or more otzer parts whose lengths add up to it; **[V]** 40). Two otzer files with one MD5 whose titles name different maamarim are not joined (flag `otzer_same_bytes_different_title`).
+
 ### flags/ (key `key`)
 `key, rid, code, detail, suggested_speaker_id, tier`
+
+Gap 10 adds code `otzer_same_bytes_different_title` (B): byte-identical otzer files whose titles name different maamarim, a wrong file at the source (**[V]** 1: 1013259 / 1013273).
 
 ### review/ (key `key`)
 `key, kind, priority, refs, question, evidence, suggested, status, override_file, override_key`

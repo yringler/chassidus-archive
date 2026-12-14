@@ -18,6 +18,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | chabadlibrary.org as a source of maamar lists (order, occasion, year, first page) and sefer structure: its API, coverage against our data, risks, a proposed capture | [docs/chabadlibrary.md](docs/chabadlibrary.md) |
 | hebrewbooks.org (scanned seforim): editions, volume and page anchors, the Kehot Samach-Vav מפתח checked against our hemshech list; its terms forbid scraping and deep links without written permission | [docs/hebrewbooks.md](docs/hebrewbooks.md) |
 | chabad.org Torah Texts: its open, robots-allowed JSON API (book tables of contents with article ids, full text); Sefer HaMaamarim Melukat matched against our recordings (81%); no Rashab hemshechim | [docs/chabad-org-texts.md](docs/chabad-org-texts.md) |
+| Duplicate pairing (gap 10): why Reb Meilich's, Reb Leibel's and Reb Fishel's duplicates stayed unpaired, the rules added (`title_part`, `part_sum`, `hm_same_name`, the MD5 title conflict), counts, hours before and after, examples | [docs/pairing.md](docs/pairing.md) |
 | The one-time LLM label mapping: scope, prompt, gate | [docs/llm-label-mapping.md](docs/llm-label-mapping.md) |
 | **One row per recording** across both sites, with speaker, facets, series, cluster and match tier | `data/recordings/` |
 | Unified speakers (otzer terms and HM authors merged) | `data/speakers/` |
@@ -43,7 +44,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 From `data/summary.json`; see [docs/overview.md](docs/overview.md) and [docs/findings.md](docs/findings.md).
 
 - **[V]** 35,149 recordings: 8,971 otzer files (6,025 h) and 26,178 HM items (12,850 h).
-- **[V]** 2,080 otzer files (23.2%) are the same recording as an HM item (tier A) and 640 more probably are (tier B). HM's copy is about 3 s longer; no file is byte-identical.
+- **[V]** 2,344 otzer files (26.1%) are the same recording as an HM item (tier A) and 649 more probably are (tier B); 2,080 and 640 before gap 10 ([docs/pairing.md](docs/pairing.md)). HM's copy is about 3 s longer; no file is byte-identical.
 - **[V]** otzer's Yoel Kahn Tanya classes are HM's "Series #1" phone classes, one category per part of Tanya (717, 690, 664, 651).
 - **[V]** 208 unified speakers: 42 otzer presenters merged with HM authors, 1 ambiguous, 15 otzer-only, 150 HM-only.
 - **[V]** 4,091 subject concepts (4,028 before d1-8 added the 63 Sefer HaMaamarim Rebbe and year sections; 3,955 before d1-7, which added new pieces and the numbered sections of Kuntres uMaayan and Etz HaChaim); 16,018 source labels, 12,708 mapped by rule and 656 by the one-time LLM mapping. (Before pipeline d1-6: 5,261 concepts and 15,033 labels mapped; 2,325 HM folder labels of niggun albums, stories, sicha excerpts and series that were pieces are now `title` folders with no piece: [docs/maamarim.md](docs/maamarim.md).)

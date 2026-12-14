@@ -156,6 +156,8 @@ export interface UCluster {
   tier: 'A' | 'B' | 'C';
   authors_differ: boolean;
   langs_differ: boolean;
+  /** Every edge kind in the cluster, joined by `+` (`unified/data/README.md` clusters). */
+  method: string;
 }
 
 export interface UClassMatch {

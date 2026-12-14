@@ -116,7 +116,7 @@ export const RecordingDetailC = obj({
   tanya_cycle: nul(obj({ cycle: lit('regular', 'leap'), method: lit('hm_category_title'), hm_category_id: int })),
   hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int })),
   tanya_portion: nul(obj({ tyid: int, chapters: arr(tanyaChapter) })),
-  cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
+  cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int }, ['pos'])),
   ids: obj({
     rid: nul(int), otzer_media_id: nul(int), otzer_shiur_id: nul(int), hm_item_id: nul(int), hm_category_ids: arr(int),
@@ -179,9 +179,9 @@ export const PieceC = obj(
 );
 
 export const ClusterC = obj({
-  id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'gurari_crosswalk'), members: arr(str), canonical: str,
-  authors_differ: bool, langs_differ: bool,
-});
+  id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk'), members: arr(str), canonical: str,
+  authors_differ: bool, langs_differ: bool, parts: (v, at, e) => void (v === true || fail(e, at, 'true', v)),
+}, ['parts']);
 
 export const UnitC = obj({
   uid: int, src: lit('hm', 'otzer'), title: str, speaker_id: nul(int), r: arr(int), hours: num, pdf: nul(str), courtesy: nul(str),

@@ -1,3 +1,14 @@
 {
- "decisions":[]
+ "decisions":[
+  {"key":"file:1944","decision":{"hm_item_id":1244},"by":"team 6 (gap 10), checked by hand","note":"part_sum by hand: Etz HaChaim (otzer 'קונטרס עץ החיים', HM 'קונטרס עץ חיים' 30666) parts 1+2 = 3640.4 s, HM אות א - 1 3644 s (hm - sum 3.6); the rule's title test misses עץ החיים / עץ חיים"},
+  {"key":"file:1955","decision":{"hm_item_id":1244},"by":"team 6 (gap 10), checked by hand","note":"part_sum by hand: second half of HM 1244 (see file:1944)"},
+  {"key":"file:1968","decision":{"hm_item_id":1246},"by":"team 6 (gap 10), checked by hand","note":"part_sum by hand: Etz HaChaim parts 5+6 = 3493.6 s, HM אות ב - 1 3497 s (hm - sum 3.4)"},
+  {"key":"file:1969","decision":{"hm_item_id":1246},"by":"team 6 (gap 10), checked by hand","note":"part_sum by hand: second half of HM 1246 (see file:1968)"},
+  {"key":"file:1954","decision":{"hm_item_id":1253},"by":"team 6 (gap 10), checked by hand","note":"Etz HaChaim part 19, 2612.5 s, HM אות ז - 2 2616 s (hm - otzer 3.5), in order with its neighbours"},
+  {"key":"file:1961","decision":{"hm_item_id":1257},"by":"team 6 (gap 10), checked by hand","note":"part_sum by hand: Etz HaChaim parts 25+26 = 3233.2 s, HM אות יב - יג - 1 3237 s (hm - sum 3.8)"},
+  {"key":"file:1962","decision":{"hm_item_id":1257},"by":"team 6 (gap 10), checked by hand","note":"part_sum by hand: second half of HM 1257 (see file:1961)"},
+  {"key":"file:1963","decision":{"hm_item_id":1258},"by":"team 6 (gap 10), checked by hand","note":"Etz HaChaim part 27, 2856.9 s, HM אות יג - יד - טו - 1 2860 s (hm - otzer 3.1)"},
+  {"key":"file:1964","decision":{"hm_item_id":1259},"by":"team 6 (gap 10), checked by hand","note":"Etz HaChaim part 28, 2864.0 s, HM אות טז - יז - 1 2867 s (hm - otzer 3.0)"},
+  {"key":"file:1965","decision":{"hm_item_id":857},"by":"team 6 (gap 10), checked by hand","note":"Etz HaChaim part 29, 2917.6 s, HM אות יח - 1 2921 s (hm - otzer 3.4)"}
+ ]
 }
