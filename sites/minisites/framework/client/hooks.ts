@@ -20,6 +20,8 @@
  *                                data-ms-base is the course's first page; [data-ms-left] gets hours left
  *   data-ms-io                   export/import of the progress file: [data-ms-export] button,
  *                                input[type=file][data-ms-import], [data-ms-io-n], [data-ms-io-msg]
+ *   data-ms-seek="<seconds>"    with data-ms-for="<recording id>": plays that row (`#r<id>`) from there, or
+ *                                seeks when it is already playing (a recording's chapters; client/main.ts)
  *   table[data-ms-table]         sortable: header buttons [data-ms-sort="<key>"] sort rows by data-<key>
  *                                (numeric unless the button has data-ms-text)
  * Every block that shows a share also gets `--p` (0…1) for CSS rings and bars.

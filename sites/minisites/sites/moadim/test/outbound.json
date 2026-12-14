@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 290
+   "pages": 300
   },
   {
    "href": "/farbrengen/",
@@ -18,7 +18,7 @@
     "/moadim/01-15/farbrengen/",
     "/moadim/02-20/"
    ],
-   "pages": 34
+   "pages": 37
   },
   {
    "href": "/kol-rabbeinu/",
@@ -622,12 +622,12 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 290
+   "pages": 300
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8529,
+  "distinct": 8823,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
@@ -637,10 +637,11 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 5803,
+  "chassidus-content.com": 5818,
   "chassidus.torahlearningtools.com": 41,
   "drive.google.com": 17,
   "otzerhachassidus.com": 1,
-  "www.hebcal.com": 1
+  "www.hebcal.com": 1,
+  "zichronos.app": 278
  }
 }

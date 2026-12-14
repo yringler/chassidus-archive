@@ -39,6 +39,7 @@ const LANGS: Record<string, [string, string]> = {
 
 const HM = 'https://chassidus.com';
 const OTZER = 'https://otzerhachassidus.com';
+const ZICHRONOS = 'https://zichronos.app';
 
 function host(m: PageModel, k: SiteKey): string {
   return m.config.sites[k].host;
@@ -156,8 +157,8 @@ function hero(m: PageModel): string {
     `<section class="hero" aria-labelledby="h-hero">${WHEEL}<div class="wrap">` +
     `<h1 id="h-hero">${t('Every shiur in Chassidus, in one place.', 'כל שיעורי החסידות, במקום אחד.')}</h1>` +
     `<p class="lead">${t(
-      'Recorded classes from two public archives and two teachers’ own collections, gathered into one library you can search, browse and listen to.',
-      'שיעורים מוקלטים משני ארכיונים ציבוריים ומאוספיהם של שני מלמדים, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.',
+      'Recorded classes from two public archives, two teachers’ own collections and the stories of Zichronos of the Rebbe, gathered into one library you can search, browse and listen to.',
+      'שיעורים מוקלטים משני ארכיונים ציבוריים, מאוספיהם של שני מלמדים ומסיפורי ״זכרונות פון רבי׳ן״, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.',
     )}</p>` +
     `<dl class="stats">` +
     stat(c.recordings, 'recordings', 'הקלטות') +
@@ -322,9 +323,10 @@ function langList(ls: string[]): string {
 
 function teacherCard(m: PageModel, x: Teacher): string {
   return (
-    `<li><a class="teacher" href="${esc(url(host(m, 'archive'), x.path))}">` +
+    `<li><a class="teacher" href="${esc(url(host(m, x.host), x.path))}">` +
     `<span class="av">${icon('speaker')}</span>` +
     `<span class="tb"><strong>${tx(x.name.en, x.name.he)}</strong>` +
+    (x.note ? `<span class="meta">${tx(x.note.en, x.note.he)}</span>` : '') +
     `<span class="meta">${t(`${num(x.recordings)} recordings · ${num(x.hours)} hours`, `${num(x.recordings)} הקלטות · ${num(x.hours)} שעות`)}` +
     (x.langs.length ? ` · ${langList(x.langs)}` : '') +
     `</span></span>${icon('arrow', 'fwd')}</a></li>`
@@ -336,13 +338,13 @@ function teachers(m: PageModel): string {
   return (
     `<section class="teachers wrap" aria-labelledby="h-teachers"><div class="sh"><div>` +
     `<h2 id="h-teachers">${t('Teachers’ collections', 'אוספי המלמדים')}</h2>` +
-    `<p>${t('Recordings the teachers shared themselves, kept by this project.', 'הקלטות שהמלמדים עצמם שיתפו, שמורות בפרויקט הזה.')}</p></div></div>` +
+    `<p>${t('Recordings the teachers shared or published themselves.', 'הקלטות שהמלמדים עצמם שיתפו או פרסמו.')}</p></div></div>` +
     `<ul class="tgrid">${m.teachers.map((x) => teacherCard(m, x)).join('')}</ul></section>`
   );
 }
 
-function teacherNames(m: PageModel, l: 'en' | 'he'): string {
-  const ns = m.teachers.map((x) => esc(x.name[l]));
+function teacherNames(m: PageModel, l: 'en' | 'he', host?: 'archive' | 'mini'): string {
+  const ns = m.teachers.filter((x) => !host || x.host === host).map((x) => esc(x.name[l]));
   if (ns.length < 2) return ns.join('');
   return l === 'en' ? `${ns.slice(0, -1).join(', ')} and ${ns.at(-1)}` : `${ns.slice(0, -1).join(', ')} ו${ns.at(-1)}`;
 }
@@ -354,8 +356,8 @@ function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
     block(
       t('Where the recordings come from', 'מאין ההקלטות'),
       t(
-        `Two public archives of shiurim, <a href="${HM}">Heichal Menachem</a> (chassidus.com) and <a href="${OTZER}">Otzer HaChassidus</a> (otzerhachassidus.com), and the recordings ${teacherNames(m, 'en')} shared. Every recording links back to its source.`,
-        `שני ארכיונים ציבוריים של שיעורים, <a href="${HM}">היכל מנחם</a> ו<a href="${OTZER}">אוצר החסידות</a>, וההקלטות ששיתפו ${teacherNames(m, 'he')}. כל הקלטה מקשרת למקורה.`,
+        `Two public archives of shiurim, <a href="${HM}">Heichal Menachem</a> (chassidus.com) and <a href="${OTZER}">Otzer HaChassidus</a> (otzerhachassidus.com), the recordings ${teacherNames(m, 'en', 'archive')} shared, and Rabbi Michoel Seligson's stories from <a href="${ZICHRONOS}">Zichronos of the Rebbe</a> (zichronos.app). Every recording links back to its source.`,
+        `שני ארכיונים ציבוריים של שיעורים, <a href="${HM}">היכל מנחם</a> ו<a href="${OTZER}">אוצר החסידות</a>, ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}, וסיפוריו של הרב מיכאל זליגסון מ<a href="${ZICHRONOS}">״זכרונות פון רבי׳ן״</a>. כל הקלטה מקשרת למקורה.`,
       ),
     ) +
     block(
@@ -387,8 +389,8 @@ function footer(m: PageModel): string {
   const data = url(host(m, 'archive'), '/data/v1/manifest.json');
   return (
     `<footer class="foot-site"><div class="wrap">` +
-    `<p>${t('Recordings', 'ההקלטות')}: ${t('Heichal Menachem', 'היכל מנחם')} · ${t('Otzer HaChassidus', 'אוצר החסידות')}` +
-    m.teachers.map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
+    `<p>${t('Recordings', 'ההקלטות')}: ${t('Heichal Menachem', 'היכל מנחם')} · ${t('Otzer HaChassidus', 'אוצר החסידות')} · ${t('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}` +
+    m.teachers.filter((x) => x.host === 'archive').map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
     `</p><p class="links"><a href="/about">${t('About', 'אודות')}</a>` +
     `<a href="${esc(data)}">${t('Open data', 'נתונים פתוחים')}</a>` +
     `<a href="${esc(url(host(m, 'archive')))}">${siteName(m, 'archive')}</a>` +

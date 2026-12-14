@@ -1,5 +1,5 @@
 /* The collection's root index (MF2). Neutral on purpose: paper and ink, one serif, so the
-   eighteen cards carry the colour. Each card and Today tile is drawn in its own site's tokens
+   nineteen cards carry the colour. Each card and Today tile is drawn in its own site's tokens
    (.ix-c-<slug>, generated below this file from sites.json and the site's theme.css). */
 
 :root {

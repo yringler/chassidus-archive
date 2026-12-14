@@ -1,0 +1,100 @@
+/* seligson: an evening notebook (docs/minisites/seligson.md). Ink-blue on warm paper, a candle-gold
+   accent; the year as a row of month tiles; a story's parts as a numbered list of chapters with
+   their start times. Its own look, not zichronos.app's. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Fraunces", "Noto Sans Hebrew", Georgia, serif;
+  --wa-font-family-longform: "Source Sans 3", "Noto Sans Hebrew", system-ui, sans-serif;
+  --wa-font-family-body: "Source Sans 3", "Noto Sans Hebrew", system-ui, sans-serif;
+  --wa-font-size-scale: 1.04;
+  --wa-font-weight-heading: 600;
+  --wa-border-radius-scale: 1.2;
+  --wa-space-scale: 1.05;
+  --zk-ink: #22365d;
+  --zk-gold: #b7862c;
+  --zk-paper: #fbf7ef;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #fbf7ef;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #f1ebdf;
+  --wa-color-surface-border: #ddd3c0;
+  --wa-color-text-normal: #1d2433;
+  --wa-color-text-quiet: #5a6070;
+  --wa-color-text-link: #2a4a85;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #121826;
+  --wa-color-surface-raised: #1a2234;
+  --wa-color-surface-lowered: #0c111c;
+  --wa-color-surface-border: #2c3750;
+  --wa-color-text-normal: #ece6d8;
+  --wa-color-text-quiet: #a9aec0;
+  --wa-color-text-link: #9fbef5;
+  --zk-ink: #0d1424;
+  --zk-gold: #d9ab52;
+}
+
+/* Header: an ink band with a gold rule. */
+.ms-header { background: var(--zk-ink); color: #f5efe2; border-block-end: 3px solid var(--zk-gold); }
+.ms-header a, .ms-header .ms-brand, .ms-header .ms-tool { color: #f5efe2; }
+.ms-header .ms-tool { border-color: rgb(245 239 226 / .45); }
+.ms-header :focus-visible { outline-color: #f5efe2; }
+.ms-nav a[aria-current] { text-decoration-color: var(--zk-gold); }
+
+/* Hero: the book mark beside the name. */
+.zk-hero { display: grid; grid-template-columns: auto 1fr; gap: var(--wa-space-l); align-items: center; padding-block: var(--wa-space-l); }
+.zk-hero h1 { margin: 0; font-size: var(--wa-font-size-3xl); }
+.zk-mark { inline-size: 7.5rem; block-size: auto; }
+.zk-mark .zk-page { fill: var(--wa-color-surface-raised); stroke: var(--wa-color-brand-fill-loud); stroke-width: 2.5; }
+.zk-mark .zk-lines { fill: none; stroke: var(--wa-color-text-quiet); stroke-width: 1.4; opacity: .55; }
+.zk-mark .zk-ribbon { fill: var(--zk-gold); }
+.zk-credit { margin-block: var(--wa-space-xs); }
+.zk-total { color: var(--wa-color-text-quiet); }
+@media (max-width: 40rem) { .zk-hero { grid-template-columns: 1fr; } .zk-mark { inline-size: 5rem; } }
+
+/* Part headings: which half of the site a block is from. */
+.zk-part { border-block-end: 2px solid var(--zk-gold); padding-block-end: var(--wa-space-2xs); margin-block-start: var(--wa-space-xl); }
+.zk-part a { color: inherit; text-decoration: none; }
+
+/* The year as month tiles. */
+.zk-months { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; gap: var(--wa-space-xs); grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.zk-month { display: grid; gap: .1rem; padding: var(--wa-space-s) var(--wa-space-m); border-radius: var(--wa-border-radius-m); text-decoration: none;
+  background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--wa-color-brand-fill-loud); color: var(--wa-color-text-normal); }
+.zk-month:hover { border-block-start-color: var(--zk-gold); }
+.zk-month-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 600; }
+.zk-month-n { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+html[data-month] .zk-month { opacity: .92; }
+html[data-month="01"] .zk-month[data-mm="01"], html[data-month="02"] .zk-month[data-mm="02"], html[data-month="03"] .zk-month[data-mm="03"],
+html[data-month="04"] .zk-month[data-mm="04"], html[data-month="05"] .zk-month[data-mm="05"], html[data-month="06"] .zk-month[data-mm="06"],
+html[data-month="07"] .zk-month[data-mm="07"], html[data-month="08"] .zk-month[data-mm="08"], html[data-month="09"] .zk-month[data-mm="09"],
+html[data-month="10"] .zk-month[data-mm="10"], html[data-month="11"] .zk-month[data-mm="11"], html[data-month="12"] .zk-month[data-mm="12"],
+html[data-month="13"] .zk-month[data-mm="13"] { opacity: 1; border-block-start-color: var(--zk-gold); box-shadow: 0 0 0 2px var(--zk-gold); }
+.zk-month-list { columns: 3 12rem; }
+
+/* A recording's parts. */
+.zk-parts-l { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--wa-color-surface-border); }
+.zk-part-i { display: grid; grid-template-columns: auto 1fr auto; gap: var(--wa-space-s); align-items: baseline; padding-block: var(--wa-space-xs); border-block-end: 1px solid var(--wa-color-surface-border); }
+.zk-part-i:target { background: color-mix(in srgb, var(--zk-gold) 14%, transparent); }
+.zk-seek { display: inline-flex; align-items: center; gap: .3rem; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 999px;
+  border: 1px solid var(--wa-color-brand-border-normal, var(--wa-color-surface-border)); background: var(--wa-color-surface-raised); color: var(--wa-color-text-link); padding: .15rem .6rem; }
+.zk-seek:hover { background: var(--wa-color-brand-fill-quiet); }
+.zk-seek .ms-i { inline-size: 1rem; block-size: 1rem; fill: currentColor; }
+.zk-part-n { color: var(--wa-color-text-quiet); font-variant-numeric: tabular-nums; }
+.zk-part-d, .zk-own, .zk-note { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.zk-desc p { white-space: pre-line; max-inline-size: 42rem; }
+.zk-filed dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--wa-space-2xs) var(--wa-space-m); }
+.zk-filed dt { font-weight: 600; }
+.zk-filed dd { margin: 0; }
+.zk-filed ul { margin: 0; padding-inline-start: 1.1rem; }
+.zk-none { color: var(--wa-color-text-quiet); font-style: italic; }
+.zk-events { color: var(--wa-color-text-quiet); margin-block: 0; }
+.zk-intro { max-inline-size: 44rem; }
+
+/* Space between a recording page's sections; equal-width seek buttons. */
+.zk-parts, .zk-desc, .zk-filed, .zk-subjects { margin-block-start: var(--wa-space-xl); }
+.zk-seek { min-inline-size: 5rem; justify-content: center; }
+/* Inside the home page's Today box the day's part headings shrink to box size. */
+.ms-today .zk-part { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-m) var(--wa-space-xs); }
+.zk-subjects-h { font-weight: 600; margin-block-end: var(--wa-space-2xs); }
+.zk-subjects ul { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-l); list-style: none; padding: 0; margin: 0; }
+p.ms-subhead { font-weight: 600; margin-block: var(--wa-space-s) 0; }

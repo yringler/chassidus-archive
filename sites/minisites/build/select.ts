@@ -52,7 +52,7 @@ const SCALAR_COLUMNS = new Set([
 ]);
 const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle']);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
-const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras']);
+const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos']);
 
 export type Pred = (r: RecordingDetail) => boolean;
 export interface EvalEnv {
@@ -119,7 +119,7 @@ export function validateExpr(e: unknown, path = 'select'): void {
       if (!many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.speaker: expected id(s) or null`);
       return;
     case 'src':
-      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari or baras`);
+      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras or zichronos`);
       return;
     case 'lang_en':
       if (typeof v !== 'boolean') throw new Error(`${path}.lang_en: expected true or false`);

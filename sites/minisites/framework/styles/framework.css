@@ -349,3 +349,6 @@
 :where(.ms-outline-list a[aria-current])::before { content: ""; display: inline-block; inline-size: 0.5em; block-size: 0.5em; margin-inline-end: 0.35em; border-radius: 50%; background: var(--wa-color-brand-fill-loud); vertical-align: middle; }
 :where(.ms-today-badge) { margin-inline-start: 0.4em; padding: 0 0.5em; border-radius: 999px; font-size: 0.75em; font-weight: 600; background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
 :where(:root[data-ui="he"] .ms-arr) { display: inline-block; transform: scaleX(-1); }
+/* "Stories about this sefer" (sites/_lib/stories.ts): a closed group set apart from the sefer's lists. */
+:where(.ms-stories) { margin-block-start: var(--wa-space-xl); }
+:where(.ms-stories > summary > h2) { margin: 0; font-size: var(--wa-font-size-l); }

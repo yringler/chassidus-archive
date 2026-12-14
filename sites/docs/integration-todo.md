@@ -50,3 +50,10 @@ Collected by the lead from the package reports and screenshots. Each item names 
 - **Stories view.** This week's stories and Rabbi Seligson's index by kind (`/stories`). — **Done** (concept-interactive.md §8; 8.0 KB; links into Browse checked to give the same counts in `stories.pw.ts`).
 - **Speaker page "By year of the text" twice.** With 412 rows left that no tag splits, the page-level year split repeated the year level. — **Done**: added only when a remaining row has a year (`planList`).
 - **Open, found in this pass (not from zichronos):** `heights.pw.ts` `/voices/sefer_hamaamarim_melukat/v3?sp=8` is 1,624 px (limit 1,600), and `browse.pw.ts` "an entry shows exactly its count" expects every row drawn where Series order now folds long series; both fail the same way on the commit before this pass.
+
+## Zichronos of the Rebbe and Rabbi Seligson (2026-12-14)
+- New mini-site `seligson` (spec [minisites/seligson.md](minisites/seligson.md)): Rabbi Michoel Seligson's stories from zichronos.app through the year, by his index, by shelf, a page per story with its timed parts; his 417 archive classes as a second part. — **Done**. The framework gained `zichronos` as a select source, the footer credit for it, and a `data-ms-seek` client hook.
+- Stories in other mini-sites, selected by field (`src` = zichronos, `genre:story`, `work:`): `sippurim` `/zichronos/` (the whole collection, by month and shelf), `moadim` (a "Zichronos of the Rebbe" subheading in the story band and on month pages), and a "Stories about this sefer" section on `hemshechim`, `likkutei-torah`, `rambam` and `yomi`'s Hayom Yom (`minisites/sites/_lib/stories.ts`). — **Done**.
+- Landing page: a card for `seligson` among the teachers, and zichronos.app in "Where the recordings come from". — **Done**.
+- `seligson` about text and Hebrew spelling of the name. — **Open**, draft for owner review.
+- Zichronos audio is hotlinked (anchor.fm, audio.zichronos.app); playback follows `config/audio-policy.json`. — **Open**: permission from zichronos.app, as for HM and otzer.

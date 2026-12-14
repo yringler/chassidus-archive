@@ -47,13 +47,14 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 | `progress` | `{"work": sid}`: a thin line under the header, the share of the work's sections the visitor has heard |
 | `parents` | `{"/f/": "/calendar/"}`: URL folders that are not pages and where they lead; the build writes a redirect stub at each (others get a stub to their nearest ancestor page) |
 | `local_date` | `true`: before first paint, `<html data-month="MM" data-cal="MM-DD">` from the visitor's Hebrew date (data numbering, Adar I = 13; 18:00 rollover), for theme.css rules like `html[data-month="03"]` |
+| `credit_sources` | sources credited in the footer besides the selection's own, for rows a site module reads from `ctx.model` (sippurim: `["zichronos"]`) |
 
 ## Select DSL
 
 `{"has": [col, value]}` (list columns; a trailing `*` matches a prefix), `{"eq": [col, v]}`,
 `{"like": [col, "piece:none:*"]}` (scalar columns; `*` matches any run, anywhere; null never matches),
 `{"in": [col, [v…]]}`, `{"all": [...]}`, `{"any": [...]}`, `{"not": e}`,
-`{"speaker": 87}`, `{"src": "otzer"}`, `{"lang_en": true}`, `{"occasion": sid | "*"}`,
+`{"speaker": 87}`, `{"src": "otzer"}` (sources: hm, otzer, gurari, baras, zichronos), `{"lang_en": true}`, `{"occasion": sid | "*"}`,
 `{"delivered": sid | [sid…] | "*"}`, `{"cycle": "leap" | "regular"}`.
 Top level only: `sources` (default `["hm","otzer"]`), `extra_sources` (adds e.g. `gurari`, `baras`),
 `include_copies` (default false: canonical rows only, which is what the spec counts use).
@@ -115,6 +116,7 @@ shared bundle (`framework/client/hooks.ts` documents each). All progress uses th
 | `data-ms-marks` | "mark heard" toggles on its rows |
 | `data-ms-next="<url>" data-ms-base="<course path>"` | next-up link over `{p: ids per page, d?}` |
 | `data-ms-io` (`util.progressIoHtml(ctx)`) | save / load the progress file (merge, never unmark) |
+| `[data-ms-seek="<seconds>"][data-ms-for="<id>"]` | plays row `#r<id>` from that second, or seeks when it is already playing (a recording's chapters) |
 | `table[data-ms-table]` + `[data-ms-sort="<key>"]` | sortable rows by `data-<key>` (`data-ms-text` for text) |
 
 ## Other files

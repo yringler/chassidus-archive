@@ -7,6 +7,7 @@
  "dir_default": "rtl",
  "wa": {"theme": "default", "palette": "default", "brand": "cyan", "scheme": "light"},
  "brand_key": "#0f5c6e",
+ "credit_sources": ["zichronos"],
  "fonts": ["noto-serif-hebrew", "alef", "source-sans-3"],
  "select": {
   "all": [
