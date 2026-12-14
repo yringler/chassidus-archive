@@ -19,7 +19,7 @@ One teacher's curriculum shown as a curriculum. The archive's speaker page is a 
 | Hemshech Samach-Vav | `work:hemshech_samach_vav`, `hemshech.maamar` | **[V]** 119 (HM 102, otzer 17); 22 of the 42 maamarim of `hemshechim.json` (nos. 1–7, 22–28, 30–33, 36–38, 41) |
 | Tanya | `work:tanya` | **[V]** 93 tagged; the toc counts 107, since 14 rows of the weekly shiur (unit 29149) carry Igeres HaTeshuva / HaKodesh `section`s but no `work` |
 | Torah Or / Likkutei Torah | by `piece_sid` | **[V]** 55 (23 maamarim) / 46 (27) |
-| Kuntres Etz HaChaim / UMaayan / HaAvoda | by class (`units[0]`) | **[V]** 46 / 43 / 32 |
+| Kuntres Etz HaChaim / UMaayan / HaAvoda | by class (the curriculum class, else `units[0]`) | **[V]** 46 / 43 / 32 |
 | On the parsha | no work, not a farbrengen, `has(parsha,…)` | **[V]** 80 rows, 33 parshiyos (HM `genre:ideas` 42, otzer with no genre 37, HM 1) |
 | Through the year | no work, not a farbrengen, no parsha, `has(cal,…)` | **[V]** 29 rows, 19 dates |
 | More | none of the above | **[V]** 25 (24 of HM class 29149 "שיעורים מיוחדים", 1 other) |
@@ -43,14 +43,14 @@ The planner's draft called Tanya series 736 a complete cycle; Likkutei Amarim ha
 ## Pages and navigation
 | Route | Module | Content |
 |---|---|---|
-| `/reb-leibel/` | `site:home` | hero, "Start here" (four entry points, draft), continue listening, five doors (Courses, Sefarim, On the parsha, Through the year, Farbrengens), each counted from its `where` except Courses |
+| `/reb-leibel/` | `site:home` | hero, "Start here" (four entry points, draft), continue listening, six doors (Courses, Sefarim, On the parsha, Through the year, Farbrengens, More classes), each counted from its `where` except Courses; the five counted doors add up to all 825 rows |
 | `/courses/` | `site:courses` | the curriculum in runs of one work, each course a numbered line: its place, hours as the large figure, class name, language, local progress; each work heading links its sefer page |
 | `/courses/:course/` | `site:course` | the framework `course` for a class (`by: unit`) or the series; "Course n of 12", next-up link, and at the end the course before and the next in the curriculum |
-| `/sefarim/`, `/sefarim/:key/` | `site:index` (by work) | board of his sefarim; a sefer with its own page links there, the small ones (1–19 rows) to a shelf; the parsha, year and "more" pages hang off the board |
+| `/sefarim/`, `/sefarim/:key/` | `site:index` (by work) | board of his sefarim; a sefer with its own page links there, the small ones (1–19 rows) to a shelf. A sefer whose page is a toc (Tanya) is counted as the toc counts, rows tagged with the work or one of its sections (framework `rowsUnder`), so "Tanya 107" opens a page of 107; the parsha, year and "more" pages hang off the board |
 | `/sefarim/tanya/` + `/<part>/:n/` | `site:toc` (`grid`), `site:section` | Likkutei Amarim, Shaar HaYichud, Igeres HaTeshuva, Igeres HaKodesh by chapter |
 | `/sefarim/samach-vav/` | `site:grouped` by `hemshech` | the 42-maamar strip with his 22 lit, then a group per maamar in order; each links to the maamar with every teacher in `/hemshechim/samach-vav/m/<key>/` |
 | `/sefarim/sefer-hamaamarim/`, `/torah-or/`, `/likkutei-torah/` | `site:grouped` by `piece` | a group per maamar (by `Piece.year`, then parsha order); a maamar other teachers taught links to `/maamarim/m/<sha256-10>/` |
-| `/sefarim/kuntres-umaayan/`, `/kuntres-haavoda/`, `/kuntres-etz-hachaim/` | `site:grouped` by `unit` | a group per class, parts in class order, linking the class's course page |
+| `/sefarim/kuntres-umaayan/`, `/kuntres-haavoda/`, `/kuntres-etz-hachaim/` | `site:grouped` by `unit` | a group per class, parts in class order, linking the class's course page. A row in several classes (the English UMaayan rows sit in unit 600 and in a per-maamar unit) goes under the class that is a curriculum course |
 | `/parsha/` | `site:grouped` by `parsha`, `nest: chumash` | five chumashim, the parshiyos under each |
 | `/year/` | `site:grouped` by `cal` | dates in the year's order, Tishrei to Elul |
 | `/more/` | `site:grouped` by `unit` | rows no other page holds |
@@ -104,6 +104,8 @@ To be fixed upstream (`unified/`), never in the site; the site designs around ea
 7. **The otzer parsha thoughts have no `genre`:** 37 parsha rows and 7 dated rows need `genre:ideas`, as their HM counterparts have.
 8. **No field marks a course or the order of courses.** His HM classes with no `series_id` should become series (`name`, `start_section`, `series_ord`), so `/courses/` is not a hand list of uids.
 9. **Recording dates exist only for farbrengens** (67 rows with `year`); the shiurim cannot be shown by year.
+10. **Wrong part order in otzer unit 1001944** (Kuntres Etz HaChaim, 29 rows): `units[].ord` and `part_no` follow the title's string order, not the part number: חלק ט"ו and ט"ז get ord 10 and 11, חלק י' gets 12, so the class plays 1–9, 15, 16, 10, 11 … Needed: ord from the Hebrew part number in the otzer title (the otzer build), or from the otzer item order.
+11. **A title with bidi control characters:** row 26703 (HM, class 29149) has the title `U+202E שיעור שבועי - תניא U+2069`; the control characters should be stripped in the build.
 
 ## Acceptance
 - The selection is 825 canonical rows / 596 h, matching `speakers.json` `canonical` for speaker 9.

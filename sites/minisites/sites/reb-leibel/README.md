@@ -16,7 +16,7 @@ Build: `npm run build:mini -- --site reb-leibel` (in `sites/`).
 
 | route | module | what |
 |---|---|---|
-| `/` | `site:home` | hero, Start here, continue listening, five doors |
+| `/` | `site:home` | hero, Start here, continue listening, six doors (the five counted ones add up to every row) |
 | `/courses/`, `/courses/:course/` | `site:courses`, `site:course` | the curriculum; one course page per item (HM class by `units[].uid`, or series 736) |
 | `/sefarim/`, `/sefarim/:key/` | `site:index` (by work) | board of his sefarim; a sefer with a page of its own links there, the rest to a shelf |
 | `/sefarim/tanya/` … `/:n/` | `site:toc`, `site:section` | Tanya by chapter (chapters as a compact grid) |

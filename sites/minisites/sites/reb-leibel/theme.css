@@ -86,7 +86,9 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); letter-spacing: 0; }
 .rl-start-note { margin-block: var(--wa-space-xs) 0; }
 
 /* The doors. */
-.ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--wa-space-s); }
+/* Six doors: three a row on a desktop (two rows, no orphan), two on a phone. */
+.ms-doors ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wa-space-s); }
+@media (max-width: 40rem) { .ms-doors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ms-door { background: var(--wa-color-surface-raised); border: var(--ms-rule); border-block-start: 4px solid var(--rl-ink); border-radius: var(--wa-border-radius-s); box-shadow: none; }
 .ms-door:hover, .ms-door:focus-visible { border-color: var(--rl-ink); }
 .ms-door-t { font-family: var(--wa-font-family-heading); font-size: clamp(1.3rem, 2.2vw, 1.6rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; color: var(--rl-ink); }

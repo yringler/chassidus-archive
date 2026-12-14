@@ -201,6 +201,53 @@
         "genre:farbrengen"
        ]
       }
+     },
+     {
+      "href": "/more/",
+      "label": {
+       "en": "More classes",
+       "he": "שיעורים נוספים"
+      },
+      "sub": {
+       "en": "The weekly Tanya shiur and other classes on no sefer, parsha or date",
+       "he": "השיעור השבועי בתניא ושיעורים נוספים שאינם על ספר, פרשה או תאריך"
+      },
+      "where": {
+       "all": [
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "genre",
+           "genre:farbrengen"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "parsha",
+           "parsha:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "cal",
+           "cal:*"
+          ]
+         }
+        }
+       ]
+      }
      }
     ]
    }
@@ -554,7 +601,7 @@
      }
     ],
     "intro": {
-     "en": "His classes on the hemshech, maamar by maamar in its order (the data's hemshechim.json). Each maamar links to every teacher's classes on it.",
+     "en": "His classes on the hemshech, maamar by maamar in the hemshech's order. Each maamar links to every teacher's classes on it.",
      "he": "שיעוריו על ההמשך, מאמר אחר מאמר כסדרו. כל מאמר מקשר לשיעורי כל מגידי השיעור עליו."
     }
    }

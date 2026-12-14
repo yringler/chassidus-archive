@@ -14,7 +14,7 @@
  *     piece:    by maamar; groups by the maamar's year (`Piece.year`), then its parsha, then first class
  *     hemshech: by `hemshech.maamar`, in the hemshech's order (`hemshech: "samach-vav"`), with the
  *               strip of all its maamarim on top (his lit, linking to the group)
- *     unit:     by class (`units[0]`), largest first; parts in class order. A class that is a course of
+ *     unit:     by class (the row's class that is a curriculum course, else `units[0]`), largest first; parts in class order. A class that is a course of
  *               the curriculum links to its course page
  *     parsha:   by `parsha[0]` in Torah order (chumash, then parsha); `nest: "chumash"` puts the
  *               parshiyos under their chumash (the parsha subject's parent)
@@ -75,6 +75,7 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
     g.rows.push(r);
   };
   const other = () => ctx.b({ en: 'Other classes', he: 'שיעורים נוספים' });
+  const courseUnits = new Set(curriculum(ctx).map((c) => c.item.unit).filter((x): x is number => x !== undefined));
   if (by === 'hemshech') {
     const h = hemshechim(ctx).find((x) => x.key === p['hemshech']);
     if (!h) throw new Error(`site:grouped: hemshech ${String(p['hemshech'])} is not in hemshechim.json`);
@@ -102,7 +103,9 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
         return `<span dir="auto">${esc(t)}</span>${y}${ps}`;
       }, r);
     } else if (by === 'unit') {
-      const u = r.units[0];
+      // A row in several classes (an English class's maamar and the whole course) goes under the
+      // class that is a course of the curriculum, else its first class.
+      const u = r.units.find((x) => courseUnits.has(x.uid)) ?? r.units[0];
       if (!u) { add(OTHER, [1e9], other, r); continue; }
       add(String(u.uid), [0], () => `<span dir="auto">${esc(ctx.model.units.get(u.uid)?.title ?? String(u.uid))}</span>`, r);
     } else if (by === 'parsha') {

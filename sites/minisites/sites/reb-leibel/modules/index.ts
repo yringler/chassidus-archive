@@ -23,6 +23,7 @@ import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import shelf from '../../../framework/modules/shelf/index';
+import { rowsUnder } from '../../../framework/modules/util';
 import { findRoute, oneTeacher, params, strList, type Params } from './lib';
 
 type By = 'work' | 'topic';
@@ -68,6 +69,18 @@ function tocHref(ctx: SiteCtx, sid: string): string | null {
   }
 }
 
+/** Whether a work's page is a `toc` / `site:toc` route (its own or its nearest ancestor's). */
+function tocOnly(ctx: SiteCtx, sid: string): boolean {
+  for (let s = sid; ; ) {
+    if (findRoute(ctx, 'site:grouped', (q) => q['work'] === s)) return false;
+    const r = findRoute(ctx, 'toc', (q) => q['work'] === s) ?? findRoute(ctx, 'site:toc', (q) => q['work'] === s);
+    if (r && !r.path.includes(':')) return true;
+    const cut = s.lastIndexOf('/');
+    if (cut < 0) return false;
+    s = s.slice(0, cut);
+  }
+}
+
 function keyRoute(ctx: SiteCtx, p: Params): RouteConfig | undefined {
   return ctx.routes.find((r) => r.module === 'site:index' && r.path.includes(':key') && r.params?.['by'] === p['by'] && JSON.stringify(r.params?.['where'] ?? null) === JSON.stringify(p['where'] ?? null));
 }
@@ -109,13 +122,16 @@ const ryIndex: ModuleDef = {
     const m = values(ctx, p);
     const keys = ordered(ctx, p, m);
     const link = (k: string) => (by === 'work' ? tocHref(ctx, k) : null) ?? keyHref(ctx, p, k);
+    // A value that links to a toc counts what the toc counts (rows tagged with the work or one of
+    // its sections, framework rowsUnder), so the count matches the page it opens.
+    const count = (k: string) => (by === 'work' && tocOnly(ctx, k) ? rowsUnder(ctx, ctx.rows, k) : (m.get(k) ?? []));
     const items: string[] = [];
     const nested = by === 'work';
     for (const k of keys) {
       if (nested && k.includes('/') && m.has(k.slice(0, k.lastIndexOf('/')))) continue;
       const kids = nested ? keys.filter((x) => x.startsWith(`${k}/`)) : [];
-      const sub = kids.length ? `<ul class="ry-board-sub">${kids.map((x) => entry(ctx, link(x), ctx.subjectHtml(x), m.get(x) ?? [])).join('')}</ul>` : '';
-      items.push(entry(ctx, link(k), ctx.subjectHtml(k), m.get(k) ?? [], sub));
+      const sub = kids.length ? `<ul class="ry-board-sub">${kids.map((x) => entry(ctx, link(x), ctx.subjectHtml(x), count(x))).join('')}</ul>` : '';
+      items.push(entry(ctx, link(k), ctx.subjectHtml(k), count(k), sub));
     }
     const extra = (Array.isArray(p['extra']) ? p['extra'] : []) as { href: string; label: Bilingual; sub?: Bilingual; where?: unknown }[];
     const more = extra.map((x) => entry(ctx, ctx.base + x.href, `${ctx.b(x.label)}${x.sub ? ` <span class="ry-board-sub-t">${ctx.b(x.sub)}</span>` : ''}`, x.where !== undefined ? ctx.filter(ctx.rows, x.where) : null)).join('');
