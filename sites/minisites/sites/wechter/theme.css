@@ -168,3 +168,8 @@ ms-player::part(play) { background: var(--ms-ink); color: var(--ms-ink-text); }
 :is(.ry-courses, .ry-board, .ry-board-sub, .ry-jump ul, .wx-start ol) > li { margin-inline-start: 0; }
 .ry-board-sub > li > a:hover .ry-board-t { text-decoration: underline; }
 :root[dir="rtl"] .ry-arr { display: inline-block; transform: scaleX(-1); }
+
+/* One teacher: every row is his, so the row's speaker name says nothing. */
+.ms-row-sp, .ms-row-sp + .ms-sep { display: none; }
+/* Named toc cells (Likkutei Sichos volumes): two a row on a phone, not one. */
+@media (max-width: 40rem) { .ms-toc-front { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); } }

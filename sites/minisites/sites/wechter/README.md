@@ -32,7 +32,7 @@ Build: `npm run build:mini -- --site wechter` (in `sites/`). Acceptance notes: [
 | module | change |
 |---|---|
 | `site:home` | `start: {title, note, items: [{href, label, sub}]}`: a hand-made numbered list after the doors |
-| `site:toc` | `labels: {sid: {he,en}}` (hand-written labels where the data's label is wrong) and `links` (a line of links under the heading) |
+| `site:toc` | `labels: {sid: {he,en}}` (hand-written labels where the data's label is wrong) and `links` (a line of links under the heading); with `drop`, the grid is built after the drop, so a volume or year whose children are all maamarim is a cell, not an empty unlinked heading, and a group heading links to its own section page |
 | `site:section` | `labels` (also the page title and breadcrumb); `natural: true` (siblings in natural sid order); dropped children are taken out of the sibling list, so prev / next and "All N" never link a dropped page (reb-yoel still links them on Sefer HaMaamarim Melukat); rows are compact (`ms-list-c`) |
 | `site:maamarim` | owners are closed groups with an index (framework `sections()`), not one long open board |
 | `site:days` (new) | framework `today` by day, keeping only days with his classes |
@@ -43,4 +43,9 @@ Build: `npm run build:mini -- --site wechter` (in `sites/`). Acceptance notes: [
 
 - `content/about.{en,he}.md`: no biography; one placeholder sentence. The owner supplies or approves it.
 - The "start here" list in `site.json` (Tanya from the title page; Kuntres 12–13 Tammuz 5690; Likkutei Sichos v16; Achdus Hashem in Yiddish), door subtitles, page intros, the tagline.
-- The hand-written Likkutei Sichos volume labels (`labels` in `site.json`) stand in for the data's wrong labels until they are fixed upstream (spec, data gap 2).
+- The hand-written Likkutei Sichos and Sefer HaMaamarim Melukat volume labels (`labels` in `site.json`) stand in for the data's wrong labels until they are fixed upstream (spec, data gap 2).
+
+## Theme notes
+
+- Rows hide the speaker name (`.ms-row-sp`): every row on this site is his.
+- On a phone, named toc cells (Likkutei Sichos volumes, Melukat volumes) go two a row.
