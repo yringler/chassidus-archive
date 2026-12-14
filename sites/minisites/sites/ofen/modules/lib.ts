@@ -179,6 +179,15 @@ export function groupPlain(ctx: SiteCtx, g: MGroup): string {
   return g.rows[0]?.title.trim() ?? '';
 }
 
+/**
+ * "5 courses in parts": the maamar-courses of two or more parts among the rows. A lone recording
+ * is not counted as a course. Empty when there are none.
+ */
+export function coursesHtml(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const n = maamarGroups(ctx, rows).filter((g) => g.kind !== 'row').length;
+  return n ? bi(`${num(n)} ${n === 1 ? 'course' : 'courses'} in parts`, `${num(n)} ${n === 1 ? 'קורס' : 'קורסים'} בכמה חלקים`) : '';
+}
+
 /** "Part 3 / חלק ג" for the n-th row of a group. */
 export function partX(n: number): [string, string] {
   return [`Part ${n}`, `חלק ${hebNum(n)}`];

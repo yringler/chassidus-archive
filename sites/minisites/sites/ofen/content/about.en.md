@@ -1,6 +1,6 @@
 # About this collection
 
-Reb Yosef Yitzchok Ofen teaches maamarim of Chassidus in depth: one maamar over several hour-long parts, line by line. This collection gathers his recordings in the archive, from Otzer HaChassidus (most of them, in Lashon Hakodesh) and Heichal Menachem (his Yiddish classes and farbrengens), and arranges them the way he teaches: by sefer, then maamar, then part.
+Reb Yosef Yitzchok Ofen teaches maamarim of Chassidus in depth: one maamar over several hour-long parts. This collection gathers his recordings in the archive, from Otzer HaChassidus (most of them, in Lashon Hakodesh) and Heichal Menachem (his Yiddish classes and farbrengens), and arranges them the way he teaches: by sefer, then maamar, then part.
 
 - **Sefarim:** Torah Or, Likkutei Torah, Sefer HaMaamarim and Sefer HaMaamarim Melukat, Kuntres HaAvoda (chapters 1–6), Tanya, Derech Mitzvosecha and more.
 - **Hemshechim:** the maamarim he taught of Hemshech Samach-Vav and Ayin-Beis, shown against the whole hemshech.

@@ -83,7 +83,7 @@ const unit: ModuleDef = {
     const pdf = pdfLink(ctx, d.uid, true);
     const courtesy = u?.courtesy ? `<p class="of-courtesy">${bi('Text courtesy of', 'הטקסט באדיבות')} ${u.courtesy_url ? `<a href="${esc(u.courtesy_url)}" rel="noopener">${dt(u.courtesy)}</a>` : dt(u.courtesy)}</p>` : '';
     const others = othersLink(ctx, piece);
-    const back = home ? `<a class="of-back" href="${esc(`${home.href}#m-${d.uid}`)}">${bi('In', 'ב')}${' '}${home.title}</a>` : '';
+    const back = home ? `<a class="of-back" href="${esc(`${home.href}#m-${d.uid}`)}">${bi('Back to', 'חזרה אל')} ${home.title}</a>` : '';
     const side = pdf || others || back
       ? `<aside class="of-side">${pdf ? `<div class="of-inside">${pdf}${courtesy}<p class="of-inside-why">${bi('Open the maamar beside the player and learn along with him.', 'פתחו את המאמר ליד הנגן ולמדו יחד איתו.')}</p></div>` : ''}${others ? `<p>${others}</p>` : ''}${back ? `<p>${back}</p>` : ''}</aside>`
       : '';

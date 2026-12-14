@@ -26,7 +26,7 @@
       ],
       "start": {
         "title": {"he": "להתחיל כאן", "en": "Start here"},
-        "note": {"he": "כל אחד קורס קצר ושלם. רשימה זמנית, לבדיקת הבעלים.", "en": "Each one a whole short course. A draft list, for owner review."},
+        "note": {"he": "כל אחד קורס קצר של כמה חלקים. רשימה זמנית, לבדיקת הבעלים.", "en": "Each one a short course of several parts. A draft list, for owner review."},
         "items": [
           {"unit": 1010268, "title": {"he": "תפילה", "en": "Tefila"}, "sub": {"he": "שיעור על עבודת התפילה", "en": "A class on the avoda of tefila"}},
           {"unit": 1005948, "title": {"he": "תשובה", "en": "Teshuva"}, "sub": {"he": "לפני ראש השנה", "en": "Before Rosh Hashana"}},
@@ -39,7 +39,7 @@
 
     {"path": "/sefarim/", "module": "site:shelf", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
       "params": {
-        "intro": {"he": "שיעוריו לפי ספר. בכל ספר, כל מאמר הוא קורס קצר של כמה חלקים, לפי הסדר.", "en": "His classes by sefer. In each sefer, every maamar is a short course of several parts, in order."},
+        "intro": {"he": "שיעוריו לפי ספר. בכל ספר, מאמר שלימד בכמה חלקים מופיע כקורס אחד, חלקיו לפי הסדר.", "en": "His classes by sefer. In each sefer, a maamar he taught in several parts is one course, its parts in order."},
         "works": [
           {"sid": "work:torah_or", "href": "/sefarim/torah-or/", "where": {"has": ["work", "work:torah_or"]}},
           {"sid": "work:likkutei_torah", "href": "/sefarim/likkutei-torah/", "where": {"has": ["work", "work:likkutei_torah"]}},

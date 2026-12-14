@@ -115,7 +115,15 @@ const hemshech: ModuleDef = {
     }));
     const sub = `${ctx.b(h.years)}${SEP}${oneTeacher(ctx, ctx.statsHtml(rs))}`;
     const note = `<p class="ms-note">${bi('The order of the hemshech is a draft for owner review (hemshechim.json). These are the maamarim he taught, not a complete course.', 'סדר ההמשך הוא טיוטה לבדיקה (hemshechim.json). אלה המאמרים שלימד, לא קורס שלם.')}</p>`;
-    const classesHtml = sections(ctx, groups.map((g) => groupSec(ctx, g)), { closed: true });
+    // Head each class with its maamar's number and name in the hemshech (hemshechim.json), not the
+    // unit title, which repeats the hemshech's name before every ד"ה.
+    const classesHtml = sections(ctx, groups.map((g) => {
+      const s = groupSec(ctx, g);
+      const keys = [...new Set(g.rows.map((r) => r.hemshech?.maamar))];
+      const i = keys.length === 1 ? h.maamarim.findIndex((m) => m.key === keys[0]) : -1;
+      const m = h.maamarim[i];
+      return m ? { ...s, label: bi(`${num(i + 1)}. ${m.en}`, `${num(i + 1)}. ${m.he}`) } : s;
+    }), { closed: true });
     return `${pageHead(ctx, ctx.b(h.name), sub)}<div class="of-cov-wrap">${strip(ctx, h, true)}<p>${coverageLine(ctx, h)}</p></div>${note}<h2>${bi('His classes', 'השיעורים שלו')}</h2>${classesHtml}<details class="of-hm-all"><summary><h2>${bi(`All ${h.maamarim.length} maamarim of the hemshech, in order`, `כל ${h.maamarim.length} מאמרי ההמשך, לפי הסדר`)}</h2></summary><ol class="of-hm">${items.join('')}</ol></details>`;
   },
 };

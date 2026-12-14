@@ -19,13 +19,13 @@ The archive's speaker page is one flat list of 711 rows, and the topic sites sho
 |---|---|---|
 | All | `speaker(36)` | **[V]** 711 rec / 681 h (735 raw); otzer 574, hm 137; `l` he 565, yi 146 |
 | Sefarim (any `work`) | `has(work, work:*)` | **[V]** 602 |
-| Torah Or | `work:torah_or` | **[V]** 51 (46 courses; 48 rows with `parsha`) |
-| Likkutei Torah | `work:likkutei_torah` | **[V]** 76 (63 courses) |
+| Torah Or | `work:torah_or` | **[V]** 51 (3 courses in parts, the rest single recordings; 48 rows with `parsha`) |
+| Likkutei Torah | `work:likkutei_torah` | **[V]** 76 (8 courses in parts) |
 | Sefer HaMaamarim Melukat | `section` under `sec:sefer_hamaamarim_melukat:*` | **[V]** 105: otzer 99 (v1 12, v2 4, v3 11, v4 42, v5 16, v6 14) + hm 6 |
 | Sefer HaMaamarim | `work:sefer_hamaamarim`, not Melukat | **[V]** 76, by `sec:sefer_hamaamarim:<rebbe>:<year>` (Rashab 5659: 29) |
 | Hemshech Samach-Vav | `work:hemshech_samach_vav`, `hemshech.maamar` | **[V]** 60 rec / 42 h: 6 of 42 maamarim (nos. 1, 2, 3, 5, 6, 7) |
 | Hemshech Ayin-Beis | `work:hemshech_ayin_beis` | **[V]** 77 rec / 50 h: 11 of 43 maamarim |
-| Kuntres HaAvoda | `work:kuntres_haavoda` | **[V]** 46: chapters 1–6, one class each (10, 5, 6, 10, 7, 8 parts); chapter 7 not recorded |
+| Kuntres HaAvoda | `work:kuntres_haavoda` | **[V]** 46: chapters 1–6, one class each (10, 5, 6, 10, 7, 8 parts); chapter 7 not in the archive |
 | Tanya | `work:tanya` | **[V]** 58: Likkutei Amarim 28, Shaar HaYichud 30 (he 49, yi 9) |
 | Derech Mitzvosecha | `work:derech_mitzvosecha` | **[V]** 21, four mitzvos |
 | More sefarim | the other works | **[V]** 32: Likkutei Sichos 10, Toras Menachem 9, Kuntres Etz HaChaim 8, Imrei Bina 2, Sefer HaSichos 2, Siddur 1 |
@@ -41,9 +41,9 @@ Every row is on at least one list page: sefer pages (602) + farbrengens (85) + i
 | Route | Module | Content |
 |---|---|---|
 | `/ofen/` | `site:home` | hero; six doors with counts (Sefarim 602, Hemshechim 137, Maamarim 455, Farbrengens 85, Inyanim 20, Yiddish 61); continue listening; **Start here** (draft, for owner review): עבודת התפילה (9 parts), תשובה תתאה ותשובה עילאה (3), Kuntres HaAvoda ch. 1 (10), Samach-Vav יו"ט של ר"ה (21 parts, 15 h, the opening of the hemshech), the latest Sukkos farbrengen (picked from the data: `latest`) |
-| `/ofen/sefarim/` | `site:shelf` | ten numbered spines: courses, recordings, hours, languages; each opens a page with exactly its rows |
-| `/ofen/sefarim/<sefer>/` | `site:sefer` | torah-or, likkutei-torah (by parsha / yom tov), melukat (by volume), sefer-hamaamarim (Rebbe, then year), kuntres-haavoda (chapters 1–6, "not recorded: chapter 7" from the work's sections), tanya (part, then chapter; he/yi chips), derech-mitzvosecha (by mitzvah), more (by sefer). Each maamar a block of its parts |
-| `/ofen/hemshechim/`, `/<key>/` | `site:hemshech` | the coverage strip (taught cells link to the class), "He taught 6 of its 42 maamarim", his classes as closed groups, then all maamarim of the hemshech in order (taught: parts and hours; not taught: greyed, with a link to other teachers in `/hemshechim/`) |
+| `/ofen/sefarim/` | `site:shelf` | ten numbered spines: recordings, hours, courses in parts (classes of 2+ of his rows; a single recording is not counted as a course), languages; each opens a page with exactly its rows |
+| `/ofen/sefarim/<sefer>/` | `site:sefer` | torah-or, likkutei-torah (by parsha / yom tov), melukat (by volume), sefer-hamaamarim (Rebbe, then year), kuntres-haavoda (chapters 1–6, "not in the archive: chapter 7" from the work's sections), tanya (part, then chapter; he/yi chips), derech-mitzvosecha (by mitzvah), more (by sefer). Each maamar a block of its parts |
+| `/ofen/hemshechim/`, `/<key>/` | `site:hemshech` | the coverage strip (taught cells link to the class), "He taught 6 of its 42 maamarim", his classes as closed groups headed by the maamar's number and name in the hemshech (`hemshechim.json` `he` / `en`), then all maamarim of the hemshech in order (taught: parts and hours; not taught: greyed, with a link to other teachers in `/hemshechim/`) |
 | `/ofen/maamarim/`, `/<rebbe>/` | `site:maamarim` | his 177 maamarim by Rebbe (closed groups, each maamar linking to its block); a Rebbe's page by sefer (`owner`), or by year when he has one sefer |
 | `/ofen/m/<uid>/` | `site:unit` | one course: parts in order with progress and play-all; the text (PDF) and courtesy beside it; "N other teachers on this maamar" → `/maamarim/m/<hash>/`; the sefer page it sits on; prev/next class of the same sefer |
 | `/ofen/farbrengens/` | `site:sefer` (by year) | 18 years, latest first; each farbrengen a block of its parts with its occasion (`cal`) |
@@ -76,6 +76,7 @@ A quiet study desk in a beis medrash. Warm page-coloured paper, deep ink-blue ty
 8. **Two units per HM farbrengen** (97 rows in two units). A `units[].primary` (or one unit per event) would replace the site's "unit with the most rows" rule.
 9. **Biography and `spoken_lang`** (null on all 711). Language comes from `l`, the source label.
 10. **No "complete" flag** is justified for any of his series; none is set.
+11. **Two HM Yiddish rows with no `work`**: 19965 and 20057 (HM category 29149) are, by their titles, classes on Likkutei Torah (Sukkos) and Torah Or (Chanukah), but carry no `work` or `section`, so they sit under /yiddish/ "Other" instead of on the sefer pages. The pipeline's title classifier should tag them; the site does not read titles.
 
 ## Acceptance
 - 711 rows reachable, none shown twice on a page **[V]**.

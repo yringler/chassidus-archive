@@ -13,14 +13,14 @@
  *   tag?: "occasion"            each class's occasion (`cal`) beside its title
  *   outer?: true                a level above: the heading subject's parent, when the rows have two or more
  *   chips?: true                language chips (`l`)
- *   missing?: sid               list the sections of this work that have no row ("not recorded")
+ *   missing?: sid               list the sections of this work that have no row ("not in the archive")
  *   intro?: {he,en}
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef } from '../../../build/context';
 import { langChips, sections, type Sec } from '../../../framework/modules/util';
 import { hebNum, num } from '../../../framework/shared/format';
-import { bil, groupsHtml, leaf, maamarGroups, occasion, occasionOrder, oneTeacher, params, pathCmp, subjPath, type MGroup, type Params } from './lib';
+import { bil, coursesHtml, groupsHtml, leaf, maamarGroups, occasion, occasionOrder, oneTeacher, params, pathCmp, subjPath, type MGroup, type Params } from './lib';
 import type { SiteCtx } from '../../../build/context';
 
 const OTHER = '~other';
@@ -104,14 +104,14 @@ export function seferBody(ctx: SiteCtx, rows: RecordingDetail[], p: Params): str
   return sections(ctx, secs, { closed: true });
 }
 
-/** Sections of `work` with none of the rows: "not recorded: chapter 7". */
+/** Sections of `work` with none of the rows: "not in the archive: chapter 7". */
 function missingHtml(ctx: SiteCtx, work: string, rows: RecordingDetail[]): string {
   const w = ctx.subject(work);
   if (!w) return '';
   const have = new Set(rows.flatMap((r) => r.section));
   const kids = (ctx.model.children.get(w.i) ?? []).filter((s) => s.facet === 'section' && !have.has(s.sid));
   if (!kids.length) return '';
-  return `<p class="ms-note of-missing">${bi('Not recorded:', 'לא הוקלט:')} ${kids.map((s) => headLabel(ctx, s.sid)).join(', ')}</p>`;
+  return `<p class="ms-note of-missing">${bi('Not in the archive:', 'אין בארכיון:')} ${kids.map((s) => headLabel(ctx, s.sid)).join(', ')}</p>`;
 }
 
 const sefer: ModuleDef = {
@@ -125,8 +125,8 @@ const sefer: ModuleDef = {
     const intro = bil(p['intro']);
     const chips = p['chips'] === true ? langChips(ctx, rows) : '';
     const missing = typeof p['missing'] === 'string' ? missingHtml(ctx, p['missing'], rows) : '';
-    const nGroups = maamarGroups(ctx, rows).length;
-    const sub = `${oneTeacher(ctx, ctx.statsHtml(rows))} <span class="ms-sep" aria-hidden="true">·</span> ${bi(`${num(nGroups)} courses`, `${num(nGroups)} קורסים`)}`;
+    const courses = coursesHtml(ctx, rows);
+    const sub = `${oneTeacher(ctx, ctx.statsHtml(rows))}${courses ? ` <span class="ms-sep" aria-hidden="true">·</span> ${courses}` : ''}`;
     const head = pageHead(ctx, ctx.b(page.title as Bilingual), sub);
     const body = seferBody(ctx, rows, p);
     return `${head}${intro ? `<p class="of-intro">${ctx.b(intro)}</p>` : ''}${missing}${chips}<div class="of-sefer">${body}</div>`;

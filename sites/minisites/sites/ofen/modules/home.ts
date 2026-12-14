@@ -1,6 +1,6 @@
 /**
  * ofen's home: the framework `home` (hero, continue listening, doors with counts) with "Start
- * here" after the doors: a few whole short courses, picked by hand (draft, for owner review).
+ * here" after the doors: a few short courses, picked by hand (draft, for owner review).
  * params: those of `home`, and
  *   start?: { title: {he,en}, note?: {he,en}, items: [Item] }
  *   Item: { unit: uid, sub?: {he,en} }                 a class: its title, parts and hours from units.json
