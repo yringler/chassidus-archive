@@ -1,7 +1,8 @@
 /**
  * Everything outside the four doors: his farbrengens, one group per event (the HM category's
  * `hm_event.label`, ordered by `year` then `cal`), then the rest by sefer (`work`), then by class
- * (`Unit.title` of the row's first class), each group playing in class order.
+ * (`Unit.title` of the row's first class), each group playing in class order. A group whose rows
+ * are on a maamar (`piece_sid`) links to that maamar's page.
  * params: where: expr; door: true; intro?: {he,en}
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
@@ -9,7 +10,7 @@ import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { orderIn } from '../../../build/derive';
 import { sections } from '../../../framework/modules/util';
 import { hours } from '../../../framework/shared/format';
-import { params, seconds, shiurim, t2 } from './lib';
+import { params, pieceHref, pieceRows, pieceTitleHtml, seconds, shiurim, t2 } from './lib';
 
 interface G { id: string; label: string; rows: RecordingDetail[]; rank: string }
 
@@ -45,7 +46,19 @@ const more: ModuleDef = {
       g.rows.sort((a, b) => orderIn(a, uid) - orderIn(b, uid) || a.o - b.o);
     }
     const intro = p['intro'] ? `<p class="rm-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
-    const secs = gs.map((g) => ({ id: g.id, label: g.label, count: g.rows.length, hours: hours(seconds(g.rows)), body: ctx.list(g.rows, { cls: 'rm-gloss' }) }));
+    // A group's rows that are on a maamar (`piece_sid`) also link to its page, which holds exactly those rows.
+    const pieceLinks = (rs: RecordingDetail[]): string | undefined => {
+      const sids = [...new Set(rs.map((r) => r.piece_sid).filter((x): x is string => !!x))];
+      const ls = sids.map((sid) => {
+        const h = pieceHref(ctx, sid);
+        return h ? `<a href="${esc(h)}">${pieceTitleHtml(ctx, sid)}</a> <span class="rm-cat-n">${shiurim(ctx, pieceRows(ctx).get(sid) ?? [])}</span>` : '';
+      }).filter(Boolean);
+      return ls.length ? `${t2('As a maamar:', 'כמאמר:')} ${ls.join(' <span class="rm-or">·</span> ')}` : undefined;
+    };
+    const secs = gs.map((g) => {
+      const links = pieceLinks(g.rows);
+      return { id: g.id, label: g.label, count: g.rows.length, hours: hours(seconds(g.rows)), body: ctx.list(g.rows, { cls: 'rm-gloss' }), ...(links ? { links } : {}) };
+    });
     return `${pageHead(ctx, ctx.b(page.title), shiurim(ctx, rows))}${intro}${sections(ctx, secs)}`;
   },
 };

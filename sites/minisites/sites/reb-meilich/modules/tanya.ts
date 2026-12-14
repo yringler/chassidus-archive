@@ -14,16 +14,15 @@ import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { sections } from '../../../framework/modules/util';
 import { hours, num } from '../../../framework/shared/format';
-import { params, runs, seconds, shiurim, srcName, t2, twoCopiesNote, SEP } from './lib';
+import { params, parentSid, runs, seconds, shiurim, srcName, t2, twoCopiesNote, SEP } from './lib';
 
 function strs(v: unknown): string[] {
   return Array.isArray(v) ? v.map(String) : [];
 }
 
-/** The row's chapter within `work`: its first section under the work, by subject `ord`. */
+/** The row's chapter within `work`: its first section whose parent subject is the work (`Subject.parent`), by subject `ord`. */
 function chapterOf(ctx: SiteCtx, r: RecordingDetail, work: string): string | null {
-  const pre = `sec:${work.slice('work:'.length)}:`;
-  const s = r.section.filter((x) => x.startsWith(pre)).sort((a, b) => (ctx.subject(a)?.ord ?? 1e6) - (ctx.subject(b)?.ord ?? 1e6));
+  const s = r.section.filter((x) => parentSid(ctx, x) === work).sort((a, b) => (ctx.subject(a)?.ord ?? 1e6) - (ctx.subject(b)?.ord ?? 1e6));
   return s[0] ?? null;
 }
 
@@ -136,7 +135,14 @@ function renderCourse(ctx: SiteCtx, page: PageSpec, rows: RecordingDetail[], wor
   });
   const body = sections(ctx, secs, { index: 'none', closed: true, open: secs.slice(0, 1).map((x) => x.id) });
   const sub = `${courseName(ctx, id)}${SEP}${shiurim(ctx, rs)}`;
-  return `${pageHead(ctx, w ? ctx.subjectHtml(w) : ctx.b(page.title), sub)}<div class="rm-run rm-course" data-ms-course data-ms-queue>${progress}${playall}${body}</div>`;
+  // His other courses on the same part of Tanya (siblings), each with what it holds.
+  const route = ctx.routes.find((r) => r.module === 'site:tanya' && r.path.includes(':series'));
+  const srcRank = (x: string) => (ctx.model.series.get(x)?.src === 'hm' ? 0 : 1);
+  const sibs = [...courses(ctx, rows.filter((r) => w !== null && workOf(r, works) === w))].filter(([x]) => x !== id).sort((a, b) => srcRank(a[0]) - srcRank(b[0]) || Number(a[0]) - Number(b[0]));
+  const sibHtml = route && sibs.length
+    ? `<p class="rm-sibs">${t2('His other courses on this:', 'קורסים נוספים שלו על זה:')} ${sibs.map(([x, xr]) => `<a href="${esc(ctx.base + route.path.replace(':series', x))}">${courseName(ctx, x)}</a> <span class="rm-cat-n">${shiurim(ctx, xr)}</span>`).join(' <span class="rm-or">·</span> ')}</p>`
+    : '';
+  return `${pageHead(ctx, w ? ctx.subjectHtml(w) : ctx.b(page.title), sub)}${sibHtml}<div class="rm-run rm-course" data-ms-course data-ms-queue>${progress}${playall}${body}</div>`;
 }
 
 export default tanya;

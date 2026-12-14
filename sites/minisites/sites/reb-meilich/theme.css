@@ -55,7 +55,10 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); font-weight: 700; lette
 .rm-hero { text-align: center; padding-block: var(--wa-space-2xl) var(--wa-space-l); border-block-end: 3px double var(--wa-color-surface-border); margin-block-end: var(--wa-space-l); }
 .rm-hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; margin-block: var(--wa-space-2xs) var(--wa-space-s); }
 .rm-hero .ms-tagline { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); color: var(--wa-color-text-quiet); max-inline-size: 36rem; margin-inline: auto; }
-.rm-kicker { text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--wa-font-size-xs); color: var(--ms-gloss); margin: 0; }
+.rm-kicker { font-size: var(--wa-font-size-xs); color: var(--ms-gloss); margin: 0; }
+/* Letter-spacing and capitals suit the Latin kicker only; Hebrew is never letter-spaced. */
+.rm-kicker .ui-en { text-transform: uppercase; letter-spacing: 0.12em; }
+.rm-kicker .ui-he { font-size: var(--wa-font-size-s); }
 .rm-hero .ms-headline, .rm-dup { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); margin-block: var(--wa-space-2xs); }
 
 .rm-start { margin-block: var(--wa-space-l); }
@@ -84,7 +87,9 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); font-weight: 700; lette
 .rm-year { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); font-weight: 400; }
 .rm-cat-n, .rm-runs, .rm-when, .rm-alt { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
 .rm-runs, .rm-when, .rm-tags { inline-size: 100%; }
-.rm-tags { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs); }
+.rm-tags { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-2xs); }
+.rm-tags-h { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.rm-sibs, .ms-sec-links { font-size: var(--wa-font-size-s); }
 .rm-tag { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); padding-inline: 0.4em; }
 .rm-hem > li { display: grid; grid-template-columns: 2.4em 1fr; }
 .rm-pos { font-family: var(--wa-font-family-heading); font-weight: 700; color: var(--ms-gloss); font-size: var(--wa-font-size-l); }
@@ -129,3 +134,6 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); font-weight: 700; lette
 .rm-bar progress::-webkit-progress-bar { background: var(--wa-color-surface-lowered); }
 .rm-bar progress::-webkit-progress-value { background: var(--ms-gloss); }
 .rm-bar progress::-moz-progress-bar { background: var(--ms-gloss); }
+
+/* One teacher on every row: his name on each shiur is noise (as in gurari and baras). */
+.ms-row-sp, .ms-row-sp + .ms-sep { display: none; }

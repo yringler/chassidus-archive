@@ -30,11 +30,11 @@ Speakers over 250 counted hours are considered for their own site (AGENTS.md "Sp
 | `/` | `site:home` | typographic title page; archive total and the double-count note; continue listening; "start here" (3 picks in `site.json`, each with a reason); four doors with counts; "then go deep" (Vayoleich, Eileh Toldos Noach); "farbrengens and more" |
 | `/samach-vav/` | `site:hemshech` | his maamarim in the hemshech's order with their number of the 42 (`hemshech.maamar` → `hemshechim.json`); the numbers he did not teach stated; link to `/hemshechim/samach-vav/` |
 | `/rashab-5665/` | `site:maamarim` | 4 maamarim in the sefer's order (piece subject `ord`) |
-| `/rebbe/` | `site:maamarim` | 19 maamarim by decade of `Piece.year` (collapsible), each with its Melukat volume(s) as tags; the 5 rows with no piece listed under their own heading |
+| `/rebbe/` | `site:maamarim` | 19 maamarim by decade of `Piece.year` (groups open, with an index above), each with its Melukat volume(s) as tags (sections whose `Subject.parent` is `work:sefer_hamaamarim_melukat`, by `Subject.short.he`); the 5 rows with no piece in a closed group of their own |
 | `/m/:piece/` | `site:piece` | one maamar: each run (class, `units[]`) a collapsible block in class order (`UnitRef.ord`), with an hours-heard bar and play-all; links to the text (`Piece.ext_url`), to `/hemshechim/samach-vav/m/<key>/` or `/maamarim/m/<sha10>/` |
-| `/tanya/` | `site:tanya` | per part, a table of chapters × courses; each cell links to that chapter on the course page |
-| `/tanya/:series/` | `site:tanya` | one course chapter by chapter, hours bar, one queue |
-| `/more/` | `site:more` | farbrengens by event (by `year`, `cal`), then by sefer, then by class |
+| `/tanya/` | `site:tanya` | per part, a table of chapters (sections whose `Subject.parent` is the part's work) × courses; each cell links to that chapter on the course page |
+| `/tanya/:series/` | `site:tanya` | one course chapter by chapter, hours bar, one queue; links to his other courses on the same part |
+| `/more/` | `site:more` | farbrengens by event (by `year`, `cal`), then by sefer, then by class; a group whose rows are on a maamar (`piece_sid`) links to its `/m/` page (the two Torah Or pieces are reached only from here) |
 | `/about/` | `prose` | what the site is and where the recordings come from; the biography waits for the owner |
 
 47 pages. Nothing is paged; the longest list is a 38-row maamar split into four runs.
@@ -75,7 +75,7 @@ Chrome is Hebrew and English; content labels stay as the data has them (Hebrew, 
 1. **HM/otzer duplicates, tier B and C (blocks "no shiur twice").** 21 of his 35 maamarim are held in both sources; 161 rows are tier B and 140 tier C, none accepted, so they are not in `cross_site` clusters and carry no `alts`; `Unit.match` is null on all his classes. Needed: review and accept speaker 77's pairs in `unified/data/matches` and `class_matches`, so each otzer copy becomes an `alt` and `Unit.match` is set. Until then each maamar page lists both copies, each under its archive, with a note.
 2. **Part order disagrees between sources.** Eileh Toldos Noach otzer class 1005792: rows titled חלק ט"ו and ט"ז have `part_no`/`ord` 10 and 11. The site plays in `UnitRef.ord`.
 3. **No field marks a second run of a maamar.** Needed on `units.json`: the run's piece and a run number or label. Affected: Kimei Tzeis'cha 5712, Bayom Ashtei Asar 5731, VeAta Tetzaveh 5741 (HM "Series #1/#2", otzer "מסלול אחרת"), Vayoleich and Yom Tov shel Rosh Hashana (two HM classes each, same title).
-4. **Rows on the wrong piece or none.** Otzer class 1012944 (14 rows titled "באתי לגני תשל"א") is on `piece:rebbe:5711:באתי_לגני`, not 5731; otzer class 1013136 ("ונחה תשי"ד", 10 rows) is on `piece:rebbe:5712:ונחה`; otzer class 1012800 ("זאת חוקת תשכ"ט מסלול אחרת", 5 rows) has `piece_sid` null.
+4. **Rows on the wrong piece or none.** Otzer class 1012944 (13 canonical rows titled "באתי לגני תשל"א") is on `piece:rebbe:5711:באתי_לגני`, not 5731 (so the 5711 page shows 21 shiurim, of which only 4 HM + 4 otzer are 5711; the 5731 page lacks its otzer copy); otzer class 1013136 ("ונחה תשי"ד", 10 rows) is on `piece:rebbe:5712:ונחה`; otzer class 1012800 ("זאת חוקת תשכ"ט מסלול אחרת", 5 rows) has `piece_sid` null.
 5. **Melukat volume subjects.** `sec:sefer_hamaamarim_melukat:v5` and `v6` have `ord` 8, 9 (before v1–v4 at 12–15), `n` null, no `label_en`, and a short `label_he` ("חלק ה'"); v1 has no `label_en`. So `/rebbe/` groups by decade, not by volume.
 6. **Placeholder otzer series labels** ("work:sefer_hamaamarim | אידיש | 21 classes": 1005675, 1005739, 1005724, 1012862). The site does not show them.
 7. **Small holes.** 12 rows have no `units` (Shaar HaYichud ch. 5 and חינוך קטן in both courses, Shuva Yisrael 5737 on two different pieces, Torah Or, Derech Mitzvosecha); 97 HM Samach-Vav rows have no `year`; Yom Tov shel Rosh Hashana is on two pieces (`hemshech_samach_vav` 31 rows, `rashab:5665` 5 rows).
@@ -88,3 +88,16 @@ Chrome is Hebrew and English; content labels stay as the data has them (Hebrew, 
 - Samach-Vav shows 10 of 42 with their numbers and the gaps.
 - Counts open exactly what they count (the modules throw if a maamar's rows cross a door).
 - `find dist/mini/reb-meilich -type d -name page` is empty; `check:consumable` passes.
+
+## Review (2026-12-14)
+A second agent checked the built site against the plan, the AGENTS.md rules and the data, with Playwright shots at deviceScaleFactor 1 (1280×860 and 390×844, Hebrew light and English dark). Counts were recomputed from `slices/speaker/77.json`: 572 canonical rows, 319.4 h; doors 219 / 73 / 204 / 55 and more 21; 35 pieces (10 + 4 + 19 + 2). Fixed:
+- Tanya chapters, Melukat volume tags and the home page's "part of Tanya" were found by sid prefixes (`sec:<work>:`, a `/` in the work sid); they now read `Subject.parent`.
+- Melukat tags showed the full label, repeating "ספר המאמרים מלוקט" on every line; they show `Subject.short.he` under one label.
+- The numbers missing from Samach-Vav read right to left in reverse order; each range is now isolated LTR in a list that follows the page.
+- `/rebbe/` had every group closed over a 19-line catalogue; the maamar groups are now open.
+- The two Torah Or maamar pages were linked from nowhere; `/more/` links them.
+- Course pages link to his other courses on the same part of Tanya.
+- Rows repeated his name on every shiur; hidden, as in gurari and baras.
+- The Hebrew kicker was letter-spaced; only the English one is now.
+- The Basi LeGani 5711 "start here" reason said "a short course"; the piece holds 21 rows because of data gap 4, so the reason now says what is 5711 (four shiurim in each archive).
+

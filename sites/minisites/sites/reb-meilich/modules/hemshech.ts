@@ -26,16 +26,20 @@ function load(ctx: SiteCtx, key: string): Hemshech | null {
   });
 }
 
-/** "2–6, 9, 10" from sorted numbers. */
+/**
+ * "2–6, 9, 10" from sorted numbers. Each range is isolated left-to-right (`<bdi dir="ltr">`) and
+ * the list itself follows the page's direction, so a Hebrew reader meets 2–6 first.
+ */
 function ranges(ns: number[]): string {
   const out: string[] = [];
   for (let i = 0; i < ns.length; ) {
     let j = i;
     while (j + 1 < ns.length && (ns[j + 1] as number) === (ns[j] as number) + 1) j++;
-    out.push(j - i >= 2 ? `${ns[i]}–${ns[j]}` : ns.slice(i, j + 1).join(', '));
+    if (j - i >= 2) out.push(`${ns[i]}–${ns[j]}`);
+    else out.push(...ns.slice(i, j + 1).map(String));
     i = j + 1;
   }
-  return out.join(', ');
+  return out.map((x) => `<bdi dir="ltr">${x}</bdi>`).join(', ');
 }
 
 const hemshech: ModuleDef = {
@@ -80,7 +84,7 @@ const hemshech: ModuleDef = {
     const missing = order.map((_, i) => i + 1).filter((n) => !have.includes(n));
     const others = typeof p['others'] === 'string' ? `<a href="${esc(p['others'] as string)}">${t2('The whole hemshech, with every teacher', 'כל ההמשך, עם כל מגידי השיעור')}</a>` : '';
     const gaps = order.length
-      ? `<p class="rm-gaps">${t2(`He has shiurim on ${have.length} of the hemshech’s ${order.length} maamarim. Not here: nos.`, `יש לו שיעורים על ${have.length} מתוך ${order.length} מאמרי ההמשך. אינם כאן: מס'`)} <span dir="ltr">${ranges(missing)}</span>. ${others}</p>`
+      ? `<p class="rm-gaps">${t2(`He has shiurim on ${have.length} of the hemshech’s ${order.length} maamarim. Not here: nos.`, `יש לו שיעורים על ${have.length} מתוך ${order.length} מאמרי ההמשך. אינם כאן: מס'`)} ${ranges(missing)}. ${others}</p>`
       : '';
     const intro = p['intro'] ? `<p class="rm-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
     const sub = `${num(items.length)} ${t2('maamarim', 'מאמרים')}${SEP}${shiurim(ctx, rows)}`;

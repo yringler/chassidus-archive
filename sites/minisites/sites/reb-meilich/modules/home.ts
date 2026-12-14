@@ -12,7 +12,7 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { archiveHtml, speakerTotal } from '../../_lib/headline';
-import { params, pieceHref, pieceRows, pieceTitleHtml, shiurim, t2 } from './lib';
+import { params, parentSid, pieceHref, pieceRows, pieceTitleHtml, shiurim, t2 } from './lib';
 import { courseName } from './tanya';
 
 interface Door { href: string; label: Bilingual; sub?: Bilingual }
@@ -49,7 +49,7 @@ const home: ModuleDef = {
           title = pieceTitleHtml(ctx, s.piece);
         } else if (s.series) {
           rows = ctx.rows.filter((r) => r.series_id === s.series);
-          const w = rows[0]?.work.find((x) => x.includes('/'));
+          const w = rows[0]?.work.find((x) => (rows[0]?.work ?? []).includes(parentSid(ctx, x) ?? '')); // the part of a work (its parent work is also on the row)
           href = tanya ? ctx.base + tanya.path.replace(':series', s.series) : null;
           title = `${w ? ctx.subjectHtml(w) : ''} <span class="rm-year">${courseName(ctx, s.series)}</span>`;
         }

@@ -37,6 +37,12 @@ export function srcName(ctx: SiteCtx, src: Src): string {
   return src === 'hm' ? ctx.t('srcHm') : src === 'otzer' ? ctx.t('srcOtzer') : esc(src);
 }
 
+/** The subject's parent sid (`Subject.parent`), or null. */
+export function parentSid(ctx: SiteCtx, sid: string): string | null {
+  const s = ctx.subject(sid);
+  return s && s.parent !== null ? ctx.model.subjects[s.parent]?.sid ?? null : null;
+}
+
 // --- pieces -------------------------------------------------------------------------------------
 
 /** The selection's rows per piece (`piece_sid`), in ordinal order. */

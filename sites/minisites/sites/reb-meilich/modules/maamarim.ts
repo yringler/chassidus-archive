@@ -7,17 +7,18 @@
  * params:
  *   where: expr          the door's rows (also the home door's count)
  *   door: true           breadcrumbs of maamar pages lead here
- *   group?: "decade" | "sec:…:"   group by the decade of `Piece.year`, or by a section sid prefix
+ *   group?: "decade" | "work:…"   group by the decade of `Piece.year`, or by the row's section whose
+ *                        parent subject (`Subject.parent`) is this work
  *   order?: "ord" | "year"   maamarim by the piece subject's `ord` (default) or by `Piece.year`
- *   tag?: "sec:sefer_hamaamarim_melukat:"   show the maamar's sections under this prefix (its volumes)
- *                        on its line, as the data labels them (`Subject.label_he` / `label_en`)
+ *   tag?: "work:sefer_hamaamarim_melukat"   show the maamar's sections whose parent subject is this
+ *                        work (its volumes) on its line, by their short label (`Subject.short.he`, else `label_he`)
  *   intro?: {he,en}
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { hebYear, sections } from '../../../framework/modules/util';
 import { hours, num } from '../../../framework/shared/format';
-import { params, pieceHref, pieceLabel, pieceRows, pieceTitleHtml, runs, seconds, shiurim, srcName, t2, twoCopiesNote, SEP } from './lib';
+import { params, parentSid, pieceHref, pieceLabel, pieceRows, pieceTitleHtml, runs, seconds, shiurim, srcName, t2, twoCopiesNote, SEP } from './lib';
 
 /** "HM 1 · Otzer 2" (runs per source), when the maamar has more than one run. */
 function runsLine(ctx: Parameters<ModuleDef['render']>[2], rows: RecordingDetail[]): string {
@@ -52,7 +53,7 @@ const maamarim: ModuleDef = {
         return y ? `d${Math.floor(y / 10) * 10}` : '';
       }
       if (!prefix) return '';
-      const s = r.section.filter((x) => x.startsWith(prefix)).sort((a, b) => secOrd(a) - secOrd(b));
+      const s = r.section.filter((x) => parentSid(ctx, x) === prefix).sort((a, b) => secOrd(a) - secOrd(b));
       return s[0] ?? '';
     };
     // Each maamar under the first group any of its rows has.
@@ -85,8 +86,9 @@ const maamarim: ModuleDef = {
         const href = pieceHref(ctx, sid);
         const t = pieceTitleHtml(ctx, sid);
         const tagPre = typeof p['tag'] === 'string' ? (p['tag'] as string) : null;
-        const tags = tagPre ? [...new Set(rs.flatMap((r) => r.section.filter((x) => x.startsWith(tagPre))))] : [];
-        const tagHtml = tags.length ? `<span class="rm-tags">${tags.map((x) => `<span class="rm-tag">${ctx.subjectHtml(x)}</span>`).join(' ')}</span>` : '';
+        const tags = tagPre ? [...new Set(rs.flatMap((r) => r.section.filter((x) => parentSid(ctx, x) === tagPre)))].sort((a, b) => (ctx.subject(a)?.ord ?? 1e6) - (ctx.subject(b)?.ord ?? 1e6)) : [];
+        const tagLabel = (x: string) => { const su = ctx.subject(x); return esc(su?.short?.he ?? su?.label_he ?? x); };
+        const tagHtml = tags.length ? `<span class="rm-tags"><span class="rm-tags-h">${ctx.subjectHtml(tagPre as string)}:</span> ${tags.map((x) => `<span class="rm-tag" lang="he" dir="rtl">${tagLabel(x)}</span>`).join(' ')}</span>` : '';
         return `<li class="rm-cat-i">${href ? `<a href="${esc(href)}">${t}</a>` : t} <span class="rm-cat-n">${shiurim(ctx, rs)}</span>${tagHtml}${runsLine(ctx, rs)}</li>`;
       }).join('');
       const looseHtml = gr.loose.length
@@ -110,7 +112,9 @@ const maamarim: ModuleDef = {
         body: list(k),
       };
     });
-    return `${head}${sections(ctx, secs, { index: 'list' })}`;
+    // A maamar group is a few catalogue lines (a maamar per line), not its shiurim: open, with the index
+    // above. The group of rows on no maamar lists shiurim themselves, so it starts closed.
+    return `${head}${sections(ctx, secs, { index: 'list', open: secs.filter((x) => x.id !== 'v-other').map((x) => x.id) })}`;
   },
 };
 export default maamarim;
