@@ -5,7 +5,7 @@
  */
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+import type { AudioPolicy, CalRole, ClassDate, HmEvent, SiteConfig, TanyaChapter, TanyaCycle, StatedDateMethod, TanyaPortion } from './types';
 
 export interface URecording {
   rid: number;
@@ -56,6 +56,14 @@ export interface URecording {
   /** unified `tanya_portion` (HM daily-Tanya rows, pipeline d1-10) and its method (`tanya_yomi_schedule`); absent on teacher rows built here. */
   tanya_portion?: TanyaPortion | null;
   tanya_portion_method?: 'tanya_yomi_schedule' | null;
+  /** unified class-date columns (gap 1, `scripts/dates.py`); absent on teacher rows built here and in older builds. */
+  taught_year?: number | null;
+  recorded_date?: string | null;
+  recorded_cal?: string | null;
+  date_precision?: 'day' | 'hebrew_year' | null;
+  date_method?: StatedDateMethod | null;
+  date_ceiling?: string | null;
+  date_ceiling_method?: ClassDate['ceiling_method'];
 }
 
 export interface USpeaker {

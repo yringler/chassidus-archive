@@ -8,6 +8,7 @@ These are the processed outputs. The two big catalogs are stored as sharded JSON
 data/catalog/media/manifest.json            one row per WordPress attachment (10,290 rows, 52 shards), key id
 data/catalog/media/ids-000180-001276.jsonl  ...
 data/catalog/media_id3/manifest.json        ID3 tags of the attachments that have any (6,902 rows, 35 shards), key id
+data/catalog/media_dates/manifest.json      ID3 date tags (year, DDMM, HHMM) of the attachments that have any (896 rows, 5 shards), key id
 data/catalog/shiurim/manifest.json          one row per class (3,110 rows, 16 shards), key shiur_id
 data/catalog/shiurim/by_presenter.json      speaker -> {count, shiur_ids}
 data/catalog/shiurim/ids-000218-002919.jsonl ...
@@ -28,7 +29,7 @@ The manifest has no timestamps, so a rebuild from the same raw data gives identi
 
 | Field | Meaning |
 |---|---|
-| `dataset` | The folder name: `media`, `media_id3`, `shiurim`, `hidden_media` or `term_counts` |
+| `dataset` | The folder name: `media`, `media_id3`, `media_dates`, `shiurim`, `hidden_media` or `term_counts` |
 | `key`, `sorted_by` | The integer key the records are sorted and sharded by (`id` or `shiur_id`) |
 | `format` | `jsonl` |
 | `shard_rows` | Rows per shard (200; the last shard may hold fewer) |
@@ -85,7 +86,7 @@ shiurim = read_shards('data/catalog/shiurim')  # 3,110 dicts
 | `pdf` | URL of the companion PDF, if there is one |
 | `first_part_url` | Audio URL of part 1 |
 | `presenter_ids`, `lang_ids`, `subject_ids`, `litwork_ids`, `topic_ids` | Term IDs of the class, ascending; they join to `taxonomy/terms.json` and `taxonomy/term_counts/`. `[]` when there is none |
-| `date`, `modified` | Upload and modified timestamps of the head attachment (part 1), site-local time |
+| `date`, `modified` | Upload and modified timestamps of the head attachment (part 1), site-local time. The upload time is when the file reached the site, **not when the class was given**: most of the archive was uploaded in 2013–2014 from older recordings. It is an upper bound on the class date (`../../unified/docs/class-dates.md`) |
 | `parts_source` | Where `part_ids` comes from: `parts_api` (the site's own parts list, 1,372 classes), `single` (one part, 1,705), `heuristic` (the API answered with no parts, 33; see ../docs/migration-notes.md) |
 | `part_ids` | Attachment IDs of all parts, part 1 first. For `parts_api` the rest are in the order the site lists them. For `heuristic`, ID order |
 
@@ -93,7 +94,7 @@ shiurim = read_shards('data/catalog/shiurim')  # 3,110 dicts
 | Column | Meaning |
 |---|---|
 | `id` | Attachment ID |
-| `date`, `modified` | Upload and modified timestamps (site-local time) |
+| `date`, `modified` | Upload and modified timestamps (site-local time). Upload is an upper bound on when the class was given, not that date (see the `shiurim` note) |
 | `mime` | MIME type, e.g. `audio/mpeg` or `application/pdf` |
 | `title` | Attachment title |
 | `display_title` | Class display title. Set only on the head part |
@@ -134,6 +135,19 @@ The ID3 tags WordPress read from each uploaded file and stored in the REST `medi
 | `id3_url_artist` | ID3 artist URL (104) |
 
 1,314 rows carry a Heichal Menachem (chassidus.com) credit: a value containing `heichal`, `hichel`, `heichel`, `היכל` or `zirkind`, case-insensitive. The credit sits mostly in `id3_encoded_by` (1,096 rows), `id3_copyright_message` (830) and `id3_publisher` (187); `id3_artist`, `id3_album` and `id3_comment` carry it in only 10 rows. `scripts/verify_catalog.py` reports these counts.
+
+## catalog/media_dates/ — ID3 date tags per attachment (896 rows)
+Written by `scripts/build_media_dates.py` from the O5 capture (`../raw/README.md`, 2026-12-14), not by `build_catalog.py`. The three ID3 date tags WordPress copies into `media_details`, which `media_id3/` leaves out. Join on `id` (= `media.id`). Only attachments with at least one tag have a row. **Third-party values, as found:** whoever encoded the MP3 set them, often in a batch (149 of Reb Yoel Kahn's files share `year` 2006 and `date` `1611`, 16 November 2006), so they say when a file was made or tagged, **not when the class was given**. `../../unified/docs/class-dates.md` uses them only as an upper bound on the class date (and a Hebrew `year` after 5752 as the class's year).
+
+| Column | Meaning |
+|---|---|
+| `id` | Attachment ID; joins to `catalog/media/` `id` |
+| `id3_year` | ID3 `year` (TYER) as found: 276 Gregorian (`2006`), 35 Hebrew (`5766`), 26 other (`44`, `1`, `99`), 559 empty |
+| `id3_date` | ID3 `date` (TDAT), `DDMM` (`1611` = 16 November) |
+| `id3_time` | ID3 `time` (TIME), `HHMM` |
+| `id3_year_kind` | `gregorian` (19xx/20xx), `hebrew` (5xxx), `other`, or `""` |
+| `id3_iso` | ISO date the tags support: `YYYY-MM-DD` (a Gregorian year and a valid `id3_date`, 246 rows), `YYYY` (a Gregorian year alone, 30), else `""`. Never from a Hebrew year |
+| `id3_after_upload` | `true` when `id3_iso` is later than the upload `date` of `catalog/media/` (0 rows at capture) |
 
 ## catalog/hidden_media/ — attachments the REST listing leaves out (215 rows)
 `X-WP-Total` says 10,505 attachments, but the listing returns 10,290. Each short listing page was probed id by id with `GET /wp-json/wp/v2/media/{id}`.

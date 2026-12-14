@@ -55,7 +55,9 @@
    "portions": 744,
    "title_agree": 148,
    "title_checked": 149
-  }
+  },
+  "recordings_with_taught_year": 10947,
+  "recordings_with_recorded_day": 7775
  },
  "files": [
   {
@@ -93,6 +95,10 @@
   {
    "path": "docs/series-order.md",
    "about": "series span and rank (pipeline d1-9): start and end section of each series from its members' sections in book order, span_method members/scope, series_ord by speaker, work, start, series_no, size; counts; Reb Yoel Kahn's Likkutei Amarim series; why teacher folders are not ranked"
+  },
+  {
+   "path": "docs/class-dates.md",
+   "about": "gap 1: when each class was given. recordings taught_year / recorded_date / recorded_cal / date_precision / date_method (stated dates: HM file names by position, Hebrew years after 5752 in titles and file names, otzer ID3, tier-A duplicates) and date_ceiling / date_ceiling_method (upload or file time, an upper bound only); coverage 10,947 of 35,149, 12 speaker sites 1,940 of 9,205; 20-row spot check 20/20"
   },
   {
    "path": "docs/tanya-yomi.md",
@@ -284,6 +290,10 @@
   {
    "path": "scripts/hm_category_facts.py",
    "about": "recordings tanya_cycle and hm_event: the daily-Tanya cycle and the event label/name read from HM category titles (self-tests: python3 -I scripts/hm_category_facts.py)"
+  },
+  {
+   "path": "scripts/dates.py",
+   "about": "class dates (gap 1), called by the recordings stage: the stated date of each recording with its method, and the upper bound from upload / file times; Hebrew calendar conversion. Tests scripts/test_dates.py"
   },
   {
    "path": "scripts/tanya_yomi.py",

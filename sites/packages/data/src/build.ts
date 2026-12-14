@@ -645,6 +645,14 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ...(r.title_stem && r.title_part != null && r.title_part_method ? { title_part: { stem: r.title_stem, n: r.title_part, method: r.title_part_method } } : {}),
       ...(r.mitzvos && r.mitzvos_method ? { mitzvos: { p: r.mitzvos.p, n: r.mitzvos.n, method: r.mitzvos_method } } : {}),
       ...(r.audio_kind && r.audio_kind_method ? { audio_kind: { kind: r.audio_kind, method: r.audio_kind_method } } : {}),
+      // gap 1 (team 2): when the class was given, unified recordings' date columns as they are (no parsing here).
+      ...(r.date_method || r.date_ceiling ? {
+        class_date: {
+          taught_year: r.taught_year ?? null, recorded_date: r.recorded_date ?? null, recorded_cal: r.recorded_cal ?? null,
+          precision: r.date_precision ?? null, method: r.date_method ?? null,
+          ceiling: r.date_ceiling ?? null, ceiling_method: r.date_ceiling_method ?? null,
+        },
+      } : {}),
     };
   });
   const canon = details.filter((d) => d.canonical);

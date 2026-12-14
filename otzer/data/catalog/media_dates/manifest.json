@@ -1,0 +1,18 @@
+{
+ "dataset":"media_dates",
+ "key":"id",
+ "format":"jsonl",
+ "sorted_by":"id",
+ "shard_rows":200,
+ "rows":896,
+ "bytes":112629,
+ "fields":["id","id3_year","id3_date","id3_time","id3_year_kind","id3_iso","id3_after_upload"],
+ "built_by":"scripts/build_media_dates.py",
+ "shards":[
+  {"file":"ids-000222-004466.jsonl","rows":200,"key_min":222,"key_max":4466,"bytes":27762,"sha256":"0a9c6c3a7d2e699183652c0ab9be6bf6427ba6246809f227b577976bee92923a"},
+  {"file":"ids-004467-006390.jsonl","rows":200,"key_min":4467,"key_max":6390,"bytes":25371,"sha256":"f483ba1c54b157aa976c215af5c61590c66fdbcdb8d8075276d4854129c82bf3"},
+  {"file":"ids-006391-008960.jsonl","rows":200,"key_min":6391,"key_max":8960,"bytes":23852,"sha256":"319c0ea8f9ac0a0f5db6ede30e0d9ab163b0fc8cd32bbd8ded2fa250ac6d6ab8"},
+  {"file":"ids-008961-009359.jsonl","rows":200,"key_min":8961,"key_max":9359,"bytes":23869,"sha256":"22590da5861a25d8cb356fa2c0395a3d55887df9b0b62498feeb6053171e0e66"},
+  {"file":"ids-009360-046103.jsonl","rows":96,"key_min":9360,"key_max":46103,"bytes":11775,"sha256":"d3ace4584bad91b688d9cfa1561091d2133629f97b16e1b0c3d83d6cb58e72ba"}
+ ]
+}

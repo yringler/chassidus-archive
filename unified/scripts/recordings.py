@@ -50,6 +50,9 @@ Columns:
                       the Tanya chapters the day's portion covers, from the Tanya Yomi schedule keyed by
                       (tanya_cycle.cycle, the row's cal day sids) (tanya_yomi.py; tyid is its tanya_yomi/ row);
                       method `tanya_yomi_schedule`; null otherwise and when the key is not in the schedule
+  taught_year, recorded_date, recorded_cal, date_precision, date_method, date_ceiling, date_ceiling_method
+                      (gap 1, team 2) when the class was given, from dates.py: the Hebrew year / ISO day a
+                      source states, how it was read, and an upper bound (upload or file time) kept apart
 
 Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in the series), decision a
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
@@ -67,6 +70,7 @@ import hm_category_facts as hcf
 import ids
 import norm
 import class_titles
+import dates
 import series_order
 import tanya_yomi
 import text_fields
@@ -272,6 +276,10 @@ def run(ctx):
         if y and y[0] not in r['section']:
             r['section'] = r['section'] + [y[0]]
         r['section_method'] = {y[0]: y[1]} if y else None
+    # >>> gap 1 (class dates, team 2): taught_year, recorded_date, recorded_cal, date_precision, date_method,
+    # date_ceiling, date_ceiling_method (rules and doc in dates.py, ../docs/class-dates.md)
+    dates.apply(ctx, rows)
+    # <<< gap 1
     rows.sort(key=lambda r: r['rid'])
     full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap
@@ -329,7 +337,9 @@ def run(ctx):
             r['spoken_lang'] = d['decision']
         ov.applied('language', d['key'], changed=changed)
 
-    ctx.emit('recordings', rows, 'rid')
+    # gap 1 (team 2): 170 rows a shard, not 200: the largest 200-row shard was 250,836 bytes before the date
+    # columns, so any added column broke the 256 KB cap (150 rows would push manifest.json past its 40 KB cap)
+    ctx.emit('recordings', rows, 'rid', shard_rows=170)
     ctx.emit('classes', classes(ctx, rows), 'uid')
     ctx.emit('tanya_yomi', ty_rows, 'tyid')
     hemshech.emit(ctx, rows, ctx.state['pieces.hemshech'])
