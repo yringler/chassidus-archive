@@ -167,13 +167,20 @@ function bandsHtml(ctx: SiteCtx, sids: Sid[], chunks: Chunk<Group>[], counts: Re
     secs.push({ id: `g-${cur.p}-${cur.band}`, label: `${part}${cur.title}`, count: cur.n, body: 'x' });
     const sub = BAND_SUB[cur.band];
     const body = `${sub ? `<p class="pl-band-sub">${ctx.b(sub)}</p>` : ''}<div class="pl-band-body${cur.band === 'maamarim' ? ' pl-blocks' : ''}">${cur.body}</div>`;
-    html += group(cur.title, body, { id: `g-${cur.p}-${cur.band}`, count: cur.n, level: cur.lv, open: !joined && cur.band === 'rebbe' && cur.n <= 10, cls: `pl-band pl-band-${cur.band}` });
+    bands += group(cur.title, body, { id: `g-${cur.p}-${cur.band}`, count: cur.n, level: cur.lv, open: !joined && cur.band === 'rebbe' && cur.n <= 10, cls: `pl-band pl-band-${cur.band}` });
     cur = null;
+  };
+  // A part's bands two to a row while closed (framework .ms-secs-grid; an open band spans the row).
+  let bands = '';
+  const flush = () => {
+    if (bands) html += `<div class="ms-secs-grid">${bands}</div>`;
+    bands = '';
   };
   for (const ch of chunks) {
     const g = ch.group;
     if (g.p !== curP) {
       close();
+      flush();
       curBand = null;
       curP = g.p;
       if (joined) {
@@ -185,7 +192,7 @@ function bandsHtml(ctx: SiteCtx, sids: Sid[], chunks: Chunk<Group>[], counts: Re
       close();
       curBand = g.band;
       const n = counts[`${g.p}:${g.band}`] ?? ch.rows.length;
-      const cont = ch.cont || (g.band === 'maamarim' && html.length === 0 && ch.start > 0);
+      const cont = ch.cont || (g.band === 'maamarim' && html.length === 0 && bands.length === 0 && ch.start > 0);
       cur = { band: g.band, p: g.p, title: `${ctx.b(BAND_TITLE[g.band])}${cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`, n: 0, lv: joined ? 3 : 2, body: '' };
     }
     if (cur) {
@@ -194,6 +201,7 @@ function bandsHtml(ctx: SiteCtx, sids: Sid[], chunks: Chunk<Group>[], counts: Re
     }
   }
   close();
+  flush();
   // The page's own index (with "Expand all") so the build does not insert one after the first part.
   return (secs.length > 1 ? sectionIndex(ctx, secs) : '') + html;
 }

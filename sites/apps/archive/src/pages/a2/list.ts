@@ -900,7 +900,11 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
   const bySp = plan.outline || !spec.grouping || !!spec.bySpeaker;
   const g: Grouping = spec.grouping && (!plan.outline || spec.bySpeaker) ? spec.grouping : bySpeaker(ctx, model, s);
   const all = sortGrouped(model, plan.outline ? plan.rest : plan.list, g);
-  const block = groupedBlock(ctx, model, all, g, { base, page, ...(pages > 1 ? {} : {}) });
+  let block = groupedBlock(ctx, model, all, g, { base, page, ...(pages > 1 ? {} : {}) });
+  // Under an outline (parts and the speakers' table above it) the speakers' leftovers start closed when
+  // they make three groups or more and more than 8 rows: side by side they are one line each, open they
+  // pushed big subjects past two screens (check:heights, 2026-12-14).
+  if (plan.outline && !block.closed && block.groups >= 3 && all.length > 8) block = groupedBlock(ctx, model, all, g, { base, page, closed: true });
   const aliases = s.aliases.filter((a) => a !== s.label_he && a !== s.label_en).slice(0, 8);
   const who = whoTeaches(ctx, model, s, plan.list, bySp ? block.entries : null, all);
   const index = bySp ? '' : spec.index ? spec.index(block) : gridIndex(ctx, model, block);

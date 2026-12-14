@@ -79,19 +79,21 @@ describe('weight', () => {
     const rows = (n: number) => Array.from({ length: n }, () => '<li class="ms-row"><span class="ms-row-t">t</span></li>').join('');
     const wide = analyze(`<main data-module="site:x"><ol class="ms-list">${rows(10)}</ol></main>`, 'mini');
     const tight = analyze(`<main data-module="site:x"><ol class="ms-list ms-list-c">${rows(10)}</ol></main>`, 'mini');
-    expect(wide.weight).toBe(700 + 750);
-    expect(tight.weight).toBe(700 + 440);
+    expect(wide.weight).toBe(650 + 650);
+    expect(tight.weight).toBe(650 + 300);
     expect(tight.module).toBe('site:x');
   });
   it('counts inline lists and indexes as lines', () => {
     const f = analyze(page(`<ul class="chips">${'<li><a href="#">c</a></li>'.repeat(11)}</ul>`), 'archive');
-    expect(f.weight).toBe(450 + 3 * 28);
+    expect(f.weight).toBe(450 + 2 * 28); // 6 chips a line
   });
   it('counts sibling strips, ticks and lists of chip links as lines', () => {
     const strip = analyze(page(`<ol class="ms-sib-strip">${'<li><a href="#">1</a></li>'.repeat(10)}</ol><ol class="ms-ticks">${'<li></li>'.repeat(5)}</ol>`), 'mini');
-    expect(strip.weight).toBe(700 + 2 * 28 + 28);
+    expect(strip.weight).toBe(650 + 2 * 28 + 28);
     const links = analyze(page(`<ul>${'<li><a class="ms-chip" href="#">t</a></li>'.repeat(6)}<li>plain</li></ul>`), 'mini');
-    expect(links.weight).toBe(700 + 2 * 28); // once a chip is seen, the rest of the list flows too
+    expect(links.weight).toBe(650 + 2 * 28); // once a chip is seen, the rest of the list flows too
+    const theme = analyze(page(`<ul class="fb-chips">${'<li><a href="#">5782</a></li>'.repeat(12)}</ul>`), 'mini');
+    expect(theme.weight).toBe(650 + 2 * 28); // a theme's own *-chips list flows like ms-chips
   });
   it('skips script, style and anything outside main', () => {
     const f = analyze(`<body><ul><li>nav</li></ul><main><script>"<li>x</li>"</script><style>li{}</style></main></body>`, 'archive');

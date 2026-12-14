@@ -4,7 +4,7 @@
  * path: /album/:album/   params: none
  */
 import { esc, prevNext, type ModuleDef } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sections, type Sec } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, RUN_AT, sections, type Sec } from '../../../framework/modules/util';
 import type { Album } from '../../../build/derive';
 import { albumHref, albums, bar, collectionOf, dupes, listHtml, sleeve, stats, trackNo } from './lib';
 
@@ -43,10 +43,10 @@ const album: ModuleDef = {
       const n = trackNo(r, a.id) ?? d.start + i + 1;
       return [`#${n}`, `#${n}`];
     };
-    // Over 40 tracks: runs of 20 ("Tracks 1–20"), collapsible, so the sleeve and the run index
+    // Over RUN_AT (24) tracks: runs of 20 ("Tracks 1–20"), collapsible, so the sleeve and the run index
     // fit one screen; play all still plays the whole album in order.
     let inner = listHtml(ctx, d.rows, x);
-    if (d.rows.length > 40) {
+    if (d.rows.length > RUN_AT) {
       const runs: Sec[] = [];
       for (let k = 0; k < d.rows.length; k += 20) {
         const rs = d.rows.slice(k, k + 20);

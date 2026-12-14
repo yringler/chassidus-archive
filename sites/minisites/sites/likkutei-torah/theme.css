@@ -102,7 +102,7 @@ h2, h3 { font-family: var(--wa-font-family-heading); }
 .lt-run-part .lt-part-h { text-align: start; }
 .lt-run-part .lt-part-h a { color: inherit; text-decoration: none; }
 .lt-teachers { inline-size: 100%; border-collapse: collapse; font-size: var(--wa-font-size-s); }
-.lt-teachers th, .lt-teachers td { padding: 0.3em 0.5em; border-block-end: 1px dotted var(--wa-color-surface-border); text-align: start; }
+.lt-teachers th, .lt-teachers td { padding: 0.15em 0.5em; line-height: 1.4; border-block-end: 1px dotted var(--wa-color-surface-border); text-align: start; }
 .lt-teachers td { text-align: end; font-variant-numeric: tabular-nums; }
 .lt-teachers thead th { font-family: var(--wa-font-family-heading); border-block-end: 2px solid var(--lt-rule); }
 .ms-group { border-radius: 0; box-shadow: none; }
@@ -110,3 +110,10 @@ h2, h3 { font-family: var(--wa-font-family-heading); }
 .ms-row.is-current { background: color-mix(in srgb, var(--wa-color-brand-fill-quiet) 70%, transparent); }
 .ms-prose { margin-inline: auto; font-family: var(--wa-font-family-longform); }
 .ms-btn { border-radius: 0; }
+/* A section's maamarim at desktop width: a wider column and the maamarim in two columns, so a
+   parsha with a dozen maamarim fits in two screens (check:heights). */
+@media (min-width: 64rem) {
+  main[data-module="site:section"] { --ms-column: 64rem; }
+  .lt-section-toc { columns: 2; column-gap: var(--wa-space-xl); }
+  .lt-section-toc > .lt-mm { break-inside: avoid; }
+}

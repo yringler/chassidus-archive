@@ -143,3 +143,83 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
   .fb-axis { columns: 2; column-gap: var(--wa-space-xl); }
   .fb-axis > li { break-inside: avoid; }
 }
+/* Dates: the months side by side, three to a row on a wide screen (check:heights, 2026-12-14). */
+.fb-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0 var(--wa-space-l); align-items: start; }
+.fb-months > .fb-month > h2 { margin-block: 0 var(--wa-space-2xs); font-size: var(--wa-font-size-l); }
+.fb-months > .fb-month:has(.fb-monthonly[open]) { grid-column: 1 / -1; }
+.fb-months .fb-days a { min-inline-size: 0; padding: var(--wa-space-2xs) var(--wa-space-s); }
+@media (min-width: 56rem) {
+  .fb-home-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--wa-space-l); align-items: start; margin-block: var(--wa-space-xl); }
+  .fb-home-top > section { margin: 0; }
+}
+.fb-people { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.fb-yr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: 0 var(--wa-space-xl); align-items: start; }
+/* Dates on a wide screen: a wider page, four months to a row, the month-only fold one line. */
+@media (min-width: 64rem) {
+  main:has(> .fb-months), main:has(> section > .fb-months) { --ms-column: 76rem; }
+  /* Months flow down four columns, so short months don't leave gaps. */
+  .fb-months { display: block; columns: 4; column-gap: var(--wa-space-l); }
+  .fb-months > .fb-month { margin-block: 0 var(--wa-space-m); break-inside: avoid; }
+  .fb-months > .fb-month:has(.fb-monthonly[open]) { column-span: all; }
+  .fb-months .fb-monthonly { margin-block: var(--wa-space-xs) 0; }
+  .fb-months .fb-monthonly > summary { padding-block: var(--wa-space-3xs); font-size: var(--wa-font-size-s); }
+  .fb-months .fb-d-n, .fb-months .fb-d-r { font-size: var(--wa-font-size-xs); }
+}
+/* A farbrengen's page and a date's page, tighter (check:heights, 2026-12-14): the evening's
+   name beside the heading line, small year chips, the closing links in less height. */
+@media (min-width: 52rem) {
+  .fb-evname { margin-block: 0 var(--wa-space-s); font-size: var(--wa-font-size-s); }
+  .fb-same { margin-block: var(--wa-space-m) var(--wa-space-xs); }
+  .fb-same > h2 { margin-block: 0 var(--wa-space-2xs); }
+  .fb-same .fb-chips a { padding: 0 var(--wa-space-xs); font-size: var(--wa-font-size-s); }
+  .fb-same .fb-chips { gap: var(--wa-space-3xs); }
+  .fb-niggunim { margin-block: var(--wa-space-m) 0; }
+  .fb-niggunim a { padding: var(--wa-space-xs) var(--wa-space-m); }
+  main .ms-prevnext a { padding-block: var(--wa-space-2xs); }
+  main .fb-playall.ms-btn-big { font-size: var(--wa-font-size-m); min-block-size: 0; padding-block: var(--wa-space-2xs); }
+}
+@media (min-width: 64rem) {
+  /* A date's page: the latest evening beside this year's farbrengens. */
+  main > .fb-day-top:has(> .fb-latest + .fb-yr-block) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--wa-space-l); align-items: start; }
+  main > .fb-day-top > :not(.fb-latest, .fb-yr-block) { grid-column: 1 / -1; }
+  main > .fb-day-top > .fb-latest { margin-block: 0; }
+  main > .fb-day-top > .fb-yr-block { margin-block: 0; }
+  main:has(> .fb-day-top) { --ms-column: 76rem; }
+  /* Home: the coming date across the page (its latest evening beside its year), then Sit down
+     beside the mashpi'im. */
+  main[data-module="site:home"] { --ms-column: 76rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--wa-space-l); align-items: start; }
+  main[data-module="site:home"] > * { grid-column: 1 / -1; }
+  main[data-module="site:home"] > .fb-home-top { display: contents; }
+  main[data-module="site:home"] .fb-coming { grid-column: 1 / -1; margin-block: var(--wa-space-m); }
+  main[data-module="site:home"] .fb-sit { grid-column: 1; margin: 0; }
+  main[data-module="site:home"] > .fb-mashpiim { grid-column: 2; margin: 0; }
+  .fb-coming .fb-day-top:has(> .fb-latest + .fb-yr-block) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--wa-space-l); align-items: start; }
+  .fb-coming .fb-day-top > :not(.fb-latest, .fb-yr-block) { grid-column: 1 / -1; }
+  .fb-coming .fb-latest, .fb-coming .fb-yr-block { margin-block: 0; }
+  .fb-mashpiim .fb-people { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--wa-space-xs); }
+  .fb-mashpiim .fb-people a { padding: var(--wa-space-xs) var(--wa-space-s); font-size: var(--wa-font-size-s); }
+  .fb-coming, .fb-sit, .fb-mashpiim { padding: var(--wa-space-m); }
+  .fb-mashpiim .fb-p-n { font-size: var(--wa-font-size-m); }
+  /* The mashpi'im as rows in two columns: name, then farbrengens and years on one small line. */
+  .fb-mashpiim .fb-people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--wa-space-m); }
+  .fb-mashpiim .fb-people a { border: 0; border-block-end: 1px solid var(--wa-color-surface-border); border-radius: 0; background: none; display: grid; grid-template-columns: 1fr auto; column-gap: var(--wa-space-s); align-items: baseline; padding-inline: 0; }
+  .fb-mashpiim .fb-p-m { grid-column: 1; font-size: var(--wa-font-size-xs); }
+  .fb-mashpiim .fb-p-y { grid-column: 2; grid-row: 1 / span 2; font-size: var(--wa-font-size-xs); align-self: center; }
+  main[data-module="site:home"] > .fb-top { padding-block: var(--wa-space-xs) 0; }
+  main[data-module="site:home"] > .ms-hero { padding-block: var(--wa-space-s) 0; }
+  .fb-sit-what { font-size: var(--wa-font-size-m); }
+  .fb-coming .ms-pagehead { margin-block: 0 var(--wa-space-xs); padding-block: 0; }
+  .fb-coming .ms-pagehead > p { margin-block: 0; }
+  .fb-events .fb-who { font-size: var(--wa-font-size-m); }
+}
+@media (min-width: 64rem) {
+  /* A year: its months flow down two columns, so a short month leaves no hole. */
+  .fb-yr-grid { display: block; columns: 2; column-gap: var(--wa-space-xl); }
+  .fb-yr-grid > * { break-inside: avoid; margin-block: 0 var(--wa-space-m); }
+  .fb-yr-grid > * > h2 { margin-block: 0 var(--wa-space-2xs); font-size: var(--wa-font-size-l); }
+}
+@media (min-width: 64rem) {
+  /* A date's earlier years, when they are one short list: two columns. */
+  .fb-earlier > .fb-events { columns: 2; column-gap: var(--wa-space-l); }
+  .fb-earlier > .fb-events > li { break-inside: avoid; }
+}

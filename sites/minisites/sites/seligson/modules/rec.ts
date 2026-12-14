@@ -11,7 +11,7 @@
  */
 import { esc, type Crumb, type ModuleDef } from '../../../build/context';
 import { clock, num } from '../../../framework/shared/format';
-import { hebYear } from '../../../framework/modules/util';
+import { group, hebYear } from '../../../framework/modules/util';
 import { KIND_T, SEP, calHref, calLabel, counted, kindOf, listHtml, recPathOf, rowById, subjectByKey, subjectPath, t2, zf, type Row } from './lib';
 
 interface Data { r: Row }
@@ -52,7 +52,9 @@ const rec: ModuleDef = {
           : `<span class="zk-at">${clock(p.at_sec)}</span>`;
         return `<li id="i${p.i}" class="zk-part-i">${btn}<span class="zk-part-t"><span class="zk-part-n">${num(p.i)}.</span> <span dir="auto">${esc(p.title)}</span>${own}</span><span class="zk-part-d">${clock(p.end_sec - p.at_sec)}</span></li>`;
       }).join('');
-      parts = `<section class="zk-parts"><h2>${t2('Parts', 'חלקים')} <span class="ms-n">${z.installments.length}</span></h2><ol class="zk-parts-l">${items}</ol></section>`;
+      // More than 12 parts (two screens and more) are a closed group, so the page opens on the
+      // player, the description and where it is filed (check:heights); a part's #i link opens it.
+      parts = group(t2('Parts', 'חלקים'), `<ol class="zk-parts-l">${items}</ol>`, { count: z.installments.length, open: z.installments.length <= 12, level: 2, id: 'parts', cls: 'zk-parts' });
     }
 
     const desc = z.desc ? `<section class="zk-desc"><h2>${t2('About this recording', 'על ההקלטה')}</h2><p dir="auto">${esc(z.desc)}</p></section>` : '';

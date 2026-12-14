@@ -11,7 +11,7 @@
  */
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Paging } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, runSections, type Paging } from '../../../framework/modules/util';
 import { collectionHref, collectionOf, collectionTitle, normName } from './collections';
 import { bil, dt, feedLine, gapsHtml, oneTeacher, params, partX, numberedList, SEP, seriesName, seriesRows, seriesTrack, TRACKS, trackTag, writeFeed, withoutCopies, copies } from './lib';
 
@@ -108,7 +108,9 @@ const series: ModuleDef = {
     const ids = d.paging.pages > 1 ? ` data-ms-ids="${esc(ctx.shard(`series-${d.s.id}`, d.rows.map((r) => r.id)))}"` : '';
     const progress = `<div class="ms-progress" data-ms-progress${ids}><progress max="${d.rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${d.rows.length} ${ctx.t('heard')}</span></div>`;
     const playAll = d.rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    const list = numberedList(ctx, d.chunk, (r) => partX(r), { toolbar: false });
+    // A course longer than RUN_AT classes: runs of RUN in closed groups, labelled by part number.
+    const no = (r: RecordingDetail, k: number) => (r.teacher?.part_number !== null && r.teacher?.part_number !== undefined ? `${r.teacher.part_number}${r.teacher.part_suffix ?? ''}` : String(d.start + k + 1));
+    const list = runSections(ctx, d.chunk, (rs) => numberedList(ctx, rs, (r) => partX(r), { toolbar: false }), { label: no, start: d.start });
     const head = pageHead(ctx, d.title, `${sub.join(SEP)}${sub.length ? SEP : ''}${oneTeacher(ctx, ctx.statsHtml(d.rows))}`);
     const note = d.rows.some((r) => r.download) ? `<span class="t-dlnote">${bi('Every class can be downloaded', 'אפשר להוריד כל שיעור')}</span>` : '';
     const dup = ctx0.rows.filter((r) => r.series_id === d.s.id && copies(ctx).has(r.id)).length;

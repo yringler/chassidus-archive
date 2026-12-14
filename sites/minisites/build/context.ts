@@ -19,8 +19,9 @@ export interface Link { href: string; label: string }
 /** One step of a breadcrumb trail: an absolute href (with ctx.base) and an HTML label. */
 export type Crumb = Link;
 
-/** Lists of more rows than this get compact rows (`ms-list-c`, DESIGN C9). */
-export const COMPACT_ROWS = 12;
+/** Lists of more rows than this get compact rows (`ms-list-c`, DESIGN C9); 12 until 2026-12-14, lowered
+ * to 8 so pages of 9–12 two-line rows fit two screens (check:heights, sites/docs/checks.md). */
+export const COMPACT_ROWS = 8;
 
 export interface PageSpec {
   /** Site-relative path with the route's vars filled in: `/likkutei-amarim/27/`. */

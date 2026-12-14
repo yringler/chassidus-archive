@@ -13,7 +13,7 @@ import type { RecordingDetail, Subject } from '@tlt/data/types';
 import { esc, pageHead, type Link, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hours } from '../../shared/format';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bigNumber, bySeries, bySpeaker, chunkGroups, group, langChips, need, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, rowsUnder, secId, seriesTitle, siblings, sortInClass, str, whoTable, type Chunk, type Paging, type Params, type Teach } from '../util';
+import { bigNumber, bySeries, bySpeaker, chunkGroups, group, langChips, need, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, rowsUnder, RUN_AT, runSections, secId, seriesTitle, siblings, sortInClass, str, whoTable, type Chunk, type Paging, type Params, type Teach } from '../util';
 
 function sections(ctx: SiteCtx, work: string): Subject[] {
   return ctx.cache(`sections:${work}`, () => {
@@ -155,6 +155,8 @@ const section: ModuleDef = {
     // The table of every teacher only when the groups are spread over pages (else the index lists them).
     const who = at.size > 8 && paging.pages > 1 ? teachRows(ctx, rows, at, paging.base, paging.page) : null;
     let body = '';
+    // A group's list of more than RUN_AT rows: runs of RUN in closed groups (ids `r<k>-<from>`).
+    const runs = (rs: RecordingDetail[], k: number) => runSections(ctx, rs, (x) => ctx.list(x, { toolbar: false }), { id: `r${k}-` });
     // Consecutive chunks of one speaker share a group.
     for (let k = 0; k < chunks.length; ) {
       const c = chunks[k] as Chunk<Seg>;
@@ -166,7 +168,7 @@ const section: ModuleDef = {
           const x = chunks[k] as Chunk<Seg>;
           inner += x.group.subheads
             ? `<div class="ms-sub"><h3 class="ms-subhead">${serTitle(x.group.series ?? null)}</h3>${ctx.list(x.rows, { toolbar: false })}</div>`
-            : ctx.list(x.rows, { toolbar: false });
+            : runs(x.rows, k);
           k++;
         }
         const mine = (r: RecordingDetail) => (r.piece_sid ?? null) === pc;
@@ -177,7 +179,7 @@ const section: ModuleDef = {
       if (c.group.sp === undefined) {
         body += c.group.series === undefined
           ? ctx.list(c.rows)
-          : group(serTitle(c.group.series), ctx.list(c.rows), { count: total((r) => r.series_id === c.group.series) });
+          : group(serTitle(c.group.series), c.rows.length > RUN_AT ? runs(c.rows, k) : ctx.list(c.rows), { count: total((r) => r.series_id === c.group.series) });
         k++;
         continue;
       }
@@ -192,7 +194,7 @@ const section: ModuleDef = {
         const x = chunks[k] as Chunk<Seg>;
         inner += x.group.subheads
           ? `<div class="ms-sub"><h4 class="ms-subhead">${serTitle(x.group.series ?? null)}</h4>${ctx.list(x.rows, { toolbar: false })}</div>`
-          : ctx.list(x.rows, { toolbar: false });
+          : runs(x.rows, k);
         k++;
       }
       const mine = (r: RecordingDetail) => r.speaker_id === sp;

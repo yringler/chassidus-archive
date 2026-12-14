@@ -13,7 +13,7 @@ import type { Piece, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../shared/format';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bySpeaker, chunkGroups, chunkList, group, hebYear, INDEX_SIZE, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sortInClass, type Chunk, type Paging, type Params } from '../util';
+import { bySpeaker, chunkGroups, chunkList, group, hebYear, INDEX_SIZE, numParam, pagePath, pagerHtml, PAGE_SIZE, pageTitle, runSections, sortInClass, type Chunk, type Paging, type Params } from '../util';
 
 type G = number | null | 'source';
 interface PiecePage { sid: string; rows: RecordingDetail[]; chunks: Chunk<G>[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean }
@@ -101,7 +101,7 @@ const piece: ModuleDef = {
     const owner = pc?.owner ? `<p class="ms-sub">${ctx.subjectHtml(pc.owner)}</p>` : '';
     const srcHtml = source.length ? `<section class="ms-piece-source"><h2>${ctx.t('source_recording')}</h2>${ctx.list(source, { toolbar: false })}</section>` : '';
     const cls = classes.length
-      ? `<section class="ms-piece-classes"><h2>${ctx.t('classes')}</h2>${classes.map((c) => group(ctx.speakerHtml(c.group as number | null), ctx.list(c.rows, { toolbar: false }), { count: rows.filter((r) => r.speaker_id === c.group).length })).join('')}</section>`
+      ? `<section class="ms-piece-classes"><h2>${ctx.t('classes')}</h2>${classes.map((c) => group(ctx.speakerHtml(c.group as number | null), runSections(ctx, c.rows, (rs) => ctx.list(rs, { toolbar: false }), { id: `p${c.group ?? 'x'}-` }), { count: rows.filter((r) => r.speaker_id === c.group).length })).join('')}</section>`
       : '';
     return `${pageHead(ctx, `${label(ctx, sid)}${sub ? ` · ${sub}` : ''}`, ctx.statsHtml(rows, true))}${trailHtml(ctx, trail, unsplit)}${owner}<div class="ms-piece" data-ms-queue>${srcHtml}${cls}</div>${pagerHtml(ctx, paging)}`;
   },

@@ -235,6 +235,9 @@ export const clock = (ctx: Ctx, s: number): string => (s > 0 ? ctx.duration(s) :
  * reloading), the title, and the separately posted piece when there is one. `current` marks a piece's
  * own installment on its page.
  */
+/** Parts shown open on a recording page; more go in a closed fold. */
+const PARTS_OPEN = 12;
+
 export function partsList(ctx: Ctx, model: Model, r: RecordingDetail, o: { seek?: boolean; current?: number | null } = {}): string {
   const ins = r.zichronos?.installments ?? [];
   if (!ins.length) return '';
@@ -366,9 +369,18 @@ export function recordingBlock(ctx: Ctx, model: Model, r: RecordingDetail): Reco
         subs.map((s) => `<a href="${subjectPath(s)}">${ctx.text(s.name, 'en')}</a>`).join(', ') +
         `</p>`,
     );
-  if (zz.installments.length)
-    out.push(`<section class="z-parts-s"><h2 id="parts">${ctx.ui('Parts', 'חלקים')} <span class="count">${ctx.count(zz.installments.length)}</span></h2><p class="count">${ctx.ui('A time plays the recording from there.', 'לחיצה על זמן מנגנת את ההקלטה משם.')}</p>${partsList(ctx, model, r, { seek: true })}</section>`);
-  else if (full?.zichronos?.installments.length)
+  if (zz.installments.length) {
+    const label = ctx.ui('Parts', 'חלקים');
+    const n = `<span class="count">${ctx.count(zz.installments.length)}</span>`;
+    const body = `<p class="count">${ctx.ui('A time plays the recording from there.', 'לחיצה על זמן מנגנת את ההקלטה משם.')}</p>${partsList(ctx, model, r, { seek: true })}`;
+    // Up to PARTS_OPEN parts are open under their heading; a longer list (33 parts take two
+    // screens) is a closed fold, so the page opens on the player and the facts (check:heights).
+    out.push(
+      zz.installments.length > PARTS_OPEN
+        ? `<details class="fold z-parts-s"><summary><h2 id="parts">${label}</h2> ${n}</summary>${body}</details>`
+        : `<section class="z-parts-s"><h2 id="parts">${label} ${n}</h2>${body}</section>`,
+    );
+  } else if (full?.zichronos?.installments.length)
     out.push(
       `<details class="fold"><summary><h2 id="parts">${ctx.ui('The parts of the full recording', 'חלקי ההקלטה המלאה')}</h2> <span class="count">${ctx.count(full.zichronos.installments.length)}</span></summary>${partsList(ctx, model, full, { current: po?.installment ?? null })}</details>`,
     );

@@ -385,8 +385,8 @@ const num = (n: number): string => n.toLocaleString('en-US');
 const bi = (b: Bi, tag = 'span', attrs = ''): string =>
   `<${tag} class="ui-en"${attrs}>${esc(b.en)}</${tag}><${tag} class="ui-he" lang="he" dir="rtl"${attrs}>${esc(b.he)}</${tag}>`;
 
-function card(s: RegistryEntry, i: number, dark: boolean): string {
-  const langs = s.ui_langs.map((l) => (l === 'he' ? '<span lang="he">עברית</span>' : '<span lang="en">English</span>')).join(' · ');
+function card(s: RegistryEntry, i: number, dark: boolean, langsOnce = false): string {
+  const langs = langsOnce ? '' : s.ui_langs.map((l) => (l === 'he' ? '<span lang="he">עברית</span>' : '<span lang="en">English</span>')).join(' · ');
   const counts = {
     // The collection's own selection, labelled as such (headline totals are per work and speaker).
     en: `In this collection: ${num(s.recordings)} recordings · ${num(s.hours)} hours`,
@@ -399,7 +399,7 @@ function card(s: RegistryEntry, i: number, dark: boolean): string {
     `<span class="ix-name"><span class="ui-en" lang="en">${esc(s.name.en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(s.name.he)}</span></span>` +
     `<span class="ix-alt"><span class="ui-en" lang="he" dir="rtl">${esc(s.name.he)}</span><span class="ui-he" lang="en" dir="ltr">${esc(s.name.en)}</span></span>` +
     `<span class="ix-tag">${bi(s.tagline)}</span>` +
-    `<span class="ix-foot"><span class="ix-num">${bi(counts)}</span><span class="ix-langs" aria-label="Interface languages">${langs}</span></span>` +
+    `<span class="ix-foot"><span class="ix-num">${bi(counts)}</span>${langs ? `<span class="ix-langs" aria-label="Interface languages">${langs}</span>` : ''}</span>` +
     `</a></li>`
   );
 }
@@ -440,13 +440,18 @@ function page(o: {
   const spectrum = o.groups.flatMap(([, ss]) => ss).map((s) =>
     `<li><a class="ix-c-${esc(s.slug)}" href="#c-${esc(s.slug)}" title="${esc(s.name.en)} · ${esc(s.name.he)}"><span class="ix-vh">${esc(s.name.en)}</span></a></li>`).join('');
   let ci = 0;
+  // When every collection has the same interface languages, say so once (under the groups), not on each card.
+  const all = o.groups.flatMap(([, ss]) => ss);
+  const langKey = (x: RegistryEntry) => x.ui_langs.join(' ');
+  const langsOnce = all.length > 0 && all.every((x) => langKey(x) === langKey(all[0] as RegistryEntry));
+  const langsNote = langsOnce ? `<p class="ix-langs-note">${bi({ en: `Every collection reads in ${(all[0] as RegistryEntry).ui_langs.map((l) => (l === 'he' ? 'Hebrew' : 'English')).join(' and ')}.`, he: `כל האוספים ב${(all[0] as RegistryEntry).ui_langs.map((l) => (l === 'he' ? 'עברית' : 'אנגלית')).join(' וב')}.` })}</p>` : '';
   const groups = o.groups.map(([g, ss], gi) =>
-    `<section class="ix-group" id="g-${esc(g.key)}" aria-labelledby="gh-${esc(g.key)}">` +
+    `<section class="ix-group" id="g-${esc(g.key)}" data-n="${ss.length}" aria-labelledby="gh-${esc(g.key)}">` +
     `<header class="ix-ghead"><span class="ix-gnum" aria-hidden="true">${String(gi + 1).padStart(2, '0')}</span>` +
     `<h2 id="gh-${esc(g.key)}">${bi(g.name)}</h2>` +
     `<p class="ix-galt"><span class="ui-en" lang="he" dir="rtl">${esc(g.name.he)}</span><span class="ui-he" lang="en" dir="ltr">${esc(g.name.en)}</span></p>` +
     `<p class="ix-gblurb">${bi(g.blurb)}</p></header>` +
-    `<ul class="ix-cards" role="list">${ss.map((s) => card(s, ci++, o.dark.has(s.slug)).replace('<li>', `<li id="c-${esc(s.slug)}">`)).join('')}</ul></section>`).join('\n');
+    `<ul class="ix-cards" role="list">${ss.map((s) => card(s, ci++, o.dark.has(s.slug), langsOnce).replace('<li>', `<li id="c-${esc(s.slug)}">`)).join('')}</ul></section>`).join('\n');
   const jump = o.groups.map(([g]) => `<li><a href="#g-${esc(g.key)}">${bi(g.name)}</a></li>`).join('');
   const title: Bi = { en: `${cfg.title.en} · ${hosts.mini.en === cfg.title.en ? 'Chassidus shiurim' : hosts.mini.en}`, he: `${cfg.title.he} · שיעורי חסידות` };
   return `<!doctype html>
@@ -488,7 +493,10 @@ function page(o: {
 <ul class="ix-tiles" role="list">${tiles}</ul>
 </section>
 <nav class="ix-jump" aria-label="Groups"><ul role="list">${jump}</ul></nav>
+<div class="ix-groups">
 ${groups}
+</div>
+${langsNote}
 <aside class="ix-search">
 <p>${bi({ en: 'Looking for one recording, a speaker or a date? The whole archive is searchable on Explore.', he: 'מחפשים הקלטה אחת, מגיד שיעור או תאריך? בסייר אפשר לחפש בכל הארכיון.' })}</p>
 <a class="ix-btn ix-btn-loud" href="https://${esc(hosts.explore)}/">${bi({ en: 'Search the archive', he: 'חיפוש בארכיון' })} <span aria-hidden="true" class="ix-arrow">→</span></a>

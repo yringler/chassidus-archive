@@ -13,7 +13,7 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { bySeries, chunkGroups, LIST_MAX, numParam, group, secId, sections, seriesTitle, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
+import { bySeries, chunkGroups, LIST_MAX, numParam, group, runSections, secId, sections, seriesTitle, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
 import { allSefarim, secName, sectionHref, seferPosition, teacherHref } from './sefer';
 
@@ -163,7 +163,14 @@ const teacher: ModuleDef = {
     }).filter((x): x is Sec => x !== null);
     // Mostly one class per section: headings would outnumber rows, so one plain list.
     const thin = secs.filter((x) => x.count <= 1).length * 2 > secs.length;
-    const parts = thin ? ctx.list(chunks.flatMap((c) => c.rows), { toolbar: false, cls: 'ms-course', x: (r: RecordingDetail) => partLabel(start.get(r.id) ?? 0) }) : sections(ctx, bucketed(secs, 'r-'), { index: 'auto' });
+    // Thin: one group per sefer (Torah Or, Likkutei Torah …, from seferPosition), a long one in runs.
+    const flat = chunks.flatMap((c) => c.rows);
+    const listOf = (rs: RecordingDetail[]) => ctx.list(rs, { toolbar: false, cls: 'ms-course', x: (r: RecordingDetail) => partLabel(start.get(r.id) ?? 0) });
+    const bySefer = sfs.map((sf, i) => ({ sf, rows: flat.filter((r) => pos.get(r.id)?.s === i) })).filter((x) => x.rows.length);
+    const thinParts = () => bySefer.length > 1
+      ? sections(ctx, bySefer.map((x): Sec => ({ id: `sf-${x.sf.def.key}`, label: ctx.b(x.sf.def.name), count: x.rows.length, body: runSections(ctx, x.rows, listOf, { id: `sf-${x.sf.def.key}-` }) })), { index: 'none' })
+      : runSections(ctx, flat, listOf);
+    const parts = thin ? thinParts() : sections(ctx, bucketed(secs, 'r-'), { index: 'auto' });
     const ids = paging.pages > 1 ? ` data-ms-ids="${esc(ctx.shard(`teacher-${speaker}${sfHere ? `-${sfHere.def.key}` : ''}`, rows.map((r) => r.id)))}"` : '';
     const progress = `<div class="ms-progress" data-ms-progress${ids}><progress max="${rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${rows.length} ${ctx.t('heard')}</span></div>`;
     const counted = every ?? rows;

@@ -230,6 +230,18 @@
     padding-block: var(--wa-space-2xs);
     border-block-end: 1px solid var(--wa-color-surface-border);
   }
+  /* Desktop: a recording row a little shorter (about 27 px, not 32), and table rows likewise
+     (check:heights). */
+  @media (min-width: 56rem) {
+    .rec {
+      padding-block: 2px;
+      line-height: 1.4;
+    }
+    main tbody :is(td, th) {
+      padding-block: 0.25em;
+      line-height: 1.35;
+    }
+  }
   .rec[aria-current] {
     background: var(--wa-color-surface-lowered);
     font-weight: var(--wa-font-weight-semibold);
@@ -467,12 +479,42 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  /* Three or more closed groups in a row sit side by side (an open one, and anything else in the
+     list, takes the whole width), so a closed page reads as a grid, not a long column of summaries
+     (check:heights, 2026-12-14). */
+  @media (min-width: 56rem) {
+    :is(.groups, main, section, div):has(> :is(details[data-sec], details.fold):not([open]) + :is(details[data-sec], details.fold):not([open]) + :is(details[data-sec], details.fold):not([open])) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      column-gap: var(--wa-space-l);
+      align-items: start;
+    }
+    :is(.groups, main, section, div):has(> :is(details[data-sec], details.fold):not([open]) + :is(details[data-sec], details.fold):not([open]) + :is(details[data-sec], details.fold):not([open])) > :not(:is(details[data-sec], details.fold):not([open])) {
+      grid-column: 1 / -1;
+    }
+  }
   .sec-links {
     margin-block: 0 var(--wa-space-2xs);
     font-size: var(--wa-font-size-s);
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--wa-space-m);
+  }
+  /* On a desktop, an open group's one link (its speaker page, its day) sits on the summary's line,
+     before the chevron, instead of a line of its own (check:heights, 2026-12-14). */
+  @media (min-width: 56rem) {
+    details[data-sec][open]:has(> summary + .sec-links > a:only-child) {
+      position: relative;
+    }
+    details[data-sec][open]:has(> summary + .sec-links > a:only-child) > summary > :last-child {
+      margin-inline-end: 9em;
+    }
+    details[data-sec][open] > summary + .sec-links:has(> a:only-child) {
+      position: absolute;
+      inset-block-start: calc(var(--wa-space-2xs) + 0.15em);
+      inset-inline-end: 1.75em;
+      margin: 0;
+    }
   }
   .sec-bar {
     margin-block: var(--wa-space-xs) 0;
@@ -611,6 +653,16 @@
   }
   .cal .cells a:hover {
     border-color: var(--wa-color-brand-border-loud);
+  }
+  /* A year grid on a desktop: twelve month rows a little lower (check:heights, 2026-12-14); the
+     pointer: coarse rule below still gives touch screens their tall cells. */
+  @media (min-width: 56rem) {
+    .cal-y > ol {
+      gap: 2px;
+    }
+    .cal-y .cells > li > * {
+      min-block-size: 1.6rem;
+    }
   }
   @media (pointer: coarse) {
     .cal .cells > li > * {
@@ -796,5 +848,47 @@
 @layer tlt {
   .z-parts-s {
     margin-block-end: var(--wa-space-l);
+  }
+}
+@layer tlt {
+  /* The list filter (client/filter.ts, search.ts): the text box and its selects share a line on
+     desktop instead of stacking four full-width controls (check:heights, 2026-12-14). */
+  .tlt-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wa-space-2xs) var(--wa-space-xs);
+    margin-block: var(--wa-space-xs);
+  }
+  .tlt-filter > input {
+    flex: 2 1 14rem;
+    min-inline-size: 0;
+  }
+  .tlt-fx {
+    display: contents;
+  }
+  .tlt-filter select {
+    flex: 1 1 9rem;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+  .tlt-filter > output {
+    flex-basis: 100%;
+  }
+  .tlt-filter > output:empty {
+    display: none;
+  }
+}
+@layer tlt {
+  /* A long list of short links (a source category's subcategories) in columns. */
+  ul.cols {
+    columns: 18rem;
+    column-gap: var(--wa-space-l);
+    font-size: var(--wa-font-size-s);
+    line-height: 1.35;
+  }
+  ul.cols > li {
+    break-inside: avoid;
+    margin-block: 0 0.3em;
   }
 }

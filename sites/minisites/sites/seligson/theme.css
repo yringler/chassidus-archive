@@ -98,3 +98,34 @@ html[data-month="13"] .zk-month[data-mm="13"] { opacity: 1; border-block-start-c
 .zk-subjects-h { font-weight: 600; margin-block-end: var(--wa-space-2xs); }
 .zk-subjects ul { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-l); list-style: none; padding: 0; margin: 0; }
 p.ms-subhead { font-weight: 600; margin-block: var(--wa-space-s) 0; }
+/* Home: today beside the month tiles, the shelves beside his classes, the index's doors on one line (check:heights). */
+.zk-top { display: grid; gap: var(--wa-space-l); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+.zk-top .zk-part { margin-block-start: 0; }
+.zk-pair { display: grid; gap: var(--wa-space-l); grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); align-items: start; }
+.zk-index .ms-doors ul, .zk-pair .ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+@media (max-width: 52rem) { .zk-top { grid-template-columns: 1fr; } }
+/* A recording's parts at desktop width: shorter seek buttons and lines (check:heights). */
+@media (min-width: 64rem) {
+  .zk-parts-l { line-height: 1.4; }
+  .zk-part-i { padding-block: var(--wa-space-2xs); }
+  .zk-seek { line-height: 1.3; font-size: var(--wa-font-size-s); }
+  .zk-desc h2, .zk-filed h2 { font-size: var(--wa-font-size-xl); margin-block: var(--wa-space-m) var(--wa-space-xs); }
+  .zk-desc p { margin-block: 0; }
+  .zk-filed dl { margin-block: 0; }
+  .zk-filed ul { font-size: var(--wa-font-size-s); }
+}
+/* Home at desktop width: month tiles four across and shorter, shorter doors and headings (check:heights). */
+@media (min-width: 64rem) {
+  main[data-module="site:home"] .zk-months { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: var(--wa-space-s); }
+  main[data-module="site:home"] .zk-month { padding: var(--wa-space-xs) var(--wa-space-s); }
+  main[data-module="site:home"] .ms-door { padding: var(--wa-space-s) var(--wa-space-m); }
+  main[data-module="site:home"] h2 { margin-block: var(--wa-space-m) var(--wa-space-xs); }
+  main[data-module="site:home"] .ms-doors ul { margin-block: var(--wa-space-s); }
+  .zk-pair .ms-doors ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wa-space-xs); }
+  .zk-pair .ms-door { padding: var(--wa-space-xs) var(--wa-space-s); }
+  .zk-pair .ms-door-t { font-size: var(--wa-font-size-m); }
+  .zk-top .ms-today { padding-block: var(--wa-space-s); }
+  .zk-top .ms-today .ms-pagehead { margin-block: 0; padding-block: 0; }
+  .zk-top .ms-today .ms-pagehead > * { margin-block: 0.1em; }
+  .zk-index .ms-doors .ms-door { padding: var(--wa-space-xs) var(--wa-space-s); }
+}

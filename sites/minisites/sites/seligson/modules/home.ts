@@ -36,12 +36,12 @@ const home: ModuleDef = {
 <p class="zk-credit">${t2('The stories are from', 'הסיפורים מתוך')} <a href="${SOURCE_URL}" rel="noopener"><cite>Zichronos of the Rebbe</cite> (zichronos.app)</a>, ${t2('where he posts them', 'שם הוא מפרסם אותם')}</p>
 <p class="zk-total"><a href="#stories">${t2('Stories', 'סיפורים')}</a>: ${stats(ctx, rows)}${SEP}<a href="#classes">${t2('Classes', 'שיעורים')}</a>: ${stats(ctx, pool(ctx, 'c'))}</p></div></header>`);
 
-    out.push(todayBoxHtml(ctx, { title: t2('Today', 'היום'), fallback: t2('Open today’s stories', 'לסיפורי היום') }));
     out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
 
+    // Today beside the year's month tiles (two columns on desktop), so the home fits two screens.
     const yearHref = `${ctx.base}/year/`;
-    out.push(`<h2 class="zk-part zk-part-z" id="stories">${ctx.b(PART_T.z)}</h2>`);
-    out.push(`<section class="zk-year"><h2><a href="${esc(yearHref)}">${t2('Through the year', 'במשך השנה')}</a></h2><p class="ms-sub">${t2('Stories filed under a day or a month of the Hebrew year, Tishrei to Elul.', 'סיפורים לפי יום או חודש בשנה העברית, מתשרי עד אלול.')}</p>${monthTiles(ctx)}</section>`);
+    out.push(`<div class="zk-top">${todayBoxHtml(ctx, { title: t2('Today', 'היום'), fallback: t2('Open today’s stories', 'לסיפורי היום') })}<div><h2 class="zk-part zk-part-z" id="stories">${ctx.b(PART_T.z)}</h2>`);
+    out.push(`<section class="zk-year"><h2><a href="${esc(yearHref)}">${t2('Through the year', 'במשך השנה')}</a></h2><p class="ms-sub">${t2('Stories filed under a day or a month of the Hebrew year, Tishrei to Elul.', 'סיפורים לפי יום או חודש בשנה העברית, מתשרי עד אלול.')}</p>${monthTiles(ctx)}</section></div></div>`);
 
     const kinds = IKINDS.map((k) => {
       const n = kindSubjects(ctx, k).length;
@@ -55,7 +55,7 @@ const home: ModuleDef = {
       if (!rs.length) return '';
       return `<li><a class="ms-door" href="${esc(`${ctx.base}/${k}/`)}"><span class="ms-door-t">${ctx.b(KIND_T[k])}</span><span class="ms-door-sub">${ctx.b(KIND_SUB[k])}</span><span class="ms-door-n">${stats(ctx, rs)}</span></a></li>`;
     }).join('');
-    out.push(`<section class="zk-shelves"><h2>${t2('By length and language', 'לפי אורך ושפה')}</h2><nav class="ms-doors"><ul>${shelves}</ul></nav></section>`);
+    out.push(`<div class="zk-pair"><section class="zk-shelves"><h2>${t2('By length and language', 'לפי אורך ושפה')}</h2><nav class="ms-doors"><ul>${shelves}</ul></nav></section>`);
 
     // His classes in the archive, by their work or genre (each a door to its page under /classes/).
     const cls = pool(ctx, 'c');
@@ -63,6 +63,7 @@ const home: ModuleDef = {
       const doors = classGroups(ctx, cls).map((g) => `<li><a class="ms-door" href="${esc(`${ctx.base}/classes/#c-${g.key}`)}"><span class="ms-door-t">${g.label}</span><span class="ms-door-n">${stats(ctx, g.rows)}</span></a></li>`).join('');
       out.push(`<section class="zk-classes"><h2 class="zk-part zk-part-c" id="classes"><a href="${esc(`${ctx.base}/classes/`)}">${ctx.b(PART_T.c)}</a></h2><p class="ms-sub">${t2('His recorded classes in the archive, by the sefer or kind of class.', 'שיעוריו המוקלטים בארכיון, לפי ספר או סוג שיעור.')}</p><nav class="ms-doors"><ul>${doors}</ul></nav></section>`);
     }
+    out.push('</div>');
     return out.join('\n');
   },
 };

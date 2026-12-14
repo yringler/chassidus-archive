@@ -123,7 +123,7 @@ export function buildTheme(site: SiteJson, siteThemeCss: string): ThemeOut {
     scale.css,
     `/* ${site.slug}/theme.css */`,
     siteThemeCss,
-  ].join('\n');
+  ].join('\n').replace(/\/\*(?!!)[\s\S]*?\*\//g, (c, i: number) => (i === 0 ? c : '')); // comments cost a quarter of the gzip bytes; keep the header and /*! notices
 
   // Card tokens in the site's default scheme (a dark site's card is dark in sites.json).
   const L = site.wa.scheme === 'dark'

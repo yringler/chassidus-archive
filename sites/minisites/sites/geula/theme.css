@@ -81,3 +81,33 @@ main h1, main h2 { font-weight: 400; letter-spacing: 0.01em; }
 .ms-row.is-current { background: color-mix(in srgb, var(--ms-gold) 18%, transparent); }
 ms-player::part(play) { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
 .ms-door-t, .depth .ms-door-t, .ms-person-n, .ms-group > summary { font-weight: 400; }
+.bands { display: grid; gap: var(--wa-space-l); grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); align-items: start; margin-block: var(--wa-space-xl); }
+.bands > .band, .bands > .side { margin: 0; }
+.dawn-hero { padding-block-start: var(--wa-space-xl); }
+/* Maamarim: one line each on a wide screen (title, year, sefer, classes and teachers, link). */
+@media (min-width: 50rem) {
+  .mm-list { grid-template-columns: 1fr; gap: var(--wa-space-2xs); }
+  .mm { display: grid; grid-template-columns: minmax(11rem, 1.3fr) 3.5rem minmax(7rem, 1fr) minmax(10rem, 1.8fr) auto; gap: var(--wa-space-s); align-items: baseline; padding-block: var(--wa-space-2xs); }
+  .mm-out { margin: 0; }
+}
+/* From 64rem: two columns of short cards (title and year; sefer and link; classes and teachers), so the
+   list of maamarim fits in two screens (check:heights). */
+@media (min-width: 64rem) {
+  .mm-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wa-space-xs) var(--wa-space-m); }
+  .mm { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t y" "o out" "m m"; row-gap: 0; line-height: 1.35; padding-block: var(--wa-space-2xs); }
+  .mm-t { grid-area: t; } .mm-year { grid-area: y; } .mm-owner { grid-area: o; } .mm-out { grid-area: out; } .mm-meta { grid-area: m; }
+}
+/* Home from 64rem: today's piece beside the two depth doors, and the bands as two rows (the two lists,
+   then the maamarim door and the subjects), so the home fits in two screens (check:heights). */
+@media (min-width: 64rem) {
+  .dawn-hero { padding-block: var(--wa-space-l) 0; }
+  .dawn-hero h1 { font-size: 3.6rem; }
+  .daily-box { float: inline-start; inline-size: min(38rem, 60%); margin: var(--wa-space-l) var(--wa-space-l) var(--wa-space-l) 0; padding: var(--wa-space-m); }
+  .depths { display: flow-root; }
+  .depths ul { grid-template-columns: minmax(0, 1fr); max-inline-size: none; margin-block: var(--wa-space-l); }
+  .bands { clear: both; margin-block: var(--wa-space-m); grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "r e" "m s"; }
+  .bands > .band:nth-child(1) { grid-area: r; } .bands > .band:nth-child(2) { grid-area: m; }
+  .bands > .band:nth-child(3) { grid-area: e; } .bands > .side { grid-area: s; }
+  .side .ms-doors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: var(--wa-space-xs); }
+  .side .ms-door { padding: var(--wa-space-xs) var(--wa-space-s); }
+}

@@ -15,7 +15,7 @@
 import type { RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import { clock, hebNum, hours, num } from '../../../framework/shared/format';
-import { group, hebYear, MONTH_ORDER, secAllButton, yearGrid } from '../../../framework/modules/util';
+import { group, hebYear, MONTH_ORDER, runSections, secAllButton, yearGrid } from '../../../framework/modules/util';
 
 const DAY_RE = /^cal:\d\d-\d\d$/;
 const MONTH_RE = /^cal:\d\d$/;
@@ -262,15 +262,17 @@ export function partsList(ctx: SiteCtx, e: Ev): string {
     return s;
   });
   const n = e.rows.length;
-  return ctx.list(e.rows, {
+  // An evening of more than 16 parts: even runs of up to 20 in closed groups, the first open
+  // (framework runSections; check:heights).
+  return runSections(ctx, e.rows, (rs, from) => ctx.list(rs, {
     toolbar: false,
     cls: 'ms-course fb-parts',
     x: (_r, i) => {
       if (n === 1) return null;
-      const c = clock(starts[i] ?? 0);
-      return [`Part ${i + 1} of ${n} · from ${c}`, `חלק ${i + 1} מתוך ${n} · מ-${c}`];
+      const c = clock(starts[from + i] ?? 0);
+      return [`Part ${from + i + 1} of ${n} · from ${c}`, `חלק ${from + i + 1} מתוך ${n} · מ-${c}`];
     },
-  });
+  }), { at: 16, openFirst: true });
 }
 
 /** A playable evening: progress, the big "Play the whole evening" button and the parts. */

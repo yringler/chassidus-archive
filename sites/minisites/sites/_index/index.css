@@ -255,6 +255,7 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
 }
 .ix-num { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--wa-color-text-link, var(--wa-color-text-normal)); }
 .ix-langs { color: var(--wa-color-text-quiet); font-size: .78rem; }
+.ix-langs-note { margin: .4rem 0 0; color: var(--ix-quiet); font-size: .88rem; }
 .ix-card[data-featured]::after {
   content: ""; position: absolute; inset-block-start: 1.1rem; inset-inline-end: 1.1rem;
   width: .55rem; height: .55rem; border-radius: 50%;
@@ -280,6 +281,55 @@ main { max-width: var(--ix-col); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5
 .ix-foot-page p { margin: .3rem 0; }
 .ix-404 { padding-block: 18vh; }
 .ix-404 h1 { font-family: var(--ix-serif); font-weight: 500; font-size: clamp(2.2rem, 6vw, 4rem); margin: 0 0 1rem; line-height: 1.1; }
+
+/* --- wide screens: one screenful or so (check:heights) -------------------
+   The hero beside today; groups of up to three collections share a row; the cards are short. */
+@media (min-width: 64rem) {
+  main:has(> .ix-hero + .ix-today) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 2.5rem; align-items: end; }
+  main > :not(.ix-hero, .ix-today, .ix-jump) { grid-column: 1 / -1; }
+  /* The group chips under the hero, beside today. */
+  main:has(> .ix-hero + .ix-today) > .ix-today { grid-column: 2; grid-row: 1 / span 2; }
+  main:has(> .ix-hero + .ix-today) > .ix-jump { grid-column: 1; grid-row: 2; align-self: start; margin-block-start: .8rem; }
+  .ix-jump ul { margin: 0; gap: .35rem; }
+  .ix-jump a { padding: .2rem .7rem; font-size: .85rem; }
+  .ix-hero { padding-block: .8rem 0; }
+  .ix-hero h1 { font-size: clamp(2.3rem, 3.8vw, 3.2rem); }
+  .ix-lede { margin-block-start: .6rem; font-size: 1rem; }
+  .ix-spectrum { margin-block-start: 1.2rem; height: 1.6rem; }
+  .ix-today { margin-block: .8rem .6rem; padding: .9rem 1.1rem; }
+  .ix-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .ix-tile { padding: .5rem .8rem .45rem; padding-inline-start: 1.1rem; gap: .05rem; }
+  .ix-tile-v { font-size: 1.15rem; margin-block: 0; }
+  .ix-tile-site { padding-block-start: .2rem; }
+  .ix-today-head { margin-block-end: .6rem; }
+  main { padding-block-end: 1rem; }
+  .ix-foot-page { padding-block: 1rem 1.5rem; }
+  .ix-langs-note { margin-block-start: 0; }
+  /* The groups flow in three columns; each card is one short row: name and Hebrew name, the
+     tagline, the counts. */
+  .ix-groups { columns: 3; column-gap: 1.6rem; margin-block-start: .6rem; }
+  .ix-group { padding: 0 0 .6rem; margin: 0; border: 0; }
+  .ix-ghead, .ix-cards > li { break-inside: avoid-column; }
+  .ix-ghead { break-after: avoid-column; }
+  .ix-ghead { margin-block-end: .4rem; padding-block-start: .4rem; border-block-start: 3px solid var(--ix-accent); grid-template-columns: auto auto 1fr; column-gap: .6rem; }
+  .ix-gnum { grid-row: auto; font-size: .9rem; }
+  .ix-ghead h2 { font-size: 1.3rem; }
+  .ix-galt { margin: 0; font-size: .9rem; }
+  .ix-gblurb { grid-column: 1 / -1; margin-block-start: .1rem; font-size: .88rem; }
+  .ix-cards { display: grid; gap: .4rem; grid-template-columns: 1fr; }
+  .ix-card { display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; align-items: baseline; padding: .6rem .85rem .45rem; }
+  .ix-tag, .ix-foot { grid-column: 1 / -1; }
+  .ix-alt { margin: 0; }
+  .ix-card { min-height: 0; }
+  .ix-name { font-size: 1.2rem; }
+  .ix-alt { font-size: .9rem; }
+  .ix-tag { margin-block: .15rem .3rem; font-size: .85rem; line-height: 1.3; max-width: none; }
+  .ix-foot { padding-block-start: .3rem; font-size: .74rem; flex-wrap: nowrap; }
+  .ix-mark { font-size: 3.4rem; }
+  .ix-card[data-featured]::after { inset-block-start: .8rem; inset-inline-end: .8rem; }
+  .ix-search { margin-block-start: .8rem; padding-block: .6rem; }
+  .ix-search p { font-size: 1.05rem; }
+}
 
 /* --- small screens ------------------------------------------------------- */
 @media (max-width: 40rem) {

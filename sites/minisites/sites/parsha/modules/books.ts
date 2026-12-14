@@ -18,15 +18,16 @@ const T = {
   parshiyos: { en: 'parshiyos', he: 'פרשיות' },
 } satisfies Record<string, Bilingual>;
 
-function cards(ctx: SiteCtx, c: Chumash): string {
+/** `brief` (the all-parshiyos page): name and count only; the sefer's page has the rest. */
+function cards(ctx: SiteCtx, c: Chumash, brief = false): string {
   const ds = doubles(ctx);
   return parshiyos(ctx).filter((p) => p.chumash === c).map((p) => {
     const rows = rowsOf(ctx, p.sid);
     const bc = bandCounts(ctx, p.sid);
     const h = hours(rows.reduce((s, r) => s + (r.duration_s ?? 0), 0));
-    const joined = ds.filter((d) => d.includes(p.sid)).map((d) => `<span class="pl-card-j">${ctx.b(T.joined)}: ${readingLink(ctx, d)}</span>`).join('');
+    const joined = brief ? '' : ds.filter((d) => d.includes(p.sid)).map((d) => `<span class="pl-card-j">${ctx.b(T.joined)}: ${readingLink(ctx, d)}</span>`).join('');
     const sub = [bc.rebbe ? `${num(bc.rebbe)} ${ctx.b(T.rebbe)}` : '', bc.blocks ? `${num(bc.blocks)} ${ctx.b(T.maamarim)}` : ''].filter(Boolean).join(' · ');
-    return `<li class="pl-card" data-ch="${c}"><a class="pl-card-a" href="${esc(readingHref(ctx, [p.sid]))}"><span class="pl-card-he" lang="he" dir="rtl">${esc(p.label.he)}</span><span class="pl-card-en" lang="en" dir="ltr">${esc(p.label.en)}</span><span class="pl-card-n">${num(rows.length)} ${ctx.t('recordings')} · ${num(h)} ${ctx.t('hours')}</span>${sub ? `<span class="pl-card-sub">${sub}</span>` : ''}</a>${joined}</li>`;
+    return `<li class="pl-card" data-ch="${c}"><a class="pl-card-a" href="${esc(readingHref(ctx, [p.sid]))}"><span class="pl-card-he" lang="he" dir="rtl">${esc(p.label.he)}</span><span class="pl-card-en" lang="en" dir="ltr">${esc(p.label.en)}</span><span class="pl-card-n">${num(rows.length)} ${ctx.t('recordings')} · ${num(h)} ${ctx.t('hours')}</span>${sub && !brief ? `<span class="pl-card-sub">${sub}</span>` : ''}</a>${joined}</li>`;
   }).join('');
 }
 
@@ -48,7 +49,7 @@ const books: ModuleDef = {
       const nav = CHUMASHIM.map((x, j) => (j === i ? `<li><span aria-current="page">${chumashLabel(ctx, x)}</span></li>` : `<li data-ch="${x}"><a href="${esc(`${ctx.base}/sefer/${x}/`)}">${chumashLabel(ctx, x)}</a></li>`)).join('');
       return `<div class="pl-book" data-chumash="${c}"><header class="pl-mast pl-mast-book"><p class="pl-eyebrow"><a href="${esc(`${ctx.base}/all/`)}">${ctx.b(T.all)}</a></p><h1 class="masthead" lang="he" dir="rtl">${esc(ctx.subject(`chumash:${c}`)?.label_he ?? c)}</h1><p class="pl-translit" lang="en" dir="ltr">${esc(ctx.subject(`chumash:${c}`)?.label_en ?? c)}</p><p class="pl-stats">${num(ps.length)} ${ctx.b(T.parshiyos)} · ${num(n)} ${ctx.t('recordings')}</p></header><ul class="pl-cards">${cards(ctx, c)}</ul><nav class="pl-booknav"><ul>${nav}</ul></nav></div>`;
     }
-    const secs = CHUMASHIM.map((x) => `<section class="pl-allbook" data-ch="${x}"><h2><a href="${esc(`${ctx.base}/sefer/${x}/`)}">${chumashLabel(ctx, x)}</a></h2><ul class="pl-cards">${cards(ctx, x)}</ul></section>`).join('');
+    const secs = CHUMASHIM.map((x) => `<section class="pl-allbook" data-ch="${x}"><h2><a href="${esc(`${ctx.base}/sefer/${x}/`)}">${chumashLabel(ctx, x)}</a></h2><ul class="pl-cards pl-cards-brief">${cards(ctx, x, true)}</ul></section>`).join('');
     return `${pageHead(ctx, ctx.b(T.all), ctx.b(T.sub))}${secs}`;
   },
 };
