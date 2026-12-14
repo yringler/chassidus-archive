@@ -187,7 +187,9 @@ export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync' | 'source';
  */
 export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous'
   // Added in pipeline d1-7 (unified/docs/external-sources.md): placed by an external maamar list; `hm_lehavin` a להבין as its own piece.
-  | 'chabadorg_title_year' | 'chabadorg_toc_parsha' | 'chabadorg_translit_year' | 'cl_opening_year' | 'cl_heading' | 'toc_number' | 'hb_opening' | 'hm_lehavin';
+  | 'chabadorg_title_year' | 'chabadorg_toc_parsha' | 'chabadorg_translit_year' | 'cl_opening_year' | 'cl_heading' | 'toc_number' | 'hb_opening' | 'hm_lehavin'
+  // Team 5 (unified/docs/sections.md): a Likkutei Sichos sicha, named by volume, parsha or day and number (sichos.py).
+  | 'ls_sicha';
 
 /**
  * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with
@@ -902,10 +904,11 @@ export interface Subject {
    * `short_he`, `short_en`, `short_method`): `vocab` (curated: `מדע` / `Madda` for the Rambam's
    * Sefer HaMadda) or `work_prefix` (a section label that repeated its work's name, which is
    * dropped), or `year_section` (a Sefer HaMaamarim year or Rebbe section: `תרנ"ט` / `5659`, the
-   * Rebbe's name; added in pipeline d1-8). Either language may be null: show the label there. Present only when there is one.
+   * Rebbe's name; added in pipeline d1-8), or `volume` (a volume of a work: `חלק ב'` / `Vol. 2`; team 5, see
+   * unified/docs/sections.md). Either language may be null: show the label there. Present only when there is one.
    * Added in pipeline d1-6; absent in older builds and the fixture.
    */
-  short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' | 'year_section' };
+  short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' | 'year_section' | 'volume' };
   /** Position among its siblings from 1: numeric for numbered sections, vocab order for works, parshiyos, months; else label order. */
   ord: number;
   aliases: string[];

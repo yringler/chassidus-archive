@@ -37,6 +37,7 @@ class NumberedDivision(unittest.TestCase):
     def test_hebrew(self):
         self.assertEqual(T.numbered_division('מאמר ב - 1', self.W), [2])
         self.assertEqual(T.numbered_division('מאמר ו וז - 1', self.W), [6, 7])
+        self.assertEqual(T.numbered_division('מאמר ג וד - 1', self.W), [3, 4])      # team 5: not 3 and 10
         self.assertEqual(T.numbered_division('אות טז - יז - 1', self.W), [16, 17])
         self.assertEqual(T.numbered_division('אות ט - י - יא - 1', self.W), [9, 10, 11])
         self.assertEqual(T.numbered_division('מאמר יא - 1', self.W), [11])

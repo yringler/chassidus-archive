@@ -372,9 +372,16 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     ALL.set(p, { key: sidKey(p), sid: p, facet: 'piece', label_he: nz(book), label_en: null, parent_sid: parent, aliases: [] });
   }
   const SIDS = [...ALL.keys()].sort(cmp);
+  // team 5 (data gap 8): a sicha now hangs under its Likkutei Sichos volume (`sec:likkutei_sichos:v15`), so the
+  // owner a piece's kind is read from is its parent with `sec:` levels followed up, as `pieceOwner` does below.
+  const ownerOf = (sid: Sid): Sid | null => {
+    let p = ALL.get(sid)?.parent_sid ?? null;
+    for (let i = 0; p !== null && p.startsWith('sec:') && i < 10; i++) p = ALL.get(p)?.parent_sid ?? null;
+    return p;
+  };
   const pieceFlag = (sid: Sid | null): boolean => {
     const row = sid === null ? undefined : ALL.get(sid);
-    return !!row && pieceKind(row.sid, row.label_he, row.parent_sid) !== 'maamar';
+    return !!row && pieceKind(row.sid, row.label_he, ownerOf(row.sid)) !== 'maamar';
   };
   const SI = new Map(SIDS.map((s, i) => [s, i]));
 
@@ -388,6 +395,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   type K = [number, number, string];
   const sortKey = (s: Sid): K => {
     const row = ALL.get(s) as USubject;
+    // team 5 (data gap 7): the unified data orders each parent's children itself (subjects `ord`, `ord_method`)
+    if (row.ord != null) return [0, row.ord, ''];
     const tail = s.slice(s.indexOf(':') + 1);
     switch (row.facet) {
       case 'parsha': return [0, PAR_ORDER.get(tail) ?? 999, ''];
@@ -796,7 +805,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       ord: ORD.get(s) as number, aliases: row.aliases ?? [], slug, path: subjectPath(s, row.facet, slug),
       recordings: a.all, canonical: a.canon, hours: hours(a.secs), speakers: a.sp.size,
       total: { recordings: (tot[i] as (typeof tot)[number]).n, hours: hours((tot[i] as (typeof tot)[number]).secs), speakers: (tot[i] as (typeof tot)[number]).sp.size },
-      ...(row.facet === 'piece' ? { kind: pieceKind(s, row.label_he, row.parent_sid) } : {}),
+      ...(row.facet === 'piece' ? { kind: pieceKind(s, row.label_he, ownerOf(s)) } : {}),
       ...(row.short_method ? { short: { he: row.short_he ?? null, en: row.short_en ?? null, method: row.short_method } } : {}),
       ...(row.cal_kind ? { cal_kind: row.cal_kind } : {}),
     };

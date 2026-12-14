@@ -110,7 +110,21 @@ export interface USubject {
   /** A short label and where it comes from (unified `short_he`, `short_en`, `short_method`). */
   short_he?: string | null;
   short_en?: string | null;
-  short_method?: 'vocab' | 'work_prefix' | 'year_section' | null;
+  short_method?: 'vocab' | 'work_prefix' | 'year_section' | 'volume' | null;
+  /**
+   * Team 5 (data gaps 6, 7): how `label_he` was chosen (unified `label_method`: `vocab`, `source`, `sid`,
+   * `section_labels`, `hemshech`, `volume_labels`, `section_word`, `sicha`, ...; see unified/docs/sections.md).
+   */
+  label_method?: string | null;
+  /** A section's depth in its work (unified `level`: `volume`, `part`, `chapter`, `maamar`, `sicha`, ...); null on other facets. */
+  level?: string | null;
+  /**
+   * The row's place among the rows with the same `parent_sid`, from 1 (unified `ord`), and how it was decided
+   * (unified `ord_method`: `vocab`, `number`, `front_matter`, `occasion`, `ext_ord`, `label`). The build's
+   * sibling order (`Subject.ord`) follows it when present. Absent in older builds and on pieces added here.
+   */
+  ord?: number | null;
+  ord_method?: string | null;
 }
 
 /** Unified `subject_sources`, as far as the pipeline reads it: the HM categories' title fields. */
@@ -367,6 +381,22 @@ export interface UPiece {
   ext_url?: string | null;
   /** Every external list entry of the maamar (`src` `chabadorg` | `chabadlibrary` | `hebrewbooks`). Added in pipeline d1-7. */
   ext_refs?: { src: string; list: string; ext_id: string; url: string | null; method: string | null }[] | null;
+  /**
+   * Team 5 (data gaps 7, 8, 11; unified/docs/sections.md): how `label_he` was chosen (`sicha`, `vocab`, `votes`,
+   * `title`, `sid`, `source`), an English label and its method (`sicha`, `vocab`), the rebbe the piece is by and
+   * how (`owner`), the section it sits in and how (`parent`: its parent subject is the section; `recordings`: the
+   * section most of its recordings carry), and its place among its siblings (`ord`, `ord_method`: `occasion`,
+   * `ext_ord`, `label`). Absent in older builds.
+   */
+  label_method?: string | null;
+  label_en?: string | null;
+  label_en_method?: string | null;
+  rebbe?: string | null;
+  rebbe_method?: string | null;
+  section?: string | null;
+  section_method?: 'parent' | 'recordings' | null;
+  ord?: number | null;
+  ord_method?: string | null;
 }
 
 /** unified `tanya_yomi/` (pipeline d1-10): one row per Tanya Yomi portion (`../unified/docs/tanya-yomi.md`). */
