@@ -45,6 +45,7 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 | 17 | Moshiach and Geula | `geula` | 445 / 287 h | medium | build |
 | 18 | Rabbi Baras's classes | `baras` | 199 files, about 103 h [E] | small, an existing following | build |
 | 19 | Reb Michoel Seligson: *Zichronos of the Rebbe* stories through the year, and his Hayom Yom classes | `seligson` | 1,314 rows / 265 h: 493 counted stories (176 h) from zichronos.app + 417 archive classes (22 h) | medium-large, an existing following (podcast, WhatsApp) | build (2026-12-14; spec [minisites/seligson.md](minisites/seligson.md)) |
+| 20 | Reb Yossi Jacobson: the English Tanya as a course reader (introduction, chapters 1–53, summations), Igeres HaTeshuva 1–6, and a Yiddish door | `jacobson` | 437 / 345 h: English 337 / 258 h, Yiddish 100 / 87 h | medium, English learners of Tanya | build (2026-12-14; spec [minisites/jacobson.md](minisites/jacobson.md)) |
 
 ### Dropped, and why
 
@@ -74,7 +75,7 @@ The index is itself a small themed page, neutral on purpose so that the mini-sit
   | Every day (לימוד יומי) | `yomi`, `rambam` |
   | By the calendar (לפי הזמן) | `parsha`, `moadim` |
   | A sefer, start to finish (ספרים) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` |
-  | Voices (קולות) | `kol-rabbeinu`, `reb-yoel`, `gurari`, `baras`, `seligson` |
+  | Voices (קולות) | `kol-rabbeinu`, `reb-yoel`, `gurari`, `baras`, `seligson`, `jacobson` |
   | Around the table (התוועדות) | `farbrengen`, `sippurim`, `niggunim` |
   | Start here / a theme (English, נושאים) | `english`, `geula` |
 
@@ -190,6 +191,7 @@ Theme assignments (details and the token files are in each spec):
 | `baras` | Awesome | Brutalist | light | `#e85d04` orange | Rubik / Rubik + Space Mono | a dictaphone |
 | `geula` | Default | Glossy | light | `#1e88c8` sky to `#f2b134` gold | Bellefair / Assistant | dawn |
 | `seligson` | Default | Default | light | `#2e4a7d` ink blue + `#b7862c` candle gold | Fraunces / Source Sans 3 + Noto Sans Hebrew | an evening notebook |
+| `jacobson` | Default | Default | light | `#12504a` ink teal + `#c98a1b` amber | Source Serif 4 + Frank Ruhl Libre / Source Sans 3 + Assistant | a lecture hall |
 
 **Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The nineteen sites use Hebrew-capable families between them, several shared; a site loads only its own two or three files.
 

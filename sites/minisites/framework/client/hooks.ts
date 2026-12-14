@@ -16,8 +16,9 @@
  *   data-ms-ids-groups="<url>"   a shard of id groups (string[][]); the block's <progress> and
  *                                [data-ms-heard] count groups with any heard id (Rambam chapters)
  *   data-ms-marks                on a container: a "mark heard" toggle on each of its rows
- *   data-ms-next="<url>"         a next-up link over a course shard {p: string[][] ids per page, d?: seconds};
- *                                data-ms-base is the course's first page; [data-ms-left] gets hours left
+ *   data-ms-next="<url>"         a next-up link over a course shard {p: string[][] ids per page, d?: seconds,
+ *                                u?: string[] the URL of each page}; without `u`, data-ms-base is the course's
+ *                                first page and page n is <base>page/<n>/; [data-ms-left] gets hours left
  *   data-ms-io                   export/import of the progress file: [data-ms-export] button,
  *                                input[type=file][data-ms-import], [data-ms-io-n], [data-ms-io-msg]
  *   data-ms-seek="<seconds>"    with data-ms-for="<recording id>": plays that row (`#r<id>`) from there, or
@@ -274,7 +275,7 @@ export function nextUp(pages: string[][], isDone: (id: string) => boolean): { id
 
 export async function initNext(root: ParentNode): Promise<void> {
   for (const box of Array.from(root.querySelectorAll<HTMLElement>('[data-ms-next]'))) {
-    const data = await shard<{ p: string[][]; d?: number[] }>(box.getAttribute('data-ms-next') as string);
+    const data = await shard<{ p: string[][]; d?: number[]; u?: string[] }>(box.getAttribute('data-ms-next') as string);
     if (!data || !Array.isArray(data.p)) continue;
     const base = box.getAttribute('data-ms-base') ?? location.pathname;
     const flat = data.p.flat();
@@ -287,7 +288,8 @@ export async function initNext(root: ParentNode): Promise<void> {
     else {
       const a = document.createElement('a');
       a.className = 'ms-nextup-a';
-      a.href = `${pageUrl(base, n.page)}#r${encodeURIComponent(n.id)}`;
+      // `u`: a course whose pages are not <base>page/<n>/ (jacobson's chapters) names each page's URL.
+      a.href = `${data.u?.[n.page - 1] ?? pageUrl(base, n.page)}#r${encodeURIComponent(n.id)}`;
       a.append(heard === 0 ? biNode('nextUpStart') : biNode('nextUp', { n: fmt(n.at), t: fmt(flat.length) }));
       const row = document.querySelector(`.ms-row[data-id="${CSS.escape(n.id)}"]`);
       if (row) {
