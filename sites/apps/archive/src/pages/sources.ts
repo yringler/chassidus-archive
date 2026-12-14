@@ -13,6 +13,7 @@ import type { HmCategory, Ordinal, OtzerTerm } from '@tlt/data/types';
 import { definePage, otzerTermHasPage, type Crumb, type Ctx, type Model, type Route } from '../build/contract';
 import { S } from '../build/strings';
 import { type Sec, sectionIndex, secs } from './a2/secs';
+import { HUB as ZICHRONOS_HUB, zichronos } from './a2/zichronos';
 import { blockIndex, groupedBlock, pagedWhy, orderedChunks, bySeries, classOrder, groupedList, groupId, type Grouping, lede, LIST_MAX, nRecordings, type Paged, pagedRoutes, pageNote, pager, pageTitle, section, slicePage, sortGrouped } from './a2/list';
 
 type Data = { k: 'index' } | { k: 'hm'; id: number } | ({ k: 'otzer' } & Paged<number>);
@@ -146,7 +147,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const roots = model.otzerChildren(null).map((id) => model.otzerTerm(id)!);
   const main =
     `<h1>${ctx.ui(...S.sources)}</h1>` +
-    `<p class="intro">${ctx.ui('The two source sites’ own catalogues, as they arrange them.', 'הקטלוגים של שני אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
+    `<p class="intro">${ctx.ui('The source sites’ own catalogues, as they arrange them.', 'הקטלוגים של אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
     section(
       ctx.ui('Heichal Menachem (chassidus.com)', 'היכל מנחם (chassidus.com)'),
       `<ul>${hm.map((c) => `<li>${ctx.link(c)} <span class="count">${ctx.count(hmTotal.get(c.id) ?? 0)}</span></li>`).join('')}</ul>`,
@@ -159,7 +160,13 @@ function index(model: Model, ctx: Ctx, path: string): string {
           l.length ? `<ul class="chips">${l.map((t) => `<li>${ctx.link(t)} <span class="count">${ctx.count(otzer.get(t.id)?.length ?? 0)}</span></li>`).join('')}</ul>` : '',
         );
       })
-      .join('');
+      .join('') +
+    (zichronos(model).all.length
+      ? section(
+          ctx.ui('Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן (zichronos.app)'),
+          `<ul><li><a href="${ZICHRONOS_HUB}">${ctx.ui('Stories of the Rebbe told by Rabbi Michoel A. Seligson, in his own arrangement', 'סיפורים על הרבי בסיפורו של הרב מיכאל א. זעליגסאן, בסידור שלו')}</a> <span class="count">${ctx.count(zichronos(model).counted.length)}</span></li></ul>`,
+        )
+      : '');
   return ctx.layout({
     title: 'Sources',
     path,

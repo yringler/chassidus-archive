@@ -11,6 +11,7 @@ import { speakerTarget } from './a2/list';
 import { sibs } from './a2/secs';
 import { partOf, portionId } from './a2/tanya';
 import { TANYA_CYCLE } from '../build/strings';
+import { recordingBlock as zichronosBlock, recordingCrumbs as zichronosCrumbs } from './a2/zichronos';
 
 /** Parts of a class listed on a recording page before the list is windowed around the current part. */
 const CLASS_WINDOW = 5;
@@ -175,8 +176,8 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail): { html: string; pla
   return { playable: false, html: '' };
 }
 
-function facts(ctx: Ctx, r: RecordingDetail): string {
-  const rows: [string, string][] = [];
+function facts(ctx: Ctx, r: RecordingDetail, extra: readonly [string, string][] = []): string {
+  const rows: [string, string][] = [...extra];
   const lang = r.l ? LANG_NAMES[r.l] : undefined;
   if (lang)
     rows.push([
@@ -368,6 +369,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
     `</p>`;
   const { html: player, playable } = listen(ctx, model, r);
   const teach = ctx.chips(r, { grouped: true });
+  const z = zichronosBlock(ctx, model, r);
   const main =
     heading +
     (canon
@@ -375,7 +377,9 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
       : '') +
     tanyaPortion(ctx, model, r) +
     player +
-    facts(ctx, r) +
+    z.head +
+    facts(ctx, r, z.facts) +
+    z.tail +
     (teach ? `<section><h2 id="teach-h">${ctx.ui('What it teaches', 'במה עוסק השיעור')}</h2>${teach}${moreBy(ctx, model, r)}</section>` : '') +
     classes(ctx, model, r) +
     series(ctx, model, r) +
@@ -399,7 +403,7 @@ export function renderRecording(model: Model, ctx: Ctx, r: RecordingDetail, path
     title: titleText,
     path,
     main,
-    crumbs: recordingCrumbs(model, ctx, crumbSubject(model, r), r.speaker_id, ctx.label(r), r),
+    crumbs: r.zichronos ? zichronosCrumbs(ctx, model, r, ctx.label(r)) : recordingCrumbs(model, ctx, crumbSubject(model, r), r.speaker_id, ctx.label(r), r),
     ...(canon ? { canonical: `/r/${canon.id}` } : {}),
     description: [titleText, sp?.name_en ?? sp?.name_he].filter(Boolean).join(' · '),
     jsonLd: [audio],

@@ -15,6 +15,7 @@ import { definePage, type Ctx, type Model, type Route } from '../build/contract'
 import { S } from '../build/strings';
 import { bySpeaker, deepest, grid, type Grouping, liveChildren, tot, type Paged, renderSubject, section, siblingNav, subjectId, subjectOuter, subjectPlan, subjectRoutes, subjectsWithPages } from './a2/list';
 import { dayText, yearCalGrid } from './a2/secs';
+import { dayHref, zichronos } from './a2/zichronos';
 
 type Data = Paged<SubjectIndex> | null;
 
@@ -84,6 +85,25 @@ function byYear(ctx: Ctx, model: Model, list: readonly Ordinal[]): Grouping {
   };
 }
 
+/**
+ * The line to zichronos.app's own arrangement of this day or month (`a2/zichronos.ts`): its count is
+ * the hub group it opens (the recordings zichronos.app files under the day; on a month, the hub's
+ * month page). The same recordings are in this page's list too, under Rabbi Seligson's speaker group.
+ */
+function zichronosLine(ctx: Ctx, model: Model, s: Subject): string {
+  const z = zichronos(model);
+  const d = z.byCal.get(s.sid);
+  const m = isMonth(s) ? z.byMonthSid.get(s.sid) : undefined;
+  const href = d ? dayHref(d.month, d.day) : m?.path;
+  const n = d ? d.day.rows.length : (m?.n ?? 0);
+  if (!href || !n) return '';
+  return (
+    `<p class="z-line">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}: ` +
+    `<a href="${ctx.esc(href)}">${d ? ctx.ui(`the ${n === 1 ? 'recording' : `${n} recordings`} zichronos.app files under this day`, `${n === 1 ? 'ההקלטה' : `${n} הקלטות`} ש־zichronos.app מתייק תחת יום זה`) : ctx.ui(`the ${n} recordings zichronos.app files under this month`, `${n} הקלטות ש־zichronos.app מתייק תחת חודש זה`)}</a>` +
+    ` <span class="count">${ctx.ui('Rabbi Seligson’s arrangement, with its parts', 'בסידור של הרב זעליגסאן, עם חלקיהן')}</span></p>`
+  );
+}
+
 function dayPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): string {
   const s = model.subjects[route.data.item]!;
   const days = allDays(model);
@@ -105,7 +125,7 @@ function dayPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>): str
   return renderSubject(model, ctx, route, {
     nav: siblingNav(ctx, days[k - 1], days[k + 1], { label: 'Days', at: [k + 1, days.length] }),
     lede: [...(month ? [ctx.link(month)] : []), ...roleLede],
-    top: namedSubj.length ? `<p>${ctx.ui('Named days on this date', 'ימים מיוחדים בתאריך זה')}: ${namedSubj.map((x) => ctx.link(x)).join(', ')}</p>` : '',
+    top: (namedSubj.length ? `<p>${ctx.ui('Named days on this date', 'ימים מיוחדים בתאריך זה')}: ${namedSubj.map((x) => ctx.link(x)).join(', ')}</p>` : '') + zichronosLine(ctx, model, s),
     grouping: {
       ...g,
       row: (o) => ({ speaker: false, ...(said(o) ? { lead: ctx.ui('said on it', 'נאמר בו') } : {}) }),
@@ -124,7 +144,7 @@ export default definePage<Data>({
     if (isDay(s)) return dayPage(model, ctx, r);
     if (isMonth(s))
       return renderSubject(model, ctx, r, {
-        top: section(ctx.ui('Days', 'ימים'), dayGrid(ctx, model, s)),
+        top: section(ctx.ui('Days', 'ימים'), dayGrid(ctx, model, s)) + zichronosLine(ctx, model, s),
         grouping: byYear(ctx, model, subjectPlan(model, s).list),
         listHead: ctx.ui('Recordings for the month', 'הקלטות לחודש'),
       });

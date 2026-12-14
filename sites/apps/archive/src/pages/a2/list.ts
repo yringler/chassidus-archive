@@ -150,16 +150,24 @@ export interface SubGrouping {
   rank(key: string): number;
 }
 
-/** Split a group by series: the largest series first, rows in no series last. */
+/** The sub key of a zichronos.app row in no series: its own subheading, named after the source (`bySeries`). */
+export const ZICHRONOS_SUB = 'zichronos';
+
+/** Split a group by series: the largest series first, then zichronos.app's recordings under their own
+ * subheading (they have no series; the heading links to the source's hub), rows in no series last. */
 export function bySeries(ctx: Ctx, model: Model): SubGrouping {
   return {
-    key: (o) => String(model.rows[o]!.series_id ?? ''),
+    key: (o) => {
+      const r = model.rows[o]!;
+      return String(r.series_id ?? (r.src === 'zichronos' ? ZICHRONOS_SUB : ''));
+    },
     head: (k) => {
+      if (k === ZICHRONOS_SUB) return `<a href="/sources/zichronos">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a> <span class="count">zichronos.app</span>`;
       const se = k ? model.seriesById(k) : undefined;
       if (!se) return ctx.ui('Not in a series', 'לא בסדרה');
       return ctx.link(se, ctx.seriesTitle(se, { speaker: se.speaker_id }) || ctx.seriesTitle(se)) + ` <span class="count">${ctx.ui('series', 'סדרה')}</span>`;
     },
-    rank: (k) => (k ? -(model.seriesById(k)?.count ?? 0) : 1e9),
+    rank: (k) => (k === ZICHRONOS_SUB ? 0 : k ? -(model.seriesById(k)?.count ?? 0) : 1e9),
   };
 }
 
@@ -776,7 +784,16 @@ export interface SubjectPlan {
   list: readonly Ordinal[];
   outline: boolean;
   rest: readonly Ordinal[];
+  /** zichronos.app's stories about the subject (`STORY_FACETS`, index `src` `zichronos`): listed under their own heading, not in `list`. */
+  stories: readonly Ordinal[];
 }
+
+/**
+ * Facets whose pages list zichronos.app's recordings apart, as stories about the subject (owner decision,
+ * pipeline d1-12: a story about Hayom Yom is not a class on it). Days, years and genres keep them in their
+ * lists, under the speaker's group with their own subheading (`bySeries`).
+ */
+export const STORY_FACETS: ReadonlySet<Facet> = new Set<Facet>(['work', 'section', 'piece', 'chumash', 'parsha', 'topic', 'tag', 'person']);
 
 const plans = new WeakMap<Model, Map<SubjectIndex, SubjectPlan>>();
 
@@ -785,11 +802,14 @@ export function subjectPlan(model: Model, s: Subject): SubjectPlan {
   if (!m) plans.set(model, (m = new Map()));
   let p = m.get(s.i);
   if (p) return p;
-  const list = canonical(model, model.bySubject(s.i));
+  const all = canonical(model, model.bySubject(s.i));
+  const story = STORY_FACETS.has(s.facet) ? (o: Ordinal) => model.index.src[o] === 'zichronos' : () => false;
+  const stories = all.filter(story);
+  const list = stories.length ? all.filter((o) => !story(o)) : all;
   const outline = list.length > OUTLINE_OVER;
   const unlisted = outline && unlistedSlice(model, s);
   const rest = outline ? list.filter((o) => (model.index.sp[o] === null ? !unlisted : speakerTarget(model, model.index.sp[o], s) === null)) : list;
-  m.set(s.i, (p = { list, outline, rest }));
+  m.set(s.i, (p = { list, outline, rest, stories }));
   return p;
 }
 
@@ -904,6 +924,7 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
     (spec.nav ?? '') +
     (page === 1 ? note + (spec.top ?? '') : '') +
     (page === 1 || bySp ? section(ctx.ui('Speakers', 'מגידי שיעור'), who) : '') +
+    (page === 1 ? storiesBlock(ctx, model, plan.stories) : '') +
     (all.length
       ? `<section><h2>${listHead}${plan.outline ? ` <span class="count">${ctx.count(all.length)}</span>` : ''}${pageNote(ctx, page, pages)}</h2>${pages > 1 ? pagedWhy(ctx) : ''}${index}${block.html}${pager(ctx, base, page, pages)}</section>`
       : '');
@@ -916,6 +937,25 @@ export function renderSubject(model: Model, ctx: Ctx, route: Route<Paged<Subject
     explore: exploreSubject(s),
     bodyClass: `page-subject page-${s.facet}`,
   });
+}
+
+/**
+ * "Stories about this · Zichronos of the Rebbe": a subject's zichronos.app recordings (`SubjectPlan.stories`),
+ * apart from its classes, each with Rabbi Seligson's number; over `TRIGGER` in closed runs of 25.
+ */
+function storiesBlock(ctx: Ctx, model: Model, stories: readonly Ordinal[]): string {
+  if (!stories.length) return '';
+  const sorted = [...stories].sort((a, b) => (model.rows[a]!.zichronos?.feed_order ?? 0) - (model.rows[b]!.zichronos?.feed_order ?? 0) || a - b);
+  const lead = (o: Ordinal) => {
+    const n = model.rows[o]!.zichronos?.n;
+    return n ? ctx.ui(`No. ${ctx.esc(n)}`, `מס׳ ${ctx.esc(n)}`) : '';
+  };
+  return (
+    `<section id="stories"><h2>${ctx.ui('Stories about this', 'סיפורים על זה')} · <a href="/sources/zichronos">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a> <span class="count">${ctx.count(stories.length)}</span></h2>` +
+    `<p class="count">${ctx.ui('Stories and insights of the Rebbe told by Rabbi Michoel A. Seligson (zichronos.app), filed here by his index; not classes on the text, so not in the list of classes.', 'סיפורים ותובנות על הרבי בסיפורו של הרב מיכאל א. זעליגסאן (zichronos.app), מתויקים כאן לפי המפתח שלו; אינם שיעורים על הטקסט, ולכן אינם ברשימת השיעורים.')}</p>` +
+    (sorted.length > TRIGGER ? orderedChunks(ctx, model, sorted, { row: (o) => ({ lead: lead(o) }), id: 'st', strip: false }) : `<ol class="recs">${sorted.map((o) => ctx.recordingRow(o, { lead: lead(o) })).join('')}</ol>`) +
+    `</section>`
+  );
 }
 
 /** Routes for every page of each subject (paged on what it lists: `subjectPlan`). */

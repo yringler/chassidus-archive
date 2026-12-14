@@ -739,3 +739,62 @@
     font-size: var(--wa-font-size-s);
   }
 }
+
+/* zichronos.app (pages/zichronos.ts, a2/zichronos.ts): the hub's ways in, a recording's parts with their times. */
+@layer tlt {
+  .z-ways {
+    display: grid;
+    gap: var(--wa-space-2xs);
+  }
+  .z-desc {
+    white-space: pre-line;
+    max-inline-size: 70ch;
+  }
+  .z-parts {
+    margin: 0;
+    padding-inline-start: 2.5em;
+    display: grid;
+    gap: var(--wa-space-3xs);
+  }
+  .z-parts > li[aria-current] {
+    font-weight: var(--wa-font-weight-semibold);
+  }
+  .z-at {
+    display: inline-block;
+    min-inline-size: 3.5em;
+    font-variant-numeric: tabular-nums;
+  }
+  .rec > details.z-in {
+    margin-block: var(--wa-space-3xs) 0;
+    margin-inline-start: 4.5em;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    font-size: var(--wa-font-size-s);
+  }
+  .rec > details.z-in > summary {
+    display: list-item;
+    padding: 0;
+    cursor: pointer;
+    color: var(--wa-color-text-quiet);
+  }
+  .rec > details.z-in > summary::after {
+    content: none;
+  }
+  .rec > details.z-in > .z-parts {
+    margin-block: var(--wa-space-2xs);
+  }
+  .z-also {
+    margin-block: 0 var(--wa-space-xs);
+    font-size: var(--wa-font-size-s);
+  }
+  .z-label {
+    color: var(--wa-color-text-normal);
+  }
+}
+@layer tlt {
+  .z-parts-s {
+    margin-block-end: var(--wa-space-l);
+  }
+}

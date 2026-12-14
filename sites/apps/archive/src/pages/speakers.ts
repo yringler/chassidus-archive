@@ -64,6 +64,7 @@ import {
   totHours,
 } from './a2/list';
 import { folds, type Sec, secs } from './a2/secs';
+import { speakerBlock as zichronosBlock } from './a2/zichronos';
 import { basePath, chainSubjects, type Elem, elemKey, LEVELS, type LevelKind, levelKeys, pageOf, type Scope, scopePlan, under } from './a2/scope';
 
 
@@ -331,7 +332,8 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
   if (long) {
     // Only the rows no slice holds are listed here; the outline reaches the rest.
     const slices = new Set(slicesOf(model, id).map((s) => s.i));
-    const rest = cat.rows.filter((o) => !model.index.f[o]!.some((i) => model.ancestors(i).some((a) => slices.has(a.i))));
+    // zichronos.app's recordings are held by its hub (Through the year, the index, the listing pages; `zichronosBlock`).
+    const rest = cat.rows.filter((o) => model.index.src[o] !== 'zichronos' && !model.index.f[o]!.some((i) => model.ancestors(i).some((a) => slices.has(a.i))));
     const g = splitRows(ctx, model, rest, undefined, (x) => (isSlice(cat, x.i) ? slicePath(sp, x) : null));
     const sorted = sortGrouped(model, rest, g);
     what =
@@ -370,6 +372,7 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
           'This entry is not one person: the source sites file these recordings under this name.',
           'רשומה זו אינה אדם אחד: אתרי המקור מתייקים את ההקלטות האלה תחת שם זה.',
         )}</p>`) +
+    zichronosBlock(ctx, model, id, long) +
     section(ctx.ui('What he teaches', 'במה הוא עוסק'), what) +
     section(ctx.ui('Series', 'סדרות'), seriesOf(model, ctx, id)) +
     list;

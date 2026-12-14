@@ -34,6 +34,7 @@ import type {
   TanyaYomi,
   TanyaYomiPortion,
   Unit,
+  ZichronosSubject,
   UnitId,
   ClusterId,
   CalRole,
@@ -115,6 +116,8 @@ export interface Model {
   calendarCounts: CalendarCounts;
   /** `calendar/tanya-yomi.json`; null when the build lacks it (the fixture, builds before pipeline d1-10). */
   tanyaYomi: TanyaYomi | null;
+  /** `sources/zichronos-subjects.json` (Rabbi Seligson's subject index, pipeline d1-11); `[]` when the build lacks it (the fixture). */
+  zichronosSubjects: readonly ZichronosSubject[];
 
   /** A recording by id or ordinal. */
   recording(id: RecordingId | Ordinal): RecordingDetail | undefined;

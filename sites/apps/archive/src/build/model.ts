@@ -28,6 +28,7 @@ import {
   type TanyaYomi,
   type TanyaYomiPortion,
   type Unit,
+  type ZichronosSubject,
 } from '@tlt/data/types';
 import type { Model } from './contract';
 
@@ -71,6 +72,8 @@ export function loadModel(dataDir: string, configDir: string): Model {
   const calendarCounts = f<CalendarCounts>(DATA_FILES.calendarCounts);
   // Pipeline d1-10: absent in older builds and the fixture.
   const tanyaYomi = manifest.files.some((x) => x.path === DATA_FILES.tanyaYomi) ? f<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
+  // Pipeline d1-11: absent in older builds and the fixture.
+  const zichronosSubjects = manifest.files.some((x) => x.path === DATA_FILES.zichronosSubjects) ? f<ZichronosSubject[]>(DATA_FILES.zichronosSubjects) : [];
   const portionByTyid = new Map<number, TanyaYomiPortion>((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p]));
   const site = readJson<SiteConfig>(join(configDir, 'site.json'));
   const policy = readJson<AudioPolicy>(join(configDir, 'audio-policy.json'));
@@ -132,6 +135,7 @@ export function loadModel(dataDir: string, configDir: string): Model {
     luach,
     calendarCounts,
     tanyaYomi,
+    zichronosSubjects,
     recording: (id) => (typeof id === 'number' ? rows[id] : byId.get(id)),
     speaker: (id) => (id === null || id === undefined ? undefined : speakerById.get(id)),
     subject,
