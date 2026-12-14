@@ -166,8 +166,8 @@
 {"rid":1002701,"class_uid":1002701,"class_ord":1,"class_method":"otzer_parts","series_pos":391,"series_ids":[1001575],"series_ids_method":{"1001575":"own"},"course_id":130755449355,"course_method":"piece"}
 {"rid":1002702,"class_uid":1002701,"class_ord":2,"class_method":"otzer_parts","series_pos":392,"series_ids":[1001575],"series_ids_method":{"1001575":"own"},"course_id":130755449355,"course_method":"piece"}
 {"rid":1002703,"class_uid":1002701,"class_ord":3,"class_method":"otzer_parts","series_pos":393,"series_ids":[1001575],"series_ids_method":{"1001575":"own"},"course_id":130755449355,"course_method":"piece"}
-{"rid":1002719,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":3,"series_ids":[1001068],"series_ids_method":{"1001068":"own"},"course_id":984922988876,"course_method":"work_year"}
-{"rid":1002721,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":1,"series_ids":[1001068],"series_ids_method":{"1001068":"own"},"course_id":984922988876,"course_method":"work_year"}
+{"rid":1002719,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":1,"series_ids":[1001068],"series_ids_method":{"1001068":"own"},"course_id":984922988876,"course_method":"work_year"}
+{"rid":1002721,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":3,"series_ids":[1001068],"series_ids_method":{"1001068":"own"},"course_id":984922988876,"course_method":"work_year"}
 {"rid":1002722,"class_uid":1002725,"class_ord":2,"class_method":"otzer_parts","series_pos":5,"series_ids":[1001068],"series_ids_method":{"1001068":"own"},"course_id":984922988876,"course_method":"work_year"}
 {"rid":1002723,"class_uid":1002725,"class_ord":3,"class_method":"otzer_parts","series_pos":6,"series_ids":[1001068],"series_ids_method":{"1001068":"own"},"course_id":984922988876,"course_method":"work_year"}
 {"rid":1002724,"class_uid":1002725,"class_ord":4,"class_method":"otzer_parts","series_pos":7,"series_ids":[1001068],"series_ids_method":{"1001068":"own"},"course_id":984922988876,"course_method":"work_year"}

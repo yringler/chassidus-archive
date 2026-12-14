@@ -7,8 +7,8 @@
  *   `title_narrow`), the finest level only (lib.ts `placeSections`: a Torah Or row's book section is
  *   dropped beside its parsha, `Subject.level`); a row on two sections (Kuntres UMaayan "ג וד") sits
  *   under a heading naming both; rows on no section of the work sit under their maamar (`piece_sid`),
- *   else under "other". Chapters in book order (`Subject.ord` from the root down), the maamar and
- *   "other" groups after them in the order the course reaches them;
+ *   else under "other". Chapters, then the maamar and "other" groups, each in the order the course
+ *   reaches them (`Series.r`, whose sections follow `Subject.ord`);
  * - classes and parts: `Series.r`, which follows unified `series_pos` (`Series.order_method`: section →
  *   class → part), so a class's parts are never interleaved with another's. A row's class is its primary
  *   unit (`UnitRef.primary`), its part number `units[].ord`.
@@ -60,13 +60,10 @@ export function chapters(ctx: SiteCtx, c: Course): Chapter[] {
       cur.rows.push(r);
       chs.set(ch.key, cur);
     }
+    // Chapters in the order the course reaches them (`Series.r` = `series_pos`, sections in `Subject.ord`
+    // since data gap 20), then the maamar and "other" groups.
     const list = [...chs.values()];
-    const at = new Map(list.map((ch, i) => [ch.key, i]));
-    return list.sort((a, b) => {
-      if (a.first && b.first) return ordCmp(ordPath(ctx, a.first), ordPath(ctx, b.first)) || a.key.localeCompare(b.key);
-      if (a.first || b.first) return a.first ? -1 : 1;
-      return (at.get(a.key) ?? 0) - (at.get(b.key) ?? 0);
-    });
+    return [...list.filter((ch) => ch.first), ...list.filter((ch) => !ch.first)];
   });
 }
 

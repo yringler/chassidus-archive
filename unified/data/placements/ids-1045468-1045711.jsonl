@@ -194,7 +194,7 @@
 {"rid":1045704,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":54,"series_ids":[1045602],"series_ids_method":{"1045602":"own"},"course_id":null,"course_method":null}
 {"rid":1045705,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":66,"series_ids":[1045602],"series_ids_method":{"1045602":"own"},"course_id":null,"course_method":null}
 {"rid":1045706,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":32,"series_ids":[1045602],"series_ids_method":{"1045602":"own"},"course_id":null,"course_method":null}
-{"rid":1045708,"class_uid":1045708,"class_ord":1,"class_method":"chelek_run","series_pos":163,"series_ids":[1013690],"series_ids_method":{"1013690":"own"},"course_id":880208011370,"course_method":"piece"}
+{"rid":1045708,"class_uid":1045708,"class_ord":1,"class_method":"chelek_run","series_pos":150,"series_ids":[1013690],"series_ids_method":{"1013690":"own"},"course_id":880208011370,"course_method":"piece"}
 {"rid":1045709,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":52,"series_ids":[1045602],"series_ids_method":{"1045602":"own"},"course_id":null,"course_method":null}
 {"rid":1045710,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":34,"series_ids":[1045602],"series_ids_method":{"1045602":"own"},"course_id":null,"course_method":null}
 {"rid":1045711,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":36,"series_ids":[1045602],"series_ids_method":{"1045602":"own"},"course_id":null,"course_method":null}

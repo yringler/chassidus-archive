@@ -22,7 +22,7 @@ maamar `hemshech.maamar`. Nothing reads a title or a label for structure.
 
 | module | routes | does |
 |---|---|---|
-| `lib.ts` | – | the site's classes (a row in two units goes to the one the data makes primary for more parts, `Unit.primary_parts` from `UnitRef.primary`, then the smaller uid), the most specific subject (`Subject.parent`, `Subject.level`), a farbrengen's `occasion` and year (`class_date.taught_year`), maamar groups (class, else maamar, else the row), the course block, PDF and "other teachers" links |
+| `lib.ts` | – | the site's classes (a row in two units goes to its primary unit, `UnitRef.primary`), the most specific subject (`Subject.parent`, `Subject.level`), a farbrengen's `occasion` and year (`class_date.taught_year`), maamar groups (class, else maamar, else the row), the course block, PDF and "other teachers" links |
 | `site:home` | `/` | framework `home` + "Start here" (`start.items`: `unit` ids, or `latest`: the class of the newest row matching an expression) |
 | `site:shelf` | `/sefarim/` | numbered spines: courses, recordings, hours, languages; warns at build when a row with a `work` is on no entry |
 | `site:sefer` | `/sefarim/<sefer>/`, `/farbrengens/`, `/inyanim/`, `/yiddish/` | rows as maamar-courses under `by` headings (`section`, `work`, `occasion`, `year`: the year taught, `class_date.taught_year`), `outer` adds the subject's parent level, `missing` lists a work's sections with no row |

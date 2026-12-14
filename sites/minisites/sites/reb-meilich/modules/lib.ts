@@ -1,6 +1,6 @@
 /**
  * Helpers shared by reb-meilich's site modules (not a module itself: no route names it).
- * Everything here reads fields: `piece_sid`, `units[]` (uid, ord), `Unit.run`, `Unit.title`,
+ * Everything here reads fields: `piece_sid`, `units[]` (uid, ord, primary), `Unit.run`, `Unit.title`,
  * `section`, `hemshech`, `hm_event`, `src`, `duration_s`. No title or label is split or parsed.
  */
 import type { Bilingual, RecordingDetail, Src } from '@tlt/data/types';
@@ -101,12 +101,11 @@ export interface Run {
 /**
  * A maamar's rows as runs: each class (`units[]`, a row of units.json) is a run in its own order
  * (`UnitRef.ord`). A row filed in several classes (HM files most items under two to four mirrored
- * categories) is listed once: under a class that is one of his runs of the maamar (`Unit.run`),
- * else the larger class, ties to the lower uid. (`UnitRef.primary` is not used: it differs between
- * the parts of one class when HM mirrors it, and would split 11 of his 34 maamarim into 3–5 runs;
- * docs/minisites/reb-meilich.md "Data gaps" 3.) Rows in no class of two or more form one loose run
- * per source, in `part_no` order. HM runs come first, then otzer; within a source, by the run
- * number (`Unit.run.no`), then first ordinal.
+ * categories) is listed once, under its primary class (`UnitRef.primary`, unified
+ * `placements.class_uid`: one primary for every part of a class and its mirrors since data gap 19).
+ * Rows with no primary class form one loose run per source, in `part_no` order. HM runs come first,
+ * then otzer; within a source, by the run number (`Unit.run.no`), then first ordinal. An introduction
+ * to a maamar is not numbered as a run (`Unit.run` null; unified `run_method` `introduction`).
  *
  * The otzer copies paired at tier A with HM items are not canonical and so not here; the pairs
  * still at tier B or C are not accepted (docs/minisites/reb-meilich.md "Data gaps" 1), so where a
@@ -114,14 +113,13 @@ export interface Run {
  */
 export function runs(ctx: SiteCtx, rows: RecordingDetail[]): Run[] {
   const mem = new Map<number, RecordingDetail[]>();
-  for (const r of rows) for (const u of r.units) mem.set(u.uid, [...(mem.get(u.uid) ?? []), r]);
-  const isRun = (uid: number) => (ctx.model.units.get(uid)?.run ? 0 : 1);
-  const order = [...mem.keys()].sort((a, b) => isRun(a) - isRun(b) || (mem.get(b)?.length ?? 0) - (mem.get(a)?.length ?? 0) || a - b);
+  for (const r of rows) {
+    const p = r.units.find((u) => u.primary);
+    if (p) mem.set(p.uid, [...(mem.get(p.uid) ?? []), r]);
+  }
   const taken = new Set<string>();
   const out: Run[] = [];
-  for (const uid of order) {
-    const rs = (mem.get(uid) ?? []).filter((r) => !taken.has(r.id));
-    if (!rs.length) continue;
+  for (const [uid, rs] of mem) {
     for (const r of rs) taken.add(r.id);
     rs.sort((a, b) => orderIn(a, uid) - orderIn(b, uid) || a.o - b.o);
     out.push({ key: `u${uid}`, src: rs[0]?.src ?? 'hm', uid, rows: rs, seconds: seconds(rs) });

@@ -19,11 +19,14 @@ A class is a set of two or more recordings that are the parts of one class:
 Primary class (recordings `class_uid`, `class_ord`, `class_method`). An otzer recording is in at most one
 class (`otzer_parts` or `chelek_run`). An HM item can be filed in several categories (an album and a class,
 a farbrengen under its year and under its date); its primary class is, of its categories that are classes:
-  1. one under the item's series category (its path holds the series' category), so the class follows the
+  1. one under the series category of more than half its members (`class_under`), so the class follows the
      course;
   2. then the one with the fewest recordings (the most specific: a 300-item 'Trending' shelf loses to the
      class);
-  3. then the one the item lists first (`category_ids` order), then the lowest uid.
+  3. then the one its members list earliest (`class_rank`: the sum of its place among each member's classes in
+     `category_ids`), then the lowest uid.
+  Every step is a fact of the class, so all the parts of a class, and of the categories that mirror it, get one
+  primary (data gap 19; before, steps 1 and 3 read the item's own series and listing order and split mirrors).
 `class_method`: `otzer_parts`, `chelek_run`, `hm_only` (the item is in one class), `hm_primary` (several;
 chosen by the rule). All null when the recording is in no class.
 
@@ -36,7 +39,8 @@ one source on one piece (`piece_sid`, the same `lang`) are runs of it when there
 that are the primary class of more than half their members count: a category that mirrors another, holding
 the same recordings, is not a second run): numbered
 by the `series_no` of their series (`series_no`: HM `Series #1`/`#2`), else otzer classes whose title says
-'מסלול אחרת' after those that do not (`title_marker`), else by uid (`uid_order`). null with one run.
+'מסלול אחרת' after those that do not (`title_marker`), else by uid (`uid_order`). null with one run. A class titled
+as an introduction (`text_fields.intro_marker`) is no run (`run_method` `introduction`, data gap 23).
 
 Title rule added (title_method `speaker_parent`): an HM category typed `speaker` (its title is a teacher's
 name, `ר' זלמן גופין`, `Reb Fishel Oster`) is named by its parent category's title (`סדר השתלשלות`,
@@ -81,9 +85,35 @@ def hm_class_members(items, cats, part_no):
     return out
 
 
-def primary_hm(item, members, cats, ser_cat=None):
-    """(category id, method) of the item's primary class, or (None, None). `ser_cat`: the category of the
-    item's series, if any."""
+def class_rank(members, items):
+    """{category id: listing rank} of each class in `members` ({category id: [item ids]}): the sum, over its
+    members, of the class's place among that member's classes (`category_ids` order, counting only categories
+    that are classes). Low = its members list it early (`items`: {item id: item})."""
+    rank = collections.Counter()
+    for c, mem in members.items():
+        for i in mem:
+            cs = [x for x in items[i]['category_ids'] or [] if x in members]
+            rank[c] += cs.index(c)
+    return dict(rank)
+
+
+def class_under(members, cats, ser_cat_of):
+    """{category id: True} for each class in `members` that lies under the series category of more than half
+    its members (`ser_cat_of(item id)` -> the category of the item's series, or None)."""
+    out = {}
+    for c, mem in members.items():
+        n = sum(1 for i in mem if (sc := ser_cat_of(i)) is not None and sc in cats[c]['path_ids'])
+        out[c] = n * 2 > len(mem)
+    return out
+
+
+def primary_hm(item, members, cats, ser_cat=None, rank=None, under=None):
+    """(category id, method) of the item's primary class, or (None, None).
+
+    With `rank` (`class_rank`) and `under` (`class_under`) every step of the rule is a fact of the class, not of
+    the item, so all the members of a class (and of its mirrors, the categories holding the same recordings)
+    get the same primary (data gap 19). Without them (the rule before gap 19, kept for the tests): `ser_cat`,
+    the category of the item's series, decides `under`, and the item's own `category_ids` order breaks ties."""
     cs = [c for c in item['category_ids'] or [] if c in members]
     if not cs:
         return None, None
@@ -92,8 +122,8 @@ def primary_hm(item, members, cats, ser_cat=None):
     order = {c: i for i, c in reversed(list(enumerate(item['category_ids'])))}
 
     def key(c):
-        under = ser_cat is not None and ser_cat in cats[c]['path_ids']
-        return (0 if under else 1, len(members[c]), order[c], c)
+        u = under[c] if under is not None else (ser_cat is not None and ser_cat in cats[c]['path_ids'])
+        return (0 if u else 1, len(members[c]), rank[c] if rank is not None else order[c], c)
     return min(cs, key=key), 'hm_primary'
 
 
@@ -157,10 +187,11 @@ def _work(members, best_work):
     return None, None
 
 
-def number_runs(classes, series_no, marker):
+def number_runs(classes, series_no, marker, intro=lambda c: False):
     """Set run_no / runs / run_method on class dicts (each with uid, src, speaker_id, lang, piece_sid).
     `series_no(cls)` -> the series number of the class's series or None; `marker(cls)` -> True for an
-    otzer class titled as another run."""
+    otzer class titled as another run; `intro(cls)` -> True for a class titled as an introduction: it is no
+    run of the maamar (run_method `introduction`, run_no and runs null) and the others are numbered without it."""
     for c in classes:
         c['run_no'] = c['runs'] = c['run_method'] = None
     groups = collections.defaultdict(list)
@@ -168,6 +199,12 @@ def number_runs(classes, series_no, marker):
         if c['piece_sid'] and c['speaker_id'] is not None and c['primary_parts'] * 2 > c['parts']:
             groups[(c['speaker_id'], c['src'], c['lang'] or '', c['piece_sid'])].append(c)
     for g in groups.values():
+        if len(g) < 2:
+            continue
+        intros = [c for c in g if intro(c)]
+        for c in intros:
+            c['run_method'] = 'introduction'
+        g = [c for c in g if c not in intros]
         if len(g) < 2:
             continue
         nos = [series_no(c) for c in g]
@@ -233,6 +270,9 @@ def apply(ctx, rows):
     # primary class of each recording
     ser_cat = {s['ser_id']: s['hm_category_id'] for s in ctx.rows('series') if s['src'] == 'hm'}
     run_of = {r['rid']: uid for uid, mem in runs.items() for r in mem}
+    rank = class_rank(members, items)
+    ser_of_item = {r['hm_item_id']: ser_cat.get(r['series_id']) for r in rows if r['src'] == 'hm'}
+    under = class_under(members, cats, ser_of_item.get)
     for r in rows:
         uid = how = None
         if r['src'] == 'otzer':
@@ -242,10 +282,18 @@ def apply(ctx, rows):
             elif r['rid'] in run_of:
                 uid, how = run_of[r['rid']], 'chelek_run'
         else:
-            uid, how = primary_hm(items[r['hm_item_id']], members, cats, ser_cat.get(r['series_id']))
+            uid, how = primary_hm(items[r['hm_item_id']], members, cats, ser_cat.get(r['series_id']), rank, under)
         r['class_uid'] = uid
         r['class_ord'] = ord_in[(uid, r['rid'])] if uid is not None else None
         r['class_method'] = how
+
+    # mirrored classes (two or more classes holding the same recordings): one primary for all their members
+    mirrors = collections.defaultdict(list)
+    for uid, _s, _m, _t, mem in classes:
+        mirrors[frozenset(r['rid'] for r in mem)].append(uid)
+    mgroups = [rids for rids, us in mirrors.items() if len(us) >= 2]
+    ctx.fact('classes_mirror_groups', len(mgroups))
+    ctx.fact('classes_mirror_split', sum(1 for rids in mgroups if len({by_rid[x]['class_uid'] for x in rids}) > 1))
 
     # class rows
     primary_n = collections.Counter(r['class_uid'] for r in rows if r['class_uid'] is not None)
@@ -272,7 +320,8 @@ def apply(ctx, rows):
                     'primary_parts': primary_n.get(uid, 0),
                     '_series': sers.most_common(1)[0][0] if sers else None})
     number_runs(out, lambda c: ser_no.get(c['_series']) if c['src'] == 'hm' else None,
-                lambda c: c['src'] == 'otzer' and text_fields.run_marker(c['source_title'] or c['title']))
+                lambda c: c['src'] == 'otzer' and text_fields.run_marker(c['source_title'] or c['title']),
+                lambda c: text_fields.intro_marker(c['source_title'] or c['title']))
     for c in out:
         del c['_series']
 
@@ -285,6 +334,7 @@ def apply(ctx, rows):
         ctx.fact(f'recordings_class_{k}', rm[k])
     ctx.fact('classes_speaker_parent', sum(1 for c in out if c['title_method'] == 'speaker_parent'))
     ctx.fact('classes_with_runs', sum(1 for c in out if c['run_no']))
+    ctx.fact('classes_run_introduction', sum(1 for c in out if c['run_method'] == 'introduction'))
     ctx.fact('recordings_title_part_chelek', sum(1 for r in rows if r['title_part_method'] == 'chelek'))
     ctx.log(f'classes: {dict(cm)}; primary {dict(rm)}; {ctx.facts["classes_with_runs"]} classes are runs of a maamar')
     return out

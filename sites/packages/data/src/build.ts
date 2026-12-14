@@ -956,7 +956,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return {
       class_method: c.class_method, l: c.lang ? (LANG[c.lang] ?? null) : null, work: c.work ?? null,
       work_method: (c.work_method ?? null) as 'members_all' | 'members_most' | null, piece_sid: c.piece_sid ?? null, primary_parts: c.primary_parts ?? 0,
-      run: c.run_no && c.runs && c.run_method ? { no: c.run_no, of: c.runs, method: c.run_method } : null,
+      run: c.run_no && c.runs && c.run_method && c.run_method !== 'introduction' ? { no: c.run_no, of: c.runs, method: c.run_method } : null,
     };
   };
   const unitMembers = new Map<number, { o: number; ord: number }[]>();

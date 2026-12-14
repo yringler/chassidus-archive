@@ -150,6 +150,15 @@ RUN_MARKER = re.compile(r'מסלול\s+(?:אחר|אחרת|שני|ב[\'׳]?)(?![�
 def run_marker(title):
     """True when an otzer class title says it is another run ('מסלול אחרת') of a maamar."""
     return bool(RUN_MARKER.search(title or ''))
+
+
+# An introduction to a maamar, not a run of it (data gap 23): 'כל השונה תרס"ז (הקדמה)', 'הקדמת המלקט', 'Introduction'.
+INTRO_MARKER = re.compile(r'(?<![א-ת])הקדמ(?:ה|ת)(?![א-ת])|\bintroduction\b', re.I)
+
+
+def intro_marker(title):
+    """True when a class title says the class is an introduction (הקדמה, הקדמת ..., Introduction)."""
+    return bool(INTRO_MARKER.search(title or ''))
 # ---- team 4: end block. ----
 
 
