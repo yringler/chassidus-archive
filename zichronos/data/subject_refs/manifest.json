@@ -1,0 +1,16 @@
+{
+ "dataset":"subject_refs",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":439,
+ "bytes":117740,
+ "fields":["key","subject_key","subject_no","pos","n","label","recording_id","n_matches","label_parts","label_minutes","label_heb_years","label_method"],
+ "built_by":"zichronos/scripts/build.py",
+ "shards":[
+  {"file":"ids-439655720-460445732215.jsonl","rows":200,"key_min":439655720,"key_max":460445732215,"bytes":53356,"sha256":"4a2f2e6b089a62c47d1f1ad68387b2cfe41d4ef18cc44156239fa74402055ec0"},
+  {"file":"ids-461936295805-966346909449.jsonl","rows":200,"key_min":461936295805,"key_max":966346909449,"bytes":53763,"sha256":"4fa91df578e86a495af660c2a39666e96c0d86b2a18686ed3b8898d84378a52e"},
+  {"file":"ids-967893564795-1096723057959.jsonl","rows":39,"key_min":967893564795,"key_max":1096723057959,"bytes":10621,"sha256":"632646178dbab6f688a478dc7470e797b54a4de771fae3f059ed35760f7800de"}
+ ]
+}

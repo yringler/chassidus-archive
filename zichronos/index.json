@@ -1,0 +1,36 @@
+{
+  "project": "zichronos",
+  "subject": "zichronos.app, 'Zichronos of the Rebbe': stories and insights of the Rebbe told by Rabbi Michoel A. Seligson, recorded since 5778 (2017), arranged around the year. Full catalog from the site's two JSON files plus HEAD metadata of every audio file",
+  "entry_doc": "README.md",
+  "facts": {
+    "source": "https://zichronos.app/ (/episodes.json, /subjects.json; robots.txt: none)",
+    "captured": "2026-12-14",
+    "speaker": "Rabbi Michoel A. Seligson (7 clips: the Rebbe's own voice)",
+    "recordings": 916,
+    "listed": "492 (228 full, 233 short, 31 Hebrew); plus 405 pieces of full recordings and 19 copies",
+    "hours": "250.1 all rows; 175.8 listed",
+    "highest_number": 1237,
+    "installments": 1506,
+    "subjects": 237,
+    "subject_refs": "439 references to 331 recordings, all resolving",
+    "dates": "no recording dates in the source; feed_date = last re-post date (500 rows)",
+    "stable_key": "recording id (site's id); shard key = hash_key(id) = int(sha1(id)[:10], 16)",
+    "data_format": "sharded JSONL + manifest.json (otzer/scripts/shards.py)"
+  },
+  "files": [
+    {"path": "docs/site.md", "about": "site structure, the two JSON endpoints and every key, ids and numbers, listing rule, parts, what is not available"},
+    {"path": "docs/derived-fields.md", "about": "every field derived from text: rule, counts, hand checks, known errors (month/day of the year, subject kind/calendar place, years, part counts, piece->installment match)"},
+    {"path": "data/README.md", "about": "shard format, keys, column definitions of all four tables and summary.json"},
+    {"path": "data/recordings/manifest.json", "about": "one row per episodes.json entry (916), 100 per shard", "key": "key = hash_key(id); join on id"},
+    {"path": "data/installments/manifest.json", "about": "one row per installment (source topics) of a recording (1,506)", "key": "key = hash_key(recording_id#i); join on recording_id"},
+    {"path": "data/subjects/manifest.json", "about": "one row per subject of Rabbi Seligson's index (237), with derived kind and calendar place", "key": "key = hash_key('subject:'+name)"},
+    {"path": "data/subject_refs/manifest.json", "about": "one row per subject -> recording reference (439), with the index's label", "key": "key = hash_key('subject:'+name+'#'+pos); join on subject_key, recording_id"},
+    {"path": "data/summary.json", "about": "counts and hours of the build"},
+    {"path": "raw/README.md", "about": "recapture rules: URLs, rate (one connection, >=0.6 s), User-Agent, expected counts 2026-12-14, quirks. Captures not committed"},
+    {"path": "raw/SHA256SUMS", "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-14 captures"},
+    {"path": "scripts/fetch.py", "about": "capture: site files (robots.txt, index.html, app.js, episodes.json, subjects.json) and HEAD of every audio URL into raw/"},
+    {"path": "scripts/rules.py", "about": "every text rule: port of app.js monthOf/dayOf, parse_subject, label/title years and parts"},
+    {"path": "scripts/build.py", "about": "raw/ -> data/ (four sharded tables + summary.json); deterministic"},
+    {"path": "scripts/test_rules.py", "about": "tests of rules.py and of the committed data (links resolve, methods present, installments cover recordings)"}
+  ]
+}
