@@ -14,11 +14,11 @@ copies of HM items). English 337 (`l` = en), Yiddish 100 (`l` = yi).
 |---|---|---|
 | `/` | `site:home` | hero; "Start Tanya from the beginning" (4 steps, course progress and next-up); the English courses (3 doors); the Yiddish room (4 doors) |
 | `/tanya/` | `site:course` (grid) | series 55898: introduction, the 53-chapter grid, summations; hours progress, next-up across the course |
-| `/tanya/intro/`, `/tanya/summations/` | `site:course` | the Overview unit's two halves, named as rid lists in `site.json` (data gap 1) |
-| `/tanya/:n/` | `site:course` | a chapter (by `section`; `units[].ord` order), mark heard, "Next: chapter n+1", chapter strip, other teachers on the `tanya` site, his Yiddish class (ch. 1–2) |
+| `/tanya/intro/`, `/tanya/summations/` | `site:course` | the course's rows with no chapter: summaries (`class_kind`) after, the rest before (data gap 1) |
+| `/tanya/:n/` | `site:course` | a chapter (by `section`; in lesson order, each row labelled "Lesson n · side a/b" from `lesson`), mark heard, "Next: chapter n+1", chapter strip, other teachers on the `tanya` site, his Yiddish class (ch. 1–2) |
 | `/igeres-hateshuva/`, `/:n/` | `site:course` | series 56022, chapters 1–6 of 12 ("not recorded" cells 7–12), 9 dead rows as source links |
 | `/yiddish/` | `site:yiddish` | four doors; the build fails if a Yiddish row is on no door's page or on two |
-| `/yiddish/likkutei-sichos/` | `site:shelf` | by volume (`section`), a sicha's parts together (`title_part.stem`/`.n`, otzer `units`), parsha links |
+| `/yiddish/likkutei-sichos/` | `site:shelf` | by volume (`section` of `level` `volume`, `Subject.short`, `Subject.ord`), then by sicha (`piece_sid`, `ls_sicha`), a recording's parts together (`title_part.stem`/`.n`, otzer `units`), parsha links |
 | `/yiddish/farbrengen-5772/` | `site:shelf` (flat) | 10 parts in order |
 | `/yiddish/shiurim/` | `site:shelf` | by `cal` (time of year), then `topics` |
 | `/yiddish/sefarim/` | `site:shelf` | by `work` |
@@ -31,5 +31,5 @@ because the course's pages are chapters, not `page/<n>/`.
 ## Hand-made content (draft, for owner review)
 
 - `content/about.{en,he}.md`: the short bio and what is here.
-- `site.json`: the start-here steps, the door texts, the Yiddish page intros, the Likkutei Sichos
-  volume headings (the volume subjects' labels carry a stray "- שיחה ד" and no number: data gap 4b).
+- `site.json`: the start-here steps (the introduction's lessons come from the data: `{"stop": "intro"}`),
+  the door texts, the Yiddish page intros.

@@ -7,6 +7,7 @@ import type { Bilingual, RecordingDetail, Series, SeriesSegment } from '@tlt/dat
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { num } from '../../../framework/shared/format';
+import { hebYear } from '../../../framework/modules/util';
 
 export type Params = Record<string, unknown>;
 
@@ -116,11 +117,27 @@ export function findRoute(ctx: SiteCtx, module: string, pred: (p: Params) => boo
 }
 
 /**
+ * "Taught 5784–5785 · 162 of 173 dated": the Hebrew years the rows were given in, from the date a
+ * source states (`RecordingDetail.class_date.taught_year`; never `ceiling`, an upload time), with
+ * how many rows carry one. Empty when fewer than half the rows are dated.
+ */
+export function taughtHtml(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const ys = rows.map((r) => r.class_date?.taught_year ?? null).filter((y): y is number => y !== null);
+  if (!rows.length || ys.length * 2 < rows.length) return '';
+  const lo = Math.min(...ys);
+  const hi = Math.max(...ys);
+  const he = lo === hi ? hebYear(lo) : `${hebYear(lo)}–${hebYear(hi)}`;
+  const en = lo === hi ? String(lo) : `${lo}–${hi}`;
+  const all = ys.length === rows.length;
+  return `<span class="ry-taught">${bi(`Taught ${en}${all ? '' : ` · ${num(ys.length)} of ${num(rows.length)} dated`}`, `נלמד ${he}${all ? '' : ` · ${num(ys.length)} מתוך ${num(rows.length)} מתוארכים`}`)}</span>`;
+}
+
+/**
  * A board of long courses: big number, cleaned title, "N classes · N hours", the language,
- * a "Complete cycle" badge, and local progress (the framework's `[data-ms-course]` counter,
+ * a "Complete cycle" badge, the years taught (`taughtHtml`; `taught: false` leaves it out), and local progress (the framework's `[data-ms-course]` counter,
  * fed by an id shard per course).
  */
-export function courseBoard(ctx: SiteCtx, courses: LongCourse[]): string {
+export function courseBoard(ctx: SiteCtx, courses: LongCourse[], o: { taught?: boolean } = {}): string {
   if (!courses.length) return '';
   const items = courses.map((c) => {
     const href = ctx.href('site:course', () => true, { series: c.id }) ?? ctx.href('course', (q) => q['by'] === 'series', { series: c.id });
@@ -130,7 +147,8 @@ export function courseBoard(ctx: SiteCtx, courses: LongCourse[]): string {
     const lang = lab.lang && c.series.src !== 'otzer' ? ` <span class="ms-sep" aria-hidden="true">·</span> <span class="ry-lang">${ctx.t(lab.lang)}</span>` : '';
     const ids = ctx.shard(`ids-${c.id}`, c.rows.map((r) => r.id));
     const title = `<span class="ry-course-t">${lab.html}</span>`;
-    const inner = `<span class="ry-big" aria-hidden="true">${num(st.h)}</span>${title}<span class="ry-course-meta">${ctx.statsHtml(c.rows)}${lang}${badge}</span>`;
+    const taught = o.taught === false ? '' : taughtHtml(ctx, c.rows);
+    const inner = `<span class="ry-big" aria-hidden="true">${num(st.h)}</span>${title}<span class="ry-course-meta">${ctx.statsHtml(c.rows)}${lang}${badge}</span>${taught ? `<span class="ry-course-meta">${taught}</span>` : ''}`;
     const progress = `<div class="ry-course-pr" data-ms-course><div class="ms-progress" data-ms-progress data-ms-ids="${esc(ids)}"><progress max="${st.n}" value="0"></progress><span class="ms-progress-t"><span data-ms-heard>0</span> / ${num(st.n)} ${ctx.t('heard')}</span></div></div>`;
     return `<li class="ry-course${c.complete ? ' is-complete' : ''}">${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}${progress}</li>`;
   });

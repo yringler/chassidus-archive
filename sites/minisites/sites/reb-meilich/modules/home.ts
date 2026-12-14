@@ -34,7 +34,7 @@ const home: ModuleDef = {
     const out: string[] = [];
     const sp = ctx.rows[0]?.speaker_id ?? null;
     const archive = sp !== null ? archiveHtml(ctx, ctx.speakerHtml(sp), speakerTotal(ctx, sp), false) : '';
-    out.push(`<header class="ms-hero rm-hero"><p class="rm-kicker">${t2('Shiurim in Chassidus, in Yiddish', 'שיעורים בחסידות, באידיש')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>${archive ? `<p class="ms-headline">${archive}</p>` : ''}<p class="rm-dup">${t2('Many of his maamar courses are held in both Heichal Menachem and Otzer HaChassidus, and the count includes both copies.', 'רבים מקורסי המאמרים שלו שמורים גם בהיכל מנחם וגם באוצר החסידות, והמספר כולל את שני העותקים.')}</p></header>`);
+    out.push(`<header class="ms-hero rm-hero"><p class="rm-kicker">${t2('Shiurim in Chassidus, in Yiddish', 'שיעורים בחסידות, באידיש')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>${archive ? `<p class="ms-headline">${archive}</p>` : ''}<p class="rm-dup">${t2('Many of his maamar courses are held in both Heichal Menachem and Otzer HaChassidus. Copies the data pairs are counted once; those it has not confirmed yet are counted twice.', 'רבים מקורסי המאמרים שלו שמורים גם בהיכל מנחם וגם באוצר החסידות. עותקים שהנתונים מצמידים נספרים פעם אחת; אלה שעוד לא אומתו נספרים פעמיים.')}</p></header>`);
     out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
 
     const start = (Array.isArray(p['start']) ? p['start'] : []) as Start[];

@@ -2,10 +2,12 @@
  * Helpers shared by jacobson's site modules (not a module: no route names it).
  *
  * Everything here reads fields: the course a row belongs to is its `series_id`; its chapter, its
- * `section` (the chapter number is the section subject's `n`); its place in the chapter, its
+ * `section` (the chapter number is the section subject's `n`); its place in the chapter, its taped
+ * lesson (`lesson.no`, then `lesson.side`: the two sides of one lesson, from the HM file name), else
  * `units[].ord`. The introduction and the summations of the Tanya course have no section in the
- * data (data gap 1 in docs/minisites/jacobson.md), so site.json names them as two ordered rid
- * lists, the way english.md's start-here paths do. Nothing parses a title.
+ * data (data gap 1 in docs/minisites/jacobson.md): the summations are the rows with no chapter that
+ * are summaries (`class_kind.kind` `summary`), the introduction the other rows with no chapter.
+ * Nothing parses a title.
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
@@ -38,6 +40,22 @@ export function byOrd(rows: RecordingDetail[]): RecordingDetail[] {
   return [...rows].sort((a, b) => (a.units[0]?.ord ?? 1e9) - (b.units[0]?.ord ?? 1e9) || a.o - b.o);
 }
 
+/** Rows in lesson order (`lesson.no`, side a before b) where every row has a lesson; else `byOrd`. */
+export function byLesson(rows: RecordingDetail[]): RecordingDetail[] {
+  if (!rows.every((r) => r.lesson)) return byOrd(rows);
+  return [...rows].sort((a, b) => (a.lesson?.no ?? 0) - (b.lesson?.no ?? 0) || (a.lesson?.side ?? '').localeCompare(b.lesson?.side ?? '') || a.o - b.o);
+}
+
+/** "Lesson 12 · side a" for a row's list line (the row's `lesson`), else nothing. */
+export function lessonX(r: RecordingDetail): [string, string] | undefined {
+  return r.lesson ? [`Lesson ${r.lesson.no} · side ${r.lesson.side}`, `שיעור ${r.lesson.no} · צד ${r.lesson.side}`] : undefined;
+}
+
+/** The distinct lessons (`lesson.key`) among rows; rows with no lesson count one each. */
+export function lessonCount(rows: RecordingDetail[]): number {
+  return new Set(rows.map((r) => r.lesson?.key ?? `r:${r.id}`)).size;
+}
+
 // --- courses -----------------------------------------------------------------------------
 
 export interface Stop {
@@ -68,15 +86,15 @@ export interface Course {
   all: RecordingDetail[];
 }
 
-interface Part { key: string; path: string; title: Bilingual; short: Bilingual; rids: string[] }
+interface Part { key: string; path: string; title: Bilingual; short: Bilingual }
 
 function part(v: unknown): Part | null {
   if (!v || typeof v !== 'object') return null;
   const p = v as Record<string, unknown>;
   const title = bil(p['title']);
   const short = bil(p['short']) ?? title;
-  if (typeof p['key'] !== 'string' || typeof p['path'] !== 'string' || !title || !short || !Array.isArray(p['rids'])) throw new Error('jacobson course: before/after need key, path, title, rids');
-  return { key: p['key'], path: p['path'], title, short, rids: p['rids'].map(String) };
+  if (typeof p['key'] !== 'string' || typeof p['path'] !== 'string' || !title || !short) throw new Error('jacobson course: before/after need key, path, title');
+  return { key: p['key'], path: p['path'], title, short };
 }
 
 /** The course a route belongs to (`params.course`), built once from its grid route. */
@@ -90,38 +108,32 @@ export function course(ctx: SiteCtx, key: string): Course {
     const before = part(p['before']);
     const after = part(p['after']);
     const all = ctx.rows.filter((r) => r.series_id === series);
-    const byId = new Map(all.map((r) => [r.id, r]));
-    const pick = (pt: Part): RecordingDetail[] => pt.rids.map((id) => {
-      const r = byId.get(id);
-      if (!r) throw new Error(`jacobson course ${key}: rid ${id} is not in series ${series}`);
-      return r;
-    });
-    const placed = new Set([...(before?.rids ?? []), ...(after?.rids ?? [])]);
-    const prefix = `sec:${work.slice('work:'.length)}:`;
+    // A row's chapter: its `section` whose parent is the course's work.
+    const ws = ctx.subject(work);
+    const chapterOf = (r: RecordingDetail) => r.section.find((sid) => ws !== undefined && ctx.subject(sid)?.parent === ws.i);
     const chapters = new Map<string, RecordingDetail[]>();
-    const loose: string[] = [];
+    const pre: RecordingDetail[] = [];
+    const post: RecordingDetail[] = [];
     for (const r of all) {
-      if (placed.has(r.id)) continue;
-      const sid = r.section.find((s) => s.startsWith(prefix));
-      if (!sid) {
-        loose.push(r.id);
-        continue;
-      }
-      chapters.set(sid, [...(chapters.get(sid) ?? []), r]);
+      const sid = chapterOf(r);
+      if (sid) chapters.set(sid, [...(chapters.get(sid) ?? []), r]);
+      else if (r.class_kind?.kind === 'summary') post.push(r);
+      else pre.push(r);
     }
-    if (loose.length) throw new Error(`jacobson course ${key}: ${loose.length} rows have no chapter and are not in before/after (${loose.slice(0, 5).join(', ')})`);
+    if (pre.length && !before) throw new Error(`jacobson course ${key}: ${pre.length} rows have no chapter and the course has no "before" part (${pre.slice(0, 5).map((r) => r.id).join(', ')})`);
+    if (post.length && !after) throw new Error(`jacobson course ${key}: ${post.length} summaries and the course has no "after" part`);
     const base = route.path;
     const chStops: Stop[] = [...chapters.entries()].map(([sid, rows]) => {
       const s = ctx.subject(sid);
       const n = s?.n ?? null;
       if (n === null) throw new Error(`jacobson course ${key}: section ${sid} has no n`);
       const title = { en: s?.label_en ?? `Chapter ${n}`, he: s?.label_he ?? sid };
-      return { key: String(n), n, path: `${base}${n}/`, title, short: title, sid, rows: byOrd(rows) };
+      return { key: String(n), n, path: `${base}${n}/`, title, short: title, sid, rows: byLesson(rows) };
     }).sort((a, b) => (a.n as number) - (b.n as number));
     const stops: Stop[] = [];
-    if (before) stops.push({ key: before.key, n: null, path: before.path, title: before.title, short: before.short, sid: null, rows: pick(before) });
+    if (before && pre.length) stops.push({ key: before.key, n: null, path: before.path, title: before.title, short: before.short, sid: null, rows: byLesson(pre) });
     stops.push(...chStops);
-    if (after) stops.push({ key: after.key, n: null, path: after.path, title: after.title, short: after.short, sid: null, rows: pick(after) });
+    if (after && post.length) stops.push({ key: after.key, n: null, path: after.path, title: after.title, short: after.short, sid: null, rows: byLesson(post) });
     const ordered = stops.flatMap((s) => s.rows);
     return {
       key, route, series, work, stops, all: ordered,

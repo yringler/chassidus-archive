@@ -1,6 +1,6 @@
 /**
  * Everything outside the four doors: his farbrengens, one group per event (the HM category's
- * `hm_event.label`, ordered by `year` then `cal`), then the rest by sefer (`work`), then by class
+ * `hm_event.label`, ordered by when it was held: `class_date.taught_year`, then `recorded_date`), then the rest by sefer (`work`), then by class
  * (`Unit.title` of the row's first class), each group playing in class order. A group whose rows
  * are on a maamar (`piece_sid`) links to that maamar's page.
  * params: where: expr; door: true; intro?: {he,en}
@@ -31,8 +31,8 @@ const more: ModuleDef = {
     for (const r of rows) {
       const first = r.units[0]?.uid ?? null;
       if (r.genre.includes('genre:farbrengen') && r.hm_event?.label) {
-        const cal = [...r.cal].sort()[1] ?? r.cal[0] ?? '';
-        add(`e:${r.hm_event.label}`, `${t2('Farbrengen', 'התוועדות')}: <span dir="auto">${esc(r.hm_event.label)}</span>`, `0:${r.year[0] ?? ''}:${cal}`, r);
+        const d = r.class_date;
+        add(`e:${r.hm_event.label}`, `${t2('Farbrengen', 'התוועדות')}: <span dir="auto">${esc(r.hm_event.label)}</span>`, `0:${d?.taught_year ?? 9999}:${d?.recorded_date ?? ''}`, r);
       } else if (r.work[0]) {
         add(`w:${r.work[0]}`, ctx.subjectHtml(r.work[0]), `1:${r.work[0]}`, r);
       } else if (first !== null) {

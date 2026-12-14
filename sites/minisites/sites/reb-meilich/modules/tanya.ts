@@ -130,7 +130,7 @@ function renderCourse(ctx: SiteCtx, page: PageSpec, rows: RecordingDetail[], wor
   const progress = `<div class="ms-progress rm-bar" data-ms-progress data-ms-hours><progress max="${total}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(hours(total))} ${ctx.t('hoursHeard')}</span></div>`;
   const playall = `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>`;
   const secs = chs.map((ch) => {
-    const ordered = runs(byCh.get(ch) ?? []).flatMap((x) => x.rows);
+    const ordered = runs(ctx, byCh.get(ch) ?? []).flatMap((x) => x.rows);
     return { id: chId(ctx, ch), label: chLabel(ctx, ch), count: ordered.length, hours: hours(seconds(ordered)), body: ctx.list(ordered, { toolbar: false, cls: 'rm-gloss' }) };
   });
   const body = sections(ctx, secs, { index: 'none', closed: true, open: secs.slice(0, 1).map((x) => x.id) });

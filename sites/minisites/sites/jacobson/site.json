@@ -19,9 +19,7 @@
    "start": {
     "title": {"en": "Start Tanya from the beginning", "he": "התחילו את התניא מההתחלה"},
     "steps": [
-     {"rid": "11285", "href": "/tanya/intro/"},
-     {"rid": "11287", "href": "/tanya/intro/"},
-     {"rid": "11289", "href": "/tanya/intro/"},
+     {"stop": "intro"},
      {"label": {"en": "Chapter 1", "he": "פרק א"}, "href": "/tanya/1/"}
     ]
    },
@@ -44,10 +42,8 @@
    "params": {"course": "tanya", "kind": "grid",
     "series": "55898", "work": "work:tanya/likkutei_amarim",
     "intro": {"en": "The whole of Likkutei Amarim as one course of 150 classes, given in English. Each class was recorded as two sides, and both are listed. Start with the introduction, then go chapter by chapter; the numbers fill in as you listen, on this device.", "he": "כל לקוטי אמרים כקורס אחד של 150 שיעורים באנגלית. כל שיעור הוקלט בשני צדדים, ושניהם ברשימה. התחילו בהקדמה, ואחר כך פרק אחר פרק; המספרים מתמלאים כשאתם מאזינים, במכשיר זה."},
-    "before": {"key": "intro", "path": "/tanya/intro/", "title": {"en": "Introduction: historical overview, general overview, the author's forward", "he": "פתיחה: רקע היסטורי, סקירה כללית, הקדמת המחבר"}, "short": {"en": "Introduction", "he": "פתיחה"},
-     "rids": ["11285", "11286", "11287", "11288", "11289", "11290"]},
-    "after": {"key": "summations", "path": "/tanya/summations/", "title": {"en": "Summations: chapters 1–25 and 26–53", "he": "סיכומים: פרקים א–כה ו־כו–נג"}, "short": {"en": "Summations", "he": "סיכומים"},
-     "rids": ["11589", "11590", "11591", "11592"]},
+    "before": {"key": "intro", "path": "/tanya/intro/", "title": {"en": "Introduction: historical overview, general overview, the author's forward", "he": "פתיחה: רקע היסטורי, סקירה כללית, הקדמת המחבר"}, "short": {"en": "Introduction", "he": "פתיחה"}},
+    "after": {"key": "summations", "path": "/tanya/summations/", "title": {"en": "Summations: chapters 1–25 and 26–53", "he": "סיכומים: פרקים א–כה ו־כו–נג"}, "short": {"en": "Summations", "he": "סיכומים"}},
     "others": "/tanya/likkutei-amarim/:n/",
     "also": {"title": {"en": "His Yiddish class on this chapter", "he": "שיעורו באידיש על פרק זה"}, "where": {"all": [{"eq": ["l", "yi"]}, {"has": ["work", "work:tanya/likkutei_amarim"]}]}}
    }},
@@ -76,20 +72,7 @@
    "params": {"rtl": true, "where": {"all": [{"eq": ["l", "yi"]}, {"has": ["work", "work:likkutei_sichos"]}]},
     "intro": {"en": "Sichos of the Rebbe explained in Yiddish, by volume of Likkutei Sichos. A sicha given over several classes is listed as one, its parts in order.", "he": "שיחות הרבי בביאור באידיש, לפי חלקי לקוטי שיחות. שיחה שנלמדה בכמה שיעורים מופיעה פעם אחת, חלקיה לפי הסדר."},
     "parsha": "/parsha/:key/",
-    "groups": [
-     {"title": {"en": "Volume 12", "he": "חלק יב"}, "where": {"has": ["section", "sec:likkutei_sichos:v12"]}},
-     {"title": {"en": "Volume 15", "he": "חלק טו"}, "where": {"has": ["section", "sec:likkutei_sichos:v15"]}},
-     {"title": {"en": "Volume 16", "he": "חלק טז"}, "where": {"has": ["section", "sec:likkutei_sichos:v16"]}},
-     {"title": {"en": "Volume 17", "he": "חלק יז"}, "where": {"has": ["section", "sec:likkutei_sichos:v17"]}},
-     {"title": {"en": "Volume 20", "he": "חלק כ"}, "where": {"has": ["section", "sec:likkutei_sichos:v20"]}},
-     {"title": {"en": "Volume 21", "he": "חלק כא"}, "where": {"has": ["section", "sec:likkutei_sichos:v21"]}},
-     {"title": {"en": "Volume 23", "he": "חלק כג"}, "where": {"has": ["section", "sec:likkutei_sichos:v23"]}},
-     {"title": {"en": "Volume 28", "he": "חלק כח"}, "where": {"has": ["section", "sec:likkutei_sichos:v28"]}},
-     {"title": {"en": "Volume 29", "he": "חלק כט"}, "where": {"has": ["section", "sec:likkutei_sichos:v29"]}},
-     {"title": {"en": "Volume 30", "he": "חלק ל"}, "where": {"has": ["section", "sec:likkutei_sichos:v30"]}},
-     {"title": {"en": "Volume 33", "he": "חלק לג"}, "where": {"has": ["section", "sec:likkutei_sichos:v33"]}},
-     {"title": {"en": "Volume 37", "he": "חלק לז"}, "where": {"has": ["section", "sec:likkutei_sichos:v37"]}}
-    ]}},
+    "volumes": "work:likkutei_sichos"}},
   {"path": "/yiddish/farbrengen-5772/", "module": "site:shelf", "title": {"en": "Farbrengen, Yud-Beis–Yud-Gimmel Tammuz 5772", "he": "התוועדות י״ב-י״ג תמוז תשע״ב"},
    "params": {"rtl": true, "where": {"all": [{"eq": ["l", "yi"]}, {"has": ["genre", "genre:farbrengen"]}, {"has": ["year", "year:5772"]}]}, "flat": true,
     "intro": {"en": "A farbrengen for Yud-Beis Tammuz, the Frierdiker Rebbe's day of liberation, in ten parts. Play all to hear it through.", "he": "התוועדות לי״ב תמוז, חג הגאולה של הרבי הריי״צ, בעשרה חלקים. ״נגן הכל״ כדי לשמוע אותה ברצף."}}},

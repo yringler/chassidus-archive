@@ -2,8 +2,10 @@
  * jacobson's home: the lecture hall's door.
  * params:
  *   course: key                the Tanya course (its next-up link and progress, from site:course)
- *   start: {title, steps: [{rid, href} | {label, href}]}   the start-here path: a step names a
- *                              recording (its title is the step's label) or carries its own label
+ *   start: {title, steps: [{stop} | {label, href}]}   the start-here path: `{stop: "intro"}` is one step
+ *                              per taped lesson of that part of the course (`lesson.key`; the step's
+ *                              label is its first side's title, linking to that row), or a step carries
+ *                              its own label and href
  *   english: {title, doors: [{href, label, sub?, where}]}   the English courses; each count is its door's rows (no
  *                              total: no page holds all of them)
  *   yiddish: {title, href, where}                             the Yiddish door, its count from `where`
@@ -14,7 +16,7 @@ import { archiveHtml, speakerTotal } from '../../_lib/headline';
 import { bil, course, params, progressHtml, t2 } from './lib';
 import { doorRows } from './yiddish';
 
-interface Step { rid?: string; label?: unknown; href: string }
+interface Step { stop?: string; label?: unknown; href?: string }
 interface Door { href: string; label: unknown; sub?: unknown; where?: unknown }
 
 const home: ModuleDef = {
@@ -36,14 +38,21 @@ const home: ModuleDef = {
     // Start here: the first steps of the Tanya course.
     const st = p['start'] as { title?: unknown; steps?: Step[] } | undefined;
     if (st?.steps?.length) {
-      const items = st.steps.map((s, i) => {
-        const r = s.rid ? ctx.model.byId.get(s.rid) : undefined;
-        if (s.rid && !r) throw new Error(`jacobson home: start step rid ${s.rid} not in the data`);
-        const lab = r ? `<span dir="auto">${esc(r.title.trim())}</span>` : ctx.b(bil(s.label) as Bilingual);
-        const href = ctx.base + s.href + (r ? `#r${encodeURIComponent(r.id)}` : '');
-        return `<li><a href="${esc(href)}"><span class="jc-step-n" aria-hidden="true">${i + 1}</span><span class="jc-step-t">${lab}</span></a></li>`;
-      }).join('');
       const c = typeof p['course'] === 'string' ? course(ctx, p['course']) : null;
+      // `{stop}` steps: the stop's lessons, each at its first side.
+      const flat: { lab: string; href: string }[] = st.steps.flatMap((s) => {
+        if (!s.stop) return [{ lab: ctx.b(bil(s.label) as Bilingual), href: ctx.base + (s.href ?? '/') }];
+        const stop = c?.stops.find((x) => x.key === s.stop);
+        if (!stop) throw new Error(`jacobson home: start step stop ${s.stop} is not a part of the course`);
+        const seen = new Set<string>();
+        return stop.rows.filter((r) => {
+          const k = r.lesson?.key ?? r.id;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        }).map((r) => ({ lab: `<span dir="auto">${esc(r.title.trim())}</span>`, href: `${ctx.base}${stop.path}#r${encodeURIComponent(r.id)}` }));
+      });
+      const items = flat.map((s, i) => `<li><a href="${esc(s.href)}"><span class="jc-step-n" aria-hidden="true">${i + 1}</span><span class="jc-step-t">${s.lab}</span></a></li>`).join('');
       out.push(`<section class="jc-start"><h2>${ctx.b(bil(st.title) ?? { en: 'Start here', he: 'התחילו כאן' })}</h2><ol class="jc-steps">${items}</ol>${c ? progressHtml(ctx, c) : ''}</section>`);
     }
     out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);

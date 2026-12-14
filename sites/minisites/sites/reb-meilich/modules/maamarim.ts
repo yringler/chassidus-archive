@@ -22,7 +22,7 @@ import { params, parentSid, pieceHref, pieceLabel, pieceRows, pieceTitleHtml, ru
 
 /** "HM 1 · Otzer 2" (runs per source), when the maamar has more than one run. */
 function runsLine(ctx: Parameters<ModuleDef['render']>[2], rows: RecordingDetail[]): string {
-  const rs = runs(rows);
+  const rs = runs(ctx, rows);
   if (rs.length < 2) return '';
   const by = new Map<string, number>();
   for (const r of rs) by.set(r.src, (by.get(r.src) ?? 0) + 1);

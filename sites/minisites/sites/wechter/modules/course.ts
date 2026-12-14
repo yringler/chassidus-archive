@@ -1,7 +1,8 @@
 /**
  * The teacher's course pages (copied from reb-yoel): the framework `course` with `by: "series"`, kept to the long series
  * (the same list as the courses board), with cleaned series titles and the "Complete cycle"
- * badge under the title (the framework puts it only on multi-part headings).
+ * badge under the title (the framework puts it only on multi-part headings), and the years it was
+ * taught (`class_date.taught_year`, lib.ts `taughtHtml`).
  * params: those of `course` (`by` must be "series"; `complete` and `order` are the shared params;
  *   `order: "section"` is no longer needed, the data orders HM and otzer series by section), and
  *   min_hours?: 10   series with fewer hours of canonical rows get no page (complete ones always do)
@@ -10,7 +11,7 @@ import type { PageSpec } from '../../../build/context';
 import { esc, type ModuleDef } from '../../../build/context';
 import course from '../../../framework/modules/course/index';
 import { pageTitle } from '../../../framework/modules/util';
-import { longCourses, params, seriesLabel, strList } from './lib';
+import { longCourses, params, seriesLabel, strList, taughtHtml } from './lib';
 
 interface CourseData { title: string; parts: { title: string | null }[] }
 
@@ -41,6 +42,9 @@ const ryCourse: ModuleDef = {
     if (strList(p, 'complete').includes(id)) extra.push(`<span class="ms-badge">${ctx.t('completeCycle')}</span>`);
     const lab = s ? seriesLabel(ctx, s) : null;
     if (lab?.lang) extra.push(`<span class="ry-lang">${ctx.t(lab.lang)}</span>`);
+    const c = longCourses(ctx, typeof p['min_hours'] === 'number' ? p['min_hours'] : 10, strList(p, 'complete'), p['where']).find((x) => x.id === id);
+    const taught = c ? taughtHtml(ctx, c.rows) : '';
+    if (taught) extra.push(taught);
     const back = ctx.href('site:courses');
     if (back) extra.push(`<a class="ry-back" href="${esc(back)}">${ctx.b({ en: 'All courses', he: 'כל הקורסים' })}</a>`);
     if (!extra.length) return html;

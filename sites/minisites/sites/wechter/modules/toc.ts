@@ -2,15 +2,13 @@
  * The framework `toc`, leaving out children that are not sections. Some works list their
  * maamarim (`piece:` subjects) beside their volumes (Sefer HaMaamarim Melukat): those cells
  * would duplicate the maamarim index, so `drop` leaves them out.
- * Named cells (volumes, front matter) are put in natural sid order (`v1` … `v6`; the data's
- * sibling order can put v5 first), and cells show the subject's short label where the data
- * gives one (`Subject.short`: "חלק א - תשרי-חשון" for "ספר המאמרים מלוקט - חלק א - …", whose
- * work the page already names).
+ * Named cells (volumes, front matter) follow the data's sibling order (`Subject.ord`), and cells
+ * show the subject's short label where the data gives one (`Subject.short`: "חלק א - תשרי-חשון"
+ * for "ספר המאמרים מלוקט חלק א - …", whose work the page already names).
  * With `drop`, the grid is built here with the dropped children left out first, so a section
  * whose children are all dropped is a cell and not an empty heading (see `grid`).
  * params: those of `toc`, and `drop?: [sid…]` (a trailing * matches a prefix, e.g. "piece:*");
- *   `labels?: {sid: {he,en}}` hand-written cell labels where the data's label is wrong (see
- *   wechter.md "Data gaps"); `links?: [{href, label:{he,en}}]` a line of links under the heading.
+ *   `links?: [{href, label:{he,en}}]` a line of links under the heading.
  */
 import type { Bilingual, Subject } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
@@ -25,15 +23,6 @@ export function dropCells(html: string, pats: string[]): string {
     const s = sid.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
     return pats.some((x) => (x.endsWith('*') ? s.startsWith(x.slice(0, -1)) : s === x)) ? '' : all;
   }).replace(/<ul class="ms-toc-front" aria-label="front matter"><\/ul>/g, '');
-}
-
-function frontOrder(html: string): string {
-  return html.replace(/(<ul class="ms-toc-front"[^>]*>)(.*?)(<\/ul>)/gs, (_a, open: string, body: string, close: string) => {
-    const cells = body.match(/<li class="ms-cell[^"]*" data-sid="[^"]*">.*?<\/li>/gs) ?? [];
-    const sid = (c: string) => /data-sid="([^"]*)"/.exec(c)?.[1] ?? '';
-    cells.sort((a, b) => sid(a).localeCompare(sid(b), 'en', { numeric: true }));
-    return open + cells.join('') + close;
-  });
 }
 
 function isDropped(sid: string, pats: string[]): boolean {
@@ -96,10 +85,7 @@ const ryToc: ModuleDef = {
     const c = Object.create(ctx) as SiteCtx;
     c.href = (module, match, vars) => ctx.href(module === 'section' ? 'site:section' : module, match, vars) ?? ctx.href(module, match, vars);
     // Labels: the short label in each language that has one (the page names the work), else the label.
-    const labels = labelMap(route);
     c.subjectHtml = (sid) => {
-      const l = labels[sid];
-      if (l) return ctx.b(l);
       const s = ctx.subject(sid);
       return s?.short ? bi(s.short.en ?? s.label_en, s.short.he ?? s.label_he) || ctx.subjectHtml(sid) : ctx.subjectHtml(sid);
     };
@@ -109,17 +95,11 @@ const ryToc: ModuleDef = {
     const body = pats.length && ws
       ? pageHead(ctx, ctx.subjectHtml(work), ctx.statsHtml(rowsUnder(ctx, ctx.rows, work), true)) + `<div class="ms-toc">${grid(c, ws, bool(params(route), 'hide_empty', false), 0, pats)}</div>`
       : dropCells(toc.render(page, route, c), pats);
-    const html = oneTeacher(ctx, frontOrder(body));
+    const html = oneTeacher(ctx, body);
     return withLinks(ctx, route, html);
   },
 };
 export default ryToc;
-
-/** `labels` route param: hand-written labels by subject sid. */
-export function labelMap(route: { params?: Record<string, unknown> }): Record<string, Bilingual> {
-  const l = route.params?.['labels'];
-  return l && typeof l === 'object' ? (l as Record<string, Bilingual>) : {};
-}
 
 /** `links` route param: a line of site-relative links under the page heading. */
 export function withLinks(ctx: SiteCtx, route: { params?: Record<string, unknown> }, html: string): string {
