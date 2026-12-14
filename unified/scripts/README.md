@@ -128,6 +128,7 @@ The `subjects` stage leaves these in `ctx.state` for later stages (all in memory
 | Key | Shape |
 |---|---|
 | `subjects.item_facets` | `{hm item id (int): facet dict}`, one per row of `hm_items` (link items included) |
+| `subjects.title_work` | `{hm item id (int): work id}`: the work the item's title names (`extract_title`), when it is in `data/vocab/works.json`; read by `rec_facts.py`'s `title_work` fill (row 24) |
 | `subjects.otzer_facets` | `{otzer shiur_id (int): facet dict}`, one per otzer class; a class's audio files are its `part_ids` |
 | `subjects.piece_sid` | `piece_sid(owner, year, text) -> 'piece:<owner>:<year or 0>:<w1_w2_w3>'`; `owner` is a rebbe id when the year is known (`subjects.rebbe_of_year(year)`), else the work id |
 | `subjects.rebbe_of_year` | `rebbe_of_year(5738) -> 'rebbe'` (ranges in `data/vocab/rebbes.json`) |

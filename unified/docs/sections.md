@@ -40,7 +40,8 @@ So when a recording is on one chapter of a range, or on a particular sicha, that
 | method | rule | [V] rows | example |
 |---|---|---|---|
 | `title_narrow` | The folder is a numbered range and the title names a subset of it. Keep only the subset; never add a chapter the folder lacks. Not applied to the Rambam, and not when the row also has a named (front-matter) section of the work. | 63 (Kuntres HaAvoda 58) | `פרק ה - 4` (Kuntres HaAvoda folder `פרק א - פרק ז`) → `sec:kuntres_haavoda:5` |
-| `title` | A division word anywhere in the title, for a work with `section_words`, when the row has no section of the work. Or a named part of a work in `title_sections`. | 116 | `Kuntres Inyono … (Seif 15-16)` → seifim 15, 16; `אור התורה שיר השירים ד"ה הגידה לי` → `sec:or_hatorah:shir_hashirim` |
+| `title` | A division word anywhere in the title, for a work with `section_words`, when the row has no section of the work. Or a named part of a work in `title_sections`. | 116 (row 24: +6 introductions) |
+| `file_range` | Row 24: a work with a Latin `section_words` entry whose HM file name gives a range holding every numbered section the row has: the rest of the range. | 10 rows (22 sids) | `סעיף א - #1`, file `…_seif_1-3_…` → se'ifim 2, 3 added | `Kuntres Inyono … (Seif 15-16)` → seifim 15, 16; `אור התורה שיר השירים ד"ה הגידה לי` → `sec:or_hatorah:shir_hashirim` |
 | `ls_sicha` | Likkutei Sichos: the volume the title names, when the facets carry none or several. | 93 | `Likutei Sichos Chelek 27 (1) Bechukosei` → `sec:likkutei_sichos:v27` |
 | `hemshech` | A Samach-Vav or Ayin-Beis recording placed on a maamar of `vocab/hemshechim.json` gets that maamar's section `sec:<work>:<maamar key>` (level `maamar`). | 1,508 | `המשך תרס"ו ד"ה כי עמך – חלק ד` → `sec:hemshech_samach_vav:ki_imcha` |
 | `piece_vocab` | A Kuntres Acharon recording whose piece opens with words that `works.json` `piece_sections` lists gets that siman. | 14 | `קונטרס אחרון ד"ה הוכח תוכיח` → siman 9 |
@@ -69,6 +70,17 @@ What it gets wrong:
 - A title naming a chapter that is really the class's part narrows wrongly. The front-matter guard catches `תניא סיכום על דף השער – פרק ב'`; other such titles may remain.
 - Kuntres uMaayan rows naming two maamarim (`ג וד`) keep both (12 rows). This is right: they span two.
 - Hadran se'ifim are not read (26 rows): their titles name no se'if.
+
+### Row 24 (2026-12-14): se'if ranges from file names, and introductions
+
+Found while switching the sites to d1-13 (`sites/docs/integration-todo.md` row 24).
+
+**`file_range`.** The Yiddish Kuntres Inyana sessions mostly carried one se'if, or a range's two ends: the title names `סעיף א` (Reb Shlomo Kaplan's 5781 class) or `סעיף א- ג`, which the title fill read as 1 and 3. The HM file name gives the range: `01-kuntres_inyono_shel_toras_hachassidus_seif_1-3_reb_shlomo_kaplan_5781_kuin04_part_1`. `refine` now takes the item's `file_name`: for a work whose `section_words` include a Latin word (Kuntres Inyana `seif`), the numbers after it (`sections.file_divisions`: `seif_1-3` → 1, 2, 3; `seif_18-19,_21` → 18, 19, 21; `seif_4_footnote_30` → 4) are added when they hold every numbered section the row already has. The added ones are `file_range`; the title's keep their method. **[V]** 10 rows, 22 se'ifim: Reb Yoel Kahn's 6 (`סעיף ח- יא` was 8 and 11, now 8–11), Kaplan's 3 (4063 `סעיף א` → 1–3, 4064 → 3–4, 4065 → 5–7) and Reb Shmuel Shor's 47590 (`Seif 18-19, 21`, the title rule read 18–19; 21 added). Left as they are: a file that disagrees with the title (Kaplan's 4071: title `סעיף טו`, file `seif_16`; 1 row), a chain the name does not resolve (`seif_14-19-21`: 14 and 19–21, or 14–19 and 21? 2184 keeps no se'if), and files with no se'if (Reb Shalom Charitonov's 14 and Korf's 7 Yiddish sessions). Hand vocabulary: none.
+
+**Introductions.** The source names them; the vocabulary did not map the names (`vocab/works.json`, hand):
+- Likkutei Amarim: `section_aliases` `הקדמה` → `הקדמת_המלקט`. HM files 10 categories `הקדמה` under the work (Yiddish library: Reb Yoel Kahn, Reb Shlomo Majeski, jacobson's 627, Reb Chaim Shalom Deitsch, Reb Mendel Perlow, …). The section's Hebrew label is now set in `section_labels` (`הקדמת המלקט`), since the commonest source label would otherwise become the bare `הקדמה`. `הקדמה` is also in `vocab/genres.json` `structural` (a folder word), which won before; now a structural label that the path's work lists in `section_aliases` is that work's section (`subjects.py` `fold`). **[V]** 16 rows. `title_sections` `author's forward` / `author's foreword` → `הקדמת_המלקט`: jacobson's English 11289, 11290 (`Author's Forward: Discovering Your Personal Path to G-d`, in HM's `Overview` folder with the course's historical and general overviews, which stay without a section: they are not part of the sefer).
+- Shaar HaYichud VehaEmunah: `title_sections` `הקדמה` → `חינוך_קטן` (Chinuch Katan is the gate's introduction). **[V]** 3 otzer rows titled `שער היחוד והאמונה (הקדמה)` (baruch-wilhelm's 1006989, Reb Zalman Gopin's 1005221, 1005232). The title rule runs only when the row has no section of the work, so `הקדמה - פרק א` (already `הקדמה_פרק`) is untouched.
+- Pirkei Avos: a new front-matter section `sec:pirkei_avos:הקדמה` (label הקדמה / Introduction, ord 1, before chapter 1): `section_aliases` `introduction`, `הקדמה`, `title_sections` the same. **[V]** 8 rows: baruch-wilhelm's 1008228 `הקדמה לפרקי אבות` and the 7 rows of Reb Gershon Avtzon's English `Introduction` folder, which HM lists under Pirkei Avos in each of its six months (`Introduction Kol Yisroel`, and two `Reb Chanaya ben Akashya` rows HM filed there, the mishna said after each chapter). That English label is new to the subjects' English named-section queue: one open `unmapped_label` review row (`lk:528305539637`) with this section as its suggestion.
 
 ## 2. Subject columns (gap 7)
 
@@ -205,6 +217,7 @@ Sid owners are unchanged (owner decision 4).
 ## Left open
 
 - Hadran se'ifim (26 rows): there is no evidence in the titles.
+- Kuntres Inyana: 4071 (title se'if 15, file 16) and 2184 (`seif_14-19-21`) need a listen.
 - Kuntres Acharon (5 rows): see section 1.
 - Maamar rows with no piece and no ד"ה:
   - wechter 25;

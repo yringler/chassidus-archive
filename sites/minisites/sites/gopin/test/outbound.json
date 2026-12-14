@@ -9,7 +9,7 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 129
+   "pages": 130
   },
   {
    "href": "/hemshechim/samach-vav/",
@@ -476,13 +476,20 @@
    "pages": 1
   },
   {
+   "href": "/tanya/shaar-hayichud/k374zjeje/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/k374zjeje/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/gopin/",
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 129
+   "pages": 130
   }
  ],
  "archive_rows": {

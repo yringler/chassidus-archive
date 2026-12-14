@@ -44,6 +44,9 @@ Team 4 (d1-12) additions, rules in ../docs/classes-courses.md:
   the language).
 - name method `hm_path_work` (series_name_work): a `Series #n` category under a teacher category is named
   by the nearest ancestor that is not structural, a teacher or a series (`תניא - לקוטי אמרים / Series #1`).
+- name method `hm_path_less_speaker` (series_name_work, row 24): a teacher's own category under a work,
+  section or piece is named by that parent's title alone (`Tanya - Likutei Amarim`, not `… / Reb Yossi
+  Jacobson`): the teacher is the series' `speaker_id`.
 
 Emits: series (key ser_id), series_links (key key).
 ctx.state:
@@ -91,11 +94,16 @@ def series_name_work(path):
     """(name, method) of an HM series. A `Series #n` category under a teacher's category (`ר' חיים שלום דייטש /
     Series #1`) is named by the nearest category above the teacher that is not structural, a teacher or a
     series (its work, section or piece: `תניא - לקוטי אמרים / Series #1`), method `hm_path_work`; any other
-    series keeps `series_name`, method `hm_path`."""
+    series keeps `series_name`, method `hm_path`. A teacher's category under a work, section or piece
+    (`Tanya - Likutei Amarim / Reb Yossi Jacobson`) is named by that parent alone, method `hm_path_less_speaker`:
+    the series' `speaker_id` already says whose it is (2026-12-14, integration-todo row 24)."""
     if len(path) > 2 and path[-1]['seg'] == 'series' and path[-2]['seg'] == 'speaker':
         up = next((x for x in reversed(path[:-2]) if x['seg'] not in NAME_SKIP and x['label'].strip()), None)
         if up is not None:
             return f"{up['label'].strip()} / {path[-1]['label'].strip()}", 'hm_path_work'
+    if len(path) > 1 and path[-1]['seg'] == 'speaker' and path[-2]['seg'] not in NAME_SKIP \
+            and path[-2]['label'].strip():
+        return path[-2]['label'].strip(), 'hm_path_less_speaker'
     return series_name(path), 'hm_path'
 
 

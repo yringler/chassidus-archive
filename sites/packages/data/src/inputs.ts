@@ -68,7 +68,7 @@ export interface URecording {
   /** A trailing part marker of the title (unified; text_fields.title_part). Absent on teacher rows. */
   title_stem?: string | null;
   title_part?: number | null;
-  title_part_method?: 'hash' | 'part_word' | 'chelek' | null;
+  title_part_method?: 'hash' | 'part_word' | 'chelek' | 'hm_file_part' | null;
   /** Sefer HaMitzvos: the mitzvos the title names (unified; text_fields.mitzvos). */
   mitzvos?: { p: number[]; n: number[] } | null;
   mitzvos_method?: 'title' | null;

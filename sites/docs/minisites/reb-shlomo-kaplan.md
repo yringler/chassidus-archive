@@ -81,7 +81,7 @@ Still open:
 - **Page reference** (`page_ref`): about 319 file names carry `page_<n>`; Torah Or / Likkutei Torah titles carry the daf. Not asked of the data teams yet.
 - **Biography** for /about/: in no source (row 14).
 - **English names** for the 9 Derech Mitzvosecha mitzvos and 70 maamarim: their subjects have no `label_en` (no English source), so `name_en` is null.
-- The Yiddish Kuntres Inyana sessions mostly carry one se'if while their file names name a range (`seif_1-3`); the title names only the first. Worth a look upstream.
+- Kuntres Inyana se'if ranges: **done upstream** (integration row 24, `section_method` `file_range`). Where the file name gives a range (`seif_1-3`) that holds the title's se'if, the session carries the whole range: 4063 is se'ifim 1–3, 4064 3–4, 4065 5–7, so the se'if table lists them on every se'if they cover. Left: 4071's title says se'if 15 and its file 16 (it keeps 15). No site change: the table already reads `section`.
 
 ## Acceptance
 - Home total is 420 recordings, 418 h.

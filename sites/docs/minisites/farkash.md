@@ -68,7 +68,7 @@ Fix upstream (`unified/`, `otzer/`, `chassidus/`), with a `*_method` field and a
 9. **Recording dates and spoken language: done in part.** `class_date` states a year on 54 of 67 talks (shown), 13 of 57 weekly classes (shown) and the day of all 22 farbrengen rows (their order). The courses (Sefer HaMaamarim, Tanya; 385 rows) have only an upload `ceiling` (otzer 2014–2020), so there is still no "by year taught" view. `spoken_lang` is set on 452 rows (`otzer_lang` 442, `otzer_match` 10); the 79 other HM rows are null, and the row chip still shows `l`.
 10. **A year's Rebbe: done.** The 5680 rows that named the Rashab and the Rayatz carry the Rayatz alone (`rebbe_method` `piece_owner`, 4 rows); the site takes the rows' `rebbe` and fails the build if a book's rows name two.
 11. **Piece English labels. Open** (`label_en` on farkash's pieces: no English source); English chrome shows the Hebrew ד"ה.
-12. **New, for upstream:** HM row 20178 ("שיעור שבועי על הפרשה", series 391490085) carries `sec:sefer_hamaamarim:rayatz:5687` (a `cluster` fill) with no `work`; it is in `/weekly/` with its series and on no year page.
+12. **HM 20178's stray section: done upstream** (integration row 24). 20178 ("שיעור שבועי על הפרשה", series 391490085) is the same file as Reb Berel Korf's 20179 (`מאמרים לעיונא`), and the duplicate-cluster fill had copied 20179's `sec:sefer_hamaamarim:rayatz:5687` to it with no `work`. The fill no longer copies from another speaker's copy with another title, so 20178 carries no section; it stays in `/weekly/` with its series. The site had no workaround.
 
 ## Acceptance
 - Selection 531 rows / 309.4 h **[V]**.

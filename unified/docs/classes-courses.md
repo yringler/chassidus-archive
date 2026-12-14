@@ -42,6 +42,8 @@ Before gap 19 the first and third steps were the item's own: its series (HM file
 - **`hm_shelf`** (4): a shelf listed by hand in the same file (`29149` שיעורים מיוחדים, the weekly shiur of several teachers) gives each speaker with 5 or more recordings there a series, ser_id 100,000,000 + category × 10,000 + speaker (`שיעורים מיוחדים / ר' אשר פרקש`, 391490085, 58 rows; name method `hm_shelf_speaker`).
 - **`otzer_subject`** (21): otzer classes with a speaker and no work, grouped by speaker, otzer subject terms and language (at least 5 classes), named by otzer's own subject label and the language (`פרשה ומועדים (אידיש)`, name method `otzer_subject_lang`). Farkash's 66 Yiddish talks are series 1045602.
 
+**Series named by the work, not the teacher** (`name_method` `hm_path_less_speaker`, row 24, 2026-12-14): a teacher's own category under a work, section or piece (`series_method` `hm_speaker_work`) was named `<work> / <teacher>` (`Tanya - Likutei Amarim / Reb Yossi Jacobson`, 55898). It is now the parent's title alone, `Tanya - Likutei Amarim`: the teacher is the series' `speaker_id`, and every site that shows a series shows it under or beside its speaker. **[V]** 95 series (all 95 `hm_speaker_work`). A teacher's category whose parent is structural keeps its own title (`hm_path`): it has nothing else to be named by. Search lists series by name alone, so two teachers' Likkutei Amarim series now read the same there; the page each opens names the teacher.
+
 **Series names** (`name_method` `hm_path_work`, 50): a `Series #n` category whose parent is a teacher's category was named `<teacher> / Series #1`; it is now named by the nearest category above the teacher that is not structural, a teacher or a series: Reb Chaim Shalom Deitsch's 716 / 722 are `תניא - לקוטי אמרים / Series #1` and `/ Series #2`. The teacher is `speaker_id`. HM serves no other name for these series.
 
 **A mirrored course** (`placements.series_ids`, `series_ids_method`): the canonical row of a tier-A cluster also takes the series of the cluster's other members (method `cluster`; its own series is `own`). **[V]** 2,243 rows gain one; 497 of them had no series. Gopin: 1007594 101 rows, 1007585 9, 1008770 7, 1003465 12, the 129 the site counted.
@@ -72,6 +74,8 @@ A course is one speaker's recordings of one thing he taught. The rule is the joi
 | `unit` | its largest class of the same speaker, then the lowest uid | 1,517 |
 | `stem` | `title_stem` | 358 |
 
+**Languages** (row 24, 2026-12-14). A course's `langs` are codes (`courses.lang_codes`): HM's library code as it is (`yi`, `en`), otzer's `lang` term mapped as `spoken_lang.py` does (אידיש `yi`, לשון הקודש `he`, אנגלית `en`). Before, the raw labels were listed side by side, so a course on both sites read `["yi","אידיש"]` (112 courses, 1050743083049 among them) and an otzer-only Hebrew course `["לשון הקודש"]`. **[V]** after: `yi` 2,720, `he` 699, `en` 479, `["he","yi"]` 79, `["en","yi"]` 7 (all 3,984 courses have one). They remain the sources' labels, not the spoken language: an HM item in the Yiddish library may be spoken in Hebrew (`spoken_lang`).
+
 A non-canonical recording takes its canonical member's course (`cluster`). **[V]** 3,847 courses; 27,743 recordings in one (team 3 tags 731 otzer talks `genre:ideas`, which are in no course). `missing_parts` (method `part_numbers`) lists the numbers from 1 to the highest part number (`title_part`, else `part_no`) that no member carries (308 courses have one). `course_ord` (method `speaker_work_place`) ranks all courses: speaker (most recordings first), the course's top work in book order, its first recording's parsha or section, its hemshech maamar, its year, its first rid.
 
 **Check against Kaplan.** Over Reb Shlomo Kaplan's canonical rows the pipeline gives 120 courses (80 piece, 22 unit, 9 section, 6 stem, 3 work_year), the same 120 member sets the site's join gives on the data before this change; the `class` rule changes none of his.
@@ -91,6 +95,6 @@ Added in the upstream-gaps round (sites integration-todo row 21), `courses.py` `
 
 - `recordings/`: `title_part_method` value `chelek` (with `title_stem`, `title_part`).
 - `classes/`: `class_method`, `speaker_id`, `lang`, `lang_method`, `work`, `work_method`, `piece_sid`, `primary_parts`, `run_no`, `runs`, `run_method`; `title_method` values `chelek_stem`, `speaker_parent`.
-- `series/`: `series_method`, `series_pos_method`; `name_method` values `hm_path_work`, `hm_shelf_speaker`, `otzer_subject_lang`; new series rows of the three new methods.
+- `series/`: `series_method`, `series_pos_method`; `name_method` values `hm_path_work`, `hm_shelf_speaker`, `otzer_subject_lang` (and, row 24, `hm_path_less_speaker`); new series rows of the three new methods.
 - `placements/` (new, key `rid`): `class_uid`, `class_ord`, `class_method`, `series_pos`, `series_ids`, `series_ids_method`, `course_id`, `course_method`. A separate dataset because the recordings shards are within 4% of the 256 KB cap.
 - `courses/` (new, key `key`); `subject`, `year`, `name_en`, `name_en_method` (upstream-gaps round).

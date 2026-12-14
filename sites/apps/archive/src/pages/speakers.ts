@@ -241,7 +241,7 @@ const SHORT_FACETS: ReadonlySet<Facet> = new Set<Facet>(['rebbe', 'work', 'genre
  * rebbes, works, genres and topics with fewer than `SLICE_MIN` recordings are listed too, linked
  * to their group below when the list has one.
  */
-function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: ReadonlySet<string> | null): string {
+function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: ReadonlySet<string> | null, indexed = false): string {
   const shown = (s: Subject) =>
     isSlice(cat, s.i) || (s.facet === 'work' && sliceCount(cat, s.i) === cat.rows.length) || (anchors !== null && SHORT_FACETS.has(s.facet));
   const subjects = [...cat.by.keys()].map((i) => model.subjects[i]!).filter(shown);
@@ -281,9 +281,9 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
     );
   };
 
-  const blocks: { head: string; body: string; n: number }[] = [];
-  const block = (head: string, body: string) => {
-    if (body) blocks.push({ head, body, n: (body.match(/<li\b/g) ?? []).length });
+  const blocks: { head: string; body: string; n: number; closed?: boolean }[] = [];
+  const block = (head: string, body: string, closed = false) => {
+    if (body) blocks.push({ head, body, n: (body.match(/<li\b/g) ?? []).length, closed });
     return '';
   };
   const chips = (facets: readonly Facet[]) => {
@@ -303,7 +303,8 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
   const lang = [...langs]
     .sort((a, b) => b[1] - a[1])
     .map(([l, n]) => [`<a href="/languages/${l}">${ctx.ui(...(LANG_NAMES[l] ?? [l, l]))}</a>`, n] as [string, number]);
-  block(ctx.ui('Seforim', 'ספרים'), tree(['work']));
+  // When the list below has its own "On this page" (it names every work group again), the works start closed.
+  block(ctx.ui('Seforim', 'ספרים'), tree(['work']), indexed);
   for (const [f, h] of OUTLINE) block(ctx.ui(...h), f.includes('calendar') || f.includes('parsha') ? tree(f) : chips(f));
   block(ctx.ui('Languages', 'שפות'), countChips(ctx, lang));
   // Each kind of subject is a closed block with its count once they pass two screens together.
@@ -375,9 +376,10 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
       sub: bySeries(ctx, model),
     };
     const sorted = sortGrouped(model, cat.rows, g);
-    what = outline(ctx, model, sp, cat, new Set(sorted.map((o) => g.key(o))));
     const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
-    list = sorted.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${gridIndex(ctx, model, b)}${b.html}</section>` : '';
+    const index = gridIndex(ctx, model, b);
+    what = outline(ctx, model, sp, cat, new Set(sorted.map((o) => g.key(o))), index !== '');
+    list = sorted.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${index}${b.html}</section>` : '';
   }
   const srcs = (Object.keys(sp.by_src) as (keyof typeof sp.by_src)[]).filter((k) => (sp.by_src[k] ?? 0) > 0);
   const main =

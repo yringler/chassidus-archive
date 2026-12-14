@@ -68,6 +68,7 @@ export interface Stop {
   title: Bilingual;
   /** Short label for the grid, prev/next and breadcrumbs. */
   short: Bilingual;
+  /** The chapter's section; for the opening part, the front-matter section its rows carry (if one). */
   sid: string | null;
   rows: RecordingDetail[];
 }
@@ -108,16 +109,23 @@ export function course(ctx: SiteCtx, key: string): Course {
     const before = part(p['before']);
     const after = part(p['after']);
     const all = ctx.rows.filter((r) => r.series_id === series);
-    // A row's chapter: its `section` whose parent is the course's work.
+    // A row's chapter: its numbered `section` (`Subject.n`) whose parent is the course's work. A section
+    // there with no number is the sefer's front matter (`Subject.level` front_matter: the author's
+    // introduction, הקדמת המלקט): its rows open the course with the rows that have no section.
     const ws = ctx.subject(work);
-    const chapterOf = (r: RecordingDetail) => r.section.find((sid) => ws !== undefined && ctx.subject(sid)?.parent === ws.i);
+    const under = (r: RecordingDetail) => r.section.filter((sid) => ws !== undefined && ctx.subject(sid)?.parent === ws.i);
+    const chapterOf = (r: RecordingDetail) => under(r).find((sid) => ctx.subject(sid)?.n != null);
+    const frontOf = (r: RecordingDetail) => under(r).find((sid) => ctx.subject(sid)?.level === 'front_matter');
     const chapters = new Map<string, RecordingDetail[]>();
     const pre: RecordingDetail[] = [];
     const post: RecordingDetail[] = [];
+    const fronts = new Set<string>();
     for (const r of all) {
       const sid = chapterOf(r);
+      const fm = sid ? undefined : frontOf(r);
+      if (fm) fronts.add(fm);
       if (sid) chapters.set(sid, [...(chapters.get(sid) ?? []), r]);
-      else if (r.class_kind?.kind === 'summary') post.push(r);
+      else if (!fm && r.class_kind?.kind === 'summary') post.push(r);
       else pre.push(r);
     }
     if (pre.length && !before) throw new Error(`jacobson course ${key}: ${pre.length} rows have no chapter and the course has no "before" part (${pre.slice(0, 5).map((r) => r.id).join(', ')})`);
@@ -131,7 +139,9 @@ export function course(ctx: SiteCtx, key: string): Course {
       return { key: String(n), n, path: `${base}${n}/`, title, short: title, sid, rows: byLesson(rows) };
     }).sort((a, b) => (a.n as number) - (b.n as number));
     const stops: Stop[] = [];
-    if (before && pre.length) stops.push({ key: before.key, n: null, path: before.path, title: before.title, short: before.short, sid: null, rows: byLesson(pre) });
+    // The opening stop's section, when its rows name exactly one (the "also" list reads it).
+    const preSid = fronts.size === 1 ? [...fronts][0] as string : null;
+    if (before && pre.length) stops.push({ key: before.key, n: null, path: before.path, title: before.title, short: before.short, sid: preSid, rows: byLesson(pre) });
     stops.push(...chStops);
     if (after && post.length) stops.push({ key: after.key, n: null, path: after.path, title: after.title, short: after.short, sid: null, rows: byLesson(post) });
     const ordered = stops.flatMap((s) => s.rows);

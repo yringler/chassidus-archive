@@ -663,10 +663,11 @@ export interface RecordingDetail {
   /**
    * A title that ends in a part marker (unified `title_stem`, `title_part`, `title_part_method`):
    * `stem` is the title without it, `n` the number, `method` `hash` (`… #2`), `part_word`
-   * (`… - Part 2`). Rows of one unit with the same `stem` are the parts of one story or class.
+   * (`… - Part 2`), `hm_file_part` (row 24: HM items of one title with no marker whose file names end in
+   * `_part_<n>`). Rows of one unit with the same `stem` are the parts of one story or class.
    * Present only when the title has a marker. Added in pipeline d1-6; absent in older builds and the fixture.
    */
-  title_part?: { stem: string; n: number; method: 'hash' | 'part_word' | 'chelek' };
+  title_part?: { stem: string; n: number; method: 'hash' | 'part_word' | 'chelek' | 'hm_file_part' };
   /**
    * Sefer HaMitzvos rows: the mitzvos the title names (unified `mitzvos`, method `title`):
    * `p` positive, `n` negative, in title order. Present only when there are any.
@@ -1063,7 +1064,7 @@ export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
 /** Data gaps (team 3), unified `recording_facts/`: see `RecordingDetail.part_no_method` and the fields after it. */
 export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title';
 export type ClassKind = 'summary' | 'supplement' | 'course_part';
-export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
+export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
 export type AudioStatus = 'dead' | 'dead_has_copy';
 export interface Occasion {
   label: string;
@@ -1217,9 +1218,11 @@ export interface SeriesSegment {
  * Team 4 (d1-12): `hm_path_work`: an HM `Series #n` under a teacher's category, named by the work (or
  * section, or piece) above the teacher (`תניא - לקוטי אמרים / Series #1`); `hm_shelf_speaker`: a shared
  * shelf's series of one speaker (`שיעורים מיוחדים / ר' אשר פרקש`); `otzer_subject_lang`: an otzer group of
- * classes with no work, by otzer's subject label and language (`פרשה ומועדים (אידיש)`).
+ * classes with no work, by otzer's subject label and language (`פרשה ומועדים (אידיש)`). Row 24:
+ * `hm_path_less_speaker`: a teacher's category under a work, section or piece, named by that parent alone
+ * (`Tanya - Likutei Amarim`; the teacher is `speaker_id`).
  */
-export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_shelf_speaker' | 'otzer_subject_lang';
+export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang';
 
 /**
  * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):

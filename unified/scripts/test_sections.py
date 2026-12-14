@@ -96,6 +96,49 @@ def test_label_from_titles():
     assert PI.label_from_titles('piece:rayatz:5703:יוט_של_רה', ['שיעור ללא ד"ה']) is None
 
 
+def test_file_divisions():
+    fd = SE.file_divisions
+    assert fd('01-kuntres_inyono_shel_toras_hachassidus_seif_1-3_reb_yoel_kahn_kuin01_part_1', ['seif']) == [1, 2, 3]
+    assert fd('16-kuntres_inyono_shel_toras_hachassidus_seif_18-19,_21_reb_shmuel_shor_kuin08_part_16',
+              ['seif']) == [18, 19, 21]
+    assert fd('04-kuntres_inyono_shel_toras_hachassidus_seif_4_footnote_30_reb_moshe_gourarie_kuin08_part_4',
+              ['seif']) == [4]
+    assert fd('03-kuntres_inyono_shel_toras_hachassidus_seif_14-19-21_reb_yoel_kahn_kuin02_part_3', ['seif']) == []
+    assert fd('x_seif_9-3_y', ['seif']) == [] and fd(None, ['seif']) == [] and fd('x_perek_1-3', ['seif']) == []
+
+
+def _facets(work, section=()):
+    return {'work': list(work), 'section': list(section), 'parsha': [], 'cal': [], 'cal_role': {}, 'year': [],
+            'from_title': [], 'section_method': None}
+
+
+def test_refine_file_range():
+    w = 'work:kuntresim/inyana_shel_toras_hachassidus'
+    sec = 'sec:kuntresim/inyana_shel_toras_hachassidus:'
+    d = SE.refine(V, _facets([w], [sec + '1']), 'סעיף א - #1', (),
+                  '01-kuntres_inyono_shel_toras_hachassidus_seif_1-3_reb_shlomo_kaplan_5781_kuin04_part_1')
+    assert d['section'] == [sec + '1', sec + '2', sec + '3']
+    assert d['section_method'] == {sec + '2': 'file_range', sec + '3': 'file_range'}
+    # the title says 15 and the file 16: keep the title
+    d = SE.refine(V, _facets([w], [sec + '15']), 'סעיף טו - #9', (),
+                  '09-kuntres_inyono_shel_toras_hachassidus_seif_16_reb_shlomo_kaplan_5781_kuin04_part_9')
+    assert d['section'] == [sec + '15'] and d['section_method'] is None
+
+
+def test_refine_introductions():
+    d = SE.refine(V, _facets(['work:tanya', 'work:tanya/likkutei_amarim']),
+                  "Author's Forward: Discovering Your Personal Path to G-d")
+    assert d['section'] == ['sec:tanya/likkutei_amarim:הקדמת_המלקט']
+    d = SE.refine(V, _facets(['work:tanya', 'work:tanya/shaar_hayichud']), 'שער היחוד והאמונה (הקדמה)')
+    assert d['section'] == ['sec:tanya/shaar_hayichud:חינוך_קטן']
+    d = SE.refine(V, _facets(['work:pirkei_avos']), 'הקדמה לפרקי אבות')
+    assert d['section'] == ['sec:pirkei_avos:הקדמה'] and d['section_method'] == {'sec:pirkei_avos:הקדמה': 'title'}
+
+
+def test_title_names_likkutei_torah():
+    assert SU.extract_title(V, None, "שיעור חדש! לקו''ת סוכות")['work'] == 'likkutei_torah'
+
+
 if __name__ == '__main__':
     n = 0
     for name, fn in sorted(globals().items()):
