@@ -76,31 +76,61 @@ export interface Fact {
   y: number[];
 }
 
-/** Canonical rows, optionally one speaker's (`sp`), in ordinal order. */
+/** One row's fact (its rebbes, top-level works and years through the subject tree). */
+export function factOf(x: RecordingIndex, look: Look, o: Ordinal): Fact {
+  const r = new Set<number>();
+  const w = new Set<number>();
+  const y: number[] = [];
+  for (const i of x.f[o] ?? []) {
+    const rb = look.rebbeOf[i]!;
+    if (rb !== NONE) r.add(rb);
+    const tw = look.topWork[i]!;
+    if (tw !== NONE) w.add(tw);
+    const yy = look.yearOf[i]!;
+    if (yy) y.push(yy);
+  }
+  return { o, sp: x.sp[o] ?? null, h: (x.d[o] ?? 0) / 3600, r: r.size ? [...r] : [NONE], w: w.size ? [...w] : [NONE], y };
+}
+
+/**
+ * A zichronos piece (index `pc`) whose full recording is in the same set (all rows, or the same
+ * speaker's): the set shows the full recording and reaches the piece from it (data-layer.md#zichronos),
+ * so the piece is not a fact of its own. A piece inside another speaker's recording (a clip of the
+ * Rebbe's voice in one of Rabbi Seligson's) stays.
+ */
+export function foldedHere(x: RecordingIndex, o: Ordinal, sp?: SpeakerId): boolean {
+  const full = x.pc?.[o];
+  return full != null && (sp === undefined || x.sp[full] === sp);
+}
+
+/** Canonical rows, optionally one speaker's (`sp`), in ordinal order; pieces folded (`foldedHere`). */
 export function facts(x: RecordingIndex, look: Look, sp?: SpeakerId): Fact[] {
   const out: Fact[] = [];
   for (let o = 0; o < x.n; o++) {
-    if (x.c[o] != null || x.dup?.[o]) continue; // copies and teacher-file duplicates
+    if (x.c[o] != null || x.dup?.[o]) continue; // copies and duplicates (teacher files, zichronos copies)
     if (sp !== undefined && x.sp[o] !== sp) continue;
-    const r = new Set<number>();
-    const w = new Set<number>();
-    const y: number[] = [];
-    for (const i of x.f[o] ?? []) {
-      const rb = look.rebbeOf[i]!;
-      if (rb !== NONE) r.add(rb);
-      const tw = look.topWork[i]!;
-      if (tw !== NONE) w.add(tw);
-      const yy = look.yearOf[i]!;
-      if (yy) y.push(yy);
-    }
-    out.push({
-      o,
-      sp: x.sp[o] ?? null,
-      h: (x.d[o] ?? 0) / 3600,
-      r: r.size ? [...r] : [NONE],
-      w: w.size ? [...w] : [NONE],
-      y,
-    });
+    if (foldedHere(x, o, sp)) continue;
+    out.push(factOf(x, look, o));
+  }
+  return out;
+}
+
+/** A folded piece and its full recording, as facts (`foldedHere`). */
+export interface Folded {
+  f: Fact;
+  full: Fact;
+}
+
+/** The pieces `facts` folded away for the same set (copies and duplicates left out). */
+export function folded(x: RecordingIndex, look: Look, sp?: SpeakerId): Folded[] {
+  const out: Folded[] = [];
+  const pc = x.pc;
+  if (!pc) return out;
+  for (let o = 0; o < x.n; o++) {
+    const full = pc[o];
+    if (full == null || x.c[o] != null || x.dup?.[o]) continue;
+    if (sp !== undefined && x.sp[o] !== sp) continue;
+    if (foldedHere(x, o, sp)) out.push({ f: factOf(x, look, o), full: factOf(x, look, full) });
   }
   return out;
 }
@@ -248,6 +278,20 @@ export function getFacts(x: RecordingIndex, look: Look, sp?: SpeakerId): Fact[] 
   return f;
 }
 
+const foldCache = new Map<string, Folded[]>();
+let foldIndex: RecordingIndex | null = null;
+/** `folded`, memoized like `getFacts`. */
+export function getFolded(x: RecordingIndex, look: Look, sp?: SpeakerId): Folded[] {
+  if (foldIndex !== x) {
+    foldCache.clear();
+    foldIndex = x;
+  }
+  const k = sp === undefined ? '*' : String(sp);
+  let f = foldCache.get(k);
+  if (!f) foldCache.set(k, (f = folded(x, look, sp)));
+  return f;
+}
+
 // ---------------------------------------------------------------------------------------------
 // The list under the charts (AGENTS.md "Pagination and counts"): at most FULL rows are listed in
 // full; above that, outlines whose entries open the matching Browse filter, with the count Browse
@@ -321,7 +365,7 @@ export function valuesOf(x: RecordingIndex, look: Look, dep: Int8Array, o: Ordin
  * reach stay on the page, or, when still more than FULL, are split by year of the text on this
  * page.
  */
-export function planList(x: RecordingIndex, look: Look, listed: readonly Fact[], sel: Sel, full = FULL): ListPlan {
+export function planList(x: RecordingIndex, look: Look, listed: readonly Fact[], sel: Sel, full = FULL, fold: readonly Folded[] = []): ListPlan {
   if (listed.length <= full) return { sections: [], rest: [...listed] };
   const expressible = sel.rebbe !== NONE && sel.work !== NONE;
   const reach = (f: Fact) =>
@@ -342,6 +386,13 @@ export function planList(x: RecordingIndex, look: Look, listed: readonly Fact[],
         const values = (o: Ordinal) => valuesOf(x, look, dep, o, level, d, under);
         const counts = new Map<number | string, number>();
         for (const f of reachable) for (const v of values(f.o)) counts.set(v, (counts.get(v) ?? 0) + 1);
+        // A folded piece is in Browse's result for a value its full recording does not reach (the
+        // full lacks the value, or the selection): it counts there, as Browse lists it.
+        for (const p of fold) {
+          if (!reach(p.f) || !pass(p.f, sel)) continue;
+          const fv = reach(p.full) && pass(p.full, sel) ? values(p.full.o) : [];
+          for (const v of values(p.f.o)) if (!fv.includes(v) && counts.has(v)) counts.set(v, counts.get(v)! + 1);
+        }
         // A level whose one value holds (nearly) every row is no split: look a level deeper, or skip it.
         if (counts.size >= 2 && Math.max(...counts.values()) < 0.95 * reachable.length) found = { values, counts };
         else if (level === 'se' || counts.size === 0) break;
@@ -368,7 +419,8 @@ export function planList(x: RecordingIndex, look: Look, listed: readonly Fact[],
     // whose own `from`/`to` selection lists exactly the counted rows.
     const counts = new Map<number, number>();
     for (const f of listed) for (const y of new Set(f.y)) counts.set(y, (counts.get(y) ?? 0) + 1);
-    if (counts.size >= 2) {
+    // Only when some of them carry a year (a year level above may already hold every row with one).
+    if (counts.size >= 2 && rest.some((f) => f.y.length)) {
       sections.push({ level: 'page', entries: [...counts].sort((a, b) => a[0] - b[0]).map(([v, n]) => ({ v, n })) });
       rest = rest.filter((f) => !f.y.length);
     }

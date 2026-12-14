@@ -55,9 +55,16 @@ function passes(o: number, f: F, except: string | null): boolean {
   for (const [g, sel] of Object.entries(f)) if (g !== except && !values(o, g).some((v) => sel.includes(v))) return false;
   return true;
 }
+/** A zichronos piece (index `pc`) is left out where its full recording is listed too: for a value, where the full recording passes and has it. */
+const pieceOf = (o: number): number | null => index.pc?.[o] ?? null;
 function brute(f: F, g: string): Map<V, number> {
   const out = new Map<V, number>();
-  for (let o = 0; o < index.n; o++) if (passes(o, f, g)) for (const v of values(o, g)) out.set(v, (out.get(v) ?? 0) + 1);
+  for (let o = 0; o < index.n; o++) {
+    if (!passes(o, f, g)) continue;
+    const full = pieceOf(o);
+    const fv = full !== null && passes(full, f, g) ? values(full, g) : [];
+    for (const v of values(o, g)) if (!fv.includes(v)) out.set(v, (out.get(v) ?? 0) + 1);
+  }
   return out;
 }
 
@@ -132,7 +139,7 @@ test('facet counts equal a brute-force count for 20 random filters', async ({ pa
     await ready(page);
     await openAll(page);
     let total = 0;
-    for (let o = 0; o < index.n; o++) if (passes(o, f, null)) total++;
+    for (let o = 0; o < index.n; o++) if (passes(o, f, null) && !(pieceOf(o) !== null && passes(pieceOf(o)!, f, null))) total++;
     expect(Number(await page.getAttribute('[data-testid=browse-total]', 'data-total')), url).toBe(total);
     const cache = new Map<string, Map<V, number>>();
     for (const [g, v, n] of await shown(page)) {

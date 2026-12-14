@@ -120,6 +120,19 @@ class Player {
     await this.#load(true, opts.start);
   }
 
+  /**
+   * Plays a row from second `at` (a chapter, or a zichronos piece inside its full recording): a seek
+   * when the row is already loaded, else the row is played from there.
+   */
+  async from(o: Ordinal, at: number): Promise<void> {
+    if (this.now?.o === o && this.core.track?.id === this.now.id) {
+      this.core.seek(at);
+      if (this.state !== 'playing' && this.state !== 'loading') await this.core.play();
+      return;
+    }
+    await this.play(o, { start: at });
+  }
+
   /** Plays queue item i. */
   async playAt(i: number): Promise<void> {
     if (!queue.jump(i)) return;

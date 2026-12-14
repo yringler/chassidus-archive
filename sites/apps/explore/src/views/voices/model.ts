@@ -34,6 +34,9 @@ export function voicesOf(index: RecordingIndex, keys: Set<SubjectIndex>): Voice[
       mine.add(o);
     }
   }
+  // A zichronos piece whose full recording is here too is reached from it (index `pc`).
+  const pc = index.pc;
+  if (pc) for (let k = rows.length - 1; k >= 0; k--) if (pc[rows[k]!] != null && mine.has(pc[rows[k]!]!)) mine.delete(rows.splice(k, 1)[0]!);
   // Copies folded into these rows, by source.
   const copySrc = new Map<Ordinal, Set<Src>>();
   for (let o = 0; o < index.n; o++) {
