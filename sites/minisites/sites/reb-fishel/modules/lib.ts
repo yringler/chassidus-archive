@@ -2,7 +2,8 @@
  * Helpers shared by reb-fishel's site modules (not a module itself: no route names it).
  *
  * Every row of the selection falls in exactly one **course** (`courseOf`), decided from fields
- * only, never from a title (AGENTS.md "Data first"). The ids it needs (two HM series, two HM
+ * only, never from a title. Second uploads are not here: the data pairs them (`hm_same_name`
+ * clusters, tier A) and the selection holds canonical rows only (AGENTS.md "Data first"). The ids it needs (two HM series, two HM
  * category units) are in site.json, on the home route's `params.courses`, so the whole site
  * reads them from one place:
  *
@@ -11,10 +12,12 @@
  * | `tanya`       | `series_id` = courses.tanya_series (HM series 614, Tanya ch. 1–10)               |
  * | `dm`          | `series_id` = courses.dm_series (HM series 19341, Derech Mitzvosecha)            |
  * | `farbrengens` | `genre` has `genre:farbrengen`                                                   |
- * | `weekly`      | `work` has `work:torah_or` or `work:likkutei_torah`                              |
+ * | `weekly`      | `work` has `work:torah_or` or `work:likkutei_torah`, and the row has a `parsha`  |
+ * |               | or a `section` (a place in the sefer)                                            |
  * | `folder`      | `piece_sid` is a piece whose `owner` is one of those works, or the row is in the |
  * |               | HM category unit courses.folder_unit (29149, "שיעורים מיוחדים")                   |
- * | `sichos`      | a `section` under `work:likkutei_sichos`, or the row is in unit courses.sichos_unit |
+ * | `sichos`      | a volume `section` (`Subject.level` `volume`) of `work:likkutei_sichos`, or the  |
+ * |               | row is in unit courses.sichos_unit                                               |
  * |               | (56077, HM's "Trending" folder, where Project Likkutei Sichos sits)              |
  * | `maamarim`    | `l` = en and the row is in an HM class (`units`)                                 |
  * | `more`        | everything else                                                                  |
@@ -24,6 +27,7 @@ import { esc, type PageSpec, type SiteCtx } from '../../../build/context';
 import course from '../../../framework/modules/course/index';
 import type { RouteConfig } from '../../../build/config';
 import { num } from '../../../framework/shared/format';
+import { hebYear } from '../../../framework/modules/util';
 
 export type Params = Record<string, unknown>;
 export type Course = 'weekly' | 'folder' | 'farbrengens' | 'tanya' | 'dm' | 'more' | 'maamarim' | 'sichos';
@@ -57,10 +61,11 @@ export function pieceOwner(ctx: SiteCtx, sid: string | null): string | null {
   return sid ? (ctx.model.pieces.get(sid)?.owner ?? null) : null;
 }
 
-function isSicha(ctx: SiteCtx, r: RecordingDetail): boolean {
-  return r.section.some((s) => {
+/** The row's Likkutei Sichos volume sections (`Subject.level` `volume` under `work:likkutei_sichos`). */
+export function sichosVolumes(ctx: SiteCtx, r: RecordingDetail): string[] {
+  return r.section.filter((s) => {
     const sub = ctx.subject(s);
-    return sub !== undefined && sub.parent !== null && ctx.model.subjects[sub.parent]?.sid === 'work:likkutei_sichos';
+    return sub !== undefined && sub.level === 'volume' && sub.parent !== null && ctx.model.subjects[sub.parent]?.sid === 'work:likkutei_sichos';
   });
 }
 
@@ -69,10 +74,11 @@ export function courseOf(ctx: SiteCtx, r: RecordingDetail): Course {
   if (r.series_id === c.tanya_series) return 'tanya';
   if (r.series_id === c.dm_series) return 'dm';
   if (r.genre.includes('genre:farbrengen')) return 'farbrengens';
-  if (r.work.some((w) => TOLT.has(w))) return 'weekly';
+  // A TO/LT row with no place in the sefer (its `work` filled from its piece, `fills`) stays in the folder.
+  if (r.work.some((w) => TOLT.has(w)) && (r.parsha.length || r.section.length)) return 'weekly';
   const owner = pieceOwner(ctx, r.piece_sid);
   if ((owner && TOLT.has(owner)) || r.units.some((u) => u.uid === c.folder_unit)) return 'folder';
-  if (isSicha(ctx, r) || r.units.some((u) => u.uid === c.sichos_unit)) return 'sichos';
+  if (sichosVolumes(ctx, r).length || r.units.some((u) => u.uid === c.sichos_unit)) return 'sichos';
   if (r.l === 'en' && r.units.length) return 'maamarim';
   return 'more';
 }
@@ -97,6 +103,21 @@ export function nh(ctx: SiteCtx, rows: RecordingDetail[]): string {
 export function ledgerLine(ctx: SiteCtx, label: string, rows: RecordingDetail[], href: string | null, sub?: string): string {
   const inner = `<span class="rf-l-t">${label}</span>${sub ? `<span class="rf-l-sub">${sub}</span>` : ''}${nh(ctx, rows)}`;
   return `<li>${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
+}
+
+/**
+ * "Taught 5783, 5785" as a tag: the Hebrew years the rows were given in, from the date a source states
+ * (`class_date.taught_year`; never `ceiling`), with "N of M dated" when not every row has one. Empty
+ * when no row is dated.
+ */
+export function taughtTag(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const ys = rows.map((r) => r.class_date?.taught_year ?? null).filter((y): y is number => y !== null);
+  if (!ys.length) return '';
+  const uniq = [...new Set(ys)].sort((a, b) => a - b);
+  const part = ys.length < rows.length;
+  const en = `Taught ${uniq.join(', ')}${part ? ` · ${num(ys.length)} of ${num(rows.length)} dated` : ''}`;
+  const he = `נלמד ${uniq.map(hebYear).join(', ')}${part ? ` · ${num(ys.length)} מתוך ${num(rows.length)} מתוארכים` : ''}`;
+  return `<span class="rf-tag">${t2(en, he)}</span>`;
 }
 
 /** A short note under a page head. */

@@ -7,7 +7,8 @@
  *   series: id             the course's series (`series_id`)
  *   work: sid              the part of the sefer; a row's chapter is its `section` under it
  *   chapters?: number      chapters the sefer has: the rest show as "not recorded" cells
- *   before?, after?: {key, path, title, short, rids}   the parts around the chapters (no section in the data)
+ *   before?, after?: {key, path, title, short}   the parts around the chapters: the rows with no chapter
+ *                          (no section in the data), summaries (`class_kind`) after, the rest before
  *   intro?: {he,en}        a paragraph under the heading
  *   others?: path          another mini-site's page of the same chapter (`/tanya/likkutei-amarim/:n/`)
  *   also?: {title, where}  this teacher's other classes on the chapter (by `section`), under the list
@@ -15,13 +16,14 @@
  * The grid page: progress and next-up over the whole course, the parts in order, the chapter grid
  * (each cell its class count, hours and a bar that fills as the visitor listens). A stop page: its
  * classes in `units[].ord` order with mark-heard toggles, the next stop's link after the last one,
- * the chapter strip, and links out.
+ * the chapter strip, and links out. Each row is labelled with its taped lesson and side (`lesson`),
+ * so the two sides of one lesson read as one class.
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec } from '../../../build/context';
 import { hours, num } from '../../../framework/shared/format';
 import { siblings } from '../../../framework/modules/util';
-import { bil, course, othersHref, params, progressHtml, stopShard, t2, type Course, type Stop } from './lib';
+import { bil, course, lessonCount, lessonX, othersHref, params, progressHtml, stopShard, t2, type Course, type Stop } from './lib';
 
 function head(ctx: Parameters<ModuleDef['render']>[2], title: string, sub: string): string {
   return `<header class="ms-pagehead"><h1>${title}</h1><p class="ms-sub">${sub}</p></header>`;
@@ -57,7 +59,8 @@ function grid(ctx: Parameters<ModuleDef['render']>[2], c: Course): string {
 function stopList(ctx: Parameters<ModuleDef['render']>[2], s: Stop): string {
   const n = s.rows.length;
   const prog = `<div class="ms-progress" data-ms-progress><progress max="${n}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${n} ${ctx.t('heard')}</span></div>`;
-  return `<div class="jc-stop" data-ms-queue data-ms-course data-ms-marks>${prog}${ctx.list(s.rows, { cls: 'jc-classes' })}</div>`;
+  const x = s.rows.some((r) => r.lesson) ? (r: RecordingDetail) => lessonX(r) ?? null : undefined;
+  return `<div class="jc-stop" data-ms-queue data-ms-course data-ms-marks>${prog}${ctx.list(s.rows, { cls: 'jc-classes', ...(x ? { x } : {}) })}</div>`;
 }
 
 const courseModule: ModuleDef = {
@@ -92,7 +95,8 @@ const courseModule: ModuleDef = {
     const gp = params(c.route);
     if (key === null) {
       const intro = bil(gp['intro']);
-      return `${head(ctx, ctx.b(c.title), ctx.statsHtml(c.all))}${intro ? `<p class="jc-intro">${ctx.b(intro)}</p>` : ''}${progressHtml(ctx, c)}${grid(ctx, c)}`;
+      const lessons = c.all.every((r) => r.lesson) ? ` <span class="ms-sep" aria-hidden="true">·</span> ${num(lessonCount(c.all))} ${t2('taped lessons', 'שיעורים מוקלטים')}` : '';
+      return `${head(ctx, ctx.b(c.title), ctx.statsHtml(c.all) + lessons)}${intro ? `<p class="jc-intro">${ctx.b(intro)}</p>` : ''}${progressHtml(ctx, c)}${grid(ctx, c)}`;
     }
     const i = c.stops.findIndex((s) => s.key === key);
     const s = c.stops[i] as Stop;

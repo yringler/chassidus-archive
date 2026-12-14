@@ -17,7 +17,7 @@ Build: `npm run build:mini -- --site reb-meilich` (in `sites/`). Acceptance note
 | `modules/tanya.ts` | `/tanya/` (chapters × courses) and `/tanya/:series/` |
 | `modules/more.ts` | `/more/`: farbrengens by event, then the rest |
 
-Everything reads fields (`piece_sid`, `units[]`, `series_id`, `Series.series_no`, `section`, `hemshech`, `hm_event`, `Piece.year`, `Piece.label_year`); nothing splits a title. Data gaps are listed in the spec.
+Everything reads fields (`piece_sid`, `units[]`, `Unit.run`, `Unit.title`, `series_id`, `Series.series_no`, `section`, `hemshech`, `hm_event`, `class_date`, `Piece.year`, `Piece.label_year`); nothing splits a title. Data gaps are listed in the spec.
 
 ## Content for owner review
 - The "start here" picks and their reasons (`site.json`), door subtitles, intros and the tagline: drafts.

@@ -9,15 +9,15 @@ Listeners who learn a maamar of Chassidus "with Reb Meilich": bochurim and baale
 The archive's speaker page lists him by work, and the hemshechim, maamarim and tanya collections show him as one teacher among many. None of them answers "which maamarim did Reb Meilich teach in full, and where do I start?" This site is a short catalogue of his courses: each maamar (or Tanya course) with its shiurim in order, hours and a heard bar. A listener meets him by sefer, then maamar, then shiur. There is no year or date axis: `year` is the maamar's year, and recording dates are not in the data.
 
 ## Speaker rule
-Speakers over 250 counted hours are considered for their own site (AGENTS.md "Speaker mini-sites"). He counts 572 canonical recordings / 319.4 h (`speakers.json` `total`), but most maamar courses are held twice, once from HM and once from otzer, and both copies are canonical (only 4 rows are tier-A matched; 161 rows carry `xmatch_tier` B, 140 C). The planner's estimate of distinct content is about 381 shiurim / 211 h (a duration heuristic, not a reviewed match), which is under 250 h. The site is still worth it for the shape of his teaching (whole maamarim, in order), and the verdict should record the double count.
+Speakers over 250 counted hours are considered for their own site (AGENTS.md "Speaker mini-sites"). He counted 572 canonical recordings / 319.4 h (`speakers.json` `total`; 503 / 282.1 h since the tier-A pairing of pipeline d1-13, see "Data gaps" 1), but most maamar courses are held twice, once from HM and once from otzer, and both copies are canonical (only 4 rows are tier-A matched; 161 rows carry `xmatch_tier` B, 140 C). The planner's estimate of distinct content is about 381 shiurim / 211 h (a duration heuristic, not a reviewed match), which is under 250 h. The site is still worth it for the shape of his teaching (whole maamarim, in order), and the verdict should record the double count.
 
 ## Data selection
 `select: {"speaker": 77}`. Doors are disjoint `where` expressions in `site.json`; each door's count is what its page lists.
 
 | Slice | Filter | Count (build 6643e28c) |
 |---|---|---|
-| All | `speaker(77)` canonical | **[V]** 572 rec / 319 h (591 raw); HM 298, otzer 274 |
-| Samach-Vav | `has(work,"work:hemshech_samach_vav")` | **[V]** 219 rec / 114 h; 10 of the 42 maamarim of `hemshechim.json` (nos. 1, 7, 8, 11, 12, 13, 14, 19, 26, 33) |
+| All | `speaker(77)` canonical | 503 rec / 282 h (pipeline d1-13; 591 raw); HM 298, otzer 205 (572 / 319 h before the tier-A pairing) |
+| Samach-Vav | `has(work,"work:hemshech_samach_vav")` | 176 rec / 91 h (219 / 114 h before the pairing); 10 of the 42 maamarim of `hemshechim.json` (nos. 1, 7, 8, 11, 12, 13, 14, 19, 26, 33) |
 | Sefer HaMaamarim 5665 | `has(section,"sec:sefer_hamaamarim:rashab:5665")` | **[V]** 73 rec / 50 h; 4 maamarim |
 | The Rebbe's maamarim | `has(work,"work:sefer_hamaamarim_melukat")`, not the two above | **[V]** 204 rec / 109 h; 19 maamarim + 5 rows with no piece |
 | Tanya | `has(work,"work:tanya")`, not the above | **[V]** 55 rec / 33 h; Shaar HaYichud in 3 series (HM 686: 20, HM 687: 15, otzer 1005724: 15), Igeres HaTeshuva ch. 1 (HM 655: 2, otzer 1012862: 3) |
@@ -72,18 +72,20 @@ Parchment page, one dark olive, a narrow single column. Shiur rows are a margin 
 Chrome is Hebrew and English; content labels stay as the data has them (Hebrew, Yiddish).
 
 ## Data gaps (fix upstream in `unified/`, never in the site)
-1. **HM/otzer duplicates, tier B and C (blocks "no shiur twice").** 21 of his 35 maamarim are held in both sources; 161 rows are tier B and 140 tier C, none accepted, so they are not in `cross_site` clusters and carry no `alts`; `Unit.match` is null on all his classes. Needed: review and accept speaker 77's pairs in `unified/data/matches` and `class_matches`, so each otzer copy becomes an `alt` and `Unit.match` is set. Until then each maamar page lists both copies, each under its archive, with a note.
-2. **Part order disagrees between sources.** Eileh Toldos Noach otzer class 1005792: rows titled חלק ט"ו and ט"ז have `part_no`/`ord` 10 and 11. The site plays in `UnitRef.ord`.
-3. **No field marks a second run of a maamar.** Needed on `units.json`: the run's piece and a run number or label. Affected: Kimei Tzeis'cha 5712, Bayom Ashtei Asar 5731, VeAta Tetzaveh 5741 (HM "Series #1/#2", otzer "מסלול אחרת"), Vayoleich and Yom Tov shel Rosh Hashana (two HM classes each, same title).
-4. **Rows on the wrong piece or none.** Otzer class 1012944 (13 canonical rows titled "באתי לגני תשל"א") is on `piece:rebbe:5711:באתי_לגני`, not 5731 (so the 5711 page shows 21 shiurim, of which only 4 HM + 4 otzer are 5711; the 5731 page lacks its otzer copy); otzer class 1013136 ("ונחה תשי"ד", 10 rows) is on `piece:rebbe:5712:ונחה`; otzer class 1012800 ("זאת חוקת תשכ"ט מסלול אחרת", 5 rows) has `piece_sid` null.
-5. **Melukat volume subjects.** `sec:sefer_hamaamarim_melukat:v5` and `v6` have `ord` 8, 9 (before v1–v4 at 12–15), `n` null, no `label_en`, and a short `label_he` ("חלק ה'"); v1 has no `label_en`. So `/rebbe/` groups by decade, not by volume.
-6. **Placeholder otzer series labels** ("work:sefer_hamaamarim | אידיש | 21 classes": 1005675, 1005739, 1005724, 1012862). The site does not show them.
-7. **Small holes.** 12 rows have no `units` (Shaar HaYichud ch. 5 and חינוך קטן in both courses, Shuva Yisrael 5737 on two different pieces, Torah Or, Derech Mitzvosecha); 97 HM Samach-Vav rows have no `year`; Yom Tov shel Rosh Hashana is on two pieces (`hemshech_samach_vav` 31 rows, `rashab:5665` 5 rows).
-8. **No recording dates and no biography.** The site makes no "by year taught" claim; the about page waits for the owner's text.
+Switched to the data (pipeline d1-13, 2026-12-14; rows of `sites/docs/integration-todo.md` "Data gaps from the speaker mini-sites"):
+1. **HM/otzer duplicates** (row 10, Done in part). The new pairing rules (`title_part`, `part_sum`) put 69 of his otzer files at tier A with their HM items: they are no longer canonical and drop out of every page and count (572 / 319 h → 503 / 282 h). The 98 `title_part_edit` pairs still at tier B (about 59 h) wait for a listen, so 23 of his 34 maamarim still list an HM and an otzer run; the two-copies note on those pages, the home line and the about page now say that paired copies are counted once and unconfirmed ones twice.
+2. **Part order** (row 3, Done). Eileh Toldos Noach 1005792 is ordered by the title's part number (`part_no_method` `otzer_title_chelek`, `UnitRef.ord` 15, 16 for parts 15, 16). The site already played in `UnitRef.ord`.
+3. **Second runs of a maamar** (row 12, Done). `Unit.run {no, of, method}` marks 22 of his classes (`series_no`, `title_marker` for `מסלול אחרת`, `uid_order`). A maamar page names each run "Run 1 of 2" (with the otzer class title beside it) and orders runs by it; the local "Series N from `Series.series_no`" lookup and the "Run i in the order shown" fallback are gone. One `uid_order` pair is still wrong upstream: otzer 1005819 / 1005823 are the introduction to כל השונה and the maamar, not two runs (`unified/docs/classes-courses.md`; the other, 1012939 / 1012944, went with the piece fix in 4).
+   A row in several HM classes is still listed under one class by a site rule: the class that is one of his runs (`Unit.run`), else the larger, ties to the lower uid. **`UnitRef.primary` is not used**: HM mirrors most of his classes in two to four categories, and `primary` picks differ between the parts of one class (e.g. ואתה תצוה 5241 is primary in 35234, 5238–40 in 32259), so it would split 11 of his 34 maamarim into 3–5 runs. Needed upstream: one primary class per mirrored class (the same choice for every member), in `unified/` placements.
+4. **Rows on the wrong piece or none** (row 11, Done). 1012944 is on `piece:rebbe:5731:באתי_לגני`, 1013136 on `piece:rebbe:5714:ונחה_עליו`, 1012800 on `piece:rebbe:5729:זאת_חוקת`. Basi LeGani 5711 now holds 6 shiurim (4 HM, 2 otzer); the home "start here" reason no longer gives a count.
+5. **Melukat volume subjects** (row 7, Done). v1–v6 have `ord` 1–6, `n`, `label_en` and a `short` label, which the volume tags show. `/rebbe/` still groups by decade, not by volume: the HM and otzer copies of 9 of its 18 maamarim are filed under different volumes (v3 and v6 for ואתה תצוה), so a volume would not hold a maamar.
+6. **Placeholder otzer series labels** (1005675, 1005739, 1005724, 1012862): unchanged; the site does not show them.
+7. **Small holes.** Unchanged: 12 rows with no `units`; 97 HM Samach-Vav rows with no `year`; Yom Tov shel Rosh Hashana on two pieces (`hemshech_samach_vav`, `rashab:5665`).
+8. **Recording dates and biography** (row 1, row 14). Only 21 of his 503 rows carry a `taught_year` (5758–5776: his farbrengens, which `/more/` now orders by `class_date`); the site makes no "by year taught" claim. No biography in any source.
 
 ## Acceptance
 - No recording id appears twice on any page (checked over the build). The same shiur may still appear as an HM and an otzer row until gap 1 is fixed.
-- Home total 572 / 319 h = `speakers.json` canonical; door counts 219 + 73 + 204 + 55 + 21 = 572.
+- Home total 503 / 282 h = `speakers.json` canonical; door counts 176 + 73 + 178 + 55 + 21 = 503.
 - Every maamar page plays each run in class order.
 - Samach-Vav shows 10 of 42 with their numbers and the gaps.
 - Counts open exactly what they count (the modules throw if a maamar's rows cross a door).

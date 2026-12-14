@@ -8,12 +8,17 @@
  *                               group it matches; rows no group takes go under "Other" (none today)
  *   rtl?: true                  a Yiddish room: Hebrew type for its rows (the chrome flips to RTL with the Hebrew UI)
  *   parsha?: "/parsha/:key/"    a link to the parsha site's page for a class whose rows carry `parsha`
+ *   volumes?: work sid          instead of `groups`: a group per volume of the work that has rows (its
+ *                               `section` subjects of `level` `volume`, in `Subject.ord` order, labelled
+ *                               by `Subject.short`), and inside it a heading per piece (`piece_sid`: a
+ *                               Likkutei Sichos sicha, `piece_method` `ls_sicha`) in the volume's order,
+ *                               with every class on it (an HM and an otzer recording of one sicha together)
  *
  * A class is the rows sharing `title_part.stem` (the data's part marker), or, for otzer rows, their
  * unit (an otzer class); its parts are in `title_part.n`, else `units[].ord`, order. Any other row is
  * a class of its own. Classes are in ordinal order. Nothing reads a title.
  */
-import type { RecordingDetail } from '@tlt/data/types';
+import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { sections, secId, type Sec } from '../../../framework/modules/util';
 import { hours, num } from '../../../framework/shared/format';
@@ -87,6 +92,23 @@ export function grouped(ctx: SiteCtx, rows: RecordingDetail[], groups: GroupP[])
   return out.filter((x) => x.rows.length);
 }
 
+/** A group per volume (`level` `volume` under the work) that has rows, in `Subject.ord` order. */
+function volumeGroups(ctx: SiteCtx, rows: RecordingDetail[], work: number): GroupP[] {
+  const vols = new Set(rows.flatMap((r) => r.section));
+  return (ctx.model.children.get(work) ?? []).filter((v) => v.level === 'volume' && vols.has(v.sid)).map((v) => {
+    const title: Bilingual = { en: v.short?.en ?? v.label_en ?? v.sid, he: v.short?.he ?? v.label_he ?? v.sid };
+    return { title, where: { has: ['section', v.sid] } };
+  });
+}
+
+/** Rows by piece, pieces in their `Subject.ord` order, rows with none last. */
+function byPiece(ctx: SiteCtx, rows: RecordingDetail[]): { piece: string | null; rows: RecordingDetail[] }[] {
+  const m = new Map<string | null, RecordingDetail[]>();
+  for (const r of rows) m.set(r.piece_sid, [...(m.get(r.piece_sid) ?? []), r]);
+  const ord = (p: string | null) => (p ? (ctx.subject(p)?.ord ?? 1e6) : 2e6);
+  return [...m.entries()].sort((a, b) => ord(a[0]) - ord(b[0])).map(([piece, rs]) => ({ piece, rows: rs }));
+}
+
 const shelf: ModuleDef = {
   name: 'site:shelf',
   pages(route, ctx) {
@@ -103,7 +125,10 @@ const shelf: ModuleDef = {
       const ordered = classes(ctx, rows).flatMap((k) => k.rows);
       return wrap(`${headHtml}${ctx.list(ordered, { x: (_r, i) => [`Part ${i + 1}`, `חלק ${i + 1}`] })}`);
     }
-    const groups = (Array.isArray(p['groups']) ? p['groups'] : []) as GroupP[];
+    const vw = typeof p['volumes'] === 'string' ? ctx.subject(p['volumes']) : undefined;
+    if (p['volumes'] !== undefined && !vw) throw new Error(`jacobson site:shelf: volumes ${String(p['volumes'])} is not a subject`);
+    const groups = vw ? volumeGroups(ctx, rows, vw.i) : (Array.isArray(p['groups']) ? p['groups'] : []) as GroupP[];
+    const body = (rs: RecordingDetail[]) => (vw ? byPiece(ctx, rs).map((g) => `${g.piece ? `<h3 class="jc-sicha">${ctx.subjectHtml(g.piece)}</h3>` : ''}${classes(ctx, g.rows).map((k) => classHtml(ctx, k, parsha)).join('')}`).join('') : classes(ctx, rs).map((k) => classHtml(ctx, k, parsha)).join(''));
     const secs: Sec[] = grouped(ctx, rows, groups).map(({ g, rows: rs }, i) => {
       const title = bil(g.title) ?? { en: `Group ${i + 1}`, he: `קבוצה ${i + 1}` };
       const links = (g.links ?? []).map((l) => {
@@ -113,7 +138,7 @@ const shelf: ModuleDef = {
       return {
         id: secId('g-', title.en), label: ctx.b(title), count: rs.length,
         hours: hours(rs.reduce((a, r) => a + (r.duration_s ?? 0), 0)),
-        body: classes(ctx, rs).map((k) => classHtml(ctx, k, parsha)).join(''),
+        body: body(rs),
         ...(links ? { links } : {}),
       };
     });

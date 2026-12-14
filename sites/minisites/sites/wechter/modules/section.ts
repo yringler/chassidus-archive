@@ -4,31 +4,25 @@
  *   category path, which repeats the teacher's name on every heading;
  * - `drop` leaves out non-section children (as `site:toc`), and prev / next links that
  *   would point at a dropped page become plain gaps.
- * - within a group, the parts of one class stay together (the framework sorts a group that spans
- *   several classes by part number, which interleaves "maamar A part 1, maamar B part 1, …").
- * params: those of `section`, and `drop?: [sid…]` (trailing * = prefix); `labels?: {sid: {he,en}}`
- * as in `site:toc`; `natural?: true` puts prev / next and "All N" in natural sid order (v1 … v37).
+ * - within a group, rows follow their series' order (`series_pos`: section, then class, then part;
+ *   unified `placements.series_pos`), so the parts of one class stay together; with `group: "piece"`
+ *   the pieces (a volume's sichos) follow their `Subject.ord` in the volume.
+ * Sibling order (prev / next, "All N") is the framework's: `Subject.ord`.
+ * params: those of `section`, and `drop?: [sid…]` (trailing * = prefix).
  */
 import type { PageSpec } from '../../../build/context';
 import { type ModuleDef } from '../../../build/context';
 import section from '../../../framework/modules/section/index';
 import type { RecordingDetail } from '@tlt/data/types';
-import { orderIn } from '../../../build/derive';
-import { seriesTitle } from '../../../framework/modules/util';
+import { seriesTitle, sortInClass } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { oneTeacher, params, seriesLabel, strList } from './lib';
-import { labelMap } from './toc';
 import type { SiteCtx } from '../../../build/context';
 
-/** Rows grouped by class (in order of each class's first recording), parts in class order. */
-export function classesTogether(rows: RecordingDetail[]): RecordingDetail[] {
-  const first = new Map<number, number>();
-  for (const r of rows) {
-    const u = r.units[0]?.uid;
-    if (u !== undefined) first.set(u, Math.min(first.get(u) ?? Infinity, r.o));
-  }
-  const k = (r: RecordingDetail) => (r.units[0] ? (first.get(r.units[0].uid) ?? r.o) : r.o);
-  return [...rows].sort((a, b) => k(a) - k(b) || orderIn(a, a.units[0]?.uid ?? null) - orderIn(b, b.units[0]?.uid ?? null) || a.o - b.o);
+/** Rows in series order (`series_pos`) where every row has one; else the framework's class order. */
+export function seriesOrder(rows: RecordingDetail[]): RecordingDetail[] {
+  if (!rows.every((r) => r.series_pos !== undefined)) return sortInClass(rows);
+  return [...rows].sort((a, b) => (a.series_id ?? '').localeCompare(b.series_id ?? '') || (a.series_pos as number) - (b.series_pos as number) || a.o - b.o);
 }
 
 function dropped(sid: string, pats: string[]): boolean {
@@ -43,29 +37,23 @@ const rySection: ModuleDef = {
     const gone = all.filter((pg) => dropped((pg.data as { sid: string }).sid, pats));
     // The framework's sibling list (prev / next, "All N") is its cached `sections:<work>` array:
     // take the dropped children out of it in place, so no sibling link points at a dropped page.
-    // With `natural: true` the siblings go in natural sid order (v1, v2 … v37), as `site:toc` shows them.
-    const natural = params(route)['natural'] === true;
-    if (pats.length || natural) {
+    if (pats.length) {
       const sibs = ctx.cache(`sections:${String(params(route)['work'])}`, () => [] as { sid: string }[]);
       const keep = sibs.filter((x) => !dropped(x.sid, pats));
-      if (natural) keep.sort((a, b) => a.sid.localeCompare(b.sid, 'en', { numeric: true }));
       sibs.splice(0, sibs.length, ...keep);
     }
     ctx.cache(`ry:dropped:${route.path}`, () => new Set(gone.map((pg) => ctx.base + pg.path)));
-    for (const pg of all) for (const c of (pg.data as { chunks: { rows: RecordingDetail[] }[] }).chunks) c.rows = classesTogether(c.rows);
-    // Hand-written labels also name the page (its title and breadcrumb); only on unpaged sections.
-    const labels = labelMap(route);
+    const byPiece = params(route)['group'] === 'piece';
+    const pieceOrd = (rows: RecordingDetail[]) => (rows[0]?.piece_sid ? (ctx.subject(rows[0].piece_sid)?.ord ?? 1e6) : 2e6);
     for (const pg of all) {
-      const l = labels[(pg.data as { sid: string }).sid];
-      const paging = (pg.data as { paging?: { pages: number } }).paging;
-      if (l && (!paging || paging.pages <= 1)) pg.title = l;
+      const d = pg.data as { chunks: { group: { one?: boolean }; rows: RecordingDetail[] }[]; paging?: { pages: number } };
+      for (const c of d.chunks) c.rows = seriesOrder(c.rows);
+      // One page: its sichos in the volume's order (`Subject.ord`); the "one each" group stays last.
+      if (byPiece && (!d.paging || d.paging.pages <= 1)) d.chunks.sort((a, b) => Number(!!a.group.one) - Number(!!b.group.one) || pieceOrd(a.rows) - pieceOrd(b.rows));
     }
     return all.filter((pg) => !gone.includes(pg)) as PageSpec[];
   },
-  render(page, route, ctx0) {
-    const labels = labelMap(route);
-    const ctx = Object.keys(labels).length ? (Object.create(ctx0) as SiteCtx) : ctx0;
-    if (ctx !== ctx0) ctx.subjectHtml = (sid) => (labels[sid] ? ctx0.b(labels[sid]) : ctx0.subjectHtml(sid));
+  render(page, route, ctx) {
     // One teacher, one sefer: every list is a list of parts, so rows are compact (the framework's
     // `ms-list-c`, which it otherwise keeps for long lists).
     let html = oneTeacher(ctx, section.render(page, route, ctx)).replace(/<ul class="ms-list(?! ms-list-c)/g, '<ul class="ms-list ms-list-c');

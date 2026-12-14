@@ -33,7 +33,7 @@ const ryHome: ModuleDef = {
     const shown = all.slice(0, c.limit ?? 8);
     if (!shown.length) return afterDoors(html, startHtml);
     const more = c.href && all.length > shown.length ? ` <a class="ms-more" href="${esc(ctx.base + c.href)}">${ctx.t('all')} (${all.length}) <span class="ry-arr" aria-hidden="true">→</span></a>` : '';
-    const block = `<section class="ry-home-courses"><h2>${ctx.b(c.title ?? { he: 'הקורסים הארוכים', en: 'The long courses' })}${more}</h2>${courseBoard(ctx, shown)}</section>`;
+    const block = `<section class="ry-home-courses"><h2>${ctx.b(c.title ?? { he: 'הקורסים הארוכים', en: 'The long courses' })}${more}</h2>${courseBoard(ctx, shown, { taught: false })}</section>`;
     return afterDoors(html, startHtml + block);
   },
 };

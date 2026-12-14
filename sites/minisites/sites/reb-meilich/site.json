@@ -17,7 +17,7 @@
   "routes": [
     {"path": "/", "module": "site:home", "params": {
       "start": [
-        {"piece": "piece:rebbe:5711:באתי_לגני", "why": {"he": "המאמר הראשון של הרבי: ארבעה שיעורים בכל ארכיון", "en": "The Rebbe's first maamar: four shiurim in each archive"}},
+        {"piece": "piece:rebbe:5711:באתי_לגני", "why": {"he": "המאמר הראשון של הרבי", "en": "The Rebbe's first maamar"}},
         {"series": "687", "why": {"he": "שער היחוד והאמונה מתחילתו, קורס שלם וקצר", "en": "Shaar HaYichud from the start: a whole, short course"}},
         {"piece": "piece:hemshech_samach_vav:0:יוט_של_רה", "why": {"he": "פתיחת המשך תרס\"ו", "en": "The opening of Hemshech Samach-Vav"}}
       ],

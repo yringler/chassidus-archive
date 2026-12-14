@@ -1,6 +1,6 @@
 /**
  * Helpers shared by reb-meilich's site modules (not a module itself: no route names it).
- * Everything here reads fields: `piece_sid`, `units[]` (uid, ord), `series_id` (+ `Series.series_no`),
+ * Everything here reads fields: `piece_sid`, `units[]` (uid, ord), `Unit.run`, `Unit.title`,
  * `section`, `hemshech`, `hm_event`, `src`, `duration_s`. No title or label is split or parsed.
  */
 import type { Bilingual, RecordingDetail, Src } from '@tlt/data/types';
@@ -100,19 +100,23 @@ export interface Run {
 
 /**
  * A maamar's rows as runs: each class (`units[]`, a row of units.json) is a run in its own order
- * (`UnitRef.ord`). A row filed in two classes (HM files many items under two categories) goes to
- * the larger class, ties to the lower uid, so it is listed once. Rows in no class of two or more
- * form one loose run per source, in `part_no` order. HM runs come first, then otzer; within a
- * source, by first ordinal.
+ * (`UnitRef.ord`). A row filed in several classes (HM files most items under two to four mirrored
+ * categories) is listed once: under a class that is one of his runs of the maamar (`Unit.run`),
+ * else the larger class, ties to the lower uid. (`UnitRef.primary` is not used: it differs between
+ * the parts of one class when HM mirrors it, and would split 11 of his 34 maamarim into 3–5 runs;
+ * docs/minisites/reb-meilich.md "Data gaps" 3.) Rows in no class of two or more form one loose run
+ * per source, in `part_no` order. HM runs come first, then otzer; within a source, by the run
+ * number (`Unit.run.no`), then first ordinal.
  *
- * The data does not say which HM run and which otzer run hold the same shiurim (their tier B/C
- * matches are not accepted, docs/minisites/reb-meilich.md "Data gaps" 1), so both are listed,
- * each under its source.
+ * The otzer copies paired at tier A with HM items are not canonical and so not here; the pairs
+ * still at tier B or C are not accepted (docs/minisites/reb-meilich.md "Data gaps" 1), so where a
+ * maamar has both, both are listed, each under its source.
  */
-export function runs(rows: RecordingDetail[]): Run[] {
+export function runs(ctx: SiteCtx, rows: RecordingDetail[]): Run[] {
   const mem = new Map<number, RecordingDetail[]>();
   for (const r of rows) for (const u of r.units) mem.set(u.uid, [...(mem.get(u.uid) ?? []), r]);
-  const order = [...mem.keys()].sort((a, b) => (mem.get(b)?.length ?? 0) - (mem.get(a)?.length ?? 0) || a - b);
+  const isRun = (uid: number) => (ctx.model.units.get(uid)?.run ? 0 : 1);
+  const order = [...mem.keys()].sort((a, b) => isRun(a) - isRun(b) || (mem.get(b)?.length ?? 0) - (mem.get(a)?.length ?? 0) || a - b);
   const taken = new Set<string>();
   const out: Run[] = [];
   for (const uid of order) {
@@ -129,43 +133,28 @@ export function runs(rows: RecordingDetail[]): Run[] {
     out.push({ key: `loose-${src}`, src, uid: null, rows: rs, seconds: seconds(rs) });
   }
   const srcRank = (s: Src) => (s === 'hm' ? 0 : s === 'otzer' ? 1 : 2);
+  const runNo = (x: Run) => (x.uid !== null ? (ctx.model.units.get(x.uid)?.run?.no ?? 0) : 1e6);
   const first = (x: Run) => Math.min(...x.rows.map((r) => r.o));
-  return out.sort((a, b) => srcRank(a.src) - srcRank(b.src) || (a.uid === null ? 1 : 0) - (b.uid === null ? 1 : 0) || first(a) - first(b));
+  return out.sort((a, b) => srcRank(a.src) - srcRank(b.src) || (a.uid === null ? 1 : 0) - (b.uid === null ? 1 : 0) || runNo(a) - runNo(b) || first(a) - first(b));
 }
 
 /**
- * A run's own name, from fields only: an HM series with a number (`Series.series_no`) is
- * "Series N"; an otzer class shows its class title (`Unit.title`, which carries "מסלול אחרת" on a
- * second run); loose rows are "single shiurim". Null when the source title would only repeat the
- * maamar's name (HM classes are named after the maamar).
+ * A run's own name, from fields only: a class that is one of the speaker's runs of the maamar
+ * (`Unit.run`: HM "Series #n", otzer "מסלול אחרת", or two classes in uid order) is "Run n of m"; an
+ * otzer class also shows its class title (`Unit.title`); loose rows are "single shiurim". Null when
+ * the class is his only run in that source (HM classes are named after the maamar).
  */
-export function runName(ctx: SiteCtx, run: Run, all: Run[] = [run]): string | null {
+export function runName(ctx: SiteCtx, run: Run): string | null {
   if (run.uid === null) return run.rows.length === 1 ? t2('A single shiur', 'שיעור בודד') : t2('Single shiurim', 'שיעורים בודדים');
-  if (run.src === 'hm') {
-    // A class every row of the run is in that is an HM series with a number (`Series.series_no`).
-    const first = run.rows[0] as RecordingDetail;
-    for (const u of first.units) {
-      if (!run.rows.every((r) => r.units.some((x) => x.uid === u.uid))) continue;
-      const s = ctx.model.series.get(String(u.uid));
-      if (s?.series_no != null) return t2(`Series ${s.series_no}`, `סדרה ${s.series_no}`);
-    }
-  }
-  if (run.src === 'otzer') {
-    const u = ctx.model.units.get(run.uid);
-    if (u) return `<span dir="auto">${esc(u.title)}</span>`;
-  }
-  // Two classes of one source that the data names alike: numbered in the order shown.
-  const same = all.filter((x) => x.src === run.src && x.uid !== null);
-  if (same.length > 1) {
-    const i = same.indexOf(run) + 1;
-    return t2(`Run ${i}`, `מהלך ${i}`);
-  }
-  return null;
+  const u = ctx.model.units.get(run.uid);
+  const no = u?.run ? t2(`Run ${u.run.no} of ${u.run.of}`, `מהלך ${u.run.no} מתוך ${u.run.of}`) : '';
+  const title = run.src === 'otzer' && u ? `<span dir="auto">${esc(u.title)}</span>` : '';
+  return [no, title].filter(Boolean).join(SEP) || null;
 }
 
 /** "Heichal Menachem · Series 2" */
-export function runLabel(ctx: SiteCtx, run: Run, all: Run[] = [run]): string {
-  const name = runName(ctx, run, all);
+export function runLabel(ctx: SiteCtx, run: Run): string {
+  const name = runName(ctx, run);
   return `<span class="rm-src rm-src-${esc(run.src)}">${srcName(ctx, run.src)}</span>${name ? `${SEP}<span class="rm-run-n">${name}</span>` : ''}`;
 }
 
@@ -187,8 +176,8 @@ export function runBlock(ctx: SiteCtx, run: Run, opts: { id?: string; heading?: 
 /** The note every page with two sources' copies carries (data gap 1). */
 export function twoCopiesNote(ctx: SiteCtx): string {
   return `<p class="rm-note">${t2(
-    'Many of his courses are held twice, once in Heichal Menachem and once in Otzer HaChassidus. The data does not yet pair the two copies, so both are listed, each under its archive; they are probably the same shiurim.',
-    'רבים מהקורסים שלו שמורים פעמיים, בהיכל מנחם ובאוצר החסידות. הנתונים עוד אינם מצמידים את שני העותקים, ולכן שניהם מופיעים, כל אחד תחת הארכיון שלו; כנראה אלה אותם שיעורים.',
+    'Many of his courses are held twice, once in Heichal Menachem and once in Otzer HaChassidus. Where the data pairs an Otzer file with its Heichal Menachem copy, the shiur is listed once; the copies it has not yet confirmed are listed under each archive, and are probably the same shiurim.',
+    'רבים מהקורסים שלו שמורים פעמיים, בהיכל מנחם ובאוצר החסידות. כשהנתונים מצמידים קובץ באוצר החסידות לעותקו בהיכל מנחם, השיעור מופיע פעם אחת; עותקים שעוד לא אומתו מופיעים תחת כל ארכיון, וכנראה הם אותם שיעורים.',
   )}</p>`;
 }
 

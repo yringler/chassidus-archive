@@ -3,7 +3,7 @@
 Spec for the mini-site at `/reb-fishel/`. Conventions: [../concept-minisites.md](../concept-minisites.md). Built in `minisites/sites/reb-fishel/` (its README lists the modules).
 
 ## Verdict (speaker review, 2026-12-14)
-Reb Fishel Oster (speaker 60) has **396.3 counted hours** (`speakers.json` `total.hours`), over the 250-hour line of AGENTS.md "Speaker mini-sites". **Verdict: own site.** His recordings are four distinct courses in two languages (a weekly Yiddish shiur on Torah Or / Likkutei Torah, an English maamarim course, Project Likkutei Sichos, farbrengens), which the archive's speaker page shows as one list of 587 rows in 4 series. Note: about 28 h of the 396 are second uploads not yet marked as duplicates (data gap 2), so the true figure is nearer 368 h, still well over the line. (`speaker-review.md` does not exist on this branch; this section is the record until it does.)
+Reb Fishel Oster (speaker 60) has **396.3 counted hours** (`speakers.json` `total.hours`), over the 250-hour line of AGENTS.md "Speaker mini-sites". **Verdict: own site.** His recordings are four distinct courses in two languages (a weekly Yiddish shiur on Torah Or / Likkutei Torah, an English maamarim course, Project Likkutei Sichos, farbrengens), which the archive's speaker page shows as one list of 587 rows in 4 series. Since pipeline d1-13 the second uploads are paired upstream and his counted total is 364.9 h, still well over the line. (`speaker-review.md` does not exist on this branch; this section is the record until it does.)
 
 ## Audience
 Two audiences who rarely overlap. Yiddish-speaking chassidim who follow his weekly shiur in Torah Or and Likkutei Torah and his farbrengens; English speakers learning the Rebbe's maamarim part by part and Project Likkutei Sichos.
@@ -12,7 +12,7 @@ Two audiences who rarely overlap. Yiddish-speaking chassidim who follow his week
 His courses as courses, split by language at the door: the weekly shiur entered by parsha, the maamarim class by class in order, the sichos by volume, the farbrengens by year.
 
 ## Data selection
-`speaker(60)`: **[V]** 587 recordings / 396 h (690 raw; all HM). Labels yi 297 / 228.4 h, en 290 / 167.9 h.
+`speaker(60)`: 541 canonical recordings / 365 h (pipeline d1-13; 690 raw; all HM; 587 / 396 h before the second uploads were paired). Yiddish side 262, English side 279.
 
 Every row falls in exactly one course (`modules/lib.ts` `courseOf`, fields only, first match wins). The two HM series ids and two HM category units are in `site.json` (home route `params.courses`).
 
@@ -23,7 +23,7 @@ Every row falls in exactly one course (`modules/lib.ts` `courseOf`, fields only,
 | Farbrengens | `has(genre,"genre:farbrengen")` | **[V]** 40 / 32.7 h, 5780–5787 |
 | Weekly shiur | `work` has `work:torah_or` or `work:likkutei_torah` | **[V]** 152 / 121.5 h; 49 parshiyos, 105 maamarim; 7 rows with no `parsha` (yom tov drushim, by `section`) |
 | Second folder | `piece_sid` whose `Piece.owner` is TO or LT, or in HM unit 29149 ("שיעורים מיוחדים") | **[V]** 66 / 51.7 h; 54 with a TO/LT piece, 12 with none (incl. the Chai Elul farbrengen and a Sefer HaMaamarim shiur) |
-| Likkutei Sichos | a `section` under `work:likkutei_sichos`, or in HM unit 56077 ("Trending") | **[V]** 119 / 90.9 h; 25 with one volume section, 1 with five, 93 with none |
+| Likkutei Sichos | a `section` under `work:likkutei_sichos`, or in HM unit 56077 ("Trending") | 119 / 90.9 h; 112 with one volume section (100 with a sicha), 7 with none |
 | Maamarim (English) | `l` = en and in an HM class (`units`) | **[V]** 171 / 77.0 h in 26 classes |
 | More | the rest | **[V]** 6 / 2.4 h (5 `genre:ideas`, 1 Sefer HaMaamarim Melukat maamar) |
 
@@ -39,17 +39,17 @@ The Yiddish side is exactly the yi rows (297) and the English side the en rows (
 | `/weekly/folder/` | `site:weekly` (folder) | the second folder in three closed groups by sefer (`Piece.owner`; maamar not identified), each maamar under its own anchored heading in the folder's order, linking to the parsha page holding the same maamar; says why it is apart | `piece_sid`, `Piece.owner`, `units` |
 | `/maamarim/` | `site:maamarim` (index) | the 26 classes grouped by the maamar's year, 5716 first; a class split over two HM folders sits next to its other half | `units[].uid`, unit `title`, `Piece.year`, `year`, `piece_sid` |
 | `/maamarim/:unit/` | `site:maamarim` (class) | one class, parts in order, play-through, progress; the same maamar in another class here; the maamar on the `maamarim` site | `units[].ord`, `piece_sid`, `Piece.speakers` |
-| `/likkutei-sichos/` | `site:sichos` | by volume (5 volumes), "across several volumes", then the 93 unsorted rows in HM's order with a note | `section` `sec:likkutei_sichos:vNN`, `units[].ord` |
+| `/likkutei-sichos/` | `site:sichos` | by volume (15 volumes), each by sicha in the volume's order; then the 7 folder rows with no volume | `section` (`Subject.level`, `short`, `ord`), `piece_sid` (`ls_sicha`), `units[].ord` |
 | `/farbrengens/`, `/:year/` | `timeline` | by year → event | `genre`, `year`, `cal`, `hm_event` |
 | `/sefarim/tanya/`, `/sefarim/derech-mitzvosecha/` | `course` | the two series as courses | `series_id`, `section` |
 | `/more/` | `site:more` | the rest under genre / work, with why | `genre`, `work` |
 | `/about/` | `prose` | what is here; **[G]** biography from the owner | none |
 
-92 pages **[V]**, 1.8 MB. No list passes 200 rows (the largest is the 93 unsorted sichos), so nothing pages.
+92 pages **[V]**, 1.8 MB. No list passes 200 rows, so nothing pages.
 
 Dropped from the plan until the data has the field: `/weekly/years/<year>/` (needs `shiur.year`, gap 3) and per-volume pages for Likkutei Sichos (only 5 volumes have rows; gap 4).
 
-**Which class a row is in.** 20 English rows are in two HM classes. A row goes to the class that holds more rows of its maamar (`piece_sid`), then to the one whose rows are more nearly all that maamar, then to its first (`modules/maamarim.ts` `homeUnit`). So uLecachtem 5716 part 1 (row 47720, also filed in the B'Chof Hei folder 63199) stays with parts 2–6 in 63202, and the 8 Boruch SheAsah Nisim 5715 rows get their own class 63398 instead of sharing 63374 with Ashrei Sivchar. Units 63397 and 63398 have the HM title "Reb Fishel Oster", so `site.json` (`piece_title`) names them by their maamar's `label_he`.
+**Which class a row is in.** 20 English rows are in two HM classes. A row goes to its primary class (`UnitRef.primary`, unified `placements.class_uid`; `modules/maamarim.ts` `homeUnit`). So uLecachtem 5716 part 1 (row 47720, also filed in the B'Chof Hei folder 63199) stays with parts 2–6 in 63202, and the 8 Boruch SheAsah Nisim 5715 rows have their own class 63398. Units 63397 and 63398 are titled by their parent category (`Unit.title_method` `speaker_parent`).
 
 ## Start here
 - **Yiddish:** this week's parsha (`/reb-fishel/today` → `/weekly/<parsha>/` through the Worker, `today` in `site.json`), or Tanya chapter 1.
@@ -74,18 +74,21 @@ Warm paper, one deep bottle-green ink, a thin ruled line under every row. Lists 
 }
 ```
 
-## Data gaps (fix upstream in `unified/scripts`, each with a `*_method`, a doc and tests)
-1. **Weekly rows: `work`, `section`, `parsha` from the piece.** 54 rows have a TO/LT `piece_sid` (`piece_method: title`) and empty `work`/`section`/`parsha`; copy the piece's owner as `work`, and the section/parsha that the same piece's tagged rows carry. Until then they are on `/weekly/folder/`, not on the parsha pages.
-2. **Second uploads.** About 37 of the 66 folder rows are a second upload of a shiur on a parsha page (same shiur number in the HM `file_name`, duration within 5 s, different HM item). Mark them as duplicates (cluster or `dup`) so they drop out of the counts.
-3. **`shiur` field** `{sefer, n, year, page, method: "file_name"}` from `file_name` (TO93–TO216, LT2–LT285, 5782–5787) for the course order and a by-year view. The weekly rows carry no `year` at all today.
-4. **Likkutei Sichos.** `work:likkutei_sichos` on all 112 sichos rows (none have it); volume, parsha/occasion and sicha number for the 93 without a section; the volume sections' `label_he` name one sicha (`חלק כ - שיחה ב`) instead of the volume.
-5. **English maamarim.** Pieces missing for B'Chof Hei B'Kislev 5716, Bosi LeGani 5744 and 5745, the Rayatz 5710 classes and Basi L'gani 5726; Bosi LeGani 5724 and 5744 carry `year:5716` from a mis-nested HM folder (the site takes the piece's year, else the latest year); maamarim split across two HM folders need one unit or piece to join them.
-6. **Small.** The Chai Elul farbrengen in unit 29149 (113 min) has no `genre`; one weekly LT shiur is `genre:niggun` from its folder.
-7. **Pieces split by shiur number.** `piece:likkutei_torah:0:כי_תשמע_1` and `…_2` (rows 48048, 48063, both labelled "כי תשמע") look like one maamar whose two shiurim ("#1", "#2") became two pieces, so /weekly/reeh/ shows "כי תשמע" twice. Check the `piece_method: title` rule for a trailing shiur number across his weekly rows.
-8. **Units titled with the speaker's name.** HM units 63397 and 63398 have the title "Reb Fishel Oster" (`Unit.title`, `title_method: source`); the site names them by their piece through `site.json` `piece_title`. A unit title rule upstream (fall back to the members' piece) would retire that list.
+## Data gaps
+Switched to the data (pipeline d1-13, 2026-12-14; rows of `sites/docs/integration-todo.md` "Data gaps from the speaker mini-sites"):
+1. **Weekly rows: `work`, `section`, `parsha` from the piece** (row 9, Done). The rows' `work` is filled from their piece (`fills`, `piece_work`), and some get a section or parsha from the piece's other rows. `courseOf` now puts a TO/LT row on the weekly pages only when it has a `parsha` or a `section`; the 6 that still have neither stay on `/weekly/folder/` (10 rows there now, 66 before).
+2. **Second uploads** (row 10, Done). 45 are paired upstream (`hm_same_name` clusters, tier A) and drop out of the canonical selection: the home total is 541 / 365 h (587 / 396 h before). The folder page's "the data does not mark them yet" notes are gone.
+3. **`shiur` field** (row 1, Done in part). `class_date.taught_year` dates 155 of 173 weekly rows (HM file names, 5782–5787); each parsha page says the years its shiurim were given (lib.ts `taughtTag`), and so does a maamar class page where any row is dated. No shiur number (TO93, LT2 …) is in the data, so there is still no course order or by-year page.
+4. **Likkutei Sichos** (rows 7, 8, Done). All 112 volume rows carry `work:likkutei_sichos`; volumes have `level`, `n`, `short`; 100 rows carry a sicha (`piece_method` `ls_sicha`). `/likkutei-sichos/` lists volumes in `Subject.ord` order and each volume's sichos in the volume's order; the sid regex (`v(\d+)`), the "not yet sorted by volume" group and the HM-order fallback are gone. Left: 11 volume rows with no sicha (listed under their volume as "Sicha not identified"); 7 rows of the folder with no volume (6 Basi LeGani 5726 parts and a 5716 maamar), in their own group.
+5. **English maamarim** (row 11, Open in part). A row in two HM classes is listed under its primary class (`UnitRef.primary`); the local "class that holds most of its maamar" rule is gone (it gave the same answer, and Boruch SheAsah Nisim 5715 now has its class 63398 to itself). Still open: pieces for B'Chof Hei B'Kislev 5716, Bosi LeGani 5744 / 5745, the Rayatz 5710 classes and Basi L'gani 5726 (49 maamar rows of his have no piece); the `year:5716` on Bosi LeGani 5724 and 5744 (the site still takes the piece's year, else the latest).
+6. **Small.** The Chai Elul farbrengen in unit 29149 still has no `genre` (it is on the folder page); one weekly LT shiur is still `genre:niggun`.
+7. **Pieces split by shiur number** (row 11, Done): `כי תשמע` is one piece.
+8. **Units titled with the speaker's name** (row 12, Done). Units 63397 and 63398 now carry their parent category's title (`title_method` `speaker_parent`: "Posach Eliyahu (5715)", "Boruch SheAsah Nisim (5715)"); the `piece_title` list in `site.json` is gone.
+
+Farbrengens: every one carries an `occasion` (method `cal`), the same as its `cal` day, which the framework `timeline` already shows; nothing to switch.
 
 ## Acceptance
-- Home total reads 587 (until gap 2 lands, then drops by the marked duplicates); the two sides add up to it.
+- Home total reads 541 (second uploads paired upstream); the two sides add up to it (262 + 279).
 - No class appears twice on `/weekly/` or a parsha page (the folder rows stay on their own page).
 - Every count opens exactly its rows.
 - `find dist/mini/reb-fishel -type d -name page` is empty; `npm run check:consumable` passes.

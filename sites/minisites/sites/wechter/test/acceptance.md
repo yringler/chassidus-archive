@@ -14,7 +14,7 @@ Build: `npm run build:mini -- --site wechter` → selection **820** recordings, 
 
 - Home hero: 820 recordings, 444 hours.
 - `/tanya/likkutei-amarim/1/`: 6 rows, the summary of chapters 1–5 first, then parts א–ה in order.
-- `/likkutei-sichos/`: 31 volume cells; `/likkutei-sichos/v16/` has 20 rows.
+- `/likkutei-sichos/`: 25 volume cells; `/likkutei-sichos/v16/` has 19 rows in 4 sichos (24 Teves, Bo, Mishpatim, Purim), each in part order.
 - `find dist/mini/wechter -type d -name page`: none (no list is paged).
 
 ## Common checks
@@ -24,5 +24,5 @@ Build: `npm run build:mini -- --site wechter` → selection **820** recordings, 
 ## Not done
 
 - No parsha view: 122 rows carry `parsha`, but no framework shelf groups by parsha; the Yiddish page groups by genre.
-- No "latest" page: no teaching date in the data (spec, data gap 4).
+- No "latest" page: the courses board and course pages say the years taught (`class_date.taught_year`, 603 of 820 rows dated, all 5780–5785); a by-year page would hold two years.
 - About page biography: for the owner.

@@ -7,17 +7,18 @@
  * - `parsha` (`/weekly/:parsha/`): the parsha's maamarim (`piece_sid`), each with its shiurim in
  *   class order, as one course; prev / next parsha; the same maamarim in the second folder.
  * - `folder` (`/weekly/folder/`): course `folder` (lib.ts): rows whose piece is a TO/LT maamar but
- *   whose `work`, `section` and `parsha` are empty, and the rest of HM's "שיעורים מיוחדים" folder,
- *   grouped by maamar in the folder's order. Many are second uploads of a shiur already on a parsha
- *   page (docs/minisites/reb-fishel.md, data gap 2): the page says so and keeps them apart.
+ *   that have no `parsha` or `section`, and the rest of HM's "שיעורים מיוחדים" folder, grouped by
+ *   maamar in the folder's order. Second uploads of a shiur on a parsha page are paired upstream
+ *   (`hm_same_name` clusters, tier A) and are not in the selection.
  *
- * Fields: `work`, `parsha` (subject `ord`, its chumash's `ord`), `section`, `piece_sid`, `units`.
+ * Fields: `work`, `parsha` (subject `ord`, its chumash's `ord`), `section`, `piece_sid`, `units`;
+ * `class_date.taught_year` for the years a parsha's shiurim were given.
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { secId, sections, siblings, sortInClass, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { afterHead, conf, courseBody, ledgerLine, nh, note, ordIn, params, pieceOwner, rowsOf, SEP, t2, TOLT } from './lib';
+import { afterHead, conf, courseBody, ledgerLine, nh, note, ordIn, params, pieceOwner, rowsOf, SEP, t2, taughtTag, TOLT } from './lib';
 
 interface Week { parsha: string; chumash: string | null; rows: RecordingDetail[] }
 interface PieceGroup { piece: string | null; rows: RecordingDetail[] }
@@ -140,7 +141,7 @@ function renderIndex(page: PageSpec, ctx: SiteCtx): string {
     : '';
   const folder = rowsOf(ctx, 'folder');
   const fold = folder.length
-    ? `<section class="rf-fold"><h2>${t2('The second folder', 'התיקייה השנייה')}</h2>${note(ctx, { en: 'HM files more of these shiurim in a folder of its own (“שיעורים מיוחדים”) without a parsha. Many are a second upload of a shiur listed above; they are kept on their own page until the data marks which.', he: 'באתר המקור עוד משיעורים אלה בתיקייה נפרדת ("שיעורים מיוחדים") בלי פרשה. רבים מהם העלאה שנייה של שיעור שכבר מופיע כאן; הם בדף נפרד עד שהנתונים יסמנו אילו.' }, 'rf-note rf-small')}<ul class="rf-ledger rf-ledger-u">${ledgerLine(ctx, t2('Shiurim by maamar, from the second folder', 'שיעורים לפי מאמר, מהתיקייה השנייה'), folder, `${ctx.base}/weekly/folder/`)}</ul></section>`
+    ? `<section class="rf-fold"><h2>${t2('The second folder', 'התיקייה השנייה')}</h2>${note(ctx, { en: 'HM files a few more of these shiurim in a folder of its own (“שיעורים מיוחדים”) with no parsha or place in the sefer.', he: 'באתר המקור עוד כמה משיעורים אלה בתיקייה נפרדת ("שיעורים מיוחדים") בלי פרשה ובלי מקום בספר.' }, 'rf-note rf-small')}<ul class="rf-ledger rf-ledger-u">${ledgerLine(ctx, t2('Shiurim by maamar, from the second folder', 'שיעורים לפי מאמר, מהתיקייה השנייה'), folder, `${ctx.base}/weekly/folder/`)}</ul></section>`
     : '';
   // The outline is the page's index: a grid of chumashim, each a short ledger of parshiyos.
   const books2 = `<nav class="rf-grid" data-sec-index data-grid="outline" aria-label="Parshiyos"><ol class="rf-books">${blocks}</ol></nav>`;
@@ -157,13 +158,13 @@ function renderParsha(page: PageSpec, route: Parameters<ModuleDef['render']>[1],
   const at = ws.findIndex((x) => x.parsha === w.parsha);
   const link = (x: Week | undefined) => (x ? { href: ctx.base + parshaPath(ctx, x.parsha), label: ctx.subjectHtml(x.parsha) } : null);
   const sib = siblings(ctx, { label: 'Parshiyos', prev: link(ws[at - 1]), next: link(ws[at + 1]), at: [at + 1, ws.length] });
-  const lineBits = [w.chumash ? `<span class="rf-tag">${ctx.subjectHtml(w.chumash)}</span>` : '', `<span class="rf-tag">${num(groups.length)} ${groups.length === 1 ? t2('maamar', 'מאמר') : t2('maamarim', 'מאמרים')}</span>`].filter(Boolean);
+  const lineBits = [w.chumash ? `<span class="rf-tag">${ctx.subjectHtml(w.chumash)}</span>` : '', `<span class="rf-tag">${num(groups.length)} ${groups.length === 1 ? t2('maamar', 'מאמר') : t2('maamarim', 'מאמרים')}</span>`, taughtTag(ctx, w.rows)].filter(Boolean);
   html = afterHead(html, `<p class="rf-tags">${lineBits.join(' ')}</p>`);
   // The same maamarim in the second folder: each count opens that maamar's group there.
   const fg = new Map(folderGroups(ctx).filter((g) => g.piece).map((g) => [g.piece as string, g.rows]));
   const also = groups.filter((g) => g.piece && fg.has(g.piece)).map((g) => ledgerLine(ctx, ctx.subjectHtml(g.piece as string), fg.get(g.piece as string) as RecordingDetail[], `${ctx.base}/weekly/folder/#${folderAnchor(ctx, g.piece as string)}`)).join('');
   const alsoHtml = also
-    ? `<section class="rf-also"><h2>${t2('Also in the second folder', 'גם בתיקייה השנייה')}</h2>${note(ctx, { en: 'More shiurim on these maamarim, filed without a parsha; some are second uploads of the ones above.', he: 'עוד שיעורים על מאמרים אלה, בלי פרשה; חלקם העלאה שנייה של השיעורים שלמעלה.' }, 'rf-note rf-small')}<ul class="rf-ledger rf-ledger-u">${also}</ul></section>`
+    ? `<section class="rf-also"><h2>${t2('Also in the second folder', 'גם בתיקייה השנייה')}</h2>${note(ctx, { en: 'More shiurim on these maamarim, filed without a parsha.', he: 'עוד שיעורים על מאמרים אלה, בלי פרשה.' }, 'rf-note rf-small')}<ul class="rf-ledger rf-ledger-u">${also}</ul></section>`
     : '';
   return `${html}${alsoHtml}${sib}`;
 }
@@ -172,8 +173,8 @@ function renderFolder(page: PageSpec, ctx: SiteCtx): string {
   const rows = rowsOf(ctx, 'folder');
   const head = pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows));
   const why = note(ctx, {
-    en: 'HM’s folder “שיעורים מיוחדים”: shiurim of the weekly series filed with no parsha or section. Most name a maamar (a field the data has), so they are grouped by it; where the same maamar has a parsha page (or is on the yom tov page), a link leads there. Many of these are a second upload of a shiur on that page (same shiur, another file): the data does not mark them yet, so they stay here rather than appear twice.',
-    he: 'התיקייה "שיעורים מיוחדים" באתר המקור: שיעורים מהסדרה השבועית בלי פרשה או מדור. רובם משויכים למאמר, ולכן הם מקובצים לפיו; כשיש למאמר דף פרשה (או שהוא בדף המועדים), קישור מוביל אליו. רבים מהם העלאה שנייה של שיעור שבאותו דף: הנתונים עדיין אינם מסמנים זאת, ולכן הם כאן ולא פעמיים.',
+    en: 'HM’s folder “שיעורים מיוחדים”: shiurim of the weekly series filed with no parsha or section. Most name a maamar, so they are grouped by it; where the same maamar has a parsha page, a link leads there. The folder’s second uploads of a shiur already on a parsha page are counted there once, not here.',
+    he: 'התיקייה "שיעורים מיוחדים" באתר המקור: שיעורים מהסדרה השבועית בלי פרשה או מדור. רובם משויכים למאמר, ולכן הם מקובצים לפיו; כשיש למאמר דף פרשה, קישור מוביל אליו. העלאות שניות של שיעור שכבר בדף פרשה נספרות שם פעם אחת, ולא כאן.',
   });
   const weeklyByPiece = new Map<string, Week[]>();
   for (const w of weeks(ctx)) for (const r of w.rows) if (r.piece_sid) {

@@ -14,7 +14,7 @@ Each maamar page lists its shiurim in order with how many hours you have heard. 
 
 ## Where the recordings come from
 
-The recordings are held by **Heichal Menachem** (chassidus-content.com) and **Otzer HaChassidus** (otzerhachassidus.com). Many of his courses are held by both, and the data does not yet pair the two copies, so a maamar page can list the same course twice, once under each archive. The counts on this site include both copies.
+The recordings are held by **Heichal Menachem** (chassidus-content.com) and **Otzer HaChassidus** (otzerhachassidus.com). Many of his courses are held by both. Where the data pairs an Otzer file with its Heichal Menachem copy, the shiur is listed and counted once; copies it has not confirmed yet are listed under each archive and counted twice.
 
 ## Who he is
 

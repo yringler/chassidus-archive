@@ -32,7 +32,7 @@ const piece: ModuleDef = {
     const { sid } = page.data as Data;
     const rows = pieceRows(ctx).get(sid) ?? [];
     const pc = ctx.model.pieces.get(sid);
-    const rs = runs(rows);
+    const rs = runs(ctx, rows);
     const links: string[] = [];
     if (pc?.ext_url) links.push(`<a href="${esc(pc.ext_url)}" rel="noopener">${t2('The maamar’s text', 'לשון המאמר')}</a>`);
     const hm = rows.find((r) => r.hemshech?.maamar)?.hemshech;
@@ -52,7 +52,7 @@ const piece: ModuleDef = {
     else {
       out.push(sections(ctx, rs.map((x) => ({
         id: x.key,
-        label: runLabel(ctx, x, rs),
+        label: runLabel(ctx, x),
         count: x.rows.length,
         hours: hours(x.seconds),
         body: runBlock(ctx, x, { bare: true }),

@@ -20,7 +20,7 @@ The archive page `/speakers/82-reb-mendel-wechter` is one 820-row list, and the 
 | Melukat | `…/sefer_hamaamarim_melukat` | **[V]** 62, volumes 1–5 |
 | Kuntresim | `…/kuntresim` | **[V]** 88 (incl. Kuntres 12–13 Tammuz 5690, 10) |
 | Maamarim (pieces) | distinct `piece_sid` | **[V]** 52 maamarim, 294 rows |
-| Likkutei Sichos | `has(work,"work:likkutei_sichos")` or `has(section,"sec:likkutei_sichos*")` | **[V]** 176 (173 with the `work`, 3 with only a volume `section`), 31 volumes; v16 20 rows |
+| Likkutei Sichos | `has(work,"work:likkutei_sichos")` or `has(section,"sec:likkutei_sichos*")` | **[V]** 181 (pipeline d1-13), 25 volumes; v16 19 rows in 4 sichos |
 | Derech Mitzvosecha | | **[V]** 39: אחדות ה' 23, משא הארון 7, וידוי ותשובה 7, אהבה 2 |
 | Yiddish talks | `src hm` and no `series_id` | **[V]** 142 (ideas 61) |
 | Through the year | `has(cal,"cal:*")` | **[V]** 364 rows; 82 days with classes |
@@ -32,11 +32,11 @@ The archive page `/speakers/82-reb-mendel-wechter` is one 820-row list, and the 
 |---|---|---|
 | `/wechter/` | `site:home` | six doors (Tanya, Maamarim, Likkutei Sichos, Derech Mitzvosecha, Yiddish talks, the year), "start here", the long courses |
 | `/tanya/`, `/tanya/<book>/<ch>/` | `site:toc`, `site:section` | chapter strip per book; each chapter its parts in order; `/tanya/more/` holds Kuntres Acharon and the class with no chapter |
-| `/likkutei-sichos/`, `/v<n>/` | `site:toc`, `site:section` | 31 volumes; volume labels hand-written in `site.json` (data gap 2) |
+| `/likkutei-sichos/`, `/v<n>/` | `site:toc`, `site:section` | 25 volumes, labelled by `Subject.short`; a volume page groups its rows by sicha (`piece_method` `ls_sicha`) in the volume's order (`Subject.ord`) |
 | `/derech-mitzvosecha/…` | `site:toc`, `site:section` | by mitzvah |
 | `/sefarim/`, `/sefarim/:key/` | `site:index` | his sefarim; the rest as shelves |
 | `/sefarim/sefer-hamaamarim/`, `/<rebbe>/`, `/<rebbe>/<year>/` | `site:toc`, `site:section` | Rebbe, then year (10 year pages), then maamar groups; the toc links to `/maamarim/` for the 12 rows with no Rebbe section |
-| `/sefarim/sefer-hamaamarim-melukat/`, `/v<n>/` | `site:toc`, `site:section` | volumes 1–5, labels hand-written in `site.json` (data gap 6) |
+| `/sefarim/sefer-hamaamarim-melukat/`, `/v<n>/` | `site:toc`, `site:section` | volumes 1–5, labelled by `Subject.short` |
 | `/maamarim/`, `/maamarim/:piece/` | `site:maamarim`, `site:piece` | 52 maamarim by Rebbe (or sefer) and year, closed groups with an index; "+N" links to `/maamarim/m/…` |
 | `/courses/`, `/courses/:series/` | `site:courses`, `site:course` | the 10 series of 5 h or more |
 | `/yiddish/` | `site:plus` over `shelf` | 142 hm talks, grouped by genre |
@@ -53,19 +53,20 @@ A quiet study page: warm paper ground, ink-dark type, wide margins, double print
 - **Fonts:** `david-libre`, `assistant`.
 - Tokens (in `theme.css`): light surface `#f8f4ea` / raised `#fffdf7` / border `#cfc5ae`, text `#1c2326`, quiet `#5a5f5c`, link `#1d4e5f`; dark surface `#161b1c`, text `#ece6d8`, link `#8cc6d6`, ink `#245d70`.
 
-## Data gaps (to add upstream)
-1. **Part number and class grouping for Otzer rows.** Each "חלק ב'" was uploaded as its own Otzer class, so `part_no` is 1 on most Otzer rows of his (all 165 Likkutei Sichos series rows, all 78 Kuntresim, all 46 Melukat, 117 of 123 Sefer HaMaamarim). Needed: a `title_part` method for the `– חלק א'` endings (`unified/scripts/`), and one unit per same-speaker, same-stem run. The site orders by series order and `o` (upload order) and shows titles whole.
-2. **Likkutei Sichos volume labels and sicha identity.** `subjects.json` labels for `sec:likkutei_sichos:vN` carry one sicha's name ("חלק ט"ז - שיחה ד" for v16; 20 of the 31 volumes). The site hand-writes "חלק ט״ז / Volume 16". Also `section` stops at the volume: 73 of 173 rows have no `parsha` or `cal`, and Otzer's `topic` ("משפטים") is not carried through.
-3. **A wrong volume range.** Recording 1045681 ("ליקוטי שיחות חלק ב' – ח״י אלול") carries 17 sections, v2–v18: "ב' – ח"י" was read as a range. It should be v2 only. Because of it the volume cells sum to 192 for 176 rows.
-4. **Teaching date.** Otzer `shiurim.date` (upload time) is not on recordings, so there is no "latest" or "current course" page; `year` is the year of the text.
-5. **Missing tags.** 216 rows have no `work` (117 hm, 99 otzer; e.g. "ענין מתן תורה מתוך המשך תער"ב" with year 5672); Kuntres Acharon (2 rows) has `work` but no `section`; the Kuntresim series mixes Rayatz and Rebbe maamarim, and 13 maamarim are owned by "Sefer HaMaamarim Melukat" instead of their Rebbe.
-   - 3 rows carry a Likkutei Sichos volume `section` but no `work:likkutei_sichos` (1013690, 1013712, 1014458; the last is tagged v1 though its title names volume 30). The door counts them through `section`.
-   - 12 Sefer HaMaamarim rows (1045476–79, 1045965, 1045967, 1046114–20) and 1 Melukat row (1045792) have the `work` but no `sec:` section; each has a `piece_sid`, so they are on `/maamarim/`.
-6. **Sefer HaMaamarim Melukat volume labels.** `subjects.json` `sec:sefer_hamaamarim_melukat:vN` labels are uneven: v1 `label_en` is null and its label repeats the sefer's name, v2–v4 have only the months in English, v5/v6 only "חלק ה'". The site hand-writes "Volume 1: Tishrei–Cheshvan" and so on.
-7. **Volumes and years that are parents of maamarim.** Melukat volumes 1–4 and the Sefer HaMaamarim years have `piece:` children in `subjects.json`, so the framework `toc` draws them as headings over a grid of maamarim. With the maamarim dropped (they are on `/maamarim/`) these were empty, unlinked headings. The site's `site:toc` now builds the grid after the drop, so such a section is a cell. reb-yoel's `/sefarim/sefer-hamaamarim-melukat/` has the same empty headings (4).
+## Data gaps
+Switched to the data (pipeline d1-13, 2026-12-14; rows of `sites/docs/integration-todo.md` "Data gaps from the speaker mini-sites"):
+1. **Part number and class grouping** (row 2, Done). His single-part otzer shiurim are now `chelek_run` classes (`Unit.class_method`; 462 of his rows), and `series_pos` orders each series section → class → part. `site:section` sorts a group by `series_pos` (the local `classesTogether` re-sort is gone).
+2. **Likkutei Sichos volume labels and sicha identity** (rows 7, 8, Done). Volumes have `n`, `ord` and a `short` label (`חלק ט"ז` / `Vol. 16`): the 31 hand-written labels in `site.json` are gone. 178 of 181 rows carry a sicha (`piece_method` `ls_sicha`), so a volume page lists its sichos, each in part order, in the volume's order.
+3. **The wrong volume range** (row 8, Done). 1045681 is v2 only; 25 volumes have rows (31 before).
+4. **Teaching date** (row 1, Done). 603 of 820 rows carry `class_date.taught_year` (all 5780–5785; otzer file names and HM file names). The courses board and each course page say "Taught 5784–5785" where at least half a course's rows are dated, with the count. No by-year or "latest" page: two years would not divide anything.
+5. **Missing tags** (row 9, Done in part). Still 213 rows with no `work` (117 hm, 96 otzer: talks with no sefer); 15 Sefer HaMaamarim / Melukat rows with the `work` but no `sec:` section; 3 Likkutei Sichos rows with no sicha (1045982, 1045983, 1045986) and 13 with no parsha or day; 25 maamar rows with no piece (row 11, Open). The Kuntresim series still mixes Rayatz and Rebbe maamarim, and 13 maamarim stay owned by Melukat (owner decision 4).
+6. **Sefer HaMaamarim Melukat volume labels** (row 7, Done). Labels from `Subject.short` (`חלק א - תשרי-חשון` / `Vol. 1: Tishrei–Cheshvan`); the hand-written labels and the `natural` sid sort are gone (`Subject.ord` puts v1–v6 in order, and the Tanya front matter in the book's order).
+7. **Volumes and years that are parents of maamarim.** Unchanged: `site:toc` still builds the grid after dropping `piece:` children (a design choice, not a data gap). reb-yoel's `/sefarim/sefer-hamaamarim-melukat/` keeps its empty headings.
+
+Still open upstream: `label_en` on 49 sections (row 7); maamar rows with no ד"ה and no piece (row 11).
 
 ## Acceptance
 - 820 canonical rows, 444.2 h (home hero).
 - Tanya chapter 1 lists its 5 parts in order, plus the summary of chapters 1–5 (6 rows carry the tag).
-- Likkutei Sichos shows 31 volumes; v16 has 20 rows (one of them the mis-ranged 1045681).
+- Likkutei Sichos shows 25 volumes; v16 has 19 rows in 4 sichos.
 - Every count opens exactly its rows; no list over 2 pages; `check:consumable` within the baseline.

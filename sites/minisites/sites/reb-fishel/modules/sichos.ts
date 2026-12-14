@@ -1,43 +1,45 @@
 /**
  * reb-fishel's English Likkutei Sichos (course `sichos` in lib.ts), one page (`/likkutei-sichos/`):
- * the rows that carry one Likkutei Sichos volume `section` (`sec:likkutei_sichos:vNN`) under that
- * volume; a row with several volume sections in a group of its own; then the rest of HM's
- * "Trending" folder (`units`, courses.sichos_unit) in the folder's order, which the data does not
- * sort by volume yet (reb-fishel.md data gap 4: volume, parsha and sicha for those rows).
- *
- * The volume number is the section sid's key (`v20`), not its label: the data's `label_he` of these
- * sections names one sicha of the volume (`חלק כ - שיחה ב`), so it is not shown as the volume.
+ * the rows by volume (their volume `section`, `Subject.level` `volume`, in `Subject.ord` order,
+ * labelled by `Subject.short`), and inside a volume by sicha (`piece_sid`, `piece_method`
+ * `ls_sicha`: `piece:likkutei_sichos:0:v<vol>_<occasion>[_<n>]`, in the volume's order,
+ * `Subject.ord`), each sicha's classes in HM's folder order (`units[].ord`). A volume's classes
+ * with no sicha follow its sichos; the rows of HM's "Project Likkutei Sichos" folder
+ * (`units`, courses.sichos_unit) that carry no volume come last.
  */
 import type { RecordingDetail } from '@tlt/data/types';
-import { pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { bi, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { sections, type Sec } from '../../../framework/modules/util';
-import { hebNum } from '../../../framework/shared/format';
-import { conf, note, ordIn, rowsOf } from './lib';
+import { conf, nh, note, ordIn, rowsOf, sichosVolumes, t2 } from './lib';
 
-const VOL = /^sec:likkutei_sichos:v(\d+)$/;
-
-function volumes(r: RecordingDetail): number[] {
-  return r.section.map((s) => VOL.exec(s)).filter((m): m is RegExpExecArray => m !== null).map((m) => Number(m[1]));
-}
-
-interface Group { key: string; vol: number | null; several: boolean; rows: RecordingDetail[] }
+interface Group { vol: string | null; rows: RecordingDetail[] }
 
 function groups(ctx: SiteCtx): Group[] {
-  const uid = conf(ctx).sichos_unit;
-  const vol = new Map<number, RecordingDetail[]>();
-  const several: RecordingDetail[] = [];
-  const rest: RecordingDetail[] = [];
+  const m = new Map<string | null, RecordingDetail[]>();
   for (const r of rowsOf(ctx, 'sichos')) {
-    const v = volumes(r);
-    if (v.length === 1) vol.set(v[0] as number, [...(vol.get(v[0] as number) ?? []), r]);
-    else if (v.length > 1) several.push(r);
-    else rest.push(r);
+    const v = sichosVolumes(ctx, r)[0] ?? null;
+    m.set(v, [...(m.get(v) ?? []), r]);
   }
-  const ord = (a: RecordingDetail, b: RecordingDetail) => ordIn(a, uid) - ordIn(b, uid) || a.o - b.o;
-  const out: Group[] = [...vol.entries()].sort((a, b) => a[0] - b[0]).map(([v, rs]) => ({ key: `v${v}`, vol: v, several: false, rows: rs.sort(ord) }));
-  if (several.length) out.push({ key: 'several', vol: null, several: true, rows: several.sort(ord) });
-  if (rest.length) out.push({ key: 'unsorted', vol: null, several: false, rows: rest.sort(ord) });
-  return out;
+  const ord = (v: string | null) => (v ? (ctx.subject(v)?.ord ?? 1e6) : 2e6);
+  return [...m.entries()].sort((a, b) => ord(a[0]) - ord(b[0])).map(([vol, rows]) => ({ vol, rows }));
+}
+
+/** A volume's rows by sicha, sichos in the volume's order, rows with no sicha last. */
+function bySicha(ctx: SiteCtx, rows: RecordingDetail[]): { piece: string | null; rows: RecordingDetail[] }[] {
+  const uid = conf(ctx).sichos_unit;
+  const m = new Map<string | null, RecordingDetail[]>();
+  for (const r of rows) {
+    const k = r.piece_method === 'ls_sicha' ? r.piece_sid : null;
+    m.set(k, [...(m.get(k) ?? []), r]);
+  }
+  const ord = (p: string | null) => (p ? (ctx.subject(p)?.ord ?? 1e6) : 2e6);
+  const inClass = (a: RecordingDetail, b: RecordingDetail) => ordIn(a, uid) - ordIn(b, uid) || a.o - b.o;
+  return [...m.entries()].sort((a, b) => ord(a[0]) - ord(b[0])).map(([piece, rs]) => ({ piece, rows: [...rs].sort(inClass) }));
+}
+
+function volLabel(ctx: SiteCtx, sid: string): string {
+  const s = ctx.subject(sid);
+  return s?.short ? bi(s.short.en ?? s.label_en, s.short.he ?? s.label_he) : ctx.subjectHtml(sid);
 }
 
 const sichos: ModuleDef = {
@@ -49,20 +51,21 @@ const sichos: ModuleDef = {
     const all = rowsOf(ctx, 'sichos');
     const head = pageHead(ctx, ctx.b(page.title), ctx.statsHtml(all));
     const intro = note(ctx, {
-      en: 'Project Likkutei Sichos: his English classes on the Rebbe’s sichos, a sicha at a time. Classes the data files under a volume are listed by volume; the rest are in the order HM lists them, until the data gives their volume and parsha.',
-      he: 'פרויקט לקוטי שיחות: שיעוריו באנגלית בשיחות הרבי, שיחה אחר שיחה. שיעורים שהנתונים משייכים לחלק מופיעים לפי חלק; השאר לפי סדר אתר המקור, עד שהנתונים יציינו חלק ופרשה.',
+      en: 'Project Likkutei Sichos: his English classes on the Rebbe’s sichos, a sicha at a time, by volume and then by sicha in the volume’s order.',
+      he: 'פרויקט לקוטי שיחות: שיעוריו באנגלית בשיחות הרבי, שיחה אחר שיחה, לפי חלק ולפי סדר השיחות בחלק.',
     });
-    const secs: Sec[] = groups(ctx).map((g) => ({
-      id: `g-${g.key}`,
-      label: g.vol !== null
-        ? `<span class="ui-en">Volume ${g.vol}</span><span class="ui-he" lang="he" dir="rtl">חלק ${hebNum(g.vol)}</span>`
-        : g.several
-          ? `<span class="ui-en">Across several volumes</span><span class="ui-he" lang="he" dir="rtl">כמה חלקים</span>`
-          : `<span class="ui-en">Not yet sorted by volume</span><span class="ui-he" lang="he" dir="rtl">עדיין לא לפי חלק</span>`,
-      count: g.rows.length,
-      body: (g.key === 'unsorted' ? note(ctx, { en: 'In the order HM’s folder lists them. The data has no volume, parsha or sicha for these yet, so nothing here can divide them.', he: 'לפי סדר התיקייה באתר המקור. אין עדיין בנתונים חלק, פרשה או שיחה לשיעורים אלה, ולכן אין דרך לחלקם.' }, 'rf-note rf-small') : '') + ctx.list(g.rows),
-    }));
-    return `${head}${intro}${sections(ctx, secs, { index: 'list' })}`;
+    const secs: Sec[] = groups(ctx).map((g) => {
+      const body = g.vol
+        ? bySicha(ctx, g.rows).map((s) => `<h3 class="rf-m">${s.piece ? ctx.subjectHtml(s.piece) : t2('Sicha not identified', 'שיחה שלא זוהתה')} ${nh(ctx, s.rows)}</h3>${ctx.list(s.rows)}`).join('')
+        : note(ctx, { en: 'Classes in HM’s Project Likkutei Sichos folder that carry no volume of Likkutei Sichos (a maamar taught in the series), in the folder’s order.', he: 'שיעורים בתיקיית פרויקט לקוטי שיחות באתר המקור שאינם משויכים לחלק בלקוטי שיחות (מאמר שנלמד בסדרה), לפי סדר התיקייה.' }, 'rf-note rf-small') + ctx.list(bySicha(ctx, g.rows).flatMap((s) => s.rows));
+      return {
+        id: `g-${g.vol ? ctx.sectionKey(g.vol) : 'other'}`,
+        label: g.vol ? volLabel(ctx, g.vol) : t2('In the folder, not in a volume', 'בתיקייה, לא בחלק'),
+        count: g.rows.length,
+        body,
+      };
+    });
+    return `${head}${intro}${sections(ctx, secs, { index: 'list', closed: true })}`;
   },
 };
 export default sichos;
