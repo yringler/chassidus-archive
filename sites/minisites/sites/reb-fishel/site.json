@@ -1,0 +1,64 @@
+{
+  "slug": "reb-fishel",
+  "name": {"he": "ר' פישל אסטער", "en": "Reb Fishel Oster"},
+  "tagline": {
+    "he": "השיעור השבועי בתורה אור ולקוטי תורה, מאמרי הרבי ולקוטי שיחות, התוועדויות",
+    "en": "The weekly Torah Or and Likkutei Torah shiur, the Rebbe's maamarim and sichos, farbrengens"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "green", "scheme": "light"},
+  "brand_key": "#1d5a4c",
+  "fonts": ["frank-ruhl-libre", "source-serif-4"],
+  "select": {"speaker": 60},
+  "featured": null,
+  "today": "/weekly/:parsha/",
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "courses": {"tanya_series": "614", "dm_series": "19341", "folder_unit": 29149, "sichos_unit": 56077},
+      "sides": [
+        {"key": "yi", "dir": "rtl", "title": {"he": "אידיש", "en": "Yiddish"}, "sub": {"he": "השיעור השבועי, התוועדויות, תניא", "en": "The weekly shiur, farbrengens, Tanya"},
+          "doors": [
+            {"course": "weekly", "href": "/weekly/", "label": {"he": "תורה אור ולקוטי תורה", "en": "Torah Or and Likkutei Torah"}, "sub": {"he": "השיעור השבועי, לפי פרשה", "en": "The weekly shiur, by parsha"}},
+            {"course": "folder", "href": "/weekly/folder/", "label": {"he": "התיקייה השנייה", "en": "The second folder"}, "sub": {"he": "עוד מהשיעור השבועי, לפי מאמר", "en": "More of the weekly shiur, by maamar"}},
+            {"course": "farbrengens", "href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "לפי שנה", "en": "By year"}},
+            {"course": "tanya", "href": "/sefarim/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "לקוטי אמרים, פרקים א–י", "en": "Likkutei Amarim, chapters 1–10"}},
+            {"course": "dm", "href": "/sefarim/derech-mitzvosecha/", "label": {"he": "דרך מצותיך", "en": "Derech Mitzvosecha"}, "sub": {"he": "מצות מינוי מלך", "en": "The mitzvah of appointing a king"}},
+            {"course": "more", "href": "/more/", "label": {"he": "עוד", "en": "More"}, "sub": {"he": "שיחות בנושא, ושיעור יחיד", "en": "Talks on a theme, and a single shiur"}}
+          ],
+          "start": [
+            {"href": "/today", "label": {"he": "פרשת השבוע בשיעור השבועי", "en": "This week's parsha in the weekly shiur"}},
+            {"href": "/sefarim/tanya/", "label": {"he": "תניא, פרק א", "en": "Tanya, chapter 1"}}
+          ]},
+        {"key": "en", "dir": "ltr", "title": {"he": "אנגלית", "en": "English"}, "sub": {"he": "מאמרי הרבי ולקוטי שיחות", "en": "The Rebbe's maamarim and Likkutei Sichos"},
+          "doors": [
+            {"course": "maamarim", "href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "מאמרי הרבי והרבי הריי\"צ, חלק אחר חלק", "en": "The Rebbe's and the Rebbe Rayatz's, part by part"}},
+            {"course": "sichos", "href": "/likkutei-sichos/", "label": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "sub": {"he": "Project Likkutei Sichos", "en": "Project Likkutei Sichos"}}
+          ],
+          "start": [
+            {"href": "/maamarim/63200/", "label": {"he": "להבין ענין ראש השנה תשט\"ז, חלק 1", "en": "LeHovin Inyan Rosh HaShana 5716, part 1"}, "sub": {"he": "המאמר הראשון בסדרת תשט\"ז", "en": "The first maamar of the 5716 run"}}
+          ]}
+      ]
+    }},
+
+    {"path": "/weekly/", "module": "site:weekly", "params": {"part": "index"}, "title": {"he": "השיעור השבועי", "en": "Weekly shiur"}, "nav": {"he": "שיעור שבועי", "en": "Weekly"}},
+    {"path": "/weekly/folder/", "module": "site:weekly", "params": {"part": "folder"}, "title": {"he": "התיקייה השנייה", "en": "The second folder"}},
+    {"path": "/weekly/yom-tov/", "module": "site:weekly", "params": {"part": "yomtov"}, "title": {"he": "דרושים למועדים", "en": "Yom tov drushim"}},
+    {"path": "/weekly/:parsha/", "module": "site:weekly", "params": {"part": "parsha"}},
+
+    {"path": "/maamarim/", "module": "site:maamarim", "params": {"part": "index", "first_year": 5716, "piece_title": [63397, 63398]}, "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"}},
+    {"path": "/maamarim/:unit/", "module": "site:maamarim", "params": {"part": "class", "first_year": 5716, "piece_title": [63397, 63398], "others": "/maamarim/m/:piece/"}},
+
+    {"path": "/likkutei-sichos/", "module": "site:sichos", "title": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "nav": {"he": "לקוטי שיחות", "en": "Sichos"}},
+
+    {"path": "/farbrengens/", "module": "timeline", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"}, "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},
+    {"path": "/farbrengens/:year/", "module": "timeline", "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},
+
+    {"path": "/sefarim/tanya/", "module": "course", "title": {"he": "תניא, פרקים א–י", "en": "Tanya, chapters 1–10"}, "params": {"series": "614", "order": "section", "marks": true}},
+    {"path": "/sefarim/derech-mitzvosecha/", "module": "course", "title": {"he": "דרך מצותיך: מינוי מלך", "en": "Derech Mitzvosecha: Minui Melech"}, "params": {"series": "19341", "marks": true}},
+
+    {"path": "/more/", "module": "site:more", "title": {"he": "עוד שיעורים", "en": "More classes"}},
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

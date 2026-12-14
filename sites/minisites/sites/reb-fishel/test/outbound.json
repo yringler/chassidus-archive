@@ -1,0 +1,110 @@
+{
+ "site": "reb-fishel",
+ "note": "Links leaving /reb-fishel/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/reb-fishel/",
+    "/reb-fishel/404.html",
+    "/reb-fishel/about/"
+   ],
+   "pages": 94
+  },
+  {
+   "href": "/maamarim/m/27a90e0672/",
+   "from": [
+    "/reb-fishel/maamarim/63398/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2b5c782b2e/",
+   "from": [
+    "/reb-fishel/maamarim/63431/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/330d59b9df/",
+   "from": [
+    "/reb-fishel/maamarim/63231/",
+    "/reb-fishel/maamarim/63370/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/487f357dfe/",
+   "from": [
+    "/reb-fishel/maamarim/63445/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/58339070b0/",
+   "from": [
+    "/reb-fishel/maamarim/63200/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b823a06f8b/",
+   "from": [
+    "/reb-fishel/maamarim/63454/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/bcc6cc00a4/",
+   "from": [
+    "/reb-fishel/maamarim/63428/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c5bf4402b7/",
+   "from": [
+    "/reb-fishel/maamarim/63207/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/eb3b4a49e0/",
+   "from": [
+    "/reb-fishel/maamarim/63397/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-fishel/today",
+   "from": [
+    "/reb-fishel/",
+    "/reb-fishel/weekly/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/reb-fishel/",
+    "/reb-fishel/404.html",
+    "/reb-fishel/about/"
+   ],
+   "pages": 94
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 587,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/11713",
+   "https://archive.shiurim.torahlearningtools.com/r/11714",
+   "https://archive.shiurim.torahlearningtools.com/r/11719",
+   "https://archive.shiurim.torahlearningtools.com/r/11720",
+   "https://archive.shiurim.torahlearningtools.com/r/11721"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 587
+ }
+}
