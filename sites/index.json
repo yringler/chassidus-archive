@@ -217,6 +217,10 @@
       "about": "mini-site spec: reb-yoel — ר' יואל כהן"
     },
     {
+      "path": "docs/minisites/reb-zushe.md",
+      "about": "mini-site spec: reb-zushe — ר' זושא אלפרוביץ, his thirteen maamar courses"
+    },
+    {
       "path": "docs/minisites/series.md",
       "about": "mini-site spec: series — קורסים שלמים, מתחילה ועד סוף"
     },
