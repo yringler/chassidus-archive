@@ -172,8 +172,8 @@ function renderFolder(page: PageSpec, ctx: SiteCtx): string {
   const rows = rowsOf(ctx, 'folder');
   const head = pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows));
   const why = note(ctx, {
-    en: 'HM’s folder “שיעורים מיוחדים”: shiurim of the weekly series filed with no parsha or section. Most name a maamar (a field the data has), so they are grouped by it; where the same maamar has a parsha page, a link leads there. Many of these are a second upload of a shiur on that page (same shiur, another file): the data does not mark them yet, so they stay here rather than appear twice.',
-    he: 'התיקייה "שיעורים מיוחדים" באתר המקור: שיעורים מהסדרה השבועית בלי פרשה או מדור. רובם משויכים למאמר, ולכן הם מקובצים לפיו; כשיש למאמר דף פרשה, קישור מוביל אליו. רבים מהם העלאה שנייה של שיעור שבאותו דף: הנתונים עדיין אינם מסמנים זאת, ולכן הם כאן ולא פעמיים.',
+    en: 'HM’s folder “שיעורים מיוחדים”: shiurim of the weekly series filed with no parsha or section. Most name a maamar (a field the data has), so they are grouped by it; where the same maamar has a parsha page (or is on the yom tov page), a link leads there. Many of these are a second upload of a shiur on that page (same shiur, another file): the data does not mark them yet, so they stay here rather than appear twice.',
+    he: 'התיקייה "שיעורים מיוחדים" באתר המקור: שיעורים מהסדרה השבועית בלי פרשה או מדור. רובם משויכים למאמר, ולכן הם מקובצים לפיו; כשיש למאמר דף פרשה (או שהוא בדף המועדים), קישור מוביל אליו. רבים מהם העלאה שנייה של שיעור שבאותו דף: הנתונים עדיין אינם מסמנים זאת, ולכן הם כאן ולא פעמיים.',
   });
   const weeklyByPiece = new Map<string, Week[]>();
   for (const w of weeks(ctx)) for (const r of w.rows) if (r.piece_sid) {
@@ -181,6 +181,8 @@ function renderFolder(page: PageSpec, ctx: SiteCtx): string {
     if (!l.includes(w)) l.push(w);
     weeklyByPiece.set(r.piece_sid, l);
   }
+  // Maamarim of the weekly series' yom tov page (weekly rows with no parsha).
+  const ytPieces = new Set(yomTov(ctx).flatMap((g) => g.rows.map((r) => r.piece_sid)).filter((p): p is string => p !== null));
   // By sefer (the maamar's `Piece.owner`), then by maamar under its own heading: one closed group per
   // sefer, so the page opens on three lines; a link to `#m-<maamar>` opens its group (client C2).
   const bySefer = new Map<string | null, PieceGroup[]>();
@@ -195,7 +197,8 @@ function renderFolder(page: PageSpec, ctx: SiteCtx): string {
     hours: ctx.stats(gs.flatMap((g) => g.rows)).h,
     body: gs.map((g) => {
       const ws = g.piece ? (weeklyByPiece.get(g.piece) ?? []) : [];
-      const links = ws.map((w) => `<a href="${esc(ctx.base + parshaPath(ctx, w.parsha))}">${t2('Weekly shiur', 'השיעור השבועי')}: ${ctx.subjectHtml(w.parsha)} <span class="rf-arr" aria-hidden="true">→</span></a>`).join(SEP);
+      const yt = g.piece !== null && ytPieces.has(g.piece) ? [`<a href="${esc(`${ctx.base}/weekly/yom-tov/`)}">${t2('Weekly shiur', 'השיעור השבועי')}: ${t2('Yom tov drushim', 'דרושים למועדים')} <span class="rf-arr" aria-hidden="true">→</span></a>`] : [];
+      const links = [...ws.map((w) => `<a href="${esc(ctx.base + parshaPath(ctx, w.parsha))}">${t2('Weekly shiur', 'השיעור השבועי')}: ${ctx.subjectHtml(w.parsha)} <span class="rf-arr" aria-hidden="true">→</span></a>`), ...yt].join(SEP);
       const h = g.piece ? `<h3 class="rf-m" id="${esc(folderAnchor(ctx, g.piece))}">${pieceLabel(ctx, g.piece)} ${nh(ctx, g.rows)}</h3>` : '';
       return `${h}${links ? `<p class="rf-mlinks">${links}</p>` : ''}${ctx.list(g.rows)}`;
     }).join(''),

@@ -37,7 +37,7 @@ The Yiddish side is exactly the yi rows (297) and the English side the en rows (
 | `/weekly/yom-tov/` | `site:weekly` (yomtov) | the 7 weekly rows with no `parsha`, under their first `section` | `section` |
 | `/weekly/:parsha/` | `site:weekly` (parsha) | the parsha's maamarim, each a part of one course with its shiurim in class order; prev/next parsha; "also in the second folder" with counts opening that maamar's group | `piece_sid`, `units[].ord`, `part_no` |
 | `/weekly/folder/` | `site:weekly` (folder) | the second folder in three closed groups by sefer (`Piece.owner`; maamar not identified), each maamar under its own anchored heading in the folder's order, linking to the parsha page holding the same maamar; says why it is apart | `piece_sid`, `Piece.owner`, `units` |
-| `/maamarim/` | `site:maamarim` (index) | the 26 classes grouped by the maamar's year, 5716 first | `units[0].uid`, unit `title`, `Piece.year`, `year` |
+| `/maamarim/` | `site:maamarim` (index) | the 26 classes grouped by the maamar's year, 5716 first; a class split over two HM folders sits next to its other half | `units[].uid`, unit `title`, `Piece.year`, `year`, `piece_sid` |
 | `/maamarim/:unit/` | `site:maamarim` (class) | one class, parts in order, play-through, progress; the same maamar in another class here; the maamar on the `maamarim` site | `units[].ord`, `piece_sid`, `Piece.speakers` |
 | `/likkutei-sichos/` | `site:sichos` | by volume (5 volumes), "across several volumes", then the 93 unsorted rows in HM's order with a note | `section` `sec:likkutei_sichos:vNN`, `units[].ord` |
 | `/farbrengens/`, `/:year/` | `timeline` | by year → event | `genre`, `year`, `cal`, `hm_event` |
@@ -48,6 +48,8 @@ The Yiddish side is exactly the yi rows (297) and the English side the en rows (
 92 pages **[V]**, 1.8 MB. No list passes 200 rows (the largest is the 93 unsorted sichos), so nothing pages.
 
 Dropped from the plan until the data has the field: `/weekly/years/<year>/` (needs `shiur.year`, gap 3) and per-volume pages for Likkutei Sichos (only 5 volumes have rows; gap 4).
+
+**Which class a row is in.** 20 English rows are in two HM classes. A row goes to the class that holds more rows of its maamar (`piece_sid`), then to the one whose rows are more nearly all that maamar, then to its first (`modules/maamarim.ts` `homeUnit`). So uLecachtem 5716 part 1 (row 47720, also filed in the B'Chof Hei folder 63199) stays with parts 2–6 in 63202, and the 8 Boruch SheAsah Nisim 5715 rows get their own class 63398 instead of sharing 63374 with Ashrei Sivchar. Units 63397 and 63398 have the HM title "Reb Fishel Oster", so `site.json` (`piece_title`) names them by their maamar's `label_he`.
 
 ## Start here
 - **Yiddish:** this week's parsha (`/reb-fishel/today` → `/weekly/<parsha>/` through the Worker, `today` in `site.json`), or Tanya chapter 1.
@@ -79,6 +81,8 @@ Warm paper, one deep bottle-green ink, a thin ruled line under every row. Lists 
 4. **Likkutei Sichos.** `work:likkutei_sichos` on all 112 sichos rows (none have it); volume, parsha/occasion and sicha number for the 93 without a section; the volume sections' `label_he` name one sicha (`חלק כ - שיחה ב`) instead of the volume.
 5. **English maamarim.** Pieces missing for B'Chof Hei B'Kislev 5716, Bosi LeGani 5744 and 5745, the Rayatz 5710 classes and Basi L'gani 5726; Bosi LeGani 5724 and 5744 carry `year:5716` from a mis-nested HM folder (the site takes the piece's year, else the latest year); maamarim split across two HM folders need one unit or piece to join them.
 6. **Small.** The Chai Elul farbrengen in unit 29149 (113 min) has no `genre`; one weekly LT shiur is `genre:niggun` from its folder.
+7. **Pieces split by shiur number.** `piece:likkutei_torah:0:כי_תשמע_1` and `…_2` (rows 48048, 48063, both labelled "כי תשמע") look like one maamar whose two shiurim ("#1", "#2") became two pieces, so /weekly/reeh/ shows "כי תשמע" twice. Check the `piece_method: title` rule for a trailing shiur number across his weekly rows.
+8. **Units titled with the speaker's name.** HM units 63397 and 63398 have the title "Reb Fishel Oster" (`Unit.title`, `title_method: source`); the site names them by their piece through `site.json` `piece_title`. A unit title rule upstream (fall back to the members' piece) would retire that list.
 
 ## Acceptance
 - Home total reads 587 (until gap 2 lands, then drops by the marked duplicates); the two sides add up to it.

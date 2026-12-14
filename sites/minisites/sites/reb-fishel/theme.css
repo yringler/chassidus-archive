@@ -93,8 +93,8 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); color: var(--rf-ink); l
 .rf-l-sub { grid-area: s; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); display: block; }
 .rf-ledger > li > a:hover .rf-l-t { text-decoration: underline; }
 .rf-nh { grid-area: c; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.rf-n::after { content: " classes"; }
-.rf-n1::after { content: " class"; }
+.rf-n::after { content: " recordings"; }
+.rf-n1::after { content: " recording"; }
 .rf-h::before { content: "· "; }
 .rf-h::after { content: " h"; }
 :root[data-ui="he"] .rf-n::after { content: " שיעורים"; }

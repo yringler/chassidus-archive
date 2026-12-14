@@ -47,8 +47,8 @@
     {"path": "/weekly/yom-tov/", "module": "site:weekly", "params": {"part": "yomtov"}, "title": {"he": "דרושים למועדים", "en": "Yom tov drushim"}},
     {"path": "/weekly/:parsha/", "module": "site:weekly", "params": {"part": "parsha"}},
 
-    {"path": "/maamarim/", "module": "site:maamarim", "params": {"part": "index", "first_year": 5716}, "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"}},
-    {"path": "/maamarim/:unit/", "module": "site:maamarim", "params": {"part": "class", "first_year": 5716, "others": "/maamarim/m/:piece/"}},
+    {"path": "/maamarim/", "module": "site:maamarim", "params": {"part": "index", "first_year": 5716, "piece_title": [63397, 63398]}, "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"}},
+    {"path": "/maamarim/:unit/", "module": "site:maamarim", "params": {"part": "class", "first_year": 5716, "piece_title": [63397, 63398], "others": "/maamarim/m/:piece/"}},
 
     {"path": "/likkutei-sichos/", "module": "site:sichos", "title": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "nav": {"he": "לקוטי שיחות", "en": "Sichos"}},
 

@@ -19,7 +19,7 @@ the English one his en rows (290).
 | `/weekly/:parsha/` | `site:weekly` (`parsha`) | the parsha's maamarim (`piece_sid`) as one course; the same maamarim in the second folder; prev/next. Target of `/reb-fishel/today` |
 | `/weekly/yom-tov/` | `site:weekly` (`yomtov`) | weekly rows with no `parsha`, by `section` |
 | `/weekly/folder/` | `site:weekly` (`folder`) | HM's "שיעורים מיוחדים": by sefer (`Piece.owner`), then maamar (`#m-…` anchors) |
-| `/maamarim/`, `/maamarim/:unit/` | `site:maamarim` | English classes (`units[0]`) by the maamar's year; one class as a course |
+| `/maamarim/`, `/maamarim/:unit/` | `site:maamarim` | English classes (`units`; a row in two classes goes to the one holding its maamar) by the maamar's year; one class as a course |
 | `/likkutei-sichos/` | `site:sichos` | by volume section, then the unsorted rest in HM order |
 | `/farbrengens/`, `/:year/` | `timeline` | |
 | `/sefarim/tanya/`, `/sefarim/derech-mitzvosecha/` | `course` | series 614 and 19341 |
