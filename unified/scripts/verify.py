@@ -312,6 +312,13 @@ def check_series():
     import series as SR
     for r in ser:
         want = (SR.series_name(r['path']), 'hm_path') if r['src'] == 'hm' else (r['name'], 'otzer_work_lang')
+        # team 4 (d1-12): Series #n under a teacher named by its work (hm_path_work); shelf and subject series
+        if r['src'] == 'hm' and r['series_method'] in ('hm_series_label', 'hm_speaker_work'):
+            want = SR.series_name_work(r['path'])
+        elif r['series_method'] == 'hm_shelf':
+            want = (r['name'], 'hm_shelf_speaker')
+        elif r['series_method'] == 'otzer_subject':
+            want = (r['name'], 'otzer_subject_lang')
         if not r['name'] or (r['name'], r['name_method']) != want:
             errs.append(f'series {r["ser_id"]}: name {r["name"]!r} / {r["name_method"]} breaks its rule')
     for path, want in (([{'label': 'אידיש', 'seg': 'structural'}, {'label': 'ונחה עליו - תשכ"ה', 'seg': 'piece'},

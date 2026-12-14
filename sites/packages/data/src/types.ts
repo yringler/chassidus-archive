@@ -53,6 +53,8 @@ export const DATA_FILES = {
   tanyaYomi: 'calendar/tanya-yomi.json',
   /** Rabbi Seligson's subject index of zichronos.app with its calendar/year sids and references (`ZichronosSubject[]`). Added in pipeline d1-11; absent in older builds and the fixture. */
   zichronosSubjects: 'sources/zichronos-subjects.json',
+  /** Every course (`Course[]`, in `ord` order). Added by team 4 (d1-12); absent in older builds and the fixture. */
+  courses: 'courses.json',
 } as const;
 
 /**
@@ -401,6 +403,12 @@ export interface UnitRef {
    * `ord` counts on. Absent when HM gave none. Added in pipeline d1-6; absent in older builds and the fixture.
    */
   pos?: number;
+  /**
+   * `true` on the row's primary class (unified `placements.class_uid`): of an HM item filed in several
+   * categories (an album and a class, a farbrengen under its year and its date), the one under its series,
+   * else the smallest, else the one HM lists first. Absent on the others. Added by team 4 (d1-12).
+   */
+  primary?: true;
 }
 
 /** The tier-A cluster a recording belongs to. */
@@ -546,6 +554,26 @@ export interface RecordingDetail {
    * builds and the fixture.
    */
   tanya_portion?: TanyaPortion | null;
+  /*
+   * Data gaps 3, 9, 13, 15, 16, 17 (team 3), from unified `recording_facts/`
+   * (`../unified/docs/recording-facts.md`). Each key only where set; absent in older builds and the fixture.
+   */
+  /** How `part_no` was read: `otzer_title_chelek` (the class's titles number every part), `otzer_parts_list`, `hm_title`. */
+  part_no_method?: PartNoMethod;
+  /** A summary, a supplement (השלמות) or a part of a multi-part class, and how that is known. */
+  class_kind?: { kind: ClassKind; method: 'title' | 'hm_event_label' | 'class_parts' };
+  /** A farbrengen's occasion: the `cal` subject's label (method `cal`) or the HM event label less its year. */
+  occasion?: Occasion;
+  /** The two sides (a, b) of one taped lesson, joined by `key`, from the HM audio file name. */
+  lesson?: Lesson;
+  /** HM answers 404 for the file: `dead` (no copy plays either) or `dead_has_copy`. */
+  audio_status?: { status: AudioStatus; method: 'hm_media_head' };
+  /** Sids added upstream to `work`, `section`, `parsha` or `genre`, each with the rule that added it. */
+  fills?: Record<Sid, FillMethod>;
+  /** `title` had bidi controls, removed upstream (`strip_bidi`; `strip_bidi_rlo_part`: also `21#` -> `#12`). */
+  title_method?: 'strip_bidi' | 'strip_bidi_rlo_part';
+  /** `rebbe` was cut to its piece's owner (the row named two Rebbeim). */
+  rebbe_method?: 'piece_owner';
   series_id: SeriesId | null;
   /** Tier-A cluster; null when the row is in none. */
   cluster: ClusterRef | null;
@@ -561,6 +589,20 @@ export interface RecordingDetail {
   flags: string[];
   /** Every class of two or more recordings the row is in (each is a row of `units.json`), first unit first. One-recording classes are left out. */
   units: UnitRef[];
+  /**
+   * The series the row belongs to (unified `placements.series_ids`): its own (`series_id`, method `own`)
+   * and, on the canonical row of a tier-A cluster, the series of the cluster's other members (method
+   * `cluster`: a course mirrored on the other site). Absent when the row is in none. Added by team 4 (d1-12).
+   */
+  series_ids?: { id: SeriesId; method: 'own' | 'cluster' }[];
+  /** The row's place in its `series_id` from 1 (unified `placements.series_pos`); `Series.r` follows it. Added by team 4 (d1-12). */
+  series_pos?: number;
+  /**
+   * The course the row is in (`courses.json` `id`; unified `placements.course_id`, `course_method`: `class`,
+   * `piece`, `section`, `work_year`, `series`, `unit`, `stem`, or `cluster` on a non-canonical row that takes
+   * its canonical member's course). Absent when it is in none. Added by team 4 (d1-12).
+   */
+  course?: { id: number; method: string };
   ids: SourceIds;
   /** For each HM category of the item: its category ids root-first (titles in `sources/hm-categories.json`). */
   hm_paths: number[][];
@@ -579,11 +621,11 @@ export interface RecordingDetail {
   transcript: boolean;
   /**
    * A title that ends in a part marker (unified `title_stem`, `title_part`, `title_part_method`):
-   * `stem` is the title without it, `n` the number, `method` `hash` (`… #2`) or `part_word`
+   * `stem` is the title without it, `n` the number, `method` `hash` (`… #2`), `part_word`
    * (`… - Part 2`). Rows of one unit with the same `stem` are the parts of one story or class.
    * Present only when the title has a marker. Added in pipeline d1-6; absent in older builds and the fixture.
    */
-  title_part?: { stem: string; n: number; method: 'hash' | 'part_word' };
+  title_part?: { stem: string; n: number; method: 'hash' | 'part_word' | 'chelek' };
   /**
    * Sefer HaMitzvos rows: the mitzvos the title names (unified `mitzvos`, method `title`):
    * `p` positive, `n` negative, in title order. Present only when there are any.
@@ -933,6 +975,26 @@ export interface TanyaChapter {
 
 export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
 
+/** Data gaps (team 3), unified `recording_facts/`: see `RecordingDetail.part_no_method` and the fields after it. */
+export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title';
+export type ClassKind = 'summary' | 'supplement' | 'course_part';
+export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
+export type AudioStatus = 'dead' | 'dead_has_copy';
+export interface Occasion {
+  label: string;
+  /** The one `cal` day sid the farbrengen was held on (method `cal`); null for `hm_event_label`. */
+  cal: Sid | null;
+  method: 'cal' | 'hm_event_label';
+}
+export interface Lesson {
+  /** Shared by the two sides: `<first HM category>:<lesson>`. */
+  key: string;
+  /** The lesson number (`lesson_149`) or the part number of a `…_part_2a` file. */
+  no: number;
+  side: 'a' | 'b';
+  method: 'hm_file_lesson_side' | 'hm_file_lead_side' | 'hm_file_part_side';
+}
+
 /** `RecordingDetail.tanya_portion`: unified `recordings.tanya_portion` as is. */
 export interface TanyaPortion {
   /** The portion's `TanyaYomiPortion.tyid`. */
@@ -1067,8 +1129,29 @@ export interface SeriesSegment {
  * `otzer_work_lang`: the otzer group's work label and language (unified `series.name`).
  * `teacher_folder`: the folder's own and its parent folder's names, the last two levels of the teacher
  * catalog's `folder_path` (packages/data `teacherFolderName`; the catalog cannot be rebuilt here).
+ * Team 4 (d1-12): `hm_path_work`: an HM `Series #n` under a teacher's category, named by the work (or
+ * section, or piece) above the teacher (`תניא - לקוטי אמרים / Series #1`); `hm_shelf_speaker`: a shared
+ * shelf's series of one speaker (`שיעורים מיוחדים / ר' אשר פרקש`); `otzer_subject_lang`: an otzer group of
+ * classes with no work, by otzer's subject label and language (`פרשה ומועדים (אידיש)`).
  */
-export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder';
+export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_shelf_speaker' | 'otzer_subject_lang';
+
+/**
+ * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):
+ * `hm_series_label` (an HM `Series #n` category), `hm_speaker_work` (a teacher's category under a work),
+ * `hm_class` (one HM class with no series that is a speaker's course: `unified/data/vocab/class_series.json`),
+ * `hm_shelf` (one speaker's recordings on a shared shelf, by hand in that file), `otzer_group` (otzer classes
+ * by speaker, work and language), `otzer_subject` (otzer classes with no work, by speaker, otzer subject and language).
+ */
+export type SeriesMethod = 'hm_series_label' | 'hm_speaker_work' | 'hm_class' | 'hm_shelf' | 'otzer_group' | 'otzer_subject';
+
+/**
+ * How `Series.r` is ordered when it comes from unified `placements.series_pos` (team 4, d1-12):
+ * `parsha_class_part` (more than half the members carry a parsha: parsha in book order, then section,
+ * then class, then part), `section_class_part` (by first section in book order, then class, then part),
+ * `class_part` (class, then part). Classes in one place go by hemshech maamar, then first recording.
+ */
+export type SeriesOrderMethod = 'parsha_class_part' | 'section_class_part' | 'class_part';
 
 /**
  * How a series' span (`start_section`, `end_section`, `sections_covered`) was found (unified `span_method`):
@@ -1143,6 +1226,14 @@ export interface Series {
   series_ord?: number | null;
   /** The rule `series_ord` follows: `speaker_work_span`; null for teacher folders. Added in pipeline d1-9; absent in older builds and the fixture. */
   series_ord_method?: 'speaker_work_span' | null;
+  /** How the series' members were gathered (`SeriesMethod`); null for teacher folders. Added by team 4 (d1-12); absent in older builds and the fixture. */
+  series_method?: SeriesMethod | null;
+  /**
+   * How `r` is ordered when it follows unified `placements.series_pos` (`SeriesOrderMethod`): section (or
+   * parsha), then class, then part, so the parts of one class are never interleaved with another's. null
+   * for teacher folders and builds before it (then `order` says how the data build sorted). Added by team 4 (d1-12).
+   */
+  order_method?: SeriesOrderMethod | null;
   hm_category_id: number | null;
   /** Classes in the series (unified `units`); null for teacher folders. */
   units: number | null;
@@ -1231,7 +1322,7 @@ export interface Cluster {
 // units.json
 // ---------------------------------------------------------------------------
 
-export type TitleMethod = 'source' | 'parts_prefix' | 'part1_marker';
+export type TitleMethod = 'source' | 'parts_prefix' | 'part1_marker' | 'chelek_stem' | 'speaker_parent';
 
 export interface Unit {
   uid: UnitId;
@@ -1258,6 +1349,49 @@ export interface Unit {
   match: UnitId | null;
   /** `/c/<uid>`. */
   path: string;
+  /**
+   * How the class was formed (unified `classes.class_method`): `otzer_parts` (an otzer shiur's parts list),
+   * `chelek_run` (single-part otzer shiurim of one speaker whose titles share a stem and end in `חלק <n>`,
+   * joined: `title_method` `chelek_stem`), `hm_category`. Added by team 4 (d1-12); absent in older builds and the fixture.
+   */
+  class_method?: 'otzer_parts' | 'chelek_run' | 'hm_category';
+  /** The members' language (unified `classes.lang`, method `members_all` or `members_most`). Added by team 4 (d1-12). */
+  l?: LangCode | null;
+  /** The most specific work every member (`members_all`) or most members (`members_most`) carry (unified `classes.work`, `work_method`). Added by team 4 (d1-12). */
+  work?: Sid | null;
+  work_method?: 'members_all' | 'members_most' | null;
+  /** The piece more than half the members carry (unified `classes.piece_sid`). Added by team 4 (d1-12). */
+  piece_sid?: Sid | null;
+  /** Recordings whose primary class this is (`UnitRef.primary`). Added by team 4 (d1-12). */
+  primary_parts?: number;
+  /**
+   * A run of a maamar the speaker taught more than once in this source (unified `classes.run_no`, `runs`,
+   * `run_method`: `series_no` (HM Series #1/#2), `title_marker` (otzer `מסלול אחרת`), `uid_order`). null with
+   * one run. Added by team 4 (d1-12).
+   */
+  run?: { no: number; of: number; method: 'series_no' | 'title_marker' | 'uid_order' } | null;
+}
+
+// ---------------------------------------------------------------------------
+// courses.json (team 4, d1-12)
+// ---------------------------------------------------------------------------
+
+/** One speaker's course (unified `courses/`, `unified/scripts/courses.py`): what he taught, in `ord` order. */
+export interface Course {
+  /** unified `courses.key`. */
+  id: number;
+  speaker_id: SpeakerId;
+  /** `class`, `piece`, `section`, `work_year`, `series`, `unit` or `stem` (the rule that keyed it). */
+  method: string;
+  name: string | null;
+  /** The top work the course sits under; null when none. */
+  work: Sid | null;
+  /** The course's rows (canonical and not), ordinals, in ordinal order. */
+  r: Ordinal[];
+  /** Part numbers from 1 to the highest that no canonical member carries (method `part_numbers`); null with no numbers. */
+  missing_parts: number[] | null;
+  /** Rank of the course among all courses (unified `course_ord`, method `speaker_work_place`). */
+  ord: number;
 }
 
 // ---------------------------------------------------------------------------

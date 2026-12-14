@@ -1,0 +1,8 @@
+{
+ "about":"Hand-editable input of scripts/series.py (team 4, d1-12): which HM classes with no series become series (data/README.md \"series\", series_method hm_class and hm_shelf). An HM class (a category holding two or more recordings) that is the primary class of at least min_recordings recordings of one person speaker that are in no series becomes that speaker's series when its category has a work on its path, unless the work is under one of exclude_works. shelves: categories under no work that are still one speaker's course (a weekly shiur shelf that several teachers share): each speaker's recordings there become a series of their own (series_method hm_shelf, method hand). exclude_works: the Rambam, where every teacher's hilchos is its own HM category (234 classes): the teachers' Rambam is a daily cycle that the rambam site already lays out by book and hilchos, so a series per hilchos would only add 234 one-chapter series to the archive.",
+ "min_recordings":5,
+ "exclude_works":["work:rambam"],
+ "shelves":[
+  {"hm_category_id":29149,"note":"שיעורים מיוחדים (Yiddish): the weekly shiur of several teachers (Farkash 85, Oster 60, Altein 9, and others), each a course of its own (farkash.md data gap 2)"}
+ ]
+}
