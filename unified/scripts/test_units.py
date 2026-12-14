@@ -144,6 +144,22 @@ def test_courses():
     assert mp([{'title_part': None, 'part_no': 1}, {'title_part': None, 'part_no': 2}]) == []
 
 
+
+def test_row24_names_and_langs():
+    # a teacher's category under a work is named by the work alone (hm_path_less_speaker)
+    path = [{'id': 1, 'label': 'English Library', 'seg': 'structural'},
+            {'id': 55124, 'label': 'Tanya - Likutei Amarim', 'seg': 'work'},
+            {'id': 55898, 'label': 'Reb Yossi Jacobson', 'seg': 'speaker'}]
+    assert series.series_name_work(path) == ('Tanya - Likutei Amarim', 'hm_path_less_speaker')
+    # under a structural category the teacher's name is all there is (hm_path)
+    assert series.series_name_work([path[0], path[2]]) == ('Reb Yossi Jacobson', 'hm_path')
+    # course langs are codes: otzer's term mapped, HM's library kept
+    lc = courses.lang_codes
+    assert lc([{'lang': 'yi'}, {'lang': 'אידיש'}]) == ['yi']
+    assert lc([{'lang': 'לשון הקודש'}, {'lang': 'en'}, {'lang': None}]) == ['en', 'he']
+    assert lc([{'lang': None}]) is None
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_'):

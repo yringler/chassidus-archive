@@ -132,5 +132,25 @@ class TitleParsha(unittest.TestCase):
             self.assertEqual(F.title_parshas(t, PARSHIYOS), [], t)
 
 
+class Row24(unittest.TestCase):
+    def test_file_part(self):
+        self.assertEqual(F.file_part('01-15_pesach_korban_pesach_spiritually_reb_yossi_jacobson_id458_part_2'),
+                         ('01-15_pesach_korban_pesach_spiritually_reb_yossi_jacobson_id458', 2))
+        for f in ('01-21_last_days_of_pesach_splitting_the_sea_reb_yossi_jacobson_id014', '', None, 'x_part_2a'):
+            self.assertIsNone(F.file_part(f), f)
+
+    def test_cluster_sources(self):
+        r = {'rid': 20178, 'speaker_id': 85, 'title': 'שיעור שבועי על הפרשה'}
+        other = {'rid': 20179, 'speaker_id': 78, 'title': 'שיעור שבועי - מאמרים לעיונא'}
+        self.assertEqual(F.cluster_sources(r, [other]), [])                       # another speaker, another title
+        same_title = dict(other, title=' שיעור שבועי  על הפרשה')
+        self.assertEqual(F.cluster_sources(r, [same_title]), [same_title])         # the same title (spaces)
+        same_speaker = dict(other, speaker_id=85)
+        self.assertEqual(F.cluster_sources(r, [same_speaker]), [same_speaker])
+        no_speaker = dict(other, speaker_id=None)
+        self.assertEqual(F.cluster_sources(r, [no_speaker]), [no_speaker])
+        self.assertEqual(F.cluster_sources(dict(r, speaker_id=None), [other]), [other])
+
+
 if __name__ == '__main__':
     unittest.main()

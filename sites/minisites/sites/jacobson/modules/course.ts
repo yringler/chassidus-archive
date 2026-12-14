@@ -8,7 +8,8 @@
  *   work: sid              the part of the sefer; a row's chapter is its `section` under it
  *   chapters?: number      chapters the sefer has: the rest show as "not recorded" cells
  *   before?, after?: {key, path, title, short}   the parts around the chapters: the rows with no chapter
- *                          (no section in the data), summaries (`class_kind`) after, the rest before
+ *                          (no numbered section in the data), summaries (`class_kind`) after, the rest
+ *                          (and the front matter's rows, `Subject.level` front_matter) before
  *   intro?: {he,en}        a paragraph under the heading
  *   others?: path          another mini-site's page of the same chapter (`/tanya/likkutei-amarim/:n/`)
  *   also?: {title, where}  this teacher's other classes on the chapter (by `section`), under the list

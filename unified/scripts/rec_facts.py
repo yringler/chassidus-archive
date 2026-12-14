@@ -21,12 +21,15 @@ manifest size limits. Columns, in this order (null where the rule does not apply
                                             Likkutei Sichos volume (`לקוטי שיחות חלק כ`), which are not parts
   class_ord           otzer: the recording's position (1-based) in its class once the parts are in `part_no`
                       order; null for a class of one and for HM (an HM item's order is per category)
+  title_stem, title_part, title_part_method (recordings columns, row 24): `hm_file_part`: HM items with one
+                      title and no part marker in it (`קרבן פסח ברוחניות`, twice) whose file names are one stem
+                      and `_part_<n>` with distinct n (file_part): title_stem is the title, title_part that n
   title_method, source_title   `strip_bidi`: the source title had Unicode bidi controls, removed here
                       (`title` is the cleaned text, source_title the original); `strip_bidi_rlo_part`: also a part
                       marker typed under a right-to-left override (`21#` → `#12`). text_fields.clean_title
   facet_fill_method   {sid: method} for each sid this module added to `work`, `section`, `parsha` or `genre`
-                      (gap 9): section_parent, piece_work, piece_rows, cluster, work_genre, oz_subject_ideas,
-                      title_parsha
+                      (gap 9): section_parent, piece_work, piece_rows, cluster, title_work, work_genre,
+                      oz_subject_ideas, title_parsha
   rebbe_method, source_rebbe   `piece_owner`: the row named two Rebbeim and its piece's owner is one of
                       them; `rebbe` is now that one, source_rebbe the list before (gap 17)
   class_kind, class_kind_method   `summary` | `supplement` | `course_part` (gap 13); method `title`
@@ -227,6 +230,17 @@ def lesson_of(file_name):
     return None
 
 
+FILE_PART = re.compile(r'^(.+)_part_(\d{1,3})$', re.I)
+
+
+def file_part(file_name):
+    """(stem, n) of an HM file name ending in `_part_<n>` (`01-15_pesach_…_id078_part_2` -> (`01-15_pesach_…_id078`,
+    2)), else None. The caller uses it only for items whose titles have no part marker, two or more of one title
+    and one stem with distinct numbers (`title_part_method` `hm_file_part`)."""
+    m = FILE_PART.match((file_name or '').strip())
+    return (m.group(1), int(m.group(2))) if m else None
+
+
 # ---------------------------------------------------------------- the hook
 
 def _ancestors(sid, parent):
@@ -245,6 +259,18 @@ def _consensus(vals, min_rows=1):
     if len(vals) < min_rows or len(set(vals)) != 1:
         return None
     return vals[0]
+
+
+def cluster_sources(r, mates):
+    """The members of r's duplicate cluster whose facets may fill r's (rule 4, `cluster`): all of them, except a
+    member of another speaker (both rows have one, and they differ) whose title differs (whitespace collapsed).
+    Two speakers' items with the same audio and different titles mean one of them is filed under the wrong item,
+    and the other row's title-derived facets say what its own title says, not this row's (HM 20178, a weekly
+    parsha shiur, and 20179, a maamarim class). A row with no speaker still takes its copy's facets."""
+    def t(x):
+        return ' '.join((x.get('title') or '').split())
+    a = r.get('speaker_id')
+    return [m for m in mates if a is None or m.get('speaker_id') in (None, a) or t(m) == t(r)]
 
 
 def apply(ctx, rows):
@@ -271,6 +297,20 @@ def apply(ctx, rows):
             stem, n, pm = text_fields.title_part(t)
             r.update({'title_stem': stem, 'title_part': n, 'title_part_method': pm})
             c['title_' + how] += 1
+
+    # row 24: the parts of an HM talk whose titles carry no part marker, from the file names' `_part_<n>`
+    groups = collections.defaultdict(list)
+    for r in rows:
+        if r['src'] == 'hm' and r['title_part'] is None and r['hm_item_id'] in items:
+            fp = file_part(items[r['hm_item_id']]['file_name'])
+            if fp:
+                groups[(fp[0], ' '.join((r['title'] or '').split()))].append((fp[1], r))
+    for mem in groups.values():
+        if len(mem) >= 2 and len({n for n, _ in mem}) == len(mem):
+            for n, r in mem:
+                r.update({'title_stem': ' '.join(r['title'].split()), 'title_part': n,
+                          'title_part_method': 'hm_file_part'})
+                c['title_part_hm_file_part'] += 1
 
     # gap 3: part numbers (otzer by class, HM from the title) and the otzer class order
     by_class = collections.defaultdict(list)
@@ -347,20 +387,30 @@ def apply(ctx, rows):
         return g if n >= 0.95 * tg else None
 
     ideas_subjects = {'פרשה ומועדים', 'נושאים בחסידות'}
-    for r in rows:
-        for s in list(r['section']):                             # 1. a section's parent works
+    by_rid = {r['rid']: r for r in rows}
+    title_work = ctx.state.get('subjects.title_work') or {}
+
+    def section_parent(r):
+        for s in list(r['section']):
             for a in _ancestors(parent.get(s), parent):
                 if a.startswith('work:') and a not in r['work']:
                     add_work(r, a, 'section_parent')
                     break
+
+    for r in rows:
+        section_parent(r)                                        # 1. a section's parent works
         p = pieces.get(r['piece_sid'])                           # 2. the piece's work
         if not r['work'] and p and p.get('work'):
             add_work(r, 'work:' + p['work'], 'piece_work')
+        others = [by_rid[x] for x in by_cluster.get(r['cluster_id'], []) if x != r['rid']]
+        same = [x['rid'] for x in cluster_sources(r, others)]
+        if len(same) < len(others):
+            c['fill_cluster_other_author_rows'] += 1
         for k in FILL_FACETS:                                    # 3. the other rows of the piece, 4. the cluster
             if r[k]:
                 continue
             for grp, method in ((by_piece.get(r['piece_sid']), 'piece_rows'),
-                                (by_cluster.get(r['cluster_id']), 'cluster')):
+                                (same, 'cluster')):
                 if not grp:
                     continue
                 v = _consensus([snap[x][k] for x in grp if x != r['rid']])
@@ -374,6 +424,10 @@ def apply(ctx, rows):
                     else:
                         add(r, k, sorted(v), method)
                     break
+        tw = title_work.get(r['hm_item_id']) if r['src'] == 'hm' else None
+        if tw and not r['work'] and not r['genre']:              # 4b. the work the title names
+            add_work(r, 'work:' + tw, 'title_work')
+        section_parent(r)                                        # 1 again, for a section 3 or 4 added
         if not r['genre'] and r['work']:                          # 5. the genre of its work's rows
             ws = set(r['work'])
             leaf = sorted(w for w in ws if not any(parent.get(x) == w for x in ws))

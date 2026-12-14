@@ -80,7 +80,7 @@ Still open:
 - **Page reference** (`page_ref`): about 319 file names carry `page_<n>`; Torah Or / Likkutei Torah titles carry the daf. Not asked of the data teams yet.
 - **Biography** for /about/: in no source (row 14).
 - **An English name for a course** keyed on a section or a stem: `courses.json` gives `name` in one language and not the subject it was keyed on (`course_key` stays in unified). The site reads the piece's subject for maamar courses and the deepest work for `work_year` ones; carrying the keyed subject sid (or `name_en`) into `courses.json` would let it drop that.
-- The Yiddish Kuntres Inyana sessions mostly carry one se'if while their file names name a range (`seif_1-3`); the title names only the first. Worth a look upstream.
+- Kuntres Inyana se'if ranges: **done upstream** (integration row 24, `section_method` `file_range`). Where the file name gives a range (`seif_1-3`) that holds the title's se'if, the session carries the whole range: 4063 is se'ifim 1–3, 4064 3–4, 4065 5–7, so the se'if table lists them on every se'if they cover. Left: 4071's title says se'if 15 and its file 16 (it keeps 15). No site change: the table already reads `section`.
 
 ## Acceptance
 - Home total is 420 recordings, 418 h.

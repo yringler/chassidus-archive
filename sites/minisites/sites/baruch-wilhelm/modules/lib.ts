@@ -177,8 +177,9 @@ export interface Chapter { sid: string | null; classes: Cls[]; rows: RecordingDe
 
 /**
  * The rows by chapter: the first `section` sid whose subject's parent is `work`. Chapters in book order
- * (`Subject.ord`); rows with no such section form one group (`sid` null) at the head, since the two of
- * them are introductions with no section in the data (spec, data gap 5).
+ * (`Subject.ord`, so the front matter, the introductions among it, comes first); rows with no such
+ * section form one group (`sid` null) at the head. Since row 24 of the integration list every row of his
+ * has one (spec, data gap 5), so the group is empty unless the data loses a section.
  */
 export function chapters(ctx: SiteCtx, rows: RecordingDetail[], work: string): Chapter[] {
   const w = ctx.subject(work);

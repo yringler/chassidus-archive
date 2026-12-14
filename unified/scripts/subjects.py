@@ -10,6 +10,7 @@ Reads: data/vocab/*.json (hand-edited), data/mappings/label_map/ (only `accepted
 ctx.state (the hand-off; shape documented in scripts/README.md, "Subjects hand-off"):
     subjects.item_facets     {hm item id: facet dict}
     subjects.otzer_facets    {otzer shiur_id: facet dict}
+    subjects.title_work      {hm item id: work id its title names} (row 24, rec_facts `title_work`)
     subjects.label_queue     [label dict]  labels for the LLM pass (label_queue.py export)
     subjects.candidates      {list name: [[sid, he, en], ...]}  candidate lists the queue refers to
     subjects.known_sids      set of every sid in subjects/
@@ -636,6 +637,12 @@ class Folder:
         if in_topic and t in ('other', 'titled_with_year'):
             sid = self.tag_sid(label)
             seg, own = 'topic', [sid] if sid else []
+        elif t == 'struct' and S.work and S.work != 'to_lt' and \
+                ((v.works.get(S.work) or {}).get('section_aliases') or {}).get(n):
+            # row 24: a label the structural list holds (`הקדמה`, `Introduction`) that the path's work lists in
+            # its section_aliases is that work's section (Likkutei Amarim `הקדמה` -> הקדמת_המלקט)
+            seg = 'section'
+            own = [f'sec:{S.work}:{v.works[S.work]["section_aliases"][n]}']
         elif t == 'struct':
             seg = 'structural'
             if val:
@@ -1310,6 +1317,7 @@ def run(ctx):
 
     topic_src = {t['id']: src[('hm_topic', t['id'])] for t in topics}
     item_facets = {}
+    title_work = {}
     adar_i_topic = 0
     for it in inp.hm_items:
         sts = [cat_state[c] for c in it['category_ids'] if c in cat_state]
@@ -1330,8 +1338,12 @@ def run(ctx):
         bases = {S.base for S in sts if S.base}
         title = (it['title'] or '') + ' ' + (it['subtitle'] if it['subtitle'] not in (None, 'None') else '')
         item_facets[it['id']] = fill_from_title(d, title, base=next(iter(bases)) if len(bases) == 1 else None)
+        tw = extract_title(V, C, title).get('work')
+        if tw in V.works:           # row 24: the work the title names, for rec_facts' `title_work` fill
+            title_work[it['id']] = tw
         # team 5 (sections.py): row sections, Likkutei Sichos identity; the leaf folder labels first
-        sections.refine(V, d, title, [cat_by[c]['title'] or '' for c in reversed(it['category_ids']) if c in cat_by])
+        sections.refine(V, d, title, [cat_by[c]['title'] or '' for c in reversed(it['category_ids']) if c in cat_by],
+                        it.get('file_name'))
         if adar_i_from_topics(d, sts, topic_cal):
             adar_i_topic += 1
     ctx.fact('cal_adar_i_from_topic', adar_i_topic)
@@ -1671,6 +1683,7 @@ def run(ctx):
     ctx.state['subjects.label_review'] = review_rows
     ctx.state['subjects.unmapped_labels'] = [q for q in qlist if q['lk'] not in mapped]
     ctx.state['subjects.item_facets'] = item_facets
+    ctx.state['subjects.title_work'] = title_work           # row 24: {HM item id: work id its title names}
     ctx.state['subjects.otzer_facets'] = otzer_facets
     ctx.state['subjects.piece_sid'] = piece_sid
     ctx.state['subjects.rebbe_of_year'] = V.rebbe_of_year

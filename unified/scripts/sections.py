@@ -15,6 +15,10 @@ recordings stage calls `apply` once its rows are built. Rules, counts and exampl
      title          a division word anywhere in the title of a work with `section_words` (`הדרן ... - סעיף ה`,
                     `Kuntres Inyono ... (Seif 4-6)`), when the opening-word rule found nothing; and a named part
                     of a work listed in works.json `title_sections` (Or HaTorah `ענינים`, `שיר השירים`, `במדבר`)
+     file_range     an HM item of a work with Latin `section_words` (Kuntres Inyana `seif`) whose file name gives
+                    a range (`…_seif_1-3_…`, file_divisions) that holds every numbered section the row already has
+                    (the title's `סעיף א`, or none): the rest of the range is added. A file that disagrees with the
+                    title (title טו, file 16) or an ambiguous chain (`seif_14-19-21`) changes nothing
      ls_sicha       Likkutei Sichos (sichos.py): the volume the title names, when the facets carry none or several
                     (`ליקוטי שיחות חלק ב' – ח"י אלול` was read as volumes 2-18)
    Likkutei Sichos rows also get `work:likkutei_sichos` from their title when the folders gave none, and a parsha
@@ -62,7 +66,7 @@ import norm as N
 
 LEVELS = ('volume', 'rebbe', 'year', 'book', 'parsha', 'hilchos', 'maamar', 'front_matter', 'named', 'chapter',
           'os', 'siman', 'seif')
-ROW_METHODS = ('title_narrow', 'title', 'ls_sicha', 'hemshech', 'piece_vocab', 'piece_peer')
+ROW_METHODS = ('title_narrow', 'title', 'file_range', 'ls_sicha', 'hemshech', 'piece_vocab', 'piece_peer')
 ORD_METHODS = ('front_matter', 'number', 'vocab', 'occasion', 'ext_ord', 'label')
 COLUMNS = ('key', 'sid', 'facet', 'label_he', 'label_en', 'label_method', 'parent_sid', 'n', 'level', 'ord',
            'ord_method', 'label_year', 'cal_kind', 'aliases', 'otzer_sources', 'hm_sources', 'otzer_recordings',
@@ -141,9 +145,10 @@ def division_anywhere(title, words):
     return out
 
 
-def refine(V, d, title, labels=()):
+def refine(V, d, title, labels=(), file_name=None):
     """Apply the row-section rules (module docstring, 1) to one facet dict in place. labels: the HM folder labels
-    of the item (leaf first) or the otzer class's topic names. Sets d['section_method'] and d['sicha']."""
+    of the item (leaf first) or the otzer class's topic names; file_name: the HM item's `file_name` (None for
+    otzer). Sets d['section_method'] and d['sicha']."""
     import sichos
     sm = dict(d.get('section_method') or {})
     secs = set(d['section'])
@@ -201,9 +206,45 @@ def refine(V, d, title, labels=()):
                     secs.add(f'sec:{w}:{slug}')
                     sm[f'sec:{w}:{slug}'] = 'title'
                     break
+    # file_range: the HM file name's division range (`…_seif_1-3_…`) widens the title's sections
+    for w in works:
+        wv = V.works.get(w) or {}
+        latin = [x for x in wv.get('section_words') or [] if re.fullmatch(r'[a-z]+', x)]
+        fnums = file_divisions(file_name, latin) if latin else []
+        if not fnums:
+            continue
+        have = {int(x.rsplit(':', 1)[1]) for x in secs if x.startswith(f'sec:{w}:') and _NUMBERED.match(x)}
+        if any(x.startswith(f'sec:{w}:') and not _NUMBERED.match(x) for x in secs) or not have <= set(fnums):
+            continue                     # a named section, or a title that disagrees with the file: keep the title
+        for k in fnums:
+            if k not in have:
+                secs.add(f'sec:{w}:{k}')
+                sm[f'sec:{w}:{k}'] = 'file_range'
     d['section'] = sorted(secs)
     d['section_method'] = {k: v for k, v in sorted(sm.items()) if k in secs} or None
     return d
+
+
+def file_divisions(file_name, words):
+    """The division numbers an HM file name gives after one of `words` (lower-case Latin section words):
+    `01-kuntres_…_seif_1-3_reb_…` -> [1, 2, 3]; `…_seif_18-19,_21_…` -> [18, 19, 21]; `…_seif_4_footnote_30_…` -> [4].
+    A chain of three numbers (`seif_14-19-21`: is it 14 and 19-21?) and a backward or long range give []."""
+    if not file_name or not words:
+        return []
+    alt = '|'.join(re.escape(w) for w in sorted(words, key=len, reverse=True))
+    m = re.search(r'(?:^|_)(?:%s)_(\d{1,3}(?:-\d{1,3})*(?:,_\d{1,3}(?:-\d{1,3})*)*)(?:_|$)' % alt, file_name.lower())
+    if not m:
+        return []
+    out = []
+    for part in m.group(1).split(',_'):
+        ns = [int(x) for x in part.split('-')]
+        if len(ns) > 2:
+            return []
+        a, b = ns[0], ns[-1]
+        if not a <= b <= a + 20:
+            return []
+        out.extend(range(a, b + 1))
+    return sorted(set(out)) if len(set(out)) == len(out) else []
 
 
 _NOT_OPENING = re.compile(r'ביאור|הדרן|ספר|קונטרס|פרק|חלק|שער|הקדמה|שיחה|שיחות|סיכום|לקוטי|ליקוטי|תורה אור|רשימ|מאמר')

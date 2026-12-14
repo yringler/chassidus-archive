@@ -27,7 +27,8 @@ Course columns: `key` (40-bit hash of 'course|<speaker>|<course_key>'), `course_
 `c:<section sid>`, `w:<work sid>:<year sid or ''>`, `s:<ser_id>` (rules class and series), `u:<uid>`, `t:<stem>`), `speaker_id`,
 `course_method`, `name` (the piece's, section's or work's subject label (with the year's), the series'
 `name`, the class's `title`, or the stem), `work` (the top work of the first recording's piece owner or
-deepest work: the sefer the course sits under), `recordings` (canonical members), `hours`, `langs`,
+deepest work: the sefer the course sits under), `recordings` (canonical members), `hours`, `langs` (codes:
+`lang_codes`),
 `series_ids` (the series its recordings are in), `classes` (their primary classes, at most 40),
 `missing_parts`, `missing_method`, `course_ord`, `course_ord_method`.
 
@@ -47,10 +48,19 @@ import collections
 
 import ids
 import series_order
+import spoken_lang
 
 METHODS = ('class', 'piece', 'section', 'work_year', 'series', 'unit', 'stem')
 MAX_CLASSES = 40
 MAX_PART = 200
+
+
+def lang_codes(mem):
+    """`langs`: the language codes of the recordings' `lang` labels, sorted, or None. HM's library is already a
+    code (`yi`, `en`); otzer's term is mapped as spoken_lang.OTZER does (אידיש `yi`, לשון הקודש `he`, אנגלית `en`),
+    so an otzer copy of an HM course no longer adds `אידיש` beside `yi`. It is the sites' label, not the spoken
+    language (recordings `spoken_lang`)."""
+    return sorted({spoken_lang.OTZER.get(r['lang'], r['lang']) for r in mem if r['lang']}) or None
 
 
 def deepest_work(works, parent):
@@ -197,7 +207,7 @@ def apply(ctx, rows, class_rows):
         out.append({'key': cid, 'course_key': ck, 'speaker_id': sp, 'course_method': how, 'name': name,
                     'work': work, 'recordings': len(mem),
                     'hours': round(sum(r['duration_s'] or 0 for r in mem) / 3600, 2),
-                    'langs': sorted({r['lang'] for r in mem if r['lang']}) or None,
+                    'langs': lang_codes(mem),
                     'series_ids': sers or None, 'classes': cls[:MAX_CLASSES] or None,
                     'missing_parts': None, 'missing_method': None,
                     'course_ord': None, 'course_ord_method': 'speaker_work_place', '_k': okey})
