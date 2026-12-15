@@ -4,7 +4,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { SiteCtx, type PageSpec } from '../../build/context';
 import { loadModel } from '../../build/data';
 import { FIXTURE_DATA } from '../../build/paths';
-import { firstLetter, isOutline, level, letterLevel, outlineLevels, outlinePages, renderOutline, splitRows, trailHtml, unsplitLists, type OutlineAt, type OutlinePage } from './outline';
+import { firstLetter, groupInPlace, isOutline, level, letterLevel, outlineLevels, outlinePages, renderOutline, splitRows, trailHtml, unsplitLists, type OutlineAt, type OutlinePage } from './outline';
 import { bySeries, chunkGroups, LIST_MAX, PAGE_SIZE, seriesOrder } from './util';
 
 const model = loadModel(FIXTURE_DATA);
@@ -223,5 +223,22 @@ describe('outline', () => {
     }
     expect(level(ctx, 'book').keys(r)).toEqual(['work:tanya/likkutei_amarim']);
     expect(level(ctx, 'decade').keys(r)).toEqual(['5730']);
+  });
+});
+
+describe('groupInPlace', () => {
+  it('keeps a small group of an ordered level in its place, not under "Not in any of these"', () => {
+    // Derech Chaim: chapter 1 has two classes, chapters 3 and 4 more; chapter 1 still comes first.
+    const y40 = many(2, { year: ['year:5740'] });
+    const y41 = many(4, { year: ['year:5741'] });
+    const y42 = many(4, { year: ['year:5742'] });
+    const none = many(1, {});
+    const gs = groupInPlace(ctx, [...y41, ...none, ...y42, ...y40], [level(ctx, 'year')]);
+    expect(gs?.map((g) => [g.key, g.rows.length])).toEqual([['5740', 2], ['5741', 4], ['5742', 4], [null, 1]]);
+  });
+
+  it('still puts small groups of an unordered level in the trailing group', () => {
+    const gs = groupInPlace(ctx, [...many(4, { speaker_id: 1 }), ...many(4, { speaker_id: 2 }), ...many(2, { speaker_id: 3 })], [level(ctx, 'speaker')]);
+    expect(gs?.map((g) => [g.key, g.rows.length])).toEqual([['1', 4], ['2', 4], [null, 2]]);
   });
 });
