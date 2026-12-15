@@ -23,7 +23,7 @@ describe('registry checks', () => {
     delete (r.sites[0] as { short_name?: unknown }).short_name;
     expect(() => checkRegistry(r, groups)).toThrow(/short_name\.en is missing/);
     const r2 = fixture();
-    r2.sites[0]!.short_name = { en: 'Reb Chaim Shalom Deutch', he: 'x' };
+    r2.sites[0]!.short_name = { en: 'Reb Chaim Shalom Deitch', he: 'x' };
     expect(checkRegistry(r2, groups)).toEqual([expect.stringMatching(/short_name\.en is 23 characters/)]);
   });
   it('fails a duplicate featured rank and an unknown group', () => {

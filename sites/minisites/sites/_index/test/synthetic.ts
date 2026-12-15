@@ -20,7 +20,7 @@ const extra = Number(arg('--extra') ?? 16);
 
 // Realistic name lengths for the speaker sites under way, then made-up ones.
 const NAMES: [string, string][] = [
-  ['Reb Chaim Shalom Deutch', "ר' חיים שלום דייטש"], ['Reb Zalman Gopin', "ר' זלמן גופין"], ['Reb Leibel Altein', "ר' לייבל אלטיין"], ['Reb Shlomo Kaplan', "ר' שלמה קפלן"],
+  ['Reb Chaim Shalom Deitch', "ר' חיים שלום דייטש"], ['Reb Zalman Gopin', "ר' זלמן גופין"], ['Reb Leibel Altein', "ר' לייבל אלטיין"], ['Reb Shlomo Kaplan', "ר' שלמה קפלן"],
   ['Reb Example Abramson', "ר' דוגמה אברמסון"], ['Rabbi Sample Berkowitz', 'הרב דוגמה ברקוביץ'], ['Reb Test Chaikin', "ר' ניסוי חייקין"], ['Rabbi Placeholder Dov', 'הרב ממלא מקום דב'],
   ['Reb Mock Eisenberg', "ר' דמה אייזנברג"], ['Rabbi Filler Friedman', 'הרב מילוי פרידמן'], ['Reb Dummy Goldberg', "ר' דמה גולדברג"], ['Reb Fake Hecht', "ר' מזויף העכט"],
   ['Rabbi Stub Israel', 'הרב בדל ישראל'], ['Reb Proto Jacobs', "ר' אב טיפוס יעקבס"], ['Reb Draft Klein', "ר' טיוטה קליין"], ['Rabbi Trial Lipsker', 'הרב ניסיון ליפסקר'],

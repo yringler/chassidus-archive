@@ -1,6 +1,6 @@
 # About
 
-## Reb Chaim Shalom Deutch
+## Reb Chaim Shalom Deitch
 
 His classes in the archive are mostly whole sefarim taught in order: Likkutei Amarim and the other parts of Tanya, Kuntres HaAvoda, Kuntres HaTefila and Kuntres UMaayan, the Mitteler Rebbe's Derech Chaim and Shaar HaYichud, the Siddur im Dach, Derech Mitzvosecha, Torah Or and Likkutei Torah, and maamarim from the Sefer HaMaamarim volumes. Most are in Hebrew (from Otzar HaChassidus), some in Yiddish (from Heichal Menachem).
 

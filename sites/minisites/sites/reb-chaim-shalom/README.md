@@ -1,4 +1,4 @@
-# reb-chaim-shalom: Reb Chaim Shalom Deutch
+# reb-chaim-shalom: Reb Chaim Shalom Deitch
 
 The mini-site at `/reb-chaim-shalom/` (spec: [../../../docs/minisites/reb-chaim-shalom.md](../../../docs/minisites/reb-chaim-shalom.md)): his teaching as a curriculum of whole-sefer courses, played chapter → class → part, grouped by Rebbe, with a language switch, a hand-made avodas-hatefila path, his sefarim, maamarim and talks. Look: a seder limud card (ink-blue cover band, cream ruled cards, ochre for progress).
 

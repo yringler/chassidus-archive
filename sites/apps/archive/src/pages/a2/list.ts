@@ -1099,7 +1099,7 @@ export const isSlice = (cat: Catalog, i: SubjectIndex): boolean => {
   const n = sliceCount(cat, i);
   return n >= SLICE_MIN && n < cat.rows.length;
 };
-/** `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tanya`. */
+/** `/speakers/58-reb-chaim-shalom-deitch/seforim/w/tanya`. */
 export const slicePath = (sp: Speaker, s: Subject): string => `${sp.path}${s.path}`;
 /** Every subject the speaker has a slice page for. */
 export const slicesOf = (model: Model, id: SpeakerId): Subject[] => {
