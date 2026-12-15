@@ -11,7 +11,7 @@ import { readDataset, readJson, sha256 } from './io';
 import type { Summary, TeacherAudio, USubject } from './inputs';
 import {
   DATA_FILES, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
-  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type TanyaYomi,
+  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
   type Subject, type Unit, type WorkSlice, type ZichronosSubject,
 } from './types';
@@ -108,6 +108,13 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   if (manifest.files.some((f) => f.path === DATA_FILES.hemshechim)) check(C.arr(C.HemshechC), read(DATA_FILES.hemshechim), DATA_FILES.hemshechim);
   // team 4 (d1-12): courses.json, and every course row is a recording ordinal
   if (manifest.files.some((f) => f.path === DATA_FILES.courses)) check(C.arr(C.CourseC), read(DATA_FILES.courses), DATA_FILES.courses);
+  // row 26: series-retired.json, each `to` a series of series.json and no `id` one
+  if (manifest.files.some((f) => f.path === DATA_FILES.seriesRetired)) {
+    const ret = read<RetiredSeries[]>(DATA_FILES.seriesRetired);
+    check(C.arr(C.RetiredSeriesC), ret, DATA_FILES.seriesRetired);
+    const ids = new Set(series.map((s) => s.id));
+    for (const x of ret) if (ids.has(x.id) || !ids.has(x.to)) bad(`${DATA_FILES.seriesRetired}: ${x.id} -> ${x.to} is not retired -> live`);
+  }
   const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? read<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
   if (tanyaYomi) check(C.TanyaYomiC, tanyaYomi, DATA_FILES.tanyaYomi);
   const zSubjects = manifest.files.some((f) => f.path === DATA_FILES.zichronosSubjects) ? read<ZichronosSubject[]>(DATA_FILES.zichronosSubjects) : null;

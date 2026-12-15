@@ -357,7 +357,8 @@ function planPage(ctx: Ctx, model: Model, rows: readonly Ordinal[], g: Grouping,
       const split = canSplit ? subSecs(run, id) : null;
       const links = g.links?.(run.key, run.rows.length) ?? linksOf(g.head(run.key));
       groups += 1 + (split?.secs.length ?? 0);
-      into.push({ href: href(id), label: label(run.key), n: run.rows.length, ...(split ? { kids: split.entries } : {}) });
+      // A group on the other page of a paged list is one entry here: its parts are listed in that page's index.
+      into.push({ href: href(id), label: label(run.key), n: run.rows.length, ...(split && !prefix ? { kids: split.entries } : {}) });
       if (render)
         // The only group opens onto its closed parts, in a div of their own so that three or more
         // closed ones sit side by side (page.css: a <details> is not a grid container there).
@@ -399,7 +400,7 @@ function planPage(ctx: Ctx, model: Model, rows: readonly Ordinal[], g: Grouping,
       const id = outer.id(o.key);
       const inner = level1(o.runs, kids, (level + 1) as 3 | 4, `-${id}`);
       groups++;
-      entries.push({ href: href(id), label: unlink(outer.head(o.key)), n, kids });
+      entries.push({ href: href(id), label: unlink(outer.head(o.key)), n, ...(prefix ? {} : { kids }) });
       if (render)
         html += secs(ctx, [{ id, label: outer.head(o.key), n, meta: groupMeta(ctx, model, o.runs.flatMap((r) => r.rows)), links: outer.links?.(o.key, n) ?? linksOf(outer.head(o.key)), body: inner }], { closed, level });
     }
@@ -425,8 +426,8 @@ export function groupedList(ctx: Ctx, model: Model, list: readonly Ordinal[], g:
 export function blockIndex(ctx: Ctx, b: GroupedBlock, o: { force?: boolean; head?: string } = {}): string {
   const n = b.entries.reduce((s, e) => s + 1 + (e.kids?.length ?? 0), 0);
   if (!o.force && n <= INDEX_OVER) return '';
-  // Over 60 lines, the top level only (letters, decades): their groups name the rest.
-  const es = n > 60 && b.entries.length > 1 ? b.entries.map((e) => ({ ...e, kids: [] })) : b.entries;
+  // Over 40 lines (row 26: was 60), the top level only (letters, decades): their groups name the rest.
+  const es = n > 40 && b.entries.length > 1 ? b.entries.map((e) => ({ ...e, kids: [] })) : b.entries;
   return sectionIndex(ctx, es, o.head ? { head: o.head } : {});
 }
 

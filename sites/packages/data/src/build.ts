@@ -28,6 +28,7 @@ import {
   type CalRoleCounts,
   type Cluster,
   type Course,
+  type RetiredSeries,
   type SeriesMethod,
   type SeriesOrderMethod,
   type ClusterKind,
@@ -916,6 +917,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       span_recordings: s.span_recordings ?? null, span_method: (s.span_method ?? null) as SeriesSpanMethod | null,
       series_ord: s.series_ord ?? null, series_ord_method: (s.series_ord_method ?? null) as 'speaker_work_span' | null,
       ...(s.series_method ? { series_method: s.series_method as SeriesMethod, order_method: (s.series_pos_method ?? null) as SeriesOrderMethod | null } : {}),
+      // row 26: an HM copy no recording has as its series names the series its recordings are in
+      ...(s.mirror_of != null && unifiedSeriesIds.has(s.mirror_of) && s.mirror_method ? { mirror_of: String(s.mirror_of), mirror_method: s.mirror_method } : {}),
     });
   }
   // A gurari hemshech folder's course folder (pipeline d1-6, `../gurari/data/hemshech_maamarim.json`).
@@ -1191,6 +1194,12 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
   files.set(DATA_FILES.clusters, m.clusters);
   files.set(DATA_FILES.units, m.units);
   if (m.courses.length) files.set(DATA_FILES.courses, m.courses);
+  // row 26: retired series ids that resolve to a series the build has
+  const liveSeries = new Set(m.series.map((s) => s.id));
+  const retired: RetiredSeries[] = inp.seriesRetired
+    .filter((x) => x.to !== null && liveSeries.has(String(x.to)) && !liveSeries.has(String(x.ser_id)))
+    .map((x) => ({ id: String(x.ser_id), to: String(x.to), since: x.since, rule: x.rule }));
+  if (retired.length) files.set(DATA_FILES.seriesRetired, retired);
   files.set(DATA_FILES.hmCategories, m.hmCategories);
   files.set(DATA_FILES.otzerTerms, m.otzerTerms);
   // hemshechim.json (pipeline d1-6): the hand-made maamar list, without its matching rules.

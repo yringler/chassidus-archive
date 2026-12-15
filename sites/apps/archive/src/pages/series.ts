@@ -134,6 +134,7 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
   // HM: the category path above the two categories `name` is made of (its own and its parent).
   const path = (s.segments ?? []).slice(0, -2).map((x) => x.label);
   const scope = s.section_scope.map((x) => model.subject(x)).filter((x) => !!x && x.recordings > 0);
+  const mirror = s.mirror_of ? model.seriesById(s.mirror_of) : undefined;
   const main =
     `<h1>${ctx.seriesTitle(s)}${page > 1 ? pageNote(ctx, page, pages) : ''}</h1>` +
     lede(ctx, [
@@ -145,6 +146,10 @@ export function renderSeries(model: Model, ctx: Ctx, route: Route<Paged<string>>
       ctx.ui(...(SRC_NAMES[s.src] ?? [s.src, s.src])),
     ]) +
     (path.length && page === 1 ? `<p class="count">${path.map((p) => ctx.text(p)).join(' / ')}</p>` : '') +
+    // row 26: an HM copy of a course (filed by volume and by parsha) whose recordings are all listed in the other copy
+    (mirror && page === 1
+      ? `<p class="mirror-of">${ctx.ui('HM files this course twice; its recordings are listed in the other copy:', 'היכל מנחם מתייק שיעור זה פעמיים; ההקלטות רשומות בעותק השני:')} ${ctx.link(mirror)}</p>`
+      : '') +
     (page === 1
       ? top +
         (first ? `<p><a class="button-link" href="/r/${ctx.esc(first.id)}">${ctx.ui('Play from the start', 'השמע מההתחלה')}</a></p>` : '') +

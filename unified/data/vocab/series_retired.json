@@ -1,0 +1,15 @@
+{
+ "_doc":"HM class series ids (series_method hm_class) that no build makes any more, so old links can follow their recordings. Hand-listed when a rule change retires ids: `rids` are the recordings the series held (its series_id members) when it was retired. series.py resolves `to` each build (the series most of those recordings are in now) and writes data/series_retired.json; the build fails if a listed id is a series again. Rules: `class_series_per_class` (integration-todo row 26: class_series decides the primary class per class, so one class is one series). unified/docs/classes-courses.md \"Series membership\".",
+ "retired":[
+  {"ser_id":34469,"since":"2026-12-14","rule":"class_series_per_class","name":"תורה אור - לקוטי תורה / וארא אל אברהם","speaker_id":40,"rids":[6515,6516,6518,6519,6521,6523,6524,6526]},
+  {"ser_id":34931,"since":"2026-12-14","rule":"class_series_per_class","name":"תורה אור - לקוטי תורה / מזמור שיר (ב)","speaker_id":14,"rids":[267,269,270,271,275]},
+  {"ser_id":51178,"since":"2026-12-14","rule":"class_series_per_class","name":"Pirkei Avos / Chapter 2","speaker_id":88,"rids":[10195,10196,10197,10198,10199,10200,10201,10202]},
+  {"ser_id":51179,"since":"2026-12-14","rule":"class_series_per_class","name":"Pirkei Avos / Chapter 3","speaker_id":88,"rids":[10203,10204,10206,10207,10210,10211,10213]},
+  {"ser_id":51181,"since":"2026-12-14","rule":"class_series_per_class","name":"Pirkei Avos / Chapter 5","speaker_id":88,"rids":[10224,10225,10226,10227,10228,10229]},
+  {"ser_id":51182,"since":"2026-12-14","rule":"class_series_per_class","name":"Pirkei Avos / Chapter 6","speaker_id":88,"rids":[10230,10231,10232,10233,10234,10237,19570]},
+  {"ser_id":51184,"since":"2026-12-14","rule":"class_series_per_class","name":"Pirkei Avos / Chapter 1","speaker_id":88,"rids":[10188,47504,47505,47530,47531,47532,47533,47534]},
+  {"ser_id":54315,"since":"2026-12-14","rule":"class_series_per_class","name":"לקוטי תורה / קול דודי - שיר השירים","speaker_id":17,"rids":[291,295,296,298,299,300,302,303,307]},
+  {"ser_id":54490,"since":"2026-12-14","rule":"class_series_per_class","name":"ספר המאמרים מלוקט - חלק ב - כסלו-שבט / באתי לגני - תשל\"א","speaker_id":77,"rids":[5286,5289,5290,5291,5295]},
+  {"ser_id":56338,"since":"2026-12-14","rule":"class_series_per_class","name":"ספר המאמרים מלוקט / זאת חוקת - תשכ\"ט","speaker_id":59,"rids":[4278,4279,4281,4285,4286]}
+ ]
+}

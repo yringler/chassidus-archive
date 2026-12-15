@@ -247,6 +247,59 @@ def test_row24_names_and_langs():
     assert lc([{'lang': None}]) is None
 
 
+def test_class_series_per_class():
+    # row 26: Pirkei Avos ch. 2 of speaker 88. Every item is in the class's six month copies (51178 Av, 51185 Nisan,
+    # ...), listed in its own order; none is in a series. Per item (no rank) they split by listing order; per class
+    # they are one class, so one class series.
+    cats = {c: {'path_ids': [c]} for c in (51178, 51185, 51199)}
+    items = {10195: {'id': 10195, 'category_ids': [51178, 51185, 51199]},
+             47507: {'id': 47507, 'category_ids': [51185, 51199, 51178]},
+             6880: {'id': 6880, 'category_ids': [51199, 51185, 51178]}}
+    members = {c: sorted(items) for c in cats}
+    old = {units.primary_hm(it, members, cats)[0] for it in items.values()}
+    assert old == {51178, 51185, 51199}
+    rank = units.class_rank(members, items)
+    under = units.class_under(members, cats, lambda i: None)
+    assert {units.primary_hm(it, members, cats, None, rank, under)[0] for it in items.values()} == {51185}
+
+
+def test_class_primary_moves():
+    # row 26: VeAta Tetzaveh 5741 (Reb Meilich). 32259 (by volume) and 35234 (by parsha) are two `Series #1` copies
+    # holding the same four recordings; 5241 lists 35234 first, so its series was 35234. Its class is 32259.
+    cats = {32259: {'path_ids': [32257, 32259]}, 35234: {'path_ids': [32641, 35234]},
+            900: {'path_ids': [900]}, 901: {'path_ids': [901]}}
+    hm_ser = {32259, 35234, 900}
+    members = {32259: {5238, 5239, 5240, 5241}, 35234: {5238, 5239, 5240, 5241}, 900: {1, 2, 5241}}
+    of = {5238: 32259, 5239: 32259, 5240: 32259, 5241: 35234, 1: 900, 2: 900}
+    prim = {5238: 32259, 5239: 32259, 5240: 32259, 5241: 32259, 1: 901, 2: 901}
+    moves = series.class_primary_moves(sorted(of), prim.get, cats, hm_ser, members, of)
+    assert moves == {5241: (35234, 32259, 32259)}
+    # not a mirror: a series holding recordings the main class's series does not (900 holds 1, 2) keeps them
+    of2 = {**of, 5241: 900}
+    assert series.class_primary_moves(sorted(of2), prim.get, cats, hm_ser, members, of2) == {}
+    # a class under no series moves nothing (901)
+    assert all(i not in moves for i in (1, 2))
+    # the emptied copy is marked as a mirror of the series that holds its recordings
+    of3 = {**of, 5241: 32259}
+    marks = series.mirror_marks(hm_ser, members, of3, set(of3.values()))
+    assert marks == {35234: (32259, 'members_equal')}
+    # a smaller copy is `members_subset`; a series with recordings of its own is never marked
+    m4 = {**members, 35234: {5238, 5239}}
+    assert series.mirror_marks(hm_ser, m4, of3, set(of3.values())) == {35234: (32259, 'members_subset')}
+
+
+def test_resolve_retired():
+    # row 26: 51178 (Pirkei Avos ch. 2, Av copy) is no series any more; its recordings are in 51185 now
+    e = [{'ser_id': 51178, 'since': '2026-12-14', 'rule': 'class_series_per_class', 'rids': [10195, 10196, 1]}]
+    got = series.resolve_retired(e, {51185}, {10195: 51185, 10196: 51185}.get)
+    assert got[0]['to'] == 51185 and got[0]['to_method'] == 'members_most' and got[0]['to_share'] == 0.667
+    try:
+        series.resolve_retired(e, {51178}, {}.get)
+        raise AssertionError('a retired id that is a series again must fail')
+    except AssertionError as x:
+        assert 'again' in str(x)
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_'):

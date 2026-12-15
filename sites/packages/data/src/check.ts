@@ -126,7 +126,7 @@ export const RecordingDetailC = obj({
   rebbe_method: lit('piece_owner'),
   cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int, primary: bool }, ['pos', 'primary'])),
-  series_ids: arr(obj({ id: str, method: lit('own', 'cluster') })), series_pos: int, course: obj({ id: int, method: str }),
+  series_ids: arr(obj({ id: str, method: lit('own', 'class_primary', 'cluster') })), series_pos: int, course: obj({ id: int, method: str }),
   ids: obj({
     rid: nul(int), otzer_media_id: nul(int), otzer_shiur_id: nul(int), hm_item_id: nul(int), hm_category_ids: arr(int),
     otzer_term_ids: arr(int), drive_id: nul(str), teacher_key: nul(int),
@@ -183,6 +183,7 @@ export const SeriesC = obj({
   order_method: nul(lit('parsha_class_part', 'section_class_part', 'class_part')),
   start_section: nul(str), end_section: nul(str), sections_covered: nul(int), span_recordings: nul(int),
   span_method: nul(lit('members', 'scope')), series_ord: nul(int), series_ord_method: nul(lit('speaker_work_span')),
+  mirror_of: str, mirror_method: lit('members_equal', 'members_subset'),
   teacher: nul(obj({
     collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
     missing_parts: arr(int), course: obj({ path: str, name: str }),
@@ -192,7 +193,8 @@ export const SeriesC = obj({
   }, ['course', 'series_name', 'series_no', 'series_no_method', 'book_dibur', 'book_year', 'book_year_he', 'book_year_method',
     'series_has_book', 'series_is_book'])),
 }, ['order', 'lang', 'segments', 'series_no', 'series_note', 'name', 'name_method', 'start_section', 'end_section',
-  'sections_covered', 'span_recordings', 'span_method', 'series_ord', 'series_ord_method', 'series_method', 'order_method']);
+  'sections_covered', 'span_recordings', 'span_method', 'series_ord', 'series_ord_method', 'series_method', 'order_method',
+  'mirror_of', 'mirror_method']);
 
 export const PieceC = obj(
   { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label'),
@@ -212,6 +214,9 @@ export const UnitC = obj({
   class_method: lit('otzer_parts', 'chelek_run', 'hm_category'), l: nul(lang), work: nul(str), work_method: nul(lit('members_all', 'members_most')),
   piece_sid: nul(str), primary_parts: int, run: nul(obj({ no: int, of: int, method: lit('series_no', 'title_marker', 'uid_order') })),
 }, ['title_method', 'class_method', 'l', 'work', 'work_method', 'piece_sid', 'primary_parts', 'run']);
+
+/** series-retired.json (row 26). */
+export const RetiredSeriesC = obj({ id: str, to: str, since: str, rule: str });
 
 export const CourseC = obj({
   id: int, speaker_id: int, method: str, name: nul(str), work: nul(str), r: arr(int), missing_parts: nul(arr(int)), ord: int,

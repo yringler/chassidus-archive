@@ -287,6 +287,11 @@ def apply(ctx, rows):
         r['class_ord'] = ord_in[(uid, r['rid'])] if uid is not None else None
         r['class_method'] = how
 
+    # row 26: a recording series.py moved to its main class's series (rule class_primary) has that class as its
+    # primary here too (the series stage reads the same rule before the series are final; this checks it)
+    cp = ctx.state.get('series.class_primary') or {}
+    ctx.fact('series_class_primary_disagree', sum(1 for r in rows if r['src'] == 'hm' and r['hm_item_id'] in cp
+                                                  and r['class_uid'] != cp[r['hm_item_id']]))
     # mirrored classes (two or more classes holding the same recordings): one primary for all their members
     mirrors = collections.defaultdict(list)
     for uid, _s, _m, _t, mem in classes:

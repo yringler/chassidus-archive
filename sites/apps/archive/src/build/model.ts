@@ -29,6 +29,7 @@ import {
   type TanyaYomi,
   type TanyaYomiPortion,
   type Unit,
+  type RetiredSeries,
   type ZichronosSubject,
 } from '@tlt/data/types';
 import type { MiniSpeakerPage, Model } from './contract';
@@ -95,6 +96,8 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
   const tanyaYomi = manifest.files.some((x) => x.path === DATA_FILES.tanyaYomi) ? f<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
   // Pipeline d1-11: absent in older builds and the fixture.
   const zichronosSubjects = manifest.files.some((x) => x.path === DATA_FILES.zichronosSubjects) ? f<ZichronosSubject[]>(DATA_FILES.zichronosSubjects) : [];
+  // Row 26: absent in older builds and the fixture.
+  const seriesRetired = manifest.files.some((x) => x.path === DATA_FILES.seriesRetired) ? f<RetiredSeries[]>(DATA_FILES.seriesRetired) : [];
   const portionByTyid = new Map<number, TanyaYomiPortion>((tanyaYomi?.portions ?? []).map((p) => [p.tyid, p]));
   const site = readJson<SiteConfig>(join(configDir, 'site.json'));
   const policy = readJson<AudioPolicy>(join(configDir, 'audio-policy.json'));
@@ -158,6 +161,7 @@ export function loadModel(dataDir: string, configDir: string, registryFile: stri
     calendarCounts,
     tanyaYomi,
     zichronosSubjects,
+    seriesRetired,
     miniPages: (id) => mini.get(id) ?? EMPTY,
     recording: (id) => (typeof id === 'number' ? rows[id] : byId.get(id)),
     speaker: (id) => (id === null || id === undefined ? undefined : speakerById.get(id)),

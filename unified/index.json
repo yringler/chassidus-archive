@@ -334,6 +334,10 @@
    "about": "the stored one-time LLM label mapping"
   },
   {
+   "path": "data/series_retired.json",
+   "about": "series ids a rule change retired and the series their recordings are in now (row 26; input data/vocab/series_retired.json)"
+  },
+  {
    "path": "data/otzer_term_tree.json",
    "about": "otzer's term hierarchy recovered from term order and counts"
   },

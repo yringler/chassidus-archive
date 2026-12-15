@@ -205,8 +205,18 @@ export async function buildArchive(args: Args): Promise<void> {
     if (f.to) folderStubs++;
     else folderPages++;
   }
+  // row 26: a retired series id (`series-retired.json`) redirects to the series its recordings are in now
+  let retiredStubs = 0;
+  for (const x of model.seriesRetired) {
+    const path = `/series/${x.id}`;
+    const file = join(args.out, routeFile(path));
+    if (existsSync(file)) continue;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, redirectStub(ctx, `/series/${x.to}`));
+    retiredStubs++;
+  }
   lap(`rendered ${all.length} pages, ${(bytes / 1e6).toFixed(1)} MB (${[...perModule].map(([k, v]) => `${k} ${v}`).join(', ')})`);
-  lap(`folders: ${folderPages} index pages, ${folderStubs} redirect stubs`);
+  lap(`folders: ${folderPages} index pages, ${folderStubs} redirect stubs; ${retiredStubs} retired series redirects`);
 
   // 5. Site files
   writeSitemap(args.out, all.filter((x) => x.route.sitemap !== false).map((x) => x.route.path), ctx.abs);

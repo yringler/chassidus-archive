@@ -190,6 +190,19 @@ export interface USeries {
   series_method?: string;
   /** How `placements.series_pos` orders the members (unified `series_pos_method`; team 4, d1-12). */
   series_pos_method?: string | null;
+  /** An HM copy no recording has as its series: the series its recordings are in (unified `mirror_of`, `mirror_method`; row 26). */
+  mirror_of?: number | null;
+  mirror_method?: 'members_equal' | 'members_subset' | null;
+}
+
+/** A series id a rule change retired, and the series its recordings are in now (`../unified/data/series_retired.json`; row 26). */
+export interface USeriesRetired {
+  ser_id: number;
+  to: number | null;
+  to_method: 'members_most' | null;
+  to_share: number | null;
+  since: string;
+  rule: string;
 }
 
 /** A class of two or more recordings with its title (`../unified/data/classes`, README "classes"). */
@@ -222,7 +235,7 @@ export interface UPlacement {
   class_method: 'otzer_parts' | 'chelek_run' | 'hm_only' | 'hm_primary' | null;
   series_pos: number | null;
   series_ids: number[] | null;
-  series_ids_method: Record<string, 'own' | 'cluster'> | null;
+  series_ids_method: Record<string, 'own' | 'class_primary' | 'cluster'> | null;
   course_id: number | null;
   course_method: string | null;
 }
@@ -637,6 +650,8 @@ export interface Inputs {
   placements: Dataset<UPlacement>;
   courses: Dataset<UCourse>;
   seriesLinks: Dataset<USeriesLink>;
+  /** Row 26: retired series ids (`../unified/data/series_retired.json`); empty when the unified build predates it. */
+  seriesRetired: USeriesRetired[];
   clusters: Dataset<UCluster>;
   classMatches: Dataset<UClassMatch>;
   otzerMedia: Dataset<OtzerMedia>;
@@ -709,6 +724,8 @@ export function loadInputs(sitesRoot: string): Inputs {
     placements: optDs('../unified/data/placements'),
     courses: optDs('../unified/data/courses'),
     seriesLinks: ds('../unified/data/series_links'),
+    seriesRetired: existsSync(join(sitesRoot, '../unified/data/series_retired.json'))
+      ? json<{ retired: USeriesRetired[] }>('../unified/data/series_retired.json').retired : [],
     clusters: ds('../unified/data/clusters'),
     classMatches: ds('../unified/data/class_matches'),
     otzerMedia: ds('../otzer/data/catalog/media'),

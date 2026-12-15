@@ -55,6 +55,8 @@ export const DATA_FILES = {
   zichronosSubjects: 'sources/zichronos-subjects.json',
   /** Every course (`Course[]`, in `ord` order). Added by team 4 (d1-12); absent in older builds and the fixture. */
   courses: 'courses.json',
+  /** Series ids no build makes any more and the series their recordings are in now (`RetiredSeries[]`). Added in row 26; absent in older builds and the fixture. */
+  seriesRetired: 'series-retired.json',
 } as const;
 
 /**
@@ -634,8 +636,10 @@ export interface RecordingDetail {
    * The series the row belongs to (unified `placements.series_ids`): its own (`series_id`, method `own`)
    * and, on the canonical row of a tier-A cluster, the series of the cluster's other members (method
    * `cluster`: a course mirrored on the other site). Absent when the row is in none. Added by team 4 (d1-12).
+   * `class_primary` (row 26): its own series, taken from the series of its primary class because the
+   * HM series it listed first only mirrors that one.
    */
-  series_ids?: { id: SeriesId; method: 'own' | 'cluster' }[];
+  series_ids?: { id: SeriesId; method: 'own' | 'class_primary' | 'cluster' }[];
   /** The row's place in its `series_id` from 1 (unified `placements.series_pos`); `Series.r` follows it. Added by team 4 (d1-12). */
   series_pos?: number;
   /**
@@ -1231,6 +1235,14 @@ export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' 
  * `hm_shelf` (one speaker's recordings on a shared shelf, by hand in that file), `otzer_group` (otzer classes
  * by speaker, work and language), `otzer_subject` (otzer classes with no work, by speaker, otzer subject and language).
  */
+/** A series id a rule change retired (unified `series_retired.json`, row 26): `to` is the series its recordings are in now. */
+export interface RetiredSeries {
+  id: SeriesId;
+  to: SeriesId;
+  since: string;
+  rule: string;
+}
+
 export type SeriesMethod = 'hm_series_label' | 'hm_speaker_work' | 'hm_class' | 'hm_shelf' | 'otzer_group' | 'otzer_subject';
 
 /**
@@ -1316,6 +1328,14 @@ export interface Series {
   series_ord_method?: 'speaker_work_span' | null;
   /** How the series' members were gathered (`SeriesMethod`); null for teacher folders. Added by team 4 (d1-12); absent in older builds and the fixture. */
   series_method?: SeriesMethod | null;
+  /**
+   * An HM copy of a course that no recording has as its series (HM files many maamarim twice, by
+   * volume and by parsha): the series its recordings are in, and how it was found (`members_equal`: the
+   * same recordings, `members_subset`: fewer). Absent on every other series (unified `mirror_of`,
+   * `mirror_method`; row 26).
+   */
+  mirror_of?: SeriesId;
+  mirror_method?: 'members_equal' | 'members_subset';
   /**
    * How `r` is ordered when it follows unified `placements.series_pos` (`SeriesOrderMethod`): section (or
    * parsha), then class, then part, so the parts of one class are never interleaved with another's. null

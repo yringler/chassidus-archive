@@ -284,8 +284,9 @@ def positions(ctx, rows):
 
     `series_ids`: the row's own series, then, on the canonical row of a tier-A cluster, the series of the
     cluster's other members (method `cluster`: a course mirrored on the other site, whose canonical row is
-    the copy that is not in the series). `series_ids_method`: {ser_id: 'own' | 'cluster'}. Both null when
-    the row is in no series."""
+    the copy that is not in the series). `series_ids_method`: {ser_id: 'own' | 'class_primary' | 'cluster'}
+    (`class_primary`: its own series, moved there from a mirror copy by series.py `class_primary_moves`, row 26).
+    Both null when the row is in no series."""
     bo = book_order(ctx)
     hem = {}
     hs = ctx.read_json('vocab/hemshechim.json')['hemshechim']
@@ -304,6 +305,7 @@ def positions(ctx, rows):
         for i, rid in enumerate(order, 1):
             pos[rid] = i
     by_rid = {r['rid']: r for r in rows}
+    cp = ctx.state.get('series.class_primary') or {}     # row 26: own series given by series.py class_primary
     extra = collections.defaultdict(set)
     for c in ctx.rows('clusters'):
         if c['tier'] != 'A':
@@ -320,7 +322,8 @@ def positions(ctx, rows):
         more = sorted(extra.get(r['rid'], ()))
         r['series_pos'] = pos.get(r['rid'])
         r['series_ids'] = (own + more) or None
-        r['series_ids_method'] = ({str(x): 'own' for x in own} | {str(x): 'cluster' for x in more}) or None
+        how = 'class_primary' if r['src'] == 'hm' and r['hm_item_id'] in cp else 'own'
+        r['series_ids_method'] = ({str(x): how for x in own} | {str(x): 'cluster' for x in more}) or None
     ctx.fact('recordings_series_ids_cluster', sum(1 for r in rows if extra.get(r['rid'])))
     ctx.fact('recordings_series_ids_cluster_no_own', sum(1 for r in rows if extra.get(r['rid']) and r['series_id'] is None))
     for k in POS_METHODS:

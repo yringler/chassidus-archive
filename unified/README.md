@@ -35,7 +35,7 @@ This project joins the two archive catalogs in this repo, [otzer/](../otzer/READ
 | Per-recording facts with their methods (how `part_no` was read and the class order, filled facets, class kind, occasion, lesson side, dead audio) | `data/recording_facts/` |
 | The class date of a recording (taught year, recorded day, how it was read) and the date it existed by; split off `recordings/` in pipeline d1-13 | `data/recording_dates/` |
 | Classes (multi-part units): title, how it was derived, parts in order | `data/classes/` |
-| Series (with their span in the work and their rank), and which otzer series is which HM series | `data/series/`, `data/series_links/` |
+| Series (with their span in the work and their rank), and which otzer series is which HM series | `data/series/`, `data/series_links/`, `data/series_retired.json` |
 | Cross-site file matches and class alignments | `data/matches/`, `data/class_matches/` |
 | Duplicate clusters, within and across the sites | `data/clusters/` |
 | Misattribution and consistency flags | `data/flags/` |

@@ -1,8 +1,8 @@
 {
  "R1": {
   "archive": {
-   "page-slice": 3,
-   "page-speaker": 4
+   "page-slice": 1,
+   "page-speaker": 3
   },
   "mini/farbrengen": {
    "site:day": 1

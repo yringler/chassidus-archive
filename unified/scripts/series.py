@@ -48,7 +48,17 @@ Team 4 (d1-12) additions, rules in ../docs/classes-courses.md:
   section or piece is named by that parent's title alone (`Tanya - Likutei Amarim`, not `… / Reb Yossi
   Jacobson`): the teacher is the series' `speaker_id`.
 
-Emits: series (key ser_id), series_links (key key).
+Row 26 (2026-12-14, ../docs/classes-courses.md "Series membership"):
+- `class_series` decides the primary class per class (units.primary_hm with `rank` and `under`), as
+  `placements.class_uid` does, so the parts of one class are one class series.
+- `class_primary_moves`: a recording whose series only mirrors the series of its primary class (every recording
+  of its series is a recording of that one) takes that series (`placements.series_ids_method` `class_primary`).
+- `mirror_of`, `mirror_method` (`mirror_marks`): an HM series no recording has as its series, whose recordings
+  are all in the series most of them are in: that series, `members_equal` or `members_subset`. Else null.
+- data/series_retired.json (`resolve_retired`): the series ids a rule change retired
+  (data/vocab/series_retired.json) and the series their recordings are in now.
+
+Emits: series (key ser_id), series_links (key key), series_retired.json.
 ctx.state:
   'series.of_hm_item'    {item id: ser_id}  nearest series of its first category that has one
   'series.of_otzer_class' {shiur_id: ser_id}
@@ -116,21 +126,22 @@ def ser_id_class(category_id, speaker_id, shared):
     return 100_000_000 + category_id * 10_000 + speaker_id
 
 
-def class_series(ctx, cats, src, of_hm_item, of_item):
+def class_series(ctx, cats, src, of_hm_item, of_item, members, rank, under):
     """The HM classes with no series that become series (vocab/class_series.json): -> [(ser_id, category id,
-    speaker_id, method, [item ids])]. Uses the primary class rule of units.py."""
+    speaker_id, method, [item ids])]. Uses the primary class rule of units.py, decided per class (`members`
+    from `units.hm_class_members`, `rank` from `units.class_rank`, `under` from `units.class_under`), the rule
+    `placements.class_uid` uses, so the parts of one class never become two series (integration-todo row 26)."""
     import units
     conf = ctx.read_json('vocab/class_series.json')
     person = {r['speaker_id'] for r in ctx.rows('speakers') if r['is_person']}
     excl = tuple(conf['exclude_works'])
     shelves = {x['hm_category_id'] for x in conf['shelves']}
     audio = [it for it in ctx.inputs.hm_items if it['audio_url']]
-    members = units.hm_class_members(audio, cats, lambda it: xref.nums(it['title']).get('part'))
     by = collections.defaultdict(list)
     for it in audio:
         if it['id'] in of_hm_item or of_item[it['id']][0] not in person:
             continue
-        c, _how = units.primary_hm(it, members, cats)
+        c, _how = units.primary_hm(it, members, cats, None, rank, under)
         if c is not None:
             by[(c, of_item[it['id']][0])].append(it['id'])
     out = []
@@ -147,6 +158,52 @@ def class_series(ctx, cats, src, of_hm_item, of_item):
     return sorted((ser_id_class(c, sp, per_cat[c] > 1 or m == 'hm_shelf'), c, sp, m, its) for c, sp, m, its in out)
 
 
+def class_primary_moves(items, primary, cats, hm_ser, ser_members, of_item_ser):
+    """Rule `class_primary` (integration-todo row 26): the recordings of one class take the series of their
+    main class when their own series only mirrors it. HM files a course twice (by parsha and by volume), each
+    copy a series holding the same recordings, and an item's series is the nearest series of the category it
+    lists first, so the parts of one class land in both copies.
+
+    `items`: HM item ids; `primary(item id)` -> the item's primary class (units.primary_hm, per class) or None;
+    `hm_ser`: the HM series categories; `ser_members` {series category: set of item ids under it};
+    `of_item_ser` {item id: its series (nearest rule)}. An item moves from its series `s` to `main`, the nearest
+    series on its primary class's category path, when `s` is an HM series other than `main` and every recording
+    of `s` is a recording of `main` (the same members, or fewer). -> {item id: (s, main, class)}."""
+    moves = {}
+    for i in items:
+        s = of_item_ser.get(i)
+        if s is None or s not in hm_ser:
+            continue
+        c = primary(i)
+        if c is None:
+            continue
+        main = next((x for x in reversed(cats[c]['path_ids']) if x in hm_ser), None)
+        if main is None or main == s:
+            continue
+        if ser_members.get(s, set()) <= ser_members.get(main, set()):
+            moves[i] = (s, main, c)
+    return moves
+
+
+def mirror_marks(hm_ser, ser_members, of_item_ser, held):
+    """{series: (mirror_of, method)} for each HM series in `hm_ser` that no recording has as its series (`held`:
+    the set of series some item's `series_id` names) and whose recordings all belong to the series most of them
+    are in: `members_equal` (the same recordings) or `members_subset` (fewer). A series with no recordings, or
+    whose recordings are spread over series it does not mirror, is not marked."""
+    out = {}
+    for s in sorted(hm_ser):
+        if s in held or not ser_members.get(s):
+            continue
+        where = collections.Counter(of_item_ser[i] for i in ser_members[s] if of_item_ser.get(i) is not None)
+        if not where:
+            continue
+        t = sorted(where.items(), key=lambda x: (-x[1], x[0]))[0][0]
+        mine, theirs = ser_members[s], ser_members.get(t, set())
+        if mine <= theirs:
+            out[s] = (t, 'members_equal' if mine == theirs else 'members_subset')
+    return out
+
+
 def subject_groups(ctx, of_class, facets):
     """otzer classes with a speaker and no work, grouped by (speaker, otzer subject terms, lang) with at least
     min_recordings classes: -> {(speaker, subject ids, lang): [shiur ids]} (series_method `otzer_subject`)."""
@@ -159,6 +216,32 @@ def subject_groups(ctx, of_class, facets):
         groups[(spk, tuple(sorted(s['subject_ids'])), s['lang'])].append(s['shiur_id'])
     return {k: v for k, v in groups.items() if len(v) >= conf['min_recordings']}
 # ---- team 4: end block. ----
+
+
+def resolve_retired(entries, live, series_of_rid):
+    """Row 26: each retired series id (vocab/series_retired.json) -> where its recordings are now. `live`: the
+    current ser_ids; `series_of_rid(rid)` -> the recording's series or None. `to` is the series most of the
+    listed recordings are in (ties: the lowest id), `to_method` `members_most`; null when none is in a series.
+    A listed id that is a series again fails the build."""
+    out = []
+    for e in entries:
+        assert e['ser_id'] not in live, f"series_retired: {e['ser_id']} is a series again"
+        c = collections.Counter(x for x in map(series_of_rid, e['rids']) if x is not None)
+        to = sorted(c.items(), key=lambda x: (-x[1], x[0]))[0][0] if c else None
+        out.append({'ser_id': e['ser_id'], 'to': to, 'to_method': 'members_most' if to is not None else None,
+                    'to_share': round(c[to] / len(e['rids']), 3) if to is not None else None,
+                    'since': e['since'], 'rule': e['rule']})
+    return out
+
+
+def retired_series(ctx, rows, of_hm_item, of_otzer_class):
+    conf = ctx.read_json('vocab/series_retired.json', {'retired': []})
+    rid_ser = {ids.rid_hm(i): s for i, s in of_hm_item.items()}
+    res = resolve_retired(conf['retired'], {r['ser_id'] for r in rows}, rid_ser.get)
+    ctx.fact('series_retired', len(res))
+    return {'about': 'Series ids no build makes any more, and the series their recordings are in now (series.py '
+                     'resolve_retired; input data/vocab/series_retired.json; data/README.md "series_retired").',
+            'retired': res}
 
 
 def otzer_series_name(work_label, lang):
@@ -230,7 +313,17 @@ def run(ctx):
 
     # ---- team 4 (d1-12): HM classes with no series become series (vocab/class_series.json). Begin block. ----
     spk_name = {r['speaker_id']: r['name_he'] or r['name_en'] for r in ctx.rows('speakers')}
-    for sid, c, sp, how, its in class_series(ctx, cats, src, of_hm_item, of_item):
+    # row 26: the primary class decided per class (units.py, data gap 19), as placements.class_uid has it
+    import units as units_mod
+    audio = [it for it in inp.hm_items if it['audio_url']]
+    members = units_mod.hm_class_members(audio, cats, lambda it: xref.nums(it['title']).get('part'))
+    rank = units_mod.class_rank(members, items)
+    ser_cat = {ids.ser_id_hm(c): c for c in hm_ser}
+    under0 = units_mod.class_under(members, cats, lambda i: ser_cat.get(of_hm_item.get(i)))
+    class_members = {}
+    for sid, c, sp, how, its in class_series(ctx, cats, src, of_hm_item, of_item, members, rank, under0):
+        class_members[sid] = set(its)
+        ser_cat[sid] = c
         for i in its:
             of_hm_item[i] = sid
         r = src.get(c) or {'path_sids': []}
@@ -246,6 +339,30 @@ def run(ctx):
                      'name': name, 'name_method': 'hm_path' if how == 'hm_class' else 'hm_shelf_speaker',
                      'series_method': how})
     # ---- team 4: end block. ----
+
+    # ---- row 26: mirrored series take the series of their main class (class_primary_moves, mirror_marks) ----
+    under1 = units_mod.class_under(members, cats, lambda i: ser_cat.get(of_hm_item.get(i)))
+    ser_members = {**{c: under.get(c, set()) for c in hm_ser}, **class_members}
+
+    def primary(i):
+        return units_mod.primary_hm(items[i], members, cats, None, rank, under1)[0]
+    moves = class_primary_moves(sorted(of_hm_item), primary, cats, hm_ser, ser_members, of_hm_item)
+    for i, (_s, main, _c) in moves.items():
+        of_hm_item[i] = main
+    marks = mirror_marks(hm_ser, ser_members, of_hm_item, set(of_hm_item.values()))
+    for r in rows:
+        r['mirror_of'], r['mirror_method'] = marks.get(r['ser_id'], (None, None))
+    groups = collections.Counter((c, s) for _i, (s, _m, c) in moves.items())
+    ctx.fact('series_class_primary_recordings', len(moves))
+    ctx.fact('series_class_primary_groups', len(groups))
+    ctx.fact('series_class_primary_classes', len({c for c, _s in groups}))
+    ctx.fact('series_class_primary_emptied', sum(1 for s in {s for _c, s in groups} if s in marks))
+    ctx.fact('series_mirror_marked', len(marks))
+    ctx.fact('series_empty_unmarked', sum(1 for c in hm_ser if c not in set(of_hm_item.values()) and c not in marks))
+    ctx.state['series.class_primary'] = {i: c for i, (_s, _m, c) in moves.items()}
+    ctx.log(f'class_primary: {len(moves)} recordings of {ctx.facts["series_class_primary_classes"]} classes '
+            f'moved to their main class\'s series; {len(marks)} series marked mirror_of')
+    # ---- row 26: end block. ----
 
     # otzer groups
     groups = collections.defaultdict(list)
@@ -282,10 +399,12 @@ def run(ctx):
                      'lang': lang or None, 'path': None, 'series_no': None, 'series_note': None,
                      'name': otzer_series_name(wl, lang or None),
                      'name_method': 'otzer_subject_lang' if subj else 'otzer_work_lang',
-                     'series_method': 'otzer_subject' if subj else 'otzer_group'})
+                     'series_method': 'otzer_subject' if subj else 'otzer_group',
+                     'mirror_of': None, 'mirror_method': None})
         del secs
     rows.sort(key=lambda r: r['ser_id'])
     ctx.emit('series', rows, 'ser_id')
+    ctx.emit_json('series_retired.json', retired_series(ctx, rows, of_hm_item, of_otzer_class))
 
     # links
     matches = ctx.rows('matches')

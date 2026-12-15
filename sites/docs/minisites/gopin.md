@@ -57,7 +57,7 @@ Switched to the data's fields on 2026-12-14 (`../integration-todo.md`, "Data gap
 6. **Torah Or sections are siblings**: still siblings, but sections now carry `Subject.level`; the Torah Or and Kuntres HaAvoda pages file a row under its section that is not a whole `book`, so a Vaera row goes under Vaera by level rather than by which has fewer recordings. Kuntres HaAvoda rows now carry one chapter each (row 6).
 
 Still open:
-5. **Possible duplicates in Torah Or / Likkutei Torah** (1332 / 34469 / 1007569, 3273 / 54047, 1193 / 34519): not confirmed; for row 10's tier-B pairs and a listen.
+5. **Possible duplicates in Torah Or / Likkutei Torah** (1332 / 1007569, 3273 / 54047, 1193 / 34519; class series 34469 was merged into 1332 in row 26, its 8 recordings are there now): not confirmed; for row 10's tier-B pairs and a listen.
 6. **Parsha sections parented to their sefer** (`sec:torah_or:vaera` under `sec:torah_or:sefer_shemos`): not in the data; `level` is enough for this site.
 7. **Dates**: only 16 of his 924 rows carry a stated year (`class_date.taught_year`), so the site shows none: no "latest" feed or order by when he taught.
 8. **Hand content:** the about text (no biography in any source, row 14) and the start-here list (owner review).

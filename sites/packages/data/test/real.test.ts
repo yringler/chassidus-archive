@@ -31,7 +31,7 @@ function typeOf(path: string): string {
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
     [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
-    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]',
+    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]',
   };
   const t = fixed[path];
   if (t) return t;
@@ -132,6 +132,12 @@ describe.skipIf(!haveData)('the real build', () => {
     const chs = s717.r.map(chapter).filter((c) => c > 0);
     expect(chs.indexOf(6)).toBeLessThan(chs.indexOf(10));
     expect([...chs].sort((x, y) => x - y)).toEqual(chs);
+    // row 26: one class, one series (Pirkei Avos ch. 2 of speaker 88); the mirror copy names its main series
+    expect(series.find((s) => s.id === '51185')?.count).toBe(18);
+    expect(series.find((s) => s.id === '51178')).toBeUndefined();
+    expect(series.find((s) => s.id === '35234')?.mirror_of).toBe('32259');
+    const retired = j<{ id: string; to: string }[]>(DATA_FILES.seriesRetired);
+    expect(retired.find((x) => x.id === '51178')?.to).toBe('51185');
     const pieces = j<Piece[]>(DATA_FILES.pieces);
     expect(pieces.filter((p) => p.sid.startsWith('piece:none:')).every((p) => p.kind === 'category')).toBe(true);
     // pipeline d1-6: a speaker's series label no longer mints a piece upstream (unified/docs/maamarim.md)

@@ -1,0 +1,15 @@
+{
+ "about":"Series ids no build makes any more, and the series their recordings are in now (series.py resolve_retired; input data/vocab/series_retired.json; data/README.md \"series_retired\").",
+ "retired":[
+  {"ser_id":34469,"to":1332,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":34931,"to":1267,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":51178,"to":51185,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":51179,"to":51186,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":51181,"to":51188,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":51182,"to":51189,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":51184,"to":51191,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":54315,"to":3285,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":54490,"to":32422,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"},
+  {"ser_id":56338,"to":56326,"to_method":"members_most","to_share":1.0,"since":"2026-12-14","rule":"class_series_per_class"}
+ ]
+}

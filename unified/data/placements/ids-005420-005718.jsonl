@@ -182,8 +182,8 @@
 {"rid":5686,"class_uid":35199,"class_ord":3,"class_method":"hm_primary","series_pos":3,"series_ids":[35199],"series_ids_method":{"35199":"own"},"course_id":130755449355,"course_method":"piece"}
 {"rid":5687,"class_uid":35199,"class_ord":1,"class_method":"hm_primary","series_pos":1,"series_ids":[35199],"series_ids_method":{"35199":"own"},"course_id":130755449355,"course_method":"piece"}
 {"rid":5688,"class_uid":35199,"class_ord":2,"class_method":"hm_primary","series_pos":2,"series_ids":[35199],"series_ids_method":{"35199":"own"},"course_id":130755449355,"course_method":"piece"}
-{"rid":5689,"class_uid":35200,"class_ord":1,"class_method":"hm_primary","series_pos":1,"series_ids":[32213,1001575],"series_ids_method":{"32213":"own","1001575":"cluster"},"course_id":130755449355,"course_method":"piece"}
-{"rid":5690,"class_uid":35200,"class_ord":2,"class_method":"hm_primary","series_pos":1,"series_ids":[35200,1001575],"series_ids_method":{"35200":"own","1001575":"cluster"},"course_id":130755449355,"course_method":"piece"}
+{"rid":5689,"class_uid":35200,"class_ord":1,"class_method":"hm_primary","series_pos":1,"series_ids":[35200,1001575],"series_ids_method":{"35200":"class_primary","1001575":"cluster"},"course_id":130755449355,"course_method":"piece"}
+{"rid":5690,"class_uid":35200,"class_ord":2,"class_method":"hm_primary","series_pos":2,"series_ids":[35200,1001575],"series_ids_method":{"35200":"own","1001575":"cluster"},"course_id":130755449355,"course_method":"piece"}
 {"rid":5691,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":1,"series_ids":[32343,1001575],"series_ids_method":{"32343":"own","1001575":"cluster"},"course_id":255214977173,"course_method":"piece"}
 {"rid":5692,"class_uid":32210,"class_ord":1,"class_method":"hm_primary","series_pos":null,"series_ids":[1001575],"series_ids_method":{"1001575":"cluster"},"course_id":901520951783,"course_method":"piece"}
 {"rid":5693,"class_uid":32210,"class_ord":2,"class_method":"hm_primary","series_pos":null,"series_ids":[1001575],"series_ids_method":{"1001575":"cluster"},"course_id":901520951783,"course_method":"piece"}
