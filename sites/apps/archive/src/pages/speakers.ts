@@ -10,7 +10,7 @@
  *   outline is the way in: every count opens a slice, and only the recordings no slice holds are
  *   listed, each under its own subject.
  * - A slice: one speaker on one subject (`SLICE_MIN` recordings or more), at the speaker's path
- *   followed by the subject's path: `/speakers/58-reb-chaim-shalom-deutch/seforim/w/tanya`. Up to
+ *   followed by the subject's path: `/speakers/58-reb-chaim-shalom-deitch/seforim/w/tanya`. Up to
  *   `LIST_MAX` its rows are grouped by the subject's parts, else by the facet that best splits them,
  *   with a table of contents; 200 a page. Over `LIST_MAX` it is an outline of narrower scopes
  *   (a2/scope.ts: `/speakers/87-the-rebbe/genres/farbrengen/years/5739`).

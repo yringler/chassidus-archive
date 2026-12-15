@@ -126,7 +126,7 @@ The chapter's own rows and counts are unchanged, except that the 8 rows above no
 **Declined: 94 rows.**
 
 - 86 rows state no number:
-  - otzer, 64 rows. baruch-wilhelm 13, Reb Leibel Altein 9 and Reb Shalom Charitonov 8 have opening phrases only. Reb Yoel Kahn 14 and Reb Chaim Shalom Deutch 7 are maamarim named by their opening words: `כל ישראל`, `על שלשה דברים` (1:2), `עשרה שיושבין` (3:6), `חמשה קנינים` (6:10); one is a sicha on chapter 2. Reb Mendel Wechter 13 are Likkutei Sichos on a chapter (`ליקוטי שיחות חלק י״ז פרקי אבות א׳`).
+  - otzer, 64 rows. baruch-wilhelm 13, Reb Leibel Altein 9 and Reb Shalom Charitonov 8 have opening phrases only. Reb Yoel Kahn 14 and Reb Chaim Shalom Deitch 7 are maamarim named by their opening words: `כל ישראל`, `על שלשה דברים` (1:2), `עשרה שיושבין` (3:6), `חמשה קנינים` (6:10); one is a sicha on chapter 2. Reb Mendel Wechter 13 are Likkutei Sichos on a chapter (`ליקוטי שיחות חלק י״ז פרקי אבות א׳`).
   - HM, 22 rows. Reb Yoel Kahn's maamarim, 15: `כל ישראל` is the mishna said before each chapter, which has no number; also `על שלשה דברים` and `עשרה שיושבין`. Reb Shmuel Shor's `ר' חנניא`, 3: the mishna said after each chapter. The Rebbe, 4: `בפרק"א פרק ד' "הוי גולה למקום תורה"` names the chapter only; 8117, 8963 and 9063 name neither.
 - 8 Introduction rows: the 7 of Reb Gershon Avtzon's `Introduction` folder, and baruch-wilhelm's 1008228.
 - The other refusals (a stated chapter that is not the row's, no chapter or two, a mishna past the chapter's count) catch nothing in today's data. The tests cover them.

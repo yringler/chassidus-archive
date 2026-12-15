@@ -59,7 +59,7 @@ Counted hours (`total.hours` in the data build's `speakers.json`, canonical non-
 |---|---|---|---|---|
 | Reb Yoel Kahn (8) | 3,442.5 | 3,382.2 | −60.3 | 4,787 → 4,678 |
 | The Rebbe (87) | 2,363.0 | 2,363.0 | 0 | 5,636 |
-| Reb Chaim Shalom Deutch (58) | 966.9 | 966.9 | 0 | 1,555 |
+| Reb Chaim Shalom Deitch (58) | 966.9 | 966.9 | 0 | 1,555 |
 | Reb Zalman Gopin (40) | 731.6 | 728.4 | −3.2 | 927 → 924 |
 | Reb Yosef Yitzchok Ofen (36) | 680.7 | 679.2 | −1.5 | 711 → 709 |
 | Reb Leibel Altein (9) | 595.8 | 562.7 | −33.1 | 825 → 764 |

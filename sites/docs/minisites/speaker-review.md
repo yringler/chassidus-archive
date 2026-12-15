@@ -8,7 +8,7 @@ Verdicts: **own site** (built), **covered** (another site already is that speake
 |---|---|---|---|---|---|
 | Reb Yoel Kahn (8) | 3,382.2 | 4,678 | own site | [`reb-yoel`](reb-yoel.md) (4,787 / 3,443 h) | The deepest teacher in the archive; 289 series, organized by sefer, volume and year. The first speaker site. |
 | The Rebbe (87) | 2,363.0 | 5,636 | covered | [`kol-rabbeinu`](kol-rabbeinu.md) (5,790 / 2,378 h) | His own voice by date and year: the farbrengen is the unit, so the date-based site is his site. |
-| Reb Chaim Shalom Deutch (58) | 966.9 | 1,555 | own site | [`reb-chaim-shalom`](reb-chaim-shalom.md) (1,555 / 967 h) | A curriculum: Tanya, the kuntresim, Siddur and maamarim, each sefer in order; no topic site shows it as one course of study. |
+| Reb Chaim Shalom Deitch (58) | 966.9 | 1,555 | own site | [`reb-chaim-shalom`](reb-chaim-shalom.md) (1,555 / 967 h) | A curriculum: Tanya, the kuntresim, Siddur and maamarim, each sefer in order; no topic site shows it as one course of study. |
 | Reb Zalman Gopin (40) | 728.4 | 924 | own site | [`gopin`](gopin.md) (927 / 732 h) | Long courses (Tanya, Samach-Vav, Sefer HaMaamarim) in two languages, scattered over tanya, hemshechim and maamarim. |
 | Reb Yosef Yitzchok Ofen (36) | 679.2 | 709 | own site | [`ofen`](ofen.md) (711 / 681 h) | Each maamar is a multi-part course; by sefer, maamar and part, which the maamarim site only shows mixed with other teachers. |
 | Reb Leibel Altein (9) | 562.7 | 764 | own site | [`reb-leibel`](reb-leibel.md) (825 / 596 h) | His kuntresim and Sefer HaMaamarim year volumes as courses; the archive page is a flat 825-row list and hemshechim holds about 20% of him. |

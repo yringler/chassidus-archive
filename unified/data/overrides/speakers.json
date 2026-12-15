@@ -1,6 +1,7 @@
 {
  "decisions":[
   {"key":"hm_authors:217,218","decision":"merge","by":"data-gaps team 1 (2026-12-14)","note":"HM serves Reb Chaim Wolosow under two author ids with identical names (both /authors/{id} pages 404); all 56 items of both sit in one category, 56077, a single Torah Ohr / Likkutei Torah course whose parshiyos interleave between the two ids (217 Vayishlach, 218 Vayechi, 217 Tetzaveh, 218 Ki Sisa). One teacher, so one speaker: 217, the smaller id (ids.speaker_id_hm); 218 is retired. docs/speakers.md"},
+  {"key":"name_en:58","decision":"Reb Chaim Shalom Deitch","by":"owner (2026-12-15)","note":"The surname is spelled Deitch. HM's author name (\"Deutch\") and the otzer ID3 artist tag (\"rabbi chaim s deutch\") both spell it Deutch; those source captures keep their spelling, the display name does not. docs/speakers.md"},
   {"key":"name_en:1759","decision":"Rabbi Shmuel Raskin","by":"data-gaps team 1 (2026-12-14)","note":"otzer term 759 (הרב שמואל רסקין) has no class in the capture, so no ID3 tag; transliterated in otzer's style (Rabbi) with the spelling of the Raskins HM names (Reb Dovid Raskin). docs/speakers.md"},
   {"key":"name_en:1843","decision":"Rabbi Yaakov Yosef Kuperman","by":"data-gaps team 1 (2026-12-14)","note":"otzer term 843 (הרב יעקב יוסף קופרמאן): the files' only ID3 artist tag is the initials \"R' Y Y/Kuperman\", which the rule rejects; first names written out from the Hebrew, surname as the tag spells it. docs/speakers.md"}
  ]
