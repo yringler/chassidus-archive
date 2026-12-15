@@ -14,7 +14,7 @@
   {"id":"to_lt","rebbe":"admur_hazaken","he":"תורה אור - לקוטי תורה","en":"Torah Or - Likkutei Torah","aliases":["תורה אור לקוטי תורה","תורה אור וליקוטי תורה"],"genre":"maamar","named_sections":false,"parent":null,"section_aliases":{"מגילת אסתר":"megillas_esther","ימים טובים שיר השירים":"","שיר השירים":"shir_hashirim","ימים טובים":"yamim_tovim"},"section_labels":{"megillas_esther":{"he":"מגילת אסתר","en":"Megillas Esther"}}},
   {"id":"siddur_im_dach","rebbe":"admur_hazaken","he":"סידור עם דא\"ח","en":"Siddur im Dach","aliases":["סדור עם דאח","סידור עם דאח"],"genre":null,"named_sections":true,"parent":null},
   {"id":"maamarei_admur_hazaken","rebbe":"admur_hazaken","he":"מאמרי אדמו\"ר הזקן","en":"Maamarei Admur HaZaken","aliases":["מאמרי אדהז","מאמרי אדמור הזקן"],"genre":"maamar","named_sections":false,"parent":null},
-  {"id":"derech_chaim","rebbe":"admur_haemtzai","he":"דרך חיים","en":"Derech Chaim","aliases":[],"genre":null,"named_sections":false,"parent":null,"numbered":true},
+  {"id":"derech_chaim","rebbe":"admur_haemtzai","he":"דרך חיים","en":"Derech Chaim","aliases":[],"genre":null,"named_sections":false,"parent":null,"numbered":true,"title_sections":{"הקדמה":"הקדמה"},"front_matter":["הקדמה"],"section_labels":{"הקדמה":{"he":"הקדמה","en":"Introduction"}}},
   {"id":"shaar_hayichud_mitteler","rebbe":"admur_haemtzai","he":"שער היחוד","en":"Shaar HaYichud","aliases":[],"genre":null,"named_sections":false,"parent":null,"numbered":true},
   {"id":"imrei_bina","rebbe":"admur_haemtzai","he":"אמרי בינה","en":"Imrei Binah","aliases":[],"genre":null,"named_sections":false,"parent":null},
   {"id":"toras_chaim","rebbe":"admur_haemtzai","he":"תורת חיים","en":"Toras Chaim","aliases":[],"genre":null,"named_sections":false,"parent":null},

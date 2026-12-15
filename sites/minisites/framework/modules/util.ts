@@ -53,13 +53,18 @@ export function rowsUnder(ctx: SiteCtx, rows: RecordingDetail[], sid: string): R
   });
 }
 
-/** Class order: unit ord of the first class, then part_no, then ordinal. */
+/**
+ * Class order: two rows of one class by their unit ord; otherwise by series, then the row's place in its
+ * series (`series_pos`, unified `placements.series_pos`: section in book order, then class, then part), then
+ * part_no, then ordinal. Without `series_pos`, the parts of different classes of one series interleave
+ * (every chapter's part 1, then every part 2).
+ */
 export function sortInClass(rows: RecordingDetail[]): RecordingDetail[] {
   return [...rows].sort((a, b) => {
     const ua = a.units[0]?.uid ?? null;
     const ub = b.units[0]?.uid ?? null;
     if (ua !== null && ua === ub) return orderIn(a, ua) - orderIn(b, ub);
-    return (a.series_id ?? '').localeCompare(b.series_id ?? '') || (a.part_no ?? 1e9) - (b.part_no ?? 1e9) || a.o - b.o;
+    return (a.series_id ?? '').localeCompare(b.series_id ?? '') || (a.series_pos ?? 1e9) - (b.series_pos ?? 1e9) || (a.part_no ?? 1e9) - (b.part_no ?? 1e9) || a.o - b.o;
   });
 }
 

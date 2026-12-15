@@ -554,15 +554,22 @@ export interface PlaceGroup { key: string | null; label: string; rows: Recording
 
 /**
  * The rows of one page split by the first level that divides them into groups of at least `min`
- * rows, each row in its first group; the rest in one trailing "Not in any of these" group. Null
- * when no level splits them. Unlike outlinePages this makes no pages: the caller renders groups.
+ * rows, each row in its first group. With an ordered level (chapters, years, months) a smaller group
+ * keeps its own heading in its place in that order (Derech Chaim's chapter 1, two classes, before
+ * chapter 3), so only rows with no key of the level go to the trailing "Not in any of these" group;
+ * with an unordered one (teachers by count) the small groups go there too. Null when no level splits
+ * them. Unlike outlinePages this makes no pages: the caller renders groups.
  */
 export function groupInPlace(ctx: SiteCtx, rows: RecordingDetail[], levels: Level[], min = 3): PlaceGroup[] | null {
   const sp = splitRows(rows, levels, { min, max: rows.length });
   if (!sp) return null;
   const seen = new Set<RecordingDetail>();
   const out: PlaceGroup[] = [];
-  for (const g of sp.groups) {
+  const ord = sp.level.order?.bind(sp.level);
+  const keyed: { key: string; rows: RecordingDetail[] }[] = ord
+    ? [...sp.groups, ...sp.inline.filter((g): g is { key: string; rows: RecordingDetail[] } => g.key !== null)].sort((a, b) => ord(a.key, b.key))
+    : sp.groups;
+  for (const g of keyed) {
     const rs = g.rows.filter((r) => !seen.has(r));
     for (const r of rs) seen.add(r);
     if (rs.length) out.push({ key: g.key, label: sp.level.label(g.key), rows: rs });
