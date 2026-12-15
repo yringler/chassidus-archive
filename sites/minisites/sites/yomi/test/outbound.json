@@ -12,6 +12,41 @@
    "pages": 454
   },
   {
+   "href": "/seligson/",
+   "from": [
+    "/yomi/hayom-yom/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-291/",
+   "from": [
+    "/yomi/hayom-yom/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-68/",
+   "from": [
+    "/yomi/hayom-yom/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-69/",
+   "from": [
+    "/yomi/hayom-yom/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-925/",
+   "from": [
+    "/yomi/hayom-yom/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/tanya/",
    "from": [
     "/yomi/about/"
@@ -2059,6 +2094,7 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 5264
+  "chassidus-content.com": 5264,
+  "zichronos.app": 5
  }
 }

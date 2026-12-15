@@ -9,7 +9,7 @@ English speakers who cannot use the Hebrew/Yiddish sites: newcomers to Chassidus
 A front door: "start here" paths, the English teachers, and the English shelves of every other mini-site in one place.
 
 ## Data selection
-`lang_en and not has(genre, "genre:niggun")`, plus the English rows of gurari and all of baras by link.
+`eq(spoken_lang, "en") and not has(genre, "genre:niggun")` (the spoken language, `spoken_lang_method`), plus gurari's English-labelled files (`lang_en`: teacher rows have no `spoken_lang`) and all of baras.
 
 | Slice | Filter | Count |
 |---|---|---|
@@ -88,6 +88,14 @@ Concept items 1–4 and 7. Specific: `label_en` for the subjects this site shows
 - The whole interface reads in English; `dir="ltr"`; Hebrew titles render RTL inside it.
 - Each start-here path plays its first three items in order.
 - Every link out lands on a sibling page that has English content.
+
+## Data (2026-12-14)
+Switched to the new fields of pipeline d1-13 (`../integration-todo.md` "Data gaps from the speaker mini-sites", rows 14 and 18):
+
+- **Language.** The unified part of the selection is now `spoken_lang` `en`, not the row's language code `l`. Same 5,122 rows (the data build already put `spoken_lang` into `l`): `hm_library_en` 5,113 (HM's English Library), `otzer_lang` 9; no row labelled English by its source is spoken in another language. gurari's files keep `lang_en` (teacher rows carry only their own language label); baras is English throughout. Selection 5,649 rows, 2,520 h.
+- **Teachers.** The site never had a hand name list or a local merge: names are `Speaker.name_en` / `name_he` (`ctx.speakerPair`). With speakers 217 and 218 merged upstream (218 retired, `hm_authors:217,218`), "Reb Chaim Wolosow" is one teacher on `/teachers/` with one page (`/teachers/217/`, 56 classes); there is no `/teachers/218/`. Every teacher's `name_en_method` is set; none is a hand decision on this site.
+- **Dates.** `class_date` states a year on 156 of the 5,122 unified rows (3%): not enough for a "latest" or by-year view, so none is built.
+- **Open:** subject `label_en` on 49 sections (gap 7) and speaker biographies (no source, gap 14).
 
 ## Layout (2026-12-10)
 - Teacher and narrow pages that page say why on page 1 (`withPagedWhy`, lib.ts).

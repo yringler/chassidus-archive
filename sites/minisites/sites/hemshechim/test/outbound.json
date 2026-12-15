@@ -12,6 +12,57 @@
    "pages": 120
   },
   {
+   "href": "/seligson/",
+   "from": [
+    "/hemshechim/ayin-beis/",
+    "/hemshechim/samach-vav/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/seligson/r/7214704-300/",
+   "from": [
+    "/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-123/",
+   "from": [
+    "/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-619/",
+   "from": [
+    "/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-620/",
+   "from": [
+    "/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-168925174/",
+   "from": [
+    "/hemshechim/ayin-beis/",
+    "/hemshechim/samach-vav/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/seligson/r/en-84872119/",
+   "from": [
+    "/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/hemshechim/",
@@ -23,7 +74,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1344,
+  "distinct": 1296,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1001",
@@ -36,6 +87,7 @@
   "chassidus-content.com": 809,
   "chassidus.torahlearningtools.com": 75,
   "drive.google.com": 75,
-  "otzerhachassidus.com": 1
+  "otzerhachassidus.com": 1,
+  "zichronos.app": 7
  }
 }

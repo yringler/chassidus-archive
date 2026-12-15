@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_DATA } from '../paths';
 import { loadModel } from '../data';
 import { deriveCycle } from '../derive';
+import { resolveName, validateSite } from '../config';
 import { compile, select, validateExpr } from '../select';
 
 const model = loadModel(FIXTURE_DATA);
@@ -31,4 +32,37 @@ describe('select DSL', () => {
     const p = compile({ all: [{ has: ['work', 'work:tanya'] }, { not: { has: ['work', 'work:tanya'] } }] } as never, env);
     expect(model.rows.filter(p)).toHaveLength(0);
   });
+  it('class_kind: a kind, a list, null for none', () => {
+    expect(() => validateExpr({ class_kind: 'summary' })).not.toThrow();
+    expect(() => validateExpr({ class_kind: ['summary', null] })).not.toThrow();
+    expect(() => validateExpr({ class_kind: 'lecture' })).toThrow();
+    expect(() => validateExpr({ class_kind: [] })).toThrow();
+    const row = (k: string | null) => ({ class_kind: k === null ? undefined : { kind: k, method: 'title' } }) as never;
+    const summary = compile({ class_kind: 'summary' } as never, env);
+    const notSummary = compile({ not: { class_kind: 'summary' } } as never, env);
+    const none = compile({ class_kind: null } as never, env);
+    expect([summary(row('summary')), summary(row('course_part')), summary(row(null))]).toEqual([true, false, false]);
+    expect([notSummary(row('summary')), notSummary(row('course_part')), notSummary(row(null))]).toEqual([false, true, true]);
+    expect([none(row('summary')), none(row(null))]).toEqual([false, true]);
+  });
 });
+
+describe('site.json name_from', () => {
+  const base = { slug: 'x', tagline: { he: 'ת', en: 't' }, group: 'voices', ui_langs: ['en'], wa: { theme: 'default', palette: 'default', brand: 'indigo', scheme: 'light' },
+    brand_key: '#123456', fonts: ['assistant'], routes: [{ path: '/', module: 'home' }] };
+  const fonts = new Set(['assistant']);
+  it('takes the name from the speaker record of the select', () => {
+    const s = validateSite({ ...base, name_from: 'speaker', select: { speaker: 7 } }, fonts);
+    const got = resolveName(s, (id) => (id === 7 ? { name_he: 'הרב', name_en: 'Rabbi' } : undefined));
+    expect(got.name).toEqual({ he: 'הרב', en: 'Rabbi' });
+    expect(() => resolveName(s, () => undefined)).toThrow(/speaker 7/);
+  });
+  it('refuses a hand-set name beside it, and a select of no one speaker', () => {
+    expect(() => validateSite({ ...base, name_from: 'speaker', name: { he: 'א', en: 'a' }, select: { speaker: 7 } }, fonts)).toThrow(/set one/);
+    expect(() => validateSite({ ...base, name_from: 'speaker', select: { speaker: [7, 8] } }, fonts)).toThrow(/one speaker/);
+    expect(() => validateSite({ ...base, name_from: 'author', select: { speaker: 7 } }, fonts)).toThrow(/name_from/);
+    const plain = validateSite({ ...base, name: { he: 'א', en: 'a' }, select: { speaker: 7 } }, fonts);
+    expect(resolveName(plain, () => undefined)).toBe(plain);
+  });
+});
+

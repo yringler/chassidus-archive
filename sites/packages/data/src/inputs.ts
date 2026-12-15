@@ -3,9 +3,33 @@
  * as far as the pipeline reads them, and one loader that checks every shard hash.
  * Rows are third-party data; only the fields named here are used.
  */
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, CalRole, HmEvent, SiteConfig, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+import type { AudioPolicy, AudioStatus, CalRole, ClassDate, ClassKind, FillMethod, HmEvent, Lesson, Occasion, SiteConfig, StatedDateMethod, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+
+/**
+ * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
+ * facts with their methods, one row per recording that has at least one. Corrections to existing columns
+ * (`part_no`, `title`, `rebbe`, the filled facets) are already in `recordings/`; these say how they were made.
+ */
+export interface URecordingFacts {
+  rid: number;
+  part_no_method: 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title' | null;
+  /** otzer: position in its class once the parts are in `part_no` order; null for HM and a class of one. */
+  class_ord: number | null;
+  title_method: 'strip_bidi' | 'strip_bidi_rlo_part' | null;
+  source_title: string | null;
+  facet_fill_method: Record<string, FillMethod> | null;
+  rebbe_method: 'piece_owner' | null;
+  source_rebbe: string[] | null;
+  class_kind: ClassKind | null;
+  class_kind_method: 'title' | 'hm_event_label' | 'class_parts' | null;
+  occasion: Occasion | null;
+  lesson: Lesson | null;
+  audio_status: AudioStatus | null;
+  audio_status_method: 'hm_media_head' | null;
+}
 
 export interface URecording {
   rid: number;
@@ -19,6 +43,8 @@ export interface URecording {
   speaker_method: 'author' | 'term' | 'none';
   lang: string | null;
   spoken_lang: string | null;
+  /** How `spoken_lang` is known (data-gaps gap 14); absent in builds before it. */
+  spoken_lang_method?: string | null;
   duration_s: number | null;
   part_no: number | null;
   rebbe: string[] | null;
@@ -42,7 +68,7 @@ export interface URecording {
   /** A trailing part marker of the title (unified; text_fields.title_part). Absent on teacher rows. */
   title_stem?: string | null;
   title_part?: number | null;
-  title_part_method?: 'hash' | 'part_word' | null;
+  title_part_method?: 'hash' | 'part_word' | 'chelek' | 'hm_file_part' | null;
   /** Sefer HaMitzvos: the mitzvos the title names (unified; text_fields.mitzvos). */
   mitzvos?: { p: number[]; n: number[] } | null;
   mitzvos_method?: 'title' | null;
@@ -58,10 +84,28 @@ export interface URecording {
   tanya_portion_method?: 'tanya_yomi_schedule' | null;
 }
 
+/**
+ * unified `recording_dates/` (gap 1, `scripts/dates.py`, `../unified/docs/class-dates.md`): when the class was
+ * given, one row per recording with a stated date or a ceiling. A side dataset of `recordings/` since pipeline
+ * d1-13 (the columns were on recordings in team 2's branch; `recordings/` is at its size limits).
+ */
+export interface URecordingDates {
+  rid: number;
+  taught_year: number | null;
+  recorded_date: string | null;
+  recorded_cal: string | null;
+  date_precision: 'day' | 'hebrew_year' | null;
+  date_method: StatedDateMethod | null;
+  date_ceiling: string | null;
+  date_ceiling_method: ClassDate['ceiling_method'];
+}
+
 export interface USpeaker {
   speaker_id: number;
   name_he: string | null;
   name_en: string | null;
+  /** How `name_en` is known (data-gaps gap 18); absent in builds before it. */
+  name_en_method?: string | null;
   otzer_term_ids: number[] | null;
   hm_author_ids: number[] | null;
   otzer_classes: number | null;
@@ -86,7 +130,21 @@ export interface USubject {
   /** A short label and where it comes from (unified `short_he`, `short_en`, `short_method`). */
   short_he?: string | null;
   short_en?: string | null;
-  short_method?: 'vocab' | 'work_prefix' | 'year_section' | null;
+  short_method?: 'vocab' | 'work_prefix' | 'year_section' | 'volume' | null;
+  /**
+   * Team 5 (data gaps 6, 7): how `label_he` was chosen (unified `label_method`: `vocab`, `source`, `sid`,
+   * `section_labels`, `hemshech`, `volume_labels`, `section_word`, `sicha`, ...; see unified/docs/sections.md).
+   */
+  label_method?: string | null;
+  /** A section's depth in its work (unified `level`: `volume`, `part`, `chapter`, `maamar`, `sicha`, ...); null on other facets. */
+  level?: string | null;
+  /**
+   * The row's place among the rows with the same `parent_sid`, from 1 (unified `ord`), and how it was decided
+   * (unified `ord_method`: `vocab`, `number`, `front_matter`, `occasion`, `ext_ord`, `label`). The build's
+   * sibling order (`Subject.ord`) follows it when present. Absent in older builds and on pieces added here.
+   */
+  ord?: number | null;
+  ord_method?: string | null;
 }
 
 /** Unified `subject_sources`, as far as the pipeline reads it: the HM categories' title fields. */
@@ -128,6 +186,23 @@ export interface USeries {
   span_method?: string | null;
   series_ord?: number;
   series_ord_method?: string;
+  /** How the series' members were gathered (unified `series_method`; team 4, d1-12). */
+  series_method?: string;
+  /** How `placements.series_pos` orders the members (unified `series_pos_method`; team 4, d1-12). */
+  series_pos_method?: string | null;
+  /** An HM copy no recording has as its series: the series its recordings are in (unified `mirror_of`, `mirror_method`; row 26). */
+  mirror_of?: number | null;
+  mirror_method?: 'members_equal' | 'members_subset' | null;
+}
+
+/** A series id a rule change retired, and the series its recordings are in now (`../unified/data/series_retired.json`; row 26). */
+export interface USeriesRetired {
+  ser_id: number;
+  to: number | null;
+  to_method: 'members_most' | null;
+  to_share: number | null;
+  since: string;
+  rule: string;
 }
 
 /** A class of two or more recordings with its title (`../unified/data/classes`, README "classes"). */
@@ -135,9 +210,63 @@ export interface UClass {
   uid: number;
   src: 'hm' | 'otzer';
   title: string;
-  title_method: 'source' | 'parts_prefix' | 'part1_marker';
+  title_method: 'source' | 'parts_prefix' | 'part1_marker' | 'chelek_stem' | 'speaker_parent';
   source_title: string | null;
   parts: number;
+  /** Team 4 (d1-12), `unified/scripts/units.py`: how the class was formed, its majority speaker, language, work, piece, runs. */
+  class_method?: 'otzer_parts' | 'chelek_run' | 'hm_category';
+  speaker_id?: number | null;
+  lang?: string | null;
+  lang_method?: string | null;
+  work?: string | null;
+  work_method?: string | null;
+  piece_sid?: string | null;
+  primary_parts?: number;
+  run_no?: number | null;
+  runs?: number | null;
+  run_method?: 'series_no' | 'title_marker' | 'uid_order' | 'introduction' | null;
+}
+
+/** Where a recording sits: its primary class, its place in its series, its course (`../unified/data/placements`; team 4, d1-12). */
+export interface UPlacement {
+  rid: number;
+  class_uid: number | null;
+  class_ord: number | null;
+  class_method: 'otzer_parts' | 'chelek_run' | 'hm_only' | 'hm_primary' | null;
+  series_pos: number | null;
+  series_ids: number[] | null;
+  series_ids_method: Record<string, 'own' | 'class_primary' | 'cluster'> | null;
+  course_id: number | null;
+  course_method: string | null;
+}
+
+/** One speaker's course (`../unified/data/courses`; team 4, d1-12, `unified/scripts/courses.py`). */
+export interface UCourse {
+  key: number;
+  course_key: string;
+  speaker_id: number;
+  course_method: string;
+  name: string | null;
+  work: string | null;
+  recordings: number;
+  hours: number;
+  langs: string[] | null;
+  series_ids: number[] | null;
+  classes: number[] | null;
+  missing_parts: number[] | null;
+  missing_method: 'part_numbers' | null;
+  course_ord: number;
+  course_ord_method: 'speaker_work_place';
+  /**
+   * The sids the course is keyed on (`courses.py` `keyed_subject`): the piece (`piece`), the section
+   * (`section`), or the deepest work (`work_year`) and its year sid; null for the other rules. And an English
+   * name where the data has an English label for that subject (`name_en_method`: `subject_label`,
+   * `work_year_label`). Absent in older builds.
+   */
+  subject?: string | null;
+  year?: string | null;
+  name_en?: string | null;
+  name_en_method?: 'subject_label' | 'work_year_label' | null;
 }
 
 export interface USeriesLink {
@@ -156,6 +285,8 @@ export interface UCluster {
   tier: 'A' | 'B' | 'C';
   authors_differ: boolean;
   langs_differ: boolean;
+  /** Every edge kind in the cluster, joined by `+` (`unified/data/README.md` clusters). */
+  method: string;
 }
 
 export interface UClassMatch {
@@ -295,6 +426,22 @@ export interface UPiece {
   ext_url?: string | null;
   /** Every external list entry of the maamar (`src` `chabadorg` | `chabadlibrary` | `hebrewbooks`). Added in pipeline d1-7. */
   ext_refs?: { src: string; list: string; ext_id: string; url: string | null; method: string | null }[] | null;
+  /**
+   * Team 5 (data gaps 7, 8, 11; unified/docs/sections.md): how `label_he` was chosen (`sicha`, `vocab`, `votes`,
+   * `title`, `sid`, `source`), an English label and its method (`sicha`, `vocab`), the rebbe the piece is by and
+   * how (`owner`), the section it sits in and how (`parent`: its parent subject is the section; `recordings`: the
+   * section most of its recordings carry), and its place among its siblings (`ord`, `ord_method`: `occasion`,
+   * `ext_ord`, `label`). Absent in older builds.
+   */
+  label_method?: string | null;
+  label_en?: string | null;
+  label_en_method?: string | null;
+  rebbe?: string | null;
+  rebbe_method?: string | null;
+  section?: string | null;
+  section_method?: 'parent' | 'recordings' | null;
+  ord?: number | null;
+  ord_method?: string | null;
 }
 
 /** unified `tanya_yomi/` (pipeline d1-10): one row per Tanya Yomi portion (`../unified/docs/tanya-yomi.md`). */
@@ -327,6 +474,14 @@ export interface TeacherHemshech {
   folders: { folder_path: string; course_path: string; course_name: string }[];
 }
 
+/**
+ * `../unified/data/vocab/work_relations.json`: relation `same_maamarim`: every maamar of `work` is also printed
+ * in `also_in` (in `also_in_section`, the series of `rebbe`); neither is a part of the other.
+ */
+export interface WorkRelationsVocab {
+  relations: { work: string; relation: 'same_maamarim'; also_in: string; also_in_section?: string | null; rebbe?: string | null }[];
+}
+
 /** `../unified/data/vocab/hemshechim.json`: the hand-made maamar list (its matching rules are not read here). */
 export interface HemshechVocab {
   hemshechim: {
@@ -336,6 +491,121 @@ export interface HemshechVocab {
     years: { he: string; en: string };
     maamarim: { key: string; he: string; en: string; year?: number; when?: { he: string; en: string }; basis?: string; uncertain?: string }[];
   }[];
+}
+
+/** `../zichronos/data/recordings/` (pipeline d1-11; columns in ../zichronos/data/README.md), as far as the pipeline reads it. */
+export interface ZRecording {
+  key: number;
+  id: string;
+  n: string;
+  title: string;
+  desc: string;
+  speaker: string;
+  voice: string;
+  lang: string;
+  lang_method: string;
+  listing: 'full' | 'short' | 'hebrew' | 'in_full' | 'same_as';
+  is_full: boolean;
+  page_url: string;
+  page_opens_id: string;
+  dur_sec: number;
+  audio_url: string;
+  audio_bytes: number | null;
+  audio_content_type: string;
+  spotify_url: string;
+  feed_date: string;
+  parts: number | null;
+  in_id: string;
+  at_sec: number | null;
+  in_installment: number | null;
+  in_installment_method: '' | 'derived_exact_at' | 'derived_nearest_at';
+  same_id: string;
+  shelf: string;
+  shelf_group: string;
+  shelf_order: number | null;
+  year_month_key: string;
+  year_month_name: string;
+  year_month_order: number | null;
+  year_day: number | null;
+  year_day_order: number | null;
+  year_method: '' | 'source' | 'derived_title_site_rule';
+  title_heb_years: number[];
+  title_greg_years: number[];
+  subject_keys: number[];
+  feed_order: number;
+}
+
+/** `../zichronos/data/installments/`. */
+export interface ZInstallment {
+  recording_id: string;
+  i: number;
+  title: string;
+  at_sec: number;
+  end_sec: number;
+  piece_ids: string[];
+  piece_method: '' | 'derived_exact_at' | 'derived_nearest_at';
+}
+
+/** `../zichronos/data/subjects/`. */
+export interface ZSubject {
+  key: number;
+  subject_no: number;
+  name: string;
+  kind: 'date' | 'occasion' | 'month' | 'year' | 'topic';
+  month_key: string;
+  month_name: string;
+  day: number | null;
+  end_month_key: string;
+  end_day: number | null;
+  heb_year: number | null;
+  heb_year_end: number | null;
+  calendar_method: string;
+  cal_sids: string[];
+  cal_sids_method: '' | 'derived_calendar_key' | 'hand_occasion_table';
+  year_sids: string[];
+  year_sids_method: '' | 'derived_year_number';
+  /** A `topic` subject's archive subjects (unified topic/person/work/tag/parsha sids) and unified speakers it is about. */
+  topic_sids: string[];
+  topic_speaker_ids: number[];
+  topic_sids_method: '' | 'derived_exact_name' | 'hand_topic_table' | 'hand_no_match';
+}
+
+/** `../zichronos/data/subject_refs/`. */
+export interface ZSubjectRef {
+  subject_key: number;
+  pos: number;
+  n: string;
+  label: string;
+  recording_id: string;
+  label_parts: number[];
+  label_minutes: number | null;
+  label_heb_years: number[];
+}
+
+/** `../zichronos/data/archive_ids/`: the archive's ids for each recording (pipeline d1-11). */
+export interface ZArchiveIds {
+  key: number;
+  id: string;
+  unified_speaker_id: number;
+  unified_speaker_method: 'hand_table';
+  year_cal_sid: string;
+  year_cal_method: '' | 'derived_calendar_key';
+  subject_cal_sids: string[];
+  subject_year_sids: string[];
+  /** `genre:story` on every recording (the archive owner's statement about the collection), plus `genre:rebbe_voice` on the clips of the Rebbe's own voice. */
+  genre_sids: string[];
+  genre_method: 'source_owner_statement' | 'source_owner_statement+source_voice';
+  /** The `topic_sids` / `topic_speaker_ids` of the recording's index subjects, in order, without repeats. */
+  subject_topic_sids: string[];
+  subject_speaker_ids: number[];
+}
+
+export interface Zichronos {
+  recordings: Dataset<ZRecording>;
+  installments: Dataset<ZInstallment>;
+  subjects: Dataset<ZSubject>;
+  subjectRefs: Dataset<ZSubjectRef>;
+  archiveIds: Dataset<ZArchiveIds>;
 }
 
 export interface Crosswalk {
@@ -376,7 +646,12 @@ export interface Inputs {
   subjectSources: Dataset<USubjectSource>;
   series: Dataset<USeries>;
   classes: Dataset<UClass>;
+  /** Added by team 4 (d1-12); empty when the unified build predates it. */
+  placements: Dataset<UPlacement>;
+  courses: Dataset<UCourse>;
   seriesLinks: Dataset<USeriesLink>;
+  /** Row 26: retired series ids (`../unified/data/series_retired.json`); empty when the unified build predates it. */
+  seriesRetired: USeriesRetired[];
   clusters: Dataset<UCluster>;
   classMatches: Dataset<UClassMatch>;
   otzerMedia: Dataset<OtzerMedia>;
@@ -390,10 +665,18 @@ export interface Inputs {
   pieces: Dataset<UPiece>;
   /** Added in pipeline d1-10. */
   tanyaYomi: Dataset<UTanyaYomi>;
+  /** Data gaps (team 3): unified `recording_facts/`. */
+  recordingFacts: Dataset<URecordingFacts>;
+  /** Gap 1 (team 2), split off in d1-13: unified `recording_dates/`. */
+  recordingDates: Dataset<URecordingDates>;
   gurariHemshech: TeacherHemshech;
   hemshechim: HemshechVocab;
+  /** `../unified/data/vocab/work_relations.json` (hand-made, data gap 17): how two works a row carries together relate. Empty when absent. */
+  workRelations: WorkRelationsVocab;
   gurari: Teacher;
   baras: Teacher;
+  /** Added in pipeline d1-11. */
+  zichronos: Zichronos;
   vocab: Vocab;
   otzerTerms: OtzerTermsFile;
   otzerTermParent: Record<string, number | null>;
@@ -408,6 +691,8 @@ export const BARAS_ID = 9001;
 
 export function loadInputs(sitesRoot: string): Inputs {
   const ds = <T>(rel: string): Dataset<T> => readDataset<T>(sitesRoot, rel);
+  const optDs = <T>(rel: string): Dataset<T> =>
+    existsSync(join(sitesRoot, rel, 'manifest.json')) ? ds<T>(rel) : { path: rel, rows: [], sha256: '' };
   const fileHashes: string[] = [];
   const json = <T>(rel: string): T => {
     const v = readJson<T>(join(sitesRoot, rel));
@@ -436,7 +721,11 @@ export function loadInputs(sitesRoot: string): Inputs {
     subjectSources: ds('../unified/data/subject_sources'),
     series: ds('../unified/data/series'),
     classes: ds('../unified/data/classes'),
+    placements: optDs('../unified/data/placements'),
+    courses: optDs('../unified/data/courses'),
     seriesLinks: ds('../unified/data/series_links'),
+    seriesRetired: existsSync(join(sitesRoot, '../unified/data/series_retired.json'))
+      ? json<{ retired: USeriesRetired[] }>('../unified/data/series_retired.json').retired : [],
     clusters: ds('../unified/data/clusters'),
     classMatches: ds('../unified/data/class_matches'),
     otzerMedia: ds('../otzer/data/catalog/media'),
@@ -448,10 +737,20 @@ export function loadInputs(sitesRoot: string): Inputs {
     hemshechMaamarim: ds('../unified/data/hemshech_maamarim'),
     pieces: ds('../unified/data/pieces'),
     tanyaYomi: ds('../unified/data/tanya_yomi'),
+    recordingFacts: ds('../unified/data/recording_facts'),
+    recordingDates: ds('../unified/data/recording_dates'),
     gurariHemshech: json<TeacherHemshech>('../gurari/data/hemshech_maamarim.json'),
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
+    workRelations: existsSync(join(sitesRoot, '../unified/data/vocab/work_relations.json')) ? vocabFile<WorkRelationsVocab>('work_relations') : { relations: [] },
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', BARAS_ID, bSync.artist),
+    zichronos: {
+      recordings: ds('../zichronos/data/recordings'),
+      installments: ds('../zichronos/data/installments'),
+      subjects: ds('../zichronos/data/subjects'),
+      subjectRefs: ds('../zichronos/data/subject_refs'),
+      archiveIds: ds('../zichronos/data/archive_ids'),
+    },
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),
     otzerTermParent: json<{ parent: Record<string, number | null> }>('../unified/data/otzer_term_tree.json').parent,

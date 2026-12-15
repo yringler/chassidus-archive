@@ -14,6 +14,7 @@ Names (attribute = list of dicts in key order, or the parsed JSON for small file
     oz_hidden_media  otzer/data/catalog/hidden_media   key id        attachments the REST listing leaves out
     oz_term_counts   otzer/data/taxonomy/term_counts   key id        results_count per taxonomy term
     oz_media_id3     otzer/data/catalog/media_id3      key id        ID3 tags (OPTIONAL: [] until it exists)
+    oz_media_dates   otzer/data/catalog/media_dates    key id        ID3 date tags (OPTIONAL; gap 1, dates.py)
     oz_terms         otzer/data/taxonomy/terms.json    {taxonomy: [{id, name, url}]}
     hm_items         chassidus/data/catalog/items      key id        one row per item (soundtrack)
     hm_categories    chassidus/data/catalog/categories key id
@@ -49,6 +50,7 @@ DATASETS = {
     'oz_hidden_media': ('otzer/data/catalog/hidden_media', 'id', True),
     'oz_term_counts': ('otzer/data/taxonomy/term_counts', 'id', True),
     'oz_media_id3': ('otzer/data/catalog/media_id3', 'id', False),
+    'oz_media_dates': ('otzer/data/catalog/media_dates', 'id', False),   # gap 1 (class dates): dates.py
     'hm_items': ('chassidus/data/catalog/items', 'id', True),
     'hm_categories': ('chassidus/data/catalog/categories', 'id', True),
     'hm_authors': ('chassidus/data/catalog/authors', 'id', True),

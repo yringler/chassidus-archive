@@ -1,0 +1,62 @@
+{
+  "slug": "gopin",
+  "name": {"he": "ר' זלמן גופין", "en": "Reb Zalman Gopin"},
+  "tagline": {
+    "he": "שיעוריו כקורסים: תניא, המשך תרס\"ו וספר המאמרים, באידיש ובלשון הקודש",
+    "en": "His classes as courses: Tanya, Samach-Vav and Sefer HaMaamarim, in Yiddish and Hebrew"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
+  "brand_key": "#5b2a86",
+  "fonts": ["david-libre", "heebo", "source-serif-4"],
+  "select": {"speaker": 40},
+  "featured": null,
+  "local_date": true,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "כל פרק בשתי השפות", "en": "Every chapter in both languages"}, "where": {"has": ["work", "work:tanya"]}},
+        {"href": "/samach-vav/", "label": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "sub": {"he": "מאמר אחר מאמר", "en": "Maamar by maamar"}, "where": {"has": ["work", "work:hemshech_samach_vav"]}},
+        {"href": "/rashab/", "label": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "sub": {"he": "מאמרי הרבי הרש\"ב לפי שנה", "en": "The Rebbe Rashab's maamarim by year"}, "where": {"any": [{"has": ["work", "work:sefer_hamaamarim"]}, {"has": ["work", "work:sefer_hamaamarim_melukat"]}]}},
+        {"href": "/kuntres-haavoda/", "label": {"he": "קונטרס העבודה", "en": "Kuntres HaAvoda"}, "sub": {"he": "שיעורים קצרים, פרק אחר פרק", "en": "Short classes, chapter by chapter"}, "where": {"has": ["work", "work:kuntres_haavoda"]}},
+        {"href": "/torah-or/", "label": {"he": "תורה אור ולקוטי תורה", "en": "Torah Or and Likkutei Torah"}, "sub": {"he": "לפי פרשה ומגילה; ודרך מצותיך", "en": "By parsha and megilla; and Derech Mitzvosecha"}, "where": {"any": [{"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}, {"has": ["work", "work:derech_mitzvosecha"]}]}},
+        {"href": "/moadim/", "label": {"he": "מועדי השנה", "en": "Through the year"}, "sub": {"he": "ראש השנה, פורים, סוכות, שבועות …", "en": "Rosh Hashana, Purim, Sukkos, Shavuos …"}, "where": {"has": ["cal", "*"]}},
+        {"href": "/inyanim/", "label": {"he": "עניינים", "en": "Topics"}, "sub": {"he": "סדר השתלשלות, עשר ספירות, אמונה …", "en": "Seder Hishtalshelus, the Sefiros, Emuna …"}, "where": {"all": [{"not": {"has": ["work", "*"]}}, {"not": {"has": ["cal", "*"]}}]}}
+      ],
+      "start": [
+        {"label": {"he": "תניא, פרק א", "en": "Tanya, chapter 1"}, "sub": {"he": "מתחילת הספר, בלשון הקודש", "en": "From the start of the book, in Hebrew"}, "href": "/tanya/likkutei-amarim/1/", "l": "he"},
+        {"label": {"he": "תניא, פרק יח", "en": "Tanya, chapter 18"}, "sub": {"he": "תחילת הקורס באידיש", "en": "Where the Yiddish course begins"}, "href": "/tanya/likkutei-amarim/18/", "l": "yi"},
+        {"label": {"he": "המשך תרס\"ו מהמאמר הראשון", "en": "Samach-Vav from its first maamar"}, "sub": {"he": "יום טוב של ראש השנה", "en": "Yom Tov shel Rosh Hashana"}, "href": "/samach-vav/yom-tov-shel-rosh-hashana/", "l": "yi"},
+        {"label": {"he": "טעימה קצרה: קונטרס העבודה", "en": "A short taste: Kuntres HaAvoda"}, "sub": {"he": "שיעורים של כרבע שעה", "en": "Classes of about a quarter of an hour"}, "href": "/kuntres-haavoda/", "l": "he"}
+      ]
+    }},
+
+    {"path": "/yi/", "module": "site:courses", "title": {"he": "באידיש", "en": "In Yiddish"}, "params": {"lang": "yi", "intro": {"he": "הקורסים באידיש לפי סדר הלימוד: תניא מפרק י\"ח, אגרת הקודש, תורה אור, לקוטי תורה, המשך תרס\"ו וספר המאמרים.", "en": "The Yiddish courses in reading order: Tanya from chapter 18, Igeres HaKodesh, Torah Or, Likkutei Torah, Samach-Vav and Sefer HaMaamarim."}}},
+    {"path": "/he/", "module": "site:courses", "title": {"he": "בלשון הקודש", "en": "In Hebrew"}, "params": {"lang": "he", "intro": {"he": "הקורסים בלשון הקודש לפי סדר הלימוד: תניא מפרק א, שער היחוד, תורה אור, לקוטי תורה, קונטרס העבודה, המשך תרס\"ו וספר המאמרים.", "en": "The Hebrew courses in reading order: Tanya from chapter 1, Shaar HaYichud, Torah Or, Likkutei Torah, Kuntres HaAvoda, Samach-Vav and Sefer HaMaamarim."}}},
+    {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
+      "params": {"intro": {"he": "רוב מה שלימד הוא קורסים מסודרים, רובם פעם באידיש ופעם בלשון הקודש. כל קורס פותח את שיעוריו לפי הסדר.", "en": "Most of what he taught is ordered courses, most of them once in Yiddish and once in Hebrew. Each course opens its classes in order."}}},
+    {"path": "/courses/:series/", "module": "site:course"},
+
+    {"path": "/tanya/", "module": "site:tanya", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"}},
+    {"path": "/tanya/:book/:n/", "module": "site:tanya"},
+
+    {"path": "/samach-vav/", "module": "site:samachvav", "title": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "nav": {"he": "תרס\"ו", "en": "Samach-Vav"}, "params": {"hemshech": "samach-vav"}},
+    {"path": "/samach-vav/:maamar/", "module": "site:samachvav", "params": {"hemshech": "samach-vav"}},
+
+    {"path": "/rashab/", "module": "site:rashab", "title": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "nav": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "params": {"work": "work:sefer_hamaamarim", "melukat": "work:sefer_hamaamarim_melukat"}},
+    {"path": "/rashab/:year/", "module": "site:rashab", "params": {"work": "work:sefer_hamaamarim", "melukat": "work:sefer_hamaamarim_melukat"}},
+
+    {"path": "/kuntres-haavoda/", "module": "site:work", "title": {"he": "קונטרס העבודה", "en": "Kuntres HaAvoda"}, "params": {"works": ["work:kuntres_haavoda"], "intro": {"he": "קונטרס העבודה של הרבי הרש\"ב בשיעורים קצרים בלשון הקודש, פרק אחר פרק.", "en": "The Rebbe Rashab's Kuntres HaAvoda in short Hebrew classes, chapter by chapter."}}},
+    {"path": "/torah-or/", "module": "site:work", "title": {"he": "תורה אור ולקוטי תורה", "en": "Torah Or and Likkutei Torah"}, "params": {"works": ["work:torah_or", "work:likkutei_torah", "work:derech_mitzvosecha"], "intro": {"he": "מאמרי אדמו\"ר הזקן לפי פרשה ומגילה, ושיעורים בדרך מצותיך.", "en": "The Alter Rebbe's maamarim by parsha and megilla, and classes on Derech Mitzvosecha."}}},
+
+    {"path": "/moadim/", "module": "site:moadim", "title": {"he": "מועדי השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "The year"}},
+    {"path": "/moadim/:cal/", "module": "site:moadim"},
+
+    {"path": "/inyanim/", "module": "site:inyanim", "title": {"he": "עניינים", "en": "Topics"}, "nav": {"he": "עניינים", "en": "Topics"}, "params": {"min": 5}},
+    {"path": "/inyanim/:topic/", "module": "site:inyanim", "params": {"min": 5}},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

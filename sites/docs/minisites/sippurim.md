@@ -28,6 +28,8 @@ Stories of the Baal Shem Tov, the Maggid, the Rebbeim and their chassidim, arran
 | `/sippurim/rebbe/` | `shelf` | stories the Rebbe told, with their topics |
 | `/sippurim/english/` | `shelf` | the 177 English stories |
 | `/sippurim/short/` | `queue` | under ten minutes, play-through |
+| `/sippurim/zichronos/` | `site:zichronos` | *Zichronos of the Rebbe*, Reb Michoel Seligson's stories (zichronos.app), as its own source: **[V]** 493 counted stories (`src` = zichronos, `genre:story`, no `zichronos_piece`/`zichronos_copy` flag), by month of the year and, for those not tied to a date, by shelf (full, short, Hebrew); links to `/seligson/` for his index and recording pages |
+| `/sippurim/zichronos/<MM>/`, `/full/`, `/short/`, `/hebrew/` | `site:zichronos` | a month's stories in closed groups by day or season (13 pages); an undated shelf in letter groups (3 pages) |
 
 About 30 static pages **[E]**.
 

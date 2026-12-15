@@ -10,6 +10,7 @@ Reads: data/vocab/*.json (hand-edited), data/mappings/label_map/ (only `accepted
 ctx.state (the hand-off; shape documented in scripts/README.md, "Subjects hand-off"):
     subjects.item_facets     {hm item id: facet dict}
     subjects.otzer_facets    {otzer shiur_id: facet dict}
+    subjects.title_work      {hm item id: work id its title names} (row 24, rec_facts `title_work`)
     subjects.label_queue     [label dict]  labels for the LLM pass (label_queue.py export)
     subjects.candidates      {list name: [[sid, he, en], ...]}  candidate lists the queue refers to
     subjects.known_sids      set of every sid in subjects/
@@ -36,6 +37,7 @@ from collections import Counter, defaultdict
 import ids
 import norm as N
 import pieces
+import sections
 import text_fields
 
 OVERRIDES = ('subjects',)
@@ -635,6 +637,12 @@ class Folder:
         if in_topic and t in ('other', 'titled_with_year'):
             sid = self.tag_sid(label)
             seg, own = 'topic', [sid] if sid else []
+        elif t == 'struct' and S.work and S.work != 'to_lt' and \
+                ((v.works.get(S.work) or {}).get('section_aliases') or {}).get(n):
+            # row 24: a label the structural list holds (`הקדמה`, `Introduction`) that the path's work lists in
+            # its section_aliases is that work's section (Likkutei Amarim `הקדמה` -> הקדמת_המלקט)
+            seg = 'section'
+            own = [f'sec:{S.work}:{v.works[S.work]["section_aliases"][n]}']
         elif t == 'struct':
             seg = 'structural'
             if val:
@@ -932,9 +940,11 @@ def extract_title(v, c, title):
     # the dibur starts at ד"ה: a year after it is the maamar's (המשך תרס"ו ד"ה ... תרס"ז is 5667); else the first
     # year (a range 5643-5657 starts at its first)
     dh = re.search(r'(?:^|\s)(?:ד"ה|ד\'\'ה)\s', core)
-    ys = (years_in(core[dh.end():]) if dh else []) or years_in(core)
+    ys_dh = years_in(core[dh.end():]) if dh else []
+    ys = ys_dh or years_in(core)
     if ys:
         out['year'] = ys[0]
+        out['dh_year'] = bool(ys_dh)           # team 5: the year after the ד"ה is the maamar's (piece_sid)
     if 'section' not in out:
         # a section number names the text before the dibur; after it, חלק is the recording's part
         nc_pre = ' ' + N.norm(core[:dh.start()] if dh else core) + ' '
@@ -944,6 +954,9 @@ def extract_title(v, c, title):
             a = num_tok(m.group(2))
             if a:
                 b = num_tok(m.group(3)) if m.group(3) and m.group(3) != 'דה' else None
+                nxt = nc_pre[m.end():].split(' ')[0]
+                if b and nxt in v.month_alias:
+                    b = None                   # team 5: `חלק ב' – ח"י אלול` is volume 2 and a date, not 2-18
                 nums = list(range(a, b + 1)) if (b and a < b <= a + 20) else [a]
                 out['section'] = ('v' if m.group(1) == 'חלק' else 'n', nums)
     for a, p in v.parsha_alias_sorted:
@@ -1274,6 +1287,8 @@ def run(ctx):
                 d['from_title'].append('section')
         if x.get('dh') and not d['piece']:
             y = int(d['year'][0][5:]) if len(d['year']) == 1 else x.get('year')
+            if x.get('dh_year') and x.get('year') != y:
+                y = x['year']           # team 5: `ד"ה באתי לגני תשל"א` filed under ספר המאמרים תשי"א is 5731
             owner = (V.rebbe_of_year(y) if y else None) or most_specific_work(d['work']) or x.get('work') or \
                 (d['rebbe'][0][6:] if len(d['rebbe']) == 1 else None)
             if owner:           # a piece with no owner could match any maamar of that name
@@ -1291,9 +1306,18 @@ def run(ctx):
                 if sid not in d[fac]:
                     d[fac] = sorted(d[fac] + [sid])
         otzer_facets[s['shiur_id']] = fill_from_title(d, s['display_title'])
+        op = sections.opening_before_year(s['display_title']) if not d['piece'] and 'genre:maamar' in d['genre'] \
+            else None
+        if op:              # team 5: a maamar titled by its opening words and year, with no ד"ה
+            y = years_in(s['display_title'])[0]
+            d['piece'] = [piece_sid(V.rebbe_of_year(y) or most_specific_work(d['work']), y, op)]
+            d['from_title'].append('piece')
+        # team 5 (sections.py): row sections, Likkutei Sichos identity
+        sections.refine(V, d, s['display_title'] or '', [x for x in (s.get('topic') or '').split(' | ') if x])
 
     topic_src = {t['id']: src[('hm_topic', t['id'])] for t in topics}
     item_facets = {}
+    title_work = {}
     adar_i_topic = 0
     for it in inp.hm_items:
         sts = [cat_state[c] for c in it['category_ids'] if c in cat_state]
@@ -1314,6 +1338,12 @@ def run(ctx):
         bases = {S.base for S in sts if S.base}
         title = (it['title'] or '') + ' ' + (it['subtitle'] if it['subtitle'] not in (None, 'None') else '')
         item_facets[it['id']] = fill_from_title(d, title, base=next(iter(bases)) if len(bases) == 1 else None)
+        tw = extract_title(V, C, title).get('work')
+        if tw in V.works:           # row 24: the work the title names, for rec_facts' `title_work` fill
+            title_work[it['id']] = tw
+        # team 5 (sections.py): row sections, Likkutei Sichos identity; the leaf folder labels first
+        sections.refine(V, d, title, [cat_by[c]['title'] or '' for c in reversed(it['category_ids']) if c in cat_by],
+                        it.get('file_name'))
         if adar_i_from_topics(d, sts, topic_cal):
             adar_i_topic += 1
     ctx.fact('cal_adar_i_from_topic', adar_i_topic)
@@ -1512,6 +1542,9 @@ def run(ctx):
             return 'chumash:' + V.parsha[rest]['chumash'] if rest in V.parsha else None
         if pre == 'cal':
             m = re.fullmatch(r'(\d\d)-\d\d', rest)
+            if not m and rest in V.days and V.days[rest].get('month'):
+                # team 5: a named day with one month (calendar.json `month`, hand) hangs under it
+                return f"cal:{V.months[V.days[rest]['month']]['num']:02d}"
             return 'cal:' + m.group(1) if m else None
         if pre == 'piece':
             owner = rest.split(':')[0]
@@ -1548,6 +1581,7 @@ def run(ctx):
     subj = []
     for sid in sorted(all_sids):
         he, en, al = vocab_labels(sid)
+        lmeth = 'vocab' if he or en else None
         seen = labels.get(sid, Counter())
         heb = sorted((l for l in seen if is_heb(l)), key=lambda l: (-seen[l], l))
         lat = sorted((l for l in seen if not is_heb(l)), key=lambda l: (-seen[l], l))
@@ -1555,7 +1589,9 @@ def run(ctx):
             he = heb[0]
         if not en and lat:
             en = lat[0]
+        lmeth = lmeth or ('source' if he or en else None)
         if not he and not en:
+            lmeth = 'sid'
             pre, rest = sid.split(':', 1)
             en = rest.split(':')[-1].replace('_', ' ')
             if is_heb(en):
@@ -1566,7 +1602,7 @@ def run(ctx):
                 aliases.append(a)
         aliases = aliases[:12]
         subj.append({'key': HK.key(sid), 'sid': sid, 'facet': SUBJECT_FACET[sid.split(':')[0]],
-                     'label_he': he, 'label_en': en, 'parent_sid': parent_of(sid), 'n': section_number(sid),
+                     'label_he': he, 'label_en': en, 'label_method': lmeth, 'parent_sid': parent_of(sid), 'n': section_number(sid),
                      'label_year': label_year(sid, he), 'cal_kind': cal_kind(sid), 'aliases': aliases,
                      'otzer_sources': cap(oz_src.get(sid, ())), 'hm_sources': cap(hm_src.get(sid, ())),
                      'otzer_recordings': oz_rec.get(sid, 0), 'hm_recordings': hm_rec.get(sid, 0)})
@@ -1593,7 +1629,9 @@ def run(ctx):
                 en = text_fields.strip_work(r['label_en'], wk['label_en'])
                 how = 'work_prefix' if he or en else None
         r.update({'short_he': he, 'short_en': en, 'short_method': how})
+    subj = sections.finish_subjects(V, subj)        # team 5: label fixes, level, ord (sections.py)
     subj.sort(key=lambda r: r['key'])
+    ctx.state['subjects.vocab'] = V
     ctx.fact('subjects_short_vocab', sum(1 for r in subj if r['short_method'] == 'vocab'))
     ctx.fact('subjects_short_work_prefix', sum(1 for r in subj if r['short_method'] == 'work_prefix'))
     ctx.emit('subjects', subj, 'key')
@@ -1645,6 +1683,7 @@ def run(ctx):
     ctx.state['subjects.label_review'] = review_rows
     ctx.state['subjects.unmapped_labels'] = [q for q in qlist if q['lk'] not in mapped]
     ctx.state['subjects.item_facets'] = item_facets
+    ctx.state['subjects.title_work'] = title_work           # row 24: {HM item id: work id its title names}
     ctx.state['subjects.otzer_facets'] = otzer_facets
     ctx.state['subjects.piece_sid'] = piece_sid
     ctx.state['subjects.rebbe_of_year'] = V.rebbe_of_year

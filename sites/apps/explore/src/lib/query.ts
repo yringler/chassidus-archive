@@ -1,7 +1,7 @@
 /**
  * The query engine as a pure function over the index (runs in the worker; unit-tested in Node).
  */
-import { Bitset, counts as facetCounts, searchRecordings, select, type FacetIndex, type Filter } from '@tlt/data-client';
+import { Bitset, counts as facetCounts, foldPieces, searchRecordings, select, type FacetIndex, type Filter } from '@tlt/data-client';
 import type { RecordingIndex } from '@tlt/data/types';
 import type { Query, QueryResult } from './engine-protocol';
 
@@ -22,7 +22,10 @@ export function runQuery(s: EngineState, q: Query, all = false): QueryResult | U
   const t0 = performance.now();
   const { index, fx, titles } = s;
   const filter: Filter = { ...(q.filter ?? {}) };
-  if (q.canonical ?? true) filter.canonical = [1];
+  // Default: each recording once, as the archive lists it: no copies or duplicates (`canonical`),
+  // and no zichronos piece whose full recording is in the result too (`foldPieces`, index `pc`).
+  const once = q.canonical ?? true;
+  if (once) filter.canonical = [1];
   const text = q.text?.trim() ?? '';
 
   let base: Bitset | null = null;
@@ -33,6 +36,10 @@ export function runQuery(s: EngineState, q: Query, all = false): QueryResult | U
     ranked = hits.ordinals;
   }
   const rows = select(fx, filter, base);
+  // The pieces the fold leaves out, for a grouped list: one whose group its full recording is not in
+  // comes back when that group is chosen, so it belongs to that group (Browse's `groups`).
+  const folded = once ? fx.pieces.filter((p) => rows.has(p.o) && rows.has(p.full)).map((p) => p.o) : [];
+  if (once) foldPieces(fx, rows);
   if (all) return Uint32Array.from(rows.toArray());
 
   const sort = q.sort ?? (ranked ? 'relevance' : 'series');
@@ -49,10 +56,11 @@ export function runQuery(s: EngineState, q: Query, all = false): QueryResult | U
   const limit = q.limit ?? 100;
 
   const out: QueryResult = { total: list.length, rows: list.slice(offset, offset + limit), counts: {}, ms: 0 };
+  if (folded.length) out.folded = folded;
   if (q.counts) {
     const groups = q.counts === true ? undefined : q.counts;
-    const c = facetCounts(fx, filter, base, groups);
-    for (const [g, m] of c) if (g !== 'canonical' || !(q.canonical ?? true)) out.counts[g] = [...m];
+    const c = facetCounts(fx, filter, base, groups, { fold: once });
+    for (const [g, m] of c) if (g !== 'canonical' || !once) out.counts[g] = [...m];
   }
   out.ms = performance.now() - t0;
   return out;

@@ -14,13 +14,15 @@
  *   {"src": src | [srcs]}
  *   {"lang_en": true}                 l = "en" (the row's language code)
  *   {"cycle": "regular" | "leap"}     daily-Tanya cycle derived from hm_paths (build/derive.ts)
+ *   {"class_kind": kind | [kinds] | null}  `class_kind.kind` (unified `recording_facts.class_kind`):
+ *                                     `summary`, `supplement`, `course_part`; null = a row with none
  *
  * The top-level object may also carry `sources` (default ["hm", "otzer"]),
  * `extra_sources` (added to it) and `include_copies` (default false: canonical rows only).
  * The counts in the specs are over unified canonical rows, so a site that wants the
  * teacher archives says `"extra_sources": ["gurari", "baras"]`.
  */
-import type { RecordingDetail, Src } from '@tlt/data/types';
+import type { ClassKind, RecordingDetail, Src } from '@tlt/data/types';
 
 export type Expr =
   | { all: Expr[] }
@@ -35,7 +37,8 @@ export type Expr =
   | { speaker: number | null | (number | null)[] }
   | { src: Src | Src[] }
   | { lang_en: boolean }
-  | { cycle: 'regular' | 'leap' };
+  | { cycle: 'regular' | 'leap' }
+  | { class_kind: ClassKind | null | (ClassKind | null)[] };
 
 export interface Selection {
   sources?: Src[];
@@ -50,9 +53,10 @@ const SCALAR_COLUMNS = new Set([
   'id', 'src', 'title', 'speaker_id', 'lang', 'spoken_lang', 'l', 'duration_s', 'part_no', 'piece_sid', 'piece_method',
   'series_id', 'canonical', 'xmatch_tier', 'dead', 'transcript', 'download',
 ]);
-const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle']);
+const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle', 'class_kind']);
+const CLASS_KINDS = new Set<ClassKind | null>(['summary', 'supplement', 'course_part', null]);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
-const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras']);
+const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos']);
 
 export type Pred = (r: RecordingDetail) => boolean;
 export interface EvalEnv {
@@ -119,13 +123,16 @@ export function validateExpr(e: unknown, path = 'select'): void {
       if (!many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.speaker: expected id(s) or null`);
       return;
     case 'src':
-      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari or baras`);
+      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras or zichronos`);
       return;
     case 'lang_en':
       if (typeof v !== 'boolean') throw new Error(`${path}.lang_en: expected true or false`);
       return;
     case 'cycle':
       if (v !== 'regular' && v !== 'leap') throw new Error(`${path}.cycle: expected "regular" or "leap"`);
+      return;
+    case 'class_kind':
+      if (!many(v).length || !many(v).every((x) => CLASS_KINDS.has(x as ClassKind | null))) throw new Error(`${path}.class_kind: expected summary, supplement, course_part or null, or a list of them`);
       return;
   }
 }
@@ -189,6 +196,10 @@ export function compile(e: Expr, env: EvalEnv = {}): Pred {
       return v ? (r) => r.l === 'en' : (r) => r.l !== 'en';
     case 'cycle':
       return (r) => env.cycle?.get(r.id) === v;
+    case 'class_kind': {
+      const set = new Set(many(v as ClassKind | null));
+      return (r) => set.has(r.class_kind?.kind ?? null);
+    }
   }
   throw new Error(`unknown operator ${op}`);
 }

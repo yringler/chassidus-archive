@@ -3,7 +3,11 @@
  * discovers the page modules in `src/pages/`, renders every route to `dist/archive/`, and
  * writes the sitemap, robots.txt and `_headers`, then copies `dist/data/v1/` to `data/v1/`.
  *
- *   tsx src/build/build.ts [--data <v1 dir>] [--out <dir>] [--only a,b] [--validate <n>] [--no-data-copy]
+ *   tsx src/build/build.ts [--data <v1 dir>] [--out <dir>] [--registry <sites.json>] [--only a,b] [--validate <n>] [--no-data-copy]
+ *
+ * `--registry`: the collection's registry (default `dist/mini/sites.json`, so `npm run build` builds the
+ * collection first); a speaker page links to the collection pages dedicated to him (`speaker_pages`).
+ * Without the file the archive builds with no collection links and says so.
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -27,10 +31,11 @@ interface Args {
   only: string[] | null;
   validate: number;
   copyData: boolean;
+  registry: string;
 }
 
 function parseArgs(argv: string[]): Args {
-  const a: Args = { data: join(SITES, 'dist/data/v1'), out: join(SITES, 'dist/archive'), only: null, validate: 0, copyData: true };
+  const a: Args = { data: join(SITES, 'dist/data/v1'), out: join(SITES, 'dist/archive'), only: null, validate: 0, copyData: true, registry: join(SITES, 'dist/mini/sites.json') };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => {
@@ -43,6 +48,7 @@ function parseArgs(argv: string[]): Args {
     else if (k === '--only') a.only = v().split(',').filter(Boolean);
     else if (k === '--validate') a.validate = Number(v());
     else if (k === '--no-data-copy') a.copyData = false;
+    else if (k === '--registry') a.registry = resolve(v());
     else throw new Error(`unknown argument ${k}`);
   }
   return a;
@@ -80,8 +86,13 @@ export async function buildArchive(args: Args): Promise<void> {
   })();
 
   // 1. Model
-  const model: Model = loadModel(args.data, join(SITES, 'config'));
+  const model: Model = loadModel(args.data, join(SITES, 'config'), args.registry);
   checkWrangler(model);
+  if (!existsSync(args.registry)) console.log(`archive: no collection registry at ${args.registry}: speaker pages get no collection links (run npm run build:mini first)`);
+  else {
+    const reg = JSON.parse(readFileSync(args.registry, 'utf8')) as { build?: string };
+    if (reg.build !== model.manifest.build) console.log(`archive: warning: the collection registry is of build ${reg.build}, the data of ${model.manifest.build}`);
+  }
   lap(`model loaded (${model.rows.length} recordings, build ${model.manifest.build})`);
 
   // 2. Assets
@@ -194,8 +205,18 @@ export async function buildArchive(args: Args): Promise<void> {
     if (f.to) folderStubs++;
     else folderPages++;
   }
+  // row 26: a retired series id (`series-retired.json`) redirects to the series its recordings are in now
+  let retiredStubs = 0;
+  for (const x of model.seriesRetired) {
+    const path = `/series/${x.id}`;
+    const file = join(args.out, routeFile(path));
+    if (existsSync(file)) continue;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, redirectStub(ctx, `/series/${x.to}`));
+    retiredStubs++;
+  }
   lap(`rendered ${all.length} pages, ${(bytes / 1e6).toFixed(1)} MB (${[...perModule].map(([k, v]) => `${k} ${v}`).join(', ')})`);
-  lap(`folders: ${folderPages} index pages, ${folderStubs} redirect stubs`);
+  lap(`folders: ${folderPages} index pages, ${folderStubs} redirect stubs; ${retiredStubs} retired series redirects`);
 
   // 5. Site files
   writeSitemap(args.out, all.filter((x) => x.route.sitemap !== false).map((x) => x.route.path), ctx.abs);

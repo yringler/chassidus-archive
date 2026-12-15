@@ -51,13 +51,28 @@ export const DATA_FILES = {
   hemshechim: 'hemshechim.json',
   /** Every Tanya Yomi portion with the chapters it covers and its daily recordings (`TanyaYomi`). Added in pipeline d1-10; absent in older builds and the fixture. */
   tanyaYomi: 'calendar/tanya-yomi.json',
+  /** Rabbi Seligson's subject index of zichronos.app with its calendar/year sids and references (`ZichronosSubject[]`). Added in pipeline d1-11; absent in older builds and the fixture. */
+  zichronosSubjects: 'sources/zichronos-subjects.json',
+  /** Every course (`Course[]`, in `ord` order). Added by team 4 (d1-12); absent in older builds and the fixture. */
+  courses: 'courses.json',
+  /** Series ids no build makes any more and the series their recordings are in now (`RetiredSeries[]`). Added in row 26; absent in older builds and the fixture. */
+  seriesRetired: 'series-retired.json',
 } as const;
 
 /**
- * Rows per slice part. A slice with more rows is paged: parts are numbered from 1, each
- * holds at most this many rows in ordinal order, and every part carries `part` and `parts`.
+ * Most rows per slice part. A slice with more rows (or more than `SLICE_PART_BYTES` of them) is
+ * paged: parts are numbered from 1, each holds at most this many rows in ordinal order, and every
+ * part carries `part` and `parts`.
  */
 export const SLICE_PART_ROWS = 3000;
+
+/**
+ * Bytes of rows per slice part (pipeline d1-13): a part also closes before the row that would take its
+ * rows past this, so no part passes the 5 MiB file budget (the rest of the file, `subjects` included, is
+ * well under the 512 KiB left). `SLICE_PART_ROWS` is therefore a maximum: read `parts`, never assume
+ * a part's row count.
+ */
+export const SLICE_PART_BYTES = 4.5 * 1024 * 1024;
 
 /**
  * Paths of slice parts. Part 1 is `slices/speaker/<speaker_id>.json` / `slices/work/<slug>.json`
@@ -74,6 +89,13 @@ export function workSlicePath(slug: string, part = 1): string {
 /** Rabbi Baras is not a unified speaker; the data layer gives him this id. gurari files are speaker 73 (`../gurari/sync.json`). */
 export const BARAS_SPEAKER_ID = 9001;
 
+/**
+ * Rabbi Michoel A. Seligson, the speaker of zichronos.app, is unified speaker 98 ("Reb Michoel Seligson",
+ * who also has HM items); the site's 7 clips of the Rebbe's own voice are speaker 87 ("The Rebbe").
+ * From `../zichronos/data/archive_ids` `unified_speaker_id` (a hand table in zichronos/scripts/rules.py).
+ */
+export const SELIGSON_SPEAKER_ID = 98;
+
 // ---------------------------------------------------------------------------
 // Primitive ids and enums
 // ---------------------------------------------------------------------------
@@ -81,13 +103,15 @@ export const BARAS_SPEAKER_ID = 9001;
 /**
  * A recording id. The unified `rid` in decimal (`"5411"`, `"1004280"`: HM item id,
  * or otzer media id + 1,000,000), or `g-<k>` / `b-<k>` for a gurari or baras file,
- * `k` = the file's shard `key` in base 36. Stable across builds.
+ * `k` = the file's shard `key` in base 36, or `z-<site id>` for a zichronos.app recording
+ * (`z-35780854-2212`, `z-en-1101`, `z-join-3-tamuz`: the site's own stable `id`, `[a-z0-9-]`;
+ * pipeline d1-11). Stable across builds.
  */
 export type RecordingId = string;
 
 /**
  * Position of a recording in the build's sort order (unified ids numerically, then
- * `b-`, then `g-`, each by key), from 0. Valid only within one build (`manifest.build`).
+ * `b-`, then `g-`, each by key, then `z-` by the zichronos shard key), from 0. Valid only within one build (`manifest.build`).
  */
 export type Ordinal = number;
 
@@ -112,11 +136,20 @@ export type UnitId = number;
 /** Unified `cluster_id` (the smallest rid in the cluster). */
 export type ClusterId = number;
 
-/** Where the recording's row comes from. */
-export type Src = 'hm' | 'otzer' | 'gurari' | 'baras';
+/** Where the recording's row comes from. `zichronos` (zichronos.app, `../zichronos/data/`) added in pipeline d1-11. */
+export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos';
 
-/** Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket. */
-export type AudioSource = 'r2' | 'hm' | 'otzer';
+/**
+ * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
+ * from pipeline d1-11 and absent in older builds and the fixture.
+ */
+export type SrcCounts = Record<Exclude<Src, 'zichronos'>, number> & { zichronos?: number };
+
+/**
+ * Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket,
+ * zichronos.app's hosts (anchor.fm → cloudfront, audio.zichronos.app, one megaphone file; pipeline d1-11).
+ */
+export type AudioSource = 'r2' | 'hm' | 'otzer' | 'zichronos';
 
 /** `play`: embed a player; `link`: no player, link to the source site; `hide`: neither. */
 export type AudioMode = 'play' | 'link' | 'hide';
@@ -152,8 +185,12 @@ export type CalRole = 'occasion' | 'delivered' | 'both';
 /** Unified confidence tiers. */
 export type Tier = 'A' | 'B' | 'C' | 'X';
 
-/** How a recording's speaker was set: unified `speaker_method`, or `sync` for a teacher-archive file. */
-export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync';
+/**
+ * How a recording's speaker was set: unified `speaker_method`, `sync` for a teacher-archive file, or
+ * `source` for a zichronos row (the source's `speaker`, mapped to a unified speaker by the hand table
+ * `UNIFIED_SPEAKERS` in `../zichronos/scripts/rules.py`, archive_ids `unified_speaker_method` `hand_table`; pipeline d1-11).
+ */
+export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync' | 'source';
 
 /**
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
@@ -161,14 +198,18 @@ export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync';
  */
 export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous'
   // Added in pipeline d1-7 (unified/docs/external-sources.md): placed by an external maamar list; `hm_lehavin` a להבין as its own piece.
-  | 'chabadorg_title_year' | 'chabadorg_toc_parsha' | 'chabadorg_translit_year' | 'cl_opening_year' | 'cl_heading' | 'toc_number' | 'hb_opening' | 'hm_lehavin';
+  | 'chabadorg_title_year' | 'chabadorg_toc_parsha' | 'chabadorg_translit_year' | 'cl_opening_year' | 'cl_heading' | 'toc_number' | 'hb_opening' | 'hm_lehavin'
+  // Team 5 (unified/docs/sections.md): a Likkutei Sichos sicha, named by volume, parsha or day and number (sichos.py).
+  | 'ls_sicha';
 
 /**
  * Tier-A cluster kinds (the only tier the sites use). `gurari_crosswalk`: an HM row with
  * no unified cluster that a gurari file joins through a tier-A crosswalk row; its id is the
- * HM rid and the HM row is canonical.
+ * HM rid and the HM row is canonical. `hm_same_name` (data gap 10, `unified/scripts/pairing.py`):
+ * two HM uploads of one recording, the same file name (words in any order) with the publisher's
+ * recording code and lengths within 5 s, whose bytes differ (a second upload).
  */
-export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'gurari_crosswalk';
+export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk';
 
 /** A Hebrew/English pair where both are required. */
 export interface Bilingual {
@@ -187,8 +228,8 @@ export interface Manifest {
   /** Each input dataset that went into the build. */
   inputs: ManifestInput[];
   counts: ManifestCounts;
-  /** The audio policy modes this build was made with (the link templates stay in `config/audio-policy.json`). */
-  audio: Record<AudioSource, AudioMode>;
+  /** The audio policy modes this build was made with (the link templates stay in `config/audio-policy.json`). `zichronos` from pipeline d1-11. */
+  audio: Record<Exclude<AudioSource, 'zichronos'>, AudioMode> & { zichronos?: AudioMode };
   /** Every other file in `dist/data/v1/`, sorted by path. */
   files: ManifestFile[];
 }
@@ -204,7 +245,7 @@ export interface ManifestInput {
 export interface ManifestCounts {
   /** 36,017 on the real data: unified + gurari uploaded + baras uploaded. */
   recordings: number;
-  by_src: Record<Src, number>;
+  by_src: SrcCounts;
   /** Rows whose index `c` column is null. */
   canonical: number;
   /** Rows whose `play` is not null under this build's policy. */
@@ -231,7 +272,7 @@ export interface ManifestCounts {
   pieces: number;
   /**
    * The archive's headline numbers (added in pipeline d1-3; absent in older builds and the fixture):
-   * counted recordings (canonical, not a teacher-file duplicate) and their hours. See `Totals`.
+   * counted recordings (canonical, not a duplicate, not a zichronos piece) and their hours. See `Totals`.
    */
   headline?: { recordings: number; hours: number };
 }
@@ -239,10 +280,14 @@ export interface ManifestCounts {
 /**
  * Headline totals: the one number every site shows for a work, rebbe, section, month,
  * chumash or speaker (docs/data-layer.md#totals). A recording counts when it is
- * **counted** — canonical (`c` is null) and not a teacher-file duplicate (`teacher.duplicate_of`
- * is null) — and, for a subject, carries the subject **or any subject under it** (parent
- * chain: a chapter tag counts for its book and work, a work for its rebbe, a day for its month).
- * Added in pipeline d1-3; absent in older builds and the fixture.
+ * **counted** — canonical (`c` is null) and not a duplicate (index `dup` is 0: no teacher-file
+ * duplicate, no zichronos copy) — and, for a subject, carries the subject **or any subject under it**
+ * (parent chain: a chapter tag counts for its book and work, a work for its rebbe, a day for its month).
+ * A zichronos piece (index `pc` set) is inside its full recording, so it counts only where that recording
+ * does not: never in `ManifestCounts.headline`, for a speaker only when the full recording is another
+ * speaker's, for a subject (and a `by_role` day) only when the full recording does not carry it. A list
+ * that leaves out a piece whose full recording it also shows has exactly these counts.
+ * Added in pipeline d1-3; the zichronos rules in d1-11.
  */
 export interface Totals {
   /** Counted recordings. */
@@ -294,10 +339,19 @@ export interface RecordingIndex {
   tr: (0 | 1)[];
   /**
    * 1 when the row is a teacher-file duplicate (`teacher.duplicate_of` is set, flag
-   * `teacher_duplicate`): one recording filed twice, left out of every headline total, so a list
+   * `teacher_duplicate`) or, from pipeline d1-11, a zichronos copy (`zichronos.same_as` is set, flag
+   * `zichronos_copy`): one recording filed twice, left out of every headline total, so a list
    * that hides copies hides these too. Added in pipeline d1-4; absent in older builds and the fixture.
    */
   dup?: (0 | 1)[];
+  /**
+   * "Piece of": the ordinal of the full recording this row is a piece of (a zichronos recording with
+   * `listing` `in_full`: also contained, from `zichronos.piece_of.at_sec`, inside that recording), else
+   * null. A list that shows each recording once leaves out a piece whose full recording it also shows and
+   * reaches the piece from it (its `zichronos.installments`); headline totals count the same way (`Totals`).
+   * Added in pipeline d1-11; absent in older builds and the fixture.
+   */
+  pc?: (Ordinal | null)[];
 }
 
 // ---------------------------------------------------------------------------
@@ -336,14 +390,18 @@ export interface PlaySource {
   src: AudioSource;
   /** `https:` URL on a host of the audio policy. */
   url: string;
-  /** `audio/mpeg` or `audio/wav`. */
+  /** `audio/mpeg` or `audio/wav`; zichronos also `audio/mp4` (M4A, 240 files). */
   mime: string;
   kbps: number | null;
   /** The recording whose file this is (itself, or a tier-A cluster sibling it borrows from). */
   id: RecordingId;
 }
 
-/** Where to listen on the source site: the HM player deep link, otzer's `/play/` page, the teacher file on Google Drive. */
+/**
+ * Where to listen on the source site: the HM player deep link, otzer's `/play/` page, the teacher file on Google Drive,
+ * the zichronos.app page (`https://zichronos.app/<n>`; for a copy without a number its original's page, else its
+ * Spotify episode page).
+ */
 export interface SourceLink {
   src: Src;
   url: string;
@@ -360,6 +418,12 @@ export interface UnitRef {
    * `ord` counts on. Absent when HM gave none. Added in pipeline d1-6; absent in older builds and the fixture.
    */
   pos?: number;
+  /**
+   * `true` on the row's primary class (unified `placements.class_uid`): of an HM item filed in several
+   * categories (an album and a class, a farbrengen under its year and its date), the one under its series,
+   * else the smallest, else the one HM lists first. Absent on the others. Added by team 4 (d1-12).
+   */
+  primary?: true;
 }
 
 /** The tier-A cluster a recording belongs to. */
@@ -452,6 +516,26 @@ export interface TeacherFields {
 /** How a teacher file's `class_date` was set (catalog `class_date_method`). */
 export type ClassDateMethod = 'file_name' | 'hebrew_date';
 
+/** `RecordingDetail.class_date`: the unified class-date columns of one recording (gap 1). */
+export interface ClassDate {
+  /** Hebrew year the class was given (5778); null when no source states one. */
+  taught_year: number | null;
+  /** ISO Gregorian day (the daytime of the Hebrew day) when the source states the day; else null. */
+  recorded_date: string | null;
+  /** That day as a calendar subject sid (`cal:10-03` = 3 Tammuz); else null. */
+  recorded_cal: string | null;
+  precision: 'day' | 'hebrew_year' | null;
+  method: StatedDateMethod | null;
+  /** ISO day, or `YYYY`, the recording existed by: an upper bound, never the class date. */
+  ceiling: string | null;
+  ceiling_method: 'otzer_upload' | 'id3_date' | 'id3_year' | 'hm_file_modified' | null;
+}
+
+/** unified `recordings.date_method` (rules: `../unified/scripts/dates.py`). */
+export type StatedDateMethod =
+  | 'hm_filename_date' | 'hm_filename_farbrengen' | 'hm_filename_year' | 'title_date' | 'title_year'
+  | 'filename_date' | 'filename_year' | 'id3_year' | 'cluster';
+
 export interface RecordingDetail {
   id: RecordingId;
   o: Ordinal;
@@ -461,8 +545,16 @@ export interface RecordingDetail {
   speaker_method: SpeakerMethod;
   /** The source site's label (`yi`, `en`, `לשון הקודש`, `אידיש`, `אנגלית`), not the spoken language. */
   lang: string | null;
-  /** The spoken language when a decision set it (null on every row today). */
+  /** The spoken language (`yi`, `he`, `en`) where a source or a decision gives it, else null. */
   spoken_lang: string | null;
+  /**
+   * How `spoken_lang` is known (unified `recordings.spoken_lang_method`, data-gaps gap 14): `otzer_lang` (the
+   * otzer class's language term), `hm_library_en` (an item in HM's English Library), `otzer_match` (an HM item
+   * matched at tier A to otzer files that agree), `override` (a hand decision); null with `spoken_lang` null
+   * (HM's Yiddish library also holds Hebrew classes, so it names no language). Teacher and zichronos rows: null.
+   * Absent in the fixture (older than the field).
+   */
+  spoken_lang_method?: SpokenLangMethod | null;
   /** As the index `l` column. */
   l: LangCode | null;
   duration_s: number | null;
@@ -505,6 +597,26 @@ export interface RecordingDetail {
    * builds and the fixture.
    */
   tanya_portion?: TanyaPortion | null;
+  /*
+   * Data gaps 3, 9, 13, 15, 16, 17 (team 3), from unified `recording_facts/`
+   * (`../unified/docs/recording-facts.md`). Each key only where set; absent in older builds and the fixture.
+   */
+  /** How `part_no` was read: `otzer_title_chelek` (the class's titles number every part), `otzer_parts_list`, `hm_title`. */
+  part_no_method?: PartNoMethod;
+  /** A summary, a supplement (השלמות) or a part of a multi-part class, and how that is known. */
+  class_kind?: { kind: ClassKind; method: 'title' | 'hm_event_label' | 'class_parts' };
+  /** A farbrengen's occasion: the `cal` subject's label (method `cal`) or the HM event label less its year. */
+  occasion?: Occasion;
+  /** The two sides (a, b) of one taped lesson, joined by `key`, from the HM audio file name. */
+  lesson?: Lesson;
+  /** HM answers 404 for the file: `dead` (no copy plays either) or `dead_has_copy`. */
+  audio_status?: { status: AudioStatus; method: 'hm_media_head' };
+  /** Sids added upstream to `work`, `section`, `parsha` or `genre`, each with the rule that added it. */
+  fills?: Record<Sid, FillMethod>;
+  /** `title` had bidi controls, removed upstream (`strip_bidi`; `strip_bidi_rlo_part`: also `21#` -> `#12`). */
+  title_method?: 'strip_bidi' | 'strip_bidi_rlo_part';
+  /** `rebbe` was cut to its piece's owner (the row named two Rebbeim). */
+  rebbe_method?: 'piece_owner';
   series_id: SeriesId | null;
   /** Tier-A cluster; null when the row is in none. */
   cluster: ClusterRef | null;
@@ -514,11 +626,28 @@ export interface RecordingDetail {
   /**
    * Unified flag codes (`otzer_no_speaker`, `lang_conflict`, `from_title:piece` …), plus the data
    * layer's own (pipeline d1-3): `piece_not_maamar` (the row's `piece_sid` is a piece whose
-   * `kind` is not `maamar`, see `PieceKind`) and `teacher_duplicate` (`teacher.duplicate_of` is set).
+   * `kind` is not `maamar`, see `PieceKind`) and `teacher_duplicate` (`teacher.duplicate_of` is set);
+   * from d1-11 `zichronos_copy` (`zichronos.same_as` is set) and `zichronos_piece` (`zichronos.piece_of` is set).
    */
   flags: string[];
   /** Every class of two or more recordings the row is in (each is a row of `units.json`), first unit first. One-recording classes are left out. */
   units: UnitRef[];
+  /**
+   * The series the row belongs to (unified `placements.series_ids`): its own (`series_id`, method `own`)
+   * and, on the canonical row of a tier-A cluster, the series of the cluster's other members (method
+   * `cluster`: a course mirrored on the other site). Absent when the row is in none. Added by team 4 (d1-12).
+   * `class_primary` (row 26): its own series, taken from the series of its primary class because the
+   * HM series it listed first only mirrors that one.
+   */
+  series_ids?: { id: SeriesId; method: 'own' | 'class_primary' | 'cluster' }[];
+  /** The row's place in its `series_id` from 1 (unified `placements.series_pos`); `Series.r` follows it. Added by team 4 (d1-12). */
+  series_pos?: number;
+  /**
+   * The course the row is in (`courses.json` `id`; unified `placements.course_id`, `course_method`: `class`,
+   * `piece`, `section`, `work_year`, `series`, `unit`, `stem`, or `cluster` on a non-canonical row that takes
+   * its canonical member's course). Absent when it is in none. Added by team 4 (d1-12).
+   */
+  course?: { id: number; method: string };
   ids: SourceIds;
   /** For each HM category of the item: its category ids root-first (titles in `sources/hm-categories.json`). */
   hm_paths: number[][];
@@ -537,11 +666,12 @@ export interface RecordingDetail {
   transcript: boolean;
   /**
    * A title that ends in a part marker (unified `title_stem`, `title_part`, `title_part_method`):
-   * `stem` is the title without it, `n` the number, `method` `hash` (`… #2`) or `part_word`
-   * (`… - Part 2`). Rows of one unit with the same `stem` are the parts of one story or class.
+   * `stem` is the title without it, `n` the number, `method` `hash` (`… #2`), `part_word`
+   * (`… - Part 2`), `hm_file_part` (row 24: HM items of one title with no marker whose file names end in
+   * `_part_<n>`). Rows of one unit with the same `stem` are the parts of one story or class.
    * Present only when the title has a marker. Added in pipeline d1-6; absent in older builds and the fixture.
    */
-  title_part?: { stem: string; n: number; method: 'hash' | 'part_word' };
+  title_part?: { stem: string; n: number; method: 'hash' | 'part_word' | 'chelek' | 'hm_file_part' };
   /**
    * Sefer HaMitzvos rows: the mitzvos the title names (unified `mitzvos`, method `title`):
    * `p` positive, `n` negative, in title order. Present only when there are any.
@@ -554,11 +684,179 @@ export interface RecordingDetail {
    */
   audio_kind?: { kind: 'talk'; method: 'title' };
   /**
+   * When the class was given (gap 1, team 2): unified `recordings.taught_year`, `recorded_date`,
+   * `recorded_cal`, `date_precision`, `date_method`, `date_ceiling`, `date_ceiling_method`
+   * (`../unified/docs/class-dates.md`). `taught_year` / `recorded_date` are only ever a date a source
+   * STATES (`method` says where); `ceiling` is an upper bound (an upload or file time: the class was
+   * given on or before it) and must never be shown as the class date. Present on unified rows with a
+   * stated date or a ceiling; absent on teacher rows (their dates are in `teacher`), in older builds
+   * and the fixture.
+   */
+  class_date?: ClassDate;
+  /**
    * The maamar of a hemshech this recording studies (`hemshechim.json`): unified
    * `hemshech_maamarim/`, gurari `data/hemshech_maamarim.json`. Present only on rows of a
    * hemshech's work. Added in pipeline d1-6; absent in older builds and the fixture.
    */
   hemshech?: HemshechPlace;
+  /**
+   * zichronos.app's own structure of a zichronos row (`src` `zichronos`): listing, number, description,
+   * installments with times, the full recording a piece is part of, the original of a copy, the place in
+   * the year, Rabbi Seligson's index subjects. Present only on zichronos rows. Added in pipeline d1-11;
+   * absent in older builds and the fixture.
+   */
+  zichronos?: ZichronosFields;
+}
+
+// ---------------------------------------------------------------------------
+// zichronos.app (pipeline d1-11): `RecordingDetail.zichronos`, sources/zichronos-subjects.json
+// ---------------------------------------------------------------------------
+
+/**
+ * Where zichronos.app lists a recording (`../zichronos/data/recordings` `listing`, the site's app.js rule on
+ * source fields): `full` (≥ 15 min or in parts), `short`, `hebrew` (the Hebrew series): the 492 the site lists
+ * on their own; `in_full` (a piece also inside a full recording, `piece_of`; reached from it), `same_as` (a
+ * second copy of another recording, `same_as`; not listed).
+ */
+export type ZichronosListing = 'full' | 'short' | 'hebrew' | 'in_full' | 'same_as';
+
+/** How a zichronos piece was matched to an installment of its full recording (`in_installment_method`). */
+export type ZichronosPieceMethod = 'derived_exact_at' | 'derived_nearest_at';
+
+/** One installment (chapter) of a zichronos recording (`../zichronos/data/installments`, source `topics`). */
+export interface ZichronosInstallment {
+  /** 1-based; the site's share link is `https://zichronos.app/<n>-<i>`. */
+  i: number;
+  /** As the source gives it. */
+  title: string;
+  /** Start and end, seconds from the start of the recording (end: the next installment's start, or the duration). */
+  at_sec: number;
+  end_sec: number;
+  /** The separately posted piece(s) that are this installment (their recording ids; usually 0 or 1). */
+  pieces: RecordingId[];
+  /** How `pieces` were matched; null with none. */
+  piece_method: ZichronosPieceMethod | null;
+}
+
+/** `RecordingDetail.zichronos`: the columns of `../zichronos/data/` for one recording (`../zichronos/data/README.md`). */
+export interface ZichronosFields {
+  /** The site's `id`; the recording id is `z-<site_id>`. */
+  site_id: string;
+  /** Rabbi Seligson's number, shown as "No. N" (`155`, `795-1`, `4-he`); null on 20 copies. Not unique. */
+  n: string | null;
+  listing: ZichronosListing;
+  /** The site's description (may hold newlines); null when empty. */
+  desc: string | null;
+  /** app.js `isFull`: in parts or at least 15 minutes. */
+  is_full: boolean;
+  /** True on the 7 clips of the Rebbe's own voice (source `voice` `rebbe`; speaker 87). */
+  rebbe_voice: boolean;
+  /** The episode on Spotify for Podcasters; null for the archive files not in the feed. */
+  spotify_url: string | null;
+  /** When the feed item was last re-posted (ISO date): **not** a recording date (the source has none). */
+  feed_date: string | null;
+  /** 1-based position in the site's episodes.json (newest re-post first, then the archive files). */
+  feed_order: number;
+  /** The source's `parts` (the number of installments the site counts); null when unset. */
+  parts: number | null;
+  /** This recording's installments in order; `[]` for most. */
+  installments: ZichronosInstallment[];
+  /**
+   * A piece (`listing` `in_full`): the full recording that contains it (also index `pc`), where it starts in
+   * it, and which of its installments it is (null and method null for 3 that match none within 20 s). null otherwise.
+   */
+  piece_of: { id: RecordingId; at_sec: number | null; installment: number | null; method: ZichronosPieceMethod | null } | null;
+  /** A copy: the recording with the same content (this row has flag `zichronos_copy` and index `dup` 1); else null. */
+  same_as: RecordingId | null;
+  /**
+   * The month and day of the Hebrew year the site files it under (its title rule, ported in
+   * `../zichronos/scripts/rules.py`, or 2 source fields), and the same as the archive's calendar sid
+   * (`cal`: a day `cal:03-19`, Zos Chanuka `cal:04-02`, the month as a whole `cal:03`). null with no month.
+   * `month_key` is the site's (`tishri` … `elul`, one `adar`); `day` 1–30 or null (the month as a whole);
+   * `day_order` the site's sort value (0 the month as a whole, 32 Zos Chanuka).
+   */
+  year_place: {
+    month_key: string;
+    month_name: string;
+    month_order: number;
+    day: number | null;
+    day_order: number;
+    method: 'source' | 'derived_title_site_rule';
+    cal: Sid;
+  } | null;
+  /** Keys of Rabbi Seligson's index subjects that list it (rows of `sources/zichronos-subjects.json`), in index order. */
+  subjects: number[];
+  /** The calendar and year sids those subjects give (`ZichronosSubject.cal` / `year`), without repeats. */
+  subject_cal: Sid[];
+  subject_year: Sid[];
+  /** The archive subjects (topic, person, work, tag, parsha sids) its index topic subjects are about (`ZichronosSubject.topics`), without repeats; the row's `topics`/`persons`/`work`/`parsha` facets carry them. */
+  subject_topics: Sid[];
+  /** Unified speakers its index topic subjects are about (`ZichronosSubject.topic_speakers`): a person the stories are about who is also a speaker in the archive (Rabbi Yoel Kahan, 8). Not the recording's speaker. */
+  subject_speakers: number[];
+  /** Hebrew (5400–5799) and Gregorian years named in the title, method `derived_title_regex`: what a story is about, never a recording date. Not in the `year` facet. */
+  title_heb_years: number[];
+  title_greg_years: number[];
+  /** The site's hand-made home-page shelf (`chanuka`, `none`), its group and order; null when none. */
+  shelf: { shelf: string; group: string | null; order: number | null } | null;
+}
+
+/**
+ * Kind of a subject of Rabbi Seligson's index (`../zichronos/data/subjects` `kind`, derived from the name by
+ * `../zichronos/scripts/rules.py`): a day of the year, a named day or season, a month, a Hebrew year, or anything else.
+ */
+export type ZichronosSubjectKind = 'date' | 'occasion' | 'month' | 'year' | 'topic';
+
+/** One reference of an index subject to a recording (`../zichronos/data/subject_refs`). */
+export interface ZichronosSubjectRef {
+  pos: number;
+  /** The number referenced, as the index gives it (`448`, `146-1`). */
+  n: string;
+  /** The index's note on it, exactly as given (`5689, overview, 3 parts`). */
+  label: string;
+  id: RecordingId;
+  o: Ordinal;
+  /** Parsed from `label` (method `derived_label_regex`): every "N parts", "N minutes", the Hebrew years named. */
+  label_parts: number[];
+  label_minutes: number | null;
+  label_heb_years: number[];
+}
+
+/**
+ * `sources/zichronos-subjects.json`: the 237 subjects of Rabbi Seligson's index (zichronos.app `subjects.json`),
+ * in the index's order, each with its place in the year and the archive's sids for it. Recordings carry the
+ * sids in their `cal` / `year` facets, and a topic's archive subjects (`topics`, pipeline d1-12) in their
+ * `topics` / `persons` / `work` / `parsha` facets. Added in pipeline d1-11.
+ */
+export interface ZichronosSubject {
+  /** `../zichronos/data/subjects` `key` (also in `ZichronosFields.subjects`). */
+  key: number;
+  /** 1-based position in the index. */
+  no: number;
+  name: string;
+  kind: ZichronosSubjectKind;
+  /** The site's month key, Rabbi Seligson's spelling, 1 = Tishrei … 12 = Elul; null when none. */
+  month_key: string | null;
+  month_name: string | null;
+  day: number | null;
+  /** For a span, its last day (`Chanukah`: `tevet` 2). */
+  end_month_key: string | null;
+  end_day: number | null;
+  heb_year: number | null;
+  heb_year_end: number | null;
+  /** How the place was read from the name (`derived_numeric_day`, `derived_named_occasion` …); null for a plain topic. */
+  calendar_method: string | null;
+  /** The archive's calendar sids (`cal:03-25`, `cal:bein_hametzarim`) and how they were set; `[]` / null for topics and years without a month. */
+  cal: Sid[];
+  cal_method: 'derived_calendar_key' | 'hand_occasion_table' | null;
+  /** The archive's year sids (`year:5741`); `[]` / null for topics. */
+  year: Sid[];
+  year_method: 'derived_year_number' | null;
+  /** For a `topic`: the archive subjects it is about (`person:rashi`, `work:hayom_yom`, `tag:עיריית_ליובאוויטש`), and unified speakers it is about; `[]` when nothing in the archive is the same thing. */
+  topics: Sid[];
+  topic_speakers: number[];
+  /** `derived_exact_name` (its English name equals one archive subject's label after normalizing), `hand_topic_table` (by hand), `hand_no_match` (read by hand: no archive subject is the same thing); null for non-topics. */
+  topic_method: 'derived_exact_name' | 'hand_topic_table' | 'hand_no_match' | null;
+  refs: ZichronosSubjectRef[];
 }
 
 /**
@@ -609,10 +907,22 @@ export interface Hemshech {
 // speakers.json
 // ---------------------------------------------------------------------------
 
+/** `Speaker.name_en_method` (data-gaps gap 18). */
+export type NameEnMethod = 'hm_author' | 'id3_artist' | 'override' | 'source';
+
+/** `RecordingDetail.spoken_lang_method` (data-gaps gap 14). */
+export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override';
+
 export interface Speaker {
   id: SpeakerId;
   name_he: string | null;
   name_en: string | null;
+  /**
+   * How `name_en` is known (unified `speakers.name_en_method`, data-gaps gap 18): `hm_author` (HM's English
+   * name, "Reb …"), `id3_artist` (an otzer-only speaker, from its files' ID3 artist tags, "Rabbi …"),
+   * `override` (a hand decision); `source` for Rabbi Baras (his feed's artist name). Absent in the fixture.
+   */
+  name_en_method?: NameEnMethod | null;
   /** From `name_en`; `""` when there is none (the path is then the id alone). */
   slug: string;
   /** Archive path: `/speakers/<id>-<slug>`, or `/speakers/<id>`. */
@@ -626,8 +936,8 @@ export interface Speaker {
   hours: number;
   /** Headline totals (`Totals`): counted rows of this speaker. Added in pipeline d1-3. */
   total?: Totals;
-  /** Rows per source (zero where none). */
-  by_src: Record<Src, number>;
+  /** Rows per source (zero where none; `zichronos` from pipeline d1-11). */
+  by_src: SrcCounts;
   otzer_term_ids: number[];
   hm_author_ids: number[];
   /** Source counts from `../unified/data/speakers/`; null for Rabbi Baras. */
@@ -638,6 +948,9 @@ export interface Speaker {
 // ---------------------------------------------------------------------------
 // subjects.json
 // ---------------------------------------------------------------------------
+
+/** unified subjects `level` (team 5, `unified/scripts/sections.py` LEVELS). */
+export type SectionLevel = 'volume' | 'rebbe' | 'year' | 'book' | 'parsha' | 'hilchos' | 'maamar' | 'front_matter' | 'named' | 'chapter' | 'os' | 'siman' | 'seif' | 'mishna';
 
 export interface Subject {
   i: SubjectIndex;
@@ -660,12 +973,25 @@ export interface Subject {
    * `short_he`, `short_en`, `short_method`): `vocab` (curated: `מדע` / `Madda` for the Rambam's
    * Sefer HaMadda) or `work_prefix` (a section label that repeated its work's name, which is
    * dropped), or `year_section` (a Sefer HaMaamarim year or Rebbe section: `תרנ"ט` / `5659`, the
-   * Rebbe's name; added in pipeline d1-8). Either language may be null: show the label there. Present only when there is one.
+   * Rebbe's name; added in pipeline d1-8), or `volume` (a volume of a work: `חלק ב'` / `Vol. 2`; team 5, see
+   * unified/docs/sections.md). Either language may be null: show the label there. Present only when there is one.
    * Added in pipeline d1-6; absent in older builds and the fixture.
    */
-  short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' | 'year_section' };
+  short?: { he: string | null; en: string | null; method: 'vocab' | 'work_prefix' | 'year_section' | 'volume' };
   /** Position among its siblings from 1: numeric for numbered sections, vocab order for works, parshiyos, months; else label order. */
   ord: number;
+  /**
+   * How unified ordered this subject among its siblings (unified subjects `ord_method`, team 5): `front_matter`,
+   * `number`, `vocab`, `occasion`, `ext_ord`, `label`. Present where unified gives an `ord` (pipeline d1-13).
+   */
+  ord_method?: 'front_matter' | 'number' | 'vocab' | 'occasion' | 'ext_ord' | 'label';
+  /**
+   * A section's level in its work (unified subjects `level`, team 5): `volume`, `rebbe`, `year`, `book`,
+   * `parsha`, `hilchos`, `maamar` (a hemshech maamar: the section is one maamar), `front_matter`, `named`,
+   * and for numbered sections the work's division: `chapter`, `os`, `siman`, `seif`, and `mishna` (a Pirkei Avos
+   * mishna, under its chapter: unified row 27). Sections only (pipeline d1-13).
+   */
+  level?: SectionLevel;
   aliases: string[];
   /** The part of the sid after the facet prefix with `:` turned into `/` when ASCII; else `k` + base-36 `key`. Unique per facet. */
   slug: string;
@@ -706,6 +1032,13 @@ export interface Subject {
    * Added in pipeline d1-6; absent in older builds and the fixture.
    */
   cal_kind?: CalKind;
+  /**
+   * Works only: another work that prints the same maamarim (unified `vocab/work_relations.json`, relation
+   * `same_maamarim`): `sid` the other work, `section` where in it (its series of `rebbe`). Neither work is a part of
+   * the other (no `parent` joins them), so a site may show this work beside or under `sid`, never as a part of it.
+   * Sefer HaMaamarim Melukat → Sefer HaMaamarim (`sec:sefer_hamaamarim:rebbe`). Added in the upstream-gaps round (row 22).
+   */
+  also_in?: { sid: Sid; relation: 'same_maamarim'; section: Sid | null };
 }
 
 /** `RecordingDetail.tanya_cycle`: unified `recordings.tanya_cycle` as is. */
@@ -732,6 +1065,26 @@ export interface TanyaChapter {
 }
 
 export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
+
+/** Data gaps (team 3), unified `recording_facts/`: see `RecordingDetail.part_no_method` and the fields after it. */
+export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title';
+export type ClassKind = 'summary' | 'supplement' | 'course_part';
+export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
+export type AudioStatus = 'dead' | 'dead_has_copy';
+export interface Occasion {
+  label: string;
+  /** The one `cal` day sid the farbrengen was held on (method `cal`); null for `hm_event_label`. */
+  cal: Sid | null;
+  method: 'cal' | 'hm_event_label';
+}
+export interface Lesson {
+  /** Shared by the two sides: `<first HM category>:<lesson>`. */
+  key: string;
+  /** The lesson number (`lesson_149`) or the part number of a `…_part_2a` file. */
+  no: number;
+  side: 'a' | 'b';
+  method: 'hm_file_lesson_side' | 'hm_file_lead_side' | 'hm_file_part_side';
+}
 
 /** `RecordingDetail.tanya_portion`: unified `recordings.tanya_portion` as is. */
 export interface TanyaPortion {
@@ -867,8 +1220,39 @@ export interface SeriesSegment {
  * `otzer_work_lang`: the otzer group's work label and language (unified `series.name`).
  * `teacher_folder`: the folder's own and its parent folder's names, the last two levels of the teacher
  * catalog's `folder_path` (packages/data `teacherFolderName`; the catalog cannot be rebuilt here).
+ * Team 4 (d1-12): `hm_path_work`: an HM `Series #n` under a teacher's category, named by the work (or
+ * section, or piece) above the teacher (`תניא - לקוטי אמרים / Series #1`); `hm_shelf_speaker`: a shared
+ * shelf's series of one speaker (`שיעורים מיוחדים / ר' אשר פרקש`); `otzer_subject_lang`: an otzer group of
+ * classes with no work, by otzer's subject label and language (`פרשה ומועדים (אידיש)`). Row 24:
+ * `hm_path_less_speaker`: a teacher's category under a work, section or piece, named by that parent alone
+ * (`Tanya - Likutei Amarim`; the teacher is `speaker_id`).
  */
-export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder';
+export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang';
+
+/**
+ * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):
+ * `hm_series_label` (an HM `Series #n` category), `hm_speaker_work` (a teacher's category under a work),
+ * `hm_class` (one HM class with no series that is a speaker's course: `unified/data/vocab/class_series.json`),
+ * `hm_shelf` (one speaker's recordings on a shared shelf, by hand in that file), `otzer_group` (otzer classes
+ * by speaker, work and language), `otzer_subject` (otzer classes with no work, by speaker, otzer subject and language).
+ */
+/** A series id a rule change retired (unified `series_retired.json`, row 26): `to` is the series its recordings are in now. */
+export interface RetiredSeries {
+  id: SeriesId;
+  to: SeriesId;
+  since: string;
+  rule: string;
+}
+
+export type SeriesMethod = 'hm_series_label' | 'hm_speaker_work' | 'hm_class' | 'hm_shelf' | 'otzer_group' | 'otzer_subject';
+
+/**
+ * How `Series.r` is ordered when it comes from unified `placements.series_pos` (team 4, d1-12):
+ * `parsha_class_part` (more than half the members carry a parsha: parsha in book order, then section,
+ * then class, then part), `section_class_part` (by first section in book order, then class, then part),
+ * `class_part` (class, then part). Classes in one place go by hemshech maamar, then first recording.
+ */
+export type SeriesOrderMethod = 'parsha_class_part' | 'section_class_part' | 'class_part';
 
 /**
  * How a series' span (`start_section`, `end_section`, `sections_covered`) was found (unified `span_method`):
@@ -943,6 +1327,22 @@ export interface Series {
   series_ord?: number | null;
   /** The rule `series_ord` follows: `speaker_work_span`; null for teacher folders. Added in pipeline d1-9; absent in older builds and the fixture. */
   series_ord_method?: 'speaker_work_span' | null;
+  /** How the series' members were gathered (`SeriesMethod`); null for teacher folders. Added by team 4 (d1-12); absent in older builds and the fixture. */
+  series_method?: SeriesMethod | null;
+  /**
+   * An HM copy of a course that no recording has as its series (HM files many maamarim twice, by
+   * volume and by parsha): the series its recordings are in, and how it was found (`members_equal`: the
+   * same recordings, `members_subset`: fewer). Absent on every other series (unified `mirror_of`,
+   * `mirror_method`; row 26).
+   */
+  mirror_of?: SeriesId;
+  mirror_method?: 'members_equal' | 'members_subset';
+  /**
+   * How `r` is ordered when it follows unified `placements.series_pos` (`SeriesOrderMethod`): section (or
+   * parsha), then class, then part, so the parts of one class are never interleaved with another's. null
+   * for teacher folders and builds before it (then `order` says how the data build sorted). Added by team 4 (d1-12).
+   */
+  order_method?: SeriesOrderMethod | null;
   hm_category_id: number | null;
   /** Classes in the series (unified `units`); null for teacher folders. */
   units: number | null;
@@ -1002,6 +1402,19 @@ export interface Piece {
    * method. Present only when the piece has a work. Added in pipeline d1-7.
    */
   work_method?: string;
+  /**
+   * The section the piece sits in (unified pieces `section`), and how: `parent` (its subject's parent is that
+   * section) or `recordings` (the section most of its recordings carry). Present only when the data has one.
+   * Added in the upstream-gaps round (row 22).
+   */
+  section?: Sid;
+  section_method?: 'parent' | 'recordings';
+  /**
+   * Its place among its siblings (unified pieces `ord`, the same order as its `Subject.ord`), and the sort key
+   * (`ord_method`: `occasion`, `ext_ord`, `label` …). Present where unified gives one. Added in the upstream-gaps round.
+   */
+  ord?: number;
+  ord_method?: string;
 }
 
 /**
@@ -1025,13 +1438,19 @@ export interface Cluster {
   canonical: RecordingId;
   authors_differ: boolean;
   langs_differ: boolean;
+  /**
+   * Data gap 10: true when the cluster joins an HM recording to two or more otzer files of one
+   * class that are its parts cut apart (unified cluster `method` has `part_sum`): those members are
+   * pieces of the canonical recording, not whole copies. Absent otherwise.
+   */
+  parts?: true;
 }
 
 // ---------------------------------------------------------------------------
 // units.json
 // ---------------------------------------------------------------------------
 
-export type TitleMethod = 'source' | 'parts_prefix' | 'part1_marker';
+export type TitleMethod = 'source' | 'parts_prefix' | 'part1_marker' | 'chelek_stem' | 'speaker_parent';
 
 export interface Unit {
   uid: UnitId;
@@ -1058,6 +1477,67 @@ export interface Unit {
   match: UnitId | null;
   /** `/c/<uid>`. */
   path: string;
+  /**
+   * How the class was formed (unified `classes.class_method`): `otzer_parts` (an otzer shiur's parts list),
+   * `chelek_run` (single-part otzer shiurim of one speaker whose titles share a stem and end in `חלק <n>`,
+   * joined: `title_method` `chelek_stem`), `hm_category`. Added by team 4 (d1-12); absent in older builds and the fixture.
+   */
+  class_method?: 'otzer_parts' | 'chelek_run' | 'hm_category';
+  /** The members' language (unified `classes.lang`, method `members_all` or `members_most`). Added by team 4 (d1-12). */
+  l?: LangCode | null;
+  /** The most specific work every member (`members_all`) or most members (`members_most`) carry (unified `classes.work`, `work_method`). Added by team 4 (d1-12). */
+  work?: Sid | null;
+  work_method?: 'members_all' | 'members_most' | null;
+  /** The piece more than half the members carry (unified `classes.piece_sid`). Added by team 4 (d1-12). */
+  piece_sid?: Sid | null;
+  /** Recordings whose primary class this is (`UnitRef.primary`). Added by team 4 (d1-12). */
+  primary_parts?: number;
+  /**
+   * A run of a maamar the speaker taught more than once in this source (unified `classes.run_no`, `runs`,
+   * `run_method`: `series_no` (HM Series #1/#2), `title_marker` (otzer `מסלול אחרת`), `uid_order`). null with
+   * one run, and on an introduction to the maamar (unified `run_method` `introduction`, data gap 23: it is not
+   * a run, and the other classes are numbered without it). Added by team 4 (d1-12).
+   */
+  run?: { no: number; of: number; method: 'series_no' | 'title_marker' | 'uid_order' } | null;
+}
+
+// ---------------------------------------------------------------------------
+// courses.json (team 4, d1-12)
+// ---------------------------------------------------------------------------
+
+/** One speaker's course (unified `courses/`, `unified/scripts/courses.py`): what he taught, in `ord` order. */
+export interface Course {
+  /** unified `courses.key`. */
+  id: number;
+  speaker_id: SpeakerId;
+  /** `class`, `piece`, `section`, `work_year`, `series`, `unit` or `stem` (the rule that keyed it). */
+  method: string;
+  name: string | null;
+  /** The top work the course sits under; null when none. */
+  work: Sid | null;
+  /** The course's rows (canonical and not), ordinals, in ordinal order. */
+  r: Ordinal[];
+  /** Part numbers from 1 to the highest that no canonical member carries (method `part_numbers`); null with no numbers. */
+  missing_parts: number[] | null;
+  /** Rank of the course among all courses (unified `course_ord`, method `speaker_work_place`). */
+  ord: number;
+  /** unified `courses.course_key`: the rule's key (an opaque string to compare, never to parse). Added in the upstream-gaps round (row 21). */
+  key?: string;
+  /**
+   * The subject the course is keyed on (unified `courses.subject`): the piece (`method` `piece`), the section
+   * (`section`) or the deepest work (`work_year`); null for the other rules. Added in the upstream-gaps round.
+   */
+  subject?: Sid | null;
+  /** A `work_year` course's year sid (`year:5749`); null otherwise. Added in the upstream-gaps round. */
+  year?: Sid | null;
+  /**
+   * An English name, where the data has an English label for what the course is keyed on (unified
+   * `courses.name_en`), and how (`name_en_method`): `subject_label` (the piece's or section's `label_en`),
+   * `work_year_label` (the work's `label_en` and the year's). null otherwise; `name` is never translated.
+   * Added in the upstream-gaps round.
+   */
+  name_en?: string | null;
+  name_en_method?: 'subject_label' | 'work_year_label' | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1326,8 +1806,8 @@ export interface WorkSlice {
 // The mini-site registry: dist/mini/sites.json
 // ---------------------------------------------------------------------------
 
-/** The six groups of the collection's index (docs/concept-minisites.md). */
-export type MiniGroup = 'daily' | 'calendar' | 'sefarim' | 'voices' | 'table' | 'start';
+/** The groups of the collection's index (docs/concept-minisites.md): `rebbe` is the Rebbe's own voice, `voices` one teacher each. */
+export type MiniGroup = 'daily' | 'calendar' | 'sefarim' | 'rebbe' | 'voices' | 'table' | 'start';
 
 export type WaTheme = 'default' | 'awesome' | 'shoelace';
 export type WaPalette = 'default' | 'bright' | 'shoelace';
@@ -1349,6 +1829,10 @@ export interface CardTokens {
 export interface RegistryEntry {
   slug: string;
   name: Bilingual;
+  /** The name on the landing page's directory pills: site.json `short_name`, or `name` when the site sets none. */
+  short_name: Bilingual;
+  /** Other spellings the landing page's filter also matches (site.json `aka`), e.g. "זליגסון" beside "זעליגסאן". */
+  aka?: string[];
   /** At most 90 characters each. */
   tagline: Bilingual;
   group: MiniGroup;
@@ -1362,6 +1846,24 @@ export interface RegistryEntry {
   rotate?: { when: 'before_yom_tov' | 'otherwise' };
   /** Interface languages the site offers; chrome defaults to English everywhere (owner decision #9). */
   ui_langs: UiLang[];
+  /**
+   * The site's pages dedicated to one speaker, so the archive's speaker page can link to each
+   * (`minisites/build/generate.ts` `speakerPages`): the site's home when the site is one voice (`group`
+   * `voices` or `rebbe`) and one speaker holds more than half of its selected rows, and every page a module marks as one speaker's (a route
+   * variable `:speaker` holding a speaker id, or `PageSpec.speaker`: a rambam or tanya teacher, a
+   * hemshechim course), first pages only, the shallowest per speaker. Sorted by speaker, then path.
+   * Absent in registries written before data-gaps team 1.
+   */
+  speaker_pages?: SpeakerPage[];
+}
+
+/** One `RegistryEntry.speaker_pages` entry. */
+export interface SpeakerPage {
+  speaker: SpeakerId;
+  /** Collection path, the site's slug first: `/rambam/teachers/99/`. */
+  path: string;
+  /** The page's title (for the site's home, the site's name). */
+  title: Bilingual;
 }
 
 export interface Registry {

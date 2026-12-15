@@ -82,6 +82,13 @@ wa-button::part(base):active { transform: translateY(4px); box-shadow: none; }
 .b-cards > .ms-row { border: 2px solid var(--wa-color-surface-border); box-shadow: var(--wa-shadow-m); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-m); background: var(--wa-color-surface-raised); }
 .b-cards .ms-row-t { font-size: var(--wa-font-size-xl); font-weight: 800; line-height: 1.2; }
 .b-talks h2 { margin-block-end: var(--wa-space-xs); }
+/* At desktop width the cards go two across, a little smaller (check:heights). */
+@media (min-width: 64rem) {
+  .b-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wa-space-s); }
+  .b-cards > .ms-row { padding: var(--wa-space-s); grid-template-columns: auto minmax(0, 1fr); row-gap: var(--wa-space-2xs); }
+  .b-cards .ms-row-links { grid-column: 2; }
+  .b-cards .ms-row-t { font-size: var(--wa-font-size-l); }
+}
 
 /* Shared teacher-archive pieces (gurari/modules/lib.ts). */
 .t-no { inline-size: 2.2rem; block-size: 2.2rem; border: 2px solid currentColor; display: grid; place-items: center; font-family: var(--wa-font-family-code); font-weight: 700; font-size: 0.8rem; border-radius: 4px; box-sizing: border-box; }

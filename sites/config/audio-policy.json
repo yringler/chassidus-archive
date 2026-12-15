@@ -2,7 +2,8 @@
  "sources": {
   "r2": {"mode": "play", "download": true},
   "hm": {"mode": "play", "download": false, "link": "https://chassidus-content.com/{lang}/player/{hm_item_id}"},
-  "otzer": {"mode": "play", "download": false, "link": "https://otzerhachassidus.com/play/"}
+  "otzer": {"mode": "play", "download": false, "link": "https://otzerhachassidus.com/play/"},
+  "zichronos": {"mode": "play", "download": false}
  },
- "prefer": ["r2", "hm", "otzer"]
+ "prefer": ["r2", "hm", "otzer", "zichronos"]
 }

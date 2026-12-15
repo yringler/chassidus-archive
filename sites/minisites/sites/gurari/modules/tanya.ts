@@ -11,7 +11,7 @@
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
-import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, sections, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
+import { chunkGroups, pagePath, pagerHtml, PAGE_SIZE, pageTitle, runSections, sections, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { hebNum, num } from '../../../framework/shared/format';
 import { chaptersIn, courseOrder, oneTeacher, params, partX, numberedList, SEP, withoutCopies } from './lib';
 
@@ -126,11 +126,15 @@ const tanya: ModuleDef = {
     const back = index ? `<p class="t-tools"><a href="${esc(ctx.base + index.path)}">← ${bi('All of Tanya', 'כל התניא')}</a></p>` : '';
     // Chapters: collapsible groups (closed over 20 rows) with a chapter index.
     const secs: Sec[] = chunks.map((c): Sec => {
+      // A chapter taught in one language only: that column takes the full width, the other is its heading alone.
+      const one = LANGS.filter((l) => c.rows.some((r) => r.l === l)).length === 1;
       const cols = LANGS.map((l) => {
         const rs = c.rows.filter((r) => r.l === l);
-        const list = rs.length ? numberedList(ctx, rs, (r) => partX(r), { n: () => null }) : `<p class="ms-note">–</p>`;
-        return `<div class="g-col" data-l="${l}"><h3>${ctx.t(l)} <span class="ms-n">${num(rs.length)}</span></h3>${list}</div>`;
+        // A long column (the unsorted classes, mostly) folds into closed runs by date order.
+        const list = rs.length ? runSections(ctx, rs, (xs) => numberedList(ctx, xs, (r) => partX(r), { n: () => null }), { id: `ch-${c.group.n ?? 'x'}-${l}` }) : one ? '' : `<p class="ms-note">–</p>`;
+        return `<div class="g-col${one ? ' g-col-wide' : ''}" data-l="${l}"><h3>${ctx.t(l)} <span class="ms-n">${num(rs.length)}</span></h3>${list}</div>`;
       });
+      if (one) cols.sort((a, b) => a.length - b.length);
       const other = c.rows.filter((r) => r.l !== 'yi' && r.l !== 'en');
       const more = other.length ? `<div class="g-col g-col-wide"><h3>${ctx.t('other')}</h3>${numberedList(ctx, other, (r) => partX(r), { n: () => null })}</div>` : '';
       return { id: `ch-${c.group.n ?? 'x'}${c.cont ? '-c' : ''}`, label: `${chapterTitle(c.group.n)}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`, count: c.rows.length, body: `<div class="g-cols">${cols.join('')}${more}</div>` };

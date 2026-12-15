@@ -234,7 +234,10 @@ const roleOk = (r: RecordingDetail, sid: Sid): boolean => r.cal_role[sid] === 'o
 export function occRows(ctx: SiteCtx, sid: Sid): RecordingDetail[] {
   return ctx.cache(`mo:rows:${sid}`, () => {
     const day = isDaySid(sid);
-    return ctx.rows.filter((r) => r.cal.includes(sid) && roleOk(r, sid) && (day || !r.genre.includes('genre:daily')));
+    const rows = ctx.rows.filter((r) => r.cal.includes(sid) && roleOk(r, sid) && (day || !r.genre.includes('genre:daily')));
+    // A zichronos piece (part of a full recording, `zichronos.piece_of`) goes when its full recording is here too.
+    const ids = new Set(rows.map((r) => r.id));
+    return rows.filter((r) => !r.zichronos?.piece_of || !ids.has(r.zichronos.piece_of.id));
   });
 }
 

@@ -188,3 +188,9 @@ main[data-module="prose"] { --ms-column: 52rem; }
 .ms-row.is-current { background: transparent; box-shadow: inset 3px 0 0 var(--ms-ox); }
 .ms-btn { border-radius: 0; }
 .ms-group { border-radius: 0; }
+/* Home at desktop width: a slimmer finder and the most-taught maamarim in columns (check:heights). */
+@media (min-width: 64rem) {
+  .dh-find { margin-block: var(--wa-space-m); padding: var(--wa-space-m); }
+  .dh-find input { font-size: var(--wa-font-size-l); padding-block: 0.2em; }
+  .home-most .cat-list { columns: 3; column-gap: var(--wa-space-xl); }
+}

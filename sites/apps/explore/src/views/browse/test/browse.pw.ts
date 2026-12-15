@@ -55,9 +55,16 @@ function passes(o: number, f: F, except: string | null): boolean {
   for (const [g, sel] of Object.entries(f)) if (g !== except && !values(o, g).some((v) => sel.includes(v))) return false;
   return true;
 }
+/** A zichronos piece (index `pc`) is left out where its full recording is listed too: for a value, where the full recording passes and has it. */
+const pieceOf = (o: number): number | null => index.pc?.[o] ?? null;
 function brute(f: F, g: string): Map<V, number> {
   const out = new Map<V, number>();
-  for (let o = 0; o < index.n; o++) if (passes(o, f, g)) for (const v of values(o, g)) out.set(v, (out.get(v) ?? 0) + 1);
+  for (let o = 0; o < index.n; o++) {
+    if (!passes(o, f, g)) continue;
+    const full = pieceOf(o);
+    const fv = full !== null && passes(full, f, g) ? values(full, g) : [];
+    for (const v of values(o, g)) if (!fv.includes(v)) out.set(v, (out.get(v) ?? 0) + 1);
+  }
   return out;
 }
 
@@ -132,7 +139,7 @@ test('facet counts equal a brute-force count for 20 random filters', async ({ pa
     await ready(page);
     await openAll(page);
     let total = 0;
-    for (let o = 0; o < index.n; o++) if (passes(o, f, null)) total++;
+    for (let o = 0; o < index.n; o++) if (passes(o, f, null) && !(pieceOf(o) !== null && passes(pieceOf(o)!, f, null))) total++;
     expect(Number(await page.getAttribute('[data-testid=browse-total]', 'data-total')), url).toBe(total);
     const cache = new Map<string, Map<V, number>>();
     for (const [g, v, n] of await shown(page)) {
@@ -418,6 +425,38 @@ test('dock, phone: a filter change that moves the page does not reveal it', asyn
 // ---- grouping: an outline of the groups, each showing only its rows -------------------------
 
 const entries = (page: Page) => page.getByTestId('browse-outline-entry');
+const listHeight = (page: Page) => page.getByTestId('browse-rows').evaluate((e) => e.getBoundingClientRect().height);
+async function scrollToItem(page: Page, at: number): Promise<void> {
+  await page.getByTestId('browse-rows').evaluate((e, at) => scrollTo(0, e.getBoundingClientRect().top + scrollY + at * 60 - 200), at);
+  await page.locator(`.bx-it[data-at="${at}"]`).waitFor();
+}
+/**
+ * Every item of the (virtual) list, read by scrolling through it: its kind and how many
+ * recordings it stands for (a row 1, a closed series or set of parts its data-n, a heading 0).
+ */
+async function listed(page: Page): Promise<{ at: number; kind: string; n: number; nest: boolean }[]> {
+  const total = Math.round((await listHeight(page)) / 60);
+  const seen = new Map<number, { at: number; kind: string; n: number; nest: boolean }>();
+  for (let at = 0; at < total; at += 5) {
+    await scrollToItem(page, at);
+    await expect(page.locator('.bx-it .bx-ph')).toHaveCount(0);
+    const got = await page.locator('.bx-it[data-at]').evaluateAll((els) =>
+      els.map((e) => {
+        const at = Number(e.getAttribute('data-at'));
+        // Inside an opened series (indented under it).
+        const nest = !!e.querySelector(':scope > .bx-nest');
+        const f = e.querySelector('[data-testid="browse-series"], [data-testid="browse-fold"]');
+        if (f) return { at, nest, kind: f.getAttribute('data-testid') === 'browse-series' ? 'series' : 'fold', n: f.classList.contains('open') ? 0 : Number(f.getAttribute('data-n')) };
+        if (e.querySelector('.bx-gh')) return { at, nest, kind: 'heading', n: 0 };
+        if (e.querySelector('.bx-ph')) return { at, nest, kind: 'placeholder', n: NaN };
+        return { at, nest, kind: 'row', n: 1 };
+      }),
+    );
+    for (const x of got) if (x.kind !== 'placeholder') seen.set(x.at, x);
+  }
+  expect(seen.size, 'every item of the list was drawn').toBe(total);
+  return [...seen.values()].sort((a, b) => a.at - b.at);
+}
 
 test('grouped: an outline of the groups; an entry shows exactly its count', async ({ browser }) => {
   const { page, close } = await open(browser, DESKTOP, '/browse?group=speaker');
@@ -440,7 +479,26 @@ test('grouped: an outline of the groups; an entry shows exactly its count', asyn
   await expect(page.getByTestId('browse-total')).toHaveAttribute('data-total', n!);
   await expect(page.getByTestId('browse-outline')).toHaveCount(0);
   await expect(page.getByTestId('browse-group-pick')).not.toHaveValue('');
-  expect(await page.getByTestId('browse-rows').evaluate((e) => e.getBoundingClientRect().height)).toBe((Number(n) + 1) * 60);
+  // What the list draws accounts for exactly n recordings: a row is one, a collapsed series
+  // (Series order) or a folded set of parts counts its own rows, a heading none.
+  const drawn = await listed(page);
+  expect(drawn.reduce((a, x) => a + x.n, 0)).toBe(Number(n));
+  // A collapsed series opens to exactly the rows it counts.
+  const sec = drawn.find((x) => x.kind === 'series');
+  if (sec) {
+    const before = await listHeight(page);
+    await scrollToItem(page, sec.at);
+    await page.locator(`.bx-it[data-at="${sec.at}"] [data-testid="browse-series"] .bx-fold-btn`).click();
+    await expect.poll(() => listHeight(page)).toBeGreaterThan(before);
+    const open = await listed(page);
+    expect(open.reduce((a, x) => a + x.n, 0)).toBe(Number(n));
+    let inside = 0;
+    for (let i = open.findIndex((x) => x.at === sec.at) + 1; i < open.length && open[i]!.nest; i++) inside += open[i]!.n;
+    expect(inside).toBe(sec.n);
+    await scrollToItem(page, sec.at);
+    await page.locator(`.bx-it[data-at="${sec.at}"] [data-testid="browse-series"] .bx-fold-btn`).click();
+    await expect.poll(() => listHeight(page)).toBe(before);
+  }
   // Removing its chip returns to the outline.
   await page.locator('.bx-chips .bx-chip').first().click();
   await expect(page.getByTestId('browse-outline')).toBeVisible();

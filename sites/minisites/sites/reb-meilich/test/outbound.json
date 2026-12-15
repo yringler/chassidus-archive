@@ -1,0 +1,279 @@
+{
+ "site": "reb-meilich",
+ "note": "Links leaving /reb-meilich/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/reb-meilich/",
+    "/reb-meilich/404.html",
+    "/reb-meilich/about/"
+   ],
+   "pages": 48
+  },
+  {
+   "href": "/hemshechim/samach-vav/",
+   "from": [
+    "/reb-meilich/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/eileh-toldos-noach/",
+   "from": [
+    "/reb-meilich/m/kb35tkj9h/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/hachodesh/",
+   "from": [
+    "/reb-meilich/m/k9uk84xxr/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-hamitzva/",
+   "from": [
+    "/reb-meilich/m/k6hqccxkq/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-imcha/",
+   "from": [
+    "/reb-meilich/m/kzuqoyyb/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-savo-ushavsa/",
+   "from": [
+    "/reb-meilich/m/k7fx3nhvr/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/kol-hashoneh/",
+   "from": [
+    "/reb-meilich/m/k22rrfb3c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayoleich/",
+   "from": [
+    "/reb-meilich/m/k48tv81g0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayomer-lech-lecha/",
+   "from": [
+    "/reb-meilich/m/kabwlvrk9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/yom-tov-shel-rosh-hashana/",
+   "from": [
+    "/reb-meilich/m/kaiiaptrb/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/zos-chukas/",
+   "from": [
+    "/reb-meilich/m/k591tmqr1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/025ae5652f/",
+   "from": [
+    "/reb-meilich/m/k8ne3kdd1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/05a47792c2/",
+   "from": [
+    "/reb-meilich/m/ka6j3r3k9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/19564483d3/",
+   "from": [
+    "/reb-meilich/m/kd5apaujv/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1daccb7e01/",
+   "from": [
+    "/reb-meilich/m/k74wh6kqm/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/25119e0ce5/",
+   "from": [
+    "/reb-meilich/m/k4tplcrdr/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2df60a261a/",
+   "from": [
+    "/reb-meilich/m/k18oze7d4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2fc6b45c14/",
+   "from": [
+    "/reb-meilich/m/ka9aofze/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/487f357dfe/",
+   "from": [
+    "/reb-meilich/m/kbl0wu8kw/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5228a71289/",
+   "from": [
+    "/reb-meilich/m/k1m6b0fb9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6063c19183/",
+   "from": [
+    "/reb-meilich/m/k7k8wnze8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6c9347b384/",
+   "from": [
+    "/reb-meilich/m/k115uhl07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6e9a12d41e/",
+   "from": [
+    "/reb-meilich/m/kdwimi8o6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/715df62bf9/",
+   "from": [
+    "/reb-meilich/m/k66xrs4pz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/8a59faa673/",
+   "from": [
+    "/reb-meilich/m/k5qcbme3y/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/92edb89a23/",
+   "from": [
+    "/reb-meilich/m/k40yvpcqj/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9fbc1bca69/",
+   "from": [
+    "/reb-meilich/m/k6kmh4pur/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b972a3d932/",
+   "from": [
+    "/reb-meilich/m/k987p7p7h/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c796a323ec/",
+   "from": [
+    "/reb-meilich/m/ka842xlak/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c9dde23f5f/",
+   "from": [
+    "/reb-meilich/m/k1abgcb4x/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d5b2bef7e1/",
+   "from": [
+    "/reb-meilich/m/kbstz2dwz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d9c9884197/",
+   "from": [
+    "/reb-meilich/m/k383zje4w/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/reb-meilich/m/k16ds8wab/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/reb-meilich/m/k283ppx17/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/reb-meilich/",
+    "/reb-meilich/404.html",
+    "/reb-meilich/about/"
+   ],
+   "pages": 48
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 503,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1005675",
+   "https://archive.shiurim.torahlearningtools.com/r/1005676",
+   "https://archive.shiurim.torahlearningtools.com/r/1005678",
+   "https://archive.shiurim.torahlearningtools.com/r/1005679",
+   "https://archive.shiurim.torahlearningtools.com/r/1005680"
+  ]
+ },
+ "source_links": {
+  "chabadlibrary.org": 1,
+  "chassidus-content.com": 298,
+  "otzerhachassidus.com": 1,
+  "www.chabad.org": 15
+ }
+}

@@ -1,0 +1,187 @@
+/* gopin: two columns of one page (docs/minisites/gopin.md). An open sefer with a Yiddish column
+   and a Hebrew column: quiet and studious, a serif Hebrew heading (David Libre) over a sans body
+   (Heebo), a deep violet brand. Each track has one colour used everywhere (door, grid cell, chip):
+   Yiddish warm ochre, Hebrew violet. The signature: the Tanya coverage grid and the Samach-Vav
+   gauge, rows of small cells. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "David Libre", "Source Serif 4", serif;
+  --wa-font-family-longform: "David Libre", "Source Serif 4", serif;
+  --wa-font-family-body: "Heebo", system-ui, sans-serif;
+  --wa-font-size-scale: 1.03;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.6;
+  --ms-column: 68rem;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #fbf9f4;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #f1ede4;
+  --wa-color-surface-border: #ddd5c6;
+  --wa-color-text-normal: #1f1a26;
+  --wa-color-text-quiet: #5a5363;
+  --wa-color-text-link: #4b2273;
+  --ms-track-yi: #8a5a00;
+  --ms-track-he: #5b2a86;
+  --ms-track-on: #ffffff;
+  --ms-track-yi-soft: #f6ead2;
+  --ms-track-he-soft: #ede3f7;
+  --ms-gap: #e9e4da;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #17141c;
+  --wa-color-surface-raised: #201c27;
+  --wa-color-surface-lowered: #110f15;
+  --wa-color-surface-border: #3a3346;
+  --wa-color-text-normal: #ede8f2;
+  --wa-color-text-quiet: #b0a8bb;
+  --wa-color-text-link: #cdb2ee;
+  --ms-track-yi: #e3b25c;
+  --ms-track-he: #c3a2ec;
+  --ms-track-on: #17141c;
+  --ms-track-yi-soft: #2e2615;
+  --ms-track-he-soft: #2a2236;
+  --ms-gap: #2a2531;
+}
+
+h1, h2, h3 { font-family: var(--wa-font-family-heading); letter-spacing: 0; }
+.ms-header { border-block-end: 3px double var(--wa-color-surface-border); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); }
+.ms-pagehead { border-block-end: 1px solid var(--wa-color-surface-border); padding-block-end: var(--wa-space-xs); margin-block-end: var(--wa-space-m); }
+.ms-hero h1 { font-size: var(--wa-font-size-4xl); }
+.ms-hero { border-block-end: 3px double var(--wa-color-surface-border); }
+
+/* Track chips and colour. */
+.gp-chip { display: inline-block; padding: 0.05em 0.55em; border-radius: 999px; font-size: var(--wa-font-size-xs); font-weight: 600; line-height: 1.5; vertical-align: 0.1em; color: var(--ms-track-on); background: var(--ms-track-he); }
+.gp-chip[data-l="yi"] { background: var(--ms-track-yi); }
+[data-l="yi"] { --gp-t: var(--ms-track-yi); --gp-soft: var(--ms-track-yi-soft); }
+[data-l="he"] { --gp-t: var(--ms-track-he); --gp-soft: var(--ms-track-he-soft); }
+.gp-track[data-l] .ms-pagehead { border-block-end: 3px solid var(--gp-t); }
+.gp-intro, .gp-note { color: var(--wa-color-text-quiet); max-inline-size: 46rem; }
+.gp-links { margin-block: var(--wa-space-xs) var(--wa-space-m); font-size: var(--wa-font-size-s); }
+.gp-lead { color: var(--wa-color-text-quiet); font-weight: 400; }
+.gp-lead::after { content: " ·"; }
+.gp-langs { font-size: var(--wa-font-size-xs); font-weight: 400; }
+.gp-h-ch { color: var(--wa-color-text-quiet); font-weight: 400; }
+.gp-vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Home: the two track doors, like the two columns of a page. */
+.gp-tracks-doors ul { list-style: none; padding: 0; margin: var(--wa-space-l) 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--wa-space-m); }
+.gp-track-door { display: grid; gap: var(--wa-space-2xs); padding: var(--wa-space-m) var(--wa-space-l); border-radius: var(--wa-border-radius-l); background: var(--gp-soft); border-block-start: 6px solid var(--gp-t); color: var(--wa-color-text-normal); text-decoration: none; block-size: 100%; box-sizing: border-box; }
+.gp-track-door:hover { outline: 2px solid var(--gp-t); }
+.gp-td-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-2xl); font-weight: 700; color: var(--gp-t); }
+.gp-td-big { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-3xl); font-weight: 700; line-height: 1; }
+.gp-td-m, .gp-td-sub { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.gp-home-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wa-space-l); align-items: start; }
+.gp-start ol { padding-inline-start: 1.4em; margin: 0; }
+.gp-start li { margin-block: var(--wa-space-xs); }
+.gp-start a { text-decoration: none; display: inline-grid; }
+.gp-start-t { text-decoration: underline; text-underline-offset: 0.2em; }
+.gp-start-s { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.gp-seasons ul { list-style: none; padding: 0; margin: 0; columns: 2; }
+.gp-season { display: none; }
+.gp-season-h { font-weight: 600; margin-block: 0 var(--wa-space-2xs); }
+html:not([data-month]) .gp-season-none { display: block; }
+.gp-season-none { display: none; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+html[data-month="01"] .gp-season[data-m="01"], html[data-month="02"] .gp-season[data-m="02"], html[data-month="03"] .gp-season[data-m="03"],
+html[data-month="04"] .gp-season[data-m="04"], html[data-month="05"] .gp-season[data-m="05"], html[data-month="13"] .gp-season[data-m="13"],
+html[data-month="06"] .gp-season[data-m="06"], html[data-month="07"] .gp-season[data-m="07"], html[data-month="08"] .gp-season[data-m="08"],
+html[data-month="09"] .gp-season[data-m="09"], html[data-month="10"] .gp-season[data-m="10"], html[data-month="11"] .gp-season[data-m="11"],
+html[data-month="12"] .gp-season[data-m="12"] { display: block !important; }
+.gp-doors-h { margin-block-start: var(--wa-space-xl); }
+.ms-door { border-inline-start: 3px solid var(--wa-color-brand-30, #5b2a86); }
+
+/* Course boards. */
+.gp-courses { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; gap: var(--wa-space-s); }
+.gp-course { display: grid; grid-template-columns: 1fr minmax(9rem, 14rem); gap: var(--wa-space-s); align-items: center; padding: var(--wa-space-s) var(--wa-space-m); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-inline-start: 5px solid var(--gp-t, var(--wa-color-surface-border)); border-radius: var(--wa-border-radius-m); }
+.gp-course > a { display: grid; grid-template-columns: 3.2rem 1fr; column-gap: var(--wa-space-s); text-decoration: none; color: inherit; }
+.gp-big { grid-row: span 2; font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-2xl); font-weight: 700; color: var(--gp-t, var(--wa-color-text-normal)); text-align: center; line-height: 1.1; }
+.gp-big-u { font-size: 0.5em; font-weight: 400; color: var(--wa-color-text-quiet); }
+.gp-course-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.gp-span { font-weight: 400; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-m); }
+.gp-course-m { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.gp-pr .ms-progress { font-size: var(--wa-font-size-xs); }
+.gp-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wa-space-l); align-items: start; }
+.gp-tracks .gp-course { grid-template-columns: 1fr; }
+.gp-tracks > .gp-track > h2 { border-block-end: 3px solid var(--gp-t); padding-block-end: var(--wa-space-2xs); }
+
+/* Two columns: a chapter, a maamar, a day. */
+.gp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wa-space-l); align-items: start; }
+.gp-col > h2 { font-size: var(--wa-font-size-l); border-block-end: 3px solid var(--gp-t); padding-block-end: var(--wa-space-2xs); margin-block-end: var(--wa-space-s); }
+.gp-col:only-child { grid-column: 1 / -1; }
+.gp-gap { color: var(--wa-color-text-quiet); font-style: italic; padding: var(--wa-space-m); border: 1px dashed var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); }
+.gp-colsx { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--wa-space-m); }
+.gp-colh { font-size: var(--wa-font-size-s); margin-block: var(--wa-space-xs); }
+
+/* The coverage grid: a row of small cells per part, two marks a cell. */
+.gp-legend { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); display: flex; flex-wrap: wrap; gap: var(--wa-space-xs) var(--wa-space-m); align-items: center; }
+.gp-legend .gp-m { inline-size: 1rem; block-size: 0.8rem; display: inline-block; vertical-align: -0.1em; }
+.gp-legend-t { flex-basis: 100%; }
+.gp-cover { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.gp-grid { list-style: none; padding: 0; margin: var(--wa-space-s) 0 var(--wa-space-l); display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr)); gap: 4px; }
+.gp-cell > a, .gp-cell > span { display: grid; gap: 2px; padding: 3px; border-radius: var(--wa-border-radius-s); border: 1px solid var(--wa-color-surface-border); background: var(--wa-color-surface-raised); text-decoration: none; color: inherit; }
+.gp-cell > a:hover, .gp-cell > a:focus-visible { outline: 2px solid var(--wa-color-brand-30, #5b2a86); }
+.gp-cell-empty > span { background: transparent; border-style: dashed; color: var(--wa-color-text-quiet); }
+.gp-cell-n { font-size: var(--wa-font-size-xs); text-align: center; font-weight: 600; }
+.gp-marks { display: grid; grid-template-rows: 1fr 1fr; gap: 2px; }
+.gp-m { display: block; min-block-size: 1.05rem; border-radius: 2px; background: var(--gp-t); color: var(--ms-track-on); font-size: 0.7rem; line-height: 1.05rem; text-align: center; font-weight: 600; }
+.gp-m-empty { background: var(--ms-gap); }
+.gp-tpart { margin-block-end: var(--wa-space-xl); }
+.gp-tpart > h2 .ms-n, .gp-work > h2 .ms-n { font-size: var(--wa-font-size-s); font-weight: 400; }
+
+/* The Samach-Vav gauge: 42 cells a row, one row per track. */
+.gp-gauges { margin-block: var(--wa-space-m) var(--wa-space-l); padding: var(--wa-space-m); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); }
+.gp-gauge-h { margin: var(--wa-space-xs) 0; font-size: var(--wa-font-size-s); }
+.gp-gauge { list-style: none; padding: 0; margin: 0 0 var(--wa-space-s); display: grid; grid-template-columns: repeat(42, 1fr); gap: 2px; }
+.gp-g { block-size: 2rem; border-radius: 2px; background: var(--ms-gap); }
+.gp-g[data-l] { background: var(--gp-t); }
+.gp-g a { display: flex; align-items: center; justify-content: center; block-size: 100%; color: var(--ms-track-on); text-decoration: none; font-size: 0.65rem; font-weight: 600; }
+.gp-g a:hover, .gp-g a:focus-visible { outline: 2px solid var(--wa-color-text-normal); outline-offset: 1px; }
+.gp-gauge-scale { display: flex; justify-content: space-between; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); margin: 0; }
+.gp-mlist { columns: 2; column-gap: var(--wa-space-xl); padding-inline-start: 0; list-style: none; }
+.gp-mlist li { break-inside: avoid; margin-block-end: var(--wa-space-xs); }
+.gp-no { display: inline-block; min-inline-size: 1.6em; font-weight: 700; color: var(--wa-color-text-quiet); }
+.gp-when { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.gp-loose { margin-block-start: var(--wa-space-l); }
+
+/* Years, months, topics. */
+.gp-years { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--wa-space-s); }
+.gp-year a { display: grid; gap: var(--wa-space-3xs); padding: var(--wa-space-s) var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-raised); text-decoration: none; color: inherit; }
+.gp-year-n { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-2xl); font-weight: 700; color: var(--wa-color-text-link); }
+.gp-year-m { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.gp-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--wa-space-m) var(--wa-space-l); }
+.gp-month h2 { font-size: var(--wa-font-size-l); border-block-end: 1px solid var(--wa-color-surface-border); }
+.gp-days { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-m); }
+.gp-days li { margin: 0; }
+.gp-doors-s { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--wa-space-s); }
+.gp-doors-s a { display: grid; gap: var(--wa-space-3xs); padding: var(--wa-space-s) var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-inline-start: 3px solid var(--wa-color-brand-30, #5b2a86); border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-raised); text-decoration: none; color: inherit; }
+.gp-door-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; }
+.gp-up { color: var(--wa-color-text-quiet); font-weight: 400; }
+.gp-up::after { content: " ›"; }
+
+@media (max-width: 46rem) {
+  .gp-tracks-doors ul, .gp-home-pair, .gp-cols, .gp-tracks { grid-template-columns: 1fr; }
+  .gp-course { grid-template-columns: 1fr; }
+  .gp-mlist, .gp-seasons ul { columns: 1; }
+  .gp-gauge { grid-template-columns: repeat(21, 1fr); row-gap: 4px; }
+}
+
+/* Web Awesome indents list items; the site's grids and boards are not indented lists. */
+.gp-grid > li, .gp-gauge > li, .gp-courses > li, .gp-years > li, .gp-days > li, .gp-doors-s > li, .gp-mlist > li, .gp-tracks-doors li, .gp-seasons li { margin-inline-start: 0; }
+.gp-start-s, .gp-start .gp-chip { justify-self: start; }
+.gp-loose h3 .ms-n, .gp-loose h2 .ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+.gp-front { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); list-style: none; padding: 0; margin: 0 0 var(--wa-space-m); }
+.gp-front > li { margin-inline-start: 0; }
+.gp-front a { display: inline-flex; gap: var(--wa-space-2xs); align-items: center; padding: 2px var(--wa-space-xs); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); background: var(--wa-color-surface-raised); text-decoration: none; color: inherit; font-size: var(--wa-font-size-s); }
+.gp-front .gp-m { display: inline-block; min-inline-size: 1.4rem; }
+.gp-col > h2 .ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; }
+.gp-month-own { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; margin-inline-start: var(--wa-space-xs); }
+/* From 64rem a course card in the two tracks is tighter: its progress bar right under the counts. */
+@media (min-width: 64rem) {
+  .gp-tracks .gp-course { row-gap: 0; padding-block: var(--wa-space-xs); }
+  .gp-tracks .gp-course .ms-progress { margin-block: 0; }
+  .gp-tracks .gp-courses { gap: var(--wa-space-xs); }
+}
+@media (min-width: 64rem) {
+  main[data-module="site:tanya"] h2 { margin-block: var(--wa-space-m) var(--wa-space-2xs); }
+  main[data-module="site:tanya"] h3 { margin-block: var(--wa-space-s) var(--wa-space-2xs); }
+}

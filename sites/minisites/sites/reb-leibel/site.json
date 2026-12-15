@@ -1,0 +1,989 @@
+{
+ "slug": "reb-leibel",
+ "name": {
+  "en": "Reb Leibel Altein",
+  "he": "ר' ליבל אלטיין"
+ },
+ "tagline": {
+  "en": "His courses in order: Tanya, the Rebbe Rashab's kuntresim and Samach-Vav, in Yiddish",
+  "he": "שיעוריו כסדר לימוד: תניא, קונטרסי הרש\"ב והמשך תרס\"ו, באידיש"
+ },
+ "group": "voices",
+ "ui_langs": [
+  "en",
+  "he"
+ ],
+ "dir_default": "rtl",
+ "wa": {
+  "theme": "default",
+  "palette": "default",
+  "brand": "blue",
+  "scheme": "light"
+ },
+ "brand_key": "#1f3a6b",
+ "fonts": [
+  "frank-ruhl-libre",
+  "assistant"
+ ],
+ "select": {
+  "speaker": 9
+ },
+ "featured": null,
+ "routes": [
+  {
+   "path": "/",
+   "module": "site:home",
+   "params": {
+    "start": {
+     "title": {
+      "en": "Start here",
+      "he": "להתחיל כאן"
+     },
+     "note": {
+      "en": "A suggested order, for owner review.",
+      "he": "סדר מוצע, לעיון."
+     },
+     "items": [
+      {
+       "course": "tanya",
+       "sub": {
+        "en": "Likkutei Amarim chapter by chapter, from chapter 1",
+        "he": "לקוטי אמרים פרק אחר פרק, מפרק א"
+       }
+      },
+      {
+       "course": "30673",
+       "sub": {
+        "en": "The first of the Rebbe Rashab's kuntresim",
+        "he": "הראשון מקונטרסי הרבי הרש\"ב"
+       }
+      },
+      {
+       "course": "30672",
+       "sub": {
+        "en": "Samach-Vav from its first maamar, Yom Tov shel Rosh Hashanah",
+        "he": "המשך תרס\"ו ממאמרו הראשון, יום טוב של ראש השנה"
+       }
+      },
+      {
+       "course": "600",
+       "sub": {
+        "en": "For English listeners: the same kuntres, taught in English",
+        "he": "למאזינים באנגלית: אותו קונטרס, נלמד באנגלית"
+       }
+      }
+     ]
+    },
+    "doors": [
+     {
+      "href": "/courses/",
+      "label": {
+       "en": "Courses",
+       "he": "סדר הלימוד"
+      },
+      "sub": {
+       "en": "Twelve courses in learning order, with your progress",
+       "he": "שנים עשר קורסים לפי סדר הלימוד, עם מעקב התקדמות"
+      }
+     },
+     {
+      "href": "/sefarim/",
+      "label": {
+       "en": "Sefarim",
+       "he": "ספרים"
+      },
+      "sub": {
+       "en": "Tanya, Samach-Vav, the kuntresim, Sefer HaMaamarim, Torah Or",
+       "he": "תניא, המשך תרס\"ו, הקונטרסים, ספר המאמרים, תורה אור"
+      },
+      "where": {
+       "has": [
+        "work",
+        "work:*"
+       ]
+      }
+     },
+     {
+      "href": "/parsha/",
+      "label": {
+       "en": "On the parsha",
+       "he": "על הפרשה"
+      },
+      "sub": {
+       "en": "Thoughts on the weekly parsha",
+       "he": "רעיונות על פרשת השבוע"
+      },
+      "where": {
+       "all": [
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "genre",
+           "genre:farbrengen"
+          ]
+         }
+        },
+        {
+         "has": [
+          "parsha",
+          "parsha:*"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "href": "/year/",
+      "label": {
+       "en": "Through the year",
+       "he": "במשך השנה"
+      },
+      "sub": {
+       "en": "Yomim tovim and special days",
+       "he": "ימים טובים וימים מיוחדים"
+      },
+      "where": {
+       "all": [
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "genre",
+           "genre:farbrengen"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "parsha",
+           "parsha:*"
+          ]
+         }
+        },
+        {
+         "has": [
+          "cal",
+          "cal:*"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "href": "/farbrengens/",
+      "label": {
+       "en": "Farbrengens",
+       "he": "התוועדויות"
+      },
+      "sub": {
+       "en": "By year, from 5755",
+       "he": "לפי שנה, משנת תשנ\"ה"
+      },
+      "where": {
+       "has": [
+        "genre",
+        "genre:farbrengen"
+       ]
+      }
+     },
+     {
+      "href": "/more/",
+      "label": {
+       "en": "More classes",
+       "he": "שיעורים נוספים"
+      },
+      "sub": {
+       "en": "The weekly Tanya shiur and other classes on no sefer, parsha or date",
+       "he": "השיעור השבועי בתניא ושיעורים נוספים שאינם על ספר, פרשה או תאריך"
+      },
+      "where": {
+       "all": [
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "genre",
+           "genre:farbrengen"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "parsha",
+           "parsha:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "cal",
+           "cal:*"
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/courses/",
+   "module": "site:courses",
+   "title": {
+    "en": "Courses",
+    "he": "סדר הלימוד"
+   },
+   "nav": {
+    "en": "Courses",
+    "he": "סדר הלימוד"
+   },
+   "params": {
+    "curriculum": [
+     {
+      "course": 444856782157,
+      "series": "736",
+      "key": "tanya",
+      "coverage": "work:tanya/likkutei_amarim",
+      "note": {
+       "en": "Chapter by chapter, from 1 to 49 (of 53) in the archive",
+       "he": "פרק אחר פרק, מא עד מט (מתוך נג) בארכיון"
+      }
+     },
+     {
+      "course": 788564440227,
+      "l": "yi",
+      "key": "30673"
+     },
+     {
+      "course": 788564440227,
+      "l": "en",
+      "key": "600",
+      "note": {
+       "en": "The same kuntres, taught in English",
+       "he": "אותו קונטרס, נלמד באנגלית"
+      },
+      "name": {
+       "en": "In English",
+       "he": "באנגלית"
+      }
+     },
+     {
+      "course": 549706912090,
+      "key": "30667",
+      "coverage": "work:kuntres_haavoda"
+     },
+     {
+      "course": 751756905746,
+      "src": "hm",
+      "key": "30666"
+     },
+     {
+      "course": 48681319769,
+      "key": "30672"
+     },
+     {
+      "course": 288651496467,
+      "key": "30671"
+     },
+     {
+      "course": 512823353423,
+      "key": "30669"
+     },
+     {
+      "course": 1036739989133,
+      "key": "30668"
+     },
+     {
+      "course": 1047622254289,
+      "src": "hm",
+      "key": "30676"
+     },
+     {
+      "course": 459575440012,
+      "key": "30674"
+     },
+     {
+      "course": 317624952520,
+      "key": "30670"
+     }
+    ],
+    "intro": {
+     "en": "His HM classes as courses, in a suggested learning order (draft, for owner review): Tanya, then the Rebbe Rashab's kuntresim, then Hemshech Samach-Vav and maamarim of Sefer HaMaamarim. Your progress is kept on this device.",
+     "he": "שיעוריו בהיכל מנחם כקורסים, בסדר לימוד מוצע (טיוטה, לעיון): תניא, אחר כך קונטרסי הרבי הרש\"ב, ואחר כך המשך תרס\"ו ומאמרים מספר המאמרים. ההתקדמות נשמרת במכשיר זה."
+    },
+    "section_links": {
+     "work:kuntres_umaayan": "/sefarim/kuntres-umaayan/",
+     "work:kuntres_haavoda": "/sefarim/kuntres-haavoda/",
+     "work:kuntres_etz_hachaim": "/sefarim/kuntres-etz-hachaim/",
+     "work:hemshech_samach_vav": "/sefarim/samach-vav/",
+     "work:sefer_hamaamarim": "/sefarim/sefer-hamaamarim/",
+     "work:tanya": "/sefarim/tanya/"
+    }
+   }
+  },
+  {
+   "path": "/courses/:course/",
+   "module": "site:course",
+   "params": {
+    "next_up": true
+   }
+  },
+  {
+   "path": "/sefarim/",
+   "module": "site:index",
+   "title": {
+    "en": "Sefarim",
+    "he": "ספרים"
+   },
+   "nav": {
+    "en": "Sefarim",
+    "he": "ספרים"
+   },
+   "params": {
+    "by": "work",
+    "where": {
+     "has": [
+      "work",
+      "work:*"
+     ]
+    },
+    "skip": [
+     "work:kuntresim"
+    ],
+    "intro": {
+     "en": "His classes by sefer. Tanya by chapter, Samach-Vav by maamar in the hemshech's order, the kuntresim by class, Sefer HaMaamarim, Torah Or and Likkutei Torah by maamar; the rest as a list.",
+     "he": "שיעוריו לפי ספר. תניא לפי פרק, המשך תרס\"ו לפי מאמר כסדר ההמשך, הקונטרסים לפי שיעור, ספר המאמרים, תורה אור ולקוטי תורה לפי מאמר; השאר כרשימה."
+    },
+    "extra": [
+     {
+      "href": "/parsha/",
+      "label": {
+       "en": "On the parsha",
+       "he": "על הפרשה"
+      },
+      "sub": {
+       "en": "Classes on no sefer",
+       "he": "שיעורים שאינם על ספר"
+      },
+      "where": {
+       "all": [
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "genre",
+           "genre:farbrengen"
+          ]
+         }
+        },
+        {
+         "has": [
+          "parsha",
+          "parsha:*"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "href": "/year/",
+      "label": {
+       "en": "Through the year",
+       "he": "במשך השנה"
+      },
+      "sub": {
+       "en": "Classes on no sefer",
+       "he": "שיעורים שאינם על ספר"
+      },
+      "where": {
+       "all": [
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "genre",
+           "genre:farbrengen"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "parsha",
+           "parsha:*"
+          ]
+         }
+        },
+        {
+         "has": [
+          "cal",
+          "cal:*"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "href": "/more/",
+      "label": {
+       "en": "More classes",
+       "he": "עוד שיעורים"
+      },
+      "sub": {
+       "en": "Not filed anywhere else",
+       "he": "שלא נכנסו למדור אחר"
+      },
+      "where": {
+       "all": [
+        {
+         "not": {
+          "has": [
+           "work",
+           "work:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "genre",
+           "genre:farbrengen"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "parsha",
+           "parsha:*"
+          ]
+         }
+        },
+        {
+         "not": {
+          "has": [
+           "cal",
+           "cal:*"
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "path": "/sefarim/:key/",
+   "module": "site:index",
+   "params": {
+    "by": "work",
+    "where": {
+     "has": [
+      "work",
+      "work:*"
+     ]
+    },
+    "skip": [
+     "work:kuntresim"
+    ],
+    "sort": "class",
+    "chips": [
+     "l"
+    ]
+   }
+  },
+  {
+   "path": "/sefarim/tanya/",
+   "module": "site:toc",
+   "params": {
+    "work": "work:tanya",
+    "hide_empty": true,
+    "grid": true
+   },
+   "title": {
+    "en": "Tanya",
+    "he": "תניא"
+   }
+  },
+  {
+   "path": "/sefarim/tanya/likkutei-amarim/:n/",
+   "module": "site:section",
+   "params": {
+    "work": "work:tanya/likkutei_amarim",
+    "group": "series"
+   }
+  },
+  {
+   "path": "/sefarim/tanya/shaar-hayichud/:n/",
+   "module": "site:section",
+   "params": {
+    "work": "work:tanya/shaar_hayichud",
+    "group": "series"
+   }
+  },
+  {
+   "path": "/sefarim/tanya/igeres-hateshuva/:n/",
+   "module": "site:section",
+   "params": {
+    "work": "work:tanya/igeres_hateshuva",
+    "group": "series"
+   }
+  },
+  {
+   "path": "/sefarim/tanya/igeres-hakodesh/:n/",
+   "module": "site:section",
+   "params": {
+    "work": "work:tanya/igeres_hakodesh",
+    "group": "series"
+   }
+  },
+  {
+   "path": "/sefarim/samach-vav/",
+   "module": "site:grouped",
+   "title": {
+    "en": "Hemshech Samach-Vav",
+    "he": "המשך תרס\"ו"
+   },
+   "params": {
+    "by": "hemshech",
+    "hemshech": "samach-vav",
+    "work": "work:hemshech_samach_vav",
+    "where": {
+     "has": [
+      "work",
+      "work:hemshech_samach_vav"
+     ]
+    },
+    "others_hemshech": "/hemshechim/samach-vav/m/:key/",
+    "links": [
+     {
+      "href": "/courses/30672/",
+      "label": {
+       "en": "As courses, from maamar 1",
+       "he": "כקורסים, ממאמר א"
+      }
+     }
+    ],
+    "intro": {
+     "en": "His classes on the hemshech, maamar by maamar in the hemshech's order. Each maamar links to every teacher's classes on it.",
+     "he": "שיעוריו על ההמשך, מאמר אחר מאמר כסדרו. כל מאמר מקשר לשיעורי כל מגידי השיעור עליו."
+    }
+   }
+  },
+  {
+   "path": "/sefarim/sefer-hamaamarim/",
+   "module": "site:grouped",
+   "title": {
+    "en": "Sefer HaMaamarim",
+    "he": "ספר המאמרים"
+   },
+   "params": {
+    "by": "piece",
+    "work": "work:sefer_hamaamarim",
+    "where": {
+     "has": [
+      "work",
+      "work:sefer_hamaamarim"
+     ]
+    },
+    "others": "/maamarim/m/:piece/",
+    "note": {
+     "en": "Some Otzar HaChassidus recordings here may be the same lectures as the Heichal Menachem class beside them, cut into shorter parts. The archive does not link the two yet, so both are listed.",
+     "he": "ייתכן שחלק מהקלטות אוצר החסידות כאן הן אותם שיעורים כמו השיעור מהיכל מנחם שלידן, חתוכים לחלקים קצרים יותר. הארכיון עדיין אינו מקשר ביניהם, ולכן שניהם מופיעים."
+    },
+    "intro": {
+     "en": "The maamarim he taught from the Sefer HaMaamarim volumes, by year.",
+     "he": "המאמרים שלימד מכרכי ספר המאמרים, לפי שנה."
+    }
+   }
+  },
+  {
+   "path": "/sefarim/torah-or/",
+   "module": "site:grouped",
+   "title": {
+    "en": "Torah Or",
+    "he": "תורה אור"
+   },
+   "params": {
+    "by": "piece",
+    "work": "work:torah_or",
+    "where": {
+     "has": [
+      "work",
+      "work:torah_or"
+     ]
+    },
+    "others": "/maamarim/m/:piece/",
+    "intro": {
+     "en": "By maamar, in the order of the parshiyos.",
+     "he": "לפי מאמר, כסדר הפרשיות."
+    }
+   }
+  },
+  {
+   "path": "/sefarim/likkutei-torah/",
+   "module": "site:grouped",
+   "title": {
+    "en": "Likkutei Torah",
+    "he": "לקוטי תורה"
+   },
+   "params": {
+    "by": "piece",
+    "work": "work:likkutei_torah",
+    "where": {
+     "has": [
+      "work",
+      "work:likkutei_torah"
+     ]
+    },
+    "others": "/maamarim/m/:piece/",
+    "intro": {
+     "en": "By maamar, in the order of the parshiyos.",
+     "he": "לפי מאמר, כסדר הפרשיות."
+    }
+   }
+  },
+  {
+   "path": "/sefarim/kuntres-umaayan/",
+   "module": "site:grouped",
+   "title": {
+    "en": "Kuntres UMaayan",
+    "he": "קונטרס ומעין"
+   },
+   "params": {
+    "by": "unit",
+    "work": "work:kuntres_umaayan",
+    "where": {
+     "has": [
+      "work",
+      "work:kuntres_umaayan"
+     ]
+    },
+    "intro": {
+     "en": "Two courses on the kuntres: in Yiddish and in English.",
+     "he": "שני קורסים על הקונטרס: באידיש ובאנגלית."
+    }
+   }
+  },
+  {
+   "path": "/sefarim/kuntres-haavoda/",
+   "module": "site:grouped",
+   "title": {
+    "en": "Kuntres HaAvoda",
+    "he": "קונטרס העבודה"
+   },
+   "params": {
+    "by": "unit",
+    "work": "work:kuntres_haavoda",
+    "where": {
+     "has": [
+      "work",
+      "work:kuntres_haavoda"
+     ]
+    },
+    "intro": {
+     "en": "By class, parts in order.",
+     "he": "לפי שיעור, החלקים כסדרם."
+    }
+   }
+  },
+  {
+   "path": "/sefarim/kuntres-etz-hachaim/",
+   "module": "site:grouped",
+   "title": {
+    "en": "Kuntres Etz HaChaim",
+    "he": "קונטרס עץ החיים"
+   },
+   "params": {
+    "by": "unit",
+    "work": "work:kuntres_etz_hachaim",
+    "where": {
+     "has": [
+      "work",
+      "work:kuntres_etz_hachaim"
+     ]
+    },
+    "note": {
+     "en": "Some Otzar HaChassidus recordings here may be the same lectures as the Heichal Menachem class beside them, cut into shorter parts. The archive does not link the two yet, so both are listed.",
+     "he": "ייתכן שחלק מהקלטות אוצר החסידות כאן הן אותם שיעורים כמו השיעור מהיכל מנחם שלידן, חתוכים לחלקים קצרים יותר. הארכיון עדיין אינו מקשר ביניהם, ולכן שניהם מופיעים."
+    },
+    "intro": {
+     "en": "By class, parts in order.",
+     "he": "לפי שיעור, החלקים כסדרם."
+    }
+   }
+  },
+  {
+   "path": "/parsha/",
+   "module": "site:grouped",
+   "title": {
+    "en": "On the parsha",
+    "he": "על הפרשה"
+   },
+   "nav": {
+    "en": "Parsha",
+    "he": "פרשה"
+   },
+   "params": {
+    "by": "parsha",
+    "where": {
+     "all": [
+      {
+       "not": {
+        "has": [
+         "work",
+         "work:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "has": [
+         "genre",
+         "genre:farbrengen"
+        ]
+       }
+      },
+      {
+       "has": [
+        "parsha",
+        "parsha:*"
+       ]
+      }
+     ]
+    },
+    "links": [
+     {
+      "href": "/year/",
+      "label": {
+       "en": "Through the year",
+       "he": "במשך השנה"
+      }
+     }
+    ],
+    "intro": {
+     "en": "Classes on the weekly parsha that are on no sefer, in the order of the Torah.",
+     "he": "שיעורים על פרשת השבוע שאינם על ספר, כסדר התורה."
+    },
+    "nest": "chumash"
+   }
+  },
+  {
+   "path": "/year/",
+   "module": "site:grouped",
+   "title": {
+    "en": "Through the year",
+    "he": "במשך השנה"
+   },
+   "nav": {
+    "en": "The year",
+    "he": "השנה"
+   },
+   "params": {
+    "by": "cal",
+    "where": {
+     "all": [
+      {
+       "not": {
+        "has": [
+         "work",
+         "work:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "has": [
+         "genre",
+         "genre:farbrengen"
+        ]
+       }
+      },
+      {
+       "not": {
+        "has": [
+         "parsha",
+         "parsha:*"
+        ]
+       }
+      },
+      {
+       "has": [
+        "cal",
+        "cal:*"
+       ]
+      }
+     ]
+    },
+    "links": [
+     {
+      "href": "/parsha/",
+      "label": {
+       "en": "On the parsha",
+       "he": "על הפרשה"
+      }
+     },
+     {
+      "href": "/farbrengens/",
+      "label": {
+       "en": "Farbrengens",
+       "he": "התוועדויות"
+      }
+     }
+    ],
+    "intro": {
+     "en": "Classes for a day or season of the year that are on no sefer and no parsha, from Tishrei to Elul.",
+     "he": "שיעורים ליום או לזמן בשנה שאינם על ספר ולא על פרשה, מתשרי עד אלול."
+    }
+   }
+  },
+  {
+   "path": "/more/",
+   "module": "site:grouped",
+   "title": {
+    "en": "More classes",
+    "he": "עוד שיעורים"
+   },
+   "params": {
+    "by": "unit",
+    "where": {
+     "all": [
+      {
+       "not": {
+        "has": [
+         "work",
+         "work:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "has": [
+         "genre",
+         "genre:farbrengen"
+        ]
+       }
+      },
+      {
+       "not": {
+        "has": [
+         "parsha",
+         "parsha:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "has": [
+         "cal",
+         "cal:*"
+        ]
+       }
+      }
+     ]
+    },
+    "links": [
+     {
+      "href": "/sefarim/",
+      "label": {
+       "en": "Sefarim",
+       "he": "ספרים"
+      }
+     }
+    ],
+    "intro": {
+     "en": "Classes with no sefer, parsha or date in the data, by the class they belong to.",
+     "he": "שיעורים שאין להם בנתונים ספר, פרשה או תאריך, לפי השיעור שהם שייכים אליו."
+    }
+   }
+  },
+  {
+   "path": "/farbrengens/",
+   "module": "timeline",
+   "title": {
+    "en": "Farbrengens",
+    "he": "התוועדויות"
+   },
+   "nav": {
+    "en": "Farbrengens",
+    "he": "התוועדויות"
+   },
+   "params": {
+    "where": {
+     "has": [
+      "genre",
+      "genre:farbrengen"
+     ]
+    }
+   }
+  },
+  {
+   "path": "/farbrengens/:year/",
+   "module": "timeline",
+   "params": {
+    "where": {
+     "has": [
+      "genre",
+      "genre:farbrengen"
+     ]
+    }
+   }
+  },
+  {
+   "path": "/about/",
+   "module": "prose",
+   "params": {
+    "file": "about"
+   },
+   "title": {
+    "en": "About",
+    "he": "אודות"
+   },
+   "nav": {
+    "en": "About",
+    "he": "אודות"
+   }
+  }
+ ]
+}

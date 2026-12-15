@@ -40,7 +40,7 @@ Home
 ├── Calendar            parsha (54) · month → day (386 days) · named days (15)
 ├── Topics              topics (155) · tags (515) · people (76) · genres (10) · years (141)
 ├── Series              628 series · 111 teacher-archive folders
-├── Sources             the two original trees, as their sites arrange them
+├── Sources             the two original trees, as their sites arrange them · zichronos.app's own arrangement
 └── Search
 ```
 
@@ -71,6 +71,7 @@ URLs are ASCII, lower case, with no trailing slash and no query strings for cont
 | Series index, series | `/series`, `/series/<ser_id>` | **[V]** 628 + 7 second pages (series of 201–400 recordings) |
 | Teacher archive, folder | `/teachers/<gurari\|baras>`, `/teachers/<name>/<k>` | **[V]** 2 + 111 (93 + 18) |
 | Source trees | `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` | **[V]** 2,450 HM categories that have children; the otzer work and topic terms (`../otzer/data/taxonomy/terms.json`; speaker and language terms get no page) |
+| zichronos.app hub | `/sources/zichronos`, `/sources/zichronos/year`, `/sources/zichronos/year/<month key>`, `/sources/zichronos/{full,short,hebrew}`, `/sources/zichronos/subjects`, `/sources/zichronos/subjects/<key>` | **[V]** 255: 1 + 1 + 12 + 3 + 1 + 237 ([zichronos](#zichronos)) |
 | Search | `/search` | 1 |
 | About, data, credits, 404 | `/about`, `/about/data`, `/about/credits`, `/404` | 4 |
 | Further pages of lists | `…/page/2` | **[V]** 96 at 200 rows a page (80 speaker slices and scopes, 7 series, 9 otzer terms); no list has a third page ([pagination](#pagination-and-outlines)) |
@@ -114,6 +115,7 @@ The page for one audio file. It is the canonical URL every other site links to.
 | More on this piece | up to 10 other recordings of the same `piece_sid` by other speakers, then a link to the piece page (385 pieces have two or more speakers **[V]**) |
 | Where it sits on the source | the HM category path(s) (`hm_category_ids` → `sources/hm-categories.json`) or the otzer terms, each linking into `/sources/…` |
 | Tanya Yomi portion | daily-Tanya rows only (`tanya_portion`, pipeline d1-10): "Part of: End of Likkutei Amarim · Chapter 37 (Regular year)", each chapter linked, and "The other classes on this day's portion" to `#ty-<tyid>` on the chapter page. The cycle is the portion's, never a date's |
+| zichronos.app | zichronos rows only (`RecordingDetail.zichronos`, pipeline d1-11, `a2/zichronos.ts` `recordingBlock`): "The Rebbe's own voice" (`rebbe_voice`); a piece's "Also inside a full recording: <full> from 5:00 (part 2 of 17)" (`piece_of`); a copy's "the same recording" (`same_as`); the description (`desc`, newlines kept by CSS, never split); facts: Rabbi Seligson's number (`n`), the listing, Through the year (`year_place` → its hub day), years named in the title (`title_heb_years` → year pages), Spotify (`spotify_url`); "In Rabbi Seligson's index" (`subjects` → hub subject pages); **Parts** (`installments`): each start time is `/r/<id>?t=<s>` with `data-seek`, so `seek.js` plays the page's player from there (the player reads `?t=` without it), the title, and "also posted on its own" for each piece (`installments[].pieces`); a piece shows its full recording's parts in a closed fold, its own marked. Breadcrumbs: Sources › Zichronos of the Rebbe › the month or listing page (a piece: through its full recording) |
 | Notes | a plain sentence per public flag: `otzer_no_speaker`, `lang_conflict`, speaker conflicts (104 flags **[V]**). `from_title:*` is not shown |
 | Transcript | an empty `<section id="transcript">` that is not rendered until `transcripts/` has a row for the id (see [Room for transcripts](#room-for-transcripts)) |
 
@@ -189,6 +191,7 @@ One list template: label in both languages, aliases (`subjects.json` `aliases`),
 
 - `/series`: one page (owner, 2026-12-10): a contents line of seforim, then a section per top-level work, largest first, with its series grouped by speaker (a line per speaker, his series under it, series of one part together). No paging. **[V]** 628 series, 296 with at least 5 recordings, median 4.
 - Series page: the recordings in order (`part_no`, then id; `seriesRows`: a copy whose canonical recording is in the same series is left out, a copy whose canonical is elsewhere stays, and every count of a series is this length, **[V]** 4 series lose 7 rows), "Play from the start", the linked series on the other site (`../unified/data/series_links/`, tier A shown as "the same series", tier B as "may be the same"). Up to 400 recordings, 200 a page; over 400 (**[V]** one: Reb Yoel Kahn on Sefer HaMaamarim, `/series/1001575`, 639) one page in series order, each run of one volume (the deepest section, else work) under its own heading, with a contents line of the runs instead of page numbers.
+- Series page, row 26: an HM copy of a course that no recording has as its series (`Series.mirror_of`; HM files many maamarim by volume and by parsha) says so and links to the series that lists its recordings, instead of showing an empty list alone (**[V]** 84 copies, e.g. `/series/35234` → `/series/32259`). A series id a rule change retired (`series-retired.json`) is a redirect stub to the series its recordings are in now (**[V]** 10, e.g. `/series/51178` → `/series/51185`).
 - HM series labels are category paths (`אידיש / ספרים / … / Series #1`); the page shows the last two segments as the title and the rest as breadcrumbs. otzer series labels are synthetic (`work:torah_or | אידיש | 22 classes`) **[V]** and are replaced by "<work> — <speaker> (<language>)" built from the row's columns.
 
 ### Teacher archives
@@ -198,6 +201,19 @@ One list template: label in both languages, aliases (`subjects.json` `aliases`),
 ### Sources
 
 The HM category tree and the otzer term tree, for people who know the original sites. A node page lists its children; a leaf with items links to its `/c/<uid>` or `/r/<id>`. **[V]** No HM node has more than 84 children, so no node needs paging. An HM node lists every item filed directly in it (no silent cut at 200; **[V]** no node with children has more than 200 such items: the six large categories, up to 990, are leaves and so class pages). An otzer term lists its recordings by class, 200 a page; over 400 (**[V]** 3 terms: Rosh Hashanah 473, Hemshech 5666 562, Geulah and Moshiach 402) one page as an outline of classes (`classOutline`): grouped by speaker with series subheadings, each class one line linking to `/c/<uid>` with its parts (the count of that page), single recordings listed as rows.
+
+<a id="zichronos"></a>
+### zichronos.app hub `/sources/zichronos`
+
+zichronos.app (*Zichronos of the Rebbe*, Reb Michoel Seligson, pipeline d1-11/12) in its own arrangement; `pages/zichronos.ts`, rules in `pages/a2/zichronos.ts`. Every page reads fields only (`RecordingDetail.zichronos`, `sources/zichronos-subjects.json`, index `src` / `dup` / `pc`).
+
+- **Counting.** The hub counts the rows of the headline totals: no copy (`dup`), no piece (`pc`). **[V]** 493. Each sits in exactly one place: **Through the year** (233: listed `full`/`short`/`hebrew` with a `year_place`), else its **listing page** (full 132, short 115, Hebrew 12: no `year_place`), else "Not listed on zichronos.app on its own" on the hub (1). So no page lists what a narrower page holds, and every count on the hub opens a page with exactly that many rows.
+- **Hub.** Lede, a short intro, the ways in with counts, the months as chips, the Rebbe's own voice (6 counted clips, `rebbe_voice`), the unlisted row.
+- **Through the year** `/sources/zichronos/year`: the site's twelve months (`month_order`) as a year grid (C4) of days with counts, each day opening its group on the month page. **Month** `/sources/zichronos/year/<month_key>`: previous/next month, a month grid and "The month as a whole" (`day_order` 0, also Zos Chanuka, 32) as the index, a group per day (label: the archive's calendar subject of `year_place.cal`), closed over two screens but days of one or two rows open. Rows: full first, then the site's order (`feed_order`), led by "No. N". A recording in parts carries a closed fold "7 parts · 8 also posted on their own" with the parts list. A piece filed on a day where its full recording is not (**[V]** 59) is listed under "Also inside a longer recording" on its day, as a plain item (not a counted row), with its full recording and start time. The month line links the archive's calendar month (`cal` parent of the days, by majority).
+- **Listing pages** `/sources/zichronos/{full,short,hebrew}`: the listing's rows with no place in the year, in the site's order, in closed runs of 25 with a part strip (nothing in the data splits them: 123 of the 132 full ones have no title year), and the count of the listing's rows in Through the year with a link (no count link).
+- **Index** `/sources/zichronos/subjects`: the 237 subjects in five closed groups by `kind` (dates 26, occasions 21, months 8, years 17, topics 165), each a chip with its distinct recordings; days and months in the site's month order, years by year, topics in index order. **Subject** `/sources/zichronos/subjects/<key>`: previous/next in its kind, the archive subjects it maps to (`cal`, `year`, `topics` → every speaker's page on it), and its references in index order, each led by "No. N" and the index's label (`refs[].label`).
+- **Elsewhere.** `/sources` links the hub. A calendar day page whose sid is a hub day (`year_place.cal`) has the line "Zichronos of the Rebbe: the 7 recordings zichronos.app files under this day", linking that group (its count); a calendar month page links the hub month. In any speaker group (day pages, slices, the source outline) zichronos rows have their own subheading "Zichronos of the Rebbe · zichronos.app" (`bySeries`, they have no series). On **work, section, piece, chumash, parsha, topic, tag and person** pages (`STORY_FACETS`, owner decision with pipeline d1-12) zichronos rows are not in the class list or the Speakers table: they are listed after it under "Stories about this · Zichronos of the Rebbe" (selected by index `src`, never by title). Days, years and genres keep them in their lists. A subject's headline count still includes them (`Subject.total`).
+- **Speaker page.** A speaker with zichronos rows (Rabbi Seligson 98, the Rebbe 87 for the voice clips) gets a "Zichronos of the Rebbe" section before "What he teaches": how many of his counted recordings are from zichronos.app (plain text) and the hub's ways in (98) or the voice clips' link (87). On a long page these rows leave "Other recordings": the hub holds them. **[V]** Rabbi Seligson's page had 249 "Other recordings", 248 of them zichronos rows with no facet; now none.
 
 ### About
 
@@ -256,6 +272,7 @@ One custom element, `<tlt-player>`, from `packages/ui` (plain DOM, no framework,
 | `nav.js` | after the first play | 3 KB | audio across pages |
 | `filter.js` | list pages over 50 rows | 3 KB | filter the rendered rows by speaker, language, duration; text filter (opens the groups that hold matches) |
 | `sections.js` | pages with `details[data-sec]` groups | 0.6 KB | opens the groups around a `#target`; "Expand all / Collapse all" (hidden without script) |
+| `seek.js` | recording pages with parts (`a[data-seek]`, zichronos installments) | 0.3 KB | a part's time plays the page's player from there when it holds that recording; otherwise the link's `?t=` opens it there |
 | `search.js` + worker | `/search`, or first focus of the header box | 6 KB + the index | search |
 | `today.js` | home | 1.2 KB | today's date, parsha, Tanya portion with its chapters, Rambam |
 | Web Awesome components | only inside the search page and the mobile filter drawer, loaded on demand | **[V]** about 41 KB for the first component, see [stack.md](stack.md#web-awesome) | dialog, drawer, select |

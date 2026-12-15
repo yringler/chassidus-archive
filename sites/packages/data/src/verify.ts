@@ -11,9 +11,9 @@ import { readDataset, readJson, sha256 } from './io';
 import type { Summary, TeacherAudio, USubject } from './inputs';
 import {
   DATA_FILES, SLICE_PART_ROWS, speakerSlicePath, workSlicePath,
-  type AudioIndex, type CalendarCounts, type Cluster, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type TanyaYomi,
+  type AudioIndex, type CalendarCounts, type Cluster, type Course, type DetailChunk, type Luach, type Manifest, type Piece, type PlaySource, type RetiredSeries, type TanyaYomi,
   type RecordingDetail, type RecordingIndex, type SearchEntity, type Series, type SiteConfig, type Speaker, type SpeakerSlice,
-  type Subject, type Unit, type WorkSlice,
+  type Subject, type Unit, type WorkSlice, type ZichronosSubject,
 } from './types';
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -106,8 +106,19 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   check(C.LuachC, luach, DATA_FILES.luach);
   check(C.CalendarCountsC, calCounts, DATA_FILES.calendarCounts);
   if (manifest.files.some((f) => f.path === DATA_FILES.hemshechim)) check(C.arr(C.HemshechC), read(DATA_FILES.hemshechim), DATA_FILES.hemshechim);
+  // team 4 (d1-12): courses.json, and every course row is a recording ordinal
+  if (manifest.files.some((f) => f.path === DATA_FILES.courses)) check(C.arr(C.CourseC), read(DATA_FILES.courses), DATA_FILES.courses);
+  // row 26: series-retired.json, each `to` a series of series.json and no `id` one
+  if (manifest.files.some((f) => f.path === DATA_FILES.seriesRetired)) {
+    const ret = read<RetiredSeries[]>(DATA_FILES.seriesRetired);
+    check(C.arr(C.RetiredSeriesC), ret, DATA_FILES.seriesRetired);
+    const ids = new Set(series.map((s) => s.id));
+    for (const x of ret) if (ids.has(x.id) || !ids.has(x.to)) bad(`${DATA_FILES.seriesRetired}: ${x.id} -> ${x.to} is not retired -> live`);
+  }
   const tanyaYomi = manifest.files.some((f) => f.path === DATA_FILES.tanyaYomi) ? read<TanyaYomi>(DATA_FILES.tanyaYomi) : null;
   if (tanyaYomi) check(C.TanyaYomiC, tanyaYomi, DATA_FILES.tanyaYomi);
+  const zSubjects = manifest.files.some((f) => f.path === DATA_FILES.zichronosSubjects) ? read<ZichronosSubject[]>(DATA_FILES.zichronosSubjects) : null;
+  if (zSubjects) check(C.arr(C.ZichronosSubjectC), zSubjects, DATA_FILES.zichronosSubjects);
   const details: RecordingDetail[] = [];
   for (const p of expected.filter((x) => x.startsWith('recordings/detail/'))) {
     const c = read<DetailChunk>(p);
@@ -137,6 +148,7 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     gurari: teacherUploaded('gurari'),
     baras: teacherUploaded('baras'),
     folders: teacherFolders('gurari') + teacherFolders('baras'),
+    zichronos: readJson<{ rows: number }>(join(sitesRoot, '../zichronos/data/recordings/manifest.json')).rows,
   };
   const eq = (what: string, got: number, exp: number): void => {
     report.push(`${what.padEnd(28)} ${String(got).padStart(7)}   expected ${exp}${got === exp ? '' : '   MISMATCH'}`);
@@ -145,7 +157,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   eq('unified recordings', k.by_src.hm + k.by_src.otzer, want.unified);
   eq('gurari files', k.by_src.gurari, want.gurari);
   eq('baras files', k.by_src.baras, want.baras);
-  eq('recordings (index n)', n, want.unified + want.gurari + want.baras);
+  eq('zichronos recordings', k.by_src.zichronos ?? 0, want.zichronos);
+  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos);
   eq('unified speakers (+ Baras)', speakers.length - 1, want.speakers);
   const sidSet = new Set(subjects.map((s) => s.sid));
   const unifiedPresent = unifiedSids.filter((s) => sidSet.has(s)).length;
@@ -210,6 +223,12 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     if (u.match !== null && !unitIds.has(u.match)) bad(`unit ${u.uid}: match ${u.match} missing`);
   }
   for (const p of pieces) for (const o of p.r) if (!ordOk(o) || !details[o]?.canonical) bad(`piece ${p.sid}: member ${o} wrong`);
+  // upstream-gaps rows 21, 22: the sids the new fields name are subjects
+  for (const p of pieces) if (p.section !== undefined && !sidSet.has(p.section)) bad(`piece ${p.sid}: section ${p.section} is not a subject`);
+  for (const s of subjects) if (s.also_in && (!sidSet.has(s.also_in.sid) || (s.also_in.section !== null && !sidSet.has(s.also_in.section)))) bad(`subject ${s.sid}: also_in names a missing subject`);
+  if (manifest.files.some((f) => f.path === DATA_FILES.courses)) {
+    for (const c of read<Course[]>(DATA_FILES.courses)) for (const x of [c.subject, c.year]) if (x != null && !sidSet.has(x)) bad(`course ${c.id}: ${x} is not a subject`);
+  }
   for (const c of clusters) {
     if (!c.members.includes(c.canonical)) bad(`cluster ${c.id}: canonical not a member`);
     for (const m of c.members) if (!ids.has(m)) bad(`cluster ${c.id}: member ${m} missing`);
@@ -250,7 +269,37 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const dup = d.teacher?.duplicate_of ?? null;
     if (dup !== null && (!ids.has(dup) || dup === d.id || details[ids.get(dup) as number]?.teacher?.duplicate_of != null)) bad(`${d.id}: duplicate_of ${dup} is not a kept teacher file`);
     if ((dup !== null) !== d.flags.includes('teacher_duplicate')) bad(`${d.id}: teacher_duplicate flag disagrees with duplicate_of`);
-    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null)) bad(`${d.id}: index dup column disagrees with duplicate_of`);
+    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as`);
+  }
+  // ---- d1-11: zichronos. A copy names a zichronos row and has the flag; a piece's pc is its full recording's
+  // ordinal; installments' pieces point back; index subjects' references resolve; the row's sids are its places'.
+  for (const d of details) {
+    const z = d.zichronos;
+    if ((d.src === 'zichronos') !== (z !== undefined)) bad(`${d.id}: zichronos fields on a ${d.src} row`);
+    if (!z) {
+      if (index.pc && index.pc[d.o] !== null) bad(`${d.id}: pc set on a row that is no piece`);
+      continue;
+    }
+    if (d.id !== `z-${z.site_id}`) bad(`${d.id}: id is not z-<site_id>`);
+    if ((z.same_as !== null) !== d.flags.includes('zichronos_copy')) bad(`${d.id}: zichronos_copy flag disagrees with same_as`);
+    if (z.same_as !== null && details[ids.get(z.same_as) ?? -1]?.src !== 'zichronos') bad(`${d.id}: same_as ${z.same_as} is not a zichronos row`);
+    if ((z.piece_of !== null) !== d.flags.includes('zichronos_piece')) bad(`${d.id}: zichronos_piece flag disagrees with piece_of`);
+    const full = z.piece_of ? ids.get(z.piece_of.id) : undefined;
+    if (z.piece_of && full === undefined) bad(`${d.id}: piece_of ${z.piece_of.id} is no recording`);
+    if (index.pc && index.pc[d.o] !== (full ?? null)) bad(`${d.id}: index pc disagrees with piece_of`);
+    if ((z.listing === 'in_full') !== (z.piece_of !== null)) bad(`${d.id}: listing ${z.listing} disagrees with piece_of`);
+    for (const t of z.installments) for (const p of t.pieces) {
+      if (details[ids.get(p) ?? -1]?.zichronos?.piece_of?.id !== d.id) bad(`${d.id}: installment ${t.i} piece ${p} is not its piece`);
+    }
+    const want = [...(z.year_place ? [z.year_place.cal] : []), ...z.subject_cal].filter((x) => sidSet.has(x));
+    if (JSON.stringify([...new Set(want)]) !== JSON.stringify(d.cal)) bad(`${d.id}: cal ${d.cal.join(';')} is not its year place and subjects' sids`);
+    const facets = new Set([...d.topics ?? [], ...d.persons ?? [], ...d.work, ...d.parsha]);
+    for (const x of z.subject_topics) if (sidSet.has(x) && !facets.has(x)) bad(`${d.id}: subject topic ${x} is in no facet`);
+    if (!d.genre.includes('genre:story')) bad(`${d.id}: a zichronos row without genre:story`);
+  }
+  for (const zs of zSubjects ?? []) {
+    for (const x of [...zs.cal, ...zs.year, ...zs.topics]) if (!sidSet.has(x)) bad(`zichronos subject ${zs.name}: ${x} is not a subject`);
+    for (const r of zs.refs) if (index.id[r.o] !== r.id || index.src[r.o] !== 'zichronos') bad(`zichronos subject ${zs.name}: ref ${r.n} at ${r.o} is not ${r.id}`);
   }
   const kindOf = new Map(pieces.map((p) => [p.sid, p.kind]));
   for (const s of subjects) if (s.kind !== undefined && (s.facet !== 'piece' || (kindOf.has(s.sid) && kindOf.get(s.sid) !== s.kind))) bad(`subject ${s.sid}: kind ${s.kind} disagrees with pieces.json`);
@@ -267,7 +316,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   }
   const partsOk = (p: string, s: { part: number; parts: number; rows: RecordingDetail[] }, path: (part: number) => string): void => {
     if (p !== path(s.part) || s.part < 1 || s.part > s.parts) bad(`${p}: part ${s.part}/${s.parts} at the wrong path`);
-    if (s.rows.length > SLICE_PART_ROWS || (s.part < s.parts && s.rows.length !== SLICE_PART_ROWS)) bad(`${p}: ${s.rows.length} rows in part ${s.part}/${s.parts}`);
+    // d1-13: a part closes at SLICE_PART_ROWS rows or, earlier, at SLICE_PART_BYTES (build.ts paginate)
+    if (s.rows.length > SLICE_PART_ROWS || (s.part < s.parts && s.rows.length === 0)) bad(`${p}: ${s.rows.length} rows in part ${s.part}/${s.parts}`);
     for (let q = 1; q <= s.parts; q++) if (!onDisk.includes(path(q))) bad(`${p}: part ${q} (${path(q)}) is missing`);
     if (s.rows.some((r, i) => i > 0 && (s.rows[i - 1] as RecordingDetail).o >= r.o)) bad(`${p}: rows not in ordinal order`);
   };

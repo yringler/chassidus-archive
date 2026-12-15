@@ -58,6 +58,7 @@ The shell publishes two heights on `:root` for views that pin or float controls:
 | `/voices/*slug` | voices | a section or piece slug |
 | `/speakers`, `/speakers/:id` | speaker | `id` = speaker id |
 | `/timeline`, `/timeline/:year` | timeline | Hebrew year |
+| `/stories`, `/stories/:kind`, `/stories/:kind/:key` | stories | `kind` = `dates`, `occasions`, `months`, `years`, `topics` (Rabbi Seligson's index, `ZichronosSubject.kind`); `key` = `ZichronosSubject.key` |
 | `/queue` | queue (shell) | |
 
 Any other path shows the shell's "not found". Every path returns the shell on a hard reload (wrangler `not_found_handling: "single-page-application"`); `SAMPLE_URLS` in `routes.ts` is reloaded by the e2e test, so add one when you add a route.

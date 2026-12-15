@@ -1,0 +1,18 @@
+{
+ "dataset":"subjects",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":237,
+ "bytes":109205,
+ "fields":[
+  "key","subject_no","name","kind","month_key","month_name","month_order","day","end_month_key","end_day","heb_year","heb_year_end","calendar_method","ref_count","recording_ids","cal_sids","cal_sids_method","year_sids","year_sids_method","topic_sids",
+  "topic_speaker_ids","topic_sids_method"
+ ],
+ "built_by":"zichronos/scripts/build.py",
+ "shards":[
+  {"file":"ids-1554070781-941760273127.jsonl","rows":200,"key_min":1554070781,"key_max":941760273127,"bytes":92322,"sha256":"bc88bc30d7b61f92442b47d60f3590f3492c19af9e45dae616d08036bf5fffd3"},
+  {"file":"ids-944699770778-1097200491002.jsonl","rows":37,"key_min":944699770778,"key_max":1097200491002,"bytes":16883,"sha256":"b6cdef87feae8967daebe32df4d9a657c055e9a0be77be1219cce3ddb8438ead"}
+ ]
+}

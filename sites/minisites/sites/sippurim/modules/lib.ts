@@ -8,7 +8,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { ROW_LABELS, type SiteCtx } from '../../../build/context';
 import { renderRow, type RowData } from '../../../framework/shared/row';
 import { esc, toHtml } from '../../../framework/shared/vnode';
-import { chunkGroups, pagePath, pagerHtml, pageTitle, secId, sections, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
+import { chunkGroups, INDEX_MIN, pagePath, pagerHtml, pageTitle, secId, sections, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 
 export type Row = RecordingDetail;
 
@@ -82,7 +82,13 @@ export interface Group { key: string; title: string; rows: Row[]; anchor?: strin
 export interface GroupPage { chunks: Chunk<number>[]; paging: Paging; all: Row[]; groups: Group[] }
 
 /** Splits titled groups over pages (the framework's paging: page 1 at the path, then page/n/). */
-export function pageGroups(ctx: SiteCtx, path: string, title: { he: string; en: string }, vars: Record<string, string>, groups: Group[], size: number) {
+export function pageGroups(ctx: SiteCtx, path: string, title: { he: string; en: string }, vars: Record<string, string>, groups0: Group[], size: number) {
+  // Many groups of one story each (a teller's one-story series): those stories go together in one
+  // group at the end, so the page is a few groups and not dozens of one-row ones (R5, check:heights).
+  const singles = groups0.filter((g) => g.rows.length === 1);
+  const groups = groups0.length > INDEX_MIN && singles.length >= 6
+    ? [...groups0.filter((g) => g.rows.length > 1), { key: 'singles', anchor: 'singles', title: '<span class="ui-en">One story each</span><span class="ui-he" lang="he" dir="rtl">סיפור אחד בכל אחד</span>', rows: singles.flatMap((g) => g.rows) }]
+    : groups0;
   const pages = chunkGroups(ctx, groups.map((g, n) => ({ group: n, rows: g.rows })), size);
   const all = groups.flatMap((g) => g.rows);
   const labels = pages.map((c) => (groups.length > 1 && c[0] ? (groups[c[0].group]?.title ?? '') : ''));

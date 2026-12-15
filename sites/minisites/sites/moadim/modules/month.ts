@@ -14,6 +14,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hebNum, num } from '../../../framework/shared/format';
 import { MONTH_ORDER, group, pagePath, pagerHtml, PAGE_SIZE, pageTitle, secAllButton, siblings, sortInClass, type Paging } from '../../../framework/modules/util';
+import { sourceSplit } from './groups';
 import { civilHtml, hdOf, isDaySid, isMonthSid, isoOfHd, mmOf, monthLabel, monthStyle, namedOn, occBySid, occRows, occasions, occurrence, t2, todayIso, whenHtml, type Occ } from './lib';
 import { HDate } from '@hebcal/core';
 
@@ -217,7 +218,7 @@ const month: ModuleDef = {
     // Each run is a closed group; each date in it a heading (`d-MM-DD`) that the calendar links.
     const body = runs.map((r) => {
       const rs = r.segs.flatMap((g) => g.rows);
-      const inner = r.segs.map((g) => `<h3 class="ms-subhead"${g.group.cont ? '' : ` id="${esc(g.group.anchor)}"`}>${g.group.head}${g.group.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''} <span class="ms-n">${num(g.rows.length)}</span></h3>${ctx.list(g.rows, { toolbar: false, cls: 'ms-list-c' })}`).join('');
+      const inner = r.segs.map((g) => `<h3 class="ms-subhead"${g.group.cont ? '' : ` id="${esc(g.group.anchor)}"`}>${g.group.head}${g.group.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''} <span class="ms-n">${num(g.rows.length)}</span></h3>${sourceSplit(ctx, g.rows, (rs) => ctx.list(rs, { toolbar: false, cls: 'ms-list-c' }))}`).join('');
       return group(r.label, inner, { id: `g-${r.key}`, count: rs.length, hours: ctx.stats(rs).h, level: 2, open: false });
     }).join('');
     const pageRows = runs.flatMap((r) => r.segs.flatMap((g) => g.rows));

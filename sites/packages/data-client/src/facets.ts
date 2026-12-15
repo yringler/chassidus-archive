@@ -34,9 +34,21 @@ interface ValueRows {
   bits?: Bitset;
 }
 
+/**
+ * A zichronos piece (index `pc`, pipeline d1-11) and its full recording, with the values both rows
+ * have in each group: folding the piece away inside a value's rows needs both to carry the value.
+ */
+export interface PieceFold {
+  o: number;
+  full: number;
+  shared: Map<FacetGroup, FacetValue[]>;
+}
+
 export interface FacetIndex {
   n: number;
   groups: Map<FacetGroup, Map<FacetValue, ValueRows>>;
+  /** Every row with index `pc` set (empty in builds without the column). */
+  pieces: PieceFold[];
 }
 
 export function buildFacets(index: RecordingIndex, subjectFacet?: readonly Facet[]): FacetIndex {
@@ -74,7 +86,56 @@ export function buildFacets(index: RecordingIndex, subjectFacet?: readonly Facet
     for (const [v, l] of m) out.set(v, { rows: Uint32Array.from(l) });
     groups.set(g, out);
   }
-  return { n, groups };
+  const pieces: PieceFold[] = [];
+  const pc = index.pc;
+  if (pc) {
+    // The values of one row per group, as `put` filed them above.
+    const valuesOf = (o: number): Map<FacetGroup, FacetValue[]> => {
+      const m = new Map<FacetGroup, FacetValue[]>();
+      const one = (g: FacetGroup, v: FacetValue | null | undefined) => {
+        if (v === null || v === undefined) return;
+        const l = m.get(g);
+        if (l) l.push(v);
+        else m.set(g, [v]);
+      };
+      for (const s of index.f[o] ?? []) one(subjectFacet ? (subjectFacet[s] ?? 'f') : 'f', s);
+      one('sp', index.sp[o]);
+      one('l', index.l[o]);
+      one('src', index.src[o]);
+      one('se', index.se[o]);
+      const d = index.d[o];
+      if (d !== null && d !== undefined) one('dur', durationBucket(d));
+      one('canonical', index.c[o] == null && !index.dup?.[o] ? 1 : 0);
+      one('pl', index.pl[o]);
+      one('copy', inCluster[o]);
+      return m;
+    };
+    for (let o = 0; o < n; o++) {
+      const full = pc[o];
+      if (full === null || full === undefined) continue;
+      const a = valuesOf(o);
+      const b = valuesOf(full);
+      const shared = new Map<FacetGroup, FacetValue[]>();
+      for (const [g, vs] of a) {
+        const both = vs.filter((v) => b.get(g)?.includes(v));
+        if (both.length) shared.set(g, both);
+      }
+      pieces.push({ o, full, shared });
+    }
+  }
+  return { n, groups, pieces };
+}
+
+/**
+ * Leaves out of `rows` (in place) every zichronos piece whose full recording `rows` also holds
+ * (data-layer.md#zichronos: a list that shows each recording once reaches the piece from its full
+ * recording). The same rule as the archive's `canonical()` lists and the headline totals.
+ */
+export function foldPieces(fx: FacetIndex, rows: Bitset): Bitset {
+  const out: number[] = [];
+  for (const p of fx.pieces) if (rows.has(p.o) && rows.has(p.full)) out.push(p.o);
+  for (const o of out) rows.delete(o);
+  return rows;
 }
 
 function bits(fx: FacetIndex, vr: ValueRows): Bitset {
@@ -119,13 +180,14 @@ function countIn(fx: FacetIndex, rows: Bitset, vr: ValueRows): number {
 
 /**
  * Live counts: for each group (all, or `only`), each value's rows among those passing
- * the filter with that group left out.
+ * the filter with that group left out. `fold` leaves out zichronos pieces as `foldPieces` does.
  */
 export function counts(
   fx: FacetIndex,
   filter: Filter,
   base?: Bitset | null,
   only?: readonly FacetGroup[],
+  opts: { fold?: boolean } = {},
 ): Map<FacetGroup, Map<FacetValue, number>> {
   const out = new Map<FacetGroup, Map<FacetValue, number>>();
   let shared: Bitset | null = null;
@@ -136,6 +198,13 @@ export function counts(
     const rows = active ? select(fx, filter, base, g) : (shared ??= select(fx, filter, base));
     const c = new Map<FacetValue, number>();
     for (const [v, vr] of m) c.set(v, countIn(fx, rows, vr));
+    // With `fold`, each value counts what selecting it would list (`foldPieces`): a piece drops out
+    // where its full recording is among the rows and carries the same value.
+    if (opts.fold)
+      for (const p of fx.pieces) {
+        if (!rows.has(p.o) || !rows.has(p.full)) continue;
+        for (const v of p.shared.get(g) ?? []) c.set(v, c.get(v)! - 1);
+      }
     out.set(g, c);
   }
   return out;

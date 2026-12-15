@@ -18,6 +18,8 @@ import { bySpeaker, langChips, numParam, type Params } from '../../../framework/
 import { MORE, persons } from './about';
 import { CHAIN, collectionLabel, rand, rowHtml, storyPart, storyStats, type Row } from './lib';
 import { scopeLabel } from '../../_lib/headline';
+import { zStories } from './zichronos';
+import { tellerName } from '../../_lib/stories';
 
 interface Link { sid: string; years?: Bilingual; note?: Bilingual }
 interface Door { href: string; label: Bilingual; sub?: Bilingual; where?: unknown; max_s?: number }
@@ -146,6 +148,13 @@ ${langChips(ctx, ctx.rows)}
       out.push(`<section class="sp-tellers"><h2>${ctx.b(T.tellers)}${all}</h2><ul class="sp-cards">${tellers.join('')}</ul></section>`);
     }
 
+    // Zichronos of the Rebbe: a source of its own, under its own heading (modules/zichronos.ts).
+    const z = zStories(ctx);
+    const zHref = ctx.href('site:zichronos', () => true, {});
+    if (z.length && zHref) {
+      out.push(`<div class="sp-source-ways"><section class="sp-source"><h2>${ctx.b({ en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' })}</h2><ul class="sp-cards"><li class="sp-card"><a href="${esc(zHref)}"><span class="sp-card-t">${ctx.b(tellerName(ctx))}</span><span class="sp-card-note">${ctx.b({ en: 'Stories of the Rebbe he saw and heard, through the year (from zichronos.app)', he: 'סיפורים על הרבי שראה ושמע, לאורך השנה (מתוך zichronos.app)' })}</span><span class="sp-card-n">${storyStats(ctx, z)}</span></a></li></ul></section>`);
+    }
+
     // Doors.
     const doors = ((p['doors'] ?? []) as Door[]).map((d) => {
       let rows = ctx.filter(ctx.rows, d.where);
@@ -153,6 +162,8 @@ ${langChips(ctx, ctx.rows)}
       return `<li><a class="ms-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(d.label)}</span>${d.sub ? `<span class="ms-door-sub">${ctx.b(d.sub)}</span>` : ''}<span class="ms-door-n">${storyStats(ctx, rows)}</span></a></li>`;
     });
     if (doors.length) out.push(`<section class="sp-ways"><h2>${ctx.b(T.ways)}</h2><nav class="ms-doors"><ul>${doors.join('')}</ul></nav></section>`);
+    // The Zichronos card beside the doors (one row on a wide screen).
+    if (z.length && zHref) out.push('</div>');
     return out.join('\n');
   },
 };

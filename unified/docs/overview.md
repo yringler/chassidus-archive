@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Recordings (`data/recordings/`) | 8,971 files, 6,025 h | 26,178 items, 12,850 h | 35,149 |
 | Series (`data/series/`) | 194 | 434 | 628 |
-| Speakers (`data/speakers/`) | 58 presenters | | 208 unified speakers |
+| Speakers (`data/speakers/`) | 58 presenters | | 207 unified speakers (208 before the Wolosow merge, [speakers.md](speakers.md)) |
 
 - **Speakers.** 42 otzer presenters are merged with an HM author (28 exact, 14 strong), one is ambiguous between two, 15 are otzer-only and 150 are HM-only.
 - **Subjects.** 5,261 subject concepts (works, sections, parshiyos, calendar, rebbes, persons, genres, topics). 16,018 source labels map onto them: 15,033 by rule (tier A), 656 by the one-time LLM mapping (tier B), 329 to nothing.

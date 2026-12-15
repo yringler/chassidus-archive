@@ -166,6 +166,15 @@
 </div>
 
 {#snippet setList(gs: typeof sets, closed: boolean)}
+  {#if gs.length > 1 && closed}
+    <!-- Closed sets side by side, as the years are (.xv-gs); an opened one takes the full width. -->
+    <div class="xv-gs xv-sets">{@render sets_(gs, true)}</div>
+  {:else}
+    {@render sets_(gs, closed)}
+  {/if}
+{/snippet}
+
+{#snippet sets_(gs: typeof sets, closed: boolean)}
   {#each gs as g, gi (gi)}
     {#if gs.length > 1}
       <details data-sec open={!closed}>
@@ -295,6 +304,10 @@
   }
   .xv-gs details[open] {
     grid-column: 1 / -1;
+  }
+  /* Sets are named by their title: wider cells than the years'. */
+  .xv-sets {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   }
   .xv-parts summary :is(h3, h4) {
     flex: 1;

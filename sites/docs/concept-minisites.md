@@ -44,6 +44,21 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 | 16 | Rabbi Gurari's shiurim | `gurari` | 679 files, 487 h in R2 | medium, an existing following | build |
 | 17 | Moshiach and Geula | `geula` | 445 / 287 h | medium | build |
 | 18 | Rabbi Baras's classes | `baras` | 199 files, about 103 h [E] | small, an existing following | build |
+| 19 | Reb Michoel Seligson: *Zichronos of the Rebbe* stories through the year, and his Hayom Yom classes | `seligson` | 1,314 rows / 265 h: 493 counted stories (176 h) from zichronos.app + 417 archive classes (22 h) | medium-large, an existing following (podcast, WhatsApp) | build (2026-12-14; spec [minisites/seligson.md](minisites/seligson.md)) |
+| 20 | Reb Chaim Shalom Deutch: a course of study, Tanya, the kuntresim, Siddur and maamarim, each sefer in order | `reb-chaim-shalom` | 1,555 / 967 h | medium, Yiddish learners | build (2026-12-14; spec [minisites/reb-chaim-shalom.md](minisites/reb-chaim-shalom.md)) |
+| 21 | Reb Zalman Gopin: his classes as courses (Tanya, Samach-Vav, Sefer HaMaamarim) in Yiddish and Hebrew | `gopin` | 927 / 732 h | medium | build (2026-12-14; spec [minisites/gopin.md](minisites/gopin.md)) |
+| 22 | Reb Yosef Yitzchok Ofen: maamarim in depth, each a short course, by sefer, maamar and part | `ofen` | 711 / 681 h | medium, very committed | build (2026-12-14; spec [minisites/ofen.md](minisites/ofen.md)) |
+| 23 | Reb Leibel Altein: his courses in order (Tanya, the Rashab's kuntresim, Samach-Vav) in Yiddish | `reb-leibel` | 825 / 596 h | medium | build (2026-12-14; spec [minisites/reb-leibel.md](minisites/reb-leibel.md)) |
+| 24 | Reb Mendel Wechter: Tanya, maamarim and Likkutei Sichos by sefer, chapter and part | `wechter` | 820 / 444 h | medium | build (2026-12-14; spec [minisites/wechter.md](minisites/wechter.md)) |
+| 25 | Reb Shlomo Kaplan: one maamar at a time, session by session, in Yiddish and English | `reb-shlomo-kaplan` | 420 / 418 h | medium | build (2026-12-14; spec [minisites/reb-shlomo-kaplan.md](minisites/reb-shlomo-kaplan.md)) |
+| 26 | Reb Fishel Oster: the weekly Torah Or and Likkutei Torah shiur, the Rebbe's maamarim and sichos, farbrengens | `reb-fishel` | 587 / 396 h (about 28 h are unmarked duplicates) | medium, returns weekly | build (2026-12-14; spec [minisites/reb-fishel.md](minisites/reb-fishel.md)) |
+| 27 | Reb Yossi Jacobson: the English Tanya as a course reader (introduction, chapters 1–53, summations), Igeres HaTeshuva 1–6, and a Yiddish door | `jacobson` | 437 / 345 h: English 337 / 258 h, Yiddish 100 / 87 h | medium, English learners of Tanya | build (2026-12-14; spec [minisites/jacobson.md](minisites/jacobson.md)) |
+| 28 | Rabbi Baruch Wilhelm: one course of study, Tanya from start to finish, then Chassidus on the parsha | `baruch-wilhelm` | 715 / 344 h | medium | build (2026-12-14; spec [minisites/baruch-wilhelm.md](minisites/baruch-wilhelm.md)) |
+| 29 | Reb Meilich Zwiebel: maamarim line by line in Yiddish (Samach-Vav, 5665, the Rebbe's maamarim, Tanya) | `reb-meilich` | 572 / 319 h (about 211 distinct h: many classes are counted twice) | medium | build (2026-12-14; spec [minisites/reb-meilich.md](minisites/reb-meilich.md)) |
+| 30 | Reb Asher Farkash: his courses (a whole year of the Rashab's maamarim, Tanya by chapter, Yiddish parsha talks) | `farkash` | 531 / 309 h | medium | build (2026-12-14; spec [minisites/farkash.md](minisites/farkash.md)) |
+| 31 | Reb Zushe Alperovitz: one maamar line by line, thirteen whole courses and single-class maamarim | `reb-zushe` | 275 / 285 h | small-medium | build (2026-12-14; spec [minisites/reb-zushe.md](minisites/reb-zushe.md)) |
+
+Rows 20–31 are the speaker sites: every speaker with more than 250 counted hours has one or is covered by another site. The review, with the three speakers who do not get one and why, is [minisites/speaker-review.md](minisites/speaker-review.md).
 
 ### Dropped, and why
 
@@ -59,27 +74,48 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 | Likkutei Sichos | 430 / 327 h | Lives inside `parsha` (222 carry a parsha) |
 | The Rebbeim's lineage | `rebbe` facet covers 7 Rebbeim, but 102 / 52 h for the Mitteler Rebbe and 55 / 33 h for the Rebbe Maharash | Too uneven for a site of its own. The lineage is the navigation spine of `sippurim` and a view in `maamarim` |
 | Yechidus | 303 / 76 h | A section of `kol-rabbeinu` |
-| More single-speaker sites (R' Y.Y. Jacobson 437 / 345 h, R' Ch. Sh. Deutsch 1,555 / 967 h, R' Z. Gopin 927 / 732 h) | deep enough | Each is a one-config add with the `speaker` modules once `reb-yoel` proves the pattern. Owner's call which teachers want a site (open question) |
 
 ## The root index (`/`)
 
-The index is itself a small themed page, neutral on purpose so that the mini-sites carry the colour.
+The index is itself a small themed page, neutral on purpose so that the mini-sites carry the colour. Built by `sites/minisites/sites/_index/` (its README has the commands and checks). It holds 31 sites (2026-12-14: 15 topic collections and 16 teachers, every speaker over 250 hours among them) and is designed for more; nothing on it is written per site.
 
-- **Hero strip: "Today".** The Hebrew date, the parsha of the week and the nearest occasion, each a deep link: today's Tanya in `yomi`, this week's page in `parsha`, the coming date in `moadim`, and "on this day" in `kol-rabbeinu`. Computed in the Worker from the request's time zone (see Routing).
-- **Groups.** Mini-sites are grouped by *why you came*, not by data type:
+From top to bottom:
 
-  | Group | Mini-sites |
-  |---|---|
-  | Every day (לימוד יומי) | `yomi`, `rambam` |
-  | By the calendar (לפי הזמן) | `parsha`, `moadim` |
-  | A sefer, start to finish (ספרים) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` |
-  | Voices (קולות) | `kol-rabbeinu`, `reb-yoel`, `gurari`, `baras` |
-  | Around the table (התוועדות) | `farbrengen`, `sippurim`, `niggunim` |
-  | Start here / a theme (English, נושאים) | `english`, `geula` |
+- **Hero.** Kicker with the number of collections (from `sites.json`), a one-line headline with no number, one sentence of lede, and beside it a **filter** and a link to search every recording on Explore.
+- **"All collections", the directory.** One row per group: the group's label and count (linking to its section), then a **pill per site**: a swatch in the site's brand colour and its `short_name`, linking to the site. This replaced the old colour bar (one unlabelled stripe per site, which said nothing about where it went) and the group chips. On a wide screen, once a group has 10 or more sites (the teachers) it takes a second column of its own, so the directory stays about 350 px tall at 31 sites and at 35. On a phone such a group shows its first four pills (the most hours) and a "Show all N" button (16 today) that opens the rest in place, so the directory stays one screen; the filter and the page without JS show every pill, and every teacher also has a card in the Teachers section.
+- **Today.** Four tiles (today's learning in `yomi`, this week's parsha in `parsha`, the coming date in `moadim`, "on this day" in `kol-rabbeinu`), each led by a chip in its site's colour and name; the calendar slot's rule is in `config.json` `rotate`. A 2 × 2 grid on a phone.
+- **Groups.** Mini-sites are grouped by *why you came*, not by data type. A site's own `site.json` `group` puts it in a group; `config.json` names the groups, orders them and orders inside them (`order`, or `sort: "hours"`). Each group is a closed `<details>`: its summary shows the label, a generated count and the blurb, and opening it shows the cards. On a wide screen the closed groups sit three to a row, and an open group takes the whole row. A pill's group link (`#g-<key>`) and a hash in the URL open that group; typing in the filter opens every group while it has text and restores them when cleared. Without JS the groups are closed `<details>` the reader opens by hand, every card in the DOM.
 
-- **Cards.** Each mini-site is a card drawn *in its own theme*: the card sets that site's `wa-theme-*`/brand classes and loads a 1 KB "card token" subset of its theme (brand colour, surface, heading font), so the index previews the place you are about to enter. A card shows the Hebrew and English name, one sentence, and one live number from the build (`5,242 שיעורים · 3,102 שעות`).
-- **Language.** Hebrew-first, RTL, with an English toggle (`/?lang=en` remembered in `localStorage`). Each card says which interface languages its site has.
-- **No search here.** Search over the whole archive belongs to the exploration site; the index links to it.
+  | Group (`key`) | Mini-sites | Inside the group |
+  |---|---|---|
+  | Every day, לימוד יומי (`daily`) | `yomi`, `rambam` | `order` |
+  | By the calendar, לפי הזמן (`calendar`) | `parsha`, `moadim` | `order` |
+  | A sefer, start to finish, ספרים (`sefarim`) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` | `order` |
+  | The Rebbe, הרבי (`rebbe`) | `kol-rabbeinu` | |
+  | Around the table, התוועדות (`table`) | `farbrengen`, `sippurim`, `niggunim` | `order` |
+  | Teachers, מגידי שיעור (`voices`) | `reb-yoel`, `reb-chaim-shalom`, `gopin`, `ofen`, `reb-leibel`, `gurari`, `wechter`, `reb-shlomo-kaplan`, `reb-fishel`, `jacobson`, `baruch-wilhelm`, `reb-meilich`, `farkash`, `reb-zushe`, `seligson`, `baras` (16, in hours order) | `sort: "hours"`, most first |
+  | In English, or by theme, באנגלית, או לפי נושא (`start`) | `english`, `geula` | `order` |
+
+  The teachers keep the key `voices` (the speaker sites copy it from the existing ones); the Rebbe has his own group. The teachers are ordered by hours, not A–Z: an alphabetical order would mean parsing surnames out of names; if one is wanted, add a sort field to `site.json`.
+- **Cards.** Each mini-site is a card drawn *in its own theme* (the registry's ~1 KB card tokens, dark tokens from its `theme.css`, its heading font), so the index previews the place you are about to enter. A **full card** shows the name, the other language's name, the tagline (3 lines at most) and "5,268 recordings · 1,485 h · EN · עב". The teachers get a **compact card**: a brand bar on the leading edge, the name, the other name and the hours on one line, two lines of tagline (none on a phone); four a row on a desktop, two on a phone. Featured sites (`featured` rank 1–4) say "Start here" in words.
+- **Search.** The page's filter matches the collections only: `name`, `short_name`, `aka` (other spellings, e.g. "זליגסון") and `tagline` in both languages, whatever the interface language. When nothing matches it links to Explore's `/browse?q=`; search over the recordings themselves belongs to Explore, linked from the hero, the header and the end of the page. Without JS there is no field and every pill and card shows.
+- **Language.** English chrome by default with a Hebrew toggle (`?lang=he`, remembered), RTL with logical properties throughout. Each card says which interface languages its site has.
+- **Footer.** "The recordings come from Heichal Menachem, Otzer HaChassidus, zichronos.app and the teachers' own archives; every recording links to its source", with a link to the archive's sources page. The list is generated from `manifest.json` `counts.by_src` (`build.ts` `sourceList`, which warns on a source it has no name for), so a new source appears without a hand edit.
+
+`site.json` fields the index reads besides `name`, `tagline`, `group`, `featured` and `rotate`: `short_name` (optional, at most 22 characters, defaults to `name`; the index warns when the default is longer) and `aka` (optional). See `_template/README.md`.
+
+**Size budgets** (checked by `_index/test/check.mjs --shots`, at 1280 × 800 and 390 × 664, English and Hebrew; `_index/test/synthetic.ts` builds the page with 16 made-up teachers to check them at 35 sites):
+
+| Measure | Desktop | Phone | At 31 sites, 2026-12-14 (EN desktop / phone) |
+|---|---|---|---|
+| Hero | ≤ 240 | ≤ 220 | within |
+| Directory | ≤ 380 | ≤ 560 | within (teachers folded to 4 pills + "Show all 16" on a phone) |
+| Today | ≤ 220 | ≤ 260 | within |
+| First pill at y | < 500 | < 560 | within |
+| Teachers section (open) | ≤ 700 | ≤ 1,350 | 545 / within |
+| Whole page | ≤ 1,600 | ≤ 3,000 | 1,540 (HE 1,507) / 2,364 (HE 2,219) |
+
+The whole-page budget was 4,200 / 7,500 while the groups were open; closing them brought the page under the collection's 1,600 px desktop limit (`check:heights`, [checks.md](checks.md)). The card measures are taken with every group opened by the check.
 
 ## One codebase: modules, site configs, themes
 
@@ -144,7 +180,7 @@ sites/minisites/sites/<slug>/
 
 ### Theming with Web Awesome
 
-**Decision: use Web Awesome for all mini-sites: one shared base, a stock theme per site, and a token-override file per site.** The owner's point decides it: Web Awesome themes are built from `--wa-*` design tokens, so one component set can look like eighteen different places. The alternative (hand-rolled CSS per site) would give no more identity and would cost every builder a player, drawers, tabs and dialogs of their own.
+**Decision: use Web Awesome for all mini-sites: one shared base, a stock theme per site, and a token-override file per site.** The owner's point decides it: Web Awesome themes are built from `--wa-*` design tokens, so one component set can look like thirty-one different places. The alternative (hand-rolled CSS per site) would give no more identity and would cost every builder a player, drawers, tabs and dialogs of their own.
 
 What was checked on webawesome.com on 2026-12-10 **[V]**:
 
@@ -188,8 +224,21 @@ Theme assignments (details and the token files are in each spec):
 | `gurari` | Default | Premium | light | `#2d5a3d` blackboard green | Frank Ruhl Libre / Assistant | a classroom |
 | `baras` | Awesome | Brutalist | light | `#e85d04` orange | Rubik / Rubik + Space Mono | a dictaphone |
 | `geula` | Default | Glossy | light | `#1e88c8` sky to `#f2b134` gold | Bellefair / Assistant | dawn |
+| `seligson` | Default | Default | light | `#2e4a7d` ink blue + `#b7862c` candle gold | Fraunces / Source Sans 3 + Noto Sans Hebrew | an evening notebook |
+| `reb-chaim-shalom` | Default | Default | light | `#25386b` navy | Frank Ruhl Libre / Assistant | a study hall's course list |
+| `gopin` | Default | Default | light | `#5b2a86` violet | David Libre / Heebo | a lecture series |
+| `ofen` | Default | Default | light | `#27406b` slate blue | David Libre / Assistant | a maamar opened on the table |
+| `reb-leibel` | Default | Default | light | `#1f3a6b` deep blue | Frank Ruhl Libre / Assistant | a shelf of kuntresim |
+| `wechter` | Default | Default | light | `#1d4e5f` petrol | David Libre / Assistant | a quiet study page, a sefer's shaar |
+| `reb-shlomo-kaplan` | Default | Default | light | `#3d405b` slate | David Libre / Assistant | one maamar, session by session |
+| `reb-fishel` | Default | Default | light | `#1d5a4c` green | Frank Ruhl Libre / Source Serif 4 | the weekly shiur |
+| `jacobson` | Default | Default | light | `#12504a` ink teal + `#c98a1b` amber | Source Serif 4 + Frank Ruhl Libre / Source Sans 3 + Assistant | a lecture hall |
+| `baruch-wilhelm` | Default | Default | light | `#283593` indigo + `#9a7224` brass | Frank Ruhl Libre / Assistant | one course, start to finish |
+| `reb-meilich` | Default | Default | light | `#55602a` olive | David Libre / Heebo | line by line |
+| `farkash` | Default | Default | light | `#4a2545` plum ink + `#8a5d00` gold | Frank Ruhl Libre / Assistant | a sefer's table of contents |
+| `reb-zushe` | Default | Default | light | `#5c2d6b` plum | David Libre / Assistant | one maamar at a time |
 
-**Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The eighteen sites use eighteen Hebrew-capable families between them, several shared; a site loads only its own two or three files.
+**Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The thirty-one sites use Hebrew-capable families between them, several shared; a site loads only its own two or three files.
 
 ### Long lists
 
@@ -248,7 +297,7 @@ Owner decisions #9–13 and the design for consumable pages: a page opens within
   - `/<slug>` → `/<slug>/` is done by the asset handler (`force-trailing-slash`), not the script.
 - **`/sites.json`** is a static file the build writes (`dist/mini/sites.json`): per site `slug`, `name.he|en`, `tagline.he|en` (at most 90 characters), `group`, `recordings`, `hours`, `card` (the card's token subset), `featured` (a rank or null) and `rotate`. The index and the landing page's build both read it.
 - **Calendar data is shared.** `calendar/luach.json` gives, per civil date, the `cal` sid and the parsha for both schedules. The mini-site build adds what it alone needs to its own copy: whether the Hebrew year is a leap year (for the two daily-Tanya cycles) and each date's nearest coming occasion.
-- **Page budget.** Mini-sites do not own a page per recording. A recording is a row in a list, playable in place, with a stable anchor (`#r<id>`) and a "full details" link to the archive's page for it, `<archive host>/r/<id>`. Estimated static pages across the eighteen sites: about 9,000 **[E]** (the largest are `rambam` at ~1,100, `kol-rabbeinu` at ~1,400 and `maamarim` at ~1,300). **[V]** The limit is 20,000 files per Worker version on Workers Free and 100,000 on Paid (stack.md), so the collection fits either plan; the build fails if it passes 15,000.
+- **Page budget.** Mini-sites do not own a page per recording. A recording is a row in a list, playable in place, with a stable anchor (`#r<id>`) and a "full details" link to the archive's page for it, `<archive host>/r/<id>`. Static pages across the 31 sites: 10,688 HTML pages, 11,760 files in `dist/mini` **[V]** (2026-12-14). (The largest are `rambam` at ~1,100, `kol-rabbeinu` at ~1,400 and `maamarim` at ~1,300.) **What a site shows is a design question** (owner decision #14, [owner-decisions.md](owner-decisions.md)). The only fixed part: every recording must be in the archive, with its audio and core fields. Beyond that, what each surface shows is decided case by case, by whoever designs it (agent, UX/design review), for what best serves that experience. A mini-site may be leaner than the archive (`tanya`'s chapter page, `/tanya/shaar-hayichud/8/`, is deliberately streamlined) or richer (`seligson` owns a page per counted story, `/seligson/r/<id>/`, 493, with its description, timed parts and index entries). The archive likewise shows what serves it: descriptions make sense there; whether it needs timed parts is a design call. **[V]** The limit is 20,000 files per Worker version on Workers Free and 100,000 on Paid (stack.md), so the collection fits either plan; the build fails if it passes 15,000.
 
 ## Shared and per-site assets
 
@@ -281,7 +330,7 @@ What the mini-site build still derives on its own, because it is specific to one
 
 Three facts from the data layer that shape every mini-site:
 
-- **Audio policy.** A row is playable only when its `play` is not null. The committed default in `config/audio-policy.json` is `link` for HM and otzer until the owner has permission, which leaves **only the 868 gurari and baras recordings playable** **[V]**; every other row shows a "listen at the source" link. Sixteen of the eighteen mini-sites are players in name only until that is settled. All modules must render both states, and the specs' playback acceptance checks run on a build with the policy set to `play` (or on R2 rows).
+- **Audio policy.** A row is playable only when its `play` is not null. The committed default in `config/audio-policy.json` is `link` for HM and otzer until the owner has permission, which leaves **only the 868 gurari and baras recordings playable** **[V]**; every other row shows a "listen at the source" link. With `link`, every mini-site but `gurari` and `baras` is a player in name only; the owner has since chosen `play` everywhere (owner decision 6). All modules must render both states, and the specs' playback acceptance checks run on a build with the policy set to `play` (or on R2 rows).
 - **Speaker-less rows.** 2,446 raw rows have no `speaker_id` (mostly niggunim and קול רבינו stories). Modules must render without a speaker.
 - **Titles are Hebrew/Yiddish.** English interface pages keep Hebrew titles and translate only chrome and subject labels (`label_en`), which many section and piece subjects lack. No spec promises English titles.
 
@@ -293,7 +342,7 @@ Three facts from the data layer that shape every mini-site:
 4. Optional: `content/about.he.md`, `about.en.md`.
 5. `npm run build -- --site <slug>` prints the measured counts for the selection and every route's page count; the site appears on `/` through the registry.
 
-A new site needs code only when it needs a module that does not exist; that module starts in the site's own `modules/` folder and is promoted to the framework when a second site wants it. Examples that need config only: `derech-mitzvosecha` (`toc` + `section`), `rabbi-jacobson` and `rabbi-deutsch` (`home` + `course` + `shelf`, as in `reb-yoel`).
+A new site needs code only when it needs a module that does not exist; that module starts in the site's own `modules/` folder and is promoted to the framework when a second site wants it. Examples that need config only: `derech-mitzvosecha` (`toc` + `section`), a further speaker site (`home` + `course` + `shelf`, as in `reb-yoel`). The twelve speaker sites of 2026-12-14 each added a few site-local modules instead, for the shape of their teacher's work.
 
 ## What the landing page should feature
 
@@ -311,9 +360,9 @@ A fifth, rotating slot should follow the calendar: `moadim` in the weeks before 
 Questions 1 and 3 are answered in [owner-decisions.md](owner-decisions.md) (no Pro licence; assume consent).
 
 1. **Web Awesome Pro.** Is there a Pro licence? The specs work on the three free themes; eight sites would look better on a Pro theme (table above).
-2. **Playback rights** for HM and otzer audio (stack.md, owner decision 1). Until the audio policy says `play`, only `gurari` and `baras` are real players; the other sixteen sites list recordings and link to the source.
+2. **Playback rights** for HM and otzer audio (stack.md, owner decision 1). Until the audio policy says `play`, only `gurari` and `baras` are real players; the other sites list recordings and link to the source.
 3. **Naming the teachers.** gurari is unified speaker 73 (ר' משה אליהו גורארי' **[V]**, `gurari/sync.json`); Rabbi Baras has no entry in unified. The sites need the names and titles they want shown, a short text about each, and their consent to a site in their name. The same for any further single-speaker site.
-4. **Which further speakers** should get a site (R' Y.Y. Jacobson, R' Ch. Sh. Deutsch, R' Z. Gopin are the deepest).
+4. **Which further speakers** should get a site. Answered: every speaker over 250 counted hours has one or is covered by another site ([minisites/speaker-review.md](minisites/speaker-review.md)); the owner confirms names, titles and consent per teacher (question 3).
 5. **Israel or diaspora parsha schedule** as the default in `parsha` (the spec defaults to the visitor's time zone).
 6. **The subdomain name** for the mini-sites Worker (`mini.` is stack.md's placeholder), and the interface default: these specs are Hebrew-first except `english` and `baras`, while stack.md proposes English-first for the three main sites.
 7. **Portraits and artwork.** None exist in the data. The specs use typographic and SVG heroes; real images need a source and permission.

@@ -67,7 +67,8 @@ const year: ModuleDef = {
       return h ? { href: h, label: yearHtml(k) } : null;
     };
     const sub = `${num(evs.length)} ${evs.length === 1 ? pair('farbrengen', 'התוועדות') : pair('farbrengens', 'התוועדויות')} · ${recStats(rowsOf(evs), true)}`;
-    return `${pageHead(ctx, yearHtml(y), sub)}${NOTE()}${body}${prevNext(ctx, nb(i - 1), nb(i + 1))}`;
+    // Open months two to a row on a wide screen (check:heights, 2026-12-14).
+    return `${pageHead(ctx, yearHtml(y), sub)}${NOTE()}${closed ? body : `<div class="fb-yr-grid">${body}</div>`}${prevNext(ctx, nb(i - 1), nb(i + 1))}`;
   },
 };
 export default year;

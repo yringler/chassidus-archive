@@ -1,0 +1,511 @@
+{
+ "site": "gopin",
+ "note": "Links leaving /gopin/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/gopin/",
+    "/gopin/404.html",
+    "/gopin/about/"
+   ],
+   "pages": 130
+  },
+  {
+   "href": "/hemshechim/samach-vav/",
+   "from": [
+    "/gopin/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/bayom-hashmini/",
+   "from": [
+    "/gopin/samach-vav/bayom-hashmini/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/eileh-toldos-noach/",
+   "from": [
+    "/gopin/samach-vav/eileh-toldos-noach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/hachodesh/",
+   "from": [
+    "/gopin/samach-vav/hachodesh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/ki-imcha/",
+   "from": [
+    "/gopin/samach-vav/ki-imcha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/lulav-vaarava/",
+   "from": [
+    "/gopin/samach-vav/lulav-vaarava/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/shuva-yisroel/",
+   "from": [
+    "/gopin/samach-vav/shuva-yisroel/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayechulu/",
+   "from": [
+    "/gopin/samach-vav/vayechulu/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayomer-lech-lecha/",
+   "from": [
+    "/gopin/samach-vav/vayomer-lech-lecha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/yom-tov-shel-rosh-hashana/",
+   "from": [
+    "/gopin/samach-vav/yom-tov-shel-rosh-hashana/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/zeh-hayom/",
+   "from": [
+    "/gopin/samach-vav/zeh-hayom/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/zos-chukas/",
+   "from": [
+    "/gopin/samach-vav/zos-chukas/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/",
+   "from": [
+    "/gopin/moadim/01-01/",
+    "/gopin/moadim/01-10/",
+    "/gopin/moadim/01-15/"
+   ],
+   "pages": 23
+  },
+  {
+   "href": "/tanya/",
+   "from": [
+    "/gopin/tanya/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/20/",
+   "from": [
+    "/gopin/tanya/igeres-hakodesh/20/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/igeres-hakodesh/25/",
+   "from": [
+    "/gopin/tanya/igeres-hakodesh/25/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/1/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/18/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/18/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/19/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/19/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/2/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/20/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/20/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/21/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/21/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/22/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/22/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/23/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/23/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/24/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/24/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/25/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/25/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/3/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/31/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/31/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/32/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/32/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/33/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/33/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/34/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/34/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/35/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/35/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/36/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/36/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/37/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/37/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/38/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/38/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/39/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/39/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/4/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/40/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/40/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/41/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/41/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/42/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/42/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/43/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/43/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/44/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/44/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/45/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/45/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/46/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/46/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/47/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/47/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/48/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/48/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/49/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/49/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/5/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/50/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/50/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/51/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/51/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/52/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/52/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/53/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/53/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/6/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/7/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/likkutei-amarim/8/",
+   "from": [
+    "/gopin/tanya/likkutei-amarim/8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/1/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/10/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/11/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/2/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/3/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/3/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/4/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/5/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/6/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/7/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/8/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/9/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/shaar-hayichud/k374zjeje/",
+   "from": [
+    "/gopin/tanya/shaar-hayichud/k374zjeje/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/gopin/",
+    "/gopin/404.html",
+    "/gopin/about/"
+   ],
+   "pages": 130
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 924,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1001791",
+   "https://archive.shiurim.torahlearningtools.com/r/1001792",
+   "https://archive.shiurim.torahlearningtools.com/r/1003465",
+   "https://archive.shiurim.torahlearningtools.com/r/1003466",
+   "https://archive.shiurim.torahlearningtools.com/r/1003467"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 321,
+  "otzerhachassidus.com": 1,
+  "www.chabad.org": 2
+ }
+}

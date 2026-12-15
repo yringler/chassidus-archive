@@ -1,0 +1,222 @@
+/* reb-chaim-shalom: a seder limud card (docs/minisites/reb-chaim-shalom.md). A course syllabus
+   pinned inside a sefer's cover: a deep ink-blue cover band, cream index cards with faint blue
+   rules and one ochre margin line, Frank Ruhl Libre headings over Assistant, and ochre only for
+   progress (coverage ticks, heard bars, the playing row). Kept apart from tanya's parchment page
+   (a blue-grey ground, square cards, the ruled-card motif) and from reb-yoel's black notice board. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", serif;
+  --wa-font-family-body: "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.04;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.35;
+  --wa-space-scale: 1;
+  --ms-column: 64rem;
+  --ms-cover: #1f2f5c;
+  --ms-on-cover: #f6f1e4;
+  --ms-ochre: #b5791e;
+  --ms-ochre-text: #8a5a12;
+  --ms-line: rgb(37 56 107 / 0.10);
+  --ms-margin: rgb(181 121 30 / 0.55);
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #e9edf4;
+  --wa-color-surface-raised: #fdfaf2;
+  --wa-color-surface-lowered: #dde3ee;
+  --wa-color-surface-border: #b9c3d6;
+  --wa-color-text-normal: #18203a;
+  --wa-color-text-quiet: #4f5872;
+  --wa-color-text-link: #25386b;
+  --wa-shadow-s: 0 1px 0 #b9c3d6;
+  --wa-shadow-m: 0 2px 6px rgb(24 32 58 / 0.12);
+  --ms-card: #fdfaf2;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #10162a;
+  --wa-color-surface-raised: #1a2138;
+  --wa-color-surface-lowered: #0b1020;
+  --wa-color-surface-border: #34405f;
+  --wa-color-text-normal: #ece7da;
+  --wa-color-text-quiet: #a9b0c4;
+  --wa-color-text-link: #a9bdf0;
+  --wa-shadow-s: none;
+  --wa-shadow-m: 0 2px 8px rgb(0 0 0 / 0.4);
+  --ms-card: #1a2138;
+  --ms-cover: #0b1020;
+  --ms-ochre: #e0a54a;
+  --ms-ochre-text: #e9b765;
+  --ms-line: rgb(169 189 240 / 0.08);
+  --ms-margin: rgb(224 165 74 / 0.5);
+}
+
+h1, h2, h3 { font-family: var(--wa-font-family-heading); letter-spacing: 0; }
+a { text-underline-offset: 0.18em; }
+
+/* Header: the sefer's cover band. */
+.ms-header { background: var(--ms-cover); color: var(--ms-on-cover); border-block-end: 3px solid var(--ms-ochre); }
+.ms-header a, .ms-header .ms-tool { color: var(--ms-on-cover); }
+.ms-header .ms-tool { border-color: rgb(246 241 228 / 0.5); }
+.ms-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--ms-ochre); text-decoration-thickness: 3px; }
+.ms-brand { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); }
+
+/* The index card: cream, faint rules, an ochre margin line on the start side. */
+.ms-hero, .rc-card, .rc-start, .ms-door, .ms-group, .ms-secs {
+  background-color: var(--ms-card);
+}
+.ms-hero {
+  border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m);
+  padding: var(--wa-space-l) var(--wa-space-l) var(--wa-space-m);
+  background-image: linear-gradient(to bottom, transparent calc(2rem - 1px), var(--ms-line) calc(2rem - 1px));
+  background-size: 100% 2rem; box-shadow: inset 3px 0 0 var(--ms-margin), var(--wa-shadow-m);
+  margin-block-start: var(--wa-space-m);
+}
+:root[dir="rtl"] .ms-hero { box-shadow: inset -3px 0 0 var(--ms-margin), var(--wa-shadow-m); }
+.ms-hero h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.1; color: var(--wa-color-text-link); }
+.ms-hero .ms-tagline { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-xs); }
+.ms-pagehead { border-block-end: 2px solid var(--ms-cover); margin-block-end: var(--wa-space-m); padding-block-end: var(--wa-space-2xs); }
+.wa-dark .ms-pagehead { border-block-end-color: var(--wa-color-surface-border); }
+.ms-pagehead h1 { font-size: var(--wa-font-size-2xl); line-height: 1.2; }
+.ry-intro { max-inline-size: 46rem; }
+
+/* Home: start here, language switch, Rebbe shelves. */
+.rc-home-start h2, .rc-home-rebbeim h2, .rc-langs-h, .rc-rebbe-g > h2, .ry-owner h2, .ms-continue h2, .ms-toc-sub h2 {
+  font-size: var(--wa-font-size-xl); margin-block: var(--wa-space-l) var(--wa-space-s); color: var(--wa-color-text-link);
+}
+.rc-starts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--wa-space-m); }
+.rc-starts > li, .rc-cards > li, .rc-shelves > li, .rc-langs li, .rc-more > li { margin-inline-start: 0; }
+.rc-start {
+  display: grid; grid-template-columns: auto 1fr; column-gap: var(--wa-space-s); row-gap: 0.15rem; align-items: baseline;
+  padding: var(--wa-space-m); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m);
+  border-block-start: 4px solid var(--ms-cover); text-decoration: none; color: inherit; block-size: 100%; box-sizing: border-box;
+}
+.rc-start > :not(.rc-start-n) { grid-column: 2; }
+.rc-start:hover .rc-start-t { text-decoration: underline; }
+.rc-start-n { grid-row: 1 / span 4; font-family: var(--wa-font-family-heading); font-size: 2.4rem; line-height: 1; color: var(--ms-ochre-text); }
+.rc-start-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; color: var(--wa-color-text-link); }
+.rc-start-sub, .rc-start-c { font-size: var(--wa-font-size-s); }
+.rc-start-sub { color: var(--wa-color-text-quiet); }
+.rc-langs ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-s); }
+.rc-langs a { display: inline-flex; gap: var(--wa-space-xs); align-items: baseline; padding: var(--wa-space-xs) var(--wa-space-m); border: 2px solid var(--ms-cover); border-radius: 999px; text-decoration: none; background: var(--ms-card); }
+.wa-dark .rc-langs a { border-color: var(--wa-color-text-link); }
+.rc-langs a:hover { background: var(--ms-cover); color: var(--ms-on-cover); }
+.rc-shelves { list-style: none; padding: 0; margin: 0; columns: 2 18rem; column-gap: var(--wa-space-l); }
+.rc-shelves > li { break-inside: avoid; border-block-end: 1px solid var(--wa-color-surface-border); }
+.rc-shelves a { display: flex; justify-content: space-between; gap: var(--wa-space-s); padding-block: var(--wa-space-xs); text-decoration: none; color: inherit; }
+.rc-shelf-t { font-family: var(--wa-font-family-heading); font-weight: 700; color: var(--wa-color-text-link); }
+.rc-shelves a:hover .rc-shelf-t { text-decoration: underline; }
+
+/* Doors: cards with the cover band on top. */
+.ms-doors ul { grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: var(--wa-space-s); }
+.ms-door { border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--ms-cover); border-radius: var(--wa-border-radius-m); }
+.wa-dark .ms-door, .wa-dark .rc-start { border-block-start-color: var(--wa-color-text-link); }
+.ms-door-t { font-family: var(--wa-font-family-heading); color: var(--wa-color-text-link); }
+
+/* Course cards: numbered in Hebrew letters (RTL) or digits, with the coverage ticks. */
+.rc-cards { list-style: none; padding: 0; margin: 0 0 var(--wa-space-m); display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--wa-space-s); counter-reset: rc; }
+.rc-card { counter-increment: rc; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); display: flex; flex-direction: column; box-shadow: inset 3px 0 0 var(--ms-margin); }
+:root[dir="rtl"] .rc-card { box-shadow: inset -3px 0 0 var(--ms-margin); }
+.rc-card > a, .rc-card > span { display: grid; grid-template-columns: 2.2rem 1fr; column-gap: var(--wa-space-xs); row-gap: 0.25rem; padding: var(--wa-space-s) var(--wa-space-s) var(--wa-space-xs); text-decoration: none; color: inherit; flex: 1; }
+.rc-card > a::before, .rc-card > span::before { content: counter(rc); grid-row: 1 / span 3; font-family: var(--wa-font-family-heading); font-size: 1.7rem; line-height: 1.1; color: var(--ms-ochre-text); text-align: center; }
+:root[data-ui="he"] .rc-card > a::before, :root[data-ui="he"] .rc-card > span::before { content: counter(rc, hebrew); }
+.rc-card > a > *, .rc-card > span > * { grid-column: 2; }
+.rc-card-t { font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); line-height: 1.25; color: var(--wa-color-text-link); }
+.rc-card > a:hover .rc-card-t { text-decoration: underline; }
+.rc-card-meta { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); display: flex; flex-wrap: wrap; gap: 0.2rem var(--wa-space-xs); align-items: center; }
+.rc-card-pr { border-block-start: 1px dashed var(--wa-color-surface-border); padding: 0 var(--wa-space-s) 0 calc(2.2rem + var(--wa-space-s)); }
+:root[dir="rtl"] .rc-card-pr { padding: 0 calc(2.2rem + var(--wa-space-s)) 0 var(--wa-space-s); }
+.rc-card-pr .ms-progress { margin-block: var(--wa-space-2xs); font-size: var(--wa-font-size-xs); }
+.rc-lang { font-size: var(--wa-font-size-xs); font-weight: 700; padding: 0.05em 0.5em; border-radius: 999px; border: 1px solid currentColor; color: var(--wa-color-text-link); white-space: nowrap; }
+.rc-lang-yi { background: var(--wa-color-text-link); color: var(--ms-card); border-color: var(--wa-color-text-link); }
+.ms-badge { background: var(--ms-ochre-text); color: #fff; border-radius: var(--wa-border-radius-s); }
+.wa-dark .ms-badge { color: #1a1408; background: var(--ms-ochre); }
+
+/* The coverage bar: one tick per section, ochre where he taught it. */
+.rc-cov { display: flex; flex-direction: column; gap: 0.15rem; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.rc-ticks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 1px; block-size: 0.6rem; max-inline-size: 24rem; }
+.rc-ticks > i { margin: 0; background: var(--wa-color-surface-lowered); border-radius: 1px; }
+.rc-ticks > i.on { background: var(--ms-ochre); }
+.rc-cov-wrap { margin-block: 0 var(--wa-space-s); }
+.rc-cov-wrap .rc-ticks { block-size: 0.8rem; max-inline-size: 40rem; }
+
+/* Course pages. */
+.ry-course-tags { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs) var(--wa-space-s); align-items: center; margin-block: 0 var(--wa-space-s); }
+.rc-rebbe, .rc-taught { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.rc-pair, .ry-back, .ry-others { font-size: var(--wa-font-size-s); font-weight: 700; }
+.rc-class { font-size: var(--wa-font-size-m); font-family: var(--wa-font-family-body); margin: var(--wa-space-s) 0 var(--wa-space-2xs); color: var(--wa-color-text-link); border-block-end: 1px solid var(--ms-line); }
+.rc-class .ms-n { font-weight: 400; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.rc-classwrap + .rc-classwrap { margin-block-start: var(--wa-space-xs); }
+.ms-group { border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); }
+.ms-group > summary { font-family: var(--wa-font-family-heading); }
+.rc-more { list-style: none; padding: 0; margin: var(--wa-space-m) 0; }
+.rc-more a { font-weight: 700; }
+.rc-rebbe-g { margin-block-end: var(--wa-space-m); }
+.ry-h-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+
+/* Boards (sefarim) and maamarim, from the shared single-teacher modules. */
+.ry-board { list-style: none; padding: 0; margin: 0 0 var(--wa-space-l); counter-reset: ry; background: var(--ms-card); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); }
+ol.ry-board > li { counter-increment: ry; }
+.ry-board > li { border-block-end: 1px solid var(--ms-line); margin-inline-start: 0; }
+.ry-board > li > a, .ry-board > li > span { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: var(--wa-space-s); align-items: baseline; padding: var(--wa-space-xs) var(--wa-space-s) var(--wa-space-xs) 0; text-decoration: none; color: inherit; }
+:root[dir="rtl"] .ry-board > li > a, :root[dir="rtl"] .ry-board > li > span { padding: var(--wa-space-xs) 0 var(--wa-space-xs) var(--wa-space-s); }
+ol.ry-board > li > a::before, ol.ry-board > li > span::before { content: counter(ry); font-family: var(--wa-font-family-heading); color: var(--ms-ochre-text); text-align: center; }
+:root[data-ui="he"] ol.ry-board > li > a::before { content: counter(ry, hebrew); }
+ul.ry-board > li > a::before, ul.ry-board > li > span::before { content: "→"; text-align: center; color: var(--ms-ochre-text); }
+:root[dir="rtl"] ul.ry-board > li > a::before { content: "←"; }
+.ry-board-t { font-family: var(--wa-font-family-heading); font-weight: 700; color: var(--wa-color-text-link); }
+.ry-board > li > a:hover .ry-board-t { text-decoration: underline; }
+.ry-board-n { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); white-space: nowrap; }
+.ry-board-sub { list-style: none; margin: 0 0 var(--wa-space-xs); padding-inline-start: 2.4rem; }
+.ry-board-sub > li { margin-inline-start: 0; }
+.ry-board-sub > li > a { text-decoration: none; color: inherit; display: flex; justify-content: space-between; gap: var(--wa-space-s); padding-block: 0.15em; padding-inline-end: var(--wa-space-s); }
+.ry-board-sub .ry-board-t { font-family: var(--wa-font-family-body); }
+.ry-board-sub-t { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); font-weight: 400; }
+.ry-jump ul { list-style: none; padding: 0; margin: 0 0 var(--wa-space-m); display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-m); }
+.ry-jump li { margin-inline-start: 0; }
+.ry-jump a { font-weight: 700; }
+.ry-maamarim { margin: 0; padding-inline-start: 2.6em; }
+.ry-maamarim > li { padding-block: 0.2em; border-block-end: 1px solid var(--ms-line); }
+.ry-maamarim > li::marker { color: var(--ms-ochre-text); }
+.ry-m { font-weight: 700; }
+.ry-year { color: var(--wa-color-text-quiet); font-weight: 400; }
+.ry-nh { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); white-space: nowrap; margin-inline: var(--wa-space-xs); font-variant-numeric: tabular-nums; }
+.ry-n::after { content: " classes"; }
+.ry-h::before { content: "· "; }
+.ry-h::after { content: " h"; }
+:root[data-ui="he"] .ry-n::after { content: " שיעורים"; }
+:root[data-ui="he"] .ry-h::after { content: " שעות"; }
+.ry-others { border: 1px solid currentColor; border-radius: 999px; padding: 0 0.4em; text-decoration: none; }
+.ry-legend { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+:root[dir="rtl"] .ry-arr { display: inline-block; transform: scaleX(-1); }
+
+/* toc cells. */
+.ms-cell > a, .ms-cell > span { background: var(--ms-card); border-color: var(--wa-color-surface-border); }
+.ms-cell > a:hover, .ms-cell > a:focus-visible { border-color: var(--ms-cover); box-shadow: inset 0 -3px 0 var(--ms-ochre); }
+
+/* Rows and the player: ink play buttons, ochre for what is playing and what is heard. */
+.ms-play { background: var(--ms-cover); color: var(--ms-on-cover); }
+.wa-dark .ms-play { background: var(--wa-color-text-link); color: #10162a; }
+.ms-row.is-current { background: rgb(181 121 30 / 0.08); box-shadow: inset 3px 0 0 var(--ms-ochre); }
+:root[dir="rtl"] .ms-row.is-current { box-shadow: inset -3px 0 0 var(--ms-ochre); }
+.ms-row.is-current .ms-play { background: var(--ms-ochre-text); color: #fff; }
+.ms-progress progress, progress { accent-color: var(--ms-ochre); }
+.ms-btn { background: var(--ms-cover); color: var(--ms-on-cover); }
+.wa-dark .ms-btn { background: var(--wa-color-text-link); color: #10162a; }
+.ms-chip[aria-pressed="true"] { background: var(--ms-cover); color: var(--ms-on-cover); }
+ms-player::part(play) { background: var(--ms-ochre-text); color: #fff; }
+.rc-on { background: var(--ms-card); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-xs) var(--wa-space-m); margin-block-end: var(--wa-space-m); }
+.rc-on h2 { font-size: var(--wa-font-size-m); margin: 0 0 var(--wa-space-2xs); color: var(--wa-color-text-link); }
+.rc-on ul { margin: 0; padding-inline-start: 1.2em; }
+.rc-on .ms-n { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.rc-ch + .rc-ch { margin-block-start: var(--wa-space-s); }
+.rc-ch-t { font-size: var(--wa-font-size-m); margin: var(--wa-space-xs) 0; border-block-end: 2px solid var(--ms-margin); color: var(--wa-color-text-link); }
+.rc-ch-t .ms-n { font-family: var(--wa-font-family-body); font-weight: 400; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+
+/* Phones: the stats under the name, each figure kept whole; the doors two to a row. */
+.rc-shelf-t { flex: none; }
+.rc-shelves .ms-n, .rc-langs .ms-n { text-align: end; }
+@media (max-width: 40rem) {
+  .rc-shelves a { flex-direction: column; gap: 0; }
+  .rc-shelves .ms-n { text-align: start; }
+  .rc-langs a { flex-wrap: wrap; border-radius: var(--wa-border-radius-l); }
+  .ms-doors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

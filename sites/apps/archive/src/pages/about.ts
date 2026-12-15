@@ -38,6 +38,7 @@ function data(ctx: Ctx, model: Model): string {
     row('from Otzer HaChassidus', 'מאוצר החסידות', c.by_src.otzer) +
     row('from Rabbi Gurary’s archive', 'מהארכיון של הרב גורארי', c.by_src.gurari) +
     row('from Rabbi Baras’s archive', 'מהארכיון של הרב בארס', c.by_src.baras) +
+    (c.by_src.zichronos ? row('from Zichronos of the Rebbe (zichronos.app)', 'מזכרונות פון רבי׳ן (zichronos.app)', c.by_src.zichronos) : '') +
     row('Distinct recordings (copies folded)', 'הקלטות שונות (ללא עותקים)', c.canonical) +
     row('Hours', 'שעות', c.hours) +
     row('Playable in the page', 'ניתנות להשמעה בעמוד', c.playable) +

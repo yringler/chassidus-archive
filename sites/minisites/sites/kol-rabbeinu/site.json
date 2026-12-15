@@ -2,7 +2,7 @@
   "slug": "kol-rabbeinu",
   "name": {"he": "קול רבינו", "en": "Kol Rabbeinu"},
   "tagline": {"he": "הקלטות הרבי בקולו: התוועדויות, שיחות ומאמרים, לפי תאריך ושנה", "en": "The Rebbe in his own voice: farbrengens, sichos and maamarim by date and year"},
-  "group": "voices",
+  "group": "rebbe",
   "ui_langs": ["en", "he"],
   "dir_default": "rtl",
   "wa": {"theme": "default", "palette": "default", "brand": "yellow", "scheme": "dark"},

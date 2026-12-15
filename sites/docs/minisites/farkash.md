@@ -1,0 +1,82 @@
+# farkash — Reb Asher Farkash
+
+Spec for the mini-site at `/farkash/`. Conventions: [../concept-minisites.md](../concept-minisites.md). Source: the archive's speaker 85 (`speakers.json`: `Reb Asher Farkash`, `ר' אשר פרקש`), from Otzer HaChassidus and Heichal Menachem. Considered under the AGENTS.md rule "Speaker mini-sites" (over 250 counted hours).
+
+## Audience
+People who learn a maamar or a chapter of Tanya with a teacher, from the beginning, in Hebrew; and Yiddish speakers who want a short talk on the week's parsha. Most come for one course and stay with it for weeks.
+
+## Purpose
+His own site, in the family of `reb-yoel`, `gurari`, `baras` and `seligson`. The archive's speaker page shows four otzer series and 156 loose rows; the topic sites (`maamarim`, `tanya`, `parsha`) cut his work into single maamarim, chapters and weeks. Neither shows that he taught **courses**: a whole year of the Rashab's maamarim (5679, תרע"ט: all 53 maamarim the archive catalogues for that year), 5671 complete (5 of 5), half of 5670, a Hebrew Tanya course, and a Yiddish talk for each parsha. The site is the course catalogue: course → year → maamar → part; Tanya → chapter → part; Yiddish → parsha or yom tov.
+
+## Data selection
+`select: {"speaker": 85}` (canonical rows). Every field read is listed under "Pages"; nothing is parsed from titles.
+
+| Slice | Field | Count |
+|---|---|---|
+| Selection | `speaker_id` | **[V]** 531 recordings, 309.4 h; otzer 442 (he 376, yi 66), HM 89 (yi) |
+| Sefer HaMaamarim | `work` `work:sefer_hamaamarim*` | **[V]** 209 rows, 160 h; of them Melukat 34 |
+| — by book | `section` | **[V]** Rashab 5643 10, 5670 38, 5671 40, 5679 75; Rayatz 5680 5; the Rebbe 5714 1, 5718 1, 5720 6; Melukat v1 11, v2 12, v5 11 (one row is in both 5720 and Melukat v1) |
+| — maamarim | `piece_sid` | **[V]** 5679: 53 pieces (41 in one class, 10 in two, 2 in four) + 6 rows with none; 5670: 5 pieces + 3 rows with none |
+| Tanya | `work` `work:tanya*`, `work:kuntresim*` | **[V]** 176 rows, 83 h: Likkutei Amarim 164 (21 sections: title page, הקדמת המלקט, 1, 3–6, 28–43), Igeres HaTeshuva ch. 7: 9, Kuntres Inyana shel Toras HaChassidus 3 (no section) |
+| Parsha and yom tov (Yiddish talks) | `src` otzer, no `work` | **[V]** 67 rows, 32 h (66 Yiddish, 1 Hebrew): 57 with a `parsha`, 10 with a `cal` day only; the 66 Yiddish talks are series 1045602 (`otzer_subject`), the Hebrew Purim shiur (1005617) is in none; 54 carry `class_date.taught_year` (5783 10, 5784 44) |
+| Weekly shiur | `series_id` 391490085 (unified `hm_shelf` series `שיעורים מיוחדים / ר' אשר פרקש`: HM category 29149 × speaker 85) | **[V]** 57 rows, 20 h; 13 carry `class_date.taught_year` (5785 5, 5786 8) |
+| Farbrengens | `genre:farbrengen` | **[V]** 22 rows, 14 h: three events (`hm_event`): י' שבט תשע"ב (15), י"א ניסן תשע"ב (3), ח"י אלול תשע"ה (4) |
+
+The five doors are disjoint and cover all 531 rows.
+
+## Pages and navigation
+| Route | Module | Content | Fields | Pages |
+|---|---|---|---|---|
+| `/farkash/` | `site:home` | hero with his archive total; **Start here**: (1) this week's parsha (`/farkash/today`), (2) Tanya from chapter 1 with progress over series 1007287, (3) the whole year 5679 with progress over its 75 rows; five doors with counts | `series_id`, the doors' `where` | 1 |
+| `/farkash/maamarim/` | `site:years` | a מפתח of years by Rebbe (the rows' `rebbe`, one per row; see gap 10): year numeral, "N of M maamarim", "+ N other classes", classes and hours; Melukat by volume | `section`, `rebbe`, `year`, `piece_sid`; M = `pieces.json` maamarim whose subject's `parent` is the year section (unified pieces `section`) | 1 |
+| `/farkash/maamarim/<year>/`, `/melukat/` | `site:book` | the year by chumash, then "Yom tov and special days" (from Tishrei on); maamarim on the same parsha or day in the order of the year's maamarim (the piece subject's `ord`); a one-part maamar is a playable row titled by its ד"ה, a longer one a line with its part count to its page; "+N" to the `maamarim` collection; rows with no `piece_sid` last under their own heading; Melukat by volume; local progress; prev / next year | `parsha` (chumash = parent subject, `ord`), `cal` (a named day's month from its parent subject), `piece_sid`, piece `ord` / `ord_method`, `pieces.json` `label_he`, `speakers` | 9 |
+| `/farkash/maamarim/<year>/<piece>/` | `site:maamar` | a maamar in two or more classes: parts in class order with `part_no`, "read the maamar" (`ext_url`), "+N other teachers", prev / next | `units[].ord`, `part_no`, `ext_url` | 26 |
+| `/farkash/tanya/` | `site:tanya` | reb-yoel's toc (only his chapters), then the Kuntres classes in a closed group | `section`, `work` | 1 |
+| `/farkash/tanya/likkutei-amarim/<n>/`, `/igeres-hateshuva/<n>/` | `site:section` | a chapter's classes in order (ch. 42: 18 parts); link to the chapter in `tanya` | `section`, `units[].ord` | 22 |
+| `/farkash/parsha/` | `site:talks` | the 67 talks by chumash, then yamim tovim; titles large; each row tagged with its parsha or day and, where the data states it, the year it was given (54 of 67, said on the page); a line per chumash linking each parsha's page; "this week" button | `parsha`, `cal`, `class_date.taught_year` | 1 |
+| `/farkash/parsha/<parsha>/` | `today` (by parsha) | the parsha's maamarim and its talk; `/farkash/today` redirects to the coming Shabbos's parsha (next one with a page) | `parsha` | 49 |
+| `/farkash/weekly/` | `site:weekly` | the 57 weekly classes of series 391490085 in the series' order, in ranges of 20, the year on the 13 rows that state it, with a note saying why they are not split by week | `series_id`, `Series.r`, `class_date.taught_year` | 1 |
+| `/farkash/farbrengens/` | `site:farbrengens` | the three events, one group each, in the order they were held, parts in order | `hm_event` (else `occasion`), `class_date.recorded_date`, `units[].ord` | 1 |
+| `/farkash/about/` | `prose` | **[G]** draft, for owner review | – | 1 |
+
+112 pages **[V]**. The longest list is 75 rows (5679); nothing is paged.
+
+## Distinctive features
+- **Start here.** Three ways in, each one click: a single class this week, a course from the top, a whole year; the last two show "N / M heard" from local progress.
+- **A year as a course.** 5679 reads in the order of the year; a maamar of one class plays where it is listed.
+- **Each parsha in one place.** `/parsha/<parsha>/` puts his Yiddish talk next to the Rashab's maamar on the same parsha; `/farkash/today` lands on this week's.
+- **Out to the sister sites.** "+N" on a maamar opens every teacher's classes on it in `maamarim`; a Tanya chapter links to the same chapter in `tanya`.
+
+## Visual theme: a sefer's table of contents
+Hebrew-first. The home and year pages read like the מפתח of a Sefer HaMaamarim: the year as a large serif numeral on the right, the ד"ה in a heavy serif, a dotted leader, classes and hours on the left. Parchment ground, a plum-ink header band with a thin double rule (a leather binding), one gold accent for the playing row. Distinct from reb-yoel (black and red notice board), gurari (green chalkboard), baras (orange dictaphone) and seligson (ink-blue evening notebook).
+
+- **Web Awesome:** `default / default / purple / light`; `brand_key` `#4a2545`; `dir_default` rtl; `ui_langs` en, he; group `voices`.
+- **Fonts:** Frank Ruhl Libre (headings, numerals), Assistant (body).
+- **Tokens:** `--fk-ink #4a2545` (header, buttons, numerals; `#e0b9d8` dark), `--fk-wax #8a5d00` gold for the playing row (`#e2b04c` dark), `--fk-leader #b3a481` (dotted leaders, double rules); paper `#f5efe1`, raised `#fbf7ee`, lowered `#ece3cf`, border `#cdbf9f`, text `#2a1a28`, quiet `#67566a`, link `#5a2d55`; dark surfaces `#1a1419 / #241b23 / #120d11`. Full CSS: `minisites/sites/farkash/theme.css`.
+
+## Data gaps
+Fix upstream (`unified/`, `otzer/`, `chassidus/`), with a `*_method` field and a doc; the site reads the fields once they exist. Switched to the new fields on 2026-12-14 (pipeline d1-13; `../integration-todo.md` "Data gaps from the speaker mini-sites"):
+
+1. **Weekly shiur: series and some dates, still no parsha.** Switched: the door and `/weekly/` select series 391490085 (`series_method` `hm_shelf`) and play it in the series' order (`Series.r`, `order_method` `class_part`); the 13 rows with a stated year (`class_date.taught_year`, methods `filename_year` / `filename_date`: 5785 5, 5786 8) show it. **Open:** 56 of the 57 have no `parsha` and most titles name none, so `/weekly/` is still one list in ranges of 20. The other 44 have only a `ceiling` (HM file times 2024–2026), which is never shown as a date.
+2. **Series for the Yiddish talks and the weekly shiur: done.** Weekly: series 391490085 (above). Talks: series 1045602 (`otzer_subject`, `פרשה ומועדים (אידיש)`) holds the 66 Yiddish talks; `/parsha/` keeps its rule (otzer, no `work`) because the 67th row, a Hebrew Purim shiur (1005617), is in no series and the five doors must cover every row.
+3. **Order of maamarim within a year: done in part.** The year page's groups still come from `parsha` / `cal`; within a parsha or day, maamarim follow the piece subject's `ord` (unified pieces `ord`, `ord_method` `occasion`), not upload order (5679: three pairs changed places). Unified orders pieces it cannot place by label (`ord_method` `label`, e.g. 5670 אחת שאלתי on Shabbos Shuva), so `ord` is not used as the main order.
+4. **"M" in "N of M maamarim": done.** M counts the `pieces.json` maamarim whose subject hangs under the year's section (unified pieces `section`, carried as the subject `parent`): 5643 3, 5670 10, 5671 5, 5679 56, 5680 5, 5714 2, 5718 3, 5720 2. For the Rebbe's years that is small, because most of his maamarim are filed under Melukat volumes or Toras Menachem; the legend says so.
+5. **Pieces that merged two maamarim: done upstream.** 5679 החודש / זכור are four pieces (`החודש_פרשת_בא`, `החודש`, `זכור`, `זכור_ה_מה`); 5679 now lists 55 maamarim. No site change.
+6. **Rows with no `piece_sid` in a year. Open** (upstream: maamar rows with no ד"ה and no piece). 5679: 6 ("המשך תשרי" parts 1–4, "רשימת דברים… י"ט כסלו", "ענין נשך ומרבית"); 5670: 3 ("ביאור ענין דעת מהמשך עת"ר"). Shown under "Also in this year".
+7. **Part numbers: done upstream** (`part_no_method` `otzer_title_chelek`, the class order in `units[].ord`); the maamar pages already read both. `piece:rebbe:5720:באתי_לגני`'s השלמות row is `class_kind` `supplement`.
+8. **Named days and their month: done.** A named day takes its month from its parent subject (`vocab/calendar.json` `month`: Shabbos Shuva, Aseres Yemei Teshuva in Tishrei; Shekalim, Zachor, Parah, HaChodesh in Adar; Pesach's first days in Nisan; Shabbos Chazon in Av). The data gives the month, not the day, so the day within it is the luach's where the luach names one, else after the month's dated days by `ord`. **Open:** `cal:bein_hametzarim` has no month (it spans two); it still takes the first luach day that names it.
+9. **Recording dates and spoken language: done in part.** `class_date` states a year on 54 of 67 talks (shown), 13 of 57 weekly classes (shown) and the day of all 22 farbrengen rows (their order). The courses (Sefer HaMaamarim, Tanya; 385 rows) have only an upload `ceiling` (otzer 2014–2020), so there is still no "by year taught" view. `spoken_lang` is set on 452 rows (`otzer_lang` 442, `otzer_match` 10); the 79 other HM rows are null, and the row chip still shows `l`.
+10. **A year's Rebbe: done.** The 5680 rows that named the Rashab and the Rayatz carry the Rayatz alone (`rebbe_method` `piece_owner`, 4 rows); the site takes the rows' `rebbe` and fails the build if a book's rows name two.
+11. **Piece English labels. Open** (`label_en` on farkash's pieces: no English source); English chrome shows the Hebrew ד"ה.
+12. **HM 20178's stray section: done upstream** (integration row 24). 20178 ("שיעור שבועי על הפרשה", series 391490085) is the same file as Reb Berel Korf's 20179 (`מאמרים לעיונא`), and the duplicate-cluster fill had copied 20179's `sec:sefer_hamaamarim:rayatz:5687` to it with no `work`. The fill no longer copies from another speaker's copy with another title, so 20178 carries no section; it stays in `/weekly/` with its series. The site had no workaround.
+
+## Acceptance
+- Selection 531 rows / 309.4 h **[V]**.
+- `/maamarim/5679/` lists 53 maamarim (41 rows, 12 lines to parts pages) and 6 unpieced rows; the 75 on `/maamarim/` links to exactly those rows **[V]**.
+- Tanya ch. 42 lists 18 parts in order **[V]**.
+- `/parsha/` holds all 67 talks: 57 under a chumash, 10 under yom tov **[V]**.
+- No list over 2 pages; `check:consumable`, `check:pages`, `check:links`, `check:mini` pass **[V]**.
+
+## Open
+- About text: **[G]** draft from the data only; a biography from the owner.
+- `/farkash/today` follows the framework rule: in a week whose parsha has no page (no talk and no maamar on it), it goes to the next parsha that has one.

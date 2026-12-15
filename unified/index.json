@@ -11,29 +11,35 @@
    "hours_hm": 12849.5
   },
   "match_tiers": {
-   "A": 2080,
-   "B": 640,
-   "C": 1137,
-   "X": 627,
-   "none": 4487
+   "A": 2344,
+   "B": 649,
+   "C": 981,
+   "X": 580,
+   "none": 4417
   },
   "class_matches_accepted": 356,
   "speakers": {
-   "unified": 208,
+   "unified": 207,
    "exact": 28,
    "strong": 14,
    "ambiguous": 1,
    "otzer_only": 15,
-   "hm_only": 150
+   "hm_only": 149,
+   "name_en": {
+    "hm_author": 191,
+    "id3_artist": 14,
+    "override": 2,
+    "null": 0
+   }
   },
-  "subjects": 4091,
-  "pieces": 1071,
-  "pieces_both_sites": 375,
-  "recordings_with_piece": 8967,
+  "subjects": 4383,
+  "pieces": 1267,
+  "pieces_both_sites": 409,
+  "recordings_with_piece": 9475,
   "subject_sources": 16018,
-  "review_open": 1094,
-  "flags": 104,
-  "transcript_priority_rows": 9231,
+  "review_open": 1095,
+  "flags": 97,
+  "transcript_priority_rows": 8879,
   "hm_longer_by_s": 3.0,
   "byte_identical_cross_site": 0,
   "yk_tanya_hm_series1_categories": [
@@ -55,12 +61,30 @@
    "portions": 744,
    "title_agree": 148,
    "title_checked": 149
-  }
+  },
+  "recordings_with_taught_year": 11000,
+  "recordings_with_recorded_day": 7775,
+  "spoken_lang": {
+   "otzer_lang": 8796,
+   "hm_library_en": 6180,
+   "otzer_match": 2067,
+   "null": 18106
+  },
+  "courses": 3981,
+  "recordings_in_course": 27749
  },
  "files": [
   {
    "path": "docs/overview.md",
    "about": "headline numbers and coverage, from data/summary.json"
+  },
+  {
+   "path": "docs/speakers.md",
+   "about": "speaker records (data-gaps gap 18): name_en from HM or the otzer files' ID3 artist tags (name_en_method), the 16 names that were null, the Reb Chaim Wolosow merge of HM authors 217/218 (id 218 retired), an audit of duplicate names and slugs; no biography in any source"
+  },
+  {
+   "path": "docs/spoken-lang.md",
+   "about": "recordings spoken_lang (data-gaps gap 14): otzer language terms, HM English Library, tier-A matches; HM's Yiddish library also holds Hebrew classes; counts and what can be wrong"
   },
   {
    "path": "docs/chabadlibrary.md",
@@ -79,6 +103,10 @@
    "about": "findings, each marked [V]/[E]/[G] and citing data/: YK Tanya = HM Series #1, the 3 s offset, provenance, overlap, speakers, structure, persons and topic decisions"
   },
   {
+   "path": "docs/pairing.md",
+   "about": "duplicate pairing (gap 10): why duplicates stayed unpaired, rules title_part, part_sum, hm_same_name and the md5 title conflict (scripts/pairing.py), counts, speaker hours before and after, hand decisions, examples, what is left open"
+  },
+  {
    "path": "docs/method.md",
    "about": "stages, rules, thresholds and counts; fixes after the independent check; sample commands and results"
   },
@@ -95,8 +123,24 @@
    "about": "series span and rank (pipeline d1-9): start and end section of each series from its members' sections in book order, span_method members/scope, series_ord by speaker, work, start, series_no, size; counts; Reb Yoel Kahn's Likkutei Amarim series; why teacher folders are not ranked"
   },
   {
+   "path": "docs/sections.md",
+   "about": "team 5 (2026-12-14): recording sections from titles and pieces (section_method title_narrow, title, ls_sicha, hemshech, piece_vocab, piece_peer); subjects label_method, level, ord, ord_method; the Likkutei Sichos sicha as a piece (piece_method ls_sicha); piece label_method, label_en, rebbe_method, section, ord; counts before and after, right and wrong examples; row 27: Pirkei Avos mishna sections (section_method mishna_file, mishna_title; level mishna), what is declined, 51185's mishna order"
+  },
+  {
+   "path": "docs/class-dates.md",
+   "about": "gap 1: when each class was given. recordings taught_year / recorded_date / recorded_cal / date_precision / date_method (stated dates: HM file names by position, Hebrew years after 5752 in titles and file names, otzer ID3, tier-A duplicates) and date_ceiling / date_ceiling_method (upload or file time, an upper bound only); coverage 10,947 of 35,149, 12 speaker sites 1,940 of 9,205; 20-row spot check 20/20"
+  },
+  {
    "path": "docs/tanya-yomi.md",
    "about": "Tanya Yomi (pipeline d1-10): which Tanya chapters each daily-Tanya recording's portion covers and how much of each (part whole/start/middle/end), from hebcal's schedule keyed by (cycle, cal day); counts; title cross-check 148/149; why not in section"
+  },
+  {
+   "path": "docs/classes-courses.md",
+   "about": "classes, series membership, series member order and courses (pipeline d1-12): chelek_run classes, primary class, runs of a maamar, speaker_parent titles, hm_class/hm_shelf/otzer_subject series, hm_path_work names, series_pos, series_ids by cluster, courses (kaplan's join + class rule), a course's keyed subject and name_en (upstream-gaps round); counts and checks"
+  },
+  {
+   "path": "docs/recording-facts.md",
+   "about": "data gaps 3, 9, 13, 15, 16, 17 of the speaker mini-sites: part numbers and class order (otzer parts listed in title string order), missing work/section/parsha/genre filled with a method, class_kind (summary, supplement, course part), a farbrengen's occasion, the two sides of a taped lesson, dead HM audio, bidi controls in titles, two Rebbeim on a row, the Sefer HaMaamarim / Melukat relation; rules, counts per site before and after, right and wrong examples"
   },
   {
    "path": "docs/maamarim.md",
@@ -141,14 +185,14 @@
    "path": "data/speakers/",
    "about": "unified speakers: otzer terms and HM authors merged",
    "manifest": "data/speakers/manifest.json",
-   "rows": 208,
+   "rows": 207,
    "key": "speaker_id"
   },
   {
    "path": "data/subjects/",
    "about": "subject concepts",
    "manifest": "data/subjects/manifest.json",
-   "rows": 4091,
+   "rows": 4383,
    "key": "key"
   },
   {
@@ -160,23 +204,37 @@
   },
   {
    "path": "data/classes/",
-   "about": "classes of two or more recordings: title (with title_method), parts in order",
+   "about": "classes of two or more recordings: title (with title_method), parts in order; class_method (otzer_parts, chelek_run, hm_category), speaker, lang, work, piece, runs (d1-12)",
    "manifest": "data/classes/manifest.json",
-   "rows": 5949,
+   "rows": 6046,
    "key": "uid"
   },
   {
    "path": "data/series/",
-   "about": "series on either site, with each series' span in its work (start_section, end_section, sections_covered, span_method) and its rank series_ord (pipeline d1-9; rules scripts/series_order.py)",
+   "about": "series on either site, with each series' span in its work (start_section, end_section, sections_covered, span_method) and its rank series_ord (pipeline d1-9; rules scripts/series_order.py); series_method (how gathered, incl. hm_class, hm_shelf, otzer_subject) and series_pos_method (d1-12)",
    "manifest": "data/series/manifest.json",
-   "rows": 628,
+   "rows": 841,
    "key": "ser_id"
   },
   {
    "path": "data/series_links/",
    "about": "otzer series to HM series links",
    "manifest": "data/series_links/manifest.json",
-   "rows": 126,
+   "rows": 142,
+   "key": "key"
+  },
+  {
+   "path": "data/placements/",
+   "about": "a recording's primary class and place in it, its place in its series, every series it belongs to (own or by cluster) and its course (pipeline d1-12)",
+   "manifest": "data/placements/manifest.json",
+   "rows": 31715,
+   "key": "rid"
+  },
+  {
+   "path": "data/courses/",
+   "about": "courses: one speaker's recordings of one thing taught, across sites and languages, with course_method, missing_parts and course_ord (pipeline d1-12)",
+   "manifest": "data/courses/manifest.json",
+   "rows": 3981,
    "key": "key"
   },
   {
@@ -190,35 +248,35 @@
    "path": "data/class_matches/",
    "about": "otzer class to HM category alignments",
    "manifest": "data/class_matches/manifest.json",
-   "rows": 456,
+   "rows": 472,
    "key": "uid"
   },
   {
    "path": "data/clusters/",
    "about": "duplicate clusters within and across the sites",
    "manifest": "data/clusters/manifest.json",
-   "rows": 3248,
+   "rows": 3513,
    "key": "cluster_id"
   },
   {
    "path": "data/flags/",
    "about": "misattribution and consistency flags",
    "manifest": "data/flags/manifest.json",
-   "rows": 104,
+   "rows": 97,
    "key": "key"
   },
   {
    "path": "data/review/",
    "about": "the review queue",
    "manifest": "data/review/manifest.json",
-   "rows": 1094,
+   "rows": 1098,
    "key": "key"
   },
   {
    "path": "data/transcript_priority/",
    "about": "recordings ranked by how much a transcript would improve the taxonomy",
    "manifest": "data/transcript_priority/manifest.json",
-   "rows": 9231,
+   "rows": 8879,
    "key": "rid"
   },
   {
@@ -232,7 +290,7 @@
    "path": "data/pieces/",
    "about": "one row per maamar (piece) a recording carries, across both sites: canonical sid, alias sids with join methods, rebbe, work and year with methods, hemshech list entry, recordings per site (pipeline d1-6; rules scripts/pieces.py); d1-7: sid_method, work_list, volume, book order, external url and refs (scripts/ext_sources.py)",
    "manifest": "data/pieces/manifest.json",
-   "rows": 1071,
+   "rows": 1267,
    "key": "key"
   },
   {
@@ -250,16 +308,34 @@
    "key": "tyid"
   },
   {
+   "path": "data/recording_facts/",
+   "about": "per-recording facts with their methods (data gaps; scripts/rec_facts.py): part_no_method and class_ord, title_method, facet_fill_method, rebbe_method, class_kind, occasion, lesson (side a/b), audio_status",
+   "manifest": "data/recording_facts/manifest.json",
+   "rows": 24178,
+   "key": "rid"
+  },
+  {
+   "path": "data/recording_dates/",
+   "about": "the class date of a recording (gap 1; scripts/dates.py): taught_year, recorded_date, recorded_cal, date_precision, date_method, and the upper bound date_ceiling with its method; a dataset of its own since pipeline d1-13 (split off recordings/ to keep its shards under 256 KB)",
+   "manifest": "data/recording_dates/manifest.json",
+   "rows": 35126,
+   "key": "rid"
+  },
+  {
    "path": "data/summary.json",
    "about": "every headline count: tiers, methods, review kinds, transcript reasons"
   },
   {
    "path": "data/vocab/",
-   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them; tanya_yomi.json: the Tanya Yomi schedule exported from @hebcal/learning by scripts/export_tanya_yomi.mjs (not hand-edited)"
+   "about": "hand-editable subject vocabulary: works, parshiyos, calendar, rebbes, genres, topics, persons; hemshechim.json: the maamarim of Hemshech Samach-Vav and Ayin-Beis in order, with the rules that place recordings on them; tanya_yomi.json: the Tanya Yomi schedule exported from @hebcal/learning by scripts/export_tanya_yomi.mjs (not hand-edited); work_relations.json: how two works a recording carries together relate (hand-made, data gap 17)"
   },
   {
    "path": "data/mappings/",
    "about": "the stored one-time LLM label mapping"
+  },
+  {
+   "path": "data/series_retired.json",
+   "about": "series ids a rule change retired and the series their recordings are in now (row 26; input data/vocab/series_retired.json)"
   },
   {
    "path": "data/otzer_term_tree.json",
@@ -286,6 +362,10 @@
    "about": "recordings tanya_cycle and hm_event: the daily-Tanya cycle and the event label/name read from HM category titles (self-tests: python3 -I scripts/hm_category_facts.py)"
   },
   {
+   "path": "scripts/dates.py",
+   "about": "class dates (gap 1), called by the recordings stage: the stated date of each recording with its method, and the upper bound from upload / file times; Hebrew calendar conversion. Tests scripts/test_dates.py"
+  },
+  {
    "path": "scripts/tanya_yomi.py",
    "about": "Tanya Yomi schedule and the chapters each portion covers (pipeline d1-10), called by the recordings stage for tanya_portion and tanya_yomi/; self-tests: python3 -I scripts/tanya_yomi.py"
   },
@@ -298,8 +378,28 @@
    "about": "series span and rank (pipeline d1-9), called by the recordings stage, re-emits series/; tests: python3 -I scripts/test_series_order.py"
   },
   {
+   "path": "scripts/units.py",
+   "about": "classes, primary class, runs (pipeline d1-12), called by the recordings stage; emits classes/ and placements/; tests: python3 -I scripts/test_units.py"
+  },
+  {
+   "path": "scripts/courses.py",
+   "about": "courses (pipeline d1-12), called by the recordings stage; emits courses/; tests: python3 -I scripts/test_units.py"
+  },
+  {
+   "path": "data/vocab/class_series.json",
+   "about": "hand rules for class and shelf series (pipeline d1-12): min_recordings, exclude_works, shelves"
+  },
+  {
    "path": "scripts/pieces.py",
    "about": "stage pieces (pipeline d1-6): which folder labels are maamarim, each recording's piece and piece_method, the canonical piece per maamar; self-tests: python3 -I scripts/pieces.py"
+  },
+  {
+   "path": "scripts/sections.py",
+   "about": "team 5: section rules (from the title, from the piece), recordings section_method, and the subjects columns level, ord, ord_method, label_method"
+  },
+  {
+   "path": "scripts/sichos.py",
+   "about": "team 5: Likkutei Sichos sicha identity (volume, occasion, number) and its piece sid"
   },
   {
    "path": "scripts/ext_sources.py",
@@ -308,6 +408,18 @@
   {
    "path": "scripts/test_adar_i.py",
    "about": "tests of subjects.adar_i_refine: an Adar I day under a month category named plain Adar is Adar I (cal:13); see docs/method.md \"Adar I under a plain Adar\""
+  },
+  {
+   "path": "scripts/rec_facts.py",
+   "about": "data gaps 3, 9, 13, 15, 16, 17 (not a stage): called by the recordings stage from one hook; corrects part_no, title, rebbe and fills facets in recordings/, emits recording_facts/; checks data/vocab/work_relations.json"
+  },
+  {
+   "path": "scripts/test_rec_facts.py",
+   "about": "tests of rec_facts.py and text_fields.clean_title: python3 -I scripts/test_rec_facts.py"
+  },
+  {
+   "path": "scripts/test_sections.py",
+   "about": "tests of sections.py, sichos.py and the pieces/subjects title rules of team 5"
   }
  ]
 }

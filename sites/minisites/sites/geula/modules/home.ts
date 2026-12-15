@@ -34,6 +34,8 @@ const home: ModuleDef = {
     };
     const depths = list('depths');
     if (depths.length) out.push(`<nav class="depths" aria-label="depth"><ul>${depths.map((d) => card(d, 'depth')).join('')}</ul></nav>`);
+    // The bands and the side doors two to a row on a wide screen (check:heights, 2026-12-14).
+    out.push('<div class="bands">');
     for (const d of list('bands')) {
       const rows = d.where !== undefined ? ctx.filter(ctx.rows, d.where) : [];
       const n = d.limit ?? 0;
@@ -43,6 +45,7 @@ const home: ModuleDef = {
     }
     const side = list('side');
     if (side.length) out.push(`<section class="side"><h2>${B('Around the subject', 'נושאים קרובים')}</h2><nav class="ms-doors"><ul>${side.map((d) => card(d, 'ms-door')).join('')}</ul></nav></section>`);
+    out.push('</div>');
     return out.join('');
   },
 };

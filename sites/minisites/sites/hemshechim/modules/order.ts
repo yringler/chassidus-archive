@@ -4,9 +4,10 @@
  * from it: the recordings of each maamar and the teachers' courses (a series, a gurari course folder,
  * or a teacher's HM classes that have no series). Not a route module; the site's modules import it.
  *
- * Fields read (pipeline d1-6; nothing here reads a title or a label): `RecordingDetail.hemshech`
- * (which maamar a row is on, placed by the data pipeline), the teacher folder's `teacher.course`
- * (the course a gurari folder belongs to), `Series.lang` and `series_no`.
+ * Fields read (nothing here reads a title or a label): `RecordingDetail.hemshech` (which maamar a row
+ * is on, placed by the data pipeline; the same maamar as the row's `section` of level `maamar`, team 5),
+ * the teacher folder's `teacher.course` (the course a gurari folder belongs to), `Series.lang`,
+ * `series_no`, `series_method`, and `series_pos` (a row's place in its series: class, then part).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -68,14 +69,27 @@ export function allHemshechim(ctx: SiteCtx): Hemshech[] {
   return loadOrder(ctx);
 }
 
-/** Course id of a row: its series, a gurari course folder, or `hm-<speaker>` for loose rows. */
+/**
+ * Course id of a row: its series, a gurari course folder, or `<src>-<speaker>`: a teacher's classes in one
+ * source with no series, and his series that are one HM class each (`Series.series_method` `hm_class`, team 4:
+ * HM files a teacher's hemshech course as one category per maamar, and each became a series of its own; the
+ * course is the run through the hemshech, so they are one course again: R' Leima Wilhelm's Ayin-Beis, series
+ * 30677, is `hm-13`; R' Zalman Gopin's ten Samach-Vav classes `hm-40`).
+ */
 function courseId(ctx: SiteCtx, r: RecordingDetail): string {
-  if (r.series_id) {
-    const s = ctx.model.series.get(r.series_id);
-    const c = s?.teacher?.course;
-    return c ? `${s.src}:${c.path}` : r.series_id;
+  const s = r.series_id ? ctx.model.series.get(r.series_id) : undefined;
+  if (s && s.series_method !== 'hm_class') {
+    const c = s.teacher?.course;
+    return c ? `${s.src}:${c.path}` : s.id;
   }
   return `${r.src === 'otzer' ? 'oz' : 'hm'}-${r.speaker_id ?? 'x'}`;
+}
+
+/** The rows' series when they are all in one (an `hm_class` course of one class: its language label). */
+function oneSeries(ctx: SiteCtx, rows: RecordingDetail[]) {
+  const ids = new Set(rows.map((r) => r.series_id));
+  const id = ids.size === 1 ? [...ids][0] : null;
+  return id ? ctx.model.series.get(id) : undefined;
 }
 
 export function placed(ctx: SiteCtx, key: string): Placed {
@@ -93,15 +107,19 @@ export function placed(ctx: SiteCtx, key: string): Placed {
     for (const r of rows) {
       if (!r.series_id) continue;
       const c = courseId(ctx, r);
-      if (c === r.series_id) continue;
+      if (c === r.series_id || !c.includes(':')) continue;
       const n = courseName.get(c);
       if (n === undefined || r.series_id < n) courseName.set(c, r.series_id);
     }
-    // Course order: maamar, then the class (unit) as it comes, its order, part number, ordinal.
+    // Course order: rows no maamar claims last; two rows of one series by their place there (`series_pos`:
+    // the hemshech's maamarim in `Subject.ord`, then class, then part); else maamar, then the class (unit)
+    // as it comes, its order, part number, ordinal.
     const sortRows = (a: RecordingDetail, b: RecordingDetail) => {
       const ia = idx.get(a.id) ?? -1;
       const ib = idx.get(b.id) ?? -1;
-      if (ia !== ib) return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib);
+      if ((ia < 0) !== (ib < 0)) return ia < 0 ? 1 : -1;
+      if (a.series_id && a.series_id === b.series_id && a.series_pos !== undefined && b.series_pos !== undefined) return a.series_pos - b.series_pos;
+      if (ia !== ib) return ia - ib;
       const ua = a.units[0]?.uid ?? null;
       const ub = b.units[0]?.uid ?? null;
       if (ua !== null && ua === ub) return orderIn(a, ua) - orderIn(b, ub);
@@ -120,7 +138,7 @@ export function placed(ctx: SiteCtx, key: string): Placed {
       const id = courseName.get(c0) ?? c0;
       let c = cm.get(id);
       if (!c) {
-        c = { id, speaker: r.speaker_id, label: courseLabel(ctx, id, r), rows: [], seconds: 0, reach: new Set() };
+        c = { id, speaker: r.speaker_id, label: '', rows: [], seconds: 0, reach: new Set() };
         cm.set(id, c);
       }
       c.rows.push(r);
@@ -128,6 +146,7 @@ export function placed(ctx: SiteCtx, key: string): Placed {
       const i = idx.get(r.id) ?? -1;
       if (i >= 0) c.reach.add(i);
     }
+    for (const c of cm.values()) c.label = courseLabel(ctx, c.id, c.rows);
     // Courses: most hours first.
     const courses = [...cm.values()].sort((a, b) => b.seconds - a.seconds);
     return { h, byMaamar, other, idx, courses, rows };
@@ -141,10 +160,13 @@ const SRC_LABEL: Record<string, { en: string; he: string }> = {
 
 /**
  * A course's own label: a teacher course folder's name; a series' language (`Series.lang`), with
- * its number (`series_no`) when it has one; the plain series label when it has neither.
+ * its number (`series_no`) when it has one; the plain series label when it has neither. A `<src>-<speaker>`
+ * course whose rows are all one series is labelled as that series.
  */
-function courseLabel(ctx: SiteCtx, id: string, r: RecordingDetail): string {
-  const s = r.series_id ? ctx.model.series.get(r.series_id) : undefined;
+function courseLabel(ctx: SiteCtx, id: string, rows: RecordingDetail[]): string {
+  const r = rows[0] as RecordingDetail;
+  const loose = /^(hm|oz)-/.test(id);
+  const s = loose ? oneSeries(ctx, rows) : r.series_id ? ctx.model.series.get(r.series_id) : undefined;
   if (s?.teacher) return `<span dir="auto">${esc(s.teacher.course?.name ?? s.label)}</span>`;
   if (s) {
     const parts = [s.lang ? ctx.t(s.lang) : '', s.series_no !== null && s.series_no !== undefined ? `#${s.series_no}` : ''].filter(Boolean);
@@ -192,4 +214,18 @@ export function whenHtml(m: Maamar): string {
 /** Hidden heard/current markers: the framework marks `.ms-row[data-id]` elements heard and current. */
 export function markers(rows: RecordingDetail[]): string {
   return rows.map((r) => `<i class="ms-row" data-id="${esc(r.id)}" hidden></i>`).join('');
+}
+
+/**
+ * "Taught 5776–5782": the years the course was given (`class_date.taught_year`, a date a source states;
+ * never the `ceiling`), when at least 80% of its rows have one; '' otherwise.
+ */
+export function taughtHtml(rows: RecordingDetail[]): string {
+  const ys = rows.map((r) => r.class_date?.taught_year ?? null).filter((y): y is number => y !== null);
+  if (!rows.length || ys.length < rows.length * 0.8) return '';
+  const a = Math.min(...ys);
+  const z = Math.max(...ys);
+  const en = a === z ? String(a) : `${a}–${z}`;
+  const he = a === z ? hebYearOf(a) : `${hebYearOf(a)}–${hebYearOf(z)}`;
+  return `<span class="hm-taught"><span class="ui-en">Taught ${en}</span><span class="ui-he" lang="he" dir="rtl">נלמד ${he}</span></span>`;
 }

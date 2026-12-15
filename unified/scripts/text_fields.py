@@ -130,10 +130,55 @@ def numbered_division(title, words):
     for tok in toks:
         if tok.isdigit():
             break
-        n = _num(tok)
+        # team 5: after a number, a leading ו is `and` (`מאמר ג וד` is 3 and 4, not 3 and 10)
+        n = _num(tok) if not (out and tok.startswith('ו') and len(tok) > 1) else None
         if n is None and tok.startswith('ו'):
             n = _num(tok[1:])
         if n is None:
             break
         out.append(n)
     return out
+
+
+# ---- team 4 (d1-12, order and courses): second runs of a maamar. Begin block. ----
+# (The otzer `חלק <n>` part marker is team 3's `rec_facts.OZ_CHELEK`; units.title_part_chelek reads it.)
+
+# A second run of a maamar on otzer: 'זאת חוקת תשכ"ט מסלול אחרת' (another track through the same maamar).
+RUN_MARKER = re.compile(r'מסלול\s+(?:אחר|אחרת|שני|ב[\'׳]?)(?![א-ת])')
+
+
+def run_marker(title):
+    """True when an otzer class title says it is another run ('מסלול אחרת') of a maamar."""
+    return bool(RUN_MARKER.search(title or ''))
+
+
+# An introduction to a maamar, not a run of it (data gap 23): 'כל השונה תרס"ז (הקדמה)', 'הקדמת המלקט', 'Introduction'.
+INTRO_MARKER = re.compile(r'(?<![א-ת])הקדמ(?:ה|ת)(?![א-ת])|\bintroduction\b', re.I)
+
+
+def intro_marker(title):
+    """True when a class title says the class is an introduction (הקדמה, הקדמת ..., Introduction)."""
+    return bool(INTRO_MARKER.search(title or ''))
+# ---- team 4: end block. ----
+
+
+# ---- data gap 17 (rec_facts.py, team 3): bidi controls in titles ---------------------------------------------
+# Unicode bidi controls (LRM/RLM, the embeddings and overrides, the isolates, ALM) that some HM uploads carry.
+BIDI = re.compile('[‎‏‪-‮⁦-⁩؜]')
+# a part marker typed under a right-to-left override: logical '21#' displays as '#12'
+RLO_PART = re.compile(r'(?<![#\d])(\d+)#\s*$')
+
+
+def clean_title(title):
+    """(title, method): the title without bidi control characters, method `strip_bidi`; when the title was under
+    a right-to-left override (U+202E) and ends in digits then `#`, the marker as it displayed (`21#` -> `#12`),
+    method `strip_bidi_rlo_part`. (title, None) when there is nothing to clean."""
+    if not title or not BIDI.search(title):
+        return title, None
+    t = BIDI.sub('', title).strip()
+    if '‮' in title:
+        m = RLO_PART.search(t)
+        if m:
+            return t[:m.start()] + '#' + m.group(1)[::-1], 'strip_bidi_rlo_part'
+    return t, 'strip_bidi'
+# ---- end data gap 17 ------------------------------------------------------------------------------------------

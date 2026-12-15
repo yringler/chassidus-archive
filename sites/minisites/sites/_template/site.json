@@ -1,6 +1,7 @@
 {
   "slug": "_template",
   "name": {"he": "תבנית", "en": "Template"},
+  "short_name": {"he": "תבנית", "en": "Template"},
   "tagline": {"he": "אתר דוגמה: העתיקו את התיקייה והתחילו מכאן", "en": "An example site: copy this folder and start here"},
   "group": "sefarim",
   "ui_langs": ["en", "he"],

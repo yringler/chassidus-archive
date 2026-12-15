@@ -40,3 +40,7 @@ The owner's rule (2026-12-10; `sites/docs/owner-decisions.md` #10–12):
 - Inside a group, rows from two or more series get series subheadings.
 - Before you finish, check the built output: `find dist/<site> -type d -name page` must show no list with more than 2 pages.
 - Also run `npm run check:consumable` (in `sites/`): it fails when any rule, site or page family has more consumable/navigable failures than `sites/test/consumable.baseline.json` allows (see `sites/docs/checks.md`).
+
+## Speaker mini-sites
+
+The owner's rule (2026-12-14): **any speaker with more than 250 hours of content should be considered for their own mini-site.** Hours are the speaker's counted total (`total.hours` in the data build's `speakers.json`: canonical, non-duplicate rows). Being over 250 hours means the question must be asked and the answer recorded, not that a site is automatic: the verdict and its reasons go in `sites/docs/minisites/speaker-review.md`. A speaker under 250 hours can still get one when the owner asks (Rabbi Michoel Seligson, for his Zichronos stories). A speaker's mini-site should make that speaker easier to reach than the archive's speaker page does: organized the way the speaker taught (courses, sefarim, the year), not just a longer list.

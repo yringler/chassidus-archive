@@ -9,7 +9,7 @@
     "/sippurim/404.html",
     "/sippurim/about-this-site/"
    ],
-   "pages": 35
+   "pages": 52
   },
   {
    "href": "/farbrengen/",
@@ -26,13 +26,3478 @@
    "pages": 1
   },
   {
+   "href": "/seligson/",
+   "from": [
+    "/sippurim/zichronos/",
+    "/sippurim/zichronos/01/",
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 17
+  },
+  {
+   "href": "/seligson/r/105383727-4390/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/10558976-652/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/10729765-446/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/10761043-448/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/10766754-448/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/10974271-457/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/11028016-681/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/11308517-699/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/11646280-485/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/11705281-487/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/11991724-499/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/12049408-502/",
+   "from": [
+    "/sippurim/zichronos/10/",
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/seligson/r/12088486-747/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/12189853-753/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/12247583-510/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/12600550-524/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/12888942-536/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/13205546-550/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/14008027-583/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/14189213-591/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/14276984-594/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/14381056-599/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/14444356-601/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/14866934-619/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/15389174-641/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/15585302-963/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/1567055-65/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/17062404-710/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/17317048-618/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/17990216-1124/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/19498470-812/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/21180207-882/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/22289190-928/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/22438446-934/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/22777584-949/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/22811915-1410/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/22849629-952/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/22874112-5718/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/24459072-873/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/25412556-1058/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/26805716-957/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/29177369-1215/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/2967009-123/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/32090945-1146/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/3231614-134/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/32691934-2021/",
+   "from": [
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/348934-87/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/35780854-2212/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/38545088-1606/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/4078604-252/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/4083753-252/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/41262783-2551/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/416696-104/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/41876658-1744/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/42102371-2598/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/4299414-265/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/43170005-2669/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/4661882-288/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/4720849-295/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/47882088-1995/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/48539792-2022/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/4951315-306/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/4971957-307/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/50302295-3110/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/51066937-2127/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/51116534-2129/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/512417-32/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/52138444-2172/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/5265988-325/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/53674444-2236/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/5376782-332/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/54641121-2276/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/55514630-3432/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/56136364-2338/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/5768098-356/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/59107495-2462/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/59480455-2478/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6124441-378/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6219488-384/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6311728-262/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/649754-23/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/649756-23/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/66268257-4141/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6629585-276/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6718904-415/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6749818-281/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/68135345-2838/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6855923-285/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6908154-427/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/6983633-431/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/70656961-2943/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/7214704-300/",
+   "from": [
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/73641512-3068/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/76020587-2714/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/77689960-3236/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/81044083-3376/",
+   "from": [
+    "/sippurim/zichronos/06/",
+    "/sippurim/zichronos/13/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/seligson/r/81682287-3403/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/8280315-344/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/8314853-514/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/8442905-521/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/8520302-526/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/8675743-536/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/8749721-540/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/88279966-5517/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/8888445-370/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/8911182-550/",
+   "from": [
+    "/sippurim/zichronos/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/90152876-3756/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9040364-558/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9057093-377/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9283272-331/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9386862-390/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9667270-402/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9670158-597/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9738704-405/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9750132-602/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9800803-605/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9824860-607/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/9954390-615/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-10/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1004/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1006/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1011/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1017/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1024/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-103/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1034/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1035/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-104/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1055/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1074/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1076/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1089/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1094/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1102/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1107/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1147/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1189/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-1199/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-121/",
+   "from": [
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-122/",
+   "from": [
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-123/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-124/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-150/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-180/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-181/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-182/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-199/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-2/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-20/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-21/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-229a/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-23/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-231a/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-239/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-24/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-240/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-247/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-248/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-249/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-25/",
+   "from": [
+    "/sippurim/zichronos/04/",
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/seligson/r/ar-250/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-27/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-274/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-275/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-276/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-279/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-28/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-282/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-288/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-289/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-29/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-290/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-291/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-292/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-296/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-3/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-30/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-302/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-31/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-32/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-321/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-322/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-326/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-327/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-33/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-34/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-347/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-35/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-353/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-36/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-367/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-369/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-37/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-377/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-38/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-39/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-4/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-40/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-415/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-421/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-428/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-43/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-433/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-434/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-44/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-442/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-45/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-451/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-454/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-455/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-46/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-47/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-48/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-485/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-486/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-49/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-490/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-492/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-493/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-494/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-495/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-496/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-5/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-50/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-500/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-507/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-51/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-512/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-513/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-519/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-520/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-521/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-527a/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-551/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-558/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-580/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-59/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-599/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-6/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-60/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-61/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-617/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-618/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-619/",
+   "from": [
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-62/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-620/",
+   "from": [
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-628/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-63/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-632/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-633/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-634/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-635/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-636/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-637/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-638/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-68/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-686/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-69/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-7/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-70/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-71/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-72/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-73/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-75/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-8/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-85/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-86/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-87/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-875/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-87b/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-88b/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-89/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-9/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-90/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-91/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-92/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-922/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-924/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-925/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-95/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-950/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-955/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-958/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-982/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-983/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-985/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-986/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-988/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-989/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/ar-991/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-10160452/",
+   "from": [
+    "/sippurim/zichronos/short/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-101656576/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-11059617/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-11875474/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-121018274/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-12256935/",
+   "from": [
+    "/sippurim/zichronos/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-123816480/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-12448152/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-126537843/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-127398244/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-13229944/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-136056080/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-14181010/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-15312635/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-15660510/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-156768204/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-16122013/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-16298809/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-168925174/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-16999405/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-17602828/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-17896249/",
+   "from": [
+    "/sippurim/zichronos/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-18353006/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-18772710/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-19064454/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-19104360/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-19459342/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-19769146/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-20404005/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-20691769/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-20921184/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-21071694/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-21118715/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-22343753/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-22642176/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-24260357/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-24833954/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-25199459/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-25672790/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-25687218/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-25803961/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-26278421/",
+   "from": [
+    "/sippurim/zichronos/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-26466503/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-26519792/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-26542362/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-27801255/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-28346692/",
+   "from": [
+    "/sippurim/zichronos/04/",
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/seligson/r/en-28811880/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-29932220/",
+   "from": [
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-30246867/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-30302114/",
+   "from": [
+    "/sippurim/zichronos/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-34761661/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-36019169/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-36417902/",
+   "from": [
+    "/sippurim/zichronos/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-36830427/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-36974623/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-37418629/",
+   "from": [
+    "/sippurim/zichronos/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-37459247/",
+   "from": [
+    "/sippurim/zichronos/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-38503552/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-38922522/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-39962614/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-40780142/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-40911206/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-42448426/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-45013232/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-45774385/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-46465223/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-46741703/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-47471038/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-50681728/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-51730907/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-52332743/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-53799178/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-54602136/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-57882325/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-58061803/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-63694153/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-65382525/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-66322174/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-67158095/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-68286454/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-68956595/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-69255017/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-721960/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-73390362/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-7788824/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-78078882/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-82470975/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/en-84872119/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-10798101/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-11369244/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-14892480/",
+   "from": [
+    "/sippurim/zichronos/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-18537033/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-18676214/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-20119985/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-24557526/",
+   "from": [
+    "/sippurim/zichronos/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-248567614/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-31567956/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-34362222/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-45423234/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-49474584/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-50080705/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-57178405/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-57583338/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-58598424/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-62064140/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-66590011/",
+   "from": [
+    "/sippurim/zichronos/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-67330372/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-81768772/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-81987574/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-85648896/",
+   "from": [
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-88769515/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/he-89920993/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-11-nissan/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-15th-of-shvat/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-26th-of-nissan-yehoshua/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-27th-of-cheshvan/",
+   "from": [
+    "/sippurim/zichronos/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-3-tamuz/",
+   "from": [
+    "/sippurim/zichronos/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-30-years/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-5712-films-of-yud-shvat-5710-and-1930/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-770-shul-5735-37-renovation/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-770/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-bayis-a-person-s-home/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-beard-13-attributes-of-mercy/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-bikurim/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-chitas/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-der-frumer-voero/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-diary-of-the-month-of-iyar-5741-1981/",
+   "from": [
+    "/sippurim/zichronos/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-farbrengen-after-ohel/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-farbrengen-hall/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-golus/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-he-michtavim-kloliyim/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-he-nigun-tzomo-5714/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-he-nigunim-of-various-countries/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-he-rebbe-levi-yitzchok/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-he-the-car/",
+   "from": [
+    "/sippurim/zichronos/hebrew/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-he-tishrei-5714/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-he-tishrei-5715/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-hiskashrus/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-iyar-5741/",
+   "from": [
+    "/sippurim/zichronos/08/",
+    "/sippurim/zichronos/09/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/seligson/r/join-journalism/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-ki-onu-amecha/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-landing-on-the-moon/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-leap-year/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-listening-to-life-s-messages/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-lubavitch/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-maamor-as-a-sicha/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-maamor-heicholtzu/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-maamor-lkichas-anshei-chayil/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-maamorim-of-the-rebbe/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-maamorim-on-shabbos-morning-in-room/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-maftechos/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-michtavim-kloliyim/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-names-of-years/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nichoach-record-3-an-im-zmiros/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nichoach-record-3-hoshia/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nichoach-record-4-shamil/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nichoach-record-4-stav-ya-pitu/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nichoach-record-5-hu-elokenu/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nichoach-record-5-tzomo-etc-ech-ti-durin/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigum-tzom-o-5714/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-3-tenuos/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-ano-avda/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-hoaderes-v-hoemuna/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-nye-zuritzi/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-nyet-nikovo/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-prozos-teishev/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-uforatzto-vsomachto/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-utzu-eitza/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigun-we-want-moshiach-now/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nigunim-from-various-nations/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-nissan-5740/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-number-1100/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-number-12/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-pesach-5714/",
+   "from": [
+    "/sippurim/zichronos/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-playing-chess/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-rabbi-e-tennenbaum/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-rabbi-meir-harlig/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-radio/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-rebbe-im-s-pictures/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-rosh-chodesh-shvat/",
+   "from": [
+    "/sippurim/zichronos/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-simcha/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-taanis-sho-os/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-bhab-fasts/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-car/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-mivtzoim/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-rebbe-975/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-rebbe-and-languages/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-sefer-torah-of-moshiach/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-shul-shamesh/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-shul/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-usa/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-the-war-of-yk-5734/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-tishrei-5714/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-tishrei-5715/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-tishrei-5716/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-tishrei-5717/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-tishrei-5740/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-tishrei-5741/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-torah-study/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-yom-holedes-commemoration/",
+   "from": [
+    "/sippurim/zichronos/full/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/r/join-yuman-5713/",
+   "from": [
+    "/sippurim/zichronos/01/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/sippurim/",
     "/sippurim/404.html",
     "/sippurim/about-this-site/"
    ],
-   "pages": 35
+   "pages": 52
   }
  ],
  "archive_rows": {
@@ -47,6 +3512,8 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 742
+  "chassidus-content.com": 742,
+  "podcasters.spotify.com": 1,
+  "zichronos.app": 490
  }
 }

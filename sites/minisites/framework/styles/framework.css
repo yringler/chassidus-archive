@@ -48,7 +48,7 @@
 }
 
 /* Main column */
-:where(main) { flex: 1; inline-size: min(100% - 2 * var(--wa-space-l), var(--ms-column, 64rem)); margin-inline: auto; padding-block: var(--wa-space-l) 8rem; }
+:where(main) { flex: 1; inline-size: min(100% - 2 * var(--wa-space-l), var(--ms-column, 64rem)); margin-inline: auto; padding-block: var(--wa-space-m) var(--wa-space-xl); }
 :where(.ms-pagehead h1) { margin-block: 0 var(--wa-space-2xs); font-size: var(--wa-font-size-2xl); line-height: 1.2; }
 :where(.ms-sub, .ms-tagline) { margin: 0 0 var(--wa-space-m); color: var(--wa-color-text-quiet); }
 :where(.ms-bignum) { font-size: 1.6em; color: var(--ms-accent, var(--wa-color-brand-fill-loud)); margin-inline-end: 0.2em; }
@@ -129,6 +129,9 @@
 :where(.ms-secs-grid > .ms-group) { margin: 0; }
 :where(.ms-secs-grid > .ms-group[open]) { grid-column: 1 / -1; }
 .ms-secs-grid > .ms-group > summary { font-size: var(--wa-font-size-m); }
+/* A closed cell's count stays on one line, smaller, so the cell is one line high where it fits. */
+.ms-secs-grid > .ms-group > summary > .ms-n { font-size: var(--wa-font-size-s); white-space: nowrap; }
+.ms-secs-grid > .ms-group:not([open]) > summary { padding-block: var(--wa-space-xs); }
 
 :where(.ms-sec-links) { margin-block: var(--wa-space-xs); font-size: var(--wa-font-size-s); }
 
@@ -140,6 +143,9 @@
 :where(.ms-secs-cols li) { break-inside: avoid; }
 :where(.ms-secs ol ol) { display: inline-flex; flex-wrap: wrap; gap: 0 var(--wa-space-s); margin-inline-start: var(--wa-space-xs); font-size: var(--wa-font-size-s); }
 :where(.ms-sec-all) { margin-block-start: var(--wa-space-xs); }
+/* Expand all is a small tool, not a call to action: the same size on every site. */
+.ms-btn.ms-sec-all { font-size: var(--wa-font-size-s); min-block-size: 0; block-size: auto; padding: 0.25em 0.8em; box-shadow: none; }
+:where(.ms-secs-bar) { margin-block: var(--wa-space-xs); }
 :where(.ms-sec-all[aria-pressed="true"] .ms-sec-all-o, .ms-sec-all:not([aria-pressed="true"]) .ms-sec-all-c) { display: none; }
 :where(.ms-who) { border-collapse: collapse; inline-size: 100%; margin-block: var(--wa-space-m); }
 :where(.ms-who caption) { text-align: start; font-weight: 600; padding-block-end: var(--wa-space-2xs); }
@@ -159,6 +165,7 @@
 :where(.ms-grid-m) { display: block; font-size: var(--wa-font-size-s); font-weight: 600; }
 @media (min-width: 900px) { :where(.ms-grid-y .ms-grid-days) { grid-template-columns: repeat(30, minmax(1.5rem, 1fr)); max-inline-size: none; } }
 @media (pointer: coarse) { :where(.ms-grid-days > li > *) { min-block-size: 2.75rem; } }
+@media (min-width: 900px) { :where(.ms-grid-ys .ms-grid-months) { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); column-gap: var(--wa-space-l); } :where(.ms-grid-ys .ms-grid-months > li) { display: grid; grid-template-columns: 4rem 1fr; align-items: center; } }
 :where(.ms-strip ol, .ms-sib-strip, .ms-crumbs ol, .ms-related ul) { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs) var(--wa-space-s); list-style: none; margin: 0; padding: 0; }
 :where(.ms-strip a, .ms-sib-strip a) { display: inline-block; min-inline-size: 2em; text-align: center; padding: 0 .3em; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); text-decoration: none; }
 :where(.ms-sib-strip a[aria-current="page"]) { background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
@@ -179,21 +186,34 @@
   :where(.ms-list-c .ms-row-main) { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--wa-space-s); }
   :where(.ms-list-c .ms-row-t) { flex: 0 1 auto; }
 }
+/* Desktop: compact rows a little shorter still (a 1.75rem button, its hit area kept by ::before;
+   tighter lines), about 33 px a row instead of 41 (check:heights, 2026-12-14). */
+@media (min-width: 64rem) {
+  :where(.ms-list-c .ms-row) { line-height: 1.35; }
+  .ms-list-c > .ms-row { padding-block: 2px; }
+  :where(.ms-list-c .ms-play) { inline-size: 1.75rem; block-size: 1.75rem; }
+}
 :where(.ms-group-sp .ms-list-c .ms-row-sp, .ms-group-sp .ms-list-c .ms-row-sp + .ms-sep) { display: none; }
 :where(.ms-subhead) { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); margin: var(--wa-space-s) 0 0; font-family: var(--wa-font-family-body); }
 
 /* toc */
 :where(.ms-toc-grid, .ms-toc-front) { list-style: none; margin: 0 0 var(--wa-space-m); padding: 0; display: grid; gap: var(--wa-space-xs); }
-:where(.ms-toc-grid) { grid-template-columns: repeat(auto-fill, minmax(var(--ms-cell, 6.5rem), 1fr)); }
+:where(.ms-toc-grid) { grid-template-columns: repeat(auto-fill, minmax(var(--ms-cell, 5.5rem), 1fr)); }
 :where(.ms-toc-front) { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
 :where(.ms-cell > a, .ms-cell > span) {
   display: flex; flex-direction: column; gap: 0.15em; block-size: 100%; box-sizing: border-box; text-decoration: none; color: inherit;
-  padding: var(--wa-space-s); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-raised);
+  padding: var(--wa-space-2xs) var(--wa-space-xs); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-raised);
 }
 :where(.ms-cell > a:hover) { border-color: var(--wa-color-brand-border-loud); }
-:where(.ms-cell-num) { font-family: var(--wa-font-family-heading); font-size: 1.8em; line-height: 1; color: var(--wa-color-brand-on-quiet); }
+:where(.ms-cell-num) { font-family: var(--wa-font-family-heading); font-size: 1.4em; line-height: 1; color: var(--wa-color-brand-on-quiet); }
 :where(.ms-cell-sub, .ms-cell-meta) { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
 :where(.ms-cell-empty) { opacity: 0.55; }
+/* A numbered cell: number and count on the first line, the label under them (two lines, not three). */
+:where(.ms-cell > :has(> .ms-cell-num)) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 0.3em; }
+:where(.ms-cell-num ~ .ms-cell-meta) { grid-row: 1; grid-column: 2; text-align: end; }
+:where(.ms-cell-num ~ .ms-cell-sub) { grid-row: 2; grid-column: 1 / -1; }
+/* Front matter cells: label and count on one line. */
+:where(.ms-toc-front .ms-cell > a, .ms-toc-front .ms-cell > span) { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.5em; }
 
 /* doors, people, index lists */
 :where(.ms-doors ul, .ms-people, .ms-albums) { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; gap: var(--wa-space-s); grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
@@ -283,7 +303,12 @@
 :where(.ms-cont) { color: var(--wa-color-text-quiet); font-weight: normal; font-size: 0.8em; }
 
 /* Footer */
-:where(.ms-footer) { padding: var(--wa-space-l); padding-block-end: 7rem; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); border-block-start: 1px solid var(--wa-color-surface-border); background: var(--wa-color-surface-lowered); }
+:where(.ms-footer) { padding: var(--wa-space-m) var(--wa-space-l); font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); border-block-start: 1px solid var(--wa-color-surface-border); background: var(--wa-color-surface-lowered); }
+/* Room for the player dock under the footer only while the dock is shown (it is hidden on arrival). */
+:where(body:has(ms-player:not([hidden])) .ms-footer) { padding-block-end: 7rem; }
+:where(.ms-footer-row) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-m); }
+:where(.ms-footer-row p) { margin: 0.3em 0; }
+:where(.ms-footer-links) { margin-inline-start: auto; }
 :where(.ms-footer ul) { list-style: none; padding: 0; margin: 0.3em 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-m); }
 
 /* Player dock */
@@ -349,3 +374,6 @@
 :where(.ms-outline-list a[aria-current])::before { content: ""; display: inline-block; inline-size: 0.5em; block-size: 0.5em; margin-inline-end: 0.35em; border-radius: 50%; background: var(--wa-color-brand-fill-loud); vertical-align: middle; }
 :where(.ms-today-badge) { margin-inline-start: 0.4em; padding: 0 0.5em; border-radius: 999px; font-size: 0.75em; font-weight: 600; background: var(--wa-color-brand-fill-loud); color: var(--wa-color-brand-on-loud); }
 :where(:root[data-ui="he"] .ms-arr) { display: inline-block; transform: scaleX(-1); }
+/* "Stories about this sefer" (sites/_lib/stories.ts): a closed group set apart from the sefer's lists. */
+:where(.ms-stories) { margin-block-start: var(--wa-space-xl); }
+:where(.ms-stories > summary > h2) { margin: 0; font-size: var(--wa-font-size-l); }

@@ -10,10 +10,12 @@ Columns:
   speaker_id, speaker_method   otzer: the class's speaker (term | override | none); orphans: by presenter
                       name (presenter); HM: the item's author's speaker (author | override | none)
   lang                the SITE's label: otzer oz_lang (לשון הקודש / אידיש / English); HM library (en / yi)
-  spoken_lang         the spoken language, set only by overrides/language.json (null = not established).
-                      This is where spoken language lives: `lang` stays the site label
+  spoken_lang, spoken_lang_method   the spoken language (`yi`, `he`, `en`) and how it is known: `otzer_lang`,
+                      `hm_library_en`, `otzer_match` (spoken_lang.py, data-gaps gap 14) or `override`
+                      (overrides/language.json); both null when not established. `lang` stays the site label
   duration_s          otzer length_s or the MP3-header estimate; HM duration_s
-  part_no             otzer: position in the class's part list (1-based); HM: the part number in the title
+  part_no             otzer: position in the class's part list (1-based); HM: the part number in the title.
+                      Corrected by rec_facts.py (data gap 3; method in recording_facts.part_no_method)
   rebbe, work, section, parsha, cal, year, genre, topics   lists of sids (subjects facets; otzer: the class's)
   section_method      (d1-8) {section sid: method} for a section the subjects facets did not give: the Sefer
                       HaMaamarim year section (`piece`: the recording's piece hangs under it; `work_year`: tagged
@@ -54,7 +56,11 @@ Columns:
 Override language.json: key 'rid:<rid>' or 'ser:<ser_id>' (every recording in the series), decision a
 language code ("yi", "he", "en", ...). rid decisions win over series decisions.
 
-Emits: recordings (key rid); hemshech_maamarim (key rid), from hemshech.py (pipeline d1-6): which maamar of
+Emits: recordings (key rid); recording_dates (key rid, gap 1, team 2; d1-13): taught_year, recorded_date,
+recorded_cal, date_precision, date_method, date_ceiling, date_ceiling_method from dates.py, when the class was
+given (the Hebrew year / ISO day a source states, how it was read, and an upper bound kept apart), one row per
+recording with a date or a ceiling; recording_facts (key rid, data gaps 3/9/13/15/16/17, team 3): the methods of the
+corrections rec_facts.py makes to part_no, title, rebbe and the facets, and the new per-recording facts; hemshech_maamarim (key rid), from hemshech.py (pipeline d1-6): which maamar of
 a hemshech each recording of one studies, with the method; tanya_yomi (key tyid, d1-10): one row per Tanya
 Yomi portion with the chapters it covers and the daily-Tanya recordings of it (tanya_yomi.py). Re-emits series (key ser_id), from
 series_order.py (pipeline d1-9): each series' span in its work (from its members' `section`) and its rank.
@@ -67,9 +73,15 @@ import hm_category_facts as hcf
 import ids
 import norm
 import class_titles
+import courses
+import dates
+import rec_facts  # data gaps 3, 9, 13, 15, 16, 17 (team 3)
+import sections
 import series_order
+import spoken_lang
 import tanya_yomi
 import text_fields
+import units
 import xref
 
 OVERRIDES = ('language',)
@@ -272,6 +284,15 @@ def run(ctx):
         if y and y[0] not in r['section']:
             r['section'] = r['section'] + [y[0]]
         r['section_method'] = {y[0]: y[1]} if y else None
+    # >>> gap 1 (class dates, team 2): taught_year, recorded_date, recorded_cal, date_precision, date_method,
+    # date_ceiling, date_ceiling_method (rules and doc in dates.py, ../docs/class-dates.md)
+    dates.apply(ctx, rows)
+    # d1-13 (merge): the date columns go to their own dataset, recording_dates/ (recordings/ is at its size limits)
+    date_rows = dates.split(rows)
+    # <<< gap 1
+    # ---- team 5 (sections.py): sections from the piece (hemshech maamar, Kuntres Acharon siman, piece peers) and
+    # the methods of the sections the row rules gave or narrowed (title_narrow, title, ls_sicha), in section_method
+    sections.apply(ctx, rows)
     rows.sort(key=lambda r: r['rid'])
     full_cats = {ids.rid_hm(it['id']): it['category_ids'] for it in inp.hm_items if it['audio_url']}
     for r in rows:                              # keep every line under the 2,000-character cap
@@ -307,6 +328,25 @@ def run(ctx):
     # d1-10: the Tanya chapters of each daily-Tanya portion, from the schedule (never the title)
     ty_rows = tanya_portions(ctx, rows)
 
+    # ---- data gaps 3, 9, 13, 15, 16, 17 (team 3): per-recording facts, each with its method (rec_facts.py)
+    ctx.emit('recording_facts', rec_facts.apply(ctx, rows), 'rid')
+    # ---- end team 3
+    # ---- team 4 (d1-12): classes and primary class (units.py), series positions and mirrored-course series
+    # (series_order.positions), courses (courses.py).
+    # After team 3's rec_facts: classes order otzer parts by its corrected part_no. Begin block. ----
+    class_rows = units.apply(ctx, rows)
+    series_order.positions(ctx, rows)
+    courses.apply(ctx, rows, class_rows)
+    units.emit_placements(ctx, rows)
+    for r in rows:                              # the chelek title parse lengthens rows: keep the 2,000 cap
+        for k in ('topics', 'hm_category_ids'):
+            while r[k] and len(xref_dump(r)) > 1900:
+                r[k] = r[k][:-1]
+    # ---- team 4: end block. ----
+    # --- data-gaps team 1 (gap 14): spoken language from the source labels (spoken_lang.py) ---
+    rows = spoken_lang.fill(ctx, rows)
+    # --- end data-gaps team 1 ---
+
     # language overrides: series first, then single recordings
     by_rid = {r['rid']: r for r in rows}
     sers = {s['ser_id'] for s in ctx.rows('series')}
@@ -327,10 +367,12 @@ def run(ctx):
         changed = any(r['spoken_lang'] != d['decision'] for r in targets)
         for r in targets:
             r['spoken_lang'] = d['decision']
+            r['spoken_lang_method'] = 'override'      # data-gaps team 1 (gap 14)
         ov.applied('language', d['key'], changed=changed)
 
     ctx.emit('recordings', rows, 'rid')
-    ctx.emit('classes', classes(ctx, rows), 'uid')
+    ctx.emit('recording_dates', date_rows, 'rid')   # gap 1 (team 2), split off in d1-13
+    ctx.emit('classes', class_rows, 'uid')      # team 4 (d1-12): built by units.py (was classes() above)
     ctx.emit('tanya_yomi', ty_rows, 'tyid')
     hemshech.emit(ctx, rows, ctx.state['pieces.hemshech'])
     series_order.emit(ctx, rows)

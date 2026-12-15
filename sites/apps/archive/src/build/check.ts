@@ -22,7 +22,8 @@ const arg = (k: string, d: string) => {
 };
 const data = arg('--data', join(SITES, 'dist/data/v1'));
 const out = arg('--out', join(SITES, 'dist/archive'));
-const model = loadModel(data, join(SITES, 'config'));
+const registry = arg('--registry', join(SITES, 'dist/mini/sites.json'));
+const model = loadModel(data, join(SITES, 'config'), registry);
 const fails: string[] = [];
 const ok = (cond: boolean, msg: string) => {
   if (!cond) fails.push(msg);
@@ -80,6 +81,27 @@ for (const r of model.rows) {
 }
 ok(bad === 0, `${bad} of ${n} non-canonical recordings lack rel=canonical to their canonical page`);
 console.log(`non-canonical recordings with rel=canonical: ${n - bad}/${n}`);
+
+// Every collection page dedicated to a speaker (registry `speaker_pages`) is linked from his archive page.
+if (existsSync(registry)) {
+  let links = 0;
+  let lacking = 0;
+  for (const sp of model.speakers) {
+    const want = model.miniPages(sp.id);
+    if (!want.length) continue;
+    const file = join(out, `${sp.path.slice(1)}.html`);
+    const h = existsSync(file) ? readFileSync(file, 'utf8') : '';
+    for (const p of want) {
+      links++;
+      if (!h.includes(`href="https://${model.site.sites.mini.host}${p.path}"`)) {
+        lacking++;
+        if (lacking <= 5) fails.push(`${sp.path}: no link to the collection page ${p.path}`);
+      }
+    }
+  }
+  ok(lacking === 0, `${lacking} of ${links} collection speaker pages not linked from their archive speaker page`);
+  console.log(`collection speaker pages linked from the archive: ${links - lacking}/${links}`);
+} else console.log(`no collection registry at ${registry}: collection links not checked`);
 
 if (fails.length) {
   console.error('FAIL\n' + fails.join('\n'));

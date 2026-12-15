@@ -13,7 +13,7 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { isOutline, outlineHtml, outlineLevels, outlinePages, trailHtml, type Level, type OutlineAt } from '../../../framework/modules/outline';
-import { bySpeaker, chunkGroups, langChips, numParam, pagePath, PAGE_SIZE, str, type Params } from '../../../framework/modules/util';
+import { bySpeaker, chunkGroups, INDEX_MIN, langChips, numParam, pagePath, PAGE_SIZE, str, type Params } from '../../../framework/modules/util';
 import { byLeaf, chainIndex, collectionLabel, groupPage, mainPerson, pageGroups, renderGroups, shardName, storyStats, textFilter, type GroupPage } from './lib';
 
 /** The person a story is about (lib.mainPerson), in chain order: a teller's outline level. */
@@ -84,7 +84,8 @@ const tellers: ModuleDef = {
     const sub = d.at.trail.length > 0;
     // The teller's shelves as chips that jump to them.
     const pages = chunkGroups(ctx, d.groups.map((g, n) => ({ group: n, rows: g.rows })), PAGE_SIZE);
-    const jump = d.groups.length > 1
+    // On one page with more than INDEX_MIN groups the build's section index lists them already.
+    const jump = d.groups.length > 1 && !(pages.length === 1 && d.groups.length > INDEX_MIN)
       ? `<nav class="sp-jump" aria-label="shelves"><ul>${d.groups.map((g, n) => `<li><a class="sp-chip" href="${esc(`${ctx.base}${pagePath(d.paging.base, groupPage(pages, n))}#${g.anchor ?? ''}`)}">${g.title} <span class="ms-n">${g.rows.length}</span></a></li>`).join('')}</ul></nav>`
       : '';
     const tools = `<div class="ms-tools-row">${langChips(ctx, d.all)}${d.all.length > 10 ? textFilter(ctx) : ''}</div>`;

@@ -1,0 +1,159 @@
+/* reb-fishel: the shiur room's ledger (docs/minisites/reb-fishel.md). Warm paper, one deep
+   bottle-green ink (the brand key, #1d5a4c), a thin ruled line under every row, counts set like
+   ledger entries in the margin. Frank Ruhl Libre for Hebrew and Yiddish, Source Serif 4 for English.
+   The home page is split down the middle: Yiddish right-to-left, English left-to-right. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", "Source Serif 4", Georgia, serif;
+  --wa-font-family-body: "Source Serif 4", "Frank Ruhl Libre", Georgia, serif;
+  --wa-font-family-longform: "Source Serif 4", "Frank Ruhl Libre", Georgia, serif;
+  --wa-font-size-scale: 1.04;
+  --wa-font-weight-heading: 600;
+  --wa-border-radius-scale: 0.35;
+  --wa-space-scale: 1;
+  --ms-column: 64rem;
+  --rf-rule: 1px solid var(--rf-line);
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f8f3e6;
+  --wa-color-surface-raised: #fbf8ef;
+  --wa-color-surface-lowered: #efe7d2;
+  --wa-color-surface-border: #cdbf9d;
+  --wa-color-text-normal: #1f2420;
+  --wa-color-text-quiet: #5c5848;
+  --wa-color-text-link: #1d5a4c;
+  --rf-ink: #1d5a4c;
+  --rf-ink-soft: #2f7565;
+  --rf-line: #d8cba9;
+  --rf-margin: #b4513a;
+  --rf-paper: #f8f3e6;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #17201d;
+  --wa-color-surface-raised: #1c2723;
+  --wa-color-surface-lowered: #121a17;
+  --wa-color-surface-border: #3c4a44;
+  --wa-color-text-normal: #ece6d6;
+  --wa-color-text-quiet: #b3ab98;
+  --wa-color-text-link: #8fd2bf;
+  --rf-ink: #8fd2bf;
+  --rf-ink-soft: #a9dfcf;
+  --rf-line: #34413b;
+  --rf-margin: #e59a85;
+  --rf-paper: #17201d;
+}
+
+a { color: var(--wa-color-text-link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, h3 { font-family: var(--wa-font-family-heading); color: var(--rf-ink); letter-spacing: 0; }
+
+/* Header: a paper strip with an ink rule under it, like the top of a ledger page. */
+.ms-header { background: var(--wa-color-surface-raised); border-block-end: 3px double var(--rf-ink); }
+.ms-brand { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); color: var(--rf-ink); }
+.ms-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; }
+.ms-footer { border-block-start: 3px double var(--rf-line); }
+
+.ms-pagehead { border-block-end: 2px solid var(--rf-ink); padding-block-end: var(--wa-space-xs); margin-block-end: var(--wa-space-m); }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); line-height: 1.15; }
+.ms-hero { border-block-end: 3px double var(--rf-ink); padding-block: var(--wa-space-l) var(--wa-space-m); }
+.ms-hero h1 { font-size: clamp(2.3rem, 6vw, 3.8rem); line-height: 1.05; }
+.ms-hero .ms-tagline { font-size: var(--wa-font-size-l); color: var(--wa-color-text-normal); }
+.rf-note { max-inline-size: 46rem; color: var(--wa-color-text-normal); }
+.rf-small { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+
+/* The split home: two facing ledger pages, a ruled gutter between them. */
+.rf-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-block: var(--wa-space-l); border-block: var(--rf-rule); }
+.rf-side { padding: var(--wa-space-m) var(--wa-space-l); }
+.rf-side + .rf-side { border-inline-start: 1px solid var(--rf-ink); }
+.rf-side h2 { font-size: var(--wa-font-size-2xl); margin: 0; }
+.rf-side h3 { font-size: var(--wa-font-size-m); text-transform: none; margin-block: var(--wa-space-l) var(--wa-space-2xs); color: var(--rf-margin); }
+.rf-side-sub, .rf-side-n { margin: 0; color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.rf-side-yi { font-family: "Frank Ruhl Libre", serif; }
+@media (max-width: 46rem) {
+  .rf-split { grid-template-columns: 1fr; }
+  .rf-side + .rf-side { border-inline-start: 0; border-block-start: 1px solid var(--rf-ink); }
+  .rf-side { padding-inline: 0; }
+}
+.rf-start { list-style: none; padding: 0; margin: 0; }
+.rf-start > li { margin: 0; border-block-end: var(--rf-rule); }
+.rf-start a { display: block; padding-block: var(--wa-space-2xs); text-decoration: none; }
+.rf-start a:hover .rf-start-t { text-decoration: underline; }
+.rf-start-t { font-weight: 600; }
+.rf-start-t::before { content: "▸ "; color: var(--rf-margin); }
+[dir="rtl"] .rf-start-t::before { content: "◂ "; }
+
+/* The ledger: numbered entries, a thin rule under each, the count in the margin column. */
+.rf-ledger { list-style: none; padding: 0; margin: 0 0 var(--wa-space-m); counter-reset: rf; border-block-start: 1px solid var(--rf-ink); }
+.rf-ledger > li { counter-increment: rf; margin: 0; border-block-end: var(--rf-rule); }
+.rf-ledger > li > a, .rf-ledger > li > span { display: grid; grid-template-columns: 2.2rem 1fr auto; grid-template-areas: "n t c" "n s c"; column-gap: var(--wa-space-s); align-items: baseline; padding-block: 0.32rem; text-decoration: none; color: inherit; }
+.rf-ledger > li > a::before, .rf-ledger > li > span::before { grid-area: n; content: counter(rf); font-variant-numeric: tabular-nums oldstyle-nums; color: var(--rf-margin); font-size: var(--wa-font-size-s); text-align: end; padding-inline-end: 0.3rem; border-inline-end: 1px solid var(--rf-margin); }
+.rf-ledger-u > li > a::before, .rf-ledger-u > li > span::before { content: "→"; }
+[dir="rtl"] .rf-ledger-u > li > a::before, :root[dir="rtl"] .rf-ledger-u > li > a::before { content: "←"; }
+:root[dir="ltr"] .rf-side-yi .rf-ledger-u > li > a::before { content: "←"; }
+.rf-l-t { grid-area: t; font-weight: 600; color: var(--rf-ink); }
+.rf-l-sub { grid-area: s; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); display: block; }
+.rf-ledger > li > a:hover .rf-l-t { text-decoration: underline; }
+.rf-nh { grid-area: c; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rf-n::after { content: " recordings"; }
+.rf-n1::after { content: " recording"; }
+.rf-h::before { content: "· "; }
+.rf-h::after { content: " h"; }
+:root[data-ui="he"] .rf-n::after { content: " שיעורים"; }
+:root[data-ui="he"] .rf-n1::after { content: " שיעור"; }
+:root[data-ui="he"] .rf-h::after { content: " שעות"; }
+h2 .rf-nh, h3 .rf-nh { font-family: var(--wa-font-family-body); font-weight: 400; font-size: var(--wa-font-size-s); }
+
+/* Outlines: chumashim and years as columns of short ledgers. */
+.rf-books, .rf-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 0 var(--wa-space-xl); }
+.rf-book h2, .rf-year h2, .rf-yt h2, .rf-fold h2, .rf-also h2 { font-size: var(--wa-font-size-xl); margin-block: var(--wa-space-l) var(--wa-space-2xs); }
+.rf-yt h3 { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-m) var(--wa-space-2xs); }
+.rf-week { margin-block: var(--wa-space-s); }
+.rf-tags { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); margin-block: 0 var(--wa-space-s); }
+.rf-tag { border: 1px solid var(--rf-ink); color: var(--rf-ink); padding: 0 0.4em; font-size: var(--wa-font-size-s); }
+.rf-others { font-size: var(--wa-font-size-s); margin-block: var(--wa-space-m); }
+.rf-out { font-weight: 600; }
+:root[dir="rtl"] .rf-arr { display: inline-block; transform: scaleX(-1); }
+
+/* Rows: ruled like ledger lines; part numbers in the margin colour; the playing row inked. */
+.ms-row { border-block-end: var(--rf-rule); }
+.ms-row .ms-x, .ms-course .ms-x { color: var(--rf-margin); font-variant-numeric: tabular-nums; }
+.ms-play { background: var(--rf-ink); color: var(--rf-paper); }
+.ms-play-link { background: var(--wa-color-surface-lowered); color: var(--wa-color-text-normal); border: 1px solid var(--wa-color-surface-border); }
+.ms-row.is-current { background: var(--wa-color-surface-lowered); box-shadow: inset 3px 0 0 var(--rf-ink); }
+:root[dir="rtl"] .ms-row.is-current { box-shadow: inset -3px 0 0 var(--rf-ink); }
+.ms-row.is-current .ms-row-t { color: var(--rf-ink); }
+.ms-group { border: 1px solid var(--rf-line); border-radius: 0; background: var(--wa-color-surface-raised); }
+.ms-group > summary { font-family: var(--wa-font-family-heading); }
+.ms-group > summary .ms-group-t { color: var(--rf-ink); }
+.ms-btn { background: var(--rf-ink); color: var(--rf-paper); border-radius: 2px; }
+.ms-chip { border: 1px solid var(--rf-ink); }
+.ms-chip[aria-pressed="true"] { background: var(--rf-ink); color: var(--rf-paper); }
+.ms-progress progress, progress { accent-color: var(--rf-ink); }
+.ms-tl-bar { background: var(--rf-ink); }
+ms-player::part(base) { border-block-start: 3px double var(--rf-ink); }
+ms-player::part(play) { background: var(--rf-ink); color: var(--rf-paper); }
+
+/* Counts read in the chrome's direction wherever they sit (the Yiddish column is rtl). */
+.rf-nh, .rf-side-n .ms-stats, h2 .rf-nh { unicode-bidi: isolate; direction: ltr; }
+:root[data-ui="he"] .rf-nh, :root[data-ui="he"] .rf-side-n .ms-stats { direction: rtl; }
+/* The first year (the 5716 run) and wide books take the full width, their ledger in two columns. */
+.rf-years > .rf-year:first-child { grid-column: 1 / -1; }
+.rf-years > .rf-year:first-child .rf-ledger { columns: 2 22rem; column-gap: var(--wa-space-xl); }
+.rf-years > .rf-year:first-child .rf-ledger > li { break-inside: avoid; }
+/* Hebrew sub-lines in an English column (and back) align by their own text. */
+.rf-l-sub, .rf-l-t { unicode-bidi: plaintext; text-align: start; }
+/* Outline grids are lists of lists: no markers, no list margins. */
+.rf-grid > ol { list-style: none; padding: 0; margin: 0; }
+.rf-grid > ol > li { margin: 0; }
+.rf-m { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-m) var(--wa-space-2xs); }
+.rf-mlinks { font-size: var(--wa-font-size-s); margin: 0 0 var(--wa-space-2xs); }
+/* From 64rem the five books of the weekly shiur sit in one row of five ledgers (the count in a ledger row
+   without its word, the book's heading keeps it), so /weekly/ fits in two screens (check:heights). */
+@media (min-width: 64rem) {
+  .rf-books { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 var(--wa-space-m); }
+  .rf-books h2 { font-size: var(--wa-font-size-l); }
+  .rf-books h2 .rf-nh { display: block; }
+  .rf-books .rf-ledger > li > a { grid-template-columns: 1.6rem 1fr auto; column-gap: var(--wa-space-2xs); padding-block: 0.2rem; }
+  .rf-books .rf-ledger .rf-n::after { content: ""; }
+  /* Maamarim by year: a row's title takes the line, its counts go beside the Hebrew title below. */
+  .rf-years .rf-ledger > li > a { grid-template-areas: "n t t" "n s c"; }
+}

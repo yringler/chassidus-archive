@@ -46,6 +46,7 @@ import { chapterOrder, halAnchor, halName, rambam } from '../../rambam/modules/l
 import type { Bilingual } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
 import { listAnchors } from '../../_lib/anchors';
+import { withStories } from '../../_lib/stories';
 
 /** The day route's card keys this cycle shows today (`today_card`). */
 function todayCards(p: Params): string[] {
@@ -260,4 +261,4 @@ const daily: ModuleDef = {
   },
 };
 
-export default daily;
+export default withStories(daily, (route) => (route.path === '/hayom-yom/' ? 'work:hayom_yom' : null));

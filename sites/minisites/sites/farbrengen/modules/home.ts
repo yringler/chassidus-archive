@@ -52,7 +52,8 @@ const home: ModuleDef = {
     const who = ctx.href('site:who');
     const people = `<section class="fb-mashpiim"><h2 class="fb-kicker">${pair("The mashpi'im", 'המשפיעים')}</h2><ul class="fb-people">${all.slice(0, n).map(([s, e]) => personItem(ctx, s, e)).join('')}</ul>${who ? `<p class="fb-more"><a href="${esc(who)}">${pair(`All ${all.length} speakers`, `כל ${all.length} המתוועדים`)} →</a></p>` : ''}</section>`;
 
-    return `${head}${coming}${sit}${people}`;
+    // The coming date beside "Sit down" on a wide screen, so the home fits two screens.
+    return `${head}<div class="fb-home-top">${coming}${sit}</div>${people}`;
   },
 };
 export default home;

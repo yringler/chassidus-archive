@@ -145,8 +145,9 @@ test('queue and positions survive a reload; the end of a part plays the next cla
 });
 
 test('browse folds the parts of a class into one row that opens on its own', async ({ page }) => {
-  // otzer class 1006067: המשך תרס"ו ד"ה החודש, five parts.
-  await page.goto('/browse?se=1006046&group=work');
+  // otzer class 1006067: המשך תרס"ו ד"ה החודש, five parts. In series order (placements.series_pos,
+  // pipeline d1-12) it is 71st, past the first screen of rows; by title it is second.
+  await page.goto('/browse?se=1006046&group=work&sort=title');
   const rows = page.getByTestId('browse-rows');
   const fold = rows.locator('[data-testid=browse-fold]').filter({ hasText: 'ד"ה החודש' });
   await expect(fold).toBeVisible({ timeout: 20_000 });

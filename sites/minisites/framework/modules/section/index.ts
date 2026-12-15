@@ -2,7 +2,8 @@
  * section: one section of a work — its recordings grouped by speaker, then series, in part order.
  * route path has `:n`, the section key (numeric tail, ASCII tail, or subject slug).
  * params: { work: sid (the parent), group?: "speaker" | "series" | "piece" | "none", outline?: [levels] }
- *   "piece": one group per maamar or sicha (`piece_sid`, in order of first part), its series as
+ *   "piece": one group per maamar or sicha (`piece_sid`, in order of first part; those with one
+ *   recording together in a last group), its series as
  *   subheadings, so a volume taught in one series per maamar is not one tiny group per class.
  * If the visitor chose "my teacher" (course `my_teacher`), his group comes first, open.
  * Up to 400 rows: 200 a page at /page/2/ … (groups continue across pages). A section over 400
@@ -13,7 +14,7 @@ import type { RecordingDetail, Subject } from '@tlt/data/types';
 import { esc, pageHead, type Link, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hours } from '../../shared/format';
 import { isOutline, outlineLevels, outlinePages, renderOutline, trailHtml, type Crumb } from '../outline';
-import { bigNumber, bySeries, bySpeaker, chunkGroups, group, langChips, need, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, rowsUnder, secId, seriesTitle, siblings, sortInClass, str, whoTable, type Chunk, type Paging, type Params, type Teach } from '../util';
+import { bigNumber, bySeries, bySpeaker, chunkGroups, group, langChips, need, numericTail, pagePath, pagerHtml, PAGE_SIZE, pageTitle, rowsUnder, RUN_AT, runSections, secId, seriesTitle, siblings, sortInClass, str, whoTable, type Chunk, type Paging, type Params, type Teach } from '../util';
 
 function sections(ctx: SiteCtx, work: string): Subject[] {
   return ctx.cache(`sections:${work}`, () => {
@@ -32,7 +33,7 @@ function sections(ctx: SiteCtx, work: string): Subject[] {
 
 /** A run of rows under one speaker (or none) and one series (or none). */
 /** `one`: the trailing group of teachers with one recording each (rows show the teacher). */
-interface Seg { sp: number | null | undefined; series: string | null | undefined; subheads: boolean; one?: boolean; few?: number; piece?: string | null }
+interface Seg { sp: number | null | undefined; series: string | null | undefined; subheads: boolean; one?: boolean; few?: number; piece?: string | null; /** the "one each" group of `group: "piece"` */ pieces?: boolean }
 interface SectionPage { sid: string; rows: RecordingDetail[]; chunks: Chunk<Seg>[]; paging: Paging; trail: Crumb[]; label: string | null; unsplit?: boolean; /** speaker (or "one") → page holding his group */ at?: [string, number][] }
 
 function segments(rows: RecordingDetail[], mode: string): { group: Seg; rows: RecordingDetail[] }[] {
@@ -46,11 +47,18 @@ function segments(rows: RecordingDetail[], mode: string): { group: Seg; rows: Re
     }
     // pieces in order of first recording, rows with no piece last
     const keys: (string | null)[] = [...by.keys()].filter((k) => k !== null);
-    if (by.has(null)) keys.push(null);
-    return keys.flatMap((piece) => {
+    // Maamarim with one recording share a trailing group, as teachers with one do below (d1-13:
+    // Melukat vol. 3 has 70 maamarim on two pages, 25 of them taught once).
+    const singles = keys.filter((k) => by.get(k)!.length === 1);
+    const fold = singles.length >= 2 && keys.length >= 3;
+    const kept = fold ? keys.filter((k) => by.get(k)!.length > 1) : keys;
+    if (by.has(null)) kept.push(null);
+    const out = kept.flatMap((piece) => {
       const ser = bySeries(by.get(piece)!);
       return ser.map(([id, xs]) => ({ group: { sp: undefined, series: id, subheads: ser.length > 1, piece } as Seg, rows: sortInClass(xs) }));
     });
+    if (fold) out.push({ group: { sp: null, series: undefined, subheads: false, one: true, few: 1, pieces: true }, rows: singles.flatMap((k) => by.get(k)!) });
+    return out;
   }
   const sps = bySpeaker(rows);
   // Teachers with one recording share a trailing group; with more than 12 teachers, those with up to
@@ -155,6 +163,8 @@ const section: ModuleDef = {
     // The table of every teacher only when the groups are spread over pages (else the index lists them).
     const who = at.size > 8 && paging.pages > 1 ? teachRows(ctx, rows, at, paging.base, paging.page) : null;
     let body = '';
+    // A group's list of more than RUN_AT rows: runs of RUN in closed groups (ids `r<k>-<from>`).
+    const runs = (rs: RecordingDetail[], k: number) => runSections(ctx, rs, (x) => ctx.list(x, { toolbar: false }), { id: `r${k}-` });
     // Consecutive chunks of one speaker share a group.
     for (let k = 0; k < chunks.length; ) {
       const c = chunks[k] as Chunk<Seg>;
@@ -166,7 +176,7 @@ const section: ModuleDef = {
           const x = chunks[k] as Chunk<Seg>;
           inner += x.group.subheads
             ? `<div class="ms-sub"><h3 class="ms-subhead">${serTitle(x.group.series ?? null)}</h3>${ctx.list(x.rows, { toolbar: false })}</div>`
-            : ctx.list(x.rows, { toolbar: false });
+            : runs(x.rows, k);
           k++;
         }
         const mine = (r: RecordingDetail) => (r.piece_sid ?? null) === pc;
@@ -177,12 +187,12 @@ const section: ModuleDef = {
       if (c.group.sp === undefined) {
         body += c.group.series === undefined
           ? ctx.list(c.rows)
-          : group(serTitle(c.group.series), ctx.list(c.rows), { count: total((r) => r.series_id === c.group.series) });
+          : group(serTitle(c.group.series), c.rows.length > RUN_AT ? runs(c.rows, k) : ctx.list(c.rows), { count: total((r) => r.series_id === c.group.series) });
         k++;
         continue;
       }
       if (c.group.one) {
-        body += group(ctx.t(c.group.few === 3 ? 'fewerEach' : c.group.few === 2 ? 'fewEach' : 'oneEach'), ctx.list(c.rows, { toolbar: false }), { count: c.rows.length, id: 't-one' });
+        body += group(ctx.t(c.group.pieces ? 'oneEachPiece' : c.group.few === 3 ? 'fewerEach' : c.group.few === 2 ? 'fewEach' : 'oneEach'), ctx.list(c.rows, { toolbar: false }), { count: c.rows.length, id: 't-one' });
         k++;
         continue;
       }
@@ -192,7 +202,7 @@ const section: ModuleDef = {
         const x = chunks[k] as Chunk<Seg>;
         inner += x.group.subheads
           ? `<div class="ms-sub"><h4 class="ms-subhead">${serTitle(x.group.series ?? null)}</h4>${ctx.list(x.rows, { toolbar: false })}</div>`
-          : ctx.list(x.rows, { toolbar: false });
+          : runs(x.rows, k);
         k++;
       }
       const mine = (r: RecordingDetail) => r.speaker_id === sp;

@@ -1,0 +1,39 @@
+{
+  "project": "zichronos",
+  "subject": "zichronos.app, 'Zichronos of the Rebbe': stories and insights of the Rebbe told by Rabbi Michoel A. Seligson, recorded since 5778 (2017), arranged around the year. Full catalog from the site's two JSON files plus HEAD metadata of every audio file",
+  "entry_doc": "README.md",
+  "facts": {
+    "source": "https://zichronos.app/ (/episodes.json, /subjects.json; robots.txt: none)",
+    "captured": "2026-12-14",
+    "speaker": "Rabbi Michoel A. Seligson (7 clips: the Rebbe's own voice)",
+    "recordings": 916,
+    "listed": "492 (228 full, 233 short, 31 Hebrew); plus 405 pieces of full recordings and 19 copies",
+    "hours": "250.1 all rows; 175.8 listed",
+    "highest_number": 1237,
+    "installments": 1506,
+    "subjects": 237,
+    "subject_refs": "439 references to 331 recordings, all resolving",
+    "dates": "no recording dates in the source; feed_date = last re-post date (500 rows)",
+    "stable_key": "recording id (site's id); shard key = hash_key(id) = int(sha1(id)[:10], 16)",
+    "data_format": "sharded JSONL + manifest.json (otzer/scripts/shards.py)",
+    "archive_ids": "unified speaker 98 (Seligson, 909) / 87 (the Rebbe, 7, genre:rebbe_voice); genre:story on all 916 (owner statement 2026-12-14); 408 recordings on an archive calendar sid (240 listed); 57 subjects -> cal sids, 22 -> year sids; 70 of 165 topic subjects -> archive topic/person/work/tag/parsha sids or speakers (13 exact name, 57 hand, 95 read with no match), 106 recordings carry them",
+    "hm_duplicates": "none: Seligson's 417 HM/otzer recordings (413 Yiddish daily luach readings, a 3-part farbrengen, a maamar class) share no audio with zichronos by duration + day (docs/derived-fields.md §8)"
+  },
+  "files": [
+    {"path": "docs/site.md", "about": "site structure, the two JSON endpoints and every key, ids and numbers, listing rule, parts, what is not available"},
+    {"path": "docs/derived-fields.md", "about": "every field derived from text: rule, counts, hand checks, known errors (month/day of the year, subject kind/calendar place, years, part counts, piece->installment match); §5 the archive's ids (calendar/year sids, unified speaker); §6 topic subjects -> archive subjects (topic_sids); §7 genre:story (owner statement); §8 check for the same audio on chassidus.com (none)"},
+    {"path": "data/README.md", "about": "shard format, keys, column definitions of all five tables and summary.json"},
+    {"path": "data/recordings/manifest.json", "about": "one row per episodes.json entry (916), 100 per shard", "key": "key = hash_key(id); join on id"},
+    {"path": "data/installments/manifest.json", "about": "one row per installment (source topics) of a recording (1,506)", "key": "key = hash_key(recording_id#i); join on recording_id"},
+    {"path": "data/subjects/manifest.json", "about": "one row per subject of Rabbi Seligson's index (237), with derived kind and calendar place; cal_sids/year_sids/topic_sids (+ topic_speaker_ids) in the archive's terms", "key": "key = hash_key('subject:'+name)"},
+    {"path": "data/subject_refs/manifest.json", "about": "one row per subject -> recording reference (439), with the index's label", "key": "key = hash_key('subject:'+name+'#'+pos); join on subject_key, recording_id"},
+    {"path": "data/archive_ids/manifest.json", "about": "one row per recording (916): the archive's ids for it: unified_speaker_id, year_cal_sid, subject_cal_sids, subject_year_sids, subject_topic_sids, subject_speaker_ids, genre_sids (for sites/packages/data)", "key": "key = hash_key(id); join on id"},
+    {"path": "data/summary.json", "about": "counts and hours of the build"},
+    {"path": "raw/README.md", "about": "recapture rules: URLs, rate (one connection, >=0.6 s), User-Agent, expected counts 2026-12-14, quirks. Captures not committed"},
+    {"path": "raw/SHA256SUMS", "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-14 captures"},
+    {"path": "scripts/fetch.py", "about": "capture: site files (robots.txt, index.html, app.js, episodes.json, subjects.json) and HEAD of every audio URL into raw/"},
+    {"path": "scripts/rules.py", "about": "every text rule: port of app.js monthOf/dayOf, parse_subject, label/title years and parts; section 4: the archive's calendar/year/speaker ids (CAL_MONTH, OCCASIONS sids, UNIFIED_SPEAKERS); section 5: topic subjects -> archive sids (norm_en exact name, TOPIC_TABLE); genre_ids (genre:story)"},
+    {"path": "scripts/build.py", "about": "raw/ -> data/ (five sharded tables + summary.json); deterministic"},
+    {"path": "scripts/test_rules.py", "about": "tests of rules.py and of the committed data (links resolve, methods present, installments cover recordings)"}
+  ]
+}

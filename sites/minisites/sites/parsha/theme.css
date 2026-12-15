@@ -185,3 +185,58 @@
 .pl-allbook > h2 { margin-block: var(--wa-space-l) 0; }
 .pl-allbook .pl-card-a { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.5em; }
 .pl-allbook .pl-card-n, .pl-allbook .pl-card-sub { flex-basis: 100%; }
+/* Wide screens: the parsha's name in Hebrew beside its eyebrow, English name and counts (check:heights). */
+@media (min-width: 56rem) {
+  .pl-mast { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--wa-space-xl); align-items: end; padding-block: var(--wa-space-s); margin-block-end: var(--wa-space-m); }
+  .pl-mast > .masthead { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+  .pl-mast > :not(.masthead) { grid-column: 2; margin-block: 0 var(--wa-space-2xs); }
+  .pl-cover { margin-block-end: var(--wa-space-s); }
+}
+@media (min-width: 56rem) {
+  /* Read on: each Shabbos on one line (date, civil date; where; next week). */
+  .pl-when-t th, .pl-when-t td { padding-block: 0.25em; }
+  .pl-when-t .pl-hd, .pl-when-t .pl-civil { display: inline; }
+  .pl-when-t .pl-civil { margin-inline-start: 0.5em; }
+  .pl-when-t .pl-next { display: inline; margin-inline-start: 0.5em; }
+  .pl-when-h { margin-block-end: var(--wa-space-2xs); }
+  .pl-when { padding: var(--wa-space-s) var(--wa-space-m); }
+  /* The parsha's tools: Play all beside the filters, not above them. */
+  .pl-tools .ms-btn-big.ms-playall { font-size: var(--wa-font-size-m); min-block-size: 0; padding-block: 0.4em; }
+  /* Home: the books and the schedule smaller. */
+  .pl-books h2, .pl-schedule h2 { font-size: var(--wa-font-size-xl); padding-block-start: var(--wa-space-2xs); margin-block: var(--wa-space-m) var(--wa-space-xs); }
+  .pl-book-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pl-book-h { font-size: var(--wa-font-size-l); }
+  .pl-book-n { font-size: var(--wa-font-size-xs); }
+  .pl-thisweek { margin-block-end: var(--wa-space-m); }
+}
+@media (min-width: 56rem) {
+  .pl-bands .ms-row { padding-block: 2px; }
+  .pl-tools .ms-btn-big.ms-playall { block-size: auto; height: auto; }
+  .pl-band-sub { margin-block: 0 var(--wa-space-2xs); }
+}
+@media (min-width: 56rem) {
+  /* This week on the home: the day line (the parsha's Hebrew name) takes the masthead's place. */
+  .pl-thisweek .pl-mast > .ms-today-day { grid-column: 1; grid-row: 1 / span 3; margin: 0; font-family: var(--ms-font-display); font-size: 3.2rem; line-height: 1; font-weight: 800; color: var(--wa-color-brand-fill-loud); }
+  .pl-more { margin-block: var(--wa-space-xs); }
+}
+@media (min-width: 56rem) {
+  .pl-book-list a { padding: var(--wa-space-xs) var(--wa-space-s); }
+  .pl-schedule .pl-band-sub { margin-block: 0; }
+}
+@media (min-width: 64rem) {
+  /* All parshiyos: a wider page, each card two short lines (names; counts). */
+  main:has(.pl-allbook) { --ms-column: 76rem; }
+  .pl-allbook .pl-cards { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); margin-block: var(--wa-space-xs); }
+  .pl-allbook .pl-card-he { font-size: 1.25rem; }
+  .pl-allbook .pl-card-en { font-size: var(--wa-font-size-s); }
+  .pl-allbook .pl-card-n { font-size: var(--wa-font-size-xs); white-space: nowrap; }
+  .pl-allbook .pl-card { border-block-start-width: 4px; }
+  .pl-allbook > h2 { margin-block: var(--wa-space-s) 0; font-size: var(--wa-font-size-xl); }
+}
+@media (min-width: 64rem) {
+  .pl-allbook .pl-cards { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .pl-allbook .pl-cards > li { margin-inline-start: 0; }
+  .pl-allbook .pl-card-n { white-space: normal; }
+}

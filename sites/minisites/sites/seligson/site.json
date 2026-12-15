@@ -1,0 +1,37 @@
+{
+ "slug": "seligson",
+ "name": {"he": "ר' מיכאל זעליגסאן", "en": "Reb Michoel Seligson"},
+ "aka": ["זליגסון", "Seligson", "Zichronos"],
+ "tagline": {
+  "he": "זכרונות פון רבי׳ן: סיפורים על הרבי לאורך השנה, ושיעוריו בהיום יום",
+  "en": "Zichronos of the Rebbe: stories of the Rebbe through the year, and his Hayom Yom classes"
+ },
+ "group": "voices",
+ "ui_langs": ["en", "he"],
+ "dir_default": "ltr",
+ "wa": {"theme": "default", "palette": "default", "brand": "blue", "scheme": "light"},
+ "brand_key": "#2e4a7d",
+ "fonts": ["fraunces", "source-sans-3", "noto-sans-hebrew"],
+ "select": {"all": [{"any": [{"speaker": 98}, {"src": "zichronos"}]}, {"not": {"has": ["flags", "zichronos_copy"]}}], "extra_sources": ["zichronos"]},
+ "featured": null,
+ "local_date": true,
+ "today": "/day/:cal/",
+ "parents": {"/day/": "/year/", "/r/": "/"},
+ "routes": [
+  {"path": "/", "module": "site:home"},
+  {"path": "/year/", "module": "site:year", "title": {"en": "Through the year", "he": "במשך השנה"}, "nav": {"en": "Through the year", "he": "במשך השנה"}},
+  {"path": "/year/:month/", "module": "site:year"},
+  {"path": "/day/:cal/", "module": "site:day"},
+  {"path": "/index/", "module": "site:index", "title": {"en": "Rabbi Seligson’s index", "he": "המפתח של הרב זליגסון"}, "nav": {"en": "His index", "he": "המפתח"}},
+  {"path": "/index/:kind/", "module": "site:index"},
+  {"path": "/index/:kind/:no/", "module": "site:index"},
+  {"path": "/full/", "module": "site:shelf", "params": {"kind": "full", "az": "/full/a-z/"}, "nav": {"en": "Full", "he": "מלאות"}},
+  {"path": "/full/a-z/", "module": "site:shelf", "params": {"kind": "full", "part": "az"}},
+  {"path": "/short/", "module": "site:shelf", "params": {"kind": "short", "az": "/short/a-z/"}, "nav": {"en": "Short", "he": "קצרים"}},
+  {"path": "/short/a-z/", "module": "site:shelf", "params": {"kind": "short", "part": "az"}},
+  {"path": "/hebrew/", "module": "site:shelf", "params": {"kind": "hebrew"}, "nav": {"en": "Hebrew", "he": "עברית"}},
+  {"path": "/r/:id/", "module": "site:rec"},
+  {"path": "/classes/", "module": "site:classes", "title": {"en": "His classes", "he": "שיעוריו"}, "nav": {"en": "Classes", "he": "שיעורים"}},
+  {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
+ ]
+}

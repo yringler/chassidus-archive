@@ -35,6 +35,8 @@ The daily-cycle rows (1,900 of the 10,158 carry `genre:daily` **[V]**) are exclu
 | `/moadim/pirkei-avos/` | `toc` | six chapters |
 | `/moadim/about/` | `prose` | |
 
+**Zichronos of the Rebbe** (2026-12-14): the selection adds `extra_sources: ["zichronos"]` and drops `flags: zichronos_copy`. Zichronos rows go to the story band (`src` = zichronos), and on occasion and month pages they sit under their own subheading "Zichronos of the Rebbe · Reb Michoel Seligson" after the archive's rows (`groups.ts` `sourceSplit`). A piece whose full recording is on the same list is left out (`occRows`). Recording links go to `/seligson/r/<id>/`.
+
 About 80 static pages **[E]**: an occasion gets a page when it has 20 or more recordings (64), smaller ones appear on their month page.
 
 **Long occasions** (AGENTS.md "Pagination and counts"). An occasion page lists at most 200 recordings itself (see "Page layout" below). A larger one (1 Tishrei 623, 15 Tishrei 434, 19 Kislev 931, 10 Shvat 460, 14 Adar 448, 15 Nissan 745, 6 Sivan 568 **[V]**, Dec 2026) keeps its top block and lists its genres instead: the five bands, each with its count, linking to `/moadim/<occasion>/<band>/`, which holds exactly those recordings in the usual sub-groups (the Rebbe's band by year, maamarim by ד"ה, the rest by teacher). Bands under 10 recordings stay on the occasion page. A band still over 400 is split once more: maamarim by sefer (the top-level work: Sefer HaMaamarim, Likkutei Torah, Hemshech Samach Vov …; `/moadim/01-01/maamar/sefer-hamaamarim/`), farbrengens by decade (`/moadim/03-19/farbrengen/5770s/`), then year. The route's `outline` param changes the levels after the band.

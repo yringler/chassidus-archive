@@ -9,7 +9,7 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 441
+   "pages": 442
   },
   {
    "href": "/likkutei-torah/today",
@@ -450,18 +450,34 @@
    "pages": 2
   },
   {
+   "href": "/seligson/",
+   "from": [
+    "/likkutei-torah/lt/",
+    "/likkutei-torah/torah-or/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/seligson/r/en-57882325/",
+   "from": [
+    "/likkutei-torah/lt/",
+    "/likkutei-torah/torah-or/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/likkutei-torah/",
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 441
+   "pages": 442
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1674,
+  "distinct": 1721,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -471,8 +487,9 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 823,
+  "chassidus-content.com": 870,
   "chassidus.torahlearningtools.com": 23,
-  "otzerhachassidus.com": 1
+  "otzerhachassidus.com": 1,
+  "zichronos.app": 2
  }
 }

@@ -92,6 +92,7 @@ export const STRINGS = {
   srcOtzer: ['Otzer HaChassidus', 'אוצר החסידות'],
   srcGurari: ["Rabbi M. E. Gourarie's archive", 'ארכיון הרב גורארי'],
   srcBaras: ["Rabbi Baras's archive", 'ארכיון הרב בראס'],
+  srcZichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן'],
   // Client hooks (batch 2): durations, countdowns, random pick, mark heard, next up, progress file.
   length: ['Length', 'אורך'],
   durUnder: ['Under {a} min', 'עד {a} דק׳'],
@@ -149,6 +150,7 @@ export const STRINGS = {
   inSeries: ['in', 'ב־'],
   seriesN: ['series', 'סדרות'],
   oneEach: ['One recording each', 'שיעור אחד לכל אחד'],
+  oneEachPiece: ['Maamarim taught once', 'מאמרים שנלמדו פעם אחת'],
   fewEach: ['One or two recordings each', 'שיעור או שניים לכל אחד'],
   fewerEach: ['Three recordings or fewer each', 'עד שלושה שיעורים לכל אחד'],
   allOwnPage: ['All on their own page', 'כולם בעמוד משלהם'],

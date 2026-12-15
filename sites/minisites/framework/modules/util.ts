@@ -1,6 +1,6 @@
 /** Helpers shared by the page modules (build time). */
 import type { Bilingual, RecordingDetail, Series } from '@tlt/data/types';
-import { esc, type Crumb, type Link, type SiteCtx } from '../../build/context';
+import { COMPACT_ROWS, esc, type Crumb, type Link, type SiteCtx } from '../../build/context';
 import { orderIn } from '../../build/derive';
 import { hebNum, num } from '../shared/format';
 import { STRINGS } from '../shared/i18n';
@@ -265,6 +265,12 @@ export type { Crumb, Link } from '../../build/context';
 
 /** Compact rows visible before a page must collapse its groups (DESIGN thresholds). */
 export const TRIGGER_ROWS = 20;
+/** Groups with fewer rows close when rows and group chrome weigh more than this (px, about). */
+export const TRIGGER_WEIGHT = 900;
+/** The trigger's weight of `rows` rows in `groups` groups: compact rows (44 px) past COMPACT_ROWS, else 75 px; 100 px a group. */
+export function rowsWeight(rows: number, groups: number, subheads = 0): number {
+  return rows * (rows > COMPACT_ROWS ? 44 : 75) + groups * 100 + subheads * 40;
+}
 /** More groups than this get a section index (C1); up to 8 closed summaries are their own index. */
 export const INDEX_MIN = 8;
 
@@ -327,10 +333,12 @@ export function secAllButton(ctx: SiteCtx): string {
  * with `href` and no body is an index entry only (its own page holds it); without an index it is
  * a link line in the body.
  */
-export function sections(ctx: SiteCtx, secs: Sec[], o: { index?: 'auto' | 'list' | 'none'; open?: string[] } = {}): string {
+export function sections(ctx: SiteCtx, secs: Sec[], o: { index?: 'auto' | 'list' | 'none'; open?: string[]; closed?: boolean } = {}): string {
   const inBody = secs.filter((s) => s.body);
   const rows = inBody.reduce((a, s) => a + s.count, 0);
-  const closed = inBody.length >= 2 && rows > TRIGGER_ROWS;
+  // `closed: true` closes the groups below TRIGGER_ROWS too (a page whose other parts already fill it).
+  // Fewer rows close too when their weight with group chrome passes the build's trigger (build/sections.ts).
+  const closed = inBody.length >= 2 && (o.closed || rows > TRIGGER_ROWS || (rows > 4 && rowsWeight(rows, inBody.length) > TRIGGER_WEIGHT));
   const want = o.index ?? 'auto';
   const showIndex = want === 'list' || (want === 'auto' && secs.length > INDEX_MIN);
   const openSet = new Set(o.open ?? []);
@@ -347,7 +355,32 @@ export function sections(ctx: SiteCtx, secs: Sec[], o: { index?: 'auto' | 'list'
     })
     .join('');
   const idx = showIndex ? sectionIndex(ctx, secs) : closed ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : '';
-  return idx + (closed && inBody.length >= 4 ? `<div class="ms-secs-grid">${body}</div>` : body);
+  return idx + (closed && inBody.length >= 3 ? `<div class="ms-secs-grid">${body}</div>` : body);
+}
+
+/** Ordered lists longer than RUN_AT rows are shown in runs of RUN (closed groups with an index). */
+export const RUN_AT = 24;
+export const RUN = 20;
+/**
+ * An ordered list (a course, the parts of an evening) of more than RUN_AT items (`o.at`) as even
+ * runs of at most RUN in closed groups (`p-<from>`, or `o.id` + from, labelled "from–to" by `label`,
+ * default the place in the list), with the runs as an index when there are more than three;
+ * `o.openFirst` opens the first run. `render` draws one run. Shorter lists: `render` of them all.
+ * One Play all queue around it still plays every run in order.
+ */
+export function runSections<T>(ctx: SiteCtx, items: T[], render: (run: T[], from: number) => string, o: { label?: (x: T, i: number) => string; start?: number; id?: string; at?: number; openFirst?: boolean } = {}): string {
+  if (items.length <= (o.at ?? RUN_AT)) return render(items, 0);
+  const start = o.start ?? 0;
+  const lab = o.label ?? ((_x: T, i: number) => String(start + i + 1));
+  // Runs of at most RUN, evened out (22 items: 11 + 11, not 20 + 2).
+  const size = Math.ceil(items.length / Math.max(2, Math.ceil(items.length / RUN)));
+  const runs: Sec[] = [];
+  for (let i = 0; i < items.length; i += size) {
+    const rs = items.slice(i, i + size);
+    runs.push({ id: `${o.id ?? 'p-'}${start + i + 1}`, label: `${lab(rs[0] as T, i)}–${lab(rs[rs.length - 1] as T, i + rs.length - 1)}`, count: rs.length, body: render(rs, i) });
+  }
+  // Two or three runs need no index of their own; more get one.
+  return sections(ctx, runs, { index: runs.length > 3 ? 'list' : 'none', closed: true, ...(o.openFirst ? { open: [runs[0]?.id ?? ''] } : {}) });
 }
 
 /**
@@ -471,9 +504,11 @@ export function yearGrid(ctx: SiteCtx, years: Map<number, { n: number; href: str
   return `<nav class="ms-grid ms-grid-ys" data-sec-index data-grid="years" aria-label="Years" data-he-label="${STRINGS.byYear[1]}"><ol class="ms-grid-months">${lis}</ol></nav>`;
 }
 
-/** C6: ranges of `size` parts ("1–20", "21–40" …) linking to `#p-<from>`; the caller renders a group per range. */
+/** C6: ranges of at most `size` parts, evened out, with their strip (an index) when there are 2 or more. */
 export function partStrip(ctx: SiteCtx, n: number, size = 20): { strip: string; ranges: { id: string; from: number; to: number }[] } {
   const ranges: { id: string; from: number; to: number }[] = [];
+  // Even ranges of at most `size` (21 parts: 11 + 10, not 20 + 1), as runSections.
+  if (n > size) size = Math.ceil(n / Math.ceil(n / size));
   for (let f = 1; f <= n; f += size) ranges.push({ id: `p-${f}`, from: f, to: Math.min(n, f + size - 1) });
   if (ranges.length < 2) return { strip: '', ranges };
   const lis = ranges.map((r) => `<li><a href="#${r.id}">${num(r.from)}–${num(r.to)}</a></li>`).join('');
@@ -577,12 +612,13 @@ export function rowBytes(ctx: SiteCtx): (r: RecordingDetail) => number {
  * Split groups of rows into pages of at most `size` rows and PAGE_BYTES of row HTML, in as few
  * pages as a greedy fill needs (so a list of at most 2 × size rows of ordinary size gets at most
  * two pages). A group longer than the room left is split (`cont`). A group that would start in
- * the last quarter of a page moves to the next page, but only when that costs no extra page.
- * `w` overrides the byte measure (tests).
+ * the last quarter of a page moves to the next page, but only when that costs no extra page. A paged list
+ * with more than `PAGE_GROUPS` groups on a page spreads them evenly over its pages when that costs no extra
+ * page (d1-13). `w` overrides the byte measure (tests).
  */
 export function chunkGroups<G>(ctx: SiteCtx | null, groups: { group: G; rows: RecordingDetail[] }[], size: number, w: (r: RecordingDetail) => number = ctx ? rowBytes(ctx) : () => 0): Chunk<G>[][] {
   const gs = groups.filter((g) => g.rows.length);
-  const fill = (budget: number | null): Chunk<G>[][] => {
+  const fill = (budget: number | null, gcap: number | null = null): Chunk<G>[][] => {
     const pages: Chunk<G>[][] = [];
     let cur: Chunk<G>[] = [];
     let n = 0;
@@ -598,6 +634,8 @@ export function chunkGroups<G>(ctx: SiteCtx | null, groups: { group: G; rows: Re
       // Move the group to a fresh page when it would start in the page's last quarter and the
       // rest still fits in the pages the budget allows.
       if (budget !== null && n > 0 && n + g.rows.length > size && size - n < size / 4 && leftRows <= (budget - pages.length - 1) * size) flush();
+      // At most `gcap` groups on a page (when asked): many small groups are a page of summaries.
+      if (gcap !== null && cur.length >= gcap) flush();
       let i = 0;
       while (i < g.rows.length) {
         const start = i;
@@ -618,8 +656,22 @@ export function chunkGroups<G>(ctx: SiteCtx | null, groups: { group: G; rows: Re
   const tight = fill(null);
   if (!tight.length) return [[]];
   const moved = fill(tight.length);
-  return moved.length <= tight.length ? moved : tight;
+  const best = moved.length <= tight.length ? moved : tight;
+  // d1-13: a page with more than PAGE_GROUPS groups shares them with the other pages the list needs anyway,
+  // as evenly as costs no extra page (Reb Yoel's Melukat volumes once their maamarim had pieces: 30 groups
+  // and 197 rows on page 1, 5 groups and 19 rows on page 2).
+  const most = Math.max(...best.map((pg) => pg.length));
+  if (best.length > 1 && most > PAGE_GROUPS) {
+    for (let cap = Math.ceil(gs.length / best.length); cap < most; cap++) {
+      const capped = fill(best.length, cap);
+      if (capped.length <= best.length) return capped;
+    }
+  }
+  return best;
 }
+
+/** More groups than this on one page of a paged list and chunkGroups spreads them over its pages. */
+export const PAGE_GROUPS = 24;
 
 /** Prev / next and a jump list; '' for a single page. */
 export function pagerHtml(ctx: SiteCtx, pg: Paging): string {
@@ -665,4 +717,15 @@ export function todayBoxHtml(ctx: SiteCtx, o: { cards?: string[]; title?: string
   const color = o.color && /^#[0-9a-f]{6}$/i.test(o.color) ? ` style="--cycle-color:${o.color}"` : '';
   const id = `today-h${cards.length ? `-${cards[0]}` : ''}`;
   return `<section class="ms-today-hero" aria-labelledby="${esc(id)}"${color}><h2 id="${esc(id)}">${o.title}</h2>${box}</section>`;
+}
+
+/**
+ * Whether the `maamarim` site has a page (`/maamarim/m/<key>/`) for this piece: its pieces.json `kind` is
+ * `maamar` (or not given) and it is not a `piece:none:` folder name. The maamarim site's own rule
+ * (`sites/maamarim/modules/lib.ts` `pieces`); a Likkutei Sichos sicha (`kind` `sicha`, d1-13) has none.
+ */
+export function onMaamarimSite(ctx: SiteCtx, sid: string | null | undefined): boolean {
+  if (!sid || sid.startsWith('piece:none:')) return false;
+  const k = ctx.model.pieces.get(sid)?.kind;
+  return !k || k === 'maamar';
 }

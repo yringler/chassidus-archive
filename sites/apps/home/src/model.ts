@@ -30,6 +30,8 @@ import { isYomTov, namedDays } from './holidays';
 
 /** gurari files are speaker 73 (`../gurari/sync.json`, types.ts). */
 export const GURARI_SPEAKER_ID = 73;
+/** Reb Michoel Seligson, the teller of zichronos.app (data-layer.md#zichronos). */
+export const SELIGSON_SPEAKER_ID = 98;
 /** Featured cards shown at most (docs/concept-landing.md#the-mini-site-slot). */
 export const MAX_FEATURED = 4;
 /** A tagline longer than this fails the build. */
@@ -48,14 +50,18 @@ export interface InputPaths {
 }
 
 export interface Teacher {
-  key: 'gurari' | 'baras';
+  key: 'gurari' | 'baras' | 'seligson';
   name: Bilingual;
   recordings: number;
   hours: number;
   /** Languages of the teacher's files, most first. */
   langs: LangCode[];
-  /** Archive path `/teachers/<key>`. */
+  /** Archive path `/teachers/<key>`, or the mini-site path `/<slug>/` when `host` is `mini`. */
   path: string;
+  /** Which site `path` is on. */
+  host: 'archive' | 'mini';
+  /** A line under the name (the seligson card: where the stories come from). */
+  note?: Bilingual;
 }
 
 export interface Links {
@@ -268,6 +274,29 @@ function teachers(r: RawInputs): Teacher[] {
       hours: Math.round(secs / 3600),
       langs: [...langs].sort((a, b) => b[1] - a[1]).map(([l]) => l),
       path: `/teachers/${key}`,
+      host: 'archive',
+    });
+  }
+  // Reb Michoel Seligson (speaker 98): his stories from zichronos.app and his archive classes,
+  // gathered on his own mini-site. Counts are the mini-site's selection (registry), languages
+  // are those of the rows the selection reads (src zichronos, or speaker 98).
+  const site = r.registry.sites.find((x) => x.slug === 'seligson');
+  if (site) {
+    const langs = new Map<LangCode, number>();
+    for (let o = 0; o < r.index.n; o++) {
+      if (r.index.src[o] !== 'zichronos' && r.index.sp[o] !== SELIGSON_SPEAKER_ID) continue;
+      const l = r.index.l[o];
+      if (l) langs.set(l, (langs.get(l) ?? 0) + 1);
+    }
+    out.push({
+      key: 'seligson',
+      name: site.name,
+      recordings: site.recordings,
+      hours: Math.round(site.hours),
+      langs: [...langs].sort((a, b) => b[1] - a[1]).map(([l]) => l),
+      path: `/${site.slug}/`,
+      host: 'mini',
+      note: { en: 'Zichronos of the Rebbe stories, and his classes', he: 'סיפורי ״זכרונות פון רבי׳ן״, ושיעוריו' },
     });
   }
   return out;

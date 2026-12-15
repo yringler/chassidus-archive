@@ -1,0 +1,246 @@
+{
+ "site": "wechter",
+ "note": "Links leaving /wechter/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/wechter/",
+    "/wechter/404.html",
+    "/wechter/about/"
+   ],
+   "pages": 306
+  },
+  {
+   "href": "/maamarim/",
+   "from": [
+    "/wechter/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/014abd498b/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kd3a51evn/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0a542fe48d/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k9oepg9w2/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1744d36fee/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kc7jmr76j/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2f907a1a26/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k5hukxm1y/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/4084b2a371/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k411tcro1/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/42d8f4f19e/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k9cqx0fnn/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/4d9c10a801/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k14ldrzc9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/4f3da388ca/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kv9rt6mq/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/5ef9a26711/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k43dausgk/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/6970eb31af/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kcm1b20iw/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/913b2c94c3/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kat62rf6j/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/93548540a1/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k38cilq5d/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/954f3caf57/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k8ck4t8vg/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/9ca65a92c6/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k4nx2eylh/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/a02bce52d8/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k38o7qnfl/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/ac04733c52/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kbo7ybiz8/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b644e9cc3f/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kc45i0p8h/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b73e035938/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k6nyzbj7w/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/beb11453f8/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k3t8diz96/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d2808e9060/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k403d4ugr/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/d469235d50/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k8olbrvdo/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/dc271dd778/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k51vhvaia/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k283ppx17/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/e94d4fdd11/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kdr5jysll/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f78c62474b/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k4bi0w11f/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/wechter/",
+    "/wechter/404.html",
+    "/wechter/about/"
+   ],
+   "pages": 306
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 820,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/1005266",
+   "https://archive.shiurim.torahlearningtools.com/r/1005270",
+   "https://archive.shiurim.torahlearningtools.com/r/1005272",
+   "https://archive.shiurim.torahlearningtools.com/r/1005275",
+   "https://archive.shiurim.torahlearningtools.com/r/1005278"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 163,
+  "otzerhachassidus.com": 1
+ }
+}

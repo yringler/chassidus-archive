@@ -1,0 +1,52 @@
+{
+  "slug": "reb-meilich",
+  "name": {"he": "ר' מיילך צוויבל", "en": "Reb Meilich Zwiebel"},
+  "tagline": {
+    "he": "מאמרי חסידות נלמדים שורה אחר שורה באידיש: המשך תרס\"ו, תרס\"ה, מאמרי הרבי, תניא",
+    "en": "Maamarim learned line by line in Yiddish: Samach-Vav, 5665, the Rebbe's maamarim, Tanya"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "green", "scheme": "light"},
+  "brand_key": "#55602a",
+  "fonts": ["david-libre", "heebo"],
+  "select": {"speaker": 77},
+  "featured": null,
+  "parents": {"/m/": "/"},
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "start": [
+        {"piece": "piece:rebbe:5711:באתי_לגני", "why": {"he": "המאמר הראשון של הרבי", "en": "The Rebbe's first maamar"}},
+        {"series": "687", "why": {"he": "שער היחוד והאמונה מתחילתו, קורס שלם וקצר", "en": "Shaar HaYichud from the start: a whole, short course"}},
+        {"piece": "piece:hemshech_samach_vav:0:יוט_של_רה", "why": {"he": "פתיחת המשך תרס\"ו", "en": "The opening of Hemshech Samach-Vav"}}
+      ],
+      "doors": [
+        {"href": "/samach-vav/", "label": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "sub": {"he": "עשרה מאמרים לפי סדר ההמשך", "en": "Ten maamarim in the hemshech's order"}},
+        {"href": "/rashab-5665/", "label": {"he": "ספר המאמרים תרס\"ה", "en": "Sefer HaMaamarim 5665"}, "sub": {"he": "ארבעה מאמרים של הרש\"ב", "en": "Four maamarim of the Rebbe Rashab"}},
+        {"href": "/rebbe/", "label": {"he": "מאמרי הרבי", "en": "The Rebbe's maamarim"}, "sub": {"he": "מתוך ספר המאמרים מלוקט, לפי שנה", "en": "From Sefer HaMaamarim Melukat, by year"}},
+        {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "שער היחוד והאמונה, אגרת התשובה", "en": "Shaar HaYichud VehaEmunah, Igeres HaTeshuva"}}
+      ],
+      "deep": {"text": {"he": "ואחר כך לעומק: הקורסים הארוכים,", "en": "Then go deep, the long courses:"}, "pieces": ["piece:hemshech_samach_vav:0:ויולך_ה", "piece:hemshech_samach_vav:0:אלה_תולדות_נח"]},
+      "more": {"href": "/more/", "label": {"he": "התוועדויות ועוד", "en": "Farbrengens and more"}}
+    }},
+    {"path": "/samach-vav/", "module": "site:hemshech", "title": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "nav": {"he": "תרס\"ו", "en": "Samach-Vav"},
+      "params": {"door": true, "hemshech": "samach-vav", "where": {"has": ["work", "work:hemshech_samach_vav"]}, "others": "/hemshechim/samach-vav/",
+        "intro": {"he": "המאמרים שלימד מתוך ההמשך, כל אחד כקורס שלם, לפי מקומם בהמשך.", "en": "The maamarim of the hemshech he taught, each as a whole course, in their place in the hemshech."}}},
+    {"path": "/rashab-5665/", "module": "site:maamarim", "title": {"he": "ספר המאמרים תרס\"ה", "en": "Sefer HaMaamarim 5665"}, "nav": {"he": "תרס\"ה", "en": "5665"},
+      "params": {"door": true, "where": {"all": [{"has": ["section", "sec:sefer_hamaamarim:rashab:5665"]}, {"not": {"has": ["work", "work:hemshech_samach_vav"]}}]}, "order": "ord",
+        "intro": {"he": "מאמרי הרבי הרש\"ב משנת תרס\"ה, לפי סדרם בספר.", "en": "The Rebbe Rashab's maamarim of 5665, in the order of the sefer."}}},
+    {"path": "/rebbe/", "module": "site:maamarim", "title": {"he": "מאמרי הרבי", "en": "The Rebbe's maamarim"}, "nav": {"he": "מאמרי הרבי", "en": "The Rebbe"},
+      "params": {"door": true, "where": {"all": [{"has": ["work", "work:sefer_hamaamarim_melukat"]}, {"not": {"has": ["work", "work:hemshech_samach_vav"]}}, {"not": {"has": ["section", "sec:sefer_hamaamarim:rashab:5665"]}}]}, "group": "decade", "tag": "work:sefer_hamaamarim_melukat", "order": "year",
+        "intro": {"he": "מאמרי הרבי שלימד, לפי עשור ושנת המאמר. ליד כל מאמר: החלק בספר המאמרים מלוקט שבו הוא נמצא.", "en": "The Rebbe's maamarim he taught, by decade and year of the maamar. Beside each: the volume of Sefer HaMaamarim Melukat it is in."}}},
+    {"path": "/m/:piece/", "module": "site:piece", "params": {"others": "/maamarim/m/:piece/", "hemshech": "/hemshechim/:hemshech/m/:maamar/"}},
+    {"path": "/tanya/", "module": "site:tanya", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"},
+      "params": {"door": true, "where": {"all": [{"has": ["work", "work:tanya"]}, {"not": {"has": ["work", "work:hemshech_samach_vav"]}}, {"not": {"has": ["work", "work:sefer_hamaamarim_melukat"]}}, {"not": {"has": ["section", "sec:sefer_hamaamarim:rashab:5665"]}}]}, "works": ["work:tanya/shaar_hayichud", "work:tanya/igeres_hateshuva"],
+        "intro": {"he": "כל קורס בעמודה, כל פרק בשורה. מספר בתא פותח את שיעורי אותו פרק בקורס.", "en": "Each course a column, each chapter a row. A number in a cell opens that chapter's shiurim in the course."}}},
+    {"path": "/tanya/:series/", "module": "site:tanya", "params": {"where": {"all": [{"has": ["work", "work:tanya"]}, {"not": {"has": ["work", "work:hemshech_samach_vav"]}}, {"not": {"has": ["work", "work:sefer_hamaamarim_melukat"]}}, {"not": {"has": ["section", "sec:sefer_hamaamarim:rashab:5665"]}}]}, "works": ["work:tanya/shaar_hayichud", "work:tanya/igeres_hateshuva"]}},
+    {"path": "/more/", "module": "site:more", "title": {"he": "התוועדויות ועוד", "en": "Farbrengens and more"}, "nav": {"he": "ועוד", "en": "More"},
+      "params": {"door": true, "where": {"not": {"any": [{"has": ["work", "work:hemshech_samach_vav"]}, {"has": ["section", "sec:sefer_hamaamarim:rashab:5665"]}, {"has": ["work", "work:sefer_hamaamarim_melukat"]}, {"has": ["work", "work:tanya"]}]}},
+        "intro": {"he": "התוועדויות, דרך מצותיך, תורה אור ושיחות קצרות: מה שאינו באחד מארבעת השערים.", "en": "Farbrengens, Derech Mitzvosecha, Torah Or and short talks: what is not behind one of the four doors."}}},
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

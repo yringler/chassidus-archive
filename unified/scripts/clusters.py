@@ -9,10 +9,18 @@ Edges between recordings (rids), then connected components:
                      filed under different works (Tanya ch. 5 #1 is not Shaar Hayichud ch. 5 #1)
   otzer_near      B  same speaker, within 1.5 s, same chapter set and part, the same numbers in the title
                      (xref.title_numbers: dates, years, shiur and English part numbers), title Jaccard >= 0.8
+  hm_same_name   A  same author, same file-name words in any order with a recording code, within 5 s
+                     (pairing.py, gap 10); replaces the pair's hm_near edge
 Near edges only join recordings whose bytes differ. A and B edges are applied: they union components.
 A C edge never joins two existing clusters: it forms its own cluster only when both ends are still
-unclustered; otherwise it is dropped (and counted). A cluster's tier is its weakest applied edge, its `kind`
-the kind of that edge (exact kinds: hm_same_md5 over hm_same_url), `method` every edge kind in it.
+unclustered; otherwise it is dropped (and counted). A cluster's tier is its weakest joining edge: an edge
+whose ends are already in one component (joined by stronger edges, which are applied first) joins nothing
+and does not lower the tier (gap 10: 6053 / 1007755 / 1011250, two tier-A cross_site edges and a redundant
+otzer_near, was tier B and so not a cluster for the sites). `kind` is the kind of the weakest joining edge
+(exact kinds: hm_same_md5 over hm_same_url), `method` every edge kind in it, redundant ones included.
+Two otzer files with one MD5 whose titles name different maamarim are not joined (pairing.titles_conflict;
+baruch-wilhelm 1013259 / 1013273, a wrong file at the source): they go to ctx.state['pairing.md5_conflicts']
+for flags.
 
 Emits: clusters (key cluster_id).
 ctx.state:
@@ -28,14 +36,16 @@ import collections
 import re
 
 import ids
+import pairing
 import xref
 
 OVERRIDES = ('clusters',)
 RANK = {'A': 0, 'B': 1, 'C': 2}
 EDGE_TIER = {'hm_same_url': 'A', 'hm_same_md5': 'A', 'otzer_same_md5': 'A', 'cross_site': 'A',
-             'hm_near': 'B', 'otzer_near': 'B', 'hm_near_weak': 'C', 'override': 'A'}
-KIND_ORDER = ['hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'cross_site', 'override',
-              'otzer_near', 'hm_near', 'hm_near_weak']
+             'hm_near': 'B', 'otzer_near': 'B', 'hm_near_weak': 'C', 'override': 'A',
+             'hm_same_name': 'A', 'part_sum': 'A'}
+KIND_ORDER = ['hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'cross_site', 'part_sum',
+              'override', 'otzer_near', 'hm_near', 'hm_near_weak']
 
 
 def validate_override(ctx, name, d):
@@ -112,11 +122,13 @@ def hm_edges(ctx):
                 tb, nb, fb = feat[p['id']]
                 J = len(ta & tb) / max(1, len(ta | tb))
                 lo, hi = sorted((o['id'], p['id']))
+                if pairing.same_name(o, p):
+                    continue                    # hm_same_name (below) takes the pair at tier A
                 if fa == fb and len(fa) > 6:
                     out.append(('hm_near', lo, hi))
                 elif J >= 0.6 and na == nb and na and not works_differ(o['id'], p['id']):
                     out.append(('hm_near_weak', lo, hi))
-    return out
+    return out + pairing.hm_same_name_edges(items, md5)
 
 
 def oz_edges(ctx):
@@ -127,9 +139,15 @@ def oz_edges(ctx):
     for r in au:
         if r['md5']:
             by_md5[r['md5']].append(r['id'])
+    title = {r['id']: r['title'] for r in au}
+    conflicts = []
     for v in by_md5.values():
         for x in v[1:]:
+            if pairing.titles_conflict(title[v[0]], title[x]):
+                conflicts.append((ids.rid_otzer(v[0]), ids.rid_otzer(x)))
+                continue
             out.append(('otzer_same_md5', ids.rid_otzer(v[0]), ids.rid_otzer(x)))
+    ctx.state['pairing.md5_conflicts'] = sorted(conflicts)
     # near: same speaker (the class's; orphans by their presenter name), within 1.5 s
     term = xref.oz_term_by_name(ctx)
     of_term = ctx.state['speakers.of_term']
@@ -174,6 +192,9 @@ def components(edges, ctx=None):
         if t == 'C' and (a in uf.p or b in uf.p):
             dropped.append((a, b))
             continue
+        if a in uf.p and b in uf.p and uf.find(a) == uf.find(b):
+            kinds[uf.find(a)].add(kind)         # redundant: joins nothing, keeps the tier
+            continue
         ka, kb = kinds.pop(uf.find(a), set()), kinds.pop(uf.find(b), set())
         ta, tb = tier.pop(uf.find(a), 'A'), tier.pop(uf.find(b), 'A')
         uf.union(a, b)
@@ -199,7 +220,7 @@ def cluster_rows(ctx, comps):
         oz = [ids.split_rid(x)[1] for x in m if ids.is_otzer(x)]
         scope = 'cross' if hm and oz else 'hm' if hm else 'otzer'
         weakest = [k for k in KIND_ORDER if k in c['kinds'] and EDGE_TIER[k] == c['tier']]
-        exact = [k for k in ('hm_same_md5', 'otzer_same_md5', 'hm_same_url') if k in c['kinds']]
+        exact = [k for k in ('hm_same_md5', 'otzer_same_md5', 'hm_same_url', 'hm_same_name') if k in c['kinds']]
         near = [k for k in ('otzer_near', 'hm_near', 'hm_near_weak') if k in c['kinds']]
         if scope == 'cross':
             kind = 'cross_site'
@@ -283,8 +304,9 @@ def run(ctx):
     ctx.fact('clusters_hm_same_md5_groups', sum(1 for r in rows if 'hm_same_md5' in r['method']))
     ctx.fact('clusters_hm_same_md5_items', len(md5_items))
     ctx.fact('clusters_otzer_same_md5_groups', sum(1 for r in rows if 'otzer_same_md5' in r['method']))
-    for k in ('hm_near', 'hm_near_weak', 'otzer_near'):
+    for k in ('hm_near', 'hm_near_weak', 'otzer_near', 'hm_same_name'):
         ctx.fact(f'clusters_{k}_pairs', ek[k])
+    ctx.fact('clusters_otzer_md5_title_conflicts', len(ctx.state['pairing.md5_conflicts']))
     ctx.fact('clusters_weak_pairs_dropped', len(dropped))
     ctx.log(f'edges {dict(sorted(ek.items()))}; shared URLs {url_groups}; md5 items {len(md5_items)}; '
             f'C edges dropped {len(dropped)}')

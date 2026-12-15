@@ -56,7 +56,7 @@ export interface Chrome {
   alternates?: { href: string; type: string; title: Bilingual }[];
 }
 
-const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras' };
+const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras', zichronos: 'srcZichronos' };
 
 export function page(ch: Chrome, o: { title: Bilingual; main: string; module: string; path: string; long?: 'ordered'; head?: string }): string {
   const s = ch.site;
@@ -104,8 +104,8 @@ ${ch.progress ? `<div class="ms-hprogress" data-ms-hprogress="${esc(ch.progress)
 ${o.main}
 </main>
 <footer class="ms-footer">
-${credits ? `<p>${t('credits')}:</p><ul>${credits}</ul>` : ''}
-<p><a href="${esc(archive)}">${t('archiveLink')}</a> · <a href="/">${t('allSites')}</a></p>
+<div class="ms-footer-row">${credits ? `<p>${t('credits')}:</p><ul>${credits}</ul>` : ''}
+<p class="ms-footer-links"><a href="${esc(archive)}">${t('archiveLink')}</a> · <a href="/">${t('allSites')}</a></p></div>
 </footer>
 <ms-player hidden></ms-player>
 </body>

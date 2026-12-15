@@ -29,9 +29,9 @@
  * everything inside a closed `<details>` except its summary:
  *   base + rows × rowH + headings (h2–h4) × 40 + table rows × 32 + other list items × 24
  *        + closed summaries without a heading × 44 + per index: 60 + 28 a line
- * Archive: rows are `li.rec` (33 px), base 450. Collections: rows are `.ms-row`, 44 px inside
- * `.ms-list-c` and 75 px otherwise, base 700. Items of inline lists (`ul.chips`, `.ms-sib-strip`,
- * `.ms-ticks`, `ol` in a breadcrumb, `[data-sec-index]`) are laid out several to a line and counted as lines of 28 px.
+ * Archive: rows are `li.rec` (33 px), base 450. Collections: rows are `.ms-row`, 30 px inside
+ * `.ms-list-c` and 65 px otherwise, base 650. Items of inline lists (`ul.chips`, `.ms-sib-strip`,
+ * `.ms-ticks`, a theme's `*-chips`, `ol` in a breadcrumb, `[data-sec-index]`) are laid out several to a line and counted as lines of 28 px.
  * A `[data-grid]` index counts one line per row: an item holding a nested list (a month of a year
  * grid, a decade of years) is one line, and plain cells (a month's days, part ranges) fill a line
  * GRID_CELLS at a time. In R4 an item of `ul.classes` (a class standing for its parts) counts the
@@ -68,7 +68,7 @@ export interface Weights {
 }
 export const WEIGHTS: Record<SiteKind, Weights> = {
   archive: { base: 450, row: 33, rowCompact: 33, closedHeading: 30 }, // closedHeading measured 2026-12-11: 30 px on 10 pages
-  mini: { base: 700, row: 75, rowCompact: 44, closedHeading: 40 },
+  mini: { base: 650, row: 65, rowCompact: 30, closedHeading: 40 }, // refit 2026-12-14 on 458 rendered pages (check:heights sample)
 };
 const W_HEADING = 40;
 const W_TR = 32;
@@ -77,7 +77,11 @@ const W_SUMMARY = 44;
 const W_LINE = 28;
 /** Lists laid out several items to a line. */
 const INLINE_LISTS = ['chips', 'ms-chips', 'ms-sib-strip', 'ms-ticks'];
+/** A theme's own chip list (`fb-chips`, `sr-chips`, `ng-chips`): every one is a wrapping flex row. */
+const THEME_CHIPS = /(^|\s)[a-z]+-chips(\s|$)/;
 const W_INDEX = 60;
+/** Chips of an inline list to a line: rendered 2026-12-14 at 1280 px, 4 to 9 a line on 4 sample pages (kol-rabbeinu 42 in 5 lines, farbrengen 27 in 3, series 13 in 3, niggunim 16 in 4). */
+const CHIPS_A_LINE = 6;
 /** Cells of a `[data-grid]` list without nested lists that fit one line (a month of day cells, a strip of part ranges). */
 export const GRID_CELLS = 31;
 
@@ -248,7 +252,7 @@ export function analyze(html: string, site: SiteKind): PageFacts {
     // pop frames down to (and including) stack[i]
     while (stack.length > i) {
       const fr = stack.pop()!;
-      if (fr.inlineList && fr.inlineList.visible && fr.inlineList.n) f.weight += Math.ceil(fr.inlineList.n / 5) * W_LINE;
+      if (fr.inlineList && fr.inlineList.visible && fr.inlineList.n) f.weight += Math.ceil(fr.inlineList.n / CHIPS_A_LINE) * W_LINE;
       if (fr.gridOwner && fr.grid && fr.grid.visible) f.weight += (fr.grid.rows + Math.ceil(fr.grid.flat / GRID_CELLS)) * W_LINE;
       if (fr.classLi) {
         const m = fr.classLi.buf.match(/\d[\d,]*/);
@@ -504,7 +508,7 @@ export function analyze(html: string, site: SiteKind): PageFacts {
         if (list && (list.tag === 'ul' || list.tag === 'ol')) (list.inlineList ??= { n: 0, visible: true }).n++;
       }
     }
-    if ((tag === 'ul' || tag === 'ol') && (fr.inline || INLINE_LISTS.some((c) => hasClass(a, c)))) {
+    if ((tag === 'ul' || tag === 'ol') && (fr.inline || INLINE_LISTS.some((c) => hasClass(a, c)) || THEME_CHIPS.test(a.get('class') ?? ''))) {
       fr.inlineList = { n: 0, visible };
       fr.inline = true;
     }

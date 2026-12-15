@@ -12,6 +12,7 @@
  "brand_key": "#b8531a",
  "fonts": ["fredoka", "varela-round"],
  "select": {"has": ["genre", "genre:story"]},
+ "credit_sources": ["zichronos"],
  "featured": 4,
  "routes": [
   {"path": "/", "module": "site:home", "params": {
@@ -60,6 +61,8 @@
   {"path": "/short/", "module": "site:stories", "params": {"max_s": 600, "group": "person", "shuffle": true,
     "intro": {"en": "Every story under ten minutes. Press Play all and they follow one another.", "he": "כל הסיפורים הקצרים מעשר דקות. לחצו \"נגן הכל\" והם יבואו אחד אחרי השני."}},
    "title": {"en": "Short stories", "he": "סיפורים קצרים"}, "nav": {"en": "Short", "he": "קצרים"}},
+  {"path": "/zichronos/", "module": "site:zichronos", "title": {"en": "Zichronos of the Rebbe", "he": "זכרונות פון רבי׳ן"}, "nav": {"en": "Zichronos", "he": "זכרונות"}},
+  {"path": "/zichronos/:key/", "module": "site:zichronos"},
   {"path": "/about-this-site/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
  ]
 }

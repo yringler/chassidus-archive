@@ -9,6 +9,9 @@
  *   A maamar the data hangs under a section of the sefer (unified subjects `parent_sid`: Sefer
  *   HaMaamarim's year sections since pipeline d1-8) sits in that section. Sections whose parent is
  *   itself a section of the sefer nest under it (Sefer HaMaamarim: Rebbe → year → maamarim).
+ *   A hemshech (its sections have `Subject.level` `maamar`, team 5) is one ordered list of its
+ *   maamarim in hemshech order (`hemshechList`), not one group per maamar section; a maamar-level
+ *   section is never a piece's place (`placeOf`).
  */
 import type { Sid } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
@@ -60,10 +63,32 @@ function placeOf(ctx: SiteCtx, p: PieceInfo, inWork: Set<string>, byYear = false
   const book = new Map<Sid, number>();
   const par = new Map<Sid, number>();
   for (const r of p.rows) {
-    for (const x of r.section) if (inWork.has(x)) (BOOK.test(x) ? book : fine).set(asParsha(x), ((BOOK.test(x) ? book : fine).get(asParsha(x)) ?? 0) + 1);
+    for (const x of r.section) if (inWork.has(x) && !isMaamarSection(ctx, x)) (BOOK.test(x) ? book : fine).set(asParsha(x), ((BOOK.test(x) ? book : fine).get(asParsha(x)) ?? 0) + 1);
     for (const x of r.parsha) par.set(x, (par.get(x) ?? 0) + 1);
   }
   return top(fine) ?? top(par) ?? top(book);
+}
+
+/**
+ * A section that is one maamar (unified subjects `level` `maamar`: a hemshech's maamarim, d1-13) is not a
+ * place to group maamarim under: it names the maamar itself, and its `ord` is the maamar's place in the hemshech.
+ */
+function isMaamarSection(ctx: SiteCtx, sid: Sid): boolean {
+  return ctx.subject(sid)?.level === 'maamar';
+}
+
+/** A maamar's place in its hemshech: the `ord` of the maamar-level section of this sefer its rows carry, else null. */
+function hemshechOrd(ctx: SiteCtx, p: PieceInfo, inWork: Set<string>): number | null {
+  const o = p.rows.flatMap((r) => r.section.filter((x) => inWork.has(x) && isMaamarSection(ctx, x)).map((x) => ctx.subject(x)?.ord ?? Infinity));
+  return o.length ? Math.min(...o) : null;
+}
+
+/** A hemshech: a sefer whose maamarim the data places by maamar-level sections. Listed in one list, in that order. */
+function isHemshech(ctx: SiteCtx, w: Sid): boolean {
+  return ctx.cache(`maamarim:sefer-hemshech:${w}`, () => {
+    const inWork = subtree(ctx, w);
+    return (works(ctx).get(w) ?? []).some((p) => hemshechOrd(ctx, p, inWork) !== null);
+  });
 }
 
 /** The data's parent of a subject when it is a section of this sefer (unified subjects `parent_sid`), else null. */
@@ -96,11 +121,18 @@ function byYearOf(ctx: SiteCtx, w: Sid): boolean {
   });
 }
 
+/** A hemshech's maamarim in its order (`hemshechOrd`); those the data does not place, alphabetical, last. */
+function hemshechList(ctx: SiteCtx, ps: PieceInfo[], inWork: Set<string>): PieceInfo[] {
+  const ord = new Map(ps.map((p) => [p.sid, hemshechOrd(ctx, p, inWork) ?? Infinity]));
+  return [...ps].sort((a, b) => (ord.get(a.sid) as number) - (ord.get(b.sid) as number) || sortKey(a.label).localeCompare(sortKey(b.label), 'he') || (a.year ?? 0) - (b.year ?? 0));
+}
+
 /** A sefer's maamarim in the order its page lists them: by section, alphabetical inside; unplaced last. */
 export function seferOrder(ctx: SiteCtx, w: Sid): PieceInfo[] {
   return ctx.cache(`maamarim:sefer-order:${w}`, () => {
     const ps = works(ctx).get(w) ?? [];
     const inWork = subtree(ctx, w);
+    if (isHemshech(ctx, w)) return hemshechList(ctx, ps, inWork);
     const byYear = byYearOf(ctx, w);
     const bySec = new Map<Sid | null, PieceInfo[]>();
     for (const p of ps) {
@@ -146,6 +178,7 @@ const sefer: ModuleDef = {
     const w = page.data as Sid;
     const ps = ws.get(w) ?? [];
     const inWork = subtree(ctx, w);
+    const hemshech = isHemshech(ctx, w);
     const byYear = byYearOf(ctx, w);
     const bySec = new Map<Sid | null, PieceInfo[]>();
     for (const p of ps) {
@@ -192,7 +225,8 @@ const sefer: ModuleDef = {
     }
     const rest = bySec.get(null);
     if (rest?.length && secs.length) blocks.push(block(s(byYear ? 'noYear' : 'noSection'), rest, 's-none'));
-    const body = blocks.length ? sections(ctx, blocks, { index: 'auto' }) : rest?.length ? `<ul lang="he" dir="rtl" class="cat-list cat-cols">${alpha(rest).map((p) => entry(ctx, p)).join('')}</ul>` : '';
+    // A hemshech (d1-13): one numbered list in the hemshech's order, the data's maamar-level sections.
+    const body = hemshech ? `<ol lang="he" dir="rtl" class="cat-list cat-cols">${seferOrder(ctx, w).map((p) => entry(ctx, p)).join('')}</ol>` : blocks.length ? sections(ctx, blocks, { index: 'auto' }) : rest?.length ? `<ul lang="he" dir="rtl" class="cat-list cat-cols">${alpha(rest).map((p) => entry(ctx, p)).join('')}</ul>` : '';
     const jump = '';
     const rows = ps.reduce((a, p) => a + p.rows.length, 0);
     const up = ctx.routes.find((r) => r.module === 'site:sefer' && !r.path.includes(':'));

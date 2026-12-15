@@ -11,7 +11,7 @@
  */
 import type { ViewModule } from './lib/view';
 
-export type ViewName = 'today' | 'browse' | 'seforim' | 'voices' | 'speaker' | 'timeline' | 'queue';
+export type ViewName = 'today' | 'browse' | 'seforim' | 'voices' | 'speaker' | 'timeline' | 'stories' | 'queue';
 
 export interface RouteDef {
   view: ViewName;
@@ -30,6 +30,9 @@ export const ROUTES: readonly RouteDef[] = [
   { view: 'speaker', pattern: '/speakers/:id' },
   { view: 'timeline', pattern: '/timeline' },
   { view: 'timeline', pattern: '/timeline/:year' },
+  { view: 'stories', pattern: '/stories' },
+  { view: 'stories', pattern: '/stories/:kind' }, // a kind of Rabbi Seligson's index: dates, occasions, months, years, topics
+  { view: 'stories', pattern: '/stories/:kind/:key' }, // one index subject (`ZichronosSubject.key`)
   { view: 'queue', pattern: '/queue' },
 ];
 
@@ -47,6 +50,8 @@ export const SAMPLE_URLS: readonly string[] = [
   '/speakers/73',
   '/timeline',
   '/timeline/5729',
+  '/stories',
+  '/stories/topics',
   '/queue',
 ];
 
@@ -61,5 +66,6 @@ export const VIEWS: Record<ViewName, () => Promise<ViewModule>> = {
   voices: () => import('./views/voices/index'),
   speaker: () => import('./views/speaker/index'),
   timeline: () => import('./views/timeline/index'),
+  stories: () => import('./views/stories/index'),
   queue: () => import('./shell/queue-view'),
 };

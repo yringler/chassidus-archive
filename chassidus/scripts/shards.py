@@ -2,8 +2,9 @@
 
 A dataset is a folder holding manifest.json plus ids-<min>-<max>.jsonl shards.
 Each shard line is one record as json.dumps(r, ensure_ascii=False, separators=(',',':')),
-UTF-8 without BOM, LF line ends. Rows are sorted by an integer key, shard_rows per shard,
-and the key range (zero-padded to 6 digits) is in the file name.
+UTF-8 without BOM, LF line ends. Rows are sorted by an integer key, at most shard_rows per shard
+(fewer where the next row would take the shard past MAX_SHARD_BYTES), and the key range
+(zero-padded to 6 digits) is in the file name.
 
     python3 shards.py verify <dir> [<dir> ...]
 """
@@ -64,6 +65,27 @@ def write_small_json(path, obj):
         f.write(text)
 
 
+def _cut(rows, key, shard_rows):
+    """Split rows into shards of at most shard_rows rows each, in order. A shard is also closed early, before the
+    row that would take it past MAX_SHARD_BYTES, so wide rows never fail the byte cap: `shard_rows` is a maximum
+    and the manifest's per-shard `rows` is the truth. Where every run of shard_rows rows fits (every dataset
+    written before 2026-12-14), the shards are exactly the fixed-size ones."""
+    part, lines, size = [], [], 0
+    for r in rows:
+        line = dumps_row(r)
+        if len(line) > MAX_LINE_CHARS:
+            raise ValueError(f'row {r[key]} is {len(line)} chars > {MAX_LINE_CHARS}')
+        n = len(line.encode('utf-8')) + 1
+        if part and (len(part) == shard_rows or size + n > MAX_SHARD_BYTES):
+            yield part, lines
+            part, lines, size = [], [], 0
+        part.append(r)
+        lines.append(line)
+        size += n
+    if part:
+        yield part, lines
+
+
 def write_shards(d, rows, key, shard_rows=200, built_by='scripts/build_catalog.py'):
     """Write rows (sorted by unique int `key`) to d/ids-*.jsonl plus d/manifest.json.
 
@@ -85,14 +107,9 @@ def write_shards(d, rows, key, shard_rows=200, built_by='scripts/build_catalog.p
         prev = k
     shards = []
     blobs = {}
-    for i in range(0, len(rows), shard_rows):
-        part = rows[i:i + shard_rows]
-        lines = [dumps_row(r) for r in part]
+    for part, lines in _cut(rows, key, shard_rows):
         lo, hi = part[0][key], part[-1][key]
         name = shard_name(lo, hi)
-        for j, line in enumerate(lines):
-            if len(line) > MAX_LINE_CHARS:
-                raise ValueError(f'{name}: row {part[j][key]} is {len(line)} chars > {MAX_LINE_CHARS}')
         b = ('\n'.join(lines) + '\n').encode('utf-8')
         if len(b) > MAX_SHARD_BYTES:
             raise ValueError(f'{name}: {len(b)} bytes > {MAX_SHARD_BYTES}')

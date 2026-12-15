@@ -1,6 +1,6 @@
 # sites — public websites over the archive data
 
-This project holds the design and the code of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md) and [baras/](../baras/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
+This project holds the design and the code of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md), [baras/](../baras/README.md) and [zichronos/](../zichronos/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
 
 **Status: built, not deployed (2026-12-10).** All four sites build from the committed data in about 35 seconds (`npm run build`), every test passes, the cross-site link check finds 0 broken links, and the four Workers run locally under `wrangler dev`. Nothing has been deployed yet. GitHub Actions deploys all four on a push to `main` or a manual run once the two Cloudflare secrets are set; the steps are in [docs/deploy.md](docs/deploy.md), and the hand-written drafts waiting for the owner are gathered in [docs/owner-review.md](docs/owner-review.md). The results of the final checks (build times, links, file counts per Worker, `/today` redirects, audio-policy modes, the mini-site contact sheet) are in [docs/checks.md](docs/checks.md); [docs/integration-todo.md](docs/integration-todo.md) lists what is done and what is still open. `docs/owner-decisions.md` overrides the other docs where they differ.
 
@@ -15,7 +15,8 @@ This project holds the design and the code of four public websites built from th
 | The shared build step: inputs, the normalized model, every output file and its size, search, the calendar file, the audio policy, **the contract mini-sites consume** | [docs/data-layer.md](docs/data-layer.md) |
 | Workers setup and limits, `wrangler.jsonc` per site, proposed hostnames, the Web Awesome decision and each site's token overrides, CI, **the owner's open decisions** | [docs/stack.md](docs/stack.md) |
 | Work packages for parallel agents: file ownership, acceptance checks, order | [docs/build-plan.md](docs/build-plan.md) |
-| One spec per mini-site (18): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
+| One spec per mini-site (31): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
+| Which speakers get a mini-site: every speaker over 250 counted hours, with the verdict, the site and the reason | [docs/minisites/speaker-review.md](docs/minisites/speaker-review.md) |
 | Work packages for the mini-site team (MF0–MF3 and one per site) | [docs/minisites/build-plan.md](docs/minisites/build-plan.md) |
 | How to reproduce the measured numbers | [docs/data-layer.md#measurements](docs/data-layer.md#measurements) |
 | How to deploy: sign-in, deploy order, DNS and Custom Domains for the nested hosts, smoke test, rollback | [docs/deploy.md](docs/deploy.md) |
@@ -27,10 +28,11 @@ This project holds the design and the code of four public websites built from th
 
 ## Quick facts
 
-- **[V]** 36,017 recordings on the sites: 35,149 from `../unified/` and 868 teacher-archive files in R2 (669 gurari, 199 baras).
-- **[V]** Only those 868 are on storage the owner controls. HM (26,178) and otzer (8,971) audio can only be hotlinked, and both sources require permission; playback is a per-source switch that defaults to "link out".
+- **[V]** 36,933 recordings on the sites: 35,149 from `../unified/`, 868 teacher-archive files in R2 (669 gurari, 199 baras) and 916 from zichronos.app (pipeline d1-11, `z-<site id>`: Rabbi Seligson's stories, speaker 98; 405 are pieces of a full recording and 19 copies, so 493 count in headline totals). Headline: 33,051 recordings, 17,589.6 h ([data-layer.md](docs/data-layer.md#zichronos)).
+- **[V]** Only those 868 are on storage the owner controls. HM (26,178), otzer (8,971) and zichronos (916: anchor.fm, audio.zichronos.app) audio can only be hotlinked; playback is a per-source switch in `config/audio-policy.json` (owner decision 6: `play` everywhere, with a source link).
 - **[V]** The whole catalog as one columnar index is 3.3 MB, 471 KB gzip, so search and faceting run in the browser with no server.
-- **[V]** The built static archive is 53,620 files (53,376 pages), over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection is 8,457, explore 152, home 56 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
+- **[V]** Files per Worker (2026-12-14, `check:deploy`): the static archive 54,474, over the Workers Free limit (20,000 files) and inside the Paid limit (100,000); the collection 11,759 (inside both limits, and under the build's own 15,000 guard), explore 160, home 56 ([docs/checks.md](docs/checks.md#file-counts-per-worker)).
+- **[V]** 31 mini-sites in the collection: 15 topic collections and 16 teachers (every speaker over 250 counted hours has a site or is covered by one, [docs/minisites/speaker-review.md](docs/minisites/speaker-review.md)); 10,688 HTML pages, 11,760 files in `dist/mini`.
 - Four Workers, each host a Custom Domain from `config/site.json`: `shiurim-archive` (static, no script), `shiurim-explore` (single-page app, no script), `shiurim-home` (landing, no script), `shiurim-collections` (mini-site collection, a small script for `/today` redirects and 404s).
 - All four use Web Awesome 3.16.0 (free tier, npm, self-hosted) with a different token set each; the archive loads only its CSS.
 
@@ -64,13 +66,13 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 | `npm run typecheck` (`npx tsc -b`) | type-check every package |
 | `npm run build:data` | build `dist/data/v1/` from the real data (D1); `-- --fixture` copies `packages/data/fixtures/v1/` there instead |
 | `npm run verify` | check `dist/data/v1/` (D1) |
-| `npm run build:archive`, `build:explore`, `build:mini`, `build:home` | build one site into `dist/<site>/` (`build:home` reads `dist/mini/sites.json`) |
+| `npm run build:archive`, `build:explore`, `build:mini`, `build:home` | build one site into `dist/<site>/` (`build:archive` and `build:home` read `dist/mini/sites.json`: build the collection first) |
 | `npm run build` | all of the above in order |
 | `npm test` | Vitest over every package |
 | `npm run check:links` | every link between the four sites (and between mini-sites, and every `outbound.json`) resolved against the built `dist/` folders and the hosts in `config/site.json` (`test/cross-site.ts`) |
 | `npm run check:pages` | no list on any built archive or collection page runs past 2 pages, and no "and N more" without a link (`test/pagination.ts`; AGENTS.md "Pagination and counts") |
 | `npm run outbound:mini` | rewrite every `minisites/sites/<slug>/test/outbound.json` (the links leaving each mini-site) from the built `dist/mini/`; `-- --check` exits 1 when one is stale (`minisites/test/outbound.ts`) |
-| `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the eighteen home pages (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
+| `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the home pages (31) (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
 | `npm run check:deploy` | each Wrangler config's Worker name, Custom Domain host and `dist/` folder against `config/site.json`, file limits (`test/deploy-config.ts`) |
 | `npm run check:audio` | a full build and scan under each audio-policy mode (`link`, `hide`, then `play`); about 3 minutes (`test/audio-modes.ts`) |
 
@@ -79,7 +81,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 ```sh
 cd sites
 npm ci                 # once
-npm run build          # about 35 s: dist/data/v1, dist/archive, dist/explore, dist/mini, dist/home
+npm run build          # dist/data/v1, dist/mini, dist/archive, dist/explore, dist/home
 npm test && npm run check:links && npm run check:pages && npm run check:deploy
 
 # Each Worker as Cloudflare serves it (local only; nothing is deployed). One at a time, or give

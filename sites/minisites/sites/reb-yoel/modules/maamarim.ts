@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { hebYear } from '../../../framework/modules/course/index';
-import { sortInClass } from '../../../framework/modules/util';
+import { sections, sortInClass, type Sec, onMaamarimSite } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { params, strList, type Params } from './lib';
 
@@ -37,7 +37,7 @@ export function othersHref(ctx: SiteCtx, p: Params, sid: string): string | null 
   const pat = typeof p['others'] === 'string' ? p['others'] : null;
   const pc = ctx.model.pieces.get(sid);
   const min = typeof p['min_speakers'] === 'number' ? p['min_speakers'] : 2;
-  if (!pat || !pc || pc.speakers.length < min) return null;
+  if (!pat || !pc || pc.speakers.length < min || !onMaamarimSite(ctx, sid)) return null;
   const key = p['others_key'] === 'slug' ? pieceKey(ctx, sid) : createHash('sha256').update(sid).digest('hex').slice(0, 10);
   return pat.replace(':piece', key);
 }
@@ -93,8 +93,8 @@ const ryMaamarim: ModuleDef = {
     const order = strList(p, 'owners');
     const rank = (o: string) => (o === '' ? 1e7 : order.includes(o) ? order.indexOf(o) : 1e6 - (groups.get(o)?.length ?? 0));
     const owners = [...groups.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-    const nav = owners.map((o, i) => `<li><a href="#g${i}">${o ? ctx.subjectHtml(o) : ctx.t('other')} <span class="ms-n">${num(groups.get(o)?.length ?? 0)}</span></a></li>`).join('');
-    const body = owners.map((o, i) => {
+    // Each Rebbe (or sefer) a closed group with the groups as the index (the board was nine screens).
+    const body = owners.map((o, i): Sec => {
       const sids = (groups.get(o) ?? []).sort((a, b) => (yearOf(ctx, a) ?? 1e5) - (yearOf(ctx, b) ?? 1e5) || labelOf(ctx, a).localeCompare(labelOf(ctx, b), 'he'));
       const rows = sids.flatMap((s) => m.get(s) ?? []);
       const items = sids.map((sid) => {
@@ -104,13 +104,13 @@ const ryMaamarim: ModuleDef = {
         const t = `<span class="ry-dh" dir="auto">${esc(labelOf(ctx, sid))}</span>${y ? ` <span class="ry-year" lang="he" dir="rtl">${hebYear(y)}</span>` : ''}`;
         return `<li>${href ? `<a class="ry-m" href="${esc(href)}">${t}</a>` : `<span class="ry-m">${t}</span>`} ${compactStats(ctx, rs)} ${othersLink(ctx, p, sid, true)}</li>`;
       }).join('');
-      return `<section class="ry-owner" id="g${i}"><h2>${o ? ctx.subjectHtml(o) : ctx.t('other')} <span class="ry-h-n">${ctx.statsHtml(rows)}</span></h2><ol class="ry-maamarim">${items}</ol></section>`;
-    }).join('');
+      return { id: `g${i}`, label: o ? ctx.subjectHtml(o) : ctx.t('other'), count: sids.length, body: `<p class="ry-h-n">${ctx.statsHtml(rows)}</p><ol class="ry-maamarim">${items}</ol>` } satisfies Sec;
+    });
     const all = [...m.values()].flat();
     const intro = p['intro'] ? `<p class="ry-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
     const sub = `${num(m.size)} ${ctx.b({ en: 'maamarim', he: 'מאמרים' })} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.statsHtml(all)}`;
     const legend = p['others'] ? `<p class="ry-legend" id="ry-oth">${ctx.b({ en: '+N: other teachers have classes on this maamar; the link opens all of them in the Maamarim collection.', he: '+N: מגידי שיעור נוספים לימדו מאמר זה; הקישור פותח את כל השיעורים עליו באוסף המאמרים.' })}</p>` : '';
-    return `${pageHead(ctx, ctx.b(page.title), sub)}${intro}${legend}<nav class="ry-jump" aria-label="${esc(page.title.en)}"><ul>${nav}</ul></nav>${body}`;
+    return `${pageHead(ctx, ctx.b(page.title), sub)}${intro}${legend}${sections(ctx, body, { index: 'list', closed: true })}`;
   },
 };
 export default ryMaamarim;

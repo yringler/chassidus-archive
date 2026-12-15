@@ -17,14 +17,14 @@ carries `…:כלים` counts once, on `:5`). If any member keeps one, the span 
 `members`). Otherwise, if the series has a `section_scope` (the sections on its HM category path), the
 span is the scope's sections under the work (method `scope`). Otherwise all five span columns are null.
 
-Book order. The same rule the sites data build uses for `Subject.ord` and a series' member order
-(`sites/packages/data/src/build.ts` `sortKey`, `sectionKey`), from the same sources: unified `subjects`
-(`parent_sid`, the sid) and the order of `data/vocab/` works, rebbes, parshiyos and chumashim. A section's
-key is its chain of ancestors, root first; one step per ancestor: a numbered section (sid ends in
-`:<digits>`) is (1, n), so front matter (named sections such as הקדמה) comes before chapter 1 and chapter
-6 before chapter 10; any other subject is (0, its sibling sort key, its sid): a work by its place in
-vocab/works.json, a rebbe by vocab/rebbes.json, a per-Rebbe section (`sec:sefer_hamaamarim:rashab`) by
-vocab/rebbes.json, a named section by its `normalize`d label.
+Book order (data gap 20). A section's key is its chain of ancestors, root first, one step per ancestor:
+the ancestor's `ord` from unified `subjects` (its place among its parent's children: front matter first,
+then numbered sections by n, hemshech maamarim by vocab/hemshechim.json, named sections by label; what the
+sites show as `Subject.ord`). So the title page (דף השער) comes before the compiler's introduction, and a
+hemshech's maamarim follow the hemshech, not their sids' alphabet. A subject with no `ord` (only test
+fixtures) falls back to the rule the sites build used before: a numbered section (sid ends in `:<digits>`)
+is (1, n), any other subject (0, its sibling sort key, its sid), a work by vocab/works.json, a rebbe and a
+per-Rebbe section by vocab/rebbes.json, a named section by its `normalize`d label.
 
 Rank (`rank_key`): speaker (most recordings in unified `recordings/` first, ties by speaker_id, no
 speaker last); then work in book order (no work last); then start section in book order (a series with
@@ -77,8 +77,12 @@ class BookOrder:
         self._keys = {}
 
     def sibling_key(self, sid):
-        """The sites build's `sortKey`: how a subject sorts among its siblings."""
+        """How a subject sorts among its siblings: its `ord` (the subjects stage's order of a parent's children,
+        what the sites show as `Subject.ord`); a row with none (only in tests) falls back to the sites build's
+        old `sortKey`."""
         row = self.row[sid]
+        if row.get('ord') is not None:
+            return (0, row['ord'], '')
         tail = sid[sid.index(':') + 1:]
         f = row['facet']
         if f in ('parsha', 'chumash', 'work', 'rebbe'):
@@ -107,14 +111,17 @@ class BookOrder:
         return out
 
     def key(self, sid):
-        """The sites build's `sectionKey`, as a tuple of steps: (1, n) for a numbered section,
-        (0, sibling key, sid) for anything else."""
+        """Book order, as a tuple of steps, one per ancestor, root first: (0, sibling key, sid) for a subject
+        with an `ord` (every unified subject: front matter, numbered sections and named sections in the order
+        `Subject.ord` gives them, data gap 20); without one, (1, n) for a numbered section and (0, sibling
+        key, sid) for anything else (the sites build's old `sectionKey`, which put every named section, the
+        title page and the compiler's introduction alike, before chapter 1 in label order)."""
         k = self._keys.get(sid)
         if k is None:
             steps = []
             for x in self.chain(sid):
                 m = _NUM.search(x)
-                if self.row[x]['facet'] == 'section' and m:
+                if self.row[x].get('ord') is None and self.row[x]['facet'] == 'section' and m:
                     steps.append((1, int(m.group(1))))
                 else:
                     steps.append((0, self.sibling_key(x), x))
@@ -200,6 +207,143 @@ def add_columns(series_rows, recordings, bo):
     return out
 
 
+# ---- team 4 (d1-12): the order of a series' members and the series of a mirrored course. Begin block. ----
+POS_METHODS = ('parsha_class_part', 'section_class_part', 'class_part')
+BROAD = ('volume', 'rebbe', 'book')          # subjects `level`s too broad to place a row beside a finer section
+
+
+def member_order(members, bo, hem_idx=None):
+    """(method, [rids in order]) of one series' member rows (dicts with rid, parsha, section, class_uid,
+    class_ord, part_no). The method is the first that fits:
+      parsha_class_part   more than half the members carry a `parsha` and no more than half a numbered
+                          section (a chapter, a year: those order a Sefer HaMaamarim series by year, not
+                          by parsha) or a hemshech maamar (subjects `level` `maamar`: a hemshech runs in
+                          its own order, not the parshiyos'; data gap 20): by parsha in book order (rows
+                          with none after), then section, then class, then part;
+      section_class_part  more than half carry a section: by the row's first section in book order (rows with
+                          none after; a `volume`, `rebbe` or `book` section only when the row has no finer
+                          one; a section that is an ancestor of another of the row's sections, such as the
+                          chapter of a mishna, does not count: row 27), then class, then part;
+      class_part          by class, then part.
+    Classes in one place are ordered by their hemshech maamar (`hem_idx`: rid -> the maamar's index in
+    vocab/hemshechim.json), then by their first recording (the lowest rid: upload order on both sites). A
+    class's parts follow `class_ord`; a row in no class is a class of its own, by `part_no`."""
+    hem_idx = hem_idx or {}
+    n = len(members)
+
+    def first(keys):
+        ks = [k for k in keys if k is not None]
+        return min(ks) if ks else None
+
+    def sec(r):
+        xs = [x for x in r['section'] or [] if x in bo.row]
+        # a broad section (a volume, a Rebbe, a Torah Or / Likkutei Torah book) does not place a row that also
+        # carries a finer one: Likkutei Torah's Shir HaShirim rows carry `sefer_devarim` too (data gap 20)
+        fine = [x for x in xs if bo.row[x].get('level') not in BROAD]
+        # row 27: of a section and its own ancestor (a Pirkei Avos chapter and its mishna) the finer places the
+        # row: an ancestor's key is a prefix of its descendant's, so the plain minimum would take the chapter
+        return first(bo.key(x) for x in most_specific(fine or xs, bo))
+
+    def par(r):
+        return first(bo.key(x) for x in r['parsha'] or [] if x in bo.row)
+    def ordered(x):
+        # a numbered section (a chapter, a year) or a hemshech maamar (subjects `level` `maamar`, in hemshech
+        # order): either places a row in its book better than its parsha does
+        return x in bo.row and (_NUM.search(x) is not None or bo.row[x].get('level') == 'maamar')
+    numbered = sum(1 for r in members if any(ordered(x) for x in r['section'] or []))
+    if numbered * 2 <= n and sum(1 for r in members if par(r) is not None) * 2 > n:
+        how = 'parsha_class_part'
+    elif sum(1 for r in members if sec(r) is not None) * 2 > n:
+        how = 'section_class_part'
+    else:
+        how = 'class_part'
+
+    def place(r):
+        if how == 'class_part':
+            return ()
+        p, s = par(r), sec(r)
+        out = ()
+        if how == 'parsha_class_part':
+            out = (0, p) if p is not None else (1, ())
+        return out + ((0, s) if s is not None else (1, ()))
+    cls = {}
+    for r in members:
+        c = ('c', r['class_uid']) if r['class_uid'] is not None else ('r', r['rid'])
+        h = hem_idx.get(r['rid'])
+        k = cls.get(c)
+        cls[c] = (min(k[0], h if h is not None else 10 ** 6) if k else (h if h is not None else 10 ** 6),
+                  min(k[1], r['rid']) if k else r['rid'])
+
+    def key(r):
+        c = ('c', r['class_uid']) if r['class_uid'] is not None else ('r', r['rid'])
+        part = r['class_ord'] if r['class_uid'] is not None else (r['part_no'] or 0)
+        return (place(r), cls[c], part, r['rid'])
+    return how, [r['rid'] for r in sorted(members, key=key)]
+
+
+def positions(ctx, rows):
+    """Set `series_pos` (the row's place in its `series_id`, from 1), `series_ids` and `series_ids_method` on
+    the recordings rows; return {ser_id: series_pos_method}.
+
+    `series_ids`: the row's own series, then, on the canonical row of a tier-A cluster, the series of the
+    cluster's other members (method `cluster`: a course mirrored on the other site, whose canonical row is
+    the copy that is not in the series). `series_ids_method`: {ser_id: 'own' | 'class_primary' | 'cluster'}
+    (`class_primary`: its own series, moved there from a mirror copy by series.py `class_primary_moves`, row 26).
+    Both null when the row is in no series."""
+    bo = book_order(ctx)
+    hem = {}
+    hs = ctx.read_json('vocab/hemshechim.json')['hemshechim']
+    idx = {(h['key'], m['key']): i for h in hs for i, m in enumerate(h['maamarim'])}
+    for rid, (hk, _w, key, _how, _m) in (ctx.state.get('pieces.hemshech') or {}).items():
+        if (hk, key) in idx:
+            hem[rid] = idx[(hk, key)]
+    by = collections.defaultdict(list)
+    for r in rows:
+        if r['series_id'] is not None:
+            by[r['series_id']].append(r)
+    pos, how_of = {}, {}
+    for sid, mem in by.items():
+        how, order = member_order(mem, bo, hem)
+        how_of[sid] = how
+        for i, rid in enumerate(order, 1):
+            pos[rid] = i
+    by_rid = {r['rid']: r for r in rows}
+    cp = ctx.state.get('series.class_primary') or {}     # row 26: own series given by series.py class_primary
+    extra = collections.defaultdict(set)
+    for c in ctx.rows('clusters'):
+        if c['tier'] != 'A':
+            continue
+        can = by_rid.get(c['canonical_rid'])
+        if can is None:
+            continue
+        for m in c['member_rids']:
+            o = by_rid.get(m)
+            if o is not None and o['series_id'] is not None and o['series_id'] != can['series_id']:
+                extra[can['rid']].add(o['series_id'])
+    for r in rows:
+        own = [r['series_id']] if r['series_id'] is not None else []
+        more = sorted(extra.get(r['rid'], ()))
+        r['series_pos'] = pos.get(r['rid'])
+        r['series_ids'] = (own + more) or None
+        how = 'class_primary' if r['src'] == 'hm' and r['hm_item_id'] in cp else 'own'
+        r['series_ids_method'] = ({str(x): how for x in own} | {str(x): 'cluster' for x in more}) or None
+    ctx.fact('recordings_series_ids_cluster', sum(1 for r in rows if extra.get(r['rid'])))
+    ctx.fact('recordings_series_ids_cluster_no_own', sum(1 for r in rows if extra.get(r['rid']) and r['series_id'] is None))
+    for k in POS_METHODS:
+        ctx.fact(f'series_pos_{k}', sum(1 for v in how_of.values() if v == k))
+    ctx.state['series_order.pos_method'] = how_of
+    return how_of
+
+
+def book_order(ctx):
+    vocab = {'works': ctx.read_json('vocab/works.json')['works'],
+             'rebbes': ctx.read_json('vocab/rebbes.json')['rebbes'],
+             'parshiyos': ctx.read_json('vocab/parshiyos.json')['parshiyos'],
+             'chumashim': ctx.read_json('vocab/parshiyos.json')['chumashim']}
+    return BookOrder(ctx.rows('subjects'), vocab)
+# ---- team 4: end block. ----
+
+
 def emit(ctx, recordings):
     vocab = {'works': ctx.read_json('vocab/works.json')['works'],
              'rebbes': ctx.read_json('vocab/rebbes.json')['rebbes'],
@@ -207,6 +351,9 @@ def emit(ctx, recordings):
              'chumashim': ctx.read_json('vocab/parshiyos.json')['chumashim']}
     bo = BookOrder(ctx.rows('subjects'), vocab)
     rows = add_columns(ctx.rows('series'), recordings, bo)
+    pm = ctx.state.get('series_order.pos_method') or {}      # team 4 (d1-12): how series_pos is ordered
+    for x in rows:
+        x['series_pos_method'] = pm.get(x['ser_id'])
     ctx.emit('series', rows, 'ser_id')
     by = collections.Counter(r['span_method'] for r in rows)
     ctx.fact('series_span_members', by['members'])

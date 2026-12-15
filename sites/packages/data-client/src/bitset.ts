@@ -23,6 +23,10 @@ export class Bitset {
     this.w[o >>> 5]! |= 1 << (o & 31);
   }
 
+  delete(o: number): void {
+    this.w[o >>> 5]! &= ~(1 << (o & 31));
+  }
+
   has(o: number): boolean {
     return (this.w[o >>> 5]! & (1 << (o & 31))) !== 0;
   }

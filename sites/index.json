@@ -10,19 +10,23 @@
       "../otzer/data",
       "../chassidus/data",
       "../gurari/data",
-      "../baras/data"
+      "../baras/data",
+      "../zichronos/data"
     ],
     "recordings_on_sites": {
       "unified": 35149,
       "gurari_r2": 669,
       "baras_r2": 199,
-      "total": 36017
+      "zichronos": 916,
+      "total": 36933,
+      "zichronos_note": "pipeline d1-11: ids z-<site id>; 405 pieces (index pc) and 19 copies (index dup) stay out of headline totals; 493 counted (the 492 the site lists + 1 unlisted)"
     },
     "audio_owner_hosted": 868,
     "audio_hotlink_only": {
       "hm": 26178,
       "hm_dead_404": 101,
-      "otzer": 8971
+      "otzer": 8971,
+      "zichronos": 916
     },
     "catalog_index_bytes": {
       "raw": 3313461,
@@ -89,16 +93,46 @@
       },
       "cross_site_links_broken": 0,
       "note": "measured on a 4-core container; see docs/checks.md"
+    },
+    "built_2026_12_14": {
+      "worker_files": {
+        "shiurim-archive": 54474,
+        "shiurim-explore": 160,
+        "shiurim-home": 56,
+        "shiurim-collections": 11759
+      },
+      "mini_sites": 31,
+      "mini_html_pages": 10688,
+      "dist_mini_files": 11760,
+      "tests": {
+        "files": 43,
+        "tests": 284,
+        "failed": 0
+      },
+      "cross_site_links_broken": 0,
+      "note": "after the 12 speaker sites, seligson and zichronos.app; see docs/checks.md"
     }
   },
   "files": [
     {
-      "path": "docs/owner-decisions.md",
-      "about": "the owner's decisions on the open questions; overrides the other docs"
+      "path": "../.github/workflows/sites.yml",
+      "about": "CI: npm ci, typecheck, data build and verify, the three site builds in parallel, home, tests, check:links, check:pages and check:mini; the preview and deploy jobs (four wrangler deploys, Custom Domains) are written but commented out until the owner enables them (docs/deploy.md)"
     },
     {
-      "path": "docs/concept-static.md",
-      "about": "static archive: information architecture, URL scheme and page counts, each page type with its fields and source files, navigation and cross-links, search, audio player, Hebrew/RTL, JavaScript budgets, build size, room for transcripts"
+      "path": "config/audio-policy.json",
+      "about": "per-source playback switch read by the pipeline; owner decision: play for r2, hm and otzer"
+    },
+    {
+      "path": "config/site.json",
+      "about": "hostnames, Worker names, site names and the interface-language rule (default en, ?lang=, tlt_lang cookie)"
+    },
+    {
+      "path": "docs/build-plan.md",
+      "about": "phased work packages (P0, D1, D2, U1, A1-A3, X1-X5, H1, I1, and the boundary for the mini-site packages) with file ownership, acceptance checks and order"
+    },
+    {
+      "path": "docs/checks.md",
+      "about": "I1 and MF3 results: build times, cross-site link check (0 broken), file counts per Worker, /today redirects for 14 dates, contact sheet, audio-policy modes, and every [G] in the mini-site specs with what the builders found"
     },
     {
       "path": "docs/concept-interactive.md",
@@ -113,40 +147,16 @@
       "about": "the mini-site collection (written by the mini-site designer): the sites, shared framework and modules, per-site config and themes, routing, data needs, what the landing page should feature"
     },
     {
+      "path": "docs/concept-static.md",
+      "about": "static archive: information architecture, URL scheme and page counts, each page type with its fields and source files, navigation and cross-links, search, audio player, Hebrew/RTL, JavaScript budgets, build size, room for transcripts"
+    },
+    {
       "path": "docs/data-layer.md",
-      "about": "shared build pipeline: sites/ layout, inputs, why TypeScript, normalized model and ids, audio policy, every output file with sizes against Workers limits, how each Worker gets the data, search normalizer, luach, mini-site contract, verify, how to reproduce the measurements"
-    },
-    {
-      "path": "docs/text-parsing-audit.md",
-      "about": "site code that derives meaning from titles, labels, category names or date strings (against the data-first rule): what was moved into the data in pipelines d1-5 and d1-6 (with the script each rule lives in), what remains with the field that would replace it, and what is allowed and why"
-    },
-    {
-      "path": "docs/source-comparison.md",
-      "about": "our archive and explore against the source sites (otzer, HM at chassidus-content.com) on 2026-12-11: a class, a sefer to a chapter, a speaker, a maamar, a day, search; where we are ahead, and the gaps (piece tags copied from HM folder names, duplicate maamar pages, leaked internal ids)"
-    },
-    {
-      "path": "docs/stack.md",
-      "about": "Workers and static-asset limits, the archive's file count and the Free-plan fallback, wrangler.jsonc per site, _headers and CSP, proposed hostnames, Web Awesome findings and decision, per-site token overrides, CI, the owner's open decisions"
-    },
-    {
-      "path": "docs/build-plan.md",
-      "about": "phased work packages (P0, D1, D2, U1, A1-A3, X1-X5, H1, I1, and the boundary for the mini-site packages) with file ownership, acceptance checks and order"
-    },
-    {
-      "path": "docs/minisites/build-plan.md",
-      "about": "work packages for the mini-site team: MF0 framework, MF1 pilots, per-site packages, integration; folder ownership and acceptance checks"
+      "about": "shared build pipeline: sites/ layout, inputs, why TypeScript, normalized model and ids, audio policy, every output file with sizes against Workers limits, how each Worker gets the data, search normalizer, luach, mini-site contract, verify, how to reproduce the measurements; zichronos.app as a source (pipeline d1-11: ids, pieces, copies, installments, calendar sids, sources/zichronos-subjects.json)"
     },
     {
       "path": "docs/deploy.md",
       "about": "first deploy by the owner: wrangler login or API token, build and checks, dry runs, the four wrangler deploy commands in order; DNS and Custom Domain notes for the nested shiurim. hosts; workers.dev; smoke-test checklist; rollback"
-    },
-    {
-      "path": "docs/owner-review.md",
-      "about": "every hand-written \"draft, for owner review\" item across the four sites, and what the owner settles before going public"
-    },
-    {
-      "path": "docs/checks.md",
-      "about": "I1 and MF3 results: build times, cross-site link check (0 broken), file counts per Worker, /today redirects for 14 dates, contact sheet, audio-policy modes, and every [G] in the mini-site specs with what the builders found"
     },
     {
       "path": "docs/integration-todo.md",
@@ -157,6 +167,14 @@
       "about": "mini-site spec: baras — Rabbi Baras's classes"
     },
     {
+      "path": "docs/minisites/baruch-wilhelm.md",
+      "about": "mini-site spec: baruch-wilhelm — הרב ברוך וילהלם, Tanya start to finish, then Chassidus on the parsha"
+    },
+    {
+      "path": "docs/minisites/build-plan.md",
+      "about": "work packages for the mini-site team: MF0 framework, MF1 pilots, per-site packages, integration; folder ownership and acceptance checks"
+    },
+    {
       "path": "docs/minisites/english.md",
       "about": "mini-site spec: english — Chassidus in English"
     },
@@ -165,8 +183,16 @@
       "about": "mini-site spec: farbrengen — התוועדויות חסידים"
     },
     {
+      "path": "docs/minisites/farkash.md",
+      "about": "mini-site spec: farkash — ר' אשר פרקש, his courses"
+    },
+    {
       "path": "docs/minisites/geula.md",
       "about": "mini-site spec: geula — גאולה ומשיח"
+    },
+    {
+      "path": "docs/minisites/gopin.md",
+      "about": "mini-site spec: gopin — ר' זלמן גופין, his classes as courses"
     },
     {
       "path": "docs/minisites/gurari.md",
@@ -175,6 +201,10 @@
     {
       "path": "docs/minisites/hemshechim.md",
       "about": "mini-site spec: hemshechim — המשך תרס\"ו והמשך תער\"ב"
+    },
+    {
+      "path": "docs/minisites/jacobson.md",
+      "about": "mini-site spec: jacobson — ר' יוסף יצחק יעקבסאהן: Tanya in English as a course, and a Yiddish door"
     },
     {
       "path": "docs/minisites/kol-rabbeinu.md",
@@ -197,6 +227,10 @@
       "about": "mini-site spec: niggunim — ניגונים"
     },
     {
+      "path": "docs/minisites/ofen.md",
+      "about": "mini-site spec: ofen — ר' יוסף יצחק אופן, maamarim in depth by sefer, maamar and part"
+    },
+    {
       "path": "docs/minisites/parsha.md",
       "about": "mini-site spec: parsha — פרשת השבוע בחסידות"
     },
@@ -205,8 +239,36 @@
       "about": "mini-site spec: rambam — רמב\"ם, פרק ליום ושלושה פרקים"
     },
     {
+      "path": "docs/minisites/reb-chaim-shalom.md",
+      "about": "mini-site spec: reb-chaim-shalom — ר' חיים שלום דייטש"
+    },
+    {
+      "path": "docs/minisites/reb-fishel.md",
+      "about": "mini-site spec: reb-fishel — ר' פישל אסטער, the weekly Torah Or and Likkutei Torah shiur"
+    },
+    {
+      "path": "docs/minisites/reb-leibel.md",
+      "about": "mini-site spec: reb-leibel — ר' ליבל אלטיין"
+    },
+    {
+      "path": "docs/minisites/reb-meilich.md",
+      "about": "mini-site spec: reb-meilich — ר' מיילך צוויבל, maamarim line by line in Yiddish"
+    },
+    {
+      "path": "docs/minisites/reb-shlomo-kaplan.md",
+      "about": "mini-site spec: reb-shlomo-kaplan — ר' שלמה קפלן, one maamar at a time, session by session"
+    },
+    {
       "path": "docs/minisites/reb-yoel.md",
       "about": "mini-site spec: reb-yoel — ר' יואל כהן"
+    },
+    {
+      "path": "docs/minisites/reb-zushe.md",
+      "about": "mini-site spec: reb-zushe — ר' זושא אלפרוביץ, his thirteen maamar courses"
+    },
+    {
+      "path": "docs/minisites/seligson.md",
+      "about": "mini-site spec: seligson — ר' מיכאל זליגסון: Zichronos of the Rebbe stories through the year (zichronos.app) and his Hayom Yom classes"
     },
     {
       "path": "docs/minisites/series.md",
@@ -217,72 +279,88 @@
       "about": "mini-site spec: sippurim — סיפורים"
     },
     {
+      "path": "docs/minisites/speaker-review.md",
+      "about": "every speaker over 250 counted hours: hours, verdict (own site, covered, no), the site and the reason; the AGENTS.md speaker mini-site rule"
+    },
+    {
       "path": "docs/minisites/tanya.md",
       "about": "mini-site spec: tanya — תניא, פרק אחר פרק"
+    },
+    {
+      "path": "docs/minisites/wechter.md",
+      "about": "mini-site spec: wechter — ר' מענדל וועכטר, Tanya, maamarim and Likkutei Sichos by sefer, chapter and part"
     },
     {
       "path": "docs/minisites/yomi.md",
       "about": "mini-site spec: yomi — השיעורים של היום"
     },
     {
+      "path": "docs/owner-decisions.md",
+      "about": "the owner's decisions on the open questions; overrides the other docs"
+    },
+    {
+      "path": "docs/owner-review.md",
+      "about": "every hand-written \"draft, for owner review\" item across the four sites, and what the owner settles before going public"
+    },
+    {
+      "path": "docs/source-comparison.md",
+      "about": "our archive and explore against the source sites (otzer, HM at chassidus-content.com) on 2026-12-11: a class, a sefer to a chapter, a speaker, a maamar, a day, search; where we are ahead, and the gaps (piece tags copied from HM folder names, duplicate maamar pages, leaked internal ids)"
+    },
+    {
+      "path": "docs/stack.md",
+      "about": "Workers and static-asset limits, the archive's file count and the Free-plan fallback, wrangler.jsonc per site, _headers and CSP, proposed hostnames, Web Awesome findings and decision, per-site token overrides, CI, the owner's open decisions"
+    },
+    {
+      "path": "docs/text-parsing-audit.md",
+      "about": "site code that derives meaning from titles, labels, category names or date strings (against the data-first rule): what was moved into the data in pipelines d1-5 and d1-6 (with the script each rule lives in), what remains with the field that would replace it, and what is allowed and why"
+    },
+    {
+      "path": "minisites/test/collection.ts",
+      "about": "npm run check:mini (MF3): file counts, /today redirects through wrangler dev, contact sheet of the 31 home pages (minisites/test/contact-*.png, gitignored)"
+    },
+    {
+      "path": "minisites/test/outbound.ts",
+      "about": "npm run outbound:mini: rewrites every minisites/sites/<slug>/test/outbound.json (links leaving each mini-site) from dist/mini; -- --check exits 1 on a stale file"
+    },
+    {
       "path": "package.json",
       "about": "npm workspace root: workspaces and the npm scripts (build:data, verify, build:<site>, typecheck, test); README.md#npm-scripts-run-in-sites"
-    },
-    {
-      "path": "tsconfig.base.json",
-      "about": "shared strict compiler options; tsconfig.json references every package for `npx tsc -b`"
-    },
-    {
-      "path": "config/audio-policy.json",
-      "about": "per-source playback switch read by the pipeline; owner decision: play for r2, hm and otzer"
-    },
-    {
-      "path": "config/site.json",
-      "about": "hostnames, Worker names, site names and the interface-language rule (default en, ?lang=, tlt_lang cookie)"
-    },
-    {
-      "path": "packages/data/src/types.ts",
-      "about": "the frozen contract: types of every file in dist/data/v1, the mini-site registry, and both config files"
-    },
-    {
-      "path": "packages/data/fixtures/v1/",
-      "about": "fixture dist/data/v1 for 58 real recordings (README.md#the-fixture); `npm run build:data -- --fixture` copies it to dist/data/v1"
     },
     {
       "path": "packages/data/fixtures/mini/",
       "about": "three mini-site registries (four, two and no featured sites) for the landing page"
     },
     {
+      "path": "packages/data/fixtures/v1/",
+      "about": "fixture dist/data/v1 for 58 real recordings (README.md#the-fixture); `npm run build:data -- --fixture` copies it to dist/data/v1"
+    },
+    {
+      "path": "packages/data/src/types.ts",
+      "about": "the frozen contract: types of every file in dist/data/v1, the mini-site registry, and both config files"
+    },
+    {
       "path": "packages/data/test/fixture.test.ts",
       "about": "type-checks every fixture and config file against types.ts and checks references and hashes"
-    },
-    {
-      "path": "../.github/workflows/sites.yml",
-      "about": "CI: npm ci, typecheck, data build and verify, the three site builds in parallel, home, tests, check:links, check:pages and check:mini; the preview and deploy jobs (four wrangler deploys, Custom Domains) are written but commented out until the owner enables them (docs/deploy.md)"
-    },
-    {
-      "path": "test/cross-site.ts",
-      "about": "npm run check:links: every link between the four sites (and between mini-sites, and every outbound.json) resolved against dist/ and config/site.json hosts"
-    },
-    {
-      "path": "test/pagination.ts",
-      "about": "npm run check:pages: no list on a built archive or collection page runs past 2 pages, and no unlinked 'and N more' / 'the N largest' (AGENTS.md, Pagination and counts)"
-    },
-    {
-      "path": "test/deploy-config.ts",
-      "about": "npm run check:deploy: each Wrangler config names its Worker, attaches the config/site.json host as a Custom Domain and points at a built dist/ folder under the file limits"
     },
     {
       "path": "test/audio-modes.ts",
       "about": "npm run check:audio: full builds under link, hide and play with a scan for HM/otzer audio URLs and source links"
     },
     {
-      "path": "minisites/test/collection.ts",
-      "about": "npm run check:mini (MF3): file counts, /today redirects through wrangler dev, contact sheet of the 18 home pages (minisites/test/contact-*.png, gitignored)"
+      "path": "test/cross-site.ts",
+      "about": "npm run check:links: every link between the four sites (and between mini-sites, and every outbound.json) resolved against dist/ and config/site.json hosts"
     },
     {
-      "path": "minisites/test/outbound.ts",
-      "about": "npm run outbound:mini: rewrites every minisites/sites/<slug>/test/outbound.json (links leaving each mini-site) from dist/mini; -- --check exits 1 on a stale file"
+      "path": "test/deploy-config.ts",
+      "about": "npm run check:deploy: each Wrangler config names its Worker, attaches the config/site.json host as a Custom Domain and points at a built dist/ folder under the file limits"
+    },
+    {
+      "path": "test/pagination.ts",
+      "about": "npm run check:pages: no list on a built archive or collection page runs past 2 pages, and no unlinked 'and N more' / 'the N largest' (AGENTS.md, Pagination and counts)"
+    },
+    {
+      "path": "tsconfig.base.json",
+      "about": "shared strict compiler options; tsconfig.json references every package for `npx tsc -b`"
     }
   ]
 }

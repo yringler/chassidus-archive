@@ -20,11 +20,12 @@
   import { getFacts, getLook, NONE, readRange, yearLabel, yearStacks } from '../speaker/model';
   import YearChart from '../speaker/YearChart.svelte';
   import { place } from '../../lib/place.svelte';
+  import { kindOf } from '../stories/model';
 
   let { route }: ViewProps = $props();
 
   $effect(() => {
-    void data.load('pieces').catch(() => {});
+    void data.load('pieces', 'zichronos').catch(() => {});
   });
 
   const look = $derived(data.subjects ? getLook(data.subjects) : null);
@@ -79,6 +80,8 @@
     }
   }
 
+  /** Rabbi Seligson's index subjects of the year (zichronos.app; their `year` sids), linked to Stories. */
+  const stories = $derived(year === null ? [] : (data.zichronos ?? []).filter((z) => z.year.includes(`year:${year}`)));
   const yearSubject = (y: number): Subject | undefined => data.subjectBySid(`year:${y}`);
   const browse = $derived.by(() => {
     if (!data.subjects || !look || range.from === null) return null;
@@ -194,6 +197,12 @@
         <a href={href('/timeline', keep())}><T en="Clear" he="נקה" /></a>
         {#if browse}· <a href={browse}><T en="Open in Browse" he="פתח בעיון" /></a>{/if}
       </p>
+      {#if stories.length}
+        <p class="quiet small" data-testid="timeline-stories">
+          <T en="Stories of this year (Rabbi Seligson’s index):" he="סיפורים משנה זו (המפתח של הרב סליגסון):" />
+          {#each stories as z, k (z.key)}{k ? ' · ' : ' '}<a href="/stories/{kindOf(z.kind).slug}/{z.key}"><bdi dir="auto">{z.name}</bdi></a> {z.refs.length}{/each}
+        </p>
+      {/if}
       {#if pieces === null}
         <p class="quiet"><T en="Loading pieces…" he="טוען מאמרים…" /></p>
       {:else if !pieces.length}

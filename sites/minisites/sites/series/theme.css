@@ -197,3 +197,8 @@ html[data-ui="he"] .sr-st.is-next .ms-row-main::before { content: "הבא בתו
 .sr-vol { margin-block: var(--wa-space-l) var(--wa-space-xs); font-size: var(--wa-font-size-l); }
 .sr-volli { list-style: none; }
 .sr-vols-l { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; padding: 0; margin: 0; list-style: none; }
+/* Course tables at desktop width: shorter rows, teacher names on one line (check:heights). */
+@media (min-width: 64rem) {
+  .sr-table tbody th, .sr-table tbody td { padding-block: 0.2rem; line-height: 1.35; }
+  .sr-table td:nth-child(2) { white-space: nowrap; }
+}

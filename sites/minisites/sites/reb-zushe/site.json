@@ -1,0 +1,70 @@
+{
+  "slug": "reb-zushe",
+  "name": {"he": "ר' זושא אלפרוביץ", "en": "Reb Zushe Alperovitz"},
+  "tagline": {
+    "he": "מאמר אחד, שורה אחר שורה: שלושה עשר קורסים שלמים, ומאמרים בשיעור אחד",
+    "en": "One maamar, line by line: thirteen whole courses, and maamarim in a single class"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
+  "brand_key": "#5c2d6b",
+  "fonts": ["david-libre", "assistant"],
+  "select": {"speaker": 27},
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "what": {
+        "en": "Each course is one maamar, learned line by line in classes of about an hour, with the maamar’s text as a PDF beside it. Your progress is kept on this device.",
+        "he": "כל קורס הוא מאמר אחד, נלמד שורה אחר שורה בשיעורים של כשעה, וטקסט המאמר ב־PDF לצדו. ההתקדמות נשמרת במכשיר זה."
+      },
+      "doors": [
+        {"href": "/courses/", "label": {"he": "קורסים", "en": "Courses"}, "sub": {"he": "לפי ספר: מהרש\"ב, מהריי\"ץ, ספר המאמרים מלוקט", "en": "By sefer: the Rebbe Rashab, the Rebbe Rayatz, Sefer HaMaamarim Melukat"}, "courses": "only"},
+        {"href": "/occasions/", "label": {"he": "לפי זמן", "en": "By occasion"}, "sub": {"he": "ראש השנה, סוכות, שבועות, תמוז ועוד", "en": "Rosh Hashana, Sukkos, Shavuos, Tammuz and more"}, "occasion": true},
+        {"href": "/summaries/", "label": {"he": "סיכומים", "en": "Summaries"}, "sub": {"he": "מאמר שלם בשיעור אחד: המשך תרס\"ו וספר המאמרים מלוקט", "en": "A whole maamar in one class: Hemshech Samach-Vav and Sefer HaMaamarim Melukat"}, "where": {"class_kind": "summary"}},
+        {"href": "/more/", "label": {"he": "עוד", "en": "More"}, "sub": {"he": "תניא, שיעורים בעניינים, התוועדות", "en": "Tanya, classes on concepts, a farbrengen"}, "where": {"not": {"class_kind": "summary"}}, "courses": "none"}
+      ],
+      "start": {
+        "title": {"en": "Start here", "he": "להתחיל כאן"},
+        "items": [
+          {"row": "1009642", "note": {"en": "One maamar in one class, about an hour: hear how he teaches.", "he": "מאמר שלם בשיעור אחד, כשעה: לשמוע איך הוא מלמד."}},
+          {"unit": 1005277, "note": {"en": "The shortest course: eight classes.", "he": "הקורס הקצר ביותר: שמונה שיעורים."}},
+          {"unit": 1009762, "note": {"en": "For Elul and Rosh Hashana; then the Rebbe Rashab’s Tiku of 5661 and 5664.", "he": "לאלול ולראש השנה; ואחריו תקעו של הרש\"ב, תרס\"א ותרס\"ד."}, "then": [1005268, 1009645]}
+        ]
+      },
+      "by_occasion": {"title": {"en": "The courses, by occasion", "he": "הקורסים, לפי זמן"}}
+    }},
+
+    {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
+      "params": {"intro": {"he": "כל קורס הוא מאמר אחד לפי הסדר, עם ה־PDF של המאמר. לפי הרבי והספר, ובתוכם לפי שנת המאמר.", "en": "Each course is one maamar in order, with the maamar’s PDF. By Rebbe and sefer, and within each by the year of the maamar."}}},
+    {"path": "/courses/:unit/", "module": "site:course", "params": {"by": "unit", "min": 8, "progress": "hours", "next_up": true, "marks": true,
+      "maamarim": "/maamarim/m/:piece/", "moadim": "/moadim/:occ/", "moadim_month": "/moadim/month/:month/"}},
+
+    {"path": "/occasions/", "module": "site:occasions", "title": {"he": "לפי זמן", "en": "By occasion"}, "nav": {"he": "זמנים", "en": "Occasions"},
+      "params": {"intro": {"he": "הימים והזמנים שהשיעורים שייכים אליהם, לפי סדר השנה. בחרו קורס ליום טוב הקרוב.", "en": "The days and seasons his classes belong to, in the order of the year. Pick a course for the coming Yom Tov."}}},
+    {"path": "/occasions/:cal/", "module": "site:occasions", "params": {"moadim": "/moadim/:occ/", "moadim_month": "/moadim/month/:month/"}},
+
+    {"path": "/summaries/", "module": "site:groups", "title": {"he": "סיכומים", "en": "Summaries"}, "nav": {"he": "סיכומים", "en": "Summaries"},
+      "params": {"where": {"class_kind": "summary"},
+        "intro": {"he": "סיכומים: מאמר שלם בשיעור אחד (אחד מהם בשני חלקים).", "en": "Summaries: a whole maamar in one class (one of them in two parts)."},
+        "groups": [
+          {"title": {"he": "המשך תרס\"ו", "en": "Hemshech Samach-Vav"}, "sub": {"he": "מאמרים מתוך ההמשך, לפי סדרם בהמשך. לא ההמשך כולו.", "en": "Maamarim of the hemshech, in its order. Not the whole hemshech."},
+            "where": {"has": ["work", "work:hemshech_samach_vav"]}, "split": "hemshech", "link": "/hemshechim/samach-vav/m/:key/", "link_label": {"he": "המאמר אצל כל מגידי השיעור", "en": "This maamar with every teacher"}},
+          {"title": {"he": "ספר המאמרים מלוקט", "en": "Sefer HaMaamarim Melukat"},
+            "where": {"has": ["work", "work:sefer_hamaamarim_melukat"]}, "split": "piece", "link": "/maamarim/m/:key/", "link_label": {"he": "המאמר אצל כל מגידי השיעור", "en": "This maamar with every teacher"}},
+          {"title": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "sub": {"he": "סיכום מספר המאמרים תרנ\"ט; על איזה מאמר, אין בנתונים.", "en": "A summary from Sefer HaMaamarim 5659; the data does not say of which maamar."}, "where": {"src": "hm"}}
+        ]}},
+
+    {"path": "/more/", "module": "site:groups", "title": {"he": "עוד שיעורים", "en": "More classes"}, "nav": {"he": "עוד", "en": "More"},
+      "params": {"where": {"not": {"class_kind": "summary"}}, "courses": "none",
+        "intro": {"he": "השיעורים שאינם על מאמר מסוים.", "en": "The classes that are not on a particular maamar."},
+        "groups": [
+          {"title": {"he": "תניא", "en": "Tanya"}, "where": {"has": ["work", "work:tanya"]}, "split": "section", "link": "/tanya/likkutei-amarim/:key/", "link_label": {"he": "הפרק אצל כל מגידי השיעור", "en": "This chapter with every teacher"}},
+          {"title": {"he": "שיעורים בעניינים", "en": "Classes on concepts"}, "where": {"has": ["genre", "genre:ideas"]}},
+          {"title": {"he": "התוועדות", "en": "Farbrengen"}, "where": {"has": ["genre", "genre:farbrengen"]}}
+        ]}},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

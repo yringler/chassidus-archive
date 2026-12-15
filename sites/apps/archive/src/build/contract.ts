@@ -12,6 +12,7 @@
  */
 import type {
   AudioPolicy,
+  Bilingual,
   CalendarCounts,
   Cluster,
   HmCategory,
@@ -34,6 +35,8 @@ import type {
   TanyaYomi,
   TanyaYomiPortion,
   Unit,
+  RetiredSeries,
+  ZichronosSubject,
   UnitId,
   ClusterId,
   CalRole,
@@ -115,6 +118,10 @@ export interface Model {
   calendarCounts: CalendarCounts;
   /** `calendar/tanya-yomi.json`; null when the build lacks it (the fixture, builds before pipeline d1-10). */
   tanyaYomi: TanyaYomi | null;
+  /** `sources/zichronos-subjects.json` (Rabbi Seligson's subject index, pipeline d1-11); `[]` when the build lacks it (the fixture). */
+  zichronosSubjects: readonly ZichronosSubject[];
+  /** Series ids no build makes any more, each with the series its recordings are in now (`series-retired.json`; row 26): served as redirects. */
+  seriesRetired: readonly RetiredSeries[];
 
   /** A recording by id or ordinal. */
   recording(id: RecordingId | Ordinal): RecordingDetail | undefined;
@@ -148,6 +155,23 @@ export interface Model {
   tanyaPortions(sid: Sid): readonly TanyaYomiPortion[];
   /** A Tanya Yomi portion by `tyid`. */
   tanyaPortion(tyid: number): TanyaYomiPortion | undefined;
+  /**
+   * The collection's pages dedicated to a speaker (a teacher's own site, a rambam or tanya teacher page, a
+   * hemshechim course), from the collection's registry `dist/mini/sites.json` (`RegistryEntry.speaker_pages`),
+   * in registry order (site slug, then path); empty when the build had no registry.
+   */
+  miniPages(id: SpeakerId): readonly MiniSpeakerPage[];
+}
+
+/** One collection page dedicated to a speaker (`Model.miniPages`). */
+export interface MiniSpeakerPage {
+  /** The mini-site's slug and name. */
+  slug: string;
+  site: Bilingual;
+  /** Collection path: `/rambam/teachers/99/`. */
+  path: string;
+  /** The page's title (the site's name for a teacher's own site). */
+  title: Bilingual;
 }
 
 // ---------------------------------------------------------------------------

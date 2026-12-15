@@ -1,0 +1,556 @@
+{
+ "site": "reb-shlomo-kaplan",
+ "note": "Links leaving /reb-shlomo-kaplan/ (the collection index, sibling mini-sites, the Worker's /today redirects, the other sites), written from the build by minisites/test/outbound.ts; `from` gives up to three pages. Every recording row's Details link to the archive's /r/<id> page is summarised under archive_rows; links to source sites and the audio host are counted per host under source_links.",
+ "links": [
+  {
+   "href": "/",
+   "from": [
+    "/reb-shlomo-kaplan/",
+    "/reb-shlomo-kaplan/404.html",
+    "/reb-shlomo-kaplan/about/"
+   ],
+   "pages": 193
+  },
+  {
+   "href": "/maamarim/",
+   "from": [
+    "/reb-shlomo-kaplan/about/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/025ae5652f/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k8ne3kdd1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0293e076b5/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k48tv81g0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/03a6fbcb81/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k9vjtnis8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0947bf1371/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kd22vrtzy/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/096b153699/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k9rpbtx2t/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/15d8afb86f/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-krfgd5mr/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1968b953ed/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k3hef1rug/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1c0634ce34/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k6c7h2rzk/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1c7e466c0e/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-ka96tkk8q/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1f905ee947/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k5pbgcpln/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/201d7d2fd6/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k251hdm9l/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/238fb91bc9/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kaggdgztu/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/261897a9dd/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k5imognki/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/276f7781dc/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-ka9taqz6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/27a90e0672/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k4gb958dy/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2aa0bff25c/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kd9lhnztq/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2aac130e08/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k7dmb8hwd/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2b5c782b2e/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k35vv048m/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2bfd13de1a/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kcx14px5l/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2d8ff90ee1/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kdks9dko7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3e376f48af/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kbrg1ap7h/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/41494834ce/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-ka7s0yt9g/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/427309c186/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-ka4dl9wpd/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/468b9d968b/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k4zlnvin9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/487f357dfe/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kbl0wu8kw/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/58244a1ef0/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k4jbdmcz0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5997ee8a8a/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k7rk5gvbw/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5c98e6fb12/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k13kawvda/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/67e7e6ae7a/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kamlhbjyv/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6c04bb5e53/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k40a707os/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/6e5795dad1/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k7x4t1lc8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/705a5f857d/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k5gq8aum7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/73b4628159/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k2k5jdm5i/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/745f9759be/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k31mea77h/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/77d4c83e7c/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k1r8rrgul/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/859d125eff/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k69jjrj9y/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/88d6624c7c/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kbw7g75nw/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/913b2c94c3/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kat62rf6j/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/949bd9f7e5/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k91cet7i1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/984b6e3ea9/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k1kw54ok7/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9ca65a92c6/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k4nx2eylh/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9d01280c55/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k1uuvgx8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/9dcad98381/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k4tumrqd4/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/a84bd8beb2/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kb7jb7vne/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/aac1e5137a/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k5sx0k91f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ab27c982d8/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k1ra4hiup/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b3beac72e3/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k9aomrp07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b541f903f6/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kda8141a2/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b80e06a480/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k9uk84xxr/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/bcb6336180/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kaahfisio/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/bcc6cc00a4/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kcqcbowe8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c2856faffb/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k8sw4zg8d/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c796a323ec/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-ka842xlak/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c83683741b/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k25zin2r0/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/c8daf4d5ff/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kzuqoyyb/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/cbe58832e3/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kb7o4wsu9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/cd397778cf/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k3eg74ptd/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ce118278e7/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k591tmqr1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d414db78c5/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kbnbxyyjz/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/d891a75a70/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k5skj5x16/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/da2f594604/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k3qsvrnwj/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dc18ed8c52/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kcz2m9xu1/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/df63405a81/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k7gmfrqml/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e19748d471/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kdf138g4f/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k283ppx17/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/eb3b4a49e0/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k4o7s0k6p/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ed537cc21c/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kcnqiaxbi/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ee025cf4e3/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k7o7bd4qq/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f0ef605a80/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k8yh0s6v5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f58b08296f/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k57bh3x9e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/fadb28285d/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kc6pk12t6/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/fd74e1761f/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-kcgmlm9l/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-shlomo-kaplan/today",
+   "from": [
+    "/reb-shlomo-kaplan/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "https://archive.shiurim.torahlearningtools.com/",
+   "from": [
+    "/reb-shlomo-kaplan/",
+    "/reb-shlomo-kaplan/404.html",
+    "/reb-shlomo-kaplan/about/"
+   ],
+   "pages": 193
+  }
+ ],
+ "archive_rows": {
+  "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
+  "distinct": 420,
+  "sample": [
+   "https://archive.shiurim.torahlearningtools.com/r/12237",
+   "https://archive.shiurim.torahlearningtools.com/r/12238",
+   "https://archive.shiurim.torahlearningtools.com/r/12239",
+   "https://archive.shiurim.torahlearningtools.com/r/12288",
+   "https://archive.shiurim.torahlearningtools.com/r/12289"
+  ]
+ },
+ "source_links": {
+  "chassidus-content.com": 420
+ }
+}

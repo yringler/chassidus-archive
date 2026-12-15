@@ -64,6 +64,7 @@ import {
   totHours,
 } from './a2/list';
 import { folds, type Sec, secs } from './a2/secs';
+import { speakerBlock as zichronosBlock } from './a2/zichronos';
 import { basePath, chainSubjects, type Elem, elemKey, LEVELS, type LevelKind, levelKeys, pageOf, type Scope, scopePlan, under } from './a2/scope';
 
 
@@ -86,7 +87,7 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const small = all.filter((s) => s.canonical < 2);
   const srcs = (s: Speaker) =>
     (Object.keys(s.by_src) as (keyof typeof s.by_src)[])
-      .filter((k) => s.by_src[k] > 0)
+      .filter((k) => (s.by_src[k] ?? 0) > 0)
       .map((k) => ctx.ui(...(SRC_NAMES[k] ?? [k, k])))
       .join(', ');
   const table = (l: Speaker[]) =>
@@ -240,7 +241,7 @@ const SHORT_FACETS: ReadonlySet<Facet> = new Set<Facet>(['rebbe', 'work', 'genre
  * rebbes, works, genres and topics with fewer than `SLICE_MIN` recordings are listed too, linked
  * to their group below when the list has one.
  */
-function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: ReadonlySet<string> | null): string {
+function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: ReadonlySet<string> | null, indexed = false): string {
   const shown = (s: Subject) =>
     isSlice(cat, s.i) || (s.facet === 'work' && sliceCount(cat, s.i) === cat.rows.length) || (anchors !== null && SHORT_FACETS.has(s.facet));
   const subjects = [...cat.by.keys()].map((i) => model.subjects[i]!).filter(shown);
@@ -280,9 +281,9 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
     );
   };
 
-  const blocks: { head: string; body: string; n: number }[] = [];
-  const block = (head: string, body: string) => {
-    if (body) blocks.push({ head, body, n: (body.match(/<li\b/g) ?? []).length });
+  const blocks: { head: string; body: string; n: number; closed?: boolean }[] = [];
+  const block = (head: string, body: string, closed = false) => {
+    if (body) blocks.push({ head, body, n: (body.match(/<li\b/g) ?? []).length, closed });
     return '';
   };
   const chips = (facets: readonly Facet[]) => {
@@ -302,7 +303,8 @@ function outline(ctx: Ctx, model: Model, sp: Speaker, cat: Catalog, anchors: Rea
   const lang = [...langs]
     .sort((a, b) => b[1] - a[1])
     .map(([l, n]) => [`<a href="/languages/${l}">${ctx.ui(...(LANG_NAMES[l] ?? [l, l]))}</a>`, n] as [string, number]);
-  block(ctx.ui('Seforim', 'ספרים'), tree(['work']));
+  // When the list below has its own "On this page" (it names every work group again), the works start closed.
+  block(ctx.ui('Seforim', 'ספרים'), tree(['work']), indexed);
   for (const [f, h] of OUTLINE) block(ctx.ui(...h), f.includes('calendar') || f.includes('parsha') ? tree(f) : chips(f));
   block(ctx.ui('Languages', 'שפות'), countChips(ctx, lang));
   // Each kind of subject is a closed block with its count once they pass two screens together.
@@ -321,6 +323,23 @@ function seriesOf(model: Model, ctx: Ctx, id: SpeakerId): string {
   return seriesTree(ctx, model, groups, (s) => ctx.seriesTitle(s, { speaker: id, work: topWork(model, s)?.sid ?? null }) || ctx.seriesTitle(s, { speaker: id }) || ctx.seriesTitle(s), { fold: true });
 }
 
+/**
+ * The collection's pages dedicated to this speaker (`Model.miniPages`, from the registry's `speaker_pages`):
+ * his own site, his teacher page on a topic site (rambam, tanya …), his hemshech courses. `''` when none.
+ */
+function miniBlock(model: Model, ctx: Ctx, id: SpeakerId): string {
+  const pages = model.miniPages(id);
+  if (!pages.length) return '';
+  const host = `https://${model.site.sites.mini.host}`;
+  const li = pages.map((p) => {
+    const site = ctx.pick(p.site.he, p.site.en);
+    const own = p.title.en === p.site.en && p.title.he === p.site.he;
+    return `<a href="${ctx.esc(host + p.path)}">${own ? site : `${site}: ${ctx.pick(p.title.he, p.title.en)}`}</a>`;
+  });
+  // One line under the lede, as a way out to his pages there (not a section: it is a few links, not content).
+  return `<p class="mini-links">${ctx.ui('On the collections site:', 'באתר האוספים:')} ${li.join(' · ')}</p>`;
+}
+
 function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string {
   const id = route.data.id;
   const sp = model.speaker(id)!;
@@ -331,7 +350,8 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
   if (long) {
     // Only the rows no slice holds are listed here; the outline reaches the rest.
     const slices = new Set(slicesOf(model, id).map((s) => s.i));
-    const rest = cat.rows.filter((o) => !model.index.f[o]!.some((i) => model.ancestors(i).some((a) => slices.has(a.i))));
+    // zichronos.app's recordings are held by its hub (Through the year, the index, the listing pages; `zichronosBlock`).
+    const rest = cat.rows.filter((o) => model.index.src[o] !== 'zichronos' && !model.index.f[o]!.some((i) => model.ancestors(i).some((a) => slices.has(a.i))));
     const g = splitRows(ctx, model, rest, undefined, (x) => (isSlice(cat, x.i) ? slicePath(sp, x) : null));
     const sorted = sortGrouped(model, rest, g);
     what =
@@ -339,7 +359,12 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
         `Too many recordings for one list: pick a sefer or subject. Each count opens only his recordings on it.${rest.length ? ` Subjects with fewer than ${SLICE_MIN} are listed below.` : ''}`,
         `יותר מדי הקלטות לרשימה אחת: בחרו ספר או נושא. כל מספר פותח רק את הקלטותיו בו.${rest.length ? ` נושאים עם פחות מ־${SLICE_MIN} מופיעים למטה.` : ''}`,
       )}</p>` + outline(ctx, model, sp, cat, null);
-    const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
+    let b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
+    // Under the outline the leftovers start closed past 8 rows, in any number of groups (check:heights):
+    // the outline above is the page's way in. Since d1-13: Reb Fishel Oster's 17 leftovers in two
+    // open groups, and Reb Leibel Altein's 12 in one group under series subheadings, each put the
+    // page over two screens.
+    if (!b.closed && sorted.length > 8) b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false }, closed: true });
     list = sorted.length
       ? `<section><h2>${ctx.ui('Other recordings', 'הקלטות נוספות')} <span class="count">${ctx.count(sorted.length)}</span></h2>` + gridIndex(ctx, model, b) + b.html + `</section>`
       : '';
@@ -351,11 +376,12 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
       sub: bySeries(ctx, model),
     };
     const sorted = sortGrouped(model, cat.rows, g);
-    what = outline(ctx, model, sp, cat, new Set(sorted.map((o) => g.key(o))));
     const b = groupedBlock(ctx, model, sorted, g, { opts: { speaker: false } });
-    list = sorted.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${gridIndex(ctx, model, b)}${b.html}</section>` : '';
+    const index = gridIndex(ctx, model, b);
+    what = outline(ctx, model, sp, cat, new Set(sorted.map((o) => g.key(o))), index !== '');
+    list = sorted.length ? `<section><h2>${ctx.ui('Recordings', 'הקלטות')}</h2>${index}${b.html}</section>` : '';
   }
-  const srcs = (Object.keys(sp.by_src) as (keyof typeof sp.by_src)[]).filter((k) => sp.by_src[k] > 0);
+  const srcs = (Object.keys(sp.by_src) as (keyof typeof sp.by_src)[]).filter((k) => (sp.by_src[k] ?? 0) > 0);
   const main =
     `<h1>${ctx.label(sp)}</h1>` +
     lede(ctx, [
@@ -370,6 +396,8 @@ function speakerPage(model: Model, ctx: Ctx, route: Route<SpeakerData>): string 
           'This entry is not one person: the source sites file these recordings under this name.',
           'רשומה זו אינה אדם אחד: אתרי המקור מתייקים את ההקלטות האלה תחת שם זה.',
         )}</p>`) +
+    miniBlock(model, ctx, id) +
+    zichronosBlock(ctx, model, id, long) +
     section(ctx.ui('What he teaches', 'במה הוא עוסק'), what) +
     section(ctx.ui('Series', 'סדרות'), seriesOf(model, ctx, id)) +
     list;

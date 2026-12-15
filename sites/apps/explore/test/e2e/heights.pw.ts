@@ -19,6 +19,8 @@ const URLS = [
   '/day/03',
   '/timeline/5679',
   '/seforim/tanya/likkutei_amarim?v=tanya/likkutei_amarim/1',
+  '/speakers/98',
+  '/stories/topics',
 ];
 const LIMIT = 1600;
 

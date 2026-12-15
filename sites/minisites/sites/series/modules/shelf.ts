@@ -83,7 +83,10 @@ const shelf: ModuleDef = {
       ? ctx.b({ en: 'The courses on this sefer side by side: how long each is, how long its classes are, its language, and whether its recording set has gaps in the part numbers. Sort by any column.', he: 'הקורסים על ספר זה זה לצד זה: אורך כל קורס, אורך השיעורים, השפה, והאם חסרים חלקים בהקלטות. אפשר למיין לפי כל עמודה.' })
       : ctx.b({ en: 'This teacher’s courses of 10 hours or more.', he: 'הקורסים של מגיד שיעור זה, 10 שעות ומעלה.' });
     const t1 = long.length ? `<h2>${ctx.b({ en: 'Courses of 20 hours or more', he: 'קורסים של 20 שעות ומעלה' })}</h2>${courseTable(ctx, long, b === 'speaker' ? { hide: ['teacher'] } : {})}` : '';
-    const t2h = short.length ? `<h2>${ctx.b({ en: 'Shorter courses (10–20 hours)', he: 'קורסים קצרים יותר (10–20 שעות)' })}</h2>${courseTable(ctx, short, b === 'speaker' ? { hide: ['teacher'] } : {})}` : '';
+    // The shorter courses: open when they are the only table, else a closed fold as on the home page.
+    const sh = `<h2>${ctx.b({ en: 'Shorter courses (10–20 hours)', he: 'קורסים קצרים יותר (10–20 שעות)' })} <span class="ms-n num">${num(short.length)}</span></h2>`;
+    const st = short.length ? courseTable(ctx, short, b === 'speaker' ? { hide: ['teacher'] } : {}) : '';
+    const t2h = !short.length ? '' : long.length ? `<details class="sr-shorter"><summary>${sh}</summary>${st}</details>` : sh + st;
     const back = ctx.href('site:shelf', (p) => p['by'] === b);
     const up = back ? `<p class="sr-up"><a href="${esc(back)}">${b === 'work' ? ctx.b({ en: 'All seferim', he: 'כל הספרים' }) : ctx.b({ en: 'All teachers', he: 'כל מגידי השיעור' })}</a></p>` : '';
     return `${pageHead(ctx, nameHtml(ctx, b, k), `${totals(ctx, cs)}`)}<p class="sr-intro">${intro}</p>${t1}${t2h}${up}${scriptTag(ctx)}`;

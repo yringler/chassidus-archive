@@ -1,0 +1,18 @@
+{
+ "dataset":"archive_ids",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":916,
+ "bytes":294885,
+ "fields":["key","id","unified_speaker_id","unified_speaker_method","year_cal_sid","year_cal_method","subject_cal_sids","subject_year_sids","genre_sids","genre_method","subject_topic_sids","subject_speaker_ids"],
+ "built_by":"zichronos/scripts/build.py",
+ "shards":[
+  {"file":"ids-21028686-230470236546.jsonl","rows":200,"key_min":21028686,"key_max":230470236546,"bytes":64551,"sha256":"c11e55f0305c235eae76c851c42be0a82d8e61c078ce140143f3e9a033122d30"},
+  {"file":"ids-233331445398-471329109723.jsonl","rows":200,"key_min":233331445398,"key_max":471329109723,"bytes":64530,"sha256":"23730702ab70881202f111584b8d3433e6a2e11b7b20b274d1414eee3d0c92e5"},
+  {"file":"ids-471336158607-719958094544.jsonl","rows":200,"key_min":471336158607,"key_max":719958094544,"bytes":64141,"sha256":"2a1459763f41aee8feddb85d57c430ba08a32083b013a9033da69795f117cc1c"},
+  {"file":"ids-720241476740-952533968218.jsonl","rows":200,"key_min":720241476740,"key_max":952533968218,"bytes":64026,"sha256":"fb81d8e5c4b4247edfaa865b60a0c6907f76de395d31cc6e41d4ab3b6520fb60"},
+  {"file":"ids-953821732303-1097811084549.jsonl","rows":116,"key_min":953821732303,"key_max":1097811084549,"bytes":37637,"sha256":"865fb5799f635a09c4509b75778190c56f163f1fd6e123f84301bc9fde4e4f22"}
+ ]
+}

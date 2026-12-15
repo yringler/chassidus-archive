@@ -11,7 +11,7 @@ import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../src/build';
 import { verify } from '../src/verify';
-import { DATA_FILES, detailChunkPath, workSlicePath, type CalendarCounts, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type TanyaYomi, type WorkSlice } from '../src/types';
+import { DATA_FILES, detailChunkPath, workSlicePath, type CalendarCounts, type DetailChunk, type Luach, type Piece, type RecordingIndex, type Series, type Subject, type Speaker, type TanyaYomi, type WorkSlice, type ZichronosSubject } from '../src/types';
 
 const pkg = resolve(import.meta.dirname, '..');
 const sitesRoot = resolve(pkg, '../..');
@@ -31,7 +31,7 @@ function typeOf(path: string): string {
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
     [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
-    [DATA_FILES.tanyaYomi]: 'TanyaYomi',
+    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]',
   };
   const t = fixed[path];
   if (t) return t;
@@ -116,7 +116,12 @@ describe.skipIf(!haveData)('the real build', () => {
     const parts = j<WorkSlice>('slices/work/tanya.json').parts;
     const rows = Array.from({ length: parts }, (_, i) => j<WorkSlice>(workSlicePath('tanya', i + 1)).rows).flat();
     expect(tanya.total?.recordings).toBe(rows.filter((d) => d.canonical && !d.teacher?.duplicate_of).length);
-    expect(tanya.total?.recordings).toBeGreaterThan(tanya.canonical);
+    // `canonical` counts the rows that carry work:tanya itself, duplicates included; the total drops the duplicates
+    // and adds rows that carry only a Tanya part or chapter. Since unified adds a section's parent work to the row
+    // (data gap 9, `recording_facts` `section_parent`) the second set is nearly empty, so the total is at least
+    // `canonical` less the duplicates (it was larger than `canonical` before).
+    const dupRows = rows.filter((d) => d.canonical && (d.teacher?.duplicate_of || d.flags.includes('zichronos_copy'))).length;
+    expect(tanya.total?.recordings).toBeGreaterThanOrEqual(tanya.canonical - dupRows);
     // series 717 (Reb Yoel, Tanya by phone): chapter 6 before chapter 10
     const series = j<Series[]>(DATA_FILES.series);
     const s717 = series.find((s) => s.id === '717') as Series;
@@ -127,6 +132,12 @@ describe.skipIf(!haveData)('the real build', () => {
     const chs = s717.r.map(chapter).filter((c) => c > 0);
     expect(chs.indexOf(6)).toBeLessThan(chs.indexOf(10));
     expect([...chs].sort((x, y) => x - y)).toEqual(chs);
+    // row 26: one class, one series (Pirkei Avos ch. 2 of speaker 88); the mirror copy names its main series
+    expect(series.find((s) => s.id === '51185')?.count).toBe(18);
+    expect(series.find((s) => s.id === '51178')).toBeUndefined();
+    expect(series.find((s) => s.id === '35234')?.mirror_of).toBe('32259');
+    const retired = j<{ id: string; to: string }[]>(DATA_FILES.seriesRetired);
+    expect(retired.find((x) => x.id === '51178')?.to).toBe('51185');
     const pieces = j<Piece[]>(DATA_FILES.pieces);
     expect(pieces.filter((p) => p.sid.startsWith('piece:none:')).every((p) => p.kind === 'category')).toBe(true);
     // pipeline d1-6: a speaker's series label no longer mints a piece upstream (unified/docs/maamarim.md)
@@ -192,11 +203,51 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(ty.by_sid['sec:tanya/likkutei_amarim:5']?.length).toBeGreaterThanOrEqual(3);
   }, 60_000);
 
+  it('d1-11: zichronos rows, pieces, copies, totals, calendar', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const z = idx.src.flatMap((s, o) => (s === 'zichronos' ? [o] : []));
+    expect(z.length).toBe(916);
+    // the zichronos rows are the last ordinals, z-<site id>
+    expect(z[0]).toBe(idx.n - 916);
+    expect(idx.id[z[0] as number]).toMatch(/^z-[a-z0-9-]+$/);
+    // 405 pieces point at their full recording; 19 copies are dup rows
+    expect(z.filter((o) => idx.pc?.[o] != null).length).toBe(405);
+    expect(z.filter((o) => idx.dup?.[o] === 1).length).toBe(19);
+    // counted: the 492 the site lists plus one unlisted recording whose `same` is null
+    const counted = z.filter((o) => idx.c[o] === null && idx.dup?.[o] !== 1 && idx.pc?.[o] == null);
+    expect(counted.length).toBe(493);
+    const sel = j<Speaker[]>(DATA_FILES.speakers).find((s) => s.id === 98) as Speaker;
+    expect(sel.by_src.zichronos).toBe(909);
+    // a piece: its full recording lists it among an installment's pieces
+    const rowOf = (o: number) => j<DetailChunk>(detailChunkPath(o)).rows.find((x) => x.o === o);
+    const pieceO = z.find((o) => idx.pc?.[o] != null && rowOf(o)?.zichronos?.piece_of?.installment != null) as number;
+    const piece = rowOf(pieceO);
+    const full = rowOf(idx.pc?.[pieceO] as number);
+    expect(full?.zichronos?.installments.some((t) => t.pieces.includes(piece?.id ?? ''))).toBe(true);
+    expect(piece?.flags).toContain('zichronos_piece');
+    // stories for 19 Kislev: zichronos rows carry the day sid in `f`, and the index finds them
+    const subjects = j<Subject[]>(DATA_FILES.subjects);
+    const k19 = subjects.find((s) => s.sid === 'cal:03-19') as Subject;
+    expect(z.filter((o) => idx.f[o]?.includes(k19.i)).length).toBeGreaterThanOrEqual(3);
+    // Rabbi Seligson's index: Purim Katan is 14 Adar I
+    const zs = j<ZichronosSubject[]>(DATA_FILES.zichronosSubjects);
+    expect(zs.length).toBe(237);
+    expect(zs.find((s) => s.name === 'Purim Katan')?.cal).toEqual(['cal:13-14']);
+    // d1-12: every zichronos row is a story (owner statement); topic subjects carry archive subjects into the facets
+    const kStory = subjects.find((s) => s.sid === 'genre:story') as Subject;
+    expect(z.every((o) => idx.f[o]?.includes(kStory.i))).toBe(true);
+    expect(zs.filter((s) => s.kind === 'topic' && s.topic_method !== null).length).toBe(165);
+    expect(zs.find((s) => s.name === 'Rashi')).toMatchObject({ topics: ['person:rashi'], topic_method: 'derived_exact_name' });
+    const rashiO = zs.find((s) => s.name === 'Rashi')?.refs[0]?.o as number;
+    expect(rowOf(rashiO)?.persons).toContain('person:rashi');
+  }, 60_000);
+
   it('with hm and otzer in link mode no file names their audio hosts', () => {
     const c = mkdtempSync(join(tmpdir(), 'tlt-data-link-'));
     try {
-      build({ sitesRoot, out: c, luachFrom: '2026-12-01', modeOverride: { hm: 'link', otzer: 'link' } });
-      for (const p of walk(c)) expect(/media\.heichalapp\.com|linodeobjects\.com/.test(readFileSync(p, 'utf8')), p).toBe(false);
+      build({ sitesRoot, out: c, luachFrom: '2026-12-01', modeOverride: { hm: 'link', otzer: 'link', zichronos: 'link' } });
+      for (const p of walk(c)) expect(/media\.heichalapp\.com|linodeobjects\.com|anchor\.fm\/s\/|audio\.zichronos\.app/.test(readFileSync(p, 'utf8')), p).toBe(false);
       expect(verify(sitesRoot, c).problems).toEqual([]);
     } finally {
       rmSync(c, { recursive: true, force: true });

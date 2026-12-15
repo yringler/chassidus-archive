@@ -1,0 +1,127 @@
+/* jacobson: the lecture hall (docs/minisites/jacobson.md). Warm paper, deep ink-teal, one amber
+   accent for what is playing and for progress. A Latin serif for class titles (the hook), a clean
+   sans body, Frank Ruhl Libre for Hebrew and Yiddish. Signature: the chapter grid, 53 numbered
+   squares that fill in as the listener goes. The Yiddish rooms are the same palette in RTL. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Source Serif 4", "Frank Ruhl Libre", Georgia, serif;
+  --wa-font-family-longform: "Source Serif 4", "Frank Ruhl Libre", Georgia, serif;
+  --wa-font-family-body: "Source Sans 3", "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.03;
+  --wa-font-weight-heading: 600;
+  --wa-border-radius-scale: 0.8;
+  --wa-space-scale: 1.04;
+  --jc-ink: #12504a;
+  --jc-amber: #c98a1b;
+  --jc-paper: #faf6ee;
+  --jc-on-ink: #f3efe4;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #faf6ee;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #f0eadd;
+  --wa-color-surface-border: #ddd4c2;
+  --wa-color-text-normal: #1c2624;
+  --wa-color-text-quiet: #56605d;
+  --wa-color-text-link: #11594f;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #0f1917;
+  --wa-color-surface-raised: #16221f;
+  --wa-color-surface-lowered: #0a1210;
+  --wa-color-surface-border: #2a3a36;
+  --wa-color-text-normal: #ece7da;
+  --wa-color-text-quiet: #a7b2ad;
+  --wa-color-text-link: #8fd3c4;
+  --jc-ink: #0c3632;
+  --jc-amber: #e2a94a;
+}
+/* Hebrew and Yiddish headings in Frank Ruhl Libre. */
+:lang(he) h1, :lang(he) h2, :lang(he) h3, .ui-he { font-family: "Frank Ruhl Libre", "Assistant", serif; }
+[dir="rtl"] .ms-door-t, h1 [dir="rtl"], h2 [dir="rtl"] { font-family: "Frank Ruhl Libre", serif; }
+
+/* Header: an ink band with an amber rule. */
+.ms-header { background: var(--jc-ink); color: var(--jc-on-ink); border-block-end: 3px solid var(--jc-amber); }
+.ms-header a, .ms-header .ms-brand, .ms-header .ms-tool { color: var(--jc-on-ink); }
+.ms-header .ms-tool { border-color: rgb(243 239 228 / .45); }
+.ms-header :focus-visible { outline-color: var(--jc-on-ink); }
+.ms-nav a[aria-current] { text-decoration-color: var(--jc-amber); }
+
+/* The playing row and progress: amber. */
+.ms-row.is-playing, .ms-row[aria-current="true"] { box-shadow: inset 4px 0 0 var(--jc-amber); }
+.ms-row.is-next { box-shadow: inset 4px 0 0 color-mix(in srgb, var(--jc-amber) 60%, transparent); }
+progress { accent-color: var(--jc-amber); }
+
+/* Home. */
+.jc-hero { padding-block: var(--wa-space-l) var(--wa-space-m); border-block-end: 1px solid var(--wa-color-surface-border); margin-block-end: var(--wa-space-l); }
+.jc-hero h1 { font-size: var(--wa-font-size-4xl); margin: 0; color: var(--jc-ink); line-height: 1.1; }
+.wa-dark .jc-hero h1 { color: var(--wa-color-text-normal); }
+.jc-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); margin: 0 0 var(--wa-space-2xs); }
+.jc-hero .ms-tagline { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); max-inline-size: 40rem; }
+.jc-start { background: var(--jc-ink); color: var(--jc-on-ink); border-radius: var(--wa-border-radius-l); padding: var(--wa-space-l); margin-block-end: var(--wa-space-xl); }
+.jc-start h2 { margin-block: 0 var(--wa-space-m); color: var(--jc-on-ink); }
+.jc-start a { color: var(--jc-on-ink); }
+.jc-start :focus-visible { outline-color: var(--jc-on-ink); }
+.jc-steps { list-style: none; padding: 0; margin: 0 0 var(--wa-space-m); display: grid; gap: var(--wa-space-s); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.jc-steps a { display: grid; grid-template-columns: auto 1fr; gap: var(--wa-space-s); align-items: start; text-decoration: none; padding: var(--wa-space-s) var(--wa-space-m); border: 1px solid rgb(243 239 228 / .35); border-radius: var(--wa-border-radius-m); block-size: 100%; box-sizing: border-box; }
+.jc-steps a:hover { background: rgb(243 239 228 / .08); border-color: var(--jc-amber); }
+.jc-step-n { display: inline-grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border-radius: 50%; background: var(--jc-amber); color: #1c1407; font-weight: 700; }
+.jc-step-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-m); line-height: 1.3; }
+.jc-start .ms-progress-t, .jc-start .ms-nextup { color: var(--jc-on-ink); }
+.jc-start .ms-nextup a { color: #ffd98f; }
+.jc-rooms { display: grid; gap: var(--wa-space-xl); }
+.jc-room h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--wa-space-s); border-block-end: 2px solid var(--jc-amber); padding-block-end: var(--wa-space-2xs); }
+.jc-room-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+.jc-room h2 a { color: inherit; }
+.jc-room h2 a.jc-room-n { color: var(--wa-color-text-link); }
+.jc-yi-entry { margin-block: var(--wa-space-s) 0; }
+.jc-yi-entry a { display: inline-block; font-family: "Frank Ruhl Libre", serif; font-size: var(--wa-font-size-l); font-weight: 700; text-decoration: none; padding: .2rem .9rem; border: 1px solid var(--jc-ink); border-radius: 999px; color: var(--jc-ink); }
+.wa-dark .jc-yi-entry a { color: var(--wa-color-text-link); border-color: var(--wa-color-text-link); }
+.jc-yi-entry a:hover { background: color-mix(in srgb, var(--jc-amber) 18%, transparent); }
+/* Yiddish rooms: Hebrew type for titles. */
+.jc-yi .ms-row-t, .jc-yi .jc-class-t { font-family: "Frank Ruhl Libre", "Assistant", serif; font-size: 1.05em; }
+.jc-doors ul { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.jc-door { border-block-start: 4px solid var(--jc-ink); }
+.wa-dark .jc-door { border-block-start-color: var(--wa-color-text-link); }
+.jc-door:hover { border-block-start-color: var(--jc-amber); }
+
+/* Course pages. */
+.jc-intro { max-inline-size: 44rem; }
+.jc-course-bar { margin-block: var(--wa-space-m); }
+.jc-course-bar .ms-nextup { margin-block: var(--wa-space-xs) 0; font-weight: 600; }
+.jc-grid-legend { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); margin-block: var(--wa-space-m) var(--wa-space-xs); }
+.jc-grid, .jc-parts { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); }
+@media (min-width: 52rem) { .jc-grid { grid-template-columns: repeat(11, 1fr); } }
+.jc-parts { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); margin-block: var(--wa-space-m); }
+.jc-cell > a, .jc-cell > span { position: relative; display: grid; gap: .1rem; padding: .45rem .5rem .6rem; border-radius: var(--wa-border-radius-m); text-decoration: none; overflow: hidden;
+  background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); color: var(--wa-color-text-normal); block-size: 100%; box-sizing: border-box; }
+.jc-cell > a:hover { border-color: var(--jc-ink); }
+.wa-dark .jc-cell > a:hover { border-color: var(--wa-color-text-link); }
+.jc-cell-n { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); font-weight: 600; line-height: 1; color: var(--jc-ink); font-variant-numeric: lining-nums tabular-nums; }
+.wa-dark .jc-cell-n { color: var(--wa-color-text-link); }
+.jc-cell-w { font-family: var(--wa-font-family-heading); font-weight: 600; color: var(--jc-ink); }
+.wa-dark .jc-cell-w { color: var(--wa-color-text-link); }
+.jc-cell-c { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); white-space: nowrap; }
+.jc-cell-bar { position: absolute; inset-inline-start: 0; inset-block-end: 0; block-size: 4px; inline-size: calc(var(--p, 0) * 100%); background: var(--jc-amber); }
+.jc-cell > a[style*="--p: 1"] { background: color-mix(in srgb, var(--jc-amber) 16%, var(--wa-color-surface-raised)); }
+.jc-cell-none > span { background: transparent; border-style: dashed; }
+.jc-cell-none .jc-cell-n { color: var(--wa-color-text-quiet); }
+.jc-onward { margin-block: var(--wa-space-l); }
+.jc-onward-a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; padding: var(--wa-space-s) var(--wa-space-l); border-radius: var(--wa-border-radius-m);
+  background: var(--jc-ink); color: var(--jc-on-ink) !important; text-decoration: none; font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); }
+.jc-onward-a:hover { background: color-mix(in srgb, var(--jc-ink) 85%, black); }
+.jc-onward-a .ms-stats, .jc-onward-a .ms-sep { color: rgb(243 239 228 / .8); font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); }
+.wa-dark .jc-onward-a { background: var(--wa-color-text-link); color: #0b1513 !important; }
+.wa-dark .jc-onward-a .ms-stats, .wa-dark .jc-onward-a .ms-sep { color: #0b1513; }
+.jc-of { color: var(--wa-color-text-quiet); }
+.jc-also { margin-block-start: var(--wa-space-xl); }
+.jc-out ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-xs) var(--wa-space-l); }
+
+/* Shelves: a class in parts under its own line. */
+.jc-class { margin-block: var(--wa-space-s) var(--wa-space-m); }
+.jc-class-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem var(--wa-space-s); margin: 0 0 var(--wa-space-2xs); }
+.jc-class-t { font-family: "Frank Ruhl Libre", var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-m); }
+.jc-class-n { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.jc-parsha { font-size: var(--wa-font-size-s); }
+.jc-back { margin-block-start: var(--wa-space-l); }
+/* Web Awesome indents list items; the grids and steps are not prose lists. */
+.jc-grid > li, .jc-parts > li, .jc-steps > li, .jc-out li { margin-inline-start: 0; }

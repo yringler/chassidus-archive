@@ -1,0 +1,21 @@
+{
+ "dataset":"installments",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":1506,
+ "bytes":388926,
+ "fields":["key","recording_id","i","of","title","at_sec","end_sec","dur_sec","piece_ids","piece_method"],
+ "built_by":"zichronos/scripts/build.py",
+ "shards":[
+  {"file":"ids-516067138-167184917625.jsonl","rows":200,"key_min":516067138,"key_max":167184917625,"bytes":50948,"sha256":"40bc73928757a647d4e3d1218f198064d878cc7899e587707d416e2e8875361f"},
+  {"file":"ids-168982936980-309932620980.jsonl","rows":200,"key_min":168982936980,"key_max":309932620980,"bytes":51625,"sha256":"42541420736f685214b96942432ade28802b6158157b235e2c63354fdc1d8788"},
+  {"file":"ids-310796785449-448875858778.jsonl","rows":200,"key_min":310796785449,"key_max":448875858778,"bytes":51424,"sha256":"02a3d88b614f14b401fa35b60fd3ee783b1035f8cc05437758d2075f59124f39"},
+  {"file":"ids-449630749599-581718232755.jsonl","rows":200,"key_min":449630749599,"key_max":581718232755,"bytes":52177,"sha256":"2c26f223e8c458ffed2208b6510dd73a0a5ac94c39e240480103612c5bfef700"},
+  {"file":"ids-581989804923-732176161595.jsonl","rows":200,"key_min":581989804923,"key_max":732176161595,"bytes":52020,"sha256":"b83c42291c0a5ad4e0bc2edfd93abfcafc130b23b2bcdb5bf7fb688d1a3e3837"},
+  {"file":"ids-733372801966-893138152198.jsonl","rows":200,"key_min":733372801966,"key_max":893138152198,"bytes":51324,"sha256":"64219c6ac6c8c8ed9a07b10372abaef02e461ccbf6ec5b0e619b7dbb2d01f588"},
+  {"file":"ids-893857105649-1019187687109.jsonl","rows":200,"key_min":893857105649,"key_max":1019187687109,"bytes":51852,"sha256":"efc65e2f762a7b235c2a4c5b0e6e3064eb35c16c0b6a659bde7dd205c42170b9"},
+  {"file":"ids-1019882623375-1099505061024.jsonl","rows":106,"key_min":1019882623375,"key_max":1099505061024,"bytes":27556,"sha256":"ca31eb3b2c6b0ba69a6779f1a63a266b01c350f83976f61f5c9b8d225ef2742b"}
+ ]
+}

@@ -34,7 +34,10 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 |---|---|
 | `slug` | folder name, `[a-z0-9-]` |
 | `name`, `tagline` | `{he, en}`; tagline at most 90 characters |
-| `group` | index group (see the build plan) |
+| `name_from` | optional `"speaker"`, instead of `name`: the name is the speaker record's (`speakers.json` `name_he`, `name_en`) of the one speaker `select` names (`{"speaker": id}`); the build fills `name` (`build/config.ts` `resolveName`), so the header, the titles and the registry say what the data says |
+| `short_name` | optional `{he, en}`, at most 22 characters each: the site's pill in the landing page's "All collections" directory ("Moadim", "Likkutei Torah"). Defaults to `name`; the index warns when that is over 22 characters |
+| `aka` | optional list of other spellings the landing page's filter also matches, never shown (`["זליגסון"]` beside the data's `זעליגסאן`) |
+| `group` | the landing page's group: `daily`, `calendar`, `sefarim`, `rebbe` (the Rebbe's own voice), `voices` (one teacher each, shown as "Teachers" in compact cards, ordered by hours), `table`, `start`. A new speaker site is `voices` |
 | `ui_langs` | chrome languages, `["en","he"]`; the visitor flips with the header button, `?lang=` or the `tlt_lang` cookie |
 | `dir_default` | `rtl` or `ltr`, the content direction of row titles |
 | `wa` | `{theme: default\|awesome\|shoelace, palette, brand, scheme: light\|dark}`, free Web Awesome only |
@@ -47,14 +50,16 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 | `progress` | `{"work": sid}`: a thin line under the header, the share of the work's sections the visitor has heard |
 | `parents` | `{"/f/": "/calendar/"}`: URL folders that are not pages and where they lead; the build writes a redirect stub at each (others get a stub to their nearest ancestor page) |
 | `local_date` | `true`: before first paint, `<html data-month="MM" data-cal="MM-DD">` from the visitor's Hebrew date (data numbering, Adar I = 13; 18:00 rollover), for theme.css rules like `html[data-month="03"]` |
+| `credit_sources` | sources credited in the footer besides the selection's own, for rows a site module reads from `ctx.model` (sippurim: `["zichronos"]`) |
 
 ## Select DSL
 
 `{"has": [col, value]}` (list columns; a trailing `*` matches a prefix), `{"eq": [col, v]}`,
 `{"like": [col, "piece:none:*"]}` (scalar columns; `*` matches any run, anywhere; null never matches),
 `{"in": [col, [v…]]}`, `{"all": [...]}`, `{"any": [...]}`, `{"not": e}`,
-`{"speaker": 87}`, `{"src": "otzer"}`, `{"lang_en": true}`, `{"occasion": sid | "*"}`,
-`{"delivered": sid | [sid…] | "*"}`, `{"cycle": "leap" | "regular"}`.
+`{"speaker": 87}`, `{"src": "otzer"}` (sources: hm, otzer, gurari, baras, zichronos), `{"lang_en": true}`, `{"occasion": sid | "*"}`,
+`{"delivered": sid | [sid…] | "*"}`, `{"cycle": "leap" | "regular"}`,
+`{"class_kind": "summary" | [kinds] | null}` (`class_kind.kind`: `summary`, `supplement`, `course_part`; null = none).
 Top level only: `sources` (default `["hm","otzer"]`), `extra_sources` (adds e.g. `gurari`, `baras`),
 `include_copies` (default false: canonical rows only, which is what the spec counts use).
 
@@ -115,6 +120,7 @@ shared bundle (`framework/client/hooks.ts` documents each). All progress uses th
 | `data-ms-marks` | "mark heard" toggles on its rows |
 | `data-ms-next="<url>" data-ms-base="<course path>"` | next-up link over `{p: ids per page, d?}` |
 | `data-ms-io` (`util.progressIoHtml(ctx)`) | save / load the progress file (merge, never unmark) |
+| `[data-ms-seek="<seconds>"][data-ms-for="<id>"]` | plays row `#r<id>` from that second, or seeks when it is already playing (a recording's chapters) |
 | `table[data-ms-table]` + `[data-ms-sort="<key>"]` | sortable rows by `data-<key>` (`data-ms-text` for text) |
 
 ## Other files

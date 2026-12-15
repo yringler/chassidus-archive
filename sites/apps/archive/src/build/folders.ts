@@ -5,7 +5,8 @@
  * - A folder that only groups other pages gets a small index of what is under it (each child
  *   with its recording count, read from the child page as built).
  * - A folder with one obvious target gets a redirect stub instead: a section folder
- *   (`…/seforim/s/tanya`) goes to the work (`…/seforim/w/tanya`), a folder with one child to that
+ *   (`…/seforim/s/tanya`) goes to the work (`…/seforim/w/tanya`), so does a piece folder
+ *   (`/seforim/p/likkutei_sichos/0`, see `pieceOwner`), a folder with one child to that
  *   child, and the site-wide id folders (`/r`, `/c`, `/seforim/p` …, thousands of children) to the
  *   index page that lists them.
  */
@@ -70,6 +71,18 @@ export interface FolderPage {
 
 const parentOf = (p: string) => p.slice(0, p.lastIndexOf('/')) || '/';
 
+/**
+ * The work page of a piece folder. A piece whose sid is plain ASCII keeps it as its address
+ * (`piece:likkutei_sichos:0:v10_bereishis_2` → `/seforim/p/likkutei_sichos/0/v10_bereishis_2`,
+ * `subjectSlug`), so `/seforim/p/<owner>` and `/seforim/p/<owner>/<year>` are folders; their
+ * pieces are listed, by section, under the owner's work page (`/seforim/w/<owner>`). A folder
+ * index there would repeat them flat: 218 Likkutei Sichos sichos under `…/0` (year 0: no year).
+ */
+const pieceOwner = (f: string): string | null => {
+  const m = /^\/seforim\/p\/([^/]+)(?:\/|$)/.exec(f);
+  return m ? `/seforim/w/${m[1]}` : null;
+};
+
 /** Every ancestor folder of `paths` that is not itself a path, with its children (next segments). */
 export function missingFolders(paths: readonly string[]): Map<string, string[]> {
   const have = new Set(paths);
@@ -96,6 +109,7 @@ export function planFolders(paths: readonly string[], missing: Map<string, strin
     let to: string | null = null;
     if (FIXED[f]) to = FIXED[f]!;
     else if (/\/s\//.test(f + '/') && have.has(f.replace(/\/s(\/|$)/, '/w$1'))) to = f.replace(/\/s(\/|$)/, '/w$1');
+    else if (pieceOwner(f) && have.has(pieceOwner(f)!)) to = pieceOwner(f)!;
     else if (kids.length === 1) to = kids[0]!;
     else if (kids.length > 400) to = parentOf(f);
     first.set(f, to);
