@@ -222,7 +222,8 @@ def member_order(members, bo, hem_idx=None):
                           with none after), then section, then class, then part;
       section_class_part  more than half carry a section: by the row's first section in book order (rows with
                           none after; a `volume`, `rebbe` or `book` section only when the row has no finer
-                          one), then class, then part;
+                          one; a section that is an ancestor of another of the row's sections, such as the
+                          chapter of a mishna, does not count: row 27), then class, then part;
       class_part          by class, then part.
     Classes in one place are ordered by their hemshech maamar (`hem_idx`: rid -> the maamar's index in
     vocab/hemshechim.json), then by their first recording (the lowest rid: upload order on both sites). A
@@ -239,7 +240,9 @@ def member_order(members, bo, hem_idx=None):
         # a broad section (a volume, a Rebbe, a Torah Or / Likkutei Torah book) does not place a row that also
         # carries a finer one: Likkutei Torah's Shir HaShirim rows carry `sefer_devarim` too (data gap 20)
         fine = [x for x in xs if bo.row[x].get('level') not in BROAD]
-        return first(bo.key(x) for x in (fine or xs))
+        # row 27: of a section and its own ancestor (a Pirkei Avos chapter and its mishna) the finer places the
+        # row: an ancestor's key is a prefix of its descendant's, so the plain minimum would take the chapter
+        return first(bo.key(x) for x in most_specific(fine or xs, bo))
 
     def par(r):
         return first(bo.key(x) for x in r['parsha'] or [] if x in bo.row)

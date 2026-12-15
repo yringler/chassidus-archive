@@ -189,8 +189,10 @@ function sectionPage(model: Model, ctx: Ctx, route: Route<Paged<SubjectIndex>>):
   const k = sibs.findIndex((x) => x.i === s.i);
   const nav = siblingNav(ctx, sibs[k - 1], sibs[k + 1], { label: 'Sections', at: [k + 1, sibs.length] });
   const kids = liveChildren(model, s.i, 'section');
+  // A Pirkei Avos chapter's sections are its mishnayos (subjects `level` `mishna`, unified row 27).
+  const head = kids.length && kids.every((x) => x.level === 'mishna') ? ctx.ui('Mishnayos', 'משניות') : ctx.ui('Sections', 'פרקים');
   const top =
-    section(ctx.ui('Sections', 'פרקים'), grid(ctx, kids, shortCell(ctx), kids.every(isNumbered))) +
+    section(head, grid(ctx, kids, shortCell(ctx), kids.every(isNumbered))) +
     section(ctx.ui('Maamarim and sichos', 'מאמרים ושיחות'), grid(ctx, maamarim(model, s.i))) +
     // A Tanya chapter: the daily Tanya Yomi portions inside it (subsets, outside its counts).
     portionsBlock(ctx, model, s);

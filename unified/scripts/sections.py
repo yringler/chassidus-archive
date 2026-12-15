@@ -21,6 +21,16 @@ recordings stage calls `apply` once its rows are built. Rules, counts and exampl
                     title (title טו, file 16) or an ambiguous chain (`seif_14-19-21`) changes nothing
      ls_sicha       Likkutei Sichos (sichos.py): the volume the title names, when the facets carry none or several
                     (`ליקוטי שיחות חלק ב' – ח"י אלול` was read as volumes 2-18)
+     mishna_file    row 27: a work with works.json `subsections` (Pirkei Avos): the HM file name's chapter and
+                    mishna (`…_chapter_2_mishna_9_…`, `chapter_1,_mishna_6_--_…`, `perek_2,_mishna_1`, a range
+                    `mishna_8-9`, a list `mishna_12_&_16`; file_subdivisions) give `sec:<work>:<chapter>:<mishna>`
+                    for each mishna, under the chapter section
+     mishna_title   the same from the title, when the file name gives none: English `Chapter 2 - Mishna 9`,
+                    `Mishnayos 3-4`; Hebrew `משנה ט`, `משנה יב, טז`, `פרק א' משנה ט`, and the abbreviation
+                    `פ"ב מ"ג` / `פ"ג מט"ו` / `פ"ד מ"יא` (a מ-token only right after a פ"<n> chapter;
+                    title_subdivisions). Declined (nothing added): no mishna number; a chapter the source states
+                    that is not the row's chapter; no chapter at all, or more than one; a mishna past the chapter's
+                    `counts`. A chapter the source states and the row lacks is added with the same method
    Likkutei Sichos rows also get `work:likkutei_sichos` from their title when the folders gave none, and a parsha
    or day from the title or folder label when the facets have none (flag `from_title:<facet>`); the sicha
    identity goes to the pieces stage in `d['sicha']`.
@@ -39,7 +49,8 @@ recordings stage calls `apply` once its rows are built. Rules, counts and exampl
                     `hilchos` (a Rambam hilchos), `maamar` (a hemshech maamar), `front_matter` (works.json
                     `front_matter`), `named` (any other named section), and for a numbered section the work's
                     `section_level` (default `chapter`: Kuntres uMaayan `maamar`, Etz HaChaim `os`, Igeres HaKodesh
-                    and Kuntres Acharon `siman`, Kuntres Inyana `seif`). null on other facets
+                    and Kuntres Acharon `siman`, Kuntres Inyana `seif`), and inside a numbered section of a work
+                    with `subsections` that table's level (Pirkei Avos `mishna`, row 27). null on other facets
      ord, ord_method  position among the rows with the same parent_sid, from 1. The sort key and its method:
                     `front_matter` (works.json `front_matter` order, before everything else), `number` (a numbered
                     section's n, a volume, a year), `vocab` (parshiyos, chumashim, works, rebbes, hemshech maamarim,
@@ -65,8 +76,9 @@ import re
 import norm as N
 
 LEVELS = ('volume', 'rebbe', 'year', 'book', 'parsha', 'hilchos', 'maamar', 'front_matter', 'named', 'chapter',
-          'os', 'siman', 'seif')
-ROW_METHODS = ('title_narrow', 'title', 'file_range', 'ls_sicha', 'hemshech', 'piece_vocab', 'piece_peer')
+          'os', 'siman', 'seif', 'mishna')
+ROW_METHODS = ('title_narrow', 'title', 'file_range', 'ls_sicha', 'mishna_file', 'mishna_title', 'hemshech',
+               'piece_vocab', 'piece_peer')
 ORD_METHODS = ('front_matter', 'number', 'vocab', 'occasion', 'ext_ord', 'label')
 COLUMNS = ('key', 'sid', 'facet', 'label_he', 'label_en', 'label_method', 'parent_sid', 'n', 'level', 'ord',
            'ord_method', 'label_year', 'cal_kind', 'aliases', 'otzer_sources', 'hm_sources', 'otzer_recordings',
@@ -220,9 +232,115 @@ def refine(V, d, title, labels=(), file_name=None):
             if k not in have:
                 secs.add(f'sec:{w}:{k}')
                 sm[f'sec:{w}:{k}'] = 'file_range'
+    # mishna_file / mishna_title: a numbered division inside a chapter (works.json `subsections`)
+    # (a row's work can come later, from the title: rec_facts `title_work`; its section is here already)
+    for w in sorted(set(works) | {x.split(':')[1] for x in secs if x.startswith('sec:')}):
+        how, why = subsections(V, w, secs, sm, title, file_name)
+        if why:
+            d.setdefault('subsection_declined', {})[w] = why
     d['section'] = sorted(secs)
     d['section_method'] = {k: v for k, v in sorted(sm.items()) if k in secs} or None
     return d
+
+
+def subsections(V, work, secs, sm, title, file_name):
+    """Row 27: add `sec:<work>:<chapter>:<n>` for the mishnayos the file name (else the title) states, to `secs`
+    and `sm` in place. Returns (method, None) when it added some, (None, reason) when the source states a number it
+    declines (`chapter_conflict`, `no_chapter`, `chapters`, `out_of_range`), (None, None) when it states none."""
+    sub = (V.works.get(work) or {}).get('subsections')
+    if not sub:
+        return None, None
+    counts = {int(k): v for k, v in sub['counts'].items()}
+    if any(x.startswith(f'sec:{work}:') and not _NUMBERED.match(x) for x in secs):
+        return None, None               # front matter (the Introduction): its numbers are not mishnayos
+    have = sorted(int(x.rsplit(':', 1)[1]) for x in secs if re.fullmatch(r'sec:%s:\d+' % re.escape(work), x))
+    how = 'mishna_file'
+    ch, nums = file_subdivisions(file_name)
+    if not nums:
+        how = 'mishna_title'
+        ch, nums = title_subdivisions(title)
+    if not nums:
+        return None, None
+    if ch is not None and have and have != [ch]:
+        return None, 'chapter_conflict'
+    if ch is None:
+        if len(have) != 1:
+            return None, 'no_chapter' if not have else 'chapters'
+        ch = have[0]
+    if ch not in counts or any(not 1 <= n <= counts[ch] for n in nums):
+        return None, 'out_of_range'
+    if not have:
+        secs.add(f'sec:{work}:{ch}')
+        sm[f'sec:{work}:{ch}'] = how
+    for n in nums:
+        secs.add(f'sec:{work}:{ch}:{n}')
+        sm[f'sec:{work}:{ch}:{n}'] = how
+    return how, None
+
+
+_FILE_SUB = re.compile(r'(?:^|_)(?:chapter|perek)_(\d{1,2}),?_mishn(?:a|ah|ayos)_(\d{1,2}(?:-\d{1,2})?(?:_&_\d{1,2})*)'
+                       r'(?:_|,|$)')
+
+
+def file_subdivisions(file_name):
+    """(chapter, [mishnayos]) an HM file name states: `02-09_pirkei_avos_chapter_2_mishna_9_reb_…` -> (2, [9]);
+    `chapter_5,_mishna_12_&_16_--_…` -> (5, [12, 16]); `…_chapter_5_mishna_8-9_…` -> (5, [8, 9]);
+    `01-pirkei_avos,_perek_2,_mishna_1_chelek_4_…` -> (2, [1]). (None, []) when it states none."""
+    m = _FILE_SUB.search((file_name or '').lower())
+    if not m:
+        return None, []
+    out = []
+    for part in m.group(2).split('_&_'):
+        a, _, b = part.partition('-')
+        a, b = int(a), int(b or a)
+        if not a <= b <= a + 5:
+            return None, []
+        out.extend(range(a, b + 1))
+    return int(m.group(1)), sorted(set(out))
+
+
+_HNUM = r'([יכ]"?[א-ט]|ט"?[וז]|[א-כ])(?![א-ת"])\'?'      # 1-29 in plain letters: `זו` is a word, not 13
+_EN_CH = re.compile(r'\b(?:chapter|perek|ch\.)\s*(\d{1,2})\b', re.I)
+_EN_MI = re.compile(r'\bmishn(?:a|ah|ayos|ayot|as)\s*(\d{1,2})(?:\s*(-|–|&|,|and)\s*(\d{1,2}))?\b', re.I)
+_HE_CH = re.compile(r'(?:^|[\s(\-–])(?:פרק\s+%s|פ"([א-ו])(?=\s))' % _HNUM)
+_HE_MI = re.compile(r'(?:^|[\s(\-–])משנ(?:ה|יות)\s+%s(?:(\s*[,\-–]\s*|\s+ו)%s)?' % (_HNUM, _HNUM))
+_HE_ABBR = re.compile(r'(?:^|[\s(\-–])פ"([א-ו])\s+מ([א-כ"\']{1,4})(?=[\s,.:]|$)')
+
+
+def title_subdivisions(title):
+    """(chapter or None, [mishnayos]) a title states, the last resort (module docstring, mishna_title):
+    `Chapter 2 - Mishna 9` -> (2, [9]); `Mishnayos 3-4` -> (None, [3, 4]); `משנה יב, טז- מהר לשמוע` -> (None, [12, 16]);
+    `פרק א' משנה ט הוי מרבה` -> (1, [9]); `פרק"א פ"ג מט"ו הכל צפוי` -> (3, [15]). A range runs to at most 5."""
+    t = N.unify_quotes(N.strip_marks(title or ''))
+    m = _EN_MI.search(t)
+    if m:
+        a, sep, b = int(m.group(1)), m.group(2), m.group(3)
+        nums = [a] if b is None else (list(range(a, int(b) + 1)) if sep in ('-', '–') else [a, int(b)])
+        c = _EN_CH.search(t)
+        return (int(c.group(1)) if c else None), _checked(nums)
+    m = _HE_ABBR.search(t)
+    if m:
+        n = N.gem(m.group(2), maxlen=2)
+        return (N.gem(m.group(1)), [n]) if n else (None, [])
+    m = _HE_MI.search(t)
+    if m:
+        a = N.gem(m.group(1), maxlen=2)
+        b = N.gem(m.group(3), maxlen=2) if m.group(3) else None
+        sep = (m.group(2) or '').strip()
+        if a is None:
+            return None, []
+        nums = [a] if b is None else (list(range(a, b + 1)) if sep in ('-', '–') else [a, b])
+        c = _HE_CH.search(t[:m.start() + 1])
+        ch = N.gem(c.group(1) or c.group(2), maxlen=1) if c else None
+        return ch, _checked(nums)
+    return None, []
+
+
+def _checked(nums):
+    """A number list read from a title: [] when it runs backward, repeats or spans more than 6."""
+    if not nums or nums != sorted(set(nums)) or len(nums) > 6:
+        return []
+    return nums
 
 
 def file_divisions(file_name, words):
@@ -430,6 +548,8 @@ def section_level(V, r):
         parent_work = r['parent_sid'] or ''
         if parent_work.startswith('sec:rambam'):
             return 'chapter'
+        if _subsection(w, sid):
+            return w['subsections']['level']
         return w.get('section_level') or 'chapter'
     tail = parts[-1]
     if work in TOLT and len(parts) == 3:
@@ -439,6 +559,12 @@ def section_level(V, r):
     if tail in (w.get('front_matter') or []):
         return 'front_matter'
     return 'named'
+
+
+def _subsection(w, sid):
+    """Whether sid is a numbered division inside a numbered section of a work with `subsections`
+    (`sec:pirkei_avos:2:9`)."""
+    return bool(w.get('subsections')) and re.fullmatch(r'sec:[^:]+:\d+:\d+', sid) is not None
 
 
 def _section_labels(V, r, hlabels):
@@ -476,6 +602,8 @@ def _section_labels(V, r, hlabels):
         word = w.get('section_word') or ['פרק', 'Chapter']
         if (r['parent_sid'] or '').startswith('sec:rambam'):
             word = ['פרק', 'Chapter']
+        if _subsection(w, sid):
+            word = w['subsections']['word']           # row 27: `משנה ט` / `Mishna 9`
         he, en = f'{word[0]} {heb(n)}', f'{word[1]} {n}'
         if (he, en) != old:
             r['label_he'], r['label_en'] = he, en

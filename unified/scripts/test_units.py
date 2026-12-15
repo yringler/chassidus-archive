@@ -173,6 +173,20 @@ def test_member_order():
     ], {'works': [{'id': 'lt'}]})
     mem = [_m(1, 10, 1, ['sec:lt:sefer_devarim', 'sec:lt:shir_hashirim']), _m(2, 20, 1, ['sec:lt:reeh'])]
     assert series_order.member_order(mem, lb) == ('section_class_part', [2, 1])
+    # row 27: a mishna places its row, not the chapter it also carries (the chapter's key is a prefix of the
+    # mishna's, so the plain minimum took the chapter and left the class order: two runs of Avos chapter 2)
+    pa = series_order.BookOrder([
+        {'sid': 'work:pa', 'facet': 'work', 'label_he': 'pa', 'label_en': None, 'parent_sid': None, 'ord': 1},
+        {'sid': 'sec:pa:2', 'facet': 'section', 'label_he': 'פרק ב', 'label_en': None, 'parent_sid': 'work:pa',
+         'ord': 3, 'level': 'chapter'},
+        {'sid': 'sec:pa:2:1', 'facet': 'section', 'label_he': 'משנה א', 'label_en': None, 'parent_sid': 'sec:pa:2',
+         'ord': 1, 'level': 'mishna'},
+        {'sid': 'sec:pa:2:9', 'facet': 'section', 'label_he': 'משנה ט', 'label_en': None, 'parent_sid': 'sec:pa:2',
+         'ord': 7, 'level': 'mishna'},
+    ], {'works': [{'id': 'pa'}]})
+    mem = [_m(10193, 51185, 1, ['sec:pa:2', 'sec:pa:2:9']), _m(47507, 51185, 16, ['sec:pa:2', 'sec:pa:2:9']),
+           _m(47508, 51185, 12, ['sec:pa:2', 'sec:pa:2:1']), _m(5, 51185, 20, ['sec:pa:2'])]
+    assert series_order.member_order(mem, pa) == ('section_class_part', [5, 47508, 10193, 47507])
     # no sections: class, then part; hemshech order first
     mem = [_m(1, 10, 1), _m(2, 20, 1), _m(3, 10, 2), _m(4, 20, 2), _m(5, None, None, part=1)]
     assert series_order.member_order(mem, bo) == ('class_part', [1, 3, 2, 4, 5])

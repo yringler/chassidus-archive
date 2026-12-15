@@ -82,6 +82,82 @@ Found while switching the sites to d1-13 (`sites/docs/integration-todo.md` row 2
 - Shaar HaYichud VehaEmunah: `title_sections` `הקדמה` → `חינוך_קטן` (Chinuch Katan is the gate's introduction). **[V]** 3 otzer rows titled `שער היחוד והאמונה (הקדמה)` (baruch-wilhelm's 1006989, Reb Zalman Gopin's 1005221, 1005232). The title rule runs only when the row has no section of the work, so `הקדמה - פרק א` (already `הקדמה_פרק`) is untouched.
 - Pirkei Avos: a new front-matter section `sec:pirkei_avos:הקדמה` (label הקדמה / Introduction, ord 1, before chapter 1): `section_aliases` `introduction`, `הקדמה`, `title_sections` the same. **[V]** 8 rows: baruch-wilhelm's 1008228 `הקדמה לפרקי אבות` and the 7 rows of Reb Gershon Avtzon's English `Introduction` folder, which HM lists under Pirkei Avos in each of its six months (`Introduction Kol Yisroel`, and two `Reb Chanaya ben Akashya` rows HM filed there, the mishna said after each chapter). That English label is new to the subjects' English named-section queue: one open `unmapped_label` review row (`lk:528305539637`) with this section as its suggestion. The owner confirmed it as it stands (2026-12-14, `overrides/subjects.json` `lk:528305539637`), so the review row is decided and the two Chananya rows (47529, 10153) stay under the Introduction by that decision.
 
+### Row 27 (2026-12-15): Pirkei Avos mishnayos
+
+Pirkei Avos sections stopped at the chapter (`sec:pirkei_avos:1` … `6`, and the Introduction `הקדמה`), so a series on one chapter could only play in HM's class order. Reb Gershon Avtzon's chapter 2 (series 51185, 18 rows) is two runs of the course one after the other: 10193–10202 and 6880 in mishna order (5780–5782), then 47507–47537 in mishna order (5783–5785).
+
+**Where a mishna number is stated.** All 230 Pirkei Avos rows were surveyed (every row with `work:pirkei_avos`; no other row's title names Avos with a number):
+
+- HM category paths: none. The six speakers' folders stop at the chapter (`Chapter 2`, `פרק ב`), the Introduction, a maamar or a date. otzer topic terms stop at the chapter (terms 607–612).
+- HM file names: the structured source. `02-09_pirkei_avos_chapter_2_mishna_9_reb_gershon_avtzon_5780_paga03`, `chapter_1,_mishna_6_--_rabbi_laibel_altein_--_pirkei_avos`, `chapter_5,_mishna_12_&_16_--_…`, `…_mishna_8-9_…`, `01-pirkei_avos,_perek_2,_mishna_1_chelek_4_sicha_1_reb_yoel_kahn_lsa24`. They agree with every title that also states a number (0 disagreements).
+- Titles: the last resort, for HM rows whose file name is a date (The Rebbe's sichos, `09-19-5722_…`) or has no mishna. English `Chapter 2 - Mishna 9`, `Mishnayos 3-4`; Hebrew `משנה ט`, `משנה יב, טז`, `פרק א' משנה ט`, and the abbreviation `פ"ב מ"ג`, `פ"ג מט"ו`, `פ"ד מ"יא`.
+- otzer titles: an opening phrase of the mishna (`והוי דן את כל האדם לכף זכות`), never a number.
+
+**The rule** (`scripts/sections.py` `subsections`, `file_subdivisions`, `title_subdivisions`; tests in `scripts/test_sections.py`). For a work with works.json `subsections` (only Pirkei Avos), after the other row-section rules:
+
+1. Read the chapter and mishnayos from the HM file name (`chapter_<n>` or `perek_<n>`, then `mishna_<m>`, a range `8-9` or a list `12_&_16`). Method `mishna_file`.
+2. Only if the file name states none, from the title. Method `mishna_title`. A Hebrew number is 1–29 in plain letters (`זו` is a word, not 13); the `מ"<n>` abbreviation counts only right after a `פ"<n>` chapter.
+3. Chapter: the one the source states must be the row's chapter. If the row has no chapter, the stated one is added, with the same method (8 rows: 5644 from its file name; 8847, 8852, 8895, 8955, 9088, 9185, 9201 from their titles). If the source states none, the row must have exactly one chapter.
+4. Each mishna must be within the chapter's count in works.json `subsections.counts`.
+5. The row gets `sec:pirkei_avos:<chapter>:<mishna>` for every mishna the source names (a range carries each one, like Kuntres Inyana's `file_range`), and keeps its chapter.
+6. Introduction rows are skipped.
+
+**Numbering.** The sources use the common numbering, with 18, 16, 18, 22, 23 and 11 mishnayos in chapters 1–6. That is what `counts` holds (hand, works.json). Evidence for chapters 2 and 3: Avtzon's 3:18 and the highest chapter-2 number in any source, 15. Altein's and Charitonov's Hebrew titles put their opening words where the common numbering does: 1:6 `והוי דן את כל האדם לכף זכות`, 5:6 `עשרה דברים נבראו`, 5:12 `מהר לשמוע`, 5:16 `כל אהבה`, 5:20 `יהי רצון שיבנה`, 6:6 `האומר דבר בשם אומרו`. So do The Rebbe's: 1:9, 2:3, 3:11, 3:15, 4:6, 4:11, 5:16, 6:3. No source number exceeds its chapter's count.
+
+**Subjects.** One section per mishna some row carries, under its chapter. **[V]** 87 sections (chapters 1–6: 12, 12, 17, 15, 20, 11). Columns:
+
+- `level` `mishna`;
+- `n` the mishna;
+- `ord` its place among the chapter's mishnayos in the data, by `n` (`ord_method` `number`);
+- labels `משנה ט` / `Mishna 9`, `label_method` `number`. The word comes from works.json `subsections.word`.
+
+The chapter's own rows and counts are unchanged, except that the 8 rows above now count under their chapter. Subjects 4,385 → 4,472.
+
+**Counts [V]** (build of 2026-12-15 against a033cec): 136 of 230 rows carry a mishna; 138 mishna tags, because two rows each name two mishnayos.
+
+| speaker | `mishna_file` | `mishna_title` |
+|---|---|---|
+| Reb Gershon Avtzon (88) | 104 | 0 |
+| Reb Leibel Altein (9) | 10 | 0 |
+| Reb Shalom Charitonov (25) | 10 | 1 (3189: file `chapter_5_why_no_10_commandments`, title `משנה א- בעשרה מאמרות`) |
+| Reb Yoel Kahn (8) | 1 (5644, Likkutei Sichos 4 on 2:1) | 0 |
+| The Rebbe (87) | 0 | 10 |
+
+**Declined: 94 rows.**
+
+- 86 rows state no number:
+  - otzer, 64 rows. baruch-wilhelm 13, Reb Leibel Altein 9 and Reb Shalom Charitonov 8 have opening phrases only. Reb Yoel Kahn 14 and Reb Chaim Shalom Deutch 7 are maamarim named by their opening words: `כל ישראל`, `על שלשה דברים` (1:2), `עשרה שיושבין` (3:6), `חמשה קנינים` (6:10); one is a sicha on chapter 2. Reb Mendel Wechter 13 are Likkutei Sichos on a chapter (`ליקוטי שיחות חלק י״ז פרקי אבות א׳`).
+  - HM, 22 rows. Reb Yoel Kahn's maamarim, 15: `כל ישראל` is the mishna said before each chapter, which has no number; also `על שלשה דברים` and `עשרה שיושבין`. Reb Shmuel Shor's `ר' חנניא`, 3: the mishna said after each chapter. The Rebbe, 4: `בפרק"א פרק ד' "הוי גולה למקום תורה"` names the chapter only; 8117, 8963 and 9063 name neither.
+- 8 Introduction rows: the 7 of Reb Gershon Avtzon's `Introduction` folder, and baruch-wilhelm's 1008228.
+- The other refusals (a stated chapter that is not the row's, no chapter or two, a mishna past the chapter's count) catch nothing in today's data. The tests cover them.
+
+Matching opening phrases to mishnayos would place most of the 64 otzer rows. That would mean reading the mishna's text, not a stated number, so this rule does not do it.
+
+**What it gets wrong.** One row, as far as the titles show. The Rebbe's 9201, `פרק"א פ"ה מ"י עשרה ניסים נעשו לאבותנו בבית המקדש`, is placed at 5:10 because that is what its title states. In the common numbering that mishna is 5:5. The data keeps the source's number.
+
+**Order.** `series_order.member_order` (`section_class_part`) used to take a row's first section in book order. A chapter's key is a prefix of its mishna's key, so the chapter always came first. Now a section that is an ancestor of another of the row's sections does not count (`most_specific`), so the mishna places the row. Within one mishna, rows are ordered by class, then `class_ord`, which is HM's order of the class. **[V]** 51185 now plays:
+
+| series_pos | rid | mishna |
+|---|---|---|
+| 1 | 47508 | 2:1 |
+| 2 | 47536 | 2:2 |
+| 3 | 10193 | 2:3 |
+| 4 | 47535 | 2:3 |
+| 5 | 47509 | 2:4 |
+| 6 | 10194 | 2:6 |
+| 7 | 10195 | 2:9 |
+| 8 | 10196 | 2:9 |
+| 9 | 6880 | 2:9 |
+| 10 | 10197 | 2:9 |
+| 11 | 47507 | 2:9 |
+| 12–14 | 10198, 10199, 47510 | 2:10 |
+| 15 | 10200 | 2:11 |
+| 16 | 10201 | 2:13 |
+| 17 | 47537 | 2:14 |
+| 18 | 10202 | 2:15 |
+
+The other Avtzon chapter series changed in the same way: 51186, 51187, 51188, 51189 and 51191. Their spans now start and end on a mishna (51185: `sec:pirkei_avos:2:1` … `2:15`, 11 sections covered). No other series' `series_pos` or span changed. Three of The Rebbe's Pirkei Avos year courses (5738, 5739, 5742) swapped `course_ord`.
+
 ## 2. Subject columns (gap 7)
 
 `sections.finish_subjects` runs over every subjects row in the subjects stage, and again in the pieces stage.
@@ -98,6 +174,8 @@ On sections only:
 - `front_matter`
 - `named`
 - the numbered section's level from `works.json` `section_level`: `chapter` by default; `siman` for Igeres HaKodesh and Kuntres Acharon; `os` for Etz HaChaim; `seif` for Inyana; `maamar` for Kuntres uMaayan.
+
+Row 27 adds `mishna`: a Pirkei Avos mishna under its chapter (87 sections; works.json `subsections`).
 
 **[V]** Sections with a level: 0 → 1,675 of 1,675 (chapter 1,165, maamar 113, hilchos 89, parsha 70, year 59, volume 43, siman 41, named 40, seif 21, os 18, book 6, front_matter 6, rebbe 4).
 
@@ -228,4 +306,5 @@ Sid owners are unchanged (owner decision 4).
   - 49 sections.
 - reb-zushe: 16 of 28 pieces have no `label_en`.
 - The 3 wrong `אלול א'` rows (section 3).
+- Pirkei Avos (row 27): 64 otzer rows name their mishna only by its opening words, and 9201's 5:10 is 5:5 in the common numbering.
 - Owners follow owner decision 4. A `rebbe` column was added; the sid owner was not changed.

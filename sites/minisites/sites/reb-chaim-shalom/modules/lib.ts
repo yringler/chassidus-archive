@@ -259,7 +259,11 @@ export function ordCmp(a: number[], b: number[]): number {
   return a.length - b.length;
 }
 
-/** The leaf sections of a work in book order (children of the work, then their children; pieces and broad levels left out). */
+/**
+ * The leaf sections of a work in book order (children of the work, then their children; pieces and broad levels left
+ * out). A Pirkei Avos chapter is a leaf: its `mishna` children are only the mishnayos some recording names (unified
+ * row 27), not the chapter's full list, so they cannot be counted as the work's sections.
+ */
 export function workSections(ctx: SiteCtx, work: string): string[] {
   return ctx.cache(`rc:wsecs:${work}`, () => {
     const w = ctx.subject(work);
@@ -268,7 +272,7 @@ export function workSections(ctx: SiteCtx, work: string): string[] {
     const walk = (i: number) => {
       const kids = [...(ctx.model.children.get(i) ?? [])].filter((k) => k.facet === 'section').sort((a, b) => a.ord - b.ord);
       for (const k of kids) {
-        const sub = (ctx.model.children.get(k.i) ?? []).filter((x) => x.facet === 'section');
+        const sub = (ctx.model.children.get(k.i) ?? []).filter((x) => x.facet === 'section' && x.level !== 'mishna');
         if (sub.length) walk(k.i);
         else if (!BROAD.has(k.level ?? '')) out.push(k.sid);
       }

@@ -950,7 +950,7 @@ export interface Speaker {
 // ---------------------------------------------------------------------------
 
 /** unified subjects `level` (team 5, `unified/scripts/sections.py` LEVELS). */
-export type SectionLevel = 'volume' | 'rebbe' | 'year' | 'book' | 'parsha' | 'hilchos' | 'maamar' | 'front_matter' | 'named' | 'chapter' | 'os' | 'siman' | 'seif';
+export type SectionLevel = 'volume' | 'rebbe' | 'year' | 'book' | 'parsha' | 'hilchos' | 'maamar' | 'front_matter' | 'named' | 'chapter' | 'os' | 'siman' | 'seif' | 'mishna';
 
 export interface Subject {
   i: SubjectIndex;
@@ -988,7 +988,8 @@ export interface Subject {
   /**
    * A section's level in its work (unified subjects `level`, team 5): `volume`, `rebbe`, `year`, `book`,
    * `parsha`, `hilchos`, `maamar` (a hemshech maamar: the section is one maamar), `front_matter`, `named`,
-   * and for numbered sections the work's division: `chapter`, `os`, `siman`, `seif`. Sections only (pipeline d1-13).
+   * and for numbered sections the work's division: `chapter`, `os`, `siman`, `seif`, and `mishna` (a Pirkei Avos
+   * mishna, under its chapter: unified row 27). Sections only (pipeline d1-13).
    */
   level?: SectionLevel;
   aliases: string[];

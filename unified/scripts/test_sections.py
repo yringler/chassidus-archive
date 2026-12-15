@@ -135,6 +135,79 @@ def test_refine_introductions():
     assert d['section'] == ['sec:pirkei_avos:הקדמה'] and d['section_method'] == {'sec:pirkei_avos:הקדמה': 'title'}
 
 
+def test_file_subdivisions():
+    fs = SE.file_subdivisions
+    assert fs('02-09_pirkei_avos_chapter_2_mishna_9_reb_gershon_avtzon_5780_paga03') == (2, [9])
+    assert fs('chapter_1,_mishna_6_--_rabbi_laibel_altein_--_pirkei_avos') == (1, [6])
+    assert fs('chapter_5,_mishna_12_&_16_--_rabbi_sholom_charitonow_--_pirkei_avos') == (5, [12, 16])
+    assert fs('05-08_pirkei_avos_chapter_5_mishna_8-9_reb_gershon_avtzon_5782_paga58') == (5, [8, 9])
+    assert fs('01-pirkei_avos,_perek_2,_mishna_1_chelek_4_sicha_1_reb_yoel_kahn_lsa24') == (2, [1])
+    assert fs('chapter_5_why_no_10_commandments_--_rabbi_sholom_charitonow_--_pirkei_avos') == (None, [])
+    assert fs('00-00_pirkei_avos_introduction_reb_gershon_avtzon_5783_paga91') == (None, [])
+    assert fs('x_chapter_2_mishna_9-3_y') == (None, []) and fs(None) == (None, [])
+
+
+def test_title_subdivisions():
+    ts = SE.title_subdivisions
+    assert ts('Chapter 2 - Mishna 9') == (2, [9])
+    assert ts('Chapter 5 - Mishna 8-9') == (5, [8, 9])
+    assert ts('Mishnayos 3-4') == (None, [3, 4])
+    assert ts('משנה ו- והוי דן את כל האדם לכף זכות') == (None, [6])          # `והוי` after the dash is a word
+    assert ts('משנה יב, טז- מהר לשמוע, כל אהבה התלויה בדבר') == (None, [12, 16])
+    assert ts('משנה יד וטו') == (None, [14, 15])
+    assert ts("ביאור בפרקי אבות פרק א' משנה ט הוי מרבה לחקור העדים") == (1, [9])
+    assert ts('פרק"א פרק ד\' משנה ו\'ביאור "כל המכבד את התורה"') == (4, [6])
+    assert ts('פרק"א פ"ב מ"ג הוו זהירין ברשות') == (2, [3])
+    assert ts('ביאור בפרקי אבות פ"ג מט"ו הכל צפוי וכו\'') == (3, [15])
+    assert ts('פרק"א פ"ד מ"יא העושה מצוה אחת') == (4, [11])
+    # declined: no number, a word that looks like a numeral, a backward range
+    assert ts('בפרק"א פרק ד\' "הוי גולה למקום תורה"') == (None, [])
+    assert ts('ביאור דיוק לשון המשנה עשרה שיושבים') == (None, [])
+    assert ts('משנה זו') == (None, []) and ts('Pirkei Avos') == (None, []) and ts('Mishna 9-3') == (None, [])
+
+
+def test_refine_mishnayos():
+    pa = 'sec:pirkei_avos:'
+    d = SE.refine(V, _facets(['work:pirkei_avos'], [pa + '2']), 'Chapter 2 - Mishna 9', (),
+                  '02-09_pirkei_avos_chapter_2_mishna_9_reb_gershon_avtzon_5780_paga03')
+    assert d['section'] == [pa + '2', pa + '2:9'] and d['section_method'] == {pa + '2:9': 'mishna_file'}
+    # the file beats the title (`Pirkei Avos`); a range carries every mishna
+    d = SE.refine(V, _facets(['work:pirkei_avos'], [pa + '5']), 'Chapter 5 - Mishna 8-9', (),
+                  '05-08_pirkei_avos_chapter_5_mishna_8-9_reb_gershon_avtzon_5782_paga58')
+    assert d['section'] == [pa + '5', pa + '5:8', pa + '5:9']
+    # the title, and its chapter when the row has none
+    d = SE.refine(V, _facets(['work:pirkei_avos']), 'פרק"א פ"ב מ"ג הוו זהירין ברשות', (), '02-02-5739_2_iyyar')
+    assert d['section'] == [pa + '2', pa + '2:3']
+    assert d['section_method'] == {pa + '2': 'mishna_title', pa + '2:3': 'mishna_title'}
+    # declined: another chapter than the row's, no chapter, past the chapter's end, the Introduction
+    for sec, title, why in (([pa + '3'], 'Chapter 2 - Mishna 9', 'chapter_conflict'),
+                            ([], 'משנה ט', 'no_chapter'), ([pa + '1', pa + '2'], 'משנה ט', 'chapters'),
+                            ([pa + '6'], 'Chapter 6 - Mishna 12', 'out_of_range')):
+        d = SE.refine(V, _facets(['work:pirkei_avos'], sec), title)
+        assert d['section'] == sorted(sec) and d['subsection_declined'] == {'pirkei_avos': why}, (title, why)
+    d = SE.refine(V, _facets(['work:pirkei_avos'], [pa + 'הקדמה']), 'Introduction Mishna 1')
+    assert d['section'] == [pa + 'הקדמה']
+    # a work with no `subsections` gets none
+    d = SE.refine(V, _facets(['work:tanya', 'work:tanya/likkutei_amarim'], ['sec:tanya/likkutei_amarim:2']),
+                  'Chapter 2 - Mishna 9')
+    assert d['section'] == ['sec:tanya/likkutei_amarim:2']
+
+
+def test_mishna_subjects():
+    def row(sid, parent, n):
+        return {'key': 1, 'sid': sid, 'facet': 'section', 'label_he': None, 'label_en': None, 'parent_sid': parent,
+                'n': n, 'aliases': []}
+    out = SE.finish_subjects(V, [row('sec:pirkei_avos:2', 'work:pirkei_avos', 2),
+                                 row('sec:pirkei_avos:2:10', 'sec:pirkei_avos:2', 10),
+                                 row('sec:pirkei_avos:2:9', 'sec:pirkei_avos:2', 9)])
+    by = {r['sid']: r for r in out}
+    assert by['sec:pirkei_avos:2']['level'] == 'chapter' and by['sec:pirkei_avos:2']['label_he'] == 'פרק ב'
+    m = by['sec:pirkei_avos:2:9']
+    assert (m['level'], m['label_he'], m['label_en'], m['label_method'], m['ord'], m['ord_method']) == \
+        ('mishna', 'משנה ט', 'Mishna 9', 'number', 1, 'number')
+    assert by['sec:pirkei_avos:2:10']['ord'] == 2
+
+
 def test_title_names_likkutei_torah():
     assert SU.extract_title(V, None, "שיעור חדש! לקו''ת סוכות")['work'] == 'likkutei_torah'
 
