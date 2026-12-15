@@ -18,9 +18,9 @@
   "series_links":142,
   "speakers":207,
   "subject_sources":16018,
-  "subjects":4472,
+  "subjects":4473,
   "tanya_yomi":744,
-  "transcript_priority":8849
+  "transcript_priority":8848
  },
  "tiers":{
   "class_matches":{
@@ -238,8 +238,8 @@
    "hours":59.2
   },
   "no_section":{
-   "rows":2545,
-   "hours":699.4
+   "rows":2544,
+   "hours":699.2
   },
   "no_work":{
    "rows":3309,
@@ -271,7 +271,7 @@
   }
  },
  "transcripts_need":{
-  "first_2min":8351,
+  "first_2min":8350,
   "first_2min_both":487,
   "full":11
  },
@@ -565,7 +565,7 @@
   "section_method_mishna_title":11,
   "section_method_piece_peer":1,
   "section_method_piece_vocab":14,
-  "section_method_title":95,
+  "section_method_title":104,
   "section_method_title_narrow":63,
   "series_class_primary_classes":31,
   "series_class_primary_disagree":0,
@@ -601,7 +601,7 @@
   "spoken_lang_otzer_match":2302,
   "study_mode_girsa":80,
   "study_mode_iyun":73,
-  "subjects.concepts":4309,
+  "subjects.concepts":4310,
   "subjects.hm_categories_piece":2445,
   "subjects.hm_categories_unknown":9,
   "subjects.hm_category_labels_unknown":8,
@@ -638,12 +638,12 @@
   "transcripts_hm_credit_no_match":53,
   "transcripts_lang_suspect":38,
   "transcripts_near_dup_within":66,
-  "transcripts_no_section":2545,
+  "transcripts_no_section":2544,
   "transcripts_no_work":3309,
   "transcripts_piece_dibur_only":252,
   "transcripts_piece_unmatched":165,
   "transcripts_possible_mislabel":11,
-  "transcripts_rows":8849,
+  "transcripts_rows":8848,
   "transcripts_series_unplaced":0,
   "transcripts_series_unplaced_series":24,
   "transcripts_speaker_conflict":57,
