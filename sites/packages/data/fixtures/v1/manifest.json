@@ -12,7 +12,7 @@
   {"path":"recordings/audio.json","bytes":6930,"sha256":"5ac05bd54113a27fec85febf9d7238f45b1c5af7087df778e958555c76ca560e"},
   {"path":"recordings/detail/000.json","bytes":81365,"sha256":"c0e2a68018ac66faad8e6e62375c0913eccc7f6233915841787d1c8f442705bf"},
   {"path":"recordings/index.json","bytes":7830,"sha256":"ed410681aa268cc5e06d538ee039bd9cbf9ab6b361dfae766a0ce90f4af93b9b"},
-  {"path":"search/entities.json","bytes":104885,"sha256":"45b4ba8bebdbe2d03269ddf9a9f8511762a1fb95b6f6fa52df085a3942657fad"},
+  {"path":"search/entities.json","bytes":104885,"sha256":"7052bb06fd0ba26749a91fad0fb893e372077ec85bcb14f766af46483c7959df"},
   {"path":"series.json","bytes":6745,"sha256":"05d3fed045b0d0899c34397915e7cf7dfc71b43d00c831145fbd5f278357b826"},
   {"path":"slices/speaker/8.2.json","bytes":6568,"sha256":"7e17aeabf1f30232954391720b2ecbaec9855f3110e39bfa5ee677fc82c4488a"},
   {"path":"slices/speaker/8.3.json","bytes":4365,"sha256":"30bf6853670fc23658e5bc651127cd740d30ad5dd56f149fc1915b02e8758f7f"},
@@ -20,7 +20,7 @@
   {"path":"slices/work/tanya.json","bytes":19876,"sha256":"5391a8b91e9586adfa56385834aed51edd68fde09ab97982fdc3c366858fa411"},
   {"path":"sources/hm-categories.json","bytes":15563,"sha256":"f07a9a0a8eee6abaca1cdef365591f30a54f0fba78f20585e104ca822f0a9374"},
   {"path":"sources/otzer-terms.json","bytes":1480,"sha256":"bd161c8168b6ad9c5caf5559421e8f4b3d03efe5122aa06f83686697797ad91a"},
-  {"path":"speakers.json","bytes":4951,"sha256":"6793574db4d1a250878e62dac53862e4f41cb818b62fce86d6a189557972a9a7"},
+  {"path":"speakers.json","bytes":4951,"sha256":"c38b6816ac955c3c6f9c9ad08ff739b0ce74420229c2b8d262a19b3c08bc7cdf"},
   {"path":"subjects.json","bytes":169948,"sha256":"423bc302ae584eea003fbf739e561d77db9430dea3061dc1db688fee7d2af9cf"},
   {"path":"units.json","bytes":1789,"sha256":"847085101fcb6a23ec062fd4815b82bf3a3d45e61e9a541c80cb916b3b3d8448"}
  ]
