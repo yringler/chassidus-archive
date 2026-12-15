@@ -1154,7 +1154,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
 
   // recordings/audio.json
   const LINK_PREFIXES = ['https://chassidus-content.com/yi/player/', 'https://chassidus-content.com/en/player/', 'https://otzerhachassidus.com/play/', 'https://drive.google.com/file/d/', 'https://zichronos.app/'];
-  const audio: AudioIndex = { n, play_bases: [], pb: [], pu: [], link_bases: [], lb: [], lu: [] };
+  const audio: AudioIndex = { n, play_bases: [], pb: [], pu: [], link_bases: [], lb: [], lu: [], dl: [] };
   const base = (list: string[], b: string): number => {
     let i = list.indexOf(b);
     if (i < 0) i = list.push(b) - 1;
@@ -1177,6 +1177,7 @@ function emitAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOpt
       audio.lb.push(null);
       audio.lu.push(null);
     }
+    audio.dl?.push(d.download ? 1 : 0);
   }
   files.set(DATA_FILES.audio, audio);
 

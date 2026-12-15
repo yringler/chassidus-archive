@@ -21,3 +21,8 @@ baras/data/export/
 # sites/: generated output and Wrangler state (never committed); see sites/docs/data-layer.md
 sites/dist/
 sites/**/.wrangler/
+
+# The desktop downloader's .NET build output and published files
+downloader/**/bin/
+downloader/**/obj/
+downloader/dist/

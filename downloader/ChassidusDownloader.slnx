@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Core/ChassidusDownloader.Core.csproj" />
+  <Project Path="src/App/ChassidusDownloader.csproj" />
+  <Project Path="tests/ChassidusDownloader.Tests.csproj" />
+</Solution>

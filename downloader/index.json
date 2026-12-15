@@ -1,0 +1,27 @@
+{
+  "project": "downloader",
+  "subject": "Desktop app (Windows, Mac, Linux; .NET 10 + Avalonia 12) for finding shiurim in the archive by its taxonomy, speaker, series or search and downloading the chosen ones; no download-everything button",
+  "entry_doc": "README.md",
+  "facts": {
+    "kind": "tooling (no data of its own)",
+    "reads": "the archive site's /data/v1/: manifest.json, then recordings/index.json, recordings/audio.json, speakers.json, subjects.json, series.json (sha256-checked, cached by hash)",
+    "default_data_url": "https://archive.shiurim.torahlearningtools.com/data/v1/",
+    "download_rule": "a row is offered only when audio.json dl = 1 (sites/config/audio-policy.json download per source; owner decision 15: all sources)",
+    "file_layout": "<speaker name_en>/<series name>/<part> - <title> [<id>].<ext>",
+    "per_host_cap": 2,
+    "engine": "src/Core/Engine vendored verbatim from whyredevprojects/emunas tools/downloader/core/Engine (Downloads.Engine)"
+  },
+  "files": [
+    { "path": "src/Core/Catalog/DataSource.cs", "about": "IDataSource (HTTP or folder) and CatalogLoader: manifest first, ?b=<build>, sha256 check, cache by hash" },
+    { "path": "src/Core/Catalog/ArchiveCatalog.cs", "about": "rows, subject tree, copies rule, Find(RecordingQuery), SeriesIn" },
+    { "path": "src/Core/Catalog/TextNormalizer.cs", "about": "C# port of sites/packages/data/src/normalize.ts; tests/normalize-cases.json pins parity" },
+    { "path": "src/Core/Catalog/FileLayout.cs", "about": "file and folder names from fields, safe on Windows, macOS and Linux" },
+    { "path": "src/Core/Catalog/DownloadPlanner.cs", "about": "chosen ordinals -> DownloadItem list, hosts interleaved" },
+    { "path": "src/Core/Engine/VENDORED.md", "about": "where the engine comes from and how to update it" },
+    { "path": "src/App/ViewModels/MainViewModel.cs", "about": "the app's state: loading, filters, results, the download list, the run" },
+    { "path": "src/App/Views/MainWindow.axaml", "about": "the one window" },
+    { "path": "tests/", "about": "xunit v3 tests; real-data and headless-window tests run when sites/dist/data/v1 exists" },
+    { "path": "publish.sh", "about": "self-contained trimmed single-file builds per platform into dist/" },
+    { "path": "tool/check-engine.sh", "about": "diff the vendored engine against an emunas checkout" }
+  ]
+}

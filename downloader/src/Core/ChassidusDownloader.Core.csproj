@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- No UI here: the catalog (the archive's published data) and the vendored download engine. Tested in tests/. -->
+  <PropertyGroup>
+    <RootNamespace>Chassidus.Downloader</RootNamespace>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ChassidusDownloader.Tests" />
+  </ItemGroup>
+</Project>

@@ -10,7 +10,7 @@ export interface Playback {
   sources: PlaySource[];
   /** The source site's page; shown on every recording, and instead of a player when `sources` is empty. */
   link: SourceLink | null;
-  /** Offer a download of `sources[0]` (R2 only today). */
+  /** Offer a download of `sources[0]` (every source since owner decision 15; the committed fixture predates it: R2 only). */
   download: boolean;
 }
 

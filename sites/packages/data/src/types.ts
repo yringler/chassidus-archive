@@ -371,6 +371,13 @@ export interface AudioIndex {
   link_bases: string[];
   lb: (number | null)[];
   lu: (string | null)[];
+  /**
+   * 1 when the row's `play` file may be downloaded (`RecordingDetail.download`: the `download` switch of
+   * `play`'s source in `config/audio-policy.json`), else 0. Read by the desktop downloader
+   * (`../../downloader/`), which offers only these rows for download. Added 2026-12-15; absent in older
+   * builds and the fixture.
+   */
+  dl?: (0 | 1)[];
 }
 
 // ---------------------------------------------------------------------------
@@ -659,7 +666,7 @@ export interface RecordingDetail {
   alts: PlaySource[];
   /** The source site's page for this recording; null with the source in `hide` mode. */
   link: SourceLink | null;
-  /** `download` of `play`'s source in the audio policy (true only for R2 today). */
+  /** `download` of `play`'s source in the audio policy (true for every source since owner decision 15, 2026-12-15). */
   download: boolean;
   /** Teacher catalog columns; null for unified rows. */
   teacher: TeacherFields | null;
