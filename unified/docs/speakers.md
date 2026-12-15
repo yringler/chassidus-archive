@@ -12,7 +12,7 @@ Data-gaps gap 18 (`../../sites/docs/integration-todo.md`). Rules: `scripts/speak
 
 **Style.** Each name keeps its source's title. HM styles every author "Reb …" (ר'); otzer calls every presenter הרב, and its ID3 tags say "Rabbi …". So `name_en` is "Reb Yoel Kahn" for an HM speaker and "Rabbi Boruch Wilhelm" for an otzer-only one, matching their `name_he` (ר' … / הרב …). The spelling is the tag's own: "Boruch" (298 of 716 files; 415 are tagged in Hebrew and 3 are blank), not the "Baruch" the baruch-wilhelm mini-site had guessed.
 
-**After [V]:** 191 `hm_author`, 14 `id3_artist`, 2 `override`, 0 null (207 speakers).
+**After [V]:** 190 `hm_author`, 14 `id3_artist`, 3 `override`, 0 null (207 speakers).
 
 | Speaker | Hebrew | `name_en` | method | evidence |
 |---|---|---|---|---|
@@ -30,10 +30,11 @@ Data-gaps gap 18 (`../../sites/docs/integration-todo.md`). Rules: `scripts/speak
 | 1702 | הרב שלום דוד סגל | Rabbi Sholom Dovid Segal | id3_artist | 6 of 6 |
 | 1715 | הרב מיכאל טייב | Rabbi Michoel Tayeb | id3_artist | 95 of 95 |
 | 1884 | הרב אפרים פיקרסקי | Rabbi Efraim Piekarski | id3_artist | 18 `Efraim`, 7 `Ephraim` (HM spells it Ephraim) |
+| 58 | ר' חיים שלום דייטש | Reb Chaim Shalom Deitch | override | owner's spelling (2026-12-15); HM and the ID3 tags spell it `Deutch` |
 | 1759 | הרב שמואל רסקין | Rabbi Shmuel Raskin | override | no class in the capture, so no tag |
 | 1843 | הרב יעקב יוסף קופרמאן | Rabbi Yaakov Yosef Kuperman | override | only tag `R' Y Y/Kuperman` (initials, rejected) |
 
-What the rule can get wrong: a minority spelling may be the better one (Piekarski: the tags prefer `Efraim`, HM `Ephraim`), and a tag is whatever the uploader typed. The two hand names are transliterations of the Hebrew, for owner review. A `name_en:<speaker_id>` decision in `overrides/speakers.json` replaces any name.
+What the rule can get wrong: a minority spelling may be the better one (Piekarski: the tags prefer `Efraim`, HM `Ephraim`), and a tag is whatever the uploader typed. The two hand names for 1759 and 1843 are transliterations of the Hebrew, for owner review; 58 is the owner's spelling. A `name_en:<speaker_id>` decision in `overrides/speakers.json` replaces any name.
 
 ## Reb Chaim Wolosow: HM authors 217 and 218 merged
 
