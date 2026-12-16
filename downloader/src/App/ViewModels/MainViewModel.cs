@@ -27,6 +27,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private int _planned;
     private int _queryVersion;
     private bool _suppressQuery;
+    private bool _refilteringSpeakers;
 
     public MainViewModel(AppSettings settings)
     {
@@ -105,7 +106,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial string SearchText { get; set; } = "";
     [ObservableProperty] public partial string SpeakerFilter { get; set; } = "";
     [ObservableProperty] public partial BrowseNodeViewModel? SelectedNode { get; set; }
+    /// <summary>The Speakers list's selection. It goes null whenever the list is refiltered, so the filter is <see cref="ChosenSpeaker"/>.</summary>
     [ObservableProperty] public partial SpeakerItemViewModel? SelectedSpeaker { get; set; }
+
+    /// <summary>The speaker the results are filtered by; changed only by picking one or clearing it, never by typing in the speaker box.</summary>
+    [ObservableProperty] public partial SpeakerItemViewModel? ChosenSpeaker { get; set; }
     [ObservableProperty] public partial Choice<string?>? SelectedSeries { get; set; }
     [ObservableProperty] public partial Choice<string?>? SelectedLanguage { get; set; }
     [ObservableProperty] public partial bool IncludeCopies { get; set; }
@@ -117,19 +122,30 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     partial void OnSearchTextChanged(string value) => QueueQuery();
     partial void OnSpeakerFilterChanged(string value) => FilterSpeakers();
     partial void OnSelectedNodeChanged(BrowseNodeViewModel? value) => NewScope();
-    partial void OnSelectedSpeakerChanged(SpeakerItemViewModel? value) => NewScope();
+    partial void OnSelectedSpeakerChanged(SpeakerItemViewModel? value)
+    {
+        if (!_refilteringSpeakers && value is not null) ChosenSpeaker = value;
+    }
+
+    partial void OnChosenSpeakerChanged(SpeakerItemViewModel? value) => NewScope();
     partial void OnSelectedSeriesChanged(Choice<string?>? value) => RunQuery();
     partial void OnSelectedLanguageChanged(Choice<string?>? value) => RunQuery();
     partial void OnIncludeCopiesChanged(bool value) => RunQuery();
 
     [RelayCommand] private void ClearSubject() => SelectedNode = null;
-    [RelayCommand] private void ClearSpeaker() => SelectedSpeaker = null;
+    [RelayCommand]
+    private void ClearSpeaker()
+    {
+        ChosenSpeaker = null;
+        SelectedSpeaker = null;
+    }
 
     [RelayCommand]
     private void ClearFilters()
     {
         _suppressQuery = true;
         SelectedNode = null;
+        ChosenSpeaker = null;
         SelectedSpeaker = null;
         SearchText = "";
         SelectedLanguage = Languages[0];
@@ -149,9 +165,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void FilterSpeakers()
     {
         var words = TextNormalizer.QueryWords(SpeakerFilter);
-        Speakers.Clear();
-        foreach (var s in _allSpeakers.Where(s => words.All(w => s.SearchText.Contains(w, StringComparison.Ordinal))))
-            Speakers.Add(s);
+        _refilteringSpeakers = true;
+        try
+        {
+            Speakers.Clear();
+            foreach (var s in _allSpeakers.Where(s => words.All(w => s.SearchText.Contains(w, StringComparison.Ordinal))))
+                Speakers.Add(s);
+            SelectedSpeaker = ChosenSpeaker is { } c && Speakers.Contains(c) ? c : null;
+        }
+        finally
+        {
+            _refilteringSpeakers = false;
+        }
     }
 
     private void QueueQuery()
@@ -167,7 +192,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private RecordingQuery CurrentQuery(bool withSeries) => new(
         SearchText,
-        SelectedSpeaker?.Row.Id,
+        ChosenSpeaker?.Row.Id,
         SelectedNode?.SubjectIndex,
         withSeries ? SelectedSeries?.Value : null,
         SelectedLanguage?.Value,
@@ -226,7 +251,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         var parts = new List<string>();
         if (SelectedNode is { } n) parts.Add(n.Title);
-        if (SelectedSpeaker is { } s) parts.Add(s.Name);
+        if (ChosenSpeaker is { } s) parts.Add(s.Name);
         if (q.SeriesId is not null && SelectedSeries is { } se) parts.Add(se.Label);
         if (SelectedLanguage?.Value is not null) parts.Add(SelectedLanguage.Label);
         if (!string.IsNullOrWhiteSpace(q.Text)) parts.Add($"“{q.Text.Trim()}”");

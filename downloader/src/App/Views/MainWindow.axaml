@@ -69,8 +69,8 @@
           <WrapPanel>
             <Button Content="{Binding SelectedNode.Title, StringFormat='✕  {0}', FallbackValue=''}" Command="{Binding ClearSubjectCommand}"
                     IsVisible="{Binding SelectedNode, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,6,0" />
-            <Button Content="{Binding SelectedSpeaker.Name, StringFormat='✕  {0}', FallbackValue=''}" Command="{Binding ClearSpeakerCommand}"
-                    IsVisible="{Binding SelectedSpeaker, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,6,0" />
+            <Button Content="{Binding ChosenSpeaker.Name, StringFormat='✕  {0}', FallbackValue=''}" Command="{Binding ClearSpeakerCommand}"
+                    IsVisible="{Binding ChosenSpeaker, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,6,0" />
             <ComboBox MinWidth="260" MaxWidth="520" ItemsSource="{Binding SeriesChoices}" SelectedItem="{Binding SelectedSeries}"
                       IsVisible="{Binding SeriesChoices.Count}" PlaceholderText="Series" />
           </WrapPanel>

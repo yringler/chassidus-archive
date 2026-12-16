@@ -48,6 +48,16 @@ public class UiTests
         Assert.All(vm.Results, r => Assert.Equal("Reb Yoel Kahn", r.Speaker));
         Assert.True(vm.SeriesChoices.Count > 1);
 
+        // Typing in the speaker box (which rebuilds the list and clears its selection) keeps the speaker filter.
+        var withSpeaker = vm.Results.Count;
+        vm.SpeakerFilter = "gur";
+        await Settle(vm);
+        Assert.Equal(8, vm.ChosenSpeaker?.Row.Id);
+        Assert.Equal(withSpeaker, vm.Results.Count);
+        vm.SpeakerFilter = "";
+        await Settle(vm);
+        Assert.Equal(8, vm.SelectedSpeaker?.Row.Id);
+
         vm.SelectedSeries = vm.SeriesChoices[1];
         await Settle(vm);
         Assert.True(vm.CanSelectAll);

@@ -87,8 +87,8 @@ public sealed class FileDownloader(HttpClient http, VerifiedStore verified, ILog
             long before = PartLength(p);
             try
             {
-                await FetchAsync(p, progress, ct).ConfigureAwait(false);
-                await VerifyAndFinishAsync(p, progress, ct).ConfigureAwait(false);
+                var lengthKnown = await FetchAsync(p, progress, ct).ConfigureAwait(false);
+                await VerifyAndFinishAsync(p, lengthKnown, progress, ct).ConfigureAwait(false);
                 return FileOutcome.Downloaded;
             }
             catch (Exception e) when (!ct.IsCancellationRequested && e is not DownloadException { IsFatal: true })
@@ -133,7 +133,8 @@ public sealed class FileDownloader(HttpClient http, VerifiedStore verified, ILog
         return false;
     }
 
-    private async Task FetchAsync(PlannedFile p, IFileProgress progress, CancellationToken ct)
+    /// <summary>Fetches into the .part file. Returns whether the file's length was known (catalog or server); false means only a normal end of the body vouches for it.</summary>
+    private async Task<bool> FetchAsync(PlannedFile p, IFileProgress progress, CancellationToken ct)
     {
         var f = p.File;
         long have = PartLength(p);
@@ -146,7 +147,7 @@ public sealed class FileDownloader(HttpClient http, VerifiedStore verified, ILog
         if (f.Size is { } known)
         {
             progress.Length(known);
-            if (have == known) return;
+            if (have == known) return true;
         }
 
         Local(() => Directory.CreateDirectory(Path.GetDirectoryName(p.FullPath)!));
@@ -154,7 +155,13 @@ public sealed class FileDownloader(HttpClient http, VerifiedStore verified, ILog
         if (have > 0) log.Write($"{f.Path}: resuming at {have}{(f.Size is { } sz ? $" of {sz}" : "")} bytes");
 
         using var req = new HttpRequestMessage(HttpMethod.Get, f.Url);
-        if (have > 0) req.Headers.Range = new RangeHeaderValue(have, null);
+        if (have > 0)
+        {
+            req.Headers.Range = new RangeHeaderValue(have, null);
+            // If-Range: if the server's file changed since the .part was started, it answers 200 with the whole
+            // new file instead of appending new bytes to the old start.
+            if (ReadValidator(p) is { } validator) req.Headers.IfRange = validator;
+        }
 
         using var headersCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         headersCts.CancelAfter(_s.ReadTimeout);
@@ -194,6 +201,7 @@ public sealed class FileDownloader(HttpClient http, VerifiedStore verified, ILog
                     expected = len;
                 }
                 start = 0;
+                WriteValidator(p, res);
             }
             else if (res.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable)
             {
@@ -214,13 +222,14 @@ public sealed class FileDownloader(HttpClient http, VerifiedStore verified, ILog
         }
 
         var got = PartLength(p);
-        if (expected is null) return; // no length anywhere: the body ended normally, so it is all there
+        if (expected is null) return false; // no length anywhere: the body ended normally, which is all we can go by
         if (got < expected) throw new DownloadException(ErrorKind.Network, $"connection ended at {got} of {expected} bytes");
         if (got > expected)
         {
             Local(() => File.Delete(p.PartPath));
             throw new DownloadException(ErrorKind.Changed, $"got {got} bytes, expected {expected}");
         }
+        return true;
     }
 
     private async Task CopyAsync(HttpResponseMessage res, PlannedFile p, long start, long? expected, IFileProgress progress, CancellationToken ct)
@@ -276,7 +285,7 @@ public sealed class FileDownloader(HttpClient http, VerifiedStore verified, ILog
         }
     }
 
-    private async Task VerifyAndFinishAsync(PlannedFile p, IFileProgress progress, CancellationToken ct)
+    private async Task VerifyAndFinishAsync(PlannedFile p, bool lengthKnown, IFileProgress progress, CancellationToken ct)
     {
         var f = p.File;
         if (f.Md5 is not null)
@@ -291,8 +300,61 @@ public sealed class FileDownloader(HttpClient http, VerifiedStore verified, ILog
         }
         var length = PartLength(p);
         Local(() => File.Move(p.PartPath, p.FullPath, overwrite: true));
+        DeleteValidator(p);
         if (f.Md5 is not null) verified.MarkVerified(f.Path, f.Md5);
-        else if (f.Size is null) verified.MarkComplete(f.Path, length);
+        else if (f.Size is null && lengthKnown) verified.MarkComplete(f.Path, length);
+        // With no length and no MD5, a connection closed early looks like a normal end: keep the file but don't
+        // remember it as complete, so the next run fetches it again.
+        else if (f.Size is null) log.Write($"{f.Path}: no length from the server and no MD5; kept, but it will be fetched again next time");
+    }
+
+    /// <summary>Next to <c>&lt;name&gt;.part</c>: the ETag (strong only) or Last-Modified of the response it came from.</summary>
+    private static string ValidatorPath(PlannedFile p) => p.PartPath + ".validator";
+
+    private void WriteValidator(PlannedFile p, HttpResponseMessage res)
+    {
+        string? value = res.Headers.ETag is { IsWeak: false } etag ? etag.Tag
+            : res.Content.Headers.LastModified is { } lm ? lm.ToString("R", System.Globalization.CultureInfo.InvariantCulture)
+            : null;
+        try
+        {
+            if (value is null) File.Delete(ValidatorPath(p));
+            else File.WriteAllText(ValidatorPath(p), value);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Without it a resume is unconditional, as before; the size and MD5 checks still apply.
+            log.Write($"{p.File.Path}: could not save the resume validator: {e.Message}");
+        }
+    }
+
+    private static RangeConditionHeaderValue? ReadValidator(PlannedFile p)
+    {
+        try
+        {
+            var path = ValidatorPath(p);
+            if (!File.Exists(path)) return null;
+            var v = File.ReadAllText(path).Trim();
+            if (v.StartsWith('"') && EntityTagHeaderValue.TryParse(v, out var tag)) return new RangeConditionHeaderValue(tag);
+            if (DateTimeOffset.TryParseExact(v, "R", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date))
+                return new RangeConditionHeaderValue(date);
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private static void DeleteValidator(PlannedFile p)
+    {
+        try
+        {
+            File.Delete(ValidatorPath(p));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 
     public static async Task<string> Md5Async(string path, CancellationToken ct)
