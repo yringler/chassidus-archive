@@ -80,7 +80,11 @@ export class MsPlayer extends HTMLElement {
     <button part="close" data-a="close">${svg(ICON.close)}</button>
   </div>
 </div><audio preload="none"></audio>`;
-    this.core = new PlayerCore(root.querySelector('audio') as HTMLAudioElement, { store });
+    // Inside the family app the download button goes before the speed menu (@tlt/ui player/app.ts).
+    this.core = new PlayerCore(root.querySelector('audio') as HTMLAudioElement, {
+      store,
+      downloadBefore: root.querySelector('[part~="speed"]'),
+    });
     const c = this.core;
     c.addEventListener('state', () => this.paint());
     c.addEventListener('time', (e) => {

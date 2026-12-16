@@ -197,16 +197,31 @@ export function langSnippetFromConfig(configPath?: string): { snippet: string; h
 
 /** Bundles `<tlt-player>` (core included) as one minified ES module; returns its code. */
 export async function bundlePlayer(): Promise<string> {
+  return (await bundlePlayerFiles()).main;
+}
+
+/**
+ * `player.js` and its chunks: the code the player loads only inside the Torah Learning Tools family app
+ * (`src/player/app.ts`: native audio and downloads), imported by `player.js` as `./<name>`. Serve every chunk under
+ * its own name (it carries a content hash) in the same folder as `player.js`.
+ */
+export async function bundlePlayerFiles(): Promise<{ main: string; chunks: { name: string; text: string }[] }> {
   const r = await esbuild({
-    entryPoints: [join(UI_ROOT, 'src/player/index.ts')],
+    entryPoints: { player: join(UI_ROOT, 'src/player/index.ts') },
     bundle: true,
     minify: true,
     format: 'esm',
+    splitting: true,
+    outdir: '/player',
+    chunkNames: 'player-[name]-[hash]',
     target: 'es2022',
     write: false,
     legalComments: 'none',
   });
-  return r.outputFiles[0]!.text;
+  const name = (f: { path: string }) => f.path.slice(f.path.lastIndexOf('/') + 1);
+  const main = r.outputFiles.find((f) => name(f) === 'player.js');
+  if (!main) throw new Error('esbuild produced no player.js');
+  return { main: main.text, chunks: r.outputFiles.filter((f) => f !== main).map((f) => ({ name: name(f), text: f.text })) };
 }
 
 /** Writes css/, fonts/, icons/, player.js and lang.json for the given sites into `out`. */
@@ -215,6 +230,8 @@ export async function buildUi(out: string, sites: readonly MainSite[] = MAIN_SIT
   for (const site of sites) writeFileSync(join(out, `css/${site}.css`), await siteCss(site));
   for (const f of fontFiles()) copyFileSync(f.from, join(out, 'fonts', f.file));
   for (const f of readdirSync(join(UI_ROOT, 'icons'))) copyFileSync(join(UI_ROOT, 'icons', f), join(out, 'icons', f));
-  writeFileSync(join(out, 'player.js'), await bundlePlayer());
+  const player = await bundlePlayerFiles();
+  writeFileSync(join(out, 'player.js'), player.main);
+  for (const c of player.chunks) writeFileSync(join(out, c.name), c.text);
   writeFileSync(join(out, 'lang.json'), JSON.stringify(langSnippetFromConfig(), null, 1) + '\n');
 }

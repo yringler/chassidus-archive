@@ -10,7 +10,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { Luach, RecordingDetail, RecordingIndex, Speaker, Subject, DetailChunk } from '@tlt/data/types';
-import { bundlePlayer, fontFiles, langSnippetFromConfig, siteCss } from '@tlt/ui/node';
+import { bundlePlayerFiles, fontFiles, langSnippetFromConfig, siteCss } from '@tlt/ui/node';
 import { buildClient } from '../build';
 
 export const SITES = resolve(import.meta.dirname, '../../../../..');
@@ -55,7 +55,9 @@ export async function makeSite(root: string): Promise<Site> {
   mkdirSync(join(root, 'assets'), { recursive: true });
   const client = await buildClient({ outdir: join(root, 'assets') });
   mkdirSync(join(root, 'assets/ui/css'), { recursive: true });
-  writeFileSync(join(root, 'assets/ui/player.js'), await bundlePlayer());
+  const player = await bundlePlayerFiles();
+  writeFileSync(join(root, 'assets/ui/player.js'), player.main);
+  for (const c of player.chunks) writeFileSync(join(root, 'assets/ui', c.name), c.text);
   writeFileSync(join(root, 'assets/ui/css/archive.css'), await siteCss('archive', { fontBase: '../fonts' }));
   mkdirSync(join(root, 'assets/ui/fonts'));
   for (const f of fontFiles()) cpSync(f.from, join(root, 'assets/ui/fonts', f.file));

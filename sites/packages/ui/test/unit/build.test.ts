@@ -6,6 +6,7 @@ import { langSnippet } from '../../src/lang';
 import {
   SITES_ROOT,
   bundlePlayer,
+  bundlePlayerFiles,
   cspHash,
   fontFiles,
   langSnippetFromConfig,
@@ -63,9 +64,21 @@ describe('fonts and icons', () => {
 });
 
 describe('<tlt-player> bundle', () => {
-  it('is under 4 KB gzip', async () => {
+  // 4 KB until 2026-12-16; the family app's hook (a dynamic import of the app chunk and the media seam) added
+  // about 150 bytes. Everything the app needs is in that chunk, which only the app loads.
+  it('is under 4.25 KB gzip', async () => {
     const js = await bundlePlayer();
-    expect(gzipSync(js, { level: 9 }).length).toBeLessThan(4096);
+    expect(gzipSync(js, { level: 9 }).length).toBeLessThan(4352);
+  });
+
+  it('keeps the family app code in its own chunk', async () => {
+    const { main, chunks } = await bundlePlayerFiles();
+    expect(chunks).toHaveLength(1);
+    const chunk = chunks[0]!;
+    expect(chunk.name).toMatch(/^player-app-[A-Z0-9]+\.js$/);
+    expect(main).toContain(`./${chunk.name}`);
+    expect(main).not.toContain('audio.load');
+    expect(chunk.text).toContain('audio.load');
   });
 });
 

@@ -6,6 +6,8 @@ The three main sites' identities on Web Awesome 3.16.0 (free tier), the player c
 |---|---|
 | `src/player/core.ts` | `PlayerCore`: drives one `<audio>`, renders nothing. Shared with the explorer and the mini-sites |
 | `src/player/store.ts` | `PositionStore`: positions, finished set, speed in `localStorage` |
+| `src/player/app.ts`, `app-audio.ts`, `download.ts` | Inside the family app only (`window.TLTFamily.audio`): the core plays through the app's native player (`AppAudio`) and the player gets a `<tlt-download>` button. The core loads `app.ts` with a dynamic import, so it is a separate chunk (`player-app-<hash>.js`, `ms.app-<hash>.js`) that a browser never fetches. `<tlt-download>` is also `@tlt/ui/download` for Explore's player bar |
+| `src/family/contract.ts` | Byte copy of torahlearningtools `apps/family/contract/tlt-family.ts` (the app↔page contract). Copy it over when that file changes; never edit it here |
 | `src/player/element.ts` | `<tlt-player>`, the archive's light-DOM shell over the core; `src/player/index.ts` is the bundle entry |
 | `src/lang.ts` | the `<head>` language snippet generator, `setUiLang`, `langSwitchHtml` |
 | `src/icons.ts` | `registerLocalIcons()` for `<wa-icon>`; the icon names |
@@ -37,7 +39,7 @@ Each stylesheet is, in order: Web Awesome's `layers.css`, the theme with its pal
 
 On a phone (`max-width: 30rem`) the player is one row (play, title and seek, time, a chevron); the chevron is a CSS-only checkbox (`.tlt-p-x`, no script) that shows the skip, previous/next and speed controls on a second row. Explore's player bar uses the same checkbox.
 
-Sizes (measured 2026-12-10, gzip -9): archive CSS 73 KB, **11.5 KB gzip**; home 69 KB, **10.9 KB gzip**; explore (with utilities) 107 KB, **16.5 KB gzip**. `player.js` (core + element) 10.1 KB, **4,092 bytes gzip** against the 4,096-byte budget, which `test/unit/build.test.ts` enforces; there are only four bytes to spare, so new player features belong in the core's callers or need something removed. Fonts: Frank Ruhl Libre Hebrew 18.7 KB + Latin 44.3 KB, Rubik Hebrew 9.3 KB + Latin 35.3 KB; a file loads only when a glyph in its `unicode-range` is used. The language snippet is about 450 bytes (concept-static.md estimated 300).
+Sizes (measured 2026-12-10, gzip -9): archive CSS 73 KB, **11.5 KB gzip**; home 69 KB, **10.9 KB gzip**; explore (with utilities) 107 KB, **16.5 KB gzip**. `player.js` (core + element) 10.1 KB, **4,092 bytes gzip** before the family-app hook (2026-12-16), about 4,240 after it, against the 4,352-byte (4.25 KB) budget that `test/unit/build.test.ts` enforces; new player features belong in the core's callers, or in a lazily imported chunk like `app.ts`. Fonts: Frank Ruhl Libre Hebrew 18.7 KB + Latin 44.3 KB, Rubik Hebrew 9.3 KB + Latin 35.3 KB; a file loads only when a glyph in its `unicode-range` is used. The language snippet is about 450 bytes (concept-static.md estimated 300).
 
 ## The three identities
 

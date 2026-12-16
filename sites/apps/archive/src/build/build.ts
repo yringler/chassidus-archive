@@ -117,6 +117,8 @@ export async function buildArchive(args: Args): Promise<void> {
   cpSync(ui.iconDir, join(assetsDir, 'ui/icons'), { recursive: true });
   put('archive.css', ui.css + '\n' + readFileSync(join(HERE, 'page.css'), 'utf8'));
   put('player.js', ui.player, 'js');
+  // Imported by player.js as ./<name> inside the family app only; the names already carry a content hash.
+  for (const c of ui.playerChunks) writeFileSync(join(assetsDir, 'js', c.name), c.text);
   put('favicon.svg', FAVICON);
   // The language snippet as a tiny render-blocking classic script (immutable, cached): no flash
   // of the wrong direction, and 0.5 KB less in every page than inlining it.

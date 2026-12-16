@@ -5,6 +5,7 @@ import { router } from './lib/router.svelte';
 import { data } from './lib/data.svelte';
 import { engine } from './lib/engine.svelte';
 import { player } from './lib/player.svelte';
+import { defineTltDownload } from './lib/ui-kit';
 
 try {
   const s = localStorage.getItem('tlt:scheme');
@@ -19,6 +20,7 @@ try {
 router.sync();
 const target = document.getElementById('app')!;
 target.textContent = '';
+defineTltDownload();
 mount(App, { target });
 
 void data
