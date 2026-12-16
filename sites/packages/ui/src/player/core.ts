@@ -136,8 +136,12 @@ export class PlayerCore extends EventTarget {
     this.#bind(audio);
     addEventListener('pagehide', () => this.save(true), { signal: this.#off.signal });
     if (this.#o.mediaSession) this.#session(navigator.mediaSession);
-    if (this.#o.app && globalThis.window?.TLTFamily?.audio) {
-      void import('./app').then((m) => m.adopt(this, options.downloadBefore));
+    const w = globalThis.window;
+    if (this.#o.app && w) {
+      // Inside the family app: play through it (a lazy chunk; see app.ts). TLTFamily may arrive late (`attached`).
+      const app = () => w.TLTFamily?.audio && void import('./app').then((m) => m.adopt(this, options.downloadBefore));
+      if (w.TLTFamily) app();
+      else w.addEventListener('tltfamily', app, { once: true });
     }
   }
 

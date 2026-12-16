@@ -5,7 +5,12 @@ import { adopt } from '../../src/player/app';
 import { PlayerCore, PositionStore, type KeyValueStorage, type Track } from '../../src/index';
 
 /** A stand-in for the app: a window that receives `tltfamily` events, and a global that records posts. */
-function fakeApp(settings: Record<string, unknown> = { downloads: true, backgroundAudio: true }) {
+function fakeApp(
+  settings: Record<string, unknown> = {
+    downloads: true,
+    backgroundAudio: true,
+  },
+) {
   const w = new EventTarget() as unknown as Window;
   const posts: ToShell[] = [];
   const g = {
@@ -28,25 +33,47 @@ const track: Track = {
   artist: 'Rabbi A',
   duration: 3600,
   sources: [
-    { url: 'https://chassidus.torahlearningtools.com/a/5411.mp3', mime: 'audio/mpeg', src: 'r2' },
+    {
+      url: 'https://chassidus.torahlearningtools.com/a/5411.mp3',
+      mime: 'audio/mpeg',
+      src: 'r2',
+    },
     { url: 'https://media.heichalapp.com/5411.mp3', src: 'hm' },
   ],
 };
 
 function memory(): KeyValueStorage {
   const m = new Map<string, string>();
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) };
+  return {
+    getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => void m.set(k, v),
+    removeItem: (k) => void m.delete(k),
+  };
 }
 
 function coreWithApp() {
   const app = fakeApp();
   const audio = new AppAudio(app.g, app.w);
-  const core = new PlayerCore(audio, { store: new PositionStore('tlt:', memory()), mediaSession: false, app: false });
+  const core = new PlayerCore(audio, {
+    store: new PositionStore('tlt:', memory()),
+    mediaSession: false,
+    app: false,
+  });
   return { ...app, audio, core };
 }
 
 const player = (session: string, state: string, position = 0, extra: Record<string, unknown> = {}): FromShell =>
-  ({ type: 'audio.player', session, id: '5411', state, position, duration: 3600, rate: 1, local: false, ...extra }) as FromShell;
+  ({
+    type: 'audio.player',
+    session,
+    id: '5411',
+    state,
+    position,
+    duration: 3600,
+    rate: 1,
+    local: false,
+    ...extra,
+  }) as FromShell;
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -69,7 +96,10 @@ describe('audioTrack', () => {
       artist: 'Rabbi A',
       duration: 3600,
       sources: [
-        { url: 'https://chassidus.torahlearningtools.com/a/5411.mp3', mime: 'audio/mpeg' },
+        {
+          url: 'https://chassidus.torahlearningtools.com/a/5411.mp3',
+          mime: 'audio/mpeg',
+        },
         { url: 'https://media.heichalapp.com/5411.mp3' },
       ],
       page: 'https://archive.shiurim.torahlearningtools.com/r/5411/',
@@ -126,8 +156,18 @@ describe('AppAudio under the player core', () => {
     void core.play();
     expect(posts).toEqual([
       { type: 'audio.control', session: audio.session, action: 'pause' },
-      { type: 'audio.control', session: audio.session, action: 'seek', value: 100 },
-      { type: 'audio.control', session: audio.session, action: 'rate', value: 1.5 },
+      {
+        type: 'audio.control',
+        session: audio.session,
+        action: 'seek',
+        value: 100,
+      },
+      {
+        type: 'audio.control',
+        session: audio.session,
+        action: 'rate',
+        value: 1.5,
+      },
       { type: 'audio.control', session: audio.session, action: 'play' },
     ]);
   });
@@ -153,7 +193,7 @@ describe('AppAudio under the player core', () => {
     expect(core.state).toBe('paused');
   });
 
-  it('takes over the app\'s session for the same recording after a navigation', () => {
+  it("takes over the app's session for the same recording after a navigation", () => {
     const { core, push, audio, posts } = coreWithApp();
     core.load(track);
     push(player('old-page', 'playing', 300));
@@ -163,13 +203,45 @@ describe('AppAudio under the player core', () => {
     expect(posts).toEqual([{ type: 'audio.control', session: 'old-page', action: 'pause' }]);
   });
 
+  it("takes over without seeking back to the page's saved start when the data has no duration", () => {
+    const { core, push, audio, posts } = coreWithApp();
+    core.load({ ...track, duration: null }, { start: 295 });
+    push(player('old-page', 'playing', 300));
+    expect(audio.session).toBe('old-page');
+    expect(core.time).toBe(300);
+    expect(posts).toEqual([]);
+  });
+
+  it('plays again from the start after the end', async () => {
+    const { core, push, audio, posts } = coreWithApp();
+    core.load(track);
+    await core.play();
+    push(player(audio.session, 'playing', 3590));
+    push(player(audio.session, 'ended', 3600));
+    posts.length = 0;
+    await core.play();
+    expect(posts).toEqual([
+      expect.objectContaining({
+        type: 'audio.load',
+        session: audio.session,
+        start: 0,
+      }),
+    ]);
+    push(player(audio.session, 'playing', 1));
+    expect(core.time).toBe(1);
+  });
+
   it('a new track releases the previous file unless it had ended', async () => {
     const { core, posts, push, audio } = coreWithApp();
     core.load(track);
     await core.play();
     push(player(audio.session, 'playing', 5));
     posts.length = 0;
-    core.load({ ...track, id: '2', sources: [{ url: 'https://chassidus.torahlearningtools.com/a/2.mp3' }] });
+    core.load({
+      ...track,
+      id: '2',
+      sources: [{ url: 'https://chassidus.torahlearningtools.com/a/2.mp3' }],
+    });
     expect(posts).toEqual([{ type: 'audio.control', session: audio.session, action: 'stop' }]);
   });
 });
@@ -194,7 +266,11 @@ describe('adopt (the chunk the core loads inside the app)', () => {
       play: async () => {},
       pause: el.pause,
     });
-    const core = new PlayerCore(fakeEl, { store: new PositionStore('tlt:', memory()), mediaSession: false, app: false });
+    const core = new PlayerCore(fakeEl, {
+      store: new PositionStore('tlt:', memory()),
+      mediaSession: false,
+      app: false,
+    });
     core.load(track, { start: 120 });
     adopt(core);
     expect(core.audio).toBeInstanceOf(AppAudio);
@@ -202,6 +278,67 @@ describe('adopt (the chunk the core loads inside the app)', () => {
     expect(app.posts).toEqual([]);
     void core.play();
     expect(app.posts[0]).toMatchObject({ type: 'audio.load', start: 120 });
+  });
+
+  it('repeats play and playing on the replaced element, for page scripts that watch the document', async () => {
+    const app = fakeApp();
+    vi.stubGlobal('window', app.w);
+    const seen: string[] = [];
+    const fakeEl = Object.assign(new EventTarget(), {
+      isConnected: true,
+      src: '',
+      currentSrc: '',
+      currentTime: 0,
+      duration: NaN,
+      paused: true,
+      ended: false,
+      readyState: 0,
+      playbackRate: 1,
+      defaultPlaybackRate: 1,
+      preload: 'none',
+      getAttribute: () => null,
+      play: async () => {},
+      pause: () => {},
+    });
+    for (const t of ['play', 'playing']) fakeEl.addEventListener(t, () => seen.push(t));
+    const core = new PlayerCore(fakeEl, {
+      store: new PositionStore('tlt:', memory()),
+      mediaSession: false,
+      app: false,
+    });
+    core.load(track);
+    adopt(core);
+    await core.play();
+    app.push(player((core.audio as AppAudio).session, 'playing', 1));
+    expect(seen).toEqual(['play', 'playing']);
+  });
+
+  it('the core loads it when TLTFamily arrives late', async () => {
+    const w = new EventTarget() as unknown as Window;
+    vi.stubGlobal('window', w);
+    const fakeEl = Object.assign(new EventTarget(), {
+      src: '',
+      currentSrc: '',
+      currentTime: 0,
+      duration: NaN,
+      paused: true,
+      ended: false,
+      readyState: 0,
+      playbackRate: 1,
+      defaultPlaybackRate: 1,
+      preload: 'none',
+      getAttribute: () => null,
+      play: async () => {},
+      pause: () => {},
+    });
+    const core = new PlayerCore(fakeEl, {
+      store: new PositionStore('tlt:', memory()),
+      mediaSession: false,
+    });
+    const app = fakeApp();
+    (w as unknown as { TLTFamily: unknown }).TLTFamily = app.g;
+    w.dispatchEvent(new CustomEvent('tltfamily', { detail: { type: 'attached' } }));
+    await vi.waitFor(() => expect(core.audio).toBeInstanceOf(AppAudio));
   });
 
   it('does nothing outside the app', () => {

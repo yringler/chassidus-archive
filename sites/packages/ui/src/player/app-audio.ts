@@ -74,6 +74,8 @@ export class AppAudio extends EventTarget implements PlayerMedia {
   #rate = 1;
   /** The app has this session's file loaded (a later play or seek is a control, not a load). */
   #loaded = false;
+  /** Taken over from the app until its first metadata: the app's position wins over the core's start position. */
+  #adopting = false;
 
   constructor(g: TLTFamilyGlobal, w: Window) {
     super();
@@ -90,7 +92,9 @@ export class AppAudio extends EventTarget implements PlayerMedia {
 
   /** A new file: nothing is sent until `play()`, so showing a player never takes over what the app is playing. */
   set src(v: string) {
-    if (v === this.#src) return;
+    // The same file again while the app is playing it is nothing new. After it ended (a replay) or before it loaded,
+    // it starts over like an <audio> element's reload.
+    if (v === this.#src && this.#loaded && !this.#ended) return;
     // The previous file is still loaded in the app: release it, unless it simply ended (the next load replaces it).
     if (this.#loaded && !this.#ended) this.#post({ type: 'audio.control', session: this.session, action: 'stop' });
     this.#src = v;
@@ -100,6 +104,7 @@ export class AppAudio extends EventTarget implements PlayerMedia {
     this.#paused = true;
     this.#ended = false;
     this.#ready = 0;
+    this.#adopting = false;
     // The data knows the duration: report "metadata" now, so the core places its start position before the first
     // play (it then goes out with audio.load instead of as a seek after it).
     const d = this.track?.duration;
@@ -123,6 +128,11 @@ export class AppAudio extends EventTarget implements PlayerMedia {
   }
 
   set currentTime(t: number) {
+    if (this.#adopting) {
+      // The core placing its saved start on a recording the app is already playing: keep the app's position.
+      this.#fire('timeupdate');
+      return;
+    }
     this.#time = Math.max(0, t);
     if (this.#loaded) this.#post({ type: 'audio.control', session: this.session, action: 'seek', value: this.#time });
     this.#fire('seeked');
@@ -210,6 +220,8 @@ export class AppAudio extends EventTarget implements PlayerMedia {
       if (!live || this.#loaded || !this.track || d.id !== this.track.id) return;
       this.session = d.session;
       this.#loaded = true;
+      if (Number.isFinite(d.position)) this.#time = d.position;
+      this.#adopting = this.#ready < 1;
     }
     if (d.rate && d.rate !== this.#rate) {
       this.#rate = d.rate;
@@ -220,6 +232,7 @@ export class AppAudio extends EventTarget implements PlayerMedia {
       if (this.#ready < 1) {
         this.#ready = 4;
         this.#fire('loadedmetadata');
+        this.#adopting = false;
       } else this.#fire('durationchange');
     }
     if (d.state !== 'idle' && d.state !== 'error' && Number.isFinite(d.position)) {

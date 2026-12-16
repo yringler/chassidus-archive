@@ -16,7 +16,18 @@ export function adopt(core: PlayerCore, downloadBefore?: Element | null): void {
   const start = core.time;
   const autoplay = !old.paused;
   old.pause();
-  core.useMedia(new AppAudio(g, window));
+  const media = new AppAudio(g, window);
+  // Page scripts watch the document for an <audio>'s `play` and `playing` (the archive's boot.js loads nav.js on the
+  // first `playing`; nav.js pauses the other players on `play`): repeat them on the element the app replaced.
+  if (old instanceof EventTarget && 'isConnected' in old) {
+    const el = old as unknown as HTMLElement;
+    for (const type of ['play', 'playing']) {
+      media.addEventListener(type, () => {
+        if (el.isConnected) el.dispatchEvent(new Event(type));
+      });
+    }
+  }
+  core.useMedia(media);
   if (track) core.load(track, { start, autoplay });
   if (!downloadBefore) return;
   defineTltDownload();

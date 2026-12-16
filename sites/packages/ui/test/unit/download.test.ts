@@ -78,6 +78,27 @@ describe('<tlt-download>', () => {
     expect(posts[2]).toEqual({ type: 'audio.remove', id: '5411' });
   });
 
+  it('a button that is moved while asking "Remove?" asks again', () => {
+    inApp();
+    const { el, button } = mount();
+    push({ type: 'audio.downloads', items: [{ id: '5411', status: 'done', progress: 1 }] });
+    button()!.click();
+    expect(button()!.textContent).toContain('Remove?');
+    el.remove();
+    document.body.append(el);
+    expect(button()!.textContent).toContain('Downloaded');
+    button()!.click();
+    expect(posts.some((p) => p.type === 'audio.remove')).toBe(false);
+  });
+
+  it('shows up when the app injects TLTFamily late', () => {
+    const { el } = mount();
+    expect(el.hidden).toBe(true);
+    inApp();
+    push({ type: 'attached' } as FromShell);
+    expect(el.hidden).toBe(false);
+  });
+
   it('a failed download offers to try again', () => {
     inApp();
     const { button } = mount();

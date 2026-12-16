@@ -110,7 +110,13 @@ export class TltDownload extends HTMLElement {
 
   connectedCallback(): void {
     this.hidden = true;
-    if (!downloadsAllowed()) return;
+    if (!downloadsAllowed()) {
+      // The app can inject TLTFamily late (contract §3.1, the `attached` event): look again then.
+      if (!globalThis.window?.TLTFamily) {
+        addEventListener('tltfamily', () => this.isConnected && this.connectedCallback(), { once: true });
+      }
+      return;
+    }
     if (!this.shadowRoot) {
       const root = this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><button part="button" type="button"></button>`;
@@ -125,6 +131,9 @@ export class TltDownload extends HTMLElement {
   disconnectedCallback(): void {
     subscribers.delete(this.#paint);
     clearTimeout(this.#confirm);
+    // A button that comes back (the player moved or remounted) asks again before removing.
+    this.#confirm = undefined;
+    this.#render();
   }
 
   #click(): void {
