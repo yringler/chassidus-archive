@@ -7,6 +7,7 @@ import type { Manifest, Registry } from '@tlt/data/types';
 import { buildHome, PAGE_BUDGET_GZIP, SITES_ROOT } from '../src/build';
 import { checkRegistry, tanyaChapters, todayMonths } from '../src/model';
 import { cardAttrs, isSafeCssValue } from '../src/render';
+import { cspHash } from '../src/ui';
 
 const FIX = join(SITES_ROOT, 'packages/data/fixtures');
 const DATA = join(FIX, 'v1');
@@ -77,8 +78,13 @@ describe('landing page on the fixture', () => {
   it('writes CSP hashes for every inline script, and the month files', async () => {
     const { html, out, model } = await build('sites.json');
     const headers = readFileSync(join(out, '_headers'), 'utf8');
-    const n = (html.match(/<script>/g) ?? []).length;
-    expect((headers.match(/'sha256-/g) ?? []).length).toBe(n);
+    const csp = /Content-Security-Policy: (.+)/.exec(headers)![1]!;
+    const inline = (page: string) => [...page.matchAll(/<script>([^]*?)<\/script>/g)].map((m) => cspHash(m[1]!));
+    // Every inline script of every page is allowed by hash, and nothing else is.
+    const hashes = new Set(['index.html', 'about.html', 'download.html', '404.html'].flatMap((p) => inline(readFileSync(join(out, p), 'utf8'))));
+    expect(inline(html).length).toBe(3);
+    for (const h of hashes) expect(csp).toContain(h);
+    expect((csp.match(/'sha256-/g) ?? []).length).toBe(hashes.size);
     const dec = JSON.parse(readFileSync(join(out, 'data/today/2026-12.json'), 'utf8'));
     expect(dec.days).toHaveLength(31);
     expect(dec.days[0].hd[0]).toBe('21 Kislev 5787');

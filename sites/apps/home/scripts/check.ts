@@ -128,6 +128,35 @@ async function main(): Promise<void> {
     }
   }
 
+  // /download with JavaScript, as a Windows visitor (the big Windows button first, its steps open).
+  // The release manifest is on the audio host, which this local server is not: the version line
+  // and sizes stay hidden, as they do when the fetch fails. No overflow, no script errors.
+  for (const lang of ['en', 'he']) {
+    for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phone', width: 390, height: 844 }]) {
+      const ctx = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+      });
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.route(/chassidus\.torahlearningtools\.com/, (r) => r.abort());
+      await page.goto(`${origin}/download?lang=${lang}`, { waitUntil: 'networkidle' });
+      const st = await page.evaluate(() => ({
+        first: document.querySelector('.dl-cell')?.getAttribute('data-platform'),
+        yours: !(document.querySelector('.dl-cell[data-match] .dl-yours') as HTMLElement | null)?.hidden,
+        open: (document.querySelector('details.dl-howto[data-platform="windows"]') as HTMLDetailsElement | null)?.open,
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+      }));
+      const tag = `download-${vp.name}-${lang}`;
+      if (st.first !== 'windows' || !st.yours || !st.open) failures.push(`${tag}: platform not highlighted ${JSON.stringify(st)}`);
+      if (st.overflow) failures.push(`${tag}: horizontal overflow`);
+      if (errors.length) failures.push(`${tag}: script errors: ${errors.join(' | ')}`);
+      await page.screenshot({ path: join(SHOTS, `${tag}.png`), fullPage: true });
+      await ctx.close();
+    }
+  }
+
   // JavaScript off: English, the fixed Today links, the `otherwise` card, every section.
   {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
@@ -143,7 +172,7 @@ async function main(): Promise<void> {
     if (!r.h1 || !r.search || r.ways !== 2 || r.cells.length < 2) failures.push(`no-JS: content missing ${JSON.stringify(r)}`);
     if (r.visibleRotate.length && r.visibleRotate.join() !== 'otherwise') failures.push(`no-JS: calendar slot shows ${r.visibleRotate.join()}`);
     await page.screenshot({ path: join(SHOTS, 'nojs-desktop.png'), fullPage: true });
-    for (const p of ['/about', '/missing-page']) {
+    for (const p of ['/about', '/download', '/missing-page']) {
       await page.goto(origin + p);
       await page.screenshot({ path: join(SHOTS, `nojs${p.replace(/\//g, '-')}.png`), fullPage: true });
     }
