@@ -1,0 +1,17 @@
+{
+ "dataset":"series",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":28,
+ "bytes":25916,
+ "fields":[
+  "key","series_key","category","layout_folder","collection","language","subject","book","series","series_en","series_name","series_no","series_no_method","book_dibur","book_year","book_year_he","book_year_method","series_has_book","series_is_book","u_rebbe",
+  "u_work","u_section","u_parsha","u_cal","u_year","u_genre","u_piece","file_count","audio_count","in_archive_count","to_upload_count","part_min","part_max","first_posted","last_posted","flags"
+ ],
+ "built_by":"mgourarie/scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-15708348113-1009512957268.jsonl","rows":28,"key_min":15708348113,"key_max":1009512957268,"bytes":25916,"sha256":"450c6da472972fae35df03255d592f21ca9cacca7ff0eb12006f91d2098b891c"}
+ ]
+}

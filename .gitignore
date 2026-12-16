@@ -14,6 +14,7 @@ otzer/data/export/
 # or drive-sync/scripts/tables.py export --project P)
 gurari/data/export/
 baras/data/export/
+mgourarie/data/export/
 
 # Fetch captures and checkpoints (never committed); see each project's raw/README.md
 /*/work/

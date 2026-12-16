@@ -1,0 +1,41 @@
+{
+  "project": "mgourarie",
+  "subject": "R' Moshe Gourarie's English shiurim (maamarim, Hemshech 5666, Tanya, Likkutei Sichos) from the public Telegram channel t.me/mgourarie: which recordings the archive already has (gurari), and the new ones uploaded to R2 as normalized MP3s",
+  "entry_doc": "README.md",
+  "facts": {
+    "source": "https://t.me/mgourarie (\"Shiurim Bais Levi Yitzchock of Pomona\"), 191 media messages 2018-07..2022-01",
+    "speaker": "Reb Moshe Eliyohu Gourarie, the same teacher as gurari/, unified speaker 73 (owner_confirmed 2026-12-16); #5 by Reb Shlomo Kaplan (unified 59)",
+    "catalogued": 186,
+    "other_speakers": "#5 R' Shlomy Kaplan included (unified 59, name_unique_in_archive); #4, #45, #48, #50, #224 left out (data/structure.json excluded_message_ids, with reasons)",
+    "series": 28,
+    "already_in_archive": "173 (same recordings as gurari Drive files; data/crosswalk/archive)",
+    "uploaded": "10 recordings, 5.4 h (2 more were uploaded, then removed when found in gurari: #143, #186)",
+    "r2": "bucket chassidus, prefix mgourarie/ (audio/<English layout>.mp3, catalog/)",
+    "public_url": "https://chassidus.torahlearningtools.com/mgourarie/ (per-file public_url in data/audio/files and R2 catalog/files.json)",
+    "originals": "not in R2; source_url (t.me link) per catalog row",
+    "stable_key": "source_id = tg:mgourarie/<message_id> (shard key: key = int(sha1(source_id)[:10], 16))",
+    "data_format": "large tables are JSONL shards + manifest.json (drive-sync/scripts/tables.py); full CSV exports in gitignored data/export/"
+  },
+  "files": [
+    {"path": "TODO.md", "about": "owner questions, decisions taken (identity, R2 keys, exclusions), what is left undone"},
+    {"path": "docs/catalog.md", "about": "what is in the channel, the structure, field derivation, anomalies"},
+    {"path": "docs/crosswalk.md", "about": "which messages the archive already has: method, tiers, chance controls, audio checks, right and wrong examples"},
+    {"path": "data/README.md", "about": "shard format, column definitions for catalog, crosswalk, audio"},
+    {"path": "data/catalog/files/manifest.json", "about": "one row per catalogued message; sharded JSONL", "key": "key = hash_key(source_id); join on source_id"},
+    {"path": "data/catalog/series/manifest.json", "about": "one row per series; sharded JSONL", "key": "key = hash_key(series_key)"},
+    {"path": "data/crosswalk/archive/manifest.json", "about": "per message: matched gurari file, chassidus.com item, unified recording, tier, method, evidence", "key": "key = hash_key(source_id); join on source_id"},
+    {"path": "data/crosswalk/summary.json", "about": "crosswalk counts by tier and category, chance runs, audio checks"},
+    {"path": "data/audio/files/manifest.json", "about": "per uploaded message: R2 key, public URL, ok, warnings, source/output audio facts; written by scripts/upload.py", "key": "key = hash_key(source_id); join on source_id"},
+    {"path": "data/audio/sync_log.csv", "about": "one line per upload run"},
+    {"path": "data/structure.json", "about": "hand-made: series, part, perek per message (ported from the owner's mapping); the owner's exclusions"},
+    {"path": "data/unified_map.json", "about": "hand-made map of Hebrew labels to unified/ subject ids (sids), for the u_* columns"},
+    {"path": "raw/README.md", "about": "recapture rules for the Telegram download, the probe and the audio-check cache. Captures are not committed"},
+    {"path": "raw/SHA256SUMS", "about": "sha256 and size of the 2026-12-16 captures"},
+    {"path": "sync.json", "about": "R2 bucket/prefix, ID3 artist/album format, public_base_url (no drive_root_id: not a Drive sync)"},
+    {"path": "scripts/build_catalog.py", "about": "capture + structure + crosswalk -> data/catalog/; u_* via ../drive-sync/scripts/unified_link.py; class_* via derived_fields.py"},
+    {"path": "scripts/crosswalk.py", "about": "matches messages to gurari and chassidus.com -> data/crosswalk/"},
+    {"path": "scripts/upload.py", "about": "normalizes (drive-sync normalize_audio) and uploads new recordings under mgourarie/ with drive-sync's R2 prefix guard; resumable, never deletes"},
+    {"path": "scripts/probe_source.py", "about": "capture: downloader manifest + per-file sha256/ffprobe -> raw/"},
+    {"path": "scripts/structure.py", "about": "loads data/structure.json; layout rule"}
+  ]
+}

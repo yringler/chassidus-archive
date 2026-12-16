@@ -1,0 +1,4 @@
+# sha256(bytes)  sha256(canonical JSON)  bytes  path under raw/   (captures of 2026-12-16, not committed; see README.md)
+6ba6500764b9ea1880b2905501c5c751335347d5d4222b28f8952b2579f7b42d  70c13a7f62963397f58c4b6ebbae2bfdf3f444237f4275fcbef233f425d8bb20     31986  audio_check.json
+f387af99e5d0a529fa034772856d787227fd1be4ebfb3f7f09a8925f92801da6  52f9acf466809d292b934136b2bd55e8dfbc95707b95f19a17786ab67fefccdd     49989  source_probe.json
+04b275d0cfef71b2c9d80c1dffb6c97acf47d551d9d197dcbcfe54c5c63cf53b  184fbb3bb77a34d5a7d7b095d1c28e6e4c4e0a7ad275965da9c9c8907127b479    112500  telegram_manifest.json

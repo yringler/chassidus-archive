@@ -1,0 +1,83 @@
+{
+ "built_by": "mgourarie/scripts/crosswalk.py",
+ "window_s": 0.25,
+ "min_chain": 3,
+ "max_gap": 4,
+ "audio": {
+  "same": 0.7,
+  "different": 0.4,
+  "frame_s": 0.25,
+  "tg_window": [
+   300.0,
+   240.0
+  ],
+  "pairs_checked": 330,
+  "pairs_planned": 330
+ },
+ "messages": 186,
+ "messages_matched_against_gurari": 185,
+ "gurari_files_with_duration": 669,
+ "tiers": {
+  "A": 163,
+  "B": 10,
+  "C": 1,
+  "dup": 1,
+  "none": 11
+ },
+ "by_category": {
+  "Halacha|C": 1,
+  "Maamarim|A": 116,
+  "Maamarim|B": 6,
+  "Maamarim|dup": 1,
+  "Maamarim|none": 7,
+  "Moadim|none": 2,
+  "Sichos|A": 1,
+  "Sichos|B": 4,
+  "Sichos|none": 1,
+  "Tanya|A": 46,
+  "Tanya|none": 1
+ },
+ "candidates_per_message": {
+  "0": 19,
+  "1": 137,
+  "2": 24,
+  "3": 5
+ },
+ "chance_by_shift": {
+  "-90": {},
+  "-60": {},
+  "-45": {},
+  "45": {},
+  "60": {
+   "B": 1
+  },
+  "90": {}
+ },
+ "chance_mean": {
+  "A": 0.0,
+  "B": 0.17
+ },
+ "dropped_by_audio": [],
+ "recut_by_audio": [
+  112,
+  113,
+  120,
+  128,
+  131,
+  138,
+  139,
+  143,
+  147,
+  186,
+  217
+ ],
+ "with_hm": 63,
+ "hm_candidates": [
+  5
+ ],
+ "hm_direct_candidates": 6,
+ "delta_s": {
+  "min": -0.07,
+  "max": 0.068
+ }
+}

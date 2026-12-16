@@ -1,0 +1,14 @@
+{
+ "name": "mgourarie",
+ "source": "telegram",
+ "telegram_channel": "https://t.me/mgourarie",
+ "r2_bucket": "chassidus",
+ "r2_prefix": "mgourarie/",
+ "artist": "Reb Moshe Eliyohu Gourarie",
+ "album_format": [
+  "{series_clean}",
+  "{collection}"
+ ],
+ "unified_speaker_id": 73,
+ "public_base_url": "https://chassidus.torahlearningtools.com/"
+}
