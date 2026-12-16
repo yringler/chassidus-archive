@@ -14,7 +14,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { loadModel, type PageModel } from './model';
-import { renderAbout, renderIndex, renderNotFound, type Assets } from './render';
+import { renderAbout, renderDownload, renderIndex, renderNotFound, type Assets } from './render';
 import { cardFamilies, cardFonts } from './card-fonts';
 import { bundleScript, cspHash, fontFiles, langSnippet, langSwitchHtml, pageCss, type FontAsset } from './ui';
 
@@ -83,6 +83,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
   if (cf.missing.length) console.log(`@tlt/home: card fonts not self-hosted, generic fallback: ${cf.missing.join(', ')}`);
   const css = await pageCss(cards, readFileSync(join(HOME_ROOT, 'src/landing.css'), 'utf8'), fonts);
   const todayScript = await bundleScript(join(HOME_ROOT, 'src/client/today.ts'));
+  const downloadScript = await bundleScript(join(HOME_ROOT, 'src/client/download.ts'));
 
   const og = readFileSync(join(HOME_ROOT, 'static/og.jpg'));
   const ogPath = `/assets/og.${hash8(og)}.jpg`;
@@ -93,12 +94,14 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
     css,
     headScripts: [lang, SCHEME_SNIPPET],
     todayScript,
+    downloadScript,
     langSwitch: langSwitchHtml(policy.query_param),
     ogImage: ogPath,
   };
   const index = renderIndex(model, assets);
   write(o.out, 'index.html', index, files);
   write(o.out, 'about.html', renderAbout(model, assets), files);
+  write(o.out, 'download.html', renderDownload(model, assets), files);
   write(o.out, '404.html', renderNotFound(model, assets), files);
 
   for (const mo of model.months) write(o.out, `data/today/${mo.m}.json`, JSON.stringify(mo) + '\n', files);
@@ -106,7 +109,8 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
 
   const host = model.config.sites.home.host;
   const archive = model.config.sites.archive.host;
-  const scripts = [lang, SCHEME_SNIPPET, todayScript].map(cspHash).join(' ');
+  const audio = model.config.audio_host;
+  const scripts = [lang, SCHEME_SNIPPET, todayScript, downloadScript].map(cspHash).join(' ');
   write(
     o.out,
     '_headers',
@@ -120,7 +124,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
       '  Referrer-Policy: strict-origin-when-cross-origin',
       '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
       '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
-      `  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' ${scripts}; connect-src 'self'; form-action https://${archive}; base-uri 'none'; frame-ancestors 'none'; object-src 'none'`,
+      `  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' ${scripts}; connect-src 'self' https://${audio}; form-action https://${archive}; base-uri 'none'; frame-ancestors 'none'; object-src 'none'`,
       '',
     ].join('\n'),
     files,
@@ -130,7 +134,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
     o.out,
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-      `<url><loc>https://${host}/</loc></url>\n<url><loc>https://${host}/about</loc></url>\n</urlset>\n`,
+      `<url><loc>https://${host}/</loc></url>\n<url><loc>https://${host}/about</loc></url>\n<url><loc>https://${host}/download</loc></url>\n</urlset>\n`,
     files,
   );
 

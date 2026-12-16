@@ -7,6 +7,10 @@ name: archive-downloader-release
 # - mac: the two Mac files on a macOS runner, because Apple Silicon only runs signed binaries and only
 #   macOS's codesign makes the ad-hoc signature (publish.sh does it there). No certificate is used.
 # - release: SHA256SUMS.txt over all assets, then `gh release create` with an end-user note.
+# - site: downloader-site.yml copies the release's files and a latest.json manifest into R2 (bucket
+#   `chassidus`, served at chassidus.torahlearningtools.com) for the download page
+#   (shiurim.torahlearningtools.com/download), because github.com is often filtered. A release made
+#   with GITHUB_TOKEN triggers no other workflow, so it is called here.
 
 on:
   push:
@@ -114,6 +118,8 @@ jobs:
 
           `SHA256SUMS.txt` lists the checksums of the files, for those who want to check them.
 
+          The same files are on https://shiurim.torahlearningtools.com/download, for connections that block github.com.
+
           EOF
       - name: Create the release
         env:
@@ -124,3 +130,12 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Chassidus Shiurim Downloader ${TAG#downloader-v}" \
             --notes-file notes.md
+
+  site:
+    needs: release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/downloader-site.yml
+    with:
+      tag: ${{ github.event.inputs.tag || github.ref_name }}
+    secrets: inherit

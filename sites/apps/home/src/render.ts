@@ -1,8 +1,9 @@
 /**
- * The landing page's templates: `/` (index.html), `/about` (about.html) and the 404.
+ * The landing page's templates: `/` (index.html), `/about` (about.html), `/download` (download.html) and the 404.
  * Template strings with `esc()` on every data string (build-plan.md rules).
  */
 import type { MiniGroup, RegistryEntry, SiteKey } from '@tlt/data/types';
+import { DOWNLOADER_FILES, DOWNLOADER_MANIFEST, DOWNLOADER_RELEASES, DOWNLOADER_SUMS, fileFor, type DlFile } from './downloader';
 import { esc, num, t, tx, url } from './html';
 import type { PageModel, Teacher } from './model';
 import { ARCHIVE_CARD_CLASSES, EXPLORE_CARD_CLASSES, HOME_CLASSES } from './ui';
@@ -14,13 +15,15 @@ export interface Assets {
   headScripts: string[];
   /** Inline script at the end of the index page's body (the Today strip). */
   todayScript: string;
+  /** Inline script at the end of the download page's body (client/download.ts). */
+  downloadScript: string;
   /** The language switch HTML (from @tlt/ui). */
   langSwitch: string;
   /** Path of the Open Graph image. */
   ogImage: string;
 }
 
-type Page = 'home' | 'about' | 'notfound';
+type Page = 'home' | 'about' | 'download' | 'notfound';
 
 const GROUPS: Record<MiniGroup, [string, string]> = {
   daily: ['Every day', 'לימוד יומי'],
@@ -84,11 +87,20 @@ const WHEEL =
 function head(m: PageModel, a: Assets, page: Page): string {
   const home = host(m, 'home');
   const name = m.config.sites.home.name;
-  const path = page === 'about' ? '/about' : '/';
+  const path = page === 'about' ? '/about' : page === 'download' ? '/download' : '/';
   const canonical = url(home, path);
   const title =
-    page === 'about' ? `About · ${name.en}` : page === 'notfound' ? `Page not found · ${name.en}` : `${name.en} · ${name.he}`;
-  const desc = `${num(m.counts.recordings)} recorded shiurim in Chassidus by ${num(m.counts.speakers)} speakers: search, browse by sefer, parsha and date, and listen. In English and Hebrew.`;
+    page === 'about'
+      ? `About · ${name.en}`
+      : page === 'download'
+        ? `Chassidus Shiurim Downloader · ${name.en}`
+        : page === 'notfound'
+          ? `Page not found · ${name.en}`
+          : `${name.en} · ${name.he}`;
+  const desc =
+    page === 'download'
+      ? 'A free program for Windows, Mac and Linux: find shiurim in the Chassidus archive by sefer, speaker, series or search, tick the ones you want and download them to your computer as MP3s.'
+      : `${num(m.counts.recordings)} recorded shiurim in Chassidus by ${num(m.counts.speakers)} speakers: search, browse by sefer, parsha and date, and listen. In English and Hebrew.`;
   const og = url(home, a.ogImage);
   const ld = {
     '@context': 'https://schema.org',
@@ -395,6 +407,7 @@ function footer(m: PageModel): string {
     `<p>${t('Recordings', 'ההקלטות')}: ${t('Heichal Menachem', 'היכל מנחם')} · ${t('Otzer HaChassidus', 'אוצר החסידות')} · ${t('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}` +
     m.teachers.filter((x) => x.host === 'archive').map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
     `</p><p class="links"><a href="/about">${t('About', 'אודות')}</a>` +
+    `<a href="/download">${t('Download shiurim', 'הורדת שיעורים')}</a>` +
     `<a href="${esc(data)}">${t('Open data', 'נתונים פתוחים')}</a>` +
     `<a href="${esc(url(host(m, 'archive')))}">${siteName(m, 'archive')}</a>` +
     `<a href="${esc(url(host(m, 'explore')))}">${siteName(m, 'explore')}</a>` +
@@ -460,4 +473,149 @@ export function renderNotFound(m: PageModel, a: Assets): string {
     searchForm(m, 'q404') +
     `<p><a class="back" href="/">${t('Go to the front page', 'לעמוד הבית')}${icon('arrow', 'fwd')}</a></p></section>`;
   return shell(m, a, 'notfound', main);
+}
+
+/** What the operating systems' dialogs say, in English on both interfaces (`<strong lang="en" dir="ltr">`). */
+const OS = (s: string): string => `<strong lang="en" dir="ltr">${esc(s)}</strong>`;
+
+/** The size of a file, filled in by the download script from the release manifest (hidden until then). */
+const sizeOf = (f: { path: string }): string => `<span class="dl-size" data-size-of="${esc(f.path)}" hidden><bdi dir="ltr"></bdi></span>`;
+
+/** A file name, left to right in both interfaces. */
+const fname = (name: string): string => `<bdi dir="ltr">${esc(name)}</bdi>`;
+
+/**
+ * `/download` (download.html): the Chassidus Shiurim Downloader (`downloader/`). Two big buttons
+ * (Windows, and Mac with an Apple chip), the Intel Mac line under them, what the program does, the
+ * first-run warnings of Windows and macOS, every file, the checksums and the GitHub release.
+ * Complete as static HTML; client/download.ts only highlights the visitor's computer and fills in
+ * the version, date and sizes (everything it reveals is rendered `hidden`). The files are on the
+ * audio host (downloader.ts), not github.com.
+ */
+export function renderDownload(m: PageModel, a: Assets): string {
+  const audio = m.config.audio_host;
+  const href = (f: { path: string }) => esc(url(audio, f.path));
+  const win = fileFor('windows');
+  const mac = fileFor('mac-apple');
+  const intel = fileFor('mac-intel');
+  const linux = fileFor('linux');
+  const arch = url(host(m, 'archive'));
+
+  const btn = (f: DlFile, main: [string, string], sub: string) =>
+    `<a class="dl-btn" href="${href(f)}">` +
+    `<span class="dl-yours" hidden>${t('Your computer', 'המחשב שלך')}</span>` +
+    `<span class="dl-main">${t(main[0], main[1])}<span aria-hidden="true"> ↓</span></span>` +
+    `<span class="dl-sub">${sub}<span><bdi dir="ltr">${f.ext}</bdi></span>${sizeOf(f)}</span></a>`;
+
+  const get =
+    `<div class="dl-get">` +
+    `<div class="dl-cell" data-platform="windows">` +
+    btn(
+      win,
+      ['Download for Windows', 'הורדה ל-Windows'],
+      `<span><span class="ui-en" data-for data-arm-for="Windows on ARM">Windows 10 and 11</span>` +
+        `<span class="ui-he" lang="he" data-for data-arm-for="Windows על ARM">Windows 10 ו-11</span></span>`,
+    ) +
+    `<p class="dl-alt" data-arm-other hidden>${t('Other Windows computers:', 'מחשבי Windows אחרים:')} <a href="${href(win)}">${fname(win.name)}</a></p>` +
+    `</div>` +
+    `<div class="dl-cell" data-platform="mac">` +
+    btn(mac, ['Download for Mac', 'הורדה למק'], `<span>${t('Apple chip (M1, M2, M3, M4…)', 'שבב Apple (M1, M2, M3, M4…)')}</span>`) +
+    `<p class="dl-alt">${t('Mac with an Intel chip?', 'מק עם מעבד Intel?')} <a href="${href(intel)}">${t('Download the Intel version', 'הורדת הגרסה ל-Intel')}</a></p>` +
+    `<p class="dl-hint">${t(
+      `Not sure? Click ${OS('Apple menu → About This Mac')}. ${OS('Chip: Apple…')} means the button above; ${OS('Processor: …Intel…')} means the Intel version.`,
+      `לא בטוחים? לחצו על ${OS('Apple menu → About This Mac')}. אם כתוב ${OS('Chip: Apple…')}, זה הכפתור שלמעלה; אם ${OS('Processor: …Intel…')}, זו הגרסה ל-Intel.`,
+    )}</p>` +
+    `</div></div>`;
+
+  const steps =
+    `<ol class="dl-steps">` +
+    `<li><strong>${t('Find.', 'מוצאים.')}</strong> ${t(
+      'Pick a sefer, a topic or a day of the year, or a speaker and one of his series, or search in English or Hebrew. The filters combine: Tanya, then Reb Yoel Kahn, then one of his Tanya series.',
+      'בוחרים ספר, נושא או יום בשנה, או מגיד שיעור ואחת מסדרותיו, או מחפשים באנגלית או בעברית. המסננים מצטרפים: תניא, אחר כך ר׳ יואל כהן, ואחר כך אחת מסדרות התניא שלו.',
+    )}</li>` +
+    `<li><strong>${t('Tick.', 'מסמנים.')}</strong> ${t(
+      `Tick the shiurim you want, or ${OS('Tick all shown')} once the list is narrowed. Your ticks stay while you look elsewhere, with the total time and an estimate of the size.`,
+      `מסמנים את השיעורים הרצויים, או ${OS('Tick all shown')} כשהרשימה מצומצמת. הסימונים נשמרים גם כשעוברים למקום אחר, עם משך הזמן הכולל והערכה של הגודל.`,
+    )}</li>` +
+    `<li><strong>${t('Download.', 'מורידים.')}</strong> ${t(
+      `Choose a folder, even a USB stick, and press ${OS('Download')}. You can stop at any time: press ${OS('Download')} again later and it continues where it stopped.`,
+      `בוחרים תיקייה, גם דיסק און קי, ולוחצים ${OS('Download')}. אפשר לעצור בכל רגע: לחיצה נוספת על ${OS('Download')} אחר כך ממשיכה מהמקום שבו נעצרה.`,
+    )}</li></ol>` +
+    `<p>${t(
+      `The files are MP3s in folders by speaker and series, each name ending in the recording’s number in <a href="${esc(arch)}">the Archive</a>. There is no download-everything button: the archive is ${num(m.counts.recordings)} recordings, far too many for one computer.`,
+      `הקבצים הם MP3 בתיקיות לפי מגיד שיעור וסדרה, וכל שם מסתיים במספר ההקלטה ב<a href="${esc(arch)}">ארכיון</a>. אין כפתור ״להוריד הכול״: בארכיון ${num(m.counts.recordings)} הקלטות, הרבה יותר מדי למחשב אחד.`,
+    )}</p>`;
+
+  const first =
+    `<p>${t(
+      'The program is not signed with a paid certificate, so Windows and macOS warn about it the first time. This is expected, and you only do it once.',
+      'התוכנה אינה חתומה בתעודה בתשלום, ולכן Windows ו-macOS מזהירים עליה בפעם הראשונה. זה צפוי, וצריך לעשות זאת רק פעם אחת.',
+    )}</p>` +
+    `<details class="dl-howto" data-platform="windows"><summary>${t(`Windows shows ${OS('Windows protected your PC')}`, `Windows מציג ${OS('Windows protected your PC')}`)}</summary><ol>` +
+    `<li>${t(`Click ${OS('More info')}.`, `לוחצים ${OS('More info')}.`)}</li>` +
+    `<li>${t(`Click ${OS('Run anyway')}. The program opens.`, `לוחצים ${OS('Run anyway')}. התוכנה נפתחת.`)}</li></ol></details>` +
+    `<details class="dl-howto" data-platform="mac"><summary>${t('Your Mac says the program can’t be opened', 'המק אומר שאי אפשר לפתוח את התוכנה')}</summary><ol>` +
+    `<li>${t(`Double-click the zip to unpack it, then double-click ${OS('Chassidus-Downloader')}.`, `לוחצים פעמיים על קובץ ה-zip כדי לפתוח אותו, ואז פעמיים על ${OS('Chassidus-Downloader')}.`)}</li>` +
+    `<li>${t(`If it can’t be opened: click ${OS('Done')}, open ${OS('System Settings → Privacy & Security')} and scroll down.`, `אם אי אפשר לפתוח: לוחצים ${OS('Done')}, פותחים ${OS('System Settings → Privacy & Security')} וגוללים למטה.`)}</li>` +
+    `<li>${t(`Next to Chassidus-Downloader, click ${OS('Open Anyway')} and confirm. The program opens.`, `ליד Chassidus-Downloader לוחצים ${OS('Open Anyway')} ומאשרים. התוכנה נפתחת.`)}</li></ol>` +
+    `<p>${t(`On older Macs: right-click (or Control-click) Chassidus-Downloader, choose ${OS('Open')}, and click ${OS('Open')} again.`, `במחשבי מק ישנים: לוחצים בכפתור הימני (או Control ולחיצה) על Chassidus-Downloader, בוחרים ${OS('Open')}, ולוחצים שוב ${OS('Open')}.`)}</p>` +
+    `</details>`;
+
+  const rows =
+    `<ul class="dl-files">` +
+    DOWNLOADER_FILES.map(
+      (f) =>
+        `<li class="dl-row" data-platform="${f.platform}"><div><div class="dl-t">${t(esc(f.label[0]), esc(f.label[1]))}</div>` +
+        `<div class="dl-meta"><span>${fname(f.name)}</span>${sizeOf(f)}</div></div>` +
+        `<a class="dl-get-a" href="${href(f)}">${t('Download', 'הורדה')}<span class="vh">: ${fname(f.name)}</span></a></li>`,
+    ).join('') +
+    `</ul>` +
+    `<p>${t(
+      `<a href="${href(DOWNLOADER_SUMS)}">${fname(DOWNLOADER_SUMS.name)}</a> lists the SHA-256 checksum of every file. Every version, with its notes, is also on <a data-release href="${esc(DOWNLOADER_RELEASES)}">GitHub</a>, where github.com is not blocked.`,
+      `<a href="${href(DOWNLOADER_SUMS)}">${fname(DOWNLOADER_SUMS.name)}</a> מפרט את סכום הביקורת SHA-256 של כל קובץ. כל הגרסאות, עם ההערות שלהן, נמצאות גם ב-<a data-release href="${esc(DOWNLOADER_RELEASES)}">GitHub</a>, היכן ש-github.com אינו חסום.`,
+    )}</p>`;
+
+  const aside =
+    `<aside class="dl-aside">` +
+    `<div class="dl-card"><h2>${t('In English', 'באנגלית')}</h2><p>${t(
+      'The program’s buttons and menus are in English. Titles and names are shown as the archive has them, mostly in Hebrew.',
+      'הכפתורים והתפריטים של התוכנה באנגלית. הכותרות והשמות מוצגים כפי שהם בארכיון, רובם בעברית.',
+    )}</p></div>` +
+    `<div class="dl-card"><h2>${t('Filtered internet', 'אינטרנט מסונן')}</h2><p>${t(
+      `Some filters block program downloads. If the download doesn’t start, ask your filter to allow <bdi dir="ltr">${esc(audio)}</bdi>. The program reads the catalog from <bdi dir="ltr">${esc(host(m, 'archive'))}</bdi> and fetches each shiur from the site it comes from.`,
+      `יש מסננים שחוסמים הורדת תוכנות. אם ההורדה לא מתחילה, בקשו מהסינון לאשר את <bdi dir="ltr">${esc(audio)}</bdi>. התוכנה קוראת את הקטלוג מ-<bdi dir="ltr">${esc(host(m, 'archive'))}</bdi> ומורידה כל שיעור מהאתר שהוא בא ממנו.`,
+    )}</p></div>` +
+    `<div class="dl-card"><h2>${t('If something goes wrong', 'אם משהו משתבש')}</h2><p>${t(
+      'The program writes <code dir="ltr">download-log.txt</code> in the download folder, with the details of every run, for whoever helps you.',
+      'התוכנה כותבת את <code dir="ltr">download-log.txt</code> בתיקיית ההורדות, עם הפרטים של כל הרצה, בשביל מי שעוזר לכם.',
+    )}</p></div>` +
+    `</aside>`;
+
+  const main =
+    `<section class="page dl wrap" aria-labelledby="h-page" data-download data-manifest="${esc(url(audio, DOWNLOADER_MANIFEST))}">` +
+    `<p class="kicker">${t('A free program for your computer', 'תוכנה חינמית למחשב')}</p>` +
+    `<h1 id="h-page">${t('Download shiurim', 'הורדת שיעורים')}</h1>` +
+    `<p class="lead">${t(
+      'The Chassidus Shiurim Downloader finds shiurim in the archive by sefer, speaker, series or search, and saves the ones you choose on your computer as MP3s.',
+      'התוכנה Chassidus Shiurim Downloader מוצאת שיעורים בארכיון לפי ספר, מגיד שיעור, סדרה או חיפוש, ושומרת במחשב שלכם את אלה שבחרתם, כקובצי MP3.',
+    )}</p>` +
+    `<p class="dl-note" data-note="phone" hidden>${t(
+      'This is a program for a computer. Open this page on your Windows computer or Mac to download it.',
+      'זו תוכנה למחשב. פתחו את העמוד הזה במחשב Windows או במק כדי להוריד אותה.',
+    )}</p>` +
+    get +
+    `<p class="dl-note" data-note="linux" hidden>${t('On Linux?', 'ב-Linux?')} <a href="${href(linux)}">${t('Download for Linux', 'הורדה ל-Linux')}</a></p>` +
+    `<p class="dl-version" data-version hidden>${t(
+      'Version <bdi dir="ltr" data-v></bdi> · <span data-d="en"></span>',
+      'גרסה <bdi dir="ltr" data-v></bdi> · <span data-d="he"></span>',
+    )}</p>` +
+    `<nav class="dl-toc" aria-label="On this page"><a href="#how">${t('What it does', 'מה התוכנה עושה')}</a>` +
+    `<a href="#first">${t('The first time you open it', 'בפעם הראשונה שפותחים אותה')}</a>` +
+    `<a href="#all">${t('Every computer', 'לכל מחשב')}</a></nav>` +
+    `<div class="dl-body"><div class="dl-prose">` +
+    `<h2 id="how">${t('What it does', 'מה התוכנה עושה')}</h2>${steps}` +
+    `<h2 id="first">${t('The first time you open it', 'בפעם הראשונה שפותחים אותה')}</h2>${first}` +
+    `<h2 id="all">${t('Every computer', 'לכל מחשב')}</h2>${rows}` +
+    `</div>${aside}</div></section>`;
+  return shell(m, a, 'download', main, `<script>${a.downloadScript}</script>`);
 }

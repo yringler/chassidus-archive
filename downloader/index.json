@@ -9,6 +9,7 @@
     "download_rule": "a row is offered only when audio.json dl = 1 (sites/config/audio-policy.json download per source; owner decision 15: all sources)",
     "file_layout": "<speaker name_en>/<series name>/<part> - <title> [<id>].<ext>",
     "per_host_cap": 2,
+    "download_page": "https://shiurim.torahlearningtools.com/download (sites/apps/home); files at https://chassidus.torahlearningtools.com/downloader/latest/<asset name lowercased>, manifest downloader/latest.json, copied from each GitHub release by .github/workflows/downloader-site.yml",
     "engine": "src/Core/Engine vendored verbatim from whyredevprojects/emunas tools/downloader/core/Engine (Downloads.Engine)"
   },
   "files": [
@@ -22,6 +23,8 @@
     { "path": "src/App/Views/MainWindow.axaml", "about": "the one window" },
     { "path": "tests/", "about": "xunit v3 tests; real-data and headless-window tests run when sites/dist/data/v1 exists" },
     { "path": "publish.sh", "about": "self-contained trimmed single-file builds per platform into dist/" },
-    { "path": "tool/check-engine.sh", "about": "diff the vendored engine against an emunas checkout" }
+    { "path": "tool/check-engine.sh", "about": "diff the vendored engine against an emunas checkout" },
+    { "path": "../.github/workflows/downloader-release.yml", "about": "on a tag downloader-v<x.y.z>: tests, the five files, SHA256SUMS.txt, a GitHub Release, then downloader-site.yml" },
+    { "path": "../.github/workflows/downloader-site.yml", "about": "copies a release into R2 (bucket chassidus, downloader/) for the download page; run by hand with a tag to backfill" }
   ]
 }

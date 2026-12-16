@@ -69,6 +69,50 @@ One-time setup:
 
 A data refresh committed under `../unified/data` and the others then redeploys all four sites with no code change. A deploy that fails half-way leaves the Workers already deployed on the new version and the rest on the old; rerun the job (unchanged assets are not uploaded again) or roll back as below.
 
+<a id="downloader-files"></a>
+## The downloader files (`/download`)
+
+The home site's `/download` page features the desktop downloader ([../../downloader/](../../downloader/README.md)). Its files are not in any Worker: `.github/workflows/downloader-site.yml` copies each GitHub release into the R2 bucket **`chassidus`** under `downloader/`, and the page links them on the audio host:
+
+| R2 key (bucket `chassidus`) | Public URL |
+|---|---|
+| `downloader/latest/chassidus-downloader-windows.exe` (and `-windows-arm.exe`, `-mac-applesilicon.zip`, `-mac-intel.zip`, `-linux.zip`) | `https://chassidus.torahlearningtools.com/downloader/latest/<same>` |
+| `downloader/latest/sha256sums.txt` | `…/downloader/latest/sha256sums.txt` |
+| `downloader/latest.json` (written last: `{version, released, tag, files: [{name, path, size, sha256}]}`) | `…/downloader/latest.json` |
+
+Every object carries its `Content-Type`, `Content-Disposition: attachment; filename="<release asset name>"` (so the saved file keeps its capitalised name) and `Cache-Control: no-cache` (the keys are replaced in place on each release, so no cache may keep an old copy).
+
+**Why the audio host.** The point is a torahlearningtools.com address, because github.com is blocked on many filtered connections. `chassidus.torahlearningtools.com` is already the public custom domain of the bucket that holds the Gurari and Baras audio (`drive-sync`, `gurari/sync.json`), so this needs no DNS record, no Worker script, no R2 binding and no change to any Worker name, route or Custom Domain (`check:deploy` is unchanged): only an upload key and a CORS rule. The other option, a script on `shiurim-home` with an R2 binding serving `/files/downloader/*` (as emunas does), would turn a static-assets Worker into a scripted one and give the Workers deploy token R2 rights, for nothing a visitor would notice. A separate bucket with its own host (say `downloads.torahlearningtools.com`) would keep the upload key away from the audio, but needs a new bucket, a new custom domain and its DNS; the cost of sharing is that an R2 token is scoped to a whole bucket, not a prefix, so the upload key could in principle write `gurari/` and `baras/`. The workflow writes only `downloader/` (`scripts/downloader-manifest.ts` refuses any other key), the key is used by that one workflow, and drive-sync never writes outside its own prefixes, so the two never touch.
+
+**How a release gets there.** `downloader-release.yml` (tag `downloader-v<x.y.z>`) builds the five files and `SHA256SUMS.txt`, creates the GitHub Release, then calls `downloader-site.yml`, which downloads the release's assets with `gh release download`, checks them with `sha256sum --check` and `apps/home/scripts/downloader-manifest.ts` (exactly the five names the page links, each listed in the sums file with its own hash, nothing else), uploads the five files and the sums file with `aws s3api put-object` against the R2 S3 endpoint, then `latest.json`, and finally HEADs each public URL (a non-200 is a warning in the run). It never deploys a Worker. Until the first upload the page's links answer 404.
+
+### One-time setup (the owner)
+
+1. **An R2 API token for the upload only.** Cloudflare dashboard → *R2 Object Storage → Manage API tokens* (*API Tokens* on the R2 overview) → *Create Account API token* (or *User API token*). Name it `github downloader-site`. *Permissions*: **Object Read & Write**. *Specify bucket(s)*: **Apply to specific buckets only → `chassidus`**. TTL: forever (or a date you will remember to renew). Create, then copy the **Access Key ID** and **Secret Access Key** (shown once). Do not reuse the drive-sync key or the Workers deploy token.
+2. **GitHub secrets** (*Settings → Secrets and variables → Actions*; repository secrets, or secrets of the environment `production`, which the job uses):
+   - `DOWNLOADER_R2_ACCESS_KEY_ID`: the Access Key ID.
+   - `DOWNLOADER_R2_SECRET_ACCESS_KEY`: the Secret Access Key.
+   - `CLOUDFLARE_ACCOUNT_ID`: already set for the Workers deploy (`e322efb12ac128e7a8205351af2aea08`); the job builds the endpoint `https://<account id>.r2.cloudflarestorage.com` from it.
+   The job's first step stops with a clear message if any is missing. If `production` has required reviewers, each upload waits for an approval like a deploy does.
+3. **CORS on the bucket**, so the page's script may read `latest.json` (the version, date and sizes; the links work without it). *R2 → `chassidus` → Settings → CORS policy → Add CORS policy*, and add this rule to any that are there:
+   ```json
+   [{ "AllowedOrigins": ["https://shiurim.torahlearningtools.com"], "AllowedMethods": ["GET", "HEAD"], "MaxAgeSeconds": 3600 }]
+   ```
+   Audio playback needs no CORS, so this changes nothing for the sites. The home site's CSP already allows `connect-src https://chassidus.torahlearningtools.com`.
+4. **Caching.** Nothing to do unless the zone has a Cache Rule for `chassidus.torahlearningtools.com` that ignores the origin's `Cache-Control` (an *Edge TTL* override): then add an exception for the path `/downloader/*`, or purge `https://chassidus.torahlearningtools.com/downloader/*` after each release.
+5. **No DNS or Worker change**: `chassidus.` is already the bucket's custom domain.
+6. **Put the current release on the site (backfill).** Once both workflows are on `main`: *Actions → archive-downloader-site → Run workflow*, branch `main`, tag the latest existing release (for example `downloader-v1.0.0`). If there is no release yet, run *archive-downloader-release* with a new tag instead; its `site` job does the upload. From then on every release uploads itself.
+7. **Check:**
+   ```sh
+   curl -sI https://chassidus.torahlearningtools.com/downloader/latest.json        # 200, cache-control: no-cache
+   curl -s  https://chassidus.torahlearningtools.com/downloader/latest.json        # the version and five files
+   curl -sI -H 'Origin: https://shiurim.torahlearningtools.com' \
+     https://chassidus.torahlearningtools.com/downloader/latest.json | grep -i access-control-allow-origin
+   ```
+   Then open `https://shiurim.torahlearningtools.com/download`: the version line and the sizes appear under the buttons.
+
+To take a release back, rerun `archive-downloader-site` with the previous tag: it replaces the files and `latest.json`.
+
 ## DNS and certificates for the nested names
 
 - The project's hosts sit one level below `shiurim.torahlearningtools.com` (owner decision 7). Cloudflare's free Universal certificate covers the apex and **one** level (`*.torahlearningtools.com`), so it covers `shiurim.` but not `archive.shiurim.`. That is why every host is a **Workers Custom Domain** (`"custom_domain": true` in each config), not a Route over a DNS record: a Custom Domain gets its own edge certificate for the exact name, nested names included, at no cost.
@@ -85,7 +129,7 @@ Wrangler 4.173 turns the `workers.dev` address off by default when a config has 
 
 On a phone and a desktop, in English and with `?lang=he`:
 
-- [ ] `https://shiurim.torahlearningtools.com/` loads with a valid certificate (`curl -sI` shows `HTTP/2 200`); the featured collection cards, the calendar card and the links to the archive, explore and collections work; `/about` loads; `/nope` shows the 404 page with status 404.
+- [ ] `https://shiurim.torahlearningtools.com/` loads with a valid certificate (`curl -sI` shows `HTTP/2 200`); the featured collection cards, the calendar card and the links to the archive, explore and collections work; `/about` loads; `/download` loads, its Windows and Mac buttons download the files from `chassidus.torahlearningtools.com` (after the [first upload](#downloader-files)) and the version line shows; `/nope` shows the 404 page with status 404.
 - [ ] `https://archive.shiurim.torahlearningtools.com/` loads; `/r/5411` loads and plays; `/r/5411/` redirects (307) to `/r/5411`; a class page (`/c/1003412`), a speaker page (`/speakers/8-reb-yoel-kahn`) and `/seforim` load; search finds "תניא"; `/nope` is the archive's 404 with status 404.
 - [ ] `https://explore.shiurim.torahlearningtools.com/` shows Today; a hard reload of `/seforim/tanya` and of `/browse?work=tanya/likkutei_amarim&language=yi` opens the same view; the Seforim map shows Tanya 5,540 recordings; "Open page" goes to the archive.
 - [ ] `https://collections.shiurim.torahlearningtools.com/` lists eighteen cards in six groups; `/tanya` redirects to `/tanya/`; `/today` redirects (302) to today's `/yomi/d/<MM-DD>/`; `/parsha/today?il=1` and `?il=0` differ in a week when Israel reads ahead; `/tanya/nope` is the Tanya site's own 404.

@@ -119,6 +119,18 @@
       "about": "CI: npm ci, typecheck, data build and verify, the three site builds in parallel, home, tests, check:links, check:pages and check:mini; the preview and deploy jobs (four wrangler deploys, Custom Domains) are written but commented out until the owner enables them (docs/deploy.md)"
     },
     {
+      "path": "../.github/workflows/downloader-site.yml",
+      "about": "copies each downloader release (GitHub Releases) into R2 bucket chassidus under downloader/latest/ plus downloader/latest.json, served at chassidus.torahlearningtools.com for the home site's /download page; called by downloader-release.yml, or by hand to backfill a tag; its own R2 key (DOWNLOADER_R2_*), docs/deploy.md"
+    },
+    {
+      "path": "apps/home/src/downloader.ts",
+      "about": "the /download page's file list (the five release assets), their URLs on the audio host, platform detection and the latest.json parser"
+    },
+    {
+      "path": "apps/home/scripts/downloader-manifest.ts",
+      "about": "checks a downloader release against SHA256SUMS.txt and the five expected names, writes latest.json and the R2 upload plan (plain node, used by downloader-site.yml)"
+    },
+    {
       "path": "config/audio-policy.json",
       "about": "per-source playback switch read by the pipeline; owner decision: play for r2, hm and otzer"
     },
