@@ -1,0 +1,172 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Chassidus.Downloader.App.ViewModels"
+        x:Class="Chassidus.Downloader.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        x:Name="Root"
+        Title="Chassidus Shiurim Downloader"
+        Width="1360" Height="840" MinWidth="980" MinHeight="600">
+
+  <Grid>
+    <!-- Loading / error -->
+    <StackPanel IsVisible="{Binding !IsReady}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" MaxWidth="560">
+      <TextBlock Classes="h" Text="Chassidus Shiurim Downloader" HorizontalAlignment="Center" FontSize="22" />
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Width="320" />
+      <TextBlock Text="{Binding LoadStatus}" IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" Classes="muted" />
+      <TextBlock Text="{Binding LoadError}" IsVisible="{Binding LoadError, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+      <Button Content="Try again" Command="{Binding LoadCommand}" HorizontalAlignment="Center"
+              IsVisible="{Binding LoadError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+
+    <Grid IsVisible="{Binding IsReady}" ColumnDefinitions="330,6,*,6,360" RowDefinitions="Auto,*" Margin="10">
+
+      <!-- Search bar -->
+      <Grid Grid.ColumnSpan="5" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,10">
+        <TextBox Text="{Binding SearchText}" PlaceholderText="Search titles, speakers and series (English or Hebrew)…" />
+        <ComboBox Grid.Column="1" Margin="8,0,0,0" MinWidth="150" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
+        <CheckBox Grid.Column="2" Margin="12,0,0,0" Content="Show copies" IsChecked="{Binding IncludeCopies}"
+                  ToolTip.Tip="The same recording uploaded to more than one site is listed once. Tick to see every copy." />
+        <Button Grid.Column="3" Margin="8,0,0,0" Content="Clear filters" Command="{Binding ClearFiltersCommand}" />
+      </Grid>
+
+      <!-- Browse -->
+      <TabControl Grid.Row="1" Grid.Column="0" Padding="0,6,0,0">
+        <TabItem Header="Seforim &amp; topics">
+          <TreeView ItemsSource="{Binding Browse}" SelectedItem="{Binding SelectedNode}">
+            <TreeView.ItemTemplate>
+              <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:BrowseNodeViewModel">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="muted" Margin="8,0,4,0" FontSize="12" VerticalAlignment="Center" />
+                </Grid>
+              </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+        </TabItem>
+        <TabItem Header="Speakers">
+          <DockPanel>
+            <TextBox DockPanel.Dock="Top" Text="{Binding SpeakerFilter}" PlaceholderText="Find a speaker…" Margin="0,0,0,6" />
+            <ListBox ItemsSource="{Binding Speakers}" SelectedItem="{Binding SelectedSpeaker}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SpeakerItemViewModel">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </TabItem>
+      </TabControl>
+
+      <GridSplitter Grid.Row="1" Grid.Column="1" />
+
+      <!-- Results -->
+      <DockPanel Grid.Row="1" Grid.Column="2">
+        <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="4,0,4,8">
+          <TextBlock Classes="h" Text="{Binding FilterSummary}" TextWrapping="Wrap" />
+          <WrapPanel>
+            <Button Content="{Binding SelectedNode.Title, StringFormat='✕  {0}', FallbackValue=''}" Command="{Binding ClearSubjectCommand}"
+                    IsVisible="{Binding SelectedNode, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,6,0" />
+            <Button Content="{Binding ChosenSpeaker.Name, StringFormat='✕  {0}', FallbackValue=''}" Command="{Binding ClearSpeakerCommand}"
+                    IsVisible="{Binding ChosenSpeaker, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,6,0" />
+            <ComboBox MinWidth="260" MaxWidth="520" ItemsSource="{Binding SeriesChoices}" SelectedItem="{Binding SelectedSeries}"
+                      IsVisible="{Binding SeriesChoices.Count}" PlaceholderText="Series" />
+          </WrapPanel>
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Text="{Binding ResultSummary}" VerticalAlignment="Center" Classes="muted" TextWrapping="Wrap" />
+            <Button Grid.Column="1" Content="Tick all shown" Command="{Binding SelectAllShownCommand}" IsEnabled="{Binding CanSelectAll}" Margin="6,0,0,0" />
+            <Button Grid.Column="2" Content="Untick all shown" Command="{Binding UnselectAllShownCommand}" Margin="6,0,0,0" />
+          </Grid>
+          <TextBlock Text="{Binding SelectAllHint}" Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     IsVisible="{Binding SelectAllHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Results}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RecordingRowViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding Why}">
+                <CheckBox IsChecked="{Binding IsChosen}" IsEnabled="{Binding CanDownload}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Margin="4,0,8,0">
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding Speaker}" /><Run Text="   " /><Run Text="{Binding Series}" />
+                  </TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Duration}" HorizontalAlignment="Right" />
+                  <TextBlock Text="{Binding Lang}" Classes="muted" FontSize="12" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <GridSplitter Grid.Row="1" Grid.Column="3" />
+
+      <!-- Download list -->
+      <DockPanel Grid.Row="1" Grid.Column="4">
+        <StackPanel DockPanel.Dock="Top" Spacing="6">
+          <TextBlock Classes="h" Text="Your downloads" />
+          <TextBlock Text="{Binding ChosenSummary}" TextWrapping="Wrap" Classes="muted" />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+          <TextBlock Text="Save to" Classes="muted" FontSize="12" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox Text="{Binding Folder}" IsEnabled="{Binding !IsDownloading}" />
+            <Button Grid.Column="1" Content="Choose…" Command="{Binding ChooseFolderCommand}" IsEnabled="{Binding !IsDownloading}" Margin="6,0,0,0" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,Auto,*">
+            <TextBlock Text="Files at a time" VerticalAlignment="Center" Classes="muted" />
+            <NumericUpDown Grid.Column="1" Value="{Binding Parallel}" Minimum="1" Maximum="8" Increment="1" FormatString="0" Width="110" Margin="8,0,0,0"
+                           IsEnabled="{Binding !IsDownloading}" />
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <Button Content="Download" Command="{Binding StartCommand}" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button Grid.Column="1" Content="Stop" Command="{Binding StopCommand}" Margin="6,0,0,0" />
+            <Button Grid.Column="2" Content="Open folder" Command="{Binding OpenFolderCommand}" Margin="6,0,0,0" />
+          </Grid>
+          <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" IsVisible="{Binding IsDownloading}" />
+          <TextBlock Text="{Binding ProgressText}" IsVisible="{Binding IsDownloading}" Classes="muted" />
+          <ItemsControl ItemsSource="{Binding ActiveFiles}" IsVisible="{Binding IsDownloading}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ActiveFileViewModel">
+                <StackPanel Margin="0,2">
+                  <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <ProgressBar Value="{Binding Percent}" Maximum="100" Height="4" MinHeight="4" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="11" Classes="muted" Margin="6,0,0,0" />
+                  </Grid>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap"
+                     IsVisible="{Binding ResultText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*" Margin="0,6,0,0">
+          <Button Content="Clear list" Command="{Binding ClearChosenCommand}" IsVisible="{Binding HasChosen}" HorizontalAlignment="Right" IsEnabled="{Binding !IsDownloading}" />
+        </Grid>
+
+        <ListBox ItemsSource="{Binding Chosen}" Margin="0,8,0,0">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RecordingRowViewModel">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="13" />
+                  <TextBlock Text="{Binding Speaker}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="✕" Padding="6,2" VerticalAlignment="Center"
+                        Command="{Binding #Root.((vm:MainViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}"
+                        IsEnabled="{Binding !#Root.((vm:MainViewModel)DataContext).IsDownloading}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</Window>

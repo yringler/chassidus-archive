@@ -1,0 +1,15 @@
+<Project>
+  <!-- Same settings as emunas tools/downloader, so the vendored engine (src/Core/Engine) builds the same way in both repos. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <!-- Unlike emunas: off, because search needs real Unicode NFKD (TextNormalizer, the sites' normalize()), which
+         invariant mode does not do on Linux and macOS. Linux desktops have libicu; Windows and macOS ship ICU. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

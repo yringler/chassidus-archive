@@ -81,8 +81,8 @@ export const RecordingIndexC = obj({
 }, ['dup', 'pc']);
 
 export const AudioIndexC = obj({
-  n: int, play_bases: arr(str), pb: arr(nul(int)), pu: arr(nul(str)), link_bases: arr(str), lb: arr(nul(int)), lu: arr(nul(str)),
-});
+  n: int, play_bases: arr(str), pb: arr(nul(int)), pu: arr(nul(str)), link_bases: arr(str), lb: arr(nul(int)), lu: arr(nul(str)), dl: arr(lit(0, 1)),
+}, ['dl']);
 
 const sids = arr(str);
 const zPieceMethod = lit('derived_exact_at', 'derived_nearest_at');

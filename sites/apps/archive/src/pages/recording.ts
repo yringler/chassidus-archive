@@ -148,7 +148,8 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail): { html: string; pla
   const meta: string[] = [];
   if (first) meta.push(`<span>${srcUi(ctx, first.src, 'Playing from ', 'מושמע מ')}</span>`);
   if (first && pb.download)
-    meta.push(`<a href="${ctx.esc(first.url)}" download>${ctx.ui(...S.download)}</a>`);
+    // Audio is on other hosts, where browsers ignore `download`: a new tab keeps this page (and its player) open.
+    meta.push(`<a href="${ctx.esc(first.url)}" download target="_blank" rel="noopener">${ctx.ui(...S.download)}</a>`);
   if (pb.link && httpsOnly(pb.link.url))
     meta.push(
       `<a href="${ctx.esc(pb.link.url)}" rel="noopener external">${srcUi(ctx, pb.link.src, 'Listen on ', 'להאזנה ב')}</a>`,

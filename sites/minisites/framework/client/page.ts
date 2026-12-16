@@ -3,7 +3,7 @@
  * chips and the title filter, heard marks and course progress, "continue listening",
  * the today page, the current-row highlight.
  */
-import { renderRow } from '../shared/row';
+import { downloadLink, renderRow } from '../shared/row';
 import { toDom } from '../shared/vnode';
 import { STRINGS, type StringKey } from '../shared/i18n';
 import { heroId } from '../shared/today';
@@ -57,8 +57,21 @@ export function rowLite(li: Element): RowLite | null {
   };
 }
 
+/** Adds the Download link to every row marked `data-dl` that has none yet (see renderRow). */
+export function addDownloadLinks(root: ParentNode): void {
+  for (const li of Array.from(root.querySelectorAll('.ms-row[data-dl]'))) {
+    const links = li.querySelector('.ms-row-links');
+    if (!links || links.querySelector('.ms-row-dl')) continue;
+    const url = rowLite(li)?.p?.u;
+    if (!url) continue;
+    const a = toDom(downloadLink(url, LABELS), document);
+    if (a) links.insertBefore(a, links.querySelector('.ms-row-more'));
+  }
+}
+
 export function markHeard(root: ParentNode): void {
   updateProgress();
+  addDownloadLinks(root);
   for (const li of Array.from(root.querySelectorAll('.ms-row[data-id]'))) {
     li.classList.toggle('is-heard', store.isDone(li.getAttribute('data-id') ?? ''));
   }

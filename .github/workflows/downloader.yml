@@ -1,0 +1,46 @@
+# Build and test the desktop downloader (downloader/README.md) on every change to it or to the data it reads.
+# The tests also run over a full data build (`npm run build:data` in sites/), so the real catalog is checked:
+# every recording gets a safe, unique file path, and the real window loads it.
+name: downloader
+
+on:
+  push:
+    branches: [main]
+    paths: ['downloader/**', 'sites/packages/data/**', 'sites/config/**', '*/data/**', '.github/workflows/downloader.yml']
+  pull_request:
+    paths: ['downloader/**', 'sites/packages/data/**', 'sites/config/**', '*/data/**', '.github/workflows/downloader.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: downloader-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sites/package-lock.json
+      - name: Data build (sites/dist/data/v1)
+        working-directory: sites
+        run: npm ci && npm run build:data
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: downloader/global.json
+      - name: Tests (xunit, with the real data)
+        run: dotnet test downloader/tests --configuration Release
+      - name: Publish Linux (checks the trimmed single-file build)
+        run: downloader/publish.sh linux-x64

@@ -214,6 +214,7 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const pu = audio.pb[o] == null ? null : (audio.play_bases[audio.pb[o] as number] ?? '?') + audio.pu[o];
     const lu = audio.lb[o] == null ? null : (audio.link_bases[audio.lb[o] as number] ?? '?') + audio.lu[o];
     if (pu !== (d.play?.url ?? null) || lu !== (d.link?.url ?? null)) bad(`row ${o}: audio.json disagrees with detail`);
+    if (audio.dl && audio.dl[o] !== (d.download ? 1 : 0)) bad(`row ${o}: audio.json dl disagrees with detail download`);
   }
   for (const s of series) for (const o of s.r) if (!ordOk(o) || details[o]?.series_id !== s.id) bad(`series ${s.id}: member ${o} wrong`);
   for (const s of series) for (const l of s.links) if (!seriesIds.has(l.id)) bad(`series ${s.id}: link ${l.id} missing`);

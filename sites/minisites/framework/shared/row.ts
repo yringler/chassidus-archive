@@ -50,6 +50,13 @@ export function bi(en: string | null | undefined, he: string | null | undefined)
   return [h('span', { class: 'ui-en' }, e), h('span', { class: 'ui-he', lang: 'he', dir: 'rtl' }, hh)];
 }
 
+/** The Download link of a row whose play file may be downloaded (`data-dl`), inserted before Details. */
+export function downloadLink(url: string, L: Pick<RowLabels, 'download'>): VNode {
+  // The audio is on other hosts, where browsers ignore `download` and would navigate away from the page and its
+  // player: open it in a new tab instead, where the browser's own save works.
+  return h('a', { class: 'ms-row-dl', href: url, download: true, target: '_blank', rel: 'noopener' }, ...bi(L.download[0], L.download[1]));
+}
+
 export const PLAY_ICON = 'M8 5v14l11-7z';
 
 export function icon(path: string, cls = 'ms-i'): VNode {
@@ -81,7 +88,6 @@ export function renderRow(r: RowData, L: RowLabels): VNode {
   }
   const links: Child[] = [];
   if (r.k && r.p) links.push(h('a', { class: 'ms-row-src', href: r.k, rel: 'noopener', target: '_blank' }, ...bi(L.source[0], L.source[1])));
-  if (r.dl && r.p) links.push(h('a', { class: 'ms-row-dl', href: r.p.u, download: true }, ...bi(L.download[0], L.download[1])));
   links.push(h('a', { class: 'ms-row-more', href: r.r }, ...bi(L.details[0], L.details[1])));
   const action: Child = r.p
     ? h('button', { class: 'ms-play', type: 'button', 'aria-label': `${L.play[0]}: ${r.t}`, 'data-he-label': `${L.play[1]}: ${r.t}` }, icon(PLAY_ICON))
@@ -97,6 +103,10 @@ export function renderRow(r: RowData, L: RowLabels): VNode {
       'data-l': r.l ?? '',
       'data-sp': r.sp ?? '',
       'data-d': r.d ?? null,
+      // The Download link is added in the browser (downloadLink, client/page.ts) from `data-row`'s play URL:
+      // with every source downloadable (owner decision 15) a link per row repeated each URL and pushed long
+      // lists over the 450 KB page budget.
+      'data-dl': r.dl && r.p ? true : null,
       // Only what the DOM doesn't already hold (title, speaker, links are read back by rowLite).
       'data-row': r.p ? JSON.stringify(slimAudio(r)) : null,
     },
