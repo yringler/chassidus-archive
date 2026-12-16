@@ -136,14 +136,18 @@ export type UnitId = number;
 /** Unified `cluster_id` (the smallest rid in the cluster). */
 export type ClusterId = number;
 
-/** Where the recording's row comes from. `zichronos` (zichronos.app, `../zichronos/data/`) added in pipeline d1-11. */
-export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos';
+/**
+ * Where the recording's row comes from. `zichronos` (zichronos.app, `../zichronos/data/`) added in pipeline d1-11;
+ * `mgourarie` (R' Gourarie's Telegram channel, `../mgourarie/data/`: only the recordings gurari does not have,
+ * speaker 73 like gurari) in pipeline d1-14.
+ */
+export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie';
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
  * from pipeline d1-11 and absent in older builds and the fixture.
  */
-export type SrcCounts = Record<Exclude<Src, 'zichronos'>, number> & { zichronos?: number };
+export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie'>, number> & { zichronos?: number; mgourarie?: number };
 
 /**
  * Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket,
@@ -453,9 +457,9 @@ export interface SourceIds {
   hm_category_ids: number[];
   /** otzer presenter, language, litwork and topic term ids of the class (`../otzer/data/catalog/shiurim/`); the nodes of `sources/otzer-terms.json` it sits under. */
   otzer_term_ids: number[];
-  /** Google Drive file id of a teacher file. */
+  /** Google Drive file id of a teacher file; null for a `mgourarie` row (its key is `teacher.source_id`). */
   drive_id: string | null;
-  /** Shard `key` of a teacher file (`../gurari/data/catalog/files/`). */
+  /** Shard `key` of a teacher file (`../gurari/data/catalog/files/`; for `mgourarie`, `../mgourarie/data/catalog/files/`). */
   teacher_key: number | null;
 }
 
@@ -518,6 +522,16 @@ export interface TeacherFields {
    * Added in pipeline d1-6; absent in older builds and the fixture.
    */
   class_date_method?: ClassDateMethod | null;
+  /**
+   * A `mgourarie` row only (pipeline d1-14): the message's `source_id` (`tg:mgourarie/<message_id>`) and when it was
+   * posted (UTC ISO). `folder_path` is the gurari folder its series continues, or its own series' layout folder
+   * (`../mgourarie/data/catalog/gurari_place/`), and `part_number` is the number in that folder. The row's `link` is
+   * the message. A recorder or messenger time stamp is `class_date_method` `file_name`.
+   */
+  source_id?: string;
+  posted_at?: string | null;
+  /** A gurari row only (pipeline d1-14): the same recording on R' Gourarie's Telegram channel (the mgourarie crosswalk). */
+  telegram_url?: string;
 }
 
 /** How a teacher file's `class_date` was set (catalog `class_date_method`). */
@@ -1368,7 +1382,7 @@ export interface Series {
   order?: 'section' | 'part';
   /** Matched series on the other site (`../unified/data/series_links/`). */
   links: SeriesLink[];
-  /** `/series/<id>`, or `/teachers/<gurari|baras>/<k>`. */
+  /** `/series/<id>`, or `/teachers/<gurari|baras|mgourarie>/<k>`. */
   path: string;
   teacher: TeacherFolder | null;
 }

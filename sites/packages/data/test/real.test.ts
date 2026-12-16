@@ -243,6 +243,36 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(rowOf(rashiO)?.persons).toContain('person:rashi');
   }, 60_000);
 
+  it('d1-14: mgourarie rows: only what gurari lacks, filed in gurari folders where the series continues', () => {
+    const j = <T>(p: string): T => JSON.parse(readFileSync(join(a, p), 'utf8')) as T;
+    const idx = j<RecordingIndex>(DATA_FILES.index);
+    const rowOf = (o: number) => j<DetailChunk>(detailChunkPath(o)).rows.find((x) => x.o === o);
+    const m = idx.src.flatMap((s, o) => (s === 'mgourarie' ? [o] : [])).map((o) => rowOf(o)!);
+    // the 10 uploads; none of the 173 messages crosswalked to a gurari file comes again
+    expect(m.length).toBe(10);
+    expect(m.every((r) => r.speaker_id === 73 && r.id.startsWith('m-') && r.play?.src === 'r2' && r.link?.src === 'mgourarie')).toBe(true);
+    expect(m.every((r) => r.teacher?.source_id?.startsWith('tg:mgourarie/') && r.ids.drive_id === null)).toBe(true);
+    const gurari = idx.src.flatMap((s, o) => (s === 'gurari' ? [o] : [])).map((o) => rowOf(o)!);
+    expect(gurari.filter((r) => r.teacher?.telegram_url?.startsWith('https://t.me/mgourarie/')).length).toBe(173);
+    const titles = new Set(gurari.map((r) => r.title));
+    expect(m.filter((r) => titles.has(r.title))).toEqual([]);
+    // Tanya 17 part B: in gurari's English Likkutei Amorim folder, chapter 17, numbered after gurari's 17 part A (46)
+    const series = j<Series[]>(DATA_FILES.series);
+    const t17 = m.find((r) => r.section.includes('sec:tanya/likkutei_amarim:17'))!;
+    const la = series.find((s) => s.id === t17.series_id)!;
+    expect(la.src).toBe('gurari');
+    expect(la.teacher?.folder_path).toBe('תניא - אנגלית/1. Likkutei Amorim');
+    expect(t17.part_no).toBe(47);
+    expect(la.r.indexOf(t17.o)).toBe(la.r.length - 1);
+    expect(rowOf(la.r[la.r.length - 2] as number)?.part_no).toBe(46);
+    // the three series gurari has none of are folders of their own; a channel series with no rows is no folder
+    const own = series.filter((s) => s.src === 'mgourarie');
+    expect(own.map((s) => [s.label, s.count]).sort()).toEqual([['Maamarim/Basi LeGani 5740 (Sikum)', 2], ['Maamarim/Padah Vesholom 5739', 3], ['Moadim', 2]]);
+    expect(own.every((s) => s.path.startsWith('/teachers/mgourarie/'))).toBe(true);
+    const sp = j<Speaker[]>(DATA_FILES.speakers).find((s) => s.id === 73) as Speaker;
+    expect(sp.by_src.mgourarie).toBe(10);
+  }, 60_000);
+
   it('with hm and otzer in link mode no file names their audio hosts', () => {
     const c = mkdtempSync(join(tmpdir(), 'tlt-data-link-'));
     try {

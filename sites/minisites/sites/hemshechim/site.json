@@ -37,7 +37,8 @@
    }
   ],
   "extra_sources": [
-   "gurari"
+   "gurari",
+   "mgourarie"
   ]
  },
  "routes": [

@@ -16,6 +16,7 @@ This project catalogs the public Telegram channel **"Shiurim Bais Levi Yitzchock
 | **Which messages the archive already has**, the method, chance controls, right and wrong examples | [docs/crosswalk.md](docs/crosswalk.md) |
 | **One row per message:** series, part, perek, title, dates, unified sids (`u_*`), the archive match, R2 key | `data/catalog/files/` (sharded JSONL) |
 | One row per series | `data/catalog/series/` |
+| Which gurari folder each message's series continues, and its part number there | `data/catalog/gurari_place/` |
 | Per message: the matched gurari file, chassidus.com item, unified recording, tier and evidence | `data/crosswalk/archive/`, `data/crosswalk/summary.json` |
 | What was uploaded, with per-file audio results | `data/audio/files/`, `data/audio/sync_log.csv` |
 | The structure (series, part, perek per message) and the exclusions | `data/structure.json` |

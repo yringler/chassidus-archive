@@ -50,13 +50,13 @@ const union = (...cs: Check[]): Check => (v, at, e) => {
   fail(e, at, 'one of the union members', v);
 };
 
-const src = lit('hm', 'otzer', 'gurari', 'baras', 'zichronos');
+const src = lit('hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie');
 const audioSrc = lit('r2', 'hm', 'otzer', 'zichronos');
 const mode = lit('play', 'link', 'hide');
 const lang = lit('he', 'yi', 'en');
 const facet = lit(...FACETS);
 const bilingual = obj({ he: str, en: str });
-const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int, zichronos: int }, ['zichronos']);
+const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int, zichronos: int, mgourarie: int }, ['zichronos', 'mgourarie']);
 const totals = obj({ recordings: int, hours: num, speakers: int });
 
 export const PlaySourceC = obj({ src: audioSrc, url: str, mime: str, kbps: nul(num), id: str });
@@ -139,7 +139,8 @@ export const RecordingDetailC = obj({
     part_suffix: nul(str), part_ref: nul(str), recorded_date: nul(str), hebrew_date: nul(str), taught_year: nul(int), warnings: arr(str),
     drive_modified: nul(str), drive_modified_at: nul(str), duplicate_of: nul(str),
     class_date: nul(str), class_time: nul(str), class_date_method: nul(lit('file_name', 'hebrew_date')),
-  }, ['drive_modified', 'drive_modified_at', 'duplicate_of', 'class_date', 'class_time', 'class_date_method'])),
+    source_id: str, posted_at: nul(str), telegram_url: str,
+  }, ['drive_modified', 'drive_modified_at', 'duplicate_of', 'class_date', 'class_time', 'class_date_method', 'source_id', 'posted_at', 'telegram_url'])),
   transcript: bool,
   hemshech: obj({ hemshech: str, maamar: nul(str), method: lit('opening', 'opening_other_year', 'piece', 'hm_category', 'title', 'none') }),
   title_part: obj({ stem: str, n: int, method: lit('hash', 'part_word', 'chelek', 'hm_file_part') }),

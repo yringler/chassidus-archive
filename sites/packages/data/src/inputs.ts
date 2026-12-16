@@ -627,11 +627,106 @@ export interface OtzerTermsFile {
 }
 
 export interface Teacher {
-  name: 'gurari' | 'baras';
+  name: 'gurari' | 'baras' | 'mgourarie';
   files: Dataset<TeacherFile>;
   folders: Dataset<TeacherFolderRow>;
   audio: Dataset<TeacherAudio>;
   speakerId: number;
+  artist: string;
+}
+
+/**
+ * A catalog keyed by `source_id` rather than a Drive id (`../mgourarie/data/`, a Telegram channel): one row per
+ * message. The columns the sites need mean what gurari's do (`../mgourarie/data/README.md`).
+ */
+export interface ChannelFile {
+  key: number;
+  /** `tg:mgourarie/<message_id>`: the stable key the other tables join on. */
+  source_id: string;
+  /** The message: where the original is. */
+  source_url: string;
+  posted_at: string;
+  original_name: string;
+  collection: string;
+  language: string;
+  venue: string;
+  subject: string;
+  book: string;
+  series: string;
+  series_en: string;
+  perek: string;
+  part_number: number | null;
+  part_suffix: string;
+  part_ref: string;
+  recorded_date: string;
+  hebrew_date: string;
+  taught_year: number | null;
+  class_date: string;
+  class_time: string;
+  class_date_method: string;
+  title: string;
+  unified_speaker_id: number;
+  u_rebbe: string;
+  u_work: string;
+  u_section: string;
+  u_parsha: string;
+  u_cal: string;
+  u_year: string;
+  u_genre: string;
+  u_piece: string;
+  /** The gurari file that is the same recording (the crosswalk); empty when none. */
+  same_as_gurari_drive_id: string;
+  flags: string;
+  excluded: string;
+}
+
+/** `catalog/series/` of a channel: one row per series, keyed by `series_key`. */
+export interface ChannelSeries {
+  key: number;
+  series_key: string;
+  layout_folder: string;
+  collection: string;
+  language: string;
+  subject: string;
+  book: string;
+  series: string;
+  series_en: string;
+  series_name: string;
+  series_no: number | null;
+  series_no_method: string;
+  book_dibur: string;
+  book_year: number | null;
+  book_year_he: string;
+  book_year_method: string;
+  series_has_book: boolean | null;
+  series_is_book: boolean | null;
+  u_work: string;
+  part_min: number | null;
+  part_max: number | null;
+}
+
+/** `catalog/gurari_place/` of a channel: the gurari folder a message's series continues, and its number there. */
+export interface ChannelPlace {
+  key: number;
+  source_id: string;
+  series_key: string;
+  gurari_folder_key: number | null;
+  gurari_folder_path: string;
+  gurari_part_number: number | null;
+  gurari_place_method: '' | 'gurari_row' | 'series_siblings';
+}
+
+export interface ChannelAudio extends TeacherAudio {
+  source_id: string;
+}
+
+/** A teacher's archive keyed by `source_id` (pipeline d1-14: `mgourarie`). */
+export interface Channel {
+  name: 'mgourarie';
+  files: Dataset<ChannelFile>;
+  series: Dataset<ChannelSeries>;
+  place: Dataset<ChannelPlace>;
+  audio: Dataset<ChannelAudio>;
   artist: string;
 }
 
@@ -675,6 +770,8 @@ export interface Inputs {
   workRelations: WorkRelationsVocab;
   gurari: Teacher;
   baras: Teacher;
+  /** Pipeline d1-14: R' Gourarie's Telegram channel, the recordings gurari does not have. */
+  mgourarie: Channel;
   /** Added in pipeline d1-11. */
   zichronos: Zichronos;
   vocab: Vocab;
@@ -744,6 +841,14 @@ export function loadInputs(sitesRoot: string): Inputs {
     workRelations: existsSync(join(sitesRoot, '../unified/data/vocab/work_relations.json')) ? vocabFile<WorkRelationsVocab>('work_relations') : { relations: [] },
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', BARAS_ID, bSync.artist),
+    mgourarie: {
+      name: 'mgourarie',
+      files: ds('../mgourarie/data/catalog/files'),
+      series: ds('../mgourarie/data/catalog/series'),
+      place: ds('../mgourarie/data/catalog/gurari_place'),
+      audio: ds('../mgourarie/data/audio/files'),
+      artist: json<{ artist: string }>('../mgourarie/sync.json').artist,
+    },
     zichronos: {
       recordings: ds('../zichronos/data/recordings'),
       installments: ds('../zichronos/data/installments'),

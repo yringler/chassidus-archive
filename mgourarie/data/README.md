@@ -7,6 +7,7 @@ data/structure.json                     hand-made: series, part, perek per messa
 data/unified_map.json                   hand-made: labels -> unified/ subject ids (sids)
 data/catalog/files/manifest.json        one row per catalogued message (186 rows), key = hash_key(source_id)
 data/catalog/series/manifest.json       one row per series (28 rows), key = hash_key(series_key)
+data/catalog/gurari_place/manifest.json one row per catalogued message: where it sits in gurari's Drive tree (186 rows), key = hash_key(source_id)
 data/crosswalk/archive/manifest.json    one row per catalogued message: is it already in the archive (186 rows), key = hash_key(source_id)
 data/crosswalk/summary.json             crosswalk counts, chance runs, audio checks
 data/audio/files/manifest.json          one row per uploaded message, key = hash_key(source_id)
@@ -70,6 +71,18 @@ Columns that gurari's `catalog/files` also has mean the same thing there (subjec
 ## catalog/series/ — one row per series (28 rows)
 
 `series_key`, `category`, `layout_folder`, `collection`, `language` (the languages of its rows), `subject`, `book`, `series`, `series_en`, gurari's derived series columns (`series_name` … `series_is_book`, `drive-sync/scripts/derived_fields.py`), `u_*` (from the labels only), `file_count`, `audio_count` (rows with an R2 key), `in_archive_count`, `to_upload_count`, `part_min`, `part_max`, `first_posted`, `last_posted`, `flags` (union of its rows' flags).
+
+## catalog/gurari_place/ — where each message sits in gurari's tree (186 rows)
+
+Written by `scripts/build_catalog.py` (`place_in_gurari`). It is what lets a reader of both catalogs, such as the sites' data build, show a new Telegram recording in the gurari folder its series continues, numbered as gurari numbers that folder. A table of its own because `catalog/files` rows are at the 2,000-character line limit.
+
+| Column | Meaning |
+|---|---|
+| `key`, `source_id` | The message |
+| `series_key` | Its series (`catalog/series`, `structure.json` `series[].key`) |
+| `gurari_folder_key`, `gurari_folder_path` | The gurari folder (`gurari/data/catalog/series` `key`, `folder_path`); null and empty when none |
+| `gurari_part_number` | Its part number in that folder's numbering; null when not known |
+| `gurari_place_method` | `gurari_row`: the same recording is a gurari file (`same_as_gurari_drive_id`); folder and part number are that file's (173). `series_siblings`: not in the archive, but every matched message of its series is in one gurari folder: that folder; the part number is the nearest matched sibling's gurari number plus the difference of the two messages' own `part_number`, left null if that number is already a file of the folder (4: Basi LeGani 5722 parts 4 and 5 after gurari's 1–3; Tanya perek 17 part B, the channel's 46, gurari's 47 because gurari numbers one more class before it; #130's `.docx` notes, with no part number). Excluded rows are never placed this way. Empty: no matched message in the series, or the row is excluded (9: Padah Vesholom 5739 ×3, Basi LeGani 5740 Sikum ×2, Moadim ×2, #5 and the #40 repost) |
 
 ## crosswalk/archive/ — is each message already in the archive (186 rows)
 

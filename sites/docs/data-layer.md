@@ -44,6 +44,7 @@ Only committed files, read through each dataset's `manifest.json` (the shard lis
 | `../chassidus/data/catalog/categories/` | the HM source tree and class titles |
 | `../chassidus/data/hosting/media_head/` | `status` (to mark the 101 dead files **[V]**) |
 | `../gurari/data/{catalog/files,catalog/series,audio/files,crosswalk/hm}/`, `../baras/data/{catalog/files,catalog/series,audio/files}/` | the teacher archives, their `public_url`, and gurari's HM crosswalk |
+| `../mgourarie/data/{catalog/files,catalog/series,catalog/gurari_place,audio/files}/`, `../mgourarie/sync.json` | R' Gourarie's Telegram channel (pipeline d1-14), keyed by `source_id`: the recordings gurari does not have ([mgourarie](#mgourarie)) |
 | `../gurari/sync.json`, `../baras/sync.json` | `unified_speaker_id` (gurari is speaker 73), the artist name |
 | `../zichronos/data/{recordings,installments,subjects,subject_refs,archive_ids}/` | zichronos.app (pipeline d1-11): the recordings, their installments, Rabbi Seligson's subject index, and the archive's ids for each recording (unified speaker, `cal:`/`year:`/`genre:` sids; [zichronos](#zichronos)) |
 
@@ -61,8 +62,8 @@ Settings: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. Ru
 
 ## The normalized model
 
-- **Recording id.** A string: the unified `rid` in decimal (`"5411"`, `"1004280"`), or `g-<k>` / `b-<k>` for a gurari or baras file, `k` = the row's shard `key` in base 36, or `z-<site id>` for a zichronos.app recording (`z-35780854-2212`, `z-en-1101`, `z-join-3-tamuz`; the site's own stable `id`, all `[a-z0-9-]`). Stable because `rid`, `drive_id` and the zichronos `id` are.
-- **Row ordinal.** Recordings are sorted by id (unified numerically, then `b-`, then `g-`, then `z-` by the zichronos shard key) and numbered from 0, so the 916 zichronos rows are the last ordinals. Columnar files and bitsets use the ordinal; it is valid only within one build (`manifest.json` `build`), so nothing stores an ordinal across builds.
+- **Recording id.** A string: the unified `rid` in decimal (`"5411"`, `"1004280"`), or `g-<k>` / `b-<k>` / `m-<k>` for a gurari, baras or mgourarie file, `k` = the row's shard `key` in base 36, or `z-<site id>` for a zichronos.app recording (`z-35780854-2212`, `z-en-1101`, `z-join-3-tamuz`; the site's own stable `id`, all `[a-z0-9-]`). Stable because `rid`, `drive_id` and the zichronos `id` are.
+- **Row ordinal.** Recordings are sorted by id (unified numerically, then `b-`, then `g-`, then `m-`, then `z-` by the zichronos shard key) and numbered from 0, so the 916 zichronos rows are the last ordinals. Columnar files and bitsets use the ordinal; it is valid only within one build (`manifest.json` `build`), so nothing stores an ordinal across builds.
 - **Subject index.** Subjects are numbered in `sid` order; recordings refer to them by that number in columnar files and by `sid` in detail files.
 - **Speakers.** The 208 unified speakers keep `speaker_id`. Rabbi Baras, who is not in unified, gets `9001`. gurari files take speaker 73 from `sync.json`. zichronos rows take `unified_speaker_id` from `../zichronos/data/archive_ids/` (a hand table in `../zichronos/scripts/rules.py`): Reb Michoel Seligson is unified **98** (`Reb Michoel Seligson`, who also has 416 HM items and 1 otzer class), the site's 7 clips of the Rebbe's own voice are **87**; `speaker_method` `source`. No speaker is added.
 - **Teacher-archive facets.** The `u_*` columns (sids joined with `;`) become the same facet lists as unified rows. Each `u_piece` not already in `subjects.json` is added as a piece subject with its label taken from `book`.
@@ -260,6 +261,16 @@ There are two new enum values:
 - `PieceMethod` `ls_sicha`: a Likkutei Sichos sicha, `piece:likkutei_sichos:0:v<vol>_<occasion>[_<n>]`.
 
 A sicha now hangs under its volume section, so `Subject.kind` and the `piece_not_maamar` flag follow `sec:` parents up to the work, as `Piece.owner` already did. Rules and counts are in [../../unified/docs/sections.md](../../unified/docs/sections.md).
+
+<a id="mgourarie"></a>
+### d1-14: R' Gourarie's Telegram channel (2026-12-16)
+
+[mgourarie/](../../mgourarie/README.md) catalogs the Telegram channel of R' Moshe Eliyohu Gourarie, gurari's teacher (speaker 73). Of its 186 messages, 173 are the same recordings as gurari Drive files (its crosswalk) and 10 were uploaded to R2. The data layer reads it with `channelAsTeacher` (`src/build.ts`), a reader keyed by `source_id` instead of a Drive id, and carries it through as a teacher archive:
+
+- **Rows.** Only messages with audio `uploaded` and a `public_url`, not excluded, and with no `same_as_gurari_drive_id`: **[V]** 10 rows, `src` `mgourarie`, id `m-<k>` (`k` = the catalog shard key in base 36), speaker 73. The 173 matched messages are not rows: their recording is the gurari row. Facets from the catalog's `u_*` columns, `play` from `public_url` (source `r2`), `link` the message (`source_url`, `link.src` `mgourarie`), `teacher.source_id` and `teacher.posted_at` set, `ids.drive_id` null. A recorder or messenger time stamp's `class_date_method` reads as `file_name`.
+- **Folders.** A message is filed where `catalog/gurari_place/` puts it: in the gurari folder its series continues (`gurari_folder_key`), numbered as that folder numbers it (`gurari_part_number`), so it sits between gurari's own files; the folder's `part_min`/`part_max`/`missing_parts` take it in. **[V]** Basi LeGani 5722 parts 4–5 after gurari's 1–3; Tanya perek 17 part B as no. 47 of `תניא - אנגלית/1. Likkutei Amorim`, after gurari's 46 (17 part A), on `sec:tanya/likkutei_amarim:17`. A series gurari has none of becomes a folder of its own, `Series.src` `mgourarie`, path `/teachers/mgourarie/<k>`, only where it holds a row: **[V]** 3 (Padah Vesholom 5739, Basi LeGani 5740 Sikum, Moadim; 7 rows).
+- **The crosswalk as a link.** Each of the 173 gurari rows that is a channel message has `teacher.telegram_url` (the message); the archive's recording page shows it beside the Drive link.
+- **Sites.** Every mini-site that takes `gurari` takes `mgourarie` too (the gurari site, tanya, english, hemshechim, likkutei-torah, moadim, parsha); the archive lists the new folders at `/teachers/mgourarie`.
 
 ### d1-13: the merge of the six data teams (2026-12-14)
 

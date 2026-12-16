@@ -55,7 +55,7 @@ function index(model: Model, ctx: Ctx, route: Route<Data>): string {
   const sections = `<div class="groups">${secs(ctx, groups, { closed: true, level: 2 })}</div>`;
   const main =
     `<h1>${ctx.ui('Series', 'סדרות')}</h1>` +
-    lede(ctx, [ctx.ui(`${all.length} series`, `${all.length} סדרות`), ctx.ui('by sefer, then speaker', 'לפי ספר ומגיד שיעור'), `<a href="/teachers/gurari">${ctx.ui(...SRC_NAMES['gurari']!)}</a>`, `<a href="/teachers/baras">${ctx.ui(...SRC_NAMES['baras']!)}</a>`]) +
+    lede(ctx, [ctx.ui(`${all.length} series`, `${all.length} סדרות`), ctx.ui('by sefer, then speaker', 'לפי ספר ומגיד שיעור'), `<a href="/teachers/gurari">${ctx.ui(...SRC_NAMES['gurari']!)}</a>`, `<a href="/teachers/baras">${ctx.ui(...SRC_NAMES['baras']!)}</a>`, `<a href="/teachers/mgourarie">${ctx.ui(...SRC_NAMES['mgourarie']!)}</a>`]) +
     toc +
     sections;
   return ctx.layout({

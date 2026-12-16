@@ -11,6 +11,7 @@ Reads
 Writes
   data/catalog/files/    one row per catalogued Telegram message (sharded JSONL, key = hash_key(source_id))
   data/catalog/series/   one row per series (key = hash_key(series_key))
+  data/catalog/gurari_place/   one row per catalogued message: where it sits in gurari's Drive tree (key = hash_key(source_id))
 
 Columns follow gurari/data/catalog/files where the meaning is the same (subject, book, series, perek,
 part_number, part_suffix, part_ref, recorded_date, class_*, title, u_*, r2_audio_key, inferred_fields, flags,
@@ -56,6 +57,7 @@ SERIES_COLS = [
     *DF.SERIES_COLS, *UL.U_COLS, "file_count", "audio_count", "in_archive_count", "to_upload_count",
     "part_min", "part_max", "first_posted", "last_posted", "flags",
 ]
+PLACE_COLS = ["source_id", "series_key", "gurari_folder_key", "gurari_folder_path", "gurari_part_number", "gurari_place_method"]
 BIDI = re.compile("[‎‏‪-‮⁦-⁩]")
 
 
@@ -85,6 +87,55 @@ def title_of(it: dict, s: dict) -> str:
     return t + (f" ({it['part_ref']})" if it["part_ref"] else "")
 
 
+def place_in_gurari(rows: list[dict], gfiles: dict[str, dict], gfolders: dict[str, int]) -> list[dict]:
+    """One gurari_place row per message: where it sits in gurari's Drive tree (data/README.md#cataloggurari_place).
+
+    `gurari_row`: the matched gurari file's folder and part number (the same recording).
+    `series_siblings`: an unmatched message of a series whose matched messages all sit in one gurari folder:
+    that folder. Its part number in gurari's numbering is the nearest matched sibling's gurari part number
+    plus the difference of the two messages' own part numbers (the channel and the Drive number some series
+    differently: Tanya 17 part B is the channel's 46 and gurari's 47); left empty when that number is
+    already a gurari file of the folder, or the message has no part number.
+    Empty for a series with no matched message: it has no gurari folder.
+    """
+    folder_parts: dict[str, set] = defaultdict(set)
+    for g in gfiles.values():
+        if g["part_number"] is not None:
+            folder_parts[g["folder_path"]].add(g["part_number"])
+    place = {}
+    by_series = defaultdict(list)
+    for r in rows:
+        p = place[r["source_id"]] = {"source_id": r["source_id"], "series_key": r.pop("_series_key"),
+                                     "gurari_folder_key": None, "gurari_folder_path": "", "gurari_part_number": None,
+                                     "gurari_place_method": ""}
+        g = gfiles.get(r["same_as_gurari_drive_id"] or "")
+        if g:
+            p.update(gurari_folder_path=g["folder_path"], gurari_part_number=g["part_number"], gurari_place_method="gurari_row")
+        by_series[p["series_key"]].append((r, p))
+    for rps in by_series.values():
+        placed = [(r, p) for r, p in rps if p["gurari_place_method"] == "gurari_row"]
+        folders = {p["gurari_folder_path"] for _, p in placed}
+        if len(folders) != 1:
+            continue
+        folder = next(iter(folders))
+        anchors = [(r["part_number"], p["gurari_part_number"]) for r, p in placed
+                   if r["part_number"] is not None and p["gurari_part_number"] is not None]
+        for r, p in rps:
+            if p["gurari_place_method"] or r["excluded"]:
+                continue
+            p.update(gurari_folder_path=folder, gurari_place_method="series_siblings")
+            if r["part_number"] is None or not anchors:
+                continue
+            own, theirs = min(anchors, key=lambda a: (abs(a[0] - r["part_number"]), a[0] > r["part_number"]))
+            n = theirs + r["part_number"] - own
+            if n not in folder_parts[folder]:
+                p["gurari_part_number"] = n
+    for p in place.values():
+        p["gurari_folder_key"] = gfolders.get(p["gurari_folder_path"]) if p["gurari_folder_path"] else None
+        assert not p["gurari_folder_path"] or p["gurari_folder_key"] is not None, p
+    return [place[r["source_id"]] for r in rows]
+
+
 def main() -> None:
     cfg = json.loads((PROJ / "sync.json").read_text(encoding="utf-8"))
     st = load_structure()
@@ -96,6 +147,7 @@ def main() -> None:
         sys.exit(f"messages in the capture with no structure entry and not excluded: {unknown} (add them to data/structure.json)")
     xw = {r["message_id"]: r for r in tables.read_table(PROJ / "data" / "crosswalk" / "archive") or []}
     gfiles = {f["drive_id"]: f for f in tables.load(MONO / "gurari", "files")}
+    gfolders = {f["folder_path"]: f["key"] for f in tables.read_table(MONO / "gurari" / "data" / "catalog" / "series")}
 
     rows = []
     for it in st["items"]:
@@ -124,7 +176,7 @@ def main() -> None:
             "original_name": m["original_name"], "telegram_media_type": m.get("media_type") or "", "ext": ext,
             "size_bytes": p["size"], "sha256": p["sha256"], "source_codec": p["codec"] or "",
             "source_duration_s": p["duration_s"],
-            "category": s["category"], "layout_path": it["_path"], "collection": CHANNEL_TITLE,
+            "_series_key": it["series_key"], "category": s["category"], "layout_path": it["_path"], "collection": CHANNEL_TITLE,
             "language": lang, "language_method": lmeth, "venue": "",
             "subject": s["subject"], "book": s["book"], "series": s["series"], "series_en": s["name_en"],
             "perek": str(it["perek"]) if it["perek"] else "",
@@ -188,6 +240,7 @@ def main() -> None:
                 if not r["language"]:
                     r["language"], r["language_method"] = next(iter(langs)), "series_siblings"
                     r["_inferred"].append("language")
+    place_rows = place_in_gurari(rows, gfiles, gfolders)
     # same duration twice (#17/#19): note it
     durs = defaultdict(list)
     for r in rows:
@@ -242,10 +295,13 @@ def main() -> None:
 
     tables.write_table(PROJ / "data" / "catalog" / "files", rows, "source_id", BUILT_BY, shard_rows=100)
     tables.write_table(PROJ / "data" / "catalog" / "series", series_rows, "series_key", BUILT_BY, shard_rows=200)
+    tables.write_table(PROJ / "data" / "catalog" / "gurari_place", place_rows, "source_id", BUILT_BY, shard_rows=200)
     exp = PROJ / "data" / "export"
     tables.write_csv(exp / "files.csv", rows, FILE_COLS)
     tables.write_csv(exp / "series.csv", series_rows, SERIES_COLS)
+    tables.write_csv(exp / "gurari_place.csv", place_rows, PLACE_COLS)
     print(f"files: {len(rows)}  series: {len(series_rows)}  to upload: {len(keys)}")
+    print("gurari_place:", dict(Counter(r["gurari_place_method"] or "-" for r in place_rows)))
     print("in_archive:", dict(Counter(r["in_archive"] or "-" for r in rows)))
     print("flags:", dict(Counter(f for r in rows for f in r["flags"].split(";") if f)))
     for line in lk.report():

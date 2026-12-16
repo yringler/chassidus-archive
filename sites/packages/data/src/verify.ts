@@ -137,6 +137,15 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   const teacherUploaded = (t: string): number =>
     readDataset<TeacherAudio>(sitesRoot, `../${t}/data/audio/files`).rows.filter((a) => a.status === 'uploaded').length;
   const teacherFolders = (t: string): number => readJson<{ rows: number }>(join(sitesRoot, `../${t}/data/catalog/series/manifest.json`)).rows;
+  // pipeline d1-14: the channel's uploaded messages that are not gurari files (`../mgourarie/data/`)
+  const chFiles = readDataset<{ source_id: string; same_as_gurari_drive_id: string; excluded: string }>(sitesRoot, '../mgourarie/data/catalog/files').rows;
+  const chAudio = new Map(readDataset<{ source_id: string; status: string; public_url: string | null }>(sitesRoot, '../mgourarie/data/audio/files').rows.map((a) => [a.source_id, a]));
+  const chPlace = new Map(readDataset<{ source_id: string; series_key: string; gurari_folder_key: number | null }>(sitesRoot, '../mgourarie/data/catalog/gurari_place').rows.map((p) => [p.source_id, p]));
+  const channelUploaded = chFiles.filter((f) => {
+    const a = chAudio.get(f.source_id);
+    return a?.status === 'uploaded' && !!a.public_url && !f.same_as_gurari_drive_id && !f.excluded;
+  });
+  const channelOwnFolders = new Set(channelUploaded.map((f) => chPlace.get(f.source_id)).filter((p) => p && p.gurari_folder_key === null).map((p) => p?.series_key)).size;
   const unifiedSids = readDataset<USubject>(sitesRoot, '../unified/data/subjects').rows.map((s) => s.sid);
   const n = index.n;
   const k = manifest.counts;
@@ -147,7 +156,9 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     series: summary.datasets['series'] ?? -1,
     gurari: teacherUploaded('gurari'),
     baras: teacherUploaded('baras'),
-    folders: teacherFolders('gurari') + teacherFolders('baras'),
+    mgourarie: channelUploaded.length,
+    // a channel series is a folder only where it holds a row it does not file in a gurari folder
+    folders: teacherFolders('gurari') + teacherFolders('baras') + channelOwnFolders,
     zichronos: readJson<{ rows: number }>(join(sitesRoot, '../zichronos/data/recordings/manifest.json')).rows,
   };
   const eq = (what: string, got: number, exp: number): void => {
@@ -158,7 +169,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   eq('gurari files', k.by_src.gurari, want.gurari);
   eq('baras files', k.by_src.baras, want.baras);
   eq('zichronos recordings', k.by_src.zichronos ?? 0, want.zichronos);
-  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos);
+  eq('mgourarie files (not gurari)', k.by_src.mgourarie ?? 0, want.mgourarie);
+  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie);
   eq('unified speakers (+ Baras)', speakers.length - 1, want.speakers);
   const sidSet = new Set(subjects.map((s) => s.sid));
   const unifiedPresent = unifiedSids.filter((s) => sidSet.has(s)).length;

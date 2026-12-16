@@ -93,6 +93,7 @@ export const STRINGS = {
   srcGurari: ["Rabbi M. E. Gourarie's archive", 'ארכיון הרב גורארי'],
   srcBaras: ["Rabbi Baras's archive", 'ארכיון הרב בראס'],
   srcZichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן'],
+  srcMgourarie: ["Rabbi M. E. Gourarie's Telegram channel", 'ערוץ הטלגרם של הרב גורארי'],
   // Client hooks (batch 2): durations, countdowns, random pick, mark heard, next up, progress file.
   length: ['Length', 'אורך'],
   durUnder: ['Under {a} min', 'עד {a} דק׳'],

@@ -8,7 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
-import { BARAS_ID, loadInputs, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording } from './inputs';
+import { BARAS_ID, loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording } from './inputs';
 import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -90,9 +90,9 @@ export interface BuildResult {
   warnings: string[];
 }
 
-const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos'];
+const SRCS: Src[] = ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie'];
 /** Bumped when the output format changes, so `manifest.build` changes with it. */
-const PIPELINE_VERSION = 'd1-13';
+const PIPELINE_VERSION = 'd1-14';
 const LANG: Record<string, LangCode> = { yi: 'yi', en: 'en', he: 'he', 'לשון הקודש': 'he', 'אידיש': 'yi', 'אנגלית': 'en', English: 'en' };
 const UNIFIED_FACET_KEYS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons'] as const;
 
@@ -143,10 +143,84 @@ export function pieceKind(sid: Sid, label: string | null, owner: Sid | null): Pi
   return 'maamar';
 }
 
+/**
+ * A channel keyed by `source_id` (`../mgourarie/`, pipeline d1-14) as a teacher archive: its uploaded messages as
+ * teacher files, its series as folders. Only rows with audio `uploaded` and a `public_url` are kept, and never a
+ * message the crosswalk matched to a gurari file (`same_as_gurari_drive_id`): that recording is already the gurari
+ * row. A message is filed in the gurari folder its series continues (`catalog/gurari_place`, `gurari_folder_key`),
+ * numbered as that folder numbers it (`gurari_part_number`); otherwise in its own series' folder. Every column is
+ * the channel's, renamed to the teacher shape; `drive_url` carries `source_url`, the message (the row's link).
+ */
+export interface ChannelAsTeacher {
+  t: Teacher;
+  /** Row key → the folder id it is filed in (`g-<k>` for a gurari folder, `m-<k>` for its own series). */
+  folderOf: Map<number, string>;
+  /** Row key → `source_id`, `posted_at`. */
+  meta: Map<number, { source_id: string; posted_at: string }>;
+  /** gurari `drive_id` → the Telegram message that is the same recording (the crosswalk; every match, uploaded or not). */
+  telegramOfDrive: Map<string, string>;
+}
+
+/** The catalog's recorder or messenger time stamp is gurari's `file_name` method (`../mgourarie/data/README.md`). */
+const CHANNEL_DATE_METHOD: Record<string, string> = { recorder_stamp_title: 'file_name', recorder_stamp_file_name: 'file_name', messenger_file_name: 'file_name' };
+
+export function channelAsTeacher(c: Channel, speakerId: number, warnings: string[]): ChannelAsTeacher {
+  const audio = new Map(c.audio.rows.map((a) => [a.source_id, a]));
+  const place = new Map(c.place.rows.map((p) => [p.source_id, p]));
+  const seriesKey = new Map(c.series.rows.map((s) => [s.series_key, s.key]));
+  const files: TeacherFile[] = [];
+  const folderOf = new Map<number, string>();
+  const meta = new Map<number, { source_id: string; posted_at: string }>();
+  const telegramOfDrive = new Map<string, string>();
+  for (const f of c.files.rows) if (f.same_as_gurari_drive_id && httpsOrNull(f.source_url)) telegramOfDrive.set(f.same_as_gurari_drive_id, f.source_url);
+  for (const f of [...c.files.rows].sort((a, b) => a.key - b.key)) {
+    const a = audio.get(f.source_id);
+    if (!a || a.status !== 'uploaded' || !a.public_url || f.excluded) continue;
+    if (f.same_as_gurari_drive_id) {
+      warnings.push(`${c.name} ${f.source_id}: uploaded, but the same recording as gurari ${f.same_as_gurari_drive_id}; left out`);
+      continue;
+    }
+    if (f.unified_speaker_id !== speakerId) {
+      warnings.push(`${c.name} ${f.source_id}: speaker ${f.unified_speaker_id}, not ${speakerId}; left out`);
+      continue;
+    }
+    if (a.key !== f.key) throw new Error(`${c.name} ${f.source_id}: audio key ${a.key} is not the catalog's ${f.key}`);
+    const p = place.get(f.source_id);
+    const own = seriesKey.get(p?.series_key ?? '');
+    const inGurari = p?.gurari_folder_key != null;
+    if (!inGurari && own === undefined) throw new Error(`${c.name} ${f.source_id}: no series row for ${p?.series_key ?? '(no gurari_place row)'}`);
+    folderOf.set(f.key, inGurari ? `g-${b36(p.gurari_folder_key as number)}` : `m-${b36(own as number)}`);
+    meta.set(f.key, { source_id: f.source_id, posted_at: f.posted_at });
+    const ser = c.series.rows.find((s) => s.key === own);
+    files.push({
+      key: f.key, drive_id: '', drive_url: f.source_url, drive_modified: '',
+      folder_path: inGurari ? (p as { gurari_folder_path: string }).gurari_folder_path : (ser?.layout_folder ?? ''),
+      filename: f.original_name, collection: f.collection, language: f.language, language_label: '', audience: '', track: '',
+      venue: f.venue, subject: f.subject, book: f.book, series: f.series, perek: f.perek,
+      part_number: inGurari ? (p?.gurari_part_number ?? null) : f.part_number, part_suffix: f.part_suffix, part_ref: f.part_ref,
+      recorded_date: f.recorded_date, hebrew_date: f.hebrew_date, taught_year: f.taught_year,
+      class_date: f.class_date, class_time: f.class_time, class_date_method: CHANNEL_DATE_METHOD[f.class_date_method] ?? f.class_date_method,
+      title: f.title, u_rebbe: f.u_rebbe, u_work: f.u_work, u_section: f.u_section, u_parsha: f.u_parsha, u_cal: f.u_cal,
+      u_year: f.u_year, u_genre: f.u_genre, u_piece: f.u_piece, flags: f.flags,
+    });
+  }
+  const folders: TeacherFolderRow[] = c.series.rows.map((s) => ({
+    key: s.key, folder_path: s.layout_folder, collection: s.collection, language: s.language, book: s.book, series: s.series,
+    series_name: s.series_name, series_no: s.series_no, series_no_method: s.series_no_method, book_dibur: s.book_dibur,
+    book_year: s.book_year, book_year_he: s.book_year_he, book_year_method: s.book_year_method,
+    series_has_book: s.series_has_book, series_is_book: s.series_is_book,
+    u_work: s.u_work, part_min: s.part_min, part_max: s.part_max, missing_parts: '',
+  }));
+  return {
+    t: { name: c.name, files: { ...c.files, rows: files }, folders: { ...c.series, rows: folders }, audio: c.audio, speakerId, artist: c.artist },
+    folderOf, meta, telegramOfDrive,
+  };
+}
+
 /** A row of the model before its detail fields are assembled. */
 interface Row {
   id: string;
-  kind: 'u' | 'gurari' | 'baras' | 'zichronos';
+  kind: 'u' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie';
   /** Unified shape (teacher files are converted to it). */
   r: Omit<URecording, 'src' | 'rid' | 'speaker_method' | 'piece_method'> & {
     rid: number | null;
@@ -239,7 +313,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     rows.push({ id: String(r.rid), kind: 'u', r, l, folder: null, o: 0 });
   }
   const extraPieces = new Map<Sid, string>();
-  for (const t of [inp.baras, inp.gurari]) {
+  const chan = channelAsTeacher(inp.mgourarie, inp.gurari.speakerId, warnings);
+  for (const t of [inp.baras, inp.gurari, chan.t]) {
     const audio = new Map(t.audio.rows.map((a) => [a.key, a]));
     const folderKey = new Map(t.folders.rows.map((f) => [f.folder_path, f.key]));
     for (const f of [...t.files.rows].sort((a, b) => a.key - b.key)) {
@@ -255,12 +330,13 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       for (const p of piece) if (!SUB.has(p) && !extraPieces.has(p)) extraPieces.set(p, f.book);
       const cal = keep(f.u_cal);
       const fk = folderKey.get(f.folder_path);
+      const folder = t.name === 'mgourarie' ? (chan.folderOf.get(f.key) ?? null) : fk === undefined ? null : `${t.name[0]}-${b36(fk)}`;
       rows.push({
         id: `${t.name[0]}-${b36(f.key)}`,
         kind: t.name,
         l: LANG[f.language] ?? null,
         teacher: { t, file: f, audio: a },
-        folder: fk === undefined ? null : `${t.name[0]}-${b36(fk)}`,
+        folder,
         o: 0,
         r: {
           rid: null, src: t.name, otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
@@ -665,6 +741,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         taught_year: tf.taught_year, warnings: [...(x.teacher.audio.warnings ?? [])],
         drive_modified: isoDateOrNull(tf.drive_modified), drive_modified_at: httpDateIso(x.teacher.audio.source_drive_last_modified),
         duplicate_of: duplicateOf.get(x.id) ?? null,
+        // pipeline d1-14: a channel row's message and post time; a gurari row's copy on the channel (keys only where set)
+        ...((m) => m ? { source_id: m.source_id, posted_at: nz(m.posted_at) } : {})(x.kind === 'mgourarie' ? chan.meta.get(tf.key) : undefined),
+        ...((u) => u ? { telegram_url: u } : {})(x.kind === 'gurari' ? chan.telegramOfDrive.get(tf.drive_id) : undefined),
         ...(tf.class_date_method === undefined ? {} : {
           class_date: isoDateOrNull(tf.class_date), class_time: nz(tf.class_time),
           class_date_method: (nz(tf.class_date_method) as ClassDateMethod | null),
@@ -692,7 +771,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         rid: r.rid, otzer_media_id: r.otzer_media_id, otzer_shiur_id: r.otzer_shiur_id, hm_item_id: r.hm_item_id,
         hm_category_ids: r.hm_category_ids ?? [],
         otzer_term_ids: sh ? [...new Set([...sh.presenter_ids, ...sh.lang_ids, ...sh.litwork_ids, ...sh.topic_ids])].sort((a, b) => a - b) : [],
-        drive_id: x.teacher ? x.teacher.file.drive_id : null, teacher_key: x.teacher ? x.teacher.file.key : null,
+        drive_id: x.teacher && x.teacher.file.drive_id ? x.teacher.file.drive_id : null, teacher_key: x.teacher ? x.teacher.file.key : null,
       },
       hm_paths: (r.hm_category_ids ?? []).flatMap((c) => {
         const cat = HC.get(c);
@@ -927,10 +1006,17 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const c = t === 'gurari' ? COURSE.get(folder) : undefined;
     return c ? { course: c } : {};
   };
-  for (const t of [inp.baras, inp.gurari]) {
+  for (const t of [inp.baras, inp.gurari, chan.t]) {
     for (const fo of [...t.folders.rows].sort((a, b) => a.key - b.key)) {
       const id = `${t.name[0]}-${b36(fo.key)}`;
       const ds = bySeries.get(id) ?? [];
+      // a channel series is a folder only where it holds rows: the rest of its messages are gurari rows, in gurari's folders
+      if (t.name === 'mgourarie' && ds.length === 0) continue;
+      // channel rows filed in a gurari folder widen its part range and fill its missing parts (pipeline d1-14)
+      const added = ds.filter((d) => d.src === 'mgourarie' && t.name !== 'mgourarie').map((d) => d.teacher?.part_number).filter((n): n is number => typeof n === 'number');
+      const missing = (fo.missing_parts.match(/\d+/g) ?? []).map(Number).filter((n) => !added.includes(n));
+      const pmin = [fo.part_min, ...added].filter((n): n is number => n !== null);
+      const pmax = [fo.part_max, ...added].filter((n): n is number => n !== null);
       series.push({
         id, kind: 'teacher_folder', src: t.name, speaker_id: t.speakerId, work: split(fo.u_work).at(-1) ?? null, section_scope: [],
         label: fo.folder_path, label_parts: fo.folder_path.split('/').map((p) => p.trim()).filter((p) => p.length > 0),
@@ -941,8 +1027,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         series_ord: null, series_ord_method: null, series_method: null, order_method: null,
         teacher: {
           collection: fo.collection, folder_path: fo.folder_path, language: LANG[fo.language] ?? null, book: nz(fo.book),
-          series: nz(fo.series), part_min: fo.part_min, part_max: fo.part_max,
-          missing_parts: (fo.missing_parts.match(/\d+/g) ?? []).map(Number),
+          series: nz(fo.series), part_min: pmin.length ? Math.min(...pmin) : null, part_max: pmax.length ? Math.max(...pmax) : null,
+          missing_parts: missing,
           ...courseOf(t.name, fo.folder_path),
           ...(fo.series_name === undefined ? {} : {
             series_name: nz(fo.series_name), series_no: fo.series_no ?? null,
@@ -1315,6 +1401,7 @@ function writeAll(inp: Inputs, m: Model, policy: Inputs['policy'], opts: BuildOp
     inp.recordings, inp.speakers, inp.subjects, inp.subjectSources, inp.series, inp.seriesLinks, inp.clusters, inp.classMatches,
     inp.otzerMedia, inp.otzerShiurim, inp.hmItems, inp.hmCategories, inp.mediaHead, inp.crosswalk,
     inp.gurari.files, inp.gurari.folders, inp.gurari.audio, inp.baras.files, inp.baras.folders, inp.baras.audio, inp.tanyaYomi,
+    inp.mgourarie.files, inp.mgourarie.series, inp.mgourarie.place, inp.mgourarie.audio,
     inp.zichronos.recordings, inp.zichronos.installments, inp.zichronos.subjects, inp.zichronos.subjectRefs, inp.zichronos.archiveIds,
     ...(inp.placements.rows.length ? [inp.classes, inp.placements, inp.courses] : []),
     inp.recordingFacts, inp.recordingDates,
