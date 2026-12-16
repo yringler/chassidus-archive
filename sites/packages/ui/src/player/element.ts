@@ -64,7 +64,8 @@ export class TltPlayer extends HTMLElement {
       `<p class="tlt-p-msg" role="status"></p></div>`,
     );
     const box = this.lastElementChild!;
-    const core = (this.core = new PlayerCore(audio, this.options));
+    // Inside the family app the download button goes before the phone toggle (app.ts).
+    const core = (this.core = new PlayerCore(audio, { downloadBefore: this.#q('x'), ...this.options }));
     const seek = this.#q<HTMLInputElement>('seek');
     const time = this.#q<HTMLElement>('time');
     const msg = this.#q<HTMLElement>('msg');

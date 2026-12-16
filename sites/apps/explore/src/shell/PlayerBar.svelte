@@ -100,6 +100,8 @@
       >
         {#each SPEEDS as s (s)}<option value={String(s)}>{s}×</option>{/each}
       </select>
+      <!-- Inside the family app only: download for offline listening (the element hides itself elsewhere). -->
+      <tlt-download class="tlt-p-dl" core={player.core}></tlt-download>
       <!-- Phones: the bar is one row; this toggle (shared CSS) shows the skip, part and speed controls. -->
       <input type="checkbox" class="tlt-p-x" aria-label={tr('More controls', 'עוד פקדים')} data-testid="bar-more" />
       <button class="xp-bar-queue" onclick={onqueue} aria-label={tr('Queue', 'תור')} data-testid="bar-queue">

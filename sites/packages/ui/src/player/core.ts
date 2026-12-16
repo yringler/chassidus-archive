@@ -6,6 +6,7 @@
  * `?t=` parameter, Media Session and the fallback through `alts` behave the same on
  * every site. The API is documented in packages/ui/README.md.
  */
+import type { PlayerMedia } from './app-audio';
 import { PositionStore } from './store';
 
 /** One audio file. `PlaySource` from `@tlt/data` (types.ts) fits this shape. */
@@ -70,6 +71,13 @@ export interface PlayerOptions {
   fwd?: number;
   /** Set Media Session metadata and handlers. Default true. */
   mediaSession?: boolean;
+  /**
+   * Inside the Torah Learning Tools family app, on a tool with native audio, play through the app instead of the
+   * `<audio>` element (lock screen, background, downloads): `app.ts`, loaded only there. Default true.
+   */
+  app?: boolean;
+  /** Inside the app, where the download button (`<tlt-download>`) goes: before this element. */
+  downloadBefore?: Element | null;
 }
 
 export interface LoadOptions {
@@ -89,25 +97,28 @@ export interface LoadOptions {
  *   Session buttons (then the detail is undefined when the track has no next/prev). Cancelable;
  *   the core itself never navigates or loads another track.
  * - `speed`   detail: number
+ * - `track`   detail: Track, after `load()` (the download button follows it)
  */
 export class PlayerCore extends EventTarget {
-  readonly audio: HTMLAudioElement;
+  /** The `<audio>` element given; inside the family app with native audio, the app's stand-in (`useMedia`). */
+  audio: PlayerMedia;
   readonly store: PositionStore;
   track: Track | null = null;
   state: PlayerState = 'idle';
   /** Index into `track.sources` of the file in use. */
   index = 0;
 
-  #o: Required<Omit<PlayerOptions, 'store'>>;
+  #o: Required<Omit<PlayerOptions, 'store' | 'downloadBefore'>>;
   #pending: number | null = null;
   #saved = 0;
   #announced = false;
   #wantPlay = false;
   #stall: ReturnType<typeof setTimeout> | undefined;
   #off = new AbortController();
+  #media = new AbortController();
   #ms: MediaSession | undefined;
 
-  constructor(audio: HTMLAudioElement, options: PlayerOptions = {}) {
+  constructor(audio: HTMLAudioElement | PlayerMedia, options: PlayerOptions = {}) {
     super();
     this.audio = audio;
     this.store = options.store ?? new PositionStore();
@@ -119,9 +130,25 @@ export class PlayerCore extends EventTarget {
       back: 15,
       fwd: 30,
       mediaSession: true,
+      app: true,
       ...options,
     };
-    const a = audio;
+    this.#bind(audio);
+    addEventListener('pagehide', () => this.save(true), { signal: this.#off.signal });
+    if (this.#o.mediaSession) this.#session(navigator.mediaSession);
+    if (this.#o.app && globalThis.window?.TLTFamily?.audio) {
+      void import('./app').then((m) => m.adopt(this, options.downloadBefore));
+    }
+  }
+
+  /** Drives `m` instead of the current element from now on (the family app's stand-in, `app.ts`). */
+  useMedia(m: PlayerMedia): void {
+    this.#media.abort();
+    this.#bind((this.audio = m));
+  }
+
+  #bind(a: PlayerMedia): void {
+    this.#media = new AbortController();
     const on: [string, () => void][] = [
       ['loadedmetadata', () => this.#meta()],
       ['durationchange', () => this.#tick()],
@@ -138,10 +165,7 @@ export class PlayerCore extends EventTarget {
       ['error', () => this.#fallback()],
       ['ratechange', () => this.#posState()],
     ];
-    const signal = this.#off.signal;
-    for (const [t, f] of on) a.addEventListener(t, f, { signal });
-    addEventListener('pagehide', () => this.save(true), { signal });
-    if (this.#o.mediaSession) this.#session(navigator.mediaSession);
+    for (const [t, f] of on) a.addEventListener(t, f, { signal: this.#media.signal });
   }
 
   /** Current position in seconds (a pending seek counts). */
@@ -178,6 +202,7 @@ export class PlayerCore extends EventTarget {
     this.#pending = start > 0 ? start : null;
     this.#saved = start;
     this.#wantPlay = !!opts.autoplay;
+    if ('track' in this.audio) this.audio.track = track;
     if (this.#ms) {
       this.#ms.metadata = new MediaMetadata({
         title: track.title ?? '',
@@ -185,6 +210,7 @@ export class PlayerCore extends EventTarget {
         album: track.album ?? '',
       });
     }
+    this.#emit('track', track);
     this.#open();
   }
 
@@ -261,6 +287,7 @@ export class PlayerCore extends EventTarget {
     this.save(true);
     this.#unstall();
     this.#off.abort();
+    this.#media.abort();
   }
 
   // ---------------------------------------------------------------------------

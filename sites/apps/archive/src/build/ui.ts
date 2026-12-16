@@ -9,12 +9,14 @@ import { readFileSync } from 'node:fs';
 import type { UiLanguagePolicy } from '@tlt/data/types';
 import { langSnippet, langSwitchHtml } from '@tlt/ui/lang';
 import { join } from 'node:path';
-import { SITE_STYLES, UI_ROOT, bundlePlayer, cspHash, fontFiles, iconSvg, siteCss } from '@tlt/ui/node';
+import { SITE_STYLES, UI_ROOT, bundlePlayerFiles, cspHash, fontFiles, iconSvg, siteCss } from '@tlt/ui/node';
 
 export interface UiAssets {
   css: string;
   fonts: { file: string; from: string }[];
   player: string;
+  /** Chunks `player.js` imports by name, only inside the family app: served next to it, unrenamed. */
+  playerChunks: { name: string; text: string }[];
   snippet: string;
   snippetHash: string;
   htmlClass: string;
@@ -29,10 +31,12 @@ export async function loadUi(policy: UiLanguagePolicy, fontBase: (fonts: { file:
   const fonts = fontFiles().map((f) => ({ file: f.file, from: f.from }));
   const css = await siteCss('archive', { fontBase: fontBase(fonts) });
   const snippet = langSnippet(policy);
+  const player = await bundlePlayerFiles();
   return {
     css,
     fonts,
-    player: await bundlePlayer(),
+    player: player.main,
+    playerChunks: player.chunks,
     snippet,
     snippetHash: cspHash(snippet),
     htmlClass: SITE_STYLES.archive.html,

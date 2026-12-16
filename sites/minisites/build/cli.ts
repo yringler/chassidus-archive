@@ -81,6 +81,7 @@ async function main(): Promise<void> {
   // Shared assets.
   const js = await bundleClient();
   write(join(out, '_shared', js.name), js.code);
+  for (const c of js.chunks) write(join(out, '_shared', c.name), c.code);
   const iconDir = join(NODE_MODULES, '@tlt/ui/icons');
   for (const f of readdirSync(iconDir)) if (f.endsWith('.svg')) write(join(out, '_shared/icons', f), readFileSync(join(iconDir, f)));
   const days = deriveDays(model);

@@ -245,7 +245,7 @@ zichronos.app (*Zichronos of the Rebbe*, Reb Michoel Seligson, pipeline d1-11/12
 
 ## Audio player
 
-One custom element, `<tlt-player>`, from `packages/ui` (plain DOM, no framework, 4 KB compressed budget), shared with the other sites.
+One custom element, `<tlt-player>`, from `packages/ui` (plain DOM, no framework, 4.25 KB compressed budget), shared with the other sites. Inside the Torah Learning Tools family app it loads one more chunk (`player-app-<hash>.js`: native playback and downloads, `packages/ui/README.md`); nobody else downloads it.
 
 - Without JavaScript a recording page shows `<audio controls preload="none">` with the play source.
 - With it: play/pause, back 15 s, forward 30 s, speed 0.75–2×, a seek bar, elapsed and total time, previous and next part. Media Session metadata so lock-screen controls work.
@@ -268,7 +268,7 @@ One custom element, `<tlt-player>`, from `packages/ui` (plain DOM, no framework,
 | Script | When it loads | Budget (compressed) | Why |
 |---|---|---|---|
 | Language switch | inline, every page | 0.3 KB | no flash of the wrong direction |
-| `player.js` (`<tlt-player>`) | recording, class and series pages | 4 KB | the player |
+| `player.js` (`<tlt-player>`) | recording, class and series pages | 4.25 KB | the player |
 | `nav.js` | after the first play | 3 KB | audio across pages |
 | `filter.js` | list pages over 50 rows | 3 KB | filter the rendered rows by speaker, language, duration; text filter (opens the groups that hold matches) |
 | `sections.js` | pages with `details[data-sec]` groups | 0.6 KB | opens the groups around a `#target`; "Expand all / Collapse all" (hidden without script) |

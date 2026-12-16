@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./player": "./src/player/core.ts",
+    "./download": "./src/player/download.ts",
     "./icons": "./src/icons.ts",
     "./lang": "./src/lang.ts",
     "./node": "./src/node/build.ts",
