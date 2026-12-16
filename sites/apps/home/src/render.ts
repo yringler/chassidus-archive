@@ -395,6 +395,7 @@ function footer(m: PageModel): string {
     `<p>${t('Recordings', 'ההקלטות')}: ${t('Heichal Menachem', 'היכל מנחם')} · ${t('Otzer HaChassidus', 'אוצר החסידות')} · ${t('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}` +
     m.teachers.filter((x) => x.host === 'archive').map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
     `</p><p class="links"><a href="/about">${t('About', 'אודות')}</a>` +
+    `<a href="/download">${t('Download shiurim', 'הורדת שיעורים')}</a>` +
     `<a href="${esc(data)}">${t('Open data', 'נתונים פתוחים')}</a>` +
     `<a href="${esc(url(host(m, 'archive')))}">${siteName(m, 'archive')}</a>` +
     `<a href="${esc(url(host(m, 'explore')))}">${siteName(m, 'explore')}</a>` +
