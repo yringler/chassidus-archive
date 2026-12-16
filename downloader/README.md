@@ -6,7 +6,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 
 ## For everyone
 
-1. Download the file for your computer from the repository's **Releases** page (`Chassidus-Downloader-Windows.exe`, `…-Windows-ARM.exe`, `…-Mac-AppleSilicon.zip`, `…-Mac-Intel.zip`, `…-Linux.zip`) and double-click it. The first time, Windows and macOS warn that the program is not signed; the release notes say how to open it anyway.
+1. Download the file for your computer from **[shiurim.torahlearningtools.com/download](https://shiurim.torahlearningtools.com/download)** (or the repository's **Releases** page, where github.com is not blocked): `Chassidus-Downloader-Windows.exe`, `…-Windows-ARM.exe`, `…-Mac-AppleSilicon.zip`, `…-Mac-Intel.zip` or `…-Linux.zip`, and double-click it. The first time, Windows and macOS warn that the program is not signed; the page and the release notes say how to open it anyway.
 2. **Find** what you want: pick a sefer, a topic or a day on the left (**Seforim & topics**), or a speaker (**Speakers**), or type in the search box (English or Hebrew; nikud, quotes and final letters don't matter). The filters combine: Tanya, then Reb Yoel Kahn, then one of his Tanya series. Narrow by language at the top.
 3. **Tick** the shiurim you want. **Tick all shown** ticks a whole list once it is narrowed (a sefer, a speaker, a series or a search, and at most 5,000 shiurim). Your ticks stay while you look elsewhere, and collect under **Your downloads** on the right, with the total time and an estimate of the size.
 4. Choose the folder and press **Download**. You can press **Stop**, or close the program, at any time. Press **Download** again later with the same shiurim ticked and it continues where it stopped; files that are already complete are not fetched again.
@@ -56,7 +56,13 @@ SCREENSHOT_DIR=/tmp dotnet test tests   # also saves screenshots of the real win
 ./publish.sh linux-x64 win-x64          # or no arguments for all five platforms; Mac files need a Mac (codesign)
 ```
 
-CI: `.github/workflows/downloader.yml` (tests with a fresh data build, and a trimmed Linux publish, on every change to `downloader/`, the data pipeline or the data). Releases: `.github/workflows/downloader-release.yml`, on a pushed tag `downloader-v<x.y.z>` or by hand, builds all five files (the Mac ones on a macOS runner for the ad-hoc signature) and creates a GitHub Release.
+CI: `.github/workflows/downloader.yml` (tests with a fresh data build, and a trimmed Linux publish, on every change to `downloader/`, the data pipeline or the data). Releases: `.github/workflows/downloader-release.yml`, on a pushed tag `downloader-v<x.y.z>` or by hand, builds all five files (the Mac ones on a macOS runner for the ad-hoc signature), writes `SHA256SUMS.txt`, creates a GitHub Release, and then calls `.github/workflows/downloader-site.yml`.
+
+### The download page
+
+`https://shiurim.torahlearningtools.com/download` (the home site, [sites/apps/home](../sites/apps/home/README.md)) is where people get the program. github.com is blocked on many filtered connections, so the page links the files on the project's own host: `downloader-site.yml` copies each release into the R2 bucket `chassidus` (served at `https://chassidus.torahlearningtools.com/`, the Gurari and Baras audio host) as `downloader/latest/<asset name in lower case>`, plus `downloader/latest/sha256sums.txt` and, last, `downloader/latest.json` (version, date, tag, and each file's path, size and sha256), which the page reads for the version line and the sizes. The files are checked against the release's `SHA256SUMS.txt`, and the upload refuses a release that does not have exactly the five names above (`sites/apps/home/scripts/downloader-manifest.ts`; the page's list is `sites/apps/home/src/downloader.ts`, and a test keeps the two and `publish.sh` equal). **Renaming or adding a release file means changing those two files and the page.**
+
+The upload uses its own R2 key, `DOWNLOADER_R2_ACCESS_KEY_ID` / `DOWNLOADER_R2_SECRET_ACCESS_KEY` ("Object Read & Write" on bucket `chassidus` only), and `CLOUDFLARE_ACCOUNT_ID`, as GitHub secrets. The one-time setup (the key, the secrets, the bucket's CORS rule, the first backfill with *Actions → archive-downloader-site → Run workflow* and an existing tag) is in [sites/docs/deploy.md](../sites/docs/deploy.md#downloader-files). Rerunning that workflow with an older tag puts the older version back.
 
 `InvariantGlobalization` is off here (it is on in emunas): search needs Unicode NFKD, which invariant mode does not do on Linux and macOS.
 

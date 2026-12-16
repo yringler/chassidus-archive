@@ -1,18 +1,21 @@
 # @tlt/home — the landing page (package H1)
 
-`shiurim.torahlearningtools.com`: one prerendered page, `/about` and a 404, static assets only (Worker `shiurim-home`, no script). Spec: [../../docs/concept-landing.md](../../docs/concept-landing.md), [../../docs/build-plan.md](../../docs/build-plan.md) (H1), [../../docs/owner-decisions.md](../../docs/owner-decisions.md).
+`shiurim.torahlearningtools.com`: one prerendered page, `/about`, `/download` and a 404, static assets only (Worker `shiurim-home`, no script). Spec: [../../docs/concept-landing.md](../../docs/concept-landing.md), [../../docs/build-plan.md](../../docs/build-plan.md) (H1), [../../docs/owner-decisions.md](../../docs/owner-decisions.md).
 
 | Path | What |
 |---|---|
 | `src/build.ts` | the build driver (`npm run build:home`): writes `dist/home/` and the generated `wrangler.json` |
 | `src/model.ts` | reads the inputs, checks the registry, derives counts, cards, teachers and the Today months |
-| `src/render.ts` | the three pages as template strings; every data string goes through `esc()` |
+| `src/render.ts` | the four pages as template strings; every data string goes through `esc()` |
+| `src/downloader.ts` | `/download`: the five downloader files and their URLs on the audio host, platform detection, the `latest.json` parser (pure; used by the page and its script) |
+| `src/client/download.ts` | the `/download` script (inlined, ~2 KB): highlights the visitor's computer, fills in version, date and sizes from `latest.json` |
+| `scripts/downloader-manifest.ts` | checks a downloader release and writes `latest.json` and the R2 upload plan, for `.github/workflows/downloader-site.yml` (plain `node`, no `npm ci`) |
 | `src/ui.ts` | the one file that imports `@tlt/ui`: composes the style sheet from U1's tokens, shared and home layers plus the Web Awesome themes, palettes and hues the cards need |
 | `src/landing.css` | the page's own layer (`@layer tlt`) |
 | `src/client/today.ts` | the Today script (inlined, ~1 KB) |
 | `static/` | `favicon.svg`, `og.jpg` (made by `npm run og -w @tlt/home`) |
 | `scripts/check.ts` | the acceptance run in Chromium: screenshots, JavaScript off, console/CSP errors, Lighthouse |
-| `test/` | Vitest on the fixture: the three registries, manifest numbers, the size budget, CSP hashes, registry checks |
+| `test/` | Vitest on the fixture: the three registries, manifest numbers, the size budget, CSP hashes, registry checks; `download.test.ts` (the page, platform detection, the manifest parser) and `downloader-manifest.test.ts` (the release check and upload plan) |
 
 ## Build
 
@@ -25,7 +28,7 @@ npm run check -w @tlt/home                           # after a build
 
 Inputs: `manifest.json` counts, `calendar/luach.json`, and for labels and links `subjects.json`, `speakers.json`, `clusters.json`, `recordings/index.json` (the teachers' hours and languages); the registry; `config/site.json`. Nothing is fetched at run time except this month's `/data/today/<YYYY-MM>.json`.
 
-Output (`dist/home/`): `index.html`, `about.html`, `404.html` (CSS, the language and colour-scheme snippets and the Today script inline, so a page is one request; fonts load with `swap`), `assets/fonts/*.<hash>.woff2`, `assets/og.<hash>.jpg`, `favicon.svg`, `data/today/<YYYY-MM>.json`, `data/v1/manifest.json`, `_headers` (CSP with the hash of each inline script, `form-action` the archive's host), `robots.txt`, `sitemap.xml`. `apps/home/wrangler.json` is generated from `config/site.json` (gitignored) and attaches the host as a Custom Domain.
+Output (`dist/home/`): `index.html`, `about.html`, `download.html`, `404.html` (CSS, the language and colour-scheme snippets and the Today script inline, so a page is one request; fonts load with `swap`), `assets/fonts/*.<hash>.woff2`, `assets/og.<hash>.jpg`, `favicon.svg`, `data/today/<YYYY-MM>.json`, `data/v1/manifest.json`, `_headers` (CSP with the hash of each inline script, `connect-src` the audio host for `latest.json`, `form-action` the archive's host), `robots.txt`, `sitemap.xml`. `apps/home/wrangler.json` is generated from `config/site.json` (gitignored) and attaches the host as a Custom Domain.
 
 ## Decisions
 
@@ -35,3 +38,5 @@ Output (`dist/home/`): `index.html`, `about.html`, `404.html` (CSS, the language
 - Card fonts named in the registry (Fredoka, Suez One …) load from `minisites/shared/fonts/fonts.json` and the installed `@fontsource` package (`src/card-fonts.ts`: the Hebrew and Latin woff2, hashed into `assets/fonts/`); a family that is not installed is logged at build time and the card falls back to the named generic family.
 - The Today strip names every day of the luach (`LuachDay.events`, else hebcal, diaspora; `src/holidays.ts`): Chanukah reads "Chanukah, day N" (so 30 Kislev shows Rosh Chodesh Tevet and Chanukah, day 6), one name per line. Rambam shows the Hebrew halachos names in both languages. Stats are `manifest.counts.headline`.
 - No new dependency. `esbuild`, `@tlt/ui` and `@playwright/test` are used from the workspace (hoisted), like `apps/archive`; `tsconfig.json` references `packages/ui`.
+- **`/download` serves nothing itself.** The page features the desktop downloader ([../../../downloader/](../../../downloader/README.md)) and links its files on the audio host, `https://chassidus.torahlearningtools.com/downloader/latest/<asset name in lower case>` (R2 bucket `chassidus`, the bucket of the Gurari and Baras audio, already public at that host), never github.com, which many filtered connections block. `.github/workflows/downloader-site.yml` copies each GitHub release there and writes `downloader/latest.json` last. So the Worker stays a static-assets Worker with no script and no R2 binding; the alternative, a script with an R2 binding serving `/files/downloader/*` on this host (how emunas does it), would add a script, a binding and R2 rights for the deploy token for no gain, since the audio host is already ours. Setup and the trade-offs: [../../docs/deploy.md](../../docs/deploy.md#downloader-files).
+- **The page is complete without JavaScript**: both big buttons (Windows; Mac with an Apple chip), every file, the checksums and the first-run help. The script only highlights the visitor's computer (Windows on ARM from `userAgentData` only; a Mac's chip is never guessed) and fills in the version, date and sizes from `latest.json`, which it fetches cross-origin: that needs the bucket's CORS rule (deploy.md); without it the page simply shows no version. The GitHub releases page is a secondary link. The page is a little over two screens on a desktop, so it opens with a section index.

@@ -47,7 +47,7 @@ Tables are sharded JSONL plus `manifest.json`, the monorepo format of `otzer/dat
 **Public route:** the bucket is served at `https://chassidus.torahlearningtools.com/` (each project's `sync.json` `public_base_url`), so an object's public URL is that base + its key, percent-encoded per path segment (`project.public_url`). Plain HTTP GET with range support; some clients' default user agents (Python `urllib`) get a 403 from Cloudflare, `curl` and browsers do not.
 | `<prefix>catalog/sync.lock` | Present only while a sync runs |
 
-The scripts never write or delete outside the project's prefix. The bucket holds other content.
+The scripts never write or delete outside the project's prefix. The bucket holds other content: `downloader/` is the desktop downloader's latest release, written only by `.github/workflows/downloader-site.yml` (see [sites/docs/deploy.md](../sites/docs/deploy.md#downloader-files)); don't use that prefix for a project.
 
 ## Tests
 
