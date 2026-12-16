@@ -1,0 +1,283 @@
+{
+ "about": "Hand-made map of this catalog's Hebrew labels (subject|book, series, the layout file name) to unified/ subject ids, read by scripts/build_catalog.py through drive-sync/scripts/unified_link.py (format in that module's docstring). Rows that are the same recording as a gurari file copy that file's u_* columns instead (u_method = gurari_row); this map serves the rest. Label entries are copied from gurari/data/unified_map.json so the two catalogs link alike.",
+ "labels": {
+  "לקוטי שיחות|*": {
+   "sids": [
+    "work:likkutei_sichos"
+   ],
+   "volume_section": "sec:likkutei_sichos",
+   "note": "volume from the book's חלק (gematria); rebbe and genre (sicha) from works.json"
+  },
+  "מאמרים|אשרי תבחר תשט\"ז": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|באתי לגני תש\"מ": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|באתי לגני תשי\"א": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|באתי לגני תשי\"ט": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|באתי לגני תשכ\"ב": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|באתי לגני תשמ\"א": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|בהעלותך תשכ\"ט": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|גדול יהי' תשכ\"ב": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|המשך תרס\"ו": {
+   "sids": [
+    "work:hemshech_samach_vav"
+   ],
+   "year_from": "book",
+   "note": "rebbe (rashab) and genre (maamar) from works.json; a piece id only for series named after one maamar"
+  },
+  "מאמרים|הנה מה טוב תשכ\"ב": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|ואלה המשפטים תשמ\"א": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|ואשה אחת תשמ\"ו": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|ודוד עבדי תשל\"ב": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|והי' עקב תשכ\"ז": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|זה היום תשל\"ח": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|כי ישאלך תשל\"ח": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|כימי צאתך תשל\"ט": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|מים רבים תשל\"ח": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|מרגלא בפומי' דרבא תש\"מ": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|פדה בשלום תשל\"ט": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מאמרים|תנו רבנן תשל\"ח": {
+   "sids": [
+    "genre:maamar"
+   ],
+   "year_from": "book",
+   "piece_from": "book"
+  },
+  "מועדים|*": {
+   "note": "per file, below"
+  },
+  "רמב\"ם|הלכות בית הבחירה": {
+   "sids": [
+    "work:rambam/avoda",
+    "sec:rambam/avoda:בית_הבחירה"
+   ],
+   "note": "#5, R' Shlomy Kaplan (other speaker, included by the owner's rule); the section of the Rambam as unified/ files Hilchos Beis HaBechira"
+  },
+  "תניא|לקוטי אמרים": {
+   "sids": [
+    "work:tanya/likkutei_amarim"
+   ],
+   "perek_section": "sec:tanya/likkutei_amarim"
+  },
+  "תניא|שער היחוד והאמונה": {
+   "sids": [
+    "work:tanya/shaar_hayichud"
+   ],
+   "perek_section": "sec:tanya/shaar_hayichud",
+   "part_ref_sections": {
+    "chinuch kotton": "sec:tanya/shaar_hayichud:חינוך_קטן"
+   }
+  }
+ },
+ "series": {
+  "לקוטי שיחות חלק יד שיחה לראש השנה": {
+   "sids": [
+    "cal:01-01"
+   ]
+  },
+  "לקוטי שיחות חלק יד ברכה שיחה ב": {
+   "sids": [
+    "parsha:vezos_habracha",
+    "cal:01-23"
+   ]
+  },
+  "לקוטי שיחות תשכ\"ג ראש השנה ויום הכיפורים": {
+   "sids": [
+    "cal:01-01",
+    "cal:01-10"
+   ],
+   "note": "the matched gurari copy files these two shiurim as Likkutei Sichos vol. 4 (לקוטי שיחות חלק ד - ראש השנה ויום הכיפורים); the caption says sichos of 5723"
+  }
+ },
+ "files": {
+  "2 Sivan - Preparing for Kabbalas HaTorah": {
+   "sids": [
+    "cal:09-06"
+   ],
+   "inferred": [
+    "u_cal"
+   ],
+   "note": "a 2 Sivan talk preparing for Shavuos; unified has no 2 Sivan day, so Shavuos"
+  },
+  "Kinus Torah - Chol Hamoed Sukkos 5781": {
+   "sids": [
+    "cal:01-15"
+   ],
+   "note": "Chol Hamoed Sukkos 5781"
+  },
+  "18 - Shiur 18 (Bayom Hashmini)": {
+   "piece_text": "ביום השמיני תרס\"ו",
+   "note": "the structure (owner) names Bayom Hashmini"
+  },
+  "19 - Shiur 19 (Bayom Hashmini)": {
+   "piece_text": "ביום השמיני תרס\"ו",
+   "note": "the structure (owner) names Bayom Hashmini"
+  },
+  "21 - Shiur 21 (Bayom Hashmini)": {
+   "piece_text": "ביום השמיני תרס\"ו",
+   "note": "the structure (owner) names Bayom Hashmini"
+  },
+  "22 - Shiur 22 (Vayechulu 1)": {
+   "piece_text": "ויכולו תרס\"ו",
+   "note": "the caption names ד\"ה ויכולו תרס\"ו"
+  },
+  "23 - Shiur 23 (Vayechulu 2)": {
+   "piece_text": "ויכולו תרס\"ו",
+   "note": "the caption names ד\"ה ויכולו תרס\"ו"
+  },
+  "24 - Shiur 24 (Vayechulu 3)": {
+   "piece_text": "ויכולו תרס\"ו",
+   "note": "the caption names ד\"ה ויכולו תרס\"ו"
+  },
+  "25 - Shiur 25 (Vayechulu 4)": {
+   "piece_text": "ויכולו תרס\"ו",
+   "note": "the caption names ד\"ה ויכולו תרס\"ו"
+  },
+  "26 - Shiur 26 (Vayechulu 5)": {
+   "piece_text": "ויכולו תרס\"ו",
+   "note": "the caption names ד\"ה ויכולו תרס\"ו"
+  },
+  "27 - Shiur 27 (Vayechulu 6)": {
+   "piece_text": "ויכולו תרס\"ו",
+   "note": "the caption names ד\"ה ויכולו תרס\"ו"
+  },
+  "Sikum - Vayechulu": {
+   "piece_text": "ויכולו תרס\"ו",
+   "note": "the caption names ד\"ה ויכולו תרס\"ו"
+  },
+  "28 - Shiur 28 (Noach 1)": {
+   "piece_text": "אלה תולדות נח תרס\"ו",
+   "note": "the caption names ש\"פ נח תרס\"ו (ד\"ה אלה תולדות נח)"
+  },
+  "29a - Shiur 29a (Noach 2, 31 min)": {
+   "piece_text": "אלה תולדות נח תרס\"ו",
+   "note": "the caption names ש\"פ נח תרס\"ו (ד\"ה אלה תולדות נח)"
+  },
+  "29b - Shiur 29b (Noach 2, 50 min - second upload)": {
+   "piece_text": "אלה תולדות נח תרס\"ו",
+   "note": "the caption names ש\"פ נח תרס\"ו (ד\"ה אלה תולדות נח)"
+  }
+ },
+ "gaps": [
+  {
+   "what": "Hemshech 5666 shiurim with no maamar named (the numbered shiurim not matched to a gurari maamar folder, the two Sikum shiurim)",
+   "why": "no piece id: the structure gives only the running shiur number"
+  },
+  {
+   "what": "2 Sivan",
+   "why": "unified has no cal sid for 2 Sivan; Shavuos (cal:09-06) is used, marked inferred"
+  }
+ ]
+}

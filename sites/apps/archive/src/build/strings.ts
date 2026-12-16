@@ -73,6 +73,7 @@ export const SRC_NAMES: Record<string, readonly [string, string]> = {
   gurari: ['Rabbi Gurary’s archive', 'הארכיון של הרב גורארי'],
   baras: ['Rabbi Baras’s archive', 'הארכיון של הרב בארס'],
   zichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן (zichronos.app)'],
+  mgourarie: ['Rabbi Gurary’s Telegram channel', 'ערוץ הטלגרם של הרב גורארי'],
   r2: ['this archive', 'הארכיון'],
 };
 

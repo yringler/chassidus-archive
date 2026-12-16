@@ -52,7 +52,7 @@
      {
       "all": [
        {
-        "src": "gurari"
+        "src": ["gurari", "mgourarie"]
        },
        {
         "lang_en": true
@@ -83,7 +83,8 @@
   ],
   "extra_sources": [
    "baras",
-   "gurari"
+   "gurari",
+   "mgourarie"
   ]
  },
  "routes": [

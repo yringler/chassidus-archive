@@ -154,6 +154,9 @@ function listen(ctx: Ctx, model: Model, r: RecordingDetail): { html: string; pla
     meta.push(
       `<a href="${ctx.esc(pb.link.url)}" rel="noopener external">${srcUi(ctx, pb.link.src, 'Listen on ', 'להאזנה ב')}</a>`,
     );
+  // a gurari file that is also on R' Gourarie's Telegram channel (teacher.telegram_url, the mgourarie crosswalk)
+  if (httpsOnly(r.teacher?.telegram_url))
+    meta.push(`<a href="${ctx.esc(r.teacher.telegram_url)}" rel="noopener external">${srcUi(ctx, 'mgourarie', 'Also on ', 'גם ב')}</a>`);
   if (first) {
     return {
       playable: true,

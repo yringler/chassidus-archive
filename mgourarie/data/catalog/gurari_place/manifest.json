@@ -1,0 +1,14 @@
+{
+ "dataset":"gurari_place",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":186,
+ "bytes":50442,
+ "fields":["key","source_id","series_key","gurari_folder_key","gurari_folder_path","gurari_part_number","gurari_place_method"],
+ "built_by":"mgourarie/scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-9216686254-1095691090099.jsonl","rows":186,"key_min":9216686254,"key_max":1095691090099,"bytes":50442,"sha256":"8d530ed6b02c8b44979241782c8f59362ffb9ebc22c8092c87334c5107fbbeae"}
+ ]
+}

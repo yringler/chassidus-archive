@@ -738,7 +738,7 @@ def _ffprobe(path: Path, demuxer: str, opts: tuple = ()) -> dict | None:
         return None
 
 
-_LOGLINE = re.compile(r"^(?:\[(?P<ctx>[^\]]+?) @ 0x[0-9a-f]+\] )?\[(?P<lvl>\w+)\] (?P<msg>.*)$")
+_LOGLINE = re.compile(r"^(?:\[(?P<ctx>[^\]]+?) @ (?:0x)?[0-9a-fA-F]+\] )?\[(?P<lvl>\w+)\] (?P<msg>.*)$")
 _MOMENTARY = re.compile(r"t: [\d.]+\s+TARGET:\S+ LUFS\s+M:\s*(-?[\d.]+|-?inf)")
 _IGNORED_WARNINGS = ("Estimating duration from bitrate", "max_analyze_duration",
                      "Guessed Channel Layout", "Could not update timestamps")
@@ -798,7 +798,7 @@ def _parse_log(text: str) -> dict:
         d.pop("_last_n", None)
     # ebur128 summaries (last one wins)
     loud = None
-    for block in re.finditer(r"\[ebur128@\w+ @ 0x[0-9a-f]+\] \[info\] Summary:(.*?)(?=\n\[|\Z)", text, re.S):
+    for block in re.finditer(r"\[ebur128@\w+ @ (?:0x)?[0-9a-fA-F]+\] \[info\] Summary:(.*?)(?=\n\[|\Z)", text, re.S):
         b = block.group(1)
 
         def g(pat):
@@ -810,7 +810,7 @@ def _parse_log(text: str) -> dict:
     nf = round(sorted(momentary)[len(momentary) // 10], 1) if len(momentary) >= 20 else None
     ln = None
     mj = None
-    for mj in re.finditer(r"\[loudnorm@ln @ 0x[0-9a-f]+\] \[info\] \s*(\{.*?\})", text, re.S):
+    for mj in re.finditer(r"\[loudnorm@ln @ (?:0x)?[0-9a-fA-F]+\] \[info\] \s*(\{.*?\})", text, re.S):
         pass
     if mj:
         try:

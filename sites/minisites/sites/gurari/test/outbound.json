@@ -9,7 +9,7 @@
     "/gurari/404.html",
     "/gurari/about/"
    ],
-   "pages": 125
+   "pages": 129
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -18,7 +18,7 @@
     "/gurari/404.html",
     "/gurari/about/"
    ],
-   "pages": 125
+   "pages": 129
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/speakers/73-reb-moshe-eliyohu-gourarie",
@@ -30,7 +30,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 666,
+  "distinct": 676,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/g-121v3wcz",
    "https://archive.shiurim.torahlearningtools.com/r/g-12213i49",
@@ -40,6 +40,7 @@
   ]
  },
  "source_links": {
-  "drive.google.com": 666
+  "drive.google.com": 666,
+  "t.me": 10
  }
 }

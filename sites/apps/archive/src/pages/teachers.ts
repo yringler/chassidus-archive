@@ -1,5 +1,5 @@
 /**
- * `/teachers/<gurari|baras>` and `/teachers/<name>/<k>` (concept-static.md#teacher-archives). A2.
+ * `/teachers/<gurari|baras|mgourarie>` and `/teachers/<name>/<k>` (concept-static.md#teacher-archives). A2.
  *
  * A teacher's page lists his collections and folders as he arranged them, with part ranges
  * and missing parts; a folder page is the series page (series.ts) with the folder's facts.
@@ -11,9 +11,10 @@ import { lede, nRecordings, type Paged, pagedRoutes, seriesRows } from './a2/lis
 import { renderSeries, seriesPages } from './series';
 import { expandAll, type Sec, sectionIndex, secs } from './a2/secs';
 
-type Teacher = 'gurari' | 'baras';
+type Teacher = 'gurari' | 'baras' | 'mgourarie';
 type Data = Paged<string> | Teacher;
-const TEACHERS: Teacher[] = ['gurari', 'baras'];
+/** `mgourarie` (pipeline d1-14): the channel's series that hold recordings gurari has not (the rest are in gurari's folders). */
+const TEACHERS: Teacher[] = ['gurari', 'baras', 'mgourarie'];
 
 const folders = (model: Model, t: Teacher): Series[] =>
   model.series

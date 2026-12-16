@@ -486,7 +486,7 @@ const SOURCE_NAMES: [string, Bi][] = [
   ['hm', { en: 'Heichal Menachem', he: 'היכל מנחם' }],
   ['otzer', { en: 'Otzer HaChassidus', he: 'אוצר החסידות' }],
   ['zichronos', { en: 'zichronos.app', he: 'zichronos.app' }],
-  ['gurari|baras', { en: "the teachers' own archives", he: 'הארכיונים של המלמדים עצמם' }],
+  ['gurari|baras|mgourarie', { en: "the teachers' own archives", he: 'הארכיונים של המלמדים עצמם' }],
 ];
 
 export function sourceList(bySrc: Record<string, number>, warnings: string[] = []): Bi {

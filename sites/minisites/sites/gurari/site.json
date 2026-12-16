@@ -12,7 +12,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "green", "scheme": "light"},
   "brand_key": "#2d5a3d",
   "fonts": ["frank-ruhl-libre", "assistant"],
-  "select": {"sources": ["gurari"], "include_copies": true, "src": "gurari"},
+  "select": {"sources": ["gurari", "mgourarie"], "include_copies": true, "src": ["gurari", "mgourarie"]},
   "featured": null,
   "routes": [
     {"path": "/", "module": "site:home", "params": {
@@ -42,7 +42,8 @@
         {"name": "אנגלית - ישיבה", "slug": "yeshiva-english", "label": {"he": "ישיבה (אנגלית)", "en": "Yeshiva (English)"}},
         {"name": "פרוייקט לקוטי שיחות", "slug": "likkutei-sichos", "label": {"he": "פרויקט לקוטי שיחות", "en": "Likkutei Sichos project"}, "sub": {"he": "שיחות באנגלית", "en": "Sichos in English"}},
         {"name": "גמרא", "slug": "gemara", "label": {"he": "גמרא", "en": "Gemara"}, "sub": {"he": "בבא בתרא", "en": "Bava Basra"}},
-        {"name": "שונות", "slug": "misc", "label": {"he": "שונות", "en": "Miscellaneous"}}
+        {"name": "שונות", "slug": "misc", "label": {"he": "שונות", "en": "Miscellaneous"}},
+        {"name": "Shiurim Bais Levi Yitzchock of Pomona", "slug": "telegram", "label": {"he": "ערוץ הטלגרם", "en": "Telegram channel"}, "sub": {"he": "שיעורים מהערוץ שאינם בדרייב", "en": "Classes from his channel that are not on the Drive"}}
       ],
       "links": {
         "tanya-english": [{"href": "/tanya/", "label": {"he": "התניא לפי פרקים", "en": "Tanya by chapter"}}],

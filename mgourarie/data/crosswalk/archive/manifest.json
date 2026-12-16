@@ -1,0 +1,17 @@
+{
+ "dataset":"archive",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":186,
+ "bytes":134612,
+ "fields":[
+  "key","source_id","message_id","layout_path","tg_duration_s","match","gurari_drive_id","gurari_drive_path","gurari_duration_s","gurari_duration_source","delta_s","audio_corr","audio_lag_s","hm_item_id","hm_copy_item_ids","hm_tier","unified_rid","unified_series_id","unified_speaker_id","tier",
+  "method","evidence"
+ ],
+ "built_by":"mgourarie/scripts/crosswalk.py",
+ "shards":[
+  {"file":"ids-9216686254-1095691090099.jsonl","rows":186,"key_min":9216686254,"key_max":1095691090099,"bytes":134612,"sha256":"6e58b2f3c94bca5a3828d57ed09a9d17cbde396e4c177343d7f05e5e9d752014"}
+ ]
+}

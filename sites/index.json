@@ -11,17 +11,20 @@
       "../chassidus/data",
       "../gurari/data",
       "../baras/data",
-      "../zichronos/data"
+      "../zichronos/data",
+      "../mgourarie/data"
     ],
     "recordings_on_sites": {
       "unified": 35149,
       "gurari_r2": 669,
       "baras_r2": 199,
       "zichronos": 916,
-      "total": 36933,
+      "mgourarie_r2": 10,
+      "total": 36943,
+      "mgourarie_note": "pipeline d1-14: ids m-<k>; only the channel's uploads gurari lacks (its 173 crosswalked messages are the gurari rows, which carry teacher.telegram_url); filed in the gurari folder the series continues where there is one",
       "zichronos_note": "pipeline d1-11: ids z-<site id>; 405 pieces (index pc) and 19 copies (index dup) stay out of headline totals; 493 counted (the 492 the site lists + 1 unlisted)"
     },
-    "audio_owner_hosted": 868,
+    "audio_owner_hosted": 878,
     "audio_hotlink_only": {
       "hm": 26178,
       "hm_dead_404": 101,

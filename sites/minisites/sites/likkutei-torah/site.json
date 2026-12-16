@@ -38,7 +38,8 @@
    }
   ],
   "extra_sources": [
-   "gurari"
+   "gurari",
+   "mgourarie"
   ]
  },
  "today": "/week/:parsha/",
