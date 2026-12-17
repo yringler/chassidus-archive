@@ -97,3 +97,127 @@ Concept items 1–3, 5, 8. Specific: the `cal` vocabulary with a parent relation
 - The Yud-Tes Kislev page shows more than 900 recordings in bands, without the month's daily Tanya rows.
 - The accent colour differs between the Kislev and Nissan pages.
 - Every occasion with 20 or more recordings has a page; the rest are reachable from their month.
+
+## Replan 2026-12 (pending owner review)
+
+**Status: a plan, pending owner review. No site code has changed.** The site is pinned to `"sources": ["hm", "otzer"]` (`site.json` `sources_note`) until this plan is accepted. With chasidut.net as a default source (2026-12-18, [chasidut-default.md](chasidut-default.md)) the selection grows from 10,491 rows / 5,903 h to **13,331 / 8,579 h** (+27% rows, +45% hours). The owner's direction (INGESTING.md §6): with growth this large, replan the site; keep what works, add what is new, or take a fresh look where the new data calls for it.
+
+**Recommendation: extend.** Keep the occasion as the unit and the occasion page tree. Take a fresh look only at the home page, the year index (`/months/`) and the daily rows. The new material is mostly more of what the site already holds: farbrengens, maamarim and classes about a date, which fit the existing bands. One kind of new material, the festival halachos, needs a band of its own. Hayom Yom is not about an occasion and belongs to `yomi`, which already shows it by day. The two pages that are already too long are the home page and `/months/`. Both list every occasion page, and their fix does not depend on chasidut.net.
+
+Profile source: `sites/dist/data/v1/` build `43180c9fd2f002a9`. The rows are the site's own `select` run through `build/select.ts`, with and without `sources`. Routes were measured by a scratch script (not committed) that reproduces `lib.ts` `occasions`/`occRows`, `occasion.ts` `tree`/`bandOf` and `month.ts` `monthOwn`/`smallOf`. Hours are `duration_s` summed over canonical rows.
+
+### 1. Profile
+
+**By source** (after the flip; chasidut.net is all of the growth):
+
+| Source | Rows | Hours |
+|---|---:|---:|
+| hm | 7,519 | 3,927 |
+| otzer | 2,555 | 1,848 |
+| **chasidut (new)** | **2,840** | **2,676** |
+| zichronos | 398 | 114 |
+| gurari, mgourarie, baras | 19 | 14 |
+| **all** | **13,331** | **8,579** |
+
+**What is new, by chasidut.net category** (`chasidut.category`): התוועדויות 1,059 / 1,697 h; הלכה 474 / 368 h; היום יום 379 / 16 h; מועדי השנה 228 / 189 h; מאמרי חסידות 183 / 105 h; מאמרי הרבי 129 / 81 h; נושאים שונים 73; תורה אור 68; ליקוטי תורה 68; מיוחדים 64; פרשת השבוע 42; others 58.
+
+**By genre** (all rows; new rows in brackets): maamar 4,139 / 3,021 h (+195); farbrengen 2,983 / 2,932 h (+1,059 rows, +1,697 h); daily 2,279 / 431 h (+379, the Hayom Yom readings, 16 h); sicha 1,365 (+77); rebbe_voice 1,356; ideas 557; story 468; niggun 15; drasha 11; **no genre 1,518 (+1,130)**. The new rows with no genre are halacha (474), festival talks (מועדי השנה, 226) and **254 maamar classes** from the מאמרי חסידות and מאמרי הרבי categories that have neither `genre:maamar` nor a `piece_sid`.
+
+**By work** (top level; new rows in brackets): no work 6,338 / 4,693 h (+2,068); Sefer HaMaamarim 1,647 (+10); Melukat 1,589 (+31); Tanya 1,534 (+16; mostly HM's daily Tanya); Hayom Yom 795 (+380); Likkutei Torah 449 (+68); Torah Or 381 (+70); Samach-Vav 348 (+16); Likkutei Sichos 308 (+77); Pirkei Avos 202 (+2); Derech Mitzvosecha 71 (+29); Or HaTorah 50 (+25); Shaarei Ora 32 (+29).
+
+**By section and series.** 4,289 rows carry a `section` (Melukat volumes, Likkutei Torah and Torah Or parshiyos), and no route splits by it. The selection has 895 distinct series. chasidut.net's 2,840 rows fall in 542 of them, and those series are its category/subcategory pairs ("התוועדויות / יט כסלו" 56, "הלכה / הלכות פסח" 67, "היום יום / כסלו" 73). They are not courses, so the site gains no series axis.
+
+**By speaker** (new rows): R' Chaim Shalom Deitch +1,469 / 1,025 h (he becomes the site's largest teacher by rows, 2,050, beside R' Yoel Kahn's 2,036 / 1,703 h); no speaker +228; R' Sholom Ber Levin +218 (halacha); R' Yoel Kahn +211; R' Mendel Wechter +169; R' Zalman Gopin +85; R' Yekusiel Farkash 42; R' Noson Gurary 39; R' Shlomo Kaplan 34; R' Shlomo Zarchi 32.
+
+**By language** (`l`): Yiddish 7,688 / 4,885 h (+634); Hebrew 3,518 / 2,519 h (+1,455); English 1,394 / 465 h (+23); **none 731 / 710 h (+728)**: halacha 242, farbrengens 211, festival talks 82. `spoken_lang` is null on the same rows.
+
+**By year.** `class_date.taught_year` is on 6,429 rows: chasidut 2,006 of 2,840 (5770s 1,687, 5780s 318; the 834 without are 379 Hayom Yom readings and about 455 others), hm 3,935, otzer 488. With `year[0]` as the fallback, 8,971 of 13,331 have a year, and 8,728 of the 11,052 non-daily rows (79%). By band: farbrengens 2,765 of 2,983; halacha only 207 of 485.
+
+**Farbrengen events.** 842 of chasidut's 1,059 farbrengens carry `event` (436 events, key `speaker:occasion:year`, method `occasion_year`). These are exactly the rows with a `taught_year`. HM's 1,913 farbrengens carry `hm_event` and only 10 carry `event`.
+
+### 2. The current site against the new data
+
+| Route | With chasidut, current code | Verdict |
+|---|---|---|
+| `/` | already 3,500 px (over R1 2,400 and the R2 ceiling 3,200), because its "Every occasion, by month" index lists every occasion page. It gains 3 pages: 5 Teves 42, Shabbos Mevarchim 40, Yomim Tovim 35. **Yomim Tovim** (`cal:yamim_tovim`, 31 of 35 R' Levin's hilchos Yom Tov) has no luach days, so no month and no occurrence. Its page would be on no index and no month | **redo** |
+| `/months/` | already 2,830 px: 13 cards, each listing its occasion pages | **redo** |
+| `/:occ/` | 55 → 58 pages. 14 occasions over 200 rows (was 11); 19 Kislev 935 → 1,115, Pesach 746 → 1,057, Rosh Hashana 630 → 796 | **keep**, with a new band |
+| `/:occ/farbrengen/` and `/:occ/farbrengen/:year/` | year pages read `year[0]`, which 2,724 of chasidut's 2,840 rows lack, so the undated rows stay on the band page: 19 Kislev's band page keeps 200, **Sukkos 238** (over the 200 a page holds), 3 Tamuz 182. With `taught_year` they would keep 71, 105 and 103 | **change**: year = `taught_year` |
+| `/:occ/classes/` | halacha lands here. **Pesach's band is 402 rows and keeps 373 on its band page**, Rosh Hashana 206, Purim 207: all over 200 | **change**: a `halacha` band |
+| `/:occ/maamar/…` | +195 rows; the largest sefer is Rosh Hashana's Sefer HaMaamarim, 287 rows, with 47 left on the sefer page outside the maamar pages. The 254 maamar classes with no genre or piece fall into "Classes and ideas" | **keep**; data fix upstream |
+| daily rows | shown only on a day that has its own page. 335 of the 379 Hayom Yom readings would reach no page. **This gap is older:** 1,680 of HM's 1,900 daily rows (daily Tanya 1,487, Hayom Yom 413) already reach no page. 4 pages exist only because of daily rows: 5 Sivan, 1 Elul, 1 Kislev and 17 Tamuz have 16–19 rows without them | **change**: daily rows leave the selection |
+| `/month/:month/` | Kislev 58 → 127 rows; Elul 361 → 381 (2 pages). Within limits | **keep**; Elul's own rows move out (§3) |
+| `/pirkei-avos/` | 202 → 204 | **keep** |
+
+Rows that reach no page with the current code: 2,121 (2,015 daily rows plus 106 zichronos pieces whose full recording is listed, which are left out on purpose).
+
+### 3. The plan
+
+**Selection.** Drop the default-source pin and add `{"not": {"has": ["genre", "genre:daily"]}}`. That gives **11,052 rows / 8,148 h** (8,591 old rows and 2,461 new). A day page then links to that day on `yomi` (`/yomi/d/MM-DD/`, 386 day pages there, by `cal` sid) under "The day's Tanya and Hayom Yom". `yomi` already shows the Hayom Yom readings: `/hayom-yom/` took them, +383 rows. With the daily rows gone, 218 occasions have rows and 54 have a page. The 4 daily-only pages above fold into their month. `occasion_min` stays 20, counted without daily rows. Every row then reaches a page, except the zichronos pieces left out on purpose.
+
+**Bands.** There are six bands. The new one is **Halachos of the day** (`halacha`), with the rows of the classes band that carry `topic:halacha`: 485 rows in 25 occasions (Pesach 152, Rosh Hashana 77, Purim 52, Chanuka 52, Yomim Tovim 35, Sefiras HaOmer 32, Bein HaMetzarim 23). Inside the band the rows go teacher first (who-table), with the series as subheadings (`Series.label_parts`, last part: "הלכות פסח"). The farbrengen band goes year (`taught_year`) → event (`event.key`), with the parts in `part_no` order, so a 4-part farbrengen is one entry. The other bands are unchanged.
+
+**The month itself.** A month whose own rows (about `cal:MM` and no date in it) reach 100 gets its own page, built like an occasion: Elul 335, Sivan 181, Av 170. Elul (over 200) gets band pages: classes 197, maamar 107. The month pages then fall to Elul 65, Sivan 58, Av 72. The largest month pages left are Tamuz 224 and Nisan 211 (2 pages each, saying why); every other month fits on one.
+
+| Route | Module | What it shows | Rows on the largest page | Pages |
+|---|---|---|---:|---:|
+| `/` | `site:home` (redo) | hero (11,052 / 8,148 h); the wheel with "Coming next" (kept); the 13 months as tiles with counts; doors: **All occasions** (`/months/`), **Halachos of the festivals** (`/halacha/`), **Pirkei Avos** (in summer before the months). The "Every occasion, by month" index goes: the wheel, the month tiles and `/months/` hold it | 0 | 1 |
+| `/months/` | `site:month` (redo) | the year as one table: a line per month (13), with its occasion pages as chips with counts, its "month itself" page where there is one, and "N smaller dates" linking to the month; a last line, **Through the year**, for occasions with no single month (Shabbos Mevarchim, Rosh Chodesh, Yomim Tovim). Without the per-card date ranges | 0 | 1 |
+| `/month/:month/` | `site:month` (kept) | calendar grid, smaller dates in ten-day runs, the month's own rows when under 100, else a door to `/month/:month/itself/` | 224 (Tamuz; 2 pages) | 15 |
+| `/month/:month/itself/` | `site:occasion` over `cal:MM` own rows (new) | the month as an occasion, in bands | 335 → band pages ≤ 197 | 3 + ~4 |
+| `/:occ/` | `site:occasion` (kept) | top block, 6 bands, the yomi link on day pages | 184 (Shmini Atzeres) | 54 |
+| `/:occ/:band/` | kept, plus `halacha` | a band of an occasion over 200 rows | 185 (24 Teves farbrengens); Pesach halacha 152, Pesach classes 155 after year pages | ~60 |
+| `/:occ/:band/:year/` | kept, year = `taught_year` | one year of a band over 200: farbrengens by event | 60 (19 Kislev 5770s year) | ~120 |
+| `/:occ/maamar/:sefer/`, `…/:piece/` | kept | piece table and maamar pages | 287 in the table, 47 listed (Rosh Hashana, Sefer HaMaamarim) | ~100 |
+| `/halacha/` | new, an index (`site:month`-like list, no rows) | the 25 occasions in calendar order with their halacha counts and subjects, each linking to exactly those rows (`/:occ/halacha/`, or the band's group `#b-halacha` on a page under 200) | 0 | 1 |
+| `/pirkei-avos/`, `/pirkei-avos/:n/` | kept | | 204 | 7 |
+| `/about/` | kept | text updated: sources, the yomi link | | 1 |
+
+About 370 pages (305 today). No list runs past 2 pages and no page holds more than 200 rows. Every page has closed groups with an index where there are more than 8, so each should open within about 3 screens. Check with `check:consumable` (the `/` and `/months/` cells should go to 0) and `find dist/mini/moadim -type d -name page`.
+
+**Home doors, in order:** the wheel and Coming next; the 13 months; All occasions; Halachos of the festivals; Pirkei Avos. There is no farbrengen door: each occasion's farbrengen band already links to the `farbrengen` site.
+
+### 4. Fields each page reads
+
+| Page | Fields |
+|---|---|
+| every list | `l` (language chips, "Start with one" per language), `duration_s`, `play`/`link`, `canonical`, `speaker_id` |
+| selection | `cal`, `cal_role`, `genre` (`genre:daily` out), `work` (Pirkei Avos), `flags` |
+| `/`, `/months/`, `/month/:month/` | `cal`, `cal_role`, `Subject.cal_kind`, the luach (`named`, events); counts from the rows |
+| `/:occ/` and its bands | `speaker_id` (the Rebbe's band), `src` (zichronos), `genre` (story, farbrengen, maamar), `piece_sid`, `topics` (`topic:halacha`), `work[0]` (sefer) |
+| band year pages | **`taught_year`** (row level), else `year[0]` |
+| farbrengen band | `taught_year`, **`event.key`**, `part_no` |
+| halacha band, `/halacha/` | `topics`, `series_id` → `Series.label_parts`, `speaker_id` |
+| maamar pages | `piece_sid`, `pieces.json`, `work`, `year` |
+| day pages' yomi link | the occasion's `cal` sid (`cal:MM-DD` → `/yomi/d/MM-DD/`) |
+
+### 5. Upstream data
+
+Another agent is carrying **`taught_year`**, **`spoken_lang`** and the **farbrengen `event` key** into the unified rows now. This plan assumes they will exist.
+
+| # | Field | Need | Coverage today | Who |
+|---|---|---|---|---|
+| 1 | `taught_year` on the row (one field for every source: chasidut's `class_date.taught_year`, HM's and otzer's `year`) | year pages of every band | 6,429 of 13,331 with `class_date.taught_year`; 8,728 of the 11,052 kept rows with either; halacha 207 of 485 | in progress |
+| 2 | `spoken_lang` → `l` | language chips, "Start with one" | 731 rows with no `l` (halacha 242, farbrengens 211, festival talks 82) | in progress |
+| 3 | `event.key` on farbrengens of **both** HM and chasidut | the farbrengen band by event | chasidut 842 of 1,059 (none without a year); HM 10 of 1,913 (all have `hm_event`, whose category could give the key) | in progress (check HM is included) |
+| 4 | `genre:maamar` on chasidut's מאמרי חסידות and מאמרי הרבי rows (method `subcategory_map`), and their `piece_sid` (reb-chaim-shalom.md §7 items 7–8) | the 254 maamar classes go to the maamar band, not "Classes and ideas" | 0 of 254 | open |
+| 5 | A placement for calendar subjects with no single month: `Subject.cal_kind` `recurring` (Shabbos Mevarchim, Rosh Chodesh) or `general` (Yomim Tovim) | the "Through the year" line; today `cal:yamim_tovim` has no luach day and no month | 3 subjects, 94 rows | open, small |
+| 6 | Genre for the festival talks (מועדי השנה, 226 rows, no genre) | they stay in "Classes and ideas", which is correct; a `genre:sicha` or `ideas` would only sharpen the band | 0 of 226 | optional |
+
+Nothing here derives from titles in the site. The month-itself rule (own rows ≥ 100) and the six bands are rules over fields.
+
+### 6. Order of work
+
+1. Wait for items 1–3. Items 4 and 5 are small and can follow; the site builds without them (the 254 rows sit in classes; Yomim Tovim sits under "Through the year" only once item 5 lands, and until then it is linked from `/halacha/`).
+2. `site.json`: drop the `sources` pin and its `sources_note`, add the `genre:daily` exclusion.
+3. Code: `lib.ts` (`taught_year`), `occasion.ts` (the `halacha` band, farbrengens by event, the yomi link), `month.ts` (the month-itself page, the new `/months/`), `home.ts` (no index), a `/halacha/` index.
+4. Checks: every selected row's `data-id` in the built HTML (except the zichronos pieces); `check:consumable` with `/` and `/months/` passing; no list past page 2; acceptance updated: 19 Kislev 1,109 rows in bands (1,115 less its 6 daily rows), and the Hayom Yom link on its page.
+
+### Decisions for the owner
+
+1. **Extend or fresh?** Recommendation: **extend** the occasion pages, with a fresh home page and `/months/`. The occasion still organizes the new data. What breaks is length, not the model.
+2. **Daily Hayom Yom and Tanya in moadim?** Recommendation: **take them out** (2,279 rows) and link each day page to `yomi`'s day. They are study for the date, not about it; `yomi` shows all of them. Today 2,015 of them reach no page. Kept, they would need a page for every day of the year.
+3. **A halacha band and a `/halacha/` door?** Recommendation: **yes**. The 485 festival halachos (mostly R' Levin and R' Deitch) are what a reader preparing for Pesach or Purim wants, and the classes band cannot hold them (Pesach 402).
+4. **A page for "the month itself" (Elul, Sivan, Av)?** Recommendation: **yes, at 100 own rows**. Elul is a season in its own right, and its month page would otherwise run to exactly 400 rows.
+5. **The home page's occasion index.** Recommendation: **remove it** and let the wheel, the month tiles and `/months/` carry the occasions. That is the fix for the 3,500 px home page.
+6. **Build now or wait?** Recommendation: **wait for `taught_year`, `spoken_lang` and the `event` key** (in progress). Without them the farbrengen band pages overflow (Sukkos 238), and the site would have to group farbrengens without a field.

@@ -261,16 +261,21 @@ def _consensus(vals, min_rows=1):
     return vals[0]
 
 
-def cluster_sources(r, mates):
+def cluster_sources(r, mates, moved=frozenset()):
     """The members of r's duplicate cluster whose facets may fill r's (rule 4, `cluster`): all of them, except a
     member of another speaker (both rows have one, and they differ) whose title differs (whitespace collapsed).
     Two speakers' items with the same audio and different titles mean one of them is filed under the wrong item,
     and the other row's title-derived facets say what its own title says, not this row's (HM 20178, a weekly
-    parsha shiur, and 20179, a maamarim class). A row with no speaker still takes its copy's facets."""
+    parsha shiur, and 20179, a maamarim class). A row with no speaker still takes its copy's facets.
+    `moved` holds the rids of HM items whose speaker an attribution override moved off their HM author (the
+    listing names one speaker, the file is another's: HM 19648, Oster's listing with Berel Korf's file). Its title
+    describes the listing, not the shared file, so it fills only a row with the same title, even once the override
+    has made the two speakers one (docs/speakers.md, 2026-12-18)."""
     def t(x):
         return ' '.join((x.get('title') or '').split())
     a = r.get('speaker_id')
-    return [m for m in mates if a is None or m.get('speaker_id') in (None, a) or t(m) == t(r)]
+    return [m for m in mates if t(m) == t(r) or (m.get('rid') not in moved and
+                                                 (a is None or m.get('speaker_id') in (None, a)))]
 
 
 def apply(ctx, rows):
@@ -388,6 +393,9 @@ def apply(ctx, rows):
 
     ideas_subjects = {'פרשה ומועדים', 'נושאים בחסידות'}
     by_rid = {r['rid']: r for r in rows}
+    of_author = ctx.state.get('speakers.of_author') or {}
+    moved = {r['rid'] for r in rows if r['src'] == 'hm' and r['speaker_method'] == 'override'
+             and of_author.get((items.get(r['hm_item_id']) or {}).get('author_id')) not in (None, r['speaker_id'])}
     title_work = ctx.state.get('subjects.title_work') or {}
 
     def section_parent(r):
@@ -403,7 +411,7 @@ def apply(ctx, rows):
         if not r['work'] and p and p.get('work'):
             add_work(r, 'work:' + p['work'], 'piece_work')
         others = [by_rid[x] for x in by_cluster.get(r['cluster_id'], []) if x != r['rid']]
-        same = [x['rid'] for x in cluster_sources(r, others)]
+        same = [x['rid'] for x in cluster_sources(r, others, moved)]
         if len(same) < len(others):
             c['fill_cluster_other_author_rows'] += 1
         for k in FILL_FACETS:                                    # 3. the other rows of the piece, 4. the cluster

@@ -25,6 +25,10 @@ Overrides:
                      key 'hm_authors:<a>,<b>..' decision "merge" | "separate"
                      key 'name_en:<speaker_id>'  decision the English name (name_en_method `override`)
   attributions.json  key 'otzer_class:<shiur_id>' | 'hm_item:<id>'   decision {"speaker_id": <id or null>}
+                     optionally with "confirm": true: a reviewed answer that the rules' speaker is right (a
+                     file name naming someone else is wrong). When it equals the rules' speaker, the speaker and
+                     its method stay as the rules gave them and the decision is not stale; when it does not,
+                     it applies like any other decision.
 """
 import collections
 import re
@@ -85,8 +89,9 @@ def validate_override(ctx, name, d):
     else:
         if not re.fullmatch(r'(otzer_class|hm_item):\d+', k):
             return "key must be 'otzer_class:<shiur_id>' or 'hm_item:<id>'"
-        if not (isinstance(v, dict) and set(v) == {'speaker_id'}):
-            return 'decision must be {"speaker_id": <id or null>}'
+        if not (isinstance(v, dict) and (set(v) == {'speaker_id'} or (set(v) == {'speaker_id', 'confirm'}
+                                                                       and v['confirm'] is True))):
+            return 'decision must be {"speaker_id": <id or null>} or {"speaker_id": <id or null>, "confirm": true}'
     return None
 
 
@@ -212,6 +217,9 @@ def run(ctx):
             ov.missing('attributions', k, f'unknown {kind} {n} or speaker_id {sid}')
             continue
         old = target[n][0]
+        if v.get('confirm') and old == sid:
+            ov.applied('attributions', k)       # answers the review row; the rules' speaker and method stand
+            continue
         target[n] = (sid, 'override')
         ov.applied('attributions', k, changed=(old != sid))
 

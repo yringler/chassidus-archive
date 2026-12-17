@@ -48,7 +48,7 @@ Python 3 standard library only (except `export_tanya_yomi.mjs`, a node script ru
 | 7 | `pieces` | Core (pipeline d1-6) | `pieces/`; re-emits `subjects/` (piece rows) and `subject_sources/` (canonical piece sids) | — |
 | 8 | `ext_sources` | Core (pipeline d1-7) | `ext_maamarim/`; re-emits `pieces/`, `subjects/`, `subject_sources/` (external lists placed on pieces, new pieces, the d1-7 piece columns); `ext_sources.review_rows` for `review` | — |
 | 9 | `recordings` | Core | `recordings/`, `recording_facts/` (`rec_facts.py`, data gaps), `recording_dates/` (`dates.py`, gap 1) (`piece_sid`, `piece_method`, `piece_raw_sid` from `pieces`), `hemshech_maamarim/` (via `hemshech.py`); re-emits `series/` with span and rank (via `series_order.py`, d1-9); `tanya_yomi/` and recordings `tanya_portion` (via `tanya_yomi.py`, d1-10); `classes/`, `placements/` (via `units.py`) and `courses/` (via `courses.py`), and series member order `series_pos` (via `series_order.py`, d1-12), after `rec_facts.py` | `language` |
-| 10 | `flags` | Core | `flags/` | — |
+| 10 | `flags` | Core (file-name names of HM speakers: `filename_names`, tests `python3 -I scripts/test_flags.py`) | `flags/` | — |
 | 11 | `review` | Core | `review/` (includes `stale_override` rows and the `hemshech_source_diff` rows of `ext_sources`) | — |
 | 12 | `transcripts` | Core | `transcript_priority/` | — |
 | 13 | `summary` | Core | `summary.json` | — |

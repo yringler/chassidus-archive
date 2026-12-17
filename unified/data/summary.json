@@ -5,22 +5,22 @@
   "clusters":3740,
   "courses":3972,
   "ext_maamarim":2679,
-  "flags":97,
+  "flags":104,
   "hemshech_maamarim":1508,
   "matches":8971,
   "pieces":1268,
   "placements":31715,
   "recording_dates":35126,
-  "recording_facts":24324,
+  "recording_facts":24325,
   "recordings":35149,
-  "review":861,
+  "review":868,
   "series":869,
   "series_links":142,
   "speakers":207,
   "subject_sources":16018,
   "subjects":4629,
   "tanya_yomi":744,
-  "transcript_priority":8839
+  "transcript_priority":8846
  },
  "tiers":{
   "class_matches":{
@@ -33,7 +33,7 @@
    "C":39
   },
   "flags":{
-   "B":82,
+   "B":89,
    "C":15
   },
   "matches":{
@@ -136,8 +136,8 @@
  },
  "review":{
   "attribution":{
-   "rows":79,
-   "open":64,
+   "rows":86,
+   "open":49,
    "priority":1
   },
   "cluster_near":{
@@ -243,8 +243,8 @@
    "hours":699.2
   },
   "no_work":{
-   "rows":3309,
-   "hours":1309.4
+   "rows":3308,
+   "hours":1309.0
   },
   "piece_dibur_only":{
    "rows":252,
@@ -259,20 +259,20 @@
    "hours":9.7
   },
   "speaker_conflict":{
-   "rows":57,
-   "hours":37.7
+   "rows":64,
+   "hours":45.8
   },
   "speaker_identity":{
    "rows":1,
    "hours":0.4
   },
   "speaker_unknown":{
-   "rows":2243,
-   "hours":188.3
+   "rows":2242,
+   "hours":187.0
   }
  },
  "transcripts_need":{
-  "first_2min":8569,
+  "first_2min":8576,
   "first_2min_both":259,
   "full":11
  },
@@ -400,7 +400,7 @@
   "ext_same_as_opening_seq_year":12,
   "ext_same_as_opening_year":435,
   "ext_same_as_seq_year":4,
-  "flags_hm_filename_names_other_speaker":30,
+  "flags_hm_filename_names_other_speaker":37,
   "flags_hm_memorial_slug":4,
   "flags_lang_conflict":6,
   "flags_otzer_filename_names_other_speaker":4,
@@ -492,21 +492,21 @@
   "rec_facts_class_kind_summary_hm_event_label":36,
   "rec_facts_class_kind_summary_title":114,
   "rec_facts_class_kind_supplement_title":1,
-  "rec_facts_fill_cluster_other_author_rows":16,
-  "rec_facts_fill_genre_cluster":340,
+  "rec_facts_fill_cluster_other_author_rows":14,
+  "rec_facts_fill_genre_cluster":341,
   "rec_facts_fill_genre_oz_subject_ideas":512,
   "rec_facts_fill_genre_piece_rows":101,
   "rec_facts_fill_genre_work_genre":183,
   "rec_facts_fill_parsha_cluster":72,
   "rec_facts_fill_parsha_piece_rows":1043,
   "rec_facts_fill_parsha_title_parsha":110,
-  "rec_facts_fill_section_cluster":87,
+  "rec_facts_fill_section_cluster":88,
   "rec_facts_fill_section_piece_rows":195,
   "rec_facts_fill_section_skipped_wide":1,
   "rec_facts_fill_work_cluster":30,
   "rec_facts_fill_work_piece_rows":6,
   "rec_facts_fill_work_piece_work":268,
-  "rec_facts_fill_work_section_parent":89,
+  "rec_facts_fill_work_section_parent":90,
   "rec_facts_fill_work_title_work":137,
   "rec_facts_hm_part_changed":217,
   "rec_facts_lesson_hm_file_lesson_side":300,
@@ -520,7 +520,7 @@
   "rec_facts_otzer_reordered_classes":62,
   "rec_facts_otzer_reordered_rows":1138,
   "rec_facts_rebbe_piece_owner":5,
-  "rec_facts_rows":24324,
+  "rec_facts_rows":24325,
   "rec_facts_title_part_hm_file_part":33,
   "rec_facts_title_strip_bidi":24,
   "rec_facts_title_strip_bidi_rlo_part":39,
@@ -541,8 +541,8 @@
   "recordings_series_ids_cluster_no_own":581,
   "recordings_talk":16,
   "recordings_title_part_chelek":7513,
-  "recordings_with_work":21190,
-  "review_attribution":79,
+  "recordings_with_work":21191,
+  "review_attribution":86,
   "review_cluster_near":30,
   "review_cluster_near_weak":37,
   "review_hemshech_source_diff":194,
@@ -552,7 +552,7 @@
   "review_match_class":191,
   "review_match_file":1,
   "review_match_multi_hit":110,
-  "review_open":841,
+  "review_open":826,
   "review_possible_mislabel":11,
   "review_speaker_ambiguous":1,
   "review_speaker_hm_duplicate":1,
@@ -641,16 +641,16 @@
   "transcripts_lang_suspect":38,
   "transcripts_near_dup_within":66,
   "transcripts_no_section":2544,
-  "transcripts_no_work":3309,
+  "transcripts_no_work":3308,
   "transcripts_piece_dibur_only":252,
   "transcripts_piece_unmatched":165,
   "transcripts_possible_mislabel":11,
-  "transcripts_rows":8839,
+  "transcripts_rows":8846,
   "transcripts_series_unplaced":0,
   "transcripts_series_unplaced_series":24,
-  "transcripts_speaker_conflict":57,
+  "transcripts_speaker_conflict":64,
   "transcripts_speaker_identity":1,
-  "transcripts_speaker_unknown":2243,
+  "transcripts_speaker_unknown":2242,
   "year_section_groups":4,
   "year_section_pieces":209,
   "year_section_recordings_piece":1818,

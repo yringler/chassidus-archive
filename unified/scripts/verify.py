@@ -583,7 +583,10 @@ EXPLAINED = {
     'clusters_hm_near_weak_pairs': 'pairs, before C pairs touching an existing cluster are dropped; chapter ranges compare as sets and '
                                    'pairs filed under different works are not near (Tanya ch. 5 #1 vs Shaar Hayichud ch. 5 #1)',
     'flags_hm_filename_names_other_speaker': '34 slug conflicts minus 4 memorial (seudas shloshim) = 30; '
-                                             'the analyst also set aside 2 more as memorial-like',
+                                             'the analyst also set aside 2 more as memorial-like; since '
+                                             '2026-12-18 the file-name name table (flags.filename_names) also '
+                                             'knows short forms such as moshe_gourarie: +7 (Kaplan mr504, '
+                                             'docs/speakers.md)',
     'flags_same_bytes_different_author': 'counts a group when author_id differs (9) or the author named in '
                                          'a file name differs (the 10 Zwiebel/Yoel Kahn groups incl. '
                                          '5252/48928); overlap 0',

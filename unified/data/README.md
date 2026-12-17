@@ -89,7 +89,7 @@ Common confidence columns: `method`, `score` (number or `null`), `tier` (`A` aut
 `rid, src, otzer_media_id, otzer_shiur_id, hm_item_id, hm_category_ids, title, speaker_id, speaker_method, lang, spoken_lang, spoken_lang_method, duration_s, part_no, rebbe, work, section, parsha, cal, year, genre, topics, persons, cal_role, piece_sid, piece_method, piece_raw_sid, series_id, cluster_id, xmatch_tier, flags, title_stem, title_part, title_part_method, mitzvos, mitzvos_method, audio_kind, audio_kind_method, study_mode, study_mode_method, section_method, tanya_cycle, hm_event, tanya_portion, tanya_portion_method`
 
 One row per otzer audio attachment (8,971) and per HM item with an `audio_url` (26,178).
-- `speaker_method`: `author` (HM item: its HM author), `term` (otzer file: its class's presenter term), `override` (a decision in `overrides/attributions.json`; **[V]** 15 HM items since 2026-12-18: 48310–48319 and 48411–48415 are Reb Shlomo Kaplan's, [docs/speakers.md](../docs/speakers.md)), `none`.
+- `speaker_method`: `author` (HM item: its HM author), `term` (otzer file: its class's presenter term), `override` (a decision in `overrides/attributions.json` that changes the speaker; **[V]** 18 HM items since 2026-12-18: 48310–48319 and 48411–48415 are Reb Shlomo Kaplan's, 19648 and 19952 Reb Berel Korf's, 19600 Reb Pinye Korf's, [docs/speakers.md](../docs/speakers.md); a `confirm` decision that keeps the author's speaker leaves the method `author`), `none`.
 - `lang` is the **site's label**: otzer `lang` (לשון הקודש / אידיש / English), HM library (`en` / `yi`). It is not the spoken language.
 - `spoken_lang`, `spoken_lang_method` is where the **spoken language** lives (a column added to the SPEC list): `yi`, `he` or `en`, and how it is known (data-gaps gap 14, `scripts/spoken_lang.py`, [docs/spoken-lang.md](../docs/spoken-lang.md)). `otzer_lang`: the otzer class's language term (אידיש `yi`, לשון הקודש `he`, אנגלית `en`); `hm_library_en`: an HM item only in HM's English Library; `otzer_match`: an HM item matched at tier A to otzer files whose terms agree; `override`: a decision in `overrides/language.json`, key `rid:<rid>` (one recording) or `ser:<ser_id>` (every recording of a series), decision a language code such as `"yi"`, a `rid` decision winning over a series decision. Both null when none applies: HM's אידיש library also holds Hebrew classes, so an HM item there says nothing by itself. **[V]** 8,796 `otzer_lang`, 6,180 `hm_library_en`, 2,067 `otzer_match`, 18,106 null. The `language` and `language_series` review rows (every `lang_conflict` flag, and the לשון הקודש series of every speaker with one) ask for decisions where otzer's term is suspect.
 - `rebbe … topics` are lists of sids (an otzer file carries its class's facets); `cal_role` maps each `cal` sid to `occasion`, `delivered` or `both`.
@@ -226,6 +226,8 @@ One speaker's recordings of one thing taught, on both sites and in every languag
 ### flags/ (key `key`)
 `key, rid, code, detail, suggested_speaker_id, tier`
 
+`hm_filename_names_other_speaker` (B) compares an HM item's author with the speaker its file name names. Since 2026-12-18 the names come from a table built from the HM file names themselves (`flags.filename_names`, tests `scripts/test_flags.py`): a name run is the letters-only words after `reb`/`rabbi`/`harav` (`…_reb_moshe_gourarie_mr504_…` → `moshe_gourarie`), and a run is a speaker's when that speaker's items hold it on at least 3 items and 80% of the items that carry it; each author's `name_en` also counts. Before, only the full `name_en` slug was searched, so short forms such as `reb_moshe_gourarie` (for Reb Moshe Eliyohu Gourarie) were missed. **[V]** 37 rows (30 before; the 7 new are Kaplan's mr504, [docs/speakers.md](../docs/speakers.md)). `same_bytes_different_author` uses the same table.
+
 Gap 10 adds code `otzer_same_bytes_different_title` (B): byte-identical otzer files whose titles name different maamarim, a wrong file at the source (**[V]** 1: 1013259 / 1013273).
 
 ### review/ (key `key`)
@@ -304,6 +306,7 @@ Hand-edited decisions that the build applies after its rules, one file per kind:
 }
 ```
 
+- `attributions.json` decisions are `{"speaker_id": <id or null>}`, or with `"confirm": true` added: a reviewed answer that the rules' speaker is right (the file name naming someone else is wrong). A confirmation that matches the rules closes the review row without changing the speaker or its method and is never stale; one that does not match applies like any other decision.
 - One decision per line. A decision has exactly the four keys `key` (non-empty string or int, unique within the kind across its files), `decision` (any JSON value but `null`; its form is defined by the stage that applies it), `by` and `note`.
 - A file stays under 40 KB. When it would not, split it: `matches.json`, `matches-02.json`, … The build reads `overrides/<kind>.json` and `overrides/<kind>-NN.json` in name order; any other file name in `overrides/` fails the build.
 - A decision that names a missing id fails the build. One that no longer changes anything becomes a `stale_override` review row.

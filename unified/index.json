@@ -80,7 +80,7 @@
   },
   {
    "path": "docs/speakers.md",
-   "about": "speaker records (data-gaps gap 18): name_en from HM or the otzer files' ID3 artist tags (name_en_method), the 16 names that were null, the Reb Chaim Wolosow merge of HM authors 217/218 (id 218 retired), an audit of duplicate names and slugs; no biography in any source"
+   "about": "speaker records (data-gaps gap 18): name_en from HM or the otzer files' ID3 artist tags (name_en_method), the 16 names that were null, the Reb Chaim Wolosow merge of HM authors 217/218 (id 218 retired), an audit of duplicate names and slugs; no biography in any source; HM items whose file name names another speaker and the attribution decisions on them (2026-12-18), the file-name name table of the flag matcher"
   },
   {
    "path": "docs/spoken-lang.md",
