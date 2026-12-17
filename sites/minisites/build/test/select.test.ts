@@ -56,6 +56,27 @@ describe('select DSL', () => {
   });
 });
 
+describe('select DSL: lt and taught_year', () => {
+  const row = (x: Record<string, unknown>) => ({ src: 'hm', canonical: true, ...x }) as never;
+  it('lt: a numeric column below a number; null never matches', () => {
+    expect(() => validateExpr({ lt: ['duration_s', 600] })).not.toThrow();
+    expect(() => validateExpr({ lt: ['title', 600] })).toThrow();
+    expect(() => validateExpr({ lt: ['duration_s', '600'] })).toThrow();
+    const p = compile({ lt: ['duration_s', 600] });
+    expect([row({ duration_s: 599 }), row({ duration_s: 600 }), row({ duration_s: null })].map(p)).toEqual([true, false, false]);
+  });
+  it('taught_year: a year, a list, null for none', () => {
+    expect(() => validateExpr({ taught_year: 5785 })).not.toThrow();
+    expect(() => validateExpr({ taught_year: [5784, null] })).not.toThrow();
+    expect(() => validateExpr({ taught_year: '5785' })).toThrow();
+    expect(() => validateExpr({ taught_year: [] })).toThrow();
+    const rows = [row({ class_date: { taught_year: 5785 } }), row({ class_date: { taught_year: 5777 } }), row({ class_date: null }), row({})];
+    expect(rows.map(compile({ taught_year: 5785 }))).toEqual([true, false, false, false]);
+    expect(rows.map(compile({ taught_year: null }))).toEqual([false, false, true, true]);
+    expect(rows.map(compile({ taught_year: [5777, null] }))).toEqual([false, true, true, true]);
+  });
+});
+
 describe('site.json name_from', () => {
   const base = { slug: 'x', tagline: { he: 'ת', en: 't' }, group: 'voices', ui_langs: ['en'], wa: { theme: 'default', palette: 'default', brand: 'indigo', scheme: 'light' },
     brand_key: '#123456', fonts: ['assistant'], routes: [{ path: '/', module: 'home' }] };

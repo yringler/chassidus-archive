@@ -202,7 +202,7 @@ const ryIndex: ModuleDef = {
     const more = extra.map((x) => entry(ctx, ctx.base + x.href, `${ctx.b(x.label)}${x.sub ? ` <span class="ry-board-sub-t">${ctx.b(x.sub)}</span>` : ''}`, x.where !== undefined ? ctx.filter(ctx.rows, x.where) : null)).join('');
     const all = ctx.filter(ctx.rows, p['where']);
     const intro = p['intro'] ? `<p class="ry-intro">${ctx.b(p['intro'] as Bilingual)}</p>` : '';
-    return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(all))}${intro}<ol class="ry-board">${items.join('')}</ol>${more ? `<ul class="ry-board ry-board-more">${more}</ul>` : ''}`;
+    return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(all))}${intro}${items.length ? `<ol class="ry-board">${items.join('')}</ol>` : ''}${more ? `<ul class="ry-board ry-board-more">${more}</ul>` : ''}`;
   },
 };
 export default ryIndex;
