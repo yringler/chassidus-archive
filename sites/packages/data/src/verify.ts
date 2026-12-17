@@ -146,6 +146,9 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     return a?.status === 'uploaded' && !!a.public_url && !f.same_as_gurari_drive_id && !f.excluded;
   });
   const channelOwnFolders = new Set(channelUploaded.map((f) => chPlace.get(f.source_id)).filter((p) => p && p.gurari_folder_key === null).map((p) => p?.series_key)).size;
+  // pipeline d1-15: chasidut.net items whose audio is not lost, and the chasidut series that hold one
+  const cKept = readDataset<{ audio_status: string; series_key: string }>(sitesRoot, '../chasidut/data/archive_ids').rows
+    .filter((a) => a.audio_status !== 'lost' && a.audio_status !== 'failed');
   const unifiedSids = readDataset<USubject>(sitesRoot, '../unified/data/subjects').rows.map((s) => s.sid);
   const n = index.n;
   const k = manifest.counts;
@@ -160,6 +163,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     // a channel series is a folder only where it holds a row it does not file in a gurari folder
     folders: teacherFolders('gurari') + teacherFolders('baras') + channelOwnFolders,
     zichronos: readJson<{ rows: number }>(join(sitesRoot, '../zichronos/data/recordings/manifest.json')).rows,
+    chasidut: cKept.length,
+    chasidutSeries: new Set(cKept.map((a) => a.series_key).filter((x) => x)).size,
   };
   const eq = (what: string, got: number, exp: number): void => {
     report.push(`${what.padEnd(28)} ${String(got).padStart(7)}   expected ${exp}${got === exp ? '' : '   MISMATCH'}`);
@@ -170,12 +175,14 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   eq('baras files', k.by_src.baras, want.baras);
   eq('zichronos recordings', k.by_src.zichronos ?? 0, want.zichronos);
   eq('mgourarie files (not gurari)', k.by_src.mgourarie ?? 0, want.mgourarie);
-  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie);
+  eq('chasidut items (audio not lost)', k.by_src.chasidut ?? 0, want.chasidut);
+  eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie + want.chasidut);
   eq('unified speakers (+ Baras)', speakers.length - 1, want.speakers);
   const sidSet = new Set(subjects.map((s) => s.sid));
   const unifiedPresent = unifiedSids.filter((s) => sidSet.has(s)).length;
   eq('unified subjects', unifiedPresent, want.subjects);
-  eq('unified series', series.filter((s) => s.kind === 'series').length, want.series);
+  eq('unified series', series.filter((s) => s.kind === 'series' && s.src !== 'chasidut').length, want.series);
+  eq('chasidut series', series.filter((s) => s.kind === 'series' && s.src === 'chasidut').length, want.chasidutSeries);
   eq('teacher folders', series.filter((s) => s.kind === 'teacher_folder').length, want.folders);
   const unifiedSet = new Set(unifiedSids);
   const extra = subjects.filter((s) => !unifiedSet.has(s.sid));
@@ -282,7 +289,10 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     const dup = d.teacher?.duplicate_of ?? null;
     if (dup !== null && (!ids.has(dup) || dup === d.id || details[ids.get(dup) as number]?.teacher?.duplicate_of != null)) bad(`${d.id}: duplicate_of ${dup} is not a kept teacher file`);
     if ((dup !== null) !== d.flags.includes('teacher_duplicate')) bad(`${d.id}: teacher_duplicate flag disagrees with duplicate_of`);
-    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as`);
+    // a chasidut stub (under 2 minutes) or deleted item (pipeline d1-15) is kept but counted like a copy
+    const weak = (d.chasidut?.quality ?? []).some((q) => q === 'stub' || q === 'deleted');
+    if (weak !== (d.flags.includes('chasidut_stub') || d.flags.includes('chasidut_deleted'))) bad(`${d.id}: chasidut quality and flags disagree`);
+    if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality`);
   }
   // ---- d1-11: zichronos. A copy names a zichronos row and has the flag; a piece's pc is its full recording's
   // ordinal; installments' pieces point back; index subjects' references resolve; the row's sids are its places'.
@@ -385,7 +395,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
       okPlay(a, `${d.id} alt`);
       if (a.url === d.play?.url) bad(`${d.id}: alts repeat play`);
     }
-    if (d.link && !d.link.url.startsWith('https://')) bad(`${d.id}: link is not https`);
+    // a chasidut row's link is its page on video.chasidut.net, which serves plain http only (pipeline d1-15)
+    if (d.link && !d.link.url.startsWith('https://') && !(d.src === 'chasidut' && d.link.url.startsWith('http://video.chasidut.net/'))) bad(`${d.id}: link is not https`);
   }
   for (const [s, re] of Object.entries(AUDIO_MARKERS) as [keyof typeof AUDIO_MARKERS, RegExp][]) {
     if (manifest.audio[s] === 'play') continue;

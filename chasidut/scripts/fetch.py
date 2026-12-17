@@ -6,6 +6,8 @@
     python3 -I chasidut/scripts/fetch.py heads [N]  # HEAD of every mp3 and mp4 named on an item page, and the mekorot .zip of every N-th video id (default 10)
     python3 -I chasidut/scripts/fetch.py probe      # first 16 KB (one Range request) of a sample of MP3s, for bitrate
     python3 -I chasidut/scripts/fetch.py all
+    python3 -I chasidut/scripts/fetch.py update [--quick|--full-lists] [--recheck-media]
+                                                    # resync against the committed data: scripts/resync.py, docs/resync.md
 
 Polite: at most RATE requests/second over all THREADS workers, a generic User-Agent, no cookies, no login,
 retries with backoff. Resumable: a page already captured is not fetched again; heads.jsonl / probe are appended
@@ -30,10 +32,12 @@ PROBE_SAMPLE = 60     # MP3s probed for bitrate, spread evenly over ids
 
 _lock = threading.Lock()
 _next = [0.0]
+STATS = {}            # requests sent per method (every attempt, retries included)
 
 
-def _wait():
+def _wait(method='GET'):
     with _lock:
+        STATS[method] = STATS.get(method, 0) + 1
         now = time.monotonic()
         t = max(now, _next[0])
         _next[0] = t + 1.0 / RATE
@@ -69,7 +73,7 @@ def request(url, method='GET', headers=None, follow=True, max_bytes=None):
     h.update(headers or {})
     op = _opener_follow if follow else _opener
     for attempt in range(len(BACKOFF) + 1):
-        _wait()
+        _wait(method)
         req = urllib.request.Request(url, method=method, headers=h)
         try:
             with op.open(req, timeout=90) as r:
@@ -331,6 +335,10 @@ def fetch_probe():
 
 def main():
     what = sys.argv[1] if len(sys.argv) > 1 else 'all'
+    if what == 'update':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import resync
+        return resync.main(sys.argv[2:])
     os.makedirs(RAW, exist_ok=True)
     steps = {'site': fetch_site, 'listings': fetch_listings, 'items': fetch_items, 'heads': fetch_heads, 'probe': fetch_probe}
     for name in (steps if what == 'all' else [what]):

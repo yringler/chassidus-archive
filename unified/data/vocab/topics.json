@@ -155,6 +155,8 @@
   {"id":"iskafya","he":"אתכפיא","en":"Iskafya","aliases":[],"seed":"mapper"},
   {"id":"yetzer_hara","he":"יצר הרע","en":"Evil inclination","aliases":[],"seed":"mapper"},
   {"id":"middos","he":"מידות","en":"Character traits","aliases":[],"seed":"mapper"},
-  {"id":"pnimiyus_hatorah","he":"פנימיות התורה","en":"The inner Torah","aliases":["רזין דאורייתא"],"seed":"mapper"}
+  {"id":"pnimiyus_hatorah","he":"פנימיות התורה","en":"The inner Torah","aliases":["רזין דאורייתא"],"seed":"mapper"},
+  {"id":"tehillim","he":"תהילים","en":"Tehillim","aliases":["תהלים","Tehilim","Psalms"],"seed":"chasidut"},
+  {"id":"halacha","he":"הלכות","en":"Halacha","aliases":["הלכה"],"seed":"chasidut"}
  ]
 }

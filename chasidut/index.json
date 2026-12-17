@@ -20,6 +20,7 @@
   },
   "files": [
     {"path": "docs/survey.md", "about": "what the two sites are, enumeration routes and their agreement, counts by kind/year/category, speakers and the text rule, media sizes and hours, overlap with the archive, quirks, gaps"},
+    {"path": "docs/resync.md", "about": "resync runbook: fetch.py update from the committed data (no old captures needed), build.py update, overlap, HM pass on new items, upload, ingest; requests and time per step, what each catches and misses, checks against sync_state.json, the 2026-12-17 dry run (1,421 GET, 8 min, nothing new), what still needs a full recapture"},
     {"path": "data/README.md", "about": "shard format, keys, column definitions of every table and small file"},
     {"path": "data/items/manifest.json", "about": "one row per live item (12,104)", "key": "key = id (video) or 1,000,000 + id (audio); join on kind + id"},
     {"path": "data/subcategories/manifest.json", "about": "one row per subcategory (697)", "key": "sub_id"},
@@ -34,6 +35,7 @@
     {"path": "data/overlap_speakers.json", "about": "the same by speaker, and the per-speaker hours floor"},
     {"path": "data/wordpress.json", "about": "chasidut.net WordPress posts (2), pages (3), categories (1)"},
     {"path": "data/summary.json", "about": "counts, id ranges, media status and bytes, hours by method and year, mp3 bitrate sample, members"},
+    {"path": "data/sync_state.json", "about": "what the next resync compares against: last sync and history (requests, findings), highest live and probed ids, live/removed counts, listing pages, the 29 category counts"},
     {"path": "raw/README.md", "about": "recapture rules: URLs, rate (<= 3 req/s), User-Agent, stop rule, expected counts, quirks. Captures not committed"},
     {"path": "raw/SHA256SUMS", "about": "folder digests of the 2026-12-16/17 captures"},
     {"path": "scripts/fetch.py", "about": "capture: site, listings, items, heads, probe into raw/"},
@@ -43,6 +45,7 @@
     {"path": "scripts/overlap.py", "about": "comparison with otzer media (size) and HM recordings in unified/data/recordings (duration runs)"},
     {"path": "scripts/audio_check.py", "about": "audio check of the overlap: sample (seed), Range fetches, loudness-envelope cross-correlation, HM three-window profile, byte check; --hm-pass: the two-stage full pass against HM"},
     {"path": "scripts/test_build.py", "about": "parser tests and committed-data checks"},
-    {"path": "scripts/sums.py", "about": "writes raw/SHA256SUMS"}
+    {"path": "scripts/sums.py", "about": "writes raw/SHA256SUMS"},
+    {"path": "scripts/resync.py", "about": "fetch.py update: resync against the committed data (recent list, category counts, new ids, edited rows by listing_sig, removals, media HEADs) into raw/update/"}
   ]
 }

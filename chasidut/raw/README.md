@@ -70,6 +70,27 @@ The full pass of every item with no file-size match and a speaker other than R' 
 - Without a stage, `--hm-pass build` rebuilds `data/hm_pass/` and `hm_pass.json` from `raw/hm_pass/`; then run `overlap.py` again.
 - Run 2026-12-17 14:58–20:24 UTC: stage 1 22,184 + 6,816 windows (2,877 site, 26,125 HM requests, 48.0 GB), stage 2 1,466 + 402 pairs (5,580 site, 6,646 HM requests, ~17 GB of fragments, deleted), no failures. `raw/hm_pass/` is 115 MB of envelopes. Everything fetched is untrusted audio, decoded by ffmpeg to PCM and nothing else.
 
+## C8 `upload.py run` (copy of every live mp3 into R2, ~12,100 GETs, ~188 GB + 12 GB of mp4, ~4 h)
+
+The one capture that downloads whole media files, and keeps none of them: each is streamed into a fresh temp folder under the scratch dir (`--scratch`, outside the repository), hashed, checked and uploaded to R2, then deleted. Rule and checks: the docstring of `scripts/upload.py`; findings and counts: [`../docs/r2.md`](../docs/r2.md).
+
+- URLs: every `mp3_url` of `data/items/` with `mp3_status` 200 (`http://video.chasidut.net/uploads/audio/<token>.mp3`), and the `mp4_url` of the 32 items whose mp3 is dead and mp4 alive (`uploads/<token>.mp4`, deleted once ffmpeg has made the mp3).
+- **At most 3 downloads at once** (`--workers`, capped at 3), same User-Agent, backoff 5, 15, 45, 120 s on network errors and HTTP 429/5xx. A body shorter than its Content-Length, or not MPEG audio (first bytes, then `ffprobe -f mp3`), is fetched once more, then recorded `failed`.
+- Writes go to bucket `chassidus` under `chasidutnet/` only (drive-sync's `R2` wrapper refuses any other key); credentials come from the environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `R2_ENDPOINT`).
+- **Resumable:** one JSON line per finished item in `raw/r2_upload/progress.jsonl` (gitignored; the last line per key wins); the same record is in R2 as `chasidutnet/catalog/manifest.json`, rewritten every 100 items, every 10 minutes and at the end. A rerun skips keys recorded `ok` whose object R2 lists at the recorded size (`--verify` also HEADs each for the recorded sha256), retries `failed` ones, and rebuilds the progress file from the R2 manifest if it is gone.
+- Then `python3 -I chasidut/scripts/upload.py build` writes `data/r2/` and `data/r2.json` from the progress file.
+- Run 2026-12-17: see `../docs/r2.md` "The run".
+
+## C9 `fetch.py update` (resync against the committed data, ~1,420 requests, ~8 min)
+
+Captures only what changed since the last sync into `raw/update/`, in the same formats as C1 to C4 (`site/`, `listings/<key>/<n>.html.gz` with `pages.json`, `items/{videos,audio}/<id>.html.gz`, `heads.jsonl`), plus `run.json` (mode, times, request counts, findings). The baseline is the committed `data/items/`, `categories.json` and `sync_state.json`, never older captures, so it runs in a fresh clone. Rule: the docstring of `scripts/resync.py`; runbook, costs and what each step catches: [`../docs/resync.md`](../docs/resync.md). Then `scripts/build.py update` (committed data + `raw/update/` → `data/`).
+
+- Same host, rate (≤ 3 requests a second, `fetch.request`), User-Agent, backoff and GET/HEAD-only rules as C1 to C4.
+- Standard: C1's site files; `videos/load/recent` crawled to its end (pages 2..committed count fetched in parallel, then C2's stop rule) and `audios/load/recent`; each teacher list and each category from page 1 until a page of only known ids (teacher lists one page more); a category whose sidebar count disagrees with the committed members − removed + new is crawled to its end with all its subcategories; item pages of new ids, of committed items the recent list no longer shows, of items whose recent-list row changed (`items.listing_sig`), and of ids from the highest live id + 1 to the highest listed + 300 (audio + 50); HEAD of the media URLs those pages name that are new to the data (zip: every 10th id). `--quick` stops the recent list at known ids; `--full-lists` crawls every listing to its end (as C2); `--recheck-media` HEADs every live mp3 of the data (+12,100).
+- `pages.json` adds `complete`: false for a list stopped at known ids (its membership only adds); true for a list crawled to its end (its membership is the site's).
+- Resumable; more than 300 committed items missing from the recent list stops the run. A finished update must be built before the next; the next run moves a built one to `raw/update-<time>/`.
+- Run 2026-12-17 21:16–21:24 UTC (dry run, a day after the capture): 1,421 GET, 482 s; 0 new, 0 removed, 0 edited, no category count changed. `sums.py` adds its folders under `update/`.
+
 ## Comparing a recapture
 
 `SHA256SUMS` (written by `scripts/sums.py`) sums folders, because there are ~30,000 files: one line per site file, per listing, per item folder, for `heads.jsonl` and for `probe/`; a folder's digest is sha256 over `<name> <sha256 of decompressed bytes>` lines in numeric name order. Views counts and "Last active" lines change on every page, so a recapture never gives the same digests; the meaningful check is the roundtrip: rebuild and `git diff --stat chasidut/data/`.

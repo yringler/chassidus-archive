@@ -52,9 +52,9 @@
    "B":8
   },
   "subject_sources":{
-   "A":12682,
-   "B":656,
-   "none":2680
+   "A":12684,
+   "B":655,
+   "none":2679
   }
  },
  "speakers":{
@@ -606,7 +606,7 @@
   "subjects.hm_categories_unknown":9,
   "subjects.hm_category_labels_unknown":8,
   "subjects.label_map_accepted":549,
-  "subjects.label_queue":693,
+  "subjects.label_queue":691,
   "subjects.otzer_groups_exact":38,
   "subjects.otzer_terms":509,
   "subjects.otzer_terms_hm_key":449,

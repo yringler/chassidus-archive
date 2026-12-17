@@ -158,6 +158,278 @@ def test_hm_pass():
     assert all(per.get(k, [{}])[0].get('item_verdict') == 'same' for k, o in ov.items() if o['method'] == 'audio_hm')
 
 
+def test_r2():
+    """data/r2/ (scripts/upload.py build): one row per item; the key and URL follow r2keys; statuses follow the
+    population rule; ok rows carry size and hashes, copies are byte-identical to the source; r2.json adds up."""
+    import json, re
+    import r2keys
+    assert r2keys.key_for({'kind': 'video', 'id': 746}) == 'chasidutnet/audio/746.mp3'
+    assert r2keys.key_for({'kind': 'audio', 'id': 68}) == 'chasidutnet/audio/a68.mp3'
+    assert r2keys.public_url('chasidutnet/audio/a68.mp3') == r2keys.PUBLIC_BASE + 'chasidutnet/audio/a68.mp3'
+    d = os.path.join(PROJ, 'data')
+    if not os.path.exists(os.path.join(d, 'r2', 'manifest.json')):
+        return
+    rows = shards.read_shards(os.path.join(d, 'r2'))
+    items = {r['key']: r for r in shards.read_shards(os.path.join(d, 'items'))}
+    assert [r['key'] for r in rows] == sorted(items)
+    hexre = {64: re.compile('[0-9a-f]{64}'), 32: re.compile('[0-9a-f]{32}')}
+    keys = set()
+    for r in rows:
+        it = items[r['key']]
+        assert (r['kind'], r['id']) == (it['kind'], it['id'])
+        assert r['status'] in ('ok', 'failed', 'lost'), r['key']
+        want = 'copy' if it['mp3_status'] == 200 else 'from_mp4' if it['mp4_status'] == 200 else ''
+        assert r['method'] == want and (r['status'] == 'lost') == (want == ''), r['key']
+        if r['status'] != 'ok':
+            assert r['r2_key'] == r['public_url'] == r['sha256'] == '' and r['bytes'] is None and r['error'], r['key']
+            continue
+        assert r['r2_key'] == r2keys.key_for(it) and r['r2_key'].startswith(r2keys.PREFIX + 'audio/'), r['key']
+        assert r['public_url'] == r2keys.public_url(r['r2_key'])
+        assert r['bytes'] > 0 and hexre[64].fullmatch(r['sha256']) and hexre[32].fullmatch(r['md5']), r['key']
+        assert r['uploaded_at'] and r['error'] == '', r['key']
+        if r['method'] == 'copy':
+            assert r['source_url'] == it['mp3_url'] and r['sha256'] == r['source_sha256'], r['key']
+            assert r['bytes'] == r['source_bytes'] and r['ffmpeg_cmd'] == '', r['key']
+        else:
+            assert r['source_url'] == it['mp4_url'] and r['sha256'] != r['source_sha256'], r['key']
+            assert r['ffmpeg_cmd'].startswith('ffmpeg ') and 'libmp3lame' in r['ffmpeg_cmd'], r['key']
+        keys.add(r['r2_key'])
+    assert len(keys) == sum(r['status'] == 'ok' for r in rows)
+    s = json.load(open(os.path.join(d, 'r2.json'), encoding='utf-8'))
+    for st in ('ok', 'failed', 'lost'):
+        assert s['statuses'][st] == sum(r['status'] == st for r in rows), st
+    assert s['statuses']['pending'] == 0
+    ok = [r for r in rows if r['status'] == 'ok']
+    assert s['totals']['items'] == len(ok) and s['totals']['bytes'] == sum(r['bytes'] for r in ok)
+
+
+def _sync_fixture():
+    """Three committed rows (A unchanged, B to be removed, C to move category) built the way build.py builds them."""
+    class Ctx:
+        teacher_names = {'levin': 'הרב שלום בער לוין'}
+        cat_name = {'tanya': 'תניא', 'halacha': 'הלכה'}
+        uname, variants = {}, {}
+    ctx = Ctx()
+
+    def fields(title, mp3='a', dur=600):
+        return {'title': title, 'title_method': 'item_page_title', 'description': None, 'tags': [], 'added': '2026-01-01',
+                'views': 1, 'duration_s': dur, 'member': 'sdbl', 'mp4_url': None, 'mp4_status': None, 'mp4_bytes': None,
+                'mp4_modified': None, 'mp3_url': f'http://video.chasidut.net/uploads/audio/{mp3}.mp3', 'mp3_status': 200,
+                'mp3_bytes': 1000, 'mp3_modified': '2026-01-01T00:00:00Z', 'zip_url': None, 'zip_status': None, 'zip_bytes': None}
+    base = {}
+    for iid, cat in ((1, 'tanya'), (2, 'tanya'), (3, 'halacha')):
+        r = build.make_row('video', iid, fields(f't{iid}', f'm{iid}'), {'videos-load-recent', 'videos-load-levin', 'category~' + cat}, ctx)
+        r.update(status='live', first_seen='2026-12-17', last_seen='2026-12-17', page_seen='2026-12-17', listing_sig='x')
+        base[r['key']] = r
+    build.finish_rows(list(base.values()))
+    return ctx, base, fields
+
+
+def test_sync_merge():
+    """build.merge_update (fetch.py update + build.py update): a new item, a removed item, a category move and an
+    unchanged item, from fixtures (no network, no captures)."""
+    assert build.merged_lists({'a', 'b'}, {'c'}, complete={'b'}) == {'a', 'c'}     # complete list b drops the item
+    assert build.merged_lists({'a'}, set(), complete=set()) == {'a'}                # partial lists only add
+    ctx, base, fields = _sync_fixture()
+    cat_slug = {'תניא': 'tanya', 'הלכה': 'halacha'}
+    for r in base.values():
+        assert build.row_lists(r, cat_slug) == {'videos-load-recent', 'videos-load-levin', 'category~' + cat_slug[r['categories'][0]]}
+    lr = lambda i: {'kind': 'video', 'id': i, 'title': f't{i}', 'description': None, 'duration': '00:10:00',  # noqa: E731
+                    'uploaded': '01-01-26', 'tags': None}
+    listings = {   # recent crawled to the end (B gone); halacha crawled to the end (now holds C and new D); tanya partial
+        'videos-load-recent': {'complete': True, 'rows': [lr(4), lr(3), lr(1)]},
+        'category~halacha': {'complete': True, 'rows': [lr(4)]},
+        'category~tanya': {'complete': False, 'rows': [lr(3)]},
+    }
+    page = lambda i: dict(parse.item_page(VIDEO_PAGE, 'video'), title=f't{i}')  # noqa: E731
+    pages = {('video', 2): {'exists': False, 'state': 'not_found'}, ('video', 4): page(4)}
+    heads = {'http://video.chasidut.net/uploads/audio/abc.mp3': {'url': '', 'status': 200, 'content_length': 5000,
+                                                                  'last_modified': 'Fri, 25 Dec 2026 10:00:00 GMT'}}
+    rows = {r['id']: r for r in build.merge_update(base, pages, listings, heads, ctx, cat_slug, '2027-06-01')}
+    assert sorted(rows) == [1, 2, 3, 4]
+    a, b, c, d = rows[1], rows[2], rows[3], rows[4]
+    # unchanged: own fields kept, seen again
+    assert a['status'] == 'live' and a['categories'] == ['תניא'] and a['teacher_lists'] == ['levin'] and a['in_recent']
+    assert a['title_he'] == 't1' and a['first_seen'] == '2026-12-17' and a['last_seen'] == '2027-06-01' and a['page_seen'] == '2026-12-17'
+    assert a['listing_sig'] == build.listing_sig(lr(1)) and a['mp3_bytes'] == 1000
+    # removed: kept as last seen, marked
+    assert b['status'] == 'removed' and b['removed_seen'] == '2027-06-01' and b['title_he'] == 't2' and b['categories'] == ['תניא']
+    again = {r['id']: r for r in build.merge_update({r['key']: r for r in rows.values()}, pages, listings, heads, ctx, cat_slug, '2027-12-01')}
+    assert again[2]['removed_seen'] == '2027-06-01'                  # the first sighting of the removal stays
+    # moved: the complete halacha list no longer holds it, the partial tanya list shows it there
+    assert c['categories'] == ['תניא'] and c['status'] == 'live' and c['last_seen'] == '2027-06-01'
+    # new: built from its page, first seen now, media from the HEAD, membership from the lists that show it
+    assert d['status'] == 'live' and d['first_seen'] == d['last_seen'] == d['page_seen'] == '2027-06-01'
+    assert d['categories'] == ['הלכה'] and d['in_recent'] and d['teacher_lists'] == [] and d['duration_s'] == 600
+    assert d['mp3_status'] == 200 and d['mp3_bytes'] == 5000 and d['mp3_modified'] == '2026-12-25T10:00:00Z'
+    assert d['member'] == 'hachozer' and d['hours_method'] == 'listing_duration'
+    # idempotent: merging the same update into its own output changes nothing
+    for k, v in rows.items():
+        if k != 2:
+            moved = {c: '2027-12-01' for c in ('last_seen', 'page_seen') if v[c] == '2027-06-01'}
+            diff = {c for c in v if again[k][c] != dict(v, **moved)[c]}
+            assert not diff, (k, diff)
+
+
+def test_sync_category_plan():
+    """resync.category_plan: a category is recrawled to its end only when its sidebar count does not add up."""
+    import resync
+
+    class B:
+        cat_count = {'tanya': 3}
+        members = {'category~tanya': {('video', 1), ('video', 2), ('video', 3)}}
+    top = [('video', 9), ('video', 3)]
+    assert resync.category_plan('tanya', 4, B, set(), top) == ('ok', {('video', 9)})          # one new item
+    assert resync.category_plan('tanya', 3, B, {('video', 1)}, top)[0] == 'ok'                # one new, one removed
+    assert resync.category_plan('tanya', 3, B, set(), top)[0] == 'full'                       # one left unseen: a move
+    assert resync.category_plan('new-cat', 1, B, set(), top)[0] == 'full'                     # not in the data yet
+
+
+def test_sync_state():
+    """data/sync_state.json agrees with the tables it summarises."""
+    import json
+    d = os.path.join(PROJ, 'data')
+    p = os.path.join(d, 'sync_state.json')
+    if not os.path.exists(p):
+        return
+    st = json.load(open(p, encoding='utf-8'))
+    rows = shards.read_shards(os.path.join(d, 'items'))
+    live = [r for r in rows if r['status'] == 'live']
+    assert all(r['status'] in ('live', 'removed') for r in rows)
+    assert all((r['status'] == 'removed') == bool(r['removed_seen']) for r in rows)
+    assert all(r['first_seen'] <= r['last_seen'] for r in rows)
+    assert sum(st['items']['live'].values()) == len(live)
+    assert st['highest_live_id']['video'] == max(r['id'] for r in live if r['kind'] == 'video')
+    cats = json.load(open(os.path.join(d, 'categories.json'), encoding='utf-8'))
+    assert st['category_counts'] == {c['slug']: c['site_count'] for c in cats}
+    assert st['last_sync'] == st['history'][-1]
+
+
+class FakeS3:
+    """In-memory stand-in for boto3's S3 client (only the calls upload.py and drive-sync's R2 make). Offline."""
+    def __init__(self):
+        self.objs = {}
+
+    def _missing(self, key):
+        from botocore.exceptions import ClientError
+        return ClientError({'Error': {'Code': '404'}}, 'HeadObject')
+
+    def put_object(self, Bucket, Key, Body, **kw):
+        import hashlib
+        data = Body if isinstance(Body, bytes) else Body.read()
+        self.objs[Key] = {'Body': data, 'ETag': '"%s"' % hashlib.md5(data).hexdigest(), 'ContentLength': len(data),
+                          'Metadata': kw.get('Metadata') or {}, 'ContentType': kw.get('ContentType'),
+                          'CacheControl': kw.get('CacheControl'), 'ContentDisposition': kw.get('ContentDisposition')}
+        return {'ETag': self.objs[Key]['ETag']}
+
+    def head_object(self, Bucket, Key):
+        if Key not in self.objs:
+            raise self._missing(Key)
+        return {k: v for k, v in self.objs[Key].items() if k != 'Body'}
+
+    def get_object(self, Bucket, Key):
+        import io
+        if Key not in self.objs:
+            raise self._missing(Key)
+        return {'Body': io.BytesIO(self.objs[Key]['Body']), 'ETag': self.objs[Key]['ETag']}
+
+    def copy_object(self, Bucket, Key, CopySource, MetadataDirective, **kw):
+        o = dict(self.objs[CopySource['Key']])
+        if MetadataDirective == 'REPLACE':
+            o.update({k: kw.get(k) for k in ('Metadata', 'ContentType', 'CacheControl', 'ContentDisposition')})
+        self.objs[Key] = o
+
+    def delete_object(self, Bucket, Key):
+        self.objs.pop(Key, None)
+
+    def list_objects_v2(self, Bucket, Prefix, **kw):
+        return {'Contents': [{'Key': k, 'Size': o['ContentLength']} for k, o in sorted(self.objs.items())
+                             if k.startswith(Prefix)], 'IsTruncated': False}
+
+
+def test_r2_layout_relocate():
+    """Layout map fallback and `upload.py relocate`, against a fake S3 client in a temp dir (no network, no R2)."""
+    import hashlib, json, tempfile, types
+    sys.path.insert(0, os.path.join(os.path.dirname(PROJ), 'drive-sync', 'scripts'))
+    import r2keys, upload, sync as ds
+    for bad in ('chasidutnet/../x.mp3', 'gurari/x.mp3', 'chasidutnet//x.mp3', 'chasidutnet/catalog/x.mp3',
+                'chasidutnet/x.wav'):
+        try:
+            r2keys.check_key(bad)
+            raise AssertionError(bad)
+        except ValueError:
+            pass
+    assert r2keys.content_disposition('chasidutnet/a/b/Tanya 01.mp3') == 'inline; filename="Tanya 01.mp3"'
+    with tempfile.TemporaryDirectory() as td:
+        old = upload.PROGRESS, upload.RAW
+        upload.RAW, upload.PROGRESS = td, os.path.join(td, 'progress.jsonl')
+        try:
+            mapped = 'chasidutnet/deitsch/tanya/perek-01/tanya-01-746.mp3'
+            shards.write_shards(os.path.join(td, 'r2_layout'), [
+                {'key': 746, 'kind': 'video', 'id': 746, 'r2_key': mapped, 'layout_version': 1},
+                {'key': 900, 'kind': 'video', 'id': 900, 'r2_key': 'chasidutnet/deitsch/x/900.mp3', 'layout_version': 1},
+                {'key': 1000068, 'kind': 'audio', 'id': 68, 'r2_key': 'chasidutnet/farbrengens/a68.mp3', 'layout_version': 1},
+            ], 'key', built_by='test')
+            layout = r2keys.load_layout(os.path.join(td, 'r2_layout'))
+            assert r2keys.load_layout(os.path.join(td, 'none')) == {}
+            assert r2keys.target_key({'key': 746, 'kind': 'video', 'id': 746}, layout) == mapped
+            assert r2keys.target_key({'key': 5, 'kind': 'video', 'id': 5}, layout) == 'chasidutnet/audio/5.mp3'
+            assert r2keys.target_key({'key': 5, 'kind': 'video', 'id': 5}, {}) == 'chasidutnet/audio/5.mp3'
+            fake = FakeS3()
+            fake.put_object('b', 'gurari/keep.mp3', b'other project')
+            prog = []
+            for k, kind, id_ in ((746, 'video', 746), (747, 'video', 747), (1000068, 'audio', 68)):
+                key = r2keys.key_of(kind, id_)
+                body = b'ID3' + str(k).encode() * 50
+                sha, md5 = hashlib.sha256(body).hexdigest(), hashlib.md5(body).hexdigest()
+                fake.put_object('b', key, body, Metadata={'sha256': sha, 'source-sha256': sha, 'method': 'copy'},
+                                ContentType='audio/mpeg', CacheControl=upload.CACHE_CONTROL)
+                prog.append({'key': k, 'kind': kind, 'id': id_, 'r2_key': key, 'status': 'ok', 'method': 'copy',
+                             'bytes': len(body), 'sha256': sha, 'md5': md5, 'source_url': 'u', 'source_bytes': len(body),
+                             'source_sha256': sha, 'ffmpeg_cmd': '', 'uploaded_at': 't', 'error': ''})
+            # item 1000068: half-done move (destination already copied, source still there)
+            fake.objs['chasidutnet/farbrengens/a68.mp3'] = dict(fake.objs['chasidutnet/audio/a68.mp3'])
+            with open(upload.PROGRESS, 'w', encoding='utf-8') as f:
+                f.writelines(json.dumps(e) + '\n' for e in prog)
+            r2 = ds.R2(r2keys.BUCKET, r2keys.PREFIX, read_only=False, client=fake)
+            args = types.SimpleNamespace(verify=False, workers=1, scratch=td, only=None, limit=None)
+            up = upload.Uploader(args, r2=r2, layout=layout)
+            # an uploaded item keeps its key; a new mapped item gets its layout key; an unmapped one the flat key
+            items = [{'key': 746, 'kind': 'video', 'id': 746}, {'key': 747, 'kind': 'video', 'id': 747},
+                     {'key': 900, 'kind': 'video', 'id': 900, 'mp3_url': 'u', 'mp4_url': ''},
+                     {'key': 901, 'kind': 'video', 'id': 901, 'mp3_url': 'u', 'mp4_url': ''}]
+            todo = up.reconcile([(i, 'copy') for i in items])
+            assert [i['key'] for i, _ in todo] == [900, 901]
+            assert up.entry(items[2], 'copy')['r2_key'] == 'chasidutnet/deitsch/x/900.mp3'
+            assert up.entry(items[3], 'copy')['r2_key'] == 'chasidutnet/audio/901.mp3'
+            before = dict(fake.objs)
+            assert up.relocate(dry_run=True) == (0, 0) and fake.objs == before
+            assert up.relocate() == (2, 0)
+            assert 'chasidutnet/audio/746.mp3' not in fake.objs and 'chasidutnet/audio/a68.mp3' not in fake.objs
+            o = fake.objs[mapped]
+            assert o['Metadata']['sha256'] == prog[0]['sha256'] and o['ContentType'] == 'audio/mpeg'
+            assert o['ContentDisposition'] == 'inline; filename="tanya-01-746.mp3"'
+            assert 'chasidutnet/audio/747.mp3' in fake.objs and 'gurari/keep.mp3' in fake.objs
+            p = upload.read_progress()
+            assert p[746]['r2_key'] == mapped and p[746]['relocated_from'] == 'chasidutnet/audio/746.mp3'
+            assert p[747]['r2_key'] == 'chasidutnet/audio/747.mp3'
+            man = json.loads(fake.objs[r2keys.MANIFEST_KEY]['Body'])
+            assert man['files']['746']['r2_key'] == mapped
+            rows = {r['key']: r for r in upload.build_rows(
+                [dict(i, mp3_status=200, mp4_status=None, mp3_url='u', mp4_url='') for i in items[:2]],
+                p)}
+            assert rows[746]['r2_key'] == mapped and rows[746]['public_url'] == r2keys.public_url(mapped)
+            # resumable: a second run has nothing to do
+            up2 = upload.Uploader(args, r2=r2, layout=layout)
+            assert up2.relocate() == (0, 0)
+            # a mapped key outside the prefix is refused by the R2 guard
+            up2.progress[747]['r2_key'] = 'chasidutnet/audio/747.mp3'
+            up2.layout = {747: 'gurari/x.mp3'}
+            assert up2.relocate() == (0, 1) and 'gurari/x.mp3' not in fake.objs
+        finally:
+            upload.PROGRESS, upload.RAW = old
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

@@ -3,10 +3,11 @@
 Processed catalog of video.chasidut.net (and the chasidut.net WordPress front), built from the captures described in [`../raw/README.md`](../raw/README.md). From the monorepo root:
 
 ```sh
-python3 -I chasidut/scripts/build.py       # items/, subcategories/, categories.json, teachers.json, wordpress.json, summary.json
+python3 -I chasidut/scripts/build.py       # items/, subcategories/, categories.json, teachers.json, wordpress.json, summary.json, sync_state.json
+python3 -I chasidut/scripts/build.py update   # the same from the committed tables + raw/update/ (fetch.py update; ../docs/resync.md)
 python3 -I chasidut/scripts/overlap.py     # overlap_items/, overlap.json, overlap_speakers.json (reads items/, otzer/data/catalog, unified/data)
 python3 -I chasidut/scripts/audio_check.py # audio_checks/, audio_checks.json (from the frozen sample and raw/audio_check.json)
-python3 -I chasidut/scripts/audio_check.py --hm-pass build   # hm_pass/, hm_pass.json (from raw/hm_pass/); then overlap.py again
+python3 -I chasidut/scripts/audio_check.py --hm-pass build   # hm_pass/, hm_pass.json (from raw/hm_pass/, committed rows for pairs not on disk; --items new by default); then overlap.py again
 python3 -I chasidut/scripts/test_build.py  # parser tests + checks of the committed tables
 ```
 
@@ -28,6 +29,7 @@ data/hm_pass.json                 the HM pass's rule, population, stage counts, 
 data/audio_checks.json            the audio check's sample sizes, populations, rates per stratum, corrected estimate, calibration, HM-vs-site differences
 data/wordpress.json               chasidut.net's WordPress posts, pages and categories (2 + 3 + 1)
 data/summary.json                 counts, hours, sizes and quirk counts of this build (the numbers in ../README.md)
+data/sync_state.json              what the next resync compares against: last sync, highest ids, counts, listing pages, category counts, sync history
 ```
 
 - **Shard format** is the monorepo's (see [`otzer/data/README.md`](../../otzer/data/README.md)): JSONL, UTF-8 without BOM, one record per line as `json.dumps(r, ensure_ascii=False, separators=(',',':'))`, every record has every key in the column order below; missing text is `""`, missing numbers and booleans-not-known are `null`, missing lists `[]`. Records are sorted by the key; the file name `ids-<min>-<max>.jsonl` gives the key range. Writer and caps: `otzer/scripts/shards.py` (`python3 otzer/scripts/shards.py verify chasidut/data/items`).
@@ -78,6 +80,12 @@ deitsch = [r for r in items if r['unified_speaker_id'] == 58]
 | `zip_status`, `zip_bytes` | int | HEAD status and size of the zip; null where it was not HEADed (only every 10th video id is, see `../raw/README.md`) |
 | `hours` | float | `duration_s / 3600` (`hours_method` `listing_duration`, 12,077 rows); for a 0 duration, `mp3_bytes × 8 / (median kbps of items added the same year × 1000) / 3600` (`mp3_bytes_at_year_median_kbps`, an estimate, 25 rows); null if neither (2) |
 | `hours_method` | text | `listing_duration`, `mp3_bytes_at_year_median_kbps`, or `""` |
+| `status` | text | `live`, or `removed`: a sync found the item page saying "could not be found". A removed row keeps its fields as last seen (its R2 copy stays); counts in the other tables and `summary.json` are over `live` rows ([`../docs/resync.md`](../docs/resync.md#removed-items-stay-in-the-data)) |
+| `first_seen` | text | ISO date of the first capture that saw the item: `2026-12-17` for every item of the first full capture (they were there before; `added` says since when), else the sync that found it |
+| `last_seen` | text | ISO date of the last capture whose item page or any listing page showed it |
+| `removed_seen` | text | ISO date of the first sync that found it removed; `""` while live |
+| `page_seen` | text | ISO date of the capture of the item page the page fields (title, description, tags, views, member, media URLs) come from |
+| `listing_sig` | text | Fingerprint of its row on the recent list: sha1 of title, description, duration, upload date and tags as the list prints them (not views), first 12 hex digits (`build.py` `listing_sig`). A resync refetches the page of an item whose fingerprint changed. `""` if the item is on no recent list |
 
 ## subcategories/: one row per subcategory
 
@@ -167,3 +175,4 @@ Built by `scripts/audio_check.py --hm-pass` (rule in its "HM pass" section; find
 - `overlap_speakers.json`: `by_speaker` (rows as above, grouped by unified speaker `name_en`, or `speaker_he` when there is no id) and `floor_by_unified_speaker` (items and hours here, archive recordings and hours by source, `new_hours_floor` = max(0, here − archive)).
 - `wordpress.json`: `{posts, pages, categories}` of chasidut.net's `/wp-json/wp/v2/`: id, date, link, title (and count for categories).
 - `summary.json`: capture time, counts per kind, id ranges, dead ids, listing pages, media status counts and bytes, hours by method and by year, mp3 bitrate sample, members.
+- `sync_state.json` (`build.py`, both modes): `full_capture` (time of the last full capture), `last_sync` and `history` (one entry per build: `run` (start time), `date`, `mode` (`full`, `update:quick|standard|full`), `requests`, `seconds`, `found`: counts of new, unlisted new, missing from the recent list, removed, edited, mp3s changed, HEADs, category count changes `{slug: [before, now]}`, categories recrawled, ids probed), `highest_live_id` and `probed_to` per kind, `items` live and removed per kind, live `mp3` count and bytes, `listing_pages` per list (not subcategories), `category_counts` (the sidebar's), `category_count_sum`, `subcategories`, `subcategory_listing_pages`. `summary.json` adds `synced` (the last sync's time) and `items_removed`.

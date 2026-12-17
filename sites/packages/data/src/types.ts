@@ -139,15 +139,17 @@ export type ClusterId = number;
 /**
  * Where the recording's row comes from. `zichronos` (zichronos.app, `../zichronos/data/`) added in pipeline d1-11;
  * `mgourarie` (R' Gourarie's Telegram channel, `../mgourarie/data/`: only the recordings gurari does not have,
- * speaker 73 like gurari) in pipeline d1-14.
+ * speaker 73 like gurari) in pipeline d1-14;
+ * `chasidut` (video.chasidut.net, `../chasidut/data/`: every item with audio, its derived ids in `archive_ids/`) in
+ * pipeline d1-15.
  */
-export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie';
+export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut';
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
  * from pipeline d1-11 and absent in older builds and the fixture.
  */
-export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie'>, number> & { zichronos?: number; mgourarie?: number };
+export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie' | 'chasidut'>, number> & { zichronos?: number; mgourarie?: number; chasidut?: number };
 
 /**
  * Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket,
@@ -192,7 +194,8 @@ export type Tier = 'A' | 'B' | 'C' | 'X';
 /**
  * How a recording's speaker was set: unified `speaker_method`, `sync` for a teacher-archive file, or
  * `source` for a zichronos row (the source's `speaker`, mapped to a unified speaker by the hand table
- * `UNIFIED_SPEAKERS` in `../zichronos/scripts/rules.py`, archive_ids `unified_speaker_method` `hand_table`; pipeline d1-11).
+ * `UNIFIED_SPEAKERS` in `../zichronos/scripts/rules.py`, archive_ids `unified_speaker_method` `hand_table`; pipeline d1-11)
+ * and for a chasidut row (`chasidut.speaker_method` says which rule of ../chasidut/scripts/rules.py; pipeline d1-15).
  */
 export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync' | 'source';
 
@@ -211,9 +214,12 @@ export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 't
  * no unified cluster that a gurari file joins through a tier-A crosswalk row; its id is the
  * HM rid and the HM row is canonical. `hm_same_name` (data gap 10, `unified/scripts/pairing.py`):
  * two HM uploads of one recording, the same file name (words in any order) with the publisher's
- * recording code and lengths within 5 s, whose bytes differ (a second upload).
+ * recording code and lengths within 5 s, whose bytes differ (a second upload). `chasidut_match` (pipeline d1-15):
+ * an otzer or HM row with no unified cluster that a video.chasidut.net item joins (`../chasidut/data/archive_ids`
+ * `same_as_tier` A: an otzer file of the same bytes plus a tag, or an HM copy confirmed by audio); its id is the
+ * archive rid, which stays canonical.
  */
-export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk';
+export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk' | 'chasidut_match';
 
 /** A Hebrew/English pair where both are required. */
 export interface Bilingual {
@@ -549,13 +555,16 @@ export interface ClassDate {
   method: StatedDateMethod | null;
   /** ISO day, or `YYYY`, the recording existed by: an upper bound, never the class date. */
   ceiling: string | null;
-  ceiling_method: 'otzer_upload' | 'id3_date' | 'id3_year' | 'hm_file_modified' | null;
+  ceiling_method: 'otzer_upload' | 'id3_date' | 'id3_year' | 'hm_file_modified' | 'site_added' | null;
 }
 
 /** unified `recordings.date_method` (rules: `../unified/scripts/dates.py`). */
 export type StatedDateMethod =
   | 'hm_filename_date' | 'hm_filename_farbrengen' | 'hm_filename_year' | 'title_date' | 'title_year'
-  | 'filename_date' | 'filename_year' | 'id3_year' | 'cluster';
+  | 'filename_date' | 'filename_year' | 'id3_year' | 'cluster'
+  // pipeline d1-15, chasidut rows (../chasidut/scripts/archive_rules.py)
+  | 'desc_gregorian_weekday' | 'desc_gregorian' | 'title_hebrew_date' | 'title_hebrew_year' | 'desc_hebrew_date'
+  | 'desc_hebrew_year' | 'title_bare_year' | 'desc_bare_year';
 
 export interface RecordingDetail {
   id: RecordingId;
@@ -727,6 +736,37 @@ export interface RecordingDetail {
    * absent in older builds and the fixture.
    */
   zichronos?: ZichronosFields;
+  /**
+   * video.chasidut.net's own fields and the methods of every derived one on a `chasidut` row
+   * (`../chasidut/data/items`, `archive_ids`). Present only on chasidut rows. Added in pipeline d1-15.
+   */
+  chasidut?: ChasidutFields;
+}
+
+/** `RecordingDetail.chasidut` (pipeline d1-15): `../chasidut/data/README.md` "items" and "archive_ids". */
+export interface ChasidutFields {
+  /** The site's id and kind (`video`, or `audio` for its small audio section); the recording id is `c-<key in base 36>`. */
+  site_id: number;
+  kind: 'video' | 'audio';
+  /** The item page (plain http: the site serves no https). Also the row's `link`. */
+  page_url: string;
+  description: string | null;
+  /** Upload day (ISO): an upper bound of the class date, never the class date. */
+  added: string | null;
+  views: number | null;
+  category: string | null;
+  subcategory_id: number | null;
+  /** items `speaker_method`: `text_name`, `site_teacher_list`, `site_teacher_list_various`, or null. */
+  speaker_method: string | null;
+  /** How each facet sid was set: `category_map`, `subcategory_map`, `subcategory_rule`, `title_classifier`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`. */
+  subject_methods: Record<Sid, string>;
+  /** `stub` (under 2 minutes), `deleted` (the title says נמחק): left out of totals and lists like a copy (index `dup`). */
+  quality: string[];
+  /** `ok` (copied to R2: `play` is ../chasidut/data/r2 `public_url`), `pending` (not copied yet: no `play`, the row links to its page). */
+  audio_status: string;
+  audio_url_method: 'r2_upload' | null;
+  /** The archive recording this item is the same as, and how that is known (`size_otzer_A`, `audio_hm` cluster: tier A; `size_otzer_B`, `duration_run`, `audio_hm_unclear`: tier B, not clustered). */
+  same_as: { rid: number; rids: number[]; method: string; tier: 'A' | 'B' } | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -932,7 +972,9 @@ export interface Hemshech {
 export type NameEnMethod = 'hm_author' | 'id3_artist' | 'override' | 'source';
 
 /** `RecordingDetail.spoken_lang_method` (data-gaps gap 14). */
-export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override';
+export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override'
+  // pipeline d1-15, chasidut rows (../chasidut/data/README.md archive_ids `spoken_lang_method`)
+  | 'text_language_word' | 'archive_match' | 'speaker_majority';
 
 export interface Speaker {
   id: SpeakerId;
@@ -1088,7 +1130,7 @@ export interface TanyaChapter {
 export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
 
 /** Data gaps (team 3), unified `recording_facts/`: see `RecordingDetail.part_no_method` and the fields after it. */
-export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title';
+export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title' | 'title_chelek';
 export type ClassKind = 'summary' | 'supplement' | 'course_part';
 export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
 export type AudioStatus = 'dead' | 'dead_has_copy';
@@ -1248,7 +1290,9 @@ export interface SeriesSegment {
  * `hm_path_less_speaker`: a teacher's category under a work, section or piece, named by that parent alone
  * (`Tanya - Likutei Amarim`; the teacher is `speaker_id`).
  */
-export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang';
+export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang'
+  // pipeline d1-15: a video.chasidut.net series, named by the site's category and subcategory (`תניא - ספר של בינונים / פרק יב`) or category
+  | 'site_category_subcategory' | 'site_category';
 
 /**
  * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):

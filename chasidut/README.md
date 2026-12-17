@@ -23,6 +23,7 @@ This project catalogs **video.chasidut.net**, the video archive behind chasidut.
 | All counts of this build | `data/summary.json` |
 | Column definitions and the shard format | [data/README.md](data/README.md) |
 | How to recapture (URLs, rate, expected counts, quirks); captures not committed | [raw/README.md](raw/README.md) |
+| **Resync** (new, removed and edited items since the last sync, from the committed data; ~10 min): commands, costs, what each step catches, how to check the run | [docs/resync.md](docs/resync.md), `data/sync_state.json` |
 
 ## How to update
 
@@ -40,6 +41,15 @@ python3 -I chasidut/scripts/test_build.py
 python3 -I chasidut/scripts/sums.py               # raw/SHA256SUMS
 ```
 
+### Resync (the usual update)
+
+The full capture above is needed once. After that, `fetch.py update` finds what changed since the last sync starting from the committed data (a fresh clone has no captures) and `build.py update` folds it in; new items then go through `overlap.py`, the HM pass on `--items new` and `upload.py`. Runbook: [docs/resync.md](docs/resync.md).
+
+```sh
+python3 -I chasidut/scripts/fetch.py update       # ~1,400 requests, ~8 min (--quick, --full-lists, --recheck-media)
+python3 -I chasidut/scripts/build.py update
+```
+
 ## Scripts
 
 | Script | Does |
@@ -52,3 +62,4 @@ python3 -I chasidut/scripts/sums.py               # raw/SHA256SUMS
 | `scripts/audio_check.py` | Draws the stratified sample (seed 20261217), fetches stretches of the site and archive mp3s by Range request, compares loudness envelopes; writes `data/audio_checks/` and `audio_checks.json`. `--hm-pass`: the two-stage pass of every unmatched non-Deitsch item against HM; writes `data/hm_pass/` and `hm_pass.json` |
 | `scripts/test_build.py` | Parser tests on template snippets and checks of the committed tables |
 | `scripts/sums.py` | Writes `raw/SHA256SUMS` (folder digests) |
+| `scripts/resync.py` | `fetch.py update`: the resync against the committed data into `raw/update/` ([docs/resync.md](docs/resync.md)); `build.py update` merges it |

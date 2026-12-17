@@ -1,9 +1,11 @@
 {
  "captured":"2026-12-17T00:28:36Z",
+ "synced":"2026-12-17T21:24:46Z",
  "items":{
   "audio":36,
   "video":12068
  },
+ "items_removed":{},
  "ids_probed":{
   "video":15794,
   "audio":368

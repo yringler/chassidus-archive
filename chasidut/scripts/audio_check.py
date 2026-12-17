@@ -6,9 +6,12 @@
     python3 -I chasidut/scripts/audio_check.py --hm-pass build                 # rebuild data/hm_pass/ + hm_pass.json
     python3 -I chasidut/scripts/audio_check.py --hm-pass stage1                # fetch stage-1 envelopes not on disk
     python3 -I chasidut/scripts/audio_check.py --hm-pass stage2 --audio DIR    # stage-2 profiles not cached
+    ... --hm-pass {plan,stage1,stage2,build} --items new|all|since:YYYY-MM-DD    # which items to (re)compare; default new
 
 The HM pass (section "HM pass" below) is not a sample: every item with no size match whose speaker is not R' Deitsch
 is compared with its speaker's HM recordings in two stages; it writes data/hm_pass/, which overlap.py folds in.
+The committed data/hm_pass/ is the pass's cache of record: a pair it already scored is never fetched again, so a fresh
+clone (no raw/hm_pass/) fetches only what `--items` selects (section "HM pass", HMP_ITEMS; docs/resync.md).
 
 The sample is drawn once and frozen in data/audio_checks/ (its rows say which item, stratum and archive recording
 each pair is); a rebuild reads it from there. It was drawn on 2026-12-17 from the overlap_items of that day, before
@@ -537,8 +540,61 @@ HMP_OUT = os.path.join(PROJ, 'data', 'hm_pass')
 HMP_JSON = os.path.join(PROJ, 'data', 'hm_pass.json')
 
 
+HMP_ITEMS = 'new'     # --items: which population items get fresh candidates (see hmp_subset)
+_COMMITTED = None
+
+
+def hmp_committed():
+    """{key: [committed data/hm_pass rows of the item, in n order]}: the record of every pair already compared. A pair
+    in it is never fetched again (stage 1 falls back to its s1 score, stage 2 to its window scores), so the pass can
+    be rerun for new items in a clone without raw/hm_pass/."""
+    global _COMMITTED
+    if _COMMITTED is None:
+        _COMMITTED = defaultdict(list)
+        if os.path.exists(os.path.join(HMP_OUT, 'manifest.json')):
+            for r in shards.read_shards(HMP_OUT):
+                _COMMITTED[r['key']].append(r)
+    return _COMMITTED
+
+
+def committed_pair(key, rid):
+    return next((r for r in hmp_committed().get(key, ()) if r['rid'] == rid), None)
+
+
+def hmp_subset(pop):
+    """Keys of population items that get fresh candidates (the rest keep exactly their committed pairs):
+    new             items with no committed row, or whose committed speaker differs (default)
+    all             every item: its committed pairs plus any new candidate (HM recordings added since the last pass)
+    since:DATE      new, plus items whose first_seen is DATE or later"""
+    com = hmp_committed()
+    new = {it['key'] for it in pop if it['key'] not in com or com[it['key']][0]['unified_speaker_id'] != it['unified_speaker_id']
+           or (com[it['key']][0]['method'] == 'no_audio' and it['mp3_status'] == 200 and (it['duration_s'] or 0) >= 60)}
+    if HMP_ITEMS == 'all':
+        return {it['key'] for it in pop}
+    if HMP_ITEMS.startswith('since:'):
+        d = HMP_ITEMS.split(':', 1)[1]
+        return new | {it['key'] for it in pop if (it.get('first_seen') or '') >= d}
+    if HMP_ITEMS != 'new':
+        sys.exit(f'--items {HMP_ITEMS}: expected new, all or since:YYYY-MM-DD')
+    return new
+
+
+def stage2_cache():
+    """raw/hm_pass/stage2.json plus, for pairs it lacks, the committed rows' stage-2 window scores and offsets."""
+    p2 = os.path.join(HMP_RAW, 'stage2.json')
+    st2 = json.load(open(p2)) if os.path.exists(p2) else {}
+    for k, rs in hmp_committed().items():
+        for r in rs:
+            if r['method'] == 'envelope_hm_profile' and f'{k}:{r["rid"]}' not in st2:
+                st2[f'{k}:{r["rid"]}'] = {'score': r['score'], 'committed': True, 'profile': {
+                    n: {'score': s, 'offset_s': o} for n, s, o in zip(('start', 'mid', 'end'), r['win_scores'], r['win_offsets'])}}
+    return st2
+
+
 def hmp_population():
-    """(items in the population in key order, {key: [candidate dicts]}, {key: candidates in window before the cap})."""
+    """(items in the population in key order, {key: [candidate dicts]}, {key: candidates in window before the cap}).
+    Items outside hmp_subset keep their committed pairs; items in it get the computed candidates plus any committed
+    pair the cap would now leave out."""
     items, ov, recs, media, hm, head = CTX
     hmr = [r for r in recs.values() if r['src'] == 'hm' and r['duration_s'] and rec_audio(r, media, hm, head)]
     by_spk = defaultdict(list)
@@ -547,8 +603,16 @@ def hmp_population():
     pop = [it for k, it in sorted(items.items()) if not (k in ov and ov[k]['method'].startswith('size_'))
            and it['unified_speaker_id'] != DEITSCH]
     cands, n_win = {}, {}
+    sub, com = hmp_subset(pop), hmp_committed()
     for it in pop:
         d = it['duration_s']
+        if it['key'] not in sub:
+            rs = com[it['key']]
+            if rs[0]['method'] != 'no_audio':
+                n_win[it['key']] = rs[0]['in_window']
+                cands[it['key']] = [{'rid': r['rid'], 'dur_diff': r['dur_diff'], 'rank': r['rank'], 'round': r['round']}
+                                    for r in rs if r['rid'] is not None]
+            continue
         if it['mp3_status'] != 200 or (d or 0) < 60:
             continue
         pool = by_spk.get(it['unified_speaker_id'], []) if it['unified_speaker_id'] is not None else hmr
@@ -559,19 +623,22 @@ def hmp_population():
                             for i, r in enumerate(near[:HMP_CAP])]
     # round 2: where round 1 found HM copies of a speaker (>= ROUND2_MIN items), that speaker's items still unmatched
     # with more than HMP_CAP candidates get ranks HMP_CAP+1 .. HMP_CAP2 too (round 1 still found copies at rank 8)
-    p2 = os.path.join(HMP_RAW, 'stage2.json')
-    st2 = json.load(open(p2)) if os.path.exists(p2) else {}
+    st2 = stage2_cache()
     same1 = {k for k, cs in cands.items() for c in cs if (st2.get(f'{k}:{c["rid"]}') or {}).get('score') is not None
              and st2[f'{k}:{c["rid"]}']['score'] >= SAME}
     hits = Counter(items[k]['unified_speaker_id'] for k in same1)
     for it in pop:
         k, s = it['key'], it['unified_speaker_id']
-        if k in cands and k not in same1 and s is not None and hits[s] >= ROUND2_MIN and n_win[k] > HMP_CAP:
+        if k in sub and k in cands and k not in same1 and s is not None and hits[s] >= ROUND2_MIN and n_win[k] > HMP_CAP:
             d = it['duration_s']
             near = [r for r in by_spk[s] if HMP_D[0] <= r['duration_s'] - d <= HMP_D[1]]
             near.sort(key=lambda r: (abs(r['duration_s'] - d - HMP_TARGET), r['rid']))
             cands[k] += [{'rid': r['rid'], 'dur_diff': r['duration_s'] - d, 'rank': i + 1, 'round': 2}
                          for i, r in enumerate(near[HMP_CAP:HMP_CAP2], HMP_CAP)]
+    for k in sub & set(cands):     # a committed pair the cap now leaves out (HM grew) is kept, in its old place
+        have = {c['rid'] for c in cands[k]}
+        cands[k] += [{'rid': r['rid'], 'dur_diff': r['dur_diff'], 'rank': r['rank'], 'round': r['round']}
+                     for r in com.get(k, ()) if r['rid'] is not None and r['rid'] not in have]
     return pop, cands, n_win
 
 
@@ -630,7 +697,8 @@ def s1_score(key, rid):
     import numpy as np
     ps, ph = env_path('s', key), env_path('h', key, rid)
     if not (os.path.exists(ps) and os.path.exists(ph)):
-        return None
+        c = committed_pair(key, rid)      # scored by an earlier pass whose envelopes are not on this disk
+        return {'score': c['s1_score'], 'offset_s': c['s1_offset_s']} if c is not None else None
     s, h = np.load(ps).astype(np.float64), np.load(ph).astype(np.float64)
     b = best_lag(s[1:], h[1:])
     if b is None:
@@ -651,9 +719,10 @@ def hmp_stage1(workers=4):
     items = CTX[0]
     pop, cands, _ = hmp_population()
     os.makedirs(os.path.join(HMP_RAW, 'env'), exist_ok=True)
-    jobs = [(s1_fetch_site, (items[k],)) for k, cs in cands.items() if cs and not os.path.exists(env_path('s', k))]
-    jobs += [(s1_fetch_hm, (items[k], c)) for k, cs in cands.items() for c in cs
-             if not os.path.exists(env_path('h', k, c['rid']))]
+    todo = {k: [c for c in cs if not os.path.exists(env_path('h', k, c['rid'])) and committed_pair(k, c['rid']) is None]
+            for k, cs in cands.items()}
+    jobs = [(s1_fetch_site, (items[k],)) for k, cs in todo.items() if cs and not os.path.exists(env_path('s', k))]
+    jobs += [(s1_fetch_hm, (items[k], c)) for k, cs in todo.items() for c in cs]
     # interleave site jobs among the HM ones so both hosts stay busy
     site, hmj = [j for j in jobs if j[0] is s1_fetch_site], [j for j in jobs if j[0] is s1_fetch_hm]
     step = max(1, len(hmj) // max(1, len(site)))
@@ -698,8 +767,10 @@ def hmp_stage2(cache_dir, workers=4):
     from concurrent.futures import ThreadPoolExecutor, as_completed
     items, ov, recs, media, hm, head = CTX
     p = os.path.join(HMP_RAW, 'stage2.json')
+    os.makedirs(HMP_RAW, exist_ok=True)
     cache = json.load(open(p)) if os.path.exists(p) else {}
-    todo = [x for x in hmp_stage2_pairs() if f'{x[0]}:{x[1]["rid"]}' not in cache]
+    known = stage2_cache()
+    todo = [x for x in hmp_stage2_pairs() if f'{x[0]}:{x[1]["rid"]}' not in known]
     print(f'stage 2: {len(todo)} pairs', flush=True)
     f = Fetcher(cache_dir)
     lock = threading.Lock()
@@ -735,8 +806,7 @@ def hmp_build():
     items, ov, recs, media, hm, head = CTX
     names = {r['speaker_id']: r['name_en'] for r in shards.read_shards(os.path.join(ROOT, 'unified', 'data', 'speakers'))}
     pop, cands, n_win = hmp_population()
-    p2 = os.path.join(HMP_RAW, 'stage2.json')
-    st2 = json.load(open(p2)) if os.path.exists(p2) else {}
+    st2 = stage2_cache()
     s2_pairs = {(k, c['rid']): why for k, c, why in hmp_stage2_pairs()}
     rows = []
 
@@ -834,6 +904,10 @@ def hmp_build():
     trimmed = [[r['key'], r['rid'], r['dur_diff'], r['head_s'], r['tail_s'], r['mid_shift_s']]
                for r in sorted(same, key=lambda r: (-dev(r), r['key'])) if shape(r) != ('start_intro', 'end_same')]
     runs = json.load(open(os.path.join(HMP_RAW, 'runs.json'))) if os.path.exists(os.path.join(HMP_RAW, 'runs.json')) else []
+    if os.path.exists(HMP_JSON):    # the committed run log, for runs whose raw/hm_pass/runs.json is not on this disk
+        have = {r['start'] for r in runs}
+        runs = sorted([r for r in json.load(open(HMP_JSON, encoding='utf-8')).get('runs', []) if r['start'] not in have] + runs,
+                      key=lambda r: r['start'])
     live = [it for it in pop if it['key'] in cands]
     out = {'built_by': 'chasidut/scripts/audio_check.py --hm-pass', 'seed': SEED,
            'rule': {'population': 'items with no file-size match, speaker not R\' Deitsch (58)',
@@ -912,14 +986,24 @@ def main():
     ap.add_argument('--hm-pass', choices=('plan', 'stage1', 'stage2', 'build'),
                     help='the HM pass over every unmatched item (see the HM pass section); stage2 needs --audio DIR')
     ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--items', default='new', help='--hm-pass: which items get fresh candidates: new (default: no '
+                    'committed row), all (also new HM candidates of compared items), since:YYYY-MM-DD (first_seen)')
     a = ap.parse_args()
+    global HMP_ITEMS
+    HMP_ITEMS = a.items
     load()
     if a.hm_pass:
         if a.hm_pass == 'plan':
             pop, cands, n_win = hmp_population()
+            sub = hmp_subset(pop)
+            need = [(k, c) for k, cs in cands.items() for c in cs
+                    if committed_pair(k, c['rid']) is None and not os.path.exists(env_path('h', k, c['rid']))]
             print(json.dumps({'population': len(pop), 'live': len(cands), 'pairs': sum(map(len, cands.values())),
                               'no_candidate': sum(1 for v in cands.values() if not v),
-                              'capped': sum(1 for k in n_win if n_win[k] > HMP_CAP)}))
+                              'capped': sum(1 for k in n_win if n_win[k] > HMP_CAP),
+                              'items_mode': HMP_ITEMS, 'subset_items': len(sub),
+                              'stage1_pairs_to_fetch': len(need), 'stage1_items_to_fetch': len({k for k, _ in need})}))
+            return
         elif a.hm_pass == 'stage1':
             hmp_stage1(a.workers)
         elif a.hm_pass == 'stage2':

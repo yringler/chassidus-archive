@@ -608,6 +608,96 @@ export interface Zichronos {
   archiveIds: Dataset<ZArchiveIds>;
 }
 
+/**
+ * `../chasidut/data/items/`: video.chasidut.net's own fields, as far as the pipeline reads them (columns in
+ * ../chasidut/data/README.md). Source text: the data layer copies it, never parses it.
+ */
+export interface CItem {
+  key: number;
+  kind: 'video' | 'audio';
+  id: number;
+  page_url: string;
+  title_he: string;
+  description: string;
+  added: string;
+  views: number | null;
+  duration_s: number | null;
+  member: string;
+  categories: string[];
+  subcategory_ids: number[];
+  special: boolean;
+}
+
+/** `../chasidut/data/archive_ids/`: the archive's ids for each item, every derived one with its method (chasidut/scripts/archive_ids.py). */
+export interface CArchiveIds {
+  key: number;
+  kind: 'video' | 'audio';
+  id: number;
+  unified_speaker_id: number | null;
+  speaker_method: string;
+  rebbe: string[];
+  work: string[];
+  section: string[];
+  parsha: string[];
+  cal: string[];
+  year: string[];
+  genre: string[];
+  topics: string[];
+  persons: string[];
+  piece: string[];
+  subject_methods: Record<string, string>;
+  subject_method: string;
+  series_key: string;
+  series_method: string;
+  series_pos: number | null;
+  part_no: number | null;
+  part_no_method: string;
+  taught_year: number | null;
+  recorded_date: string | null;
+  recorded_cal: string | null;
+  date_precision: 'day' | 'hebrew_year' | null;
+  date_method: string;
+  date_ceiling: string | null;
+  date_ceiling_method: string;
+  spoken_lang: string | null;
+  spoken_lang_method: string;
+  duration_s: number | null;
+  quality: string[];
+  audio_status: string;
+  audio_url: string;
+  audio_url_method: string;
+  audio_bytes: number | null;
+  same_as_rid: number | null;
+  same_as_rids: number[];
+  same_as_method: string;
+  same_as_tier: '' | 'A' | 'B';
+}
+
+/** `../chasidut/data/series/`: one row per series (the site's subcategory, else category, and the speaker). */
+export interface CSeries {
+  key: number;
+  series_key: string;
+  name: string;
+  name_method: string;
+  category: string;
+  sub_id: number | null;
+  sub_name: string;
+  speaker_id: number | null;
+  sids: string[];
+  members: number;
+  hours: number;
+  first_added: string;
+  last_added: string;
+  order_method: string;
+}
+
+/** video.chasidut.net (`../chasidut/data/`), added in pipeline d1-15. Empty datasets when the project has not built them. */
+export interface Chasidut {
+  items: Dataset<CItem>;
+  archiveIds: Dataset<CArchiveIds>;
+  series: Dataset<CSeries>;
+}
+
 export interface Crosswalk {
   drive_id: string;
   unified_rid: number | null;
@@ -774,6 +864,8 @@ export interface Inputs {
   mgourarie: Channel;
   /** Added in pipeline d1-11. */
   zichronos: Zichronos;
+  /** Added in pipeline d1-15: video.chasidut.net. */
+  chasidut: Chasidut;
   vocab: Vocab;
   otzerTerms: OtzerTermsFile;
   otzerTermParent: Record<string, number | null>;
@@ -855,6 +947,11 @@ export function loadInputs(sitesRoot: string): Inputs {
       subjects: ds('../zichronos/data/subjects'),
       subjectRefs: ds('../zichronos/data/subject_refs'),
       archiveIds: ds('../zichronos/data/archive_ids'),
+    },
+    chasidut: {
+      items: optDs('../chasidut/data/items'),
+      archiveIds: optDs('../chasidut/data/archive_ids'),
+      series: optDs('../chasidut/data/series'),
     },
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

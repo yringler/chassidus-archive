@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":16018,
- "bytes":5551455,
+ "bytes":5551432,
  "fields":["key","src","src_kind","src_id","label","parent_src_id","seg_type","sids","path_sids","method","tier","label_key","label_script","label_no"],
  "built_by":"scripts/ext_sources.py via scripts/build.py",
  "shards":[
@@ -85,8 +85,8 @@
   {"file":"ids-1000077-1000481.jsonl","rows":200,"key_min":1000077,"key_max":1000481,"bytes":71192,"sha256":"da28e2ea6e52c13ec429f0fcae5ab89c50ff1578ade74c9d2f01888474757694"},
   {"file":"ids-1000482-1000830.jsonl","rows":200,"key_min":1000482,"key_max":1000830,"bytes":65589,"sha256":"5bc2008b43b949872d0d59264aa93d089a61f337b6740d8ab407ea254f79e0ef"},
   {"file":"ids-1000831-2000131.jsonl","rows":200,"key_min":1000831,"key_max":2000131,"bytes":59969,"sha256":"ff3d1718bbca8baf1730b4ce996bd32c3f8cf4348ddbf6e04e658d099f749c28"},
-  {"file":"ids-2000132-2000387.jsonl","rows":200,"key_min":2000132,"key_max":2000387,"bytes":56517,"sha256":"b025ffb5b5946570874e819bb7a0de6bdb0b35aa062db3f33c211ce71bd7dbaa"},
-  {"file":"ids-2000388-2000620.jsonl","rows":200,"key_min":2000388,"key_max":2000620,"bytes":56935,"sha256":"1488d458ea1c5e74a428c671335e89c738a2a2279dacb2f7b5aa8ebafca71b0e"},
+  {"file":"ids-2000132-2000387.jsonl","rows":200,"key_min":2000132,"key_max":2000387,"bytes":56507,"sha256":"35d4b0123bd9a90f78eca0e23fbc28d6efc521e57c0288a54d3ed6001b7d9ca6"},
+  {"file":"ids-2000388-2000620.jsonl","rows":200,"key_min":2000388,"key_max":2000620,"bytes":56922,"sha256":"2226c935828962fdf6acb3e4c28b6dcc26a526b1ce62f4925077ce60c69cb08b"},
   {"file":"ids-2000622-2000899.jsonl","rows":200,"key_min":2000622,"key_max":2000899,"bytes":56262,"sha256":"2263733f54a220ad7df7658b6dad21e5d62d09f0528ece963859ccaf5fb1c7bf"},
   {"file":"ids-2000903-2001121.jsonl","rows":200,"key_min":2000903,"key_max":2001121,"bytes":54853,"sha256":"7beefbb6ed47e02cbbfec12af7792dedb0748c086bb28670a3c4e9d5b6995047"},
   {"file":"ids-2001122-2001139.jsonl","rows":18,"key_min":2001122,"key_max":2001139,"bytes":4729,"sha256":"9b8d1051c1d320a7e3f4e33625984d7f594ec29293df13db41a161cf95294104"}

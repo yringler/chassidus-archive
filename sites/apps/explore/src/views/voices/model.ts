@@ -100,4 +100,5 @@ export const SRC: Record<Src, { en: string; he: string }> = {
   baras: { en: 'Rabbi Baras', he: 'הרב בארס' },
   zichronos: { en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' },
   mgourarie: { en: 'Rabbi Gurary’s Telegram channel', he: 'ערוץ הטלגרם של הרב גורארי' },
+  chasidut: { en: 'chasidut.net', he: 'חסידות.נט' },
 };
