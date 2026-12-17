@@ -70,3 +70,193 @@ Still open upstream: `label_en` on 49 sections (row 7); maamar rows with no ד"�
 - Tanya chapter 1 lists its 5 parts in order, plus the summary of chapters 1–5 (6 rows carry the tag).
 - Likkutei Sichos shows 25 volumes; v16 has 19 rows in 4 sichos.
 - Every count opens exactly its rows; no list over 2 pages; `check:consumable` within the baseline.
+
+## Replan 2026-12 (pending owner review)
+
+**Status: a plan, pending owner review. No site code has changed.** Everything above describes the site as built on hm + otzer (820 rows / 444 h). chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)); this site is pinned to `["hm", "otzer"]` until it is replanned. With chasidut its selection grows **+98%**. The owner's direction (INGESTING.md §6): when a site grows this much, replan it. Keep what works, add what is new, or take a fresh look if the new data calls for it.
+
+Profile source: data build `43180c9fd2f002a9` (`sites/dist/data/v1/slices/speaker/82.json`), filtered the way the site's `select` would be with the default sources: `src` in hm, otzer, chasidut and `canonical`. Hours are `duration_s` summed. The counted total in `speakers.json` (`total`) is **1,609 / 825.1 h**. It leaves out 15 `chasidut_stub` rows (0.4 h) that the select keeps.
+
+### 1. Profile
+
+**By source**
+
+| | Rows | Hours | Notes |
+|---|---:|---:|---|
+| otzer | 657 | 371.4 | unchanged |
+| HM | 163 | 72.7 | unchanged |
+| chasidut | 804 | 381.3 | 836 in the slice; 32 are tier-A copies of otzer/HM rows, so they are not canonical |
+| **all** | **1,624** | **825.5** | was 820 / 444.2 |
+
+**By chasidut.net category** (his 804 canonical chasidut rows; median length in minutes):
+
+| Category | Rows | Hours | Med. | Fields it carries |
+|---|---:|---:|---:|---|
+| ליקוטי תורה | 192 | 74.3 | 23 | `work` + `section` (parsha section) 192; `parsha` 168; `piece_sid` 0 |
+| תורה אור | 172 | 66.0 | 23 | `section` 166 (incl. Megillas Esther 36); `parsha` 136; `piece_sid` 0 |
+| מיוחדים (specials) | 107 | 17.2 | 3.5 | almost nothing: `work` 2, `cal` 12, no topic; 5779–5780 |
+| מאמרי הרבי | 64 | 35.0 | 24 | `piece_sid` 41; 29 Melukat (17 with a volume); 11 with neither work nor piece |
+| פרשת השבוע | 63 | 46.2 | 52 | `work:likkutei_sichos` 56, `parsha` 63, **no volume** (`section`) and no sicha |
+| נושאים שונים | 48 | 24.4 | 40 | `cal` 31; `work` 12 |
+| מועדי השנה | 30 | 19.0 | 49 | `cal` 30 (Purim 5779 talks, Shavuos …) |
+| מאמרי חסידות | 26 | 15.5 | 26 | Or HaTorah 11 (no section); 11 with no work (האמנם תרמ"ג, יהי הוי' תרנ"ח …) |
+| נושאים בחסידות | 24 | 6.2 | 3 | `topics` 23 |
+| התוועדויות | 20 | 33.2 | 98 | `genre:farbrengen` 20; `event` 19 (one row each); `cal` 19 |
+| ספר דרך מצוותיך | 19 | 16.4 | 53 | `section` 19 (adds מחיית עמלק, אהבת ישראל, חמץ ומצה) |
+| קונטרס העבודה | 15 | 13.1 | 52 | `section` 15 (ch. 2, 3) |
+| Tanya (four categories) | 17 | 9.9 | | 14 with a chapter; brings **Igeres HaTeshuva** (6 rows: ch. 1, 7, 11; 3 with no chapter), a part the site has no route for |
+| other | 7 | 4.6 | | Kuntres Etz HaChaim 5, Maharal 1, none 1 |
+
+**By work** (all sources; a row counts under each work): Likkutei Sichos 259 / 150.2 h (+78), **Likkutei Torah 205 / 82.8 h (+192)**, **Torah Or 181 / 74.7 h (+172)**, Sefer HaMaamarim 162 (+3), Tanya 114 / 99.7 h (+20), Melukat 97 (+29), Kuntresim 88, Derech Mitzvosecha 58 (+19), Or HaTorah 19 (+11), Kuntres HaAvoda 15 (new), Pirkei Avos 13, Kuntres Etz HaChaim 5 (new), a few more. **No work: 468 / 193.6 h** (hm 117, otzer 93, chasidut 258). 432 of the 468 also have no maamar (`piece_sid`).
+
+**Sections.** Torah Or: 18 sections, the largest Megillas Esther (36) and Bereishis (29); 6 rows with none. Likkutei Torah: 23 sections, the largest Re'eh (34). Every section has `Subject.ord` and `level: parsha`. Likkutei Sichos: 178 rows in volumes (`ls_sicha` 178, all otzer/HM); the 81 with no volume are chasidut 78 and otzer 3, and 65 of them have a `parsha`.
+
+**Genre:** maamar 718 (chasidut 397), sicha 265, ideas 103, farbrengen 20 (all chasidut, 33 h), drasha 17; none 499. **Topics:** 1,375 rows have none; no topic has more than 30.
+
+**Series:** 167 distinct `series_id`, 36 of them 5 h or more. 21 of those 36 are chasidut subcategories, each one parsha section of Torah Or or Likkutei Torah (for example `c-acztkbx9`, Torah Or Bereishis, 29 rows). `course` is null on all 804 chasidut rows.
+
+**Language (`l`):** he 620 (otzer), yi 214 (HM 163, otzer 37, chasidut 14), **null 790** (chasidut: `spoken_lang` is not yet carried for them).
+
+**Year (`class_date.taught_year`)** is now on **1,400 of 1,624 rows (86%)**, and on 792 of 804 chasidut rows:
+
+| 5774 | 5775 | 5776 | 5777 | 5778 | 5779 | 5780 | 5781 | 5782 | 5783 | 5784 | 5785 | none |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 13 | 9 | 91 | 274 | 191 | 56 | 161 | 59 | 31 | 29 | 177 | 309 | 224 |
+
+The undated 224 are otzer 170, HM 42 and chasidut 12. Most were uploaded in 2014 (Tanya 64) or 2024. They have no chasidut twin, so the twin-date join cannot date them.
+
+**How he taught.** These patterns come from `class_date.recorded_date`, `section` and `taught_year`. They are for this plan and the about page; the site does not compute them.
+- **5774–5775:** Derech Mitzvosecha (chasidut). The otzer Tanya and the HM Tanya and Derech Mitzvosecha classes were uploaded in 2014 and are undated.
+- **Tammuz 5776 to Iyar 5778: a weekly maamar on the parsha.** He taught Likkutei Torah from Korach 5776 to the end of Devarim, then Torah Or from Bereishis 5777 through Shemos, Vayakhel and Megillas Esther, Likkutei Torah again in Vayikra–Devarim 5777, and Torah Or and Likkutei Torah once more in 5778. That is 364 classes in parsha order. Likkutei Sichos on the parsha ran alongside it (5776–5777, 58 rows).
+- **5779–5781:** short clips (מיוחדים, 106 of them under 10 minutes, mostly 5780), festival talks, and 19 farbrengens (5775–5781).
+- **5780–5783:** the HM Yiddish talks.
+- **5784–5785:** the otzer courses: Likkutei Sichos by volume (162 rows), Sefer HaMaamarim and Kuntresim (240), Tanya (30).
+
+The site's note that "two years would not divide anything" (Data gaps 4) no longer holds. His dated rows now span twelve years, in distinct periods.
+
+### 2. The current site against the new data
+
+| Route | With chasidut | Verdict |
+|---|---|---|
+| `/` | doors miss Torah Or / Likkutei Torah (386) and the chasidut talks; hero 820 / 444 h | **extend**: two new doors, retarget one |
+| `/tanya/…` | +20; Igeres HaTeshuva (3 chapter rows) has no `:n` route; 3 IT rows with no chapter go to `/tanya/more/` (6) | **extend**: add `/tanya/igeres-hateshuva/:n/` |
+| `/likkutei-sichos/…` | volumes unchanged (178); **81 rows with no volume reach no LS page** | **extend**: a page for the rows with no volume, by parsha, until the volume is in the data |
+| `/derech-mitzvosecha/…` | 58 (+19), 3 new mitzvos | **keep** |
+| `/sefarim/`, `/sefarim/:key/` | Torah Or 181 and Likkutei Torah 205 as **flat lists in class order** (one page each, but about 8 screens); no toc route for them | **extend**: toc + section routes for both |
+| Sefer HaMaamarim / Melukat tocs | +3 / +29 (17 with a volume; the 12 Chanukah 5738 rows have neither volume nor piece) | **keep** |
+| `/maamarim/` | 62 maamarim / 336 rows (+42 rows, 11 pieces); the 364 Torah Or / Likkutei Torah rows carry no `piece_sid` | **keep**; grows when pieces land (§5) |
+| `/courses/` | 36 series of 5 h+, 21 of them chasidut subcategories that duplicate a Torah Or / Likkutei Torah section page | **change**: leave chasidut subcategories out |
+| `/yiddish/` | `src hm` and no series: 124 rows; the chasidut and otzer Yiddish rows never reach it | **change**: filter by `l` |
+| `/more/` | `src otzer` and no work: 93; **157 chasidut rows reach no page at all** (specials 94, נושאים בחסידות 20, נושאים שונים 12, מאמרי חסידות 11, מאמרי הרבי 10, פרשת השבוע 7, others 3) | **redo** as `/talks/` over every source |
+| `/year/`, `/year/:month/`, `/day/:cal/` | 533 rows (+169), 107 days (was 82); largest day Purim 65, largest month Adar 97 | **keep** |
+| missing | a parsha axis (597 rows, 50 parshiyos) and a year axis (1,400 dated rows over 12 years) | **new** |
+
+Unreached today: 157 rows. Reached only through a flat `/sefarim/:key/` list: 426 rows, of which Torah Or and Likkutei Torah are 364.
+
+### 3. Recommendation: extend
+
+**Extend.** A fresh look is not needed.
+- The site's model still fits the new data: courses on a text, sefer → section → parts. 546 of the 804 new rows (68%) have a `work`, and almost all of those have a `section` the existing `site:toc` / `site:section` modules already read: Torah Or and Likkutei Torah by parsha section, Derech Mitzvosecha by mitzvah, Melukat by volume, Kuntres HaAvoda by chapter.
+- reb-chaim-shalom needed a fresh look for two reasons: a chasidut "series" was a chapter, and two-thirds of his material (Tehillim, halacha, Hayom Yom) had no sefer. Here the material without a sefer is 258 chasidut rows (66 h, 8% of the hours), and it is talks, short clips and 20 farbrengens.
+- Three things are new and need their own axes. (a) **The parsha:** the 5776–5778 weekly maamar and the Likkutei Sichos on the parsha, together 597 rows with `parsha`. (b) **The year:** 12 dated years in distinct periods. (c) **The talks:** one place for every row with no sefer, whatever its source, in place of the two source-filtered pages.
+
+### 4. Routes
+
+Rows are canonical rows of the selection. Every page stays within 2 pages of 200 and opens in about 3 screens (2,400 px, R1): rows sit in closed groups with an index where a page has more than 8 groups.
+
+| Route | Module | What | Rows (largest page) | Pages |
+|---|---|---|---:|---:|
+| `/` | `site:home` | hero (1,609 / 825 h, counted); 7 doors (below); a year strip 5774–5785 linking `/years/:y/`; "start here"; the long courses | 0 | 1 |
+| `/tanya/`, `/tanya/<book>/:n/`, `/tanya/more/` | kept, + `/tanya/igeres-hateshuva/:n/` | chapters per book | 114 in all; largest chapter page unchanged (LA 1) | ~45 |
+| `/torah-or/` | `site:toc` (new route) | 18 parsha sections in `Subject.ord` order, counts; link to `/torah-or/more/` | 181 | 1 |
+| `/torah-or/:n/` | `site:section` | one parsha's classes in `series_pos` order (by maamar once `piece_sid` lands) | 36 (Megillas Esther) | 18 |
+| `/torah-or/more/` | `site:plus` / shelf | the 6 rows with no section | 6 | 1 |
+| `/likkutei-torah/`, `/likkutei-torah/:n/` | `site:toc`, `site:section` | 23 sections | 34 (Re'eh) | 24 |
+| `/parsha/` | `site:toc` over `parsha` (new) | the five chumashim, each a strip of parshiyos with counts (50 parshiyos have rows) | 597 | 1 |
+| `/parsha/:parsha/` | `site:section`, `group: "work"` | one parsha: Torah Or / Likkutei Torah / Likkutei Sichos / Sefer HaMaamarim … as groups, parts in order; links to the sefer's section page | 37 (Bereishis), 32 (Va'eschanan) | 50 |
+| `/likkutei-sichos/`, `/:n/` | kept | 25 volumes (178) | 19 (v16) | 26 |
+| `/likkutei-sichos/more/` | `site:plus` / shelf by `parsha` | rows with no volume: 65 by parsha, 16 with no parsha; retired when the volume is in the data (§5 item 4) | 81 | 1 |
+| `/derech-mitzvosecha/…`, `/sefarim/…`, Sefer HaMaamarim and Melukat tocs, `/maamarim/…` | kept | as today; `/sefarim/` now links Torah Or and Likkutei Torah to their tocs | 120 (a Sefer HaMaamarim Rebbe page) | ~150 |
+| `/courses/`, `/courses/:series/` | kept, `where` without chasidut subcategories | the 15 otzer/HM series of 5 h+ | 173 | 16 |
+| `/talks/` | `site:toc`-like outline (new) | every row with no work and no maamar (432 / 179 h), all sources, in four doors: farbrengens, the year's occasions, short talks, other talks | 0 | 1 |
+| `/talks/farbrengens/` | shelf by `taught_year` | 20 farbrengens, an `event` each, newest first | 20 | 1 |
+| `/talks/occasions/` | shelf by `cal` month | talks with `cal` (Purim, Shavuos, Chanukah, 12–13 Tammuz …) | 166 | 1 |
+| `/talks/short/` | shelf by `taught_year` | talks under 10 minutes (`duration_s` < 600), mostly the 5780 clips | 111 | 1 |
+| `/talks/other/` | shelf by `topics`, then `parsha`, then year | the rest | 135 | 1 |
+| `/yiddish/` | outline by door (changed filter: `l` = yi) | his Yiddish rows wherever they sit: talks 151, sefarim and maamarim 34, Torah Or / Likkutei Torah 14, Likkutei Sichos 9, Tanya 6 | 214 (more once `spoken_lang` lands) | 1–2 |
+| `/years/` | framework `timeline` (new) | 5774–5785 with counts per door; "not dated (224)" | 0 | 1 |
+| `/years/:year/` | shelf, closed groups by door then sefer | one year's classes | 309 (5785: maamarim 155, Likkutei Sichos 126, Tanya 18, talks 10) | 2 |
+| `/years/undated/` | same | rows with no `taught_year`, grouped by door | 224 | 2 |
+| `/year/`, `/year/:month/`, `/day/:cal/` | kept | the luach | 97 (Adar), 65 (Purim) | ~120 |
+| `/about/` | prose | plus the periods in §1 | | 1 |
+
+About 400 pages (257 today). Lists of two pages: `/years/5785/`, `/years/undated/`, maybe `/yiddish/`. All the others are one page.
+
+**Every row reaches a page in its own taxonomy.** I checked this against the profile with a scratch script that is not committed. After the change, no row is reachable only through `/years/` or a flat `/sefarim/:key/` list except 62 rows of small sefarim: Kuntres HaAvoda 15, Sefer HaMaamarim and Melukat with no section 24, Or HaTorah 11, Etz HaChaim 5, and 7 others. Their `/sefarim/:key/` lists are 1–15 rows, which is fine.
+
+**Home doors** (7, in this order; each count opens exactly its rows):
+1. **Tanya**: 114, `has(work, work:tanya)` → `/tanya/`
+2. **Maamarim**: 336, `piece_sid` set, not `piece:none:*` and not `ls_sicha` → `/maamarim/`
+3. **Likkutei Sichos**: 259, as today → `/likkutei-sichos/` (the toc names the 81 rows on `/likkutei-sichos/more/`)
+4. **On the parsha: Torah Or, Likkutei Torah, Likkutei Sichos** (new): 597, `parsha` set → `/parsha/`. The page links the two sefer tocs, which also hold the 60 Torah Or / Likkutei Torah rows with no parsha (Megillas Esther, Rosh Hashana, Shir HaShirim).
+5. **Derech Mitzvosecha**: 58 → `/derech-mitzvosecha/`
+6. **Talks and farbrengens** (replaces "Talks in Yiddish"): 432 → `/talks/`
+7. **Through the year**: 533, `cal` set → `/year/`
+
+Under the doors: the year strip (`/years/`), "start here" (keep; add "a maamar of Torah Or on this week's parsha" → `/parsha/:parsha/`), and the long courses.
+
+### 5. Fields
+
+**Fields each page reads**
+
+| Page | Fields |
+|---|---|
+| home | `speakers.json` `total`; per row `work`, `piece_sid`, `piece_method`, `parsha`, `cal`, `class_date.taught_year` (door rules and the year strip) |
+| `/tanya/…`, `/torah-or/…`, `/likkutei-torah/…`, `/derech-mitzvosecha/…`, LS and Melukat tocs | `work`, `section`, `Subject.ord`, `Subject.short`, `Subject.level`, `series_pos`, `part_no`; `piece_sid` + `Piece.ord` for groups by maamar or sicha |
+| `/parsha/`, `/parsha/:parsha/` | `parsha`, `Subject.parent` (the chumash), `Subject.ord`, `work`, `series_pos` |
+| `/likkutei-sichos/more/` | `work`, `section` (absent), `parsha` |
+| `/maamarim/…` | `piece_sid`, `pieces.json`, `rebbe`, `year`, `work` |
+| `/courses/…` | `series_id`, `Series`, `src` (to leave chasidut subcategories out), `class_date.taught_year` |
+| `/talks/…` | `work` (empty), `piece_sid` (empty), `genre` (`genre:farbrengen`), `event.key` (one farbrengen), `cal`, `duration_s`, `topics`, `parsha`, `class_date.taught_year` |
+| `/yiddish/` | `l` (from `spoken_lang`), door fields |
+| `/years/…` | `class_date.taught_year`, door fields |
+| `/year/…`, `/day/…` | `cal`, `cal_role` |
+| every list | `l`, `duration_s`, `play` / `link`, `canonical`, `flags` |
+
+**Upstream: being carried now by another agent** (assumed present at build time):
+
+| Field | Coverage in his rows today | Needed by |
+|---|---|---|
+| `class_date.taught_year` on chasidut rows | already 792 / 804 chasidut; 1,400 / 1,624 overall. The 224 undated rows (otzer 170, HM 42) have no chasidut twin to borrow a date from | `/years/`, the courses' "Taught …" line |
+| `spoken_lang` (→ `l`) on chasidut rows | **0 of 790**: `l` is null on every chasidut row except 14 Yiddish ones | `/yiddish/`, the `l` chips on every list |
+| farbrengen `event.key` | 19 of 20 (c-afh, a farbrengen on the need to learn Chassidus, 5780, has no `cal`, so no occasion key) | `/talks/farbrengens/` (one row per event today, so it only labels) |
+
+**Upstream: missing, not blocking** (the rows reach a page without these; each would improve a page). Each goes in the chasidut pipeline (`archive_map.json` / `archive_rules.py`) with a method and a test, per AGENTS.md "Data first":
+
+| # | Field | Coverage now | What | Improves |
+|---|---|---|---|---|
+| 4 | Likkutei Sichos volume `section` and sicha `piece_sid` (`ls_sicha`) on chasidut rows | 0 of 78 | hand-map his ~21 פרשת השבוע / LS subcategories to `sec:likkutei_sichos:v<n>` and the sicha (method `subcategory_map`); about 60 rows | retires `/likkutei-sichos/more/` |
+| 5 | `piece_sid` on chasidut Torah Or / Likkutei Torah rows | 0 of 364 | the subcategory is the parsha. The maamar (ד"ה) is in the title, so this would be a title classifier restricted to these two works, flagged and reviewed | groups by maamar on section pages; `/maamarim/` +364 rows |
+| 6 | pieces for the maamarim of the Rebbe and the Rashab with no piece | 22 rows: 11 מאמרי הרבי with no work (הוי לי בעוזרו תשי"ז, הא לחמא עניא תשמ"ב, בסוכות תשבו תש"מ, זה היום, ואתה תצווה תשמ"א); 12 Melukat rows of תנו רבנן מצות נר חנוכה תשל"ח with no volume or piece; 7 מאמרי חסידות (האמנם תרמ"ג, יהי הוי' תרנ"ח) with no work | hand map, method `subcategory_map` | `/maamarim/`, Melukat v2 |
+| 7 | **Wrong `year`** on maamar rows | 4 rows of 5740/5742 maamarim carry `year:5710`; ואתה תצווה תשמ"א carries `year:5752` | a pipeline bug in the year tag for chasidut maamar titles; fix archive-wide | `/maamarim/` year groups |
+| 8 | `course` on chasidut rows | 0 of 804 | `work_year`, as otzer has: "Torah Or 5777", "Likkutei Torah 5777" | a course card for the weekly parsha maamar (decision 4) |
+| 9 | a subject for the specials | 0 of 107 | review the short clips (`no_subject`) | groups on `/talks/short/` |
+| 10 | c-7lr (Likkutei Torah Re'eh, ד"ה אחרי ה' אלקיכם תלכו, part 17) carries `work:tanya` and `sec:tanya/igeres_hakodesh:2` | 1 | check its subcategory map | `/tanya/igeres-hakodesh/2/` |
+
+### 6. Order of work
+
+1. Wait for the three carried fields (`taught_year`, `spoken_lang`, `event.key`), then run `npm run build:data`.
+2. In `site.json`, drop the `sources` pin and the `sources_note`, and add `{"not": {"has": ["flags", "chasidut_stub"]}}` so the hero matches `speakers.json` `total` (decision 6).
+3. Add the routes in §4 and retarget the doors. The new pages use the existing modules (`site:toc`, `site:section`, `site:plus` / shelf, the framework `timeline`). `/parsha/` needs `site:toc` to accept a facet (`parsha`), not only a work; that is the only module change.
+4. Checks: the build's every-row-reaches-a-page check (a `data-id` per row in the built HTML, as in chasidut-default.md); `find dist/mini/wechter -type d -name page` shows only the pages listed above as 2; `npm run check:consumable` within the baseline; `check:links`; acceptance: 1,609 rows / 825.1 h on the home page, Torah Or Megillas Esther 36 rows, Likkutei Sichos still 25 volumes.
+5. Later, as §5 items 4–9 land: retire `/likkutei-sichos/more/`, and group Torah Or / Likkutei Torah sections by maamar.
+
+### Decisions for the owner
+
+1. **Keep, extend or fresh?** Recommendation: **extend**. The sefer → section → parts model holds the 68% of the new rows that have a work. Add a parsha axis, a year axis and one `/talks/` page.
+2. **A parsha door.** Recommendation: **yes**: `/parsha/` (597 rows, 50 parshiyos), plus toc routes for Torah Or and Likkutei Torah. That is how he taught them, one maamar a week, 5776–5778.
+3. **`/yiddish/` and `/more/` filter by source.** Recommendation: replace `/more/` with **`/talks/`** over every source (432 rows in four doors), and filter **`/yiddish/` by `l`** rather than `src hm`. The home door "Talks in Yiddish" becomes "Talks and farbrengens".
+4. **Courses.** Recommendation: leave chasidut subcategories off `/courses/`; each one is a parsha section that already has its page. The weekly Torah Or / Likkutei Torah shiur is reached through the parsha door until `course` is carried for chasidut rows (§5 item 8).
+5. **A by-year view.** Recommendation: **add `/years/`** (12 years, 86% dated). This reverses the earlier "no by-year page", which was written when he had two years.
+6. **The 15 chasidut stubs** (0.4 h). Recommendation: leave them out of the selection, so the home page says 1,609 / 825.1 h, the same as `speakers.json`.
+7. **Build now or wait?** Recommendation: build as soon as the three carried fields are in the data build (`spoken_lang` is the one that matters: without it `/yiddish/` and the language chips are wrong for 790 rows). Do not wait for §5 items 4–9; every row reaches a page without them.
