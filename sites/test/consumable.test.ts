@@ -103,8 +103,9 @@ describe('weight', () => {
 
 describe('rules', () => {
   it('R1 fires on a tall page with 3+ headings, not on a tall page without', () => {
-    expect(rules(page(`<h2>a</h2><h2>b</h2><h2>c</h2><ol>${recs(40)}</ol>`))).toContain('R1');
-    expect(rules(page(`<ol>${recs(40)}</ol>`))).not.toContain('R1');
+    expect(rules(page(`<h2>a</h2><h2>b</h2><h2>c</h2><ol>${recs(60)}</ol>`))).toContain('R1');
+    expect(rules(page(`<h2>a</h2><h2>b</h2><h2>c</h2><ol>${recs(40)}</ol>`))).not.toContain('R1'); // 1,890: under 2,400 since 2026-12-18
+    expect(rules(page(`<ol>${recs(60)}</ol>`))).not.toContain('R1');
   });
   it('R2 hard ceiling, ordered pages and recordings', () => {
     expect(rules(page(`<ol>${recs(90)}</ol>`))).toContain('R2');

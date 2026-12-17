@@ -11,7 +11,8 @@
  *
  * Rules (a page "triggers" when it has 3+ `[data-sec]` groups or 3+ h2/h3 headings):
  *
- *   R1  visible weight over 1,600 on a page that triggers
+ *   R1  visible weight over 2,400 (about 3 screens; 1,600 before owner decision #16, 2026-12-18) on a
+ *       page that triggers
  *   R2  visible weight over 3,200 on any page (4,000 with `main[data-long="ordered"]`, which then
  *       needs a `[data-grid]` index; archive recording pages: 1,600)
  *   R3  more than 8 `[data-sec]` groups and no `[data-sec-index]`
@@ -55,9 +56,12 @@ export type SiteKind = 'archive' | 'mini';
 export const RULES = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10'] as const;
 export type Rule = (typeof RULES)[number];
 
-export const LIMIT = 1600;
+/** R1: about 3 screens at 1280×800 (owner decision #16, 2026-12-18; was 1,600). */
+export const LIMIT = 2400;
 export const CEILING = 3200;
 export const CEILING_ORDERED = 4000;
+/** R2 on an archive recording page: kept at 1,600 when R1 rose to 2,400 (a recording page is one recording). */
+export const RECORDING_CEILING = 1600;
 
 export interface Weights {
   base: number;
@@ -558,7 +562,7 @@ export function triggers(f: PageFacts): boolean {
 export function pageRules(f: PageFacts, c: PageCtx): Hit[] {
   const out: Hit[] = [];
   if (f.weight > LIMIT && triggers(f)) out.push({ rule: 'R1', why: `weight ${f.weight}` });
-  const ceiling = c.recording ? LIMIT : f.long ? CEILING_ORDERED : CEILING;
+  const ceiling = c.recording ? RECORDING_CEILING : f.long ? CEILING_ORDERED : CEILING;
   if (f.weight > ceiling) out.push({ rule: 'R2', why: `weight ${f.weight} > ${ceiling}` });
   else if (f.long && !f.grids) out.push({ rule: 'R2', why: 'data-long="ordered" without a [data-grid] index' });
   if (f.groups.length > 8 && !f.indexes) out.push({ rule: 'R3', why: `${f.groups.length} groups, no index` });

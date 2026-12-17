@@ -115,7 +115,7 @@ From top to bottom:
 | Teachers section (open) | ≤ 700 | ≤ 1,350 | 545 / within |
 | Whole page | ≤ 1,600 | ≤ 3,000 | 1,540 (HE 1,507) / 2,364 (HE 2,219) |
 
-The whole-page budget was 4,200 / 7,500 while the groups were open; closing them brought the page under the collection's 1,600 px desktop limit (`check:heights`, [checks.md](checks.md)). The card measures are taken with every group opened by the check.
+The whole-page budget was 4,200 / 7,500 while the groups were open; closing them brought the page under the collection's 1,600 px desktop limit of the time (2,400 since 2026-12-18, owner decision #16) (`check:heights`, [checks.md](checks.md)). The card measures are taken with every group opened by the check.
 
 ## One codebase: modules, site configs, themes
 
@@ -277,7 +277,7 @@ render(page, route, ctx) {
 
 ### Pages a reader can take in (sections, indexes, trails)
 
-Owner decisions #9–13 and the design for consumable pages: a page opens within about two screens (1,600 px at 1280×800), showing the next level down with counts; rows appear when a reader opens a group or goes to a narrower page. The framework does most of it in the build, so every module and site module that renders `group()` follows it; `npm run check:consumable` (sites/test/consumable.ts) checks the result.
+Owner decisions #9–13 and the design for consumable pages: a page opens within about three screens (2,400 px at 1280×800; two screens, 1,600 px, until owner decision #16 on 2026-12-18), showing the next level down with counts; rows appear when a reader opens a group or goes to a narrower page. The framework does most of it in the build, so every module and site module that renders `group()` follows it; `npm run check:consumable` (sites/test/consumable.ts) checks the result.
 
 - **The build's pass over `<main>`** (`build/sections.ts`, run on every page): groups made with `group()` and no explicit `open` start **closed** when the page triggers (more than `TRIGGER_ROWS` = 20 rows, or rows plus group chrome over about 900 px) and there are two or more of them; a lone group stays open. Their headings (`h2`, `h3` nested) sit inside `<summary>`; each gets a stable id (`t-<speaker>` for a teacher group, else `g-<title>`); four or more closed groups in a row lay out two to a line. A page with more than 8 groups gets an "On this page" index (C1) of its top-level groups with their row counts, and where a page has an index of its own, one for the groups it leaves out. "Expand all" appears beside Play all. Every list on a page of more than 12 rows has compact one-line rows (`ms-list-c`, C9).
 - **Breadcrumb on every page** below a site home: the build makes it from the page's URL ancestors that are pages (labels: `PageSpec.crumb`, else the title). A module overrides it with `PageSpec.trail`, or renders `crumbs()` itself. The outline's "up" trail is gone; the breadcrumb covers it.
