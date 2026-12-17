@@ -43,7 +43,7 @@
    "href": "/maamarim/m/025ae5652f/",
    "from": [
     "/parsha/chukas-balak/",
-    "/parsha/chukas/"
+    "/parsha/chukas/page/2/"
    ],
    "pages": 2
   },
@@ -419,7 +419,7 @@
   {
    "href": "/maamarim/m/2227b660c5/",
    "from": [
-    "/parsha/yisro/"
+    "/parsha/yisro/page/2/"
    ],
    "pages": 1
   },
@@ -643,7 +643,7 @@
   {
    "href": "/maamarim/m/33adee16f6/",
    "from": [
-    "/parsha/yisro/"
+    "/parsha/yisro/page/2/"
    ],
    "pages": 1
   },
@@ -832,8 +832,8 @@
   {
    "href": "/maamarim/m/3df1469759/",
    "from": [
-    "/parsha/chukas-balak/",
-    "/parsha/chukas/"
+    "/parsha/chukas-balak/page/2/",
+    "/parsha/chukas/page/2/"
    ],
    "pages": 2
   },
@@ -1032,7 +1032,7 @@
   {
    "href": "/maamarim/m/4fce974553/",
    "from": [
-    "/parsha/yisro/"
+    "/parsha/yisro/page/2/"
    ],
    "pages": 1
   },
@@ -1117,8 +1117,8 @@
   {
    "href": "/maamarim/m/581d0c71bc/",
    "from": [
-    "/parsha/chukas-balak/",
-    "/parsha/chukas/"
+    "/parsha/chukas-balak/page/2/",
+    "/parsha/chukas/page/2/"
    ],
    "pages": 2
   },
@@ -1364,7 +1364,7 @@
    "href": "/maamarim/m/69ea1d90dc/",
    "from": [
     "/parsha/chukas-balak/",
-    "/parsha/chukas/"
+    "/parsha/chukas/page/2/"
    ],
    "pages": 2
   },
@@ -1672,7 +1672,7 @@
   {
    "href": "/maamarim/m/8a59faa673/",
    "from": [
-    "/parsha/yisro/"
+    "/parsha/yisro/page/2/"
    ],
    "pages": 1
   },
@@ -2192,7 +2192,7 @@
   {
    "href": "/maamarim/m/b595097f0e/",
    "from": [
-    "/parsha/yisro/"
+    "/parsha/yisro/page/2/"
    ],
    "pages": 1
   },
@@ -2504,7 +2504,7 @@
    "href": "/maamarim/m/ce118278e7/",
    "from": [
     "/parsha/chukas-balak/",
-    "/parsha/chukas/"
+    "/parsha/chukas/page/2/"
    ],
    "pages": 2
   },
@@ -2607,7 +2607,7 @@
    "href": "/maamarim/m/d74b7312d8/",
    "from": [
     "/parsha/chukas-balak/",
-    "/parsha/chukas/"
+    "/parsha/chukas/page/2/"
    ],
    "pages": 2
   },
@@ -3160,7 +3160,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4967,
+  "distinct": 5694,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3172,6 +3172,7 @@
  "source_links": {
   "chassidus-content.com": 3053,
   "drive.google.com": 13,
-  "otzerhachassidus.com": 1
+  "otzerhachassidus.com": 1,
+  "video.chasidut.net": 939
  }
 }

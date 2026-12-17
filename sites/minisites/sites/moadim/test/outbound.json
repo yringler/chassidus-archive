@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 307
+   "pages": 306
   },
   {
    "href": "/farbrengen/",
@@ -616,12 +616,12 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 307
+   "pages": 306
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8715,
+  "distinct": 8687,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",

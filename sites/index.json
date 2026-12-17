@@ -294,6 +294,10 @@
       "about": "mini-site spec: series — קורסים שלמים, מתחילה ועד סוף"
     },
     {
+      "path": "docs/minisites/chasidut-default.md",
+      "about": "chasidut.net as a default mini-site source (2026-12-18): growth per site before and after, which sites took it, which are pinned to hm and otzer and what each needs (replan or a missing field)"
+    },
+    {
       "path": "docs/minisites/sippurim.md",
       "about": "mini-site spec: sippurim — סיפורים"
     },

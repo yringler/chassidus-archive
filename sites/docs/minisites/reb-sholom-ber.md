@@ -9,7 +9,7 @@ Listeners who come to Rabbi Sholom Dovber Levin (unified speaker 74), librarian 
 The archive speaker page lists 833 rows by facet. It cannot show the shiur's shape: a halacha shiur in four areas (Shabbos, Yom Tov and the year, tefila and mitzvos, other), each a shelf of subjects filed the way chasidut.net files them (39 melachos over two cycles, hilchos Pesach, eruvin …), next to a smaller library and history shelf. This site does that, and puts the Yom Tov classes on the calendar.
 
 ## Data selection
-`{"speaker": 74, "extra_sources": ["chasidut"]}`, canonical rows. This is the first mini-site to opt into the `chasidut` source (allowed since 2026-12-17 in `select.ts` `SRCS`, `config.ts` `credit_sources`, `generate.ts` footer; in no site's default). Counts measured on data build `6b175f29607a27f9` **[V]**.
+`{"speaker": 74}`, canonical rows. This was the first mini-site on the `chasidut` source: it opted in with `"extra_sources": ["chasidut"]` on 2026-12-17, and since 2026-12-18 chasidut is one of every site's default sources ([chasidut-default.md](chasidut-default.md)), so the opt-in is gone. Counts measured on data build `6b175f29607a27f9` **[V]**.
 
 | Slice | Rule (fields) | Count |
 |---|---|---|

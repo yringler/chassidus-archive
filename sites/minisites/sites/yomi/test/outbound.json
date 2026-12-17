@@ -2084,7 +2084,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5264,
+  "distinct": 5647,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/13644",
    "https://archive.shiurim.torahlearningtools.com/r/13662",
@@ -2095,6 +2095,7 @@
  },
  "source_links": {
   "chassidus-content.com": 5264,
+  "video.chasidut.net": 383,
   "zichronos.app": 5
  }
 }

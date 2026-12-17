@@ -3,7 +3,7 @@
  * The reference for site authors is sites/_template/README.md.
  */
 import type { Bilingual, MiniGroup, UiLang, WaHue, WaPalette, WaTheme, ColorScheme } from '@tlt/data/types';
-import { validateExpr, type TopSelect } from './select';
+import { DEFAULT_SOURCES, validateExpr, type TopSelect } from './select';
 
 export const MODULES = ['home', 'toc', 'section', 'shelf', 'people', 'course', 'today', 'calendar', 'timeline', 'piece', 'queue', 'prose'] as const;
 export type ModuleName = (typeof MODULES)[number];
@@ -64,6 +64,8 @@ export interface SiteJson {
   local_date?: boolean;
   /** Sources credited in the footer besides those of the selection: rows a site module shows from `ctx.model` (sippurim's Zichronos pages). */
   credit_sources?: Array<'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut'>;
+  /** Why `select.sources` leaves out a default source (required when it does; select.ts DEFAULT_SOURCES). */
+  sources_note?: string;
   /**
    * URL folders that are not pages, and where they lead: `{"/f/": "/calendar/"}`. The build writes
    * a redirect stub at each (meta refresh, visible link, rel=canonical). Folders not listed that
@@ -168,6 +170,13 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
   }
   if (s['local_date'] !== undefined && typeof s['local_date'] !== 'boolean') throw e('local_date must be true or false');
   if (s['credit_sources'] !== undefined && !(Array.isArray(s['credit_sources']) && s['credit_sources'].every((x) => ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut'].includes(String(x))))) throw e('credit_sources must list sources (hm, otzer, gurari, baras, zichronos, mgourarie, chasidut)');
+  {
+    // A site that names `sources` without every default source says why (docs/minisites/chasidut-default.md).
+    const srcs = (s['select'] as Record<string, unknown> | undefined)?.['sources'];
+    const drops = Array.isArray(srcs) && srcs.length > 0 && DEFAULT_SOURCES.some((d) => (srcs as unknown[]).includes(d)) && DEFAULT_SOURCES.some((d) => !(srcs as unknown[]).includes(d));
+    if (s['sources_note'] !== undefined && (typeof s['sources_note'] !== 'string' || !s['sources_note'].trim())) throw e('sources_note must be a non-empty string');
+    if (drops && s['sources_note'] === undefined) throw e(`select.sources leaves out a default source (${DEFAULT_SOURCES.join(', ')}): add sources_note saying why`);
+  }
   if (s['parents'] !== undefined) {
     const pa = s['parents'];
     if (typeof pa !== 'object' || pa === null || Array.isArray(pa)) throw e('parents must be {"/folder/": "/target/"}');

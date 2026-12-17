@@ -2,7 +2,9 @@
  * maamarim's "most taught" shelf: the maamarim with three or more voices (the Rebbe's
  * recording counts as one, as in the spec's [V] 168), most voices first, then most hours.
  * A wide table (the spec's "apparatus" look): rank, ד"ה and year, whose, voices, recordings,
- * hours, the teachers' names. Pages of 200 rows (the framework's page size), so ~170 rows are one page.
+ * hours, the teachers' names. One page while the list fits two of the framework's pages (400 rows): it is
+ * split into closed groups by number of voices, with an index, so a 200-row cut would only break a tier
+ * across pages (205 maamarim once chasidut.net became a default source, 2026-12-18). Longer: pages of 200.
  * params: { min?: 3 }
  */
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
@@ -22,7 +24,8 @@ const most: ModuleDef = {
     const min = typeof route.params?.['min'] === 'number' ? route.params['min'] : 3;
     const size = PAGE_SIZE;
     const title = route.title ?? { en: 'Most taught', he: 'הנלמדים ביותר' };
-    const pages = chunkList(list(ctx, min), size);
+    const all = list(ctx, min);
+    const pages = all.length <= 2 * size ? [all] : chunkList(all, size);
     return pages.map((items, i) => ({ path: pagePath(route.path, i + 1), vars: {}, title: pageTitle(title, i + 1), data: { paging: { base: route.path, page: i + 1, pages: pages.length }, start: i * size, items } satisfies MostPage }));
   },
   render(page, route, ctx) {

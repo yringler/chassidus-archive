@@ -25,7 +25,8 @@
   "frank-ruhl-libre",
   "heebo"
  ],
- "select": {
+ "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, would grow this site by +73% (rows 4,108 to 7,094). It needs a replan before it takes them: docs/minisites/chasidut-default.md.",
+ "select": {"sources": ["hm", "otzer"], 
   "all": [
    {
     "any": [

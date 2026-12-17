@@ -9,7 +9,7 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 575
+   "pages": 574
   },
   {
    "href": "/maamarim/",
@@ -1225,12 +1225,12 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 575
+   "pages": 574
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4674,
+  "distinct": 4558,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",

@@ -11,7 +11,8 @@
  "wa": {"theme": "default", "palette": "default", "brand": "cyan", "scheme": "light"},
  "brand_key": "#12504a",
  "fonts": ["source-serif-4", "source-sans-3", "frank-ruhl-libre", "assistant"],
- "select": {"speaker": 23},
+ "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, adds 2 rows; one (c-ax3) has no language (`l` null) and no work, so it would reach none of this site's pages. Take them once the data carries it: docs/minisites/chasidut-default.md.",
+ "select": {"sources": ["hm", "otzer"], "speaker": 23},
  "featured": null,
  "routes": [
   {"path": "/", "module": "site:home", "params": {

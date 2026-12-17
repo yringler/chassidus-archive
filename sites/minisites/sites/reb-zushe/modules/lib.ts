@@ -17,6 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_FILES, type Bilingual, type Hemshech, type Piece, type RecordingDetail, type Subject, type Unit } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
+import { select, type TopSelect } from '../../../build/select';
 import type { RouteConfig } from '../../../build/config';
 import { hebYear } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
@@ -156,10 +157,23 @@ export function sha10(sid: string): string {
   return createHash('sha256').update(sid).digest('hex').slice(0, 10);
 }
 
-/** moadim's page of an occasion: a month at `/moadim/month/<key>/`, any other at `/moadim/<key>/` (key: occKey, as moadim builds it). */
+/**
+ * moadim's page of an occasion: a month at `/moadim/month/<key>/`, any other at `/moadim/<key>/` (key: occKey, as moadim builds it).
+ * Null when moadim has no page for it: moadim pages an occasion only when its own selection (its site.json `select`,
+ * which leaves out chasidut.net for now) holds `occasion_min` recordings of it; read from that file, as reb-sholom-ber does.
+ */
 export function moadimHref(ctx: SiteCtx, p: Params, sid: string): string | null {
   const s: Subject | undefined = ctx.subject(sid);
   if (!s) return null;
+  if (s.cal_kind !== 'month') {
+    const mo = ctx.cache('rz:moadim', () => {
+      const f = join(ctx.contentDir, '..', '..', 'moadim', 'site.json');
+      if (!existsSync(f)) return null;
+      const j = JSON.parse(readFileSync(f, 'utf8')) as { select: TopSelect; occasion_min?: number };
+      return { rows: select(ctx.model.rows, j.select, ctx.env), min: j.occasion_min ?? 20 };
+    });
+    if (mo !== null && ctx.filter(mo.rows, { occasion: sid }).length < mo.min) return null;
+  }
   const pat = s.cal_kind === 'month' ? p['moadim_month'] : p['moadim'];
   return fill(pat, occKey(ctx, sid));
 }

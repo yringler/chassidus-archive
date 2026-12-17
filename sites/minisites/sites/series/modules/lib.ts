@@ -13,7 +13,7 @@ import type { Bilingual, LangCode, RecordingDetail, Series, SeriesSegment } from
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { DEFAULT_OUT } from '../../../build/paths';
-import { select } from '../../../build/select';
+import { select, type TopSelect } from '../../../build/select';
 import { hebNum, hours, num } from '../../../framework/shared/format';
 import { PAGE_BYTES, PAGE_SIZE, rowBytes } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
@@ -191,10 +191,11 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
   };
 }
 
-/** Every course of 10 h or more (canonical hm + otzer rows), longest first. */
+/** Every course of 10 h or more (canonical rows of the site's `select.sources`: hm + otzer), longest first. */
 export function allCourses(ctx: SiteCtx): Course[] {
   return ctx.cache('sr:courses', () => {
-    const canon = select(ctx.model.rows, {}, ctx.env);
+    // The sources the site pins (site.json `sources_note`), not the default: chasidut.net's courses wait for a replan.
+    const canon = select(ctx.model.rows, { sources: (ctx.site.select as TopSelect).sources }, ctx.env);
     const by = new Map<string, RecordingDetail[]>();
     for (const r of canon) if (r.series_id) by.set(r.series_id, [...(by.get(r.series_id) ?? []), r]);
     const out: Course[] = [];

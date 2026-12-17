@@ -9,7 +9,7 @@
     "/series/404.html",
     "/series/c/"
    ],
-   "pages": 254
+   "pages": 251
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -18,12 +18,12 @@
     "/series/404.html",
     "/series/c/"
    ],
-   "pages": 254
+   "pages": 251
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 10085,
+  "distinct": 9834,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1000266",

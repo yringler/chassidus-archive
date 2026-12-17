@@ -257,13 +257,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/3836d18731/",
-   "from": [
-    "/reb-leibel/sefarim/likkutei-torah/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/3ae13af4db/",
    "from": [
     "/reb-leibel/sefarim/likkutei-torah/"
@@ -569,7 +562,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 753,
+  "distinct": 712,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/100",
    "https://archive.shiurim.torahlearningtools.com/r/1000",

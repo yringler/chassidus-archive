@@ -14,22 +14,23 @@ describe('select DSL', () => {
     expect(() => validateExpr({ nope: 1 })).toThrow();
     expect(() => validateExpr({ has: ['work'] })).toThrow();
   });
-  it('keeps canonical hm/otzer rows unless told otherwise', () => {
+  it('keeps canonical hm/otzer/chasidut rows unless told otherwise', () => {
     const all = select(model.rows, {}, env);
     for (const r of all) {
-      expect(['hm', 'otzer']).toContain(r.src);
+      expect(['hm', 'otzer', 'chasidut']).toContain(r.src);
       expect(r.canonical).toBe(true);
     }
     const extra = select(model.rows, { extra_sources: ['gurari', 'baras'] } as never, env);
     expect(extra.length).toBeGreaterThanOrEqual(all.length);
   });
-  it('chasidut is an allowed source, in no default', () => {
+  it('chasidut is a default source (2026-12-18); naming sources leaves it out', () => {
     expect(() => validateExpr({ src: 'chasidut' })).not.toThrow();
     expect(() => validateExpr({ src: ['hm', 'chasidut'] })).not.toThrow();
     const row = (src: string) => ({ src, canonical: true }) as never;
-    const rows = [row('hm'), row('otzer'), row('chasidut')];
-    expect(select(rows, {}, env).map((r) => r.src)).toEqual(['hm', 'otzer']);
-    expect(select(rows, { extra_sources: ['chasidut'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut']);
+    const rows = [row('hm'), row('otzer'), row('chasidut'), row('gurari')];
+    expect(select(rows, {}, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut']);
+    expect(select(rows, { sources: ['hm', 'otzer'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer']);
+    expect(select(rows, { extra_sources: ['gurari'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut', 'gurari']);
   });
   it('combines all / any / not', () => {
     const tanya = select(model.rows, { has: ['work', 'work:tanya'] } as never, env);

@@ -34,7 +34,7 @@ export function seconds(rows: RecordingDetail[]): number {
 }
 
 export function srcName(ctx: SiteCtx, src: Src): string {
-  return src === 'hm' ? ctx.t('srcHm') : src === 'otzer' ? ctx.t('srcOtzer') : esc(src);
+  return src === 'hm' ? ctx.t('srcHm') : src === 'otzer' ? ctx.t('srcOtzer') : src === 'chasidut' ? ctx.t('srcChasidut') : esc(src);
 }
 
 /** The subject's parent sid (`Subject.parent`), or null. */

@@ -9,7 +9,8 @@
  "brand_key": "#0f5c6e",
  "credit_sources": ["zichronos"],
  "fonts": ["noto-serif-hebrew", "alef", "source-sans-3"],
- "select": {
+ "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, adds 92 rows on Hemshech Samach-Vav (85 of them R' Gopin's course c-bygsd895), but none carries the hemshech maamar placement (the `hemshech` field), so they would all land under Other classes. Take them once the pipeline places them: docs/minisites/chasidut-default.md.",
+ "select": {"sources": ["hm", "otzer"], 
   "all": [
    {
     "any": [

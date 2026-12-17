@@ -11,7 +11,8 @@
   "wa": {"theme": "default", "palette": "default", "brand": "red", "scheme": "light"},
   "brand_key": "#c62828",
   "fonts": ["secular-one", "assistant"],
-  "select": {"speaker": 8},
+  "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, adds 493 rows (+11%), but 44 would reach no page: 38 farbrengens with no `year` (the farbrengens timeline) and 6 Igeres HaTeshuva classes with no chapter. Take them once the data carries those fields: docs/minisites/chasidut-default.md.",
+  "select": {"sources": ["hm", "otzer"], "speaker": 8},
   "featured": null,
   "routes": [
     {"path": "/", "module": "site:home", "params": {

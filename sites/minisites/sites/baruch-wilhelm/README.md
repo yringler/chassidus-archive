@@ -5,10 +5,10 @@ His own site at `/baruch-wilhelm/` (spec: `sites/docs/minisites/baruch-wilhelm.m
 
 ## Selection
 
-`{"speaker": 1587}`: 715 canonical recordings, 344.1 h, all otzer, all `l=he`. Four stages, by field
+`{"speaker": 1587}`: 735 canonical recordings, 353 h: 716 otzer (`l=he`) and 19 chasidut.net (mostly `l=yi`). Four stages, by field
 (`modules/lib.ts`): Tanya (his five series on `work:tanya/*`, `series_ord` order, 262), Chassidus on the
 parsha (his series on `work:torah_or` and `work:likkutei_torah`, 417), Pirkei Avos (`work:pirkei_avos`, 14),
-talks (`series_id` null, 22).
+talks (`series_id` null, 22, plus his 19 chasidut.net talks: chasidut is a default source since 2026-12-18, and chasidut.net files each talk as its own one-row category).
 
 ## Routes
 

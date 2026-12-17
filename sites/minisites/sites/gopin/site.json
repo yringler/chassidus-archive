@@ -11,7 +11,8 @@
   "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
   "brand_key": "#5b2a86",
   "fonts": ["david-libre", "heebo", "source-serif-4"],
-  "select": {"speaker": 40},
+  "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, would grow this site by +29% (rows 924 to 1,188). It needs a replan before it takes them: docs/minisites/chasidut-default.md.",
+  "select": {"sources": ["hm", "otzer"], "speaker": 40},
   "featured": null,
   "local_date": true,
   "routes": [

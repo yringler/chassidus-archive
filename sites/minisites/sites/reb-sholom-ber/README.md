@@ -6,7 +6,7 @@ Build: `npm run build:mini -- --site reb-sholom-ber` (in `sites/`).
 
 | file | what |
 |---|---|
-| `site.json` | identity, `select: {"speaker": 74, "extra_sources": ["chasidut"]}`, routes; the area labels, library groups and the melachos cycles (periods) are hand params |
+| `site.json` | identity, `select: {"speaker": 74}` (chasidut is a default source since 2026-12-18), routes; the area labels, library groups and the melachos cycles (periods) are hand params |
 | `theme.css` | the look |
 | `content/about.{en,he}.md` | **draft, for owner review** |
 | `modules/` | site modules (below) |

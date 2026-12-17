@@ -13,7 +13,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "orange", "scheme": "light"},
   "brand_key": "#8a3b12",
   "fonts": ["frank-ruhl-libre", "heebo"],
-  "select": {"speaker": 74, "extra_sources": ["chasidut"]},
+  "select": {"speaker": 74},
   "local_date": true,
   "featured": null,
   "parents": {"/series/": "/halacha/"},

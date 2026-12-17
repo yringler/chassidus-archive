@@ -159,9 +159,12 @@ export function seriesRows(ctx: SiteCtx, works: string[]): RecordingDetail[] {
 export const PARSHA_WORKS = ['work:torah_or', 'work:likkutei_torah'];
 export const AVOS_WORKS = ['work:pirkei_avos'];
 
-/** The talks: his rows in no series. */
+/**
+ * The talks: his rows in no series, and his chasidut.net rows (a default source since 2026-12-18;
+ * chasidut.net files each of his short talks as its own one-row category, so `series_id` is not null).
+ */
 export function talkRows(ctx: SiteCtx): RecordingDetail[] {
-  return ctx.cache('bw:talks', () => ctx.rows.filter((r) => r.series_id === null));
+  return ctx.cache('bw:talks', () => ctx.rows.filter((r) => r.series_id === null || r.src === 'chasidut'));
 }
 
 /** Work label (Subject). */

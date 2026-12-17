@@ -17,11 +17,12 @@
  *   {"class_kind": kind | [kinds] | null}  `class_kind.kind` (unified `recording_facts.class_kind`):
  *                                     `summary`, `supplement`, `course_part`; null = a row with none
  *
- * The top-level object may also carry `sources` (default ["hm", "otzer"]),
+ * The top-level object may also carry `sources` (default DEFAULT_SOURCES: hm, otzer and chasidut),
  * `extra_sources` (added to it) and `include_copies` (default false: canonical rows only).
- * The counts in the specs are over unified canonical rows, so a site that wants the
- * teacher archives says `"extra_sources": ["gurari", "baras"]`; video.chasidut.net's rows are `"extra_sources": ["chasidut"]`
- * (allowed, not in the default: the default sources are the owner's decision).
+ * The three defaults are the general multi-teacher sources (Heichal Menachem, Otzer HaChassidus,
+ * video.chasidut.net; chasidut joined on 2026-12-18, owner decision: docs/minisites/chasidut-default.md).
+ * A site that wants the teacher archives says `"extra_sources": ["gurari", "baras"]`; a site that
+ * must not take one of the defaults names its sources outright (`"sources": ["hm", "otzer"]`).
  */
 import type { ClassKind, RecordingDetail, Src } from '@tlt/data/types';
 
@@ -57,6 +58,8 @@ const SCALAR_COLUMNS = new Set([
 const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle', 'class_kind']);
 const CLASS_KINDS = new Set<ClassKind | null>(['summary', 'supplement', 'course_part', null]);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
+/** The sources every site selects from unless its `select` names `sources` (the owner's decision). */
+export const DEFAULT_SOURCES: readonly Src[] = ['hm', 'otzer', 'chasidut'];
 const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut']);
 
 export type Pred = (r: RecordingDetail) => boolean;
@@ -214,7 +217,7 @@ export function exprOf(top: TopSelect): Expr | null {
 
 /** Resolves a site's `select` into its rows (ordinal order). */
 export function select(rows: RecordingDetail[], top: TopSelect, env: EvalEnv = {}): RecordingDetail[] {
-  const sources = new Set<Src>([...(top.sources ?? ['hm', 'otzer']), ...(top.extra_sources ?? [])]);
+  const sources = new Set<Src>([...(top.sources ?? DEFAULT_SOURCES), ...(top.extra_sources ?? [])]);
   const e = exprOf(top);
   const p = e ? compile(e, env) : () => true;
   const copies = top.include_copies === true;
