@@ -9,7 +9,7 @@
  "fields":["speaker_id","name_he","name_en","name_en_method","otzer_term_ids","hm_author_ids","method","tier","evidence","otzer_classes","otzer_hm_courtesy_classes","hm_items","is_person"],
  "built_by":"scripts/speakers.py via scripts/build.py",
  "shards":[
-  {"file":"ids-000008-001682.jsonl","rows":200,"key_min":8,"key_max":1682,"bytes":64040,"sha256":"992f9e075343e16455d2b099e1c1549d1af0c1df8af5309b08cce586183e62e8"},
+  {"file":"ids-000008-001682.jsonl","rows":200,"key_min":8,"key_max":1682,"bytes":64040,"sha256":"dcd927890e36502ce639636e7c34f88991f9bbe802289dc98896c8511318ebc3"},
   {"file":"ids-001686-001884.jsonl","rows":7,"key_min":1686,"key_max":1884,"bytes":2571,"sha256":"f7786adf36326ae7e279b1912f774d932c4f852c9a70161dddb765db9b07856f"}
  ]
 }

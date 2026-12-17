@@ -37,6 +37,16 @@ Cross-site (called by class_matches, after the multi-hit hold; never on a tier-A
                  by any measure the data has, so tier B. It stays out of clusters and is not counted as a duplicate
                  until a person confirms it (matches.json file:<id> {"hm_item_id": n}).
 
+  hm_credit_offset  A  (2026-12-18, after title_part) an otzer file that credits HM (matches.hm_credit), left below A
+                 by the score (method score or hm_credit_only), of a speaker with HM authors, in a class no alignment
+                 accepted: of its candidates (the speaker's HM items, one per within-site cluster), those with
+                 dd = otzer - hm in CREDIT_WINDOW [-4.5, -1.5] (otzer's usual offset: every tier-A dd by alignment
+                 is in [-4, -2]). One alone is taken unless its chapter or part number or its facets (work, section,
+                 parsha) contradict the file's; of several, the only one whose facets (section, parsha, a piece's
+                 opening words) agree. Never when another tier-A file of a different recording claims the HM item,
+                 or two such files pick it. The credit says the file came from HM; the offset and the facets say
+                 which item. Control and audio check in docs/pairing.md.
+
 ctx.state: 'pairing.md5_conflicts' [(rid_a, rid_b)] for flags; 'pairing.part_sum_classes' {shiur_id: (cid, runs)};
 'pairing.title_part_classes' {shiur_id: (cid, n)}.
 """
@@ -366,3 +376,134 @@ def title_part(ctx, rows, al, feats):
     ctx.state['pairing.title_part_edit'] = n_edit
     return n_files
 
+
+
+# ---------------------------------------------------------------- hm_credit_offset
+
+CREDIT_WINDOW = (-4.5, -1.5)    # otzer - hm (dd), hm_credit_offset: otzer's -3 s offset (docs/pairing.md)
+CREDIT_METHODS = ('score', 'hm_credit_only')
+CONTRA_FACETS = ('work', 'section', 'parsha', 'cal', 'year')   # both stated, none compatible: not taken alone
+AGREE_FACETS = ('section', 'parsha')
+MONTHS = {f'cal:{m:02d}' for m in range(1, 14)}    # a shared month alone is not agreement; a day is
+
+
+def _compat(a, b):
+    """Two sids that name the same thing or one inside the other (work:tanya / work:tanya/likkutei_amarim,
+    sec:pirkei_avos:1 / sec:pirkei_avos:1:17, cal:08 / cal:08-18)."""
+    return a == b or any(x.startswith(y + s) for x, y in ((a, b), (b, a)) for s in ('/', ':', '-'))
+
+
+def facets_vs(of, hf):
+    """'contradict' when an otzer class's and an HM item's facet dicts (subjects.otzer_facets / item_facets) both
+    state a work, section, parsha, date (cal) or year and none of them is compatible; 'agree' when they share a
+    section, a parsha or a piece's opening words; else None. A contradiction is weak evidence (on tier-A pairs the
+    sections of the two sites disagree in 355 of 1,809, the dates in 53 of 673, the years in 27 of 692), so it only
+    ever withholds a pick."""
+    of, hf = of or {}, hf or {}
+    agree = bool(xref.piece_words(of) & xref.piece_words(hf))
+    for k in CONTRA_FACETS:
+        a, b = of.get(k) or [], hf.get(k) or []
+        if a and b:
+            if not any(_compat(x, y) for x in a for y in b):
+                return 'contradict'
+            agree |= k in AGREE_FACETS or (k == 'cal' and bool(set(a) & set(b) - MONTHS))
+    return 'agree' if agree else None
+
+
+def credit_pick(cands, of, ifac, window=CREDIT_WINDOW):
+    """The hm_credit_offset choice among one otzer file's candidates [(feats, HM item id)] (matches.cands: the
+    speaker's HM items, one per within-site cluster): of those with dd in `window`, the only one whose facets
+    (section, parsha, a day, a piece's opening words) or opening words agree with the file's, provided its chapter
+    and part numbers do not contradict the file's. A candidate that agrees but whose numbers contradict still
+    counts as a rival (otzer and HM number parts differently), so it never makes another unique by dropping out.
+    Returns (feats, item id) or None."""
+    agree = []
+    for f, cid in cands:
+        if window[0] <= f['dd'] <= window[1]:
+            fv = facets_vs(of, ifac.get(cid))
+            if fv == 'agree' or (f['dib'] and fv != 'contradict'):
+                agree.append((f, cid))
+    if len(agree) != 1 or agree[0][0]['pm'] is False or agree[0][0]['qm'] is False:
+        return None
+    return agree[0]
+
+
+def _class_support(ctx, rows, by_oid, picks):
+    """Keep the picks of a class of one timed file, and of a longer class those in the HM category that holds at
+    least 2 of the class's files (picks or tier-A matches): the files of one class are one course, so their HM
+    copies sit together (a lone chance hit lands anywhere; Jacobson's קריעת ים סוף part 1 on a Tanya lesson)."""
+    items = ctx.inputs.by_key('hm_items')
+    shiurim = ctx.inputs.by_key('oz_shiurim')
+    durs = ctx.state['matches.durs']
+    by_cls = collections.defaultdict(list)
+    for oid in picks:
+        by_cls[by_oid[oid]['otzer_shiur_id']].append(oid)
+    keep = {}
+    for cls, oids in by_cls.items():
+        if cls is None:
+            keep.update({o: picks[o] for o in oids})
+            continue
+        timed = [p for p in shiurim[cls]['part_ids'] if p in by_oid and durs.get(p) is not None]
+        if len(timed) <= 1:
+            keep.update({o: picks[o] for o in oids})
+            continue
+        cnt = collections.Counter()
+        for p in timed:
+            r = by_oid[p]
+            c = picks[p][2] if p in picks else r['hm_item_id'] if r['tier'] == 'A' else None
+            for x in (items[c]['category_ids'] or []) if c in items else []:
+                cnt[x] += 1
+        good = {x for x, n in cnt.items() if n >= 2}
+        keep.update({o: picks[o] for o in oids if good & set(items[picks[o][2]]['category_ids'] or [])})
+    return keep
+
+
+def hm_credit_offset(ctx, rows, al, window=CREDIT_WINDOW, apply=True):
+    """Apply the hm_credit_offset rule to matches rows in place (apply=False: only return the picks).
+    An otzer file that credits HM (hm_credit), is below tier A by the score (method score or hm_credit_only, not an
+    override, a multi-hit hold or a rejection by an accepted class), has a speaker with HM authors, and whose class
+    no alignment accepted, is paired with credit_pick's HM item when its class supports it (_class_support), no
+    tier-A file of another recording claims it and no other such file picks it. Returns {otzer media id: (target, feats, item id)} of the pairs made."""
+    cands = ctx.state['matches.cands']
+    speaker = ctx.state['matches.speaker']
+    hm_authors = ctx.state['speakers.hm_authors']
+    of_rid = ctx.state['clusters.of_rid']
+    ofac = ctx.state.get('subjects.otzer_facets', {})
+    ifac = ctx.state.get('subjects.item_facets', {})
+    claims = _claims(ctx, rows)
+    picks = {}
+    for r in rows:
+        if (not r['hm_credit'] or r['tier'] == 'A' or r['decided_by'] != 'rule'
+                or r['method'] not in CREDIT_METHODS):
+            continue
+        cls = r['otzer_shiur_id']
+        if cls is not None and al.get(cls, {}).get('accepted'):
+            continue
+        oid = r['otzer_media_id']
+        spk = speaker.get(oid)
+        if spk is None or not hm_authors.get(spk):
+            continue
+        p = credit_pick(cands.get(oid, []), ofac.get(cls) if cls is not None else None, ifac, window)
+        if p:
+            picks[oid] = (of_rid.get(p[1], p[1]),) + p
+    by_oid = {r['otzer_media_id']: r for r in rows}
+    picks = _class_support(ctx, rows, by_oid, picks)
+    by_tgt = collections.defaultdict(list)
+    for oid, (tgt, _f, _c) in picks.items():
+        by_tgt[tgt].append(oid)
+    done = {}
+    for tgt, oids in sorted(by_tgt.items()):
+        mine = {of_rid.get(by_oid[o]['rid'], by_oid[o]['rid']) for o in oids}
+        if len(mine) > 1 or claims.get(tgt, set()) - mine:
+            continue
+        for oid in oids:
+            done[oid] = picks[oid]
+            if apply:
+                _t, f, cid = picks[oid]
+                by_oid[oid].update({'hm_item_id': cid, 'hm_cluster_id': of_rid.get(cid), 'dd': round(f['dd'], 2),
+                                    'perek_match': f['pm'], 'part_match': f['qm'], 'j': round(f['J'], 3),
+                                    'score': round(f['s'], 3), 'lead': None, 'in_class_majority': None,
+                                    'tier': 'A', 'method': 'hm_credit_offset'})
+        claims[tgt] |= mine
+    ctx.state['pairing.hm_credit_offset'] = len(done) if apply else ctx.state.get('pairing.hm_credit_offset', 0)
+    return done

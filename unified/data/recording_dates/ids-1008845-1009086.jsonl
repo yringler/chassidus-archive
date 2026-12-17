@@ -96,7 +96,7 @@
 {"rid":1008967,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-05-29","date_ceiling_method":"otzer_upload"}
 {"rid":1008968,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-05-29","date_ceiling_method":"otzer_upload"}
 {"rid":1008969,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-05-29","date_ceiling_method":"otzer_upload"}
-{"rid":1008970,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-05-29","date_ceiling_method":"otzer_upload"}
+{"rid":1008970,"taught_year":5771,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"cluster","date_ceiling":"2014-05-29","date_ceiling_method":"otzer_upload"}
 {"rid":1008971,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-05-29","date_ceiling_method":"otzer_upload"}
 {"rid":1008972,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-05-29","date_ceiling_method":"otzer_upload"}
 {"rid":1008973,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-05-29","date_ceiling_method":"otzer_upload"}
@@ -133,7 +133,7 @@
 {"rid":1009010,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-01","date_ceiling_method":"otzer_upload"}
 {"rid":1009011,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-01","date_ceiling_method":"otzer_upload"}
 {"rid":1009012,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-01","date_ceiling_method":"otzer_upload"}
-{"rid":1009013,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-01","date_ceiling_method":"otzer_upload"}
+{"rid":1009013,"taught_year":5771,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"cluster","date_ceiling":"2014-06-01","date_ceiling_method":"otzer_upload"}
 {"rid":1009014,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-01","date_ceiling_method":"otzer_upload"}
 {"rid":1009015,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-01","date_ceiling_method":"otzer_upload"}
 {"rid":1009016,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-01","date_ceiling_method":"otzer_upload"}

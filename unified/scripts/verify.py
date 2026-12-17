@@ -236,7 +236,9 @@ RECALL_A = {1001620: 760, 1001641: 1325, 1001663: 1339, 1001762: 1178, 1001763: 
             1006660: 3311, 1006663: 3314, 1006666: 3317, 1006667: 3318}
 # Must not be tier A: wrong matches, and the classes of duration-only alignments (Adon Olam 2131; the no-speaker
 # Tanya classes 12935/12974 that aligned to niggunim).
-NOT_A = [1002864, 1002865, 1006596, 1006625, 1006683, 1006684, 1009620, 1005904, 1013686, 1006244, 1012934]
+# 1006683 / 1006684 left this list on 2026-12-18: hm_credit_offset pairs them with HM 2839 / 2853, which an audio
+# comparison found the same recording (CREDIT_A below). 1006684's old best candidate, 2813, was wrong.
+NOT_A = [1002864, 1002865, 1006596, 1006625, 1009620, 1005904, 1013686, 1006244, 1012934]
 NOT_A_CLASSES = [2131, 12935, 12974]
 # --- gap 10 (pairing.py, team 6): title_part (Reb Meilich ויולך 5741, בשעה שעלה 12743), part_sum (Reb Leibel נר חנוכה
 # halves 1727+1740 -> 1032), a hand override (Etz HaChaim 1944+1955 -> 1244); class 3877 (קונטרס העבודה) is not
@@ -246,6 +248,14 @@ GAP10_A = {1005741: 5355, 1012743: 5276, 1001727: 1032, 1001740: 1032, 1001944: 
 GAP10_NOT_A_CLASSES = [3877]
 GAP10_SAME_CLUSTER = [(6053, 1007755, 1011250), (19975, 47606), (1032, 1001727, 1001740)]
 GAP10_APART = [(1013259, 1013273)]
+# --- hm_credit_offset (pairing.py, 2026-12-18): HM-credited otzer copies at otzer's -3 s offset. Tier A: pairs the
+# audio check found the same recording (Charitonov's parsha shiurim, Altein's Pirkei Avos, the two Yoel Kahn shiurim
+# once in NOT_A). Not tier A: 1006318 (12 Sivan shiur; the one HM item in the window is a Lag BaOmer shiur, audio
+# different) and 1008943 (Haazinu; the one HM item in the window is a Chanuka maamar): a lone candidate in the
+# window is not enough without agreeing facets.
+CREDIT_A = {1006683: 2839, 1006684: 2853, 1008954: 2587, 1008961: 2591, 1009068: 2673, 1008279: 3177,
+            1008881: 2695, 1009295: 2441}
+CREDIT_NOT_A = [1006318, 1008943]
 
 
 def check_anchors():
@@ -282,6 +292,13 @@ def check_anchors():
     for rid in [x for s in GAP10_NOT_A_CLASSES for x in shiur_files[s]]:
         if by_rid[rid]['tier'] == 'A':
             errs.append(f'gap 10: {rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
+    for rid, h in CREDIT_A.items():
+        if (by_rid[rid]['hm_item_id'], by_rid[rid]['tier'], by_rid[rid]['method']) != (h, 'A', 'hm_credit_offset'):
+            errs.append(f'hm_credit_offset: {rid}->{h} should be tier A by hm_credit_offset; got '
+                        f'{by_rid[rid]["hm_item_id"]} tier {by_rid[rid]["tier"]} {by_rid[rid]["method"]}')
+    for rid in CREDIT_NOT_A:
+        if by_rid[rid]['tier'] == 'A':
+            errs.append(f'hm_credit_offset: {rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
     cl = load('clusters') or []
     of = {x: c for c in cl for x in c['member_rids']}
     for grp in GAP10_SAME_CLUSTER:

@@ -115,7 +115,7 @@ export const ChasidutFieldsC = obj({
 });
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
-  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'none', 'sync', 'source'),
+  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'override', 'none', 'sync', 'source'),
   lang: nul(str), spoken_lang: nul(str), spoken_lang_method: nul(lit('otzer_lang', 'hm_library_en', 'otzer_match', 'override', 'text_language_word', 'archive_match', 'speaker_majority')), l: nul(lang), duration_s: nul(num), part_no: nul(num),
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),

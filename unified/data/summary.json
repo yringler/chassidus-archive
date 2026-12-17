@@ -2,8 +2,8 @@
  "datasets":{
   "class_matches":472,
   "classes":6046,
-  "clusters":3513,
-  "courses":3976,
+  "clusters":3740,
+  "courses":3972,
   "ext_maamarim":2679,
   "flags":97,
   "hemshech_maamarim":1508,
@@ -13,14 +13,14 @@
   "recording_dates":35126,
   "recording_facts":24324,
   "recordings":35149,
-  "review":1100,
+  "review":861,
   "series":869,
   "series_links":142,
   "speakers":207,
   "subject_sources":16018,
-  "subjects":4473,
+  "subjects":4629,
   "tanya_yomi":744,
-  "transcript_priority":8848
+  "transcript_priority":8839
  },
  "tiers":{
   "class_matches":{
@@ -28,7 +28,7 @@
    "B":69
   },
   "clusters":{
-   "A":3447,
+   "A":3674,
    "B":27,
    "C":39
   },
@@ -37,8 +37,8 @@
    "C":15
   },
   "matches":{
-   "A":2344,
-   "B":649,
+   "A":2572,
+   "B":421,
    "C":981,
    "X":580,
    "none":4417
@@ -66,23 +66,24 @@
   "strong":14
  },
  "clusters":{
-  "cross_site":2304,
+  "cross_site":2532,
   "hm_near":4,
   "hm_near_weak":39,
   "hm_same_md5":254,
   "hm_same_name":45,
-  "hm_same_url":839,
+  "hm_same_url":838,
   "otzer_near":23,
   "otzer_same_md5":5
  },
  "matches":{
-  "hm_credit_only":240,
+  "hm_credit_offset":228,
+  "hm_credit_only":56,
   "multi_hit":8,
   "no_candidate":3459,
   "override":10,
   "part_sum":63,
   "rejected_by_seq":40,
-  "score":2089,
+  "score":2045,
   "seq":1760,
   "title_part":194,
   "title_part_edit":150,
@@ -127,7 +128,7 @@
  "recordings_spoken_lang":{
   "en":6189,
   "he":4979,
-  "yi":6110
+  "yi":6338
  },
  "series":{
   "hm":655,
@@ -136,7 +137,7 @@
  "review":{
   "attribution":{
    "rows":79,
-   "open":79,
+   "open":64,
    "priority":1
   },
   "cluster_near":{
@@ -170,8 +171,8 @@
    "priority":2
   },
   "match_class":{
-   "rows":419,
-   "open":419,
+   "rows":191,
+   "open":191,
    "priority":2
   },
   "match_file":{
@@ -180,8 +181,8 @@
    "priority":2
   },
   "match_multi_hit":{
-   "rows":121,
-   "open":118,
+   "rows":110,
+   "open":107,
    "priority":1
   },
   "possible_mislabel":{
@@ -222,8 +223,8 @@
  },
  "transcripts":{
   "dup_ambiguous":{
-   "rows":420,
-   "hours":232.2
+   "rows":192,
+   "hours":145.3
   },
   "hm_credit_no_match":{
    "rows":53,
@@ -271,8 +272,8 @@
   }
  },
  "transcripts_need":{
-  "first_2min":8350,
-  "first_2min_both":487,
+  "first_2min":8569,
+  "first_2min_both":259,
   "full":11
  },
  "series_unplaced":[
@@ -303,8 +304,8 @@
   "classes_otzer_parts":1372,
   "classes_run_introduction":1,
   "classes_speaker_parent":86,
-  "classes_with_runs":247,
-  "clusters_cross_site":2304,
+  "classes_with_runs":248,
+  "clusters_cross_site":2532,
   "clusters_hm_near_pairs":6,
   "clusters_hm_near_weak_pairs":47,
   "clusters_hm_same_md5_groups":255,
@@ -322,24 +323,24 @@
   "clusters_within_hm_same_url":845,
   "clusters_within_otzer_near":25,
   "clusters_within_otzer_same_md5":5,
-  "courses":3976,
+  "courses":3972,
   "courses_class":17,
   "courses_name_en_subject_label":348,
-  "courses_name_en_work_year_label":158,
-  "courses_piece":1945,
+  "courses_name_en_work_year_label":156,
+  "courses_piece":1943,
   "courses_section":58,
   "courses_series":8,
   "courses_stem":324,
   "courses_unit":1464,
   "courses_with_missing_parts":310,
-  "courses_work_year":160,
-  "dates_ceiling_hm_file_modified":23767,
+  "courses_work_year":158,
+  "dates_ceiling_hm_file_modified":23538,
   "dates_ceiling_id3_date":492,
   "dates_ceiling_id3_year":43,
   "dates_ceiling_none":100,
-  "dates_ceiling_otzer_upload":10747,
+  "dates_ceiling_otzer_upload":10976,
   "dates_day":7775,
-  "dates_method_cluster":325,
+  "dates_method_cluster":332,
   "dates_method_filename_date":431,
   "dates_method_filename_year":88,
   "dates_method_hm_filename_date":5958,
@@ -349,7 +350,7 @@
   "dates_method_title_date":63,
   "dates_method_title_year":8,
   "dates_rejected_after_ceiling":0,
-  "dates_taught_year":11000,
+  "dates_taught_year":11007,
   "ext_entries":2679,
   "ext_entries_chabadlibrary_ayin_beis":141,
   "ext_entries_chabadlibrary_kuntres_umaayan":29,
@@ -418,10 +419,11 @@
   "hm_event_month_parent":594,
   "hm_event_named":19668,
   "hm_event_parent_tail":2752,
-  "matches_A":2344,
-  "matches_B":649,
+  "matches_A":2572,
+  "matches_B":421,
   "matches_C":981,
   "matches_X":580,
+  "matches_hm_credit_offset_files":228,
   "matches_multi_hit_held":8,
   "matches_part_sum_classes":8,
   "matches_part_sum_files":63,
@@ -491,8 +493,8 @@
   "rec_facts_class_kind_summary_title":114,
   "rec_facts_class_kind_supplement_title":1,
   "rec_facts_fill_cluster_other_author_rows":16,
-  "rec_facts_fill_genre_cluster":114,
-  "rec_facts_fill_genre_oz_subject_ideas":731,
+  "rec_facts_fill_genre_cluster":340,
+  "rec_facts_fill_genre_oz_subject_ideas":512,
   "rec_facts_fill_genre_piece_rows":101,
   "rec_facts_fill_genre_work_genre":183,
   "rec_facts_fill_parsha_cluster":72,
@@ -531,12 +533,12 @@
   "recordings_from_title":11589,
   "recordings_hm":26178,
   "recordings_hm_hours":12849.5,
-  "recordings_in_course":27748,
+  "recordings_in_course":27741,
   "recordings_mitzvos":333,
   "recordings_otzer":8971,
   "recordings_otzer_hours":6024.7,
-  "recordings_series_ids_cluster":2487,
-  "recordings_series_ids_cluster_no_own":355,
+  "recordings_series_ids_cluster":2713,
+  "recordings_series_ids_cluster_no_own":581,
   "recordings_talk":16,
   "recordings_title_part_chelek":7513,
   "recordings_with_work":21190,
@@ -547,10 +549,10 @@
   "review_label_needs_review":145,
   "review_language":6,
   "review_language_series":32,
-  "review_match_class":419,
+  "review_match_class":191,
   "review_match_file":1,
-  "review_match_multi_hit":121,
-  "review_open":1095,
+  "review_match_multi_hit":110,
+  "review_open":841,
   "review_possible_mislabel":11,
   "review_speaker_ambiguous":1,
   "review_speaker_hm_duplicate":1,
@@ -596,12 +598,12 @@
   "speakers_name_en_override":3,
   "speakers_otzer_only":16,
   "spoken_lang_hm_library_en":6180,
-  "spoken_lang_null":17871,
+  "spoken_lang_null":17643,
   "spoken_lang_otzer_lang":8796,
-  "spoken_lang_otzer_match":2302,
+  "spoken_lang_otzer_match":2530,
   "study_mode_girsa":80,
   "study_mode_iyun":73,
-  "subjects.concepts":4310,
+  "subjects.concepts":4466,
   "subjects.hm_categories_piece":2445,
   "subjects.hm_categories_unknown":9,
   "subjects.hm_category_labels_unknown":8,
@@ -634,7 +636,7 @@
   "tanya_yomi_portions_with_recordings":744,
   "title_part_hash":7006,
   "title_part_part_word":122,
-  "transcripts_dup_ambiguous":420,
+  "transcripts_dup_ambiguous":192,
   "transcripts_hm_credit_no_match":53,
   "transcripts_lang_suspect":38,
   "transcripts_near_dup_within":66,
@@ -643,7 +645,7 @@
   "transcripts_piece_dibur_only":252,
   "transcripts_piece_unmatched":165,
   "transcripts_possible_mislabel":11,
-  "transcripts_rows":8848,
+  "transcripts_rows":8839,
   "transcripts_series_unplaced":0,
   "transcripts_series_unplaced_series":24,
   "transcripts_speaker_conflict":57,

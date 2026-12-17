@@ -98,7 +98,7 @@
 {"rid":8472,"taught_year":5770,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8473,"taught_year":5765,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8474,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
-{"rid":8475,"taught_year":5768,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
+{"rid":8475,"taught_year":5768,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2014-02-06","date_ceiling_method":"otzer_upload"}
 {"rid":8476,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8477,"taught_year":5726,"recorded_date":"1966-01-31","recorded_cal":"cal:05-10","date_precision":"day","date_method":"hm_filename_date","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8478,"taught_year":5726,"recorded_date":"1966-01-31","recorded_cal":"cal:05-10","date_precision":"day","date_method":"hm_filename_date","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
@@ -138,7 +138,7 @@
 {"rid":8512,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8513,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8514,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
-{"rid":8515,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
+{"rid":8515,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-03-02","date_ceiling_method":"otzer_upload"}
 {"rid":8516,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8517,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8518,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
@@ -151,7 +151,7 @@
 {"rid":8525,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8526,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8527,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
-{"rid":8528,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
+{"rid":8528,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-03-02","date_ceiling_method":"otzer_upload"}
 {"rid":8529,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8530,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-03-02","date_ceiling_method":"otzer_upload"}
 {"rid":8531,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
@@ -160,7 +160,7 @@
 {"rid":8534,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8535,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8536,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
-{"rid":8537,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
+{"rid":8537,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-02-06","date_ceiling_method":"otzer_upload"}
 {"rid":8558,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8559,"taught_year":5774,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":8560,"taught_year":5774,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}

@@ -117,5 +117,70 @@ class ClusterTier(unittest.TestCase):
         self.assertEqual(sorted(c['tier'] for c in comps.values()), ['A', 'A'])
 
 
+def fe(dd, pm=None, qm=None, dib=False):
+    return {'dd': dd, 'pm': pm, 'qm': qm, 'dib': dib, 'J': 0.0, 's': 0.0, 'n': 3}
+
+
+def fac(**kw):
+    return {k: kw.get(k, []) for k in ('work', 'section', 'parsha', 'piece')}
+
+
+class CreditOffset(unittest.TestCase):
+    # Charitonov's parsha shiurim (otzer 8843 etc.): HM credited, titles share few words, one HM item at -3 s
+    def test_lone_candidate_in_window(self):
+        c = [(fe(-3.0), 2689), (fe(1.0), 9)]
+        of = fac(parsha=['parsha:shelach'])
+        self.assertEqual(P.credit_pick(c, of, {2689: fac(parsha=['parsha:shelach'])})[1], 2689)
+
+    def test_lone_candidate_needs_agreement(self):  # 8943 Haazinu: the one HM item at -2 s is a Chanuka maamar
+        of = fac(parsha=['parsha:haazinu'])
+        self.assertIsNone(P.credit_pick([(fe(-2.0), 48430)], of, {48430: fac(work=['work:sefer_hamaamarim'])}))
+
+    def test_outside_window(self):
+        d = {1: fac(parsha=['parsha:noach']), 2: fac(parsha=['parsha:noach'])}
+        of = fac(parsha=['parsha:noach'])
+        self.assertIsNone(P.credit_pick([(fe(-5.0), 1), (fe(-1.0), 2)], of, d))
+        self.assertEqual(P.credit_pick([(fe(-4.5), 1)], of, d)[1], 1)
+        self.assertEqual(P.credit_pick([(fe(-1.5), 1)], of, d)[1], 1)
+
+    def test_lone_candidate_contradicted(self):
+        self.assertIsNone(P.credit_pick([(fe(-3.0, qm=False, dib=True), 1)], None, {}))
+        self.assertIsNone(P.credit_pick([(fe(-3.0, pm=False, dib=True), 1)], None, {}))
+        of = fac(parsha=['parsha:bamidbar'])
+        self.assertIsNone(P.credit_pick([(fe(-3.0), 1)], of, {1: fac(parsha=['parsha:ki_savo'])}))
+
+    def test_several_parsha_decides(self):         # 8843 Bamidbar: 2684 (Bamidbar) -3, 2662 (Mishpatim) -2
+        of = fac(parsha=['parsha:bamidbar'])
+        ifac = {2684: fac(parsha=['parsha:bamidbar']), 2662: fac(parsha=['parsha:mishpatim'])}
+        self.assertEqual(P.credit_pick([(fe(-3.0), 2684), (fe(-2.0), 2662)], of, ifac)[1], 2684)
+
+    def test_several_none_agree(self):
+        self.assertIsNone(P.credit_pick([(fe(-3.0), 1), (fe(-2.0), 2)], None, {}))
+
+    def test_contradicted_one_keeps_it_ambiguous(self):
+        # a contradicted candidate (otzer and HM number parts differently) is not dropped to make another unique
+        self.assertIsNone(P.credit_pick([(fe(-3.0, qm=False, dib=True), 400), (fe(-4.0, dib=True), 47378)], None, {}))
+
+    def test_several_two_agree(self):
+        of = fac(parsha=['parsha:shemos'])
+        ifac = {1: fac(parsha=['parsha:shemos']), 2: fac(parsha=['parsha:shemos'])}
+        self.assertIsNone(P.credit_pick([(fe(-3.0), 1), (fe(-3.0), 2)], of, ifac))
+
+    def test_opening_words_agree(self):
+        self.assertEqual(P.credit_pick([(fe(-3.0, dib=True), 1), (fe(-2.0), 2)], None, {})[1], 1)
+
+    def test_facets(self):
+        self.assertEqual(P.facets_vs(fac(work=['work:tanya']), fac(work=['work:tanya/likkutei_amarim'])), None)
+        self.assertEqual(P.facets_vs(fac(section=['sec:pirkei_avos:1']),
+                                     fac(section=['sec:pirkei_avos:1', 'sec:pirkei_avos:1:17'])), 'agree')
+        self.assertEqual(P.facets_vs(fac(section=['sec:pirkei_avos:1']), fac(section=['sec:pirkei_avos:12'])),
+                         'contradict')
+        self.assertEqual(P.facets_vs(fac(work=['work:tanya']), fac(work=['work:likkutei_torah'])), 'contradict')
+        self.assertEqual(P.facets_vs(None, fac(parsha=['parsha:noach'])), None)
+        self.assertEqual(P.facets_vs({'cal': ['cal:06-14']}, {'cal': ['cal:06', 'cal:06-14']}), 'agree')
+        self.assertEqual(P.facets_vs({'cal': ['cal:06']}, {'cal': ['cal:06', 'cal:06-14']}), None)
+        self.assertEqual(P.facets_vs({'cal': ['cal:09-06']}, {'cal': ['cal:08', 'cal:08-18']}), 'contradict')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -62,3 +62,19 @@ Left open, not duplicates by these tests: **Piekarski.** HM has two author ids, 
 ## Not in any source: a speaker biography
 
 Neither site gives one. HM's author record has names and counts only (`../chassidus/data/README.md` "catalog/authors"), otzer's presenter term a Hebrew name and a count. So there is no biography field; the mini-sites' about pages stay drafts for the owner.
+
+## HM items whose file name names another speaker (2026-12-18)
+
+Found while judging Reb Shalom Charitonov (25) for a mini-site. The `flags` stage already lists every HM item whose file name holds another author's name (`hm_filename_names_other_speaker`, 30 rows, each with an `attribution` review row), but a flag never changes a speaker: only `overrides/attributions.json` does (`hm_item:<id>` → `{"speaker_id": n}`; the item's `speaker_method` becomes `override`). Each group was checked against the HM category, the publisher's code in the file name (`mr494`: one code is one teacher's class, numbered in upload order), the other items of near-identical length and the MD5s (`../../chassidus/data/hosting/`).
+
+| HM items | HM author | File name names | Evidence | Decision |
+|---|---|---|---|---|
+| 48310–48319 (10; זאת חוקת - תשכ"ט #1–12, category 63406, 6.4 h) | 25 Charitonov | Reb Shlomo Kaplan (59): `…_reb_shlomo_kaplan_5784_mr494_part_N` on all ten | The code sits in Kaplan's run (mr489–mr493 and mr497–mr498 are his, mr495–mr496 Charitonov's), and Kaplan's file names carry a year after his name (229 of his 543, against 22 of Charitonov's 358). No copy elsewhere | **Applied**: speaker 59 (owner approved) |
+| 48411–48415 (5; להבין ענין נרות חנוכה תשכ"ו, Series #7, category 63417) | 8 Yoel Kahn | Kaplan: `…_reb_shlomo_kaplan_mr498_part_N` | The same MD5 as Kaplan's own 48406–48410 (author 59, the same file names), already one `hm_same_md5` cluster each: a third upload of his mr498 | **Applied**: speaker 59. Counted hours do not move (the items were never canonical) |
+| 48924–48933 (10; ונחה עליו תשי"ד, category 63452) | 77 Zwiebel | Reb Yoel Kahn: `…_reb_yoel_kahn_mr518_part_N` | The same MD5 as Reb Meilich Zwiebel's own 5248–5257 (`…_reb_meilich_zwiebel_mr261_part_N`), already clustered. The bytes are Zwiebel's, so the author is right and the file names are wrong (mr518 is Charitonov's code in the same category) | **Left**: no change needed; the review rows can be answered `{"speaker_id": 77}` |
+| 48800–48801 (2; Podo BeSholom 5726, English Library) | 60 Oster | Charitonov: `…_reb_shalom_charitonov_mr508_part_N` | Only the file name. No copy anywhere (Charitonov's own Podo BeSholom, mr507, is 10 parts of other lengths), and HM files it in the English Library, where Oster has 401 item placements and Charitonov 32 | **Left for owner review** |
+| 19648 (1, category 56077 "Trending") | 60 Oster | Reb Berel Korf: `…ryy32_part_2` | The same MD5 as 19628 (author 78 Korf, file name `test`) | **Left for owner review**: one item, an HM listing with a wrong file |
+| 19952 (1; התוועדות - ו' תשרי, category 29149) | 36 Ofen | Korf: `…ryy32_part_5` | The same MD5 and file name as Korf's 19951. The listing is Ofen's farbrengen with Korf's file attached | **Left for owner review**: the file is Korf's, the entry Ofen's |
+| 19600 (1; התוועדות ר"ח מנחם אב) | none | Reb Pinye Korf: `1_av_5772_01_reb_pinye_korf_his086_part_1` | The same URL as Pinye Korf's 12266, already one `hm_same_url` cluster | **Left for owner review** (suggested 41) |
+
+The applied decisions are in `data/overrides/attributions.json` with the evidence in each `note`; the review queue marks their rows `decided`. The flags themselves stay (they compare the file name with the HM author, which is a source fact). Speaker totals after the fix (sites data build): Kaplan 542.3 → 548.7 h, Charitonov loses the same 6.4 h; with the `hm_credit_offset` pairs ([pairing.md](pairing.md)) Charitonov is at 219.9 h, under 250.

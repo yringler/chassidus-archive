@@ -44,4 +44,6 @@ Verdicts: **own site** (built), **covered** (another site already is that speake
 
 "Before" is the d1-14 figure in the table above, or for the three speakers new to this list the same build's count without chasidut rows (about). Other speakers already over 250 h gained under 75 h each (Leima Wilhelm 365.8 → 428.5, Alperovitz 284.5 → 354.1, Ofen 679.2 → 732.9, Farkash 309.4 → 337.4, Altein, Gourarie, Zwiebel and the rest less) and keep their verdicts.
 
+**2026-12-18, data fixes after the Charitonov review.** HM-credited otzer copies at otzer's −3 s offset are now paired at tier A (`hm_credit_offset`, 228 files) and HM 48310–48319 are Reb Shlomo Kaplan's ([../../../unified/docs/pairing.md](../../../unified/docs/pairing.md), [../../../unified/docs/speakers.md](../../../unified/docs/speakers.md)). Reb Shalom Charitonov is now **219.9 h** (319 recordings; was 256.7 h): under 250 h. Reb Shlomo Kaplan 548.7 h (+6.4), Reb Yoel Kahn 3,743.1 h (−36.3), Reb Leibel Altein 562.1 h (−17.4). No other speaker crosses 250 h in either direction.
+
 **Revisit** when the counts change: a speaker who crosses 250 hours after a data update gets a row here. The data gaps the twelve new sites found are collected in [../integration-todo.md](../integration-todo.md#data-gaps-from-the-speaker-mini-sites).

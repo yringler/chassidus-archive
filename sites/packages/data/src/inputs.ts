@@ -40,7 +40,7 @@ export interface URecording {
   hm_category_ids: number[] | null;
   title: string;
   speaker_id: number | null;
-  speaker_method: 'author' | 'term' | 'none';
+  speaker_method: 'author' | 'term' | 'override' | 'none';
   lang: string | null;
   spoken_lang: string | null;
   /** How `spoken_lang` is known (data-gaps gap 14); absent in builds before it. */

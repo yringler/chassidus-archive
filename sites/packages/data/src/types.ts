@@ -192,12 +192,13 @@ export type CalRole = 'occasion' | 'delivered' | 'both';
 export type Tier = 'A' | 'B' | 'C' | 'X';
 
 /**
- * How a recording's speaker was set: unified `speaker_method`, `sync` for a teacher-archive file, or
+ * How a recording's speaker was set: unified `speaker_method` (`author`, `term`, `none`, or `override`: a decision in
+ * `../unified/data/overrides/attributions.json`, e.g. HM items 48310–48319 moved from Charitonov to Kaplan), `sync` for a teacher-archive file, or
  * `source` for a zichronos row (the source's `speaker`, mapped to a unified speaker by the hand table
  * `UNIFIED_SPEAKERS` in `../zichronos/scripts/rules.py`, archive_ids `unified_speaker_method` `hand_table`; pipeline d1-11)
  * and for a chasidut row (`chasidut.speaker_method` says which rule of ../chasidut/scripts/rules.py; pipeline d1-15).
  */
-export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync' | 'source';
+export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source';
 
 /**
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
