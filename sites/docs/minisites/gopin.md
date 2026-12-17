@@ -67,3 +67,153 @@ Still open:
 - Every count links to the page that lists exactly those rows.
 - The Tanya grid shows chapters 9–17 and 26–30 of Likkutei Amarim as gaps.
 - The Samach-Vav gauge links each taught maamar to its page and to the hemshechim site's page.
+
+## Replan 2026-12 (pending owner review)
+
+**Status: a plan, pending owner review. No site code has changed.** Everything above describes the site on its hm + otzer selection (924 rows / 728 h). chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)); this site is pinned to `"sources": ["hm", "otzer"]` until this replan is accepted and built. With chasidut the selection is **1,188 rows / 1,020.5 h** (+29% rows, +40% hours: chasidut's rows are long, 66 minutes on average). Owner direction (INGESTING.md §6): keep what works, add what is new, or take a fresh look if the new data calls for it.
+
+**Recommendation: extend.** The new rows are more of what the site already organizes: a Yiddish Samach-Vav course (85 rows), a Hebrew pass through Shaar HaYichud (44), Sefer HaMaamarim 5665 (11), festival talks (26) and a few sefer classes. The one new kind is **farbrengens** (46 rows, 81 h), which needs one new page. Two tracks of courses, the Tanya grid, the Samach-Vav gauge and Sefer HaMaamarim by year all still fit. A fresh look would only be worth it if the new data showed another way he taught, as R' Chaim Shalom's did (a yearly cycle, a calendar shiur). It does not. What it does show is the second Yiddish course through Samach-Vav, which deepens the gauge. Three fields are missing upstream, and without them a fifth of the new rows reach no page (§4).
+
+Profile source: data build `3de3fc887b7f9f47` (`sites/dist/data/v1/`), `slices/speaker/40.json` (1,471 rows), the site's `select` with the default sources (`{"speaker": 40}`, canonical rows), plus `chasidut/data/archive_ids/` for his 271 items. Counts are canonical rows unless stated. The sum matches `speakers.json` `total` (1,188 / 1,020.5 h).
+
+### 1. Profile
+
+**By source**
+
+| src | Rows | Hours | Notes |
+|---|---:|---:|---|
+| otzer | 603 | 427.8 | 276 more are copies (not counted) |
+| HM | 321 | 300.6 | all Yiddish |
+| chasidut | 264 | 292.1 | 7 more are tier-A copies of otzer recordings (not counted); 3 are tier B (`size_otzer_B`), still counted. No stubs, no נמחק. **None playable**: all 264 have `audio_status` `pending`, `link` to video.chasidut.net |
+| **all** | **1,188** | **1,020.5** | |
+
+**Duplicates.** A length test (a chasidut row with an otzer or HM row 1 s shorter to 6 s longer, the HM offset) finds no more than chance: 202 rows have such a partner, against 199 and 201 in the control windows (+50…57 s, −60…−53 s). So there is no hidden HM block like R' Chaim Shalom's. Two specific suspects remain:
+- **Shaar HaYichud, chasidut 5773–5774 (44) against the otzer Hebrew course (51).** Same chapters and similar part counts (ch. 3: 6 and 6; ch. 7: 11 and 11). The chasidut lengths run 4–15% longer, which could be the same classes with the video's lead-in kept. Needs an audio check.
+- **The 2 Iyar 5773 farbrengen**: HM 12022 + 12023 (7,939 s) and chasidut c-49i + c-49j (7,740 s), the same occasion, year and language, cut differently.
+
+**By language** (`l`)
+
+| | Rows | Hours | Sources |
+|---|---:|---:|---|
+| Yiddish | 560 | 520.6 | HM 321, chasidut 155, otzer 84 |
+| Hebrew | 519 | 374.8 | otzer 519 |
+| **none** | **109** | **125.1** | chasidut. `chasidut/data/archive_ids` itself has `spoken_lang` null for them: only 159 of his 271 items name the language in their text (`text_language_word`, all `yi`), and 3 more come from an archive twin (`archive_match`, `he`). `speaker_majority` was not applied: he teaches in both languages. The descriptions of the 109 name places (היכל מנחם בני ברק, אור חיה, ביתר עילית), which suggests Hebrew but does not state it |
+
+Before chasidut the tracks were Yiddish 405 and Hebrew 519.
+
+**By work** (a row counts under each of its works; the chasidut column is the new rows)
+
+| Work (route) | Rows | Hours | chasidut | What chasidut adds |
+|---|---:|---:|---:|---|
+| Tanya (`/tanya/`) | 341 | 307.0 | 53 | Shaar HaYichud 44 (ch. 1–7 and חינוך קטן, 5773–5774, `l` null on 43), Likkutei Amarim 6 (ch. 46, 48), Igeres HaKodesh 3 (siman 20) |
+| Hemshech Samach-Vav (`/samach-vav/`) | 262 | 261.1 | 85 | one series, c-bygsd895 "מאמרי חסידות / המשך תרסו", Yiddish (83; 2 `l` null), 5773–5780: in title order, a course on maamarim 8–10, HaChodesh, Ki Imcha, Vaydaber (Kedoshim), Usfartem and Behar's Ki Savo'u (5773–5778), then from Yom Tov shel Rosh Hashana again: maamarim 1, 2, 4 and 5 (5779–5780). Plus 3 topic classes ("שיעור בנושא …") filed in the same subcategory. **0 of 85 carry `hemshech.maamar`** |
+| Sefer HaMaamarim + Melukat (`/rashab/`) | 167 | 143.7 | 17 | 5665: 11 Yiddish classes (5778) with `year:5665` but **no year section and no `piece_sid`**; Melukat 5: יבחר לנו 5723 (section and piece present) |
+| Torah Or, Likkutei Torah, Derech Mitzvosecha (`/torah-or/`) | 103 | 61.2 | 14 | LT Rosh Hashana 5, LT Korach 3, TO Megillas Esther 3, DM מחיית עמלק 3 (a new section here); all with `section` |
+| Kuntres HaAvoda (`/kuntres-haavoda/`) | 58 | 10.1 | 0 | |
+| no work | 257 | 237.3 | 95 | farbrengens 46, festival talks (מועדי השנה) 26, נושאים שונים 13 (עבודת המידות 9), tefila 4 (עלינו לשבח), the Rayatz's שיר המעלות ממעמקים 5688 4 (**a maamar with no work or piece**), 2 others |
+
+**By genre:** maamar 584 (chasidut 113), ideas 143 (none new), **farbrengen 50 / 86.0 h** (chasidut 46 / 81.3 h; was 4 HM rows), none 411.
+
+**By series.** His 264 chasidut rows sit in 43 chasidut series (`name_method` `site_category_subcategory`, `series_method` null). Most are one chapter, one occasion or one talk: Shaar HaYichud ch. 7 (11), ch. 6 (10), Pesach talks (12), Yud-Tes Kislev farbrengens (9). One is a real course, the Samach-Vav subcategory (85). **None of the 264 lists a course series in `series_ids`**, so none joins the site's courses (`COURSE_METHODS`). All 264 fall into the track pages' "in no course" groups.
+
+**By year** (`class_date.taught_year`): chasidut 215 of 264 dated: 5773 22, **5774 66**, 5775 27, 5776 4, 5777 6, 5778 36, 5779 33, 5780 19, 5781 2; 49 undated. A real day (`recorded_date`) on 55. HM and otzer: 18 of 924 dated (otzer 5766 11, HM 5759/5773 6, two carried `from_chasidut_copy`). So **about 20% of the site is dated**, nearly all of it chasidut.
+
+**Calendar** (`cal`): 493 rows (chasidut 85). The largest days: Rosh Hashana 130 (+20), Sukkos 49 (+5), Purim 48 (+2), Shavuos 43 (+4), Pesach 37 (+13), Yud-Tes Kislev 9 (new), Yud-Alef Nissan 8 (new).
+
+**Farbrengens:** 46 chasidut rows in 22 events (`event.key`, method `occasion_year`, on 41 rows; the other 5 are in "התוועדויות / שונות" with no occasion), 5773–5780: Yud-Tes Kislev 9, Yud-Alef Nissan 8, Gimmel Tammuz 7, Sukkos/Simchas Torah 5, Yud-Beis Tammuz 5, other 12. The 4 HM farbrengens (2 Iyar 5773, Motzaei Shabbos Mishpatim 5759) carry no `event`.
+
+**Classes.** Chasidut rows have no `units`, so the site's `classes()` makes each one a lone class titled by its own title. 203 of 264 carry `part_no` (`title_chelek`), and all have `series_pos`.
+
+### 2. The current site against the new data
+
+What happens if the pin is dropped and nothing else changes (rows the route's own filter takes, before → after):
+
+| Route | Before → after | What goes wrong | Verdict |
+|---|---|---|---|
+| `/` | doors | the Yiddish door 405 → 560; Hebrew stays 519; **109 rows are on neither track door**, so the doors no longer add up to the total. No farbrengen door | **extend** |
+| `/yi/` | in no course 99 → **254** | 155 chasidut rows, all in no course, so the Samach-Vav course (83) is listed as loose classes by sefer | **extend** (passes as courses, §3) |
+| `/he/` | 84 → 84 | the Hebrew chasidut rows (Shaar HaYichud) have no `l`, so they are missing | needs `spoken_lang` |
+| `/courses/`, `/courses/:series/` | 15 courses | unchanged: no chasidut row is in a course | **extend** |
+| `/tanya/`, `/tanya/:book/:n/` | 288 → 341 | 52 of the 53 new rows have no `l`; the grid and the two columns filter by `l`, so they **reach no page** | **keep**, needs `spoken_lang` |
+| `/samach-vav/` | placed 177, unplaced 0 → **85** | all 85 under "not placed at one maamar": the same failure that broke hemshechim's R2 | **extend**, needs `hemshech.maamar` |
+| `/rashab/`, `/rashab/:year/` | 150 → 167 | 11 rows of 5665 have no year section, so they fall under "Year not given" with no maamar | **keep**, needs the section and piece |
+| `/torah-or/` | 89 → 103 | 3 DM rows have no `l` | **keep** |
+| `/kuntres-haavoda/` | 58 | | **keep** |
+| `/moadim/`, `/moadim/:cal/` | 408 → 493 | 41 farbrengens are scattered over the days with the classes; 12 rows have no `l` and are left out of both columns | **keep**, farbrengens under their own subheading |
+| `/inyanim/`, `/inyanim/:topic/` | 91 → 117 | 5 farbrengens with no occasion and the 4-row 5688 maamar land here with no topic | **keep**, minus farbrengens |
+| missing | | farbrengens (50 / 86 h) have no page of their own | **new** `/farbrengens/` |
+
+Rows that would reach no page at all: the 109 with no language on every track view (they can be reached only on `/moadim/`, `/inyanim/` or `/torah-or/` lists, which are not split by track), and the 85 Samach-Vav rows sit in a catch-all. Nothing overflows 2 pages: the largest list, `/yi/`, at 254 rows in closed groups, stays on one page. Overflow is not the problem; reach is.
+
+### 3. Routes after the replan
+
+All within one page of 200 rows (no route needs a second page) and about 3 screens, rows in closed groups. "Rows" is the largest page of the family.
+
+| Route | Module | Change | Rows (largest page) | Pages |
+|---|---|---|---:|---:|
+| `/` | `site:home` | track doors Yiddish 560 and Hebrew 519, plus the 109 rows once `spoken_lang` places them (Hebrew up to 628); doors: Tanya 341, Samach-Vav 262 ("three courses, two in Yiddish"), Sefer HaMaamarim 167, Kuntres HaAvoda 58, Torah Or and Likkutei Torah 103, **Farbrengens 50 (new)**, Through the year 493, Topics ~108; start here unchanged, plus "Samach-Vav in Yiddish, 5779" | 0 | 1 |
+| `/yi/` | `site:courses` | courses: the 7 HM/otzer courses, and 2 chasidut passes (§4 item 3: Samach-Vav 5773–5778 ~48 rows, 5779–5780 ~35) and Sefer HaMaamarim 5665 (11); in no course, about 160, in closed groups by sefer, farbrengens, the year and topics | ~160 in no course | 1 |
+| `/he/` | `site:courses` | the 8 courses, and the Shaar HaYichud 5773–5774 pass (44) if its rows are Hebrew; in no course 84 + up to 65 | ≤ 150 | 1 |
+| `/courses/` | `site:courses` | both tracks; a course is a source series (`series_method` in `COURSE_METHODS`) **or a chasidut pass (`pass.key`)**, never a chasidut subcategory by itself | 0 (≈19 cards) | 1 |
+| `/courses/:key/` | `site:course` | a pass's page: its classes grouped by `hemshech.maamar` / `section`, parts by `part_no`, then `series_pos` | 101 (1007594, unchanged) | ~19 |
+| `/tanya/` | `site:tanya` | unchanged; the Hebrew mark of Shaar HaYichud ch. 1–7 gains the second pass | 0 | 1 |
+| `/tanya/:book/:n/` | `site:tanya` | inside a column, groups per course/pass | 22 (Shaar HaYichud 7) | ~60 |
+| `/samach-vav/` | `site:samachvav` | **the gauge gets one row per course, not per track**: HM Yiddish (1–8, 12–13), otzer Hebrew (1–5, 12, 14), chasidut Yiddish 5773–5778, chasidut Yiddish 5779–5780. A track row would hide that he taught maamarim 1–5 twice in Yiddish. The unplaced list keeps only the 3 topic classes | 3 unplaced | 1 |
+| `/samach-vav/:maamar/` | `site:samachvav` | two columns; in the Yiddish column a group per course | ~50 (Yom Tov shel Rosh Hashana: 19 HM + 13 otzer + ~16 chasidut) | ~22 (was 16) |
+| `/rashab/`, `/rashab/:year/` | `site:rashab` | unchanged; 5665 gains 11 once it has the section and pieces | ~16 (5665) | 9 |
+| `/kuntres-haavoda/` | `site:work` | unchanged | 58 | 1 |
+| `/torah-or/` | `site:work` | unchanged; Derech Mitzvosecha gains the מחיית עמלק section | 103 | 1 |
+| `/farbrengens/` | **new** (`site:farbrengens`) | by year (5759, 5773–5780), each year's farbrengens as closed groups (an `event.key` is one farbrengen, headed by its occasion `cal` and its year; parts by `part_no`), a year index on top; rows with no event (5 chasidut, 4 HM) under "Other farbrengens" in their year. Two columns would be half-empty (Yiddish 29, unknown 21 today), so the track is a chip on the group instead | 50 (48 after the 2 Iyar duplicate) | 1 |
+| `/moadim/` | `site:moadim` | unchanged; days gain counts | 0 | 1 |
+| `/moadim/:cal/` | `site:moadim` | farbrengens of the day under their own subheading in each column, linked to `/farbrengens/#<event>` | 130 (Rosh Hashana, was 110) | ~25 |
+| `/inyanim/`, `/inyanim/:topic/` | `site:inyanim` | `genre:farbrengen` leaves for `/farbrengens/`; a new topic door: מידות (9); the 5688 maamar moves to `/rashab/` or a sefer once it has a work | ~108 index, largest topic 66 (tefila) | ~15 |
+| `/about/` | `prose` | a paragraph on chasidut.net: the second Yiddish Samach-Vav course (5773–5780), the farbrengens, and that its audio plays from the source until the copies are up | | 1 |
+
+About 140 pages (125 today). `find dist/mini/gopin -type d -name page` should still print nothing.
+
+**Home doors, in order:** the two track doors (Yiddish, Hebrew, hours, recordings, courses); then Tanya, Samach-Vav, Sefer HaMaamarim, Kuntres HaAvoda, Torah Or and Likkutei Torah, **Farbrengens**, Through the year, Topics. Each door's `where` gives its count, and the count links to its page. The Farbrengens door's `where` is `{"has": ["genre", "genre:farbrengen"]}`. Topics' gains `{"not": {"has": ["genre", "genre:farbrengen"]}}`, so the doors still do not double-count farbrengens with Topics. They still double-count with Through the year, as today.
+
+### 4. Fields each page reads, and what is missing upstream
+
+| Page | Fields |
+|---|---|
+| every list and track view | `l` (from `spoken_lang`), `duration_s`, `play` / `link`, `canonical`, `part_no`, `series_pos` |
+| home, `/yi/`, `/he/`, `/courses/…` | `series_ids` + `Series.series_method` / `series_ord` (source courses); **`pass.key` / `pass.year` / `pass.pos`** (chasidut courses); `units` + `UnitRef.primary` + `Unit.title` (HM/otzer classes) |
+| `/tanya/…` | `work`, `section`, `Subject.n` / `ord`, `l`, `pass.key` |
+| `/samach-vav/…` | **`hemshech.maamar`**, `hemshechim.json`, `l`, `pass.key` |
+| `/rashab/…` | `work`, **the year `section`** (`sec:sefer_hamaamarim:rashab:<year>`), **`piece_sid`**, `Piece.ext_url` |
+| `/torah-or/`, `/kuntres-haavoda/` | `work`, `section`, `Subject.level` |
+| `/farbrengens/` | `genre:farbrengen`, **`event.key`**, `cal`, `class_date.taught_year`, `part_no` |
+| `/moadim/…` | `cal`, `Subject.parent` (month), `genre`, `event.key` |
+| `/inyanim/…` | `work` (none), `cal` (none), `genre`, `topics` |
+
+**Being carried now** (another agent is bringing `taught_year`, `spoken_lang` and the farbrengen `event_key` into the unified rows; assumed to exist). In this build his rows already show them: `class_date.taught_year` on 215 of 264, `event` on 41 of 46 farbrengens, `spoken_lang` on 155. Carrying them does not fill the gaps below, because the source has no value for those rows.
+
+| # | Field | Coverage now | Needed for | What to do |
+|---|---|---|---|---|
+| 1 | **`spoken_lang` for his 109 chasidut items** | 162 of 271 items (`text_language_word` 159, `archive_match` 3); 109 null | every track view: tracks, Tanya, Samach-Vav, the day columns | Not derivable from the text: no language word. A listen per subcategory (about 25), recorded as `override` with the subcategory key, in `chasidut/data` (`archive_ids` overrides), with a doc line. `speaker_majority` is wrong for a bilingual speaker, and the venue in the description is not a language statement |
+| 2 | **`hemshech.maamar` on chasidut Samach-Vav rows** | 0 of 85 | the gauge, the maamar pages | The same placement unified gives HM/otzer rows (`hemshech.method`), applied to chasidut rows of `work:hemshech_samach_vav`; target 82 (the 3 topic classes stay unplaced). The same gap blocks the hemshechim site (chasidut-default.md) |
+| 3 | **`pass` for his works** | 0 of 271 (`pass_key` empty) | chasidut courses on `/yi/`, `/he/`, `/courses/`, the gauge rows | The `section_restart` rule over maamar order once item 2 is in (Samach-Vav: expect a pass 5773–5778 and one 5779–5780), and over section order for Shaar HaYichud (5773–5774) and Sefer HaMaamarim 5665. Where the rule fails, the row stays in no course: no harm |
+| 4 | **Sefer HaMaamarim 5665: year section and `piece_sid`** | 0 of 11 (they carry `year:5665` only) | `/rashab/5665/` | Map the subcategory "ספר המאמרים תרסה" to `sec:sefer_hamaamarim:rashab:5665` (`archive_map.json`); pieces by the existing maamar matcher where the titles name them |
+| 5 | **שיר המעלות ממעמקים 5688** (the Rayatz) | no `work`, no `piece_sid` (4 rows) | `/rashab/` or a sefer page, instead of topics | A `piece` for the maamar (the hand map of מאמרי חסידות subcategories, reb-chaim-shalom.md §7 item 8) |
+| 6 | **`event` on HM farbrengens** | 0 of 4 | `/farbrengens/` | Carry `hm_event` into `event` (one key per farbrengen), or leave them as "Other farbrengens" |
+| 7 | **Duplicates**: Shaar HaYichud 5773–5774 (44) against otzer (51), and 2 Iyar 5773 (HM 12022/12023 and c-49i/c-49j) | not checked | the totals, the "second Hebrew pass" | An audio check (the HM pass's fingerprint method) on these 46 chasidut items |
+| 8 | **R2 copies** | 0 of 264 playable | playback | Upload (`audio_status`); until then they are listed and link to video.chasidut.net |
+
+Not needed: units for chasidut rows (a pass page groups by maamar or section and orders by `part_no`, both fields), a year view (about 20% of the site is dated), and weekdays.
+
+### 5. Order of work
+
+1. Upstream 1–4 (language, maamar, pass, the 5665 section), then rebuild `chasidut/data` and `npm run build:data`. Items 5–7 can follow.
+2. Drop the pin (`sources`, `sources_note`) from `site.json`. Add the Farbrengens door and route, and the `/inyanim/` and Topics-door exclusion. Teach `courses()` to take `pass.key` courses, and give the gauge one row per course.
+3. Checks: `npm run check:consumable` with no new failure for gopin; `find dist/mini/gopin -type d -name page` empty; every chasidut row's `data-id` on a page of the site (the check chasidut-default.md used); acceptance: home 1,188 / 1,020.5 h (less any duplicates item 7 confirms), and the track doors add up to the total.
+
+### Decisions for the owner
+
+1. **Keep, extend or fresh?** Recommendation: **extend.** The new rows fit the two tracks, the sefarim and the year. The only new kind is farbrengens, and it gets one page.
+2. **What a chasidut "course" is.** Recommendation: **a pass (`pass.key`)**, as decided for R' Chaim Shalom. A chasidut subcategory is a course only through its pass. The Samach-Vav subcategory holds two passes and three topic classes.
+3. **The Samach-Vav gauge: one row per track or per course?** Recommendation: **per course** (four rows). He taught maamarim 1–5 twice in Yiddish, and a track row hides that.
+4. **Farbrengens:** a new `/farbrengens/` page and home door, or only on the day pages? Recommendation: **both**: the page (50 rows by year and event), and on each day page under its own subheading.
+5. **Build now or wait?** Recommendation: **wait for upstream items 1–3.** Without `spoken_lang`, 109 rows (125 h) are on no track, and without `hemshech.maamar` all 85 Samach-Vav rows are "not placed". Building before then would mean reading titles, which AGENTS.md forbids, or shipping a site with a hole. Keep the pin until then.
+6. **The Shaar HaYichud pass and the 2 Iyar farbrengen:** count as new before the audio check? Recommendation: **check first** (item 7). Until then the site shows them as separate classes, and the about page does not call Shaar HaYichud a second Hebrew course.
+7. **A year view?** Recommendation: **no**, not while only about 20% of his rows are dated. Years appear where the data has them: on farbrengens and on pass courses.
