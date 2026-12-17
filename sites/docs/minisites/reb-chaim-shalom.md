@@ -110,3 +110,227 @@ Checked against `sites/dist/data/v1/` (`slices/speaker/58.json`): 1,555 canonica
 - The two class courses (Kuntres UMaayan, Kuntres HaAvoda in Yiddish) showed the language twice (title and chip); the chip alone carries it now. The `<title>` keeps it, to tell the two Kuntres HaAvoda courses apart.
 - The sefarim board listed Sefer HaMaamarim Melukat as its own top entry beside Sefer HaMaamarim, though 85 of its 88 rows are also in Sefer HaMaamarim's 301; it is a sub-entry now (data gap 11).
 - Phone: the home page's Rebbe shelves and language pills broke "125 שעות" across lines; the stats now sit under the name, and the doors are two to a row.
+
+## Replan 2026-12 (pending owner review)
+
+**Status: a plan, pending owner review. No site code has changed.** Everything above describes the site as built on 1,555 rows. This section replans it for the chasidut.net ingest (pipeline d1-15, [`chasidut/docs/archive-ingest.md`](../../../chasidut/docs/archive-ingest.md)), which is his own site's archive and brings him from 1,555 recordings / 967 h to **8,089 / 4,468 h**. The owner's direction (2026-12-18): with growth this large, replan the site; keep what works, add what is new, or take a fresh look where that serves the new data better. The owner leans towards a fresh look.
+
+**Recommendation: a fresh look at the top level, while keeping the parts that still fit.** The old site was a list of about 20 whole-sefer courses. That model no longer holds. On chasidut.net a "series" is one subcategory per speaker: a Tanya chapter, a Tehillim chapter, a month of Hayom Yom, a farbrengen occasion. It is not a course. Most of what is new (Tehillim, halacha, farbrengens, Hayom Yom) has no sefer at all. The profile below shows how he actually taught. He ran a **yearly cycle through all of Tanya** (5770–5782), a **second daily shiur in maamarim that followed the calendar**, **Tehillim with Rashi** every day for five years, **weekly halacha** classes, and **farbrengens** at the dates of the year. The new site is organized by those programs, by sefer → part → chapter, and by year. The theme, the maamarim and piece pages, the Tanya table of contents and section pages, and the sefarim board are kept and regrouped.
+
+Profile source: `sites/dist/data/v1/` build `68d6e550f444ec7a`, `slices/speaker/58*.json` (4 parts, 9,223 rows), plus `chasidut/data/subcategories` for subcategory names. **Counted** means `canonical` and not flagged `chasidut_stub` / `chasidut_deleted`, the same rule as `speakers.json` `total`. Uncommitted pipeline work in the working tree at the time of writing (the halacha `area` column, `title_numbered_run` series, `item_map`) is noted where it applies. It is not yet in the profiled build.
+
+### 1. Profile
+
+**By source** (all of his rows in the build):
+
+| | Rows | Hours | Counted rows | Counted hours | Notes |
+|---|---:|---:|---:|---:|---|
+| otzer | 1,313 | – | 1,252 | 698.1 | 755 of the 1,252 (434.9 h) have a tier-A chasidut twin, so the chasidut copy is the non-canonical one (see duplicates) |
+| HM | 303 | – | 303 | 268.8 | all Yiddish; 116 carry `taught_year` |
+| chasidut | 7,607 | 4,002.7 | 6,534 | 3,501.0 | |
+| **all** | 9,223 | | **8,089** | **4,467.9** | = `speakers.json` `total` |
+
+**Duplicates and stubs (chasidut rows):**
+
+| What | Rows | Hours | Field |
+|---|---:|---:|---|
+| Tier-A twin of an otzer recording (non-canonical) | 787 | 451.4 | `same_as.method` `size_otzer_A` (all of them; his items were not in the HM audio pass) |
+| Tier-B probable duplicate, still counted | 122 | 66.4 | `same_as.tier` `B` (about 40% are real duplicates, by the audio check) |
+| Stub (under 2 minutes) | 249 | 4.7 | `chasidut_stub`. **224 are Hayom Yom readings** (median 1.6 min), real content the stub rule drops |
+| Title נמחק | 37 | 45.5 | `chasidut_deleted`, all farbrengens: hours of audio behind a "deleted" title, to review |
+| Two chasidut items in one otzer cluster | 33 pairs | | the site uploaded the same class twice |
+| Same title and same length, both canonical | 8 pairs | | not caught |
+| **Probable HM duplicates, not measured** | ~30–45 | ~35 | His 113 Yiddish chasidut rows against his HM rows: 46 have an HM row 2–5 s longer (the HM offset), against about 18 expected by chance (the control windows ±50–60 s give 57–61 per 10 s). Mostly Kuntres HaAvoda (19) and Likkutei Amarim (16). The HM pass left him out |
+
+**Playback today:** 432 of his 6,820 canonical chasidut rows have `play` (R2 copy `ok`); the other 6,388 are `pending`. Until the copies are up the site lists them and links to video.chasidut.net.
+
+**By chasidut.net category** (counted rows; "all" includes copies and stubs):
+
+| Category | Counted | Hours | All rows | Subcategories | What it is |
+|---|---:|---:|---:|---:|---|
+| תניא - ספר של בינונים | 1,242 | 653.1 | 1,397 | 58 | Likkutei Amarim, by chapter |
+| התוועדויות | 453 | 570.0 | 491 | 23 | farbrengens, by occasion |
+| הלכה | 601 | 548.8 | 606 | 20 | halacha, by subject |
+| מאמרי חסידות | 635 | 327.9 | 706 | 31 | Or HaTorah 190, Derech Chaim 179, hemshechim (Toras Shmuel, Tartzah, Vechacha, Ateres, RH 5703 …) |
+| תניא - אגרת הקודש | 710 | 317.4 | 810 | 32 | by siman |
+| תהילים עם רשי | 947 | 207.9 | 954 | 150 | by chapter |
+| מאמרי הרבי | 287 | 144.8 | 384 | 49 | the Rebbe's maamarim, by maamar and year |
+| תניא - שער היחוד והאמונה | 246 | 109.7 | 253 | 13 | |
+| תניא - קונטרס אחרון | 169 | 99.6 | 192 | 9 | |
+| תניא - אגרת התשובה | 219 | 99.2 | 245 | 12 | |
+| תורה אור | 152 | 70.6 | 234 | 24 | by parsha and Chanukah/Purim |
+| קונטרס העבודה | 94 | 51.8 | 152 | 7 | by chapter |
+| סידור עם דאח | 89 | 48.2 | 193 | 10 | by shaar |
+| ליקוטי תורה | 72 | 39.5 | 122 | 17 | |
+| מיוחדים | 126 | 37.4 | 136 | 0 | specials, no subject (review `no_subject`) |
+| ספר דרך מצוותיך | 70 | 27.8 | 81 | 5 | Shoresh Mitzvas HaTefila 45 |
+| מועדי השנה | 24 | 26.5 | 27 | 9 | talks on the festivals |
+| נר מצוה ותורה אור | 52 | 23.6 | 52 | 2 | the Mitteler Rebbe's Shaar HaYichud 36, Shaar HaEmuna 16 |
+| תפילה, קונטרוס התפילה | 100 | 41.5 | 100 | 1 | Kuntres HaTefila (two categories) |
+| נושאים שונים | 45 | 21.5 | 46 | 10 | |
+| קונטרס ומעין | 37 | 14.7 | 37 | 0 | |
+| היום יום | 153 | 11.1 | 377 | 15 | by month (224 stubs left out) |
+| כתבי מהרל מפראג | 5 | 4.4 | 5 | 1 | Maharal, 5 classes |
+| other (פרשת השבוע, שונות, נושאים בחסידות, none) | 6 | 3.7 | 7 | | |
+
+Two corrections to the brief: **the hadranim on the Rambam (הדרנים על הרמבם) are not his.** He has 0 of that category's 19 items. His Rambam material is 6 Siyum HaRambam farbrengens (`topic:siyum_harambam`). Of the site's halacha (1,165 h), **549 h are his**; most of the rest is R' Sholom Ber Levin's. Of the site's farbrengens (1,814 h), **570 h are his**.
+
+**By door** (a field rule, applied in this order: `work:tanya` → `topic:tehillim` → `topic:halacha` → `genre:farbrengen` → `work:hayom_yom` → any other `work` or `piece_sid` → the rest), counted rows:
+
+| Door | Rows | Hours | Dated (`taught_year`) | Datable with the upload day as a ceiling |
+|---|---:|---:|---:|---:|
+| Tanya | 3,082 | 1,625.2 | 2,058 | 2,868 (93%, with otzer twins' dates carried) |
+| Maamarim and sefarim | 2,230 | 1,187.4 | 1,123 | 1,665 |
+| Farbrengens | 458 | 574.1 | 365 | 458 |
+| Halacha | 601 | 548.8 | 416 | 601 |
+| Tehillim | 946 | 207.6 | 911 | 946 |
+| Hayom Yom | 155 | 11.5 | 111 | 155 |
+| The rest | 617 | 313.3 | 417 | 601 |
+
+"The rest" is mostly maamarim with no work sid: 216 in מאמרי חסידות (the hemshechim) and 182 in מאמרי הרבי. Upstream mapping (§7) moves them into Maamarim and sefarim and leaves about 220 rows: specials 124, festival talks 22, נושאים שונים 28, otzer/HM talks 21, Maharal 5, and a few more.
+
+**By work** (counted; a row counts under each of its works): Tanya 3,082 (Likkutei Amarim 1,548 / 887 h, Igeres HaKodesh 805, Shaar HaYichud 295, Igeres HaTeshuva 246, Kuntres Acharon 187). Sefer HaMaamarim 356 (Melukat 130, mostly the same rows), Torah Or 276, Siddur 246, Or HaTorah 241, Derech Chaim 236, Kuntres HaAvoda 183, Hayom Yom 155, Likkutei Torah 147, Derech Mitzvosecha 137, Kuntres HaTefila 129, Kuntres UMaayan 83, Shaar HaYichud (Mitteler) 72, and under 15 each for Likkutei Sichos, Shaarei Ora, Toras Menachem, Pirkei Avos, Sefer HaSichos, Likkutei Levi Yitzchak, Maamarei Admur HaZaken, Toras Chaim and Imrei Bina. **Maamarim:** 135 distinct `piece_sid`, 1,006 rows (was 120 / 725). **Genre:** maamar 1,254, farbrengen 459 (575 h), daily 155, sicha 18; 6,184 with none. **Topics:** tehillim 947, halacha 601, tefila 282, shabbos 240. **Rebbe:** Alter Rebbe 3,752, Rashab 498, Tzemach Tzedek 378, Mitteler Rebbe 369, the Rebbe 651, Maharash 118, Rayatz 83, none 2,241.
+
+**Language** (`l`): Hebrew 7,665, Yiddish 423 (391 h: HM 303, chasidut 113, otzer 7), English 1. Chasidut's language is `speaker_majority` on 6,420 rows. Yiddish is now 5% of the rows, down from 20%.
+
+**Dates.** Chasidut rows carry `class_date.taught_year` on 5,285 of 6,534 (81%), with a real day on 4,513 (`desc_gregorian_weekday` 4,370, `desc_gregorian` 143). otzer rows carry none, HM 116. The upload day (`class_date.ceiling`) trails the class by a median of 3 days (90% within 18 days), so it is a good fallback for the year. Undated chasidut rows are mostly 2009–2011 uploads (897 of 1,249).
+
+| Year (`taught_year`) | 5770 | 5771 | 5772 | 5773 | 5774 | 5775 | 5776 | 5777 | 5778 | 5779 | 5780 | 5781 | none |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| chasidut rows | 190 | 498 | 364 | 482 | 793 | 677 | 559 | 564 | 469 | 374 | 203 | 109 | 1,249 |
+| hours | 117 | 256 | 242 | 252 | 331 | 308 | 300 | 309 | 243 | 222 | 123 | 52 | 744 |
+
+Upload years: 2009 462, 2010 662, 2011 558, 2012 416, 2013 681, 2014 773, 2015 662, 2016 573, 2017 601, 2018 445, 2019 316, 2020 164, 2021 198, 2022 23.
+
+**Length** (counted, all sources): under 2 min 23 rows; 2–10 min 944 (101 h); 10–20 min 1,667 (420 h); 20–30 min 1,646 (681 h); 30–40 min 1,269 (733 h); 40–60 min 1,639 (1,340 h); 60–90 min 729 (855 h); over 90 min 172 (338 h). Medians: farbrengen 69 min, halacha 54 min, Tehillim about 13 min, Hayom Yom under 2 min.
+
+### 2. How he taught (what the data shows)
+
+These are read from fields: `recorded_date` (weekday), section order in class-date order, and `taught_year`. They are for this plan and the about page. The site would not compute them.
+
+- **Tanya: the whole sefer every year, Sunday to Friday.** In class-date order the sections restart once a year in a fixed sequence. Igeres HaKodesh runs about Av to Kislev, then Kuntres Acharon (Kislev), Likkutei Amarim (Teves to Iyar/Sivan), Shaar HaYichud (Sivan–Tammuz) and Igeres HaTeshuva (Tammuz–Av). Likkutei Amarim has 13 such passes from 5770 to 5782, with 45–185 classes each. The weekdays are even: Sun 153, Mon 140, Tue 133, Wed 141, Thu 141, Fri 155, Sat 1. Per cycle year (approximate: the year cut at 20 August, for this profile only): 5770 78, 5771 396, 5772 272, 5773 301, 5774 294, 5775 285, 5776 252, 5777 209, 5778 197, 5779 204, 5780 184, 5781 87, 5782 82, 5783 27; 214 with no date at all (otzer/HM rows with no twin).
+- **A second daily shiur in maamarim, Sunday to Thursday, following the calendar.** Torah Or on Chanukah in Kislev, Purim maamarim and Megillas Esther in Adar, the Pesach maamarim (Likkutei Torah, 5655, 5678) in Nissan, and Derech Chaim every Elul (11 years). It also ran through whole sefarim: Derech Mitzvosecha's Shoresh Mitzvas HaTefila (5774), the Mitteler Rebbe's Shaar HaYichud (5774–5775), Or HaTorah (5776–5777), Kuntres HaTefila (5778) and Kuntres HaAvoda (5779), and Kuntres UMaayan (5779–5780).
+- **Tehillim with Rashi, Sunday to Friday, 5773–5778** (947 classes, 208 h). It follows the monthly division of Tehillim, about 15–20 classes a month across the whole book, not book order. Chapter 119 has 62 classes.
+- **Halacha, weekly.** Fridays (187 dated) and Tuesday/Thursday (65/105), 5770–5780. The Tuesday classes are numbered courses ("אמירה לנכרי – מחזור ה"). Subjects: Shabbos 240 (amira lenochri 64, muktzeh 52, bishul 24, other), brachos 89, Pesach 66, tefila 48, Rosh Hashana 43, Purim 29, Chanukah 23, Sukkos 17, and others.
+- **Farbrengens at the dates of the year** (453 counted, 570 h, 5768–5782). Yud-Tes Kislev 56, Kislev 42, Yud-Beis Tammuz 41, Sukkos/Simchas Torah 36, Purim 36, Gimmel Tammuz 33, Yud Shvat 32, Chai Elul 29, Pesach 23, 24 Teves 16, Yud-Alef Nissan 13, other 50. An event is several parts: `part_no` is on 343 rows, and there are 136 occasion-year groups.
+- **Hayom Yom, daily, 5770–5771** (377 readings of 1–5 minutes; 153 counted).
+
+### 3. The current site against the new data
+
+This is what happens if `select` gains `"extra_sources": ["chasidut"]` (or chasidut becomes a default source) and nothing else changes:
+
+| Route | Today | With chasidut | Verdict |
+|---|---|---|---|
+| `/` | 5 doors, 3 "start here" courses | totals right; the doors miss 2,648 rows that have no work (Tehillim, halacha, farbrengens); "Tanya from the beginning" points at one otzer pass among 13 | **redo** |
+| `/courses/` | 23 course cards | **349** series of 5+ rows, 325 of them chasidut subcategories (a chapter, a month, a Tehillim chapter, an occasion): a wall of cards, and none of the new ones is a course | **redo**: a course is a pass (work × year), §4 |
+| `/courses/:course/` | 23 pages, largest 293 | 349 pages; largest 1004111 (293), Or HaTorah (190), Derech Chaim (179) | **keep** for the otzer/HM series that have no chasidut equivalent, linked from their sefer |
+| `/lashon-hakodesh/`, `/yiddish/` | 16 / 7 courses | Hebrew is 95% of the rows; Yiddish 423 rows | **change**: drop the Hebrew page; keep a small Yiddish page (outline by door) |
+| `/tefila/` | hand path of 6 otzer series | still works, but misses the chasidut Kuntres HaTefila (100), Kuntres HaAvoda (94) and Derech Mitzvosecha (70) | **change**: the path names works (`work:`), not otzer series |
+| `/tefila/all/` | 193 | 282 (`topic:tefila`) | **keep** |
+| `/sefarim/` | board of works | board of 5,441 rows with a work | **keep** (Tanya leaves it for its own door) |
+| `/sefarim/:key/` | list in class order | Sefer HaMaamarim 349, Torah Or 276, Siddur 246, Or HaTorah 241, Derech Chaim 236: all fit 2 pages, but a 349-row list in class order mixes 10 years | **change**: by section, else by year |
+| `/sefarim/tanya/<part>/` | TOC | 123 sections with counts | **keep** |
+| `/sefarim/tanya/<part>/:n/` | rows grouped by series | up to 104 rows (Kuntres Acharon 4), 77 (Igeres HaKodesh 25), 70 (Likkutei Amarim 37). On chasidut the series *is* the chapter, so grouping by series gives one group | **change**: group by year |
+| `/maamarim/`, `/maamarim/:piece/` | 120 maamarim, 725 rows | 135 maamarim, 1,006 rows (about 250 / 1,200 after §7 item 7) | **keep** |
+| `/sichos/` | 27 rows without a work | **2,648** rows without a work: Tehillim, halacha, farbrengens, specials in one outline | **redo**: split into Tehillim, Halacha, Farbrengens and Talks |
+| missing | | Tehillim 946, halacha 601, farbrengens 458, Hayom Yom 155–377, a year view | **new** |
+
+### 4. The new site
+
+**Axes.** (1) **His shiurim**: the programs in §2 are the home page's doors. (2) **Sefer → part → chapter**: Tanya, every sefer of the maamarim shiur, Tehillim → book → chapter. (3) **The year**: each Tanya cycle, each sefer's passes, farbrengens and halacha by year, and a page per year of everything he taught. (4) **Through the year**: farbrengens by occasion, and the seasonal maamarim and halachos by Hebrew month.
+
+Every page stays within 2 pages of 200 rows and opens in about 3 screens (2,400 px, owner decision #16): rows sit in closed groups with an index where there are more than 8.
+
+| Route | Module | What it shows | Rows (largest page) | Pages |
+|---|---|---|---:|---:|
+| `/` | `site:home` (redo) | hero (8,089 / 4,468 h); 6 program doors with years and counts: Tanya cycle, maamarim and sefarim, farbrengens, halacha, Tehillim, Hayom Yom; "start here" (this year's place in the Tanya cycle, Kuntres HaTefila, one maamar); a year strip 5770–5782 linking `/years/:y/`; a month strip linking `/luach/:m/` | 0 | 1 |
+| `/tanya/` | new `site:cycle` | the cycle grid: years (rows) × the 5 parts in cycle order (columns), each cell a count linking to that group on the year page; links to each part's TOC | 0 | 1 |
+| `/tanya/:year/` | `site:cycle` | one year's Tanya, parts in cycle order as closed groups, classes in order | 396 (5771; else ≤ 301) | ~14 |
+| `/tanya/:part/` | `site:toc` (kept) | the part's chapters with counts | 0 | 5 |
+| `/tanya/:part/:n/` | `site:section` (kept, `group: year`) | every class on one chapter, by year | 104 | ~123 |
+| `/sefarim/` | `site:index` (kept) | the board by Rebbe → work, Tanya excluded | 0 | 1 |
+| `/sefarim/:work/` | `site:index` (change) | the sefer: its sections with counts where it has them (Torah Or, Likkutei Torah, Siddur, Kuntres HaAvoda, Derech Mitzvosecha, Sefer HaMaamarim), else its passes by year (Derech Chaim, Or HaTorah until §7 item 9); the otzer/HM course pages linked as "older courses" | 349 (Sefer HaMaamarim, by section) | ~20 |
+| `/sefarim/:work/:n/` | `site:section` | one section of a large sefer, by year | 89 (Shoresh Mitzvas HaTefila) | ~80 |
+| `/courses/:course/` | `site:course` (kept) | the otzer/HM series with no chasidut equivalent (1004111 Sefer HaMaamarim, the HM Yiddish classes 30612 and 30613, …) | 293 | ~24 |
+| `/maamarim/`, `/maamarim/:piece/` | kept | by the sefer they are printed in and by year | 96 (Kuntres Acharon's להבין מ"ש בפע"ח) | ~140 → ~250 |
+| `/tefila/` | `site:courses` → path of works | the avoda path, by `work:` | 0 | 1 |
+| `/tefila/all/` | kept | `topic:tefila` | 282 | 2 |
+| `/tehillim/` | new (toc over `work:tehillim`) | the 5 books with chapter strips and counts | 0 | 1 |
+| `/tehillim/:book/` | `site:section`-like | the book's chapters as closed groups (chapter strip on top) | 301 (Book V) | 5 |
+| `/halacha/` | `site:index` by `area` | the areas (Shabbos 241, Moadim 195, Tefila/brachos/mitzvos 138, other 31) with their subjects and counts, plus a years strip | 0 | 1 |
+| `/halacha/:area/` | `site:plus` → shelf | one area, subject (series) subheadings, by year inside | 241 | 4 |
+| `/farbrengens/` | new | occasion × year grid (31 occasions in calendar order × 5768–5782) with counts | 0 | 1 |
+| `/farbrengens/:occasion/` | shelf | one occasion, an event per year, parts in order | 60 (Yud-Tes Kislev) | ~15 |
+| `/farbrengens/:year/` | shelf | one year's farbrengens, by date | 64 (5771) | ~15 |
+| `/hayom-yom/` | shelf | by month, then day | 155 (377 with the stubs restored) | 1–2 |
+| `/years/` | `site:timeline` | 5768–5783, per year the programs with counts | 0 | 1 |
+| `/years/:year/` | outline by door, `href` to the program's own year page where one exists (`/tanya/:year/`, `/farbrengens/:year/`) | everything he taught that year | 755 (5774) as an outline; its narrower pages ≤ 238 | ~15 + ~40 |
+| `/luach/:month/` | outline by door | the month's farbrengens, seasonal maamarim, festival halachos and talks (`cal` month) | 337 (Nissan) | 12 |
+| `/talks/` | shelf | rows in no program: specials, festival talks, Maharal, other talks; by year | ~220 after §7 (617 before) | 1–2 |
+| `/yiddish/` | outline by door | the Yiddish rows | 423 → outline | ~4 |
+| `/about/` | prose | how he taught (§2), sources | | 1 |
+
+About 550 pages in all, against the build's limit of 15,000 files. `find dist/mini/reb-chaim-shalom -type d -name page` should show only the pages marked 2 above.
+
+**The home page's doors**, in this order: **Tanya, the yearly cycle** (3,082 / 1,625 h); **Maamarim and sefarim** (~2,650 / ~1,400 h after §7); **Farbrengens** (458 / 574 h); **Halacha** (601 / 549 h); **Tehillim with Rashi** (946 / 208 h); **Hayom Yom** (155, or 377 after §7 item 4). Under the doors: the year strip, the month strip, Avodas HaTefila, Talks, Yiddish.
+
+### 5. Kept, changed, redone
+
+- **Kept:** the theme (the seder limud card); `site:toc` and `site:section` for Tanya and the large sefarim; the sefarim board by Rebbe; `/maamarim/` and the piece pages; `/tefila/all/`; the otzer/HM course pages for series that exist only there (Sefer HaMaamarim 1004111, the HM Yiddish classes); the about page. These still fit: they read fields that the chasidut rows carry too (`work`, `section`, `piece_sid`, `rebbe`).
+- **Changed:** chapter and sefer pages group by year instead of by series, because a chasidut series is the chapter itself. `/tefila/` names works instead of otzer series. `/lashon-hakodesh/` goes (95% of the rows). `/yiddish/` becomes an outline. The `/courses/` index stops being a door; a course is now a pass through a sefer in a year, reached from the sefer.
+- **Redone:** the home page, and `/sichos/` (2,648 rows), which splits into new Tehillim, Halacha, Farbrengens, Hayom Yom and Talks sections. **New:** the Tanya cycle grid and year pages, `/years/`, `/luach/`. The reason: the new two-thirds of his material is organized by program, calendar and year, not by sefer, and the old site has no place for it.
+
+### 6. Fields each page reads
+
+| Page | Fields |
+|---|---|
+| home, `/years/` | `manifest`/speaker totals; per row `work`, `topics`, `genre`, `piece_sid` (door); `pass.year` (§7 item 1), else `class_date.taught_year`, else the year of `class_date.ceiling` |
+| `/tanya/`, `/tanya/:year/` | `work` (the part), `section` + `Subject.ord`, `pass.year`, `pass.pos` (§7 item 1), `part_no` |
+| `/tanya/:part/:n/`, `/sefarim/:work/:n/` | `section`, `Subject.ord`, `pass.year`, `part_no`, `series_pos` |
+| `/sefarim/`, `/sefarim/:work/` | `work`, `rebbe`, `Subject.parent`, `Subject.also_in`, `section`, `pass.year`, `series_id` (otzer/HM courses) |
+| `/maamarim/…` | `piece_sid`, `pieces.json`, `year`, `work`, `part_no` |
+| `/tehillim/…` | `work:tehillim` and `section` `sec:tehillim:<n>` (§7 item 3), `Subject.parent` (the book), `class_date` |
+| `/halacha/…` | `topics` `topic:halacha`, `chasidut.area` (working tree, being added), `series_id` + `Series.name` (the subject), `class_date.taught_year` |
+| `/farbrengens/…` | `genre:farbrengen`, `cal` (occasion), `event` (§7 item 5), `class_date.taught_year`, `part_no` |
+| `/hayom-yom/` | `work:hayom_yom`, `cal` `cal:MM-DD` (§7 item 4) |
+| `/luach/:month/` | `cal` (`cal_role` occasion), door fields |
+| `/talks/` | everything else; `class_date` |
+| every list | `l`, `duration_s`, `play`/`link`, `canonical`, `flags` |
+
+### 7. Upstream data work (chasidut pipeline: `archive_map.json`, `archive_rules.py`, `archive_ids.py`)
+
+Each item records its method, has a test in `test_archive_ids.py`, and is documented in `archive-ingest.md`, per AGENTS.md "Data first". The coverage figures are counted rows of his unless stated otherwise.
+
+| # | Field | What and how | Coverage | Needed for |
+|---|---|---|---|---|
+| 1 | **`pass`** {`key`, `year`, `pos`, `method`} | A pass through a work: in class-date order (`recorded_date`, else the upload day), a new pass starts when a speaker's section order in that work drops by more than 30% of the work's sections. `year` = the Hebrew year of the pass's median class. `pos` = place in the pass. Method `section_restart`. A rule in `archive_rules.py` (`passes()`), tests on the 13 Likkutei Amarim passes. The 2009 bulk uploads fragment under upload order; they need `recorded_date` or stay "pass unknown" | Tanya 2,868 / 3,082 (93%, with item 2); Derech Chaim, Torah Or, Siddur, Kuntres HaAvoda similarly; about 85% of the sefarim door | the Tanya cycle, the year grouping on every sefer and chapter page, "courses" |
+| 2 | **Class date of the canonical twin** | When an otzer recording's tier-A twin is a chasidut item, carry the twin's `class_date` (and `pass`) onto the canonical row. Method `chasidut_twin`. This is a join in the data build (clusters), not a new derivation | 755 otzer rows (435 h) that now have no date | dates and passes on otzer rows |
+| 3 | **Tehillim** `work:tehillim`, `sec:tehillim:1…150` under 5 book sections | Add the work and sections to unified's vocabulary (the `gaps` entry). Give the category `work: tehillim` in `archive_map.json`; the existing numbered-section rule then reads "פרק קיט)" | 946 / 947 (all but one row with no subcategory); 955 site-wide | `/tehillim/` |
+| 4 | **Hayom Yom day** and the **stub rule** | `cal:MM-DD` from titles like "היום יום - ג אדר" (extend `hebrew_date` to a day + month with no year, in this category only). Exempt `work:hayom_yom` from `STUB_SECONDS` (a reading is 1–5 minutes) | about 370 / 377; restores 224 rows | `/hayom-yom/` |
+| 5 | **Farbrengen `event`** | {`key`: occasion sid + taught_year (+ place where named), `method` `occasion_year`}: the parts of one farbrengen | ~365 / 458 (80%: the rows with a year); 426 have the occasion | `/farbrengens/` grids |
+| 6 | **Halacha area** | `area` (in the working tree: shabbos 241, moadim 195, tefila_mitzvos 138, other 31). The subject below it is the series (subcategory). Optional: topics for brachos and for Shabbos sub-subjects | 605 / 605 | `/halacha/` |
+| 7 | **The Rebbe's maamarim without a piece** | Hand-map the 49 מאמרי הרבי subcategories to `piece:rebbe:<year>:<name>` (adding pieces to unified's list where missing); a few are sichos (`genre:sicha`) | 189 rows; target about 160 | `/maamarim/` |
+| 8 | **Hemshechim and maamarim by year without a work** | Hand-map the 31 מאמרי חסידות subcategories: Toras Shmuel (Vechacha, VeHechrim), Hemshech 5695, Ateres, Hemshech RH 5703, Sefer HaMaamarim 5701, the Pesach maamarim of 5655 and 5678, Biurei HaZohar, Shaarei Teshuva, Shaarei Ora. Use `work` + `year` + `rebbe`, or `piece`; vocabulary additions where a work is missing | 216 rows | `/sefarim/`, `/maamarim/` |
+| 9 | **Or HaTorah sections** | Or HaTorah's volume and parsha (Bereishis…, Nach, Inyanim, Shir HaShirim, Megillas Esther) for the 190 rows of its single subcategory, by the title classifier restricted to that work (title-derived, so it is flagged and listed in review) | about 80% of 190 (51 already have a parsha) | `/sefarim/or-hatorah/` by section |
+| 10 | **Shaar HaEmuna (Mitteler Rebbe)** | `work` for נר מצוה ותורה אור / שער האמונה (a vocabulary gap) | 16 rows | `/sefarim/` |
+| 11 | **Specials** (מיוחדים) | Name a subject or genre per item where possible (review `no_subject`) | 124 rows, about 50% | `/talks/` |
+| 12 | **Duplicates** | Run the HM audio pass on his 113 Yiddish items (est. 30–45 duplicates, about 35 h), and the audio check on his 122 tier-B rows (66 h, about half real). Review the 37 "נמחק" farbrengens (45.5 h) | about 80 h of his total is in question | the totals |
+| 13 | **R2 copies** | Upload the pending audio (not a field; `audio_status`) | 6,388 rows unplayable today | playback |
+
+Not needed: weekdays (the site shows no weekday; §2 is prose), program labels (the doors are field rules: `work`, `topics`, `genre`), and the language pages.
+
+### 8. Order of work
+
+1. Upstream items 1–4 and 6 (the cycle, twin dates, Tehillim, Hayom Yom, area), then 7–8. Rebuild `chasidut/data`, then `npm run build:data`.
+2. Add `"extra_sources": ["chasidut"]` to `site.json` `select`, or wait for chasidut to become a default source (the framework change another agent is making), plus `{"not": {"has": ["flags", "chasidut_deleted"]}}` until item 12 is reviewed.
+3. Build the new routes; keep the redirect stubs for the old `/sichos/`, `/lashon-hakodesh/` and `/courses/` (to `/talks/`, `/`, `/sefarim/`).
+4. Checks: `npm run check:consumable` with no cell over the baseline; no list past 2 pages; every count links to exactly its rows; acceptance: home 8,089 / 4,468 h (or the corrected figure after item 12).
+
+### Decisions for the owner
+
+1. **Fresh look or extend?** Recommendation: **a fresh home page and top level** (programs, sefer, year), keeping the sefer, chapter and maamar pages. Extending the old course list would put 349 "courses" in front of a reader, most of them a single chapter.
+2. **What a "course" is.** Recommendation: a **pass through a sefer in one year** (upstream item 1), shown as the year grouping inside each sefer and as the Tanya cycle grid. The `/courses/` index is retired as a door; the otzer/HM course pages stay. The alternative is to keep chasidut subcategories as courses, which fails for Tanya, Tehillim and farbrengens.
+3. **Tehillim by book and chapter, or by day of the month?** He followed the monthly division. Recommendation: **book → chapter** (a stable address, 5 pages), with the day of the month as a later addition if the vocabulary gains the mapping.
+4. **Build now or wait for the upstream fields?** Recommendation: **wait for items 1–4 and 6** (a few days of pipeline work). Without them the Tanya cycle, Tehillim and Hayom Yom pages cannot be built from fields, and the site would have to parse titles, which AGENTS.md forbids.
+5. **The "start here" door.** Recommendation: "this year in his Tanya cycle" (the class nearest today's Hebrew date in his last full cycle, from `recorded_cal`), Kuntres HaTefila, and one maamar. The other option is to keep the current three.
+6. **Yiddish.** Recommendation: keep `/yiddish/` as a small outline (423 rows) and drop `/lashon-hakodesh/`.
