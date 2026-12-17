@@ -12,6 +12,7 @@
     "teacher_lists": "10, each one uploader account (deutch = member chasidut1, 7,885 items)",
     "speakers": "75 unified speakers; speaker_method text_name 3,653, site_teacher_list 7,686, various 109, none 656",
     "media": "mp4 12,063 URLs, 12,059 live, 2,915.3 GB; mp3 12,104 URLs, 12,064 live, 187.7 GB (32 kbps to 2013, 64 kbps after); mekorot zip 25 of 1,557 sampled live",
+    "archive_ingest": "pipeline d1-15: enters at the sites' data build as source chasidut (ids c-<key b36>); 12,096 rows (8 lost left out), 10,631 counted (6,934 h), 1,162 clustered with otzer/HM at tier A, 1,710 series; subject method subcategory_map 4,175, subcategory_rule 5,650, category_map 1,615, title_classifier 144, none 520",
     "overlap": "in archive: otzer file size = site mp3 + ~4.3 KB tag 936 items / 538.9 h, HM copy confirmed by audio (audio_hm) 357 / 305.0 h; probably: 18 / 17.0 h; no match: 10,793 / 6,911.7 h",
     "audio_check": "190-item stratified sample (seed 20261217): tight size band 36/40 same, wide band 12/20, old otzer duration runs 1/25, HM runs 17/25, random new 3/35 (all HM copies of other speakers), R' Deitsch new 0/49; corrected new ~6,640 h (5,600-7,130); HM copy = site file + ~3.8 s intro",
     "hm_pass": "every unmatched non-Deitsch item (4,460 / 3,736 h) against its speaker's HM recordings (all HM if no speaker): 26,147 pairs, 90 s stage-1 window, 3-window stage 2 for r >= 0.5 + 5% miss check (0/1,322 missed); 357 items / 305 h same (Kaplan 140, Yoel Kahn 45, Gourarie 44, Wechter 32); 1,552 items / 1,459 h no HM candidate; only 88/359 copies intro-only; final new ~7,000 h (6,691-7,081)",
@@ -46,6 +47,15 @@
     {"path": "scripts/audio_check.py", "about": "audio check of the overlap: sample (seed), Range fetches, loudness-envelope cross-correlation, HM three-window profile, byte check; --hm-pass: the two-stage full pass against HM"},
     {"path": "scripts/test_build.py", "about": "parser tests and committed-data checks"},
     {"path": "scripts/sums.py", "about": "writes raw/SHA256SUMS"},
-    {"path": "scripts/resync.py", "about": "fetch.py update: resync against the committed data (recent list, category counts, new ids, edited rows by listing_sig, removals, media HEADs) into raw/update/"}
+    {"path": "scripts/resync.py", "about": "fetch.py update: resync against the committed data (recent list, category counts, new ids, edited rows by listing_sig, removals, media HEADs) into raw/update/"},
+    {"path": "docs/archive-ingest.md", "about": "how the items enter the archive: where (the sites' data build) and why, each field and its method, counts, right and wrong examples, review queue, vocabulary gaps"},
+    {"path": "data/archive_ids/manifest.json", "about": "one row per item: speaker, subject sids with per-sid method, series, part, class date, language, R2 audio URL (from data/r2 only), same-as archive recording and tier, quality flags", "key": "key as items"},
+    {"path": "data/series/manifest.json", "about": "one row per series: the site's subcategory (else category) per speaker, name, sids, members, hours", "key": "key"},
+    {"path": "data/archive_review/manifest.json", "about": "the ingest's review queue: no_subject, speaker_list_differs, speaker_several, probable_same, title_work_differs, hemshech_unplaced, quality_*", "key": "key"},
+    {"path": "data/archive_ids.json", "about": "the ingest's counts by method"},
+    {"path": "data/archive_map.json", "about": "hand map: 29 categories and 212 subcategories (by id) to unified sids; vocabulary gaps"},
+    {"path": "scripts/archive_ids.py", "about": "builds archive_ids/, series/, archive_review/, archive_ids.json"},
+    {"path": "scripts/archive_rules.py", "about": "the ingest's rules: subcategory -> sids, bare Hebrew years, chelek part, dates from descriptions, quality, language word"},
+    {"path": "scripts/test_archive_ids.py", "about": "tests of the ingest rules and checks of the committed archive tables"}
   ]
 }

@@ -291,6 +291,7 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
     if ((dup !== null) !== d.flags.includes('teacher_duplicate')) bad(`${d.id}: teacher_duplicate flag disagrees with duplicate_of`);
     // a chasidut stub (under 2 minutes) or deleted item (pipeline d1-15) is kept but counted like a copy
     const weak = (d.chasidut?.quality ?? []).some((q) => q === 'stub' || q === 'deleted');
+    if (d.chasidut?.status === 'removed' && d.link !== null) bad(`${d.id}: removed from chasidut.net but still links there`);
     if (weak !== (d.flags.includes('chasidut_stub') || d.flags.includes('chasidut_deleted'))) bad(`${d.id}: chasidut quality and flags disagree`);
     if (index.dup && (index.dup[d.o] === 1) !== (dup !== null || (d.zichronos?.same_as ?? null) !== null || weak)) bad(`${d.id}: index dup column disagrees with duplicate_of / zichronos.same_as / chasidut.quality`);
   }

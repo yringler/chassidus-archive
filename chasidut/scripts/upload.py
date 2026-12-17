@@ -39,6 +39,11 @@ Per item, in a worker (at most --workers downloads from video.chasidut.net at on
      key wins). The R2 manifest chasidutnet/catalog/manifest.json is rewritten every SAVE_EVERY items / SAVE_SECS
      and at the end.
 
+Recopy: an item recorded ok whose source in data/items has changed since it was copied (mp3_bytes / mp4_bytes
+differs from the recorded source_bytes, or mp3_modified / mp4_modified from the recorded source_modified, as a
+resync records a replaced file) is fetched again and overwrites the object at its current key; the progress line
+keeps previous_sha256. Items whose data/items status is `removed` are never fetched; an R2 copy of one stays.
+
 Resume: a rerun skips every key whose last progress line is `ok` and whose object is listed in R2 at the recorded
 size (with --verify, also a HEAD showing the recorded sha256). If the progress file is gone, it is rebuilt from the
 R2 manifest; objects present in R2 but in neither are HEADed and kept when their metadata carries the sha256s and
@@ -139,6 +144,16 @@ def read_progress():
 
 # ---------------------------------------------------------------- source checks
 FLAT_RE = re.compile(re.escape(PREFIX) + r'audio/a?\d+\.mp3')
+
+
+def changed_source(item, e):
+    """Has the item's source file changed (per data/items) since the recorded copy?"""
+    copy = e.get('method') == 'copy'
+    nb = item.get('mp3_bytes') if copy else item.get('mp4_bytes')
+    nm = item.get('mp3_modified') if copy else item.get('mp4_modified')
+    if nb is not None and e.get('source_bytes') is not None and nb != e['source_bytes']:
+        return True
+    return bool(nm and e.get('source_modified') and nm != e['source_modified'])
 
 
 def is_flat(key):
@@ -291,9 +306,25 @@ class Uploader:
                 break
             token = r['NextContinuationToken']
         todo = []
+        self.recopy = {}
+        backfilled = 0
         for item, method in work:
             k, key = item['key'], r2keys.target_key(item, self.layout)
             e = self.progress.get(k)
+            if e and e['status'] == 'ok' and not e.get('source_modified'):
+                # lines of the first run lack it: take the capture's date when the copied size is the captured one
+                nb, nm = ((item.get('mp3_bytes'), item.get('mp3_modified')) if e.get('method') == 'copy'
+                          else (item.get('mp4_bytes'), item.get('mp4_modified')))
+                if nm and nb == e.get('source_bytes'):
+                    e['source_modified'] = nm
+                    backfilled += 1
+            if e and e['status'] == 'ok' and changed_source(item, e):
+                if item.get('status') != 'removed':
+                    self.recopy[k] = e
+                    todo.append((item, method))
+                continue
+            if item.get('status') == 'removed' and not (e and e['status'] == 'ok'):
+                continue   # gone from the site before it was copied: nothing to fetch
             if e and e['status'] == 'ok' and present.get(e['r2_key']) == e['bytes']:   # uploaded: its key stays
                 if not self.args.verify:
                     continue
@@ -311,15 +342,30 @@ class Uploader:
                                  'error': 'recovered from an R2 HEAD (progress line lost)'})
                     continue
             todo.append((item, method))
+        if backfilled:   # one compacting rewrite of the progress file (no other run is going: see other_runs)
+            tmp = PROGRESS + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as f:
+                for v in self.progress.values():
+                    f.write(json.dumps(v, ensure_ascii=False, separators=(',', ':')) + '\n')
+            os.replace(tmp, PROGRESS)
+            self.log(f'source_modified backfilled on {backfilled} progress entries')
         return todo
 
     # one item ---------------------------------------------------------
     def entry(self, item, method):
+        prev = getattr(self, 'recopy', {}).get(item['key'])
+        e = self._entry(item, method)
+        if prev:   # a changed source: overwrite the object where it is
+            e.update(r2_key=prev['r2_key'], previous_sha256=prev.get('sha256', ''))
+        return e
+
+    def _entry(self, item, method):
         return {'key': item['key'], 'kind': item['kind'], 'id': item['id'],
                 'r2_key': r2keys.target_key(item, self.layout),
                 'status': 'failed', 'method': method, 'bytes': None, 'sha256': '', 'md5': '', 'duration_s': None,
                 'source_url': item['mp3_url'] if method == 'copy' else item['mp4_url'], 'source_bytes': None,
-                'source_sha256': '', 'ffmpeg_cmd': '', 'uploaded_at': '', 'error': '', 'attempts': 0, 'seconds': None}
+                'source_sha256': '', 'ffmpeg_cmd': '', 'uploaded_at': '', 'error': '', 'attempts': 0, 'seconds': None,
+                'source_modified': (item.get('mp3_modified') if method == 'copy' else item.get('mp4_modified')) or ''}
 
     def put(self, key, path, md, md5):
         """drive-sync's R2.put_file, plus Content-Disposition for a mapped (readable) key."""
@@ -517,14 +563,16 @@ def build_rows(items, progress):
     rows = []
     for r in sorted(items, key=lambda r: r['key']):
         k = r['key']
-        if k in lost_keys:
+        e = progress.get(k)
+        if k in lost_keys or (r.get('status') == 'removed' and not (e and e['status'] == 'ok')):
+            why = ('removed from the site before it was copied' if k not in lost_keys else
+                   f'mp3 HTTP {r["mp3_status"]}, mp4 ' + (f'HTTP {r["mp4_status"]}' if r['mp4_url'] else 'none'))
             rows.append({'key': k, 'kind': r['kind'], 'id': r['id'], 'r2_key': '', 'public_url': '', 'status': 'lost',
                          'method': '', 'bytes': None, 'sha256': '', 'md5': '', 'duration_s': None,
                          'source_url': r['mp3_url'], 'source_bytes': None, 'source_sha256': '', 'ffmpeg_cmd': '',
-                         'uploaded_at': '', 'error': f'mp3 HTTP {r["mp3_status"]}, mp4 '
-                                                     + (f'HTTP {r["mp4_status"]}' if r['mp4_url'] else 'none')})
+                         'uploaded_at': '', 'error': why})
             continue
-        e = progress.get(k) or {'status': 'pending', 'method': method_of[k],
+        e = e or {'status': 'pending', 'method': method_of[k],
                                 'source_url': r['mp3_url'] if method_of[k] == 'copy' else r['mp4_url']}
         ok = e['status'] == 'ok'
         key = e.get('r2_key') or r2keys.key_for(r)   # the item's current key (flat, or its layout key once moved)

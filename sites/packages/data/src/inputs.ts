@@ -626,6 +626,10 @@ export interface CItem {
   categories: string[];
   subcategory_ids: number[];
   special: boolean;
+  /** `live`, or `removed` (gone from the site at a resync; the row and our R2 copy stay). Absent before the resync columns. */
+  status?: string;
+  /** Resync day the item was last seen on the site. */
+  last_seen?: string;
 }
 
 /** `../chasidut/data/archive_ids/`: the archive's ids for each item, every derived one with its method (chasidut/scripts/archive_ids.py). */

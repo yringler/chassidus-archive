@@ -23,6 +23,7 @@ This project catalogs **video.chasidut.net**, the video archive behind chasidut.
 | All counts of this build | `data/summary.json` |
 | Column definitions and the shard format | [data/README.md](data/README.md) |
 | How to recapture (URLs, rate, expected counts, quirks); captures not committed | [raw/README.md](raw/README.md) |
+| **In the archive** (pipeline d1-15): each item's archive ids (speaker, subject sids, series, part, class date, language, R2 audio URL, the archive recording it is), every derived one with its method; the site's series; the review queue; the hand map of categories and subcategories to subjects | `data/archive_ids/`, `data/series/`, `data/archive_review/`, `data/archive_ids.json`, `data/archive_map.json`, [docs/archive-ingest.md](docs/archive-ingest.md) |
 | **Resync** (new, removed and edited items since the last sync, from the committed data; ~10 min): commands, costs, what each step catches, how to check the run | [docs/resync.md](docs/resync.md), `data/sync_state.json` |
 
 ## How to update
@@ -62,4 +63,6 @@ python3 -I chasidut/scripts/build.py update
 | `scripts/audio_check.py` | Draws the stratified sample (seed 20261217), fetches stretches of the site and archive mp3s by Range request, compares loudness envelopes; writes `data/audio_checks/` and `audio_checks.json`. `--hm-pass`: the two-stage pass of every unmatched non-Deitsch item against HM; writes `data/hm_pass/` and `hm_pass.json` |
 | `scripts/test_build.py` | Parser tests on template snippets and checks of the committed tables |
 | `scripts/sums.py` | Writes `raw/SHA256SUMS` (folder digests) |
+| `scripts/archive_ids.py` | `data/items/` + `archive_map.json` + `data/r2/` + `data/overlap_items/` + unified's vocabulary → `data/archive_ids/`, `data/series/`, `data/archive_review/`, `archive_ids.json` ([docs/archive-ingest.md](docs/archive-ingest.md)); then `npm run build:data` in `sites/` |
+| `scripts/archive_rules.py` | The ingest's rules (subcategory → sids, bare Hebrew years, "חלק n", dates from descriptions, quality, language word); tests in `scripts/test_archive_ids.py` |
 | `scripts/resync.py` | `fetch.py update`: the resync against the committed data into `raw/update/` ([docs/resync.md](docs/resync.md)); `build.py update` merges it |

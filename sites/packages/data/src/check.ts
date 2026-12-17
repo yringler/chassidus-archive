@@ -107,7 +107,7 @@ export const ZichronosSubjectC = obj({
 });
 /** `RecordingDetail.chasidut` (pipeline d1-15). */
 export const ChasidutFieldsC = obj({
-  site_id: int, kind: lit('video', 'audio'), page_url: str, description: nul(str), added: nul(str), views: nul(int),
+  site_id: int, kind: lit('video', 'audio'), status: lit('live', 'removed'), last_seen: nul(str), page_url: str, description: nul(str), added: nul(str), views: nul(int),
   category: nul(str), subcategory_id: nul(int), speaker_method: nul(str),
   subject_methods: rec(lit('category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre')),
   quality: arr(lit('stub', 'deleted', 'no_audio')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),

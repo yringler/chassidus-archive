@@ -29,6 +29,11 @@ data/hm_pass.json                 the HM pass's rule, population, stage counts, 
 data/audio_checks.json            the audio check's sample sizes, populations, rates per stratum, corrected estimate, calibration, HM-vs-site differences
 data/wordpress.json               chasidut.net's WordPress posts, pages and categories (2 + 3 + 1)
 data/summary.json                 counts, hours, sizes and quirk counts of this build (the numbers in ../README.md)
+data/archive_ids/manifest.json    one row per item: its archive ids, each derived one with its method (12,104), key `key` as items
+data/series/manifest.json         one row per series (the site's subcategory, else category, per speaker; 1,710), key `key`
+data/archive_review/manifest.json the ingest's review queue (one row per item and question), key `key`
+data/archive_ids.json             the ingest's counts by method
+data/archive_map.json             hand map: the 29 categories and 212 subcategories (by id) to unified sids, with the vocabulary gaps
 data/sync_state.json              what the next resync compares against: last sync, highest ids, counts, listing pages, category counts, sync history
 ```
 
@@ -164,6 +169,38 @@ Built by `scripts/audio_check.py --hm-pass` (rule in its "HM pass" section; find
 | `item_verdict` | text | The item's: `same` if any pair is, else `unclear`, else `not_compared`, else `different` |
 | `head_s`, `tail_s`, `mid_shift_s` | float | `same` pairs: start-window offset (HM's intro, or minus what HM trimmed from the start), HM − site length after the end window (+ = HM has more at the end), end − start offset (a cut or insert in between); null where that window did not match |
 | `hours` | float | `items.hours` |
+
+## archive_ids/: the archive's ids for each item
+
+Built by `scripts/archive_ids.py` (rules in `scripts/archive_rules.py`, tests `scripts/test_archive_ids.py`); how and why: [../docs/archive-ingest.md](../docs/archive-ingest.md). The sites' data build reads it (source `chasidut`, ids `c-<key in base 36>`). Every sid is a `unified/data/subjects` sid.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `key`, `kind`, `id` | int, text, int | As items |
+| `unified_speaker_id`, `speaker_method` | int, text | Copied from items |
+| `rebbe` … `piece` | lists | Subject sids by facet: `rebbe`, `work`, `section`, `parsha`, `cal`, `year`, `genre`, `topics` (topic and tag sids), `persons`, `piece` |
+| `subject_methods` | object | sid → how it was set: `category_map`, `subcategory_map` (hand, archive_map.json), `subcategory_rule`, `title_classifier`, `subject_parent` (a piece's section, a piece's or section's works and Rebbe), `work_parent`, `work_rebbe`, `work_genre` |
+| `subject_method` | text | The strongest method among the item's sids, `""` when none |
+| `series_key`, `series_method` | text | `sub:<sub_id>:<speaker>` or `cat:<category>:<speaker>`; `site_category_subcategory` / `site_category` |
+| `series_pos` | int | Place in the series from 1, in upload order (added, then id) |
+| `part_no`, `part_no_method` | int, text | The last "חלק n" of the title (1–199, not after שיחות); `title_chelek` |
+| `taught_year`, `recorded_date`, `recorded_cal`, `date_precision` | int, text, text, text | The class's Hebrew year, ISO day, `cal:MM-DD` sid, `day` / `hebrew_year` |
+| `date_method` | text | `desc_gregorian_weekday`, `desc_gregorian`, `title_hebrew_date`, `title_hebrew_year`, `desc_hebrew_date`, `desc_hebrew_year`, `title_bare_year`, `desc_bare_year`, `""` |
+| `date_ceiling`, `date_ceiling_method` | text | The upload day, `site_added`: an upper bound, never the class date |
+| `spoken_lang`, `spoken_lang_method` | text | `he`/`yi`/`en`; `text_language_word`, `archive_match`, `speaker_majority` |
+| `duration_s` | int | As items |
+| `quality` | list | `stub` (under 2 minutes), `deleted` (title נמחק), `no_audio` |
+| `audio_status` | text | `ok`, `pending`, `lost`, `failed` (data/r2) |
+| `audio_url`, `audio_url_method`, `audio_bytes` | text, text, int | data/r2 `public_url` of an `ok` copy (`r2_upload`), else `""`: the only URL source, so a bucket move is a rebuild |
+| `same_as_rid`, `same_as_rids`, `same_as_method`, `same_as_tier` | int, list, text, text | The archive recording from overlap_items; tier `A` (`size_otzer_A`, `audio_hm`: clustered in the sites) or `B` (`size_otzer_B`, `duration_run`, `audio_hm_unclear`: recorded only) |
+
+## series/: one row per series
+
+`key` (hash of `chasidut-series|<series_key>`), `series_key`, `name` ("category / subcategory", Hebrew as the site writes it), `name_method`, `category`, `sub_id`, `sub_name`, `speaker_id`, `sids` (the subcategory's sids), `members`, `hours`, `first_added`, `last_added`, `order_method` (`upload_order`).
+
+## archive_review/: the ingest's review queue
+
+`key`, `kind` (`no_subject`, `speaker_list_differs`, `speaker_several`, `probable_same`, `title_work_differs`, `hemshech_unplaced`, `quality_stub`, `quality_deleted`, `quality_no_audio`), `item_key`, `detail`, `rids`.
 
 ## Small files
 

@@ -748,6 +748,11 @@ export interface ChasidutFields {
   /** The site's id and kind (`video`, or `audio` for its small audio section); the recording id is `c-<key in base 36>`. */
   site_id: number;
   kind: 'video' | 'audio';
+  /** `live`, or `removed`: gone from the site at a resync (items `status`). A removed item keeps its row and R2 audio,
+   * loses its `link` (the page is gone) and carries the flag `chasidut_removed`. */
+  status: 'live' | 'removed';
+  /** The last resync day the site still listed the item (items `last_seen`), or null. */
+  last_seen: string | null;
   /** The item page (plain http: the site serves no https). Also the row's `link`. */
   page_url: string;
   description: string | null;

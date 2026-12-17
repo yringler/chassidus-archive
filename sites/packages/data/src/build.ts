@@ -705,9 +705,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       return url ? { src: 'zichronos', url } : null;
     }
     if (x.c) {
-      // the item's page on video.chasidut.net, which serves http only
+      // the item's page on video.chasidut.net, which serves http only; none once the site has removed the item
+      // (items `status` `removed`: the recording stays, playing from our R2 copy; `chasidut.status` says it is gone)
       const url = x.c.item.page_url;
-      return url.startsWith(CHASIDUT_PAGE) ? { src: 'chasidut', url } : null;
+      return x.c.item.status !== 'removed' && url.startsWith(CHASIDUT_PAGE) ? { src: 'chasidut', url } : null;
     }
     if (x.teacher) {
       if (policy.sources.r2.mode === 'hide') return null;
@@ -786,7 +787,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const { item: i, arch: a } = x.c;
     return {
       chasidut: {
-        site_id: i.id, kind: i.kind, page_url: i.page_url, description: nz(i.description), added: isoDateOrNull(i.added),
+        site_id: i.id, kind: i.kind, status: i.status === 'removed' ? 'removed' : 'live', last_seen: isoDateOrNull(i.last_seen ?? ''), page_url: i.page_url, description: nz(i.description), added: isoDateOrNull(i.added),
         views: i.views, category: i.categories[0] ?? null, subcategory_id: i.subcategory_ids[0] ?? null,
         speaker_method: nz(a.speaker_method), subject_methods: a.subject_methods, quality: a.quality,
         audio_status: a.audio_status, audio_url_method: (nz(a.audio_url_method) as ChasidutFields['audio_url_method']),
@@ -857,6 +858,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         ...(r.flags ?? []), ...(pieceFlag(r.piece_sid) ? ['piece_not_maamar'] : []), ...(duplicateOf.has(x.id) ? ['teacher_duplicate'] : []),
         ...(zCopyOf.has(x.id) ? ['zichronos_copy'] : []), ...(zPieceOf.has(x.id) ? ['zichronos_piece'] : []),
         ...(x.c?.arch.quality ?? []).filter((q) => q === 'stub' || q === 'deleted').map((q) => `chasidut_${q}`),
+        ...(x.c?.item.status === 'removed' ? ['chasidut_removed'] : []),
       ],
       units: rowUnits.get(x.id) ?? [],
       ...placementFields(x.kind === 'u' && r.rid !== null ? PL.get(r.rid) : undefined),

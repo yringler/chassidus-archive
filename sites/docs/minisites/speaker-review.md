@@ -29,4 +29,19 @@ Verdicts: **own site** (built), **covered** (another site already is that speake
 
 **Covered elsewhere, and what would make them easier to reach** (done 2026-12-14 by data-gaps team 1, for every speaker: the archive's speaker page links to each collection page in the registry's `speaker_pages`): the archive speaker pages of Rubin (`/speakers/99-reb-elazar-nisan-rubin`) and Schwartzberg (`/speakers/214-reb-shloime-schwartzberg`) should link straight to their `/rambam/teachers/<id>/` cycles, and Leima Wilhelm's (`/speakers/13-reb-leima-wilhelm`) to his Ayin-Beis course. If the owner overrules a "no", the proposed slugs are `reb-elazar-nisan`, `reb-shloime` and `reb-leima`.
 
+**After the chasidut.net ingest (pipeline d1-15, 2026-12-17): pending owner review.** The 12,104 items of video.chasidut.net entered the data build (`chasidut/docs/archive-ingest.md`); hours below are `total.hours` of that build (chasidut items that are the same as an otzer or HM recording at tier A are not counted twice; stubs under 2 minutes and items titled נמחק are not counted). The verdicts in the table above are unchanged until the owner reviews these rows; the existing sites do not yet read chasidut rows (a site's own selection is in its build).
+
+| Speaker (id) | Hours before → after | Recordings before → after | chasidut rows | Proposed verdict (pending owner review) | Why |
+|---|---|---|---|---|---|
+| Reb Chaim Shalom Deitch (58) | 966.9 → 4,467.9 | 1,555 → 8,089 | 7,607 | own site, rebuilt (pending) | His own site is the source of nearly all his recordings: Tanya, Likkutei Torah, Torah Or, the maamarim by year, halacha, Tehillim and farbrengens, each a category and subcategory there (`chasidut/data/series`, 1,710 series). The [`reb-chaim-shalom`](reb-chaim-shalom.md) site, built on 1,555 rows, should be rebuilt around those series; at 8,000 rows every list there needs the outline treatment. |
+| Reb Sholom Ber Levin (74) | 2.6 → 452.0 | 5 → 829 | 829 | consider (pending) | New over 250 h: almost all from chasidut.net (his shiurim on the site's own categories). A site would follow his categories there; not built. |
+| Reb Mendel Wechter (82) | 444.2 → 825.1 | 820 → 1,609 | 836 | own site, extend (pending) | [`wechter`](wechter.md) is built on 820 rows; the chasidut rows nearly double him (Likkutei Sichos and Tanya). |
+| Reb Zalman Gopin (40) | 728.4 → 1,020.5 | 924 → 1,188 | 271 | own site, extend (pending) | [`gopin`](gopin.md): 271 more rows. |
+| Reb Yoel Kahn (8) | 3,382.2 → 3,779.4 | 4,678 → 5,171 | 539 | own site, extend (pending) | [`reb-yoel`](reb-yoel.md): 539 more rows, about 400 h. |
+| Reb Shlomo Kaplan (59) | 417.6 → 542.3 | 420 → 534 | 254 | own site, extend (pending) | [`reb-shlomo-kaplan`](reb-shlomo-kaplan.md): 254 chasidut rows, about half already his otzer/HM copies. |
+| Reb Shalom Charitonov (25) | about 219 → 256.7 | about 360 → 397 | 52 | consider (pending) | New over 250 h, barely; 38 h from chasidut.net. Probably no, for the owner to decide. |
+| Reb Manis Friedman (64) | about 237 → 254.2 | about 878 → 887 | 9 | consider (pending) | New over 250 h, barely (17 h from chasidut.net). Probably no. |
+
+"Before" is the d1-14 figure in the table above, or for the three speakers new to this list the same build's count without chasidut rows (about). Other speakers already over 250 h gained under 75 h each (Leima Wilhelm 365.8 → 428.5, Alperovitz 284.5 → 354.1, Ofen 679.2 → 732.9, Farkash 309.4 → 337.4, Altein, Gourarie, Zwiebel and the rest less) and keep their verdicts.
+
 **Revisit** when the counts change: a speaker who crosses 250 hours after a data update gets a row here. The data gaps the twelve new sites found are collected in [../integration-todo.md](../integration-todo.md#data-gaps-from-the-speaker-mini-sites).

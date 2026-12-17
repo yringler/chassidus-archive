@@ -179,6 +179,8 @@ def test_r2():
         assert (r['kind'], r['id']) == (it['kind'], it['id'])
         assert r['status'] in ('ok', 'failed', 'lost'), r['key']
         want = 'copy' if it['mp3_status'] == 200 else 'from_mp4' if it['mp4_status'] == 200 else ''
+        if it.get('status') == 'removed' and r['status'] == 'lost':   # gone before it was copied
+            want = ''
         assert r['method'] == want and (r['status'] == 'lost') == (want == ''), r['key']
         if r['status'] != 'ok':
             assert r['r2_key'] == r['public_url'] == r['sha256'] == '' and r['bytes'] is None and r['error'], r['key']
@@ -426,6 +428,19 @@ def test_r2_layout_relocate():
             up2.progress[747]['r2_key'] = 'chasidutnet/audio/747.mp3'
             up2.layout = {747: 'gurari/x.mp3'}
             assert up2.relocate() == (0, 1) and 'gurari/x.mp3' not in fake.objs
+            # recopy: a source whose size or date changed in data/items is fetched again to the same key
+            e = dict(p[746], source_modified='2015-01-01T00:00:00Z')
+            assert not upload.changed_source({'mp3_bytes': e['source_bytes'], 'mp3_modified': ''}, e)
+            assert upload.changed_source({'mp3_bytes': e['source_bytes'] + 1, 'mp3_modified': ''}, e)
+            assert upload.changed_source({'mp3_bytes': e['source_bytes'], 'mp3_modified': '2016-01-01T00:00:00Z'}, e)
+            up3 = upload.Uploader(args, r2=r2, layout=layout)
+            it746 = {'key': 746, 'kind': 'video', 'id': 746, 'mp3_bytes': e['source_bytes'] + 9, 'mp3_url': 'u',
+                     'mp4_url': '', 'mp3_modified': ''}
+            gone = {'key': 902, 'kind': 'video', 'id': 902, 'mp3_url': 'u', 'mp4_url': '', 'status': 'removed'}
+            todo = up3.reconcile([(it746, 'copy'), (gone, 'copy')])
+            assert [i['key'] for i, _ in todo] == [746]
+            ne = up3.entry(it746, 'copy')
+            assert ne['r2_key'] == mapped and ne['previous_sha256'] == p[746]['sha256']
         finally:
             upload.PROGRESS, upload.RAW = old
 
