@@ -78,18 +78,20 @@ Each of these has `"sources": ["hm", "otzer"]` and a `sources_note`. Lean: **kee
 - **series** (catalogue 74 → 128 courses). `modules/lib.ts` `allCourses` now reads the site's own `select.sources`, not the default. chasidut.net's "series" are its categories (for example "התוועדויות / לג בעומר", or a one-row category per talk), not always courses. Lean **fresh look** at what a course is on chasidut.net (a category, or a pass `pass_key`) before any join the catalogue.
 - **hemshechim** (+7%, but a check failed). 92 Samach-Vav rows (85 of them R' Gopin's `c-bygsd895`), none with the `hemshech` placement field, so all would sit under "Other classes", and that course page broke R2 (weight 3,268). Lean **keep, then extend** once the pipeline places chasidut rows in the hemshech (`hemshech.maamar`).
 
-## Pinned: a data gap, small growth
+## Pinned for a data gap, then taken (2026-12-18)
 
-These grow little, but some new rows would reach no page because a field the site files them by is missing on chasidut rows. Lean **keep**, and take chasidut when the data carries the field. Most of these are already in `chasidut/data` (`taught_year`, `spoken_lang`) but not yet in the unified rows the sites read (only 547 of 10,944 canonical chasidut rows have a `year`).
+Five sites grew little but were pinned because some new rows would reach no page for want of a field. Traced from `chasidut/data` through the sites' data build ([../data-layer.md](../data-layer.md#chasidut) "What the sites read, traced"): the class date (`class_date`), language (`l`) and event (`event`) already reached the rows. The `year` facet is the text's year, and a farbrengen's text year is when it was held; chasidut farbrengens had none, so the farbrengens timelines dropped them. The pipeline now gives a dated farbrengen `year:<taught_year>` (`chasidut.subject_methods` `farbrengen_class_year`, 902 rows; canonical chasidut rows with a `year` 547 → 1,439). Four sites took chasidut; jacobson stays pinned. Every new row was checked to reach a page (its `data-id` in the built HTML).
 
-| site | new rows | would reach no page | missing field |
+| site | new rows | were on no page | now |
 |---|---|---|---|
-| reb-yoel | 493 | 44: 38 farbrengens (the timeline is by `year`), 6 Igeres HaTeshuva classes with no chapter | `year`, `section` |
-| farkash | 22 | 9: maamarim with no `work` or `genre` (Zachor 5680, Basi LeGani 5711 and 5721) and a Torah Or maamar the site has no route for | `work` |
-| reb-leibel | 18 | 1 farbrengen (c-4up) | `year` |
-| reb-fishel | 2 | 2 farbrengens | `year` |
-| jacobson | 2 | 1 (c-ax3): `l` null and no work, so neither `/yiddish/` nor any sefer | `l` |
+| reb-yoel | 493 | 44 → 20 after the data fix: 14 farbrengens with no class year, 6 Igeres HaTeshuva classes with no chapter | **taken**. The framework `timeline` gained an `undated` page (`/farbrengens/undated/`, by month of the occasion), which the axis's "No year: N" now links to (it was an unlinked count); 30 farbrengens there. `/sefarim/tanya/` (`site:toc` `whole: true`) lists below the grid the rows filed under a part of Tanya with no chapter: Igeres HaTeshuva, 10 (6 chasidut and 4 HM "כמה פרקים" classes that were on no page before either). |
+| farkash | 22 | 9: maamarim with no `work` or `genre` (Zachor 5680 ×4, Basi LeGani 5721 ×3, Hayoshev BaGanim 5711), and a Lag BaOmer farbrengen the site filed under Torah Or / Yisro | **taken**. New `/more/` (`modules/more.ts`, a home door "More classes"): the rows no other door takes, by series. Data gaps, not site routing: unified has no piece for Zachor 5680 or Hayoshev BaGanim 5711, Basi LeGani 5721's piece has no work, and chasidut.net files these three under "באתי לגני- תשי", so they carry `year:5710`; the category מאמרי הרבי gives no `genre:maamar`. |
+| reb-leibel | 18 | 1 farbrengen (c-4up) | **taken** (it now has its year). |
+| reb-fishel | 2 | 2 farbrengens | **taken** (both have their year). |
+| jacobson | 2 | 1 (c-ax3, a story, 5780) | **still pinned**, note updated: c-ax3 has no language in the data (chasidut.net states none, and his recordings are both Yiddish and English, so the speaker rule gives none), and the site is built by language. Take chasidut when it has one. |
 
 ## Checks
 
-On data build `43180c9fd2f002a9` (the growth table above was measured on `6b175f29607a27f9`; the chasidut counts are the same in both): build:mini passes; check:consumable 9 failures, no cell above the baseline (the two this change first raised, `maamarim /most-taught/` R10 and the `hemshechim` course R2, were fixed and pinned); check:pages 0 lists over 2 pages; `find dist/mini -type d -name page` shows no list past page 2; check:links 0 broken (after a rebuild of the archive, whose speaker pages had linked chasidut courses of hemshechim); check:mini passes; the minisites tests (98) and test:checks (22) pass. The `outbound.json` files were rewritten with `npm run outbound:mini`.
+2026-12-18, after the four sites above took chasidut (data build `8b7bb42deb3f4fa6`): `npm run verify` passes; check:consumable 9 failures, no cell above the baseline; check:pages 0 lists over 2 pages; check:links 0 broken; check:mini passes; minisites tests (98) and test:checks (22) pass; `outbound.json` rewritten.
+
+Before, on data build `43180c9fd2f002a9` (the growth table above was measured on `6b175f29607a27f9`; the chasidut counts are the same in both): build:mini passes; check:consumable 9 failures, no cell above the baseline (the two this change first raised, `maamarim /most-taught/` R10 and the `hemshechim` course R2, were fixed and pinned); check:pages 0 lists over 2 pages; `find dist/mini -type d -name page` shows no list past page 2; check:links 0 broken (after a rebuild of the archive, whose speaker pages had linked chasidut courses of hemshechim); check:mini passes; the minisites tests (98) and test:checks (22) pass. The `outbound.json` files were rewritten with `npm run outbound:mini`.

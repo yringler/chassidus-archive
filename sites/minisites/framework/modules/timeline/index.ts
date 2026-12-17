@@ -1,5 +1,7 @@
 /**
- * timeline: years on one axis, with counts; one page per year with its events or rows by month.
+ * timeline: years on one axis, with counts; one page per year with its events or rows by month, and one
+ * `undated` page (`:year` = `undated`) for the rows with no `year` sid, which the axis's count links to.
+ * A row's year is its first `year` sid (a farbrengen's is when it was held: unified HM, chasidut `farbrengen_class_year`).
  * params:
  *   where?: expr
  *   events?: false   true = group a year's rows into derived events (build/derive.ts) linking to
@@ -24,6 +26,11 @@ function byYear(rows: RecordingDetail[]): Map<number, RecordingDetail[]> {
   return new Map([...m.entries()].sort((a, b) => a[0] - b[0]));
 }
 
+/** Rows with no year sid (the axis has no place for them; the `undated` page lists them). */
+function undatedOf(rows: RecordingDetail[]): RecordingDetail[] {
+  return rows.filter((r) => yearNum(r.year[0] ?? '') === null);
+}
+
 function yearHtml(y: number): string {
   return `<span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>`;
 }
@@ -40,13 +47,17 @@ const timeline: ModuleDef = {
     const p = (route.params ?? {}) as Params;
     const title = route.title ?? { he: 'ציר הזמן', en: 'Timeline' };
     if (!route.path.includes(':year')) return [{ path: route.path, vars: {}, title }];
-    return [...byYear(ctx.filter(ctx.rows, p['where'])).keys()].map((y) => ({ path: route.path.replace(':year', String(y)), vars: { year: String(y) }, title: { he: hebYear(y), en: String(y) }, data: y }));
+    const rows = ctx.filter(ctx.rows, p['where']);
+    const years = byYear(rows);
+    const pages = [...years.keys()].map((y) => ({ path: route.path.replace(':year', String(y)), vars: { year: String(y) }, title: { he: hebYear(y), en: String(y) }, data: y as number | 'undated' }));
+    if (undatedOf(rows).length) pages.push({ path: route.path.replace(':year', 'undated'), vars: { year: 'undated' }, title: { he: STRINGS.noYear[1], en: STRINGS.noYear[0] }, data: 'undated' });
+    return pages;
   },
   render(page, route, ctx) {
     const p = (route.params ?? {}) as Params;
     const rows = ctx.filter(ctx.rows, p['where']);
     const years = byYear(rows);
-    const link = (y: number) => ctx.href('timeline', (q) => JSON.stringify(q['where'] ?? null) === JSON.stringify(p['where'] ?? null), { year: String(y) });
+    const link = (y: number | 'undated' | null) => ctx.href('timeline', (q) => JSON.stringify(q['where'] ?? null) === JSON.stringify(p['where'] ?? null), y === null ? {} : { year: String(y) });
     if (page.data === undefined) {
       const max = Math.max(1, ...[...years.values()].map((r) => r.length));
       const items = [...years.entries()].map(([y, rs]) => {
@@ -54,10 +65,25 @@ const timeline: ModuleDef = {
         const inner = `<span class="ms-tl-y">${yearHtml(y)}</span><span class="ms-tl-bar" aria-hidden="true" style="--w:${((rs.length / max) * 100).toFixed(1)}%"></span><span class="ms-n">${num(rs.length)}</span>`;
         return `<li>${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
       });
-      const undated = rows.length - [...years.values()].reduce((a, r) => a + r.length, 0);
+      const undated = undatedOf(rows).length;
+      const uHref = undated > 0 ? link('undated') : null;
       // 12 or more years: the decade grid (C5); fewer: the bars.
       const grid = years.size >= 12 && [...years.keys()].every((y) => link(y)) ? yearGrid(ctx, new Map([...years.entries()].map(([y, rs]) => [y, { n: rs.length, href: link(y) ?? `#y-${y}` }]))) : '';
-      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows))}${grid || (items.length ? `<ol class="ms-timeline">${items.join('')}</ol>` : '')}${undated > 0 ? `<p class="ms-note">${num(undated)} ${ctx.t('recordings')} · ${ctx.t('year')}: ${ctx.t('missing')}</p>` : ''}`;
+      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(rows))}${grid || (items.length ? `<ol class="ms-timeline">${items.join('')}</ol>` : '')}${undated > 0 ? `<p class="ms-note">${uHref ? `<a href="${esc(uHref)}">${ctx.t('noYear')}: ${num(undated)} ${ctx.t('recordings')}</a>` : `${num(undated)} ${ctx.t('recordings')} · ${ctx.t('year')}: ${ctx.t('missing')}`}</p>` : ''}`;
+    }
+    if (page.data === 'undated') {
+      // rows with no year: by the month of their occasion (their `cal` day), else split by the first level that divides them
+      const un = undatedOf(rows);
+      const byM = new Map<string, RecordingDetail[]>();
+      for (const r of un) { const m = monthOf(r) ?? '—'; byM.set(m, [...(byM.get(m) ?? []), r]); }
+      const ms = [...MONTH_ORDER, '—'].filter((m) => byM.has(m));
+      const body = ms.length === 1 && ms[0] === '—'
+        ? placeGroups(ctx, sortInClass(un), outlineLevels(ctx, p, ['series', 'speaker', 'genre', 'book']))
+        : ms.map((m) => group(m === '—' ? ctx.t('other') : monthHtml(ctx, m), ctx.list(sortInClass(byM.get(m) ?? []), { toolbar: false }), { count: byM.get(m)?.length ?? 0 })).join('');
+      const back = link(null);
+      const up = back ? `<p class="ms-note"><a href="${esc(back)}">${ctx.b(route.title ?? { he: 'ציר הזמן', en: 'Timeline' })}</a></p>` : '';
+      const bar = un.some((r) => r.play) && un.length > 1 ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
+      return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(un))}${up}<p class="ms-note">${ctx.t('noYearWhy')}</p><div data-ms-queue>${bar}${body}</div>`;
     }
     const y = page.data as number;
     const yr = years.get(y) ?? [];

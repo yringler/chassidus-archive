@@ -584,11 +584,13 @@ export interface PassFields {
   method: 'section_restart' | 'section_restart_upload' | 'date_in_pass' | 'from_chasidut_copy';
 }
 
-/** `RecordingDetail.event` (2026-12-18): the farbrengen a recording is part of, `<speaker>:<occasion cal sid>:<year>`;
- * method `occasion_year` (../chasidut archive_ids `event_*`), or `from_chasidut_copy` on a canonical recording. */
+/** `RecordingDetail.event` (2026-12-18): the farbrengen a recording is part of, `<speaker>:<occasion cal sid>:<year>`
+ * (../chasidut archive_ids `event_*`). Method `occasion_year`; `occasion_year_upload_day` (no speaker: the key adds the
+ * upload day, `0:<occasion>:<year>:<YYYY-MM-DD>`); `occasion_year_part_split` (a part number repeated under one key: in
+ * upload order each repeat starts the next evening, keyed `.2`, `.3`); or `from_chasidut_copy` on a canonical recording. */
 export interface EventFields {
   key: string;
-  method: 'occasion_year' | 'from_chasidut_copy';
+  method: 'occasion_year' | 'occasion_year_upload_day' | 'occasion_year_part_split' | 'from_chasidut_copy';
 }
 
 export interface RecordingDetail {
@@ -798,7 +800,7 @@ export interface ChasidutFields {
   area: { key: string; method: 'subcategory_map' | 'item_map' } | null;
   /** items `speaker_method`: `text_name`, `site_teacher_list`, `site_teacher_list_various`, or null. */
   speaker_method: string | null;
-  /** How each facet sid was set: `item_map` (hand, by item), `category_map`, `subcategory_map`, `subcategory_rule`, `title_classifier`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`. */
+  /** How each facet sid was set: `item_map` (hand, by item), `category_map`, `subcategory_map`, `subcategory_rule`, `title_classifier`, `title_day`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`, `farbrengen_class_year` (a farbrengen's `year` sid is its class year `taught_year`, where the site's taxonomy gave none; 2026-12-18). */
   subject_methods: Record<Sid, string>;
   /** `stub` (under 2 minutes), `deleted` (the title says נמחק): left out of totals and lists like a copy (index `dup`). */
   quality: string[];

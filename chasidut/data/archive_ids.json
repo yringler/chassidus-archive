@@ -2,7 +2,7 @@
  "built_by":"chasidut/scripts/archive_ids.py",
  "items":12104,
  "rule":{
-  "subjects":"category_map (archive_map.json categories) + subcategory_map (hand, by subcategory id) or subcategory_rule (archive_rules.subcategory_sids) + title_classifier for facets still empty (unified subjects.extract_title) + work_parent / work_rebbe / work_genre (unified works.json)",
+  "subjects":"category_map (archive_map.json categories) + subcategory_map (hand, by subcategory id) or subcategory_rule (archive_rules.subcategory_sids) + title_classifier for facets still empty (unified subjects.extract_title) + work_parent / work_rebbe / work_genre (unified works.json) + farbrengen_class_year (a farbrengen with no year sid: year:<taught_year>)",
   "clusters":"overlap_items method size_otzer_A or audio_hm: tier A, joined to the archive recording; size_otzer_B, duration_run, audio_hm_unclear: tier B, recorded, not clustered (review)",
   "series":"the subcategory (else the category) and the speaker; members in upload order. In a category-level series a numbered run of 3+ titles (archive_rules.dash_runs) is its own series, in part order (title_numbered_run)",
   "parts":"the last 'חלק n' of the title (title_chelek), else a trailing '- n' shared with distinct numbers by 2+ titles of the series (title_dash_run)",
@@ -30,6 +30,7 @@
  },
  "sids_by_method":{
   "category_map":10633,
+  "farbrengen_class_year":902,
   "item_map":24,
   "subcategory_map":5019,
   "subcategory_rule":6526,
@@ -46,7 +47,7 @@
   "section":5848,
   "parsha":1066,
   "cal":3030,
-  "year":661,
+  "year":1563,
   "genre":3124,
   "topics":2651,
   "persons":40,
@@ -192,9 +193,12 @@
  "event":{
   "method":{
    "none":11252,
-   "occasion_year":852
+   "occasion_year":653,
+   "occasion_year_part_split":77,
+   "occasion_year_upload_day":122
   },
-  "events":440
+  "events":493,
+  "split_keys":11
  },
  "review":{
   "hemshech_unplaced":95,

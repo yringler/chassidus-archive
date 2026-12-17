@@ -11,8 +11,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "green", "scheme": "light"},
   "brand_key": "#1d5a4c",
   "fonts": ["frank-ruhl-libre", "source-serif-4"],
-  "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, adds 2 farbrengens with no `year`, which the farbrengens timeline cannot place. Take them once the data carries the year: docs/minisites/chasidut-default.md.",
-  "select": {"sources": ["hm", "otzer"], "speaker": 60},
+  "select": {"speaker": 60},
   "featured": null,
   "today": "/weekly/:parsha/",
   "routes": [

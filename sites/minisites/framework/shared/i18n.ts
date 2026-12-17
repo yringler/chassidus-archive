@@ -63,6 +63,8 @@ export const STRINGS = {
   regularYear: ['Regular year', 'שנה פשוטה'],
   leapYear: ['Leap year', 'שנה מעוברת'],
   year: ['Year', 'שנה'],
+  noYear: ['No year', 'ללא שנה'],
+  noYearWhy: ['The data gives these no year: listed by month of their occasion where they have one.', 'בנתונים אין להם שנה: לפי החודש של המועד, כשיש.'],
   events: ['events', 'אירועים'],
   parts: ['parts', 'חלקים'],
   part: ['Part', 'חלק'],

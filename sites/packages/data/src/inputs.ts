@@ -684,7 +684,7 @@ export interface CArchiveIds {
   pass_pos?: number | null;
   /** `section_restart` (ordered by its class day), `section_restart_upload` (by its upload day), `date_in_pass`, `''`. */
   pass_method?: string;
-  /** A farbrengen's event: `<speaker>:<occasion cal sid>:<taught_year>`, `''` when none; method `occasion_year`. */
+  /** A farbrengen's event: `<speaker>:<occasion cal sid>:<taught_year>` (no speaker: `:<upload day>` added; a split evening: `.2` …), `''` when none; method `occasion_year`, `occasion_year_upload_day`, `occasion_year_part_split`. */
   event_key?: string;
   event_method?: string;
 }

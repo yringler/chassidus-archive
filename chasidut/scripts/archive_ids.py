@@ -36,7 +36,7 @@ PREFIX_FACET = {'rebbe': 'rebbe', 'work': 'work', 'sec': 'section', 'parsha': 'p
 FACETS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons', 'piece']
 # strongest first: the item's subject_method is the strongest method among its sids
 METHOD_RANK = ['item_map', 'subcategory_map', 'subcategory_rule', 'category_map', 'title_classifier', 'title_day', 'subject_parent', 'work_parent',
-               'work_rebbe', 'work_genre']
+               'work_rebbe', 'work_genre', 'farbrengen_class_year']
 CLUSTER_METHODS = ('size_otzer_A', 'audio_hm')      # tier A: joined to the archive recording's cluster
 PROBABLE_METHODS = ('size_otzer_B', 'duration_run', 'audio_hm_unclear')   # tier B: recorded, not clustered
 LANG_MIN_ROWS, LANG_MIN_SHARE = 20, 0.9
@@ -278,6 +278,11 @@ def build():
                         rec_cal = U.D.cal_sid(m, d)
                     break
         stats['date_' + (dmethod or 'none')] += 1
+        # a farbrengen is its own text: its year (the `year` facet, as unified gives every HM farbrengen the year it was
+        # held) is its class year. Added only where the site's taxonomy gave the row no year (farbrengen_class_year).
+        if 'genre:farbrengen' in fac['genre'] and taught and not fac['year'] and f'year:{taught}' in known:
+            fac['year'] = [f'year:{taught}']
+            sm[f'year:{taught}'] = 'farbrengen_class_year'
 
         # language
         lw = AR.language_word(it['title_he'] + ' ' + it['description'])
@@ -463,7 +468,8 @@ def build():
         'rule': {
             'subjects': 'category_map (archive_map.json categories) + subcategory_map (hand, by subcategory id) or '
                         'subcategory_rule (archive_rules.subcategory_sids) + title_classifier for facets still empty '
-                        '(unified subjects.extract_title) + work_parent / work_rebbe / work_genre (unified works.json)',
+                        '(unified subjects.extract_title) + work_parent / work_rebbe / work_genre (unified works.json) + '
+                        'farbrengen_class_year (a farbrengen with no year sid: year:<taught_year>)',
             'clusters': 'overlap_items method size_otzer_A or audio_hm: tier A, joined to the archive recording; '
                         'size_otzer_B, duration_run, audio_hm_unclear: tier B, recorded, not clustered (review)',
             'series': 'the subcategory (else the category) and the speaker; members in upload order. In a '
@@ -509,7 +515,8 @@ def build():
                  'passes': len({r['pass_key'] for r in rows if r['pass_key']}),
                  'works': {k[10:]: v for k, v in sorted(stats.items()) if k.startswith('pass_work_')}},
         'event': {'method': dict(sorted(collections.Counter(r['event_method'] or 'none' for r in rows).items())),
-                  'events': len({r['event_key'] for r in rows if r['event_key']})},
+                  'events': len({r['event_key'] for r in rows if r['event_key']}),
+                  'split_keys': stats['event_split']},
         'review': dict(sorted(collections.Counter(r['kind'] for r in rv).items())),
     }
     shards.write_small_json(os.path.join(DATA, 'archive_ids.json'), summary)
@@ -629,12 +636,35 @@ def passes_and_events(rows, subject_rows, stats):
         for pkey, mm in members.items():
             for i, (_d, _rk, _k, r, how, year) in enumerate(sorted(mm), 1):
                 r['pass_key'], r['pass_year'], r['pass_pos'], r['pass_method'] = pkey, year, i, how
+    # events: a farbrengen's speaker, occasion and class year. With no speaker the upload day is added, since rows of
+    # different speakers share an occasion and year (occasion_year_upload_day). A part number seen twice in one key
+    # means two or more evenings: in upload order (date_ceiling, then key) a repeated part starts the next evening,
+    # keyed `.2`, `.3` (occasion_year_part_split, on every row of a split event).
+    groups = collections.defaultdict(list)
     for r in rows:
         if 'genre:farbrengen' not in r['genre'] or not r['taught_year'] or not r['cal']:
             continue
         days = sorted(s for s in r['cal'] if not (len(s) == 6 and s[4:].isdigit()))
         occ = (days or sorted(r['cal']))[0]
-        r['event_key'], r['event_method'] = f'{r["unified_speaker_id"] or 0}:{occ}:{r["taught_year"]}', 'occasion_year'
+        if r['unified_speaker_id']:
+            groups[(f'{r["unified_speaker_id"]}:{occ}:{r["taught_year"]}', 'occasion_year')].append(r)
+        else:
+            groups[(f'0:{occ}:{r["taught_year"]}:{r["date_ceiling"] or ""}', 'occasion_year_upload_day')].append(r)
+    for (key, method), rs in groups.items():
+        evenings, seen = [[]], set()
+        for r in sorted(rs, key=lambda x: (x['date_ceiling'] or '', x['key'])):
+            if r['part_no'] and r['part_no'] in seen:
+                evenings.append([])
+                seen = set()
+            evenings[-1].append(r)
+            if r['part_no']:
+                seen.add(r['part_no'])
+        if len(evenings) > 1:
+            stats['event_split'] += 1
+        for i, ev in enumerate(evenings, 1):
+            for r in ev:
+                r['event_key'] = key if i == 1 else f'{key}.{i}'
+                r['event_method'] = method if len(evenings) == 1 else 'occasion_year_part_split'
 
 
 if __name__ == '__main__':

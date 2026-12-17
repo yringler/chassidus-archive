@@ -25,8 +25,7 @@
   "frank-ruhl-libre",
   "assistant"
  ],
- "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, adds 18 rows (+2.5%); one farbrengen (c-4up) has no `year` and would reach no page. Take them once the data carries the year: docs/minisites/chasidut-default.md.",
- "select": {"sources": ["hm", "otzer"], 
+ "select": {
   "speaker": 9
  },
  "featured": null,

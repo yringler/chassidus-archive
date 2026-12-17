@@ -227,8 +227,37 @@ def test_committed_deitsch_fields():
     eq(sum(1 for r in hy if 'stub' in r['quality']), 0, 'no Hayom Yom reading is a stub')
     eq(sum(1 for r in hy if any(len(s) == 9 for s in r['cal'])) >= 370, True, 'Hayom Yom readings with a day')
     fb = [r for r in d if 'genre:farbrengen' in r['genre'] and r['event_key']]
-    eq(all(r['event_method'] == 'occasion_year' and r['event_key'].endswith(f':{r["taught_year"]}') for r in fb), True,
+    eq(all(r['event_method'] in ('occasion_year', 'occasion_year_part_split')
+           and r['event_key'].split('.')[0].endswith(f':{r["taught_year"]}') for r in fb), True,
        'farbrengen events are occasion and year')
+
+
+def test_committed_events():
+    rows = shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))
+    ev = {}
+    for r in rows:
+        if r['event_key']:
+            ev.setdefault(r['event_key'], []).append(r)
+    rep = [k for k, rs in ev.items() if len([r['part_no'] for r in rs if r['part_no']]) != len({r['part_no'] for r in rs if r['part_no']})]
+    eq(rep, [], 'no event repeats a part number (a repeat starts the next evening)')
+    nosp = [r for r in rows if r['event_key'] and not r['unified_speaker_id']]
+    eq(all(r['event_method'] in ('occasion_year_upload_day', 'occasion_year_part_split')
+           and r['event_key'].split('.')[0].endswith(':' + (r['date_ceiling'] or '')) for r in nosp), True,
+       'an event with no speaker is keyed by its upload day too')
+    eq(len({r['event_key'] for r in rows if r['event_key'].startswith('58:cal:06-14:5771')}), 2,
+       "R' Deitsch's Purim 5771 is two evenings")
+
+
+def test_committed_farbrengen_year():
+    rows = shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))
+    fb = [r for r in rows if 'genre:farbrengen' in r['genre']]
+    added = [r for r in fb if any(m == 'farbrengen_class_year' for m in r['subject_methods'].values())]
+    eq(len(added) >= 850, True, f'farbrengens given their class year as the year facet ({len(added)})')
+    eq(all(r['year'] == [f'year:{r["taught_year"]}'] and r['subject_methods'][r['year'][0]] == 'farbrengen_class_year'
+           for r in added), True, 'farbrengen_class_year is year:<taught_year>, the only year sid')
+    eq(sum(1 for r in fb if r['taught_year'] and not r['year']), 0, 'every dated farbrengen has a year')
+    eq(sum(1 for r in rows if 'genre:farbrengen' not in r['genre']
+           and 'farbrengen_class_year' in r['subject_methods'].values()), 0, 'only farbrengens get the class year')
 
 
 if __name__ == '__main__':

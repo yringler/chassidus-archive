@@ -27,7 +27,7 @@ chasidut enters at `sites/packages/data` (pipeline d1-15), the way gurari, baras
 | same as | `data/overlap_items/` | tier A `size_otzer_A` 805 (466 h), `audio_hm` 357 (305 h); tier B `size_otzer_B` 131, `audio_hm_unclear` 12, `duration_run` 6 |
 | quality | duration and title | `stub` 42 (under 2 minutes, except in a `short_ok` category: 266 before Hayom Yom was exempted), `deleted` 37 (title נמחק), `no_audio` 8 |
 | pass | a speaker's rows of one work in class-date order: a new pass where the section drops or after a break of months (`archive_rules.passes`) | `pass_method` `section_restart` 2,177, `section_restart_upload` 727, `date_in_pass` 27; 67 passes in 8 speaker-works where the rule holds |
-| event | a farbrengen's occasion (`cal`) and class year (`taught_year`) | `event_method` `occasion_year` 852 rows, 440 events |
+| event | a farbrengen's speaker, occasion (`cal`) and class year (`taught_year`); with no speaker also the upload day; split where a part repeats | `event_method` `occasion_year` 653, `occasion_year_upload_day` 122, `occasion_year_part_split` 77; 852 rows, 493 events |
 
 ### Subjects
 
@@ -85,7 +85,16 @@ Added for the replan of R' Chaim Shalom Deitsch's site (`../../sites/docs/minisi
 
 **Stubs, category-aware** (`archive_map.json` category flag `short_ok`; `archive_rules.quality`). A Hayom Yom reading is 1-5 minutes, so the under-2-minutes stub rule does not apply in that category: 224 readings are restored as real (`stub` 266 → 42) and counted.
 
-**Event** (`event_key`, `event_method` `occasion_year`). The farbrengen a row is part of: `<speaker>:<occasion>:<taught_year>`, the occasion being the row's most specific `cal` sid (a day before a month). 852 rows in 440 events; R' Deitsch 345 of his 491 farbrengen rows, 122 events (Yud-Tes Kislev 5771: 12 parts). Missing: 235 farbrengen rows have no class year, 68 no occasion. Doubtful: where the occasion is only a month (`cal:03`, Kislev: 37 of his rows) several farbrengens of that month and year share one event.
+**Event** (`event_key`, `event_method` `occasion_year`). The farbrengen a row is part of: `<speaker>:<occasion>:<taught_year>`, the occasion being the row's most specific `cal` sid (a day before a month). 852 rows (in 440 events before the two fixes below); R' Deitsch 345 of his 491 farbrengen rows, 122 events (Yud-Tes Kislev 5771: 12 parts). Missing: 235 farbrengen rows have no class year, 68 no occasion. Doubtful: where the occasion is only a month (`cal:03`, Kislev: 37 of his rows) several farbrengens of that month and year share one event.
+
+Two fixes (2026-12-18, found by the farbrengen site's replan; `archive_ids.passes_and_events`, tests `test_committed_events`):
+
+- **No speaker** (`occasion_year_upload_day`). The 122 rows with no speaker were keyed `0:<occasion>:<year>` and fell into 55 events that each merged several speakers (24 Teves 5773 put R' Twersky and R' Gurevitch together). Their key now adds the upload day (`date_ceiling`): `0:cal:04-24:5773:2013-01-28` (24 Teves 5773 is now four events, uploaded on four days from January to June 2013). 122 rows, 94 events. Still doubtful: two speakers' farbrengens of one occasion uploaded on one day stay together; one farbrengen uploaded over two days splits.
+- **A part number repeated** (`occasion_year_part_split`). 11 keys held a part number twice, two or more evenings under one occasion and year (R' Deitsch's Purim 5771: 12 rows, parts 1-4 and 1-8). In upload order (`date_ceiling`, then key) a part already seen starts the next evening, keyed `.2`, `.3`: 77 rows, 25 events (Purim 5771: `58:cal:06-14:5771` 4 parts, `.2` 8 parts). Rows with no part number stay in the evening they follow. Doubtful: evenings whose uploads interleave split at the first repeat, not by evening.
+
+Since both, 852 rows in 493 events, and no event repeats a part number.
+
+**Farbrengen year** (`year` facet, subject method `farbrengen_class_year`; 2026-12-18). A farbrengen is its own text, so its year is when it was held: unified gives every HM farbrengen that year as its `year` sid (5,662 of 5,662 dated HM farbrengens agree with their class year). The site's categories gave no chasidut farbrengen a year, and the sites file farbrengens by year (the `timeline` module, the farbrengen events of `build/derive.ts`). A `genre:farbrengen` row with a class year and no `year` sid now gets `year:<taught_year>`: 902 rows (892 canonical of 1,127 canonical farbrengens). The other 235 have no class year: the title and description state none, or state one more than two years before the upload (`hebrew_date`'s window), e.g. "התוועדות הכנה לג תמוז … שנת תשסח" uploaded in 2014.
 
 **Twin dates** (sites' data build). A canonical otzer or HM recording that states no class year takes the class date of its tier-A chasidut copy (`class_date.method` `from_chasidut_copy`; the copy with a day first): 683 recordings (625 otzer, 58 HM). The ceiling stays the recording's own.
 
