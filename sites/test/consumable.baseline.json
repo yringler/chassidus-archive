@@ -1,8 +1,10 @@
 {
  "R1": {
   "archive": {
-   "page-slice": 1,
-   "page-speaker": 3
+   "page-series-index": 1,
+   "page-slice": 2,
+   "page-speaker": 3,
+   "page-subject page-calendar": 1
   },
   "mini/farbrengen": {
    "site:day": 1
