@@ -3,6 +3,12 @@
     python3 -I chasidut/scripts/audio_check.py                # rebuild data/audio_checks/ + audio_checks.json (no network)
     python3 -I chasidut/scripts/audio_check.py --audio DIR    # fetch + compare pairs not cached yet (DIR: scratch dir)
     python3 -I chasidut/scripts/audio_check.py --draw         # draw the sample again from data/overlap_items (see below)
+    python3 -I chasidut/scripts/audio_check.py --hm-pass build                 # rebuild data/hm_pass/ + hm_pass.json
+    python3 -I chasidut/scripts/audio_check.py --hm-pass stage1                # fetch stage-1 envelopes not on disk
+    python3 -I chasidut/scripts/audio_check.py --hm-pass stage2 --audio DIR    # stage-2 profiles not cached
+
+The HM pass (section "HM pass" below) is not a sample: every item with no size match whose speaker is not R' Deitsch
+is compared with its speaker's HM recordings in two stages; it writes data/hm_pass/, which overlap.py folds in.
 
 The sample is drawn once and frozen in data/audio_checks/ (its rows say which item, stratum and archive recording
 each pair is); a rebuild reads it from there. It was drawn on 2026-12-17 from the overlap_items of that day, before
@@ -40,8 +46,8 @@ Range requests (byte offsets from bytes/second after the ID3v2 tag, so times are
 Verdict per pair: same (score >= SAME), different (< DIFF), unclear otherwise; a pair with no candidate is different.
 Per item: same if any candidate is same; else unclear if any is unclear; else different.
 """
-import argparse, hashlib, json, math, os, random, shutil, subprocess, sys, time, urllib.parse
-from collections import defaultdict
+import argparse, hashlib, json, math, os, random, shutil, subprocess, sys, threading, time, urllib.parse
+from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
@@ -61,7 +67,7 @@ HM_LAG = (-180.0, 120.0)       # HM time - site time searched: head trimmed up t
 HM_D = (-180, 120)             # d strata: HM candidates whose duration - site duration is in this range
 MAX_HM = 6                     # ... the MAX_HM nearest to +3 s (the usual HM excess over otzer/site copies)
 PROF_START_W, PROF_W, PROF_END_MARGIN = 90.0, 120.0, 30.0
-RATE_S = 0.5                  # at most 2 requests a second
+RATE_S = 0.5                  # at most 2 requests a second per host (HostRate)
 UA = 'Mozilla/5.0 (compatible; archive-catalog/1.0)'
 CACHE = os.path.join(PROJ, 'raw', 'audio_check.json')
 OUT_DIR = os.path.join(PROJ, 'data', 'audio_checks')
@@ -185,7 +191,7 @@ def draw():
 
 class Fetcher:
     def __init__(self, cache_dir):
-        self.dir, self.last = cache_dir, 0.0
+        self.dir = cache_dir
         os.makedirs(cache_dir, exist_ok=True)
 
     def get(self, url, a, b):
@@ -195,15 +201,39 @@ class Fetcher:
         if os.path.exists(p) and os.path.getsize(p) > 0:
             with open(p, 'rb') as f:
                 return f.read()
-        for wait in (0, 5, 15, 45):
-            time.sleep(max(wait, self.last + RATE_S - time.time(), 0))
-            self.last = time.time()
-            r = subprocess.run(['curl', '-s', '-f', '-L', '--max-time', '300', '-A', UA, '-r', f'{a}-{b}', '-o', p, q],
-                               capture_output=True)
-            if r.returncode == 0 and os.path.exists(p) and os.path.getsize(p) > 0:
-                with open(p, 'rb') as f:
+        data = range_get(q, a, b, p)
+        return data
+
+
+class HostRate:
+    """At most 1 / RATE_S request starts a second per host, shared by every thread (a token schedule)."""
+    lock, next_t = threading.Lock(), {}
+    count = Counter()
+
+    @classmethod
+    def wait(cls, url):
+        host = urllib.parse.urlsplit(url).netloc
+        with cls.lock:
+            t = max(time.time(), cls.next_t.get(host, 0.0))
+            cls.next_t[host] = t + RATE_S
+            cls.count[host] += 1
+        time.sleep(max(0.0, t - time.time()))
+
+
+def range_get(q, a, b, path=None):
+    """Bytes a..b of the (quoted) URL q by one Range request, backoff 5, 15, 45 s; written to path when given."""
+    for wait in (0, 5, 15, 45):
+        time.sleep(wait)
+        HostRate.wait(q)
+        r = subprocess.run(['curl', '-s', '-f', '-L', '--max-time', '300', '-A', UA, '-r', f'{a}-{b}',
+                            '-o', path or '-', q], capture_output=True)
+        if r.returncode == 0:
+            if path is None and r.stdout:
+                return r.stdout
+            if path and os.path.exists(path) and os.path.getsize(path) > 0:
+                with open(path, 'rb') as f:
                     return f.read()
-        raise RuntimeError(f'curl failed {r.returncode}')
+    raise RuntimeError(f'curl failed {r.returncode}')
 
     def tag_size(self, url):
         h = self.get(url, 0, 9)
@@ -483,12 +513,387 @@ def build(strata, pairs, pops):
     return rows, out
 
 
+# ---------------------------------------------------------------- HM pass: every unmatched item, not a sample
+#
+# Population: items with no file-size match (overlap_items method size_otzer_*) whose speaker is not R' Deitsch
+# (the sample found 0 of 49 of his new items in the archive), including items with no unified speaker.
+# Candidates: the speaker's HM recordings (any speaker's when the item has none) whose duration - the item's is in
+# HMP_D, nearest to HMP_TARGET s first (HM's usual intro), at most HMP_CAP. Stage 1: one S1_W s site window at
+# S1_FRAC of the item against the HM stretch that holds it for HM time - site time = dur_diff + S1_LAG (HM =
+# intro + site[h : D - t] gives offset = dur_diff + t, t the tail trimmed); byte positions are size / duration
+# with no ID3 allowance (HM and site tags are 0-4 KB, under 1 s). Only loudness envelopes are kept
+# (raw/hm_pass/env/), the audio itself is discarded. Stage 2: the three-window hm_profile above, for pairs with
+# stage-1 r >= S1_PASS and for a random S1_CHECK of the rest (hash of seed + pair, so fixed), the check on stage 1's
+# miss rate. Verdict: stage 2's (second-best window, SAME/DIFF) where run, else different (stage-1 r < S1_PASS).
+
+HMP_D = (-180, 120)
+HMP_TARGET, HMP_CAP = 3.8, 8
+S1_W, S1_FRAC, S1_LAG = 90.0, 0.45, (-30.0, 90.0)
+S1_PASS, S1_CHECK = 0.5, 0.05
+HMP_RAW = os.path.join(PROJ, 'raw', 'hm_pass')
+HMP_OUT = os.path.join(PROJ, 'data', 'hm_pass')
+HMP_JSON = os.path.join(PROJ, 'data', 'hm_pass.json')
+
+
+def hmp_population():
+    """(items in the population in key order, {key: [candidate dicts]}, {key: candidates in window before the cap})."""
+    items, ov, recs, media, hm, head = CTX
+    hmr = [r for r in recs.values() if r['src'] == 'hm' and r['duration_s'] and rec_audio(r, media, hm, head)]
+    by_spk = defaultdict(list)
+    for r in hmr:
+        by_spk[r['speaker_id']].append(r)
+    pop = [it for k, it in sorted(items.items()) if not (k in ov and ov[k]['method'].startswith('size_'))
+           and it['unified_speaker_id'] != DEITSCH]
+    cands, n_win = {}, {}
+    for it in pop:
+        d = it['duration_s']
+        if it['mp3_status'] != 200 or (d or 0) < 60:
+            continue
+        pool = by_spk.get(it['unified_speaker_id'], []) if it['unified_speaker_id'] is not None else hmr
+        near = [r for r in pool if HMP_D[0] <= r['duration_s'] - d <= HMP_D[1]]
+        near.sort(key=lambda r: (abs(r['duration_s'] - d - HMP_TARGET), r['rid']))
+        n_win[it['key']] = len(near)
+        cands[it['key']] = [{'rid': r['rid'], 'dur_diff': r['duration_s'] - d, 'rank': i + 1}
+                            for i, r in enumerate(near[:HMP_CAP])]
+    return pop, cands, n_win
+
+
+def hmp_check_pick(key, rid):
+    return int(hashlib.sha1(f'{SEED}:{key}:{rid}'.encode()).hexdigest(), 16) % 10000 < S1_CHECK * 10000
+
+
+def env_path(kind, key, rid=None):
+    return os.path.join(HMP_RAW, 'env', f's{key}.npy' if kind == 's' else f'h{key}_{rid}.npy')
+
+
+def save_env(path, t0, data):
+    import numpy as np
+    e = envelope(data)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'wb') as f:
+        np.save(f, np.r_[t0, e].astype(np.float32))
+    os.replace(tmp, path)
+    return len(data)
+
+
+def s1_site(it):
+    d = it['duration_s']
+    t0, w = S1_FRAC * d, min(S1_W, 0.3 * d)
+    bps = it['mp3_bytes'] / d
+    return t0, w, int(t0 * bps), int((t0 + w) * bps)
+
+
+def s1_fetch_site(it):
+    p = env_path('s', it['key'])
+    if os.path.exists(p):
+        return 0
+    t0, w, a, b = s1_site(it)
+    q = urllib.parse.quote(it['mp3_url'], safe=':/%?=&~+')
+    return save_env(p, t0, range_get(q, a, b))
+
+
+def s1_fetch_hm(it, c):
+    items, ov, recs, media, hm, head = CTX
+    p = env_path('h', it['key'], c['rid'])
+    if os.path.exists(p):
+        return 0
+    url, size, hdur = rec_audio(recs[c['rid']], media, hm, head)
+    t0, w, _, _ = s1_site(it)
+    lo = max(0.0, t0 + c['dur_diff'] + S1_LAG[0])
+    hi = min(float(hdur), t0 + w + c['dur_diff'] + S1_LAG[1])
+    if hi - lo < w:
+        return 0
+    bps = size / hdur
+    q = urllib.parse.quote(url, safe=':/%?=&~+')
+    return save_env(p, lo, range_get(q, int(lo * bps), int(hi * bps)))
+
+
+def s1_score(key, rid):
+    import numpy as np
+    ps, ph = env_path('s', key), env_path('h', key, rid)
+    if not (os.path.exists(ps) and os.path.exists(ph)):
+        return None
+    s, h = np.load(ps).astype(np.float64), np.load(ph).astype(np.float64)
+    b = best_lag(s[1:], h[1:])
+    if b is None:
+        return {'score': None, 'offset_s': None}
+    return {'score': round(float(b[0]), 3), 'offset_s': round(float(h[0] + b[1] * FRAME_S - s[0]), 1)}
+
+
+def hmp_log(entry):
+    p = os.path.join(HMP_RAW, 'runs.json')
+    log = json.load(open(p)) if os.path.exists(p) else []
+    log.append(entry)
+    json.dump(log, open(p, 'w'), indent=1)
+
+
+def hmp_stage1(workers=4):
+    """Fetch the stage-1 envelopes not on disk: site and HM jobs in parallel, HostRate keeping each host <= 2/s."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    items = CTX[0]
+    pop, cands, _ = hmp_population()
+    os.makedirs(os.path.join(HMP_RAW, 'env'), exist_ok=True)
+    jobs = [(s1_fetch_site, (items[k],)) for k, cs in cands.items() if cs and not os.path.exists(env_path('s', k))]
+    jobs += [(s1_fetch_hm, (items[k], c)) for k, cs in cands.items() for c in cs
+             if not os.path.exists(env_path('h', k, c['rid']))]
+    # interleave site jobs among the HM ones so both hosts stay busy
+    site, hmj = [j for j in jobs if j[0] is s1_fetch_site], [j for j in jobs if j[0] is s1_fetch_hm]
+    step = max(1, len(hmj) // max(1, len(site)))
+    order = []
+    for i, j in enumerate(site):
+        order.append(j)
+        order += hmj[i * step:(i + 1) * step]
+    order += hmj[len(site) * step:]
+    print(f'stage 1: {len(site)} site + {len(hmj)} HM windows to fetch', flush=True)
+    t, nbytes, fails, before = time.time(), 0, 0, dict(HostRate.count)
+    with ThreadPoolExecutor(workers) as ex:
+        futs = [ex.submit(fn, *a) for fn, a in order]
+        for i, fu in enumerate(as_completed(futs), 1):
+            try:
+                nbytes += fu.result()
+            except Exception as e:  # not saved: retried next run
+                fails += 1
+                print('fail', str(e)[:200], flush=True)
+            if i % 250 == 0:
+                print(f'{i}/{len(futs)} {time.time() - t:.0f}s {nbytes / 1e9:.2f} GB fails {fails}', flush=True)
+    hmp_log({'stage': 1, 'start': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t)), 'seconds': round(time.time() - t),
+             'jobs': len(futs), 'failed': fails, 'bytes': nbytes,
+             'requests': {h: n - before.get(h, 0) for h, n in HostRate.count.items()}})
+
+
+def hmp_stage2_pairs():
+    pop, cands, _ = hmp_population()
+    out = []
+    for k, cs in cands.items():
+        for c in cs:
+            s = s1_score(k, c['rid'])
+            if s is None:
+                continue
+            if (s['score'] or 0) >= S1_PASS:
+                out.append((k, c, 's1_pass'))
+            elif hmp_check_pick(k, c['rid']):
+                out.append((k, c, 'miss_check'))
+    return out
+
+
+def hmp_stage2(cache_dir, workers=4):
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    items, ov, recs, media, hm, head = CTX
+    p = os.path.join(HMP_RAW, 'stage2.json')
+    cache = json.load(open(p)) if os.path.exists(p) else {}
+    todo = [x for x in hmp_stage2_pairs() if f'{x[0]}:{x[1]["rid"]}' not in cache]
+    print(f'stage 2: {len(todo)} pairs', flush=True)
+    f = Fetcher(cache_dir)
+    lock = threading.Lock()
+    t, fails, before = time.time(), 0, dict(HostRate.count)
+
+    def one(k, c):
+        it = items[k]
+        pr = hm_profile(f, (it['mp3_url'], it['mp3_bytes'], it['duration_s']), rec_audio(recs[c['rid']], media, hm, head))
+        return {'score': profile_score(pr), 'profile': pr}
+    with ThreadPoolExecutor(workers) as ex:
+        futs = {ex.submit(one, k, c): (k, c) for k, c, _ in todo}
+        for i, fu in enumerate(as_completed(futs), 1):
+            k, c = futs[fu]
+            try:
+                r = fu.result()
+                with lock:
+                    cache[f'{k}:{c["rid"]}'] = r
+            except Exception as e:
+                fails += 1
+                print('fail', k, c['rid'], str(e)[:200], flush=True)
+            if i % 25 == 0:
+                print(f'{i}/{len(futs)} {time.time() - t:.0f}s fails {fails}', flush=True)
+                with lock:
+                    json.dump(cache, open(p, 'w'), indent=0, sort_keys=True)
+    json.dump(cache, open(p, 'w'), indent=0, sort_keys=True)
+    hmp_log({'stage': 2, 'start': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t)), 'seconds': round(time.time() - t),
+             'pairs': len(todo), 'failed': fails,
+             'requests': {h: n - before.get(h, 0) for h, n in HostRate.count.items()}})
+
+
+def hmp_build():
+    """data/hm_pass/ rows (one per compared pair, one per item with no audio or no candidate) and hm_pass.json."""
+    items, ov, recs, media, hm, head = CTX
+    names = {r['speaker_id']: r['name_en'] for r in shards.read_shards(os.path.join(ROOT, 'unified', 'data', 'speakers'))}
+    pop, cands, n_win = hmp_population()
+    p2 = os.path.join(HMP_RAW, 'stage2.json')
+    st2 = json.load(open(p2)) if os.path.exists(p2) else {}
+    s2_pairs = {(k, c['rid']): why for k, c, why in hmp_stage2_pairs()}
+    rows = []
+
+    def base(it):
+        return {'n': None, 'key': it['key'], 'unified_speaker_id': it['unified_speaker_id'],
+                'group': 'no_speaker' if it['unified_speaker_id'] is None else 'speaker',
+                'in_window': n_win.get(it['key']), 'capped': (n_win.get(it['key']) or 0) > HMP_CAP,
+                'rank': None, 'rid': None, 'hm_item_id': None, 'dur_diff': None,
+                's1_score': None, 's1_offset_s': None, 'stage2': '', 'score': None, 'win_scores': [], 'win_offsets': [],
+                'method': '', 'verdict': '', 'item_verdict': '', 'head_s': None, 'tail_s': None, 'mid_shift_s': None,
+                'hours': round(it['hours'] or 0, 3)}
+    for it in pop:
+        k = it['key']
+        if k not in cands:
+            rows.append(dict(base(it), method='no_audio', verdict='not_compared'))
+            continue
+        if not cands[k]:
+            rows.append(dict(base(it), method='no_candidate', verdict='different'))
+            continue
+        for c in cands[k]:
+            r = dict(base(it), rank=c['rank'], rid=c['rid'], hm_item_id=recs[c['rid']]['hm_item_id'], dur_diff=c['dur_diff'])
+            s1 = s1_score(k, c['rid'])
+            if s1 is None:
+                r.update(method='not_compared', verdict='not_compared')
+                rows.append(r)
+                continue
+            r['s1_score'], r['s1_offset_s'] = s1['score'], s1['offset_s']
+            why = s2_pairs.get((k, c['rid']), '')
+            x = st2.get(f'{k}:{c["rid"]}')
+            if why and x:
+                pr = x['profile']
+                w = [pr.get(n, {}) for n in ('start', 'mid', 'end')]
+                r.update(stage2=why, score=x['score'], method='envelope_hm_profile', verdict=verdict(x['score']),
+                         win_scores=[v.get('score') for v in w], win_offsets=[v.get('offset_s') for v in w])
+                ok = [v.get('score') is not None and v['score'] >= SAME for v in w]
+                if r['verdict'] == 'same':
+                    if ok[0]:
+                        r['head_s'] = w[0]['offset_s']
+                    if ok[2]:
+                        r['tail_s'] = round(c['dur_diff'] - w[2]['offset_s'], 1)
+                    if ok[0] and ok[2]:
+                        r['mid_shift_s'] = round(w[2]['offset_s'] - w[0]['offset_s'], 1)
+            elif why:
+                r.update(stage2=why, method='not_compared', verdict='not_compared')
+            else:
+                r.update(score=s1['score'], method='envelope_s1',
+                         verdict='unclear' if s1['score'] is None else 'different')
+            rows.append(r)
+    per = defaultdict(list)
+    for r in rows:
+        per[r['key']].append(r['verdict'])
+    iv = {}
+    for k, v in per.items():
+        iv[k] = next((x for x in ('same', 'unclear', 'not_compared', 'different') if x in v))
+    for i, r in enumerate(rows, 1):
+        r['n'], r['item_verdict'] = i, iv[r['key']]
+    # ---- summary
+    spk = lambda it: names.get(it['unified_speaker_id'], '(no speaker)')  # noqa: E731
+
+    def tally(keyf):
+        t = defaultdict(lambda: Counter())
+        for it in pop:
+            for g in keyf(it):
+                v, h = iv[it['key']], it['hours'] or 0
+                t[g]['items'] += 1
+                t[g]['hours'] += h
+                t[g][v + '_items'] += 1
+                t[g][v + '_hours'] += h
+        out = []
+        for g, c in sorted(t.items(), key=lambda kv: -kv[1]['hours']):
+            e = {'group': g}
+            for x in ('items', 'hours', 'same_items', 'same_hours', 'unclear_items', 'unclear_hours',
+                      'different_items', 'different_hours', 'not_compared_items', 'not_compared_hours'):
+                e[x] = round(c[x], 1) if x.endswith('hours') else c[x]
+            out.append(e)
+        return out
+    by_spk = tally(lambda it: [spk(it)])
+    small = [e for e in by_spk if e['hours'] < 20 and e['same_items'] == 0]
+    by_spk = [e for e in by_spk if not (e['hours'] < 20 and e['same_items'] == 0)]
+    if small:
+        agg = {'group': f'({len(small)} other speakers under 20 h with no match)'}
+        for x in small[0]:
+            if x != 'group':
+                agg[x] = round(sum(e[x] for e in small), 1)
+        by_spk.append(agg)
+    cand_rows = [r for r in rows if r['rid'] is not None]
+    s1_rows = [r for r in cand_rows if r['s1_score'] is not None]
+    chk = [r for r in cand_rows if r['stage2'] == 'miss_check' and r['method'] == 'envelope_hm_profile']
+    passed = [r for r in cand_rows if r['stage2'] == 's1_pass' and r['method'] == 'envelope_hm_profile']
+    same = [r for r in cand_rows if r['verdict'] == 'same']
+    hist = Counter(min(9, max(-2, math.floor(r['s1_score'] * 10))) for r in s1_rows)
+    trimmed = [[r['key'], r['rid'], r['dur_diff'], r['head_s'], r['tail_s']] for r in same
+               if (r['head_s'] is not None and not 3.0 <= r['head_s'] <= 4.8) or (r['tail_s'] is not None and abs(r['tail_s']) > 2)
+               or r['head_s'] is None or r['tail_s'] is None]
+    runs = json.load(open(os.path.join(HMP_RAW, 'runs.json'))) if os.path.exists(os.path.join(HMP_RAW, 'runs.json')) else []
+    live = [it for it in pop if it['key'] in cands]
+    out = {'built_by': 'chasidut/scripts/audio_check.py --hm-pass', 'seed': SEED,
+           'rule': {'population': 'items with no file-size match, speaker not R\' Deitsch (58)',
+                    'candidates': f'the speaker\'s HM recordings (all HM when no speaker) with HM - site duration in '
+                                  f'{list(HMP_D)} s, nearest to +{HMP_TARGET} s first, at most {HMP_CAP}',
+                    'stage1': f'{S1_W:.0f} s site window at {S1_FRAC:.0%}; HM offset searched over dur_diff + {list(S1_LAG)} s; '
+                              f'stage 2 when r >= {S1_PASS}, and for {S1_CHECK:.0%} of the rest (miss check)',
+                    'stage2': 'hm_profile: start, mid and end windows over HM time - site time in [-180, 120]; '
+                              'score = second-best window', 'thresholds': {'same': SAME, 'different': DIFF}},
+           'population': {'items': len(pop), 'hours': round(sum(it['hours'] or 0 for it in pop), 1),
+                          'no_audio_or_short': len(pop) - len(live),
+                          'with_speaker': sum(1 for it in pop if it['unified_speaker_id'] is not None),
+                          'no_speaker': sum(1 for it in pop if it['unified_speaker_id'] is None),
+                          'live': len(live), 'no_candidate': sum(1 for k in cands if not cands[k]),
+                          'no_candidate_hours': round(sum(items[k]['hours'] or 0 for k in cands if not cands[k]), 1),
+                          'capped': sum(1 for k in cands if n_win[k] > HMP_CAP),
+                          'capped_with_speaker': sum(1 for k in cands if n_win[k] > HMP_CAP and items[k]['unified_speaker_id'] is not None)},
+           'pairs': {'candidates': len(cand_rows), 'stage1_scored': len(s1_rows),
+                     'stage1_hist': {f'{b / 10:.1f}': hist[b] for b in sorted(hist)},
+                     'stage2_s1_pass': len(passed), 'stage2_miss_check': len(chk),
+                     'not_compared': sum(1 for r in cand_rows if r['verdict'] == 'not_compared'),
+                     'verdicts': dict(Counter(r['verdict'] for r in cand_rows))},
+           'miss_check': {'pairs': len(chk), 'same': sum(1 for r in chk if r['verdict'] == 'same'),
+                          'unclear': sum(1 for r in chk if r['verdict'] == 'unclear'),
+                          'same_rate_95': wilson(sum(1 for r in chk if r['verdict'] == 'same'), len(chk)),
+                          'max_score': max((r['score'] for r in chk if r['score'] is not None), default=None),
+                          'pass_same': sum(1 for r in passed if r['verdict'] == 'same'),
+                          'pass_different': sum(1 for r in passed if r['verdict'] == 'different'),
+                          'same_min_s1': min((r['s1_score'] for r in same), default=None)},
+           'items': {'same': sum(1 for it in pop if iv[it['key']] == 'same'),
+                     'same_hours': round(sum(it['hours'] or 0 for it in pop if iv[it['key']] == 'same'), 1),
+                     'unclear': sum(1 for it in pop if iv[it['key']] == 'unclear'),
+                     'not_compared': sum(1 for it in pop if iv[it['key']] == 'not_compared'),
+                     'same_pairs_per_item_gt1': sum(1 for k in per if per[k].count('same') > 1)},
+           'hm_vs_site': {'same_pairs': len(same),
+                          'head_s_quartiles': quart([r['head_s'] for r in same if r['head_s'] is not None]),
+                          'tail_s_quartiles': quart([r['tail_s'] for r in same if r['tail_s'] is not None]),
+                          'mid_shift_abs_gt_2': sum(1 for r in same if r['mid_shift_s'] is not None and abs(r['mid_shift_s']) > 2),
+                          'dur_diff_quartiles': quart([r['dur_diff'] for r in same]),
+                          'trimmed_or_odd': len(trimmed), 'trimmed_examples': trimmed[:40]},
+           'by_speaker': by_spk,
+           'by_category': tally(lambda it: it['categories'] or ['(none)']),
+           'runs': runs}
+    return rows, out
+
+
+def quart(v):
+    v = sorted(v)
+    if not v:
+        return []
+    return [v[0], v[len(v) // 4], v[len(v) // 2], v[3 * len(v) // 4], v[-1]]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--audio', metavar='DIR', help='fetch and compare pairs not cached; fragments go to DIR')
     ap.add_argument('--draw', action='store_true', help='draw the sample again from data/overlap_items')
+    ap.add_argument('--hm-pass', choices=('plan', 'stage1', 'stage2', 'build'),
+                    help='the HM pass over every unmatched item (see the HM pass section); stage2 needs --audio DIR')
+    ap.add_argument('--workers', type=int, default=4)
     a = ap.parse_args()
     load()
+    if a.hm_pass:
+        if a.hm_pass == 'plan':
+            pop, cands, n_win = hmp_population()
+            print(json.dumps({'population': len(pop), 'live': len(cands), 'pairs': sum(map(len, cands.values())),
+                              'no_candidate': sum(1 for v in cands.values() if not v),
+                              'capped': sum(1 for k in n_win if n_win[k] > HMP_CAP)}))
+        elif a.hm_pass == 'stage1':
+            hmp_stage1(a.workers)
+        elif a.hm_pass == 'stage2':
+            if not a.audio:
+                sys.exit('--hm-pass stage2 needs --audio DIR (fragment cache)')
+            hmp_stage2(a.audio, a.workers)
+        rows, out = hmp_build()
+        shards.write_shards(HMP_OUT, rows, 'n', shard_rows=600, built_by='chasidut/scripts/audio_check.py --hm-pass')
+        shards.write_small_json(HMP_JSON, out)
+        print(json.dumps({k: out[k] for k in ('population', 'pairs', 'miss_check', 'items')}, ensure_ascii=False))
+        return
     if a.draw or not os.path.exists(os.path.join(OUT_DIR, 'manifest.json')):
         st, pairs, pops = draw()
         strata = {k: [it['key'] for it in v] for k, v in st.items()}

@@ -1,0 +1,121 @@
+{
+ "built_by":"chasidut/scripts/audio_check.py --hm-pass",
+ "seed":20261217,
+ "rule":{
+  "population":"items with no file-size match, speaker not R' Deitsch (58)",
+  "candidates":"the speaker's HM recordings (all HM when no speaker) with HM - site duration in [-180, 120] s, nearest to +3.8 s first, at most 8",
+  "stage1":"90 s site window at 45%; HM offset searched over dur_diff + [-30.0, 90.0] s; stage 2 when r >= 0.5, and for 5% of the rest (miss check)",
+  "stage2":"hm_profile: start, mid and end windows over HM time - site time in [-180, 120]; score = second-best window",
+  "thresholds":{
+   "same":0.7,
+   "different":0.4
+  }
+ },
+ "population":{
+  "items":4460,
+  "hours":3735.8,
+  "no_audio_or_short":28,
+  "with_speaker":3702,
+  "no_speaker":758,
+  "live":4432,
+  "no_candidate":1552,
+  "no_candidate_hours":1459.1,
+  "capped":2083,
+  "capped_with_speaker":1421
+ },
+ "pairs":{
+  "candidates":19331,
+  "stage1_scored":0,
+  "stage1_hist":{},
+  "stage2_s1_pass":0,
+  "stage2_miss_check":0,
+  "not_compared":19331,
+  "verdicts":{
+   "not_compared":19331
+  }
+ },
+ "miss_check":{
+  "pairs":0,
+  "same":0,
+  "unclear":0,
+  "same_rate_95":[null,null],
+  "max_score":null,
+  "pass_same":0,
+  "pass_different":0,
+  "same_min_s1":null
+ },
+ "items":{
+  "same":0,
+  "same_hours":0,
+  "unclear":0,
+  "not_compared":2908,
+  "same_pairs_per_item_gt1":0
+ },
+ "hm_vs_site":{
+  "same_pairs":0,
+  "head_s_quartiles":[],
+  "tail_s_quartiles":[],
+  "mid_shift_abs_gt_2":0,
+  "dur_diff_quartiles":[],
+  "trimmed_or_odd":0,
+  "trimmed_examples":[]
+ },
+ "by_speaker":[
+  {"group":"(no speaker)","items":758,"hours":728.2,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":31,"different_hours":101.5,"not_compared_items":727,"not_compared_hours":626.6},
+  {"group":"Reb Sholom Ber Levin","items":820,"hours":446.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":728,"different_hours":401.3,"not_compared_items":92,"not_compared_hours":45.3},
+  {"group":"Reb Yoel Kahn","items":535,"hours":427.8,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":18,"different_hours":45.6,"not_compared_items":517,"not_compared_hours":382.2},
+  {"group":"Reb Mendel Wechter","items":836,"hours":392.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":208,"different_hours":73.9,"not_compared_items":628,"not_compared_hours":318.3},
+  {"group":"Reb Zalman Gopin","items":263,"hours":290.5,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":19,"different_hours":47.8,"not_compared_items":244,"not_compared_hours":242.7},
+  {"group":"Reb Shlomo Kaplan","items":254,"hours":257.9,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":14,"different_hours":32.3,"not_compared_items":240,"not_compared_hours":225.7},
+  {"group":"Reb Yekusiel Farkash","items":107,"hours":103.4,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":106,"different_hours":102.7,"not_compared_items":1,"not_compared_hours":0.6},
+  {"group":"Reb Noson Gurary","items":93,"hours":90.3,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":8,"different_hours":7.9,"not_compared_items":85,"not_compared_hours":82.4},
+  {"group":"Reb Shlomo Zarchi","items":41,"hours":78.0,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":28,"different_hours":66.3,"not_compared_items":13,"not_compared_hours":11.8},
+  {"group":"Reb Zushe Alperovitz","items":33,"hours":69.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":29,"different_hours":65.2,"not_compared_items":4,"not_compared_hours":4.4},
+  {"group":"Reb Leima Wilhelm","items":49,"hours":64.7,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":8,"different_hours":21.8,"not_compared_items":41,"not_compared_hours":42.9},
+  {"group":"Reb Shabtai Slavaticki","items":74,"hours":64.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":63,"different_hours":54.5,"not_compared_items":11,"not_compared_hours":10.1},
+  {"group":"Reb Yosef Yitzchok Ofen","items":53,"hours":59.5,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":4,"different_hours":9.7,"not_compared_items":49,"not_compared_hours":49.8},
+  {"group":"Reb Yisroel Friedman","items":37,"hours":56.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":26,"different_hours":45.1,"not_compared_items":11,"not_compared_hours":11.5},
+  {"group":"Reb Yechezkel Sofer","items":39,"hours":54.4,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":22,"different_hours":34.9,"not_compared_items":17,"not_compared_hours":19.5},
+  {"group":"Reb Shalom Charitonov","items":52,"hours":50.7,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":8,"different_hours":13.1,"not_compared_items":44,"not_compared_hours":37.6},
+  {"group":"Reb Moshe Eliyohu Gourarie","items":52,"hours":48.8,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":2,"different_hours":4.2,"not_compared_items":50,"not_compared_hours":44.7},
+  {"group":"Reb Yosef Segal","items":45,"hours":43.9,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":30,"different_hours":30.0,"not_compared_items":15,"not_compared_hours":13.9},
+  {"group":"Reb Nachman Schapiro","items":27,"hours":38.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":10,"different_hours":22.7,"not_compared_items":17,"not_compared_hours":16.0},
+  {"group":"Reb Yosef Klyne","items":18,"hours":35.8,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":9,"different_hours":26.0,"not_compared_items":9,"not_compared_hours":9.9},
+  {"group":"Reb Leibel Altein","items":33,"hours":30.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":33,"not_compared_hours":30.1},
+  {"group":"Reb Asher Farkash","items":22,"hours":28.0,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":15,"different_hours":22.8,"not_compared_items":7,"not_compared_hours":5.2},
+  {"group":"Reb Pinye Korf","items":16,"hours":21.5,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":8,"different_hours":12.7,"not_compared_items":8,"not_compared_hours":8.8},
+  {"group":"Reb Menachem Mendel Gluckowski","items":11,"hours":20.3,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":11,"different_hours":20.3,"not_compared_items":0,"not_compared_hours":0},
+  {"group":"(51 other speakers under 20 h with no match)","items":192,"hours":233.8,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":147,"different_hours":197.2,"not_compared_items":45,"not_compared_hours":36.6}
+ ],
+ "by_category":[
+  {"group":"התוועדויות","items":644,"hours":1196.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":301,"different_hours":736.2,"not_compared_items":343,"not_compared_hours":460.3},
+  {"group":"הלכה","items":938,"hours":607.7,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":765,"different_hours":484.9,"not_compared_items":173,"not_compared_hours":122.8},
+  {"group":"פרשת השבוע","items":414,"hours":287.2,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":85,"different_hours":63.4,"not_compared_items":329,"not_compared_hours":223.8},
+  {"group":"מאמרי הרבי","items":251,"hours":205.8,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":13,"different_hours":12.8,"not_compared_items":238,"not_compared_hours":192.9},
+  {"group":"מועדי השנה","items":244,"hours":197.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":32,"different_hours":26.1,"not_compared_items":212,"not_compared_hours":171.0},
+  {"group":"תורה אור","items":292,"hours":179.5,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":25,"different_hours":12.2,"not_compared_items":267,"not_compared_hours":167.3},
+  {"group":"ליקוטי תורה","items":291,"hours":171.3,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":23,"different_hours":11.6,"not_compared_items":268,"not_compared_hours":159.7},
+  {"group":"מאמרי חסידות","items":200,"hours":157.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":7,"different_hours":4.0,"not_compared_items":193,"not_compared_hours":153.6},
+  {"group":"מיוחדים","items":400,"hours":157.3,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":221,"different_hours":65.4,"not_compared_items":179,"not_compared_hours":91.9},
+  {"group":"תניא - ספר של בינונים","items":227,"hours":150.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":1,"different_hours":0.3,"not_compared_items":226,"not_compared_hours":149.8},
+  {"group":"נושאים שונים","items":142,"hours":103.9,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":41,"different_hours":21.0,"not_compared_items":101,"not_compared_hours":82.9},
+  {"group":"ספר דרך מצוותיך","items":102,"hours":92.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":1,"different_hours":0.7,"not_compared_items":101,"not_compared_hours":91.9},
+  {"group":"תניא - שער היחוד והאמונה","items":89,"hours":83.6,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":1,"different_hours":0.7,"not_compared_items":88,"not_compared_hours":82.9},
+  {"group":"תניא - אגרת הקודש","items":54,"hours":30.9,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":54,"not_compared_hours":30.9},
+  {"group":"נושאים בחסידות","items":39,"hours":19.9,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":17,"different_hours":2.9,"not_compared_items":22,"not_compared_hours":16.9},
+  {"group":"(none)","items":36,"hours":19.3,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":2,"different_hours":2.2,"not_compared_items":34,"not_compared_hours":17.1},
+  {"group":"סידור עם דאח","items":19,"hours":19.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":13,"different_hours":13.1,"not_compared_items":6,"not_compared_hours":6.1},
+  {"group":"הדרנים על הרמבם","items":19,"hours":16.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":1,"different_hours":0.3,"not_compared_items":18,"not_compared_hours":15.8},
+  {"group":"קונטרס העבודה","items":15,"hours":13.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":15,"not_compared_hours":13.1},
+  {"group":"תפילה","items":10,"hours":8.4,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":2,"different_hours":1.2,"not_compared_items":8,"not_compared_hours":7.3},
+  {"group":"תניא - אגרת התשובה","items":9,"hours":4.8,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":9,"not_compared_hours":4.8},
+  {"group":"קונטרוס עץ החיים","items":6,"hours":4.7,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":6,"not_compared_hours":4.7},
+  {"group":"שונות","items":10,"hours":4.2,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":10,"not_compared_hours":4.2},
+  {"group":"קונטרוס התפילה","items":3,"hours":2.5,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":3,"not_compared_hours":2.5},
+  {"group":"היום יום","items":2,"hours":1.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":2,"not_compared_hours":1.1},
+  {"group":"תניא - קונטרס אחרון","items":2,"hours":0.9,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":2,"not_compared_hours":0.9},
+  {"group":"תהילים עם רשי","items":1,"hours":0.3,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":0,"different_hours":0,"not_compared_items":1,"not_compared_hours":0.3},
+  {"group":"כתבי מהרל מפראג","items":1,"hours":0.1,"same_items":0,"same_hours":0,"unclear_items":0,"unclear_hours":0,"different_items":1,"different_hours":0.1,"not_compared_items":0,"not_compared_hours":0}
+ ],
+ "runs":[]
+}

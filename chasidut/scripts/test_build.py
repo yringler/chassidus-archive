@@ -81,7 +81,7 @@ def test_mp3_bitrate():
 
 def test_data():
     d = os.path.join(PROJ, 'data')
-    for t in ('items', 'subcategories', 'overlap_items', 'audio_checks'):
+    for t in ('items', 'subcategories', 'overlap_items', 'audio_checks', 'hm_pass'):
         if os.path.exists(os.path.join(d, t, 'manifest.json')):
             errs = shards.verify(os.path.join(d, t))
             assert not errs, errs
@@ -123,6 +123,39 @@ def test_audio_checks():
     for st, sm in summ['strata'].items():
         assert sm['items'] == sum(1 for (s, _) in per if s == st) == summ['sample_sizes'][st], st
         assert sm['same'] + sm['different'] + sm['unclear'] == sm['items'], st
+
+
+def test_hm_pass():
+    """HM pass rows: verdicts follow the thresholds and the two-stage rule, item verdicts follow pair verdicts, and
+    overlap_items' audio_hm rows are exactly the items the pass calls same (unless a size match came first)."""
+    d = os.path.join(PROJ, 'data')
+    if not os.path.exists(os.path.join(d, 'hm_pass', 'manifest.json')):
+        return
+    import json
+    summ = json.load(open(os.path.join(d, 'hm_pass.json'), encoding='utf-8'))
+    same, diff = summ['rule']['thresholds']['same'], summ['rule']['thresholds']['different']
+    rows = shards.read_shards(os.path.join(d, 'hm_pass'))
+    per = {}
+    for r in rows:
+        if r['method'] == 'envelope_hm_profile':
+            assert r['stage2'] in ('s1_pass', 'miss_check'), r['n']
+            want = 'unclear' if r['score'] is None else 'same' if r['score'] >= same else 'different' if r['score'] < diff else 'unclear'
+            assert r['verdict'] == want, r['n']
+        elif r['method'] == 'envelope_s1':
+            assert r['stage2'] == '' and r['verdict'] in ('different', 'unclear') and (r['s1_score'] is None or r['s1_score'] < 0.5), r['n']
+        elif r['method'] == 'no_candidate':
+            assert r['rid'] is None and r['verdict'] == 'different', r['n']
+        per.setdefault(r['key'], []).append(r)
+    for k, rs in per.items():
+        v = [r['verdict'] for r in rs]
+        want = next(x for x in ('same', 'unclear', 'not_compared', 'different') if x in v)
+        assert all(r['item_verdict'] == want for r in rs), k
+    assert summ['items']['same'] == sum(1 for rs in per.values() if rs[0]['item_verdict'] == 'same')
+    ov = {r['key']: r for r in shards.read_shards(os.path.join(d, 'overlap_items'))}
+    for k, rs in per.items():
+        if rs[0]['item_verdict'] == 'same':
+            assert k in ov and (ov[k]['method'] == 'audio_hm' or ov[k]['method'].startswith('size_')), k
+    assert all(per.get(k, [{}])[0].get('item_verdict') == 'same' for k, o in ov.items() if o['method'] == 'audio_hm')
 
 
 if __name__ == '__main__':

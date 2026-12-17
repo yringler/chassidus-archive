@@ -27,8 +27,11 @@ Reads chasidut/data/items and unified/data/recordings + speakers; writes chasidu
    encoded_by naming chasidut. Tier A: difference in SIZE_A_LO..SIZE_A_HI. Control: the same test in bands of the
    same width elsewhere (CONTROL_BANDS) gives the chance count. An HM recording in the same unified cluster as a
    matched otzer recording is the same recording too (`hm_rids`).
-5. Per item (data/overlap_items/) and per teacher / speaker / category (overlap.json `by_*`): in_archive =
-   size match; probably = duration run only; new = neither.
+5. HM audio pass (data/hm_pass/, built by audio_check.py --hm-pass; skipped when absent): an item with no size match
+   whose pass verdict is same is in_archive, method audio_hm; unclear is probably, method audio_hm_unclear; a duration
+   run whose every run recording the pass compared and found different is dropped (refuted).
+6. Per item (data/overlap_items/) and per teacher / speaker / category (overlap.json `by_*`): in_archive =
+   size match or audio_hm; probably = duration run (not refuted) or audio_hm_unclear; new = none of these.
 """
 import bisect, json, os, sys
 from collections import Counter, defaultdict
@@ -142,6 +145,8 @@ def run():
             'real_by_src': dict(Counter('+'.join(r['srcs']) for r in run_rows)),
             'real_by_speaker': dict(Counter(str(r['unified_speaker_id']) for r in run_rows).most_common())}
 
+    by_key_h = {it['key']: it['hours'] or 0 for it in items}
+
     # 4. file size against otzer media
     size_res, size_ctrl = size_match(items, recs)
     size_test = {'rule': f'otzer filesize - site mp3 bytes in [{SIZE_LO},{SIZE_HI}] (tier A [{SIZE_A_LO},{SIZE_A_HI}]); '
@@ -152,11 +157,25 @@ def run():
                  'hours': round(sum((it['hours'] or 0) for it in items if it['key'] in size_res), 1),
                  'with_hm_copy': sum(1 for v in size_res.values() if v['hm_rids'])}
 
-    # 5. per item
+    # 5. per item, with the HM audio pass (data/hm_pass/, audio_check.py --hm-pass) where it has been built
     run_by_key = {r['key']: r for r in run_rows}
-    rows = []
+    hmp = hm_pass()
+    rows, refuted = [], 0
     for it in items:
-        sm, rr = size_res.get(it['key']), run_by_key.get(it['key'])
+        sm, rr, hp = size_res.get(it['key']), run_by_key.get(it['key']), hmp.get(it['key'])
+        if hp and not sm and hp['verdict'] == 'same':
+            rows.append({'key': it['key'], 'kind': it['kind'], 'id': it['id'], 'unified_speaker_id': it['unified_speaker_id'],
+                         'status': 'in_archive', 'method': 'audio_hm', 'otzer_media_id': None, 'rids': hp['rids'][:6],
+                         'hm_rids': hp['rids'][:6], 'size_diff': None, 'dur_diff': hp['dur_diff'], 'audio_score': hp['score']})
+            continue
+        if hp and not sm and hp['verdict'] == 'unclear':
+            rows.append({'key': it['key'], 'kind': it['kind'], 'id': it['id'], 'unified_speaker_id': it['unified_speaker_id'],
+                         'status': 'probably', 'method': 'audio_hm_unclear', 'otzer_media_id': None, 'rids': hp['rids'][:6],
+                         'hm_rids': hp['rids'][:6], 'size_diff': None, 'dur_diff': hp['dur_diff'], 'audio_score': hp['score']})
+            continue
+        if rr and not sm and hp and hp['verdict'] == 'different' and set(rr['rids']) <= hp['compared']:
+            refuted += 1          # every run recording was compared by audio and none is the same
+            continue
         if not sm and not rr:
             continue
         rows.append({'key': it['key'], 'kind': it['kind'], 'id': it['id'], 'unified_speaker_id': it['unified_speaker_id'],
@@ -165,7 +184,16 @@ def run():
                      'otzer_media_id': sm['otzer_media_id'] if sm else None,
                      'rids': (sm['rids'] if sm else rr['rids'])[:6],
                      'hm_rids': sm['hm_rids'][:6] if sm else [],
-                     'size_diff': sm['size_diff'] if sm else None, 'dur_diff': sm['dur_diff'] if sm else None})
+                     'size_diff': sm['size_diff'] if sm else None, 'dur_diff': sm['dur_diff'] if sm else None,
+                     'audio_score': None})
+    runs['refuted_by_hm_pass'] = refuted
+    hm_test = {'rule': 'audio_check.py --hm-pass: items with no size match (not R\' Deitsch) against their speaker\'s HM '
+                       'recordings by loudness envelope; audio_hm = a pair scored same (r >= 0.7 over two of three windows)',
+               'items_compared': len(hmp),
+               'audio_hm': sum(1 for r in rows if r['method'] == 'audio_hm'),
+               'audio_hm_hours': round(sum(by_key_h.get(r['key'], 0) for r in rows if r['method'] == 'audio_hm'), 1),
+               'audio_hm_unclear': sum(1 for r in rows if r['method'] == 'audio_hm_unclear'),
+               'duration_runs_refuted': refuted} if hmp else None
     shards.write_shards(os.path.join(PROJ, 'data', 'overlap_items'), rows, 'key', shard_rows=1000,
                         built_by='chasidut/scripts/overlap.py')
     status = {r['key']: r['status'] for r in rows}
@@ -199,6 +227,7 @@ def run():
            'duration_test': test,
            'duration_runs': runs,
            'size_test': size_test,
+           'hm_audio_pass': hm_test,
            'total': total,
            'by_teacher_list': by_teacher,
            'by_category': by_category,
@@ -208,6 +237,25 @@ def run():
                             {'by_speaker': by_speaker, 'floor_by_unified_speaker': speakers})
     shards.write_small_json(os.path.join(PROJ, 'data', 'overlap.json'), out)
     print(json.dumps(out['totals'], ensure_ascii=False), json.dumps(runs), json.dumps(size_test), json.dumps(total))
+
+
+def hm_pass():
+    """{item key: {verdict, rids (same pairs, else best), score, dur_diff, compared rids}} from data/hm_pass/, or {}."""
+    d = os.path.join(PROJ, 'data', 'hm_pass')
+    if not os.path.exists(os.path.join(d, 'manifest.json')):
+        return {}
+    out = {}
+    for r in shards.read_shards(d):
+        if r['rid'] is None or r['verdict'] == 'not_compared':
+            continue
+        e = out.setdefault(r['key'], {'verdict': r['item_verdict'], 'rids': [], 'score': None, 'dur_diff': None,
+                                      'compared': set()})
+        e['compared'].add(r['rid'])
+        if r['verdict'] == e['verdict'] and r['verdict'] in ('same', 'unclear'):
+            e['rids'].append(r['rid'])
+            if e['score'] is None or (r['score'] or 0) > e['score']:
+                e['score'], e['dur_diff'] = r['score'], r['dur_diff']
+    return out
 
 
 def size_match(items, recs):
