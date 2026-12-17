@@ -220,3 +220,5 @@ Playback is a separate gap: 725 of the 732 have no R2 copy yet and link to video
 6. **Language for R' Wechter's 364 rows** (none today): a hand decision or a rule from his other rows. *Recommended: decide by listening to a sample, then `override`.*
 
 **Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
+
+**Owner, 2026-12-17:** R' Wechter's 364 chasidut.net Torah Or / Likkutei Torah classes belong on this site. Build order: once the pipeline gives chasidut rows `piece_sid`, unpin and build this site, then switch wechter's Torah Or / Likkutei Torah pages to hand off here (likkutei-torah decision 5).

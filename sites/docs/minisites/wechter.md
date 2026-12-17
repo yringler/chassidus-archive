@@ -334,3 +334,5 @@ Home doors (each count equals the header of the page it opens): Tanya 114, Maama
 
 `npm run build:mini -- --site wechter`; `npx vitest run minisites` (16 files, 113 tests); `npm run typecheck`; `test:checks`; `check:consumable` (0 cells above the baseline, no failure in `mini/wechter`); `check:pages` (0 lists over 2 pages); `check:links` (0 broken); `check:mini -- --no-shots` (all pass); `outbound:mini` (`test/outbound.json` rewritten). `find dist/mini/wechter -type d -name page`: `yiddish`, `years/5777`, `years/5785`, `years/undated`.
 
+
+**Owner, 2026-12-17:** his Torah Or / Likkutei Torah classes belong on the likkutei-torah site. Once that site is built with chasidut.net, `/torah-or/` and `/likkutei-torah/` here hand off to it instead of repeating it (likkutei-torah decision 5); `/parsha/` keeps linking both.
