@@ -11,6 +11,10 @@
 - Hebrew text is UTF-8. Exported or small committed CSVs carry a UTF-8 BOM; JSONL shards do not.
 - When you add findings, put them in the project's folder and update its `README.md` table and `index.json`.
 
+## Adding a new source
+
+Before ingesting a new site, Drive or channel, read [INGESTING.md](INGESTING.md): the owner's order of work (catalog → overlap in hours, confirmed by audio → link or copy byte for byte to R2 under readable folders with a committed id→key map → data → mini-site review → resync runbook) and the decisions already made.
+
 ## Data first: sites never parse text
 
 The owner works data-first. **The data is the most important part of this repository.** The sites and the code are views generated from it: they could be deleted tomorrow and rebuilt differently, by another agent or another person, and nothing would be lost as long as the data is good. A UI can be made up from nothing; the data has to come from somewhere. Good data also guides whoever builds on it: an agent reading clear, well-documented fields builds something that uses them. So effort spent making the data complete, structured and documented is worth more than effort spent in any one site.

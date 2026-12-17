@@ -18,3 +18,5 @@ This is a monorepo for archiving and migrating Chassidus content. Each top-level
 | [drive-sync/](drive-sync/README.md) | Tooling, not an archive: the re-runnable Drive → R2 sync and audio normalizer used by gurari/ and baras/ |
 | [sites/](sites/README.md) | Design for four public websites on Cloudflare Workers over the data above: a prerendered static archive, an interactive explorer, a landing page and a mini-site collection, with one shared data layer. Design docs and build plan only; no site code yet |
 | [downloader/](downloader/README.md) | Tooling, not an archive: a desktop app (Windows, Mac, Linux; .NET 10 + Avalonia) for finding shiurim in the archive by sefer, topic, day, speaker, series or search, and downloading the chosen ones. Reads the archive site's open data (`/data/v1/`); no download-everything button |
+
+Adding a new source: [INGESTING.md](INGESTING.md).
