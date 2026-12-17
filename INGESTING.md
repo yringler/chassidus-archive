@@ -55,6 +55,28 @@ Owner, 2026-12-17: "I like folders and file names."
 - **Flag, don't drop:** stubs, "deleted" items and items that disappear from the source stay in the data with a status.
 - **Fix data gaps upstream** when a site needs a field: grouping, part numbers, dates, language. Never in the site.
 
+### The data points every recording needs
+
+Owner, 2026-12-17: these fields matter. On chasidut.net the first pass left many of them empty. Nine mini-site replans then had to wait on them before building. A row can reach the archive with only a title and a speaker, but no site can organize it.
+
+So at ingest, aim for every field below. Then put a **coverage table** (rows and hours with the field, by speaker) in the project's ingest doc before calling the ingest done. Each field derived from text carries its `*_method`.
+
+| Field | What it is | Pitfalls seen |
+|---|---|---|
+| **Speaker** | who teaches | Site-wide uploader accounts post for many teachers, so an uploader is not a speaker. File names carry a teacher's name forward from the previous upload code (HM mr494, mr504, mr508). Check part lengths, bitrate and where the source files it before trusting a name. |
+| **Spoken language** | Hebrew, Yiddish or English, per recording | Decide it per series, and check it by audio where unstated. Never infer it from the teacher's usual language: many teach in two. A language-organized site drops rows that have none. |
+| **Date taught** (`taught_year`, full date where known) | when the class was given | Keep it separate from the **upload date** and from the **year of the text** (the `year` facet: "שנת תשעט" in a title is usually the class year). A farbrengen's `year` is the year it was held. Two-letter years ("סט") need a rule and a method. |
+| **Work → section → piece** | sefer, then chapter or parsha, then the maamar or sicha (ד"ה) | A parsha alone is not enough: maamar pages need `piece_sid`. Hemshech classes need the maamar they study (`hemshech_*`). Classes filed under the wrong parsha exist; check them. |
+| **Series, part and order** | the class run, part number, `series_pos` | Upload order is not teaching order. Repeated part numbers mean two runs or two evenings. |
+| **Course and pass** | what a reader would call a course; one run through a work in one year | A source's category or subcategory is often **not** a course (one chapter, one occasion, one month). Record the series' `shape` (course, section, topic, occasion, recurring, collection), and record passes for yearly cycles. |
+| **Genre** | maamar, sicha, farbrengen, halacha, daily, … | Map it from categories. A "maamarim" category with no `genre:maamar` sends classes to the wrong band. |
+| **Occasion and event** | calendar day (`cal`), and for a farbrengen one `event` (speaker + occasion + year + evening) | Rows with no speaker must not merge different speakers into one event. Split an event when a part number repeats. |
+| **Duplicates** | `canonical` and tier, against otzer, HM and every other source | Confirm by audio (§2). Length matches alone are chance-level, so always run a control. |
+| **Status** | stub, deleted, missing from source | Flag it, don't drop it (above). |
+| **Audio** | link or R2 key, duration, bitrate, `method` (as-is or derived from video) | Record where it plays today and where it will play. |
+
+When a mini-site replan or judge finds a field missing, add the gap to this table's "Pitfalls" so the next ingest gets it the first time.
+
 ## 6. Speakers and mini-sites after a big ingest
 
 - **Speakers newly over 250 h** (AGENTS.md "Speaker mini-sites"): the owner leans towards a site for everyone over 250 h, **unless there's a good reason not to** (owner, 2026-12-18):
