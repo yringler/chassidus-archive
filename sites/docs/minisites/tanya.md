@@ -102,9 +102,9 @@ Items 1–4, 6 and 7 of the list in the concept doc. Specific: Likkutei Amarim s
 - A gurari row with a tier-A HM crosswalk appears once and plays from `chassidus.torahlearningtools.com/gurari/`.
 - Audio keeps playing while moving from chapter 3 to chapter 4.
 
-## Replan 2026-12 (pending owner review)
+## Replan 2026-12 (accepted 2026-12-17)
 
-**Status: a plan, pending owner review. No site code has changed.** chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)). With it this site grows from 4,108 rows / 2,926 h to **7,094 / 4,463 h** (+73% / +53%). It is pinned to `"sources": ["hm", "otzer"]` until this plan is built. The owner's direction (INGESTING.md §6): with large growth, replan; keep what works, add what is new, or take a fresh look where the new data calls for it.
+**Status: accepted by the owner (2026-12-17) and built; see "Built 2026-12" below.** chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)). With it this site grows from 4,108 rows / 2,926 h to **7,094 / 4,463 h** (+73% / +53%). It was pinned to `"sources": ["hm", "otzer"]` until this plan was built; the pin is gone. The owner's direction (INGESTING.md §6): with large growth, replan; keep what works, add what is new, or take a fresh look where the new data calls for it.
 
 **Recommendation: extend.** The new rows are the same kind of material the site was built for: classes on one chapter of one part of Tanya. 2,939 of the 2,986 new rows carry a chapter `section`. The parts → chapters → teachers structure still holds. What breaks is one teacher's weight. R' Chaim Shalom Deitsch brings 2,599 of the new rows (1,282 h). He taught the whole sefer once a year from 5770 to 5782 ([reb-chaim-shalom.md](reb-chaim-shalom.md) "How he taught"), so a chapter page would hold up to 13 of his yearly passes in one run, and he becomes the largest teacher on 116 of the 129 chapter pages. The fix is to group his rows by pass (the `pass` field is already in the data) on chapter pages and on his teacher page, and to add two small pages for rows that no page reaches today. A fresh look is not needed: the new rows add no axis the site lacks (no new works, genres, or need for a year view; see §1).
 
@@ -247,3 +247,51 @@ A pass's "whole part" mark is a count of fields (distinct sections per `pass.key
 7. **New `/general/` and per-part "not on one chapter" pages**: Recommendation: **yes**. They are the only way the 31 unreached rows, and the 254 rows with no chapter, get a place outside a teacher's page.
 
 **Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
+
+## Built 2026-12
+
+Built on data build `8b7bb42deb3f4fa6` (`sites/dist/data/v1`, as current on 2026-12-17; another agent was changing the chasidut pipeline data in parallel, so the next data build may move these counts). `npm run build:mini -- --site tanya`: **7,086 recordings, 4,463 h; 310 pages** (315 `index.html` files with the page-folder stubs); CSS 18.6 KB gzip; 30.1 MB.
+
+**Selection.** The `sources` pin and its `sources_note` are removed from `site.json`, so the site takes the default sources (hm, otzer, chasidut) plus baras, gurari, mgourarie. Rows flagged `chasidut_stub` or `chasidut_deleted` are left out (8 rows), as on `reb-chaim-shalom`. By source: chasidut 2,978 / 1,537 h, HM 2,514 / 1,836 h, otzer 1,310 / 920 h, gurari 144, baras 139, mgourarie 1. By part (`work`, or a `section` under the part): Likkutei Amarim 4,329, Igeres HaKodesh 1,076, Shaar HaYichud 895, Igeres HaTeshuva 506, Kuntres Acharon 206, no part 74. 36 named teachers; 228 rows (103 h) have no `speaker_id`. English (`l`) 730; 246 rows have no `l`. Playable (`play`) 4,371; the other 2,715 show the source link (owner decision 5). Every one of the 7,086 rows appears on a page outside the teacher pages (checked against the built HTML's `data-id`s; scratch script, not committed).
+
+### Routes
+
+| Route | Module | What changed | Largest page |
+|---|---|---|---|
+| `/` | `site:home` (`modules/home.ts`) | a sixth door, "The whole Tanya every year" (his 3,085 classes, `where: {speaker: 58}`), to `/teachers/58/`; a small line "On the Tanya as a whole 74" under the doors (param `also`: the link's count is the `where` its page lists) | |
+| `/<part>/` | `site:toc` (`modules/toc.ts`) | a last cell "Not on one chapter" with the count of the part's `site:loose` page: Likkutei Amarim 111, Shaar HaYichud 35, Igeres HaTeshuva 17, Igeres HaKodesh 11, Kuntres Acharon 3 | |
+| `/<part>/other/` (new, 5) | `site:loose` (`modules/loose.ts`) | the part's rows with no `section` under it and no `piece_sid` under it (a Kuntres Acharon maamar piece has its own toc cell), one closed group per teacher, most first, "Unattributed" last, series subheadings inside a group of two or more series | 111 |
+| `/<part>/<n>/` | `site:section` (`modules/section.ts` over the framework `section`, now with `params.passes`) | a teacher whose rows in the site mostly carry `pass` (only R' Chaim Shalom: 2,691 of 3,085; R' Yoel Kahn 26 of 1,245 is not) keeps one closed group, subdivided by pass year ("5772 · yearly pass", rows in `pass.key`, `pass.pos` order), then rows with no pass under their `class_date.taught_year` ("5775 · not in a pass"), then series subheadings (his HM and otzer courses). The summary reads "11 yearly passes, 5770–5782"; a line in the group links the same chapter on `/reb-chaim-shalom/sefarim/tanya/<part>/<n>/` (only for `section` subjects: his site has no page for a Kuntres Acharon maamar piece). Teachers stay in order of their count (decision 3); his group is the largest on most chapters. 118 chapter pages carry his group | Shaar HaYichud 7: 204 rows, 2 pages (his group 72); otherwise at most 149 (Likkutei Amarim 37); 14 chapters over 100; his group at most 104 |
+| `/teachers/` | `people` | unchanged: 36 teachers | |
+| `/teachers/:speaker/` | `course` | `where: {not: {speaker: 58}}`; otherwise unchanged (R' Kahn's outline as before) | |
+| `/teachers/58/` (new) | `site:passes` (`modules/passes.ts`) | a grid: pass years 5769–5782 (rows) × the five parts (columns, each head linking the part with its count), every count linking that pass; ✓ and gilt on a pass that has a row on every numbered section of the part; a last row "Not in a pass"; his own site's cycle `/reb-chaim-shalom/tanya/` linked from the top. Parts: Likkutei Amarim 1,550, Igeres HaKodesh 805, Shaar HaYichud 296, Igeres HaTeshuva 246, Kuntres Acharon 187; one row has no part (listed under the grid) | |
+| `/teachers/58/<part>/` (5) | `site:passes` | one entry per pass with its count, "N / M chapters" and a "whole part" badge, and "Not in a pass" | |
+| `/teachers/58/<part>/<year>/` (59) | `site:passes`, rendered by the framework `course` | one pass in `pass.pos` order, its chapters as parts (in the order the pass reaches them), the progress bar, the part's coverage ticks. Passes: Likkutei Amarim 14, Shaar HaYichud 12, Igeres HaTeshuva 11, Igeres HaKodesh 12, Kuntres Acharon 10 | 166 (Likkutei Amarim 5770) |
+| `/teachers/58/<part>/no-pass/` (5) | `site:passes` (`course`) | his rows in the part with no pass, by series: 394 in all | 204 (Likkutei Amarim, 2 pages, with a `data-paged-why` note) |
+| `/english/` | `shelf` | unchanged; 730 | |
+| `/general/` (new) | `site:loose` | rows with `work:tanya` and no part (neither a part `work` nor a `sec:tanya/*` section), by teacher | 74 |
+| `/about/` | `prose` | credits chasidut.net, says what a pass is, links `/general/` and his teacher page | |
+
+`find dist/mini/tanya -type d -name page`: `shaar-hayichud/7/page`, `english/likkutei-amarim/t23/page`, `teachers/23/likkutei-amarim/page`, `teachers/8/likkutei-amarim/s717/page`, `teachers/58/likkutei-amarim/no-pass/page`; each holds page 2 only. Rendered at 1280 wide, with groups closed: chapter 37 1,744 px, Shaar HaYichud 7 2,103, his grid 1,427, a pass page (Likkutei Amarim 5770) 2,338, the home 2,053.
+
+**Framework changes** (`minisites/framework/modules/section/index.ts`; every other site's output is unchanged unless it is paged): the opt-in `params.passes` above (`passSpeakers`: a teacher with `pass` on at least half his rows in the site); on a paged section, the "who teaches" table links a teacher to the page his group starts on (it took the last of his segments, so a teacher with two series that straddle the break pointed at page 2), links a group continued onto this page locally, and page 1 says why it is paged (`data-paged-why`). The first paged chapter page (Shaar HaYichud 7) showed both.
+
+Tests: `sites/tanya/test/passes.test.ts` (synthetic passes over the fixture: pass-year order, `pass.pos` order, stated years, the summary and his site link; no pass split without the param; the grid links, pass order on a pass page, the no-pass page).
+
+### Deviations from the plan
+
+- **Every pass has its own page** (59), and a part's page lists the passes, for parts under 400 rows too. The plan had parts under 400 as one page with pass subheadings and about 40 pages for him; with a page per pass every grid count links exactly the rows it counts. He has 70 pages in all.
+- His page is a separate route (`/teachers/58/`, `site:passes`, `params.speaker`) and the `course` route leaves him out with `where`, rather than a `pass` level inside the framework outline. The framework's links to `/teachers/<id>/` (home strip, teachers page) land on it. The module fails the build if the listed speaker's rows stop mostly carrying `pass`.
+- **"My teacher" mode** is not on in this site (it never was: tanya's `course` route has no `my_teacher`), so "next follows `pass.key`" was not built.
+- Rows with no speaker show the framework's label, "Unattributed" (ללא שם), on chapter pages and the new pages, not "teacher not named".
+- The "whole part" mark counts a pass's distinct numbered sections against the part's numbered sections (front matter not counted). No Likkutei Amarim pass reaches all 53 chapters in the data, so its column has no mark; Igeres HaTeshuva has 7 whole passes, Kuntres Acharon 2, Shaar HaYichud 1.
+- The pass subheadings on a chapter page replace series subheadings inside his pass groups (a pass can hold a chasidut class and its otzer twin's canonical row); his rows outside a pass keep series subheadings.
+- A row's pass is filed under the row's own part, so the 2 rows whose `pass.key` names another part (gap 2 of the plan) sit in that year's pass of their own part.
+
+### Data gaps (still open)
+
+- `pass` is missing on 394 of his 3,085 rows (HM Yiddish courses 716 and 722, older chasidut uploads, otzer); 40 of them have a `taught_year` and show under "not in a pass" years.
+- 2 rows carry a `pass.key` naming another part; 34 rows are in split keys (`…:5770.2`), shown in the same year.
+- 228 rows (103 h) have no speaker (186 of them chasidut). Not guessed; an attribution check is queued in the plan.
+- 177 rows have a part and no chapter `section` (the `/<part>/other/` pages; 97 are gurari perek ranges not expanded to chapters).
+- 246 rows have no `l` (no language chip). 2,715 rows wait for their R2 copy (`play` null; they link to the source).

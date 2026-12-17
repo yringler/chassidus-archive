@@ -18,6 +18,7 @@ Markers: **[V]** verified on the data or on a page fetched on 2026-12-10, **[E]*
 - `occasion(cal)`: the `cal` sids whose `cal_role` is `occasion` or `both`; `delivered(cal)` likewise.
 - `lang_en`: the row's language code `l` is `en` (`l` is the spoken language when set, else the source site's language label mapped to a code in `packages/data`; it was `lang in ("en", "אנגלית")`, the raw label, until pipeline d1-6). `spoken_lang` is null on every row today **[V]**, so the two give the same rows.
 - `speaker(87)`: `speaker_id == 87`.
+- `lt(duration_s, 600)`: a numeric column below a number (null never matches); `taught_year(5785)`: `class_date.taught_year` is that year (a list, or null for rows with none). Both added for wechter (2026-12-17); the full list of operators is in `minisites/build/select.ts`.
 - gurari and baras rows are selected over their own catalogs (`gurari/data/catalog/files/`, `baras/data/catalog/files/`) by the `u_*` sid columns, and play from `public_url` in `data/audio/files/`.
 
 **Hours** are `sum(duration_s) / 3600`, rounded.
@@ -28,7 +29,7 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 
 | # | Use case | Slug | Recordings / hours [V] | Audience [E] | Verdict |
 |---|---|---|---|---|---|
-| 1 | Tanya, chapter by chapter, many teachers | `tanya` | 5,242 / 3,102 h; all 53 chapters covered | very large | build |
+| 1 | Tanya, chapter by chapter, many teachers | `tanya` | 5,242 / 3,102 h; all 53 chapters covered (extended 2026-12 with chasidut.net: 7,086 / 4,463 h, R' Chaim Shalom's yearly passes; spec [minisites/tanya.md](minisites/tanya.md) "Built 2026-12") | very large | build |
 | 2 | Today's daily study (Tanya, Hayom Yom, Sicha Yomi, Rambam) | `yomi` | 2,898 / 595 h daily-genre, plus Rambam | very large, returns daily | build |
 | 3 | The Rebbe's own voice by date and year | `kol-rabbeinu` | 5,629 / 2,363 h; 1,008 farbrengen dates; 5711–5752 | very large | build |
 | 4 | Weekly parsha companion | `parsha` | 3,988 / 2,432 h; all 54 parshiyos, fewest 21 | large, returns weekly | build |

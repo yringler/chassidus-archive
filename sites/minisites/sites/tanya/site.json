@@ -25,8 +25,7 @@
   "frank-ruhl-libre",
   "heebo"
  ],
- "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, would grow this site by +73% (rows 4,108 to 7,094). It needs a replan before it takes them: docs/minisites/chasidut-default.md.",
- "select": {"sources": ["hm", "otzer"], 
+ "select": {
   "all": [
    {
     "any": [
@@ -57,6 +56,24 @@
      "has": [
       "flags",
       "teacher_duplicate"
+     ]
+    }
+   },
+   {
+    "not": {
+     "any": [
+      {
+       "has": [
+        "flags",
+        "chasidut_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "chasidut_deleted"
+       ]
+      }
      ]
     }
    }
@@ -204,6 +221,20 @@
         }
        ]
       }
+     },
+     {
+      "href": "/teachers/58/",
+      "label": {
+       "he": "כל התניא בכל שנה",
+       "en": "The whole Tanya every year"
+      },
+      "sub": {
+       "he": "המחזור השנתי של ר׳ חיים שלום דייטש",
+       "en": "Reb Chaim Shalom Deitch's yearly cycle"
+      },
+      "where": {
+       "speaker": 58
+      }
      }
     ],
     "shelves": [
@@ -226,7 +257,34 @@
       "he": "התניא היומי של היום",
       "en": "Today's daily Tanya portion"
      }
-    }
+    },
+    "also": [
+     {
+      "href": "/general/",
+      "label": {
+       "he": "על התניא כולו",
+       "en": "On the Tanya as a whole"
+      },
+      "where": {
+       "not": {
+        "any": [
+         {
+          "has": [
+           "work",
+           "work:tanya/*"
+          ]
+         },
+         {
+          "has": [
+           "section",
+           "sec:tanya/*"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ]
    }
   },
   {
@@ -248,12 +306,54 @@
    }
   },
   {
+   "path": "/likkutei-amarim/other/",
+   "module": "site:loose",
+   "params": {
+    "part": "work:tanya/likkutei_amarim",
+    "where": {
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:tanya/likkutei_amarim*"
+       ]
+      },
+      {
+       "not": {
+        "has": [
+         "section",
+         "sec:tanya/likkutei_amarim:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "like": [
+         "piece_sid",
+         "piece:tanya/likkutei_amarim:*"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "title": {
+    "he": "לקוטי אמרים: לא על פרק אחד",
+    "en": "Likkutei Amarim: not on one chapter"
+   }
+  },
+  {
    "path": "/likkutei-amarim/:n/",
    "module": "site:section",
    "params": {
     "work": "work:tanya/likkutei_amarim",
     "portions": {
      "day": "/yomi/d/:cal/"
+    },
+    "passes": {
+     "link": {
+      "58": "/reb-chaim-shalom/sefarim/tanya/likkutei-amarim/:n/"
+     }
     }
    }
   },
@@ -269,12 +369,54 @@
    }
   },
   {
+   "path": "/shaar-hayichud/other/",
+   "module": "site:loose",
+   "params": {
+    "part": "work:tanya/shaar_hayichud",
+    "where": {
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:tanya/shaar_hayichud*"
+       ]
+      },
+      {
+       "not": {
+        "has": [
+         "section",
+         "sec:tanya/shaar_hayichud:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "like": [
+         "piece_sid",
+         "piece:tanya/shaar_hayichud:*"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "title": {
+    "he": "שער היחוד והאמונה: לא על פרק אחד",
+    "en": "Shaar HaYichud VehaEmunah: not on one chapter"
+   }
+  },
+  {
    "path": "/shaar-hayichud/:n/",
    "module": "site:section",
    "params": {
     "work": "work:tanya/shaar_hayichud",
     "portions": {
      "day": "/yomi/d/:cal/"
+    },
+    "passes": {
+     "link": {
+      "58": "/reb-chaim-shalom/sefarim/tanya/shaar-hayichud/:n/"
+     }
     }
    }
   },
@@ -290,12 +432,54 @@
    }
   },
   {
+   "path": "/igeres-hateshuva/other/",
+   "module": "site:loose",
+   "params": {
+    "part": "work:tanya/igeres_hateshuva",
+    "where": {
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:tanya/igeres_hateshuva*"
+       ]
+      },
+      {
+       "not": {
+        "has": [
+         "section",
+         "sec:tanya/igeres_hateshuva:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "like": [
+         "piece_sid",
+         "piece:tanya/igeres_hateshuva:*"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "title": {
+    "he": "אגרת התשובה: לא על פרק אחד",
+    "en": "Igeres HaTeshuvah: not on one chapter"
+   }
+  },
+  {
    "path": "/igeres-hateshuva/:n/",
    "module": "site:section",
    "params": {
     "work": "work:tanya/igeres_hateshuva",
     "portions": {
      "day": "/yomi/d/:cal/"
+    },
+    "passes": {
+     "link": {
+      "58": "/reb-chaim-shalom/sefarim/tanya/igeres-hateshuva/:n/"
+     }
     }
    }
   },
@@ -311,12 +495,54 @@
    }
   },
   {
+   "path": "/igeres-hakodesh/other/",
+   "module": "site:loose",
+   "params": {
+    "part": "work:tanya/igeres_hakodesh",
+    "where": {
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:tanya/igeres_hakodesh*"
+       ]
+      },
+      {
+       "not": {
+        "has": [
+         "section",
+         "sec:tanya/igeres_hakodesh:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "like": [
+         "piece_sid",
+         "piece:tanya/igeres_hakodesh:*"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "title": {
+    "he": "אגרת הקודש: לא על פרק אחד",
+    "en": "Igeres HaKodesh: not on one chapter"
+   }
+  },
+  {
    "path": "/igeres-hakodesh/:n/",
    "module": "site:section",
    "params": {
     "work": "work:tanya/igeres_hakodesh",
     "portions": {
      "day": "/yomi/d/:cal/"
+    },
+    "passes": {
+     "link": {
+      "58": "/reb-chaim-shalom/sefarim/tanya/igeres-hakodesh/:n/"
+     }
     }
    }
   },
@@ -332,12 +558,54 @@
    }
   },
   {
+   "path": "/kuntres-acharon/other/",
+   "module": "site:loose",
+   "params": {
+    "part": "work:tanya/kuntres_acharon",
+    "where": {
+     "all": [
+      {
+       "has": [
+        "work",
+        "work:tanya/kuntres_acharon*"
+       ]
+      },
+      {
+       "not": {
+        "has": [
+         "section",
+         "sec:tanya/kuntres_acharon:*"
+        ]
+       }
+      },
+      {
+       "not": {
+        "like": [
+         "piece_sid",
+         "piece:tanya/kuntres_acharon:*"
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "title": {
+    "he": "קונטרס אחרון: לא על פרק אחד",
+    "en": "Kuntres Acharon: not on one chapter"
+   }
+  },
+  {
    "path": "/kuntres-acharon/:n/",
    "module": "site:section",
    "params": {
     "work": "work:tanya/kuntres_acharon",
     "portions": {
      "day": "/yomi/d/:cal/"
+    },
+    "passes": {
+     "link": {
+      "58": "/reb-chaim-shalom/sefarim/tanya/kuntres-acharon/:n/"
+     }
     }
    }
   },
@@ -367,7 +635,42 @@
    "module": "course",
    "params": {
     "by": "speaker",
-    "coverage": "work:tanya/likkutei_amarim"
+    "coverage": "work:tanya/likkutei_amarim",
+    "where": {
+     "not": {
+      "speaker": 58
+     }
+    }
+   }
+  },
+  {
+   "path": "/teachers/58/",
+   "module": "site:passes",
+   "params": {
+    "speaker": 58,
+    "parts": [
+     {
+      "work": "work:tanya/likkutei_amarim",
+      "slug": "likkutei-amarim"
+     },
+     {
+      "work": "work:tanya/shaar_hayichud",
+      "slug": "shaar-hayichud"
+     },
+     {
+      "work": "work:tanya/igeres_hateshuva",
+      "slug": "igeres-hateshuva"
+     },
+     {
+      "work": "work:tanya/igeres_hakodesh",
+      "slug": "igeres-hakodesh"
+     },
+     {
+      "work": "work:tanya/kuntres_acharon",
+      "slug": "kuntres-acharon"
+     }
+    ],
+    "cycle": "/reb-chaim-shalom/tanya/"
    }
   },
   {
@@ -390,6 +693,38 @@
    "nav": {
     "he": "באנגלית",
     "en": "English"
+   }
+  },
+  {
+   "path": "/general/",
+   "module": "site:loose",
+   "params": {
+    "where": {
+     "not": {
+      "any": [
+       {
+        "has": [
+         "work",
+         "work:tanya/*"
+        ]
+       },
+       {
+        "has": [
+         "section",
+         "sec:tanya/*"
+        ]
+       }
+      ]
+     }
+    },
+    "intro": {
+     "en": "Classes on the Tanya that name no part of it: introductions, overviews and talks on the sefer as a whole.",
+     "he": "שיעורים על התניא שאינם על חלק מסוים: הקדמות, סקירות ושיחות על הספר כולו."
+    }
+   },
+   "title": {
+    "he": "על התניא כולו",
+    "en": "On the Tanya as a whole"
    }
   },
   {

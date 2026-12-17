@@ -6,11 +6,18 @@ Tanya, chapter by chapter. Open a chapter and you see every recorded class on it
 
 Every class in the archive on one of the five parts of Tanya: Likkutei Amarim, Shaar HaYichud VehaEmunah, Igeres HaTeshuvah, Igeres HaKodesh and Kuntres Acharon. The short daily-portion recordings are on the sister site, [Today's Learning](/yomi/); [today's Tanya portion](/yomi/today) is always one click away.
 
+Classes that are on a part but not on one chapter of it have a page of their own in each part ("Not on one chapter"), and classes on the Tanya as a whole are on [their own page](/tanya/general/).
+
 The counts on each page are computed when the site is built, from the archive's catalog.
+
+## Yearly passes
+
+Reb Chaim Shalom Deitch taught the whole Tanya once a year, from 5769 to 5782. Each run through a part in one year is a *pass*. On a chapter page his classes are grouped by pass year, each in the order he taught it, with the classes outside a pass after them; [his teacher page](/tanya/teachers/58/) lays out every part by year. The passes come from his own site's data: the order of the chapters by class day (or upload day). His own mini-site, [Reb Chaim Shalom](/reb-chaim-shalom/tanya/), shows the same cycle with the rest of his teaching.
 
 ## Sources
 
 - **Heichal Menachem** (chassidus-content.com) and **Otzer HaChassidus** (otzerhachassidus.com), through the unified archive catalog.
+- **chasidut.net**, Reb Chaim Shalom Deitch's site, which holds his yearly Tanya classes and those of other teachers. Some of its recordings are not yet copied to our storage; those open on chasidut.net.
 - **Reb Moshe Eliyohu Gourarie**'s and **Rabbi Baras**'s own recordings, hosted on our storage. Where a Gourarie recording is the same file as a Heichal Menachem item, it is listed once and plays from our copy.
 
 Every recording links to its page on the source site. All rights stay with the teachers and the source sites.
