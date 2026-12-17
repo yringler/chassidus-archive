@@ -11,10 +11,13 @@ Reads chasidut/data/items and unified/data/recordings + speakers; writes chasidu
    the same speaker within TOL s? Run again with every item duration shifted by each CONTROL_SHIFTS s. When the
    real count is no higher than the shifted ones, durations show no shared files (chance alone explains the hits);
    The 2026-12-17 build found exactly that for single durations: no excess over chance.
-3. Duration runs: the archive's copies run 1-4 s longer than the site's listing duration (otzer adds a few
-   seconds). An item is a run match when it and an item at most RUN_GAP positions later (same speaker, id order)
-   both have an archive recording of that speaker whose duration exceeds theirs by RUN_LO..RUN_HI s, and the two
-   recordings' rids are 1-2 apart (consecutive parts). The same count with durations shifted gives the chance
+3. Duration runs, HM only (RUN_SRC): HM's copy of a site recording is the site audio with HM's ~3.8 s spoken intro
+   in front (audio check, scripts/audio_check.py: head 3.5-4.2 s, tail and middle unchanged), so its duration is the
+   listing duration + 3 or 4 s. An item is a run match when it and an item at most RUN_GAP positions later (same
+   speaker, id order) both have an HM recording of that speaker whose duration exceeds theirs by RUN_LO..RUN_HI s,
+   and the two recordings' rids are 1-2 apart (consecutive parts). Until 2026-12-17 the rule took otzer and HM
+   recordings at +1..+4 s; the audio check found 1 of 25 sampled otzer-only run matches and 17 of 25 HM ones real,
+   so otzer runs (chance; otzer's copies of site files are caught by the size test) were dropped. The same count with durations shifted gives the chance
    level; real minus the mean control is the estimate of items the archive already has. Run matches are written
    to data/overlap_items/ (method duration_run) as candidates, not as confirmed duplicates.
 4. File size (the main test): otzer re-tags the site's MP3s (ID3 encoded_by "video chasidut.net") and serves
@@ -39,7 +42,8 @@ import shards  # noqa: E402
 MIN_DUR = 120
 TOLS = (0, 1, 2)
 CONTROL_SHIFTS = (97, -211, 500, 1000)
-RUN_LO, RUN_HI, RUN_GAP, RID_GAP = 1, 4, 2, 2
+RUN_LO, RUN_HI, RUN_GAP, RID_GAP = 3, 4, 2, 2
+RUN_SRC = ('hm',)
 SIZE_LO, SIZE_HI, SIZE_A_LO, SIZE_A_HI = 4100, 4400, 4250, 4360
 DUR_LO, DUR_HI = -1, 8
 CONTROL_BANDS = ((1000, 1300), (7000, 7300), (11000, 11300), (15000, 15300))
@@ -96,7 +100,7 @@ def run():
     by = defaultdict(list)
     src_of = {}
     for r in recs:
-        if r['duration_s']:
+        if r['duration_s'] and r['src'] in RUN_SRC:
             by[r['speaker_id']].append((round(r['duration_s']), r['rid']))
             src_of[r['rid']] = r['src']
     for v in by.values():
@@ -131,7 +135,7 @@ def run():
         run_rows.append({'key': it['key'], 'kind': it['kind'], 'id': it['id'], 'unified_speaker_id': it['unified_speaker_id'],
                          'duration_s': it['duration_s'], 'rids': sorted(rids)[:6], 'srcs': sorted({src_of[x] for x in rids}),
                          'method': 'duration_run'})
-    runs = {'rule': f'archive duration - item duration in [{RUN_LO},{RUN_HI}] s for two items <= {RUN_GAP} apart whose recordings are <= {RID_GAP} rids apart',
+    runs = {'rule': f'{"/".join(RUN_SRC)} duration - item duration in [{RUN_LO},{RUN_HI}] s for two items <= {RUN_GAP} apart whose recordings are <= {RID_GAP} rids apart',
             'real': len(real), 'control': {str(k): v for k, v in ctrl.items()}, 'control_mean': round(mean_ctrl, 1),
             'estimated_true_matches': round(len(real) - mean_ctrl),
             'real_hours': round(sum(seq[i]['duration_s'] for i in real) / 3600, 1),

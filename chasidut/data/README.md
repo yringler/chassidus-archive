@@ -5,6 +5,7 @@ Processed catalog of video.chasidut.net (and the chasidut.net WordPress front), 
 ```sh
 python3 -I chasidut/scripts/build.py       # items/, subcategories/, categories.json, teachers.json, wordpress.json, summary.json
 python3 -I chasidut/scripts/overlap.py     # overlap_items/, overlap.json, overlap_speakers.json (reads items/, otzer/data/catalog, unified/data)
+python3 -I chasidut/scripts/audio_check.py # audio_checks/, audio_checks.json (from the frozen sample and raw/audio_check.json)
 python3 -I chasidut/scripts/test_build.py  # parser tests + checks of the committed tables
 ```
 
@@ -15,11 +16,13 @@ The same captures give byte-identical output.
 ```
 data/items/manifest.json          one row per live item page: 12,068 videos + 36 audio (12,104 rows), key `key`
 data/subcategories/manifest.json  one row per subcategory (697), key `sub_id`
-data/overlap_items/manifest.json  one row per item the archive has or probably has (1,272), key `key`
+data/overlap_items/manifest.json  one row per item the archive has or probably has (992), key `key`
+data/audio_checks/manifest.json   one row per pair compared by audio (561: 190 sampled items × their candidates and decoys), key `n`
 data/categories.json              the 29 categories: site count, pages, items, subcategories, hours
 data/teachers.json                the site's 10 teacher lists (= uploader accounts) with the unified speaker id
 data/overlap.json                 the tests (size, duration runs, single durations) with controls; in_archive / probably / new totals by teacher list and category
 data/overlap_speakers.json        the same by speaker, plus the per-speaker hours floor
+data/audio_checks.json            the audio check's sample sizes, populations, rates per stratum, corrected estimate, calibration, HM-vs-site differences
 data/wordpress.json               chasidut.net's WordPress posts, pages and categories (2 + 3 + 1)
 data/summary.json                 counts, hours, sizes and quirk counts of this build (the numbers in ../README.md)
 ```
@@ -93,21 +96,44 @@ Built by `scripts/overlap.py`; the tests, their controls and counts are in `../d
 |---|---|---|
 | `key`, `kind`, `id` | | As items |
 | `unified_speaker_id` | int | As items |
-| `status` | text | `in_archive` (a file-size match: 936) or `probably` (a duration run only: 336) |
-| `method` | text | `size_otzer_A` (otzer filesize − site mp3 bytes in 4,250–4,360; 805), `size_otzer_B` (4,100–4,400 otherwise; 131), `duration_run` |
+| `status` | text | `in_archive` (a file-size match: 936) or `probably` (an HM duration run only: 56) |
+| `method` | text | `size_otzer_A` (otzer filesize − site mp3 bytes in 4,250–4,360; 805), `size_otzer_B` (4,100–4,400 otherwise; 131), `duration_run` (HM recordings 3–4 s longer, in a run; 56) |
 | `otzer_media_id` | int | The matched `otzer/data/catalog/media` id (size matches) |
 | `rids` | list of int | `unified/data/recordings` rids of the match (up to 6) |
 | `hm_rids` | list of int | HM recordings in the same unified cluster as a size-matched otzer recording |
 | `size_diff` | int | otzer filesize − site mp3 bytes |
 | `dur_diff` | float | otzer length_s − listing duration_s |
 
-About 95 of the 936 size matches and roughly half the 336 run-only rows are expected by chance (controls in overlap.json).
+By the controls in overlap.json about 95 of the 936 size matches and 14.5 of the 56 run rows are chance. The audio check (`audio_checks/`) found 36 of 40 sampled `size_otzer_A` rows, 12 of 20 `size_otzer_B` and 17 of 25 HM-run rows of the old rule to be the same recording. A row here is a test result, not a confirmed duplicate.
+
+## audio_checks/: one row per compared pair
+
+Built by `scripts/audio_check.py` (rule, seed and windows in its docstring; findings in `../docs/survey.md` "Audio check of the overlap"). The sample was drawn on 2026-12-17 from the overlap_items of that day (before the duration-run rule was narrowed) and is frozen here: a rebuild reads the pairs from these rows. Join `key` to `items`, `rid` to `unified/data/recordings`.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `n` | int | Row number (the sample's order) |
+| `key` | int | `items.key` of the sampled site item |
+| `stratum` | text | `a` (size_otzer_A), `b` (size_otzer_B), `c_otzer` / `c_hm` (old duration-run rows whose rids were all otzer / included HM), `d_random` (a uniform draw of items with no overlap row), `d_focus` (new R' Deitsch items in ספר של בינונים, סידור עם דאח, תורה אור) |
+| `role` | text | `candidate` (an archive recording the item may be) or `decoy` (the speaker's nearest-duration recording that is no candidate: a known-different pair for calibration) |
+| `rid`, `src` | int, text | The archive recording and its source (`otzer`, `hm`); null on the 10 `no_candidate` rows |
+| `dur_diff` | int | Archive duration − listing duration, s |
+| `method` | text | `envelope_window` (otzer: one 3-minute window ± 60 s), `envelope_hm_profile` (HM: start, middle and end windows, −180…+120 s), `no_candidate` (nothing within the search ranges), `not_compared` |
+| `score` | float | Pearson r of the loudness envelopes at the best lag (HM: the second-best window) |
+| `offset_s` | float | Archive time − site time at the best lag (HM: the middle window), approximate to a second |
+| `win_scores`, `win_offsets` | list | HM: [start, middle, end] window scores and offsets (null where not run); `[]` for otzer |
+| `verdict` | text | `same` (score ≥ 0.7), `different` (< 0.4; also every `no_candidate` row), `unclear` |
+| `item_verdict` | text | The item's verdict in its stratum: `same` if any candidate is, else `unclear` if any is, else `different` |
+| `hours` | float | `items.hours` |
+| `bytes_identical` | bool | Strata a, b: 4 KB from the middle of the site mp3 are found in the otzer file at the same offset + the size difference; null elsewhere |
+| `head_s`, `tail_s`, `mid_shift_s` | float | HM `same` pairs: start offset (HM audio before the site's first second: its intro), HM − site length after the end window, end − start offset (a cut or insert in between); null when that window did not match |
 
 ## Small files
 
 - `categories.json`: list of `{slug, name, site_count (the sidebar's number), pages, items, subcategories, hours}`.
 - `teachers.json`: list of `{key, name_he (site), unified_speaker_id, match (exact | spelling | probable), pages, items, hours}`. Items and hours are list membership, not `speaker_he`.
 - `overlap.json`: `size_test`, `duration_runs`, `duration_test` (rule, real count, controls, estimate), `total`, `by_teacher_list`, `by_category` (each row: `group`, `items`, `hours`, `in_archive_items/hours`, `probably_items/hours`, `new_items/hours`), `totals` and `no_speaker` of the per-speaker floor.
+- `audio_checks.json`: `seed`, `sample_sizes`, `populations` (items and hours of each stratum when drawn; `new_*` by speaker group), `strata` (items, same, different, unclear, `same_rate` with `same_rate_95` Wilson interval, `same_rate_hours`), `estimate` (held items and hours per group as [point, low, high], `total` and `new_by_speaker`), `calibration` (decoy maxima, same minima, byte-check agreement), `hm_vs_site` (head, tail and mid-shift of the same HM pairs).
 - `overlap_speakers.json`: `by_speaker` (rows as above, grouped by unified speaker `name_en`, or `speaker_he` when there is no id) and `floor_by_unified_speaker` (items and hours here, archive recordings and hours by source, `new_hours_floor` = max(0, here − archive)).
 - `wordpress.json`: `{posts, pages, categories}` of chasidut.net's `/wp-json/wp/v2/`: id, date, link, title (and count for categories).
 - `summary.json`: capture time, counts per kind, id ranges, dead ids, listing pages, media status counts and bytes, hours by method and by year, mp3 bitrate sample, members.

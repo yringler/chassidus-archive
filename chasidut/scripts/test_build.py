@@ -81,7 +81,7 @@ def test_mp3_bitrate():
 
 def test_data():
     d = os.path.join(PROJ, 'data')
-    for t in ('items', 'subcategories', 'overlap_items'):
+    for t in ('items', 'subcategories', 'overlap_items', 'audio_checks'):
         if os.path.exists(os.path.join(d, t, 'manifest.json')):
             errs = shards.verify(os.path.join(d, t))
             assert not errs, errs
@@ -98,6 +98,31 @@ def test_data():
         assert all(r[c] is not None for c in build.TEXT_COLS), r['key']
         if r['kind'] == 'audio':
             assert r['key'] == build.AUDIO_KEY_OFFSET + r['id'] and r['mp4_url'] == ''
+
+
+
+def test_audio_checks():
+    """The audio-check rows agree with their summary: verdicts follow the thresholds, strata counts add up."""
+    d = os.path.join(PROJ, 'data')
+    if not os.path.exists(os.path.join(d, 'audio_checks', 'manifest.json')):
+        return
+    import json
+    summ = json.load(open(os.path.join(d, 'audio_checks.json'), encoding='utf-8'))
+    same, diff = summ['thresholds']['same'], summ['thresholds']['different']
+    rows = shards.read_shards(os.path.join(d, 'audio_checks'))
+    per = {}
+    for r in rows:
+        if r['score'] is not None:
+            want = 'same' if r['score'] >= same else 'different' if r['score'] < diff else 'unclear'
+            assert r['verdict'] == want, r['n']
+        if r['role'] == 'candidate':
+            per.setdefault((r['stratum'], r['key']), set()).add(r['verdict'])
+    for (st, k), v in per.items():
+        iv = {x['item_verdict'] for x in rows if x['key'] == k and x['stratum'] == st}
+        assert iv == {'same' if 'same' in v else 'unclear' if 'unclear' in v else 'different'}, (st, k)
+    for st, sm in summ['strata'].items():
+        assert sm['items'] == sum(1 for (s, _) in per if s == st) == summ['sample_sizes'][st], st
+        assert sm['same'] + sm['different'] + sm['unclear'] == sm['items'], st
 
 
 if __name__ == '__main__':

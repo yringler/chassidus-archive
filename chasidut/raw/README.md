@@ -13,7 +13,7 @@ The captures summed in `SHA256SUMS` were made **2026-12-16 22:30 to 2026-12-17 0
 - **Backoff:** on HTTP 429/5xx and network errors, wait 5, 15, 45, 120 s, then record the failure (stderr; the page is left uncaptured and the next run retries it).
 - **Resumable:** a page already in `raw/` is not fetched again; `heads.jsonl` is appended and URLs already answered are skipped. To refresh, delete the folder first.
 - Pages are stored gzip-compressed (`mtime` 0), decoded as UTF-8 with replacement (the site has invalid bytes).
-- **No media bodies.** Audio and video are only HEADed. `probe` reads the first 16 KB of 60 MP3s per run (one `Range: bytes=0-16383` request each, the read capped at 16 KB even if the server ignored the range).
+- **No media bodies** (except C6, the audio check). Audio and video are only HEADed. `probe` reads the first 16 KB of 60 MP3s per run (one `Range: bytes=0-16383` request each, the read capped at 16 KB even if the server ignored the range).
 - Run from the monorepo root, in order: `python3 -I chasidut/scripts/fetch.py site`, `listings`, `items`, `heads`, `probe` (or `all`), then `scripts/build.py`, `scripts/overlap.py`, `scripts/test_build.py`, `scripts/sums.py` (rewrites `SHA256SUMS`).
 
 ## C1 `fetch.py site` (8 requests)
@@ -52,6 +52,12 @@ HEAD (no redirects followed) of every `.mp3` and `.mp4` URL on a captured item p
 The first 16 KB of 60 live MP3s spread evenly over the sorted URLs, into `probe/<file>.mp3.head`. `build.py` reads the first MPEG frame header (bitrate; a Xing/Info/VBRI header marks VBR) and uses the median bitrate only to estimate hours for items whose listing duration is 0.
 
 - Expected 2026-12-17: 120 files (two runs over different samples, 60 each): 78 at 32 kbps, 41 at 64 kbps (28 with a LAME Info header), 1 at 128 kbps. The sample is not weighted by year; the build's bitrate for estimates comes from bytes ÷ listing duration instead (32 kbps for 2009–2013 uploads, 64 after).
+
+## C6 `audio_check.py --audio DIR` (audio check, ~1,700 Range requests, ~2 GB, ~70 min)
+
+The one capture that reads media bodies, and only stretches of them: for each pair of the frozen sample in `data/audio_checks/`, the first 10 bytes (ID3v2 tag size) and one Range request per window of the site mp3 (`http://video.chasidut.net/uploads/audio/…`) and of the archive file (otzer: `https://us-east-1.linodeobjects.com/…` or `otzerhachassidus.com/wp-content/uploads/…`; HM: `https://media.heichalapp.com/…`); for strata a and b also 4 KB from the middle of both. At most 2 requests a second, one connection, the same User-Agent, backoff 5, 15, 45 s. Fragments go to `DIR` (outside the repository: they are audio and are never committed); results are cached per pair in `raw/audio_check.json` (gitignored), so a rerun fetches only pairs not cached, and `audio_check.py` without `--audio` rebuilds `data/` from that cache. Needs ffmpeg, curl and numpy.
+
+- Run 2026-12-17: 561 pairs of 190 site items, 1,686 fragment files, 2.1 GB, no failures. The fragments are untrusted audio: they are decoded by ffmpeg to PCM and nothing else.
 
 ## Comparing a recapture
 

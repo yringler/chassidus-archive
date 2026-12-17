@@ -4,12 +4,11 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":1000,
- "rows":1272,
- "bytes":241909,
+ "rows":992,
+ "bytes":188328,
  "fields":["key","kind","id","unified_speaker_id","status","method","otzer_media_id","rids","hm_rids","size_diff","dur_diff"],
  "built_by":"chasidut/scripts/overlap.py",
  "shards":[
-  {"file":"ids-000015-005913.jsonl","rows":1000,"key_min":15,"key_max":5913,"bytes":189867,"sha256":"f81aade5e53af769eaa5b18c160c7aedb6593fd06544fe519fc6889be5d3d004"},
-  {"file":"ids-005917-015081.jsonl","rows":272,"key_min":5917,"key_max":15081,"bytes":52042,"sha256":"b843f8398cf984c823a9a83d89b27a27161c3123167483733d09d1c0109ab146"}
+  {"file":"ids-000064-015081.jsonl","rows":992,"key_min":64,"key_max":15081,"bytes":188328,"sha256":"3cb2e8c31067f2fc1a3c6558c1b9b887ef863808aa591e8820be909a25f47fe4"}
  ]
 }

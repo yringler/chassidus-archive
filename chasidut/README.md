@@ -5,7 +5,7 @@ This project catalogs **video.chasidut.net**, the video archive behind chasidut.
 - **Size:** **12,104 items** (12,068 videos, 36 audio), **7,772 hours** (the site's own durations), uploaded 2009-06-24 to 2026-11-23. Files: 12,059 live mp4s (**2,915 GB**) and 12,064 live mp3s (**188 GB**, 32 kbps until 2013, 64 kbps since); 40 mp3s and 4 mp4s are dead.
 - **Structure:** 29 categories (each video in exactly one) and 697 subcategories (Tanya chapters, parshiyos, Tehillim chapters, years); 10 "teacher" lists, each really one uploader account.
 - **Speakers:** 75 of the archive's speakers appear. R' Chaim Shalom Deitsch 7,611 items (4,004 h); R' Sholom Ber Levin 829 (453 h, still uploading in 2026); R' Mendel Wechter 836 (392 h); R' Yoel Kahn 539 (431 h); R' Zalman Gopin 271 (299 h); R' Shlomo Kaplan 254 (258 h); R' Yekusiel Farkash 107 (103 h) and others. 656 items have no identified speaker.
-- **Already in the archive vs new:** 936 items (539 h) are the same mp3 files otzer serves (size = site's + otzer's ~4.3 KB tag; ~840 true after the chance control), 336 more (208 h) probably are (duration runs, mostly HM). **New: 10,832 items, ~7,025 hours** (R' Deitsch 6,523 items / 3,410 h; R' Levin 447 h; R' Wechter 382 h; R' Yoel Kahn 394 h; farbrengens 1,793 h; halacha 1,152 h). Not audio-checked ([docs/survey.md](docs/survey.md#what-the-archive-already-has)).
+- **Already in the archive vs new:** 936 items (539 h) match otzer's files by size (site mp3 + otzer's ~4.3 KB tag) and 56 (46 h) HM's by duration runs (HM adds a ~3.8 s intro). **Audio-checked on a 190-item sample**: 90% of tight-band size matches, 60% of wide-band ones and ~70% of HM runs are the same recording; 3 of 35 random "new" items are HM copies of other speakers' classes; none of 49 sampled new R' Deitsch items is in the archive. **New: about 6,640 hours (5,600–7,130)**, R' Deitsch's ~3,400 h of it; HM's copies are the site file plus an intro, so the site is the better source ([docs/survey.md](docs/survey.md#audio-check-of-the-overlap)).
 - **chasidut.net** itself is a small WordPress page (2 posts, 3 pages: alert sign-up and two live streams) with no recordings; its old Joomla audio repository link is dead.
 
 **Start here.** Find your question in this table. `index.json` is the same map in machine-readable form.
@@ -17,6 +17,7 @@ This project catalogs **video.chasidut.net**, the video archive behind chasidut.
 | The 697 subcategories | `data/subcategories/` |
 | The 29 categories; the 10 teacher lists with unified speaker ids | `data/categories.json`, `data/teachers.json` |
 | **How much the archive already has**: file-size and duration-run matches per item, totals by teacher list, category and speaker | `data/overlap_items/`, `data/overlap.json`, `data/overlap_speakers.json`, [docs/survey.md](docs/survey.md#what-the-archive-already-has) |
+| **Audio check of the overlap**: a stratified sample compared by audio (score, offset, verdict per pair), rates per stratum, the corrected estimate, how HM's copies differ | `data/audio_checks/`, `data/audio_checks.json`, [docs/survey.md](docs/survey.md#audio-check-of-the-overlap) |
 | chasidut.net WordPress posts and pages | `data/wordpress.json` |
 | All counts of this build | `data/summary.json` |
 | Column definitions and the shard format | [data/README.md](data/README.md) |
@@ -30,6 +31,7 @@ From the monorepo root (stdlib Python; the capture takes about 5 hours at 3 requ
 python3 -I chasidut/scripts/fetch.py all          # or: site, listings, items, heads, probe
 python3 -I chasidut/scripts/build.py
 python3 -I chasidut/scripts/overlap.py
+python3 -I chasidut/scripts/audio_check.py        # rebuild from the cache; --audio DIR fetches (see raw/README.md)
 python3 -I chasidut/scripts/rules.py              # speaker rule self-test
 python3 -I chasidut/scripts/test_build.py
 python3 -I chasidut/scripts/sums.py               # raw/SHA256SUMS
@@ -43,6 +45,7 @@ python3 -I chasidut/scripts/sums.py               # raw/SHA256SUMS
 | `scripts/parse.py` | Parsers for listing and item pages (regular expressions over untrusted HTML) |
 | `scripts/rules.py` | The one text rule: speaker named in a title or description (`speaker_from_text`), with self-tests |
 | `scripts/build.py` | `raw/` → `data/` (items, subcategories, categories, teachers, wordpress, summary); the teacher-list → unified speaker table `TEACHERS` |
-| `scripts/overlap.py` | Compares items with otzer's media (file size + duration) and `unified/data/recordings` (duration runs), with chance controls; tables by teacher, category, speaker |
+| `scripts/overlap.py` | Compares items with otzer's media (file size + duration) and HM's recordings in `unified/data/recordings` (duration runs), with chance controls; tables by teacher, category, speaker |
+| `scripts/audio_check.py` | Draws the stratified sample (seed 20261217), fetches stretches of the site and archive mp3s by Range request, compares loudness envelopes; writes `data/audio_checks/` and `audio_checks.json` |
 | `scripts/test_build.py` | Parser tests on template snippets and checks of the committed tables |
 | `scripts/sums.py` | Writes `raw/SHA256SUMS` (folder digests) |
