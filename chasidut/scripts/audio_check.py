@@ -201,8 +201,13 @@ class Fetcher:
         if os.path.exists(p) and os.path.getsize(p) > 0:
             with open(p, 'rb') as f:
                 return f.read()
-        data = range_get(q, a, b, p)
-        return data
+        return range_get(q, a, b, p)
+
+    def tag_size(self, url):
+        h = self.get(url, 0, 9)
+        if h[:3] == b'ID3' and len(h) >= 10:
+            return 10 + ((h[6] & 127) << 21 | (h[7] & 127) << 14 | (h[8] & 127) << 7 | (h[9] & 127))
+        return 0
 
 
 class HostRate:
@@ -225,21 +230,18 @@ def range_get(q, a, b, path=None):
     for wait in (0, 5, 15, 45):
         time.sleep(wait)
         HostRate.wait(q)
+        tmp = f'{path}.{threading.get_ident()}.tmp' if path else '-'   # threads may fetch the same fragment
         r = subprocess.run(['curl', '-s', '-f', '-L', '--max-time', '300', '-A', UA, '-r', f'{a}-{b}',
-                            '-o', path or '-', q], capture_output=True)
+                            '-o', tmp, q], capture_output=True)
         if r.returncode == 0:
             if path is None and r.stdout:
                 return r.stdout
-            if path and os.path.exists(path) and os.path.getsize(path) > 0:
+            if path and os.path.exists(tmp) and os.path.getsize(tmp) > 0:
+                os.replace(tmp, path)
                 with open(path, 'rb') as f:
                     return f.read()
     raise RuntimeError(f'curl failed {r.returncode}')
 
-    def tag_size(self, url):
-        h = self.get(url, 0, 9)
-        if h[:3] == b'ID3' and len(h) >= 10:
-            return 10 + ((h[6] & 127) << 21 | (h[7] & 127) << 14 | (h[8] & 127) << 7 | (h[9] & 127))
-        return 0
 
 
 def envelope(data):
@@ -523,11 +525,11 @@ def build(strata, pairs, pops):
 # intro + site[h : D - t] gives offset = dur_diff + t, t the tail trimmed); byte positions are size / duration
 # with no ID3 allowance (HM and site tags are 0-4 KB, under 1 s). Only loudness envelopes are kept
 # (raw/hm_pass/env/), the audio itself is discarded. Stage 2: the three-window hm_profile above, for pairs with
-# stage-1 r >= S1_PASS and for a random S1_CHECK of the rest (hash of seed + pair, so fixed), the check on stage 1's
+# stage-1 r >= S1_PASS, pairs stage 1 could not score, and a random S1_CHECK of the rest (hash of seed + pair, so fixed), the check on stage 1's
 # miss rate. Verdict: stage 2's (second-best window, SAME/DIFF) where run, else different (stage-1 r < S1_PASS).
 
 HMP_D = (-180, 120)
-HMP_TARGET, HMP_CAP = 3.8, 8
+HMP_TARGET, HMP_CAP, HMP_CAP2, ROUND2_MIN = 3.8, 8, 16, 3
 S1_W, S1_FRAC, S1_LAG = 90.0, 0.45, (-30.0, 90.0)
 S1_PASS, S1_CHECK = 0.5, 0.05
 HMP_RAW = os.path.join(PROJ, 'raw', 'hm_pass')
@@ -553,8 +555,23 @@ def hmp_population():
         near = [r for r in pool if HMP_D[0] <= r['duration_s'] - d <= HMP_D[1]]
         near.sort(key=lambda r: (abs(r['duration_s'] - d - HMP_TARGET), r['rid']))
         n_win[it['key']] = len(near)
-        cands[it['key']] = [{'rid': r['rid'], 'dur_diff': r['duration_s'] - d, 'rank': i + 1}
+        cands[it['key']] = [{'rid': r['rid'], 'dur_diff': r['duration_s'] - d, 'rank': i + 1, 'round': 1}
                             for i, r in enumerate(near[:HMP_CAP])]
+    # round 2: where round 1 found HM copies of a speaker (>= ROUND2_MIN items), that speaker's items still unmatched
+    # with more than HMP_CAP candidates get ranks HMP_CAP+1 .. HMP_CAP2 too (round 1 still found copies at rank 8)
+    p2 = os.path.join(HMP_RAW, 'stage2.json')
+    st2 = json.load(open(p2)) if os.path.exists(p2) else {}
+    same1 = {k for k, cs in cands.items() for c in cs if (st2.get(f'{k}:{c["rid"]}') or {}).get('score') is not None
+             and st2[f'{k}:{c["rid"]}']['score'] >= SAME}
+    hits = Counter(items[k]['unified_speaker_id'] for k in same1)
+    for it in pop:
+        k, s = it['key'], it['unified_speaker_id']
+        if k in cands and k not in same1 and s is not None and hits[s] >= ROUND2_MIN and n_win[k] > HMP_CAP:
+            d = it['duration_s']
+            near = [r for r in by_spk[s] if HMP_D[0] <= r['duration_s'] - d <= HMP_D[1]]
+            near.sort(key=lambda r: (abs(r['duration_s'] - d - HMP_TARGET), r['rid']))
+            cands[k] += [{'rid': r['rid'], 'dur_diff': r['duration_s'] - d, 'rank': i + 1, 'round': 2}
+                         for i, r in enumerate(near[HMP_CAP:HMP_CAP2], HMP_CAP)]
     return pop, cands, n_win
 
 
@@ -668,9 +685,9 @@ def hmp_stage2_pairs():
     for k, cs in cands.items():
         for c in cs:
             s = s1_score(k, c['rid'])
-            if s is None:
-                continue
-            if (s['score'] or 0) >= S1_PASS:
+            if s is None or s['score'] is None:   # stage 1 had no window (HM stretch out of range) or too little audio
+                out.append((k, c, 's1_none'))
+            elif s['score'] >= S1_PASS:
                 out.append((k, c, 's1_pass'))
             elif hmp_check_pick(k, c['rid']):
                 out.append((k, c, 'miss_check'))
@@ -727,7 +744,7 @@ def hmp_build():
         return {'n': None, 'key': it['key'], 'unified_speaker_id': it['unified_speaker_id'],
                 'group': 'no_speaker' if it['unified_speaker_id'] is None else 'speaker',
                 'in_window': n_win.get(it['key']), 'capped': (n_win.get(it['key']) or 0) > HMP_CAP,
-                'rank': None, 'rid': None, 'hm_item_id': None, 'dur_diff': None,
+                'round': None, 'rank': None, 'rid': None, 'hm_item_id': None, 'dur_diff': None,
                 's1_score': None, 's1_offset_s': None, 'stage2': '', 'score': None, 'win_scores': [], 'win_offsets': [],
                 'method': '', 'verdict': '', 'item_verdict': '', 'head_s': None, 'tail_s': None, 'mid_shift_s': None,
                 'hours': round(it['hours'] or 0, 3)}
@@ -740,12 +757,8 @@ def hmp_build():
             rows.append(dict(base(it), method='no_candidate', verdict='different'))
             continue
         for c in cands[k]:
-            r = dict(base(it), rank=c['rank'], rid=c['rid'], hm_item_id=recs[c['rid']]['hm_item_id'], dur_diff=c['dur_diff'])
-            s1 = s1_score(k, c['rid'])
-            if s1 is None:
-                r.update(method='not_compared', verdict='not_compared')
-                rows.append(r)
-                continue
+            r = dict(base(it), round=c['round'], rank=c['rank'], rid=c['rid'], hm_item_id=recs[c['rid']]['hm_item_id'], dur_diff=c['dur_diff'])
+            s1 = s1_score(k, c['rid']) or {'score': None, 'offset_s': None}
             r['s1_score'], r['s1_offset_s'] = s1['score'], s1['offset_s']
             why = s2_pairs.get((k, c['rid']), '')
             x = st2.get(f'{k}:{c["rid"]}')
@@ -811,9 +824,15 @@ def hmp_build():
     passed = [r for r in cand_rows if r['stage2'] == 's1_pass' and r['method'] == 'envelope_hm_profile']
     same = [r for r in cand_rows if r['verdict'] == 'same']
     hist = Counter(min(9, max(-2, math.floor(r['s1_score'] * 10))) for r in s1_rows)
-    trimmed = [[r['key'], r['rid'], r['dur_diff'], r['head_s'], r['tail_s']] for r in same
-               if (r['head_s'] is not None and not 3.0 <= r['head_s'] <= 4.8) or (r['tail_s'] is not None and abs(r['tail_s']) > 2)
-               or r['head_s'] is None or r['tail_s'] is None]
+    def shape(r):
+        h, t = r['head_s'], r['tail_s']
+        hs = 'start_unknown' if h is None else 'start_hm_less' if h < 3.0 else 'start_intro' if h <= 4.8 else 'start_hm_more'
+        ts = 'end_unknown' if t is None else 'end_hm_less' if t < -2 else 'end_same' if t <= 2 else 'end_hm_more'
+        return hs, ts
+    shapes = Counter(shape(r) for r in same)
+    dev = lambda r: max(abs((r['head_s'] if r['head_s'] is not None else 3.8) - 3.8), abs(r['tail_s'] or 0))  # noqa: E731
+    trimmed = [[r['key'], r['rid'], r['dur_diff'], r['head_s'], r['tail_s'], r['mid_shift_s']]
+               for r in sorted(same, key=lambda r: (-dev(r), r['key'])) if shape(r) != ('start_intro', 'end_same')]
     runs = json.load(open(os.path.join(HMP_RAW, 'runs.json'))) if os.path.exists(os.path.join(HMP_RAW, 'runs.json')) else []
     live = [it for it in pop if it['key'] in cands]
     out = {'built_by': 'chasidut/scripts/audio_check.py --hm-pass', 'seed': SEED,
@@ -834,7 +853,9 @@ def hmp_build():
                           'capped_with_speaker': sum(1 for k in cands if n_win[k] > HMP_CAP and items[k]['unified_speaker_id'] is not None)},
            'pairs': {'candidates': len(cand_rows), 'stage1_scored': len(s1_rows),
                      'stage1_hist': {f'{b / 10:.1f}': hist[b] for b in sorted(hist)},
+                     'round2': sum(1 for r in cand_rows if r['round'] == 2),
                      'stage2_s1_pass': len(passed), 'stage2_miss_check': len(chk),
+                     'stage2_s1_none': sum(1 for r in cand_rows if r['stage2'] == 's1_none'),
                      'not_compared': sum(1 for r in cand_rows if r['verdict'] == 'not_compared'),
                      'verdicts': dict(Counter(r['verdict'] for r in cand_rows))},
            'miss_check': {'pairs': len(chk), 'same': sum(1 for r in chk if r['verdict'] == 'same'),
@@ -854,11 +875,27 @@ def hmp_build():
                           'tail_s_quartiles': quart([r['tail_s'] for r in same if r['tail_s'] is not None]),
                           'mid_shift_abs_gt_2': sum(1 for r in same if r['mid_shift_s'] is not None and abs(r['mid_shift_s']) > 2),
                           'dur_diff_quartiles': quart([r['dur_diff'] for r in same]),
-                          'trimmed_or_odd': len(trimmed), 'trimmed_examples': trimmed[:40]},
+                          'shapes': {f'{a} {b}': n for (a, b), n in sorted(shapes.items())},
+                          'head_s_hist': hist_of([r['head_s'] for r in same], (0, 3, 4.8, 10, 30, 1e9)),
+                          'tail_s_hist': hist_of([r['tail_s'] for r in same], (-1e9, -30, -10, -2, 2.0001, 10, 30, 1e9)),
+                          'not_intro_only': len(trimmed),
+                          'largest_differences': trimmed[:30],
+                          'note': 'head_s: HM time - site time at the start (3.8 = HM intro, site untrimmed; less = HM '
+                                  'cut the start or has no intro; more = longer intro or the site cut the start). '
+                                  'tail_s: HM - site length after the end (- = HM cut the end). largest_differences: '
+                                  '[key, rid, dur_diff, head_s, tail_s, mid_shift_s]'},
            'by_speaker': by_spk,
            'by_category': tally(lambda it: it['categories'] or ['(none)']),
            'runs': runs}
     return rows, out
+
+
+def hist_of(v, edges):
+    out = {}
+    for lo, hi in zip(edges, edges[1:]):
+        out[f'{lo:g}..{hi:g}'.replace('1e+09', 'inf')] = sum(1 for x in v if x is not None and lo <= x < hi)
+    out['none'] = sum(1 for x in v if x is None)
+    return out
 
 
 def quart(v):

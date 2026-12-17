@@ -138,7 +138,7 @@ def test_hm_pass():
     per = {}
     for r in rows:
         if r['method'] == 'envelope_hm_profile':
-            assert r['stage2'] in ('s1_pass', 'miss_check'), r['n']
+            assert r['stage2'] in ('s1_pass', 's1_none', 'miss_check'), r['n']
             want = 'unclear' if r['score'] is None else 'same' if r['score'] >= same else 'different' if r['score'] < diff else 'unclear'
             assert r['verdict'] == want, r['n']
         elif r['method'] == 'envelope_s1':
