@@ -651,6 +651,9 @@ export interface CArchiveIds {
   piece: string[];
   subject_methods: Record<string, string>;
   subject_method: string;
+  /** A hand-made group of the category's subcategories (archive_map.json `areas`), `''` when none; `area_method` `subcategory_map` / `item_map`. */
+  area: string;
+  area_method: string;
   series_key: string;
   series_method: string;
   series_pos: number | null;
@@ -686,6 +689,8 @@ export interface CSeries {
   category: string;
   sub_id: number | null;
   sub_name: string;
+  /** `sub_name` without the site's stray brackets and cut-off tails (archive_rules.clean_label); absent in older builds. */
+  sub_label?: string;
   speaker_id: number | null;
   sids: string[];
   members: number;

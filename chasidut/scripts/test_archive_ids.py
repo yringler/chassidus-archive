@@ -42,6 +42,21 @@ def test_chelek_part():
     eq(AR.chelek_part('תניא פרק ג'), None, 'no chelek')
 
 
+def test_dash_part():
+    eq(AR.dash_part('הלכות תפלה – יג'), ('הלכות תפלה', 13), 'dash_part en dash, Hebrew numeral')
+    eq(AR.dash_part('גנזים באנגלית -18'), ('גנזים באנגלית', 18), 'dash_part digits, no space')
+    eq(AR.dash_part('לט מלאכות - קוצר - ד'), ('לט מלאכות - קוצר', 4), 'dash_part: the last dash only')
+    eq(AR.dash_part('לט מלאכות - קוצר'), (None, None), 'dash_part: a word, not a number')
+    eq(AR.dash_part('לט מלאכות - דש'), (None, None), 'dash_part: a word that spells 304')
+    eq(AR.dash_part('הלכות שבת - יה'), (None, None), 'dash_part: not canonical (טו/טז rule)')
+    eq(AR.dash_part('הלכות נטילת ידים לסעודה - ה נטילת ידים'), (None, None), 'dash_part: not at the end')
+    eq(AR.dash_part('שיעור - תשפ'), (None, None), 'dash_part: a year is over 199')
+    # a run needs two titles with distinct numbers: Lag BaOmer twice is not a run
+    eq(AR.dash_runs(['ספירת העומר - לג', 'ספירת העומר - לג']), {}, 'dash_runs: one number twice')
+    eq(AR.dash_runs(['הלכות ציצית - א', 'הלכות ציצית - ב', 'משהו - ג']), {'הלכות ציצית': {1, 2}}, 'dash_runs: a run')
+    eq(AR.dash_runs(['a - 1', 'a - 2'], min_rows=3), {}, 'dash_runs: min_rows')
+
+
 def test_gregorian_date():
     # 2019-05-30 was a Thursday; uploaded the next week
     eq(AR.gregorian_date('Thursday 05 30 2019', '2019-06-03'), ('2019-05-30', 'desc_gregorian_weekday'), 'greg weekday')
@@ -104,8 +119,10 @@ def test_committed_data():
             FAILS.append(f'{r["key"]}: an audio URL that is not an ok R2 upload')
         if r['same_as_tier'] and r['same_as_rid'] is None:
             FAILS.append(f'{r["key"]}: same_as_tier without same_as_rid')
-        if r['part_no'] is not None and r['part_no_method'] != 'title_chelek':
+        if r['part_no'] is not None and r['part_no_method'] not in ('title_chelek', 'title_dash_run'):
             FAILS.append(f'{r["key"]}: part_no without its method')
+        if bool(r['area']) != bool(r['area_method']):
+            FAILS.append(f'{r["key"]}: area without its method, or a method without an area')
         if r['date_method'] and not (r['recorded_date'] or r['taught_year']):
             FAILS.append(f'{r["key"]}: date_method without a date')
     # the R2 URL comes only from data/r2 (its public_url), never from a key rule
@@ -120,7 +137,98 @@ def test_committed_data():
         amap = json.load(f)
     unknown = [s for c in amap['categories'].values() for s in c['sids'] if s not in known]
     unknown += [s for c in amap['subcategories'].values() for s in c['sids'] if s not in known]
+    unknown += [s for c in amap.get('items', {}).values() for s in c['sids'] if s not in known]
     eq(unknown, [], 'archive_map sids are unified subjects')
+    # areas: every row of a category with areas that has a subcategory names one; series of a numbered run are in part order
+    cat_areas = {c: set(e['areas']) for c, e in amap['categories'].items() if e.get('areas')}
+    by_key = {it['key']: it for it in items}
+    sub_cat = {s['sub_id']: s['categories'][0] for s in shards.read_shards(os.path.join(PROJ, 'data', 'subcategories'))}
+    miss = [r['key'] for r in rows if by_key[r['key']]['subcategory_ids']
+            and sub_cat.get(by_key[r['key']]['subcategory_ids'][0]) in cat_areas
+            and r['area'] not in cat_areas[sub_cat[by_key[r['key']]['subcategory_ids'][0]]]]
+    eq(miss[:3], [], 'every row in a subcategory of a category with areas has an area')
+    for s in series:
+        if s['name_method'] == 'title_numbered_run':
+            mem = sorted((r for r in rows if r['series_key'] == s['series_key']), key=lambda r: r['series_pos'])
+            eq(s['sub_id'], None, f'run series {s["name"]} has no subcategory')
+            if s['order_method'] == 'title_part':
+                eq([r['part_no'] for r in mem], sorted(r['part_no'] for r in mem), f'run series {s["name"]} in part order')
+    # R' Sholom Ber Levin's Genazim in English: one series of 34 in part order (title_numbered_run)
+    gen = [s for s in series if s['name_method'] == 'title_numbered_run' and s['speaker_id'] == 74]
+    eq([(s['sub_name'], s['members'], s['order_method']) for s in gen], [('גנזים באנגלית', 34, 'title_part')], 'Genazim run series')
+
+
+# ---- added 2026-12-18 for R' Chaim Shalom Deitsch's site (docs/archive-ingest.md "Passes, Tehillim, Hayom Yom days")
+
+def test_title_days():
+    eq(AR.title_days('היום יום - ג אדר'), [('adar', 3)], 'title_days one day')
+    eq(AR.title_days('היום יום ח וט תמוז'), [('tamuz', 8), ('tamuz', 9)], 'title_days two days with ו')
+    eq(AR.title_days('היום כט אלול א וב תשרי'), [('elul', 29), ('tishrei', 1), ('tishrei', 2)], 'title_days across months')
+    eq(AR.title_days('היום יום יב אדר ב תשעא'), [('adar', 12)], 'title_days Adar II and a year')
+    eq(AR.title_days('היום יום א ב אדר א'), [('adar1', 1), ('adar1', 2)], 'title_days Adar I')
+    eq(AR.title_days('היום יום חי ויט אלול'), [('elul', 18), ('elul', 19)], 'title_days חי is 18')
+    eq(AR.title_days('היום יום א טבט'), [], 'title_days: a misspelt month gives nothing')
+    eq(AR.title_days('היום יום כא וכב'), [], 'title_days: days with no month')
+    eq(AR.title_days('סיפור על אבי הרב'), [], 'title_days: no date')
+    eq(AR.title_days('היום יום'), [], 'title_days: the stem alone')
+
+
+def test_quality_short_ok():
+    it = {'title_he': 'היום יום - ג אדר', 'duration_s': 83, 'mp3_status': 200, 'mp4_status': 200}
+    eq(AR.quality(it, 'ok'), ['stub'], 'quality: under 2 minutes is a stub')
+    eq(AR.quality(it, 'ok', short_ok=True), [], 'quality: not in a short_ok category')
+
+
+def test_passes():
+    import datetime
+    d0 = datetime.date(2012, 1, 1)
+
+    def seq(ranks, start=0, step=1):
+        return [(f'k{start + i}', r, d0 + datetime.timedelta(days=(start + i) * step)) for i, r in enumerate(ranks)]
+    # two passes through a 10-section work: the drop from 10 to 1 starts the second
+    s = seq([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) + seq([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], start=10)
+    got, holds = AR.passes(s, 10)
+    eq(([len(p) for p in got], holds), ([10, 10], True), 'passes: a restart')
+    # one class far behind (a re-upload) inside a pass is in no pass, and starts none
+    s = seq([5, 6, 7, 8, 1, 8, 9, 9, 10, 10])
+    got, holds = AR.passes(s, 10)
+    eq(([len(p) for p in got], 'k4' in got[0]), ([9], False), 'passes: one row out of order')
+    # a restart hidden in the median (ends on 8, 4, 4, restarts on 1, 2): the months between passes split it
+    s = seq([1, 2, 3, 4, 6, 8, 4, 4]) + seq([1, 2, 4, 4, 4, 7, 8], start=300)
+    got, holds = AR.passes(s, 9)
+    eq([len(p) for p in got], [8, 7], 'passes: a gap of months starts a pass')
+    # a work taught in pieces, out of order, does not hold
+    s = seq([9, 2, 7, 1, 8, 3, 10, 2, 6, 1, 9, 4])
+    eq(AR.passes(s, 10)[1], False, 'passes: the rule does not hold out of order')
+
+
+def test_tehillim_sections():
+    subj = {r['sid']: r for r in shards.read_shards(os.path.join(MONO, 'unified', 'data', 'subjects'))}
+    eq(sum(1 for k in range(1, 151) if f'sec:tehillim:{k}' in subj), 150, 'unified has Tehillim 1-150')
+    eq(subj['sec:tehillim:23']['parent_sid'], 'sec:tehillim:sefer_1', 'Tehillim 23 is in the first book')
+    eq(subj['sec:tehillim:119']['parent_sid'], 'sec:tehillim:sefer_5', 'Tehillim 119 is in the fifth book')
+    eq((subj['sec:tehillim:sefer_2']['level'], subj['sec:tehillim:sefer_2']['parent_sid']), ('book', 'work:tehillim'),
+       'Tehillim book 2 is a book under the work')
+
+
+def test_committed_deitsch_fields():
+    rows = shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))
+    items = {it['key']: it for it in shards.read_shards(os.path.join(PROJ, 'data', 'items'))}
+    d = [r for r in rows if r['unified_speaker_id'] == 58]
+    cat = {r['key']: (items[r['key']]['categories'] or [''])[0] for r in d}
+    tanya = [r for r in d if 'work:tanya' in r['work']]
+    share = sum(1 for r in tanya if r['pass_key']) / len(tanya)
+    eq(share >= 0.9, True, f'Deitsch Tanya rows with a pass ({share:.1%})')
+    la = sorted({r['pass_year'] for r in d if r['pass_key'].startswith('tanya/likkutei_amarim:58:')})
+    eq([y for y in range(5770, 5783) if y not in la], [], 'a Likkutei Amarim pass in every year 5770-5782')
+    teh = [r for r in d if cat[r['key']] == 'תהילים עם רשי']
+    eq(sum(1 for r in teh if any(s.startswith('sec:tehillim:') for s in r['section'])) >= 946, True, 'Tehillim chapters')
+    hy = [r for r in d if cat[r['key']] == 'היום יום']
+    eq(sum(1 for r in hy if 'stub' in r['quality']), 0, 'no Hayom Yom reading is a stub')
+    eq(sum(1 for r in hy if any(len(s) == 9 for s in r['cal'])) >= 370, True, 'Hayom Yom readings with a day')
+    fb = [r for r in d if 'genre:farbrengen' in r['genre'] and r['event_key']]
+    eq(all(r['event_method'] == 'occasion_year' and r['event_key'].endswith(f':{r["taught_year"]}') for r in fb), True,
+       'farbrengen events are occasion and year')
 
 
 if __name__ == '__main__':

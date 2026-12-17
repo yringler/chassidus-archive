@@ -1,0 +1,71 @@
+{
+  "slug": "reb-sholom-ber",
+  "name_from": "speaker",
+  "short_name": {"he": "ר' שלום בער לעווין", "en": "R' Sholom Ber Levin"},
+  "aka": ["לוין", "Levin", "Sholom Dovber Levin"],
+  "tagline": {
+    "he": "שיעור הלכה שבועי מאז תשע\"א, לפי תחום ונושא; ושיחות על ספריית אגודת חסידי חב\"ד",
+    "en": "A weekly halacha shiur since 2011, by area and subject; and talks on the Chabad library"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "orange", "scheme": "light"},
+  "brand_key": "#8a3b12",
+  "fonts": ["frank-ruhl-libre", "heebo"],
+  "select": {"speaker": 74, "extra_sources": ["chasidut"]},
+  "local_date": true,
+  "featured": null,
+  "parents": {"/series/": "/halacha/"},
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/halacha/", "label": {"he": "הלכה", "en": "Halacha"}, "sub": {"he": "השיעור השבועי: שבת, מועדים, תפילה ומצוות ועוד", "en": "The weekly shiur: Shabbos, Yom Tov, tefila and mitzvos, and more"}, "where": {"has": ["topics", "topic:halacha"]}},
+        {"href": "/moadim/", "label": {"he": "לקראת החג", "en": "Before the Yom Tov"}, "sub": {"he": "השיעורים לפי ימי השנה", "en": "His classes by the days of the year"}, "where": {"occasion": "*"}},
+        {"href": "/library/", "label": {"he": "הספרייה ותולדות", "en": "Library and history"}, "sub": {"he": "גנזים, תערוכות, משפט הספרים, תולדות רבותינו", "en": "Genazim, exhibitions, the trial of the sefarim, the Rebbeim's history"}, "where": {"not": {"has": ["topics", "topic:halacha"]}}}
+      ],
+      "newest": 6
+    }},
+
+    {"path": "/halacha/", "module": "site:halacha", "title": {"he": "הלכה", "en": "Halacha"}, "nav": {"he": "הלכה", "en": "Halacha"},
+      "params": {
+        "intro": {"he": "שיעור הלכה שבועי בחסידות.נט מאז תשע\"א, לפי ארבעה תחומים. כל נושא הוא סדרה, לפי סדר העלאת השיעורים.", "en": "A weekly halacha shiur on chasidut.net since 2011, in four areas. Each subject is a series, in the order its classes went up."},
+        "areas": [
+          {"key": "shabbos", "slug": "shabbos", "label": {"he": "הלכות שבת", "en": "Shabbos"}, "sub": {"he": "ל\"ט מלאכות (שני מחזורים), רשויות ועירובין, מוקצה, בישול, אמירה לנכרי", "en": "The 39 melachos (two cycles), domains and eruvin, muktzeh, cooking, asking a non-Jew"}},
+          {"key": "moadim", "slug": "yom-tov", "label": {"he": "הלכות מועדים", "en": "Yom Tov and the year"}, "sub": {"he": "פסח, ראש השנה, יום הכיפורים, סוכות, ספירת העומר, חנוכה, פורים, בין המצרים", "en": "Pesach, Rosh Hashana, Yom Kippur, Sukkos, Sefiras HaOmer, Chanuka, Purim, the Three Weeks"}},
+          {"key": "tefila_mitzvos", "slug": "tefila", "label": {"he": "תפילה, ברכות ומצוות", "en": "Tefila, brachos and mitzvos"}, "sub": {"he": "תפילה וקריאת שמע, ברכות הנהנין, ציצית, תפילין, מזוזה", "en": "Davening and Krias Shema, brachos on food, tzitzis, tefillin, mezuza"}},
+          {"key": "other", "slug": "other", "label": {"he": "שאר הלכות", "en": "Other halachos"}, "sub": {"he": "הלכות שונות, מקוה וטהרה, רבית", "en": "Assorted halachos, mikva and taharah, ribis"}}
+        ]
+      }},
+    {"path": "/halacha/:area/", "module": "site:halacha", "params": {"newest": 5}},
+
+    {"path": "/series/:key/", "module": "site:series", "params": {
+      "periods": {
+        "c-8jerf6of": [
+          {"from": 2012, "to": 2014, "label": {"he": "המחזור הראשון", "en": "The first cycle"}},
+          {"from": 2015, "to": 2018, "label": {"he": "בין המחזורים", "en": "Between the cycles"}},
+          {"from": 2019, "to": 2021, "label": {"he": "המחזור השני", "en": "The second cycle"}},
+          {"from": 2022, "to": 2030, "label": {"he": "אחר כך", "en": "Later"}}
+        ]
+      }
+    }},
+
+    {"path": "/moadim/", "module": "site:moadim", "title": {"he": "לקראת החג", "en": "Before the Yom Tov"}, "nav": {"he": "מועדים", "en": "Yom Tov"},
+      "params": {"intro": {"he": "הימים והזמנים שהשיעורים שייכים אליהם, לפי סדר השנה. החודש הנוכחי מסומן.", "en": "The days and seasons his classes belong to, in the order of the year. The current month is marked."}}},
+    {"path": "/moadim/:cal/", "module": "site:moadim", "params": {"moadim": "/moadim/:occ/", "moadim_month": "/moadim/month/:month/"}},
+
+    {"path": "/library/", "module": "site:library", "title": {"he": "הספרייה ותולדות", "en": "Library and history"}, "nav": {"he": "הספרייה", "en": "Library"},
+      "params": {
+        "intro": {"he": "שיחות על ספריית אגודת חסידי חב\"ד, אוצרותיה ותולדותיה, ועל רבותינו נשיאינו; והשיעורים שמחוץ לשיעור ההלכה.", "en": "Talks on the library of Agudas Chassidei Chabad, its treasures and its history, and on the Rebbeim; and his classes outside the halacha shiur."},
+        "groups": [
+          {"title": {"he": "גנזים, באנגלית", "en": "Genazim, in English"}, "sub": {"he": "סדרה בת 34 שיעורים על אוצרות הספרייה, לפי סדר החלקים.", "en": "34 classes on the library's treasures, in the order of their parts."}, "where": {"eq": ["series_id", "c-6eitl29t"]}, "series": true},
+          {"title": {"he": "ה' טבת: משפט הספרים", "en": "Hei Teves: the trial of the sefarim"}, "where": {"has": ["cal", "cal:04-05"]}},
+          {"title": {"he": "רבותינו נשיאינו", "en": "The Rebbeim"}, "where": {"has": ["persons", "person:*"]}, "split": "person"},
+          {"title": {"he": "התוועדויות", "en": "Farbrengens"}, "where": {"has": ["genre", "genre:farbrengen"]}},
+          {"title": {"he": "שיחות נוספות", "en": "More talks"}, "sub": {"he": "תערוכות, הספרייה ובנייתה, ועוד; לפי שנת העלאה.", "en": "Exhibitions, the library and its building, and more; by the year they went up."}, "split": "year"}
+        ]
+      }},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

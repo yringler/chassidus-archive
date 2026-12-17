@@ -486,6 +486,7 @@ const SOURCE_NAMES: [string, Bi][] = [
   ['hm', { en: 'Heichal Menachem', he: 'היכל מנחם' }],
   ['otzer', { en: 'Otzer HaChassidus', he: 'אוצר החסידות' }],
   ['zichronos', { en: 'zichronos.app', he: 'zichronos.app' }],
+  ['chasidut', { en: 'chasidut.net', he: 'חסידות.נט' }],
   ['gurari|baras|mgourarie', { en: "the teachers' own archives", he: 'הארכיונים של המלמדים עצמם' }],
 ];
 

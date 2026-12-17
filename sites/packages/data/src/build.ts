@@ -789,6 +789,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       chasidut: {
         site_id: i.id, kind: i.kind, status: i.status === 'removed' ? 'removed' : 'live', last_seen: isoDateOrNull(i.last_seen ?? ''), page_url: i.page_url, description: nz(i.description), added: isoDateOrNull(i.added),
         views: i.views, category: i.categories[0] ?? null, subcategory_id: i.subcategory_ids[0] ?? null,
+        area: a.area && a.area_method ? { key: a.area, method: a.area_method as 'subcategory_map' | 'item_map' } : null,
         speaker_method: nz(a.speaker_method), subject_methods: a.subject_methods, quality: a.quality,
         audio_status: a.audio_status, audio_url_method: (nz(a.audio_url_method) as ChasidutFields['audio_url_method']),
         same_as: a.same_as_rid !== null && (a.same_as_tier === 'A' || a.same_as_tier === 'B')
@@ -1151,7 +1152,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const name = nz(cs.name);
     series.push({
       id, kind: 'series', src: 'chasidut', speaker_id: cs.speaker_id, work: cs.sids.find((x) => x.startsWith('work:')) ?? null, section_scope: [],
-      label: [cs.category, cs.sub_name].filter((p) => p).join(' / '), label_parts: [cs.category, cs.sub_name].filter((p) => p),
+      label: [cs.category, cs.sub_label ?? cs.sub_name].filter((p) => p).join(' / '), label_parts: [cs.category, cs.sub_label ?? cs.sub_name].filter((p) => p),
       hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)),
       r: [...ds].sort((a, b) => (a.series_pos ?? 0) - (b.series_pos ?? 0) || a.o - b.o).map((d) => d.o), order: 'part', links: [],
       path: `/series/${id}`, teacher: null, lang: null, segments: null, series_no: null, series_note: null,

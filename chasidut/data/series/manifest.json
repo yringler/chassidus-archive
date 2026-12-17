@@ -4,19 +4,19 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":200,
- "rows":1710,
- "bytes":702762,
- "fields":["key","series_key","name","name_method","category","sub_id","sub_name","speaker_id","sids","members","hours","first_added","last_added","order_method"],
+ "rows":1715,
+ "bytes":764297,
+ "fields":["key","series_key","name","name_method","category","sub_id","sub_name","sub_label","speaker_id","sids","members","hours","first_added","last_added","order_method"],
  "built_by":"chasidut/scripts/archive_ids.py",
  "shards":[
-  {"file":"ids-343881723-102715348023.jsonl","rows":200,"key_min":343881723,"key_max":102715348023,"bytes":81578,"sha256":"6a94280dbbcbe12ee7a780a67f06eef9f78de62610d04001c7fd85951c71932f"},
-  {"file":"ids-103351158416-231809461154.jsonl","rows":200,"key_min":103351158416,"key_max":231809461154,"bytes":81396,"sha256":"934bb25b771c848d9ecfa05b73d224200d6c3de4bd035ea0f8019500db0e4fa5"},
-  {"file":"ids-233126370097-367841402566.jsonl","rows":200,"key_min":233126370097,"key_max":367841402566,"bytes":82283,"sha256":"df7f1581164819a81b0ad002c2f0090015fe0c277ec3a6fc977ea12093633189"},
-  {"file":"ids-368533958596-493499148722.jsonl","rows":200,"key_min":368533958596,"key_max":493499148722,"bytes":82955,"sha256":"dc27b93d787d99b170b1a3ae76edfaded2d0aecf1f8116f7a1d35f26ce189bdd"},
-  {"file":"ids-493723163173-626194318407.jsonl","rows":200,"key_min":493723163173,"key_max":626194318407,"bytes":83072,"sha256":"2ff3b640e59ae31ec04bc9c887d96171a74bb17124de1ae617078561748f0a77"},
-  {"file":"ids-626334939883-762280999170.jsonl","rows":200,"key_min":626334939883,"key_max":762280999170,"bytes":82360,"sha256":"02de63e96c3e4448d2756a00b41d01a233718293eb470bacc529461c4b41d7e6"},
-  {"file":"ids-762405041185-901687280520.jsonl","rows":200,"key_min":762405041185,"key_max":901687280520,"bytes":82182,"sha256":"de224533e66f14963d76a5e4138dbe795343433ca7e4266abe02e9e9a80b9963"},
-  {"file":"ids-901999576568-1031410561173.jsonl","rows":200,"key_min":901999576568,"key_max":1031410561173,"bytes":82269,"sha256":"fa9a6f30cee6930d2c4cfe41cebe4874ec65c52510711a13481863d57d581383"},
-  {"file":"ids-1032050298977-1099430818395.jsonl","rows":110,"key_min":1032050298977,"key_max":1099430818395,"bytes":44667,"sha256":"300d1bab039e0d8bbb96c62962b1351141b4447517f7cf49748f8a85541d8bca"}
+  {"file":"ids-343881723-102715348023.jsonl","rows":200,"key_min":343881723,"key_max":102715348023,"bytes":88272,"sha256":"ba904a122f297960b47af5aace56af945cc0d24984d549e84cec21c19cf17862"},
+  {"file":"ids-103351158416-231809461154.jsonl","rows":200,"key_min":103351158416,"key_max":231809461154,"bytes":88265,"sha256":"d205dd758cebf846214de5483de23a683469716cd937fe706f9daba494413aa4"},
+  {"file":"ids-233126370097-367727981454.jsonl","rows":200,"key_min":233126370097,"key_max":367727981454,"bytes":89450,"sha256":"2f5674bc384dc8268db11a14b7abef86d9271e6456240c323b6744cf428f5129"},
+  {"file":"ids-367841402566-490683054334.jsonl","rows":200,"key_min":367841402566,"key_max":490683054334,"bytes":89798,"sha256":"22a6c307110393e7a5cd02ff94b0f619d49d901f3fabb6e19f0835c555e2359b"},
+  {"file":"ids-491575329420-624934140607.jsonl","rows":200,"key_min":491575329420,"key_max":624934140607,"bytes":89801,"sha256":"dd925cf2c6611ae0a5152b27cb362cc7add5d6e0abebadf8d8ed27f8878eb9c6"},
+  {"file":"ids-625813680328-760655096652.jsonl","rows":200,"key_min":625813680328,"key_max":760655096652,"bytes":89271,"sha256":"19c843bfe4405818583a5d221ee2d13551114c01f8a117a53dba24d533a5632c"},
+  {"file":"ids-760722888374-899942502604.jsonl","rows":200,"key_min":760722888374,"key_max":899942502604,"bytes":89295,"sha256":"a7d9bf69496166a2dbe35d45713a1da83830383a4652f5fa7d5aad581644b5c0"},
+  {"file":"ids-900323459816-1028097069435.jsonl","rows":200,"key_min":900323459816,"key_max":1028097069435,"bytes":89282,"sha256":"9427559c2f7ce3e4faa3e8d389e2bd5188db3bb2f8552d86acab558dba7e06c5"},
+  {"file":"ids-1029433579199-1099430818395.jsonl","rows":115,"key_min":1029433579199,"key_max":1099430818395,"bytes":50863,"sha256":"83c6053a1cef65f60fbf5b60d24d143727509a2998e92a596b3d38b4263d44cc"}
  ]
 }

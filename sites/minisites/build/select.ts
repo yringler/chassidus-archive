@@ -20,7 +20,8 @@
  * The top-level object may also carry `sources` (default ["hm", "otzer"]),
  * `extra_sources` (added to it) and `include_copies` (default false: canonical rows only).
  * The counts in the specs are over unified canonical rows, so a site that wants the
- * teacher archives says `"extra_sources": ["gurari", "baras"]`.
+ * teacher archives says `"extra_sources": ["gurari", "baras"]`; video.chasidut.net's rows are `"extra_sources": ["chasidut"]`
+ * (allowed, not in the default: the default sources are the owner's decision).
  */
 import type { ClassKind, RecordingDetail, Src } from '@tlt/data/types';
 
@@ -56,7 +57,7 @@ const SCALAR_COLUMNS = new Set([
 const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle', 'class_kind']);
 const CLASS_KINDS = new Set<ClassKind | null>(['summary', 'supplement', 'course_part', null]);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
-const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie']);
+const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut']);
 
 export type Pred = (r: RecordingDetail) => boolean;
 export interface EvalEnv {
@@ -123,7 +124,7 @@ export function validateExpr(e: unknown, path = 'select'): void {
       if (!many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.speaker: expected id(s) or null`);
       return;
     case 'src':
-      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras, zichronos or mgourarie`);
+      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras, zichronos, mgourarie or chasidut`);
       return;
     case 'lang_en':
       if (typeof v !== 'boolean') throw new Error(`${path}.lang_en: expected true or false`);

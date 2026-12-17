@@ -57,10 +57,10 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 `{"has": [col, value]}` (list columns; a trailing `*` matches a prefix), `{"eq": [col, v]}`,
 `{"like": [col, "piece:none:*"]}` (scalar columns; `*` matches any run, anywhere; null never matches),
 `{"in": [col, [v…]]}`, `{"all": [...]}`, `{"any": [...]}`, `{"not": e}`,
-`{"speaker": 87}`, `{"src": "otzer"}` (sources: hm, otzer, gurari, baras, zichronos), `{"lang_en": true}`, `{"occasion": sid | "*"}`,
+`{"speaker": 87}`, `{"src": "otzer"}` (sources: hm, otzer, gurari, baras, zichronos, mgourarie, chasidut), `{"lang_en": true}`, `{"occasion": sid | "*"}`,
 `{"delivered": sid | [sid…] | "*"}`, `{"cycle": "leap" | "regular"}`,
 `{"class_kind": "summary" | [kinds] | null}` (`class_kind.kind`: `summary`, `supplement`, `course_part`; null = none).
-Top level only: `sources` (default `["hm","otzer"]`), `extra_sources` (adds e.g. `gurari`, `baras`),
+Top level only: `sources` (default `["hm","otzer"]`), `extra_sources` (adds e.g. `gurari`, `baras`, `chasidut`: video.chasidut.net, allowed but in no default),
 `include_copies` (default false: canonical rows only, which is what the spec counts use).
 
 ## Modules: parameters (frozen)

@@ -23,6 +23,14 @@ describe('select DSL', () => {
     const extra = select(model.rows, { extra_sources: ['gurari', 'baras'] } as never, env);
     expect(extra.length).toBeGreaterThanOrEqual(all.length);
   });
+  it('chasidut is an allowed source, in no default', () => {
+    expect(() => validateExpr({ src: 'chasidut' })).not.toThrow();
+    expect(() => validateExpr({ src: ['hm', 'chasidut'] })).not.toThrow();
+    const row = (src: string) => ({ src, canonical: true }) as never;
+    const rows = [row('hm'), row('otzer'), row('chasidut')];
+    expect(select(rows, {}, env).map((r) => r.src)).toEqual(['hm', 'otzer']);
+    expect(select(rows, { extra_sources: ['chasidut'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut']);
+  });
   it('combines all / any / not', () => {
     const tanya = select(model.rows, { has: ['work', 'work:tanya'] } as never, env);
     const notTanya = select(model.rows, { not: { has: ['work', 'work:tanya'] } } as never, env);

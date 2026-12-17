@@ -57,6 +57,7 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 | 29 | Reb Meilich Zwiebel: maamarim line by line in Yiddish (Samach-Vav, 5665, the Rebbe's maamarim, Tanya) | `reb-meilich` | 572 / 319 h (about 211 distinct h: many classes are counted twice) | medium | build (2026-12-14; spec [minisites/reb-meilich.md](minisites/reb-meilich.md)) |
 | 30 | Reb Asher Farkash: his courses (a whole year of the Rashab's maamarim, Tanya by chapter, Yiddish parsha talks) | `farkash` | 531 / 309 h | medium | build (2026-12-14; spec [minisites/farkash.md](minisites/farkash.md)) |
 | 31 | Reb Zushe Alperovitz: one maamar line by line, thirteen whole courses and single-class maamarim | `reb-zushe` | 275 / 285 h | small-medium | build (2026-12-14; spec [minisites/reb-zushe.md](minisites/reb-zushe.md)) |
+| 32 | Reb Sholom Ber Levin: the weekly halacha shiur by area and subject, his classes before each Yom Tov, and talks on the Chabad library (the first site on chasidut.net data) | `reb-sholom-ber` | 833 / 454 h | medium | build (2026-12-17; spec [minisites/reb-sholom-ber.md](minisites/reb-sholom-ber.md)) |
 
 Rows 20–31 are the speaker sites: every speaker with more than 250 counted hours has one or is covered by another site. The review, with the three speakers who do not get one and why, is [minisites/speaker-review.md](minisites/speaker-review.md).
 
@@ -93,7 +94,7 @@ From top to bottom:
   | A sefer, start to finish, ספרים (`sefarim`) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` | `order` |
   | The Rebbe, הרבי (`rebbe`) | `kol-rabbeinu` | |
   | Around the table, התוועדות (`table`) | `farbrengen`, `sippurim`, `niggunim` | `order` |
-  | Teachers, מגידי שיעור (`voices`) | `reb-yoel`, `reb-chaim-shalom`, `gopin`, `ofen`, `reb-leibel`, `gurari`, `wechter`, `reb-shlomo-kaplan`, `reb-fishel`, `jacobson`, `baruch-wilhelm`, `reb-meilich`, `farkash`, `reb-zushe`, `seligson`, `baras` (16, in hours order) | `sort: "hours"`, most first |
+  | Teachers, מגידי שיעור (`voices`) | `reb-yoel`, `reb-chaim-shalom`, `gopin`, `ofen`, `reb-leibel`, `gurari`, `reb-sholom-ber`, `wechter`, `reb-shlomo-kaplan`, `reb-fishel`, `jacobson`, `baruch-wilhelm`, `reb-meilich`, `farkash`, `reb-zushe`, `seligson`, `baras` (17, in hours order) | `sort: "hours"`, most first |
   | In English, or by theme, באנגלית, או לפי נושא (`start`) | `english`, `geula` | `order` |
 
   The teachers keep the key `voices` (the speaker sites copy it from the existing ones); the Rebbe has his own group. The teachers are ordered by hours, not A–Z: an alphabetical order would mean parsing surnames out of names; if one is wanted, add a sort field to `site.json`.
@@ -237,6 +238,7 @@ Theme assignments (details and the token files are in each spec):
 | `reb-meilich` | Default | Default | light | `#55602a` olive | David Libre / Heebo | line by line |
 | `farkash` | Default | Default | light | `#4a2545` plum ink + `#8a5d00` gold | Frank Ruhl Libre / Assistant | a sefer's table of contents |
 | `reb-zushe` | Default | Default | light | `#5c2d6b` plum | David Libre / Assistant | one maamar at a time |
+| `reb-sholom-ber` | Default | Default | light | `#8a3b12` rust | Frank Ruhl Libre / Heebo | a library's card catalogue |
 
 **Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The thirty-one sites use Hebrew-capable families between them, several shared; a site loads only its own two or three files.
 

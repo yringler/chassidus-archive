@@ -1,0 +1,95 @@
+/* reb-sholom-ber: a library's card catalogue (docs/minisites/reb-sholom-ber.md). Manila cards on oak, one
+   rubber-stamp rust key (#8a3b12); a serif Hebrew face for headings (Frank Ruhl Libre), Heebo for the body.
+   Series lines look like catalogue cards: name, then a quiet count, hours and years. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Frank Ruhl Libre", "David Libre", serif;
+  --wa-font-family-longform: "Frank Ruhl Libre", serif;
+  --wa-font-family-body: "Heebo", system-ui, sans-serif;
+  --wa-font-size-scale: 1.02;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.5;
+  --ms-column: 58rem;
+  --ms-rust: #8a3b12;
+  --ms-oak: #6b4a2b;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f7f1e3;
+  --wa-color-surface-raised: #fffaf0;
+  --wa-color-surface-lowered: #ede3cd;
+  --wa-color-surface-border: #dccdb0;
+  --wa-color-text-normal: #2b2119;
+  --wa-color-text-quiet: #6c5d4f;
+  --wa-color-text-link: #8a3b12;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #1c1713;
+  --wa-color-surface-raised: #26201a;
+  --wa-color-surface-lowered: #15110d;
+  --wa-color-surface-border: #43372b;
+  --wa-color-text-normal: #f0e6d6;
+  --wa-color-text-quiet: #b9a993;
+  --wa-color-text-link: #f0a77c;
+  --ms-rust: #f0a77c;
+  --ms-oak: #c9a77f;
+}
+
+h1, h2, h3 { font-family: var(--wa-font-family-heading); letter-spacing: 0; }
+a { text-underline-offset: 0.18em; }
+
+/* Header: an oak drawer front with a rust label strip. */
+.ms-header { background: #4a3320; color: #fffaf0; border-block-end: 3px solid #b5562a; }
+.ms-header a, .ms-header .ms-tool { color: #fffaf0; }
+.ms-brand { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); }
+.ms-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: #e9a074; text-decoration-thickness: 2px; }
+
+.ms-hero { padding-block: var(--wa-space-xl) var(--wa-space-m); border-block-end: 1px solid var(--wa-color-surface-border); }
+.ms-hero h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); line-height: 1.08; margin-block-end: var(--wa-space-2xs); }
+
+/* Doors and series lines: catalogue cards, a rust rule on the leading edge. */
+.ms-door { border-inline-start: 4px solid var(--ms-rust); }
+.rsb-intro, .rsb-gsub, .rsb-note { color: var(--wa-color-text-quiet); max-inline-size: 46rem; }
+.rsb-note { font-size: var(--wa-font-size-s); margin-block-start: var(--wa-space-l); }
+.rsb-span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.rsb-areas, .rsb-new { margin-block: var(--wa-space-l); }
+.rsb-area-l, .rsb-sl-l, .rsb-occ-l { list-style: none; padding: 0; margin: 0; }
+.rsb-area-l li, .rsb-sl-l li, .rsb-occ-l li {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--wa-space-2xs) var(--wa-space-s);
+  padding-block: var(--wa-space-2xs); border-block-end: 1px dotted var(--wa-color-surface-border);
+}
+.rsb-area-l a, .rsb-sl-l a, .rsb-occ-l a { font-weight: 600; }
+.rsb-area-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); }
+
+/* /halacha/: the four areas as four catalogue drawers, two a row on a desktop. */
+.rsb-areas-g { display: grid; gap: var(--wa-space-l); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.rsb-area { background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--ms-rust); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-s) var(--wa-space-m); }
+.rsb-area h2 { margin-block: 0 var(--wa-space-2xs); font-size: var(--wa-font-size-xl); }
+.rsb-sec { margin-block: var(--wa-space-l); }
+.rsb-h3 { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-s) var(--wa-space-3xs); color: var(--ms-oak); }
+
+.rsb-chips { display: flex; flex-wrap: wrap; gap: var(--wa-space-2xs); margin-block: var(--wa-space-s); }
+.rsb-chip { border: 1px solid var(--wa-color-surface-border); border-radius: 999px; padding: 0.15em 0.8em; text-decoration: none; background: var(--wa-color-surface-raised); }
+.rsb-chip:hover { border-color: var(--ms-rust); }
+
+.rsb-pr { margin-block: var(--wa-space-s) var(--wa-space-m); max-inline-size: 32rem; }
+
+/* /moadim/: the visitor's month (site.json local_date) gets a stamp. */
+.rsb-now { display: none; font-size: var(--wa-font-size-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ms-rust); border: 1px solid currentColor; border-radius: 3px; padding: 0 0.4em; }
+html[data-month="01"] .rsb-occ-l li[data-month="01"], html[data-month="02"] .rsb-occ-l li[data-month="02"],
+html[data-month="03"] .rsb-occ-l li[data-month="03"], html[data-month="04"] .rsb-occ-l li[data-month="04"],
+html[data-month="05"] .rsb-occ-l li[data-month="05"], html[data-month="06"] .rsb-occ-l li[data-month="06"],
+html[data-month="07"] .rsb-occ-l li[data-month="07"], html[data-month="08"] .rsb-occ-l li[data-month="08"],
+html[data-month="09"] .rsb-occ-l li[data-month="09"], html[data-month="10"] .rsb-occ-l li[data-month="10"],
+html[data-month="11"] .rsb-occ-l li[data-month="11"], html[data-month="12"] .rsb-occ-l li[data-month="12"],
+html[data-month="13"] .rsb-occ-l li[data-month="13"] { background: var(--wa-color-surface-raised); }
+html[data-month="01"] li[data-month="01"] .rsb-now, html[data-month="02"] li[data-month="02"] .rsb-now,
+html[data-month="03"] li[data-month="03"] .rsb-now, html[data-month="04"] li[data-month="04"] .rsb-now,
+html[data-month="05"] li[data-month="05"] .rsb-now, html[data-month="06"] li[data-month="06"] .rsb-now,
+html[data-month="07"] li[data-month="07"] .rsb-now, html[data-month="08"] li[data-month="08"] .rsb-now,
+html[data-month="09"] li[data-month="09"] .rsb-now, html[data-month="10"] li[data-month="10"] .rsb-now,
+html[data-month="11"] li[data-month="11"] .rsb-now, html[data-month="12"] li[data-month="12"] .rsb-now,
+html[data-month="13"] li[data-month="13"] .rsb-now { display: inline-block; }
+
+@media (max-width: 30rem) {
+  .rsb-area-l li, .rsb-sl-l li, .rsb-occ-l li { display: block; }
+}

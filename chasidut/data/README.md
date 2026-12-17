@@ -34,6 +34,9 @@ data/series/manifest.json         one row per series (the site's subcategory, el
 data/archive_review/manifest.json the ingest's review queue (one row per item and question), key `key`
 data/archive_ids.json             the ingest's counts by method
 data/archive_map.json             hand map: the 29 categories and 212 subcategories (by id) to unified sids, with the vocabulary gaps
+data/r2_layout/manifest.json      one row per item: its readable R2 key (speaker / work / section / series / file) and how each part was named (12,104), key `key` as items
+data/r2_layout.json               the layout's counts by level and method, folder sizes
+data/layout_names.json            hand names for the layout: 29 categories, 23 sections, subcategories by id, Hebrew words and phrases for the transliteration
 data/sync_state.json              what the next resync compares against: last sync, highest ids, counts, listing pages, category counts, sync history
 ```
 
@@ -179,11 +182,12 @@ Built by `scripts/archive_ids.py` (rules in `scripts/archive_rules.py`, tests `s
 | `key`, `kind`, `id` | int, text, int | As items |
 | `unified_speaker_id`, `speaker_method` | int, text | Copied from items |
 | `rebbe` … `piece` | lists | Subject sids by facet: `rebbe`, `work`, `section`, `parsha`, `cal`, `year`, `genre`, `topics` (topic and tag sids), `persons`, `piece` |
-| `subject_methods` | object | sid → how it was set: `category_map`, `subcategory_map` (hand, archive_map.json), `subcategory_rule`, `title_classifier`, `subject_parent` (a piece's section, a piece's or section's works and Rebbe), `work_parent`, `work_rebbe`, `work_genre` |
+| `subject_methods` | object | sid → how it was set: `item_map` (hand, by item, archive_map.json `items`), `category_map`, `subcategory_map` (hand, archive_map.json), `subcategory_rule`, `title_classifier`, `subject_parent` (a piece's section, a piece's or section's works and Rebbe), `work_parent`, `work_rebbe`, `work_genre` |
 | `subject_method` | text | The strongest method among the item's sids, `""` when none |
-| `series_key`, `series_method` | text | `sub:<sub_id>:<speaker>` or `cat:<category>:<speaker>`; `site_category_subcategory` / `site_category` |
-| `series_pos` | int | Place in the series from 1, in upload order (added, then id) |
-| `part_no`, `part_no_method` | int, text | The last "חלק n" of the title (1–199, not after שיחות); `title_chelek` |
+| `area`, `area_method` | text | A hand-made group of its category's subcategories (archive_map.json `categories[c].areas`; so far only הלכה: `shabbos`, `moadim`, `tefila_mitzvos`, `other`, labels there); `subcategory_map` (the subcategory's `area`), `item_map` (an item the site filed under no subcategory), `""` |
+| `series_key`, `series_method` | text | `sub:<sub_id>:<speaker>` (`subcategory_speaker`), `cat:<category>:<speaker>` (`category_speaker`), or `run:<hash>:<speaker>` (`title_numbered_run`: in a category-level series, 3 or more titles ending "- n" on one stem, `archive_rules.dash_runs`) |
+| `series_pos` | int | Place in the series from 1, in upload order (added, then id); in a `title_numbered_run` series whose parts are distinct, in part order |
+| `part_no`, `part_no_method` | int, text | The last "חלק n" of the title (1–199, not after שיחות; `title_chelek`), else a trailing "- n" (digits or a canonical Hebrew numeral, 1–199) on a stem that two or more of the speaker's titles share with distinct numbers (`title_dash_run`, `archive_rules.dash_part`/`dash_runs`) |
 | `taught_year`, `recorded_date`, `recorded_cal`, `date_precision` | int, text, text, text | The class's Hebrew year, ISO day, `cal:MM-DD` sid, `day` / `hebrew_year` |
 | `date_method` | text | `desc_gregorian_weekday`, `desc_gregorian`, `title_hebrew_date`, `title_hebrew_year`, `desc_hebrew_date`, `desc_hebrew_year`, `title_bare_year`, `desc_bare_year`, `""` |
 | `date_ceiling`, `date_ceiling_method` | text | The upload day, `site_added`: an upper bound, never the class date |
@@ -196,11 +200,30 @@ Built by `scripts/archive_ids.py` (rules in `scripts/archive_rules.py`, tests `s
 
 ## series/: one row per series
 
-`key` (hash of `chasidut-series|<series_key>`), `series_key`, `name` ("category / subcategory", Hebrew as the site writes it), `name_method`, `category`, `sub_id`, `sub_name`, `speaker_id`, `sids` (the subcategory's sids), `members`, `hours`, `first_added`, `last_added`, `order_method` (`upload_order`).
+`key` (hash of `chasidut-series|<series_key>`), `series_key`, `name` ("category / subcategory", Hebrew as the site writes it), `name_method`, `category`, `sub_id`, `sub_name`, `sub_label`, `speaker_id`, `sids` (the sids every member has), `members`, `hours`, `first_added`, `last_added`, `order_method` (`upload_order`, or `title_part` for a run in part order). A `title_numbered_run` series (`name_method`) has `sub_id` null and the run's stem in `sub_name`. `sub_label` is `sub_name` as the sidebar shows it, without the site's stray brackets and cut-off tails (`archive_rules.clean_label`: "הלכות מזוזה)" → "הלכות מזוזה"), `""` for a whole-category series; the sites' series labels use it.
 
 ## archive_review/: the ingest's review queue
 
 `key`, `kind` (`no_subject`, `speaker_list_differs`, `speaker_several`, `probable_same`, `title_work_differs`, `hemshech_unplaced`, `quality_stub`, `quality_deleted`, `quality_no_audio`), `item_key`, `detail`, `rids`.
+
+## r2_layout/: the readable R2 key of each item
+
+Built by `scripts/r2_layout.py` (tests `scripts/test_r2_layout.py`); rule, counts and examples: [../docs/r2-layout.md](../docs/r2-layout.md). `upload.py` uploads a new item to `r2_key` and `upload.py relocate` moves a copy there from its flat staging key; `data/r2/` then records it. A row, once written, never changes unless a relayout with a new `layout_version` is run. Removed items keep their rows.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `key`, `kind`, `id` | int, text, int | As items |
+| `r2_key` | text | `chasidutnet/audio/<speaker>/<work>/[<section>/][<series>/][<year>/]<file_name>`: ASCII letters, digits, space and `- _ . , ( ) '`, segments of at most 80 characters, at most 300 in all, unique ignoring case |
+| `layout_version` | int | The layout rule the key was made by (`r2_layout.LAYOUT_VERSION`, 1) |
+| `speaker_folder`, `speaker_method` | text | unified speakers `name_en` (`speaker_name_en`), `Various Speakers` (`various`: the site's "רבנים שונים" list), `Unknown Speaker` (`unknown`) |
+| `work_folder`, `work_method` | text | The leaf work's `label_en` (`work_label`), a topic of the site category (`topic_label`), the category's hand name in `layout_names.json` (`category_hand`), `Uncategorized` (`none`) |
+| `section_folder`, `section_method` | text | The most specific section under that work: `label_en` (`section_label`), `short_en` (`section_short`), hand name (`section_hand`); `""` / `none` |
+| `series_folder`, `series_method` | text | The site's subcategory: hand name by subcategory id (`hand`), labels of its own sids (`sid_label`), its Hebrew name transliterated (`translit`; `translit_clash` when two subcategories' sid labels would share a folder); `""` with `repeats` (its sids are the folders above), `category` (a whole-category series), `none` (no series) |
+| `year_folder`, `year_method` | text | The upload year in a leaf folder of more than 500 files (`upload_year`); `""` / `none` (all rows today) |
+| `file_name` | text | `<series_pos, 3 digits> - <title> (<id>).mp3` (`a<id>` for the audio section) |
+| `file_prefix_method` | text | `series_pos`, or `upload_date` (`items.added`) for an item in no series |
+| `title_method` | text | How the title was made Latin: `translit_dict` (every Hebrew word from a table or a number), `translit_letters` (some by the letter rule), `latin` (already Latin), `none` |
+| `assigned` | text | ISO date the row was written |
 
 ## Small files
 
@@ -211,5 +234,7 @@ Built by `scripts/archive_ids.py` (rules in `scripts/archive_rules.py`, tests `s
 - `audio_checks.json`: `seed`, `sample_sizes`, `populations` (items and hours of each stratum when drawn; `new_*` by speaker group), `strata` (items, same, different, unclear, `same_rate` with `same_rate_95` Wilson interval, `same_rate_hours`), `estimate` (held items and hours per group as [point, low, high], `total` and `new_by_speaker`), `calibration` (decoy maxima, same minima, byte-check agreement), `hm_vs_site` (head, tail and mid-shift of the same HM pairs).
 - `overlap_speakers.json`: `by_speaker` (rows as above, grouped by unified speaker `name_en`, or `speaker_he` when there is no id) and `floor_by_unified_speaker` (items and hours here, archive recordings and hours by source, `new_hours_floor` = max(0, here − archive)).
 - `wordpress.json`: `{posts, pages, categories}` of chasidut.net's `/wp-json/wp/v2/`: id, date, link, title (and count for categories).
+- `r2_layout.json`: `layout_version`, `root`, `rule`, `items`, counts per `*_method` column, `folders_by_depth`, `series_folder_names` (distinct series folders by method), `hand_tables` (entries in `layout_names.json`), `leaf_folder_files` (max, median, over 200, over 500), `largest_leaf_folders`, `split_by_year`, `over_split_size_unsplit` (leaf folders past 500 that hold earlier flat keys), `removed_items`, `max_key_chars`, `max_segment_chars`.
+- `layout_names.json` (hand): `categories` (site category → English), `sections` (sid → English), `subcategories` (subcategory id → series folder name), `words` (Hebrew word or phrase, quotes stripped → Latin; `-` drops the word).
 - `summary.json`: capture time, counts per kind, id ranges, dead ids, listing pages, media status counts and bytes, hours by method and by year, mp3 bitrate sample, members.
 - `sync_state.json` (`build.py`, both modes): `full_capture` (time of the last full capture), `last_sync` and `history` (one entry per build: `run` (start time), `date`, `mode` (`full`, `update:quick|standard|full`), `requests`, `seconds`, `found`: counts of new, unlisted new, missing from the recent list, removed, edited, mp3s changed, HEADs, category count changes `{slug: [before, now]}`, categories recrawled, ids probed), `highest_live_id` and `probed_to` per kind, `items` live and removed per kind, live `mp3` count and bytes, `listing_pages` per list (not subcategories), `category_counts` (the sidebar's), `category_count_sum`, `subcategories`, `subcategory_listing_pages`. `summary.json` adds `synced` (the last sync's time) and `items_removed`.

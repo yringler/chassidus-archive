@@ -4,46 +4,52 @@
  "rule":{
   "subjects":"category_map (archive_map.json categories) + subcategory_map (hand, by subcategory id) or subcategory_rule (archive_rules.subcategory_sids) + title_classifier for facets still empty (unified subjects.extract_title) + work_parent / work_rebbe / work_genre (unified works.json)",
   "clusters":"overlap_items method size_otzer_A or audio_hm: tier A, joined to the archive recording; size_otzer_B, duration_run, audio_hm_unclear: tier B, recorded, not clustered (review)",
-  "series":"the subcategory (else the category) and the speaker; members in upload order",
+  "series":"the subcategory (else the category) and the speaker; members in upload order. In a category-level series a numbered run of 3+ titles (archive_rules.dash_runs) is its own series, in part order (title_numbered_run)",
+  "parts":"the last 'חלק n' of the title (title_chelek), else a trailing '- n' shared with distinct numbers by 2+ titles of the series (title_dash_run)",
+  "areas":"archive_map.json: a hand-made area per subcategory of a category with areas (subcategory_map), or per item (item_map)",
   "dates":"Gregorian date in the description checked by weekday and upload date, else a Hebrew date or year > 5752 in the title or description (unified dates.late_dates); `added` is only a ceiling",
   "audio":"data/r2 public_url when the copy is ok (the only URL source); none while pending, lost or failed"
  },
  "map":{
   "categories":29,
   "subcategories_hand":212,
+  "items_hand":24,
   "subcategories_by_method":{
-   "none":158,
+   "none":9,
    "subcategory_map":212,
-   "subcategory_rule":327
+   "subcategory_rule":476
   }
  },
  "subject_method":{
-  "category_map":1615,
-  "none":520,
+  "category_map":1031,
+  "item_map":24,
+  "none":503,
   "subcategory_map":4175,
-  "subcategory_rule":5650,
-  "title_classifier":144
+  "subcategory_rule":6233,
+  "title_classifier":138
  },
  "sids_by_method":{
-  "category_map":9678,
+  "category_map":10633,
+  "item_map":24,
   "subcategory_map":5019,
-  "subcategory_rule":5943,
-  "subject_parent":8444,
-  "title_classifier":1595,
+  "subcategory_rule":6526,
+  "subject_parent":8442,
+  "title_classifier":1589,
+  "title_day":791,
   "work_genre":1987,
   "work_parent":65,
   "work_rebbe":1432
  },
  "facet_rows":{
-  "rebbe":7206,
-  "work":6548,
-  "section":4894,
+  "rebbe":7205,
+  "work":7502,
+  "section":5848,
   "parsha":1066,
-  "cal":3027,
+  "cal":3030,
   "year":661,
   "genre":3124,
   "topics":2651,
-  "persons":22,
+  "persons":40,
   "piece":526
  },
  "unknown_sids_dropped":{
@@ -51,6 +57,7 @@
   "sec:derech_chaim:20":2,
   "sec:derech_chaim:28":2,
   "sec:kuntres_hatefila:14":2,
+  "cal:10-30":1,
   "sec:kuntres_hatefila:16":1,
   "sec:kuntres_hatefila:15":1,
   "sec:kuntres_hatefila:17":1,
@@ -121,36 +128,83 @@
    "hours":73.0
   }
  },
+ "same_as_demoted_speaker_differs":10,
  "quality":{
   "deleted":37,
   "no_audio":8,
-  "stub":266
+  "stub":42
  },
  "audio_status":{
   "lost":8,
   "ok":480,
   "pending":11616
  },
- "part_no_rows":6737,
+ "part_no_rows":7017,
+ "part_no_method":{
+  "none":5087,
+  "title_chelek":6737,
+  "title_dash_run":280
+ },
+ "area":{
+  "item_map":1,
+  "none":10553,
+  "subcategory_map":1550
+ },
+ "areas":{
+  "moadim":484,
+  "other":192,
+  "shabbos":546,
+  "tefila_mitzvos":329
+ },
  "series":{
-  "count":1710,
+  "count":1715,
   "by_method":{
    "site_category_subcategory":1647,
-   "site_category":63
+   "site_category":63,
+   "title_numbered_run":5
+  },
+  "by_order":{
+   "upload_order":1711,
+   "title_part":4
   },
   "largest":[190,180,137,111,110],
   "over_400":0,
   "rows_in_series":12066
  },
+ "title_day":{
+  "day":373,
+  "none":6
+ },
+ "pass":{
+  "rule":"a speaker's rows of one work in class-date order (recorded_date, else the upload day); a new pass starts when the section falls by more than 30% of the work's sections (archive_rules.passes); rows on an upload day that mixes far-apart sections are left out",
+  "method":{
+   "date_in_pass":27,
+   "none":9173,
+   "section_restart":2177,
+   "section_restart_upload":727
+  },
+  "passes":67,
+  "works":{
+   "held":8,
+   "not_held":33
+  }
+ },
+ "event":{
+  "method":{
+   "none":11252,
+   "occasion_year":852
+  },
+  "events":440
+ },
  "review":{
   "hemshech_unplaced":95,
-  "no_subject":520,
-  "probable_same":149,
+  "no_subject":503,
+  "probable_same":159,
   "quality_deleted":37,
   "quality_no_audio":8,
-  "quality_stub":266,
+  "quality_stub":42,
   "speaker_list_differs":350,
   "speaker_several":51,
-  "title_work_differs":24
+  "title_work_differs":28
  }
 }

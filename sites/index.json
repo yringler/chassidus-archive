@@ -278,6 +278,10 @@
       "about": "mini-site spec: reb-yoel — ר' יואל כהן"
     },
     {
+      "path": "docs/minisites/reb-sholom-ber.md",
+      "about": "mini-site spec: reb-sholom-ber — ר' שלום דוב בער לעווין, his weekly halacha shiur by area and subject, and library talks (chasidut.net data)"
+    },
+    {
       "path": "docs/minisites/reb-zushe.md",
       "about": "mini-site spec: reb-zushe — ר' זושא אלפרוביץ, his thirteen maamar courses"
     },

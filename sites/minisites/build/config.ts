@@ -63,7 +63,7 @@ export interface SiteJson {
   /** `<html data-month data-cal>` from the visitor's local Hebrew date before first paint (build/layout.ts DATE_SCRIPT). */
   local_date?: boolean;
   /** Sources credited in the footer besides those of the selection: rows a site module shows from `ctx.model` (sippurim's Zichronos pages). */
-  credit_sources?: Array<'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie'>;
+  credit_sources?: Array<'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut'>;
   /**
    * URL folders that are not pages, and where they lead: `{"/f/": "/calendar/"}`. The build writes
    * a redirect stub at each (meta refresh, visible link, rel=canonical). Folders not listed that
@@ -167,7 +167,7 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
     if (!pr || typeof pr !== 'object' || typeof pr['work'] !== 'string' || !/^work:/.test(pr['work'])) throw e('progress must be {"work": "work:…"}');
   }
   if (s['local_date'] !== undefined && typeof s['local_date'] !== 'boolean') throw e('local_date must be true or false');
-  if (s['credit_sources'] !== undefined && !(Array.isArray(s['credit_sources']) && s['credit_sources'].every((x) => ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie'].includes(String(x))))) throw e('credit_sources must list sources (hm, otzer, gurari, baras, zichronos, mgourarie)');
+  if (s['credit_sources'] !== undefined && !(Array.isArray(s['credit_sources']) && s['credit_sources'].every((x) => ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut'].includes(String(x))))) throw e('credit_sources must list sources (hm, otzer, gurari, baras, zichronos, mgourarie, chasidut)');
   if (s['parents'] !== undefined) {
     const pa = s['parents'];
     if (typeof pa !== 'object' || pa === null || Array.isArray(pa)) throw e('parents must be {"/folder/": "/target/"}');

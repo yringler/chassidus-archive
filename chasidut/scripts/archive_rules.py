@@ -10,11 +10,18 @@ Tests: python3 -I chasidut/scripts/test_archive_ids.py.
                                   (method `subcategory_rule`)
   title_sids(title, U)            unified's title classifier (subjects.extract_title) as sids (`title_classifier`)
   chelek_part(title)              the part number of a class: the last 'חלק <n>' of the title (`title_chelek`)
+  dash_part(title)                a title's trailing '- <n>' and the stem before it ('הלכות תפלה – יג' -> 13); a part
+                                  only inside a run (dash_runs; `title_dash_run`)
+  dash_runs(titles, min_rows)     the stems that two or more titles share with distinct trailing numbers
   gregorian_date(desc, added)     a Gregorian date written in the description, checked by its weekday and the upload
                                   date (`desc_gregorian_weekday`, `desc_gregorian`)
   hebrew_date(text, added)        a Hebrew date or year later than 5752 in the title or description, by unified's
                                   dates.late_dates, checked against the upload date (`title_hebrew_date`, ...)
-  quality(item, r2)               stub / deleted / no_audio flags
+  quality(item, r2, short_ok)     stub / deleted / no_audio flags (no stub in a category marked short_ok)
+  title_days(title)               the calendar days a title names after its stem ('היום יום ח וט תמוז' -> Tammuz 8, 9;
+                                  `title_day`, in a category marked title_day)
+  passes(seq, total)              which pass through a work each row is, from the order of its sections in class-date
+                                  order: a new pass starts when the section drops (`section_restart`)
   language_word(text)             a language named in the title or description (`text_language_word`)
 """
 from __future__ import annotations
@@ -258,6 +265,44 @@ def chelek_part(title):
     return best
 
 
+DASH_TAIL = re.compile(r'^(.*?\S)\s*[-\u2013\u2014]\s*(' + HEB_NUM + r')\s*$')
+
+
+def dash_part(title):
+    """(stem, n) when the title ends '<stem> - <n>' (a hyphen, en or em dash, spaces optional: 'גנזים באנגלית -18'),
+    n a number 1..199 in digits or a canonical Hebrew numeral ('יג', 'טו'; not 'יה', not a word such as 'דש'), else
+    (None, None). The stem is the title before the dash with quotes and marks removed and spaces collapsed. Alone this
+    is not a part number: 'ספירת העומר - לג' is Lag BaOmer. dash_runs says which stems are a numbered run."""
+    u = unified()
+    t = u.N.unify_quotes(u.N.strip_marks(title or '')).replace('"', '').replace("'", '')
+    m = DASH_TAIL.match(t.strip())
+    if not m:
+        return None, None
+    tok = m.group(2)
+    if tok.isdigit():
+        n = int(tok)
+    else:
+        n = u.N.gem(tok)
+        if not n or u.S.heb_num(n) != u.N.unfinal(tok):
+            return None, None
+    if not 1 <= n <= 199:
+        return None, None
+    stem = re.sub(r'\s+', ' ', m.group(1)).strip(' -\u2013\u2014')
+    return (stem, n) if stem else (None, None)
+
+
+def dash_runs(titles, min_rows=2):
+    """{stem: {n, ...}} of the stems that at least `min_rows` of `titles` end in with a trailing number (dash_part), using
+    at least two distinct numbers: one series' 'הלכות תפלה – א' ... 'הלכות תפלה – יט' is a run; two classes titled
+    'ספירת העומר - לג' are not."""
+    by = {}
+    for t in titles:
+        stem, n = dash_part(t)
+        if stem:
+            by.setdefault(stem, []).append(n)
+    return {s: set(ns) for s, ns in by.items() if len(ns) >= min_rows and len(set(ns)) >= 2}
+
+
 WEEKDAYS = {'monday': 0, 'mon': 0, 'tuesday': 1, 'tue': 1, 'tues': 1, 'wednesday': 2, 'wed': 2, 'wensday': 2,
             'wedensday': 2, 'wednsday': 2, 'thursday': 3, 'thu': 3, 'thurs': 3, 'friday': 4, 'fri': 4,
             'saturday': 5, 'sat': 5, 'motzei': 5, 'sunday': 6, 'sun': 6}
@@ -353,14 +398,15 @@ def hebrew_date(text, added):
     return None, None, None
 
 
-def quality(item, r2_status):
-    """[flags]: `deleted` (the title says נמחק), `stub` (0 < duration < 2 minutes), `no_audio` (the copy is lost or
-    failed, or, before the upload's record, neither the mp3 nor the mp4 answered 200 at capture)."""
+def quality(item, r2_status, short_ok=False):
+    """[flags]: `deleted` (the title says נמחק), `stub` (0 < duration < 2 minutes, unless `short_ok`: the item's category
+    is short by nature, archive_map.json `short_ok`, as a Hayom Yom reading of 1-5 minutes), `no_audio` (the copy is lost
+    or failed, or, before the upload's record, neither the mp3 nor the mp4 answered 200 at capture)."""
     out = []
     if DELETED.search(item.get('title_he') or ''):
         out.append('deleted')
     d = item.get('duration_s')
-    if d and d < STUB_SECONDS:
+    if d and d < STUB_SECONDS and not short_ok:
         out.append('stub')
     if r2_status in ('lost', 'failed') or (r2_status is None and item.get('mp3_status') != 200
                                            and item.get('mp4_status') != 200):
@@ -377,3 +423,90 @@ def language_word(text):
     """'yi' / 'en' / 'he' when the text names exactly one spoken language ('הרב יואל כהן אידיש שנת תשפ'), else None."""
     got = [lang for lang, rx in LANG_WORDS if rx.search(text or '')]
     return got[0] if len(got) == 1 else None
+
+
+# ---------------------------------------------------------------- days named in a title (Hayom Yom)
+
+DAY_MAX = 30
+TITLE_DAY_PREFIX = re.compile(r'^\s*(היום\s+יום|היו\s+יום|היום)\s*[-\u2013:]?\s*')
+
+
+def title_days(title):
+    """[(month id, day)] of the days a title names after a leading 'היום יום' (the stem is optional): day numerals, each
+    with or without a ו ('ח וט', 'כט ול', 'כ כא כב וכג'), followed by a month of unified's calendar ('תמוז', 'אדר א',
+    'אדר ב'); several groups may follow each other ('כט אלול א וב תשרי'). A year after them is ignored. A day is a
+    gematria 1-30, spelled canonically or not ('חי' is 18). [] when anything else is in the way: a word that is no
+    numeral or month ('סיפור על אבי הרב'), a misspelt month ('א טבט'), a day with no month ('כא וכב'), or no day.
+    Used only in a category marked `title_day` (archive_map.json), where the title is a date by the site's convention."""
+    u = unified()
+    t = u.N.unify_quotes(u.N.strip_marks(title or '')).replace('"', '').replace("'", '')
+    t = TITLE_DAY_PREFIX.sub('', t)
+    toks = [x for x in re.split(r'[\s,\-\u2013]+', t) if x]
+    while toks and bare_year(toks[-1]):
+        toks.pop()
+    out, pend, i = [], [], 0
+    while i < len(toks):
+        two = ' '.join(toks[i:i + 2])
+        if i + 1 < len(toks) and two in u.v.month_alias and toks[i + 1] in ('א', 'ב'):
+            mo, i = u.v.month_alias[two], i + 2
+        elif toks[i] in u.v.month_alias:
+            mo, i = u.v.month_alias[toks[i]], i + 1
+        else:
+            w = toks[i][1:] if toks[i].startswith('ו') and len(toks[i]) > 1 else toks[i]
+            n = u.N.gem(w) if re.fullmatch('[א-ת]{1,2}', w) else None
+            if not n or n > DAY_MAX:
+                return []
+            pend.append(n)
+            i += 1
+            continue
+        if not pend:
+            return []
+        out += [(mo, d) for d in pend]
+        pend = []
+    return out if out and not pend else []
+
+
+# ---------------------------------------------------------------- passes through a work
+
+PASS_DROP = 0.3         # a restart: the section falls by more than this share of the work's sections
+PASS_MIN_ROWS = 5       # a run of fewer rows is no pass (an out-of-order stretch)
+PASS_MIN_COVER = 0.5    # the rule holds for a speaker's work when one pass covers this share of its sections ...
+PASS_MIN_SHARE = 0.7    # ... and the passes hold this share of the rows with a section
+PASS_GAP_DAYS = 120     # a break longer than this between two classes also starts a new pass
+
+
+def passes(seq, total):
+    """Split one speaker's rows of one work, in class-date order, into passes through the work.
+
+    `seq`: [(key, rank, day)], rank the place of the row's section in the work's book order (1..total), day a
+    datetime.date, in the order the classes were given. A new pass starts at a row whose rank is more than
+    PASS_DROP x total below the median of the last three ranks of the current pass, when the median of the next
+    2 x PASS_MIN_ROWS - 1 ranks (this one included) is also that far below; a stray high row does not move the median.
+    A row that far below that starts no pass is out of order (a re-upload of an old class: 'פרק ח' uploaded between two
+    classes on פרק לח) and is left out of every pass. A new pass also starts at a row more than PASS_GAP_DAYS after the
+    one before: a yearly course pauses for months between passes, and a restart can hide inside the median (Kuntres
+    Acharon ends on siman 4-8 and restarts on 1-2). A run of fewer than PASS_MIN_ROWS rows is no pass.
+    -> ([[key, ...] per pass, in order], holds): `holds` says whether the rule describes this speaker's work at all:
+    some pass covers PASS_MIN_COVER of its sections and the passes hold PASS_MIN_SHARE of the rows. Where it does not
+    hold (a work taught in pieces, out of order, or once in part), the caller leaves the pass empty."""
+    thr = max(2.0, PASS_DROP * total)
+    look = 2 * PASS_MIN_ROWS - 1
+    segs = [[]]
+    for i, (k, r, d) in enumerate(seq):
+        cur = segs[-1]
+        if cur:
+            last = sorted(x for _, x, _ in cur[-3:])
+            level = last[len(last) // 2]
+            ahead = sorted(x for _, x, _ in seq[i:i + look])
+            if (d - cur[-1][2]).days > PASS_GAP_DAYS:
+                segs.append([])
+            elif level - r > thr:
+                if level - ahead[len(ahead) // 2] <= thr:
+                    continue            # out of order: in no pass
+                segs.append([])
+        segs[-1].append((k, r, d))
+    good = [s for s in segs if len(s) >= PASS_MIN_ROWS]
+    cover = max((len({r for _, r, _ in s}) / total for s in good), default=0)
+    share = sum(len(s) for s in good) / len(seq) if seq else 0     # out-of-order rows count against it
+    holds = bool(good) and cover >= PASS_MIN_COVER and share >= PASS_MIN_SHARE
+    return [[k for k, _, _ in s] for s in good], holds

@@ -761,9 +761,15 @@ export interface ChasidutFields {
   views: number | null;
   category: string | null;
   subcategory_id: number | null;
+  /**
+   * A hand-made group of the category's subcategories (archive_ids `area`, labels in ../chasidut/data/archive_map.json
+   * `categories[c].areas`; so far only הלכה: `shabbos`, `moadim`, `tefila_mitzvos`, `other`), or null. Method:
+   * `subcategory_map` (the subcategory's area) or `item_map` (the item's own).
+   */
+  area: { key: string; method: 'subcategory_map' | 'item_map' } | null;
   /** items `speaker_method`: `text_name`, `site_teacher_list`, `site_teacher_list_various`, or null. */
   speaker_method: string | null;
-  /** How each facet sid was set: `category_map`, `subcategory_map`, `subcategory_rule`, `title_classifier`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`. */
+  /** How each facet sid was set: `item_map` (hand, by item), `category_map`, `subcategory_map`, `subcategory_rule`, `title_classifier`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`. */
   subject_methods: Record<Sid, string>;
   /** `stub` (under 2 minutes), `deleted` (the title says נמחק): left out of totals and lists like a copy (index `dup`). */
   quality: string[];
@@ -1135,7 +1141,9 @@ export interface TanyaChapter {
 export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
 
 /** Data gaps (team 3), unified `recording_facts/`: see `RecordingDetail.part_no_method` and the fields after it. */
-export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title' | 'title_chelek';
+export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title' | 'title_chelek'
+  // a chasidut row: a trailing '- n' that two or more of the speaker's titles share (../chasidut/scripts/archive_rules.py dash_runs)
+  | 'title_dash_run';
 export type ClassKind = 'summary' | 'supplement' | 'course_part';
 export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
 export type AudioStatus = 'dead' | 'dead_has_copy';
@@ -1297,7 +1305,9 @@ export interface SeriesSegment {
  */
 export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang'
   // pipeline d1-15: a video.chasidut.net series, named by the site's category and subcategory (`תניא - ספר של בינונים / פרק יב`) or category
-  | 'site_category_subcategory' | 'site_category';
+  | 'site_category_subcategory' | 'site_category'
+  // a numbered run of titles ("גנזים באנגלית - 1" … "- 34") in a series the site made from a whole category (archive_rules.dash_runs)
+  | 'title_numbered_run';
 
 /**
  * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):

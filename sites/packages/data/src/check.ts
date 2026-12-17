@@ -108,8 +108,8 @@ export const ZichronosSubjectC = obj({
 /** `RecordingDetail.chasidut` (pipeline d1-15). */
 export const ChasidutFieldsC = obj({
   site_id: int, kind: lit('video', 'audio'), status: lit('live', 'removed'), last_seen: nul(str), page_url: str, description: nul(str), added: nul(str), views: nul(int),
-  category: nul(str), subcategory_id: nul(int), speaker_method: nul(str),
-  subject_methods: rec(lit('category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre')),
+  category: nul(str), subcategory_id: nul(int), area: nul(obj({ key: str, method: lit('subcategory_map', 'item_map') })), speaker_method: nul(str),
+  subject_methods: rec(lit('item_map', 'category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre')),
   quality: arr(lit('stub', 'deleted', 'no_audio')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),
   same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear'), tier: lit('A', 'B') })),
 });
@@ -124,7 +124,7 @@ export const RecordingDetailC = obj({
   tanya_cycle: nul(obj({ cycle: lit('regular', 'leap'), method: lit('hm_category_title'), hm_category_id: int })),
   hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int })),
   tanya_portion: nul(obj({ tyid: int, chapters: arr(tanyaChapter) })),
-  part_no_method: lit('otzer_title_chelek', 'otzer_parts_list', 'hm_title', 'title_chelek'),
+  part_no_method: lit('otzer_title_chelek', 'otzer_parts_list', 'hm_title', 'title_chelek', 'title_dash_run'),
   class_kind: obj({ kind: lit('summary', 'supplement', 'course_part'), method: lit('title', 'hm_event_label', 'class_parts') }),
   occasion: obj({ label: str, cal: nul(str), method: lit('cal', 'hm_event_label') }),
   lesson: obj({ key: str, no: int, side: lit('a', 'b'), method: lit('hm_file_lesson_side', 'hm_file_lead_side', 'hm_file_part_side') }),
@@ -189,7 +189,7 @@ export const SeriesC = obj({
   label_parts: arr(str), hm_category_id: nul(int), units: nul(int), count: int, hours: num, r: arr(int), order: lit('section', 'part'),
   links: arr(obj({ id: str, tier: lit('A', 'B'), share: num, files_matched: int })), path: str,
   lang: nul(lang), segments: nul(arr(obj({ id: int, label: str, seg: nul(str) }))), series_no: nul(int), series_note: nul(str),
-  name: nul(str), name_method: nul(lit('hm_path', 'otzer_work_lang', 'teacher_folder', 'hm_path_work', 'hm_path_less_speaker', 'hm_shelf_speaker', 'otzer_subject_lang', 'site_category_subcategory', 'site_category')),
+  name: nul(str), name_method: nul(lit('hm_path', 'otzer_work_lang', 'teacher_folder', 'hm_path_work', 'hm_path_less_speaker', 'hm_shelf_speaker', 'otzer_subject_lang', 'site_category_subcategory', 'site_category', 'title_numbered_run')),
   series_method: nul(lit('hm_series_label', 'hm_speaker_work', 'hm_class', 'hm_shelf', 'otzer_group', 'otzer_subject')),
   order_method: nul(lit('parsha_class_part', 'section_class_part', 'class_part')),
   start_section: nul(str), end_section: nul(str), sections_covered: nul(int), span_recordings: nul(int),
