@@ -252,3 +252,5 @@ Not needed: a "course" of chasidut series (a subcategory is one text; it becomes
 5. **Talks with no day of the year** (2–3 rows): Recommendation: an **"Other talks" section on `/year/`**, with all talks defined as rows in no course, rather than a new route.
 6. **Likkutei Amarim as an 11th sefer** (7 classes, ch. 12–16, 5777)? Recommendation: **yes**, last in the sefarim order, one course.
 7. **Second runs of one text:** label the track by the year taught ("Yiddish, 5779") instead of "another run". Recommendation: **yes**: it reads a field the rows have, and the reader can tell the runs apart.
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.

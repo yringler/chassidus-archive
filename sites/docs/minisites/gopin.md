@@ -217,3 +217,5 @@ Not needed: units for chasidut rows (a pass page groups by maamar or section and
 5. **Build now or wait?** Recommendation: **wait for upstream items 1–3.** Without `spoken_lang`, 109 rows (125 h) are on no track, and without `hemshech.maamar` all 85 Samach-Vav rows are "not placed". Building before then would mean reading titles, which AGENTS.md forbids, or shipping a site with a hole. Keep the pin until then.
 6. **The Shaar HaYichud pass and the 2 Iyar farbrengen:** count as new before the audio check? Recommendation: **check first** (item 7). Until then the site shows them as separate classes, and the about page does not call Shaar HaYichud a second Hebrew course.
 7. **A year view?** Recommendation: **no**, not while only about 20% of his rows are dated. Years appear where the data has them: on farbrengens and on pass courses.
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.

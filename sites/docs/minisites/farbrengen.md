@@ -228,3 +228,5 @@ Not needed: `work`, `section`, series (none of these split farbrengens), and wee
 5. **A language page.** Recommendation: **no page**; show the language on rows and speakers. Hebrew is 94% one speaker.
 6. **Build now or wait for the upstream fields?** Recommendation: **wait for items 1–5** (speaker-less and repeated-part events, yearless events, title speakers, short years). Built today, 55 pages would show two speakers as one farbrengen and 17 would play two evenings as one; the site cannot fix that without parsing titles.
 7. **The "נמחק" rows.** Recommendation: **leave the 37 out** until they are reviewed.
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.

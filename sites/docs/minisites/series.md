@@ -229,3 +229,5 @@ The site keeps the 10 h and 20 h thresholds and the `select` list of course ids 
 4. **Cycles.** Recommendation: **show a teacher's passes through one work as one cycle entry with its own page** (7 pages), and give every pass in a cycle a course page, including the 23 under 10 h, so the cycle's years all link somewhere.
 5. **Halacha subjects as courses?** Recommendation: **no.** On the data they are shelves of separate short classes across up to 10 years (`part_no` restarts in each class). If some are numbered courses (the "מחזור" classes), upstream can mark that subcategory `course`.
 6. **Build now or wait?** Recommendation: **wait for upstream items 1 and 2.** Without them the site would have to decide from category names what a course is, which AGENTS.md forbids, or take passes apart by their key.
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.

@@ -212,3 +212,5 @@ That is a source fact (titles), and the vocabulary is hand-made, so these change
 5. **Order of a chasidut course: hemshech order, not the order he taught.** *Recommend: hemshech order, with "Taught 5773–5780" on the gauge. No new route.*
 6. **Other hemshechim (Toras Shmuel, 5695, Vechacha, Ateres) on this site.** *Recommend: not now.* They are one teacher's rows, with no maamar list in the data. They go to reb-chaim-shalom and maamarim through that replan's §7 item 8. Revisit if a second teacher's classes on them appear.
 7. **The one Ayin-Beis talk with no work (c-6s337cl).** *Recommend: tag it by hand in `archive_map.json`. Low priority.*
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.

@@ -245,3 +245,5 @@ A pass's "whole part" mark is a count of fields (distinct sections per `pass.key
 5. **Rows with no audio yet** (2,712 new rows until the R2 copy): Recommendation: **show them with the source link**, as reb-chaim-shalom does, rather than wait for the copies.
 6. **The 186 rows with no teacher**: Recommendation: **show them under "teacher not named"** and queue an attribution check. Do not guess.
 7. **New `/general/` and per-part "not on one chapter" pages**: Recommendation: **yes**. They are the only way the 31 unreached rows, and the 254 rows with no chapter, get a place outside a teacher's page.
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.

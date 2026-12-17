@@ -221,3 +221,5 @@ Nothing here derives from titles in the site. The month-itself rule (own rows â‰
 4. **A page for "the month itself" (Elul, Sivan, Av)?** Recommendation: **yes, at 100 own rows**. Elul is a season in its own right, and its month page would otherwise run to exactly 400 rows.
 5. **The home page's occasion index.** Recommendation: **remove it** and let the wheel, the month tiles and `/months/` carry the occasions. That is the fix for the 3,500 px home page.
 6. **Build now or wait?** Recommendation: **wait for `taught_year`, `spoken_lang` and the `event` key** (in progress). Without them the farbrengen band pages overflow (Sukkos 238), and the site would have to group farbrengens without a field.
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.

@@ -260,3 +260,5 @@ Under the doors: the year strip (`/years/`), "start here" (keep; add "a maamar o
 5. **A by-year view.** Recommendation: **add `/years/`** (12 years, 86% dated). This reverses the earlier "no by-year page", which was written when he had two years.
 6. **The 15 chasidut stubs** (0.4 h). Recommendation: leave them out of the selection, so the home page says 1,609 / 825.1 h, the same as `speakers.json`.
 7. **Build now or wait?** Recommendation: build as soon as the three carried fields are in the data build (`spoken_lang` is the one that matters: without it `/yiddish/` and the language chips are wrong for 790 rows). Do not wait for §5 items 4–9; every row reaches a page without them.
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.

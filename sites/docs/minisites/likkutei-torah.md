@@ -218,3 +218,5 @@ Playback is a separate gap: 725 of the 732 have no R2 copy yet and link to video
 4. **No year route.** *Recommended:* years shown on rows and maamar subheadings only, while half the rows are undated.
 5. **Link teachers to their own sites** (Deitsch, Wechter) from the teacher pages. *Recommended,* and in return the wechter replan links its parsha door here rather than duplicating Torah Or and Likkutei Torah.
 6. **Language for R' Wechter's 364 rows** (none today): a hand decision or a rule from his other rows. *Recommended: decide by listening to a sample, then `override`.*
+
+**Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
