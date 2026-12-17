@@ -334,3 +334,13 @@ Not needed: weekdays (the site shows no weekday; §2 is prose), program labels (
 4. **Build now or wait for the upstream fields?** Recommendation: **wait for items 1–4 and 6** (a few days of pipeline work). Without them the Tanya cycle, Tehillim and Hayom Yom pages cannot be built from fields, and the site would have to parse titles, which AGENTS.md forbids.
 5. **The "start here" door.** Recommendation: "this year in his Tanya cycle" (the class nearest today's Hebrew date in his last full cycle, from `recorded_cal`), Kuntres HaTefila, and one maamar. The other option is to keep the current three.
 6. **Yiddish.** Recommendation: keep `/yiddish/` as a small outline (423 rows) and drop `/lashon-hakodesh/`.
+
+### Owner decisions on the replan (2026-12-18)
+
+The owner accepted all six recommendations:
+1. A fresh home and top level; the sefer, chapter and maamar pages are kept.
+2. A "course" is one pass through a sefer in one year; the `/courses/` door is retired.
+3. Tehillim is shown by book and chapter.
+4. The build waits for the pipeline fields: pass, Tehillim, Hayom Yom days and the stub exemption, and the halacha area.
+5. "Start here" is this year in his Tanya cycle, Kuntres HaTefila, and one maamar.
+6. A small `/yiddish/` stays; `/lashon-hakodesh/` goes.
