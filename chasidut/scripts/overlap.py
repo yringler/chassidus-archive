@@ -215,6 +215,8 @@ def run():
     by_category = table(lambda it: it['categories'] or ['(none)'])
     total = table(lambda it: ['all'])[0]
 
+    estimate = held_estimate(items, rows) if hmp else None
+
     out = {'built_by': 'chasidut/scripts/overlap.py',
            'note': 'new_hours_floor is a lower bound per speaker; duration_test real vs shifted counts show whether durations reveal shared files',
            'totals': {'hours_here': round(sum(c_h.values()), 1),
@@ -228,6 +230,7 @@ def run():
            'duration_runs': runs,
            'size_test': size_test,
            'hm_audio_pass': hm_test,
+           'estimate': estimate,
            'total': total,
            'by_teacher_list': by_teacher,
            'by_category': by_category,
@@ -237,6 +240,35 @@ def run():
                             {'by_speaker': by_speaker, 'floor_by_unified_speaker': speakers})
     shards.write_small_json(os.path.join(PROJ, 'data', 'overlap.json'), out)
     print(json.dumps(out['totals'], ensure_ascii=False), json.dumps(runs), json.dumps(size_test), json.dumps(total))
+
+
+def held_estimate(items, rows):
+    """Hours the archive holds / are new, [point, low, high]: each overlap method times its audio-checked rate
+    (audio_checks.json: size_otzer_A stratum a, size_otzer_B stratum b, R' Deitsch's no-match items from the sample's
+    0 of 49; 95% Wilson intervals), audio_hm items at 1 (every pair checked), probably items at 0.5 (0..1), and the
+    other no-match items at 0: the HM pass compared them all, so what it cannot see is left out of the range (docs)."""
+    ac = json.load(open(os.path.join(PROJ, 'data', 'audio_checks.json'), encoding='utf-8'))
+    st = ac['strata']
+    rate = {'size_otzer_A': [st['a']['same_rate']] + st['a']['same_rate_95'],
+            'size_otzer_B': [st['b']['same_rate']] + st['b']['same_rate_95'],
+            'audio_hm': [1, 1, 1], 'duration_run': [0.5, 0, 1], 'audio_hm_unclear': [0.5, 0, 1],
+            'new_deitsch': [0] + ac['estimate']['new_by_speaker']['deitsch']['held_rate_95'], 'new_other': [0, 0, 0]}
+    meth = {r['key']: r['method'] for r in rows}
+    groups = defaultdict(lambda: [0, 0.0])
+    for it in items:
+        m = meth.get(it['key']) or ('new_deitsch' if it['unified_speaker_id'] == 58 else 'new_other')
+        groups[m][0] += 1
+        groups[m][1] += it['hours'] or 0
+    out, held = {}, [0.0, 0.0, 0.0]
+    for m, (n, h) in sorted(groups.items()):
+        out[m] = {'items': n, 'hours': round(h, 1), 'held_rate': rate[m], 'held_hours': [round(h * x, 1) for x in rate[m]]}
+        for i in range(3):
+            held[i] += h * rate[m][i]
+    tot = sum(h for _, h in groups.values())
+    out['total'] = {'hours': round(tot, 1), 'held_hours': [round(x, 1) for x in held],
+                    'new_hours': [round(tot - held[0], 1), round(tot - held[2], 1), round(tot - held[1], 1)],
+                    'note': 'held [point, low, high]; new [point, low, high]. Each group at its interval end together'}
+    return out
 
 
 def hm_pass():

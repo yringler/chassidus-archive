@@ -17,7 +17,7 @@ The same captures give byte-identical output.
 ```
 data/items/manifest.json          one row per live item page: 12,068 videos + 36 audio (12,104 rows), key `key`
 data/subcategories/manifest.json  one row per subcategory (697), key `sub_id`
-data/overlap_items/manifest.json  one row per item the archive has or probably has (992), key `key`
+data/overlap_items/manifest.json  one row per item the archive has or probably has (1,311), key `key`
 data/audio_checks/manifest.json   one row per pair compared by audio (561: 190 sampled items × their candidates and decoys), key `n`
 data/categories.json              the 29 categories: site count, pages, items, subcategories, hours
 data/teachers.json                the site's 10 teacher lists (= uploader accounts) with the unified speaker id
@@ -99,16 +99,16 @@ Built by `scripts/overlap.py`; the tests, their controls and counts are in `../d
 |---|---|---|
 | `key`, `kind`, `id` | | As items |
 | `unified_speaker_id` | int | As items |
-| `status` | text | `in_archive` (a file-size match: 936) or `probably` (an HM duration run only: 56) |
-| `method` | text | `size_otzer_A` (otzer filesize − site mp3 bytes in 4,250–4,360; 805), `size_otzer_B` (4,100–4,400 otherwise; 131), `duration_run` (HM recordings 3–4 s longer, in a run; 56) |
+| `status` | text | `in_archive` (a file-size match, 936, or an HM copy confirmed by audio, 357) or `probably` (an R' Deitsch HM duration run, 6, or an unclear HM-pass item, 12) |
+| `method` | text | `size_otzer_A` (otzer filesize − site mp3 bytes in 4,250–4,360; 805), `size_otzer_B` (4,100–4,400 otherwise; 131), `duration_run` (HM recordings 3–4 s longer, in a run, not refuted by the HM pass; 6), `audio_hm` (the HM pass found a same pair; 357), `audio_hm_unclear` (its best pair is unclear; 12) |
 | `otzer_media_id` | int | The matched `otzer/data/catalog/media` id (size matches) |
-| `rids` | list of int | `unified/data/recordings` rids of the match (up to 6) |
-| `hm_rids` | list of int | HM recordings in the same unified cluster as a size-matched otzer recording |
+| `rids` | list of int | `unified/data/recordings` rids of the match (up to 6; `audio_hm*`: the HM recordings scored same, or unclear) |
+| `hm_rids` | list of int | HM recordings in the same unified cluster as a size-matched otzer recording; `audio_hm*`: as `rids` |
 | `size_diff` | int | otzer filesize − site mp3 bytes |
 | `dur_diff` | float | otzer length_s − listing duration_s (size matches); HM duration − listing duration (`audio_hm*`) |
 | `audio_score` | float | `audio_hm*`: the HM pass score of the best matching pair (`hm_pass.score`); null otherwise |
 
-By the controls in overlap.json about 95 of the 936 size matches and 14.5 of the 56 run rows are chance. The audio check (`audio_checks/`) found 36 of 40 sampled `size_otzer_A` rows, 12 of 20 `size_otzer_B` and 17 of 25 HM-run rows of the old rule to be the same recording. A row here is a test result, not a confirmed duplicate.
+By the controls in overlap.json about 95 of the 936 size matches and 14.5 of the 56 run rows are chance. The audio check (`audio_checks/`) found 36 of 40 sampled `size_otzer_A` rows, 12 of 20 `size_otzer_B` and 17 of 25 HM-run rows of the old rule to be the same recording. A size or run row is a test result, not a confirmed duplicate. An `audio_hm` row is confirmed by audio, pair by pair (`hm_pass/`). Of the 56 old run rows, 50 were compared by the HM pass: 43 became `audio_hm`, and 7 had every run recording found different, so they were dropped. The 6 left are R' Deitsch's, whom the pass did not compare.
 
 ## audio_checks/: one row per compared pair
 
@@ -161,7 +161,7 @@ Built by `scripts/audio_check.py --hm-pass` (rule in its "HM pass" section; find
 
 - `categories.json`: list of `{slug, name, site_count (the sidebar's number), pages, items, subcategories, hours}`.
 - `teachers.json`: list of `{key, name_he (site), unified_speaker_id, match (exact | spelling | probable), pages, items, hours}`. Items and hours are list membership, not `speaker_he`.
-- `overlap.json`: `size_test`, `duration_runs`, `duration_test` (rule, real count, controls, estimate), `total`, `by_teacher_list`, `by_category` (each row: `group`, `items`, `hours`, `in_archive_items/hours`, `probably_items/hours`, `new_items/hours`), `totals` and `no_speaker` of the per-speaker floor.
+- `overlap.json`: `size_test`, `duration_runs` (with `refuted_by_hm_pass`), `duration_test` (rule, real count, controls, estimate), `hm_audio_pass` (items compared, `audio_hm` items and hours, unclear, runs refuted), `estimate` (held and new hours per overlap method at its audio-checked rate, [point, low, high], and `total`), `total`, `by_teacher_list`, `by_category` (each row: `group`, `items`, `hours`, `in_archive_items/hours`, `probably_items/hours`, `new_items/hours`), `totals` and `no_speaker` of the per-speaker floor.
 - `hm_pass.json`: `rule` (population, candidates, stages, thresholds), `population` (items, hours, no audio, no candidate, capped), `pairs` (counts per stage, stage-1 score histogram by 0.1, verdicts), `miss_check` (stage-1 misses found by the 5% draw, with a Wilson interval; stage-2 outcomes of the passed pairs; lowest stage-1 score of a same pair), `items` (same, unclear, not compared), `hm_vs_site` (quartiles [min, q1, median, q3, max] of head, tail and dur_diff of same pairs; trimmed or odd pairs as [key, rid, dur_diff, head_s, tail_s]), `by_speaker` and `by_category` (items, hours and same / unclear / different / not_compared items and hours; speakers under 20 h with no match summed in one row), `runs` (each fetch run: start, seconds, jobs or pairs, failures, bytes, requests per host).
 - `audio_checks.json`: `seed`, `sample_sizes`, `populations` (items and hours of each stratum when drawn; `new_*` by speaker group), `strata` (items, same, different, unclear, `same_rate` with `same_rate_95` Wilson interval, `same_rate_hours`), `estimate` (held items and hours per group as [point, low, high], `total` and `new_by_speaker`), `calibration` (decoy maxima, same minima, byte-check agreement), `hm_vs_site` (head, tail and mid-shift of the same HM pairs).
 - `overlap_speakers.json`: `by_speaker` (rows as above, grouped by unified speaker `name_en`, or `speaker_he` when there is no id) and `floor_by_unified_speaker` (items and hours here, archive recordings and hours by source, `new_hours_floor` = max(0, here − archive)).

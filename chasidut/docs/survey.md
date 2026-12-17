@@ -12,6 +12,7 @@ Survey of 2026-12-16/17. Numbers come from [`../data/summary.json`](../data/summ
 6. [Media files, size and hours](#media-files-size-and-hours)
 7. [What the archive already has](#what-the-archive-already-has)
    - [Audio check of the overlap](#audio-check-of-the-overlap)
+   - [Full HM pass](#full-hm-pass)
 8. [Quirks](#quirks)
 9. [Gaps](#gaps)
 
@@ -142,7 +143,7 @@ Every video page names an mp4 and an mp3; every audio page an mp3 (`../data/item
 2. **Duration runs (probably), HM only.** HM re-encodes, so sizes cannot match; but HM's copy of a site recording is the site audio with HM's own ~3.8 s spoken intro in front ([audio check](#audio-check-of-the-overlap)), so its whole-second duration is the listing's + 3 or 4 s. An item is a run match when it and an item at most 2 places later (same speaker, id order) both have an HM recording of the speaker 3–4 s longer, and those two recordings are 1–2 rids apart (consecutive parts; method in `overlap.py`). **56 items (45.9 h)**, against 12–20 for shifted durations: about 42 true. Until 2026-12-17 the rule took otzer and HM recordings 1–4 s longer and found 336 run-only items (208 h); the audio check showed the otzer runs were chance (1 of 25 real) and the HM ones mostly real (17 of 25), so the rule was narrowed.
 3. **Single durations** prove nothing at this density (same counts as shifted durations; `duration_test`).
 
-**Result of the tests** (`overlap.json` `total`): of 12,104 items / 7,772.5 h, **936 items / 539 h match an otzer file by size** (in_archive), 56 items / 46 h probably have an HM copy, and 11,112 items / 7,188 h match nothing. The tables below are these test results. They are not the final estimate: about 10% of the tight-band and 40% of the wide-band size matches are chance, and some HM copies match no test. **Corrected by audio, about 6,640 hours are new (range 5,600–7,130)**; see [the audio check](#audio-check-of-the-overlap).
+**Result of the tests** (`overlap.json` `total`): of 12,104 items / 7,772.5 h, **936 items / 539 h match an otzer file by size** (in_archive), 56 items / 46 h probably have an HM copy, and 11,112 items / 7,188 h match nothing. The tables below are these metadata-test results, before the [full HM pass](#full-hm-pass) (which `overlap.json` now folds in: its `total` and `by_*` tables count `audio_hm` items as in_archive). They are not the final estimate: about 10% of the tight-band and 40% of the wide-band size matches are chance, and many HM copies match no metadata test. **Final estimate, after the sample check and the full HM pass: about 7,000 hours are new (6,691–7,081)**; see [Full HM pass](#full-hm-pass).
 
 By teacher list (uploader account), items / hours (test results, before the audio correction):
 
@@ -216,7 +217,7 @@ The tests above use metadata only. [`../scripts/audio_check.py`](../scripts/audi
 - **c_hm.** 17 of 25 real. The 8 misses are at +1…+4 s (4 of them at +3 or +4), so the duration window alone does not separate them; but of the 20 same HM pairs in the whole sample, 16 are HM = site + 3 or 4 s, which is why the rule is now HM-only at +3…+4 s (56 items against a chance level of 14.5, so ~42 true, ~75%).
 - **d.** Candidates: the speaker's archive recordings within ±10 s, plus his HM recordings from 180 s shorter to 120 s longer (nearest to +3 s, up to 6); for an item with no speaker, any speaker's within ±3 s. 25 of the 35 random items and all 30 focus items had a candidate. The 3 found are all HM copies of other speakers: 13731 (R' Yoel Kahn, Tanya perek 34: the HM file is the site file + intro, +4 s, missed only because it is not in a run), 14081 (R' Mendel Wechter, HM 8 s shorter) and 8700 (R' Shlomo Kaplan, HM 12 s shorter, head trimmed). The unclear one (14989, titled "נמחק") scored 0.41 with offsets that disagree between windows: probably different. R' Deitsch's new items: 0 of 49 sampled (19 random + 30 focus) in the archive.
 
-**How HM's copies differ from the site's** (`audio_checks.json` `hm_vs_site`, the 20 same HM pairs). 15 had the start window found: HM's audio is the site's shifted by **3.5–4.2 s** (median 3.8 s), HM's spoken intro; 2 more show the same 3.8–4.5 s offset in the other windows, and 10568 (R' Shlomo Kaplan, Derech Mitzvosecha) 1.8 s throughout. The end of the file is the same within ±0.5 s on 13 of 20 (tail −6.8 to +2.8 s), and the offset is the same at the start and the end within 0.7 s on all 15 with both (no mid-file cuts). So **HM's copy is normally the site file with a ~3.8 s intro added**, not re-trimmed. Two are exceptions, both of other speakers: 8700 (R' Kaplan) has about 15 s less at the start, and 14081 (R' Wechter) about 1 s less at the start and 7 s less at the end. Where both exist the site copy is the untrimmed one; HM's is no better a source.
+**How HM's copies differ from the site's** (`audio_checks.json` `hm_vs_site`, the 20 same HM pairs). 15 had the start window found: HM's audio is the site's shifted by **3.5–4.2 s** (median 3.8 s), HM's spoken intro; 2 more show the same 3.8–4.5 s offset in the other windows, and 10568 (R' Shlomo Kaplan, Derech Mitzvosecha) 1.8 s throughout. The end of the file is the same within ±0.5 s on 13 of 20 (tail −6.8 to +2.8 s), and the offset is the same at the start and the end within 0.7 s on all 15 with both (no mid-file cuts). So in this sample **HM's copy is normally the site file with a ~3.8 s intro added**, not re-trimmed. (The sample's HM pairs came mostly from the +3…+4 s duration runs, which select exactly those copies; the full pass below finds that only about a third of all HM copies are intro-only.) Two are exceptions, both of other speakers: 8700 (R' Kaplan) has about 15 s less at the start, and 14081 (R' Wechter) about 1 s less at the start and 7 s less at the end. Where both exist the site copy is the untrimmed one; HM's is no better a source.
 
 **Corrected estimate** (`audio_checks.json` `estimate`; each group's rate applied to its population, ranges from the 95% intervals):
 
@@ -230,9 +231,57 @@ The tests above use metadata only. [`../scripts/audio_check.py`](../scripts/audi
 | new, other speakers | 3,551 / 2,886.9 h | 3 of 14 sampled: 619 h | 219–1,374 h |
 | new, no speaker | 758 / 728.2 h | 0 of 2 sampled | not estimated |
 
-**About 1,130 hours (650–2,180) of the site are already in the archive, and about 6,640 hours are new (5,600–7,130)**: roughly 840 + 70 items held by otzer and HM through the size and run tests, plus perhaps 600 h of other speakers' classes that HM holds under durations no test catches. R' Deitsch's own classes (3,410 h with no match) are new: no sampled one was found. The range is wide mainly because of the other speakers' 14 sampled items; a full audio pass of those speakers' unmatched items against their HM recordings would settle it (about 3,550 items).
+**About 1,130 hours (650–2,180) of the site are already in the archive, and about 6,640 hours are new (5,600–7,130)**: roughly 840 + 70 items held by otzer and HM through the size and run tests, plus perhaps 600 h of other speakers' classes that HM holds under durations no test catches. R' Deitsch's own classes (3,410 h with no match) are new: no sampled one was found. The range is wide mainly because of the other speakers' 14 sampled items. **The [full HM pass](#full-hm-pass) has since compared all of them: 305 h are HM copies (inside the 219–1,374 h range, below the 619 h point), so the final estimate is about 7,000 h new.** This sample's own numbers are kept as they were.
 
 **Not covered.** A copy whose duration differs by more than the windows (±10 s otzer, −180…+120 s HM), or that is filed under another speaker, is not found; items with no speaker were only compared within ±3 s. So the "new" estimate is an upper bound on what is new in that respect.
+
+### Full HM pass
+
+The sample left one large unknown: how many of the other speakers' "new" classes HM holds under durations no metadata test catches. So every such item was compared with HM by audio. Script: [`../scripts/audio_check.py`](../scripts/audio_check.py) `--hm-pass` (section "HM pass"). Rows: [`../data/hm_pass/`](../data/README.md#hm_pass-one-row-per-pair-of-the-hm-audio-pass) (one per compared pair). Counts, miss check, per-speaker and per-category results and the run log: [`../data/hm_pass.json`](../data/hm_pass.json). `overlap.py` folds the verdicts into `overlap_items` (method `audio_hm`), and the estimate into `overlap.json` `estimate`.
+
+**Population.** Every item with no file-size match whose speaker is not R' Deitsch: **4,460 items, 3,736 h** (3,702 with a unified speaker, 758 without; the 6 R' Deitsch duration-run items are left as they were). 28 have a dead mp3 or are under 60 s. R' Deitsch's 6,702 unmatched items (3,493 h) were not compared: the sample found 0 of 49 in the archive.
+
+**Candidates.** An item's speaker's HM recordings (every HM recording for an item with no speaker) whose duration is 180 s shorter to 120 s longer than the listing's, nearest to +3.8 s (HM's intro) first. Round 1 took the 8 nearest. 1,552 items (1,459 h) had **no HM candidate at all**. 2,083 items had more than 8 in the window (1,421 with a speaker, 662 without). Round 1 still found copies at rank 8, so round 2 took ranks 9–16 for the capped, still-unmatched items of every speaker with at least 3 copies found in round 1 (936 items, 6,816 pairs). That found 51 more items (43 h), still 3–13 a rank at ranks 9–16. **26,147 pairs in all, for 2,880 items.**
+
+**Two stages.**
+
+1. **Stage 1 (every pair).** A 90 s window of the site mp3 at 45% of the item, against the HM stretch where that audio should be: HM time − site time = dur_diff − 30 … dur_diff + 90 s. HM = intro + site[h : D − t] gives offset = dur_diff + t, with t the tail HM trimmed. One Range request per file, with byte positions from size / duration and no ID3 allowance: the ID3 tags are 0–4 KB on both sites, under a second. Only the loudness envelopes are kept (`raw/hm_pass/env/`, gitignored), not the audio.
+2. **Stage 2.** The sample's three-window profile (start, 45%, end, each searched over −180…+120 s; score = second-best window) ran for every pair with stage-1 r ≥ 0.5 (384), every pair stage 1 could not score (162: HM stretch out of range or too short), and a fixed random 5% of the rest (1,322), the miss check.
+
+**Calibration and miss rate.** Stage-1 scores are bimodal: 25,541 of 25,985 pairs score under 0.4 and 367 score 0.7 or more, with only 77 in between. **Every pair stage 2 called same had a stage-1 score of at least 0.70.** Of 384 stage-1 passes, 359 were confirmed (same), 14 unclear and 11 different. **The miss check found 0 same among 1,322 stage-1 negatives** (highest stage-2 score 0.38; 95% upper bound 0.3% of pairs), and none of the 162 unscored pairs was the same. So the 0.5 cut lost nothing that could be measured. The pass also agrees with the sample on every item both checked: all 17 HM-run items the sample called same are same here, and its 8 HM-run misses and 3 random finds (13731, 14081, 8700) come out the same way too.
+
+**Result.** **357 items, 305.0 h are HM copies** (`audio_hm`), and 12 items (11.7 h) are unclear (`audio_hm_unclear`, status probably). Of the 56 old HM duration-run items, 43 are confirmed HM copies; 7 had all their run recordings compared and none was the same, so they are dropped (the 6 left are R' Deitsch's). By speaker (`hm_pass.json` `by_speaker`; items / hours):
+
+| Speaker | Compared | HM copies (same) | No HM candidate |
+|---|---|---|---|
+| R' Shlomo Kaplan | 254 / 257.9 | **140 / 133.2** | 14 / 32 |
+| R' Moshe Eliyohu Gourarie | 52 / 48.8 | **44 / 40.5** | |
+| R' Yoel Kahn | 535 / 427.8 | 45 / 32.8 | 18 / 46 |
+| R' Noson Gurary | 93 / 90.3 | 16 / 17.0 | |
+| R' Leibel Altein | 33 / 30.1 | 15 / 13.3 | |
+| R' Shalom Charitonov | 52 / 50.7 | 15 / 12.8 | |
+| R' Mendel Wechter | 836 / 392.1 | 32 / 10.8 | 208 / 74 |
+| R' Nachman Schapiro | 27 / 38.6 | 8 / 8.2 | |
+| no speaker | 758 / 728.2 | 12 / 7.9 | 31 / 102 |
+| R' Yosef Yitzchok Ofen | 53 / 59.5 | 5 / 5.8 | |
+| 13 other speakers with a copy | 211 / 299.9 | 22 / 19.2 | |
+| R' Sholom Ber Levin | 820 / 446.6 | 1 / 0.9 | 728 / 401 (HM has 5 recordings of his) |
+| R' Zalman Gopin | 263 / 290.5 | 2 / 2.2 | 19 / 48 |
+| R' Yekusiel Farkash, R' Zushe Alperovitz, R' Shabtai Slavaticki, R' Yisroel Friedman, R' Yosef Segal, R' Asher Farkash, R' M. M. Gluckowski and 43 speakers under 20 h | 473 / 574.7 | 0 | many (HM has 1–6 recordings of five of the seven named, 60 and 90 of the others) |
+
+By category the HM copies are concentrated in ספר דרך מצוותיך (51 items / 48.3 h), מועדי השנה (44 / 39.1), ליקוטי תורה (40 / 38.8), תורה אור (41 / 38.4), מאמרי הרבי (33 / 32.1) and פרשת השבוע (60 / 31.8). התוועדויות has 10 (10.7 h) of 644 compared, and הלכה none of 938.
+
+**How HM's copies differ (all 359 same pairs; `hm_vs_site`).** The owner's warning holds: HM trims differently more often than the sample suggested. The start offset (HM time − site time at the site's first second) is 3–4.8 s, the bare intro, on 117 of 277 pairs where the start window matched. It is under 3 s on 43 (HM cut the start, or added no intro), 4.8–10 s on 70, 10–30 s on 40, and over 30 s on 7. More than 4.8 s means HM has audio the site's file lacks: a longer intro, or the site's upload was cut at the start. The end is the same within ±2 s on 182 of 349. HM is 2–30 s shorter on 82 and 2–30 s longer on 85. Only **88 pairs are intro-only with the same end**, the shape the sample found. 20 pairs have a shift of more than 2 s between the start and end windows, a cut or insert in the middle: up to 57 s, e.g. 11548, 13934, 8906. The largest start differences are 7556 (74 s, HM 54 s longer), 5669 (63 s) and 8145 (54 s); the largest end trims, about 29 s, are 8820 and 8127 (`hm_vs_site` `largest_differences`). So neither copy is always the fuller one. HM's duration ran from 141 s shorter to 54 s longer than the site's (median +4).
+
+**Not reached by the pass**, so the "new" number can still be slightly high:
+- **Beyond the cap.** Round 2 was still finding 3–7 items a rank at ranks 13–16. Most of the 1,131 capped items with a speaker that remain unmatched have more candidates, so perhaps a few dozen more items (tens of hours) are HM copies further out. Items with no speaker were compared only with the 8 HM recordings nearest in duration, of any speaker: 650 such items were capped. Their 12 finds (7.9 h) were R' Yoel Kahn, R' Dovid Dubov, R' Leibel Altein, R' Charitonov and R' Gourarie.
+- **No candidate.** 1,552 items (1,459 h) have no HM recording of their speaker in the window. For R' Levin (728), R' Farkash (106) and most small speakers, that is because HM has almost none of theirs. A copy filed under another speaker, or one more than 180 s shorter or 120 s longer, is not found.
+- **otzer copies outside the size test** were not searched again: the sample found none among 35 random new items.
+- **R' Deitsch** was not compared: 0 of 49 sampled, which bounds his held share at 0–7.3% (0–255 h).
+
+**Final estimate** (`overlap.json` `estimate`). Each overlap method counts at its audio-checked rate: size tier A 90% (77–96%) of 465.9 h, tier B 60% (39–78%) of 73.0 h, `audio_hm` 305.0 h in full, and the 18 probably items (17.0 h) at half (0–all). R' Deitsch's unmatched 3,492.5 h count at 0 (0–7.3%), and the other unmatched 3,419.2 h at 0. **Held: 777 h (692–1,081). New: about 7,000 h (6,996; range 6,691–7,081) of the site's 7,772.5 h.** R' Deitsch's 3,490 h is the largest part of it, then R' Levin 446 h, R' Yoel Kahn 391 h, R' Wechter 380 h, R' Gopin 288 h and the unattributed 579 h. The range is now set mostly by R' Deitsch's sampled bound (up to 255 h) and the size-match rates. The pass's own misses above are not in it.
+
+**Cost.** 2026-12-17, 14:58–20:24 UTC, about 5.3 h of fetching: 8,457 Range requests to video.chasidut.net and 32,771 to media.heichalapp.com, at most 2 a second per host, no failures. About 48 GB in stage 1, discarded once the envelopes were made, and 17 GB of stage-2 fragments, deleted afterwards.
 
 ## Quirks
 
@@ -250,5 +299,5 @@ The tests above use metadata only. [`../scripts/audio_check.py`](../scripts/audi
 
 - No per-item category on item pages: categories come from listing membership (complete: every item is on exactly one category list).
 - Speakers for 656 items, and the "various" 109, are unknown; the 350 list/text disagreements and 51 multi-speaker items want a look by a person.
-- Overlap with the archive is by file size and HM duration runs; the audio check is a sample (190 items), so the per-item status is a test result, not a confirmed one. Other speakers' HM copies outside any run (perhaps 600 h) are found only by audio; a full audio pass of those speakers' unmatched items against their HM recordings is the next step.
+- Overlap with the archive: size matches are test results (the sample puts tier A at 90% and tier B at 60% real). The HM pass confirmed its 357 `audio_hm` items pair by pair. It did not reach HM candidates beyond rank 16 (or 8), copies filed under another speaker, or R' Deitsch's unmatched items (sampled only). A per-item audio check of the 131 tier-B size matches, and a pass of the capped items' further candidates, are the next steps.
 - Recording dates are not given; `added` is the upload date (often the class's week, not always).

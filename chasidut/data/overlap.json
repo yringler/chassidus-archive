@@ -65,7 +65,8 @@
    "58":6,
    "9":3,
    "25":3
-  }
+  },
+  "refuted_by_hm_pass":7
  },
  "size_test":{
   "rule":"otzer filesize - site mp3 bytes in [4100,4400] (tier A [4250,4360]); otzer length_s - duration_s in [-1,8]; same unified speaker or encoded_by chasidut",
@@ -82,27 +83,85 @@
   "hours":538.9,
   "with_hm_copy":4
  },
+ "hm_audio_pass":{
+  "rule":"audio_check.py --hm-pass: items with no size match (not R' Deitsch) against their speaker's HM recordings by loudness envelope; audio_hm = a pair scored same (r >= 0.7 over two of three windows)",
+  "items_compared":2880,
+  "audio_hm":357,
+  "audio_hm_hours":305.0,
+  "audio_hm_unclear":12,
+  "duration_runs_refuted":7
+ },
+ "estimate":{
+  "audio_hm":{
+   "items":357,
+   "hours":305.0,
+   "held_rate":[1,1,1],
+   "held_hours":[305.0,305.0,305.0]
+  },
+  "audio_hm_unclear":{
+   "items":12,
+   "hours":11.7,
+   "held_rate":[0.5,0,1],
+   "held_hours":[5.8,0.0,11.7]
+  },
+  "duration_run":{
+   "items":6,
+   "hours":5.3,
+   "held_rate":[0.5,0,1],
+   "held_hours":[2.7,0.0,5.3]
+  },
+  "new_deitsch":{
+   "items":6702,
+   "hours":3492.5,
+   "held_rate":[0,0,0.073],
+   "held_hours":[0.0,0.0,255.0]
+  },
+  "new_other":{
+   "items":4091,
+   "hours":3419.2,
+   "held_rate":[0,0,0],
+   "held_hours":[0.0,0.0,0.0]
+  },
+  "size_otzer_A":{
+   "items":805,
+   "hours":465.9,
+   "held_rate":[0.9,0.769,0.96],
+   "held_hours":[419.3,358.3,447.3]
+  },
+  "size_otzer_B":{
+   "items":131,
+   "hours":73.0,
+   "held_rate":[0.6,0.387,0.781],
+   "held_hours":[43.8,28.2,57.0]
+  },
+  "total":{
+   "hours":7772.5,
+   "held_hours":[776.5,691.5,1081.1],
+   "new_hours":[6996.0,6691.4,7081.1],
+   "note":"held [point, low, high]; new [point, low, high]. Each group at its interval end together"
+  }
+ },
  "total":{
   "group":"all",
   "items":12104,
   "hours":7772.5,
-  "in_archive_items":936,
-  "in_archive_hours":538.9,
-  "probably_items":56,
-  "probably_hours":45.9,
-  "new_items":11112,
-  "new_hours":7187.8
+  "in_archive_items":1293,
+  "in_archive_hours":843.8,
+  "probably_items":18,
+  "probably_hours":17.0,
+  "new_items":10793,
+  "new_hours":6911.7
  },
  "by_teacher_list":[
-  {"group":"deutch","items":7885,"hours":4155.3,"in_archive_items":903,"in_archive_hours":512.5,"probably_items":5,"probably_hours":4.3,"new_items":6977,"new_hours":3638.5},
-  {"group":"(no list: chasidut)","items":2203,"hours":2077.5,"in_archive_items":2,"in_archive_hours":0.7,"probably_items":38,"probably_hours":29.1,"new_items":2163,"new_hours":2047.7},
-  {"group":"levin","items":828,"hours":452.2,"in_archive_items":9,"in_archive_hours":6.0,"probably_items":0,"probably_hours":0.0,"new_items":819,"new_hours":446.2},
-  {"group":"general","items":306,"hours":370.4,"in_archive_items":1,"in_archive_hours":1.0,"probably_items":7,"probably_hours":6.8,"new_items":298,"new_hours":362.6},
-  {"group":"hachozer","items":364,"hours":285.7,"in_archive_items":4,"in_archive_hours":3.1,"probably_items":6,"probably_hours":5.7,"new_items":354,"new_hours":276.9},
-  {"group":"gopin","items":170,"hours":179.5,"in_archive_items":8,"in_archive_hours":8.1,"probably_items":0,"probably_hours":0.0,"new_items":162,"new_hours":171.3},
-  {"group":"vechter","items":161,"hours":89.2,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":161,"new_hours":89.2},
-  {"group":"ofen","items":49,"hours":54.0,"in_archive_items":3,"in_archive_hours":3.9,"probably_items":0,"probably_hours":0.0,"new_items":46,"new_hours":50.2},
-  {"group":"grarey","items":35,"hours":40.0,"in_archive_items":1,"in_archive_hours":1.1,"probably_items":0,"probably_hours":0.0,"new_items":34,"new_hours":38.9},
+  {"group":"deutch","items":7885,"hours":4155.3,"in_archive_items":935,"in_archive_hours":544.2,"probably_items":6,"probably_hours":5.2,"new_items":6944,"new_hours":3605.9},
+  {"group":"(no list: chasidut)","items":2203,"hours":2077.5,"in_archive_items":219,"in_archive_hours":170.7,"probably_items":5,"probably_hours":4.6,"new_items":1979,"new_hours":1902.2},
+  {"group":"levin","items":828,"hours":452.2,"in_archive_items":10,"in_archive_hours":6.9,"probably_items":0,"probably_hours":0.0,"new_items":818,"new_hours":445.3},
+  {"group":"general","items":306,"hours":370.4,"in_archive_items":61,"in_archive_hours":59.1,"probably_items":2,"probably_hours":2.9,"new_items":243,"new_hours":308.4},
+  {"group":"hachozer","items":364,"hours":285.7,"in_archive_items":29,"in_archive_hours":23.6,"probably_items":4,"probably_hours":3.4,"new_items":331,"new_hours":258.7},
+  {"group":"gopin","items":170,"hours":179.5,"in_archive_items":10,"in_archive_hours":10.4,"probably_items":0,"probably_hours":0.0,"new_items":160,"new_hours":169.1},
+  {"group":"vechter","items":161,"hours":89.2,"in_archive_items":5,"in_archive_hours":4.4,"probably_items":1,"probably_hours":0.9,"new_items":155,"new_hours":83.8},
+  {"group":"ofen","items":49,"hours":54.0,"in_archive_items":7,"in_archive_hours":8.6,"probably_items":0,"probably_hours":0.0,"new_items":42,"new_hours":45.4},
+  {"group":"grarey","items":35,"hours":40.0,"in_archive_items":12,"in_archive_hours":13.4,"probably_items":0,"probably_hours":0.0,"new_items":23,"new_hours":26.6},
   {"group":"(no list: vais)","items":55,"hours":26.4,"in_archive_items":3,"in_archive_hours":1.4,"probably_items":0,"probably_hours":0.0,"new_items":52,"new_hours":25.1},
   {"group":"segal","items":21,"hours":20.6,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":21,"new_hours":20.6},
   {"group":"slavitizky","items":12,"hours":13.9,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":12,"new_hours":13.9},
@@ -113,32 +172,32 @@
   {"group":"(no list: 770770)","items":1,"hours":0.0,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":1,"new_hours":0.0}
  ],
  "by_category":[
-  {"group":"התוועדויות","items":1137,"hours":1814.7,"in_archive_items":3,"in_archive_hours":2.3,"probably_items":2,"probably_hours":2.0,"new_items":1132,"new_hours":1810.3},
+  {"group":"התוועדויות","items":1137,"hours":1814.7,"in_archive_items":13,"in_archive_hours":13.0,"probably_items":2,"probably_hours":3.6,"new_items":1122,"new_hours":1798.0},
   {"group":"הלכה","items":1553,"hours":1165.0,"in_archive_items":15,"in_archive_hours":9.4,"probably_items":0,"probably_hours":0.0,"new_items":1538,"new_hours":1155.6},
-  {"group":"תניא - ספר של בינונים","items":1624,"hours":898.7,"in_archive_items":161,"in_archive_hours":97.0,"probably_items":3,"probably_hours":2.8,"new_items":1460,"new_hours":799.0},
-  {"group":"מאמרי חסידות","items":910,"hours":528.2,"in_archive_items":81,"in_archive_hours":46.6,"probably_items":0,"probably_hours":0.0,"new_items":829,"new_hours":481.6},
-  {"group":"תניא - אגרת הקודש","items":866,"hours":405.2,"in_archive_items":108,"in_archive_hours":59.7,"probably_items":0,"probably_hours":0.0,"new_items":758,"new_hours":345.5},
-  {"group":"מאמרי הרבי","items":636,"hours":404.1,"in_archive_items":120,"in_archive_hours":65.8,"probably_items":2,"probably_hours":1.8,"new_items":514,"new_hours":336.5},
-  {"group":"תורה אור","items":529,"hours":296.5,"in_archive_items":97,"in_archive_hours":51.8,"probably_items":9,"probably_hours":7.8,"new_items":423,"new_hours":236.9},
-  {"group":"פרשת השבוע","items":417,"hours":288.8,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":10,"probably_hours":3.6,"new_items":407,"new_hours":285.2},
-  {"group":"ליקוטי תורה","items":413,"hours":244.1,"in_archive_items":59,"in_archive_hours":38.7,"probably_items":10,"probably_hours":10.1,"new_items":344,"new_hours":195.3},
-  {"group":"מועדי השנה","items":281,"hours":236.2,"in_archive_items":13,"in_archive_hours":12.6,"probably_items":5,"probably_hours":4.5,"new_items":263,"new_hours":219.2},
+  {"group":"תניא - ספר של בינונים","items":1624,"hours":898.7,"in_archive_items":173,"in_archive_hours":107.1,"probably_items":3,"probably_hours":2.8,"new_items":1448,"new_hours":788.8},
+  {"group":"מאמרי חסידות","items":910,"hours":528.2,"in_archive_items":87,"in_archive_hours":52.4,"probably_items":0,"probably_hours":0.0,"new_items":823,"new_hours":475.9},
+  {"group":"תניא - אגרת הקודש","items":866,"hours":405.2,"in_archive_items":113,"in_archive_hours":64.4,"probably_items":0,"probably_hours":0.0,"new_items":753,"new_hours":340.8},
+  {"group":"מאמרי הרבי","items":636,"hours":404.1,"in_archive_items":153,"in_archive_hours":97.9,"probably_items":2,"probably_hours":1.9,"new_items":481,"new_hours":304.3},
+  {"group":"תורה אור","items":529,"hours":296.5,"in_archive_items":138,"in_archive_hours":90.2,"probably_items":0,"probably_hours":0.0,"new_items":391,"new_hours":206.3},
+  {"group":"פרשת השבוע","items":417,"hours":288.8,"in_archive_items":60,"in_archive_hours":31.8,"probably_items":0,"probably_hours":0.0,"new_items":357,"new_hours":256.9},
+  {"group":"ליקוטי תורה","items":413,"hours":244.1,"in_archive_items":99,"in_archive_hours":77.5,"probably_items":0,"probably_hours":0.0,"new_items":314,"new_hours":166.6},
+  {"group":"מועדי השנה","items":281,"hours":236.2,"in_archive_items":57,"in_archive_hours":51.7,"probably_items":2,"probably_hours":1.4,"new_items":222,"new_hours":183.1},
   {"group":"תהילים עם רשי","items":955,"hours":209.1,"in_archive_items":4,"in_archive_hours":1.5,"probably_items":0,"probably_hours":0.0,"new_items":951,"new_hours":207.6},
-  {"group":"תניא - שער היחוד והאמונה","items":342,"hours":196.8,"in_archive_items":10,"in_archive_hours":6.2,"probably_items":5,"probably_hours":4.5,"new_items":327,"new_hours":186.1},
-  {"group":"מיוחדים","items":537,"hours":196.0,"in_archive_items":3,"in_archive_hours":0.4,"probably_items":0,"probably_hours":0.0,"new_items":534,"new_hours":195.6},
-  {"group":"נושאים שונים","items":191,"hours":127.9,"in_archive_items":4,"in_archive_hours":2.5,"probably_items":0,"probably_hours":0.0,"new_items":187,"new_hours":125.4},
-  {"group":"ספר דרך מצוותיך","items":183,"hours":127.3,"in_archive_items":13,"in_archive_hours":7.5,"probably_items":7,"probably_hours":6.3,"new_items":163,"new_hours":113.5},
-  {"group":"סידור עם דאח","items":212,"hours":126.0,"in_archive_items":135,"in_archive_hours":75.2,"probably_items":0,"probably_hours":0.0,"new_items":77,"new_hours":50.8},
-  {"group":"תניא - אגרת התשובה","items":255,"hours":120.1,"in_archive_items":27,"in_archive_hours":15.9,"probably_items":0,"probably_hours":0.0,"new_items":228,"new_hours":104.2},
+  {"group":"תניא - שער היחוד והאמונה","items":342,"hours":196.8,"in_archive_items":26,"in_archive_hours":20.2,"probably_items":0,"probably_hours":0.0,"new_items":316,"new_hours":176.7},
+  {"group":"מיוחדים","items":537,"hours":196.0,"in_archive_items":15,"in_archive_hours":7.4,"probably_items":1,"probably_hours":0.1,"new_items":521,"new_hours":188.5},
+  {"group":"נושאים שונים","items":191,"hours":127.9,"in_archive_items":12,"in_archive_hours":9.8,"probably_items":2,"probably_hours":1.9,"new_items":177,"new_hours":116.2},
+  {"group":"ספר דרך מצוותיך","items":183,"hours":127.3,"in_archive_items":64,"in_archive_hours":55.8,"probably_items":3,"probably_hours":2.7,"new_items":116,"new_hours":68.8},
+  {"group":"סידור עם דאח","items":212,"hours":126.0,"in_archive_items":136,"in_archive_hours":76.2,"probably_items":0,"probably_hours":0.0,"new_items":76,"new_hours":49.9},
+  {"group":"תניא - אגרת התשובה","items":255,"hours":120.1,"in_archive_items":28,"in_archive_hours":16.2,"probably_items":0,"probably_hours":0.0,"new_items":227,"new_hours":103.9},
   {"group":"תניא - קונטרס אחרון","items":194,"hours":113.7,"in_archive_items":24,"in_archive_hours":14.7,"probably_items":0,"probably_hours":0.0,"new_items":170,"new_hours":99.0},
   {"group":"קונטרס העבודה","items":167,"hours":95.6,"in_archive_items":58,"in_archive_hours":30.7,"probably_items":2,"probably_hours":1.8,"new_items":107,"new_hours":63.1},
-  {"group":"תפילה","items":51,"hours":31.1,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":1,"probably_hours":0.8,"new_items":50,"new_hours":30.3},
+  {"group":"תפילה","items":51,"hours":31.1,"in_archive_items":2,"in_archive_hours":1.7,"probably_items":1,"probably_hours":0.8,"new_items":48,"new_hours":28.6},
   {"group":"נר מצוה ותורה אור","items":52,"hours":23.6,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":52,"new_hours":23.6},
   {"group":"קונטרוס התפילה","items":62,"hours":21.4,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":62,"new_hours":21.4},
-  {"group":"נושאים בחסידות","items":40,"hours":20.7,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":40,"new_hours":20.7},
+  {"group":"נושאים בחסידות","items":40,"hours":20.7,"in_archive_items":5,"in_archive_hours":5.1,"probably_items":0,"probably_hours":0.0,"new_items":35,"new_hours":15.6},
   {"group":"(none)","items":38,"hours":20.1,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":38,"new_hours":20.1},
   {"group":"היום יום","items":379,"hours":16.4,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":379,"new_hours":16.4},
-  {"group":"הדרנים על הרמבם","items":19,"hours":16.1,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":19,"new_hours":16.1},
+  {"group":"הדרנים על הרמבם","items":19,"hours":16.1,"in_archive_items":10,"in_archive_hours":8.8,"probably_items":0,"probably_hours":0.0,"new_items":9,"new_hours":7.2},
   {"group":"קונטרס ומעין","items":37,"hours":14.7,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":37,"new_hours":14.7},
   {"group":"שונות","items":12,"hours":5.1,"in_archive_items":1,"in_archive_hours":0.3,"probably_items":0,"probably_hours":0.0,"new_items":11,"new_hours":4.8},
   {"group":"קונטרוס עץ החיים","items":6,"hours":4.7,"in_archive_items":0,"in_archive_hours":0.0,"probably_items":0,"probably_hours":0.0,"new_items":6,"new_hours":4.7},

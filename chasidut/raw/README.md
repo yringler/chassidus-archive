@@ -13,7 +13,7 @@ The captures summed in `SHA256SUMS` were made **2026-12-16 22:30 to 2026-12-17 0
 - **Backoff:** on HTTP 429/5xx and network errors, wait 5, 15, 45, 120 s, then record the failure (stderr; the page is left uncaptured and the next run retries it).
 - **Resumable:** a page already in `raw/` is not fetched again; `heads.jsonl` is appended and URLs already answered are skipped. To refresh, delete the folder first.
 - Pages are stored gzip-compressed (`mtime` 0), decoded as UTF-8 with replacement (the site has invalid bytes).
-- **No media bodies** (except C6, the audio check). Audio and video are only HEADed. `probe` reads the first 16 KB of 60 MP3s per run (one `Range: bytes=0-16383` request each, the read capped at 16 KB even if the server ignored the range).
+- **No media bodies** (except C6 and C7, the audio checks: stretches only). Audio and video are only HEADed. `probe` reads the first 16 KB of 60 MP3s per run (one `Range: bytes=0-16383` request each, the read capped at 16 KB even if the server ignored the range).
 - Run from the monorepo root, in order: `python3 -I chasidut/scripts/fetch.py site`, `listings`, `items`, `heads`, `probe` (or `all`), then `scripts/build.py`, `scripts/overlap.py`, `scripts/test_build.py`, `scripts/sums.py` (rewrites `SHA256SUMS`).
 
 ## C1 `fetch.py site` (8 requests)
@@ -58,6 +58,17 @@ The first 16 KB of 60 live MP3s spread evenly over the sorted URLs, into `probe/
 The one capture that reads media bodies, and only stretches of them: for each pair of the frozen sample in `data/audio_checks/`, the first 10 bytes (ID3v2 tag size) and one Range request per window of the site mp3 (`http://video.chasidut.net/uploads/audio/…`) and of the archive file (otzer: `https://us-east-1.linodeobjects.com/…` or `otzerhachassidus.com/wp-content/uploads/…`; HM: `https://media.heichalapp.com/…`); for strata a and b also 4 KB from the middle of both. At most 2 requests a second, one connection, the same User-Agent, backoff 5, 15, 45 s. Fragments go to `DIR` (outside the repository: they are audio and are never committed); results are cached per pair in `raw/audio_check.json` (gitignored), so a rerun fetches only pairs not cached, and `audio_check.py` without `--audio` rebuilds `data/` from that cache. Needs ffmpeg, curl and numpy.
 
 - Run 2026-12-17: 561 pairs of 190 site items, 1,686 fragment files, 2.1 GB, no failures. The fragments are untrusted audio: they are decoded by ffmpeg to PCM and nothing else.
+
+## C7 `audio_check.py --hm-pass stage1` / `stage2 --audio DIR` (full HM pass, ~41,200 Range requests, ~65 GB, ~5.3 h)
+
+The full pass of every item with no file-size match and a speaker other than R' Deitsch against HM (rule: `audio_check.py` section "HM pass"; findings: `../docs/survey.md` "Full HM pass"). Media hosts as C6: `http://video.chasidut.net/uploads/audio/…` and `https://media.heichalapp.com/…`.
+
+- **stage1**: one Range request per site item (90 s at 45%) and one per candidate HM file (the stretch at dur_diff −30…+90 s around it). No ID3 request: byte positions are size / duration. Each response is decoded to a loudness envelope and written as `raw/hm_pass/env/s<key>.npy` / `h<key>_<rid>.npy` (float32, first value the window's start in seconds); the audio itself is not kept. A rerun fetches only the envelopes that are missing. The run log is appended to `raw/hm_pass/runs.json`.
+- **stage2**: the three-window profile of C6 for the pairs `hmp_stage2_pairs` selects (stage-1 r ≥ 0.5, no stage-1 score, the fixed 5% miss check). Fragments go to `DIR` (outside the repository, never committed; delete after); results per pair go to `raw/hm_pass/stage2.json`.
+- **Round 2** (ranks 9–16 for capped items of speakers with ≥ 3 round-1 copies) depends on `stage2.json`, so run `stage1` → `stage2` → `stage1` → `stage2`; the second pair of runs fetches only round 2.
+- At most 2 requests a second **per host** (`HostRate`, a token schedule shared by the worker threads; `--workers`, default 4, 5 used for stage 1), same User-Agent, backoff 5, 15, 45 s; a failed fetch is not saved and is retried on the next run.
+- Without a stage, `--hm-pass build` rebuilds `data/hm_pass/` and `hm_pass.json` from `raw/hm_pass/`; then run `overlap.py` again.
+- Run 2026-12-17 14:58–20:24 UTC: stage 1 22,184 + 6,816 windows (2,877 site, 26,125 HM requests, 48.0 GB), stage 2 1,466 + 402 pairs (5,580 site, 6,646 HM requests, ~17 GB of fragments, deleted), no failures. `raw/hm_pass/` is 115 MB of envelopes. Everything fetched is untrusted audio, decoded by ffmpeg to PCM and nothing else.
 
 ## Comparing a recapture
 
