@@ -19,7 +19,8 @@ for (const file of ['today.json', 'next.json']) {
   const chanuka = new HDate(25, 9, y);
   const cases = [
     ['two weeks before Chanuka', iso(chanuka.add(-14, 'd')), '/moadim/03-19/'],
-    ['the day after Chanuka', iso(chanuka.add(8, 'd')), '/moadim/04-10/'],
+    // 5 Teves has had its own page since chasidut.net (35 recordings), so it is next after Chanuka, before Asara BeTeves.
+    ['the day after Chanuka', iso(chanuka.add(8, 'd')), '/moadim/04-05/'],
   ];
   if (file === 'next.json') cases.push(['during Chanuka (3rd day)', iso(new HDate(27, 9, y)), '/moadim/03-25/'], ['Chol HaMoed Pesach', iso(new HDate(18, 1, y)), '/moadim/07-15/']);
   for (const [l, d, want] of cases) ok(at(d) === want, `${file}: ${l} (${d}) → ${at(d)} (want ${want})`);
@@ -43,24 +44,38 @@ for (const f of kislevPages) {
 ok(ids.size > 900 && bandsOk, `19 Kislev: ${ids.size} recordings in bands over ${kislevPages.length} pages`);
 const det = new Map();
 for (const f of readdirSync(resolve(dist, '../data/v1/recordings/detail'))) for (const r of JSON.parse(readFileSync(resolve(dist, '../data/v1/recordings/detail', f), 'utf8')).rows) det.set(r.id, r);
-const monthDaily = [...ids].filter((id) => { const r = det.get(id); return r.genre.includes('genre:daily') && !r.cal.includes('cal:03-19'); });
-ok(monthDaily.length === 0, `19 Kislev: ${monthDaily.length} daily rows of other Kislev days (${[...ids].filter((id) => det.get(id).genre.includes('genre:daily')).length} daily rows of 19 Kislev itself)`);
+// Replan 2026-12: daily-cycle rows are out of the selection; the day's page links to yomi's day.
+const daily = [...ids].filter((id) => det.get(id).genre.includes('genre:daily'));
+ok(daily.length === 0, `19 Kislev: ${daily.length} daily-cycle rows`);
+const k19 = readFileSync(join(site, '03-19', 'index.html'), 'utf8');
+ok(k19.includes('href="/yomi/d/03-19/"'), '19 Kislev links to /yomi/d/03-19/ (the day\'s Tanya and Hayom Yom)');
 
 // 3. Every occasion with 20 or more recordings has a page; the rest are on their month.
 const occ = new Map();
+// The selection (site.json): default sources plus the extra ones, canonical, no daily rows, no copies or stubs.
+const SRC = ['hm', 'otzer', 'chasidut', 'baras', 'gurari', 'mgourarie', 'zichronos'];
+const OUT = ['teacher_duplicate', 'zichronos_copy', 'chasidut_stub', 'chasidut_deleted'];
+const selected = (r) => r.canonical && SRC.includes(r.src) && !r.genre.includes('genre:daily') && !OUT.some((f) => r.flags.includes(f));
 for (const r of det.values()) {
-  if (!r.canonical || !['hm', 'otzer'].includes(r.src)) continue;
+  if (!selected(r)) continue;
   for (const s of r.cal) if (/^(occasion|both)$/.test(r.cal_role[s]) && !/^cal:\d\d$/.test(s)) occ.set(s, (occ.get(s) ?? 0) + 1);
 }
 const key = (s) => s.slice(4).toLowerCase().replace(/_/g, '-');
 const big = [...occ].filter(([, n]) => n >= 20);
 const missing = big.filter(([s]) => !existsSync(join(site, key(s), 'index.html')));
 ok(missing.length === 0, `${big.length} occasions with ≥ 20 recordings, ${big.length - missing.length} have a page ${missing.map((x) => x[0]).join(' ')}`);
-const monthHtml = readdirSync(join(site, 'month'), { withFileTypes: true }).filter((e) => e.isDirectory()).flatMap((e) => pagesOf(join(site, 'month', e.name))).map((f) => readFileSync(f, 'utf8')).join('');
+const monthHtml = readdirSync(join(site, 'month'), { withFileTypes: true }).filter((e) => e.isDirectory()).flatMap((e) => pagesOf(join(site, 'month', e.name))).map((f) => readFileSync(f, 'utf8')).join('') + readFileSync(join(site, 'months', 'index.html'), 'utf8');
 const small = [...occ].filter(([, n]) => n < 20);
 const onMonth = small.filter(([s]) => monthHtml.includes(`id="d-${s.slice(4).replace(/_/g, '-')}"`));
-const dailyOnly = small.filter(([s]) => ![...det.values()].some((r) => r.canonical && ['hm', 'otzer'].includes(r.src) && r.cal.includes(s) && /^(occasion|both)$/.test(r.cal_role[s]) && !r.genre.includes('genre:daily')));
-ok(onMonth.length + dailyOnly.length === small.length, `${small.length} smaller occasions: ${onMonth.length} listed on their month page, ${dailyOnly.length} have only daily-cycle rows (left to yomi)`);
+ok(onMonth.length === small.length, `${small.length} smaller occasions: ${onMonth.length} listed on their month page (or, with no single month, on /months/) ${small.filter((x) => !onMonth.includes(x)).map((x) => x[0]).join(' ')}`);
+
+// Replan 2026-12: every selected row is on some page, except zichronos pieces whose full recording is listed.
+const shown = new Set();
+for (const f of allPages(site)) for (const m of readFileSync(f, 'utf8').matchAll(/data-id="([^"]+)"/g)) shown.add(m[1]);
+const sel = [...det.values()].filter((r) => selected(r) && (r.cal.some((s) => /^(occasion|both)$/.test(r.cal_role[s])) || r.work.includes('work:pirkei_avos')));
+const lost = sel.filter((r) => !shown.has(r.id) && !r.zichronos?.piece_of);
+ok(lost.length === 0, `${sel.length} selected rows, ${sel.length - lost.length} on a page (${sel.filter((r) => !shown.has(r.id)).length - lost.length} zichronos pieces left out on purpose) ${lost.slice(0, 5).map((r) => r.id).join(' ')}`);
+for (const p of ['/', '/months/', '/halacha/']) ok(existsSync(join(site, p, 'index.html')), `${p} built`);
 
 // 4. The accent colour differs between the Kislev and Nissan pages (computed in Chrome).
 const { chromium } = await import('playwright-core');

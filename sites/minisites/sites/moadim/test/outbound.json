@@ -9,16 +9,16 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 306
+   "pages": 374
   },
   {
    "href": "/farbrengen/",
    "from": [
+    "/moadim/01-01/",
     "/moadim/01-06/",
-    "/moadim/01-15/farbrengen/",
-    "/moadim/02-20/"
+    "/moadim/01-10/"
    ],
-   "pages": 37
+   "pages": 50
   },
   {
    "href": "/kol-rabbeinu/",
@@ -40,6 +40,13 @@
    "href": "/maamarim/m/0293e076b5/",
    "from": [
     "/moadim/07-15/maamar/hemshech-samach-vav/0293e076b5/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0598cb7ab2/",
+   "from": [
+    "/moadim/month/12/itself/maamar/sefer-hamaamarim-melukat/0598cb7ab2/"
    ],
    "pages": 1
   },
@@ -70,6 +77,36 @@
     "/moadim/03-25/maamar/sefer-hamaamarim-melukat/1744d36fee/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/maamarim/m/19564483d3/",
+   "from": [
+    "/moadim/bein-hametzarim/maamar/sefer-hamaamarim-melukat/19564483d3/",
+    "/moadim/bein-hametzarim/maamar/sefer-hamaamarim/19564483d3/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1968b953ed/",
+   "from": [
+    "/moadim/06-14/maamar/sefer-hamaamarim-melukat/1968b953ed/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1b788ad397/",
+   "from": [
+    "/moadim/bein-hametzarim/maamar/or-hatorah/1b788ad397/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/1bafc671b8/",
+   "from": [
+    "/moadim/month/12/itself/maamar/sefer-hamaamarim-melukat/1bafc671b8/",
+    "/moadim/month/12/itself/maamar/sefer-hamaamarim/1bafc671b8/"
+   ],
+   "pages": 2
   },
   {
    "href": "/maamarim/m/1c7e466c0e/",
@@ -190,6 +227,13 @@
    "href": "/maamarim/m/3574f1007e/",
    "from": [
     "/moadim/10-12/maamar/sefer-hamaamarim/3574f1007e/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/3baebb0650/",
+   "from": [
+    "/moadim/month/12/itself/maamar/likkutei-torah/3baebb0650/"
    ],
    "pages": 1
   },
@@ -465,6 +509,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/b67f48b5dd/",
+   "from": [
+    "/moadim/month/12/itself/maamar/likkutei-torah/b67f48b5dd/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/bcc6cc00a4/",
    "from": [
     "/moadim/03-19/maamar/sefer-hamaamarim-melukat/bcc6cc00a4/",
@@ -545,6 +596,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/db84083569/",
+   "from": [
+    "/moadim/08-18/maamar/sefer-hamaamarim-melukat/db84083569/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/dc0041b1cb/",
    "from": [
     "/moadim/10-03/maamar/sefer-hamaamarim/dc0041b1cb/"
@@ -555,6 +613,13 @@
    "href": "/maamarim/m/def36c3e2c/",
    "from": [
     "/moadim/01-01/maamar/sefer-hamaamarim/def36c3e2c/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/dfa5061d2e/",
+   "from": [
+    "/moadim/bein-hametzarim/maamar/or-hatorah/dfa5061d2e/"
    ],
    "pages": 1
   },
@@ -610,18 +675,298 @@
    "pages": 1
   },
   {
+   "href": "/yomi/d/01-01/",
+   "from": [
+    "/moadim/01-01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-06/",
+   "from": [
+    "/moadim/01-06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-10/",
+   "from": [
+    "/moadim/01-10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-13/",
+   "from": [
+    "/moadim/01-13/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-15/",
+   "from": [
+    "/moadim/01-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-17/",
+   "from": [
+    "/moadim/01-17/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-22/",
+   "from": [
+    "/moadim/01-22/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-23/",
+   "from": [
+    "/moadim/01-23/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-20/",
+   "from": [
+    "/moadim/02-20/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-09/",
+   "from": [
+    "/moadim/03-09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-10/",
+   "from": [
+    "/moadim/03-10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-19/",
+   "from": [
+    "/moadim/03-19/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-25/",
+   "from": [
+    "/moadim/03-25/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-05/",
+   "from": [
+    "/moadim/04-05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-10/",
+   "from": [
+    "/moadim/04-10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-24/",
+   "from": [
+    "/moadim/04-24/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-10/",
+   "from": [
+    "/moadim/05-10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-15/",
+   "from": [
+    "/moadim/05-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-07/",
+   "from": [
+    "/moadim/06-07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-14/",
+   "from": [
+    "/moadim/06-14/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-02/",
+   "from": [
+    "/moadim/07-02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-11/",
+   "from": [
+    "/moadim/07-11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-13/",
+   "from": [
+    "/moadim/07-13/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-15/",
+   "from": [
+    "/moadim/07-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-21/",
+   "from": [
+    "/moadim/07-21/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-22/",
+   "from": [
+    "/moadim/07-22/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-02/",
+   "from": [
+    "/moadim/08-02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-14/",
+   "from": [
+    "/moadim/08-14/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-18/",
+   "from": [
+    "/moadim/08-18/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-06/",
+   "from": [
+    "/moadim/09-06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-12/",
+   "from": [
+    "/moadim/09-12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-28/",
+   "from": [
+    "/moadim/09-28/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-03/",
+   "from": [
+    "/moadim/10-03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-12/",
+   "from": [
+    "/moadim/10-12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-13/",
+   "from": [
+    "/moadim/10-13/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-09/",
+   "from": [
+    "/moadim/11-09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-15/",
+   "from": [
+    "/moadim/11-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-20/",
+   "from": [
+    "/moadim/11-20/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-18/",
+   "from": [
+    "/moadim/12-18/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/13-14/",
+   "from": [
+    "/moadim/13-14/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/moadim/",
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 306
+   "pages": 374
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 8687,
+  "distinct": 10890,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/100",
@@ -631,10 +976,11 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 5834,
+  "chassidus-content.com": 5619,
   "drive.google.com": 17,
   "otzerhachassidus.com": 1,
   "t.me": 2,
+  "video.chasidut.net": 2418,
   "www.hebcal.com": 1,
   "zichronos.app": 278
  }

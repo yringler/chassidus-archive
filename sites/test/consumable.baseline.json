@@ -9,10 +9,6 @@
   "mini/kol-rabbeinu": {
    "site:home": 1
   },
-  "mini/moadim": {
-   "site:home": 1,
-   "site:month": 1
-  },
   "mini/reb-yoel": {
    "site:toc": 1
   }
@@ -20,9 +16,6 @@
  "R2": {
   "mini/gurari": {
    "site:maamarim": 1
-  },
-  "mini/moadim": {
-   "site:home": 1
   },
   "mini/reb-yoel": {
    "site:toc": 1

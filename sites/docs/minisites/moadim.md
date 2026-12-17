@@ -100,7 +100,7 @@ Concept items 1–3, 5, 8. Specific: the `cal` vocabulary with a parent relation
 
 ## Replan 2026-12 (pending owner review)
 
-**Status: a plan, pending owner review. No site code has changed.** The site is pinned to `"sources": ["hm", "otzer"]` (`site.json` `sources_note`) until this plan is accepted. With chasidut.net as a default source (2026-12-18, [chasidut-default.md](chasidut-default.md)) the selection grows from 10,491 rows / 5,903 h to **13,331 / 8,579 h** (+27% rows, +45% hours). The owner's direction (INGESTING.md §6): with growth this large, replan the site; keep what works, add what is new, or take a fresh look where the new data calls for it.
+**Status: accepted 2026-12-17 and built; see "Built 2026-12" below.** (As first written: a plan, pending owner review.) The site is pinned to `"sources": ["hm", "otzer"]` (`site.json` `sources_note`) until this plan is accepted. With chasidut.net as a default source (2026-12-18, [chasidut-default.md](chasidut-default.md)) the selection grows from 10,491 rows / 5,903 h to **13,331 / 8,579 h** (+27% rows, +45% hours). The owner's direction (INGESTING.md §6): with growth this large, replan the site; keep what works, add what is new, or take a fresh look where the new data calls for it.
 
 **Recommendation: extend.** Keep the occasion as the unit and the occasion page tree. Take a fresh look only at the home page, the year index (`/months/`) and the daily rows. The new material is mostly more of what the site already holds: farbrengens, maamarim and classes about a date, which fit the existing bands. One kind of new material, the festival halachos, needs a band of its own. Hayom Yom is not about an occasion and belongs to `yomi`, which already shows it by day. The two pages that are already too long are the home page and `/months/`. Both list every occasion page, and their fix does not depend on chasidut.net.
 
@@ -223,3 +223,48 @@ Nothing here derives from titles in the site. The month-itself rule (own rows �
 6. **Build now or wait?** Recommendation: **wait for `taught_year`, `spoken_lang` and the `event` key** (in progress). Without them the farbrengen band pages overflow (Sukkos 238), and the site would have to group farbrengens without a field.
 
 **Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
+
+## Built 2026-12
+
+Built 2026-12-17 to the accepted replan, on data build `8b7bb42deb3f4fa6` (which carries `class_date.taught_year`, the farbrengen `year` from the class year, and `event`; commit 0b03a34). The `genre:maamar` fix for chasidut's maamar categories was still in progress: the site reads whatever the data says and will pick it up on the next build.
+
+**Selection.** The hm+otzer pin and its `sources_note` are gone. `select`: `occasion(*)` or Pirkei Avos, not `genre:daily`, not `teacher_duplicate` / `zichronos_copy`, not `chasidut_stub` / `chasidut_deleted`; default sources plus baras, gurari, mgourarie, zichronos. **11,009 recordings / 8,102 h** (the plan's 11,052 / 8,148 less the stubs and deleted items): hm 5,619, otzer 2,555, chasidut 2,418, zichronos 398, gurari 16, mgourarie 2, baras 1. Every row is on a page (its `data-id` in the built HTML) except the 119 zichronos pieces whose full recording is listed, which are left out on purpose (`acceptance.mjs`).
+
+**Routes and pages** (372 pages; no `page/` directory anywhere: `find dist/mini/moadim -type d -name page` is empty; the largest page lists 198 rows):
+
+| Route | Built |
+|---|---|
+| `/` | hero, wheel and Coming next, the 13 month tiles, three doors in a row: All occasions (60 pages), Halachos of the festivals (473 / 368 h), Pirkei Avos (first in summer). The occasion index is gone: 1,284 px rendered at 1280×900 (was 3,500) |
+| `/months/` | one table, a line per month: the month (link, count), its occasion pages as chips with counts, "The month itself" where there is one, "N smaller dates →" to the month page; a last line **Through the year** (Shabbos Mevarchim 40, Yomim Tovim 35); under it one closed group with the rows of the smaller occasions of no single month (Rosh Chodesh, 19 rows), which have no month page to sit on. 1,315 px |
+| `/month/:month/` | 13, kept; a month with its own page shows a door to it in place of its own rows. All fit on one page now (the plan expected Tamuz and Nisan on two) |
+| `/month/:month/itself/` | **6** (the plan expected 3: Elul, Sivan, Av): Nisan 170, Iyar 156, Sivan 178, Tamuz 177, Av 170, Elul 335. Built by the occasion module; Elul is over 200, so it has band pages (classes 197, maamar 107 with sefer pages, farbrengen, rebbe) |
+| `/:occ/` | 54 occasion pages (40 days, 14 named), six bands; a day's page links to `/yomi/d/MM-DD/` ("The day's Tanya and Hayom Yom") |
+| `/:occ/:band/` | 69 band pages, among them 5 halacha (Rosh Hashana 77, Chanuka 52, Purim 50, Pesach 151, Bein HaMetzarim 23) |
+| `/:occ/farbrengen/:year/` | 45 year pages; a year page lists its farbrengens as closed groups (speaker, day, HM event label; parts in order), with an index |
+| `/:occ/<band>/:year/` (other bands) | 4 |
+| `/halacha/` | 20 lines (occasions and Through the year), calendar order: count, hours, teachers, series; each count links to exactly those rows (band page, `#band-halacha`, or the date's heading on its month page / `/months/`). 1,207 px |
+| `/pirkei-avos/`, `/about/` | kept; About updated (sources, six bands, `/halacha/`, the yomi link) |
+
+**Fields read.** Selection: `cal`, `cal_role`, `genre`, `work`, `flags`, `src`. Bands: `speaker_id`, `src`, `genre`, `piece_sid`, `topics` (`topic:halacha` → the halacha band, after the Rebbe, story, farbrengen and maamar tests). Years (every band): `class_date.taught_year`, else `year[0]` (`lib.rowYear`). Farbrengens: `event.key`, else the framework's farbrengen event (`ctx.events`: speaker × `cal` set × `year`, HM leaf category for no speaker), parts by `part_no`; heading from `speaker_id`, `class_date.recorded_date`, `hm_event.label`. Halachos: `speaker_id`, `series_id` → `Series.label_parts` (last part). Month itself: `cal`/`cal_role` (own rows ≥ 100). Through the year: the luach's `named` days (an occasion with no fixed date whose luach days start in 3+ months of one year, or that has no luach day). Nothing is read from a title.
+
+**Deviations from the plan.**
+- Six month-itself pages, not three: on this data Nisan, Iyar and Tamuz also pass 100 own rows. The rule is the plan's; the counts moved with the data.
+- Farbrengens group by `event.key` only where it exists (chasidut 842 of 1,022 farbrengens; HM 10 of 1,923). HM farbrengens fall back to the framework's event rule, which splits one HM gathering into one entry per speaker (19 Kislev 5770: one מלוה מלכה is 8 entries, one per speaker). Data gap 3 below.
+- "Through the year" is decided from the luach, not from `Subject.cal_kind` (data gap 5); Rosh Chodesh's small rows are listed on `/months/`, since they have no month.
+- Series subheadings use `Series.label_parts`' last part, as the plan says (`הלכות פסח`), not `Series.name` (`הלכה / הלכות פסח`).
+- The day after Chanuka, `/moadim/today` now goes to 5 Teves (a page since chasidut.net, 35 recordings), not Asara BeTeves; acceptance updated.
+- Year inline groups on an occasion page carry the band in their id (`farbrengen-y-5770`, `rebbe-y-5735`): two bands' years on one page had the same ids, which broke the section index (R4).
+
+**Data gaps** (fields the site would read; nothing derived in the site meanwhile):
+
+| # | Field | Today | Effect |
+|---|---|---|---|
+| 1 | `class_date.taught_year` on halacha classes | 196 of 473 | 277 halacha rows have no year (the band is by teacher and series, so nothing breaks; a halacha year page would need it) |
+| 2 | `spoken_lang` → `l` | 727 selected rows with no `l` (halacha 242) | they show under no language chip and never as "Start with one" |
+| 3 | `event.key` on HM farbrengens | 10 of 1,923 | HM gatherings split by speaker (framework event rule); one key per gathering, from `hm_event` / the HM category, would make them one entry |
+| 4 | `genre:maamar` / `piece_sid` on chasidut's מאמרי חסידות and מאמרי הרבי rows | 57 of 312 with `genre:maamar`, 21 with a piece | the rest sit in "Classes and ideas"; in progress (another agent) |
+| 5 | `Subject.cal_kind` for calendar subjects of no single month (`recurring`, `general`) | none: `cal_kind` is month / date / named_date / named | `lib.throughYear` reads the luach instead |
+| 6 | a genre for chasidut's מועדי השנה talks | 200 of 227 with no genre | they stay in "Classes and ideas", which is correct |
+| 7 | a year on 181 farbrengens | `taught_year` and `year` both empty | they sit under "Year unknown" |
+
+**Checks** (2026-12-17, in `sites/`): build:mini passes (CSS 22.0 KB gzip, at the budget); the minisites tests (113) and test:checks (22) pass; `acceptance.mjs` all pass; check:consumable 0 failures for moadim, so the `mini/moadim` cells (R1 home and month, R2 home) were removed from the baseline; check:pages 0 lists over 2 pages; check:links: none broken from or to moadim (26 broken links from tanya's outbound.json, another builder's); check:mini passes; outbound:mini rewrote moadim's `outbound.json` (and reb-sholom-ber's, which now links the new 5 Teves and Yomim Tovim pages).

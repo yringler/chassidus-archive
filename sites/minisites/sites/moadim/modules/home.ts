@@ -3,18 +3,21 @@
  * it "Coming next": the next occasion with its date, named days, "Start with one" and the two
  * after it. That box is built for the build's date and, in the browser, replaced through the
  * framework's today shell (`data-ms-today`, today.json from site.json `today`) with the block of
- * the occasion page that is next for the visitor's own date. Then the months, Pirkei Avos and
- * every occasion page by month. The page takes the colour of the visitor's month (site.json
- * `local_date`: `<html data-month>`, read by theme.css), and the month list marks it.
+ * the occasion page that is next for the visitor's own date. Then the thirteen months as tiles,
+ * and the doors: All occasions (`/months/`), Halachos of the festivals (`/halacha/`) and Pirkei
+ * Avos (the first door in summer), beside the months. No occasion index here: the wheel, the month tiles and
+ * `/months/` carry the occasions (moadim.md "Replan 2026-12", owner decision 5). The page takes
+ * the colour of the visitor's month (site.json `local_date`: `<html data-month>`, read by
+ * theme.css), and the month list marks it.
  *
- * params: { avos?: "/pirkei-avos/" }
+ * params: { avos?: "/pirkei-avos/", months?: "/months/", halacha?: "/halacha/" }
  */
 import { esc, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { MONTH_ORDER, str, type Params } from '../../../framework/modules/util';
-import { hdOf, monthLabel, monthStyle, nextFor, nextMap, occasions, t2, todayIso } from './lib';
-import { heroHtml } from './occasion';
-import { monthCount, smallCount } from './month';
+import { hdOf, itselfPages, monthLabel, monthStyle, nextFor, nextMap, occasions, t2, todayIso } from './lib';
+import { bandOf, heroHtml } from './occasion';
+import { monthCount } from './month';
 import { wheelSvg } from './wheel';
 import { scopeHtml } from '../../_lib/headline';
 
@@ -41,23 +44,21 @@ const home: ModuleDef = {
       return `<li><a href="${esc(`${ctx.base}/month/${m}/`)}"${monthStyle(m)} data-m="${m}">${ctx.b(monthLabel(ctx, m))}<span class="ms-n">${num(n)}</span></a></li>`;
     }).join('')}</ul>`;
 
+    const door = (href: string, title: string, sub: string, n: string) => `<li><a class="ms-door" href="${esc(ctx.base + href)}"><span class="ms-door-t">${title}</span><span class="ms-door-sub">${sub}</span><span class="ms-door-n">${n}</span></a></li>`;
+    const occPages = occ.filter((o) => o.page).length + itselfPages(ctx).length;
+    const monthsHref = str(p, 'months');
+    const allDoor = monthsHref ? door(monthsHref, t2('All occasions', 'כל המועדים'), t2('The year month by month, with every occasion page', 'השנה חודש אחר חודש, עם כל עמודי המועדים'), t2(`${occPages} pages`, `${occPages} עמודים`)) : '';
+    const halachaHref = str(p, 'halacha');
+    const halachaRows = [...new Map(occ.flatMap((o) => o.rows).filter((r) => bandOf(r) === 'halacha').map((r) => [r.id, r])).values()];
+    const halachaDoor = halachaHref && halachaRows.length ? door(halachaHref, t2('Halachos of the festivals', 'הלכות המועדים'), t2('The laws of each yom tov, in the order of the year', 'הלכות כל יום טוב, לפי סדר השנה'), ctx.statsHtml(halachaRows)) : '';
     const avosHref = str(p, 'avos');
     const avosRows = ctx.filter(ctx.rows, { has: ['work', 'work:pirkei_avos'] });
-    const avos = avosHref && avosRows.length
-      ? `<nav class="ms-doors mo-avos-door"><ul><li><a class="ms-door" href="${esc(ctx.base + avosHref)}"><span class="ms-door-t">${ctx.subjectHtml('work:pirkei_avos')}</span><span class="ms-door-sub">${t2('For the summer Shabbos afternoons, from Pesach to Rosh Hashana', 'לשבתות הקיץ, מפסח עד ראש השנה')}</span><span class="ms-door-n">${ctx.statsHtml(avosRows)}</span></a></li></ul></nav>`
-      : '';
-    // Summer (Nisan to Elul, hebcal months 1–6): Pirkei Avos comes before the index.
+    const avosDoor = avosHref && avosRows.length ? door(avosHref, ctx.subjectHtml('work:pirkei_avos'), t2('For the summer Shabbos afternoons, from Pesach to Rosh Hashana', 'לשבתות הקיץ, מפסח עד ראש השנה'), ctx.statsHtml(avosRows)) : '';
+    // Summer (Nisan to Elul, hebcal months 1–6): Pirkei Avos is the first door.
     const summer = hd.getMonth() >= 1 && hd.getMonth() <= 6;
+    const doors = `<nav class="ms-doors mo-doors" aria-label="More ways in"><ul>${summer ? avosDoor : ''}${allDoor}${halachaDoor}${summer ? '' : avosDoor}</ul></nav>`;
 
-    const index = `<section><h2>${t2('Every occasion, by month', 'כל המועדים, לפי חודש')}</h2><div class="mo-index">${MONTH_ORDER.map((m) => {
-      const ps = occ.filter((o) => o.page && o.month === m);
-      const rest = smallCount(ctx, m);
-      if (!ps.length && !rest) return '';
-      const more = rest ? `<li><a href="${esc(`${ctx.base}/month/${m}/`)}">${t2(`${rest} more dates`, `עוד ${rest} ימים`)} →</a></li>` : '';
-      return `<section${monthStyle(m)}><h3><a href="${esc(`${ctx.base}/month/${m}/`)}">${ctx.b(monthLabel(ctx, m))}</a></h3><ul>${ps.map((o) => `<li><a href="${esc(`${ctx.base}/${o.key}/`)}">${ctx.b(o.label)}</a><span class="ms-n">${num(o.rows.length)}</span></li>`).join('')}${more}</ul></section>`;
-    }).join('')}</div></section>`;
-
-    return `<div class="mo-home" data-ms-local>${hero}<div class="mo-home-grid">${wheel}${box}</div>${cont}${months}${summer ? avos : ''}${index}${summer ? '' : avos}</div>`;
+    return `<div class="mo-home" data-ms-local>${hero}<div class="mo-home-grid">${wheel}${box}</div>${cont}${months}${doors}</div>`;
   },
 };
 export default home;

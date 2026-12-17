@@ -4,15 +4,16 @@ Spec: [docs/minisites/moadim.md](../../../docs/minisites/moadim.md). Build: `npm
 
 | File | What |
 |---|---|
-| `site.json` | identity, selection (`occasion(*)` or Pirkei Avos), routes; `today: "/:occ/"` for the Worker's `/moadim/today` |
+| `site.json` | identity, selection (`occasion(*)` or Pirkei Avos, default sources plus the teacher archives, no `genre:daily`, no `chasidut_stub` / `chasidut_deleted`), routes; `today: "/:occ/"` for the Worker's `/moadim/today` |
 | `theme.css` | tokens from the spec; the thirteen month scales (generated, between the `month-scales` markers) |
 | `tools/month-scales.mjs` | writes those scales from the `--ms-month-MM` keys with `build/brand-scale.mjs` (`node sites/moadim/tools/month-scales.mjs` from `minisites/`) |
-| `modules/lib.ts` | occasions, their rows (daily-cycle rows only on the day's own page), dates and named days |
-| `modules/home.ts` | `/`: the wheel and "Coming next" |
+| `modules/lib.ts` | occasions and their rows, the month itself (`monthItself`: own rows ≥ 100), a row's year (`rowYear`: `class_date.taught_year`, else `year`), occasions of no single month (`throughYear`, from the luach), dates and named days |
+| `modules/home.ts` | `/`: the wheel and "Coming next", the month tiles, three doors (All occasions, Halachos, Pirkei Avos); no occasion index |
 | `modules/wheel.ts` | the year wheel (SVG, build time) |
-| `modules/occasion.ts` | `/:occ/`: one page per occasion with 20+ recordings, its bands as closed groups. Over 200 recordings, each band of 10+ gets a page (`/:occ/<band>/`). The maamar band has sefer pages (a piece table) and a page for each maamar with 10+ recordings. Other bands over 200 have year pages |
-| `modules/groups.ts` | the shared group builders: teacher block (who-table plus one closed group), year grid plus decade groups, compact row lists |
-| `modules/month.ts` | `/month/:month/` (13): calendar grid plus closed ten-day groups, 200 rows a page; `/months/` |
+| `modules/occasion.ts` | `/:occ/` (and `/month/:month/itself/`): one page per occasion with 20+ recordings, six bands as closed groups (Rebbe, maamarim, farbrengens by year then `event.key`, halachos by teacher then series, classes, stories); a day's page links to `/yomi/d/MM-DD/`. Over 200 recordings, each band of 10+ gets a page (`/:occ/<band>/`). The maamar band has sefer pages (a piece table) and a page for each maamar with 10+ recordings. Other bands over 200 have year pages (a farbrengen year lists its farbrengens) |
+| `modules/groups.ts` | the shared group builders: teacher block (who-table plus one closed group), year grid plus decade groups, farbrengens by event (`eventKeyOf`: `event.key`, else the framework's `ctx.events`), rows by series, compact row lists |
+| `modules/month.ts` | `/month/:month/` (13): calendar grid plus closed ten-day groups, 200 rows a page, a door to the month itself; `/months/`: one table, a line per month with its pages as chips, and "Through the year" |
+| `modules/halacha.ts` | `/halacha/`: the halacha band of every occasion in calendar order, counts linking to exactly those rows |
 | `modules/avos.ts` | `/pirkei-avos/` and `/pirkei-avos/<n>/` (chapters with 10+ recordings) |
 | `modules/prose.ts` | `/about/`: the framework's prose in the month's colour |
 | `test/check.mjs` | internal link check, `outbound.json`, `--shots` screenshots |
@@ -33,4 +34,4 @@ Hand-written text, drafted from general knowledge and kept short:
 - `content/about.en.md`, `content/about.he.md`;
 - the site's English name ("Moadim: the Chassidic Year") and both taglines in `site.json`;
 - the one-line notes on the home page (the wheel's caption, the Pirkei Avos door) and on `/pirkei-avos/` and `/months/`;
-- the band names on occasion pages (The Rebbe's voice, Maamarim by ד"ה, Farbrengens of chassidim, Classes and ideas, Stories) and the "Start with one" rule: per language, the recording whose maamar has the most classes in the archive (two or more), else the Rebbe's maamar, else the first.
+- the band names on occasion pages (The Rebbe's voice, Maamarim by ד"ה, Farbrengens of chassidim, Halachos of the day, Classes and ideas, Stories), the door texts on the home page and the `/halacha/` note and the "Start with one" rule: per language, the recording whose maamar has the most classes in the archive (two or more), else the Rebbe's maamar, else the first.

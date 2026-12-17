@@ -68,6 +68,13 @@
    "pages": 1
   },
   {
+   "href": "/moadim/04-05/",
+   "from": [
+    "/reb-sholom-ber/moadim/04-05/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/moadim/04-24/",
    "from": [
     "/reb-sholom-ber/moadim/04-24/"
@@ -141,6 +148,13 @@
    "href": "/moadim/sefiras-haomer/",
    "from": [
     "/reb-sholom-ber/moadim/sefiras-haomer/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/yamim-tovim/",
+   "from": [
+    "/reb-sholom-ber/moadim/yamim-tovim/"
    ],
    "pages": 1
   },

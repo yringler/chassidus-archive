@@ -9,8 +9,7 @@
  "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
  "brand_key": "#7a1f3d",
  "fonts": ["bellefair", "heebo"],
- "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, would grow this site by +27% (rows 10,491 to 13,331). It needs a replan before it takes them: docs/minisites/chasidut-default.md.",
- "select": {"sources": ["hm", "otzer"], "all": [{"any": [{"occasion": "*"}, {"has": ["work", "work:pirkei_avos"]}]}, {"not": {"has": ["flags", "teacher_duplicate"]}}, {"not": {"has": ["flags", "zichronos_copy"]}}], "extra_sources": ["baras", "gurari", "mgourarie", "zichronos"]},
+ "select": {"all": [{"any": [{"occasion": "*"}, {"has": ["work", "work:pirkei_avos"]}]}, {"not": {"has": ["genre", "genre:daily"]}}, {"not": {"has": ["flags", "teacher_duplicate"]}}, {"not": {"has": ["flags", "zichronos_copy"]}}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}], "extra_sources": ["baras", "gurari", "mgourarie", "zichronos"]},
  "featured": null,
  "rotate": {"when": "before_yom_tov"},
  "occasion_min": 20,
@@ -18,9 +17,11 @@
  "today": "/:occ/",
  "parents": {"/month/": "/months/"},
  "routes": [
-  {"path": "/", "module": "site:home", "params": {"avos": "/pirkei-avos/"}},
+  {"path": "/", "module": "site:home", "params": {"avos": "/pirkei-avos/", "months": "/months/", "halacha": "/halacha/"}},
   {"path": "/months/", "module": "site:month", "title": {"he": "החודשים", "en": "The months"}, "nav": {"he": "חודשים", "en": "Months"}},
   {"path": "/month/:month/", "module": "site:month"},
+  {"path": "/month/:month/itself/", "module": "site:occasion", "params": {"farbrengen": "/farbrengen/"}},
+  {"path": "/halacha/", "module": "site:halacha", "title": {"he": "הלכות המועדים", "en": "Halachos of the festivals"}, "nav": {"he": "הלכות", "en": "Halachos"}},
   {"path": "/pirkei-avos/", "module": "site:avos", "params": {"work": "work:pirkei_avos"}, "title": {"he": "פרקי אבות", "en": "Pirkei Avos"}, "nav": {"he": "פרקי אבות", "en": "Pirkei Avos"}},
   {"path": "/about/", "module": "site:prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}},
   {"path": "/:occ/", "module": "site:occasion", "params": {"farbrengen": "/farbrengen/"}}
