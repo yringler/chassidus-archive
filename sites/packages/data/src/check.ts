@@ -109,7 +109,7 @@ export const ZichronosSubjectC = obj({
 export const ChasidutFieldsC = obj({
   site_id: int, kind: lit('video', 'audio'), status: lit('live', 'removed'), last_seen: nul(str), page_url: str, description: nul(str), added: nul(str), views: nul(int),
   category: nul(str), subcategory_id: nul(int), area: nul(obj({ key: str, method: lit('subcategory_map', 'item_map') })), speaker_method: nul(str),
-  subject_methods: rec(lit('item_map', 'category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre')),
+  subject_methods: rec(lit('item_map', 'category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'title_day', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre')),
   quality: arr(lit('stub', 'deleted', 'no_audio')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),
   same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear'), tier: lit('A', 'B') })),
 });
@@ -160,12 +160,14 @@ export const RecordingDetailC = obj({
     taught_year: nul(int), recorded_date: nul(str), recorded_cal: nul(str), precision: nul(lit('day', 'hebrew_year')),
     method: nul(lit('hm_filename_date', 'hm_filename_farbrengen', 'hm_filename_year', 'title_date', 'title_year',
       'filename_date', 'filename_year', 'id3_year', 'cluster', 'desc_gregorian_weekday', 'desc_gregorian', 'title_hebrew_date',
-      'title_hebrew_year', 'desc_hebrew_date', 'desc_hebrew_year', 'title_bare_year', 'desc_bare_year')),
+      'title_hebrew_year', 'desc_hebrew_date', 'desc_hebrew_year', 'title_bare_year', 'desc_bare_year', 'from_chasidut_copy')),
     ceiling: nul(str), ceiling_method: nul(lit('otzer_upload', 'id3_date', 'id3_year', 'hm_file_modified', 'site_added')),
   }),
+  pass: obj({ key: str, year: int, pos: int, method: lit('section_restart', 'section_restart_upload', 'date_in_pass', 'from_chasidut_copy') }),
+  event: obj({ key: str, method: lit('occasion_year', 'from_chasidut_copy') }),
 }, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos', 'chasidut',
   'part_no_method', 'class_kind', 'occasion', 'lesson', 'audio_status', 'fills', 'title_method', 'rebbe_method',
-  'series_ids', 'series_pos', 'course', 'class_date', 'spoken_lang_method']);
+  'series_ids', 'series_pos', 'course', 'class_date', 'spoken_lang_method', 'pass', 'event']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 

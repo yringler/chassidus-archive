@@ -678,6 +678,15 @@ export interface CArchiveIds {
   same_as_rids: number[];
   same_as_method: string;
   same_as_tier: '' | 'A' | 'B';
+  /** Which pass through a work the row is (archive_rules.passes): `<work>:<speaker>:<year>`, `''` when none; added 2026-12-18. */
+  pass_key?: string;
+  pass_year?: number | null;
+  pass_pos?: number | null;
+  /** `section_restart` (ordered by its class day), `section_restart_upload` (by its upload day), `date_in_pass`, `''`. */
+  pass_method?: string;
+  /** A farbrengen's event: `<speaker>:<occasion cal sid>:<taught_year>`, `''` when none; method `occasion_year`. */
+  event_key?: string;
+  event_method?: string;
 }
 
 /** `../chasidut/data/series/`: one row per series (the site's subcategory, else category, and the speaker). */

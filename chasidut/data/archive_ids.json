@@ -91,16 +91,16 @@
   "title_hebrew_year":2175
  },
  "spoken_lang_method":{
-  "archive_match":796,
-  "none":2657,
+  "archive_match":802,
+  "none":2651,
   "speaker_majority":6792,
   "text_language_word":1859
  },
  "spoken_lang":{
   "en":118,
   "he":7548,
-  "none":2657,
-  "yi":1781
+  "none":2651,
+  "yi":1787
  },
  "same_as":{
   "audio_hm":{

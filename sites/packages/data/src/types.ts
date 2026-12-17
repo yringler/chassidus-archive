@@ -564,7 +564,31 @@ export type StatedDateMethod =
   | 'filename_date' | 'filename_year' | 'id3_year' | 'cluster'
   // pipeline d1-15, chasidut rows (../chasidut/scripts/archive_rules.py)
   | 'desc_gregorian_weekday' | 'desc_gregorian' | 'title_hebrew_date' | 'title_hebrew_year' | 'desc_hebrew_date'
-  | 'desc_hebrew_year' | 'title_bare_year' | 'desc_bare_year';
+  | 'desc_hebrew_year' | 'title_bare_year' | 'desc_bare_year'
+  // a canonical otzer or HM recording that states no date, given the date of its tier-A chasidut copy (2026-12-18)
+  | 'from_chasidut_copy';
+
+/**
+ * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
+ * the work in one year (../chasidut/data/README.md archive_ids `pass_*`; rule archive_rules.passes). `key`
+ * `<work>:<speaker>:<year>` (`.2` for a second pass in a year), `year` the Hebrew year of the pass, `pos` the place
+ * in it. `method`: `section_restart` (ordered by its class day), `section_restart_upload` (by its upload day),
+ * `date_in_pass` (no section; its day falls in the pass), `from_chasidut_copy` (a canonical recording given its
+ * tier-A chasidut copy's pass).
+ */
+export interface PassFields {
+  key: string;
+  year: number;
+  pos: number;
+  method: 'section_restart' | 'section_restart_upload' | 'date_in_pass' | 'from_chasidut_copy';
+}
+
+/** `RecordingDetail.event` (2026-12-18): the farbrengen a recording is part of, `<speaker>:<occasion cal sid>:<year>`;
+ * method `occasion_year` (../chasidut archive_ids `event_*`), or `from_chasidut_copy` on a canonical recording. */
+export interface EventFields {
+  key: string;
+  method: 'occasion_year' | 'from_chasidut_copy';
+}
 
 export interface RecordingDetail {
   id: RecordingId;
@@ -723,6 +747,10 @@ export interface RecordingDetail {
    * and the fixture.
    */
   class_date?: ClassDate;
+  /** Which pass through its work the class is (`PassFields`); present only where one is known. */
+  pass?: PassFields;
+  /** The farbrengen the recording is part of (`EventFields`); present only where one is known. */
+  event?: EventFields;
   /**
    * The maamar of a hemshech this recording studies (`hemshechim.json`): unified
    * `hemshech_maamarim/`, gurari `data/hemshech_maamarim.json`. Present only on rows of a

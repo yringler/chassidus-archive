@@ -344,3 +344,18 @@ The owner accepted all six recommendations:
 4. The build waits for the pipeline fields: pass, Tehillim, Hayom Yom days and the stub exemption, and the halacha area.
 5. "Start here" is this year in his Tanya cycle, Kuntres HaTefila, and one maamar.
 6. A small `/yiddish/` stays; `/lashon-hakodesh/` goes.
+
+### Data readiness (2026-12-18)
+
+The upstream fields of §7 that the build waits on (owner decision 4), in `chasidut/data/archive_ids/` and the sites' data build; rules, counts and wrong examples in [`chasidut/docs/archive-ingest.md`](../../../chasidut/docs/archive-ingest.md) "Passes, Tehillim, Hayom Yom days, events (2026-12-18)". Counts are his counted recordings in the data build unless stated.
+
+| # | Field | Coverage | Method |
+|---|---|---|---|
+| 1 | `pass` {`key`, `year`, `pos`, `method`} (`RecordingDetail.pass`) | Tanya 2,691 of 3,085 (87%); of his chasidut Tanya rows 2,718 of 2,900 (94%). Likkutei Amarim has a pass every year 5770-5782; each part one a year 5771-5779. Kuntres HaAvoda 152 of 152. None for Tehillim, Torah Or, Likkutei Torah, Derech Chaim, Or HaTorah, Siddur (the rule does not hold, or the rows have no section) | `section_restart` (class day), `section_restart_upload` (upload day), `date_in_pass`, `from_chasidut_copy` (otzer/HM twin) |
+| 2 | twin class date (`class_date.method` `from_chasidut_copy`) | 683 canonical recordings archive-wide (625 otzer, 58 HM) | a join in the data build |
+| 3 | Tehillim: `work:tehillim`, `sec:tehillim:1`-`150`, books `sec:tehillim:sefer_1`-`5` (a chapter's `parent_sid` is its book, level `book`) | 947 of 947 | `subcategory_rule` (954 chasidut rows), `title_classifier` (1) |
+| 4 | Hayom Yom day (`cal:MM-DD`, with its month) and the stub exemption | 372 of 379 have a day; all 379 counted (224 restored from `stub`) | `title_day` (category flag `title_day`); category flag `short_ok` |
+| 5 | farbrengen `event` (`RecordingDetail.event`) | 345 of 491 farbrengen rows (chasidut), 122 events; none without a class year (132) | `occasion_year` |
+| 6 | halacha `area` (R' Sholom Ber Levin's builder added it) | 605 of 606 `topic:halacha` rows; the gap is item 379 ("Chasidut 19Kislev…", a farbrengen the site filed under הלכה subcategory 560) | `subcategory_map` |
+
+Still open from §7: Or HaTorah sections (item 9), a work for Shaar HaEmuna (10), subjects for the specials (11), pieces for the Rebbe's maamarim (7) and works for the hemshech rows (8) were not done; the HM audio check of his 113 Yiddish items (12) is not scheduled yet; the 37 "נמחק" farbrengens are still uncounted.

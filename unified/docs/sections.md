@@ -293,6 +293,15 @@ Sid owners are unchanged (owner decision 4).
 
 **[V]** Named days with no parent: 16 → 6. The 6 left fall in more than one month, or their month is not certain.
 
+## 6. Tehillim and section groups (2026-12-18)
+
+For the chasidut.net ingest (R' Chaim Shalom Deitsch's 955 Tehillim classes, one per chapter: `../../chasidut/docs/archive-ingest.md`). `works.json` gained `work:tehillim` with two new keys, both read by `subjects.py` and `sections.py`:
+
+- `section_count` (150): every numbered section 1..n is a subject, even before an otzer or HM row names it (`sec:tehillim:1` … `sec:tehillim:150`, level `chapter`, labels `פרק קיט` / `Chapter 119`).
+- `section_groups` (`{level: book, groups: [{slug, first, last}]}`): named sections that hold runs of the numbered ones, the five books (`sec:tehillim:sefer_1` = 1-41, `sefer_2` 42-72, `sefer_3` 73-89, `sefer_4` 90-106, `sefer_5` 107-150), level `book`, labels from `section_labels` (`ספר ראשון` / `Book I`), order from `section_order`. A chapter's `parent_sid` is its book, so a site shows book → chapter from `parent_sid` without reading a label.
+
+156 subjects were added (the work, 150 chapters, 5 books); no recording changed. One HM topic is labelled תהילים, which is now also the work's name: `subjects.py` keeps an HM topic that names both a topic and a work as the topic (an HM topic says what the item is about), so its 11 recordings keep `topic:tehillim` and gain no work.
+
 ## Left open
 
 - Hadran se'ifim (26 rows): there is no evidence in the titles.

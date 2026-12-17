@@ -1145,7 +1145,13 @@ def run(ctx):
                 if ty2 not in ('other', 'titled_with_year', 'struct', 'series', 'year', 'speaker'):
                     lab = t['title_en']
                     ty = ty2
-            if f is None and ty == 'speaker':
+            tt = F.v.topic_alias.get(tag_key(lab)) if f is None and ty == 'work' else None
+            if tt:
+                # chasidut ingest (2026-12-18): an HM topic says what an item is about, so a topic that is also a
+                # work's name (תהילים, since work:tehillim) stays the topic here
+                seg, own, S = 'topic', ['topic:' + tt], State()
+                S.add(own[0])
+            elif f is None and ty == 'speaker':
                 seg, own, S = 'speaker', [], P
             else:
                 seg, own, S = F.fold(P, lab, True, topic_ctx=(ty in ('other', 'titled_with_year', 'struct',
@@ -1462,6 +1468,10 @@ def run(ctx):
     all_sids = set(labels) | set(oz_rec) | set(hm_rec)
     for w in V.works:
         all_sids.add('work:' + w)
+        # chasidut ingest (2026-12-18): a work whose numbered sections works.json counts (Tehillim 1-150) has each
+        # of them, and its section groups (the five books), even before an otzer or HM row names one
+        all_sids |= {f'sec:{w}:{k}' for k in range(1, (V.works[w].get('section_count') or 0) + 1)}
+        all_sids |= {f'sec:{w}:{g["slug"]}' for g in (V.works[w].get('section_groups') or {}).get('groups', [])}
     all_sids |= {'parsha:' + p for p in V.parsha} | {'chumash:' + c for c in V.chumash}
     all_sids |= {V.cal_month(m) for m in V.months} | {V.day_sid(d) for d in V.days}
     all_sids |= {'rebbe:' + r for r in V.rebbes} | {'genre:' + g for g in V.genres}
@@ -1531,6 +1541,11 @@ def run(ctx):
         pre, rest = sid.split(':', 1)
         if pre == 'sec':
             parts = rest.split(':')
+            if len(parts) == 2 and parts[1].isdigit():
+                # a numbered section inside a works.json section group (Tehillim 23 is in the first book)
+                for g in ((V.works.get(parts[0]) or {}).get('section_groups') or {}).get('groups', []):
+                    if g['first'] <= int(parts[1]) <= g['last']:
+                        return f'sec:{parts[0]}:{g["slug"]}'
             return 'sec:' + ':'.join(parts[:-1]) if len(parts) > 2 else 'work:' + parts[0]
         if pre == 'work':
             p = V.parent_work(rest)

@@ -71,6 +71,8 @@ import {
   type ZichronosFields,
   type ChasidutFields,
   type StatedDateMethod,
+  type PassFields,
+  type EventFields,
   type PartNoMethod,
   type ZichronosInstallment,
   type ZichronosSubject,
@@ -506,6 +508,24 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     const c = memberCluster.get(id);
     return c === undefined ? id : (clusters.get(c) as Cluster).canonical;
   };
+  // 2026-12-18: a canonical recording's tier-A chasidut copy (a join, no derivation): its class date, pass and event
+  // are carried onto the canonical row where that states none (method `from_chasidut_copy`). With several copies, the
+  // one with a class day, then the lowest key.
+  const chasidutCopyOf = new Map<string, CArchiveIds>();
+  const copyRank = (a: CArchiveIds): [number, number] => [a.date_precision === 'day' ? 0 : a.date_method ? 1 : 2, a.key];
+  for (const x of rows) {
+    const a = x.c?.arch;
+    if (!a || memberCluster.get(x.id) === undefined) continue;
+    const canon = canonicalOf(x.id);
+    if (canon === x.id || ROW.get(canon)?.c) continue;
+    const prev = chasidutCopyOf.get(canon);
+    if (!prev || cmp(copyRank(a).join('|'), copyRank(prev).join('|')) < 0) chasidutCopyOf.set(canon, a);
+  }
+  const passOf = (a: CArchiveIds | undefined, method?: 'from_chasidut_copy'): { pass?: PassFields } =>
+    a && a.pass_key && a.pass_year != null && a.pass_pos != null && a.pass_method
+      ? { pass: { key: a.pass_key, year: a.pass_year, pos: a.pass_pos, method: method ?? (a.pass_method as PassFields['method']) } } : {};
+  const eventOf = (a: CArchiveIds | undefined, method?: 'from_chasidut_copy'): { event?: EventFields } =>
+    a && a.event_key && a.event_method ? { event: { key: a.event_key, method: method ?? (a.event_method as EventFields['method']) } } : {};
 
   // ---- subjects: every unified subject plus pieces first named by a teacher file
   const ALL = new Map<Sid, USubject>(SUB);
@@ -892,7 +912,12 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           precision: dt.date_precision, method: dt.date_method,
           ceiling: dt.date_ceiling, ceiling_method: dt.date_ceiling_method,
         },
-      } : {})(x.teacher || x.z ? undefined : x.c ? chasidutDates(x.c.arch) : RD.get(r.rid as number)),
+      } : {})(x.teacher || x.z ? undefined : x.c ? chasidutDates(x.c.arch) : ((rd, cp) => rd?.taught_year == null && cp?.date_method
+        ? { ...chasidutDates(cp), date_method: 'from_chasidut_copy' as StatedDateMethod,
+          ...(rd?.date_ceiling ? { date_ceiling: rd.date_ceiling, date_ceiling_method: rd.date_ceiling_method } : {}) }
+        : rd)(RD.get(r.rid as number), chasidutCopyOf.get(x.id))),
+      ...(x.c ? passOf(x.c.arch) : passOf(chasidutCopyOf.get(x.id), 'from_chasidut_copy')),
+      ...(x.c ? eventOf(x.c.arch) : eventOf(chasidutCopyOf.get(x.id), 'from_chasidut_copy')),
     };
   });
   const canon = details.filter((d) => d.canonical);

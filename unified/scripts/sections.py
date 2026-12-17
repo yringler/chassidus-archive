@@ -552,6 +552,9 @@ def section_level(V, r):
             return w['subsections']['level']
         return w.get('section_level') or 'chapter'
     tail = parts[-1]
+    groups = w.get('section_groups') or {}
+    if len(parts) == 3 and any(g['slug'] == tail for g in groups.get('groups', [])):
+        return groups['level']          # chasidut ingest: Tehillim's books (works.json section_groups)
     if work in TOLT and len(parts) == 3:
         return 'book' if tail.startswith('sefer_') else 'parsha'
     if work.startswith('rambam') and len(parts) == 3:

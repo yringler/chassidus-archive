@@ -33,7 +33,7 @@ data/archive_ids/manifest.json    one row per item: its archive ids, each derive
 data/series/manifest.json         one row per series (the site's subcategory, else category, per speaker; 1,710), key `key`
 data/archive_review/manifest.json the ingest's review queue (one row per item and question), key `key`
 data/archive_ids.json             the ingest's counts by method
-data/archive_map.json             hand map: the 29 categories and 212 subcategories (by id) to unified sids, with the vocabulary gaps
+data/archive_map.json             hand map: the 29 categories and 212 subcategories (by id) to unified sids, areas, category flags (`title_day`, `short_ok`), with the vocabulary gaps
 data/r2_layout/manifest.json      one row per item: its readable R2 key (speaker / work / section / series / file) and how each part was named (12,104), key `key` as items
 data/r2_layout.json               the layout's counts by level and method, folder sizes
 data/layout_names.json            hand names for the layout: 29 categories, 23 sections, subcategories by id, Hebrew words and phrases for the transliteration
@@ -182,7 +182,7 @@ Built by `scripts/archive_ids.py` (rules in `scripts/archive_rules.py`, tests `s
 | `key`, `kind`, `id` | int, text, int | As items |
 | `unified_speaker_id`, `speaker_method` | int, text | Copied from items |
 | `rebbe` … `piece` | lists | Subject sids by facet: `rebbe`, `work`, `section`, `parsha`, `cal`, `year`, `genre`, `topics` (topic and tag sids), `persons`, `piece` |
-| `subject_methods` | object | sid → how it was set: `item_map` (hand, by item, archive_map.json `items`), `category_map`, `subcategory_map` (hand, archive_map.json), `subcategory_rule`, `title_classifier`, `subject_parent` (a piece's section, a piece's or section's works and Rebbe), `work_parent`, `work_rebbe`, `work_genre` |
+| `subject_methods` | object | sid → how it was set: `item_map` (hand, by item, archive_map.json `items`), `category_map`, `subcategory_map` (hand, archive_map.json), `subcategory_rule`, `title_classifier`, `title_day` (a day and its month read from the title in a category marked `title_day`, Hayom Yom: `archive_rules.title_days`; they replace the subcategory's month), `subject_parent` (a piece's section, a piece's or section's works and Rebbe), `work_parent`, `work_rebbe`, `work_genre` |
 | `subject_method` | text | The strongest method among the item's sids, `""` when none |
 | `area`, `area_method` | text | A hand-made group of its category's subcategories (archive_map.json `categories[c].areas`; so far only הלכה: `shabbos`, `moadim`, `tefila_mitzvos`, `other`, labels there); `subcategory_map` (the subcategory's `area`), `item_map` (an item the site filed under no subcategory), `""` |
 | `series_key`, `series_method` | text | `sub:<sub_id>:<speaker>` (`subcategory_speaker`), `cat:<category>:<speaker>` (`category_speaker`), or `run:<hash>:<speaker>` (`title_numbered_run`: in a category-level series, 3 or more titles ending "- n" on one stem, `archive_rules.dash_runs`) |
@@ -193,10 +193,13 @@ Built by `scripts/archive_ids.py` (rules in `scripts/archive_rules.py`, tests `s
 | `date_ceiling`, `date_ceiling_method` | text | The upload day, `site_added`: an upper bound, never the class date |
 | `spoken_lang`, `spoken_lang_method` | text | `he`/`yi`/`en`; `text_language_word`, `archive_match`, `speaker_majority` |
 | `duration_s` | int | As items |
-| `quality` | list | `stub` (under 2 minutes), `deleted` (title נמחק), `no_audio` |
+| `quality` | list | `stub` (under 2 minutes, except in a category marked `short_ok` in archive_map.json: Hayom Yom readings), `deleted` (title נמחק), `no_audio` |
 | `audio_status` | text | `ok`, `pending`, `lost`, `failed` (data/r2) |
 | `audio_url`, `audio_url_method`, `audio_bytes` | text, text, int | data/r2 `public_url` of an `ok` copy (`r2_upload`), else `""`: the only URL source, so a bucket move is a rebuild |
 | `same_as_rid`, `same_as_rids`, `same_as_method`, `same_as_tier` | int, list, text, text | The archive recording from overlap_items; tier `A` (`size_otzer_A`, `audio_hm`: clustered in the sites) or `B` (`size_otzer_B`, `duration_run`, `audio_hm_unclear`: recorded only) |
+| `pass_key`, `pass_year`, `pass_pos` | text, int, int | Which pass through its work the row is: one speaker's course through the work, start to end (`archive_rules.passes`, `archive_ids.passes_and_events`). Key `<work>:<speaker>:<year>` (`tanya/likkutei_amarim:58:5774`; `.2` for a smaller second pass in a year), the year the Hebrew year of the class three quarters through the pass, the place in it from 1. `""`/null where the rule does not hold for the speaker's work or the row is out of order, undated, or in a bulk upload. Rule, counts and examples: ../docs/archive-ingest.md "Passes, Tehillim, Hayom Yom days, events" |
+| `pass_method` | text | `section_restart` (ordered by its class day `recorded_date`), `section_restart_upload` (by its upload day), `date_in_pass` (no section of the work; its day falls in one pass, padded 14 days), `""` |
+| `event_key`, `event_method` | text | A farbrengen (`genre:farbrengen`) with an occasion and a class year: `<speaker>:<most specific cal sid>:<taught_year>` (`58:cal:03-19:5774`); the parts of one farbrengen share it. `occasion_year`, `""` |
 
 ## series/: one row per series
 
