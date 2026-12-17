@@ -1,71 +1,81 @@
 /**
- * The framework `section`, for a single teacher's site:
- * - group headings use the cleaned series titles (lib.ts `seriesLabel`) instead of the raw
- *   category path, which repeats the teacher's name on every heading;
- * - `drop` leaves out non-section children (as `site:toc`), and prev / next links that
- *   would point at a dropped page become plain gaps.
- * - within a group, the parts of one class stay together (the framework sorts a group that spans
- *   several classes by part number, which interleaves "maamar A part 1, maamar B part 1, …").
- * params: those of `section`, and `drop?: [sid…]` (trailing * = prefix).
+ * One chapter (or siman, or Tehillim chapter): every class of his on it, by year, each year in order.
+ * The route path has `:n`, the section key (`ctx.sectionKey`). Pages are the children of `params.work` (a Tanya part,
+ * a book of Tehillim) that hold rows (`util.rowsUnder`: the row's `section` is the child or under it).
+ *
+ * A chasidut.net series is the chapter itself, so grouping by series (as the old site did) would give one group: the
+ * groups are years (rcs.ts `yearOf`: `pass.year`, else `class_date.taught_year`), rows in class order inside.
+ *
+ * params: work: sid (the parent); up?: [{href, label:{he,en}}] the breadcrumb above the parent's own page
  */
-import type { PageSpec } from '../../../build/context';
-import { type ModuleDef } from '../../../build/context';
-import section from '../../../framework/modules/section/index';
-import type { RecordingDetail } from '@tlt/data/types';
-import { orderIn } from '../../../build/derive';
-import { seriesTitle } from '../../../framework/modules/util';
-import { num } from '../../../framework/shared/format';
-import { oneTeacher, params, seriesLabel, strList } from './lib';
+import type { Bilingual, Subject } from '@tlt/data/types';
+import { pageHead, type Crumb, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { numericTail, rowsUnder, secId } from '../../../framework/modules/util';
+import { findRoute } from './lib';
+import { chron, gbody, gpages, grp, home, linkLine, params, sibs, yearHtml, yearKey, yearOf, type GPage, type Group, type R } from './rcs';
 
-/** Rows grouped by class (in order of each class's first recording), parts in class order. */
-export function classesTogether(rows: RecordingDetail[]): RecordingDetail[] {
-  const first = new Map<number, number>();
-  for (const r of rows) {
-    const u = r.units[0]?.uid;
-    if (u !== undefined) first.set(u, Math.min(first.get(u) ?? Infinity, r.o));
+function kids(ctx: SiteCtx, work: string): Subject[] {
+  return ctx.cache(`rcs:kids:${work}`, () => {
+    const s = ctx.subject(work);
+    if (!s) throw new Error(`site:section: subject ${work} is not in subjects.json`);
+    const ks = [...(ctx.model.children.get(s.i) ?? [])].filter((k) => k.facet === 'section');
+    ks.sort((a, b) => {
+      const na = numericTail(a.sid);
+      const nb = numericTail(b.sid);
+      if ((na === null) !== (nb === null)) return na === null ? -1 : 1;
+      return (na ?? a.ord) - (nb ?? b.ord);
+    });
+    return ks.filter((k) => rowsUnder(ctx, ctx.rows, k.sid).length > 0);
+  });
+}
+
+/** Rows grouped by year (ascending; unknown last), each in class order. */
+export function byYear(ctx: SiteCtx, rows: R[]): Group[] {
+  const m = new Map<string, R[]>();
+  for (const r of chron(rows)) {
+    const k = yearKey(yearOf(r));
+    m.set(k, [...(m.get(k) ?? []), r]);
   }
-  const k = (r: RecordingDetail) => (r.units[0] ? (first.get(r.units[0].uid) ?? r.o) : r.o);
-  return [...rows].sort((a, b) => k(a) - k(b) || orderIn(a, a.units[0]?.uid ?? null) - orderIn(b, b.units[0]?.uid ?? null) || a.o - b.o);
+  return [...m].map(([k, rs]) => grp(secId('y-', k), yearHtml(ctx, k === 'no-year' ? null : Number(k)), rs));
 }
 
-function dropped(sid: string, pats: string[]): boolean {
-  return pats.some((x) => (x.endsWith('*') ? sid.startsWith(x.slice(0, -1)) : sid === x));
+function trail(ctx: SiteCtx, route: { params?: Record<string, unknown> }, work: string): Crumb[] {
+  const t: Crumb[] = [home(ctx)];
+  for (const u of (route.params?.['up'] ?? []) as { href: string; label: Bilingual }[]) t.push({ href: ctx.base + u.href, label: ctx.b(u.label) });
+  const toc = findRoute(ctx, 'site:toc', (q) => q['work'] === work);
+  if (toc) t.push({ href: ctx.base + toc.path, label: ctx.subjectHtml(work) });
+  return t;
 }
 
-const rySection: ModuleDef = {
+const section: ModuleDef = {
   name: 'site:section',
   pages(route, ctx) {
-    const pats = strList(params(route), 'drop');
-    const all = section.pages(route, ctx);
-    const gone = all.filter((pg) => dropped((pg.data as { sid: string }).sid, pats));
-    ctx.cache(`rc:dropped:${route.path}`, () => new Set(gone.map((pg) => ctx.base + pg.path)));
-    for (const pg of all) for (const c of (pg.data as { chunks: { rows: RecordingDetail[] }[] }).chunks) c.rows = classesTogether(c.rows);
-    return all.filter((pg) => !gone.includes(pg)) as PageSpec[];
+    const work = String(params(route)['work'] ?? '');
+    const tr = trail(ctx, route, work);
+    return kids(ctx, work).flatMap((k) => {
+      const rows = rowsUnder(ctx, ctx.rows, k.sid);
+      const n = ctx.sectionKey(k.sid);
+      const w = ctx.subject(work);
+      const title: Bilingual = { en: `${w?.label_en ?? w?.label_he ?? ''} · ${k.label_en ?? k.label_he ?? n}`, he: `${w?.label_he ?? ''} · ${k.label_he ?? k.label_en ?? n}` };
+      // Years of one or two classes each are no help as groups: one list in class order, the year on each row.
+      let groups = byYear(ctx, rows);
+      if (groups.length > 3 && rows.length < groups.length * 2.5) groups = [grp('y-all', '', chron(rows))];
+      return gpages(ctx, route.path.replace(':n', n), { n }, title, groups, { sid: k.sid }, { trail: tr, crumb: ctx.subjectHtml(k.sid) });
+    });
   },
   render(page, route, ctx) {
-    let html = oneTeacher(ctx, section.render(page, route, ctx));
-    const rows = (page.data as { rows: { series_id: string | null }[] }).rows;
-    for (const id of new Set(rows.map((r) => r.series_id))) {
-      const s = id ? ctx.model.series.get(id) : undefined;
-      if (!s) continue;
-      // group() headings are `<h2|h3 class="ms-group-t"[ data-lv]>` (older: a span).
-      const from = seriesTitle(ctx, s);
-      const to = seriesLabel(ctx, s).html;
-      html = html.replace(/(<(span|h[23]) class="ms-group-t"(?: data-lv)?>)([\s\S]*?)(<\/\2>)/g, (m, open: string, _t: string, inner: string, close: string) => (inner === from ? `${open}${to}${close}` : m));
-      html = html.split(`<h3 class="ms-subhead">${seriesTitle(ctx, s)}</h3>`).join(`<h3 class="ms-subhead">${seriesLabel(ctx, s).html}</h3>`);
-    }
-    // Page 1 of a paged section says why it is paged (the framework section does not).
-    const pg = (page.data as { paging?: { page: number; pages: number } }).paging;
-    if (pg && pg.pages > 1 && pg.page <= 1 && !html.includes('data-paged-why')) {
-      const n = num(rows.length);
-      const note = `<p class="ms-note" data-paged-why><span class="ui-en">${n} recordings, 200 a page: the groups run on across pages, and nothing finer than a section splits them.</span><span class="ui-he" lang="he" dir="rtl">${n} הקלטות, 200 בעמוד: הקבוצות ממשיכות מעמוד לעמוד, ואין חלוקה דקה יותר מסימן.</span></p>`;
-      html = html.replace(/<nav class="ms-pager"/, (m) => `${note}${m}`);
-    }
-    const gone = ctx.cache(`rc:dropped:${route.path}`, () => new Set<string>());
-    if (gone.size) {
-      html = html.replace(/<a class="(ms-prev|ms-next)" href="([^"]*)"[^>]*>.*?<\/a>/gs, (all, _c: string, href: string) => (gone.has(href.replace(/&amp;/g, '&')) ? '<span aria-hidden="true"></span>' : all));
-    }
-    return html;
+    const d = page.data as GPage & { sid: string };
+    const work = String(params(route)['work'] ?? '');
+    const ks = kids(ctx, work);
+    const i = ks.findIndex((k) => k.sid === d.sid);
+    const link = (k: Subject | undefined) => (k ? { href: ctx.href('site:section', (q) => q['work'] === work, { n: ctx.sectionKey(k.sid) }) as string, label: ctx.subjectHtml(k.sid) } : null);
+    const toc = findRoute(ctx, 'site:toc', (q) => q['work'] === work);
+    const up = linkLine(ctx, [{ href: toc ? ctx.base + toc.path : null, label: ctx.b({ en: 'All chapters', he: 'כל הפרקים' }) }]);
+    const years = new Set(d.all.map(yearOf)).size;
+    const sub = `${ctx.statsHtml(d.all)}`;
+    const flat = d.groups.length === 1 && !d.groups[0]?.label;
+    const lede = flat ? `<p class="rcs-note">${ctx.b({ en: 'In the order he taught it, the year on each class.', he: 'לפי סדר הלימוד, השנה ליד כל שיעור.' })}</p>` : `<p class="rcs-note">${ctx.b({ en: `By year (${years === 1 ? 'one year' : `${years} years`}), each in the order he taught it.`, he: `לפי שנה (${years === 1 ? 'שנה אחת' : `${years} שנים`}), כל שנה לפי סדר הלימוד.` })}</p>`;
+    return `${pageHead(ctx, `${ctx.subjectHtml(d.sid)} <span class="rcs-sep">·</span> <span class="rcs-of">${ctx.subjectHtml(work)}</span>`, sub)}${up}${lede}${gbody(ctx, d)}${sibs(ctx, link(ks[i - 1]), link(ks[i + 1]))}`;
   },
 };
-export default rySection;
+export default section;

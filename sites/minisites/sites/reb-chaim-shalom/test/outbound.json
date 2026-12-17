@@ -9,7 +9,7 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 317
+   "pages": 778
   },
   {
    "href": "/maamarim/",
@@ -17,6 +17,14 @@
     "/reb-chaim-shalom/about/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0598cb7ab2/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kcj1vqe9c/"
+   ],
+   "pages": 2
   },
   {
    "href": "/maamarim/m/0947bf1371/",
@@ -75,6 +83,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/1899749818/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k5pqon8to/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/1bafc671b8/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -123,6 +139,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/28042ada87/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k2b341kek/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/2c72c6bf10/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -135,6 +159,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/ka9aofze/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/323302e9d1/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k287acau3/"
    ],
    "pages": 2
   },
@@ -219,6 +251,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/4f3da388ca/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kv9rt6mq/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/5228a71289/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -283,6 +323,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/75580b54a1/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k8mwfomd8/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/80bd330109/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -295,6 +343,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/knp8vb1l/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/8db6721411/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kahi2ti7s/"
    ],
    "pages": 2
   },
@@ -331,6 +387,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/97145195ad/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k54mgv4zg/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/994aa9ec81/",
    "from": [
     "/reb-chaim-shalom/maamarim/",
@@ -343,6 +407,30 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/k4nx2eylh/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/9f02b90be5/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/kaasg015d/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/9fbc1bca69/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k6kmh4pur/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/a282a93cd1/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k4j2eatwf/"
    ],
    "pages": 2
   },
@@ -367,6 +455,14 @@
    "from": [
     "/reb-chaim-shalom/maamarim/",
     "/reb-chaim-shalom/maamarim/katwqr1nh/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b595097f0e/",
+   "from": [
+    "/reb-chaim-shalom/maamarim/",
+    "/reb-chaim-shalom/maamarim/k8laiqe7/"
    ],
    "pages": 2
   },
@@ -553,12 +649,12 @@
     "/reb-chaim-shalom/404.html",
     "/reb-chaim-shalom/about/"
    ],
-   "pages": 317
+   "pages": 778
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1555,
+  "distinct": 8318,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002211",
    "https://archive.shiurim.torahlearningtools.com/r/1002212",
@@ -569,6 +665,7 @@
  },
  "source_links": {
   "chassidus-content.com": 303,
-  "otzerhachassidus.com": 1
+  "otzerhachassidus.com": 1,
+  "video.chasidut.net": 6763
  }
 }

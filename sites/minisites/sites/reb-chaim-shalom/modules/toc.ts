@@ -8,9 +8,13 @@
  * work the page already names).
  * params: those of `toc`, and `drop?: [sid…]` (a trailing * matches a prefix, e.g. "piece:*").
  */
-import { bi, type ModuleDef, type SiteCtx } from '../../../build/context';
+import type { Bilingual } from '@tlt/data/types';
+import { bi, esc, pageHead, type Crumb, type ModuleDef, type SiteCtx } from '../../../build/context';
+import type { RouteConfig } from '../../../build/config';
+import { rowsUnder } from '../../../framework/modules/util';
 import toc from '../../../framework/modules/toc/index';
 import { afterHead, coursesOnHtml, oneTeacher, params, strList } from './lib';
+import { home, intro, nOf, yearSpan } from './rcs';
 
 export function dropCells(html: string, pats: string[]): string {
   if (!pats.length) return html;
@@ -29,10 +33,40 @@ function frontOrder(html: string): string {
   });
 }
 
+/**
+ * `shallow: true`: the work's children (the books of Tehillim) as cards, each linking to its own toc page with its
+ * count, chapter range and years; the chapters are on those pages (a grid of 150 cells is too tall for one page).
+ */
+function shallow(title: Bilingual, route: RouteConfig, ctx: SiteCtx): string {
+  const work = String(params(route)['work'] ?? '');
+  const w = ctx.subject(work);
+  const kids = w ? (ctx.model.children.get(w.i) ?? []).filter((k) => k.facet === 'section') : [];
+  const all = rowsUnder(ctx, ctx.rows, work);
+  const cards = kids.map((k) => {
+    const rows = rowsUnder(ctx, ctx.rows, k.sid);
+    if (!rows.length) return '';
+    const r = ctx.routes.find((x) => x.module === 'site:toc' && x.params?.['work'] === k.sid && !x.path.includes(':'));
+    const chs = (ctx.model.children.get(k.i) ?? []).filter((c) => c.facet === 'section');
+    const ns = chs.map((c) => c.n).filter((n): n is number => typeof n === 'number');
+    const taught = chs.filter((c) => rowsUnder(ctx, ctx.rows, c.sid).length).length;
+    const range = ns.length ? `<span class="rcs-gsub">${ctx.b({ en: `Chapters ${Math.min(...ns)}–${Math.max(...ns)} · ${taught} of ${chs.length} taught`, he: `פרקים ${Math.min(...ns)}–${Math.max(...ns)} · ${taught} מתוך ${chs.length}` })}</span>` : '';
+    const inner = `<span class="rcs-door-t">${ctx.subjectHtml(k.sid)}</span>${range}${nOf(ctx, rows)} ${yearSpan(ctx, rows)}`;
+    return `<li>${r ? `<a class="rcs-door" href="${esc(ctx.base + r.path)}">${inner}</a>` : `<span class="rcs-door">${inner}</span>`}</li>`;
+  }).join('');
+  return `${pageHead(ctx, ctx.b(title), `${ctx.statsHtml(all)} ${yearSpan(ctx, all)}`)}${intro(ctx, params(route))}<ol class="rcs-doors rcs-books">${cards}</ol>`;
+}
+
 const ryToc: ModuleDef = {
   name: 'site:toc',
-  pages: (route, ctx) => toc.pages(route, ctx),
+  pages: (route, ctx) => toc.pages(route, ctx).map((pg) => {
+    // params.up: the breadcrumb above this page (the URL's own folders are not always pages).
+    const up = (route.params?.['up'] ?? []) as { href: string; label: Bilingual }[];
+    if (!up.length) return pg;
+    const trail: Crumb[] = [home(ctx), ...up.map((u) => ({ href: ctx.base + u.href, label: ctx.b(u.label) }))];
+    return { ...pg, trail };
+  }),
   render(page, route, ctx) {
+    if (params(route)['shallow'] === true) return shallow(page.title, route, ctx);
     // Cells link to the `section` route of their parent; here that is `site:section`.
     const c = Object.create(ctx) as SiteCtx;
     c.href = (module, match, vars) => ctx.href(module === 'section' ? 'site:section' : module, match, vars) ?? ctx.href(module, match, vars);
@@ -41,7 +75,14 @@ const ryToc: ModuleDef = {
       const s = ctx.subject(sid);
       return s?.short ? bi(s.short.en ?? s.label_en, s.short.he ?? s.label_he) || ctx.subjectHtml(sid) : ctx.subjectHtml(sid);
     };
-    const html = frontOrder(dropCells(toc.render(page, route, c), strList(params(route), 'drop')));
+    let html = frontOrder(dropCells(toc.render(page, route, c), strList(params(route), 'drop')));
+    // A nested group (a book of Tehillim) links to its own toc page where the site has one.
+    for (const r of ctx.routes) {
+      const w = r.params?.['work'];
+      if (r.module !== 'site:toc' || typeof w !== 'string' || r === route || r.path.includes(':')) continue;
+      const label = ctx.subjectHtml(w);
+      html = html.split(`<section class="ms-toc-sub"><h2>${label} `).join(`<section class="ms-toc-sub"><h2><a href="${esc(ctx.base + r.path)}">${label}</a> `);
+    }
     const work = String(params(route)['work'] ?? '');
     return afterHead(oneTeacher(ctx, html), work ? coursesOnHtml(ctx, work) : '');
   },

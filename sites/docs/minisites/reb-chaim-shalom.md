@@ -1,6 +1,6 @@
 # reb-chaim-shalom — ר' חיים שלום דייטש
 
-Spec for the mini-site at `/reb-chaim-shalom/`. Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (over 250 counted hours: he has 967).
+Spec for the mini-site at `/reb-chaim-shalom/`. Conventions: [../concept-minisites.md](../concept-minisites.md). Considered under the AGENTS.md rule "Speaker mini-sites" (over 250 counted hours: he had 967 at first, 4,475 since the chasidut.net ingest; rebuilt 2026-12, see "Built 2026-12").
 
 ## Audience
 Two groups who learn a sefer through from the beginning with him: Hebrew-speaking listeners of his Otzer HaChassidus classes (1,245 rows) and Yiddish listeners of his Heichal Menachem classes (310 rows). Both want "the next class" of a whole sefer, not a flat list.
@@ -111,9 +111,9 @@ Checked against `sites/dist/data/v1/` (`slices/speaker/58.json`): 1,555 canonica
 - The sefarim board listed Sefer HaMaamarim Melukat as its own top entry beside Sefer HaMaamarim, though 85 of its 88 rows are also in Sefer HaMaamarim's 301; it is a sub-entry now (data gap 11).
 - Phone: the home page's Rebbe shelves and language pills broke "125 שעות" across lines; the stats now sit under the name, and the doors are two to a row.
 
-## Replan 2026-12 (pending owner review)
+## Replan 2026-12 (accepted, built)
 
-**Status: a plan, pending owner review. No site code has changed.** Everything above describes the site as built on 1,555 rows. This section replans it for the chasidut.net ingest (pipeline d1-15, [`chasidut/docs/archive-ingest.md`](../../../chasidut/docs/archive-ingest.md)), which is his own site's archive and brings him from 1,555 recordings / 967 h to **8,089 / 4,468 h**. The owner's direction (2026-12-18): with growth this large, replan the site; keep what works, add what is new, or take a fresh look where that serves the new data better. The owner leans towards a fresh look.
+**Status: accepted by the owner (2026-12-18) and built; see "Built 2026-12" at the end.** Everything above "Replan" describes the site as first built on 1,555 rows; it is kept as history. This section replans it for the chasidut.net ingest (pipeline d1-15, [`chasidut/docs/archive-ingest.md`](../../../chasidut/docs/archive-ingest.md)), which is his own site's archive and brings him from 1,555 recordings / 967 h to **8,089 / 4,468 h**. The owner's direction (2026-12-18): with growth this large, replan the site; keep what works, add what is new, or take a fresh look where that serves the new data better. The owner leans towards a fresh look.
 
 **Recommendation: a fresh look at the top level, while keeping the parts that still fit.** The old site was a list of about 20 whole-sefer courses. That model no longer holds. On chasidut.net a "series" is one subcategory per speaker: a Tanya chapter, a Tehillim chapter, a month of Hayom Yom, a farbrengen occasion. It is not a course. Most of what is new (Tehillim, halacha, farbrengens, Hayom Yom) has no sefer at all. The profile below shows how he actually taught. He ran a **yearly cycle through all of Tanya** (5770–5782), a **second daily shiur in maamarim that followed the calendar**, **Tehillim with Rashi** every day for five years, **weekly halacha** classes, and **farbrengens** at the dates of the year. The new site is organized by those programs, by sefer → part → chapter, and by year. The theme, the maamarim and piece pages, the Tanya table of contents and section pages, and the sefarim board are kept and regrouped.
 
@@ -359,3 +359,93 @@ The upstream fields of §7 that the build waits on (owner decision 4), in `chasi
 | 6 | halacha `area` (R' Sholom Ber Levin's builder added it) | 605 of 606 `topic:halacha` rows; the gap is item 379 ("Chasidut 19Kislev…", a farbrengen the site filed under הלכה subcategory 560) | `subcategory_map` |
 
 Still open from §7: Or HaTorah sections (item 9), a work for Shaar HaEmuna (10), subjects for the specials (11), pieces for the Rebbe's maamarim (7) and works for the hemshech rows (8) were not done; the HM audio check of his 113 Yiddish items (12) is not scheduled yet; the 37 "נמחק" farbrengens are still uncounted.
+
+## Built 2026-12
+
+The replan, built to the owner's six decisions. Data build of 2026-12-17 (`sites/dist/data/v1/`), chasidut a default source (`select.ts` `DEFAULT_SOURCES`), so `site.json` no longer pins `sources: ["hm","otzer"]` and needs no `extra_sources`.
+
+**Selection**: `{"all": [{"speaker": 58}, {"not": {"any": [{"has": ["flags","chasidut_stub"]}, {"has": ["flags","chasidut_deleted"]}]}}]}` → **8,318 recordings / 4,475 h**, equal to `speakers.json` `total` for speaker 58 (chasidut 6,825, otzer 1,252, HM 303, before the 62 stub and deleted rows go). 777 `index.html` files (pages, toc pages and redirect stubs), CSS 20.8 KB gzip. Chasidut rows whose audio is not in R2 yet play as links to chasidut.net.
+
+### Programs
+
+Every row belongs to exactly one program, the first that matches, in `site.json` (home route `params.programs`). The home doors, `/years/` and `/luach/` count by program, so no row is counted twice.
+
+| Program | Rule (fields) | Rows / h |
+|---|---|---|
+| Tanya | `has(work, work:tanya*)` | 3,085 / 1,627 |
+| Tehillim | `work:tehillim` | 947 / 208 |
+| Halacha | `topic:halacha` | 602 / 550 |
+| Farbrengens | `genre:farbrengen` | 458 / 574 |
+| Hayom Yom | `work:hayom_yom` | 379 / 16 |
+| Sefarim and maamarim | any other `work`, or a `piece_sid`, or chasidut `category` מאמרי הרבי, מאמרי חסידות, נר מצוה ותורה אור, כתבי מהרל מפראג | 2,649 / 1,411 |
+| Talks | the rest | 198 / about 90 |
+
+### Routes
+
+| Route | Module | Reads | Content |
+|---|---|---|---|
+| `/` | `site:home` | programs, `pass`, `class_date`, `cal` | hero; "Start here": the last full Tanya cycle (5779, 187 rows / 108 h; the part for this Hebrew month marked by `local_date`), Kuntres HaTefila (129), the maamar באתי לגני תשי"א (18); seven program doors; a years strip and a months strip; more links |
+| `/tanya/` | `site:tanya` | `pass.year`, `work` (part) | the cycle grid: 14 years (5769–5782) × 5 parts in cycle order (Likkutei Amarim, Kuntres Acharon, Igeres HaKodesh, Shaar HaYichud, Igeres HaTeshuva); a cell counts that year's rows, shaded when they are a `pass`; then the chapter tables of contents |
+| `/tanya/:year/`, `/tanya/no-year/` | `site:tanya` | `pass`, `recorded_cal` months | one card per part: count, the months it was taught, coverage ticks (`section` leaves). 14 years + 394 Tanya rows with no year |
+| `/tanya/:year/:part/` | `site:tanya` | `section`, `Subject.parent` | that year's rows of one part, by chapter |
+| `/sefarim/tanya/<part>/`, `…/:n/` | `site:toc`, `site:section` | `section`, `pass.year` / `taught_year` | Tanya chapters (5 parts), each chapter's rows grouped by year (trail: Tanya → part → chapter) |
+| `/sefarim/`, `/sefarim/:key/`, `/sefarim/:key/:n/` | `site:sefarim` | `work`, `Subject.also_in`, `section`, `pass` | 21 sefarim by count (Melukat a sub-entry of Sefer HaMaamarim). A sefer page groups by year when half its rows have a `pass` (Kuntres HaAvoda), by section when it has 200 rows or fewer, and otherwise lists its sections as links plus its loose rows by year |
+| `/courses/:course/` | `site:course` | `series_id`, `Series.r` | the 24 otzer/HM course pages, kept (linked from their sefer as "older courses") |
+| `/maamarim/`, `/maamarim/:piece/` | `site:maamarim`, `site:piece` | `piece_sid` | 135 maamarim by sefer and year |
+| `/maamarim/rebbe/`, `/maamarim/more/` | `site:rows` | chasidut `category`, no `work`, no `piece_sid` | the maamarim chasidut.net files with no work or piece: the Rebbe's (182) and the other Rebbeim's (237), by series and year |
+| `/tefila/`, `/tefila/all/` | `site:sefarim` (path), `site:plus` | `work`, `topic:tefila` | the avoda path across 6 sefarim; all `topic:tefila` rows |
+| `/tehillim/`, `/tehillim/sefer-1..5/`, `/tehillim/sefer-N/:n/` | `site:toc`, `site:section` | `sec:tehillim:*`, the book as `parent` | 5 book cards (236, 206, 128, 92, 285 rows; chapter range, chapters taught); each book's chapter table; 149 chapter pages by year |
+| `/halacha/`, `/halacha/:area/` | `site:halacha` | `chasidut.area.key`, series `label_parts` | 4 areas: Shabbos 240, Yom Tov 194, tefila and mitzvos 138, other 31; each area by its series |
+| `/farbrengens/` | `site:farbrengens` | `event.key` (cal sid, year), `cal`/`cal_role` | the occasion × year grid; 122 events |
+| `/farbrengens/:occasion/`, `/farbrengens/:year/` | `site:farbrengens` | as above | 33 occasion pages (incl. `no-occasion`, 26 rows) by year; 15 year pages + `no-year` (93 rows) by occasion |
+| `/hayom-yom/`, `/hayom-yom/:month/` | `site:hayomyom` | `cal:MM-DD` day | 13 month cards; each month a list by day, then year (372 of 379 have a day) |
+| `/years/`, `/years/:year/`, `/years/:year/:door/` | `site:years` | `pass.year`, else `class_date.taught_year` | the program × year table (5768–5782); a year as program cards; one program in one year, grouped by sefer, area or month |
+| `/luach/`, `/luach/:month/` | `site:luach` | `recorded_cal` month, `cal` occasions | the month × program table; one Hebrew month across the years: its farbrengens as occasion links, the other programs grouped by occasion |
+| `/talks/` | `site:rows` | chasidut `category`, `series_id` | the 198 talks, by category and year |
+| `/yiddish/` | `site:rows` | `l = yi` | 423 rows by program and series, with links to the Yiddish courses |
+| `/about/` | `prose` | | rewritten for the new site and sources. No biography (not in the data) |
+
+Redirect stubs (`parents`): `/courses/` → `/sefarim/`, `/sichos/` → `/talks/`, `/lashon-hakodesh/` → `/`, `/sefarim/tanya/` → `/tanya/`.
+
+**Paged lists** (each at most `page/2`, with `data-paged-why`; the groups are kept whole and split between pages by `chunkGroups`): `halacha/shabbos` (240), `maamarim/more` (237), `years/5772/sefarim`, `years/5777/sefarim`, `years/5774/tehillim`, `years/5775/tehillim`, `luach/07` (Tishrei), `courses/1004111` (293), `tanya/no-year/likkutei-amarim`. Each is grouped by series, sefer, chapter or occasion on the page. The finer level (a chapter or a series) is already a page of its own, so a further level would hold a handful of rows.
+
+### Deviations from the plan (§4)
+
+1. **Tanya chapters keep their old URLs** (`/sefarim/tanya/<part>/:n/`) so that existing links hold. `/tanya/` links to them, and their trail reads Tanya → part.
+2. **`/tanya/:year/` is an outline** of five part cards. The rows are on `/tanya/:year/:part/`, because one year is 185–323 rows.
+3. **Tehillim chapters are under their book** (`/tehillim/sefer-N/:n/`), and `/tehillim/` shows five book cards. The plan had a 150-cell table there, and it failed the consumable check.
+4. **Farbrengen rows with no `event`** (146) are placed by `cal` occasion when they have one. The 26 rows with neither sit under "no occasion". The 93 rows with no year sit under "no year".
+5. **Maamarim with no work or piece**, filed by chasidut.net as מאמרי הרבי / מאמרי חסידות, get `/maamarim/rebbe/` and `/maamarim/more/`. They were not folded into `/maamarim/`, which lists by `piece_sid`.
+6. **A row's year** is `pass.year`, else `class_date.taught_year`. The `recorded` ceiling (an upload date) is never used. 2,000+ rows have neither, and they appear under "no year" in Tanya and farbrengens. They are left out of `/years/` (said on the page).
+7. **Course pages are kept only for otzer/HM series.** Chasidut series are one subcategory each (`lib.allCourses` skips `src: "chasidut"`). Under decision 2 a course is a pass, shown as the year grouping.
+8. **`/tefila/` is a path of six sefarim** (`params.path`), the same hand list as before.
+9. **`/luach/` gained an index page** (the month × program table), so that `/luach/:month/` has a parent.
+10. **Stub and deleted rows are left out** by the selection, matching `speakers.json` `total`.
+
+### Open gaps (data)
+
+- Or HaTorah has no sections (§7 item 9), so its page lists by year.
+- Shaar HaEmuna has no work (item 10).
+- The specials have no subjects (item 11).
+- The Rebbe's maamarim have no `piece_sid` (item 7). That is why `/maamarim/rebbe/` lists by series.
+- The hemshech rows have no work (item 8).
+- The HM audio check of his 113 Yiddish items (item 12) has not been done. Some HM rows may duplicate chasidut rows.
+- The 37 farbrengens titled נמחק are not counted.
+- Chasidut audio is not in R2 yet, so those rows play on chasidut.net.
+- There is no biography.
+- 394 Tanya rows have no `pass` and no `taught_year` (HM 722, 716, 681; otzer 1005623 …). They sit under `/tanya/no-year/`.
+- On a year's Tanya part card, the "months taught" span runs from the first to the last month with a row, so one stray recording widens it.
+
+### Checks (2026-12-17)
+
+| Check | Result |
+|---|---|
+| `build:mini --site reb-chaim-shalom` | ok |
+| `check:consumable` | mini 9 failures (R1 6, R2 3), equal to the baseline; 0 in reb-chaim-shalom |
+| `check:pages` | 0 lists over 2 pages |
+| `check:links` | 0 broken |
+| `check:mini` | file counts pass (collections 12,608 of 15,000); all `/today` failures come from the `wrangler dev` routes, which return 404 for every site in this environment. reb-chaim-shalom has no `/today` |
+| `typecheck` | ok |
+| `test` (minisites) | 14 files / 98 tests pass |
+| `test:checks` | 22 pass |
+| `outbound:mini` | 81 links, 8,318 rows (written) |

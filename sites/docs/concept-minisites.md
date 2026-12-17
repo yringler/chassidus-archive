@@ -47,7 +47,7 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 | 17 | Moshiach and Geula | `geula` | 445 / 287 h | medium | build |
 | 18 | Rabbi Baras's classes | `baras` | 199 files, about 103 h [E] | small, an existing following | build |
 | 19 | Reb Michoel Seligson: *Zichronos of the Rebbe* stories through the year, and his Hayom Yom classes | `seligson` | 1,314 rows / 265 h: 493 counted stories (176 h) from zichronos.app + 417 archive classes (22 h) | medium-large, an existing following (podcast, WhatsApp) | build (2026-12-14; spec [minisites/seligson.md](minisites/seligson.md)) |
-| 20 | Reb Chaim Shalom Deitch: a course of study, Tanya, the kuntresim, Siddur and maamarim, each sefer in order | `reb-chaim-shalom` | 1,555 / 967 h | medium, Yiddish learners | build (2026-12-14; spec [minisites/reb-chaim-shalom.md](minisites/reb-chaim-shalom.md)) |
+| 20 | Reb Chaim Shalom Deitch: his yearly Tanya cycle, the sefarim and maamarim of his second shiur, Tehillim, halacha, farbrengens and Hayom Yom, by program, sefer and year | `reb-chaim-shalom` | 8,318 / 4,475 h | medium, Hebrew and Yiddish learners | build (2026-12-14), rebuilt 2026-12 on the chasidut.net data (spec [minisites/reb-chaim-shalom.md](minisites/reb-chaim-shalom.md)) |
 | 21 | Reb Zalman Gopin: his classes as courses (Tanya, Samach-Vav, Sefer HaMaamarim) in Yiddish and Hebrew | `gopin` | 927 / 732 h | medium | build (2026-12-14; spec [minisites/gopin.md](minisites/gopin.md)) |
 | 22 | Reb Yosef Yitzchok Ofen: maamarim in depth, each a short course, by sefer, maamar and part | `ofen` | 711 / 681 h | medium, very committed | build (2026-12-14; spec [minisites/ofen.md](minisites/ofen.md)) |
 | 23 | Reb Leibel Altein: his courses in order (Tanya, the Rashab's kuntresim, Samach-Vav) in Yiddish | `reb-leibel` | 825 / 596 h | medium | build (2026-12-14; spec [minisites/reb-leibel.md](minisites/reb-leibel.md)) |
@@ -228,7 +228,7 @@ Theme assignments (details and the token files are in each spec):
 | `baras` | Awesome | Brutalist | light | `#e85d04` orange | Rubik / Rubik + Space Mono | a dictaphone |
 | `geula` | Default | Glossy | light | `#1e88c8` sky to `#f2b134` gold | Bellefair / Assistant | dawn |
 | `seligson` | Default | Default | light | `#2e4a7d` ink blue + `#b7862c` candle gold | Fraunces / Source Sans 3 + Noto Sans Hebrew | an evening notebook |
-| `reb-chaim-shalom` | Default | Default | light | `#25386b` navy | Frank Ruhl Libre / Assistant | a study hall's course list |
+| `reb-chaim-shalom` | Default | Default | light | `#25386b` navy | Frank Ruhl Libre / Assistant | a study hall's seder limud: the Tanya cycle grid and program doors |
 | `gopin` | Default | Default | light | `#5b2a86` violet | David Libre / Heebo | a lecture series |
 | `ofen` | Default | Default | light | `#27406b` slate blue | David Libre / Assistant | a maamar opened on the table |
 | `reb-leibel` | Default | Default | light | `#1f3a6b` deep blue | Frank Ruhl Libre / Assistant | a shelf of kuntresim |

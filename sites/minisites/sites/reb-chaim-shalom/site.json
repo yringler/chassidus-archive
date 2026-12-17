@@ -3,8 +3,8 @@
   "name": {"he": "ר' חיים שלום דייטש", "en": "Reb Chaim Shalom Deitch"},
   "short_name": {"he": "ר' חיים שלום דייטש", "en": "Reb Chaim Sh. Deitch"},
   "tagline": {
-    "he": "סדר לימוד: תניא, קונטרסים, סידור ומאמרים, כל ספר כקורס לפי הסדר",
-    "en": "A course of study: Tanya, the kuntresim, Siddur and maamarim, each sefer in order"
+    "he": "תניא בכל שנה, מאמרים לפי הלוח, תהילים, הלכה והתוועדויות",
+    "en": "Tanya every year, maamarim by the calendar, Tehillim, halacha and farbrengens"
   },
   "group": "voices",
   "ui_langs": ["en", "he"],
@@ -12,65 +12,156 @@
   "wa": {"theme": "default", "palette": "default", "brand": "indigo", "scheme": "light"},
   "brand_key": "#25386b",
   "fonts": ["frank-ruhl-libre", "assistant"],
-  "select": {"speaker": 58},
+  "select": {"all": [{"speaker": 58}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}]},
+  "local_date": true,
   "featured": null,
+  "parents": {
+    "/courses/": "/sefarim/",
+    "/sichos/": "/talks/",
+    "/lashon-hakodesh/": "/",
+    "/sefarim/tanya/": "/tanya/"
+  },
   "routes": [
     {"path": "/", "module": "site:home", "params": {
+      "programs": [
+        {"key": "tanya", "href": "/tanya/", "label": {"he": "תניא, המחזור השנתי", "en": "Tanya, the yearly cycle"}, "sub": {"he": "כל התניא בכל שנה, מראשון עד שישי", "en": "All of Tanya every year, Sunday to Friday"}, "where": {"has": ["work", "work:tanya*"]}},
+        {"key": "tehillim", "href": "/tehillim/", "label": {"he": "תהילים עם רש\"י", "en": "Tehillim with Rashi"}, "sub": {"he": "שיעור יומי, לפי ספר ופרק", "en": "A daily shiur, by book and chapter"}, "where": {"has": ["work", "work:tehillim"]}},
+        {"key": "halacha", "href": "/halacha/", "label": {"he": "הלכה", "en": "Halacha"}, "sub": {"he": "שבת, מועדים, תפילה וברכות", "en": "Shabbos, the festivals, tefila and brachos"}, "where": {"has": ["topics", "topic:halacha"]}},
+        {"key": "farbrengens", "href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "לפי מועד ולפי שנה", "en": "By occasion and by year"}, "where": {"has": ["genre", "genre:farbrengen"]}},
+        {"key": "hayom", "href": "/hayom-yom/", "label": {"he": "היום יום", "en": "Hayom Yom"}, "sub": {"he": "קטע ליום, לפי חודש", "en": "A reading a day, by month"}, "where": {"has": ["work", "work:hayom_yom"]}},
+        {"key": "sefarim", "href": "/sefarim/", "label": {"he": "מאמרים וספרים", "en": "Maamarim and sefarim"}, "sub": {"he": "השיעור השני: תורה אור, דרך חיים, הקונטרסים, הסידור, ספרי המאמרים", "en": "The second shiur: Torah Or, Derech Chaim, the kuntresim, the Siddur, the maamarim"},
+          "where": {"any": [{"has": ["work", "work:*"]}, {"not": {"eq": ["piece_sid", null]}}]},
+          "categories": ["מאמרי הרבי", "מאמרי חסידות", "נר מצוה ותורה אור", "כתבי מהרל מפראג"]},
+        {"key": "talks", "href": "/talks/", "label": {"he": "שיחות ועניינים", "en": "Talks"}, "sub": {"he": "מיוחדים, מועדי השנה, נושאים שונים", "en": "Specials, the festivals, other subjects"}}
+      ],
+      "door_order": ["tanya", "sefarim", "farbrengens", "halacha", "tehillim", "hayom", "talks"],
       "start": [
-        {"course": "1003566", "label": {"he": "תניא מההתחלה", "en": "Tanya from the beginning"}, "sub": {"he": "לקוטי אמרים, פרק אחר פרק", "en": "Likkutei Amarim, chapter by chapter"}},
-        {"course": "1005893", "label": {"he": "עבודת התפילה", "en": "The service of prayer"}, "sub": {"he": "קונטרס התפלה, ואחריו קונטרס העבודה ודרך חיים", "en": "Kuntres HaTefila, then Kuntres HaAvoda and Derech Chaim"}},
+        {"tanya": true, "label": {"he": "השנה במחזור התניא", "en": "A year of his Tanya cycle"}, "sub": {"he": "המחזור השלם האחרון, חלק אחר חלק; החלק של החודש מסומן", "en": "His last full cycle, part by part; this month's part is marked"}},
+        {"work": "work:kuntres_hatefila", "label": {"he": "עבודת התפילה", "en": "The service of prayer"}, "sub": {"he": "קונטרס התפלה, לפי פרק ולפי שנה", "en": "Kuntres HaTefila, by chapter and year"}},
         {"piece": "piece:rebbe:5711:באתי_לגני", "label": {"he": "מאמר אחד", "en": "One maamar"}, "sub": {"he": "מאמר שלם בכמה שיעורים", "en": "A whole maamar in a few classes"}}
       ],
-      "doors": [
-        {"href": "/courses/", "label": {"he": "קורסים", "en": "Courses"}, "sub": {"he": "כל ספר כקורס, לפי רבותינו", "en": "Each sefer as a course, by Rebbe"}},
-        {"href": "/sefarim/", "label": {"he": "ספרים", "en": "Sefarim"}, "sub": {"he": "לפי ספר, פרק ומאמר", "en": "By sefer, chapter and maamar"}, "where": {"has": ["work", "work:*"]}},
+      "years": true,
+      "months": true,
+      "more": [
         {"href": "/tefila/", "label": {"he": "עבודת התפילה", "en": "Avodas HaTefila"}, "sub": {"he": "דרך בין הספרים", "en": "A path across the sefarim"}},
-        {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "לפי ספר ושנה", "en": "By sefer and year"}, "where": {"not": {"eq": ["piece_sid", null]}}},
-        {"href": "/sichos/", "label": {"he": "שיחות ועניינים", "en": "Talks"}, "sub": {"he": "אלול, מועדים, התוועדויות", "en": "Elul, the festivals, farbrengens"}, "where": {"not": {"has": ["work", "work:*"]}}}
-      ],
-      "langs": [
-        {"lang": "he", "href": "/lashon-hakodesh/", "label": {"he": "לשון הקודש", "en": "Hebrew"}},
-        {"lang": "yi", "href": "/yiddish/", "label": {"he": "אידיש", "en": "Yiddish"}}
-      ],
-      "rebbeim": {"title": {"he": "הקורסים לפי רבותינו", "en": "The courses by Rebbe"}, "href": "/courses/"}
+        {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "לפי ספר ושנה", "en": "By sefer and year"}},
+        {"href": "/yiddish/", "label": {"he": "אידיש", "en": "Yiddish"}, "sub": {"he": "השיעורים באידיש", "en": "His classes in Yiddish"}},
+        {"href": "/about/", "label": {"he": "אודות", "en": "About"}}
+      ]
     }},
 
-    {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
-      "params": {"intro": {"he": "כל סדרה שלו כקורס שלם לפי סדר הספר, לפי הרבי שהספר שלו. הפס מראה אילו פרקים שבספר לימד.", "en": "Each of his series as a whole course in the order of the sefer, by the Rebbe whose sefer it is. The bar shows which sections of the sefer he taught."}}},
+    {"path": "/tanya/", "module": "site:tanya", "title": {"he": "תניא, המחזור השנתי", "en": "Tanya, the yearly cycle"}, "nav": {"he": "תניא", "en": "Tanya"},
+      "params": {"program": "tanya",
+        "parts": [
+          {"work": "work:tanya/igeres_hakodesh", "slug": "igeres-hakodesh"},
+          {"work": "work:tanya/kuntres_acharon", "slug": "kuntres-acharon"},
+          {"work": "work:tanya/likkutei_amarim", "slug": "likkutei-amarim"},
+          {"work": "work:tanya/shaar_hayichud", "slug": "shaar-hayichud"},
+          {"work": "work:tanya/igeres_hateshuva", "slug": "igeres-hateshuva"}
+        ],
+        "intro": {"he": "בכל שנה למד את כל התניא, בסדר קבוע: אגרת הקודש מאב, קונטרס אחרון, לקוטי אמרים מטבת, שער היחוד והאמונה, אגרת התשובה. שורה לכל שנה, עמודה לכל חלק.", "en": "Every year he taught the whole of Tanya in a fixed order: Igeres HaKodesh from about Av, Kuntres Acharon, Likkutei Amarim from about Teves, Shaar HaYichud, Igeres HaTeshuva. A row a year, a column a part."}}},
+    {"path": "/tanya/:year/", "module": "site:tanya"},
+    {"path": "/tanya/:year/:part/", "module": "site:tanya"},
+
+    {"path": "/sefarim/tanya/likkutei-amarim/", "module": "site:toc", "params": {"work": "work:tanya/likkutei_amarim", "hide_empty": true, "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}, "title": {"he": "לקוטי אמרים", "en": "Likkutei Amarim"}},
+    {"path": "/sefarim/tanya/shaar-hayichud/", "module": "site:toc", "params": {"work": "work:tanya/shaar_hayichud", "hide_empty": true, "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}, "title": {"he": "שער היחוד והאמונה", "en": "Shaar HaYichud VehaEmunah"}},
+    {"path": "/sefarim/tanya/igeres-hateshuva/", "module": "site:toc", "params": {"work": "work:tanya/igeres_hateshuva", "hide_empty": true, "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}, "title": {"he": "אגרת התשובה", "en": "Igeres HaTeshuvah"}},
+    {"path": "/sefarim/tanya/igeres-hakodesh/", "module": "site:toc", "params": {"work": "work:tanya/igeres_hakodesh", "hide_empty": true, "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}, "title": {"he": "אגרת הקודש", "en": "Igeres HaKodesh"}},
+    {"path": "/sefarim/tanya/kuntres-acharon/", "module": "site:toc", "params": {"work": "work:tanya/kuntres_acharon", "hide_empty": true, "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}, "title": {"he": "קונטרס אחרון", "en": "Kuntres Acharon"}},
+    {"path": "/sefarim/tanya/likkutei-amarim/:n/", "module": "site:section", "params": {"work": "work:tanya/likkutei_amarim", "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}},
+    {"path": "/sefarim/tanya/shaar-hayichud/:n/", "module": "site:section", "params": {"work": "work:tanya/shaar_hayichud", "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}},
+    {"path": "/sefarim/tanya/igeres-hateshuva/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hateshuva", "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}},
+    {"path": "/sefarim/tanya/igeres-hakodesh/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hakodesh", "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}},
+    {"path": "/sefarim/tanya/kuntres-acharon/:n/", "module": "site:section", "params": {"work": "work:tanya/kuntres_acharon", "up": [{"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}}]}},
+
+    {"path": "/sefarim/", "module": "site:sefarim", "title": {"he": "מאמרים וספרים", "en": "Maamarim and sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
+      "params": {"program": "sefarim", "skip": ["work:tanya*", "work:tehillim", "work:hayom_yom", "work:kuntresim"],
+        "intro": {"he": "השיעור השני שלו, לפי הלוח ולפי הספר: כל ספר לפי סימניו, או לפי שנות המחזורים שלמד בו.", "en": "His second shiur, by the calendar and by the sefer: each sefer by its sections, or by the years of his passes through it."},
+        "extra": [
+          {"href": "/maamarim/", "label": {"he": "המאמרים", "en": "The maamarim"}, "sub": {"he": "כל מאמר ששיעוריו מזוהים, לפי ספר ושנה", "en": "Every maamar his classes are tied to, by sefer and year"}},
+          {"href": "/maamarim/rebbe/", "label": {"he": "מאמרי הרבי, עוד לא מזוהים", "en": "The Rebbe's maamarim, not yet identified"}, "sub": {"he": "לפי הקטגוריה בחסידות.נט", "en": "As chasidut.net files them"}},
+          {"href": "/maamarim/more/", "label": {"he": "המשכים וספרים, עוד לא מזוהים", "en": "Hemshechim and sefarim, not yet identified"}, "sub": {"he": "לפי הקטגוריה בחסידות.נט", "en": "As chasidut.net files them"}},
+          {"href": "/tefila/", "label": {"he": "עבודת התפילה", "en": "Avodas HaTefila"}, "sub": {"he": "דרך בין הספרים", "en": "A path across the sefarim"}}
+        ]}},
+    {"path": "/sefarim/:key/", "module": "site:sefarim"},
+    {"path": "/sefarim/:key/:n/", "module": "site:sefarim"},
+
     {"path": "/courses/:course/", "module": "site:course", "params": {"min_rows": 5}},
-    {"path": "/lashon-hakodesh/", "module": "site:courses", "title": {"he": "קורסים בלשון הקודש", "en": "Courses in Hebrew"}, "params": {"lang": "he"}},
-    {"path": "/yiddish/", "module": "site:courses", "title": {"he": "קורסים באידיש", "en": "Courses in Yiddish"}, "params": {"lang": "yi"}},
-
-    {"path": "/tefila/", "module": "site:courses", "title": {"he": "עבודת התפילה", "en": "Avodas HaTefila"}, "nav": {"he": "תפילה", "en": "Tefila"},
-      "params": {"path": ["1005893", "1003876", "1010447", "1010519", "1003969", "1006776"],
-        "intro": {"he": "דרך אחת דרך ספריו: מקונטרס התפלה וקונטרס העבודה של הרבי הרש\"ב, דרך חיים ושער היחוד של אדמו\"ר האמצעי, אל הסידור ודרך מצותיך. הסדר נבחר ביד, לעיון הבעלים.", "en": "One path through his sefarim: from the Rebbe Rashab's Kuntres HaTefila and Kuntres HaAvoda, through the Mitteler Rebbe's Derech Chaim and Shaar HaYichud, to the Siddur and Derech Mitzvosecha. The order is a hand-made choice, for the owner to review."},
-        "more": [{"href": "/tefila/all/", "label": {"he": "כל השיעורים בנושא תפילה", "en": "Every class on prayer"}, "where": {"has": ["topics", "topic:tefila"]}}]}},
-    {"path": "/tefila/all/", "module": "site:plus", "title": {"he": "שיעורים בנושא תפילה", "en": "Classes on prayer"}, "params": {"inner": "shelf", "links": [{"href": "/tefila/", "label": {"he": "הדרך", "en": "The path"}}], "where": {"has": ["topics", "topic:tefila"]}, "sort": "class", "chips": ["l"]}},
-
-    {"path": "/sefarim/", "module": "site:index", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
-      "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "skip": ["work:kuntresim", "work:tanya"], "intro": {"he": "שיעוריו לפי ספר. התניא לפי חלק ופרק; לכל ספר אחר רשימה לפי סדר השיעורים.", "en": "His classes by sefer. Tanya by part and chapter; every other sefer as a list in class order."}}},
-    {"path": "/sefarim/:key/", "module": "site:index", "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "skip": ["work:kuntresim", "work:tanya"], "sort": "class", "chips": ["l"]}},
-    {"path": "/sefarim/tanya/likkutei-amarim/", "module": "site:toc", "params": {"work": "work:tanya/likkutei_amarim", "hide_empty": true}, "title": {"he": "לקוטי אמרים", "en": "Likkutei Amarim"}},
-    {"path": "/sefarim/tanya/shaar-hayichud/", "module": "site:toc", "params": {"work": "work:tanya/shaar_hayichud", "hide_empty": true}, "title": {"he": "שער היחוד והאמונה", "en": "Shaar HaYichud VehaEmunah"}},
-    {"path": "/sefarim/tanya/igeres-hateshuva/", "module": "site:toc", "params": {"work": "work:tanya/igeres_hateshuva", "hide_empty": true}, "title": {"he": "אגרת התשובה", "en": "Igeres HaTeshuvah"}},
-    {"path": "/sefarim/tanya/igeres-hakodesh/", "module": "site:toc", "params": {"work": "work:tanya/igeres_hakodesh", "hide_empty": true}, "title": {"he": "אגרת הקודש", "en": "Igeres HaKodesh"}},
-    {"path": "/sefarim/tanya/kuntres-acharon/", "module": "site:toc", "params": {"work": "work:tanya/kuntres_acharon", "hide_empty": true}, "title": {"he": "קונטרס אחרון", "en": "Kuntres Acharon"}},
-    {"path": "/sefarim/tanya/likkutei-amarim/:n/", "module": "site:section", "params": {"work": "work:tanya/likkutei_amarim", "group": "none"}},
-    {"path": "/sefarim/tanya/shaar-hayichud/:n/", "module": "site:section", "params": {"work": "work:tanya/shaar_hayichud", "group": "series"}},
-    {"path": "/sefarim/tanya/igeres-hateshuva/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hateshuva", "group": "series"}},
-    {"path": "/sefarim/tanya/igeres-hakodesh/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hakodesh", "group": "series"}},
-    {"path": "/sefarim/tanya/kuntres-acharon/:n/", "module": "site:section", "params": {"work": "work:tanya/kuntres_acharon", "group": "series"}},
 
     {"path": "/maamarim/", "module": "site:maamarim", "title": {"he": "מאמרים", "en": "Maamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
       "params": {
         "owners": ["work:tanya/kuntres_acharon", "work:torah_or", "work:likkutei_torah", "work:siddur_im_dach", "work:toras_chaim", "work:or_hatorah", "work:sefer_hamaamarim", "work:sefer_hamaamarim_melukat", "work:toras_menachem", "rebbe:rebbe"],
         "others": "/maamarim/m/:piece/",
-        "intro": {"he": "המאמרים שביאר, לפי הספר שבו נדפסו ולפי שנה. כל מאמר הוא שיעור אחד בכמה חלקים. ליד מאמר שלמדו גם אחרים: קישור לכל השיעורים עליו.", "en": "The maamarim he explained, by the sefer they are printed in and by year. Each maamar is one class in several parts. Where others taught one too, a link leads to every class on it."}}},
+        "intro": {"he": "המאמרים שביאר, לפי הספר שבו נדפסו ולפי שנה. כל מאמר הוא שיעור אחד בכמה חלקים. ליד מאמר שלמדו גם אחרים: קישור לכל השיעורים עליו. מאמרים שעוד לא זוהו: בדפי מאמרי הרבי וההמשכים.", "en": "The maamarim he explained, by the sefer they are printed in and by year. Each maamar is one class in several parts. Where others taught one too, a link leads to every class on it. Maamarim not yet identified are on the pages of the Rebbe's maamarim and the hemshechim."}}},
+    {"path": "/maamarim/rebbe/", "module": "site:rows", "title": {"he": "מאמרי הרבי, עוד לא מזוהים", "en": "The Rebbe's maamarim, not yet identified"},
+      "params": {"program": "sefarim", "categories": ["מאמרי הרבי"], "where": {"all": [{"not": {"has": ["work", "work:*"]}}, {"eq": ["piece_sid", null]}]},  "group": "series",
+        "links": [{"href": "/maamarim/", "label": {"he": "המאמרים המזוהים", "en": "The identified maamarim"}}],
+        "intro": {"he": "שיעורים בקטגוריה \"מאמרי הרבי\" בחסידות.נט שעוד לא קושרו למאמר במאגר. כל קבוצה היא תת-קטגוריה של האתר (מאמר ושנה).", "en": "Classes chasidut.net files under \"The Rebbe's maamarim\" that the data does not yet tie to a maamar. Each group is one of the site's subcategories (a maamar and its year)."}}},
+    {"path": "/maamarim/more/", "module": "site:rows", "title": {"he": "המשכים וספרים, עוד לא מזוהים", "en": "Hemshechim and sefarim, not yet identified"},
+      "params": {"program": "sefarim", "categories": ["מאמרי חסידות", "נר מצוה ותורה אור", "כתבי מהרל מפראג"], "where": {"all": [{"not": {"has": ["work", "work:*"]}}, {"eq": ["piece_sid", null]}]},  "group": "category", "sub": "series",
+        "links": [{"href": "/sefarim/", "label": {"he": "כל הספרים", "en": "All sefarim"}}],
+        "intro": {"he": "שיעורים שחסידות.נט מסדר תחת \"מאמרי חסידות\", \"נר מצוה ותורה אור\" ו\"כתבי מהר\"ל\", בלי ספר במאגר: ההמשכים (תורת שמואל, תרצ\"ה, עטרת ועוד), שער האמונה ומהר\"ל.", "en": "Classes chasidut.net files under its maamarim, Ner Mitzva VeTorah Or and Maharal categories that carry no sefer in the data: the hemshechim (Toras Shmuel, 5695, Ateres and more), Shaar HaEmuna and the Maharal."}}},
     {"path": "/maamarim/:piece/", "module": "site:piece", "params": {"others": "/maamarim/m/:piece/"}},
 
-    {"path": "/sichos/", "module": "site:plus", "title": {"he": "שיחות ועניינים", "en": "Talks"}, "nav": {"he": "שיחות", "en": "Talks"},
-      "params": {"inner": "shelf", "where": {"not": {"has": ["work", "work:*"]}}, "sort": "cal", "chips": ["l"],
-        "links": [{"href": "/courses/", "label": {"he": "הקורסים", "en": "The courses"}}]}},
+    {"path": "/tefila/", "module": "site:sefarim", "title": {"he": "עבודת התפילה", "en": "Avodas HaTefila"},
+      "params": {"path": ["work:kuntres_hatefila", "work:kuntres_haavoda", "work:derech_chaim", "work:shaar_hayichud_mitteler", "work:siddur_im_dach", "work:derech_mitzvosecha"],
+        "intro": {"he": "דרך אחת דרך ספריו: קונטרס התפלה וקונטרס העבודה של הרבי הרש\"ב, דרך חיים ושער היחוד של אדמו\"ר האמצעי, הסידור ודרך מצותיך. הסדר נבחר ביד, לעיון הבעלים.", "en": "One path through his sefarim: the Rebbe Rashab's Kuntres HaTefila and Kuntres HaAvoda, the Mitteler Rebbe's Derech Chaim and Shaar HaYichud, the Siddur and Derech Mitzvosecha. The order is a hand-made choice, for the owner to review."},
+        "more": [{"href": "/tefila/all/", "label": {"he": "כל השיעורים בנושא תפילה", "en": "Every class on prayer"}}]}},
+    {"path": "/tefila/all/", "module": "site:plus", "title": {"he": "שיעורים בנושא תפילה", "en": "Classes on prayer"}, "params": {"inner": "shelf", "links": [{"href": "/tefila/", "label": {"he": "הדרך", "en": "The path"}}], "where": {"has": ["topics", "topic:tefila"]}, "sort": "class", "chips": ["l"]}},
+
+    {"path": "/tehillim/", "module": "site:toc", "title": {"he": "תהילים עם רש\"י", "en": "Tehillim with Rashi"}, "nav": {"he": "תהילים", "en": "Tehillim"}, "params": {"program": "tehillim", "work": "work:tehillim", "hide_empty": true, "shallow": true,
+      "intro": {"he": "שיעור יומי בתהילים עם פירוש רש\"י, תשע\"ג–תשע\"ח, לפי חלוקת התהילים לחודש. כאן לפי ספר ופרק; כל פרק לפי שנה.", "en": "A daily shiur on Tehillim with Rashi, 5773–5778, following the monthly division of Tehillim. Here by book and chapter; each chapter by year."}}},
+    {"path": "/tehillim/sefer-1/", "module": "site:toc", "title": {"he": "תהילים, ספר ראשון", "en": "Tehillim, Book I"}, "params": {"work": "sec:tehillim:sefer_1", "hide_empty": true, "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-2/", "module": "site:toc", "title": {"he": "תהילים, ספר שני", "en": "Tehillim, Book II"}, "params": {"work": "sec:tehillim:sefer_2", "hide_empty": true, "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-3/", "module": "site:toc", "title": {"he": "תהילים, ספר שלישי", "en": "Tehillim, Book III"}, "params": {"work": "sec:tehillim:sefer_3", "hide_empty": true, "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-4/", "module": "site:toc", "title": {"he": "תהילים, ספר רביעי", "en": "Tehillim, Book IV"}, "params": {"work": "sec:tehillim:sefer_4", "hide_empty": true, "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-5/", "module": "site:toc", "title": {"he": "תהילים, ספר חמישי", "en": "Tehillim, Book V"}, "params": {"work": "sec:tehillim:sefer_5", "hide_empty": true, "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-1/:n/", "module": "site:section", "params": {"work": "sec:tehillim:sefer_1", "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-2/:n/", "module": "site:section", "params": {"work": "sec:tehillim:sefer_2", "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-3/:n/", "module": "site:section", "params": {"work": "sec:tehillim:sefer_3", "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-4/:n/", "module": "site:section", "params": {"work": "sec:tehillim:sefer_4", "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+    {"path": "/tehillim/sefer-5/:n/", "module": "site:section", "params": {"work": "sec:tehillim:sefer_5", "up": [{"href": "/tehillim/", "label": {"he": "תהילים", "en": "Tehillim"}}]}},
+
+    {"path": "/halacha/", "module": "site:halacha", "title": {"he": "הלכה", "en": "Halacha"}, "nav": {"he": "הלכה", "en": "Halacha"},
+      "params": {"program": "halacha",
+        "intro": {"he": "שיעורי ההלכה השבועיים שלו (תש\"ע–תש\"פ), בארבעה תחומים. כל נושא כפי שחסידות.נט מסדר אותו.", "en": "His weekly halacha classes (5770–5780), in four areas. Each subject as chasidut.net files it."},
+        "areas": [
+          {"key": "shabbos", "slug": "shabbos", "label": {"he": "הלכות שבת", "en": "Shabbos"}, "sub": {"he": "אמירה לנכרי, מוקצה, בישול, רשויות ועוד", "en": "Asking a non-Jew, muktzeh, cooking, domains and more"}},
+          {"key": "moadim", "slug": "yom-tov", "label": {"he": "הלכות מועדים", "en": "The festivals"}, "sub": {"he": "פסח, ראש השנה, פורים, חנוכה, סוכות, בין המצרים", "en": "Pesach, Rosh Hashana, Purim, Chanuka, Sukkos, the Three Weeks"}},
+          {"key": "tefila_mitzvos", "slug": "tefila", "label": {"he": "תפילה וברכות", "en": "Tefila and brachos"}, "sub": {"he": "ברכות הנהנין, הלכות תפילה", "en": "Brachos on food, the laws of davening"}},
+          {"key": "other", "slug": "other", "label": {"he": "שאר הלכות", "en": "Other halachos"}, "sub": {"he": "הלכות שונות, טהרה", "en": "Assorted halachos, taharah"}}
+        ]}},
+    {"path": "/halacha/:area/", "module": "site:halacha"},
+
+    {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
+      "params": {"program": "farbrengens",
+        "intro": {"he": "התוועדויותיו בימי השנה, תשס\"ח–תשפ\"ב: שורה לכל מועד, עמודה לכל שנה.", "en": "His farbrengens at the dates of the year, 5768–5782: a row an occasion, a column a year."}}},
+    {"path": "/farbrengens/:occasion/", "module": "site:farbrengens"},
+    {"path": "/farbrengens/:year/", "module": "site:farbrengens"},
+
+    {"path": "/hayom-yom/", "module": "site:hayomyom", "title": {"he": "היום יום", "en": "Hayom Yom"},
+      "params": {"program": "hayom",
+        "intro": {"he": "קריאה יומית בהיום יום, תש\"ע–תשע\"א: קטע קצר לכל יום, לפי חודש.", "en": "A daily reading of Hayom Yom, 5770–5771: a short reading for each day, by month."}}},
+    {"path": "/hayom-yom/:month/", "module": "site:hayomyom"},
+
+    {"path": "/years/", "module": "site:years", "title": {"he": "לפי שנה", "en": "By year"}, "nav": {"he": "שנים", "en": "Years"},
+      "params": {"own": {"tanya": "site:tanya", "farbrengens": "site:farbrengens"},
+        "intro": {"he": "כל מה שלימד, לפי שנה עברית ולפי תוכנית. כל מספר נפתח לשיעורים שהוא סופר.", "en": "Everything he taught, by Hebrew year and by program. Each number opens the classes it counts."}}},
+    {"path": "/years/:year/", "module": "site:years"},
+    {"path": "/years/:year/:door/", "module": "site:years"},
+
+    {"path": "/luach/", "module": "site:luach", "title": {"he": "במעגל השנה", "en": "Through the year"},
+      "params": {"doors": ["farbrengens", "sefarim", "halacha", "talks"], "linked": {"farbrengens": "site:farbrengens"},
+        "intro": {"he": "השיעורים וההתוועדויות הקשורים לימי השנה: תורה אור בכסלו, מאמרי פורים באדר, מאמרי פסח בניסן, דרך חיים באלול, והלכות החג לפניו.", "en": "The classes and farbrengens tied to the days of the year: Torah Or in Kislev, the Purim maamarim in Adar, the Pesach maamarim in Nissan, Derech Chaim in Elul, and each festival's halachos before it."}}},
+    {"path": "/luach/:month/", "module": "site:luach"},
+
+    {"path": "/talks/", "module": "site:rows", "title": {"he": "שיחות ועניינים", "en": "Talks"}, "nav": {"he": "שיחות", "en": "Talks"},
+      "params": {"program": "talks", "group": "category", "sub": "year",
+        "intro": {"he": "מה שאינו באחת התוכניות: המיוחדים, שיחות על מועדי השנה, נושאים שונים, והשיחות באוצר החסידות ובהיכל מנחם. לפי הקטגוריה בחסידות.נט.", "en": "What is in none of the programs: specials, talks on the festivals, other subjects, and the talks on Otzer HaChassidus and Heichal Menachem. By chasidut.net's category."}}},
+
+    {"path": "/yiddish/", "module": "site:rows", "title": {"he": "באידיש", "en": "In Yiddish"},
+      "params": {"lang": "yi", "group": "door", "sub": "series", "courses": true,
+        "intro": {"he": "שיעוריו באידיש: הקורסים בהיכל מנחם, ושאר השיעורים לפי תוכנית.", "en": "His classes in Yiddish: the Heichal Menachem courses, then the other classes by program."}}},
 
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
   ]
