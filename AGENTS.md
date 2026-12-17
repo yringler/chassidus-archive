@@ -13,7 +13,7 @@
 
 ## Adding a new source
 
-Before ingesting a new site, Drive or channel, read [INGESTING.md](INGESTING.md): the owner's order of work (catalog → overlap in hours, confirmed by audio → link or copy byte for byte to R2 under readable folders with a committed id→key map → data → mini-site review → resync runbook) and the decisions already made.
+Before ingesting a new site, Drive or channel, read [INGESTING.md](INGESTING.md): the owner's order of work (catalog → overlap in hours, confirmed by audio → link or copy byte for byte to R2 under readable folders with a committed id→key map → data, with every field in its "data points every recording needs" table and a coverage table → mini-site review → resync runbook) and the decisions already made.
 
 ## Data first: sites never parse text
 
