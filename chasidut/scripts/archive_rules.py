@@ -23,9 +23,15 @@ Tests: python3 -I chasidut/scripts/test_archive_ids.py.
   passes(seq, total)              which pass through a work each row is, from the order of its sections in class-date
                                   order: a new pass starts when the section drops (`section_restart`)
   language_word(text)             a language named in the title or description (`text_language_word`)
+  title_speaker(text)             the names after 'הרב' / 'ר' in a title (`title_speaker`); title_speaker_spans also
+                                  says whether each stands where the site credits the speaker
+  SpeakerNames(speakers, corpus)  a title's name -> one archive speaker, by spelling skeleton, first names, short forms
+                                  and a hand map (`title_name_normalised`, `title_surname_unique`, ...); never a guess
+  group_names(counts, matcher)    the unmatched names that are one person's spellings -> one name to show
 """
 from __future__ import annotations
 
+import collections
 import datetime
 import importlib.util
 import json
@@ -649,38 +655,321 @@ def ls_title(title):
 
 # ---------------------------------------------------------------- farbrengens: speaker and short year (2026-12-17)
 
-SPEAKER_LEAD = re.compile(r'(?:^|\s)(?:עם\s+)?(?:הרב|הר|ר)\s+')
+SPEAKER_LEAD = re.compile(r'(?:^|\s)(?:עם\s+)?(?:מהרב|הרב|הר|ר)\s+')     # 'שיעור יומי מהרב מנדל ווכטר'
 SPEAKER_STOP = {'חלק', 'שנת', 'שמיעה', 'שיחי', 'שליטא', 'עה', 'זל', 'נע', 'אידיש', 'עברית', 'לכבוד', 'בקשר', 'התוועדות',
-                'עם', 'ראש', 'חודש', 'מנחם', 'אב', 'תשרי', 'חשון', 'כסלו', 'טבת', 'שבט', 'אדר', 'ניסן', 'אייר', 'סיון',
-                'תמוז', 'אלול', 'מוצאי', 'הכנה', 'ליל', 'יום', 'חג', 'פורים', 'חנוכה', 'סוכות', 'שבועות', 'פסח'}
+                'עם', 'ראש', 'חודש', 'אב', 'תשרי', 'חשון', 'כסלו', 'טבת', 'שבט', 'אדר', 'ניסן', 'אייר', 'סיון',
+                'תמוז', 'אלול', 'מוצאי', 'הכנה', 'ליל', 'יום', 'חג', 'פורים', 'חנוכה', 'סוכות', 'שבועות', 'פסח',
+                # words seen after a name in this site's titles that are not part of it (2026-12-18): 'הרב גרונר ישיבת
+                # תומכי תמימים', 'הרב כהן על פרשת', 'הרב דוד ווייטמן שליח', 'הרב שמואל קטן מספר' ...
+                'ישיבת', 'על', 'בנושא', 'שליח', 'מספר', 'בתורת', 'לתלמידי', 'הנואמים', 'בהתוועדות', 'ברכבת', 'היכל',
+                'בערב', 'הבאת', 'מפי', 'מאת', 'מנגן', 'בבית', 'ביום', 'בענין', 'בעניין', 'מייעני', 'מעייני', 'המזכיר',
+                'שהחדר', 'שבעיר', 'שליט', 'בכינור'}
+NAME_SKIP = {'שי'}              # 'נפתלי צבי שי ווייס': שי' (שיחי') inside a name, skipped
+NUMERAL = re.compile('[יכלמנ]?[א-ט]|טו|טז')    # a part or chapter numeral after a name ('הרב ווכטר יא')
+NAME_TAIL = {'שליטא', 'שיחי', 'שי', 'עה', 'זל', 'נע', 'שנת', 'אידיש', 'עברית', 'חלק', 'שיחה'}
+NAME_SEP = ('-', '–', '—', '|', ',')
 
 
-def title_speaker(text):
-    """([names], method) a farbrengen's title names as its speaker: 'הרב <one or two words>' or 'ר <words>' ('עם הרב
-    ר מיכל וישצקי' -> 'מיכל וישצקי'), stopping at a part, year, day or note word (SPEAKER_STOP, a year, a number).
-    Two names ('הרב אלטיין והרב גורביץ') come back as two; the caller keeps such a row speaker-less. Title-derived
-    (method title_speaker): a name the archive's speaker list has no entry for, kept as text for review."""
+def title_speaker_spans(text):
+    """[(name, at_end)] for each name a title or description gives after 'הרב' / 'ר' (title_speaker), with `at_end`:
+    whether the name stands where this site credits a class's speaker, i.e. nothing but a year, a part, an honorific
+    or a separator ('-', ',') follows it ('... הרב זושא וואלף שנת תשפ', 'הרב ישראל צבי גליצינשטיין - כינוס ...'),
+    not inside a sentence about him ('מה עשה ר יוחנן גורדון ברכבת לפנות בוקר')."""
     u = unified()
     t = u.N.unify_quotes(u.N.strip_marks(text or '')).replace('\u202b', ' ').replace('\u202c', ' ')
+    t = re.sub(r'(?<=[א-ת])-(?=[א-ת])', ' ', t)    # 'מיכאל-אהרן': one name
     t = re.sub(r'\s+ו(?=הרב\s)', ' ', t)        # 'והרב': a second speaker
     out = []
     for m in SPEAKER_LEAD.finditer(t):
-        ws = []
-        for w in t[m.end():].split():
+        toks = t[m.end():].split()
+        ws, i, sep = [], 0, False
+        while i < len(toks):
+            w = toks[i]
             n = u.N.norm(w)
             if n in ('ר', 'הרב'):
                 if ws:
                     break                   # the next speaker
+                i += 1
                 continue                    # 'הרב ר מיכל'
-            if not n or not re.fullmatch('[א-ת]+', n) or n in SPEAKER_STOP or bare_year(w) or u.S.years_in(w):
+            if n == 'מנחם' and i + 1 < len(toks) and u.N.norm(toks[i + 1]) == 'אב':
+                break                       # מנחם אב, the month (מנחם is otherwise a first name: 'הרב מנחם מנדל גרונר')
+            if ws and n in NAME_SKIP:
+                i += 1
+                continue
+            if not n or not re.fullmatch('[א-ת]+', n) or n in SPEAKER_STOP or bare_year(w) or u.S.years_in(w) or \
+                    (ws and NUMERAL.fullmatch(n)):
                 break
-            ws.append(n)
+            if not ws or ws[-1] != n:       # 'הרב אפרים אפרים דמיחובסקי'
+                ws.append(n)
+            i += 1
+            if w.endswith(NAME_SEP):
+                sep = True
+                break
             if len(ws) == 3:
                 break
-        if ws and not (len(ws) == 1 and len(ws[0]) < 3):
-            name = ' '.join(ws)
-            if name not in out:
-                out.append(name)
+        if not ws or (len(ws) == 1 and len(ws[0]) < 3):
+            continue
+        at_end = sep
+        if not sep:
+            at_end = True
+            for w in toks[i:]:
+                if w in NAME_SEP:
+                    break
+                n = u.N.norm(w)
+                if n in ('ר', 'הרב'):
+                    break                   # the next name
+                if not n or n in NAME_TAIL or bare_year(w) or u.S.years_in(w) or NUMERAL.fullmatch(n) or \
+                        re.fullmatch(r'[\d.\-/]+', n):
+                    continue
+                at_end = False
+                break
+        name = ' '.join(ws)
+        if name not in [x for x, _ in out]:
+            out.append((name, at_end))
+    return out
+
+
+def title_speaker(text):
+    """([names], method) a farbrengen's title names as its speaker: 'הרב <one to three words>' or 'ר <words>' ('עם הרב
+    ר מיכל וישצקי' -> 'מיכל וישצקי'), stopping at a part, year, day or note word (SPEAKER_STOP, a year, a number).
+    Two names ('הרב אלטיין והרב גורביץ') come back as two; the caller keeps such a row speaker-less. Title-derived
+    (method title_speaker): a name the archive's speaker list has no entry for, kept as text for review."""
+    return [n for n, _ in title_speaker_spans(text)]
+
+
+# ---------------------------------------------------------------- speaker names: one person, several spellings (2026-12-18)
+#
+# A name from a title (title_speaker) against unified's speakers, and the unmatched names against each other. Names
+# are compared word by word on a spelling skeleton (name_fold): Yiddish and Hebrew spellings of one name agree
+# ('גאלדבערג' / 'גולדברג', 'וועכטר' / 'ווכטר', 'גורעוויטש' / 'גורביץ'). A name is its surname (last word) and its
+# first names; first names agree when one list is the other's subsequence ('משה' / 'יעקב משה', 'מיכאל אהרן' /
+# 'מיכאל') or through a known short form (FIRST_NAME_ALIASES). Never a guess: a name that fits two speakers, or a bare
+# surname that the texts also give with another first name, matches no one. Rule and counts: docs/archive-ingest.md
+# "Speaker names: one person, several spellings".
+
+NAME_DROP = {'ר', 'הרב', 'רב', 'רבי', 'הרהת', 'הרהח', 'הגהצ', 'הגהח', 'הרה', 'פרופ', 'שליטא', 'שיחי', 'הלוי', 'הכהן',
+             'אדמור', 'מצאנז', 'זוועהיל', 'מטשערנאוויטש'}
+# short forms and nicknames of a first name: each set is one name (spellings are folded by name_fold)
+FIRST_NAME_ALIASES = [
+    {'ליב', 'לייב', 'ליבל', 'לייבל', 'לייבעל', 'ליבעל'},
+    {'צבי', 'הירש', 'הירשל', 'הערשל', 'הערש'},
+    {'בער', 'בערל', 'בערעל', 'דובער', 'דוב', 'בערל'},
+    {'אפרים', 'פישל', 'פישעל'},          # אפרים פישל: R' Fishel Demichovsky signs אפרים
+    {'יוסף', 'יוסי', 'יוסל'},
+    {'אלימלך', 'מיילך', 'מלך'},
+    {'פנחס', 'פיניע', 'פניע', 'פיני'},
+    {'זושא', 'זוסיא', 'זוסי'},
+    {'שמריהו', 'שמערל', 'שמערעל'},
+    {'אהרן', 'אהרון'},
+    {'זאב', 'וועלוועל', 'וולוול'},
+]
+# names whose spelling no rule reaches (a typo, a letter swapped or lost), each checked on its rows: name -> speaker
+NAME_HAND = {
+    'דיישט': (58, 'דייטש with two letters swapped; his Likkutei Torah run'),
+    'שלמה קלפן': (59, 'קפלן with two letters swapped'),
+    'נתו גורארי': (47, 'נתן with the last letter mistyped'),
+    'יוסף יצחק יעבסאהן': (23, 'יעקבסאהן with the ק lost'),
+    'יוסף יצחק גייקובסון': (23, "ג'ייקובסון, the English-style spelling of יעקבסאהן (R' Yossi Jacobson)"),
+    'אהרן דוד גאנץ': (32, 'גאנז spelt with ץ'),
+    'שבתי סבלטיצקי': (45, 'סלבטיצקי with two letters swapped'),
+    'אברהם ברוך פעווזנער': (55, 'פבזנר in Yiddish spelling, וו for ב'),
+    'נדל ווכטר': (82, 'מנדל with the מ lost (c-7qq, under R\' Deitsch\'s list: in the texts, so a bare ווכטר is not taken from him)'),
+    'יחקאל סופר': (28, 'יחזקאל with the ז lost'),
+    'זלמן פרקש': (85, "owner, 2026-12-18: R' Asher Farkash (85; his rows are farbrengens at מעייני ישראל too)"),
+}
+
+
+def name_fold(word):
+    """A name word's spelling skeleton: no quote marks, final letters as plain ones, the -ovitch ending as Hebrew writes
+    it ('וויטש' -> 'ביץ'), then every non-initial א ע ו י and a final ה dropped. 'גאלדבערג', 'גולדברג' -> 'גלדברג'."""
+    u = unified()
+    w = u.N.strip_quotes(word or '')
+    w = re.sub('(?:וו?יטש|וו?יץ|ביטש)$', 'ביץ', w)
+    w = u.N.unfinal(w)
+    if len(w) > 2 and w.endswith('ה'):
+        w = w[:-1]
+    return w[:1] + re.sub('[אעוי]', '', w[1:])
+
+
+def first_fold(word):
+    """A first name's spelling, folded more gently than a surname's (name_fold would make שלמה and שלום one): no
+    quote marks, final letters as plain ones, non-initial א and ע dropped, וו and יי as one letter, a final ה dropped.
+    'מענדל' / 'מנדל', 'לייבל' / 'ליבל', 'גדליה' / 'גדלי'."""
+    u = unified()
+    w = u.N.unfinal(u.N.strip_quotes(word or ''))
+    if len(w) > 2 and w.endswith('ה'):
+        w = w[:-1]
+    w = w[:1] + re.sub('[אע]', '', w[1:])
+    return w.replace('וו', 'ו').replace('יי', 'י')
+
+
+_ALIAS = {}
+
+
+def _alias(word):
+    if not _ALIAS:
+        for i, group in enumerate(FIRST_NAME_ALIASES):
+            for a in group:
+                _ALIAS[first_fold(a)] = f'#{i}'
+    return _ALIAS.get(word, word)
+
+
+def name_words(name):
+    """A name's words as title_speaker and the speaker list write them, without titles (NAME_DROP), the parenthesised
+    nickname, and a word repeated. 'הכהן' / 'הלוי' as the last word is the surname ('אשר לעמיל הכהן' -> 'כהן')."""
+    u = unified()
+    t = u.N.unify_quotes(u.N.strip_marks(name or ''))
+    t = re.sub(r'\([^)]*\)', ' ', t)
+    ws = [w for w in u.N.norm(t).split() if re.fullmatch('[א-ת]+', w) and (w not in NAME_DROP or w in ('הכהן', 'הלוי'))]
+    out = []
+    for i, w in enumerate(ws):
+        if w in ('הכהן', 'הלוי'):
+            if i < len(ws) - 1:
+                continue
+            w = w[1:]
+        if not out or out[-1] != w:
+            out.append(w)
+    return out
+
+
+def first_names_fit(q, s, alias=False):
+    """How a name's folded first names `q` sit with a speaker's `s`, as sets (order and repeats aside: 'שלום חיים' /
+    'חיים שלום'): 'sub' when every one of q is in s (q may leave names out: 'משה' / 'יעקב משה', and an empty q),
+    'super' when q adds names to all of s ('מיכאל אהרן' / 'מיכאל'), None when each has a name the other lacks.
+    Through FIRST_NAME_ALIASES when `alias`."""
+    if alias:
+        q, s = [_alias(x) for x in q], [_alias(x) for x in s]
+    qs, ss = set(q), set(s)
+    return 'sub' if qs <= ss else 'super' if ss <= qs else None
+
+
+def first_names_agree(a, b, alias=False):
+    """Whether two lists of folded first names can be one person's (first_names_fit either way)."""
+    return first_names_fit(a, b, alias) is not None
+
+
+class SpeakerNames:
+    """Match a name from a title to one of unified's speakers (`speakers` rows: speaker_id, name_he, is_person).
+    `corpus`: every name the texts give (title_speaker over all titles and descriptions), so that a bare surname
+    matches only when no text gives that surname with another first name ('גרונר' with 'לייבל גרונר' and 'מנחם
+    מנדל גרונר' about: none).
+
+    match(name) -> (speaker_id or None, method, candidates, why):
+      title_name_hand         NAME_HAND
+      title_speaker_name      the name (two words or more) ends one speaker's name exactly (as before 2026-12-18)
+      title_speaker_surname   one word that ends one speaker's name exactly, and only one's
+      title_name_normalised   the surname's skeleton is one speaker's and the first names agree
+      title_surname_unique    one word whose skeleton only one speaker's surname has
+      title_first_name_alias  as title_name_normalised through a short form of a first name ('זלמן' / 'שניאור זלמן'
+                              agree without it; 'הירשל' / 'צבי', 'פישל' / 'אפרים' need it)
+    no match: method '' and `why` one of 'several' (two or more speakers fit: candidates), 'first_name_longer' (the
+    text adds a first name to a speaker's and other speakers share the surname), 'first_name_differs' (the
+    surname is a speaker's, the first name another: candidates), 'surname_elsewhere' (a bare surname the texts also
+    give with another first name), 'none'."""
+
+    def __init__(self, speakers, corpus=()):
+        self.exact, self.by_sur = [], collections.defaultdict(list)
+        for s in speakers:
+            if s.get('speaker_id') is None or not s.get('name_he') or s.get('is_person') is False:
+                continue
+            name = s['name_he']
+            u = unified()
+            name = u.N.unify_quotes(name)
+            if "ר'" in name.split()[1:]:            # 'הגה"צ מצאנז זוועהיל ר' שאול יהודה פריזאנט': the name after ר'
+                name = name.split("ר'", 1)[1]
+            variants = [name]
+            nick = re.search(r'(\S+)\s*\(([^)]*)\)', name)    # 'אלימלך (מיילך) צוויבל': also 'מיילך צוויבל'
+            if nick:
+                variants.append(name.replace(nick.group(0), nick.group(2)))
+            for v in variants:
+                ws = name_words(v)
+                if not ws:
+                    continue
+                self.exact.append((s['speaker_id'], ws))
+                f = [name_fold(w) for w in ws]
+                self.by_sur[f[-1]].append((s['speaker_id'], [first_fold(w) for w in ws[:-1]]))
+        self.corpus = collections.defaultdict(set)      # folded surname -> {names with a first name}
+        for n in corpus:
+            ws = name_words(n)
+            if len(ws) >= 2:
+                self.corpus[name_fold(ws[-1])].add(n)
+
+    def _elsewhere(self, sur, sid):
+        """The names the texts give with this surname and a first name that is not speaker `sid`'s (a name the rules
+        give to `sid` anyway, such as a typo in NAME_HAND, aside)."""
+        firsts = [fs for s, fs in self.by_sur[sur] if s == sid]
+        out = []
+        for c in sorted(self.corpus[sur]):
+            cf = [first_fold(w) for w in name_words(c)[:-1]]
+            if not any(first_names_agree(cf, fs, alias=True) for fs in firsts) and self.match(c)[0] != sid:
+                out.append(c)
+        return out
+
+    def match(self, name):
+        q = name_words(name)
+        if name in NAME_HAND or ' '.join(q) in NAME_HAND:
+            return NAME_HAND.get(name, NAME_HAND.get(' '.join(q)))[0], 'title_name_hand', [], ''
+        if not q:
+            return None, '', [], 'none'
+        f = [name_fold(w) for w in q]
+        cands = self.by_sur.get(f[-1], [])
+        sids = sorted({s for s, _ in cands})
+        exact = sorted({s for s, ws in self.exact if ws[-len(q):] == q})
+        if len(q) >= 2 and len(exact) == 1:
+            return exact[0], 'title_speaker_name', [], ''
+        if len(q) == 1:
+            if len(sids) != 1:
+                return None, '', sids, 'several' if sids else 'none'
+            if self._elsewhere(f[-1], sids[0]):
+                return None, '', sids, 'surname_elsewhere'
+            return sids[0], 'title_speaker_surname' if exact == sids else 'title_surname_unique', [], ''
+        # first names: the speaker's may hold more than the text's ('משה' of 'יעקב משה'); the text's may hold more than
+        # the speaker's ('מיכאל אהרן' of 'מיכאל') only where one speaker has the surname: 'יעקב אייזיק לנדא' is not
+        # 'יעקב לנדא' (80) while 141, 142 and 192 are Landaus too
+        for alias, how in ((False, 'title_name_normalised'), (True, 'title_first_name_alias')):
+            fit = {s: first_names_fit([first_fold(w) for w in q[:-1]], fs, alias) for s, fs in cands}
+            sub = sorted({s for s, x in fit.items() if x == 'sub'})
+            sup = sorted({s for s, x in fit.items() if x == 'super'} - set(sub))
+            if len(sub) == 1 and not sup or not sub and len(sup) == 1 and len(sids) == 1:
+                return (sub or sup)[0], how, [], ''
+            if len(sub) > 1:
+                return None, '', sub, 'several'
+            if sup:
+                return None, '', sorted(set(sub) | set(sup)), 'first_name_longer'
+        return None, '', sids, 'first_name_differs' if sids else 'none'
+
+
+def group_names(counts, matcher):
+    """{name: the name to show} for names no speaker matched (`counts`: name -> rows), so that one person's spellings
+    show as one: names whose surnames have one skeleton and whose first names agree (first_names_agree, with short
+    forms) join, shown as the fullest spelling (most words, then most rows, then the first in Hebrew order); a bare
+    surname joins only when its surname has one such group and no archive speaker ('גורביץ' stays: speakers 127 and 191
+    have it). A name that would join two groups stays alone."""
+    by_sur = collections.defaultdict(list)
+    for n in counts:
+        q = name_words(n)
+        if q:
+            by_sur[name_fold(q[-1])].append((n, [first_fold(w) for w in q[:-1]]))
+    out = {}
+    for sur, names in by_sur.items():
+        full = sorted([x for x in names if x[1]], key=lambda x: (-len(x[1]), -counts[x[0]], x[0]))
+        groups = []                                     # [[(name, firsts), ...]]
+        for n, fs in full:
+            fit = [g for g in groups if all(first_names_agree(fs, gf, alias=True) for _, gf in g)]
+            if len(fit) == 1:
+                fit[0].append((n, fs))
+            elif not fit:
+                groups.append([(n, fs)])
+            else:
+                out[n] = n                              # fits two people: alone
+        reps = []
+        for g in groups:
+            rep = sorted(g, key=lambda x: (-len(x[1]), -counts[x[0]], x[0]))[0][0]
+            reps.append(rep)
+            for n, _ in g:
+                out[n] = rep
+        for n in (n for n, fs in names if not fs):
+            out[n] = reps[0] if len(reps) == 1 and not matcher.by_sur.get(sur) else n
     return out
 
 

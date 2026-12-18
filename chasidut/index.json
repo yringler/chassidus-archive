@@ -50,7 +50,7 @@
     {"path": "scripts/test_build.py", "about": "parser tests and committed-data checks"},
     {"path": "scripts/sums.py", "about": "writes raw/SHA256SUMS"},
     {"path": "scripts/resync.py", "about": "fetch.py update: resync against the committed data (recent list, category counts, new ids, edited rows by listing_sig, removals, media HEADs) into raw/update/"},
-    {"path": "docs/archive-ingest.md", "about": "how the items enter the archive: where (the sites' data build) and why, each field and its method, counts, right and wrong examples, review queue, vocabulary gaps"},
+    {"path": "docs/archive-ingest.md", "about": "how the items enter the archive: where (the sites' data build) and why, each field and its method (speaker names across spellings included), counts, right and wrong examples, review queue, vocabulary gaps"},
     {"path": "data/archive_ids/manifest.json", "about": "one row per item: speaker, subject sids with per-sid method, series, part, class date, language, R2 audio URL (from data/r2 only), same-as archive recording and tier, quality flags", "key": "key as items"},
     {"path": "data/series/manifest.json", "about": "one row per series: the site's subcategory (else category) per speaker, name, sids, members, hours", "key": "key"},
     {"path": "data/pieces/manifest.json", "about": "maamarim and sichos chasidut items name that unified has no piece for (archive_place.py), key key"},

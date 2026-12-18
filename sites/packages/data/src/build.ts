@@ -132,6 +132,9 @@ const httpDateIso = (v: string | null | undefined): string | null => {
  * teacher list is `source`; the rules that read a name in the text say so (see types.ts SpeakerMethod). */
 const CHASIDUT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
   site_teacher_list: 'source', text_name: 'text_name', title_speaker_name: 'title_full_name', title_speaker_surname: 'title_surname_unique',
+  // archive_rules.SpeakerNames (2026-12-18): another spelling of the surname alone is still a unique surname
+  title_surname_unique: 'title_surname_unique', title_name_normalised: 'title_name_normalised',
+  title_first_name_alias: 'title_first_name_alias', title_name_hand: 'title_name_hand',
 };
 const chasidutSpeakerMethod = (a: { unified_speaker_id: number | null; speaker_method: string }): SpeakerMethod =>
   (a.unified_speaker_id === null ? undefined : CHASIDUT_SPEAKER_METHOD[a.speaker_method]) ?? 'none';
@@ -836,7 +839,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         area: a.area && a.area_method ? { key: a.area, method: a.area_method as 'subcategory_map' | 'item_map' } : null,
         speaker_method: nz(a.speaker_method), subject_methods: a.subject_methods, quality: a.quality,
         ...(a.speaker_title && a.speaker_title_method ? { speaker_title: { name: a.speaker_title, method: a.speaker_title_method as NonNullable<ChasidutFields['speaker_title']>['method'] } } : {}),
-        ...(a.speaker_name && a.speaker_name_method === 'title_speaker' ? { speaker_name: { name: a.speaker_name, method: 'title_speaker' as const } } : {}),
+        ...(a.speaker_name && (a.speaker_name_method === 'title_speaker' || a.speaker_name_method === 'title_name_grouped') ? { speaker_name: { name: a.speaker_name, method: a.speaker_name_method } } : {}),
         audio_status: a.audio_status, audio_url_method: (nz(a.audio_url_method) as ChasidutFields['audio_url_method']),
         same_as: a.same_as_rid !== null && (a.same_as_tier === 'A' || a.same_as_tier === 'B')
           ? { rid: a.same_as_rid, rids: a.same_as_rids, method: a.same_as_method, tier: a.same_as_tier } : null,

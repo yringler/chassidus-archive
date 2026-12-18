@@ -199,11 +199,14 @@ export type Tier = 'A' | 'B' | 'C' | 'X';
  * For a chasidut row (2026-12-18, from `chasidut.speaker_method`, archive_ids): `source` when the site's own teacher
  * list gives the speaker (`site_teacher_list`, mapped to a unified speaker by ../chasidut/scripts/rules.py), `text_name`
  * when the title and description name exactly one archive speaker (rules.py `speaker_from_text`), `title_full_name` /
- * `title_surname_unique` when a speaker-less farbrengen's title names an archive speaker by full name or by a surname
- * only one archive speaker has (archive_rules.title_speaker: `title_speaker_name`, `title_speaker_surname`), `none`
- * with no speaker. Before 2026-12-18 every chasidut row read `source`.
+ * `title_surname_unique` when a speaker-less row's title names an archive speaker by full name or by a surname
+ * only one archive speaker has (archive_rules.title_speaker: `title_speaker_name`, `title_speaker_surname`; also
+ * archive_ids `title_surname_unique`, the surname in another spelling), `title_name_normalised` (the name in another
+ * spelling: גולדברג / גאלדבערג), `title_first_name_alias` (through a short form of a first name: צבי / הערשל),
+ * `title_name_hand` (a typo the chasidut hand map names; archive_rules.NAME_HAND), `none` with no speaker. Before
+ * 2026-12-18 every chasidut row read `source`.
  */
-export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source' | 'text_name' | 'title_full_name' | 'title_surname_unique';
+export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source' | 'text_name' | 'title_full_name' | 'title_surname_unique' | 'title_name_normalised' | 'title_first_name_alias' | 'title_name_hand';
 
 /**
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
@@ -828,14 +831,18 @@ export interface ChasidutFields {
   /** items `speaker_method`: `text_name`, `site_teacher_list`, `site_teacher_list_various`, or null. */
   speaker_method: string | null;
   /**
-   * The speaker a speaker-less farbrengen's title (else description) names after 'הרב' (2026-12-17, farbrengen replan
-   * item 4; ../chasidut archive_rules.title_speaker): `title_speaker` (a name the archive's speaker list does not
-   * have: text only), `title_speaker_name` / `title_speaker_surname` (matched to one speaker: `speaker_id` is set).
+   * The speaker a speaker-less row's title (else description) names after 'הרב' (2026-12-17, farbrengen replan
+   * item 4; from 2026-12-18 every speaker-less row; ../chasidut archive_rules.title_speaker): `title_speaker` (a name
+   * no archive speaker obviously has: text only), else how it was matched to one speaker (`speaker_id` is set):
+   * `title_speaker_name`, `title_speaker_surname`, `title_name_normalised`, `title_surname_unique`,
+   * `title_first_name_alias`, `title_name_hand` (archive_rules.SpeakerNames).
    */
-  speaker_title?: { name: string; method: 'title_speaker' | 'title_speaker_name' | 'title_speaker_surname' };
-  /** The speaker a speaker-less farbrengen's title names when the archive has no such speaker (archive_ids
-   * `speaker_name`, method `title_speaker`; 2026-12-18): show it as the speaker; `speaker_id` stays null. */
-  speaker_name?: { name: string; method: 'title_speaker' };
+  speaker_title?: { name: string; method: 'title_speaker' | 'title_speaker_name' | 'title_speaker_surname' | 'title_name_normalised' | 'title_surname_unique' | 'title_first_name_alias' | 'title_name_hand' };
+  /** The speaker a speaker-less row's title names when no archive speaker obviously has it (archive_ids
+   * `speaker_name`; 2026-12-18): show it as the speaker; `speaker_id` stays null. Method `title_speaker` (the title's
+   * own spelling) or `title_name_grouped` (one person's spellings shown as one, archive_rules.group_names; the row's
+   * own spelling is `speaker_title.name`). */
+  speaker_name?: { name: string; method: 'title_speaker' | 'title_name_grouped' };
   /** How each facet sid was set: `item_map` (hand, by item), `category_map`, `subcategory_map`, `subcategory_rule`, `title_classifier`, `title_day`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`, `farbrengen_class_year` (a farbrengen's `year` sid is its class year `taught_year`, where the site's taxonomy gave none; 2026-12-18); from 2026-12-17 also the maamar placement (../chasidut/scripts/archive_place.py): `dibur_subcategory`, `dibur_title`, `dibur_title_new`, `ls_title`, `hemshech` (a piece), `hemshech_maamar`, `piece_section` (a section), and `category_genre` (`genre:maamar` from archive_map.json). */
   subject_methods: Record<Sid, string>;
   /** `stub` (under 2 minutes), `deleted` (the title says נמחק): left out of totals and lists like a copy (index `dup`). */

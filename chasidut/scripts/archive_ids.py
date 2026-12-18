@@ -41,6 +41,9 @@ METHOD_RANK = ['item_map', 'subcategory_map', 'subcategory_rule', 'category_map'
                'dibur_title_other_section', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar',
                'piece_section', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'category_genre',
                'farbrengen_class_year']
+# speaker matches made by the 2026-12-18 name rules (archive_rules.SpeakerNames); review kind speaker_name_match, with
+# every match outside farbrengens (rows the title rule did not read before 2026-12-18)
+NEW_NAME_METHODS = ('title_name_hand', 'title_name_normalised', 'title_surname_unique', 'title_first_name_alias')
 CLUSTER_METHODS = ('size_otzer_A', 'audio_hm')      # tier A: joined to the archive recording's cluster
 PROBABLE_METHODS = ('size_otzer_B', 'duration_run', 'audio_hm_unclear')   # tier B: recorded, not clustered
 LANG_MIN_ROWS, LANG_MIN_SHARE = 20, 0.9
@@ -164,27 +167,41 @@ def read_overrides():
     return lang, dup
 
 
-def speaker_matcher(speakers):
-    """name -> (speaker_id, method) or (None, ''): a title_speaker name against unified's speakers (`name_he` without
-    'ר'' and quote marks): `title_speaker_name` when the name (two words or more) ends one speaker's name and no other's,
-    `title_speaker_surname` when it is one word and only one speaker has that surname."""
-    U = AR.unified()
-    full = []
-    for s in speakers:
-        if s.get('speaker_id') is None or not s.get('name_he') or s.get('is_person') is False:
-            continue
-        ws = [U.N.norm(w) for w in U.N.unify_quotes(s['name_he']).split()]
-        ws = [w for w in ws if w and w not in ('ר', 'הרב')]
-        if ws:
-            full.append((s['speaker_id'], ws))
+def speaker_matcher(speakers, corpus=()):
+    """name -> (speaker_id, method) or (None, ''): a title_speaker name against unified's speakers
+    (archive_rules.SpeakerNames, whose `match` also says why a name matched no one)."""
+    m = AR.SpeakerNames(speakers, corpus)
+    return lambda name: m.match(name)[:2]
 
-    def match(name):
-        q = name.split()
-        hit = {sid for sid, ws in full if ws[-len(q):] == q}
-        if len(hit) == 1:
-            return hit.pop(), 'title_speaker_name' if len(q) >= 2 else 'title_speaker_surname'
-        return None, ''
-    return match
+
+def speaker_name_summary(rows, matcher):
+    """The title names' outcome for the owner's review (archive_ids.json `speaker_names`; docs/archive-ingest.md
+    "Speaker names: one person, several spellings"): speaker-less rows left, each new match (name -> speaker, method,
+    rows; new since 2026-12-18: a NEW_NAME_METHODS match, or any match outside farbrengens), each name left unmatched
+    because it fits two speakers or another first name, and each group of spellings."""
+    C = collections.Counter
+    matches = C((r['speaker_title'], r['unified_speaker_id'], r['speaker_title_method']) for r in rows
+                if r['speaker_title_method'] in NEW_NAME_METHODS or (
+                    r['speaker_title_method'] not in ('', 'title_speaker') and 'genre:farbrengen' not in r['genre']))
+    amb = C()
+    for r in rows:
+        if r['speaker_title_method'] == 'title_speaker':
+            _sid, _how, cands, why = matcher.match(r['speaker_title'])
+            if why != 'none':
+                amb[(r['speaker_title'], why, tuple(cands))] += 1
+    groups = collections.defaultdict(C)
+    for r in rows:
+        if r['speaker_name']:
+            groups[r['speaker_name']][r['speaker_title']] += 1
+    return {
+        'speakerless_rows': sum(1 for r in rows if r['unified_speaker_id'] is None),
+        'title_method': dict(sorted(C(r['speaker_title_method'] for r in rows if r['speaker_title']).items())),
+        'matches': [{'name': n, 'speaker_id': sid, 'method': m, 'rows': k}
+                    for (n, sid, m), k in sorted(matches.items(), key=lambda x: (x[0][2], x[0][1], x[0][0]))],
+        'ambiguous': [{'name': n, 'why': why, 'candidates': list(c), 'rows': k}
+                      for (n, why, c), k in sorted(amb.items(), key=lambda x: (x[0][1], x[0][0]))],
+        'groups': [{'name': n, 'spellings': dict(sorted(sp.items()))} for n, sp in sorted(groups.items()) if len(sp) > 1],
+    }
 
 
 def shape_of(amap, cat, sub_id, spk):
@@ -267,7 +284,12 @@ def build():
     with open(os.path.join(UDATA, 'vocab', 'hemshechim.json'), encoding='utf-8') as f:
         hem_vocab = json.load(f)
     HEMSHECH_WORKS = {h['work'] for h in hem_vocab['hemshechim']}
-    spk_by_name = speaker_matcher(list(shards.read_shards(os.path.join(UDATA, 'speakers'))))
+    # every name a title or description gives where the site credits a speaker (title_speaker_spans), so a bare
+    # surname is matched only when no text credits that surname with another first name (archive_rules.SpeakerNames);
+    # a name the text is about ('סיפורים מהרב יוסף אליהו דייטש זצל') is not a speaker the surname could mean
+    name_corpus = {n for it in items for t in (it['title_he'], it['description'])
+                   for n, end in AR.title_speaker_spans(t) if end}
+    spk_names = AR.SpeakerNames(list(shards.read_shards(os.path.join(UDATA, 'speakers'))), name_corpus)
     PL = archive_place.Placer(U, subject_rows, piece_rows, known, parent_sid, hem_vocab)
     rows, gaps, review = [], collections.Counter(), []
     stats = collections.Counter()
@@ -528,23 +550,42 @@ def build():
             review.append(('speaker_several', it['key'], 'the text names speakers '
                            + ','.join(map(str, it['speaker_text_ids'])), []))
 
-        # a speaker-less farbrengen whose title (else description) names one person after 'הרב' (farbrengen replan item 4):
-        # the name as text (`speaker_title`), and the archive's speaker where unified's speaker list has that name
-        # (speaker_matcher: title_speaker_name, title_speaker_surname); two or more names stay speaker-less (review)
+        # a speaker-less row whose title (else description) names one person after 'הרב' (farbrengen replan item 4;
+        # from 2026-12-18 every speaker-less row, not only farbrengens): the name as text (`speaker_title`), and the
+        # archive's speaker where the name is obviously one speaker's (archive_rules.SpeakerNames: the same spelling,
+        # another spelling, a short first name, a hand map); two or more names, or a name two speakers fit, stay
+        # speaker-less (review). Outside farbrengens a name counts only where the site credits the speaker (at the end
+        # of the title, or before a dash: title_speaker_spans), not a name the class is about.
         spk_title = spk_title_m = ''
-        if it['unified_speaker_id'] is None and 'genre:farbrengen' in fac['genre']:
-            names = AR.title_speaker(it['title_he']) or AR.title_speaker(it['description'])
+        fbr = 'genre:farbrengen' in fac['genre']
+        if it['unified_speaker_id'] is None:
+            if fbr:
+                names = AR.title_speaker(it['title_he']) or AR.title_speaker(it['description'])
+            else:
+                names = [n for n, end in AR.title_speaker_spans(it['title_he']) if end] or \
+                    [n for n, end in AR.title_speaker_spans(it['description']) if end]
+            why, cands = '', []
             if len(names) == 1:
                 spk_title, spk_title_m = names[0], 'title_speaker'
-                sid_, how = spk_by_name(names[0])
-                if sid_ is not None:        # the archive's speaker: the whole name, else a surname only one speaker has
+                sid_, how, cands, why = spk_names.match(names[0])
+                if sid_ is not None:        # the archive's speaker
                     it = dict(it, unified_speaker_id=sid_, speaker_method=how)
                     spk_title_m = how
-            review.append(('speaker_title' if len(names) == 1 else 'speaker_title_several' if names else
-                           'speaker_title_none', it['key'], (' / '.join(names) + (
-                               f' -> speaker {it["unified_speaker_id"]} ({spk_title_m})' if spk_title_m != 'title_speaker'
-                               else ' (no archive speaker: speaker_name)' if names else '')) or it['title_he'][:120], []))
-            stats['speaker_title_' + str(min(len(names), 2))] += 1
+                stats['speaker_title_how_' + (how or why)] += 1
+            if spk_title_m in NEW_NAME_METHODS or (spk_title_m not in ('', 'title_speaker') and not fbr):
+                review.append(('speaker_name_match', it['key'], f'{spk_title} -> speaker {it["unified_speaker_id"]} '
+                               f'({spk_title_m})', []))
+            elif why in ('several', 'first_name_longer', 'first_name_differs', 'surname_elsewhere'):
+                review.append(('speaker_name_ambiguous', it['key'], f'{spk_title}: {why} '
+                               + ','.join(map(str, cands)), []))
+            elif fbr or names:
+                review.append(('speaker_title' if len(names) == 1 else 'speaker_title_several' if names else
+                               'speaker_title_none', it['key'], (' / '.join(names) + (
+                                   f' -> speaker {it["unified_speaker_id"]} ({spk_title_m})'
+                                   if spk_title_m != 'title_speaker' else ' (no archive speaker: speaker_name)'
+                                   if names else '')) or it['title_he'][:120], []))
+            if fbr or names:
+                stats['speaker_title_' + str(min(len(names), 2))] += 1
         skey, smeth = series_key_of(it, subs)
         part = AR.chelek_part(it['title_he'])     # a dash-suffix part is added below, per series (title_dash_run)
         if 'work:likkutei_sichos' in fac['work']:
@@ -700,6 +741,13 @@ def build():
         })
     series.sort(key=lambda s: s['key'])
     assert len({s['key'] for s in series}) == len(series), 'series key collision'
+    # one person's spellings of an unmatched name show as one (archive_rules.group_names): `speaker_name` the name to
+    # show, `speaker_title` the row's own spelling; method title_name_grouped where the two differ
+    name_rows = collections.Counter(r['speaker_name'] for r in rows if r['speaker_name'])
+    shown = AR.group_names(name_rows, spk_names)
+    for r in rows:
+        if r['speaker_name'] and shown.get(r['speaker_name'], r['speaker_name']) != r['speaker_name']:
+            r['speaker_name'], r['speaker_name_method'] = shown[r['speaker_name']], 'title_name_grouped'
     passes_and_events(rows, subject_rows, stats,
                       {it['key']: it['subcategory_ids'][0] for it in items if it['subcategory_ids']})
     courses_of(rows, subject_rows, list(shards.read_shards(os.path.join(UDATA, 'courses'))), stats,
@@ -774,6 +822,7 @@ def build():
         'pieces_minted': dict(sorted(collections.Counter(m['method'] for m in minted).items())),
         'piece_other_section_dropped': stats['dibur_other_section_dropped'],
         'speaker_name': dict(sorted(collections.Counter(r['speaker_name_method'] or 'none' for r in rows).items())),
+        'speaker_names': speaker_name_summary(rows, spk_names),
         'series_rerun_maamarim': stats['series_rerun_maamarim'],
         'hemshech_method': dict(sorted(collections.Counter(r['hemshech_method'] or 'none' for r in rows
                                                            if r['hemshech_key']).items())),
@@ -991,7 +1040,8 @@ def passes_and_events(rows, subject_rows, stats, sub_of=None):
     # different speakers share an occasion and year (occasion_year_upload_day). A part number seen twice in one key
     # means two or more evenings: in upload order (date_ceiling, then key) a repeated part starts the next evening,
     # keyed `.2`, `.3` (occasion_year_part_split, on every row of a split event).
-    # A speaker-less row whose title names one (`speaker_title`) is keyed on that name (`t:<name>`). A farbrengen with no
+    # A speaker-less row whose title names one (`speaker_title`) is keyed on that name as shown (`t:<speaker_name>`,
+    # one key for one person's spellings; else `t:<speaker_title>`). A farbrengen with no
     # class year or no occasion: its speaker, its occasion (else the site's subcategory, `sub<id>`, else its category)
     # and its upload day (occasion_upload_day, farbrengen replan item 2).
     groups = collections.defaultdict(list)
@@ -1000,7 +1050,7 @@ def passes_and_events(rows, subject_rows, stats, sub_of=None):
             continue
         days = sorted(s for s in r['cal'] if not (len(s) == 6 and s[4:].isdigit()))
         occ = (days or sorted(r['cal']) or [''])[0]
-        spk = r['unified_speaker_id'] or (f't:{r["speaker_title"]}' if r['speaker_title'] else '')
+        spk = r['unified_speaker_id'] or (f't:{r["speaker_name"] or r["speaker_title"]}' if r['speaker_title'] else '')
         if not r['taught_year'] or not occ:
             if not r['date_ceiling']:
                 continue

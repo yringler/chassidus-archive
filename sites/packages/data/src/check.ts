@@ -108,7 +108,7 @@ export const ZichronosSubjectC = obj({
 /** `RecordingDetail.chasidut` (pipeline d1-15). */
 export const ChasidutFieldsC = obj({
   site_id: int, kind: lit('video', 'audio'), status: lit('live', 'removed'), last_seen: nul(str), page_url: str, description: nul(str), added: nul(str), views: nul(int),
-  category: nul(str), subcategory_id: nul(int), area: nul(obj({ key: str, method: lit('subcategory_map', 'item_map') })), speaker_method: nul(str), speaker_title: obj({ name: str, method: lit('title_speaker', 'title_speaker_name', 'title_speaker_surname') }), speaker_name: obj({ name: str, method: lit('title_speaker') }),
+  category: nul(str), subcategory_id: nul(int), area: nul(obj({ key: str, method: lit('subcategory_map', 'item_map') })), speaker_method: nul(str), speaker_title: obj({ name: str, method: lit('title_speaker', 'title_speaker_name', 'title_speaker_surname', 'title_name_normalised', 'title_surname_unique', 'title_first_name_alias', 'title_name_hand') }), speaker_name: obj({ name: str, method: lit('title_speaker', 'title_name_grouped') }),
   subject_methods: rec(lit('item_map', 'category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'title_day', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'farbrengen_class_year',
     'dibur_subcategory', 'dibur_title', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar', 'piece_section', 'category_genre',
     'dibur_subcategory_variant', 'dibur_title_variant', 'dibur_title_other_section', 'title_section')),
@@ -117,7 +117,7 @@ export const ChasidutFieldsC = obj({
 }, ['speaker_title', 'speaker_name']);
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
-  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'override', 'none', 'sync', 'source', 'text_name', 'title_full_name', 'title_surname_unique'),
+  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'override', 'none', 'sync', 'source', 'text_name', 'title_full_name', 'title_surname_unique', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand'),
   lang: nul(str), spoken_lang: nul(str), spoken_lang_method: nul(lit('otzer_lang', 'hm_library_en', 'otzer_match', 'override', 'text_language_word', 'archive_match', 'speaker_majority', 'series_majority', 'owner_override', 'audio_check')), l: nul(lang), duration_s: nul(num), part_no: nul(num),
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),

@@ -639,10 +639,10 @@ export interface CArchiveIds {
   id: number;
   unified_speaker_id: number | null;
   speaker_method: string;
-  /** A name a speaker-less farbrengen's title gives (archive_rules.title_speaker), and how it was used: `title_speaker`, `title_speaker_name`, `title_speaker_surname`; absent in older builds. */
+  /** A name a speaker-less row's title gives (archive_rules.title_speaker; farbrengens only before 2026-12-18), and how it was used: `title_speaker` (no match), `title_speaker_name`, `title_speaker_surname`, `title_name_normalised`, `title_surname_unique`, `title_first_name_alias`, `title_name_hand`; absent in older builds. */
   speaker_title?: string;
   speaker_title_method?: string;
-  /** The name a speaker-less farbrengen's title gives when no archive speaker has it (`title_speaker`), else ''; absent in older builds. */
+  /** The name to show where no archive speaker obviously has the title's name: `title_speaker` (the title's spelling) or `title_name_grouped` (one person's spellings as one; archive_rules.group_names), else ''; absent in older builds. */
   speaker_name?: string;
   speaker_name_method?: string;
   rebbe: string[];

@@ -16,7 +16,11 @@ What still needs a person, or is parked for later: open questions for the owner 
 5. **The 37 נמחק ("deleted") farbrengens**: flagged `chasidut_deleted` and left out of every site until reviewed.
 6. **HM check of R' Chaim Shalom Deitch's 113 Yiddish items**: some may be copies of chasidut.net rows.
 
-7. **Farbrengen `speaker_name` cleanup** (found 2026-12-18): three people appear under two or three spellings (e.g. יצחק גולדברג / יצחק גולדבערג / גולדברג); "גרונר ישיבת תומכי" carries title words; "זלמן פרקש" and "זליגסון" look like archive speakers 85 and 98 that the title matcher missed. A pipeline fix (name normalisation, a hand map), not a site one.
+7. **Speaker names left for the owner** (the farbrengen `speaker_name` cleanup was done 2026-12-18: `docs/archive-ingest.md` "Speaker names: one person, several spellings"; זליגסון → 98, יצחק גולדברג in three spellings → 120, זלמן פרקש → 85 on the owner's word, 104 rows gained a speaker, 8 groups of spellings). Left, each listed by name in `data/archive_ids.json` `speaker_names.ambiguous` (40 names, 78 rows, review `speaker_name_ambiguous`):
+   - names that fit two archive speakers: 'גורארי' (7 rows), 'גורביץ' (6), 'פרקש' (5, halacha), 'אלטיין' (4), 'רסקין' (3) …; and 'לאזאר' (2 farbrengens), which lost speaker 143 because 'משה לאזאר' also gives a class;
+   - short forms the rule only trusts where one speaker has the surname: 'נפתלי צבי ווייס' (the 'צבי ווייס' given to 1557), 'יהודה לייב פויזנער' (158?), 'יעקב אייזיק לנדא' (80?);
+   - matches resting on a short form or the owner's word, to confirm: 'צבי ווייס' → 1557 'הערשל ווייס' (8 rows), 'אפרים דמיחובסקי' → 1552 'פישל', 'זלמן פרקש' → 85;
+   - 14 rows on a teacher list whose title credits another speaker the new matcher knows (R' Deitsch's list: 'ווכטר' 8, 'יוסף יצחק גורארי' 4, 'משה וואלבערג' 1; one `text_name` row of 73 titled 'ווכטר'): not changed, since the list speaker comes from items (`scripts/build.py`), not this rule.
 
 ## Decided
 

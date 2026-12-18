@@ -299,6 +299,80 @@ def test_title_speaker():
     eq(AR.title_speaker('התוועדות ו תשרי חלק ג שנת תשעד הרב מייזליש עה'), ['מייזליש'], 'speaker stops at ע"ה')
     eq(AR.title_speaker('התוועדות הכנה לג תמוז הרב אלטיין והרב גורביץ חלק א'), ['אלטיין', 'גורביץ'], 'two speakers')
     eq(AR.title_speaker('התוועדות יג תשרי חלק ג'), [], 'no speaker')
+    eq(AR.title_speaker('התוועדות ראש חודש כסלו הרב מנחם מנדל גרונר חלק א'), ['מנחם מנדל גרונר'], 'מנחם is a first name')
+    eq(AR.title_speaker('התוועדות ר"ח מנחם אב הרב גורביץ'), ['גורביץ'], 'מנחם אב is the month')
+    eq(AR.title_speaker('התוועדות ראש חודש כסלו הרב גרונר ישיבת תומכי תמימים'), ['גרונר'], 'stops at a word after the name')
+    eq(AR.title_speaker('ליקוטי תורה ושאבתם מים הרב ווכטר יא'), ['ווכטר'], 'stops at a part numeral')
+    eq(AR.title_speaker('הלכות חנוכה הגהח ר נפתלי צבי שי ווייס שנת תשפא'), ['נפתלי צבי ווייס'], "skips שי' inside a name")
+    eq(AR.title_speaker('סיכום התניא הרב אפרים אפרים דמיחובסקי'), ['אפרים דמיחובסקי'], 'a word typed twice')
+    eq(AR.title_speaker('התוועדות עם הרב מיכאל-אהרן זליגסון שנת תשעו'), ['מיכאל אהרן זליגסון'], 'a hyphenated first name')
+    eq(AR.title_speaker('שיעור יומי מהרב מנדל ווכטר א חשון'), ['מנדל ווכטר'], "'מהרב'")
+    sp = AR.title_speaker_spans
+    eq(sp('לקוטי שיחות חלק יג בהעלותך ב הרב זושא וואלף שנת תשפ'), [('זושא וואלף', True)], 'credited at the end')
+    eq(sp('הרב ישראל צבי גליצינשטיין - כינוס צאתכם לשלום שנת תשפ'), [('ישראל צבי גליצינשטיין', True)], 'before a dash')
+    eq(sp('מה עשה ר יוחנן גורדון ברכבת לפנות בוקר'), [('יוחנן גורדון', False)], 'a name the class is about')
+    eq(sp('מה עשה הרב יוסף ווינברג שהחדר של הרבי היה נעולה - הרב יוסף פלטיאל שנת תשפ'),
+       [('יוסף ווינברג', False), ('יוסף פלטיאל', True)], 'the subject, then the speaker')
+
+
+SPEAKERS = [{'speaker_id': i, 'name_he': n} for i, n in [
+    (58, "ר' חיים שלום דייטש"), (47, "ר' נתן גורארי'"), (126, "ר' מרדכי גורארי'"), (120, "ר' יצחק גאלדבערג"),
+    (44, "ר' יעקב משה וואלבערג"), (98, "ר' מיכאל זעליגסאן"), (124, "ר' שלום בער גראנער"), (82, "ר' מענדל וועכטר"),
+    (1557, 'הרב הערשל ווייס'), (177, "ר' בערעל ווייס"), (34, "ר' יקותיאל פרקש"), (85, "ר' אשר פרקש"),
+    (80, "ר' יעקב לנדא"), (142, "ר' חיים יצחק אייזיק לנדא"), (127, "ר' יוסף יצחק גורעוויטש"), (191, "ר' שמואל גורעוויטש"),
+    (114, "ר' שלום פעלדמאן"), (18, "ר' יקותיאל פלדמן"), (77, "ר' אלימלך (מיילך) צוויבל"), (40, "ר' זלמן גופין"),
+    (87, 'הרבי')]] + [{'speaker_id': 205, 'name_he': 'מראות קודש', 'is_person': False}]
+
+
+def test_speaker_names():
+    eq(AR.name_fold('גאלדבערג'), AR.name_fold('גולדברג'), 'Yiddish and Hebrew spelling: one skeleton')
+    eq(AR.name_fold('גורעוויטש'), AR.name_fold('גורביץ'), '-ovitch')
+    eq(AR.first_fold('שלמה') != AR.first_fold('שלום'), True, 'שלמה is not שלום')
+    eq(AR.name_words('הרה"ת ר\' אשר לעמיל הכהן שליט"א'), ['אשר', 'לעמיל', 'כהן'], 'titles out, הכהן a surname')
+    eq(AR.first_names_fit(['משה'], ['יעקב', 'משה']), 'sub', 'a first name left out')
+    eq(AR.first_names_fit(['שלום', 'חיים'], ['חיים', 'שלום']), 'sub', 'order aside')
+    eq(AR.first_names_fit(['מיכאל', 'אהרן'], ['מיכאל']), 'super', 'a first name added')
+    eq(AR.first_names_fit(['צבי'], ['הערשל']), None, 'no short form without alias')
+    eq(AR.first_names_fit(['צבי'], ['הרשל'], alias=True), 'sub', 'צבי / הערשל')
+    corpus = ['לייבל גרונר', 'מנחם מנדל גרונר', 'שלום חיים דייטש', 'נדל ווכטר']
+    M = AR.SpeakerNames(SPEAKERS, corpus)
+    m = lambda n: M.match(n)[:2]  # noqa: E731
+    eq(m('יצחק גולדברג'), (120, 'title_name_normalised'), 'another spelling of the surname')
+    eq(m('גולדבערג'), (120, 'title_surname_unique'), 'a unique surname in another spelling')
+    eq(m('משה וולבערג'), (44, 'title_name_normalised'), 'a first name left out, another spelling')
+    eq(m('משה וואלבערג'), (44, 'title_speaker_name'), 'the end of the name, as spelt (the rule before 2026-12-18)')
+    eq(m('זליגסון'), (98, 'title_surname_unique'), 'זליגסון is Seligson')
+    eq(m('מנדל ווכטר'), (82, 'title_name_normalised'), 'מנדל / מענדל')
+    eq(m('ווכטר'), (82, 'title_surname_unique'), 'a typo in the corpus (NAME_HAND) does not count against him')
+    eq(m('צבי ווייס'), (1557, 'title_first_name_alias'), 'צבי / הערשל')
+    eq(m('מיילך צוויבל'), (77, 'title_speaker_name'), 'the nickname in brackets')
+    eq(m('יוסף יצחק גורביץ'), (127, 'title_name_normalised'), 'גורביץ / גורעוויטש')
+    eq(m('דיישט'), (58, 'title_name_hand'), 'a typo in the hand map')
+    eq(m('זלמן פרקש'), (85, 'title_name_hand'), 'owner: זלמן פרקש is 85')
+    eq(m('שניאור זלמן גופין'), (40, 'title_name_normalised'), 'the speaker list gives the short first name')
+    eq(m('דייטש'), (58, 'title_speaker_surname'), 'שלום חיים דייטש agrees')
+    eq(AR.SpeakerNames(SPEAKERS, corpus + ['יוסף אליהו דייטש']).match('דייטש')[3], 'surname_elsewhere',
+       'another Deitsch in the corpus (archive_ids passes only names in speaker position)')
+    # never a guess
+    eq(M.match('גורארי')[3], 'several', 'a surname two speakers share')
+    eq(M.match('גורביץ')[2:], ([127, 191], 'several'), 'גורביץ: 127 and 191')
+    eq(M.match('גרונר')[2:], ([124], 'surname_elsewhere'), 'texts give גרונר with two other first names')
+    eq(M.match('לייבל גרונר')[2:], ([124], 'first_name_differs'), 'Leibel Groner is not Sholom Ber Groner')
+    eq(M.match('יעקב אייזיק לנדא')[2:], ([80], 'first_name_longer'), 'a first name added where four are Landaus')
+    eq(M.match('נפתלי צבי ווייס')[2:], ([1557], 'first_name_longer'), 'נפתלי added, two Weisses')
+    eq(M.match('שלמה פלדמן')[2:], ([18, 114], 'first_name_differs'), 'שלמה is not שלום')
+    eq(M.match('מרדכי פרקש')[2:], ([34, 85], 'first_name_differs'), 'two Farkashes, neither מרדכי')
+    eq(M.match('מייזליש')[2:], ([], 'none'), 'no archive speaker')
+    eq(M.match('ראות קודש')[0], None, 'not a person')
+    g = AR.group_names({'גדליה אוברלנדער': 3, 'גדלי אבערלאנדער': 2, 'גדליה אובערלנדר': 2, 'מיכל וישצקי': 4,
+                        'מיכל ווישצקי': 1, 'קנטור': 2, 'יוסף חיים קנטור': 2, 'גורביץ': 6, 'מנחם מנדל גרונר': 2,
+                        'מנחם מענדל גרונר': 3, 'לייבל גרונר': 3, 'גרונר': 1}, M)
+    eq({g['גדלי אבערלאנדער'], g['גדליה אובערלנדר']}, {'גדליה אוברלנדער'}, 'one person, three spellings')
+    eq(g['מיכל ווישצקי'], 'מיכל וישצקי', 'the spelling most rows give')
+    eq(g['קנטור'], 'יוסף חיים קנטור', 'a bare surname joins the one full name')
+    eq(g['גורביץ'], 'גורביץ', 'a bare surname two archive speakers have stays')
+    eq(g['מנחם מנדל גרונר'], 'מנחם מענדל גרונר', 'מנדל / מענדל')
+    eq((g['לייבל גרונר'], g['גרונר']), ('לייבל גרונר', 'גרונר'), 'two Groners: the bare surname joins neither')
 
 
 def test_archive_ids_helpers():
@@ -328,6 +402,7 @@ def test_archive_ids_helpers():
     eq(m('דייטש'), (1, 'title_speaker_surname'), 'speaker by a unique surname')
     eq(m('גורארי'), (None, ''), 'a surname two speakers share: none')
     eq(m('נתן גורארי'), (2, 'title_speaker_name'), 'speaker by name')
+    eq(m('נתן גוררי'), (2, 'title_name_normalised'), 'speaker by name in another spelling')
 
 
 def test_placer_match():
@@ -424,10 +499,26 @@ def test_committed_series_order():
 def test_committed_speaker_name():
     rows = list(shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids')))
     named = [r for r in rows if r['speaker_name']]
-    eq(len(named) >= 60, True, 'farbrengen rows with an unmatched title speaker')
-    eq(all(r['speaker_name_method'] == 'title_speaker' and r['unified_speaker_id'] is None for r in named), True,
+    eq(len(named) >= 60, True, 'rows with an unmatched title speaker')
+    eq(all(r['speaker_title_method'] == 'title_speaker' and r['unified_speaker_id'] is None for r in named), True,
        'speaker_name only where no archive speaker was matched')
-    eq(all(r['speaker_name'] == r['speaker_title'] for r in named), True, 'speaker_name is the title\'s name')
+    eq(all(r['speaker_name_method'] == ('title_speaker' if r['speaker_name'] == r['speaker_title'] else
+                                        'title_name_grouped') for r in named), True,
+       "speaker_name is the title's name, or its group's (title_name_grouped)")
+    by = {}
+    for r in rows:
+        if r['speaker_title']:
+            by.setdefault(r['speaker_title'], set()).add((r['unified_speaker_id'], r['speaker_name']))
+    eq(by.get('זליגסון'), {(98, '')}, 'זליגסון is speaker 98')
+    eq(by.get('זלמן פרקש'), {(85, '')}, 'זלמן פרקש is speaker 85 (owner)')
+    eq(by.get('יצחק גולדבערג'), {(120, '')}, 'יצחק גולדבערג is speaker 120')
+    eq(by.get('גורביץ'), {(None, 'גורביץ')}, 'גורביץ fits two speakers: a name only')
+    eq(by.get('מיכל ווישצקי'), {(None, 'מיכל וישצקי')}, 'one person, two spellings: one name')
+    ev = {r['event_key'] for r in rows if r['speaker_name'] == 'מנחם מענדל גרונר' and r['event_key']}
+    eq(all(k.startswith('t:מנחם מענדל גרונר:') for k in ev), True, 'events keyed on the name as shown')
+    meth = {r['speaker_method'] for r in rows if r['speaker_title_method'] not in ('', 'title_speaker')}
+    eq(meth <= {'title_speaker_name', 'title_speaker_surname', 'title_name_normalised', 'title_surname_unique',
+                'title_first_name_alias', 'title_name_hand'}, True, 'a title speaker records its method')
 
 
 if __name__ == '__main__':
