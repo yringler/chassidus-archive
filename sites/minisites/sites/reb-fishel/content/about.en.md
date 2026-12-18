@@ -17,6 +17,6 @@ Some sections wait on the data: the second folder of the weekly shiur holds seco
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus.com), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source site. The counts on each page are computed from the catalog when the site is built.
+Recordings from **Heichal Menachem** (chassidus.com) and **chasidut.net** (video.chasidut.net), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites. The counts on each page are computed from the catalog when the site is built.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

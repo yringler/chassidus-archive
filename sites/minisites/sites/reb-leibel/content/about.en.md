@@ -19,6 +19,6 @@ Many of his recordings are on both source sites. Each is listed once here; if on
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus.com) and **Otzer HaChassidus**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
+Recordings from **Heichal Menachem** (chassidus.com), **Otzer HaChassidus** and **chasidut.net** (video.chasidut.net), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

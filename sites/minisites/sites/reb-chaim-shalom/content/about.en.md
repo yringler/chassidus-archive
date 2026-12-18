@@ -19,6 +19,6 @@ Every number on these pages is counted from the archive's catalog when the site 
 
 ## Sources
 
-The recordings come from **chasidut.net**, **Otzar HaChassidus** and **Heichal Menachem**, through the archive's unified catalog. Every recording links to its page on the source site (recordings from chasidut.net play from there until the archive holds their audio); all rights remain with the sources.
+The recordings come from **chasidut.net**, **Otzar HaChassidus** and **Heichal Menachem**, through the archive's unified catalog. Every recording links to its page on the source site (recordings from chasidut.net play from the archive's own copy of their audio); all rights remain with the sources.
 
 The full catalog, with search across every recording, is the [archive](https://archive.shiurim.torahlearningtools.com/). More collections on the [collections page](/).

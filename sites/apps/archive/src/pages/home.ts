@@ -75,8 +75,8 @@ export default definePage<null>({
     const main =
       `<h1>${ctx.ui(ctx.esc(name.en), ctx.esc(name.he))}</h1>` +
       `<p class="lede">${ctx.ui(
-        `${ctx.count(c.headline?.recordings ?? c.recordings)} recorded shiurim in Chassidus from Heichal Menachem, Otzer HaChassidus and two teachers’ own archives, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} hours in all.`,
-        `${ctx.count(c.headline?.recordings ?? c.recordings)} שיעורים מוקלטים בחסידות מהיכל מנחם, מאוצר החסידות ומהארכיונים של שני מגידי שיעור, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} שעות בסך הכל.`,
+        `${ctx.count(c.headline?.recordings ?? c.recordings)} recorded shiurim in Chassidus from Heichal Menachem, Otzer HaChassidus, chasidut.net, Zichronos of the Rebbe and two teachers’ own archives, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} hours in all.`,
+        `${ctx.count(c.headline?.recordings ?? c.recordings)} שיעורים מוקלטים בחסידות מהיכל מנחם, מאוצר החסידות, מחסידות.נט, מזכרונות פון רבי׳ן ומהארכיונים של שני מגידי שיעור, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} שעות בסך הכל.`,
       )}</p>` +
       `<section id="today" class="today" aria-labelledby="today-h"><h2 id="today-h">${ctx.ui('Today', 'היום')}</h2>` +
       `<div data-today><p data-today-body><a href="/calendar">${ctx.ui('The calendar', 'לוח השנה')}</a> · <a href="/parsha">${ctx.ui('The parshiyos', 'הפרשיות')}</a></p></div>` +

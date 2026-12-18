@@ -1,7 +1,8 @@
 /**
  * `/sources`, `/sources/hm/<category_id>`, `/sources/otzer/<term_id>` (concept-static.md#sources). A2.
  *
- * The two source sites' own trees, for people who know them.
+ * The source sites' own trees, for people who know them (Heichal Menachem, Otzer HaChassidus), and the hub of zichronos.app and the
+ * count of chasidut.net, whose catalogues have no tree here.
  * - An HM node (a category with children; no node has more than 84) lists its children:
  *   a node links to its own page, a leaf class to `/c/<uid>`, a one-item leaf to its
  *   recording; then every item filed directly in the node (over `LIST_MAX`: `classOutline`).
@@ -160,6 +161,9 @@ function index(model: Model, ctx: Ctx, path: string): string {
   const { hmTotal, otzer } = maps(model);
   const hm = model.hmChildren(null).map((id) => model.hmCategory(id)!);
   const roots = model.otzerChildren(null).map((id) => model.otzerTerm(id)!);
+  // chasidut.net rows as Explore's browse counts them for `src=chasidut`: no cluster copy (`c`), no stub or deleted item (`dup`).
+  let chasidut = 0;
+  for (let o = 0; o < model.index.n; o++) if (model.index.src[o] === 'chasidut' && model.index.c[o] == null && model.index.dup?.[o] !== 1) chasidut++;
   const main =
     `<h1>${ctx.ui(...S.sources)}</h1>` +
     `<p class="intro">${ctx.ui('The source sites’ own catalogues, as they arrange them.', 'הקטלוגים של אתרי המקור, כפי שהם מסודרים שם.')}</p>` +
@@ -181,13 +185,23 @@ function index(model: Model, ctx: Ctx, path: string): string {
           ctx.ui('Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן (zichronos.app)'),
           `<ul><li><a href="${ZICHRONOS_HUB}">${ctx.ui('Stories of the Rebbe told by Reb Michoel Seligson, in his own arrangement', 'סיפורים על הרבי בסיפורו של ר\' מיכאל זעליגסאן, בסידור שלו')}</a> <span class="count">${ctx.count(zichronos(model).counted.length)}</span></li></ul>`,
         )
+      : '') +
+    (chasidut
+      ? section(
+          ctx.ui('chasidut.net (video.chasidut.net)', 'חסידות.נט (video.chasidut.net)'),
+          `<p>${ctx.ui(
+            'Shiurim and farbrengens uploaded to chasidut.net since 2009, most of them Reb Chaim Shalom Deitch’s classes. Its recordings are filed here under their speakers, seforim and series, and each links to its page on chasidut.net.',
+            'שיעורים והתוועדויות שהועלו לחסידות.נט מאז תשס״ט, רובם שיעוריו של ר\' חיים שלום דייטש. ההקלטות מתויקות כאן לפי מגיד השיעור, הספר והסדרה, וכל אחת מקשרת לעמודה בחסידות.נט.',
+          )}</p>` +
+            `<ul><li><a href="${ctx.esc(ctx.explore('/browse?src=chasidut'))}">${ctx.ui('Every recording from chasidut.net, in Explore', 'כל ההקלטות מחסידות.נט, בסייר')}</a> <span class="count">${ctx.count(chasidut)}</span></li></ul>`,
+        )
       : '');
   return ctx.layout({
     title: 'Sources',
     path,
     main,
     crumbs: [{ label: ctx.ui(...S.sources), name: S.sources[0] }],
-    description: 'The Heichal Menachem and Otzer HaChassidus catalogues.',
+    description: 'The source sites’ catalogues: Heichal Menachem, Otzer HaChassidus, Zichronos of the Rebbe and chasidut.net.',
     explore: '/browse',
     bodyClass: 'page-sources',
   });

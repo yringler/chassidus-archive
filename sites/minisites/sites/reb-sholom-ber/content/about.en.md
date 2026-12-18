@@ -12,4 +12,4 @@ Rabbi Sholom Dovber Levin is the librarian of the library of Agudas Chassidei Ch
 
 ## About the dates and the audio
 
-chasidut.net gives the day each class went up, not the day it was given, so the years on this site are upload years. The audio is being copied to our own server; until a class's copy is there, its row opens the class's page on chasidut.net.
+chasidut.net gives the day each class went up, not the day it was given, so the years on this site are upload years. The audio plays from a copy on our own server; each row also links to the class's page on chasidut.net.
