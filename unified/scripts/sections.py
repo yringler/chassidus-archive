@@ -76,6 +76,7 @@ import collections
 import re
 
 import norm as N
+import text_fields
 
 LEVELS = ('volume', 'rebbe', 'year', 'book', 'parsha', 'hilchos', 'maamar', 'front_matter', 'named', 'chapter',
           'os', 'siman', 'seif', 'mishna')
@@ -198,7 +199,10 @@ def refine(V, d, title, labels=(), file_name=None):
             continue
         if any(x.startswith(f'sec:{w}:') and not _NUMBERED.match(x) for x in secs):
             continue                     # front matter too (`סיכום על דף השער – פרק ב'`): the number is the class's part
-        nums = set(numbers_named(V, title, w))
+        # a work with section_words reads its opening division the same way subjects.fill_from_title did
+        # (`מאמר ה פרק ג - מאמר ו` is 5 and 6, not 5: 2026-12-18), else a division word anywhere
+        sw = (V.works.get(w) or {}).get('section_words')
+        nums = set(text_fields.numbered_division(title, sw) if sw else []) or set(numbers_named(V, title, w))
         if nums and nums < have:
             secs = {x for x in secs if not (x.startswith(f'sec:{w}:') and _NUMBERED.match(x) and
                                            int(x.rsplit(':', 1)[1]) not in nums)}
