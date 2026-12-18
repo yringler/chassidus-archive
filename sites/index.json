@@ -278,6 +278,10 @@
       "about": "mini-site spec: reb-yoel — ר' יואל כהן"
     },
     {
+      "path": "docs/minisites/reb-sholom-ber.md",
+      "about": "mini-site spec: reb-sholom-ber — ר' שלום דוב בער לעווין, his weekly halacha shiur by area and subject, and library talks (chasidut.net data)"
+    },
+    {
       "path": "docs/minisites/reb-zushe.md",
       "about": "mini-site spec: reb-zushe — ר' זושא אלפרוביץ, his thirteen maamar courses"
     },
@@ -288,6 +292,10 @@
     {
       "path": "docs/minisites/series.md",
       "about": "mini-site spec: series — קורסים שלמים, מתחילה ועד סוף"
+    },
+    {
+      "path": "docs/minisites/chasidut-default.md",
+      "about": "chasidut.net as a default mini-site source (2026-12-18): growth per site before and after, which sites took it, which are pinned to hm and otzer and what each needs (replan or a missing field)"
     },
     {
       "path": "docs/minisites/sippurim.md",

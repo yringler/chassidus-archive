@@ -44,6 +44,8 @@ So when a recording is on one chapter of a range, or on a particular sicha, that
 | `file_range` | Row 24: a work with a Latin `section_words` entry whose HM file name gives a range holding every numbered section the row has: the rest of the range. | 10 rows (22 sids) | `סעיף א - #1`, file `…_seif_1-3_…` → se'ifim 2, 3 added | `Kuntres Inyono … (Seif 15-16)` → seifim 15, 16; `אור התורה שיר השירים ד"ה הגידה לי` → `sec:or_hatorah:shir_hashirim` |
 | `ls_sicha` | Likkutei Sichos: the volume the title names, when the facets carry none or several. | 93 | `Likutei Sichos Chelek 27 (1) Bechukosei` → `sec:likkutei_sichos:v27` |
 | `hemshech` | A Samach-Vav or Ayin-Beis recording placed on a maamar of `vocab/hemshechim.json` gets that maamar's section `sec:<work>:<maamar key>` (level `maamar`). | 1,508 | `המשך תרס"ו ד"ה כי עמך – חלק ד` → `sec:hemshech_samach_vav:ki_imcha` |
+
+Since 2026-12-18 every maamar of `vocab/hemshechim.json` has its section subject and `ord`, whether or not an HM or otzer recording is placed on it (`sections.rid_sections`; test `test_rid_sections_every_vocab_maamar`). The one it added is `sec:hemshech_samach_vav:vayishlach` (וישלח יעקב, `ord` 12, 0 HM / 0 otzer rows): chasidut.net has three classes on it (Gopin's c-54d, c-54k, c-54w), which had no section to sit on and fell to the end of his series. 75 Samach-Vav sections and 43 pieces after it moved one place in `ord`; no recording changed. Subjects 4,631 → 4,632.
 | `piece_vocab` | A Kuntres Acharon recording whose piece opens with words that `works.json` `piece_sections` lists gets that siman. | 14 | `קונטרס אחרון ד"ה הוכח תוכיח` → siman 9 |
 | `piece_peer` | No section of the piece's work, and every other recording of the piece that has one has the same single numbered section. | 1 | `קונטרס אחרון ד"ה הנה לא טוב השמועה` → siman 8 |
 
@@ -292,6 +294,15 @@ Sid owners are unchanged (owner decision 4).
 `subjects.parent_of` hangs such a day under its month.
 
 **[V]** Named days with no parent: 16 → 6. The 6 left fall in more than one month, or their month is not certain.
+
+## 6. Tehillim and section groups (2026-12-18)
+
+For the chasidut.net ingest (R' Chaim Shalom Deitsch's 955 Tehillim classes, one per chapter: `../../chasidut/docs/archive-ingest.md`). `works.json` gained `work:tehillim` with two new keys, both read by `subjects.py` and `sections.py`:
+
+- `section_count` (150): every numbered section 1..n is a subject, even before an otzer or HM row names it (`sec:tehillim:1` … `sec:tehillim:150`, level `chapter`, labels `פרק קיט` / `Chapter 119`).
+- `section_groups` (`{level: book, groups: [{slug, first, last}]}`): named sections that hold runs of the numbered ones, the five books (`sec:tehillim:sefer_1` = 1-41, `sefer_2` 42-72, `sefer_3` 73-89, `sefer_4` 90-106, `sefer_5` 107-150), level `book`, labels from `section_labels` (`ספר ראשון` / `Book I`), order from `section_order`. A chapter's `parent_sid` is its book, so a site shows book → chapter from `parent_sid` without reading a label.
+
+156 subjects were added (the work, 150 chapters, 5 books); no recording changed. One HM topic is labelled תהילים, which is now also the work's name: `subjects.py` keeps an HM topic that names both a topic and a work as the topic (an HM topic says what the item is about), so its 11 recordings keep `topic:tehillim` and gain no work.
 
 ## Left open
 

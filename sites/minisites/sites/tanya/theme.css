@@ -92,3 +92,14 @@ ms-player::part(play) { background: var(--ms-accent); color: #1d2433; }
   main[data-module="site:section"] .ms-secs { font-size: var(--wa-font-size-s); }
   main[data-module="site:section"] .ms-pagehead { padding-block-end: var(--wa-space-xs); margin-block-end: var(--wa-space-xs); }
 }
+/* R' Chaim Shalom's pass grid (site:passes): years down, parts across; a pass that reaches every chapter in gilt. */
+.tn-gridwrap { overflow-x: auto; }
+.tn-grid th, .tn-grid td { text-align: center; font-variant-numeric: tabular-nums; }
+.tn-grid th[scope="row"] { text-align: start; }
+.tn-grid td.tn-whole { background: color-mix(in srgb, var(--ms-accent) 18%, transparent); }
+.tn-grid td.tn-none { color: var(--wa-color-text-quiet); }
+.tn-grid .tn-mark { color: var(--ms-accent); font-size: var(--wa-font-size-s); }
+.tn-grid tr.tn-nopass th, .tn-grid tr.tn-nopass td { border-block-start: 2px solid var(--wa-color-surface-border); }
+.tn-passes .ms-badge { margin-inline-start: var(--wa-space-2xs); }
+.tn-also { text-align: center; }
+.ms-pass-note { font-size: var(--wa-font-size-s); }

@@ -127,13 +127,6 @@ main[data-module="site:home"] { --ms-column: 72rem; }
 .mo-months a[aria-current] { border-color: var(--mc); box-shadow: inset 0 0 0 1px var(--mc); font-weight: 600; }
 .mo-months .ms-n { margin-inline-start: auto; font-size: var(--wa-font-size-xs); }
 
-.mo-index { columns: 17rem; column-gap: var(--wa-space-xl); }
-.mo-index section { break-inside: avoid; margin-block-end: var(--wa-space-m); }
-.mo-index h3 { margin: 0 0 0.2em; font-size: var(--wa-font-size-l); border-block-end: 3px solid var(--mc); display: inline-block; }
-.mo-index ul { list-style: none; margin: 0; padding: 0; }
-.mo-index li { display: flex; gap: 0.5em; padding-block: 0.15em; }
-.mo-index li .ms-n { margin-inline-start: auto; font-size: var(--wa-font-size-s); }
-.mo-avos-door { margin-block: var(--wa-space-l); }
 
 /* ------------------------------------------------------------------ occasion hero (also the home's "coming next" box) */
 .mo-hero { display: grid; gap: var(--wa-space-s); }
@@ -203,13 +196,6 @@ main[data-module="site:occasion"] .mo-hero-name { display: none; }
 .mo-pages-here a .ms-n { color: inherit; opacity: 0.85; }
 
 /* Months overview */
-.mo-year { list-style: none; padding: 0; display: grid; gap: var(--wa-space-m); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-.mo-year > li { padding: var(--wa-space-m); border-radius: 1.25rem; background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-block-start: 8px solid var(--mc); }
-.mo-year h2 { margin: 0; font-size: var(--wa-font-size-xl); }
-.mo-year h2 a { text-decoration: none; color: inherit; }
-.mo-year ul { list-style: none; padding: 0; margin: 0.4em 0 0; font-size: var(--wa-font-size-s); }
-.mo-year ul li { display: flex; gap: 0.5em; }
-.mo-year ul .ms-n { margin-inline-start: auto; }
 
 /* Pirkei Avos */
 .mo-chapters { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; gap: var(--wa-space-xs); grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
@@ -221,8 +207,8 @@ main[data-module="site:occasion"] .mo-hero-name { display: none; }
 .ms-prose { font-size: 1.05rem; }
 
 /* Calm links in lists and headings: no underline until hover. */
-.mo-index a, .mo-then a, .mo-hero-name a, .mo-contents a, .mo-year a, .mo-eyebrow a, .mo-monthnav a, .mo-months a { text-decoration: none; }
-.mo-index a:hover, .mo-then a:hover, .mo-hero-name a:hover, .mo-contents a:hover, .mo-eyebrow a:hover { text-decoration: underline; }
+.mo-then a, .mo-hero-name a, .mo-contents a, .mo-yeartable a, .mo-eyebrow a, .mo-monthnav a, .mo-months a { text-decoration: none; }
+.mo-then a:hover, .mo-hero-name a:hover, .mo-contents a:hover, .mo-eyebrow a:hover { text-decoration: underline; }
 
 /* Maamar tables (sefer pages): the ד"ה on one line where it fits, teachers in a smaller face. */
 .mo-occ .ms-pieces th[scope="row"] { min-inline-size: 15rem; }
@@ -234,18 +220,14 @@ main[data-module="site:occasion"] .mo-hero-name { display: none; }
 .mo-all-h { margin-block: var(--wa-space-l) var(--wa-space-s); }
 /* The months: four cards to a row in a wider column (check:heights, 2026-12-14). */
 main:has(.mo-yearwrap) { --ms-column: 72rem; }
-.mo-yearwrap .mo-year { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--wa-space-s); }
-.mo-yearwrap .mo-year > li { padding: var(--wa-space-s) var(--wa-space-m); }
-.mo-index { columns: 12.5rem; column-gap: var(--wa-space-l); } .mo-index li { font-size: var(--wa-font-size-s); padding-block: 0.05em; }
-/* Home at desktop width (check:heights): a smaller wheel and coming-date box, the month chips beside the
-   Pirkei Avos door, and six index columns, so the home fits in about two screens. */
+/* Home at desktop width (check:heights): a smaller wheel and coming-date box, the month chips, then the
+   three doors (All occasions, Halachos, Pirkei Avos) in a row, so the home fits in about two screens. */
 @media (min-width: 62rem) {
   .mo-home { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; column-gap: var(--wa-space-l); align-items: start; }
   .mo-home > * { grid-column: 1 / -1; }
-  .mo-home > section:not([class]) { grid-row: 5; }
-  .mo-home > .mo-months { grid-row: 4; grid-column: 1; margin-block: var(--wa-space-m); }
-  .mo-home > .mo-avos-door { grid-row: 4; grid-column: 2; margin-block: var(--wa-space-m); }
-  .mo-home > .mo-avos-door ul { margin: 0; grid-template-columns: minmax(0, 1fr); }
+  .mo-home > .mo-months { margin-block: var(--wa-space-m); }
+  .mo-home > .mo-doors { margin-block: var(--wa-space-m); }
+  .mo-home > .mo-doors ul { margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wa-space-s); }
   .mo-home-hero { padding-block: var(--wa-space-m) 0; }
   .mo-home-hero .ms-tagline { margin-block: 0.2em; }
   .mo-home-grid { gap: var(--wa-space-l); }
@@ -254,21 +236,11 @@ main:has(.mo-yearwrap) { --ms-column: 72rem; }
   .mo-next .ms-today { padding: var(--wa-space-m); }
   .mo-next .mo-hero { gap: 0.35em; }
   .mo-home-hero h1 { font-size: 3rem; }
-  .mo-home > section:not([class]) > h2 { margin-block: var(--wa-space-xs); }
   .mo-wheel figcaption { font-size: var(--wa-font-size-xs); }
   .mo-next .mo-hero > * { margin-block: 0; }
-  .mo-home > .mo-months { grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: var(--wa-space-2xs); }
+  .mo-home > .mo-months { grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); gap: var(--wa-space-2xs); }
   .mo-home > .mo-months a { padding: 0.2em 0.7em; font-size: var(--wa-font-size-s); }
-  .mo-home > .mo-avos-door .ms-door { padding: var(--wa-space-xs) var(--wa-space-s); }
-  .mo-index { columns: 10.5rem; column-gap: var(--wa-space-m); }
-
-}
-/* The months page at desktop width: the month cards flow down five columns (each as tall as its
-   dates, not as its row's tallest), with a smaller date line (check:heights). */
-@media (min-width: 62rem) {
-  .mo-year { display: block; columns: 5 13rem; column-gap: var(--wa-space-m); }
-  .mo-year > li { break-inside: avoid; margin-block-end: var(--wa-space-m); padding: var(--wa-space-s) var(--wa-space-m); }
-  .mo-year .ms-sub { font-size: var(--wa-font-size-s); margin-block: 0.2em; }
+  .mo-home > .mo-doors .ms-door { padding: var(--wa-space-xs) var(--wa-space-s); }
 }
 /* A month page at desktop width: tighter heading, note and month chips (check:heights). */
 @media (min-width: 62rem) {
@@ -278,3 +250,19 @@ main:has(.mo-yearwrap) { --ms-column: 72rem; }
   .mo-monthpage .ms-pager { margin-block: var(--wa-space-xs); }
   .mo-monthnav a { padding-block: 0.1em; font-size: var(--wa-font-size-s); }
 }
+
+/* /months/ (a line per month, its pages as chips) and /halacha/ tables; home doors; yomi link (Replan 2026-12) */
+.mo-yeartable, .mo-halacha-table { inline-size: 100%; border-collapse: collapse; }
+:is(.mo-yeartable, .mo-halacha-table) :is(th, td) { padding: 0.4em 0.5em; border-block-end: 1px solid var(--wa-color-surface-border); vertical-align: baseline; text-align: start; }
+.mo-yeartable th { white-space: nowrap; font: 400 var(--wa-font-size-l) var(--wa-font-family-heading); border-inline-start: 6px solid var(--mc, transparent); }
+.mo-yeartable th .ms-n { font: var(--wa-font-size-xs) var(--wa-font-family-body); }
+.mo-chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.3em; font-size: var(--wa-font-size-s); }
+.mo-chips a { display: inline-flex; gap: 0.4em; padding: 0.15em 0.7em; border-radius: 999px; border: 1px solid var(--wa-color-surface-border); text-decoration: none; color: inherit; }
+.mo-chips a:hover, .mo-chip-itself a { border-color: var(--mc, var(--wa-color-brand-border-normal)); }
+.mo-chip-more a { border-style: dashed; color: var(--wa-color-text-quiet); }
+.mo-halacha-table { font-size: var(--wa-font-size-s); }
+.mo-halacha-table tbody td:first-child { border-inline-start: 4px solid var(--mc, transparent); white-space: nowrap; }
+.mo-halacha-table .ms-num { text-align: end; }
+.mo-subjects { color: var(--wa-color-text-quiet); }
+main:has(.mo-halacha) { --ms-column: 72rem; }
+.mo-doors, .mo-yomi { margin-block: var(--wa-space-l); }

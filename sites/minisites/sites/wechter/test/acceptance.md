@@ -1,4 +1,24 @@
-# wechter: acceptance (2026-12-14, real data in dist/data/v1, build d1-11)
+# wechter: acceptance
+
+## 2026-12-17: the replan built (hm + otzer + chasidut, data build of 2026-12-17 23:07)
+
+Build: `npm run build:mini -- --site wechter` → selection **1,609** recordings, 825 h (`speakers.json` `total` 1,609 / 825.1 h); 406 pages; CSS 19.5 KB gzip; 12.2 MB.
+
+| Check | Result |
+|---|---|
+| Every selected row on some page (a `data-id` per row in the built HTML) | 1,609 of 1,609; none reached only through `/years/`, `/yiddish/`, `/year/` or `/day/` |
+| Door counts equal the header of the page each opens | Tanya 114, Maamarim 336, Likkutei Sichos 258, On the parsha 596, Derech Mitzvosecha 58, Talks 418, Through the year 531 |
+| `/talks/` parts | farbrengens 20, occasions 164, short 99, other 135 (= 418) |
+| `/torah-or/megillas-esther/` | 36 rows (gone 2026-12-18: `/torah-or/` hands off to `/likkutei-torah/torah-or/megillas-esther/`, "his 36") |
+| `/likkutei-sichos/` | 25 volumes; `/likkutei-sichos/more/` 80 rows |
+| `find dist/mini/wechter -type d -name page` | `/yiddish/` (214), `/years/5777/` (274), `/years/5785/` (309), `/years/undated/` (223): two pages each |
+| `npx vitest run minisites` | 16 files, 113 tests pass (with `test/modules.test.ts` and the select DSL's `lt` / `taught_year`) |
+| `test:checks`, `check:pages`, `check:links`, `check:mini -- --no-shots`, `outbound:mini` | pass (0 lists over 2 pages, 0 broken links) |
+| `check:consumable` | 0 cells above the baseline; no failure in `mini/wechter` |
+
+Shots (1280 × 900, 2×): home, `/parsha/`, `/years/`.
+
+## 2026-12-14 (real data in dist/data/v1, build d1-11; hm + otzer only)
 
 Build: `npm run build:mini -- --site wechter` → selection **820** recordings, 444 h; 257 pages after review (+ redirect stubs); CSS 24.1 KB gzip; 5.8 MB.
 

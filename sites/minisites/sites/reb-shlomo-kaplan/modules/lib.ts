@@ -5,13 +5,17 @@
  * that keyed it (`method`), its top work, `missing_parts` and its rank (`ord`). Each recording names
  * its course in `RecordingDetail.course`. Nothing here reads a title or a label to find structure
  * (docs/minisites/reb-shlomo-kaplan.md "Courses").
- * Rows in no course (the `genre:ideas` talks) are listed by day on /year/.
- * Inside a course the tracks are its series (`series_id`), else its languages (`l`).
+ * Rows in no course: with no `work`, they are his talks, listed by day on /year/; with a work, they sit
+ * on that sefer's page under "not in a course" (the data has not joined them to one yet).
+ * Inside a course the tracks are its series (`series_id`), else its languages (`l`); two tracks of one
+ * language are told apart by the years taught (`class_date.taught_year`) where those differ.
+ * A `pass` course (one year's run through a sefer, `courses.json` `method` `pass`) keeps the data's
+ * order of its members (`r`, by `pass.pos`).
  */
 import { DATA_FILES, type Bilingual, type Course as DataCourse, type LangCode, type RecordingDetail, type Sid } from '@tlt/data/types';
 import { COMPACT_ROWS, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
-import { hebYear, yearNum } from '../../../framework/modules/util';
+import { calOrder, hebYear, yearNum } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { existsSync, readFileSync } from 'node:fs';
 import { join as pjoin } from 'node:path';
@@ -136,15 +140,32 @@ function courseLabel(ctx: SiteCtx, d: DataCourse, first: Row): Bilingual {
   return { he: name, en };
 }
 
-function trackOf(r: Row): string {
-  return r.series_id ? `s${r.series_id}` : `l${r.l ?? 'x'}`;
+/** A row's track: its series, else its language; in a pass (one run already) only its language. */
+function trackOf(r: Row, pass = false): string {
+  return r.series_id && !pass ? `s${r.series_id}` : `l${r.l ?? 'x'}`;
 }
 
-function trackLabel(ctx: SiteCtx, key: string, rows: Row[], all: Map<string, Row[]>): Bilingual {
+/** "5779" / "5775–5779" and its Hebrew, or null when no session is dated. */
+export function yearSpan(ys: number[]): [string, string] | null {
+  const a = ys[0];
+  const b = ys[ys.length - 1];
+  if (a === undefined || b === undefined) return null;
+  return a === b ? [String(a), hebYear(a)] : [`${a}–${b}`, `${hebYear(a)}–${hebYear(b)}`];
+}
+
+/**
+ * A track's label: its language; when the course has two or more tracks in that language, the years
+ * they were taught (`class_date.taught_year`) where those tell the tracks apart ("Yiddish, 5779"),
+ * else the series number, else "another run".
+ */
+export function trackLabel(ctx: SiteCtx, key: string, rows: Row[], all: Map<string, Row[]>): Bilingual {
   const l = rows[0]?.l ?? null;
   const lang = l ? LANG_T[l] ?? { en: l, he: l } : { en: 'Other', he: 'אחר' };
-  const sameLang = [...all.values()].filter((rs) => rs[0]?.l === l).length;
-  if (sameLang < 2) return lang;
+  const same = [...all.values()].filter((rs) => rs[0]?.l === l);
+  if (same.length < 2) return lang;
+  // The years taught name this track when no other track of the language was taught in the same years.
+  const y = yearSpan(taughtYears(rows));
+  if (y && same.filter((rs) => yearSpan(taughtYears(rs))?.[0] === y[0]).length === 1) return { en: `${lang.en}, ${y[0]}`, he: `${lang.he}, ${y[1]}` };
   const s = key.startsWith('s') ? ctx.model.series.get(key.slice(1)) : undefined;
   if (s?.series_no) return { en: `${lang.en}, series ${s.series_no}`, he: `${lang.he}, סדרה ${s.series_no}` };
   return { en: `${lang.en}, another run`, he: `${lang.he}, סבב נוסף` };
@@ -158,8 +179,12 @@ export function parshaOrd(ctx: SiteCtx, sid: Sid): number {
   return book * 1000 + s.ord;
 }
 
-function groupOf(ctx: SiteCtx, conf: WorkConf | undefined, work: Sid, r: Row): Course['group'] {
+/** The heading a pass course sits under on its sefer's page, before the other headings. */
+const PASS_GROUP: Bilingual = { en: 'Through the sefer in one year', he: 'הספר כסדרו בשנה אחת' };
+
+function groupOf(ctx: SiteCtx, conf: WorkConf | undefined, work: Sid, r: Row, method: string): Course['group'] {
   const g = conf?.group ?? 'none';
+  if (method === 'pass' && g !== 'none') return { key: 'pass', label: PASS_GROUP, ord: -1 };
   if (g === 'parsha') {
     const p = r.parsha[0];
     if (p) return { key: ctx.sectionKey(p), label: subjBi(ctx, p), ord: parshaOrd(ctx, p) };
@@ -192,15 +217,17 @@ export function courses(ctx: SiteCtx): Course[] {
     const keys = new Set<string>();
     for (const d of dataCourses(ctx)) {
       // `r` holds the non-canonical copies too; the selection is canonical rows.
-      const rows = sessionSort(d.r.map((o) => inSel.get(o)).filter((r): r is Row => !!r));
+      const members = d.r.map((o) => inSel.get(o)).filter((r): r is Row => !!r);
+      const rows = d.method === 'pass' ? members : sessionSort(members);
       const first = rows[0];
       if (!first) continue;
       const farbrengen = rows.every((r) => r.genre.includes('genre:farbrengen'));
       const tm = new Map<string, Row[]>();
-      for (const r of rows) tm.set(trackOf(r), [...(tm.get(trackOf(r)) ?? []), r]);
+      const pass = d.method === 'pass';
+      for (const r of rows) tm.set(trackOf(r, pass), [...(tm.get(trackOf(r, pass)) ?? []), r]);
       const tracks: Track[] = [...tm.entries()]
         .map(([key, rs]) => ({ key, l: rs[0]?.l ?? null, series: rs[0]?.series_id ?? null, label: trackLabel(ctx, key, rs, tm), rows: rs }))
-        .sort((a, b) => (LANG_ORDER[a.l ?? ''] ?? 9) - (LANG_ORDER[b.l ?? ''] ?? 9) || (ctx.model.series.get(a.series ?? '')?.series_no ?? 0) - (ctx.model.series.get(b.series ?? '')?.series_no ?? 0) || a.key.localeCompare(b.key));
+        .sort((a, b) => (LANG_ORDER[a.l ?? ''] ?? 9) - (LANG_ORDER[b.l ?? ''] ?? 9) || (taughtYears(a.rows)[0] ?? 1e5) - (taughtYears(b.rows)[0] ?? 1e5) || (ctx.model.series.get(a.series ?? '')?.series_no ?? 0) - (ctx.model.series.get(b.series ?? '')?.series_no ?? 0) || a.key.localeCompare(b.key));
       const pieceSlug = d.method === 'piece' && d.subject ? ctx.subject(d.subject)?.slug : undefined;
       const key = pieceSlug ? `m-${slug(pieceSlug)}` : `c-${d.id}`;
       if (keys.has(key)) throw new Error(`reb-shlomo-kaplan: course key ${key} is shared by two courses`);
@@ -208,7 +235,7 @@ export function courses(ctx: SiteCtx): Course[] {
       const work = d.work;
       out.push({
         id: d.id, key, rule: d.method, subject: d.subject ?? null, rows, tracks, farbrengen, work,
-        group: work ? groupOf(ctx, conf.get(work), work, first) : null,
+        group: work ? groupOf(ctx, conf.get(work), work, first, d.method) : null,
         label: courseLabel(ctx, d, first),
         missing: d.missing_parts ?? [],
         ord: d.ord,
@@ -229,6 +256,9 @@ export function courses(ctx: SiteCtx): Course[] {
     const n = out.reduce((a, c) => a + c.rows.length, 0);
     const want = ctx.rows.filter((r) => r.course).length;
     if (n !== want) throw new Error(`reb-shlomo-kaplan: ${n} rows in courses, ${want} rows name a course`);
+    // Every course that is not a farbrengen sits on a sefer page.
+    const lost = out.filter((c) => !c.farbrengen && !(c.work && conf.has(c.work)));
+    if (lost.length) throw new Error(`reb-shlomo-kaplan: courses on no sefer page (add the work to /sefarim/ params.works): ${lost.map((c) => `${c.key} ${c.work}`).join(', ')}`);
     return out;
   });
 }
@@ -312,9 +342,91 @@ export function sessionList(ctx: SiteCtx, rows: Row[], opts: { toolbar?: boolean
   return `<div class="ms-listwrap">${bar}<ul class="ms-list kp-sessions${compact}" data-ms-list>${rows.map((r) => sessionRow(ctx, r)).join('')}</ul></div>`;
 }
 
-/** The festival talks (`genre:ideas`): in no course, listed by day. */
-export function ideas(ctx: SiteCtx): Row[] {
-  return ctx.cache('k:ideas', () => ctx.rows.filter((r) => r.genre.includes('genre:ideas')));
+/** His talks: rows in no course (`course` null) and on no sefer (`work` empty). Listed by day on /year/. */
+export function talks(ctx: SiteCtx): Row[] {
+  return ctx.cache('k:talks', () => ctx.rows.filter((r) => !r.course && !r.work.length));
+}
+
+/**
+ * Rows of a sefer the data has not put in a course (`course` null, `work` set), by the sefer of
+ * `params.works` they belong to (the first listed that the row's `work` names). The build fails on
+ * a row whose works are all unlisted: it would be on no page.
+ */
+export function loose(ctx: SiteCtx): Map<Sid, Row[]> {
+  return ctx.cache('k:loose', () => {
+    const ws = works(ctx);
+    const out = new Map<Sid, Row[]>();
+    const lost: string[] = [];
+    for (const r of ctx.rows) {
+      if (r.course || !r.work.length) continue;
+      const w = ws.find((x) => r.work.includes(x.work));
+      if (!w) {
+        lost.push(`${r.id} ${r.work.join(' ')}`);
+        continue;
+      }
+      out.set(w.work, [...(out.get(w.work) ?? []), r]);
+    }
+    if (lost.length) throw new Error(`reb-shlomo-kaplan: rows in no course and on no listed sefer: ${lost.join(', ')}`);
+    for (const [w, rs] of out) out.set(w, [...rs].sort((a, b) => sectionOrd(ctx, a, w) - sectionOrd(ctx, b, w) || (a.part_no ?? 1e9) - (b.part_no ?? 1e9) || a.o - b.o));
+    return out;
+  });
+}
+
+function sectionOrd(ctx: SiteCtx, r: Row, work: Sid): number {
+  const s = sectionUnder(ctx, r, work);
+  return s ? ctx.subject(s)?.ord ?? 0 : 1e7;
+}
+
+/**
+ * The rows of a sefer that are in no course, under a heading that says so; by the work's section
+ * (a chapter, a parsha) where the rows carry one. '' when there are none.
+ */
+export function looseHtml(ctx: SiteCtx, work: Sid, rows: Row[], opts: { heading?: boolean; id?: string } = {}): string {
+  if (!rows.length) return '';
+  const bySec = new Map<string, { sid: Sid | null; rows: Row[] }>();
+  for (const r of rows) {
+    const s = sectionUnder(ctx, r, work);
+    const k = s ?? '';
+    const g = bySec.get(k) ?? { sid: s, rows: [] };
+    g.rows.push(r);
+    bySec.set(k, g);
+  }
+  const groups = [...bySec.values()];
+  const body = groups.length > 1 || groups[0]?.sid
+    ? groups.map((g) => `<h3 class="kp-day">${g.sid ? ctx.subjectHtml(g.sid) : t2('No chapter given', 'ללא פרק')} <span class="kp-h-n">${ctx.statsHtml(g.rows)}</span></h3>${sessionList(ctx, g.rows, { toolbar: false })}`).join('')
+    : sessionList(ctx, rows);
+  const note = `<p class="kp-intro">${t2(
+    `${rows.length === 1 ? 'This class is' : `These ${num(rows.length)} classes are`} on this sefer, but the data does not join ${rows.length === 1 ? 'it' : 'them'} to a course yet.`,
+    `${rows.length === 1 ? 'שיעור זה' : `${num(rows.length)} שיעורים אלה`} על ספר זה, אך הנתונים עוד אינם משייכים ${rows.length === 1 ? 'אותו' : 'אותם'} לקורס.`,
+  )}</p>`;
+  return `<section class="kp-loose" id="${esc(opts.id ?? 'loose')}">${opts.heading === false ? '' : `<h2>${t2('Not in a course', 'שלא בתוך קורס')} <span class="kp-h-n">${ctx.statsHtml(rows)}</span></h2>`}${note}${body}</section>`;
+}
+
+/**
+ * A farbrengen's occasion: the first day (`cal:MM-DD`) its first session carries. For a chasidut.net
+ * farbrengen that is the day of its `event` key; for an HM one, the day of its `occasion` (or the
+ * first of the two days a two-day occasion names).
+ */
+export function farbDay(c: Course): Sid | null {
+  for (const r of c.rows) {
+    const d = dayOf(r);
+    if (d) return d;
+  }
+  return null;
+}
+
+/** The year a farbrengen was held (`class_date.taught_year` of its sessions), or null. */
+export function farbYear(c: Course): number | null {
+  return taughtYears(c.rows)[0] ?? null;
+}
+
+/** The farbrengens in calendar order of their occasion, then by year. */
+export function farbrengens(ctx: SiteCtx): Course[] {
+  return ctx.cache('k:farb', () => courses(ctx).filter((c) => c.farbrengen).sort((a, b) => {
+    const da = farbDay(a);
+    const db = farbDay(b);
+    return (da ? calOrder(da) : 1e7) - (db ? calOrder(db) : 1e7) || (farbYear(a) ?? 1e5) - (farbYear(b) ?? 1e5) || a.ord - b.ord;
+  }));
 }
 
 /** The first `cal:MM-DD` sid of a row. */

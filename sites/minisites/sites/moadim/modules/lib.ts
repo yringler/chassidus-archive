@@ -228,16 +228,65 @@ const roleOk = (r: RecordingDetail, sid: Sid): boolean => r.cal_role[sid] === 'o
 
 /**
  * The rows of an occasion: recordings about it (role `occasion` or `both`). Daily-cycle rows
- * (`genre:daily`) stay only when the occasion is the day itself, so a month or a period is
- * not flooded by every day's Tanya.
+ * (`genre:daily`) are not in the selection at all (site.json; their day links to `yomi`).
  */
 export function occRows(ctx: SiteCtx, sid: Sid): RecordingDetail[] {
   return ctx.cache(`mo:rows:${sid}`, () => {
-    const day = isDaySid(sid);
-    const rows = ctx.rows.filter((r) => r.cal.includes(sid) && roleOk(r, sid) && (day || !r.genre.includes('genre:daily')));
+    const rows = ctx.rows.filter((r) => r.cal.includes(sid) && roleOk(r, sid));
     // A zichronos piece (part of a full recording, `zichronos.piece_of`) goes when its full recording is here too.
     const ids = new Set(rows.map((r) => r.id));
     return rows.filter((r) => !r.zichronos?.piece_of || !ids.has(r.zichronos.piece_of.id));
+  });
+}
+
+/** Rows about a month itself: about `cal:MM` and no other date or named day. */
+export function monthOwn(ctx: SiteCtx, mm: string): RecordingDetail[] {
+  return ctx.cache(`mo:own:${mm}`, () => occRows(ctx, `cal:${mm}`).filter((r) => !r.cal.some((s) => s !== `cal:${mm}` && !isMonthSid(s) && roleOk(r, s))));
+}
+
+/** A month whose own rows reach this many gets its own page, `/month/MM/itself/` (moadim.md "Replan 2026-12" §3). */
+export const ITSELF_MIN = 100;
+
+/** The month itself as an occasion (`/month/MM/itself/`), when its own rows reach ITSELF_MIN; else null. */
+export function monthItself(ctx: SiteCtx, mm: string): Occ | null {
+  return ctx.cache(`mo:itself:${mm}`, () => {
+    const rows = monthOwn(ctx, mm);
+    if (rows.length < ITSELF_MIN) return null;
+    const l = monthLabel(ctx, mm);
+    return { sid: `cal:${mm}`, key: `month/${mm}/itself`, label: { en: `The month of ${l.en}`, he: `חודש ${l.he}` }, rows, hours: ctx.stats(rows).h, month: mm, page: true };
+  });
+}
+
+/** The months with a page of their own, in calendar order. */
+export function itselfPages(ctx: SiteCtx): Occ[] {
+  return MONTH_ORDER.map((mm) => monthItself(ctx, mm)).filter((o): o is Occ => o !== null);
+}
+
+/**
+ * The year of a row for year groups and year pages: the class's own year (`class_date.taught_year`),
+ * else the `year` facet (for a farbrengen, the year it was held; for the Rebbe, the year he spoke).
+ */
+export function rowYear(r: RecordingDetail): number {
+  const t = r.class_date?.taught_year;
+  if (t) return t;
+  const m = /^year:(\d+)$/.exec(r.year[0] ?? '');
+  return m ? Number(m[1]) : 0;
+}
+
+/**
+ * An occasion with no single month: no fixed date and its luach days fall in three or more
+ * months of one year (Rosh Chodesh, Shabbos Mevarchim), or no luach day at all (Yomim Tovim, a
+ * subject for the festivals together). Read from the luach's `named` days, never a name; a
+ * `Subject.cal_kind` for these (moadim.md data gap 5) would replace the rule.
+ */
+export function throughYear(ctx: SiteCtx, sid: Sid): boolean {
+  if (DAY_RE.test(sid) || MONTH_RE.test(sid)) return false;
+  return ctx.cache(`mo:thru:${sid}`, () => {
+    const runs = namedRuns(ctx, sid);
+    if (!runs.length) return true;
+    const first = hdOf((runs[0] as When).from).getFullYear();
+    const months = new Set(runs.filter((r) => hdOf(r.from).getFullYear() === first).map((r) => mmOf(hdOf(r.from))));
+    return months.size >= 3;
   });
 }
 
@@ -254,7 +303,7 @@ export function occasions(ctx: SiteCtx): Occ[] {
       const s = ctx.subject(sid);
       const label = { en: s?.label_en ?? s?.label_he ?? sid, he: s?.label_he ?? s?.label_en ?? sid };
       const all = ctx.filter(ctx.rows, { occasion: sid });
-      out.push({ sid, key: ctx.sectionKey(sid), label, rows, hours: ctx.stats(rows).h, month: monthOfSid(ctx, sid), page: all.length >= min });
+      out.push({ sid, key: ctx.sectionKey(sid), label, rows, hours: ctx.stats(rows).h, month: throughYear(ctx, sid) ? null : monthOfSid(ctx, sid), page: all.length >= min });
     }
     return out.sort((a, b) => orderOf(ctx, a.sid) - orderOf(ctx, b.sid) || a.sid.localeCompare(b.sid));
   });

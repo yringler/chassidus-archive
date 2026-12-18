@@ -8,16 +8,34 @@
  *   unified `placements.series_pos`), so the parts of one class stay together; with `group: "piece"`
  *   the pieces (a volume's sichos) follow their `Subject.ord` in the volume.
  * Sibling order (prev / next, "All N") is the framework's: `Subject.ord`.
- * params: those of `section`, and `drop?: [sid…]` (trailing * = prefix).
+ * params: those of `section`, and `drop?: [sid…]` (trailing * = prefix);
+ *   `elsewhere?: [{href: "/likkutei-torah/torah-or/:n/", label:{he,en}, src?: [src…]}]` links to the same
+ *   section on another mini-site (a collection path, `:n` the section key), only where that site has the
+ *   section: some canonical row of the archive in one of `src` (default hm, otzer) carries it, and, with
+ *   `level`, only for a section of that `Subject.level` (the likkutei-torah site has no page for the
+ *   `book`-level "Sefer Bereishis" sections).
+ *
+ * Or, in place of `work`, a facet: `facet: "parsha"` (as `site:toc`). One page per subject of the facet
+ * that has rows (`:n` its key), its rows in closed groups by `group`:
+ *   "work"  the row's top-level `work` (the sefer), largest first, rows with none last; each group links
+ *           the sefer's section pages its rows sit on (their `section`, where a `site:section` route has it);
+ *           with `handoff: "<slug>"`, where this site has no such page, the section pages of that site
+ *           that hold the group's rows (the likkutei-torah site, for Torah Or and Likkutei Torah)
+ * then prev / next in the facet's order (parent, then `Subject.ord`) and the `elsewhere` links.
  */
 import type { PageSpec } from '../../../build/context';
 import { type ModuleDef } from '../../../build/context';
 import section from '../../../framework/modules/section/index';
 import type { RecordingDetail } from '@tlt/data/types';
-import { seriesTitle, sortInClass } from '../../../framework/modules/util';
+import { related, rowsUnder, secId, sections, seriesTitle, siblings, sortInClass, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { oneTeacher, params, seriesLabel, strList } from './lib';
-import type { SiteCtx } from '../../../build/context';
+import { oneTeacher, params, seriesLabel, strList, type Params } from './lib';
+import { esc, pageHead, type SiteCtx } from '../../../build/context';
+import type { Bilingual } from '@tlt/data/types';
+import type { RouteConfig } from '../../../build/config';
+import { facetTree } from './toc';
+import { seriesBody } from './groups';
+import { sectionLinks } from './handoff';
 
 /** Rows in series order (`series_pos`) where every row has one; else the framework's class order. */
 export function seriesOrder(rows: RecordingDetail[]): RecordingDetail[] {
@@ -29,9 +47,84 @@ function dropped(sid: string, pats: string[]): boolean {
   return pats.some((x) => (x.endsWith('*') ? sid.startsWith(x.slice(0, -1)) : sid === x));
 }
 
+interface FacetPage { sid: string; rows: RecordingDetail[] }
+
+/** The facet's subjects with rows, in order (parent, then `Subject.ord`). */
+function facetSubjects(ctx: SiteCtx, facet: string) {
+  return facetTree(ctx, facet).flatMap((g) => g.kids);
+}
+
+function facetPages(route: RouteConfig, ctx: SiteCtx, facet: string): PageSpec[] {
+  if (!route.path.includes(':n')) throw new Error(`site:section: path ${route.path} needs :n`);
+  return facetSubjects(ctx, facet).map((s) => ({
+    path: route.path.replace(':n', ctx.sectionKey(s.sid)),
+    vars: { n: ctx.sectionKey(s.sid) },
+    title: { he: s.label_he ?? s.sid, en: s.label_en ?? s.label_he ?? s.sid },
+    data: { sid: s.sid, rows: rowsUnder(ctx, ctx.rows, s.sid) } satisfies FacetPage,
+  }));
+}
+
+/** The row's sefer: its first top-level `work`. */
+function seferOf(r: RecordingDetail): string | null {
+  return r.work.find((w) => w.startsWith('work:') && !w.includes('/')) ?? null;
+}
+
+/** This site's page of a section (the `site:section` route whose `work` is its parent), else null. */
+function ownSectionHref(ctx: SiteCtx, sid: string): string | null {
+  const s = ctx.subject(sid);
+  const up = s && s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+  return up ? ctx.href('site:section', (q) => q['work'] === up.sid, { n: ctx.sectionKey(sid) }) : null;
+}
+
+function facetRender(page: PageSpec, route: RouteConfig, ctx: SiteCtx, facet: string): string {
+  const p = params(route);
+  const { sid, rows } = page.data as FacetPage;
+  const s = ctx.subject(sid);
+  const up = s && s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
+  const head = pageHead(ctx, ctx.subjectHtml(sid), `${up ? `${ctx.subjectHtml(up.sid)} <span class="ms-sep" aria-hidden="true">·</span> ` : ''}${ctx.statsHtml(rows)}`);
+  if (p['group'] !== 'work') throw new Error('site:section: with facet, params.group must be "work"');
+  const by = new Map<string | null, RecordingDetail[]>();
+  for (const r of rows) by.set(seferOf(r), [...(by.get(seferOf(r)) ?? []), r]);
+  const keys = [...by.keys()].sort((a, b) => (a === null ? 1 : 0) - (b === null ? 1 : 0) || (by.get(b)?.length ?? 0) - (by.get(a)?.length ?? 0) || String(a).localeCompare(String(b)));
+  const secs: Sec[] = keys.map((k) => {
+    const rs = seriesOrder(by.get(k) ?? []);
+    const own = [...new Set(rs.flatMap((r) => r.section))].map((x) => [x, ownSectionHref(ctx, x)] as const).filter(([, h]) => h);
+    let links = own.map(([x, h]) => `<a class="ry-back" href="${esc(h as string)}">${ctx.b({ he: 'כל שיעוריו על', en: 'All his classes on' })} ${ctx.subjectHtml(x)} <span class="ry-arr" aria-hidden="true">→</span></a>`).join(' ');
+    // `handoff`: the sefer's section page on that site, where this site has none (Torah Or, Likkutei Torah).
+    const ho = typeof p['handoff'] === 'string' ? p['handoff'] : null;
+    if (!links && ho) links = sectionLinks(ctx, ho, rs).map((l) => `<a class="ry-back" href="${esc(l.href)}">${l.label}: ${ctx.b({ he: `כל המגידים, לפי מאמר (${num(l.n)})`, en: `every teacher, by maamar (${num(l.n)})` })} <span class="ry-arr" aria-hidden="true">→</span></a>`).join(' ');
+    return { id: secId('w-', k ?? 'none'), label: k ? ctx.subjectHtml(k) : ctx.b({ he: 'בלי ספר', en: 'No sefer' }), count: rs.length, hours: ctx.stats(rs).h, body: seriesBody(ctx, rs), ...(links ? { links } : {}) };
+  });
+  const sibs = facetSubjects(ctx, facet);
+  const j = sibs.findIndex((x) => x.sid === sid);
+  const link = (x: (typeof sibs)[number] | undefined) => (x ? { href: ctx.base + route.path.replace(':n', ctx.sectionKey(x.sid)), label: ctx.subjectHtml(x.sid) } : null);
+  const nav = siblings(ctx, { label: facet, prev: link(sibs[j - 1]), next: link(sibs[j + 1]), at: [j + 1, sibs.length] });
+  const bar = rows.some((r) => r.play) && rows.length > 1 ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
+  const body = secs.length === 1 ? `${secs[0]?.links ? `<p class="ms-sec-links">${secs[0].links}</p>` : ''}${secs[0]?.body ?? ''}` : sections(ctx, secs);
+  return oneTeacher(ctx, `${head}<div class="ms-shelf" data-ms-queue>${bar}${body}</div>${nav}${elsewhereHtml(ctx, p, sid, false)}`);
+}
+
+/**
+ * The `elsewhere` links of a section or facet page: the same subject on another mini-site. For a section
+ * (`checkRows`), only where a canonical row of the archive from one of `src` carries it, so that site has
+ * its page; a facet page links every one (the target site lists every subject of the facet).
+ */
+function elsewhereHtml(ctx: SiteCtx, p: Params, sid: string, checkRows: boolean): string {
+  const ls = (Array.isArray(p['elsewhere']) ? p['elsewhere'] : []) as { href: string; label: Bilingual; src?: string[]; level?: string }[];
+  const out = ls.filter((l) => {
+    if (l.level && ctx.subject(sid)?.level !== l.level) return false;
+    if (!checkRows) return true;
+    const src = new Set(l.src ?? ['hm', 'otzer']);
+    return ctx.cache(`wx:else:${sid}:${[...src].join(',')}`, () => ctx.model.rows.some((r) => r.canonical && src.has(r.src) && r.section.includes(sid)));
+  }).map((l) => ({ href: l.href.replace(':n', ctx.sectionKey(sid)), label: ctx.b(l.label) }));
+  return related(ctx, out);
+}
+
 const rySection: ModuleDef = {
   name: 'site:section',
   pages(route, ctx) {
+    const facet = params(route)['facet'];
+    if (typeof facet === 'string') return facetPages(route, ctx, facet);
     const pats = strList(params(route), 'drop');
     const all = section.pages(route, ctx);
     const gone = all.filter((pg) => dropped((pg.data as { sid: string }).sid, pats));
@@ -54,6 +147,8 @@ const rySection: ModuleDef = {
     return all.filter((pg) => !gone.includes(pg)) as PageSpec[];
   },
   render(page, route, ctx) {
+    const facet = params(route)['facet'];
+    if (typeof facet === 'string') return facetRender(page, route, ctx, facet);
     // One teacher, one sefer: every list is a list of parts, so rows are compact (the framework's
     // `ms-list-c`, which it otherwise keeps for long lists).
     let html = oneTeacher(ctx, section.render(page, route, ctx)).replace(/<ul class="ms-list(?! ms-list-c)/g, '<ul class="ms-list ms-list-c');
@@ -78,6 +173,8 @@ const rySection: ModuleDef = {
     if (gone.size) {
       html = html.replace(/<a class="(ms-prev|ms-next)" href="([^"]*)"[^>]*>.*?<\/a>/gs, (all, _c: string, href: string) => (gone.has(href.replace(/&amp;/g, '&')) ? '<span aria-hidden="true"></span>' : all));
     }
+    const sid = (page.data as { sid?: string }).sid;
+    if (sid && Array.isArray(params(route)['elsewhere'])) html += elsewhereHtml(ctx, params(route), sid, true);
     return html;
   },
 };

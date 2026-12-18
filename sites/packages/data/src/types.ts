@@ -139,15 +139,17 @@ export type ClusterId = number;
 /**
  * Where the recording's row comes from. `zichronos` (zichronos.app, `../zichronos/data/`) added in pipeline d1-11;
  * `mgourarie` (R' Gourarie's Telegram channel, `../mgourarie/data/`: only the recordings gurari does not have,
- * speaker 73 like gurari) in pipeline d1-14.
+ * speaker 73 like gurari) in pipeline d1-14;
+ * `chasidut` (video.chasidut.net, `../chasidut/data/`: every item with audio, its derived ids in `archive_ids/`) in
+ * pipeline d1-15.
  */
-export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie';
+export type Src = 'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut';
 
 /**
  * Rows per source (`Speaker.by_src`, `ManifestCounts.by_src`). `zichronos` is present in every build
  * from pipeline d1-11 and absent in older builds and the fixture.
  */
-export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie'>, number> & { zichronos?: number; mgourarie?: number };
+export type SrcCounts = Record<Exclude<Src, 'zichronos' | 'mgourarie' | 'chasidut'>, number> & { zichronos?: number; mgourarie?: number; chasidut?: number };
 
 /**
  * Where an audio file is served from: the owner's R2 bucket, HM's media host, otzer's Linode bucket,
@@ -190,17 +192,43 @@ export type CalRole = 'occasion' | 'delivered' | 'both';
 export type Tier = 'A' | 'B' | 'C' | 'X';
 
 /**
- * How a recording's speaker was set: unified `speaker_method`, `sync` for a teacher-archive file, or
+ * How a recording's speaker was set: unified `speaker_method` (`author`, `term`, `none`, or `override`: a decision in
+ * `../unified/data/overrides/attributions.json`, e.g. HM items 48310–48319 moved from Charitonov to Kaplan), `sync` for a teacher-archive file, or
  * `source` for a zichronos row (the source's `speaker`, mapped to a unified speaker by the hand table
- * `UNIFIED_SPEAKERS` in `../zichronos/scripts/rules.py`, archive_ids `unified_speaker_method` `hand_table`; pipeline d1-11).
+ * `UNIFIED_SPEAKERS` in `../zichronos/scripts/rules.py`, archive_ids `unified_speaker_method` `hand_table`; pipeline d1-11)
+ * For a chasidut row (2026-12-18, from `chasidut.speaker_method`, archive_ids): `source` when the site's own teacher
+ * list gives the speaker (`site_teacher_list`, mapped to a unified speaker by ../chasidut/scripts/rules.py), `text_name`
+ * when the title and description name exactly one archive speaker (rules.py `speaker_from_text`), `title_full_name` /
+ * `title_surname_unique` when a speaker-less row's title names an archive speaker by full name or by a surname
+ * only one archive speaker has (archive_rules.title_speaker: `title_speaker_name`, `title_speaker_surname`; also
+ * archive_ids `title_surname_unique`, the surname in another spelling), `title_name_normalised` (the name in another
+ * spelling: גולדברג / גאלדבערג), `title_first_name_alias` (through a short form of a first name: צבי / הערשל),
+ * `title_name_hand` (a typo the chasidut hand map names; archive_rules.NAME_HAND), `none` with no speaker. Before
+ * 2026-12-18 every chasidut row read `source`.
  */
-export type SpeakerMethod = 'author' | 'term' | 'none' | 'sync' | 'source';
+export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source' | 'text_name' | 'title_full_name' | 'title_surname_unique' | 'title_name_normalised' | 'title_first_name_alias' | 'title_name_hand';
 
 /**
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
  * `hemshech`, `hm_title` and `folder_ambiguous` added in pipeline d1-6 (unified/docs/maamarim.md).
  */
+/**
+ * How a chasidut row's piece was found (`../../chasidut/scripts/archive_place.py`, `archive_ids.py`): the maamar its
+ * subcategory or title's ד"ה names (`dibur_subcategory`, `dibur_title`; `dibur_title_new` for a piece unified does not
+ * have, in `../../chasidut/data/pieces`), a Likkutei Sichos volume and sicha (`ls_title`), its hemshech maamar's piece
+ * (`hemshech`), or the subcategory map and rule and title classifier (`subcategory_map`, `subcategory_rule`,
+ * `item_map`, `category_map`, `title_classifier`).
+ */
+export type ChasidutPieceMethod = 'dibur_subcategory' | 'dibur_title' | 'dibur_title_new' | 'ls_title' | 'subcategory_map'
+  | 'subcategory_rule' | 'item_map' | 'category_map' | 'title_classifier'
+  // 2026-12-18 (../../chasidut/docs/archive-ingest.md): the ד"ה matched a piece's opening by spelling variant
+  // (`dibur_subcategory_variant`, `dibur_title_variant`, archive_rules.words_variant), or the one piece with that opening
+  // in another section of the same work (`dibur_title_other_section`); or, of several pieces the words fit equally,
+  // the one the row's speaker has recordings on (`dibur_title_speaker`, `dibur_subcategory_speaker`).
+  | 'dibur_subcategory_variant' | 'dibur_title_variant' | 'dibur_title_other_section' | 'dibur_title_speaker'
+  | 'dibur_subcategory_speaker';
 export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous'
+  | ChasidutPieceMethod
   // Added in pipeline d1-7 (unified/docs/external-sources.md): placed by an external maamar list; `hm_lehavin` a להבין as its own piece.
   | 'chabadorg_title_year' | 'chabadorg_toc_parsha' | 'chabadorg_translit_year' | 'cl_opening_year' | 'cl_heading' | 'toc_number' | 'hb_opening' | 'hm_lehavin'
   // Team 5 (unified/docs/sections.md): a Likkutei Sichos sicha, named by volume, parsha or day and number (sichos.py).
@@ -211,9 +239,12 @@ export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 't
  * no unified cluster that a gurari file joins through a tier-A crosswalk row; its id is the
  * HM rid and the HM row is canonical. `hm_same_name` (data gap 10, `unified/scripts/pairing.py`):
  * two HM uploads of one recording, the same file name (words in any order) with the publisher's
- * recording code and lengths within 5 s, whose bytes differ (a second upload).
+ * recording code and lengths within 5 s, whose bytes differ (a second upload). `chasidut_match` (pipeline d1-15):
+ * an otzer or HM row with no unified cluster that a video.chasidut.net item joins (`../chasidut/data/archive_ids`
+ * `same_as_tier` A: an otzer file of the same bytes plus a tag, or an HM copy confirmed by audio); its id is the
+ * archive rid, which stays canonical.
  */
-export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk';
+export type ClusterKind = 'cross_site' | 'hm_same_url' | 'hm_same_md5' | 'otzer_same_md5' | 'hm_same_name' | 'gurari_crosswalk' | 'chasidut_match';
 
 /** A Hebrew/English pair where both are required. */
 export interface Bilingual {
@@ -549,13 +580,50 @@ export interface ClassDate {
   method: StatedDateMethod | null;
   /** ISO day, or `YYYY`, the recording existed by: an upper bound, never the class date. */
   ceiling: string | null;
-  ceiling_method: 'otzer_upload' | 'id3_date' | 'id3_year' | 'hm_file_modified' | null;
+  ceiling_method: 'otzer_upload' | 'id3_date' | 'id3_year' | 'hm_file_modified' | 'site_added' | null;
 }
 
 /** unified `recordings.date_method` (rules: `../unified/scripts/dates.py`). */
 export type StatedDateMethod =
   | 'hm_filename_date' | 'hm_filename_farbrengen' | 'hm_filename_year' | 'title_date' | 'title_year'
-  | 'filename_date' | 'filename_year' | 'id3_year' | 'cluster';
+  | 'filename_date' | 'filename_year' | 'id3_year' | 'cluster'
+  // pipeline d1-15, chasidut rows (../chasidut/scripts/archive_rules.py)
+  | 'desc_gregorian_weekday' | 'desc_gregorian' | 'title_hebrew_date' | 'title_hebrew_year' | 'desc_hebrew_date'
+  | 'desc_hebrew_year' | 'title_bare_year' | 'desc_bare_year' | 'title_shnas_year' | 'title_short_year' | 'desc_short_year'
+  // a canonical otzer or HM recording that states no date, given the date of its tier-A chasidut copy (2026-12-18)
+  | 'from_chasidut_copy';
+
+/**
+ * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
+ * the work in one year (../chasidut/data/README.md archive_ids `pass_*`; rule archive_rules.passes). `key`
+ * `<work>:<speaker>:<year>` (`.2` for a second pass in a year), `year` the Hebrew year of the pass, `pos` the place
+ * in it. `method`: `section_restart` (ordered by its class day), `section_restart_upload` (by its upload day),
+ * `date_in_pass` (no section; its day falls in the pass), `from_chasidut_copy` (a canonical recording given its
+ * tier-A chasidut copy's pass).
+ */
+export interface PassFields {
+  key: string;
+  year: number;
+  pos: number;
+  method: 'section_restart' | 'section_restart_upload' | 'date_in_pass' | 'from_chasidut_copy';
+  /** The work the pass runs through (its sid), and the cycle: one key per speaker and work, shared by that speaker's passes through it (archive_ids `pass_work`, `pass_cycle`; 2026-12-17). Absent in older builds. */
+  work?: Sid;
+  cycle?: string;
+}
+
+/** `RecordingDetail.event` (2026-12-18): the farbrengen a recording is part of, `<speaker>:<occasion cal sid>:<year>`
+ * (../chasidut archive_ids `event_*`). Method `occasion_year`; `occasion_year_upload_day` (no speaker: the key adds the
+ * upload day, `0:<occasion>:<year>:<YYYY-MM-DD>`); `occasion_year_part_split` (a part number repeated under one key: in
+ * upload order each repeat starts the next evening, keyed `.2`, `.3`). `from_chasidut_copy` (a canonical recording given
+ * its tier-A chasidut copy's event) is no longer emitted from 2026-12-18: one copy's key put the canonical HM part of an
+ * evening on a different event from its sibling parts (farbrengen site data gap), so only chasidut rows carry `event`.
+ * From 2026-12-17: the speaker part is `t:<name>` for a row whose title names a speaker the archive has no entry for
+ * (`speaker_title`); `occasion_upload_day` (a farbrengen with no class year or no occasion: speaker, occasion or the
+ * site's subcategory `sub<id>`, and the upload day) and `occasion_upload_day_part_split`. */
+export interface EventFields {
+  key: string;
+  method: 'occasion_year' | 'occasion_year_upload_day' | 'occasion_year_part_split' | 'occasion_upload_day' | 'occasion_upload_day_part_split' | 'from_chasidut_copy';
+}
 
 export interface RecordingDetail {
   id: RecordingId;
@@ -714,6 +782,10 @@ export interface RecordingDetail {
    * and the fixture.
    */
   class_date?: ClassDate;
+  /** Which pass through its work the class is (`PassFields`); present only where one is known. */
+  pass?: PassFields;
+  /** The farbrengen the recording is part of (`EventFields`); present only where one is known. */
+  event?: EventFields;
   /**
    * The maamar of a hemshech this recording studies (`hemshechim.json`): unified
    * `hemshech_maamarim/`, gurari `data/hemshech_maamarim.json`. Present only on rows of a
@@ -727,6 +799,61 @@ export interface RecordingDetail {
    * absent in older builds and the fixture.
    */
   zichronos?: ZichronosFields;
+  /**
+   * video.chasidut.net's own fields and the methods of every derived one on a `chasidut` row
+   * (`../chasidut/data/items`, `archive_ids`). Present only on chasidut rows. Added in pipeline d1-15.
+   */
+  chasidut?: ChasidutFields;
+}
+
+/** `RecordingDetail.chasidut` (pipeline d1-15): `../chasidut/data/README.md` "items" and "archive_ids". */
+export interface ChasidutFields {
+  /** The site's id and kind (`video`, or `audio` for its small audio section); the recording id is `c-<key in base 36>`. */
+  site_id: number;
+  kind: 'video' | 'audio';
+  /** `live`, or `removed`: gone from the site at a resync (items `status`). A removed item keeps its row and R2 audio,
+   * loses its `link` (the page is gone) and carries the flag `chasidut_removed`. */
+  status: 'live' | 'removed';
+  /** The last resync day the site still listed the item (items `last_seen`), or null. */
+  last_seen: string | null;
+  /** The item page (plain http: the site serves no https). Also the row's `link`. */
+  page_url: string;
+  description: string | null;
+  /** Upload day (ISO): an upper bound of the class date, never the class date. */
+  added: string | null;
+  views: number | null;
+  category: string | null;
+  subcategory_id: number | null;
+  /**
+   * A hand-made group of the category's subcategories (archive_ids `area`, labels in ../chasidut/data/archive_map.json
+   * `categories[c].areas`; so far only הלכה: `shabbos`, `moadim`, `tefila_mitzvos`, `other`), or null. Method:
+   * `subcategory_map` (the subcategory's area) or `item_map` (the item's own).
+   */
+  area: { key: string; method: 'subcategory_map' | 'item_map' } | null;
+  /** items `speaker_method`: `text_name`, `site_teacher_list`, `site_teacher_list_various`, or null. */
+  speaker_method: string | null;
+  /**
+   * The speaker a speaker-less row's title (else description) names after 'הרב' (2026-12-17, farbrengen replan
+   * item 4; from 2026-12-18 every speaker-less row; ../chasidut archive_rules.title_speaker): `title_speaker` (a name
+   * no archive speaker obviously has: text only), else how it was matched to one speaker (`speaker_id` is set):
+   * `title_speaker_name`, `title_speaker_surname`, `title_name_normalised`, `title_surname_unique`,
+   * `title_first_name_alias`, `title_name_hand` (archive_rules.SpeakerNames).
+   */
+  speaker_title?: { name: string; method: 'title_speaker' | 'title_speaker_name' | 'title_speaker_surname' | 'title_name_normalised' | 'title_surname_unique' | 'title_first_name_alias' | 'title_name_hand' };
+  /** The speaker a speaker-less row's title names when no archive speaker obviously has it (archive_ids
+   * `speaker_name`; 2026-12-18): show it as the speaker; `speaker_id` stays null. Method `title_speaker` (the title's
+   * own spelling) or `title_name_grouped` (one person's spellings shown as one, archive_rules.group_names; the row's
+   * own spelling is `speaker_title.name`). */
+  speaker_name?: { name: string; method: 'title_speaker' | 'title_name_grouped' };
+  /** How each facet sid was set: `item_map` (hand, by item), `category_map`, `subcategory_map`, `subcategory_rule`, `title_classifier`, `title_day`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`, `farbrengen_class_year` (a farbrengen's `year` sid is its class year `taught_year`, where the site's taxonomy gave none; 2026-12-18); from 2026-12-17 also the maamar placement (../chasidut/scripts/archive_place.py): `dibur_subcategory`, `dibur_title`, `dibur_title_new`, `ls_title`, `hemshech` (a piece), `hemshech_maamar`, `piece_section` (a section), and `category_genre` (`genre:maamar` from archive_map.json). */
+  subject_methods: Record<Sid, string>;
+  /** `stub` (under 2 minutes), `deleted` (the title says נמחק): left out of totals and lists like a copy (index `dup`). */
+  quality: string[];
+  /** `ok` (copied to R2: `play` is ../chasidut/data/r2 `public_url`), `pending` (not copied yet: no `play`, the row links to its page). */
+  audio_status: string;
+  audio_url_method: 'r2_upload' | null;
+  /** The archive recording this item is the same as, and how that is known (`size_otzer_A`, `audio_hm` cluster: tier A; `size_otzer_B`, `duration_run`, `audio_hm_unclear`: tier B, not clustered). */
+  same_as: { rid: number; rids: number[]; method: string; tier: 'A' | 'B' } | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -885,7 +1012,7 @@ export interface ZichronosSubject {
  * words against a maamar's patterns (`opening`; `opening_other_year` when only a maamar of another year
  * matched), its piece sid, an HM category title, a pattern on the whole title, or nothing (`none`).
  */
-export type HemshechMethod = 'opening' | 'opening_other_year' | 'piece' | 'hm_category' | 'title' | 'none';
+export type HemshechMethod = 'opening' | 'opening_other_year' | 'piece' | 'hm_category' | 'opening_unquoted' | 'title' | 'none';
 
 export interface HemshechPlace {
   /** `Hemshech.key`. */
@@ -932,7 +1059,11 @@ export interface Hemshech {
 export type NameEnMethod = 'hm_author' | 'id3_artist' | 'override' | 'source';
 
 /** `RecordingDetail.spoken_lang_method` (data-gaps gap 14). */
-export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override';
+export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override'
+  // pipeline d1-15, chasidut rows (../chasidut/data/README.md archive_ids `spoken_lang_method`)
+  | 'text_language_word' | 'archive_match' | 'speaker_majority'
+  // 2026-12-17: the series' language for a row with none (`series_majority`); ../chasidut/data/overrides/spoken_lang.json
+  | 'series_majority' | 'owner_override' | 'audio_check';
 
 export interface Speaker {
   id: SpeakerId;
@@ -1088,7 +1219,9 @@ export interface TanyaChapter {
 export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
 
 /** Data gaps (team 3), unified `recording_facts/`: see `RecordingDetail.part_no_method` and the fields after it. */
-export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title';
+export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title' | 'title_chelek'
+  // a chasidut row: a trailing '- n' that two or more of the speaker's titles share (../chasidut/scripts/archive_rules.py dash_runs)
+  | 'title_dash_run';
 export type ClassKind = 'summary' | 'supplement' | 'course_part';
 export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
 export type AudioStatus = 'dead' | 'dead_has_copy';
@@ -1248,7 +1381,11 @@ export interface SeriesSegment {
  * `hm_path_less_speaker`: a teacher's category under a work, section or piece, named by that parent alone
  * (`Tanya - Likutei Amarim`; the teacher is `speaker_id`).
  */
-export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang';
+export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' | 'hm_path_work' | 'hm_path_less_speaker' | 'hm_shelf_speaker' | 'otzer_subject_lang'
+  // pipeline d1-15: a video.chasidut.net series, named by the site's category and subcategory (`תניא - ספר של בינונים / פרק יב`) or category
+  | 'site_category_subcategory' | 'site_category'
+  // a numbered run of titles ("גנזים באנגלית - 1" … "- 34") in a series the site made from a whole category (archive_rules.dash_runs)
+  | 'title_numbered_run';
 
 /**
  * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):
@@ -1274,6 +1411,9 @@ export type SeriesMethod = 'hm_series_label' | 'hm_speaker_work' | 'hm_class' | 
  * `class_part` (class, then part). Classes in one place go by hemshech maamar, then first recording.
  */
 export type SeriesOrderMethod = 'parsha_class_part' | 'section_class_part' | 'class_part';
+
+/** `Series.shape` (chasidut series). */
+export type SeriesShape = 'course' | 'section' | 'topic' | 'occasion' | 'recurring' | 'collection';
 
 /**
  * How a series' span (`start_section`, `end_section`, `sections_covered`) was found (unified `span_method`):
@@ -1380,6 +1520,14 @@ export interface Series {
    * (teacher folders, and HM and otzer series not on sections).
    */
   order?: 'section' | 'part';
+  /**
+   * What a chasidut series is (2026-12-17, ../chasidut archive_map.json, series replan item 1): `course` (one run
+   * through a text), `section` (one chapter, parsha or siman across passes), `topic`, `occasion`, `recurring` (one
+   * text taught again each year), `collection`. `shape_method`: `category_map` (its category's) or `subcategory_map`
+   * (a subcategory override). Absent on hm, otzer and teacher series, where every `kind` `series` is a course.
+   */
+  shape?: SeriesShape | null;
+  shape_method?: 'category_map' | 'subcategory_map' | null;
   /** Matched series on the other site (`../unified/data/series_links/`). */
   links: SeriesLink[];
   /** `/series/<id>`, or `/teachers/<gurari|baras|mgourarie>/<k>`. */
@@ -1531,7 +1679,10 @@ export interface Course {
   /** unified `courses.key`. */
   id: number;
   speaker_id: SpeakerId;
-  /** `class`, `piece`, `section`, `work_year`, `series`, `unit` or `stem` (the rule that keyed it). */
+  /** `class`, `piece`, `section`, `work_year`, `series`, `unit` or `stem` (the rule that keyed it); `pass` (2026-12-17): one
+   * pass of a speaker through a work in one year (chasidut archive_ids `pass_*`), `id` its `pass_course`, `key` `pass:<pass key>`,
+   * `r` in pass order (`pass.pos`), `cycle` the speaker × work key its passes share. A row with a pass has the pass as its
+   * `RecordingDetail.course` (`method` `pass`). */
   method: string;
   name: string | null;
   /** The top work the course sits under; null when none. */
@@ -1559,6 +1710,8 @@ export interface Course {
    */
   name_en?: string | null;
   name_en_method?: 'subject_label' | 'work_year_label' | null;
+  /** A `pass` course's cycle (`PassFields.cycle`). */
+  cycle?: string;
 }
 
 // ---------------------------------------------------------------------------

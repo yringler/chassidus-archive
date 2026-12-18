@@ -103,6 +103,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/13e4173bd7/",
+   "from": [
+    "/reb-meilich/m/kca92dphm/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/19564483d3/",
    "from": [
     "/reb-meilich/m/kd5apaujv/"
@@ -261,7 +268,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 503,
+  "distinct": 512,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005675",
    "https://archive.shiurim.torahlearningtools.com/r/1005676",
@@ -274,6 +281,7 @@
   "chabadlibrary.org": 1,
   "chassidus-content.com": 298,
   "otzerhachassidus.com": 1,
+  "video.chasidut.net": 9,
   "www.chabad.org": 15
  }
 }

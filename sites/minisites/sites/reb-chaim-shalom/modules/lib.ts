@@ -196,7 +196,9 @@ export function allCourses(ctx: SiteCtx): Course[] {
     for (const r of ctx.rows) if (r.series_id) bySeries.set(r.series_id, (bySeries.get(r.series_id) ?? 0) + 1);
     for (const [id, n] of bySeries) {
       const s = ctx.model.series.get(id);
-      if (!s || n < min) continue;
+      // A chasidut.net series is one subcategory (a chapter, a month, an occasion), not a course (owner decision 2,
+      // 2026-12-18): only the Otzer HaChassidus and Heichal Menachem series are courses.
+      if (!s || n < min || s.src === 'chasidut') continue;
       const rows = s.r.map((x) => inSel.get(x)).filter((r): r is RecordingDetail => r !== undefined);
       const rebbe = majority(rows.map((r) => r.rebbe[0] ?? null), 0.8);
       out.push({ key: id, series: s, rows, work: s.work, lang: (s.lang as Course['lang']) ?? null, rebbe, seconds: rows.reduce((a, r) => a + (r.duration_s ?? 0), 0) });

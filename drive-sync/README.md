@@ -47,7 +47,7 @@ Tables are sharded JSONL plus `manifest.json`, the monorepo format of `otzer/dat
 **Public route:** the bucket is served at `https://chassidus.torahlearningtools.com/` (each project's `sync.json` `public_base_url`), so an object's public URL is that base + its key, percent-encoded per path segment (`project.public_url`). Plain HTTP GET with range support; some clients' default user agents (Python `urllib`) get a 403 from Cloudflare, `curl` and browsers do not.
 | `<prefix>catalog/sync.lock` | Present only while a sync runs |
 
-The scripts never write or delete outside the project's prefix. The bucket holds other content: `downloader/` is the desktop downloader's latest release, written only by `.github/workflows/downloader-site.yml` (see [sites/docs/deploy.md](../sites/docs/deploy.md#downloader-files)); don't use that prefix for a project.
+The scripts never write or delete outside the project's prefix. The bucket holds other content: `downloader/` is the desktop downloader's latest release, written only by `.github/workflows/downloader-site.yml` (see [sites/docs/deploy.md](../sites/docs/deploy.md#downloader-files)); don't use that prefix for a project. `chasidutnet/` is not a Drive project: it holds byte-for-byte copies of video.chasidut.net's mp3s at readable keys (`chasidutnet/audio/<speaker>/<work>/…/<file>.mp3`, mapped per item in `chasidut/data/r2_layout/`) and their record `chasidutnet/catalog/manifest.json`, written only by `chasidut/scripts/upload.py` through this folder's `R2` wrapper bound to that prefix (see [chasidut/docs/r2.md](../chasidut/docs/r2.md)).
 
 ## Tests
 

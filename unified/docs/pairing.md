@@ -24,6 +24,7 @@ The sites count a recording once when it is a non-canonical member of a **tier-A
 | `part_sum` | class_matches (`matches.method`, `class_matches.method`, edge kind `part_sum`) | A | An otzer class not accepted by the alignment: runs of 1–3 consecutive files (in `part_ids` order, or in title part order when that aligns more) align in order to one HM category of the speaker, each run's summed length within hm − sum ∈ [1.5, 4.5] s (the single-file offset), at least 3 runs, at least one of 2+ files, and a run that agrees on chapter or opening words (`xref.dibur_match`), or a mean J ≥ 0.8. Each file of a run is matched to the run's HM item; `dd` is the run's sum − hm. Two or more tier-A files of one class on one HM item make `part_sum` edges, so the cluster's `method` says it; the sites get `Cluster.parts` |
 | `title_part` | class_matches | A | One otzer file and one HM item of its speaker agree on everything the titles state: opening words (`dibur_match`; for a title with no ד"ה, all of at least 2 content words in the HM title or path), part number (both state one, equal), chapters not contradicted, year when both state one; hm − otzer ∈ [−15, +6.5] s. The HM item is the only such candidate within that window, no tier-A file of another recording claims it, and the class has one timed file or at least 2 of its files (this rule or tier A) in one HM category |
 | `title_part_edit` | class_matches | **B** | The same title test with the otzer file longer by more than 15 s and at most 6% (and no candidate within 15 s). Most likely the same lecture edited differently, possibly a different recording: not the same audio by any measure the data has. Out of clusters, not counted as a duplicate, until a person confirms it |
+| `hm_credit_offset` (2026-12-18) | class_matches | A | An otzer file that credits HM, below A by the score: of its candidates with otzer − HM in [−4.5, −1.5] s, the only one whose facets or opening words agree, numbers not contradicted, its class supporting it, no other claimant. Section below |
 
 Every rule skips tier-A rows and override rows. `part_sum` runs before `title_part`, both after the multi-hit hold. A `part_sum` class is one claimant in `matches.multi_hit`.
 
@@ -101,3 +102,43 @@ Wrong or doubtful:
 - Reb Leibel's other half-part classes whose cuts overlap by 10–20 s (otzer's halves sum to more than the HM file: Nar Chanukah parts 5–14, Kol Dodi parts 9–10), and the remaining Etz HaChaim files: about 20 h.
 - Reb Meilich's remaining B/C rows are mostly duration coincidences with other classes (J 0, wrong part); they stay as the score left them.
 - Baruch Wilhelm 1013273 keeps its row unclustered and flagged; the source has to replace the file.
+
+## hm_credit_offset: HM-credited otzer copies (2026-12-18)
+
+Found while judging Reb Shalom Charitonov (speaker 25) for a mini-site ([../../sites/docs/minisites/speaker-review.md](../../sites/docs/minisites/speaker-review.md)): 73 of his 99 otzer files credit HM in their ID3 tags or class courtesy (`matches.hm_credit`), are 3 s shorter than one of his HM items, and still sat at tier B (`hm_credit_only` 53, `score` 20), so the sites counted them twice. The score keeps them below A because his otzer titles (Yiddish, `א חסידיש'ער געדאנק אויפן פרשה – פרשת שלח – בענין …`) share few words with HM's English file names, so J is 0–0.4, and the speaker's other HM items of about the same length make the lead small.
+
+**The rule** (`pairing.hm_credit_offset`, after `title_part`; method `hm_credit_offset`, tier A). An otzer file that credits HM, is below A by the score (`score` or `hm_credit_only`; never an override, a `multi_hit` hold, a `rejected_by_seq` file or a `title_part_edit` pair), whose speaker has HM authors and whose class no alignment accepted. Of its candidates (the speaker's HM items, one per within-site cluster, as `matches` found them) take those with `dd` = otzer − HM in **[−4.5, −1.5] s**. Among them, the pick is the **only one whose facets agree** with the otzer class's (the same parsha, section, day or a piece's opening words: `subjects.otzer_facets` / `item_facets`, or `xref.dibur_match`), and whose chapter and part numbers do not contradict the title. A candidate whose facets contradict (a different work, section, parsha, date or year) never agrees; one that agrees but whose part number differs still counts as a rival, because otzer and HM number parts differently and the right item must not drop out to leave a wrong one alone. Then, as for `title_part`: the pick's class supports it (a class of one timed file, or 2 of the class's files, picks or tier A, in one HM category), no tier-A file of another recording claims the HM item, and no two such files pick it.
+
+**Why the window.** Every tier-A pair confirmed by the class alignment (`seq`, 1,760) has dd in [−4, −2]: −3 on 1,152 (to 0.25 s), −2 on 264, −4 on 7, the rest in between (HM's durations are whole seconds). The window is otzer's strict window, `class_matches.STRICT`.
+
+**Why it needs agreeing facets.** A first version took a lone candidate in the window without them. Its shifted-window control (the same rule over [−7.5, −4.5] and [−1.5, +1.5] s, where the true copy is not) still found 21–28 chance pairs per window, and the audio check below found one of them in the real window (6318, a 12 Sivan shiur paired with a Lag BaOmer one). Of the lone picks only one lacked agreeing facets, and it was wrong too (8943, a Haazinu shiur paired with a Chanuka maamar of the same length). Requiring agreement costs nothing measurable and takes the control down to chance level.
+
+**Evidence** (`python3 -I` over the build before the rule; the counting scripts were throwaway):
+
+| Check | Result |
+|---|---|
+| Promotions, window [−4.5, −1.5] | 228 files of 316 eligible |
+| Control: the same rule with the window shifted (3 s wide) | [−7.5, −4.5]: 2, [−6.5, −3.5]: 3, [−1.5, +1.5]: 1 (and [−2.5, +0.5]: 32, but that window holds the −2 s copies). About 1% of 228 |
+| Confirmed pairs: the rule run on the 778 HM-credited files already tier A by `seq`, `part_sum`, `title_part` or a hand override, ignoring their tier | picks the same HM recording 536 times, a different one 0 times, none 242 |
+| Audio, by `chasidut/scripts/audio_check.py`'s envelope method (`hm_profile`: start, middle and end windows of the otzer file against HM ±, second-best window score; same ≥ 0.7, different < 0.4) on 30 random promoted pairs (seeds 20261218 and 20261219) | 27 same (0.71–0.95), 3 unclear (0.53–0.61) with the same-copy offset signature (HM 3.8 s ahead at the start, 3.5 s at the middle, 3.2 s at the end: HM's spoken intro, and a slightly different trim), 0 different. 8 control-window pairs as decoys: all different (0.19–0.24, offsets scattered). 2 of the first sample are no longer promoted: 6318 (different, above) and 9091 (same; it lost its pick when its lone candidate's facets did not agree) |
+| Two old `verify.py` anchors | 1006683 → HM 2839 and 1006684 → HM 2853 were listed as "must not be tier A". Both are same by audio (0.95, 0.90). 1006684's old best candidate, 2813, was wrong; the rule picks 2853. They moved from `NOT_A` to `CREDIT_A` |
+
+The audio fragments were fetched by HTTP Range requests (0.5 s apart per host) into a scratch folder and deleted.
+
+**Promoted, by speaker** (files, hours of the otzer files):
+
+| Speaker | Files | Hours |
+|---|---|---|
+| Reb Yoel Kahn (8) | 116 | 36.3 |
+| Reb Shalom Charitonov (25) | 68 | 30.5 |
+| Reb Leibel Altein (9) | 41 | 17.4 |
+| Reb Shmuel Heber (11) | 1 | 1.1 |
+| Reb Nachman Schapiro (17) | 1 | 0.8 |
+| Reb Zushe Wilhelm (56) | 1 | 0.8 |
+| **All** | **228** | **86.9** |
+
+Most are the otzer series `א חסידיש'ער געדאנק אויפן פרשה` (HM's `ph…-t` parsha thoughts), Pirkei Avos mishnayos, and single-file shiurim on a day (Purim, Menachem Av, Yud Beis Tamuz, Yom Kippur).
+
+Counted hours after this pass and the attribution fixes of [speakers.md](speakers.md) (`total.hours`, sites data build; before → after): Reb Yoel Kahn 3,779.4 → 3,743.1, Reb Leibel Altein 579.5 → 562.1, Reb Shlomo Kaplan 542.3 → 548.7 (+6.4 h, the 10 items of the Zos Chukas series), **Reb Shalom Charitonov 256.7 → 219.9** (−30.5 h by this rule, −6.4 h by the attribution fix: now under 250), Reb Nachman Schapiro 86.4 → 85.6, Reb Shmuel Heber 18.4 → 17.3, Reb Zushe Wilhelm 1.7 → 0.8. No one else changes; no one else crosses 250 h.
+
+**Left.** 56 credited files stay `hm_credit_only` at B and 29 `score` at B: several candidates agree, none does, or the class does not support the pick. `matches_hm_credit_offset_files` in `summary.json` counts the rule's pairs. Tests: `test_pairing.py` `CreditOffset`; anchors: `verify.py` `CREDIT_A`, `CREDIT_NOT_A`.

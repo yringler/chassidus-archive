@@ -9,7 +9,7 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 575
+   "pages": 599
   },
   {
    "href": "/maamarim/",
@@ -295,6 +295,14 @@
    "from": [
     "/reb-yoel/maamarim/",
     "/reb-yoel/maamarim/k5hukxm1y/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2fc6b45c14/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/ka9aofze/"
    ],
    "pages": 2
   },
@@ -659,6 +667,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/91bcf924e7/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/ka24d1akn/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/926f3c8ef2/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -827,6 +843,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/b08b3ab053/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/kb9x6fu6y/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/b16e670bf7/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -911,6 +935,14 @@
    "from": [
     "/reb-yoel/maamarim/",
     "/reb-yoel/maamarim/k987p7p7h/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/b9e4e7f296/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k5eu2671m/"
    ],
    "pages": 2
   },
@@ -1091,6 +1123,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/dcd4567aa4/",
+   "from": [
+    "/reb-yoel/maamarim/",
+    "/reb-yoel/maamarim/k5ut2572e/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/e0e63920a4/",
    "from": [
     "/reb-yoel/maamarim/",
@@ -1225,12 +1265,12 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 575
+   "pages": 599
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 4674,
+  "distinct": 5055,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1240,7 +1280,8 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3678,
-  "otzerhachassidus.com": 1
+  "chassidus-content.com": 3682,
+  "otzerhachassidus.com": 1,
+  "video.chasidut.net": 493
  }
 }

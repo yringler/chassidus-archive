@@ -5,9 +5,14 @@
  * The top block (`data-ms-today-content`) is what the home page's "Coming next" box loads for
  * the visitor's day through the Worker's today.json: the name, the coming date with every
  * named day on it, "Start with one" (one recording per language) and the two occasions after it.
- * Below it, five bands: the Rebbe's voice (by year), maamarim by ד"ה, farbrengens of chassidim
- * (with a link to the `farbrengen` site), classes and ideas (by teacher), stories. Daily-cycle
- * rows only on the day's own page (lib.occRows).
+ * Below it, six bands: the Rebbe's voice (by year), maamarim by ד"ה, farbrengens of chassidim
+ * (by year, `class_date.taught_year`, then farbrengen, `event.key`; with a link to the
+ * `farbrengen` site), halachos of the day (`topic:halacha`, by teacher then series), classes and
+ * ideas (by teacher), stories. Daily-cycle rows are not in the selection: a day's page links to
+ * that day on `yomi` (`/yomi/d/MM-DD/`).
+ *
+ * The same module builds `/month/:month/itself/` (path with `:month`): the rows about a month
+ * itself, when they reach 100 (lib.monthItself), as an occasion.
  *
  * No page holds more than 200 rows and nothing is paged (DESIGN principle 2):
  * - an occasion of 200 rows or fewer keeps its bands on the page as closed groups, each with its
@@ -28,28 +33,30 @@ import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { bySpeaker, onMaamarimSite, crumbs, group, hebYear, langChips, PAGE_SIZE, pieceTable, related, siblings, sortInClass, str, type Params, type PieceRow, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { REBBE, countdownHtml, isDaySid, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
-import { OPEN_MAX, allClosed, rowList, byYear, pieceKey, pieceLabel, teacherBlock, yearHtml, yearSecs, yearX, type XFn, secsHtml, sourceSplit } from './groups';
+import { REBBE, countdownHtml, isDaySid, itselfPages, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
+import { OPEN_MAX, allClosed, rowList, byYear, eventList, eventSecs, pieceKey, pieceLabel, seriesList, teacherBlock, teacherSecs, yearHtml, yearSecs, yearX, type XFn, secsHtml, sourceSplit } from './groups';
 
-type Band = 'rebbe' | 'maamar' | 'farbrengen' | 'classes' | 'story';
-const BANDS: Band[] = ['rebbe', 'maamar', 'farbrengen', 'classes', 'story'];
+export type Band = 'rebbe' | 'maamar' | 'farbrengen' | 'halacha' | 'classes' | 'story';
+const BANDS: Band[] = ['rebbe', 'maamar', 'farbrengen', 'halacha', 'classes', 'story'];
 const BAND_T: Record<Band, [string, string]> = {
   rebbe: ["The Rebbe's voice", 'קול רבינו'],
   maamar: ['Maamarim, by ד"ה', 'מאמרים לפי ד"ה'],
   farbrengen: ['Farbrengens of chassidim', 'התוועדויות חסידים'],
+  halacha: ['Halachos of the day', 'הלכות היום'],
   classes: ['Classes and ideas', 'שיעורים ורעיונות'],
   story: ['Stories', 'סיפורים'],
 };
 /** Band names in page titles (`Yud-Tes Kislev · Farbrengens of chassidim`). */
 const BAND_NAME: Record<Band, [string, string]> = { ...BAND_T, maamar: ['Maamarim', 'מאמרים'] };
 
-function bandOf(r: RecordingDetail): Band {
+export function bandOf(r: RecordingDetail): Band {
   // Rabbi Seligson's zichronos.app stories (the Rebbe's voice clips among them) are stories.
   if (r.src === 'zichronos') return 'story';
   if (r.speaker_id === REBBE) return 'rebbe';
   if (r.genre.includes('genre:story')) return 'story';
   if (r.genre.includes('genre:farbrengen')) return 'farbrengen';
   if (r.piece_sid || r.genre.includes('genre:maamar')) return 'maamar';
+  if (r.topics.includes('topic:halacha')) return 'halacha';
   return 'classes';
 }
 
@@ -105,6 +112,8 @@ export function heroHtml(ctx: SiteCtx, o: Occ, iso: string): string {
 /** A page holds at most this many rows; past it, groups of MIN or more rows get a page of their own (DESIGN principle 2). */
 const BIG = PAGE_SIZE;
 const MIN = 10;
+/** A band of this many rows gets its own page when its occasion is over 200 (`/:occ/<band>/`). */
+export const BAND_MIN = MIN;
 /** Rows of a sefer's maamar table (DESIGN C3 piece variant) before the smallest share one row. */
 const TABLE_MAX = 22;
 
@@ -231,7 +240,7 @@ function bandLabel(b: Band, full = true): string {
 function bandSecs(ctx: SiteCtx, b: Band, rows: RecordingDetail[], node: ONode | null): { top: string; secs: Sec[] } {
   const lv: 2 | 3 = node ? 2 : 3;
   if (b === 'rebbe') {
-    const { grid, secs } = yearSecs(ctx, rows, { level: lv });
+    const { grid, secs } = yearSecs(ctx, rows, { level: lv, ...(node ? {} : { prefix: `${b}-` }) });
     return { top: grid, secs };
   }
   if (b === 'maamar') {
@@ -244,10 +253,23 @@ function bandSecs(ctx: SiteCtx, b: Band, rows: RecordingDetail[], node: ONode | 
     });
     return { top: '', secs };
   }
+  if (b === 'farbrengen') {
+    // Year (lib.rowYear: `taught_year`), then farbrengen (`event.key`), its parts in order.
+    const pages = node ? new Map([...node.kids.values()].map((k) => [k.year as number, ctx.base + k.path])) : undefined;
+    const { grid, secs } = yearSecs(ctx, rows, { level: lv, ...(pages ? { pages } : { prefix: `${b}-` }), body: (rs, _y, h) => eventList(ctx, rs, h) });
+    return { top: grid, secs };
+  }
   if (node && node.kids.size) {
     const pages = new Map([...node.kids.values()].map((k) => [k.year as number, ctx.base + k.path]));
     const { grid, secs } = yearSecs(ctx, rows, { level: 2, pages });
     return { top: grid, secs };
+  }
+  if (b === 'halacha') {
+    // Teacher first (who-table), the series as subheadings (`series_id` → `Series.name`).
+    const prefix = node ? 't-' : 'halacha-t-';
+    const deep = !!teacherSecs(ctx, rows, { prefix }).table;
+    const h = lv === 2 ? (deep ? 'h4' : 'h3') : deep ? 'h5' : 'h4';
+    return { top: teacherBlock(ctx, rows, { level: lv, prefix, body: (rs) => seriesList(ctx, rs, h) }), secs: [] };
   }
   // Stories: the archive's by teacher, then Rabbi Seligson's zichronos.app stories under their own heading.
   const tb = (rs: RecordingDetail[]) => teacherBlock(ctx, rs, { x: yearX, level: lv, ...(node ? {} : { prefix: `${b}-t-` }) });
@@ -327,19 +349,25 @@ function renderNode(ctx: SiteCtx, n: ONode, farb: string): string {
     const rel = p && onMaamarimSite(ctx, pc) ? related(ctx, [{ href: `/maamarim/m/${pieceKey(pc)}/`, label: t2('This maamar in the Maamarim collection', 'המאמר באוסף המאמרים') }]) : '';
     return `${rowsWrap(ctx, n.rows, teacherBlock(ctx, n.rows, { x: maamarX }), n.rows.length <= OPEN_MAX)}${sibsOf(ctx, n, 'Maamarim')}${rel}`;
   }
-  // year
+  // year: a farbrengen year by farbrengen, any other band by teacher
+  if (n.band === 'farbrengen') {
+    const secs = eventSecs(ctx, n.rows);
+    return `${rowsWrap(ctx, n.rows, secsHtml(ctx, secs), !allClosed(secs))}${sibsOf(ctx, n, 'Years')}`;
+  }
   return `${rowsWrap(ctx, n.rows, teacherBlock(ctx, n.rows, { x: yearX }), n.rows.length <= OPEN_MAX)}${sibsOf(ctx, n, 'Years')}`;
 }
 
 const occasion: ModuleDef = {
   name: 'site:occasion',
   pages(route, ctx) {
-    if (!route.path.includes(':occ')) throw new Error('site:occasion: the path needs :occ');
+    const itself = route.path.includes(':month');
+    if (!route.path.includes(':occ') && !itself) throw new Error('site:occasion: the path needs :occ or :month');
     const out: PageSpec[] = [];
-    for (const o of occPages(ctx)) {
-      for (const n of tree(ctx, o, route.path.replace(':occ', o.key))) {
+    for (const o of itself ? itselfPages(ctx) : occPages(ctx)) {
+      const rootPath = itself ? route.path.replace(':month', o.month as string) : route.path.replace(':occ', o.key);
+      for (const n of tree(ctx, o, rootPath)) {
         if (n.rows.length > BIG && n.kind !== 'root' && n.kind !== 'band' && n.kind !== 'sefer') console.warn(`moadim: ${n.path} holds ${n.rows.length} rows`);
-        out.push({ path: n.path, vars: { occ: o.key }, title: n.title, data: n, trail: n.trail, crumb: n.label });
+        out.push({ path: n.path, vars: itself ? { month: o.month as string } : { occ: o.key }, title: n.title, data: n, trail: n.trail, crumb: n.label });
       }
     }
     return out;
@@ -351,7 +379,9 @@ const occasion: ModuleDef = {
     const n = page.data as ONode;
     const o = n.o;
     const mm = o.month;
-    const eyebrow = mm ? `<p class="mo-eyebrow"><a href="${esc(`${ctx.base}/month/${mm}/`)}">${ctx.b(monthLabel(ctx, mm))}</a>${isDaySid(o.sid) ? '' : ` <span class="ms-sep" aria-hidden="true">·</span> ${t2('A season', 'תקופה')}`}</p>` : '';
+    const itself = o.key.startsWith('month/');
+    const kind = isDaySid(o.sid) ? '' : itself ? t2('The month itself', 'החודש עצמו') : t2('A season', 'תקופה');
+    const eyebrow = mm ? `<p class="mo-eyebrow"><a href="${esc(`${ctx.base}/month/${mm}/`)}">${ctx.b(monthLabel(ctx, mm))}</a>${kind ? ` <span class="ms-sep" aria-hidden="true">·</span> ${kind}` : ''}</p>` : `<p class="mo-eyebrow"><a href="${esc(`${ctx.base}/months/`)}">${t2('Through the year', 'במשך השנה')}</a></p>`;
     const wrap = (inner: string) => `<div class="mo-occ" data-ms-month="${esc(mm ?? '')}"${monthStyle(mm)}>${inner}</div>`;
     const root = n.kind === 'root';
     const h1 = root ? ctx.b(o.label) : n.label;
@@ -359,11 +389,14 @@ const occasion: ModuleDef = {
     const crumb = crumbs(ctx, n.trail, n.label);
     if (!root) return wrap(`${crumb}${head}${renderNode(ctx, n, farb)}`);
     // Same season: the occasion pages before and after this one in the calendar.
-    const all = occPages(ctx);
+    const all = itself ? itselfPages(ctx) : occPages(ctx);
     const i = all.findIndex((x) => x.sid === o.sid);
     const nb = (x: Occ | undefined) => (x ? { href: `${ctx.base}/${x.key}/`, label: ctx.b(x.label) } : null);
-    const season = siblings(ctx, { label: 'Occasions', prev: nb(all[i - 1] ?? all[all.length - 1]), next: nb(all[i + 1] ?? all[0]) });
-    return wrap(`${crumb}${head}${heroHtml(ctx, o, iso)}<h2 class="mo-all-h">${t2('All recordings', 'כל ההקלטות')}</h2>${renderNode(ctx, n, farb)}<div class="mo-season">${season}</div>`);
+    const season = siblings(ctx, { label: itself ? 'Months' : 'Occasions', prev: nb(all[i - 1] ?? all[all.length - 1]), next: nb(all[i + 1] ?? all[0]) });
+    // A day's daily study (Tanya, Hayom Yom) is on yomi, not here: its day page.
+    const dm = /^cal:(\d\d-\d\d)$/.exec(o.sid);
+    const yomi = dm ? `<p class="mo-yomi"><a href="${esc(`/yomi/d/${dm[1]}/`)}">${t2("The day's Tanya and Hayom Yom", 'התניא וה״היום יום״ של היום')} →</a> <span class="ms-q">${t2('in Yomi', 'ביומי')}</span></p>` : '';
+    return wrap(`${crumb}${head}${heroHtml(ctx, o, iso)}${yomi}<h2 class="mo-all-h">${t2('All recordings', 'כל ההקלטות')}</h2>${renderNode(ctx, n, farb)}<div class="mo-season">${season}</div>`);
   },
 };
 export default occasion;

@@ -1,0 +1,15 @@
+{
+ "dataset":"subcategories",
+ "key":"sub_id",
+ "format":"jsonl",
+ "sorted_by":"sub_id",
+ "shard_rows":500,
+ "rows":697,
+ "bytes":145265,
+ "fields":["sub_id","name","slug","categories","pages","items","url"],
+ "built_by":"chasidut/scripts/build.py",
+ "shards":[
+  {"file":"ids-000004-1000329.jsonl","rows":500,"key_min":4,"key_max":1000329,"bytes":102495,"sha256":"d5b6ac828f8c5a97903c8cebff75453460c9c7f8a7bd9f4e9c31e5335dc43ac2"},
+  {"file":"ids-1000330-1000538.jsonl","rows":197,"key_min":1000330,"key_max":1000538,"bytes":42770,"sha256":"fd65c0fbfa06eb1bd60c66af37af7b9ff10059acd7d16eb0a4de69415231926e"}
+ ]
+}

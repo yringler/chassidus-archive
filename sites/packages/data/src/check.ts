@@ -50,13 +50,13 @@ const union = (...cs: Check[]): Check => (v, at, e) => {
   fail(e, at, 'one of the union members', v);
 };
 
-const src = lit('hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie');
+const src = lit('hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut');
 const audioSrc = lit('r2', 'hm', 'otzer', 'zichronos');
 const mode = lit('play', 'link', 'hide');
 const lang = lit('he', 'yi', 'en');
 const facet = lit(...FACETS);
 const bilingual = obj({ he: str, en: str });
-const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int, zichronos: int, mgourarie: int }, ['zichronos', 'mgourarie']);
+const bySrc = obj({ hm: int, otzer: int, gurari: int, baras: int, zichronos: int, mgourarie: int, chasidut: int }, ['zichronos', 'mgourarie', 'chasidut']);
 const totals = obj({ recordings: int, hours: num, speakers: int });
 
 export const PlaySourceC = obj({ src: audioSrc, url: str, mime: str, kbps: nul(num), id: str });
@@ -105,18 +105,30 @@ export const ZichronosSubjectC = obj({
   topics: sids, topic_speakers: arr(int), topic_method: nul(lit('derived_exact_name', 'hand_topic_table', 'hand_no_match')),
   refs: arr(obj({ pos: int, n: str, label: str, id: str, o: int, label_parts: arr(int), label_minutes: nul(int), label_heb_years: arr(int) })),
 });
+/** `RecordingDetail.chasidut` (pipeline d1-15). */
+export const ChasidutFieldsC = obj({
+  site_id: int, kind: lit('video', 'audio'), status: lit('live', 'removed'), last_seen: nul(str), page_url: str, description: nul(str), added: nul(str), views: nul(int),
+  category: nul(str), subcategory_id: nul(int), area: nul(obj({ key: str, method: lit('subcategory_map', 'item_map') })), speaker_method: nul(str), speaker_title: obj({ name: str, method: lit('title_speaker', 'title_speaker_name', 'title_speaker_surname', 'title_name_normalised', 'title_surname_unique', 'title_first_name_alias', 'title_name_hand') }), speaker_name: obj({ name: str, method: lit('title_speaker', 'title_name_grouped') }),
+  subject_methods: rec(lit('item_map', 'category_map', 'subcategory_map', 'subcategory_rule', 'title_classifier', 'title_day', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'farbrengen_class_year',
+    'dibur_subcategory', 'dibur_title', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar', 'piece_section', 'category_genre',
+    'dibur_subcategory_variant', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_subcategory_speaker', 'dibur_title_other_section', 'title_section')),
+  quality: arr(lit('stub', 'deleted', 'no_audio', 'duplicate')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),
+  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check'), tier: lit('A', 'B') })),
+}, ['speaker_title', 'speaker_name']);
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
-  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'none', 'sync', 'source'),
-  lang: nul(str), spoken_lang: nul(str), spoken_lang_method: nul(lit('otzer_lang', 'hm_library_en', 'otzer_match', 'override')), l: nul(lang), duration_s: nul(num), part_no: nul(num),
+  id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'override', 'none', 'sync', 'source', 'text_name', 'title_full_name', 'title_surname_unique', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand'),
+  lang: nul(str), spoken_lang: nul(str), spoken_lang_method: nul(lit('otzer_lang', 'hm_library_en', 'otzer_match', 'override', 'text_language_word', 'archive_match', 'speaker_majority', 'series_majority', 'owner_override', 'audio_check')), l: nul(lang), duration_s: nul(num), part_no: nul(num),
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),
   piece_method: nul(lit('dibur_year', 'dibur_only', 'none', 'hm_label', 'title', 'teacher', 'hemshech', 'hm_title', 'folder_ambiguous',
-    'chabadorg_title_year', 'chabadorg_toc_parsha', 'chabadorg_translit_year', 'cl_opening_year', 'cl_heading', 'toc_number', 'hb_opening', 'hm_lehavin', 'ls_sicha')), f: arr(int), series_id: nul(str),
+    'chabadorg_title_year', 'chabadorg_toc_parsha', 'chabadorg_translit_year', 'cl_opening_year', 'cl_heading', 'toc_number', 'hb_opening', 'hm_lehavin', 'ls_sicha',
+    'dibur_subcategory', 'dibur_title', 'dibur_title_new', 'ls_title', 'subcategory_map', 'subcategory_rule', 'item_map', 'category_map', 'title_classifier',
+    'dibur_subcategory_variant', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_subcategory_speaker', 'dibur_title_other_section')), f: arr(int), series_id: nul(str),
   tanya_cycle: nul(obj({ cycle: lit('regular', 'leap'), method: lit('hm_category_title'), hm_category_id: int })),
   hm_event: nul(obj({ label: str, label_method: lit('leaf', 'month_parent', 'parent_tail'), name: nul(str), hm_category_id: int })),
   tanya_portion: nul(obj({ tyid: int, chapters: arr(tanyaChapter) })),
-  part_no_method: lit('otzer_title_chelek', 'otzer_parts_list', 'hm_title'),
+  part_no_method: lit('otzer_title_chelek', 'otzer_parts_list', 'hm_title', 'title_chelek', 'title_dash_run'),
   class_kind: obj({ kind: lit('summary', 'supplement', 'course_part'), method: lit('title', 'hm_event_label', 'class_parts') }),
   occasion: obj({ label: str, cal: nul(str), method: lit('cal', 'hm_event_label') }),
   lesson: obj({ key: str, no: int, side: lit('a', 'b'), method: lit('hm_file_lesson_side', 'hm_file_lead_side', 'hm_file_part_side') }),
@@ -124,7 +136,7 @@ export const RecordingDetailC = obj({
   fills: rec(lit('section_parent', 'piece_work', 'piece_rows', 'cluster', 'title_work', 'work_genre', 'oz_subject_ideas', 'title_parsha')),
   title_method: lit('strip_bidi', 'strip_bidi_rlo_part'),
   rebbe_method: lit('piece_owner'),
-  cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk'), canonical: str, members: arr(str) })),
+  cluster: nul(obj({ id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk', 'chasidut_match'), canonical: str, members: arr(str) })),
   canonical: bool, xmatch_tier: nul(lit('A', 'B', 'C', 'X')), flags: arr(str), units: arr(obj({ uid: int, ord: int, pos: int, primary: bool }, ['pos', 'primary'])),
   series_ids: arr(obj({ id: str, method: lit('own', 'class_primary', 'cluster') })), series_pos: int, course: obj({ id: int, method: str }),
   ids: obj({
@@ -142,20 +154,24 @@ export const RecordingDetailC = obj({
     source_id: str, posted_at: nul(str), telegram_url: str,
   }, ['drive_modified', 'drive_modified_at', 'duplicate_of', 'class_date', 'class_time', 'class_date_method', 'source_id', 'posted_at', 'telegram_url'])),
   transcript: bool,
-  hemshech: obj({ hemshech: str, maamar: nul(str), method: lit('opening', 'opening_other_year', 'piece', 'hm_category', 'title', 'none') }),
+  hemshech: obj({ hemshech: str, maamar: nul(str), method: lit('opening', 'opening_other_year', 'piece', 'hm_category', 'opening_unquoted', 'title', 'none') }),
   title_part: obj({ stem: str, n: int, method: lit('hash', 'part_word', 'chelek', 'hm_file_part') }),
   mitzvos: obj({ p: arr(int), n: arr(int), method: lit('title') }),
   audio_kind: obj({ kind: lit('talk'), method: lit('title') }),
   zichronos: ZichronosFieldsC,
+  chasidut: ChasidutFieldsC,
   class_date: obj({
     taught_year: nul(int), recorded_date: nul(str), recorded_cal: nul(str), precision: nul(lit('day', 'hebrew_year')),
     method: nul(lit('hm_filename_date', 'hm_filename_farbrengen', 'hm_filename_year', 'title_date', 'title_year',
-      'filename_date', 'filename_year', 'id3_year', 'cluster')),
-    ceiling: nul(str), ceiling_method: nul(lit('otzer_upload', 'id3_date', 'id3_year', 'hm_file_modified')),
+      'filename_date', 'filename_year', 'id3_year', 'cluster', 'desc_gregorian_weekday', 'desc_gregorian', 'title_hebrew_date',
+      'title_hebrew_year', 'desc_hebrew_date', 'desc_hebrew_year', 'title_bare_year', 'desc_bare_year', 'title_shnas_year', 'title_short_year', 'desc_short_year', 'from_chasidut_copy')),
+    ceiling: nul(str), ceiling_method: nul(lit('otzer_upload', 'id3_date', 'id3_year', 'hm_file_modified', 'site_added')),
   }),
-}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos',
+  pass: obj({ key: str, year: int, pos: int, method: lit('section_restart', 'section_restart_upload', 'date_in_pass', 'from_chasidut_copy'), work: str, cycle: str }, ['work', 'cycle']),
+  event: obj({ key: str, method: lit('occasion_year', 'occasion_year_upload_day', 'occasion_year_part_split', 'occasion_upload_day', 'occasion_upload_day_part_split', 'from_chasidut_copy') }),
+}, ['hemshech', 'title_part', 'mitzvos', 'audio_kind', 'tanya_cycle', 'hm_event', 'tanya_portion', 'zichronos', 'chasidut',
   'part_no_method', 'class_kind', 'occasion', 'lesson', 'audio_status', 'fills', 'title_method', 'rebbe_method',
-  'series_ids', 'series_pos', 'course', 'class_date', 'spoken_lang_method']);
+  'series_ids', 'series_pos', 'course', 'class_date', 'spoken_lang_method', 'pass', 'event']);
 
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 
@@ -179,12 +195,13 @@ export const SeriesC = obj({
   label_parts: arr(str), hm_category_id: nul(int), units: nul(int), count: int, hours: num, r: arr(int), order: lit('section', 'part'),
   links: arr(obj({ id: str, tier: lit('A', 'B'), share: num, files_matched: int })), path: str,
   lang: nul(lang), segments: nul(arr(obj({ id: int, label: str, seg: nul(str) }))), series_no: nul(int), series_note: nul(str),
-  name: nul(str), name_method: nul(lit('hm_path', 'otzer_work_lang', 'teacher_folder', 'hm_path_work', 'hm_path_less_speaker', 'hm_shelf_speaker', 'otzer_subject_lang')),
+  name: nul(str), name_method: nul(lit('hm_path', 'otzer_work_lang', 'teacher_folder', 'hm_path_work', 'hm_path_less_speaker', 'hm_shelf_speaker', 'otzer_subject_lang', 'site_category_subcategory', 'site_category', 'title_numbered_run')),
   series_method: nul(lit('hm_series_label', 'hm_speaker_work', 'hm_class', 'hm_shelf', 'otzer_group', 'otzer_subject')),
   order_method: nul(lit('parsha_class_part', 'section_class_part', 'class_part')),
   start_section: nul(str), end_section: nul(str), sections_covered: nul(int), span_recordings: nul(int),
   span_method: nul(lit('members', 'scope')), series_ord: nul(int), series_ord_method: nul(lit('speaker_work_span')),
   mirror_of: str, mirror_method: lit('members_equal', 'members_subset'),
+  shape: nul(lit('course', 'section', 'topic', 'occasion', 'recurring', 'collection')), shape_method: nul(lit('category_map', 'subcategory_map')),
   teacher: nul(obj({
     collection: str, folder_path: str, language: nul(lang), book: nul(str), series: nul(str), part_min: nul(int), part_max: nul(int),
     missing_parts: arr(int), course: obj({ path: str, name: str }),
@@ -195,7 +212,7 @@ export const SeriesC = obj({
     'series_has_book', 'series_is_book'])),
 }, ['order', 'lang', 'segments', 'series_no', 'series_note', 'name', 'name_method', 'start_section', 'end_section',
   'sections_covered', 'span_recordings', 'span_method', 'series_ord', 'series_ord_method', 'series_method', 'order_method',
-  'mirror_of', 'mirror_method']);
+  'mirror_of', 'mirror_method', 'shape', 'shape_method']);
 
 export const PieceC = obj(
   { sid: str, i: int, label_he: nul(str), owner: nul(str), year: nul(int), r: arr(int), speakers: arr(int), kind: lit('maamar', 'sicha', 'category', 'label'),
@@ -205,7 +222,7 @@ export const PieceC = obj(
 );
 
 export const ClusterC = obj({
-  id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk'), members: arr(str), canonical: str,
+  id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk', 'chasidut_match'), members: arr(str), canonical: str,
   authors_differ: bool, langs_differ: bool, parts: (v, at, e) => void (v === true || fail(e, at, 'true', v)),
 }, ['parts']);
 
@@ -221,8 +238,8 @@ export const RetiredSeriesC = obj({ id: str, to: str, since: str, rule: str });
 
 export const CourseC = obj({
   id: int, speaker_id: int, method: str, name: nul(str), work: nul(str), r: arr(int), missing_parts: nul(arr(int)), ord: int,
-  key: str, subject: nul(str), year: nul(str), name_en: nul(str), name_en_method: nul(lit('subject_label', 'work_year_label')),
-}, ['key', 'subject', 'year', 'name_en', 'name_en_method']);
+  key: str, subject: nul(str), year: nul(str), name_en: nul(str), name_en_method: nul(lit('subject_label', 'work_year_label')), cycle: str,
+}, ['key', 'subject', 'year', 'name_en', 'name_en_method', 'cycle']);
 
 export const HemshechC = obj({
   key: str, work: str, name: bilingual, years: bilingual,

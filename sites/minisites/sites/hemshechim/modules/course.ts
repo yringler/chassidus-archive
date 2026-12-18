@@ -30,7 +30,7 @@ function bucketed(secs: Sec[], pre: string): Sec[] {
     const a = run[0] as Sec;
     const b = run[run.length - 1] as Sec;
     const body = run.map((x) => group(x.label, `${x.links ?? ''}${x.body ?? ''}`, { id: x.id, count: x.count, hours: x.hours, level: 3, open: false })).join('');
-    out.push({ id: `${pre}${i / size + 1}`, label: run.length > 1 ? `${strip(a.label)} – ${strip(b.label)}` : a.label, count: run.reduce((n, x) => n + x.count, 0), hours: a.hours !== undefined ? run.reduce((n, x) => n + (x.hours ?? 0), 0) : undefined, body });
+    out.push({ id: `${pre}${i / size + 1}`, label: run.length > 1 ? `${strip(a.label)} – ${strip(b.label)}` : a.label, count: run.reduce((n, x) => n + x.count, 0), hours: a.hours !== undefined ? Math.round(run.reduce((n, x) => n + (x.hours ?? 0), 0) * 10) / 10 : undefined, body });
   }
   return out;
 }
@@ -95,7 +95,7 @@ const course: ModuleDef = {
       const when = m ? ` <span class="hm-when">${whenHtml(m)}</span>` : '';
       const label = `${name}${when}${ch.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`;
       const list = ctx.list(ch.rows, { x: (r) => partLabel(start.get(r.id) ?? 0), toolbar: false, cls: 'ms-course' });
-      return { id: secId('m-', i < 0 ? 'other' : i + 1), label, count: all.length, hours: secs / 3600, body: list, links: link };
+      return { id: secId('m-', i < 0 ? 'other' : i + 1), label, count: all.length, hours: Math.round(secs / 360) / 10, body: list, links: link };
     });
     // Mostly one class per maamar: headings would outnumber rows, so one plain list.
     const thin = secs.filter((x) => x.count <= 1).length * 2 > secs.length;

@@ -115,12 +115,14 @@ describe.skipIf(!haveData)('the real build', () => {
     // the work slice's rows, canonical and not duplicates, are exactly the headline count
     const parts = j<WorkSlice>('slices/work/tanya.json').parts;
     const rows = Array.from({ length: parts }, (_, i) => j<WorkSlice>(workSlicePath('tanya', i + 1)).rows).flat();
-    expect(tanya.total?.recordings).toBe(rows.filter((d) => d.canonical && !d.teacher?.duplicate_of).length);
+    // chasidut stubs and deleted items (d1-15) are left out like duplicates
+    const weak = (d: { flags: string[] }): boolean => d.flags.includes('chasidut_stub') || d.flags.includes('chasidut_deleted');
+    expect(tanya.total?.recordings).toBe(rows.filter((d) => d.canonical && !d.teacher?.duplicate_of && !weak(d)).length);
     // `canonical` counts the rows that carry work:tanya itself, duplicates included; the total drops the duplicates
     // and adds rows that carry only a Tanya part or chapter. Since unified adds a section's parent work to the row
     // (data gap 9, `recording_facts` `section_parent`) the second set is nearly empty, so the total is at least
     // `canonical` less the duplicates (it was larger than `canonical` before).
-    const dupRows = rows.filter((d) => d.canonical && (d.teacher?.duplicate_of || d.flags.includes('zichronos_copy'))).length;
+    const dupRows = rows.filter((d) => d.canonical && (d.teacher?.duplicate_of || d.flags.includes('zichronos_copy') || weak(d))).length;
     expect(tanya.total?.recordings).toBeGreaterThanOrEqual(tanya.canonical - dupRows);
     // series 717 (Reb Yoel, Tanya by phone): chapter 6 before chapter 10
     const series = j<Series[]>(DATA_FILES.series);
@@ -166,7 +168,7 @@ describe.skipIf(!haveData)('the real build', () => {
 
   it('d1-9: series span and rank carried from unified', () => {
     const series = JSON.parse(readFileSync(join(a, DATA_FILES.series), 'utf8')) as Series[];
-    const unified = series.filter((s) => s.kind === 'series');
+    const unified = series.filter((s) => s.kind === 'series' && s.src !== 'chasidut');
     // series_ord: 1..N over the unified series once each; null on teacher folders
     expect(unified.map((s) => s.series_ord).sort((x, y) => (x ?? 0) - (y ?? 0))).toEqual(unified.map((_, i) => i + 1));
     expect(series.filter((s) => s.kind === 'teacher_folder').every((s) => s.series_ord === null && s.span_method === null)).toBe(true);
@@ -208,8 +210,9 @@ describe.skipIf(!haveData)('the real build', () => {
     const idx = j<RecordingIndex>(DATA_FILES.index);
     const z = idx.src.flatMap((s, o) => (s === 'zichronos' ? [o] : []));
     expect(z.length).toBe(916);
-    // the zichronos rows are the last ordinals, z-<site id>
-    expect(z[0]).toBe(idx.n - 916);
+    // the zichronos rows come last but for the chasidut rows (d1-15), z-<site id>
+    const nC = idx.src.filter((s) => s === 'chasidut').length;
+    expect(z[0]).toBe(idx.n - 916 - nC);
     expect(idx.id[z[0] as number]).toMatch(/^z-[a-z0-9-]+$/);
     // 405 pieces point at their full recording; 19 copies are dup rows
     expect(z.filter((o) => idx.pc?.[o] != null).length).toBe(405);

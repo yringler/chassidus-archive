@@ -9,7 +9,7 @@
     "/geula/404.html",
     "/geula/about/"
    ],
-   "pages": 103
+   "pages": 109
   },
   {
    "href": "/english/topics/moshiach/",
@@ -175,9 +175,11 @@
   {
    "href": "/moadim/",
    "from": [
-    "/geula/topics/bein-hametzarim/"
+    "/geula/topics/bein-hametzarim/",
+    "/geula/topics/bein-hametzarim/t36/",
+    "/geula/topics/bein-hametzarim/t58/"
    ],
-   "pages": 1
+   "pages": 7
   },
   {
    "href": "/moadim/07-11/",
@@ -195,12 +197,12 @@
     "/geula/404.html",
     "/geula/about/"
    ],
-   "pages": 103
+   "pages": 109
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 411,
+  "distinct": 469,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002627",
    "https://archive.shiurim.torahlearningtools.com/r/1002628",
@@ -212,6 +214,7 @@
  "source_links": {
   "chassidus-content.com": 235,
   "otzerhachassidus.com": 1,
+  "video.chasidut.net": 59,
   "www.chassidus.com": 1,
   "www.otzerhachassidus.com": 1
  }

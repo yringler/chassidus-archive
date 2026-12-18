@@ -28,7 +28,7 @@
     {"path": "/sefarim/", "module": "site:index", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
       "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "intro": {"he": "שיעוריו לפי ספר. תניא, ספר המאמרים מלוקט ודרך מצותיך לפי פרק וחלק; השאר כרשימה.", "en": "His classes by sefer. Tanya, Sefer HaMaamarim Melukat and Derech Mitzvosecha by chapter and part; the rest as a list."}}},
     {"path": "/sefarim/:key/", "module": "site:index", "params": {"by": "work", "where": {"has": ["work", "work:*"]}, "sort": "class", "chips": ["l"], "maamar": "/maamarim/:piece/"}},
-    {"path": "/sefarim/tanya/", "module": "site:toc", "params": {"work": "work:tanya", "hide_empty": true}, "title": {"he": "תניא", "en": "Tanya"}},
+    {"path": "/sefarim/tanya/", "module": "site:toc", "params": {"work": "work:tanya", "hide_empty": true, "whole": true}, "title": {"he": "תניא", "en": "Tanya"}},
     {"path": "/sefarim/tanya/likkutei-amarim/:n/", "module": "site:section", "params": {"work": "work:tanya/likkutei_amarim", "group": "series"}},
     {"path": "/sefarim/tanya/shaar-hayichud/:n/", "module": "site:section", "params": {"work": "work:tanya/shaar_hayichud", "group": "series"}},
     {"path": "/sefarim/tanya/igeres-hateshuva/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hateshuva", "group": "series"}},

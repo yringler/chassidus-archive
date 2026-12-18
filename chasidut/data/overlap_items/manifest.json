@@ -1,0 +1,15 @@
+{
+ "dataset":"overlap_items",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":1000,
+ "rows":1311,
+ "bytes":273937,
+ "fields":["key","kind","id","unified_speaker_id","status","method","otzer_media_id","rids","hm_rids","size_diff","dur_diff","audio_score"],
+ "built_by":"chasidut/scripts/overlap.py",
+ "shards":[
+  {"file":"ids-000064-008903.jsonl","rows":1000,"key_min":64,"key_max":8903,"bytes":208849,"sha256":"a78f30414dfe15aa3caf33b50bb1d3e7b8c802427631e94ec2aa7fc4ae73909d"},
+  {"file":"ids-008906-015081.jsonl","rows":311,"key_min":8906,"key_max":15081,"bytes":65088,"sha256":"3e8c82e1bbdd45c2731a2ada1e5d78ea7b4a6b78283d222a0c9735b94c86da20"}
+ ]
+}

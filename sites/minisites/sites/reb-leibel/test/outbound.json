@@ -9,7 +9,7 @@
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 138
+   "pages": 139
   },
   {
    "href": "/hemshechim/",
@@ -257,13 +257,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/3836d18731/",
-   "from": [
-    "/reb-leibel/sefarim/likkutei-torah/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/3ae13af4db/",
    "from": [
     "/reb-leibel/sefarim/likkutei-torah/"
@@ -363,6 +356,13 @@
   },
   {
    "href": "/maamarim/m/7e758e552f/",
+   "from": [
+    "/reb-leibel/sefarim/torah-or/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/8184c51d67/",
    "from": [
     "/reb-leibel/sefarim/torah-or/"
    ],
@@ -564,12 +564,12 @@
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 138
+   "pages": 139
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 753,
+  "distinct": 730,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/100",
    "https://archive.shiurim.torahlearningtools.com/r/1000",
@@ -580,6 +580,7 @@
  },
  "source_links": {
   "chassidus-content.com": 618,
-  "otzerhachassidus.com": 1
+  "otzerhachassidus.com": 1,
+  "video.chasidut.net": 18
  }
 }

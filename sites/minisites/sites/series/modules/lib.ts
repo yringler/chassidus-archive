@@ -1,21 +1,29 @@
 /**
  * Helpers shared by the series site's modules (not a module: no route names it).
  *
- * A *course* is one unified series (`series.json`, kind "series", src hm/otzer) with its
- * canonical rows. Courses of 20 h or more are the catalogue; 10–20 h are "shorter courses".
- * Hours, counts, gaps and orders are all computed here from dist/data/v1 at build time.
+ * A *course* (docs/minisites/series.md "Replan 2026-12", owner decision 2026-12-17) is, for a
+ * canonical row of hm, otzer or chasidut (stubs and deleted pages left out):
+ *   - its **pass** when it has one (`RecordingDetail.pass`, the `courses.json` object of method
+ *     `pass` named by `RecordingDetail.course`): one teacher's run through a work in one year;
+ *   - else its series (`series.json`, kind "series"): hm and otzer series as before, a chasidut
+ *     series only when `Series.shape` is `course` (halacha subjects, farbrengen occasions,
+ *     chapters, recurring texts and collections stay out).
+ * A teacher's passes through one work share `pass.cycle`: two or more of them are a **cycle**, one
+ * catalogue entry with its own page (`/cycle/:cycle/`). Courses of 20 h or more are the
+ * catalogue; 10–20 h are "shorter courses"; every pass of a cycle has a course page, whatever its
+ * length. Hours, counts, gaps and orders are all computed here from dist/data/v1 at build time.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Bilingual, LangCode, RecordingDetail, Series, SeriesSegment } from '@tlt/data/types';
+import { DATA_FILES, type Bilingual, type Course as DataCourse, type LangCode, type RecordingDetail, type Series, type SeriesSegment } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { DEFAULT_OUT } from '../../../build/paths';
-import { select } from '../../../build/select';
+import { select, type TopSelect } from '../../../build/select';
 import { hebNum, hours, num } from '../../../framework/shared/format';
-import { PAGE_BYTES, PAGE_SIZE, rowBytes } from '../../../framework/modules/util';
+import { hebYear, PAGE_BYTES, PAGE_SIZE, rowBytes } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
 
 export type Params = Record<string, unknown>;
@@ -44,15 +52,37 @@ export interface ClassGroup {
   key: string;
   /** Class title as the source gives it (a data string), or null. */
   title: string | null;
+  /** A pass's chapter: the subject the class group is headed by (its label is the heading), or null. */
+  sid?: string | null;
   stations: Station[];
   /** Canonical rows in station order. */
   rows: RecordingDetail[];
   gaps: number;
 }
 
+/** A pass course's own fields (`RecordingDetail.pass`, its `courses.json` object). */
+export interface PassInfo {
+  /** `pass.key`: compared whole, never split. */
+  key: string;
+  year: number;
+  /** `pass.work`, `pass.cycle`. */
+  work: string | null;
+  cycle: string | null;
+  /** `courses.json`: `id`, `name`, `name_en`. */
+  courseId: number;
+  name: string | null;
+  name_en: string | null;
+}
+
 export interface Course {
+  /** The series id; `p<courses.json id>` for a pass; `y-<cycle slug>` for a cycle. */
   id: string;
-  s: Series;
+  kind: 'series' | 'pass' | 'cycle';
+  /** The series (kind `series` only). */
+  s: Series | null;
+  pass: PassInfo | null;
+  /** A cycle's passes, by year. */
+  passes: Course[];
   /** Canonical rows in course order (the listed classes). */
   rows: RecordingDetail[];
   classes: ClassGroup[];
@@ -80,7 +110,15 @@ export function lineOf(id: string): number {
   return (h % 6) + 1;
 }
 
-function classKey(r: RecordingDetail): string {
+function classKey(ctx: SiteCtx, r: RecordingDetail): string {
+  // chasidut.net rows have no units: their class is their course (`RecordingDetail.course`: a maamar, a
+  // section), else the section of level `maamar` they are on (`Subject.level`: a hemshech maamar with no
+  // course, Gopin's וישלח יעקב), else none (`k-`). A chapter-level section alone does not make a class.
+  if (r.src === 'chasidut') {
+    if (r.course) return `k${r.course.id}`;
+    const m = r.section.find((x) => ctx.subject(x)?.level === 'maamar');
+    return m ? `s${m}` : 'k-';
+  }
   if (r.src === 'otzer' && r.ids.otzer_shiur_id !== null) return `o${r.ids.otzer_shiur_id}`;
   const u = r.units[0];
   return u ? `u${u.uid}` : `r${r.id}`;
@@ -90,6 +128,13 @@ function classTitle(ctx: SiteCtx, key: string, members: RecordingDetail[]): stri
   const first = members[0];
   if (!first) return null;
   let t: string | null = null;
+  if (key.startsWith('k')) {
+    // A chasidut class (`k<course id>@<n>`): its course's name (`courses.json`); rows on no course (`k-@<n>`) have none.
+    const id = key.slice(1).split('@')[0] as string;
+    if (id === '-') return null;
+    const o = courseObjects(ctx).get(Number(id));
+    return o?.name ?? null;
+  }
   if (key.startsWith('u') || key.startsWith('o')) {
     const uid = first.units.find((u) => `u${u.uid}` === key || first.src === 'otzer')?.uid;
     t = uid !== undefined ? (ctx.model.units.get(uid)?.title ?? null) : null;
@@ -119,9 +164,20 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
   const members = s.r.map((o) => ctx.model.rows[o]).filter((r): r is RecordingDetail => r !== undefined);
   for (const r of canon) if (!pos.has(r.o)) members.push(r);
   const groups = new Map<string, RecordingDetail[]>();
-  for (const r of members) {
+  // A chasidut series has no units: a class is a run of consecutive rows (series order) with one course
+  // (`RecordingDetail.course`: a maamar or a section), so a maamar taught again later in the series (Or HaTorah
+  // c-aeesv992: הגידה לי three times) is a class each time, and rows on no course split where a course comes
+  // between them. Key `<classKey>@<n>`. hm and otzer classes are their unit, wherever their rows sit.
+  const runs = s.src === 'chasidut';
+  const seq = runs ? [...members].sort((a, b) => (pos.get(a.o) ?? 1e9) - (pos.get(b.o) ?? 1e9) || a.o - b.o) : members;
+  let prev: string | null = null;
+  let n = 0;
+  for (const r of seq) {
     if (!canonIds.has(r.id) && r.canonical) continue; // a canonical row of another series: not ours
-    const k = classKey(r);
+    const base = classKey(ctx, r);
+    if (runs && base !== prev) n++;
+    prev = base;
+    const k = runs ? `${base}@${n}` : base;
     groups.set(k, [...(groups.get(k) ?? []), r]);
   }
   const first = (l: RecordingDetail[]) => Math.min(...l.map((r) => pos.get(r.o) ?? 1e9));
@@ -136,7 +192,8 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
       const c = r.cluster ? (ctx.model.byId.get(r.cluster.canonical) ?? null) : null;
       return { kind: 'copy', r, canon: c, part: r.part_no };
     };
-    const allNumbered = ms.every((r) => r.part_no !== null && r.part_no > 0);
+    // chasidut.net part numbers restart in every maamar and a class may hold several: they are not a numbering to check.
+    const allNumbered = s.src !== 'chasidut' && ms.every((r) => r.part_no !== null && r.part_no > 0);
     const maxPart = allNumbered ? Math.max(...ms.map((r) => r.part_no as number)) : 0;
     const missing: number[] = [];
     if (allNumbered) {
@@ -161,12 +218,16 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
       }
       gaps += missing.length;
     } else {
-      const byOrd = [...ms].sort((a, b) => (ordIn(a, key) ?? 1e6) - (ordIn(b, key) ?? 1e6) || (a.part_no ?? 1e6) - (b.part_no ?? 1e6) || (pos.get(a.o) ?? 0) - (pos.get(b.o) ?? 0));
+      const byOrd = s.src === 'chasidut'
+        ? [...ms].sort((a, b) => (pos.get(a.o) ?? 1e9) - (pos.get(b.o) ?? 1e9) || a.o - b.o)
+        : [...ms].sort((a, b) => (ordIn(a, key) ?? 1e6) - (ordIn(b, key) ?? 1e6) || (a.part_no ?? 1e6) - (b.part_no ?? 1e6) || (pos.get(a.o) ?? 0) - (pos.get(b.o) ?? 0));
       stations = byOrd.map(st);
     }
     const rows = stations.flatMap((x) => (x.kind === 'row' ? [x.r] : []));
     if (!rows.length && !stations.some((x) => x.kind === 'copy')) continue;
-    classes.push({ key, title: classTitle(ctx, key, ms), stations, rows, gaps: trust ? missing.length : 0 });
+    // A chasidut class keyed by its section (`s<sid>@<n>`) is headed by that subject's label.
+    const sec = key.startsWith('s') && s.src === 'chasidut' ? key.slice(1).split('@')[0] as string : null;
+    classes.push({ key, title: sec ? null : classTitle(ctx, key, ms), ...(sec ? { sid: sec } : {}), stations, rows, gaps: trust ? missing.length : 0 });
   }
   const rows = classes.flatMap((c) => c.rows);
   const seconds = rows.reduce((a, r) => a + (r.duration_s ?? 0), 0);
@@ -175,13 +236,16 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
   const speaker = s.speaker_id ?? ([...sp].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null);
   return {
     id: s.id,
+    kind: 'series',
     s,
+    pass: null,
+    passes: [],
     rows,
     classes,
     seconds,
     gaps,
     copies,
-    numbered: rows.length ? rows.filter((r) => r.part_no !== null).length / rows.length : 0,
+    numbered: s.src === 'chasidut' || !rows.length ? 0 : rows.filter((r) => r.part_no !== null).length / rows.length,
     library: s.src === 'otzer' && (s.units ?? 0) > LIBRARY_CLASSES,
     l: langOf(rows),
     speaker,
@@ -191,25 +255,129 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
   };
 }
 
-/** Every course of 10 h or more (canonical hm + otzer rows), longest first. */
+/** The site's rows: canonical hm, otzer and chasidut rows, no chasidut stub or deleted page (site.json `select`). */
+const SOURCES = new Set(['hm', 'otzer', 'chasidut']);
+const OUT_FLAGS = ['chasidut_stub', 'chasidut_deleted'];
+function siteRows(ctx: SiteCtx): RecordingDetail[] {
+  return ctx.cache('sr:rows', () => ctx.model.rows.filter((r) => r.canonical && SOURCES.has(r.src) && !OUT_FLAGS.some((f) => r.flags.includes(f))));
+}
+
+/** `courses.json` objects by id (absent file: none). */
+function courseObjects(ctx: SiteCtx): Map<number, DataCourse> {
+  return ctx.cache('sr:courseobj', () => {
+    const f = join(ctx.model.dir, DATA_FILES.courses);
+    if (!existsSync(f)) return new Map<number, DataCourse>();
+    return new Map((JSON.parse(readFileSync(f, 'utf8')) as DataCourse[]).map((c) => [c.id, c]));
+  });
+}
+
+/** Whether a series is a course: hm/otzer `kind` series; a chasidut series when `Series.shape` is `course`. */
+export function seriesIsCourse(s: Series): boolean {
+  if (s.kind !== 'series') return false;
+  return s.src !== 'chasidut' || s.shape === 'course';
+}
+
+/** The course a row belongs to: its pass (`p<id>`) when it has one, else its series when that is a course. */
+export function courseKeyOf(ctx: SiteCtx, r: RecordingDetail): string | null {
+  if (r.pass && r.course?.method === 'pass') return `p${r.course.id}`;
+  if (r.pass) return null;
+  const s = r.series_id ? ctx.model.series.get(r.series_id) : undefined;
+  return s && seriesIsCourse(s) ? s.id : null;
+}
+
+/** The deepest section of a row (ties: the lower `Subject.ord`), the pass's chapter heading. */
+function chapterOf(ctx: SiteCtx, r: RecordingDetail): string | null {
+  let best: string | null = null;
+  let bd = -1;
+  let bo = 0;
+  for (const sid of r.section) {
+    const d = depth(ctx, sid);
+    const o = ctx.subject(sid)?.ord ?? 0;
+    if (d > bd || (d === bd && o < bo)) { best = sid; bd = d; bo = o; }
+  }
+  return best;
+}
+
+/** A pass: its rows in `pass.pos` order, a class group per run of rows on one chapter (`section`). */
+function buildPass(ctx: SiteCtx, info: PassInfo, canon: RecordingDetail[]): Course {
+  const rows = [...canon].sort((a, b) => (a.pass?.pos ?? 0) - (b.pass?.pos ?? 0) || a.o - b.o);
+  const classes: ClassGroup[] = [];
+  for (const r of rows) {
+    const ch = chapterOf(ctx, r);
+    const last = classes[classes.length - 1];
+    const st: Station = { kind: 'row', r, part: r.part_no };
+    if (last && last.sid === ch) {
+      last.stations.push(st);
+      last.rows.push(r);
+    } else classes.push({ key: `k${classes.length + 1}`, title: null, sid: ch, stations: [st], rows: [r], gaps: 0 });
+  }
+  const seconds = rows.reduce((a, r) => a + (r.duration_s ?? 0), 0);
+  const sp = new Map<number, number>();
+  for (const r of rows) if (r.speaker_id !== null) sp.set(r.speaker_id, (sp.get(r.speaker_id) ?? 0) + 1);
+  const id = `p${info.courseId}`;
+  return {
+    id, kind: 'pass', s: null, pass: info, passes: [], rows, classes, seconds, gaps: 0, copies: 0,
+    // A pass is ordered by `pass.pos`, not by part numbers: no gaps are counted.
+    numbered: 0, library: false, l: langOf(rows), speaker: [...sp].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+    work: info.work, line: lineOf(info.cycle ?? id), long: seconds >= LONG_S,
+  };
+}
+
+/** URL segment of a cycle key: its characters other than letters and digits become `-` (a slug, not a split). */
+export function cycleSlug(key: string): string {
+  return key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function buildCycle(key: string, passes: Course[]): Course {
+  const ps = [...passes].sort((a, b) => (a.pass?.year ?? 0) - (b.pass?.year ?? 0) || (a.pass?.key ?? '').localeCompare(b.pass?.key ?? ''));
+  const rows = ps.flatMap((p) => p.rows);
+  const first = ps[0] as Course;
+  return {
+    id: `y-${cycleSlug(key)}`, kind: 'cycle', s: null, pass: null, passes: ps, rows, classes: [],
+    seconds: ps.reduce((a, p) => a + p.seconds, 0), gaps: 0, copies: 0, numbered: 0, library: false,
+    l: langOf(rows), speaker: first.speaker, work: first.work, line: lineOf(key),
+    // In the catalogue when one of its passes is a course of 20 h or more.
+    long: ps.some((p) => p.long),
+  };
+}
+
+/**
+ * Every course with a page, longest first: series courses of 10 h or more, and every pass of a
+ * cycle or a single pass of 10 h or more. Passes under 10 h have a page because their cycle links them.
+ */
 export function allCourses(ctx: SiteCtx): Course[] {
   return ctx.cache('sr:courses', () => {
-    const canon = select(ctx.model.rows, {}, ctx.env);
     const by = new Map<string, RecordingDetail[]>();
-    for (const r of canon) if (r.series_id) by.set(r.series_id, [...(by.get(r.series_id) ?? []), r]);
-    const out: Course[] = [];
-    for (const [id, rs] of by) {
-      const s = ctx.model.series.get(id);
-      if (!s || s.kind !== 'series') continue;
-      if (rs.reduce((a, r) => a + (r.duration_s ?? 0), 0) < SHORT_S) continue;
-      out.push(buildCourse(ctx, s, rs));
+    for (const r of siteRows(ctx)) {
+      const k = courseKeyOf(ctx, r);
+      if (k) by.set(k, [...(by.get(k) ?? []), r]);
     }
+    const objs = courseObjects(ctx);
+    const series: Course[] = [];
+    const passes: Course[] = [];
+    for (const [id, rs] of by) {
+      if (id.startsWith('p') && rs[0]?.pass) {
+        const p = rs[0].pass;
+        const o = objs.get(Number(id.slice(1)));
+        passes.push(buildPass(ctx, { key: p.key, year: p.year, work: p.work ?? o?.work ?? null, cycle: p.cycle ?? o?.cycle ?? null, courseId: Number(id.slice(1)), name: o?.name ?? null, name_en: o?.name_en ?? null }, rs));
+        continue;
+      }
+      const s = ctx.model.series.get(id);
+      if (!s) continue;
+      if (rs.reduce((a, r) => a + (r.duration_s ?? 0), 0) < SHORT_S) continue;
+      series.push(buildCourse(ctx, s, rs));
+    }
+    const cyc = new Map<string, Course[]>();
+    for (const p of passes) if (p.pass?.cycle) cyc.set(p.pass.cycle, [...(cyc.get(p.pass.cycle) ?? []), p]);
+    const inCycle = (p: Course) => (cyc.get(p.pass?.cycle ?? '')?.length ?? 0) >= 2;
+    const out = [...series, ...passes.filter((p) => inCycle(p) || p.seconds >= SHORT_S)];
     out.sort((a, b) => b.seconds - a.seconds || a.id.localeCompare(b.id));
-    // The site's `select` names the 20 h series so the registry counts them; say when it drifts.
-    const sel = new Set(ctx.rows.map((r) => r.series_id));
+    // The site's `select` names the 20 h courses (series ids, pass keys) so the registry counts them; say when it drifts.
+    const key = (c: Course) => (c.kind === 'pass' ? `pass:${c.pass?.key}` : c.id);
+    const sel = new Set(ctx.rows.map((r) => (r.pass ? `pass:${r.pass.key}` : r.series_id)));
     const long = out.filter((c) => c.long);
-    const drift = long.filter((c) => !sel.has(c.id)).map((c) => c.id);
-    const extra = [...sel].filter((id) => id && !long.some((c) => c.id === id));
+    const drift = long.filter((c) => !sel.has(key(c))).map(key);
+    const extra = [...sel].filter((id) => id && !long.some((c) => key(c) === id));
     if (ctx.base === '/series' && (drift.length || extra.length)) {
       console.warn(`series: site.json select is out of date with the 20 h rule (missing ${drift.join(',') || '–'}; extra ${extra.join(',') || '–'}). The pages follow the rule; update select for the registry count.`);
     }
@@ -217,10 +385,56 @@ export function allCourses(ctx: SiteCtx): Course[] {
   });
 }
 
+/** The cycles (two or more passes sharing `pass.cycle`), most hours first. */
+export function allCycles(ctx: SiteCtx): Course[] {
+  return ctx.cache('sr:cycles', () => {
+    const m = new Map<string, Course[]>();
+    for (const c of allCourses(ctx)) if (c.kind === 'pass' && c.pass?.cycle) m.set(c.pass.cycle, [...(m.get(c.pass.cycle) ?? []), c]);
+    return [...m].filter(([, ps]) => ps.length >= 2).map(([k, ps]) => buildCycle(k, ps)).sort((a, b) => b.seconds - a.seconds || a.id.localeCompare(b.id));
+  });
+}
+
+/** The cycle a pass is in, or undefined. */
+export function cycleOf(ctx: SiteCtx, c: Course): Course | undefined {
+  return ctx.cache('sr:cycleOf', () => {
+    const m = new Map<string, Course>();
+    for (const y of allCycles(ctx)) for (const p of y.passes) m.set(p.id, y);
+    return m;
+  }).get(c.id);
+}
+
+/**
+ * The catalogue's entries: series courses, cycles (one entry for their passes) and passes in no
+ * cycle, of 10 h or more; longest first. A cycle is a 20 h entry when one of its passes is.
+ */
+export function entries(ctx: SiteCtx): Course[] {
+  return ctx.cache('sr:entries', () => {
+    const solo = allCourses(ctx).filter((c) => c.kind === 'series' || (c.kind === 'pass' && !cycleOf(ctx, c)));
+    return [...solo, ...allCycles(ctx)].sort((a, b) => b.seconds - a.seconds || a.id.localeCompare(b.id));
+  });
+}
+
+/** Courses (series and passes, each pass on its own) of 20 h or more: the hero's and the registry's count. */
 export const longCourses = (ctx: SiteCtx): Course[] => allCourses(ctx).filter((c) => c.long);
-export const shortCourses = (ctx: SiteCtx): Course[] => allCourses(ctx).filter((c) => !c.long);
+export const longEntries = (ctx: SiteCtx): Course[] => entries(ctx).filter((c) => c.long);
+export const shortEntries = (ctx: SiteCtx): Course[] => entries(ctx).filter((c) => !c.long);
 export function courseById(ctx: SiteCtx, id: string): Course | undefined {
-  return ctx.cache('sr:byId', () => new Map(allCourses(ctx).map((c) => [c.id, c]))).get(id);
+  return ctx.cache('sr:byId', () => new Map([...allCourses(ctx), ...allCycles(ctx)].map((c) => [c.id, c]))).get(id);
+}
+/** The course page a canonical row is listed on (its pass, else its series), or undefined. */
+export function courseOfRow(ctx: SiteCtx, r: RecordingDetail): Course | undefined {
+  const k = courseKeyOf(ctx, r);
+  return k ? courseById(ctx, k) : undefined;
+}
+
+/** "5772" / "תשע״ב" (chrome spans). */
+export function yearHtml(y: number): string {
+  return `<span class="ui-en">${y}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(y)}</span>`;
+}
+/** A cycle's first and last pass years. */
+export function cycleYears(c: Course): [number, number] {
+  const ys = c.passes.map((p) => p.pass?.year ?? 0);
+  return [Math.min(...ys), Math.max(...ys)];
 }
 
 // --- labels --------------------------------------------------------------------
@@ -234,7 +448,26 @@ export interface Label { html: string; plain: Bilingual; qual: string }
  */
 export function courseLabel(ctx: SiteCtx, c: Course): Label {
   return ctx.cache(`sr:label:${c.id}`, () => {
-    const s = c.s;
+    const sep0 = ' <span class="ms-sep" aria-hidden="true">·</span> ';
+    if (c.kind === 'pass' && c.pass) {
+      // The work (`pass.work`) and the year (`pass.year`). Not the course object's `name` / `name_en`: on build
+      // 50fba61154c0e76f they name the year before `pass.year` (a data gap, docs/minisites/series.md "Built 2026-12").
+      const p = c.pass;
+      const w = c.work ? ctx.subject(c.work) : undefined;
+      const he = `${w?.label_he ?? w?.label_en ?? c.work ?? ''} ${hebYear(p.year)}`;
+      const en = `${w?.label_en ?? w?.label_he ?? c.work ?? ''} ${p.year}`;
+      const html = `${c.work ? ctx.subjectHtml(c.work) : ''}${sep0}${yearHtml(p.year)}`;
+      return { html, plain: { he, en }, qual: yearHtml(p.year) };
+    }
+    if (c.kind === 'cycle') {
+      const [a, z] = cycleYears(c);
+      const w = c.work ? ctx.subject(c.work) : undefined;
+      const qual = `${bi('Yearly cycle', 'מחזור שנתי')} <span class="sr-q"><span class="num">${num(c.passes.length)}</span> ${bi('passes', 'מחזורים')}, ${yearHtml(a)}–${yearHtml(z)}</span>`;
+      const he = `${w?.label_he ?? c.work ?? ''} · מחזור שנתי ${hebYear(a)}–${hebYear(z)}`;
+      const en = `${w?.label_en ?? w?.label_he ?? c.work ?? ''} · Yearly cycle ${a}–${z}`;
+      return { html: `${c.work ? ctx.subjectHtml(c.work) : ''}${sep0}${qual}`, plain: { he, en }, qual };
+    }
+    const s = c.s as Series;
     const sub = c.work ? ctx.subject(c.work) : undefined;
     const workHe = sub?.label_he ?? null;
     const workEn = sub?.label_en ?? workHe;
@@ -289,6 +522,7 @@ export function workKey(sid: string): string {
 }
 
 export function courseHref(ctx: SiteCtx, id: string): string | null {
+  if (id.startsWith('y-')) return ctx.href('site:cycle', () => true, { cycle: id.slice(2) });
   return ctx.href('site:course', () => true, { series: id });
 }
 export function seferHref(ctx: SiteCtx, work: string | null): string | null {
@@ -317,6 +551,7 @@ export const T = {
   teacher: ['Teacher', 'מגיד שיעור'] as [string, string],
   sefer: ['Sefer', 'ספר'] as [string, string],
   language: ['Language', 'שפה'] as [string, string],
+  years: ['Years', 'שנים'] as [string, string],
   length: ['Length', 'אורך'] as [string, string],
   hoursH: ['Hours', 'שעות'] as [string, string],
   classesH: ['Classes', 'שיעורים'] as [string, string],

@@ -22,7 +22,7 @@
         {"href": "/hemshechim/", "label": {"he": "המשכים", "en": "Hemshechim"}, "sub": {"he": "המאמרים שלימד מהמשך תרס\"ו ותער\"ב", "en": "The maamarim he taught of Samach-Vav and Ayin-Beis"}, "where": {"any": [{"has": ["work", "work:hemshech_samach_vav"]}, {"has": ["work", "work:hemshech_ayin_beis"]}]}},
         {"href": "/maamarim/", "label": {"he": "מאמרים", "en": "Maamarim"}, "sub": {"he": "לפי הרבי שאמרם ולפי שנה", "en": "By the Rebbe who said them, and year"}, "where": {"all": [{"not": {"eq": ["piece_sid", null]}}, {"not": {"like": ["piece_sid", "piece:none:*"]}}, {"not": {"has": ["flags", "piece_not_maamar"]}}]}},
         {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "התוועדות סוכות שלו, שנה אחר שנה", "en": "His Sukkos farbrengen, year by year"}, "where": {"has": ["genre", "genre:farbrengen"]}},
-        {"href": "/inyanim/", "label": {"he": "ענינים", "en": "Inyanim"}, "sub": {"he": "שיעורים על תפילה, תשובה ומועדים", "en": "Classes on tefila, teshuva and the yomim tovim"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}},
+        {"href": "/inyanim/", "label": {"he": "ענינים", "en": "Inyanim"}, "sub": {"he": "שיעורים על תפילה, תשובה ומועדים", "en": "Classes on tefila, teshuva and the yomim tovim"}, "where": {"all": [{"any": [{"src": "otzer"}, {"all": [{"src": "chasidut"}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}]}, {"not": {"has": ["work", "work:*"]}}]}},
         {"href": "/yiddish/", "label": {"he": "אידיש", "en": "Yiddish"}, "sub": {"he": "שיעוריו באידיש, מלבד ההתוועדויות", "en": "His classes in Yiddish, besides the farbrengens"}, "where": {"all": [{"eq": ["l", "yi"]}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}}
       ],
       "start": {
@@ -81,7 +81,7 @@
     {"path": "/farbrengens/", "module": "site:sefer", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
       "params": {"where": {"has": ["genre", "genre:farbrengen"]}, "by": "year", "tag": "occasion", "intro": {"he": "באידיש, לפי שנה, האחרונה ראשונה. רובן התוועדויות סוכות.", "en": "In Yiddish, by year, latest first. Most are his Sukkos farbrengens."}}},
     {"path": "/inyanim/", "module": "site:sefer", "title": {"he": "ענינים", "en": "Inyanim"},
-      "params": {"where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, "by": "occasion", "chips": true, "intro": {"he": "שיעורים שאינם על ספר אחד: לפי הזמן בשנה או הנושא.", "en": "Classes not on one sefer: by the time of year or the subject."}}},
+      "params": {"where": {"all": [{"any": [{"src": "otzer"}, {"all": [{"src": "chasidut"}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}]}, {"not": {"has": ["work", "work:*"]}}]}, "by": "occasion", "chips": true, "intro": {"he": "שיעורים שאינם על ספר אחד: לפי הזמן בשנה או הנושא.", "en": "Classes not on one sefer: by the time of year or the subject."}}},
     {"path": "/yiddish/", "module": "site:sefer", "title": {"he": "אידיש", "en": "Yiddish"},
       "params": {"where": {"all": [{"eq": ["l", "yi"]}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}, "by": "work", "intro": {"he": "שיעוריו באידיש, לפי ספר. ההתוועדויות בעמוד משלהן.", "en": "His classes in Yiddish, by sefer. The farbrengens have their own page."}}},
 

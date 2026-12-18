@@ -4,11 +4,13 @@
  * recordings of every maamar, the section rows not tied to a maamar, and the sefer order of
  * all rows (for a teacher's run). Not a route module; the site's modules import it.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import { orderIn } from '../../../build/derive';
+import { SITES_DIR } from '../../../build/paths';
+import { bySeries, bySpeaker, hebYear, secId, sections, seriesTitle, type Sec } from '../../../framework/modules/util';
 
 export interface SectionDef { key: string; sid: string | null; also?: string[]; name: Bilingual; parsha?: string; uncertain?: string; pieces: string[] }
 export interface PartDef { name: Bilingual; chumash?: string; uncertain?: string; sections: SectionDef[] }
@@ -20,7 +22,7 @@ export interface SectionAt { def: SectionDef; part: number; pieces: PieceAt[]; l
 export interface SeferAt {
   def: SeferDef;
   sections: SectionAt[];
-  /** Rows of the sefer with neither a listed maamar nor a section. */
+  /** Rows of the sefer with neither a placed maamar nor a section (listed on `/<sefer>/more/`). */
   other: RecordingDetail[];
   rows: RecordingDetail[];
   /** Pieces in the data that the order file does not list (placed by majority; printed by the build). */
@@ -77,7 +79,10 @@ export function sefer(ctx: SiteCtx, key: string): SeferAt {
     };
     const other: RecordingDetail[] = [];
     const unlisted: string[] = [];
-    for (const r of rows) {
+    // Two passes: a row with a maamar but no section (12 HM, a few chasidut.net) finds its maamar once
+    // another row of that maamar has placed it, whatever the rows' order.
+    const later: RecordingDetail[] = [];
+    const place = (r: RecordingDetail, final: boolean): void => {
       const own = r.piece_sid !== null && r.piece_sid.startsWith(`piece:${w}:`);
       let hit = own ? byPiece.get(r.piece_sid as string) : undefined;
       if (!hit && own) {
@@ -93,14 +98,18 @@ export function sefer(ctx: SiteCtx, key: string): SeferAt {
       if (hit) {
         (hit[0].pieces[hit[1]] as PieceAt).rows.push(r);
         hit[0].rows.push(r);
-        continue;
+        return;
       }
       const at = leaf(r);
       if (at) {
         at.loose.push(r);
         at.rows.push(r);
-      } else other.push(r);
-    }
+      } else if (own && !final) later.push(r);
+      else other.push(r);
+    };
+    for (const r of rows) place(r, false);
+    for (const r of later) place(r, true);
+    other.sort((a, b) => a.o - b.o);
     for (const s of sections) {
       for (const p of s.pieces) p.rows.sort(classOrder);
       s.loose.sort(classOrder);
@@ -140,6 +149,10 @@ export function sectionHref(ctx: SiteCtx, sf: string, sec: SectionDef): string {
 export function pieceHref(ctx: SiteCtx, sf: string, sec: SectionDef, p: PieceAt): string {
   return `${ctx.base}/${sf}/${encodeURIComponent(sec.key)}/${encodeURIComponent(p.key)}/`;
 }
+/** The sefer's page of rows with no section and no placed maamar. */
+export function moreHref(ctx: SiteCtx, sf: string): string {
+  return `${ctx.base}/${sf}/more/`;
+}
 export function teacherHref(ctx: SiteCtx, speaker: number): string {
   return `${ctx.base}/teachers/${speaker}/`;
 }
@@ -169,4 +182,55 @@ export function hrs(seconds: number): string {
 }
 export function secs(rows: RecordingDetail[]): number {
   return rows.reduce((s, r) => s + (r.duration_s ?? 0), 0);
+}
+
+/** A row's year (`class_date.taught_year`) as a row label, when the data has one. */
+export function yearX(r: RecordingDetail): [string, string] | null {
+  const y = r.class_date?.taught_year ?? null;
+  return y === null ? null : [String(y), hebYear(y)];
+}
+
+/** Loose lists (a section's classes on no maamar, a sefer's `more/` page) longer than this become closed teacher groups. */
+export const LOOSE_MAX = 24;
+
+/**
+ * Classes not tied to a maamar. Up to LOOSE_MAX rows: one plain list. Longer: a closed group per
+ * teacher (`speaker_id`, most classes first), and inside a group a subheading per series
+ * (`series_id`) when the teacher's rows there come from two or more series.
+ */
+export function looseHtml(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const opts = { x: yearX };
+  if (rows.length <= LOOSE_MAX) return ctx.list(rows, opts);
+  const secs = bySpeaker(rows).sort((a, b) => b[1].length - a[1].length).map(([sp, rs]): Sec => {
+    const ser = bySeries(rs);
+    const body = ser.length > 1
+      ? ser.map(([id, xs]) => {
+        const se = id ? ctx.model.series.get(id) : undefined;
+        return `<div class="ms-sub"><h3 class="ms-subhead">${se ? seriesTitle(ctx, se) : ctx.t('other')}</h3>${ctx.list(xs, { ...opts, toolbar: false })}</div>`;
+      }).join('')
+      : ctx.list(rs, { ...opts, toolbar: false });
+    return { id: secId('t-', String(sp ?? 'none')), label: ctx.speakerHtml(sp), count: rs.length, body, ...(sp !== null ? { sp } : {}) };
+  });
+  return sections(ctx, secs, { index: 'auto', closed: true });
+}
+
+/**
+ * The collection's own site of a teacher: another site of group `voices` whose `select` names
+ * this speaker (`{"speaker": id}` at the top of its `select`, or in its `all`). Read from the
+ * sites' site.json fields, not from names. Null when he has none.
+ */
+export function ownSite(ctx: SiteCtx, speaker: number): { slug: string } | null {
+  const all = ctx.cache('lt:own', () => {
+    const m = new Map<number, { slug: string }>();
+    for (const d of readdirSync(SITES_DIR)) {
+      const f = join(SITES_DIR, d, 'site.json');
+      if (d.startsWith('_') || d === ctx.site.slug || !existsSync(f)) continue;
+      const j = JSON.parse(readFileSync(f, 'utf8')) as { slug: string; group?: string; select?: { speaker?: unknown; all?: { speaker?: unknown }[] } };
+      if (j.group !== 'voices' || !j.select) continue;
+      const sp = [j.select.speaker, ...(j.select.all ?? []).map((e) => e.speaker)].filter((x): x is number => typeof x === 'number');
+      if (sp.length === 1 && !m.has(sp[0] as number)) m.set(sp[0] as number, { slug: j.slug });
+    }
+    return m;
+  });
+  return all.get(speaker) ?? null;
 }

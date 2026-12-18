@@ -10,12 +10,16 @@ Markers: **[V]** verified on the data or on a page fetched on 2026-12-10, **[E]*
 
 **Canonical recordings.** Every count in these docs is after de-duplication unless it says "raw". A recording is *canonical* when `cluster_id` is null, or its cluster is not tier A, or `rid` equals the cluster's `canonical_rid` (`unified/data/clusters/`). **[V]** That leaves 31,936 of the 35,149 recordings (17,015 h): 25,047 HM and 6,889 otzer. A mini-site lists canonical recordings only and keeps the other cluster members as fallback audio URLs.
 
+**Default sources.** A site's `select` reads canonical rows of the general multi-teacher sources: Heichal Menachem (`hm`), Otzer HaChassidus (`otzer`) and, since 2026-12-18 (owner decision), video.chasidut.net (`chasidut`) (`select.ts` `DEFAULT_SOURCES`). The teacher archives (`gurari`, `baras`, `mgourarie`) and `zichronos` are added with `extra_sources`. A site that leaves out a default names `sources` outright and says why in `sources_note`; which sites do that today, and what each needs before it takes chasidut.net's rows, is in [minisites/chasidut-default.md](minisites/chasidut-default.md).
+
 **Filter notation.** Selections are written over the columns of `unified/data/recordings/`:
 
 - `has(work, "work:tanya")`: the list column `work` contains that sid.
 - `occasion(cal)`: the `cal` sids whose `cal_role` is `occasion` or `both`; `delivered(cal)` likewise.
 - `lang_en`: the row's language code `l` is `en` (`l` is the spoken language when set, else the source site's language label mapped to a code in `packages/data`; it was `lang in ("en", "אנגלית")`, the raw label, until pipeline d1-6). `spoken_lang` is null on every row today **[V]**, so the two give the same rows.
 - `speaker(87)`: `speaker_id == 87`.
+- `lt(duration_s, 600)`: a numeric column below a number (null never matches); `taught_year(5785)`: `class_date.taught_year` is that year (a list, or null for rows with none). Both added for wechter (2026-12-17); the full list of operators is in `minisites/build/select.ts`.
+- `pass("tanya/likkutei_amarim:58:5772")`: `pass.key` is that key, compared whole and never split (a list; `"*"` for any row with a pass; null for rows with none). Added for series (2026-12-18), so a site can name a pass's rows.
 - gurari and baras rows are selected over their own catalogs (`gurari/data/catalog/files/`, `baras/data/catalog/files/`) by the `u_*` sid columns, and play from `public_url` in `data/audio/files/`.
 
 **Hours** are `sum(duration_s) / 3600`, rounded.
@@ -26,7 +30,7 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 
 | # | Use case | Slug | Recordings / hours [V] | Audience [E] | Verdict |
 |---|---|---|---|---|---|
-| 1 | Tanya, chapter by chapter, many teachers | `tanya` | 5,242 / 3,102 h; all 53 chapters covered | very large | build |
+| 1 | Tanya, chapter by chapter, many teachers | `tanya` | 5,242 / 3,102 h; all 53 chapters covered (extended 2026-12 with chasidut.net: 7,086 / 4,463 h, R' Chaim Shalom's yearly passes; spec [minisites/tanya.md](minisites/tanya.md) "Built 2026-12") | very large | build |
 | 2 | Today's daily study (Tanya, Hayom Yom, Sicha Yomi, Rambam) | `yomi` | 2,898 / 595 h daily-genre, plus Rambam | very large, returns daily | build |
 | 3 | The Rebbe's own voice by date and year | `kol-rabbeinu` | 5,629 / 2,363 h; 1,008 farbrengen dates; 5711–5752 | very large | build |
 | 4 | Weekly parsha companion | `parsha` | 3,988 / 2,432 h; all 54 parshiyos, fewest 21 | large, returns weekly | build |
@@ -45,18 +49,19 @@ Candidates were measured on the data and ranked by audience size (**[E]**, my ju
 | 17 | Moshiach and Geula | `geula` | 445 / 287 h | medium | build |
 | 18 | Rabbi Baras's classes | `baras` | 199 files, about 103 h [E] | small, an existing following | build |
 | 19 | Reb Michoel Seligson: *Zichronos of the Rebbe* stories through the year, and his Hayom Yom classes | `seligson` | 1,314 rows / 265 h: 493 counted stories (176 h) from zichronos.app + 417 archive classes (22 h) | medium-large, an existing following (podcast, WhatsApp) | build (2026-12-14; spec [minisites/seligson.md](minisites/seligson.md)) |
-| 20 | Reb Chaim Shalom Deitch: a course of study, Tanya, the kuntresim, Siddur and maamarim, each sefer in order | `reb-chaim-shalom` | 1,555 / 967 h | medium, Yiddish learners | build (2026-12-14; spec [minisites/reb-chaim-shalom.md](minisites/reb-chaim-shalom.md)) |
-| 21 | Reb Zalman Gopin: his classes as courses (Tanya, Samach-Vav, Sefer HaMaamarim) in Yiddish and Hebrew | `gopin` | 927 / 732 h | medium | build (2026-12-14; spec [minisites/gopin.md](minisites/gopin.md)) |
+| 20 | Reb Chaim Shalom Deitch: his yearly Tanya cycle, the sefarim and maamarim of his second shiur, Tehillim, halacha, farbrengens and Hayom Yom, by program, sefer and year | `reb-chaim-shalom` | 8,318 / 4,475 h | medium, Hebrew and Yiddish learners | build (2026-12-14), rebuilt 2026-12 on the chasidut.net data (spec [minisites/reb-chaim-shalom.md](minisites/reb-chaim-shalom.md)) |
+| 21 | Reb Zalman Gopin: his classes as courses (Tanya, Samach-Vav, Sefer HaMaamarim) in Yiddish and Hebrew | `gopin` | 1,186 / 1,018 h | medium | build (2026-12-14; replan built 2026-12-18 with chasidut.net; spec [minisites/gopin.md](minisites/gopin.md)) |
 | 22 | Reb Yosef Yitzchok Ofen: maamarim in depth, each a short course, by sefer, maamar and part | `ofen` | 711 / 681 h | medium, very committed | build (2026-12-14; spec [minisites/ofen.md](minisites/ofen.md)) |
 | 23 | Reb Leibel Altein: his courses in order (Tanya, the Rashab's kuntresim, Samach-Vav) in Yiddish | `reb-leibel` | 825 / 596 h | medium | build (2026-12-14; spec [minisites/reb-leibel.md](minisites/reb-leibel.md)) |
 | 24 | Reb Mendel Wechter: Tanya, maamarim and Likkutei Sichos by sefer, chapter and part | `wechter` | 820 / 444 h | medium | build (2026-12-14; spec [minisites/wechter.md](minisites/wechter.md)) |
-| 25 | Reb Shlomo Kaplan: one maamar at a time, session by session, in Yiddish and English | `reb-shlomo-kaplan` | 420 / 418 h | medium | build (2026-12-14; spec [minisites/reb-shlomo-kaplan.md](minisites/reb-shlomo-kaplan.md)) |
+| 25 | Reb Shlomo Kaplan: one maamar at a time, session by session, in Yiddish and English | `reb-shlomo-kaplan` | 467 / 473 h | medium | build (2026-12-14; replan built 2026-12-18 with chasidut.net; spec [minisites/reb-shlomo-kaplan.md](minisites/reb-shlomo-kaplan.md)) |
 | 26 | Reb Fishel Oster: the weekly Torah Or and Likkutei Torah shiur, the Rebbe's maamarim and sichos, farbrengens | `reb-fishel` | 587 / 396 h (about 28 h are unmarked duplicates) | medium, returns weekly | build (2026-12-14; spec [minisites/reb-fishel.md](minisites/reb-fishel.md)) |
 | 27 | Reb Yossi Jacobson: the English Tanya as a course reader (introduction, chapters 1–53, summations), Igeres HaTeshuva 1–6, and a Yiddish door | `jacobson` | 437 / 345 h: English 337 / 258 h, Yiddish 100 / 87 h | medium, English learners of Tanya | build (2026-12-14; spec [minisites/jacobson.md](minisites/jacobson.md)) |
 | 28 | Rabbi Baruch Wilhelm: one course of study, Tanya from start to finish, then Chassidus on the parsha | `baruch-wilhelm` | 715 / 344 h | medium | build (2026-12-14; spec [minisites/baruch-wilhelm.md](minisites/baruch-wilhelm.md)) |
 | 29 | Reb Meilich Zwiebel: maamarim line by line in Yiddish (Samach-Vav, 5665, the Rebbe's maamarim, Tanya) | `reb-meilich` | 572 / 319 h (about 211 distinct h: many classes are counted twice) | medium | build (2026-12-14; spec [minisites/reb-meilich.md](minisites/reb-meilich.md)) |
 | 30 | Reb Asher Farkash: his courses (a whole year of the Rashab's maamarim, Tanya by chapter, Yiddish parsha talks) | `farkash` | 531 / 309 h | medium | build (2026-12-14; spec [minisites/farkash.md](minisites/farkash.md)) |
 | 31 | Reb Zushe Alperovitz: one maamar line by line, thirteen whole courses and single-class maamarim | `reb-zushe` | 275 / 285 h | small-medium | build (2026-12-14; spec [minisites/reb-zushe.md](minisites/reb-zushe.md)) |
+| 32 | Reb Sholom Ber Levin: the weekly halacha shiur by area and subject, his classes before each Yom Tov, and talks on the Chabad library (the first site on chasidut.net data) | `reb-sholom-ber` | 833 / 454 h | medium | build (2026-12-17; spec [minisites/reb-sholom-ber.md](minisites/reb-sholom-ber.md)) |
 
 Rows 20–31 are the speaker sites: every speaker with more than 250 counted hours has one or is covered by another site. The review, with the three speakers who do not get one and why, is [minisites/speaker-review.md](minisites/speaker-review.md).
 
@@ -93,14 +98,14 @@ From top to bottom:
   | A sefer, start to finish, ספרים (`sefarim`) | `tanya`, `likkutei-torah`, `hemshechim`, `maamarim`, `series` | `order` |
   | The Rebbe, הרבי (`rebbe`) | `kol-rabbeinu` | |
   | Around the table, התוועדות (`table`) | `farbrengen`, `sippurim`, `niggunim` | `order` |
-  | Teachers, מגידי שיעור (`voices`) | `reb-yoel`, `reb-chaim-shalom`, `gopin`, `ofen`, `reb-leibel`, `gurari`, `wechter`, `reb-shlomo-kaplan`, `reb-fishel`, `jacobson`, `baruch-wilhelm`, `reb-meilich`, `farkash`, `reb-zushe`, `seligson`, `baras` (16, in hours order) | `sort: "hours"`, most first |
+  | Teachers, מגידי שיעור (`voices`) | `reb-yoel`, `reb-chaim-shalom`, `gopin`, `ofen`, `reb-leibel`, `gurari`, `reb-sholom-ber`, `wechter`, `reb-shlomo-kaplan`, `reb-fishel`, `jacobson`, `baruch-wilhelm`, `reb-meilich`, `farkash`, `reb-zushe`, `seligson`, `baras` (17, in hours order) | `sort: "hours"`, most first |
   | In English, or by theme, באנגלית, או לפי נושא (`start`) | `english`, `geula` | `order` |
 
   The teachers keep the key `voices` (the speaker sites copy it from the existing ones); the Rebbe has his own group. The teachers are ordered by hours, not A–Z: an alphabetical order would mean parsing surnames out of names; if one is wanted, add a sort field to `site.json`.
 - **Cards.** Each mini-site is a card drawn *in its own theme* (the registry's ~1 KB card tokens, dark tokens from its `theme.css`, its heading font), so the index previews the place you are about to enter. A **full card** shows the name, the other language's name, the tagline (3 lines at most) and "5,268 recordings · 1,485 h · EN · עב". The teachers get a **compact card**: a brand bar on the leading edge, the name, the other name and the hours on one line, two lines of tagline (none on a phone); four a row on a desktop, two on a phone. Featured sites (`featured` rank 1–4) say "Start here" in words.
 - **Search.** The page's filter matches the collections only: `name`, `short_name`, `aka` (other spellings, e.g. "זליגסון") and `tagline` in both languages, whatever the interface language. When nothing matches it links to Explore's `/browse?q=`; search over the recordings themselves belongs to Explore, linked from the hero, the header and the end of the page. Without JS there is no field and every pill and card shows.
 - **Language.** English chrome by default with a Hebrew toggle (`?lang=he`, remembered), RTL with logical properties throughout. Each card says which interface languages its site has.
-- **Footer.** "The recordings come from Heichal Menachem, Otzer HaChassidus, zichronos.app and the teachers' own archives; every recording links to its source", with a link to the archive's sources page. The list is generated from `manifest.json` `counts.by_src` (`build.ts` `sourceList`, which warns on a source it has no name for), so a new source appears without a hand edit.
+- **Footer.** "The recordings come from Heichal Menachem, Otzer HaChassidus, chasidut.net, zichronos.app and the teachers' own archives; every recording links to its source", with a link to the archive's sources page. The list is generated from `manifest.json` `counts.by_src` (`build.ts` `sourceList`, which warns on a source it has no name for), so a new source appears without a hand edit.
 
 `site.json` fields the index reads besides `name`, `tagline`, `group`, `featured` and `rotate`: `short_name` (optional, at most 22 characters, defaults to `name`; the index warns when the default is longer) and `aka` (optional). See `_template/README.md`.
 
@@ -115,7 +120,7 @@ From top to bottom:
 | Teachers section (open) | ≤ 700 | ≤ 1,350 | 545 / within |
 | Whole page | ≤ 1,600 | ≤ 3,000 | 1,540 (HE 1,507) / 2,364 (HE 2,219) |
 
-The whole-page budget was 4,200 / 7,500 while the groups were open; closing them brought the page under the collection's 1,600 px desktop limit (`check:heights`, [checks.md](checks.md)). The card measures are taken with every group opened by the check.
+The whole-page budget was 4,200 / 7,500 while the groups were open; closing them brought the page under the collection's 1,600 px desktop limit of the time (2,400 since 2026-12-18, owner decision #16) (`check:heights`, [checks.md](checks.md)). The card measures are taken with every group opened by the check.
 
 ## One codebase: modules, site configs, themes
 
@@ -225,7 +230,7 @@ Theme assignments (details and the token files are in each spec):
 | `baras` | Awesome | Brutalist | light | `#e85d04` orange | Rubik / Rubik + Space Mono | a dictaphone |
 | `geula` | Default | Glossy | light | `#1e88c8` sky to `#f2b134` gold | Bellefair / Assistant | dawn |
 | `seligson` | Default | Default | light | `#2e4a7d` ink blue + `#b7862c` candle gold | Fraunces / Source Sans 3 + Noto Sans Hebrew | an evening notebook |
-| `reb-chaim-shalom` | Default | Default | light | `#25386b` navy | Frank Ruhl Libre / Assistant | a study hall's course list |
+| `reb-chaim-shalom` | Default | Default | light | `#25386b` navy | Frank Ruhl Libre / Assistant | a study hall's seder limud: the Tanya cycle grid and program doors |
 | `gopin` | Default | Default | light | `#5b2a86` violet | David Libre / Heebo | a lecture series |
 | `ofen` | Default | Default | light | `#27406b` slate blue | David Libre / Assistant | a maamar opened on the table |
 | `reb-leibel` | Default | Default | light | `#1f3a6b` deep blue | Frank Ruhl Libre / Assistant | a shelf of kuntresim |
@@ -237,6 +242,7 @@ Theme assignments (details and the token files are in each spec):
 | `reb-meilich` | Default | Default | light | `#55602a` olive | David Libre / Heebo | line by line |
 | `farkash` | Default | Default | light | `#4a2545` plum ink + `#8a5d00` gold | Frank Ruhl Libre / Assistant | a sefer's table of contents |
 | `reb-zushe` | Default | Default | light | `#5c2d6b` plum | David Libre / Assistant | one maamar at a time |
+| `reb-sholom-ber` | Default | Default | light | `#8a3b12` rust | Frank Ruhl Libre / Heebo | a library's card catalogue |
 
 **Fonts.** All are open fonts with Hebrew coverage (Latin companions named in the specs). They are self-hosted as `woff2` subsets (Hebrew, Latin) under `/_shared/fonts/`, so no page calls a third-party font host. The thirty-one sites use Hebrew-capable families between them, several shared; a site loads only its own two or three files.
 
@@ -277,7 +283,7 @@ render(page, route, ctx) {
 
 ### Pages a reader can take in (sections, indexes, trails)
 
-Owner decisions #9–13 and the design for consumable pages: a page opens within about two screens (1,600 px at 1280×800), showing the next level down with counts; rows appear when a reader opens a group or goes to a narrower page. The framework does most of it in the build, so every module and site module that renders `group()` follows it; `npm run check:consumable` (sites/test/consumable.ts) checks the result.
+Owner decisions #9–13 and the design for consumable pages: a page opens within about three screens (2,400 px at 1280×800; two screens, 1,600 px, until owner decision #16 on 2026-12-18), showing the next level down with counts; rows appear when a reader opens a group or goes to a narrower page. The framework does most of it in the build, so every module and site module that renders `group()` follows it; `npm run check:consumable` (sites/test/consumable.ts) checks the result.
 
 - **The build's pass over `<main>`** (`build/sections.ts`, run on every page): groups made with `group()` and no explicit `open` start **closed** when the page triggers (more than `TRIGGER_ROWS` = 20 rows, or rows plus group chrome over about 900 px) and there are two or more of them; a lone group stays open. Their headings (`h2`, `h3` nested) sit inside `<summary>`; each gets a stable id (`t-<speaker>` for a teacher group, else `g-<title>`); four or more closed groups in a row lay out two to a line. A page with more than 8 groups gets an "On this page" index (C1) of its top-level groups with their row counts, and where a page has an index of its own, one for the groups it leaves out. "Expand all" appears beside Play all. Every list on a page of more than 12 rows has compact one-line rows (`ms-list-c`, C9).
 - **Breadcrumb on every page** below a site home: the build makes it from the page's URL ancestors that are pages (labels: `PageSpec.crumb`, else the title). A module overrides it with `PageSpec.trail`, or renders `crumbs()` itself. The outline's "up" trail is gone; the breadcrumb covers it.

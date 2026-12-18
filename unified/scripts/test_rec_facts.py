@@ -150,6 +150,11 @@ class Row24(unittest.TestCase):
         no_speaker = dict(other, speaker_id=None)
         self.assertEqual(F.cluster_sources(r, [no_speaker]), [no_speaker])
         self.assertEqual(F.cluster_sources(dict(r, speaker_id=None), [other]), [other])
+        moved = {'rid': 19648, 'speaker_id': 78, 'title': "לקו''ש - Project Likutei Sichos"}   # Oster's listing, Korf's file
+        korf = {'rid': 19628, 'speaker_id': 78, 'title': 'שיעור שבועי בהיכל מנחם - המשכים'}
+        self.assertEqual(F.cluster_sources(korf, [moved], {19648}), [])           # its title is the listing's
+        self.assertEqual(F.cluster_sources(moved, [korf], {19648}), [korf])        # the file's own row still fills it
+        self.assertEqual(F.cluster_sources(dict(korf, title=moved['title']), [moved], {19648}), [moved])
 
 
 if __name__ == '__main__':

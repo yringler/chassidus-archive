@@ -5,7 +5,7 @@
 {"rid":2072,"taught_year":5760,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":2073,"taught_year":5773,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":2074,"taught_year":5769,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
-{"rid":2075,"taught_year":5771,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
+{"rid":2075,"taught_year":5771,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2014-02-06","date_ceiling_method":"otzer_upload"}
 {"rid":2076,"taught_year":5760,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":2077,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":2078,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}

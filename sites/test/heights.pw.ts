@@ -1,15 +1,15 @@
 /**
  * Rendered heights (the design's check of the static weight model): renders, per site and page
  * family, the 3 heaviest pages by `consumable.ts`'s visible weight plus 3 random ones, at 1280×800
- * (DPR 1) in English and in Hebrew, and fails when a page is over 1,600 px (4,000 with
- * `main[data-long="ordered"]`). Run before merging, not on every build (about 300 pages a site).
+ * (DPR 1) in English and in Hebrew, and fails when a page is over 2,400 px, about 3 screens (owner
+ * decision #16, 2026-12-18; 1,600 before), or 4,000 with `main[data-long="ordered"]`. Run before merging, not on every build (about 300 pages a site).
  *
  *   npm run check:heights                                     (dist/archive and dist/mini)
  *   npm run check:heights -- --only mini --mini <dir> [--per 3] [--seed 1]
  *   npm run check:heights -- --only mini --urls /moadim/,/tanya/   (just these pages, no sample)
  *
  * Documented exceptions: `test/heights.exceptions.json` maps a page (`mini /x/` or `archive /x`) to
- * its own limit, at most 1,700 px, with the reason; each is listed in `docs/checks.md`. A page over
+ * its own limit, at most 2,500 px, with the reason; each is listed in `docs/checks.md`. A page over
  * its exception's limit fails like any other.
  *
  * Chromium: Playwright's own, else TLT_CHROMIUM. Each build is served from a local port with the
@@ -24,10 +24,10 @@ import { analyze, urlOf, type SiteKind } from './consumable';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const OUT = join(ROOT, 'test-results/heights.json');
-const LIMIT = 1600;
+const LIMIT = 2400;
 const LONG = 4000;
 /** The most a documented exception may allow (sites/docs/checks.md). */
-const EXCEPTION_MAX = 1700;
+const EXCEPTION_MAX = 2500;
 const EXCEPTIONS = join(ROOT, 'test/heights.exceptions.json');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 

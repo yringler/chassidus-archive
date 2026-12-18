@@ -425,6 +425,20 @@
    "pages": 1
   },
   {
+   "href": "/hemshechim/samach-vav/m/vayishlach/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayiten-lecha/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/hemshechim/samach-vav/m/vayoleich/",
    "from": [
     "/ofen/hemshechim/samach-vav/"
@@ -924,6 +938,13 @@
   },
   {
    "href": "/maamarim/m/5b2e6053ea/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5c4800c9e4/",
    "from": [
     "/ofen/maamarim/admur-hazaken/"
    ],
@@ -1522,6 +1543,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/fbfad82a38/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/fcd93be06e/",
    "from": [
     "/ofen/maamarim/admur-hazaken/"
@@ -1554,7 +1582,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 709,
+  "distinct": 757,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1002207",
    "https://archive.shiurim.torahlearningtools.com/r/1002208",
@@ -1565,6 +1593,7 @@
  },
  "source_links": {
   "chassidus-content.com": 137,
-  "otzerhachassidus.com": 86
+  "otzerhachassidus.com": 86,
+  "video.chasidut.net": 48
  }
 }

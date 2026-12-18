@@ -1,13 +1,40 @@
 /**
  * likkutei-torah's maamar page: one maamar (piece) of a sefer, every class on it grouped by
  * teacher, each group in class order with a link to the teacher's run through the sefer.
+ * When a teacher gave the maamar more than once (his rows fall in two or more classes: `series_id`
+ * × `class_date.taught_year`), each class gets a subheading with its series and year.
  * Prev / next walk the maamarim in the sefer's order.
  * path: /<sefer>/:section/:piece/ ; params: { sefer } (200 rows a page)
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef } from '../../../build/context';
-import { bySpeaker, chunkGroups, group, need, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
+import { bySpeaker, chunkGroups, group, hebYear, need, seriesTitle, pagePath, pagerHtml, PAGE_SIZE, pageTitle, type Chunk, type Paging } from '../../../framework/modules/util';
 import { pieceHref, pieceName, secName, sectionHref, sefer, teacherHref, type PieceAt, type SectionAt } from './sefer';
+import type { SiteCtx } from '../../../build/context';
+
+/** A teacher's rows on one maamar, by class (series × taught year), the dated classes first by year. */
+function byClass(rows: RecordingDetail[]): { series: string | null; year: number | null; rows: RecordingDetail[] }[] {
+  const m = new Map<string, { series: string | null; year: number | null; rows: RecordingDetail[] }>();
+  for (const r of rows) {
+    const y = r.class_date?.taught_year ?? null;
+    const k = `${r.series_id ?? ''}|${y ?? ''}`;
+    const g = m.get(k) ?? { series: r.series_id, year: y, rows: [] };
+    g.rows.push(r);
+    m.set(k, g);
+  }
+  return [...m.values()].sort((a, b) => (a.year ?? 1e5) - (b.year ?? 1e5) || (a.series ?? '').localeCompare(b.series ?? ''));
+}
+
+function classList(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const cls = byClass(rows);
+  if (cls.length < 2) return ctx.list(rows, { toolbar: false });
+  return cls.map((c) => {
+    const se = c.series ? ctx.model.series.get(c.series) : undefined;
+    const name = se ? seriesTitle(ctx, se) : '';
+    const yr = c.year !== null ? `<span class="ui-en">${c.year}</span><span class="ui-he" lang="he" dir="rtl">${hebYear(c.year)}</span>` : `<span class="ui-en">year not given</span><span class="ui-he" lang="he" dir="rtl">בלי שנה</span>`;
+    return `<div class="ms-sub"><h3 class="ms-subhead">${yr}${name ? ` · ${name}` : ''} <span class="ms-n">${c.rows.length}</span></h3>${ctx.list(c.rows, { toolbar: false })}</div>`;
+  }).join('');
+}
 
 interface Data { sec: string; piece: string; chunks: Chunk<number | null>[]; paging: Paging }
 
@@ -42,7 +69,7 @@ const maamar: ModuleDef = {
       const t = `${ctx.speakerHtml(c.group)}${c.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : ''}`;
       // `#t<speaker>`: the section page's per-teacher counts open this group.
       const anchor = c.group !== null && !c.cont ? `<span id="t${c.group}"></span>` : '';
-      return anchor + group(t, ctx.list(c.rows, { toolbar: false }) + run, { count: count(c.group), sp: c.group });
+      return anchor + group(t, classList(ctx, c.rows) + run, { count: count(c.group), sp: c.group });
     }).join('');
     // Prev / next over every maamar of the sefer with recordings, in order.
     const flat: [SectionAt, PieceAt][] = sf.sections.flatMap((s) => s.pieces.filter((x) => x.rows.length).map((x) => [s, x] as [SectionAt, PieceAt]));

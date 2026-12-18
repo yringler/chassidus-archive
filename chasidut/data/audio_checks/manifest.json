@@ -1,0 +1,16 @@
+{
+ "dataset":"audio_checks",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":200,
+ "rows":561,
+ "bytes":188537,
+ "fields":["n","key","stratum","role","rid","src","dur_diff","method","score","offset_s","win_scores","win_offsets","verdict","item_verdict","hours","bytes_identical","head_s","tail_s","mid_shift_s"],
+ "built_by":"chasidut/scripts/audio_check.py",
+ "shards":[
+  {"file":"ids-000001-000200.jsonl","rows":200,"key_min":1,"key_max":200,"bytes":64438,"sha256":"76aece427e39c0b1873ba93281bc0ed6423938396ef00b95977aeb27660f3719"},
+  {"file":"ids-000201-000400.jsonl","rows":200,"key_min":201,"key_max":400,"bytes":68955,"sha256":"90681ffd81d97b830593b12c9575f0b438f7b67d089c8dc08d148068d720e85c"},
+  {"file":"ids-000401-000561.jsonl","rows":161,"key_min":401,"key_max":561,"bytes":55144,"sha256":"a67c20db15a87176d42560b12fde3891618a19287dff95065c331484134d3c9b"}
+ ]
+}

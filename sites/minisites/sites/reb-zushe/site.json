@@ -23,7 +23,7 @@
         {"href": "/courses/", "label": {"he": "קורסים", "en": "Courses"}, "sub": {"he": "לפי ספר: מהרש\"ב, מהריי\"ץ, ספר המאמרים מלוקט", "en": "By sefer: the Rebbe Rashab, the Rebbe Rayatz, Sefer HaMaamarim Melukat"}, "courses": "only"},
         {"href": "/occasions/", "label": {"he": "לפי זמן", "en": "By occasion"}, "sub": {"he": "ראש השנה, סוכות, שבועות, תמוז ועוד", "en": "Rosh Hashana, Sukkos, Shavuos, Tammuz and more"}, "occasion": true},
         {"href": "/summaries/", "label": {"he": "סיכומים", "en": "Summaries"}, "sub": {"he": "מאמר שלם בשיעור אחד: המשך תרס\"ו וספר המאמרים מלוקט", "en": "A whole maamar in one class: Hemshech Samach-Vav and Sefer HaMaamarim Melukat"}, "where": {"class_kind": "summary"}},
-        {"href": "/more/", "label": {"he": "עוד", "en": "More"}, "sub": {"he": "תניא, שיעורים בעניינים, התוועדות", "en": "Tanya, classes on concepts, a farbrengen"}, "where": {"not": {"class_kind": "summary"}}, "courses": "none"}
+        {"href": "/more/", "label": {"he": "עוד", "en": "More"}, "sub": {"he": "תניא, לקוטי שיחות, שיעורים בעניינים, התוועדויות", "en": "Tanya, Likkutei Sichos, classes on concepts, farbrengens"}, "where": {"not": {"class_kind": "summary"}}, "courses": "none"}
       ],
       "start": {
         "title": {"en": "Start here", "he": "להתחיל כאן"},
@@ -62,7 +62,9 @@
         "groups": [
           {"title": {"he": "תניא", "en": "Tanya"}, "where": {"has": ["work", "work:tanya"]}, "split": "section", "link": "/tanya/likkutei-amarim/:key/", "link_label": {"he": "הפרק אצל כל מגידי השיעור", "en": "This chapter with every teacher"}},
           {"title": {"he": "שיעורים בעניינים", "en": "Classes on concepts"}, "where": {"has": ["genre", "genre:ideas"]}},
-          {"title": {"he": "התוועדות", "en": "Farbrengen"}, "where": {"has": ["genre", "genre:farbrengen"]}}
+          {"title": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "where": {"all": [{"has": ["work", "work:likkutei_sichos"]}, {"not": {"has": ["work", "work:tanya"]}}]}},
+          {"title": {"he": "התוועדויות", "en": "Farbrengens"}, "where": {"all": [{"has": ["genre", "genre:farbrengen"]}, {"not": {"has": ["work", "work:tanya"]}}, {"not": {"has": ["work", "work:likkutei_sichos"]}}]}},
+          {"title": {"he": "שיעורים נוספים", "en": "Other classes"}, "sub": {"he": "בלי ספר ובלי סוג בנתונים.", "en": "The data gives them no sefer and no genre."}, "where": {"not": {"any": [{"has": ["work", "work:tanya"]}, {"has": ["work", "work:likkutei_sichos"]}, {"has": ["genre", "genre:ideas"]}, {"has": ["genre", "genre:farbrengen"]}]}}}
         ]}},
 
     {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}

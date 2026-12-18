@@ -63,6 +63,8 @@ export const STRINGS = {
   regularYear: ['Regular year', 'שנה פשוטה'],
   leapYear: ['Leap year', 'שנה מעוברת'],
   year: ['Year', 'שנה'],
+  noYear: ['No year', 'ללא שנה'],
+  noYearWhy: ['The data gives these no year: listed by month of their occasion where they have one.', 'בנתונים אין להם שנה: לפי החודש של המועד, כשיש.'],
   events: ['events', 'אירועים'],
   parts: ['parts', 'חלקים'],
   part: ['Part', 'חלק'],
@@ -94,6 +96,7 @@ export const STRINGS = {
   srcBaras: ["Rabbi Baras's archive", 'ארכיון הרב בראס'],
   srcZichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן'],
   srcMgourarie: ["Rabbi M. E. Gourarie's Telegram channel", 'ערוץ הטלגרם של הרב גורארי'],
+  srcChasidut: ['chasidut.net', 'חסידות.נט'],
   // Client hooks (batch 2): durations, countdowns, random pick, mark heard, next up, progress file.
   length: ['Length', 'אורך'],
   durUnder: ['Under {a} min', 'עד {a} דק׳'],

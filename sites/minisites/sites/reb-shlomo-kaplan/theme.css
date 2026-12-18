@@ -187,3 +187,16 @@ ms-player::part(play) { background: var(--kp-ink); color: #fbf9f3; }
 .kp-align-t { border-collapse: collapse; font-size: var(--wa-font-size-s); margin-block-start: var(--wa-space-xs); }
 .kp-align-t th, .kp-align-t td { padding: 0.15em 0.6em; border-block-end: 1px solid var(--kp-line); text-align: start; }
 .kp-align-t td a { margin-inline-end: 0.3em; }
+
+/* /farbrengens/: occasion × year grid */
+.kp-farb-wrap { overflow-x: auto; margin-block: var(--wa-space-s) var(--wa-space-l); }
+.kp-farb-t { border-collapse: collapse; font-size: var(--wa-font-size-s); min-inline-size: 100%; }
+.kp-farb-t caption { text-align: start; margin-block-end: var(--wa-space-2xs); }
+.kp-farb-t th, .kp-farb-t td { padding: 0.25em 0.4em; border: 1px solid var(--kp-line); text-align: start; vertical-align: top; }
+.kp-farb-t thead th { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kp-farb-t tbody th { white-space: nowrap; font-weight: 700; }
+.kp-farb-t td.is-empty { background: transparent; }
+.kp-farb { display: flex; flex-direction: column; padding: 0.2em 0.4em; margin-block: 0.1em; background: var(--wa-color-surface-raised); border-inline-start: 3px solid var(--kp-ink); text-decoration: none; color: inherit; white-space: nowrap; }
+.kp-farb:hover { background: var(--kp-mark); color: var(--kp-mark-ink); }
+.kp-farb-p { color: var(--wa-color-text-quiet); }
+.kp-loose { margin-block-start: var(--wa-space-l); }

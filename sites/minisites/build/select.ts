@@ -16,11 +16,19 @@
  *   {"cycle": "regular" | "leap"}     daily-Tanya cycle derived from hm_paths (build/derive.ts)
  *   {"class_kind": kind | [kinds] | null}  `class_kind.kind` (unified `recording_facts.class_kind`):
  *                                     `summary`, `supplement`, `course_part`; null = a row with none
+ *   {"lt": [column, number]}          numeric scalar column is below the number (`duration_s` < 600);
+ *                                     null never matches
+ *   {"taught_year": year | [years] | null}  `class_date.taught_year` (the Hebrew year the class was
+ *                                     given, as its source states it); null = a row with none
+ *   {"pass": key | [keys] | "*" | null}  `pass.key` (the pass through a work the class is in, compared whole,
+ *                                     never split): `"*"` = a row with any pass, null = a row with none
  *
- * The top-level object may also carry `sources` (default ["hm", "otzer"]),
+ * The top-level object may also carry `sources` (default DEFAULT_SOURCES: hm, otzer and chasidut),
  * `extra_sources` (added to it) and `include_copies` (default false: canonical rows only).
- * The counts in the specs are over unified canonical rows, so a site that wants the
- * teacher archives says `"extra_sources": ["gurari", "baras"]`.
+ * The three defaults are the general multi-teacher sources (Heichal Menachem, Otzer HaChassidus,
+ * video.chasidut.net; chasidut joined on 2026-12-18, owner decision: docs/minisites/chasidut-default.md).
+ * A site that wants the teacher archives says `"extra_sources": ["gurari", "baras"]`; a site that
+ * must not take one of the defaults names its sources outright (`"sources": ["hm", "otzer"]`).
  */
 import type { ClassKind, RecordingDetail, Src } from '@tlt/data/types';
 
@@ -38,7 +46,10 @@ export type Expr =
   | { src: Src | Src[] }
   | { lang_en: boolean }
   | { cycle: 'regular' | 'leap' }
-  | { class_kind: ClassKind | null | (ClassKind | null)[] };
+  | { class_kind: ClassKind | null | (ClassKind | null)[] }
+  | { lt: [string, number] }
+  | { taught_year: number | null | (number | null)[] }
+  | { pass: string | null | (string | null)[] };
 
 export interface Selection {
   sources?: Src[];
@@ -53,10 +64,13 @@ const SCALAR_COLUMNS = new Set([
   'id', 'src', 'title', 'speaker_id', 'lang', 'spoken_lang', 'l', 'duration_s', 'part_no', 'piece_sid', 'piece_method',
   'series_id', 'canonical', 'xmatch_tier', 'dead', 'transcript', 'download',
 ]);
-const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle', 'class_kind']);
+const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle', 'class_kind', 'lt', 'taught_year', 'pass']);
+const NUMERIC_COLUMNS = new Set(['duration_s', 'part_no', 'speaker_id']);
 const CLASS_KINDS = new Set<ClassKind | null>(['summary', 'supplement', 'course_part', null]);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
-const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie']);
+/** The sources every site selects from unless its `select` names `sources` (the owner's decision). */
+export const DEFAULT_SOURCES: readonly Src[] = ['hm', 'otzer', 'chasidut'];
+const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut']);
 
 export type Pred = (r: RecordingDetail) => boolean;
 export interface EvalEnv {
@@ -123,7 +137,7 @@ export function validateExpr(e: unknown, path = 'select'): void {
       if (!many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.speaker: expected id(s) or null`);
       return;
     case 'src':
-      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras, zichronos or mgourarie`);
+      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras, zichronos, mgourarie or chasidut`);
       return;
     case 'lang_en':
       if (typeof v !== 'boolean') throw new Error(`${path}.lang_en: expected true or false`);
@@ -133,6 +147,17 @@ export function validateExpr(e: unknown, path = 'select'): void {
       return;
     case 'class_kind':
       if (!many(v).length || !many(v).every((x) => CLASS_KINDS.has(x as ClassKind | null))) throw new Error(`${path}.class_kind: expected summary, supplement, course_part or null, or a list of them`);
+      return;
+    case 'lt':
+      if (!Array.isArray(v) || v.length !== 2 || !NUMERIC_COLUMNS.has(String(v[0])) || typeof v[1] !== 'number')
+        throw new Error(`${path}.lt: expected [numeric column, number]; columns: ${[...NUMERIC_COLUMNS].join(', ')}`);
+      return;
+    case 'taught_year':
+      if (!many(v).length || !many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.taught_year: expected a year, a list of years, or null`);
+      return;
+    case 'pass':
+      if (!many(v).length || !many(v).every((x) => x === null || (typeof x === 'string' && x !== '')))
+        throw new Error(`${path}.pass: expected a pass key, a list of them, "*" or null`);
       return;
   }
 }
@@ -200,6 +225,26 @@ export function compile(e: Expr, env: EvalEnv = {}): Pred {
       const set = new Set(many(v as ClassKind | null));
       return (r) => set.has(r.class_kind?.kind ?? null);
     }
+    case 'lt': {
+      const [col, n] = v as [string, number];
+      return (r) => {
+        const x = (r as unknown as Record<string, unknown>)[col];
+        return typeof x === 'number' && x < n;
+      };
+    }
+    case 'taught_year': {
+      const set = new Set(many(v as number | null));
+      return (r) => set.has(r.class_date?.taught_year ?? null);
+    }
+    case 'pass': {
+      const vals = many(v as string | null);
+      const any = vals.includes('*');
+      const set = new Set(vals.filter((x) => x !== '*'));
+      return (r) => {
+        const k = r.pass?.key ?? null;
+        return (any && k !== null) || set.has(k);
+      };
+    }
   }
   throw new Error(`unknown operator ${op}`);
 }
@@ -213,7 +258,7 @@ export function exprOf(top: TopSelect): Expr | null {
 
 /** Resolves a site's `select` into its rows (ordinal order). */
 export function select(rows: RecordingDetail[], top: TopSelect, env: EvalEnv = {}): RecordingDetail[] {
-  const sources = new Set<Src>([...(top.sources ?? ['hm', 'otzer']), ...(top.extra_sources ?? [])]);
+  const sources = new Set<Src>([...(top.sources ?? DEFAULT_SOURCES), ...(top.extra_sources ?? [])]);
   const e = exprOf(top);
   const p = e ? compile(e, env) : () => true;
   const copies = top.include_copies === true;

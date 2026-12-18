@@ -14,14 +14,23 @@ describe('select DSL', () => {
     expect(() => validateExpr({ nope: 1 })).toThrow();
     expect(() => validateExpr({ has: ['work'] })).toThrow();
   });
-  it('keeps canonical hm/otzer rows unless told otherwise', () => {
+  it('keeps canonical hm/otzer/chasidut rows unless told otherwise', () => {
     const all = select(model.rows, {}, env);
     for (const r of all) {
-      expect(['hm', 'otzer']).toContain(r.src);
+      expect(['hm', 'otzer', 'chasidut']).toContain(r.src);
       expect(r.canonical).toBe(true);
     }
     const extra = select(model.rows, { extra_sources: ['gurari', 'baras'] } as never, env);
     expect(extra.length).toBeGreaterThanOrEqual(all.length);
+  });
+  it('chasidut is a default source (2026-12-18); naming sources leaves it out', () => {
+    expect(() => validateExpr({ src: 'chasidut' })).not.toThrow();
+    expect(() => validateExpr({ src: ['hm', 'chasidut'] })).not.toThrow();
+    const row = (src: string) => ({ src, canonical: true }) as never;
+    const rows = [row('hm'), row('otzer'), row('chasidut'), row('gurari')];
+    expect(select(rows, {}, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut']);
+    expect(select(rows, { sources: ['hm', 'otzer'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer']);
+    expect(select(rows, { extra_sources: ['gurari'] } as never, env).map((r) => r.src)).toEqual(['hm', 'otzer', 'chasidut', 'gurari']);
   });
   it('combines all / any / not', () => {
     const tanya = select(model.rows, { has: ['work', 'work:tanya'] } as never, env);
@@ -44,6 +53,43 @@ describe('select DSL', () => {
     expect([summary(row('summary')), summary(row('course_part')), summary(row(null))]).toEqual([true, false, false]);
     expect([notSummary(row('summary')), notSummary(row('course_part')), notSummary(row(null))]).toEqual([false, true, true]);
     expect([none(row('summary')), none(row(null))]).toEqual([false, true]);
+  });
+});
+
+describe('select DSL: lt, taught_year and pass', () => {
+  const row = (x: Record<string, unknown>) => ({ src: 'hm', canonical: true, ...x }) as never;
+  it('lt: a numeric column below a number; null never matches', () => {
+    expect(() => validateExpr({ lt: ['duration_s', 600] })).not.toThrow();
+    expect(() => validateExpr({ lt: ['title', 600] })).toThrow();
+    expect(() => validateExpr({ lt: ['duration_s', '600'] })).toThrow();
+    const p = compile({ lt: ['duration_s', 600] });
+    expect([row({ duration_s: 599 }), row({ duration_s: 600 }), row({ duration_s: null })].map(p)).toEqual([true, false, false]);
+  });
+  it('taught_year: a year, a list, null for none', () => {
+    expect(() => validateExpr({ taught_year: 5785 })).not.toThrow();
+    expect(() => validateExpr({ taught_year: [5784, null] })).not.toThrow();
+    expect(() => validateExpr({ taught_year: '5785' })).toThrow();
+    expect(() => validateExpr({ taught_year: [] })).toThrow();
+    const rows = [row({ class_date: { taught_year: 5785 } }), row({ class_date: { taught_year: 5777 } }), row({ class_date: null }), row({})];
+    expect(rows.map(compile({ taught_year: 5785 }))).toEqual([true, false, false, false]);
+    expect(rows.map(compile({ taught_year: null }))).toEqual([false, false, true, true]);
+    expect(rows.map(compile({ taught_year: [5777, null] }))).toEqual([false, true, true, true]);
+  });
+  it('pass: a whole key, a list, "*" for any, null for none (backward compatible: old operators unchanged)', () => {
+    expect(() => validateExpr({ pass: 'tanya/likkutei_amarim:58:5772' })).not.toThrow();
+    expect(() => validateExpr({ pass: ['tanya/likkutei_amarim:58:5772', null] })).not.toThrow();
+    expect(() => validateExpr({ pass: '*' })).not.toThrow();
+    expect(() => validateExpr({ pass: 5772 })).toThrow();
+    expect(() => validateExpr({ pass: [] })).toThrow();
+    expect(() => validateExpr({ pass: '' })).toThrow();
+    const rows = [row({ pass: { key: 'a:58:5772', year: 5772, pos: 1 } }), row({ pass: { key: 'a:58:5773', year: 5773, pos: 1 } }), row({ pass: null }), row({})];
+    expect(rows.map(compile({ pass: 'a:58:5772' }))).toEqual([true, false, false, false]);
+    expect(rows.map(compile({ pass: '*' }))).toEqual([true, true, false, false]);
+    expect(rows.map(compile({ pass: null }))).toEqual([false, false, true, true]);
+    expect(rows.map(compile({ pass: ['a:58:5773', null] }))).toEqual([false, true, true, true]);
+    // A key is compared whole: a prefix of it is not a match (no glob, no splitting).
+    expect(rows.map(compile({ pass: 'a:58' }))).toEqual([false, false, false, false]);
+    expect(select(rows, { any: [{ all: [{ pass: null }] }, { pass: ['a:58:5772'] }] } as never).length).toBe(3);
   });
 });
 

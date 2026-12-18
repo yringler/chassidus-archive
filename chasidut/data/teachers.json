@@ -1,0 +1,12 @@
+[
+ {"key":"ofen","name_he":"הרב יוסף יצחק אופן","unified_speaker_id":36,"match":"exact","pages":5,"items":49,"hours":54.0},
+ {"key":"gopin","name_he":"הרב שניאור זלמן גופין","unified_speaker_id":40,"match":"spelling","pages":15,"items":170,"hours":179.5},
+ {"key":"grarey","name_he":"הרב נתן גור אריה","unified_speaker_id":47,"match":"spelling","pages":3,"items":35,"hours":40.0},
+ {"key":"deutch","name_he":"הרב חיים שלום דייטש","unified_speaker_id":58,"match":"exact","pages":658,"items":7885,"hours":4155.3},
+ {"key":"vechter","name_he":"הרב מענדל וועכטר","unified_speaker_id":82,"match":"exact","pages":14,"items":161,"hours":89.2},
+ {"key":"hachozer","name_he":"הרב יואל כהן","unified_speaker_id":8,"match":"exact","pages":31,"items":364,"hours":285.7},
+ {"key":"levin","name_he":"הרב שלום בער לוין","unified_speaker_id":74,"match":"spelling","pages":69,"items":828,"hours":452.2},
+ {"key":"segal","name_he":"הרב יוסף צבי סגל","unified_speaker_id":167,"match":"probable","pages":2,"items":21,"hours":20.6},
+ {"key":"slavitizky","name_he":"הרב שבתי סלויטיצקי","unified_speaker_id":45,"match":"spelling","pages":1,"items":12,"hours":13.9},
+ {"key":"general","name_he":"רבנים שונים","unified_speaker_id":null,"match":null,"pages":26,"items":306,"hours":370.4}
+]

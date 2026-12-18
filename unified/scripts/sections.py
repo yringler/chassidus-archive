@@ -37,7 +37,9 @@ recordings stage calls `apply` once its rows are built. Rules, counts and exampl
 
 2. Sections from the recording's piece (`rid_sections`, pieces stage, rid level, like the d1-8 year sections):
      hemshech       a Samach-Vav or Ayin-Beis recording placed on a maamar of data/vocab/hemshechim.json gets that
-                    maamar's section `sec:<hemshech work>:<maamar key>` (level `maamar`, label from the vocab)
+                    maamar's section `sec:<hemshech work>:<maamar key>` (level `maamar`, label from the vocab).
+                    Every maamar of the vocab has its section subject, also one no HM or otzer recording is placed
+                    on (2026-12-18: Samach-Vav `vayishlach`, taught only on chasidut.net)
      piece_vocab    a Kuntres Acharon recording whose piece opens with the words works.json `piece_sections` lists
                     gets that siman (`להבין איך הקורא` -> `sec:tanya/kuntres_acharon:1`)
      piece_peer     a recording with no section of its piece's work, where every other recording of the piece that
@@ -409,6 +411,11 @@ def rid_sections(placed, vocab, out, rec_sections, works, agree, words_of):
         sid = hemshech_section(w, mk)
         new[sid] = (m['he'], m.get('en'), f'work:{w}', i)
         adds[rid].append((sid, 'hemshech'))
+    # every maamar of the vocab has its section, whether or not an HM or otzer recording is placed on it: a maamar
+    # only another source teaches (Samach-Vav וישלח יעקב: three chasidut.net classes, none here) still needs its
+    # section and `ord` (2026-12-18, hemshechim site data gap 1)
+    for (_hk, mk), (w, m, i) in sorted(pos.items(), key=lambda kv: (kv[1][0], kv[1][2])):
+        new.setdefault(hemshech_section(w, mk), (m['he'], m.get('en'), f'work:{w}', i))
     # piece_vocab: works.json piece_sections (opening words -> number)
     table = []
     for wid, x in works.items():
@@ -552,6 +559,9 @@ def section_level(V, r):
             return w['subsections']['level']
         return w.get('section_level') or 'chapter'
     tail = parts[-1]
+    groups = w.get('section_groups') or {}
+    if len(parts) == 3 and any(g['slug'] == tail for g in groups.get('groups', [])):
+        return groups['level']          # chasidut ingest: Tehillim's books (works.json section_groups)
     if work in TOLT and len(parts) == 3:
         return 'book' if tail.startswith('sefer_') else 'parsha'
     if work.startswith('rambam') and len(parts) == 3:

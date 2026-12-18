@@ -18,7 +18,7 @@ The brief suggested "the shape of a speaker's output over time". **[V]** The dat
 
 ## Where you are, and how long a view is
 
-Every view (except the Today wheel and the queue) tells the shell where it is through a small store (`src/lib/place.svelte.ts`: trail, current level, previous and next sibling). The shell draws it as one line above the view: a breadcrumb (`nav[aria-label=Breadcrumb]`, last item `aria-current=page`) and written previous/next links (`rel=prev`/`rel=next`). A view with more than 8 sections can also pass them for a section index (`nav[data-sec-index]`, counts in `.n`, one "Expand all" button); groups are closed `<details data-sec id>` elements, so the page stays short without JS. Each view aims at under two screens (1,600 px at 1280×800); `apps/explore/test/e2e/heights.pw.ts` measures eleven of the heaviest URLs in English and Hebrew.
+Every view (except the Today wheel and the queue) tells the shell where it is through a small store (`src/lib/place.svelte.ts`: trail, current level, previous and next sibling). The shell draws it as one line above the view: a breadcrumb (`nav[aria-label=Breadcrumb]`, last item `aria-current=page`) and written previous/next links (`rel=prev`/`rel=next`). A view with more than 8 sections can also pass them for a section index (`nav[data-sec-index]`, counts in `.n`, one "Expand all" button); groups are closed `<details data-sec id>` elements, so the page stays short without JS. Each view aims at under about three screens (2,400 px at 1280×800; 1,600 until owner decision #16, 2026-12-18); `apps/explore/test/e2e/heights.pw.ts` measures eleven of the heaviest URLs in English and Hebrew.
 
 ## Experiences
 

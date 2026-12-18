@@ -27,7 +27,8 @@
     {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "פרק אחר פרק, בלשון הקודש", "en": "Chapter by chapter, in Hebrew"}, "where": {"any": [{"has": ["work", "work:tanya*"]}, {"has": ["work", "work:kuntresim*"]}]}},
     {"href": "/parsha/", "label": {"he": "פרשה ומועדים", "en": "Parsha and yom tov"}, "sub": {"he": "שיחות באידיש", "en": "Talks in Yiddish"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}},
     {"href": "/weekly/", "label": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "sub": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "where": {"eq": ["series_id", "391490085"]}},
-    {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "י' שבט, י\"א ניסן, ח\"י אלול", "en": "Yud Shvat, Yud-Alef Nissan, Chai Elul"}, "where": {"has": ["genre", "genre:farbrengen"]}}
+    {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "י' שבט, י\"א ניסן, ח\"י אלול", "en": "Yud Shvat, Yud-Alef Nissan, Chai Elul"}, "where": {"has": ["genre", "genre:farbrengen"]}},
+    {"href": "/more/", "label": {"he": "עוד שיעורים", "en": "More classes"}, "sub": {"he": "מאמרים ושיעורים מחוץ לספרים שלמעלה", "en": "Maamarim and classes outside the sefarim above"}, "where": {"not": {"any": [{"has": ["work", "work:sefer_hamaamarim*"]}, {"has": ["work", "work:tanya*"]}, {"has": ["work", "work:kuntresim*"]}, {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, {"eq": ["series_id", "391490085"]}, {"has": ["genre", "genre:farbrengen"]}]}}}
    ]
   }},
 
@@ -56,6 +57,10 @@
 
   {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
    "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},
+
+  {"path": "/more/", "module": "site:more", "title": {"he": "עוד שיעורים", "en": "More classes"},
+   "params": {"where": {"not": {"any": [{"has": ["work", "work:sefer_hamaamarim*"]}, {"has": ["work", "work:tanya*"]}, {"has": ["work", "work:kuntresim*"]}, {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, {"eq": ["series_id", "391490085"]}, {"has": ["genre", "genre:farbrengen"]}]}},
+    "intro": {"he": "שיעוריו שלא נכנסו לדלת אחרת באתר, לפי סדרה.", "en": "His classes that no other door of the site takes, by series."}}},
 
   {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
  ]

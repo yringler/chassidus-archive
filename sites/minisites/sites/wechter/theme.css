@@ -74,7 +74,7 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); font-weight: 700; lette
 .ms-door-sub { color: var(--wa-color-text-normal); }
 
 /* Section headings on boards. */
-.ry-home-courses h2, .ry-owner h2, .ms-shelf-mini h2, .ms-continue h2, .ms-tl-month h2, .ms-toc-sub h2, .wx-start h2 {
+.ry-home-courses h2, .ry-owner h2, .ms-shelf-mini h2, .ms-continue h2, .ms-tl-month h2, .ms-toc-sub h2, .wx-start h2, .wx-ystrip h2 {
   font-size: var(--wa-font-size-xl); border-block-end: var(--ms-rule); padding-block-end: 0.1em; margin-block: var(--wa-space-l) var(--wa-space-s);
 }
 .ry-home-courses h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--wa-space-s); }
@@ -173,3 +173,18 @@ ms-player::part(play) { background: var(--ms-ink); color: var(--ms-ink-text); }
 .ms-row-sp, .ms-row-sp + .ms-sep { display: none; }
 /* Named toc cells (Likkutei Sichos volumes): two a row on a phone, not one. */
 @media (max-width: 40rem) { .ms-toc-front { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); } }
+
+/* The year strip on the home page and the years page (class_date.taught_year) */
+.wx-ystrip { margin-block: var(--wa-space-l); }
+.wx-ystrip h2 a { color: inherit; text-decoration: none; }
+.wx-ystrip ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); }
+.wx-ystrip li { margin: 0; }
+.wx-ystrip a { display: inline-flex; gap: 0.4em; align-items: baseline; padding: 0.25em 0.7em; border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-s); background: var(--wa-color-surface-raised); text-decoration: none; }
+.wx-ys-y { font-family: var(--wa-font-family-heading); font-weight: 700; }
+.wx-years { list-style: none; padding: 0; margin: 0; border-block-start: var(--ms-rule); }
+.wx-year { margin: 0; padding-block: var(--wa-space-s); border-block-end: 1px dotted var(--wa-color-surface-border); display: grid; grid-template-columns: minmax(14rem, 1fr) 2fr; gap: var(--wa-space-s); align-items: baseline; }
+.wx-year-h { text-decoration: none; }
+.wx-year-y { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; margin-inline-end: 0.4em; }
+.wx-year-doors { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.3em 0.9em; font-size: var(--wa-font-size-s); }
+.wx-year-doors li { margin: 0; }
+@media (max-width: 40rem) { .wx-year { grid-template-columns: 1fr; } }

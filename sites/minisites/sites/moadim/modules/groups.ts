@@ -5,8 +5,8 @@
 import type { RecordingDetail } from '@tlt/data/types';
 import { createHash } from 'node:crypto';
 import { esc, type SiteCtx } from '../../../build/context';
-import { bySpeaker, group, hebYear, INDEX_MIN, secAllButton, sectionIndex, sortInClass, whoTable, yearNum, yearGrid, type Sec, type Teach } from '../../../framework/modules/util';
-import { t2 } from './lib';
+import { bySpeaker, group, hebYear, INDEX_MIN, secAllButton, sectionIndex, sortInClass, whoTable, yearGrid, type Sec, type Teach } from '../../../framework/modules/util';
+import { rowYear, t2 } from './lib';
 import { tellerName } from '../../_lib/stories';
 
 /**
@@ -20,10 +20,14 @@ export function rowList(ctx: SiteCtx, rows: RecordingDetail[], x?: XFn): string 
   return ctx.list(sortInClass(rows), { toolbar: false, cls: 'ms-list-c', ...(x ? { x } : {}) });
 }
 
+/** A subheading level inside a group. */
+export type Hn = 'h3' | 'h4' | 'h5';
+
 /** A row's extra label: its year. */
 export type XFn = (r: RecordingDetail) => [string, string] | null;
+/** The row's year (lib.rowYear: `class_date.taught_year`, else the `year` facet). */
 export const yearX: XFn = (r) => {
-  const y = yearNum(r.year[0] ?? '');
+  const y = rowYear(r);
   return y ? [String(y), hebYear(y)] : null;
 };
 
@@ -45,12 +49,12 @@ export function pieceLabel(ctx: SiteCtx, sid: string): string {
  * Teachers as sections: one group per teacher with 2+ rows (`t-<sp>`), teachers with one row
  * together in "One recording each" (`t-one`), and the who-teaches table when there are 3+.
  */
-export function teacherSecs(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn; level?: 2 | 3; prefix?: string } = {}): { table: string; secs: Sec[] } {
+export function teacherSecs(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn; level?: 2 | 3; prefix?: string; body?: (rs: RecordingDetail[]) => string } = {}): { table: string; secs: Sec[] } {
   const pre = o.prefix ?? 't-';
   const by = bySpeaker(rows);
   const many = by.filter(([, rs]) => rs.length > 1);
   const ones = by.filter(([, rs]) => rs.length === 1).flatMap(([, rs]) => rs);
-  const list = (rs: RecordingDetail[]) => rowList(ctx, rs, o.x);
+  const list = (rs: RecordingDetail[]) => (o.body ? o.body(rs) : rowList(ctx, rs, o.x));
   const secs: Sec[] = many.map(([sp, rs]) => ({
     id: `${pre}${sp ?? 'x'}`, label: ctx.speakerHtml(sp), count: rs.length, hours: ctx.stats(rs).h, body: list(rs), sp, level: o.level ?? 2,
   }));
@@ -62,11 +66,11 @@ export function teacherSecs(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn;
   return { table, secs };
 }
 
-/** Rows by year (`y-<year>`, oldest first; unknown year last). */
+/** Rows by year (`y-<year>`, oldest first; unknown year last); the year is lib.rowYear. */
 export function byYear(rows: RecordingDetail[]): [number, RecordingDetail[]][] {
   const m = new Map<number, RecordingDetail[]>();
   for (const r of rows) {
-    const y = yearNum(r.year[0] ?? '') ?? 0;
+    const y = rowYear(r);
     m.set(y, [...(m.get(y) ?? []), r]);
   }
   return [...m.entries()].sort((a, b) => (a[0] || 1e9) - (b[0] || 1e9));
@@ -81,20 +85,24 @@ export const yearLabel = (y: number): string => (y ? yearHtml(y) : t2('Year unkn
  * in `pages` have a page of their own: the grid links there and the body leaves them out. With
  * fewer than 12 years (no grid) each year is its own group.
  */
-export function yearSecs(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn; level?: 2 | 3; pages?: Map<number, string> } = {}): { grid: string; secs: Sec[] } {
+export function yearSecs(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn; level?: 2 | 3; pages?: Map<number, string>; body?: (rs: RecordingDetail[], y: number, h: Hn) => string; prefix?: string } = {}): { grid: string; secs: Sec[] } {
   const ys = byYear(rows);
   const known = ys.filter(([y]) => y);
-  const list = (rs: RecordingDetail[]) => rowList(ctx, rs, o.x);
   const lv = o.level ?? 2;
+  // Two bands' years on one page need their own ids (`farbrengen-y-5770`): `prefix` goes before `y-`.
+  const pre = o.prefix ?? '';
+  const yid = (y: number) => pre + yearId(y);
+  // Subheadings inside a year's list: one below the group's (year group) or below the year's heading (decade group).
+  const list = (rs: RecordingDetail[], y = 0, deep = false) => (o.body ? o.body(rs, y, `h${lv + (deep ? 2 : 1)}` as Hn) : rowList(ctx, rs, o.x));
   if (known.length < 12) {
     const secs: Sec[] = ys.map(([y, rs]) => {
       const href = o.pages?.get(y);
-      const base = { id: yearId(y), label: yearLabel(y), count: rs.length, hours: ctx.stats(rs).h, level: lv };
-      return href ? { ...base, href } : { ...base, body: list(rs) };
+      const base = { id: yid(y), label: yearLabel(y), count: rs.length, hours: ctx.stats(rs).h, level: lv };
+      return href ? { ...base, href } : { ...base, body: list(rs, y) };
     });
     return { grid: '', secs };
   }
-  const grid = yearGrid(ctx, new Map(known.map(([y, rs]) => [y, { n: rs.length, href: o.pages?.get(y) ?? `#${yearId(y)}` }])));
+  const grid = yearGrid(ctx, new Map(known.map(([y, rs]) => [y, { n: rs.length, href: o.pages?.get(y) ?? `#${yid(y)}` }])));
   const dec = new Map<number, [number, RecordingDetail[]][]>();
   for (const [y, rs] of ys) {
     if (o.pages?.has(y)) continue;
@@ -105,8 +113,8 @@ export function yearSecs(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn; le
   const secs: Sec[] = [...dec.entries()].sort((a, b) => (a[0] || 1e9) - (b[0] || 1e9)).map(([d, yl]) => {
     const rs = yl.flatMap(([, x]) => x);
     const label = d ? `<span class="ui-en">${d}s</span><span class="ui-he" lang="he" dir="rtl">${hebYear(d)}</span>` : yearLabel(0);
-    const body = d ? yl.map(([y, x]) => `<${h} class="ms-subhead" id="${yearId(y)}">${yearLabel(y)} <span class="ms-n">${x.length}</span></${h}>${list(x)}`).join('') : list(rs);
-    return { id: d ? `y-${d}s` : 'y-x', label, count: rs.length, hours: ctx.stats(rs).h, level: lv, body };
+    const body = d ? yl.map(([y, x]) => `<${h} class="ms-subhead" id="${yid(y)}">${yearLabel(y)} <span class="ms-n">${x.length}</span></${h}>${list(x, y, true)}`).join('') : list(rs);
+    return { id: pre + (d ? `y-${d}s` : 'y-x'), label, count: rs.length, hours: ctx.stats(rs).h, level: lv, body };
   });
   return { grid, secs };
 }
@@ -147,10 +155,10 @@ export function allClosed(secs: Sec[], openMax = OPEN_MAX): boolean {
  * one closed group, each teacher under his own heading (`t-<sp>`, which the table links); with
  * fewer, one group per teacher.
  */
-export function teacherBlock(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn; level?: 2 | 3; title?: string; prefix?: string } = {}): string {
+export function teacherBlock(ctx: SiteCtx, rows: RecordingDetail[], o: { x?: XFn; level?: 2 | 3; title?: string; prefix?: string; body?: (rs: RecordingDetail[]) => string } = {}): string {
   const lv = o.level ?? 2;
   const pre = o.prefix ?? 't-';
-  const { table, secs } = teacherSecs(ctx, rows, { ...(o.x ? { x: o.x } : {}), level: lv, prefix: pre });
+  const { table, secs } = teacherSecs(ctx, rows, { ...(o.x ? { x: o.x } : {}), ...(o.body ? { body: o.body } : {}), level: lv, prefix: pre });
   if (!table) return secsHtml(ctx, secs, { level: lv });
   const h = lv === 2 ? 'h3' : 'h4';
   const inner = secs.map((s) => `<${h} class="ms-subhead" id="${esc(s.id)}">${s.label} <span class="ms-n">${s.count}</span></${h}>${s.body}`).join('');
@@ -174,4 +182,103 @@ export function sourceSplit(ctx: SiteCtx, rows: RecordingDetail[], render: (rs: 
   const name = tellerName(ctx);
   const head = `<${h} class="ms-subhead mo-src"><span class="ui-en">Zichronos of the Rebbe · ${esc(name.en)}</span><span class="ui-he" lang="he" dir="rtl">זכרונות פון רבי׳ן · ${esc(name.he)}</span> <span class="ms-n">${z.length}</span></${h}>`;
   return `${rest.length ? render(rest) : ''}${head}${(o.zrender ?? ((rs) => rowList(ctx, rs)))(z)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Farbrengens by event, halachos by series
+// ---------------------------------------------------------------------------
+
+/**
+ * The farbrengen a row is part of: `event.key` (chasidut.net's farbrengens, and the canonical rows
+ * given a chasidut copy's event); else the framework's farbrengen event (`ctx.events`, the
+ * farbrengen site's rule over speaker × `cal` set × `year`, with HM's leaf category for a row with
+ * no speaker), which is how HM's farbrengens are grouped until they carry `event` (moadim.md data gap 3).
+ */
+export function eventKeyOf(ctx: SiteCtx, r: RecordingDetail): string {
+  if (r.event?.key) return `e:${r.event.key}`;
+  const idx = ctx.cache('mo:fev', () => {
+    const m = new Map<string, string>();
+    for (const e of ctx.events({ has: ['genre', 'genre:farbrengen'] })) for (const x of e.rows) m.set(x.id, `f:${e.key}`);
+    return m;
+  });
+  return idx.get(r.id) ?? `r:${r.id}`;
+}
+
+/** A row's place in its farbrengen: `part_no`, then the ordinal. */
+const partOrder = (a: RecordingDetail, b: RecordingDetail): number => (a.part_no ?? 1e6) - (b.part_no ?? 1e6) || a.o - b.o;
+
+/** Rows by farbrengen, each in part order; the farbrengens by their first day (`class_date.recorded_date`), then speaker. */
+export function byEvent(ctx: SiteCtx, rows: RecordingDetail[]): RecordingDetail[][] {
+  const m = new Map<string, RecordingDetail[]>();
+  for (const r of rows) {
+    const k = eventKeyOf(ctx, r);
+    const l = m.get(k);
+    if (l) l.push(r);
+    else m.set(k, [r]);
+  }
+  const day = (rs: RecordingDetail[]) => rs.map((r) => r.class_date?.recorded_date ?? '').filter(Boolean).sort()[0] ?? '~';
+  return [...m.values()].map((rs) => [...rs].sort(partOrder)).sort((a, b) => day(a).localeCompare(day(b)) || ((a[0] as RecordingDetail).speaker_id ?? 1e9) - ((b[0] as RecordingDetail).speaker_id ?? 1e9) || (a[0] as RecordingDetail).o - (b[0] as RecordingDetail).o);
+}
+
+/** A farbrengen's heading: its speaker, the day it was held (`class_date.recorded_date`) and HM's event label (`hm_event.label`); the count of parts follows it. */
+function eventHead(ctx: SiteCtx, rs: RecordingDetail[]): string {
+  const r = rs[0] as RecordingDetail;
+  const d = rs.map((x) => x.class_date?.recorded_date ?? '').filter(Boolean).sort()[0];
+  const date = d ? ` <span class="ms-q">${civilDay(d)}</span>` : '';
+  const hm = r.hm_event?.label ? ` <span class="ms-q"><bdi lang="he" dir="rtl">${esc(r.hm_event.label)}</bdi></span>` : '';
+  return `${ctx.speakerHtml(r.speaker_id)}${date}${hm}`;
+}
+
+function civilDay(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  const o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
+  return `<time datetime="${esc(iso)}"><span class="ui-en">${esc(d.toLocaleDateString('en-GB', o))}</span><span class="ui-he" lang="he" dir="rtl">${esc(d.toLocaleDateString('he-IL', o))}</span></time>`;
+}
+
+/**
+ * Farbrengens as a list of events: each a subheading (speaker, day, parts) over its parts in
+ * order, so a four-part farbrengen is one entry. `h` is the heading level inside a group.
+ */
+export function eventList(ctx: SiteCtx, rows: RecordingDetail[], h: Hn = 'h4'): string {
+  return byEvent(ctx, rows).map((rs) => `<${h} class="ms-subhead mo-event">${eventHead(ctx, rs)} <span class="ms-n">${rs.length}</span></${h}>${ctx.list(rs, { toolbar: false, cls: 'ms-list-c' })}`).join('');
+}
+
+/**
+ * Farbrengens as closed groups, one per event (`ev-<n>`), with an index over 8 (a year page).
+ */
+export function eventSecs(ctx: SiteCtx, rows: RecordingDetail[]): Sec[] {
+  return byEvent(ctx, rows).map((rs, i): Sec => ({ id: `ev-${i + 1}`, label: eventHead(ctx, rs), count: rs.length, hours: ctx.stats(rs).h, body: ctx.list(rs, { toolbar: false, cls: 'ms-list-c' }), level: 2 }));
+}
+
+/** A series' own name: the last of its `label_parts` (`הלכות פסח` of `הלכה / הלכות פסח`), else `Series.name`. */
+function seriesName(ctx: SiteCtx, id: string | null | undefined): string | null {
+  const s = id ? ctx.model.series.get(id) : undefined;
+  return s ? (s.label_parts[s.label_parts.length - 1] ?? s.name ?? null) : null;
+}
+
+/** Rows under series subheadings (`series_id` → `Series.label_parts`), the largest first; rows of no series last. */
+export function seriesList(ctx: SiteCtx, rows: RecordingDetail[], h: Hn = 'h4'): string {
+  const m = new Map<string, RecordingDetail[]>();
+  for (const r of rows) {
+    const k = r.series_id ?? '';
+    const l = m.get(k);
+    if (l) l.push(r);
+    else m.set(k, [r]);
+  }
+  if (m.size < 2) return rowList(ctx, rows);
+  return [...m].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([k, rs]) => {
+    const name = seriesName(ctx, k);
+    const head = name ? `<bdi>${esc(name)}</bdi>` : t2('No series', 'ללא סדרה');
+    return `<${h} class="ms-subhead">${head} <span class="ms-n">${rs.length}</span></${h}>${rowList(ctx, rs)}`;
+  }).join('');
+}
+
+/** The series names of some rows, the largest first (for the `/halacha/` index). */
+export function seriesNames(ctx: SiteCtx, rows: RecordingDetail[]): string[] {
+  const m = new Map<string, number>();
+  for (const r of rows) {
+    const n = seriesName(ctx, r.series_id);
+    if (n) m.set(n, (m.get(n) ?? 0) + 1);
+  }
+  return [...m].sort((a, b) => b[1] - a[1]).map(([n]) => n);
 }

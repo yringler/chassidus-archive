@@ -9,7 +9,7 @@
     "/reb-zushe/404.html",
     "/reb-zushe/about/"
    ],
-   "pages": 30
+   "pages": 38
   },
   {
    "href": "/hemshechim/samach-vav/m/ashreichem/",
@@ -232,12 +232,47 @@
    "pages": 1
   },
   {
+   "href": "/moadim/01-23/",
+   "from": [
+    "/reb-zushe/occasions/01-23/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/02-20/",
+   "from": [
+    "/reb-zushe/occasions/02-20/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/03-19/",
+   "from": [
+    "/reb-zushe/occasions/03-19/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/moadim/07-11/",
    "from": [
     "/reb-zushe/courses/1009743/",
     "/reb-zushe/occasions/07-11/"
    ],
    "pages": 2
+  },
+  {
+   "href": "/moadim/07-15/",
+   "from": [
+    "/reb-zushe/occasions/07-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/08-14/",
+   "from": [
+    "/reb-zushe/occasions/08-14/"
+   ],
+   "pages": 1
   },
   {
    "href": "/moadim/09-06/",
@@ -265,9 +300,23 @@
    "pages": 2
   },
   {
+   "href": "/moadim/10-13/",
+   "from": [
+    "/reb-zushe/occasions/10-13/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/moadim/12-18/",
    "from": [
     "/reb-zushe/occasions/12-18/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/month/03/",
+   "from": [
+    "/reb-zushe/occasions/03/"
    ],
    "pages": 1
   },
@@ -327,12 +376,12 @@
     "/reb-zushe/404.html",
     "/reb-zushe/about/"
    ],
-   "pages": 30
+   "pages": 38
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 275,
+  "distinct": 308,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005268",
    "https://archive.shiurim.torahlearningtools.com/r/1005277",
@@ -344,6 +393,7 @@
  "source_links": {
   "chassidus-content.com": 4,
   "otzerhachassidus.com": 14,
+  "video.chasidut.net": 33,
   "www.chabad.org": 5
  }
 }

@@ -2,7 +2,9 @@
 overrides/attributions.json does.
 
 Codes (one row per flagged recording, or per group/pair with its smallest rid):
-  hm_filename_names_other_speaker  B  an HM file name holds another author's slug (from name_en, 3+ words)
+  hm_filename_names_other_speaker  B  an HM file name names another author: a name run after `reb`/`rabbi`
+                                      (`..._reb_moshe_gourarie_mr504_...`) found in the table of file-name
+                                      names (`filename_names`), which the item's own author does not hold
   hm_memorial_slug                 C  the same, but the item is a memorial/shloshim event (the slug names
                                       the person honoured): title, path or file name says so
   otzer_filename_names_other_speaker  B  per class: a part's file name holds another otzer speaker's name
@@ -39,6 +41,76 @@ def slug(name):
     return re.sub(r'[^a-z0-9]+', '_', n).strip('_')
 
 
+# --- who an HM file name names (since 2026-12-18; docs/speakers.md "File-name names")
+# HM file names carry the teacher after a title word: `..._page_116_reb_moshe_gourarie_mr504_part_1`,
+# `... - reb fishel oster - 5785 - lt265`, `..._--_rabbi_sholom_charitonow_--_...`. A name run is the
+# letters-only words after `reb`/`rabbi`/`harav`, up to the first word with a digit or a STOP word. Each run
+# found in HM file names is one of a speaker's file-name names when that speaker's items (HM authors mapped
+# to speakers, so the two author ids of one merged speaker count together) hold it on MIN_ITEMS items and on
+# SHARE of all items carrying it; each author's name_en (title and brackets dropped, 2+ words) also counts,
+# unless the files gave that run to someone. A file name names a speaker when one of its runs, or the
+# longest prefix of a run (2+ words), is in the table.
+TITLE_WORDS = ('reb', 'rabbi', 'harav')
+STOP = {'part', 'page', 'side', 'lesson', 'chapter', 'shiur', 'class', 'sicha', 'maamar', 'tanya', 'the', 'and',
+        'on', 'in', 'of', 'for', 'at', 'his', 'mp3', 'kislev', 'tishrei', 'cheshvan', 'teves', 'tevet', 'shevat',
+        'adar', 'nisan', 'iyar', 'sivan', 'tamuz', 'av', 'elul'}
+MIN_ITEMS, SHARE = 3, 0.8
+
+
+def fn_words(fn):
+    return [w for w in re.split(r'[^a-z0-9]+', (fn or '').lower()) if w]
+
+
+def name_runs(fn):
+    """The name runs of a file name: tuples of words after a title word (at most 4)."""
+    w = fn_words(fn)
+    out = []
+    for i, x in enumerate(w):
+        if x not in TITLE_WORDS:
+            continue
+        run = []
+        for y in w[i + 1:i + 5]:
+            if not y.isalpha() or y in STOP or y in TITLE_WORDS:
+                break
+            run.append(y)
+        if len(run) >= 2:
+            out.append(tuple(run))
+    return out
+
+
+def filename_names(items, authors, speaker_of):
+    """{name run: speaker_id}: each speaker's file-name names (rule above). speaker_of: {author id: speaker}."""
+    held = collections.defaultdict(collections.Counter)
+    for r in items:
+        for run in set(name_runs(r['file_name'])):
+            held[run][speaker_of.get(r['author_id'])] += 1
+    table = {}
+    for run, c in held.items():
+        a, n = c.most_common(1)[0]
+        if a and n >= MIN_ITEMS and n / sum(c.values()) >= SHARE:
+            table[run] = a
+    for a, r in authors.items():
+        run = tuple(fn_words(re.sub(r'\(.*?\)', '', r.get('name_en') or '')))
+        if run and run[0] in TITLE_WORDS:
+            run = run[1:]
+        if len(run) >= 2:
+            if speaker_of.get(a) is not None:
+                table.setdefault(run, speaker_of[a])
+    return table
+
+
+def named_authors(fn, table):
+    """[(speaker_id, run)] that a file name names, each run once, by table lookup of the run or its longest
+    prefix of 2+ words."""
+    out = []
+    for run in name_runs(fn):
+        for k in range(len(run), 1, -1):
+            if run[:k] in table:
+                out.append((table[run[:k]], '_'.join(run[:k])))
+                break
+    return out
+
+
 def run(ctx):
     inp = ctx.inputs
     hk = ids.HashKeys('flags')
@@ -57,20 +129,21 @@ def run(ctx):
                      'suggested_speaker_id': sugg, 'tier': tier})
 
     # HM file names naming another author
-    slugs = {a: slug(r['name_en']) for a, r in inp.by_key('hm_authors').items() if r['name_en']}
-    slugs = {a: s for a, s in slugs.items() if s.count('_') >= 2}
+    table = filename_names(inp.hm_items, inp.by_key('hm_authors'), of_author)
+    ctx.state['flags.filename_names'] = table
     for r in inp.hm_items:
         fn = (r['file_name'] or '').lower()
-        hits = sorted((a for a, s in slugs.items() if s in fn), key=lambda a: (-len(slugs[a]), a))
-        if not hits or r['author_id'] in hits:
+        hits = named_authors(fn, table)
+        own = of_author.get(r['author_id'])
+        if not hits or own in {sp for sp, _ in hits}:
             continue
-        a = hits[0]
+        sp, run = hits[0]
         cids = r['category_ids'] or []
         text = ' '.join([r['title'] or '', fn] + (xref.hm_cat_titles(ctx, cids[0]) if cids else []))
         mem = bool(MEMORIAL.search(norm.unify_quotes(text)))
         add('hm_memorial_slug' if mem else 'hm_filename_names_other_speaker', [ids.rid_hm(r['id'])],
-            f"author {r['author_id']}; file name names {slugs[a]} (author {a}): {r['file_name']}",
-            of_author.get(a), 'C' if mem else 'B')
+            f"author {r['author_id']}; file name names {run} (speaker {sp}): {r['file_name']}",
+            sp, 'C' if mem else 'B')
 
     # otzer file names naming another speaker; classes with no speaker
     terms = inp.oz_terms['oz_presenter']
@@ -122,10 +195,9 @@ def run(ctx):
                         top, 'B')
 
     # identical bytes, different authors (by author_id, or by the author a file name's slug names)
-    def named(i):
-        fn = (items[i]['file_name'] or '').lower()
-        hits = sorted((a for a, sl in slugs.items() if sl in fn), key=lambda a: (-len(slugs[a]), a))
-        return hits[0] if hits else items[i]['author_id']
+    def named(i):                               # the speaker the file name names, else the author's
+        hits = named_authors(items[i]['file_name'], table)
+        return hits[0][0] if hits else of_author.get(items[i]['author_id'])
     by_md5 = collections.defaultdict(list)
     for i, md5 in xref.hm_md5(ctx).items():
         if i in items:

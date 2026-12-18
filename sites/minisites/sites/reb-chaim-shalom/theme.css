@@ -220,3 +220,85 @@ ms-player::part(play) { background: var(--ms-ochre-text); color: #fff; }
   .rc-langs a { flex-wrap: wrap; border-radius: var(--wa-border-radius-l); }
   .ms-doors ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---- Built 2026-12: programs, grids, years (rcs-*) ---- */
+.rcs-home-doors, .rc-home-start, .rcs-strip, .rcs-more { margin-block: var(--wa-space-l); }
+.rcs-doors { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--wa-space-s); }
+.rcs-doors > li { margin: 0; }
+.rcs-door {
+  display: flex; flex-direction: column; gap: 0.2rem; block-size: 100%; box-sizing: border-box; padding: var(--wa-space-s) var(--wa-space-m);
+  background: var(--ms-card); border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--ms-cover);
+  border-radius: var(--wa-border-radius-m); text-decoration: none; color: inherit;
+}
+.rcs-door-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; color: var(--wa-color-text-link); }
+.rcs-door:hover .rcs-door-t { text-decoration: underline; }
+.rcs-door-sub, .rcs-gsub, .rcs-note, .rcs-span, .rcs-months { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.rcs-door .ms-n, .rcs-door .rcs-span { font-size: var(--wa-font-size-s); }
+.rcs-strip h2, .rcs-home-doors h2, .rcs-h2 { font-size: var(--wa-font-size-l); margin-block: var(--wa-space-m) var(--wa-space-s); }
+.rcs-strip ol, .rcs-more ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); }
+.rcs-strip li, .rcs-more li { margin: 0; }
+.rcs-strip a, .rcs-more a, .rcs-chip {
+  display: inline-flex; gap: var(--wa-space-xs); align-items: baseline; padding: 0.2rem var(--wa-space-s); border: 1px solid var(--wa-color-surface-border);
+  border-radius: 999px; background: var(--ms-card); text-decoration: none; color: inherit; font-size: var(--wa-font-size-s);
+}
+.rcs-strip a:hover, .rcs-more a:hover, .rcs-chip:hover { border-color: var(--ms-cover); }
+.rcs-strip-t, .rcs-more-t { color: var(--wa-color-text-link); font-weight: 600; }
+.rcs-more .rcs-door-sub { display: none; }
+.rcs-links { display: flex; flex-wrap: wrap; gap: var(--wa-space-xs); margin-block: var(--wa-space-s); }
+.rcs-sep { color: var(--wa-color-text-quiet); }
+.rcs-of { font-size: 0.7em; color: var(--wa-color-text-quiet); }
+.rcs-cont { font-weight: 400; font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+html[data-month] .rcs-strip-m li[data-mm] a { opacity: 1; }
+html[data-month="01"] [data-mm="01"] a, html[data-month="02"] [data-mm="02"] a, html[data-month="03"] [data-mm="03"] a,
+html[data-month="04"] [data-mm="04"] a, html[data-month="05"] [data-mm="05"] a, html[data-month="06"] [data-mm="06"] a,
+html[data-month="07"] [data-mm="07"] a, html[data-month="08"] [data-mm="08"] a, html[data-month="09"] [data-mm="09"] a,
+html[data-month="10"] [data-mm="10"] a, html[data-month="11"] [data-mm="11"] a, html[data-month="12"] [data-mm="12"] a,
+html[data-month="13"] [data-mm="13"] a { border-color: var(--ms-ochre); box-shadow: inset 0 -3px 0 var(--ms-ochre); }
+
+/* Grids (Tanya cycle, farbrengens, years) */
+.rcs-gridwrap { overflow-x: auto; margin-block: var(--wa-space-m); }
+.rcs-grid { border-collapse: collapse; inline-size: 100%; background: var(--ms-card); font-variant-numeric: tabular-nums; }
+.rcs-grid th, .rcs-grid td { border: 1px solid var(--wa-color-surface-border); padding: 0.3rem 0.5rem; text-align: center; }
+.rcs-grid thead th { background: var(--ms-cover); color: var(--ms-on-cover); font-weight: 600; font-size: var(--wa-font-size-s); }
+.rcs-grid thead th a { color: inherit; }
+.rcs-grid tbody th { text-align: start; white-space: nowrap; font-weight: 600; }
+.rcs-grid td a { display: block; text-decoration: none; font-weight: 600; }
+.rcs-grid td a:hover { text-decoration: underline; }
+.rcs-grid td.is-pass { background: rgb(181 121 30 / 0.16); }
+.rcs-grid td.is-none { color: var(--wa-color-text-quiet); }
+.rcs-grid .rcs-tot { font-weight: 700; }
+.rcs-fgrid { font-size: var(--wa-font-size-s); }
+.rcs-fgrid tbody th .ms-n { font-weight: 400; color: var(--wa-color-text-quiet); }
+
+/* A Tanya year: the parts as cards; the part taught in this Hebrew month is marked */
+.rcs-pcs { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: var(--wa-space-s); }
+.rcs-pc { margin: 0; }
+.rcs-pc > a, .rcs-pc.is-none { display: flex; flex-direction: column; gap: 0.25rem; block-size: 100%; box-sizing: border-box; padding: var(--wa-space-s) var(--wa-space-m); background: var(--ms-card); border: 1px solid var(--wa-color-surface-border); border-inline-start: 4px solid var(--ms-cover); border-radius: var(--wa-border-radius-m); text-decoration: none; color: inherit; }
+.rcs-pc.is-none { opacity: 0.6; }
+.rcs-pc-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); font-weight: 700; color: var(--wa-color-text-link); }
+.rcs-now { display: none; align-self: flex-start; font-size: var(--wa-font-size-xs); padding: 0 0.4rem; border-radius: 999px; background: var(--ms-ochre); color: #fff; }
+html[data-month="01"] .rcs-pc[data-m~="01"] .rcs-now, html[data-month="02"] .rcs-pc[data-m~="02"] .rcs-now, html[data-month="03"] .rcs-pc[data-m~="03"] .rcs-now,
+html[data-month="04"] .rcs-pc[data-m~="04"] .rcs-now, html[data-month="05"] .rcs-pc[data-m~="05"] .rcs-now, html[data-month="06"] .rcs-pc[data-m~="06"] .rcs-now,
+html[data-month="07"] .rcs-pc[data-m~="07"] .rcs-now, html[data-month="08"] .rcs-pc[data-m~="08"] .rcs-now, html[data-month="09"] .rcs-pc[data-m~="09"] .rcs-now,
+html[data-month="10"] .rcs-pc[data-m~="10"] .rcs-now, html[data-month="11"] .rcs-pc[data-m~="11"] .rcs-now, html[data-month="12"] .rcs-pc[data-m~="12"] .rcs-now,
+html[data-month="13"] .rcs-pc[data-m~="13"] .rcs-now { display: inline-block; }
+
+/* Lists of entries: sections, subjects, months, steps */
+.rcs-toc { list-style: none; padding: 0; margin: 0 0 var(--wa-space-m); columns: 2 18rem; column-gap: var(--wa-space-l); }
+.rcs-toc > li { break-inside: avoid; margin: 0; padding-block: 0.2rem; border-block-end: 1px solid var(--ms-line); }
+.rcs-toc .ms-n, .rcs-toc .rcs-span { font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.rcs-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--wa-space-m); }
+.rcs-area h2 { font-size: var(--wa-font-size-l); }
+.rcs-area .rcs-toc { columns: 1; }
+.rcs-months-g { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--wa-space-s); }
+.rcs-months-g > li { margin: 0; }
+.rcs-months-g a { display: flex; flex-direction: column; gap: 0.2rem; padding: var(--wa-space-s); background: var(--ms-card); border: 1px solid var(--wa-color-surface-border); border-block-start: 3px solid var(--ms-cover); border-radius: var(--wa-border-radius-m); text-decoration: none; color: inherit; block-size: 100%; box-sizing: border-box; }
+.rcs-mo-t { font-family: var(--wa-font-family-heading); font-weight: 700; color: var(--wa-color-text-link); }
+.rcs-mo-ps { display: flex; flex-wrap: wrap; gap: 0 var(--wa-space-s); font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.rcs-steps { list-style: none; padding: 0; margin: var(--wa-space-m) 0; display: grid; gap: var(--wa-space-xs); }
+.rcs-steps > li { margin: 0; }
+.rcs-step { display: grid; grid-template-columns: 2.5rem 1fr auto auto; gap: var(--wa-space-s); align-items: baseline; padding: var(--wa-space-xs) var(--wa-space-m); background: var(--ms-card); border: 1px solid var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); text-decoration: none; color: inherit; }
+.rcs-step-n { font-family: var(--wa-font-family-heading); font-size: 1.6rem; color: var(--ms-ochre-text); }
+.rcs-step-t { font-weight: 700; color: var(--wa-color-text-link); }
+.rcs-intro { max-inline-size: 48rem; }
+.rcs-y { font-variant-numeric: tabular-nums; }

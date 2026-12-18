@@ -50,6 +50,7 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 | `progress` | `{"work": sid}`: a thin line under the header, the share of the work's sections the visitor has heard |
 | `parents` | `{"/f/": "/calendar/"}`: URL folders that are not pages and where they lead; the build writes a redirect stub at each (others get a stub to their nearest ancestor page) |
 | `local_date` | `true`: before first paint, `<html data-month="MM" data-cal="MM-DD">` from the visitor's Hebrew date (data numbering, Adar I = 13; 18:00 rollover), for theme.css rules like `html[data-month="03"]` |
+| `sources_note` | required when `select.sources` names some default sources but not all (e.g. `["hm", "otzer"]` without chasidut): why, and where the plan to take them is (`docs/minisites/chasidut-default.md`) |
 | `credit_sources` | sources credited in the footer besides the selection's own, for rows a site module reads from `ctx.model` (sippurim: `["zichronos"]`) |
 
 ## Select DSL
@@ -57,10 +58,10 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 `{"has": [col, value]}` (list columns; a trailing `*` matches a prefix), `{"eq": [col, v]}`,
 `{"like": [col, "piece:none:*"]}` (scalar columns; `*` matches any run, anywhere; null never matches),
 `{"in": [col, [v…]]}`, `{"all": [...]}`, `{"any": [...]}`, `{"not": e}`,
-`{"speaker": 87}`, `{"src": "otzer"}` (sources: hm, otzer, gurari, baras, zichronos), `{"lang_en": true}`, `{"occasion": sid | "*"}`,
+`{"speaker": 87}`, `{"src": "otzer"}` (sources: hm, otzer, gurari, baras, zichronos, mgourarie, chasidut), `{"lang_en": true}`, `{"occasion": sid | "*"}`,
 `{"delivered": sid | [sid…] | "*"}`, `{"cycle": "leap" | "regular"}`,
 `{"class_kind": "summary" | [kinds] | null}` (`class_kind.kind`: `summary`, `supplement`, `course_part`; null = none).
-Top level only: `sources` (default `["hm","otzer"]`), `extra_sources` (adds e.g. `gurari`, `baras`),
+Top level only: `sources` (default `["hm","otzer","chasidut"]`: Heichal Menachem, Otzer HaChassidus and video.chasidut.net, the general sources; name `sources` outright to leave one out), `extra_sources` (adds e.g. `gurari`, `baras`, `zichronos`),
 `include_copies` (default false: canonical rows only, which is what the spec counts use).
 
 ## Modules: parameters (frozen)

@@ -1,46 +1,18 @@
 {
  "R1": {
-  "archive": {
-   "page-slice": 1,
-   "page-speaker": 3
-  },
-  "mini/farbrengen": {
-   "site:day": 1
-  },
   "mini/gurari": {
    "site:tanya": 1
   },
   "mini/kol-rabbeinu": {
-   "site:day": 4,
    "site:home": 1
-  },
-  "mini/maamarim": {
-   "site:rebbe": 1,
-   "site:sefer": 1
-  },
-  "mini/moadim": {
-   "site:home": 1,
-   "site:month": 1
-  },
-  "mini/parsha": {
-   "site:books": 1
-  },
-  "mini/rambam": {
-   "site:teacher": 2
   },
   "mini/reb-yoel": {
    "site:toc": 1
-  },
-  "mini/sippurim": {
-   "site:stories": 1
   }
  },
  "R2": {
   "mini/gurari": {
    "site:maamarim": 1
-  },
-  "mini/moadim": {
-   "site:home": 1
   },
   "mini/reb-yoel": {
    "site:toc": 1

@@ -35,7 +35,8 @@
       "teacher_duplicate"
      ]
     }
-   }
+   },
+   {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}
   ],
   "extra_sources": [
    "gurari",
@@ -47,6 +48,8 @@
   {"path": "/", "module": "site:home", "params": {"people": 12}},
   {"path": "/torah-or/", "module": "site:toc", "params": {"sefer": "torah-or"}, "title": {"he": "תורה אור", "en": "Torah Or"}, "nav": {"he": "תורה אור", "en": "Torah Or"}},
   {"path": "/lt/", "module": "site:toc", "params": {"sefer": "lt"}, "title": {"he": "לקוטי תורה", "en": "Likkutei Torah"}, "nav": {"he": "לקוטי תורה", "en": "Likkutei Torah"}},
+  {"path": "/torah-or/more/", "module": "site:section", "params": {"sefer": "torah-or", "more": true}},
+  {"path": "/lt/more/", "module": "site:section", "params": {"sefer": "lt", "more": true}},
   {"path": "/torah-or/:section/", "module": "site:section", "params": {"sefer": "torah-or"}},
   {"path": "/lt/:section/", "module": "site:section", "params": {"sefer": "lt"}},
   {"path": "/torah-or/:section/:piece/", "module": "site:maamar", "params": {"sefer": "torah-or"}},

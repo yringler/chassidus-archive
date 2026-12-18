@@ -10,7 +10,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { INDEX_MIN, secAllButton, sectionIndex, sections, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { classList, closedGroups, courseOrder, hoursOf, LANGS, langChip, params, SEP , langsLine } from './lib';
+import { classesOrRuns, closedGroups, courseOrder, hoursOf, LANGS, langChip, langOf, noLangChip, params, SEP, langsLine } from './lib';
 
 interface Year { sid: string; key: string; rows: RecordingDetail[] }
 
@@ -58,9 +58,9 @@ export function maamarSecs(ctx: SiteCtx, rows: RecordingDetail[]): Sec[] {
     const pc = sid ? ctx.model.pieces.get(sid) : undefined;
     const read = pc?.ext_url ? `<a class="gp-read" href="${esc(pc.ext_url)}" rel="noopener">${bi('Read the maamar', 'לקריאת המאמר')} ↗</a>` : '';
     const label = sid ? ctx.subjectHtml(sid) : bi('Maamar not given', 'בלי שם מאמר');
-    const body = LANGS.map((l) => {
-      const x = rs.filter((r) => r.l === l);
-      return x.length ? `<div class="gp-colx" data-l="${l}"><h3 class="gp-colh">${langChip(ctx, l)}</h3>${classList(ctx, x, 3, { flat: true })}</div>` : '';
+    const body = [...LANGS, null].map((l) => {
+      const x = rs.filter((r) => langOf(r) === l);
+      return x.length ? `<div class="gp-colx" data-l="${l ?? ''}"><h3 class="gp-colh">${l ? langChip(ctx, l) : noLangChip()}</h3>${classesOrRuns(ctx, x)}</div>` : '';
     }).join('');
     return { id: `m-${sid ? (ctx.subject(sid)?.i ?? 'x') : 'x'}`, label: `${label} <span class="gp-langs">${langsLine(ctx, rs)}</span>`, count: rs.length, hours: hoursOf(rs), body: `${read ? `<p class="gp-links">${read}</p>` : ''}<div class="gp-colsx">${body}</div>` };
   });

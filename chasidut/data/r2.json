@@ -1,0 +1,56 @@
+{
+ "source":"http://video.chasidut.net/uploads/audio/*.mp3 (copy), uploads/*.mp4 (from_mp4)",
+ "bucket":"chassidus",
+ "prefix":"chasidutnet/",
+ "public_base_url":"https://chassidus.torahlearningtools.com/",
+ "key_layout":{
+  "video":"chasidutnet/audio/<id>.mp3",
+  "audio":"chasidutnet/audio/a<id>.mp3",
+  "rule":"chasidut/scripts/r2keys.py"
+ },
+ "r2_manifest":"chasidutnet/catalog/manifest.json",
+ "built_by":"chasidut/scripts/upload.py",
+ "rule":{
+  "copy":"mp3 bytes unchanged (no re-encode, no retag); checked: size = source Content-Length, R2 ETag = md5, starts with ID3 or an MPEG frame sync, ffprobe -f mp3 finds an mp3 stream",
+  "from_mp4":"mp3 dead, mp4 live: ffmpeg first audio stream -> mono libmp3lame, 32 kbps / 22050 Hz for uploads to 2013, 64 kbps / 44100 Hz after (the site's own mp3s of that era)",
+  "lost":"neither mp3 nor mp4 answered 200 at capture (2026-12-17)"
+ },
+ "totals":{
+  "items":12096,
+  "bytes":188480838897,
+  "gb":188.48,
+  "hours":7771.1
+ },
+ "by_status_method":{
+  "ok_copy":{
+   "items":12064,
+   "bytes":187726632219,
+   "gb":187.73,
+   "hours":7744.0
+  },
+  "ok_from_mp4":{
+   "items":32,
+   "bytes":754206678,
+   "gb":0.75,
+   "hours":27.1
+  },
+  "lost":{
+   "items":8,
+   "bytes":0,
+   "gb":0.0,
+   "hours":1.4
+  }
+ },
+ "statuses":{
+  "ok":12096,
+  "failed":0,
+  "lost":8,
+  "pending":0
+ },
+ "first_upload":"2026-12-17T20:58:34Z",
+ "last_upload":"2026-12-17T23:43:23Z",
+ "progress_lines":18225,
+ "retried_items":25,
+ "worker_seconds":68700,
+ "copy_size_differs_from_capture":0
+}
