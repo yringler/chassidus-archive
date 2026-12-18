@@ -3,6 +3,7 @@
 {"key":1730430643,"kind":"speaker_list_differs","item_key":11043,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1814138985,"kind":"speaker_list_differs","item_key":10474,"detail":"site list says deutch; text names speaker 59","rids":[]}
 {"key":2085974956,"kind":"speaker_title","item_key":14552,"detail":"אברהם שמטוב (no archive speaker: speaker_name)","rids":[]}
+{"key":3512233382,"kind":"speaker_title_over_list","item_key":10803,"detail":"ווכטר -> speaker 82 (title_surname_unique); was 58 (site_teacher_list)","rids":[]}
 {"key":3719383060,"kind":"quality_stub","item_key":13809,"detail":"גלות וגאולה משיח בא בהיסח הדעת חלק ג הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":4229261381,"kind":"speaker_several","item_key":11346,"detail":"the text names speakers 8,17,105","rids":[]}
 {"key":4857868290,"kind":"probable_same","item_key":3765,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003500]}
@@ -185,6 +186,7 @@
 {"key":125080308543,"kind":"no_subject","item_key":14151,"detail":"למה הרבי לא רצה להשתמש עם מכונה שפותח מעטפות - הרב יוסף יצחק יעקבסאהן שנת תשפ","rids":[]}
 {"key":125105195405,"kind":"duplicate_override","item_key":12912,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4294]}
 {"key":125117287211,"kind":"quality_stub","item_key":2274,"detail":"הודעה חשובה!","rids":[]}
+{"key":125364285633,"kind":"speaker_title_over_list","item_key":10967,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name); was 58 (site_teacher_list)","rids":[]}
 {"key":125610548128,"kind":"speaker_list_differs","item_key":10256,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":126754184650,"kind":"speaker_several","item_key":14676,"detail":"the text names speakers 33,35","rids":[]}
 {"key":127354964742,"kind":"duplicate_override","item_key":12620,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4553]}
@@ -196,5 +198,3 @@
 {"key":129589278690,"kind":"duplicate_override","item_key":13102,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[12237]}
 {"key":131142763873,"kind":"no_subject","item_key":6946,"detail":"ההכרח והנחיצת בלימוד החסידות ופנימיות התורה הרב דייטש שמיעה","rids":[]}
 {"key":132147392509,"kind":"speaker_name_ambiguous","item_key":13620,"detail":"לייבל גרונר: first_name_differs 124","rids":[]}
-{"key":132243732296,"kind":"no_subject","item_key":12770,"detail":"חסידות מגלה את הנשמה הרב יואל כהן שנת תשעט","rids":[]}
-{"key":134090668502,"kind":"no_subject","item_key":13910,"detail":"המענה שקיבלתי בלג בעומר מהרבי הרב נתן גורארי שנת תשפ","rids":[]}

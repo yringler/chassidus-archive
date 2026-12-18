@@ -1,3 +1,8 @@
+{"key":275033187467,"kind":"no_subject","item_key":12699,"detail":"גם זו לטובה הרב מנדל ווכטר שנת תשעט","rids":[]}
+{"key":276415417560,"kind":"no_subject","item_key":12649,"detail":"קבלת עול, אתכפיה - מאיפה הכח הרב מנדל ווכטר שנת תשעט","rids":[]}
+{"key":277160365813,"kind":"no_subject","item_key":12180,"detail":"האם פנחס זה אליהו הרב סגל","rids":[]}
+{"key":277172000316,"kind":"speaker_list_differs","item_key":10396,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":277287611460,"kind":"speaker_name_match","item_key":14465,"detail":"זלמן פרקש -> speaker 85 (title_name_hand)","rids":[]}
 {"key":277887965360,"kind":"speaker_list_differs","item_key":10671,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":277952096402,"kind":"quality_deleted","item_key":14994,"detail":"נמחק","rids":[]}
 {"key":278686259776,"kind":"duplicate_override","item_key":8458,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[2512]}
@@ -150,6 +155,7 @@
 {"key":365665953522,"kind":"speaker_name_match","item_key":6947,"detail":"טווערסקי -> speaker 57 (title_speaker_surname)","rids":[]}
 {"key":365991923761,"kind":"no_subject","item_key":4516,"detail":"בעולם הזה חוגג החיצוניות","rids":[]}
 {"key":366422948828,"kind":"speaker_name_match","item_key":14209,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
+{"key":366557566260,"kind":"speaker_title_over_list","item_key":10963,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name); was 58 (site_teacher_list)","rids":[]}
 {"key":366625381425,"kind":"speaker_list_differs","item_key":10114,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":367258023940,"kind":"speaker_title_none","item_key":15140,"detail":" -> speaker None ()","rids":[]}
 {"key":370200092365,"kind":"duplicate_override","item_key":8928,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3530]}
@@ -192,9 +198,3 @@
 {"key":397497598994,"kind":"no_subject","item_key":11117,"detail":"תורת הדור השביעי ירחי כלה תשעז","rids":[]}
 {"key":398516164678,"kind":"speaker_list_differs","item_key":10020,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":398699278173,"kind":"no_subject","item_key":11768,"detail":"משכנס אדר מרבים בשמחה מה השמחה הרב סגל","rids":[]}
-{"key":398940605842,"kind":"no_subject","item_key":12812,"detail":"וקבל היהודים - איך לומדים חסידות הרב מנדל ווכטר שנת תשעט","rids":[]}
-{"key":399610568620,"kind":"no_subject","item_key":3933,"detail":"סיפורים על הבבא סאלי זצל תשעב","rids":[]}
-{"key":399664098549,"kind":"speaker_several","item_key":14190,"detail":"the text names speakers 42,50","rids":[]}
-{"key":400781344344,"kind":"no_subject","item_key":15424,"detail":"גנזים באנגלית - 7","rids":[]}
-{"key":404398563845,"kind":"no_subject","item_key":11914,"detail":"הרבי ונשיא ארצות הברית","rids":[]}
-{"key":405060248921,"kind":"speaker_title","item_key":8801,"detail":"מייזליש (no archive speaker: speaker_name)","rids":[]}

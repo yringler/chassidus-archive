@@ -20,7 +20,6 @@ What still needs a person, or is parked for later: open questions for the owner 
    - names that fit two archive speakers: 'גורארי' (7 rows), 'גורביץ' (6), 'פרקש' (5, halacha), 'אלטיין' (4), 'רסקין' (3) …; and 'לאזאר' (2 farbrengens), which lost speaker 143 because 'משה לאזאר' also gives a class;
    - short forms the rule only trusts where one speaker has the surname: 'נפתלי צבי ווייס' (the 'צבי ווייס' given to 1557), 'יהודה לייב פויזנער' (158?), 'יעקב אייזיק לנדא' (80?);
    - matches resting on a short form or the owner's word, to confirm: 'צבי ווייס' → 1557 'הערשל ווייס' (8 rows), 'אפרים דמיחובסקי' → 1552 'פישל', 'זלמן פרקש' → 85;
-   - 14 rows on a teacher list whose title credits another speaker the new matcher knows (R' Deitsch's list: 'ווכטר' 8, 'יוסף יצחק גורארי' 4, 'משה וואלבערג' 1; one `text_name` row of 73 titled 'ווכטר'): not changed, since the list speaker comes from items (`scripts/build.py`), not this rule.
 
 8. **Spoken language left for the owner** (audio check 2026-12-18): 709 rows in 159 series where the sampled clips were too few or disagreed. Listed in `data/overrides/spoken_lang_series/` (rows with `lang` null come first, largest first, each with its samples and per-clip labels). Mostly R' Wechter (445 rows, clips lean Hebrew at low confidence) and R' Levin (Yiddish and Hebrew classes in one halacha subcategory). Decide a series by adding its rows to `data/overrides/spoken_lang.json` with method `owner_override`.
 
@@ -30,5 +29,6 @@ What still needs a person, or is parked for later: open questions for the owner 
 
 ## Decided
 
+- 2026-12-18: a title's credit of one other speaker wins over the site's teacher list: the 14 rows on R' Deitch's list titled 'הרב ווכטר', 'הרב יוסף יצחק גורארי', 'הרב משה וואלבערג' moved (`speaker_title_over_list`).
 - 2026-12-18: `כי תצא מלחמה` (items 9866, 9872, 9880) is a typo for Likkutei Torah's `כי תצא למלחמה`.
 - 2026-12-18: subcategory 687 `אתה תצווה - תשנב` is the Rebbe's 5741 maamar ואתה תצוה.

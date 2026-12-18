@@ -521,6 +521,14 @@ def test_committed_speaker_name():
                 'title_first_name_alias', 'title_name_hand'}, True, 'a title speaker records its method')
 
 
+
+def test_title_over_list():
+    """The owner, 2026-12-18: a title crediting one other speaker wins over the teacher list (14 rows)."""
+    rows = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))}
+    for k, sid in ((10792, 82), (10803, 82), (10963, 33), (10967, 33), (10436, 44), (12532, 82)):
+        eq(rows[k]['unified_speaker_id'], sid, f'item {k}: the speaker its title credits')
+    eq(rows[9037]['unified_speaker_id'], 58, 'two rabbis in a description move nothing')
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_') and callable(fn):

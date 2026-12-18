@@ -1,4 +1,7 @@
+{"key":132243732296,"kind":"no_subject","item_key":12770,"detail":"חסידות מגלה את הנשמה הרב יואל כהן שנת תשעט","rids":[]}
+{"key":134090668502,"kind":"no_subject","item_key":13910,"detail":"המענה שקיבלתי בלג בעומר מהרבי הרב נתן גורארי שנת תשפ","rids":[]}
 {"key":134217882560,"kind":"speaker_name_match","item_key":14079,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
+{"key":134399169504,"kind":"speaker_title_over_list","item_key":10436,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name); was 58 (site_teacher_list)","rids":[]}
 {"key":135296547485,"kind":"speaker_list_differs","item_key":10369,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":135434890215,"kind":"speaker_title","item_key":9007,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
 {"key":135854544116,"kind":"speaker_list_differs","item_key":10432,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -75,6 +78,7 @@
 {"key":182309039216,"kind":"no_subject","item_key":13645,"detail":"הצמיחה שלומדים מטו בשבט - הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":182638392059,"kind":"speaker_list_differs","item_key":10027,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":184805568558,"kind":"no_subject","item_key":9624,"detail":"מה יותר קל לאהוב את השני אוי שלא לשנוא את השני","rids":[]}
+{"key":184946217804,"kind":"speaker_title_over_list","item_key":10800,"detail":"ווכטר -> speaker 82 (title_surname_unique); was 58 (site_teacher_list)","rids":[]}
 {"key":185106337456,"kind":"speaker_list_differs","item_key":10876,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":186723238205,"kind":"no_subject","item_key":15487,"detail":"סדר אגרות קודש רבותינו נשיאינו","rids":[]}
 {"key":186894883998,"kind":"no_subject","item_key":3696,"detail":"איזה רמה של משיכת הלב צריך בשידוכין","rids":[]}
@@ -105,6 +109,7 @@
 {"key":205106771960,"kind":"speaker_title_none","item_key":14606,"detail":" -> speaker None ()","rids":[]}
 {"key":205914899556,"kind":"duplicate_override","item_key":10507,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3717]}
 {"key":206538210774,"kind":"speaker_name_ambiguous","item_key":14479,"detail":"נפתלי צבי ווייס: first_name_longer 1557","rids":[]}
+{"key":207456605968,"kind":"speaker_title_over_list","item_key":10792,"detail":"ווכטר -> speaker 82 (title_surname_unique); was 58 (site_teacher_list)","rids":[]}
 {"key":208016904645,"kind":"speaker_name_ambiguous","item_key":6225,"detail":"רסקין: several 76,163,164,1759","rids":[]}
 {"key":210482608062,"kind":"no_subject","item_key":15420,"detail":"גנזים באנגלית - 3","rids":[]}
 {"key":210816146728,"kind":"probable_same","item_key":4853,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004094]}
@@ -193,8 +198,3 @@
 {"key":273626505223,"kind":"no_subject","item_key":12894,"detail":"להיות שפל רוח בפני כל האדם הרב מנדל ווכטר שנת תשעט","rids":[]}
 {"key":274212118699,"kind":"quality_stub","item_key":6408,"detail":"ספר של בינונים פרק טו חלק א שנת תשעד","rids":[]}
 {"key":274996920376,"kind":"no_subject","item_key":13228,"detail":"המוחלטות האמונה של יהודי בהקבה הרבה יותר חזקה מחזה עינים הרב יואל כהן","rids":[]}
-{"key":275033187467,"kind":"no_subject","item_key":12699,"detail":"גם זו לטובה הרב מנדל ווכטר שנת תשעט","rids":[]}
-{"key":276415417560,"kind":"no_subject","item_key":12649,"detail":"קבלת עול, אתכפיה - מאיפה הכח הרב מנדל ווכטר שנת תשעט","rids":[]}
-{"key":277160365813,"kind":"no_subject","item_key":12180,"detail":"האם פנחס זה אליהו הרב סגל","rids":[]}
-{"key":277172000316,"kind":"speaker_list_differs","item_key":10396,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":277287611460,"kind":"speaker_name_match","item_key":14465,"detail":"זלמן פרקש -> speaker 85 (title_name_hand)","rids":[]}

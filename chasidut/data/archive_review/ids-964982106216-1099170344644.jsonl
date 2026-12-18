@@ -1,3 +1,17 @@
+{"key":964982106216,"kind":"speaker_name_match","item_key":9300,"detail":"שלמה קלפן -> speaker 59 (title_name_hand)","rids":[]}
+{"key":966749653701,"kind":"speaker_list_differs","item_key":10100,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":966783794740,"kind":"no_subject","item_key":904,"detail":"סיפור שמירת שבת ברוסיה","rids":[]}
+{"key":967525893295,"kind":"title_work_differs","item_key":6486,"detail":"title names shaar_hayichud_mitteler; the site files it under tanya/shaar_hayichud","rids":[]}
+{"key":969192134653,"kind":"speaker_name_ambiguous","item_key":13849,"detail":"לנדא: several 80,141,142,192","rids":[]}
+{"key":972571691231,"kind":"no_subject","item_key":14308,"detail":"עבודת התשובה יש אלול בעולם הרב מענדל ווכטר שנת תשפ","rids":[]}
+{"key":974175963000,"kind":"no_subject","item_key":14533,"detail":"הרבי הביט בי, התחלתי לרעוד. הראש הסתחרר. אחזתי בשולחן, הרב אברהם מייזליש עה","rids":[]}
+{"key":974203021977,"kind":"no_subject","item_key":12666,"detail":"הרבי וזירוז עריכת ספרים","rids":[]}
+{"key":974900517770,"kind":"no_subject","item_key":12389,"detail":"שורש חתן וכלה למעלה","rids":[]}
+{"key":975391572094,"kind":"no_subject","item_key":15351,"detail":"עבודת ר ליפא דובראווסקי עה בספריה","rids":[]}
+{"key":975520128744,"kind":"duplicate_override","item_key":12628,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4554]}
+{"key":976294464889,"kind":"no_subject","item_key":4570,"detail":"החשיבת של מצווה","rids":[]}
+{"key":977801306204,"kind":"speaker_list_differs","item_key":10862,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":978463665964,"kind":"no_subject","item_key":13343,"detail":"שיעור מיוחד ביסודות תורתו כק אדמור הרשב נע הרב נחום גרינוואלד שנת תשפ","rids":[]}
 {"key":979173886470,"kind":"speaker_several","item_key":13260,"detail":"the text names speakers 18,86","rids":[]}
 {"key":979627267274,"kind":"speaker_name_ambiguous","item_key":13047,"detail":"הירשל ראסקין: first_name_differs 76,163,164,1759","rids":[]}
 {"key":980530845732,"kind":"speaker_list_differs","item_key":10880,"detail":"site list says deutch; text names speaker 82","rids":[]}

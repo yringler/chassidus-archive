@@ -1,3 +1,10 @@
+{"key":669659155063,"kind":"probable_same","item_key":2383,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1010656]}
+{"key":669861408219,"kind":"no_subject","item_key":1184,"detail":"ההבדל בין ציור לתמונה","rids":[]}
+{"key":670542521875,"kind":"speaker_list_differs","item_key":10606,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":671655714188,"kind":"speaker_list_differs","item_key":10642,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":673595473821,"kind":"no_subject","item_key":14236,"detail":"בית המקדש בנושא מדוע נבנה דווקא בימי שלמה חלק ה - הרב מענדל ווכטר שנת תשפ","rids":[]}
+{"key":674000699470,"kind":"speaker_title","item_key":14024,"detail":"שמואל פרסמן (no archive speaker: speaker_name)","rids":[]}
+{"key":674543634255,"kind":"no_subject","item_key":4381,"detail":"סיפור ממקור ראשון מחסיד שנכח בחג הגאולה יב ויג תמוז","rids":[]}
 {"key":675278449358,"kind":"no_subject","item_key":8596,"detail":"שיעור בנושא דרך החסידות ומהותו הרב מנדל ווכטר","rids":[]}
 {"key":675909374341,"kind":"speaker_several","item_key":10963,"detail":"the text names speakers 33,35","rids":[]}
 {"key":675922985839,"kind":"speaker_list_differs","item_key":9382,"detail":"site list says deutch; text names speaker 59","rids":[]}
@@ -84,6 +91,7 @@
 {"key":730251848123,"kind":"no_subject","item_key":14053,"detail":"לצאת מכולל ללכת לשליחות זה מסירת נפש - הרב חיים שלום דייטש שנת תשפ","rids":[]}
 {"key":730759696405,"kind":"probable_same","item_key":2011,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004114]}
 {"key":731169682328,"kind":"speaker_list_differs","item_key":10430,"detail":"site list says deutch; text names speaker 167","rids":[]}
+{"key":732219363216,"kind":"speaker_title_over_list","item_key":10964,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name); was 58 (site_teacher_list)","rids":[]}
 {"key":732757849785,"kind":"duplicate_override","item_key":11333,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3866]}
 {"key":732824095029,"kind":"no_subject","item_key":4690,"detail":"חשבון הנפש והתבוננות עד כמה חשוב עבודה של יהודי","rids":[]}
 {"key":734667896517,"kind":"speaker_title","item_key":12674,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
@@ -147,6 +155,7 @@
 {"key":777202589785,"kind":"probable_same","item_key":5582,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1010454]}
 {"key":777913659003,"kind":"no_subject","item_key":15448,"detail":"גנזים באנגלית - 31","rids":[]}
 {"key":778085032536,"kind":"probable_same","item_key":4807,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004108]}
+{"key":778342257604,"kind":"speaker_title_over_list","item_key":10795,"detail":"ווכטר -> speaker 82 (title_surname_unique); was 58 (site_teacher_list)","rids":[]}
 {"key":780261739534,"kind":"speaker_name_ambiguous","item_key":14206,"detail":"מאיר אשכנזי: first_name_differs 1548","rids":[]}
 {"key":780561198212,"kind":"quality_deleted","item_key":15010,"detail":"נמחק","rids":[]}
 {"key":780695749689,"kind":"speaker_name_match","item_key":13996,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
@@ -189,12 +198,3 @@
 {"key":815386801206,"kind":"speaker_list_differs","item_key":10292,"detail":"site list says deutch; text names speaker 28","rids":[]}
 {"key":816425546448,"kind":"probable_same","item_key":1740,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004016]}
 {"key":816692548510,"kind":"probable_same","item_key":1581,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1010530]}
-{"key":817525943665,"kind":"duplicate_override","item_key":13279,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4559]}
-{"key":818874358739,"kind":"no_subject","item_key":15327,"detail":"שליחות הספרים לרוסיה","rids":[]}
-{"key":819044227807,"kind":"no_subject","item_key":6872,"detail":"מדוע זה מגיע לי? ענין השפלות על פי חסידות","rids":[]}
-{"key":819104413746,"kind":"speaker_name_match","item_key":13950,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
-{"key":822017838169,"kind":"probable_same","item_key":1954,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004055]}
-{"key":822598353820,"kind":"speaker_title","item_key":14037,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
-{"key":823805063930,"kind":"speaker_title_none","item_key":13803,"detail":" -> speaker None ()","rids":[]}
-{"key":823981776003,"kind":"speaker_list_differs","item_key":9982,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":824218061299,"kind":"probable_same","item_key":747,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003425]}

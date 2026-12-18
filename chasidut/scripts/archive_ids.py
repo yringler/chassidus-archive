@@ -563,6 +563,20 @@ def build():
         # of the title, or before a dash: title_speaker_spans), not a name the class is about.
         spk_title = spk_title_m = ''
         fbr = 'genre:farbrengen' in fac['genre']
+        # a row whose speaker came from the site's teacher list (or from a name in the description) while its own title
+        # credits one other speaker the name rule knows ('... הרב ווכטר' on R' Deitsch's list): the title wins (owner,
+        # 2026-12-18; 14 rows). Only the title, where the site writes the credit, and only one name: a description that
+        # lists two rabbis (a farbrengen's speakers) moves nothing.
+        if it['unified_speaker_id'] is not None and it['speaker_method'] in ('site_teacher_list', 'text_name'):
+            names = [n for n, end in AR.title_speaker_spans(it['title_he']) if end]
+            if len(names) == 1:
+                sid_, how, _c, _w = spk_names.match(names[0])
+                if sid_ is not None and sid_ != it['unified_speaker_id']:
+                    review.append(('speaker_title_over_list', it['key'], f'{names[0]} -> speaker {sid_} ({how}); was '
+                                   f'{it["unified_speaker_id"]} ({it["speaker_method"]})', []))
+                    it = dict(it, unified_speaker_id=sid_, speaker_method=how)
+                    spk_title, spk_title_m = names[0], how
+                    stats['speaker_title_over_list'] += 1
         if it['unified_speaker_id'] is None:
             if fbr:
                 names = AR.title_speaker(it['title_he']) or AR.title_speaker(it['description'])

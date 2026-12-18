@@ -112,14 +112,14 @@
   "archive_match":802,
   "audio_check":1643,
   "none":1008,
-  "series_majority":280,
+  "series_majority":283,
   "speaker_majority":6792,
   "text_language_word":1859
  },
  "spoken_lang":{
   "en":124,
-  "he":8817,
-  "none":728,
+  "he":8820,
+  "none":725,
   "yi":2435
  },
  "same_as":{
@@ -188,9 +188,9 @@
    "title_name_hand":16,
    "title_name_normalised":26,
    "title_speaker":140,
-   "title_speaker_name":50,
+   "title_speaker_name":55,
    "title_speaker_surname":34,
-   "title_surname_unique":7
+   "title_surname_unique":16
   },
   "matches":[
    {"name":"אפרים דמיחובסקי","speaker_id":1552,"method":"title_first_name_alias","rows":3},
@@ -227,7 +227,7 @@
    {"name":"דייטש","speaker_id":58,"method":"title_speaker_surname","rows":5},
    {"name":"דמיחובסקי","speaker_id":1552,"method":"title_speaker_surname","rows":1},
    {"name":"בלינוב","speaker_id":1574,"method":"title_speaker_surname","rows":1},
-   {"name":"ווכטר","speaker_id":82,"method":"title_surname_unique","rows":3},
+   {"name":"ווכטר","speaker_id":82,"method":"title_surname_unique","rows":12},
    {"name":"זליגסון","speaker_id":98,"method":"title_surname_unique","rows":2},
    {"name":"גולדברג","speaker_id":120,"method":"title_surname_unique","rows":2}
   ],
@@ -308,14 +308,14 @@
   "tefila_mitzvos":329
  },
  "series":{
-  "count":1762,
+  "count":1763,
   "by_method":{
-   "site_category_subcategory":1687,
+   "site_category_subcategory":1688,
    "site_category":70,
    "title_numbered_run":5
   },
   "by_order":{
-   "upload_order":1756,
+   "upload_order":1757,
    "title_part":4,
    "section_ord":2
   },
@@ -350,7 +350,7 @@
    "occasion_year_part_split":86,
    "occasion_year_upload_day":25
   },
-  "events":646,
+  "events":648,
   "split_keys":15
  },
  "review":{
@@ -367,6 +367,7 @@
   "speaker_several":51,
   "speaker_title":102,
   "speaker_title_none":27,
+  "speaker_title_over_list":14,
   "speaker_title_several":21,
   "title_work_differs":27
  }
