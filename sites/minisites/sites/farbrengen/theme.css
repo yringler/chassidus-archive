@@ -223,3 +223,19 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
   .fb-earlier > .fb-events { columns: 2; column-gap: var(--wa-space-l); }
   .fb-earlier > .fb-events > li { break-inside: avoid; }
 }
+
+/* Replan 2026-12: /days/ month grid (one line per month), decade doors, band doors, language tag, home date strip. */
+.fb-mgrid .ms-grid-months > li { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: var(--wa-space-s); padding-block: var(--wa-space-2xs); border-block-end: 1px solid var(--wa-color-surface-border); margin: 0; }
+.fb-mgrid .fb-mg-m { font-size: var(--wa-font-size-m); }
+.fb-mgrid .fb-mg-days { gap: var(--wa-space-2xs); }
+.fb-mgrid .fb-days a { min-inline-size: 0; flex-direction: row; align-items: baseline; gap: var(--wa-space-2xs); padding: var(--wa-space-3xs) var(--wa-space-s); }
+.fb-mgrid .fb-d-n, .fb-mgrid .fb-d-r { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
+.fb-mgrid .fb-mo a { border-style: dashed; }
+.fb-decades .ms-grid, .fb-decs { margin-block: var(--wa-space-s); }
+.fb-band-doors a { min-inline-size: 14rem; }
+.fb-lang { color: var(--wa-color-text-quiet); }
+.fb-off { color: var(--wa-color-text-quiet); font-style: italic; }
+.fb-bigdates { margin-block: var(--wa-space-s) var(--wa-space-m); }
+.fb-bigdates .fb-chips a { font-size: var(--wa-font-size-s); }
+.fb-own { margin-block: var(--wa-space-s); }
+@media (max-width: 560px) { .fb-mgrid .ms-grid-months > li { grid-template-columns: 1fr; } }

@@ -9,12 +9,33 @@
     "/farbrengen/404.html",
     "/farbrengen/about/"
    ],
-   "pages": 983
+   "pages": 1688
   },
   {
    "href": "/farbrengen/today",
    "from": [
     "/farbrengen/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farkash/farbrengens/",
+   "from": [
+    "/farbrengen/who/85/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/gopin/",
+   "from": [
+    "/farbrengen/who/40/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/jacobson/",
+   "from": [
+    "/farbrengen/who/23/"
    ],
    "pages": 1
   },
@@ -29,10 +50,87 @@
    "href": "/niggunim/kind/farbrengen/",
    "from": [
     "/farbrengen/about/",
-    "/farbrengen/day/01-06/",
-    "/farbrengen/day/01-15/"
+    "/farbrengen/day/01-01/",
+    "/farbrengen/day/01-04/"
    ],
-   "pages": 779
+   "pages": 1436
+  },
+  {
+   "href": "/ofen/farbrengens/",
+   "from": [
+    "/farbrengen/who/36/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-chaim-shalom/farbrengens/",
+   "from": [
+    "/farbrengen/who/58/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-fishel/farbrengens/",
+   "from": [
+    "/farbrengen/who/60/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-leibel/farbrengens/",
+   "from": [
+    "/farbrengen/who/9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-meilich/",
+   "from": [
+    "/farbrengen/who/77/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-shlomo-kaplan/",
+   "from": [
+    "/farbrengen/who/59/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-sholom-ber/",
+   "from": [
+    "/farbrengen/who/74/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-yoel/farbrengens/",
+   "from": [
+    "/farbrengen/who/8/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-zushe/",
+   "from": [
+    "/farbrengen/who/27/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/",
+   "from": [
+    "/farbrengen/who/98/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/wechter/talks/farbrengens/",
+   "from": [
+    "/farbrengen/who/82/"
+   ],
+   "pages": 1
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -41,12 +139,12 @@
     "/farbrengen/404.html",
     "/farbrengen/about/"
    ],
-   "pages": 983
+   "pages": 1688
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1926,
+  "distinct": 3015,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/11799",
    "https://archive.shiurim.torahlearningtools.com/r/11822",
@@ -57,6 +155,7 @@
  },
  "source_links": {
   "chassidus-content.com": 1923,
-  "drive.google.com": 3
+  "drive.google.com": 3,
+  "video.chasidut.net": 1089
  }
 }

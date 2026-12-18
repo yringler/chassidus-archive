@@ -1,11 +1,12 @@
 /**
  * farbrengen: shared helpers for the site's own modules (not a route module itself).
  *
- * Events (farbrengen.md, "Data needs") are the framework's `ctx.events()`, which follows this
- * site's rule: rows group by (speaker, or for a speaker-less row the set of its HM leaf
- * categories) × (its whole `cal` set: days, months, named days) × year, the spec's "distinct
- * (speaker, date, year)" count, every row in an event. The event's name is the HM category title
- * (the "התוועדות חסידים" tree first); parts are in HM class order.
+ * Events (farbrengen.md, "Replan 2026-12" §4) are the framework's `ctx.events()`: a row's
+ * `event.key` where the data gives one (every chasidut.net farbrengen), else the HM rule: rows
+ * group by (speaker, or for a speaker-less row the set of its HM leaf categories) × (its whole
+ * `cal` set: days, months, named days) × year. Every row is in an event. An HM event's name is the
+ * HM category title (the "התוועדות חסידים" tree first) and its parts are in HM class order; a keyed
+ * event's parts are in `part_no`, then `series_pos` order.
  *
  * Dates and years. Almost every row's day is its *occasion* (cal_role "occasion"): the
  * farbrengen is for Yud-Tes Kislev, not necessarily held on it. `year` is the year the source
@@ -15,7 +16,7 @@
 import type { RecordingDetail, Sid } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
 import { clock, hebNum, hours, num } from '../../../framework/shared/format';
-import { group, hebYear, MONTH_ORDER, runSections, secAllButton, yearGrid } from '../../../framework/modules/util';
+import { group, hebYear, LIST_MAX, MONTH_ORDER, runSections, secAllButton, yearGrid } from '../../../framework/modules/util';
 
 const DAY_RE = /^cal:\d\d-\d\d$/;
 const MONTH_RE = /^cal:\d\d$/;
@@ -204,6 +205,19 @@ export function dayHref(ctx: SiteCtx, sid: Sid): string | null {
 export function whoHref(ctx: SiteCtx, sp: number | null): string | null {
   return ctx.href('site:who', () => true, { speaker: sp === null ? NO_SPEAKER : String(sp) });
 }
+export function dayDecadeHref(ctx: SiteCtx, sid: Sid, dec: string): string | null {
+  return ctx.href('site:day', () => true, { cal: dayKey(sid), decade: dec });
+}
+export function whoDecadeHref(ctx: SiteCtx, sp: number | null, dec: string): string | null {
+  return ctx.href('site:who', () => true, { speaker: sp === null ? NO_SPEAKER : String(sp), decade: dec });
+}
+export function monthHref(ctx: SiteCtx, mm: string): string | null {
+  return ctx.href('site:day', () => true, { mm });
+}
+/** `/days/other/`: the var-less `site:day` route with `params.view` "other". */
+export function otherHref(ctx: SiteCtx): string | null {
+  return ctx.href('site:day', (p) => p['view'] === 'other');
+}
 export function yearHref(ctx: SiteCtx, y: number | null): string | null {
   return ctx.href('site:year', () => true, { year: y === null ? NO_YEAR : String(y) });
 }
@@ -238,7 +252,7 @@ export function eventRow(ctx: SiteCtx, e: Ev, show: { who?: boolean; when?: bool
   const name = nm ? `<span class="fb-name" dir="auto">${esc(nm)}</span>` : '';
   const when = show.when ? `<span class="fb-when">${whenHtml(ctx, e, false)}</span>` : '';
   const year = show.year ? yearHtml(e.year) : '';
-  const meta = `<span class="fb-meta">${partsHtml(e.rows.length)}${e.secs ? ` · ${durHtml(e.secs)}` : ''}</span>`;
+  const meta = `<span class="fb-meta">${langHtml(e)}${partsHtml(e.rows.length)}${e.secs ? ` · ${durHtml(e.secs)}` : ''}${playsHere(e) ? '' : ` · <span class="fb-off">${pair('on video.chasidut.net', 'ב-video.chasidut.net')}</span>`}</span>`;
   const main = `<span class="fb-main">${who}${name}${when}</span>`;
   const inner = `${year ? `<span class="fb-side">${year}</span>` : ''}${main}${meta}`;
   return `<li class="event-row">${h ? `<a href="${esc(h)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
@@ -248,9 +262,65 @@ export function eventList(ctx: SiteCtx, evs: Ev[], show: { who?: boolean; when?:
   return evs.length ? `<ul class="fb-events">${evs.map((e) => eventRow(ctx, e, show)).join('')}</ul>` : '';
 }
 
-/** Complete farbrengens of an hour or more that can be played through. */
+/** Every part plays on the site (`play` on each row). */
+export function playsHere(e: Ev): boolean {
+  return e.rows.every((r) => r.play);
+}
+
+/** Languages of an event's rows (`l`), most rows first. */
+export function langsOf(rows: Row[]): string[] {
+  const n = new Map<string, number>();
+  for (const r of rows) if (r.l) n.set(r.l, (n.get(r.l) ?? 0) + 1);
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => l);
+}
+
+const LANG: Record<string, [string, string]> = { yi: ['Yiddish', 'אידיש'], he: ['Hebrew', 'עברית'], en: ['English', 'אנגלית'] };
+export function langName(l: string): string {
+  const x = LANG[l];
+  return x ? pair(x[0], x[1]) : `<span dir="auto">${esc(l)}</span>`;
+}
+
+/** The event's language as a quiet tag (from `l`), or nothing when the rows give none. */
+export function langHtml(e: Ev): string {
+  const ls = langsOf(e.rows);
+  return ls.length ? `<span class="fb-lang">${ls.map(langName).join(', ')}</span> · ` : '';
+}
+
+/**
+ * "Sit down": every farbrengen of an hour or more with a speaker named, whether or not it plays on
+ * the site (owner decision 4: listed with a "video.chasidut.net" mark when it does not).
+ */
 export function longEvents(ctx: SiteCtx): Ev[] {
-  return ctx.cache('fb:long', () => events(ctx).filter((e) => e.secs >= SIT_MIN_S && e.speaker !== null && e.rows.every((r) => r.play || r.link)));
+  return ctx.cache('fb:long', () => events(ctx).filter((e) => e.secs >= SIT_MIN_S && e.speaker !== null));
+}
+
+/** The ones the random button picks: every part plays on the site. */
+export function sitPool(ctx: SiteCtx): Ev[] {
+  return ctx.cache('fb:pool', () => longEvents(ctx).filter(playsHere));
+}
+
+/**
+ * The "Sit down" box (home and `/sit/`): one tap opens a random complete farbrengen of an hour or
+ * more that plays on the site (client hook `data-ms-random`); the pool, by speaker, in a closed
+ * "Or choose one". Without script the button goes to `fallback`.
+ */
+export function sitBox(ctx: SiteCtx, fallback: string, more: string): string {
+  const pool = sitPool(ctx);
+  if (!pool.length) return '';
+  const bySp = new Map<number | null, Ev[]>();
+  for (const e of pool) bySp.set(e.speaker, [...(bySp.get(e.speaker) ?? []), e]);
+  const items = [...bySp.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] ?? 0) - (b[0] ?? 0)).map(([sp, evs]) => {
+    const links = evs.map((e) => {
+      const h = eventHref(ctx, e.key);
+      const d = e.cal[0] ? (ctx.subject(e.cal[0])?.label_he ?? '') : '';
+      return h ? `<span data-ms-random-item><a href="${esc(h)}" dir="auto">${esc(`${d} ${e.year ?? ''}`.trim() || '—')}</a></span>` : '';
+    }).join(' · ');
+    return `<li><span class="fb-sit-who">${whoHtml(ctx, sp)}</span> ${links}</li>`;
+  }).join('');
+  return `<section class="fb-sit" data-ms-random><h2 class="fb-kicker">${pair('Sit down', 'שבו')}</h2><p class="fb-sit-what">${pair(`One of ${num(pool.length)} complete farbrengens of an hour or more that play here, picked at random. Open it and press “Play the whole evening”.`, `אחת מ-${num(pool.length)} התוועדויות שלמות של שעה ויותר שמתנגנות כאן, באקראי. פתחו אותה ולחצו „נגן את כל ההתוועדות”.`)}</p>
+<p><a class="ms-btn ms-btn-big fb-sit-go" href="${esc(fallback)}" data-ms-random-go>${pair('Sit down at a farbrengen', 'שבו להתוועדות')}</a></p>
+<details class="fb-sit-pool"><summary>${pair('Or choose one', 'או בחרו אחת')} <span class="ms-n">${num(pool.length)}</span></summary><ul>${items}</ul></details>
+${more}</section>`;
 }
 
 /** The parts of an event as a play-through list: "Part 4 of 15" and the time it starts at. */
@@ -317,4 +387,79 @@ export function decades(ctx: SiteCtx, ys: [number | null, Ev[]][], block: (yrs: 
     return group(label, block(yrs, 4), { id: `y-${k}`, count: rows.length, level: 3, open: false });
   }).join('');
   return `${grid}${dec.size > 1 ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : ''}${groups}`;
+}
+
+// ---------------------------------------------------------------------------
+// Decades: the level a page over 400 recordings splits by (farbrengen.md "Replan 2026-12" §3)
+// ---------------------------------------------------------------------------
+
+/** `5770s`, or `none` for no year: the URL key of a decade page. */
+export function decadeOf(y: number | null): string {
+  return y === null ? NO_YEAR : `${Math.floor(y / 10) * 10}s`;
+}
+
+export function decadeHtml(k: string): string {
+  if (k === NO_YEAR) return pair('Year unknown', 'שנה לא ידועה');
+  const d = Number(k.slice(0, -1));
+  return `<span class="ui-en">${d}s</span><span class="ui-he" lang="he" dir="rtl">${hebYear(d)}</span>`;
+}
+
+export function decadeText(k: string): [string, string] {
+  if (k === NO_YEAR) return ['Year unknown', 'שנה לא ידועה'];
+  const d = Number(k.slice(0, -1));
+  return [`${d}s`, hebYear(d)];
+}
+
+/** Does a list of events pass the owner's 2-page limit (400 recordings, `LIST_MAX`)? */
+export function overMax(evs: Ev[]): boolean {
+  return rowsOf(evs).length > LIST_MAX;
+}
+
+/** Years, newest first; no year last. */
+export function byYearDesc(evs: Ev[]): [number | null, Ev[]][] {
+  const m = new Map<number | null, Ev[]>();
+  for (const e of evs) m.set(e.year, [...(m.get(e.year) ?? []), e]);
+  return [...m.entries()].sort((a, b) => (b[0] ?? -1) - (a[0] ?? -1));
+}
+
+/** Decades, newest first, `none` last. */
+export function byDecade(evs: Ev[]): [string, Ev[]][] {
+  const m = new Map<string, Ev[]>();
+  for (const e of evs) m.set(decadeOf(e.year), [...(m.get(decadeOf(e.year)) ?? []), e]);
+  return [...m.entries()].sort((a, b) => (a[0] === NO_YEAR ? 1 : b[0] === NO_YEAR ? -1 : b[0].localeCompare(a[0])));
+}
+
+/**
+ * The decade doors of a page over 400 recordings: the year grid (C5), each year linking to its
+ * group on its decade page and each decade label to that page, then one door per decade with its
+ * farbrengens and recordings (a count links to exactly what it counts).
+ */
+export function decadeDoors(ctx: SiteCtx, evs: Ev[], href: (dec: string) => string | null): string {
+  const cells = new Map<number, { n: number; href: string }>();
+  for (const [y, list] of byYearDesc(evs)) {
+    if (y === null) continue;
+    const h = href(decadeOf(y));
+    if (h) cells.set(y, { n: rowsOf(list).length, href: `${h}#y${y}` });
+  }
+  const grid = yearGrid(ctx, cells, (d) => href(`${d}s`) ?? '#');
+  const doors = byDecade(evs).map(([k, list]) => {
+    const h = href(k);
+    const n = rowsOf(list).length;
+    const inner = `<span class="fb-d-t">${decadeHtml(k)}</span><span class="fb-d-n">${num(list.length)} ${pair('farbr.', 'התווע׳')} <span class="fb-d-r">· ${num(n)} ${pair('rec.', 'הקל׳')}</span></span>`;
+    return `<li>${h ? `<a href="${esc(h)}">${inner}</a>` : inner}</li>`;
+  }).join('');
+  return `<section class="fb-decades"><h2>${pair('By decade', 'לפי עשור')}</h2>${grid}<ul class="fb-days fb-decs">${doors}</ul></section>`;
+}
+
+/**
+ * One decade's years as closed groups (`#y<year>`, C2), newest first, under the decade's year
+ * grid; a decade of one year, or the no-year remainder, stays one open list.
+ */
+export function yearGroups(ctx: SiteCtx, evs: Ev[], show: { who?: boolean; when?: boolean }): string {
+  const ys = byYearDesc(evs);
+  if (ys.length <= 1) return `<section class="fb-yr-block" id="y${ys[0]?.[0] ?? NO_YEAR}">${eventList(ctx, evs, show)}</section>`;
+  const cells = new Map<number, { n: number; href: string }>();
+  for (const [y, list] of ys) if (y !== null) cells.set(y, { n: rowsOf(list).length, href: `#y${y}` });
+  const groups = ys.map(([y, list]) => group(yearHtml(y), eventList(ctx, list, show), { id: `y${y ?? NO_YEAR}`, count: rowsOf(list).length, level: 2, open: false })).join('');
+  return `${yearGrid(ctx, cells)}<p class="ms-secs-bar">${secAllButton(ctx)}</p>${groups}`;
 }

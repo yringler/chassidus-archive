@@ -9,7 +9,7 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 193
+   "pages": 181
   },
   {
    "href": "/maamarim/",
@@ -152,23 +152,9 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/2d8ff90ee1/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-kdks9dko7/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/3e376f48af/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kbrg1ap7h/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/41494834ce/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-ka7s0yt9g/"
    ],
    "pages": 1
   },
@@ -208,6 +194,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/5c7f9c9458/",
+   "from": [
+    "/reb-shlomo-kaplan/courses/m-k4jdxcod3/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/5c98e6fb12/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k13kawvda/"
@@ -218,13 +211,6 @@
    "href": "/maamarim/m/67e7e6ae7a/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kamlhbjyv/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/6c04bb5e53/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k40a707os/"
    ],
    "pages": 1
   },
@@ -299,23 +285,9 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/9ca65a92c6/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k4nx2eylh/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/9d01280c55/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k1uuvgx8/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/9dcad98381/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k4tumrqd4/"
    ],
    "pages": 1
   },
@@ -362,13 +334,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/bcb6336180/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-kaahfisio/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/bcc6cc00a4/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kcqcbowe8/"
@@ -379,13 +344,6 @@
    "href": "/maamarim/m/c2856faffb/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k8sw4zg8d/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/c796a323ec/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-ka842xlak/"
    ],
    "pages": 1
   },
@@ -404,13 +362,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/cbe58832e3/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-kb7o4wsu9/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/cd397778cf/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k3eg74ptd/"
@@ -425,13 +376,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/d414db78c5/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-kbnbxyyjz/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/d891a75a70/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k5skj5x16/"
@@ -439,23 +383,9 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/da2f594604/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k3qsvrnwj/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/dc18ed8c52/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-kcz2m9xu1/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/df63405a81/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k7gmfrqml/"
    ],
    "pages": 1
   },
@@ -488,23 +418,9 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/ee025cf4e3/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k7o7bd4qq/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/f0ef605a80/",
    "from": [
     "/reb-shlomo-kaplan/courses/m-k8yh0s6v5/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/f58b08296f/",
-   "from": [
-    "/reb-shlomo-kaplan/courses/m-k57bh3x9e/"
    ],
    "pages": 1
   },
@@ -536,12 +452,12 @@
     "/reb-shlomo-kaplan/404.html",
     "/reb-shlomo-kaplan/about/"
    ],
-   "pages": 193
+   "pages": 181
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 430,
+  "distinct": 420,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/12237",
    "https://archive.shiurim.torahlearningtools.com/r/12238",
@@ -551,6 +467,6 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 430
+  "chassidus-content.com": 420
  }
 }

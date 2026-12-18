@@ -102,33 +102,69 @@ function orderParts(rows: RecordingDetail[]): RecordingDetail[] {
 }
 
 /**
- * Farbrengen events (the farbrengen site's rule, so every site agrees on what an event is):
- * rows group by (speaker, or for a speaker-less row the set of its HM leaf categories) × (its whole
- * `cal` set: days, months, named days) × year. Every row is in an event: rows dated by month only,
- * by a named day only, or not at all are kept (their `cal` is the month, the named day, or '').
- * Order: year (no year last), date in month order, speaker.
+ * The row's `event.key`, except a key `from_chasidut_copy`: that one sits on a single HM part whose
+ * chasidut copy was keyed (10 rows, 2026-12-18), not on its HM siblings, and its year can differ from
+ * the HM row's (12267: HM 5772, key 5777), so reading it would split an HM evening. Those rows keep
+ * the HM rule with their siblings (farbrengen.md "Built 2026-12", data gap).
+ */
+function eventKey(r: RecordingDetail): string | null {
+  return r.event?.key && r.event.method !== 'from_chasidut_copy' ? r.event.key : null;
+}
+
+/** Parts of an event keyed in the data (`event.key`): `part_no`, then `series_pos`, then ordinal (farbrengen.md §4). */
+function orderKeyed(rows: RecordingDetail[]): RecordingDetail[] {
+  const big = 1e9;
+  return [...rows].sort((a, b) => (a.part_no ?? big) - (b.part_no ?? big) || (a.series_pos ?? big) - (b.series_pos ?? big) || a.o - b.o);
+}
+
+/**
+ * Farbrengen events, so every site agrees on what an event is (farbrengen.md "Replan 2026-12" §4):
+ *  1. a row with `event.key` (`RecordingDetail.event`, the chasidut pipeline's farbrengen key) is
+ *     in the event of that key, read as is (not a `from_chasidut_copy` key: `eventKey`);
+ *  2. every other row follows the old rule: rows group by (speaker, or for a speaker-less row the
+ *     set of its HM leaf categories) × (its whole `cal` set: days, months, named days) × year.
+ * Every row is in an event: rows dated by month only, by a named day only, or not at all are kept
+ * (their `cal` is the month, the named day, or ''). A keyed event's `cal` set and year are the union
+ * of its rows' (in practice one each). Order: year (no year last), date in month order, speaker.
  */
 export function deriveEvents(rows: RecordingDetail[], m: Model): FEvent[] {
   const by = new Map<string, FEvent>();
+  const keyed = new Set<FEvent>();
   for (const r of rows) {
     const who = r.speaker_id !== null ? `s${r.speaker_id}` : `c${leaves(r).join('+')}`;
     const cals = [...r.cal].sort((a, b) => calSortKey(a) - calSortKey(b) || a.localeCompare(b));
     const year = r.year[0] ?? null;
-    const g = `${who}|${cals.join(',')}|${year ?? ''}`;
+    const ek = eventKey(r);
+    const g = ek ? `k:${ek}` : `${who}|${cals.join(',')}|${year ?? ''}`;
     let e = by.get(g);
+    if (e && ek) {
+      // A keyed event: its dates, year and speaker are its rows' together.
+      for (const c of cals) if (!e.cals.includes(c)) e.cals.push(c);
+      if (e.year === null && year) e.year = year;
+      if (e.speaker === null && r.speaker_id !== null) e.speaker = r.speaker_id;
+      if (e.label === null && r.hm_event?.label) { e.label = r.hm_event.label; e.name = r.hm_event.name ?? null; }
+    }
     if (!e) {
       const days = cals.filter((s) => DAY_RE.test(s));
       const month = days.length ? null : (cals.find((s) => MONTH_RE.test(s))?.slice(4) ?? null);
       const cal = days[0] ?? (month !== null ? `cal:${month}` : (cals[0] ?? ''));
       e = { key: g, speaker: r.speaker_id, category: r.speaker_id === null ? (leaves(r)[0] ?? null) : null, cal, year, label: r.hm_event?.label ?? null, name: r.hm_event?.name ?? null, rows: [], occasions: [], cals, days, month, secs: 0 };
       by.set(g, e);
+      if (ek) keyed.add(e);
     }
     e.rows.push(r);
     for (const s of r.cal) if ((r.cal_role[s] === 'occasion' || r.cal_role[s] === 'both') && !e.occasions.includes(s)) e.occasions.push(s);
   }
   const out = [...by.values()];
   for (const e of out) {
-    e.rows = orderParts(e.rows);
+    if (keyed.has(e)) {
+      e.cals.sort((a, b) => calSortKey(a) - calSortKey(b) || a.localeCompare(b));
+      e.days = e.cals.filter((s) => DAY_RE.test(s));
+      e.month = e.days.length ? null : (e.cals.find((s) => MONTH_RE.test(s))?.slice(4) ?? null);
+      e.cal = e.days[0] ?? (e.month !== null ? `cal:${e.month}` : (e.cals[0] ?? ''));
+      if (e.speaker !== null) e.category = null;
+    }
+    e.rows = keyed.has(e) ? orderKeyed(e.rows) : orderParts(e.rows);
     e.secs = e.rows.reduce((a, r) => a + (r.duration_s ?? 0), 0);
   }
   const yn = (y: Sid | null) => (y ? Number(y.slice(5)) : 1e5);
