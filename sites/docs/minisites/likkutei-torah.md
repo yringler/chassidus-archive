@@ -262,7 +262,7 @@ No year route (decision 4). `find dist/mini/likkutei-torah -type d -name page`: 
 |---|---|---|
 | `l` / `spoken_lang` | 405 rows none (R' Wechter's chasidut.net rows and others), decision 6 still open | no language chip on them |
 | `section` | 19 rows with no section and no placed maamar (HM 12: generic "שיעור שבועי" titles, some with a maamar that has no section, e.g. `לבאר_ענין_יוהכ`, `ציון_בשפט_תפדה`; chasidut 7: the Chanukah 5780 parts, a Shavuos special, a Kedushas Levi class) | on `/torah-or/more/`, `/lt/more/` |
-| one maamar, two sids | possible duplicates among the new pieces: `קול_דודי` / `קול_דודי_2`, `שוש_אשיש` / `_2` / `_3`, `ציון_במשפט_תפדה` / `_2` / `ציון_במשפט_תפד`, `למען_תהיה_תורת` / `למען_תהי_תורת` / `למען_תהי_תורה`, `ונקדשתי_בתוך_בני` / `_2`, `כי_ביום_הזה` / `_2` | a maamar can show as two entries in its section; merging is a `pieces.py` decision |
+| ~~one maamar, two sids~~ | **Fixed 2026-12-18** (data commits 16110a6, 41e869b): the duplicates are merged into the unified pieces and gone from `order.json` ("Follow-up 2026-12-18"); `שוש_אשיש_2` (Tazria) stays a piece of its own upstream | |
 | `Piece.section`, `Piece.ord` | set on HM / otzer pieces, not on the 32 new ones | the order file places them by their rows |
 | printed order inside a section | unchanged | alphabetical draft |
 | `class_date.taught_year` | 1,221 of 2,464 | "year not given" subheadings on maamar pages |
@@ -276,3 +276,14 @@ R' Wechter's site now hands off its Torah Or and Likkutei Torah pages to this on
 
 `npm run build:mini -- --site likkutei-torah,wechter`; `npm run typecheck`; `npx vitest run minisites` (115 tests; 1 fails in `build/test/select.test.ts`, the `pass` operator another builder is adding, not these sites); `test:checks` (22 pass); `check:consumable` (no failure in `mini/likkutei-torah` or `mini/wechter`; the one cell above baseline is `mini/series`, another builder's); `check:pages` (0 lists over 2 pages); `check:links` (0 broken); `check:mini -- --no-shots` (all pass); `outbound:mini --site likkutei-torah` and `--site wechter` (`test/outbound.json` rewritten). Screenshots (1280×900 at 2×, not committed): the Megillas Esther section, the חייב אינש לבסומי maamar with R' Deitsch's classes by year, wechter's `/torah-or/` hand-off.
 
+### Follow-up 2026-12-18 (data commits 16110a6 and 41e869b)
+
+Built on `dist/data/v1` build `bfe5e39d7cbe5352`: **2,447 rows / 1,537 h, 467 pages** (the data now has 17 fewer canonical rows on the two works than on 7b3f57b: copies, stubs and deleted pages it marks since).
+
+**`data/order.json`.** Every sid it lists is now a piece in `pieces.json`; 52 that are not were removed (its last `how` note lists them):
+- 11 minted duplicates the chasidut pipeline merged into unified pieces: `ציון_במשפט_תפד`, `ציון_במשפט_תפדה_2` (→ `ציון_במשפט_תפדה`, Devarim), `ויעש_משה_נחש_2` (→ `ויעש_משה_נחש`), `למען_תהי_תורת`, `למען_תהי_תורה` (→ Torah Or `למען_תהיה_תורת`), `אתם_נצבים_היום` (→ `אתם_נצבים`), `כי_ביום_הזה_2` (→ `כי_ביום_הזה`, Acharei), `ונקדשתי_בתוך_בני_2` (→ Emor's `ונקדשתי_בתוך_בני`), `קול_דודי_2` (→ Shir HaShirim's `קול_דודי`), `שוש_אשיש_3` (→ Nitzavim's `שוש_אשיש`), and `כי_תצא_מלחמה`, a typo for `כי_תצא_למלחמה` (owner; 41e869b). The 12th removed upstream, `כי_המצווה_הזאת`, was never listed.
+- 41 that came into the draft from older data: 39 are `alias_sids` of a unified piece the file already lists (`מי_כה_אלקינו` of `מי_כה`, `ונקדשתי` of `ונקדשתי_בתוך_בני`, `תר_מצוות_נר` of `תר_מצות_נר` …), and two (LT `להבין_הטעם`, `שיר_השירים`) are in no data. They had no rows, so they were never shown.
+
+**The merged rows are on the unified maamar's page** (checked on the built HTML by `data-id`): 39 rows, each on exactly one maamar page: `/lt/emor/` ונקדשתי בתוך בני (13), `/lt/shir-hashirim/` קול דודי (9), `/lt/devarim/` ציון במשפט תפדה (5), `/lt/nitzavim/` שוש אשיש (3) and אתם נצבים (2), `/torah-or/bo/` למען תהיה תורת (2), `/lt/ki-seitzei/` כי תצא למלחמה (3, now 6 recordings), `/lt/acharei/` כי ביום הזה (1), `/lt/chukas/` ויעש משה נחש (1). The other 6 rows of the merged pieces are tier-A copies of HM or otzer rows and stay out, as every copy does. The build logs no "maamarim not in data/order.json". No code changed for this.
+
+Data gap left: Likkutei Torah `שוש_אשיש_2` (Tazria) and unified's misspelt `ציון_בשפט_תפדה` (1 HM row, on `/lt/more/`), as `../../../chasidut/docs/archive-ingest.md` lists them.

@@ -82,16 +82,16 @@ describe('events (the farbrengen rule)', () => {
   });
   it('reads event.key first: keyed rows join their event whatever their dates; parts by part_no, then series_pos', () => {
     const d = { cal: ['cal:03-19'], cal_role: { 'cal:03-19': 'occasion' as const }, year: ['year:5776'] };
-    const k = (key: string, method: 'occasion_year' | 'occasion_upload_day' | 'from_chasidut_copy' = 'occasion_year') => ({ event: { key, method } });
+    const k = (key: string, method: 'occasion_year' | 'occasion_upload_day' = 'occasion_year') => ({ event: { key, method } });
     const e = ev([
       row(1, { ...d, speaker_id: 47, part_no: 2, ...k('47:cal:03-19:5776') }),
       row(2, { ...d, cal: [], speaker_id: 47, part_no: 1, ...k('47:cal:03-19:5776') }),
       // Two speaker-less evenings with keys of their own stay apart (the old rule would merge them).
       row(3, { ...d, series_pos: 2, ...k('0:cal:03-19:5776:2015-12-01', 'occasion_upload_day') }),
       row(4, { ...d, series_pos: 1, ...k('0:cal:03-19:5776:2015-12-09', 'occasion_upload_day') }),
-      // A key copied onto one HM part from its chasidut copy is not read: the HM rule keeps the evening whole.
+      // Unkeyed HM parts of one speaker, date and year keep the HM rule: one evening.
       row(5, { ...d, speaker_id: 41, part_no: 1, hm_paths: [[1, 10]] }),
-      row(6, { ...d, speaker_id: 41, part_no: 2, hm_paths: [[1, 10]], ...k('41:cal:03-19:5777', 'from_chasidut_copy') }),
+      row(6, { ...d, speaker_id: 41, part_no: 2, hm_paths: [[1, 10]] }),
     ]);
     const by = (id: string) => e.find((x) => x.rows.some((r) => r.id === id));
     expect(by('t1')?.rows.map((r) => r.id)).toEqual(['t2', 't1']);

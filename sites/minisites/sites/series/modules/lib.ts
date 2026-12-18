@@ -110,10 +110,15 @@ export function lineOf(id: string): number {
   return (h % 6) + 1;
 }
 
-function classKey(r: RecordingDetail): string {
+function classKey(ctx: SiteCtx, r: RecordingDetail): string {
   // chasidut.net rows have no units: their class is their course (`RecordingDetail.course`: a maamar, a
-  // section), else the series' one run.
-  if (r.src === 'chasidut') return r.course ? `k${r.course.id}` : 'k-';
+  // section), else the section of level `maamar` they are on (`Subject.level`: a hemshech maamar with no
+  // course, Gopin's וישלח יעקב), else none (`k-`). A chapter-level section alone does not make a class.
+  if (r.src === 'chasidut') {
+    if (r.course) return `k${r.course.id}`;
+    const m = r.section.find((x) => ctx.subject(x)?.level === 'maamar');
+    return m ? `s${m}` : 'k-';
+  }
   if (r.src === 'otzer' && r.ids.otzer_shiur_id !== null) return `o${r.ids.otzer_shiur_id}`;
   const u = r.units[0];
   return u ? `u${u.uid}` : `r${r.id}`;
@@ -124,9 +129,10 @@ function classTitle(ctx: SiteCtx, key: string, members: RecordingDetail[]): stri
   if (!first) return null;
   let t: string | null = null;
   if (key.startsWith('k')) {
-    // A chasidut class: its course's name (`courses.json`); the series' one run has none.
-    if (key === 'k-') return null;
-    const o = courseObjects(ctx).get(Number(key.slice(1)));
+    // A chasidut class (`k<course id>@<n>`): its course's name (`courses.json`); rows on no course (`k-@<n>`) have none.
+    const id = key.slice(1).split('@')[0] as string;
+    if (id === '-') return null;
+    const o = courseObjects(ctx).get(Number(id));
     return o?.name ?? null;
   }
   if (key.startsWith('u') || key.startsWith('o')) {
@@ -158,9 +164,20 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
   const members = s.r.map((o) => ctx.model.rows[o]).filter((r): r is RecordingDetail => r !== undefined);
   for (const r of canon) if (!pos.has(r.o)) members.push(r);
   const groups = new Map<string, RecordingDetail[]>();
-  for (const r of members) {
+  // A chasidut series has no units: a class is a run of consecutive rows (series order) with one course
+  // (`RecordingDetail.course`: a maamar or a section), so a maamar taught again later in the series (Or HaTorah
+  // c-aeesv992: הגידה לי three times) is a class each time, and rows on no course split where a course comes
+  // between them. Key `<classKey>@<n>`. hm and otzer classes are their unit, wherever their rows sit.
+  const runs = s.src === 'chasidut';
+  const seq = runs ? [...members].sort((a, b) => (pos.get(a.o) ?? 1e9) - (pos.get(b.o) ?? 1e9) || a.o - b.o) : members;
+  let prev: string | null = null;
+  let n = 0;
+  for (const r of seq) {
     if (!canonIds.has(r.id) && r.canonical) continue; // a canonical row of another series: not ours
-    const k = classKey(r);
+    const base = classKey(ctx, r);
+    if (runs && base !== prev) n++;
+    prev = base;
+    const k = runs ? `${base}@${n}` : base;
     groups.set(k, [...(groups.get(k) ?? []), r]);
   }
   const first = (l: RecordingDetail[]) => Math.min(...l.map((r) => pos.get(r.o) ?? 1e9));
@@ -208,7 +225,9 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
     }
     const rows = stations.flatMap((x) => (x.kind === 'row' ? [x.r] : []));
     if (!rows.length && !stations.some((x) => x.kind === 'copy')) continue;
-    classes.push({ key, title: classTitle(ctx, key, ms), stations, rows, gaps: trust ? missing.length : 0 });
+    // A chasidut class keyed by its section (`s<sid>@<n>`) is headed by that subject's label.
+    const sec = key.startsWith('s') && s.src === 'chasidut' ? key.slice(1).split('@')[0] as string : null;
+    classes.push({ key, title: sec ? null : classTitle(ctx, key, ms), ...(sec ? { sid: sec } : {}), stations, rows, gaps: trust ? missing.length : 0 });
   }
   const rows = classes.flatMap((c) => c.rows);
   const seconds = rows.reduce((a, r) => a + (r.duration_s ?? 0), 0);

@@ -16,6 +16,8 @@ What still needs a person, or is parked for later: open questions for the owner 
 5. **The 37 נמחק ("deleted") farbrengens**: flagged `chasidut_deleted` and left out of every site until reviewed.
 6. **HM check of R' Chaim Shalom Deitch's 113 Yiddish items**: some may be copies of chasidut.net rows.
 
+7. **Farbrengen `speaker_name` cleanup** (found 2026-12-18): three people appear under two or three spellings (e.g. יצחק גולדברג / יצחק גולדבערג / גולדברג); "גרונר ישיבת תומכי" carries title words; "זלמן פרקש" and "זליגסון" look like archive speakers 85 and 98 that the title matcher missed. A pipeline fix (name normalisation, a hand map), not a site one.
+
 ## Decided
 
 - 2026-12-18: `כי תצא מלחמה` (items 9866, 9872, 9880) is a typo for Likkutei Torah's `כי תצא למלחמה`.

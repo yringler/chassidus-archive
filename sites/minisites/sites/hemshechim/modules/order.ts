@@ -112,11 +112,12 @@ export function placed(ctx: SiteCtx, key: string): Placed {
       if (n === undefined || r.series_id < n) courseName.set(c, r.series_id);
     }
     // Course order: rows no maamar claims last; then the maamar (the row's `hemshech`, in the order of
-    // hemshechim.json); inside a maamar, two rows of one series by their place there (`series_pos`: class,
-    // then part), else the class (unit) as it comes, its order, part number, ordinal. The maamar comes first
-    // so that the order is total: `series_pos` follows `Subject.ord` of the maamar section, and a row with
-    // no section (chasidut's three וישלח יעקב classes, 2026-12) sorts last in its series; letting it outrank
-    // the maamar made the comparator cyclic and scrambled other courses (R' Yoel Kahn's ושבתה).
+    // hemshechim.json); inside a maamar, two rows of one series by their place there (`series_pos`: the
+    // maamar section's `ord`, then the run (class year) where a maamar's parts repeat, then part), else the
+    // class (unit) as it comes, its order, part number, ordinal. Since data commit 16110a6 every hemshech
+    // maamar has its section and `series_pos` orders repeated runs, so `series_pos` alone gives the same
+    // order on today's data (checked: identical output with `series_pos` first); the maamar stays first
+    // only so that the comparator is total whatever a series' positions say.
     const sortRows = (a: RecordingDetail, b: RecordingDetail) => {
       const ia = idx.get(a.id) ?? -1;
       const ib = idx.get(b.id) ?? -1;

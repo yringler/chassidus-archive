@@ -102,13 +102,12 @@ function orderParts(rows: RecordingDetail[]): RecordingDetail[] {
 }
 
 /**
- * The row's `event.key`, except a key `from_chasidut_copy`: that one sits on a single HM part whose
- * chasidut copy was keyed (10 rows, 2026-12-18), not on its HM siblings, and its year can differ from
- * the HM row's (12267: HM 5772, key 5777), so reading it would split an HM evening. Those rows keep
- * the HM rule with their siblings (farbrengen.md "Built 2026-12", data gap).
+ * The row's `event.key`. Since 2026-12-18 the data build no longer copies a chasidut copy's event onto
+ * its HM or otzer row (`from_chasidut_copy`), so every key is the chasidut pipeline's own and is read as is
+ * (sites/docs/data-layer.md; farbrengen.md "Built 2026-12").
  */
 function eventKey(r: RecordingDetail): string | null {
-  return r.event?.key && r.event.method !== 'from_chasidut_copy' ? r.event.key : null;
+  return r.event?.key ?? null;
 }
 
 /** Parts of an event keyed in the data (`event.key`): `part_no`, then `series_pos`, then ordinal (farbrengen.md §4). */
@@ -120,7 +119,7 @@ function orderKeyed(rows: RecordingDetail[]): RecordingDetail[] {
 /**
  * Farbrengen events, so every site agrees on what an event is (farbrengen.md "Replan 2026-12" §4):
  *  1. a row with `event.key` (`RecordingDetail.event`, the chasidut pipeline's farbrengen key) is
- *     in the event of that key, read as is (not a `from_chasidut_copy` key: `eventKey`);
+ *     in the event of that key, read as is (`eventKey`);
  *  2. every other row follows the old rule: rows group by (speaker, or for a speaker-less row the
  *     set of its HM leaf categories) × (its whole `cal` set: days, months, named days) × year.
  * Every row is in an event: rows dated by month only, by a named day only, or not at all are kept

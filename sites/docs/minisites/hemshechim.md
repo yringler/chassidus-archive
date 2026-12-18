@@ -258,7 +258,15 @@ The broken link from ofen, `/ofen/hemshechim/samach-vav/` → `/hemshechim/samac
 
 | # | Field | Today | Effect |
 |---|---|---|---|
-| 1 | `section` `sec:hemshech_samach_vav:vayishlach` (and its `Subject` with `ord`) | none: the 3 Samach-Vav וישלח rows (c-54d, c-54k, c-54w) have `hemshech.maamar` `vayishlach` but no section; only Ayin-Beis has a וישלח section | their `series_pos` is 85–87, last in Gopin's series; the site places them by `hemshech` |
-| 2 | `series_pos` across two runs in one chasidut series | R' Yoel Kahn's `c-7m87zpr2` holds a 5773 run (parts א–ו) and a 5778 run (א, ב; its א a non-canonical copy), ordered by part then date, so 5778's ב falls between 5773's א and ב | the course plays the two years interleaved; a `pass` or a split series would separate them |
+| 1 | ~~`section` `sec:hemshech_samach_vav:vayishlach` (and its `Subject` with `ord`)~~ **Fixed 2026-12-18** (data commit 16110a6; the 3 rows are now places 52–54) | none: the 3 Samach-Vav וישלח rows (c-54d, c-54k, c-54w) have `hemshech.maamar` `vayishlach` but no section; only Ayin-Beis has a וישלח section | their `series_pos` is 85–87, last in Gopin's series; the site places them by `hemshech` |
+| 2 | ~~`series_pos` across two runs in one chasidut series~~ **Fixed 2026-12-18** (16110a6: run, then part; 5773 א–ו, then 5778) | R' Yoel Kahn's `c-7m87zpr2` holds a 5773 run (parts א–ו) and a 5778 run (א, ב; its א a non-canonical copy), ordered by part then date, so 5778's ב falls between 5773's א and ב | the course plays the two years interleaved; a `pass` or a split series would separate them |
 | 3 | the printed table of contents | `hemshechim.json` is still a hand-made draft; וישלח יעקב and כי ידעתיו carry "to check" | the order is shown as a draft |
+
+### Follow-up 2026-12-18 (data commit 16110a6)
+
+Built on `dist/data/v1` build `bfe5e39d7cbe5352`: 1,388 recordings / 1,203 h, 118 pages, unchanged.
+
+- **Gopin's course** (`/samach-vav/course/c-bygsd895/`, 85 classes) runs in `series_pos` order 1–87 without a break: ... ויתן לך (43–48), ויצא יעקב (49–51), **וישלח יעקב (52–54)**, החודש הזה (55–64) …, his three topic classes last under "Other" (83, 86, 87). The series site's page for the same series (`/series/c/c-bygsd895/`) has וישלח יעקב at the same place.
+- **R' Yoel Kahn's ושבתה** (`/samach-vav/course/c-7m87zpr2/`): 5773 parts א–ו, then 5778 part ב (its א is a tier-A copy, not shown).
+- **Special handling removed.** There was no sid- or row-specific code; the one workaround was the reason `order.ts` `sortRows` puts the maamar before `series_pos` (a וישלח row with no section sorted last in its series and made the comparator cyclic). With every hemshech maamar a section and the runs ordered in `series_pos`, the two orders agree: the site built with `series_pos` first is byte-identical to the one with the maamar first. The maamar stays first only so the comparator is total whatever a series' positions say; the comment now says that, not the וישלח case.
 

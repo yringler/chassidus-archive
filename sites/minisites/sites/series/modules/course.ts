@@ -67,7 +67,8 @@ function classLabel(ctx: SiteCtx, c: Course, ch: PageChunk): string {
   const n = `<span class="sr-cls-n num">${ch.ci + 1}</span>`;
   const t = cl.sid ? `<span class="sr-cls-t">${ctx.subjectHtml(cl.sid)}</span>`
     : cl.title ? `<span class="sr-cls-t" dir="auto">${esc(cl.title)}</span>`
-    : c.kind === 'pass' ? `<span class="sr-cls-t">${ctx.b({ en: 'No chapter', he: 'בלי פרק' })}</span>` : '';
+    : c.kind === 'pass' ? `<span class="sr-cls-t">${ctx.b({ en: 'No chapter', he: 'בלי פרק' })}</span>`
+    : c.s?.src === 'chasidut' ? `<span class="sr-cls-t sr-cls-none">${ctx.b({ en: 'No maamar or section in the data', he: 'ללא מאמר או ענין בנתונים' })}</span>` : '';
   const parts = cl.stations.length > 1 ? ` <span class="sr-cls-m">${num(cl.stations.length)} ${ctx.t('parts')}${cl.gaps ? `${sep}${num(cl.gaps)} ${t2(T.gaps)}` : ''}</span>` : '';
   const cont = ch.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   return `${n}${t}${cont}${parts}`;

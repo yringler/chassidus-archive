@@ -6,7 +6,7 @@ Farbrengens of mashpi'im and elder chassidim: long, unhurried evenings, laid out
 
 Every recording the sources catalog as a farbrengen, except the Rebbe's own (those are in the [Kol Rabbeinu](/kol-rabbeinu/) collection): Heichal Menachem's, mostly from its Yiddish library, and chasidut.net's, in Hebrew and Yiddish. The counts on each page are computed when the site is built. Recordings chasidut.net marks as deleted are left out until they are reviewed.
 
-Some recordings name no speaker the archive knows. On Heichal Menachem most of them are the niggunim sung at chassidim's farbrengens (the Yud-Tes Kislev melave malka, Gimmel Tammuz), grouped into evenings by the source's own category; on chasidut.net they are farbrengens whose speaker is not yet matched to the archive, each evening kept apart. All are listed under "No speaker named".
+Some recordings name no speaker the archive knows. On Heichal Menachem most of them are the niggunim sung at chassidim's farbrengens (the Yud-Tes Kislev melave malka, Gimmel Tammuz), grouped into evenings by the source's own category; on chasidut.net they are farbrengens whose speaker is not yet matched to the archive, each evening kept apart. When the title names the speaker, that name is shown as the title spells it. All are listed under "Not in the speaker list": first by the name the title gives, then those with no name at all.
 
 The site also holds three recordings from Rabbi Baras's archive, "Farbrengens secretly recorded by bochurim", published by his students.
 

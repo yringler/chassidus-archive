@@ -260,7 +260,23 @@ Hero: 119 courses, 9,716 classes, 6,732 h, 23 teachers (each pass counted). 7 cy
 
 **Data gaps found.**
 1. `courses.json` pass objects: `name` / `name_en` name the year before `year` / `pass.year` on 64 of 67 passes (e.g. `pass:tanya/likkutei_amarim:58:5772` is named "Likkutei Amarim 5771", 5769 "5782"). Fix in the chasidut pass-course names.
-2. chasidut series rows carry no `units` (class groups); the Or HaTorah run (`c-aeesv992`, 190 rows) also has no `course`, so its maamarim are not told apart and it shows as one run.
+2. ~~chasidut series rows carry no `units` (class groups); the Or HaTorah run (`c-aeesv992`, 190 rows) also has no `course`, so its maamarim are not told apart and it shows as one run.~~ **Fixed 2026-12-18** for the Or HaTorah run (data commit 16110a6: `piece_sid` 146 of 190, `course` 149); see "Follow-up 2026-12-18". 41 of its rows still have no maamar or section.
 3. Of the otzer series absorbed by passes, the rows left outside any pass (e.g. 6 of 1003566's 145) are under 10 h and reach no course page.
 
 **Checks** (2026-12-18): `build:mini` all sites; minisites vitest 115/115; `test:checks` 22/22; `check:consumable` 0 cells above baseline; `check:pages` 0 lists over 2 pages; `check:links` 0 broken; `check:mini` pass; `outbound:mini` written. `series/test/check.mjs`: 333 pages, 4,217 internal hrefs, 0 broken; 100 catalogue entries, 23 on Likkutei Amarim; 177 courses and 7 cycles whose classes and hours match their pages. `find dist/mini/series -type d -name page`: 9 course pages, none past page 2.
+
+### Follow-up 2026-12-18 (data commit 16110a6)
+
+Built on `dist/data/v1` build `bfe5e39d7cbe5352`: 119 courses, 9,716 classes, 6,732 h, unchanged.
+
+**The Or HaTorah run `c-aeesv992`** (190 rows; `course` on 149: 146 by `piece`, 3 by `section`). The site already took a chasidut class from `RecordingDetail.course`, but it gathered every row of one course into one class wherever it sat in the series, and every row with none into one untitled class: 19 classes, among them בשעה שהקדימו with 28 parts from three runs and one untitled class of 41 rows from nine subjects. Now (`modules/lib.ts` `buildCourse`, `classKey`):
+- **A chasidut class is a run** of consecutive rows in series order with one course (key `<classKey>@<n>`). A maamar taught again later in the series is a class each time: בשעה שהקדימו 14, 2, 7 and 5 parts; הגידה לי 13, 8 and 16.
+- **A row with no course falls back to its section of level `maamar`** (`Subject.level`), headed by that subject's label; a chapter-level section alone does not make a class (Kuntres HaTefillah `c-1ayivr86` stays one run).
+- **A class on neither** is labelled "No maamar or section in the data" (`ללא מאמר או ענין בנתונים`) instead of a bare number.
+
+The page now has **32 classes**: 23 on a maamar or section (ענינים, פסח and 21 maamar runs) and 9 runs on neither (3, 1, 6, 2, 10, 5, 2, 4 and 8 rows: the 41 rows the data leaves without a maamar or section: Or HaTorah's 'דרושים לראש השנה', 'דרושים לשבועות', 'פרשת לך לך', 'בהעלותך', 'ספירת העומר', 'תהילים על לג בעומר', 'בענין נחמו', 'ליום כיפור'). Two of those subjects that follow each other in the series (Rosh Hashana 8, Yom Kippur 2) are one run, since no field separates them.
+
+**Also changed: R' Zalman Gopin's Samach-Vav `c-bygsd895`.** Its 19 rows with no course were one untitled class; they are now ויצא יעקב (3), וישלח יעקב (3), וידבר… קדושים תהיו (6), וספרתם לכם (2) from their maamar sections, and his 5 topic classes (no maamar or section). 15 classes. No other page of the site changes.
+
+Data gap left: the 41 Or HaTorah rows need Or HaTorah parsha and holiday sections in unified (`../../../chasidut/docs/archive-ingest.md`, "Or HaTorah").
+

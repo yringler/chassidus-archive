@@ -10,7 +10,7 @@ Build: `npm run build:mini -- --site farbrengen` (from `sites/`).
 | `modules/_lib.ts` | site-local **events** (below), labels, the play-through block, the niggunim strip |
 | `modules/home.ts` | `site:home`: the coming date (from `today.json`), "Sit down", the mashpi'im |
 | `modules/day.ts` | `site:day`: `/day/<MM-DD>/` (years newest first; over 400 recordings, decade doors), `/day/<MM-DD>/<decade>/`, `/days/` (month grid), `/month/<MM>/`, `/days/other/` |
-| `modules/who.ts` | `site:who`: `/who/<speaker id>/` by year (over 400 recordings, decade doors; a link to the speaker's own site), `/who/<speaker id>/<decade>/`, `/who/none/` and `/who/` |
+| `modules/who.ts` | `site:who`: `/who/<speaker id>/` by year (over 400 recordings, decade doors; a link to the speaker's own site), `/who/<speaker id>/<decade>/`, `/who/none/` ("Not in the speaker list": first the names the titles give, `chasidut.speaker_name`, one block per name; then the farbrengens with no name, by year) and `/who/` |
 | `modules/year.ts` | `site:year`: `/year/<yyyy>/` by month, `/year/none/`, and the `/years/` axis |
 | `modules/event.ts` | `site:event`: `/e/<key>/`, one farbrengen played through ("Part 4 of 15 · from 1:02:10") |
 | `modules/sit.ts` | `site:sit`: `/sit/` (the random button and three length bands) and `/sit/<band>/` |

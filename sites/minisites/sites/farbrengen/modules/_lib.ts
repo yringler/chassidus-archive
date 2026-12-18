@@ -134,6 +134,12 @@ export interface Ev {
   label: string | null;
   /** What `label` says beyond its date and year (the first row's `hm_event.name`), or null. */
   name: string | null;
+  /**
+   * A speaker-less event's speaker as its rows' `chasidut.speaker_name.name` gives it (method `title_speaker`: a name
+   * the title gives that is not in the archive's speaker list; 2026-12-18), the name most of its rows give;
+   * null when the event has an archive speaker or no row names one.
+   */
+  speakerName: string | null;
   rows: Row[];
   secs: number;
 }
@@ -150,10 +156,41 @@ export function events(ctx: SiteCtx): Ev[] {
       month: e.month,
       label: e.label,
       name: e.name,
+      speakerName: e.speaker === null ? nameOf(e.rows) : null,
       rows: e.rows,
       secs: e.secs,
     })),
   );
+}
+
+/** The `chasidut.speaker_name.name` most of the rows give (ties: the first row's), or null. */
+function nameOf(rows: Row[]): string | null {
+  const n = new Map<string, number>();
+  for (const r of rows) {
+    const nm = r.chasidut?.speaker_name?.name;
+    if (nm) n.set(nm, (n.get(nm) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  for (const [k, v] of n) if (best === null || v > (n.get(best) ?? 0)) best = k;
+  return best;
+}
+
+/**
+ * The speaker-less events whose rows name a speaker the archive does not have (`speakerName`), by that name
+ * as the data spells it: most recordings first, then the name. Index `i` is the anchor `#nm<i>` on `/who/none/`.
+ */
+export function namedEvents(ctx: SiteCtx): [string, Ev[]][] {
+  return ctx.cache('fb:named', () => {
+    const m = new Map<string, Ev[]>();
+    for (const e of events(ctx)) if (e.speaker === null && e.speakerName !== null) m.set(e.speakerName, [...(m.get(e.speakerName) ?? []), e]);
+    return [...m.entries()].sort((a, b) => rowsOf(b[1]).length - rowsOf(a[1]).length || a[0].localeCompare(b[0], 'he'));
+  });
+}
+
+/** The events of `/who/<speaker>/`'s own lists: for `none`, only those with no name at all (`namedEvents` has the rest). */
+export function whoEvents(ctx: SiteCtx, sp: number | null): Ev[] {
+  const evs = eventsBySpeaker(ctx).get(sp) ?? [];
+  return sp === null ? evs.filter((e) => e.speakerName === null) : evs;
 }
 
 export function eventMap(ctx: SiteCtx): Map<string, Ev> {
@@ -227,6 +264,22 @@ export function whoHtml(ctx: SiteCtx, sp: number | null): string {
   return sp === null ? pair('No speaker named', 'ללא שם המתוועד') : ctx.speakerHtml(sp);
 }
 
+/** `/who/none/` as a place: the speaker-less farbrengens, named in the title or not named at all. */
+export const NONE_TITLE: [string, string] = ['Not in the speaker list', 'מתוועדים שאינם ברשימה'];
+export function noneHtml(): string {
+  return pair(NONE_TITLE[0], NONE_TITLE[1]);
+}
+
+/** A speaker named only in the title (`speaker_name`), as the data spells it, marked as not in the archive's list. */
+export function nameHtml(name: string): string {
+  return `<span class="fb-tname" lang="he" dir="rtl">${esc(name)}</span>`;
+}
+
+/** Who spoke at an event: the archive speaker, else the name the title gives (`speakerName`), else "no speaker named". */
+export function evWhoHtml(ctx: SiteCtx, e: Ev): string {
+  return e.speaker === null && e.speakerName !== null ? nameHtml(e.speakerName) : whoHtml(ctx, e.speaker);
+}
+
 /** The date of an event as its label: "for 19 Kislev", or the month when no day is given. */
 export function whenHtml(ctx: SiteCtx, e: Ev, link = true): string {
   if (e.days.length) {
@@ -247,7 +300,7 @@ export function whenHtml(ctx: SiteCtx, e: Ev, link = true): string {
  */
 export function eventRow(ctx: SiteCtx, e: Ev, show: { who?: boolean; when?: boolean; year?: boolean } = {}): string {
   const h = eventHref(ctx, e.key);
-  const who = show.who !== false ? `<span class="fb-who">${whoHtml(ctx, e.speaker)}</span>` : '';
+  const who = show.who !== false ? `<span class="fb-who">${evWhoHtml(ctx, e)}</span>` : '';
   const nm = e.speaker === null ? e.label : e.name;
   const name = nm ? `<span class="fb-name" dir="auto">${esc(nm)}</span>` : '';
   const when = show.when ? `<span class="fb-when">${whenHtml(ctx, e, false)}</span>` : '';
