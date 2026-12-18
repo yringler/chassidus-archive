@@ -53,7 +53,7 @@ R2_ENDPOINT from the environment or from --r2-env (default ~/r2.env, never insid
 Needs Python 3.10+, numpy, boto3, yt-dlp, ffmpeg + ffprobe; Node optional.
 """
 import concurrent.futures as cf
-import hashlib, importlib.util, json, os, shutil, subprocess, sys, threading, time
+import hashlib, importlib.util, json, os, queue, shutil, subprocess, sys, threading, time
 from collections import Counter
 from pathlib import Path
 
@@ -76,7 +76,7 @@ MP3_KBPS, MP3_RATE = 64, 44100
 METHOD = {'mp3': 'derived_from_youtube_audio', 'original': 'youtube_audio_as_is'}
 CONTENT_TYPE = {'mp3': 'audio/mpeg', 'webm': 'audio/webm', 'm4a': 'audio/mp4', 'opus': 'audio/ogg', 'ogg': 'audio/ogg'}
 CACHE_CONTROL = 'public, max-age=2592000'
-BUDGET_GB, MIN_FREE_GB = 50, 20
+BUDGET_GB, MIN_FREE_GB, ON_DISK = 50, 20, 2
 YT_GAP_S = 5.0
 YT_RETRY_WAIT = (30, 120)
 MAX_FAIL = 5
@@ -421,6 +421,9 @@ def add_args(p):
     p.add_argument('--r2-env', default=str(Path.home() / 'r2.env'))
     p.add_argument('--max-fail', type=int, default=MAX_FAIL)
     p.add_argument('--min-free-gb', type=float, default=MIN_FREE_GB)
+    p.add_argument('--on-disk', type=int, default=ON_DISK,
+                   help='batches on disk at once (default 2: the next batch downloads while one is compared and '
+                        'uploaded, so the disk needs about twice the budget; 1 = one after the other)')
 
 
 def est_bytes(d, out_kbps):
@@ -515,180 +518,224 @@ def run(a, client=None, downloader=None):
     lock = threading.Lock()
     run_log = {'started': now(), 'batches': [], 'stopped': None}
     download = downloader or (lambda vid, d: yt_download(vid, d, ffmpeg))
-    stop = False
-    try:
-        for bi in range(a.batches + len(leftovers)):
-            if stop:
+    stop = threading.Event()     # no more downloads: a bot check, failures in a row, or the run is ending
+    slots = threading.Semaphore(max(1, a.on_disk))   # batches on disk at once (one uploads while the next downloads)
+    ready = queue.Queue()        # downloaded batches, in order, for the main thread to compare and upload
+
+    def halt(why):
+        with lock:
+            if not run_log['stopped']:
+                run_log['stopped'] = why
+        stop.set()
+
+    def new_log(batch_no, videos, resumed):
+        return {'batch': batch_no, 'started': now(), 'videos': videos, 'downloaded': 0, 'gone': 0, 'failed': 0,
+                'compared': 0, 'uploaded': 0, 'skipped_copy': 0, 'upload_failed': 0, 'yt_bytes': 0,
+                'resumed': resumed}
+
+    def download_batch(batch_no, todo, bdir, log):
+        files, fails, last = {}, 0, 0.0
+        for i, n in enumerate(todo):
+            if stop.is_set():
                 break
-            resumed = bool(leftovers)
-            if resumed:
-                batch_no, bdir, files = leftovers.pop(0)
-                todo = sorted(files)
-                say(f'batch {batch_no}: resuming {len(todo)} downloaded videos (no download)')
-            else:
-                batch_no = max([r['batch'] or 0 for r in state.values()] + [0]) + 1
-                todo, est = select(state, order, budget, a.no_upload, out_kbps)
+            r = state[n]
+            free = shutil.disk_usage(audio).free
+            if free < a.min_free_gb * 1e9:
+                say(f'  batch {batch_no}: stopping downloads: {free / 1e9:.1f} GB free < {a.min_free_gb} GB')
+                break
+            if log['yt_bytes'] > budget:
+                break
+            path, info, err, bot = None, None, None, False
+            for attempt, wait in enumerate((0,) + YT_RETRY_WAIT):
+                time.sleep(max(wait, YT_GAP_S - (time.time() - last), 0))
+                last = time.time()
+                try:
+                    path, info = download(r['video_id'], bdir)
+                    break
+                except BotCheck as e:
+                    halt(f'bot check at n {n}: {e}')
+                    bot = True
+                    break
+                except subprocess.TimeoutExpired:
+                    err = 'yt-dlp timed out'
+                except RuntimeError as e:
+                    err = str(e)
+                    if err.startswith('gone:'):
+                        break
+                say(f'  n {n}: attempt {attempt + 1} failed: {err}')
+            if bot:
+                say('\nYouTube asked for a bot check ("not a bot" / HTTP 429). Downloads stopped; the batches '
+                    'downloaded are finished with what they have.\nDo not add cookies or change clients: wait a '
+                    'day, then run the same command again (it resumes).')
+                break
+            with lock:
+                if path is None:
+                    gone = (err or '').startswith('gone:')
+                    r.update(state='gone' if gone else 'failed', error=(err or '')[:200], batch=batch_no,
+                             updated=now())
+                    log['gone' if gone else 'failed'] += 1
+                    fails = 0 if gone else fails + 1
+                else:
+                    sha, _ = file_hashes(path)
+                    sz = path.stat().st_size
+                    r.update(state='downloaded', batch=batch_no, yt_bytes=sz, yt_sha256=sha, error=None,
+                             yt_format=f"{info['format_id']} {info['acodec']} {info['abr']}k {info['ext']}",
+                             yt_upload_date=info['upload_date'] or r['yt_upload_date'], updated=now())
+                    files[n] = path
+                    log['downloaded'] += 1
+                    log['yt_bytes'] += sz
+                    fails = 0
+            say(f'  b{batch_no} {i + 1}/{len(todo)} n {n} {r["video_id"]}: {r["state"]} '
+                f'{(r["yt_bytes"] or 0) / 1e6:.0f} MB {r["error"] or ""}')
+            save_local(state, lock)
+            if fails >= a.max_fail:
+                halt(f'{fails} downloads failed in a row (last: {err})')
+                say(f'  stopping: {run_log["stopped"]}')
+                break
+        return files
+
+    def producer():
+        """Puts the leftover batches, then each new batch once downloaded, on `ready`; a batch needs a slot."""
+        try:
+            for bno, d, fs in leftovers:
+                slots.acquire()
+                say(f'batch {bno}: resuming {len(fs)} downloaded videos (no download)')
+                ready.put((bno, d, fs, new_log(bno, len(fs), True)))
+            taken = {n for _, _, fs in leftovers for n in fs}   # never in two batches of one run
+            next_no = max([r['batch'] or 0 for r in state.values()] + [0]) + 1
+            for _ in range(a.batches):
+                slots.acquire()
+                if stop.is_set():
+                    break
+                with lock:
+                    todo, est = select(state, order, budget, a.no_upload, out_kbps, taken)
                 if not todo:
-                    say('nothing left to do')
+                    say('nothing left to download')
                     break
-                bdir = audio / f'batch-{batch_no}'
+                taken.update(todo)
+                batch_no, next_no = next_no, next_no + 1
                 say(f'batch {batch_no}: {len(todo)} videos, {sum(state[n]["duration_s"] for n in todo) / 3600:.0f} h, '
-                    f'~{est / 1e9:.1f} GB estimated')
-                files = {}
-            log = {'batch': batch_no, 'started': now(), 'videos': len(todo), 'downloaded': 0, 'gone': 0, 'failed': 0,
-                   'compared': 0, 'uploaded': 0, 'skipped_copy': 0, 'upload_failed': 0, 'yt_bytes': 0,
-                   'resumed': resumed}
-            fails, last = 0, 0.0
-            # 1. download (a resumed batch has its files already)
-            for i, n in enumerate([] if resumed else todo):
-                r = state[n]
-                free = shutil.disk_usage(audio).free
-                if free < a.min_free_gb * 1e9:
-                    say(f'  stopping downloads: {free / 1e9:.1f} GB free < {a.min_free_gb} GB')
-                    break
-                if log['yt_bytes'] > budget:
-                    break
-                path, info, err = None, None, None
-                for attempt, wait in enumerate((0,) + YT_RETRY_WAIT):
-                    time.sleep(max(wait, YT_GAP_S - (time.time() - last), 0))
-                    last = time.time()
+                    f'~{est / 1e9:.1f} GB estimated: downloading')
+                log = new_log(batch_no, len(todo), False)
+                files = download_batch(batch_no, todo, audio / f'batch-{batch_no}', log)
+                say(f'batch {batch_no}: downloaded {len(files)} videos, {log["yt_bytes"] / 1e9:.1f} GB')
+                ready.put((batch_no, audio / f'batch-{batch_no}', files, log))
+        except BaseException as e:   # handed to the main thread, which raises it
+            ready.put(e)
+        finally:
+            ready.put(None)
+
+    def process(batch_no, bdir, files, log):
+        # 2. compare
+        def comp(n):
+            r = state[n]
+            if r['verdict']:
+                return
+            cands = plan_cands(C, sample_by_vn, ov[n])
+            try:
+                v, same_as, entries = compare_video(arch, r, files[n], cands, ffmpeg)
+            except Exception as e:
+                with lock:
+                    r.update(error=f'compare: {str(e)[:180]}', updated=now())
+                say(f'  n {n}: compare failed ({str(e)[:120]}); retried next run')
+                return
+            with lock:
+                r.update(verdict=v, same_as=same_as, cands=entries, state='compared', error=None, updated=now())
+                log['compared'] += 1
+            say(f'  n {n} {r["video_id"]}: {v} {same_as or ""}')
+            save_local(state, lock)
+        say(f'batch {batch_no}: comparing {len(files)} videos')
+        with cf.ThreadPoolExecutor(a.workers) as ex:
+            list(ex.map(comp, sorted(files)))
+
+        # 3. upload
+        def up(n):
+            r = state[n]
+            if not r['verdict']:
+                return
+            ents = [AC.cand_dict(e) for e in r['cands'] or []]
+            chas = any(e['src'] == 'chasidut' and e['role'] == 'candidate' and AC.cand_score(e) is not None
+                       and AC.cand_score(e) >= AC.SAME for e in ents)
+            if chas:
+                with lock:
+                    r.update(state='skipped_copy', updated=now())
+                    log['skipped_copy'] += 1
+                return
+            src = files[n]
+            try:
+                if a.keep_original:
+                    out, ext, fmt = src, src.suffix.lstrip('.'), f'original {r["yt_format"]}'
+                else:
+                    out, ext = src.with_suffix('.out.mp3'), 'mp3'
+                    fmt = f'mp3 {a.mp3_kbps}k mono {MP3_RATE} Hz (libmp3lame) from youtube {r["yt_format"]}'
+                    p = subprocess.run(ffmpeg_mp3(src, out, ffmpeg, a.mp3_kbps), capture_output=True, text=True,
+                                       timeout=7200)
+                    if p.returncode != 0 or not out.exists():
+                        raise RuntimeError(f'ffmpeg: {p.stderr.strip()[-200:]}')
+                dur = ffprobe_duration(out)
+                if dur is None or abs(dur - r['duration_s']) > max(2, 0.01 * r['duration_s']):
+                    raise RuntimeError(f'output lasts {dur} s, the listing says {r["duration_s"]} s')
+                key = f'{STAGING}{r["video_id"]}.{ext}'
+                meta = {'source-sha256': r['yt_sha256'], 'source-url': f'https://www.youtube.com/watch?v={r["video_id"]}',
+                        'method': METHOD['original' if a.keep_original else 'mp3'], 'video-id': r['video_id'],
+                        'yt-format': r['yt_format']}
+                for attempt in (1, 2):
                     try:
-                        path, info = download(r['video_id'], bdir)
+                        sha, md5, size = put_verified(r2, key, out, CONTENT_TYPE.get(ext, 'application/octet-stream'), meta)
                         break
-                    except BotCheck as e:
-                        run_log['stopped'] = f'bot check at n {n}: {e}'
-                        stop = True
-                        break
-                    except subprocess.TimeoutExpired:
-                        err = 'yt-dlp timed out'
-                    except RuntimeError as e:
-                        err = str(e)
-                        if err.startswith('gone:'):
-                            break
-                    say(f'  n {n}: attempt {attempt + 1} failed: {err}')
-                if stop:
-                    say('\nYouTube asked for a bot check ("not a bot" / HTTP 429). Downloads stopped; this batch is '
-                        'finished with what it has.\nDo not add cookies or change clients: wait a day, then run '
-                        'the same command again (it resumes).')
-                    break
+                    except Exception:
+                        if attempt == 2:
+                            raise
+                        time.sleep(10)
                 with lock:
-                    if path is None:
-                        gone = (err or '').startswith('gone:')
-                        r.update(state='gone' if gone else 'failed', error=(err or '')[:200], batch=batch_no,
-                                 updated=now())
-                        log['gone' if gone else 'failed'] += 1
-                        fails = 0 if gone else fails + 1
-                    else:
-                        sha, _ = file_hashes(path)
-                        sz = path.stat().st_size
-                        r.update(state='downloaded', batch=batch_no, yt_bytes=sz, yt_sha256=sha, error=None,
-                                 yt_format=f"{info['format_id']} {info['acodec']} {info['abr']}k {info['ext']}",
-                                 yt_upload_date=info['upload_date'] or r['yt_upload_date'], updated=now())
-                        files[n] = path
-                        log['downloaded'] += 1
-                        log['yt_bytes'] += sz
-                        fails = 0
-                say(f'  {i + 1}/{len(todo)} n {n} {r["video_id"]}: {r["state"]} '
-                    f'{(r["yt_bytes"] or 0) / 1e6:.0f} MB {r["error"] or ""}')
-                save_local(state, lock)
-                if fails >= a.max_fail:
-                    run_log['stopped'] = f'{fails} downloads failed in a row (last: {err})'
-                    stop = True
-                    say(f'  stopping: {run_log["stopped"]}')
-                    break
-            # 2. compare
-            def comp(n):
-                r = state[n]
-                if r['verdict']:
-                    return
-                cands = plan_cands(C, sample_by_vn, ov[n])
-                try:
-                    v, same_as, entries = compare_video(arch, r, files[n], cands, ffmpeg)
-                except Exception as e:
-                    with lock:
-                        r.update(error=f'compare: {str(e)[:180]}', updated=now())
-                    say(f'  n {n}: compare failed ({str(e)[:120]}); retried next run')
-                    return
+                    r.update(state='uploaded', r2_key=key, bytes=size, sha256=sha, md5=md5,
+                             method=meta['method'], audio_format=fmt, out_duration_s=dur, uploaded_at=now(),
+                             error=None, updated=now())
+                    log['uploaded'] += 1
+            except Exception as e:
                 with lock:
-                    r.update(verdict=v, same_as=same_as, cands=entries, state='compared', error=None, updated=now())
-                    log['compared'] += 1
-                say(f'  n {n} {r["video_id"]}: {v} {same_as or ""}')
-                save_local(state, lock)
-            say(f'batch {batch_no}: comparing {len(files)} videos')
+                    r.update(error=f'upload: {str(e)[:180]}', updated=now())
+                    log['upload_failed'] += 1
+                say(f'  n {n}: upload failed ({str(e)[:120]}); retried next run')
+            finally:
+                if not a.keep_original:
+                    src.with_suffix('.out.mp3').unlink(missing_ok=True)
+            save_local(state, lock)
+        if r2 is not None:
+            say(f'batch {batch_no}: uploading')
             with cf.ThreadPoolExecutor(a.workers) as ex:
-                list(ex.map(comp, sorted(files)))
-            # 3. upload
-            def up(n):
-                r = state[n]
-                if not r['verdict']:
-                    return
-                ents = [AC.cand_dict(e) for e in r['cands'] or []]
-                chas = any(e['src'] == 'chasidut' and e['role'] == 'candidate' and AC.cand_score(e) is not None
-                           and AC.cand_score(e) >= AC.SAME for e in ents)
-                if chas:
-                    with lock:
-                        r.update(state='skipped_copy', updated=now())
-                        log['skipped_copy'] += 1
-                    return
-                src = files[n]
-                try:
-                    if a.keep_original:
-                        out, ext, fmt = src, src.suffix.lstrip('.'), f'original {r["yt_format"]}'
-                    else:
-                        out, ext = src.with_suffix('.out.mp3'), 'mp3'
-                        fmt = f'mp3 {a.mp3_kbps}k mono {MP3_RATE} Hz (libmp3lame) from youtube {r["yt_format"]}'
-                        p = subprocess.run(ffmpeg_mp3(src, out, ffmpeg, a.mp3_kbps), capture_output=True, text=True,
-                                           timeout=7200)
-                        if p.returncode != 0 or not out.exists():
-                            raise RuntimeError(f'ffmpeg: {p.stderr.strip()[-200:]}')
-                    dur = ffprobe_duration(out)
-                    if dur is None or abs(dur - r['duration_s']) > max(2, 0.01 * r['duration_s']):
-                        raise RuntimeError(f'output lasts {dur} s, the listing says {r["duration_s"]} s')
-                    key = f'{STAGING}{r["video_id"]}.{ext}'
-                    meta = {'source-sha256': r['yt_sha256'], 'source-url': f'https://www.youtube.com/watch?v={r["video_id"]}',
-                            'method': METHOD['original' if a.keep_original else 'mp3'], 'video-id': r['video_id'],
-                            'yt-format': r['yt_format']}
-                    for attempt in (1, 2):
-                        try:
-                            sha, md5, size = put_verified(r2, key, out, CONTENT_TYPE.get(ext, 'application/octet-stream'), meta)
-                            break
-                        except Exception:
-                            if attempt == 2:
-                                raise
-                            time.sleep(10)
-                    with lock:
-                        r.update(state='uploaded', r2_key=key, bytes=size, sha256=sha, md5=md5,
-                                 method=meta['method'], audio_format=fmt, out_duration_s=dur, uploaded_at=now(),
-                                 error=None, updated=now())
-                        log['uploaded'] += 1
-                except Exception as e:
-                    with lock:
-                        r.update(error=f'upload: {str(e)[:180]}', updated=now())
-                        log['upload_failed'] += 1
-                    say(f'  n {n}: upload failed ({str(e)[:120]}); retried next run')
-                finally:
-                    if not a.keep_original:
-                        src.with_suffix('.out.mp3').unlink(missing_ok=True)
-                save_local(state, lock)
-            if r2 is not None:
-                say(f'batch {batch_no}: uploading')
-                with cf.ThreadPoolExecutor(a.workers) as ex:
-                    list(ex.map(up, sorted(files)))
-            # 4. delete, record
-            if bdir.exists() and bdir.parent == audio:
-                shutil.rmtree(bdir)
+                list(ex.map(up, sorted(files)))
+        # 4. delete, record
+        if bdir.exists() and bdir.parent == audio:
+            shutil.rmtree(bdir)
+        with lock:
             for n in files:   # downloaded but neither compared nor uploaded: back to its earlier state
                 r = state[n]
                 if r['state'] == 'downloaded':
                     r.update(state='compared' if r['verdict'] else 'failed', updated=now())
             log['ended'] = now()
             run_log['batches'].append(log)
-            finish(state, r2, lock)
-            say(json.dumps(log))
+        finish(state, r2, lock)
+        say(json.dumps(log))
+
+    prod = threading.Thread(target=producer, name='download', daemon=True)
+    try:
+        prod.start()
+        while True:
+            item = ready.get()
+            if item is None:
+                break
+            if isinstance(item, BaseException):
+                raise item
+            process(*item)
+            slots.release()
     except KeyboardInterrupt:
-        run_log['stopped'] = 'interrupted'
+        halt('interrupted')
         say('interrupted: progress is saved; run the same command again to resume')
     finally:
+        stop.set()
+        slots.release()          # a producer waiting for a slot sees `stop` and ends
+        prod.join(timeout=10)    # one still inside yt-dlp is left: its batch folder is kept for the next run
         finish(state, r2, lock)
         run_log.update(ended=now(), archive_requests=dict(arch.requests), archive_bytes=arch.bytes)
         logs = AC.load_json(RUN_LOG, [])

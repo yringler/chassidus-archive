@@ -109,7 +109,12 @@ class Batch(unittest.TestCase):
         """Uploads crash (batch 3 of the first full run): the next run finishes the kept files without downloading."""
         self._batch(crash_first=True)
 
-    def _batch(self, crash_first):
+    def test_overlapped_batches(self):
+        """One video a batch, three batches: the next downloads while the one before is compared and uploaded."""
+        rows = self._batch(crash_first=False, extra=['--budget-gb', '0.000001', '--batches', '3'])
+        self.assertEqual(len({r['batch'] for r in rows}), 3)
+
+    def _batch(self, crash_first, extra=()):
         try:
             import botocore  # noqa: F401
         except ImportError:
@@ -160,7 +165,8 @@ class Batch(unittest.TestCase):
             import argparse
             ap = argparse.ArgumentParser()
             AP.add_args(ap)
-            a = ap.parse_args(['--audio', str(tmp / 'audio'), '--only', ','.join(map(str, ns)), '--workers', '2'])
+            a = ap.parse_args(['--audio', str(tmp / 'audio'), '--only', ','.join(map(str, ns)), '--workers', '2']
+                              + list(extra))
             dl = fake_download
             if crash_first:
                 class Crash(BaseException):
@@ -190,7 +196,8 @@ class Batch(unittest.TestCase):
                                                                        hashlib.sha256(b).hexdigest()))
             man = json.loads(s3.store[AP.MANIFEST_KEY][0])
             self.assertEqual(man['counts']['uploaded'], 2)
-            self.assertFalse((tmp / 'audio' / f'batch-{r1["batch"]}').exists())   # the batch is deleted
+            self.assertEqual(list((tmp / 'audio').glob('batch-*')), [])   # every batch is deleted
+            return [r0, r1, r2]
         finally:
             for k, v in saved.items():
                 setattr(AP, k, v)
