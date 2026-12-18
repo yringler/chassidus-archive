@@ -1,6 +1,6 @@
 # ytchassidus/data: columns
 
-Sharded datasets (`ids-*.jsonl` + `manifest.json`, integer key first) are written by `scripts/shards.py` (same format as `otzer/data/README.md`); small tables are JSON. Built from listings only (see `../raw/README.md`): there are no descriptions, exact dates or media here.
+Sharded datasets (`ids-*.jsonl` + `manifest.json`, integer key first) are written by `scripts/shards.py` (same format as `otzer/data/README.md`); small tables are JSON. Built from listings only (see `../raw/README.md`), except `audio_pass/`, which the owner's audio pass writes (C3): there are no descriptions here, and exact dates only in `audio_pass.yt_upload_date`.
 
 ## items/ (key `n`), `scripts/build.py`
 
@@ -40,6 +40,14 @@ Teachers named on the channel who are not unified speakers: provisional local id
 ## overlap_items/, overlap.json, overlap_strata.json, `scripts/overlap.py`
 
 Which videos copy something the archive's sources hold (chasidut.net, HM, otzer, gurari, …), by duration and title against shifted-offset controls, with direction evidence. Columns and method: `docs/overlap.md`.
+
+## audio_pass/ (key `n`), `scripts/audio_pass.py`
+
+One row per video (all 12,792): the audio pass's state (`pending` until a batch reaches it), the verdict against the archive, every candidate compared with its scores, and the video's mp3 in R2 (`ytchassidus/staging/<video_id>.mp3`, method `derived_from_youtube_audio`) with sha256 and md5. Written by the owner's runs ([docs/audio-check-runbook.md](../docs/audio-check-runbook.md)) after every batch. Columns: [docs/overlap.md](../docs/overlap.md#audio_pass-key-n-one-row-per-video-scriptsaudio_passpy).
+
+## audio_checks/ (key `n`), audio_checks.json, `scripts/audio_check.py`
+
+The audio-check sample (seed 20261218, strata a–f): one row per (video, archive file) pair with the verdict `build` fills from `audio_pass/`; and the summary: populations, sample rates, the full pass's rates by group, the corrected held / new hours, calibration, how copies differ from the YouTube audio, R2 totals. Status `pending run` until results are pushed. Columns: [docs/overlap.md](../docs/overlap.md) "Columns".
 
 ## summary.json
 

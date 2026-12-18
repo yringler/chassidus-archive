@@ -9,11 +9,13 @@
   "playlists": "524, holding 11,656 of the videos; 31 entries are not channel videos",
   "speakers": "unified 9,540 videos (title_rule 9,235, playlist 305); new teachers 78 / 2,139 videos; none 1,113",
   "overlap": "new ~7,167 h (6,757-7,822); held ~3,317 h (2,662-3,728), mostly chasidut.net (same publisher until ~2021)",
-  "not_done": "audio confirmation, descriptions, exact dates, structure, R2, resync"
+  "not_done": "audio pass pending run (built and tested; runs on the owner's computer, docs/audio-check-runbook.md), descriptions, structure, readable R2 layout, resync",
+  "r2": "owner 2026-12-18: derived mp3 mono 64 kbps (derived_from_youtube_audio) at ytchassidus/staging/<video_id>.mp3; all but audio-confirmed chasidut.net copies"
  },
  "files": {
   "docs/speakers.md": "speaker rule (Hebrew + English), aliases, new teachers, playlist step, what is left",
-  "docs/overlap.md": "what the archive already has: method, controls, estimate with range, by speaker/source/year, direction, audio-check sample",
+  "docs/overlap.md": "what the archive already has: method, controls, estimate with range, by speaker/source/year, direction; the audio check (sample, full pass, pending run)",
+  "docs/audio-check-runbook.md": "owner's runbook for the audio pass on Windows: prerequisites, r2.env, commands, time and volume, bot check, commit after each batch",
   "data/README.md": "column definitions",
   "raw/README.md": "recapture rules; captures not committed",
   "data/items/": "one row per video, key n",
@@ -23,12 +25,18 @@
   "data/overlap_items/": "per-video matches and status, key n",
   "data/overlap.json": "overlap totals, estimate, tables",
   "data/overlap_strata.json": "every overlap test with its control",
+  "data/audio_pass/": "audio pass: one row per video (state, verdict, candidates with scores, R2 key, hashes), key n",
+  "data/audio_checks/": "audio-check sample (seed 20261218): one row per pair with verdict, key n",
+  "data/audio_checks.json": "sample populations and rates, full-pass groups and corrected estimate, calibration, R2 totals",
   "data/summary.json": "counts of this build",
   "scripts/fetch.py": "listings capture",
   "scripts/build.py": "raw -> data",
   "scripts/rules.py": "text rules",
   "scripts/test_rules.py": "tests",
   "scripts/overlap.py": "overlap",
+  "scripts/audio_check.py": "audio check: draw / run / build",
+  "scripts/audio_pass.py": "batch pass: download, compare, mp3, R2, verify, delete",
+  "scripts/test_audio_check.py": "offline tests of the audio check and batch pass",
   "scripts/shards.py": "shard writer/verify"
  }
 }

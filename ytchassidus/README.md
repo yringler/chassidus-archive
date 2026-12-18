@@ -23,14 +23,16 @@ This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסיד�
 | Teachers not in the archive | `data/new_speakers.json`, [docs/speakers.md](docs/speakers.md) |
 | How speakers are read from titles and playlists, aliases, what is left | [docs/speakers.md](docs/speakers.md) |
 | **What the archive already has**: per-video matches, the estimate with range, by speaker, source, year; who had it first; the audio-check sample to run elsewhere | `data/overlap_items/`, `data/overlap.json`, `data/overlap_strata.json`, [docs/overlap.md](docs/overlap.md) |
+| **Audio check and R2 copy** (batch pass on the owner's computer): per-video state, verdict, candidates and scores, R2 key and hashes; the sample's pairs; rates and the corrected estimate | `data/audio_pass/`, `data/audio_checks/`, `data/audio_checks.json`, [docs/overlap.md](docs/overlap.md) "Audio check" |
+| **How to run the audio pass** (Windows steps, r2.env, commands, time, bot check, commit after each batch) | [docs/audio-check-runbook.md](docs/audio-check-runbook.md) |
 | All counts | `data/summary.json` |
 | Column definitions | [data/README.md](data/README.md) |
 | How to recapture (yt-dlp, rate, expected counts, the bot check); captures not committed | [raw/README.md](raw/README.md) |
 
 ## Not done yet
 
-- **Audio check of the overlap** (INGESTING.md §2). Cannot run from a cloud container; the sample (198 videos, seed 20261218) is in [docs/overlap.md](docs/overlap.md). It needs a machine on a home connection.
-- **Descriptions and exact dates**, for the same reason.
+- **Audio check of the overlap and the R2 copy** (INGESTING.md §2–3). Built and tested, **pending run**: it cannot run from a cloud container, so the owner runs it in batches on his own computer ([docs/audio-check-runbook.md](docs/audio-check-runbook.md)). It downloads every video's audio, compares it with its archive candidates, uploads a derived 64 kbps mono mp3 to R2 `ytchassidus/staging/` (all but audio-confirmed chasidut.net copies; owner, 2026-12-18) and records each video in `data/audio_pass/`. The sample (198 videos, seed 20261218, `data/audio_checks/`) is its first batch.
+- **Descriptions**, for the same reason. Exact upload dates come with the audio pass (`audio_pass.yt_upload_date`).
 - **Structure** (work, section, series, language, date taught) and the archive ingest (INGESTING.md §5), R2 copy (§3–4) and resync (§7).
 
 ## How to update
@@ -50,4 +52,7 @@ python3 -I ytchassidus/scripts/test_rules.py
 | `scripts/build.py` | `raw/` → `data/items/`, `playlists/`, `playlist_extra/`, `new_speakers.json`, `summary.json` |
 | `scripts/rules.py` | The text rules: speaker from a title (Hebrew and English), new teachers, a playlist's teacher; tests in `scripts/test_rules.py` |
 | `scripts/overlap.py` | Duration and title matching against chasidut, HM, otzer, gurari and the others, with shifted controls; the estimate |
+| `scripts/audio_check.py` | `draw` the audio-check sample; `run` the batch pass (below); `build` verdicts, rates, the corrected estimate into `data/audio_checks*` |
+| `scripts/audio_pass.py` | The batch pass (`audio_check.py run`, owner's computer): download → compare → mp3 → R2 → verify → delete → `data/audio_pass/` |
+| `scripts/test_audio_check.py` | Offline tests of both, including one whole batch with fakes |
 | `scripts/shards.py` | Sharded JSONL writer and `verify` |

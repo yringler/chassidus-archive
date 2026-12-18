@@ -1,0 +1,119 @@
+# Runbook: the audio pass on your own computer
+
+The channel's overlap with the archive ([overlap.md](overlap.md)) is an estimate from durations and titles. This pass checks it by audio and copies the channel's audio into R2, a batch at a time:
+
+**download a batch (about 50 GB) → compare every video with its archive candidates → make the mp3 → upload to R2 → verify → delete the batch → record → next batch.**
+
+It has to run on your computer: YouTube answers per-video requests from a cloud server with a bot check, and we do not work around that. The rules are in [`../scripts/audio_pass.py`](../scripts/audio_pass.py) (the batch) and [`../scripts/audio_check.py`](../scripts/audio_check.py) (sample, comparison, build). The recapture rule is C3 in [`../raw/README.md`](../raw/README.md).
+
+## Owner decisions (2026-12-18)
+
+- **What goes into R2:** an mp3 made from the video's audio stream (YouTube has no mp3): mono, 64 kbps, 44.1 kHz, method `derived_from_youtube_audio`. The downloaded stream itself is not kept.
+- **What is uploaded:** every video except those the audio confirms as copies of a chasidut.net item (chasidut's own copy is already in R2 under `chasidutnet/`). Copies of HM or otzer recordings are uploaded, and so are chasidut matches the audio does not confirm or is unsure of.
+- **Where:** bucket `chassidus`, root prefix `ytchassidus/`. For now flat staging keys: `ytchassidus/staging/<video_id>.mp3`. They move to readable folders later with a server-side copy (INGESTING.md §4). The record in R2 is `ytchassidus/catalog/manifest.json`.
+
+## 1. Once: prerequisites (Windows)
+
+Open PowerShell.
+
+1. **Python 3.10 or later.** `py --version`. If it is missing: `winget install Python.Python.3.12`, then open a new PowerShell.
+2. **Python packages:** `py -m pip install -U yt-dlp numpy boto3`
+3. **ffmpeg** (includes ffprobe): `winget install Gyan.FFmpeg`, then **open a new PowerShell** so it is on PATH. Check with `ffmpeg -version` and `ffprobe -version`.
+4. **Node (optional, recommended):** `winget install OpenJS.NodeJS.LTS`. yt-dlp uses it to read YouTube's player. The script adds `--js-runtimes node` only when `node` is found.
+5. **R2 credentials** in a file **outside the repository**, by default `C:\Users\<you>\r2.env` (the script's `--r2-env` default is `~/r2.env`):
+
+   ```
+   AWS_ACCESS_KEY_ID=...
+   AWS_SECRET_ACCESS_KEY=...
+   R2_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
+   ```
+
+   The same three values as drive-sync's `r2.env`. The script reads only these, never prints them, and refuses a file inside the repository. Never commit this file.
+6. **A scratch folder with room**, outside the repository, for example `D:\yt-audio` or `C:\yt-audio`. Each batch uses up to `--budget-gb` (default 50 GB) and is deleted at the end of the batch. Downloads stop early when the disk has less than 20 GB free (`--min-free-gb`).
+
+(macOS or Linux: the same steps with `python3`, `pip`, `brew install ffmpeg` or `apt install ffmpeg`; paths with `/`.)
+
+## 2. Get the code
+
+```powershell
+cd <your clone>\chassidus-archive
+git fetch
+git checkout claude/inspiring-newton-vbexnt
+git pull
+```
+
+## 3. Look before you start (no network)
+
+```powershell
+py ytchassidus\scripts\audio_check.py run --dry-run --batches 3
+```
+
+It prints the next batches (videos, their `n` range, audio hours, estimated GB) and how much is left. The whole channel is about 12,800 videos, 10,500 hours: at 50 GB a batch, about **15 batches**.
+
+Optional offline self-test (about a minute, no network): `py ytchassidus\scripts\test_audio_check.py`.
+
+## 4. Run
+
+**First run: the sample** (198 videos, ~180 h, ~18 GB). It gives the first rates per stratum quickly:
+
+```powershell
+py ytchassidus\scripts\audio_check.py run --sample --audio D:\yt-audio
+```
+
+**Then one batch at a time**, oldest videos first (`n` order):
+
+```powershell
+py ytchassidus\scripts\audio_check.py run --audio D:\yt-audio --budget-gb 50
+```
+
+`--batches N` runs N batches in a row (default 1, so you can commit between them). Other switches: `--no-upload` (compare only, nothing goes to R2; those videos are downloaded again later to upload), `--workers 3` (compare and encode threads), `--only 17,18`.
+
+What you see: one line per download (`n`, video id, MB), one per comparison (`same` / `different` / `unclear` / `no_candidate` and the best match), then the batch summary.
+
+**Stop and resume.** Ctrl+C is safe: progress is saved after every video in `ytchassidus\raw\audio_pass\state.json` (not committed) and in `ytchassidus\data\audio_pass\` at the end of each batch. Run the same command again to resume. A half-downloaded batch is downloaded again.
+
+## 5. After each batch: commit and push
+
+```powershell
+git add ytchassidus/data/audio_pass ytchassidus/data/audio_checks ytchassidus/data/audio_checks.json
+git commit -m "ytchassidus: audio pass batch <k>"
+git push
+```
+
+Those are the only files the run changes in the repository: the per-video status table, the sample's verdicts and the summary. The cloud session builds the estimate and the docs from them. Audio never goes into the repository.
+
+## How long, how much
+
+Rough figures for a 50 GB batch (about 690 hours of audio, 600–850 videos) on a home connection of ~100 Mbit/s down, ~20 Mbit/s up. They depend on your line; the first batch will tell.
+
+| Step | Per batch | Whole channel |
+|---|---|---|
+| Download from YouTube (opus, ~130–160 kbit/s; at least 5 s between videos) | 50 GB, ~1.5–2 h | ~600–750 GB, read and deleted in batches |
+| Compare (HTTP Range reads of the archive files on chasidut.net, HM, otzer, R2: ~15–25 MB a video) | ~15 GB, ~1 h | ~200 GB |
+| Encode to mp3 (CPU) and upload | ~20 GB up, ~2–3 h | ~230 GB in R2 (~8,000 h; chasidut copies skipped) |
+| **Total** | **~4–6 h** | **~15 batches, 60–90 h of running** |
+
+Disk: the batch's downloads (≤ budget) plus one mp3 per worker at a time.
+
+## If YouTube shows a bot check
+
+If YouTube answers "Sign in to confirm you're not a bot", HTTP 429 or "This content isn't available, try again later", the script **stops downloading at once**. It still compares and uploads what that batch already has, then ends. Do this:
+
+1. **Stop.** Do not add cookies, do not sign in, do not change yt-dlp clients or use a VPN or proxy. (Project rule, raw/README.md.)
+2. Commit and push what the batch recorded (section 5).
+3. Wait a day, update yt-dlp (`py -m pip install -U yt-dlp`), then run the same command again. It resumes.
+
+After 5 failed downloads in a row (`--max-fail`) the script also stops downloading. A video YouTube no longer serves (removed, private, age-restricted) is recorded as `gone` and not tried again.
+
+## What the run writes
+
+| Where | What | Committed |
+|---|---|---|
+| `ytchassidus/data/audio_pass/` | one row per video: state, verdict, the candidates compared with their scores, R2 key, sha256, md5, bytes, format, method, YouTube's exact upload date | yes |
+| `ytchassidus/data/audio_checks/`, `audio_checks.json` | the sample's pairs with verdicts; rates, the estimate, calibration (rebuilt at the end of every run) | yes |
+| `ytchassidus/raw/audio_pass/state.json`, `runs.json` | progress after every video; one log entry per run | no (gitignored) |
+| R2 `ytchassidus/staging/<video_id>.mp3` | the mp3s | — |
+| R2 `ytchassidus/catalog/manifest.json` | every uploaded or skipped video's record (the R2 copy of `audio_pass` for those), rewritten after every batch | — |
+| your scratch folder `batch-<k>\` | the batch's downloads; deleted at the end of the batch | never |
+
+If `data/audio_pass/` were lost, the next run recovers every uploaded video from the R2 manifest.

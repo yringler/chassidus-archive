@@ -123,20 +123,45 @@ Wrong-looking, and labelled so:
 
 ## What audio must confirm next
 
-Audio of YouTube videos **cannot be fetched from this container**: YouTube answers per-video requests from a datacenter address with a bot check ("Sign in to confirm you're not a bot"), and the catalog does not work around it (no cookies, no alternate player clients, no proxies). The check has to run on a machine YouTube serves normally (the owner's computer), fetching only audio stretches, for example `yt-dlp -f bestaudio --download-sections "*0-180" <video_id>` and the same for a window at 45% and one near the end.
+Audio of YouTube videos **cannot be fetched from this container**: YouTube answers per-video requests from a datacenter address with a bot check ("Sign in to confirm you're not a bot"), and the catalog does not work around it (no cookies, no alternate player clients, no proxies). So the check runs on the owner's computer: section "Audio check" below, runbook [audio-check-runbook.md](audio-check-runbook.md).
 
-**Sample design** (seed 20261218, drawn from `overlap_items` of this build; record the seed and the drawn rows in the data):
+## Audio check
 
-| Stratum | Population | Sample | Compared with | Settles |
-|---|---|---:|---|---|
-| a. likely_dup, best chasidut | 2,276 | 20 | the matched chasidut mp3 | the title+duration copies are the same audio (expected ~all) |
-| b. likely_dup, best HM or otzer | 214 | 30 | the matched archive file | HM/otzer run and title matches |
-| c. weak, best chasidut | 2,496 | 30 | the listed chasidut candidate | tier-2 chasidut rate (the estimate assumes ~10–40%) |
-| d. weak, best HM (same speaker) | 636 | 30 | the speaker's 3 HM recordings nearest in duration (+2…+3 s first) | tier-2 HM rate |
-| e. new, speakers with large HM holdings (Deitch, Yoel Kahn, Wechter, Kaplan, Gopin, Wilhelm), 8 each | 723 | 48 | the speaker's HM recordings within ±10 s and the same work where known | the HM sensitivity correction (26% assumed) |
-| f. new, uniform | 7,012 | 40 | nearest same-speaker candidates in every source | how much "new" is really new |
+**Status: pending run.** Nothing has been measured yet; every figure marked *pending run* below is filled in from `../data/audio_checks.json` once the owner's first batches are pushed.
 
-Method as INGESTING.md §2: loudness-envelope cross-correlation (mgourarie's), same if r ≥ 0.7 and different if r < 0.4, calibrated on known-different pairs of the same speaker; for HM the three-window profile with HM's opening never compared from t = 0. If c–f leave the range wide, run a full pass of the weak HM stratum (636 videos) as the chasidut HM pass did.
+### What runs
+
+[`../scripts/audio_pass.py`](../scripts/audio_pass.py) (through `audio_check.py run`) goes through the whole channel in batches of about 50 GB of downloaded audio: it downloads each video's audio, compares it with its archive candidates, makes the mp3 (owner, 2026-12-18: mono 64 kbps, `derived_from_youtube_audio`), uploads it to R2 under `ytchassidus/staging/` unless the audio confirms it as a copy of a chasidut.net item (those are already in R2), verifies the upload, and deletes the batch. Every video gets a row in `../data/audio_pass/` (state, verdict, the candidates with their scores, R2 key and hashes). So this is a **full pass**, not only a sample: the estimate below becomes a count as batches come in.
+
+**Candidates per video** (`audio_check.Cands.for_pass`, at most 8): every match `overlap_items` lists with playable audio; the speaker's 3 HM recordings nearest to +3 s among those 180 s shorter to 120 s longer (HM re-trims its copies by up to minutes: chasidut's HM pass); and per source the speaker's items within ±10 s of the source's window centre (2 nearest), or with no archive speaker any item within ±2 s (1 nearest). So the pass also looks for copies the duration windows missed (re-trimmed HM copies, and others within ±10 s). Over the whole channel this gives 3.0 candidates a video on average; 2,628 videos get none (mostly no archive speaker and no source item within ±2 s), and count as `no_candidate`.
+
+**Comparison** (as chasidut's audio check, INGESTING.md §2): loudness envelopes (0.25 s frames) cross-correlated, same if r ≥ 0.7, different if r < 0.4.
+
+- Stage 1: a 120 s window at 45% of the video against the archive file's stretch around it, searched over archive − YouTube time from min(0, Δ) − 60 s to max(0, Δ) + 60 s (Δ = the duration difference: a head trim moves the middle by Δ, a tail trim by 0).
+- Stage 2, when stage 1 reaches 0.4: three 180 s windows (start at 15 s, middle at 45%, end 30 s before the end), each searched over ±180 s, so YouTube's own intros and outros, HM's ~3.8 s spoken intro and HM's re-trims are found wherever they are; HM audio is never compared from t = 0. The score is the second-best window (two windows must agree).
+- A video is `same` when any candidate scores ≥ 0.7, `unclear` when the best is 0.4–0.7, else `different`; `no_candidate` when the rules found nothing to compare.
+- For each same pair the window offsets say how the archive copy differs from the YouTube audio: `head_s` (+3.8 for HM's intro), `tail_s`, and `mid_shift_s` (a cut in the middle). `audio_checks.json` `copies_vs_youtube` has them by source.
+
+**Calibration.** The sample's decoys (below) are known-different pairs of the same speaker; their scores (`calibration`) show whether 0.4 / 0.7 hold on this material. Before any YouTube audio existed, the whole pipeline was run here with "YouTube" audio built from archive files (the file re-encoded to opus with 7 s of silence in front): true pairs scored 0.93–0.99 with the expected offsets (chasidut −7 s, HM −3.25 s: the 7 s minus HM's intro), unrelated candidates 0.15–0.25, decoys up to 0.38.
+
+### The sample (first batch)
+
+Drawn by `audio_check.py draw` (seed 20261218) from `overlap_items` of commit 20c8693 (after playlists) and committed in `../data/audio_checks/` (one row per pair). Videos of at least 90 s. `run --sample` runs these 198 videos first, so rates per stratum come early; the full pass then measures every video anyway. In parentheses, the populations the design was written for (the first run, before playlists filled in teachers); the sample is drawn from the current ones:
+
+| Stratum | Rule (`audio_check.py` docstring) | Population now (at design) | Drawn | Candidate pairs | Decoys |
+|---|---|---:|---:|---:|---:|
+| a | likely_dup, best chasidut | 2,261 (2,276) | 20 | 20 | 15 |
+| b | likely_dup, best HM or otzer | 219 (214) | 30 | 61 | 30 |
+| c | weak, best chasidut | 2,348 (2,496) | 30 | 30 | 18 |
+| d | weak, best HM with a same-speaker HM match | 393 (636) | 30 | 90 | 30 |
+| e | new, R' Deitch, Yoel Kahn, Wechter, Shlomo Kaplan, Gopin, Leima Wilhelm, 8 each | 736 (723) | 48 | 69 | 0 |
+| f | new, uniform (e's videos excluded) | 7,168 (7,012) | 40 | 70 | 0 |
+
+d's rule reads "best HM (same speaker)" literally: weak videos whose best stratum is HM and that have an HM match of the same speaker (393). Weak videos with any same-speaker HM match, whatever their best stratum, would be 655; the rest of weak (400 videos, 178 h) is the group `W_rest`. e: 29 of the 48 videos have no HM recording of their speaker within ±10 s of +3 s and so no candidate (`none_found`), so e as designed tests HM re-trims of up to about 10 s only; the pass's wider HM search (above) covers those videos too. f: 17 of 40 have no candidate.
+
+### Results
+
+*Pending run.* When batches are in, this section gets: verdicts per stratum with Wilson intervals (`sample_strata`); the full pass by estimate group (`full_pass.groups`: A–E as the strata, `B_rest`, `W_rest`, `F_rest` the rest of likely, weak and new) with the corrected held / new hours (`full_pass.estimate`, measured videos as measured, the rest at their group's rate) against the metadata estimate (held 3,317 h, 2,662–3,728); which source each confirmed copy is of (`same_by_source`); how HM, otzer and chasidut copies differ from the YouTube audio (`copies_vs_youtube`); and what is in R2 (`full_pass.r2`).
 
 ## Columns
 
@@ -156,6 +181,29 @@ Method as INGESTING.md §2: loudness-envelope cross-correlation (mgourarie's), s
 | `direction` | `archive_earlier`, `youtube_earlier`, `undecidable`; null for new |
 | `repeat_of` | `n` of an earlier video with the same title words and length within 1 s |
 | `method` | `duration_window+control` |
+
+### audio_pass/ (key `n`, one row per video; `scripts/audio_pass.py`)
+
+| Column | Meaning |
+|---|---|
+| `n`, `video_id`, `duration_s` | From `items` |
+| `state` | `pending` (not reached), `downloaded` (in a batch now), `compared` (verdict, no upload yet: `--no-upload` or an upload to retry), `uploaded`, `skipped_copy` (audio-confirmed copy of a chasidut.net item: not uploaded), `gone` (YouTube no longer serves it), `failed` (download failed; retried) |
+| `batch` | Batch number of the run that last handled it |
+| `yt_format`, `yt_bytes`, `yt_sha256` | The downloaded YouTube stream: `<format_id> <codec> <kbps>k <container>`, size, sha256. The stream itself is deleted |
+| `yt_upload_date` | YouTube's exact upload date (from the download; `items.upload_date` is only approximate) |
+| `verdict` | `same`, `unclear`, `different`, `no_candidate`, or `archive_error` (an archive file could not be read and nothing else matched; counted as unchecked) |
+| `same_as` | `[src, id, score]` of the best-scoring candidate (the match when `same`) |
+| `cands` | Every pair compared: `[src, id, role (c candidate, d decoy), delta (archive − YouTube duration, s), s1 (stage 1 r), s2 (stage 2 score or null), window scores, window offsets (archive − YouTube time, s), (error)]`; ids as `overlap_items.matches` |
+| `r2_key`, `bytes`, `sha256`, `md5` | The uploaded object (`ytchassidus/staging/<video_id>.mp3`), verified by a HEAD after the PUT |
+| `method`, `audio_format` | `derived_from_youtube_audio`; `mp3 64k mono 44100 Hz (libmp3lame) from youtube <yt_format>` |
+| `out_duration_s`, `uploaded_at` | Length of the mp3 (ffprobe; within 2 s or 1% of the listing), upload time |
+| `error`, `updated` | Last error, if any; when the row last changed |
+
+### audio_checks/ (key `n`, one row per sample pair; `scripts/audio_check.py`)
+
+`stratum`, `vn` (the video's `n`), `video_id`, `duration_s`, `speaker_id`, `role` (candidate / decoy), `picked_by` (listed, nearest_hm, nearest_same_speaker, nearest_any, decoy, none_found), `mode` (full: stage 2 always; mid_first: stage 2 when stage 1 ≥ 0.4), `src`, `id`, `delta`, `url`, `size`, `adur` (the archive file read by Range requests); filled by `build` from `audio_pass`: `yt_status`, `score`, `win_scores`, `win_offsets`, `verdict` (same / unclear / different / unavailable), `item_verdict` (the video's), `head_s`, `tail_s`, `mid_shift_s`.
+
+`audio_checks.json`: `seed`, `sample` (drawn per stratum, pool sizes), `populations` (estimate groups at the draw), `status` (pending run / partial run / complete), `sample_strata`, `full_pass` (`states`, `groups`, `same_by_source`, `estimate`, `r2`), `calibration`, `copies_vs_youtube`.
 
 ### overlap.json
 
