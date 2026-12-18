@@ -81,9 +81,9 @@ Concept items 1–3, 5, 7. Specific: an ordered section list per sefer (the [G] 
 - Teacher pages: one closed group per section (over 12 sections: runs of about 8, the sections nested), with a link to every teacher on that section; a run of mostly one-class sections stays one plain list.
 - Sefer tables of contents: one closed group per chumash.
 
-## Replan 2026-12 (pending owner review)
+## Replan 2026-12 (accepted 2026-12-17; built, see "Built 2026-12")
 
-**Status: a plan, pending owner review. No site code has changed.** chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)). With it this site grows from **1,731 rows / 1,165 h to 2,463 / 1,553 h** (+42% rows, +33% hours), so `site.json` is pinned to `"sources": ["hm", "otzer"]` until this replan is accepted and built. The owner's direction (INGESTING.md §6): with large growth, replan; keep what works, add what is new, or take a fresh look if the new data calls for it.
+**Status: accepted by the owner on 2026-12-17 and built on 2026-12-18 ("Built 2026-12" below); the plan is kept as written.** chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)). With it this site grows from **1,731 rows / 1,165 h to 2,463 / 1,553 h** (+42% rows, +33% hours), so `site.json` is pinned to `"sources": ["hm", "otzer"]` until this replan is accepted and built. The owner's direction (INGESTING.md §6): with large growth, replan; keep what works, add what is new, or take a fresh look if the new data calls for it.
 
 **Recommendation: extend.** The new rows are the same kind of material the site was built for: every one is `genre:maamar` on `work:torah_or` or `work:likkutei_torah`, and 705 of 732 already carry a parsha-level `section`. The sefer → part → section → maamar structure is right for them; a fresh look is not called for. But the site cannot simply take them: **none of the 732 rows carries a `piece_sid`**, so none would reach a maamar page (the site's core), and they would pile up as flat "Other classes on the parsha" lists that break R1. So: one upstream field (the maamar), small changes to three modules, then drop the pin.
 
@@ -222,3 +222,57 @@ Playback is a separate gap: 725 of the 732 have no R2 copy yet and link to video
 **Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
 
 **Owner, 2026-12-17:** R' Wechter's 364 chasidut.net Torah Or / Likkutei Torah classes belong on this site. Build order: once the pipeline gives chasidut rows `piece_sid`, unpin and build this site, then switch wechter's Torah Or / Likkutei Torah pages to hand off here (likkutei-torah decision 5).
+
+## Built 2026-12
+
+Built 2026-12-18 against the data build current that day (`sites/dist/data/v1` build `50fba61154c0e76f`, after commit 7b3f57b: `piece_sid` on chasidut.net Torah Or and Likkutei Torah rows, the new pieces, the Ki Teitzei section fixes, series language). Site files: `sites/minisites/sites/likkutei-torah/`.
+
+**Selection.** `site.json` drops the `hm`/`otzer` pin and its `sources_note` (decision 2: `piece_sid` now exists), keeps `extra_sources` gurari and mgourarie and the `teacher_duplicate` rule, and leaves out `chasidut_stub` and `chasidut_deleted` rows. **2,464 rows / 1,553 h** (HM 882, otzer 849, chasidut 733; gurari and mgourarie add none, all tier-A copies). Torah Or 1,296 / 762 h, Likkutei Torah 1,174 / 797 h. 45 teachers; R' Deitsch 423, R' Boruch Wilhelm 418, R' Wechter 387 (365 from chasidut.net: the 364 the owner placed here, and one more). **481 pages** (61 section pages, 309 maamar pages, 44 teacher pages and their sefer pages, 53 week pages, 2 `more/` pages).
+
+**Every row reaches a page of the sefer** (checked on the built HTML, a `data-id` per row): 2,464 of 2,464 are on a maamar page, a section page or a sefer's `more/` page; none is reached only through a teacher or week page. Placement: Torah Or 1,239 on a maamar, 47 loose on a section, 10 on `/torah-or/more/`; Likkutei Torah 1,105, 56, 13 on `/lt/more/` (6 rows carry both works and are counted in each).
+
+### Routes as built
+
+| Route | Module | What | Largest |
+|---|---|---|---|
+| `/` | `site:home` | unchanged: two title pages (Torah Or 1,296, Likkutei Torah 1,174), this week, continue, the 12 teachers with most classes | |
+| `/torah-or/`, `/lt/` | `site:toc` | unchanged; the line "N recordings … not tied to a parsha or maamar" now links the sefer's `more/` page | 138 and 171 maamarim with classes |
+| `/torah-or/more/`, `/lt/more/` | `site:section` with `more: true` (new) | the sefer's rows with no section and no placed maamar, saying why they are there | 10 and 13 |
+| `/<sefer>/<section>/` | `site:section` | maamarim with their teachers; then loose classes: a plain list up to 24 rows, over 24 a closed group per teacher with series subheadings (decision; none passes 24 today: Tzav 20 is the most) | Megillas Esther 217 rows in 17 maamarim + 5 loose; Tzav 162 (20 loose) |
+| `/<sefer>/<section>/<maamar>/` | `site:maamar` | grouped by teacher; inside a group, a subheading per class (`series_id` × `class_date.taught_year`, the year on it) when he gave it more than once | ת"ר מצות נר חנוכה 66, פתח אליהו 65, חייב אינש לבסומי 47 (Deitsch: 5772, 5773, 5774, 5776, 5778, 5780 and undated) |
+| `/teachers/`, `/teachers/<id>/` | `site:teacher` | printed order (R' Wechter's weekly cycle too: decision 3); over 400: outline by sefer (Deitsch, Wilhelm); a link to the teacher's own site | Wechter 387 on 2 pages; Deitsch Torah Or 263 on 2 pages |
+| `/week/<parsha>/`, `/about/` | | unchanged; the about page names chasidut.net, R' Wechter's weekly course and R' Deitsch's seasonal classes | |
+
+No year route (decision 4). `find dist/mini/likkutei-torah -type d -name page`: `teachers/82`, `teachers/58/torah-or`, `teachers/1587/torah-or` (two pages each, each with its `[data-paged-why]` note).
+
+**Sizes** (`check:consumable` weight; R1 2,400): Megillas Esther 1,799, Re'eh 1,560, Tzav 2,178 (the heaviest page of the site), Miketz 1,774; all one page. Megillas Esther is about 1,750 px tall at 1280×900 (two screens).
+
+### Deviations from the plan
+
+1. **Teachers' own sites from site.json, not the registry.** The registry's `speaker_pages` is written after every site is built, so a site cannot read it while it builds. `ownSite` in `modules/sefer.ts` reads the other sites' `site.json` instead: a `voices` site whose `select` names one speaker (`{"speaker": id}`, at the top or in `all`). That gives R' Deitsch → `/reb-chaim-shalom/` and R' Wechter → `/wechter/` as decided, and also the ten other teachers who have a site (Wilhelm, Jacobson, Ofen, Gopin, Kaplan, Oster, Zwiebel, Kahn, Farkash, Altein).
+2. **48 maamarim added to `data/order.json`** (plan item 3): 32 minted upstream for chasidut.net rows (`piece_method` `dibur_title_new`) and 16 HM / otzer pieces the draft did not list, each in the section its recordings carry, at its alphabetical place. Its `how` notes say so.
+3. **Two-pass placement** in `sefer.ts`: a row with a maamar but no section now finds its maamar when another row placed it, whatever their order. What is left (no section, and a maamar no sectioned row carries, or none) goes to the new `/<sefer>/more/` pages instead of a count with no link (19 rows: HM 12, chasidut 7; plan §2 counted 39 unreached before the join).
+4. **A teacher's section with three or more series and over 24 rows** shows the series as closed groups, not open subheadings (R' Deitsch's Megillas Esther, one chasidut.net series a year: page 2 of `/teachers/58/torah-or/` was 3,222 by `check:consumable` with them open).
+5. The per-maamar teacher list on a section page (`ul.lt-sp`, a wrapping flex row) also carries `lt-chips`, so the consumable check counts it as the inline row it is (Megillas Esther 2,435 → 1,799).
+6. The year on rows: loose lists show `class_date.taught_year` as the row label; on maamar pages it is on the class subheadings. The language chip comes from the framework row (`l`) as before.
+
+### Data gaps (missing fields, recorded, not worked around)
+
+| Field | Coverage here | Effect |
+|---|---|---|
+| `l` / `spoken_lang` | 405 rows none (R' Wechter's chasidut.net rows and others), decision 6 still open | no language chip on them |
+| `section` | 19 rows with no section and no placed maamar (HM 12: generic "שיעור שבועי" titles, some with a maamar that has no section, e.g. `לבאר_ענין_יוהכ`, `ציון_בשפט_תפדה`; chasidut 7: the Chanukah 5780 parts, a Shavuos special, a Kedushas Levi class) | on `/torah-or/more/`, `/lt/more/` |
+| one maamar, two sids | possible duplicates among the new pieces: `קול_דודי` / `קול_דודי_2`, `שוש_אשיש` / `_2` / `_3`, `ציון_במשפט_תפדה` / `_2` / `ציון_במשפט_תפד`, `למען_תהיה_תורת` / `למען_תהי_תורת` / `למען_תהי_תורה`, `ונקדשתי_בתוך_בני` / `_2`, `כי_ביום_הזה` / `_2` | a maamar can show as two entries in its section; merging is a `pieces.py` decision |
+| `Piece.section`, `Piece.ord` | set on HM / otzer pieces, not on the 32 new ones | the order file places them by their rows |
+| printed order inside a section | unchanged | alphabetical draft |
+| `class_date.taught_year` | 1,221 of 2,464 | "year not given" subheadings on maamar pages |
+| `units` on chasidut rows | none | a class is series × year, not a unit |
+
+### Wechter hand-off
+
+R' Wechter's site now hands off its Torah Or and Likkutei Torah pages to this one (wechter.md, "Hand-off to likkutei-torah"). Of his 387 rows here, 327 are still on a page of his own site's taxonomy (`/parsha/:n/` 320, `/courses/` 7); the other 60 (Megillas Esther, Rosh Hashanah, Shir HaShirim and other rows with no `parsha`) are there only on its year, language and calendar pages, and reach a page of their sefer here through an explicit link: his `/torah-or/` or `/likkutei-torah/` → this site's section page → the maamar page (his group, `#t82`).
+
+### Checks (2026-12-18)
+
+`npm run build:mini -- --site likkutei-torah,wechter`; `npm run typecheck`; `npx vitest run minisites` (115 tests; 1 fails in `build/test/select.test.ts`, the `pass` operator another builder is adding, not these sites); `test:checks` (22 pass); `check:consumable` (no failure in `mini/likkutei-torah` or `mini/wechter`; the one cell above baseline is `mini/series`, another builder's); `check:pages` (0 lists over 2 pages); `check:links` (0 broken); `check:mini -- --no-shots` (all pass); `outbound:mini --site likkutei-torah` and `--site wechter` (`test/outbound.json` rewritten). Screenshots (1280×900 at 2×, not committed): the Megillas Esther section, the חייב אינש לבסומי maamar with R' Deitsch's classes by year, wechter's `/torah-or/` hand-off.
+

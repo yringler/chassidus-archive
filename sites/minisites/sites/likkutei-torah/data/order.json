@@ -5,7 +5,8 @@
   "Sections: the order of the Chumash, parsha by parsha, as the sefarim are printed: Torah Or runs Bereishis-Shemos and ends with Megillas Esther; Likkutei Torah runs Vayikra-Devarim, then the festival discourses and Shir HaShirim. Sub-sections that the data keeps as separate sids (the Megillah and Shir HaShirim maamarim) are folded into their section (also).",
   "Each maamar sits in the section most of its recordings are tagged with (after folding); ties and conflicts are listed under uncertain. Two are set by hand: ביום השמיני עצרת (LT) to Shemini Atzeres, not Sukkos; זכור את אשר עשה לך עמלק to Parshas Zachor.",
   "Order of maamarim inside a section: NOT derived. They are in Hebrew alphabetical order, with a ביאור or a numbered part right after its maamar, until the owner reorders them to the printed order.",
-  "A section with sid null has no recordings yet and is listed greyed."
+  "A section with sid null has no recordings yet and is listed greyed.",
+  "2026-12-18: 48 maamarim that the data carries and this file did not list (32 minted upstream for chasidut.net rows, method dibur_title_new; the rest HM or otzer pieces new since the draft) were added in the section their recordings are tagged with, at their alphabetical place. Some look like a second sid for a maamar already listed (קול דודי, שוש אשיש, ציון במשפט תפדה, למען תהיה תורת, ונקדשתי, כי ביום הזה): they stay separate here, as the data has them; merging them is an upstream question (sites/docs/minisites/likkutei-torah.md, Built 2026-12)."
  ],
  "sefarim": [
   {
@@ -36,7 +37,8 @@
         "piece:torah_or:0:ויאמר_ה_אלקים",
         "piece:torah_or:0:ביאור_כי_כאשר",
         "piece:torah_or:0:כי_כאשר_השמים",
-        "piece:torah_or:0:להבין_הטעם"
+        "piece:torah_or:0:להבין_הטעם",
+        "piece:torah_or:0:להבין_ענין_הברכות"
        ]
       },
       {
@@ -100,7 +102,10 @@
         "piece:torah_or:0:ויצא_יצחק",
         "piece:torah_or:0:ויצא_יצחק_לשוח",
         "piece:torah_or:0:יגלה_לן_טעמי",
-        "piece:torah_or:0:להבין_ענין_יפה"
+        "piece:torah_or:0:יגלה_לן_טעמיה",
+        "piece:torah_or:0:להבין_משארזל_יפה",
+        "piece:torah_or:0:להבין_ענין_יפה",
+        "piece:torah_or:0:להבין_ענין_משארזל"
        ]
       },
       {
@@ -198,6 +203,7 @@
         "piece:torah_or:0:רני_ושמחי_ב",
         "piece:torah_or:0:רני_ושמחי_הא",
         "piece:torah_or:0:רני_ושמחי_השני",
+        "piece:torah_or:0:תנו_רבנן",
         "piece:torah_or:0:תר_מצוות_נר",
         "piece:torah_or:0:תר_מצות_נר"
        ]
@@ -230,6 +236,7 @@
         "piece:torah_or:0:ואני_נתתי_לך",
         "piece:torah_or:0:ביאור_על_חכלילי",
         "piece:torah_or:0:חכלילי_עינים",
+        "piece:torah_or:0:יהודה_אחיך",
         "piece:torah_or:0:יהודה_אתה",
         "piece:torah_or:0:יהודה_אתה_יודוך"
        ]
@@ -273,6 +280,8 @@
        "parsha": "parsha:vaera",
        "pieces": [
         "piece:torah_or:0:וארא_אל_אברהם",
+        "piece:torah_or:0:וארא_את_האבות",
+        "piece:torah_or:0:ויאמר_גו_את",
         "piece:torah_or:0:ויאמר_ה_אל",
         "piece:torah_or:0:וידבר_גו_וארא",
         "piece:torah_or:0:להבין_שרשי_הדברים",
@@ -289,6 +298,8 @@
        "parsha": "parsha:bo",
        "pieces": [
         "piece:torah_or:0:בעצם_היום_הזה",
+        "piece:torah_or:0:למען_תהי_תורה",
+        "piece:torah_or:0:למען_תהי_תורת",
         "piece:torah_or:0:למען_תהיה_תורת"
        ]
       },
@@ -307,6 +318,7 @@
         "piece:torah_or:0:ויאמר_משה",
         "piece:torah_or:0:ויהי_בשלח",
         "piece:torah_or:0:וירא_ישראל",
+        "piece:torah_or:0:להבין_ענין_לחם",
         "piece:torah_or:0:לסוסתי_ברכבי_פרעה",
         "piece:torah_or:0:ראו_כי_ה"
        ]
@@ -323,6 +335,8 @@
         "piece:torah_or:0:בחדש_השלישי",
         "piece:torah_or:0:בחודש_השלישי",
         "piece:torah_or:0:וכל_העם_רואים",
+        "piece:torah_or:0:וכל_העם_שומעים",
+        "piece:torah_or:0:זכור_את_השבת",
         "piece:torah_or:0:זכור_את_יום",
         "piece:torah_or:0:מראיהם_ומעשיהם",
         "piece:torah_or:0:משה_ידבר",
@@ -444,6 +458,7 @@
         "piece:torah_or:0:ויקח_המן",
         "piece:torah_or:0:ומרדכי_יצא",
         "piece:torah_or:0:ומרדכי_יצא_מלפני",
+        "piece:torah_or:0:וקיבל_היהודים",
         "piece:torah_or:0:ותסף_אסתר",
         "piece:torah_or:0:חייב_אינש",
         "piece:torah_or:0:חייב_אינש_2",
@@ -451,6 +466,8 @@
         "piece:torah_or:0:חייב_אינש_ב",
         "piece:torah_or:0:חייב_אינש_לבסומי",
         "piece:torah_or:0:יביאו_לבוש_מלכות",
+        "piece:torah_or:0:כי_אברהם_לא",
+        "piece:torah_or:0:עכ_קראו",
         "piece:torah_or:0:על_כן_קראו",
         "piece:torah_or:0:רפאות_תהיה_לשרך"
        ]
@@ -492,6 +509,7 @@
        "parsha": "parsha:pekudei",
        "pieces": [
         "piece:likkutei_torah:0:אלה_פקודי",
+        "piece:likkutei_torah:0:אלה_פקודי_המשכן",
         "piece:likkutei_torah:0:הנה_פקודי_המשכן"
        ]
       }
@@ -518,7 +536,9 @@
         "piece:likkutei_torah:0:ולא_תשבית",
         "piece:likkutei_torah:0:ביאור_ולא_תשבית",
         "piece:likkutei_torah:0:לבאר_הדברים_ענין",
-        "piece:likkutei_torah:0:להבין_הטעם"
+        "piece:likkutei_torah:0:להבין_הטעם",
+        "piece:likkutei_torah:0:להבין_הטעם_אדם",
+        "piece:likkutei_torah:0:להבין_הטעם_שוש"
        ]
       },
       {
@@ -535,10 +555,12 @@
         "piece:likkutei_torah:0:והיה_אור_הלבנה",
         "piece:likkutei_torah:0:והניף_ידו",
         "piece:likkutei_torah:0:והניף_ידו_על",
+        "piece:likkutei_torah:0:להבין_בפני_מה",
         "piece:likkutei_torah:0:להבין_מש_בהגדה",
         "piece:likkutei_torah:0:להבין_מה_שכתוב",
         "piece:likkutei_torah:0:להבין_מפני_מה",
         "piece:likkutei_torah:0:להבין_ענין_משמח",
+        "piece:likkutei_torah:0:קול_דודי_2",
         "piece:likkutei_torah:0:ששת_ימים",
         "piece:likkutei_torah:0:ששת_ימים_א",
         "piece:likkutei_torah:0:ששת_ימים_ב",
@@ -583,7 +605,9 @@
        "parsha": "parsha:tazria",
        "pieces": [
         "piece:likkutei_torah:0:אשה_כי_תזריע",
+        "piece:likkutei_torah:0:ביום_השמיני_ימול",
         "piece:likkutei_torah:0:למנצח_על_השמינית",
+        "piece:likkutei_torah:0:שוש_אשיש_2",
         "piece:likkutei_torah:0:שוש_תשיש"
        ]
       },
@@ -624,7 +648,8 @@
        "pieces": [
         "piece:likkutei_torah:0:והדרת",
         "piece:likkutei_torah:0:והדרת_פני_זקן",
-        "piece:likkutei_torah:0:וכי_תבואו"
+        "piece:likkutei_torah:0:וכי_תבואו",
+        "piece:likkutei_torah:0:ונקדשתי_בתוך_בני_2"
        ]
       },
       {
@@ -641,7 +666,8 @@
         "piece:likkutei_torah:0:ונקדשתי",
         "piece:likkutei_torah:0:ונקדשתי_בתוך_בני",
         "piece:likkutei_torah:0:וספרתם_לכם",
-        "piece:likkutei_torah:0:וספרתם_לכם_ממחרת"
+        "piece:likkutei_torah:0:וספרתם_לכם_ממחרת",
+        "piece:likkutei_torah:0:וספתם_לכם"
        ]
       },
       {
@@ -653,8 +679,11 @@
        },
        "parsha": "parsha:behar",
        "pieces": [
+        "piece:likkutei_torah:0:את_שבתתי",
+        "piece:likkutei_torah:0:ושבתה",
         "piece:likkutei_torah:0:כי_תבואו_אל",
-        "piece:likkutei_torah:0:כי_תבואו_גו"
+        "piece:likkutei_torah:0:כי_תבואו_גו",
+        "piece:likkutei_torah:0:כי_תבוהו_אל"
        ]
       },
       {
@@ -748,6 +777,7 @@
         "piece:likkutei_torah:0:ויהיו_בני_ישראל",
         "piece:likkutei_torah:0:וישלח_יהושע",
         "piece:likkutei_torah:0:ענין_הנסכים",
+        "piece:likkutei_torah:0:פרשת_נסכים",
         "piece:likkutei_torah:0:שלח_לך"
        ]
       },
@@ -775,10 +805,13 @@
        },
        "parsha": "parsha:chukas",
        "pieces": [
+        "piece:likkutei_torah:0:והזה_הטהור_על",
+        "piece:likkutei_torah:0:וידבר",
         "piece:likkutei_torah:0:וידבר_ה_זאת",
         "piece:likkutei_torah:0:וידבר_וגו_זאת",
         "piece:likkutei_torah:0:ויעש_משה",
         "piece:likkutei_torah:0:ויעש_משה_נחש",
+        "piece:likkutei_torah:0:ויעש_משה_נחש_2",
         "piece:likkutei_torah:0:ויקחו_אליך"
        ]
       },
@@ -835,9 +868,12 @@
        "parsha": "parsha:masei",
        "pieces": [
         "piece:likkutei_torah:0:אחת_שאלתי",
+        "piece:likkutei_torah:0:איתה_במדרש_תהלים",
+        "piece:likkutei_torah:0:אלה_מסעי",
         "piece:likkutei_torah:0:אלה_מסעי_א",
         "piece:likkutei_torah:0:אלה_מסעי_ג",
-        "piece:likkutei_torah:0:אלה_מסעי_הב"
+        "piece:likkutei_torah:0:אלה_מסעי_הב",
+        "piece:likkutei_torah:0:ציון_במשפט_תפדה_2"
        ]
       }
      ]
@@ -861,6 +897,7 @@
         "piece:likkutei_torah:0:ברבות_עקב",
         "piece:likkutei_torah:0:ברבות_פ_עקב",
         "piece:likkutei_torah:0:ציון_במשפט",
+        "piece:likkutei_torah:0:ציון_במשפט_תפד",
         "piece:likkutei_torah:0:ציון_במשפט_תפדה"
        ]
       },
@@ -873,6 +910,7 @@
        },
        "parsha": "parsha:vaeschanan",
        "pieces": [
+        "piece:likkutei_torah:0:ואתחנן",
         "piece:likkutei_torah:0:ואתחנן_את_ה",
         "piece:likkutei_torah:0:ואתחנן_באמצע_קטע",
         "piece:likkutei_torah:0:ואתחנן_קטע_ד",
@@ -907,12 +945,14 @@
        },
        "parsha": "parsha:reeh",
        "pieces": [
+        "piece:likkutei_torah:0:אחרי_אלקיכם_תלכו",
         "piece:likkutei_torah:0:אחרי_ה_אלוקיכם",
         "piece:likkutei_torah:0:אני_לדודי",
         "piece:likkutei_torah:0:אני_לדודי_א",
         "piece:likkutei_torah:0:אני_לדודי_ב",
         "piece:likkutei_torah:0:אני_לדודי_הא",
         "piece:likkutei_torah:0:אני_לדודי_הב",
+        "piece:likkutei_torah:0:אני_לדודי_השני",
         "piece:likkutei_torah:0:כי_תשמע_1",
         "piece:likkutei_torah:0:כי_תשמע_2",
         "piece:likkutei_torah:0:ביאור_ענין_מארזל",
@@ -942,7 +982,8 @@
         "piece:likkutei_torah:0:2_כי_תצא",
         "piece:likkutei_torah:0:כי_ההרים_ימושו",
         "piece:likkutei_torah:0:כי_תהיין",
-        "piece:likkutei_torah:0:כי_תצא_למלחמה"
+        "piece:likkutei_torah:0:כי_תצא_למלחמה",
+        "piece:likkutei_torah:0:כי_תצא_מלחמה"
        ]
       },
       {
@@ -1005,11 +1046,16 @@
         "en": "Rosh Hashanah"
        },
        "pieces": [
+        "piece:likkutei_torah:0:אתם_נצבים_היום",
         "piece:likkutei_torah:0:והיה_ביום_ההוא",
         "piece:likkutei_torah:0:יום_טוב_של",
         "piece:likkutei_torah:0:יחיינו_מיומים",
         "piece:likkutei_torah:0:מי_א_ל",
-        "piece:likkutei_torah:0:תקעו_בחדש_שופר"
+        "piece:likkutei_torah:0:שובה_הב",
+        "piece:likkutei_torah:0:שוש_אשיש_3",
+        "piece:likkutei_torah:0:שיר_המעלות",
+        "piece:likkutei_torah:0:תקעו_בחדש_שופר",
+        "piece:likkutei_torah:0:תקעו_הב"
        ]
       },
       {
@@ -1032,6 +1078,7 @@
         "en": "Yom Kippur"
        },
        "pieces": [
+        "piece:likkutei_torah:0:כי_ביום_הזה_2",
         "piece:likkutei_torah:0:לבאר_ענין_יום",
         "piece:likkutei_torah:0:שבת_שבתון"
        ]
@@ -1101,6 +1148,8 @@
        ],
        "uncertain": "להבין הטעם, הסבי עיניך, צאינה וראינה and קול דודי are filed here as maamarim of Shir HaShirim",
        "pieces": [
+        "piece:likkutei_torah:0:הסבי_עיניך",
+        "piece:likkutei_torah:0:צאינה_וראינה",
         "piece:likkutei_torah:0:קול_דודי",
         "piece:likkutei_torah:0:שיר_השירים"
        ]

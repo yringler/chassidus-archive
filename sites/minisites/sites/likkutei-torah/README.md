@@ -4,13 +4,13 @@ Mini-site for Torah Or and Likkutei Torah (spec: `sites/docs/minisites/likkutei-
 
 | Path | What |
 |---|---|
-| `site.json` | Selection (works `torah_or`, `likkutei_torah`, plus gurari), routes, theme; `today` is `/week/:parsha/` |
+| `site.json` | Selection (works `torah_or`, `likkutei_torah`, default sources hm + otzer + chasidut, plus gurari; no `chasidut_stub` / `chasidut_deleted` rows), routes, theme; `today` is `/week/:parsha/` |
 | `data/order.json` | **Draft, for owner review.** Parts, sections and maamarim of each sefer in order |
-| `modules/sefer.ts` | Reads `order.json`; puts each recording in its section and maamar |
+| `modules/sefer.ts` | Reads `order.json`; puts each recording in its section and maamar (rows with neither: the sefer's `more/` page); the loose-class groups; `ownSite` (a teacher's own site, from the other sites' site.json) |
 | `modules/toc.ts` | `/torah-or/`, `/lt/`: the two-column table of contents |
-| `modules/section.ts` | `/<sefer>/<section>/`: the maamarim of one parsha or festival |
-| `modules/maamar.ts` | `/<sefer>/<section>/<maamar>/`: all classes on one maamar, grouped by teacher |
-| `modules/teacher.ts` | `/teachers/`, `/teachers/<id>/`: one teacher through both sefarim (over 400 classes: an outline by sefer, `/teachers/<id>/torah-or/` and `/lt/`) |
+| `modules/section.ts` | `/<sefer>/<section>/`: the maamarim of one parsha or festival, then the classes on no maamar (over 24: closed groups by teacher); with `more`, `/<sefer>/more/` |
+| `modules/maamar.ts` | `/<sefer>/<section>/<maamar>/`: all classes on one maamar, grouped by teacher, a subheading per class (series × year) when he gave it more than once |
+| `modules/teacher.ts` | `/teachers/`, `/teachers/<id>/`: one teacher through both sefarim in the printed order (over 400 classes: an outline by sefer, `/teachers/<id>/torah-or/` and `/lt/`), with a link to his own site where he has one |
 | `modules/week.ts` | `/week/<parsha>/`: this week's section in each sefer (target of `/likkutei-torah/today`) |
 | `modules/home.ts` | `/`: the two title pages, this week, continue, teachers |
 | `content/about.*.md` | **Draft, for owner review.** About page |
