@@ -106,17 +106,18 @@ def test_committed_data():
     items = shards.read_shards(os.path.join(PROJ, 'data', 'items'))
     eq(len(rows), len(items), 'one archive_ids row per item')
     known = {r['sid'] for r in shards.read_shards(os.path.join(MONO, 'unified', 'data', 'subjects'))}
+    known |= {p['sid'] for p in shards.read_shards(os.path.join(PROJ, 'data', 'pieces'))}    # archive_place.py's pieces
     bad = [(r['key'], s) for r in rows for f in ('rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics',
                                                   'persons', 'piece') for s in r[f] if s not in known]
-    eq(bad[:3], [], 'every sid is a unified subject')
+    eq(bad[:3], [], "every sid is a unified subject or one of data/pieces")
     for r in rows:
         for s in r['subject_methods']:
             if not any(s in r[f] for f in ('rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics',
                                             'persons', 'piece')):
                 FAILS.append(f'{r["key"]}: subject_methods names {s}, not in a facet')
                 break
-        if r['audio_url'] and not (r['audio_status'] == 'ok' and r['audio_url_method'] == 'r2_upload'):
-            FAILS.append(f'{r["key"]}: an audio URL that is not an ok R2 upload')
+        if r['audio_url_method'] and not (r['audio_status'] == 'ok' and r['audio_url_method'] == 'r2_upload'):
+            FAILS.append(f'{r["key"]}: an audio URL method that is not an ok R2 upload')
         if r['same_as_tier'] and r['same_as_rid'] is None:
             FAILS.append(f'{r["key"]}: same_as_tier without same_as_rid')
         if r['part_no'] is not None and r['part_no_method'] not in ('title_chelek', 'title_dash_run'):
@@ -125,11 +126,12 @@ def test_committed_data():
             FAILS.append(f'{r["key"]}: area without its method, or a method without an area')
         if r['date_method'] and not (r['recorded_date'] or r['taught_year']):
             FAILS.append(f'{r["key"]}: date_method without a date')
-    # the R2 URL comes only from data/r2 (its public_url), never from a key rule
+    # the R2 URL lives only in data/r2 (its public_url); archive_ids says which rows have one (r2_upload)
     r2 = {e['key']: e for e in shards.read_shards(os.path.join(PROJ, 'data', 'r2'))}
     for r in rows:
-        if r['audio_url'] and r2.get(r['key'], {}).get('public_url') != r['audio_url']:
-            FAILS.append(f'{r["key"]}: audio_url is not data/r2 public_url')
+        if r['audio_url_method'] == 'r2_upload' and not (r2.get(r['key'], {}).get('status') == 'ok'
+                                                         and r2[r['key']].get('public_url', '').startswith('https://')):
+            FAILS.append(f'{r["key"]}: r2_upload without an ok data/r2 public_url')
             break
     series = shards.read_shards(os.path.join(PROJ, 'data', 'series'))
     eq(max(s['members'] for s in series) <= 400, True, 'no series over 400 rows')
@@ -226,7 +228,7 @@ def test_committed_deitsch_fields():
     hy = [r for r in d if cat[r['key']] == 'היום יום']
     eq(sum(1 for r in hy if 'stub' in r['quality']), 0, 'no Hayom Yom reading is a stub')
     eq(sum(1 for r in hy if any(len(s) == 9 for s in r['cal'])) >= 370, True, 'Hayom Yom readings with a day')
-    fb = [r for r in d if 'genre:farbrengen' in r['genre'] and r['event_key']]
+    fb = [r for r in d if 'genre:farbrengen' in r['genre'] and r['event_key'] and r['taught_year'] and r['cal']]
     eq(all(r['event_method'] in ('occasion_year', 'occasion_year_part_split')
            and r['event_key'].split('.')[0].endswith(f':{r["taught_year"]}') for r in fb), True,
        'farbrengen events are occasion and year')
@@ -240,8 +242,9 @@ def test_committed_events():
             ev.setdefault(r['event_key'], []).append(r)
     rep = [k for k, rs in ev.items() if len([r['part_no'] for r in rs if r['part_no']]) != len({r['part_no'] for r in rs if r['part_no']})]
     eq(rep, [], 'no event repeats a part number (a repeat starts the next evening)')
-    nosp = [r for r in rows if r['event_key'] and not r['unified_speaker_id']]
-    eq(all(r['event_method'] in ('occasion_year_upload_day', 'occasion_year_part_split')
+    nosp = [r for r in rows if r['event_key'] and not r['unified_speaker_id'] and not r['speaker_title']]
+    eq(all(r['event_method'] in ('occasion_year_upload_day', 'occasion_year_part_split', 'occasion_upload_day',
+                                 'occasion_upload_day_part_split')
            and r['event_key'].split('.')[0].endswith(':' + (r['date_ceiling'] or '')) for r in nosp), True,
        'an event with no speaker is keyed by its upload day too')
     eq(len({r['event_key'] for r in rows if r['event_key'].startswith('58:cal:06-14:5771')}), 2,
@@ -258,6 +261,94 @@ def test_committed_farbrengen_year():
     eq(sum(1 for r in fb if r['taught_year'] and not r['year']), 0, 'every dated farbrengen has a year')
     eq(sum(1 for r in rows if 'genre:farbrengen' not in r['genre']
            and 'farbrengen_class_year' in r['subject_methods'].values()), 0, 'only farbrengens get the class year')
+
+
+def test_dibur_words():
+    eq(AR.dibur_words('תורה אור פרשת נח דה ויאמר ה חלק ג הרב מנדל וועכטר שנת תשפ'), ['ויאמר', 'ה'], 'dibur: stops at חלק')
+    eq(AR.dibur_words('מגילת אסתר דה חייב אינש'), ['חייב', 'אינש'], 'dibur after דה')
+    eq(AR.dibur_words('אני לדודי', marked=False), ['אני', 'לדודי'], 'dibur of a subcategory name')
+    eq(AR.dibur_words('תורה אור פרשת נח'), [], 'no ד"ה, no dibur')
+    eq(AR.dibur_words('מאמרים לראש השנה תשג דה יום טוב של רה חלק א'), ['יום', 'טוב', 'של', 'ראש', 'השנה'],
+       'dibur: רה written out as unified labels have it')
+    eq(AR.words_agree(['חייב', 'איניש'], ['חייב', 'אינש', 'לבסומי']), 2, 'words agree by spelling skeleton')
+    eq(AR.words_agree(['ויאמר'], ['ויאמר', 'ה']), 0, 'one word agrees only with a one-word dibur')
+
+
+def test_ls_title():
+    eq(AR.ls_title('לקוטי שיחות פרשת ויקהל חלק טז שיחה ב שנת תשעו'), (16, 2, None), 'ls: volume and sicha')
+    eq(AR.ls_title('לקוטי שיחות פרשת ויצא חלק טו שיחה ג הרב יואל כהן חלק ב'), (15, 3, 2), 'ls: second חלק is the part')
+    eq(AR.ls_title('תורה אור פרשת נח'), (None, None, None), 'ls: not Likkutei Sichos')
+
+
+def test_years_in_words():
+    eq(AR.shnas_year('המשך תרסו דה ושבתה הארץ חלק א שנת תשעג', '2017-05-01'), 5773, 'שנת: no 2-year window')
+    eq(AR.shnas_year('חלק א שנת תשפ', '2015-01-01'), None, 'שנת: not after the upload')
+    eq(AR.short_year('שע', '2011-01-01'), 5770, 'short year: שע')
+    eq(AR.short_year('ג תמוז סט', '2009-07-07'), 5769, 'short year: last word')
+    eq(AR.short_year('התוועדות ו תשרי הרב מייזליש עה', '2016-01-01'), None, 'short year: ע"ה after a name is no year')
+    eq(AR.short_year('שפ', '2015-01-01'), None, 'short year: not after the upload')
+
+
+def test_title_speaker():
+    eq(AR.title_speaker('התוועדות י שבט עם הרב \u202bר מיכל וישצקי\u202c חלק א תשעב'), ['מיכל וישצקי'], 'speaker after הרב ר')
+    eq(AR.title_speaker('התוועדות ו תשרי חלק ג שנת תשעד הרב מייזליש עה'), ['מייזליש'], 'speaker stops at ע"ה')
+    eq(AR.title_speaker('התוועדות הכנה לג תמוז הרב אלטיין והרב גורביץ חלק א'), ['אלטיין', 'גורביץ'], 'two speakers')
+    eq(AR.title_speaker('התוועדות יג תשרי חלק ג'), [], 'no speaker')
+
+
+def test_archive_ids_helpers():
+    import archive_ids as A
+    eq(A.deepest_work(['work:tanya', 'work:tanya/likkutei_amarim', 'sec:x']), 'work:tanya/likkutei_amarim', 'deepest work')
+    eq(A.deepest_work(['work:a', 'work:b']), '', 'two works: none')
+    amap = {'categories': {'ת': {'shape': 'section'}}, 'series_shapes': {'5:82': {'shape': 'course'}, '7': {'shape': 'recurring'}}}
+    eq(A.shape_of(amap, 'ת', 5, '82'), {'shape': 'course', 'shape_method': 'subcategory_map'}, 'shape: subcategory and speaker')
+    eq(A.shape_of(amap, 'ת', 5, '58'), {'shape': 'section', 'shape_method': 'category_map'}, 'shape: the category')
+    eq(A.shape_of(amap, 'ת', 7, '58'), {'shape': 'recurring', 'shape_method': 'subcategory_map'}, 'shape: subcategory')
+    stats = {}
+    import collections
+    stats = collections.Counter()
+    mem = [{'spoken_lang': 'yi', 'spoken_lang_method': 'x'} for _ in range(5)] + [{'spoken_lang': None, 'spoken_lang_method': ''}]
+    eq(A.series_lang(mem, stats), {'lang': 'yi', 'lang_method': 'rows_majority'}, 'series language')
+    eq((mem[-1]['spoken_lang'], mem[-1]['spoken_lang_method']), ('yi', 'series_majority'), 'a row takes its series language')
+    base = {'pass_key': '', 'unified_speaker_id': 59, 'genre': [], 'piece': [], 'section': [], 'event_key': '',
+            'work': [], 'year': []}
+    eq(A.course_key_of(dict(base, piece=['piece:x:0:a']), {}), ('p:piece:x:0:a', 'piece'), 'course: piece')
+    eq(A.course_key_of(dict(base, section=['sec:derech_mitzvosecha:x']), {}), ('c:sec:derech_mitzvosecha:x', 'section'),
+       'course: Derech Mitzvosecha section')
+    eq(A.course_key_of(dict(base, work=['work:hadranim'], year=['year:5735']), {}), ('w:work:hadranim:year:5735', 'work_year'),
+       'course: work and year')
+    eq(A.course_key_of(dict(base, pass_key='w:58:5772', piece=['piece:x:0:a']), {}), ('', ''), 'a pass is its own course')
+    m = A.speaker_matcher([{'speaker_id': 1, 'name_he': "ר' חיים שלום דייטש"}, {'speaker_id': 2, 'name_he': "ר' נתן גורארי'"},
+                           {'speaker_id': 3, 'name_he': "ר' מרדכי גורארי'"}])
+    eq(m('דייטש'), (1, 'title_speaker_surname'), 'speaker by a unique surname')
+    eq(m('גורארי'), (None, ''), 'a surname two speakers share: none')
+    eq(m('נתן גורארי'), (2, 'title_speaker_name'), 'speaker by name')
+
+
+def test_placer_match():
+    import archive_place as P
+    pl = P.Placer.__new__(P.Placer)
+    c = [('piece:lt:0:אני_לדודי', ['אני', 'לדודי'], 's'), ('piece:lt:0:אני_לדודי_א', ['אני', 'לדודי'], 's'),
+         ('piece:lt:0:אני_לדודי_ב', ['אני', 'לדודי'], 's')]
+    eq(pl._match(['אני', 'לדודי'], c)[0], 'piece:lt:0:אני_לדודי', 'a tie goes to the piece with no part suffix')
+    eq(pl._match(['אני', 'לדודי'], c[1:]), P.AMBIGUOUS, 'parts only: ambiguous, neither placed nor minted')
+    eq(pl._match(['שבת', 'שבתון'], c), None, 'no match')
+
+
+def test_committed_placement():
+    rows = list(shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids')))
+    sv = [r for r in rows if 'work:hemshech_samach_vav' in r['work']]
+    eq(sum(1 for r in sv if r['hemshech_maamar']) >= 88, True, 'Samach-Vav rows on a hemshech maamar')
+    eq(all(r['piece_method'] for r in rows if r['piece']), True, 'every piece says how it was found')
+    ls = [r for r in rows if 'work:likkutei_sichos' in r['work']]
+    eq(sum(1 for r in ls if r['piece']) >= 170, True, 'Likkutei Sichos rows with a sicha')
+    pieces = list(shards.read_shards(os.path.join(PROJ, 'data', 'pieces')))
+    used = {s for r in rows for s in r['piece']}
+    eq([p['sid'] for p in pieces if p['sid'] not in used], [], 'every minted piece is some row\'s')
+    eq(sorted({p['method'] for p in pieces}) <= ['dibur_title_new', 'ls_title'], True, 'minted piece methods')
+    hm = {r['key']: r for r in rows}
+    eq(hm[13806]['cal'], ['cal:07-15'], 'c-ani is a Pesach talk (item_map drop)')
+    eq(hm[9855]['work'], ['work:likkutei_torah'], 'c-7lr is Likkutei Torah')
 
 
 if __name__ == '__main__':

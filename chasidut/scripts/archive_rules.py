@@ -398,6 +398,25 @@ def hebrew_date(text, added):
     return None, None, None
 
 
+SHNAS = re.compile(r'(?<![א-ת])שנת\s+(\S+)')
+
+
+def shnas_year(text, added):
+    """The class year a title states as 'שנת <year>' ('המשך תרסו דה ... חלק א שנת תשעג'), a year later than 5752 that
+    does not start after the upload day (+1 day), with no lower bound: hebrew_date drops a year that ended more than 2
+    years before the upload, but a title that says 'שנת' names the class year in words (method title_shnas_year).
+    None when there is none."""
+    if not text or not added:
+        return None
+    D = unified().D
+    up = datetime.date.fromisoformat(added)
+    for m in SHNAS.finditer(text):
+        y = bare_year(m.group(1))
+        if y and y > LATE_YEAR and datetime.date.fromordinal(D.new_year(y)) <= up + datetime.timedelta(days=1):
+            return y
+    return None
+
+
 def quality(item, r2_status, short_ok=False):
     """[flags]: `deleted` (the title says נמחק), `stub` (0 < duration < 2 minutes, unless `short_ok`: the item's category
     is short by nature, archive_map.json `short_ok`, as a Hayom Yom reading of 1-5 minutes), `no_audio` (the copy is lost
@@ -510,3 +529,145 @@ def passes(seq, total):
     share = sum(len(s) for s in good) / len(seq) if seq else 0     # out-of-order rows count against it
     holds = bool(good) and cover >= PASS_MIN_COVER and share >= PASS_MIN_SHARE
     return [[k for k, _, _ in s] for s in good], holds
+
+
+# ---------------------------------------------------------------- the maamar a title or subcategory names (2026-12-19)
+
+DIBUR_MARK = re.compile(r'(?:^|\s)(?:ד"ה|ד\'\'ה|ד״ה|ד׳׳ה|דה|דיבור המתחיל)\s+')
+# where a dibur stops: the class's part and year, the teacher, a page or chapter, a note after a dash or comma
+DIBUR_STOP = {'חלק', 'פרק', 'אות', 'שנת', 'הרב', 'הר', 'ר', 'לכבוד', 'שיעור', 'סיכום', 'עמוד', 'עמ', 'דף', 'הוספות',
+              'שמיעה', 'סיום', 'המשך', 'ביאור', 'בנושא', 'מאמר', 'התוועדות', 'כו', 'וכו', 'וכוליה', 'וגומר'}
+DIBUR_MAX = 6
+
+
+DIBUR_ABBR = {'רה': ['ראש', 'השנה'], 'יוט': ['יום', 'טוב'], 'שבק': ['שבת', 'קודש']}   # written out as unified's labels have them
+
+
+def dibur_words(text, marked=True):
+    """The opening words of the maamar a text names, normalized (unified norm.norm: no quote marks), at most DIBUR_MAX:
+    with `marked`, the words after its first 'ד"ה' (also written דה, ד''ה, ד״ה); without, the text itself (a
+    subcategory named for its maamar: 'אני לדודי'). They stop at the class's part, year, teacher, page or chapter
+    ('חלק', 'שנת', 'הרב', 'פרק', a year, a number), a dash, comma or bracket: 'תורה אור פרשת נח דה ויאמר ה חלק ג הרב
+    מנדל וועכטר שנת תשפ' -> ['ויאמר', 'ה']. [] when there is no mark (with `marked`) or no word."""
+    u = unified()
+    t = u.N.unify_quotes(u.N.strip_marks(text or ''))
+    if marked:
+        m = DIBUR_MARK.search(t)
+        if not m:
+            return []
+        t = t[m.end():]
+    t = re.split(r'\s[-\u2013\u2014]|[-\u2013\u2014]\s|[,(\[{]|\.\.\.|…|\ufffd', t)[0]
+    out = []
+    for w in t.split():
+        n = u.N.norm(w)
+        if not n:
+            continue
+        if n in DIBUR_STOP or n.isdigit() or re.search(r'\d', n) or (out and bare_year(w)) or u.S.years_in(w):
+            break
+        if not re.fullmatch('[א-ת]+', n):
+            break
+        out.extend(DIBUR_ABBR.get(n, [n]))
+        if len(out) >= DIBUR_MAX:
+            break
+    return out[:DIBUR_MAX]
+
+
+def words_agree(a, b, min_words=2):
+    """Two dibur word lists name the same maamar: one opens the other, compared by unified's spelling skeleton
+    (norm.label_skel: איניש/אינש, ויהי/ויהיה meet), over at least `min_words` words, or both are the same one word."""
+    if not a or not b:
+        return 0
+    u = unified()
+    k = min(len(a), len(b))
+    if [u.N.label_skel(w) for w in a[:k]] != [u.N.label_skel(w) for w in b[:k]]:
+        return 0
+    return k if k >= min_words or len(a) == len(b) == k else 0
+
+
+LS_ALIAS = re.compile(r'(?:ליקוטי|לקוטי)\s+שיחות|לקו"ש|לקוש')
+LS_CHELEK = re.compile(r'(?<![א-ת])חלק\s+([א-ת]{1,2}|\d{1,2})(?![א-ת\d])')
+LS_SICHA = re.compile(r'(?<![א-ת])שיח[הת]\s+([א-ת]{1,2}|\d{1,2})(?![א-ת\d])')
+
+
+def ls_title(title):
+    """(volume, sicha number, part) of a Likkutei Sichos class title on chasidut.net, any of them None: the volume is
+    the FIRST 'חלק <n>' (1-39) after the alias, wherever it stands ('לקוטי שיחות פרשת ויצא חלק טו שיחה ג', 'לקוטי
+    שיחות חלק ו פרשת יתרו שיחה ב'); a second 'חלק <n>' after it is the class's part ('... שיחה ג הרב יואל כהן חלק ב');
+    the sicha is 'שיחה <n>'. 'לקוטי שיחות פרשת ויקהל חלק טז שיחה ב שנת תשעו' -> (16, 2, None)."""
+    u = unified()
+    t = u.N.unify_quotes(u.N.strip_marks(title or '')).replace('"', '').replace("'", '')
+    m = LS_ALIAS.search(u.N.unify_quotes(title or '')) or LS_ALIAS.search(t)
+    if not m:
+        return None, None, None
+
+    def num(tok):
+        return int(tok) if tok.isdigit() else u.N.gem(tok)
+    rest = t[m.start():]
+    cs = [num(x.group(1)) for x in LS_CHELEK.finditer(rest)]
+    vol = cs[0] if cs and cs[0] and 1 <= cs[0] <= 39 else None
+    part = cs[1] if vol and len(cs) > 1 and cs[1] and 1 <= cs[1] <= 199 else None
+    s = LS_SICHA.search(rest)
+    sicha = num(s.group(1)) if s else None
+    return vol, (sicha if sicha and 1 <= sicha <= 20 else None), part
+
+
+# ---------------------------------------------------------------- farbrengens: speaker and short year (2026-12-17)
+
+SPEAKER_LEAD = re.compile(r'(?:^|\s)(?:עם\s+)?(?:הרב|הר|ר)\s+')
+SPEAKER_STOP = {'חלק', 'שנת', 'שמיעה', 'שיחי', 'שליטא', 'עה', 'זל', 'נע', 'אידיש', 'עברית', 'לכבוד', 'בקשר', 'התוועדות',
+                'עם', 'ראש', 'חודש', 'מנחם', 'אב', 'תשרי', 'חשון', 'כסלו', 'טבת', 'שבט', 'אדר', 'ניסן', 'אייר', 'סיון',
+                'תמוז', 'אלול', 'מוצאי', 'הכנה', 'ליל', 'יום', 'חג', 'פורים', 'חנוכה', 'סוכות', 'שבועות', 'פסח'}
+
+
+def title_speaker(text):
+    """([names], method) a farbrengen's title names as its speaker: 'הרב <one or two words>' or 'ר <words>' ('עם הרב
+    ר מיכל וישצקי' -> 'מיכל וישצקי'), stopping at a part, year, day or note word (SPEAKER_STOP, a year, a number).
+    Two names ('הרב אלטיין והרב גורביץ') come back as two; the caller keeps such a row speaker-less. Title-derived
+    (method title_speaker): a name the archive's speaker list has no entry for, kept as text for review."""
+    u = unified()
+    t = u.N.unify_quotes(u.N.strip_marks(text or '')).replace('\u202b', ' ').replace('\u202c', ' ')
+    t = re.sub(r'\s+ו(?=הרב\s)', ' ', t)        # 'והרב': a second speaker
+    out = []
+    for m in SPEAKER_LEAD.finditer(t):
+        ws = []
+        for w in t[m.end():].split():
+            n = u.N.norm(w)
+            if n in ('ר', 'הרב'):
+                if ws:
+                    break                   # the next speaker
+                continue                    # 'הרב ר מיכל'
+            if not n or not re.fullmatch('[א-ת]+', n) or n in SPEAKER_STOP or bare_year(w) or u.S.years_in(w):
+                break
+            ws.append(n)
+            if len(ws) == 3:
+                break
+        if ws and not (len(ws) == 1 and len(ws[0]) < 3):
+            name = ' '.join(ws)
+            if name not in out:
+                out.append(name)
+    return out
+
+
+def short_year(text, added):
+    """A class year written in two letters without the thousands and hundreds ('סט' 5769, 'עב' 5772) or with the
+    hundreds but no ת ('שע' 5770, 'שסח' 5768), as farbrengen titles and descriptions on this site write it
+    (method desc_short_year / title_short_year): the text's only word, the word after 'שנת', or the text's last word.
+    Later than 5752 and not starting after the upload day (+1 day). None when there is none."""
+    if not text or not added:
+        return None
+    u = unified()
+    D = u.D
+    toks = [u.N.strip_quotes(u.N.unify_quotes(w)) for w in text.split()]
+    # the last word, unless it ends a name ('הרב מייזליש עה': ע"ה, not 5775)
+    cands = [toks[-1]] if toks and not any(w in ('הרב', 'ר', 'הר') for w in toks[-4:-1]) else []
+    cands += [toks[i + 1] for i, w in enumerate(toks[:-1]) if w == 'שנת']
+    up = datetime.date.fromisoformat(added)
+    for c in cands:
+        y = None
+        if re.fullmatch('ש[ס-צ][א-ט]?', c):
+            y = bare_year('ת' + c)
+        elif re.fullmatch('[סעפ][א-ט]?', c) and len(c) == 2:
+            y = bare_year('תש' + c)
+        if y and y > LATE_YEAR and datetime.date.fromordinal(D.new_year(y)) <= up + datetime.timedelta(days=1):
+            return y
+    return None

@@ -27,8 +27,8 @@ Refuses to run while another upload.py run / relocate is running (checked in /pr
 Per item, in a worker (at most --workers downloads from video.chasidut.net at once, default 3):
   1. GET the source into a fresh temp dir under --scratch (untrusted data), hashing sha256 + md5 as it streams.
      Network errors and HTTP 429/5xx back off 5, 15, 45, 120 s. A body whose size differs from the response's
-     Content-Length, or that is not MPEG audio (first bytes are not ID3 / an MPEG frame sync, or ffprobe with the
-     mp3 demuxer finds no mp3 stream), is fetched once more, then recorded `failed`. Nothing bad is uploaded.
+     Content-Length, or that is not MPEG audio (no ID3 tag or MPEG frame header in the first 4 KB, or ffprobe with
+     the mp3 demuxer finds no mp3 stream), is fetched once more, then recorded `failed`. Nothing bad is uploaded.
   2. copy: PUT the downloaded bytes unchanged (Content-Type audio/mpeg, Content-MD5, metadata sha256,
      source-sha256, source-url, method, item-key); drive-sync's R2.put_file HEADs it after and checks size and
      ETag (= md5); we also check the HEAD size equals the source Content-Length.
@@ -176,10 +176,21 @@ def other_runs():
     return out
 
 
+def frame_at(b: bytes, i: int) -> bool:
+    """A plausible MPEG audio frame header at b[i]: sync, version not reserved, layer set, bitrate and rate valid."""
+    if i + 3 >= len(b) or b[i] != 0xFF or (b[i + 1] & 0xE0) != 0xE0:
+        return False
+    v, layer = (b[i + 1] >> 3) & 3, (b[i + 1] >> 1) & 3
+    br, sr = b[i + 2] >> 4, (b[i + 2] >> 2) & 3
+    return v != 1 and layer != 0 and br not in (0, 15) and sr != 3
+
+
 def looks_mpeg(head: bytes) -> bool:
+    """ID3 tag, or an MPEG frame header within the first 4 KB (some of the site's 2010 files start with 0xFF and
+    ~200 zero bytes before the first frame)."""
     if head[:3] == b'ID3':
         return True
-    return len(head) >= 2 and head[0] == 0xFF and (head[1] & 0xE0) == 0xE0
+    return any(frame_at(head, i) for i in range(min(len(head), 4096)))
 
 
 def ffprobe(path, fmt):
@@ -294,17 +305,7 @@ class Uploader:
                     for v in self.progress.values():
                         f.write(json.dumps(v, ensure_ascii=False, separators=(',', ':')) + '\n')
                 self.log(f'progress rebuilt from the R2 manifest: {len(self.progress)} entries')
-        present, token = {}, None
-        while True:   # sizes of every object under audio/ (read-only, inside the prefix)
-            kw = {'Bucket': BUCKET, 'Prefix': PREFIX + 'audio/'}
-            if token:
-                kw['ContinuationToken'] = token
-            r = self.r2.s3.list_objects_v2(**kw)
-            for o in r.get('Contents', []):
-                present[o['Key']] = o['Size']
-            if not r.get('IsTruncated'):
-                break
-            token = r['NextContinuationToken']
+        present = self.list_sizes()
         todo = []
         self.recopy = {}
         backfilled = 0
@@ -383,51 +384,103 @@ class Uploader:
             raise RuntimeError(f'upload verification failed for {key!r}')
 
     # relocate ---------------------------------------------------------
-    def relocate(self, dry_run=False):
-        moves = sorted((k, e['r2_key'], self.layout[k]) for k, e in self.progress.items()
-                       if e['status'] == 'ok' and self.layout.get(k) and self.layout[k] != e['r2_key'])
-        self.log(f'{len(moves)} objects to move to their mapped key' + (' (dry run)' if dry_run else ''))
+    def list_sizes(self):
+        """{key: size} of every object under the prefix (read-only listing)."""
+        present, token = {}, None
+        while True:
+            kw = {'Bucket': BUCKET, 'Prefix': PREFIX}
+            if token:
+                kw['ContinuationToken'] = token
+            r = self.r2.s3.list_objects_v2(**kw)
+            for o in r.get('Contents', []):
+                present[o['Key']] = o['Size']
+            if not r.get('IsTruncated'):
+                return present
+            token = r['NextContinuationToken']
+
+    def holds(self, key, e):
+        h = self.r2.head(key)
+        return bool(h) and h['ContentLength'] == e['bytes'] and (
+            (h.get('Metadata') or {}).get('sha256') == e['sha256'] or h.get('ETag', '').strip('"') == e['md5'])
+
+    def preflight(self, moves):
+        """Classify each move: move (source at the recorded size, destination free), done_at_dst (the destination
+        already holds this object), missing_source, conflict (destination holds other content, or is another
+        item's key), outside (a key the guard refuses)."""
+        present = self.list_sizes()
         taken = {e['r2_key']: k for k, e in self.progress.items() if e['status'] == 'ok'}
-        done = failed = 0
+        dsts = {}
+        out = {'move': [], 'done_at_dst': [], 'missing_source': [], 'conflict': [], 'outside': []}
         for k, src, dst in moves:
-            if taken.get(dst, k) != k:
-                self.log(f'  {k}: {dst} holds item {taken[dst]}: not moved')
-                failed += 1
-                continue
-            if dry_run:
-                self.log(f'  {src} -> {dst}')
-                continue
             e = self.progress[k]
             try:
                 self.r2.check(src)
                 self.r2.check(dst)
+                r2keys.check_key(dst)
+            except Exception:
+                out['outside'].append((k, src, dst))
+                continue
+            if taken.get(dst, k) != k or dsts.setdefault(dst, k) != k:
+                out['conflict'].append((k, src, dst))
+            elif dst in present:
+                out['done_at_dst' if present[dst] == e['bytes'] and self.holds(dst, e) else 'conflict'].append((k, src, dst))
+            elif present.get(src) != e['bytes']:
+                out['missing_source'].append((k, src, dst))
+            else:
+                out['move'].append((k, src, dst))
+        return out
 
-                def ok_at(key):
-                    h = self.r2.head(key)
-                    return h and h['ContentLength'] == e['bytes'] and (
-                        (h.get('Metadata') or {}).get('sha256') == e['sha256']
-                        or h.get('ETag', '').strip('"') == e['md5'])
-                if not ok_at(dst):
-                    h = self.r2.head(src)
-                    if not h:
-                        raise RuntimeError(f'source {src} is gone and {dst} does not hold the object')
-                    self.r2.s3.copy_object(Bucket=BUCKET, Key=dst, CopySource={'Bucket': BUCKET, 'Key': src},
-                                           MetadataDirective='REPLACE', Metadata=h.get('Metadata') or {},
-                                           ContentType=h.get('ContentType') or 'audio/mpeg',
-                                           CacheControl=h.get('CacheControl') or CACHE_CONTROL,
-                                           ContentDisposition=r2keys.content_disposition(dst))
-                    if not ok_at(dst):
-                        raise RuntimeError(f'copy to {dst} did not verify')
-                if self.r2.head(src):
-                    self.r2.delete(src)
-                self.record({**e, 'r2_key': dst, 'relocated_from': src, 'relocated_at': now()})
-                taken.pop(src, None)
-                taken[dst] = k
-                done += 1
-            except Exception as ex:   # left where it is; the next relocate retries
-                self.log(f'  {k}: {type(ex).__name__}: {ex}')
-                failed += 1
-        if not dry_run and moves:
+    def move_one(self, k, src, dst):
+        e = self.progress[k]
+        if not self.holds(dst, e):
+            h = self.r2.head(src)
+            if not h or h['ContentLength'] != e['bytes']:
+                raise RuntimeError(f'source {src} is not the recorded object and {dst} does not hold it')
+            self.r2.s3.copy_object(Bucket=BUCKET, Key=self.r2.check(dst), CopySource={'Bucket': BUCKET, 'Key': src},
+                                   MetadataDirective='REPLACE', Metadata=h.get('Metadata') or {},
+                                   ContentType=h.get('ContentType') or 'audio/mpeg',
+                                   CacheControl=h.get('CacheControl') or CACHE_CONTROL,
+                                   ContentDisposition=r2keys.content_disposition(dst))
+            if not self.holds(dst, e):
+                raise RuntimeError(f'copy to {dst} did not verify')
+        if self.r2.head(src):
+            self.r2.delete(src)
+        self.record({**e, 'r2_key': dst, 'relocated_from': src, 'relocated_at': now()})
+
+    def relocate(self, dry_run=False, jobs=8):
+        """Returns (moved, not moved). A real run refuses to start when the preflight finds a missing source,
+        a conflict or a key outside the prefix."""
+        moves = sorted((k, e['r2_key'], self.layout[k]) for k, e in self.progress.items()
+                       if e['status'] == 'ok' and self.layout.get(k) and self.layout[k] != e['r2_key'])
+        pf = self.preflight(moves)
+        self.log(f'{len(moves)} objects not at their mapped key' + (' (dry run)' if dry_run else '') + ': '
+                 + ', '.join(f'{c} {len(v)}' for c, v in pf.items()))
+        for c in ('missing_source', 'conflict', 'outside'):
+            for k, src, dst in pf[c][:20]:
+                self.log(f'  {c}: {k} {src} -> {dst}')
+        bad = len(pf['missing_source']) + len(pf['conflict']) + len(pf['outside'])
+        if dry_run:
+            for k, src, dst in pf['move'][:5]:
+                self.log(f'  {src} -> {dst}')
+            return 0, bad
+        if bad:
+            self.log(f'not moving anything: {bad} problem(s) above')
+            return 0, bad
+        todo = pf['done_at_dst'] + pf['move']
+        done = failed = 0
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        with ThreadPoolExecutor(jobs) as ex:
+            futs = {ex.submit(self.move_one, *m): m for m in todo}
+            for f in as_completed(futs):
+                try:
+                    f.result()
+                    done += 1
+                except Exception as e:   # left where it is; the next relocate retries
+                    failed += 1
+                    self.log(f'  {futs[f][0]}: {type(e).__name__}: {e}')
+                if (done + failed) % 500 == 0:
+                    self.log(f'  {done + failed}/{len(todo)}: moved {done}, failed {failed}')
+        if todo:
             self.save_manifest()
         self.log(f'relocated {done}, not moved {failed}')
         return done, failed
@@ -444,7 +497,7 @@ class Uploader:
                 err = f'truncated: {n} bytes of Content-Length {cl}'
             else:
                 with open(dest, 'rb') as f:
-                    head = f.read(16)
+                    head = f.read(4100)
                 if fmt == 'mp3' and not looks_mpeg(head):
                     err = f'not MPEG audio (first bytes {head[:8].hex()})'
                 elif fmt == 'mov' and head[4:8] not in (b'ftyp', b'moov', b'mdat', b'free', b'wide', b'skip'):
@@ -656,7 +709,7 @@ def main():
               f'({sum(r["mp4_bytes"] for r in d) / 1e9:.1f} GB of mp4), lost {len(lost)}; '
               f'progress entries: {len(read_progress())}')
         return
-    if a.cmd in ('run', 'relocate') and other_runs():
+    if a.cmd in ('run', 'relocate') and not a.dry_run and other_runs():   # a dry run only reads
         raise SystemExit(f'another upload.py run/relocate is running (pids {other_runs()})')
     if a.cmd == 'relocate':
         up = Uploader(a)

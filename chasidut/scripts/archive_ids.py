@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(MONO, 'otzer', 'scripts'))
 import shards  # noqa: E402
 import archive_rules as AR  # noqa: E402
+import archive_place  # noqa: E402
 
 BY = 'chasidut/scripts/archive_ids.py'
 DATA = os.path.join(PROJ, 'data')
@@ -35,19 +36,25 @@ PREFIX_FACET = {'rebbe': 'rebbe', 'work': 'work', 'sec': 'section', 'parsha': 'p
                 'genre': 'genre', 'topic': 'topics', 'tag': 'topics', 'person': 'persons', 'piece': 'piece'}
 FACETS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons', 'piece']
 # strongest first: the item's subject_method is the strongest method among its sids
-METHOD_RANK = ['item_map', 'subcategory_map', 'subcategory_rule', 'category_map', 'title_classifier', 'title_day', 'subject_parent', 'work_parent',
-               'work_rebbe', 'work_genre', 'farbrengen_class_year']
+METHOD_RANK = ['item_map', 'subcategory_map', 'subcategory_rule', 'category_map', 'title_classifier', 'title_day',
+               'dibur_subcategory', 'dibur_title', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar',
+               'piece_section', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'category_genre',
+               'farbrengen_class_year']
 CLUSTER_METHODS = ('size_otzer_A', 'audio_hm')      # tier A: joined to the archive recording's cluster
 PROBABLE_METHODS = ('size_otzer_B', 'duration_run', 'audio_hm_unclear')   # tier B: recorded, not clustered
 LANG_MIN_ROWS, LANG_MIN_SHARE = 20, 0.9
+SERIES_LANG_MIN_ROWS = 5      # rows with a language a series needs before its language fills its other rows
+SHAPES = ('course', 'section', 'topic', 'occasion', 'recurring', 'collection')   # Series.shape (archive_map.json)
 RUN_MIN_ROWS = 3            # a numbered run of titles this long becomes its own series (title_numbered_run)
 
-COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method'] + FACETS + [
-    'subject_methods', 'subject_method', 'area', 'area_method', 'series_key', 'series_method', 'series_pos', 'part_no', 'part_no_method',
+COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method', 'speaker_title', 'speaker_title_method'] + FACETS + [
+    'subject_methods', 'subject_method', 'piece_method', 'hemshech_key', 'hemshech_maamar', 'hemshech_method',
+    'hemshech_matched', 'area', 'area_method', 'series_key', 'series_method', 'series_pos', 'part_no', 'part_no_method',
     'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
     'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'duration_s', 'quality', 'audio_status',
-    'audio_url', 'audio_url_method', 'audio_bytes', 'same_as_rid', 'same_as_rids', 'same_as_method', 'same_as_tier',
-    'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'event_key', 'event_method']
+    'audio_url_method', 'audio_bytes', 'same_as_rid', 'same_as_rids', 'same_as_method', 'same_as_tier',
+    'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'pass_cycle', 'pass_course', 'pass_name',
+    'pass_name_en', 'course', 'course_key', 'course_method', 'course_join', 'course_name', 'event_key', 'event_method']
 SERIES_COLS = ['key', 'series_key', 'name', 'name_method', 'category', 'sub_id', 'sub_name', 'sub_label', 'speaker_id', 'sids',
                'members', 'hours', 'first_added', 'last_added', 'order_method']
 REVIEW_COLS = ['key', 'kind', 'item_key', 'detail', 'rids']
@@ -68,7 +75,7 @@ def load_map(known, subs=None):
     bad = []
     for where in ('categories', 'subcategories', 'items'):
         for k, e in m[where].items():
-            for s in e.get('sids', []):
+            for s in e.get('sids', []) + e.get('drop', []):
                 if s not in known or s.split(':', 1)[0] not in PREFIX_FACET:
                     bad.append(f'{where}[{k}]: {s}')
     if bad:
@@ -84,9 +91,109 @@ def load_map(known, subs=None):
     for k, e in m['items'].items():
         if e.get('area') and not any(e['area'] in v for v in areas.values()):
             bad.append(f'items[{k}]: area {e["area"]!r} is no category\'s')
+    for c, e in m['categories'].items():
+        if e.get('shape') not in SHAPES:
+            bad.append(f'categories[{c}]: shape {e.get("shape")!r} is not one of {SHAPES}')
+    for k, e in m.get('series_shapes', {}).items():
+        if not k.startswith('_') and e.get('shape') not in SHAPES:
+            bad.append(f'series_shapes[{k}]: shape {e.get("shape")!r} is not one of {SHAPES}')
     if bad:
         raise SystemExit('archive_map.json:\n  ' + '\n  '.join(bad))
     return m
+
+
+def series_lang(mem, stats):
+    """The series' language: the `spoken_lang` of more than half its rows (rows_majority, as unified gives HM series
+    the language of their rows), else none. A row of the series with no language takes it (series_majority) when at
+    least SERIES_LANG_MIN_ROWS rows have a language and LANG_MIN_SHARE of them have this one (Gopin's
+    Samach-Vav course is Yiddish: hemshechim replan item 6)."""
+    c = collections.Counter(r['spoken_lang'] for r in mem if r['spoken_lang'])
+    if c:
+        lang, n = c.most_common(1)[0]
+        if n >= SERIES_LANG_MIN_ROWS and n >= LANG_MIN_SHARE * sum(c.values()):
+            for r in mem:
+                if not r['spoken_lang']:
+                    r['spoken_lang'], r['spoken_lang_method'] = lang, 'series_majority'
+                    stats['lang_series_majority'] += 1
+        if n * 2 > len(mem):
+            return {'lang': lang, 'lang_method': 'rows_majority'}
+    return {'lang': None, 'lang_method': ''}
+
+
+def deepest_work(sids):
+    """The work sid of `sids` no other work sid of them lies under ('work:tanya/likkutei_amarim' over 'work:tanya'),
+    when there is exactly one; else ''."""
+    ws = [x for x in sids if x.startswith('work:')]
+    leaf = [w for w in ws if not any(o != w and o.startswith(w + '/') for o in ws)]
+    return leaf[0] if len(leaf) == 1 else ''
+
+
+OVERRIDE_METHODS = ('owner_override', 'audio_check')
+
+
+def read_overrides():
+    """data/overrides/ (written by hand or by the audio-check pass; absent until then): spoken_lang.json -> {item key:
+    (lang, method)}, duplicates.json -> {item key: {rid, of, method, reason}}. Each file is a JSON object with an `items`
+    object keyed by item key, or a list of rows with `key`. A language row: `lang` (or `spoken_lang`) and `method`
+    (owner_override, audio_check; default owner_override). A duplicate row: `rid` (the archive recording it is the same
+    as: it joins that recording's cluster, tier A) or `of` (the chasidut item key it repeats: this item is flagged
+    `duplicate` and counted nowhere, as a stub), `method`, `reason`."""
+    def rows_of(name):
+        path = os.path.join(DATA, 'overrides', name)
+        if not os.path.exists(path):
+            return []
+        d = read_json(path)
+        if isinstance(d, dict):
+            d = [dict(v, key=k) for k, v in (d.get('items') or {}).items()]
+        return [r for r in d if isinstance(r, dict) and str(r.get('key', '')).lstrip('-').isdigit()]
+    lang = {}
+    for r in rows_of('spoken_lang.json'):
+        v = r.get('lang') or r.get('spoken_lang')
+        m = r.get('method') or 'owner_override'
+        if v and m in OVERRIDE_METHODS:
+            lang[int(r['key'])] = (v, m)
+    dup = {}
+    for r in rows_of('duplicates.json'):
+        m = r.get('method') or 'owner_override'
+        rid = r.get('rid', r.get('same_as_rid'))
+        if m in OVERRIDE_METHODS and (rid is not None or r.get('of') is not None):
+            dup[int(r['key'])] = {'rid': int(rid) if rid is not None else None, 'of': r.get('of'), 'method': m,
+                                  'reason': r.get('reason') or r.get('note') or ''}
+    return lang, dup
+
+
+def speaker_matcher(speakers):
+    """name -> (speaker_id, method) or (None, ''): a title_speaker name against unified's speakers (`name_he` without
+    'ר'' and quote marks): `title_speaker_name` when the name (two words or more) ends one speaker's name and no other's,
+    `title_speaker_surname` when it is one word and only one speaker has that surname."""
+    U = AR.unified()
+    full = []
+    for s in speakers:
+        if s.get('speaker_id') is None or not s.get('name_he') or s.get('is_person') is False:
+            continue
+        ws = [U.N.norm(w) for w in U.N.unify_quotes(s['name_he']).split()]
+        ws = [w for w in ws if w and w not in ('ר', 'הרב')]
+        if ws:
+            full.append((s['speaker_id'], ws))
+
+    def match(name):
+        q = name.split()
+        hit = {sid for sid, ws in full if ws[-len(q):] == q}
+        if len(hit) == 1:
+            return hit.pop(), 'title_speaker_name' if len(q) >= 2 else 'title_speaker_surname'
+        return None, ''
+    return match
+
+
+def shape_of(amap, cat, sub_id, spk):
+    """What the series is (series replan 2026-12 item 1): archive_map.json `series_shapes` for its subcategory and
+    speaker, else its subcategory (subcategory_map), else its category's `shape` (category_map)."""
+    ov = amap.get('series_shapes', {})
+    for k in ((f'{sub_id}:{int(spk)}', str(sub_id)) if sub_id is not None else ()):
+        if k in ov:
+            return {'shape': ov[k]['shape'], 'shape_method': 'subcategory_map'}
+    shape = amap['categories'].get(cat, {}).get('shape')
+    return {'shape': shape, 'shape_method': 'category_map' if shape else ''}
 
 
 def series_key_of(it, sub_ids):
@@ -106,13 +213,15 @@ def build():
     items = shards.read_shards(os.path.join(DATA, 'items'))
     subs = {s['sub_id']: s for s in shards.read_shards(os.path.join(DATA, 'subcategories'))}
     overlap = {r['key']: r for r in shards.read_shards(os.path.join(DATA, 'overlap_items'))}
+    lang_ov, dup_ov = read_overrides()
     r2dir = os.path.join(DATA, 'r2')
     r2 = {r['key']: r for r in shards.read_shards(r2dir)} if os.path.exists(os.path.join(r2dir, 'manifest.json')) else {}
     subject_rows = shards.read_shards(os.path.join(UDATA, 'subjects'))
     known = {r['sid'] for r in subject_rows}
     parent_sid = {r['sid']: r['parent_sid'] for r in subject_rows}
     piece_alias = {}
-    for p in shards.read_shards(os.path.join(UDATA, 'pieces')):
+    piece_rows = shards.read_shards(os.path.join(UDATA, 'pieces'))
+    for p in piece_rows:
         for a in p.get('alias_sids') or []:
             piece_alias[a] = p['sid']
     sections = AR.section_index(subject_rows)
@@ -154,7 +263,10 @@ def build():
             sub_sids[sid_], sub_method[sid_] = got, ('subcategory_rule' if got else '')
 
     with open(os.path.join(UDATA, 'vocab', 'hemshechim.json'), encoding='utf-8') as f:
-        HEMSHECH_WORKS = {h['work'] for h in json.load(f)['hemshechim']}
+        hem_vocab = json.load(f)
+    HEMSHECH_WORKS = {h['work'] for h in hem_vocab['hemshechim']}
+    spk_by_name = speaker_matcher(list(shards.read_shards(os.path.join(UDATA, 'speakers'))))
+    PL = archive_place.Placer(U, subject_rows, piece_rows, known, parent_sid, hem_vocab)
     rows, gaps, review = [], collections.Counter(), []
     stats = collections.Counter()
     for it in sorted(items, key=lambda r: r['key']):
@@ -173,6 +285,8 @@ def build():
             for s in sub_sids.get(sb, []):
                 add(s, sub_method[sb])
         hand_item = amap['items'].get(str(it['key']), {})
+        for s in hand_item.get('drop', []):    # a sid the category or subcategory gives this item wrongly (item_map)
+            sm.pop(s, None)
         for s in hand_item.get('sids', []):
             add(s, 'item_map')
         # a category whose titles are dates (archive_map.json `title_day`: Hayom Yom): the title's days and their months
@@ -213,6 +327,31 @@ def build():
             if f == 'work' and own_works:
                 continue
             add(s, 'title_classifier')
+        # the maamar (archive_place.py): the hemshech maamar by unified's hemshech rule; else a Likkutei Sichos sicha by
+        # its volume and number; else the dibur of the subcategory or title within the section (Torah Or, Likkutei
+        # Torah) or the Rebbe's year (a maamarim category). The item's own piece, where the taxonomy gave one, stays.
+        cur = lambda pre: sorted(x for x in sm if x.startswith(pre))  # noqa: E731
+        hem = PL.hemshech(it['title_he'], cur('work:'))
+        if hem and hem[1]:
+            for s0, m0 in PL.hemshech_sids(hem[0], hem[1]):
+                if not (s0.startswith('piece:') and cur('piece:')):
+                    add(s0, m0)
+        if not cur('piece:'):
+            if 'work:likkutei_sichos' in sm:
+                for s0, m0 in PL.ls_sicha(it['title_he'], cur('parsha:')):
+                    add(s0, m0)
+            elif any(amap['categories'][c].get('maamarim') for c in it['categories']) or \
+                    any(x[5:] in archive_place.DIBUR_WORKS for x in cur('work:')):
+                sub_name = subs[it['subcategory_ids'][0]]['name'] if it['subcategory_ids'] else ''
+                for s0, m0 in PL.dibur(it['key'], it['title_he'], sub_name, cur('work:'), cur('sec:'), cur('rebbe:'),
+                                       cur('year:')):
+                    add(s0, m0)
+        # a maamarim category (archive_map.json `genre`): its genre, where neither the taxonomy nor a hand entry gave one
+        if not cur('genre:'):
+            for c in it['categories']:
+                g = amap['categories'][c].get('genre')
+                if g:
+                    add(g, 'category_genre')
         # ancestors in unified's subject tree, as unified fills them (fills `section_parent`, `piece_work`): a piece's
         # nearest section, and the works and rebbe above a piece or section. Never a section's own parent section:
         # unified tags the most specific section only, and the pages count a parent section through its children.
@@ -255,6 +394,8 @@ def build():
             fac[PREFIX_FACET[s.split(':', 1)[0]]].append(s)
         fac['piece'] = fac['piece'][:1]
         sm = {s: m for s, m in sm.items() if s in sum(fac.values(), [])}
+        pmethod = sm[fac['piece'][0]] if fac['piece'] else ''
+        stats['piece_' + (pmethod or 'none')] += 1
         top = min((METHOD_RANK.index(m) for m in sm.values()), default=None)
         smethod = METHOD_RANK[top] if top is not None else ''
         stats['subject_' + (smethod or 'none')] += 1
@@ -277,6 +418,17 @@ def build():
                         rec_date = U.D.to_gregorian(y, m, d).isoformat()
                         rec_cal = U.D.cal_sid(m, d)
                     break
+            if not taught:
+                y = AR.shnas_year(it['title_he'], it['added'])
+                if y:
+                    taught, dmethod, prec = y, 'title_shnas_year', 'hebrew_year'
+            # a farbrengen's year in two letters ('סט', 'שע'; farbrengen replan item 5), title then description
+            if not taught and 'genre:farbrengen' in fac['genre']:
+                for src, text in (('title', it['title_he']), ('desc', it['description'])):
+                    y = AR.short_year(text, it['added'])
+                    if y:
+                        taught, dmethod, prec = y, f'{src}_short_year', 'hebrew_year'
+                        break
         stats['date_' + (dmethod or 'none')] += 1
         # a farbrengen is its own text: its year (the `year` facet, as unified gives every HM farbrengen the year it was
         # held) is its class year. Added only where the site's taxonomy gave the row no year (farbrengen_class_year).
@@ -294,6 +446,8 @@ def build():
             lang, lmethod = next(rec_lang[r] for r in ov['rids'] if r in rec_lang), 'archive_match'
         elif it['unified_speaker_id'] in spk_lang:
             lang, lmethod = spk_lang[it['unified_speaker_id']], 'speaker_majority'
+        if it['key'] in lang_ov:            # data/overrides/spoken_lang.json: a listen or the owner, over every rule
+            lang, lmethod = lang_ov[it['key']]
         stats['lang_' + (lmethod or 'none')] += 1
 
         # same recording in the archive
@@ -329,6 +483,14 @@ def build():
         e = r2.get(it['key'])
         q = AR.quality(it, e['status'] if e else None,
                        short_ok=any(amap['categories'][c].get('short_ok') for c in it['categories']))
+        dup = dup_ov.get(it['key'])
+        if dup:     # data/overrides/duplicates.json: the same class as another item or an archive recording
+            if dup['rid'] is not None:
+                same_rid, same_rids, same_method, same_tier = dup['rid'], [dup['rid']], dup['method'], 'A'
+            else:
+                q = q + ['duplicate']
+            review.append(('duplicate_override', it['key'], f'{dup["method"]}: {dup["reason"]}',
+                           [dup['rid']] if dup['rid'] is not None else []))
         if e and e['status'] == 'ok' and e['public_url']:
             url, umethod, astatus, abytes = e['public_url'], 'r2_upload', 'ok', e['bytes']
         elif e and e['status'] in ('lost', 'failed'):
@@ -349,11 +511,33 @@ def build():
             review.append(('speaker_several', it['key'], 'the text names speakers '
                            + ','.join(map(str, it['speaker_text_ids'])), []))
 
+        # a speaker-less farbrengen whose title (else description) names one person after 'הרב' (farbrengen replan item 4):
+        # the name as text (`speaker_title`), and the archive's speaker where unified's speaker list has that name
+        # (speaker_matcher: title_speaker_name, title_speaker_surname); two or more names stay speaker-less (review)
+        spk_title = spk_title_m = ''
+        if it['unified_speaker_id'] is None and 'genre:farbrengen' in fac['genre']:
+            names = AR.title_speaker(it['title_he']) or AR.title_speaker(it['description'])
+            if len(names) == 1:
+                spk_title, spk_title_m = names[0], 'title_speaker'
+                sid_, how = spk_by_name(names[0])
+                if sid_ is not None:        # the archive's speaker: the whole name, else a surname only one speaker has
+                    it = dict(it, unified_speaker_id=sid_, speaker_method=how)
+                    spk_title_m = how
+            review.append(('speaker_title' if len(names) == 1 else 'speaker_title_several' if names else
+                           'speaker_title_none', it['key'], ' / '.join(names) or it['title_he'][:120], []))
+            stats['speaker_title_' + str(min(len(names), 2))] += 1
         skey, smeth = series_key_of(it, subs)
         part = AR.chelek_part(it['title_he'])     # a dash-suffix part is added below, per series (title_dash_run)
+        if 'work:likkutei_sichos' in fac['work']:
+            vol, _n, lpart = AR.ls_title(it['title_he'])
+            if vol:                                 # 'לקוטי שיחות חלק טו ... שיחה ג': חלק טו is the volume, not a part
+                part = lpart                        # only a second 'חלק <n>' is the class's part (ls_title)
         rows.append({
             'key': it['key'], 'kind': it['kind'], 'id': it['id'], 'unified_speaker_id': it['unified_speaker_id'],
-            'speaker_method': it['speaker_method'], **fac, 'subject_methods': sm, 'subject_method': smethod,
+            'speaker_method': it['speaker_method'], 'speaker_title': spk_title, 'speaker_title_method': spk_title_m, **fac, 'subject_methods': sm, 'subject_method': smethod,
+            'piece_method': pmethod, 'hemshech_key': hem[0] if hem else '',
+            'hemshech_maamar': (hem[1] or '') if hem else '', 'hemshech_method': hem[2] if hem else '',
+            'hemshech_matched': hem[3] if hem else '',
             'area': area, 'area_method': area_method,
             'series_key': skey, 'series_method': smeth, 'series_pos': None, 'part_no': part,
             'part_no_method': 'title_chelek' if part else '',
@@ -361,17 +545,21 @@ def build():
             'date_method': dmethod or '', 'date_ceiling': it['added'] or None,
             'date_ceiling_method': 'site_added' if it['added'] else '',
             'spoken_lang': lang, 'spoken_lang_method': lmethod or '', 'duration_s': it['duration_s'] or None,
-            'quality': q, 'audio_status': astatus, 'audio_url': url, 'audio_url_method': umethod,
+            'quality': q, 'audio_status': astatus, 'audio_url_method': umethod,
             'audio_bytes': abytes, 'same_as_rid': same_rid, 'same_as_rids': same_rids,
             'same_as_method': same_method or '', 'same_as_tier': same_tier or '',
-            'pass_key': '', 'pass_year': None, 'pass_pos': None, 'pass_method': '', 'event_key': '', 'event_method': '',
+            'pass_key': '', 'pass_year': None, 'pass_pos': None, 'pass_method': '', 'pass_work': '', 'pass_cycle': '',
+            'pass_course': None, 'pass_name': '', 'pass_name_en': '', 'course': None, 'course_key': '',
+            'course_method': '', 'course_join': '', 'course_name': '', 'event_key': '', 'event_method': '',
         })
         if not sm:
             review.append(('no_subject', it['key'], it['title_he'][:120], []))
         # a maamar of a hemshech: the archive places HM and otzer rows on the hemshech's maamar list
         # (unified hemshech_maamarim); these items are not placed yet
-        if set(fac['work']) & HEMSHECH_WORKS:
+        if set(fac['work']) & HEMSHECH_WORKS and not (hem and hem[1]):
             review.append(('hemshech_unplaced', it['key'], ','.join(sorted(set(fac['work']) & HEMSHECH_WORKS)), []))
+        if hem:
+            stats[f'hemshech_{hem[0]}_{hem[2]}'] += 1
 
     # ---- series: members in upload order (added, then id); the part number breaks no tie (it restarts per class)
     by_item = {it['key']: it for it in items}
@@ -416,9 +604,21 @@ def build():
             if r['part_no'] is None and stem in runs:
                 r['part_no'], r['part_no_method'] = n, 'title_dash_run'
     series = []
+    sec_ord = {r['sid']: r['ord'] for r in subject_rows if r['facet'] == 'section' and r.get('level') == 'maamar'
+               and r.get('ord') is not None}
     for skey, mem in groups.items():
         by_part = skey.startswith('run:') and len({r['part_no'] for r in mem}) == len(mem) and None not in {r['part_no'] for r in mem}
-        if by_part:
+        # a series on a hemshech (most rows placed on its maamarim): the hemshech's order, as unified orders HM series
+        # (section_ord): the maamar section's ord, then the part ('חלק אחרון', no number, last in its maamar), then
+        # the class date; rows on no maamar after them in upload order
+        by_sec = sum(1 for r in mem if r['hemshech_maamar']) * 2 > len(mem)
+        if by_sec:
+            def sk(r):
+                o = [sec_ord[x] for x in r['section'] if x in sec_ord]
+                return (min(o) if o else 10 ** 6, r['part_no'] if r['part_no'] is not None else 10 ** 6,
+                        r['recorded_date'] or by_item[r['key']]['added'] or '', r['key'])
+            mem.sort(key=sk)
+        elif by_part:
             mem.sort(key=lambda r: (r['part_no'], by_item[r['key']]['added'] or '', r['id']))
         else:
             mem.sort(key=lambda r: (by_item[r['key']]['added'] or '', r['id'], r['key']))
@@ -444,11 +644,18 @@ def build():
             'speaker_id': int(spk) or None, 'sids': sids, 'members': len(mem),
             'hours': round(sum(by_item[r['key']]['hours'] or 0 for r in mem), 1),
             'first_added': adds[0] if adds else '', 'last_added': adds[-1] if adds else '',
-            'order_method': 'title_part' if by_part else 'upload_order',
+            'order_method': 'section_ord' if by_sec else 'title_part' if by_part else 'upload_order',
+            **shape_of(amap, cat, sub['sub_id'] if sub else None, spk),
+            # the most specific work every member has (a Tanya chapter series: its part, not work:tanya)
+            'work': deepest_work(sids), 'work_method': 'members_all' if deepest_work(sids) else '',
+            **series_lang(mem, stats),
         })
     series.sort(key=lambda s: s['key'])
     assert len({s['key'] for s in series}) == len(series), 'series key collision'
-    passes_and_events(rows, subject_rows, stats)
+    passes_and_events(rows, subject_rows, stats,
+                      {it['key']: it['subcategory_ids'][0] for it in items if it['subcategory_ids']})
+    courses_of(rows, subject_rows, list(shards.read_shards(os.path.join(UDATA, 'courses'))), stats,
+               {m['sid']: m['label_he'] for m in PL.minted_rows()})
     rv = [dict(zip(REVIEW_COLS, (IDS.hash_key(f'{k}|{ik}'), k, ik, d, rids))) for k, ik, d, rids in review]
     rv.sort(key=lambda r: r['key'])
     assert len({r['key'] for r in rv}) == len(rv)
@@ -458,6 +665,14 @@ def build():
     shards.write_shards(os.path.join(DATA, 'archive_ids'), rows, 'key', shard_rows=200, built_by=BY)
     shards.write_shards(os.path.join(DATA, 'series'), series, 'key', shard_rows=200, built_by=BY)
     shards.write_shards(os.path.join(DATA, 'archive_review'), rv, 'key', shard_rows=200, built_by=BY)
+    # the pieces these items name that unified does not have (archive_place: dibur_title_new, ls_title)
+    minted = PL.minted_rows()
+    for m in minted:
+        m['key'] = IDS.hash_key('chasidut-piece|' + m['sid'])
+    minted.sort(key=lambda m: m['key'])
+    assert len({m['key'] for m in minted}) == len(minted), 'piece key collision'
+    shards.write_shards(os.path.join(DATA, 'pieces'), [{'key': m.pop('key'), **m} for m in minted], 'key',
+                        shard_rows=200, built_by=BY)
 
     hours = {it['key']: it['hours'] or 0 for it in items}
     sub_counts = collections.Counter(sub_method[s] or 'none' for s in subs)
@@ -482,6 +697,12 @@ def build():
             'dates': 'Gregorian date in the description checked by weekday and upload date, else a Hebrew date '
                      'or year > 5752 in the title or description (unified dates.late_dates); `added` is only a ceiling',
             'audio': 'data/r2 public_url when the copy is ok (the only URL source); none while pending, lost or failed',
+            'pieces': "archive_place.py: the maamar a subcategory or the title's ד\"ה names, matched to unified's "
+                      'pieces within the section (Torah Or, Likkutei Torah) or the Rebbe and year (dibur_subcategory, '
+                      'dibur_title), else a new piece in data/pieces (dibur_title_new); Likkutei Sichos by volume, '
+                      'parsha and sicha (ls_title); the hemshech maamar by unified hemshech.py (hemshech)',
+            'series_order': 'section_ord: a series most of whose rows are on a hemshech maamar, by the maamar '
+                            "section's ord, part, class date",
         },
         'map': {'categories': len(amap['categories']), 'subcategories_hand': len(amap['subcategories']),
                 'items_hand': len(amap['items']),
@@ -499,6 +720,10 @@ def build():
         'same_as_demoted_speaker_differs': stats['demoted_speaker_differs'],
         'quality': {k[8:]: v for k, v in sorted(stats.items()) if k.startswith('quality_')},
         'audio_status': {k[6:]: v for k, v in sorted(stats.items()) if k.startswith('audio_')},
+        'piece_method': dict(sorted(collections.Counter(r['piece_method'] or 'none' for r in rows).items())),
+        'pieces_minted': dict(sorted(collections.Counter(m['method'] for m in minted).items())),
+        'hemshech_method': dict(sorted(collections.Counter(r['hemshech_method'] or 'none' for r in rows
+                                                           if r['hemshech_key']).items())),
         'part_no_rows': sum(1 for r in rows if r['part_no']),
         'part_no_method': dict(sorted(collections.Counter(r['part_no_method'] or 'none' for r in rows).items())),
         'area': {k[5:]: v for k, v in sorted(stats.items()) if k.startswith('area_')},
@@ -558,7 +783,61 @@ def section_ranks(subject_rows):
     return out
 
 
-def passes_and_events(rows, subject_rows, stats):
+COURSE_SECTION_WORKS = ('derech_mitzvosecha',)    # works whose sections unified keys section courses on
+
+
+def course_key_of(r, parent):
+    """(course_key, method) of one chasidut row by unified courses.py's keys, or ('', ''): a row with a pass, with no
+    speaker or of `genre:ideas` is in no course here (a pass is its own course, `pass_course`). The piece (`p:`), the
+    Derech Mitzvosecha section (`c:`, the one unified keys section courses on), the farbrengen's event (`e:`), else the
+    deepest work and the year facet (`w:`, only with a year: unified keys work_year on a year or a series)."""
+    if r['pass_key'] or r['unified_speaker_id'] is None or 'genre:ideas' in r['genre']:
+        return '', ''
+    if r['piece']:
+        return f"p:{r['piece'][0]}", 'piece'
+    secs = [x for x in r['section'] if x.split(':')[1] in COURSE_SECTION_WORKS]
+    if len(secs) == 1:
+        return f'c:{secs[0]}', 'section'
+    if r['event_key']:
+        return f"e:{r['event_key']}", 'event'
+    ws = [x for x in r['work'] if not any(o != x and o.startswith(x + '/') for o in r['work'])]
+    if len(ws) == 1 and len(r['year']) == 1:
+        return f'w:{ws[0]}:{r["year"][0]}', 'work_year'
+    return '', ''
+
+
+def courses_of(rows, subject_rows, ucourses, stats, minted_labels=None):
+    """Fill course_* (reb-shlomo-kaplan replan item 1): the row's course by unified's key rule (course_key_of), its id
+    the hash unified gives the same speaker and key ('course|<speaker>|<course_key>'), so a chasidut row joins the
+    speaker's existing HM/otzer course (`course_join` existing) or starts one (new); `course_name` the existing course's
+    name, else the label of what it is keyed on (the piece, section, work and year; an event: its occasion and year)."""
+    have = {u['key']: u for u in ucourses}
+    label = {r['sid']: r['label_he'] or '' for r in subject_rows}
+    label.update(minted_labels or {})        # the pieces archive_place.py added (data/pieces)
+    parent = {r['sid']: r['parent_sid'] for r in subject_rows}
+    for r in rows:
+        ck, how = course_key_of(r, parent)
+        if not ck:
+            continue
+        key = IDS.hash_key(f'course|{r["unified_speaker_id"]}|{ck}')
+        if key in have:
+            name, join = have[key]['name'] or '', 'existing'
+        else:
+            join = 'new'
+            if how in ('piece', 'section'):
+                name = label.get(ck[2:], '')
+            elif how == 'work_year':
+                w, y = ck[2:].rsplit(':year:', 1)
+                name = f"{label.get(w, '')} {label.get('year:' + y, '')}".strip()
+            else:
+                occ = sorted(r['cal'], key=lambda c: ('-' not in c, c))     # the occasion: a day before a month
+                yl = label.get(f"year:{r['taught_year']}", '')
+                name = f"{label.get(occ[0], '') if occ else ''} {yl}".strip()
+        r['course'], r['course_key'], r['course_method'], r['course_join'], r['course_name'] = key, ck, how, join, name
+        stats[f'course_{how}_{join}'] += 1
+
+
+def passes_and_events(rows, subject_rows, stats, sub_of=None):
     """Fill pass_* (archive_rules.passes) and event_* on the rows, in place.
 
     pass: per speaker and work (the most specific work of the row that has sections), in class-date order: the class
@@ -575,7 +854,10 @@ def passes_and_events(rows, subject_rows, stats):
     event: a farbrengen (`genre:farbrengen`) with an occasion (its most specific `cal` sid: a day before a month) and a
     class year (`taught_year`): `<speaker>:<occasion>:<year>`, method `occasion_year`. The parts of one farbrengen
     share it."""
+    sub_of = sub_of or {}
     ranks = section_ranks(subject_rows)
+    U = AR.unified()
+    label = {r['sid']: (r['label_he'] or '', r.get('label_en') or '') for r in subject_rows}
     by_sw = collections.defaultdict(list)
     for r in rows:
         if r['unified_speaker_id'] is None:
@@ -633,21 +915,40 @@ def passes_and_events(rows, subject_rows, stats):
                     continue
                 how = 'date_in_pass'
             members[hit[0][0]].append((day, rk or 0, r['key'], r, how, hit[0][1]))
+        wl = label.get(f'work:{w}') or ({}, {})
         for pkey, mm in members.items():
+            # a pass is a course (series replan 2026-12 item 2): its id (`pass_course`, the course key rule of unified
+            # courses.py with course_key `pass:<pass_key>`), the work, the cycle (the speaker's passes through the work)
+            # and its name, the work's label and the year
+            yh = U.S.heb_num(year % 1000)
+            name = f'{wl[0]} {yh[:-1]}"{yh[-1]}' + (f' ({pkey.rsplit(".", 1)[1]})' if '.' in pkey.rsplit(':', 1)[1] else '')
+            name_en = f'{wl[1]} {year}' + (f' ({pkey.rsplit(".", 1)[1]})' if '.' in pkey.rsplit(':', 1)[1] else '') if wl[1] else ''
+            ckey = IDS.hash_key(f'course|{spk if spk is not None else 0}|pass:{pkey}')
             for i, (_d, _rk, _k, r, how, year) in enumerate(sorted(mm), 1):
                 r['pass_key'], r['pass_year'], r['pass_pos'], r['pass_method'] = pkey, year, i, how
+                r['pass_work'], r['pass_cycle'], r['pass_course'] = f'work:{w}', f'{w}:{spk}', ckey
+                r['pass_name'], r['pass_name_en'] = name, name_en
     # events: a farbrengen's speaker, occasion and class year. With no speaker the upload day is added, since rows of
     # different speakers share an occasion and year (occasion_year_upload_day). A part number seen twice in one key
     # means two or more evenings: in upload order (date_ceiling, then key) a repeated part starts the next evening,
     # keyed `.2`, `.3` (occasion_year_part_split, on every row of a split event).
+    # A speaker-less row whose title names one (`speaker_title`) is keyed on that name (`t:<name>`). A farbrengen with no
+    # class year or no occasion: its speaker, its occasion (else the site's subcategory, `sub<id>`, else its category)
+    # and its upload day (occasion_upload_day, farbrengen replan item 2).
     groups = collections.defaultdict(list)
     for r in rows:
-        if 'genre:farbrengen' not in r['genre'] or not r['taught_year'] or not r['cal']:
+        if 'genre:farbrengen' not in r['genre']:
             continue
         days = sorted(s for s in r['cal'] if not (len(s) == 6 and s[4:].isdigit()))
-        occ = (days or sorted(r['cal']))[0]
-        if r['unified_speaker_id']:
-            groups[(f'{r["unified_speaker_id"]}:{occ}:{r["taught_year"]}', 'occasion_year')].append(r)
+        occ = (days or sorted(r['cal']) or [''])[0]
+        spk = r['unified_speaker_id'] or (f't:{r["speaker_title"]}' if r['speaker_title'] else '')
+        if not r['taught_year'] or not occ:
+            if not r['date_ceiling']:
+                continue
+            place = occ or (f'sub{sub_of[r["key"]]}' if sub_of.get(r['key']) else 'cat')
+            groups[(f'{spk or 0}:{place}:{r["date_ceiling"]}', 'occasion_upload_day')].append(r)
+        elif spk:
+            groups[(f'{spk}:{occ}:{r["taught_year"]}', 'occasion_year')].append(r)
         else:
             groups[(f'0:{occ}:{r["taught_year"]}:{r["date_ceiling"] or ""}', 'occasion_year_upload_day')].append(r)
     for (key, method), rs in groups.items():
@@ -664,7 +965,8 @@ def passes_and_events(rows, subject_rows, stats):
         for i, ev in enumerate(evenings, 1):
             for r in ev:
                 r['event_key'] = key if i == 1 else f'{key}.{i}'
-                r['event_method'] = method if len(evenings) == 1 else 'occasion_year_part_split'
+                r['event_method'] = method if len(evenings) == 1 else (
+                    'occasion_upload_day_part_split' if method == 'occasion_upload_day' else 'occasion_year_part_split')
 
 
 if __name__ == '__main__':

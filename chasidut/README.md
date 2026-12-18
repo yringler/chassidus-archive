@@ -23,7 +23,9 @@ This project catalogs **video.chasidut.net**, the video archive behind chasidut.
 | All counts of this build | `data/summary.json` |
 | Column definitions and the shard format | [data/README.md](data/README.md) |
 | How to recapture (URLs, rate, expected counts, quirks); captures not committed | [raw/README.md](raw/README.md) |
-| **In the archive** (pipeline d1-15): each item's archive ids (speaker, subject sids, series, part, class date, language, R2 audio URL, the archive recording it is), every derived one with its method; the site's series; the review queue; the hand map of categories and subcategories to subjects | `data/archive_ids/`, `data/series/`, `data/archive_review/`, `data/archive_ids.json`, `data/archive_map.json`, [docs/archive-ingest.md](docs/archive-ingest.md) |
+| **In the archive** (pipeline d1-15): each item's archive ids (speaker, subject sids, series, part, class date, language, R2 audio URL, the archive recording it is), every derived one with its method; the maamar, hemshech maamar, course and event each item is; the site's series and what each is (`shape`); the maamarim and sichos unified has no piece for; the review queue; the hand map of categories and subcategories to subjects | `data/archive_ids/`, `data/series/`, `data/pieces/`, `data/archive_review/`, `data/archive_ids.json`, `data/archive_map.json`, [docs/archive-ingest.md](docs/archive-ingest.md) |
+| **Readable R2 layout**: each item's R2 key in folders (speaker / work / section / series) with English or transliterated names, the method of each part, the hand names, the transliteration rule; the planned moves from the flat staging keys | `data/r2_layout/`, `data/r2_layout.json`, `data/layout_names.json`, [docs/r2-layout.md](docs/r2-layout.md) |
+| **Audio in R2**: every live mp3 copied byte for byte (12,064) plus 32 made from the mp4, 188.5 GB at `https://chassidus.torahlearningtools.com/chasidutnet/audio/…`; per item: key, public URL, size, sha256/md5, method, source; 8 lost; how to resume, recopy and relocate | `data/r2/`, `data/r2.json`, [docs/r2.md](docs/r2.md) |
 | **Resync** (new, removed and edited items since the last sync, from the committed data; ~10 min): commands, costs, what each step catches, how to check the run | [docs/resync.md](docs/resync.md), `data/sync_state.json` |
 
 ## How to update
@@ -63,6 +65,20 @@ python3 -I chasidut/scripts/build.py update
 | `scripts/audio_check.py` | Draws the stratified sample (seed 20261217), fetches stretches of the site and archive mp3s by Range request, compares loudness envelopes; writes `data/audio_checks/` and `audio_checks.json`. `--hm-pass`: the two-stage pass of every unmatched non-Deitsch item against HM; writes `data/hm_pass/` and `hm_pass.json` |
 | `scripts/test_build.py` | Parser tests on template snippets and checks of the committed tables |
 | `scripts/sums.py` | Writes `raw/SHA256SUMS` (folder digests) |
-| `scripts/archive_ids.py` | `data/items/` + `archive_map.json` + `data/r2/` + `data/overlap_items/` + unified's vocabulary → `data/archive_ids/`, `data/series/`, `data/archive_review/`, `archive_ids.json` ([docs/archive-ingest.md](docs/archive-ingest.md)); then `npm run build:data` in `sites/` |
-| `scripts/archive_rules.py` | The ingest's rules (subcategory → sids, bare Hebrew years, "חלק n", dates from descriptions, quality, language word); tests in `scripts/test_archive_ids.py` |
+| `scripts/archive_ids.py` | `data/items/` + `archive_map.json` + `data/r2/` + `data/overlap_items/` + unified's vocabulary → `data/archive_ids/`, `data/series/`, `data/pieces/`, `data/archive_review/`, `archive_ids.json` ([docs/archive-ingest.md](docs/archive-ingest.md)); reads `data/overrides/` when present; then `npm run build:data` in `sites/` |
+| `scripts/archive_place.py` | The maamar an item studies: its subcategory's or title's ד"ה against unified's pieces, Likkutei Sichos volume and sicha, the hemshech maamar by unified's `hemshech.py`; new pieces for `data/pieces/` |
+| `scripts/archive_rules.py` | The ingest's rules (subcategory → sids, bare Hebrew years, "חלק n", dates from descriptions, quality, language word, ד"ה words, Likkutei Sichos volume, 'שנת' and short years, a farbrengen's speaker from its title); tests in `scripts/test_archive_ids.py` |
+| `scripts/r2_layout.py` | `data/items/` + `archive_ids/` + `series/` + unified's subjects and speakers + `layout_names.json` → `data/r2_layout/`, `r2_layout.json` (keeps committed keys; prints the planned moves); tests in `scripts/test_r2_layout.py` ([docs/r2-layout.md](docs/r2-layout.md)) |
 | `scripts/resync.py` | `fetch.py update`: the resync against the committed data into `raw/update/` ([docs/resync.md](docs/resync.md)); `build.py update` merges it |
+| `scripts/upload.py` | Copies the live mp3s (and mp3s made from the mp4 where the mp3 is dead) into R2 under `chasidutnet/`, resumable (`run`); moves staged objects to their `data/r2_layout/` keys (`relocate`); `build` writes `data/r2/` and `r2.json` ([docs/r2.md](docs/r2.md)) |
+| `scripts/r2keys.py` | The R2 key rules shared by upload and ingest: flat staging key, layout-map lookup (`target_key`), public URL, Content-Disposition |
+
+## Audio in R2
+
+Owner decision 2026-12-17: the site's mp3s are copied into the archive's R2 bucket **unmodified** (no re-encode, no retag), no videos; where the mp3 is dead and the mp4 alive, an mp3 is made from the mp4. Done 2026-12-17: **12,096 items in R2, 188.5 GB** (12,064 byte-identical copies, 32 `from_mp4`), 0 failed, 8 lost (neither file alive). Each object sits at its readable key from `data/r2_layout/`; `data/r2/` gives every item's current `r2_key` and `public_url` (sites and the ingest read them there, never build them). Details, checks and how to resume, recopy after a resync, or relocate: [docs/r2.md](docs/r2.md).
+
+```sh
+set -a; . <r2 env file>; set +a
+python3 -I chasidut/scripts/upload.py run        # resumable; copies new or changed items
+python3 -I chasidut/scripts/upload.py build      # data/r2/, data/r2.json
+```

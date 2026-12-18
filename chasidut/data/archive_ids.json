@@ -8,50 +8,61 @@
   "parts":"the last 'חלק n' of the title (title_chelek), else a trailing '- n' shared with distinct numbers by 2+ titles of the series (title_dash_run)",
   "areas":"archive_map.json: a hand-made area per subcategory of a category with areas (subcategory_map), or per item (item_map)",
   "dates":"Gregorian date in the description checked by weekday and upload date, else a Hebrew date or year > 5752 in the title or description (unified dates.late_dates); `added` is only a ceiling",
-  "audio":"data/r2 public_url when the copy is ok (the only URL source); none while pending, lost or failed"
+  "audio":"data/r2 public_url when the copy is ok (the only URL source); none while pending, lost or failed",
+  "pieces":"archive_place.py: the maamar a subcategory or the title's ד\"ה names, matched to unified's pieces within the section (Torah Or, Likkutei Torah) or the Rebbe and year (dibur_subcategory, dibur_title), else a new piece in data/pieces (dibur_title_new); Likkutei Sichos by volume, parsha and sicha (ls_title); the hemshech maamar by unified hemshech.py (hemshech)",
+  "series_order":"section_ord: a series most of whose rows are on a hemshech maamar, by the maamar section's ord, part, class date"
  },
  "map":{
   "categories":29,
-  "subcategories_hand":212,
-  "items_hand":24,
+  "subcategories_hand":215,
+  "items_hand":32,
   "subcategories_by_method":{
    "none":9,
-   "subcategory_map":212,
-   "subcategory_rule":476
+   "subcategory_map":215,
+   "subcategory_rule":473
   }
  },
  "subject_method":{
-  "category_map":1031,
-  "item_map":24,
-  "none":503,
-  "subcategory_map":4175,
-  "subcategory_rule":6233,
+  "category_genre":13,
+  "category_map":1030,
+  "item_map":32,
+  "none":489,
+  "subcategory_map":4263,
+  "subcategory_rule":6139,
   "title_classifier":138
  },
  "sids_by_method":{
-  "category_map":10633,
-  "farbrengen_class_year":902,
-  "item_map":24,
-  "subcategory_map":5019,
-  "subcategory_rule":6526,
-  "subject_parent":8442,
-  "title_classifier":1589,
+  "category_genre":1504,
+  "category_map":10632,
+  "dibur_subcategory":110,
+  "dibur_title":639,
+  "dibur_title_new":194,
+  "farbrengen_class_year":992,
+  "hemshech":76,
+  "hemshech_maamar":87,
+  "item_map":36,
+  "ls_title":383,
+  "piece_section":26,
+  "subcategory_map":5222,
+  "subcategory_rule":6421,
+  "subject_parent":9085,
+  "title_classifier":1588,
   "title_day":791,
-  "work_genre":1987,
+  "work_genre":1597,
   "work_parent":65,
-  "work_rebbe":1432
+  "work_rebbe":1115
  },
  "facet_rows":{
-  "rebbe":7205,
-  "work":7502,
-  "section":5848,
+  "rebbe":7217,
+  "work":7655,
+  "section":6352,
   "parsha":1066,
-  "cal":3030,
-  "year":1563,
-  "genre":3124,
+  "cal":3068,
+  "year":1616,
+  "genre":4280,
   "topics":2651,
   "persons":40,
-  "piece":526
+  "piece":1761
  },
  "unknown_sids_dropped":{
   "sec:derech_chaim:21":3,
@@ -86,22 +97,26 @@
   "desc_gregorian_weekday":5123,
   "desc_hebrew_date":428,
   "desc_hebrew_year":616,
-  "none":3128,
+  "desc_short_year":47,
+  "none":3001,
   "title_bare_year":171,
   "title_hebrew_date":73,
-  "title_hebrew_year":2175
+  "title_hebrew_year":2175,
+  "title_shnas_year":79,
+  "title_short_year":1
  },
  "spoken_lang_method":{
   "archive_match":802,
   "none":2651,
+  "series_majority":271,
   "speaker_majority":6792,
   "text_language_word":1859
  },
  "spoken_lang":{
   "en":118,
-  "he":7548,
-  "none":2651,
-  "yi":1787
+  "he":7555,
+  "none":2380,
+  "yi":2051
  },
  "same_as":{
   "audio_hm":{
@@ -137,13 +152,32 @@
  },
  "audio_status":{
   "lost":8,
-  "ok":480,
-  "pending":11616
+  "ok":12096
  },
- "part_no_rows":7017,
+ "piece_method":{
+  "dibur_subcategory":110,
+  "dibur_title":639,
+  "dibur_title_new":194,
+  "hemshech":76,
+  "item_map":1,
+  "ls_title":175,
+  "none":10343,
+  "subcategory_map":299,
+  "subcategory_rule":267
+ },
+ "pieces_minted":{
+  "dibur_title_new":52,
+  "ls_title":49
+ },
+ "hemshech_method":{
+  "none":5,
+  "opening":75,
+  "opening_unquoted":15
+ },
+ "part_no_rows":6945,
  "part_no_method":{
-  "none":5087,
-  "title_chelek":6737,
+  "none":5159,
+  "title_chelek":6665,
   "title_dash_run":280
  },
  "area":{
@@ -158,15 +192,16 @@
   "tefila_mitzvos":329
  },
  "series":{
-  "count":1715,
+  "count":1726,
   "by_method":{
-   "site_category_subcategory":1647,
+   "site_category_subcategory":1658,
    "site_category":63,
    "title_numbered_run":5
   },
   "by_order":{
-   "upload_order":1711,
-   "title_part":4
+   "upload_order":1720,
+   "title_part":4,
+   "section_ord":2
   },
   "largest":[190,180,137,111,110],
   "over_400":0,
@@ -187,28 +222,33 @@
   "passes":67,
   "works":{
    "held":8,
-   "not_held":33
+   "not_held":36
   }
  },
  "event":{
   "method":{
-   "none":11252,
-   "occasion_year":653,
-   "occasion_year_part_split":77,
-   "occasion_year_upload_day":122
+   "none":10967,
+   "occasion_upload_day":202,
+   "occasion_upload_day_part_split":2,
+   "occasion_year":815,
+   "occasion_year_part_split":86,
+   "occasion_year_upload_day":32
   },
-  "events":493,
-  "split_keys":11
+  "events":647,
+  "split_keys":15
  },
  "review":{
-  "hemshech_unplaced":95,
-  "no_subject":503,
+  "hemshech_unplaced":5,
+  "no_subject":489,
   "probable_same":159,
   "quality_deleted":37,
   "quality_no_audio":8,
   "quality_stub":42,
   "speaker_list_differs":350,
   "speaker_several":51,
-  "title_work_differs":28
+  "speaker_title":111,
+  "speaker_title_none":34,
+  "speaker_title_several":14,
+  "title_work_differs":27
  }
 }
