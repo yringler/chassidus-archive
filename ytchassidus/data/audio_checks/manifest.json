@@ -5,15 +5,15 @@
  "sorted_by":"n",
  "shard_rows":200,
  "rows":479,
- "bytes":228044,
+ "bytes":240326,
  "fields":[
   "n","stratum","vn","video_id","duration_s","speaker_id","role","picked_by","mode","src","id","delta","url","size","adur","yt_status","score","win_scores","win_offsets","verdict",
   "item_verdict","head_s","tail_s","mid_shift_s"
  ],
  "built_by":"ytchassidus/scripts/audio_check.py",
  "shards":[
-  {"file":"ids-000001-000200.jsonl","rows":200,"key_min":1,"key_max":200,"bytes":96860,"sha256":"527e75dbcdb15c26fbea7cba6413ae1dc994701b8065e605761ecdc300a16bca"},
-  {"file":"ids-000201-000400.jsonl","rows":200,"key_min":201,"key_max":400,"bytes":93110,"sha256":"d996ca576f2f7eae287fa7b0ba93e4f21a610baaee7c2a372ad7f54caee44997"},
-  {"file":"ids-000401-000479.jsonl","rows":79,"key_min":401,"key_max":479,"bytes":38074,"sha256":"fe0f84c929770a505cc7a89c439c4a80627a260775ffb0623e6e98d5c33f7235"}
+  {"file":"ids-000001-000200.jsonl","rows":200,"key_min":1,"key_max":200,"bytes":104766,"sha256":"6de220c7219b2d31ffac035f9a302ed95f9f9a31d21ec6e8c20ef948093e54a6"},
+  {"file":"ids-000201-000400.jsonl","rows":200,"key_min":201,"key_max":400,"bytes":96325,"sha256":"3b7d13a7de2793e000bbac4f29d95bf1b4716c9fddca9668a3a1d43ddaf823a0"},
+  {"file":"ids-000401-000479.jsonl","rows":79,"key_min":401,"key_max":479,"bytes":39235,"sha256":"f920f5e7a9119fb78277759e09225a8cc42ff3f99375ecfacbb9301276a69aa6"}
  ]
 }
