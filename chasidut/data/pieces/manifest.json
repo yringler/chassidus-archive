@@ -4,11 +4,11 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":200,
- "rows":105,
- "bytes":26603,
+ "rows":104,
+ "bytes":26315,
  "fields":["key","sid","label_he","owner","year","section","parent_sid","method","items"],
  "built_by":"chasidut/scripts/archive_ids.py",
  "shards":[
-  {"file":"ids-11033559835-1092952480220.jsonl","rows":105,"key_min":11033559835,"key_max":1092952480220,"bytes":26603,"sha256":"b166a86655080756de7649ab1f464c359baf8a6bf64eb517e57816eb54e1dfc3"}
+  {"file":"ids-11033559835-1092952480220.jsonl","rows":104,"key_min":11033559835,"key_max":1092952480220,"bytes":26315,"sha256":"4858e4791843dc680e4ad8d9553e546599c1edc989c8b86f4377dd8a53fbaa04"}
  ]
 }

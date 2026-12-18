@@ -5,7 +5,7 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":12104,
- "bytes":18725291,
+ "bytes":18725209,
  "fields":[
   "key","kind","id","unified_speaker_id","speaker_method","speaker_title","speaker_title_method","speaker_name","speaker_name_method","rebbe","work","section","parsha","cal","year","genre","topics","persons","piece","subject_methods",
   "subject_method","piece_method","hemshech_key","hemshech_maamar","hemshech_method","hemshech_matched","area","area_method","series_key","series_method","series_pos","part_no","part_no_method","taught_year","recorded_date","recorded_cal","date_precision","date_method","date_ceiling","date_ceiling_method",
@@ -55,7 +55,7 @@
   {"file":"ids-009038-009283.jsonl","rows":163,"key_min":9038,"key_max":9283,"bytes":260814,"sha256":"a718b532f3ddcd9bee9b6fe1a9a68e3d0b8b73cbee1d9b8065295e2d37cf92c5"},
   {"file":"ids-009284-009468.jsonl","rows":164,"key_min":9284,"key_max":9468,"bytes":260866,"sha256":"046d5275c0e16606dcf408541321d0b8378ce97b9d776a9d7b00f0bc38160a7a"},
   {"file":"ids-009469-009692.jsonl","rows":167,"key_min":9469,"key_max":9692,"bytes":261214,"sha256":"f33588a819e371f7878d8217b6f1f5819a41d9952e7e6fcfaddc1f20b0daa571"},
-  {"file":"ids-009693-009880.jsonl","rows":158,"key_min":9693,"key_max":9880,"bytes":260644,"sha256":"f6fbbe33563e1935157fb5c29c44c89f6b3059dab3f5075f1403aa8ebde613b7"},
+  {"file":"ids-009693-009880.jsonl","rows":158,"key_min":9693,"key_max":9880,"bytes":260562,"sha256":"6afe75a3fa28266ac1b64e18fbc52261be3bd277521d61c53f5a94a1a590457e"},
   {"file":"ids-009881-010093.jsonl","rows":161,"key_min":9881,"key_max":10093,"bytes":261627,"sha256":"dc307cea4912226ce01f3c5ad50d049a99859ad63b3ba3d17f4253b8ae03bcb6"},
   {"file":"ids-010094-010292.jsonl","rows":165,"key_min":10094,"key_max":10292,"bytes":260781,"sha256":"8a13c8acf4abb365ae34ea66cb97507761e5a63ed03a4d5fe8cf722363e23b99"},
   {"file":"ids-010293-010461.jsonl","rows":163,"key_min":10293,"key_max":10461,"bytes":262078,"sha256":"40cb6d45b250893d705a373df080c5d26dc317b3cf93fd55575a7e93013246ce"},
