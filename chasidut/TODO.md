@@ -29,6 +29,7 @@ What still needs a person, or is parked for later: open questions for the owner 
 
 ## Decided
 
+- 2026-12-18: Likkutei Torah's ששת ימים pieces joined into its three maamarim (unified `overrides/pieces.json`). A ד"ה that fits several pieces goes on the one its speaker teaches (`dibur_title_speaker`): R' Kaplan's 3 on (א). Speaker 59's 3 and R' Wechter's 2 stay unplaced.
 - 2026-12-18: a title's credit of one other speaker wins over the site's teacher list: the 14 rows on R' Deitch's list titled 'הרב ווכטר', 'הרב יוסף יצחק גורארי', 'הרב משה וואלבערג' moved (`speaker_title_over_list`).
 - 2026-12-18: `כי תצא מלחמה` (items 9866, 9872, 9880) is a typo for Likkutei Torah's `כי תצא למלחמה`.
 - 2026-12-18: subcategory 687 `אתה תצווה - תשנב` is the Rebbe's 5741 maamar ואתה תצוה.

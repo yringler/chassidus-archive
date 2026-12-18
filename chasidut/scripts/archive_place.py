@@ -16,6 +16,11 @@ Methods (rules and counts: docs/archive-ingest.md "Maamarim, hemshechim, Likkute
                       (2026-12-18) the same, when no piece agrees exactly but one agrees word for word as a spelling
                       variant (archive_rules.words_variant: 'תפד' / 'תפדה', 'נחש' / 'נחשת', 'תהי' / 'תהיה',
                       'תורה' / 'תורת'), so a mistyped title no longer mints a second piece
+  dibur_title_speaker, dibur_subcategory_speaker
+                      (2026-12-18, owner) several pieces fit the words equally (Likkutei Torah Tzav's three ששת ימים
+                      for a title that says only 'ששת ימים'), and of those the item's speaker has recordings on
+                      exactly one (unified recordings `piece_sid`): that one. A speaker who teaches one of them, the
+                      same maamar again; with none or two, the item stays unplaced as before
   dibur_title_other_section
                       (2026-12-18) Torah Or, Likkutei Torah: no piece of the item's section agrees, and exactly one
                       piece of another section of the work does, where the site files the maamar under a holiday
@@ -61,8 +66,10 @@ REBBE_OWNERS = ('rebbe', 'rayatz', 'rashab', 'maharash', 'tzemach_tzedek', 'admu
 class Placer:
     """State for one build: unified's pieces indexed by owner, the minted pieces, the hemshech rule."""
 
-    def __init__(self, U, subject_rows, piece_rows, known, parent_sid, hemshech_vocab):
+    def __init__(self, U, subject_rows, piece_rows, known, parent_sid, hemshech_vocab, speaker_pieces=None):
         self.U = U
+        self.speaker_pieces = speaker_pieces or {}   # unified speaker id -> {piece sid: recordings}
+        self.tied = []                               # _match's tied candidates when it answers AMBIGUOUS
         self.known = known
         self.parent_sid = parent_sid
         self.label = {r['sid']: r['label_he'] for r in subject_rows}
@@ -142,7 +149,7 @@ class Placer:
         return out
 
     # ------------------------------------------------------------ dibur: Torah Or, Likkutei Torah, the Rebbeim's maamarim
-    def dibur(self, key, title, sub_name, works, sections, rebbes, years):
+    def dibur(self, key, title, sub_name, works, sections, rebbes, years, speaker=None):
         """([(sid, method)], [sid to drop]): the item's maamar by the words of its subcategory, else of its title's
         ד"ה, within its section (Torah Or, Likkutei Torah, Or HaTorah) or its Rebbe's year (a maamarim category), else
         in another section of the work (dibur_title_other_section, which drops the site's section), else a new piece."""
@@ -185,7 +192,12 @@ class Placer:
                 if hit is None and wider:
                     hit = self._match(ws, wider, agree)
                 if hit == AMBIGUOUS:
-                    return [], []   # several pieces fit and none is plainly the maamar: neither place nor mint
+                    # several pieces fit and none is plainly the maamar: the one the speaker teaches, else neither
+                    # place nor mint
+                    used = [c for c in self.tied if self.speaker_pieces.get(speaker, {}).get(c[0])]
+                    if speaker is not None and len(used) == 1:
+                        return [(used[0][0], how + '_speaker')], []
+                    return [], []
                 if hit:
                     out = [(hit[0], how + suffix)]
                     if leaf and scope is None and hit[2]:
@@ -239,6 +251,7 @@ class Placer:
             plain = [c for c in best if c[0].split(':', 3)[3] == '_'.join(c[1])]
             if len(plain) == 1:
                 return plain[0]
+            self.tied = best
             return AMBIGUOUS
         return best[0] if best else None
 

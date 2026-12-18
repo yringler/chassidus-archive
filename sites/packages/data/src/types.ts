@@ -223,8 +223,10 @@ export type ChasidutPieceMethod = 'dibur_subcategory' | 'dibur_title' | 'dibur_t
   | 'subcategory_rule' | 'item_map' | 'category_map' | 'title_classifier'
   // 2026-12-18 (../../chasidut/docs/archive-ingest.md): the ד"ה matched a piece's opening by spelling variant
   // (`dibur_subcategory_variant`, `dibur_title_variant`, archive_rules.words_variant), or the one piece with that opening
-  // in another section of the same work (`dibur_title_other_section`).
-  | 'dibur_subcategory_variant' | 'dibur_title_variant' | 'dibur_title_other_section';
+  // in another section of the same work (`dibur_title_other_section`); or, of several pieces the words fit equally,
+  // the one the row's speaker has recordings on (`dibur_title_speaker`, `dibur_subcategory_speaker`).
+  | 'dibur_subcategory_variant' | 'dibur_title_variant' | 'dibur_title_other_section' | 'dibur_title_speaker'
+  | 'dibur_subcategory_speaker';
 export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous'
   | ChasidutPieceMethod
   // Added in pipeline d1-7 (unified/docs/external-sources.md): placed by an external maamar list; `hm_lehavin` a להבין as its own piece.

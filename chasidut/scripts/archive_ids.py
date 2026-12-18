@@ -38,7 +38,7 @@ FACETS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics'
 # strongest first: the item's subject_method is the strongest method among its sids
 METHOD_RANK = ['item_map', 'subcategory_map', 'subcategory_rule', 'category_map', 'title_classifier', 'title_day',
                'title_section', 'dibur_subcategory', 'dibur_title', 'dibur_subcategory_variant', 'dibur_title_variant',
-               'dibur_title_other_section', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar',
+               'dibur_title_speaker', 'dibur_subcategory_speaker', 'dibur_title_other_section', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar',
                'piece_section', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'category_genre',
                'farbrengen_class_year']
 # speaker matches made by the 2026-12-18 name rules (archive_rules.SpeakerNames); review kind speaker_name_match, with
@@ -295,7 +295,12 @@ def build():
     name_corpus = {n for it in items for t in (it['title_he'], it['description'])
                    for n, end in AR.title_speaker_spans(t) if end}
     spk_names = AR.SpeakerNames(list(shards.read_shards(os.path.join(UDATA, 'speakers'))), name_corpus)
-    PL = archive_place.Placer(U, subject_rows, piece_rows, known, parent_sid, hem_vocab)
+    # dibur_*_speaker: of several pieces that fit a ד"ה equally, the one the speaker's own recordings are on
+    speaker_pieces = collections.defaultdict(collections.Counter)
+    for r in shards.read_shards(os.path.join(UDATA, 'recordings')):
+        if r.get('piece_sid') and r.get('speaker_id') is not None:
+            speaker_pieces[r['speaker_id']][r['piece_sid']] += 1
+    PL = archive_place.Placer(U, subject_rows, piece_rows, known, parent_sid, hem_vocab, speaker_pieces)
     rows, gaps, review = [], collections.Counter(), []
     stats = collections.Counter()
     for it in sorted(items, key=lambda r: r['key']):
@@ -384,7 +389,7 @@ def build():
                     any(x[5:] in archive_place.DIBUR_WORKS for x in cur('work:')):
                 sub_name = subs[it['subcategory_ids'][0]]['name'] if it['subcategory_ids'] else ''
                 got, drop = PL.dibur(it['key'], it['title_he'], sub_name, cur('work:'), cur('sec:'), cur('rebbe:'),
-                                     cur('year:'))
+                                     cur('year:'), speaker=it['unified_speaker_id'])
                 for s0 in drop:     # dibur_title_other_section: the piece's section replaces the site's
                     sm.pop(s0, None)
                     stats['dibur_other_section_dropped'] += 1

@@ -5,14 +5,14 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":2679,
- "bytes":1798662,
+ "bytes":1798720,
  "fields":[
   "key","src","ext_id","list","book","rebbe","volume","volume_method","section_he","ord","kind","opening_he","opening_method","title_en","year","year_method","occasion_he","occasion_method","occasion_cal","occasion_parsha",
   "occasion_sids_method","url","same_as","same_as_method","piece_sid","piece_method","recordings"
  ],
  "built_by":"scripts/ext_sources.py via scripts/build.py",
  "shards":[
-  {"file":"ids-171536852-80464654877.jsonl","rows":200,"key_min":171536852,"key_max":80464654877,"bytes":132391,"sha256":"4eed2a4caf84fbd57c32a05312c0cc568468a11c08e7bf78b5ddf51f52ae0a44"},
+  {"file":"ids-171536852-80464654877.jsonl","rows":200,"key_min":171536852,"key_max":80464654877,"bytes":132449,"sha256":"7fc6d41ac6475e42322e24e4a294bb8a142d39cb6939ef71023b8ba436926c0a"},
   {"file":"ids-80858891157-169143472737.jsonl","rows":200,"key_min":80858891157,"key_max":169143472737,"bytes":134648,"sha256":"a429fd98fcab7cab22ef70f553f51c8bcb4e8b31f928da9995a4cfebfda94991"},
   {"file":"ids-169833692422-250590969412.jsonl","rows":200,"key_min":169833692422,"key_max":250590969412,"bytes":134646,"sha256":"8a1eae31d28d3b497e35dc67af00a55486e09b0f5672b45f23f88eced4265cae"},
   {"file":"ids-250844686885-335355092132.jsonl","rows":200,"key_min":250844686885,"key_max":335355092132,"bytes":134681,"sha256":"a08d5f084c459602f0fd421cce6be7c783b0c26aff91d14558dcd5d7f4f32be2"},
