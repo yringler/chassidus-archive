@@ -70,6 +70,7 @@ export const SRCS: Record<string, [string, string]> = {
   baras: ['Rabbi Baras’s archive', 'ארכיון הרב בראס'],
   zichronos: ['Zichronos of the Rebbe', 'זכרונות פון רבי׳ן'],
   mgourarie: ['Rabbi Gourarie’s Telegram channel', 'ערוץ הטלגרם של הרב גורארי'],
+  chasidut: ['chasidut.net', 'חסידות.נט'],
 };
 export const DURS: [string, string][] = [
   ['Under 10 min', 'עד 10 דק׳'],

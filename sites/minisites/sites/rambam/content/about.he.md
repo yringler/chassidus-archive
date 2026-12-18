@@ -17,4 +17,4 @@
 
 ## מקורות
 
-היכל מנחם (chassidus-content.com) ואוצר החסידות (otzerhachassidus.com), דרך הקטלוג המאוחד של הארכיון. כל הקלטה מקושרת לעמודה באתר המקור; כל הזכויות שמורות למגידי השיעור ולאתרי המקור. הקטלוג המלא נמצא ב[ארכיון](https://archive.shiurim.torahlearningtools.com/); כל הלימוד היומי נמצא ב[שיעורי היום](/yomi/).
+היכל מנחם (chassidus-content.com), אוצר החסידות (otzerhachassidus.com) וחסידות.נט (video.chasidut.net), דרך הקטלוג המאוחד של הארכיון. כל הקלטה מקושרת לעמודה באתר המקור; כל הזכויות שמורות למגידי השיעור ולאתרי המקור. הקטלוג המלא נמצא ב[ארכיון](https://archive.shiurim.torahlearningtools.com/); כל הלימוד היומי נמצא ב[שיעורי היום](/yomi/).

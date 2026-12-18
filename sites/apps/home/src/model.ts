@@ -134,6 +134,8 @@ export interface PageModel {
     sources: number;
     /** Recordings on both HM and otzer (tier-A `cross_site` clusters). */
     bothSites: number;
+    /** chasidut.net rows that are copies of a recording already here (index `c` set: a `chasidut_match` cluster). */
+    chasidutCopies: number;
   };
   /** At most four, by rank. */
   featured: RegistryEntry[];
@@ -211,6 +213,7 @@ export function deriveModel(r: RawInputs): PageModel {
       speakers: c.speakers,
       sources,
       bothSites: r.clusters.filter((k) => k.kind === 'cross_site').length,
+      chasidutCopies: countChasidutCopies(r.index),
     },
     featured,
     rotate: { otherwise: rot('otherwise'), beforeYomTov: rot('before_yom_tov') },
@@ -220,6 +223,12 @@ export function deriveModel(r: RawInputs): PageModel {
     mini,
     months: todayMonths(r.luach, bySid, links),
   };
+}
+
+function countChasidutCopies(index: RecordingIndex): number {
+  let n = 0;
+  for (let o = 0; o < index.n; o++) if (index.src[o] === 'chasidut' && index.c[o] != null) n++;
+  return n;
 }
 
 /** The build-time checks of docs/concept-landing.md#the-mini-site-slot. */

@@ -15,8 +15,8 @@ function about(ctx: Ctx, model: Model): string {
   return (
     `<h1>${ctx.ui(...S.about)}</h1>` +
     `<p>${ctx.ui(
-      `This archive lists ${ctx.count(c.recordings)} recorded shiurim in Chassidus, gathered from two public sites, Heichal Menachem (chassidus.com) and Otzer HaChassidus (otzerhachassidus.com), and from the archives of two teachers. Every recording has its own page, and every speaker, sefer, date, topic and series has a page that lists its recordings.`,
-      `ארכיון זה מונה ${ctx.count(c.recordings)} שיעורים מוקלטים בחסידות, שנאספו משני אתרים ציבוריים, היכל מנחם (chassidus.com) ואוצר החסידות (otzerhachassidus.com), ומהארכיונים של שני מגידי שיעור. לכל הקלטה יש עמוד משלה, ולכל מגיד שיעור, ספר, תאריך, נושא וסדרה יש עמוד המונה את הקלטותיו.`,
+      `This archive lists ${ctx.count(c.recordings)} recorded shiurim in Chassidus, gathered from three public sites, Heichal Menachem (chassidus.com), Otzer HaChassidus (otzerhachassidus.com) and chasidut.net (video.chasidut.net), from Zichronos of the Rebbe (zichronos.app), and from the archives of two teachers. Every recording has its own page, and every speaker, sefer, date, topic and series has a page that lists its recordings.`,
+      `ארכיון זה מונה ${ctx.count(c.recordings)} שיעורים מוקלטים בחסידות, שנאספו משלושה אתרים ציבוריים, היכל מנחם (chassidus.com), אוצר החסידות (otzerhachassidus.com) וחסידות.נט (video.chasidut.net), מזכרונות פון רבי׳ן (zichronos.app), ומהארכיונים של שני מגידי שיעור. לכל הקלטה יש עמוד משלה, ולכל מגיד שיעור, ספר, תאריך, נושא וסדרה יש עמוד המונה את הקלטותיו.`,
     )}</p>` +
     `<p>${ctx.ui(
       'The pages work without JavaScript. Audio plays in the page; every recording also links to its page on the source site.',
@@ -39,6 +39,7 @@ function data(ctx: Ctx, model: Model): string {
     row('from Rabbi Gurary’s archive', 'מהארכיון של הרב גורארי', c.by_src.gurari) +
     row('from Rabbi Baras’s archive', 'מהארכיון של הרב בארס', c.by_src.baras) +
     (c.by_src.mgourarie ? row('from Rabbi Gurary’s Telegram channel', 'מערוץ הטלגרם של הרב גורארי', c.by_src.mgourarie) : '') +
+    (c.by_src.chasidut ? row('from chasidut.net (video.chasidut.net)', 'מחסידות.נט (video.chasidut.net)', c.by_src.chasidut) : '') +
     (c.by_src.zichronos ? row('from Zichronos of the Rebbe (zichronos.app)', 'מזכרונות פון רבי׳ן (zichronos.app)', c.by_src.zichronos) : '') +
     row('Distinct recordings (copies folded)', 'הקלטות שונות (ללא עותקים)', c.canonical) +
     row('Hours', 'שעות', c.hours) +
@@ -51,13 +52,13 @@ function data(ctx: Ctx, model: Model): string {
     `</tbody></table>` +
     `<h2>${ctx.ui('The same recording', 'אותה הקלטה')}</h2>` +
     `<p>${ctx.ui(
-      'Some recordings are listed twice: on both sites, or twice on one site. Where the match is certain (the same file, or the same item), the copies are grouped; one is the main page and the others point to it. Lists show the main page only, with the number of copies.',
-      'חלק מההקלטות מופיעות פעמיים: בשני האתרים, או פעמיים באותו אתר. כשההתאמה ודאית (אותו קובץ או אותו פריט), העותקים מקובצים; אחד מהם הוא העמוד הראשי והאחרים מפנים אליו. הרשימות מציגות רק את העמוד הראשי, עם מספר העותקים.',
+      'Some recordings are listed twice: on two of the source sites, or twice on one site. Where the match is certain (the same file, or the same item), the copies are grouped; one is the main page and the others point to it. Lists show the main page only, with the number of copies.',
+      'חלק מההקלטות מופיעות פעמיים: בשניים מאתרי המקור, או פעמיים באותו אתר. כשההתאמה ודאית (אותו קובץ או אותו פריט), העותקים מקובצים; אחד מהם הוא העמוד הראשי והאחרים מפנים אליו. הרשימות מציגות רק את העמוד הראשי, עם מספר העותקים.',
     )}</p>` +
     `<h2>${ctx.ui('Years', 'שנים')}</h2>` +
     `<p>${ctx.ui(
-      'A year on a recording is the year of the text being taught (the year a maamar or sicha was said), not the year the class was given. Neither source site records when a class was given.',
-      'שנה המופיעה בהקלטה היא שנת הטקסט הנלמד (השנה שבה נאמר המאמר או השיחה), ולא השנה שבה נמסר השיעור. אף אחד מאתרי המקור אינו מציין מתי נמסר השיעור.',
+      'A year on a recording is the year of the text being taught (the year a maamar or sicha was said), not the year the class was given. For most recordings the source sites do not record when the class was given.',
+      'שנה המופיעה בהקלטה היא שנת הטקסט הנלמד (השנה שבה נאמר המאמר או השיחה), ולא השנה שבה נמסר השיעור. ברוב ההקלטות אתרי המקור אינם מציינים מתי נמסר השיעור.',
     )}</p>` +
     `<h2>${ctx.ui('What is not known', 'מה אינו ידוע')}</h2>` +
     `<p>${ctx.ui(
@@ -77,6 +78,8 @@ function credits(ctx: Ctx, model: Model): string {
     `<p>${ctx.ui('The recordings and their catalog come from:', 'ההקלטות והקטלוג שלהן מגיעים מ:')}</p><ul>` +
     `<li><a href="https://chassidus.com/" rel="noopener external">${ctx.ui('Heichal Menachem', 'היכל מנחם')}</a> (chassidus.com)</li>` +
     `<li><a href="https://otzerhachassidus.com/" rel="noopener external">${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}</a> (otzerhachassidus.com)</li>` +
+    (model.manifest.counts.by_src.chasidut ? `<li><a href="http://video.chasidut.net/" rel="noopener external">${ctx.ui('chasidut.net', 'חסידות.נט')}</a> (video.chasidut.net)</li>` : '') +
+    (model.manifest.counts.by_src.zichronos ? `<li><a href="https://zichronos.app/" rel="noopener external">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a> (zichronos.app)</li>` : '') +
     (g ? `<li>${ctx.ui('The archive of', 'הארכיון של')} ${ctx.link(g)}</li>` : '') +
     (b ? `<li>${ctx.ui('The archive of', 'הארכיון של')} ${ctx.link(b)}</li>` : '') +
     `</ul><p>${ctx.ui(

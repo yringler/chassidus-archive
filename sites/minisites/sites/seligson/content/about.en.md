@@ -17,3 +17,5 @@ Reb Michoel Seligson tells stories and insights of the Rebbe that he saw and hea
 ## Sources
 
 The stories, their descriptions, parts and the index are from [zichronos.app](https://zichronos.app/), Rabbi Seligson's own site, and every recording links back to its page there. The audio plays from zichronos.app's own hosts. The look of this site is its own. Where a story is filed in the year comes from the site's own rule for titles and from his index (see the data documentation of the archive).
+
+His classes come from the archive's catalog, most of them from Heichal Menachem (chassidus.com), with a farbrengen and a talk from chasidut.net (video.chasidut.net). Each links to its page on the source site.
