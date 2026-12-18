@@ -131,10 +131,46 @@ def load_state(ov):
     return st
 
 
+_SAVE_LOCK = threading.Lock()
+
+
 def save_local(state, lock):
-    with lock:
-        snap = {str(n): r for n, r in state.items() if r['state'] != 'pending' or r['verdict']}
-    AC.save_json(LOCAL_STATE, snap, indent=None)
+    """One writer at a time: worker threads share state.json.tmp, and on Windows a rename over a file another
+    thread is writing fails (WinError 32; batch 3 of the first full run stopped on it)."""
+    with _SAVE_LOCK:
+        with lock:
+            snap = {str(n): r for n, r in state.items() if r['state'] != 'pending' or r['verdict']}
+        AC.save_json(LOCAL_STATE, snap, indent=None)
+
+
+def adopt_leftovers(audio, state):
+    """Batch folders left by a stopped run -> [(batch_no, folder, {n: path})]: every file whose row is still
+    downloaded or compared in that batch and whose size and SHA-256 match the row, so compare and upload can
+    finish without downloading it again. Unusable files are deleted; an empty folder is removed."""
+    by_vid = {r['video_id']: n for n, r in state.items()}
+    out = []
+    dirs = [d for d in audio.glob('batch-*') if d.is_dir() and d.parent == audio]
+    for d in sorted(dirs, key=lambda d: d.name):
+        try:
+            bno = int(d.name.split('-', 1)[1])
+        except ValueError:
+            continue
+        files = {}
+        for f in sorted(d.iterdir()):
+            n = by_vid.get(f.name.split('.', 1)[0])
+            r = state.get(n) if n is not None else None
+            ok = (f.is_file() and not f.name.endswith(('.out.mp3', '.part', '.tmp', '.ytdl')) and r is not None
+                  and r['state'] in ('downloaded', 'compared') and r['batch'] == bno
+                  and r['yt_bytes'] == f.stat().st_size and file_hashes(f)[0] == r['yt_sha256'])
+            if ok:
+                files[n] = f
+            elif f.is_file():
+                f.unlink()
+        if files:
+            out.append((bno, d, files))
+        else:
+            shutil.rmtree(d)
+    return out
 
 
 def write_pass(state):
@@ -456,10 +492,6 @@ def run(a, client=None, downloader=None):
     if audio == ROOT or ROOT in audio.parents:
         sys.exit('--audio must be outside the repository (audio is never committed)')
     audio.mkdir(parents=True, exist_ok=True)
-    for old in audio.glob('batch-*'):   # left by an interrupted run: its videos are downloaded again
-        if old.is_dir() and old.parent == audio:
-            say(f'removing {old.name} left by an interrupted run')
-            shutil.rmtree(old)
     r2 = None
     if not a.no_upload:
         if client is None:
@@ -473,6 +505,10 @@ def run(a, client=None, downloader=None):
             r = state.get(int(k))
             if r and r['state'] not in ('uploaded', 'skipped_copy') and f.get('state') in ('uploaded', 'skipped_copy'):
                 r.update({c: f.get(c, r[c]) for c in f}, updated=now(), error=None)
+    say('checking batch folders left by a stopped run...')
+    leftovers = adopt_leftovers(audio, state)   # finished first: compare and upload, no download
+    for bno, d, fs in leftovers:
+        say(f'{d.name}: {len(fs)} downloaded videos kept (size and SHA-256 match) to finish')
     say('loading candidates (committed data of every source)...')
     C = AC.Cands()
     arch = AC.Archive(ffmpeg)
@@ -481,22 +517,30 @@ def run(a, client=None, downloader=None):
     download = downloader or (lambda vid, d: yt_download(vid, d, ffmpeg))
     stop = False
     try:
-        for bi in range(a.batches):
+        for bi in range(a.batches + len(leftovers)):
             if stop:
                 break
-            batch_no = max([r['batch'] or 0 for r in state.values()] + [0]) + 1
-            todo, est = select(state, order, budget, a.no_upload, out_kbps)
-            if not todo:
-                say('nothing left to do')
-                break
-            bdir = audio / f'batch-{batch_no}'
-            say(f'batch {batch_no}: {len(todo)} videos, {sum(state[n]["duration_s"] for n in todo) / 3600:.0f} h, '
-                f'~{est / 1e9:.1f} GB estimated')
+            resumed = bool(leftovers)
+            if resumed:
+                batch_no, bdir, files = leftovers.pop(0)
+                todo = sorted(files)
+                say(f'batch {batch_no}: resuming {len(todo)} downloaded videos (no download)')
+            else:
+                batch_no = max([r['batch'] or 0 for r in state.values()] + [0]) + 1
+                todo, est = select(state, order, budget, a.no_upload, out_kbps)
+                if not todo:
+                    say('nothing left to do')
+                    break
+                bdir = audio / f'batch-{batch_no}'
+                say(f'batch {batch_no}: {len(todo)} videos, {sum(state[n]["duration_s"] for n in todo) / 3600:.0f} h, '
+                    f'~{est / 1e9:.1f} GB estimated')
+                files = {}
             log = {'batch': batch_no, 'started': now(), 'videos': len(todo), 'downloaded': 0, 'gone': 0, 'failed': 0,
-                   'compared': 0, 'uploaded': 0, 'skipped_copy': 0, 'upload_failed': 0, 'yt_bytes': 0}
-            files, fails, last = {}, 0, 0.0
-            # 1. download
-            for i, n in enumerate(todo):
+                   'compared': 0, 'uploaded': 0, 'skipped_copy': 0, 'upload_failed': 0, 'yt_bytes': 0,
+                   'resumed': resumed}
+            fails, last = 0, 0.0
+            # 1. download (a resumed batch has its files already)
+            for i, n in enumerate([] if resumed else todo):
                 r = state[n]
                 free = shutil.disk_usage(audio).free
                 if free < a.min_free_gb * 1e9:

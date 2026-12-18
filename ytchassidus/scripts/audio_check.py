@@ -492,7 +492,14 @@ def save_json(p, obj, indent=0):
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(p.suffix + '.tmp')
     tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=indent, sort_keys=True), encoding='utf-8')
-    os.replace(tmp, p)
+    for wait in (0.2, 0.5, 1, 2, 5, None):   # Windows: antivirus or the indexer can hold the file for a moment
+        try:
+            os.replace(tmp, p)
+            return
+        except PermissionError:
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
 def load_sample():

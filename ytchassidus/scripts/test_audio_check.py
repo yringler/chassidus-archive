@@ -103,6 +103,13 @@ class FakeS3:
 @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'needs ffmpeg')
 class Batch(unittest.TestCase):
     def test_one_batch(self):
+        self._batch(crash_first=False)
+
+    def test_resume_after_crash(self):
+        """Uploads crash (batch 3 of the first full run): the next run finishes the kept files without downloading."""
+        self._batch(crash_first=True)
+
+    def _batch(self, crash_first):
         try:
             import botocore  # noqa: F401
         except ImportError:
@@ -154,8 +161,22 @@ class Batch(unittest.TestCase):
             ap = argparse.ArgumentParser()
             AP.add_args(ap)
             a = ap.parse_args(['--audio', str(tmp / 'audio'), '--only', ','.join(map(str, ns)), '--workers', '2'])
+            dl = fake_download
+            if crash_first:
+                class Crash(BaseException):
+                    pass
+
+                class CrashS3(FakeS3):
+                    def put_object(self, *args, **kw):
+                        raise Crash()
+                with self.assertRaises(Crash):
+                    AP.run(a, client=CrashS3(), downloader=fake_download)
+                self.assertEqual(len(list((tmp / 'audio').glob('batch-*'))), 1)   # the downloads are kept
+
+                def dl(vid, outdir):
+                    raise AssertionError('a resumed batch downloads nothing')
             s3 = FakeS3()
-            AP.run(a, client=s3, downloader=fake_download)
+            AP.run(a, client=s3, downloader=dl)
             rows = {r['n']: r for r in shards.read_shards(str(tmp / 'audio_pass'))}
             r0, r1, r2 = (rows[n] for n in ns)
             self.assertEqual((r0['verdict'], r0['state']), ('same', 'skipped_copy'))
