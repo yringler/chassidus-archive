@@ -17,7 +17,7 @@ One batch (`--batches N` of them, default 1, so the owner can commit and push be
      of n (oldest first; --sample: the sample's videos only, --only: given n), until the batch's estimated disk use
      (duration x EST_YT_KBPS / 8) reaches --budget-gb. A video already compared and only waiting for
      its upload is re-downloaded but not compared again.
-  1. download, one video at a time, YT_GAP_S s apart at least: yt-dlp -f YT_FORMAT (opus first) into
+  1. download, one video at a time, YT_GAP_S s apart at least: yt-dlp -f YT_FORMAT (opus format 250 first) into
      DIR/batch-<k>/ (`--js-runtimes node` only if node is installed; no cookies, no other client, no proxy).
      A bot check or HTTP 429 stops downloading at once (the batch goes on with what it has; the run then ends);
      a video YouTube no longer serves is `gone`; any other failure is retried twice (YT_RETRY_WAIT) and then
@@ -69,8 +69,8 @@ STAGING = R2_ROOT + 'staging/'
 MANIFEST_KEY = R2_ROOT + 'catalog/manifest.json'
 PUBLIC_BASE = 'https://chassidus.torahlearningtools.com/'
 CHANNEL = 'https://www.youtube.com/@chassidus'
-YT_FORMAT = 'bestaudio[acodec=opus]/bestaudio'
-EST_YT_KBPS = 160                              # YouTube's opus stream (format 251) is ~130-160 kbit/s for speech
+YT_FORMAT = '250/bestaudio[acodec=opus][abr<=100]/bestaudio[acodec=opus]/bestaudio'   # opus ~70 kbit/s first: plenty for a 64 kbps mono mp3, half of 251's size
+EST_YT_KBPS = 85                               # format 250 is ~70 kbit/s (VBR); budget with a margin
 OUTPUT = 'mp3'                                 # owner, 2026-12-18; 'original' = upload the downloaded stream as is
 MP3_KBPS, MP3_RATE = 64, 44100
 METHOD = {'mp3': 'derived_from_youtube_audio', 'original': 'youtube_audio_as_is'}

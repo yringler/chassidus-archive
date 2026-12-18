@@ -48,7 +48,7 @@ git pull
 py ytchassidus\scripts\audio_check.py run --dry-run --batches 3
 ```
 
-It prints the next batches (videos, their `n` range, audio hours, estimated GB) and how much is left. The whole channel is about 12,800 videos, 10,500 hours: at 50 GB a batch, about **15 batches**.
+It prints the next batches (videos, their `n` range, audio hours, estimated GB) and how much is left. The whole channel is about 12,800 videos, 10,500 hours: at 50 GB a batch, about **8 batches**.
 
 Optional offline self-test (about a minute, no network): `py ytchassidus\scripts\test_audio_check.py`.
 
@@ -84,14 +84,14 @@ Those are the only files the run changes in the repository: the per-video status
 
 ## How long, how much
 
-Rough figures for a 50 GB batch (about 690 hours of audio, 600–850 videos) on a home connection of ~100 Mbit/s down, ~20 Mbit/s up. They depend on your line; the first batch will tell.
+Rough figures for a 50 GB batch (about 1,300 hours of audio, 1,300–1,700 videos) on a home connection of ~100 Mbit/s down, ~20 Mbit/s up. They depend on your line; the first batch will tell.
 
 | Step | Per batch | Whole channel |
 |---|---|---|
-| Download from YouTube (opus, ~130–160 kbit/s; at least 5 s between videos) | 50 GB, ~1.5–2 h | ~600–750 GB, read and deleted in batches |
-| Compare (HTTP Range reads of the archive files on chasidut.net, HM, otzer, R2: ~15–25 MB a video) | ~15 GB, ~1 h | ~200 GB |
-| Encode to mp3 (CPU) and upload | ~20 GB up, ~2–3 h | ~230 GB in R2 (~8,000 h; chasidut copies skipped) |
-| **Total** | **~4–6 h** | **~15 batches, 60–90 h of running** |
+| Download from YouTube (opus format 250, ~70 kbit/s; at least 5 s between videos) | 50 GB, ~3–4 h (the 5 s gaps dominate) | ~330–400 GB, read and deleted in batches |
+| Compare (HTTP Range reads of the archive files on chasidut.net, HM, otzer, R2: ~15–25 MB a video) | ~30 GB, ~2 h | ~200 GB |
+| Encode to mp3 (CPU) and upload | ~35 GB up, ~4–5 h | ~230 GB in R2 (~8,000 h; chasidut copies skipped) |
+| **Total** | **~8–11 h** | **~8 batches, 65–90 h of running** |
 
 Disk: the batch's downloads (≤ budget) plus one mp3 per worker at a time.
 
