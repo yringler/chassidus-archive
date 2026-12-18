@@ -642,6 +642,9 @@ export interface CArchiveIds {
   /** A name a speaker-less farbrengen's title gives (archive_rules.title_speaker), and how it was used: `title_speaker`, `title_speaker_name`, `title_speaker_surname`; absent in older builds. */
   speaker_title?: string;
   speaker_title_method?: string;
+  /** The name a speaker-less farbrengen's title gives when no archive speaker has it (`title_speaker`), else ''; absent in older builds. */
+  speaker_name?: string;
+  speaker_name_method?: string;
   rebbe: string[];
   work: string[];
   section: string[];

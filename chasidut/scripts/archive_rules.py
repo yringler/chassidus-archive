@@ -584,6 +584,42 @@ def words_agree(a, b, min_words=2):
     return k if k >= min_words or len(a) == len(b) == k else 0
 
 
+def word_variant(a, b):
+    """Two words of a dibur are one word spelt two ways (2026-12-18, duplicate pieces): their spelling skeletons
+    (norm.label_skel) are equal; or one is the other with a final ה ('תהי' / 'תהיה', the print's תהי'); or one is cut
+    short ('תפד' / 'תפדה', 'נחש' / 'נחשת': the site cuts and mistypes titles), the shorter at least 3 letters; or they
+    differ only in a final ה / ת (construct state: 'תורה' / 'תורת')."""
+    u = unified()
+    x, y = u.N.label_skel(a), u.N.label_skel(b)
+    if x == y:
+        return True
+    s, lng = sorted((x, y), key=len)
+    if len(s) >= 2 and lng == s + 'ה':
+        return True
+    if len(s) >= 3 and lng.startswith(s):
+        return True
+    return len(x) == len(y) >= 3 and x[:-1] == y[:-1] and {x[-1], y[-1]} == {'ה', 'ת'}
+
+
+def words_variant(a, b, min_words=2):
+    """words_agree with word_variant in place of skeleton equality: one dibur opens the other over at least
+    `min_words` words, each pair of words a spelling variant. Used only after words_agree found nothing (methods
+    `*_variant` in archive_place.py), so an exact reading always wins."""
+    if not a or not b:
+        return 0
+    k = min(len(a), len(b))
+    if k >= min_words and all(word_variant(a[i], b[i]) for i in range(k)):
+        return k
+    # two words typed as one ('ברוך שעשהניסים לחנוכה' / 'ברוך שעשה ניסים לחנוכה'): the skeletons with the spaces
+    # taken out agree, one opening the other, the shorter at least `min_words` words of the other
+    u = unified()
+    x, y = (''.join(u.N.label_skel(w) for w in ws) for ws in (a, b))
+    s, lng = sorted((x, y), key=len)
+    if len(a) != len(b) and min(len(a), len(b)) >= min_words and lng.startswith(s):
+        return min(len(a), len(b))
+    return 0
+
+
 LS_ALIAS = re.compile(r'(?:ליקוטי|לקוטי)\s+שיחות|לקו"ש|לקוש')
 LS_CHELEK = re.compile(r'(?<![א-ת])חלק\s+([א-ת]{1,2}|\d{1,2})(?![א-ת\d])')
 LS_SICHA = re.compile(r'(?<![א-ת])שיח[הת]\s+([א-ת]{1,2}|\d{1,2})(?![א-ת\d])')

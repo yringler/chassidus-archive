@@ -12,6 +12,18 @@ Methods (rules and counts: docs/archive-ingest.md "Maamarim, hemshechim, Likkute
                       existing piece of the item's work in its section (Torah Or, Likkutei Torah), or of its Rebbe in
                       its year (archive_rules.dibur_words, words_agree)
   dibur_title         the title's ד"ה does
+  dibur_subcategory_variant, dibur_title_variant
+                      (2026-12-18) the same, when no piece agrees exactly but one agrees word for word as a spelling
+                      variant (archive_rules.words_variant: 'תפד' / 'תפדה', 'נחש' / 'נחשת', 'תהי' / 'תהיה',
+                      'תורה' / 'תורת'), so a mistyped title no longer mints a second piece
+  dibur_title_other_section
+                      (2026-12-18) Torah Or, Likkutei Torah: no piece of the item's section agrees, and exactly one
+                      piece of another section of the work does, where the site files the maamar under a holiday
+                      (its section is no parsha: 'מאמרי ראש השנה' for Likkutei Torah Nitzavim's שוש אשיש), or the
+                      title names the piece's section ('לקוטי תורה לפסח שיר השירים דה קול דודי'), or the two are
+                      neighbouring parshiyos (Kedoshim / Emor). That piece, and its section in place of the site's
+                      (`piece_section`); otherwise a maamar of the same opening in a far section is a maamar of its
+                      own (Likkutei Torah Tazria's שוש אשיש stays apart from Nitzavim's)
   dibur_title_new     the title's ד"ה names a maamar no piece of that section (or Rebbe and year) has: a new piece,
                       `piece:<work or rebbe>:<year or 0>:<first three words>` (unified subjects.piece_sid), shared by
                       every item of that section whose ד"ה agrees; written to data/pieces.json
@@ -22,7 +34,10 @@ Methods (rules and counts: docs/archive-ingest.md "Maamarim, hemshechim, Likkute
                       and otzer rows of a hemshech the maamar's piece)
   hemshech_maamar     (a section) the hemshech maamar's own section, `sec:<hemshech work>:<maamar key>`
   piece_section       (a section) the section of the existing piece the item was placed on, for an item the site
-                      filed under no section of its work
+                      filed under no section of its work, or under another section (dibur_title_other_section)
+Or HaTorah (2026-12-18, series site data gap 2) is read like Torah Or and Likkutei Torah, without a year: within the
+item's Or HaTorah section when it has one (archive_ids `title_section`: unified works.json `title_sections`), else
+over the whole work.
 """
 from __future__ import annotations
 
@@ -36,6 +51,7 @@ sys.path.insert(0, HERE)
 import archive_rules as AR  # noqa: E402
 
 DIBUR_WORKS = ('torah_or', 'likkutei_torah')     # works whose maamarim are placed within the item's section
+UNDATED_WORKS = ('or_hatorah',)                       # works read the same way, within the section when there is one
 REBBE_FIRST_YEAR = 5711                               # the Rebbe's first maamar (Basi LeGani 5711)
 PART_SUFFIX = re.compile(r'\d+|[א-ט]|ה[א-ט]')                 # unified's part suffix on a piece sid
 AMBIGUOUS = ('', [], None)                            # several pieces fit equally
@@ -50,6 +66,8 @@ class Placer:
         self.known = known
         self.parent_sid = parent_sid
         self.label = {r['sid']: r['label_he'] for r in subject_rows}
+        self.sec_ord = {r['sid']: r.get('ord') for r in subject_rows if r['facet'] == 'section'}
+        self.parshiyos = {r['sid'][7:] for r in subject_rows if r['facet'] == 'parsha'}
         self.alias = {}
         self.by_owner = collections.defaultdict(list)       # (owner, year) -> [(sid, words, section)]
         for p in piece_rows:
@@ -125,9 +143,10 @@ class Placer:
 
     # ------------------------------------------------------------ dibur: Torah Or, Likkutei Torah, the Rebbeim's maamarim
     def dibur(self, key, title, sub_name, works, sections, rebbes, years):
-        """[(sid, method)]: the item's maamar by the words of its subcategory, else of its title's ד"ה, within its
-        section (Torah Or, Likkutei Torah) or its Rebbe's year (a maamarim category), else a new piece."""
-        leaf = [w[5:] for w in works if w[5:] in DIBUR_WORKS]
+        """([(sid, method)], [sid to drop]): the item's maamar by the words of its subcategory, else of its title's
+        ד"ה, within its section (Torah Or, Likkutei Torah, Or HaTorah) or its Rebbe's year (a maamarim category), else
+        in another section of the work (dibur_title_other_section, which drops the site's section), else a new piece."""
+        leaf = [w[5:] for w in works if w[5:] in DIBUR_WORKS + UNDATED_WORKS]
         if leaf:
             owner, year = leaf[0], 0
             secs = [s for s in sections if s.startswith(f'sec:{owner}:')]
@@ -137,12 +156,12 @@ class Placer:
             cands = [c for c in self.by_owner[(owner, 0)] if scope is None or c[2] == scope]
             wider = [c for c in self.by_owner[(owner, 0)]
                      if scope is not None and (c[2] is None or c[2].startswith(f'sec:{owner}:sefer_'))]
-            parent = scope
+            parent = scope or (f'work:{owner}' if owner in UNDATED_WORKS else None)
         else:
             rs = [r[6:] for r in rebbes if r[6:] in REBBE_OWNERS]
             ys = sorted({int(y[5:]) for y in years if y[5:].isdigit() and int(y[5:]) <= AR.LATE_YEAR})
             if len(rs) != 1 or len(ys) != 1:
-                return []
+                return [], []
             owner, year, scope = rs[0], ys[0], None
             if owner == 'rebbe' and year < REBBE_FIRST_YEAR:
                 owner = 'rayatz'    # 'ספר המאמרים תשא' filed under the Rebbe on the site: before 5711 a year's
@@ -150,33 +169,66 @@ class Placer:
             cands, wider = self.by_owner[(owner, year)], []
             ysec = f'sec:sefer_hamaamarim:{owner}:{year}'
             parent = ysec if ysec in self.known else f'rebbe:{owner}'
+        mint = None
         for text, marked, how in ((sub_name, True, 'dibur_subcategory'), (sub_name, False, 'dibur_subcategory'),
                                   (title, True, 'dibur_title')):
             ws = AR.dibur_words(text, marked=marked)
             if not marked:
                 ws = [w for w in ws if not AR.bare_year(w)]
-                if not leaf or len(ws) < 2 or self.U.c.parsha_of(' '.join(ws)) or self.U.c.classify(' '.join(ws))[0]:
+                if not leaf or owner in UNDATED_WORKS or len(ws) < 2 or self.U.c.parsha_of(' '.join(ws)) or \
+                        self.U.c.classify(' '.join(ws))[0]:
                     continue        # a subcategory named for its parsha or day names no maamar
             if not ws:
                 continue
-            hit = self._match(ws, cands)
-            if hit is None and wider:
-                hit = self._match(ws, wider)
-            if hit == AMBIGUOUS:
-                return []           # several pieces fit and none is plainly the maamar: neither place nor mint
-            if hit:
-                out = [(hit[0], how)]
-                if leaf and scope is None and hit[2]:
-                    out.append((hit[2], 'piece_section'))
-                return out
-            if how == 'dibur_title' and (scope or not leaf) and len(ws) >= 2:
-                return [(self._mint_words(owner, year, scope, parent, ws, key), 'dibur_title_new')]
-        return []
+            for agree, suffix in ((AR.words_agree, ''), (AR.words_variant, '_variant')):
+                hit = self._match(ws, cands, agree)
+                if hit is None and wider:
+                    hit = self._match(ws, wider, agree)
+                if hit == AMBIGUOUS:
+                    return [], []   # several pieces fit and none is plainly the maamar: neither place nor mint
+                if hit:
+                    out = [(hit[0], how + suffix)]
+                    if leaf and scope is None and hit[2]:
+                        out.append((hit[2], 'piece_section'))
+                    return out, []
+            if how == 'dibur_title' and (scope or not leaf or owner in UNDATED_WORKS) and len(ws) >= 2:
+                mint = ws
+        if mint is None:
+            return [], []
+        if leaf and scope and owner in DIBUR_WORKS:
+            other = self._other_section(owner, scope, mint, title)
+            if other:
+                return [(other[0], 'dibur_title_other_section'), (other[2], 'piece_section')], [scope]
+        return [(self._mint_words(owner, year, scope, parent, mint, key), 'dibur_title_new')], []
 
-    def _match(self, ws, cands):
+    def _other_section(self, owner, scope, ws, title):
+        """The one piece of another section of the work whose words agree (exactly, else as a spelling variant), when
+        the item's section is no parsha (the site's holiday drushim), the title names the piece's section, or the
+        two sections are neighbouring parshiyos; else None (dibur_title_other_section)."""
+        far = [c for c in self.by_owner[(owner, 0)]
+               if c[2] and c[2] != scope and not c[2].startswith(f'sec:{owner}:sefer_')]
+        for agree in (AR.words_agree, AR.words_variant):
+            hit = self._match(ws, far, agree)
+            if hit == AMBIGUOUS:
+                return None
+            if hit:
+                break
+        if not hit:
+            return None
+        target = hit[2]
+        holiday = scope.rsplit(':', 1)[1] not in self.parshiyos
+        sk = self.U.N.label_skel
+        named = f' {sk(self.label.get(target) or "")} ' in f' {sk(title)} ' and len(sk(self.label.get(target) or '')) >= 2
+        a, b = self.sec_ord.get(scope), self.sec_ord.get(target)
+        near = target.rsplit(':', 1)[1] in self.parshiyos and not holiday and a is not None and b is not None and \
+            abs(a - b) == 1
+        return hit if holiday or named or near else None
+
+    def _match(self, ws, cands, agree=None):
+        agree = agree or AR.words_agree
         best, top = [], 0
         for c in cands:
-            k = AR.words_agree(ws, c[1])
+            k = agree(ws, c[1])
             if k > top:
                 best, top = [c], k
             elif k and k == top:
@@ -192,7 +244,8 @@ class Placer:
 
     def _mint_words(self, owner, year, scope, parent, ws, key):
         for sid in self.mint_scope[(owner, year, scope)]:
-            if AR.words_agree(ws, self.minted[sid]['words_first']):
+            if AR.words_agree(ws, self.minted[sid]['words_first']) or \
+                    AR.words_variant(ws, self.minted[sid]['words_first']):
                 self.minted[sid]['labels'][' '.join(ws)] += 1
                 self.minted[sid]['items'] += 1
                 return sid
@@ -216,6 +269,32 @@ class Placer:
         self.mint_scope[(owner, year, section)].append(sid)
         self.known.add(sid)
         self.parent_sid[sid] = parent
+
+    def canonical_sids(self):
+        """{minted sid: sid}: a dibur_title_new piece is named after the wording most of its items give, not after the
+        first item's ('ובהגיע תור אסתר' six times, 'וובהגיע' once). Renames the minted pieces; archive_ids applies the
+        map to the rows."""
+        ren = {}
+        for sid in sorted(self.minted):
+            m = self.minted[sid]
+            if m['method'] != 'dibur_title_new':
+                continue
+            top = sorted(m['labels'].items(), key=lambda x: (-x[1], -len(x[0]), x[0]))[0][0]
+            base = self.U.S.piece_sid(m['owner'], m['year'] or 0, top)
+            if base == sid or base.split(':', 3)[3] == sid.split(':', 3)[3].rsplit('_', 1)[0] and \
+                    sid.rsplit('_', 1)[1].isdigit():
+                continue
+            new, n = base, 2
+            while new in self.known or new in ren.values():
+                new, n = f'{base}_{n}', n + 1
+            ren[sid] = new
+        for old, new in ren.items():
+            m = self.minted.pop(old)
+            m['sid'] = new
+            self.minted[new] = m
+            self.known.add(new)
+            self.parent_sid[new] = self.parent_sid.get(old)
+        return ren
 
     def minted_rows(self):
         """data/pieces.json rows: one per new piece, its label the most common wording of its items' ד"ה."""

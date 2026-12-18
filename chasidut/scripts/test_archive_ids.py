@@ -350,10 +350,84 @@ def test_committed_placement():
     pieces = list(shards.read_shards(os.path.join(PROJ, 'data', 'pieces')))
     used = {s for r in rows for s in r['piece']}
     eq([p['sid'] for p in pieces if p['sid'] not in used], [], 'every minted piece is some row\'s')
-    eq(sorted({p['method'] for p in pieces}) <= ['dibur_title_new', 'ls_title'], True, 'minted piece methods')
+    eq({p['method'] for p in pieces} <= {'dibur_title_new', 'ls_title'}, True, 'minted piece methods')
     hm = {r['key']: r for r in rows}
     eq(hm[13806]['cal'], ['cal:07-15'], 'c-ani is a Pesach talk (item_map drop)')
     eq(hm[9855]['work'], ['work:likkutei_torah'], 'c-7lr is Likkutei Torah')
+
+
+def test_words_variant():
+    eq(AR.word_variant('תהי', 'תהיה'), True, 'a final ה added')
+    eq(AR.word_variant('תורה', 'תורת'), True, 'final ה/ת')
+    eq(AR.word_variant('תפד', 'תפדה'), True, 'a cut-off word')
+    eq(AR.word_variant('מלחמה', 'למלחמה'), False, 'a prefix letter is no variant')
+    eq(AR.word_variant('על', 'אל'), False, 'two different short words')
+    eq(AR.words_variant(['למען', 'תהי', 'תורה', 'ה', 'בפיך'], ['למען', 'תהיה', 'תורת', 'ה']), 4, 'למען תהיה תורת')
+    eq(AR.words_variant(['ציון', 'במשפט', 'תפד'], ['ציון', 'במשפט', 'תפדה']), 3, 'ציון במשפט תפד(ה)')
+    eq(AR.words_variant(['ברוך', 'שעשהניסים', 'לחנוכה'], ['ברוך', 'שעשה', 'ניסים', 'לחנוכה']), 3,
+       'two words typed as one (joined skeleton)')
+    eq(AR.words_variant(['מי', 'מנה'], ['כימי', 'צאתך']), 0, 'different openings')
+
+
+def test_placer_other_section():
+    import archive_place as P
+    pl = P.Placer.__new__(P.Placer)
+    pl.U = AR.unified()
+    pl.label = {'sec:likkutei_torah:nitzavim': 'נצבים', 'sec:likkutei_torah:emor': 'אמור',
+                'sec:likkutei_torah:tazria': 'תזריע', 'sec:likkutei_torah:kedoshim': 'קדושים'}
+    pl.sec_ord = {'sec:likkutei_torah:tazria': 20, 'sec:likkutei_torah:acharei': 22, 'sec:likkutei_torah:kedoshim': 23,
+                  'sec:likkutei_torah:emor': 24, 'sec:likkutei_torah:nitzavim': 40, 'sec:likkutei_torah:rosh_hashana': 50}
+    pl.parshiyos = {'tazria', 'acharei', 'kedoshim', 'emor', 'nitzavim'}
+    pl.by_owner = {('likkutei_torah', 0): [
+        ('piece:likkutei_torah:0:אתם_נצבים', ['אתם', 'נצבים'], 'sec:likkutei_torah:nitzavim'),
+        ('piece:likkutei_torah:0:ונקדשתי', ['ונקדשתי', 'בתוך', 'בני'], 'sec:likkutei_torah:emor'),
+        ('piece:likkutei_torah:0:שוש_אשיש', ['שוש', 'אשיש'], 'sec:likkutei_torah:nitzavim')]}
+    hit = pl._other_section('likkutei_torah', 'sec:likkutei_torah:rosh_hashana', ['אתם', 'נצבים', 'היום'], 'אתם נצבים')
+    eq(hit and hit[0], 'piece:likkutei_torah:0:אתם_נצבים', 'a holiday drush: the piece of another section')
+    hit = pl._other_section('likkutei_torah', 'sec:likkutei_torah:kedoshim', ['ונקדשתי', 'בתוך', 'בני'], 'ונקדשתי')
+    eq(hit and hit[2], 'sec:likkutei_torah:emor', 'a neighbouring parsha')
+    eq(pl._other_section('likkutei_torah', 'sec:likkutei_torah:tazria', ['שוש', 'אשיש'], 'שוש אשיש'), None,
+       'a far parsha the title does not name: left (minted)')
+
+
+def test_committed_merges():
+    rows = list(shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids')))
+    pieces = {p['sid'] for p in shards.read_shards(os.path.join(PROJ, 'data', 'pieces'))}
+    for gone in ('piece:likkutei_torah:0:קול_דודי_2', 'piece:likkutei_torah:0:ונקדשתי_בתוך_בני_2',
+                 'piece:likkutei_torah:0:שוש_אשיש_3', 'piece:likkutei_torah:0:ציון_במשפט_תפד',
+                 'piece:torah_or:0:למען_תהי_תורת', 'piece:likkutei_torah:0:אתם_נצבים_היום'):
+        eq(gone in pieces, False, f'duplicate minted piece merged: {gone}')
+    # minted Or HaTorah pieces are named by their most common wording (canonical_sids)
+    eq('piece:or_hatorah:0:ובהגיע_תור_אסתר' in pieces, True, 'Or HaTorah piece by its usual wording')
+    eq(any('וובהגיע' in p or 'שעשהניסים' in p for p in pieces), False, 'no piece named after a typo')
+    by = {r['key']: r for r in rows}
+    ors = [r for r in rows if r['series_key'] == 'sub:1000022:58']
+    eq(sum(1 for r in ors if r['piece']) >= 140, True, 'Or HaTorah run c-aeesv992: rows with a piece')
+    eq(sum(1 for r in ors if r['course']) >= 145, True, 'Or HaTorah run c-aeesv992: rows with a course')
+    del by
+
+
+def test_committed_series_order():
+    rows = list(shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids')))
+    b36 = lambda s: int(s[2:], 36)  # noqa: E731
+    by = {r['key']: r for r in rows}
+    for c in ('c-54d', 'c-54k', 'c-54w'):
+        eq('sec:hemshech_samach_vav:vayishlach' in by[b36(c)]['section'], True, f'{c} is Samach-Vav וישלח יעקב')
+    gop = sorted((r['series_pos'], r['key']) for r in rows if r['series_key'] == 'sub:1000285:40')
+    pos = {k: p for p, k in gop}
+    eq(all(52 <= pos[b36(c)] <= 54 for c in ('c-54d', 'c-54k', 'c-54w')), True, 'וישלח יעקב in hemshech order')
+    yk = sorted((r['series_pos'], r['taught_year'], r['part_no']) for r in rows if r['series_key'] == 'sub:1000285:8')
+    eq([(y, p) for _, y, p in yk], [(5773, n) for n in range(1, 7)] + [(5778, 1), (5778, 2)],
+       'ושבתה: the 5773 run, then the 5778 run, each by part')
+
+
+def test_committed_speaker_name():
+    rows = list(shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids')))
+    named = [r for r in rows if r['speaker_name']]
+    eq(len(named) >= 60, True, 'farbrengen rows with an unmatched title speaker')
+    eq(all(r['speaker_name_method'] == 'title_speaker' and r['unified_speaker_id'] is None for r in named), True,
+       'speaker_name only where no archive speaker was matched')
+    eq(all(r['speaker_name'] == r['speaker_title'] for r in named), True, 'speaker_name is the title\'s name')
 
 
 if __name__ == '__main__':

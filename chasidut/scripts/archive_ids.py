@@ -37,7 +37,8 @@ PREFIX_FACET = {'rebbe': 'rebbe', 'work': 'work', 'sec': 'section', 'parsha': 'p
 FACETS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics', 'persons', 'piece']
 # strongest first: the item's subject_method is the strongest method among its sids
 METHOD_RANK = ['item_map', 'subcategory_map', 'subcategory_rule', 'category_map', 'title_classifier', 'title_day',
-               'dibur_subcategory', 'dibur_title', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar',
+               'title_section', 'dibur_subcategory', 'dibur_title', 'dibur_subcategory_variant', 'dibur_title_variant',
+               'dibur_title_other_section', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar',
                'piece_section', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'category_genre',
                'farbrengen_class_year']
 CLUSTER_METHODS = ('size_otzer_A', 'audio_hm')      # tier A: joined to the archive recording's cluster
@@ -47,7 +48,8 @@ SERIES_LANG_MIN_ROWS = 5      # rows with a language a series needs before its l
 SHAPES = ('course', 'section', 'topic', 'occasion', 'recurring', 'collection')   # Series.shape (archive_map.json)
 RUN_MIN_ROWS = 3            # a numbered run of titles this long becomes its own series (title_numbered_run)
 
-COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method', 'speaker_title', 'speaker_title_method'] + FACETS + [
+COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method', 'speaker_title', 'speaker_title_method',
+        'speaker_name', 'speaker_name_method'] + FACETS + [
     'subject_methods', 'subject_method', 'piece_method', 'hemshech_key', 'hemshech_maamar', 'hemshech_method',
     'hemshech_matched', 'area', 'area_method', 'series_key', 'series_method', 'series_pos', 'part_no', 'part_no_method',
     'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
@@ -327,6 +329,17 @@ def build():
             if f == 'work' and own_works:
                 continue
             add(s, 'title_classifier')
+        # a named part of a work the title names (unified works.json `title_sections`, the rule unified's sections.py
+        # `title` applies to HM titles: Or HaTorah 'שיר השירים', 'במדבר', 'פסח', 'ענינים'), for a row with no section of
+        # that work (title_section; 2026-12-18, series site data gap 2)
+        for w in [x[5:] for x in sorted(sm) if x.startswith('work:')]:
+            ts = works.get(w, {}).get('title_sections')
+            if ts and not any(x.startswith(f'sec:{w}:') for x in sm):
+                nt = ' ' + U.N.norm(it['title_he']) + ' '
+                for phrase, slug in sorted(ts.items(), key=lambda kv: (-len(kv[0]), kv[0])):
+                    if ' ' + U.N.norm(phrase) + ' ' in nt:
+                        add(f'sec:{w}:{slug}', 'title_section')
+                        break
         # the maamar (archive_place.py): the hemshech maamar by unified's hemshech rule; else a Likkutei Sichos sicha by
         # its volume and number; else the dibur of the subcategory or title within the section (Torah Or, Likkutei
         # Torah) or the Rebbe's year (a maamarim category). The item's own piece, where the taxonomy gave one, stays.
@@ -343,8 +356,12 @@ def build():
             elif any(amap['categories'][c].get('maamarim') for c in it['categories']) or \
                     any(x[5:] in archive_place.DIBUR_WORKS for x in cur('work:')):
                 sub_name = subs[it['subcategory_ids'][0]]['name'] if it['subcategory_ids'] else ''
-                for s0, m0 in PL.dibur(it['key'], it['title_he'], sub_name, cur('work:'), cur('sec:'), cur('rebbe:'),
-                                       cur('year:')):
+                got, drop = PL.dibur(it['key'], it['title_he'], sub_name, cur('work:'), cur('sec:'), cur('rebbe:'),
+                                     cur('year:'))
+                for s0 in drop:     # dibur_title_other_section: the piece's section replaces the site's
+                    sm.pop(s0, None)
+                    stats['dibur_other_section_dropped'] += 1
+                for s0, m0 in got:
                     add(s0, m0)
         # a maamarim category (archive_map.json `genre`): its genre, where neither the taxonomy nor a hand entry gave one
         if not cur('genre:'):
@@ -524,7 +541,9 @@ def build():
                     it = dict(it, unified_speaker_id=sid_, speaker_method=how)
                     spk_title_m = how
             review.append(('speaker_title' if len(names) == 1 else 'speaker_title_several' if names else
-                           'speaker_title_none', it['key'], ' / '.join(names) or it['title_he'][:120], []))
+                           'speaker_title_none', it['key'], (' / '.join(names) + (
+                               f' -> speaker {it["unified_speaker_id"]} ({spk_title_m})' if spk_title_m != 'title_speaker'
+                               else ' (no archive speaker: speaker_name)' if names else '')) or it['title_he'][:120], []))
             stats['speaker_title_' + str(min(len(names), 2))] += 1
         skey, smeth = series_key_of(it, subs)
         part = AR.chelek_part(it['title_he'])     # a dash-suffix part is added below, per series (title_dash_run)
@@ -534,7 +553,10 @@ def build():
                 part = lpart                        # only a second 'חלק <n>' is the class's part (ls_title)
         rows.append({
             'key': it['key'], 'kind': it['kind'], 'id': it['id'], 'unified_speaker_id': it['unified_speaker_id'],
-            'speaker_method': it['speaker_method'], 'speaker_title': spk_title, 'speaker_title_method': spk_title_m, **fac, 'subject_methods': sm, 'subject_method': smethod,
+            'speaker_method': it['speaker_method'], 'speaker_title': spk_title, 'speaker_title_method': spk_title_m,
+            # the speaker's name where it names no archive speaker (farbrengen site data gap 2): so far only a title's
+            'speaker_name': spk_title if spk_title_m == 'title_speaker' else '',
+            'speaker_name_method': 'title_speaker' if spk_title_m == 'title_speaker' else '', **fac, 'subject_methods': sm, 'subject_method': smethod,
             'piece_method': pmethod, 'hemshech_key': hem[0] if hem else '',
             'hemshech_maamar': (hem[1] or '') if hem else '', 'hemshech_method': hem[2] if hem else '',
             'hemshech_matched': hem[3] if hem else '',
@@ -560,6 +582,14 @@ def build():
             review.append(('hemshech_unplaced', it['key'], ','.join(sorted(set(fac['work']) & HEMSHECH_WORKS)), []))
         if hem:
             stats[f'hemshech_{hem[0]}_{hem[2]}'] += 1
+
+    # minted pieces take the wording most of their items give (archive_place.canonical_sids)
+    ren = PL.canonical_sids()
+    for r in rows:
+        if any(p in ren for p in r['piece']):
+            r['piece'] = [ren.get(p, p) for p in r['piece']]
+            r['subject_methods'] = {ren.get(k, k): v for k, v in r['subject_methods'].items()}
+    stats['pieces_renamed'] = len(ren)
 
     # ---- series: members in upload order (added, then id); the part number breaks no tie (it restarts per class)
     by_item = {it['key']: it for it in items}
@@ -613,9 +643,27 @@ def build():
         # the class date; rows on no maamar after them in upload order
         by_sec = sum(1 for r in mem if r['hemshech_maamar']) * 2 > len(mem)
         if by_sec:
-            def sk(r):
+            def mord(r):
                 o = [sec_ord[x] for x in r['section'] if x in sec_ord]
-                return (min(o) if o else 10 ** 6, r['part_no'] if r['part_no'] is not None else 10 ** 6,
+                return min(o) if o else 10 ** 6
+            # a maamar taught twice in the series (a part number repeats on it and its rows state two class years
+            # or more: R' Yoel Kahn's ושבתה, 5773 parts א-ו and 5778 א-ב) is ordered run by run, a run being the class
+            # year (`taught_year`; none last), then part (hemshechim site data gap 2, 2026-12-18)
+            parts, years = collections.defaultdict(list), collections.defaultdict(set)
+            for r in mem:
+                if r['part_no'] is not None:
+                    parts[mord(r)].append(r['part_no'])
+                if r['taught_year']:
+                    years[mord(r)].add(r['taught_year'])
+            # two runs: a part repeats and the rows state two class years or more (Gopin's ואברהם זקן repeats part ב
+            # because כי ידעתיו is filed on it, with one year stated: one run, left in part order)
+            rerun = {m for m, ps in parts.items() if len(ps) != len(set(ps)) and len(years[m]) >= 2}
+            stats['series_rerun_maamarim'] += len(rerun - {10 ** 6})
+
+            def sk(r):
+                m = mord(r)
+                run = (r['taught_year'] or 10 ** 6) if m in rerun else 0
+                return (m, run, r['part_no'] if r['part_no'] is not None else 10 ** 6,
                         r['recorded_date'] or by_item[r['key']]['added'] or '', r['key'])
             mem.sort(key=sk)
         elif by_part:
@@ -699,10 +747,12 @@ def build():
             'audio': 'data/r2 public_url when the copy is ok (the only URL source); none while pending, lost or failed',
             'pieces': "archive_place.py: the maamar a subcategory or the title's ד\"ה names, matched to unified's "
                       'pieces within the section (Torah Or, Likkutei Torah) or the Rebbe and year (dibur_subcategory, '
-                      'dibur_title), else a new piece in data/pieces (dibur_title_new); Likkutei Sichos by volume, '
+                      'dibur_title; *_variant when only a spelling variant agrees), else one piece of another section '
+                      'of the work (dibur_title_other_section), else a new piece in data/pieces (dibur_title_new); '
+                      'Or HaTorah within its title_section; Likkutei Sichos by volume, '
                       'parsha and sicha (ls_title); the hemshech maamar by unified hemshech.py (hemshech)',
             'series_order': 'section_ord: a series most of whose rows are on a hemshech maamar, by the maamar '
-                            "section's ord, part, class date",
+                            "section's ord, the run (class year) where a maamar's part numbers repeat, part, class date",
         },
         'map': {'categories': len(amap['categories']), 'subcategories_hand': len(amap['subcategories']),
                 'items_hand': len(amap['items']),
@@ -722,6 +772,9 @@ def build():
         'audio_status': {k[6:]: v for k, v in sorted(stats.items()) if k.startswith('audio_')},
         'piece_method': dict(sorted(collections.Counter(r['piece_method'] or 'none' for r in rows).items())),
         'pieces_minted': dict(sorted(collections.Counter(m['method'] for m in minted).items())),
+        'piece_other_section_dropped': stats['dibur_other_section_dropped'],
+        'speaker_name': dict(sorted(collections.Counter(r['speaker_name_method'] or 'none' for r in rows).items())),
+        'series_rerun_maamarim': stats['series_rerun_maamarim'],
         'hemshech_method': dict(sorted(collections.Counter(r['hemshech_method'] or 'none' for r in rows
                                                            if r['hemshech_key']).items())),
         'part_no_rows': sum(1 for r in rows if r['part_no']),
@@ -779,11 +832,16 @@ def section_ranks(subject_rows):
         leaves = len(ranks)
         for sid, first in stack:
             ranks[sid] = first
+        # a work whose sections are only named parts (Or HaTorah's ענינים, שיר השירים, במדבר, פסח: `level` named) has
+        # no book order to run through, so no pass (2026-12-18: they became sections that day)
+        if all(r.get('level') == 'named' for r in kids.get('work:' + w, [])):
+            continue
         out[w] = (ranks, leaves)
     return out
 
 
-COURSE_SECTION_WORKS = ('derech_mitzvosecha',)    # works whose sections unified keys section courses on
+COURSE_SECTION_WORKS = ('derech_mitzvosecha', 'or_hatorah')    # works whose sections key a section course: unified's
+# (Derech Mitzvosecha), and Or HaTorah's named parts for a row with no maamar (2026-12-18, series site data gap 2)
 
 
 def course_key_of(r, parent):

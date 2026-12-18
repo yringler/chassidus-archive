@@ -829,13 +829,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/3bb43c5b94/",
-   "from": [
-    "/parsha/bo/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/3bfc14b6c6/",
    "from": [
     "/parsha/bamidbar/"
@@ -847,6 +840,14 @@
    "from": [
     "/parsha/bechukosai/",
     "/parsha/behar-bechukosai/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/3cb7faad4a/",
+   "from": [
+    "/parsha/balak/",
+    "/parsha/chukas-balak/page/2/"
    ],
    "pages": 2
   },
@@ -1052,6 +1053,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/49d222043f/",
+   "from": [
+    "/parsha/bereishis/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/49d5142d5a/",
    "from": [
     "/parsha/vayetzei/"
@@ -1106,14 +1114,6 @@
     "/parsha/noach/"
    ],
    "pages": 1
-  },
-  {
-   "href": "/maamarim/m/5048204c6a/",
-   "from": [
-    "/parsha/acharei-kedoshim/",
-    "/parsha/kedoshim/"
-   ],
-   "pages": 2
   },
   {
    "href": "/maamarim/m/5102adaba6/",
@@ -1361,14 +1361,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/64043a0f71/",
-   "from": [
-    "/parsha/nitzavim-vayelech/",
-    "/parsha/nitzavim/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/64a735b128/",
    "from": [
     "/parsha/chayei-sarah/"
@@ -1386,13 +1378,6 @@
    "href": "/maamarim/m/65c3d4d474/",
    "from": [
     "/parsha/lech-lecha/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "/maamarim/m/6652da044f/",
-   "from": [
-    "/parsha/devarim/"
    ],
    "pages": 1
   },
@@ -1500,9 +1485,11 @@
   {
    "href": "/maamarim/m/705a5f857d/",
    "from": [
-    "/parsha/emor/"
+    "/parsha/acharei-kedoshim/",
+    "/parsha/emor/",
+    "/parsha/kedoshim/"
    ],
-   "pages": 1
+   "pages": 3
   },
   {
    "href": "/maamarim/m/713fd11cf3/",
@@ -1937,6 +1924,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/9b5885bf63/",
+   "from": [
+    "/parsha/mishpatim/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/9c03283d87/",
    "from": [
     "/parsha/acharei-kedoshim/",
@@ -2177,6 +2171,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/ad43178861/",
+   "from": [
+    "/parsha/tetzaveh/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/adea931690/",
    "from": [
     "/parsha/terumah/"
@@ -2281,6 +2282,13 @@
    "href": "/maamarim/m/b3e3ba95f9/",
    "from": [
     "/parsha/devarim/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b41a4afb54/",
+   "from": [
+    "/parsha/vayechi/"
    ],
    "pages": 1
   },
@@ -2723,6 +2731,13 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/d78626da1c/",
+   "from": [
+    "/parsha/vayera/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/d7d3dce0d1/",
    "from": [
     "/parsha/eikev/"
@@ -2834,14 +2849,6 @@
     "/parsha/beshalach/"
    ],
    "pages": 1
-  },
-  {
-   "href": "/maamarim/m/e117f710b4/",
-   "from": [
-    "/parsha/behar-bechukosai/",
-    "/parsha/behar/"
-   ],
-   "pages": 2
   },
   {
    "href": "/maamarim/m/e15e8bd643/",
@@ -3020,13 +3027,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/f145fd0c69/",
-   "from": [
-    "/parsha/bo/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/f17cf7c29f/",
    "from": [
     "/parsha/pinchas/"
@@ -3058,6 +3058,13 @@
    "href": "/maamarim/m/f343598e39/",
    "from": [
     "/parsha/behaaloscha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/f398f6a248/",
+   "from": [
+    "/parsha/reeh/"
    ],
    "pages": 1
   },
@@ -3293,7 +3300,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5689,
+  "distinct": 5661,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3306,6 +3313,6 @@
   "chassidus-content.com": 3048,
   "drive.google.com": 13,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 939
+  "video.chasidut.net": 911
  }
 }

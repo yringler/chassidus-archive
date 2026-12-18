@@ -79,6 +79,7 @@ import {
   type ZichronosSubject,
   type NameEnMethod,
   type SpokenLangMethod,
+  type SpeakerMethod,
 } from './types';
 
 export interface BuildOptions {
@@ -127,6 +128,13 @@ const httpDateIso = (v: string | null | undefined): string | null => {
   const t = Date.parse(v);
   return Number.isNaN(t) ? null : new Date(t).toISOString().replace(/\.\d{3}Z$/, 'Z');
 };
+/** A chasidut row's RecordingDetail.speaker_method from its archive_ids `speaker_method` (2026-12-18): the site's own
+ * teacher list is `source`; the rules that read a name in the text say so (see types.ts SpeakerMethod). */
+const CHASIDUT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
+  site_teacher_list: 'source', text_name: 'text_name', title_speaker_name: 'title_full_name', title_speaker_surname: 'title_surname_unique',
+};
+const chasidutSpeakerMethod = (a: { unified_speaker_id: number | null; speaker_method: string }): SpeakerMethod =>
+  (a.unified_speaker_id === null ? undefined : CHASIDUT_SPEAKER_METHOD[a.speaker_method]) ?? 'none';
 const isoDateOrNull = (v: string | null | undefined): string | null => (v && /^\d{4}-\d\d-\d\d$/.test(v) ? v : null);
 
 /**
@@ -414,7 +422,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       folder: sk === undefined ? null : `c-${b36(sk)}`, o: 0,
       r: {
         rid: null, src: 'chasidut', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-        title: item.title_he, speaker_id: arch.unified_speaker_id, speaker_method: 'source',
+        title: item.title_he, speaker_id: arch.unified_speaker_id, speaker_method: chasidutSpeakerMethod(arch),
         lang: arch.spoken_lang, spoken_lang: arch.spoken_lang, spoken_lang_method: arch.spoken_lang_method || null,
         duration_s: arch.duration_s, part_no: arch.part_no,
         rebbe: known(arch.rebbe), work: known(arch.work), section: known(arch.section), parsha: known(arch.parsha), cal,
@@ -513,7 +521,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     return c === undefined ? id : (clusters.get(c) as Cluster).canonical;
   };
   // 2026-12-18: a canonical recording's tier-A chasidut copy (a join, no derivation): its class date, pass and event
-  // are carried onto the canonical row where that states none (method `from_chasidut_copy`). With several copies, the
+  // are carried onto the canonical row where that states none (method `from_chasidut_copy`; the event no longer, see below). With several copies, the
   // one with a class day, then the lowest key.
   const chasidutCopyOf = new Map<string, CArchiveIds>();
   const copyRank = (a: CArchiveIds): [number, number] => [a.date_precision === 'day' ? 0 : a.date_method ? 1 : 2, a.key];
@@ -529,8 +537,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     a && a.pass_key && a.pass_year != null && a.pass_pos != null && a.pass_method
       ? { pass: { key: a.pass_key, year: a.pass_year, pos: a.pass_pos, method: method ?? (a.pass_method as PassFields['method']),
         ...(a.pass_work ? { work: a.pass_work } : {}), ...(a.pass_cycle ? { cycle: a.pass_cycle } : {}) } } : {};
-  const eventOf = (a: CArchiveIds | undefined, method?: 'from_chasidut_copy'): { event?: EventFields } =>
-    a && a.event_key && a.event_method ? { event: { key: a.event_key, method: method ?? (a.event_method as EventFields['method']) } } : {};
+  const eventOf = (a: CArchiveIds | undefined): { event?: EventFields } =>
+    a && a.event_key && a.event_method ? { event: { key: a.event_key, method: a.event_method as EventFields['method'] } } : {};
 
   // ---- subjects: every unified subject plus pieces first named by a teacher file
   const ALL = new Map<Sid, USubject>(SUB);
@@ -828,6 +836,7 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         area: a.area && a.area_method ? { key: a.area, method: a.area_method as 'subcategory_map' | 'item_map' } : null,
         speaker_method: nz(a.speaker_method), subject_methods: a.subject_methods, quality: a.quality,
         ...(a.speaker_title && a.speaker_title_method ? { speaker_title: { name: a.speaker_title, method: a.speaker_title_method as NonNullable<ChasidutFields['speaker_title']>['method'] } } : {}),
+        ...(a.speaker_name && a.speaker_name_method === 'title_speaker' ? { speaker_name: { name: a.speaker_name, method: 'title_speaker' as const } } : {}),
         audio_status: a.audio_status, audio_url_method: (nz(a.audio_url_method) as ChasidutFields['audio_url_method']),
         same_as: a.same_as_rid !== null && (a.same_as_tier === 'A' || a.same_as_tier === 'B')
           ? { rid: a.same_as_rid, rids: a.same_as_rids, method: a.same_as_method, tier: a.same_as_tier } : null,
@@ -937,7 +946,9 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
           ...(rd?.date_ceiling ? { date_ceiling: rd.date_ceiling, date_ceiling_method: rd.date_ceiling_method } : {}) }
         : rd)(RD.get(r.rid as number), chasidutCopyOf.get(x.id))),
       ...(x.c ? passOf(x.c.arch) : passOf(chasidutCopyOf.get(x.id), 'from_chasidut_copy')),
-      ...(x.c ? eventOf(x.c.arch) : eventOf(chasidutCopyOf.get(x.id), 'from_chasidut_copy')),
+      // the event is not copied onto a canonical row (2026-12-18): a canonical HM part's copy can name another evening's
+      // key than its sibling parts, and an HM row has no event of its own to agree with; only chasidut rows carry it
+      ...(x.c ? eventOf(x.c.arch) : {}),
     };
   });
   const canon = details.filter((d) => d.canonical);

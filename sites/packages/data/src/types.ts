@@ -196,9 +196,14 @@ export type Tier = 'A' | 'B' | 'C' | 'X';
  * `../unified/data/overrides/attributions.json`, e.g. HM items 48310–48319 moved from Charitonov to Kaplan), `sync` for a teacher-archive file, or
  * `source` for a zichronos row (the source's `speaker`, mapped to a unified speaker by the hand table
  * `UNIFIED_SPEAKERS` in `../zichronos/scripts/rules.py`, archive_ids `unified_speaker_method` `hand_table`; pipeline d1-11)
- * and for a chasidut row (`chasidut.speaker_method` says which rule of ../chasidut/scripts/rules.py; pipeline d1-15).
+ * For a chasidut row (2026-12-18, from `chasidut.speaker_method`, archive_ids): `source` when the site's own teacher
+ * list gives the speaker (`site_teacher_list`, mapped to a unified speaker by ../chasidut/scripts/rules.py), `text_name`
+ * when the title and description name exactly one archive speaker (rules.py `speaker_from_text`), `title_full_name` /
+ * `title_surname_unique` when a speaker-less farbrengen's title names an archive speaker by full name or by a surname
+ * only one archive speaker has (archive_rules.title_speaker: `title_speaker_name`, `title_speaker_surname`), `none`
+ * with no speaker. Before 2026-12-18 every chasidut row read `source`.
  */
-export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source';
+export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | 'source' | 'text_name' | 'title_full_name' | 'title_surname_unique';
 
 /**
  * Unified `piece_method`, or `teacher` when the piece came from a teacher file's `u_piece`.
@@ -212,7 +217,11 @@ export type SpeakerMethod = 'author' | 'term' | 'override' | 'none' | 'sync' | '
  * `item_map`, `category_map`, `title_classifier`).
  */
 export type ChasidutPieceMethod = 'dibur_subcategory' | 'dibur_title' | 'dibur_title_new' | 'ls_title' | 'subcategory_map'
-  | 'subcategory_rule' | 'item_map' | 'category_map' | 'title_classifier';
+  | 'subcategory_rule' | 'item_map' | 'category_map' | 'title_classifier'
+  // 2026-12-18 (../../chasidut/docs/archive-ingest.md): the ד"ה matched a piece's opening by spelling variant
+  // (`dibur_subcategory_variant`, `dibur_title_variant`, archive_rules.words_variant), or the one piece with that opening
+  // in another section of the same work (`dibur_title_other_section`).
+  | 'dibur_subcategory_variant' | 'dibur_title_variant' | 'dibur_title_other_section';
 export type PieceMethod = 'dibur_year' | 'dibur_only' | 'none' | 'hm_label' | 'title' | 'teacher' | 'hemshech' | 'hm_title' | 'folder_ambiguous'
   | ChasidutPieceMethod
   // Added in pipeline d1-7 (unified/docs/external-sources.md): placed by an external maamar list; `hm_lehavin` a להבין as its own piece.
@@ -600,7 +609,9 @@ export interface PassFields {
 /** `RecordingDetail.event` (2026-12-18): the farbrengen a recording is part of, `<speaker>:<occasion cal sid>:<year>`
  * (../chasidut archive_ids `event_*`). Method `occasion_year`; `occasion_year_upload_day` (no speaker: the key adds the
  * upload day, `0:<occasion>:<year>:<YYYY-MM-DD>`); `occasion_year_part_split` (a part number repeated under one key: in
- * upload order each repeat starts the next evening, keyed `.2`, `.3`); or `from_chasidut_copy` on a canonical recording.
+ * upload order each repeat starts the next evening, keyed `.2`, `.3`). `from_chasidut_copy` (a canonical recording given
+ * its tier-A chasidut copy's event) is no longer emitted from 2026-12-18: one copy's key put the canonical HM part of an
+ * evening on a different event from its sibling parts (farbrengen site data gap), so only chasidut rows carry `event`.
  * From 2026-12-17: the speaker part is `t:<name>` for a row whose title names a speaker the archive has no entry for
  * (`speaker_title`); `occasion_upload_day` (a farbrengen with no class year or no occasion: speaker, occasion or the
  * site's subcategory `sub<id>`, and the upload day) and `occasion_upload_day_part_split`. */
@@ -822,6 +833,9 @@ export interface ChasidutFields {
    * have: text only), `title_speaker_name` / `title_speaker_surname` (matched to one speaker: `speaker_id` is set).
    */
   speaker_title?: { name: string; method: 'title_speaker' | 'title_speaker_name' | 'title_speaker_surname' };
+  /** The speaker a speaker-less farbrengen's title names when the archive has no such speaker (archive_ids
+   * `speaker_name`, method `title_speaker`; 2026-12-18): show it as the speaker; `speaker_id` stays null. */
+  speaker_name?: { name: string; method: 'title_speaker' };
   /** How each facet sid was set: `item_map` (hand, by item), `category_map`, `subcategory_map`, `subcategory_rule`, `title_classifier`, `title_day`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`, `farbrengen_class_year` (a farbrengen's `year` sid is its class year `taught_year`, where the site's taxonomy gave none; 2026-12-18); from 2026-12-17 also the maamar placement (../chasidut/scripts/archive_place.py): `dibur_subcategory`, `dibur_title`, `dibur_title_new`, `ls_title`, `hemshech` (a piece), `hemshech_maamar`, `piece_section` (a section), and `category_genre` (`genre:maamar` from archive_map.json). */
   subject_methods: Record<Sid, string>;
   /** `stub` (under 2 minutes), `deleted` (the title says נמחק): left out of totals and lists like a copy (index `dup`). */
