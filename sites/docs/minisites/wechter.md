@@ -352,3 +352,5 @@ Done to the owner's note above, once the likkutei-torah site took chasidut.net (
 
 **Checks (2026-12-18):** as in likkutei-torah.md "Built 2026-12": `check:consumable` (no failure in `mini/wechter`), `check:pages`, `check:links` (0 broken), `check:mini -- --no-shots`, `outbound:mini --site wechter`; `test/modules.test.ts` passes. `find dist/mini/wechter -type d -name page`: `yiddish`, `years/5777`, `years/5785`, `years/undated`.
 
+
+**Owner, 2026-12-18:** Torah Or and Likkutei Torah maamarim stay off `/maamarim/` (its door counts Sefer HaMaamarim, Melukat and Kuntresim only); they live on the likkutei-torah site.

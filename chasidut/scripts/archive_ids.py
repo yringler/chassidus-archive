@@ -920,9 +920,10 @@ def passes_and_events(rows, subject_rows, stats, sub_of=None):
             # a pass is a course (series replan 2026-12 item 2): its id (`pass_course`, the course key rule of unified
             # courses.py with course_key `pass:<pass_key>`), the work, the cycle (the speaker's passes through the work)
             # and its name, the work's label and the year
-            yh = U.S.heb_num(year % 1000)
+            pyear = mm[0][5]  # the pass's own year (every member carries it); not a variable left from a loop above
+            yh = U.S.heb_num(pyear % 1000)
             name = f'{wl[0]} {yh[:-1]}"{yh[-1]}' + (f' ({pkey.rsplit(".", 1)[1]})' if '.' in pkey.rsplit(':', 1)[1] else '')
-            name_en = f'{wl[1]} {year}' + (f' ({pkey.rsplit(".", 1)[1]})' if '.' in pkey.rsplit(':', 1)[1] else '') if wl[1] else ''
+            name_en = f'{wl[1]} {pyear}' + (f' ({pkey.rsplit(".", 1)[1]})' if '.' in pkey.rsplit(':', 1)[1] else '') if wl[1] else ''
             ckey = IDS.hash_key(f'course|{spk if spk is not None else 0}|pass:{pkey}')
             for i, (_d, _rk, _k, r, how, year) in enumerate(sorted(mm), 1):
                 r['pass_key'], r['pass_year'], r['pass_pos'], r['pass_method'] = pkey, year, i, how

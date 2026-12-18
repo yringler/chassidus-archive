@@ -133,6 +133,11 @@ def test_committed_data():
                                                          and r2[r['key']].get('public_url', '').startswith('https://')):
             FAILS.append(f'{r["key"]}: r2_upload without an ok data/r2 public_url')
             break
+    # a pass's English name ends with its own year (a stale loop variable once named 64 of 67 passes a year off)
+    for r in rows:
+        if r['pass_name_en'] and not r['pass_name_en'].split(' (')[0].endswith(str(r['pass_year'])):
+            FAILS.append(f'{r["key"]}: pass_name_en {r["pass_name_en"]!r} does not name pass_year {r["pass_year"]}')
+            break
     series = shards.read_shards(os.path.join(PROJ, 'data', 'series'))
     eq(max(s['members'] for s in series) <= 400, True, 'no series over 400 rows')
     with open(os.path.join(PROJ, 'data', 'archive_map.json'), encoding='utf-8') as f:
