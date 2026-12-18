@@ -67,6 +67,19 @@ class Rows(unittest.TestCase):
             finally:
                 AP.os.environ.update({k: v for k, v in saved.items() if v})
 
+    def test_parse_meta(self):
+        meta = {'id': 'abc', 'description': 'שיעור\tב\nתניא', 'timestamp': 1605545864, 'tags': []}
+        subs = {'he': [{'url': 'x'}]}
+        auto = {'iw-orig': [{'url': 'x'}], 'iw': [{'url': 'x'}], 'en': [{'url': 'x'}]}
+        out = ('251\topus\t130\twebm\t20201116\tC:/x/abc.webm\n'
+               + '\t'.join(['META', json.dumps(meta), json.dumps(subs), json.dumps(auto)]) + '\n')
+        got = AP.parse_meta(out)
+        self.assertEqual(got['description'], 'שיעור\tב\nתניא')
+        self.assertEqual((got['subtitle_langs'], got['auto_caption_langs']), (['he'], ['iw-orig']))
+        no_caps = '\t'.join(['META', json.dumps(meta), 'NA', 'NA'])
+        self.assertEqual(AP.parse_meta(no_caps)['auto_caption_langs'], [])
+        self.assertIsNone(AP.parse_meta('251\topus\t130\twebm\t20201116\tC:/x/abc.webm'))
+
     def test_select_budget(self):
         st = {n: {'state': 'pending', 'verdict': None, 'duration_s': 3600} for n in range(1, 11)}
         st[2]['state'] = 'uploaded'
@@ -120,7 +133,8 @@ class Batch(unittest.TestCase):
         except ImportError:
             self.skipTest('needs boto3')
         tmp = Path(tempfile.mkdtemp())
-        saved = {k: getattr(AP, k) for k in ('PASS_DIR', 'LOCAL', 'LOCAL_STATE', 'RUN_LOG', 'YT_GAP_S', 'plan_cands')}
+        saved = {k: getattr(AP, k) for k in ('PASS_DIR', 'LOCAL', 'LOCAL_STATE', 'RUN_LOG', 'YT_GAP_S', 'plan_cands',
+                                              'META_DIR')}
         saved_ac = {k: getattr(AC, k) for k in ('PASS_DIR', 'SAMPLE_DIR', 'SUMMARY', 'Cands')}
         saved_get = AC.Archive.get
         try:
@@ -130,6 +144,7 @@ class Batch(unittest.TestCase):
             AC.PASS_DIR = AP.PASS_DIR = tmp / 'audio_pass'
             AP.LOCAL, AP.LOCAL_STATE, AP.RUN_LOG = tmp / 'raw', tmp / 'raw' / 'state.json', tmp / 'raw' / 'runs.json'
             AP.YT_GAP_S = 0
+            AP.META_DIR = tmp / 'yt_meta'
             AC.Cands = lambda: None
             ov = {r['n']: r for r in AC.rd('ytchassidus/data/overlap_items')}
             ns = [n for n in sorted(ov) if 600 <= ov[n]['duration_s'] <= 900][:3]
@@ -161,7 +176,8 @@ class Batch(unittest.TestCase):
                     synth(p, 7, ov[n]['duration_s'], codec=('libopus', '48k'))
                 else:
                     synth(p, 10 + ns.index(n), ov[n]['duration_s'] - 5, intro=5, codec=('libopus', '48k'))
-                return p, {'format_id': '251', 'acodec': 'opus', 'abr': 48, 'ext': 'webm', 'upload_date': '2020-01-02'}
+                return p, {'format_id': '251', 'acodec': 'opus', 'abr': 48, 'ext': 'webm', 'upload_date': '2020-01-02',
+                           'meta': {'id': vid, 'description': 'd', 'subtitle_langs': [], 'auto_caption_langs': []}}
             import argparse
             ap = argparse.ArgumentParser()
             AP.add_args(ap)
@@ -197,6 +213,9 @@ class Batch(unittest.TestCase):
             man = json.loads(s3.store[AP.MANIFEST_KEY][0])
             self.assertEqual(man['counts']['uploaded'], 2)
             self.assertEqual(list((tmp / 'audio').glob('batch-*')), [])   # every batch is deleted
+            import gzip
+            with gzip.open(tmp / 'yt_meta' / f'{r1["video_id"]}.json.gz', 'rt', encoding='utf-8') as f:
+                self.assertEqual(json.load(f)['meta']['id'], r1['video_id'])
             return [r0, r1, r2]
         finally:
             for k, v in saved.items():

@@ -53,7 +53,7 @@ R2_ENDPOINT from the environment or from --r2-env (default ~/r2.env, never insid
 Needs Python 3.10+, numpy, boto3, yt-dlp, ffmpeg + ffprobe; Node optional.
 """
 import concurrent.futures as cf
-import hashlib, importlib.util, json, os, queue, shutil, subprocess, sys, threading, time
+import gzip, hashlib, importlib.util, json, os, queue, shutil, subprocess, sys, threading, time
 from collections import Counter
 from pathlib import Path
 
@@ -283,6 +283,49 @@ def last_error(msg):
     return (lines[-1] if lines else (msg.strip().splitlines() or [''])[-1])[:300]
 
 
+# The watch page's metadata, printed by the same yt-dlp call that downloads the audio (no extra request):
+# raw/yt_meta/<video_id>.json.gz. Caption tracks are kept as language codes only (subtitles: the uploader's;
+# automatic: YouTube's speech recognition, only the '-orig' track of the spoken language, not its machine translations).
+META_FIELDS = ('id', 'title', 'description', 'upload_date', 'timestamp', 'release_timestamp', 'live_status',
+               'was_live', 'duration', 'chapters', 'tags', 'categories', 'language', 'channel_id', 'view_count',
+               'like_count', 'comment_count', 'availability', 'age_limit')
+META_PRINT = 'after_move:META\t%(.{' + ','.join(META_FIELDS) + '})j\t%(subtitles)j\t%(automatic_captions)j'
+META_DIR = LOCAL.parent / 'yt_meta'
+
+
+def parse_meta(stdout):
+    """The META line yt-dlp printed -> dict (META_FIELDS present on the page, plus caption language codes), or None."""
+    line = [x for x in (stdout or '').splitlines() if x.startswith('META\t')]
+    if not line:
+        return None
+    parts = line[-1].split('\t')
+    try:
+        meta = json.loads(parts[1])
+    except (IndexError, ValueError):
+        return None
+
+    def keys(i):
+        try:
+            v = json.loads(parts[i])
+        except (IndexError, ValueError):
+            return []
+        return sorted(v) if isinstance(v, dict) else []
+    meta['subtitle_langs'] = keys(2)
+    meta['auto_caption_langs'] = [k for k in keys(3) if k.endswith('-orig')]
+    return meta
+
+
+def save_meta(vid, meta):
+    if not meta:
+        return
+    META_DIR.mkdir(parents=True, exist_ok=True)
+    rec = {'video_id': vid, 'captured': now(), 'via': 'yt-dlp watch page, during the audio pass', 'meta': meta}
+    tmp = META_DIR / f'{vid}.json.gz.tmp'
+    with gzip.open(tmp, 'wt', encoding='utf-8') as f:
+        json.dump(rec, f, ensure_ascii=False, sort_keys=True)
+    os.replace(tmp, META_DIR / f'{vid}.json.gz')
+
+
 def yt_download(vid, outdir, ffmpeg, url=None):
     """Full audio of one video -> (path, info). Raises BotCheck, RuntimeError('gone: ...'), RuntimeError."""
     outdir.mkdir(parents=True, exist_ok=True)
@@ -290,7 +333,8 @@ def yt_download(vid, outdir, ffmpeg, url=None):
         old.unlink()
     cmd = ytdlp_cmd() + ['-f', YT_FORMAT, '--no-playlist', '--no-progress', '--no-warnings', '--no-mtime',
                          '--sleep-requests', '1', '--ffmpeg-location', ffmpeg, '-o', str(outdir / f'{vid}.%(ext)s'),
-                         '--print', 'after_move:%(format_id)s\t%(acodec)s\t%(abr)s\t%(ext)s\t%(upload_date)s\t%(filepath)s']
+                         '--print', 'after_move:%(format_id)s\t%(acodec)s\t%(abr)s\t%(ext)s\t%(upload_date)s\t%(filepath)s',
+                         '--print', META_PRINT]
     if shutil.which('node'):
         cmd += ['--js-runtimes', 'node']
     cmd.append(url or f'https://www.youtube.com/watch?v={vid}')   # url: tests only
@@ -305,7 +349,7 @@ def yt_download(vid, outdir, ffmpeg, url=None):
         if any(m.lower() in low for m in GONE_MARKERS):
             raise RuntimeError('gone: ' + last_error(msg))
         raise RuntimeError(f'yt-dlp exit {r.returncode}: ' + last_error(msg))
-    line = [x for x in (r.stdout or '').splitlines() if x.count('\t') >= 5]
+    line = [x for x in (r.stdout or '').splitlines() if x.count('\t') >= 5 and not x.startswith('META\t')]
     if not line:
         raise RuntimeError('yt-dlp printed no file')
     fid, acodec, abr, ext, up, fp = line[-1].split('\t', 5)
@@ -317,7 +361,8 @@ def yt_download(vid, outdir, ffmpeg, url=None):
     except ValueError:
         abr = None
     up = f'{up[:4]}-{up[4:6]}-{up[6:8]}' if len(up) == 8 and up.isdigit() else None
-    return p, {'format_id': fid, 'acodec': acodec, 'abr': abr, 'ext': ext, 'upload_date': up}
+    return p, {'format_id': fid, 'acodec': acodec, 'abr': abr, 'ext': ext, 'upload_date': up,
+               'meta': parse_meta(r.stdout)}
 
 
 def ffprobe_duration(path):
@@ -583,8 +628,14 @@ def run(a, client=None, downloader=None):
                              yt_upload_date=info['upload_date'] or r['yt_upload_date'], updated=now())
                     files[n] = path
                     log['downloaded'] += 1
+                    log['meta'] = log.get('meta', 0) + bool(info.get('meta'))
                     log['yt_bytes'] += sz
                     fails = 0
+            if path is not None:
+                try:
+                    save_meta(r['video_id'], info.get('meta'))
+                except OSError as e:
+                    say(f'  n {n}: metadata not saved ({e})')
             say(f'  b{batch_no} {i + 1}/{len(todo)} n {n} {r["video_id"]}: {r["state"]} '
                 f'{(r["yt_bytes"] or 0) / 1e6:.0f} MB {r["error"] or ""}')
             save_local(state, lock)
