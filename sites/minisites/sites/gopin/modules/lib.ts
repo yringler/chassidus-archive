@@ -13,6 +13,11 @@
  * - Series with the same rows are one course (the HM category and its otzer mirror); the one first
  *   in `series_ord` names it. Rows play in that series' order (`Series.r`), a mirrored row at the place
  *   of its copy in the series (`cluster.canonical`).
+ * - A chasidut.net pass (`RecordingDetail.pass`, its course `RecordingDetail.course` method `pass`) is a
+ *   course too (replan 2026-12, decision 2); a chasidut subcategory is never a course by itself. His rows
+ *   carry no pass yet (chasidut/TODO.md item 2), so today every course is a source series.
+ * - A run (`runs`): the course a row is in, else its chasidut.net series (a series with a `shape`, which
+ *   only chasidut series carry), else none. Lists that mix runs get a subheading per run.
  */
 import type { Bilingual, RecordingDetail, Series, Unit } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
@@ -152,11 +157,14 @@ export function groupHtml(title: string, body: string, o: { count?: number; hour
 // ---------------------------------------------------------------------------
 
 export interface Course {
-  /** The id of the series that names it (first in `series_ord`). */
+  /** The id of the series that names it (first in `series_ord`); for a pass, `p<RecordingDetail.course.id>`. */
   id: string;
-  /** Every series folded into it (the HM category and its otzer mirror). */
+  /** Every series folded into it (the HM category and its otzer mirror); empty for a pass. */
   ids: string[];
-  series: Series;
+  /** The series that names it; null for a pass. */
+  series: Series | null;
+  /** A chasidut.net pass: its key and year (`PassFields`), compared whole, never split. */
+  pass: { key: string; year: number } | null;
   lang: Lang | null;
   work: string | null;
   rows: RecordingDetail[];
@@ -196,9 +204,25 @@ export function courses(ctx: SiteCtx): Course[] {
       });
       const rows = [...(cand.get(s.id) as RecordingDetail[])].sort((a, b) => (at.get(a.id) ?? 1e9) - (at.get(b.id) ?? 1e9) || a.o - b.o);
       const lang = s.lang === 'yi' || s.lang === 'he' ? s.lang : langOf(rows[0] as RecordingDetail);
-      out.push({ id: s.id, ids: ids.map((x) => x.id), series: s, lang, work: s.work, rows });
+      out.push({ id: s.id, ids: ids.map((x) => x.id), series: s, pass: null, lang, work: s.work, rows });
     }
-    return out.sort((a, b) => ord(a.series) - ord(b.series) || a.id.localeCompare(b.id));
+    out.sort((a, b) => ord(a.series as Series) - ord(b.series as Series) || a.id.localeCompare(b.id));
+    // chasidut.net passes (`pass.key`), for rows in no series course: one course each, in pass order
+    // (`pass.pos`), after the series courses, by work (`Subject.ord`) and year.
+    const inSeries = new Set(out.flatMap((c) => c.rows.map((r) => r.id)));
+    const passes = new Map<string, RecordingDetail[]>();
+    for (const r of ctx.rows) if (r.pass?.key && !inSeries.has(r.id)) passes.set(r.pass.key, [...(passes.get(r.pass.key) ?? []), r]);
+    const pc: Course[] = [];
+    for (const [key, rows] of passes) {
+      rows.sort((a, b) => (a.pass?.pos ?? 0) - (b.pass?.pos ?? 0) || a.o - b.o);
+      const r0 = rows[0] as RecordingDetail;
+      const ls = new Set(rows.map(langOf).filter((l) => l !== null));
+      const id = r0.course?.method === 'pass' ? `p${r0.course.id}` : `p-${r0.id}`;
+      pc.push({ id, ids: [], series: null, pass: { key, year: r0.pass?.year ?? 0 }, lang: ls.size === 1 ? ([...ls][0] as Lang) : null, work: r0.pass?.work ?? r0.work[0] ?? null, rows });
+    }
+    const word = (c: Course) => (c.work ? (ctx.subject(c.work)?.ord ?? 1e6) : 1e6);
+    pc.sort((a, b) => word(a) - word(b) || (a.pass?.year ?? 0) - (b.pass?.year ?? 0) || a.id.localeCompare(b.id));
+    return [...out, ...pc];
   });
 }
 
@@ -215,15 +239,18 @@ export function courseHref(ctx: SiteCtx, c: Course): string {
   return `${ctx.base}/courses/${encodeURIComponent(c.id)}/`;
 }
 
-/** The course's name: its work and what it covers, from the subjects (no series label parsing). */
+/** The course's name: its work and what it covers, from the subjects (no series label parsing); a pass adds its year. */
 export function courseName(ctx: SiteCtx, c: Course): string {
-  return c.work ? ctx.subjectHtml(c.work) : `<span dir="auto">${esc(c.series.name ?? c.series.label)}</span>`;
+  const y = c.pass ? ` <span class="gp-span">${yearHtml(c.pass.year)}</span>` : '';
+  if (c.work) return `${ctx.subjectHtml(c.work)}${y}`;
+  return `<span dir="auto">${esc(c.series?.name ?? c.series?.label ?? '')}</span>${y}`;
 }
 
 export function courseNamePlain(ctx: SiteCtx, c: Course): Bilingual {
   const s = c.work ? ctx.subject(c.work) : undefined;
-  const he = s?.label_he ?? c.series.name ?? c.series.label;
-  return { he, en: s?.label_en ?? he };
+  const he = s?.label_he ?? c.series?.name ?? c.series?.label ?? '';
+  const en = s?.label_en ?? he;
+  return c.pass ? { he: `${he} ${hebYear(c.pass.year)}`, en: `${en} ${c.pass.year}` } : { he, en };
 }
 
 /** A section's display: its short label where the data gives one, else its label. */
@@ -234,9 +261,9 @@ export function sectionHtml(ctx: SiteCtx, sid: string): string {
   return ctx.subjectHtml(sid);
 }
 
-/** "ch. 18–53" from the series' span fields. */
-export function spanHtml(ctx: SiteCtx, s: Series): string {
-  if (!s.start_section || !s.end_section) return '';
+/** "ch. 18–53" from the series' span fields (none for a pass). */
+export function spanHtml(ctx: SiteCtx, s: Series | null): string {
+  if (!s || !s.start_section || !s.end_section) return '';
   const a = ctx.subject(s.start_section);
   const b = ctx.subject(s.end_section);
   if (typeof a?.n === 'number' && typeof b?.n === 'number') {
@@ -332,20 +359,159 @@ export function langsLine(ctx: SiteCtx, rows: RecordingDetail[]): string {
   return per.map(([l, n]) => `${langChip(ctx, l)}${per.length > 1 ? ` ${num(n)}` : ''}`).join(' ');
 }
 
+// ---------------------------------------------------------------------------
+// Runs: the course or chasidut.net series a row is in
+// ---------------------------------------------------------------------------
+
+export interface Run {
+  /** `c<course id>`, `s<series id>`, or `-` (no run). */
+  key: string;
+  course: Course | null;
+  /** A chasidut.net series (one with a `shape`) the row is in, when it is in no course. */
+  series: Series | null;
+  rows: RecordingDetail[];
+}
+
+/** A row's run: its course, else its series when the series has a `shape` (chasidut.net series only), else none. */
+export function runOfRow(ctx: SiteCtx, r: RecordingDetail): { key: string; course: Course | null; series: Series | null } {
+  const c = courseOfRow(ctx).get(r.id);
+  if (c) return { key: `c${c.id}`, course: c, series: null };
+  const s = r.series_id ? ctx.model.series.get(r.series_id) : undefined;
+  if (s && s.shape) return { key: `s${s.id}`, course: null, series: s };
+  return { key: '-', course: null, series: null };
+}
+
+/** Rows split by run: courses in course order, then series by their first row, then rows in none. */
+export function runs(ctx: SiteCtx, rows: RecordingDetail[]): Run[] {
+  const by = new Map<string, Run>();
+  for (const r of courseOrder(ctx, rows)) {
+    const x = runOfRow(ctx, r);
+    let run = by.get(x.key);
+    if (!run) by.set(x.key, (run = { ...x, rows: [] }));
+    run.rows.push(r);
+  }
+  const all = [...by.values()];
+  const rank = (x: Run) => (x.course ? 0 : x.series ? 1 : 2);
+  return all.sort((a, b) => rank(a) - rank(b));
+}
+
+/** The years a set of rows states (`class_date.taught_year`): "5773–5780", or '' with none. */
+export function yearsSpan(rows: RecordingDetail[]): string {
+  const ys = rows.map((r) => r.class_date?.taught_year).filter((y): y is number => typeof y === 'number');
+  if (!ys.length) return '';
+  const a = Math.min(...ys);
+  const b = Math.max(...ys);
+  return a === b ? yearHtml(a) : bi(`${a}–${b}`, `${hebYear(a)}–${hebYear(b)}`);
+}
+
+/** A run's heading: the course (linked), the chasidut.net series' name with its years, or "other classes". */
+export function runLabel(ctx: SiteCtx, run: Run): string {
+  if (run.course) return `<a href="${esc(courseHref(ctx, run.course))}">${courseName(ctx, run.course)}</a>`;
+  if (run.series) {
+    const y = yearsSpan(run.rows);
+    return `<span dir="auto">${esc(run.series.name ?? run.series.label)}</span> <span class="gp-src">chasidut.net${y ? `, ${y}` : ''}</span>`;
+  }
+  return bi('Other classes', 'שיעורים נוספים');
+}
+
+/** A chasidut.net series' rows in its order (`series_pos`, then `part_no`). */
+export function seriesOrder(rows: RecordingDetail[]): RecordingDetail[] {
+  return [...rows].sort((a, b) => (a.series_pos ?? 1e9) - (b.series_pos ?? 1e9) || (a.part_no ?? 0) - (b.part_no ?? 0) || a.o - b.o);
+}
+
+/** A run's rows: a course's or other classes as class groups; a chasidut.net series as one list in its order (its rows have no classes). */
+export function runBody(ctx: SiteCtx, run: Run, level: 2 | 3 = 3, o: { flat?: boolean } = {}): string {
+  if (run.series) return ctx.list(seriesOrder(run.rows), { cls: 'ms-list-c' });
+  if (o.flat && !run.course) return ctx.list(run.rows, { cls: 'ms-list-c' });
+  return classList(ctx, run.rows, level);
+}
+
+/** Rows by run: one run is its body alone; two or more get a subheading each (AGENTS.md: series subheadings). */
+export function runsHtml(ctx: SiteCtx, rows: RecordingDetail[], o: { flat?: boolean; idp?: string } = {}): string {
+  const rs = runs(ctx, rows);
+  if (rs.length < 2) return rs[0] ? (o.idp ? `<div id="${esc(`${o.idp}${rs[0].key}`)}">${runBody(ctx, rs[0], 3, o)}</div>` : runBody(ctx, rs[0], 3, o)) : '';
+  return rs.map((run) => {
+    const id = o.idp ? `${o.idp}${run.key}` : undefined;
+    // A chasidut.net series is one group (closed by the build's rule on a heavy page); a course's or other classes, a heading over their class groups.
+    if (run.series) return groupHtml(runLabel(ctx, run), runBody(ctx, run, 3, o), { level: 3, count: run.rows.length, hours: hoursOf(run.rows), ...(id ? { id } : {}) });
+    return `<h3 class="gp-run"${id ? ` id="${esc(id)}"` : ''}>${runLabel(ctx, run)} <span class="ms-n">${ctx.statsHtml(run.rows)}</span></h3>${runBody(ctx, run, 3, o)}`;
+  }).join('');
+}
+
+/** Class groups as before (one class under a heading that names it: its parts alone), or, when chasidut.net series are among the rows, by run. */
+export function classesOrRuns(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  return runs(ctx, rows).some((x) => x.series) ? runsHtml(ctx, rows) : classList(ctx, rows, 3, { flat: true });
+}
+
+export function isFarbrengen(r: RecordingDetail): boolean {
+  return r.genre.includes('genre:farbrengen');
+}
+
+/** "Language not yet in the data" heading chip, for rows with no `l`. */
+export function noLangChip(): string {
+  return `<span class="gp-chip gp-chip-none">${bi('Language not yet known', 'השפה עוד לא ידועה')}</span>`;
+}
+
 /**
  * The Yiddish and the Hebrew classes of some rows in two columns (an empty track says so when
- * `gaps`). Over INDEX_MIN classes, an index of all of them (each with its track) comes first, so the
- * page's "On this page" covers both columns.
+ * `gaps`), and below them the rows whose language the data does not give yet (shown, not guessed).
+ * In a column, rows of two or more runs (course, chasidut.net series) get a subheading per run; with
+ * `farbrengens`, the farbrengens come last under their own subheading, each linking to its place on
+ * `/farbrengens/`. Over INDEX_MIN class groups, an index of them comes first.
  */
-export function columnsHtml(ctx: SiteCtx, rows: RecordingDetail[], o: { gaps?: boolean } = {}): string {
-  const per = LANGS.map((l) => ({ l, rows: rows.filter((r) => r.l === l) }));
+export function columnsHtml(ctx: SiteCtx, rows: RecordingDetail[], o: { gaps?: boolean; farbrengens?: boolean } = {}): string {
+  const per: { l: Lang | null; rows: RecordingDetail[] }[] = [...LANGS.map((l) => ({ l: l as Lang | null, rows: rows.filter((r) => r.l === l) })), { l: null, rows: rows.filter((r) => langOf(r) === null) }];
   const secs: Sec[] = [];
-  for (const p of per) for (const { k, rows: rs } of byClass(ctx, courseOrder(ctx, p.rows))) secs.push({ id: `c-${k.key}`, label: `${langChip(ctx, p.l)} ${classTitle(ctx, k)}`, count: rs.length });
+  for (const p of per) {
+    const rest = o.farbrengens ? p.rows.filter((r) => !isFarbrengen(r)) : p.rows;
+    const rs = runs(ctx, rest);
+    const chip = p.l ? langChip(ctx, p.l) : noLangChip();
+    for (const run of rs) {
+      // The groups runsHtml makes: a series' own group when the column has two runs or more (a lone series is a plain list), else class groups.
+      if (run.series) {
+        if (rs.length > 1) secs.push({ id: `r-${p.l ?? 'x'}-${run.key}`, label: `${chip} ${runLabel(ctx, run)}`, count: run.rows.length });
+        continue;
+      }
+      for (const { k, rows: x } of byClass(ctx, courseOrder(ctx, run.rows))) secs.push({ id: `c-${k.key}`, label: `${chip} ${classTitle(ctx, k)}`, count: x.length });
+    }
+  }
   const index = secs.length > INDEX_MIN ? sectionIndex(ctx, secs) : '';
-  const cols = per.map(({ l, rows: rs }) => {
+  const body = (rs: RecordingDetail[], l: Lang | null) => {
+    const farb = o.farbrengens ? rs.filter(isFarbrengen) : [];
+    const rest = o.farbrengens ? rs.filter((r) => !isFarbrengen(r)) : rs;
+    const f = farb.length
+      ? `<h3 class="gp-run">${bi('Farbrengens', 'התוועדויות')} <span class="ms-n">${ctx.statsHtml(farb)}</span></h3>${farbLinks(ctx, farb)}`
+      : '';
+    return `${runsHtml(ctx, rest, { idp: `r-${l ?? 'x'}-` })}${f}`;
+  };
+  const cols = per.filter((p) => p.l !== null).map(({ l, rows: rs }) => {
     if (!rs.length && !o.gaps) return '';
-    const body = rs.length ? classList(ctx, rs, 3) : `<p class="gp-gap">${bi('Not taught in this language.', 'לא נלמד בשפה זו.')}</p>`;
-    return `<section class="gp-col" data-l="${l}"><h2>${langChip(ctx, l)} <span class="ms-n">${rs.length ? ctx.statsHtml(rs) : ''}</span></h2>${body}</section>`;
+    const b = rs.length ? body(rs, l) : `<p class="gp-gap">${bi('Not taught in this language.', 'לא נלמד בשפה זו.')}</p>`;
+    return `<section class="gp-col" data-l="${l}"><h2>${langChip(ctx, l)} <span class="ms-n">${rs.length ? ctx.statsHtml(rs) : ''}</span></h2>${b}</section>`;
   }).join('');
-  return `${index}<div class="gp-cols">${cols}</div>`;
+  const none = per.find((p) => p.l === null)?.rows ?? [];
+  const noneBlock = none.length ? `<section class="gp-col gp-col-none"><h2>${noLangChip()} <span class="ms-n">${ctx.statsHtml(none)}</span></h2><p class="gp-note">${bi('chasidut.net does not state the language of these, and the audio check left them for review; they are shown here rather than guessed.', 'באתר chasidut.net לא צוינה שפתם, ובדיקת השמע השאירה אותם לבדיקה; הם מוצגים כאן ולא לפי ניחוש.')}</p>${body(none, null)}</section>` : '';
+  return `${index}<div class="gp-cols">${cols}</div>${noneBlock}`;
+}
+
+/** Farbrengens, each under a line that links to it on `/farbrengens/` (its year's group), its parts below in order. */
+export function farbLinks(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const by = new Map<string, RecordingDetail[]>();
+  for (const r of rows) by.set(farbAnchor(r), [...(by.get(farbAnchor(r)) ?? []), r]);
+  return [...by.entries()].map(([a, parts]) => {
+    const y = parts[0]?.class_date?.taught_year;
+    const sorted = [...parts].sort((x, z) => (x.part_no ?? 1e9) - (z.part_no ?? 1e9) || (x.series_pos ?? 1e9) - (z.series_pos ?? 1e9) || x.o - z.o);
+    return `<p class="gp-farb-h"><a href="${esc(`${ctx.base}/farbrengens/#${a}`)}">${ctx.b({ en: 'Farbrengen', he: 'התוועדות' })}${y ? ` ${yearHtml(y)}` : ''} →</a> <span class="ms-n">${ctx.statsHtml(parts)}</span></p>${ctx.list(sorted, { cls: 'ms-list-c' })}`;
+  }).join('');
+}
+
+/** The anchor of a farbrengen on `/farbrengens/` (`farbKeyOf`, made safe for an id). */
+export function farbAnchor(r: RecordingDetail): string {
+  return `f-${farbKeyOf(r).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+}
+
+/** The farbrengen a row is part of: its `event.key` (an opaque key, never split), else "other farbrengens" of its year (`class_date.taught_year`). */
+export function farbKeyOf(r: RecordingDetail): string {
+  if (r.event?.key) return `e${r.event.key}`;
+  return `o${r.class_date?.taught_year ?? 'x'}`;
 }

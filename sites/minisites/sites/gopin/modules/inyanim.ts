@@ -1,6 +1,6 @@
 /**
- * His concept classes: the rows with no `work` and no `cal` (those are under the sefarim and the
- * year), by topic (`topics`: topic and tag subjects).
+ * His concept classes: the rows with no `work`, no `cal` and not farbrengens (those are under the
+ * sefarim, the year and `/farbrengens/`), by topic (`topics`: topic and tag subjects).
  *   `/inyanim/`          the topics with their counts; a topic of `min` rows or more links to its page,
  *                        smaller topics and rows with no topic are listed in place, by class
  *   `/inyanim/:topic/`   one topic: its classes
@@ -12,12 +12,12 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { sections, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { classList, closedGroups, classSecs, hoursOf, params, SEP, langsLine } from './lib';
+import { classesOrRuns, closedGroups, classSecs, isFarbrengen, hoursOf, params, SEP, langsLine } from './lib';
 
 interface Topic { sid: string; key: string; rows: RecordingDetail[] }
 
 export function inyanRows(ctx: SiteCtx): RecordingDetail[] {
-  return ctx.rows.filter((r) => !r.work.length && !r.cal.length);
+  return ctx.rows.filter((r) => !r.work.length && !r.cal.length && !isFarbrengen(r));
 }
 
 export function topics(ctx: SiteCtx): { list: Topic[]; none: RecordingDetail[] } {
@@ -57,8 +57,8 @@ const mod: ModuleDef = {
     if (page.data === null) {
       const all = inyanRows(ctx);
       const doors = big.map((t) => `<li><a href="${esc(href(t))}"><span class="gp-door-t">${ctx.subjectHtml(t.sid)}</span><span class="ms-n">${num(t.rows.length)}${SEP}${num(hoursOf(t.rows))} ${ctx.t('hours')}</span><span class="gp-langs">${langsLine(ctx, t.rows)}</span></a></li>`).join('');
-      const small: Sec[] = list.filter((t) => t.rows.length < min).map((t) => ({ id: `t-${ctx.subject(t.sid)?.i ?? 'x'}`, label: `${ctx.subjectHtml(t.sid)} <span class="gp-langs">${langsLine(ctx, t.rows)}</span>`, count: t.rows.length, hours: hoursOf(t.rows), body: classList(ctx, t.rows, 3, { flat: true }) }));
-      if (none.length) small.push({ id: 't-none', label: bi('No topic given', 'בלי נושא'), count: none.length, hours: hoursOf(none), body: classList(ctx, none, 3, { flat: true }) });
+      const small: Sec[] = list.filter((t) => t.rows.length < min).map((t) => ({ id: `t-${ctx.subject(t.sid)?.i ?? 'x'}`, label: `${ctx.subjectHtml(t.sid)} <span class="gp-langs">${langsLine(ctx, t.rows)}</span>`, count: t.rows.length, hours: hoursOf(t.rows), body: classesOrRuns(ctx, t.rows) }));
+      if (none.length) small.push({ id: 't-none', label: bi('No topic given', 'בלי נושא'), count: none.length, hours: hoursOf(none), body: classesOrRuns(ctx, none) });
       const smallH = small.length ? `<h2>${bi('Smaller topics', 'נושאים נוספים')}</h2>${closedGroups(small)}` : '';
       return `${pageHead(ctx, ctx.b(page.title), `${langsLine(ctx, all)}${SEP}${ctx.statsHtml(all)}`)}<p class="gp-intro">${bi('Classes on a concept in Chassidus rather than on a sefer or a day, mostly short Hebrew classes of two to four parts. Each class is under its main topic. Holiday classes are under ', 'שיעורים בעניין בחסידות ולא על ספר או יום, רובם שיעורים קצרים בלשון הקודש בשניים עד ארבעה חלקים. כל שיעור מופיע תחת הנושא העיקרי שלו. שיעורים למועדים נמצאים ב')}<a href="${esc(`${ctx.base}/moadim/`)}">${bi('Through the year', 'מועדי השנה')}</a>.</p><ul class="gp-doors gp-doors-s">${doors}</ul>${smallH}`;
     }
