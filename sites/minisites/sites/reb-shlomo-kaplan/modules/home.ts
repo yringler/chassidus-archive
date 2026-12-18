@@ -2,7 +2,8 @@
  * reb-shlomo-kaplan's home (docs/minisites/reb-shlomo-kaplan.md "Pages"): who he is in one line and
  * the totals; two language doors (nobody listens across both); "start here", an editorial pick per
  * language held in site.json; the long courses; the sefarim; this week's parsha (the today box,
- * filled from the parsha page the Worker's /today leads to); the year.
+ * filled from the parsha page the Worker's /today leads to); the farbrengens; the parsha, the year and
+ * the year taught.
  * params:
  *   start: {en: [{course, l, why}], yi: [...]}   course = a course's URL key
  *   long_min?: 8                                  sessions a course needs to be a "long course"
@@ -11,7 +12,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { todayBoxHtml } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { courseHref, courses, ideas, LANG_T, params, sessions, SEP, t2, workHref, works, type Course } from './lib';
+import { courseHref, courses, farbrengens, farbYear, LANG_T, loose, params, sessions, SEP, t2, talks, workHref, works, yearSpan, type Course } from './lib';
 
 interface Pick { course: string; l: string; why?: Bilingual }
 
@@ -48,7 +49,7 @@ const home: ModuleDef = {
       const href = ctx.href('site:lang', (q) => q['l'] === l);
       if (!href || !rows.length) return '';
       // What that language holds, from the data: its sefarim by sessions, most first, then farbrengens.
-      const ws = works(ctx).map((w) => ({ w, n: all.filter((c) => c.work === w.work).flatMap((c) => c.rows).filter((r) => r.l === l).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+      const ws = works(ctx).map((w) => ({ w, n: [...all.filter((c) => c.work === w.work).flatMap((c) => c.rows), ...(loose(ctx).get(w.work) ?? [])].filter((r) => r.l === l).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
       const farbN = all.filter((c) => c.farbrengen).flatMap((c) => c.rows).filter((r) => r.l === l).length;
       const sub = [...ws.slice(0, 4).map((x) => ctx.subjectHtml(x.w.work)), ...(farbN ? [t2('farbrengens', 'התוועדויות')] : [])].join(', ');
       return door(ctx, href, ctx.b(LANG_T[l]), sub, ctx.statsHtml(rows), ` kp-door-${l}`);
@@ -74,10 +75,14 @@ const home: ModuleDef = {
     // Sefarim.
     const sef = works(ctx).map((w) => {
       const cs = all.filter((c) => c.work === w.work);
+      const lo = loose(ctx).get(w.work) ?? [];
       const href = workHref(ctx, w.work);
-      if (!cs.length || !href) return '';
-      const rows = cs.flatMap((c) => c.rows);
-      return door(ctx, href, ctx.subjectHtml(w.work), t2(`${cs.length} ${cs.length === 1 ? 'course' : 'courses'}`, `${cs.length} ${cs.length === 1 ? 'קורס' : 'קורסים'}`), ctx.statsHtml(rows));
+      if ((!cs.length && !lo.length) || !href) return '';
+      const rows = [...cs.flatMap((c) => c.rows), ...lo];
+      const sub = cs.length
+        ? t2(`${cs.length} ${cs.length === 1 ? 'course' : 'courses'}`, `${cs.length} ${cs.length === 1 ? 'קורס' : 'קורסים'}`)
+        : t2('classes not yet in a course', 'שיעורים שעוד אינם בקורס');
+      return door(ctx, href, ctx.subjectHtml(w.work), sub, ctx.statsHtml(rows));
     }).join('');
     const sefHref = ctx.href('site:sefarim', (q) => Array.isArray(q['works']));
     out.push(`<section class="kp-sefarim" aria-labelledby="kp-sef-h"><h2 id="kp-sef-h">${sefHref ? `<a href="${esc(sefHref)}">${t2('By sefer', 'לפי ספר')}</a>` : t2('By sefer', 'לפי ספר')}</h2><nav class="ms-doors kp-sefdoors"><ul>${sef}</ul></nav></section>`);
@@ -87,12 +92,19 @@ const home: ModuleDef = {
     const yearHref = ctx.href('site:year', () => true);
     const onParsha = ctx.rows.filter((r) => r.parsha.length);
     const onDay = ctx.rows.filter((r) => r.cal.length);
-    const farb = all.filter((c) => c.farbrengen);
+    const farb = farbrengens(ctx);
+    const farbHref = ctx.href('site:farbrengens');
+    const fy = yearSpan([...new Set(farb.map(farbYear).filter((y): y is number => y !== null))].sort((a, b) => a - b));
+    const taughtHref = ctx.href('site:taught');
+    const dated = ctx.rows.filter((r) => typeof r.class_date?.taught_year === 'number');
+    const tk = talks(ctx);
     out.push(`<section class="kp-week" aria-labelledby="kp-week-h"><h2 id="kp-week-h">${t2('This week and through the year', 'השבוע ובמשך השנה')}</h2>
 ${todayBoxHtml(ctx, { fallback: t2('This week’s parsha', 'פרשת השבוע') })}
 <nav class="ms-doors kp-yeardoors"><ul>
+${farbHref && farb.length ? door(ctx, farbHref, t2('Farbrengens', 'התוועדויות'), t2(`${farb.length} farbrengens${fy ? `, ${fy[0]}` : ''}, by occasion and year`, `${farb.length} התוועדויות${fy ? `, ${fy[1]}` : ''}, לפי מועד ושנה`), ctx.statsHtml(farb.flatMap((c) => c.rows))) : ''}
 ${parshaHref ? door(ctx, parshaHref, t2('By parsha', 'לפי פרשה'), t2('Torah Or, Likkutei Torah and Likkutei Sichos on each parsha', 'תורה אור, לקוטי תורה ולקוטי שיחות על כל פרשה'), ctx.statsHtml(onParsha)) : ''}
-${yearHref ? door(ctx, yearHref, t2('Through the year', 'במשך השנה'), t2(`${farb.length} farbrengens, ${ideas(ctx).length} talks for the festivals, and maamarim tied to a day`, `${farb.length} התוועדויות, ${ideas(ctx).length} שיחות למועדים, ומאמרים השייכים ליום`), ctx.statsHtml(onDay)) : ''}
+${yearHref ? door(ctx, yearHref, t2('Through the year', 'במשך השנה'), t2(`Month by month: ${tk.length} talks, farbrengens, and maamarim tied to a day`, `חודש בחודשו: ${tk.length} שיחות, התוועדויות, ומאמרים השייכים ליום`), ctx.statsHtml(onDay)) : ''}
+${taughtHref && dated.length ? door(ctx, taughtHref, t2('By the year taught', 'לפי שנת הלימוד'), t2(`${num(dated.length)} of ${num(ctx.rows.length)} sessions carry their year`, `${num(dated.length)} מתוך ${num(ctx.rows.length)} שיעורים נושאים את שנתם`), ctx.statsHtml(dated)) : ''}
 </ul></nav></section>`);
     return out.join('\n');
   },

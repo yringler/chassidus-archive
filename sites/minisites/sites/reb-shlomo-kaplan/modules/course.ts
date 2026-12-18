@@ -2,13 +2,15 @@
  * One course (`/courses/:course/`): its sessions in order with the session number (`part_no`, as
  * the data gives it, holes kept) in the margin; total hours; the years taught (`class_date`); one
  * labeled track per run or language when there is more than one; the numbers missing (`missing_parts`); previous / next course in the sefer;
- * a link to the same maamar with every teacher in the `maamarim` collection.
+ * a link to the same maamar with every teacher in the `maamarim` collection. A `pass` course (a year
+ * through a sefer) lists its sessions in the data's order (`pass.pos`) under the parsha (`parsha`, else
+ * the work's `section`) each run of sessions is on.
  */
 import { createHash } from 'node:crypto';
 import { esc, pageHead, type Crumb, type ModuleDef, type PageSpec } from '../../../build/context';
 import { sections, siblings, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { courseHref, courses, hours, REBBE, SPEAKER, sessionList, sessions, SEP, t2, taughtHtml, workConf, workHref, type Course, type Row } from './lib';
+import { courseHref, courses, farbrengens, hours, parentSid, REBBE, SPEAKER, sessionList, sessions, SEP, t2, taughtHtml, workConf, workHref, type Course, type Row } from './lib';
 
 interface CoursePage { c: Course }
 
@@ -59,6 +61,22 @@ function alignTable(ctx: Parameters<ModuleDef['render']>[2], c: Course): string 
   return `<details class="kp-align"><summary>${t2(`By ${en}: the sessions of each track on each ${en}`, `לפי ${he}: שיעורי כל מסלול על כל ${he}`)}</summary><table class="kp-align-t"><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table></details>`;
 }
 
+/** A pass's sessions in its order, in runs under the parsha (or the work's section) they are on. */
+function passBody(ctx: Parameters<ModuleDef['render']>[2], c: Course): string {
+  const where = (r: Row): string => r.parsha[0] ?? r.section.find((s) => c.work && parentSid(ctx, s) === c.work) ?? '';
+  const runs: { sid: string; rows: Row[] }[] = [];
+  for (const r of c.rows) {
+    const k = where(r);
+    const last = runs[runs.length - 1];
+    if (last && last.sid === k) last.rows.push(r);
+    else runs.push({ sid: k, rows: [r] });
+  }
+  if (runs.length < 2) return sessionList(ctx, c.rows);
+  const secs = runs.map((g, i): Sec => ({ id: `p-${i + 1}`, label: g.sid ? ctx.subjectHtml(g.sid) : t2('Other', 'שונות'), count: g.rows.length, hours: hours(g.rows), body: sessionList(ctx, g.rows, { toolbar: false, compact: true }) }));
+  const bar = c.rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
+  return `<p class="kp-intro">${t2('One year’s run through the sefer, in the order he taught it; the headings are the parsha each run of sessions is on.', 'סבב אחד בספר בשנה אחת, כסדר שלימד; הכותרות הן הפרשה של כל רצף שיעורים.')}</p>${bar}${sections(ctx, secs, { index: 'list' })}`;
+}
+
 const course: ModuleDef = {
   name: 'site:course',
   pages(route, ctx) {
@@ -71,6 +89,9 @@ const course: ModuleDef = {
         const wh = workHref(ctx, c.work);
         if (wh) trail.push({ href: wh, label: ctx.subjectHtml(c.work) });
         if (wh && c.group) trail.push({ href: `${wh}#g-${c.group.key}`, label: ctx.b(c.group.label) });
+      } else if (c.farbrengen) {
+        const f = ctx.href('site:farbrengens');
+        if (f) trail.push({ href: f, label: t2('Farbrengens', 'התוועדויות') });
       } else {
         const y = ctx.href('site:year', () => true);
         if (y) trail.push({ href: y, label: t2('Through the year', 'במשך השנה') });
@@ -91,7 +112,9 @@ const course: ModuleDef = {
     if (c.farbrengen) sub.push(t2('Farbrengen', 'התוועדות'));
     const head = pageHead(ctx, ctx.b(c.label), sub.join(SEP));
 
-    const body = many
+    const body = c.rule === 'pass' && !many
+      ? passBody(ctx, c)
+      : many
       ? sections(ctx, c.tracks.map((t): Sec => ({ id: `t-${t.key}`, label: ctx.b(t.label), count: t.rows.length, hours: hours(t.rows), body: sessionList(ctx, t.rows, { compact: true }) })), { index: 'list', closed: true, open: [`t-${c.tracks[0]?.key}`] })
       : sessionList(ctx, c.rows);
     const progress = `<div class="ms-progress" data-ms-progress><progress max="${c.rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(c.rows.length)} ${ctx.t('heard')}</span></div>`;
@@ -110,7 +133,7 @@ const course: ModuleDef = {
       : '';
 
     // Previous / next course in the same sefer (or among the farbrengens).
-    const sibs = courses(ctx).filter((x) => (c.work ? x.work === c.work : x.farbrengen && c.farbrengen));
+    const sibs = c.farbrengen ? farbrengens(ctx) : courses(ctx).filter((x) => (c.work ? x.work === c.work : false));
     const i = sibs.indexOf(c);
     const link = (x: Course | undefined) => (x ? { href: courseHref(ctx, x), label: ctx.b(x.label) } : null);
     const nav = siblings(ctx, { label: c.work ? `${ctx.subject(c.work)?.label_en ?? workConf(ctx, c.work)?.key ?? 'Courses'}: courses` : 'Farbrengens', prev: link(sibs[i - 1]), next: link(sibs[i + 1]), at: [i + 1, sibs.length] });
