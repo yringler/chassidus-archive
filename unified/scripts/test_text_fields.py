@@ -44,6 +44,22 @@ class NumberedDivision(unittest.TestCase):
 
     def test_english(self):
         self.assertEqual(T.numbered_division('Mamar 7 Perek 1-2', self.W), [7])
+        self.assertEqual(T.numbered_division('Mamar 1 Perek 2', self.W), [1])       # the perek is a part of maamar 1
+
+    def test_sub_unit(self):
+        # 2026-12-18: a later פרק is a sub-unit of the opening section; the division word again ends a range
+        self.assertEqual(T.numbered_division('מאמר ג (קיצור פרק ב) - 1', self.W), [3])
+        self.assertEqual(T.numbered_division('מאמר ה פרק ג - מאמר ו - 1', self.W), [5, 6])
+        self.assertEqual(T.numbered_division('מאמר ג פרק ג - מאמר ד - 1', self.W), [3, 4])
+        self.assertEqual(T.numbered_division('אות א - אות ב - 1', self.W), [1, 2])
+        self.assertEqual(T.numbered_division('מאמר ב פרק ג בענין מאמר רבותינו', self.W), [2])
+
+    def test_division_label(self):
+        self.assertEqual(T.division_label('Mamar 3', self.W), [3])
+        self.assertEqual(T.division_label('מאמר ב', self.W), [2])
+        self.assertEqual(T.division_label('מאמר ו וז', self.W), [6, 7])
+        for t in ('אות א - אות ו', 'מאמר א  - מאמר כח', 'Mamar 7 Perek 1-2', 'מאמר ב - 1', 'Mamar', 'מאמרים', None):
+            self.assertEqual(T.division_label(t, self.W), [], t)
 
     def test_none(self):
         for t in ('מאמרים', 'מאמר רבי', 'קונטרס עץ החיים – חלק ח\'', '#3', None):

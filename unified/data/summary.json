@@ -52,9 +52,9 @@
    "B":8
   },
   "subject_sources":{
-   "A":12684,
+   "A":12692,
    "B":655,
-   "none":2679
+   "none":2671
   }
  },
  "speakers":{
@@ -531,7 +531,7 @@
   "recordings_class_hm_only":13722,
   "recordings_class_hm_primary":7882,
   "recordings_class_otzer_parts":7058,
-  "recordings_from_title":11589,
+  "recordings_from_title":11567,
   "recordings_hm":26178,
   "recordings_hm_hours":12849.5,
   "recordings_in_course":27741,
@@ -605,7 +605,7 @@
   "study_mode_girsa":80,
   "study_mode_iyun":73,
   "subjects.concepts":4466,
-  "subjects.hm_categories_piece":2445,
+  "subjects.hm_categories_piece":2437,
   "subjects.hm_categories_unknown":9,
   "subjects.hm_category_labels_unknown":8,
   "subjects.label_map_accepted":549,

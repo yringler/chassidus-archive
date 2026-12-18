@@ -124,7 +124,7 @@
   },
   {
    "path": "docs/sections.md",
-   "about": "team 5 (2026-12-14): recording sections from titles and pieces (section_method title_narrow, title, ls_sicha, hemshech, piece_vocab, piece_peer); subjects label_method, level, ord, ord_method; the Likkutei Sichos sicha as a piece (piece_method ls_sicha); piece label_method, label_en, rebbe_method, section, ord; counts before and after, right and wrong examples; row 27: Pirkei Avos mishna sections (section_method mishna_file, mishna_title; level mishna), what is declined, 51185's mishna order"
+   "about": "team 5 (2026-12-14): recording sections from titles and pieces (section_method title_narrow, title, ls_sicha, hemshech, piece_vocab, piece_peer); subjects label_method, level, ord, ord_method; the Likkutei Sichos sicha as a piece (piece_method ls_sicha); piece label_method, label_en, rebbe_method, section, ord; counts before and after, right and wrong examples; row 27: Pirkei Avos mishna sections (section_method mishna_file, mishna_title; level mishna), what is declined, 51185's mishna order; 2026-12-18: Kuntres uMaayan's maamar before its perek (numbered_division before the generic rule, HM Mamar N folders as subject_sources method section_word)"
   },
   {
    "path": "docs/class-dates.md",
@@ -355,7 +355,7 @@
   },
   {
    "path": "scripts/text_fields.py",
-   "about": "the parses of titles and labels behind the *_method columns (title parts, mitzvah numbers, talks, label script and number, short labels); tests in scripts/test_text_fields.py"
+   "about": "the parses of titles and labels behind the *_method columns (title parts, mitzvah numbers, talks, label script and number, short labels, numbered divisions: numbered_division, division_label); tests in scripts/test_text_fields.py"
   },
   {
    "path": "scripts/hm_category_facts.py",
