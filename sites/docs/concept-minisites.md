@@ -19,6 +19,7 @@ Markers: **[V]** verified on the data or on a page fetched on 2026-12-10, **[E]*
 - `lang_en`: the row's language code `l` is `en` (`l` is the spoken language when set, else the source site's language label mapped to a code in `packages/data`; it was `lang in ("en", "אנגלית")`, the raw label, until pipeline d1-6). `spoken_lang` is null on every row today **[V]**, so the two give the same rows.
 - `speaker(87)`: `speaker_id == 87`.
 - `lt(duration_s, 600)`: a numeric column below a number (null never matches); `taught_year(5785)`: `class_date.taught_year` is that year (a list, or null for rows with none). Both added for wechter (2026-12-17); the full list of operators is in `minisites/build/select.ts`.
+- `pass("tanya/likkutei_amarim:58:5772")`: `pass.key` is that key, compared whole and never split (a list; `"*"` for any row with a pass; null for rows with none). Added for series (2026-12-18), so a site can name a pass's rows.
 - gurari and baras rows are selected over their own catalogs (`gurari/data/catalog/files/`, `baras/data/catalog/files/`) by the `u_*` sid columns, and play from `public_url` in `data/audio/files/`.
 
 **Hours** are `sum(duration_s) / 3600`, rounded.

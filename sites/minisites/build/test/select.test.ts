@@ -56,7 +56,7 @@ describe('select DSL', () => {
   });
 });
 
-describe('select DSL: lt and taught_year', () => {
+describe('select DSL: lt, taught_year and pass', () => {
   const row = (x: Record<string, unknown>) => ({ src: 'hm', canonical: true, ...x }) as never;
   it('lt: a numeric column below a number; null never matches', () => {
     expect(() => validateExpr({ lt: ['duration_s', 600] })).not.toThrow();
@@ -74,6 +74,22 @@ describe('select DSL: lt and taught_year', () => {
     expect(rows.map(compile({ taught_year: 5785 }))).toEqual([true, false, false, false]);
     expect(rows.map(compile({ taught_year: null }))).toEqual([false, false, true, true]);
     expect(rows.map(compile({ taught_year: [5777, null] }))).toEqual([false, true, true, true]);
+  });
+  it('pass: a whole key, a list, "*" for any, null for none (backward compatible: old operators unchanged)', () => {
+    expect(() => validateExpr({ pass: 'tanya/likkutei_amarim:58:5772' })).not.toThrow();
+    expect(() => validateExpr({ pass: ['tanya/likkutei_amarim:58:5772', null] })).not.toThrow();
+    expect(() => validateExpr({ pass: '*' })).not.toThrow();
+    expect(() => validateExpr({ pass: 5772 })).toThrow();
+    expect(() => validateExpr({ pass: [] })).toThrow();
+    expect(() => validateExpr({ pass: '' })).toThrow();
+    const rows = [row({ pass: { key: 'a:58:5772', year: 5772, pos: 1 } }), row({ pass: { key: 'a:58:5773', year: 5773, pos: 1 } }), row({ pass: null }), row({})];
+    expect(rows.map(compile({ pass: 'a:58:5772' }))).toEqual([true, false, false, false]);
+    expect(rows.map(compile({ pass: '*' }))).toEqual([true, true, false, false]);
+    expect(rows.map(compile({ pass: null }))).toEqual([false, false, true, true]);
+    expect(rows.map(compile({ pass: ['a:58:5773', null] }))).toEqual([false, true, true, true]);
+    // A key is compared whole: a prefix of it is not a match (no glob, no splitting).
+    expect(rows.map(compile({ pass: 'a:58' }))).toEqual([false, false, false, false]);
+    expect(select(rows, { any: [{ all: [{ pass: null }] }, { pass: ['a:58:5772'] }] } as never).length).toBe(3);
   });
 });
 

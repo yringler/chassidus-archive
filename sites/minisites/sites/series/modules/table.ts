@@ -5,7 +5,7 @@
  */
 import { esc, type SiteCtx } from '../../../build/context';
 import { hours, num } from '../../../framework/shared/format';
-import { avgMin, courseHref, courseLabel, indexShard, langHtml, link, speakerLink, t2, T, type Course } from './lib';
+import { avgMin, courseHref, courseLabel, cycleYears, indexShard, langHtml, link, speakerLink, t2, T, yearHtml, type Course } from './lib';
 
 export type Col = 'teacher';
 
@@ -13,6 +13,21 @@ export type Col = 'teacher';
 export function lenKey(c: Course): 's' | 'm' | 'l' | 'x' {
   const h = c.seconds / 3600;
   return h < 20 ? 'x' : h < 50 ? 's' : h < 100 ? 'm' : 'l';
+}
+
+/**
+ * The years a course was taught: a pass's `pass.year`, a cycle's first and last pass, else the first
+ * and last `class_date.taught_year` of its rows where the data states one (null: none).
+ */
+export function yearsOf(c: Course): [number, number] | null {
+  if (c.kind === 'pass' && c.pass) return [c.pass.year, c.pass.year];
+  if (c.kind === 'cycle') return cycleYears(c);
+  const ys = c.rows.map((r) => r.class_date?.taught_year ?? null).filter((y): y is number => y !== null);
+  return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
+}
+function yearsHtml(c: Course): string {
+  const y = yearsOf(c);
+  return !y ? '–' : y[0] === y[1] ? yearHtml(y[0]) : `${yearHtml(y[0])}–${yearHtml(y[1])}`;
 }
 
 /** A sortable column head (the framework's `table[data-ms-table]`); text columns sort A–Z first. */
@@ -31,6 +46,7 @@ export function courseTable(ctx: SiteCtx, courses: Course[], opts: { hide?: Col[
     th('t', T.course),
     hide.has('teacher') ? '' : th('sp', T.teacher),
     th('l', T.language),
+    th('y', T.years, true),
     th('n', T.classesH, true),
     th('h', T.hoursH, true),
     th('a', T.avgH, true),
@@ -42,20 +58,21 @@ export function courseTable(ctx: SiteCtx, courses: Course[], opts: { hide?: Col[
     const sp = c.speaker !== null ? ctx.model.speakers.get(c.speaker) : undefined;
     const gaps = c.numbered < 0.5 ? '–' : num(c.gaps);
     const lib = c.library ? ` <span class="sr-tag">${t2(T.library)}</span>` : '';
-    const attrs = `data-id="${esc(c.id)}" data-l="${c.l ?? ''}" data-len="${lenKey(c)}" data-t="${esc(l.plain.en)}" data-sp="${esc(sp?.name_en ?? sp?.name_he ?? '')}" data-n="${c.rows.length}" data-h="${Math.round(c.seconds)}" data-a="${avgMin(c)}" data-g="${c.numbered < 0.5 ? -1 : c.gaps}" style="--line:var(--ms-line-${c.line})"`;
+    const ys = yearsOf(c);
+    const attrs = `data-id="${esc(c.id)}" data-l="${c.l ?? ''}" data-len="${lenKey(c)}" data-t="${esc(l.plain.en)}" data-sp="${esc(sp?.name_en ?? sp?.name_he ?? '')}" data-y="${ys ? ys[0] : 0}" data-n="${c.rows.length}" data-h="${Math.round(c.seconds)}" data-a="${avgMin(c)}" data-g="${c.numbered < 0.5 ? -1 : c.gaps}" style="--line:var(--ms-line-${c.line})"`;
     return `<tr ${attrs}><th scope="row"><span class="sr-dot" aria-hidden="true"></span>${link(courseHref(ctx, c.id), l.html)}${lib}</th>${
       hide.has('teacher') ? '' : `<td class="c-sp">${speakerLink(ctx, c.speaker)}</td>`
-    }<td class="c-l">${langHtml(ctx, c.l)}</td><td class="num-col c-n">${num(c.rows.length)}</td><td class="num-col c-h">${num(hours(c.seconds))}</td><td class="num-col c-a">${num(avgMin(c))}</td><td class="num-col c-g${c.gaps && c.numbered >= 0.5 ? ' sr-has-gaps' : ''}">${gaps}</td><td class="num-col c-y" data-sr-prog="${esc(c.id)}"></td></tr>`;
+    }<td class="c-l">${langHtml(ctx, c.l)}</td><td class="num-col c-yr">${yearsHtml(c)}</td><td class="num-col c-n">${num(c.rows.length)}</td><td class="num-col c-h">${num(hours(c.seconds))}</td><td class="num-col c-a">${num(avgMin(c))}</td><td class="num-col c-g${c.gaps && c.numbered >= 0.5 ? ' sr-has-gaps' : ''}">${gaps}</td><td class="num-col c-y"${c.kind === 'cycle' ? '' : ` data-sr-prog="${esc(c.id)}"`}></td></tr>`;
   });
-  return `<div class="sr-tablewrap"><table class="sr-table" data-ms-table data-sr-index="${esc(indexShard(ctx))}"${opts.id ? ` id="${esc(opts.id)}"` : ''}><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table></div>${opts.note === false ? '' : `<p class="sr-tnote">${ctx.b({ en: 'Hours and classes count each recording once. Average class in minutes. Missing parts: part numbers absent from the recording set (– where the source does not number the classes).', he: 'השעות והשיעורים סופרים כל הקלטה פעם אחת. שיעור ממוצע בדקות. חלקים חסרים: מספרי חלקים שאינם בהקלטות (– כשהמקור אינו ממספר את השיעורים).' })}</p>`}`;
+  return `<div class="sr-tablewrap"><table class="sr-table" data-ms-table data-sr-index="${esc(indexShard(ctx))}"${opts.id ? ` id="${esc(opts.id)}"` : ''}><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table></div>${opts.note === false ? '' : `<p class="sr-tnote">${ctx.b({ en: 'Hours and classes count each recording once. Average class in minutes. Years: when the classes were given, where the data says (– where it does not). Missing parts: part numbers absent from the recording set (– where the source does not number the classes, and for yearly passes, which follow the order taught).', he: 'השעות והשיעורים סופרים כל הקלטה פעם אחת. שיעור ממוצע בדקות. שנים: מתי נמסרו השיעורים, היכן שהנתונים אומרים (– כשאינם אומרים). חלקים חסרים: מספרי חלקים שאינם בהקלטות (– כשהמקור אינו ממספר את השיעורים, ובמחזורים השנתיים, שהולכים לפי סדר הלימוד).' })}</p>`}`;
 }
 
 /** The note under course tables (once a page). */
 export function tableNote(ctx: SiteCtx): string {
-  return `<p class="sr-tnote">${ctx.b({ en: 'Hours and classes count each recording once. Average class in minutes. Missing parts: part numbers absent from the recording set (– where the source does not number the classes).', he: 'השעות והשיעורים סופרים כל הקלטה פעם אחת. שיעור ממוצע בדקות. חלקים חסרים: מספרי חלקים שאינם בהקלטות (– כשהמקור אינו ממספר את השיעורים).' })}</p>`;
+  return `<p class="sr-tnote">${ctx.b({ en: 'Hours and classes count each recording once. Average class in minutes. Years: when the classes were given, where the data says (– where it does not). Missing parts: part numbers absent from the recording set (– where the source does not number the classes, and for yearly passes, which follow the order taught).', he: 'השעות והשיעורים סופרים כל הקלטה פעם אחת. שיעור ממוצע בדקות. שנים: מתי נמסרו השיעורים, היכן שהנתונים אומרים (– כשאינם אומרים). חלקים חסרים: מספרי חלקים שאינם בהקלטות (– כשהמקור אינו ממספר את השיעורים, ובמחזורים השנתיים, שהולכים לפי סדר הלימוד).' })}</p>`;
 }
 
-/** "74 courses · 6,916 classes · 4,864 hours · 21 teachers" */
+/** "119 courses · 9,716 classes · 4,864 hours · 21 teachers" */
 export function totals(ctx: SiteCtx, courses: Course[]): string {
   const n = courses.reduce((a, c) => a + c.rows.length, 0);
   const s = courses.reduce((a, c) => a + c.seconds, 0);
