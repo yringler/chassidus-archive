@@ -90,6 +90,29 @@ def build():
             'playlists': member.get(vid) or None,
         })
     rows.sort(key=lambda r: r['n'])
+
+    # A video whose title names no teacher (and not two) takes its playlists' teacher when they agree on one
+    # (rules.playlist_speaker; method 'playlist'). Verdicts are made from title-rule attributions only.
+    def own_key(r):
+        if r['speaker_id']:
+            return ('u', r['speaker_id'])
+        return ('n', r['new_speaker']) if r['new_speaker'] else None
+    by_pl = collections.defaultdict(list)
+    for r in rows:
+        for pid, _ in r['playlists'] or []:
+            by_pl[pid].append(own_key(r))
+    pl_verdict = {p['playlist_id']: rules.playlist_speaker(p['title'], by_pl[p['playlist_id']], variants)
+                  for p in playlists}
+    for r in rows:
+        if own_key(r) or r['speakers_named']:
+            continue
+        ks = {pl_verdict[pid][0] for pid, _ in r['playlists'] or [] if pl_verdict.get(pid, (None,))[0]}
+        if len(ks) == 1:
+            kind, val = ks.pop()
+            if kind == 'u':
+                r['speaker_id'], r['speaker_method'] = val, 'playlist'
+            else:
+                r['new_speaker'], r['new_speaker_method'] = val, 'playlist'
     shards.write_shards(os.path.join(DATA, 'items'), rows, 'n', built_by=BUILT_BY)
 
     by_new = collections.defaultdict(list)
@@ -105,18 +128,32 @@ def build():
                        'first_upload': dates[0] if dates else None, 'last_upload': dates[-1] if dates else None})
     shards.write_small_json(os.path.join(DATA, 'new_speakers.json'), new_sp)
 
-    if playlists:
-        idx = {r['video_id']: r['n'] for r in rows}
-        prow = []
-        for i, p in enumerate(playlists, 1):
-            ns = [idx.get(v) for v in p['video_ids']]
-            prow.append({'pn': i, 'playlist_id': p['playlist_id'], 'title': p['title'], 'tab_order': p['tab_order'],
-                         'videos': p['videos'], 'captured': p['captured'],
-                         'items': [x for x in ns if x is not None],
-                         'not_on_videos_tab': [v for v, x in zip(p['video_ids'], ns) if x is None] or None})
-        shards.write_shards(os.path.join(DATA, 'playlists'), prow, 'pn', shard_rows=50, built_by=BUILT_BY)
-
     hrs = lambda rs: round(sum(r['duration_s'] or 0 for r in rs) / 3600, 1)
+    if playlists:
+        # membership lives on items (`playlists`: [playlist_id, position]); a playlist row holds its totals,
+        # and videos it holds that are not on the Videos tab go to playlist_extra/ (one row per such entry)
+        idx = {r['video_id']: r for r in rows}
+        prow, extra = [], []
+        for i, p in enumerate(playlists, 1):
+            mem = [idx[v] for v in p['video_ids'] if v in idx]
+            out = [(pos, v) for pos, v in enumerate(p['video_ids'], 1) if v not in idx]
+            sp = collections.Counter(r['speaker_id'] for r in mem if r['speaker_id'])
+            nsp = collections.Counter(r['new_speaker'] for r in mem if r.get('new_speaker'))
+            prow.append({'pn': i, 'playlist_id': p['playlist_id'], 'title': p['title'], 'tab_order': p['tab_order'],
+                         'videos': p['videos'], 'captured': p['captured'], 'on_videos_tab': len(mem),
+                         'not_on_videos_tab': len(out), 'hours': hrs(mem),
+                         'speaker_ids': dict(sp.most_common(5)) or None,
+                         'new_speakers': dict(nsp.most_common(5)) or None,
+                         'speaker': ':'.join(map(str, pl_verdict[p['playlist_id']][0])) if pl_verdict[p['playlist_id']][0] else None,
+                         'speaker_method': pl_verdict[p['playlist_id']][1]})
+            for pos, v in out:
+                extra.append({'xn': len(extra) + 1, 'pn': i, 'position': pos, 'video_id': v})
+        prow = [{k: (({str(a): b for a, b in v.items()}) if isinstance(v, dict) else v) for k, v in r.items()}
+                for r in prow]
+        shards.write_shards(os.path.join(DATA, 'playlists'), prow, 'pn', built_by=BUILT_BY)
+        if extra:
+            shards.write_shards(os.path.join(DATA, 'playlist_extra'), extra, 'xn', built_by=BUILT_BY)
+
     by_sp = collections.defaultdict(list)
     for r in rows:
         by_sp[r['speaker_id']].append(r)
@@ -128,6 +165,12 @@ def build():
         'captured': captured, 'items': len(rows), 'hours': hrs(rows),
         'streams_tab_only': sum(r['tab'] == 'streams' for r in rows),
         'with_speaker': sum(r['speaker_id'] is not None for r in rows),
+        'with_new_speaker': sum(r['new_speaker'] is not None for r in rows),
+        'hours_with_new_speaker': hrs([r for r in rows if r['new_speaker']]),
+        'no_speaker': sum(r['speaker_id'] is None and r['new_speaker'] is None for r in rows),
+        'hours_no_speaker': hrs([r for r in rows if r['speaker_id'] is None and r['new_speaker'] is None]),
+        'speaker_methods': dict(collections.Counter(r['speaker_method'] or 'none' for r in rows)),
+        'new_speaker_methods': dict(collections.Counter(r['new_speaker_method'] or 'none' for r in rows)),
         'hours_with_speaker': hrs([r for r in rows if r['speaker_id']]),
         'ambiguous_speaker': sum(r['speakers_named'] is not None for r in rows),
         'playlists': len(playlists), 'playlists_captured': sum(p['captured'] for p in playlists),

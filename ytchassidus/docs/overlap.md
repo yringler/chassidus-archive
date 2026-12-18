@@ -1,6 +1,6 @@
 # What the channel has that the archive doesn't
 
-Built by [`../scripts/overlap.py`](../scripts/overlap.py) from committed data only (no network, no audio): `../data/overlap_items/` (one row per video), `../data/overlap.json` (totals, estimate, tables) and `../data/overlap_strata.json` (every test with its control). Numbers below are from the build of 2026-12-18, on the speaker attribution of commit 8c9a73c (9,235 videos with an archive speaker, 2,121 with a teacher the archive lacks, 1,436 with none). Rerun the script after `build.py`; it reads whatever `data/items` holds.
+Built by [`../scripts/overlap.py`](../scripts/overlap.py) from committed data only (no network, no audio): `../data/overlap_items/` (one row per video), `../data/overlap.json` (totals, estimate, tables) and `../data/overlap_strata.json` (every test with its control). The headline table is from the rerun of 2026-12-18 after playlists filled teachers in (9,540 videos with an archive speaker, 2,139 with a teacher the archive lacks, 1,113 with none). The tables further down are from the first run, on the title-only attribution of commit 8c9a73c (9,235 / 2,121 / 1,436); playlists moved the estimate by less than 15 h, so they were not redone. `overlap.json` always holds the current figures. Rerun the script after `build.py`; it reads whatever `data/items` holds.
 
 ## Answer
 
@@ -8,11 +8,11 @@ Of **12,792 videos (10,484 h)**:
 
 | | Items [point, low, high] | Hours [point, low, high] |
 |---|---|---|
-| Detected by metadata as copies of something a source holds | 2,959 (2,812–3,086) | 2,737 (2,682–2,773) |
-| Held, after adding the HM/otzer copies a duration window misses | 3,751 (2,812–4,407) | **3,304 (2,682–3,720)** |
-| **New** (not in any source) | 9,041 (8,385–9,980) | **7,180 (6,764–7,802)** |
+| Detected by metadata as copies of something a source holds | 2,937 (2,788–3,058) | 2,720 (2,662–2,759) |
+| Held, after adding the HM/otzer copies a duration window misses | 3,798 (2,788–4,425) | **3,317 (2,662–3,728)** |
+| **New** (not in any source) | 8,994 (8,367–10,004) | **7,167 (6,757–7,822)** |
 
-(`overlap.json` `estimate`.) The low end of "held" counts only what the tests detect; the high end adds HM and otzer copies the tests cannot see, at the rate the chasidut audio checks measured, and gives the 1,436 videos with no speaker the same rate as the rest. A hard lower bound that needs no matching at all: for each archive speaker, hours here minus every source's hours of that speaker, summed, is **2,189 h new** (`new_hours_floor_by_speaker`); the estimate is far above it.
+(`overlap.json` `estimate`.) The low end of "held" counts only what the tests detect; the high end adds HM and otzer copies the tests cannot see, at the rate the chasidut audio checks measured, and gives the videos with no speaker the same rate as the rest. A hard lower bound that needs no matching at all: for each archive speaker, hours here minus every source's hours of that speaker, summed, is **2,242 h new** (`new_hours_floor_by_speaker`); the estimate is far above it.
 
 **Where the held part is.** Almost all of it is **chasidut.net**: 2,628 videos (2,486–2,731), 2,531 h (2,468–2,581). The channel and video.chasidut.net are the same publisher's two outlets until 2021: the titles are the same words (1,939 videos have a chasidut item with exactly the same title words, 1,838 of them within a second of the expected duration), and the upload dates agree (below). Copies of what otzer and HM hold directly: **408 videos (374–447), 291 h (272–315)**; another 286 videos (247 h) are copies of chasidut items that the chasidut HM pass found on HM. gurari: 41 videos (32–49), 35 h. mgourarie, zichronos and baras: nothing above chance.
 

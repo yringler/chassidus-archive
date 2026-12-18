@@ -322,3 +322,21 @@ def new_speakers_table():
              'variants_he': s['variants'] or None,
              'variants_en': s['en'] or None, 'maybe_unified': s['maybe_unified'], 'note': s['note']}
             for s in NEW_SPEAKERS]
+
+
+def playlist_speaker(title, member_keys, variants, min_members=3, min_share=0.9):
+    """A playlist's teacher: (key, method) or (None, None).
+
+    key is ('u', unified speaker_id) or ('n', new speaker id). method 'title': the playlist title names exactly one
+    unified speaker (speaker_from_text). method 'members': otherwise, at least `min_members` of its videos carry a
+    speaker from their own titles and at least `min_share` of those are one speaker. Checked 2026-12-18 on videos
+    whose own title names a teacher: the playlist's teacher agrees on 5,862 and disagrees on 12."""
+    sid, _ = speaker_from_text(title or '', variants)
+    if sid:
+        return ('u', sid), 'title'
+    ks = [k for k in member_keys if k]
+    if len(ks) >= min_members:
+        top = max(set(ks), key=ks.count)
+        if ks.count(top) / len(ks) >= min_share:
+            return top, 'members'
+    return None, None

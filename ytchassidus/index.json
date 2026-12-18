@@ -1,0 +1,34 @@
+{
+ "project": "ytchassidus",
+ "subject": "The @chassidus YouTube channel (UCrYrnsQfzb7ahszC2kSfzBA): shiurim and farbrengens of many teachers, 2013-2026. Metadata catalog from the channel's listings only (no watch pages: bot check from datacenter addresses), with speakers from titles and playlists and the overlap with the archive estimated by duration and title",
+ "entry_doc": "README.md",
+ "facts": {
+  "source": "https://www.youtube.com/@chassidus (Videos, Live, Playlists tabs; 524 playlists) via yt-dlp --flat-playlist",
+  "captured": "2026-12-18",
+  "items": "12,792 videos (12,790 Videos tab + 2 Live tab), 10,484.3 h",
+  "playlists": "524, holding 11,656 of the videos; 31 entries are not channel videos",
+  "speakers": "unified 9,540 videos (title_rule 9,235, playlist 305); new teachers 78 / 2,139 videos; none 1,113",
+  "overlap": "new ~7,167 h (6,757-7,822); held ~3,317 h (2,662-3,728), mostly chasidut.net (same publisher until ~2021)",
+  "not_done": "audio confirmation, descriptions, exact dates, structure, R2, resync"
+ },
+ "files": {
+  "docs/speakers.md": "speaker rule (Hebrew + English), aliases, new teachers, playlist step, what is left",
+  "docs/overlap.md": "what the archive already has: method, controls, estimate with range, by speaker/source/year, direction, audio-check sample",
+  "data/README.md": "column definitions",
+  "raw/README.md": "recapture rules; captures not committed",
+  "data/items/": "one row per video, key n",
+  "data/playlists/": "one row per playlist, key pn",
+  "data/playlist_extra/": "playlist entries that are not channel videos, key xn",
+  "data/new_speakers.json": "teachers not in the archive, local ids",
+  "data/overlap_items/": "per-video matches and status, key n",
+  "data/overlap.json": "overlap totals, estimate, tables",
+  "data/overlap_strata.json": "every overlap test with its control",
+  "data/summary.json": "counts of this build",
+  "scripts/fetch.py": "listings capture",
+  "scripts/build.py": "raw -> data",
+  "scripts/rules.py": "text rules",
+  "scripts/test_rules.py": "tests",
+  "scripts/overlap.py": "overlap",
+  "scripts/shards.py": "shard writer/verify"
+ }
+}

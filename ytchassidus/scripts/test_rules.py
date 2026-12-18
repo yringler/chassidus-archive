@@ -111,3 +111,18 @@ assert all(s['maybe_unified'] in unified_ids for s in rules.NEW_SPEAKERS if s['m
 assert rules.enorm("R' Moshe Gourarie") == ' r moshe gourarie '
 
 print('ok test_rules')
+
+
+def test_playlist_speaker():
+    sp = [{'speaker_id': 82, 'name_he': "ר' מענדל וועכטר", 'is_person': True},
+          {'speaker_id': 13, 'name_he': "ר' לימא ווילהעלם", 'is_person': True}]
+    v = rules.speaker_variants(sp)
+    assert rules.playlist_speaker('תורה אור ולקוטי תורה עם הרב לימא וילהלם', [], v) == (('u', 13), 'title')
+    assert rules.playlist_speaker('דרך מצוותיך', [('u', 82)] * 9 + [('u', 13)], v) == (('u', 82), 'members')
+    assert rules.playlist_speaker('דרך מצוותיך', [('u', 82)] * 8 + [('u', 13)] * 2, v) == (None, None)
+    assert rules.playlist_speaker('התוועדות כ\' אב', [('n', 4), ('n', 4), None], v) == (None, None)
+    assert rules.playlist_speaker('שיעורים', [('n', 4)] * 3, v) == (('n', 4), 'members')
+
+
+test_playlist_speaker()
+print('ok playlist_speaker')

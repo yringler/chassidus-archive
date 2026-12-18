@@ -132,6 +132,14 @@ The largest (all under the 250-hour mini-site line):
 | 15 | גדליה אובערלנדער | 30 | 24.6 | halacha |
 | 17 | יעקב שוויכה | 99 | 21.1 | short halacha clips |
 
+## Playlists (after the title rule)
+
+`rules.playlist_speaker`, applied in `build.py` once every playlist is captured. A playlist's teacher is the one unified speaker its title names (method `title`, 300 playlists) or, failing that, the speaker of at least 90% of at least 3 of its videos whose own titles name one (`members`, 70). A video whose title names nobody, and not two people, takes its playlists' teacher when they agree on one: `speaker_method` / `new_speaker_method` **`playlist`**.
+
+- **Check:** on videos whose own title names a teacher, the playlist's teacher agrees on 5,862 and disagrees on 12.
+- **Filled:** 305 videos with a unified speaker and 18 with a new teacher (323 videos, 219 h).
+- **After it:** unified speaker 9,540 videos (7,855 h), new teacher 2,139 (1,331 h), **no speaker 1,113 (1,298 h)**. The table above and "What is left" are from before this step.
+
 ## Joint titles (2+ people named)
 
 107 videos name two or more unified speakers and get none (plus ~25 more that name a unified and a new speaker, or
@@ -156,6 +164,8 @@ pattern (one name with ע"ה, the speaker without) is handled by rule 4.
 | "הרב גורארי" alone | 16 | 23 | namesakes, above |
 
 ## Known errors of the rule
+
+- A joint farbrengen that names two guests, one of them on the new-teacher list and one not, is credited to the one on the list ("Yud Tes Kislev Farbrengen with Rav Moshe Weinberger, Rabbi Dov Ber Pinson"). `speakers_named` lists unified speakers only, so such titles are not flagged.
 
 - A deceased teacher's own old recording in a memorial-looking title would lose its speaker (4b), e.g. a talk by
   Reb Yoel Kahn replayed under a "יארצייט" title. The test titles keep the common false triggers out ("סיפורים וזיכרונות עם
