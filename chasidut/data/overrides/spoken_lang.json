@@ -1,0 +1,4 @@
+{
+ "about": "the owner's own spoken-language decisions for chasidut items, keyed by item key: {\"lang\": he|yi|en, \"method\": \"owner_override\", \"note\": ...}. They win over the audio check's rows in spoken_lang/. The series the audio check left for the owner: spoken_lang_series/ (lang null, owner_review says why).",
+ "items": {}
+}

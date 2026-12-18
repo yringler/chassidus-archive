@@ -1,0 +1,16 @@
+{
+ "dataset":"spoken_lang_series",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":586,
+ "bytes":185463,
+ "fields":["key","series","speaker","rows","hours","lang","conf","owner_review","samples"],
+ "built_by":"scripts/audio_overrides.py build",
+ "shards":[
+  {"file":"ids-000001-000200.jsonl","rows":200,"key_min":1,"key_max":200,"bytes":77284,"sha256":"60bd917b5a49ff2af3442198bb1cfc34cd3ee2bf058d72ff1d3175ee8ae5ba9c"},
+  {"file":"ids-000201-000400.jsonl","rows":200,"key_min":201,"key_max":400,"bytes":64225,"sha256":"60075bcaa74fa15791315f4c3eab8f3e563a92cb6bdf3fb8424ca6c51515cfab"},
+  {"file":"ids-000401-000586.jsonl","rows":186,"key_min":401,"key_max":586,"bytes":43954,"sha256":"ebfbea253795c4351dea2fac42f589cccd9c19373ed97b0985a379ad52215a6f"}
+ ]
+}

@@ -137,7 +137,8 @@ OVERRIDE_METHODS = ('owner_override', 'audio_check')
 
 
 def read_overrides():
-    """data/overrides/ (written by hand or by the audio-check pass; absent until then): spoken_lang.json -> {item key:
+    """data/overrides/ (written by hand or by the audio-check pass; absent until then): spoken_lang/ (shards, the audio
+    check's rows: key, lang, method audio_check, series) and spoken_lang.json (the owner's hand rows, which win) -> {item key:
     (lang, method)}, duplicates.json -> {item key: {rid, of, method, reason}}. Each file is a JSON object with an `items`
     object keyed by item key, or a list of rows with `key`. A language row: `lang` (or `spoken_lang`) and `method`
     (owner_override, audio_check; default owner_override). A duplicate row: `rid` (the archive recording it is the same
@@ -152,6 +153,10 @@ def read_overrides():
             d = [dict(v, key=k) for k, v in (d.get('items') or {}).items()]
         return [r for r in d if isinstance(r, dict) and str(r.get('key', '')).lstrip('-').isdigit()]
     lang = {}
+    sd = os.path.join(DATA, 'overrides', 'spoken_lang')     # the audio check's rows (sharded); spoken_lang.json wins
+    for r in (shards.read_shards(sd) if os.path.exists(os.path.join(sd, 'manifest.json')) else []):
+        if r.get('lang') and r.get('method') in OVERRIDE_METHODS:
+            lang[int(r['key'])] = (r['lang'], r['method'])
     for r in rows_of('spoken_lang.json'):
         v = r.get('lang') or r.get('spoken_lang')
         m = r.get('method') or 'owner_override'

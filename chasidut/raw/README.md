@@ -13,7 +13,7 @@ The captures summed in `SHA256SUMS` were made **2026-12-16 22:30 to 2026-12-17 0
 - **Backoff:** on HTTP 429/5xx and network errors, wait 5, 15, 45, 120 s, then record the failure (stderr; the page is left uncaptured and the next run retries it).
 - **Resumable:** a page already in `raw/` is not fetched again; `heads.jsonl` is appended and URLs already answered are skipped. To refresh, delete the folder first.
 - Pages are stored gzip-compressed (`mtime` 0), decoded as UTF-8 with replacement (the site has invalid bytes).
-- **No media bodies** (except C6 and C7, the audio checks: stretches only). Audio and video are only HEADed. `probe` reads the first 16 KB of 60 MP3s per run (one `Range: bytes=0-16383` request each, the read capped at 16 KB even if the server ignored the range).
+- **No media bodies** (except C6, C7 and C10, the audio checks: stretches only, and C8, the R2 copy). Audio and video are only HEADed. `probe` reads the first 16 KB of 60 MP3s per run (one `Range: bytes=0-16383` request each, the read capped at 16 KB even if the server ignored the range).
 - Run from the monorepo root, in order: `python3 -I chasidut/scripts/fetch.py site`, `listings`, `items`, `heads`, `probe` (or `all`), then `scripts/build.py`, `scripts/overlap.py`, `scripts/test_build.py`, `scripts/sums.py` (rewrites `SHA256SUMS`).
 
 ## C1 `fetch.py site` (8 requests)
@@ -80,6 +80,11 @@ The one capture that downloads whole media files, and keeps none of them: each i
 - **Resumable:** one JSON line per finished item in `raw/r2_upload/progress.jsonl` (gitignored; the last line per key wins); the same record is in R2 as `chasidutnet/catalog/manifest.json`, rewritten every 100 items, every 10 minutes and at the end. A rerun skips keys recorded `ok` whose object R2 lists at the recorded size (`--verify` also HEADs each for the recorded sha256), retries `failed` ones, and rebuilds the progress file from the R2 manifest if it is gone.
 - Then `python3 -I chasidut/scripts/upload.py build` writes `data/r2/` and `data/r2.json` from the progress file.
 - Run 2026-12-17: see `../docs/r2.md` "The run".
+
+## C10 `audio_overrides.py lid DIR` / `dups DIR` (language ID and duplicate check, 2026-12-18)
+
+Reads our own R2 copies (`data/r2` `public_url`, chassidus.torahlearningtools.com), plus HM (`media.heichalapp.com`) and otzer files for `dups`; nothing from video.chasidut.net. `plan` writes `raw/audio_overrides/lang_plan.json` and `dup_pairs.json` from the committed data; `lid` (run with a Python that has `faster-whisper`, which downloads the `small` model from Hugging Face on first use) fetches four 30 s Range stretches per sampled row into `DIR` and writes `lid.json`; `dups` fetches 5 or 11 stretches of 90 s per chasidut item and each archive recording whole (at most 2 requests a second per host, `audio_check.HostRate`), keeps only loudness envelopes and writes `dups.json`; `build` writes `data/overrides/`. Audio in `DIR` is untrusted, is decoded by ffmpeg to PCM only, and is never committed.
+- Run 2026-12-17/18: 4,560 clips for the plan plus 616 for calibration (about 1.3 GB), and 303 archive files whole (~8 GB) plus 5 or 11 windows of 140 chasidut items; about 3 h of language ID on 4 CPU cores. About 1,000 clips (calibration and the first plan clips) and the chasidut windows were read from video.chasidut.net (1 request a second, below its 3-a-second limit together with the other run) before the R2 copy was complete; the rest from R2. A rerun reuses the caches and fetches only what is missing.
 
 ## C9 `fetch.py update` (resync against the committed data, ~1,420 requests, ~8 min)
 

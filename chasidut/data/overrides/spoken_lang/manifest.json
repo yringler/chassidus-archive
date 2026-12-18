@@ -1,0 +1,22 @@
+{
+ "dataset":"spoken_lang",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":1643,
+ "bytes":120610,
+ "fields":["key","lang","method","series"],
+ "built_by":"scripts/audio_overrides.py build",
+ "shards":[
+  {"file":"ids-000070-006831.jsonl","rows":200,"key_min":70,"key_max":6831,"bytes":14363,"sha256":"2bb204729f9cfe097e67772f7f9cd0393f0326bde360cae880f6af718383dd35"},
+  {"file":"ids-006839-009722.jsonl","rows":200,"key_min":6839,"key_max":9722,"bytes":14423,"sha256":"df32204880c385d9d42c8502fa776284d5825bfe30dfa3d1c600de9a7268ff52"},
+  {"file":"ids-009724-011394.jsonl","rows":200,"key_min":9724,"key_max":11394,"bytes":14639,"sha256":"0d7a98c3b1838eaf851e89e7931f4303982009b088a503ea24e170dc3cfe9710"},
+  {"file":"ids-011401-012708.jsonl","rows":200,"key_min":11401,"key_max":12708,"bytes":14525,"sha256":"88fa6add40b5f92c78206bb35734358ea156b607a54898265850166cd3ba2616"},
+  {"file":"ids-012717-013797.jsonl","rows":200,"key_min":12717,"key_max":13797,"bytes":15169,"sha256":"e719f6d211bd976747522c5f4e4ff388e7223a77da98025a19fefa0d4ac6d96f"},
+  {"file":"ids-013800-014416.jsonl","rows":200,"key_min":13800,"key_max":14416,"bytes":15201,"sha256":"67ecdcf296ae4d4a42128a9461df54fda8bfedfec3436a2229c66b7931e36043"},
+  {"file":"ids-014421-015095.jsonl","rows":200,"key_min":14421,"key_max":15095,"bytes":14495,"sha256":"95b1cf1a4a3307b3b50a60b249bfdef8eef83b369c178286011e60977cd2f207"},
+  {"file":"ids-015096-015476.jsonl","rows":200,"key_min":15096,"key_max":15476,"bytes":14515,"sha256":"69d948737d70af36e3eccdf4f6d7256bdc236cb7939ae7a20e00259669acd450"},
+  {"file":"ids-015477-1000065.jsonl","rows":43,"key_min":15477,"key_max":1000065,"bytes":3280,"sha256":"6a31e8afc034e50e4c0beebe05d077bcde6c65eccd0ded67e49bc35314f8fa7b"}
+ ]
+}

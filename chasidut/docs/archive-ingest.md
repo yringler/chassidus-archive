@@ -157,7 +157,7 @@ TODO item 7 (found by the farbrengen site): the 69 `speaker_name` rows spelled t
 | `speaker_title`, `speaker_title_several`, `speaker_title_none` | 102, 21, 27 | a speaker-less farbrengen: the name its title gives (check it, and the speaker it was matched to by the rules before 2026-12-18), several names, none; a speaker-less row of another genre whose title credits two or more names is `speaker_title_several` too |
 | `speaker_name_match` | 104 | a speaker set from a title's name by the 2026-12-18 rules, or on a row that is not a farbrengen: `<name> -> speaker <id> (<method>)`; the same by name in `archive_ids.json` `speaker_names.matches` |
 | `speaker_name_ambiguous` | 78 | a title's name left without a speaker because two speakers fit, the first name is another's, or the texts give the bare surname with another first name: `<name>: <why> <candidate ids>`; by name in `speaker_names.ambiguous` |
-| `duplicate_override` | 0 | a row data/overrides/duplicates.json names (none until the file exists) |
+| `duplicate_override` | see `archive_ids.json` | a row data/overrides/duplicates.json names (70 since the audio checks of 2026-12-18, below) |
 | `speaker_several` | 51 | the text names more than one speaker |
 | `title_work_differs` | 27 | the title names another work than the site's category |
 
@@ -191,7 +191,7 @@ Upstream work for the nine mini-site replans the owner accepted on 2026-12-17 (`
 
 **Series** (series replan items 1, 7; hemshechim item 5). `shape` by category (`archive_map.json` `shape`) with subcategory overrides (`series_shapes`): 24 `course` (Or HaTorah, Samach-Vav, Toras Shmuel, Sefer HaMaamarim 5665, Kuntres HaTefila, Shoresh Mitzvas HaTefila, Shaar HaYichud of the Mitteler Rebbe, Kuntres UMaayan, Wechter's Torah Or Bereishis and Likkutei Torah Re'eh …), 940 `section`, 349 `occasion`, 178 `topic`, 138 `recurring` (the Rebbe's maamarim across years, Derech Chaim, Hayom Yom), 97 `collection`. `work` is the most specific work every member has (a Tanya chapter series names its part). `lang` is the rows' majority language (1,178 series); a row with no language in a series whose rows are 90% one language takes it (`series_majority`, 271 rows, among them Gopin's c-4de and c-515: Yiddish).
 
-**Overrides** (`data/overrides/`, written by hand or by the audio-check agent; read when present, absent today): `spoken_lang.json` sets a row's language over every rule (`owner_override`, `audio_check`); `duplicates.json` names a row the same as an archive recording (tier A, it joins that cluster) or as another chasidut item (`quality` `duplicate`, counted nowhere). Format: `scripts/archive_ids.py` `read_overrides`.
+**Overrides** (`data/overrides/`, written by hand or by the audio-check agent; read when present): `spoken_lang/` (shards, `audio_check`) and `spoken_lang.json` (the owner's, `owner_override`, which wins) set a row's language over every rule; `duplicates.json` names a row the same as an archive recording (tier A, it joins that cluster) or as another chasidut item (`quality` `duplicate`, counted nowhere). Format: `scripts/archive_ids.py` `read_overrides`.
 
 ## Mini-site data gaps (2026-12-18)
 
@@ -214,3 +214,41 @@ Fixes for the gaps the mini-site builders listed ("Built 2026-12" in `../../site
 
 **Or HaTorah (series gap 2).** Or HaTorah is placed like Torah Or and Likkutei Torah with year 0: within its section when the title names one (`title_section`, the rule unified applies to HM titles, works.json `title_sections`: שיר השירים, פסח, במדבר, ענינים), else across the work; the subcategory's own words are not tried (they are the site's run names). 15 new pieces (`dibur_title_new`: בשעה שהקדימו 28 rows, וכי ימכור איש 11, להבין למה לעתיד 8, ואתה תצוה 8 …); 33 rows on unified's הגידה לי. `section_ranks` skips a work whose sections are all `named` (Or HaTorah's four are not an order to make passes from). Run c-aeesv992 (sub:1000022:58, 190 rows): piece 0 → 146, section 0 → 46, course 0 → 149 (piece 146, section 3). The other 41 have no ד"ה and no section unified has: 'דרושים לראש השנה' (8), 'דרושים לשבועות' (10), 'פרשת לך לך' (5), 'בהעלותך' (4), 'ספירת העומר' (7), 'תהילים על לג בעומר' (2), 'בענין נחמו' (3), 'ליום כיפור' (2); they need Or HaTorah parsha and holiday sections in unified (`works.json` `title_sections`), which would also move HM rows, so they are left and listed here. Also from `title_section`: Derech Chaim's הקדמה for 29 rows. Or HaTorah rows (226): piece 0 → 157, course 0 → 173.
 
+
+## Audio checks (2026-12-18)
+
+Two upstream items of the mini-site replans (gopin, wechter, likkutei-torah, tanya, jacobson, reb-shlomo-kaplan) need the audio, not the text: the spoken language of rows no rule could place, and whether some chasidut rows are HM's recordings. Script: [`../scripts/audio_overrides.py`](../scripts/audio_overrides.py) (`plan`, `lid DIR`, `dups DIR`, `build`; the rules are in its docstring). It writes `data/overrides/spoken_lang/`, `spoken_lang_series/` (shards) and `duplicates.json`, which `archive_ids.py` `read_overrides` applies (method `audio_check`). Caches: `raw/audio_overrides/` (gitignored; recapture rule C10 in [`../raw/README.md`](../raw/README.md)). Every file was read from our R2 copy (`data/r2` `public_url`); stretches of audio only, decoded to PCM and discarded.
+
+### A. Spoken language (`spoken_lang_method` `audio_check`)
+
+**Population.** The canonical rows with no `spoken_lang` after every rule (`text_language_word`, `archive_match`, `speaker_majority`, `series_majority`): **2,352 rows, 1,660 h, in 586 series** (series = `series_key`; the 31 rows with none are each their own). Biggest: R' Mendel Wechter 779, R' Sholom Ber Levin 489, no speaker 466, R' Yoel Kahn 121, R' Zalman Gopin 99, R' Yekusiel Farkash 107. The speakers' usual language was not used: these teachers teach in two.
+
+**Method.** Per series 1-3 sampled rows (1-2-row series: every row; else one from each half of the series and a reserve, used when a sample is undecided; seed 20261217): **1,012 rows listened to**. Each row: four 30 s clips at 20, 40, 60, 80% of the file. Language ID: **faster-whisper `small`** (CTranslate2 int8, CPU), whisper's language detection on each clip; the probabilities are folded into he / yi / en (German and Dutch count as Yiddish: whisper has little Yiddish and hears it as either). A clip votes when its folded top language has p ≥ 0.5; a row is labelled when 3 or more of its clips vote one language and none votes another. A series is decided when its labelled samples agree and there are at least min(2, rows) of them.
+
+**Calibration** (105 rows whose language is stated: 40 Hebrew by `archive_match`, 40 Yiddish and 25 English by `text_language_word`, at most a few per speaker; then 51 rows of R' Wechter, R' Levin, R' Gopin and R' Yoel Kahn whose language is stated). With the 3-of-4 rule (on four 30 s chunks of the first set's clips, at 25, 50 and 75%; the second set as run) **no row was labelled wrong**: Hebrew 38 of 40 labelled, Yiddish 20 of 40, English 8 of 25; the speaker check: Wechter Yiddish 7 of 8 labelled Yiddish, Levin Hebrew 5 of 6, Yiddish 8 of 8, English 0 of 8 (none labelled), Gopin and Yoel Kahn Yiddish 5 of 16 (the rest undecided). The one "error" is a wrong label in the data: c-4m2 (R' Levin, halacha, `archive_match` he, from the size collision the speaker guard demoted) is clearly Yiddish on all four clips. So a label is reliable; recall is low for Yiddish and English, and a row the model cannot hear goes to the owner, not to a guess. Rejected: `base` (Yiddish 23 of 40 right as a plain top language, several confident errors), `medium` (about 15 s a clip on this CPU: too slow for 4,000 clips). Single-clip errors came from farbrengens (singing, crowd) and from code-switching classes.
+
+**Result.**
+
+| | series | rows | hours |
+|---|---:|---:|---:|
+| Hebrew | 373 | 1,250 | 945.3 |
+| Yiddish | 49 | 387 | 227.8 |
+| English | 5 | 6 | 6.7 |
+| **owner review** | 159 | 709 | 480.3 |
+
+By speaker (rows): R' Wechter he 334, review 445; R' Levin yi 361, review 128; no speaker he 376, yi 3, en 6, review 81; R' Yoel Kahn he 110, yi 1, review 10; R' Farkash he 107; R' Gopin he 83, review 16; R' Slavaticki he 63, review 7. By work: Likkutei Torah he 45, yi 5, review 165; Tanya he 212, yi 4, review 26; Torah Or he 70, yi 3, review 117. R' Jacobson's c-ax3 (a story, 5780): Hebrew, all four clips ≥ 0.83.
+
+**Owner review** (`spoken_lang_series/`, rows with `lang` null, first, largest first, each with its samples and per-clip labels): 566 rows where too few samples were labelled (mostly R' Wechter, 445, whose clips lean Hebrew but at low confidence, and R' Levin's English), 141 where labelled samples disagree (R' Levin 106: Yiddish and Hebrew classes in one halacha subcategory), 2 with no audio. Decide a series by adding its rows to `spoken_lang.json` `items` with method `owner_override` (that file is the owner's; `build` never writes it).
+
+### B. Duplicates (`duplicates.json`, method `audio_check`)
+
+**Method.** The archive file's whole loudness envelope (audio_check.py's `envelope`, 0.25 s frames) against 90 s windows of the chasidut file (classes 5 windows, farbrengens 11), each window's best Pearson r over every lag and its offset (archive time − chasidut time). Same: two or more windows ≥ 0.7 whose offsets agree within 300 s; unclear: one window ≥ 0.7; different: none. A whole-file search is looser than the HM pass's ±2-minute search, so one window alone is not enough: of 138 decoys (the same speaker's recording of another text nearest in length) 137 are different and one has a single window at 0.72. HM stays canonical: a `rid` row makes the chasidut item a tier-A copy. A chasidut file that holds two of HM's split parts joins the part with most windows and lists every part (`parts`).
+
+**R' Shlomo Kaplan.** Candidates: his 114 canonical chasidut rows against his HM recordings sharing a section, parsha, day or piece (or the work, when neither has one; farbrengens also by class year), length ratio 0.7-1.43 (farbrengens 0.15-1.5): 94 items, 803 pairs. The HM pass had compared only 13 of the 61 class pairs found here (the rest were beyond its 8- and 16-candidate caps, or more than 120 s longer).
+- **68 items (70.5 h) are HM's recordings**: 61 classes, 54 within 5% of HM's length, 5 within 25%, 2 more (c-b2q is a 36-minute part of HM 3466's 49 minutes); HM has 8.7 s more at the start in the median (3-4.8 s, the bare intro, on 6; under 3 s on 16; more on 39). And **7 farbrengen files (13.2 h)**: Chof Av 5775 c-7ko = HM 12288 + 12289; Chanukah 5779 c-9no = 13286 + 13287; Yud-Beis Tammuz 5779 c-a3y = 12237 (HM 127 s longer at the start) and c-a3z = 12238 + 12239; Tes Kislev 5780 c-af2 = 12595 (HM 633 s longer at the start); Sukkos 5781 part 1 c-b3e = 12398 + the start of 12399; Tes-Yud Kislev 5781 c-b5b = 12596 + 12597 (+ one window in 12598).
+- **24 different** (`checked_different`), among them the Sukkos 5781/5782 and other farbrengens HM does not have.
+- **2 unclear** (`unclear`): c-9hn (one window 0.73 in Yud-Tes Kislev 5777) and c-9is (single strong windows in several farbrengens, none two agreeing).
+
+**R' Zalman Gopin.**
+- **Shaar HaYichud: different.** All 44 chasidut rows against the 51 otzer rows of the same chapter (245 pairs): no window above 0.51. The chasidut course (5773-5774) is another pass, not otzer's; its 4-15% longer lengths were not a lead-in.
+- **2 Iyar 5773: the same.** c-49i = HM 12022 (10 of 11 windows, r 0.97; HM 85 s longer at the start), c-49j = HM 12023 (9 of 11, r 0.95; the chasidut file has 424 s more at the start).
