@@ -22,6 +22,12 @@ What still needs a person, or is parked for later: open questions for the owner 
    - matches resting on a short form or the owner's word, to confirm: 'צבי ווייס' → 1557 'הערשל ווייס' (8 rows), 'אפרים דמיחובסקי' → 1552 'פישל', 'זלמן פרקש' → 85;
    - 14 rows on a teacher list whose title credits another speaker the new matcher knows (R' Deitsch's list: 'ווכטר' 8, 'יוסף יצחק גורארי' 4, 'משה וואלבערג' 1; one `text_name` row of 73 titled 'ווכטר'): not changed, since the list speaker comes from items (`scripts/build.py`), not this rule.
 
+8. **Spoken language left for the owner** (audio check 2026-12-18): 709 rows in 159 series where the sampled clips were too few or disagreed. Listed in `data/overrides/spoken_lang_series/` (rows with `lang` null come first, largest first, each with its samples and per-clip labels). Mostly R' Wechter (445 rows, clips lean Hebrew at low confidence) and R' Levin (Yiddish and Hebrew classes in one halacha subcategory). Decide a series by adding its rows to `data/overrides/spoken_lang.json` with method `owner_override`.
+
+9. **Language data error, c-4m2** (item 5978, R' Sholom Ber Levin): `spoken_lang` `he` by `archive_match`, but the audio is plainly Yiddish. The archive recording it matched carries the wrong language; fix it there (or add an `owner_override`).
+
+10. **Two of R' Kaplan's items unclear against HM** (c-9hn, c-9is): the envelope match neither confirmed nor rejected them (`data/overrides/duplicates.json` `unclear`). 68 others were confirmed and 24 rejected.
+
 ## Decided
 
 - 2026-12-18: `כי תצא מלחמה` (items 9866, 9872, 9880) is a typo for Likkutei Torah's `כי תצא למלחמה`.
