@@ -42,7 +42,7 @@
   "1000049": {"sids": ["parsha:noach", "year:5745", "genre:sicha"], "note": "שיחת קודש פרשת נח תשמה: a sicha in the Rebbe's maamarim category"},
   "1000125": {"sids": ["cal:05-15", "genre:sicha"], "note": "שיחה טו בשבט: a sicha in the Rebbe's maamarim category"},
   "684": {"sids": ["cal:11-10"], "note": "באתי לגני- תשי: the Basi LeGani maamarim of 10 Shevat from 5710 on (and Hayoshev BaGanim), not one year: no year here; each item's year from its title (the title classifier). The rule had read תשי as year:5710 for all 40 (wechter replan §5 item 7, farkash)"},
-  "687": {"sids": ["piece:rebbe:5741:ואתה_תצוה", "year:5741", "genre:maamar"], "note": "אתה תצווה - תשנב: the maamar ואתה תצוה of 5741, which the Rebbe edited and gave out for Purim Katan 5752; the rule had read year:5752 (wechter replan §5 item 7)"},
+  "687": {"sids": ["piece:rebbe:5741:ואתה_תצוה", "year:5741", "genre:maamar"], "note": "אתה תצווה - תשנב: the maamar ואתה תצוה of 5741, which the Rebbe edited and gave out for Purim Katan 5752; the rule had read year:5752 (wechter replan §5 item 7). Owner confirmed 2026-12-18"},
   "1000503": {"sids": ["work:sefer_hamaamarim", "rebbe:rashab", "year:5665", "sec:sefer_hamaamarim:rashab:5665"], "note": "ספר המאמרים תרסה: the Rashab's maamarim of 5665, its year section (gopin replan §4 item 4)"},
   "1000432": {"sids": ["rebbe:admur_haemtzai", "parsha:terumah"], "note": "ביאורי הזהר"},
   "1000435": {"sids": ["rebbe:admur_haemtzai", "parsha:ki_sisa"], "note": "ביאורי הזהר"},
