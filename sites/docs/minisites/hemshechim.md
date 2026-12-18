@@ -88,9 +88,9 @@ What the site now reads, and what is still open (`sites/docs/integration-todo.md
 ## Layout (2026-12-10)
 - Course pages: one closed group per maamar (runs of about 8 when over 12), hours in each summary, a link to every teacher on the maamar. Teacher tags on the route are inline chips.
 
-## Replan 2026-12 (pending owner review)
+## Replan 2026-12 (accepted 2026-12-17; built, see "Built 2026-12")
 
-**Status: a plan, pending owner review. No site code or data has changed.** chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)). This site grows little (+7% rows), but none of the new rows is placed on a maamar, so the site is pinned to `"sources": ["hm", "otzer"]` until this plan is carried out. The owner's direction for a site that grows: keep what works, add what is new, or take a fresh look if the new data calls for it.
+**Status: accepted 2026-12-17 and built 2026-12-18 (below). The text is the plan as written.** chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)). This site grows little (+7% rows), but none of the new rows is placed on a maamar, so the site is pinned to `"sources": ["hm", "otzer"]` until this plan is carried out. The owner's direction for a site that grows: keep what works, add what is new, or take a fresh look if the new data calls for it.
 
 **Recommendation: keep the site, then extend it.** First the pipeline places chasidut.net's rows on the hemshech's maamarim, the same `hemshech` field and maamar section that HM, otzer and gurari rows already carry. Then the pin comes off, and the site takes the rows through the routes it already has. A fresh look is not warranted. The new rows are two more teacher courses through Samach-Vav, which is exactly the shape the site was built for: hemshech, then maamar, then course. They also bring something the hand-made maamar list lacks: R' Zalman Gopin's chasidut.net course names, in its titles, each winter maamar of 5666 between Lech Lecha and Vayishlach, with the printed page (§4). The site needs none of that until the list is fixed upstream.
 
@@ -214,3 +214,51 @@ That is a source fact (titles), and the vocabulary is hand-made, so these change
 7. **The one Ayin-Beis talk with no work (c-6s337cl).** *Recommend: tag it by hand in `archive_map.json`. Low priority.*
 
 **Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
+
+## Built 2026-12
+
+Built 2026-12-18 to the accepted replan, on data build `50fba61154c0e76f` (commit 7b3f57b: chasidut rows placed on the hemshech's maamarim by the shared rule, `series_pos` in hemshech order, `Series.lang`, the class year from "שנת …", and the וישלח יעקב / ויתן לך entries in `unified/data/vocab/hemshechim.json`).
+
+**Selection.** The hm+otzer pin and its `sources_note` are gone: default sources (hm, otzer, chasidut) plus gurari and mgourarie, `work:hemshech_samach_vav` or `work:hemshech_ayin_beis`, not `teacher_duplicate`, not `chasidut_stub` / `chasidut_deleted` (no hemshech row carries either today; the filter keeps it so). **1,388 recordings / 1,203 h**, as the plan counted:
+
+| | Samach-Vav | Ayin-Beis |
+|---|---:|---:|
+| HM | 515 / 460.8 h | 294 / 284.5 h |
+| otzer | 317 / 240.1 h | 95 / 65.1 h |
+| gurari | 75 / 65.1 h | 0 |
+| chasidut | 92 / 87.5 h | 0 |
+| all | 999 / 853 h | 389 / 350 h |
+
+Placed on a maamar (`hemshech.maamar`): 1,384. Under "Other classes": 4 (R' Zalman Gopin's three topic classes, `hemshech` method `none`, and gurari's summary class), as the plan expected.
+
+**Routes and pages** (118 pages; `find dist/mini/hemshechim -type d -name page` shows only `/ayin-beis/course/hm-13/page`, 2 pages, as before):
+
+| Route | Built |
+|---|---|
+| `/` | unchanged: continue first, the two doors, the longest courses; Gopin's chasidut course (82 h) is among Samach-Vav's |
+| `/samach-vav/` | **44 maamarim** (was 42: וישלח יעקב, "to check", and ויתן לך split from ואברהם זקן), 999 recordings, 853 h, 9 teachers; reach table 20 courses |
+| `/ayin-beis/` | 43 maamarim, unchanged |
+| `/samach-vav/m/:piece/` | 44 + other. New: `vayishlach` (3, Gopin), `vayiten-lecha` (14). Largest יו"ט של ר"ה, 132 rows in closed course groups (245 KB); ושבתה 75 |
+| `/ayin-beis/m/:piece/` | 43, unchanged |
+| `/samach-vav/course/:id/` | 20 (was 18): new `c-bygsd895` (R' Zalman Gopin, "Yiddish", 85 classes, 82 h, "Taught 5773–5780", 14 maamar groups in 2 closed runs plus Other) and `c-7m87zpr2` (R' Yoel Kahn, "Yiddish", 7 classes on ושבתה, "Taught 5773–5778") |
+| `/ayin-beis/course/:id/` | 5, `hm-13` on 2 pages, unchanged |
+| `/about/` | unchanged |
+
+The broken link from ofen, `/ofen/hemshechim/samach-vav/` → `/hemshechim/samach-vav/m/vayishlach/`, now resolves (check:links 0 broken).
+
+**Fields read.** As before: `hemshech` (maamar), `series_id`, `series_pos`, `Series.lang` (the chasidut courses' label "Yiddish", in place of the category path), `Series.series_method`, `class_date.taught_year` (the "Taught" line, 80% bar), `duration_s`, `speaker_id`, `flags`. Nothing is read from a title.
+
+**Deviations and fixes.**
+- **Course order is maamar first, then `series_pos`.** `order.ts` `sortRows` let `series_pos` outrank the maamar for two rows of one series. In Gopin's series the 3 וישלח rows have `series_pos` 85–87 (after the topic classes: data gap 1), so the comparator was cyclic and the sort scrambled other courses (R' Yoel Kahn's ושבתה opened with 5778's part ב). The maamar now comes first and `series_pos` orders rows inside a maamar; where the two agree (every other series) nothing moves.
+- **Hours in course groups** are rounded to a tenth (they showed "48.736 hours").
+- Samach-Vav has 20 course pages, not the plan's 22: the plan counted 20 before the change, but the pinned site built on this data has 18 (courses of one row get no page), so the two chasidut courses make 20. Pages 115 → 118 (the pinned site on this data → this build): the two courses and `vayishlach`, which had no rows before.
+- ofen's `outbound.json` is rewritten: it now lists the hemshechim's `vayishlach` and `vayiten-lecha` pages and two new maamarim links that come from the same data build.
+
+**Data gaps** (open; the site reads whatever the data gives):
+
+| # | Field | Today | Effect |
+|---|---|---|---|
+| 1 | `section` `sec:hemshech_samach_vav:vayishlach` (and its `Subject` with `ord`) | none: the 3 Samach-Vav וישלח rows (c-54d, c-54k, c-54w) have `hemshech.maamar` `vayishlach` but no section; only Ayin-Beis has a וישלח section | their `series_pos` is 85–87, last in Gopin's series; the site places them by `hemshech` |
+| 2 | `series_pos` across two runs in one chasidut series | R' Yoel Kahn's `c-7m87zpr2` holds a 5773 run (parts א–ו) and a 5778 run (א, ב; its א a non-canonical copy), ordered by part then date, so 5778's ב falls between 5773's א and ב | the course plays the two years interleaved; a `pass` or a split series would separate them |
+| 3 | the printed table of contents | `hemshechim.json` is still a hand-made draft; וישלח יעקב and כי ידעתיו carry "to check" | the order is shown as a draft |
+
