@@ -12,6 +12,7 @@ This project catalogs **video.chasidut.net**, the video archive behind chasidut.
 
 | If you need… | Open |
 |---|---|
+| **What still needs a person:** parked questions, known gaps, decisions taken | [TODO.md](TODO.md) |
 | What the site is, how to enumerate it, counts by kind, category, year and speaker, sizes, hours, quirks, gaps | [docs/survey.md](docs/survey.md) |
 | **One row per item:** title, description, tags, date added, views, duration, uploader, speaker (with method), categories, subcategories, mp4/mp3 URLs with HEAD status, size and date, hours | `data/items/` (sharded JSONL) |
 | The 697 subcategories | `data/subcategories/` |
