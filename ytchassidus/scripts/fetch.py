@@ -13,7 +13,7 @@ import gzip, json, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'raw')
 CHANNEL = 'https://www.youtube.com/@chassidus'
-TABS = ['videos', 'streams', 'shorts', 'playlists']
+TABS = ['videos', 'streams', 'playlists']   # no shorts tab (2026-12-18)
 SLEEP_REQUESTS = '0.5'   # yt-dlp pause between its own requests (<= 2 a second)
 PAUSE = 2.0              # between playlists
 BACKOFF = [30, 120, 300]

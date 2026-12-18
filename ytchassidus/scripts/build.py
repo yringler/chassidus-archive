@@ -76,6 +76,7 @@ def build():
             nxt += 1
             n = nxt
         sid, named = rules.speaker_from_text(e.get('title') or '', variants)
+        nsid = rules.new_speaker_from_text(e.get('title') or '', variants)
         rows.append({
             'n': n, 'video_id': vid, 'title': (e.get('title') or '').strip(),
             'duration_s': e.get('duration'), 'views': e.get('view_count'),
@@ -85,10 +86,24 @@ def build():
             'live_status': e.get('live_status'),
             'speaker_id': sid, 'speaker_method': 'title_rule' if sid else None,
             'speakers_named': named if len(named) > 1 else None,
+            'new_speaker': nsid, 'new_speaker_method': 'title_rule' if nsid else None,
             'playlists': member.get(vid) or None,
         })
     rows.sort(key=lambda r: r['n'])
     shards.write_shards(os.path.join(DATA, 'items'), rows, 'n', built_by=BUILT_BY)
+
+    by_new = collections.defaultdict(list)
+    for r in rows:
+        if r['new_speaker']:
+            by_new[r['new_speaker']].append(r)
+    hours = lambda rs: round(sum(r['duration_s'] or 0 for r in rs) / 3600, 1)
+    new_sp = []
+    for s in rules.new_speakers_table():
+        rs = by_new.get(s['new_speaker'], [])
+        dates = sorted(r['upload_date'] for r in rs if r['upload_date'])
+        new_sp.append({**s, 'items': len(rs), 'hours': hours(rs),
+                       'first_upload': dates[0] if dates else None, 'last_upload': dates[-1] if dates else None})
+    shards.write_small_json(os.path.join(DATA, 'new_speakers.json'), new_sp)
 
     if playlists:
         idx = {r['video_id']: r['n'] for r in rows}
