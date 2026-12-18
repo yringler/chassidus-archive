@@ -1,41 +1,44 @@
 """What the @chassidus channel has that the archive's sources don't, from metadata only (no network, no audio).
 
-    python3 -I ytchassidus/scripts/overlap.py      (from the monorepo root, after build.py)
+    python3 -I ytchassidus/scripts/overlap.py      (from the monorepo root, after build.py; about 30 s)
 
-Reads ytchassidus/data/items and the committed data of every source with per-item durations:
-  otzer, hm   unified/data/recordings (src, duration_s, speaker_id, rid) + unified/data/recording_dates (date_ceiling)
-  chasidut    chasidut/data/items (duration_s, unified_speaker_id, key, added) + chasidut/data/overlap_items (what of it
-              otzer/HM hold)
-  gurari      gurari/data/audio/files source_duration_s (speaker 73), catalog drive_modified
+Reads ytchassidus/data/items (+ data/new_speakers.json) and the committed data of every source with per-item durations:
+  otzer, hm   unified/data/recordings (src, duration_s, speaker_id, rid, title) + unified/data/recording_dates
+  chasidut    chasidut/data/items (duration_s, unified_speaker_id, key, title_he, added) + chasidut/data/overlap_items
+              (which chasidut items otzer/HM hold) + chasidut/data/hm_pass (calibration)
+  gurari      gurari/data/audio/files source_duration_s (speaker 73) + catalog/files (title, drive_modified)
   mgourarie   mgourarie/data/catalog/files source_duration_s, unified_speaker_id, posted_at
   zichronos   zichronos/data/recordings dur_sec + archive_ids unified_speaker_id, feed_date
-  baras       baras/data/audio/files source_duration_s (no unified speaker), catalog drive_modified
-Writes ytchassidus/data/overlap_items/ (one row per video) and ytchassidus/data/overlap.json. Method and results:
-ytchassidus/docs/overlap.md.
+  baras       baras/data/audio/files source_duration_s (no unified speaker) + catalog/files
+Writes ytchassidus/data/overlap_items/ (one row per video), data/overlap.json and data/overlap_strata.json.
+Method, numbers and examples: ytchassidus/docs/overlap.md.
 
-1. Windows. For each source, delta = source duration - YouTube duration. A source copy of the same recording sits at a
-   fixed delta (WIN, chosen from the delta histograms written to overlap.json `delta_hist`): chasidut -1 s (the site's
-   listing is one second short of YouTube's), HM +2..+3 s (HM's own ~3.8 s intro), otzer 0 s, gurari -1 s (decoded
-   float durations, so -1.6..-0.4). mgourarie, zichronos and baras show no peak; they get -1..+1 and are tested anyway.
-2. Speaker classes per candidate: `same` (both sides name the same unified speaker), `compat` (one side has no
-   speaker), `other` (two different speakers).
-3. Tests per source: single_<mode> (any candidate in the window) and run_<mode> (the video and one at most RUN_GAP
-   later in channel order, n, both have candidates of one speaker whose source order numbers are 1..SEQ_GAP apart),
-   modes same (same only), compat (same or compat), any (all). Each test is counted per duration band (BANDS).
-4. Control. The same tests with every YouTube duration shifted by each of SHIFTS seconds count chance hits.
-   A stratum (source, test, band) is `used` (decides status, counts in the estimate) when its mode is same or compat,
-   it has at least MIN_REAL items, its real count exceeds every control, and its precision 1 - mean control / real is
-   at least MIN_PREC. Item p_dup = the best precision among the used strata it is in; status likely_dup (p >= LIKELY),
-   possible (p >= MIN_PREC), new (no used match).
-5. Estimate. Duplicate items/hours detected = videos in any used stratum minus the same union under each shift
-   (mean; range from the largest and smallest control). Copies that metadata misses: the chasidut audio checks say
-   which share of true HM and otzer copies of a recording land in a one- or two-second window (SENS); the point and
-   high estimates scale the same-speaker HM/otzer detections by it, and the high one also gives unknown-speaker videos
-   the known-speaker rate. A hard floor per speaker: hours here minus every source's hours of that speaker.
-6. Direction (evidence, not proof). YouTube upload_date is relative ("N years ago"), so each video gets a window
-   (yt_window). archive_earlier: a source date (appearance or ceiling) before the window opens; youtube_earlier: the
-   window closes before a source's first-appearance date (chasidut `added`, otzer_upload ceilings, mgourarie
-   posted_at); else undecidable.
+1. Windows. delta = source duration - YouTube duration. A copy of the same recording sits at a fixed delta (WIN, read
+   off the histograms in overlap.json `delta_hist`): chasidut -1 s, HM +2..+3 s (HM's spoken intro), otzer 0 s, gurari
+   -1 s (decoded float durations: -1.6..-0.4). mgourarie, zichronos and baras show no peak (-1..+1 s, tested anyway).
+2. Speakers. A candidate is `same` (both sides the same unified speaker), `compat` (one side has none) or `other`.
+   A video's speaker is items.speaker_id, else 'new:<k>' for a teacher the archive lacks (items.new_speaker).
+3. Tests per source and mode (same; compat = same or compat; any = all): single_<mode> (a candidate in the window),
+   run_<mode> (the video and one at most RUN_GAP later in channel order both have candidates of one speaker whose
+   source order numbers are 1..SEQ_GAP apart), title_<mode> (a candidate in the window widened by TITLE_PAD s whose
+   title words agree, Dice >= TSIM). Each counted per duration band (BANDS).
+4. Control: the same tests with every YouTube duration shifted by each of SHIFTS s (small shifts keep the local
+   density of durations; none lands on a peak). A stratum (source, test, band) is `used` when its mode is same or
+   compat, it has >= MIN_REAL videos, beats every control and the mean control by SIGMA Poisson sigmas (duration-only
+   tests of a speakerless source never). Precision = 1 - mean control / real.
+5. Status. Used strata in order of precision; each gets a residual precision against the videos no earlier stratum
+   holds. A video's p_dup is the residual precision of its first stratum: likely_dup >= LIKELY, possible >= POSSIBLE,
+   weak (in a used stratum, below that: mostly chance), new (in none).
+6. Estimate. Tier 1 = strata of precision >= LIKELY, tier 2 = the other used strata on the rest; each tier
+   (real - control) / (1 - control / N), the correction for chance hits that land on true copies. [point, low, high]
+   from the mean, largest and smallest control. HM and otzer copies the window misses: the chasidut audio checks give
+   the share of true copies inside the window (sensitivity()); point and high scale the same-speaker HM/otzer
+   detections by it, high also gives the videos with no speaker the known-speaker rate. Floor per unified speaker:
+   hours here minus every source's hours of that speaker.
+7. Direction (evidence, not proof). upload_date is relative ("N years ago", floored), so each video has a window
+   (yt_window). archive_earlier: a matched copy's date (appearance or ceiling) is before the window; youtube_earlier:
+   every matched copy first appeared (chasidut `added`, otzer_upload ceilings, Telegram posted_at) after it;
+   else undecidable.
 """
 import bisect, datetime, json, math, os, re, sys
 from collections import Counter, defaultdict
@@ -56,6 +59,7 @@ MIN_REAL, SIGMA, POSSIBLE, LIKELY = 5, 3, 0.5, 0.75
 MODES = {'same': {'same'}, 'compat': {'same', 'compat'}, 'any': {'same', 'compat', 'other'}}
 USED_MODES = ('same', 'compat')
 MAX_CANDS = 3
+REPEAT_TOL, REPEAT_TSIM = 1, 1.0   # a repeat inside the channel: length within 1 s, the same title words
 TITLE_PAD, TSIM = 1, 0.6           # title tests: the window widened by TITLE_PAD s, title Dice >= TSIM
 SPEAKERLESS = ('baras',)           # no unified speaker on any row: only its title tests can decide
 STOP = set('הרב רבי ר שנת חלק פרק שיעור ה ב ו ל את על של עם the of and a in rabbi reb part class by'.split())
@@ -151,10 +155,10 @@ def match(yt, P, shift, ytok):
                 continue
             c = []
             yt_t = ytok[y['n']]
+            ys = yspk(y)
             for i in range(a, b):
                 s = L[i]['spk']
-                cls = 'same' if (s is not None and s == y['speaker_id']) else (
-                    'compat' if (s is None or y['speaker_id'] is None) else 'other')
+                cls = 'same' if (s is not None and s == ys) else ('compat' if (s is None or ys is None) else 'other')
                 core = d + lo - 1e-6 <= L[i]['dur'] <= d + hi + 1e-6
                 c.append((i, cls, core, dice(yt_t, L[i]['tok'])))
             m[y['n']] = c
@@ -227,7 +231,9 @@ def yt_window(date, captured):
         return None, None
     d = datetime.date.fromisoformat(date)
     age = (captured - d).days
-    back, fwd = (366, 183) if age >= 365 else (31, 16) if age >= 28 else (7, 4) if age >= 7 else (1, 1)
+    # YouTube floors: "3 years ago" is 3 to 4 years back. The chasidut copies confirm it: the listing date minus the
+    # site's `added` day falls in 0..365 days for nearly all of them (docs/overlap.md), so the window ends at the date.
+    back, fwd = (366, 2) if age >= 365 else (31, 2) if age >= 28 else (7, 1) if age >= 7 else (1, 1)
     return (d - datetime.timedelta(days=back)).isoformat(), min(captured, d + datetime.timedelta(days=fwd)).isoformat()
 
 
@@ -242,6 +248,21 @@ def direction(lo, hi, cand):
     return 'undecidable'
 
 
+def yspk(y):
+    """The video's speaker: a unified speaker id, 'new:<k>' for a teacher the archive has no speaker for
+    (items.new_speaker, data/new_speakers.json), or None."""
+    if y['speaker_id'] is not None:
+        return y['speaker_id']
+    return f"new:{y['new_speaker']}" if y.get('new_speaker') is not None else None
+
+
+def first_src(c, idx):
+    for src, d in idx.items():
+        if d.get(c['id']) is c:
+            return src
+    return None
+
+
 def run():
     yt = rd('ytchassidus/data/items')
     summ = json.load(open(os.path.join(PROJ, 'data', 'summary.json'), encoding='utf-8'))
@@ -249,6 +270,10 @@ def run():
     P = load_sources()
     idx = {src: {c['id']: c for c in P[src]} for src in SOURCES}
     names = {r['speaker_id']: r['name_en'] for r in rd('unified/data/speakers')}
+    nsp = os.path.join(PROJ, 'data', 'new_speakers.json')
+    if os.path.exists(nsp):
+        for r in json.load(open(nsp, encoding='utf-8')):
+            names[f"new:{r['new_speaker']}"] = (r['name_en'] or r['name_he']) + ' (not in the archive)'
     ch_status = {r['key']: r for r in rd('chasidut/data/overlap_items')}
     by_n = {y['n']: y for y in yt}
     hrs = {y['n']: y['duration_s'] / 3600 for y in yt}
@@ -294,6 +319,22 @@ def run():
                            'real_hours': round(sum(hrs[n] for n in r_items), 1),
                            'control_mean': round(mean_c, 1), 'control_min': min(c_items), 'control_max': max(c_items),
                            'excess': round(real_n - mean_c, 1), 'precision': round(prec, 3), 'used': ok})
+
+    # residual precision: strata in order of precision; each one's chance count against the videos no earlier
+    # (more precise) stratum holds. A video's p_dup is the residual precision of the first stratum it is in.
+    band_n = Counter(bandn.values())
+    cmean = {(x['source'], x['test'], x['band']): x['control_mean'] for x in strata}
+    order = sorted(used, key=lambda k: (-used[k], k))
+    higher, resid, rank = set(), {}, {}
+    for i, k in enumerate(order):
+        S = {n for n in real_T[k[:2]] if bandn[n] == k[2]}
+        new = S - higher
+        frac = 1 - sum(1 for n in higher if bandn[n] == k[2]) / band_n[k[2]]
+        resid[k] = max(0.0, 1 - cmean[k] * frac / len(new)) if new else 0.0
+        rank[k] = i
+        higher |= S
+    for x in strata:
+        x['residual_precision'] = round(resid.get((x['source'], x['test'], x['band']), 0.0), 3) if x['used'] else None
 
     def sets(T, srcs):
         """(strong, weak): videos in a used stratum of these sources with precision >= LIKELY, and in any used stratum."""
@@ -341,6 +382,37 @@ def run():
 
     ALL = set(by_n)
 
+    # repeats inside the channel: an earlier video of the same length (+-REPEAT_TOL s) and title (Dice >= REPEAT_TSIM)
+    def repeats(shift):
+        order = sorted(yt, key=lambda y: y['duration_s'])
+        ds = [y['duration_s'] for y in order]
+        out = {}
+        for y in yt:
+            d = y['duration_s'] + shift
+            a, b = bisect.bisect_left(ds, d - REPEAT_TOL), bisect.bisect_right(ds, d + REPEAT_TOL)
+            prev = [o['n'] for o in order[a:b] if o['n'] < y['n'] and dice(ytok[y['n']], ytok[o['n']]) >= REPEAT_TSIM]
+            if prev:
+                out[y['n']] = min(prev)
+        return out
+    repeat_of = repeats(0)
+    repeat_ctl = [len(repeats(sh)) for sh in SHIFTS]
+
+    # cross-check: the same title (identical normalized word set, 3+ words) in a source, whatever the duration
+    title_exact = {}
+    for src in SOURCES:
+        byt = defaultdict(list)
+        for c in P[src]:
+            if len(c['tok']) >= 3:
+                byt[c['tok']].append(c)
+        hit = in_win = 0
+        lo, hi = WIN[src]
+        for y in yt:
+            cs = byt.get(ytok[y['n']])
+            if cs:
+                hit += 1
+                in_win += any(lo - TITLE_PAD <= c['dur'] - y['duration_s'] <= hi + TITLE_PAD for c in cs)
+        title_exact[src] = {'videos': hit, 'in_window': in_win}
+
     # per-item rows
     sens = sensitivity()
     rows = []
@@ -353,8 +425,8 @@ def run():
             src_tests = [(t, b) for (s, t, b) in used if s == src and b == bandn[n] and n in real_T[(s, t)]]
             if not src_tests:
                 continue
-            p = max(used[(src, t, bandn[n])] for t, _ in src_tests)
-            tbest = max(src_tests, key=lambda tb: used[(src, tb[0], bandn[n])])[0]
+            tbest = min(src_tests, key=lambda tb: rank[(src, tb[0], bandn[n])])[0]
+            p = resid[(src, tbest, bandn[n])]
             allowed = MODES[tbest.split('_')[1]]
             partners = run_partners(real_M, P, n, src, allowed) if tbest.startswith('run_') else set()
             if tbest.startswith('title_'):
@@ -364,51 +436,59 @@ def run():
             mid = sum(WIN[src]) / 2
             c.sort(key=lambda x: (x[0] not in partners, -round(x[3], 2), x[1] != 'same',
                                   abs(P[src][x[0]]['dur'] - y['duration_s'] - mid), P[src][x[0]]['seq']))
-            for i, cls, _, ts in c[:MAX_CANDS]:
+            for i, cls, _, ts in c[:MAX_CANDS if p >= POSSIBLE else 1]:
                 cand = P[src][i]
                 matches.append({'src': src, 'id': cand['id'], 'delta': round(cand['dur'] - y['duration_s'], 1),
                                 'same_speaker': True if cls == 'same' else None, 'title_sim': round(ts, 2),
                                 'in_run': i in partners, 'test': tbest, 'p': round(p, 2)})
-            if p > best_p:
+            if best is None or rank[(src, tbest, bandn[n])] < rank[(best[0], best[1], bandn[n])]:
                 best, best_p = (src, tbest), p
         status = 'likely_dup' if best_p >= LIKELY else 'possible' if best_p >= POSSIBLE else 'weak' if best else 'new'
         status_of[n] = status
         lo, hi = yt_window(y['upload_date'], captured)
-        dirs, via = Counter(), None
-        first = None
+        # direction: the first candidate of each source whose p is the item's best tier (p >= POSSIBLE, else the best
+        # source only), plus the otzer/HM copies of a matched chasidut item (chasidut overlap_items rids)
+        via = None
+        dated = []
+        top = {}
         for mt in matches:
-            if mt['src'] == 'chasidut' and mt['id'] in ch_status and via is None:
+            if mt['src'] not in top and (mt['p'] >= POSSIBLE or (best and mt['src'] == best[0])):
+                top[mt['src']] = mt
+        for mt in top.values():
+            dated.append(idx[mt['src']][mt['id']])
+            if mt['src'] == 'chasidut' and mt['id'] in ch_status:
                 cs = ch_status[mt['id']]
                 if cs['status'] == 'in_archive':
                     via = cs['method']
-            cand = idx[mt['src']][mt['id']] if status != 'new' else None
-            if cand:
-                d = direction(lo, hi, cand)
-                dirs[d] += 1
-                if first is None or (cand['date'] and (first[1] is None or cand['date'] < first[1])):
-                    first = (mt['src'], cand['date'], cand['date_method'])
-        if not matches:
+                    dated += [idx[sx][rid] for rid in (cs['rids'] or []) + (cs['hm_rids'] or [])
+                              for sx in ('otzer', 'hm') if rid in idx[sx]]
+        dirs = Counter(direction(lo, hi, c) for c in dated)
+        first = min(((c['date'], c) for c in dated if c['date']), key=lambda t: t[0], default=(None, None))[1]
+        if not dated:
             dirv = None
-        elif dirs['archive_earlier'] and not dirs['youtube_earlier']:
+        elif dirs['archive_earlier']:
             dirv = 'archive_earlier'
-        elif dirs['youtube_earlier'] and not dirs['archive_earlier']:
+        elif dirs['youtube_earlier'] == len(dated):
             dirv = 'youtube_earlier'
         else:
-            dirv = 'undecidable' if status != 'new' else None
+            dirv = 'undecidable'
+        first = [first_src(first, idx), first['date'], first['date_method']] if first else None
         rows.append({'n': n, 'video_id': y['video_id'], 'duration_s': y['duration_s'], 'speaker_id': y['speaker_id'],
+                     'new_speaker': y.get('new_speaker'),
                      'band': bandn[n], 'status': status, 'p_dup': round(best_p, 2),
                      'best': f'{best[0]}:{best[1]}' if best else None,
                      'sources': sorted({m['src'] for m in matches}) or None,
                      'matches': matches or None, 'chasidut_in_archive': via,
-                     'yt_window': [lo, hi] if lo else None, 'source_first_date': list(first) if first and first[1] else None,
-                     'direction': dirv, 'method': 'duration_window+control'})
+                     'yt_window': [lo, hi] if lo else None, 'source_first_date': first,
+                     'direction': dirv, 'repeat_of': repeat_of.get(n), 'method': 'duration_window+control'})
     shards.write_shards(os.path.join(PROJ, 'data', 'overlap_items'), rows, 'n', shard_rows=500,
                         built_by='ytchassidus/scripts/overlap.py')
 
     # estimate
     tot = tiered(ALL)
     known_pop = {n for n in ALL if by_n[n]['speaker_id'] is not None}
-    known = {'known': tiered(known_pop), 'unknown': tiered(ALL - known_pop)}
+    new_pop = {n for n in ALL if by_n[n]['speaker_id'] is None and yspk(by_n[n]) is not None}
+    known = {'known': tiered(known_pop), 'new_speaker': tiered(new_pop), 'unknown': tiered(ALL - known_pop - new_pop)}
     by_src = {}
     for src in SOURCES:
         t = tiered(ALL, (src,))
@@ -425,28 +505,30 @@ def run():
                 others |= all_sets((o,))[0][0]
         by_src[src]['excluding_other_sources'] = {k: v for k, v in tiered(known_pop - others, (src,)).items()
                                                    if k in ('items', 'hours', 'dup_items', 'dup_hours')}
-    # extrapolation for copies the duration window misses (HM, otzer; same speaker only)
-    extra = [0.0, 0.0, 0.0]   # point, low, high hours
-    ext_detail = {}
-    for src in SENS_SRC:
-        dh = by_src[src]['excluding_other_sources']['dup_hours']
-        r = sens[src]['rate']
-        e_point = max(0.0, dh[0]) * (1 / r[0] - 1) if r[0] else 0.0
-        e_high = max(0.0, dh[2]) * (1 / r[1] - 1) if r[1] else 0.0
-        ext_detail[src] = {'detected_hours': dh, 'sensitivity': r, 'missed_hours_point': round(e_point, 1),
-                           'missed_hours_high': round(e_high, 1)}
-        extra[0] += e_point
-        extra[2] += e_high
+    # extrapolation for copies the duration window misses (HM, otzer; same speaker only), in items and in hours
     kn, unk = known.get('known'), known.get('unknown')
-    kn_hours_ok = kn['hours'] or 1
-    held_point = tot['dup_hours'][0] + extra[0]
-    held_low = max(0.0, tot['dup_hours'][1])
-    # high: detected at the smallest control, missed HM/otzer at the low sensitivity, and the known-speaker HM/otzer
-    # rate (detected + missed, per known-speaker hour) applied to unknown-speaker hours
-    hmo_known = sum(max(0.0, by_src[s]['excluding_other_sources']['dup_hours'][2]) for s in SENS_SRC) + extra[2]
-    unk_allow = hmo_known / kn_hours_ok * (unk['hours'] if unk else 0)
-    held_high = tot['dup_hours'][2] + extra[2] + unk_allow
-    held_high = min(held_high, tot['hours'])
+    ext_detail = {}
+    held, held_low_high = {}, {}
+    for unit, key in (('items', 'dup_items'), ('hours', 'dup_hours')):
+        extra_p = extra_h = 0.0
+        for src in SENS_SRC:
+            dh = by_src[src]['excluding_other_sources'][key]
+            r = sens[src]['rate']
+            e_point = max(0.0, dh[0]) * (1 / r[0] - 1) if r[0] else 0.0
+            e_high = max(0.0, dh[2]) * (1 / r[1] - 1) if r[1] else 0.0
+            ext_detail.setdefault(src, {'sensitivity': r})
+            ext_detail[src].update({'detected_' + unit: dh, 'missed_' + unit: [round(e_point, 1), 0, round(e_high, 1)]})
+            extra_p += e_point
+            extra_h += e_high
+        # high: detected at the smallest control, misses at the low sensitivity, and the known-speaker HM/otzer rate
+        # (detected + missed, per known-speaker unit) applied to the videos with no speaker at all
+        hmo_known = sum(max(0.0, by_src[s_]['excluding_other_sources'][key][2]) for s_ in SENS_SRC) + extra_h
+        allow = hmo_known / (kn[unit] or 1) * (unk[unit] if unk else 0)
+        total_u = tot[unit]
+        pt, lo_, hi_ = tot[key][0] + extra_p, max(0.0, tot[key][1]), min(total_u, tot[key][2] + extra_h + allow)
+        held[unit] = [round(pt, 1), round(lo_, 1), round(hi_, 1)]
+        held_low_high[unit] = [round(total_u - pt, 1), round(total_u - hi_, 1), round(total_u - lo_, 1)]
+        ext_detail['unknown_speaker_allowance_' + unit] = round(allow, 1)
     # hard floor per speaker: hours here minus every source's hours of that speaker
     src_h = defaultdict(float)
     for src in SOURCES:
@@ -461,42 +543,62 @@ def run():
     estimate = {
         'hours': tot['hours'], 'items': tot['items'],
         'detected_dup_items': tot['dup_items'], 'detected_dup_hours': tot['dup_hours'],
-        'missed_copies': ext_detail, 'unknown_speaker_allowance_hours': round(unk_allow, 1),
-        'held_hours': [round(held_point, 1), round(held_low, 1), round(held_high, 1)],
-        'new_hours': [round(tot['hours'] - held_point, 1), round(tot['hours'] - held_high, 1), round(tot['hours'] - held_low, 1)],
+        'missed_copies': ext_detail,
+        'held_items': held['items'], 'new_items': held_low_high['items'],
+        'held_hours': held['hours'], 'new_hours': held_low_high['hours'],
         'new_hours_floor_by_speaker': round(floor, 1),
         'note': '[point, low, high]. held low = detected at the largest control; point = detected at the mean control + '
                 'HM/otzer copies the window misses at the calibrated rate; high = detected at the smallest control + '
                 'misses at the low end of the rate + the known-speaker HM/otzer rate applied to unknown-speaker hours'}
 
+    # on the archive sites (otzer/HM) vs only on chasidut, among likely and possible duplicates
+    site = Counter()
+    for r in rows:
+        if r['status'] in ('likely_dup', 'possible'):
+            srcs = {m['src'] for m in r['matches'] if m['p'] >= POSSIBLE}
+            k = 'otzer_or_hm' if srcs & {'otzer', 'hm'} else 'via_chasidut_' + r['chasidut_in_archive'] if r['chasidut_in_archive'] \
+                else 'chasidut_only' if 'chasidut' in srcs else 'other_source'
+            site[k + '_items'] += 1
+            site[k + '_hours'] += r['duration_s'] / 3600
+    archive_sites = tiered(ALL, ('otzer', 'hm'))
+    archive_sites = {k: archive_sites[k] for k in ('dup_items', 'dup_hours')}
+    archive_sites['likely_possible_by_route'] = {k: round(v, 1) for k, v in sorted(site.items())}
+    rep_h = sum(hrs[n] for n in repeat_of)
+    repeat_summary = {'videos': len(repeat_of), 'hours': round(rep_h, 1), 'control_mean': round(sum(repeat_ctl) / len(repeat_ctl), 1),
+                      'control_max': max(repeat_ctl), 'rule': f'an earlier video (smaller n) within {REPEAT_TOL} s and title Dice >= {REPEAT_TSIM}'}
+
     # by speaker
     sp_groups = defaultdict(set)
     for y in yt:
-        sp_groups[y['speaker_id']].add(y['n'])
+        sp_groups[yspk(y)].add(y['n'])
     sp_est = {k: tiered(v) for k, v in sp_groups.items()}
     stat_by = defaultdict(Counter)
     for r in rows:
-        stat_by[r['speaker_id']][r['status'] + '_items'] += 1
-        stat_by[r['speaker_id']][r['status'] + '_hours'] += r['duration_s'] / 3600
+        k = yspk(by_n[r['n']])
+        stat_by[k][r['status'] + '_items'] += 1
+        stat_by[k][r['status'] + '_hours'] += r['duration_s'] / 3600
     sp_rows = []
     for s, e in sorted(sp_est.items(), key=lambda kv: -kv[1]['hours']):
         st = stat_by[s]
-        sp_rows.append({'speaker_id': s, 'name': names.get(s) if s is not None else '(no speaker)',
+        sp_rows.append({'speaker': s, 'name': names.get(s) if s is not None else '(no speaker)',
                         'items': e['items'], 'hours': e['hours'],
                         'likely_dup': [st['likely_dup_items'], round(st['likely_dup_hours'], 1)],
                         'possible': [st['possible_items'], round(st['possible_hours'], 1)],
                         'new': [st['new_items'], round(st['new_hours'], 1)],
                         'dup_hours_est': e['dup_hours'],
-                        'source_hours': round(src_h.get(s, 0.0), 1) if s is not None else None,
-                        'new_hours_floor': round(max(0.0, e['hours'] - src_h.get(s, 0.0)), 1) if s is not None else None})
+                        'new_hours_est': [round(e['hours'] - e['dup_hours'][0], 1), round(e['hours'] - e['dup_hours'][2], 1),
+                                          round(e['hours'] - e['dup_hours'][1], 1)],
+                        'source_hours': round(src_h.get(s, 0.0), 1) if isinstance(s, int) else None,
+                        'new_hours_floor': round(max(0.0, e['hours'] - src_h.get(s, 0.0)), 1) if isinstance(s, int) else None})
     top = sp_rows[:SPEAKER_ROWS]
     rest = sp_rows[SPEAKER_ROWS:]
-    rest_row = {'speaker_id': None, 'name': f'(other {len(rest)} speakers)', 'items': sum(r['items'] for r in rest),
+    rest_row = {'speaker': None, 'name': f'(other {len(rest)} speakers)', 'items': sum(r['items'] for r in rest),
                 'hours': round(sum(r['hours'] for r in rest), 1),
                 'likely_dup': [sum(r['likely_dup'][0] for r in rest), round(sum(r['likely_dup'][1] for r in rest), 1)],
                 'possible': [sum(r['possible'][0] for r in rest), round(sum(r['possible'][1] for r in rest), 1)],
                 'new': [sum(r['new'][0] for r in rest), round(sum(r['new'][1] for r in rest), 1)],
                 'dup_hours_est': [round(sum(r['dup_hours_est'][i] for r in rest), 1) for i in range(3)],
+                'new_hours_est': [round(sum(r['new_hours_est'][i] for r in rest), 1) for i in range(3)],
                 'source_hours': None, 'new_hours_floor': round(sum(r['new_hours_floor'] or 0 for r in rest), 1)}
 
     # direction counts
@@ -520,6 +622,14 @@ def run():
         status_tot[r['status']][0] += 1
         status_tot[r['status']][1] += r['duration_s'] / 3600
     by_band = {b: tiered({n for n in ALL if bandn[n] == b}) for b, _, _ in BANDS}
+    years = defaultdict(set)
+    for y in yt:
+        years[(y['upload_date'] or '?')[:4]].add(y['n'])
+    by_year = {}
+    for k in sorted(years):
+        t = tiered(years[k])
+        by_year[k] = {'items': t['items'], 'hours': t['hours'], 'dup_hours': t['dup_hours'],
+                      'likely_dup_hours': round(sum(hrs[n] for n in years[k] if status_of[n] == 'likely_dup'), 1)}
 
     out = {'built_by': 'ytchassidus/scripts/overlap.py', 'doc': 'ytchassidus/docs/overlap.md',
            'params': {'windows_s': {k: list(v) for k, v in WIN.items()}, 'shifts_s': list(SHIFTS),
@@ -528,13 +638,20 @@ def run():
                       'likely_precision': LIKELY},
            'status': {k: {'items': v[0], 'hours': round(v[1], 1)} for k, v in sorted(status_tot.items())},
            'estimate': estimate,
-           'total': tot, 'by_speaker_known': known, 'by_band': by_band, 'by_source': by_src,
+           'total': tot, 'by_speaker_known': known, 'by_band': by_band, 'by_upload_year': by_year, 'by_source': by_src,
+           'archive_sites': archive_sites, 'channel_repeats': repeat_summary, 'title_exact': title_exact,
            'sensitivity': sens,
            'direction': dcount,
            'delta_hist': {'note': 'source - YouTube duration, -12..+12 s, same speaker, videos >= 300 s; pairs counted',
                           **{k: v for k, v in hist.items()}},
            'by_speaker': top + [rest_row],
-           'strata': [s for s in strata if s['real'] or s['control_max']]}
+           'strata': 'see overlap_strata.json'}
+    shards.write_small_json(os.path.join(PROJ, 'data', 'overlap_strata.json'),
+                            {'built_by': 'ytchassidus/scripts/overlap.py',
+                             'note': 'one row per (source, test, duration band): videos matched (real), the same test with '
+                                     'durations shifted by each of params.shifts_s (control), precision 1 - control_mean / '
+                                     'real, residual_precision (against videos no more precise stratum holds), used',
+                             'strata': [s for s in strata if s['real'] or s['control_max']]})
     shards.write_small_json(os.path.join(PROJ, 'data', 'overlap.json'), out)
     print(json.dumps({'status': out['status'], 'estimate': estimate}, ensure_ascii=False, indent=1))
 
