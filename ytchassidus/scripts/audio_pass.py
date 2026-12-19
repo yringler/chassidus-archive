@@ -18,7 +18,8 @@ One batch (`--batches N` of them, default 1, so the owner can commit and push be
      (duration x EST_YT_KBPS / 8) reaches --budget-gb. A video already compared and only waiting for
      its upload is re-downloaded but not compared again.
   1. download, one video at a time, YT_GAP_S s apart at least: yt-dlp -f YT_FORMAT (opus format 250 first) into
-     DIR/batch-<k>/ (`--js-runtimes node` only if node is installed; no cookies, no other client, no proxy).
+     DIR/batch-<k>/ (`--js-runtimes node` only if node is installed; no other client, no proxy;
+     `--cookies-from-browser firefox` only with a throwaway account, owner decision 2026-12-19, runbook).
      A bot check or HTTP 429 stops downloading at once (the batch goes on with what it has; the run then ends);
      a video YouTube no longer serves is `gone`; any other failure is retried twice (YT_RETRY_WAIT) and then
      `failed` (retried by the next run); MAX_FAIL failures in a row stop downloading. Downloading also stops when
@@ -327,7 +328,7 @@ def save_meta(vid, meta):
     os.replace(tmp, META_DIR / f'{vid}.json.gz')
 
 
-def yt_download(vid, outdir, ffmpeg, url=None):
+def yt_download(vid, outdir, ffmpeg, url=None, cookies_from=None):
     """Full audio of one video -> (path, info). Raises BotCheck, RuntimeError('gone: ...'), RuntimeError."""
     outdir.mkdir(parents=True, exist_ok=True)
     for old in outdir.glob(f'{vid}.*'):
@@ -338,6 +339,8 @@ def yt_download(vid, outdir, ffmpeg, url=None):
                          '--print', META_PRINT]
     if shutil.which('node'):
         cmd += ['--js-runtimes', 'node']
+    if cookies_from:   # owner, 2026-12-19: a throwaway account signed into that browser (runbook)
+        cmd += ['--cookies-from-browser', cookies_from]
     cmd.append(url or f'https://www.youtube.com/watch?v={vid}')   # url: tests only
     r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=7200)
     msg = (r.stderr or '') + (r.stdout or '')
@@ -470,6 +473,8 @@ def add_args(p):
     p.add_argument('--on-disk', type=int, default=ON_DISK,
                    help='batches on disk at once (default 2: the next batch downloads while one is compared and '
                         'uploaded, so the disk needs about twice the budget; 1 = one after the other)')
+    p.add_argument('--cookies-from-browser', metavar='BROWSER',
+                   help='give yt-dlp the YouTube login of this browser (firefox); only a throwaway account (runbook)')
     p.add_argument('--pause-min', type=float, default=PAUSE_MIN,
                    help='minutes without downloads between two batches (default 30; comparing and uploading go on)')
 
@@ -565,7 +570,7 @@ def run(a, client=None, downloader=None):
     arch = AC.Archive(ffmpeg)
     lock = threading.Lock()
     run_log = {'started': now(), 'batches': [], 'stopped': None}
-    download = downloader or (lambda vid, d: yt_download(vid, d, ffmpeg))
+    download = downloader or (lambda vid, d: yt_download(vid, d, ffmpeg, cookies_from=a.cookies_from_browser))
     stop = threading.Event()     # no more downloads: a bot check, failures in a row, or the run is ending
     slots = threading.Semaphore(max(1, a.on_disk))   # batches on disk at once (one uploads while the next downloads)
     ready = queue.Queue()        # downloaded batches, in order, for the main thread to compare and upload
@@ -613,8 +618,9 @@ def run(a, client=None, downloader=None):
                 say(f'  n {n}: attempt {attempt + 1} failed: {err}')
             if bot:
                 say('\nYouTube asked for a bot check ("not a bot" / HTTP 429). Downloads stopped; the batches '
-                    'downloaded are finished with what they have.\nDo not add cookies or change clients: wait a '
-                    'day, then run the same command again (it resumes).')
+                    'downloaded are finished with what they have.\nDo not change clients or use a proxy: wait a '
+                    'day, then run the same command again (it resumes). Cookies: only a throwaway account (runbook); '
+                    'if that account was already in use, stop and ask the owner.')
                 break
             with lock:
                 if path is None:

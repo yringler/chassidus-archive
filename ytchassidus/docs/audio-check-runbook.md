@@ -103,11 +103,17 @@ Disk: the batch's downloads (≤ budget) plus one mp3 per worker at a time.
 
 If YouTube answers "Sign in to confirm you're not a bot", HTTP 429 or "This content isn't available, try again later", the script **stops downloading at once**. It still compares and uploads what that batch already has, then ends. Do this:
 
-1. **Stop.** Do not add cookies, do not sign in, do not change yt-dlp clients or use a VPN or proxy. (Project rule, raw/README.md.)
+1. **Stop.** Do not change yt-dlp clients or use a VPN or proxy. Cookies only as below. (Project rule, raw/README.md.)
 2. Commit and push what the batch recorded (section 5).
 3. Wait a day, update yt-dlp (`py -m pip install -U yt-dlp`), then run the same command again. It resumes. Before restarting, one metadata request (`yt-dlp --skip-download --print id <url>`) shows whether the block has lifted: the first one (2026-12-19, 06:00 UTC) had lifted about 17 h later.
 
-There is no challenge to click: YouTube refuses the connection's signed-out requests, and a browser on the same computer proving itself does not change that for yt-dlp. Only cookies from a signed-in browser would, which the project rule above rules out (yt-dlp warns that accounts used that way can be flagged).
+There is no challenge to click: YouTube refuses the connection's signed-out requests, and a browser on the same computer proving itself does not change that for yt-dlp. Only a signed-in browser's cookies do.
+
+**Cookies (owner decision, 2026-12-19).** The first block lifted after ~17 h; the second came ~10 min after resuming. The owner then chose to download signed in: a **throwaway** Google account, used for nothing else, signed into YouTube in Firefox, passed with `--cookies-from-browser firefox` (yt-dlp reads Firefox's cookie store at each download; nothing is copied into the repository). Never the owner's own account: yt-dlp warns that accounts used this way can be flagged or banned. Before a run, check that Firefox is signed into that account. The pacing (5 s between videos, 30 min between batches) and the stop on a bot check stay; if the throwaway account gets the bot check too, stop and ask the owner. The account's name is not written in the repository.
+
+```powershell
+py ytchassidus\scripts\audio_check.py run --audio D:\yt-audio --budget-gb 50 --batches 20 --cookies-from-browser firefox
+```
 
 After 5 failed downloads in a row (`--max-fail`) the script also stops downloading. A video YouTube no longer serves (removed, private, age-restricted) is recorded as `gone` and not tried again.
 
