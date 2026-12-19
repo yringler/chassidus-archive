@@ -124,7 +124,8 @@ class Batch(unittest.TestCase):
 
     def test_overlapped_batches(self):
         """One video a batch, three batches: the next downloads while the one before is compared and uploaded."""
-        rows = self._batch(crash_first=False, extra=['--budget-gb', '0.000001', '--batches', '3'])
+        rows = self._batch(crash_first=False, extra=['--budget-gb', '0.000001', '--batches', '3',
+                                                             '--pause-min', '0.01'])
         self.assertEqual(len({r['batch'] for r in rows}), 3)
 
     def _batch(self, crash_first, extra=()):

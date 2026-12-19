@@ -66,11 +66,15 @@ py ytchassidus\scripts\audio_check.py run --sample --audio D:\yt-audio
 py ytchassidus\scripts\audio_check.py run --audio D:\yt-audio --budget-gb 50
 ```
 
-`--batches N` runs N batches in a row (default 1, so you can commit between them). Other switches: `--no-upload` (compare only, nothing goes to R2; those videos are downloaded again later to upload), `--workers 3` (compare and encode threads), `--only 17,18`.
+`--batches N` runs N batches in a row (default 1; the full run used `--batches 20`, committing as each batch finished). Other switches: `--no-upload` (compare only, nothing goes to R2; those videos are downloaded again later to upload), `--workers 3` (compare and encode threads), `--only 17,18`.
 
-What you see: one line per download (`n`, video id, MB), one per comparison (`same` / `different` / `unclear` / `no_candidate` and the best match), then the batch summary.
+**Overlap and pause.** The next batch downloads while the one before is compared and uploaded (`--on-disk 2`: at most two batches on disk, about twice the budget; `--on-disk 1` runs them one after the other). Between two batches' downloads the script waits `--pause-min 30` minutes (owner, 2026-12-19, after the first bot check came at ~7 h of nonstop downloading); comparing and uploading go on during the pause.
 
-**Stop and resume.** Ctrl+C is safe: progress is saved after every video in `ytchassidus\raw\audio_pass\state.json` (not committed) and in `ytchassidus\data\audio_pass\` at the end of each batch. Run the same command again to resume. A half-downloaded batch is downloaded again.
+**Metadata.** The same yt-dlp call that downloads a video prints its watch-page metadata (description, exact upload timestamp, live status, chapters, tags, category, language, counts, caption language codes): `ytchassidus\raw\yt_meta\<video_id>.json.gz`, not committed (C4 in raw/README.md). Videos done before 2026-12-18 ~22:00 UTC have none yet.
+
+What you see: one line per download (`b<batch> i/N`, `n`, video id, MB), one per comparison (`same` / `different` / `unclear` / `no_candidate` and the best match), then the batch summary.
+
+**Stop and resume.** Ctrl+C is safe: progress is saved after every video in `ytchassidus\raw\audio_pass\state.json` (not committed) and in `ytchassidus\data\audio_pass\` at the end of each batch. Run the same command again to resume: downloads a stopped run left in `batch-*` folders are kept when their size and SHA-256 match the record, and compared and uploaded first, without downloading them again.
 
 ## 5. After each batch: commit and push
 
@@ -101,7 +105,9 @@ If YouTube answers "Sign in to confirm you're not a bot", HTTP 429 or "This cont
 
 1. **Stop.** Do not add cookies, do not sign in, do not change yt-dlp clients or use a VPN or proxy. (Project rule, raw/README.md.)
 2. Commit and push what the batch recorded (section 5).
-3. Wait a day, update yt-dlp (`py -m pip install -U yt-dlp`), then run the same command again. It resumes.
+3. Wait a day, update yt-dlp (`py -m pip install -U yt-dlp`), then run the same command again. It resumes. Before restarting, one metadata request (`yt-dlp --skip-download --print id <url>`) shows whether the block has lifted: the first one (2026-12-19, 06:00 UTC) had lifted about 17 h later.
+
+There is no challenge to click: YouTube refuses the connection's signed-out requests, and a browser on the same computer proving itself does not change that for yt-dlp. Only cookies from a signed-in browser would, which the project rule above rules out (yt-dlp warns that accounts used that way can be flagged).
 
 After 5 failed downloads in a row (`--max-fail`) the script also stops downloading. A video YouTube no longer serves (removed, private, age-restricted) is recorded as `gone` and not tried again.
 

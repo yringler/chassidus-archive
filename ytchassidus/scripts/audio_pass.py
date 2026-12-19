@@ -78,6 +78,7 @@ CONTENT_TYPE = {'mp3': 'audio/mpeg', 'webm': 'audio/webm', 'm4a': 'audio/mp4', '
 CACHE_CONTROL = 'public, max-age=2592000'
 BUDGET_GB, MIN_FREE_GB, ON_DISK = 50, 20, 2
 YT_GAP_S = 5.0
+PAUSE_MIN = 30   # between two batches' downloads (owner, 2026-12-19: the first bot check came after ~7 h nonstop)
 YT_RETRY_WAIT = (30, 120)
 MAX_FAIL = 5
 Q_WIN_S, Q_PAD_S = 120, 60
@@ -469,6 +470,8 @@ def add_args(p):
     p.add_argument('--on-disk', type=int, default=ON_DISK,
                    help='batches on disk at once (default 2: the next batch downloads while one is compared and '
                         'uploaded, so the disk needs about twice the budget; 1 = one after the other)')
+    p.add_argument('--pause-min', type=float, default=PAUSE_MIN,
+                   help='minutes without downloads between two batches (default 30; comparing and uploading go on)')
 
 
 def est_bytes(d, out_kbps):
@@ -654,7 +657,11 @@ def run(a, client=None, downloader=None):
                 ready.put((bno, d, fs, new_log(bno, len(fs), True)))
             taken = {n for _, _, fs in leftovers for n in fs}   # never in two batches of one run
             next_no = max([r['batch'] or 0 for r in state.values()] + [0]) + 1
-            for _ in range(a.batches):
+            for bi in range(a.batches):
+                if bi and a.pause_min > 0:
+                    say(f'pausing downloads {a.pause_min:g} min before the next batch')
+                    if stop.wait(a.pause_min * 60):
+                        break
                 slots.acquire()
                 if stop.is_set():
                     break
