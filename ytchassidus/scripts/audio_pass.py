@@ -658,7 +658,7 @@ def run(a, client=None, downloader=None):
             taken = {n for _, _, fs in leftovers for n in fs}   # never in two batches of one run
             next_no = max([r['batch'] or 0 for r in state.values()] + [0]) + 1
             for bi in range(a.batches):
-                if bi and a.pause_min > 0:
+                if bi and a.pause_min > 0 and not stop.is_set():
                     say(f'pausing downloads {a.pause_min:g} min before the next batch')
                     if stop.wait(a.pause_min * 60):
                         break

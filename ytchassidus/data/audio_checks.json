@@ -178,20 +178,20 @@
  },
  "status":"partial run",
  "full_pass":{
-  "checked_videos":4858,
-  "pending_videos":7934,
+  "checked_videos":4884,
+  "pending_videos":7908,
   "states":{
    "pending":{
-    "videos":7934,
-    "hours":5964.2
+    "videos":7908,
+    "hours":5940.4
    },
    "skipped_copy":{
     "videos":2452,
     "hours":2438.6
    },
    "uploaded":{
-    "videos":2406,
-    "hours":2081.4
+    "videos":2432,
+    "hours":2105.2
    }
   },
   "groups":{
@@ -228,12 +228,12 @@
    "C":{
     "items":2348,
     "hours":1227.5,
-    "checked":762,
-    "same":285,
+    "checked":769,
+    "same":286,
     "unclear":16,
-    "same_rate":0.374,
-    "same_rate_95":[0.34,0.409],
-    "held_hours":[461.9,434.7,489.8]
+    "same_rate":0.372,
+    "same_rate_95":[0.338,0.407],
+    "held_hours":[459.1,432.2,486.9]
    },
    "D":{
     "items":393,
@@ -248,22 +248,22 @@
    "E":{
     "items":736,
     "hours":980.8,
-    "checked":334,
+    "checked":336,
     "same":16,
     "unclear":4,
     "same_rate":0.048,
     "same_rate_95":[0.03,0.076],
-    "held_hours":[42.5,31.5,59.9]
+    "held_hours":[42.3,31.4,59.8]
    },
    "F_rest":{
     "items":6432,
     "hours":5330.5,
-    "checked":1084,
-    "same":44,
+    "checked":1101,
+    "same":45,
     "unclear":21,
     "same_rate":0.041,
-    "same_rate_95":[0.03,0.054],
-    "held_hours":[210.3,165.5,267.1]
+    "same_rate_95":[0.031,0.054],
+    "held_hours":[211.9,170.3,267.3]
    },
    "W_rest":{
     "items":400,
@@ -278,15 +278,15 @@
   },
   "same_by_source":{
    "chasidut":2391,
-   "hm":311,
+   "hm":313,
    "otzer":100,
    "gurari":29,
    "zichronos":3
   },
   "estimate":{
    "hours":10484.3,
-   "held_hours":[3388.7,3284.6,3511.0],
-   "new_hours":[7095.6,7199.6,6973.2],
+   "held_hours":[3387.3,3286.9,3508.2],
+   "new_hours":[7097.0,7197.4,6976.1],
    "unmeasured_groups":[],
    "note":"checked videos as measured; the rest at their group rate [point, low, high]; a group with no checked video counts 0 held (unmeasured_groups)",
    "metadata_estimate":{
@@ -295,9 +295,9 @@
    }
   },
   "r2":{
-   "uploaded":2406,
-   "bytes":59936777962,
-   "hours":2081.1,
+   "uploaded":2432,
+   "bytes":60622083756,
+   "hours":2104.9,
    "skipped_chasidut_copies":2452
   }
  },
@@ -307,7 +307,7 @@
   "decoys_over_diff":0,
   "decoys_same":0,
   "same_pair_min":0.705,
-  "same_pairs":3298,
+  "same_pairs":3300,
   "unclear_pairs":17
  },
  "copies_vs_youtube":{
@@ -365,7 +365,7 @@
   },
   "hm":{
    "head_s":{
-    "n":524,
+    "n":526,
     "p10":2.25,
     "p50":3.75,
     "p90":5.25,
@@ -373,7 +373,7 @@
     "max":73.75
    },
    "tail_s":{
-    "n":533,
+    "n":535,
     "p10":-1.5,
     "p50":-0.5,
     "p90":1.5,
@@ -381,7 +381,7 @@
     "max":35.8
    },
    "mid_shift_s":{
-    "n":517,
+    "n":519,
     "p10":-0.8,
     "p50":-0.5,
     "p90":0.0,
