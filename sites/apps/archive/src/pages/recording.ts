@@ -45,7 +45,7 @@ const CLUSTER_KIND: Record<string, readonly [string, string]> = {
   hm_same_url: ['Listed more than once on Heichal Menachem', 'מופיע יותר מפעם אחת בהיכל מנחם'],
   hm_same_md5: ['The same file, listed more than once on Heichal Menachem', 'אותו קובץ, מופיע יותר מפעם אחת בהיכל מנחם'],
   otzer_same_md5: ['The same file, listed more than once on Otzer HaChassidus', 'אותו קובץ, מופיע יותר מפעם אחת באוצר החסידות'],
-  gurari_crosswalk: ['The same recording in Rabbi Gurary’s archive', 'אותה הקלטה בארכיון של הרב גורארי'],
+  gurari_crosswalk: ['The same recording in Rabbi Gurary’s students’ archive', 'אותה הקלטה בארכיון תלמידי הרב גורארי'],
 };
 
 /** "Listen on Heichal Menachem" / "להאזנה בהיכל מנחם": a prefix joined to the source name in each language. */

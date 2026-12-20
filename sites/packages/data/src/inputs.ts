@@ -385,6 +385,8 @@ export interface TeacherFolderRow {
   language: string;
   book: string;
   series: string;
+  /** Columns `overrides.json` set, `;`-joined (drive-sync/scripts/overrides.py); absent for a channel. */
+  overridden_fields?: string;
   /** Derived columns (drive-sync/scripts/derived_fields.py); absent in catalogs built before them. */
   series_name?: string;
   series_no?: number | null;
@@ -938,6 +940,8 @@ export interface Inputs {
   workRelations: WorkRelationsVocab;
   gurari: Teacher;
   baras: Teacher;
+  /** How the sites name Rabbi Baras (`baras/sync.json` `speaker`): names with a"h / ע"ה, and the slug his URL keeps. */
+  barasSpeaker: { name_en: string; name_he: string; slug: string };
   /** Pipeline d1-14: R' Gourarie's Telegram channel, the recordings gurari does not have. */
   mgourarie: Channel;
   /** Added in pipeline d1-11. */
@@ -972,7 +976,7 @@ export function loadInputs(sitesRoot: string): Inputs {
   const works = vocabFile<{ works: Vocab['works'] }>('works');
   const rebbes = vocabFile<{ rebbes: Vocab['rebbes'] }>('rebbes');
   const gSync = json<{ unified_speaker_id: number; artist: string }>('../gurari/sync.json');
-  const bSync = json<{ artist: string }>('../baras/sync.json');
+  const bSync = json<{ artist: string; speaker?: { name_en: string; name_he: string; slug: string } }>('../baras/sync.json');
   const teacher = (name: 'gurari' | 'baras', speakerId: number, artist: string): Teacher => ({
     name,
     files: ds(`../${name}/data/catalog/files`),
@@ -1011,6 +1015,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     workRelations: existsSync(join(sitesRoot, '../unified/data/vocab/work_relations.json')) ? vocabFile<WorkRelationsVocab>('work_relations') : { relations: [] },
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', BARAS_ID, bSync.artist),
+    barasSpeaker: bSync.speaker ?? { name_en: bSync.artist, name_he: 'הרב בראס', slug: '' },
     mgourarie: {
       name: 'mgourarie',
       files: ds('../mgourarie/data/catalog/files'),

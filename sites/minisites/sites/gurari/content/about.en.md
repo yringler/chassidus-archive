@@ -8,7 +8,7 @@ Reb Moshe Eliyohu Gourarie gives regular classes in Chassidus in Yiddish and in 
 
 ## What is here
 
-His own recordings, arranged as he files them:
+His classes, recorded and arranged by his students:
 
 - **[New](/gurari/new/)**: the classes with a recording date, newest first.
 - **[Tanya](/gurari/tanya/)**: chapter by chapter, the Yiddish and English classes side by side.
@@ -19,6 +19,6 @@ Every class can be played here, downloaded, or opened in its original folder. Ea
 
 ## Sources
 
-The recordings come from Reb Moshe Eliyohu Gourarie's own archive. They are served from this project's storage, levelled to one loudness. Every class links to its file in the original folder.
+The recordings come from the archive Reb Moshe Eliyohu Gourarie's students keep of his classes, which they recorded. They are served from this project's storage, levelled to one loudness. Every class links to its file in the original folder.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

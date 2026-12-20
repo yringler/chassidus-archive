@@ -5,7 +5,7 @@ Build: `npm run build:mini -- --site farbrengen` (from `sites/`).
 
 | file | what |
 |---|---|
-| `site.json` | selection `genre:farbrengen` and not `speaker(87)` from the default sources (hm, otzer, chasidut), without `chasidut_stub` / `chasidut_deleted`, plus the three baras "secretly recorded" files (owner decision 3, `extra_sources: ["baras"]`); routes; `today` → `/day/:cal/` |
+| `site.json` | selection `genre:farbrengen` and not `speaker(87)` from the default sources (hm, otzer, chasidut), without `chasidut_stub` / `chasidut_deleted`, plus the three baras farbrengens recorded by his students (owner decision 3, `extra_sources: ["baras"]`); routes; `today` → `/day/:cal/` |
 | `theme.css` | the spec's "table late at night" tokens (dark default), event rows, calendar, axis |
 | `modules/_lib.ts` | site-local **events** (below), labels, the play-through block, the niggunim strip |
 | `modules/home.ts` | `site:home`: the coming date (from `today.json`), "Sit down", the mashpi'im |
