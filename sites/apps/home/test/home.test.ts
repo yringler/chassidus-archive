@@ -82,7 +82,7 @@ describe('landing page on the fixture', () => {
     const inline = (page: string) => [...page.matchAll(/<script>([^]*?)<\/script>/g)].map((m) => cspHash(m[1]!));
     // Every inline script of every page is allowed by hash, and nothing else is.
     const hashes = new Set(['index.html', 'about.html', 'download.html', '404.html'].flatMap((p) => inline(readFileSync(join(out, p), 'utf8'))));
-    expect(inline(html).length).toBe(3);
+    expect(inline(html).length).toBe(4); // language, colour scheme, page views, today
     for (const h of hashes) expect(csp).toContain(h);
     expect((csp.match(/'sha256-/g) ?? []).length).toBe(hashes.size);
     const dec = JSON.parse(readFileSync(join(out, 'data/today/2026-12.json'), 'utf8'));

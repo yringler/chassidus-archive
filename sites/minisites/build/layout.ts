@@ -5,6 +5,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { Bilingual, SiteConfig, Src } from '@tlt/data/types';
+import { STATS_SNIPPET } from '@tlt/ui/stats';
 import { STRINGS } from '../framework/shared/i18n';
 import { esc } from '../framework/shared/vnode';
 import type { SiteJson } from './config';
@@ -88,6 +89,7 @@ export function page(ch: Chrome, o: { title: Bilingual; main: string; module: st
 <meta name="tlt-ui" content="${esc(JSON.stringify(ch.config.ui))}">
 <script>${ch.langSnippet}</script>
 <script>${SCHEME_SCRIPT}</script>
+<script>${STATS_SNIPPET}</script>
 ${s.local_date === true ? `<script>${DATE_SCRIPT}</script>\n` : ''}${ch.preload.map((f) => `<link rel="preload" href="/_shared/fonts/${esc(f)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 ${(ch.alternates ?? []).map((a) => `<link rel="alternate" type="${esc(a.type)}" href="${esc(a.href)}" title="${esc(a.title.en)}">\n`).join('')}${o.head ?? ''}<link rel="stylesheet" href="${esc(ch.css)}">
 <script type="module" src="${esc(ch.js)}"></script>

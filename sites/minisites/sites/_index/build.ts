@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { HDate, HebrewCalendar, flags } from '@hebcal/core';
 import { build as esbuild } from 'esbuild';
 import type { LuachEvent, Registry, RegistryEntry } from '@tlt/data/types';
-import { langSnippetFromConfig } from '@tlt/ui/node';
+import { STATS_SNIPPET, langSnippetFromConfig } from '@tlt/ui/node';
 import { brandScale } from '../../build/brand-scale.mjs';
 import { copyFonts, fontFaces, fontRegistry } from '../../build/fonts';
 import { SCHEME_SCRIPT } from '../../build/layout';
@@ -539,6 +539,7 @@ export function page(o: {
 <meta name="color-scheme" content="light dark">
 <meta name="tlt-ui" content="${esc(o.meta)}">
 <script>${o.lang}</script>
+<script>${STATS_SNIPPET}</script>
 <script>${SCHEME_SCRIPT}</script>
 <link rel="stylesheet" href="/_index/${o.css}">
 <script type="module" src="/_index/${o.js}"></script>
@@ -599,6 +600,7 @@ function notFoundPage(o: { css: string; js: string; icon: string; lang: string; 
 <meta name="color-scheme" content="light dark">
 <meta name="tlt-ui" content="${esc(o.meta)}">
 <script>${o.lang}</script>
+<script>${STATS_SNIPPET}</script>
 <script>${SCHEME_SCRIPT}</script>
 <link rel="stylesheet" href="/_index/${o.css}">
 <script type="module" src="/_index/${o.js}"></script>

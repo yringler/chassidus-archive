@@ -14,6 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild, transform } from 'esbuild';
 import { langSnippet, type LangPolicy } from '../lang';
+import { STATS_ORIGIN, STATS_SNIPPET } from '../stats';
 
 const require = createRequire(import.meta.url);
 /** packages/ui/ */
@@ -187,6 +188,13 @@ export function readLangPolicy(configPath = join(SITES_ROOT, 'config/site.json')
 /** The `'sha256-…'` source for a CSP `script-src` allowing an inline script. */
 export function cspHash(script: string): string {
   return `'sha256-${createHash('sha256').update(script, 'utf8').digest('base64')}'`;
+}
+
+export { STATS_ORIGIN, STATS_SNIPPET };
+
+/** The CSP `script-src` hash of `STATS_SNIPPET` (src/stats.ts: page views for stats.torahlearningtools.com). */
+export function statsCspHash(): string {
+  return cspHash(STATS_SNIPPET);
 }
 
 /** The language snippet for config/site.json and its CSP hash. */
