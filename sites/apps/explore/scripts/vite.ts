@@ -15,7 +15,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { InlineConfig, Plugin } from 'vite';
-import { UI_ROOT, fontFiles, langSnippetFromConfig, siteCss } from '@tlt/ui/node';
+import { STATS_SNIPPET, UI_ROOT, fontFiles, langSnippetFromConfig, siteCss } from '@tlt/ui/node';
 
 export const APP_ROOT = resolve(fileURLToPath(import.meta.url), '../..');
 export const SITES_ROOT = resolve(APP_ROOT, '../..');
@@ -61,7 +61,7 @@ function tltPlugin(ui: UiAssets): Plugin {
       order: 'post',
       handler: (html) =>
         html
-          .replace('<!--tlt:lang-->', `<script>${ui.snippet}</script>`)
+          .replace('<!--tlt:lang-->', `<script>${ui.snippet}</script>\n    <script>${STATS_SNIPPET}</script>`)
           .replace(
             '<!--tlt:css-->',
             `<link rel="stylesheet" href="${ui.base}/css/explore.css">\n    ` +

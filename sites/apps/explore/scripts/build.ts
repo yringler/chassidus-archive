@@ -15,6 +15,7 @@ import { cpSync, existsSync, readFileSync, readdirSync, renameSync, rmSync, stat
 import { dirname, join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
+import { STATS_ORIGIN, statsCspHash } from '@tlt/ui/node';
 import type { AudioIndex, SiteConfig } from '@tlt/data/types';
 import { APP_ROOT, DATA_SRC, OUT_DIR, SITES_ROOT, readSite, viteConfig } from './vite';
 
@@ -87,9 +88,9 @@ const csp = [
   `media-src ${mediaHosts.length ? mediaHosts.join(' ') : "'none'"}`,
   "img-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
-  `script-src 'self' ${ui.hash}`,
+  `script-src 'self' ${ui.hash} ${statsCspHash()} ${STATS_ORIGIN}`,
   "worker-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${STATS_ORIGIN}`,
   "font-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
