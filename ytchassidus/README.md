@@ -1,6 +1,6 @@
 # ytchassidus: the @chassidus YouTube channel
 
-This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסידות", `UCrYrnsQfzb7ahszC2kSfzBA`): shiurim and farbrengens of many teachers, uploaded 2013–2026. **Metadata only, from the channel's listings** (Videos, Live and Playlists tabs, and every playlist). YouTube answers per-video requests from this container's datacenter address with a bot check, and the catalog does not work around it. So there are no descriptions, exact dates or audio here, and duplicates are estimated, not yet confirmed by audio.
+This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסידות", `UCrYrnsQfzb7ahszC2kSfzBA`): shiurim and farbrengens of many teachers, uploaded 2013–2026. The catalog comes from the channel's listings (Videos, Live and Playlists tabs, and every playlist). The audio pass, run on the owner's computer because YouTube answers datacenter addresses with a bot check, adds each video's watch page and audio: exact upload dates, descriptions and chapters, the audio check against the archive, and an mp3 in R2. Resync: [docs/resync.md](docs/resync.md).
 
 - **Size:** **12,792 videos, 10,484 hours** (12,790 on the Videos tab, 2 more on the Live tab; no Shorts). 524 playlists hold 11,656 of the videos. Upload years (approximate) 2014–2026, most from 2020 on.
 - **Speakers:**
@@ -12,13 +12,15 @@ This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסיד�
   - Until about 2021 the channel and video.chasidut.net are the same publisher's two outlets: same titles, same upload days, durations 1 s apart. chasidut accounts for ~2,530 h of the held part.
   - Direct copies of otzer and HM: ~290 h. gurari: 35 h.
   - Uploads from 2022 on are almost all new.
-  - Direction (who had it first), where dates can tell: archive earlier 260, YouTube earlier 21, the rest undecidable.
+  - Direction (who had it first) for the 2,483 likely copies, where dates can tell: archive earlier 571, YouTube earlier 237 (mostly the same publisher posting to both a few days apart), the rest undecidable.
 
 **Start here.** `index.json` is the same map in machine-readable form.
 
 | If you need… | Open |
 |---|---|
-| One row per video: title, duration, views, approximate upload date, speaker (with method), new teacher, playlists | `data/items/` |
+| One row per video: title, duration, views, upload date (exact or approximate, with method), speaker (with method), new teacher, playlists, status (live/removed), first and last seen, watch-page fields | `data/items/` |
+| Descriptions (donation appeal removed) and chapters | `data/descriptions/`, `data/chapters/` |
+| **How to resync** (new videos, removals, edits; only what's new goes through the audio pass) | [docs/resync.md](docs/resync.md), `data/sync_state.json` |
 | The 524 playlists: size, hours, teacher; entries that are not channel videos | `data/playlists/`, `data/playlist_extra/` |
 | Teachers not in the archive | `data/new_speakers.json`, [docs/speakers.md](docs/speakers.md) |
 | How speakers are read from titles and playlists, aliases, what is left | [docs/speakers.md](docs/speakers.md) |
@@ -31,25 +33,29 @@ This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסיד�
 
 ## Not done yet
 
-- **Audio check of the overlap and the R2 copy** (INGESTING.md §2–3). Built and tested, **pending run**: it cannot run from a cloud container, so the owner runs it in batches on his own computer ([docs/audio-check-runbook.md](docs/audio-check-runbook.md)). It downloads every video's audio, compares it with its archive candidates, uploads a derived 64 kbps mono mp3 to R2 `ytchassidus/staging/` (all but audio-confirmed chasidut.net copies; owner, 2026-12-18) and records each video in `data/audio_pass/`. The sample (198 videos, seed 20261218, `data/audio_checks/`) is its first batch.
-- **Descriptions**, for the same reason. Exact upload dates come with the audio pass (`audio_pass.yt_upload_date`).
-- **Structure** (work, section, series, language, date taught) and the archive ingest (INGESTING.md §5), R2 copy (§3–4) and resync (§7).
+- **Audio check of the overlap and the R2 copy** (INGESTING.md §2–3). Built and tested, **pending run**: it cannot run from a cloud container, so the owner runs it in batches on their own computer ([docs/audio-check-runbook.md](docs/audio-check-runbook.md)). It downloads every video's audio, compares it with its archive candidates, uploads a derived 64 kbps mono mp3 to R2 `ytchassidus/staging/` (all but audio-confirmed chasidut.net copies; owner, 2026-12-18) and records each video in `data/audio_pass/`. The sample (198 videos, seed 20261218, `data/audio_checks/`) is its first batch.
+- **Watch pages of the ~3,250 videos the audio pass did before it recorded them** (`scripts/meta_pass.py`, raw/README.md C5): their descriptions and chapters. Their exact dates are already in (`audio_pass.yt_upload_date`).
+- **Structure** (work, section, series, language, date taught), the archive ingest (INGESTING.md §5) and a readable R2 layout (§4).
 
 ## How to update
 
 From the monorepo root (needs `pip install yt-dlp` and Node for `--js-runtimes node`):
+
+A resync (new videos since the last sync) is [docs/resync.md](docs/resync.md): `fetch.py update`, `build.py update`, `overlap.py`, the audio pass, `build.py meta`. A full recapture:
 
 ```sh
 python3 -I ytchassidus/scripts/fetch.py all      # tabs + 524 playlists, ~50 min, resumable
 python3 -I ytchassidus/scripts/build.py
 python3 -I ytchassidus/scripts/overlap.py
 python3 -I ytchassidus/scripts/test_rules.py
+python3 -I ytchassidus/scripts/test_build.py
 ```
 
 | Script | Does |
 |---|---|
-| `scripts/fetch.py` | Listings into `raw/` through yt-dlp `--flat-playlist` (no watch pages) |
-| `scripts/build.py` | `raw/` → `data/items/`, `playlists/`, `playlist_extra/`, `new_speakers.json`, `summary.json` |
+| `scripts/fetch.py` | Listings into `raw/` through yt-dlp `--flat-playlist` (no watch pages); `update` for a resync |
+| `scripts/build.py` | Committed data + captures → `data/items/`, `playlists/`, `playlist_extra/`, `descriptions/`, `chapters/`, `new_speakers.json`, `summary.json`, `sync_state.json` (modes `full`, `update`, `meta`); tests in `scripts/test_build.py` |
+| `scripts/meta_pass.py` | Watch-page metadata for videos the audio pass did not record (owner's computer) |
 | `scripts/rules.py` | The text rules: speaker from a title (Hebrew and English), new teachers, a playlist's teacher; tests in `scripts/test_rules.py` |
 | `scripts/overlap.py` | Duration and title matching against chasidut, HM, otzer, gurari and the others, with shifted controls; the estimate |
 | `scripts/audio_check.py` | `draw` the audio-check sample; `run` the batch pass (below); `build` verdicts, rates, the corrected estimate into `data/audio_checks*` |

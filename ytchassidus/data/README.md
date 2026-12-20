@@ -1,37 +1,58 @@
 # ytchassidus/data: columns
 
-Sharded datasets (`ids-*.jsonl` + `manifest.json`, integer key first) are written by `scripts/shards.py` (same format as `otzer/data/README.md`); small tables are JSON. Built from listings only (see `../raw/README.md`), except `audio_pass/`, which the owner's audio pass writes (C3): there are no descriptions here, and exact dates only in `audio_pass.yt_upload_date`.
+Sharded datasets (`ids-*.jsonl` + `manifest.json`, integer key first) are written by `scripts/shards.py` (same format as `otzer/data/README.md`); small tables are JSON. Built from the channel's listings (`../raw/README.md` C1, C2, and each resync's `fetch.py update`) and the watch pages the audio pass and the metadata pass read (C4, C5). `audio_pass/` is written by the owner's audio pass (C3). `build.py` always starts from the committed data, so a rebuild or resync needs no old capture ([../docs/resync.md](../docs/resync.md)).
 
 ## items/ (key `n`), `scripts/build.py`
 
-One row per video on the channel's Videos tab (12,790) and Live tab (2 more).
+One row per video the channel has listed on its Videos tab (12,790 on 2026-12-18) or Live tab (2 more), including videos since removed (`status`).
 
 | Column | Meaning |
 |---|---|
-| `n` | Stable integer key. Oldest first at the first build (listing order reversed); a video keeps its `n` on every rebuild; new videos get the next numbers. |
+| `n` | Stable integer key. Oldest first at the first build (listing order reversed); a video keeps its `n` on every rebuild and resync; new videos get the next numbers, oldest first. |
 | `video_id` | YouTube id (`https://www.youtube.com/watch?v=<id>`). |
-| `title` | Title as listed, trimmed. Untrusted text. |
+| `title` | Title as listed at the last sync, trimmed. Untrusted text. |
 | `duration_s` | Duration in whole seconds, from the listing. |
-| `views` | View count at capture. |
-| `upload_date`, `upload_date_method` | Approximate upload day. `listing_relative`: the listing's "N years/months/weeks ago" converted at capture time, so it is about a year off for older videos. **Not** the date the class was taught. |
+| `views` | View count at the last sync. |
+| `likes`, `comments` | Counts on the watch page when it was read (`meta_seen`); null without one. |
+| `upload_date`, `upload_date_method` | Upload day. `watch_page`: the exact day YouTube gives on the watch page (from `raw/yt_meta/`, or `audio_pass.yt_upload_date`, which the same yt-dlp call reads). `listing_relative`: the listing's "N years/months/weeks ago" converted at the capture that first listed the video (`first_seen`), so up to a year early for older videos (YouTube rounds down). **Not** the date the class was taught. |
+| `upload_ts` | Upload time, Unix seconds, from the watch page; null without one. |
 | `tab` | `videos` or `streams` (only on the Live tab). |
-| `live_status` | As listed (mostly null). |
+| `live_status` | From the watch page (`not_live`, `was_live`, …) where it was read, else as listed (mostly null). |
+| `status` | `live`, or `removed`: the last sync's tabs did not list it (its other fields stay as last seen, its R2 copy stays). |
+| `first_seen`, `last_seen`, `removed_seen` | The first sync that listed the video (2026-12-18 for the first capture's 12,792), the last that did, and the first that did not since. |
 | `speaker_id`, `speaker_method` | Unified speaker (`unified/data/speakers/`). `title_rule`: the title names exactly one (`scripts/rules.py`, `docs/speakers.md`); `playlist`: the title names nobody and the video's playlists agree on one (`rules.playlist_speaker`). |
 | `speakers_named` | Unified speakers the title names when it names 2+ (then `speaker_id` is null). |
 | `new_speaker`, `new_speaker_method` | A teacher not in the archive: local id in `new_speakers.json`; methods as `speaker_method`. At most one of `speaker_id` / `new_speaker` is set. |
-| `playlists` | `[[playlist_id, position], …]`: every playlist of the channel that holds the video, 1-based position. |
+| `playlists` | `[[playlist_id, position], …]`: every playlist of the channel that holds the video, 1-based position, as of the last time that playlist was read (`playlists.fetched`). |
+| `meta_seen` | The day the video's watch page was read (C4, C5); null if never. |
+| `yt_language` | YouTube's own guess of the spoken language (the watch page's `language`, the same as its speech-recognition track). A guess: Yiddish classes come out `de` or `nl`, some Hebrew ones `ar`. |
+| `caption_langs` | Languages of caption tracks the uploader added; null if none. |
+| `chapters` | Number of chapters the description defines (rows in `chapters/`); null if none. |
+| `has_description` | True if the description has text after the donation appeal is removed (`descriptions/`), false if not; null without a watch page. |
 
 ## playlists/ (key `pn`), `scripts/build.py`
 
-One row per playlist on the Playlists tab (524), `pn` = tab order.
+One row per playlist the Playlists tab has listed (524 on 2026-12-18). `pn` is stable: tab order at the first capture, then the next numbers for new playlists.
 
-`playlist_id`, `title`, `tab_order`, `videos` (entries in the playlist), `captured`, `on_videos_tab` / `not_on_videos_tab` (entries that are / are not channel videos in `items/`), `hours` (of the entries in `items/`), `speaker_ids` / `new_speakers` (up to 5 most common, `{id: videos}`, from the title rule), `speaker` / `speaker_method` (the playlist's teacher, `u:<speaker_id>` or `n:<new speaker id>`, method `title` or `members`; see `docs/speakers.md`).
+`playlist_id`, `title`, `tab_order` (on the last sync's tab; null when removed), `videos` (entries in the playlist when last read), `captured` (read at least once), `fetched` (the day it was last read), `status` (`live` or `removed`: gone from the tab), `on_videos_tab` / `not_on_videos_tab` (entries that are / are not channel videos in `items/`), `hours` (of the entries in `items/`), `speaker_ids` / `new_speakers` (up to 5 most common, `{id: videos}`, from the title rule), `speaker` / `speaker_method` (the playlist's teacher, `u:<speaker_id>` or `n:<new speaker id>`, method `title` or `members`; see `docs/speakers.md`).
 
-Membership with positions is on `items.playlists`.
+Membership with positions is on `items.playlists`. Counts are over live videos. `speaker_ids` / `new_speakers` ties are ordered by id.
 
 ## playlist_extra/ (key `xn`)
 
 Playlist entries that are not videos on the channel's tabs (other channels' or unlisted videos): `pn`, `position`, `video_id`. 31 rows.
+
+## descriptions/ (key `dn`), `scripts/build.py`
+
+The watch page's description, one row per part (most have one), for videos whose description has text: `dn` (row number in `n`, `part` order; not stable, join on `n`), `n`, `part` (1, 2, …: a description longer than 1,700 characters is cut at a line end), `text`, `text_method`. `watch_page`: as the uploader typed it; `watch_page_donation_removed`: the channel's donation appeal (the lines "To donate or for dedications to continue the holy work", "לנדבות והקדשות להמשיך את עבודת הקודש" and its cardknox or square link) was removed, nothing else (`rules.strip_donation`, tests in `scripts/test_rules.py`). On 2026-12-20, of 6,132 watch pages read, about half carried the appeal and 1,547 had other text. Untrusted text.
+
+## chapters/ (key `cn`), `scripts/build.py`
+
+The chapters YouTube reads from a description's timestamps: `cn` (row number, not stable; join on `n`), `n`, `i` (1-based), `start_s`, `end_s`, `title` (untrusted). 300 videos on 2026-12-20.
+
+## sync_state.json
+
+Every listing capture built into `data/`: `syncs` (capture time, `kind` full or update, videos listed, `new`, `removed`, `returned`, `title_edits`, playlists on the tab, read, new and removed), `last_listing`, `items`, `live`, `removed`, `max_n`, `playlists`, `with_watch_page`, `watch_page_dates`. [../docs/resync.md](../docs/resync.md).
 
 ## new_speakers.json
 
@@ -51,4 +72,4 @@ The audio-check sample (seed 20261218, strata a–f): one row per (video, archiv
 
 ## summary.json
 
-Counts of this build: items, hours, speaker coverage by method, playlists, by upload year, by speaker.
+Counts of this build over live videos: items, hours, `items_removed`, speaker coverage by method, playlists, `upload_date_methods`, watch pages, descriptions, chapters, by upload year, by speaker. `captured` is the last listing capture.

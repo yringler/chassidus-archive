@@ -317,11 +317,11 @@ def parse_meta(stdout):
     return meta
 
 
-def save_meta(vid, meta):
+def save_meta(vid, meta, via='yt-dlp watch page, during the audio pass'):
     if not meta:
         return
     META_DIR.mkdir(parents=True, exist_ok=True)
-    rec = {'video_id': vid, 'captured': now(), 'via': 'yt-dlp watch page, during the audio pass', 'meta': meta}
+    rec = {'video_id': vid, 'captured': now(), 'via': via, 'meta': meta}
     tmp = META_DIR / f'{vid}.json.gz.tmp'
     with gzip.open(tmp, 'wt', encoding='utf-8') as f:
         json.dump(rec, f, ensure_ascii=False, sort_keys=True)

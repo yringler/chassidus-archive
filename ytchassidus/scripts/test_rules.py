@@ -126,3 +126,23 @@ def test_playlist_speaker():
 
 test_playlist_speaker()
 print('ok playlist_speaker')
+
+
+def test_strip_donation():
+    d = ('22c. Hachodesh 5735, Class Three.\nThe intent is to reveal Nissan.\n\n'
+         'To donate or for dedications to continue the holy work\nלנדבות והקדשות להמשיך את עבודת הקודש\n'
+         'https://square.link/u/czg46iBz')
+    assert rules.strip_donation(d) == ('22c. Hachodesh 5735, Class Three.\nThe intent is to reveal Nissan.', True)
+    glued = 'שיעור א\nלנדבות והקדשות להמשיך את עבודת הקודשhttps://secure.cardknox.com/chassidusonline'
+    assert rules.strip_donation(glued) == ('שיעור א', True)
+    only = 'To donate or for dedications to continue the holy work\nhttps://secure.cardknox.com/chassidusonline\n'
+    assert rules.strip_donation(only) == (None, True)
+    # a line that only mentions the appeal among other words stays; other links stay
+    keep = 'Visit https://chassidus.com\nTo donate or for dedications to continue the holy work: call us'
+    assert rules.strip_donation(keep) == (keep, False)
+    assert rules.strip_donation('') == (None, False)
+    assert rules.strip_donation(None) == (None, False)
+
+
+test_strip_donation()
+print('ok strip_donation')

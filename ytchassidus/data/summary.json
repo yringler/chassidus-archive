@@ -2,6 +2,7 @@
  "captured":"2026-12-18T00:10:59Z",
  "items":12792,
  "hours":10484.3,
+ "items_removed":0,
  "streams_tab_only":2,
  "with_speaker":9540,
  "with_new_speaker":2139,
@@ -23,62 +24,69 @@
  "playlists":524,
  "playlists_captured":524,
  "items_in_a_playlist":11656,
+ "upload_date_methods":{
+  "watch_page":9386,
+  "listing_relative":3406
+ },
+ "with_watch_page":6132,
+ "with_description":1545,
+ "with_chapters":300,
  "by_upload_year":{
   "2013":{
-   "items":1,
-   "hours":1.4
+   "items":5,
+   "hours":6.8
   },
   "2014":{
    "items":159,
-   "hours":132.4
+   "hours":129.2
   },
   "2015":{
-   "items":243,
-   "hours":244.7
+   "items":245,
+   "hours":248.6
   },
   "2016":{
-   "items":132,
-   "hours":129.6
+   "items":139,
+   "hours":140.9
   },
   "2017":{
-   "items":294,
-   "hours":350.9
+   "items":287,
+   "hours":339.7
   },
   "2018":{
-   "items":266,
-   "hours":334.5
+   "items":283,
+   "hours":355.5
   },
   "2019":{
-   "items":550,
-   "hours":606.2
+   "items":562,
+   "hours":621.4
   },
   "2020":{
-   "items":1278,
-   "hours":1130.6
+   "items":1307,
+   "hours":1138.9
   },
   "2021":{
-   "items":1373,
-   "hours":1153.3
+   "items":1381,
+   "hours":1165.4
   },
   "2022":{
-   "items":1772,
-   "hours":1345.5
+   "items":1786,
+   "hours":1353.8
   },
   "2023":{
-   "items":2030,
-   "hours":1519.3
+   "items":1945,
+   "hours":1449.1
   },
   "2024":{
    "items":1989,
-   "hours":1328.1
+   "hours":1327.6
   },
   "2025":{
    "items":1452,
-   "hours":1267.1
+   "hours":1270.5
   },
   "2026":{
-   "items":1253,
-   "hours":940.6
+   "items":1252,
+   "hours":936.8
   }
  },
  "by_speaker":[

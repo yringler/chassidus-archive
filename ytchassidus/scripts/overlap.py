@@ -35,8 +35,9 @@ Method, numbers and examples: ytchassidus/docs/overlap.md.
    the share of true copies inside the window (sensitivity()); point and high scale the same-speaker HM/otzer
    detections by it, high also gives the videos with no speaker the known-speaker rate. Floor per unified speaker:
    hours here minus every source's hours of that speaker.
-7. Direction (evidence, not proof). upload_date is relative ("N years ago", floored), so each video has a window
-   (yt_window). archive_earlier: a matched copy's date (appearance or ceiling) is before the window; youtube_earlier:
+7. Direction (evidence, not proof). upload_date is exact (method watch_page) or relative ("N years ago", floored),
+   so each video has a window (yt_window). archive_earlier: a matched copy's date (appearance or ceiling) is before
+   the window; youtube_earlier:
    every matched copy first appeared (chasidut `added`, otzer_upload ceilings, Telegram posted_at) after it;
    else undecidable.
 """
@@ -225,11 +226,17 @@ def sensitivity():
     return out
 
 
-def yt_window(date, captured):
-    """(lo, hi) ISO dates the video was uploaded within, from the listing's relative date (unit by age)."""
+def yt_window(date, captured, method=None, first_seen=None):
+    """(lo, hi) ISO dates the video was uploaded within. method watch_page: the exact day (+-1 for time zones). Else
+    the listing's relative date (unit by age), read at the capture that first listed the video (items.first_seen;
+    every later listing keeps that date), or at `captured` for rows from before first_seen existed."""
     if not date:
         return None, None
     d = datetime.date.fromisoformat(date)
+    if method == 'watch_page':
+        return (d - datetime.timedelta(days=1)).isoformat(), (d + datetime.timedelta(days=1)).isoformat()
+    if first_seen:
+        captured = datetime.date.fromisoformat(first_seen)
     age = (captured - d).days
     # YouTube floors: "3 years ago" is 3 to 4 years back. The chasidut copies confirm it: the listing date minus the
     # site's `added` day falls in 0..365 days for nearly all of them (docs/overlap.md), so the window ends at the date.
@@ -445,7 +452,7 @@ def run():
                 best, best_p = (src, tbest), p
         status = 'likely_dup' if best_p >= LIKELY else 'possible' if best_p >= POSSIBLE else 'weak' if best else 'new'
         status_of[n] = status
-        lo, hi = yt_window(y['upload_date'], captured)
+        lo, hi = yt_window(y['upload_date'], captured, y.get('upload_date_method'), y.get('first_seen'))
         # direction: the first candidate of each source whose p is the item's best tier (p >= POSSIBLE, else the best
         # source only), plus the otzer/HM copies of a matched chasidut item (chasidut overlap_items rids)
         via = None

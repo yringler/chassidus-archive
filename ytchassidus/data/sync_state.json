@@ -1,0 +1,14 @@
+{
+ "channel":"https://www.youtube.com/@chassidus",
+ "syncs":[
+  {"captured":"2026-12-18T00:10:59Z","kind":"full","videos_listed":12792,"playlists_fetched":524}
+ ],
+ "last_listing":"2026-12-18T00:10:59Z",
+ "items":12792,
+ "live":12792,
+ "removed":0,
+ "max_n":12792,
+ "playlists":524,
+ "with_watch_page":6132,
+ "watch_page_dates":9386
+}

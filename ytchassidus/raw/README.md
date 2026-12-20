@@ -11,7 +11,8 @@ Raw captures are **not committed** (root `.gitignore`: `/*/raw/*`). This folder 
 - **Listings only.** The channel's tabs and each playlist are read as listings (YouTube's browse pages). **Per-video watch pages are not requested:** from this container's datacenter address YouTube answered the first one with HTTP 429 and then "Sign in to confirm you're not a bot" (2026-12-18). The catalog does not work around that check (no cookies, no alternate player clients, no proxies). So there is no description, exact upload date, tags, chapters or audio from here; see `docs/survey.md`.
 - Rate: `--sleep-requests 0.5` inside yt-dlp, 2 s between playlists; on failure wait 30, 120, 300 s, then record the failure on stderr (the next run retries). No sign-in, generic client.
 - Files are gzip JSON (`mtime` 0), each with a `_captured` UTC time added.
-- Run from the monorepo root: `python3 -I ytchassidus/scripts/fetch.py all` (= `tabs`, then `playlists`), then `python3 -I ytchassidus/scripts/build.py`.
+- Run from the monorepo root: `python3 -I ytchassidus/scripts/fetch.py all` (= `tabs`, then `playlists`), then `python3 -I ytchassidus/scripts/build.py`. A resync: `fetch.py update`, then `build.py update` (C6).
+- yt-dlp's output is read as UTF-8 (`fetch.py` sets it, so Hebrew titles survive on Windows too).
 
 ## C1 `fetch.py tabs` (~3 min)
 
@@ -44,5 +45,13 @@ The one capture that reads media, and it **does not run from this container**: p
 
 No request of its own: the C3 yt-dlp call adds a second `--print` (`audio_pass.py` `META_PRINT`: `META`, then `%(.{fields})j`, `%(subtitles)j`, `%(automatic_captions)j`, tab-separated), parsed by `parse_meta`. One gzip JSON per video: `video_id`, `captured`, `via`, and `meta` = the `META_FIELDS` YouTube gave (id, title, description, upload_date, timestamp, release_timestamp, live_status, was_live, duration, chapters, tags, categories, language, channel_id, view/like/comment counts, availability, age_limit; a field the page lacks is absent) plus `subtitle_langs` (uploader tracks) and `auto_caption_langs` (speech-recognition tracks ending `-orig` only). Captions themselves are not fetched. Titles, descriptions and tags are uploader-typed: untrusted text, read as data.
 
-- Coverage: every video C3 downloaded from 2026-12-18 ~22:00 UTC; the ~3,250 done before then need a metadata-only pass after C3 (one `yt-dlp --skip-download` request each, same pacing and stop rules).
-- Not yet in `data/`: `build.py` will add the fields to `data/items/` with their method columns once the pass is done.
+- Coverage: every video C3 downloaded from 2026-12-18 ~22:00 UTC; the ~3,250 done before then get theirs from C5.
+- Into `data/`: `build.py` (any mode) puts the fields in `data/items/` (`upload_date` method `watch_page`, `upload_ts`, `likes`, `comments`, `live_status`, `yt_language`, `caption_langs`, `chapters`, `has_description`, `meta_seen`), `data/descriptions/` and `data/chapters/` ([../data/README.md](../data/README.md)). A video with no file here keeps its committed values, so a fresh clone loses nothing.
+
+## C5 `meta_pass.py` (watch-page metadata for videos C3 did not record; owner's computer)
+
+One `yt-dlp --skip-download --ignore-no-formats-error --no-playlist --sleep-requests 1 --print video:<META_PRINT>` per live video with no `meta_seen` and no file in `yt_meta/`, except videos C3 found gone, in `n` order (`--js-runtimes node` when Node is installed; `--cookies-from-browser firefox` with the throwaway account, as C3). At least 10 s between videos (`--gap-s`) and 30 min after every 1,000 (`--every`, `--pause-min`): ~13 s a video, ~12 h for the ~3,250. A bot check or HTTP 429 stops it at once (ask the owner); a video YouTube no longer serves goes to `raw/meta_pass/gone.json`; 5 other failures in a row stop it. Writes `yt_meta/<id>.json.gz` (C4's format, `via` "yt-dlp watch page, metadata pass") and `raw/meta_pass/runs.json`. Rule and stop conditions: `scripts/meta_pass.py`. Then `build.py meta`.
+
+## C6 `fetch.py update` (a resync's listings)
+
+As C1, into `update/tabs/`, then C2 only for the playlists that are new on the tab or hold one of the 300 newest committed videos (`--full-lists`: every playlist), into `update/playlists/`; `update/run.json` records which and why. Same tool, flags and rate as C1/C2; no watch pages, no cookies. ~5 min (~45 with `--full-lists`). `build.py update` reads it with the committed data as the baseline and writes `update/built.json`; the next update moves a built `update/` to `update-<time>/`. Runbook, what it catches and misses: [../docs/resync.md](../docs/resync.md).

@@ -340,3 +340,26 @@ def playlist_speaker(title, member_keys, variants, min_members=3, min_share=0.9)
         if ks.count(top) / len(ks) >= min_share:
             return top, 'members'
     return None, None
+
+
+# The channel's donation appeal, appended to about half its descriptions (6,109 watch pages, 2026-12-20: 3,087
+# carry the English line, 3,053 the Hebrew one, 2,164 the cardknox link, 889 the square link; 37 more glue the
+# Hebrew line to the link). A line that is nothing but these pieces is dropped; nothing else in a description is.
+DONATION_LINE = re.compile(
+    r'^\s*(?:To donate or for dedications to continue the holy work|לנדבות והקדשות להמשיך את עבודת הקודש)?\s*'
+    r'(?:https?://(?:secure\.cardknox\.com/chassidusonline|square\.link/u/czg46iBz)\S*)?\s*$')
+
+
+def strip_donation(text):
+    """(description without the donation appeal's lines, True if any was dropped). Blank lines left at the
+    ends are trimmed; '' becomes None."""
+    if not text:
+        return None, False
+    keep, dropped = [], False
+    for ln in text.split('\n'):
+        if ln.strip() and DONATION_LINE.match(ln):
+            dropped = True
+            continue
+        keep.append(ln)
+    out = '\n'.join(keep).strip()
+    return out or None, dropped

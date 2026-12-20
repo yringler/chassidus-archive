@@ -227,5 +227,39 @@ class Batch(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class MetaPass(unittest.TestCase):
+    def test_stops_at_bot_check_and_notes_gone(self):
+        import gzip
+        import meta_pass as MP
+        tmp = Path(tempfile.mkdtemp())
+        saved = (AP.META_DIR, MP.LOG_DIR, MP.todo)
+        rows = [{'n': i, 'video_id': f'v{i}', 'status': 'live', 'meta_seen': None} for i in range(1, 6)]
+        try:
+            AP.META_DIR, MP.LOG_DIR, MP.todo = tmp / 'yt_meta', tmp / 'meta_pass', lambda: rows
+            seen = []
+
+            def fetch(vid, cookies):
+                seen.append((vid, cookies))
+                if vid == 'v2':
+                    raise RuntimeError('gone: Video unavailable')
+                if vid == 'v4':
+                    raise AP.BotCheck('Sign in to confirm you are not a bot')
+                return {'id': vid, 'upload_date': '20200101'}
+            code = MP.main(['--cookies-from-browser', 'firefox', '--gap-s', '0', '--every', '2', '--pause-min', '0.001'],
+                           fetcher=fetch, sleep=lambda s: None)
+            self.assertEqual(code, 2)
+            self.assertEqual(seen, [(f'v{i}', 'firefox') for i in range(1, 5)])   # nothing after the bot check
+            self.assertEqual(sorted(p.name for p in (tmp / 'yt_meta').iterdir()), ['v1.json.gz', 'v3.json.gz'])
+            with gzip.open(tmp / 'yt_meta' / 'v1.json.gz', 'rt', encoding='utf-8') as f:
+                self.assertEqual(json.load(f)['via'], MP.VIA)
+            self.assertEqual(json.loads((tmp / 'meta_pass' / 'gone.json').read_text('utf-8')), ['v2'])
+            run = json.loads((tmp / 'meta_pass' / 'runs.json').read_text('utf-8'))[-1]
+            self.assertEqual((run['got'], run['gone']), (2, 1))
+            self.assertTrue(run['stopped'].startswith('bot check at n 4'))
+        finally:
+            AP.META_DIR, MP.LOG_DIR, MP.todo = saved
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -154,87 +154,87 @@
  },
  "by_upload_year":{
   "2013":{
-   "items":1,
-   "hours":1.4,
-   "dup_hours":[1.4,1.4,1.4],
-   "likely_dup_hours":1.4
+   "items":5,
+   "hours":6.8,
+   "dup_hours":[6.8,5.5,6.8],
+   "likely_dup_hours":5.5
   },
   "2014":{
    "items":159,
-   "hours":132.4,
-   "dup_hours":[104.1,100.0,109.4],
-   "likely_dup_hours":101.6
+   "hours":129.2,
+   "dup_hours":[101.3,97.7,104.5],
+   "likely_dup_hours":99.3
   },
   "2015":{
-   "items":243,
-   "hours":244.7,
-   "dup_hours":[232.2,230.9,234.9],
-   "likely_dup_hours":222.5
+   "items":245,
+   "hours":248.6,
+   "dup_hours":[232.7,231.1,235.9],
+   "likely_dup_hours":225.2
   },
   "2016":{
-   "items":132,
-   "hours":129.6,
-   "dup_hours":[107.5,107.2,107.8],
-   "likely_dup_hours":107.7
+   "items":139,
+   "hours":140.9,
+   "dup_hours":[119.7,119.5,122.6],
+   "likely_dup_hours":119.8
   },
   "2017":{
-   "items":294,
-   "hours":350.9,
-   "dup_hours":[275.8,272.2,280.3],
-   "likely_dup_hours":263.2
+   "items":287,
+   "hours":339.7,
+   "dup_hours":[264.3,260.6,268.9],
+   "likely_dup_hours":252.8
   },
   "2018":{
-   "items":266,
-   "hours":334.5,
-   "dup_hours":[288.5,283.3,293.5],
-   "likely_dup_hours":283.7
+   "items":283,
+   "hours":355.5,
+   "dup_hours":[306.8,301.3,312.3],
+   "likely_dup_hours":301.8
   },
   "2019":{
-   "items":550,
-   "hours":606.2,
-   "dup_hours":[461.7,455.8,466.7],
-   "likely_dup_hours":452.0
+   "items":562,
+   "hours":621.4,
+   "dup_hours":[471.5,463.2,478.3],
+   "likely_dup_hours":461.7
   },
   "2020":{
-   "items":1278,
-   "hours":1130.6,
-   "dup_hours":[789.1,778.9,798.1],
-   "likely_dup_hours":738.7
+   "items":1307,
+   "hours":1138.9,
+   "dup_hours":[779.4,767.4,789.3],
+   "likely_dup_hours":726.9
   },
   "2021":{
-   "items":1373,
-   "hours":1153.3,
-   "dup_hours":[289.0,281.6,304.3],
-   "likely_dup_hours":220.5
+   "items":1381,
+   "hours":1165.4,
+   "dup_hours":[264.0,255.0,277.5],
+   "likely_dup_hours":198.0
   },
   "2022":{
-   "items":1772,
-   "hours":1345.5,
-   "dup_hours":[67.5,44.3,89.0],
-   "likely_dup_hours":17.7
+   "items":1786,
+   "hours":1353.8,
+   "dup_hours":[63.3,39.6,83.8],
+   "likely_dup_hours":18.4
   },
   "2023":{
-   "items":2030,
-   "hours":1519.3,
-   "dup_hours":[24.5,12.6,38.6],
-   "likely_dup_hours":16.3
+   "items":1945,
+   "hours":1449.1,
+   "dup_hours":[28.5,11.9,42.2],
+   "likely_dup_hours":15.6
   },
   "2024":{
    "items":1989,
-   "hours":1328.1,
-   "dup_hours":[56.6,38.5,74.0],
+   "hours":1327.6,
+   "dup_hours":[56.7,39.0,74.5],
    "likely_dup_hours":29.1
   },
   "2025":{
    "items":1452,
-   "hours":1267.1,
-   "dup_hours":[37.7,28.8,46.2],
+   "hours":1270.5,
+   "dup_hours":[37.5,28.2,46.1],
    "likely_dup_hours":16.4
   },
   "2026":{
-   "items":1253,
-   "hours":940.6,
-   "dup_hours":[18.6,9.6,26.4],
+   "items":1252,
+   "hours":936.8,
+   "dup_hours":[18.6,9.6,26.5],
    "likely_dup_hours":2.5
   }
  },
@@ -441,15 +441,15 @@
  "direction":{
   "likely_dup":{
    "all":{
-    "archive_earlier":261,
-    "undecidable":2199,
-    "youtube_earlier":23
+    "archive_earlier":571,
+    "undecidable":1675,
+    "youtube_earlier":237
    },
    "by_best_source":{
     "chasidut":{
-     "archive_earlier":135,
-     "undecidable":2111,
-     "youtube_earlier":15
+     "archive_earlier":412,
+     "undecidable":1627,
+     "youtube_earlier":222
     },
     "gurari":{
      "undecidable":3
@@ -459,9 +459,9 @@
      "undecidable":25
     },
     "otzer":{
-     "archive_earlier":75,
-     "undecidable":60,
-     "youtube_earlier":8
+     "archive_earlier":108,
+     "undecidable":20,
+     "youtube_earlier":15
     }
    }
   },
@@ -471,90 +471,94 @@
   },
   "weak":{
    "all":{
-    "archive_earlier":2062,
-    "undecidable":933,
-    "youtube_earlier":146
+    "archive_earlier":2227,
+    "undecidable":715,
+    "youtube_earlier":199
    },
    "by_best_source":{
     "chasidut":{
-     "archive_earlier":1797,
-     "undecidable":468,
-     "youtube_earlier":83
+     "archive_earlier":1929,
+     "undecidable":295,
+     "youtube_earlier":124
     },
     "gurari":{
-     "archive_earlier":16,
-     "undecidable":28
+     "archive_earlier":27,
+     "undecidable":17
     },
     "hm":{
-     "archive_earlier":156,
-     "undecidable":421,
-     "youtube_earlier":1
+     "archive_earlier":176,
+     "undecidable":400,
+     "youtube_earlier":2
     },
     "otzer":{
-     "archive_earlier":93,
-     "undecidable":16,
-     "youtube_earlier":62
+     "archive_earlier":95,
+     "undecidable":3,
+     "youtube_earlier":73
     }
    }
   },
   "by_upload_year_likely":{
    "2013":{
+    "undecidable":3,
     "youtube_earlier":1
    },
    "2014":{
-    "archive_earlier":4,
-    "undecidable":82,
-    "youtube_earlier":7
+    "archive_earlier":7,
+    "undecidable":74,
+    "youtube_earlier":11
    },
    "2015":{
-    "archive_earlier":11,
-    "undecidable":186,
-    "youtube_earlier":1
+    "archive_earlier":20,
+    "undecidable":171,
+    "youtube_earlier":9
    },
    "2016":{
-    "archive_earlier":16,
-    "undecidable":89
+    "archive_earlier":20,
+    "undecidable":84,
+    "youtube_earlier":9
    },
    "2017":{
-    "archive_earlier":24,
-    "undecidable":206,
-    "youtube_earlier":3
+    "archive_earlier":33,
+    "undecidable":156,
+    "youtube_earlier":38
    },
    "2018":{
-    "archive_earlier":12,
-    "undecidable":204,
-    "youtube_earlier":1
+    "archive_earlier":31,
+    "undecidable":184,
+    "youtube_earlier":15
    },
    "2019":{
-    "archive_earlier":7,
-    "undecidable":404,
-    "youtube_earlier":1
+    "archive_earlier":44,
+    "undecidable":294,
+    "youtube_earlier":83
    },
    "2020":{
-    "archive_earlier":14,
-    "undecidable":771,
-    "youtube_earlier":1
+    "archive_earlier":190,
+    "undecidable":554,
+    "youtube_earlier":44
    },
    "2021":{
-    "archive_earlier":142,
-    "undecidable":164
+    "archive_earlier":156,
+    "undecidable":108,
+    "youtube_earlier":12
    },
    "2022":{
-    "archive_earlier":13,
-    "undecidable":7
+    "archive_earlier":16,
+    "undecidable":5
    },
    "2023":{
-    "archive_earlier":7,
+    "archive_earlier":6,
     "undecidable":5,
     "youtube_earlier":8
    },
    "2024":{
-    "archive_earlier":8,
-    "undecidable":46
+    "archive_earlier":38,
+    "undecidable":9,
+    "youtube_earlier":7
    },
    "2025":{
-    "archive_earlier":2,
-    "undecidable":31
+    "archive_earlier":9,
+    "undecidable":24
    },
    "2026":{
     "archive_earlier":1,
