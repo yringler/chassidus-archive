@@ -26,6 +26,9 @@
   let loadError = $state<string | null>(null);
   let drawer = $state<ReturnType<typeof QueueDrawer> | null>(null);
   let head = $state<HTMLElement | null>(null);
+  let menu = $state<HTMLDialogElement | null>(null);
+  let menuBtn = $state<HTMLButtonElement | null>(null);
+  let menuOpen = $state(false);
   let scheme = $state<'dark' | 'light'>(document.documentElement.classList.contains('wa-light') ? 'light' : 'dark');
 
   const route = $derived(router.route);
@@ -105,6 +108,24 @@
     }
   }
 
+  // The phone/tablet menu: a native modal <dialog> (focus trap, Escape). Its close event puts focus back on its button.
+  function openMenu() {
+    menu?.showModal();
+    menuOpen = true;
+  }
+  function closeMenu() {
+    menu?.close();
+  }
+  function onMenuClick(e: MouseEvent) {
+    const t = e.target as Element | null;
+    // A backdrop click (the dialog itself) or a link in the sheet closes it.
+    if (t === menu || t?.closest?.('a')) closeMenu();
+  }
+  function onMenuClose() {
+    menuOpen = false;
+    menuBtn?.focus();
+  }
+
   function onKey(e: KeyboardEvent) {
     const t = e.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
@@ -128,7 +149,7 @@
     <span class="xp-logo" aria-hidden="true">✦</span>
     <T en={SITE.sites.explore.name.en} he={SITE.sites.explore.name.he} />
   </a>
-  <nav aria-label={tr('Main', 'ראשי')}>
+  <nav class="xp-nav" aria-label={tr('Main', 'ראשי')}>
     {#each NAV as n (n.href)}
       <a href={n.href} aria-current={current(n.href) ? 'page' : undefined}><T {...n.label} /></a>
     {/each}
@@ -140,19 +161,64 @@
     <button class="xp-tool" onclick={() => drawer?.open()} aria-label={tr('Queue', 'תור')} data-testid="head-queue">
       <Icon name="queue" /><span class="xp-n">{queue.items.length}</span>
     </button>
-    <button class="xp-tool xp-lang" onclick={() => ui.toggle()} lang={ui.lang === 'he' ? 'en' : 'he'} data-testid="lang">
+    <button
+      class="xp-tool xp-menu-btn"
+      bind:this={menuBtn}
+      onclick={openMenu}
+      aria-label={tr('Menu', 'תפריט')}
+      aria-haspopup="dialog"
+      aria-expanded={menuOpen}
+      aria-controls="xp-menu"
+      data-testid="head-menu"
+    >
+      <Icon name="menu" />
+    </button>
+    <button class="xp-tool xp-desk xp-lang" onclick={() => ui.toggle()} lang={ui.lang === 'he' ? 'en' : 'he'} data-testid="lang">
       {ui.lang === 'he' ? 'English' : 'עברית'}
     </button>
     <button
-      class="xp-tool"
+      class="xp-tool xp-desk"
       onclick={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
       aria-label={scheme === 'dark' ? tr('Light theme', 'ערכת נושא בהירה') : tr('Dark theme', 'ערכת נושא כהה')}
     >
       <Icon name={scheme === 'dark' ? 'sun' : 'moon'} />
     </button>
-    <a class="xp-tool xp-archive" href={siteUrl('archive')}><T {...SITE.sites.archive.name} /> <Icon name="external" /></a>
+    <a class="xp-tool xp-desk xp-archive" href={siteUrl('archive')}><T {...SITE.sites.archive.name} /> <Icon name="external" /></a>
   </div>
 </header>
+
+<!-- The menu sheet (phone and tablet): the same destinations and tools as the desktop row. Hidden until opened. -->
+<dialog
+  id="xp-menu"
+  class="xp-menu"
+  bind:this={menu}
+  aria-label={tr('Menu', 'תפריט')}
+  onclose={onMenuClose}
+  onclick={onMenuClick}
+>
+  <div class="xp-menu-top">
+    <span class="xp-menu-title"><T en="Explore" he="סייר" /></span>
+    <button class="xp-tool" onclick={closeMenu} aria-label={tr('Close menu', 'סגירת התפריט')}><Icon name="close" /></button>
+  </div>
+  <nav class="xp-menu-nav" aria-label={tr('Main', 'ראשי')}>
+    {#each NAV as n (n.href)}
+      <a href={n.href} aria-current={current(n.href) ? 'page' : undefined}><T {...n.label} /></a>
+    {/each}
+  </nav>
+  <div class="xp-menu-tools">
+    <button class="xp-menu-item" onclick={() => ui.toggle()} lang={ui.lang === 'he' ? 'en' : 'he'}>
+      {ui.lang === 'he' ? 'English' : 'עברית'}
+    </button>
+    <button
+      class="xp-menu-item"
+      onclick={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
+    >
+      <Icon name={scheme === 'dark' ? 'sun' : 'moon'} />
+      {scheme === 'dark' ? tr('Light theme', 'ערכת נושא בהירה') : tr('Dark theme', 'ערכת נושא כהה')}
+    </button>
+    <a class="xp-menu-item" href={siteUrl('archive')}><T {...SITE.sites.archive.name} /> <Icon name="external" /></a>
+  </div>
+</dialog>
 
 {#if data.error}
   <p class="xp-banner" role="alert">
@@ -226,25 +292,117 @@
     color: var(--wa-color-warning-fill-loud);
     text-shadow: 0 0 0.75rem var(--tlt-glow);
   }
-  nav {
+  .xp-nav {
     display: flex;
     flex: 1;
     flex-wrap: wrap;
     gap: var(--wa-space-2xs);
   }
-  nav a {
+  .xp-nav a,
+  .xp-menu-nav a {
     padding: var(--wa-space-2xs) var(--wa-space-s);
     color: var(--wa-color-text-quiet);
     text-decoration: none;
     border-radius: var(--wa-border-radius-pill);
   }
-  nav a:hover {
+  .xp-nav a:hover,
+  .xp-menu-nav a:hover {
     color: var(--wa-color-text-normal);
     background: var(--wa-color-neutral-fill-quiet);
   }
-  nav a[aria-current='page'] {
+  .xp-nav a[aria-current='page'],
+  .xp-menu-nav a[aria-current='page'] {
     color: var(--wa-color-brand-on-loud);
     background: var(--wa-color-brand-fill-loud);
+  }
+  /* The menu sheet: a top-anchored native dialog. Hidden on desktop, where the row holds everything. */
+  .xp-menu {
+    /* A column, so the rows span the sheet (the base dialog style lays its children out in a row). */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    inset-block-start: 0;
+    inset-inline: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding: var(--wa-space-xs) var(--wa-space-m) var(--wa-space-l);
+    overflow-y: auto;
+    color: var(--wa-color-text-normal);
+    background: var(--wa-color-surface-raised);
+    border: 0;
+    border-block-end: 1px solid var(--wa-color-surface-border);
+    box-shadow: var(--wa-shadow-l);
+  }
+  /* Closed, the sheet is gone (the flex above would otherwise show it on desktop too). */
+  .xp-menu:not([open]) {
+    display: none;
+  }
+  .xp-menu::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .xp-menu[open] {
+      animation: xp-menu-in 0.18s ease-out;
+    }
+  }
+  @keyframes xp-menu-in {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+  .xp-menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+  }
+  .xp-menu-title {
+    font-weight: var(--wa-font-weight-bold);
+    font-size: var(--wa-font-size-l);
+  }
+  .xp-menu-nav {
+    display: grid;
+    margin-block: var(--wa-space-xs);
+  }
+  .xp-menu-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: var(--wa-space-m);
+    font-size: var(--wa-font-size-m);
+  }
+  .xp-menu-tools {
+    display: grid;
+    gap: var(--wa-space-2xs);
+    padding-block-start: var(--wa-space-s);
+    border-block-start: 1px solid var(--wa-color-surface-border);
+  }
+  .xp-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-xs);
+    min-height: 3rem;
+    padding-inline: var(--wa-space-m);
+    color: var(--wa-color-text-normal);
+    font: inherit;
+    text-decoration: none;
+    background: transparent;
+    border: 1px solid var(--wa-color-surface-border);
+    border-radius: var(--wa-border-radius-m);
+  }
+  .xp-menu-item:hover {
+    background: var(--wa-color-neutral-fill-quiet);
+  }
+  /* Two classes: .xp-tool (below) sets display, and this must beat it on desktop. */
+  .xp-tool.xp-menu-btn {
+    display: none;
+    justify-content: center;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0;
   }
   .xp-tools {
     display: flex;
@@ -292,12 +450,57 @@
   .xp-wait {
     color: var(--wa-color-text-quiet);
   }
-  @media (max-width: 40rem) {
+  /* Phone and tablet (up to 64rem, 1024px): one row of brand, queue and menu. The six links and the
+     tools move into the menu sheet. Desktop keeps the full row. Phones are under 40rem (640px). */
+  @media (max-width: 64rem) {
     .xp-head {
+      flex-wrap: nowrap;
+      gap: var(--wa-space-2xs);
+      padding-block: 0.3125rem;
       padding-inline: var(--wa-space-s);
     }
-    .xp-archive {
+    .xp-nav,
+    .xp-desk {
       display: none;
+    }
+    .xp-tool.xp-menu-btn {
+      display: inline-flex;
+    }
+    /* The base button styles add a 2.5px vertical margin; the row is exactly the 44px tap target. */
+    .xp-tool {
+      height: 2.75rem;
+      min-height: 2.75rem;
+      margin: 0;
+    }
+    .xp-tool:not(.xp-menu-btn) {
+      min-width: 2.75rem;
+      justify-content: center;
+    }
+    .xp-brand {
+      min-height: 2.75rem;
+      min-width: 0;
+      font-size: var(--wa-font-size-m);
+    }
+    .xp-tools {
+      margin-inline-start: auto;
+      gap: var(--wa-space-2xs);
+    }
+    /* Still announced to screen readers; the row is too narrow to show it. */
+    .xp-loading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  /* In the family app the native top bar already names the tool, so the brand goes on phones only. */
+  @media (max-width: 39.99rem) {
+    :global(.tlt-family) .xp-brand {
+      display: none;
+    }
+    :global(.tlt-family) .xp-head {
+      padding-block: 2px;
     }
   }
 </style>

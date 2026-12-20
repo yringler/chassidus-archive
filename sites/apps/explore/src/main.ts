@@ -17,6 +17,14 @@ try {
   /* storage blocked */
 }
 
+// Inside the family app (window.TLTFamily is set, possibly after this runs: the late "tltfamily" event covers it).
+// The class lets the header drop the brand on phones, where the native top bar already names the tool.
+const markFamily = () => {
+  if ('TLTFamily' in window) document.documentElement.classList.add('tlt-family');
+};
+markFamily();
+addEventListener('tltfamily', markFamily);
+
 router.sync();
 const target = document.getElementById('app')!;
 target.textContent = '';
