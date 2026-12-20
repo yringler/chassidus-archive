@@ -71,7 +71,7 @@ export const SRC_NAMES: Record<string, readonly [string, string]> = {
   hm: ['Heichal Menachem (chassidus.com)', 'היכל מנחם (chassidus.com)'],
   otzer: ['Otzer HaChassidus', 'אוצר החסידות'],
   gurari: ['Rabbi Gurary’s students’ archive', 'ארכיון תלמידי הרב גורארי'],
-  baras: ['Rabbi Baras’s students’ archive', 'ארכיון תלמידי הרב בארס ע"ה'],
+  baras: ['Rabbi Baras’s students’ archive', 'ארכיון תלמידי הרב בארס'],
   zichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן (zichronos.app)'],
   mgourarie: ['Bais Levi Yitzchok of Pomona’s Telegram channel', 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   chasidut: ['chasidut.net', 'חסידות.נט (chasidut.net)'],

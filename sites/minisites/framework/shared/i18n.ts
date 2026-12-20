@@ -93,7 +93,7 @@ export const STRINGS = {
   srcHm: ['Heichal Menachem (chassidus.com)', 'היכל מנחם'],
   srcOtzer: ['Otzer HaChassidus', 'אוצר החסידות'],
   srcGurari: ["Rabbi M. E. Gourarie's students' archive", 'ארכיון תלמידי הרב גורארי'],
-  srcBaras: ["Rabbi Baras's students' archive", 'ארכיון תלמידי הרב בראס ע"ה'],
+  srcBaras: ["Rabbi Baras's students' archive", 'ארכיון תלמידי הרב בראס'],
   srcZichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן'],
   srcMgourarie: ["Bais Levi Yitzchok of Pomona's Telegram channel", 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   srcChasidut: ['chasidut.net', 'חסידות.נט'],

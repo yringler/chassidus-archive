@@ -10,9 +10,9 @@
  ],
  "public_base_url": "https://chassidus.torahlearningtools.com/",
  "speaker": {
-  "name_en": "Rabbi Baras a\"h",
-  "name_he": "הרב בראס ע\"ה",
+  "name_en": "Rabbi Baras",
+  "name_he": "הרב בראס",
   "slug": "rabbi-baras",
-  "note": "Owner, 2026-12-20: Rabbi Baras a\"h passed away a few years ago. The speaker's names carry a\"h / ע\"ה; the slug stays rabbi-baras so links keep working. `artist` (the ID3 tag) is unchanged."
+  "note": "Owner, 2026-12-20: Rabbi Baras passed away a few years ago. His names carry no a\"h / ע\"ה (owner decision 17: not common usage, not used for Reb Yoel Kahn, not used by the site that published the recordings). The slug stays rabbi-baras so links keep working. `artist` (the ID3 tag) is unchanged."
  }
 }

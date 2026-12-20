@@ -67,7 +67,7 @@ export const SRCS: Record<string, [string, string]> = {
   hm: ['Heichal Menachem', 'היכל מנחם'],
   otzer: ['Otzer HaChassidus', 'אוצר החסידות'],
   gurari: ['Rabbi Gourarie’s students’ archive', 'ארכיון תלמידי הרב גורארי'],
-  baras: ['Rabbi Baras’s students’ archive', 'ארכיון תלמידי הרב בראס ע"ה'],
+  baras: ['Rabbi Baras’s students’ archive', 'ארכיון תלמידי הרב בראס'],
   zichronos: ['Zichronos of the Rebbe', 'זכרונות פון רבי׳ן'],
   mgourarie: ['Bais Levi Yitzchok of Pomona’s Telegram channel', 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   chasidut: ['chasidut.net', 'חסידות.נט'],

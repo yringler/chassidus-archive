@@ -940,7 +940,7 @@ export interface Inputs {
   workRelations: WorkRelationsVocab;
   gurari: Teacher;
   baras: Teacher;
-  /** How the sites name Rabbi Baras (`baras/sync.json` `speaker`): names with a"h / ע"ה, and the slug his URL keeps. */
+  /** How the sites name Rabbi Baras (`baras/sync.json` `speaker`): his names (no a"h / ע"ה, owner decision 17), and the slug his URL keeps. */
   barasSpeaker: { name_en: string; name_he: string; slug: string };
   /** Pipeline d1-14: R' Gourarie's Telegram channel, the recordings gurari does not have. */
   mgourarie: Channel;

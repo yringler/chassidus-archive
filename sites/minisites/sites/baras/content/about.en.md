@@ -1,8 +1,8 @@
 # About this site
 
-## Rabbi Baras a"h
+## Rabbi Baras
 
-These are the classes in Chassidus of Rabbi Baras a"h, who passed away a few years ago, recorded by his students. They are in English: Tanya chapter by chapter, from the text, with questions from the room. Most of the Tanya classes here were recorded on a pocket dictaphone between December 2008 and June 2011, Likkutei Amarim chapters 18 to 30 and part of Shaar HaYichud VehaEmunah. There is also a long series on the maamar *Ve'ateh Tetzaveh*, a set of talks on *emunah* and *mesiras nefesh*, and three farbrengens that his students recorded.
+These are the classes in Chassidus of Rabbi Baras, who passed away a few years ago, recorded by his students. They are in English: Tanya chapter by chapter, from the text, with questions from the room. Most of the Tanya classes here were recorded on a pocket dictaphone between December 2008 and June 2011, Likkutei Amarim chapters 18 to 30 and part of Shaar HaYichud VehaEmunah. There is also a long series on the maamar *Ve'ateh Tetzaveh*, a set of talks on *emunah* and *mesiras nefesh*, and three farbrengens that his students recorded.
 
 *This text is a draft, for the owner's review.*
 
