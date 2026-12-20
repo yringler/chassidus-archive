@@ -8,5 +8,11 @@
   "{folder_title}",
   "Rabbi Baras"
  ],
- "public_base_url": "https://chassidus.torahlearningtools.com/"
+ "public_base_url": "https://chassidus.torahlearningtools.com/",
+ "speaker": {
+  "name_en": "Rabbi Baras a\"h",
+  "name_he": "הרב בראס ע\"ה",
+  "slug": "rabbi-baras",
+  "note": "Owner, 2026-12-20: Rabbi Baras a\"h passed away a few years ago. The speaker's names carry a\"h / ע\"ה; the slug stays rabbi-baras so links keep working. `artist` (the ID3 tag) is unchanged."
+ }
 }

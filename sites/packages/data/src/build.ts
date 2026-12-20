@@ -147,10 +147,23 @@ const isoDateOrNull = (v: string | null | undefined): string | null => (v && /^\
  * Drive tree's levels, not prose). This is done here, not in `<teacher>/scripts/build_catalog.py`,
  * because that script reads the Drive crawl in `<teacher>/raw/`, which is not committed: the
  * catalog cannot be rebuilt to add the column. null for the root folder (an empty path).
+ * `ownName`: the name `<teacher>/data/overrides.json` gives the folder (its `series`, when `overridden_fields`
+ * lists it: baras, "Farbrengens recorded by his students"); it replaces the path's last level. See `relabelOf`.
  */
-export function teacherFolderName(folderPath: string): string | null {
+export function teacherFolderName(folderPath: string, ownName?: string | null): string | null {
+  return teacherFolderLevels(folderPath, ownName).slice(-2).join(' / ') || null;
+}
+
+/** The folder's own name as `overrides.json` set it (`series` in `overridden_fields`), else null. */
+export function relabelOf(fo: { series: string; overridden_fields?: string }): string | null {
+  return (fo.overridden_fields ?? '').split(';').includes('series') ? fo.series : null;
+}
+
+/** A teacher folder's levels as the sites show them (`label`, `label_parts`): `folder_path`'s, the last one its own name. */
+export function teacherFolderLevels(folderPath: string, ownName?: string | null): string[] {
   const levels = folderPath.split('/').map((p) => p.trim()).filter((p) => p.length > 0);
-  return levels.slice(-2).join(' / ') || null;
+  if (levels.length > 0 && ownName && ownName.trim()) levels[levels.length - 1] = ownName.trim();
+  return levels;
 }
 
 /** Owned pieces that are not maamarim: a range of chapters parsed as a piece (docs/data-layer.md#pieces). */
@@ -986,18 +999,18 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     if (l) l.push(d);
     else bySpeaker.set(d.speaker_id, [d]);
   }
-  const speakerSlug = (name: string | null): string => latinSlug(name ?? '');
+  const speakerSlug = (name: string | null, fixed?: string): string => fixed || latinSlug(name ?? '');
   const speakerRows = [
     ...inp.speakers.rows.map((s) => ({
       id: s.speaker_id, name_he: s.name_he, name_en: s.name_en, name_en_method: (s.name_en_method ?? null) as NameEnMethod | null, is_person: s.is_person, otzer_term_ids: s.otzer_term_ids ?? [],
       hm_author_ids: s.hm_author_ids ?? [], otzer_classes: s.otzer_classes, hm_items: s.hm_items,
     })),
-    { id: BARAS_ID, name_he: 'הרב בראס', name_en: inp.baras.artist, name_en_method: 'source' as NameEnMethod | null, is_person: true, otzer_term_ids: [], hm_author_ids: [], otzer_classes: null, hm_items: null },
+    { id: BARAS_ID, name_he: inp.barasSpeaker.name_he, name_en: inp.barasSpeaker.name_en, name_en_method: 'source' as NameEnMethod | null, is_person: true, otzer_term_ids: [], hm_author_ids: [], otzer_classes: null, hm_items: null, slug: inp.barasSpeaker.slug },
   ].sort((a, b) => a.id - b.id);
   const speakers: Speaker[] = speakerRows.map((s) => {
     const ds = bySpeaker.get(s.id) ?? [];
     const cs = ds.filter((d) => d.canonical);
-    const slug = speakerSlug(s.name_en);
+    const slug = speakerSlug(s.name_en, 'slug' in s ? s.slug : undefined);
     return {
       id: s.id, name_he: s.name_he, name_en: s.name_en, name_en_method: s.name_en_method, slug, path: slug ? `/speakers/${s.id}-${slug}` : `/speakers/${s.id}`,
       is_person: s.is_person, recordings: ds.length, canonical: cs.length, hours: hours(secs(cs)),
@@ -1180,10 +1193,10 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       const pmax = [fo.part_max, ...added].filter((n): n is number => n !== null);
       series.push({
         id, kind: 'teacher_folder', src: t.name, speaker_id: t.speakerId, work: split(fo.u_work).at(-1) ?? null, section_scope: [],
-        label: fo.folder_path, label_parts: fo.folder_path.split('/').map((p) => p.trim()).filter((p) => p.length > 0),
+        label: teacherFolderLevels(fo.folder_path, relabelOf(fo)).join('/'), label_parts: teacherFolderLevels(fo.folder_path, relabelOf(fo)),
         hm_category_id: null, units: null, count: ds.length, hours: hours(secs(ds)), r: byPart(ds), order: 'part', links: [],
         path: `/teachers/${t.name}/${b36(fo.key)}`, lang: LANG[fo.language] ?? null, segments: null, series_no: null, series_note: null,
-        name: teacherFolderName(fo.folder_path), name_method: teacherFolderName(fo.folder_path) === null ? null : 'teacher_folder',
+        name: teacherFolderName(fo.folder_path, relabelOf(fo)), name_method: teacherFolderName(fo.folder_path, relabelOf(fo)) === null ? null : 'teacher_folder',
         start_section: null, end_section: null, sections_covered: null, span_recordings: null, span_method: null,
         series_ord: null, series_ord_method: null, series_method: null, order_method: null,
         teacher: {

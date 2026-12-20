@@ -1,6 +1,6 @@
 # gurari: Rabbi Gurari's shiurim (Google Drive archive)
 
-This project archives a public Google Drive folder of Chassidus shiurim by Rabbi Gurari, in Yiddish and English. The teacher and his students update the Drive often, so the project is a **live mirror**, not a snapshot. [`../drive-sync/`](../drive-sync/README.md) re-crawls the Drive, rebuilds the catalog, and uploads normalized MP3s to Cloudflare R2. Each run does only what changed since the last one.
+This project archives a public Google Drive folder of Chassidus shiurim by Rabbi Gurari, in Yiddish and English. The Drive is his students' (they record the classes and share them; owner, 2026-12-20), and they update it often, so the project is a **live mirror**, not a snapshot. [`../drive-sync/`](../drive-sync/README.md) re-crawls the Drive, rebuilds the catalog, and uploads normalized MP3s to Cloudflare R2. Each run does only what changed since the last one.
 
 - **Source:** https://drive.google.com/drive/folders/1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr (public, no sign-in needed)
 - **Public URL:** `https://chassidus.torahlearningtools.com/gurari/…` serves the bucket (`public_base_url` in `sync.json`). Each uploaded file's full URL is `public_url` in `data/audio/files/` and in `https://chassidus.torahlearningtools.com/gurari/catalog/files.json`.

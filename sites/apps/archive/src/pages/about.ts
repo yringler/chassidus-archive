@@ -36,9 +36,9 @@ function data(ctx: Ctx, model: Model): string {
     row('Recordings', 'הקלטות', c.recordings) +
     row('from Heichal Menachem', 'מהיכל מנחם', c.by_src.hm) +
     row('from Otzer HaChassidus', 'מאוצר החסידות', c.by_src.otzer) +
-    row('from Rabbi Gurary’s archive', 'מהארכיון של הרב גורארי', c.by_src.gurari) +
-    row('from Rabbi Baras’s archive', 'מהארכיון של הרב בארס', c.by_src.baras) +
-    (c.by_src.mgourarie ? row('from Rabbi Gurary’s Telegram channel', 'מערוץ הטלגרם של הרב גורארי', c.by_src.mgourarie) : '') +
+    row('from Rabbi Gurary’s students’ archive', 'מארכיון תלמידי הרב גורארי', c.by_src.gurari) +
+    row('from Rabbi Baras’s students’ archive', 'מארכיון תלמידי הרב בארס ע"ה', c.by_src.baras) +
+    (c.by_src.mgourarie ? row('from Bais Levi Yitzchok of Pomona’s Telegram channel', 'מערוץ הטלגרם של בית לוי יצחק בפומונה', c.by_src.mgourarie) : '') +
     (c.by_src.chasidut ? row('from chasidut.net (video.chasidut.net)', 'מחסידות.נט (video.chasidut.net)', c.by_src.chasidut) : '') +
     (c.by_src.zichronos ? row('from Zichronos of the Rebbe (zichronos.app)', 'מזכרונות פון רבי׳ן (zichronos.app)', c.by_src.zichronos) : '') +
     row('Distinct recordings (copies folded)', 'הקלטות שונות (ללא עותקים)', c.canonical) +
@@ -80,8 +80,8 @@ function credits(ctx: Ctx, model: Model): string {
     `<li><a href="https://otzerhachassidus.com/" rel="noopener external">${ctx.ui('Otzer HaChassidus', 'אוצר החסידות')}</a> (otzerhachassidus.com)</li>` +
     (model.manifest.counts.by_src.chasidut ? `<li><a href="http://video.chasidut.net/" rel="noopener external">${ctx.ui('chasidut.net', 'חסידות.נט')}</a> (video.chasidut.net)</li>` : '') +
     (model.manifest.counts.by_src.zichronos ? `<li><a href="https://zichronos.app/" rel="noopener external">${ctx.ui('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}</a> (zichronos.app)</li>` : '') +
-    (g ? `<li>${ctx.ui('The archive of', 'הארכיון של')} ${ctx.link(g)}</li>` : '') +
-    (b ? `<li>${ctx.ui('The archive of', 'הארכיון של')} ${ctx.link(b)}</li>` : '') +
+    (g ? `<li>${ctx.ui('The archive kept by the students of', 'הארכיון של תלמידי')} ${ctx.link(g)}</li>` : '') +
+    (b ? `<li>${ctx.ui('The archive kept by the students of', 'הארכיון של תלמידי')} ${ctx.link(b)}</li>` : '') +
     `</ul><p>${ctx.ui(
       'Classes that credit another organisation say so on their page.',
       'שיעורים הנמסרים באדיבות גוף אחר מציינים זאת בעמודם.',

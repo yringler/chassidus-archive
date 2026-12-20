@@ -1,13 +1,13 @@
 # baras: Rabbi Baras (MS12)
 
-The teacher's own archive at `/baras/` (spec: `sites/docs/minisites/baras.md`). Built with
+The archive of Rabbi Baras a"h's classes his students keep, at `/baras/` (spec: `sites/docs/minisites/baras.md`). Built with
 `npm run build:mini -- --site baras` from `sites/`; checks: `node minisites/sites/baras/test/check.mjs [--shots]`
 and `node minisites/sites/gurari/test/play.mjs /baras/tanya/24/ …`.
 
 ## Selection
 
 `{"sources": ["baras"], "include_copies": true, "src": "baras"}`: **199** files, 103 h (spec [V] 199 / 103.2 h), the three
-"Farbrengens secretly recorded by bochurim" included (owner decision 3). The three files the data marks as duplicates
+"Farbrengens recorded by his students" (the Drive folder's name relabelled, owner decision 17) included (owner decision 3). The three files the data marks as duplicates
 (`teacher.duplicate_of`: two " - Copy" files in Ve'ateh Tetzaveh, one talk uploaded twice) are left out of the lists and feeds.
 
 ## Routes

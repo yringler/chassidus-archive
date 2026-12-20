@@ -481,13 +481,13 @@ function directory(label: Bi, groups: [GroupCfg, RegistryEntry[]][]): string {
 }
 
 /** The sources named in the footer, in this order, from the data's `manifest.json` `counts.by_src` (a
- * source with no rows is left out). The teachers' own archives share one name. */
+ * source with no rows is left out). The archives the teachers' students keep share one name. */
 const SOURCE_NAMES: [string, Bi][] = [
   ['hm', { en: 'Heichal Menachem', he: 'היכל מנחם' }],
   ['otzer', { en: 'Otzer HaChassidus', he: 'אוצר החסידות' }],
   ['zichronos', { en: 'zichronos.app', he: 'zichronos.app' }],
   ['chasidut', { en: 'chasidut.net', he: 'חסידות.נט' }],
-  ['gurari|baras|mgourarie', { en: "the teachers' own archives", he: 'הארכיונים של המלמדים עצמם' }],
+  ['gurari|baras|mgourarie', { en: "archives kept by the teachers' students", he: 'ארכיונים של תלמידי המלמדים' }],
 ];
 
 export function sourceList(bySrc: Record<string, number>, warnings: string[] = []): Bi {

@@ -11,7 +11,7 @@
 
 ## MS9 (2026-12-10, real data)
 
-- Selection 1,926 recordings / 1,235 h: the spec's 1,923 HM rows plus the three baras "Farbrengens secretly recorded by bochurim" files (owner decision 3). 148 named HM speakers plus Rabbi Baras.
+- Selection 1,926 recordings / 1,235 h: the spec's 1,923 HM rows plus the three baras "Farbrengens recorded by his students" files (owner decision 3). 148 named HM speakers plus Rabbi Baras.
 - Events 733: 731 (spec [V]) + 2 baras. Every row is in an event (321 month-only rows included).
 - `/day/03-19/`: 220 farbrengens, 671 recordings, 35 years (spec [V] 35). 45 day pages; 22 dates have 5+ recordings (spec says 23).
 - `/e/5772-05-10-85/` (R' Asher Farkash, 10 Shvat 5772): 15 parts; keyboard focus on "Play the whole evening" + Enter queues all 15 in page order, player meta "1 / 15" (Playwright, local static server). Every row shows a Source link.

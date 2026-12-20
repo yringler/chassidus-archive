@@ -1,6 +1,6 @@
 {
   "slug": "baras",
-  "name": {"he": "הרב בראס", "en": "Rabbi Baras"},
+  "name": {"he": "הרב בראס ע\"ה", "en": "Rabbi Baras a\"h"},
   "tagline": {
     "he": "השיעורים שלו כפי שהוקלטו: תניא פרק אחר פרק, ואתה תצוה, ושיחות",
     "en": "His classes as they were recorded: Tanya chapter by chapter, Ve'ateh Tetzaveh, and talks"
@@ -20,7 +20,7 @@
         {"href": "/veateh-tetzaveh/", "label": {"he": "ואתה תצוה", "en": "Ve'ateh Tetzaveh"}, "sub": {"he": "סדרה ארוכה על המאמר, לפי הסדר", "en": "A long series on the maamar, in order"}, "where": {"eq": ["series_id", "b-2x65z2pu"]}},
         {"href": "/talks/", "label": {"he": "שיחות", "en": "Talks"}, "sub": {"he": "אמונה ומסירות נפש, התוועדויות, ועוד", "en": "Emunah and mesiras nefesh, farbrengens, and more"}, "where": {"in": ["series_id", ["b-5vcbyqnj", "b-62h1ro7u", "b-3uwv9ihw"]]}}
       ],
-      "feed": {"title": {"he": "שיעורי הרב בראס", "en": "Rabbi Baras: classes"}, "description": "Rabbi Baras's recorded classes: Tanya chapter by chapter, a series on the maamar Ve'ateh Tetzaveh, and talks."}
+      "feed": {"title": {"he": "שיעורי הרב בראס ע\"ה", "en": "Rabbi Baras a\"h: classes"}, "description": "Classes of Rabbi Baras a\"h, recorded by his students: Tanya chapter by chapter, a series on the maamar Ve'ateh Tetzaveh, and talks."}
     }},
     {"path": "/tanya/", "module": "site:chapters", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"}, "params": {
       "work": "work:tanya/likkutei_amarim",
@@ -33,7 +33,7 @@
     {"path": "/talks/", "module": "site:talks", "title": {"he": "שיחות", "en": "Talks"}, "nav": {"he": "שיחות", "en": "Talks"}, "params": {
       "groups": [
         {"collection": "אמונה ומס'נ", "label": {"he": "אמונה ומסירות נפש", "en": "Emunah and mesiras nefesh"}},
-        {"collection": "Farbrengens secretly recorded by bochurim", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "\"Farbrengens secretly recorded by bochurim\": הוקלטו על ידי תלמידיו", "en": "\"Farbrengens secretly recorded by bochurim\": recorded by his students"}},
+        {"collection": "Farbrengens recorded by his students", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "הוקלטו על ידי תלמידיו", "en": "Recorded by his students"}},
         {"collection": null, "label": {"he": "עוד שיחות", "en": "More talks"}}
       ]
     }},

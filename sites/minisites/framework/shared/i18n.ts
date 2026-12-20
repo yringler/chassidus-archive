@@ -92,10 +92,10 @@ export const STRINGS = {
   albums: ['Albums', 'אלבומים'],
   srcHm: ['Heichal Menachem (chassidus.com)', 'היכל מנחם'],
   srcOtzer: ['Otzer HaChassidus', 'אוצר החסידות'],
-  srcGurari: ["Rabbi M. E. Gourarie's archive", 'ארכיון הרב גורארי'],
-  srcBaras: ["Rabbi Baras's archive", 'ארכיון הרב בראס'],
+  srcGurari: ["Rabbi M. E. Gourarie's students' archive", 'ארכיון תלמידי הרב גורארי'],
+  srcBaras: ["Rabbi Baras's students' archive", 'ארכיון תלמידי הרב בראס ע"ה'],
   srcZichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן'],
-  srcMgourarie: ["Rabbi M. E. Gourarie's Telegram channel", 'ערוץ הטלגרם של הרב גורארי'],
+  srcMgourarie: ["Bais Levi Yitzchok of Pomona's Telegram channel", 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   srcChasidut: ['chasidut.net', 'חסידות.נט'],
   // Client hooks (batch 2): durations, countdowns, random pick, mark heard, next up, progress file.
   length: ['Length', 'אורך'],

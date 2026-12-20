@@ -1,4 +1,28 @@
 {
- "folders": {},
- "files": {}
+ "folders": {
+  "Farbrengens secretly recorded by bochurim": {
+   "set": {
+    "collection": "Farbrengens recorded by his students",
+    "series": "Farbrengens recorded by his students"
+   },
+   "note": "Owner, 2026-12-20: the Drive folder's own name says 'secretly recorded'; show 'recorded by his students' instead. Drive path and R2 keys keep the folder's name."
+  }
+ },
+ "files": {
+  "1W7GVERcQngHyIewDLP7fz9a0Z8Oe0mNk": {
+   "set": {
+    "title": "Farbrengens recorded by his students - rabbi Baras 14 Kislev"
+   }
+  },
+  "1KVqrhQXZCRheRkQcp5GuYDlazrRfkpCd": {
+   "set": {
+    "title": "Farbrengens recorded by his students - rabbi Baras (1)"
+   }
+  },
+  "1RhRp5ZDXIGJe-uZJ2RI4UIxjoLTUBjfd": {
+   "set": {
+    "title": "Farbrengens recorded by his students - rabbi Baras (2)"
+   }
+  }
+ }
 }

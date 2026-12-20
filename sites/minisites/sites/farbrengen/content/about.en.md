@@ -8,7 +8,7 @@ Every recording the sources catalog as a farbrengen, except the Rebbe's own (tho
 
 Some recordings name no speaker the archive knows. On Heichal Menachem most of them are the niggunim sung at chassidim's farbrengens (the Yud-Tes Kislev melave malka, Gimmel Tammuz), grouped into evenings by the source's own category; on chasidut.net they are farbrengens whose speaker is not yet matched to the archive, each evening kept apart. When the title names the speaker, that name is shown as the title spells it. All are listed under "Not in the speaker list": first by the name the title gives, then those with no name at all.
 
-The site also holds three recordings from Rabbi Baras's archive, "Farbrengens secretly recorded by bochurim", published by his students.
+The site also holds three farbrengens of Rabbi Baras a"h, recorded by his students.
 
 ## About the dates
 
@@ -22,7 +22,7 @@ A farbrengen here is one evening. On chasidut.net the archive's data says which 
 
 - **Heichal Menachem** (chassidus-content.com), through the unified archive catalog.
 - **chasidut.net**, its farbrengens category (התוועדויות), through the unified archive catalog.
-- **Rabbi Baras's archive**, through its own catalog.
+- **The archive Rabbi Baras's students keep**, through its own catalog.
 
 Every recording links to its page at the source. All rights stay with the sources.
 
