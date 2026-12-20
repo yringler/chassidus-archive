@@ -37,7 +37,7 @@ function data(ctx: Ctx, model: Model): string {
     row('from Heichal Menachem', 'מהיכל מנחם', c.by_src.hm) +
     row('from Otzer HaChassidus', 'מאוצר החסידות', c.by_src.otzer) +
     row('from Rabbi Gurary’s students’ archive', 'מארכיון תלמידי הרב גורארי', c.by_src.gurari) +
-    row('from Rabbi Baras’s students’ archive', 'מארכיון תלמידי הרב בארס ע"ה', c.by_src.baras) +
+    row('from Rabbi Baras’s students’ archive', 'מארכיון תלמידי הרב בארס', c.by_src.baras) +
     (c.by_src.mgourarie ? row('from Bais Levi Yitzchok of Pomona’s Telegram channel', 'מערוץ הטלגרם של בית לוי יצחק בפומונה', c.by_src.mgourarie) : '') +
     (c.by_src.chasidut ? row('from chasidut.net (video.chasidut.net)', 'מחסידות.נט (video.chasidut.net)', c.by_src.chasidut) : '') +
     (c.by_src.zichronos ? row('from Zichronos of the Rebbe (zichronos.app)', 'מזכרונות פון רבי׳ן (zichronos.app)', c.by_src.zichronos) : '') +

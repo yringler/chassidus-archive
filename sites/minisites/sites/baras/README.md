@@ -1,6 +1,6 @@
 # baras: Rabbi Baras (MS12)
 
-The archive of Rabbi Baras a"h's classes his students keep, at `/baras/` (spec: `sites/docs/minisites/baras.md`). Built with
+The archive of Rabbi Baras's classes his students keep, at `/baras/` (spec: `sites/docs/minisites/baras.md`). Built with
 `npm run build:mini -- --site baras` from `sites/`; checks: `node minisites/sites/baras/test/check.mjs [--shots]`
 and `node minisites/sites/gurari/test/play.mjs /baras/tanya/24/ …`.
 
