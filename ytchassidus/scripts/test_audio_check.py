@@ -227,6 +227,13 @@ class Batch(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class AfterSources(unittest.TestCase):
+    def test_rule(self):
+        self.assertFalse(AP.after_sources(None))
+        self.assertFalse(AP.after_sources(AP.SOURCES_CAPTURED))   # the first capture's videos are compared
+        self.assertTrue(AP.after_sources('2027-03-01'))
+
+
 class MetaPass(unittest.TestCase):
     def test_stops_at_bot_check_and_notes_gone(self):
         import gzip

@@ -35,7 +35,8 @@ END_MARGIN; WIN_S long, shorter for short videos), each searched over archive - 
 intros and outros, HM's ~3.8 s spoken intro, HM's head trims, byte-offset error); score = the second-best window
 (two windows must agree). HM copies are never compared from t = 0. Stage 1 of the pass is a quicker mid window
 (audio_pass.py). Verdict: same (score >= SAME), different (< DIFF), unclear otherwise. Per video: same if any
-candidate is same; else unclear if any is; else different; no candidate = no_candidate (counted as different).
+candidate is same; else unclear if any is; else different; no candidate = no_candidate (counted as different);
+after_sources = first listed after the archive's sources were captured, not compared (counted as different).
 For a same pair: head_s = start-window offset (archive time - YouTube time; + = the archive has more before, e.g.
 HM's intro), tail_s = archive - YouTube duration - end offset, mid_shift_s = end - start offset (a cut).
 
@@ -635,7 +636,7 @@ def shape(c):
     return head, tail, mid
 
 
-CHECKED = ('same', 'different', 'unclear', 'no_candidate')
+CHECKED = ('same', 'different', 'unclear', 'no_candidate', 'after_sources')   # after_sources: not a copy by date (audio_pass)
 
 
 def full_pass(ov, pas):

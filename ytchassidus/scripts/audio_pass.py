@@ -35,7 +35,8 @@ One batch (`--batches N` of them, default 1, so the owner can commit and push be
        stage 2: the 3-window profile of audio_check (LAG), when stage 1 >= DIFF or the pair is a sample pair of
                 strata a-c. A pair's score is stage 2's when it ran, else stage 1's.
      Video verdict: same if any candidate (not a decoy) scores >= SAME, else unclear if any >= DIFF, else
-     different; no candidate: no_candidate. same_as = the best-scoring candidate. A candidate whose archive file
+     different; no candidate: no_candidate; a video first listed after SOURCES_CAPTURED is not compared:
+     after_sources (owner, 2026-12-20). same_as = the best-scoring candidate. A candidate whose archive file
      could not be read (after Archive's backoff and one more try a minute later) is kept with `err`; if no other
      candidate is same, the video's verdict is archive_error (counted as unchecked by build; uploaded as usual).
      Stored per candidate as [src, id, role c|d, delta, s1, s2, window scores, window offsets(, err)].
@@ -91,6 +92,14 @@ GONE_MARKERS = ('Video unavailable', 'Private video', 'has been removed', 'confi
                 'This video is not available', 'account associated with this video has been terminated',
                 'This live event will begin', 'Premieres in')
 DONE = ('uploaded', 'skipped_copy', 'gone')
+# Owner, 2026-12-20: every archive source this pass compares with was captured before the channel's first capture
+# (2026-12-18), so a video first listed after it (items.first_seen, a resync) cannot be in them: it is not compared
+# (verdict after_sources) and is uploaded. Move this date when the sources are captured again.
+SOURCES_CAPTURED = '2026-12-18'
+
+
+def after_sources(first_seen):
+    return bool(first_seen) and first_seen > SOURCES_CAPTURED
 PASS_DIR = AC.PASS_DIR
 LOCAL = PROJ / 'raw' / 'audio_pass'
 LOCAL_STATE = LOCAL / 'state.json'
@@ -509,6 +518,7 @@ def select(state, order, budget, no_upload, out_kbps, skip=()):
 
 def run(a, client=None, downloader=None):
     ov = {r['n']: r for r in AC.rd('ytchassidus/data/overlap_items')}
+    first_seen = {r['n']: r.get('first_seen') for r in AC.rd('ytchassidus/data/items')}
     state = load_state(ov)
     sample = AC.load_sample()
     sample_by_vn = {}
@@ -694,6 +704,14 @@ def run(a, client=None, downloader=None):
         def comp(n):
             r = state[n]
             if r['verdict']:
+                return
+            if after_sources(first_seen.get(n)):
+                with lock:
+                    r.update(verdict='after_sources', same_as=None, cands=None, state='compared', error=None,
+                             updated=now())
+                    log['compared'] += 1
+                say(f'  n {n} {r["video_id"]}: after_sources (first listed {first_seen[n]}: not compared)')
+                save_local(state, lock)
                 return
             cands = plan_cands(C, sample_by_vn, ov[n])
             try:

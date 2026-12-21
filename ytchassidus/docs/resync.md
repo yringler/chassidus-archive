@@ -15,7 +15,7 @@ From the monorepo root, on the owner's computer: watch pages and audio need a ho
 | 2 | `python ytchassidus/scripts/build.py update` | none | ~20 s | `data/items/`, `playlists/`, `playlist_extra/`, `descriptions/`, `chapters/`, `new_speakers.json`, `summary.json`, `sync_state.json` |
 | 3 | `python ytchassidus/scripts/overlap.py` | none | ~40 s | `data/overlap_items/` (new videos get rows), `overlap.json`, `overlap_strata.json` |
 | 4 | `python ytchassidus/scripts/audio_check.py run --audio C:\yt-audio --cookies-from-browser firefox --dry-run` | none | seconds | prints how many videos are left: should be the new ones |
-| 5 | `python ytchassidus/scripts/audio_check.py run --audio C:\yt-audio --cookies-from-browser firefox` | 1 watch page + audio per new video; Range requests to the archive's hosts for its candidates | ~30 s a video | R2 `ytchassidus/staging/`, `data/audio_pass/`, `data/audio_checks*`, `raw/yt_meta/` |
+| 5 | `python ytchassidus/scripts/audio_check.py run --audio C:\yt-audio --cookies-from-browser firefox` | 1 watch page + audio per new video; no archive requests (not compared, below) | ~20 s a video | R2 `ytchassidus/staging/`, `data/audio_pass/`, `data/audio_checks*`, `raw/yt_meta/` |
 | 6 | `python ytchassidus/scripts/meta_pass.py --cookies-from-browser firefox` | 1 watch page per live video that still has no watch-page record (usually none: step 5 records every video it downloads) | ~13 s a video | `raw/yt_meta/` |
 | 7 | `python ytchassidus/scripts/build.py meta` | none | ~20 s | the new videos' exact dates, descriptions, chapters into `data/` |
 | 8 | `python ytchassidus/scripts/test_build.py`, `test_rules.py`, `test_audio_check.py`; `python ytchassidus/scripts/shards.py verify ytchassidus/data/items …` | none | ~1 min | |
@@ -57,7 +57,9 @@ There are no modified dates or ETags on listings, so an edit is visible only by 
 - The speaker (`speaker_id`, `new_speaker`, methods) is derived again for every row.
 - The watch-page fields come from `raw/yt_meta/` where a file exists. Otherwise the committed values stay (`apply_meta`; test `Meta`).
 
-**Audio pass** (step 5): it selects every row of `data/audio_pass/` that is not done (`audio_pass.select`). After a full pass that means only the rows `overlap.py` just added, so only new videos are downloaded, compared with their archive candidates and uploaded. A removed video still pending becomes `gone`.
+**Audio pass** (step 5): it selects every row of `data/audio_pass/` that is not done (`audio_pass.select`). After a full pass that means only the rows `overlap.py` just added, so only new videos are downloaded and uploaded. A removed video still pending becomes `gone`.
+
+New videos are **not compared** with the archive (owner, 2026-12-20): every source the pass compares with was captured before the channel's first capture, so a video first listed after it (`items.first_seen` > `audio_pass.SOURCES_CAPTURED`, 2026-12-18) cannot be in them. Its verdict is `after_sources` (counted as not a copy) and it is uploaded. When a source is captured again, move `SOURCES_CAPTURED` to the earliest last capture among the sources (each project's `data/sync_state.json` `last_capture`); a video between the two dates is then compared as usual. Missed by this rule: a new upload that re-posts an old class a source already holds (115 of the 2,483 likely copies were posted to the site a year or more before the channel had them; docs/overlap.md); it gets a second copy in R2.
 
 ## Removed videos stay in the data
 
