@@ -97,6 +97,7 @@ export const STRINGS = {
   srcZichronos: ['Zichronos of the Rebbe (zichronos.app)', 'זכרונות פון רבי׳ן'],
   srcMgourarie: ["Bais Levi Yitzchok of Pomona's Telegram channel", 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   srcChasidut: ['chasidut.net', 'חסידות.נט'],
+  srcYtchassidus: ['the @chassidus YouTube channel', 'ערוץ היוטיוב @chassidus'],
   // Client hooks (batch 2): durations, countdowns, random pick, mark heard, next up, progress file.
   length: ['Length', 'אורך'],
   durUnder: ['Under {a} min', 'עד {a} דק׳'],

@@ -843,9 +843,12 @@ function whoTeaches(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[]
     l.push(o);
   }
   const href = new Map<string, Entry>();
+  // A paged list has a trailing group on each page that holds one: its entries, in page order.
+  const singlesAt: Entry[] = [];
   for (const e of entries ?? []) {
     const m = /#(t-(?:\d+|none)|g-singles)$/.exec(e.href);
     if (m) href.set(m[1]!, e);
+    if (m?.[1] === 'g-singles') singlesAt.push(e);
   }
   const rows: (Teach & { key: number })[] = [];
   let singles: Ordinal[] = [];
@@ -876,19 +879,30 @@ function whoTeaches(ctx: Ctx, model: Model, s: Subject, list: readonly Ordinal[]
     });
   }
   rows.sort((a, b) => b.key - a.key || b.n - a.n);
-  if (singles.length) {
-    const e = href.get('g-singles');
-    const nsp = new Set(singles.map((o) => model.index.sp[o] ?? -1)).size;
+  // One row per page's trailing group when the singles fall on two pages (each row counts what its group holds).
+  const pos = new Map(listed.map((o, i) => [o, i]));
+  const byPage = new Map<number, Ordinal[]>();
+  for (const o of singles) {
+    const pg = Math.floor((pos.get(o) ?? listed.length) / PAGE);
+    let l = byPage.get(pg);
+    if (!l) byPage.set(pg, (l = []));
+    l.push(o);
+  }
+  const parts = singlesAt.length > 1 && byPage.size === singlesAt.length ? [...byPage.entries()].sort((a, b) => a[0] - b[0]).map(([, os]) => os) : [singles];
+  parts.forEach((part, k) => {
+    if (!part.length) return;
+    const e = parts.length > 1 ? singlesAt[k] : href.get('g-singles');
+    const nsp = new Set(part.map((o) => model.index.sp[o] ?? -1)).size;
     rows.push({
       key: -2,
-      name: ctx.ui(`Speakers with one recording (${nsp})`, `מגידי שיעור עם הקלטה אחת (${nsp})`),
+      name: ctx.ui(`Speakers with one recording (${nsp})`, `מגידי שיעור עם הקלטה אחת (${nsp})`) + (parts.length > 1 ? ctx.ui(`, page ${k + 1}`, `, עמוד ${k + 1}`) : ''),
       href: e?.href ?? null,
       langs: '',
-      classes: ctx.count(singles.length),
-      n: singles.length,
-      hours: Math.round(singles.reduce((t, o) => t + (model.rows[o]!.duration_s ?? 0), 0) / 360) / 10,
+      classes: ctx.count(part.length),
+      n: part.length,
+      hours: Math.round(part.reduce((t, o) => t + (model.rows[o]!.duration_s ?? 0), 0) / 360) / 10,
     });
-  }
+  });
   return whoTable(ctx, rows, { index: !!entries });
 }
 

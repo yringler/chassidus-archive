@@ -57,7 +57,7 @@ export interface Chrome {
   alternates?: { href: string; type: string; title: Bilingual }[];
 }
 
-const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras', zichronos: 'srcZichronos', mgourarie: 'srcMgourarie', chasidut: 'srcChasidut' };
+const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras', zichronos: 'srcZichronos', mgourarie: 'srcMgourarie', chasidut: 'srcChasidut', ytchassidus: 'srcYtchassidus' };
 
 export function page(ch: Chrome, o: { title: Bilingual; main: string; module: string; path: string; long?: 'ordered'; head?: string }): string {
   const s = ch.site;

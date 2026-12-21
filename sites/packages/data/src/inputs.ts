@@ -778,6 +778,119 @@ export interface Chasidut {
   r2: Dataset<CR2>;
 }
 
+/**
+ * `../ytchassidus/data/items/`: the @chassidus YouTube channel's own fields, as far as the pipeline reads them (columns
+ * in ../ytchassidus/data/README.md). Source text: the data layer copies it, never parses it.
+ */
+export interface YItem {
+  n: number;
+  video_id: string;
+  title: string;
+  duration_s: number | null;
+  views: number | null;
+  upload_date: string;
+  /** `watch_page` (the exact day) or `listing_relative` (the listing's "N years ago": a lower bound only). */
+  upload_date_method: string;
+  status: string;
+  last_seen: string;
+  new_speaker: number | null;
+}
+
+/** `../ytchassidus/data/archive_ids/`: the archive's ids for each video, every derived one with its method (ytchassidus/scripts/archive_ids.py). */
+export interface YArchiveIds {
+  key: number;
+  video_id: string;
+  unified_speaker_id: number | null;
+  /** items `speaker_method`: `title_rule` (the title names one archive speaker) or `playlist` (its playlists agree on one); `''` none. */
+  speaker_method: string;
+  /** A teacher the archive has no speaker for (../ytchassidus/data/new_speakers.json): the name, `''` when none. */
+  speaker_title: string;
+  speaker_title_method: string;
+  speaker_name: string;
+  new_speaker: number | null;
+  rebbe: string[];
+  work: string[];
+  section: string[];
+  parsha: string[];
+  cal: string[];
+  year: string[];
+  genre: string[];
+  topics: string[];
+  persons: string[];
+  piece: string[];
+  subject_methods: Record<string, string>;
+  subject_method: string;
+  playlist_pn: number | null;
+  series_key: string;
+  series_method: string;
+  series_pos: number | null;
+  part_no: number | null;
+  part_no_method: string;
+  taught_year: number | null;
+  recorded_date: string | null;
+  recorded_cal: string | null;
+  date_precision: 'day' | 'hebrew_year' | null;
+  date_method: string;
+  date_ceiling: string | null;
+  date_ceiling_method: string;
+  spoken_lang: string | null;
+  spoken_lang_method: string;
+  duration_s: number | null;
+  /** `stub` (under 2 minutes, not in a short-by-nature playlist), `removed` (gone from the channel), `no_audio` (no R2 copy). */
+  quality: string[];
+  /** `ok` (an R2 copy: `audio_url`), `copy` (an audio-confirmed copy of a chasidut.net item: not copied, plays from it), `none`. */
+  audio_status: string;
+  audio_url: string;
+  audio_url_method: string;
+  audio_bytes: number | null;
+  /** The source of the recording the audio pass found this video the same as (`hm`, `otzer`, `chasidut`, `gurari`, `zichronos`, …), `''` none. */
+  same_as_src: string;
+  /** Its id there: otzer/HM unified rid, chasidut items `key`, gurari catalog `key`, zichronos recordings `key`. */
+  same_as_id: number | null;
+  same_as_rid: number | null;
+  same_as_method: string;
+  same_as_tier: '' | 'A' | 'B';
+  same_as_score: number | null;
+  pass_key: string;
+  pass_year: number | null;
+  pass_pos: number | null;
+  pass_method: string;
+  pass_work: string;
+  event_key: string;
+  event_method: string;
+}
+
+/** `../ytchassidus/data/series/`: one row per series (a playlist and a speaker). */
+export interface YSeries {
+  key: number;
+  series_key: string;
+  name: string;
+  name_method: string;
+  pn: number;
+  playlist_id: string;
+  playlist_title: string;
+  speaker_id: number | null;
+  new_speaker: number | null;
+  sids: string[];
+  members: number;
+  hours: number;
+  first_upload: string;
+  last_upload: string;
+  order_method: string;
+  shape: string | null;
+  shape_method: string;
+  work: string;
+  lang: string | null;
+  lang_method: string;
+}
+
+/** The @chassidus YouTube channel (`../ytchassidus/data/`). Empty datasets when the project has not built them. */
+export interface Ytchassidus {
+  items: Dataset<YItem>;
+  archiveIds: Dataset<YArchiveIds>;
+  series: Dataset<YSeries>;
+}
+
 export interface Crosswalk {
   drive_id: string;
   unified_rid: number | null;
@@ -948,6 +1061,8 @@ export interface Inputs {
   zichronos: Zichronos;
   /** Added in pipeline d1-15: video.chasidut.net. */
   chasidut: Chasidut;
+  /** The @chassidus YouTube channel (2026-12-21). */
+  ytchassidus: Ytchassidus;
   vocab: Vocab;
   otzerTerms: OtzerTermsFile;
   otzerTermParent: Record<string, number | null>;
@@ -1037,6 +1152,11 @@ export function loadInputs(sitesRoot: string): Inputs {
       series: optDs('../chasidut/data/series'),
       pieces: optDs('../chasidut/data/pieces'),
       r2: optDs('../chasidut/data/r2'),
+    },
+    ytchassidus: {
+      items: optDs('../ytchassidus/data/items'),
+      archiveIds: optDs('../ytchassidus/data/archive_ids'),
+      series: optDs('../ytchassidus/data/series'),
     },
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

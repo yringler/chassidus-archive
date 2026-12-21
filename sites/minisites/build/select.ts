@@ -70,7 +70,7 @@ const CLASS_KINDS = new Set<ClassKind | null>(['summary', 'supplement', 'course_
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
 /** The sources every site selects from unless its `select` names `sources` (the owner's decision). */
 export const DEFAULT_SOURCES: readonly Src[] = ['hm', 'otzer', 'chasidut'];
-const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut']);
+const SRCS = new Set<Src>(['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus']);
 
 export type Pred = (r: RecordingDetail) => boolean;
 export interface EvalEnv {
@@ -137,7 +137,7 @@ export function validateExpr(e: unknown, path = 'select'): void {
       if (!many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.speaker: expected id(s) or null`);
       return;
     case 'src':
-      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras, zichronos, mgourarie or chasidut`);
+      if (!many(v).every((x) => SRCS.has(x as Src))) throw new Error(`${path}.src: expected hm, otzer, gurari, baras, zichronos, mgourarie, chasidut or ytchassidus`);
       return;
     case 'lang_en':
       if (typeof v !== 'boolean') throw new Error(`${path}.lang_en: expected true or false`);

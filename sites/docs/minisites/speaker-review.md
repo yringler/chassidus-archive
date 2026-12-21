@@ -49,3 +49,16 @@ Verdicts: **own site** (built), **covered** (another site already is that speake
 **Revisit** when the counts change: a speaker who crosses 250 hours after a data update gets a row here. The data gaps the twelve new sites found are collected in [../integration-todo.md](../integration-todo.md#data-gaps-from-the-speaker-mini-sites).
 
 **2026-12-17, mr494 reverted.** The owner reverted HM 48310–48319 to Reb Shalom Charitonov ([../../../unified/docs/speakers.md](../../../unified/docs/speakers.md)): about 226 h, still under 250, so the "no" verdict stands. Reb Shlomo Kaplan is about 542 h.
+
+**After the @chassidus YouTube ingest (pipeline d1-16, 2026-12-21): pending owner review.** The channel's 12,792 videos entered the data build ([../../../ytchassidus/docs/archive-ingest.md](../../../ytchassidus/docs/archive-ingest.md)); 9,517 of them (7,517.8 h) are new recordings, the rest copies the audio pass found. The six speakers below now pass 250 h (`total.hours`, before → after the channel). No site was built and no verdict was given. Note that no mini-site selects source `ytchassidus` yet (`DEFAULT_SOURCES`, an owner decision in that doc).
+
+| Speaker (id) | Hours before → after | ytchassidus rows | Proposed verdict |
+|---|---|---:|---|
+| Reb Yossi Paltiel (42) | 22.4 → 636.8 | 736 | to review: almost all from the channel (sichos, farbrengens, maamarim courses) |
+| Reb Yosef Klyne (66) | 56.0 → 355.9 | 186 | to review |
+| Reb Shalom Charitonov (25) | 226.3 → 287.3 | 124 | to review: his duplicate correction above still applies |
+| Reb Noson Gurary (47) | 207.2 → 262.8 | 125 | to review |
+| Reb Shabtai Slavaticki (45) | 71.9 → 255.9 | 328 | to review |
+| Reb Yechezkel Sofer (28) | 85.9 → 252.9 | 255 | to review |
+
+The largest gains among speakers already over 250 h: R' Chaim Shalom Deitsch +365 h, Jacobson +335, Farkash +328, Wechter +259, Reb Yoel Kahn +251, Gopin +213, Kaplan +165, Wilhelm +130 and Altein +108. Their sites select hm, otzer and chasidut, so they do not show these rows yet.
