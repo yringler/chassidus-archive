@@ -198,7 +198,8 @@ d's rule reads "best HM (same speaker)" literally: weak videos whose best stratu
 | `cands` | Every pair compared: `[src, id, role (c candidate, d decoy), delta (archive − YouTube duration, s), s1 (stage 1 r), s2 (stage 2 score or null), window scores, window offsets (archive − YouTube time, s), (error)]`; ids as `overlap_items.matches` |
 | `r2_key`, `bytes`, `sha256`, `md5` | The uploaded object (`ytchassidus/staging/<video_id>.mp3`), verified by a HEAD after the PUT |
 | `method`, `audio_format` | `derived_from_youtube_audio`; `mp3 64k mono 44100 Hz (libmp3lame) from youtube <yt_format>` |
-| `out_duration_s`, `uploaded_at` | Length of the mp3 (ffprobe; within 2 s or 1% of the listing), upload time |
+| `out_duration_s`, `uploaded_at` | Length of the mp3 (ffprobe; within 2 s or 1% of the listing, else held back as `compared`), upload time |
+| `duration_note` | Empty when the mp3 matches the listing. `stream_shorter_than_listing`: the owner approved uploading it although YouTube's own audio stream is shorter than the listed length (seen twice on separate downloads: the video runs on after the sound ends); the mp3 is as long as that stream (`audio_pass.py --accept-short`, owner 2026-12-21). Also in the R2 object's metadata (`duration-note`) |
 | `error`, `updated` | Last error, if any; when the row last changed |
 
 ### audio_checks/ (key `n`, one row per sample pair; `scripts/audio_check.py`)

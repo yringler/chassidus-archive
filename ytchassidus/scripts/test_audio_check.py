@@ -135,7 +135,14 @@ class Batch(unittest.TestCase):
                                                      '--pause-min', '0.01'], est=lambda *x: 1)
         self.assertEqual(len({r['batch'] for r in rows}), 3)
 
-    def _batch(self, crash_first, extra=(), est=None):
+    def test_accept_short(self):
+        """Video 2's stream is 10% shorter than its listing: held back, unless the owner listed it (--accept-short)."""
+        rows = self._batch(crash_first=False, short=True)
+        self.assertEqual((rows[2]['state'], rows[2]['duration_note']), ('compared', None))
+        rows = self._batch(crash_first=False, short=True, accept_short=True)
+        self.assertEqual((rows[2]['state'], rows[2]['duration_note']), ('uploaded', 'stream_shorter_than_listing'))
+
+    def _batch(self, crash_first, extra=(), est=None, short=False, accept_short=False):
         try:
             import botocore  # noqa: F401
         except ImportError:
@@ -183,7 +190,7 @@ class Batch(unittest.TestCase):
                 outdir.mkdir(parents=True, exist_ok=True)
                 p = outdir / f'{vid}.webm'
                 if n == ns[2]:
-                    synth(p, 7, ov[n]['duration_s'], codec=('libopus', '48k'))
+                    synth(p, 7, ov[n]['duration_s'] * (0.9 if short else 1), codec=('libopus', '48k'))
                 else:
                     synth(p, 10 + ns.index(n), ov[n]['duration_s'] - 5, intro=5, codec=('libopus', '48k'))
                 return p, {'format_id': '251', 'acodec': 'opus', 'abr': 48, 'ext': 'webm', 'upload_date': '2020-01-02',
@@ -192,7 +199,7 @@ class Batch(unittest.TestCase):
             ap = argparse.ArgumentParser()
             AP.add_args(ap)
             a = ap.parse_args(['--audio', str(tmp / 'audio'), '--only', ','.join(map(str, ns)), '--workers', '2']
-                              + list(extra))
+                              + (['--accept-short', str(ns[2])] if accept_short else []) + list(extra))
             dl = fake_download
             if crash_first:
                 class Crash(BaseException):
@@ -213,7 +220,8 @@ class Batch(unittest.TestCase):
             r0, r1, r2 = (rows[n] for n in ns)
             self.assertEqual((r0['verdict'], r0['state']), ('same', 'skipped_copy'))
             self.assertEqual((r1['verdict'], r1['state']), ('same', 'uploaded'))
-            self.assertEqual((r2['verdict'], r2['state']), ('different', 'uploaded'))
+            held = short and not accept_short
+            self.assertEqual((r2['verdict'], r2['state']), ('different', 'compared' if held else 'uploaded'))
             c = AC.cand_dict(r1['cands'][0])
             self.assertAlmostEqual(c['wo'][1], -5, delta=1.0)        # archive time - YouTube time: the 5 s intro
             b, md5, meta, ctype = s3.store[r1['r2_key']]
@@ -221,7 +229,7 @@ class Batch(unittest.TestCase):
             self.assertEqual((ctype, meta['method'], meta['sha256']), ('audio/mpeg', 'derived_from_youtube_audio',
                                                                        hashlib.sha256(b).hexdigest()))
             man = json.loads(s3.store[AP.MANIFEST_KEY][0])
-            self.assertEqual(man['counts']['uploaded'], 2)
+            self.assertEqual(man['counts']['uploaded'], 1 if held else 2)
             self.assertEqual(list((tmp / 'audio').glob('batch-*')), [])   # every batch is deleted
             import gzip
             with gzip.open(tmp / 'yt_meta' / f'{r1["video_id"]}.json.gz', 'rt', encoding='utf-8') as f:

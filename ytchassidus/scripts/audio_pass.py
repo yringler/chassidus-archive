@@ -133,7 +133,7 @@ LOCAL_STATE = LOCAL / 'state.json'
 RUN_LOG = LOCAL / 'runs.json'
 COLS = ['n', 'video_id', 'duration_s', 'state', 'batch', 'yt_format', 'yt_bytes', 'yt_sha256', 'yt_upload_date',
         'verdict', 'same_as', 'cands', 'r2_key', 'bytes', 'sha256', 'md5', 'method', 'audio_format',
-        'out_duration_s', 'uploaded_at', 'error', 'updated']
+        'out_duration_s', 'duration_note', 'uploaded_at', 'error', 'updated']
 say = AC.say
 now = AC.now
 
@@ -499,6 +499,8 @@ def add_args(p):
     p.add_argument('--dry-run', action='store_true', help='show the next batches; no network')
     p.add_argument('--sample', action='store_true', help="only the sample's videos (data/audio_checks/)")
     p.add_argument('--only', help='only these n, comma-separated')
+    p.add_argument('--accept-short', help='these n (comma-separated, owner-approved) upload even though their YouTube '
+                   'audio is shorter than the listing, when the mp3 is as long as the downloaded stream')
     p.add_argument('--no-upload', action='store_true', help='compare only; nothing goes to R2')
     p.add_argument('--keep-original', action='store_true', help='upload the downloaded stream as is, not an mp3')
     p.add_argument('--mp3-kbps', type=int, default=MP3_KBPS)
@@ -560,6 +562,7 @@ def run(a, client=None, downloader=None):
         order = [n for n in order if n in want]
     out_kbps = a.mp3_kbps if not a.keep_original else EST_YT_KBPS
     budget = a.budget_gb * 1e9
+    accept_short = {int(x) for x in (a.accept_short or '').split(',') if x.strip()}
     if a.dry_run:
         skip, plans = set(), []
         for b in range(a.batches):
@@ -787,13 +790,20 @@ def run(a, client=None, downloader=None):
                                        timeout=7200)
                     if p.returncode != 0 or not out.exists():
                         raise RuntimeError(f'ffmpeg: {p.stderr.strip()[-200:]}')
-                dur = ffprobe_duration(out)
+                dur, note = ffprobe_duration(out), None
                 if dur is None or abs(dur - r['duration_s']) > max(2, 0.01 * r['duration_s']):
-                    raise RuntimeError(f'output lasts {dur} s, the listing says {r["duration_s"]} s')
+                    # owner, 2026-12-21: listed videos (--accept-short) whose YouTube audio is itself shorter than the
+                    # listing go up as they are, when the mp3 is as long as the stream it was made from
+                    sdur = ffprobe_duration(src) if n in accept_short and dur is not None else None
+                    if sdur is None or abs(dur - sdur) > max(2, 0.01 * sdur):
+                        raise RuntimeError(f'output lasts {dur} s, the listing says {r["duration_s"]} s')
+                    note = 'stream_shorter_than_listing'
                 key = f'{STAGING}{r["video_id"]}.{ext}'
                 meta = {'source-sha256': r['yt_sha256'], 'source-url': f'https://www.youtube.com/watch?v={r["video_id"]}',
                         'method': METHOD['original' if a.keep_original else 'mp3'], 'video-id': r['video_id'],
                         'yt-format': r['yt_format']}
+                if note:
+                    meta['duration-note'] = note
                 for attempt in (1, 2):
                     try:
                         sha, md5, size = put_verified(r2, key, out, CONTENT_TYPE.get(ext, 'application/octet-stream'), meta)
@@ -804,7 +814,8 @@ def run(a, client=None, downloader=None):
                         time.sleep(10)
                 with lock:
                     r.update(state='uploaded', r2_key=key, bytes=size, sha256=sha, md5=md5,
-                             method=meta['method'], audio_format=fmt, out_duration_s=dur, uploaded_at=now(),
+                             method=meta['method'], audio_format=fmt, out_duration_s=dur, duration_note=note,
+                             uploaded_at=now(),
                              error=None, updated=now())
                     log['uploaded'] += 1
             except Exception as e:

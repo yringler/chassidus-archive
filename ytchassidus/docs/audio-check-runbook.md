@@ -10,6 +10,7 @@ It has to run on your computer: YouTube answers per-video requests from a cloud 
 
 - **What goes into R2:** an mp3 made from the video's audio stream (YouTube has no mp3): mono, 64 kbps, 44.1 kHz, method `derived_from_youtube_audio`. The downloaded stream itself is not kept.
 - **What is uploaded:** every video except those the audio confirms as copies of a chasidut.net item (chasidut's own copy is already in R2 under `chasidutnet/`). Copies of HM or otzer recordings are uploaded, and so are chasidut matches the audio does not confirm or is unsure of.
+- **Audio shorter than the listing** (2026-12-21): an mp3 more than 2 s or 1% shorter than the listed length is held back (state `compared`, retried next run). When it stays short on a second download, YouTube's own stream is short (the video runs on after the sound ends). With the owner's OK, upload it as is: `--only <n,...> --accept-short <n,...>`, which uploads it when the mp3 is as long as the stream and records `duration_note` `stream_shorter_than_listing`. The first five: n 7784, 8872, 8873, 8958, 8988.
 - **Where:** bucket `chassidus`, root prefix `ytchassidus/`. For now flat staging keys: `ytchassidus/staging/<video_id>.mp3`. They move to readable folders later with a server-side copy (INGESTING.md §4). The record in R2 is `ytchassidus/catalog/manifest.json`.
 
 ## 1. Once: prerequisites (Windows)
