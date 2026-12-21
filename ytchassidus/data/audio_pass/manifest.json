@@ -5,7 +5,7 @@
  "sorted_by":"n",
  "shard_rows":500,
  "rows":12792,
- "bytes":9189710,
+ "bytes":9535848,
  "fields":[
   "n","video_id","duration_s","state","batch","yt_format","yt_bytes","yt_sha256","yt_upload_date","verdict","same_as","cands","r2_key","bytes","sha256","md5","method","audio_format","out_duration_s","uploaded_at",
   "error","updated"
@@ -45,8 +45,9 @@
   {"file":"ids-010488-010801.jsonl","rows":314,"key_min":10488,"key_max":10801,"bytes":261847,"sha256":"f59017b02d25dfaddb24457410d025b879c79e537f5d7969c74a4249def91424"},
   {"file":"ids-010802-011117.jsonl","rows":316,"key_min":10802,"key_max":11117,"bytes":261356,"sha256":"f9447e34e5ea021dd4d4b00f88f321e9fc9992e7b35d49ec891e4a5b8a84febe"},
   {"file":"ids-011118-011443.jsonl","rows":326,"key_min":11118,"key_max":11443,"bytes":262011,"sha256":"109b41adaa49abe6c5ee8a783a6e7d4323c7dad7a7add9b0f793f036b51d359d"},
-  {"file":"ids-011444-011943.jsonl","rows":500,"key_min":11444,"key_max":11943,"bytes":199430,"sha256":"595b9ce1290722163f6196dfc970212eb44cde3878b6dd8c2b4cb71043a5dba0"},
-  {"file":"ids-011944-012443.jsonl","rows":500,"key_min":11944,"key_max":12443,"bytes":232664,"sha256":"d226f3f0a47f41d17d450d38425e39d3df92a51b942bad1d2538b2683878ce51"},
-  {"file":"ids-012444-012792.jsonl","rows":349,"key_min":12444,"key_max":12792,"bytes":126176,"sha256":"b87fdec15dfc88a72ab1562edc9656e5cd9b3209e4c4ed4c0eff8920b6bba4ec"}
+  {"file":"ids-011444-011943.jsonl","rows":500,"key_min":11444,"key_max":11943,"bytes":228022,"sha256":"df20608bc329edcc2f3f4b056e36ee18e7cca1bb1048ab8f2640fcef0c1b05f4"},
+  {"file":"ids-011944-012270.jsonl","rows":327,"key_min":11944,"key_max":12270,"bytes":261511,"sha256":"656207a7642f81d1dbf21eb2ac079e56a1610e2c39130d550b421ad6be1530aa"},
+  {"file":"ids-012271-012600.jsonl","rows":330,"key_min":12271,"key_max":12600,"bytes":261598,"sha256":"b3a0cad42aeb1efd70366eb2eb41f6e2af1c7430dd060cdc78bfc2ecc600de23"},
+  {"file":"ids-012601-012792.jsonl","rows":192,"key_min":12601,"key_max":12792,"bytes":153277,"sha256":"6fd3f705f4e21fa34c72b837f4e20a4f157ee2e9ea1de95291fc2ca29573b16d"}
  ]
 }

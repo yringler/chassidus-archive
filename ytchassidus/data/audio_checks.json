@@ -178,42 +178,46 @@
  },
  "status":"partial run",
  "full_pass":{
-  "checked_videos":4884,
-  "pending_videos":7908,
+  "checked_videos":11372,
+  "pending_videos":1420,
   "states":{
+   "compared":{
+    "videos":5,
+    "hours":3.8
+   },
    "pending":{
-    "videos":7908,
-    "hours":5940.4
+    "videos":1420,
+    "hours":1202.4
    },
    "skipped_copy":{
-    "videos":2452,
-    "hours":2438.6
+    "videos":2653,
+    "hours":2553.7
    },
    "uploaded":{
-    "videos":2432,
-    "hours":2105.2
+    "videos":8714,
+    "hours":6724.3
    }
   },
   "groups":{
    "A":{
     "items":2261,
     "hours":2347.5,
-    "checked":2217,
-    "same":2192,
+    "checked":2252,
+    "same":2224,
     "unclear":6,
-    "same_rate":0.989,
-    "same_rate_95":[0.983,0.992],
-    "held_hours":[2325.2,2325.1,2325.4]
+    "same_rate":0.988,
+    "same_rate_95":[0.982,0.991],
+    "held_hours":[2323.2,2323.1,2323.2]
    },
    "B":{
     "items":219,
     "hours":123.0,
-    "checked":154,
-    "same":153,
+    "checked":216,
+    "same":199,
     "unclear":0,
-    "same_rate":0.994,
-    "same_rate_95":[0.964,0.999],
-    "held_hours":[122.3,121.3,122.5]
+    "same_rate":0.921,
+    "same_rate_95":[0.878,0.95],
+    "held_hours":[114.5,114.5,114.6]
    },
    "B_rest":{
     "items":3,
@@ -228,65 +232,65 @@
    "C":{
     "items":2348,
     "hours":1227.5,
-    "checked":769,
-    "same":286,
-    "unclear":16,
-    "same_rate":0.372,
-    "same_rate_95":[0.338,0.407],
-    "held_hours":[459.1,432.2,486.9]
+    "checked":2080,
+    "same":475,
+    "unclear":73,
+    "same_rate":0.228,
+    "same_rate_95":[0.211,0.247],
+    "held_hours":[297.0,294.6,299.6]
    },
    "D":{
     "items":393,
     "hours":294.6,
-    "checked":197,
-    "same":85,
-    "unclear":0,
-    "same_rate":0.431,
-    "same_rate_95":[0.364,0.501],
-    "held_hours":[132.6,123.3,142.1]
+    "checked":357,
+    "same":110,
+    "unclear":1,
+    "same_rate":0.308,
+    "same_rate_95":[0.262,0.358],
+    "held_hours":[102.6,101.4,104.0]
    },
    "E":{
     "items":736,
     "hours":980.8,
-    "checked":336,
-    "same":16,
-    "unclear":4,
-    "same_rate":0.048,
-    "same_rate_95":[0.03,0.076],
-    "held_hours":[42.3,31.4,59.8]
+    "checked":669,
+    "same":37,
+    "unclear":6,
+    "same_rate":0.055,
+    "same_rate_95":[0.04,0.075],
+    "held_hours":[36.8,35.1,39.0]
    },
    "F_rest":{
     "items":6432,
     "hours":5330.5,
-    "checked":1101,
-    "same":45,
-    "unclear":21,
-    "same_rate":0.041,
-    "same_rate_95":[0.031,0.054],
-    "held_hours":[211.9,170.3,267.3]
+    "checked":5441,
+    "same":81,
+    "unclear":266,
+    "same_rate":0.015,
+    "same_rate_95":[0.012,0.018],
+    "held_hours":[72.2,69.6,75.0]
    },
    "W_rest":{
     "items":400,
     "hours":177.8,
-    "checked":107,
-    "same":56,
-    "unclear":3,
-    "same_rate":0.523,
-    "same_rate_95":[0.43,0.616],
-    "held_hours":[91.3,80.7,101.8]
+    "checked":354,
+    "same":66,
+    "unclear":24,
+    "same_rate":0.186,
+    "same_rate_95":[0.149,0.23],
+    "held_hours":[40.3,39.7,41.1]
    }
   },
   "same_by_source":{
-   "chasidut":2391,
-   "hm":313,
-   "otzer":100,
-   "gurari":29,
+   "chasidut":2591,
+   "hm":420,
+   "otzer":150,
+   "gurari":31,
    "zichronos":3
   },
   "estimate":{
    "hours":10484.3,
-   "held_hours":[3387.3,3286.9,3508.2],
-   "new_hours":[7097.0,7197.4,6976.1],
+   "held_hours":[2989.3,2980.6,2999.0],
+   "new_hours":[7495.0,7503.6,7485.3],
    "unmeasured_groups":[],
    "note":"checked videos as measured; the rest at their group rate [point, low, high]; a group with no checked video counts 0 held (unmeasured_groups)",
    "metadata_estimate":{
@@ -295,10 +299,10 @@
    }
   },
   "r2":{
-   "uploaded":2432,
-   "bytes":60622083756,
-   "hours":2104.9,
-   "skipped_chasidut_copies":2452
+   "uploaded":8714,
+   "bytes":193627098906,
+   "hours":6723.0,
+   "skipped_chasidut_copies":2653
   }
  },
  "calibration":{
@@ -307,13 +311,13 @@
   "decoys_over_diff":0,
   "decoys_same":0,
   "same_pair_min":0.705,
-  "same_pairs":3300,
-  "unclear_pairs":17
+  "same_pairs":3667,
+  "unclear_pairs":33
  },
  "copies_vs_youtube":{
   "chasidut":{
    "head_s":{
-    "n":2464,
+    "n":2665,
     "p10":0.0,
     "p50":0.0,
     "p90":0.0,
@@ -321,17 +325,17 @@
     "max":10.25
    },
    "tail_s":{
-    "n":2450,
+    "n":2651,
     "p10":-1.0,
-    "p50":-0.5,
+    "p50":-0.8,
     "p90":0.0,
     "min":-5.2,
     "max":9.5
    },
    "mid_shift_s":{
-    "n":2450,
+    "n":2651,
     "p10":-1.0,
-    "p50":-0.5,
+    "p50":-0.2,
     "p90":0.0,
     "min":-2.8,
     "max":0.5
@@ -339,7 +343,7 @@
   },
   "gurari":{
    "head_s":{
-    "n":78,
+    "n":80,
     "p10":-1.0,
     "p50":0.0,
     "p90":0.25,
@@ -347,7 +351,7 @@
     "max":3.5
    },
    "tail_s":{
-    "n":77,
+    "n":79,
     "p10":-1.9,
     "p50":-0.6,
     "p90":0.1,
@@ -355,7 +359,7 @@
     "max":2.8
    },
    "mid_shift_s":{
-    "n":77,
+    "n":79,
     "p10":-0.2,
     "p50":0.0,
     "p90":0.0,
@@ -365,25 +369,25 @@
   },
   "hm":{
    "head_s":{
-    "n":526,
-    "p10":2.25,
+    "n":631,
+    "p10":0.0,
     "p50":3.75,
-    "p90":5.25,
+    "p90":5.5,
     "min":-15.0,
     "max":73.75
    },
    "tail_s":{
-    "n":535,
-    "p10":-1.5,
+    "n":647,
+    "p10":-2.0,
     "p50":-0.5,
     "p90":1.5,
     "min":-25.5,
-    "max":35.8
+    "max":74.2
    },
    "mid_shift_s":{
-    "n":519,
+    "n":624,
     "p10":-0.8,
-    "p50":-0.5,
+    "p50":-0.2,
     "p90":0.0,
     "min":-128.2,
     "max":27.0
@@ -391,7 +395,7 @@
   },
   "otzer":{
    "head_s":{
-    "n":212,
+    "n":264,
     "p10":0.0,
     "p50":0.0,
     "p90":0.0,
@@ -399,15 +403,15 @@
     "max":5.0
    },
    "tail_s":{
-    "n":211,
+    "n":263,
     "p10":-1.0,
-    "p50":-0.2,
+    "p50":-0.3,
     "p90":0.0,
     "min":-7.8,
     "max":1.8
    },
    "mid_shift_s":{
-    "n":210,
+    "n":262,
     "p10":0.0,
     "p50":0.2,
     "p90":0.5,
