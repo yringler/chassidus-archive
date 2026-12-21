@@ -34,6 +34,7 @@
     {"path": "data/audio_checks.json", "about": "audio check summary: seed, populations, per-stratum rates with 95% intervals, corrected estimate, calibration, HM-vs-site differences"},
     {"path": "data/categories.json", "about": "29 categories: site count, pages, items, subcategories, hours"},
     {"path": "data/teachers.json", "about": "10 teacher lists (uploader accounts) with unified speaker id and match quality"},
+    {"path": "data/new_speakers.json", "about": "hand-made (2026-12-21): 23 title names no archive speaker had, numbered; unified makes them speakers (20,000 + id) or holds them for review"},
     {"path": "data/overlap.json", "about": "size test, duration runs and test with controls, HM audio pass counts, held/new estimate per method; in_archive/probably/new items and hours in total, by teacher list and by category"},
     {"path": "data/overlap_speakers.json", "about": "the same by speaker, and the per-speaker hours floor"},
     {"path": "data/wordpress.json", "about": "chasidut.net WordPress posts (2), pages (3), categories (1)"},

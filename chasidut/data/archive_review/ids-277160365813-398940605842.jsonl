@@ -1,5 +1,3 @@
-{"key":275033187467,"kind":"no_subject","item_key":12699,"detail":"גם זו לטובה הרב מנדל ווכטר שנת תשעט","rids":[]}
-{"key":276415417560,"kind":"no_subject","item_key":12649,"detail":"קבלת עול, אתכפיה - מאיפה הכח הרב מנדל ווכטר שנת תשעט","rids":[]}
 {"key":277160365813,"kind":"no_subject","item_key":12180,"detail":"האם פנחס זה אליהו הרב סגל","rids":[]}
 {"key":277172000316,"kind":"speaker_list_differs","item_key":10396,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":277287611460,"kind":"speaker_name_match","item_key":14465,"detail":"זלמן פרקש -> speaker 85 (title_name_hand)","rids":[]}
@@ -8,10 +6,12 @@
 {"key":278686259776,"kind":"duplicate_override","item_key":8458,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[2512]}
 {"key":281244794916,"kind":"no_subject","item_key":11992,"detail":"המבט על העולם הזה על פי חסידות","rids":[]}
 {"key":281538892045,"kind":"probable_same","item_key":10656,"detail":"duration_run: the archive probably has it; not clustered","rids":[4470]}
+{"key":281854753178,"kind":"speaker_name_match","item_key":14206,"detail":"מאיר אשכנזי -> speaker 10003 (title_speaker_name)","rids":[]}
 {"key":282001917030,"kind":"no_subject","item_key":3828,"detail":"לימוד בכולל רתיחת בלימוד","rids":[]}
 {"key":283519818927,"kind":"speaker_title_several","item_key":13969,"detail":"שלמה זרחי / אשר פרקש -> speaker None ()","rids":[]}
 {"key":284554161352,"kind":"quality_deleted","item_key":15013,"detail":"נמחק","rids":[]}
 {"key":286266995029,"kind":"probable_same","item_key":5117,"detail":"size_otzer_A but the archive recording is speaker 58, this item 74: not clustered","rids":[1003831]}
+{"key":286822455214,"kind":"speaker_name_match","item_key":13870,"detail":"אברהם שמואל בוקיעט -> speaker 20015 (title_speaker_name)","rids":[]}
 {"key":286907069520,"kind":"no_subject","item_key":867,"detail":"סיפור דור הפלגה","rids":[]}
 {"key":287024909970,"kind":"speaker_title_none","item_key":15062,"detail":" -> speaker None ()","rids":[]}
 {"key":288435465816,"kind":"quality_deleted","item_key":15007,"detail":"נמחק","rids":[]}
@@ -22,7 +22,7 @@
 {"key":291277887418,"kind":"probable_same","item_key":3842,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1005572]}
 {"key":291576791905,"kind":"duplicate_override","item_key":5527,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[12023]}
 {"key":291753395098,"kind":"no_subject","item_key":8513,"detail":"יום עיון במשנתו של כק אדמור זיע הרב דוד דובאוו שנת תשעד","rids":[]}
-{"key":292868817472,"kind":"speaker_title","item_key":9684,"detail":"יוסף חיים קנטור (no archive speaker: speaker_name)","rids":[]}
+{"key":292868817472,"kind":"speaker_title","item_key":9684,"detail":"יוסף חיים קנטור -> speaker 10023 (title_speaker_name)","rids":[]}
 {"key":292895985622,"kind":"no_subject","item_key":11344,"detail":"פאנל מיוחד עם החוזרים של הלקוטי שיחות חלק א שנת תשעח","rids":[]}
 {"key":293690509782,"kind":"no_subject","item_key":4651,"detail":"מתמזגים בין חסד לגבורה","rids":[]}
 {"key":294390995333,"kind":"speaker_list_differs","item_key":10165,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -48,8 +48,10 @@
 {"key":303938436116,"kind":"speaker_title","item_key":4433,"detail":"סופר -> speaker 28 (title_speaker_surname)","rids":[]}
 {"key":304257870214,"kind":"no_subject","item_key":13647,"detail":"שיחה לטו בשבט בענין קבלות עול ושמחה הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":304362476760,"kind":"no_subject","item_key":13971,"detail":"כינוס תורה הרב שניאור זלמן לבקובסקי שנת תשפ","rids":[]}
+{"key":304484668921,"kind":"speaker_name_match","item_key":11255,"detail":"גדליה אוברלנדער -> speaker 10015 (title_name_normalised)","rids":[]}
 {"key":304685212929,"kind":"speaker_name_match","item_key":13339,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
 {"key":305500859599,"kind":"probable_same","item_key":4294,"detail":"size_otzer_A but the archive recording is speaker 36, this item 58: not clustered","rids":[1010884]}
+{"key":307978479915,"kind":"speaker_title","item_key":14117,"detail":"לייבל גרונר -> speaker 10047 (title_speaker_name)","rids":[]}
 {"key":308251729784,"kind":"speaker_name_ambiguous","item_key":13963,"detail":"סגל: several 167,1702","rids":[]}
 {"key":308278238557,"kind":"speaker_several","item_key":13905,"detail":"the text names speakers 33,35","rids":[]}
 {"key":308304822487,"kind":"quality_stub","item_key":120,"detail":"שער היחוד והאמונה פרק ז חלק ב","rids":[]}
@@ -70,7 +72,6 @@
 {"key":316474454350,"kind":"no_subject","item_key":13366,"detail":"הרב שלמה וילהלם - כינוס צאתכם לשלום שנת תשפ","rids":[]}
 {"key":316639740869,"kind":"duplicate_override","item_key":13231,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4286]}
 {"key":316881654498,"kind":"duplicate_override","item_key":5526,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[12022]}
-{"key":317524258424,"kind":"speaker_title","item_key":13971,"detail":"שניאור זלמן לבקובסקי (no archive speaker: speaker_name)","rids":[]}
 {"key":318056362977,"kind":"speaker_title_none","item_key":14160,"detail":" -> speaker None ()","rids":[]}
 {"key":318518765245,"kind":"speaker_list_differs","item_key":10972,"detail":"site list says deutch; text names speaker 59","rids":[]}
 {"key":319362085475,"kind":"speaker_list_differs","item_key":9970,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -84,7 +85,6 @@
 {"key":323796366721,"kind":"no_subject","item_key":15446,"detail":"גנזים באנגלית - 29","rids":[]}
 {"key":323998516583,"kind":"no_subject","item_key":14025,"detail":"חשיבות אמירת הברכות והתפילה בנעימות ולא בקיצור - הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":325223763030,"kind":"no_subject","item_key":4225,"detail":"להוציא את שכינה מהגלות - שכינתה בגלותה","rids":[]}
-{"key":325277547382,"kind":"speaker_name_ambiguous","item_key":14654,"detail":"גדליה אובערלנדר: first_name_differs 152","rids":[]}
 {"key":325743564740,"kind":"no_subject","item_key":15338,"detail":"בניית 770 – הספריה ובית הכנסת","rids":[]}
 {"key":325823873315,"kind":"speaker_name_match","item_key":14143,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
 {"key":325848336608,"kind":"title_work_differs","item_key":9826,"detail":"title names tanya/igeres_hateshuva; the site files it under tanya/igeres_hakodesh","rids":[]}
@@ -104,7 +104,6 @@
 {"key":338383475014,"kind":"probable_same","item_key":761,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003429]}
 {"key":338430437257,"kind":"speaker_title","item_key":13665,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
 {"key":338466079713,"kind":"no_subject","item_key":142,"detail":"קדושה הראשונה של המקדש","rids":[]}
-{"key":338487911248,"kind":"speaker_title","item_key":13995,"detail":"זושא וואלף (no archive speaker: speaker_name)","rids":[]}
 {"key":339157403971,"kind":"speaker_list_differs","item_key":10684,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":339730152482,"kind":"no_subject","item_key":13628,"detail":"באתי לגני - עולם השקר חלק ב שנת תשפ","rids":[]}
 {"key":340092399146,"kind":"speaker_list_differs","item_key":11095,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -121,18 +120,18 @@
 {"key":348580347460,"kind":"no_subject","item_key":13742,"detail":"לימוד התורה ׳עוסק בתורה׳ - כמה חשוב לנצל הזמן חלק ז הרב ווכטר שנת תשפ","rids":[]}
 {"key":351921497515,"kind":"duplicate_override","item_key":12307,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[4562]}
 {"key":353211732295,"kind":"speaker_name_ambiguous","item_key":13629,"detail":"יהודה לייב פויזנער: first_name_longer 158","rids":[]}
-{"key":353373108890,"kind":"speaker_name_ambiguous","item_key":9289,"detail":"לוי יצחק רסקין: first_name_differs 76,163,164,1759","rids":[]}
 {"key":355276940379,"kind":"speaker_list_differs","item_key":10854,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":355882720612,"kind":"speaker_list_differs","item_key":11078,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":356060730495,"kind":"probable_same","item_key":1938,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004054]}
+{"key":356155032668,"kind":"speaker_title","item_key":11754,"detail":"מנדל מרוזוב -> speaker 20002 (title_speaker_name)","rids":[]}
 {"key":356176228095,"kind":"probable_same","item_key":4239,"detail":"size_otzer_A but the archive recording is speaker 1702, this item 58: not clustered","rids":[1010732]}
 {"key":356558443230,"kind":"probable_same","item_key":5464,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1007857]}
 {"key":356802894059,"kind":"speaker_name_match","item_key":14521,"detail":"אהרן דוד גאנץ -> speaker 32 (title_name_hand)","rids":[]}
 {"key":357088665516,"kind":"speaker_title_several","item_key":4353,"detail":"אלטיין / גורביץ -> speaker None ()","rids":[]}
-{"key":357399666132,"kind":"speaker_title","item_key":14157,"detail":"דוד מאיר דרוקמן (no archive speaker: speaker_name)","rids":[]}
 {"key":358177561737,"kind":"no_subject","item_key":1000062,"detail":"שער הייחוד והאמונה שיעור א","rids":[]}
 {"key":358217800653,"kind":"speaker_list_differs","item_key":9441,"detail":"site list says deutch; text names speaker 9","rids":[]}
 {"key":358924344901,"kind":"speaker_list_differs","item_key":10665,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":358949917157,"kind":"speaker_name_match","item_key":13985,"detail":"מרדכי פרקש -> speaker 10029 (title_speaker_name)","rids":[]}
 {"key":359070345016,"kind":"speaker_list_differs","item_key":10863,"detail":"site list says deutch; text names speaker 34","rids":[]}
 {"key":359336978550,"kind":"speaker_list_differs","item_key":10223,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":359378760004,"kind":"speaker_name_match","item_key":6399,"detail":"יצחק גולדברג -> speaker 120 (title_name_normalised)","rids":[]}
@@ -163,20 +162,20 @@
 {"key":375456446346,"kind":"speaker_title_none","item_key":14427,"detail":" -> speaker None ()","rids":[]}
 {"key":375473487381,"kind":"no_subject","item_key":4324,"detail":"חומריות מאבד את הטעם","rids":[]}
 {"key":375483507939,"kind":"speaker_name_ambiguous","item_key":11719,"detail":"גורארי: several 33,35,47,68,73,126","rids":[]}
-{"key":375814441825,"kind":"speaker_title","item_key":4198,"detail":"מיכל וישצקי (no archive speaker: speaker_name)","rids":[]}
+{"key":375814441825,"kind":"speaker_title","item_key":4198,"detail":"מיכל וישצקי -> speaker 10027 (title_speaker_name)","rids":[]}
 {"key":375817728725,"kind":"no_subject","item_key":13980,"detail":"אין לי זמן תירוץ מוכר אבל לא אמיתי - הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":376022341762,"kind":"quality_stub","item_key":3137,"detail":"קשה לך ?","rids":[]}
 {"key":376087874045,"kind":"speaker_name_match","item_key":11927,"detail":"דייטש -> speaker 58 (title_speaker_surname)","rids":[]}
 {"key":376586178836,"kind":"speaker_several","item_key":13904,"detail":"the text names speakers 33,35","rids":[]}
 {"key":378218812237,"kind":"no_subject","item_key":14019,"detail":"פתיחת התערוכה המחודשת","rids":[]}
-{"key":378438670703,"kind":"speaker_name_ambiguous","item_key":4084,"detail":"פרקש: several 34,85","rids":[]}
+{"key":378438670703,"kind":"speaker_name_ambiguous","item_key":4084,"detail":"פרקש: several 34,85,10029","rids":[]}
 {"key":380532795132,"kind":"no_subject","item_key":1000059,"detail":"מועדי תשרי - גלוי קשר העצמי ישראל והקבה","rids":[]}
 {"key":381756963132,"kind":"no_subject","item_key":13201,"detail":"ההבדל לביטול להמלך שר אוי עבד הרב מנדל ווכטר שנת תשעט","rids":[]}
 {"key":381838048577,"kind":"speaker_list_differs","item_key":10960,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":382194987455,"kind":"no_subject","item_key":13344,"detail":"הרב יואל כהן - כינוס צאתכם לשלום ועד תלמידי התמימים שנת תשעט","rids":[]}
 {"key":382971587121,"kind":"no_subject","item_key":12478,"detail":"מהו יסוד החסידות - אין עוד מלבדו הרב לייבל שפירא שנת תשעט","rids":[]}
 {"key":383356664860,"kind":"speaker_list_differs","item_key":10833,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":383488503070,"kind":"speaker_title","item_key":8807,"detail":"מייזליש (no archive speaker: speaker_name)","rids":[]}
+{"key":383488503070,"kind":"speaker_title","item_key":8807,"detail":"מייזליש -> speaker 20001 (title_speaker_surname)","rids":[]}
 {"key":384097316089,"kind":"speaker_list_differs","item_key":11140,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":384098613284,"kind":"probable_same","item_key":5094,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1010632]}
 {"key":385004490759,"kind":"speaker_list_differs","item_key":9971,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -198,3 +197,4 @@
 {"key":397497598994,"kind":"no_subject","item_key":11117,"detail":"תורת הדור השביעי ירחי כלה תשעז","rids":[]}
 {"key":398516164678,"kind":"speaker_list_differs","item_key":10020,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":398699278173,"kind":"no_subject","item_key":11768,"detail":"משכנס אדר מרבים בשמחה מה השמחה הרב סגל","rids":[]}
+{"key":398940605842,"kind":"no_subject","item_key":12812,"detail":"וקבל היהודים - איך לומדים חסידות הרב מנדל ווכטר שנת תשעט","rids":[]}

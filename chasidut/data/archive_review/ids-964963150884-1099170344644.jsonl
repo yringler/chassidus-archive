@@ -1,8 +1,10 @@
+{"key":964963150884,"kind":"no_subject","item_key":4323,"detail":"התבוננות בתפילה בהדרכתו של הרב שלמה חיים קסלמן","rids":[]}
 {"key":964982106216,"kind":"speaker_name_match","item_key":9300,"detail":"שלמה קלפן -> speaker 59 (title_name_hand)","rids":[]}
 {"key":966749653701,"kind":"speaker_list_differs","item_key":10100,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":966783794740,"kind":"no_subject","item_key":904,"detail":"סיפור שמירת שבת ברוסיה","rids":[]}
 {"key":967525893295,"kind":"title_work_differs","item_key":6486,"detail":"title names shaar_hayichud_mitteler; the site files it under tanya/shaar_hayichud","rids":[]}
 {"key":969192134653,"kind":"speaker_name_ambiguous","item_key":13849,"detail":"לנדא: several 80,141,142,192","rids":[]}
+{"key":970900177422,"kind":"speaker_name_match","item_key":13298,"detail":"גדליה אוברלנדער -> speaker 10015 (title_name_normalised)","rids":[]}
 {"key":972571691231,"kind":"no_subject","item_key":14308,"detail":"עבודת התשובה יש אלול בעולם הרב מענדל ווכטר שנת תשפ","rids":[]}
 {"key":974175963000,"kind":"no_subject","item_key":14533,"detail":"הרבי הביט בי, התחלתי לרעוד. הראש הסתחרר. אחזתי בשולחן, הרב אברהם מייזליש עה","rids":[]}
 {"key":974203021977,"kind":"no_subject","item_key":12666,"detail":"הרבי וזירוז עריכת ספרים","rids":[]}
@@ -13,7 +15,6 @@
 {"key":977801306204,"kind":"speaker_list_differs","item_key":10862,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":978463665964,"kind":"no_subject","item_key":13343,"detail":"שיעור מיוחד ביסודות תורתו כק אדמור הרשב נע הרב נחום גרינוואלד שנת תשפ","rids":[]}
 {"key":979173886470,"kind":"speaker_several","item_key":13260,"detail":"the text names speakers 18,86","rids":[]}
-{"key":979627267274,"kind":"speaker_name_ambiguous","item_key":13047,"detail":"הירשל ראסקין: first_name_differs 76,163,164,1759","rids":[]}
 {"key":980530845732,"kind":"speaker_list_differs","item_key":10880,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":982628595963,"kind":"speaker_list_differs","item_key":10051,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":986480397934,"kind":"speaker_several","item_key":9008,"detail":"the text names speakers 33,35","rids":[]}
@@ -24,7 +25,7 @@
 {"key":992930993950,"kind":"quality_deleted","item_key":14987,"detail":"נמחק","rids":[]}
 {"key":993976836842,"kind":"speaker_list_differs","item_key":10397,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":994618139149,"kind":"speaker_several","item_key":13665,"detail":"the text names speakers 33,35","rids":[]}
-{"key":995366386811,"kind":"speaker_title","item_key":8881,"detail":"קנטור (no archive speaker: speaker_name)","rids":[]}
+{"key":995366386811,"kind":"speaker_title","item_key":8881,"detail":"קנטור -> speaker 10023 (title_speaker_surname)","rids":[]}
 {"key":998195774186,"kind":"no_subject","item_key":13898,"detail":"חינוך חסידי בתקופת הקורונה רעיונות מעשיים - הרב חיים שלמה דיסקין שנת תשפ","rids":[]}
 {"key":998769476307,"kind":"no_subject","item_key":13346,"detail":"טרדות הפרנסה -להיות פועלים אצל הקבה חלק ג - הרב מנדל וועכטר שנת תשפ","rids":[]}
 {"key":999554435307,"kind":"speaker_list_differs","item_key":10726,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -38,6 +39,7 @@
 {"key":1002289185791,"kind":"no_subject","item_key":13020,"detail":"התקשרות על ידי תפילה הרב יואל כהן","rids":[]}
 {"key":1004352069361,"kind":"no_subject","item_key":14175,"detail":"לא להיכנס בוויכוחים - הרב יוסף פלטיאל שנת תשפ","rids":[]}
 {"key":1004882549300,"kind":"no_subject","item_key":4606,"detail":"יהדות ללא פשרות","rids":[]}
+{"key":1005659376157,"kind":"speaker_name_match","item_key":13978,"detail":"משה לאזאר -> speaker 20023 (title_speaker_name)","rids":[]}
 {"key":1005963995421,"kind":"speaker_title","item_key":13552,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
 {"key":1006108990975,"kind":"probable_same","item_key":5072,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003741]}
 {"key":1007451331581,"kind":"quality_deleted","item_key":15008,"detail":"נמחק","rids":[]}
@@ -48,7 +50,6 @@
 {"key":1009556815527,"kind":"duplicate_override","item_key":14447,"detail":"audio_check: one file holding HM's parts 12596 + 12597; joins the part with most windows","rids":[12596]}
 {"key":1010138468438,"kind":"speaker_several","item_key":11716,"detail":"the text names speakers 33,35","rids":[]}
 {"key":1010555881870,"kind":"speaker_list_differs","item_key":10603,"detail":"site list says deutch; text names speaker 59","rids":[]}
-{"key":1010750357214,"kind":"speaker_name_ambiguous","item_key":13439,"detail":"מנחם מנדל גרונר: first_name_differs 124","rids":[]}
 {"key":1011019498936,"kind":"quality_stub","item_key":98,"detail":"שידור חי","rids":[]}
 {"key":1011067432296,"kind":"probable_same","item_key":762,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1010642]}
 {"key":1011700595114,"kind":"no_subject","item_key":13653,"detail":"יוד שבט סיפורים ועובדות בקשר להתחלת הנשיאות של הרבי מליובאוויטש הרב יוסף סגל שנת תשפ","rids":[]}
@@ -71,7 +72,6 @@
 {"key":1029715478617,"kind":"speaker_list_differs","item_key":10630,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1030235997401,"kind":"quality_deleted","item_key":14979,"detail":"נמחק","rids":[]}
 {"key":1030259654332,"kind":"speaker_title_several","item_key":8889,"detail":"יואל כהן / משה קוטלרסקי / יוסף חיים קנטור / דוד מאיר דרוקמן -> speaker None ()","rids":[]}
-{"key":1030804916695,"kind":"speaker_name_ambiguous","item_key":13985,"detail":"מרדכי פרקש: first_name_differs 34,85","rids":[]}
 {"key":1031250267065,"kind":"no_subject","item_key":14086,"detail":"מכתב הרבי הרייצ לבעלי עסקים - הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":1032024205232,"kind":"no_subject","item_key":1159,"detail":"מכענה הרבי לרב דייטש ללימוד בכולל","rids":[]}
 {"key":1032500481046,"kind":"no_subject","item_key":14080,"detail":"מסירת נפש ברוסיה הסובייטית - הרב מיכל ווישצקי שנת תשפ","rids":[]}
@@ -97,10 +97,12 @@
 {"key":1041526858848,"kind":"probable_same","item_key":1035,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003505]}
 {"key":1041726960698,"kind":"no_subject","item_key":13525,"detail":"עין טובה במשנת הבעשט כק הגהצ מצאנז זוועהיל שליטא שנת תשפ","rids":[]}
 {"key":1042688995018,"kind":"no_subject","item_key":14078,"detail":"למה תסתכל על הילד שלך באופן שלילי הרב יוסף פלטיאל","rids":[]}
+{"key":1043397510962,"kind":"speaker_name_match","item_key":4370,"detail":"אשר לעמל כהן -> speaker 20008 (title_speaker_name)","rids":[]}
 {"key":1045887143431,"kind":"quality_stub","item_key":1012,"detail":"מעשה באדם רעב","rids":[]}
 {"key":1046956335271,"kind":"no_subject","item_key":1917,"detail":"מה זה ויתור אמיתי","rids":[]}
 {"key":1047149797000,"kind":"speaker_list_differs","item_key":11143,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1048608408457,"kind":"speaker_list_differs","item_key":10184,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":1048676116376,"kind":"speaker_name_match","item_key":14205,"detail":"אברהם שמטוב -> speaker 10061 (title_speaker_name)","rids":[]}
 {"key":1048903630191,"kind":"speaker_title_none","item_key":14421,"detail":" -> speaker None ()","rids":[]}
 {"key":1049554624512,"kind":"probable_same","item_key":3660,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1010677]}
 {"key":1049711970570,"kind":"no_subject","item_key":15437,"detail":"גנזים באנגלית - 20","rids":[]}
@@ -117,7 +119,6 @@
 {"key":1055426718461,"kind":"hemshech_unplaced","item_key":5776,"detail":"work:hemshech_samach_vav","rids":[]}
 {"key":1055444825036,"kind":"speaker_several","item_key":11344,"detail":"the text names speakers 8,17,105","rids":[]}
 {"key":1055495002892,"kind":"quality_deleted","item_key":14978,"detail":"נמחק","rids":[]}
-{"key":1055822684547,"kind":"speaker_name_ambiguous","item_key":13819,"detail":"מאיר אשכנזי: first_name_differs 1548","rids":[]}
 {"key":1058179983153,"kind":"speaker_title_several","item_key":13905,"detail":"יוסף יצחק גורארי / משה וואלבערג -> speaker None ()","rids":[]}
 {"key":1058482607734,"kind":"speaker_list_differs","item_key":11048,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1058622030417,"kind":"no_subject","item_key":11087,"detail":"ירחי כלה","rids":[]}
@@ -146,7 +147,6 @@
 {"key":1070636953646,"kind":"no_subject","item_key":2780,"detail":"האם הנהגה של מלכות זה סתירה עם ביטול","rids":[]}
 {"key":1071397995577,"kind":"no_subject","item_key":13900,"detail":"משמעות הברכות חלק ב - מאה ברכות ופעילותם הנשגבת הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":1071810213148,"kind":"speaker_list_differs","item_key":10935,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":1072439240078,"kind":"speaker_name_ambiguous","item_key":14493,"detail":"גדליה אובערלנדר: first_name_differs 152","rids":[]}
 {"key":1073036817033,"kind":"quality_deleted","item_key":14980,"detail":"נמחק","rids":[]}
 {"key":1073514254541,"kind":"speaker_list_differs","item_key":10727,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1073661029467,"kind":"probable_same","item_key":4249,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004269]}
@@ -164,19 +164,19 @@
 {"key":1082843765411,"kind":"speaker_list_differs","item_key":10998,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1083667069109,"kind":"speaker_list_differs","item_key":10737,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1083691586459,"kind":"no_subject","item_key":4139,"detail":"עד כמה אדם מחיוב לכוון בתפילה","rids":[]}
-{"key":1084505404235,"kind":"speaker_title","item_key":11914,"detail":"אברהם יצחק שמטוב (no archive speaker: speaker_name)","rids":[]}
-{"key":1086183894358,"kind":"speaker_name_ambiguous","item_key":14677,"detail":"מענדל רסקין: first_name_differs 76,163,164,1759","rids":[]}
 {"key":1086378644957,"kind":"speaker_name_match","item_key":14102,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
 {"key":1087116973230,"kind":"no_subject","item_key":14464,"detail":"כיצד להמשיך להיות נאמנים גם במצבים של נסיונות - הרב זושא אלפרוביץ","rids":[]}
+{"key":1088050302068,"kind":"speaker_name_match","item_key":13438,"detail":"מנחם מנדל גרונר -> speaker 10013 (title_name_normalised)","rids":[]}
+{"key":1089685871903,"kind":"speaker_name_match","item_key":13439,"detail":"מנחם מנדל גרונר -> speaker 10013 (title_name_normalised)","rids":[]}
 {"key":1090040773131,"kind":"speaker_list_differs","item_key":11194,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1091902303652,"kind":"no_subject","item_key":774,"detail":"סעודת הודיה על נס","rids":[]}
 {"key":1093117226342,"kind":"speaker_list_differs","item_key":11188,"detail":"site list says deutch; text names speaker 40","rids":[]}
 {"key":1094064894423,"kind":"speaker_name_ambiguous","item_key":5731,"detail":"גורביץ: several 127,191","rids":[]}
+{"key":1094787353599,"kind":"speaker_name_match","item_key":11741,"detail":"גנזבורג -> speaker 10026 (title_surname_unique)","rids":[]}
 {"key":1095159238413,"kind":"no_subject","item_key":15426,"detail":"גנזים באנגלית - 9","rids":[]}
 {"key":1095294609980,"kind":"no_subject","item_key":1660,"detail":"ב ענינים לעשות ולתקן בדוגמת נישואין וגירושין","rids":[]}
 {"key":1095558267077,"kind":"no_subject","item_key":14005,"detail":"להרגיש שהאוכל לא שלך - חלק ז הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":1096131753812,"kind":"speaker_title","item_key":13592,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
-{"key":1096692759483,"kind":"speaker_name_ambiguous","item_key":11754,"detail":"מנדל מרוזוב: first_name_differs 150","rids":[]}
 {"key":1097658087038,"kind":"probable_same","item_key":5674,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003883]}
 {"key":1097830874007,"kind":"no_subject","item_key":8476,"detail":"יום עיון במשנתו של הרבי בנושא חידושים בשס הרב עזרא שוחט","rids":[]}
 {"key":1098618853329,"kind":"duplicate_override","item_key":10826,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3764]}
