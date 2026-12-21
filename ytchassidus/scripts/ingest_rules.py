@@ -609,7 +609,6 @@ def name_less_speaker(title, person, variants, matches):
     out += t[last:]
     out = re.sub(r'\s*([,|\-\u2013\u2014])\s*(?=[,|\-\u2013\u2014]|$)', '', out)
     out = re.sub(r'^\s*[,|\-\u2013\u2014]\s*', '', out)
-    out = re.sub(r'\s+([,|])', r'\1', out)
     out = re.sub(r'\s{2,}', ' ', out).strip(' ,|-\u2013\u2014')
     if not out or out == t.strip() or matches(out, variants)[1]:
         return ''       # nothing cut, nothing left, or another teacher still named ('היום יום - הרב לייבל אלטיין - …')
