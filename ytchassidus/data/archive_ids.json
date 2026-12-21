@@ -4,8 +4,8 @@
  "hours":10484.3,
  "enter_as":{
   "new_recording":{
-   "rows":9517,
-   "hours":7517.8
+   "rows":9522,
+   "hours":7521.6
   },
   "tier_a_copy":{
    "audio_chasidut":{
@@ -30,8 +30,8 @@
    }
   },
   "no_audio":{
-   "rows":5,
-   "hours":3.8
+   "rows":0,
+   "hours":0.0
   },
   "stub_or_removed_uncounted":71
  },
@@ -210,13 +210,11 @@
  },
  "copy_target_lost":0,
  "quality":{
-  "no_audio":5,
   "stub":78
  },
  "audio_status":{
   "copy":2692,
-  "none":5,
-  "ok":10095
+  "ok":10100
  },
  "part_no_method":{
   "none":9826,
@@ -262,7 +260,6 @@
  "review":{
   "no_subject":1066,
   "probable_same":447,
-  "quality_no_audio":5,
   "quality_stub":78,
   "speaker_several":110,
   "title_work_differs":41
@@ -271,20 +268,20 @@
   "fields":["rows","hours","speaker","speaker_or_name","lang","taught","subject","work","section_parsha_piece","genre","cal","series","part","event","pass"],
   "note":"each field: [rows, hours] with it, over the rows that enter as new recordings",
   "total":{
-   "rows":9517,
-   "hours":7517.8,
-   "speaker":[8831,6654.1],
-   "speaker_or_name":[8836,6666.1],
-   "lang":[6926,4772.3],
-   "taught":[8794,7027.9],
-   "subject":[8451,7022.6],
-   "work":[3567,1593.7],
+   "rows":9522,
+   "hours":7521.6,
+   "speaker":[8836,6657.9],
+   "speaker_or_name":[8841,6670.0],
+   "lang":[6931,4776.1],
+   "taught":[8799,7031.7],
+   "subject":[8456,7026.5],
+   "work":[3571,1593.9],
    "section_parsha_piece":[1909,1412.5],
-   "genre":[5361,5147.1],
-   "cal":[4554,4164.1],
-   "series":[8355,6884.4],
+   "genre":[5366,5150.9],
+   "cal":[4559,4167.9],
+   "series":[8360,6888.2],
    "part":[1554,1259.7],
-   "event":[1563,3352.8],
+   "event":[1564,3356.3],
    "pass":[59,52.8]
   },
   "by_speaker":{
@@ -374,20 +371,20 @@
     "pass":[0,0.0]
    },
    "66":{
-    "rows":158,
-    "hours":296.4,
-    "speaker":[158,296.4],
-    "speaker_or_name":[158,296.4],
-    "lang":[131,226.0],
-    "taught":[155,293.1],
-    "subject":[144,280.5],
+    "rows":159,
+    "hours":300.0,
+    "speaker":[159,300.0],
+    "speaker_or_name":[159,300.0],
+    "lang":[132,229.6],
+    "taught":[156,296.7],
+    "subject":[145,284.1],
     "work":[61,55.8],
     "section_parsha_piece":[27,41.3],
-    "genre":[101,243.0],
-    "cal":[58,195.0],
-    "series":[151,279.6],
+    "genre":[102,246.6],
+    "cal":[59,198.6],
+    "series":[152,283.2],
     "part":[71,64.1],
-    "event":[48,193.9],
+    "event":[49,197.5],
     "pass":[0,0.0]
    },
    "82":{
@@ -578,18 +575,18 @@
     "pass":[0,0.0]
    },
    "9":{
-    "rows":891,
-    "hours":108.1,
-    "speaker":[891,108.1],
-    "speaker_or_name":[891,108.1],
-    "lang":[891,108.1],
-    "taught":[876,104.1],
-    "subject":[889,106.9],
-    "work":[832,93.5],
+    "rows":895,
+    "hours":108.4,
+    "speaker":[895,108.4],
+    "speaker_or_name":[895,108.4],
+    "lang":[895,108.4],
+    "taught":[880,104.4],
+    "subject":[893,107.1],
+    "work":[836,93.7],
     "section_parsha_piece":[16,15.8],
-    "genre":[812,70.3],
-    "cal":[800,64.2],
-    "series":[779,100.6],
+    "genre":[816,70.5],
+    "cal":[804,64.5],
+    "series":[783,100.8],
     "part":[24,21.3],
     "event":[9,7.2],
     "pass":[0,0.0]

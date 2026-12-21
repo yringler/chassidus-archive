@@ -181,17 +181,13 @@
   "checked_videos":12792,
   "pending_videos":0,
   "states":{
-   "compared":{
-    "videos":5,
-    "hours":3.8
-   },
    "skipped_copy":{
     "videos":2692,
     "hours":2573.8
    },
    "uploaded":{
-    "videos":10095,
-    "hours":7906.6
+    "videos":10100,
+    "hours":7910.4
    }
   },
   "groups":{
@@ -295,9 +291,9 @@
    }
   },
   "r2":{
-   "uploaded":10095,
-   "bytes":227673523851,
-   "hours":7905.1,
+   "uploaded":10100,
+   "bytes":227778473615,
+   "hours":7908.8,
    "skipped_chasidut_copies":2692
   }
  },
