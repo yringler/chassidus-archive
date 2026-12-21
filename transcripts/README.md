@@ -1,0 +1,14 @@
+# transcripts/
+
+Speech models over the archive's audio, to settle what a recording's sound can settle: first **the spoken language of every recording** in every source, then, from the first two minutes, the maamar, parsha, Likkutei Sichos sicha, day and speaker that the catalog lacks. Runs on the owner's Kaggle account (free GPU T4 ×2 and CPU sessions) from scripts here; the models and plan were chosen in [../unified/docs/transcripts-models.md](../unified/docs/transcripts-models.md). Only derived fields and short openings are committed; transcripts stay in the gitignored `raw/`.
+
+| File | What |
+|---|---|
+| [docs/bakeoff.md](docs/bakeoff.md) | Pass 0: speed on a T4 (turbo 46–50× real time), Kaggle session facts, LID accuracy per classifier and the combined rule (85% labelled, 1.4% disagreeing with the catalog on 360 rows), ASR task accuracy per model, Yiddish samples |
+| [docs/language.md](docs/language.md) | Pass 1: the primary spoken language of every recording: method, counts by source, agreement with the languages the data already had, the disagreements |
+| [docs/openings.md](docs/openings.md) | Pass 2: the rules that read the first 2 minutes (piece, Likkutei Sichos, parsha, day, speaker), with right and wrong examples |
+| [docs/apply.md](docs/apply.md) | Which field of which project each result should fill, with counts: for the main session to wire in |
+| [docs/runbook.md](docs/runbook.md) | How to run and resume the passes; the state of each; full transcripts on paid GPUs (cost and time for ~31,700 h) |
+| [data/README.md](data/README.md) | Columns of `data/lang/`, `data/openings/`, the summaries |
+| [raw/README.md](raw/README.md) | Recapture rules: the kernel, hosts and rates, windows, output format |
+| `scripts/` | `sources.py` (targets from committed data), `queue_build.py` and `gaps.py` (work lists), `kernel/asr.py` (the Kaggle kernel), `run.py` and `kg.py` (Kaggle runner; token from a file outside the repo), `outputs.py`, `build.py`, the rules `rule_lang.py`, `rule_piece.py`, `rule_ls.py`, `rule_parsha.py`, `rule_day.py`, `rule_speaker.py`, `textnorm.py`, `vocab.py`, tests `test_rules.py`, `bakeoff_eval.py` |

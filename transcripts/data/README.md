@@ -1,0 +1,63 @@
+# data/
+
+Written by `scripts/build.py` from the kernel outputs in `raw/out/` (not committed) and the other projects' committed data (read only). Sharded JSONL as in `../../unified/data/README.md` (manifest per dataset, UTF-8 without BOM, LF, lines ≤ 2,000 characters, shards ≤ 256 KB).
+
+## Keys
+
+`key` = source code × 10^13 + the source's own id:
+
+| code | `src` | `src_id` is | joins to |
+|---|---|---|---|
+| 1 | `hm`, `otzer` | unified `rid` (HM item id; otzer media id + 1,000,000) | `unified/data/recordings` `rid` |
+| 2 | `yt` | `key` | `ytchassidus/data/archive_ids` `key` |
+| 3 | `cn` | `key` | `chasidut/data/archive_ids` `key` |
+| 4 | `gu` | `key` | `gurari/data/audio/files` and `catalog/files` `key` |
+| 5 | `ba` | `key` | `baras/data/audio/files` `key` |
+| 6 | `mg` | `key` | `mgourarie/data/audio/files` `key` |
+| 7 | `zi` | `key` | `zichronos/data/recordings` `key` |
+
+`qid` is the same as text: `rid:<n>`, `yt:<n>`, `cn:<n>`, `gu:<n>`, `ba:<n>`, `mg:<n>`, `zi:<n>`.
+
+Which recordings are read: every one with audio of its own ([../scripts/sources.py](../scripts/sources.py)): HM items with an `audio_url`, otzer audio files, channel and chasidut rows that are not copies of an archive recording (`same_as_*` empty) and have audio in R2, gurari / baras / mgourarie files uploaded to R2, zichronos recordings that are not installments of another recording or same-as copies.
+
+## lang/ (key `key`): the spoken language of each recording (pass 1)
+
+One row per recording that has LID windows. Rules, thresholds and their measured accuracy: [../docs/language.md](../docs/language.md), [../docs/bakeoff.md](../docs/bakeoff.md).
+
+| Column | What |
+|---|---|
+| `key`, `qid`, `src`, `src_id` | as above |
+| `spoken_lang` | `he`, `yi` or `en`: the primary spoken language; null when the windows and the tie-break leave it open |
+| `spoken_lang_method` | `audio_lid` (the windows agree, `scripts/rule_lang.py` `audio_lid`), `asr_text` (the he/yi tie-break transcripts decided, `asr_text`), null |
+| `spoken_lang_conf` | `high` (3 windows agree, or a tie-break log-prob gap ≥ 0.15), `medium` (2 windows, or a smaller gap), null |
+| `mixed` | true when two windows vote different languages (a class that switches language, or a recording of several parts) |
+| `windows` | per window `[start_s, lang, p, ecapa_top, ecapa_p, whisper_top, whisper_p]`: the window's vote (null when it abstains) and the probability that decided it, then each classifier's top label and probability (ECAPA's Hebrew is `iw`) |
+| `lid_models` | `ecapa-voxlingua107+whisper-large-v3-turbo` (GPU lane) or `ecapa-voxlingua107+whisper-small` (CPU lane) |
+| `tiebreak` | when the tie-break ran: `lp_he_minus_yi` (mean log-prob of the Hebrew model minus the Yiddish model's), `yi_rate` (Yiddish function words per 100 in the Yiddish transcript), `en_rate` (English function words per 100); else null |
+| `data_lang`, `data_lang_method` | the language the source's data already gives, and its method (unified `spoken_lang_method`; archive_ids `spoken_lang_method`; gurari/baras `folder_name`; mgourarie `language_method`; zichronos `lang_method`), null when none |
+| `agrees` | `spoken_lang == data_lang` when both are set, else null |
+| `run` | the kernel run that read the windows |
+
+## lang_summary.json
+
+Rows by source and language, by method and confidence, `mixed` count, and `agreement`: for each source and data method, how many rows agree and how many the audio puts in another language (`he->yi` = the data says Hebrew, the audio Yiddish).
+
+## openings/ (key `key`): facts from the first 2 minutes (pass 2)
+
+One row per recording with an opening transcript. Rules: [../docs/openings.md](../docs/openings.md).
+
+| Column | What |
+|---|---|
+| `key`, `qid`, `src`, `src_id` | as above |
+| `opening`, `opening_model`, `opening_logprob`, `opening_words` | the first 200 characters of the opening transcript the rules read first (the routed language's model), the model, its mean log-prob, and the words in the 2 minutes. Third-party speech, model output: evidence, not a transcript to publish |
+| `full` | a full transcript exists in `raw/` |
+| `piece_sid`, `piece_ext_key`, `piece_method`, `piece_conf`, `piece_dibur`, `piece_evidence` | the maamar (`unified/data/pieces` sid, and the `ext_maamarim` key when the match came from an external list), method `asr_opening`, `high`/`medium`; `piece_dibur` the matched opening words (also when several years share them and no piece is chosen), `piece_evidence` the transcript's words |
+| `ls_volume`, `ls_sicha`, `ls_piece_sid`, `ls_method`, `ls_evidence` | Likkutei Sichos volume and sicha number said, and the sid when a volume and a parsha were both said |
+| `parsha`, `parsha_method`, `parsha_conf`, `parsha_evidence` | parsha sids (two for a double parsha) |
+| `cal`, `cal_method`, `cal_conf`, `cal_evidence` | the day: `cal:MM-DD` (Tishrei = 01) or a named-day sid |
+| `speaker_id`, `speaker_method`, `speaker_evidence` | a unified speaker named in an introduction, method `asr_intro` |
+| `data_piece`, `data_parsha`, `data_cal`, `data_speaker_id` | what the data has now, for comparison |
+
+## summary.json
+
+Counts of this build: rows per dataset, decided languages, filled opening fields, the runs read.

@@ -1,0 +1,17 @@
+{
+ "dataset":"openings",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":90,
+ "bytes":89098,
+ "fields":[
+  "key","qid","src","src_id","opening","opening_model","opening_logprob","opening_words","full","piece_sid","piece_ext_key","piece_method","piece_conf","piece_dibur","piece_evidence","ls_volume","ls_sicha","ls_piece_sid","ls_method","ls_evidence",
+  "parsha","parsha_method","parsha_conf","parsha_evidence","cal","cal_method","cal_conf","cal_evidence","speaker_id","speaker_method","speaker_evidence","data_piece","data_parsha","data_cal","data_speaker_id"
+ ],
+ "built_by":"transcripts/scripts/build.py",
+ "shards":[
+  {"file":"ids-10000000002413-30000000014928.jsonl","rows":90,"key_min":10000000002413,"key_max":30000000014928,"bytes":89098,"sha256":"27e64ea6f75878af8a0c6e382bcc46d95714f57eb370f67a1b88082b7982cbf7"}
+ ]
+}

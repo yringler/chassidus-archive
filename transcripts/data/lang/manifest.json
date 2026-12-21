@@ -1,0 +1,14 @@
+{
+ "dataset":"lang",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":500,
+ "rows":387,
+ "bytes":175970,
+ "fields":["key","qid","src","src_id","spoken_lang","spoken_lang_method","spoken_lang_conf","mixed","windows","lid_models","tiebreak","data_lang","data_lang_method","agrees","run"],
+ "built_by":"transcripts/scripts/build.py",
+ "shards":[
+  {"file":"ids-10000000000197-30000000014928.jsonl","rows":387,"key_min":10000000000197,"key_max":30000000014928,"bytes":175970,"sha256":"bc037e919452b2ffb8c8ab23e16a7c7086524e0e83bb446cdc9efd601190190b"}
+ ]
+}
