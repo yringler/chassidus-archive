@@ -111,6 +111,11 @@ export interface USpeaker {
   otzer_classes: number | null;
   hm_items: number | null;
   is_person: boolean;
+  /** `exact`, `strong`, `otzer_only`, `hm_only`, `override`, `ambiguous`, or `source_teacher` (2026-12-21: a teacher
+   * from another source, unified/scripts/source_speakers.py). */
+  method?: string;
+  /** The source teachers of this speaker (`baras:1`, `ytchassidus:<n>`, `chasidut:<n>`); absent in builds before 2026-12-21. */
+  source_ids?: string[];
 }
 
 export interface USubject {
@@ -801,7 +806,11 @@ export interface YArchiveIds {
   key: number;
   video_id: string;
   unified_speaker_id: number | null;
-  /** items `speaker_method`: `title_rule` (the title names one archive speaker) or `playlist` (its playlists agree on one); `''` none. */
+  /** How `unified_speaker_id` was found (2026-12-21): `items` (the items' own unified speaker), `source_teacher` (the channel's
+   * new teacher has a unified row of its own), `source_teacher_merged` (unified matched the new teacher to an existing
+   * speaker); `''` none. Absent in older builds. */
+  unified_speaker_method?: string;
+  /** items `speaker_method` (or, for a new teacher, `new_speaker_method`): `title_rule` (the title names the teacher) or `playlist` (its playlists agree on one); `''` none. */
   speaker_method: string;
   /** A teacher the archive has no speaker for (../ytchassidus/data/new_speakers.json): the name, `''` when none. */
   speaker_title: string;
@@ -1053,7 +1062,8 @@ export interface Inputs {
   workRelations: WorkRelationsVocab;
   gurari: Teacher;
   baras: Teacher;
-  /** How the sites name Rabbi Baras (`baras/sync.json` `speaker`): his names (no a"h / ע"ה, owner decision 17), and the slug his URL keeps. */
+  /** `baras/sync.json` `speaker`: the slug Rabbi Baras's URL keeps (`rabbi-baras`). His names (no a"h / ע"ה, owner decision 17)
+   * reach the sites through unified's speaker 9001, which reads the same file. */
   barasSpeaker: { name_en: string; name_he: string; slug: string };
   /** Pipeline d1-14: R' Gourarie's Telegram channel, the recordings gurari does not have. */
   mgourarie: Channel;
@@ -1073,8 +1083,6 @@ export interface Inputs {
   fileHashes: string[];
 }
 
-export const BARAS_ID = 9001;
-
 export function loadInputs(sitesRoot: string): Inputs {
   const ds = <T>(rel: string): Dataset<T> => readDataset<T>(sitesRoot, rel);
   const optDs = <T>(rel: string): Dataset<T> =>
@@ -1092,6 +1100,10 @@ export function loadInputs(sitesRoot: string): Inputs {
   const rebbes = vocabFile<{ rebbes: Vocab['rebbes'] }>('rebbes');
   const gSync = json<{ unified_speaker_id: number; artist: string }>('../gurari/sync.json');
   const bSync = json<{ artist: string; speaker?: { name_en: string; name_he: string; slug: string } }>('../baras/sync.json');
+  const speakers = ds<USpeaker>('../unified/data/speakers');
+  // Rabbi Baras is unified's source teacher `baras:1` (speaker 9001 since 2026-12-21; before, this build made his row)
+  const barasId = speakers.rows.find((s) => (s.source_ids ?? []).includes('baras:1'))?.speaker_id;
+  if (barasId === undefined) throw new Error('unified/data/speakers has no row for source teacher baras:1 (Rabbi Baras)');
   const teacher = (name: 'gurari' | 'baras', speakerId: number, artist: string): Teacher => ({
     name,
     files: ds(`../${name}/data/catalog/files`),
@@ -1102,7 +1114,7 @@ export function loadInputs(sitesRoot: string): Inputs {
   });
   return {
     recordings: ds('../unified/data/recordings'),
-    speakers: ds('../unified/data/speakers'),
+    speakers,
     subjects: ds('../unified/data/subjects'),
     subjectSources: ds('../unified/data/subject_sources'),
     series: ds('../unified/data/series'),
@@ -1129,7 +1141,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     hemshechim: vocabFile<HemshechVocab>('hemshechim'),
     workRelations: existsSync(join(sitesRoot, '../unified/data/vocab/work_relations.json')) ? vocabFile<WorkRelationsVocab>('work_relations') : { relations: [] },
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
-    baras: teacher('baras', BARAS_ID, bSync.artist),
+    baras: teacher('baras', barasId, bSync.artist),
     barasSpeaker: bSync.speaker ?? { name_en: bSync.artist, name_he: 'הרב בראס', slug: '' },
     mgourarie: {
       name: 'mgourarie',

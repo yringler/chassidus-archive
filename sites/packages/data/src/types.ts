@@ -86,7 +86,8 @@ export function workSlicePath(slug: string, part = 1): string {
   return `slices/work/${slug}${part > 1 ? `.${part}` : ''}.json`;
 }
 
-/** Rabbi Baras is not a unified speaker; the data layer gives him this id. gurari files are speaker 73 (`../gurari/sync.json`). */
+/** Rabbi Baras is unified speaker 9001, a source teacher (`source_ids` ['baras:1'], unified/scripts/source_speakers.py; the
+ * data layer made this row itself before 2026-12-21). gurari files are speaker 73 (`../gurari/sync.json`). */
 export const BARAS_SPEAKER_ID = 9001;
 
 /**
@@ -1094,7 +1095,7 @@ export interface Hemshech {
 // ---------------------------------------------------------------------------
 
 /** `Speaker.name_en_method` (data-gaps gap 18). */
-export type NameEnMethod = 'hm_author' | 'id3_artist' | 'override' | 'source';
+export type NameEnMethod = 'hm_author' | 'id3_artist' | 'override' | 'source' | 'transliteration';
 
 /** `RecordingDetail.spoken_lang_method` (data-gaps gap 14). */
 export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 'override'
@@ -1112,7 +1113,9 @@ export interface Speaker {
   /**
    * How `name_en` is known (unified `speakers.name_en_method`, data-gaps gap 18): `hm_author` (HM's English
    * name, "Reb …"), `id3_artist` (an otzer-only speaker, from its files' ID3 artist tags, "Rabbi …"),
-   * `override` (a hand decision); `source` for Rabbi Baras (his feed's artist name). Absent in the fixture.
+   * `override` (a hand decision); `source` (a source teacher's own English name: Rabbi Baras's sync.json, the
+   * @chassidus channel's English titles); `transliteration` (a source teacher with no English in its source: the
+   * Hebrew word by word, unified/scripts/source_speakers.py WORDS). Absent in the fixture.
    */
   name_en_method?: NameEnMethod | null;
   /** From `name_en`; `""` when there is none (the path is then the id alone). */
@@ -1132,7 +1135,7 @@ export interface Speaker {
   by_src: SrcCounts;
   otzer_term_ids: number[];
   hm_author_ids: number[];
-  /** Source counts from `../unified/data/speakers/`; null for Rabbi Baras. */
+  /** Source counts from `../unified/data/speakers/` (0 for a source teacher). */
   otzer_classes: number | null;
   hm_items: number | null;
 }

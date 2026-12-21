@@ -186,7 +186,7 @@ export const RecordingDetailC = obj({
 export const DetailChunkC = obj({ chunk: int, first: int, rows: arr(RecordingDetailC) });
 
 export const SpeakerC = obj({
-  id: int, name_he: nul(str), name_en: nul(str), name_en_method: nul(lit('hm_author', 'id3_artist', 'override', 'source')), slug: str, path: str, is_person: bool, recordings: int, canonical: int, hours: num,
+  id: int, name_he: nul(str), name_en: nul(str), name_en_method: nul(lit('hm_author', 'id3_artist', 'override', 'source', 'transliteration')), slug: str, path: str, is_person: bool, recordings: int, canonical: int, hours: num,
   by_src: bySrc, otzer_term_ids: arr(int), hm_author_ids: arr(int), otzer_classes: nul(int), hm_items: nul(int), total: totals,
 }, ['total', 'name_en_method']);
 
