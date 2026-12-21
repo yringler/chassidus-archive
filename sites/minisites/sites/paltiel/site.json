@@ -1,0 +1,89 @@
+{
+  "slug": "paltiel",
+  "name_from": "speaker",
+  "short_name": {"he": "ר' יוסף פלטיאל", "en": "R' Yossi Paltiel"},
+  "aka": ["Paltiel", "פלטיאל", "Inside Chassidus", "Yosef Yitzchok Paltiel"],
+  "tagline": {
+    "he": "שנת חב״ד, פרשת השבוע, התוועדויות ומאמרים, באנגלית",
+    "en": "The Chabad year, the weekly parsha, farbrengens and maamarim, in English"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "ltr",
+  "wa": {"theme": "default", "palette": "default", "brand": "indigo", "scheme": "light"},
+  "brand_key": "#34407a",
+  "fonts": ["dm-serif-display", "source-sans-3", "suez-one", "assistant"],
+  "select": {"sources": ["hm", "otzer", "chasidut", "ytchassidus"], "speaker": 42},
+  "local_date": true,
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "doors": [
+        {"href": "/year/", "label": {"en": "The Chabad year", "he": "שנת חב״ד"}, "sub": {"en": "Day by day from Tishrei: what happened, the farbrengens and the classes for each", "he": "יום אחר יום מתשרי: מה אירע, ההתוועדויות והשיעורים לכל יום"}},
+        {"href": "/parsha/", "label": {"en": "Parsha", "he": "פרשת השבוע"}, "sub": {"en": "Parsha Insights and the classes on each parsha, by chumash", "he": "Parsha Insights והשיעורים על כל פרשה, לפי חומש"}},
+        {"href": "/farbrengens/", "label": {"en": "Farbrengens", "he": "התוועדויות"}, "sub": {"en": "By the day of the year, each farbrengen with its parts in order", "he": "לפי ימי השנה, כל התוועדות עם חלקיה לפי הסדר"}},
+        {"href": "/maamarim/", "label": {"en": "Maamarim", "he": "מאמרים"}, "sub": {"en": "Torah Or, Basi Legani year by year, the Rebbe's maamarim, Samach Vov", "he": "תורה אור, באתי לגני שנה אחר שנה, מאמרי הרבי, המשך תרס״ו"}},
+        {"href": "/history/", "label": {"en": "History and the Rebbeim", "he": "תולדות ורבותינו נשיאינו"}, "sub": {"en": "The Baal Shem Tov, the Mitteler Rebbe, the Rebbe Rashab, Rebbetzin Chana, Tomchei Temimim, letters", "he": "הבעל שם טוב, אדמו״ר האמצעי, הרבי הרש״ב, הרבנית חנה, תומכי תמימים, אגרות"}},
+        {"href": "/more/", "label": {"en": "More classes", "he": "שיעורים נוספים"}, "sub": {"en": "The Rebbe's kapitel, a Chassidic glossary, bris mila and single talks", "he": "הקאפיטל של הרבי, מילון מושגים בחסידות, ברית מילה ושיחות בודדות"}},
+        {"href": "/series/", "label": {"en": "All his playlists", "he": "כל רשימות ההשמעה"}, "sub": {"en": "Every playlist as a course, in its own order, with progress", "he": "כל רשימה כקורס, לפי הסדר שלה, עם מעקב התקדמות"}}
+      ],
+      "newest": 6
+    }},
+
+    {"path": "/year/", "module": "site:year", "title": {"en": "The Chabad year", "he": "שנת חב״ד"}, "nav": {"en": "The year", "he": "השנה"},
+      "params": {
+        "intro": {"en": "The days of the Chabad calendar his classes and farbrengens are for, month by month from Tishrei. Each day opens its own page: the farbrengens first, each in its parts, then the classes. The current month is marked.", "he": "ימי לוח חב״ד שהשיעורים וההתוועדויות שלו שייכים אליהם, חודש אחר חודש מתשרי. כל יום נפתח בדף משלו: קודם ההתוועדויות, כל אחת בחלקיה, ואחר כך השיעורים. החודש הנוכחי מסומן."},
+        "untagged": ["y-dhqal5yo", "y-6ux4wscx", "y-1rx0jxo1", "y-1em9giqc", "y-6q6q2qm2"]
+      }},
+    {"path": "/year/:cal/", "module": "site:year"},
+
+    {"path": "/parsha/", "module": "site:room", "title": {"en": "Parsha", "he": "פרשת השבוע"}, "nav": {"en": "Parsha", "he": "פרשה"},
+      "params": {"by": "parsha",
+        "where": {"has": ["parsha", "parsha:*"]},
+        "series": ["y-1gihyd6w"],
+        "intro": {"en": "His Parsha Insights playlist and every other class the data places on a parsha (Torah Or maamarim among them), by chumash and parsha in the order of the Torah. Within a parsha, the earliest year first.", "he": "רשימת Parsha Insights שלו וכל שיעור אחר שהנתונים משייכים לפרשה (ביניהם מאמרי תורה אור), לפי חומש ופרשה כסדר התורה. בתוך פרשה, השנה המוקדמת קודם."}
+      }},
+
+    {"path": "/farbrengens/", "module": "site:room", "title": {"en": "Farbrengens", "he": "התוועדויות"}, "nav": {"en": "Farbrengens", "he": "התוועדויות"},
+      "params": {"by": "farbrengen",
+        "where": {"has": ["genre", "genre:farbrengen"]},
+        "intro": {"en": "His farbrengens by the day of the year they were held for, from Tishrei. A farbrengen recorded in parts is one entry, its parts in order, under the year it was held.", "he": "ההתוועדויות שלו לפי היום בשנה שבו נערכו, מתשרי. התוועדות שהוקלטה בחלקים היא פריט אחד, חלקיה לפי הסדר, תחת השנה שבה נערכה."}
+      }},
+
+    {"path": "/maamarim/", "module": "site:room", "title": {"en": "Maamarim", "he": "מאמרים"}, "nav": {"en": "Maamarim", "he": "מאמרים"},
+      "params": {"by": "maamar",
+        "where": {"any": [{"has": ["genre", "genre:maamar"]}, {"has": ["work", "work:torah_or"]}]},
+        "series": ["y-16xq59fq", "y-7aiguhup", "y-88iegaca"],
+        "intro": {"en": "Maamarim explained class by class: the Alter Rebbe's Torah Or by parsha, then the maamarim of the Rebbe and the Rebbe Rashab by the year they were said, among them Basi Legani of almost every year from 5711. A maamar taught over several classes is listed in its playlist's order.", "he": "מאמרים בביאור שיעור אחר שיעור: תורה אור של אדמו״ר הזקן לפי פרשה, ואחר כך מאמרי הרבי והרבי הרש״ב לפי השנה שבה נאמרו, וביניהם באתי לגני של כמעט כל שנה מתשי״א. מאמר שנלמד בכמה שיעורים מופיע לפי סדר הרשימה שלו."}
+      }},
+
+    {"path": "/history/", "module": "site:room", "title": {"en": "History and the Rebbeim", "he": "תולדות ורבותינו נשיאינו"},
+      "params": {"by": "playlist",
+        "where": {"any": [{"has": ["persons", "person:*"]}, {"all": [{"eq": ["series_id", "y-dhqal5yo"]}, {"not": {"occasion": "*"}}]}]},
+        "series": ["y-195kx45", "y-bi6oc7cj", "y-69kqhafw", "y-b7d8dap5", "y-diupesv8"],
+        "intro": {"en": "His courses on the lives of the Baal Shem Tov and the Rebbeim, on Tomchei Temimim and on the letters between the Frierdiker Rebbe and the Rebbe; and the classes of his Special Days playlist whose day the data does not give yet, most of them lives of the Rebbeim and their families. Talks for a day the data does give are on the year's pages.", "he": "הקורסים שלו על חיי הבעל שם טוב ורבותינו נשיאינו, על תומכי תמימים ועל האגרות בין הרבי הריי״צ והרבי; והשיעורים מרשימת הימים המיוחדים שלו שהנתונים עוד לא מציינים את יומם, רובם תולדות רבותינו ובני משפחותיהם. שיחות ליום שהנתונים כן מציינים נמצאות בדפי השנה."}
+      }},
+
+    {"path": "/more/", "module": "site:room", "title": {"en": "More classes", "he": "שיעורים נוספים"},
+      "params": {"by": "playlist", "rest": true,
+        "intro": {"en": "Every class that is on none of the pages above (each is also on its playlist's page): the Rebbe's kapitel of Tehillim, the Chassidic glossary, bris mila, simcha, and single talks, by playlist.", "he": "כל שיעור שאינו באף אחד מהדפים שלמעלה (כל אחד נמצא גם בדף הרשימה שלו): הקאפיטל של הרבי בתהילים, מילון המושגים בחסידות, ברית מילה, שמחה, ושיחות בודדות, לפי רשימה."}
+      }},
+
+    {"path": "/series/", "module": "site:series", "title": {"en": "Playlists", "he": "רשימות השמעה"}, "nav": {"en": "Playlists", "he": "רשימות"},
+      "params": {
+        "intro": {"en": "Almost all of these classes come from the @chassidus YouTube channel, where he posts them in playlists. Each playlist here is a course you can play through, with your progress kept on this device.", "he": "כמעט כל השיעורים כאן באים מערוץ היוטיוב ‎@chassidus, שבו הם מסודרים ברשימות השמעה. כל רשימה כאן היא קורס שאפשר לשמוע ברצף, וההתקדמות נשמרת במכשיר זה."},
+        "shapes": [
+          {"key": "recurring", "title": {"en": "Weekly and through the year", "he": "שבועי ולאורך השנה"}},
+          {"key": "occasion", "title": {"en": "For a day of the year", "he": "ליום בשנה"}},
+          {"key": "course", "title": {"en": "Courses on a maamar", "he": "קורסים על מאמר"}},
+          {"key": "topic", "title": {"en": "Topics", "he": "נושאים"}},
+          {"key": "section", "title": {"en": "Chapters of Tehillim", "he": "פרקי תהילים"}},
+          {"key": "collection", "title": {"en": "Collections", "he": "אוספים"}},
+          {"key": "", "title": {"en": "From other sources", "he": "ממקורות אחרים"}}
+        ]
+      }},
+    {"path": "/series/:key/", "module": "site:series"},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
+  ]
+}

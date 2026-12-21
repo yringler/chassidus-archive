@@ -1,0 +1,126 @@
+/* paltiel: a Chabad luach on the wall (docs/minisites/paltiel.md). Deep indigo ink on warm calendar
+   paper, one gold accent for "this month", what is playing and progress. DM Serif Display for English
+   headings, Suez One for Hebrew headings, Source Sans 3 / Assistant for the body. Signature: the
+   twelve-month strip on the home page and the month pages of /year/, the current month tabbed in gold. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "DM Serif Display", "Suez One", Georgia, serif;
+  --wa-font-family-longform: "Source Sans 3", "Assistant", system-ui, sans-serif;
+  --wa-font-family-body: "Source Sans 3", "Assistant", system-ui, sans-serif;
+  --wa-font-size-scale: 1.03;
+  --wa-font-weight-heading: 400;
+  --wa-border-radius-scale: 0.6;
+  --ms-column: 60rem;
+  --pt-ink: #34407a;
+  --pt-gold: #b8860b;
+  --pt-gold-soft: #f3e3b5;
+  --pt-on-ink: #f6f1e4;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #fbf8f1;
+  --wa-color-surface-raised: #ffffff;
+  --wa-color-surface-lowered: #f1ece0;
+  --wa-color-surface-border: #ddd5c3;
+  --wa-color-text-normal: #1f2238;
+  --wa-color-text-quiet: #5a5d70;
+  --wa-color-text-link: #2f3b85;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #13151f;
+  --wa-color-surface-raised: #1b1e2b;
+  --wa-color-surface-lowered: #0e1018;
+  --wa-color-surface-border: #2f3346;
+  --wa-color-text-normal: #ece8dc;
+  --wa-color-text-quiet: #a9abbb;
+  --wa-color-text-link: #aab6f5;
+  --pt-ink: #222a55;
+  --pt-gold: #e0b04a;
+  --pt-gold-soft: #3a3018;
+}
+:lang(he) h1, :lang(he) h2, :lang(he) h3, .ui-he h1, h1 .ui-he, h2 .ui-he, h3 .ui-he { font-family: "Suez One", "Assistant", serif; }
+h1, h2 { letter-spacing: 0.005em; }
+a { text-underline-offset: 0.18em; }
+
+/* Header: an indigo band with a gold rule, like the top of a wall calendar. */
+.ms-header { background: var(--pt-ink); color: var(--pt-on-ink); border-block-end: 4px solid var(--pt-gold); }
+.ms-header a, .ms-header .ms-brand, .ms-header .ms-tool { color: var(--pt-on-ink); }
+.ms-header .ms-tool { border-color: rgb(246 241 228 / .45); }
+.ms-header :focus-visible { outline-color: var(--pt-on-ink); }
+.ms-nav a[aria-current] { text-decoration-color: var(--pt-gold); text-decoration-thickness: 3px; }
+
+.ms-row.is-playing, .ms-row[aria-current="true"] { box-shadow: inset 4px 0 0 var(--pt-gold); }
+progress { accent-color: var(--pt-gold); }
+
+/* Hero, with his own site as a button-like link. */
+.pt-hero { padding-block: var(--wa-space-l) var(--wa-space-m); border-block-end: 1px solid var(--wa-color-surface-border); margin-block-end: var(--wa-space-l); }
+.pt-hero h1 { font-size: var(--wa-font-size-4xl); line-height: 1.08; margin: 0; color: var(--pt-ink); }
+.wa-dark .pt-hero h1 { color: var(--wa-color-text-normal); }
+.pt-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); margin: 0 0 var(--wa-space-2xs); }
+.pt-hero .ms-tagline { font-size: var(--wa-font-size-l); max-inline-size: 42rem; margin-block: var(--wa-space-xs); }
+.pt-stats { color: var(--wa-color-text-quiet); margin-block: 0 var(--wa-space-m); }
+.pt-own a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .4em; text-decoration: none; padding: .45rem 1rem; border-radius: 999px; border: 2px solid var(--pt-gold); color: var(--wa-color-text-normal); background: var(--pt-gold-soft); }
+.pt-own a:hover { border-color: var(--pt-ink); }
+.pt-own strong { font-weight: 700; }
+.pt-host { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.wa-dark .pt-own a { border-color: var(--pt-gold); }
+
+/* Doors: calendar cards with an ink top edge. */
+.pt-doors .ms-door { border-block-start: 4px solid var(--pt-ink); }
+.wa-dark .pt-doors .ms-door { border-block-start-color: #7480c9; }
+
+/* The twelve months. */
+.pt-year { margin-block: var(--wa-space-xl); }
+.pt-year h2 { margin-block-end: var(--wa-space-2xs); }
+.pt-year .pt-mo { list-style: none; padding: 0; margin: var(--wa-space-s) 0 0; display: grid; gap: var(--wa-space-xs); grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); }
+.pt-mo a, .pt-mo-empty { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: .55rem .75rem; border: 1px solid var(--wa-color-surface-border); border-block-start: 3px solid var(--pt-ink); border-radius: var(--wa-border-radius-m); background: var(--wa-color-surface-raised); text-decoration: none; color: var(--wa-color-text-normal); }
+.wa-dark .pt-mo a, .wa-dark .pt-mo-empty { border-block-start-color: #7480c9; }
+.pt-mo-empty { color: var(--wa-color-text-quiet); background: transparent; }
+.pt-mo-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-m); }
+.pt-mo-n { font-variant-numeric: tabular-nums; color: var(--wa-color-text-quiet); }
+.pt-mo a:hover { border-color: var(--pt-gold); }
+html[data-month="01"] .pt-mo [data-month="01"] a, html[data-month="02"] .pt-mo [data-month="02"] a, html[data-month="03"] .pt-mo [data-month="03"] a,
+html[data-month="04"] .pt-mo [data-month="04"] a, html[data-month="05"] .pt-mo [data-month="05"] a, html[data-month="06"] .pt-mo [data-month="06"] a,
+html[data-month="13"] .pt-mo [data-month="06"] a,
+html[data-month="07"] .pt-mo [data-month="07"] a, html[data-month="08"] .pt-mo [data-month="08"] a, html[data-month="09"] .pt-mo [data-month="09"] a,
+html[data-month="10"] .pt-mo [data-month="10"] a, html[data-month="11"] .pt-mo [data-month="11"] a, html[data-month="12"] .pt-mo [data-month="12"] a {
+  border-color: var(--pt-gold); border-block-start-width: 6px; background: var(--pt-gold-soft);
+}
+
+/* /year/: month pages of a luach. */
+.pt-months { display: grid; gap: var(--wa-space-m); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.pt-month { border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--pt-ink); border-radius: var(--wa-border-radius-m); padding: var(--wa-space-s) var(--wa-space-m); background: var(--wa-color-surface-raised); }
+.wa-dark .pt-month { border-block-start-color: #7480c9; }
+.pt-month h2 { font-size: var(--wa-font-size-xl); margin: 0 0 var(--wa-space-xs); display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
+.pt-month h2 .ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.pt-now { display: none; font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-xs); text-transform: uppercase; letter-spacing: .08em; padding: .1rem .5rem; border-radius: 999px; background: var(--pt-gold); color: #1d1500; }
+html[data-month="01"] .pt-month[data-month="01"], html[data-month="02"] .pt-month[data-month="02"], html[data-month="03"] .pt-month[data-month="03"],
+html[data-month="04"] .pt-month[data-month="04"], html[data-month="05"] .pt-month[data-month="05"], html[data-month="06"] .pt-month[data-month="06"],
+html[data-month="13"] .pt-month[data-month="06"],
+html[data-month="07"] .pt-month[data-month="07"], html[data-month="08"] .pt-month[data-month="08"], html[data-month="09"] .pt-month[data-month="09"],
+html[data-month="10"] .pt-month[data-month="10"], html[data-month="11"] .pt-month[data-month="11"], html[data-month="12"] .pt-month[data-month="12"] { border-color: var(--pt-gold); border-block-start-width: 6px; }
+html[data-month="01"] .pt-month[data-month="01"] .pt-now, html[data-month="02"] .pt-month[data-month="02"] .pt-now, html[data-month="03"] .pt-month[data-month="03"] .pt-now,
+html[data-month="04"] .pt-month[data-month="04"] .pt-now, html[data-month="05"] .pt-month[data-month="05"] .pt-now, html[data-month="06"] .pt-month[data-month="06"] .pt-now,
+html[data-month="13"] .pt-month[data-month="06"] .pt-now,
+html[data-month="07"] .pt-month[data-month="07"] .pt-now, html[data-month="08"] .pt-month[data-month="08"] .pt-now, html[data-month="09"] .pt-month[data-month="09"] .pt-now,
+html[data-month="10"] .pt-month[data-month="10"] .pt-now, html[data-month="11"] .pt-month[data-month="11"] .pt-now, html[data-month="12"] .pt-month[data-month="12"] .pt-now { display: inline-block; }
+.pt-occ-l { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
+.pt-occ-l li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; }
+.pt-occ-l .ms-n { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.pt-farb-n { color: var(--wa-color-text-quiet); }
+.pt-gapbox { margin-block-start: var(--wa-space-xl); padding: var(--wa-space-m); border: 1px dashed var(--wa-color-surface-border); border-radius: var(--wa-border-radius-m); }
+.pt-gapbox h2 { font-size: var(--wa-font-size-l); margin-block-start: 0; }
+
+/* Lists, groups, playlists. */
+.pt-intro { max-inline-size: 46rem; font-size: var(--wa-font-size-m); }
+.pt-gsub, .pt-gap { color: var(--wa-color-text-quiet); max-inline-size: 46rem; }
+.pt-sub { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-m) var(--wa-space-2xs); display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; border-block-end: 1px solid var(--wa-color-surface-border); padding-block-end: .15rem; }
+.pt-sub .ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); color: var(--wa-color-text-quiet); }
+.pt-pl-all { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); margin-inline-start: auto; }
+.pt-pl-l { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.pt-pl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; padding-block: .3rem; border-block-end: 1px dotted var(--wa-color-surface-border); }
+.pt-pl .ms-n, .pt-q { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); font-family: var(--wa-font-family-body); }
+.pt-chips { margin-block: 0 var(--wa-space-m); }
+.pt-chip { display: inline-block; padding: .2rem .8rem; border: 1px solid var(--pt-ink); border-radius: 999px; text-decoration: none; }
+.wa-dark .pt-chip { border-color: var(--wa-color-text-link); }
+.pt-own-about a { margin-block: var(--wa-space-s); }
+.pt-mo > li, .pt-occ-l > li, .pt-pl-l > li { margin-inline-start: 0; }
+.ui-he.pt-kicker, .pt-kicker .ui-he, .pt-now .ui-he { letter-spacing: 0; }
