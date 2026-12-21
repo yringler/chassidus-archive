@@ -124,6 +124,10 @@
    "about": "transcript priority: scoring, reasons with weights and trust, counts and hours, top 100"
   },
   {
+   "path": "docs/transcripts-models.md",
+   "about": "transcription models (research, 2026-12-21): ivrit-ai whisper-large-v3-turbo-ct2 for Hebrew, yi-whisper-large-v3-turbo-ct2 for Yiddish, stock large-v3-turbo for English; language ID (VoxLingua107 ECAPA + folded Whisper vote + he/yi likelihood tie-break + function words); Kaggle T4x2 throughput; pass plan; what transcripts can and can't settle; Kaggle API setup"
+  },
+  {
    "path": "docs/series-order.md",
    "about": "series span and rank (pipeline d1-9): start and end section of each series from its members' sections in book order, span_method members/scope, series_ord by speaker, work, start, series_no, size; counts; Reb Yoel Kahn's Likkutei Amarim series; why teacher folders are not ranked"
   },
