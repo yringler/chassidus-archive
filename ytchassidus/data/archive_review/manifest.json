@@ -1,0 +1,22 @@
+{
+ "dataset":"archive_review",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":1744,
+ "bytes":300644,
+ "fields":["key","kind","item_key","detail","ids"],
+ "built_by":"ytchassidus/scripts/archive_ids.py",
+ "shards":[
+  {"file":"ids-207614541-133701546427.jsonl","rows":200,"key_min":207614541,"key_max":133701546427,"bytes":34647,"sha256":"2f56f1502ccc51c81ea2338814d39e01737ee7198470108d5d2df416322147d3"},
+  {"file":"ids-134770111404-255742107727.jsonl","rows":200,"key_min":134770111404,"key_max":255742107727,"bytes":34533,"sha256":"6bef5a18f2df16b8ca219e78dcc159d57cd4f1b659dd9e1f17a1670627c0d368"},
+  {"file":"ids-256725982099-384541378970.jsonl","rows":200,"key_min":256725982099,"key_max":384541378970,"bytes":34182,"sha256":"2aafcf0b4e57068b62766047af08e44ae17b56f04a6c95c18bec3781348782c2"},
+  {"file":"ids-384664051361-519773242164.jsonl","rows":200,"key_min":384664051361,"key_max":519773242164,"bytes":35340,"sha256":"cf5ee6cf23501c442abab65fbcdd2b21017da52ae36028aed7ebd77e27b89e9f"},
+  {"file":"ids-520002344055-639838394216.jsonl","rows":200,"key_min":520002344055,"key_max":639838394216,"bytes":33935,"sha256":"c7855ff46b88c63e890c14ef0401855c2ab7a1cd9dea32b5110d7eebbda398d2"},
+  {"file":"ids-641921474997-754846833378.jsonl","rows":200,"key_min":641921474997,"key_max":754846833378,"bytes":34089,"sha256":"5423143e5b663c09236760ce79464fc36068ac93e76f33bd024cf7fd81593593"},
+  {"file":"ids-755149795027-879887712261.jsonl","rows":200,"key_min":755149795027,"key_max":879887712261,"bytes":34770,"sha256":"cc56d63f19ea10c496082fe5f1776c01471f3897437a56fe0f8939030a8d3ee0"},
+  {"file":"ids-880500197751-1017388025687.jsonl","rows":200,"key_min":880500197751,"key_max":1017388025687,"bytes":34359,"sha256":"d6ed7ecec1dca63cab4645273ff28d883f2ec1210f39bae734058809504362b1"},
+  {"file":"ids-1017906543211-1098581782792.jsonl","rows":144,"key_min":1017906543211,"key_max":1098581782792,"bytes":24789,"sha256":"6e6acd8ed16f1c672c3579dddf43264df11fac49240faf822add1cae0ae11ad3"}
+ ]
+}
