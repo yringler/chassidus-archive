@@ -251,7 +251,13 @@ def en_variants(speakers):
 
 
 def speaker_variants(speakers):
-    """{normalised variant: ('u', speaker_id) | ('n', new_speaker id)}; Hebrew keys in norm form, English in enorm."""
+    """{normalised variant: ('u', speaker_id) | ('n', new_speaker id)}; Hebrew keys in norm form, English in enorm.
+
+    Since 2026-12-21 unified has a speaker row for most of NEW_SPEAKERS (method `source_teacher`, `source_ids`
+    ['ytchassidus:<n>']). Those rows are left out here: NEW_SPEAKERS keeps finding them with every spelling, and
+    archive_ids.py maps the new speaker to its unified id. Source teachers from other sources stay in."""
+    speakers = [r for r in speakers if not (r.get('method') == 'source_teacher'
+                                            and any(x.startswith('ytchassidus:') for x in r.get('source_ids') or []))]
     v = {k: ('u', sid) for k, sid in _chasidut.speaker_variants(speakers).items()}
     v.update({k: ('u', sid) for k, sid in en_variants(speakers).items()})
     for name, sid in ALIASES.items():

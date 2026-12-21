@@ -46,8 +46,8 @@ SAME_SRCS = ('hm', 'otzer', 'chasidut', 'gurari', 'zichronos', 'baras', 'mgourar
 LANG_MIN_ROWS, LANG_MIN_SHARE = CA.LANG_MIN_ROWS, CA.LANG_MIN_SHARE
 SERIES_MAX = 400            # AGENTS.md: no list past 2 pages of 200; a larger playlist-speaker series is split by upload year
 
-COLS = ['key', 'video_id', 'unified_speaker_id', 'speaker_method', 'speaker_title', 'speaker_title_method', 'speaker_name',
-        'new_speaker'] + FACETS + [
+COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'speaker_method', 'speaker_title',
+        'speaker_title_method', 'speaker_name', 'new_speaker'] + FACETS + [
     'subject_methods', 'subject_method', 'playlist_pn', 'series_key', 'series_method', 'series_pos', 'part_no',
     'part_no_method', 'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
     'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'duration_s', 'quality', 'audio_status', 'audio_url',
@@ -157,6 +157,15 @@ def build():
     audio = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'audio_pass'))}
     overlap = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'overlap_items'))}
     new_spk = {s['new_speaker']: s for s in read_json(os.path.join(DATA, 'new_speakers.json'))}
+    # the channel's new teachers in unified (2026-12-21, unified/scripts/source_speakers.py): a row of their own
+    # (`source_teacher`) or merged into an existing speaker (`source_teacher_merged`); held ones are not listed
+    new_unified = {}
+    for s in shards.read_shards(os.path.join(UDATA, 'speakers')):
+        for x in s.get('source_ids') or []:
+            src, _, local = x.partition(':')
+            if src == 'ytchassidus':
+                new_unified[int(local)] = (s['speaker_id'],
+                                           'source_teacher' if s['method'] == 'source_teacher' else 'source_teacher_merged')
     subject_rows = shards.read_shards(os.path.join(UDATA, 'subjects'))
     known = {r['sid'] for r in subject_rows}
     parent_sid = {r['sid']: r['parent_sid'] for r in subject_rows}
@@ -213,12 +222,18 @@ def build():
         pls = [(pl_by_id[pid]['pn'], pos) for pid, pos in (it['playlists'] or []) if pid in pl_by_id]
         # ---- speaker: the items' (title rule, else the playlist's teacher); a new teacher is a name, not a speaker id
         spk = it['speaker_id']
+        spk_method, spk_umethod = it['speaker_method'] or '', 'items' if spk is not None else ''
         ns = new_spk.get(it['new_speaker']) if it['new_speaker'] else None
         stitle = (ns['name_he'] or ns['name_en']) if ns else ''
         stitle_method = f'new_speaker_{it["new_speaker_method"]}' if ns else ''
+        if spk is None and ns and it['new_speaker'] in new_unified:
+            spk, spk_umethod = new_unified[it['new_speaker']]
+            spk_method = it['new_speaker_method']
+            stats['speaker_' + spk_umethod] += 1
         if it.get('speakers_named'):
             review.append(('speaker_several', n, 'the title names speakers ' + ','.join(map(str, it['speakers_named'])), []))
-        spk_key = str(spk) if spk is not None else (f'n{it["new_speaker"]}' if ns else '0')
+        # series keys stay on the channel's own teacher number, so they do not move when unified adds the teacher
+        spk_key = str(it['speaker_id']) if it['speaker_id'] is not None else (f'n{it["new_speaker"]}' if ns else '0')
 
         # ---- subjects: the playlists (hand map, else rule), then the title for facets still empty
         sm = {}
@@ -372,7 +387,8 @@ def build():
         skey = f'pl:{pick[0]}:{spk_key}' if pick else ''
         part = CR.chelek_part(it['title'])
         rows.append({
-            'key': n, 'video_id': it['video_id'], 'unified_speaker_id': spk, 'speaker_method': it['speaker_method'] or '',
+            'key': n, 'video_id': it['video_id'], 'unified_speaker_id': spk, 'unified_speaker_method': spk_umethod,
+            'speaker_method': spk_method,
             'speaker_title': stitle, 'speaker_title_method': stitle_method, 'speaker_name': stitle,
             'new_speaker': it['new_speaker'], **fac, 'subject_methods': sm, 'subject_method': smethod,
             'playlist_pn': pick[0] if pick else None, 'series_key': skey,
@@ -427,7 +443,8 @@ def build():
             'key': IDS.hash_key('ytchassidus-series|' + skey), 'series_key': skey,
             'name': p['title'] + (f' ({yr})' if yr else ''), 'name_method': 'playlist_title' + ('_upload_year' if yr else ''),
             'pn': pn, 'playlist_id': p['playlist_id'], 'playlist_title': p['title'],
-            'speaker_id': int(sk) if sk.isdigit() and sk != '0' else None,
+            'speaker_id': int(sk) if sk.isdigit() and sk != '0' else (
+                new_unified.get(int(sk[1:]), (None,))[0] if sk.startswith('n') else None),
             'new_speaker': int(sk[1:]) if sk.startswith('n') else None, 'sids': sids, 'members': len(mem),
             'hours': round(sum(by_n[r['key']]['duration_s'] or 0 for r in mem) / 3600, 1),
             'first_upload': ups[0], 'last_upload': ups[-1], 'order_method': 'playlist_position',
@@ -534,6 +551,7 @@ def summarize(rows, series, rv, stats, lang_check, by_n, pl_info, new_spk):
                       'none': sum(1 for i in pl_info.values() if not i['method']),
                       'shapes': dict(sorted(collections.Counter(i['shape'] for i in pl_info.values()).items()))},
         'speaker_method': dict(sorted(collections.Counter(r['speaker_method'] or ('new_speaker' if r['new_speaker'] else 'none') for r in rows).items())),
+        'unified_speaker_method': dict(sorted(collections.Counter(r['unified_speaker_method'] or ('new_speaker_held' if r['new_speaker'] else 'none') for r in rows).items())),
         'subject_method': {k[8:]: v for k, v in sorted(stats.items()) if k.startswith('subject_')},
         'sids_by_method': dict(sorted(collections.Counter(m for r in rows for m in r['subject_methods'].values()).items())),
         'facet_rows': {f: sum(1 for r in rows if r[f]) for f in FACETS},

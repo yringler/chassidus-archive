@@ -36,7 +36,7 @@ The audio pass (`data/audio_pass/`, [overlap.md](overlap.md)) compared every vid
 
 | Field | Source | Method values (counts of 12,792) |
 |---|---|---|
-| speaker | items `unified_speaker_id` (the title rule, else the playlist's teacher; [speakers.md](speakers.md)) | `title_rule` 9,235 (`text_name` in the sites), `playlist` 305 (`source`), none 3,252, of which 2,139 name one of the 78 teachers the archive does not have (`speaker_name`, method `new_speaker_title_rule` / `new_speaker_playlist`) |
+| speaker | items `unified_speaker_id` (the title rule, else the playlist's teacher; [speakers.md](speakers.md)); for a video whose teacher is one of the channel's 78 new teachers, that teacher's unified speaker (since 2026-12-21, decision 1 below) | `speaker_method` (how the teacher was found): `title_rule` 11,351 (`text_name` in the sites), `playlist` 323 (`source`), none 1,118. `unified_speaker_method` (how the id was reached): `items` 9,540; `source_teacher` 2,060 (the new teacher's own unified row, ids 10001–10078); `source_teacher_merged` 74 (unified matched the teacher to an existing speaker); none 1,118, of which 5 name a teacher held for review and keep only the name (`speaker_name`, method `new_speaker_title_rule` / `new_speaker_playlist`) |
 | subjects (rebbe, work, section, parsha, cal, year, genre, topics, persons, piece) | every playlist of the video: by `archive_map.json` (`playlist_map`), else by rule from the playlist title (`playlist_rule`); then Hayom Yom days from the title (`title_day`), the title classifier for facets still empty (`title_classifier`), a genre word (`title_genre_word`), parents (`subject_parent`, `work_parent`, `work_rebbe`, `work_genre`) and a farbrengen's year (`farbrengen_class_year`) | `subject_methods` per sid. Per video, `subject_method`: `playlist_rule` 7,495, `playlist_map` 1,480, `title_classifier` 2,160, `title_genre_word` 175, none 1,482. Playlists: 72 by the map, 384 by rule, 68 with none |
 | series | the video's playlist (the teacher's own playlist, else the smallest) and its speaker, in playlist order; a series of more than 400 splits by upload year | `series_method` `playlist_title` / `playlist_title_upload_year`; 1,869 series, 11,153 rows in one, largest 366. `shape` from the map or `ingest_rules.shape_rule` |
 | part order | `series_pos` = position in the playlist; `part_no` = the last "חלק n" of the title | `title_chelek` 2,966 |
@@ -113,6 +113,8 @@ Each field column is the share of hours that has it, over the 9,517 rows that en
 | Nobody named | 694 | 857.5 | 0% | 28% | 88% | 92% | 7% | 80% | 72% | 85% | 5% | 66% |
 | **All new recordings** | 9,517 | 7,517.8 | 89% | 52% | 91% | 93% | 21% | 68% | 55% | 92% | 17% | 43% |
 
+Since 2026-12-21 the new teachers are archive speakers (decision 1), so a speaker id, not only a name, covers 6,648 of the 7,518 new hours (88%; 5,431 h before). The table above is from before: its "New teachers" row is now 68 speakers of their own and 8 merged into the speakers above them. Three of them have more than 70 new hours: 10001 Rabbi Yaakov Winner (239 videos, 122.9 h), 10002 Rabbi Yosef Katzman (439, 98.0 h) and 10003 Rabbi Meir Ashkenazi (105, 75.8 h); `archive_ids.json` `coverage_new_recordings` has the rows.
+
 The weakest field is language, at 52% of hours. Its main gaps are Wechter, Kahn, Gluckowski, Segal and Gurary, whose videos have no language word and no archive majority. The audio language check (chasidut's `audio_check` method) would close it.
 
 `work` is low by nature: most of the channel is farbrengens, sichos and topical classes, not a sefer.
@@ -132,11 +134,11 @@ Gaps in the vocabulary (`archive_map.json` `gaps`):
 - interviews and memories of a person (no genre for them);
 - the 39 melachos and halacha subjects below `topic:halacha`;
 - Maharal and Shaar HaEmunah;
-- the 78 new teachers.
+- the 78 new teachers (since 2026-12-21 unified speakers, decision 1 below).
 
 ## Owner decisions
 
-1. **The 78 new teachers** (2,139 videos, 1,331 h): add them to unified's speakers, or keep them as source-local speakers as Baras is? Until then they have no speaker page. Their name is in `speaker_name`, and the sites show it on the recording.
+1. **The 78 new teachers** (2,139 videos, 1,331 h). **Answered (owner, 2026-12-21): "add them as archive speakers, along with Baras."** Done in unified (`unified/scripts/source_speakers.py`, [../../unified/docs/speakers.md](../../unified/docs/speakers.md) "Source teachers"): 68 are speakers of their own (ids 10,000 + `new_speaker`, `method` `source_teacher`), 8 were the same person as an existing speaker and are merged into it (Goldberg 120, Weiss 1557, Gurevitch 127, Ginsberg 118, Dmichovsky 1552, Pevzner 55, Landau 142, Nemenov 151), and 2 are held for the owner (32 יוסף יצחק גולדברג, maybe 120; 72 יהודה לייב שפירא, maybe 12). Rabbi Baras is unified speaker 9001 too, and video.chasidut.net's 23 unmatched teacher names went through the same rule (18 new speakers, 5 held). `archive_ids.py` points the videos at them (`unified_speaker_method`).
 2. **Mini-sites:** `DEFAULT_SOURCES` (`sites/minisites/build/select.ts`) is hm, otzer and chasidut, so no mini-site shows the channel yet. Add `ytchassidus`?
 3. **Six speakers newly over 250 h** (above): do any of them get a mini-site?
 4. **The R2 layout:** the audio plays from `ytchassidus/staging/<video_id>.mp3`. A readable layout (INGESTING.md §4) means moving the copies and changing `audio_url`. The `audio_url_method` `r2_staging` marks what has to move.
