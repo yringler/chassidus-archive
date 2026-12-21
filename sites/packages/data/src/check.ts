@@ -113,7 +113,7 @@ export const ChasidutFieldsC = obj({
     'dibur_subcategory', 'dibur_title', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar', 'piece_section', 'category_genre',
     'dibur_subcategory_variant', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_subcategory_speaker', 'dibur_title_other_section', 'title_section')),
   quality: arr(lit('stub', 'deleted', 'no_audio', 'duplicate')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),
-  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check'), tier: lit('A', 'B') })),
+  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'event_parts'), tier: lit('A', 'B') })),
 }, ['speaker_title', 'speaker_name']);
 /** `RecordingDetail.ytchassidus` (2026-12-21). */
 export const YtchassidusFieldsC = obj({

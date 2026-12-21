@@ -277,6 +277,10 @@ GAP10_APART = [(1013259, 1013273)]
 CREDIT_A = {1006683: 2839, 1006684: 2853, 1008954: 2587, 1008961: 2591, 1009068: 2673, 1008279: 3177,
             1008881: 2695, 1009295: 2441}
 CREDIT_NOT_A = [1006318, 1008943]
+# --- hm_long_offset (pairing.py, 2026-12-21): Reb Noson Gurary's Tanya ch. 1 parts 2-4, HM 11-12 s longer (owner: "yeah,
+# same"). Not tier A: R' Yaakov Landau's Tanya ch. 1 part 1 (1006229 / HM 6238, +7 s: outside the band, left for the owner).
+LONG_A = {1009312: 5959, 1009313: 5960, 1009314: 5961}
+LONG_NOT_A = [1006229]
 
 
 def check_anchors():
@@ -320,6 +324,13 @@ def check_anchors():
     for rid in CREDIT_NOT_A:
         if by_rid[rid]['tier'] == 'A':
             errs.append(f'hm_credit_offset: {rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
+    for rid, h in LONG_A.items():
+        if (by_rid[rid]['hm_item_id'], by_rid[rid]['tier'], by_rid[rid]['method']) != (h, 'A', 'hm_long_offset'):
+            errs.append(f'hm_long_offset: {rid}->{h} should be tier A by hm_long_offset; got '
+                        f'{by_rid[rid]["hm_item_id"]} tier {by_rid[rid]["tier"]} {by_rid[rid]["method"]}')
+    for rid in LONG_NOT_A:
+        if by_rid[rid]['tier'] == 'A':
+            errs.append(f'hm_long_offset: {rid} must not be tier A (-> {by_rid[rid]["hm_item_id"]})')
     cl = load('clusters') or []
     of = {x: c for c in cl for x in c['member_rids']}
     for grp in GAP10_SAME_CLUSTER:

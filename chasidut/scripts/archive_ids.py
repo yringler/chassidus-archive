@@ -776,6 +776,7 @@ def build():
                       {it['key']: it['subcategory_ids'][0] for it in items if it['subcategory_ids']})
     courses_of(rows, subject_rows, list(shards.read_shards(os.path.join(UDATA, 'courses'))), stats,
                {m['sid']: m['label_he'] for m in PL.minted_rows()})
+    ev_summary = event_parts(rows, review, stats)
     rv = [dict(zip(REVIEW_COLS, (IDS.hash_key(f'{k}|{ik}'), k, ik, d, rids))) for k, ik, d, rids in review]
     rv.sort(key=lambda r: r['key'])
     assert len({r['key'] for r in rv}) == len(rv)
@@ -869,9 +870,97 @@ def build():
                   'events': len({r['event_key'] for r in rows if r['event_key']}),
                   'split_keys': stats['event_split']},
         'review': dict(sorted(collections.Counter(r['kind'] for r in rv).items())),
+        'event_parts': ev_summary,
     }
     shards.write_small_json(os.path.join(DATA, 'archive_ids.json'), summary)
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:4000])
+
+
+WEAK = ('stub', 'deleted', 'duplicate', 'no_audio')     # counted nowhere by the sites: not a copy, not a target
+
+
+def archive_farbrengens():
+    """The archive's (otzer and HM) farbrengen rows the sites count, by source, for unified pairing.event_pairs:
+    {src: {rid: {'keys', 'dur', 'part'}}}, and each rid's tier-A cluster id. A row in a tier-A cluster counts only as
+    its canonical row. The class year is unified recording_dates `taught_year`."""
+    canon, cluster_of = {}, {}
+    for c in shards.read_shards(os.path.join(UDATA, 'clusters')):
+        if c['tier'] == 'A':
+            for r in c['member_rids']:
+                cluster_of[r] = c['cluster_id']
+                canon[r] = c['canonical_rid']
+    taught = {r['rid']: r['taught_year'] for r in shards.read_shards(os.path.join(UDATA, 'recording_dates'))
+              if r.get('taught_year')}
+    out = collections.defaultdict(dict)
+    pairing = AR._load('pairing')
+    for r in shards.read_shards(os.path.join(UDATA, 'recordings')):
+        if 'genre:farbrengen' not in r['genre'] or not r['duration_s'] or canon.get(r['rid'], r['rid']) != r['rid']:
+            continue
+        keys = pairing.event_keys(r['speaker_id'], r['cal'], taught.get(r['rid']))
+        if keys:
+            out[r['src']][r['rid']] = {'keys': keys, 'dur': r['duration_s'], 'part': r['part_no']}
+    return out, cluster_of
+
+
+def event_parts(rows, review, stats):
+    """One evening in parts here and whole on HM or otzer (or cut differently): unified pairing.event_pairs (owner,
+    2026-12-21: the same event, title and length is the same recording). Copies: this site's farbrengen rows not
+    already a tier-A copy and counted by the sites (not WEAK); targets: the archive's counted farbrengen rows of one
+    source (HM, then otzer), less those a tier-A item of this site already joins. A paired row becomes a tier-A copy
+    of the target its span overlaps most (`same_as_rid`), with every part of the evening in `same_as_rids`, method
+    `event_parts`; review kind `event_parts` gives the lengths. Audio checks that found a pair different block it:
+    duplicates.json `checked_different` (every candidate) and hm_pass rows with verdict different. Returns the
+    summary."""
+    pairing = AR._load('pairing')
+    arch, cluster_of = archive_farbrengens()
+    ov = read_json(os.path.join(DATA, 'overrides', 'duplicates.json'), {}) or {}
+    apart = {int(k[2:], 36) for ks in (ov.get('checked_different') or {}).values() for k in ks}
+    hp = os.path.join(DATA, 'hm_pass')
+    if os.path.exists(os.path.join(hp, 'manifest.json')):
+        apart |= {(r['key'], r['hm_item_id']) for r in shards.read_shards(hp)
+                  if r['verdict'] == 'different' and r['hm_item_id'] is not None}
+    joined = {cluster_of.get(x, x) for r in rows if r['same_as_tier'] == 'A'
+              for x in (r['same_as_rids'] or [r['same_as_rid']]) if x is not None}
+    copies = {}
+    for r in rows:
+        if ('genre:farbrengen' in r['genre'] and r['same_as_tier'] != 'A' and r['duration_s']
+                and not set(r['quality']) & set(WEAK)):
+            keys = pairing.event_keys(r['unified_speaker_id'], r['cal'], r['taught_year'])
+            if keys:
+                copies[r['key']] = {'keys': keys, 'dur': r['duration_s'], 'part': r['part_no']}
+    by_key = {r['key']: r for r in rows}
+    out, fits = {}, collections.defaultdict(list)
+    for src in ('hm', 'otzer'):
+        targets = {rid: t for rid, t in arch[src].items() if cluster_of.get(rid, rid) not in joined}
+        for k, g in pairing.event_pairs(copies, targets, apart=apart).items():
+            fits[k].append(dict(g, src=src, tdur=sum(arch[src][t]['dur'] for t in g['targets'])))
+    for k, gs in fits.items():         # an item that fits evenings on both sites, which are not one recording: left
+        if len(gs) == 1:
+            out[k] = gs[0]
+        else:
+            stats['event_parts_ambiguous'] += 1
+    for k, g in sorted(out.items()):
+        r = by_key[k]
+        stats['same_' + (r['same_as_method'] or 'none')] -= 1
+        stats['same_event_parts'] += 1
+        r.update({'same_as_rid': g['target'], 'same_as_rids': g['targets'], 'same_as_method': 'event_parts',
+                  'same_as_tier': 'A'})
+        review.append(('event_parts', k, f'{g["copies"]} item(s) of {r["event_key"] or "one evening"} = {g["src"]} '
+                       f'{",".join(map(str, g["targets"]))}: {g["tdur"]:.0f} s against this side\'s '
+                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}',
+                       g['targets']))
+    groups = {}
+    for k, g in out.items():
+        groups.setdefault(tuple(g['targets']), (g, []))[1].append(k)
+    return {
+        'rule': 'unified pairing.event_pairs: a farbrengen\'s rows here and the archive\'s counted rows of one source '
+                f'under one (speaker, day, class year), sums of lengths within {pairing.EVENT_TOL:.0%}',
+        'items': len(out), 'groups': len(groups),
+        'hours': round(sum(by_key[k]['duration_s'] for k in out) / 3600, 1),
+        'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for t, (_g, ks) in groups.items()).items())),
+        'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
+        'ambiguous_items': stats['event_parts_ambiguous'],
+    }
 
 
 PASS_PAD_DAYS = 14      # a row with no section joins the pass whose dates, padded by this, hold its own (date_in_pass)

@@ -26,8 +26,8 @@ Overrides matches.json (applied after alignment):
 Multi-hit hold (after overrides): tier-A rule matches that claim one HM recording for otzer files that are not
 duplicates of each other (one within-site cluster, or one upload in two classes: lengths within 1 s and agreeing
 opening words) become tier B, method multi_hit (see hold_multi_hits).
-Then the gap-10 rules of pairing.py (part_sum, then title_part) and hm_credit_offset (2026-12-18) pair files the
-alignment and the score left below A; they never touch a tier-A row or an override.
+Then the gap-10 rules of pairing.py (part_sum, then title_part), hm_credit_offset (2026-12-18) and hm_long_offset
+(2026-12-21) pair files the alignment and the score left below A; they never touch a tier-A row or an override.
 Then every tier-A match joins its otzer file to the HM item's cluster (cross_site; when two or more tier-A files
 of one otzer class are on one HM item, by rule or override, by a `part_sum` edge, so the cluster's `method` says
 the HM item is those otzer files joined), and clusters/ is
@@ -329,6 +329,7 @@ def run(ctx):
     n_ps = pairing.part_sum(ctx, rows, al, pf)
     n_tp = pairing.title_part(ctx, rows, al, pf)
     n_hc = len(pairing.hm_credit_offset(ctx, rows, al))
+    n_lo = len(pairing.hm_long_offset(ctx, rows, al, pf))     # 2026-12-21: HM about 12 s longer, titles agree
 
     # cross_site clusters from tier-A matches
     # two or more tier-A files of one otzer class on one HM item are its parts (part_sum, by rule or override)
@@ -388,6 +389,8 @@ def run(ctx):
     ctx.fact('matches_title_part_files', n_tp)
     ctx.fact('matches_hm_credit_offset_files', n_hc)
     ctx.log(f'pairing: hm_credit_offset {n_hc} files (credited otzer copies at otzer\'s -3 s offset)')
+    ctx.fact('matches_hm_long_offset_files', n_lo)
+    ctx.log(f'pairing: hm_long_offset {n_lo} files (titles agree, HM 9.5-14.5 s longer)')
     ctx.log('alignment vs previous match: ' + ', '.join(f'{k}: {v}' for k, v in sorted(stats.items(), key=str)))
     t = m.report(ctx, rows, 'after alignment')
     ck = collections.Counter(c['kind'] for c in crows)

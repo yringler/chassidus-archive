@@ -51,8 +51,8 @@ COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'spea
     'subject_methods', 'subject_method', 'playlist_pn', 'series_key', 'series_method', 'series_pos', 'part_no',
     'part_no_method', 'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
     'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'duration_s', 'quality', 'audio_status', 'audio_url',
-    'audio_url_method', 'audio_bytes', 'same_as_src', 'same_as_id', 'same_as_rid', 'same_as_method', 'same_as_tier',
-    'same_as_score', 'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'event_key', 'event_method']
+    'audio_url_method', 'audio_bytes', 'same_as_src', 'same_as_id', 'same_as_ids', 'same_as_rid', 'same_as_method',
+    'same_as_tier', 'same_as_score', 'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'event_key', 'event_method']
 SERIES_COLS = ['key', 'series_key', 'name', 'name_method', 'pn', 'playlist_id', 'playlist_title', 'speaker_id',
                'new_speaker', 'sids', 'members', 'hours', 'first_upload', 'last_upload', 'order_method', 'shape',
                'shape_method', 'work', 'lang', 'lang_method']
@@ -142,6 +142,96 @@ def date_fields(U, it, text_desc, pl_year, is_farbrengen):
     if pl_year and datetime.date.fromordinal(U.D.new_year(pl_year)) <= datetime.date.fromisoformat(added) + datetime.timedelta(days=1):
         return pl_year, None, None, 'hebrew_year', 'playlist_year'
     return None, None, None, None, None
+
+
+def audio_apart(audio):
+    """{(video n, src, id)} the audio pass compared and found different (a candidate's best score below 0.4, its
+    `different` line), and nothing else: a pair it never compared is not evidence."""
+    out = set()
+    for n, ap in audio.items():
+        for c in ap.get('cands') or []:
+            sc = c[5] if c[5] is not None else c[4]
+            if c[2] == 'c' and sc is not None and sc < 0.4:
+                out.add((n, c[0], c[1]))
+    return out
+
+
+def event_parts(rows, review, stats, chasidut, audio):
+    """One evening in parts here and whole on HM, otzer or chasidut.net, or the other way round (unified
+    pairing.event_pairs; owner, 2026-12-21). Copies: the channel's farbrengen videos not already a tier-A copy and not
+    a stub. Targets, one source at a time: the archive's counted farbrengen rows (chasidut archive_ids
+    archive_farbrengens) less those a tier-A video already joins, directly or through its chasidut item; chasidut's
+    farbrengen items the sites count (not a tier-A copy, not WEAK) less those a tier-A video copies. A video that fits
+    evenings in two sources, which are therefore not one recording, is left (`event_parts_ambiguous`). A pair the
+    audio pass compared and found different blocks its group. A paired video becomes a tier-A copy of the target it
+    overlaps most (`same_as_src`, `same_as_id`), every part in `same_as_ids`, method `event_parts`; review kind
+    `event_parts`. Returns the summary."""
+    pairing = CR._load('pairing')
+    arch, cluster_of = CA.archive_farbrengens()
+    ap = audio_apart(audio)
+    joined = set()
+    for r in rows:
+        if r['same_as_tier'] != 'A':
+            continue
+        if r['same_as_src'] in ('hm', 'otzer'):
+            joined.add(cluster_of.get(r['same_as_id'], r['same_as_id']))
+        elif r['same_as_src'] == 'chasidut':
+            c = chasidut.get(r['same_as_id'])
+            if c and c['same_as_tier'] == 'A':
+                joined |= {cluster_of.get(x, x) for x in (c['same_as_rids'] or [c['same_as_rid']]) if x is not None}
+    copied = {r['same_as_id'] for r in rows if r['same_as_tier'] == 'A' and r['same_as_src'] == 'chasidut'}
+    copies = {}
+    for r in rows:
+        if 'genre:farbrengen' in r['genre'] and r['same_as_tier'] != 'A' and r['duration_s'] and 'stub' not in r['quality']:
+            keys = pairing.event_keys(r['unified_speaker_id'], r['cal'], r['taught_year'])
+            if keys:
+                copies[r['key']] = {'keys': keys, 'dur': r['duration_s'], 'part': r['part_no']}
+    sources = {src: {rid: t for rid, t in arch[src].items() if cluster_of.get(rid, rid) not in joined}
+               for src in ('hm', 'otzer')}
+    sources['chasidut'] = {}
+    for k, c in chasidut.items():
+        if ('genre:farbrengen' in c['genre'] and c['same_as_tier'] != 'A' and c['duration_s'] and k not in copied
+                and not set(c['quality']) & set(CA.WEAK)):
+            keys = pairing.event_keys(c['unified_speaker_id'], c['cal'], c['taught_year'])
+            if keys:
+                sources['chasidut'][k] = {'keys': keys, 'dur': c['duration_s'], 'part': c['part_no']}
+    fits = collections.defaultdict(list)
+    for src, targets in sources.items():
+        apart = {(n, i) for n, s_, i in ap if s_ == src}
+        for k, g in pairing.event_pairs(copies, targets, apart=apart).items():
+            fits[k].append(dict(g, src=src, tdur=sum(targets[t]['dur'] for t in g['targets'])))
+    by_key = {r['key']: r for r in rows}
+    out = {}
+    for k, gs in sorted(fits.items()):
+        if len(gs) > 1:
+            stats['event_parts_ambiguous'] += 1
+            review.append(('event_parts_ambiguous', k, 'fits ' + '; '.join(
+                f'{g["src"]} {",".join(map(str, g["targets"]))} ({g["diff_s"]:+.0f} s)' for g in gs) + ': left', []))
+            continue
+        g = out[k] = gs[0]
+        r = by_key[k]
+        stats['same_' + (r['same_as_method'] or 'none')] -= 1
+        stats['same_event_parts'] += 1
+        r.update({'same_as_src': g['src'], 'same_as_id': g['target'], 'same_as_ids': g['targets'],
+                  'same_as_rid': g['target'] if g['src'] in ('hm', 'otzer') else None,
+                  'same_as_method': 'event_parts', 'same_as_tier': 'A', 'same_as_score': None})
+        review.append(('event_parts', k, f'{g["copies"]} video(s) of {r["event_key"] or "one evening"} = {g["src"]} '
+                       f'{",".join(map(str, g["targets"]))}: {g["tdur"]:.0f} s against this side\'s '
+                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}',
+                       g['targets']))
+    groups = {}
+    for k, g in out.items():
+        groups.setdefault((g['src'], tuple(g['targets'])), (g, []))[1].append(k)
+    return {
+        'rule': 'unified pairing.event_pairs: a farbrengen\'s videos and the counted rows of one other source under '
+                f'one (speaker, day, class year), sums of lengths within {pairing.EVENT_TOL:.0%}',
+        'items': len(out), 'groups': len(groups),
+        'hours': round(sum(by_key[k]['duration_s'] for k in out) / 3600, 1),
+        'by_source': dict(sorted(collections.Counter(s for s, _t in groups).items())),
+        'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for (_s, t), (_g, ks) in groups.items()).items())),
+        'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
+        'ambiguous_items': stats['event_parts_ambiguous'],
+    }
 
 
 def build():
@@ -398,7 +488,8 @@ def build():
             'date_method': dmethod or '', 'date_ceiling': ceiling, 'date_ceiling_method': ceiling_method,
             'spoken_lang': lang, 'spoken_lang_method': lmethod or '', 'duration_s': it['duration_s'] or None,
             'quality': q, 'audio_status': astatus, 'audio_url': url, 'audio_url_method': umethod, 'audio_bytes': abytes,
-            'same_as_src': ssrc or '', 'same_as_id': sid_, 'same_as_rid': srid, 'same_as_method': smeth or '',
+            'same_as_src': ssrc or '', 'same_as_id': sid_, 'same_as_ids': [sid_] if sid_ is not None else [],
+            'same_as_rid': srid, 'same_as_method': smeth or '',
             'same_as_tier': stier or '', 'same_as_score': sscore,
             'pass_key': '', 'pass_year': None, 'pass_pos': None, 'pass_method': '', 'pass_work': '',
             'event_key': '', 'event_method': '',
@@ -470,6 +561,8 @@ def build():
         if x.get('event_key'):
             r['event_key'], r['event_method'] = 'yt:' + x['event_key'], x['event_method']
 
+    ev_summary = event_parts(rows, review, stats, chasidut, audio)
+
     rv = [dict(zip(REVIEW_COLS, (IDS.hash_key(f'{k}|{ik}'), k, ik, d, ids))) for k, ik, d, ids in review]
     rv.sort(key=lambda r: r['key'])
     assert len({r['key'] for r in rv}) == len(rv)
@@ -481,6 +574,7 @@ def build():
     shards.write_shards(os.path.join(DATA, 'series'), series, 'key', shard_rows=200, built_by=BY)
     shards.write_shards(os.path.join(DATA, 'archive_review'), rv, 'key', shard_rows=200, built_by=BY)
     summary = summarize(rows, series, rv, stats, lang_check, by_n, pl_info, new_spk)
+    summary['event_parts'] = ev_summary
     shards.write_small_json(os.path.join(DATA, 'archive_ids.json'), summary)
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])
     return rows, series
