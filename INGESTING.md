@@ -80,7 +80,7 @@ When a mini-site replan or judge finds a field missing, add the gap to this tabl
 
 ## 6. Speakers and mini-sites after a big ingest
 
-- **Speakers newly over 250 h** (AGENTS.md "Speaker mini-sites"): the owner leans towards a site for everyone over 250 h, **unless there's a good reason not to** (owner, 2026-12-18):
+- **Speakers newly over 300 h** (AGENTS.md "Speaker mini-sites"; 250 h until 2026-12-21): the owner leans towards a site for everyone over the line, **unless there's a good reason not to** (owner, 2026-12-18):
   - another site already is effectively theirs;
   - one narrow body that a topic site shows whole;
   - the margin is duplicates or misattribution;
