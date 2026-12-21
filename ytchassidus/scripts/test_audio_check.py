@@ -275,15 +275,22 @@ class MetaPass(unittest.TestCase):
             AP.META_DIR, MP.LOG_DIR, MP.todo = tmp / 'yt_meta', tmp / 'meta_pass', lambda: rows
             seen = []
 
-            def fetch(vid, cookies):
-                seen.append((vid, cookies))
-                if vid == 'v2':
-                    raise RuntimeError('gone: Video unavailable')
-                if vid == 'v4':
-                    raise AP.BotCheck('Sign in to confirm you are not a bot')
-                return {'id': vid, 'upload_date': '20200101'}
-            code = MP.main(['--cookies-from-browser', 'firefox', '--gap-s', '0', '--every', '2', '--pause-min', '0.001'],
-                           fetcher=fetch, sleep=lambda s: None)
+            calls = []
+
+            def fetch(vids, cookies, sleep_requests=None):   # as fetch_many: in order, stopping at the first error
+                calls.append(list(vids))
+                got = []
+                for vid in vids:
+                    seen.append((vid, cookies))
+                    if vid == 'v2':
+                        return got, (vid, RuntimeError('gone: Video unavailable'))
+                    if vid == 'v4':
+                        return got, (vid, AP.BotCheck('Sign in to confirm you are not a bot'))
+                    got.append((vid, {'id': vid, 'upload_date': '20200101'}))
+                return got, None
+            code = MP.main(['--cookies-from-browser', 'firefox', '--gap-s', '0', '--every', '3', '--pause-min', '0.001',
+                            '--chunk', '5'], fetcher=fetch, sleep=lambda s: None)
+            self.assertEqual(calls, [['v1', 'v2', 'v3'], ['v3'], ['v4', 'v5']])   # chunks end at a pause and an error
             self.assertEqual(code, 2)
             self.assertEqual(seen, [(f'v{i}', 'firefox') for i in range(1, 5)])   # nothing after the bot check
             self.assertEqual(sorted(p.name for p in (tmp / 'yt_meta').iterdir()), ['v1.json.gz', 'v3.json.gz'])
