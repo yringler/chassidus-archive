@@ -11,7 +11,8 @@
  "wa": {"theme": "awesome", "palette": "bright", "brand": "orange", "scheme": "light"},
  "brand_key": "#b8531a",
  "fonts": ["fredoka", "varela-round"],
- "select": {"has": ["genre", "genre:story"]},
+ "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 301 stories (+41% rows, +61% hours), 297 with no work, 80 with no language, 55 with no speaker; /rebbe/ would take 149 and /english/ 101. Replan first (lean: extend): docs/minisites/ytchassidus-default.md.",
+ "select": {"sources": ["hm", "otzer", "chasidut"], "has": ["genre", "genre:story"]},
  "credit_sources": ["zichronos"],
  "featured": 4,
  "routes": [

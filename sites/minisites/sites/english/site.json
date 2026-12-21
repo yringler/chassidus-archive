@@ -27,7 +27,8 @@
   "frank-ruhl-libre",
   "heebo"
  ],
- "select": {
+ "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 1,785 English rows (+31% rows, +54% hours: 1,432 h): R' Yossi Paltiel 615, R' Leibel Schapiro 265; 1,498 with no work and 922 with no genre, so /short/ would take 1,777. Replan first (lean: fresh look; Paltiel may get his own site): docs/minisites/ytchassidus-default.md.",
+ "select": {"sources": ["hm", "otzer", "chasidut"], 
   "all": [
    {
     "any": [

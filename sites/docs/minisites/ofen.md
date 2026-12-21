@@ -84,3 +84,7 @@ Switched to the data (pipeline d1-12 and d1-13, `sites/docs/integration-todo.md`
 - Hemshech pages show 6 of 42 and 11 of 43 **[V]**.
 - Every count opens exactly its rows: door counts equal their page's rows; shelf counts equal their sefer page's **[V]**.
 - No list over 2 pages (no page is paged); `npm run check:consumable` passes for the site **[V]**.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 757 → 779 recordings, 733 → 775 h. The [V] counts above are from before. 18 farbrengens go to `/farbrengens/`. `/inyanim/` now also takes the channel's rows that have no work and are not farbrengens.

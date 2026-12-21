@@ -298,6 +298,10 @@
       "about": "chasidut.net as a default mini-site source (2026-12-18): growth per site before and after, which sites took it, which are pinned to hm and otzer and what each needs (replan or a missing field)"
     },
     {
+      "path": "docs/minisites/ytchassidus-default.md",
+      "about": "the @chassidus YouTube channel (ytchassidus) as a default mini-site source (2026-12-21): growth per site before and after, which sites took it, which are pinned to hm, otzer and chasidut and why, copies and tier-B matches, data gaps"
+    },
+    {
       "path": "docs/minisites/sippurim.md",
       "about": "mini-site spec: sippurim — סיפורים"
     },

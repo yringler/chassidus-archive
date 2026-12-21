@@ -295,3 +295,7 @@ Tests: `sites/tanya/test/passes.test.ts` (synthetic passes over the fixture: pas
 - 228 rows (103 h) have no speaker (186 of them chasidut). Not guessed; an attribution check is queued in the plan.
 - 177 rows have a part and no chapter `section` (the `/<part>/other/` pages; 97 are gurari perek ranges not expanded to chapters).
 - 246 rows have no `l` (no language chip). 2,715 rows wait for their R2 copy (`play` null; they link to the source).
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 7,086 → 7,532 recordings, 4,463 → 4,808 h. The [V] counts above are from before; `ytchassidus_stub` rows are left out like `chasidut_stub`. Likkutei Amarim gains 247 rows, plus 164 filed under Tanya with no part; R' Chaim Shalom 129, R' Wallberg 96. `/english/` went over R1, and the fix is in the shared outline (`inlineHtml`): a long group of several series is closed by series.

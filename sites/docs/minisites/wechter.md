@@ -354,3 +354,7 @@ Done to the owner's note above, once the likkutei-torah site took chasidut.net (
 
 
 **Owner, 2026-12-18:** Torah Or and Likkutei Torah maamarim stay off `/maamarim/` (its door counts Sefer HaMaamarim, Melukat and Kuntresim only); they live on the likkutei-torah site.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 569 rows (+35%): 449 with no work, 395 with no language. Replan first (lean: extend `/talks/` and the courses).

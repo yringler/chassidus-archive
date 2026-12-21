@@ -25,7 +25,8 @@
   "frank-ruhl-libre",
   "assistant"
  ],
- "select": {
+ "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 895 rows (+121%; 108 h, +19%): 798 daily Hayom Yom classes, 59 with no work, 30 on Tanya. The site has no Hayom Yom door. Replan first (lean: extend, a Hayom Yom door by day or a hand-off to yomi): docs/minisites/ytchassidus-default.md.",
+ "select": {"sources": ["hm", "otzer", "chasidut"], 
   "speaker": 9
  },
  "featured": null,

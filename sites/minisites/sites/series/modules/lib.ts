@@ -21,7 +21,7 @@ import { DATA_FILES, type Bilingual, type Course as DataCourse, type LangCode, t
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { DEFAULT_OUT } from '../../../build/paths';
-import { select, type TopSelect } from '../../../build/select';
+import { DEFAULT_SOURCES, select, type TopSelect } from '../../../build/select';
 import { hebNum, hours, num } from '../../../framework/shared/format';
 import { hebYear, PAGE_BYTES, PAGE_SIZE, rowBytes } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
@@ -255,11 +255,16 @@ function buildCourse(ctx: SiteCtx, s: Series, canon: RecordingDetail[]): Course 
   };
 }
 
-/** The site's rows: canonical hm, otzer and chasidut rows, no chasidut stub or deleted page (site.json `select`). */
-const SOURCES = new Set(['hm', 'otzer', 'chasidut']);
-const OUT_FLAGS = ['chasidut_stub', 'chasidut_deleted'];
+/**
+ * The rows courses are built from: canonical rows of the site's `select.sources` (hm, otzer and chasidut; pinned
+ * 2026-12-21, docs/minisites/ytchassidus-default.md), no stub or deleted page.
+ */
+const OUT_FLAGS = ['chasidut_stub', 'chasidut_deleted', 'ytchassidus_stub'];
 function siteRows(ctx: SiteCtx): RecordingDetail[] {
-  return ctx.cache('sr:rows', () => ctx.model.rows.filter((r) => r.canonical && SOURCES.has(r.src) && !OUT_FLAGS.some((f) => r.flags.includes(f))));
+  return ctx.cache('sr:rows', () => {
+    const sources = new Set<string>((ctx.site.select as { sources?: string[] }).sources ?? DEFAULT_SOURCES);
+    return ctx.model.rows.filter((r) => r.canonical && sources.has(r.src) && !OUT_FLAGS.some((f) => r.flags.includes(f)));
+  });
 }
 
 /** `courses.json` objects by id (absent file: none). */

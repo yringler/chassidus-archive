@@ -61,4 +61,4 @@ Verdicts: **own site** (built), **covered** (another site already is that speake
 | Reb Shabtai Slavaticki (45) | 71.9 → 255.9 | 328 | to review |
 | Reb Yechezkel Sofer (28) | 85.9 → 252.9 | 255 | to review |
 
-The largest gains among speakers already over 250 h: R' Chaim Shalom Deitsch +365 h, Jacobson +335, Farkash +328, Wechter +259, Reb Yoel Kahn +251, Gopin +213, Kaplan +165, Wilhelm +130 and Altein +108. Their sites select hm, otzer and chasidut, so they do not show these rows yet.
+The largest gains among speakers already over 250 h: R' Chaim Shalom Deitsch +365 h, Jacobson +335, Farkash +328, Wechter +259, Reb Yoel Kahn +251, Gopin +213, Kaplan +165, Wilhelm +130 and Altein +108. Since 2026-12-21 the channel is a default mini-site source ([ytchassidus-default.md](ytchassidus-default.md)): reb-chaim-shalom and reb-yoel show these rows; the jacobson, farkash, wechter, gopin, reb-shlomo-kaplan and reb-leibel sites leave them out (pinned, each with a `sources_note`) until a replan or the missing language.

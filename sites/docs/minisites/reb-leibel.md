@@ -112,3 +112,7 @@ Still open:
 - Every course plays in its series' order (`Series.r`; series 736 in section order, chapters 1–49).
 - The Samach-Vav strip lights 22 of 42 maamarim; every maamar link lands on a page of the Hemshechim or Maamarim collection (`npm run check:links`: 0 broken).
 - No list is paged; `check:pages`, `check:consumable` (no cell above the baseline) and `check:mini` pass.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 895 rows (+121%), 798 of them daily Hayom Yom classes. Replan first (lean: a Hayom Yom door, or a hand-off to yomi).

@@ -291,3 +291,7 @@ Built on `dist/data/v1` build `bfe5e39d7cbe5352` (after 16110a6 and 41e869b). 3,
 - `speaker_name` spellings: 3 people under 2–3 spellings each; "גרונר ישיבת תומכי" is a name with words of the title in it; "זלמן פרקש" and "זליגסון" look like archive speakers (Farkash 85, Seligson 98) the matcher did not take. Fix upstream (`chasidut/scripts/archive_rules.py` `title_speaker`).
 - Gaps 4–6 above stay open.
 
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,564 farbrengens (+52% rows, +113% hours), 888 with no language. Replan first (lean: events from `event.key`).

@@ -103,3 +103,7 @@ A second agent checked the built site against the plan, the AGENTS.md rules and 
 - The Hebrew kicker was letter-spaced; only the English one is now.
 - The Basi LeGani 5711 "start here" reason said "a short course"; the piece holds 21 rows because of data gap 4, so the reason now says what is 5711 (four shiurim in each archive).
 
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 512 → 519 recordings, 297 → 306 h. The [V] counts above are from before. The 7 new rows go to `/more/`, and `lib.ts` `srcName` names the channel.

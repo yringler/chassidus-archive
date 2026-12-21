@@ -270,3 +270,7 @@ Built on `dist/data/v1` build `bfe5e39d7cbe5352`: 1,388 recordings / 1,203 h, 11
 - **R' Yoel Kahn's ושבתה** (`/samach-vav/course/c-7m87zpr2/`): 5773 parts א–ו, then 5778 part ב (its א is a tier-A copy, not shown).
 - **Special handling removed.** There was no sid- or row-specific code; the one workaround was the reason `order.ts` `sortRows` puts the maamar before `series_pos` (a וישלח row with no section sorted last in its series and made the comparator cyclic). With every hemshech maamar a section and the runs ordered in `series_pos`, the two orders agree: the site built with `series_pos` first is byte-identical to the one with the maamar first. The maamar stays first only so the comparator is total whatever a series' positions say; the comment now says that, not the וישלח case.
 
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 1,388 → 1,436 recordings, 1,203 → 1,238 h. The [V] counts above are from before. The 48 new rows are Samach-Vav classes (R' M. E. Gourarie 20, R' Gopin 11, R' Klyne 9).

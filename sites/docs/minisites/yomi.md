@@ -110,3 +110,7 @@ Concept items 1 (with `hm_path`), 2, 6, 8. Specific: for each daily Tanya row a 
 - The Tanya card names the part of the chapter(s) the portion is and links "The whole chapter" to `tanya` and to the archive chapter page with its count; a day spanning two chapters shows both.
 - Every `/yomi/d/<MM-DD>/` page has a Tanya card in both languages, or says which is missing.
 - "Play all" advances from Tanya to Hayom Yom without a tap.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,921 daily Hayom Yom classes (+34%). 277 of them are tier-B audio matches of chasidut.net rows still in review, and would show twice. Take it after that review.

@@ -50,7 +50,7 @@ Every data string (titles, names, labels) goes in its own isolate: `dir="auto"` 
 | `progress` | `{"work": sid}`: a thin line under the header, the share of the work's sections the visitor has heard |
 | `parents` | `{"/f/": "/calendar/"}`: URL folders that are not pages and where they lead; the build writes a redirect stub at each (others get a stub to their nearest ancestor page) |
 | `local_date` | `true`: before first paint, `<html data-month="MM" data-cal="MM-DD">` from the visitor's Hebrew date (data numbering, Adar I = 13; 18:00 rollover), for theme.css rules like `html[data-month="03"]` |
-| `sources_note` | required when `select.sources` names some default sources but not all (e.g. `["hm", "otzer"]` without chasidut): why, and where the plan to take them is (`docs/minisites/chasidut-default.md`) |
+| `sources_note` | required when `select.sources` names some default sources but not all (e.g. `["hm", "otzer", "chasidut"]` without ytchassidus): why, and where the plan to take them is (`docs/minisites/chasidut-default.md`, `docs/minisites/ytchassidus-default.md`) |
 | `credit_sources` | sources credited in the footer besides the selection's own, for rows a site module reads from `ctx.model` (sippurim: `["zichronos"]`) |
 
 ## Select DSL

@@ -89,3 +89,7 @@ Concept items 1–3. Specific: Rambam sections in canonical order (books 1–14,
 - Fourteen books; each chapter page of a spot-checked halachos (Shabbos, 30 chapters) offers an English and a Yiddish class.
 - The total chapter count on the home page is 1,000 for the English complete cycle.
 - Next-chapter from the last chapter of one halachos opens the first of the next.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 3,520 → 3,585 recordings, 1,455 → 1,479 h. The [V] counts above are from before. 56 of the 65 new rows are R' Bluming's, in `/more/`.

@@ -268,3 +268,7 @@ Built 2026-12-17 to the accepted replan, on data build `8b7bb42deb3f4fa6` (which
 | 7 | a year on 181 farbrengens | `taught_year` and `year` both empty | they sit under "Year unknown" |
 
 **Checks** (2026-12-17, in `sites/`): build:mini passes (CSS 22.0 KB gzip, at the budget); the minisites tests (113) and test:checks (22) pass; `acceptance.mjs` all pass; check:consumable 0 failures for moadim, so the `mini/moadim` cells (R1 home and month, R2 home) were removed from the baseline; check:pages 0 lists over 2 pages; check:links: none broken from or to moadim (26 broken links from tanya's outbound.json, another builder's); check:mini passes; outbound:mini rewrote moadim's `outbound.json` (and reb-sholom-ber's, which now links the new 5 Teves and Yomim Tovim pages).
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 2,672 rows (+24% rows, +49% hours): 1,391 farbrengens, 1,458 with no language. Replan first (lean: farbrengens as events).

@@ -287,3 +287,7 @@ Built on `dist/data/v1` build `bfe5e39d7cbe5352`: **2,447 rows / 1,537 h, 467 pa
 **The merged rows are on the unified maamar's page** (checked on the built HTML by `data-id`): 39 rows, each on exactly one maamar page: `/lt/emor/` ונקדשתי בתוך בני (13), `/lt/shir-hashirim/` קול דודי (9), `/lt/devarim/` ציון במשפט תפדה (5), `/lt/nitzavim/` שוש אשיש (3) and אתם נצבים (2), `/torah-or/bo/` למען תהיה תורת (2), `/lt/ki-seitzei/` כי תצא למלחמה (3, now 6 recordings), `/lt/acharei/` כי ביום הזה (1), `/lt/chukas/` ויעש משה נחש (1). The other 6 rows of the merged pieces are tier-A copies of HM or otzer rows and stay out, as every copy does. The build logs no "maamarim not in data/order.json". No code changed for this.
 
 Data gap left: Likkutei Torah `שוש_אשיש_2` (Tazria) and unified's misspelt `ציון_בשפט_תפדה` (1 HM row, on `/lt/more/`), as `../../../chasidut/docs/archive-ingest.md` lists them.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 2,447 → 2,708 recordings, 1,537 → 1,791 h. The [V] counts above are from before. The new rows are 157 Torah Or and 104 Likkutei Torah maamarim, each on a page of its sefer.
