@@ -720,7 +720,11 @@ def run(a, client=None, downloader=None):
                     f'~{est / 1e9:.1f} GB estimated: downloading')
                 log = new_log(batch_no, len(todo), False)
                 files = download_batch(batch_no, todo, audio / f'batch-{batch_no}', log)
-                say(f'batch {batch_no}: downloaded {len(files)} videos, {log["yt_bytes"] / 1e9:.1f} GB')
+                with lock:   # the tail a batch never tried (its YouTube bytes passed the budget) goes to the next batch
+                    tail = [n for n in todo if state[n]['state'] == 'pending' and n not in files]
+                    taken.difference_update(tail)
+                say(f'batch {batch_no}: downloaded {len(files)} videos, {log["yt_bytes"] / 1e9:.1f} GB'
+                    + (f'; {len(tail)} not tried, left for the next batch' if tail else ''))
                 ready.put((batch_no, audio / f'batch-{batch_no}', files, log))
         except BaseException as e:   # handed to the main thread, which raises it
             ready.put(e)

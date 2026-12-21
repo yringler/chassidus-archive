@@ -128,14 +128,23 @@ class Batch(unittest.TestCase):
                                                              '--pause-min', '0.01'])
         self.assertEqual(len({r['batch'] for r in rows}), 3)
 
-    def _batch(self, crash_first, extra=()):
+    def test_budget_tail_goes_to_next_batch(self):
+        """All three fit the estimate, but the first download passes the budget: the two not tried go to later
+        batches of the same run (they used to wait for the next run)."""
+        rows = self._batch(crash_first=False, extra=['--budget-gb', '0.000001', '--batches', '3',
+                                                     '--pause-min', '0.01'], est=lambda *x: 1)
+        self.assertEqual(len({r['batch'] for r in rows}), 3)
+
+    def _batch(self, crash_first, extra=(), est=None):
         try:
             import botocore  # noqa: F401
         except ImportError:
             self.skipTest('needs boto3')
         tmp = Path(tempfile.mkdtemp())
         saved = {k: getattr(AP, k) for k in ('PASS_DIR', 'LOCAL', 'LOCAL_STATE', 'RUN_LOG', 'YT_GAP_S', 'plan_cands',
-                                              'META_DIR')}
+                                              'META_DIR', 'est_bytes')}
+        if est:
+            AP.est_bytes = est
         saved_ac = {k: getattr(AC, k) for k in ('PASS_DIR', 'SAMPLE_DIR', 'SUMMARY', 'Cands')}
         saved_get = AC.Archive.get
         try:
