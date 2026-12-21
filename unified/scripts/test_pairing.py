@@ -182,5 +182,105 @@ class CreditOffset(unittest.TestCase):
         self.assertEqual(P.facets_vs({'cal': ['cal:09-06']}, {'cal': ['cal:08', 'cal:08-18']}), 'contradict')
 
 
+class LongPick(unittest.TestCase):                  # hm_long_offset (2026-12-21)
+    def test_lone_in_band(self):                     # Reb Noson Tanya ch. 1 part 2: otzer 1009312 / HM 5959, +12 s
+        self.assertEqual(P.long_pick([(12.0, 5959, ('f', 5959))]), (12.0, 5959, ('f', 5959)))
+        self.assertIsNotNone(P.long_pick([(9.5, 1, ('f', 1))]))
+        self.assertIsNotNone(P.long_pick([(14.5, 1, ('f', 1))]))
+
+    def test_outside_band(self):                     # +7 s (R' Landau's Tanya) and +15 s are not this rule's
+        self.assertIsNone(P.long_pick([(7.0, 1, ('f', 1))]))
+        self.assertIsNone(P.long_pick([(15.0, 1, ('f', 1))]))
+        self.assertIsNone(P.long_pick([]))
+
+    def test_another_recording_agrees(self):         # a second title-agreeing recording anywhere in the search: none
+        self.assertIsNone(P.long_pick([(12.0, 1, ('f', 1)), (3.0, 2, ('f', 2))]))
+        self.assertIsNone(P.long_pick([(12.0, 1, ('f', 1)), (13.0, 2, ('f', 2))]))
+
+    def test_one_recording_two_items(self):          # two HM items of one within-site cluster: the one nearer 12 s
+        self.assertEqual(P.long_pick([(13.0, 7, ('f', 8)), (12.0, 7, ('f', 7))])[2][1], 7)
+        self.assertIsNone(P.long_pick([(12.0, 7, ('f', 7)), (3.0, 7, ('f', 8))]))
+
+    def test_titles_agree(self):
+        f = {'qm': True, 'pm': True, 'dib': None, 'J': 1.0, 'n': 3, 'dd': -12.0}
+        self.assertTrue(P.titles_agree(f, None, 5776))
+        self.assertFalse(P.titles_agree(f, 5775, 5776))
+        self.assertFalse(P.titles_agree(dict(f, qm=None), None, None))     # no part number on one side
+        self.assertFalse(P.titles_agree(dict(f, pm=False), None, None))    # chapters contradict
+        self.assertFalse(P.titles_agree(dict(f, J=0.6), None, None))       # not every word, no opening words
+        self.assertTrue(P.titles_agree(dict(f, J=0.6, dib='x'), None, None))
+        self.assertEqual(P.title_ok(f, None, None), None)                  # +12 s is outside title_part's window
+
+
+def ev(speaker, cal, year, dur, part=None):
+    return {'keys': P.event_keys(speaker, cal, year), 'dur': dur, 'part': part}
+
+
+class EventParts(unittest.TestCase):                # event_parts (2026-12-21), Reb Noson Gurary (47) examples
+    def test_keys(self):
+        self.assertEqual(P.event_keys(47, ['cal:12', 'cal:12-18'], 5777), [(47, 'cal:12-18', 5777)])
+        self.assertEqual(P.event_keys(47, ['cal:01-01', 'cal:12-18'], '5781'),
+                         [(47, 'cal:01-01', 5781), (47, 'cal:12-18', 5781)])
+        self.assertEqual(P.event_keys(None, ['cal:12-18'], 5777), [])
+        self.assertEqual(P.event_keys(47, ['cal:12-18'], None), [])
+        self.assertEqual(P.event_keys(47, ['cal:shabbos_shuva'], 5777), [])
+
+    def test_whole_and_parts(self):                  # 18 Elul 5777: c-8n9 8,847 s = HM 12333-12335 (8,873 s)
+        hm = {12333: ev(47, ['cal:12', 'cal:12-18'], 5777, 2844, 1), 12334: ev(47, ['cal:12-18'], 5777, 2034, 2),
+              12335: ev(47, ['cal:12-18'], 5777, 3995, 3)}
+        got = P.event_pairs({11205: ev(47, ['cal:12-18'], 5777, 8847)}, hm)
+        self.assertEqual(got[11205]['targets'], [12333, 12334, 12335])
+        self.assertEqual(got[11205]['target'], 12335)                # the part it overlaps most
+        self.assertEqual(got[11205]['diff_s'], 26)
+        self.assertEqual(got[11205]['copies'], 1)
+
+    def test_parts_cut_differently(self):            # 19 Kislev 5776: chasidut parts 1-2 = HM #2-#3, 8,905 / 8,915 s
+        c = {9038: ev(47, ['cal:03-19'], 5776, 4003, 1), 9041: ev(47, ['cal:03-19'], 5776, 4902, 2)}
+        hm = {13011: ev(47, ['cal:03-19'], 5776, 4228, 2), 13012: ev(47, ['cal:03-19'], 5776, 4687, 3)}
+        got = P.event_pairs(c, hm)
+        self.assertEqual({k: g['target'] for k, g in got.items()}, {9038: 13011, 9041: 13012})
+
+    def test_lengths_differ(self):                   # Lag BaOmer 5777: c-89l 7,780 s, HM parts 11,763 s; Klyne 10.7%
+        hm = {12029: ev(47, ['cal:08-18'], 5777, 3153, 1), 12030: ev(47, ['cal:08-18'], 5777, 4784, 2),
+              12031: ev(47, ['cal:08-18'], 5777, 3826, 3)}
+        self.assertEqual(P.event_pairs({10713: ev(47, ['cal:08-18'], 5777, 7780)}, hm), {})
+        # the tolerance's edge: 5% of the larger sum
+        self.assertTrue(P.event_pairs({1: ev(47, ['cal:08-18'], 5777, 11763 * 0.951)}, hm))
+        self.assertFalse(P.event_pairs({1: ev(47, ['cal:08-18'], 5777, 11763 * 0.949)}, hm))
+
+    def test_other_speaker_day_or_year(self):
+        hm = {1: ev(47, ['cal:12-18'], 5777, 3000), 2: ev(47, ['cal:12-18'], 5777, 3000)}
+        for q in (ev(48, ['cal:12-18'], 5777, 6000), ev(47, ['cal:12-19'], 5777, 6000),
+                  ev(47, ['cal:12-18'], 5778, 6000)):
+            self.assertEqual(P.event_pairs({9: q}, hm), {})
+
+    def test_two_days(self):                         # y-47r: 18 Elul and Rosh Hashana 5781; HM has 18 Elul only
+        hm = {12314: ev(47, ['cal:12-18'], 5781, 2801, 1), 12315: ev(47, ['cal:12-18'], 5781, 5134, 2)}
+        got = P.event_pairs({5463: ev(47, ['cal:01-01', 'cal:12-18'], 5781, 7820)}, hm)
+        self.assertEqual(got[5463]['target'], 12315)
+
+    def test_same_group_under_two_keys(self):        # Yud-Beis and Yud-Gimmel Tammuz on both sides: one group
+        hm = {1: ev(41, ['cal:10-12', 'cal:10-13'], 5773, 4463, 1), 2: ev(41, ['cal:10-12', 'cal:10-13'], 5773, 4725, 2)}
+        got = P.event_pairs({9: ev(41, ['cal:10-12', 'cal:10-13'], 5773, 9283)}, hm)
+        self.assertEqual(got[9]['targets'], [1, 2])
+
+    def test_ambiguous(self):                        # a target met with two different copy sets that both fit: none
+        hm = {1: ev(5, ['cal:01-01', 'cal:01-02'], 5780, 6000)}
+        got = P.event_pairs({8: ev(5, ['cal:01-01'], 5780, 6000), 9: ev(5, ['cal:01-02'], 5780, 6000)}, hm)
+        self.assertEqual(got, {})
+
+    def test_apart(self):                            # an audio check found the pair different (hm_pass, audio_pass)
+        hm = {12056: ev(8, ['cal:08-18'], 5773, 4517, 1), 12057: ev(8, ['cal:08-18'], 5773, 4480, 2)}
+        c = {5579: ev(8, ['cal:08-18'], 5773, 4139, 2), 5580: ev(8, ['cal:08-18'], 5773, 4490, 1)}
+        self.assertTrue(P.event_pairs(c, hm, tol=0.05))
+        self.assertEqual(P.event_pairs(c, hm, apart={(5580, 12057)}), {})
+        self.assertEqual(P.event_pairs(c, hm, apart={5579}), {})
+
+    def test_assign_order(self):                     # parts in part order, then id; spans scaled to one total
+        q = {'a': {'dur': 100, 'part': 2}, 'b': {'dur': 100, 'part': 1}}
+        p = {'x': {'dur': 30, 'part': None}, 'y': {'dur': 70, 'part': None}}
+        self.assertEqual(P.assign_parts(['a', 'b'], ['x', 'y'], q, p), {'b': 'x', 'a': 'y'})
+
+
 if __name__ == '__main__':
     unittest.main()

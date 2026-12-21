@@ -841,7 +841,7 @@ export interface YtchassidusFields {
   /** `ok` (an R2 copy: `play`), `copy` (a copy of a chasidut.net item: plays from it), `none`. */
   audio_status: string;
   audio_url_method: 'r2_staging' | null;
-  /** The recording the audio pass found this video the same as: tier A clustered (`audio_<src>`), tier B recorded only (`audio_<src>_unclear`). */
+  /** The recording the audio pass found this video the same as: tier A clustered (`audio_<src>`), tier B recorded only (`audio_<src>_unclear`); or, method `event_parts` (tier A, 2026-12-21), one farbrengen in parts on one side and whole or cut differently on the other, `id` the part it overlaps most. */
   same_as: { src: string; id: number; rid: number | null; method: string; tier: 'A' | 'B'; score: number | null } | null;
 }
 
@@ -891,7 +891,7 @@ export interface ChasidutFields {
   /** `ok` (copied to R2: `play` is ../chasidut/data/r2 `public_url`), `pending` (not copied yet: no `play`, the row links to its page). */
   audio_status: string;
   audio_url_method: 'r2_upload' | null;
-  /** The archive recording this item is the same as, and how that is known (`size_otzer_A`, `audio_hm` cluster: tier A; `size_otzer_B`, `duration_run`, `audio_hm_unclear`: tier B, not clustered). */
+  /** The archive recording this item is the same as, and how that is known (`size_otzer_A`, `audio_hm`, `audio_check`, `owner_override`, `event_parts` cluster: tier A; `size_otzer_B`, `duration_run`, `audio_hm_unclear`: tier B, not clustered). `event_parts` (2026-12-21, unified pairing.event_pairs): one farbrengen in parts on one side and whole or cut differently on the other; `rid` is the part this item overlaps most, `rids` every part. */
   same_as: { rid: number; rids: number[]; method: string; tier: 'A' | 'B' } | null;
 }
 
