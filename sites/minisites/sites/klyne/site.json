@@ -17,7 +17,7 @@
   "local_date": true,
   "featured": null,
   "routes": [
-    {"path": "/", "module": "site:home", "params": {"newest": 4}},
+    {"path": "/", "module": "site:home", "params": {"newest": 3}},
 
     {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
       "params": {
