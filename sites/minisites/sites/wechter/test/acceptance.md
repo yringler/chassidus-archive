@@ -9,7 +9,7 @@ Build: `npm run build:mini -- --site wechter` → selection **1,609** recordings
 | Every selected row on some page (a `data-id` per row in the built HTML) | 1,609 of 1,609; none reached only through `/years/`, `/yiddish/`, `/year/` or `/day/` |
 | Door counts equal the header of the page each opens | Tanya 114, Maamarim 336, Likkutei Sichos 258, On the parsha 596, Derech Mitzvosecha 58, Talks 418, Through the year 531 |
 | `/talks/` parts | farbrengens 20, occasions 164, short 99, other 135 (= 418) |
-| `/torah-or/megillas-esther/` | 36 rows |
+| `/torah-or/megillas-esther/` | 36 rows (gone 2026-12-18: `/torah-or/` hands off to `/likkutei-torah/torah-or/megillas-esther/`, "his 36") |
 | `/likkutei-sichos/` | 25 volumes; `/likkutei-sichos/more/` 80 rows |
 | `find dist/mini/wechter -type d -name page` | `/yiddish/` (214), `/years/5777/` (274), `/years/5785/` (309), `/years/undated/` (223): two pages each |
 | `npx vitest run minisites` | 16 files, 113 tests pass (with `test/modules.test.ts` and the select DSL's `lt` / `taught_year`) |

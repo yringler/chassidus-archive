@@ -4,7 +4,7 @@
 
 ## Where the classes come from
 
-The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chassidus.com) and [Otzer HaChassidus](https://www.otzerhachassidus.com), and by the teachers' own archives (Rabbi Moshe Eliyohu Gourarie and Rabbi Baras). Every class shows a link to its original page. This site only arranges them; it does not change them.
+The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chassidus.com) , [Otzer HaChassidus](https://www.otzerhachassidus.com) and chasidut.net (video.chasidut.net), and by the archives their students keep of the classes of Rabbi Moshe Eliyohu Gourarie and Rabbi Baras. Every class shows a link to its original page. This site only arranges them; it does not change them.
 
 ## How the site is arranged
 

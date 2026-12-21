@@ -9,7 +9,15 @@
     "/wechter/404.html",
     "/wechter/about/"
    ],
-   "pages": 418
+   "pages": 381
+  },
+  {
+   "href": "/likkutei-torah/",
+   "from": [
+    "/wechter/likkutei-torah/",
+    "/wechter/torah-or/"
+   ],
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/",
@@ -21,149 +29,185 @@
   {
    "href": "/likkutei-torah/lt/bamidbar/",
    "from": [
-    "/wechter/likkutei-torah/bamidbar/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/bamidbar/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/behaaloscha/",
    "from": [
-    "/wechter/likkutei-torah/behaaloscha/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/behaaloscha/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/behar/",
    "from": [
-    "/wechter/likkutei-torah/behar/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/behar/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/chukas/",
    "from": [
-    "/wechter/likkutei-torah/chukas/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/chukas/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/devarim/",
    "from": [
-    "/wechter/likkutei-torah/devarim/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/devarim/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/eikev/",
    "from": [
-    "/wechter/likkutei-torah/eikev/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/eikev/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/emor/",
    "from": [
-    "/wechter/likkutei-torah/emor/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/emor/",
+    "/wechter/parsha/kedoshim/"
    ],
-   "pages": 1
+   "pages": 3
   },
   {
    "href": "/likkutei-torah/lt/kedoshim/",
    "from": [
-    "/wechter/likkutei-torah/kedoshim/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/kedoshim/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/ki-savo/",
    "from": [
-    "/wechter/likkutei-torah/ki-savo/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/ki-savo/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/ki-seitzei/",
    "from": [
-    "/wechter/likkutei-torah/ki-seitzei/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/ki-seitzei/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/korach/",
    "from": [
-    "/wechter/likkutei-torah/korach/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/korach/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/masei/",
    "from": [
-    "/wechter/likkutei-torah/masei/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/masei/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/nitzavim/",
    "from": [
-    "/wechter/likkutei-torah/nitzavim/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/nitzavim/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/pinchas/",
    "from": [
-    "/wechter/likkutei-torah/pinchas/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/pinchas/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/reeh/",
    "from": [
-    "/wechter/likkutei-torah/reeh/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/reeh/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/rosh-hashana/",
    "from": [
-    "/wechter/likkutei-torah/rosh-hashana/"
+    "/wechter/likkutei-torah/"
    ],
    "pages": 1
   },
   {
    "href": "/likkutei-torah/lt/shir-hashirim/",
    "from": [
-    "/wechter/likkutei-torah/shir-hashirim/"
+    "/wechter/likkutei-torah/"
    ],
    "pages": 1
   },
   {
    "href": "/likkutei-torah/lt/shlach/",
    "from": [
-    "/wechter/likkutei-torah/shlach/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/shlach/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/tazria/",
    "from": [
-    "/wechter/likkutei-torah/tazria/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/tazria/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/tzav/",
    "from": [
-    "/wechter/likkutei-torah/tzav/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/tzav/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/lt/vaeschanan/",
    "from": [
-    "/wechter/likkutei-torah/vaeschanan/"
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/vaeschanan/"
    ],
-   "pages": 1
+   "pages": 2
+  },
+  {
+   "href": "/likkutei-torah/lt/vayikra/",
+   "from": [
+    "/wechter/likkutei-torah/",
+    "/wechter/parsha/ki-savo/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/likkutei-torah/teachers/82/",
+   "from": [
+    "/wechter/likkutei-torah/",
+    "/wechter/torah-or/"
+   ],
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/",
@@ -175,107 +219,121 @@
   {
    "href": "/likkutei-torah/torah-or/bereishis/",
    "from": [
-    "/wechter/torah-or/bereishis/"
+    "/wechter/parsha/bereishis/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/bo/",
    "from": [
-    "/wechter/torah-or/bo/"
+    "/wechter/parsha/bo/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/megillas-esther/",
    "from": [
-    "/wechter/torah-or/megillas-esther/"
+    "/wechter/torah-or/"
    ],
    "pages": 1
   },
   {
    "href": "/likkutei-torah/torah-or/miketz/",
    "from": [
-    "/wechter/torah-or/miketz/"
+    "/wechter/parsha/miketz/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/mishpatim/",
    "from": [
-    "/wechter/torah-or/mishpatim/"
+    "/wechter/parsha/mishpatim/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/noach/",
    "from": [
-    "/wechter/torah-or/noach/"
+    "/wechter/parsha/noach/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/shemos/",
    "from": [
-    "/wechter/torah-or/shemos/"
+    "/wechter/parsha/shemos/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/tetzaveh/",
    "from": [
-    "/wechter/torah-or/tetzaveh/"
+    "/wechter/parsha/tetzaveh/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/vaera/",
    "from": [
-    "/wechter/torah-or/vaera/"
+    "/wechter/parsha/vaera/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/vayakhel/",
    "from": [
-    "/wechter/torah-or/vayakhel/"
+    "/wechter/parsha/vayakhel/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/vayechi/",
    "from": [
-    "/wechter/torah-or/vayechi/"
+    "/wechter/parsha/vayechi/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/vayera/",
    "from": [
-    "/wechter/torah-or/vayera/"
+    "/wechter/parsha/vayera/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/vayeshev/",
    "from": [
-    "/wechter/torah-or/vayeshev/"
+    "/wechter/parsha/vayeshev/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/vayetzei/",
    "from": [
-    "/wechter/torah-or/vayetzei/"
+    "/wechter/parsha/vayetzei/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/likkutei-torah/torah-or/yisro/",
    "from": [
-    "/wechter/torah-or/yisro/"
+    "/wechter/parsha/yisro/",
+    "/wechter/torah-or/"
    ],
-   "pages": 1
+   "pages": 2
   },
   {
    "href": "/maamarim/",
@@ -301,18 +359,18 @@
    "pages": 2
   },
   {
-   "href": "/maamarim/m/0a542fe48d/",
-   "from": [
-    "/wechter/maamarim/",
-    "/wechter/maamarim/k9oepg9w2/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/0c6251a30c/",
    "from": [
     "/wechter/maamarim/",
     "/wechter/maamarim/khg1b438/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1633dbe717/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kbga249yu/"
    ],
    "pages": 2
   },
@@ -381,6 +439,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/4fea85d864/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k5cr6lkxz/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/5ef9a26711/",
    "from": [
     "/wechter/maamarim/",
@@ -437,14 +503,6 @@
    "pages": 2
   },
   {
-   "href": "/maamarim/m/9ca65a92c6/",
-   "from": [
-    "/wechter/maamarim/",
-    "/wechter/maamarim/k4nx2eylh/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/a02bce52d8/",
    "from": [
     "/wechter/maamarim/",
@@ -485,14 +543,6 @@
    "pages": 2
   },
   {
-   "href": "/maamarim/m/b73e035938/",
-   "from": [
-    "/wechter/maamarim/",
-    "/wechter/maamarim/k6nyzbj7w/"
-   ],
-   "pages": 2
-  },
-  {
    "href": "/maamarim/m/bd4241a68c/",
    "from": [
     "/wechter/maamarim/",
@@ -525,6 +575,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k16ds8wab/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/dc271dd778/",
    "from": [
     "/wechter/maamarim/",
@@ -537,14 +595,6 @@
    "from": [
     "/wechter/maamarim/",
     "/wechter/maamarim/k283ppx17/"
-   ],
-   "pages": 2
-  },
-  {
-   "href": "/maamarim/m/e94d4fdd11/",
-   "from": [
-    "/wechter/maamarim/",
-    "/wechter/maamarim/kdr5jysll/"
    ],
    "pages": 2
   },
@@ -921,12 +971,12 @@
     "/wechter/404.html",
     "/wechter/about/"
    ],
-   "pages": 418
+   "pages": 381
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1609,
+  "distinct": 1622,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005266",
    "https://archive.shiurim.torahlearningtools.com/r/1005270",
@@ -938,6 +988,6 @@
  "source_links": {
   "chassidus-content.com": 163,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 789
+  "video.chasidut.net": 802
  }
 }

@@ -536,6 +536,7 @@ class Folder:
         self.named_reg = {}       # (work, skeleton) -> slug
         self.tag_reg = {}         # tag key -> slug
         self.not_piece = Counter()  # reason -> leaf labels that name no piece (pieces.not_a_piece)
+        self.last_rule = None     # the rule of the last fold whose source method is its own (section_word)
 
     # --- concept ids that need a registry
     def named_sid(self, work, label, base=None):
@@ -608,8 +609,9 @@ class Folder:
         S.base = None
 
     def fold(self, P, label, is_leaf, topic_ctx=False, forced=None):
-        """-> (seg_type, own sids, new State)."""
+        """-> (seg_type, own sids, new State). `last_rule` names a rule whose source method is its own."""
         v, c = self.v, self.c
+        self.last_rule = None
         S = P.copy()
         in_topic = P.topic_parent or topic_ctx
         n = N.norm(label)
@@ -767,6 +769,13 @@ class Folder:
             seg = 'year'
             S.year = val
             own = [f'year:{val}']
+        elif t == 'other' and S.work and text_fields.division_label(
+                label, (v.works.get(S.work) or {}).get('section_words') or []):
+            # 2026-12-18: under a work with works.json `section_words`, a label that is only the division word and
+            # its numbers is that numbered section (HM `Mamar 3` under Kuntres uMaayan; method `section_word`)
+            seg = 'section'
+            own = [f'sec:{S.work}:{k}' for k in text_fields.division_label(label, v.works[S.work]['section_words'])]
+            self.last_rule = 'section_word'
         elif t in ('titled_with_year', 'other'):
             work = self.resolve_tolt(S, label)
             sec_aliases = dict((v.works.get(S.work) or {}).get('section_aliases') or {})
@@ -1110,7 +1119,7 @@ def run(ctx):
             seg, own, S = F.fold(P, oz_name[tid], oz_kids[tid] == 0, topic_ctx=topic_ctx,
                                  forced=forced.get(('otzer_term', tid)))
             oz_state[tid] = S
-            src[('otzer_term', tid)] = dict(label=oz_name[tid], parent=p, seg=seg, own=own, state=S)
+            src[('otzer_term', tid)] = dict(label=oz_name[tid], parent=p, seg=seg, own=own, state=S, rule=F.last_rule)
         cat_state = {}
         for c in cat_order:
             if c['parent_id'] is None or c['parent_id'] not in cat_by or c['parent_id'] == c['id']:
@@ -1121,7 +1130,8 @@ def run(ctx):
             P = cat_state[c['parent_id']]
             seg, own, S = F.fold(P, c['title'], c['id'] not in has_kids, forced=forced.get(('hm_category', c['id'])))
             cat_state[c['id']] = S
-            src[('hm_category', c['id'])] = dict(label=c['title'], parent=c['parent_id'], seg=seg, own=own, state=S)
+            src[('hm_category', c['id'])] = dict(label=c['title'], parent=c['parent_id'], seg=seg, own=own, state=S,
+                                                 rule=F.last_rule)
         # A plain "אדר" / "Adar" month category whose dated children are all Adar I days is Adar I
         # (the leap-year daily Tanya trees, beside an "אדר ב׳" / "Adar II" sibling): adar_i_refine.
         kids_days = defaultdict(list)
@@ -1271,25 +1281,27 @@ def run(ctx):
             d['cal'] = sorted(set(x['cal']))
             d['cal_role'] = {s: ('delivered' if x.get('year') else 'occasion') for s in d['cal']}
             d['from_title'].append('cal')
-        if 'section' in x and not any(re.fullmatch(r'sec:.+:v?\d+', s) for s in d['section']):
-            kind, nums = x['section']
-            w = most_specific_work(d['work']) or x.get('work')
-            if w and x.get('work') and V.parent_work(x['work']) == w:
-                w = x['work']           # the title names a part of the path's work (תניא אגה"ק פרק כז)
-            # a number hangs from the named section the path is in, else from a numbered work; never from a
-            # work whose sections are named (Rambam hilchos) or unnumbered (the daily Tanya, Kuntres uMaayan)
-            b = base or (f'sec:{w}' if w in numbered else None)
-            if b:
-                d['section'] = sorted(set(d['section']) | {f'{b}:{"v" if kind == "v" else ""}{k}' for k in nums})
-                d['from_title'].append('section')
+        # pipeline d1-7 (owner decision 5): a work whose titles open with a division word before the number
+        # (works.json section_words: Kuntres uMaayan `מאמר ב`, Etz HaChaim `אות ט - י`). It runs before the
+        # generic פרק rule (2026-12-18): in `Mamar 7 Perek 1-2` the opening word names the section and the later
+        # פרק / Perek is a part of it, so the generic rule must not read the perek as the section.
         if not any(re.fullmatch(r'sec:.+:v?\d+', s) for s in d['section']):
-            # pipeline d1-7 (owner decision 5): a work whose titles open with a division word before the number
-            # (works.json section_words: Kuntres uMaayan `מאמר ב`, Etz HaChaim `אות ט - י`)
             w = most_specific_work(d['work'])
             sw = (V.works.get(w) or {}).get('section_words') if w else None
             nums = text_fields.numbered_division(title, sw) if sw else []
             if nums:
                 d['section'] = sorted(set(d['section']) | {f'sec:{w}:{k}' for k in nums})
+                d['from_title'].append('section')
+        if 'section' in x and not any(re.fullmatch(r'sec:.+:v?\d+', s) for s in d['section']):
+            kind, nums = x['section']
+            w = most_specific_work(d['work']) or x.get('work')
+            if w and x.get('work') and V.parent_work(x['work']) == w:
+                w = x['work']           # the title names a part of the path's work (תניא אגה"ק פרק כז)
+            # a number hangs from the named section the path is in, else from a numbered work (works.json
+            # `numbered`); never from a work whose sections are named (Rambam hilchos) or unnumbered (the daily Tanya)
+            b = base or (f'sec:{w}' if w in numbered else None)
+            if b:
+                d['section'] = sorted(set(d['section']) | {f'{b}:{"v" if kind == "v" else ""}{k}' for k in nums})
                 d['from_title'].append('section')
         if x.get('dh') and not d['piece']:
             y = int(d['year'][0][5:]) if len(d['year']) == 1 else x.get('year')
@@ -1417,11 +1429,13 @@ def run(ctx):
             method = how[(kind, i)]
         elif s['seg'] in ('unknown', 'title') or q or (s['seg'] == 'piece' and not s['own']):
             method = 'none'
+        elif s.get('rule'):
+            method = s['rule']          # section_word (2026-12-18)
         elif other:
             method = 'exact_key'
         else:
             method = 'rule'
-        tier = {'rule': 'A', 'exact_key': 'A', 'override': 'A', 'llm': 'B'}.get(method)
+        tier = {'rule': 'A', 'exact_key': 'A', 'override': 'A', 'llm': 'B', 'section_word': 'A'}.get(method)
         S = s['state']
         path = sorted({x for f in FACETS for x in S.f[f]} | set(s['own']))
         rows.append({'key': key, 'src': site, 'src_kind': kind, 'src_id': i, 'label': s['label'],

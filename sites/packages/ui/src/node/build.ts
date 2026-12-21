@@ -14,6 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild, transform } from 'esbuild';
 import { langSnippet, type LangPolicy } from '../lang';
+import { STATS_ORIGIN, STATS_SNIPPET } from '../stats';
 
 const require = createRequire(import.meta.url);
 /** packages/ui/ */
@@ -189,6 +190,13 @@ export function cspHash(script: string): string {
   return `'sha256-${createHash('sha256').update(script, 'utf8').digest('base64')}'`;
 }
 
+export { STATS_ORIGIN, STATS_SNIPPET };
+
+/** The CSP `script-src` hash of `STATS_SNIPPET` (src/stats.ts: page views for stats.torahlearningtools.com). */
+export function statsCspHash(): string {
+  return cspHash(STATS_SNIPPET);
+}
+
 /** The language snippet for config/site.json and its CSP hash. */
 export function langSnippetFromConfig(configPath?: string): { snippet: string; hash: string } {
   const snippet = langSnippet(readLangPolicy(configPath));
@@ -218,7 +226,7 @@ export async function bundlePlayerFiles(): Promise<{ main: string; chunks: { nam
     write: false,
     legalComments: 'none',
   });
-  const name = (f: { path: string }) => f.path.slice(f.path.lastIndexOf('/') + 1);
+  const name = (f: { path: string }) => f.path.replace(/\\/g, '/').slice(f.path.replace(/\\/g, '/').lastIndexOf('/') + 1);
   const main = r.outputFiles.find((f) => name(f) === 'player.js');
   if (!main) throw new Error('esbuild produced no player.js');
   return { main: main.text, chunks: r.outputFiles.filter((f) => f !== main).map((f) => ({ name: name(f), text: f.text })) };

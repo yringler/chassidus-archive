@@ -17,6 +17,7 @@ import { loadModel, type PageModel } from './model';
 import { renderAbout, renderDownload, renderIndex, renderNotFound, type Assets } from './render';
 import { cardFamilies, cardFonts } from './card-fonts';
 import { bundleScript, cspHash, fontFiles, langSnippet, langSwitchHtml, pageCss, type FontAsset } from './ui';
+import { STATS_ORIGIN, STATS_SNIPPET } from '@tlt/ui/stats';
 
 export const HOME_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITES_ROOT = resolve(HOME_ROOT, '../..');
@@ -92,7 +93,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
 
   const assets: Assets = {
     css,
-    headScripts: [lang, SCHEME_SNIPPET],
+    headScripts: [lang, SCHEME_SNIPPET, STATS_SNIPPET],
     todayScript,
     downloadScript,
     langSwitch: langSwitchHtml(policy.query_param),
@@ -110,7 +111,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
   const host = model.config.sites.home.host;
   const archive = model.config.sites.archive.host;
   const audio = model.config.audio_host;
-  const scripts = [lang, SCHEME_SNIPPET, todayScript, downloadScript].map(cspHash).join(' ');
+  const scripts = [lang, SCHEME_SNIPPET, STATS_SNIPPET, todayScript, downloadScript].map(cspHash).join(' ');
   write(
     o.out,
     '_headers',
@@ -124,7 +125,7 @@ export async function buildHome(o: BuildOptions): Promise<BuildResult> {
       '  Referrer-Policy: strict-origin-when-cross-origin',
       '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
       '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
-      `  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' ${scripts}; connect-src 'self' https://${audio}; form-action https://${archive}; base-uri 'none'; frame-ancestors 'none'; object-src 'none'`,
+      `  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' ${scripts} ${STATS_ORIGIN}; connect-src 'self' https://${audio} ${STATS_ORIGIN}; form-action https://${archive}; base-uri 'none'; frame-ancestors 'none'; object-src 'none'`,
       '',
     ].join('\n'),
     files,

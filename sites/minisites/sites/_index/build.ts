@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { HDate, HebrewCalendar, flags } from '@hebcal/core';
 import { build as esbuild } from 'esbuild';
 import type { LuachEvent, Registry, RegistryEntry } from '@tlt/data/types';
-import { langSnippetFromConfig } from '@tlt/ui/node';
+import { STATS_SNIPPET, langSnippetFromConfig } from '@tlt/ui/node';
 import { brandScale } from '../../build/brand-scale.mjs';
 import { copyFonts, fontFaces, fontRegistry } from '../../build/fonts';
 import { SCHEME_SCRIPT } from '../../build/layout';
@@ -481,13 +481,13 @@ function directory(label: Bi, groups: [GroupCfg, RegistryEntry[]][]): string {
 }
 
 /** The sources named in the footer, in this order, from the data's `manifest.json` `counts.by_src` (a
- * source with no rows is left out). The teachers' own archives share one name. */
+ * source with no rows is left out). The archives the teachers' students keep share one name. */
 const SOURCE_NAMES: [string, Bi][] = [
   ['hm', { en: 'Heichal Menachem', he: 'היכל מנחם' }],
   ['otzer', { en: 'Otzer HaChassidus', he: 'אוצר החסידות' }],
   ['zichronos', { en: 'zichronos.app', he: 'zichronos.app' }],
   ['chasidut', { en: 'chasidut.net', he: 'חסידות.נט' }],
-  ['gurari|baras|mgourarie', { en: "the teachers' own archives", he: 'הארכיונים של המלמדים עצמם' }],
+  ['gurari|baras|mgourarie', { en: "archives kept by the teachers' students", he: 'ארכיונים של תלמידי המלמדים' }],
 ];
 
 export function sourceList(bySrc: Record<string, number>, warnings: string[] = []): Bi {
@@ -539,6 +539,7 @@ export function page(o: {
 <meta name="color-scheme" content="light dark">
 <meta name="tlt-ui" content="${esc(o.meta)}">
 <script>${o.lang}</script>
+<script>${STATS_SNIPPET}</script>
 <script>${SCHEME_SCRIPT}</script>
 <link rel="stylesheet" href="/_index/${o.css}">
 <script type="module" src="/_index/${o.js}"></script>
@@ -599,6 +600,7 @@ function notFoundPage(o: { css: string; js: string; icon: string; lang: string; 
 <meta name="color-scheme" content="light dark">
 <meta name="tlt-ui" content="${esc(o.meta)}">
 <script>${o.lang}</script>
+<script>${STATS_SNIPPET}</script>
 <script>${SCHEME_SCRIPT}</script>
 <link rel="stylesheet" href="/_index/${o.css}">
 <script type="module" src="/_index/${o.js}"></script>

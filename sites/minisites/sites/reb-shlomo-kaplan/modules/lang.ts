@@ -1,13 +1,13 @@
 /**
  * One language's door (`/english/`, `/yiddish/`): the courses in that language (`l`), grouped by
- * sefer; farbrengens and the festival talks after them. Each count is that language's sessions of
- * the course and links to that language's track on the course page.
+ * sefer (and the sefer's classes in no course); farbrengens and his talks after them. Each count is
+ * that language's sessions of the course and links to that language's track on the course page.
  * params: l: "en" | "yi"
  */
 import type { LangCode } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef } from '../../../build/context';
 import { sections, type Sec } from '../../../framework/modules/util';
-import { courseItem, courses, hours, ideas, LANG_T, params, sessionList, t2, workHref, works, type Row } from './lib';
+import { courseItem, courses, farbrengens, hours, LANG_T, loose, looseHtml, params, sessionList, t2, talks as talkRows, workHref, works, type Row } from './lib';
 
 const lang: ModuleDef = {
   name: 'site:lang',
@@ -30,12 +30,13 @@ const lang: ModuleDef = {
         got.push(...rs);
         return rs.length ? courseItem(ctx, c, { rows: rs, track: tracks[0] ?? null, lang: false }) : '';
       }).filter(Boolean);
-      if (items.length) add(`w-${w.key}`, ctx.subjectHtml(w.work), `<ol class="kp-courses">${items.join('')}</ol>`, workHref(ctx, w.work), got);
+      const lo = (loose(ctx).get(w.work) ?? []).filter((r) => r.l === l);
+      if (items.length || lo.length) add(`w-${w.key}`, ctx.subjectHtml(w.work), `${items.length ? `<ol class="kp-courses">${items.join('')}</ol>` : ''}${looseHtml(ctx, w.work, lo, { heading: items.length > 0, id: `loose-${w.key}` })}`, workHref(ctx, w.work), [...got, ...lo]);
     }
-    const farb = all.filter((c) => c.farbrengen && c.rows.some((r) => r.l === l));
-    if (farb.length) add('farbrengens', t2('Farbrengens', 'התוועדויות'), `<ol class="kp-courses">${farb.map((c) => courseItem(ctx, c, { lang: false })).join('')}</ol>`, ctx.href('site:year', () => true), farb.flatMap((c) => c.rows), t2('Through the year', 'במשך השנה'));
-    const talks = ideas(ctx).filter((r) => r.l === l);
-    if (talks.length) add('talks', t2('Talks for the festivals', 'שיחות למועדים'), sessionList(ctx, talks), null, talks);
+    const farb = farbrengens(ctx).filter((c) => c.rows.some((r) => r.l === l));
+    if (farb.length) add('farbrengens', t2('Farbrengens', 'התוועדויות'), `<ol class="kp-courses">${farb.map((c) => courseItem(ctx, c, { lang: false })).join('')}</ol>`, ctx.href('site:farbrengens'), farb.flatMap((c) => c.rows), t2('All farbrengens, by occasion and year', 'כל ההתוועדויות, לפי מועד ושנה'));
+    const talks = talkRows(ctx).filter((r) => r.l === l);
+    if (talks.length) add('talks', t2('Talks', 'שיחות'), sessionList(ctx, talks), ctx.href('site:year', () => true), talks, t2('Through the year', 'במשך השנה'));
     const other = l === 'en' ? 'yi' : 'en';
     const otherHref = ctx.href('site:lang', (q) => q['l'] === other);
     const sub = `${ctx.statsHtml(rows)}${otherHref ? ` <a class="kp-switch" href="${esc(otherHref)}">${t2(`In ${LANG_T[other]?.en}`, `ב${LANG_T[other]?.he}`)} <span class="kp-arr" aria-hidden="true">→</span></a>` : ''}`;

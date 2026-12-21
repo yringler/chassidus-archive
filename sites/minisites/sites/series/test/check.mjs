@@ -1,7 +1,8 @@
 // series checks on a built dist/mini (run from sites/: `node minisites/sites/series/test/check.mjs [--shots] [--progress]`).
 // 1. Internal links: every href under /series/ resolves to a built file (anchors checked on the
-//    target page); links leaving the site are listed in outbound.json by `npm run outbound:mini`. Spec counts: 74 catalogue rows,
-//    23 on the Likkutei Amarim page, and each course's hours = the sum of its listed classes.
+//    target page); links leaving the site are listed in outbound.json by `npm run outbound:mini`. Spec counts (replan 2026-12):
+//    100 catalogue entries, 23 on the Likkutei Amarim page's 20 h table, and each course's hours = the sum of its listed
+//    classes; a cycle's (`y-…`) = the sum of its passes on its page.
 // 2. --shots: a static server on a random port 9000–9999, screenshots of the home page and one
 //    course page in light/dark × en/he into test/shots/ (Chrome via playwright-core).
 // 3. --progress: in the browser, mark a class heard, reload, check it stays; export the progress
@@ -48,15 +49,23 @@ for (const b of broken.slice(0, 20)) console.log('  broken:', b);
 
 // Spec counts.
 const home = readFileSync(join(site, 'index.html'), 'utf8');
-const cat = home.split('id="sr-catalogue"')[1]?.split('</table>')[0] ?? '';
+const cat = home.split('class="sr-cat"')[1]?.split('</section>')[0] ?? '';
 const la = readFileSync(join(site, 'sefer/tanya-likkutei-amarim/index.html'), 'utf8').split('<table')[1]?.split('</table>')[0] ?? '';
-console.log(`catalogue: ${(cat.match(/<tr data-id/g) ?? []).length} courses (spec 74); Likkutei Amarim page: ${(la.match(/<tr data-id/g) ?? []).length} (spec 23)`);
-let bad = 0, libs = 0, checked = 0;
+console.log(`catalogue: ${(cat.match(/<tr data-id/g) ?? []).length} entries (spec 100); Likkutei Amarim page: ${(la.match(/<tr data-id/g) ?? []).length} (spec 23)`);
+let bad = 0, libs = 0, checked = 0, cycles = 0;
 for (const m of home.matchAll(/<tr data-id="([^"]+)"[^>]*data-n="(\d+)" data-h="(\d+)"/g)) {
   const [, id, nn, h] = m;
+  if (id.startsWith('y-')) {
+    // A cycle: its page lists every pass with its classes; the passes' classes add up to the row's.
+    const s = readFileSync(join(site, 'cycle', id.slice(2), 'index.html'), 'utf8');
+    const n = [...s.matchAll(/<progress max="(\d+)" value="0"><\/progress><span class="ms-progress-t"><span data-ms-heard>0<\/span>/g)].reduce((a, x) => a + Number(x[1]), 0);
+    cycles++;
+    if (n !== Number(nn)) { bad++; console.log(`  cycle ${id}: passes list ${n} classes, table says ${nn}`); }
+    continue;
+  }
   const dir = join(site, 'c', id);
   const pages = [join(dir, 'index.html')];
-  if (existsSync(join(dir, 'page'))) for (const p of readdirSync(join(dir, 'page'))) pages.push(join(dir, 'page', p, 'index.html'));
+  if (existsSync(join(dir, 'page'))) for (const p of readdirSync(join(dir, 'page'))) if (/^\d+$/.test(p)) pages.push(join(dir, 'page', p, 'index.html'));
   const seen = new Set(); let sum = 0;
   for (const p of pages) {
     const s = readFileSync(p, 'utf8');
@@ -66,7 +75,7 @@ for (const m of home.matchAll(/<tr data-id="([^"]+)"[^>]*data-n="(\d+)" data-h="
   checked++;
   if (seen.size !== Number(nn) || Math.abs(sum - Number(h)) > 1) { bad++; console.log(`  course ${id}: ${seen.size} rows / ${Math.round(sum)} s listed, table says ${nn} / ${h}`); }
 }
-console.log(`courses: ${checked} checked, ${bad} whose hours differ from their listed classes, ${libs} libraries`);
+console.log(`courses: ${checked} checked, ${cycles} cycles, ${bad} whose hours differ from their listed classes, ${libs} libraries`);
 
 async function serve() {
   const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };

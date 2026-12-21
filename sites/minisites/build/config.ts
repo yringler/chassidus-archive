@@ -63,7 +63,7 @@ export interface SiteJson {
   /** `<html data-month data-cal>` from the visitor's local Hebrew date before first paint (build/layout.ts DATE_SCRIPT). */
   local_date?: boolean;
   /** Sources credited in the footer besides those of the selection: rows a site module shows from `ctx.model` (sippurim's Zichronos pages). */
-  credit_sources?: Array<'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut'>;
+  credit_sources?: Array<'hm' | 'otzer' | 'gurari' | 'baras' | 'zichronos' | 'mgourarie' | 'chasidut' | 'ytchassidus'>;
   /** Why `select.sources` leaves out a default source (required when it does; select.ts DEFAULT_SOURCES). */
   sources_note?: string;
   /**
@@ -169,7 +169,7 @@ export function validateSite(j: unknown, fontIds: Set<string>, file = 'site.json
     if (!pr || typeof pr !== 'object' || typeof pr['work'] !== 'string' || !/^work:/.test(pr['work'])) throw e('progress must be {"work": "work:…"}');
   }
   if (s['local_date'] !== undefined && typeof s['local_date'] !== 'boolean') throw e('local_date must be true or false');
-  if (s['credit_sources'] !== undefined && !(Array.isArray(s['credit_sources']) && s['credit_sources'].every((x) => ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut'].includes(String(x))))) throw e('credit_sources must list sources (hm, otzer, gurari, baras, zichronos, mgourarie, chasidut)');
+  if (s['credit_sources'] !== undefined && !(Array.isArray(s['credit_sources']) && s['credit_sources'].every((x) => ['hm', 'otzer', 'gurari', 'baras', 'zichronos', 'mgourarie', 'chasidut', 'ytchassidus'].includes(String(x))))) throw e('credit_sources must list sources (hm, otzer, gurari, baras, zichronos, mgourarie, chasidut, ytchassidus)');
   {
     // A site that names `sources` without every default source says why (docs/minisites/chasidut-default.md).
     const srcs = (s['select'] as Record<string, unknown> | undefined)?.['sources'];

@@ -17,6 +17,6 @@ The counts on each page are computed from the archive's catalog when the site is
 
 ## Sources
 
-Recordings from **Otzer HaChassidus** and **Heichal Menachem**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
+Recordings from **Otzer HaChassidus**, **Heichal Menachem** and **chasidut.net** (video.chasidut.net), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
 
 The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

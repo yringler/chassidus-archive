@@ -9,12 +9,49 @@
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 442
+   "pages": 469
+  },
+  {
+   "href": "/baruch-wilhelm/",
+   "from": [
+    "/likkutei-torah/teachers/1587/",
+    "/likkutei-torah/teachers/1587/lt/",
+    "/likkutei-torah/teachers/1587/torah-or/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/farkash/",
+   "from": [
+    "/likkutei-torah/teachers/85/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/gopin/",
+   "from": [
+    "/likkutei-torah/teachers/40/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/jacobson/",
+   "from": [
+    "/likkutei-torah/teachers/23/"
+   ],
+   "pages": 1
   },
   {
    "href": "/likkutei-torah/today",
    "from": [
     "/likkutei-torah/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/ofen/",
+   "from": [
+    "/likkutei-torah/teachers/36/"
    ],
    "pages": 1
   },
@@ -450,6 +487,50 @@
    "pages": 2
   },
   {
+   "href": "/reb-chaim-shalom/",
+   "from": [
+    "/likkutei-torah/teachers/58/",
+    "/likkutei-torah/teachers/58/lt/",
+    "/likkutei-torah/teachers/58/torah-or/"
+   ],
+   "pages": 4
+  },
+  {
+   "href": "/reb-fishel/",
+   "from": [
+    "/likkutei-torah/teachers/60/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-leibel/",
+   "from": [
+    "/likkutei-torah/teachers/9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-meilich/",
+   "from": [
+    "/likkutei-torah/teachers/77/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-shlomo-kaplan/",
+   "from": [
+    "/likkutei-torah/teachers/59/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-yoel/",
+   "from": [
+    "/likkutei-torah/teachers/8/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/seligson/",
    "from": [
     "/likkutei-torah/lt/",
@@ -466,18 +547,26 @@
    "pages": 2
   },
   {
+   "href": "/wechter/",
+   "from": [
+    "/likkutei-torah/teachers/82/",
+    "/likkutei-torah/teachers/82/page/2/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/likkutei-torah/",
     "/likkutei-torah/404.html",
     "/likkutei-torah/about/"
    ],
-   "pages": 442
+   "pages": 469
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1719,
+  "distinct": 2447,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -487,8 +576,9 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 870,
+  "chassidus-content.com": 882,
   "otzerhachassidus.com": 1,
+  "video.chasidut.net": 716,
   "zichronos.app": 2
  }
 }

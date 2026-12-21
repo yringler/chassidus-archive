@@ -70,6 +70,40 @@ One row per video (all 12,792): the audio pass's state (`pending` until a batch 
 
 The audio-check sample (seed 20261218, strata a–f): one row per (video, archive file) pair with the verdict `build` fills from `audio_pass/`; and the summary: populations, sample rates, the full pass's rates by group, the corrected held / new hours, calibration, how copies differ from the YouTube audio, R2 totals. Status `pending run` until results are pushed. Columns: [docs/overlap.md](../docs/overlap.md) "Columns".
 
+## archive_ids/ (key `n`), `scripts/archive_ids.py`
+
+How each video enters the archive's sites (source `ytchassidus`, id `y-<n in base 36>`), one row per video (all 12,792). Rules, counts and coverage: [docs/archive-ingest.md](../docs/archive-ingest.md). Every derived column has its method next to it.
+
+| Column | Meaning |
+|---|---|
+| `key`, `video_id` | items `n`, the YouTube id |
+| `unified_speaker_id`, `speaker_method` | the archive speaker (`title_rule`, `playlist`) or null |
+| `speaker_title`, `speaker_title_method` | the name of a teacher the archive does not have, from the title (`new_speaker_title_rule`) or the playlist (`new_speaker_playlist`) |
+| `speaker_name`, `new_speaker` | the same name (empty otherwise) and its `new_speakers.json` id |
+| `rebbe` … `piece` | archive subject ids by facet (unified/data/subjects) |
+| `subject_methods`, `subject_method` | per sid: `playlist_map`, `playlist_rule`, `title_day`, `title_classifier`, `title_genre_word`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`, `farbrengen_class_year`; per row the first-level source |
+| `playlist_pn`, `series_key`, `series_method`, `series_pos` | the playlist its series comes from, the series (`series/`), how, position in it |
+| `part_no`, `part_no_method` | "חלק n" of the title (`title_chelek`) |
+| `taught_year`, `recorded_date`, `recorded_cal`, `date_precision`, `date_method` | the class date (not the upload date): Hebrew year, Gregorian day, Hebrew day key, `day` / `hebrew_year`, the rule |
+| `date_ceiling`, `date_ceiling_method` | the upload day (`youtube_upload_day`) or the first capture listing the video (`listing_capture_day`): the class is no later |
+| `spoken_lang`, `spoken_lang_method` | he / yi / en; `text_language_word`, `playlist_map`, `playlist_language_word`, `youtube_de_nl`, `youtube_en_latin_title`, `archive_match`, `chasidut_match`, `speaker_majority`, `series_majority` |
+| `duration_s`, `quality` | seconds; `stub`, `removed`, `no_audio` |
+| `audio_status`, `audio_url`, `audio_url_method`, `audio_bytes` | `ok` (R2 copy, `r2_staging`), `copy` (plays from the recording it copies), `none` |
+| `same_as_src`, `same_as_id`, `same_as_rid`, `same_as_method`, `same_as_tier`, `same_as_score` | the audio pass's match: chasidut item key or unified rid (or gurari/zichronos id), `audio_<src>` (tier A, clustered) or `audio_<src>_unclear` (tier B, not clustered), score |
+| `pass_*`, `event_*` | chasidut's pass and event rules (keys prefixed `yt:`) |
+
+## series/ (key `key`), `scripts/archive_ids.py`
+
+One row per series (1,869): `series_key` (`pl:<pn>:<speaker>`), `name` and `name_method` (`playlist_title`, `playlist_title_upload_year` when a playlist of more than 400 splits by year), `pn`, `playlist_id`, `playlist_title`, `speaker_id` / `new_speaker`, `sids`, `members` (item keys in playlist order), `hours`, `first_upload`, `last_upload`, `order_method`, `shape` and `shape_method` (`playlist_map`, `playlist_rule`), `work`, `lang` and `lang_method`.
+
+## archive_review/ (key `key`), `scripts/archive_ids.py`
+
+What the owner may want to check: `kind` (`no_subject`, `probable_same`, `speaker_several`, `title_work_differs`, `quality_stub`, `quality_no_audio`), `item_key`, `detail`, `ids`.
+
+## archive_map.json, archive_ids.json
+
+`archive_map.json`: the hand map from playlists (`pn`) to subjects, shape, language, `short_ok` and `series: false`, plus vocabulary `gaps`; its `about` says how each key is used. `archive_ids.json`: counts of the build, by method, with `coverage_new_recordings` by speaker.
+
 ## summary.json
 
 Counts of this build over live videos: items, hours, `items_removed`, speaker coverage by method, playlists, `upload_date_methods`, watch pages, descriptions, chapters, by upload year, by speaker. `captured` is the last listing capture.

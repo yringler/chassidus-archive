@@ -13,8 +13,11 @@ data/README.md with counts; test_text_fields.py tests them.
   strip_work(label, w)   a label that repeats its work's name: 'W - חלק א - …' -> 'חלק א - …'    subjects
   study_mode(text)       (d1-7) 'girsa' / 'iyun' from a study-mode word: 'גדול יהי' לגירסא' -> 'girsa'  recordings
   numbered_division(title, words)  (d1-7) the numbers a title opens with after a division word:
-                         'מאמר ו וז - 1' -> [6, 7], 'אות ט - י - יא - 1' -> [9, 10, 11], 'Mamar 7 Perek 1-2' -> [7]
+                         'מאמר ו וז - 1' -> [6, 7], 'אות ט - י - יא - 1' -> [9, 10, 11], 'Mamar 7 Perek 1-2' -> [7];
+                         a later `פרק` is a sub-unit, skipped: 'מאמר ה פרק ג - מאמר ו - 1' -> [5, 6]
                                                                                             subjects (section)
+  division_label(label, words)  (2026-12-18) a whole category label that is a division word and its numbers:
+                         'Mamar 3' -> [3]; 'אות א - אות ו' (a range folder) -> []    subject_sources (section_word)
 """
 import re
 
@@ -117,7 +120,9 @@ def _num(tok):
 def numbered_division(title, words):
     """The numbers a title opens with after one of `words` (a work's division word: מאמר, אות, Mamar). Hebrew:
     the Hebrew numerals that follow, joined by ` - `, a space or a leading ו (`מאמר ו וז`, `אות ט - י - יא`),
-    up to the first digit (` - 1` is the class number). English: the one number after the word (`Mamar 7
+    up to the first digit (` - 1` is the class number). Any other word after the numbers is a sub-unit and is
+    skipped (`מאמר ג (קיצור פרק ב)` -> [3]) until the division word comes again, whose number ends a range
+    (`מאמר ה פרק ג - מאמר ו` -> [5, 6]; 2026-12-18). English: the one number after the word (`Mamar 7
     Perek 1-2` -> [7]). [] when the title does not open so."""
     t = re.sub(r'^\d+\s*-\s*(?=\D)', '', (title or '').strip())
     m = re.match(r'^(%s)\s+(.*)$' % '|'.join(re.escape(w) for w in words), t, re.I)
@@ -126,16 +131,55 @@ def numbered_division(title, words):
     toks = [x for x in re.split(r'\s*-\s*|\s+', m.group(2)) if x]
     if re.search(r'[A-Za-z]', m.group(1)):
         return [int(toks[0])] if toks and toks[0].isdigit() else []
-    out = []
+    out, skip, again = [], False, False
     for tok in toks:
         if tok.isdigit():
             break
+        if skip:
+            # after a sub-unit (`פרק ג`), only the division word again names another section (2026-12-18)
+            skip = tok not in words
+            again = not skip
+            continue
         # team 5: after a number, a leading ו is `and` (`מאמר ג וד` is 3 and 4, not 3 and 10)
         n = _num(tok) if not (out and tok.startswith('ו') and len(tok) > 1) else None
         if n is None and tok.startswith('ו'):
             n = _num(tok[1:])
         if n is None:
-            break
+            if out and tok in words:
+                again = True                 # `מאמר ה - מאמר ו`: the word again, then the number the range ends at
+                continue
+            if not out:
+                break
+            skip = True                      # `מאמר ה פרק ג`: the פרק is a sub-unit of maamar 5
+            continue
+        if again and out[-1] < n <= out[-1] + 20:
+            out.extend(range(out[-1] + 1, n + 1))   # `מאמר ה פרק ג - מאמר ו` spans 5 to 6, as a title range does
+        elif n not in out:
+            out.append(n)
+        again = False
+    return out
+
+
+def division_label(label, words):
+    """The section numbers a whole label names when it is only a work's division word and its numbers: `Mamar 3`
+    -> [3], `מאמר ב` -> [2], `מאמר ו וז` -> [6, 7]. [] for anything else, including a range folder that repeats the
+    word (`אות א - אות ו`, `מאמר א - מאמר ו`: a folder of several sections, narrowed by its recordings' titles)
+    and a label with more after the numbers (`Mamar 7 Perek 1-2`). For an HM category label under a work with
+    `section_words` (subjects.py, subject_sources method `section_word`)."""
+    t = (label or '').strip()
+    m = re.match(r'^(%s)\s+(.*)$' % '|'.join(re.escape(w) for w in words), t, re.I)
+    if not m:
+        return []
+    if re.search(r'[A-Za-z]', m.group(1)):
+        return [int(m.group(2))] if re.fullmatch(r'\d{1,3}', m.group(2)) else []
+    toks = [x for x in re.split(r'\s*-\s*|\s+', m.group(2)) if x]
+    out = []
+    for tok in toks:
+        n = _num(tok) if not (out and tok.startswith('ו') and len(tok) > 1) else None
+        if n is None and out and tok.startswith('ו'):
+            n = _num(tok[1:])
+        if n is None or tok.isdigit():
+            return []
         out.append(n)
     return out
 

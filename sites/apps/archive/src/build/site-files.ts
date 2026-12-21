@@ -4,6 +4,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { STATS_ORIGIN } from '@tlt/ui/stats';
 import type { Model } from './contract';
 import { esc } from './html';
 
@@ -53,7 +54,8 @@ export function writeHeaders(out: string, model: Model, snippetHash: string): vo
     `media-src 'self'${media ? ' ' + media : ''}`,
     `img-src 'self' data:`,
     `style-src 'self' 'unsafe-inline'`,
-    `script-src 'self' ${snippetHash}`,
+    `script-src 'self' ${snippetHash} ${STATS_ORIGIN}`,
+    `connect-src 'self' ${STATS_ORIGIN}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

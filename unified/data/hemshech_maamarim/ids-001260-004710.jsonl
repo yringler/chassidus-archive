@@ -50,7 +50,7 @@
 {"rid":2411,"hemshech":"samach-vav","work":"work:hemshech_samach_vav","maamar":"ki-savo-ushavsa","method":"opening","matched":"^כי תבו?או"}
 {"rid":2449,"hemshech":"samach-vav","work":"work:hemshech_samach_vav","maamar":"vaydaber-kedoshim","method":"opening","matched":"^(וידבר.*)?קדושים תהיו"}
 {"rid":2454,"hemshech":"samach-vav","work":"work:hemshech_samach_vav","maamar":"veavraham-zaken","method":"opening","matched":"^כי ידעתיו"}
-{"rid":2455,"hemshech":"samach-vav","work":"work:hemshech_samach_vav","maamar":"veavraham-zaken","method":"opening","matched":"^ויתן לך"}
+{"rid":2455,"hemshech":"samach-vav","work":"work:hemshech_samach_vav","maamar":"vayiten-lecha","method":"opening","matched":"^ויתן לך"}
 {"rid":2510,"hemshech":"samach-vav","work":"work:hemshech_samach_vav","maamar":"vayomer-lech-lecha","method":"opening","matched":"^ויאמר ה' (אל אברם|לך לך)"}
 {"rid":2536,"hemshech":"samach-vav","work":"work:hemshech_samach_vav","maamar":"hachodesh","method":"opening","matched":"^החודש הזה"}
 {"rid":2555,"hemshech":"samach-vav","work":"work:hemshech_samach_vav","maamar":"hachodesh","method":"opening","matched":"^החודש הזה"}

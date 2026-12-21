@@ -212,6 +212,18 @@ def test_title_names_likkutei_torah():
     assert SU.extract_title(V, None, "שיעור חדש! לקו''ת סוכות")['work'] == 'likkutei_torah'
 
 
+def test_rid_sections_every_vocab_maamar():
+    """Every maamar of hemshechim.json gets its section and position, placed recordings or not (2026-12-18)."""
+    vocab = {'hemshechim': [{'key': 'sv', 'work': 'work:hemshech_samach_vav', 'maamarim': [
+        {'key': 'a', 'he': 'א'}, {'key': 'vayishlach', 'he': 'וישלח יעקב'}, {'key': 'c', 'he': 'ג'}]}]}
+    placed = {1: ('sv', 'hemshech_samach_vav', 'a', 'x', ''), 2: ('sv', 'hemshech_samach_vav', 'c', 'x', '')}
+    adds, new = SE.rid_sections(placed, vocab, {}, {}, {}, lambda a, b: 0, lambda s: [])
+    v = SE.hemshech_section('hemshech_samach_vav', 'vayishlach')
+    assert new[v][0] == 'וישלח יעקב' and new[v][3] == 2, new.get(v)
+    assert sorted(x[3] for x in new.values()) == [1, 2, 3]
+    assert [s for s, _m in adds[1]] == [SE.hemshech_section('hemshech_samach_vav', 'a')]
+
+
 if __name__ == '__main__':
     n = 0
     for name, fn in sorted(globals().items()):

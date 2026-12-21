@@ -44,6 +44,8 @@ const LANGS: Record<string, [string, string]> = {
 const HM = 'https://chassidus.com';
 const OTZER = 'https://otzerhachassidus.com';
 const ZICHRONOS = 'https://zichronos.app';
+/** video.chasidut.net serves plain http only (the data's `RecordingDetail.link` of a chasidut row). */
+const CHASIDUT = 'http://video.chasidut.net/';
 
 function host(m: PageModel, k: SiteKey): string {
   return m.config.sites[k].host;
@@ -170,8 +172,8 @@ function hero(m: PageModel): string {
     `<section class="hero" aria-labelledby="h-hero">${WHEEL}<div class="wrap">` +
     `<h1 id="h-hero">${t('Every shiur in Chassidus, in one place.', 'כל שיעורי החסידות, במקום אחד.')}</h1>` +
     `<p class="lead">${t(
-      'Recorded classes from two public archives, two teachers’ own collections and the stories of Zichronos of the Rebbe, gathered into one library you can search, browse and listen to.',
-      'שיעורים מוקלטים משני ארכיונים ציבוריים, מאוספיהם של שני מלמדים ומסיפורי ״זכרונות פון רבי׳ן״, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.',
+      'Recorded classes from three public archives, two teachers’ own collections and the stories of Zichronos of the Rebbe, gathered into one library you can search, browse and listen to.',
+      'שיעורים מוקלטים משלושה ארכיונים ציבוריים, מאוספיהם של שני מלמדים ומסיפורי ״זכרונות פון רבי׳ן״, מכונסים בספרייה אחת שאפשר לחפש בה, לעיין בה ולהאזין לה.',
     )}</p>` +
     `<dl class="stats">` +
     stat(c.recordings, 'recordings', 'הקלטות') +
@@ -364,6 +366,9 @@ function teacherNames(m: PageModel, l: 'en' | 'he', host?: 'archive' | 'mini'): 
 
 function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
   const both = num(m.counts.bothSites);
+  const cc = m.counts.chasidutCopies;
+  const copies = cc ? `, and ${num(cc)} chasidut.net recordings are copies of recordings already here` : '';
+  const copiesHe = cc ? `, ו־${num(cc)} הקלטות בחסידות.נט הן עותקים של הקלטות שכבר כאן` : '';
   // The teller of zichronos.app as his card names him (the mini-site's name, the data's speaker form).
   const z = m.teachers.find((x) => x.key === 'seligson')?.name ?? { en: 'Reb Michoel Seligson', he: "ר' מיכאל זעליגסאן" };
   const block = (h: string, p: string) => `<div><${level}>${h}</${level}><p>${p}</p></div>`;
@@ -371,15 +376,15 @@ function aboutBlocks(m: PageModel, level: 'h2' | 'h3'): string {
     block(
       t('Where the recordings come from', 'מאין ההקלטות'),
       t(
-        `Two public archives of shiurim, <a href="${HM}">Heichal Menachem</a> (chassidus.com) and <a href="${OTZER}">Otzer HaChassidus</a> (otzerhachassidus.com), the recordings ${teacherNames(m, 'en', 'archive')} shared, and ${esc(z.en)}'s stories from <a href="${ZICHRONOS}">Zichronos of the Rebbe</a> (zichronos.app). Every recording links back to its source.`,
-        `שני ארכיונים ציבוריים של שיעורים, <a href="${HM}">היכל מנחם</a> ו<a href="${OTZER}">אוצר החסידות</a>, ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}, וסיפוריו של ${esc(z.he)} מ<a href="${ZICHRONOS}">״זכרונות פון רבי׳ן״</a>. כל הקלטה מקשרת למקורה.`,
+        `Three public archives of shiurim, <a href="${HM}">Heichal Menachem</a> (chassidus.com), <a href="${OTZER}">Otzer HaChassidus</a> (otzerhachassidus.com) and <a href="${CHASIDUT}">chasidut.net</a> (video.chasidut.net), the recordings ${teacherNames(m, 'en', 'archive')} shared, and ${esc(z.en)}'s stories from <a href="${ZICHRONOS}">Zichronos of the Rebbe</a> (zichronos.app). Every recording links back to its source.`,
+        `שלושה ארכיונים ציבוריים של שיעורים, <a href="${HM}">היכל מנחם</a>, <a href="${OTZER}">אוצר החסידות</a> ו<a href="${CHASIDUT}">חסידות.נט</a> (video.chasidut.net), ההקלטות ששיתפו ${teacherNames(m, 'he', 'archive')}, וסיפוריו של ${esc(z.he)} מ<a href="${ZICHRONOS}">״זכרונות פון רבי׳ן״</a>. כל הקלטה מקשרת למקורה.`,
       ),
     ) +
     block(
       t('The same recording, twice', 'אותה הקלטה, פעמיים'),
       t(
-        `Many classes are on both sites. ${both} recordings appear on both; each is shown once, with the other copy listed beside it.`,
-        `שיעורים רבים נמצאים בשני האתרים. ${both} הקלטות מופיעות בשניהם; כל אחת מוצגת פעם אחת, והעותק השני רשום לצדה.`,
+        `Many classes are on more than one site. ${both} recordings are on both Heichal Menachem and Otzer HaChassidus${copies}; each is shown once, with the other copy listed beside it.`,
+        `שיעורים רבים נמצאים ביותר מאתר אחד. ${both} הקלטות נמצאות גם בהיכל מנחם וגם באוצר החסידות${copiesHe}; כל אחת מוצגת פעם אחת, והעותק השני רשום לצדה.`,
       ),
     ) +
     block(
@@ -404,7 +409,9 @@ function footer(m: PageModel): string {
   const data = url(host(m, 'archive'), '/data/v1/manifest.json');
   return (
     `<footer class="foot-site"><div class="wrap">` +
-    `<p>${t('Recordings', 'ההקלטות')}: ${t('Heichal Menachem', 'היכל מנחם')} · ${t('Otzer HaChassidus', 'אוצר החסידות')} · ${t('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}` +
+    `<p>${t('Recordings', 'ההקלטות')}: ${t('Heichal Menachem', 'היכל מנחם')} · ${t('Otzer HaChassidus', 'אוצר החסידות')}` +
+    (m.manifest.counts.by_src.chasidut ? ` · ${t('chasidut.net', 'חסידות.נט')}` : '') +
+    ` · ${t('Zichronos of the Rebbe', 'זכרונות פון רבי׳ן')}` +
     m.teachers.filter((x) => x.host === 'archive').map((x) => ` · ${tx(x.name.en, x.name.he)}`).join('') +
     `</p><p class="links"><a href="/about">${t('About', 'אודות')}</a>` +
     `<a href="/download">${t('Download shiurim', 'הורדת שיעורים')}</a>` +

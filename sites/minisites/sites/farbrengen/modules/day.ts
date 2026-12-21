@@ -1,25 +1,29 @@
 /**
- * farbrengen `site:day`:
- *  - `/day/<MM-DD>/`: one date across the years and speakers (farbrengen.md). Years newest first,
- *    each year's farbrengens as rows at the table; the latest long one is ready to play. The top
- *    of the page (date, the latest farbrengen, the last few years) is `data-ms-today-content`,
- *    which the home page's "coming date" box pulls in through today.json.
- *  - `/days/` (no var): the calendar of dates by month, with the farbrengens dated by month only.
+ * farbrengen `site:day` (farbrengen.md, "Replan 2026-12" §3):
+ *  - `/day/<MM-DD>/`: one date across the years and speakers. Years newest first, each year's
+ *    farbrengens as rows at the table; the latest long one is ready to play. The top of the page
+ *    (date, the latest farbrengen, the last few years) is `data-ms-today-content`, which the home
+ *    page's "coming date" box pulls in through today.json. Below it the earlier years as a year
+ *    grid and closed decade groups; a date of more than 400 recordings (`LIST_MAX`) links decade
+ *    pages instead.
+ *  - `/day/<MM-DD>/<decade>/` (`5770s`, `none`): one decade of such a date, each year a closed group.
+ *  - `/days/` (no var): the month grid, one line per month: its dates as chips, the month name
+ *    linking `/month/<MM>/`; a last line to `/days/other/`.
+ *  - `/month/<MM>/`: the month's dates, then the farbrengens the source dates by the month only.
+ *  - `/days/other/` (no var, `params.view` "other"): farbrengens for a named day that is no date
+ *    (Shabbos Mevarchim …), one heading each, then those with no occasion at all, by year.
  * params:
- *   recent?: 6   years shown open in the "coming date" part of a day page (site.json: 1); the
- *                rest are a year grid and closed decade groups
+ *   recent?: 6   years shown open in the "coming date" part of a day page (site.json: 1)
+ *   view?: "other"  the `/days/other/` page
  */
 import type { Bilingual, Sid } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { MONTH_ORDER, numParam, type Params } from '../../../framework/modules/util';
-import { calHtml, decades, calText, datesNote, dayHref, dayKey, durHtml, eventHref, eventList, events, eventsByDay, evening, niggunimStrip, pair, partsHtml, rowsOf, whoHtml, yearHtml, recStats, type Ev } from './_lib';
+import { group, MONTH_ORDER, numParam, secAllButton, type Params } from '../../../framework/modules/util';
+import { byDecade, byYearDesc, calHtml, calOrder, calText, datesNote, dayDecadeHref, dayHref, dayKey, decadeDoors, decades, decadeHtml, decadeText, durHtml, eventHref, eventList, events, eventsByDay, evening, monthHref, niggunimStrip, otherHref, overMax, pair, partsHtml, recStats, rowsOf, whoHtml, yearGroups, yearHtml, type Ev } from './_lib';
 
-function byYear(evs: Ev[]): [number | null, Ev[]][] {
-  const m = new Map<number | null, Ev[]>();
-  for (const e of evs) m.set(e.year, [...(m.get(e.year) ?? []), e]);
-  return [...m.entries()].sort((a, b) => (b[0] ?? -1) - (a[0] ?? -1));
-}
+const MONTH_RE = /^cal:\d\d$/;
+const DAY_RE = /^cal:\d\d-\d\d$/;
 
 function statsLine(ctx: SiteCtx, evs: Ev[]): string {
   const rows = rowsOf(evs);
@@ -28,7 +32,7 @@ function statsLine(ctx: SiteCtx, evs: Ev[]): string {
   const parts = [
     `${num(evs.length)} ${evs.length === 1 ? pair('farbrengen', 'התוועדות') : pair('farbrengens', 'התוועדויות')}`,
     recStats(rows),
-    `${num(years)} ${years === 1 ? pair('year', 'שנה') : pair('years', 'שנים')}`,
+    years ? `${num(years)} ${years === 1 ? pair('year', 'שנה') : pair('years', 'שנים')}` : '',
     sp ? `${num(sp)} ${sp === 1 ? pair('speaker', 'מתוועד') : pair('speakers', 'מתוועדים')}` : '',
   ].filter(Boolean);
   return `<span class="fb-stats">${parts.join(' <span class="ms-sep" aria-hidden="true">·</span> ')}</span>`;
@@ -44,33 +48,87 @@ function yearBlocks(ctx: SiteCtx, ys: [number | null, Ev[]][], lv = 3): string {
 
 /**
  * The years after the first `recent`: a year grid (C5) over every year, each cell linking to its
- * block, then the earlier years in closed decade groups (`y-5730s`, C2), so a date with forty years
- * of farbrengens opens at about two screens. Few earlier years (8 or less) stay as plain blocks.
+ * block, then the earlier years in closed decade groups (`y-5730s`, C2). Few earlier farbrengens
+ * (12 or less) stay one list.
  */
 function earlier(ctx: SiteCtx, ys: [number | null, Ev[]][], recent: number): string {
   const old = ys.slice(recent);
   if (!old.length) return '';
   const h2 = `<h2>${pair('Earlier years', 'שנים קודמות')}</h2>`;
-  // Few earlier farbrengens: one list with the year on each row (a heading per year would hold one row each).
   if (old.flatMap((y) => y[1]).length <= 12) return `<section class="fb-earlier">${h2}${eventList(ctx, old.flatMap((y) => y[1]), { who: true, year: true })}</section>`;
   return `<section class="fb-earlier">${h2}${decades(ctx, old, (yrs, lv) => yearBlocks(ctx, yrs, lv), ys)}</section>`;
+}
+
+interface DayData { kind: 'day'; sid: Sid }
+interface DecData { kind: 'dec'; sid: Sid; dec: string }
+interface MonthData { kind: 'month'; mm: string }
+
+/** Events of a month with no day (`/month/<MM>/`). */
+function monthOnly(ctx: SiteCtx): Map<string, Ev[]> {
+  return ctx.cache('fb:monthonly', () => {
+    const m = new Map<string, Ev[]>();
+    for (const e of events(ctx)) if (!e.days.length && e.month) m.set(e.month, [...(m.get(e.month) ?? []), e]);
+    return m;
+  });
+}
+
+/** Events with neither a day nor a month (`/days/other/`). */
+function otherEvents(ctx: SiteCtx): Ev[] {
+  return ctx.cache('fb:other', () => events(ctx).filter((e) => !e.days.length && !e.month));
+}
+
+function monthsWith(ctx: SiteCtx): string[] {
+  const byDay = eventsByDay(ctx);
+  const mo = monthOnly(ctx);
+  return MONTH_ORDER.filter((mm) => mo.has(mm) || [...byDay.keys()].some((s) => s.slice(4, 6) === mm));
+}
+
+function dayChips(ctx: SiteCtx, ds: [Sid, Ev[]][]): string {
+  return ds.map(([s, evs]) => {
+    const h = dayHref(ctx, s);
+    const n = rowsOf(evs).length;
+    const inner = `<span class="fb-d-t">${calHtml(ctx, s)}</span><span class="fb-d-n">${num(evs.length)} ${pair('farbr.', 'התווע׳')} <span class="fb-d-r">· ${num(n)} ${pair('rec.', 'הקל׳')}</span></span>`;
+    return `<li class="${n >= 50 ? 'fb-big' : ''}" data-d="${esc(dayKey(s))}">${h ? `<a href="${esc(h)}">${inner}</a>` : inner}</li>`;
+  }).join('');
 }
 
 const day: ModuleDef = {
   name: 'site:day',
   pages(route, ctx) {
-    if (!route.path.includes(':cal')) return [{ path: route.path, vars: {}, title: route.title ?? { en: 'Dates', he: 'תאריכים' } }];
-    return [...eventsByDay(ctx).keys()].map((sid) => {
+    const p = (route.params ?? {}) as Params;
+    if (route.path.includes(':mm')) {
+      return monthsWith(ctx).map((mm) => {
+        const [en, he] = calText(ctx, `cal:${mm}`);
+        return { path: route.path.replace(':mm', mm), vars: { mm }, title: { en, he } satisfies Bilingual, data: { kind: 'month', mm } satisfies MonthData };
+      });
+    }
+    if (!route.path.includes(':cal')) {
+      const other = p['view'] === 'other';
+      return [{ path: route.path, vars: {}, title: route.title ?? (other ? { en: 'Other occasions', he: 'מועדים אחרים' } : { en: 'Dates', he: 'תאריכים' }) }];
+    }
+    const byDay = [...eventsByDay(ctx).entries()];
+    if (route.path.includes(':decade')) {
+      // Only the dates over 400 recordings have decade pages.
+      return byDay.filter(([, evs]) => overMax(evs)).flatMap(([sid, evs]) => byDecade(evs).map(([dec]) => {
+        const [en, he] = calText(ctx, sid);
+        const [de, dh] = decadeText(dec);
+        return { path: route.path.replace(':cal', dayKey(sid)).replace(':decade', dec), vars: { cal: dayKey(sid), decade: dec }, title: { en: `${en} · ${de}`, he: `${he} · ${dh}` } satisfies Bilingual, data: { kind: 'dec', sid, dec } satisfies DecData };
+      }));
+    }
+    return byDay.map(([sid]) => {
       const [en, he] = calText(ctx, sid);
-      return { path: route.path.replace(':cal', dayKey(sid)), vars: { cal: dayKey(sid) }, title: { en, he } satisfies Bilingual, data: sid };
+      return { path: route.path.replace(':cal', dayKey(sid)), vars: { cal: dayKey(sid) }, title: { en, he } satisfies Bilingual, data: { kind: 'day', sid } satisfies DayData };
     });
   },
   render(page, route, ctx) {
     const p = (route.params ?? {}) as Params;
-    if (page.data === undefined) return calendar(ctx, page.title);
-    const sid = page.data as Sid;
+    const d = page.data as DayData | DecData | MonthData | undefined;
+    if (d === undefined) return p['view'] === 'other' ? other(ctx, page.title) : calendar(ctx, page.title);
+    if (d.kind === 'month') return month(ctx, d.mm);
+    if (d.kind === 'dec') return decadePage(ctx, d.sid, d.dec);
+    const sid = d.sid;
     const evs = eventsByDay(ctx).get(sid) ?? [];
-    const ys = byYear(evs);
+    const ys = byYearDesc(evs);
     const recent = numParam(p, 'recent', 6);
     const cand = [...evs].filter((e) => e.speaker !== null && e.rows.some((r) => r.play || r.link)).sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || b.secs - a.secs);
     // The latest farbrengen of an hour or more, else the latest of any length.
@@ -80,7 +138,8 @@ const day: ModuleDef = {
       : '';
     const head = pageHead(ctx, `${pair('For', 'לכבוד')} ${calHtml(ctx, sid)}`, statsLine(ctx, evs));
     const top = `<div class="fb-day-top" data-ms-today-content>${head}${latestHtml}${yearBlocks(ctx, ys.slice(0, recent))}</div>`;
-    const rest = earlier(ctx, ys, recent);
+    // Over 400 recordings: the decades are pages of their own (owner decision 2).
+    const rest = overMax(evs) ? decadeDoors(ctx, evs, (dec) => dayDecadeHref(ctx, sid, dec)) : earlier(ctx, ys, recent);
     const all = [...eventsByDay(ctx).keys()];
     const i = all.indexOf(sid);
     const nb = (s: Sid | undefined) => {
@@ -92,27 +151,86 @@ const day: ModuleDef = {
   },
 };
 
-/** `/days/`: every month, its dates with counts, and the farbrengens the source dates by month only. */
+/** `/day/<MM-DD>/<decade>/`: one decade of a date over 400 recordings, each year a closed group. */
+function decadePage(ctx: SiteCtx, sid: Sid, dec: string): string {
+  const all = eventsByDay(ctx).get(sid) ?? [];
+  const decs = byDecade(all);
+  const evs = decs.find(([k]) => k === dec)?.[1] ?? [];
+  const head = pageHead(ctx, `${pair('For', 'לכבוד')} ${calHtml(ctx, sid)} · ${decadeHtml(dec)}`, statsLine(ctx, evs));
+  const up = dayHref(ctx, sid);
+  const upHtml = up ? `<p class="fb-more"><a href="${esc(up)}">${pair('Every decade of this date', 'כל העשורים של יום זה')} →</a></p>` : '';
+  // Older decade first on the left (prev), newer on the right (next).
+  const i = decs.findIndex(([k]) => k === dec);
+  const nb = (j: number) => {
+    const k = decs[j]?.[0];
+    if (k === undefined) return null;
+    const h = dayDecadeHref(ctx, sid, k);
+    return h ? { href: h, label: decadeHtml(k) } : null;
+  };
+  return `${head}${yearGroups(ctx, evs, { who: true })}${upHtml}${datesNote()}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
+}
+
+/** `/days/`: one line per month (a `data-grid` index): its dates as chips, the month name linking its page. */
 function calendar(ctx: SiteCtx, title: Bilingual): string {
   const byDay = eventsByDay(ctx);
-  const monthOnly = events(ctx).filter((e) => !e.days.length);
-  const months = MONTH_ORDER.map((mm) => {
+  const mo = monthOnly(ctx);
+  const lines = monthsWith(ctx).map((mm) => {
     const ds = [...byDay.entries()].filter(([s]) => s.slice(4, 6) === mm);
-    const mo = monthOnly.filter((e) => e.month === mm);
-    if (!ds.length && !mo.length) return '';
-    const chips = ds.map(([s, evs]) => {
-      const h = dayHref(ctx, s);
-      const n = rowsOf(evs).length;
-      const inner = `<span class="fb-d-t">${calHtml(ctx, s)}</span><span class="fb-d-n">${num(evs.length)} ${pair('farbr.', 'התווע׳')} <span class="fb-d-r">· ${num(n)} ${pair('rec.', 'הקל׳')}</span></span>`;
-      return `<li class="${n >= 50 ? 'fb-big' : ''}">${h ? `<a href="${esc(h)}">${inner}</a>` : inner}</li>`;
-    }).join('');
-    const moHtml = mo.length ? `<details class="fb-monthonly"><summary>${pair('Dated by month only', 'מתוארכות לפי חודש בלבד')} <span class="ms-n">${num(mo.length)}</span></summary>${eventList(ctx, mo, { who: true, year: true })}</details>` : '';
-    return `<section class="fb-month" id="m-${mm}"><h2>${calHtml(ctx, `cal:${mm}`)}</h2>${chips ? `<ul class="fb-days">${chips}</ul>` : ''}${moHtml}</section>`;
+    const mh = monthHref(ctx, mm);
+    const m = mo.get(mm) ?? [];
+    const label = mh ? `<a href="${esc(mh)}">${calHtml(ctx, `cal:${mm}`)}</a>` : calHtml(ctx, `cal:${mm}`);
+    const monthOnlyChip = m.length && mh ? `<li class="fb-mo"><a href="${esc(`${mh}#m-only`)}"><span class="fb-d-t">${pair('month only', 'החודש בלבד')}</span><span class="fb-d-n">${num(m.length)} ${pair('farbr.', 'התווע׳')} <span class="fb-d-r">· ${num(rowsOf(m).length)} ${pair('rec.', 'הקל׳')}</span></span></a></li>` : '';
+    return `<li id="m-${mm}"><span class="ms-grid-m fb-mg-m">${label}</span><ul class="fb-days fb-mg-days">${dayChips(ctx, ds)}${monthOnlyChip}</ul></li>`;
   }).join('');
-  const undated = events(ctx).filter((e) => !e.days.length && !e.month);
-  const undatedHtml = undated.length ? `<section class="fb-month"><h2>${pair('Other dates', 'מועדים אחרים')}</h2>${eventList(ctx, undated, { who: true, when: true, year: true })}</section>` : '';
-  const total = events(ctx);
-  return `${pageHead(ctx, ctx.b(title), `${num(byDay.size)} ${pair('dates', 'תאריכים')} · ${recStats(rowsOf(total))}`)}${datesNote()}<div class="fb-months">${months}</div>${undatedHtml}`;
+  const oth = otherEvents(ctx);
+  const oh = otherHref(ctx);
+  const otherLine = oth.length && oh ? `<li id="m-other"><span class="ms-grid-m fb-mg-m"><a href="${esc(oh)}">${pair('Other occasions', 'מועדים אחרים')}</a></span><ul class="fb-days fb-mg-days"><li><a href="${esc(oh)}"><span class="fb-d-t">${pair('named days, no date', 'ימים מיוחדים, בלי תאריך')}</span><span class="fb-d-n">${num(oth.length)} ${pair('farbr.', 'התווע׳')} <span class="fb-d-r">· ${num(rowsOf(oth).length)} ${pair('rec.', 'הקל׳')}</span></span></a></li></ul></li>` : '';
+  const grid = `<nav class="ms-grid fb-mgrid" data-sec-index data-grid="months" aria-label="By month" data-he-label="לפי חודש"><ol class="ms-grid-months">${lines}${otherLine}</ol></nav>`;
+  return `${pageHead(ctx, ctx.b(title), `${num(byDay.size)} ${pair('dates', 'תאריכים')} · ${recStats(rowsOf(events(ctx)))}`)}${datesNote()}${grid}`;
+}
+
+/** `/month/<MM>/`: the month's dates (chips), then its farbrengens dated by month only, by year. */
+function month(ctx: SiteCtx, mm: string): string {
+  const ds = [...eventsByDay(ctx).entries()].filter(([s]) => s.slice(4, 6) === mm);
+  const m = monthOnly(ctx).get(mm) ?? [];
+  const all = [...ds.flatMap(([, e]) => e), ...m];
+  const uniq = [...new Set(all)];
+  const head = pageHead(ctx, calHtml(ctx, `cal:${mm}`), statsLine(ctx, uniq));
+  const chips = ds.length ? `<section class="fb-month"><h2>${pair('Dates', 'תאריכים')}</h2><ul class="fb-days">${dayChips(ctx, ds)}</ul></section>` : '';
+  const only = m.length
+    ? `<section class="fb-month" id="m-only"><h2>${pair('Dated by month only', 'מתוארכות לפי חודש בלבד')} <span class="ms-n">${num(rowsOf(m).length)}</span></h2>${m.length > 12 ? decades(ctx, byYearDesc(m), (yrs, lv) => yrs.map(([y, l]) => `<section class="fb-yr-block" id="y${y ?? 'none'}"><h${lv} class="fb-yr-h">${yearHtml(y)}</h${lv}>${eventList(ctx, l, { who: true })}</section>`).join('')) : eventList(ctx, m, { who: true, year: true })}</section>`
+    : '';
+  const ms = MONTH_ORDER.filter((x) => monthsWith(ctx).includes(x));
+  const i = ms.indexOf(mm);
+  const nb = (x: string | undefined) => {
+    if (!x) return null;
+    const h = monthHref(ctx, x);
+    return h ? { href: h, label: calHtml(ctx, `cal:${x}`) } : null;
+  };
+  return `${head}${chips}${only}${datesNote()}${prevNext(ctx, nb(ms[i - 1]), nb(ms[i + 1]))}`;
+}
+
+/** `/days/other/`: named days that are no date, a heading each, then the farbrengens with no occasion, by year. */
+function other(ctx: SiteCtx, title: Bilingual): string {
+  const evs = otherEvents(ctx);
+  const named = new Map<Sid, Ev[]>();
+  const none: Ev[] = [];
+  for (const e of evs) {
+    const s = e.cal.find((c) => !MONTH_RE.test(c) && !DAY_RE.test(c));
+    if (s) named.set(s, [...(named.get(s) ?? []), e]);
+    else none.push(e);
+  }
+  const ns = [...named.entries()].sort((a, b) => calOrder(a[0]) - calOrder(b[0]) || rowsOf(b[1]).length - rowsOf(a[1]).length || a[0].localeCompare(b[0]));
+  const closed = ns.length > 3;
+  const namedHtml = ns.map(([s, list]) => {
+    const body = eventList(ctx, list, { who: true, year: true });
+    return closed ? group(calHtml(ctx, s), body, { id: `n-${s.slice(4).replace(/[^a-z0-9-]/g, '-')}`, count: rowsOf(list).length, level: 2, open: false }) : `<section class="fb-month"><h2>${calHtml(ctx, s)}</h2>${body}</section>`;
+  }).join('');
+  const noneHtml = none.length
+    ? `<section class="fb-month" id="n-none"><h2>${pair('No occasion given', 'ללא מועד')} <span class="ms-n">${num(rowsOf(none).length)}</span></h2>${none.length > 12 ? decades(ctx, byYearDesc(none), (yrs, lv) => yrs.map(([y, l]) => `<section class="fb-yr-block" id="y${y ?? 'none'}"><h${lv} class="fb-yr-h">${yearHtml(y)}</h${lv}>${eventList(ctx, l, { who: true })}</section>`).join('')) : eventList(ctx, none, { who: true, year: true })}</section>`
+    : '';
+  const bar = closed ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : '';
+  return `${pageHead(ctx, ctx.b(title), statsLine(ctx, evs))}<p class="fb-intro">${pair('Farbrengens the source gives no calendar date for: held for a named day (a Shabbos, a parsha), or with no occasion at all.', 'התוועדויות שהמקור אינו נותן להן תאריך: לכבוד יום מיוחד (שבת, פרשה), או בלי מועד כלל.')}</p>${bar}${namedHtml}${noneHtml}${datesNote()}`;
 }
 
 export default day;

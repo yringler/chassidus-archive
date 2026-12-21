@@ -5,11 +5,12 @@ Spec: [../../../docs/minisites/reb-shlomo-kaplan.md](../../../docs/minisites/reb
 
 | file | what |
 |---|---|
-| `site.json` | identity, theme, `select: {speaker: 59}`, routes; the start-here picks (home params) and the sefarim with their grouping (`/sefarim/` params) |
-| `modules/lib.ts` | the courses (`courses.json` and `RecordingDetail.course`), labels, years taught, rows with the session number in the margin |
-| `modules/home.ts`, `lang.ts`, `sefarim.ts`, `course.ts`, `parsha.ts`, `year.ts`, `taught.ts` | the pages |
+| `site.json` | identity, theme, `select` (speaker 59, default sources, no chasidut.net stubs or deleted pages), routes; the start-here picks (home params) and the sefarim with their grouping (`/sefarim/` params) |
+| `modules/lib.ts` | the courses (`courses.json` and `RecordingDetail.course`, a `pass` in its own order), track labels by the year taught, talks and a sefer's rows in no course, the farbrengens' occasion and year, rows with the session number in the margin |
+| `modules/home.ts`, `lang.ts`, `sefarim.ts`, `course.ts`, `farbrengens.ts`, `parsha.ts`, `year.ts`, `taught.ts` | the pages |
 | `theme.css` | the study-notebook look |
 | `content/about.*.md` | about page (biography still to come from the owner) |
+| `test/modules.test.ts` | track labels, talks and loose rows, the farbrengen grid |
 | `test/outbound.json` | links leaving the site (`npm run outbound:mini`) |
 
 Build: `npm run build:mini -- --site reb-shlomo-kaplan` (in `sites/`, after `npm run build:data`).

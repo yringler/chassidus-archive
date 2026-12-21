@@ -99,7 +99,7 @@ Checked against the plan, the data and the AGENTS.md rules. Counts re-counted fr
 
 ## Replan 2026-12 (pending owner review)
 
-**Status: a plan, pending owner review. No site code has changed.** The site is pinned to `"sources": ["hm", "otzer"]` (`site.json` `sources_note`) until this plan is decided. chasidut.net became a default source on 2026-12-18 ([chasidut-default.md](chasidut-default.md): +27% rows, +29% hours, lean **extend**). The owner's direction for a site that grows a lot (INGESTING.md §6): replan it; keep what works, add what is new, or take a fresh look where the new data calls for it.
+**Status: accepted by the owner 2026-12-17 and built 2026-12-18 (see "Built 2026-12" below; the pin is gone).** As written, the site was pinned to `"sources": ["hm", "otzer"]` (`site.json` `sources_note`) until this plan was decided. chasidut.net became a default source on 2026-12-18 ([chasidut-default.md](chasidut-default.md): +27% rows, +29% hours, lean **extend**). The owner's direction for a site that grows a lot (INGESTING.md §6): replan it; keep what works, add what is new, or take a fresh look where the new data calls for it.
 
 **Recommendation: extend.** Keep the site's model (his courses are the unit, in two language tracks, by sefer, parsha and year) and fold the new rows into it. The new data does not call for a fresh look:
 - The growth is smaller than +27%. **62 of the 114 new rows (58.5 h) are probably the same classes as HM rows already on the site**: the same text, the same session number, the same year, and a length within 5% (52 rows) or 5–25% (10). Three farbrengens are one long chasidut.net file where HM has the same farbrengen in parts. After a duplicate check (Upstream item 2), about **45–55 rows (55–65 h) are new**, +11–13%.
@@ -254,3 +254,56 @@ Not needed: a "course" of chasidut series (a subcategory is one text; it becomes
 7. **Second runs of one text:** label the track by the year taught ("Yiddish, 5779") instead of "another run". Recommendation: **yes**: it reads a field the rows have, and the reader can tell the runs apart.
 
 **Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
+
+## Built 2026-12
+
+Built 2026-12-18 on data build `e4dc99608d5bf9ba` (`sites/dist/data/v1`), after the audio checks (`../../../chasidut/docs/archive-ingest.md` "Audio checks", `chasidut/data/overrides/duplicates.json`, applied in `chasidut/data/archive_ids`). Site files: `sites/minisites/sites/reb-shlomo-kaplan/`.
+
+**Selection.** `site.json` drops the `sources` pin and its `sources_note`: `{"all": [{"speaker": 59}, {"not": {"any": [chasidut_stub, chasidut_deleted]}}]}` over the default sources (none of his rows has either flag). **467 rows / 472.9 h**, equal to `speakers.json` `total` (467 / 472.9 h): HM 420 / 417.6 h, chasidut.net 47 / 55.3 h. Yiddish 315, English 152. Dated (`class_date.taught_year`) 318 of 467. **182 pages** (191 before): 109 course pages (91 courses and 18 farbrengens), 11 sefer pages, `/farbrengens/`, 42 parsha pages, 12 year pages and the rest.
+
+**Duplicates: the data as it now is.** The replan counted 114 chasidut.net rows and expected about 52 to be copies of HM rows (decision 2: wait for the check). The audio check confirmed **68** of his chasidut.net items as the HM recording (tier A: they join the HM row's cluster and are non-canonical, so the site lists the HM row once, decision 3); **24** were checked and are different recordings (both kept, as separate sessions or tracks); **2** were unclear (c-9hn, 18 Elul 5777, and c-9is, Sukkos 5779: both farbrengens, left as their own rows, each its own cell on `/farbrengens/`). The site hides and flags nothing for duplicates: it shows the canonical rows, and the 47 chasidut.net rows left are all new sessions. The two Likkutei Torah classes on `כי_ביום_הזה` (c-8814, c-9577; the audio check found c-9577 = HM 3382) stay where the data puts them (chasidut TODO item 1, parked by the owner). Podo BeSholom 5726 (mr504) stays his (owner) and keeps its two English tracks.
+
+**Every row is on a page of its own taxonomy** (checked on the built HTML, a `data-id` per row): 448 on a course page or a sefer page, the other 19 (his talks) on `/year/` under their day or "Other talks", and on their month page.
+
+### Routes as built
+
+| Route | Module | What changed | Largest |
+|---|---|---|---:|
+| `/` | `site:home` | a **Farbrengens** door (18 farbrengens, 5775–5782, 31 rows / 49.5 h) and a **By the year taught** door (318 of 467); the Through-the-year door counts his 19 talks; Likkutei Amarim is the 11th sefer door ("classes not yet in a course"); language doors and sefer doors count a sefer's rows in no course too | |
+| `/english/`, `/yiddish/` | `site:lang` | a sefer's rows in no course listed under its courses; farbrengens link `/farbrengens/`; talks are the rows in no course and on no sefer | Yiddish 33 rows on the page (the rest as courses) |
+| `/sefarim/`, `/sefarim/:work/` | `site:sefarim` | `likkutei-amarim` last in `works` (`group: section`, by chapter); a `pass` course first under "Through the sefer in one year"; then a **Not in a course** section with the sefer's rows the data has put in no course, by chapter where they carry one | Torah Or 43 rows: the 5776 pass (36) and 7 one-session courses by parsha |
+| `/courses/:course/` | `site:course` | chasidut.net rows in their course; a second run of a text in one language is labeled by the years taught ("Yiddish, 5780"); a `pass` course in the data's order (`pass.pos`) under the parsha of each run of sessions; a farbrengen's crumbs and previous/next go through `/farbrengens/` | Torah Or 5776, 36 sessions |
+| `/farbrengens/` | new `site:farbrengens` | occasion × year grid: 9 occasions in calendar order (12 Tishrei, Sukkos, 20 Cheshvan, 9 Kislev, 19 Kislev, Chanukah, 12 Tammuz, 20 Av, 18 Elul) by 5775–5782; each cell links the farbrengen (hours, parts). No cell holds two farbrengens | 18 farbrengens |
+| `/parsha/`, `/parsha/:parsha/` | unchanged | | Chukas 22 |
+| `/year/`, `/year/:month/` | `site:year` | farbrengens by year link `/farbrengens/`; talks are the rows in no course and on no sefer (was `genre:ideas`), under their day; the 2 with no day (c-b0s, c-b3j) in "Other talks" | `/year/` 19 rows |
+| `/taught/` | `site:taught` | none in code; covers 318 of 467 (was 250 of 420); the intro names the source of the year (file name, title or description) | 31 rows on the page |
+| `/about/` | `prose` | names chasidut.net as a source; links `/farbrengens/` and `/taught/` | |
+
+No list has a second page (`find dist/mini/reb-shlomo-kaplan -type d -name page` is empty).
+
+### Deviations from the plan, and why
+
+1. **Duplicates** (above): the plan's tier-B rule and the "about 45–55 new rows" are replaced by the audio check's verdicts; nothing on the site depends on the unchecked state.
+2. **A pass course** the plan did not know: the data (series replan item 2) makes his Torah Or 5776 run one course, `courses.json` `method` `pass` (36 rows: HM 34 with the pass `from_chasidut_copy`, chasidut 2). Its rows leave their maamar courses, so Torah Or is 8 courses on its page, not 31: the pass under its own heading first, then 7 maamarim outside the pass by parsha. Its page lists the sessions in pass order with a heading for each parsha run (`parsha`, else the work's `section`), one track (a pass's tracks are by language only, not by HM series).
+3. **Rows in no course with a sefer** (upstream item 1 is not complete for them): 15 rows. Kuntres Inyana 4 (chasidut.net parts 5, 8, 9, 10, 5781: no course key, so they are not in the Kuntres Inyana course), Likkutei Torah Tzav-Pesach ששת ימים 3 (no `piece_sid`), Likkutei Amarim 8 (ch. 12, 13, 15, 16 and c-8j8 on ch. 48; no course). They sit on their sefer's page and language page under "Not in a course", saying the data has not joined them to one. So Likkutei Amarim is a sefer of 8 loose rows by chapter, not "one course" (decision 6). The build fails on a row in no course whose works no sefer page lists, and on a course on no sefer page.
+4. **Talks** are rows in no course *and* no `work` (decision 5 said "rows in no course"); with point 3, "no course" alone would have filed 15 sefer classes as talks. 19 talks: HM `genre:ideas` 11, chasidut.net 8.
+5. **Track labels by year** (decision 7): a track is labeled by its years when no other track of its language has the same span; otherwise the series number or "another run" as before (Hadranim 5735: "Yiddish, 5780" beside the undated HM "series 1", "series 2", "another run").
+6. **A farbrengen's occasion** is the first `cal:MM-DD` its sessions carry, not `event.key`: only chasidut.net farbrengens carry `event`; HM ones carry `occasion` (`cal` or an HM label for two-day occasions). On all 18 the first day sid is the event key's day or `occasion.cal`. Its year is `class_date.taught_year`.
+7. **Home:** a "By the year taught" door was added (the plan's door order names it); the `/year/` farbrengens list by year is kept, with a link to the grid.
+
+### Data gaps (missing fields, recorded, not worked around)
+
+| Field | Rows | Effect here |
+|---|---:|---|
+| `course` on chasidut.net Kuntres Inyana parts (5781) | 4 | listed under "Not in a course" on Kuntreisim, not in the Kuntres Inyana Yiddish track or its se'if table (no `section` either) |
+| `piece_sid` on Likkutei Torah Tzav-Pesach ששת ימים | 3 | "Not in a course" on Likkutei Torah |
+| a course for the Likkutei Amarim classes | 8 | the sefer page lists them by chapter |
+| c-a2v: title "פרק יב חלק ב", `section` chapter 13 | 1 | listed under chapter 13 |
+| `spoken_lang` `speaker_majority` = `en` (Upstream item 7): c-9hx (its description says לשון הקודש), farbrengens c-a76 (20 Av 5779), c-aa4 (12 Tishrei 5780) | 3 | on `/english/`, probably wrongly |
+| `class_date.taught_year` | 149 undated | not on `/taught/` |
+| Hadran se'ifim, page references, a biography, English names of the 9 mitzvos and the maamarim | | as before |
+
+### Checks (2026-12-18)
+
+`npm run build:mini -- --site reb-shlomo-kaplan` (467 rows, 473 h, 182 pages, CSS 19.8 KB gzip); `npx tsc -p minisites --noEmit` (clean); `npx vitest run minisites` (17 files, 123 tests, all pass; new `sites/reb-shlomo-kaplan/test/modules.test.ts`, 8 tests: track labels, talks and loose rows, the build failure on an unlisted work, the farbrengen grid); `check:pages` (0 lists over 2 pages); `check:consumable` (no failure in `mini/reb-shlomo-kaplan`; the 2 cells above baseline are `mini/gopin`, built in parallel by another agent); `check:links` (0 broken); `check:mini -- --no-shots` (all pass); `outbound:mini --site reb-shlomo-kaplan` (`test/outbound.json` rewritten: 53 links, 467 archive rows).
+

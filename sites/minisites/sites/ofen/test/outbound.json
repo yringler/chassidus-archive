@@ -425,6 +425,20 @@
    "pages": 1
   },
   {
+   "href": "/hemshechim/samach-vav/m/vayishlach/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayiten-lecha/",
+   "from": [
+    "/ofen/hemshechim/samach-vav/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/hemshechim/samach-vav/m/vayoleich/",
    "from": [
     "/ofen/hemshechim/samach-vav/"
@@ -924,6 +938,13 @@
   },
   {
    "href": "/maamarim/m/5b2e6053ea/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5c4800c9e4/",
    "from": [
     "/ofen/maamarim/admur-hazaken/"
    ],
@@ -1516,6 +1537,13 @@
   },
   {
    "href": "/maamarim/m/fadb28285d/",
+   "from": [
+    "/ofen/maamarim/admur-hazaken/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/fbfad82a38/",
    "from": [
     "/ofen/maamarim/admur-hazaken/"
    ],

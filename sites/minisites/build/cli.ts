@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import type { Registry, RegistryEntry } from '@tlt/data/types';
-import { langSnippetFromConfig } from '@tlt/ui/node';
+import { STATS_ORIGIN, langSnippetFromConfig, statsCspHash } from '@tlt/ui/node';
 import { bundleClient, bundleFrameworkOnly } from './bundle';
 import { loadModel } from './data';
 import { deriveCycle, deriveDays } from './derive';
@@ -154,11 +154,11 @@ async function main(): Promise<void> {
   for (const r of model.rows) for (const p of [r.play, ...r.alts]) if (p) media.add(new URL(p.url).origin);
   const csp = [
     "default-src 'self'",
-    `script-src 'self' '${lang.hash.replace(/^'|'$/g, '')}' ${cspHash(SCHEME_SCRIPT)} ${cspHash(DATE_SCRIPT)}`,
+    `script-src 'self' '${lang.hash.replace(/^'|'$/g, '')}' ${cspHash(SCHEME_SCRIPT)} ${cspHash(DATE_SCRIPT)} ${statsCspHash()} ${STATS_ORIGIN}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self' ${STATS_ORIGIN}`,
     `media-src ${[...media].sort().join(' ') || "'none'"}`,
     "frame-src 'self'",
   ].join('; ');

@@ -11,8 +11,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
   "brand_key": "#5b2a86",
   "fonts": ["david-libre", "heebo", "source-serif-4"],
-  "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, would grow this site by +29% (rows 924 to 1,188). It needs a replan before it takes them: docs/minisites/chasidut-default.md.",
-  "select": {"sources": ["hm", "otzer"], "speaker": 40},
+  "select": {"speaker": 40},
   "featured": null,
   "local_date": true,
   "routes": [
@@ -23,19 +22,21 @@
         {"href": "/rashab/", "label": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "sub": {"he": "מאמרי הרבי הרש\"ב לפי שנה", "en": "The Rebbe Rashab's maamarim by year"}, "where": {"any": [{"has": ["work", "work:sefer_hamaamarim"]}, {"has": ["work", "work:sefer_hamaamarim_melukat"]}]}},
         {"href": "/kuntres-haavoda/", "label": {"he": "קונטרס העבודה", "en": "Kuntres HaAvoda"}, "sub": {"he": "שיעורים קצרים, פרק אחר פרק", "en": "Short classes, chapter by chapter"}, "where": {"has": ["work", "work:kuntres_haavoda"]}},
         {"href": "/torah-or/", "label": {"he": "תורה אור ולקוטי תורה", "en": "Torah Or and Likkutei Torah"}, "sub": {"he": "לפי פרשה ומגילה; ודרך מצותיך", "en": "By parsha and megilla; and Derech Mitzvosecha"}, "where": {"any": [{"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}, {"has": ["work", "work:derech_mitzvosecha"]}]}},
+        {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "לפי שנה, י\"ט כסלו, י\"א ניסן, ג' תמוז …", "en": "By year: Yud-Tes Kislev, Yud-Alef Nissan, Gimmel Tammuz …"}, "where": {"has": ["genre", "genre:farbrengen"]}},
         {"href": "/moadim/", "label": {"he": "מועדי השנה", "en": "Through the year"}, "sub": {"he": "ראש השנה, פורים, סוכות, שבועות …", "en": "Rosh Hashana, Purim, Sukkos, Shavuos …"}, "where": {"has": ["cal", "*"]}},
-        {"href": "/inyanim/", "label": {"he": "עניינים", "en": "Topics"}, "sub": {"he": "סדר השתלשלות, עשר ספירות, אמונה …", "en": "Seder Hishtalshelus, the Sefiros, Emuna …"}, "where": {"all": [{"not": {"has": ["work", "*"]}}, {"not": {"has": ["cal", "*"]}}]}}
+        {"href": "/inyanim/", "label": {"he": "עניינים", "en": "Topics"}, "sub": {"he": "סדר השתלשלות, עשר ספירות, אמונה …", "en": "Seder Hishtalshelus, the Sefiros, Emuna …"}, "where": {"all": [{"not": {"has": ["work", "*"]}}, {"not": {"has": ["cal", "*"]}}, {"not": {"has": ["genre", "genre:farbrengen"]}}]}}
       ],
       "start": [
         {"label": {"he": "תניא, פרק א", "en": "Tanya, chapter 1"}, "sub": {"he": "מתחילת הספר, בלשון הקודש", "en": "From the start of the book, in Hebrew"}, "href": "/tanya/likkutei-amarim/1/", "l": "he"},
         {"label": {"he": "תניא, פרק יח", "en": "Tanya, chapter 18"}, "sub": {"he": "תחילת הקורס באידיש", "en": "Where the Yiddish course begins"}, "href": "/tanya/likkutei-amarim/18/", "l": "yi"},
         {"label": {"he": "המשך תרס\"ו מהמאמר הראשון", "en": "Samach-Vav from its first maamar"}, "sub": {"he": "יום טוב של ראש השנה", "en": "Yom Tov shel Rosh Hashana"}, "href": "/samach-vav/yom-tov-shel-rosh-hashana/", "l": "yi"},
+        {"label": {"he": "המשך תרס\"ו באידיש, תשע\"ט", "en": "Samach-Vav in Yiddish, 5779"}, "sub": {"he": "מהמאמר הראשון שוב, מ-chasidut.net", "en": "From the first maamar again, from chasidut.net"}, "href": "/samach-vav/yom-tov-shel-rosh-hashana/#r-yi-sc-bygsd895", "l": "yi"},
         {"label": {"he": "טעימה קצרה: קונטרס העבודה", "en": "A short taste: Kuntres HaAvoda"}, "sub": {"he": "שיעורים של כרבע שעה", "en": "Classes of about a quarter of an hour"}, "href": "/kuntres-haavoda/", "l": "he"}
       ]
     }},
 
-    {"path": "/yi/", "module": "site:courses", "title": {"he": "באידיש", "en": "In Yiddish"}, "params": {"lang": "yi", "intro": {"he": "הקורסים באידיש לפי סדר הלימוד: תניא מפרק י\"ח, אגרת הקודש, תורה אור, לקוטי תורה, המשך תרס\"ו וספר המאמרים.", "en": "The Yiddish courses in reading order: Tanya from chapter 18, Igeres HaKodesh, Torah Or, Likkutei Torah, Samach-Vav and Sefer HaMaamarim."}}},
-    {"path": "/he/", "module": "site:courses", "title": {"he": "בלשון הקודש", "en": "In Hebrew"}, "params": {"lang": "he", "intro": {"he": "הקורסים בלשון הקודש לפי סדר הלימוד: תניא מפרק א, שער היחוד, תורה אור, לקוטי תורה, קונטרס העבודה, המשך תרס\"ו וספר המאמרים.", "en": "The Hebrew courses in reading order: Tanya from chapter 1, Shaar HaYichud, Torah Or, Likkutei Torah, Kuntres HaAvoda, Samach-Vav and Sefer HaMaamarim."}}},
+    {"path": "/yi/", "module": "site:courses", "title": {"he": "באידיש", "en": "In Yiddish"}, "params": {"lang": "yi", "outline": {"work": "work:hemshech_samach_vav", "hemshech": "samach-vav", "route": "/samach-vav/"}, "intro": {"he": "הקורסים באידיש לפי סדר הלימוד: תניא מפרק י\"ח, אגרת הקודש, תורה אור, לקוטי תורה, המשך תרס\"ו וספר המאמרים.", "en": "The Yiddish courses in reading order: Tanya from chapter 18, Igeres HaKodesh, Torah Or, Likkutei Torah, Samach-Vav and Sefer HaMaamarim."}}},
+    {"path": "/he/", "module": "site:courses", "title": {"he": "בלשון הקודש", "en": "In Hebrew"}, "params": {"lang": "he", "outline": {"work": "work:hemshech_samach_vav", "hemshech": "samach-vav", "route": "/samach-vav/"}, "intro": {"he": "הקורסים בלשון הקודש לפי סדר הלימוד: תניא מפרק א, שער היחוד, תורה אור, לקוטי תורה, קונטרס העבודה, המשך תרס\"ו וספר המאמרים.", "en": "The Hebrew courses in reading order: Tanya from chapter 1, Shaar HaYichud, Torah Or, Likkutei Torah, Kuntres HaAvoda, Samach-Vav and Sefer HaMaamarim."}}},
     {"path": "/courses/", "module": "site:courses", "title": {"he": "קורסים", "en": "Courses"}, "nav": {"he": "קורסים", "en": "Courses"},
       "params": {"intro": {"he": "רוב מה שלימד הוא קורסים מסודרים, רובם פעם באידיש ופעם בלשון הקודש. כל קורס פותח את שיעוריו לפי הסדר.", "en": "Most of what he taught is ordered courses, most of them once in Yiddish and once in Hebrew. Each course opens its classes in order."}}},
     {"path": "/courses/:series/", "module": "site:course"},
@@ -51,6 +52,8 @@
 
     {"path": "/kuntres-haavoda/", "module": "site:work", "title": {"he": "קונטרס העבודה", "en": "Kuntres HaAvoda"}, "params": {"works": ["work:kuntres_haavoda"], "intro": {"he": "קונטרס העבודה של הרבי הרש\"ב בשיעורים קצרים בלשון הקודש, פרק אחר פרק.", "en": "The Rebbe Rashab's Kuntres HaAvoda in short Hebrew classes, chapter by chapter."}}},
     {"path": "/torah-or/", "module": "site:work", "title": {"he": "תורה אור ולקוטי תורה", "en": "Torah Or and Likkutei Torah"}, "params": {"works": ["work:torah_or", "work:likkutei_torah", "work:derech_mitzvosecha"], "intro": {"he": "מאמרי אדמו\"ר הזקן לפי פרשה ומגילה, ושיעורים בדרך מצותיך.", "en": "The Alter Rebbe's maamarim by parsha and megilla, and classes on Derech Mitzvosecha."}}},
+
+    {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"}},
 
     {"path": "/moadim/", "module": "site:moadim", "title": {"he": "מועדי השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "The year"}},
     {"path": "/moadim/:cal/", "module": "site:moadim"},

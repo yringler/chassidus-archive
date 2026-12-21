@@ -5,7 +5,7 @@
  * is the data's (`Series.order`: by section in book order, or by part).
  * Progress over the whole course, prev / next course in the same track.
  */
-import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { bi, esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { sections, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { progressHtml } from './courses';
@@ -40,13 +40,27 @@ const mod: ModuleDef = {
     const all = courses(ctx);
     const c = all.find((x) => x.id === page.data) as Course;
     const cls = byClass(ctx, c.rows);
-    const secs: Sec[] = cls.map(({ k, rows }) => {
+    // A pass (chasidut.net rows have no classes): its rows by the section each is on, in pass order, parts by `part_no`.
+    const passSecs = (): Sec[] => {
+      const by = new Map<string, RecordingDetail[]>();
+      for (const r of c.rows) {
+        const k = r.hemshech?.maamar ? `sec:${r.hemshech.hemshech}:${r.hemshech.maamar}` : (classSection(ctx, c.work, [r]) ?? '');
+        by.set(k, [...(by.get(k) ?? []), r]);
+      }
+      return [...by.entries()].map(([k, rs], i) => {
+        const sid = classSection(ctx, c.work, rs);
+        const label = sid ? chapterHtml(ctx, sid) : bi('Not tied to one section', 'לא למקום מסוים');
+        const sorted = [...rs].sort((a, b) => (a.part_no ?? 1e9) - (b.part_no ?? 1e9) || (a.pass?.pos ?? 0) - (b.pass?.pos ?? 0));
+        return { id: `p-${i}-${k ? (ctx.subject(sid ?? '')?.i ?? i) : 'x'}`, label, count: rs.length, hours: hoursOf(rs), body: ctx.list(sorted, { cls: 'ms-list-c' }) };
+      });
+    };
+    const secs: Sec[] = c.pass ? passSecs() : cls.map(({ k, rows }) => {
       const sec = classSection(ctx, c.work, rows);
       const lead = sec ? `<span class="gp-lead">${chapterHtml(ctx, sec)}</span> ` : '';
       return { id: `c-${k.key}`, label: `${lead}${classTitle(ctx, k)}`, count: rows.length, hours: hoursOf(rows), body: ctx.list(rows, { x: (r) => partX(k, r), cls: 'ms-list-c' }) };
     });
     const span = spanHtml(ctx, c.series);
-    const sub = `${langChip(ctx, c.lang)} ${span ? `${span}${SEP}` : ''}${num(cls.length)} ${ctx.b({ en: 'classes', he: 'שיעורים' })}${SEP}${ctx.statsHtml(c.rows)}`;
+    const sub = `${langChip(ctx, c.lang)} ${span ? `${span}${SEP}` : ''}${c.pass ? '' : `${num(cls.length)} ${ctx.b({ en: 'classes', he: 'שיעורים' })}${SEP}`}${ctx.statsHtml(c.rows)}`;
     const track = all.filter((x) => x.lang === c.lang);
     const i = track.indexOf(c);
     const nav = (x: Course | undefined) => (x ? { href: courseHref(ctx, x), label: courseName(ctx, x) } : null);

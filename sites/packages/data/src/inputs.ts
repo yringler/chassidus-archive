@@ -385,6 +385,8 @@ export interface TeacherFolderRow {
   language: string;
   book: string;
   series: string;
+  /** Columns `overrides.json` set, `;`-joined (drive-sync/scripts/overrides.py); absent for a channel. */
+  overridden_fields?: string;
   /** Derived columns (drive-sync/scripts/derived_fields.py); absent in catalogs built before them. */
   series_name?: string;
   series_no?: number | null;
@@ -639,6 +641,12 @@ export interface CArchiveIds {
   id: number;
   unified_speaker_id: number | null;
   speaker_method: string;
+  /** A name a speaker-less row's title gives (archive_rules.title_speaker; farbrengens only before 2026-12-18), and how it was used: `title_speaker` (no match), `title_speaker_name`, `title_speaker_surname`, `title_name_normalised`, `title_surname_unique`, `title_first_name_alias`, `title_name_hand`; absent in older builds. */
+  speaker_title?: string;
+  speaker_title_method?: string;
+  /** The name to show where no archive speaker obviously has the title's name: `title_speaker` (the title's spelling) or `title_name_grouped` (one person's spellings as one; archive_rules.group_names), else ''; absent in older builds. */
+  speaker_name?: string;
+  speaker_name_method?: string;
   rebbe: string[];
   work: string[];
   section: string[];
@@ -651,6 +659,13 @@ export interface CArchiveIds {
   piece: string[];
   subject_methods: Record<string, string>;
   subject_method: string;
+  /** How the row's piece was found (archive_place.py, 2026-12-17): `dibur_subcategory`, `dibur_title`, `dibur_title_new` (a piece in `../chasidut/data/pieces`), `ls_title`, `hemshech`, or a subject method (`subcategory_map` …); `''` with no piece. Absent in older builds. */
+  piece_method?: string;
+  /** The hemshech maamar (unified hemshech.py `Placer`, as for HM, otzer and gurari rows): `Hemshech.key`, `HemshechMaamar.key`, the method and what matched; `''` when the row is in no hemshech's work. */
+  hemshech_key?: string;
+  hemshech_maamar?: string;
+  hemshech_method?: string;
+  hemshech_matched?: string;
   /** A hand-made group of the category's subcategories (archive_map.json `areas`), `''` when none; `area_method` `subcategory_map` / `item_map`. */
   area: string;
   area_method: string;
@@ -671,7 +686,9 @@ export interface CArchiveIds {
   duration_s: number | null;
   quality: string[];
   audio_status: string;
-  audio_url: string;
+  /** Before 2026-12-18 the R2 URL itself; now absent: read `../chasidut/data/r2` `public_url` (Chasidut.r2). */
+  audio_url?: string;
+  /** `r2_upload` when `../chasidut/data/r2` has an ok copy. */
   audio_url_method: string;
   audio_bytes: number | null;
   same_as_rid: number | null;
@@ -684,6 +701,18 @@ export interface CArchiveIds {
   pass_pos?: number | null;
   /** `section_restart` (ordered by its class day), `section_restart_upload` (by its upload day), `date_in_pass`, `''`. */
   pass_method?: string;
+  /** The pass as a course (2026-12-17): the work's sid, the speaker × work cycle key, the course id (unified courses.py key rule, course_key `pass:<pass_key>`), its name (the work's label and the year) and English name. */
+  pass_work?: string;
+  pass_cycle?: string;
+  pass_course?: number | null;
+  pass_name?: string;
+  pass_name_en?: string;
+  /** The row's course (2026-12-17, reb-shlomo-kaplan replan item 1): unified courses.py's key rule over the row (`course_key` `p:`, `c:`, `w:`, or `e:<event_key>`), its id the hash unified gives the speaker and key, so it joins an existing HM/otzer course (`course_join` `existing`) or starts one (`new`); `course_method` `piece`, `section`, `work_year`, `event`; null with a pass (the pass is its course). */
+  course?: number | null;
+  course_key?: string;
+  course_method?: string;
+  course_join?: string;
+  course_name?: string;
   /** A farbrengen's event: `<speaker>:<occasion cal sid>:<taught_year>` (no speaker: `:<upload day>` added; a split evening: `.2` …), `''` when none; method `occasion_year`, `occasion_year_upload_day`, `occasion_year_part_split`. */
   event_key?: string;
   event_method?: string;
@@ -707,6 +736,37 @@ export interface CSeries {
   first_added: string;
   last_added: string;
   order_method: string;
+  /** Series replan item 1 (2026-12-17): `course`, `section`, `topic`, `occasion`, `recurring`, `collection`; method `category_map` / `subcategory_map`. */
+  shape?: string | null;
+  shape_method?: string;
+  /** The most specific work every member has (method `members_all`); `''` when none. */
+  work?: string;
+  work_method?: string;
+  /** The `spoken_lang` of more than half the rows (method `rows_majority`), else null. */
+  lang?: string | null;
+  lang_method?: string;
+}
+
+/** `../chasidut/data/pieces/`: a maamar or sicha a chasidut item names that unified has no piece for (archive_place.py). */
+export interface CPiece {
+  key: number;
+  sid: string;
+  label_he: string;
+  owner: string;
+  year: number | null;
+  section: string | null;
+  parent_sid: string;
+  /** `dibur_title_new` or `ls_title`. */
+  method: string;
+  items: number;
+}
+
+/** `../chasidut/data/r2/`: one row per item's copy on R2 (chasidut/scripts/upload.py); the only source of its URL. */
+export interface CR2 {
+  key: number;
+  status: string;
+  public_url: string;
+  bytes: number | null;
 }
 
 /** video.chasidut.net (`../chasidut/data/`), added in pipeline d1-15. Empty datasets when the project has not built them. */
@@ -714,6 +774,121 @@ export interface Chasidut {
   items: Dataset<CItem>;
   archiveIds: Dataset<CArchiveIds>;
   series: Dataset<CSeries>;
+  pieces: Dataset<CPiece>;
+  r2: Dataset<CR2>;
+}
+
+/**
+ * `../ytchassidus/data/items/`: the @chassidus YouTube channel's own fields, as far as the pipeline reads them (columns
+ * in ../ytchassidus/data/README.md). Source text: the data layer copies it, never parses it.
+ */
+export interface YItem {
+  n: number;
+  video_id: string;
+  title: string;
+  duration_s: number | null;
+  views: number | null;
+  upload_date: string;
+  /** `watch_page` (the exact day) or `listing_relative` (the listing's "N years ago": a lower bound only). */
+  upload_date_method: string;
+  status: string;
+  last_seen: string;
+  new_speaker: number | null;
+}
+
+/** `../ytchassidus/data/archive_ids/`: the archive's ids for each video, every derived one with its method (ytchassidus/scripts/archive_ids.py). */
+export interface YArchiveIds {
+  key: number;
+  video_id: string;
+  unified_speaker_id: number | null;
+  /** items `speaker_method`: `title_rule` (the title names one archive speaker) or `playlist` (its playlists agree on one); `''` none. */
+  speaker_method: string;
+  /** A teacher the archive has no speaker for (../ytchassidus/data/new_speakers.json): the name, `''` when none. */
+  speaker_title: string;
+  speaker_title_method: string;
+  speaker_name: string;
+  new_speaker: number | null;
+  rebbe: string[];
+  work: string[];
+  section: string[];
+  parsha: string[];
+  cal: string[];
+  year: string[];
+  genre: string[];
+  topics: string[];
+  persons: string[];
+  piece: string[];
+  subject_methods: Record<string, string>;
+  subject_method: string;
+  playlist_pn: number | null;
+  series_key: string;
+  series_method: string;
+  series_pos: number | null;
+  part_no: number | null;
+  part_no_method: string;
+  taught_year: number | null;
+  recorded_date: string | null;
+  recorded_cal: string | null;
+  date_precision: 'day' | 'hebrew_year' | null;
+  date_method: string;
+  date_ceiling: string | null;
+  date_ceiling_method: string;
+  spoken_lang: string | null;
+  spoken_lang_method: string;
+  duration_s: number | null;
+  /** `stub` (under 2 minutes, not in a short-by-nature playlist), `removed` (gone from the channel), `no_audio` (no R2 copy). */
+  quality: string[];
+  /** `ok` (an R2 copy: `audio_url`), `copy` (an audio-confirmed copy of a chasidut.net item: not copied, plays from it), `none`. */
+  audio_status: string;
+  audio_url: string;
+  audio_url_method: string;
+  audio_bytes: number | null;
+  /** The source of the recording the audio pass found this video the same as (`hm`, `otzer`, `chasidut`, `gurari`, `zichronos`, …), `''` none. */
+  same_as_src: string;
+  /** Its id there: otzer/HM unified rid, chasidut items `key`, gurari catalog `key`, zichronos recordings `key`. */
+  same_as_id: number | null;
+  same_as_rid: number | null;
+  same_as_method: string;
+  same_as_tier: '' | 'A' | 'B';
+  same_as_score: number | null;
+  pass_key: string;
+  pass_year: number | null;
+  pass_pos: number | null;
+  pass_method: string;
+  pass_work: string;
+  event_key: string;
+  event_method: string;
+}
+
+/** `../ytchassidus/data/series/`: one row per series (a playlist and a speaker). */
+export interface YSeries {
+  key: number;
+  series_key: string;
+  name: string;
+  name_method: string;
+  pn: number;
+  playlist_id: string;
+  playlist_title: string;
+  speaker_id: number | null;
+  new_speaker: number | null;
+  sids: string[];
+  members: number;
+  hours: number;
+  first_upload: string;
+  last_upload: string;
+  order_method: string;
+  shape: string | null;
+  shape_method: string;
+  work: string;
+  lang: string | null;
+  lang_method: string;
+}
+
+/** The @chassidus YouTube channel (`../ytchassidus/data/`). Empty datasets when the project has not built them. */
+export interface Ytchassidus {
+  items: Dataset<YItem>;
+  archiveIds: Dataset<YArchiveIds>;
+  series: Dataset<YSeries>;
 }
 
 export interface Crosswalk {
@@ -878,12 +1053,16 @@ export interface Inputs {
   workRelations: WorkRelationsVocab;
   gurari: Teacher;
   baras: Teacher;
+  /** How the sites name Rabbi Baras (`baras/sync.json` `speaker`): his names (no a"h / ע"ה, owner decision 17), and the slug his URL keeps. */
+  barasSpeaker: { name_en: string; name_he: string; slug: string };
   /** Pipeline d1-14: R' Gourarie's Telegram channel, the recordings gurari does not have. */
   mgourarie: Channel;
   /** Added in pipeline d1-11. */
   zichronos: Zichronos;
   /** Added in pipeline d1-15: video.chasidut.net. */
   chasidut: Chasidut;
+  /** The @chassidus YouTube channel (2026-12-21). */
+  ytchassidus: Ytchassidus;
   vocab: Vocab;
   otzerTerms: OtzerTermsFile;
   otzerTermParent: Record<string, number | null>;
@@ -912,7 +1091,7 @@ export function loadInputs(sitesRoot: string): Inputs {
   const works = vocabFile<{ works: Vocab['works'] }>('works');
   const rebbes = vocabFile<{ rebbes: Vocab['rebbes'] }>('rebbes');
   const gSync = json<{ unified_speaker_id: number; artist: string }>('../gurari/sync.json');
-  const bSync = json<{ artist: string }>('../baras/sync.json');
+  const bSync = json<{ artist: string; speaker?: { name_en: string; name_he: string; slug: string } }>('../baras/sync.json');
   const teacher = (name: 'gurari' | 'baras', speakerId: number, artist: string): Teacher => ({
     name,
     files: ds(`../${name}/data/catalog/files`),
@@ -951,6 +1130,7 @@ export function loadInputs(sitesRoot: string): Inputs {
     workRelations: existsSync(join(sitesRoot, '../unified/data/vocab/work_relations.json')) ? vocabFile<WorkRelationsVocab>('work_relations') : { relations: [] },
     gurari: teacher('gurari', gSync.unified_speaker_id, gSync.artist),
     baras: teacher('baras', BARAS_ID, bSync.artist),
+    barasSpeaker: bSync.speaker ?? { name_en: bSync.artist, name_he: 'הרב בראס', slug: '' },
     mgourarie: {
       name: 'mgourarie',
       files: ds('../mgourarie/data/catalog/files'),
@@ -970,6 +1150,13 @@ export function loadInputs(sitesRoot: string): Inputs {
       items: optDs('../chasidut/data/items'),
       archiveIds: optDs('../chasidut/data/archive_ids'),
       series: optDs('../chasidut/data/series'),
+      pieces: optDs('../chasidut/data/pieces'),
+      r2: optDs('../chasidut/data/r2'),
+    },
+    ytchassidus: {
+      items: optDs('../ytchassidus/data/items'),
+      archiveIds: optDs('../ytchassidus/data/archive_ids'),
+      series: optDs('../ytchassidus/data/series'),
     },
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

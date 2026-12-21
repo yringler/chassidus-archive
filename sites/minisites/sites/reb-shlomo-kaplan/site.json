@@ -11,8 +11,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "indigo", "scheme": "light"},
   "brand_key": "#3d405b",
   "fonts": ["david-libre", "assistant"],
-  "sources_note": "Pinned to hm and otzer: chasidut.net, a default source since 2026-12-18, would grow this site by +27% (rows 430 to 544). It needs a replan before it takes them: docs/minisites/chasidut-default.md.",
-  "select": {"sources": ["hm", "otzer"], "speaker": 59},
+  "select": {"all": [{"speaker": 59}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}]},
   "featured": null,
   "today": "/parsha/:parsha/",
   "parents": {"/courses/": "/sefarim/"},
@@ -43,7 +42,8 @@
         {"work": "work:kuntresim", "key": "kuntresim"},
         {"work": "work:hadranim", "key": "hadranim"},
         {"work": "work:toras_menachem", "key": "toras-menachem"},
-        {"work": "work:siddur_im_dach", "key": "siddur"}
+        {"work": "work:siddur_im_dach", "key": "siddur"},
+        {"work": "work:tanya/likkutei_amarim", "key": "likkutei-amarim", "group": "section", "intro": {"en": "Classes on Tanya, Likkutei Amarim, by chapter.", "he": "שיעורים בתניא, לקוטי אמרים, לפי פרק."}}
       ]
     }},
     {"path": "/sefarim/:work/", "module": "site:sefarim"},
@@ -54,6 +54,7 @@
       {"key": "sichos", "title": {"he": "לקוטי שיחות", "en": "Likkutei Sichos"}, "where": {"has": ["work", "work:likkutei_sichos"]}, "group": "none"},
       {"key": "more", "title": {"he": "עוד שיעורים", "en": "More classes"}, "where": {"not": {"any": [{"has": ["work", "work:torah_or"]}, {"has": ["work", "work:likkutei_torah"]}, {"has": ["work", "work:likkutei_sichos"]}]}}, "group": "none"}
     ]}},
+    {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"}},
     {"path": "/year/", "module": "site:year", "title": {"he": "במשך השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "Year"}},
     {"path": "/year/:month/", "module": "site:year"},
     {"path": "/taught/", "module": "site:taught", "title": {"he": "לפי שנת הלימוד", "en": "By the year taught"}},

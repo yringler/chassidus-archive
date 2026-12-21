@@ -7,7 +7,7 @@
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { sectionIndex, sections, type Sec } from '../../../framework/modules/util';
-import { chapterHtml, classList, closedGroups, hoursOf, params, SEP, langsLine } from './lib';
+import { chapterHtml, classesOrRuns, closedGroups, hoursOf, params, SEP, langsLine } from './lib';
 
 /**
  * The row's most specific section: of its sections that are no other's parent, one that is not a
@@ -54,7 +54,7 @@ export function sectionSecs(ctx: SiteCtx, rows: RecordingDetail[], prefix: strin
     const parent = s && s.parent !== null ? ctx.model.subjects[s.parent] : undefined;
     const up = parent && parent.facet === 'section' ? `<span class="gp-up">${ctx.subjectHtml(parent.sid)}</span> ` : '';
     const label = sid ? `${up}${typeof s?.n === 'number' ? chapterHtml(ctx, sid) : ctx.subjectHtml(sid)}` : bi('Not tied to one section', 'לא למקום מסוים');
-    return { id: `${prefix}${s ? s.i : 'x'}`, label: `${label} <span class="gp-langs">${langsLine(ctx, rs)}</span>`, count: rs.length, hours: hoursOf(rs), body: classList(ctx, rs, 3, { flat: true }) };
+    return { id: `${prefix}${s ? s.i : 'x'}`, label: `${label} <span class="gp-langs">${langsLine(ctx, rs)}</span>`, count: rs.length, hours: hoursOf(rs), body: classesOrRuns(ctx, rs) };
   });
 }
 

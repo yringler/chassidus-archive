@@ -1,0 +1,573 @@
+"""data/items/ + data/audio_pass/ -> data/archive_ids/, data/series/, data/archive_review/, data/archive_ids.json: the
+archive's ids for every video of the @chassidus channel, so the sites' data build can carry the channel in without
+reading any text.
+
+    python3 -I ytchassidus/scripts/archive_ids.py
+
+Reads (all committed): data/items, playlists, descriptions, audio_pass, overlap_items, new_speakers.json and
+archive_map.json (hand-made); unified/data/subjects, pieces, recordings, clusters and vocab/works.json; chasidut's
+archive_ids (the items a skipped copy is the same as) and its rules (ingest_rules.CR, read-only). Writes nothing outside
+data/.
+
+What each column is and how it was derived: data/README.md "archive_ids"; the decisions (where the channel enters,
+which copies cluster) and the counts: docs/archive-ingest.md. The rules are in ingest_rules.py (and chasidut's
+archive_rules.py); tests: python3 -I ytchassidus/scripts/test_archive_ids.py.
+"""
+from __future__ import annotations
+
+import collections
+import datetime
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROJ = os.path.dirname(HERE)
+MONO = os.path.dirname(PROJ)
+sys.path.insert(0, HERE)
+import shards  # noqa: E402  (ytchassidus's; chasidut's archive_ids gets this same module)
+import ingest_rules as IR  # noqa: E402
+
+CR = IR.CR
+CA = IR._load_chasidut('archive_ids', 'chasidut_archive_ids')   # passes_and_events, series_lang: the same rules
+
+BY = 'ytchassidus/scripts/archive_ids.py'
+DATA = os.path.join(PROJ, 'data')
+UDATA = os.path.join(MONO, 'unified', 'data')
+CDATA = os.path.join(MONO, 'chasidut', 'data')
+PUBLIC_BASE = 'https://chassidus.torahlearningtools.com/'    # the bucket's public host (audio_pass.PUBLIC_BASE)
+
+PREFIX_FACET = CA.PREFIX_FACET
+FACETS = CA.FACETS
+# strongest first: a row's subject_method is the strongest method among its sids
+METHOD_RANK = ['playlist_map', 'playlist_rule', 'title_classifier', 'title_genre_word', 'title_day', 'subject_parent',
+               'work_parent', 'work_rebbe', 'work_genre', 'farbrengen_class_year']
+SAME_SRCS = ('hm', 'otzer', 'chasidut', 'gurari', 'zichronos', 'baras', 'mgourarie')
+LANG_MIN_ROWS, LANG_MIN_SHARE = CA.LANG_MIN_ROWS, CA.LANG_MIN_SHARE
+SERIES_MAX = 400            # AGENTS.md: no list past 2 pages of 200; a larger playlist-speaker series is split by upload year
+
+COLS = ['key', 'video_id', 'unified_speaker_id', 'speaker_method', 'speaker_title', 'speaker_title_method', 'speaker_name',
+        'new_speaker'] + FACETS + [
+    'subject_methods', 'subject_method', 'playlist_pn', 'series_key', 'series_method', 'series_pos', 'part_no',
+    'part_no_method', 'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
+    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'duration_s', 'quality', 'audio_status', 'audio_url',
+    'audio_url_method', 'audio_bytes', 'same_as_src', 'same_as_id', 'same_as_rid', 'same_as_method', 'same_as_tier',
+    'same_as_score', 'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'event_key', 'event_method']
+SERIES_COLS = ['key', 'series_key', 'name', 'name_method', 'pn', 'playlist_id', 'playlist_title', 'speaker_id',
+               'new_speaker', 'sids', 'members', 'hours', 'first_upload', 'last_upload', 'order_method', 'shape',
+               'shape_method', 'work', 'lang', 'lang_method']
+REVIEW_COLS = ['key', 'kind', 'item_key', 'detail', 'ids']
+
+
+def read_json(path, default=None):
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def load_map(known, pns):
+    """archive_map.json, checked: every sid is unified's, every key a playlist, every shape one of IR.SHAPES."""
+    m = read_json(os.path.join(DATA, 'archive_map.json'))
+    bad = []
+    for k, e in m['playlists'].items():
+        if int(k) not in pns:
+            bad.append(f'playlists[{k}]: no such playlist')
+        for s in e.get('sids', []):
+            if s not in known or s.split(':', 1)[0] not in PREFIX_FACET:
+                bad.append(f'playlists[{k}]: {s} is not a unified subject')
+        if e.get('shape') and e['shape'] not in IR.SHAPES:
+            bad.append(f'playlists[{k}]: shape {e["shape"]!r}')
+        if e.get('lang') and e['lang'] not in ('he', 'yi', 'en'):
+            bad.append(f'playlists[{k}]: lang {e["lang"]!r}')
+    if bad:
+        raise SystemExit('archive_map.json:\n  ' + '\n  '.join(bad))
+    return m
+
+
+def best_cand(cands, src):
+    """[id, score] of the best stage-2 score of `src` among an audio_pass row's candidates (not decoys); else None."""
+    best = None
+    for c in cands or []:
+        if c[0] == src and c[2] == 'c' and c[5] is not None and (best is None or c[5] > best[1]):
+            best = [c[1], c[5]]
+    return best
+
+
+def same_as_of(ap):
+    """(src, id, method, tier, score) for an audio_pass row: a skipped copy is the chasidut item its best chasidut
+    candidate is (`audio_chasidut`, tier A: the pass did not upload it because that item is ours already); `same` is
+    the candidate it was the same as (`audio_<src>`, tier A); `unclear` its best candidate (`audio_<src>_unclear`, tier B,
+    not clustered). Else all None."""
+    if ap['state'] == 'skipped_copy':
+        b = best_cand(ap['cands'], 'chasidut')
+        if b and b[1] >= 0.7:
+            return 'chasidut', b[0], 'audio_chasidut', 'A', b[1]
+    if ap['verdict'] in ('same', 'unclear') and ap['same_as']:
+        src, sid, score = ap['same_as']
+        if src in SAME_SRCS:
+            return (src, sid, f'audio_{src}', 'A', score) if ap['verdict'] == 'same' else \
+                (src, sid, f'audio_{src}_unclear', 'B', score)
+    return None, None, None, None, None
+
+
+def date_fields(U, it, text_desc, pl_year, is_farbrengen):
+    """The class date: a Gregorian date in the description (only with an exact upload day: chasidut's window rule
+    is days before the upload), else a Hebrew date or year after 5752 in the title or description, 'שנת <year>' in the
+    title, a farbrengen's two-letter year, else the class year a playlist title names. The window checks use the
+    upload day where the watch page gave it; else the first capture that listed the video (a true upper bound: the
+    listing's 'N years ago' is a lower one). -> (taught, rec_date, rec_cal, precision, method)."""
+    exact = it['upload_date_method'] == 'watch_page'
+    added = it['upload_date'] if exact else it['first_seen']
+    if exact:
+        g, gm = CR.gregorian_date(text_desc, added)
+        if g:
+            y, m, d = CR.hebrew_of(datetime.date.fromisoformat(g))
+            return y, g, U.D.cal_sid(m, d), 'day', gm
+    for src, text in (('title', it['title']), ('desc', text_desc)):
+        y, m, d = CR.hebrew_date(text, added)
+        if y:
+            method = f'{src}_bare_year' if m == 'bare' else f'{src}_hebrew_{"date" if m else "year"}'
+            if m and m != 'bare':
+                return y, U.D.to_gregorian(y, m, d).isoformat(), U.D.cal_sid(m, d), 'day', method
+            return y, None, None, 'hebrew_year', method
+    y = CR.shnas_year(it['title'], added)
+    if y:
+        return y, None, None, 'hebrew_year', 'title_shnas_year'
+    if is_farbrengen:
+        for src, text in (('title', it['title']), ('desc', text_desc)):
+            y = CR.short_year(text, added)
+            if y:
+                return y, None, None, 'hebrew_year', f'{src}_short_year'
+    if pl_year and datetime.date.fromordinal(U.D.new_year(pl_year)) <= datetime.date.fromisoformat(added) + datetime.timedelta(days=1):
+        return pl_year, None, None, 'hebrew_year', 'playlist_year'
+    return None, None, None, None, None
+
+
+def build():
+    U = CR.unified()
+    IDS = CR._load('ids')
+    CA.IDS = IDS
+    items = shards.read_shards(os.path.join(DATA, 'items'))
+    playlists = {p['pn']: p for p in shards.read_shards(os.path.join(DATA, 'playlists'))}
+    pl_by_id = {p['playlist_id']: p for p in playlists.values()}
+    desc = collections.defaultdict(list)
+    for d in sorted(shards.read_shards(os.path.join(DATA, 'descriptions')), key=lambda d: (d['n'], d['part'])):
+        desc[d['n']].append(d['text'])
+    audio = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'audio_pass'))}
+    overlap = {r['n']: r for r in shards.read_shards(os.path.join(DATA, 'overlap_items'))}
+    new_spk = {s['new_speaker']: s for s in read_json(os.path.join(DATA, 'new_speakers.json'))}
+    subject_rows = shards.read_shards(os.path.join(UDATA, 'subjects'))
+    known = {r['sid'] for r in subject_rows}
+    parent_sid = {r['sid']: r['parent_sid'] for r in subject_rows}
+    piece_alias = {}
+    for p in shards.read_shards(os.path.join(UDATA, 'pieces')):
+        for a in p.get('alias_sids') or []:
+            piece_alias[a] = p['sid']
+    sections = CR.section_index(subject_rows)
+    works = {w['id']: w for w in read_json(os.path.join(UDATA, 'vocab', 'works.json'))['works']}
+    amap = load_map(known, set(playlists))
+    chasidut = {r['key']: r for r in shards.read_shards(os.path.join(CDATA, 'archive_ids'))}
+
+    rec_lang, spk_langs, rec_spk = {}, collections.defaultdict(collections.Counter), {}
+    for r in shards.read_shards(os.path.join(UDATA, 'recordings')):
+        rec_spk[r['rid']] = r.get('speaker_id')
+        if r.get('spoken_lang'):
+            rec_lang[r['rid']] = r['spoken_lang']
+            if r.get('speaker_id') is not None:
+                spk_langs[r['speaker_id']][r['spoken_lang']] += 1
+    spk_lang = {}
+    for s, cnt in spk_langs.items():
+        lang, n = cnt.most_common(1)[0]
+        tot = sum(cnt.values())
+        if tot >= LANG_MIN_ROWS and n / tot >= LANG_MIN_SHARE:
+            spk_lang[s] = lang
+
+    # ---- each playlist once: subjects, shape, language, class year
+    pl_info = {}
+    for pn, p in playlists.items():
+        hand = amap['playlists'].get(str(pn))
+        if hand is not None and 'sids' in hand:
+            sids, method = list(hand['sids']), 'playlist_map'
+        else:
+            sids = IR.playlist_sids(p['title'], known, sections, piece_alias)
+            method = 'playlist_rule' if sids else ''
+        shape = (hand or {}).get('shape')
+        pl_info[pn] = {
+            'sids': sids, 'method': method,
+            'shape': shape or IR.shape_rule(sids, bool(p['speaker'])),
+            'shape_method': 'playlist_map' if shape else 'playlist_rule',
+            'lang': (hand or {}).get('lang') or IR.playlist_lang(p['title']),
+            'lang_method': 'playlist_map' if (hand or {}).get('lang') else 'playlist_language_word',
+            'year': IR.playlist_class_year(p['title']),
+            'short_ok': bool((hand or {}).get('short_ok')) or 'work:hayom_yom' in sids,
+            'series': (hand or {}).get('series', True),
+            'title_day': 'work:hayom_yom' in sids,
+        }
+
+    rows, review, stats = [], [], collections.Counter()
+    lang_check = collections.Counter()
+    for it in sorted(items, key=lambda r: r['n']):
+        n = it['n']
+        text_desc = '\n'.join(desc.get(n, []))
+        pls = [(pl_by_id[pid]['pn'], pos) for pid, pos in (it['playlists'] or []) if pid in pl_by_id]
+        # ---- speaker: the items' (title rule, else the playlist's teacher); a new teacher is a name, not a speaker id
+        spk = it['speaker_id']
+        ns = new_spk.get(it['new_speaker']) if it['new_speaker'] else None
+        stitle = (ns['name_he'] or ns['name_en']) if ns else ''
+        stitle_method = f'new_speaker_{it["new_speaker_method"]}' if ns else ''
+        if it.get('speakers_named'):
+            review.append(('speaker_several', n, 'the title names speakers ' + ','.join(map(str, it['speakers_named'])), []))
+        spk_key = str(spk) if spk is not None else (f'n{it["new_speaker"]}' if ns else '0')
+
+        # ---- subjects: the playlists (hand map, else rule), then the title for facets still empty
+        sm = {}
+
+        def add(s, method):
+            if s in known and s.split(':', 1)[0] in PREFIX_FACET and s not in sm:
+                sm[s] = method
+        for pn, _pos in pls:
+            for s in pl_info[pn]['sids']:
+                add(s, pl_info[pn]['method'])
+        # a Hayom Yom playlist's titles are dates ('היום יום - ג אדר'): the title's days and their months (title_day)
+        if any(pl_info[pn]['title_day'] for pn, _ in pls):
+            days = IR.hayom_yom_days(it['title'])
+            for mo, d in days:
+                add(U.v.cal_month(mo), 'title_day')
+                add(U.v.cal_day(mo, d), 'title_day')
+            stats['title_day_' + ('day' if days else 'none')] += 1
+        have = {PREFIX_FACET[s.split(':', 1)[0]] for s in sm}
+        own_works = {s[5:] for s in sm if s.startswith('work:')}
+        tsids = CR.title_sids(it['title'])
+        tw = {x[5:] for x in tsids if x.startswith('work:')}
+        if own_works and tw and not any(a == b or a.startswith(b + '/') or b.startswith(a + '/') for a in tw for b in own_works):
+            review.append(('title_work_differs', n, f'title names {",".join(sorted(tw))}; its playlist says '
+                           f'{",".join(sorted(own_works))}', []))
+        for s in tsids:
+            f = PREFIX_FACET[s.split(':', 1)[0]]
+            if f in have and f != 'section':
+                continue
+            if f == 'section':
+                w = s[4:].rsplit(':', 1)[0]
+                if 'section' in have or (own_works and w not in own_works and not any(x.startswith(w + '/') or w.startswith(x + '/') for x in own_works)):
+                    continue
+            if f == 'work' and own_works:
+                continue
+            add(s, 'title_classifier')
+        have = {PREFIX_FACET[s.split(':', 1)[0]] for s in sm}
+        for s in IR.genre_words(it['title']):
+            if PREFIX_FACET[s.split(':', 1)[0]] not in have:
+                add(s, 'title_genre_word')
+        # ancestors as unified fills them, then the works' parent, author and genre (chasidut's rule, archive_ids.py)
+        for s0 in [x for x in sm if x.startswith(('piece:', 'sec:'))]:
+            p, seen, sec_ok = parent_sid.get(s0), set(), s0.startswith('piece:')
+            while p and p not in seen:
+                seen.add(p)
+                if p.startswith('sec:'):
+                    if sec_ok and not any(x.startswith('sec:') and parent_sid.get(x) == p for x in sm):
+                        add(p, 'subject_parent')
+                    sec_ok = False
+                else:
+                    add(p, 'subject_parent')
+                p = parent_sid.get(p)
+        for s in [x for x in sm if x.startswith('work:')]:
+            p = works.get(s[5:], {}).get('parent')
+            while p:
+                add(f'work:{p}', 'work_parent')
+                p = works.get(p, {}).get('parent')
+        leaves = [s[5:] for s in sm if s.startswith('work:') and not any(o != s and o.startswith(s + '/') for o in sm)]
+        for facet, key in (('rebbe', 'rebbe'), ('genre', 'genre')):
+            if any(PREFIX_FACET[s.split(':', 1)[0]] == facet for s in sm):
+                continue
+            for w in leaves:
+                x, g = w, None
+                while x and not g:
+                    g = works.get(x, {}).get(key)
+                    x = works.get(x, {}).get('parent')
+                if g:
+                    add(f'{key}:{g}', f'work_{key}')
+        fac = {f: [] for f in FACETS}
+        for s in sm:
+            fac[PREFIX_FACET[s.split(':', 1)[0]]].append(s)
+        fac['piece'] = fac['piece'][:1]
+        sm = {s: m for s, m in sm.items() if s in sum(fac.values(), [])}
+
+        # ---- dates
+        pl_year = next((pl_info[pn]['year'] for pn, _ in pls if pl_info[pn]['year']), None)
+        taught, rec_date, rec_cal, prec, dmethod = date_fields(U, it, text_desc, pl_year, 'genre:farbrengen' in fac['genre'])
+        stats['date_' + (dmethod or 'none')] += 1
+        if 'genre:farbrengen' in fac['genre'] and taught and not fac['year'] and f'year:{taught}' in known:
+            fac['year'] = [f'year:{taught}']
+            sm[f'year:{taught}'] = 'farbrengen_class_year'
+        top = min((METHOD_RANK.index(m) for m in sm.values()), default=None)
+        smethod = METHOD_RANK[top] if top is not None else ''
+        stats['subject_' + (smethod or 'none')] += 1
+        exact = it['upload_date_method'] == 'watch_page'
+        ceiling = it['upload_date'] if exact else it['first_seen']
+        ceiling_method = 'youtube_upload_day' if exact else 'listing_capture_day'
+
+        # ---- duplicates, by the audio pass
+        ap = audio[n]
+        ssrc, sid_, smeth, stier, sscore = same_as_of(ap)
+        srid = sid_ if ssrc in ('hm', 'otzer') else None
+        if ssrc == 'chasidut' and stier == 'A':
+            target = chasidut.get(sid_)
+            if target is None or target['audio_status'] in ('lost', 'failed'):
+                review.append(('copy_target_lost', n, f'the audio pass skipped it as a copy of chasidut {sid_}, whose '
+                               'audio is lost: no copy plays it', [sid_]))
+                stats['copy_target_lost'] += 1
+        if stier == 'B':
+            review.append(('probable_same', n, f'{smeth} score {sscore}: the archive may have it; not clustered', [sid_]))
+        if stier == 'A' and spk is not None:
+            other = rec_spk.get(srid) if srid is not None else (chasidut.get(sid_, {}).get('unified_speaker_id') if ssrc == 'chasidut' else None)
+            if other is not None and other != spk:
+                review.append(('same_speaker_differs', n, f'{smeth}: the audio is the same as {ssrc} {sid_}, whose speaker '
+                               f'is {other}; this video names {spk}', [sid_]))
+        stats['same_' + (smeth or 'none')] += 1
+
+        # ---- language: the text, the playlist, YouTube's guess where it holds, the archive copy, the speaker
+        lang = lmethod = None
+        lw = IR.language_word(it['title'] + ' ' + text_desc)
+        yl, ym = IR.youtube_lang(it['yt_language'], it['title'])
+        if lw and it['yt_language']:
+            lang_check[f'{lw}:{it["yt_language"]}' + (':latin' if not IR.HEBREW_LETTER.search(it['title']) else '')] += 1
+        pl_lang = next(((pl_info[pn]['lang'], pl_info[pn]['lang_method']) for pn, _ in pls if pl_info[pn]['lang']), (None, None))
+        if lw:
+            lang, lmethod = lw, 'text_language_word'
+        elif pl_lang[0]:
+            lang, lmethod = pl_lang
+        elif yl:
+            lang, lmethod = yl, ym
+        elif stier == 'A' and srid in rec_lang:
+            lang, lmethod = rec_lang[srid], 'archive_match'
+        elif stier == 'A' and ssrc == 'chasidut' and chasidut.get(sid_, {}).get('spoken_lang'):
+            lang, lmethod = chasidut[sid_]['spoken_lang'], 'chasidut_match'
+        elif spk in spk_lang:
+            lang, lmethod = spk_lang[spk], 'speaker_majority'
+
+        # ---- audio and quality
+        q = []
+        if it['duration_s'] and it['duration_s'] < CR.STUB_SECONDS and not any(pl_info[pn]['short_ok'] for pn, _ in pls):
+            q.append('stub')
+        if it['status'] == 'removed':
+            q.append('removed')
+        if ap['state'] == 'uploaded' and ap['r2_key']:
+            astatus, url, umethod, abytes = 'ok', PUBLIC_BASE + ap['r2_key'], 'r2_staging', ap['bytes']
+        elif ap['state'] == 'skipped_copy':
+            astatus, url, umethod, abytes = 'copy', '', '', None
+        else:
+            astatus, url, umethod, abytes = 'none', '', '', None
+            q.append('no_audio')
+        stats['audio_' + astatus] += 1
+        for f in q:
+            stats['quality_' + f] += 1
+            review.append((f'quality_{f}', n, it['title'][:120], []))
+        if not sm and stier != 'A':
+            review.append(('no_subject', n, it['title'][:120], []))
+
+        # ---- series: the playlist, per speaker; a teacher's own playlist first, else the smallest one
+        cands = [(pn, pos) for pn, pos in pls if pl_info[pn]['series']]
+        own = [(pn, pos) for pn, pos in cands if playlists[pn]['speaker'] in (f'u:{spk}', f'n:{it["new_speaker"]}')]
+        pick = min(own or cands, key=lambda x: (playlists[x[0]]['videos'], x[0]), default=None)
+        skey = f'pl:{pick[0]}:{spk_key}' if pick else ''
+        part = CR.chelek_part(it['title'])
+        rows.append({
+            'key': n, 'video_id': it['video_id'], 'unified_speaker_id': spk, 'speaker_method': it['speaker_method'] or '',
+            'speaker_title': stitle, 'speaker_title_method': stitle_method, 'speaker_name': stitle,
+            'new_speaker': it['new_speaker'], **fac, 'subject_methods': sm, 'subject_method': smethod,
+            'playlist_pn': pick[0] if pick else None, 'series_key': skey,
+            'series_method': ('playlist_own_speaker' if own else 'playlist_speaker') if pick else '',
+            'series_pos': pick[1] if pick else None, 'part_no': part, 'part_no_method': 'title_chelek' if part else '',
+            'taught_year': taught, 'recorded_date': rec_date, 'recorded_cal': rec_cal, 'date_precision': prec,
+            'date_method': dmethod or '', 'date_ceiling': ceiling, 'date_ceiling_method': ceiling_method,
+            'spoken_lang': lang, 'spoken_lang_method': lmethod or '', 'duration_s': it['duration_s'] or None,
+            'quality': q, 'audio_status': astatus, 'audio_url': url, 'audio_url_method': umethod, 'audio_bytes': abytes,
+            'same_as_src': ssrc or '', 'same_as_id': sid_, 'same_as_rid': srid, 'same_as_method': smeth or '',
+            'same_as_tier': stier or '', 'same_as_score': sscore,
+            'pass_key': '', 'pass_year': None, 'pass_pos': None, 'pass_method': '', 'pass_work': '',
+            'event_key': '', 'event_method': '',
+        })
+
+    # ---- series: members in playlist order (the channel's own list); a series past SERIES_MAX splits by upload year
+    by_n = {it['n']: it for it in items}
+    groups = collections.defaultdict(list)
+    for r in rows:
+        if r['series_key']:
+            groups[r['series_key']].append(r)
+    for skey in [k for k, m in groups.items() if len(m) > SERIES_MAX]:
+        mem = groups.pop(skey)
+        for r in mem:
+            nk = f'{skey}:{by_n[r["key"]]["upload_date"][:4]}'
+            r['series_key'], r['series_method'] = nk, r['series_method'] + '_year'
+            groups[nk].append(r)
+        stats['series_split_by_year'] += 1
+    # part numbers from a trailing '- n' shared by two or more of a speaker's titles (chasidut's title_dash_run)
+    pool = collections.defaultdict(list)
+    for r in rows:
+        pool[r['unified_speaker_id'] if r['unified_speaker_id'] is not None else (r['series_key'] or f'x{r["key"]}')].append(r)
+    for mem in pool.values():
+        runs = CR.dash_runs([by_n[r['key']]['title'] for r in mem], min_rows=2)
+        for r in mem:
+            stem, k = CR.dash_part(by_n[r['key']]['title'])
+            if r['part_no'] is None and stem in runs:
+                r['part_no'], r['part_no_method'] = k, 'title_dash_run'
+    series = []
+    for skey, mem in groups.items():
+        mem.sort(key=lambda r: (r['series_pos'] or 0, by_n[r['key']]['upload_date'], r['key']))
+        for i, r in enumerate(mem, 1):
+            r['series_pos'] = i
+        pn = int(skey.split(':')[1])
+        p, info = playlists[pn], pl_info[int(skey.split(':')[1])]
+        sk = skey.split(':')[2]
+        sids = sorted(set.intersection(*[set(s for f in FACETS for s in r[f]) for r in mem]))
+        ups = sorted(by_n[r['key']]['upload_date'] for r in mem)
+        yr = skey.split(':')[3] if skey.count(':') == 3 else ''
+        sl = CA.series_lang(mem, stats)
+        series.append({
+            'key': IDS.hash_key('ytchassidus-series|' + skey), 'series_key': skey,
+            'name': p['title'] + (f' ({yr})' if yr else ''), 'name_method': 'playlist_title' + ('_upload_year' if yr else ''),
+            'pn': pn, 'playlist_id': p['playlist_id'], 'playlist_title': p['title'],
+            'speaker_id': int(sk) if sk.isdigit() and sk != '0' else None,
+            'new_speaker': int(sk[1:]) if sk.startswith('n') else None, 'sids': sids, 'members': len(mem),
+            'hours': round(sum(by_n[r['key']]['duration_s'] or 0 for r in mem) / 3600, 1),
+            'first_upload': ups[0], 'last_upload': ups[-1], 'order_method': 'playlist_position',
+            'shape': info['shape'], 'shape_method': info['shape_method'], 'work': CA.deepest_work(sids), **sl,
+        })
+    series.sort(key=lambda s: s['key'])
+    assert len({s['key'] for s in series}) == len(series), 'series key collision'
+    stats['lang_series_majority'] = sum(1 for r in rows if r['spoken_lang_method'] == 'series_majority')
+
+    # ---- passes and events: chasidut's rule (archive_ids.passes_and_events) on proxies whose upload day is the exact
+    # one only (a listing's 'N years ago' orders nothing); keys are prefixed `yt:` so they never merge with chasidut's
+    prox = []
+    for r in rows:
+        x = dict(r)
+        if by_n[r['key']]['upload_date_method'] != 'watch_page':
+            x['date_ceiling'] = None
+        prox.append(x)
+    CA.passes_and_events(prox, subject_rows, stats)
+    for r, x in zip(rows, prox):
+        if x.get('pass_key'):
+            r['pass_key'], r['pass_year'], r['pass_pos'] = 'yt:' + x['pass_key'], x['pass_year'], x['pass_pos']
+            r['pass_method'], r['pass_work'] = x['pass_method'], x.get('pass_work', '')
+        if x.get('event_key'):
+            r['event_key'], r['event_method'] = 'yt:' + x['event_key'], x['event_method']
+
+    rv = [dict(zip(REVIEW_COLS, (IDS.hash_key(f'{k}|{ik}'), k, ik, d, ids))) for k, ik, d, ids in review]
+    rv.sort(key=lambda r: r['key'])
+    assert len({r['key'] for r in rv}) == len(rv)
+    for r in rows:
+        assert list(r) == COLS, list(r)
+    for s in series:
+        assert list(s) == SERIES_COLS, list(s)
+    shards.write_shards(os.path.join(DATA, 'archive_ids'), rows, 'key', shard_rows=200, built_by=BY)
+    shards.write_shards(os.path.join(DATA, 'series'), series, 'key', shard_rows=200, built_by=BY)
+    shards.write_shards(os.path.join(DATA, 'archive_review'), rv, 'key', shard_rows=200, built_by=BY)
+    summary = summarize(rows, series, rv, stats, lang_check, by_n, pl_info, new_spk)
+    shards.write_small_json(os.path.join(DATA, 'archive_ids.json'), summary)
+    print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])
+    return rows, series
+
+
+def h(by_n, rs):
+    return round(sum(by_n[r['key']]['duration_s'] or 0 for r in rs) / 3600, 1)
+
+
+COVERAGE = (('speaker', lambda r: r['unified_speaker_id'] is not None),
+            ('speaker_or_name', lambda r: r['unified_speaker_id'] is not None or bool(r['speaker_title'])),
+            ('lang', lambda r: bool(r['spoken_lang'])),
+            ('taught', lambda r: r['taught_year'] is not None),
+            ('subject', lambda r: bool(r['subject_methods'])),
+            ('work', lambda r: bool(r['work'])),
+            ('section_parsha_piece', lambda r: bool(r['section'] or r['parsha'] or r['piece'])),
+            ('genre', lambda r: bool(r['genre'])),
+            ('cal', lambda r: bool(r['cal'])),
+            ('series', lambda r: bool(r['series_key'])),
+            ('part', lambda r: r['part_no'] is not None),
+            ('event', lambda r: bool(r['event_key'])),
+            ('pass', lambda r: bool(r['pass_key'])))
+
+
+def summarize(rows, series, rv, stats, lang_check, by_n, pl_info, new_spk):
+    """archive_ids.json: counts by method and the coverage table (rows and hours with each field), over the rows that
+    enter the sites as new recordings (not a tier-A copy, with audio), by speaker."""
+    new = [r for r in rows if r['same_as_tier'] != 'A' and r['audio_status'] == 'ok']
+    by_spk = collections.defaultdict(list)
+    for r in new:
+        by_spk[r['unified_speaker_id'] if r['unified_speaker_id'] is not None else ('new' if r['new_speaker'] else 'none')].append(r)
+    order = sorted(by_spk, key=lambda k: -h(by_n, by_spk[k]))
+
+    def cov(rs):
+        return {'rows': len(rs), 'hours': h(by_n, rs),
+                **{name: [sum(1 for r in rs if f(r)), h(by_n, [r for r in rs if f(r)])] for name, f in COVERAGE}}
+    sizes = sorted((s['members'] for s in series), reverse=True)
+    return {
+        'built_by': BY,
+        'items': len(rows),
+        'hours': h(by_n, rows),
+        'enter_as': {
+            'new_recording': {'rows': len(new), 'hours': h(by_n, new)},
+            'tier_a_copy': {m: {'rows': len(v), 'hours': h(by_n, v)} for m, v in sorted(
+                {m: [r for r in rows if r['same_as_tier'] == 'A' and r['same_as_method'] == m]
+                 for m in {r['same_as_method'] for r in rows if r['same_as_tier'] == 'A'}}.items())},
+            'no_audio': {'rows': sum(1 for r in rows if r['audio_status'] == 'none'),
+                         'hours': h(by_n, [r for r in rows if r['audio_status'] == 'none'])},
+            'stub_or_removed_uncounted': sum(1 for r in new if set(r['quality']) & {'stub', 'removed'}),
+        },
+        'rule': {
+            'subjects': 'playlist_map (archive_map.json) or playlist_rule (ingest_rules.playlist_sids) over every playlist of '
+                        'the video, title_day in a Hayom Yom playlist, title_classifier for facets still empty, '
+                        'title_genre_word, then subject_parent / work_parent / work_rebbe / work_genre, farbrengen_class_year',
+            'clusters': 'audio_pass: skipped_copy -> the chasidut item (audio_chasidut, tier A); verdict same -> that '
+                        'recording (audio_<src>, tier A); unclear -> tier B, recorded, not clustered',
+            'series': 'the video\'s playlist (its teacher\'s own, else the smallest) and its speaker, in playlist order; '
+                      f'a series of more than {SERIES_MAX} split by upload year',
+            'dates': 'chasidut\'s rules (description Gregorian date with an exact upload day; Hebrew date or year > 5752 '
+                     'in title or description; שנת; a farbrengen\'s short year), else the playlist\'s class year; the '
+                     'upload day (or the first capture listing the video) is only a ceiling',
+            'language': 'text_language_word, playlist_map / playlist_language_word, youtube_de_nl, youtube_en_latin_title, '
+                        'archive_match / chasidut_match, speaker_majority, series_majority',
+            'audio': 'audio_pass r2_key under https://chassidus.torahlearningtools.com/ (uploaded rows only)',
+        },
+        'playlists': {'rule': sum(1 for i in pl_info.values() if i['method'] == 'playlist_rule'),
+                      'map': sum(1 for i in pl_info.values() if i['method'] == 'playlist_map'),
+                      'none': sum(1 for i in pl_info.values() if not i['method']),
+                      'shapes': dict(sorted(collections.Counter(i['shape'] for i in pl_info.values()).items()))},
+        'speaker_method': dict(sorted(collections.Counter(r['speaker_method'] or ('new_speaker' if r['new_speaker'] else 'none') for r in rows).items())),
+        'subject_method': {k[8:]: v for k, v in sorted(stats.items()) if k.startswith('subject_')},
+        'sids_by_method': dict(sorted(collections.Counter(m for r in rows for m in r['subject_methods'].values()).items())),
+        'facet_rows': {f: sum(1 for r in rows if r[f]) for f in FACETS},
+        'date_method': {k[5:]: v for k, v in sorted(stats.items()) if k.startswith('date_')},
+        'date_ceiling_method': dict(collections.Counter(r['date_ceiling_method'] for r in rows)),
+        'spoken_lang_method': dict(sorted(collections.Counter(r['spoken_lang_method'] or 'none' for r in rows).items())),
+        'spoken_lang': dict(sorted(collections.Counter(r['spoken_lang'] or 'none' for r in rows).items())),
+        'lang_check_text_vs_youtube': dict(lang_check.most_common(30)),
+        'same_as': {m: {'rows': sum(1 for r in rows if r['same_as_method'] == m),
+                        'hours': h(by_n, [r for r in rows if r['same_as_method'] == m])}
+                    for m in sorted({r['same_as_method'] or 'none' for r in rows})},
+        'copy_target_lost': stats['copy_target_lost'],
+        'quality': {k[8:]: v for k, v in sorted(stats.items()) if k.startswith('quality_')},
+        'audio_status': {k[6:]: v for k, v in sorted(stats.items()) if k.startswith('audio_')},
+        'part_no_method': dict(sorted(collections.Counter(r['part_no_method'] or 'none' for r in rows).items())),
+        'series': {'count': len(series), 'largest': sizes[:5], 'over_400': sum(1 for x in sizes if x > 400),
+                   'split_by_year': stats['series_split_by_year'],
+                   'rows_in_series': sum(1 for r in rows if r['series_key']),
+                   'shapes': dict(sorted(collections.Counter(s['shape'] for s in series).items()))},
+        'title_day': {k[10:]: v for k, v in sorted(stats.items()) if k.startswith('title_day_')},
+        'pass': {'method': dict(sorted(collections.Counter(r['pass_method'] or 'none' for r in rows).items())),
+                 'passes': len({r['pass_key'] for r in rows if r['pass_key']})},
+        'event': {'method': dict(sorted(collections.Counter(r['event_method'] or 'none' for r in rows).items())),
+                  'events': len({r['event_key'] for r in rows if r['event_key']})},
+        'review': dict(sorted(collections.Counter(r['kind'] for r in rv).items())),
+        'coverage_new_recordings': {
+            'fields': ['rows', 'hours'] + [name for name, _ in COVERAGE],
+            'note': 'each field: [rows, hours] with it, over the rows that enter as new recordings',
+            'total': cov(new),
+            'by_speaker': {str(k): cov(by_spk[k]) for k in order[:25]},
+            'other_speakers': cov([r for k in order[25:] for r in by_spk[k]]),
+        },
+    }
+
+
+if __name__ == '__main__':
+    build()

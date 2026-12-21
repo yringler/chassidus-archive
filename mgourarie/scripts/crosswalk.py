@@ -272,7 +272,7 @@ def hm_direct(t, pool):
 def build(audio_mode=False):
     st, probe, files, audio, est, ghm = load_all()
     tgs_all = tg_rows(st, probe)
-    # gurari is R' Gourarie's archive: only his messages are matched against it (and in the chance runs).
+    # gurari is the archive of R' Gourarie's classes (his students'): only his messages are matched against it (and in the chance runs).
     # Another speaker's message (included by the owner's rule, see docs/catalog.md) is tried against HM only,
     # restricted to that speaker's recordings.
     tgs = [t for t in tgs_all if t["series"]["speaker"] == "gourarie"]
