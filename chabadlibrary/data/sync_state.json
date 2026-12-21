@@ -1,0 +1,11 @@
+{
+ "project":"chabadlibrary",
+ "site":"https://chabadlibrary.org/books/",
+ "last_capture":"2026-12-11T01:22:30Z",
+ "resync":"full recapture only: fetch.py all (664 requests; the 2026-12-11 capture ran 01:10-02:55 UTC), then build.py; raw/README.md",
+ "written_by":"chabadlibrary/scripts/build.py (record_capture in otzer/scripts/shards.py)",
+ "captures":[
+  {"captured":"2026-12-11T01:22:30Z","kind":"full","what":"C1: the book trees of the captured shelves, down to the entries (JSON API)","source":"data/nodes/ newest fetched"},
+  {"captured":"2026-12-11T02:54:50Z","kind":"partial","what":"C2, C2b, C3: the first page of selected entries (Ayin-Beis, Toras Menachem maamarim of 11 years, Melukat), for their opening words","source":"data/openings/ newest fetched"}
+ ]
+}

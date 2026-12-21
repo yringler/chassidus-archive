@@ -1,0 +1,11 @@
+{
+ "project":"gurari",
+ "site":"https://drive.google.com/drive/folders/1hvkOnA0XSVtn0nLgzfQX90g3E-rRmcHr",
+ "last_capture":"2026-12-11",
+ "resync":"python3 drive-sync/scripts/sync.py --project gurari: re-crawls the whole Drive (a few minutes), then downloads and uploads only what changed (drive-sync/docs/sync.md)",
+ "written_by":"gurari/scripts/build_catalog.py through drive-sync/scripts/tables.py record_crawl; captures before 2026-12-20 were added by hand from the evidence in their `source`",
+ "captures":[
+  {"captured":"2026-12-10T12:34:07Z","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"data/audio/sync_log.csv started_at of the last of four sync runs that crawled Drive on 2026-12-10 (07:24, 08:54, 10:44, 12:34 UTC); the crawl is the run's first step. The R2 copy (data/audio/) is from that day's runs. An earlier crawl that day is the first block of raw/SHA256SUMS"},
+  {"captured":"2026-12-11","kind":"full","what":"Drive crawl of every folder (raw/drive_tree.json) and a size probe of every file (raw/drive_sizes.json); data/catalog/ is built from it","source":"raw/SHA256SUMS second block: the recapture for the pipeline d1-6 rebuild (787 items, 679 files and the same bytes as 2026-12-10), committed in 3e8c3dbb at 2026-12-11T00:41:41Z. data/catalog/ is built from it; it did not go through sync.py"}
+ ]
+}

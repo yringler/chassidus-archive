@@ -36,7 +36,7 @@
     {"path": "data/overlap_speakers.json", "about": "the same by speaker, and the per-speaker hours floor"},
     {"path": "data/wordpress.json", "about": "chasidut.net WordPress posts (2), pages (3), categories (1)"},
     {"path": "data/summary.json", "about": "counts, id ranges, media status and bytes, hours by method and year, mp3 bitrate sample, members"},
-    {"path": "data/sync_state.json", "about": "what the next resync compares against: last sync and history (requests, findings), highest live and probed ids, live/removed counts, listing pages, the 29 category counts"},
+    {"path": "data/sync_state.json", "about": "what the next resync compares against: last sync and history (requests, findings), highest live and probed ids, live/removed counts, listing pages, the 29 category counts; the scrape point every source shares (last_capture, captures)"},
     {"path": "raw/README.md", "about": "recapture rules: URLs, rate (<= 3 req/s), User-Agent, stop rule, expected counts, quirks. Captures not committed"},
     {"path": "raw/SHA256SUMS", "about": "folder digests of the 2026-12-16/17 captures"},
     {"path": "scripts/fetch.py", "about": "capture: site, listings, items, heads, probe into raw/"},

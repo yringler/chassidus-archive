@@ -1,0 +1,11 @@
+{
+ "project":"chassidus",
+ "site":"https://chassidus.com (catalog: https://json.heichalapp.com)",
+ "last_capture":"2026-12-09T23:32:15Z",
+ "resync":"full recapture only: fetch_catalog.py C0, C1, C2, C3, C4, cv (about 49,000 requests; the 2026-12-09 crawl ran 16:43-23:32 UTC) with C5 (26,178 HEADs) alongside, then build_catalog.py --verify; raw/README.md. An incremental design (poll cache-version, probe ids above the highest) is in docs/enumeration.md, not built",
+ "written_by":"chassidus/scripts/build_catalog.py (record_capture in scripts/shards.py); captures before 2026-12-20 were added by hand from the evidence in their `source`",
+ "captures":[
+  {"captured":"2026-12-09","kind":"partial","what":"the audit: endpoint samples and probes (samples/, probes/), before the full crawl","source":"raw/README.md"},
+  {"captured":"2026-12-09T23:32:15Z","kind":"full","what":"C0-C4: the curated snapshot, every item id, the category tree and the authors (JSON CDN); C5: a HEAD of every audio file","source":"data/site/curated.json captured_at['cache-version@end'] (the cv phase, after C0-C4)"}
+ ]
+}

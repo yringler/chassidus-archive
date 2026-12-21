@@ -6,6 +6,7 @@ Writes (JSONL shards + manifest.json, via otzer/scripts/shards.py):
   data/nodes/     one row per node of the captured tree (shelves, books, parts/volumes/years,
                   entries), key cl_id
   data/openings/  one row per entry whose first page was captured: its first six words, key cl_id
+  data/sync_state.json  the scrape point: when the tree and the pages were captured (shards.record_capture)
 
 The derivations (markup stripping, TM genre, openings) live in scripts/rules.py and are tested in
 scripts/test_build.py. The first pages' text stays in raw/; only six words per maamar are
@@ -182,6 +183,23 @@ def main():
     m = shards.write_shards(os.path.join(DATA, 'openings'), ops, 'cl_id', built_by='scripts/build.py')
     found = sum(1 for r in ops if r['opening_he'])
     print(f"openings {m['rows']} rows ({found} with an opening) in {len(m['shards'])} shards")
+    record_captures(nodes, ops)
+
+
+def record_captures(nodes, ops):
+    """data/sync_state.json, the scrape point (INGESTING.md §7): the newest `fetched` of the tree and of the pages."""
+    p = os.path.join(DATA, 'sync_state.json')
+    head = dict(project='chabadlibrary', site=SITE,
+                resync='full recapture only: fetch.py all (664 requests; the 2026-12-11 capture ran 01:10-02:55 UTC), '
+                       'then build.py; raw/README.md',
+                written_by='chabadlibrary/scripts/build.py (record_capture in otzer/scripts/shards.py)')
+    shards.record_capture(p, {'captured': max(r['fetched'] for r in nodes), 'kind': 'full',
+                              'what': 'C1: the book trees of the captured shelves, down to the entries (JSON API)',
+                              'source': 'data/nodes/ newest fetched'}, **head)
+    shards.record_capture(p, {'captured': max(r['fetched'] for r in ops), 'kind': 'partial',
+                              'what': 'C2, C2b, C3: the first page of selected entries (Ayin-Beis, Toras Menachem '
+                                      'maamarim of 11 years, Melukat), for their opening words',
+                              'source': 'data/openings/ newest fetched'}, **head)
 
 
 if __name__ == '__main__':

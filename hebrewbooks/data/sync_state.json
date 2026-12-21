@@ -1,0 +1,10 @@
+{
+ "project":"hebrewbooks",
+ "site":"https://hebrewbooks.org",
+ "last_capture":"2026-12-11",
+ "resync":"none needed: a printed table of contents does not change. fetch_toc.py repeats the same 18 requests the owner approved; anything wider needs the site's written permission (raw/README.md)",
+ "written_by":"by hand on 2026-12-20 from the evidence in each capture's `source`; no build writes it: add an entry after a recapture",
+ "captures":[
+  {"captured":"2026-12-11","kind":"full","what":"18 single-page PDFs: the 9 מפתח pages of the Kehot Hemshech Samach-Vav (58811) and Ayin-Beis (58807-58809), 7 anchor pages and 2 probes, 01:06-01:09 UTC","source":"raw/README.md (\"What was taken\")"}
+ ]
+}

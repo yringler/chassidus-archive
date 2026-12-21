@@ -1,6 +1,6 @@
 # data/
 
-Small JSON files (UTF-8, Hebrew unescaped, no BOM). `hemshech_toc.json` is built; the other three are hand-made inputs.
+Small JSON files (UTF-8, Hebrew unescaped, no BOM). `hemshech_toc.json` is built; the other three are hand-made inputs, and `sync_state.json` (hand) records the capture.
 
 | File | Made by | What |
 |---|---|---|
@@ -8,6 +8,7 @@ Small JSON files (UTF-8, Hebrew unescaped, no BOM). `hemshech_toc.json` is built
 | `volumes.json` | hand | the four HebrewBooks volumes: which PDF pages hold the מפתח, the printed-page offset and the anchor pages that measured it, the year in force at the top of the מפתח, the מפתח's footnotes |
 | `toc_corrections.json` | hand | 71 corrections of OCR misreadings, each checked against an image of the printed page; applied and verified by `build.py` |
 | `vocab_crosswalk.json` | hand | each entry of `unified/data/vocab/hemshechim.json` → its מפתח row(s), with a match and an occasion verdict; checked and counted by `scripts/compare.py` |
+| `sync_state.json` | hand | the scrape point: when the מפתח pages were captured, and why there is nothing to resync |
 
 Do not edit `hemshech_toc.json` by hand. To fix a row, add or change an entry in `toc_corrections.json` and run `python3 -I hebrewbooks/scripts/build.py` (it needs the captures in `raw/`; see [../raw/README.md](../raw/README.md)).
 
@@ -51,3 +52,19 @@ Do not edit `hemshech_toc.json` by hand. To fix a row, add or change an entry in
 ## `vocab_crosswalk.json`
 
 `{"about", "columns", "rows": [ … ]}`, one row per maamar entry of `hemshechim.json` (85): `hemshech`, `key`, `toc_no` (list of matching `no`), `match` (`same`, `split`, `probable`, `none`), `when` (`same`, `settled`, `filled`, `differs`, `n/a`), `comment`. The column definitions are in the file. Findings: [../docs/hemshech-toc.md](../docs/hemshech-toc.md).
+
+## `sync_state.json`
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). Written by hand from `raw/README.md`. The capture is the 18 requests the owner approved; a printed table of contents does not change, so there is nothing to resync. After a recapture, add an entry with `shards.record_capture`, which keeps the other keys and recomputes `last_capture`:
+
+```sh
+python3 -I -c "import sys; sys.path.insert(0, 'otzer/scripts'); import shards; shards.record_capture('hebrewbooks/data/sync_state.json', {'captured': '2027-06-01T12:00:00Z', 'kind': 'full', 'what': '...', 'source': '...'})"
+```
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

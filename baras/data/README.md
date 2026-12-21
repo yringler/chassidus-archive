@@ -18,6 +18,7 @@ data/audio/files/manifest.json                one row per synced file (199 rows,
 data/catalog/folders.csv                      every Drive folder (small; committed CSV with BOM)
 data/audio/sync_log.csv                       one line per real sync run (small; appended)
 data/overrides.json                           human decisions
+data/sync_state.json                          the scrape point: when Drive was last crawled, and how to resync
 data/export/                                  gitignored: full CSV exports (see below)
 ```
 
@@ -225,3 +226,15 @@ Columns that overrides add to `files` (`series` gets the last three):
 | `acked_flags` | Flags a person has reviewed. They stay in `flags` but leave the TODO.md queue |
 | `overridden_fields` | Which derived fields came from overrides.json rather than the builder |
 | `override_note` | The reason recorded with the decision |
+
+## sync_state.json — the scrape point
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). `scripts/build_catalog.py` adds the crawl it read (`crawled_at` of `raw/drive_tree.json`, written at the end of the crawl) on every build, through `drive-sync/scripts/tables.py` `record_crawl`. Every `drive-sync` run re-crawls and rebuilds, so every run records its crawl; a rebuild from the same crawl changes nothing. The captures of 2026-12-10 and 2026-12-11 were added by hand from `audio/sync_log.csv` and `raw/SHA256SUMS` (their `source` says which).
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

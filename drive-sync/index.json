@@ -45,7 +45,7 @@
     },
     {
       "path": "scripts/tables.py",
-      "about": "the projects' sharded JSONL tables: hash_key, save/load (path order), as_json (R2 form), CSV export; CLI verify/export --project P"
+      "about": "the projects' sharded JSONL tables: hash_key, save/load (path order), as_json (R2 form), CSV export; record_crawl (adds the crawl to data/sync_state.json, the scrape point); CLI verify/export --project P"
     },
     {
       "path": "scripts/shards.py",

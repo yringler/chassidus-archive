@@ -29,6 +29,7 @@
     {"path": "data/subject_refs/manifest.json", "about": "one row per subject -> recording reference (439), with the index's label", "key": "key = hash_key('subject:'+name+'#'+pos); join on subject_key, recording_id"},
     {"path": "data/archive_ids/manifest.json", "about": "one row per recording (916): the archive's ids for it: unified_speaker_id, year_cal_sid, subject_cal_sids, subject_year_sids, subject_topic_sids, subject_speaker_ids, genre_sids (for sites/packages/data)", "key": "key = hash_key(id); join on id"},
     {"path": "data/summary.json", "about": "counts and hours of the build"},
+    {"path": "data/sync_state.json", "about": "the scrape point: last_capture (2026-12-14) and every capture (captured, kind, what, source); the resync command. build.py adds each capture"},
     {"path": "raw/README.md", "about": "recapture rules: URLs, rate (one connection, >=0.6 s), User-Agent, expected counts 2026-12-14, quirks. Captures not committed"},
     {"path": "raw/SHA256SUMS", "about": "sha256 (bytes and canonical JSON) and size of the 2026-12-14 captures"},
     {"path": "scripts/fetch.py", "about": "capture: site files (robots.txt, index.html, app.js, episodes.json, subjects.json) and HEAD of every audio URL into raw/"},

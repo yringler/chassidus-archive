@@ -11,6 +11,7 @@ data/subjects/manifest.json       one row per subject of Rabbi Seligson's index,
 data/subject_refs/manifest.json   one row per (subject, referenced recording) pair, in the index's order (439 rows), key `key`
 data/archive_ids/manifest.json    one row per recording (916): the archive's ids for it (unified speaker, calendar, year and topic sids, genre), key `key`
 data/summary.json                 counts and hours of this build (the numbers quoted in ../README.md)
+data/sync_state.json              the scrape point: when the source was captured, and how to resync
 ```
 
 - **Shard format** is the monorepo's (see [`otzer/data/README.md`](../../otzer/data/README.md)): JSONL, UTF-8 without BOM, one record per line written as `json.dumps(r, ensure_ascii=False, separators=(',',':'))`, every record has every key in the column order below, numbers stay numbers, missing values are `""` (text), `null` (numbers) or `[]` (lists). Records are sorted by `key`; the file name `ids-<min>-<max>.jsonl` gives the key range. The writer is `otzer/scripts/shards.py` (`write_shards`), which enforces the caps (shard ≤ 256 KB, line ≤ 2,000 characters, manifest ≤ 40 KB); `python3 otzer/scripts/shards.py verify zichronos/data/recordings` re-checks them.
@@ -164,3 +165,15 @@ The fields by which the shared data layer (`../../sites/packages/data`) joins zi
 ## summary.json
 
 Counts of this build: rows by `listing`, hours (all, listed, by listing), numbers, languages, hosts, installments and piece matches, feed-date range, months, audio HEAD totals, subjects by kind, references. `captured` is the UTC date of the episodes.json capture.
+
+## sync_state.json: the scrape point
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). `scripts/build.py` adds the capture it read (the time of the last 200 `episodes.json` in `raw/manifest.jsonl`) on every build. The 2026-12-14 entry was added by hand from `summary.json` `captured`, which has only the day; the next build from those captures replaces it with the exact time.
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

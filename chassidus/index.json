@@ -344,6 +344,10 @@
       "about": "builds data/ from work/raw captures; --verify runs all cross-checks"
     },
     {
+      "path": "data/sync_state.json",
+      "about": "the scrape point: last_capture (2026-12-09T23:32:15Z) and every capture (captured, kind, what, source); the resync command. build_catalog.py adds each crawl"
+    },
+    {
       "path": "raw/README.md",
       "about": "How to recapture each former raw capture and the full crawl C0-C5 (URLs, rates, expected counts, quirks). Captures are not committed"
     }

@@ -30,6 +30,7 @@
     {"path": "data/audio/sync_log.csv", "about": "one line per upload run"},
     {"path": "data/structure.json", "about": "hand-made: series, part, perek per message (ported from the owner's mapping); the owner's exclusions"},
     {"path": "data/unified_map.json", "about": "hand-made map of Hebrew labels to unified/ subject ids (sids), for the u_* columns"},
+    {"path": "data/sync_state.json", "about": "the scrape point: last_capture (the owner's download of 2026-12-16), the resync command. Hand-made: no build writes it"},
     {"path": "raw/README.md", "about": "recapture rules for the Telegram download, the probe and the audio-check cache. Captures are not committed"},
     {"path": "raw/SHA256SUMS", "about": "sha256 and size of the 2026-12-16 captures"},
     {"path": "sync.json", "about": "R2 bucket/prefix, ID3 artist/album format, public_base_url (no drive_root_id: not a Drive sync)"},

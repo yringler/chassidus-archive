@@ -58,6 +58,10 @@
       "about": "human decisions (set/exclude/ack_flags) re-applied on every build"
     },
     {
+      "path": "data/sync_state.json",
+      "about": "the scrape point: last_capture and every Drive crawl (captured, kind, what, source); the resync command. build_catalog.py adds each crawl (drive-sync/scripts/tables.py record_crawl)"
+    },
+    {
       "path": "raw/README.md",
       "about": "recapture rules for the Drive crawl (drive_tree.json) and size probe (drive_sizes.json): URLs, params, scripts, rate, expected counts as of 2026-12-10, quirks. Captures are not committed"
     },

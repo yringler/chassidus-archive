@@ -12,6 +12,7 @@ data/catalog/topics/       one row per topic, key id                       933 r
 data/hosting/media_head/   one row per audio file HEAD, key item id     26,178 rows
 data/site/curated.json     the curated/config snapshot (C0)
 data/site/summary.json     the totals the docs quote, recomputed by every build
+data/sync_state.json       the scrape point: when the source was captured, and how to resync
 ```
 
 Every dataset folder is JSONL shards plus a `manifest.json`, in the same format as `otzer/data/` (see [../../otzer/data/README.md](../../otzer/data/README.md#manifestjson)): one record per line, UTF-8 without BOM, every record has every key in the manifest's `fields` order, missing values are `null`, rows sorted by the integer key, 200 per shard, `ids-<min>-<max>.jsonl`. No shard is over 256 KB and no line over 2,000 characters. Check them with `python3 -I scripts/shards.py verify data/catalog/items data/catalog/categories data/catalog/authors data/catalog/topics data/hosting/media_head`, and the cross-checks with `python3 -I scripts/build_catalog.py --verify`.
@@ -102,3 +103,15 @@ The plan asked for the list of item IDs per author; for large speakers that list
 
 ## site/curated.json
 `cache_version_start`/`_end`, the capture time and status of each C0 file, `available_libraries`, and per language the weekly/holiday category IDs from `config`, `daily_studies` and `suggestions` from `home-content`, and the top-level IDs of `weekly-categories`/`holiday-categories`. Hebrew (`he`) has no `config`, `weekly-categories` or `holiday-categories` file (404).
+
+## sync_state.json — the scrape point
+
+When this source was last captured, in the form every source project shares ([INGESTING.md §7](../../INGESTING.md#scrape-points-by-source)). `scripts/build_catalog.py` adds the crawl on every build. Its time is the `cv` phase (`site/curated.json` `captured_at['cache-version@end']`), the cache-version read again after C0–C4; C5 (the audio HEADs) runs alongside on another host and may end later. The 2026-12-09 audit entry was added by hand.
+
+| Key | Meaning |
+|---|---|
+| `project`, `site` | this project and the source it captures |
+| `last_capture` | UTC time (ISO 8601) of the newest `full` or `update` capture, or its day where only the day is known: the archive's copy of this source is complete up to about then. Read across every source project's `data/sync_state.json`, it answers "until when could the archive hold a copy of something?" |
+| `resync` | how to bring this source up to date, and what it costs |
+| `written_by` | what writes the file |
+| `captures` | one entry per capture, oldest first: `captured` (when; the day where only the day is known), `kind` (`full`: the whole catalog; `update`: an incremental pass against the committed data; `partial`: some fields or some items, which does not move `last_capture`), `what`, `source` (where the time comes from) |

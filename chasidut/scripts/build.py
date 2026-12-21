@@ -473,6 +473,7 @@ def sync_state(rows, summ, cat_rows, sub_rows, last, prev=None):
     hi = {k: max((r['id'] for r in live if r['kind'] == k), default=0) for k in ('video', 'audio')}
     return {
         'built_by': BY,
+        'last_capture': capture_points(hist)['last_capture'],
         'full_capture': summ['captured'],
         'last_sync': hist[-1],
         'highest_live_id': hi,
@@ -486,8 +487,23 @@ def sync_state(rows, summ, cat_rows, sub_rows, last, prev=None):
         'category_count_sum': sum(c['site_count'] for c in cat_rows),
         'subcategories': len(sub_rows),
         'subcategory_listing_pages': sum(s['pages'] or 0 for s in sub_rows),
+        'captures': capture_points(hist)['captures'],
         'history': hist,
     }
+
+
+def capture_points(hist):
+    """The scrape point in the form every project's sync_state.json shares (INGESTING.md §7): `last_capture`, the
+    newest run, and `captures`, one entry per run of `history`."""
+    caps = []
+    for h in hist:
+        full = h['mode'] == 'full'
+        caps.append({'captured': h['run'], 'kind': 'full' if full else 'update',
+                     'what': h.get('note') if full else 'fetch.py update (%s): new, removed and edited items against '
+                     'the committed data' % h['mode'].split(':', 1)[-1],
+                     'source': 'raw/items/range.json captured (end of the id probe)' if full
+                     else 'raw/update/run.json started'})
+    return {'last_capture': max((c['captured'] for c in caps if c['captured']), default=None), 'captures': caps}
 
 
 # ---------------------------------------------------------------- full build (from a full capture in raw/)
