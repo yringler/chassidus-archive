@@ -27,6 +27,7 @@ This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסיד�
 | **What the archive already has**: per-video matches, the estimate with range, by speaker, source, year; who had it first; the audio-check sample to run elsewhere | `data/overlap_items/`, `data/overlap.json`, `data/overlap_strata.json`, [docs/overlap.md](docs/overlap.md) |
 | **Audio check and R2 copy** (batch pass on the owner's computer): per-video state, verdict, candidates and scores, R2 key and hashes; the sample's pairs; rates and the corrected estimate | `data/audio_pass/`, `data/audio_checks/`, `data/audio_checks.json`, [docs/overlap.md](docs/overlap.md) "Audio check" |
 | **How to run the audio pass** (Windows steps, r2.env, commands, time, bot check, commit after each batch) | [docs/audio-check-runbook.md](docs/audio-check-runbook.md) |
+| **How the videos enter the archive's sites**: subjects from playlists, series, class dates, language, duplicates by the audio pass, coverage by speaker, review queue, owner decisions | [docs/archive-ingest.md](docs/archive-ingest.md), `data/archive_ids/`, `data/series/`, `data/archive_review/`, `data/archive_map.json`, `data/archive_ids.json` |
 | All counts | `data/summary.json` |
 | Column definitions | [data/README.md](data/README.md) |
 | How to recapture (yt-dlp, rate, expected counts, the bot check); captures not committed | [raw/README.md](raw/README.md) |
@@ -35,7 +36,7 @@ This project catalogs the YouTube channel **@chassidus** ("Chassidus - חסיד�
 
 - **Audio check of the overlap and the R2 copy** (INGESTING.md §2–3). Built and tested, **pending run**: it cannot run from a cloud container, so the owner runs it in batches on their own computer ([docs/audio-check-runbook.md](docs/audio-check-runbook.md)). It downloads every video's audio, compares it with its archive candidates, uploads a derived 64 kbps mono mp3 to R2 `ytchassidus/staging/` (all but audio-confirmed chasidut.net copies; owner, 2026-12-18) and records each video in `data/audio_pass/`. The sample (198 videos, seed 20261218, `data/audio_checks/`) is its first batch.
 - **Watch pages of the ~3,250 videos the audio pass did before it recorded them** (`scripts/meta_pass.py`, raw/README.md C5): their descriptions and chapters. Their exact dates are already in (`audio_pass.yt_upload_date`).
-- **Structure** (work, section, series, language, date taught), the archive ingest (INGESTING.md §5) and a readable R2 layout (§4).
+- **A readable R2 layout** (INGESTING.md §4): the audio still plays from `ytchassidus/staging/`. Structure and the archive ingest are done ([docs/archive-ingest.md](docs/archive-ingest.md)); owner decisions are listed there.
 
 ## How to update
 

@@ -9,10 +9,11 @@
   "playlists": "524, holding 11,656 of the videos; 31 entries are not channel videos",
   "speakers": "unified 9,540 videos (title_rule 9,235, playlist 305); new teachers 78 / 2,139 videos; none 1,113",
   "overlap": "new ~7,167 h (6,757-7,822); held ~3,317 h (2,662-3,728), mostly chasidut.net (same publisher until ~2021)",
-  "not_done": "watch-page metadata of the ~3,250 videos the audio pass did before it recorded watch pages (meta_pass.py), structure, readable R2 layout, archive ingest",
+  "not_done": "watch-page metadata of the ~3,250 videos the audio pass did before it recorded watch pages (meta_pass.py); a readable R2 layout",
   "r2": "owner 2026-12-18: derived mp3 mono 64 kbps (derived_from_youtube_audio) at ytchassidus/staging/<video_id>.mp3; all but audio-confirmed chasidut.net copies",
   "audio_pass": "running on the owner's computer from 2026-12-18 (docs/audio-check-runbook.md); per-video state in data/audio_pass/",
-  "resync": "docs/resync.md: fetch.py update + build.py update from the committed data; only new videos go through the audio pass"
+  "resync": "docs/resync.md: fetch.py update + build.py update from the committed data; only new videos go through the audio pass",
+  "archive_ingest": "docs/archive-ingest.md: 12,792 rows in the sites (source ytchassidus); 9,517 new recordings / 7,517.8 h; 3,270 clustered as copies (chasidut 2,692, hm 404, otzer 149, gurari 22, zichronos 3); 5 no_audio"
  },
  "files": {
   "docs/speakers.md": "speaker rule (Hebrew + English), aliases, new teachers, playlist step, what is left",
@@ -45,6 +46,15 @@
   "scripts/audio_pass.py": "batch pass: download, compare, mp3, R2, verify, delete",
   "scripts/meta_pass.py": "watch-page metadata pass (owner's computer)",
   "scripts/test_audio_check.py": "offline tests of the audio check and batch pass",
-  "scripts/shards.py": "shard writer/verify"
+  "scripts/shards.py": "shard writer/verify",
+  "docs/archive-ingest.md": "archive ingest: where it enters, fields and methods, duplicates, counts, coverage by speaker, review queue, owner decisions",
+  "data/archive_ids/": "archive ids and fields per video, key n",
+  "data/series/": "series from playlists per speaker, key key",
+  "data/archive_review/": "review queue of the ingest, key key",
+  "data/archive_map.json": "hand map: playlist -> subjects, shape, language",
+  "data/archive_ids.json": "counts of the ingest build, coverage by speaker",
+  "scripts/archive_ids.py": "items + audio_pass + archive_map -> archive_ids/, series/, archive_review/, archive_ids.json",
+  "scripts/ingest_rules.py": "playlist subject, language and shape rules",
+  "scripts/test_archive_ids.py": "tests of the ingest rules and data"
  }
 }
