@@ -13,8 +13,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "pink", "scheme": "light"},
   "brand_key": "#6e1f43",
   "fonts": ["david-libre", "ibm-plex-sans-hebrew", "fraunces"],
-  "sources_note": "Lists ytchassidus beside the three default sources: most of his rows (159 of 194) come from the @chassidus YouTube channel, which is not yet a default source (2026-12-21). Drop the explicit list when it becomes one.",
-  "select": {"sources": ["hm", "otzer", "chasidut", "ytchassidus"], "speaker": 66},
+  "select": {"speaker": 66},
   "local_date": true,
   "featured": null,
   "routes": [

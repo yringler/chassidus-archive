@@ -11,7 +11,7 @@ Yiddish listeners who want his farbrengens: Chai Elul, Yud-Tes Kislev, Chof-Dale
 The archive's speaker page is an outline by subject of 281 canonical rows from four sources; his farbrengens are spread over it by day, and nothing shows that the same days come back every year. He teaches by the Chassidic year: a farbrengen on each of its days, a class before each Yom Tov, and, beside them, two sefarim and two subject courses. The site is organized that way: **farbrengens by occasion, then year**; **the year by month and day**; the **sefarim by chapter and parsha**; **subjects**; and **by the year given** (244 of 281 rows state one, enough to browse by).
 
 ## Data selection
-`{"sources": ["hm", "otzer", "chasidut", "ytchassidus"], "speaker": 47}`, canonical rows. `ytchassidus` is listed outright until it is a default mini-site source (another agent's work); the three defaults are listed with it, so no `sources_note` is needed. Name from `speakers.json` (`name_from: "speaker"`). Every count below was measured on the current data build in `sites/dist/data/v1/` and printed by the site build **[V]**.
+`{"speaker": 47}` over the default sources (hm, otzer, chasidut and, since 2026-12-21, ytchassidus), canonical rows. `ytchassidus` is listed outright until it is a default mini-site source (another agent's work); the three defaults are listed with it, so no `sources_note` is needed. Name from `speakers.json` (`name_from: "speaker"`). Every count below was measured on the current data build in `sites/dist/data/v1/` and printed by the site build **[V]**.
 
 | Slice | Rule (fields) | Count |
 |---|---|---|

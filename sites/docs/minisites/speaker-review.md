@@ -62,6 +62,7 @@ Verdicts: **own site** (built), **covered** (another site already is that speake
 | Reb Yechezkel Sofer (28) | 85.9 → 252.9 | 255 | under 300 h: not considered |
 
 The largest gains among speakers already over 250 h: R' Chaim Shalom Deitsch +365 h, Jacobson +335, Farkash +328, Wechter +259, Reb Yoel Kahn +251, Gopin +213, Kaplan +165, Wilhelm +130 and Altein +108. Since 2026-12-21 the channel is a default mini-site source ([ytchassidus-default.md](ytchassidus-default.md)): reb-chaim-shalom and reb-yoel show these rows; the jacobson, farkash, wechter, gopin, reb-shlomo-kaplan and reb-leibel sites leave them out (pinned, each with a `sources_note`) until a replan or the missing language.
+
 **2026-12-21: the line is 300 hours** (owner: "change it to 300, with the exceptions"). Counted hours on the d1-16 build (hm, otzer, chasidut, ytchassidus):
 
 - Sites already built stay. Every speaker site's speaker is over 300 h except the owner's exceptions: Rabbi Baras (102.1 h), Reb Michoel Seligson (209.8 h) and Reb Noson Gurary (262.8 h). Reb Meilich Zwiebel is just over, at 305.5 h.

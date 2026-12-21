@@ -13,7 +13,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "blue", "scheme": "light"},
   "brand_key": "#34495e",
   "fonts": ["noto-serif-hebrew", "ibm-plex-sans-hebrew"],
-  "select": {"sources": ["hm", "otzer", "chasidut", "ytchassidus"], "speaker": 47},
+  "select": {"speaker": 47},
   "featured": null,
   "routes": [
     {"path": "/", "module": "site:home", "params": {

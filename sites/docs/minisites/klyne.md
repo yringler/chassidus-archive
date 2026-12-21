@@ -9,7 +9,7 @@ Bochurim, yungeleit and baalei batim who listen to Reb Yosef (Yossi) Klyne, most
 The archive's speaker page shows 194 rows by facet. It cannot show how he teaches: the same days return every year (Yud-Tes Kislev 9 times, Sukkos 9, Motzei Yom Kippur 4), a maamar is a short course of 3–9 classes, and Derech Mitzvosecha is an ongoing course with a newest class. The site is built on those three shapes: **the year** (farbrengens and shiurim by the day, the visitor's month marked), **courses** (one page per maamar or sugya, played in order, with progress), and **the ongoing class**.
 
 ## Data selection
-`{"sources": ["hm", "otzer", "chasidut", "ytchassidus"], "speaker": 66}`, canonical rows. `ytchassidus` is listed beside the three default sources until another branch makes it a default (then the explicit list goes). Name from `speakers.json` (`name_from: speaker`). Counts measured on data build `595614dc9215e87c` **[V]**.
+`{"speaker": 66}` over the default sources (hm, otzer, chasidut and, since 2026-12-21, ytchassidus), canonical rows. Name from `speakers.json` (`name_from: speaker`). Counts measured on data build `595614dc9215e87c` **[V]**.
 
 | Slice | Rule (fields) | Count |
 |---|---|---|

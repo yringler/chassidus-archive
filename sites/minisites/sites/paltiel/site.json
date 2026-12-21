@@ -13,7 +13,7 @@
   "wa": {"theme": "default", "palette": "default", "brand": "indigo", "scheme": "light"},
   "brand_key": "#34407a",
   "fonts": ["dm-serif-display", "source-sans-3", "suez-one", "assistant"],
-  "select": {"sources": ["hm", "otzer", "chasidut", "ytchassidus"], "speaker": 42},
+  "select": {"speaker": 42},
   "local_date": true,
   "featured": null,
   "routes": [

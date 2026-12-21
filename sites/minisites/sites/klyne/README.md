@@ -6,7 +6,7 @@ Build: `npm run build:mini -- --site klyne` (in `sites/`).
 
 | file | what |
 |---|---|
-| `site.json` | identity, `select` (speaker 66; `sources` lists `ytchassidus` beside the three defaults until it becomes a default source), routes; door texts, intros and the shiurim groups are hand params |
+| `site.json` | identity, `select` (speaker 66, default sources), routes; door texts, intros and the shiurim groups are hand params |
 | `theme.css` | the look |
 | `content/about.{en,he}.md` | **draft, for owner review** |
 | `modules/` | site modules (below) |
