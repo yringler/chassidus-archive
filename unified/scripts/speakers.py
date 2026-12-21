@@ -10,8 +10,12 @@ Rules (ported from the analyst's speakers.py, on norm.name_key):
   (two HM author ids for one teacher of one course, category 56077; docs/speakers.md).
 - `name_en`, `name_en_method`: speaker_names.py (HM author's name, else the otzer files' ID3 artist tag).
 - Unmerged otzer terms become otzer-only speakers (term id + 1,000); tier B when a candidate needs review.
+- Source teachers (source_speakers.py, 2026-12-21): Rabbi Baras and the teachers the @chassidus channel and
+  video.chasidut.net name whom otzer and HM do not have. Each becomes a row of its own (method `source_teacher`,
+  ids 9,001 / 10,000 + n / 20,000 + n) or is merged into an existing speaker by a decision; `source_ids` lists the
+  source teachers of each row.
 
-Emits: speakers (key speaker_id).
+Emits: speakers (key speaker_id), source_speakers_held.json (the source teachers left for review).
 ctx.state:
   'speakers.of_term'    {otzer term id: speaker_id}
   'speakers.of_author'  {HM author id: speaker_id}       (author 0 has none)
@@ -35,6 +39,7 @@ import re
 
 import ids
 import norm
+import source_speakers
 import speaker_names
 
 OVERRIDES = ('speakers', 'attributions')
@@ -262,6 +267,14 @@ def run(ctx):
             'evidence': ev[:600], 'otzer_classes': classes[spk], 'otzer_hm_courtesy_classes': courtesy[spk],
             'hm_items': items[spk], 'is_person': not (set(aids) & NOT_PERSON),
         })
+    hm_authors_of = {r['speaker_id']: r['hm_author_ids'] for r in rows}
+
+    # source teachers (source_speakers.py): rows of their own, or a decision merges them into a speaker above
+    tl = source_speakers.teachers(inp.baras_sync, inp.yt_new_speakers, inp.ch_new_speakers)
+    src_rows, merged, held = source_speakers.plan(rows, tl)
+    for r in rows + src_rows:
+        r['source_ids'] = sorted(set(r.get('source_ids', [])) | set(merged.get(r['speaker_id'], [])))
+    rows = sorted(rows + src_rows, key=lambda r: r['speaker_id'])
     by_spk = {r['speaker_id']: r for r in rows}
     for d in name_ov:
         n = int(d['key'].split(':')[1])
@@ -272,12 +285,18 @@ def run(ctx):
         ov.applied('speakers', d['key'], changed=(r['name_en'] != d['decision']))
         r['name_en'], r['name_en_method'] = d['decision'], 'override'
     ctx.emit('speakers', rows, 'speaker_id')
+    ctx.emit_json('source_speakers_held.json', {
+        'about': 'source teachers with no speaker row: decision review, or a screen hit with no decision '
+                 '(scripts/source_speakers.py; docs/speakers.md "Source teachers")',
+        'held': [{'source_id': f"{h['source']}:{h['local']}", 'name_he': h['name_he'], 'name_en': h['name_en'],
+                  'reason': h['reason'], 'candidates': h['candidates'], 'note': h['note_decision'][:400]}
+                 for h in held]})
 
     ctx.state['speakers.of_term'] = of_term
     ctx.state['speakers.of_author'] = of_author
     ctx.state['speakers.of_class'] = of_class
     ctx.state['speakers.of_item'] = of_item
-    ctx.state['speakers.hm_authors'] = {r['speaker_id']: r['hm_author_ids'] for r in rows}
+    ctx.state['speakers.hm_authors'] = hm_authors_of          # otzer/HM speakers only, as before source teachers
     ctx.state['speakers.pairs'] = pairs
     m = collections.Counter(r['method'] for r in rows if r['otzer_term_ids'])
     ctx.fact('speakers', len(rows))
@@ -285,9 +304,13 @@ def run(ctx):
     ctx.fact('speakers_merged_strong', m['strong'])
     ctx.fact('speakers_otzer_only', sum(1 for r in rows if r['otzer_term_ids'] and not r['hm_author_ids']))
     nm = collections.Counter(r['name_en_method'] for r in rows)
-    for k in ('hm_author', 'id3_artist', 'override'):
+    for k in ('hm_author', 'id3_artist', 'override', 'source', 'transliteration'):
         ctx.fact(f'speakers_name_en_{k}', nm[k])
+    ctx.fact('speakers_source_teacher', len(src_rows))
+    ctx.fact('speakers_source_merged', sum(len(v) for v in merged.values()))
+    ctx.fact('speakers_source_held', len(held))
     ctx.fact('speakers_name_en_null', nm[None])
     ctx.fact('speakers_hm_only', sum(1 for r in rows if r['hm_author_ids'] and not r['otzer_term_ids']))
     ctx.log(f'{len(rows)} speakers: ' + ', '.join(f'{k} {v}' for k, v in sorted(m.items())) +
-            f"; otzer-only {ctx.facts['speakers_otzer_only']}, HM-only {ctx.facts['speakers_hm_only']}")
+            f"; otzer-only {ctx.facts['speakers_otzer_only']}, HM-only {ctx.facts['speakers_hm_only']}"
+            f"; source teachers {len(src_rows)} rows, {ctx.facts['speakers_source_merged']} merged, {len(held)} held")

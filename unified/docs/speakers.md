@@ -59,6 +59,73 @@ Checked on the built `data/speakers/` (207 rows), with the sites' slug rule appl
 
 Left open, not duplicates by these tests: **Piekarski.** HM has two author ids, 14 `Reb Ephraim Piekarski` and 70 `Reb Ephraim Piekarski (Morristown)`, and otzer term 884 strongly matches both (`speaker_ambiguous`, so it stays otzer-only speaker 1884, `Rabbi Efraim Piekarski`). HM's own "(Morristown)" suggests it means two people (possibly a father and son of one name), unlike Wolosow, so no merge without the owner: review rows `speaker_hm_duplicate` `hm_authors:14,70` and `speaker_ambiguous` `otzer_term:884`.
 
+## Source teachers: Rabbi Baras and the teachers other sources name (2026-12-21)
+
+**Owner, 2026-12-21:** the 78 teachers the @chassidus channel names whom the archive did not have, "add them as archive speakers, along with Baras". Before this they were source-local: Rabbi Baras was a row the sites' data build made itself (id 9001, `BARAS_ID` in `sites/packages/data`), and the channel's teachers had only a name on their videos (`ytchassidus/data/archive_ids` `speaker_name`, method `new_speaker_title_rule` / `new_speaker_playlist`) and no speaker page. video.chasidut.net had the same gap: 140 items whose title names a teacher no speaker matched (`chasidut/data/archive_ids` `speaker_name`, method `title_speaker`).
+
+Rule: `scripts/source_speakers.py` (tests `scripts/test_source_speakers.py`), called by the `speakers` stage after the otzer/HM rows and before the `name_en:` overrides. Its docstring has the details.
+
+**The teachers** come from three tables, each with the source's own stable number (append-only):
+
+| Source | Table | Teachers |
+|---|---|---|
+| `baras` | `../baras/sync.json` `speaker` | 1 (Rabbi Baras) |
+| `ytchassidus` | `../ytchassidus/data/new_speakers.json` (`new_speaker`, built by `ytchassidus/scripts/build.py` from `rules.NEW_SPEAKERS`) | 78 |
+| `chasidut` | `../chasidut/data/new_speakers.json` (hand-made, 2026-12-21: the full names in chasidut's `speaker_name` that are not one of the channel's 78) | 23 |
+
+**Ids [V]:** a new range, `ids.speaker_id_source(source, n)`: Baras 9,000 + 1 = **9001** (the id the sites already used, so his URL `/speakers/9001-rabbi-baras` does not move), the channel 10,000 + `new_speaker` (10001–10078), chasidut 20,000 + `new_speaker` (20001–20023). Otzer-only ids (term id + 1,000) now assert they stay below 9,000.
+
+**Same person or a new one.** Each teacher's Hebrew name and every spelling of it was screened against every otzer/HM speaker and every other source teacher with this stage's own pair rule (`pair_class`: exact, strong, weak; surname-only means another first name and is not a hit), and its English names against every `name_en`. On top of the rule, each teacher was checked by hand against chasidut's matcher (`archive_rules.SpeakerNames`, which knows Yiddish spellings, וו for ב, and short first names such as פישל for אפרים), the channel's and chasidut's titles, and the speaker chasidut already gives the same audio (the audio pass's `skipped_copy` matches). The answers are `DECISIONS` in the script, each with its evidence. A teacher the screen hits that has no decision is held, never created, and the tests fail until it is decided, so a resync cannot make a second row for an existing speaker unseen.
+
+| Outcome | Teachers | Rows |
+|---|---|---|
+| own row (`method` `source_teacher`) | Baras, 68 of the channel's, 18 of chasidut's | **87** |
+| merged into an existing speaker (`source_ids` on that speaker) | 8 of the channel's | 0 |
+| held for review | 2 of the channel's, 5 of chasidut's | 0 |
+
+**Merged [V]** (`DECISIONS`, `merge`; the speaker's `source_ids` lists the teacher, and the channel's videos take that speaker with `unified_speaker_method` `source_teacher_merged`):
+
+| Channel teacher | Speaker | Evidence |
+|---|---|---|
+| 10 יצחק גולדברג / גולדבערג (14 videos) | 120 Reb Yitzchok Goldberg (ר' יצחק גאלדבערג) | strong; HM 120 has the 3 Tammuz 5778 farbrengen the channel has; chasidut gives its 4 copies 120 |
+| 19 צבי ווייס, נפתלי צבי ווייס (14) | 1557 Rabbi Hershel Weiss | strong (הערשל is צבי); chasidut gives 6 copies of the same audio 1557 |
+| 20 יוסף יצחק גורביץ (12) | 127 Reb Yosef Yitzchok Gurevitch (גורעוויטש) | the same name, Yiddish spelling; chasidut's copy is 127 |
+| 34 אהרן גינסבורג / גינזבורג (6) | 118 Reb Aron Ginsberg | strong; the channel's English "Rabbi Aron Ginsberg" already matched 118; chasidut's 3 copies are 118 |
+| 35 אפרים דמיחובסקי (7) | 1552 Rabbi Fishel Dmichovsky | פישל is אפרים, a rare surname; chasidut's 2 copies are 1552 |
+| 49 אברהם ברוך פעווזנער (10) | 55 Reb Avrohom Baruch Pevzner (פבזנר) | וו for ב (chasidut's NAME_HAND says the same); chasidut's copy is 55 |
+| 50 יצחק אייזיק לנדא (9) | 142 Reb Chaim Yitzchok Isaac Landau | weak (142's name less its first first name); 142's HM items are the 19 Kislev 5782 melave malka and the channel has his 5782 melave malka before 19 Kislev; chasidut gives 2 of the 3 copies 142. (ytchassidus/docs/speakers.md had noted "not 142" without evidence.) |
+| 67 יוסף יצחק נעמינאוו (2) | 151 Reb Yosef Yitzchok Nemenov | strong (one vowel letter); the channel's נעמאנאוו already matched 151 |
+
+**Held for review [V]** (no row; the source keeps showing the name; `data/source_speakers_held.json`). To settle one, change its `DECISIONS` entry to `merge` (with the speaker id) or `new`, and rebuild:
+
+| Teacher | Candidates | Why it is unclear |
+|---|---|---|
+| ytchassidus 32 יוסף יצחק גולדברג (2 farbrengens, Monsey) | 120 | 120's name with one more first name; nothing ties them |
+| ytchassidus 72 יהודה לייב שפירא (3 videos) | 12 Reb Leibel Schapiro | ליבל is a short form of יהודה לייב; the channel calls 12 "לייבל" on 300+ videos |
+| chasidut 3 יעקב גולדשמיט (1 item) | 10075 Rabbi Yakov Goldschmid | ט for ד |
+| chasidut 6 גדליה אוברלנד (1) | 10015 Rabbi Gedalia Oberlander | the surname cut short; almost certainly him |
+| chasidut 11 מנדל פרלוב (1) | 72 Reb Mendel Perlow | ב for וו |
+| chasidut 21 יהודה לייב פויזנער (1) | 158 Reb Leibel Posner | לייבל is a short form of יהודה לייב |
+| chasidut 22 יעקב אייזיק לנדא (1) | 80, 142 | shares a first name with each |
+
+Two of chasidut's names are not in its table because chasidut's own matcher gives them to a new row: הירשל ראסקין → 10042 Rabbi Tzvi Hirsh Raskin (`title_first_name_alias`) and אברהם יצחק שמטוב → 10061 Rabbi Avrohom Shemtov (`title_speaker_name` / `title_name_normalised`). Among the 78 themselves the screen found one weak pair (10 and 32, above); the other shared surnames have different first names (Groner 13 and 47, Kaplan 18 and 71, Hecht 38 and 70, Ashkenazi 3 and 46, Schapiro 58, 66 and 72, Raskin 37 and 42, Beck 56 and 69).
+
+**Names [V].** `name_he` is the source's spelling with הרב, the title the channel's and the site's titles give every teacher (Baras: his sync.json name, הרב בראס). Four of the channel's teachers are named only in English (10007 Minkowicz, 10043 Silberberg, 10059 Weinberger, 10077 Taub): `name_he` null. `name_en`:
+
+- `source` (21): the source's own English: Baras's sync.json, and the channel's English titles for 20 teachers, with `Rabbi` put in front: Rabbi Yaakov Winner, Yosef Katzman, Yitzchok Minkowicz, Shmuel Avtzon, Shmuel Lew, Mendel Kaplen, Yosef Kantor, Simon Jacobson, Mordechai Farkash, Levi Yitzchak Raskin, Naftali Silberberg, Yehuda Krinsky, Yosef Minkowitz, Chaim Schapiro, Moshe Weinberger, Avrohom Shemtov, Levi Garelik, JJ Hecht, Nochum Kaplan, Shais Taub.
+- `transliteration` (66, **derived**): the source gives no English. The Hebrew name word by word through `WORDS`, a hand table in the script, with `Rabbi` in front. First names are spelled the archive's way (Avrohom, Yitzchok, Dovid, Sholom, Yisroel, Yakov; the test checks each against the commonest spelling of that word in the HM speakers' names, aligned word by word, one listed exception: הירש is Hirsh, where the one aligned HM name gives Heschel). Surnames are spelled by sound, in the spelling the archive or common use gives the family where there is one (Schapiro, Greenfeld, Labkowsky, Bistritzky, Kalmenson, Slavaticki). Every one is a guess for the owner to correct with a `name_en:<speaker_id>` override; the ones least sure: 10017 Shvicha (שוויכה), 10027 Vishetsky (וישצקי), 10053 Shloma (שלאמע), 10057 Hus (הוס), 10062 Marilus (מרילוס), 20001 Meizlish (מייזליש), 20013 Gerlitzky (גרליצקי), 10036 Lee (לי).
+
+Transliterated names: 10003 Meir Ashkenazi; 10004 Zalman Leib Markowitz; 10005 Naftali Erlanger; 10006 Zushe Wolf; 10008 Yechezkel Krishevsky; 10011 Zushe Horowitz; 10012 Chaim Lieberman; 10013 Menachem Mendel Groner; 10015 Gedalia Oberlander; 10016 Aharon Breuer; 10017 Yakov Shvicha; 10021 Kalman Weinfeld; 10022 Dovid Aba Zalmanov; 10024 Menachem Mendel Gordon; 10025 Yosef Yitzchok Butman; 10026 Yosef Yitzchok Ganzburg; 10027 Michel Vishetsky; 10030 Shlomo Chaim Feldman; 10031 Meir Levinger; 10033 Nochum Greenwald; 10036 Reuven Lee; 10038 Shlomo Zalman Hecht; 10039 Shmuel Pressman; 10040 Nachman Yosef Wilhelm; 10041 Moshe Ornstein; 10042 Tzvi Hirsh Raskin; 10044 Shlomo Galperin; 10045 Menachem Mendel Greenfeld; 10046 Mordechai Shmuel Ashkenazi; 10047 Leibel Groner; 10048 Moshe Slavaticki; 10051 Menachem Mendel Itzinger; 10052 Chaim Delfin; 10053 Dovid Shloma; 10056 Yeshaya Yosef Beck; 10057 Boruch Aharon Hus; 10060 Eliezer Brod; 10062 Yisroel Marilus; 10064 Sholom Moshe Paltiel; 10065 Chaim Shlomo Diskin; 10066 Elisha Schapiro; 10068 Zalman Gorelik; 10069 Yisroel Beck; 10073 Boruch Kahana; 10074 Mordechai Menashe Laufer; 10075 Yakov Goldschmid; 10076 Moshe Kotlarsky; 10078 Yisroel Shmotkin; 20001 Avrohom Meizlish; 20002 Mendel Morozov; 20004 Dovid Feldman; 20005 Dovid Meir Druckman; 20007 Yosef Yitzchok Silberstrom; 20008 Asher Lemel Cohen; 20009 Yosef Yitzchok Kalmenson; 20010 Eliyahu Kirschenbaum; 20012 Yosef Avrohom Heller; 20013 Avrohom Boruch Gerlitzky; 20014 Yisroel Tzvi Glitzenstein; 20015 Avrohom Shmuel Bukiet; 20016 Mendel Raskin; 20017 Shneur Zalman Labkowsky; 20018 Boruch Hertz; 20019 Mordechai Bistritzky; 20020 Meir Aharon; 20023 Moshe Lazar.
+
+**Audit after [V]:** 294 speakers (207 otzer/HM + 87); `name_en` null 0; no two speakers share a `name_he`, a `name_en` or a slug (`verify.py` `check_speakers` now checks all three, and that every source teacher sits in one row under the id rule).
+
+**Where the sources point at them [V].**
+- ytchassidus (`scripts/archive_ids.py`): a video whose new teacher has a unified row takes it, `unified_speaker_method` `source_teacher` (2,060 videos) or `source_teacher_merged` (74); `speaker_method` keeps how the teacher was found (`title_rule`, `playlist`). 5 videos stay name-only (held teachers 32 and 72). Series keys keep the channel's teacher number (`n<id>`), so no series moved.
+- chasidut (`scripts/archive_ids.py`): its matcher reads unified's speakers, so the rebuild gave 97 items a speaker with its usual methods (`title_speaker_name` and the rest), and one hand entry (`NAME_HAND` 'נפתלי צבי ווייס' → 1557, as the merge above) one more; no item changed from one speaker to another. 42 items keep a name only (surnames alone such as גורארי, פרקש; the held names).
+- The sites' data build (`sites/packages/data`) no longer makes Baras's row: it reads 9001 from unified (`source_ids` `baras:1`) and keeps the slug in `../baras/sync.json`, so his path stays `/speakers/9001-rabbi-baras`.
+
+What a source teacher's row lacks: `otzer_term_ids`, `hm_author_ids` are empty and `otzer_classes`, `hm_items` are 0, since neither site has them; no unified recording carries their ids (their recordings enter at the sites' data build).
+
 ## Not in any source: a speaker biography
 
 Neither site gives one. HM's author record has names and counts only (`../chassidus/data/README.md` "catalog/authors"), otzer's presenter term a Hebrew name and a count. So there is no biography field; the mini-sites' about pages stay drafts for the owner.

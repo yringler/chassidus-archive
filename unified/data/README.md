@@ -29,6 +29,7 @@ data/vocab/                 works.json parshiyos.json calendar.json rebbes.json 
 data/overrides/             speakers.json attributions.json subjects.json matches.json clusters.json language.json
 data/otzer_term_tree.json   the recovered otzer term hierarchy
 data/series_retired.json    series ids a rule change retired, and the series their recordings are in now (row 26)
+data/source_speakers_held.json  the source teachers with no speaker row yet (decision review), with candidates and why (2026-12-21)
 data/summary.json           the counts the docs quote, recomputed by every build
 ```
 
@@ -58,9 +59,12 @@ Common confidence columns: `method`, `score` (number or `null`), `tier` (`A` aut
 ## Datasets (planned columns)
 
 ### speakers/ (key `speaker_id`)
-`speaker_id, name_he, name_en, name_en_method, otzer_term_ids, hm_author_ids, method, tier, evidence, otzer_classes, otzer_hm_courtesy_classes, hm_items, is_person`
+`speaker_id, name_he, name_en, name_en_method, otzer_term_ids, hm_author_ids, method, tier, evidence, otzer_classes, otzer_hm_courtesy_classes, hm_items, is_person, source_ids`
 
-- `name_en`, `name_en_method` (data-gaps gap 18, `scripts/speaker_names.py`, [docs/speakers.md](../docs/speakers.md)): the English name and where it comes from. `hm_author`: the HM author's `name_en` (smallest author id; HM's style, "Reb …"); `id3_artist`: an otzer-only speaker, named by the most common usable ID3 `artist` tag of its classes' files (otzer's style, "Rabbi …"); `override`: a `name_en:<speaker_id>` decision in `overrides/speakers.json`. **[V]** 191 `hm_author`, 14 `id3_artist`, 2 `override`, none null; no two speakers share a `name_en`, a `name_he` or a slug. The sites' URL slug is made from `name_en`.
+- `speaker_id`: the smallest HM author id; an otzer-only speaker's term id + 1,000; a **source teacher**'s source base + its number in the source (2026-12-21, `ids.speaker_id_source`): Rabbi Baras **9001**, the @chassidus channel's teachers 10,000 + `new_speaker`, video.chasidut.net's 20,000 + `new_speaker`.
+- `method`: `exact`, `strong` (an otzer term merged with an HM author), `otzer_only`, `ambiguous`, `hm_only`, `override`, or `source_teacher`: a teacher from another source who is neither an otzer presenter nor an HM author (`scripts/source_speakers.py`, [docs/speakers.md](../docs/speakers.md) "Source teachers"). **[V]** 87 `source_teacher` rows: Baras, 68 of the channel's 78 teachers, 18 of chasidut's 23 names. A source teacher has empty `otzer_term_ids` / `hm_author_ids` and 0 in `otzer_classes`, `otzer_hm_courtesy_classes`, `hm_items`.
+- `source_ids`: the source teachers this speaker stands for, as `<source>:<number>` (`baras:1`, `ytchassidus:<new_speaker>` in `../ytchassidus/data/new_speakers.json`, `chasidut:<new_speaker>` in `../chasidut/data/new_speakers.json`). A `source_teacher` row lists its own; an otzer/HM speaker lists the source teachers a decision merged into it (**[V]** 8: 120, 1557, 127, 118, 1552, 55, 142, 151, one channel teacher each); `[]` otherwise. A source reads this column to point its rows at the speaker.
+- `name_en`, `name_en_method` (data-gaps gap 18, `scripts/speaker_names.py`, [docs/speakers.md](../docs/speakers.md)): the English name and where it comes from. `hm_author`: the HM author's `name_en` (smallest author id; HM's style, "Reb …"); `id3_artist`: an otzer-only speaker, named by the most common usable ID3 `artist` tag of its classes' files (otzer's style, "Rabbi …"); `override`: a `name_en:<speaker_id>` decision in `overrides/speakers.json`; `source`: a source teacher's own English name (Baras's sync.json, the channel's English titles), "Rabbi " added; `transliteration`: a source teacher whose source gives no English, **derived** from `name_he` word by word through the hand table `source_speakers.WORDS`. **[V]** 190 `hm_author`, 14 `id3_artist`, 3 `override`, 21 `source`, 66 `transliteration`, none null; no two speakers share a `name_en`, a `name_he` or a slug (`verify.py` checks). The sites' URL slug is made from `name_en`. `name_he` is null for 4 source teachers the channel names only in English.
 - Reb Chaim Wolosow's two HM author ids are one speaker, 217 (`hm_author_ids` [217, 218], `method` `override`; decision `hm_authors:217,218`); speaker id 218 is retired ([docs/speakers.md](../docs/speakers.md)).
 
 ### subjects/ (key `key`) *(pending)*

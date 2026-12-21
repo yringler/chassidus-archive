@@ -12,12 +12,15 @@ import collections
 import glob
 import hashlib
 import os
+import re
 import subprocess
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build  # noqa: E402
+import ids  # noqa: E402
 import norm  # noqa: E402
 import inputs as inputs_mod  # noqa: E402
 from shards import MAX_SHARD_BYTES, check_small_json, read_shards, verify as verify_dataset  # noqa: E402
@@ -134,8 +137,18 @@ def check_speakers():
     inp = _inp()
     terms = {t['id'] for t in inp.oz_terms['oz_presenter']}
     authors = inp.by_key('hm_authors')
-    errs, seen_t, seen_a = [], {}, {}
+    errs, seen_t, seen_a, seen_src = [], {}, {}, {}
     for r in sp:
+        for x in r.get('source_ids') or []:
+            if x in seen_src:
+                errs.append(f'source teacher {x} in speakers {seen_src[x]} and {r["speaker_id"]}')
+            seen_src[x] = r['speaker_id']
+        if r['method'] == 'source_teacher':
+            src, _, local = (r['source_ids'] or [''])[0].partition(':')
+            if r['otzer_term_ids'] or r['hm_author_ids'] or not local.isdigit() \
+                    or r['speaker_id'] != ids.speaker_id_source(src, int(local)) or not r['is_person']:
+                errs.append(f'speaker {r["speaker_id"]}: source teacher {r["source_ids"]} breaks the id rule')
+            continue
         for t in r['otzer_term_ids']:
             if t not in terms:
                 errs.append(f'speaker {r["speaker_id"]}: unknown otzer term {t}')
@@ -157,6 +170,14 @@ def check_speakers():
             errs.append(f'speaker {r["speaker_id"]}: id should be {want}')
         if r['is_person'] == bool(set(r['hm_author_ids']) & {87, 211, 215, 205}):
             errs.append(f'speaker {r["speaker_id"]}: is_person wrong')
+    # no two speakers share a name or a URL slug (the sites' slug rule, sites/packages/data/src/slug.ts)
+    for col in ('name_he', 'name_en', 'slug'):
+        c = collections.Counter(re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', r['name_en'] or '')
+                                       .replace("'", '').replace('’', '').lower()).strip('-')
+                                if col == 'slug' else r[col] for r in sp)
+        dup = sorted(k for k, n in c.items() if k and n > 1)
+        if dup:
+            errs.append(f'speakers share a {col}: {dup[:5]}')
     if set(authors) - set(seen_a):
         errs.append(f'HM authors with no speaker row: {sorted(set(authors) - set(seen_a))[:10]}')
     if terms - set(seen_t):

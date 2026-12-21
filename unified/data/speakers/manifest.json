@@ -4,12 +4,12 @@
  "format":"jsonl",
  "sorted_by":"speaker_id",
  "shard_rows":200,
- "rows":207,
- "bytes":66611,
- "fields":["speaker_id","name_he","name_en","name_en_method","otzer_term_ids","hm_author_ids","method","tier","evidence","otzer_classes","otzer_hm_courtesy_classes","hm_items","is_person"],
+ "rows":294,
+ "bytes":110624,
+ "fields":["speaker_id","name_he","name_en","name_en_method","otzer_term_ids","hm_author_ids","method","tier","evidence","otzer_classes","otzer_hm_courtesy_classes","hm_items","is_person","source_ids"],
  "built_by":"scripts/speakers.py via scripts/build.py",
  "shards":[
-  {"file":"ids-000008-001682.jsonl","rows":200,"key_min":8,"key_max":1682,"bytes":64040,"sha256":"9485906314e02d45f4b23c54726e92f57a5e4b7c7634dbc785bc439715de7c2c"},
-  {"file":"ids-001686-001884.jsonl","rows":7,"key_min":1686,"key_max":1884,"bytes":2571,"sha256":"f7786adf36326ae7e279b1912f774d932c4f852c9a70161dddb765db9b07856f"}
+  {"file":"ids-000008-001682.jsonl","rows":200,"key_min":8,"key_max":1682,"bytes":67368,"sha256":"aaab9e37338b7c8ce93432c7ee7d864a2a5dcf12a593a154cd86a72cd4db1857"},
+  {"file":"ids-001686-020023.jsonl","rows":94,"key_min":1686,"key_max":20023,"bytes":43256,"sha256":"436761d8ef92be8adc07e1bf3c4153a23a217472c4276db0a90a8abe659acbec"}
  ]
 }
