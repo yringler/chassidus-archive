@@ -90,7 +90,7 @@ How each video enters the archive's sites (source `ytchassidus`, id `y-<n in bas
 | `spoken_lang`, `spoken_lang_method` | he / yi / en; `text_language_word`, `playlist_map`, `playlist_language_word`, `youtube_de_nl`, `youtube_en_latin_title`, `archive_match`, `chasidut_match`, `speaker_majority`, `series_majority` |
 | `duration_s`, `quality` | seconds; `stub`, `removed`, `no_audio` |
 | `audio_status`, `audio_url`, `audio_url_method`, `audio_bytes` | `ok` (R2 copy, `r2_staging`), `copy` (plays from the recording it copies), `none` |
-| `same_as_src`, `same_as_id`, `same_as_rid`, `same_as_method`, `same_as_tier`, `same_as_score` | the audio pass's match: chasidut item key or unified rid (or gurari/zichronos id), `audio_<src>` (tier A, clustered) or `audio_<src>_unclear` (tier B, not clustered), score |
+| `same_as_src`, `same_as_id`, `same_as_ids`, `same_as_rid`, `same_as_method`, `same_as_tier`, `same_as_score` | the audio pass's match: chasidut item key or unified rid (or gurari/zichronos id), `audio_<src>` (tier A, clustered) or `audio_<src>_unclear` (tier B, not clustered), score. Or `event_parts` (tier A, no score, 2026-12-21): a farbrengen whose videos and the rows of HM, otzer or chasidut.net of one speaker, day and class year add up to the same length within 5% (unified `pairing.event_pairs`, `archive_ids.event_parts`); `same_as_id` the part the video overlaps most. `same_as_ids`: every recording of that source the video is the same as (every part of the evening for `event_parts`, else `[same_as_id]`, `[]` with none); [../../unified/docs/pairing.md](../../unified/docs/pairing.md) "event_parts" |
 | `pass_*`, `event_*` | chasidut's pass and event rules (keys prefixed `yt:`) |
 
 ## series/ (key `key`), `scripts/archive_ids.py`
@@ -99,7 +99,7 @@ One row per series (1,869): `series_key` (`pl:<pn>:<speaker>`), `name` and `name
 
 ## archive_review/ (key `key`), `scripts/archive_ids.py`
 
-What the owner may want to check: `kind` (`no_subject`, `probable_same`, `speaker_several`, `title_work_differs`, `quality_stub`, `quality_no_audio`), `item_key`, `detail`, `ids`.
+What the owner may want to check: `kind` (`no_subject`, `probable_same`, `speaker_several`, `title_work_differs`, `quality_stub`, `quality_no_audio`, `event_parts` (a video paired by the event rule: both sums and the difference), `event_parts_ambiguous` (a video that fits evenings in two sources: left)), `item_key`, `detail`, `ids`.
 
 ## archive_map.json, archive_ids.json
 
