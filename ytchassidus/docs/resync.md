@@ -16,7 +16,7 @@ From the monorepo root, on the owner's computer: watch pages and audio need a ho
 | 3 | `python ytchassidus/scripts/overlap.py` | none | ~40 s | `data/overlap_items/` (new videos get rows), `overlap.json`, `overlap_strata.json` |
 | 4 | `python ytchassidus/scripts/audio_check.py run --audio C:\yt-audio --cookies-from-browser firefox --dry-run` | none | seconds | prints how many videos are left: should be the new ones |
 | 5 | `python ytchassidus/scripts/audio_check.py run --audio C:\yt-audio --cookies-from-browser firefox` | 1 watch page + audio per new video; no archive requests (not compared, below) | ~20 s a video | R2 `ytchassidus/staging/`, `data/audio_pass/`, `data/audio_checks*`, `raw/yt_meta/` |
-| 6 | `python ytchassidus/scripts/meta_pass.py --cookies-from-browser firefox` | 1 watch page per live video that still has no watch-page record (usually none: step 5 records every video it downloads) | ~13 s a video | `raw/yt_meta/` |
+| 6 | `python ytchassidus/scripts/meta_pass.py --cookies-from-browser firefox` | 1 watch page per live video that still has no watch-page record (usually none: step 5 records every video it downloads) | ~4.5 s a video | `raw/yt_meta/` |
 | 7 | `python ytchassidus/scripts/build.py meta` | none | ~20 s | the new videos' exact dates, descriptions, chapters into `data/` |
 | 8 | `python ytchassidus/scripts/test_build.py`, `test_rules.py`, `test_audio_check.py`; `python ytchassidus/scripts/shards.py verify ytchassidus/data/items …` | none | ~1 min | |
 
