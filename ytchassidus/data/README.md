@@ -82,10 +82,10 @@ How each video enters the archive's sites (source `ytchassidus`, id `y-<n in bas
 | `speaker_title`, `speaker_title_method` | the name of the video's new teacher (`new_speakers.json`), from the title (`new_speaker_title_rule`) or the playlist (`new_speaker_playlist`); kept when unified has the teacher too |
 | `speaker_name`, `new_speaker` | the same name (empty otherwise) and its `new_speakers.json` id |
 | `rebbe` … `piece` | archive subject ids by facet (unified/data/subjects) |
-| `subject_methods`, `subject_method` | per sid: `playlist_map`, `playlist_rule`, `title_day`, `title_classifier`, `title_genre_word`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`, `farbrengen_class_year`; per row the first-level source |
+| `subject_methods`, `subject_method` | per sid: `playlist_map`, `playlist_rule`, `title_day`, `title_classifier`, `title_genre_word`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`, `farbrengen_class_year`; since 2026-12-21 ([docs/archive-ingest.md](../docs/archive-ingest.md) "Data gaps the mini-sites found"): `title_work_alias`, `title_parsha_word`, `title_parsha_bare`, `title_day_window`, `title_topic_class_on`, `ls_title`, `title_mitzva`, `work_parsha_section`, `maamar_year_rebbe`, and chasidut's maamar placement `hemshech`, `hemshech_maamar`, `dibur_title`, `dibur_title_variant`, `dibur_title_speaker`, `dibur_title_other_section`, `piece_section`, with `dibur_title_en*` when the opening came from an English title; per row the first-level source |
 | `playlist_pn`, `series_key`, `series_method`, `series_pos` | the playlist its series comes from, the series (`series/`), how, position in it |
-| `part_no`, `part_no_method` | "חלק n" of the title (`title_chelek`) |
-| `taught_year`, `recorded_date`, `recorded_cal`, `date_precision`, `date_method` | the class date (not the upload date): Hebrew year, Gregorian day, Hebrew day key, `day` / `hebrew_year`, the rule |
+| `part_no`, `part_no_method` | "חלק n" of the title (`title_chelek`), else 'Part 2', 'Class Three', '#4', 'שיעור ב' (`title_part_word`, `ingest_rules.part_word`) |
+| `taught_year`, `recorded_date`, `recorded_cal`, `date_precision`, `date_method` | the class date (not the upload date): Hebrew year, Gregorian day, Hebrew day key, `day` / `hebrew_year`, the rule | `title_year_reupload` / `desc_year_reupload` (2026-12-21): a year later than 5752 the title, else the description, states outside the upload's 2-year window (`ingest_rules.reupload_year`).
 | `date_ceiling`, `date_ceiling_method` | the upload day (`youtube_upload_day`) or the first capture listing the video (`listing_capture_day`): the class is no later |
 | `spoken_lang`, `spoken_lang_method` | he / yi / en; `text_language_word`, `playlist_map`, `playlist_language_word`, `youtube_de_nl`, `youtube_en_latin_title`, `archive_match`, `chasidut_match`, `speaker_majority`, `series_majority` |
 | `duration_s`, `quality` | seconds; `stub`, `removed`, `no_audio` |
@@ -95,7 +95,7 @@ How each video enters the archive's sites (source `ytchassidus`, id `y-<n in bas
 
 ## series/ (key `key`), `scripts/archive_ids.py`
 
-One row per series (1,869): `series_key` (`pl:<pn>:<speaker>`), `name` and `name_method` (`playlist_title`, `playlist_title_upload_year` when a playlist of more than 400 splits by year), `pn`, `playlist_id`, `playlist_title`, `speaker_id` (also the unified id of a new teacher, since 2026-12-21) / `new_speaker`, `sids`, `members` (item keys in playlist order), `hours`, `first_upload`, `last_upload`, `order_method`, `shape` and `shape_method` (`playlist_map`, `playlist_rule`), `work`, `lang` and `lang_method`.
+One row per series (1,869): `series_key` (`pl:<pn>:<speaker>`), `name` and `name_method` (`playlist_title`, `playlist_title_upload_year` when a playlist of more than 400 splits by year; `playlist_title_less_speaker` and `playlist_title_less_speaker_upload_year` since 2026-12-21: the playlist's title less the words naming the series' teacher, `ingest_rules.name_less_speaker`; `playlist_title` keeps the title as it is), `pn`, `playlist_id`, `playlist_title`, `speaker_id` (also the unified id of a new teacher, since 2026-12-21) / `new_speaker`, `sids`, `members` (item keys in playlist order), `hours`, `first_upload`, `last_upload`, `order_method`, `shape` and `shape_method` (`playlist_map`, `playlist_rule`), `work`, `lang` and `lang_method`.
 
 ## archive_review/ (key `key`), `scripts/archive_ids.py`
 

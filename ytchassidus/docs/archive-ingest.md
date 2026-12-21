@@ -137,6 +137,70 @@ Gaps in the vocabulary (`archive_map.json` `gaps`):
 - Maharal and Shaar HaEmunah;
 - the 78 new teachers (since 2026-12-21 unified speakers, decision 1 below).
 
+## Data gaps the mini-sites found (2026-12-21)
+
+The paltiel, klyne, reb-noson and ytchassidus-default mini-site reviews (`../../sites/docs/minisites/`, "Data gaps") listed fields these rows lacked. Each fix is a rule in `scripts/ingest_rules.py` (chasidut's word rules in `../../chasidut/scripts/archive_rules.py`, which both sources load), applied in `scripts/archive_ids.py` `fill_gaps` after the playlists, the title classifier and the genre words, and only to a facet they left empty. Every value records its own method in `subject_methods`, `part_no_method`, `date_method` or `name_method`. Tests are in `scripts/test_archive_ids.py` `test_gap_rules`, with right and wrong examples. A rule never mints a subject: a value unified does not have stays empty.
+
+### Counts, before → after
+
+Rows of `data/archive_ids/` (12,792), and the rows that are not a tier-A copy, which are the ones the sites count. Speaker 42 is Paltiel, 66 Klyne, 47 Reb Noson Gurary.
+
+| field | all rows | not a tier-A copy | 42 | 66 | 47 |
+|---|---|---|---|---|---|
+| `taught_year` | 11,662 → 11,906 | 8,768 → 8,938 | 536 → 627 | 183 → 183 | 124 → 125 |
+| `part_no` | 2,966 → 3,807 | 1,544 → 2,331 | 6 → 431 | 81 → 91 | 31 → 41 |
+| `parsha` | 1,978 → 2,065 | 1,330 → 1,405 | 102 → 147 | 7 → 7 | 19 → 19 |
+| a day in `cal` | 5,659 → 5,973 | 4,464 → 4,746 | 214 → 319 | 69 → 73 | 46 → 51 |
+| any `genre` | 6,813 → 6,883 | 5,335 → 5,396 | 377 → 396 | 113 → 120 | 56 → 59 |
+| `genre:maamar` | 1,743 → 1,789 | 1,244 → 1,285 | 157 → 176 | 56 → 63 | 30 → 30 |
+| maamar with `piece` | 292 → 1,034 | 225 → 704 | 9 → 67 | 24 → 33 | 0 → 20 |
+| maamar with `rebbe` | 908 → 1,589 | 600 → 1,131 | 48 → 154 | 42 → 63 | 28 → 29 |
+| Likkutei Sichos rows with a volume (of 647) | 0 → 503 | 0 → 270 | 0 → 1 | 0 → 1 | – |
+| … and the sicha's piece | 0 → 146 | 0 → 66 | – | – | – |
+| Torah Or / Likkutei Torah rows with a section (of 469) | 0 → 413 | 0 → 229 | 0 → 32 | 0 → 4 | 0 → 25 |
+| Tanya rows with a part (of 701; 685 before) | 574 → 661 | 389 → 431 | – | – | 3 → 22 |
+| Derech Mitzvosecha rows with a mitzva (of 187) | 73 → 176 | 9 → 78 | – | 0 → 28 | – |
+| `genre:story` | 356 → 385 | 301 → 327 | 24 → 24 | 0 → 0 | 8 → 11 |
+| series named less their teacher (of 1,891) | 0 → 340 | | | | |
+
+Events: 1,751 → 1,748, with `occasion_year_part_split` 17 → 71 rows, because a farbrengen's parts now carry their numbers. `occasion_upload_day` fell 334 → 248, because those rows now have a day.
+
+### The rules
+
+1. **Class year** (`date_method` `title_year_reupload` 161 rows, `desc_year_reupload` 83; `reupload_year`). The existing year rules read a year only within 2 years of the upload. This rule reads a year the title, else the description, states outside that window: an older class uploaded later. It must be a year later than 5752, written in digits or in Hebrew letters with a quote mark (never a bare word: 'תשעה' is also "nine"). The text must give exactly one such year, the year must not start after the upload day, and a Gregorian year standing next to it must agree. Right: 'The Baal Shem Tov … Lecture 3, Rabbi Yossi Paltiel 5772/2011' → 5772; 'History, Stories, Of Rabbi Shimon Bar Yochaii, By Rabbi Yossi Paltiel, 5766' → 5766. Wrong or doubtful: a description that states only when the story told happened. Of the brief's example, 10 Shvat 5783 already had its year (`title_hebrew_year`). Paltiel rows with no year: 200 → 109.
+2. **Part numbers and evenings** (`part_no_method` `title_part_word`, 841 rows; `part_word`). The title's 'Part 2', 'Part One', 'Class Three', 'Lecture 4', '#3' or '3#', or Hebrew 'שיעור ב' (a canonical numeral, and not a date: 'שיעור ל"ג בעומר' is Lag BaOmer). It applies where 'חלק n' gives nothing, and takes the first number in the title. The event rule already splits an occasion-and-year group where a part number repeats in upload order, so the numbers split evenings. Paltiel's 10 Shvat 5785 was one event of 12 videos; it is now three: Part 1, Part 2 and '10 - 11 Shevat' (Feb 10–12); part one … Six (Feb 17–23); #1, #3, #4 (Feb 26–Mar 5). Wrong, fixed by taking the first number: 'Farbrengen 10 Shvat #4 … part 2' is part 4 (the only title in the channel whose words give two numbers).
+3. **Parsha.** `title_parsha_word` (51 rows): a parsha named after 'Parshas' / 'Parsha' anywhere. `title_parsha_bare` (36 rows): in a playlist the hand map marks `title_parsha` (Parsha Insights, pn 206), a parsha name at the start of the title or after 'Torah insights' / 'on'. Both match unified's English names and aliases, and else the consonant skeleton (`en_skel`), which takes in the channel's spellings: Nitzovim, Braishis, Chayey Sara, VAYEISHEV, Bichukosai, Biha'alosecha, Titzave, Ki Sava, Shmos, Teruma. Parsha Insights: 61 → 97 of 106 with a parsha.
+4. **The day** (`title_day_window`, 324 sids; `title_day_windows`). Windows of 1–4 words of the title, in English or Hebrew, that unified's classifier reads as a date or a holiday ('Chof Av', '19 Kislev', 'Chamisha Asar BiShvat', 'Purim', 'Lag B'Omer'; 'צום גדליה' → 3 Tishrei). Only for rows with no day. Text after a ד"ה is cut off first ('ד"ה יו"ט של ר"ה' is a maamar, not Rosh Hashana), and a word after 'פרשת' or a parsha's own name is skipped ('פרשת שמיני' is no Shmini Atzeres). Paltiel's Special-days playlist: 51 → 90 of 141 rows with a day; Chamisha Asar BiShvat 0 → 3 of 3. Klyne: y-8e8 Pesach Sheini, y-4aw and y-5xl 3 Tishrei. Doubtful: 'L'choved 9-10 kislev' takes 10 Kislev, and 'Rosh Chodesh Kislev' gives `cal:rosh_chodesh` (no Kislev).
+   A farbrengen playlist's day now wins over a theme playlist's: y-47r (in "שיעורים מיוחדים לראש השנה" and a Chai Elul farbrengen playlist) keeps 18 Elul and drops Rosh Hashana.
+5. **Likkutei Sichos** (`ls_title`, `ls_volume_sicha`). The volume, and the sicha where the title gives its number and the row one parsha. In Hebrew this is chasidut's `ls_title`, kept only with a sicha number, a second חלק, or at most 3 words between the alias and the volume. In English: 'Chelek 14', 'Vol 10', 'Celek', the typo 'check 10'; 'Sicha 1'; or the parsha followed by a number ('Va'eira 2'). The piece `piece:likkutei_sichos:0:v<vol>_<parsha>_<n>` is set only when unified has it. That leaves 357 rows with a volume and no piece: unified has only 220 sicha pieces. Doubtful: 'ליקוטי שיחות לפורים חלק ג'' is read as volume 3, though it may be the class's part 3.
+6. **Maamarim.**
+   - The Placer of `../../chasidut/scripts/archive_place.py` places them, on a copy of the vocabulary; a piece it would mint (`dibur_title_new`) is dropped. It sets the hemshech maamar (`hemshech`, `hemshech_maamar`), else the ד"ה words within the Torah Or / Likkutei Torah section or the Rebbe's year (`dibur_title`, `_variant`, `_speaker`, `_other_section`).
+   - English titles go through `EN_DIBUR`, the Hebrew openings of 13 maamarim the channel names in English: Basi LeGani, VeAta Tetzaveh, Ki Sisa, VeKibel HaYehudim, Ani LeDodi, Kumi Ori, Zeh HaYom, Tiku BaChodesh, Nasata LiYireicha, VaAvaditem, Reishis Goyim, VeAta Yigdal, Zachor (`dibur_title_en*`, 114).
+   - A Torah Or / Likkutei Torah row with a parsha gets that parsha's section (`work_parsha_section`, 327).
+   - A maamar with no work gets its Rebbe by its year, up to 5752 (unified's `rebbe_of_year`; `maamar_year_rebbe`, 972).
+   - The maamar words now also catch 'במאמר', 'Mamorim' and 'Bosi Legani'. Klyne's y-3s7, y-610 and y-774 are `genre:maamar`, and all 63 of his maamarim have a Rebbe; y-37l is `piece:torah_or:0:ויאבק_איש_עמו`.
+   - Wrong: 'מאמר לשבת זכור ד״ה זכור פר"ת' gets `rebbe:rayatz` by year, though the Rebbe Rashab said it in Adar 5680, before his passing in Nissan. 'מאמר לפסח ד"ה קחו מאתכם' is placed on Torah Or's piece; check it.
+   - 581 canonical maamar rows still have no piece: Paltiel 109, 85: 95, 10007: 71, 82: 58.
+7. **Tanya** (`title_work_alias`, `work_alias`). 'ספר של בינונים' (the Tanya's own name for Likkutei Amarim) and the spelling 'לקוטי אומרים' are Likkutei Amarim. The title is reread with the work's own name, which gives the chapter. This applies to a row with no work or with only Tanya. y-1ve → chapter 7, y-1x5 → chapter 15, and Reb Noson's 'ספר התניא' playlist all have chapters. 40 Tanya rows still have no part: 'פל"א' and talks about the Tanya.
+8. **Genre** (`title_genre_word`). 'זכרונות' / 'memories' / 'reminiscences' are `genre:story` (`archive_rules.memory_words`; y-1ic, c-b6g), except Rosh Hashana's 'מלכיות זכרונות שופרות' (3 chasidut rows were wrong in a first run). Paltiel rows with no genre: 359 → 340 of 736. The rest name no genre a word can tell.
+9. **chasidut** (in `../../chasidut/scripts/archive_ids.py`, documented in `../../chasidut/data/README.md`):
+   - 61 speaker-less rows get the one speaker an English name in their title names (`speaker_method` `text_name_en`, the channel's name rule). Among them are Klyne's c-b7b, c-b8n, c-b8u, c-b8w and c-b9e ('Rabbi Yosef klyan'). A title that also has a Hebrew name, or two people, is left.
+   - 'שיעור ב<topic>' gives the topic (`title_topic_class_on`, `archive_rules.class_on_topics`): c-9jt, c-9km, c-9p9 and c-9td are `topic:yud_gimmel_ikkarim` (27 rows over both sources would match: 11 yud_gimmel_ikkarim, 7 halacha, 6 geula_moshiach, 3 achdus_hashem).
+10. **Series names** (`name_method` `playlist_title_less_speaker`, 340; `name_less_speaker`). The playlist title less a run of words that name the series' own teacher (the name rule finds only that teacher, plus titles and honorifics), or a title plus that teacher's surname ('הרב פרקש', 'Rabbi Jacobson'). The cut takes the separator before the name with it, and keeps a year. A title that would still name another teacher keeps its whole name ('היום יום - הרב לייבל אלטיין - הרב יעקב פרץ בלומינג'). `playlist_title` keeps the playlist's own title.
+11. **Derech Mitzvosecha** (`title_mitzva`, `mitzva_section`). The words after 'מצות' / 'מצוות', matched by unified's label skeleton to one mitzva section: 'מצות אחדות ה'' → `sec:derech_mitzvosecha:אחדות_השם`. Left: 'שביעית - שמיטה' and 'הלל' have no section of their own.
+12. **unified.** `../../unified/scripts/sections.py` labelled the 7 Torah Or / Likkutei Torah sefer sections 'Sefer Sefer Vayikra'; they are now 'Sefer Vayikra'. `cal:sefiras_haomer` and `cal:bein_hametzarim` have no month on purpose: each spans months, and a subject has one parent (`../../unified/data/README.md`).
+
+### Left for the owner
+
+- **Days a rule cannot give.** 51 of Paltiel's 141 Special-days rows are about a person or a theme and state no day ('Stories Of The Holy Ruzhiner', 'Biography & history Of the Rebbe MaHaRaSh': y-4ev, y-4br, y-4d5, y-4gk, y-4xu, y-4yk, y-4yl, y-3g5 …). A hand map by video, or the yahrtzeit days in the calendar vocabulary, would place them.
+- **Occasions the vocabulary lacks.** Klyne's y-1je (a farbrengen 'לאור המצב', 5780) has no occasion. y-2zr, c-ab1 and c-ab6 are 'ויעקב הלך לדרכו', the farbrengen after Tishrei, which has no calendar subject. c-ab1 and c-ab6 (parts א and ב, 5780) stay two events, split by upload day.
+- **Is it one evening?** 10 Shvat 5785: Part 1–2 (3.8 h) and part one–Six (3.6 h) may be one evening uploaded twice. That is for the pairing rule.
+- **Story or not.** c-ans, c-aqe and y-1n4 ('the answer I got from the Rebbe on Lag BaOmer') are personal accounts; no word says story.
+- **Two speakers.** chasidut 14068 'Farbrengen 3 Tammuz with R Aron David Gancz Moshe Gourarie' is credited to Moshe Gourarie only (Gancz is no archive speaker).
+- **Parsha Insights rows naming no parsha** (9): y-4ii (Yitzchok … in the field: Chayei Sarah), y-4rz (Levi: Vayetzei), y-4uw (Yisaschar), y-4xg, y-56a (Likkutei Sichos vol. 16, Para Aduma: Chukas), y-5b4 (Shmos 1:16–22), y-5il ('Bamibar', a spelling the skeleton misses), y-5qx (Shabbos Chazon: Devarim), y-6zd (the Mishkan's vessels).
+- **Doubtful values to check:** volume 3 for 'ליקוטי שיחות לפורים חלק ג''; `rebbe:rayatz` for Zachor פר"ת; Torah Or for 'מאמר לפסח ד"ה קחו מאתכם'.
+- **Mini-site follow-up (not data):** Klyne's home page now weighs 2,414 against the R1 line of 2,400 (`npm run check:consumable`). Its year calendar gained a 3 Tishrei row (the Tzom Gedalia farbrengens).
+
 ## Owner decisions
 
 1. **The 78 new teachers** (2,139 videos, 1,331 h). **Answered (owner, 2026-12-21): "add them as archive speakers, along with Baras."** Done in unified (`unified/scripts/source_speakers.py`, [../../unified/docs/speakers.md](../../unified/docs/speakers.md) "Source teachers"): 68 are speakers of their own (ids 10,000 + `new_speaker`, `method` `source_teacher`), 8 were the same person as an existing speaker and are merged into it (Goldberg 120, Weiss 1557, Gurevitch 127, Ginsberg 118, Dmichovsky 1552, Pevzner 55, Landau 142, Nemenov 151), and 2 are held for the owner (32 יוסף יצחק גולדברג, maybe 120; 72 יהודה לייב שפירא, maybe 12). Rabbi Baras is unified speaker 9001 too, and video.chasidut.net's 23 unmatched teacher names went through the same rule (18 new speakers, 5 held). `archive_ids.py` points the videos at them (`unified_speaker_method`).
