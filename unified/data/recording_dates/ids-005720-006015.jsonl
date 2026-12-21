@@ -141,9 +141,9 @@
 {"rid":5956,"taught_year":5782,"recorded_date":null,"recorded_cal":null,"date_precision":"hebrew_year","date_method":"hm_filename_year","date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
 {"rid":5957,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-12","date_ceiling_method":"otzer_upload"}
 {"rid":5958,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-12","date_ceiling_method":"otzer_upload"}
-{"rid":5959,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
-{"rid":5960,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
-{"rid":5961,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2024-06-03","date_ceiling_method":"hm_file_modified"}
+{"rid":5959,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-12","date_ceiling_method":"otzer_upload"}
+{"rid":5960,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-12","date_ceiling_method":"otzer_upload"}
+{"rid":5961,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-06-12","date_ceiling_method":"otzer_upload"}
 {"rid":5962,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-10-07","date_ceiling_method":"otzer_upload"}
 {"rid":5963,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-10-07","date_ceiling_method":"otzer_upload"}
 {"rid":5964,"taught_year":null,"recorded_date":null,"recorded_cal":null,"date_precision":null,"date_method":null,"date_ceiling":"2014-10-07","date_ceiling_method":"otzer_upload"}

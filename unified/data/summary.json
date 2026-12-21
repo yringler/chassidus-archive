@@ -2,7 +2,7 @@
  "datasets":{
   "class_matches":472,
   "classes":6046,
-  "clusters":3740,
+  "clusters":3752,
   "courses":3973,
   "ext_maamarim":2679,
   "flags":104,
@@ -13,7 +13,7 @@
   "recording_dates":35126,
   "recording_facts":24325,
   "recordings":35149,
-  "review":868,
+  "review":869,
   "series":869,
   "series_links":142,
   "speakers":294,
@@ -28,7 +28,7 @@
    "B":69
   },
   "clusters":{
-   "A":3674,
+   "A":3686,
    "B":27,
    "C":39
   },
@@ -37,11 +37,11 @@
    "C":15
   },
   "matches":{
-   "A":2572,
+   "A":2584,
    "B":421,
-   "C":981,
-   "X":580,
-   "none":4417
+   "C":979,
+   "X":578,
+   "none":4409
   },
   "series_links":{
    "A":15,
@@ -67,7 +67,7 @@
   "strong":14
  },
  "clusters":{
-  "cross_site":2532,
+  "cross_site":2544,
   "hm_near":4,
   "hm_near_weak":39,
   "hm_same_md5":254,
@@ -79,12 +79,13 @@
  "matches":{
   "hm_credit_offset":228,
   "hm_credit_only":56,
+  "hm_long_offset":12,
   "multi_hit":8,
-  "no_candidate":3459,
+  "no_candidate":3451,
   "override":10,
   "part_sum":63,
   "rejected_by_seq":40,
-  "score":2045,
+  "score":2041,
   "seq":1760,
   "title_part":194,
   "title_part_edit":150,
@@ -129,7 +130,7 @@
  "recordings_spoken_lang":{
   "en":6189,
   "he":4979,
-  "yi":6338
+  "yi":6350
  },
  "series":{
   "hm":655,
@@ -182,8 +183,8 @@
    "priority":2
   },
   "match_multi_hit":{
-   "rows":110,
-   "open":107,
+   "rows":111,
+   "open":108,
    "priority":1
   },
   "possible_mislabel":{
@@ -306,7 +307,7 @@
   "classes_run_introduction":1,
   "classes_speaker_parent":86,
   "classes_with_runs":246,
-  "clusters_cross_site":2532,
+  "clusters_cross_site":2544,
   "clusters_hm_near_pairs":6,
   "clusters_hm_near_weak_pairs":47,
   "clusters_hm_same_md5_groups":255,
@@ -335,11 +336,11 @@
   "courses_unit":1464,
   "courses_with_missing_parts":309,
   "courses_work_year":158,
-  "dates_ceiling_hm_file_modified":23538,
+  "dates_ceiling_hm_file_modified":23526,
   "dates_ceiling_id3_date":492,
   "dates_ceiling_id3_year":43,
   "dates_ceiling_none":100,
-  "dates_ceiling_otzer_upload":10976,
+  "dates_ceiling_otzer_upload":10988,
   "dates_day":7775,
   "dates_method_cluster":332,
   "dates_method_filename_date":431,
@@ -420,11 +421,12 @@
   "hm_event_month_parent":594,
   "hm_event_named":19668,
   "hm_event_parent_tail":2752,
-  "matches_A":2572,
+  "matches_A":2584,
   "matches_B":421,
-  "matches_C":981,
-  "matches_X":580,
+  "matches_C":979,
+  "matches_X":578,
   "matches_hm_credit_offset_files":228,
+  "matches_hm_long_offset_files":12,
   "matches_multi_hit_held":8,
   "matches_part_sum_classes":8,
   "matches_part_sum_files":63,
@@ -539,7 +541,7 @@
   "recordings_mitzvos":333,
   "recordings_otzer":8971,
   "recordings_otzer_hours":6024.7,
-  "recordings_series_ids_cluster":2713,
+  "recordings_series_ids_cluster":2725,
   "recordings_series_ids_cluster_no_own":581,
   "recordings_talk":16,
   "recordings_title_part_chelek":7513,
@@ -553,8 +555,8 @@
   "review_language_series":32,
   "review_match_class":191,
   "review_match_file":1,
-  "review_match_multi_hit":110,
-  "review_open":826,
+  "review_match_multi_hit":111,
+  "review_open":827,
   "review_possible_mislabel":11,
   "review_speaker_ambiguous":1,
   "review_speaker_hm_duplicate":1,
@@ -605,9 +607,9 @@
   "speakers_source_merged":8,
   "speakers_source_teacher":87,
   "spoken_lang_hm_library_en":6180,
-  "spoken_lang_null":17643,
+  "spoken_lang_null":17631,
   "spoken_lang_otzer_lang":8796,
-  "spoken_lang_otzer_match":2530,
+  "spoken_lang_otzer_match":2542,
   "study_mode_girsa":80,
   "study_mode_iyun":73,
   "subjects.concepts":4466,
