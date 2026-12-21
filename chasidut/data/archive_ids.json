@@ -26,10 +26,12 @@
   "category_genre":13,
   "category_map":1056,
   "item_map":34,
-  "none":489,
+  "none":482,
   "subcategory_map":4251,
   "subcategory_rule":6123,
-  "title_classifier":138
+  "title_classifier":138,
+  "title_genre_word":5,
+  "title_topic_class_on":2
  },
  "sids_by_method":{
   "category_genre":1504,
@@ -51,7 +53,9 @@
   "subject_parent":9314,
   "title_classifier":1588,
   "title_day":791,
+  "title_genre_word":6,
   "title_section":88,
+  "title_topic_class_on":4,
   "work_genre":1597,
   "work_parent":65,
   "work_rebbe":910
@@ -63,8 +67,8 @@
   "parsha":1066,
   "cal":3068,
   "year":1616,
-  "genre":4280,
-  "topics":2651,
+  "genre":4286,
+  "topics":2653,
   "persons":40,
   "piece":1933
  },
@@ -113,15 +117,15 @@
   "archive_match":802,
   "audio_check":1643,
   "none":1008,
-  "series_majority":280,
+  "series_majority":281,
   "speaker_majority":6792,
   "text_language_word":1859
  },
  "spoken_lang":{
   "en":124,
   "he":8820,
-  "none":728,
-  "yi":2432
+  "none":727,
+  "yi":2433
  },
  "same_as":{
   "audio_hm":{
@@ -187,7 +191,7 @@
   "title_speaker":42
  },
  "speaker_names":{
-  "speakerless_rows":523,
+  "speakerless_rows":462,
   "title_method":{
    "title_first_name_alias":12,
    "title_name_hand":17,
@@ -324,14 +328,14 @@
   "tefila_mitzvos":329
  },
  "series":{
-  "count":1828,
+  "count":1860,
   "by_method":{
-   "site_category_subcategory":1736,
-   "site_category":87,
+   "site_category_subcategory":1766,
+   "site_category":89,
    "title_numbered_run":5
   },
   "by_order":{
-   "upload_order":1822,
+   "upload_order":1854,
    "title_part":4,
    "section_ord":2
   },
@@ -362,9 +366,9 @@
    "none":10967,
    "occasion_upload_day":202,
    "occasion_upload_day_part_split":2,
-   "occasion_year":822,
+   "occasion_year":829,
    "occasion_year_part_split":86,
-   "occasion_year_upload_day":25
+   "occasion_year_upload_day":18
   },
   "events":648,
   "split_keys":15
@@ -373,14 +377,14 @@
   "duplicate_override":70,
   "event_parts":31,
   "hemshech_unplaced":5,
-  "no_subject":489,
+  "no_subject":482,
   "probable_same":159,
   "quality_deleted":37,
   "quality_no_audio":8,
   "quality_stub":42,
   "speaker_list_differs":350,
   "speaker_name_ambiguous":36,
-  "speaker_name_match":175,
+  "speaker_name_match":236,
   "speaker_several":51,
   "speaker_title":73,
   "speaker_title_none":27,
