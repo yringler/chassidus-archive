@@ -1,0 +1,82 @@
+{
+  "slug": "reb-noson",
+  "name_from": "speaker",
+  "short_name": {"he": "ר' נתן גורארי'", "en": "Reb Noson Gurary"},
+  "aka": ["Nosson Gurary", "Nossen Gourarie", "Noson Gourarie", "נתן גוראריה"],
+  "tagline": {
+    "he": "התוועדויות לימי החסידות, שיעורים למועדים, תניא ותורה אור",
+    "en": "Farbrengens for the Chassidic days, classes for the Yomim Tovim, Tanya and Torah Or"
+  },
+  "group": "voices",
+  "ui_langs": ["en", "he"],
+  "dir_default": "rtl",
+  "wa": {"theme": "default", "palette": "default", "brand": "blue", "scheme": "light"},
+  "brand_key": "#34495e",
+  "fonts": ["noto-serif-hebrew", "ibm-plex-sans-hebrew"],
+  "select": {"sources": ["hm", "otzer", "chasidut", "ytchassidus"], "speaker": 47},
+  "featured": null,
+  "routes": [
+    {"path": "/", "module": "site:home", "params": {
+      "what": {
+        "en": "Almost all in Yiddish. He farbrengs on the days of the Chassidic year, Chai Elul, Yud-Tes Kislev, Chof-Daled Teves, Lag BaOmer, and teaches for the Yomim Tovim; alongside, Tanya from chapter one, maamarim of Torah Or and Likkutei Torah, and courses on the Thirteen Principles and on tefila.",
+        "he": "כמעט הכל באידיש. הוא מתוועד בימי השנה החסידית, ח\"י אלול, י\"ט כסלו, כ\"ד טבת, ל\"ג בעומר, ומלמד לקראת המועדים; ולצדם תניא מפרק א, מאמרי תורה אור ולקוטי תורה, וקורסים בי\"ג העיקרים ובתפילה."
+      },
+      "doors": [
+        {"href": "/farbrengens/", "rows": "farb", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "לפי מועד ושנה", "en": "By occasion and year"}},
+        {"href": "/year/", "rows": "year", "label": {"he": "במשך השנה", "en": "Through the year"}, "sub": {"he": "כל מה שקשור ליום או לחודש", "en": "Everything tied to a day or a month"}},
+        {"href": "/sefarim/", "rows": "sefer", "label": {"he": "ספרים", "en": "Sefarim"}, "sub": {"he": "תניא, תורה אור, לקוטי תורה", "en": "Tanya, Torah Or, Likkutei Torah"}},
+        {"href": "/subjects/", "rows": "subject", "label": {"he": "נושאים", "en": "Subjects"}, "sub": {"he": "י\"ג עיקרים, תפילה, סיפורים וזכרונות", "en": "The Thirteen Principles, tefila, stories and memories"}},
+        {"href": "/years/", "rows": "dated", "label": {"he": "לפי שנה", "en": "By year"}, "sub": {"he": "השנה שבה נאמרו, תשס\"ט–תשפ\"ה", "en": "The year given, 5769–5785"}},
+        {"href": "/english/", "rows": "all", "where": {"eq": ["l", "en"]}, "label": {"he": "באנגלית", "en": "In English"}, "sub": {"he": "י\"ג עיקרים ועוד", "en": "The Thirteen Principles and more"}}
+      ],
+      "start": {
+        "title": {"en": "Start here", "he": "להתחיל כאן"},
+        "items": [
+          {"row": "12330", "note": {"en": "A Chai Elul farbrengen, the first of three parts.", "he": "התוועדות ח\"י אלול, הראשון משלושה חלקים."}},
+          {"row": "5183", "note": {"en": "The first of his classes on the Thirteen Principles of Faith.", "he": "הראשון בשיעוריו על י\"ג העיקרים."}},
+          {"row": "5958", "note": {"en": "Tanya, chapter one: the first of four classes on it.", "he": "תניא פרק א: הראשון מארבעה שיעורים עליו."}}
+        ]
+      }
+    }},
+
+    {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"}},
+
+    {"path": "/year/", "module": "site:year", "title": {"he": "במשך השנה", "en": "Through the year"}, "nav": {"he": "השנה", "en": "Year"},
+      "params": {"intro": {"he": "כל הקלטה שהנתונים קושרים ליום או לחודש בשנה: התוועדויות, שיעורים למועדים, ומאמרים לזמנם.", "en": "Every recording the data ties to a day or a month of the year: farbrengens, classes for the Yomim Tovim, and maamarim for their time."}}},
+    {"path": "/year/:month/", "module": "site:year"},
+
+    {"path": "/sefarim/", "module": "site:groups", "title": {"he": "ספרים", "en": "Sefarim"}, "nav": {"he": "ספרים", "en": "Sefarim"},
+      "params": {"shelf": "sefer",
+        "intro": {"he": "שיעורים על ספר, לפי הפרק או הפרשה. התוועדויות שנגעו בספר נמצאות בעמוד ההתוועדויות.", "en": "Classes on a sefer, by chapter or parsha. Farbrengens that touch a sefer are on the farbrengens page."},
+        "groups": [
+          {"title": {"he": "תניא: לקוטי אמרים", "en": "Tanya: Likkutei Amarim"}, "where": {"all": [{"has": ["work", "work:tanya"]}, {"not": {"has": ["work", "work:tanya/igeres_hakodesh"]}}]},
+            "split": "section", "link": "/tanya/likkutei-amarim/:n/", "link_label": {"he": "הפרק אצל כל מגידי השיעור", "en": "This chapter with every teacher"}},
+          {"title": {"he": "תניא: אגרת הקודש", "en": "Tanya: Igeres HaKodesh"}, "where": {"has": ["work", "work:tanya/igeres_hakodesh"]}, "split": "section"},
+          {"title": {"he": "תורה אור", "en": "Torah Or"}, "where": {"has": ["work", "work:torah_or"]}, "split": "parsha"},
+          {"title": {"he": "לקוטי תורה", "en": "Likkutei Torah"}, "where": {"has": ["work", "work:likkutei_torah"]}, "split": "parsha"},
+          {"title": {"he": "ספרים נוספים", "en": "Other sefarim"}, "sub": {"he": "שערי אורה וקונטרס התפילה.", "en": "Shaarei Orah and Kuntres HaTefila."}}
+        ]}},
+
+    {"path": "/subjects/", "module": "site:groups", "title": {"he": "נושאים", "en": "Subjects"}, "nav": {"he": "נושאים", "en": "Subjects"},
+      "params": {"shelf": "subject",
+        "intro": {"he": "שיעורים שאינם על ספר ואינם קשורים לזמן בשנה, לפי הנושא שבנתונים.", "en": "Classes on no sefer and tied to no time of the year, by the subject the data gives them."},
+        "groups": [
+          {"title": {"he": "י\"ג העיקרים", "en": "The Thirteen Principles of Faith"}, "sub": {"he": "באידיש ובאנגלית.", "en": "In Yiddish and in English."}, "where": {"has": ["topics", "topic:yud_gimmel_ikkarim"]}},
+          {"title": {"he": "תפילה", "en": "Tefila"}, "where": {"has": ["topics", "topic:tefila"]}},
+          {"title": {"he": "אמונה ואחדות ה'", "en": "Emuna and Achdus Hashem"}, "where": {"any": [{"has": ["topics", "topic:emuna"]}, {"has": ["topics", "topic:achdus_hashem"]}]}},
+          {"title": {"he": "שבת", "en": "Shabbos"}, "where": {"has": ["topics", "topic:shabbos"]}},
+          {"title": {"he": "השתטחות על קברי צדיקים", "en": "At the resting places of tzaddikim"}, "where": {"has": ["topics", "topic:kivrei_tzadikim"]}},
+          {"title": {"he": "סיפורים וזכרונות", "en": "Stories and memories"}, "where": {"has": ["genre", "genre:story"]}},
+          {"title": {"he": "נושאים נוספים", "en": "More subjects"}, "where": {"any": [{"has": ["topics", "topic:*"]}, {"has": ["genre", "genre:*"]}]}},
+          {"title": {"he": "ללא נושא בנתונים", "en": "No subject in the data"}, "sub": {"he": "הנתונים אינם נותנים להם נושא, ספר או זמן.", "en": "The data gives them no subject, sefer or time of year."}}
+        ]}},
+
+    {"path": "/years/", "module": "site:years", "title": {"he": "לפי שנה", "en": "By year"}, "nav": {"he": "שנים", "en": "Years"}},
+    {"path": "/years/:year/", "module": "site:years"},
+
+    {"path": "/english/", "module": "site:list", "title": {"he": "באנגלית", "en": "In English"}, "params": {"where": {"eq": ["l", "en"]},
+      "intro": {"he": "ההקלטות באנגלית, לפי השנה שבה נאמרו.", "en": "His recordings in English, by the year they were given."}}},
+
+    {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
+  ]
+}

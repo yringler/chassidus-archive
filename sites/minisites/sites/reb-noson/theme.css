@@ -1,0 +1,110 @@
+/* reb-noson: the farbrengen table (docs/minisites/reb-noson.md). A slate-blue header like a winter
+   evening, warm table-linen paper, one copper accent for the lamp over the table; headings in Noto Serif
+   Hebrew, body in IBM Plex Sans Hebrew. The calendar is the way in: month tiles, a year grid of days. */
+:where(:root), .wa-light, .wa-dark, .wa-invert {
+  --wa-font-family-heading: "Noto Serif Hebrew", "Frank Ruhl Libre", Georgia, serif;
+  --wa-font-family-longform: "Noto Serif Hebrew", serif;
+  --wa-font-family-body: "IBM Plex Sans Hebrew", system-ui, sans-serif;
+  --wa-font-size-scale: 1.02;
+  --wa-font-weight-heading: 700;
+  --wa-border-radius-scale: 0.6;
+  --ms-column: 58rem;
+  --rn-slate: #34495e;
+  --rn-copper: #b5652b;
+}
+:where(:root), .wa-light {
+  --wa-color-surface-default: #f7f4ee;
+  --wa-color-surface-raised: #fffdf8;
+  --wa-color-surface-lowered: #ece6db;
+  --wa-color-surface-border: #d9d0c1;
+  --wa-color-text-normal: #22303c;
+  --wa-color-text-quiet: #5d6670;
+  --wa-color-text-link: #2c4a68;
+  --rn-ink: #34495e;
+}
+.wa-dark, .wa-invert {
+  --wa-color-surface-default: #161b21;
+  --wa-color-surface-raised: #1e252d;
+  --wa-color-surface-lowered: #11151a;
+  --wa-color-surface-border: #35404b;
+  --wa-color-text-normal: #e9e4da;
+  --wa-color-text-quiet: #a9b1b9;
+  --wa-color-text-link: #a9c6e3;
+  --rn-ink: #a9c6e3;
+  --rn-copper: #e09a63;
+}
+
+h1, h2, h3 { font-family: var(--wa-font-family-heading); letter-spacing: 0; }
+a { text-underline-offset: 0.18em; }
+
+/* Header: the slate band with a copper rule. */
+.ms-header { background: #34495e; color: #fbf7ef; border-block-end: 3px solid #b5652b; }
+.ms-header a, .ms-header .ms-tool { color: #fbf7ef; }
+.ms-brand { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-xl); }
+.ms-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: #e09a63; text-decoration-thickness: 2px; }
+
+/* Hero. */
+.ms-hero { padding-block: var(--wa-space-xl) var(--wa-space-m); border-block-end: 1px solid var(--wa-color-surface-border); }
+.ms-hero h1 { font-size: clamp(2.1rem, 5.5vw, 3.3rem); line-height: 1.1; margin-block-end: var(--wa-space-2xs); color: var(--rn-ink); }
+.ms-hero .ms-tagline { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); color: var(--wa-color-text-normal); max-inline-size: 42rem; }
+.rn-what { max-inline-size: 46rem; margin-block: var(--wa-space-m); color: var(--wa-color-text-quiet); }
+.rn-intro, .rn-gsub { max-inline-size: 46rem; color: var(--wa-color-text-quiet); }
+.ms-pagehead { border-block-end: 1px solid var(--wa-color-surface-border); margin-block-end: var(--wa-space-m); }
+.ms-pagehead h1 { font-size: var(--wa-font-size-3xl); line-height: 1.15; color: var(--rn-ink); }
+.ms-n { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; color: var(--wa-color-text-quiet); }
+
+/* Doors: six cards with a copper top edge. */
+.rn-doors ul { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.rn-doors .ms-door { padding-block: var(--wa-space-s); }
+.ms-door { background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-block-start: 3px solid var(--rn-copper); }
+.ms-door-t { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-l); color: var(--rn-ink); }
+
+/* Section headings on the home and the index pages. */
+.rn-start > h2, .rn-home-farb > h2, .rn-sec > h2 {
+  font-size: var(--wa-font-size-xl); border-block-end: 1px solid var(--wa-color-surface-border);
+  padding-block-end: 0.15em; margin-block: var(--wa-space-xl) var(--wa-space-s);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-s);
+}
+.rn-home-farb > h2 .ms-more { margin-inline-start: auto; font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-s); font-weight: 400; }
+
+/* Start here: three numbered steps. */
+.rn-start-l { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wa-space-m); }
+.rn-start-l > li { margin-inline-start: 0; }
+.rn-start-i { display: grid; grid-template-columns: 2.2rem 1fr; gap: var(--wa-space-s); align-items: start; }
+.rn-step { font-family: var(--wa-font-family-heading); font-size: 1.3rem; line-height: 1; color: var(--rn-copper); border: 1.5px solid var(--rn-copper); border-radius: 50%; inline-size: 2.2rem; block-size: 2.2rem; display: grid; place-items: center; }
+.rn-start-note { margin: 0 0 var(--wa-space-2xs); font-weight: 600; }
+
+/* The farbrengens' occasions: a two-column list on wide screens. */
+.rn-occs { list-style: none; padding: 0; margin: 0; columns: 2 18rem; column-gap: var(--wa-space-xl); }
+.rn-occs > li { margin-inline-start: 0; break-inside: avoid; padding-block: 0.2em; border-block-end: 1px dotted var(--wa-color-surface-border); }
+.rn-occ-t { font-family: var(--wa-font-family-heading); font-weight: 700; }
+.rn-occ-y { font-size: var(--wa-font-size-s); color: var(--rn-copper); }
+.rn-years { font-size: var(--wa-font-size-s); }
+.rn-farb h3, .rn-kind { font-size: var(--wa-font-size-m); margin-block: var(--wa-space-s) var(--wa-space-2xs); color: var(--rn-ink); }
+
+/* Month tiles. */
+.rn-months { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--wa-space-xs); }
+.rn-months > li { margin: 0; }
+.rn-months a { display: block; padding: var(--wa-space-xs) var(--wa-space-s); background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-inline-start: 3px solid var(--rn-copper); border-radius: var(--wa-border-radius-m); text-decoration: none; color: inherit; }
+.rn-months a:hover { border-color: var(--rn-copper); }
+.rn-month-t { display: block; font-family: var(--wa-font-family-heading); font-weight: 700; font-size: var(--wa-font-size-l); color: var(--rn-ink); }
+
+/* Sub-headings (one chapter, one parsha). */
+.rn-subs { list-style: none; padding: 0; margin: 0; }
+.rn-subs > li { margin-inline-start: 0; }
+.rn-sub { padding-block: var(--wa-space-2xs); border-block-end: 1px dotted var(--wa-color-surface-border); }
+.rn-sub h3 { font-size: var(--wa-font-size-m); margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wa-space-s); }
+.rn-chip { font-family: var(--wa-font-family-body); font-size: var(--wa-font-size-xs); font-weight: 400; border: 1px solid var(--wa-color-surface-border); border-radius: 999px; padding: 0 0.6em; text-decoration: none; }
+.rn-chip:hover { border-color: var(--rn-copper); }
+:root[dir="rtl"] .rn-chip span[aria-hidden] { display: inline-block; transform: scaleX(-1); }
+
+/* The year a recording was given, beside it. */
+.ms-row-x { color: var(--rn-copper); font-variant-numeric: tabular-nums; }
+
+/* Rows and player. */
+.ms-play { background: var(--rn-slate); color: #fbf7ef; }
+.wa-dark .ms-play { background: #a9c6e3; color: #161b21; }
+.ms-row.is-current { box-shadow: inset 3px 0 0 var(--rn-copper); }
+:root[dir="rtl"] .ms-row.is-current { box-shadow: inset -3px 0 0 var(--rn-copper); }
+ms-player::part(play) { background: #34495e; color: #fbf7ef; }
+.ms-btn { border-radius: 999px; }

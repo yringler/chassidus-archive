@@ -5,18 +5,18 @@
   {
    "href": "/",
    "from": [
-    "/paltiel\\",
-    "/paltiel\\404.html",
-    "/paltiel\\about\\"
+    "/paltiel/",
+    "/paltiel/404.html",
+    "/paltiel/about/"
    ],
    "pages": 100
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
-    "/paltiel\\",
-    "/paltiel\\404.html",
-    "/paltiel\\about\\"
+    "/paltiel/",
+    "/paltiel/404.html",
+    "/paltiel/about/"
    ],
    "pages": 100
   }
