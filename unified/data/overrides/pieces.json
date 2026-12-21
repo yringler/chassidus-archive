@@ -1,0 +1,6 @@
+{
+ "decisions":[
+  {"key":"piece:likkutei_torah:0:ששת_ימים_א","decision":["piece:likkutei_torah:0:ששת_ימים","piece:likkutei_torah:0:ששת_ימים_הא"],"by":"owner (2026-12-18)","note":"One maamar: Likkutei Torah Tzav, the first of its three ששת ימים תאכל מצות (HM '(א) - יג.'; chabad.org ord 7). otzer's bare ששת ימים is HM's (א): the same recordings (clusters 2045, 2034, 5129-5132; R' Kaplan's otzer 1007064-69 are HM 119-124 to the second). otzer's הא' is the first by its name."},
+  {"key":"piece:likkutei_torah:0:ששת_ימים_ב","decision":["piece:likkutei_torah:0:ששת_ימים_השני"],"by":"owner (2026-12-18)","note":"One maamar: the second ששת ימים (HM '(ב) - טו.'; chabad.org ord 8). otzer's השני are HM's (ב) recordings (clusters 369, 6497)."}
+ ]
+}

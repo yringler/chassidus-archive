@@ -98,10 +98,10 @@ Switched to the data's fields on 2026-12-14 (`../integration-todo.md`, "Data gap
 - **Primary class** (row 12): `/more/` and the kuntres pages file a row in several classes under `UnitRef.primary`, not "the curriculum class, else the first".
 - **Kuntres HaAvoda** one chapter per row (row 6; was need 3): its course page now has a coverage bar, 7 of 7.
 - **Dates** (row 1; was need 9): "Taught …" on the board and the course pages where classes are dated.
+- **Kuntres UMaayan levels** (need 4; resolved upstream 2026-12-18): `sec:kuntres_umaayan:N` is maamar N on every row. The English rows had the perek (the generic `Perek N` title rule ran before the `section_words` rule), so `/courses/600/` played Perek 1 of every maamar first; it now plays Mamar 1 Perek 1 … Mamar 8 Perek 1 in HM's order, and HM's `Mamar N` folders give the section (`unified/docs/sections.md` "Kuntres uMaayan: the maamar before the perek"). No site change.
 - Done upstream and seen in the build without a site change: otzer half-part cuts paired with HM (row 10; need 1: the selection fell from 825 to 764 rows, the 596 h to 563 h), וירד under one `piece_sid` (row 11; need 2), the weekly shiur's work and the otzer parsha rows' genre (row 9; needs 6, 7), Etz HaChaim otzer part order (row 3; need 10), the bidi characters in 26703's title (row 17; need 11).
 
 Still open:
-- **Kuntres UMaayan levels** (need 4): `sec:kuntres_umaayan:N` still means the maamar on the Yiddish rows and the perek on the English rows.
 - **`piece_sid` on Etz HaChaim and HaAvoda** (need 5, row 11 open part) and a section on the otzer Etz HaChaim rows that pairing left canonical.
 - **The otzer copies the data's course holds** (Etz HaChaim 19 rows, נר חנוכה 10): if they are the same classes, a pairing rule would make them non-canonical and the `src` narrowing could go.
 - 150 `title_part_edit` pairs at tier B wait for a listen (row 10 Open; few of them his).

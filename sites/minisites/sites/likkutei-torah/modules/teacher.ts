@@ -9,13 +9,15 @@
  * Or and Likkutei Torah with their counts, each linking `/teachers/:speaker/<sefer>/`, which
  * holds exactly that teacher's classes on that sefer (a sefer under 10 classes stays inline).
  * Inside a section, classes from two or more of the teacher's series get series subheadings.
+ * A teacher with a site of his own in the collection (`ownSite`: a `voices` site whose select names
+ * him) gets a link to it under the heading (owner decision 5 of the 2026-12 replan).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { bySeries, chunkGroups, LIST_MAX, numParam, group, runSections, secId, sections, seriesTitle, pagePath, pagerHtml, PAGE_SIZE, pageTitle, partLabel, type Chunk, type Paging, type Sec } from '../../../framework/modules/util';
 import { GROUP_MIN } from '../../../framework/modules/outline';
-import { allSefarim, secName, sectionHref, seferPosition, teacherHref } from './sefer';
+import { allSefarim, LOOSE_MAX, ownSite, secName, sectionHref, seferPosition, teacherHref } from './sefer';
 
 interface Data {
   speaker: number;
@@ -153,10 +155,17 @@ const teacher: ModuleDef = {
       const link = `<p class="lt-part-link"><a href="${esc(sectionHref(ctx, sf.def.key, at.def))}"><span class="ui-en">Every teacher on ${secName(at.def)} →</span><span class="ui-he" lang="he" dir="rtl">כל המגידים על ${secName(at.def)} ←</span></a></p>`;
       const opts = { toolbar: false, cls: 'ms-course', x: (r: RecordingDetail) => partLabel(start.get(r.id) ?? 0) };
       const ser = bySeries(c.rows);
+      // A long section from three or more of his series (R' Deitsch's Megillas Esther, one chasidut.net
+      // series a year): the series are closed groups, so the section opens as a short list of them.
+      // Not inside the runs of a long page (`bucketed`), which would nest groups three deep.
+      const fold = ser.length >= 3 && c.rows.length > LOOSE_MAX && chunks.length <= 12;
       const list = ser.length > 1
         ? ser.map(([id, rs]) => {
           const se = id ? ctx.model.series.get(id) : undefined;
-          return `<div class="ms-sub"><h3 class="ms-subhead">${se ? seriesTitle(ctx, se) : ctx.t('other')}</h3>${ctx.list(rs, opts)}</div>`;
+          const head = se ? seriesTitle(ctx, se) : ctx.t('other');
+          return fold
+            ? group(head, ctx.list(rs, opts), { id: secId(`s-${s}-${sec}-`, id ?? 'none'), count: rs.length, level: 3, open: false })
+            : `<div class="ms-sub"><h3 class="ms-subhead">${head}</h3>${ctx.list(rs, opts)}</div>`;
         }).join('')
         : ctx.list(c.rows, opts);
       return { id: secId('s-', `${s}-${sec}`), label, count: all.length, body: list, links: link };
@@ -186,12 +195,14 @@ const teacher: ModuleDef = {
       const li = entries.map((e) => `<li><a href="${esc(e.href)}"><span class="ms-idx-t">${ctx.b((sfs[e.s] as (typeof sfs)[number]).def.name)}</span> <span class="ms-n">${num(e.count)}</span></a></li>`).join('');
       outline = `<section class="ms-outline"><h2>${ctx.t('lvl_book')}</h2><ul class="ms-index ms-outline-list">${li}</ul></section>`;
     }
-    if (!rows.length) return `${crumb}${pageHead(ctx, h1, sub)}${outline}`;
+    const own = ownSite(ctx, speaker);
+    const ownLink = own ? `<p class="lt-own"><a href="${esc(`/${own.slug}/`)}"><span class="ui-en">His own site</span><span class="ui-he" lang="he" dir="rtl">האתר שלו</span>: ${ctx.speakerHtml(speaker)} →</a></p>` : '';
+    if (!rows.length) return `${crumb}${pageHead(ctx, h1, sub)}${ownLink}${outline}`;
     const playAll = rows.some((r) => r.play) ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
     const why = paging.pages > 1 && paging.page === 1
       ? `<p class="ms-note" data-paged-why><span class="ui-en">${num(rows.length)} classes in the printed order, 200 a page; a section that crosses the page break is marked (continued).</span><span class="ui-he" lang="he" dir="rtl">${num(rows.length)} שיעורים בסדר הספר, 200 בעמוד; ענין שעובר לעמוד הבא מסומן (המשך).</span></p>`
       : '';
-    return `${crumb}${pageHead(ctx, h1, sub)}${outline}${why}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>${pagerHtml(ctx, paging)}`;
+    return `${crumb}${pageHead(ctx, h1, sub)}${ownLink}${outline}${why}<div data-ms-queue data-ms-course>${progress}${playAll}${parts}</div>${pagerHtml(ctx, paging)}`;
   },
 };
 export default teacher;

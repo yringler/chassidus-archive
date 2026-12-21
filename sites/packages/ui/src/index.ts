@@ -11,3 +11,4 @@ export type { KeyValueStorage } from './player/store';
 export { TltPlayer, defineTltPlayer } from './player/element';
 export { langSnippet, setUiLang, uiLang, langSwitchHtml } from './lang';
 export type { LangPolicy, UiLang } from './lang';
+export { STATS_ORIGIN, STATS_SNIPPET } from './stats';

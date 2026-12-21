@@ -1,6 +1,6 @@
 /**
  * `/taught/`: his courses by the Hebrew year he taught them (`class_date.taught_year`, a year a
- * source states: the HM audio file name for nearly all; unified `recordings.date_method`). One closed
+ * source states: the HM audio file name, a chasidut.net title or description; `class_date.method`). One closed
  * section per year, each course once with that year's sessions, linking the course page. Sessions
  * with no stated year are counted at the top and left out; the page never guesses a year.
  */
@@ -39,8 +39,8 @@ const taught: ModuleDef = {
       };
     });
     const intro = `<p class="kp-intro">${t2(
-      `${num(dated.length)} of his ${num(ctx.rows.length)} sessions carry the year they were given (from the recording's file name); the others are left out here. Latest first; each course is listed with that year's sessions.`,
-      `${num(dated.length)} מתוך ${num(ctx.rows.length)} שיעוריו נושאים את שנת אמירתם (משם קובץ ההקלטה); השאר אינם כאן. האחרונה ראשונה; כל קורס מופיע עם שיעורי אותה שנה.`,
+      `${num(dated.length)} of his ${num(ctx.rows.length)} sessions carry the year they were given (a year the source states: the recording's file name, title or description); the others are left out here. Latest first; each course is listed with that year's sessions.`,
+      `${num(dated.length)} מתוך ${num(ctx.rows.length)} שיעוריו נושאים את שנת אמירתם (שנה שהמקור מציין: בשם הקובץ, בכותרת או בתיאור); השאר אינם כאן. האחרונה ראשונה; כל קורס מופיע עם שיעורי אותה שנה.`,
     )}</p>`;
     return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(dated))}${intro}${sections(ctx, secs, { index: 'list', closed: true })}`;
   },

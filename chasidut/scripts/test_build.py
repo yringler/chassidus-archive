@@ -166,12 +166,16 @@ def test_r2():
     assert r2keys.key_for({'kind': 'video', 'id': 746}) == 'chasidutnet/audio/746.mp3'
     assert r2keys.key_for({'kind': 'audio', 'id': 68}) == 'chasidutnet/audio/a68.mp3'
     assert r2keys.public_url('chasidutnet/audio/a68.mp3') == r2keys.PUBLIC_BASE + 'chasidutnet/audio/a68.mp3'
+    import upload
+    assert upload.looks_mpeg(b'ID3\x04') and upload.looks_mpeg(b'\xff' + bytes(207) + b'\xff\xf3\x80\xc0')
+    assert not upload.looks_mpeg(b'<html><head>' + bytes(4000)) and not upload.looks_mpeg(bytes(4100))
     d = os.path.join(PROJ, 'data')
     if not os.path.exists(os.path.join(d, 'r2', 'manifest.json')):
         return
     rows = shards.read_shards(os.path.join(d, 'r2'))
     items = {r['key']: r for r in shards.read_shards(os.path.join(d, 'items'))}
     assert [r['key'] for r in rows] == sorted(items)
+    layout = r2keys.load_layout()
     hexre = {64: re.compile('[0-9a-f]{64}'), 32: re.compile('[0-9a-f]{32}')}
     keys = set()
     for r in rows:
@@ -185,7 +189,8 @@ def test_r2():
         if r['status'] != 'ok':
             assert r['r2_key'] == r['public_url'] == r['sha256'] == '' and r['bytes'] is None and r['error'], r['key']
             continue
-        assert r['r2_key'] == r2keys.key_for(it) and r['r2_key'].startswith(r2keys.PREFIX + 'audio/'), r['key']
+        # the current key: the layout map's once moved there, else the flat staging key
+        assert r['r2_key'] in (layout.get(r['key']), r2keys.key_for(it)) and r['r2_key'].startswith(r2keys.PREFIX), r['key']
         assert r['public_url'] == r2keys.public_url(r['r2_key'])
         assert r['bytes'] > 0 and hexre[64].fullmatch(r['sha256']) and hexre[32].fullmatch(r['md5']), r['key']
         assert r['uploaded_at'] and r['error'] == '', r['key']
@@ -430,6 +435,11 @@ def test_r2_layout_relocate():
             up2.progress[747]['r2_key'] = 'chasidutnet/audio/747.mp3'
             up2.layout = {747: 'gurari/x.mp3'}
             assert up2.relocate() == (0, 1) and 'gurari/x.mp3' not in fake.objs
+            # a destination holding other content is a conflict: nothing moves, nothing is deleted
+            fake.put_object('b', 'chasidutnet/x/747.mp3', b'ID3 other')
+            up2.layout = {747: 'chasidutnet/x/747.mp3'}
+            assert up2.relocate() == (0, 1) and 'chasidutnet/audio/747.mp3' in fake.objs
+            assert fake.objs['chasidutnet/x/747.mp3']['Body'] == b'ID3 other'
             # recopy: a source whose size or date changed in data/items is fetched again to the same key
             e = dict(p[746], source_modified='2015-01-01T00:00:00Z')
             assert not upload.changed_source({'mp3_bytes': e['source_bytes'], 'mp3_modified': ''}, e)

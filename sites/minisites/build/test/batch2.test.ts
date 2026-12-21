@@ -80,6 +80,26 @@ describe('events (the farbrengen rule)', () => {
     ]);
     expect(e.map((x) => [x.key, x.rows.length])).toEqual([['5740-03-19-9', 1], ['5740-03-19-9-2', 1], ['5740-03-19-c10', 2]]);
   });
+  it('reads event.key first: keyed rows join their event whatever their dates; parts by part_no, then series_pos', () => {
+    const d = { cal: ['cal:03-19'], cal_role: { 'cal:03-19': 'occasion' as const }, year: ['year:5776'] };
+    const k = (key: string, method: 'occasion_year' | 'occasion_upload_day' = 'occasion_year') => ({ event: { key, method } });
+    const e = ev([
+      row(1, { ...d, speaker_id: 47, part_no: 2, ...k('47:cal:03-19:5776') }),
+      row(2, { ...d, cal: [], speaker_id: 47, part_no: 1, ...k('47:cal:03-19:5776') }),
+      // Two speaker-less evenings with keys of their own stay apart (the old rule would merge them).
+      row(3, { ...d, series_pos: 2, ...k('0:cal:03-19:5776:2015-12-01', 'occasion_upload_day') }),
+      row(4, { ...d, series_pos: 1, ...k('0:cal:03-19:5776:2015-12-09', 'occasion_upload_day') }),
+      // Unkeyed HM parts of one speaker, date and year keep the HM rule: one evening.
+      row(5, { ...d, speaker_id: 41, part_no: 1, hm_paths: [[1, 10]] }),
+      row(6, { ...d, speaker_id: 41, part_no: 2, hm_paths: [[1, 10]] }),
+    ]);
+    const by = (id: string) => e.find((x) => x.rows.some((r) => r.id === id));
+    expect(by('t1')?.rows.map((r) => r.id)).toEqual(['t2', 't1']);
+    expect(by('t1')?.days).toEqual(['cal:03-19']);
+    expect(by('t3')).not.toBe(by('t4'));
+    expect(by('t5')?.rows.map((r) => r.id)).toEqual(['t5', 't6']);
+    expect(e).toHaveLength(4);
+  });
 });
 
 describe('today: occasion_min and multi-day yom tov', () => {

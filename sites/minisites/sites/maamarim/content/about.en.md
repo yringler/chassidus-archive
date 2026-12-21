@@ -18,4 +18,4 @@ Every recording in the archive that its catalog ties to a named maamar. Catalog 
 
 ## Sources
 
-**Heichal Menachem** (chassidus-content.com) and **Otzer HaChassidus** (otzerhachassidus.com), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/); other collections are on the [collections page](/).
+**Heichal Menachem** (chassidus-content.com), **Otzer HaChassidus** (otzerhachassidus.com) and **chasidut.net** (video.chasidut.net), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/); other collections are on the [collections page](/).

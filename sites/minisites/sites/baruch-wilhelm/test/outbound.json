@@ -911,6 +911,13 @@
    "pages": 1
   },
   {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k22hhi12a",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k24b41srh",
    "from": [
     "/baruch-wilhelm/parsha/vayeshev/"
@@ -1023,6 +1030,13 @@
    "pages": 1
   },
   {
+   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3mo1r9o8",
+   "from": [
+    "/baruch-wilhelm/parsha/tzav/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k3qsvrnwj",
    "from": [
     "/baruch-wilhelm/parsha/vayetzei/"
@@ -1061,13 +1075,6 @@
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k43vjba5q",
    "from": [
     "/baruch-wilhelm/parsha/emor/"
-   ],
-   "pages": 1
-  },
-  {
-   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/k43wjmhf9",
-   "from": [
-    "/baruch-wilhelm/parsha/tzav/"
    ],
    "pages": 1
   },
@@ -1458,13 +1465,6 @@
    "pages": 1
   },
   {
-   "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/ka27h7b88",
-   "from": [
-    "/baruch-wilhelm/parsha/tzav/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/p/ka4x549lz",
    "from": [
     "/baruch-wilhelm/parsha/yisro/"
@@ -1703,6 +1703,6 @@
  "source_links": {
   "otzerhachassidus.com": 166,
   "video.chasidut.net": 19,
-  "www.chabad.org": 91
+  "www.chabad.org": 92
  }
 }

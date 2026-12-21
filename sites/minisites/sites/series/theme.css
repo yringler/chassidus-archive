@@ -107,7 +107,7 @@ th[aria-sort="descending"] .sr-sortb::after { content: " ▼"; }
 .sr-tag, .sr-kind { font-size: var(--wa-font-size-xs); border: 1px solid var(--wa-color-surface-border); border-radius: 999px; padding: 0.05em 0.6em; color: var(--wa-color-text-quiet); white-space: nowrap; }
 .sr-has-gaps { color: var(--wa-color-warning-on-quiet, #8a4b00); font-weight: 600; }
 .sr-tnote { font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); margin-block: 0.3rem var(--wa-space-m); }
-.c-l { white-space: nowrap; }
+.c-l, .c-yr { white-space: nowrap; }
 .c-y progress { inline-size: 3.5rem; accent-color: var(--line); vertical-align: middle; margin-inline-end: 0.3rem; }
 @media (max-width: 48rem) {
   .sr-table, .sr-table tbody { display: block; border: 0; background: none; }
@@ -119,9 +119,9 @@ th[aria-sort="descending"] .sr-sortb::after { content: " ▼"; }
   .sr-table .sr-dot, .sr-table .c-y:empty { display: none; }
   .sr-table td::before { display: block; font-size: var(--wa-font-size-xs); color: var(--wa-color-text-quiet); }
   .c-sp::before { content: "Teacher"; } .c-l::before { content: "Language"; } .c-n::before { content: "Classes"; } .c-h::before { content: "Hours"; }
-  .c-a::before { content: "Avg. class, min"; } .c-g::before { content: "Missing parts"; } .c-y::before { content: "You"; }
+  .c-a::before { content: "Avg. class, min"; } .c-g::before { content: "Missing parts"; } .c-y::before { content: "You"; } .c-yr::before { content: "Years"; }
   [data-ui="he"] .c-sp::before { content: "מגיד שיעור"; } [data-ui="he"] .c-l::before { content: "שפה"; } [data-ui="he"] .c-n::before { content: "שיעורים"; } [data-ui="he"] .c-h::before { content: "שעות"; }
-  [data-ui="he"] .c-a::before { content: "שיעור ממוצע, דק׳"; } [data-ui="he"] .c-g::before { content: "חלקים חסרים"; } [data-ui="he"] .c-y::before { content: "אתם"; }
+  [data-ui="he"] .c-a::before { content: "שיעור ממוצע, דק׳"; } [data-ui="he"] .c-g::before { content: "חלקים חסרים"; } [data-ui="he"] .c-y::before { content: "אתם"; } [data-ui="he"] .c-yr::before { content: "שנים"; }
 }
 
 .sr-top { border-inline-start: 6px solid var(--line); padding-inline-start: var(--wa-space-m); margin-block: var(--wa-space-m); }
@@ -202,3 +202,13 @@ html[data-ui="he"] .sr-st.is-next .ms-row-main::before { content: "הבא בתו
   .sr-table tbody th, .sr-table tbody td { padding-block: 0.2rem; line-height: 1.35; }
   .sr-table td:nth-child(2) { white-space: nowrap; }
 }
+
+/* Cycle pages: one station per year (modules/cycle.ts). */
+.sr-years { list-style: none; }
+.sr-yr { display: grid; grid-template-columns: 6rem 1fr minmax(12rem, 18rem); align-items: center; gap: 0.25rem 1rem; padding: 0.45rem 0.25rem; border-block-end: 1px solid var(--wa-color-surface-border); }
+.sr-yr-a { font-weight: 600; font-size: var(--wa-font-size-l); }
+.sr-yr-m { color: var(--wa-color-text-quiet); font-size: var(--wa-font-size-s); }
+.sr-yr-p { margin: 0; }
+.sr-yr-p progress { accent-color: var(--line); }
+@media (max-width: 40rem) { .sr-yr { grid-template-columns: 1fr; } }
+.sr-passnav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin-block: var(--wa-space-s); }

@@ -2,8 +2,9 @@
  * Through the year: the rows that carry a `cal` sid (the day or occasion a class is for).
  *   `/moadim/`        by month (a day's month is its subject parent; a month sid is the month itself;
  *                     the named Shabbosos have no parent and come last), each day with its count
- *   `/moadim/:cal/`   one day: its classes, Yiddish and Hebrew side by side; the course a class
- *                     belongs to is linked from the class (lib.ts `courses`)
+ *   `/moadim/:cal/`   one day: its classes, Yiddish and Hebrew side by side (rows with no language
+ *                     below them), by course or chasidut.net series; the day's farbrengens last in
+ *                     each column, each linking to its place on `/farbrengens/`
  * A row on two days is on both pages.
  */
 import type { RecordingDetail } from '@tlt/data/types';
@@ -74,7 +75,7 @@ const mod: ModuleDef = {
     const nav = (x: Day | undefined) => (x ? { href: dayHref(ctx, x), label: dayLabel(ctx, x) } : null);
     const sub = `${d.month ? `${monthHtml(ctx, d.month)}${SEP}` : ''}${ctx.statsHtml(d.rows)}`;
     const back = `<p class="gp-links"><a href="${esc(`${ctx.base}/moadim/`)}">${bi('All the days', 'כל הימים')}</a>${SEP}<a href="/moadim/">${bi('The day with every teacher: the moadim collection', 'היום אצל כל מגידי השיעור: אוסף המועדים')} →</a></p>`;
-    return `${pageHead(ctx, dayLabel(ctx, d), sub)}${back}${columnsHtml(ctx, d.rows)}${prevNext(ctx, nav(ds[i - 1]), nav(ds[i + 1]))}`;
+    return `${pageHead(ctx, dayLabel(ctx, d), sub)}${back}${columnsHtml(ctx, d.rows, { farbrengens: true })}${prevNext(ctx, nav(ds[i - 1]), nav(ds[i + 1]))}`;
   },
 };
 export default mod;

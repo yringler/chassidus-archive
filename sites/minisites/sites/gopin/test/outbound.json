@@ -9,7 +9,7 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 130
+   "pages": 153
   },
   {
    "href": "/hemshechim/samach-vav/",
@@ -47,6 +47,13 @@
    "pages": 1
   },
   {
+   "href": "/hemshechim/samach-vav/m/ki-savo-ushavsa/",
+   "from": [
+    "/gopin/samach-vav/ki-savo-ushavsa/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/hemshechim/samach-vav/m/lulav-vaarava/",
    "from": [
     "/gopin/samach-vav/lulav-vaarava/"
@@ -61,6 +68,20 @@
    "pages": 1
   },
   {
+   "href": "/hemshechim/samach-vav/m/usfartem/",
+   "from": [
+    "/gopin/samach-vav/usfartem/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vaydaber-kedoshim/",
+   "from": [
+    "/gopin/samach-vav/vaydaber-kedoshim/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/hemshechim/samach-vav/m/vayechulu/",
    "from": [
     "/gopin/samach-vav/vayechulu/"
@@ -68,9 +89,37 @@
    "pages": 1
   },
   {
+   "href": "/hemshechim/samach-vav/m/vayeitzei/",
+   "from": [
+    "/gopin/samach-vav/vayeitzei/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayishlach/",
+   "from": [
+    "/gopin/samach-vav/vayishlach/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayiten-lecha/",
+   "from": [
+    "/gopin/samach-vav/vayiten-lecha/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/hemshechim/samach-vav/m/vayomer-lech-lecha/",
    "from": [
     "/gopin/samach-vav/vayomer-lech-lecha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/veavraham-zaken/",
+   "from": [
+    "/gopin/samach-vav/veavraham-zaken/"
    ],
    "pages": 1
   },
@@ -102,7 +151,7 @@
     "/gopin/moadim/01-10/",
     "/gopin/moadim/01-15/"
    ],
-   "pages": 23
+   "pages": 34
   },
   {
    "href": "/tanya/",
@@ -489,12 +538,12 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 130
+   "pages": 153
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 924,
+  "distinct": 1186,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1001791",
    "https://archive.shiurim.torahlearningtools.com/r/1001792",
@@ -506,6 +555,7 @@
  "source_links": {
   "chassidus-content.com": 321,
   "otzerhachassidus.com": 1,
-  "www.chabad.org": 2
+  "video.chasidut.net": 262,
+  "www.chabad.org": 3
  }
 }

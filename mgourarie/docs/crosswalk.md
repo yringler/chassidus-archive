@@ -1,6 +1,6 @@
 # Crosswalk: which Telegram recordings the archive already has
 
-`scripts/crosswalk.py` decides, for each of the 186 catalogued messages, whether the same recording is already in the archive: a gurari Drive file (R' Gourarie's own archive, which links on to chassidus.com and unified/), or a chassidus.com (HM) item directly. Results are in `data/crosswalk/archive/` (one row per message) and `data/crosswalk/summary.json`. A matched message is a link in the catalog, not a new upload.
+`scripts/crosswalk.py` decides, for each of the 186 catalogued messages, whether the same recording is already in the archive: a gurari Drive file (the archive R' Gourarie's students keep of his classes, which links on to chassidus.com and unified/), or a chassidus.com (HM) item directly. Results are in `data/crosswalk/archive/` (one row per message) and `data/crosswalk/summary.json`. A matched message is a link in the catalog, not a new upload.
 
 [V] marks a fact checked on the data of 2026-12-16. [E] marks an estimate or inference.
 

@@ -1,51 +1,68 @@
 /**
- * farbrengen `site:sit`: `/sit/`, every complete farbrengen of an hour or more (with a speaker
- * named), grouped by length and newest first in each group: the list behind the home page's
- * "Sit down". About 390 evenings on one page: each length band a closed group (`g-band<n>`, C2).
- * Past 400 evenings the owner's rule (AGENTS.md "Pagination and counts") wants the length bands as
- * pages of their own; the build warns when that happens.
+ * farbrengen `site:sit` (farbrengen.md, "Replan 2026-12" §3 and owner decision 4):
+ *  - `/sit/` (no var): the "Sit down" button, which picks only evenings that play on the site,
+ *    and one door per length band with its count.
+ *  - `/sit/<band>/` (`3h`, `2h`, `1h`): every complete farbrengen of the band with a speaker named,
+ *    newest first, by decade and year (a year grid and closed decade groups); an evening that does
+ *    not play here is marked "on video.chasidut.net".
  * params: none.
  */
-import { pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import type { Bilingual } from '@tlt/data/types';
+import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { unsplitLists } from '../../../framework/modules/outline';
-import { group, LIST_MAX, secAllButton } from '../../../framework/modules/util';
-import { eventList, longEvents, pair, type Ev } from './_lib';
+import { byYearDesc, decades, eventList, longEvents, pair, playsHere, rowsOf, sitBox, yearHtml, type Ev } from './_lib';
 
-const BANDS: [number, number, string, string][] = [
-  [3 * 3600, Infinity, 'Three hours and more', 'שלוש שעות ויותר'],
-  [2 * 3600, 3 * 3600, 'Two to three hours', 'שעתיים עד שלוש'],
-  [3600, 2 * 3600, 'One to two hours', 'שעה עד שעתיים'],
+const BANDS: { key: string; lo: number; hi: number; en: string; he: string }[] = [
+  { key: '3h', lo: 3 * 3600, hi: Infinity, en: 'Three hours and more', he: 'שלוש שעות ויותר' },
+  { key: '2h', lo: 2 * 3600, hi: 3 * 3600, en: 'Two to three hours', he: 'שעתיים עד שלוש' },
+  { key: '1h', lo: 3600, hi: 2 * 3600, en: 'One to two hours', he: 'שעה עד שעתיים' },
 ];
 
-interface Item { band: number; e: Ev }
-interface SitPage { items: Item[] }
-
-function items(ctx: SiteCtx): Item[] {
-  const all = longEvents(ctx);
-  return BANDS.flatMap(([lo, hi], band) => all.filter((e) => e.secs >= lo && e.secs < hi).sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || b.secs - a.secs).map((e) => ({ band, e })));
+function bandEvents(ctx: SiteCtx, key: string): Ev[] {
+  const b = BANDS.find((x) => x.key === key);
+  if (!b) return [];
+  return longEvents(ctx).filter((e) => e.secs >= b.lo && e.secs < b.hi).sort((a, c) => (c.year ?? 0) - (a.year ?? 0) || c.secs - a.secs);
 }
 
-const bandHtml = (b: number) => { const x = BANDS[b] as [number, number, string, string]; return pair(x[2], x[3]); };
+function bandHref(ctx: SiteCtx, key: string): string | null {
+  return ctx.href('site:sit', () => true, { band: key });
+}
 
 const sit: ModuleDef = {
   name: 'site:sit',
   pages(route, ctx) {
-    const all = items(ctx);
-    if (all.length > LIST_MAX) unsplitLists(ctx).push({ path: route.path, rows: all.length });
-    const title = route.title ?? { en: 'Sit down', he: 'שבו' };
-    return [{ path: route.path, vars: {}, title, data: { items: all } satisfies SitPage }];
+    if (!route.path.includes(':band')) return [{ path: route.path, vars: {}, title: route.title ?? { en: 'Sit down', he: 'שבו' } }];
+    return BANDS.filter((b) => bandEvents(ctx, b.key).length).map((b) => ({ path: route.path.replace(':band', b.key), vars: { band: b.key }, title: { en: b.en, he: b.he } satisfies Bilingual, data: b.key }));
   },
   render(page, route, ctx) {
-    const d = page.data as SitPage;
-    const all = longEvents(ctx);
-    const body = BANDS.map((_, b) => {
-      const evs = d.items.filter((x) => x.band === b).map((x) => x.e);
-      const n = all.filter((e) => e.secs >= BANDS[b]![0] && e.secs < BANDS[b]![1]).length;
-      return evs.length && n ? group(bandHtml(b), eventList(ctx, evs, { who: true, when: true, year: true }), { id: `g-band${b}`, count: evs.length, level: 2, open: false }) : '';
-    }).join('');
-    const sub = pair(`${num(all.length)} complete farbrengens of an hour or more. Open one and press “Play the whole evening”.`, `${num(all.length)} התוועדויות שלמות של שעה ויותר. פתחו אחת ולחצו „נגן את כל ההתוועדות”.`);
-    return `${pageHead(ctx, ctx.b(route.title ?? page.title), sub)}<p class="ms-secs-bar">${secAllButton(ctx)}</p>${body}`;
+    if (page.data === undefined) {
+      const all = longEvents(ctx);
+      const doors = BANDS.map((b) => {
+        const evs = bandEvents(ctx, b.key);
+        const h = bandHref(ctx, b.key);
+        if (!evs.length || !h) return '';
+        const here = evs.filter(playsHere).length;
+        return `<li><a href="${esc(h)}"><span class="fb-d-t">${pair(b.en, b.he)}</span><span class="fb-d-n">${num(evs.length)} ${pair('farbr.', 'התווע׳')} <span class="fb-d-r">· ${num(here)} ${pair('play here', 'מתנגנות כאן')}</span></span></a></li>`;
+      }).join('');
+      const sub = pair(`${num(all.length)} complete farbrengens of an hour or more, by length.`, `${num(all.length)} התוועדויות שלמות של שעה ויותר, לפי אורך.`);
+      const self = ctx.href('site:sit') ?? `${ctx.base}/sit/`;
+      return `${pageHead(ctx, ctx.b(route.title ?? page.title), sub)}${sitBox(ctx, self, '')}<section class="fb-bands"><h2>${pair('By length', 'לפי אורך')}</h2><ul class="fb-days fb-band-doors">${doors}</ul></section>`;
+    }
+    const key = page.data as string;
+    const evs = bandEvents(ctx, key);
+    const here = evs.filter(playsHere).length;
+    const sub = `${num(evs.length)} ${pair('farbrengens', 'התוועדויות')} · ${num(rowsOf(evs).length)} ${pair('recordings', 'הקלטות')} · ${num(here)} ${pair('play here', 'מתנגנות כאן')}`;
+    const ys = byYearDesc(evs);
+    const body = evs.length > 12
+      ? decades(ctx, ys, (yrs, lv) => yrs.map(([y, l]) => `<section class="fb-yr-block" id="y${y ?? 'none'}"><h${lv} class="fb-yr-h">${yearHtml(y)}</h${lv}>${eventList(ctx, l, { who: true, when: true })}</section>`).join(''))
+      : eventList(ctx, evs, { who: true, when: true, year: true });
+    const i = BANDS.findIndex((b) => b.key === key);
+    const nb = (j: number) => {
+      const b = BANDS[j];
+      const h = b ? bandHref(ctx, b.key) : null;
+      return b && h ? { href: h, label: pair(b.en, b.he) } : null;
+    };
+    return `${pageHead(ctx, ctx.b(page.title), sub)}<p class="fb-note">${pair('Open one and press “Play the whole evening”. Evenings marked “on video.chasidut.net” do not play here yet.', 'פתחו אחת ולחצו „נגן את כל ההתוועדות”. התוועדויות המסומנות „ב-video.chasidut.net” עדיין אינן מתנגנות כאן.')}</p>${body}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
   },
 };
 export default sit;

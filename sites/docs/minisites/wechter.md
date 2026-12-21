@@ -277,8 +277,8 @@ Built 2026-12-17 against the data build current that day (`sites/dist/data/v1`, 
 |---|---|---:|---:|
 | `/` | `site:home`: hero, 7 doors, the year strip (5774–5785 and "Not dated", each count linking its year page), start here, the long courses | | 1 |
 | `/tanya/…` | as before, + `/tanya/igeres-hateshuva/:n/` (ch. 1, 7, 11) | 114 | |
-| `/torah-or/`, `/torah-or/:n/`, `/torah-or/more/` | `site:toc`, `site:section` (`group: "series"`), `site:groups` | 181: 17 sections, largest Megillas Esther 36; 6 with no section on `more/` | 19 |
-| `/likkutei-torah/`, `/likkutei-torah/:n/` | `site:toc`, `site:section` | 205: 23 sections, largest Re'eh 34; none without a section, so no `more/` | 24 |
+| `/torah-or/` | `site:handoff` (2026-12-18; was `site:toc`, `/torah-or/:n/` and `/torah-or/more/`) | hands off to the likkutei-torah site: 181 in 15 of that site's sections (it folds some of the data's sections), each with his count and a link to that section there (see "Hand-off to likkutei-torah") | 1 |
+| `/likkutei-torah/` | `site:handoff` (2026-12-18; was `site:toc` and `/likkutei-torah/:n/`) | the same: 206 in 22 sections | 1 |
 | `/parsha/`, `/parsha/:n/` | `site:toc` and `site:section` with `facet: "parsha"`, `group: "work"` | 596 in 50 parshiyos under 5 Chumashim; largest Bereishis 37 | 51 |
 | `/likkutei-sichos/…`, `/likkutei-sichos/more/` | kept; `more/` is `site:groups` by `parsha` | 25 volumes (178); `more/` 80 (64 with a parsha) | 27 |
 | `/sefarim/…`, Sefer HaMaamarim and Melukat | kept; `/sefarim/` links Torah Or and Likkutei Torah to their tocs (it finds the `site:toc` route); new `/sefarim/sefer-hamaamarim/more/` (3) and `/sefarim/sefer-hamaamarim-melukat/more/` (12) | | |
@@ -299,7 +299,7 @@ Home doors (each count equals the header of the page it opens): Tanya 114, Maama
 
 **The doors of a year page** (`/years/` `doors`; first match wins, so each row is in one): Tanya; Torah Or and Likkutei Torah; Likkutei Sichos; Maamarim; Derech Mitzvosecha; other sefarim; talks and farbrengens (the rest).
 
-**Linking to the likkutei-torah site** (that site's replan, decision 5). The likkutei-torah site is still pinned to hm + otzer until the chasidut maamar join (its decision 2), so it holds none of his 364 chasidut Torah Or / Likkutei Torah rows: linking there in place of these pages would hide them. So this site keeps its own Torah Or and Likkutei Torah tocs, and links the other where the other is the better view: each toc links `/likkutei-torah/torah-or/` or `/likkutei-torah/lt/` ("by maamar, every teacher"), and each section page links the same section there (`elsewhere`, only for `level: parsha` sections that an hm or otzer row carries, since the site has no page for the others). Each `/parsha/:n/` links the parsha mini-site's page of that parsha. When the likkutei-torah site takes chasidut and these rows have `piece_sid`, the section pages here could become a short list linking there.
+**Linking to the likkutei-torah site** (that site's replan, decision 5). *Superseded on 2026-12-18 by "Hand-off to likkutei-torah" below; kept as the record of the first build.* The likkutei-torah site was still pinned to hm + otzer until the chasidut maamar join (its decision 2), so it holds none of his 364 chasidut Torah Or / Likkutei Torah rows: linking there in place of these pages would hide them. So this site keeps its own Torah Or and Likkutei Torah tocs, and links the other where the other is the better view: each toc links `/likkutei-torah/torah-or/` or `/likkutei-torah/lt/` ("by maamar, every teacher"), and each section page links the same section there (`elsewhere`, only for `level: parsha` sections that an hm or otzer row carries, since the site has no page for the others). Each `/parsha/:n/` links the parsha mini-site's page of that parsha. When the likkutei-torah site takes chasidut and these rows have `piece_sid`, the section pages here could become a short list linking there.
 
 ### Deviations from the plan
 
@@ -336,3 +336,21 @@ Home doors (each count equals the header of the page it opens): Tanya 114, Maama
 
 
 **Owner, 2026-12-17:** his Torah Or / Likkutei Torah classes belong on the likkutei-torah site. Once that site is built with chasidut.net, `/torah-or/` and `/likkutei-torah/` here hand off to it instead of repeating it (likkutei-torah decision 5); `/parsha/` keeps linking both.
+
+## Hand-off to likkutei-torah (2026-12-18)
+
+Done to the owner's note above, once the likkutei-torah site took chasidut.net (likkutei-torah.md, "Built 2026-12"). Data build `50fba61154c0e76f`; 1,609 rows / 825 h, unchanged; 369 pages (473 before the hand-off on this data).
+
+**What changed.**
+- `/torah-or/` and `/likkutei-torah/` are a new site module, `site:handoff` (`modules/handoff.ts`). Each says that the sefer, maamar by maamar with every teacher, is on the Torah Or and Likkutei Torah site, and lists the parts and sections he taught in that site's order. A section line shows his count (not a link) and a link that names its own count: "every teacher, by maamar: 217 →" opens that site's section page, whose header counts the same 217. Under the heading: that site's table of contents ("every teacher (1,296)"), his own run there ("His 387 classes on Torah Or and Likkutei Torah there, in the printed order" → `/likkutei-torah/teachers/82/`, which counts 387), and `/parsha/`. The counts come from the other site's own placement code (`likkutei-torah/modules/sefer.ts`) run over its own `select`, so they are the numbers its pages show. A row of the work that the other site does not place in that sefer would be listed on the hand-off page itself; none is today.
+- Gone: `/torah-or/:n/`, `/torah-or/more/`, `/likkutei-torah/:n/` (41 pages).
+- `/parsha/` keeps linking both (`/torah-or/`, `/likkutei-torah/`). `/parsha/:n/` keeps listing his rows by sefer; where a Torah Or or Likkutei Torah group used to link this site's section page, it now links the section page on the likkutei-torah site that holds those rows (`handoff: "likkutei-torah"` on the route; label "every teacher, by maamar (N)", N that page's count).
+- **Maamarim door and `/maamarim/`:** with `piece_sid` on his chasidut.net rows, the door would have counted 701, most of them Torah Or and Likkutei Torah maamarim, under the sub-label "Sefer HaMaamarim, Melukat, Kuntresim". To keep the door saying where it goes, `/maamarim/` and `/maamarim/:piece/` drop `piece:torah_or:*` and `piece:likkutei_torah:*` (and the two works leave `owners`), the door's `where` excludes them, and the page's intro says those maamarim are under Torah Or and Likkutei Torah. The door is **319** (336 on 12-17: 17 HM / otzer Torah Or and Likkutei Torah maamar rows moved out with the rest). *For owner review:* the alternative is to keep them and relabel the door.
+- `/sefarim/` finds the hand-off route for Torah Or and Likkutei Torah (`modules/index.ts` `tocHref` also looks for `site:handoff`).
+
+**Every row still reaches a page.** Checked on the built HTML of both sites: all 1,609 rows are on a page of this site. Of his 387 Torah Or and Likkutei Torah rows, 327 are on a page of this site's taxonomy (`/parsha/:n/` 320, `/courses/` 7). The other 60 (rows with no `parsha`: Megillas Esther, Rosh Hashanah, Shir HaShirim and the like) are on this site only on `/years/`, `/yiddish/` and calendar pages; each reaches a page of its sefer on the likkutei-torah site through an explicit link from its parent: `/torah-or/` or `/likkutei-torah/` here → that site's section page → the maamar page, his group (`#t82`).
+
+**Checks (2026-12-18):** as in likkutei-torah.md "Built 2026-12": `check:consumable` (no failure in `mini/wechter`), `check:pages`, `check:links` (0 broken), `check:mini -- --no-shots`, `outbound:mini --site wechter`; `test/modules.test.ts` passes. `find dist/mini/wechter -type d -name page`: `yiddish`, `years/5777`, `years/5785`, `years/undated`.
+
+
+**Owner, 2026-12-18:** Torah Or and Likkutei Torah maamarim stay off `/maamarim/` (its door counts Sefer HaMaamarim, Melukat and Kuntresim only); they live on the likkutei-torah site.

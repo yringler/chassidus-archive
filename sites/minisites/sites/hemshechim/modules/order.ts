@@ -111,15 +111,19 @@ export function placed(ctx: SiteCtx, key: string): Placed {
       const n = courseName.get(c);
       if (n === undefined || r.series_id < n) courseName.set(c, r.series_id);
     }
-    // Course order: rows no maamar claims last; two rows of one series by their place there (`series_pos`:
-    // the hemshech's maamarim in `Subject.ord`, then class, then part); else maamar, then the class (unit)
-    // as it comes, its order, part number, ordinal.
+    // Course order: rows no maamar claims last; then the maamar (the row's `hemshech`, in the order of
+    // hemshechim.json); inside a maamar, two rows of one series by their place there (`series_pos`: the
+    // maamar section's `ord`, then the run (class year) where a maamar's parts repeat, then part), else the
+    // class (unit) as it comes, its order, part number, ordinal. Since data commit 16110a6 every hemshech
+    // maamar has its section and `series_pos` orders repeated runs, so `series_pos` alone gives the same
+    // order on today's data (checked: identical output with `series_pos` first); the maamar stays first
+    // only so that the comparator is total whatever a series' positions say.
     const sortRows = (a: RecordingDetail, b: RecordingDetail) => {
       const ia = idx.get(a.id) ?? -1;
       const ib = idx.get(b.id) ?? -1;
       if ((ia < 0) !== (ib < 0)) return ia < 0 ? 1 : -1;
-      if (a.series_id && a.series_id === b.series_id && a.series_pos !== undefined && b.series_pos !== undefined) return a.series_pos - b.series_pos;
       if (ia !== ib) return ia - ib;
+      if (a.series_id && a.series_id === b.series_id && a.series_pos !== undefined && b.series_pos !== undefined) return a.series_pos - b.series_pos;
       const ua = a.units[0]?.uid ?? null;
       const ub = b.units[0]?.uid ?? null;
       if (ua !== null && ua === ub) return orderIn(a, ua) - orderIn(b, ub);

@@ -9,7 +9,174 @@
     "/series/404.html",
     "/series/c/"
    ],
-   "pages": 251
+   "pages": 333
+  },
+  {
+   "href": "/farbrengen/",
+   "from": [
+    "/series/how/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-chaim-shalom/farbrengens/",
+   "from": [
+    "/series/how/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-chaim-shalom/halacha/",
+   "from": [
+    "/series/how/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/",
+   "from": [
+    "/series/cycle/tanya-igeres-hakodesh-58/",
+    "/series/cycle/tanya-igeres-hateshuva-58/",
+    "/series/cycle/tanya-kuntres-acharon-58/"
+   ],
+   "pages": 6
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5769/",
+   "from": [
+    "/series/c/p30933229090/",
+    "/series/c/p49777538493/",
+    "/series/c/p591278897730/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5770/",
+   "from": [
+    "/series/c/p171630802317/",
+    "/series/c/p176262226986/",
+    "/series/c/p455992329786/"
+   ],
+   "pages": 6
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5771/",
+   "from": [
+    "/series/c/p261873124305/",
+    "/series/c/p317730691543/",
+    "/series/c/p587741123338/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5772/",
+   "from": [
+    "/series/c/p1082060432626/",
+    "/series/c/p246648602982/",
+    "/series/c/p363427327398/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5773/",
+   "from": [
+    "/series/c/p1003523445234/",
+    "/series/c/p1020969125965/",
+    "/series/c/p435082684854/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5774/",
+   "from": [
+    "/series/c/p126791924822/",
+    "/series/c/p317906624204/",
+    "/series/c/p64357335425/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5775/",
+   "from": [
+    "/series/c/p1088807078994/",
+    "/series/c/p170754980043/",
+    "/series/c/p360672800496/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5776/",
+   "from": [
+    "/series/c/p133672896441/",
+    "/series/c/p507058633229/",
+    "/series/c/p799947894891/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5777/",
+   "from": [
+    "/series/c/p129788330313/",
+    "/series/c/p3621284640/",
+    "/series/c/p5956348795/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5778/",
+   "from": [
+    "/series/c/p1007517771966/",
+    "/series/c/p1077795897849/",
+    "/series/c/p401614108769/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5779/",
+   "from": [
+    "/series/c/p1083690663687/",
+    "/series/c/p123485456848/",
+    "/series/c/p234364086455/"
+   ],
+   "pages": 5
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5780/",
+   "from": [
+    "/series/c/p694749460649/",
+    "/series/c/p846765529450/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5781/",
+   "from": [
+    "/series/c/p388386068661/",
+    "/series/c/p572690880008/",
+    "/series/c/p721707929556/"
+   ],
+   "pages": 3
+  },
+  {
+   "href": "/reb-chaim-shalom/tanya/5782/",
+   "from": [
+    "/series/c/p607670906022/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-sholom-ber/",
+   "from": [
+    "/series/how/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/tanya/",
+   "from": [
+    "/series/how/"
+   ],
+   "pages": 1
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -18,12 +185,12 @@
     "/series/404.html",
     "/series/c/"
    ],
-   "pages": 251
+   "pages": 333
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 9834,
+  "distinct": 12988,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1000",
    "https://archive.shiurim.torahlearningtools.com/r/1000266",
@@ -33,7 +200,8 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3657,
-  "otzerhachassidus.com": 1
+  "chassidus-content.com": 3693,
+  "otzerhachassidus.com": 1,
+  "video.chasidut.net": 3124
  }
 }

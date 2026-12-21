@@ -37,7 +37,9 @@ recordings stage calls `apply` once its rows are built. Rules, counts and exampl
 
 2. Sections from the recording's piece (`rid_sections`, pieces stage, rid level, like the d1-8 year sections):
      hemshech       a Samach-Vav or Ayin-Beis recording placed on a maamar of data/vocab/hemshechim.json gets that
-                    maamar's section `sec:<hemshech work>:<maamar key>` (level `maamar`, label from the vocab)
+                    maamar's section `sec:<hemshech work>:<maamar key>` (level `maamar`, label from the vocab).
+                    Every maamar of the vocab has its section subject, also one no HM or otzer recording is placed
+                    on (2026-12-18: Samach-Vav `vayishlach`, taught only on chasidut.net)
      piece_vocab    a Kuntres Acharon recording whose piece opens with the words works.json `piece_sections` lists
                     gets that siman (`להבין איך הקורא` -> `sec:tanya/kuntres_acharon:1`)
      piece_peer     a recording with no section of its piece's work, where every other recording of the piece that
@@ -74,6 +76,7 @@ import collections
 import re
 
 import norm as N
+import text_fields
 
 LEVELS = ('volume', 'rebbe', 'year', 'book', 'parsha', 'hilchos', 'maamar', 'front_matter', 'named', 'chapter',
           'os', 'siman', 'seif', 'mishna')
@@ -196,7 +199,10 @@ def refine(V, d, title, labels=(), file_name=None):
             continue
         if any(x.startswith(f'sec:{w}:') and not _NUMBERED.match(x) for x in secs):
             continue                     # front matter too (`סיכום על דף השער – פרק ב'`): the number is the class's part
-        nums = set(numbers_named(V, title, w))
+        # a work with section_words reads its opening division the same way subjects.fill_from_title did
+        # (`מאמר ה פרק ג - מאמר ו` is 5 and 6, not 5: 2026-12-18), else a division word anywhere
+        sw = (V.works.get(w) or {}).get('section_words')
+        nums = set(text_fields.numbered_division(title, sw) if sw else []) or set(numbers_named(V, title, w))
         if nums and nums < have:
             secs = {x for x in secs if not (x.startswith(f'sec:{w}:') and _NUMBERED.match(x) and
                                            int(x.rsplit(':', 1)[1]) not in nums)}
@@ -409,6 +415,11 @@ def rid_sections(placed, vocab, out, rec_sections, works, agree, words_of):
         sid = hemshech_section(w, mk)
         new[sid] = (m['he'], m.get('en'), f'work:{w}', i)
         adds[rid].append((sid, 'hemshech'))
+    # every maamar of the vocab has its section, whether or not an HM or otzer recording is placed on it: a maamar
+    # only another source teaches (Samach-Vav וישלח יעקב: three chasidut.net classes, none here) still needs its
+    # section and `ord` (2026-12-18, hemshechim site data gap 1)
+    for (_hk, mk), (w, m, i) in sorted(pos.items(), key=lambda kv: (kv[1][0], kv[1][2])):
+        new.setdefault(hemshech_section(w, mk), (m['he'], m.get('en'), f'work:{w}', i))
     # piece_vocab: works.json piece_sections (opening words -> number)
     table = []
     for wid, x in works.items():

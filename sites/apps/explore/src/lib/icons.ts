@@ -18,10 +18,13 @@ import check from '@tlt/ui/icons/check.svg?raw';
 import chevronDown from '@tlt/ui/icons/chevron-down.svg?raw';
 
 const fix = (svg: string) => svg.replace('<svg ', '<svg aria-hidden="true" focusable="false" width="1em" height="1em" ');
+// The phone menu's three bars: not in @tlt/ui's set, so it is written here in the same style (stroke, currentColor).
+const menu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 
 export const ICON = {
   back: fix(back),
   close: fix(close),
+  menu: fix(menu),
   external: fix(external),
   language: fix(language),
   moon: fix(moon),

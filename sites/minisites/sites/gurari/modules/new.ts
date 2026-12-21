@@ -88,7 +88,7 @@ const newest: ModuleDef = {
       const d = page.data as OutlinePage;
       const sweep = ctx.rows.filter((r) => r.teacher?.drive_modified_at && !addedDate(r)).length;
       const why = sweep ? { en: ` ${num(sweep)} files were re-uploaded together on 9–10 March 2026, so when they were first added is not known.`, he: ` ${num(sweep)} קבצים הועלו מחדש יחד ב־9–10 במרץ 2026, ולכן לא ידוע מתי נוספו לראשונה.` } : { en: '', he: '' };
-      const note = `<p class="ms-note">${bi(`Classes by the date they were added to the teacher's Drive: ${num(d.rows.length)} of ${num(ctx.rows.length)}, by year.${why.en} The rest are in the collections.`, `שיעורים לפי התאריך שבו נוספו לדרייב של המגיד שיעור: ${num(d.rows.length)} מתוך ${num(ctx.rows.length)}, לפי שנה.${why.he} השאר באוספים.`)}</p>`;
+      const note = `<p class="ms-note">${bi(`Classes by the date they were added to the students' Drive: ${num(d.rows.length)} of ${num(ctx.rows.length)}, by year.${why.en} The rest are in the collections.`, `שיעורים לפי התאריך שבו נוספו לדרייב של המגיד שיעור: ${num(d.rows.length)} מתוך ${num(ctx.rows.length)}, לפי שנה.${why.he} השאר באוספים.`)}</p>`;
       const head = pageHead(ctx, ctx.b(title), `${bi('Newest first', 'החדשים קודם')}${SEP}${oneTeacher(ctx, ctx.statsHtml(d.rows))}`);
       const years = outlineHtml(ctx, { ...d, chunks: [], paging: { ...d.paging, pages: 1 }, heading: ctx.b({ en: 'By the year they were added', he: 'לפי שנת ההוספה' }) });
       const loose = d.chunks.flatMap((c) => c.rows);
@@ -109,8 +109,8 @@ const newest: ModuleDef = {
     const sweep = ctx.rows.filter((r) => r.teacher?.drive_modified_at && !addedDate(r)).length;
     const why = sweep ? { en: ` ${num(sweep)} files were re-uploaded together on 9–10 March 2026, so when they were first added is not known.`, he: ` ${num(sweep)} קבצים הועלו מחדש יחד ב־9–10 במרץ 2026, ולכן לא ידוע מתי נוספו לראשונה.` } : { en: '', he: '' };
     const note = year
-      ? `<p class="ms-note">${bi(`Classes added to the teacher's Drive in ${year}: ${num(all.length)}.`, `שיעורים שנוספו לדרייב של המגיד שיעור בשנת ${year}: ${num(all.length)}.`)}</p>`
-      : `<p class="ms-note">${bi(`Classes by the date they were added to the teacher's Drive: ${num(all.length)} of ${num(ctx.rows.length)}.${why.en} The rest are in the collections.`, `שיעורים לפי התאריך שבו נוספו לדרייב של המגיד שיעור: ${num(all.length)} מתוך ${num(ctx.rows.length)}.${why.he} השאר באוספים.`)}</p>`;
+      ? `<p class="ms-note">${bi(`Classes added to the students' Drive in ${year}: ${num(all.length)}.`, `שיעורים שנוספו לדרייב של המגיד שיעור בשנת ${year}: ${num(all.length)}.`)}</p>`
+      : `<p class="ms-note">${bi(`Classes by the date they were added to the students' Drive: ${num(all.length)} of ${num(ctx.rows.length)}.${why.en} The rest are in the collections.`, `שיעורים לפי התאריך שבו נוספו לדרייב של המגיד שיעור: ${num(all.length)} מתוך ${num(ctx.rows.length)}.${why.he} השאר באוספים.`)}</p>`;
     const head = pageHead(ctx, ctx.b(year ? { en: `${title.en} · ${year}`, he: `${title.he} · ${year}` } : title), `${bi('Newest first', 'החדשים קודם')}${SEP}${oneTeacher(ctx, ctx.statsHtml(all))}`);
     return `${head}${trailHtml(ctx, trail)}${note}${year ? '' : feedLine(ctx, feed)}${paged}${langChips(ctx, all)}<div data-ms-queue data-ms-filterable${shard}>${playAll}${body}</div>${pagerHtml(ctx, paging)}`;
   },

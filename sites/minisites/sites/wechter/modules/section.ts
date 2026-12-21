@@ -18,7 +18,9 @@
  * Or, in place of `work`, a facet: `facet: "parsha"` (as `site:toc`). One page per subject of the facet
  * that has rows (`:n` its key), its rows in closed groups by `group`:
  *   "work"  the row's top-level `work` (the sefer), largest first, rows with none last; each group links
- *           the sefer's section pages its rows sit on (their `section`, where a `site:section` route has it)
+ *           the sefer's section pages its rows sit on (their `section`, where a `site:section` route has it);
+ *           with `handoff: "<slug>"`, where this site has no such page, the section pages of that site
+ *           that hold the group's rows (the likkutei-torah site, for Torah Or and Likkutei Torah)
  * then prev / next in the facet's order (parent, then `Subject.ord`) and the `elsewhere` links.
  */
 import type { PageSpec } from '../../../build/context';
@@ -33,6 +35,7 @@ import type { Bilingual } from '@tlt/data/types';
 import type { RouteConfig } from '../../../build/config';
 import { facetTree } from './toc';
 import { seriesBody } from './groups';
+import { sectionLinks } from './handoff';
 
 /** Rows in series order (`series_pos`) where every row has one; else the framework's class order. */
 export function seriesOrder(rows: RecordingDetail[]): RecordingDetail[] {
@@ -86,7 +89,10 @@ function facetRender(page: PageSpec, route: RouteConfig, ctx: SiteCtx, facet: st
   const secs: Sec[] = keys.map((k) => {
     const rs = seriesOrder(by.get(k) ?? []);
     const own = [...new Set(rs.flatMap((r) => r.section))].map((x) => [x, ownSectionHref(ctx, x)] as const).filter(([, h]) => h);
-    const links = own.map(([x, h]) => `<a class="ry-back" href="${esc(h as string)}">${ctx.b({ he: 'כל שיעוריו על', en: 'All his classes on' })} ${ctx.subjectHtml(x)} <span class="ry-arr" aria-hidden="true">→</span></a>`).join(' ');
+    let links = own.map(([x, h]) => `<a class="ry-back" href="${esc(h as string)}">${ctx.b({ he: 'כל שיעוריו על', en: 'All his classes on' })} ${ctx.subjectHtml(x)} <span class="ry-arr" aria-hidden="true">→</span></a>`).join(' ');
+    // `handoff`: the sefer's section page on that site, where this site has none (Torah Or, Likkutei Torah).
+    const ho = typeof p['handoff'] === 'string' ? p['handoff'] : null;
+    if (!links && ho) links = sectionLinks(ctx, ho, rs).map((l) => `<a class="ry-back" href="${esc(l.href)}">${l.label}: ${ctx.b({ he: `כל המגידים, לפי מאמר (${num(l.n)})`, en: `every teacher, by maamar (${num(l.n)})` })} <span class="ry-arr" aria-hidden="true">→</span></a>`).join(' ');
     return { id: secId('w-', k ?? 'none'), label: k ? ctx.subjectHtml(k) : ctx.b({ he: 'בלי ספר', en: 'No sefer' }), count: rs.length, hours: ctx.stats(rs).h, body: seriesBody(ctx, rs), ...(links ? { links } : {}) };
   });
   const sibs = facetSubjects(ctx, facet);

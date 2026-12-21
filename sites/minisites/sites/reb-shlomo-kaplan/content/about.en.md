@@ -9,14 +9,15 @@ Reb Shlomo Kaplan teaches Chassidus slowly, one text at a time: a maamar of the 
 His recordings in the archive, arranged as courses: one page per text he taught, its sessions in order, with the hours.
 
 - **[In English](/reb-shlomo-kaplan/english/)** and **[in Yiddish](/reb-shlomo-kaplan/yiddish/)**: his courses in one language, by sefer.
-- **[Sefarim](/reb-shlomo-kaplan/sefarim/)**: Sefer HaMaamarim Melukat by volume, Derech Mitzvosecha by mitzva, Hemshech Samach-Vav in the hemshech's order, Torah Or and Likkutei Torah by parsha, Likkutei Sichos by volume, and the kuntresim, hadranim and Toras Menachem.
+- **[Sefarim](/reb-shlomo-kaplan/sefarim/)**: Sefer HaMaamarim Melukat by volume, Derech Mitzvosecha by mitzva, Hemshech Samach-Vav in the hemshech's order, Torah Or (with his 5776 run through it) and Likkutei Torah by parsha, Likkutei Sichos by volume, the kuntresim, hadranim and Toras Menachem, and Tanya (Likkutei Amarim) by chapter.
 - **[By parsha](/reb-shlomo-kaplan/parsha/)**: his maamarim and sichos on each parsha; the week's parsha is one click from the home page.
-- **[Through the year](/reb-shlomo-kaplan/year/)**: his farbrengens by year, the festival talks, and every class tied to a day.
+- **[Farbrengens](/reb-shlomo-kaplan/farbrengens/)**: every farbrengen, by occasion and year.
+- **[Through the year](/reb-shlomo-kaplan/year/)**: month by month, his talks for the festivals and days, and every class tied to a day; and [by the year he taught](/reb-shlomo-kaplan/taught/).
 
 Where he taught a text in both languages, or twice through, the course page shows each as its own track. Session numbers are the source's; where a number is missing, the page says so. Where other teachers taught the same maamar, a link leads to all of them in the [Maamarim](/maamarim/) collection.
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus.com), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source site.
+Recordings from **Heichal Menachem** (chassidus.com) and **chasidut.net**, through the unified archive catalog. Where both sites hold the same recording, it is listed once. Every recording links to its page on the source site; all rights stay with the source site.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

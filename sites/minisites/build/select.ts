@@ -20,6 +20,8 @@
  *                                     null never matches
  *   {"taught_year": year | [years] | null}  `class_date.taught_year` (the Hebrew year the class was
  *                                     given, as its source states it); null = a row with none
+ *   {"pass": key | [keys] | "*" | null}  `pass.key` (the pass through a work the class is in, compared whole,
+ *                                     never split): `"*"` = a row with any pass, null = a row with none
  *
  * The top-level object may also carry `sources` (default DEFAULT_SOURCES: hm, otzer and chasidut),
  * `extra_sources` (added to it) and `include_copies` (default false: canonical rows only).
@@ -46,7 +48,8 @@ export type Expr =
   | { cycle: 'regular' | 'leap' }
   | { class_kind: ClassKind | null | (ClassKind | null)[] }
   | { lt: [string, number] }
-  | { taught_year: number | null | (number | null)[] };
+  | { taught_year: number | null | (number | null)[] }
+  | { pass: string | null | (string | null)[] };
 
 export interface Selection {
   sources?: Src[];
@@ -61,7 +64,7 @@ const SCALAR_COLUMNS = new Set([
   'id', 'src', 'title', 'speaker_id', 'lang', 'spoken_lang', 'l', 'duration_s', 'part_no', 'piece_sid', 'piece_method',
   'series_id', 'canonical', 'xmatch_tier', 'dead', 'transcript', 'download',
 ]);
-const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle', 'class_kind', 'lt', 'taught_year']);
+const OPS = new Set(['all', 'any', 'not', 'has', 'eq', 'in', 'like', 'occasion', 'delivered', 'speaker', 'src', 'lang_en', 'cycle', 'class_kind', 'lt', 'taught_year', 'pass']);
 const NUMERIC_COLUMNS = new Set(['duration_s', 'part_no', 'speaker_id']);
 const CLASS_KINDS = new Set<ClassKind | null>(['summary', 'supplement', 'course_part', null]);
 const TOP_KEYS = new Set(['sources', 'extra_sources', 'include_copies']);
@@ -152,6 +155,10 @@ export function validateExpr(e: unknown, path = 'select'): void {
     case 'taught_year':
       if (!many(v).length || !many(v).every((x) => x === null || Number.isInteger(x))) throw new Error(`${path}.taught_year: expected a year, a list of years, or null`);
       return;
+    case 'pass':
+      if (!many(v).length || !many(v).every((x) => x === null || (typeof x === 'string' && x !== '')))
+        throw new Error(`${path}.pass: expected a pass key, a list of them, "*" or null`);
+      return;
   }
 }
 
@@ -228,6 +235,15 @@ export function compile(e: Expr, env: EvalEnv = {}): Pred {
     case 'taught_year': {
       const set = new Set(many(v as number | null));
       return (r) => set.has(r.class_date?.taught_year ?? null);
+    }
+    case 'pass': {
+      const vals = many(v as string | null);
+      const any = vals.includes('*');
+      const set = new Set(vals.filter((x) => x !== '*'));
+      return (r) => {
+        const k = r.pass?.key ?? null;
+        return (any && k !== null) || set.has(k);
+      };
     }
   }
   throw new Error(`unknown operator ${op}`);

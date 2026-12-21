@@ -40,10 +40,12 @@ So when a recording is on one chapter of a range, or on a particular sicha, that
 | method | rule | [V] rows | example |
 |---|---|---|---|
 | `title_narrow` | The folder is a numbered range and the title names a subset of it. Keep only the subset; never add a chapter the folder lacks. Not applied to the Rambam, and not when the row also has a named (front-matter) section of the work. | 63 (Kuntres HaAvoda 58) | `פרק ה - 4` (Kuntres HaAvoda folder `פרק א - פרק ז`) → `sec:kuntres_haavoda:5` |
-| `title` | A division word anywhere in the title, for a work with `section_words`, when the row has no section of the work. Or a named part of a work in `title_sections`. | 116 (row 24: +6 introductions) |
+| `title` | A division word anywhere in the title, for a work with `section_words`, when the row has no section of the work. Or a named part of a work in `title_sections`. (The opening-word rule, `text_fields.numbered_division`, runs earlier, in the subjects title fill, and records no `section_method`: see "Kuntres uMaayan: the maamar before the perek" below.) | 116 (row 24: +6 introductions); 104 in the build of 2026-12-18, the same before and after that day's fix |
 | `file_range` | Row 24: a work with a Latin `section_words` entry whose HM file name gives a range holding every numbered section the row has: the rest of the range. | 10 rows (22 sids) | `סעיף א - #1`, file `…_seif_1-3_…` → se'ifim 2, 3 added | `Kuntres Inyono … (Seif 15-16)` → seifim 15, 16; `אור התורה שיר השירים ד"ה הגידה לי` → `sec:or_hatorah:shir_hashirim` |
 | `ls_sicha` | Likkutei Sichos: the volume the title names, when the facets carry none or several. | 93 | `Likutei Sichos Chelek 27 (1) Bechukosei` → `sec:likkutei_sichos:v27` |
 | `hemshech` | A Samach-Vav or Ayin-Beis recording placed on a maamar of `vocab/hemshechim.json` gets that maamar's section `sec:<work>:<maamar key>` (level `maamar`). | 1,508 | `המשך תרס"ו ד"ה כי עמך – חלק ד` → `sec:hemshech_samach_vav:ki_imcha` |
+
+Since 2026-12-18 every maamar of `vocab/hemshechim.json` has its section subject and `ord`, whether or not an HM or otzer recording is placed on it (`sections.rid_sections`; test `test_rid_sections_every_vocab_maamar`). The one it added is `sec:hemshech_samach_vav:vayishlach` (וישלח יעקב, `ord` 12, 0 HM / 0 otzer rows): chasidut.net has three classes on it (Gopin's c-54d, c-54k, c-54w), which had no section to sit on and fell to the end of his series. 75 Samach-Vav sections and 43 pieces after it moved one place in `ord`; no recording changed. Subjects 4,631 → 4,632.
 | `piece_vocab` | A Kuntres Acharon recording whose piece opens with words that `works.json` `piece_sections` lists gets that siman. | 14 | `קונטרס אחרון ד"ה הוכח תוכיח` → siman 9 |
 | `piece_peer` | No section of the piece's work, and every other recording of the piece that has one has the same single numbered section. | 1 | `קונטרס אחרון ד"ה הנה לא טוב השמועה` → siman 8 |
 
@@ -68,8 +70,38 @@ The 5 Kuntres Acharon rows left are pieces (`דוד זמירות`, `ע"ח שער
 What it gets wrong:
 
 - A title naming a chapter that is really the class's part narrows wrongly. The front-matter guard catches `תניא סיכום על דף השער – פרק ב'`; other such titles may remain.
-- Kuntres uMaayan rows naming two maamarim (`ג וד`) keep both (12 rows). This is right: they span two.
+- Kuntres uMaayan rows naming two maamarim (`ג וד`) keep both (12 rows). This is right: they span two. Since 2026-12-18 two more do (`מאמר ג פרק ג - מאמר ד`, `מאמר ה פרק ג - מאמר ו`): 14 rows.
 - Hadran se'ifim are not read (26 rows): their titles name no se'if.
+
+### Kuntres uMaayan: the maamar before the perek (2026-12-18)
+
+**What was wrong.** Reb Leibel's English Kuntres uMaayan course (series 56059, HM category 600, `/reb-leibel/courses/600/`) played perek-first: Mamar 1 Perek 1, Mamar 2 Perek 1, Mamar 3 Perek 1, Mamar 8 Perek 1, … then every Perek 2. The site was right to order by `placements.series_pos`, and `series_order.member_order` (`section_class_part`) was right to put the section first. The section was wrong. In `subjects.fill_from_title` the generic title rule (`extract_title`: `פרק|סימן|חלק|chapter|perek N`) ran first, and because `works.json` marks `kuntres_umaayan` `numbered`, it read `Mamar 7 Perek 1-2` as `sec:kuntres_umaayan:1` and `:2`. In this work section N is maamar N (owner decision 5, [maamarim.md](maamarim.md)). The opening-word rule (`section_words`, `text_fields.numbered_division`, already tested on `Mamar 7 Perek 1-2` → 7) only ran when no numbered section was set, so it never fired on these rows. The same happened on two Yiddish rows of 30673: `מאמר ג (קיצור פרק ב) - 1` got maamar 2, and `מאמר ה פרק ג - מאמר ו - 1` got maamar 3.
+
+**The rules now.**
+
+- `subjects.fill_from_title`: for a work with `section_words`, `numbered_division` runs before the generic rule; when it returns numbers they are the section and the generic rule is skipped. The opening division word names the section, and a later `פרק` / `Perek` is a part of it.
+- `text_fields.numbered_division`: after the opening numbers, any other word (`פרק ג`, `(קיצור פרק ב)`) is a sub-unit and is skipped until the division word comes again; that word's number ends a range, as a title range does elsewhere (at most 20): `מאמר ה פרק ג - מאמר ו` → 5, 6; `מאמר ג פרק ג - מאמר ד` → 3, 4; `אות א - אות ב` → 1, 2 (it read 1 before).
+- `sections.refine` `title_narrow` reads a `section_words` work's title with `numbered_division` too (its docstring already said so; the code used `division_anywhere`, which stops at the first other word and would have narrowed 5, 6 back to 5).
+- **Source-backed section.** HM's English course has a folder per maamar, `Mamar 1` … `Mamar 8` (categories 56061–56068 under 56059), which mapped to nothing (`seg_type` `piece`, method `none`). The subjects fold now maps a label that is only a work's division word and its numbers (`text_fields.division_label`: `Mamar 3` → 3, `מאמר ב` → 2; not a range folder that repeats the word, `אות א - אות ו`, `מאמר א - מאמר ו`) under a work with `section_words` to that numbered section: `seg_type` `section`, `sids` `sec:kuntres_umaayan:N`, `subject_sources.method` `section_word` (tier A). The English rows now get the maamar from their folder, so the title fill no longer runs for them (their `from_title:section` flag is gone); the title rule above is the fallback for rows with no such folder (the Yiddish 30673).
+
+Tests: `scripts/test_text_fields.py` `test_english` (`Mamar 1 Perek 2` → 1), `test_sub_unit` (the three titles above and more), `test_division_label`.
+
+**[V] What changed** (build of 2026-12-18 against the committed data before it):
+
+| measure | before | after |
+|---|---|---|
+| recordings whose `section` changed | | 22: 18 English (56059, rid 19566 included), 3 Yiddish (1233 → 3, 1234 → 3, 4, 1240 → 5, 6), 1 Etz HaChaim (1245 `אות א - אות ב` → 1, 2) |
+| recordings that only lost `from_title:section` (section unchanged, now from the folder) | | 4 (11863, 11900, 11903, 11904) |
+| `placements.series_pos` changed | | 28 (20 in 56059, 8 in 30673) |
+| `subject_sources` rows with method `none` (`summary.json`) | 2,679 | 2,671 (the 8 `Mamar N` folders are `section_word`) |
+| `subjects.hm_categories_piece` | 2,445 | 2,437 |
+| Kuntres uMaayan rows with more than one maamar | 15 | 14 |
+| series 56059 `end_section`, `sections_covered` | `:4`, 4 | `:8`, 8 |
+| classes that break another's run in a series (`classes-courses.md` "Order inside a series") | 14 (12 in 56059) | 3 (1 in 56059) |
+
+Nothing else moved: no change in `classes/`, `courses/`, `recording_facts/`, `pieces/`; `subjects/` changed only the counts and `hm_sources` of the eight Kuntres uMaayan maamar sections and the count of `sec:kuntres_etz_hachaim:2` (3 → 4, rid 1245). Etz HaChaim and Kuntres Inyana keep their sections, except 1245, which now carries both its אותיות.
+
+56059 now plays in HM's own order of category 600 (`category_positions` 1–21), with rid 19566 (`Kuntres uMayon`, a duplicate of 11864 in folder `Mamar 1`, no position in it) at 7, the end of maamar 1. 30673 plays in its file order 1–22 (positions 11–19 were 13, 11, 12, 14, 19, 15, 16, 17, 18).
 
 ### Row 24 (2026-12-14): se'if ranges from file names, and introductions
 

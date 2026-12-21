@@ -124,8 +124,8 @@ describe('the /download page on the fixture', () => {
 
   it('allows its inline script and the manifest fetch in the CSP', () => {
     const csp = /Content-Security-Policy: (.+)/.exec(headers)![1]!;
-    expect(csp).toContain(`connect-src 'self' ${AUDIO};`);
+    expect(csp).toContain(`connect-src 'self' ${AUDIO} https://stats.torahlearningtools.com;`);
     const scripts = [...html.matchAll(/<script>([^]*?)<\/script>/g)].length;
-    expect(scripts).toBe(3); // language, colour scheme, download
+    expect(scripts).toBe(4); // language, colour scheme, page views, download
   });
 });

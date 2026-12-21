@@ -1,21 +1,27 @@
 /**
  * series' comparison pages. `by: "work"` → `/sefer/:work/`: every course on one sefer in one
  * table (hours, classes, average class, language, gaps), the 20 h courses first and the
- * shorter ones below. `by: "speaker"` → `/teacher/:speaker/`: one teacher's courses.
+ * shorter ones below. `by: "speaker"` → `/teacher/:speaker/`: one teacher's courses; over 20
+ * entries, by sefer in closed groups under an index. An entry is a course or a yearly cycle (one
+ * row for a teacher's passes through one sefer, lib.ts entries).
  * Without the path var the route is the index of values (seferim or teachers) with counts.
  * params: by: "work" | "speaker".
  */
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hours, num } from '../../../framework/shared/format';
-import { allCourses, params, scriptTag, seferHref, teacherHref, t2, T, workKey, type Course } from './lib';
-import { courseTable, totals } from './table';
+import { secId, sections, type Sec } from '../../../framework/modules/util';
+import { entries, params, scriptTag, seferHref, teacherHref, t2, T, workKey, type Course } from './lib';
+import { courseTable, tableNote, totals } from './table';
+
+/** A teacher with more entries than this gets them by sefer, in closed groups. */
+const GROUPED = 20;
 
 type By = 'work' | 'speaker';
 
 function groups(ctx: SiteCtx, by: By): Map<string, Course[]> {
   return ctx.cache(`sr:groups:${by}`, () => {
     const m = new Map<string, Course[]>();
-    for (const c of allCourses(ctx)) {
+    for (const c of entries(ctx)) {
       const k = by === 'work' ? c.work : c.speaker !== null ? String(c.speaker) : null;
       if (k === null) continue;
       m.set(k, [...(m.get(k) ?? []), c]);
@@ -82,6 +88,19 @@ const shelf: ModuleDef = {
     const intro = b === 'work'
       ? ctx.b({ en: 'The courses on this sefer side by side: how long each is, how long its classes are, its language, and whether its recording set has gaps in the part numbers. Sort by any column.', he: 'הקורסים על ספר זה זה לצד זה: אורך כל קורס, אורך השיעורים, השפה, והאם חסרים חלקים בהקלטות. אפשר למיין לפי כל עמודה.' })
       : ctx.b({ en: 'This teacher’s courses of 10 hours or more.', he: 'הקורסים של מגיד שיעור זה, 10 שעות ומעלה.' });
+    if (b === 'speaker' && cs.length > GROUPED) {
+      // Many entries: by sefer, closed groups under an index; inside each, the 20 h entries first.
+      const ws = new Map<string | null, Course[]>();
+      for (const c of cs) ws.set(c.work, [...(ws.get(c.work) ?? []), c]);
+      const secs: Sec[] = [...ws].sort((x, z) => (x[0] === null ? 1 : 0) - (z[0] === null ? 1 : 0) || z[1].length - x[1].length).map(([w, xs]) => ({
+        id: secId('g-', w ? w.replace(/^work:/, '') : 'other'), label: w ? ctx.subjectHtml(w) : ctx.t('other'), count: xs.length,
+        body: courseTable(ctx, [...xs.filter((c) => c.long), ...xs.filter((c) => !c.long)], { hide: ['teacher'], note: false }),
+      }));
+      const back = ctx.href('site:shelf', (p) => p['by'] === b);
+      const up = back ? `<p class="sr-up"><a href="${esc(back)}">${ctx.b({ en: 'All teachers', he: 'כל מגידי השיעור' })}</a></p>` : '';
+      const note = `<p class="sr-intro">${ctx.b({ en: `This teacher’s ${num(cs.length)} courses of 10 hours or more (${num(long.length)} of 20 hours or more), by sefer. A yearly cycle is one row for his passes through the sefer, one a year.`, he: `${num(cs.length)} הקורסים של מגיד שיעור זה, 10 שעות ומעלה (${num(long.length)} של 20 שעות ומעלה), לפי ספר. מחזור שנתי הוא שורה אחת למחזורים שלו על הספר, אחד בשנה.` })}</p>`;
+      return `${pageHead(ctx, nameHtml(ctx, b, k), `${totals(ctx, cs)}`)}${note}${sections(ctx, secs, { index: 'list', closed: true })}${tableNote(ctx)}${up}${scriptTag(ctx)}`;
+    }
     const t1 = long.length ? `<h2>${ctx.b({ en: 'Courses of 20 hours or more', he: 'קורסים של 20 שעות ומעלה' })}</h2>${courseTable(ctx, long, b === 'speaker' ? { hide: ['teacher'] } : {})}` : '';
     // The shorter courses: open when they are the only table, else a closed fold as on the home page.
     const sh = `<h2>${ctx.b({ en: 'Shorter courses (10–20 hours)', he: 'קורסים קצרים יותר (10–20 שעות)' })} <span class="ms-n num">${num(short.length)}</span></h2>`;

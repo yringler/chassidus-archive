@@ -16,53 +16,41 @@
   "lost":"neither mp3 nor mp4 answered 200 at capture (2026-12-17)"
  },
  "totals":{
-  "items":480,
-  "bytes":4120212952,
-  "gb":4.12,
-  "hours":286.7
+  "items":12096,
+  "bytes":188480838897,
+  "gb":188.48,
+  "hours":7771.1
  },
  "by_status_method":{
   "ok_copy":{
-   "items":478,
-   "bytes":4112221824,
-   "gb":4.11,
-   "hours":286.2
+   "items":12064,
+   "bytes":187726632219,
+   "gb":187.73,
+   "hours":7744.0
   },
   "ok_from_mp4":{
-   "items":2,
-   "bytes":7991128,
-   "gb":0.01,
-   "hours":0.5
+   "items":32,
+   "bytes":754206678,
+   "gb":0.75,
+   "hours":27.1
   },
   "lost":{
    "items":8,
    "bytes":0,
    "gb":0.0,
    "hours":1.4
-  },
-  "pending_copy":{
-   "items":11586,
-   "bytes":0,
-   "gb":0.0,
-   "hours":7457.7
-  },
-  "pending_from_mp4":{
-   "items":30,
-   "bytes":0,
-   "gb":0.0,
-   "hours":26.6
   }
  },
  "statuses":{
-  "ok":480,
+  "ok":12096,
   "failed":0,
   "lost":8,
-  "pending":11616
+  "pending":0
  },
  "first_upload":"2026-12-17T20:58:34Z",
- "last_upload":"2026-12-17T21:03:37Z",
- "progress_lines":481,
- "retried_items":0,
- "worker_seconds":1358,
+ "last_upload":"2026-12-17T23:43:23Z",
+ "progress_lines":18225,
+ "retried_items":25,
+ "worker_seconds":68700,
  "copy_size_differs_from_capture":0
 }

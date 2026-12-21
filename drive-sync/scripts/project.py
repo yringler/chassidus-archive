@@ -12,7 +12,9 @@ sync.json:
    "r2_prefix": "gurari/",                 # every key the sync writes or deletes starts with this
    "artist": "Rabbi Gurari",               # ID3 TPE1
    "album_format": ["{series_clean}", "{collection}"],  # ID3 TALB; see album()
-   "public_base_url": "https://chassidus.torahlearningtools.com/"}  # optional: public route to the bucket root
+   "public_base_url": "https://chassidus.torahlearningtools.com/",  # optional: public route to the bucket root
+   "speaker": {"name_en": "...", "name_he": "...", "slug": "..."}}  # optional, not read here: how the sites name a
+                                           # speaker with no unified row (baras); `slug` keeps his URL when the name changes
 
 `--project` accepts a folder name under the monorepo root or a path to the folder.
 """

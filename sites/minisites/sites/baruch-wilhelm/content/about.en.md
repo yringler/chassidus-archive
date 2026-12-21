@@ -20,4 +20,4 @@ What you have heard is kept in this browser and marks your place in each course.
 
 ## Sources
 
-Every recording is from [Otzar HaChassidus](https://otzerhachassidus.com/), and every one has its own page in the [archive](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).
+The recordings are from [Otzar HaChassidus](https://otzerhachassidus.com/), with some of his short talks, most of them in Yiddish, from chasidut.net (video.chasidut.net); every one has its own page in the [archive](https://archive.shiurim.torahlearningtools.com/speakers/1587-rabbi-boruch-wilhelm).

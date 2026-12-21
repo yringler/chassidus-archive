@@ -66,10 +66,11 @@ export const LANGS: Record<string, [string, string]> = { he: ['Hebrew', 'עבר�
 export const SRCS: Record<string, [string, string]> = {
   hm: ['Heichal Menachem', 'היכל מנחם'],
   otzer: ['Otzer HaChassidus', 'אוצר החסידות'],
-  gurari: ['Rabbi Gourarie’s archive', 'ארכיון הרב גורארי'],
-  baras: ['Rabbi Baras’s archive', 'ארכיון הרב בראס'],
+  gurari: ['Rabbi Gourarie’s students’ archive', 'ארכיון תלמידי הרב גורארי'],
+  baras: ['Rabbi Baras’s students’ archive', 'ארכיון תלמידי הרב בראס'],
   zichronos: ['Zichronos of the Rebbe', 'זכרונות פון רבי׳ן'],
-  mgourarie: ['Rabbi Gourarie’s Telegram channel', 'ערוץ הטלגרם של הרב גורארי'],
+  mgourarie: ['Bais Levi Yitzchok of Pomona’s Telegram channel', 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
+  chasidut: ['chasidut.net', 'חסידות.נט'],
 };
 export const DURS: [string, string][] = [
   ['Under 10 min', 'עד 10 דק׳'],

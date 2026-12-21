@@ -94,7 +94,7 @@ Concept items 1 (with `order`), 2, 4. Specific: per series the canonical member 
 
 ## Replan 2026-12 (pending owner review)
 
-**Status: a plan, pending owner review. No site code has changed.** The site stays pinned to hm + otzer (`site.json` `sources_note`) until the owner decides. chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)); this section replans the site for it. The owner's direction (INGESTING.md §6): with growth this large, replan: keep what works, add what's new, or take a fresh look where the new data calls for it.
+**Status: accepted 2026-12-17 and built 2026-12-18 (see "Built 2026-12" below).** Written while the site was pinned to hm + otzer. chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)); this section replans the site for it. The owner's direction (INGESTING.md §6): with growth this large, replan: keep what works, add what's new, or take a fresh look where the new data calls for it.
 
 **Recommendation: extend, and fix what a course is in the data.** The site's model still holds: a course is one teacher's ordered run through a text, shown as a rail with a place-keeper. The 96 hm/otzer courses fit it, and so do some of the new ones. What breaks is the assumption that every series is a course. A chasidut.net "series" is a site category or subcategory: one Tanya chapter across ten years, a halacha subject, a farbrengen occasion, a box of specials. Only 4 of the 54 new 20 h "courses" are runs through a text. The real courses chasidut.net adds are **passes** (`pass`: one pass through a work in one year), and 64 of the 67 passes are R' Chaim Shalom Deitch's yearly Tanya cycle. So: keep the site and its pages, take passes and course-shaped series as courses, show a teacher's yearly passes on one work as a **cycle**, and leave out the rest. A field, set upstream, decides which series counts as a course; the site does not judge from names.
 
@@ -231,3 +231,52 @@ The site keeps the 10 h and 20 h thresholds and the `select` list of course ids 
 6. **Build now or wait?** Recommendation: **wait for upstream items 1 and 2.** Without them the site would have to decide from category names what a course is, which AGENTS.md forbids, or take passes apart by their key.
 
 **Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
+
+## Built 2026-12
+
+Built 2026-12-18 to the accepted replan above, on data build `50fba61154c0e76f` (commit 7b3f57b's data). The `sources` pin and `sources_note` are gone: the site reads hm, otzer and chasidut (the default), canonical rows only, without `chasidut_stub` and `chasidut_deleted` rows.
+
+**What a course is** (`modules/lib.ts` `courseKeyOf`, `allCourses`): a row with a `pass` belongs to its pass (`RecordingDetail.course`, `method` `pass`; the `courses.json` object of that id); any other row to its series when the series is a course (`seriesIsCourse`: hm/otzer `kind` `series`; chasidut only `Series.shape` `course`). Passes sharing `pass.cycle` (two or more) are a cycle. `pass.key` is compared whole, never split; the cycle URL is `pass.cycle` slugged (`cycleSlug`).
+
+**Counts** (as the plan measured them, with `Series.shape` in place of the hand-picked stand-in):
+
+| | 20 h or more | 10–20 h |
+|---|---:|---:|
+| hm series | 47 | 49 |
+| otzer series | 46 | 22 |
+| chasidut series (`shape` `course`) | 3 | 9 |
+| passes (each on its own) | 23 | 21 (+23 under 10 h, pages only) |
+| **catalogue entries** | **100** (96 series, 3 cycles, 1 single pass) | **84** (80 series, 4 cycles) |
+
+Hero: 119 courses, 9,716 classes, 6,732 h, 23 teachers (each pass counted). 7 cycles (R' Deitch 6, R' Yoel Kahn Shaar HaYichud 1; R' Kaplan's Torah Or 5776 is a single pass). 243 course pages (176 series, 67 passes); 332 HTML files. `select` names the 96 series and 23 pass keys of 20 h or more (9,716 rows).
+
+**Routes**: `/` (hero; continue; catalogue by sefer in closed groups with the language/length filters; Yearly cycles; Teachers; Shorter courses by sefer, 23 closed groups; What counts as a course); `/c/:series/` (series as before; a pass: classes in `pass.pos` order under chapter headings from `section`, the year, links to the cycle, the years before and after, and for R' Deitch's Tanya parts `/reb-chaim-shalom/tanya/<year>/`); `/cycle/:cycle/` (new `site:cycle`: a station per year with classes, hours, chapters reached of the work's child sections, a heard bar; his other cycles); `/sefer/`, `/sefer/:work/` (a cycle is one row); `/teacher/`, `/teacher/:speaker/` (over 20 entries: by sefer in closed groups; R' Deitch 29 entries, R' Yoel Kahn 40); `/how/` (new `site:how`: the prose page plus `#course`, the rule, counts by `Series.shape` and links to reb-chaim-shalom halacha/farbrengens/tanya, tanya, farbrengen, reb-sholom-ber). Course tables gain a Years column (`pass.year`, a cycle's span, else `class_date.taught_year`). `select` gains `{"pass": key | [keys] | "*" | null}` (`build/select.ts`, tested).
+
+**Deviations from the plan.**
+- Shorter entries are 84, not 88 (the plan's rough count). A cycle is a 20 h entry when one of its passes is 20 h or more.
+- Pass labels read `pass.work` and `pass.year`, not the course object's `name` / `name_en` (data gap 1 below).
+- chasidut series courses have no units: their classes are their `RecordingDetail.course` (a maamar or section course), else one run in series order; no gaps are counted, since chasidut `part_no` restarts in each maamar. Before this, each row was its own class and `check:consumable` R5 failed on 8 pages.
+- The 804 chasidut rows joined to HM/otzer courses (`RecordingDetail.course`) do not change the site: its courses are series and passes, and those rows' series are chasidut series of other shapes.
+
+**Data gaps found.**
+1. `courses.json` pass objects: `name` / `name_en` name the year before `year` / `pass.year` on 64 of 67 passes (e.g. `pass:tanya/likkutei_amarim:58:5772` is named "Likkutei Amarim 5771", 5769 "5782"). Fix in the chasidut pass-course names.
+2. ~~chasidut series rows carry no `units` (class groups); the Or HaTorah run (`c-aeesv992`, 190 rows) also has no `course`, so its maamarim are not told apart and it shows as one run.~~ **Fixed 2026-12-18** for the Or HaTorah run (data commit 16110a6: `piece_sid` 146 of 190, `course` 149); see "Follow-up 2026-12-18". 41 of its rows still have no maamar or section.
+3. Of the otzer series absorbed by passes, the rows left outside any pass (e.g. 6 of 1003566's 145) are under 10 h and reach no course page.
+
+**Checks** (2026-12-18): `build:mini` all sites; minisites vitest 115/115; `test:checks` 22/22; `check:consumable` 0 cells above baseline; `check:pages` 0 lists over 2 pages; `check:links` 0 broken; `check:mini` pass; `outbound:mini` written. `series/test/check.mjs`: 333 pages, 4,217 internal hrefs, 0 broken; 100 catalogue entries, 23 on Likkutei Amarim; 177 courses and 7 cycles whose classes and hours match their pages. `find dist/mini/series -type d -name page`: 9 course pages, none past page 2.
+
+### Follow-up 2026-12-18 (data commit 16110a6)
+
+Built on `dist/data/v1` build `bfe5e39d7cbe5352`: 119 courses, 9,716 classes, 6,732 h, unchanged.
+
+**The Or HaTorah run `c-aeesv992`** (190 rows; `course` on 149: 146 by `piece`, 3 by `section`). The site already took a chasidut class from `RecordingDetail.course`, but it gathered every row of one course into one class wherever it sat in the series, and every row with none into one untitled class: 19 classes, among them בשעה שהקדימו with 28 parts from three runs and one untitled class of 41 rows from nine subjects. Now (`modules/lib.ts` `buildCourse`, `classKey`):
+- **A chasidut class is a run** of consecutive rows in series order with one course (key `<classKey>@<n>`). A maamar taught again later in the series is a class each time: בשעה שהקדימו 14, 2, 7 and 5 parts; הגידה לי 13, 8 and 16.
+- **A row with no course falls back to its section of level `maamar`** (`Subject.level`), headed by that subject's label; a chapter-level section alone does not make a class (Kuntres HaTefillah `c-1ayivr86` stays one run).
+- **A class on neither** is labelled "No maamar or section in the data" (`ללא מאמר או ענין בנתונים`) instead of a bare number.
+
+The page now has **32 classes**: 23 on a maamar or section (ענינים, פסח and 21 maamar runs) and 9 runs on neither (3, 1, 6, 2, 10, 5, 2, 4 and 8 rows: the 41 rows the data leaves without a maamar or section: Or HaTorah's 'דרושים לראש השנה', 'דרושים לשבועות', 'פרשת לך לך', 'בהעלותך', 'ספירת העומר', 'תהילים על לג בעומר', 'בענין נחמו', 'ליום כיפור'). Two of those subjects that follow each other in the series (Rosh Hashana 8, Yom Kippur 2) are one run, since no field separates them.
+
+**Also changed: R' Zalman Gopin's Samach-Vav `c-bygsd895`.** Its 19 rows with no course were one untitled class; they are now ויצא יעקב (3), וישלח יעקב (3), וידבר… קדושים תהיו (6), וספרתם לכם (2) from their maamar sections, and his 5 topic classes (no maamar or section). 15 classes. No other page of the site changes.
+
+Data gap left: the 41 Or HaTorah rows need Or HaTorah parsha and holiday sections in unified (`../../../chasidut/docs/archive-ingest.md`, "Or HaTorah").
+

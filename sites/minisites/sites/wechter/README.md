@@ -20,13 +20,13 @@ Built 2026-12-17 to the accepted "Replan 2026-12" (spec, "Built 2026-12").
 |---|---|---|
 | `/` | `site:home` | hero, seven doors, the year strip, "start here", the long courses |
 | `/tanya/`, `/tanya/<book>/:n/`, `/tanya/more/` | `site:toc`, `site:section`, `site:plus` | Tanya by chapter (with Igeres HaTeshuva); Kuntres Acharon and the class with no chapter on `/tanya/more/` |
-| `/torah-or/`, `/torah-or/:n/`, `/torah-or/more/` | `site:toc`, `site:section`, `site:groups` | Torah Or by section (parsha); each section links the same section on the likkutei-torah site |
-| `/likkutei-torah/`, `/likkutei-torah/:n/` | `site:toc`, `site:section` | Likkutei Torah by section, the same |
+| `/torah-or/` | `site:handoff` | hands off to the likkutei-torah site (2026-12-18): his count per section, each linking that section there; his run there; `/parsha/` |
+| `/likkutei-torah/` | `site:handoff` | the same for Likkutei Torah |
 | `/parsha/`, `/parsha/:n/` | `site:toc`, `site:section` with `facet: "parsha"` | the parshiyos under their Chumash; one parsha's classes by sefer |
 | `/likkutei-sichos/`, `/:n/`, `/likkutei-sichos/more/` | `site:toc`, `site:section`, `site:groups` | by volume (`Subject.short` labels), a volume by sicha; the rows with no volume by parsha |
 | `/derech-mitzvosecha/`, `/:n/` | `site:toc`, `site:section` | by mitzvah |
 | `/sefarim/`, `/sefarim/:key/`, Sefer HaMaamarim and Melukat routes (with `more/`) | `site:index`, `site:toc`, `site:section`, `site:groups` | all his sefarim |
-| `/maamarim/`, `/maamarim/:piece/` | `site:maamarim`, `site:piece` | his maamarim by Rebbe and year (Likkutei Sichos sichos left to their volumes) |
+| `/maamarim/`, `/maamarim/:piece/` | `site:maamarim`, `site:piece` | his maamarim by Rebbe and year (Likkutei Sichos sichos left to their volumes; Torah Or and Likkutei Torah maamarim to the likkutei-torah site) |
 | `/courses/`, `/courses/:series/` | `site:courses`, `site:course` | the otzer / HM series of 5 h or more (not chasidut.net subcategories) |
 | `/talks/`, `/talks/{farbrengens,occasions,short,other}/` | `site:index`, `site:groups` | rows with no sefer and no maamar, every source |
 | `/yiddish/` | `site:groups` | rows with `l` = yi, by door |
@@ -42,7 +42,8 @@ Built 2026-12-17 to the accepted "Replan 2026-12" (spec, "Built 2026-12").
 |---|---|
 | `site:home` | `start: {title, note, items: [{href, label, sub}]}`: a hand-made numbered list after the doors |
 | `site:toc` | `facet: "parsha"` in place of `work` (subjects of a facet under their parents, both by `Subject.ord`); `links` (a line of links under the heading, `collection: true` for another mini-site); cells show `Subject.short` where the data gives one, in `Subject.ord` order; with `drop`, the grid is built after the drop, so a volume or year whose children are all maamarim is a cell, not an empty unlinked heading, and a group heading links to its own section page |
-| `site:section` | `facet` mode with `group: "work"` (one page per parsha, groups by sefer linking the sefer's section pages); `elsewhere` (the same section on another mini-site, only where it has the page); rows in series order (`series_pos`: section, class, part); with `group: "piece"` the pieces in `Subject.ord` order; dropped children are taken out of the sibling list, so prev / next and "All N" never link a dropped page (reb-yoel still links them on Sefer HaMaamarim Melukat); rows are compact (`ms-list-c`) |
+| `site:section` | `facet` mode with `group: "work"` (one page per parsha, groups by sefer linking the sefer's section pages, or with `handoff` the likkutei-torah site's); `elsewhere` (the same section on another mini-site, only where it has the page); rows in series order (`series_pos`: section, class, part); with `group: "piece"` the pieces in `Subject.ord` order; dropped children are taken out of the sibling list, so prev / next and "All N" never link a dropped page (reb-yoel still links them on Sefer HaMaamarim Melukat); rows are compact (`ms-list-c`) |
+| `site:handoff` (new, 2026-12-18) | `/torah-or/`, `/likkutei-torah/`: the sefer's sections he taught, in the likkutei-torah site's order, his count and a link to that section there; counts from that site's own placement (`likkutei-torah/modules/sefer.ts` over its `select`) |
 | `site:maamarim` | owners are closed groups with an index (framework `sections()`), not one long open board |
 | `site:groups` (new) | rows in closed groups by levels read from fields (`door`, `parsha`, `taught`, `topic`, `work`, `month`), series subheadings (closed series groups past 24 rows), `split: "taught"` for the year pages |
 | `site:years` (new) | the years axis, each door's count linking its group on the year page |

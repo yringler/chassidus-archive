@@ -1,6 +1,6 @@
 # gurari: Reb Moshe Eliyohu Gourarie (MS12)
 
-The teacher's own archive at `/gurari/` (spec: `sites/docs/minisites/gurari.md`). Built with
+The archive of his classes his students keep, at `/gurari/` (spec: `sites/docs/minisites/gurari.md`). Built with
 `npm run build:mini -- --site gurari` from `sites/`; checks: `node minisites/sites/gurari/test/check.mjs [--shots]`
 (links, `outbound.json`, the podcast feeds through `test/feeds.py`) and `test/play.mjs <paths>` (plays, seeks, resumes from R2).
 

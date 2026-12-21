@@ -68,7 +68,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ids  # noqa: E402
 import norm as N  # noqa: E402
 
-OVERRIDES = ()
+# overrides/pieces.json: key a piece sid, decision the sids that name the same maamar, where the word rules (rule 4)
+# cannot tell (several maamarim of one opening in one section: Likkutei Torah's three ששת ימים); joined with method
+# `owner_join`. A sid no recording or subject carries fails the build (missing); a join the rules already made is stale.
+OVERRIDES = ('pieces',)
 
 BLOCK_GENRES = ('genre:niggun', 'genre:story', 'genre:farbrengen', 'genre:yechidus', 'genre:daily')
 SERIES_LABEL = re.compile(r'series\s*#', re.I)
@@ -87,7 +90,7 @@ HEMSHECH_TITLE_METHODS = ('opening', 'opening_other_year', 'title')
 # and names the entry in pieces/ `list_ref` (`<list>:<entry>`). An external list derived later (chabad.org's
 # Melukat article ids, chabadlibrary.org's Ayin-Beis order; docs/maamarim.md "Hook for canonical lists") plugs in
 # the same way: one more `(method, {entry: [sids]})` join before otzer_hm, e.g. method `chabadorg_title`.
-JOIN_METHODS = ('self', 'vocab', 'otzer_hm', 'same_words', 'prefix')
+JOIN_METHODS = ('self', 'vocab', 'owner_join', 'otzer_hm', 'same_words', 'prefix')
 # joins ext_sources (pipeline d1-7) adds after these: two sids whose pieces or recordings one external list entry
 # places (methods in ext_sources.py); counted with the others in pieces_alias_<method>
 EXT_JOIN_METHODS = ('chabadorg_title_year', 'cl_opening_year', 'chabadorg_toc_parsha', 'toc_number', 'hb_opening',
@@ -602,6 +605,18 @@ def run(ctx):
             J.add(p)
             if not J.join(own, p, 'vocab'):
                 raise ValueError(f'hemshechim.json: {p} is listed under two maamarim')
+    ov = ctx.overrides
+    for d in ov.decisions('pieces'):
+        sids = [d['key']] + list(d['decision'])
+        unknown = [p for p in sids if p not in J.parent]
+        if unknown:
+            ov.missing('pieces', d['key'], f'no recording or subject carries {", ".join(unknown)}')
+            continue
+        changed = any(J.find(p) != J.find(d['key']) for p in sids[1:])
+        for p in sids[1:]:
+            if not J.join(d['key'], p, 'owner_join'):
+                ov.missing('pieces', d['key'], f'{p} and {d["key"]} are two hemshech maamarim')
+        ov.applied('pieces', d['key'], changed=changed)
     for rid, r in sorted(rows.items()):
         if r['hit'] and r['hit'] != r['raw']:
             J.join(r['hit'], r['raw'], 'otzer_hm')

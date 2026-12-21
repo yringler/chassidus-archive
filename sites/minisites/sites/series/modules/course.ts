@@ -22,7 +22,7 @@ import { esc, pageHead, type Crumb, type ModuleDef, type PageSpec, type SiteCtx 
 import { num } from '../../../framework/shared/format';
 import { group, INDEX_MIN, pagerHtml, pageTitle, partLabel, secAllButton, sectionIndex, siblings, type Sec } from '../../../framework/modules/util';
 import {
-  allCourses, avgMin, courseVolumes, courseById, courseHref, courseLabel, coursePages, courseShards, hoursHtml, langHtml, link, PACES, pageIds,
+  allCourses, avgMin, courseOfRow, courseVolumes, courseById, courseHref, cycleOf, yearHtml, courseLabel, coursePages, courseShards, hoursHtml, langHtml, link, PACES, pageIds,
   paceText, partHtml, scriptTag, seferHref, speakerLink, t2, T, teacherHref, type ClassGroup, type Course, type CoursePage, type PageChunk, type Station, type VolumeRun,
 } from './lib';
 
@@ -38,7 +38,8 @@ const BUCKET_MIN = 8;
 
 /** Where a canonical row sits: its course page (with the anchor), else the archive. */
 function rowHref(ctx: SiteCtx, r: RecordingDetail): string {
-  const c = r.series_id ? courseById(ctx, r.series_id) : undefined;
+  // Its pass when it has one, else its series (lib.ts courseKeyOf).
+  const c = courseOfRow(ctx, r);
   const base = c ? courseHref(ctx, c.id) : null;
   if (c && base) {
     const at = pageIds(ctx, c).findIndex((ids) => ids.includes(r.id));
@@ -64,7 +65,10 @@ function station(ctx: SiteCtx, x: Station, cls: ClassGroup): string {
 function classLabel(ctx: SiteCtx, c: Course, ch: PageChunk): string {
   const cl = c.classes[ch.ci] as ClassGroup;
   const n = `<span class="sr-cls-n num">${ch.ci + 1}</span>`;
-  const t = cl.title ? `<span class="sr-cls-t" dir="auto">${esc(cl.title)}</span>` : '';
+  const t = cl.sid ? `<span class="sr-cls-t">${ctx.subjectHtml(cl.sid)}</span>`
+    : cl.title ? `<span class="sr-cls-t" dir="auto">${esc(cl.title)}</span>`
+    : c.kind === 'pass' ? `<span class="sr-cls-t">${ctx.b({ en: 'No chapter', he: 'בלי פרק' })}</span>`
+    : c.s?.src === 'chasidut' ? `<span class="sr-cls-t sr-cls-none">${ctx.b({ en: 'No maamar or section in the data', he: 'ללא מאמר או ענין בנתונים' })}</span>` : '';
   const parts = cl.stations.length > 1 ? ` <span class="sr-cls-m">${num(cl.stations.length)} ${ctx.t('parts')}${cl.gaps ? `${sep}${num(cl.gaps)} ${t2(T.gaps)}` : ''}</span>` : '';
   const cont = ch.cont ? ` <span class="ms-cont">(${ctx.t('continued')})</span>` : '';
   return `${n}${t}${cont}${parts}`;
@@ -204,6 +208,10 @@ function pace(ctx: SiteCtx, c: Course, shard: string): string {
 
 function legend(ctx: SiteCtx, c: Course): string {
   const bits: string[] = [];
+  if (c.kind === 'pass') {
+    bits.push(`<li>${ctx.b({ en: 'One pass through the sefer in one year: the classes in the order he taught them (the data’s place of each class in the pass), under the chapter each one is on.', he: 'מחזור אחד על הספר בשנה אחת: השיעורים לפי סדר הלימוד (מקומו של כל שיעור במחזור, כפי שהוא בנתונים), תחת הפרק שעליו הוא.' })}</li>`);
+    return `<ul class="sr-legend">${bits.join('')}</ul>`;
+  }
   if (c.gaps) bits.push(`<li><span class="sr-key sr-key-gap" aria-hidden="true"></span>${ctx.b({ en: `${num(c.gaps)} part numbers are missing from the recording set. They are shown as empty stations, where they would be.`, he: `${num(c.gaps)} מספרי חלקים חסרים בהקלטות. הם מוצגים כתחנות ריקות, במקומם.` })}</li>`);
   if (c.copies) bits.push(`<li><span class="sr-key sr-key-copy" aria-hidden="true"></span>${ctx.b({ en: `${num(c.copies)} parts are the same recording as one filed under another course; they are listed there once, with a link here.`, he: `${num(c.copies)} חלקים הם אותה הקלטה שמתויקת בקורס אחר; הם מופיעים שם פעם אחת, וכאן קישור אליהם.` })}</li>`);
   if (c.numbered < 0.5) bits.push(`<li>${ctx.b({ en: 'The source does not number these classes, so gaps cannot be checked.', he: 'המקור אינו ממספר שיעורים אלה, ולכן אי אפשר לבדוק פערים.' })}</li>`);
@@ -211,10 +219,37 @@ function legend(ctx: SiteCtx, c: Course): string {
 }
 
 function twin(ctx: SiteCtx, c: Course): string {
+  if (!c.s) return '';
   const t = c.s.links.filter((l) => l.tier === 'A').map((l) => courseById(ctx, l.id)).filter((x): x is Course => !!x);
   if (!t.length) return '';
   const items = t.map((o) => link(courseHref(ctx, o.id), courseLabel(ctx, o).html)).join(', ');
   return `<p class="sr-twin">${ctx.b({ en: 'The same course, as the other site files it:', he: 'אותו קורס, כפי שהאתר השני מתייק אותו:' })} ${items}</p>`;
+}
+
+/**
+ * A pass's way up to its cycle (the other years) and across to the teacher's own site, where
+ * site.json names one for the pass's speaker and work (`params.own`: [{speaker, works, year_href
+ * with :year, year_label}]; the pass's `pass.year` fills `:year`).
+ */
+interface Own { speaker: number; works: string[]; year_href?: string; year_label?: { en: string; he: string } }
+function passLinks(ctx: SiteCtx, c: Course, route: { params?: Record<string, unknown> }): string {
+  if (c.kind !== 'pass' || !c.pass) return '';
+  const p = c.pass;
+  const bits: string[] = [];
+  const y = cycleOf(ctx, c);
+  const yh = y ? courseHref(ctx, y.id) : null;
+  if (y && yh) {
+    const at = y.passes.indexOf(c);
+    bits.push(`<a href="${esc(yh)}">${ctx.b({ en: `Every year of this cycle (${y.passes.length} passes)`, he: `כל השנים של המחזור (${y.passes.length} מחזורים)` })}</a>`);
+    const prev = y.passes[at - 1];
+    const next = y.passes[at + 1];
+    if (prev?.pass) bits.push(`<a rel="prev" href="${esc(courseHref(ctx, prev.id) ?? '#')}">${ctx.b({ en: 'Year before:', he: 'השנה הקודמת:' })} ${yearHtml(prev.pass.year)}</a>`);
+    if (next?.pass) bits.push(`<a rel="next" href="${esc(courseHref(ctx, next.id) ?? '#')}">${ctx.b({ en: 'Year after:', he: 'השנה הבאה:' })} ${yearHtml(next.pass.year)}</a>`);
+  }
+  const own = ((route.params ?? {})['own'] as Own[] | undefined) ?? [];
+  const o = own.find((x) => x.speaker === c.speaker && p.work !== null && x.works.includes(p.work));
+  if (o?.year_href && o.year_label) bits.push(`<a href="${esc(o.year_href.replace(':year', String(p.year)))}">${ctx.b(o.year_label)}</a>`);
+  return bits.length ? `<p class="sr-passnav">${bits.join(sep)}</p>` : '';
 }
 
 function courseTitle(ctx: SiteCtx, c: Course): { en: string; he: string } {
@@ -228,6 +263,9 @@ function trailOf(ctx: SiteCtx, c: Course, base: string, vol: boolean): Crumb[] {
   const out: Crumb[] = [{ href: `${ctx.base}/`, label: ctx.b(ctx.site.name) }];
   const th = teacherHref(ctx, c.speaker);
   if (th) out.push({ href: th, label: ctx.speakerHtml(c.speaker) });
+  const y = cycleOf(ctx, c);
+  const yh = y ? courseHref(ctx, y.id) : null;
+  if (y && yh) out.push({ href: yh, label: `${y.work ? `${ctx.subjectHtml(y.work)} <span class="ms-sep" aria-hidden="true">·</span> ` : ''}${ctx.b({ en: 'Yearly cycle', he: 'מחזור שנתי' })}` });
   if (vol) out.push({ href: base, label: courseLabel(ctx, c).html });
   return out;
 }
@@ -253,7 +291,7 @@ function pages(route: { path: string }, ctx: SiteCtx): PageSpec[] {
   return out;
 }
 
-function render(page: PageSpec, route: { path: string }, ctx: SiteCtx): string {
+function render(page: PageSpec, route: { path: string; params?: Record<string, unknown> }, ctx: SiteCtx): string {
   const d = page.data as Data;
   const c = courseById(ctx, d.id) as Course;
   const l = courseLabel(ctx, c);
@@ -263,11 +301,13 @@ function render(page: PageSpec, route: { path: string }, ctx: SiteCtx): string {
   const sh = courseShards(ctx, c, pageIds(ctx, c), cps.map((p) => base + p.sub));
   const runs = courseVolumes(ctx, c) ?? [];
   const v = cp.vol !== null ? (runs[cp.vol] as VolumeRun) : null;
-  const kind = c.library ? `<span class="sr-kind">${t2(T.library)}</span>` : `<span class="sr-kind">${t2(T.course)}</span>`;
+  const kind = c.library ? `<span class="sr-kind">${t2(T.library)}</span>`
+    : c.kind === 'pass' && c.pass ? `<span class="sr-kind">${ctx.b({ en: 'Yearly pass', he: 'מחזור שנתי' })}</span>`
+    : `<span class="sr-kind">${t2(T.course)}</span>`;
   const lang = langHtml(ctx, c.l);
   const sefer = c.work ? link(seferHref(ctx, c.work), ctx.subjectHtml(c.work)) : '';
   const meta = [speakerLink(ctx, c.speaker), sefer, lang].filter(Boolean).join(sep);
-  const gapsTxt = c.numbered < 0.5 ? t2(T.unnumbered) : c.gaps ? `<span class="num">${num(c.gaps)}</span> ${t2(T.gaps)}` : t2(T.noGaps);
+  const gapsTxt = c.kind === 'pass' ? ctx.b({ en: 'in the order taught', he: 'לפי סדר הלימוד' }) : c.numbered < 0.5 ? t2(T.unnumbered) : c.gaps ? `<span class="num">${num(c.gaps)}</span> ${t2(T.gaps)}` : t2(T.noGaps);
   const stats = `<span class="num">${num(c.rows.length)}</span> ${t2(T.classes)}${sep}${hoursHtml(c.seconds)} ${ctx.t('hours')}${sep}<span class="num">${num(avgMin(c))}</span> ${ctx.t('minutes')} ${t2(T.avg)}${sep}${gapsTxt}${c.library ? `${sep}<span class="num">${num(c.classes.length)}</span> ${ctx.b({ en: 'sub-courses', he: 'תת־קורסים' })}` : ''}`;
   const h1 = v ? `${volName(ctx, v)}<span class="sr-h1-of">${sep}${l.html}</span>` : l.html;
   const head = pageHead(ctx, h1, `${kind}${sep}${meta}`).replace('<header class="ms-pagehead">', '<header class="ms-pagehead sr-head">');
@@ -275,12 +315,12 @@ function render(page: PageSpec, route: { path: string }, ctx: SiteCtx): string {
   const next = `<p class="sr-next ms-nextup" data-sr-next="${esc(sh.c)}" hidden></p>`;
   const first = d.at === 0;
   const libNote = c.library && first
-    ? `<p class="sr-libnote">${ctx.b({ en: `This group holds ${num(c.s.units ?? c.classes.length)} separate classes by one teacher on one sefer, so it is a library: each class below is a short course of its own.`, he: `בקבוצה זו ${num(c.s.units ?? c.classes.length)} שיעורים נפרדים של מגיד שיעור אחד על ספר אחד, ולכן היא ספרייה: כל שיעור להלן הוא קורס קצר בפני עצמו.` })}</p>`
+    ? `<p class="sr-libnote">${ctx.b({ en: `This group holds ${num(c.s?.units ?? c.classes.length)} separate classes by one teacher on one sefer, so it is a library: each class below is a short course of its own.`, he: `בקבוצה זו ${num(c.s?.units ?? c.classes.length)} שיעורים נפרדים של מגיד שיעור אחד על ספר אחד, ולכן היא ספרייה: כל שיעור להלן הוא קורס קצר בפני עצמו.` })}</p>`
     : '';
   const playable = c.rows.some((r) => r.play) && !cp.overview;
   const bar = playable ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
   const top = `<div class="sr-top" style="--line: var(--ms-line-${c.line})">${head}<p class="sr-stats">${stats}</p>${progress}${next}</div>`;
-  const side = first ? `${libNote}${twin(ctx, c)}${legend(ctx, c)}${pace(ctx, c, sh.c)}` : '';
+  const side = first ? `${libNote}${twin(ctx, c)}${passLinks(ctx, c, route)}${legend(ctx, c)}${pace(ctx, c, sh.c)}` : '';
   if (cp.overview) return `${top}${side}${volIndex(ctx, c, base)}${scriptTag(ctx)}`;
   const volNav = v
     ? siblings(ctx, {

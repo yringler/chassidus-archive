@@ -82,9 +82,9 @@ Concept items 1 (with `order`, `hm_path`), 2, 8. Specific: an **event** table as
 - An event with 15 parts plays through in order.
 - Default scheme is dark.
 
-## Replan 2026-12 (pending owner review)
+## Replan 2026-12 (accepted 2026-12-17, built 2026-12-18)
 
-**Status: a plan, pending owner review. No site code has changed.** Everything above describes the site as built on the HM rows. chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)). With it this site grows from 1,926 rows / 1,235 h to **3,053 rows / 3,039 h** (+59% rows, +146% hours), so `site.json` is pinned to `"sources": ["hm", "otzer"]` (plus `extra_sources: ["baras"]`) until this replan is built. The owner's direction (INGESTING.md section 6): with growth this large, replan. Keep what works, add what is new, or take a fresh look where the new data calls for it.
+**Status: accepted and built; see "Built 2026-12" at the end.** Everything above describes the site as built on the HM rows. chasidut.net became a default mini-site source on 2026-12-18 ([chasidut-default.md](chasidut-default.md)). With it this site grows from 1,926 rows / 1,235 h to **3,053 rows / 3,039 h** (+59% rows, +146% hours), so `site.json` is pinned to `"sources": ["hm", "otzer"]` (plus `extra_sources: ["baras"]`) until this replan is built. The owner's direction (INGESTING.md section 6): with growth this large, replan. Keep what works, add what is new, or take a fresh look where the new data calls for it.
 
 **Recommendation: extend.** The new material is organized on the same axes the site already uses. chasidut.net files its farbrengens under one category, התוועדויות, with the **occasion** as the subcategory, and every row has a speaker (or none), an occasion and usually a year. Those are the site's day, mashpia and year pages. What breaks is size: four pages pass 400 rows, "Sit down" more than doubles, and `/days/`, already over R1, gets taller. Speaker-less chasidut rows also fall into one false event under today's event rule. The fixes are splits along levels the data already has (decade, month, length band) and reading `event.key` from the data instead of building events in the site. A fresh look is not needed: no new kind of material arrives (genre is `farbrengen` on every row, 3 rows have a work, none a section), and the occasion → year → speaker taxonomy fits chasidut.net's own.
 
@@ -230,3 +230,64 @@ Not needed: `work`, `section`, series (none of these split farbrengens), and wee
 7. **The "נמחק" rows.** Recommendation: **leave the 37 out** until they are reviewed.
 
 **Owner decision 2026-12-17:** all recommendations in "Replan 2026-12" above accepted as written.
+
+## Built 2026-12
+
+Built on 2026-12-18 to the accepted replan, on data commit 7b3f57b (`dist/data/v1` build `50fba61154c0e76f`). `site.json` takes the default sources (hm, otzer, chasidut) plus `extra_sources: ["baras"]`; the hm+otzer pin and its `sources_note` are gone; `chasidut_stub` and `chasidut_deleted` rows are left out (owner decision 7).
+
+**Counts.** 3,015 recordings / 2,993 h (HM 1,923, chasidut 1,089, baras 3); the replan's acceptance said 3,016: one more row is a `chasidut_stub`. 155 named speakers; 44 years. **1,375 events** (`/e/`), 683 of one part, the largest 28 parts (an HM speaker-less evening). 642 events are read from `event.key`. No event holds two speakers; no keyed event repeats a `part_no`. 60 dates; 168 month-only events on the month pages; 66 events (91 rows) on `/days/other/`. Languages (`l`): Yiddish 2,350, Hebrew 454, English 18, none 193.
+
+**Yud-Tes Kislev:** 300 events, 821 recordings, 35 years, 82 speakers. It is the one date over 400 recordings, so `/day/03-19/` keeps its top part (the latest long farbrengen, the newest year open) and links 7 decade pages: 5730s 3, 5740s 6, 5750s 93, 5760s 169, 5770s 395, 5780s 144, no year 11 recordings (together all 821). The next largest dates (Sukkos 287, Gimmel Tammuz 254, Yud Shvat 169, 24 Teves 148) stay one page each.
+
+**Speakers over 400 recordings:** R' Yoel Kahn 644 (decades 5730s 6, 5740s 291, 5750s 97, 5760s 63, 5770s 152, 5780s 10, none 25), no speaker named 469 (largest 5770s 236), R' Chaim Shalom Deitch 467 (5760s 29, 5770s 369, 5780s 22, none 47). `/who/`: 24 speakers with 20 or more recordings open, 39 with 5–19 and 92 with fewer closed.
+
+**"Sit down":** 872 evenings of an hour or more with a speaker named (3+ h 353, 2–3 h 298, 1–2 h 221), one page per band, each by decade and year. All 872 play on the site (all chasidut audio is on R2 since 7b3f57b), so the random pool and the list are the same today; an evening with a part lacking `play` would be listed with "on video.chasidut.net" and kept out of the pool (`sitPool` in `modules/_lib.ts`).
+
+**Routes as built.**
+
+| Route | Pages | Notes |
+|---|---:|---|
+| `/` | 1 | adds a strip of the 8 largest dates under the tagline; "Sit down" box; 12 mashpi'im |
+| `/days/` | 1 | month grid (`data-grid="months"`): one line per month (13), date chips and a "month only" chip, then a line "Other occasions"; 1,513 px rendered at 1280 wide (was 2,870 on the R1 list) |
+| `/month/:mm/` | 13 | the month's dates, then the month-only farbrengens by decade and year |
+| `/days/other/` | 1 | named days with no date (headings), then no occasion at all, by year |
+| `/day/:cal/` | 60 | as before; over 400 recordings the earlier years become decade doors |
+| `/day/:cal/:decade/` | 7 | 19 Kislev only; each year a closed group under the decade's year grid |
+| `/who/`, `/who/:speaker/` | 1 + 156 | language on each speaker; a button to the speaker's own mini-site (`params.own`: reb-yoel, reb-chaim-shalom, ofen, reb-fishel, reb-leibel, farkash and wechter at their farbrengens pages; gopin, reb-zushe, reb-shlomo-kaplan, reb-meilich, jacobson, seligson, reb-sholom-ber, baruch-wilhelm at their homes) |
+| `/who/:speaker/:decade/` | 11 | speakers 8 (7) and 58 (4); "none" had 6 until 2026-12-18 (see "Follow-up 2026-12-18") |
+| `/years/`, `/year/:year/` | 1 + 45 | unchanged; largest 5780 (201 rows); `/year/none/` 110 rows |
+| `/e/:event/` | 1,375 | language and "on video.chasidut.net" on rows; parts in `part_no`, then `series_pos` order for keyed events |
+| `/sit/`, `/sit/:band/` | 1 + 3 | the box and three band doors; band pages by decade and year |
+| `/about/` | 1 | chasidut.net added; what an event and a year mean on each source |
+
+1,683 pages (with stubs 1,687 `index.html`), 24.5 MB; no `page/` folder anywhere (no list needs one).
+
+**Events (`build/derive.ts` `deriveEvents`, shared).** A row's `event.key` is read first; rows without one keep the HM rule. One deviation from the plan, since made unnecessary by the data ("Follow-up 2026-12-18"): a key with method **`from_chasidut_copy` was not read**. It sits on 10 HM rows, one part of an HM evening whose chasidut copy was keyed, not on its HM siblings, and its year can differ from the HM row's (HM 12267: year 5772, key `41:cal:11-01:5777`). Reading it split 5 HM evenings in two; ignored, the HM events are unchanged. Other sites: built before and after the change, moadim, kol-rabbeinu, reb-chaim-shalom, reb-yoel and ofen are byte-identical; over all HM farbrengens the event list is identical (1,741), and the Rebbe's (1,008) too. Test: `build/test/batch2.test.ts` "reads event.key first".
+
+**Deviations from the plan.** Decade pages list events, not 200-row pages: the largest (19 Kislev 5770s, 395 recordings) is under 400, so nothing is paged and `find dist/mini/farbrengen -type d -name page` is empty. Band pages are grouped by decade and year rather than paged. The language is a quiet tag on each event row and speaker; no language page (owner decision 5).
+
+**Data gaps found.**
+1. ~~`from_chasidut_copy` (above): the key should reach every HM part of the evening, with the HM year, or not be copied.~~ **Fixed 2026-12-18** (data commit 16110a6): the data build no longer copies the event; `eventKey` reads `event.key` as is.
+2. ~~48 events (69 rows) are keyed `t:<name>:…`: a speaker named in the title but not in the archive. The name exists only inside the key, so the site lists them under "No speaker named" (each evening apart). Wanted: a `speaker_name` field (or a `persons` entry) with method `speaker_title`.~~ **Fixed 2026-12-18**: `chasidut.speaker_name` (method `title_speaker`), shown by the site.
+3. ~~Every chasidut farbrengen row has `speaker_method` `source`, including the title-derived speakers matched to archive ids (data commit 7b3f57b): the method should say `title` where the speaker came from the title.~~ **Fixed 2026-12-18**: the sites' data build gives chasidut rows a truthful `speaker_method` (`source`, `text_name`, `title_full_name`, `title_surname_unique`, `none`).
+4. 110 rows have no year (R' Chaim Shalom 47); 193 rows have no `l`.
+5. HM farbrengens still have no `event` (replan §6 item 8); the HM rule stays in `deriveEvents` until they do.
+6. The 37 "נמחק" rows are left out pending review (§6 item 6).
+
+**Checks (2026-12-18).** minisites tests: 114 of 115 pass; the failure is `select.test.ts` "pass:", in another builder's uncommitted `select.ts` change, not this site. `test:checks` 22/22. `check:consumable`: no farbrengen failures; `/farbrengen/days/` passes and its R1 cell was lowered with `--update`; the three cells above baseline are likkutei-torah and series (other builders' work in progress). `check:pages` 0 lists over 2 pages; `check:links` 0 broken; `check:mini` all pass; `outbound:mini` written; every internal link and anchor of the site resolves. moadim `acceptance.mjs`: all pass but two "player hidden" checks (`/moadim/month/03/`, `/moadim/pirkei-avos/`), whose output is byte-identical before and after this change.
+
+### Follow-up 2026-12-18 (data commit 16110a6)
+
+Built on `dist/data/v1` build `bfe5e39d7cbe5352` (after 16110a6 and 41e869b). 3,006 recordings / 2,978 h (the data now marks 9 more rows as copies, stubs or deleted pages than on 7b3f57b), 1,368 events, 1,674 pages.
+
+**Speakers named only in the title.** 69 rows in 48 events carry `chasidut.speaker_name` (`{name, method: "title_speaker"}`): a speaker-less chasidut.net farbrengen whose title names a speaker the archive's list does not have. The site reads the field and nothing else (`modules/_lib.ts`: `Ev.speakerName` is the name most of an event's rows give; `evWhoHtml`, `namedEvents`, `whoEvents`):
+- **Event rows and event pages** show the name (`.fb-tname`, as the data spells it) where they said "No speaker named"; the event page title is the name, and its heading links to the name's block on `/who/none/` (`#nm<i>`). "Also for this date" and prev / next on an event page go through the same name's events; on an anonymous event they skip the named ones.
+- **`/who/none/` (decision: grouped by name, on the page).** The page is now "Not in the speaker list" (`מתוועדים שאינם ברשימה`): first a closed group "Named in the title" (69 recordings), one block per name with its events by year (32 names; the largest גורארי 7 recordings, גורביץ and יצחק גולדברג 6), then "No name given" (81 events, 400 recordings) by decade and year as before. The names do not get pages of their own and are not mashpi'im on `/who/`: a name is the title's text, not an archive speaker, and one person can appear under two spellings (יצחק גולדברג / יצחק גולדבערג / גולדברג; קנטור / יוסף חיים קנטור; גורביץ / יוסף יצחק גורביץ), which the site does not merge (that would be parsing text). The group says so. The 400-recording test (`overMax`) and the decade pages of `/who/none/` count only the unnamed events, so the unnamed remainder (400, exactly at the limit) is one page and the six `/who/none/<decade>/` pages are gone.
+- Unchanged on purpose: "Sit down" and the home's mashpi'im still take archive speakers only (`speaker_id`); `/day/`, `/month/`, `/year/` list the same events, now with the name on the row.
+
+**`from_chasidut_copy`.** The data build no longer emits it, so `build/derive.ts` `eventKey` reads `event.key` unconditionally (test `build/test/batch2.test.ts` "reads event.key first" updated: unkeyed HM parts keep the HM rule). Checked by building every mini-site before and after the code changes on the same data: the event list is identical (1,368 keys, the same rows in each), moadim, reb-chaim-shalom, ofen, kol-rabbeinu, reb-yoel and every other site except farbrengen and series are byte-identical. farbrengen's differences are the intended ones: 48 named event pages, 74 anonymous speaker-less event pages (their "Also for this date" and prev / next no longer pass through named events), the day, month and year pages that list named events, `/who/`, `/who/none/`, `/about/`.
+
+**Data gaps left.**
+- `speaker_name` spellings: 3 people under 2–3 spellings each; "גרונר ישיבת תומכי" is a name with words of the title in it; "זלמן פרקש" and "זליגסון" look like archive speakers (Farkash 85, Seligson 98) the matcher did not take. Fix upstream (`chasidut/scripts/archive_rules.py` `title_speaker`).
+- Gaps 4–6 above stay open.
+

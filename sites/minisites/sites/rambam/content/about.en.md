@@ -17,4 +17,4 @@ The counts on each page are computed when the site is built, from the archive's 
 
 ## Sources
 
-Heichal Menachem (chassidus-content.com) and Otzer HaChassidus (otzerhachassidus.com), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/); the daily learning of every kind is on [Today's Learning](/yomi/).
+Heichal Menachem (chassidus-content.com), Otzer HaChassidus (otzerhachassidus.com) and chasidut.net (video.chasidut.net), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The full catalog is in the [archive](https://archive.shiurim.torahlearningtools.com/); the daily learning of every kind is on [Today's Learning](/yomi/).
