@@ -998,3 +998,54 @@ def short_year(text, added):
         if y and y > LATE_YEAR and datetime.date.fromordinal(D.new_year(y)) <= up + datetime.timedelta(days=1):
             return y
     return None
+
+
+# ---- words a title states (2026-12-21; ytchassidus/docs/archive-ingest.md "Data gaps the mini-sites found")
+MEMORY = re.compile(r'(?<![א-ת])(זכרונות|זיכרונות|זכרונותיו)(?![א-ת])|\bmemories\b|\breminiscences\b', re.I)
+CLASS_ON = re.compile(r'(?<![א-ת])(?:שיעור|שיעורים)\s+ב(\S.*)')
+_CLASS_ON_LABELS = []
+
+
+LITURGY = re.compile(r'(?<![א-ת])[ו]?(?:מלכיות|מלכויות|מלכות)\s*,?\s*[ו]?(?:זכרונות|זיכרונות)(?![א-ת])'
+                     r'|(?<![א-ת])[ו]?(?:זכרונות|זיכרונות)\s*,?\s*[ו]?(?:שופרות|ומלכיות)(?![א-ת])')
+
+
+def memory_words(text):
+    """['genre:story'] when the title says it is memories ('זכרונות מהרבי בחנוכה', 'Pesach memories'): a person's
+    memories of the Rebbe are stories in the archive's genres; else []. Not Rosh Hashana's Malchiyos, Zichronos and
+    Shofros ('ביאור על מלכיות זכרונות שופרות'), the blessings, which are no memories. Method `title_genre_word`."""
+    t = LITURGY.sub(' ', text or '')
+    return ['genre:story'] if MEMORY.search(t) else []
+
+
+def class_on_topics(title):
+    """The topic a title names as what a class is on, 'שיעור ב<topic>' ('שיעור בי"ג עיקרים בנושא …' -> topic
+    yud_gimmel_ikkarim, 'שיעור באחדות השם', 'שיעור בהלכות שבת', 'שיעור במשיח וגאולה'), where the classifier misses the
+    topic because of the prefix ב. A Hebrew label or alias of unified's topics vocabulary (topic_alias), in norm form,
+    the longest that fits; [] when none. Only after 'שיעור': a prefixed label elsewhere is as often another word
+    ('וסדר השתלשלות של הדידן נצח' is no Seder Hishtalshelus). Method `title_topic_class_on`."""
+    u = unified()
+    if not _CLASS_ON_LABELS:
+        _CLASS_ON_LABELS.extend(sorted(((u.N.norm(k), v) for k, v in u.v.topic_alias.items()
+                                        if re.search('[א-ת]', k) and u.N.norm(k)), key=lambda kv: -len(kv[0])))
+    m = CLASS_ON.search(u.N.norm(title or ''))
+    if not m:
+        return []
+    rest = m.group(1) + ' '
+    for lab, tid in _CLASS_ON_LABELS:
+        if rest.startswith(lab + ' '):
+            return [f'topic:{tid}']
+    return []
+
+
+def ytchassidus_rules():
+    """ytchassidus/scripts/rules.py, the channel's name rule (Hebrew and English spellings), as module
+    `ytchassidus_rules`, loaded by path: this folder has a rules.py of its own."""
+    if 'ytchassidus_rules' in sys.modules:
+        return sys.modules['ytchassidus_rules']
+    spec = importlib.util.spec_from_file_location('ytchassidus_rules',
+                                                  os.path.join(MONO, 'ytchassidus', 'scripts', 'rules.py'))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules['ytchassidus_rules'] = mod
+    spec.loader.exec_module(mod)
+    return mod

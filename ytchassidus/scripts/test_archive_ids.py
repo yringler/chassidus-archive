@@ -118,6 +118,59 @@ def test_committed():
         eq(shards.verify(os.path.join(DATA, d)), [], f'{d} shards verify')
 
 
+def test_gap_rules():
+    """The rules of 2026-12-21 (docs/archive-ingest.md "Data gaps the mini-sites found"): right and wrong examples."""
+    pw = IR.part_word
+    eq(pw('Farbrengen Yud Shevat Part 1, Rabbi Yossi Paltiel - 5785'), 1, 'part n')
+    eq(pw('10 Shvat  Farbrengen part Four, stories'), 4, 'part in words')
+    eq(pw('Farbrengen 10 Shvat #3 The Rebbe singing'), 3, '#n')
+    eq(pw('Farbrengen 10 Shvat #4 The Rebbe singing The Niggun צמאה part 2'), 4, 'the first number: the series own')
+    eq(pw('Mamer For Yud Shevat D"H Basi Legani 5725, Class One Rabbi Yossi Paltiel'), 1, 'class one')
+    eq(pw('קונטרס ענינה של תורת החסידות, הרב מאיר שלמה קפלן - שיעור ו\' שנת תשפ"ה'), 6, 'שיעור ו')
+    eq(pw('שיעור ל"ג בעומר'), None, 'Lag BaOmer is no class 33')
+    eq(pw('Basi Legani 5724, Rabbi Shmuel Lew'), None, 'no part word')
+    ry = IR.reupload_year
+    eq(ry('The Baal Shem Tov. His life and legacy. Lecture 3, Rabbi Yossi Paltiel 5772/2011', '2022-05-01'), 5772,
+       'year with its Gregorian year')
+    eq(ry('History, Stories, Of Rabbi Shimon Bar Yochaii, By Rabbi Yossi Paltiel, 5766', '2022-05-01'), 5766, 'old year')
+    eq(ry('Rabbi Yossi Paltiel 5772/2019', '2022-05-01'), None, 'Hebrew and Gregorian years disagree')
+    eq(ry('Rabbi Yossi Paltiel 5790', '2022-05-01'), None, 'a year after the upload')
+    eq(ry('Basi Legani 5721 Rabbi Yossi Paltiel 5766', '2022-05-01'), 5766, 'a maamar year (up to 5752) is no class year')
+    eq(ry('5766 and 5770', '2022-05-01'), None, 'two years: unclear')
+    dw = IR.title_day_windows
+    eq(dw('Farbrengen Chof Av Rabbi Yossi Paltiel, 5780'), ['cal:11-20'], 'Chof Av')
+    eq(dw('Chamisha Asar BiShvat, Class Three, Rabbi Yossi Paltiel - 5781'), ['cal:05-15'], 'Chamisha Asar BiShvat')
+    eq(dw('התוועדות מוצאי צום גדליה לתלמידי התמימים, הרב יוסף קליין שנת תשפ"ג'), ['cal:01-03'], 'Tzom Gedalia')
+    eq(dw('תורה אור פרשת שמיני ד"ה'), [], 'a parsha is no day (Shmini is no Shmini Atzeres)')
+    eq(dw('מאמר ד"ה יו"ט של ר"ה תרס"ו'), [], 'a dibur is no day')
+    eq(IR.bare_parsha('Parshas Nitzovim; ViHisbarech Bilvavo'), ['nitzavim'], 'a spelling by its skeleton')
+    eq(IR.bare_parsha('Torah insights Parshas Bichukosai the Sequences of 7'), ['bechukosai'], 'Bichukosai')
+    eq(IR.bare_parsha('Noach, Dor Hafluga The story'), ['noach'], 'a parsha starting the title')
+    eq(IR.bare_parsha('Levi His name, his place in the family'), [], 'no parsha named')
+    eq(IR.bare_parsha('Torah insights Vayeitzei Reuvain His name', explicit=True), [], 'explicit: only after Parshas')
+    eq(IR.bare_parsha('A Vort From the Rebbe Parshas Hazinu, Rabbi', explicit=True), ['haazinu'], 'explicit: Parshas')
+    ls = IR.ls_volume_sicha
+    eq(ls('לקוטי שיחות פרשת שמות חלק ו שיחה ב חלק ב הרב שלמה קפלן', []), (6, 2), 'volume and sicha')
+    eq(ls('לקוטי שיחות פרשת בראשית חלק י חלק ב שנת תשע"ט', []), (10, None), 'the second חלק is the class part')
+    eq(ls("Likkutei Sichos Chelek 11, Va'eira 2   Rabbi Fishel Oster, 5781", ['Vaera']), (11, 2), 'parsha n')
+    eq(ls('Likkutei Sichos Parshas Vayigash check 10 Sicha 1, Rabbi', ['Vayigash']), (10, 1), 'the typo check')
+    eq(IR.en_dibur('Mamer Basi Ligani 5723, Part 2 - Rabbi Berel Korf'), 'באתי לגני', 'English dibur')
+    eq(IR.en_dibur('Farbrengen 10 Shvat Part 1'), '', 'no dibur')
+    eq([w for w, _t in IR.work_alias('ספר של בינונים פרק ז הרב נתן גורארי')], ['work:tanya/likkutei_amarim'],
+       'Sefer shel Beinonim')
+    eq(IR.genre_words('זכרונות מהרבי בחנוכה'), ['genre:story'], 'memories are stories')
+    eq(IR.genre_words('שיעור על ראש השנה ביאור על מלכיות זכרונות שופרות'), [], 'Zichronos of Rosh Hashana: no story')
+    eq(IR.genre_words('שיעור כללי במאמר ד"ה חלצו תרנ"ט'), ['genre:maamar'], 'במאמר')
+    eq(IR.CR.class_on_topics('שיעור בי"ג עיקרים בנושא שכר ועונש'), ['topic:yud_gimmel_ikkarim'], 'class on a topic')
+    eq(IR.CR.class_on_topics('וסדר השתלשלות של הדידן נצח'), [], 'a prefixed label outside "שיעור ב"')
+    YR = IR.load_own_rules()
+    V = YR.speaker_variants(shards.read_shards(os.path.join(MONO, 'unified', 'data', 'speakers')))
+    nls = lambda t, sid: IR.name_less_speaker(t, ('u', sid), V, YR.matches)  # noqa: E731
+    eq(nls('Basi Legani 5726, Rabbi Yossi Paltiel', 42), 'Basi Legani 5726', 'name less speaker (en)')
+    eq(nls('באתי לגני תשכ"ו , הרב יוסף קליין', 66), 'באתי לגני תשכ"ו', 'name less speaker (he)')
+    eq(nls('Maamar B\'Yom Ashtei Asar 5731, Rabbi Yossi Paltiel', 66), '', 'another teacher: nothing cut')
+
+
 if __name__ == '__main__':
     for name, f in sorted(globals().items()):
         if name.startswith('test_') and callable(f):

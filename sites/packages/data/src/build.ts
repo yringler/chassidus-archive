@@ -141,6 +141,8 @@ const CHASIDUT_SPEAKER_METHOD: Record<string, SpeakerMethod> = {
   // archive_rules.SpeakerNames (2026-12-18): another spelling of the surname alone is still a unique surname
   title_surname_unique: 'title_surname_unique', title_name_normalised: 'title_name_normalised',
   title_first_name_alias: 'title_first_name_alias', title_name_hand: 'title_name_hand',
+  // an English name in the title, by the channel's name rule (../chasidut/scripts/archive_ids.py, 2026-12-21)
+  text_name_en: 'text_name',
 };
 const chasidutSpeakerMethod = (a: { unified_speaker_id: number | null; speaker_method: string }): SpeakerMethod =>
   (a.unified_speaker_id === null ? undefined : CHASIDUT_SPEAKER_METHOD[a.speaker_method]) ?? 'none';

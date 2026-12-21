@@ -17,6 +17,7 @@ import collections
 import datetime
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,8 +40,8 @@ FACETS = ['rebbe', 'work', 'section', 'parsha', 'cal', 'year', 'genre', 'topics'
 METHOD_RANK = ['item_map', 'subcategory_map', 'subcategory_rule', 'category_map', 'title_classifier', 'title_day',
                'title_section', 'dibur_subcategory', 'dibur_title', 'dibur_subcategory_variant', 'dibur_title_variant',
                'dibur_title_speaker', 'dibur_subcategory_speaker', 'dibur_title_other_section', 'dibur_title_new', 'ls_title', 'hemshech', 'hemshech_maamar',
-               'piece_section', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'category_genre',
-               'farbrengen_class_year']
+               'piece_section', 'title_genre_word', 'title_topic_class_on', 'subject_parent', 'work_parent', 'work_rebbe',
+               'work_genre', 'category_genre', 'farbrengen_class_year']
 # speaker matches made by the 2026-12-18 name rules (archive_rules.SpeakerNames); review kind speaker_name_match, with
 # every match outside farbrengens (rows the title rule did not read before 2026-12-18)
 NEW_NAME_METHODS = ('title_name_hand', 'title_name_normalised', 'title_surname_unique', 'title_first_name_alias')
@@ -294,7 +295,15 @@ def build():
     # a name the text is about ('סיפורים מהרב יוסף אליהו דייטש זצל') is not a speaker the surname could mean
     name_corpus = {n for it in items for t in (it['title_he'], it['description'])
                    for n, end in AR.title_speaker_spans(t) if end}
-    spk_names = AR.SpeakerNames(list(shards.read_shards(os.path.join(UDATA, 'speakers'))), name_corpus)
+    speaker_rows = list(shards.read_shards(os.path.join(UDATA, 'speakers')))
+    spk_names = AR.SpeakerNames(speaker_rows, name_corpus)
+    # an English name in a title (text_name_en, 2026-12-21): the channel's English name rule, ytchassidus/scripts/rules.py
+    # (its variants know the site's own Latin spellings: 'Rabbi Yosef klyan'); a channel teacher unified has a row for
+    # is that row (source_ids ytchassidus:<n>)
+    en_rules = AR.ytchassidus_rules()
+    en_variants = en_rules.speaker_variants(speaker_rows)
+    yt_new = {int(x.split(':', 1)[1]): r['speaker_id'] for r in speaker_rows
+              for x in r.get('source_ids') or [] if x.startswith('ytchassidus:')}
     # dibur_*_speaker: of several pieces that fit a ד"ה equally, the one the speaker's own recordings are on
     speaker_pieces = collections.defaultdict(collections.Counter)
     for r in shards.read_shards(os.path.join(UDATA, 'recordings')):
@@ -372,6 +381,12 @@ def build():
                     if ' ' + U.N.norm(phrase) + ' ' in nt:
                         add(f'sec:{w}:{slug}', 'title_section')
                         break
+        # words the title states (archive_rules, 2026-12-21): memories are stories; 'שיעור ב<topic>' is the class's topic
+        if not any(x.startswith('genre:') for x in sm):
+            for s0 in AR.memory_words(it['title_he']):
+                add(s0, 'title_genre_word')
+        for s0 in AR.class_on_topics(it['title_he']):     # also beside a topic the taxonomy gave: the title says it
+            add(s0, 'title_topic_class_on')
         # the maamar (archive_place.py): the hemshech maamar by unified's hemshech rule; else a Likkutei Sichos sicha by
         # its volume and number; else the dibur of the subcategory or title within the section (Torah Or, Likkutei
         # Torah) or the Rebbe's year (a maamarim category). The item's own piece, where the taxonomy gave one, stays.
@@ -610,6 +625,18 @@ def build():
                                    if names else '')) or it['title_he'][:120], []))
             if fbr or names:
                 stats['speaker_title_' + str(min(len(names), 2))] += 1
+        # no Hebrew name: one English name in the title (Farbrengen 19 Kislev, Rabbi Yosef klyan 5781), the only person
+        # the English names find, and no Hebrew name in the title
+        if it['unified_speaker_id'] is None and not spk_title and re.search('[A-Za-z]', it['title_he']):
+            _texts, ms = en_rules.matches(it['title_he'], en_variants)
+            named = sorted({m[3] for m in ms})
+            person = named[0] if len(named) == 1 and all(m[0] == 'en' for m in ms) else None
+            sid_ = (person[1] if person[0] == 'u' else yt_new.get(person[1])) if person else None
+            if sid_ is not None:
+                it = dict(it, unified_speaker_id=sid_, speaker_method='text_name_en')
+                review.append(('speaker_name_match', it['key'], f'English name in the title -> speaker {sid_} '
+                               '(text_name_en)', []))
+            stats['speaker_text_name_en_' + ('match' if sid_ is not None else 'none' if not named else 'unclear')] += 1
         skey, smeth = series_key_of(it, subs)
         part = AR.chelek_part(it['title_he'])     # a dash-suffix part is added below, per series (title_dash_run)
         if 'work:likkutei_sichos' in fac['work']:

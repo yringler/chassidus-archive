@@ -30,6 +30,8 @@ import ingest_rules as IR  # noqa: E402
 
 CR = IR.CR
 CA = IR._load_chasidut('archive_ids', 'chasidut_archive_ids')   # passes_and_events, series_lang: the same rules
+AP = IR._load_chasidut('archive_place', 'archive_place')        # the maamar a title names (Placer)
+YR = IR.load_own_rules()                                        # ytchassidus/scripts/rules.py: the name rule
 
 BY = 'ytchassidus/scripts/archive_ids.py'
 DATA = os.path.join(PROJ, 'data')
@@ -40,8 +42,12 @@ PUBLIC_BASE = 'https://chassidus.torahlearningtools.com/'    # the bucket's publ
 PREFIX_FACET = CA.PREFIX_FACET
 FACETS = CA.FACETS
 # strongest first: a row's subject_method is the strongest method among its sids
-METHOD_RANK = ['playlist_map', 'playlist_rule', 'title_classifier', 'title_genre_word', 'title_day', 'subject_parent',
-               'work_parent', 'work_rebbe', 'work_genre', 'farbrengen_class_year']
+METHOD_RANK = ['playlist_map', 'playlist_rule', 'title_classifier', 'title_genre_word', 'title_day', 'title_work_alias',
+               'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'ls_title', 'title_mitzva', 'hemshech',
+               'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
+               'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section',
+               'work_parsha_section', 'maamar_year_rebbe', 'title_topic_class_on', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre',
+               'farbrengen_class_year']
 SAME_SRCS = ('hm', 'otzer', 'chasidut', 'gurari', 'zichronos', 'baras', 'mgourarie')
 LANG_MIN_ROWS, LANG_MIN_SHARE = CA.LANG_MIN_ROWS, CA.LANG_MIN_SHARE
 SERIES_MAX = 400            # AGENTS.md: no list past 2 pages of 200; a larger playlist-speaker series is split by upload year
@@ -139,6 +145,12 @@ def date_fields(U, it, text_desc, pl_year, is_farbrengen):
             y = CR.short_year(text, added)
             if y:
                 return y, None, None, 'hebrew_year', f'{src}_short_year'
+    # a year the title (else the description) states outside chasidut's 2-year window: an older class uploaded later
+    # (2026-12-21; ingest_rules.reupload_year)
+    for src, text in (('title', it['title']), ('desc', text_desc)):
+        y = IR.reupload_year(text, added)
+        if y:
+            return y, None, None, 'hebrew_year', f'{src}_year_reupload'
     if pl_year and datetime.date.fromordinal(U.D.new_year(pl_year)) <= datetime.date.fromisoformat(added) + datetime.timedelta(days=1):
         return pl_year, None, None, 'hebrew_year', 'playlist_year'
     return None, None, None, None, None
@@ -234,6 +246,120 @@ def event_parts(rows, review, stats, chasidut, audio):
     }
 
 
+def cur(sm, prefix):
+    return sorted(s for s in sm if s.startswith(prefix))
+
+
+def is_day(s):
+    """A cal sid that is a day or a named day ('cal:05-10', 'cal:parshas_zachor'), not a month ('cal:05')."""
+    return s.startswith('cal:') and not (len(s) == 6 and s[4:].isdigit())
+
+
+def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk):
+    """The rules of 2026-12-21 (docs/archive-ingest.md "Data gaps the mini-sites found"), in place on `sm`, after the
+    playlists, the title classifier and the genre words, for the facets they left empty. Each sid records its method."""
+    title = it['title']
+    pns = [pn for pn, _ in pls]
+    # a work the classifier does not read ('ספר של בינונים': Likkutei Amarim), where the row has no work or only the
+    # alias's parent work (the playlist's Tanya), and the chapter the title gives in it
+    for w, text in IR.work_alias(title):
+        parent = w.rsplit('/', 1)[0]
+        if any(x != parent and x.startswith(('work:', 'sec:')) for x in sm) or (sm and parent not in sm and cur(sm, 'work:')):
+            continue
+        add(w, 'title_work_alias')
+        for s in CR.title_sids(text):
+            if s.startswith('sec:' + w[5:] + ':'):
+                add(s, 'title_work_alias')
+    # the parsha: named after 'Parshas' anywhere; named alone in a playlist the map marks title_parsha (Parsha Insights)
+    if not cur(sm, 'parsha:'):
+        flagged = any(pl_info[pn]['title_parsha'] for pn in pns)
+        ps = IR.bare_parsha(title) if flagged else []
+        how = 'title_parsha_bare'
+        if not ps:
+            ps, how = IR.bare_parsha(title, explicit=True), 'title_parsha_word'
+        for p in ps:
+            add(f'parsha:{p}', how)
+        if ps:
+            stats['parsha_' + how] += 1
+    # a farbrengen's day: a farbrengen playlist says when it was held; a day from a playlist of classes for a day
+    # ('שיעורים מיוחדים לראש השנה') is its theme, and is dropped when the two differ (y-47r: Chai Elul, not Rosh Hashana)
+    days = [s for s in sm if is_day(s)]
+    if 'genre:farbrengen' in sm and len(days) > 1:
+        farb = {s for pn in pns if 'genre:farbrengen' in pl_info[pn]['sids'] for s in pl_info[pn]['sids'] if is_day(s)}
+        if farb:
+            for s in days:
+                if s not in farb:
+                    del sm[s]
+                    stats['cal_dropped_for_farbrengen_playlist'] += 1
+    # the topic a title names as what the class is on ('שיעור בי"ג עיקרים', archive_rules.class_on_topics)
+    for s in CR.class_on_topics(title):     # also beside a topic the playlist gave: the title says it
+        add(s, 'title_topic_class_on')
+    # the day a title names, in English or Hebrew, where nothing gave the row a day
+    if not any(is_day(s) for s in sm):
+        got = IR.title_day_windows(title)
+        for s in got:
+            add(s, 'title_day_window')
+        if got:
+            stats['cal_title_day_window'] += 1
+    # Torah Or, Likkutei Torah: the parsha's section of the work (the archive files their maamarim under it)
+    for w in ('torah_or', 'likkutei_torah'):
+        if f'work:{w}' in sm and not cur(sm, f'sec:{w}:'):
+            for p in cur(sm, 'parsha:'):
+                s = f'sec:{w}:{p[7:]}'
+                if s in known:
+                    add(s, 'work_parsha_section')
+    # Likkutei Sichos: the volume, and the sicha where the title gives its number and one parsha
+    if 'work:likkutei_sichos' in sm and not cur(sm, 'sec:likkutei_sichos:'):
+        ps = cur(sm, 'parsha:')
+        names = []
+        if len(ps) == 1:
+            pv = U.v.parsha.get(ps[0][7:], {})
+            names = [x for x in [pv.get('en', '')] + list(pv.get('aliases') or []) if x and x.isascii()]
+        vol, num = IR.ls_volume_sicha(title, names)
+        if vol and f'sec:likkutei_sichos:v{vol}' in known:
+            add(f'sec:likkutei_sichos:v{vol}', 'ls_title')
+            if len(ps) == 1 and not cur(sm, 'piece:'):
+                base = f'piece:likkutei_sichos:0:v{vol}_{ps[0][7:]}'
+                sid = placer.alias.get(f'{base}_{num}' if num else base, f'{base}_{num}' if num else base)
+                if sid in known:
+                    add(sid, 'ls_title')
+        stats['ls_' + ('volume' if vol else 'none')] += 1
+    # Derech Mitzvosecha: the mitzva
+    if 'work:derech_mitzvosecha' in sm and not cur(sm, 'sec:derech_mitzvosecha:'):
+        s = IR.mitzva_section(title, sections.get('derech_mitzvosecha', {}))
+        if s:
+            add(s, 'title_mitzva')
+    # a maamar with no work: its Rebbe by its year (unified's rebbe_of_year, the rule unified places pieces by)
+    if 'genre:maamar' in sm and not cur(sm, 'work:') and not cur(sm, 'rebbe:'):
+        ys = [int(y[5:]) for y in cur(sm, 'year:') if y[5:].isdigit() and int(y[5:]) <= CR.LATE_YEAR]
+        rb = U.v.rebbe_of_year(ys[0]) if len(ys) == 1 else None
+        if rb and f'rebbe:{rb}' in known:
+            add(f'rebbe:{rb}', 'maamar_year_rebbe')
+    # the maamar itself, on unified's pieces: the hemshech maamar, else the title's ד"ה (or, for an English title, the
+    # Hebrew opening EN_DIBUR gives) within the Torah Or / Likkutei Torah section or the Rebbe's year; never minted
+    hem = placer.hemshech(title, cur(sm, 'work:'))
+    if hem and hem[1]:
+        for s0, m0 in placer.hemshech_sids(hem[0], hem[1]):
+            if s0 in known and not (s0.startswith('piece:') and cur(sm, 'piece:')):
+                add(s0, m0)
+    if not cur(sm, 'piece:') and ('genre:maamar' in sm or any(w[5:] in AP.DIBUR_WORKS for w in cur(sm, 'work:'))):
+        tries = [(title, '')]
+        he = IR.en_dibur(title)
+        if he:
+            tries.append((f'ד"ה {he}', '_en'))
+        for text, tag in tries:
+            got, drop = placer.dibur(it['n'], text, '', cur(sm, 'work:'), cur(sm, 'sec:'), cur(sm, 'rebbe:'),
+                                     cur(sm, 'year:'), speaker=spk)
+            got = [(s0, m0) for s0, m0 in got if m0 != 'dibur_title_new' and s0 in known]
+            if got:
+                for s0 in drop:
+                    sm.pop(s0, None)
+                for s0, m0 in got:
+                    add(s0, m0.replace('dibur_title', 'dibur_title' + tag) if tag else m0)
+                stats['piece_' + got[0][1] + tag] += 1
+                break
+
+
 def build():
     U = CR.unified()
     IDS = CR._load('ids')
@@ -267,9 +393,21 @@ def build():
     works = {w['id']: w for w in read_json(os.path.join(UDATA, 'vocab', 'works.json'))['works']}
     amap = load_map(known, set(playlists))
     chasidut = {r['key']: r for r in shards.read_shards(os.path.join(CDATA, 'archive_ids'))}
+    # the maamar a title names, on unified's own pieces only (2026-12-21): chasidut's placement rule
+    # (archive_place.Placer: hemshech maamar, ד"ה words within a Torah Or / Likkutei Torah section or a Rebbe's year),
+    # over a copy of the vocabulary, so nothing it would mint reaches this table
+    speaker_pieces = collections.defaultdict(collections.Counter)
+    rec_rows = shards.read_shards(os.path.join(UDATA, 'recordings'))
+    for r in rec_rows:
+        if r.get('piece_sid') and r.get('speaker_id') is not None:
+            speaker_pieces[r['speaker_id']][r['piece_sid']] += 1
+    piece_rows = shards.read_shards(os.path.join(UDATA, 'pieces'))
+    placer = AP.Placer(U, subject_rows, piece_rows, set(known), dict(parent_sid),
+                       read_json(os.path.join(UDATA, 'vocab', 'hemshechim.json')), speaker_pieces)
+    name_variants = YR.speaker_variants(shards.read_shards(os.path.join(UDATA, 'speakers')))
 
     rec_lang, spk_langs, rec_spk = {}, collections.defaultdict(collections.Counter), {}
-    for r in shards.read_shards(os.path.join(UDATA, 'recordings')):
+    for r in rec_rows:
         rec_spk[r['rid']] = r.get('speaker_id')
         if r.get('spoken_lang'):
             rec_lang[r['rid']] = r['spoken_lang']
@@ -302,6 +440,7 @@ def build():
             'short_ok': bool((hand or {}).get('short_ok')) or 'work:hayom_yom' in sids,
             'series': (hand or {}).get('series', True),
             'title_day': 'work:hayom_yom' in sids,
+            'title_parsha': bool((hand or {}).get('title_parsha')),
         }
 
     rows, review, stats = [], [], collections.Counter()
@@ -363,6 +502,7 @@ def build():
         for s in IR.genre_words(it['title']):
             if PREFIX_FACET[s.split(':', 1)[0]] not in have:
                 add(s, 'title_genre_word')
+        fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk)
         # ancestors as unified fills them, then the works' parent, author and genre (chasidut's rule, archive_ids.py)
         for s0 in [x for x in sm if x.startswith(('piece:', 'sec:'))]:
             p, seen, sec_ok = parent_sid.get(s0), set(), s0.startswith('piece:')
@@ -475,7 +615,9 @@ def build():
         own = [(pn, pos) for pn, pos in cands if playlists[pn]['speaker'] in (f'u:{spk}', f'n:{it["new_speaker"]}')]
         pick = min(own or cands, key=lambda x: (playlists[x[0]]['videos'], x[0]), default=None)
         skey = f'pl:{pick[0]}:{spk_key}' if pick else ''
-        part = CR.chelek_part(it['title'])
+        part, part_method = CR.chelek_part(it['title']), 'title_chelek'
+        if not part:
+            part, part_method = IR.part_word(it['title']), 'title_part_word'
         rows.append({
             'key': n, 'video_id': it['video_id'], 'unified_speaker_id': spk, 'unified_speaker_method': spk_umethod,
             'speaker_method': spk_method,
@@ -483,7 +625,7 @@ def build():
             'new_speaker': it['new_speaker'], **fac, 'subject_methods': sm, 'subject_method': smethod,
             'playlist_pn': pick[0] if pick else None, 'series_key': skey,
             'series_method': ('playlist_own_speaker' if own else 'playlist_speaker') if pick else '',
-            'series_pos': pick[1] if pick else None, 'part_no': part, 'part_no_method': 'title_chelek' if part else '',
+            'series_pos': pick[1] if pick else None, 'part_no': part, 'part_no_method': part_method if part else '',
             'taught_year': taught, 'recorded_date': rec_date, 'recorded_cal': rec_cal, 'date_precision': prec,
             'date_method': dmethod or '', 'date_ceiling': ceiling, 'date_ceiling_method': ceiling_method,
             'spoken_lang': lang, 'spoken_lang_method': lmethod or '', 'duration_s': it['duration_s'] or None,
@@ -530,9 +672,14 @@ def build():
         ups = sorted(by_n[r['key']]['upload_date'] for r in mem)
         yr = skey.split(':')[3] if skey.count(':') == 3 else ''
         sl = CA.series_lang(mem, stats)
+        # the playlist's title less the words naming the series' teacher (ingest_rules.name_less_speaker)
+        person = ('u', int(sk)) if sk.isdigit() and sk != '0' else (('n', int(sk[1:])) if sk.startswith('n') else None)
+        less = IR.name_less_speaker(p['title'], person, name_variants, YR.matches) if person else ''
+        stats['series_name_less_speaker'] += 1 if less else 0
         series.append({
             'key': IDS.hash_key('ytchassidus-series|' + skey), 'series_key': skey,
-            'name': p['title'] + (f' ({yr})' if yr else ''), 'name_method': 'playlist_title' + ('_upload_year' if yr else ''),
+            'name': (less or p['title']) + (f' ({yr})' if yr else ''),
+            'name_method': ('playlist_title_less_speaker' if less else 'playlist_title') + ('_upload_year' if yr else ''),
             'pn': pn, 'playlist_id': p['playlist_id'], 'playlist_title': p['title'],
             'speaker_id': int(sk) if sk.isdigit() and sk != '0' else (
                 new_unified.get(int(sk[1:]), (None,))[0] if sk.startswith('n') else None),

@@ -597,7 +597,9 @@ export type StatedDateMethod =
   // a canonical otzer or HM recording that states no date, given the date of its tier-A chasidut copy (2026-12-18)
   | 'from_chasidut_copy'
   // a ytchassidus row: the class year its playlist's title names (../ytchassidus/scripts/ingest_rules.py playlist_class_year)
-  | 'playlist_year';
+  | 'playlist_year'
+  // a ytchassidus row: a year the title or description states, older than the upload window (ingest_rules.reupload_year)
+  | 'title_year_reupload' | 'desc_year_reupload';
 
 /**
  * `RecordingDetail.pass` (2026-12-18): which pass through a work the class belongs to, one speaker's course through
@@ -1264,7 +1266,9 @@ export type TanyaPart = 'whole' | 'start' | 'middle' | 'end';
 /** Data gaps (team 3), unified `recording_facts/`: see `RecordingDetail.part_no_method` and the fields after it. */
 export type PartNoMethod = 'otzer_title_chelek' | 'otzer_parts_list' | 'hm_title' | 'title_chelek'
   // a chasidut row: a trailing '- n' that two or more of the speaker's titles share (../chasidut/scripts/archive_rules.py dash_runs)
-  | 'title_dash_run';
+  | 'title_dash_run'
+  // a ytchassidus row: 'Part 2', 'Class Three', '#4', 'שיעור ב' (../ytchassidus/scripts/ingest_rules.py part_word)
+  | 'title_part_word';
 export type ClassKind = 'summary' | 'supplement' | 'course_part';
 export type FillMethod = 'section_parent' | 'piece_work' | 'piece_rows' | 'cluster' | 'title_work' | 'work_genre' | 'oz_subject_ideas' | 'title_parsha';
 export type AudioStatus = 'dead' | 'dead_has_copy';
@@ -1430,7 +1434,9 @@ export type SeriesNameMethod = 'hm_path' | 'otzer_work_lang' | 'teacher_folder' 
   // a numbered run of titles ("גנזים באנגלית - 1" … "- 34") in a series the site made from a whole category (archive_rules.dash_runs)
   | 'title_numbered_run'
   // a ytchassidus series: the playlist's title (with the upload year where a playlist-speaker series ran past 400)
-  | 'playlist_title' | 'playlist_title_upload_year';
+  | 'playlist_title' | 'playlist_title_upload_year'
+  // the playlist's title less the words naming its teacher (ingest_rules.name_less_speaker, 2026-12-21)
+  | 'playlist_title_less_speaker' | 'playlist_title_less_speaker_upload_year';
 
 /**
  * How a series' members were gathered (unified `series.series_method`; team 4, d1-12):

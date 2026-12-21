@@ -534,6 +534,23 @@ def test_title_over_list():
         eq(rows[k]['unified_speaker_id'], sid, f'item {k}: the speaker its title credits')
     eq(rows[9037]['unified_speaker_id'], 58, 'two rabbis in a description move nothing')
 
+def test_gap_rules_2026_12_21():
+    """Memories are stories (not Rosh Hashana's Zichronos); 'שיעור ב<topic>'; an English name in the title."""
+    eq(AR.memory_words('זכרונות מהרבי בחנוכה, הרב נתן גורארי שנת תשפא'), ['genre:story'], 'memories')
+    eq(AR.memory_words('R Nossen Gourarie Memories From The Rebbe On Chanuka'), ['genre:story'], 'memories (en)')
+    eq(AR.memory_words('שיעור לראש השנה בנושא זכרונות שופרות מלכיות'), [], 'the blessings are no memories')
+    eq(AR.class_on_topics('שיעור ביג עיקרים בנושא שכר ועונש הרב נתו גורארי שנת תשעט'), ['topic:yud_gimmel_ikkarim'],
+       'the 13 principles')
+    eq(AR.class_on_topics('שיעור באחדות השם הרב זלמן גופין חלק א'), ['topic:achdus_hashem'], 'the longest label')
+    eq(AR.class_on_topics('התוועדות בשבת'), [], 'only after שיעור')
+    rows = {r['key']: r for r in shards.read_shards(os.path.join(PROJ, 'data', 'archive_ids'))}
+    for k in (14519, 14567, 14574, 14576, 14594):     # c-b7b, c-b8n, c-b8u, c-b8w, c-b9e
+        eq((rows[k]['unified_speaker_id'], rows[k]['speaker_method']), (66, 'text_name_en'), f'item {k}: Rabbi Yosef klyan')
+    for k in (12377, 12406, 12573, 12721):            # c-9jt, c-9km, c-9p9, c-9td
+        eq('topic:yud_gimmel_ikkarim' in rows[k]['topics'], True, f'item {k}: the 13 principles')
+    eq(rows[4696]['genre'], [], 'item 4696: Malchiyos Zichronos Shofros is no story')
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_') and callable(fn):

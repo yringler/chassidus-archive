@@ -224,6 +224,21 @@ def test_rid_sections_every_vocab_maamar():
     assert [s for s, _m in adds[1]] == [SE.hemshech_section('hemshech_samach_vav', 'a')]
 
 
+def test_committed_sefer_labels():
+    """Torah Or / Likkutei Torah sefer sections are labelled once 'Sefer Vayikra', not 'Sefer Sefer Vayikra'
+    (2026-12-21: the chumash vocabulary's names carry the prefix already)."""
+    import glob
+    here = os.path.dirname(os.path.abspath(__file__))
+    rows = []
+    for f in glob.glob(os.path.join(here, '..', 'data', 'subjects', '*.jsonl')):
+        with open(f, encoding='utf-8') as fh:
+            rows += [json.loads(line) for line in fh if line.strip()]
+    sefer = [r for r in rows if r['sid'].split(':')[-1].startswith('sefer_') and r['sid'].startswith('sec:')]
+    assert sefer, 'no sefer sections'
+    for r in sefer:
+        assert not r['label_en'].startswith('Sefer Sefer') and not r['label_he'].startswith('ספר ספר'), r['sid']
+
+
 if __name__ == '__main__':
     n = 0
     for name, fn in sorted(globals().items()):
