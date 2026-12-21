@@ -356,6 +356,12 @@ def write_all(rows, playlists, extras, verdict, desc, chap, sync, applied):
     if sync:
         state['syncs'].append(sync)
     last = state['syncs'][-1]['captured']
+    # the scrape point every source project shares (INGESTING.md section 7): last_capture and captures
+    state.update(last_capture=last, captures=[
+        {'captured': x['captured'], 'kind': x['kind'],
+         'what': f"Videos, Live and Playlists tabs ({x.get('videos_listed')} videos), "
+                 f"{x.get('playlists_fetched') or 0} playlists read",
+         'source': 'fetch.py ' + ('all' if x['kind'] == 'full' else 'update')} for x in state['syncs']])
     state.update(last_listing=last, items=len(rows), live=len(live), removed=len(rows) - len(live),
                  max_n=max(r['n'] for r in rows), playlists=len(playlists),
                  with_watch_page=sum(r['meta_seen'] is not None for r in rows),

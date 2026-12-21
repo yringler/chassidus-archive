@@ -229,9 +229,30 @@ class Batch(unittest.TestCase):
 
 class AfterSources(unittest.TestCase):
     def test_rule(self):
-        self.assertFalse(AP.after_sources(None))
-        self.assertFalse(AP.after_sources(AP.SOURCES_CAPTURED))   # the first capture's videos are compared
-        self.assertTrue(AP.after_sources('2027-03-01'))
+        cut = '2026-12-17'
+        first = {'first_seen': AP.FIRST_CAPTURE, 'upload_date': '2026-11-01', 'upload_date_method': 'listing_relative'}
+        self.assertIsNone(AP.upload_floor(first))                                  # no lower bound: compared
+        self.assertFalse(AP.after_sources(AP.upload_floor(first, '2026-12-17'), cut))   # same day: compared
+        self.assertTrue(AP.after_sources(AP.upload_floor(first, '2026-12-18'), cut))
+        later = {'first_seen': '2027-03-01', 'upload_date': '2027-02-27', 'upload_date_method': 'listing_relative'}
+        self.assertEqual(AP.upload_floor(later), AP.FIRST_CAPTURE)                 # not listed at the first capture
+        self.assertTrue(AP.after_sources(AP.upload_floor(later), cut))
+        self.assertFalse(AP.after_sources(AP.upload_floor(later), '2027-01-01'))  # a source captured since: compared
+        self.assertFalse(AP.after_sources('2027-03-01', None))                     # a source without a scrape point
+
+    def test_sources_captured(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for i, p in enumerate(AP.SOURCE_PROJECTS):
+                (tmp / p / 'data').mkdir(parents=True)
+                (tmp / p / 'data' / 'sync_state.json').write_text(
+                    json.dumps({'last_capture': f'2026-12-1{i}T01:00:00Z'}), 'utf-8')
+            self.assertEqual(AP.sources_captured(tmp), f'2026-12-1{len(AP.SOURCE_PROJECTS) - 1}')
+            (tmp / 'otzer' / 'data' / 'sync_state.json').unlink()
+            self.assertIsNone(AP.sources_captured(tmp))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertEqual(AP.sources_captured(), '2026-12-17')   # the committed scrape points (chasidut, 2026-12-17)
 
 
 class MetaPass(unittest.TestCase):

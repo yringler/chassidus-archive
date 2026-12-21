@@ -9,6 +9,10 @@
  "removed":0,
  "max_n":12792,
  "playlists":524,
- "with_watch_page":6132,
- "watch_page_dates":9386
+ "with_watch_page":7116,
+ "watch_page_dates":10370,
+ "last_capture":"2026-12-18T00:10:59Z",
+ "captures":[
+  {"captured":"2026-12-18T00:10:59Z","kind":"full","what":"Videos, Live and Playlists tabs (12792 videos), 524 playlists read","source":"fetch.py all"}
+ ]
 }
