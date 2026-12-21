@@ -4,7 +4,7 @@ The mini-site at `/gopin/` (spec: [../../../docs/minisites/gopin.md](../../../do
 
 Build: `npm run build:mini -- --site gopin` (in `sites/`). Shots: `SHOTS="home=/gopin/,tanya=/gopin/tanya/" node minisites/sites/gopin/test/shots.mjs` (light/dark × en/he into `test/shots/`, gitignored; `FULL=1` for full pages).
 
-Selection `{"speaker": 40}` over the default sources (hm, otzer, chasidut; unpinned 2026-12-18, spec "Built 2026-12"): 1,186 recordings, 1,018.3 h, equal to `speakers.json` `total`.
+Selection `{"speaker": 40}` over hm, otzer and chasidut (unpinned 2026-12-18, spec "Built 2026-12"): 1,186 recordings, 1,018.3 h. Pinned to those three on 2026-12-21: the @chassidus channel, a default source since then, adds 102 rows, 78 of them with no language (`sources_note`; docs/minisites/ytchassidus-default.md).
 
 ## Modules
 

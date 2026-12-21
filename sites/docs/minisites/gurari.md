@@ -90,3 +90,7 @@ Concept item 7, plus the catalog columns that are not facets: `collection`, `tra
 
 ## Layout (2026-12-10)
 - `/new/<year>/`: months are closed groups. Tanya books: chapters are closed groups with an index.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site keeps its own sources (`sources_note`), so the [V] counts above stand. The channel has 92 more of his classes (84 h) that neither archive holds; for now they are on the archive's speaker page.

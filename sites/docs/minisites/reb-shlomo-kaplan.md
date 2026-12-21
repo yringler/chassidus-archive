@@ -307,3 +307,7 @@ No list has a second page (`find dist/mini/reb-shlomo-kaplan -type d -name page`
 
 `npm run build:mini -- --site reb-shlomo-kaplan` (467 rows, 473 h, 182 pages, CSS 19.8 KB gzip); `npx tsc -p minisites --noEmit` (clean); `npx vitest run minisites` (17 files, 123 tests, all pass; new `sites/reb-shlomo-kaplan/test/modules.test.ts`, 8 tests: track labels, talks and loose rows, the build failure on an unlisted work, the farbrengen grid); `check:pages` (0 lists over 2 pages); `check:consumable` (no failure in `mini/reb-shlomo-kaplan`; the 2 cells above baseline are `mini/gopin`, built in parallel by another agent); `check:links` (0 broken); `check:mini -- --no-shots` (all pass); `outbound:mini --site reb-shlomo-kaplan` (`test/outbound.json` rewritten: 53 links, 467 archive rows).
 
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 138 rows (+30%), and the build fails on 16 of them (Sefer HaMaamarim and Rambam classes in no course and on no listed sefer). Replan first.

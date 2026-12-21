@@ -89,3 +89,7 @@ Concept item 5 (`pieces`) is the core: label, owner, year, parsha and occasion (
 - Maamar pages: up to 8 rows with short teacher runs keep the side-by-side columns; otherwise teacher groups (one-class teachers folded together) with a who-teaches table, closed groups, prev/next along the sefer or the Rebbe's years. Pieces whose data `kind` is not `maamar` (and rows flagged `piece_not_maamar`) get no page; d91b762aec (a 204-class course filed as one label) was one.
 - Rebbe pages: years are closed groups; the year axis is their index. Sefer pages: sections are closed groups with an index. Alef-beis letters over 60 maamarim group by opening word.
 - Home: the full ד"ה list sits in a closed `<details>`; typing in the filter shows the matches.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 9,459 → 9,684 recordings, 6,721 → 6,951 h. The [V] counts above are from before. The new rows are Toras Menachem 103, Melukat 71 and 51 with no work.

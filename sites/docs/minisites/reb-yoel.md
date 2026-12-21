@@ -93,3 +93,7 @@ Concept items 1–5. Specific: the `topic:sugya_*` subjects with labels; series 
 
 ## Layout (2026-12-10)
 - Section pages over 200 recordings say why they are paged (the framework section does not).
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 5,055 → 5,252 recordings, 3,743 → 3,994 h. The [V] counts above are from before. Of the new rows, 120 go to `/maamarim/` and 77 to `/farbrengens/`.

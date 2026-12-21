@@ -82,3 +82,7 @@ Concept items 1–3 and 5. Specific: topic subjects with labels in both language
 - 445 recordings in the core selection.
 - The daily piece is the same for two visitors on the same date and changes the next day.
 - The English queue plays R' Avtzon's digests in their numbered order.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 426 → 444 recordings, 278 → 295 h. The [V] counts above are from before. None of the 18 new rows is on a page: the site shows a chosen part of its selection, by design. The Bein HaMetzarim shelf reads `from` the whole archive and shows 53 channel rows (224 → 277).

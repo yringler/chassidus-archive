@@ -449,3 +449,7 @@ Redirect stubs (`parents`): `/courses/` → `/sefarim/`, `/sichos/` → `/talks/
 | `test` (minisites) | 14 files / 98 tests pass |
 | `test:checks` | 22 pass |
 | `outbound:mini` | 81 links, 8,318 rows (written) |
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 8,322 → 8,712 recordings, 4,484 → 4,849 h. The [V] counts above are from before. `/farbrengens/:year/` now lists a year whose farbrengens are mostly one recording each as one list, each row labelled with its occasion (5781, the channel's year). `/talks/` names the channel's group.

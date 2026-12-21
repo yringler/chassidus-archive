@@ -84,3 +84,7 @@ Concept items 1 (with `hm_path` for the Rebbe's stories and series grouping), 2,
 
 ## Layout (2026-12-10)
 - Every grouped list (about, tellers, stories): closed groups with an index; compact rows over 12; page 1 of a paged list says why.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 301 stories (+41%), 297 with no work. Replan first.

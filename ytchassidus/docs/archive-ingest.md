@@ -137,7 +137,7 @@ Gaps in the vocabulary (`archive_map.json` `gaps`):
 ## Owner decisions
 
 1. **The 78 new teachers** (2,139 videos, 1,331 h): add them to unified's speakers, or keep them as source-local speakers as Baras is? Until then they have no speaker page. Their name is in `speaker_name`, and the sites show it on the recording.
-2. **Mini-sites:** `DEFAULT_SOURCES` (`sites/minisites/build/select.ts`) is hm, otzer and chasidut, so no mini-site shows the channel yet. Add `ytchassidus`?
+2. **Mini-sites:** add `ytchassidus` to `DEFAULT_SOURCES` (`sites/minisites/build/select.ts`)? **Answered** (owner, 2026-12-21): "Yes, add it as another default source." Done: 16 sites took the channel's rows, and kol-rabbeinu and niggunim select none of them. 14 leave it out, each with a `sources_note`: nine grow too much and need a replan first, gopin lacks a field (language), series has its course model, and baras, gurari and jacobson name their own sources. The per-site table and the data gaps it exposed are in [sites/docs/minisites/ytchassidus-default.md](../../sites/docs/minisites/ytchassidus-default.md).
 3. **Six speakers newly over 250 h** (above): do any of them get a mini-site?
 4. **The R2 layout:** the audio plays from `ytchassidus/staging/<video_id>.mp3`. A readable layout (INGESTING.md §4) means moving the copies and changing `audio_url`. The `audio_url_method` `r2_staging` marks what has to move.
 5. **Tier B:** should a `probable_same` with a score near 0.7 be promoted without listening?

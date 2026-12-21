@@ -8,7 +8,8 @@
  "wa": {"theme": "default", "palette": "default", "brand": "cyan", "scheme": "light"},
  "brand_key": "#1d4e5f",
  "fonts": ["david-libre", "assistant"],
- "select": {"all": [{"speaker": 82}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}]},
+ "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 569 rows (+35%; 260 h, +31%): 449 with no work (/talks/), 135 maamarim, 45 Likkutei Sichos; 395 have no language and 41 are stubs under 2 minutes. Replan first (lean: extend /talks/ and the courses): docs/minisites/ytchassidus-default.md.",
+ "select": {"sources": ["hm", "otzer", "chasidut"], "all": [{"speaker": 82}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "ytchassidus_stub"]}, {"has": ["flags", "chasidut_deleted"]}]}}]},
  "featured": null,
  "parents": {"/day/": "/year/", "/more/": "/talks/"},
  "routes": [

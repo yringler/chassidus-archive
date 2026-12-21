@@ -70,3 +70,7 @@ Details, counts and misses: `chasidut/docs/archive-ingest.md` "Areas, numbered r
 - Area pages: 231 + 203 + 164 + 120 = 718, every one reachable from a series page or the area's "Single classes". **[V]**
 - Genazim series page lists parts 1–34 in order. **[V]**
 - No `page/` directory; `check:consumable` (no failure in this site), `check:pages`, `check:links` and `check:mini` pass. **[V]**
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site took it: 833 → 847 recordings, 454 → 460 h. The [V] counts above are from before.

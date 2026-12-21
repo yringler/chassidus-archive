@@ -1,0 +1,121 @@
+# The @chassidus channel as a default mini-site source (2026-12-21)
+
+Owner decision (2026-12-21, answering decision 2 of [the channel's ingest](../../../ytchassidus/docs/archive-ingest.md#owner-decisions)): "Yes, add it as another default source." `select.ts` `DEFAULT_SOURCES` is now `["hm", "otzer", "chasidut", "ytchassidus"]`.
+
+This followed the chasidut.net precedent ([chasidut-default.md](chasidut-default.md)). Every site was measured first. Then each one either took the channel's rows, after a check that every new row reaches a page, or was **pinned** to `"sources": ["hm", "otzer", "chasidut"]` with a `sources_note` in its `site.json`. A site that grows a lot is replanned, not left to bloat (INGESTING.md section 6). `config.ts` requires the note whenever `select.sources` leaves out a default source.
+
+## Copies never show twice
+
+A channel video that the audio pass matched to an otzer, HM, chasidut.net, gurari or zichronos recording (tier A, 3,270 rows) is clustered with it. The original is canonical, and the video row is not (`canonical` false, `same_as_method` `audio_<src>`).
+
+- `select` takes canonical rows only, unless a site says `include_copies`. Only baras and gurari say it, and both name their own `sources` without the channel.
+- Checked on the built HTML: **no non-canonical channel row is on any mini-site page** (every `data-id` `y-…` in `dist/mini`; scratch script, not committed).
+- Stubs (`ytchassidus_stub`, 78 videos under 2 minutes) are left out wherever chasidut.net stubs were already left out. The nine sites that exclude `chasidut_stub` now also exclude `ytchassidus_stub`, and so does series' course model (`modules/lib.ts`). No stub reaches a page.
+- **Tier B** (`ytchassidus.same_as.tier` `B`, an unclear audio match, in the ingest's review queue as `probable_same`) stays a separate recording, by the ingest's rule. 18 of them are on the sites that took the channel: parsha 9, tanya 2, reb-yoel 2, seligson 2, likkutei-torah, maamarim and reb-zushe 1 each. Until the review settles them, each may be a second copy of a recording on the same page. yomi would have had 277 (below).
+
+## Growth, measured before the flip
+
+The build's own `select` over data build `595614dc9215e87c` gives, for each site, its canonical rows and hours as it was (before) and with the channel added to the defaults (after). "Routes" is the route families whose own `where` takes the most new rows. It is an upper bound: the rows the filter matches, not a check that the module places them. Sites whose routes are module params, not `where`, are blank there and covered below.
+
+| site | rows before → after | rows | hours before → after | hours | routes that grow most | decision |
+|---|---|---|---|---|---|---|
+| reb-leibel | 741 → 1,636 | +121% | 562 → 670 | +19% | /sefarim/ +836 (798 daily Hayom Yom) | pinned |
+| farkash | 554 → 1,182 | +113% | 341 → 669 | +96% | /more/ +567 | pinned |
+| farbrengen | 3,006 → 4,570 | +52% | 2,978 → 6,334 | +113% | every page (1,564 farbrengens) | pinned |
+| sippurim | 742 → 1,043 | +41% | 250 → 403 | +61% | /rebbe/ +149, /english/ +101 | pinned |
+| wechter | 1,622 → 2,191 | +35% | 831 → 1,092 | +31% | /courses/ +569, /talks/ +449 | pinned |
+| yomi | 5,651 → 7,572 | +34% | 1,503 → 1,722 | +15% | /hayom-yom/ and every day +1,920 | pinned |
+| english | 5,774 → 7,559 | +31% | 2,634 → 4,066 | +54% | /short/ +1,777 | pinned |
+| reb-shlomo-kaplan | 467 → 605 | +30% | 473 → 638 | +35% | /parsha/:parsha/ +117 | pinned |
+| moadim | 11,030 → 13,702 | +24% | 8,108 → 12,074 | +49% | farbrengens +1,391 | pinned |
+| parsha | 5,661 → 6,991 | +23% | 3,704 → 4,603 | +24% | every parsha, 24.6 new rows each on average | **taken** |
+| reb-zushe | 308 → 354 | +15% | 354 → 416 | +18% | /more/ +46 | **taken** |
+| likkutei-torah | 2,447 → 2,708 | +11% | 1,537 → 1,791 | +16% | Torah Or +157, Likkutei Torah +104 | **taken** |
+| reb-fishel | 543 → 598 | +10% | 369 → 417 | +13% | /farbrengens/ +6 | **taken** |
+| gopin | 1,186 → 1,288 | +9% | 1,018 → 1,232 | +21% | /moadim/ +60, /farbrengens/ +44 | pinned |
+| tanya | 7,086 → 7,532 | +6% | 4,463 → 4,808 | +8% | /likkutei-amarim/ +353 | **taken** |
+| baruch-wilhelm | 735 → 781 | +6% | 353 → 365 | +3% | /talks/ +46 | **taken** |
+| reb-chaim-shalom | 8,322 → 8,712 | +5% | 4,484 → 4,849 | +8% | /sefarim/ +225, /maamarim/ +165 | **taken** |
+| geula | 426 → 444 | +4% | 278 → 295 | +6% | (none: see below) | **taken** |
+| reb-yoel | 5,055 → 5,252 | +4% | 3,743 → 3,994 | +7% | /maamarim/ +120, /farbrengens/ +77 | **taken** |
+| hemshechim | 1,388 → 1,436 | +3% | 1,203 → 1,238 | +3% | Samach-Vav +48 | **taken** |
+| ofen | 757 → 779 | +3% | 733 → 775 | +6% | /farbrengens/ +18 | **taken** |
+| maamarim | 9,459 → 9,684 | +2% | 6,721 → 6,951 | +3% | Toras Menachem +103, Melukat +71 | **taken** |
+| rambam | 3,520 → 3,585 | +2% | 1,455 → 1,479 | +2% | /more/ +65 | **taken** |
+| reb-sholom-ber | 833 → 847 | +2% | 454 → 460 | +1% | /library/ +9 | **taken** |
+| reb-meilich | 512 → 519 | +1% | 297 → 306 | +3% | /more/ +7 | **taken** |
+| seligson | 1,317 → 1,325 | +0.6% | 269 → 277 | +3% | | **taken** |
+| kol-rabbeinu, niggunim | unchanged | 0 | unchanged | 0 | | (nothing to take) |
+| series | 9,720 → 9,720 by its `select` | 0 | | | its course model reads the sources | pinned |
+| baras, gurari, jacobson | unchanged: they name their sources | 0 | | | | left out, note added |
+
+The before counts in the table are with each site's `select` as it was. tanya's after count is net of one channel stub that its stub filter now leaves out.
+
+## Sites that took the channel
+
+Every new row was checked to reach a page of its site (its `data-id` in the built HTML; scratch script, not committed). Where one did not, the site was fixed through its structure or pinned.
+
+| site | new rows | what changed |
+|---|---|---|
+| parsha | +1,330 | nothing in the site. Each parsha's page grows by about 25 rows (Lech Lecha 128 → 188, Vayera 141 → 193, Noach 193 → 233). The largest is still Yisro, 226 → 264, which stays well under 2 pages. The new material is the same kind: Likkutei Sichos 204, Torah Or 110, Likkutei Torah 65, and 940 parsha classes with no work. This is just under the +25% line, as parsha was for chasidut.net. |
+| tanya | +446 | `/tanya/english/` rose over R1, from 56 to 58 rows filed under Tanya with no part. The fix is in the shared build: `framework/modules/outline.ts` `inlineHtml` now closes an outline page's only group into its series when that group is long and holds more than one series. Before, it showed open series subheadings. One series still gets closed runs of 20, as before. |
+| reb-chaim-shalom | +390 | `/farbrengens/5781/` failed R5: 15 occasions, nearly all one recording each (the channel's 5781 farbrengens). `modules/farbrengens.ts`: a year with 12 or more occasions, 80% of them a single recording, is now one list in calendar order, each row labelled with its occasion. `/talks/` groups rows by chasidut.net category, else by source, and printed the raw key `ytchassidus` over 71 channel rows. `rows.ts` `SRC` now names the channel. |
+| baruch-wilhelm | +46 | 40 rows reached no page. `talkRows` took his rows in no series, plus chasidut's. The channel's rows have a playlist series but are never one of his otzer series on a work. `lib.ts` `talkRows` now takes them too. `/talks/` puts those with no topic or occasion under "Short talks on the @chassidus YouTube channel". |
+| ofen | +22 | 1 row (y-6su, a Pesach talk with no work, not a farbrengen) reached no page. `/inyanim/` and its home door now take the channel's rows with no work that are not farbrengens, as they take chasidut's. |
+| geula | +18 | nothing. None of the 18 is on a page, like 172 of its HM, otzer and chasidut rows. geula shows a chosen part of its selection by design (its spec). Its Bein HaMetzarim shelf reads `from` the whole archive, so it now shows 53 more channel rows (224 → 277 rows, one page). |
+| reb-meilich | +7 | All 7 are in `/more/`. `lib.ts` `srcName` now names the channel; it would have printed the raw `ytchassidus`. |
+| reb-yoel, maamarim, likkutei-torah, hemshechim, reb-zushe, rambam, reb-fishel, reb-sholom-ber, seligson | +8 to +261 | nothing: every new row is on a page. |
+
+The footer credits come from the rows each site shows, and `framework/shared/i18n.ts` already names the channel (`srcYtchassidus`). The collection index's source list (`sites/_index/build.ts` `SOURCE_NAMES`) now names it too: the build warned that it had no name.
+
+## Pinned: need a replan or a field
+
+Each of these has `"sources": ["hm", "otzer", "chasidut"]` (jacobson stays on `["hm", "otzer"]`) and a `sources_note`. Lean: **keep**, **extend** (add routes or groups for the new material) or **fresh** (rethink the site around it).
+
+- **reb-leibel** (+121% rows). 798 of the 895 are R' Leibel Altein's daily Hayom Yom classes (short, 108 h in all). The site has no Hayom Yom door, and `/sefarim/` would list them. Lean **extend**: a Hayom Yom door by day, or a hand-off to yomi.
+- **farkash** (+113% rows, +96% hours). 414 with no work (232 also with no genre), 231 maamarim, 133 Hayom Yom; 293 have no language. `/more/` would take 567. Lean **extend**: a Hayom Yom door and the maamarim by sefer; the rest by series.
+- **farbrengen** (+52% rows, +113% hours). 1,564 farbrengens: 1,552 with no work, 888 with no language, 299 with no speaker. The channel's rows carry `event` (1,650 events). Lean **extend**: build the events from `event.key`, so the day and year pages hold them as farbrengens, not loose parts.
+- **sippurim** (+41%). 301 stories: 297 with no work, 80 with no language, 55 with no speaker. Lean **extend**.
+- **wechter** (+35%). 449 of the 569 have no work (they would go to `/talks/`), 395 have no language, and 41 are stubs (its stub filter now leaves them out). Lean **extend**: `/talks/` by playlist; courses from the channel's playlists where `Series.shape` is `course`.
+- **yomi** (+34%). 1,921 daily Hayom Yom classes by five teachers: Altein 798, two teachers the archive does not have yet 746, Bluming 239, Farkash 133. **277 are tier-B matches of chasidut.net rows**: a day's page would list many of them twice. Lean **keep** until the `probable_same` review settles them, then **extend** `/hayom-yom/` by teacher.
+- **english** (+31% rows, +54% hours). 1,785 rows: Paltiel 615, Leibel Schapiro 265; 1,498 have no work and 922 no genre, so `/short/` would take 1,777. Lean **fresh look**, after the decision on a Paltiel site.
+- **reb-shlomo-kaplan** (+30%). The build failed: 16 of his 138 new rows (12 Sefer HaMaamarim, 4 Rambam) are "in no course and on no listed sefer". Lean **extend** the sefarim list.
+- **moadim** (+24% rows, +49% hours). 1,391 farbrengens; 2,459 rows with no work and 1,458 with no language. A day's page would hold about half as much again. Lean **extend**: farbrengens as events (`event.key`), as for farbrengen.
+- **gopin** (+9% rows, +21% hours). 78 of the 102 have no language. The site is built on its language tracks (`/yi/`, `/he/`), and one row (y-3nf, a Likkutei Sichos class with no language and no section) reaches no page. Lean **take** after the audio language check.
+- **series** (no row change). Its `select` is a closed list of courses, but `modules/lib.ts` builds its course model from the site's sources. It now reads `select.sources`, where it used to hard-code hm, otzer and chasidut. The channel's 1,869 playlist series are not all courses. Lean **fresh look** at what a course is on the channel (`Series.shape`, the hand map) first.
+
+Sites that name their own sources:
+
+- **jacobson** (hm, otzer). The channel adds 268 rows (334 h, +97%), 169 with no language. The site is built by language. Note updated; lean **extend** once the rows have a language.
+- **gurari** (his archive and the Pomona channel). The channel has 92 more of his classes (84 h) that neither archive holds; they have no place in his folders. Lean **keep**; the archive's speaker page shows them.
+- **baras** (his archive). The channel has no recording of his.
+
+## Data gaps the change exposed
+
+Over the 2,745 channel rows (2,242 h) on the sites that took it:
+
+- **Language:** 705 have no `l`. On the pinned sites the gap is larger: farbrengen 888, moadim 1,458, farkash 293, wechter 395, jacobson 169, gopin 78. The audio language check (chasidut's `audio_check` method) would close most of it (archive-ingest.md "Coverage").
+- **Speaker:** 351 have no `speaker_id`; 292 of them name one of the 78 teachers the archive does not have yet (`ytchassidus.speaker_name`, owner decision 1). Teacher chips and teacher pages count them under no teacher.
+- **Likkutei Sichos:** all 222 Likkutei Sichos rows have no `section` (volume and sicha), even where the title names them (y-3nf: "חלק ט"ז שיחה ג'"). Sites that file Likkutei Sichos by volume cannot place them.
+- **Maamarim:** 416 of 641 maamar rows have no `piece_sid`.
+- **Tanya:** 57 are filed under Tanya with no part (Likkutei Amarim, Shaar HaYichud …), so they sit under "Not in any of these".
+- **Tier B:** 18 rows on these sites, and 277 more in yomi, are unclear audio matches still in review.
+
+The rules a fix would need belong in `ytchassidus/scripts/` (the ingest's rules), not in any site.
+
+## Checks
+
+2026-12-21, data build `595614dc9215e87c`:
+
+- `npm run build:mini` (all 32 sites): passes; 14,018 files.
+- `npm run verify`: passes.
+- `npm run check:consumable` (archive and mini): 5 failures, no cell above the baseline. Before the two fixes above, two cells rose: tanya `shelf` R1 and reb-chaim-shalom `site:farbrengens` R5.
+- `npm run check:pages`: 0 lists over 2 pages. `find dist/mini -type d -name page`: no list runs past page 2.
+- Mini-site tests: 132 pass (`vitest run --root minisites`). `select.test.ts` now covers the new default, a pin, and copies left out.
+- `npm run typecheck`: passes.
+
+Not run on this machine:
+
+- `check:mini` and `check:links` need `dist/explore` and `dist/home`. `build:explore` fails here before it reaches any data: `@tlt/ui` refuses a remote `@import` in the installed webawesome theme. This is unrelated to this change.
+- `test:checks`: 21 of 22 pass. The one failure is a path test that expects `/tmp/out` and gets `C:\tmp\out` on Windows.
+- `npm run outbound:mini` writes Windows paths (`/niggunim\about\`) on this machine, so the `outbound.json` files were left as they were. Rewrite them on Linux.

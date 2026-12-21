@@ -1,7 +1,7 @@
 /**
- * baruch-wilhelm's talks: his rows in no series (22) and his chasidut.net talks (19, `lib.ts` talkRows),
- * under headings from their subjects: the first `topics` sid, else the first `cal` sid (Purim), else
- * the source for the chasidut.net talks that have neither (`src`). A talk in two or more parts stays together, in part
+ * baruch-wilhelm's talks: his rows in no series (22), his chasidut.net talks (19) and his @chassidus channel
+ * talks (46; `lib.ts` talkRows), under headings from their subjects: the first `topics` sid, else the first
+ * `cal` sid (Purim), else the source for the chasidut.net and channel talks that have neither (`src`). A talk in two or more parts stays together, in part
  * order (`units[].ord`). Headings in the order their first talk comes in the data.
  */
 import type { RecordingDetail } from '@tlt/data/types';
@@ -11,9 +11,10 @@ import { num } from '../../../framework/shared/format';
 import { classesOf, courseWrap, partX, SEP, stats, t2, talkRows, type Cls } from './lib';
 
 const CHASIDUT = 'src:chasidut';
+const YTCHASSIDUS = 'src:ytchassidus';
 
 function headOf(r: RecordingDetail): string | null {
-  return r.topics[0] ?? r.cal[0] ?? (r.src === 'chasidut' ? CHASIDUT : null);
+  return r.topics[0] ?? r.cal[0] ?? (r.src === 'chasidut' ? CHASIDUT : r.src === 'ytchassidus' ? YTCHASSIDUS : null);
 }
 
 const talks: ModuleDef = {
@@ -34,7 +35,8 @@ const talks: ModuleDef = {
       for (const c of cs) c.rows.forEach((r, i) => xs.set(r.id, partX(c, i)));
       return {
         id: `t-${k + 1}`,
-        label: sid === CHASIDUT ? t2('Short talks on chasidut.net, mostly in Yiddish', 'שיחות קצרות בחסידות.נט, רובן באידיש') : sid ? ctx.subjectHtml(sid) : t2('Other', 'שונות'),
+        label: sid === CHASIDUT ? t2('Short talks on chasidut.net, mostly in Yiddish', 'שיחות קצרות בחסידות.נט, רובן באידיש')
+          : sid === YTCHASSIDUS ? t2('Short talks on the @chassidus YouTube channel', 'שיחות קצרות בערוץ היוטיוב @chassidus') : sid ? ctx.subjectHtml(sid) : t2('Other', 'שונות'),
         count: rows.length,
         body: ctx.list(rows, { x: (r) => xs.get(r.id) ?? null, toolbar: false }),
       };

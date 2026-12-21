@@ -18,6 +18,7 @@ This project holds the design and the code of four public websites built from th
 | One spec per mini-site (31): audience, data selection with counts, pages, theme tokens | `docs/minisites/<slug>.md` |
 | Which speakers get a mini-site: every speaker over 300 counted hours (250 until 2026-12-21), with the verdict, the site and the reason | [docs/minisites/speaker-review.md](docs/minisites/speaker-review.md) |
 | chasidut.net as a default mini-site source: growth per site, which sites took it, which are pinned and need a replan or a field | [docs/minisites/chasidut-default.md](docs/minisites/chasidut-default.md) |
+| The @chassidus YouTube channel as a default mini-site source (2026-12-21): growth per site, which sites took it, which are pinned and why, the data gaps it exposed | [docs/minisites/ytchassidus-default.md](docs/minisites/ytchassidus-default.md) |
 | Work packages for the mini-site team (MF0–MF3 and one per site) | [docs/minisites/build-plan.md](docs/minisites/build-plan.md) |
 | How to reproduce the measured numbers | [docs/data-layer.md#measurements](docs/data-layer.md#measurements) |
 | How to deploy: sign-in, deploy order, DNS and Custom Domains for the nested hosts, smoke test, rollback | [docs/deploy.md](docs/deploy.md) |

@@ -86,3 +86,7 @@ Dates: only 37 of his 437 rows carry a `taught_year` (36 Yiddish, among them the
 - Igeres HaTeshuva: 6 chapters, the "not finished" note, no player on the 9 dead rows. **[V]**
 - No recording on two Yiddish pages (the build checks it). **[V]**
 - `find dist/mini/jacobson -type d -name page` empty; `check:consumable`, `check:pages`, `check:links`, `check:mini` pass. **[V]**
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site stays on hm and otzer (`sources_note` updated), so the [V] counts above stand. The channel would add 268 rows (334 h, +97% hours), 169 of them with no language, and the site is built by language.

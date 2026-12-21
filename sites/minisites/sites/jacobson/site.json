@@ -11,7 +11,7 @@
  "wa": {"theme": "default", "palette": "default", "brand": "cyan", "scheme": "light"},
  "brand_key": "#12504a",
  "fonts": ["source-serif-4", "source-sans-3", "frank-ruhl-libre", "assistant"],
- "sources_note": "Pinned to hm and otzer (checked again 2026-12-18): chasidut.net, a default source, adds 2 rows. One (c-ax3, a story of the Rebbe, 5780) has no language in the data: chasidut.net states none, and his other recordings are in both Yiddish and English, so the speaker rule cannot give one. This site is built by language (the English courses and /more/, the Yiddish pages), so the row would reach no page. Take chasidut when the data gives c-ax3 a language: docs/minisites/chasidut-default.md.",
+ "sources_note": "Pinned to hm and otzer. chasidut.net (checked 2026-12-18) adds 2 rows; one (c-ax3, a story of the Rebbe, 5780) has no language in the data, and this site is built by language (the English courses and /more/, the Yiddish pages), so it would reach no page: docs/minisites/chasidut-default.md. The @chassidus channel (ytchassidus, 2026-12-21) adds 268 rows (334 h, +97% hours), 169 of them with no language. Replan first (lean: extend; the audio language check would give them a language): docs/minisites/ytchassidus-default.md.",
  "select": {"sources": ["hm", "otzer"], "speaker": 23},
  "featured": null,
  "routes": [

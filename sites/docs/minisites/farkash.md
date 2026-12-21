@@ -80,3 +80,7 @@ Fix upstream (`unified/`, `otzer/`, `chassidus/`), with a `*_method` field and a
 ## Open
 - About text: **[G]** draft from the data only; a biography from the owner.
 - `/farkash/today` follows the framework rule: in a week whose parsha has no page (no talk and no maamar on it), it goes to the next parsha that has one.
+
+## The @chassidus channel (2026-12-21)
+
+The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 628 rows (+113%; +96% hours): 414 with no work, 231 maamarim, 133 Hayom Yom, and 293 with no language. Replan first.
