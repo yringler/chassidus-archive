@@ -8,7 +8,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { AUDIO_MARKERS, audioHosts, modes, onHosts, resolvePlay, type OwnFile } from './audio';
 import { dump, sha256 } from './io';
-import { BARAS_ID, loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type YItem } from './inputs';
+import { loadInputs, type Channel, type Inputs, type Teacher, type TeacherAudio, type TeacherFile, type TeacherFolderRow, type URecording, type UPlacement, type URecordingFacts, type USubject, type ZArchiveIds, type ZRecording, type CArchiveIds, type CItem, type URecordingDates, type YArchiveIds, type YItem } from './inputs';
 import { buildLuach } from './luach';
 import { normalize } from './normalize';
 import { slug as latinSlug, subjectSlug } from './slug';
@@ -1110,17 +1110,17 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     else bySpeaker.set(d.speaker_id, [d]);
   }
   const speakerSlug = (name: string | null, fixed?: string): string => fixed || latinSlug(name ?? '');
-  const speakerRows = [
-    ...inp.speakers.rows.map((s) => ({
-      id: s.speaker_id, name_he: s.name_he, name_en: s.name_en, name_en_method: (s.name_en_method ?? null) as NameEnMethod | null, is_person: s.is_person, otzer_term_ids: s.otzer_term_ids ?? [],
-      hm_author_ids: s.hm_author_ids ?? [], otzer_classes: s.otzer_classes, hm_items: s.hm_items,
-    })),
-    { id: BARAS_ID, name_he: inp.barasSpeaker.name_he, name_en: inp.barasSpeaker.name_en, name_en_method: 'source' as NameEnMethod | null, is_person: true, otzer_term_ids: [], hm_author_ids: [], otzer_classes: null, hm_items: null, slug: inp.barasSpeaker.slug },
-  ].sort((a, b) => a.id - b.id);
+  // every speaker is unified's, Rabbi Baras (9001) and the other source teachers included (2026-12-21); Baras keeps
+  // the slug in ../baras/sync.json so his URL (/speakers/9001-rabbi-baras) never moves with his English name
+  const speakerRows = inp.speakers.rows.map((s) => ({
+    id: s.speaker_id, name_he: s.name_he, name_en: s.name_en, name_en_method: (s.name_en_method ?? null) as NameEnMethod | null, is_person: s.is_person, otzer_term_ids: s.otzer_term_ids ?? [],
+    hm_author_ids: s.hm_author_ids ?? [], otzer_classes: s.otzer_classes, hm_items: s.hm_items,
+    slug: s.speaker_id === inp.baras.speakerId ? inp.barasSpeaker.slug : undefined,
+  })).sort((a, b) => a.id - b.id);
   const speakers: Speaker[] = speakerRows.map((s) => {
     const ds = bySpeaker.get(s.id) ?? [];
     const cs = ds.filter((d) => d.canonical);
-    const slug = speakerSlug(s.name_en, 'slug' in s ? s.slug : undefined);
+    const slug = speakerSlug(s.name_en, s.slug);
     return {
       id: s.id, name_he: s.name_he, name_en: s.name_en, name_en_method: s.name_en_method, slug, path: slug ? `/speakers/${s.id}-${slug}` : `/speakers/${s.id}`,
       is_person: s.is_person, recordings: ds.length, canonical: cs.length, hours: hours(secs(cs)),

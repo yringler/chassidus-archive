@@ -143,6 +143,14 @@ TODO item 7 (found by the farbrengen site): the 69 `speaker_name` rows spelled t
 
 **Missed, on purpose or not:** 'נפתלי צבי ווייס', 'יהודה לייב פויזנער' (R' Leibel Posner, 158, by a short form the rule only trusts where one speaker has the surname), 'גורביץ' ×6, 'פרקש' ×5 (halacha, two candidates), 'גורארי' ×7, 'לאזאר' ×2; 'גדליה אוברלנד' (a cut-off spelling of אוברלנדער, its own name); 'ברוך הרץ' (no archive speaker; the description's 'ברוך הערץ' is in a list of names).
 
+### The names become archive speakers (2026-12-21)
+
+The owner decided that the teachers the @chassidus channel names whom the archive lacked become archive speakers ("add them as archive speakers, along with Baras"), and the same holds for the names here. `data/new_speakers.json` (hand-made, append-only local ids) lists the 23 full names left in `speaker_name` that are not one of the channel's 78 teachers; unified's `scripts/source_speakers.py` screens them with the channel's teachers against every speaker and makes 18 of them speakers of their own (ids 20,000 + `new_speaker`, `method` `source_teacher`); 5 are held for the owner (גולדשמיט, אוברלנד, פרלוב, פויזנער, יעקב אייזיק לנדא; [../../unified/docs/speakers.md](../../unified/docs/speakers.md) "Source teachers"). The channel's teachers who also appear here (זושא וואלף, גדליה אוברלנדער, מיכל וישצקי, the two Groners, …) are the channel's rows (10,000 + its number).
+
+Nothing in this project's matcher changed: `SpeakerNames` reads unified's speakers, so the rebuild matched the names to the new rows with the usual methods. One hand entry was added to `NAME_HAND`: 'נפתלי צבי ווייס' → 1557, since unified merged the channel's צבי ווייס / נפתלי צבי ווייס into 1557.
+
+**Counts [V]** (rebuild against the data before): 98 items gained a speaker, none changed speaker; `speaker_title_method` `title_speaker_name` 116, `title_name_normalised` 53, `title_speaker_surname` 40, `title_surname_unique` 18 (two of them 'גנזבורג' → 10026, the one Ganzburg), `title_name_hand` 17, `title_first_name_alias` 12 ('הירשל ראסקין' → 10042); rows with a `speaker_name` 140 → 42 (20 names, mostly bare surnames two or more speakers share: גורארי 7, גורביץ 6, פרקש 5, אלטיין 4, רסקין 3; and the 5 held names).
+
 ## Counts in the sites' data build
 
 12,096 rows (12,104 less the 8 lost); 10,631 counted (canonical and not a stub or deleted), 6,934 h; 1,162 clustered with an archive recording (1,152 since the speaker guard); 1,715 series. Canonical recordings in the build went from 33,177 to 44,111 (headline count now 43,379, 24,350 h). R' Chaim Shalom Deitsch: 966.9 → 4,467.9 h (1,555 → 8,089 recordings); other speaker changes and the mini-site questions they raise: [../../sites/docs/minisites/speaker-review.md](../../sites/docs/minisites/speaker-review.md).

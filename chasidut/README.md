@@ -17,6 +17,7 @@ This project catalogs **video.chasidut.net**, the video archive behind chasidut.
 | **One row per item:** title, description, tags, date added, views, duration, uploader, speaker (with method), categories, subcategories, mp4/mp3 URLs with HEAD status, size and date, hours | `data/items/` (sharded JSONL) |
 | The 697 subcategories | `data/subcategories/` |
 | The 29 categories; the 10 teacher lists with unified speaker ids | `data/categories.json`, `data/teachers.json` |
+| Title names no archive speaker had, numbered for unified (2026-12-21, hand-made) | `data/new_speakers.json` |
 | **How much the archive already has**: file-size and duration-run matches per item, totals by teacher list, category and speaker | `data/overlap_items/`, `data/overlap.json`, `data/overlap_speakers.json`, [docs/survey.md](docs/survey.md#what-the-archive-already-has) |
 | **Full HM pass**: every unmatched non-Deitsch item against its speaker's HM recordings by audio, in two stages (score, offsets, verdict per pair), results by speaker and category, how HM trims | `data/hm_pass/`, `data/hm_pass.json`, [docs/survey.md](docs/survey.md#full-hm-pass) |
 | **Audio check of the overlap**: a stratified sample compared by audio (score, offset, verdict per pair), rates per stratum, the corrected estimate, how HM's copies differ | `data/audio_checks/`, `data/audio_checks.json`, [docs/survey.md](docs/survey.md#audio-check-of-the-overlap) |

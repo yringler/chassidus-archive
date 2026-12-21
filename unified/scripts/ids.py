@@ -5,7 +5,9 @@ HM = chassidus.com (Heichal Menachem). All functions assert their ranges, so a c
 
     rid          recording   HM item id as is (< 1,000,000); otzer media id + 1,000,000
     uid          class/unit  HM category id as is; otzer shiur_id + 1,000,000
-    speaker_id   speaker     smallest HM author id in the merged set (< 1,000); otzer-only: term id + 1,000
+    speaker_id   speaker     smallest HM author id in the merged set (< 1,000); otzer-only: term id + 1,000 (< 9,000);
+                             a source teacher (source_speakers.py): its source's base + the source's own local id:
+                             baras 9,000 (Rabbi Baras is 9,001), ytchassidus 10,000, chasidut 20,000 (each < base + 10,000)
     key          subject     hash_key(sid) (40-bit sha1); HashKeys asserts no collision
     ser_id       series      HM series category id; otzer group: 1,000,000 + smallest shiur_id
     cluster_id   cluster     smallest rid of the members
@@ -19,6 +21,9 @@ import hashlib
 OTZER = 1_000_000         # offset for otzer ids sharing a key space with HM ids
 HM_MAX = 1_000_000        # every HM item/category/topic id must be below this
 SPEAKER_OTZER = 1_000     # otzer-only speaker offset; HM author ids must be below this
+# source teachers (2026-12-21): speaker_id = base + the source's local teacher id. Bases are 1,000 apart from
+# 9,000 for one-teacher sources and 10,000 apart after that; otzer-only ids stay below 9,000.
+SPEAKER_SOURCE = {'baras': (9_000, 1_000), 'ytchassidus': (10_000, 10_000), 'chasidut': (20_000, 10_000)}
 TOPIC_SRC = 2_000_000     # subject_sources offset for HM topics
 
 
@@ -87,7 +92,25 @@ def speaker_id_hm(author_ids):
 def speaker_id_otzer(term_id):
     """otzer-only speaker: the oz_presenter term id + 1,000."""
     _nat(term_id, 'speaker_id_otzer')
+    assert term_id + SPEAKER_OTZER < SPEAKER_SOURCE['baras'][0], f'speaker_id_otzer: term {term_id} reaches the source range'
     return term_id + SPEAKER_OTZER
+
+
+def speaker_id_source(source, local_id):
+    """A source teacher (source_speakers.py): the source's base + its local teacher id (1 or more)."""
+    assert source in SPEAKER_SOURCE, f'speaker_id_source: unknown source {source!r}'
+    base, size = SPEAKER_SOURCE[source]
+    _nat(local_id, 'speaker_id_source')
+    assert 0 < local_id < size, f'speaker_id_source: {source} local id {local_id} outside 1..{size - 1}'
+    return base + local_id
+
+
+def split_speaker_source(speaker_id):
+    """(source, local id) of a source-teacher speaker id, or None for an HM or otzer speaker."""
+    for source, (base, size) in SPEAKER_SOURCE.items():
+        if base < speaker_id < base + size:
+            return source, speaker_id - base
+    return None
 
 
 def speaker_id(hm_author_ids, otzer_term_ids):
@@ -195,6 +218,9 @@ def selftest():
     assert is_otzer(1_000_000) and not is_otzer(999_999)
     assert speaker_id_hm([70, 14]) == 14 and speaker_id_otzer(759) == 1759
     assert speaker_id([8], [763]) == 8 and speaker_id([], [759]) == 1759
+    assert speaker_id_source('baras', 1) == 9001 and speaker_id_source('ytchassidus', 3) == 10_003
+    assert speaker_id_source('chasidut', 12) == 20_012 and split_speaker_source(10_003) == ('ytchassidus', 3)
+    assert split_speaker_source(9001) == ('baras', 1) and split_speaker_source(1884) is None
     assert ser_id_hm(717) == 717 and ser_id_otzer([6756, 6718]) == 1_006_718
     assert cluster_id([1_005_000, 48928, 5252]) == 5252
     assert src_key_otzer_term(763) == 1_000_763 and src_key_hm_category(717) == 717
@@ -207,7 +233,9 @@ def selftest():
     for bad in (lambda: rid_hm(1_000_000), lambda: rid_otzer(-1), lambda: speaker_id_hm([1000]),
                 lambda: speaker_id_hm([0]), lambda: cluster_id([5]), lambda: cluster_id([5, 5]),
                 lambda: canon('a|b', [1]), lambda: canon('a', ['x,y']), lambda: rid_hm('5'),
-                lambda: assert_unique([1, 1], 't'), lambda: speaker_id([], [1, 2])):
+                lambda: assert_unique([1, 1], 't'), lambda: speaker_id([], [1, 2]),
+                lambda: speaker_id_source('x', 1), lambda: speaker_id_source('baras', 1000),
+                lambda: speaker_id_source('ytchassidus', 0), lambda: speaker_id_otzer(8000)):
         try:
             bad()
         except AssertionError:

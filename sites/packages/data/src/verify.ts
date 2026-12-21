@@ -182,7 +182,8 @@ export function verify(sitesRoot: string, dir: string, strict = false): VerifyRe
   eq('chasidut items (audio not lost)', k.by_src.chasidut ?? 0, want.chasidut);
   eq('ytchassidus videos', k.by_src.ytchassidus ?? 0, want.ytchassidus);
   eq('recordings (index n)', n, want.unified + want.gurari + want.baras + want.zichronos + want.mgourarie + want.chasidut + want.ytchassidus);
-  eq('unified speakers (+ Baras)', speakers.length - 1, want.speakers);
+  // Rabbi Baras and the other source teachers are unified rows since 2026-12-21 (unified/scripts/source_speakers.py)
+  eq('unified speakers', speakers.length, want.speakers);
   const sidSet = new Set(subjects.map((s) => s.sid));
   const unifiedPresent = unifiedSids.filter((s) => sidSet.has(s)).length;
   eq('unified subjects', unifiedPresent, want.subjects);

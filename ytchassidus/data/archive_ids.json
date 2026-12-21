@@ -57,10 +57,17 @@
   }
  },
  "speaker_method":{
-  "new_speaker":2139,
+  "new_speaker":5,
   "none":1113,
-  "playlist":305,
-  "title_rule":9235
+  "playlist":323,
+  "title_rule":11351
+ },
+ "unified_speaker_method":{
+  "items":9540,
+  "new_speaker_held":5,
+  "none":1113,
+  "source_teacher":2060,
+  "source_teacher_merged":74
  },
  "subject_method":{
   "none":1482,
@@ -258,7 +265,7 @@
   "total":{
    "rows":9517,
    "hours":7517.8,
-   "speaker":[6774,5430.7],
+   "speaker":[8818,6648.2],
    "speaker_or_name":[8823,6660.3],
    "lang":[6150,3874.0],
    "taught":[8562,6817.7],
@@ -273,23 +280,6 @@
    "pass":[13,9.4]
   },
   "by_speaker":{
-   "new":{
-    "rows":2049,
-    "hours":1229.6,
-    "speaker":[0,0.0],
-    "speaker_or_name":[2049,1229.6],
-    "lang":[1252,536.5],
-    "taught":[1860,1120.4],
-    "subject":[1877,1131.9],
-    "work":[936,297.7],
-    "section_parsha_piece":[272,193.2],
-    "genre":[1241,747.4],
-    "cal":[1133,636.3],
-    "series":[1792,1124.0],
-    "part":[122,110.5],
-    "event":[175,381.2],
-    "pass":[0,0.0]
-   },
    "none":{
     "rows":694,
     "hours":857.5,
@@ -545,6 +535,23 @@
     "event":[21,57.5],
     "pass":[3,2.7]
    },
+   "10001":{
+    "rows":239,
+    "hours":122.9,
+    "speaker":[239,122.9],
+    "speaker_or_name":[239,122.9],
+    "lang":[226,118.0],
+    "taught":[205,107.4],
+    "subject":[156,81.6],
+    "work":[0,0.0],
+    "section_parsha_piece":[128,64.1],
+    "genre":[17,11.2],
+    "cal":[24,16.8],
+    "series":[231,120.3],
+    "part":[0,0.0],
+    "event":[2,7.4],
+    "pass":[0,0.0]
+   },
    "17":{
     "rows":107,
     "hours":121.2,
@@ -613,6 +620,23 @@
     "event":[0,0.0],
     "pass":[0,0.0]
    },
+   "10002":{
+    "rows":439,
+    "hours":98.0,
+    "speaker":[439,98.0],
+    "speaker_or_name":[439,98.0],
+    "lang":[416,87.4],
+    "taught":[428,95.4],
+    "subject":[436,95.5],
+    "work":[414,70.1],
+    "section_parsha_piece":[1,0.1],
+    "genre":[436,95.5],
+    "cal":[429,91.5],
+    "series":[438,96.7],
+    "part":[2,1.8],
+    "event":[6,13.3],
+    "pass":[0,0.0]
+   },
    "12":{
     "rows":302,
     "hours":96.6,
@@ -664,56 +688,39 @@
     "event":[18,16.9],
     "pass":[0,0.0]
    },
-   "33":{
-    "rows":23,
-    "hours":71.8,
-    "speaker":[23,71.8],
-    "speaker_or_name":[23,71.8],
-    "lang":[6,11.7],
-    "taught":[23,71.8],
-    "subject":[23,71.8],
-    "work":[0,0.0],
+   "10003":{
+    "rows":105,
+    "hours":75.8,
+    "speaker":[105,75.8],
+    "speaker_or_name":[105,75.8],
+    "lang":[0,0.0],
+    "taught":[105,75.8],
+    "subject":[104,75.0],
+    "work":[1,0.1],
     "section_parsha_piece":[0,0.0],
-    "genre":[20,69.6],
-    "cal":[23,71.8],
-    "series":[23,71.8],
-    "part":[4,4.9],
-    "event":[20,69.6],
-    "pass":[0,0.0]
-   },
-   "64":{
-    "rows":47,
-    "hours":70.0,
-    "speaker":[47,70.0],
-    "speaker_or_name":[47,70.0],
-    "lang":[47,70.0],
-    "taught":[38,69.0],
-    "subject":[45,67.3],
-    "work":[4,5.2],
-    "section_parsha_piece":[2,1.9],
-    "genre":[40,64.8],
-    "cal":[22,47.4],
-    "series":[42,66.5],
-    "part":[0,0.0],
-    "event":[39,64.1],
+    "genre":[3,0.7],
+    "cal":[12,7.5],
+    "series":[103,74.8],
+    "part":[2,1.1],
+    "event":[2,0.6],
     "pass":[0,0.0]
    }
   },
   "other_speakers":{
-   "rows":1066,
-   "hours":919.4,
-   "speaker":[1066,919.4],
-   "speaker_or_name":[1066,919.4],
-   "lang":[663,474.2],
-   "taught":[971,857.8],
-   "subject":[962,870.8],
-   "work":[396,120.1],
-   "section_parsha_piece":[113,90.3],
-   "genre":[644,697.9],
-   "cal":[624,631.8],
-   "series":[906,836.4],
-   "part":[78,82.7],
-   "event":[250,538.6],
+   "rows":2402,
+   "hours":1994.0,
+   "speaker":[2397,1982.0],
+   "speaker_or_name":[2402,1994.0],
+   "lang":[1326,887.1],
+   "taught":[2154,1840.3],
+   "subject":[2211,1889.7],
+   "work":[921,352.8],
+   "section_parsha_piece":[258,221.1],
+   "genre":[1489,1472.4],
+   "cal":[1337,1271.5],
+   "series":[1991,1806.7],
+   "part":[200,195.2],
+   "event":[474,1032.1],
    "pass":[0,0.0]
   }
  }

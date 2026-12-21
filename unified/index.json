@@ -19,16 +19,21 @@
   },
   "class_matches_accepted": 356,
   "speakers": {
-   "unified": 207,
+   "unified": 294,
+   "source_teacher": 87,
+   "source_teachers_merged": 8,
+   "source_teachers_held": 7,
    "exact": 28,
    "strong": 14,
    "ambiguous": 1,
    "otzer_only": 15,
    "hm_only": 149,
    "name_en": {
-    "hm_author": 191,
+    "hm_author": 190,
     "id3_artist": 14,
-    "override": 2,
+    "override": 3,
+    "source": 21,
+    "transliteration": 66,
     "null": 0
    }
   },
@@ -80,7 +85,7 @@
   },
   {
    "path": "docs/speakers.md",
-   "about": "speaker records (data-gaps gap 18): name_en from HM or the otzer files' ID3 artist tags (name_en_method), the 16 names that were null, the Reb Chaim Wolosow merge of HM authors 217/218 (id 218 retired), an audit of duplicate names and slugs; no biography in any source; HM items whose file name names another speaker and the attribution decisions on them (2026-12-18), the file-name name table of the flag matcher"
+   "about": "speaker records (data-gaps gap 18): name_en from HM or the otzer files' ID3 artist tags (name_en_method), the 16 names that were null, the Reb Chaim Wolosow merge of HM authors 217/218 (id 218 retired), an audit of duplicate names and slugs; no biography in any source; source teachers (2026-12-21): Rabbi Baras (9001) and the teachers the @chassidus channel and video.chasidut.net name, as speakers of their own (ids 10,000+ / 20,000+) or merged into existing ones, the screen, the decisions, the held list and the derived English names; HM items whose file name names another speaker and the attribution decisions on them (2026-12-18), the file-name name table of the flag matcher"
   },
   {
    "path": "docs/spoken-lang.md",
@@ -183,9 +188,9 @@
   },
   {
    "path": "data/speakers/",
-   "about": "unified speakers: otzer terms and HM authors merged",
+   "about": "unified speakers: otzer terms and HM authors merged, and source teachers (method source_teacher, source_ids)",
    "manifest": "data/speakers/manifest.json",
-   "rows": 207,
+   "rows": 294,
    "key": "speaker_id"
   },
   {
@@ -336,6 +341,10 @@
   {
    "path": "data/series_retired.json",
    "about": "series ids a rule change retired and the series their recordings are in now (row 26; input data/vocab/series_retired.json)"
+  },
+  {
+   "path": "data/source_speakers_held.json",
+   "about": "source teachers with no speaker row yet (decision review): candidates and why (scripts/source_speakers.py)"
   },
   {
    "path": "data/otzer_term_tree.json",

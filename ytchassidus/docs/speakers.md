@@ -103,13 +103,14 @@ Each was checked against titles on the channel and against namesakes in `unified
 
 ## New speakers (`data/new_speakers.json`)
 
+**Since 2026-12-21 they are unified speakers** (owner: "add them as archive speakers"; `unified/scripts/source_speakers.py`, [../../unified/docs/speakers.md](../../unified/docs/speakers.md) "Source teachers"): 68 have a speaker row of their own, id 10,000 + `new_speaker`; 8 were found to be existing speakers and are merged into them (10 → 120, 19 → 1557, 20 → 127, 34 → 118, 35 → 1552, 49 → 55, 50 → 142, 67 → 151); 32 and 72 are held for review. The items keep `new_speaker` (this table stays the channel's own list, and the title rule leaves out their unified rows so the two never compete); `archive_ids.py` maps each to its unified id. A new teacher added here in a resync is screened by unified against every speaker before it gets a row.
+
 78 teachers the channel names who are not unified speakers: 2,121 videos, 1,319 h. Columns: `new_speaker` (local id,
 1..N, numbered by hours at the first build on 2026-12-18; stable from now on, append only), `name_he` (the channel's
 commonest Hebrew spelling, null for 4 teachers named only in English), `name_en` (the channel's English spelling,
 when it uses one), `variants_he`, `variants_en`, `maybe_unified`, `note`, `items`, `hours`, `first_upload`,
 `last_upload` (upload dates are `listing_relative`, see the items' `upload_date_method`). The names are the channel's
-spellings; no English names were invented. When one of them is added to unified speakers, move its spellings to
-`ALIASES` and leave its number unused.
+spellings; no English names were invented (unified's `name_en` for the others is a marked transliteration).
 
 The largest (all under the 250-hour mini-site line):
 

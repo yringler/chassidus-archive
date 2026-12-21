@@ -56,7 +56,7 @@ Every listing capture built into `data/`: `syncs` (capture time, `kind` full or 
 
 ## new_speakers.json
 
-Teachers named on the channel who are not unified speakers: provisional local ids (append-only), the channel's spellings, videos and hours. See `docs/speakers.md`.
+Teachers named on the channel whom otzer and HM do not have: local ids (append-only; unified's speaker id is 10,000 + this id), the channel's spellings, videos and hours. See `docs/speakers.md`. Since 2026-12-21 unified reads this file (`unified/scripts/source_speakers.py`): 68 are unified speakers of their own, 8 are merged into existing speakers, 2 are held for review ([../../unified/docs/speakers.md](../../unified/docs/speakers.md) "Source teachers").
 
 ## overlap_items/, overlap.json, overlap_strata.json, `scripts/overlap.py`
 
@@ -77,8 +77,9 @@ How each video enters the archive's sites (source `ytchassidus`, id `y-<n in bas
 | Column | Meaning |
 |---|---|
 | `key`, `video_id` | items `n`, the YouTube id |
-| `unified_speaker_id`, `speaker_method` | the archive speaker (`title_rule`, `playlist`) or null |
-| `speaker_title`, `speaker_title_method` | the name of a teacher the archive does not have, from the title (`new_speaker_title_rule`) or the playlist (`new_speaker_playlist`) |
+| `unified_speaker_id`, `speaker_method` | the archive speaker or null; `speaker_method` how the video's teacher was found: the title (`title_rule`) or its playlists (`playlist`) |
+| `unified_speaker_method` | how `unified_speaker_id` was reached (2026-12-21): `items` (the items' unified speaker), `source_teacher` (the video's new teacher has a unified row of its own, `unified/data/speakers` `source_ids` `ytchassidus:<n>`), `source_teacher_merged` (unified matched the new teacher to an existing speaker); `''` none. **[V]** items 9,540, source_teacher 2,060, source_teacher_merged 74, none 1,118 (5 of them name a teacher held for review) |
+| `speaker_title`, `speaker_title_method` | the name of the video's new teacher (`new_speakers.json`), from the title (`new_speaker_title_rule`) or the playlist (`new_speaker_playlist`); kept when unified has the teacher too |
 | `speaker_name`, `new_speaker` | the same name (empty otherwise) and its `new_speakers.json` id |
 | `rebbe` … `piece` | archive subject ids by facet (unified/data/subjects) |
 | `subject_methods`, `subject_method` | per sid: `playlist_map`, `playlist_rule`, `title_day`, `title_classifier`, `title_genre_word`, `subject_parent`, `work_parent`, `work_rebbe`, `work_genre`, `farbrengen_class_year`; per row the first-level source |
@@ -94,7 +95,7 @@ How each video enters the archive's sites (source `ytchassidus`, id `y-<n in bas
 
 ## series/ (key `key`), `scripts/archive_ids.py`
 
-One row per series (1,869): `series_key` (`pl:<pn>:<speaker>`), `name` and `name_method` (`playlist_title`, `playlist_title_upload_year` when a playlist of more than 400 splits by year), `pn`, `playlist_id`, `playlist_title`, `speaker_id` / `new_speaker`, `sids`, `members` (item keys in playlist order), `hours`, `first_upload`, `last_upload`, `order_method`, `shape` and `shape_method` (`playlist_map`, `playlist_rule`), `work`, `lang` and `lang_method`.
+One row per series (1,869): `series_key` (`pl:<pn>:<speaker>`), `name` and `name_method` (`playlist_title`, `playlist_title_upload_year` when a playlist of more than 400 splits by year), `pn`, `playlist_id`, `playlist_title`, `speaker_id` (also the unified id of a new teacher, since 2026-12-21) / `new_speaker`, `sids`, `members` (item keys in playlist order), `hours`, `first_upload`, `last_upload`, `order_method`, `shape` and `shape_method` (`playlist_map`, `playlist_rule`), `work`, `lang` and `lang_method`.
 
 ## archive_review/ (key `key`), `scripts/archive_ids.py`
 

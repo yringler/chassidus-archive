@@ -776,6 +776,8 @@ NAME_HAND = {
     'נדל ווכטר': (82, 'מנדל with the מ lost (c-7qq, under R\' Deitsch\'s list: in the texts, so a bare ווכטר is not taken from him)'),
     'יחקאל סופר': (28, 'יחזקאל with the ז lost'),
     'זלמן פרקש': (85, "owner, 2026-12-18: R' Asher Farkash (85; his rows are farbrengens at מעייני ישראל too)"),
+    'נפתלי צבי ווייס': (1557, "2026-12-21: the @chassidus channel's teacher צבי ווייס / נפתלי צבי ווייס is merged into 1557 "
+                              "הערשל ווייס (unified/scripts/source_speakers.py); his halacha classes, as the site's 'צבי ווייס'"),
 }
 
 
