@@ -4,14 +4,14 @@
  "hours":10484.3,
  "items_removed":0,
  "streams_tab_only":2,
- "with_speaker":9540,
+ "with_speaker":9572,
  "with_new_speaker":2139,
  "hours_with_new_speaker":1331.2,
- "no_speaker":1113,
- "hours_no_speaker":1297.8,
+ "no_speaker":1081,
+ "hours_no_speaker":1277.9,
  "speaker_methods":{
-  "none":3252,
-  "title_rule":9235,
+  "none":3220,
+  "title_rule":9267,
   "playlist":305
  },
  "new_speaker_methods":{
@@ -19,18 +19,17 @@
   "title_rule":2121,
   "playlist":18
  },
- "hours_with_speaker":7855.4,
- "ambiguous_speaker":107,
+ "hours_with_speaker":7875.2,
+ "ambiguous_speaker":110,
  "playlists":524,
  "playlists_captured":524,
  "items_in_a_playlist":11656,
  "upload_date_methods":{
-  "watch_page":10370,
-  "listing_relative":2422
+  "watch_page":12792
  },
- "with_watch_page":7116,
- "with_description":1656,
- "with_chapters":323,
+ "with_watch_page":12792,
+ "with_description":4978,
+ "with_chapters":504,
  "by_upload_year":{
   "2013":{
    "items":5,
@@ -69,28 +68,28 @@
    "hours":1165.4
   },
   "2022":{
-   "items":1786,
-   "hours":1353.8
+   "items":1802,
+   "hours":1365.6
   },
   "2023":{
-   "items":1945,
-   "hours":1449.1
+   "items":2015,
+   "hours":1512.9
   },
   "2024":{
-   "items":1989,
-   "hours":1327.6
+   "items":1995,
+   "hours":1361.3
   },
   "2025":{
-   "items":1452,
-   "hours":1270.5
+   "items":1403,
+   "hours":1195.9
   },
   "2026":{
-   "items":1252,
-   "hours":936.8
+   "items":1209,
+   "hours":902.2
   }
  },
  "by_speaker":[
-  {"speaker_id":null,"name_he":null,"items":3252,"hours":2628.9},
+  {"speaker_id":null,"name_he":null,"items":3220,"hours":2609.1},
   {"speaker_id":42,"name_he":"ר' יוסף יצחק פלטיאל","items":736,"hours":635.1},
   {"speaker_id":58,"name_he":"ר' חיים שלום דייטש","items":544,"hours":551.1},
   {"speaker_id":8,"name_he":"ר' יואל כהן","items":635,"hours":537.4},
@@ -105,8 +104,8 @@
   {"speaker_id":45,"name_he":"ר' שבתי סלבטיצקי","items":328,"hours":238.8},
   {"speaker_id":74,"name_he":"ר' שלום דוב בער לעווין","items":410,"hours":214.5},
   {"speaker_id":28,"name_he":"ר' יחזקאל סופר","items":255,"hours":212.7},
-  {"speaker_id":202,"name_he":"ר' מנחם מענדל גלוכובסקי","items":91,"hours":189.6},
   {"speaker_id":86,"name_he":"ר' שלמה זרחי","items":107,"hours":187.7},
+  {"speaker_id":202,"name_he":"ר' מנחם מענדל גלוכובסקי","items":90,"hours":186.8},
   {"speaker_id":73,"name_he":"ר' משה אליהו גורארי'","items":193,"hours":176.8},
   {"speaker_id":9,"name_he":"ר' ליבל אלטיין","items":968,"hours":163.8},
   {"speaker_id":17,"name_he":"ר' נחמן שפירא","items":130,"hours":151.8},
@@ -129,7 +128,7 @@
   {"speaker_id":116,"name_he":"ר' מענדל פויגל","items":17,"hours":34.2},
   {"speaker_id":39,"name_he":"ר' אברהם מאן","items":10,"hours":32.3},
   {"speaker_id":141,"name_he":"ר' אליהו לנדא","items":17,"hours":31.7},
-  {"speaker_id":57,"name_he":"ר' נחמן יוסף טווערסקי","items":32,"hours":31.5},
+  {"speaker_id":57,"name_he":"ר' נחמן יוסף טווערסקי","items":31,"hours":30.6},
   {"speaker_id":41,"name_he":"ר' פנחס (פניע) קארף","items":21,"hours":29.6},
   {"speaker_id":143,"name_he":"ר' בערעל לאזאר","items":25,"hours":29.4},
   {"speaker_id":63,"name_he":"ר' מענדל לוין","items":11,"hours":25.2},
@@ -159,6 +158,7 @@
   {"speaker_id":1557,"name_he":"הרב הערשל ווייס","items":12,"hours":6.8},
   {"speaker_id":122,"name_he":"ר' יהושע שלמה גרויז","items":12,"hours":6.7},
   {"speaker_id":67,"name_he":"ר' צבי טלזנר","items":6,"hours":6.6},
+  {"speaker_id":20016,"name_he":"הרב מענדל רסקין","items":8,"hours":6.2},
   {"speaker_id":186,"name_he":"ר' יוסף יצחק זאלצמאן","items":2,"hours":5.7},
   {"speaker_id":110,"name_he":"ר' שמעון דעקסטער","items":2,"hours":5.4},
   {"speaker_id":35,"name_he":"ר' יצחק מאיר גורארי'","items":8,"hours":5.4},
@@ -180,21 +180,37 @@
   {"speaker_id":180,"name_he":"ר' צבי ווילהעלם","items":3,"hours":2.8},
   {"speaker_id":162,"name_he":"ר' יצחק רייטפארט","items":8,"hours":2.7},
   {"speaker_id":1702,"name_he":"הרב שלום דוד סגל","items":6,"hours":2.7},
+  {"speaker_id":20002,"name_he":"הרב מנדל מרוזוב","items":1,"hours":2.5},
   {"speaker_id":72,"name_he":"ר' מנחם מענדל פערלאוו","items":5,"hours":2.5},
   {"speaker_id":48,"name_he":"ר' אבא פלטיאל","items":2,"hours":2.3},
   {"speaker_id":151,"name_he":"ר' יוסף יצחק נעמענאוו","items":1,"hours":2.1},
   {"speaker_id":1548,"name_he":"הרב שניאור זלמן אשכנזי","items":5,"hours":2.1},
+  {"speaker_id":20010,"name_he":"הרב אליהו קירשנבוים","items":3,"hours":1.9},
   {"speaker_id":184,"name_he":"ר' משה וואלפסאן","items":5,"hours":1.8},
+  {"speaker_id":20004,"name_he":"הרב דוד פלדמן","items":2,"hours":1.8},
   {"speaker_id":155,"name_he":"ר' יוסף יצחק פעווזנער","items":1,"hours":1.8},
   {"speaker_id":134,"name_he":"ר' מרדכי קאנעלסקי","items":1,"hours":1.8},
+  {"speaker_id":20005,"name_he":"הרב דוד מאיר דרוקמן","items":2,"hours":1.6},
+  {"speaker_id":20023,"name_he":"הרב משה לאזאר","items":2,"hours":1.3},
+  {"speaker_id":20013,"name_he":"הרב אברהם ברוך גרליצקי","items":3,"hours":1.3},
   {"speaker_id":69,"name_he":"ר' ישראל נח רייטשיק","items":3,"hours":1.2},
+  {"speaker_id":20007,"name_he":"הרב יוסף יצחק זילברשטרום","items":1,"hours":1.1},
   {"speaker_id":130,"name_he":"ר' משה הבלין","items":3,"hours":1.0},
+  {"speaker_id":20009,"name_he":"הרב יוסף יצחק קלמנסון","items":1,"hours":0.9},
+  {"speaker_id":20020,"name_he":"הרב מאיר אהרן","items":2,"hours":0.9},
   {"speaker_id":175,"name_he":"ר' ישעיהו וועבער","items":1,"hours":0.9},
+  {"speaker_id":20018,"name_he":"הרב ברוך הרץ","items":2,"hours":0.8},
+  {"speaker_id":20001,"name_he":"הרב אברהם מייזליש","items":1,"hours":0.8},
   {"speaker_id":56,"name_he":"ר' זושא ווילהעלם","items":1,"hours":0.8},
   {"speaker_id":163,"name_he":"ר' דוד ראסקין","items":1,"hours":0.8},
   {"speaker_id":144,"name_he":"ר' שמעון לאזארוב","items":3,"hours":0.7},
+  {"speaker_id":20014,"name_he":"הרב ישראל צבי גליצינשטיין","items":2,"hours":0.6},
+  {"speaker_id":20012,"name_he":"הרב יוסף אברהם העלער","items":1,"hours":0.6},
+  {"speaker_id":20015,"name_he":"הרב אברהם שמואל בוקיעט","items":1,"hours":0.5},
   {"speaker_id":172,"name_he":"ר' אברהם חיים שטיינווארצעל","items":1,"hours":0.5},
   {"speaker_id":20,"name_he":"ר' חיים שוחט","items":1,"hours":0.4},
+  {"speaker_id":20019,"name_he":"הרב מרדכי ביסטרצקי","items":1,"hours":0.4},
+  {"speaker_id":20017,"name_he":"הרב שניאור זלמן לבקובסקי","items":1,"hours":0.4},
   {"speaker_id":99,"name_he":"ר' אלעזר ניסן רובין","items":1,"hours":0.4},
   {"speaker_id":1686,"name_he":"הרב יוסף יצחק חיטריק","items":2,"hours":0.4},
   {"speaker_id":137,"name_he":"ר' זאב כ\"ץ","items":2,"hours":0.4},
