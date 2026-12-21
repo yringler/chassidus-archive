@@ -15,6 +15,9 @@
   "fonts": ["dm-serif-display", "source-sans-3", "suez-one", "assistant"],
   "select": {"speaker": 42},
   "local_date": true,
+  "footer_links": [
+    {"href": "https://www.insidechassidus.org/", "label": {"en": "Inside Chassidus — Rabbi Paltiel's website", "he": "Inside Chassidus — האתר של הרב פלטיאל"}}
+  ],
   "featured": null,
   "routes": [
     {"path": "/", "module": "site:home", "params": {

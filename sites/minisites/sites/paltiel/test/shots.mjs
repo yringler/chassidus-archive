@@ -1,7 +1,8 @@
 // Screenshots of paltiel pages (light/dark × en/he) into test/shots/ (gitignored).
 // Run from sites/ after `npm run build:mini -- --site paltiel`:
 //   SHOTS="home=/paltiel/,year=/paltiel/year/" node minisites/sites/paltiel/test/shots.mjs
-// FULL=1 for full-page shots, SHOT_W for the width (default 1280). deviceScaleFactor 1.
+// FULL=1 for full-page shots, SHOT_W for the width (default 1280), SHOT_EL=<selector> to shoot one element
+// (SHOT_EL=footer: the footer with the Inside Chassidus link). deviceScaleFactor 1.
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
@@ -32,7 +33,8 @@ for (const [name, path] of pages) for (const lang of langs) for (const scheme of
   const errs = []; pg.on('pageerror', (e) => errs.push(String(e))); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text())); pg.on('response', (r) => r.status() >= 400 && errs.push(`${r.status()} ${r.url()}`));
   await pg.goto(`http://localhost:${port}${path}?lang=${lang}&scheme=${scheme}`, { waitUntil: 'networkidle' });
   await pg.waitForTimeout(300);
-  await pg.screenshot({ path: join(shots, `${name}-${lang}-${scheme}.png`), fullPage: process.env.FULL === '1' });
+  if (process.env.SHOT_EL) await pg.locator(process.env.SHOT_EL).first().screenshot({ path: join(shots, `${name}-${lang}-${scheme}.png`) });
+  else await pg.screenshot({ path: join(shots, `${name}-${lang}-${scheme}.png`), fullPage: process.env.FULL === '1' });
   if (errs.length) console.log(name, lang, scheme, errs.slice(0, 6));
   await pg.close();
 }

@@ -30,11 +30,18 @@ export function params(route: RouteConfig): Params {
   return (route.params ?? {}) as Params;
 }
 
-/** His own website (owner decision 2026-12-21: link it prominently). */
-export const OWN_SITE = { href: 'https://www.insidechassidus.org/', name: 'Inside Chassidus' };
+/** The name of his own website, as it calls itself. */
+export const OWN_SITE_NAME = 'Inside Chassidus';
 
+/**
+ * His own website (owner decision 2026-12-21: link it prominently), for the home hero. The address is site.json
+ * `footer_links[0].href`, the link the framework puts in the footer of every page, so the two never differ.
+ */
 export function ownSiteHtml(ctx: SiteCtx, cls = 'pt-own'): string {
-  return `<p class="${cls}"><a href="${esc(OWN_SITE.href)}" rel="noopener">${ctx.b({ en: 'His own site:', he: 'האתר שלו:' })} <strong>${esc(OWN_SITE.name)}</strong> <span class="pt-host">insidechassidus.org</span> <span aria-hidden="true">↗</span></a></p>`;
+  const href = ctx.site.footer_links?.[0]?.href;
+  if (!href) throw new Error('paltiel: site.json footer_links[0] (his own site) is missing');
+  const host = new URL(href).hostname.replace(/^www\./, '');
+  return `<p class="${cls}"><a href="${esc(href)}" rel="noopener">${ctx.b({ en: 'His own site:', he: 'האתר שלו:' })} <strong>${esc(OWN_SITE_NAME)}</strong> <span class="pt-host">${esc(host)}</span> <span aria-hidden="true">↗</span></a></p>`;
 }
 
 // ---------------------------------------------------------------------------

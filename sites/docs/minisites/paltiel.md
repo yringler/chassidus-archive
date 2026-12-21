@@ -8,7 +8,7 @@ English-speaking learners who follow the Chabad calendar: before Yud Shvat, Yud-
 ## Purpose
 Until the @chassidus channel was ingested (source `ytchassidus`, 2026-12-21: [../../../ytchassidus/docs/archive-ingest.md](../../../ytchassidus/docs/archive-ingest.md)) the archive had 22 hours of him; now it has 743 recordings, almost all from 73 YouTube playlists. The archive's speaker page shows them by facet. It cannot show that he teaches the year: most of his playlists are a day of the Chabad calendar (28 "occasion" playlists, a 141-class "Special days in the Chabad calendar"), a farbrengen for that day, or a maamar said on it (Basi Legani of almost every year from 5711). This site is a wall luach: the year month by month, each day with its farbrengens and classes; the parsha by chumash; the maamarim by the year they were said; and every playlist as a course with progress.
 
-**Owner decision (2026-12-21): link his own site prominently.** "For Paltiel, prominently link on his minisite to his own website, https://www.insidechassidus.org/". The home page's hero carries it ("His own site: Inside Chassidus · insidechassidus.org ↗") right under his name and totals, and the about page opens with it. The framework's footer has no per-site link, so it is not on every page: a request is filed in `minisites/REQUESTS.md` (`footer_links` in site.json).
+**Owner decision (2026-12-21): link his own site prominently.** "For Paltiel, prominently link on his minisite to his own website, https://www.insidechassidus.org/". The home page's hero carries it ("His own site: Inside Chassidus · insidechassidus.org ↗") right under his name and totals, and the about page opens with it. Every page's footer carries it too, above the credits ("Inside Chassidus — Rabbi Paltiel's website · insidechassidus.org ↗"), from site.json `footer_links`, the framework key added for this request (`minisites/REQUESTS.md`); the hero reads its address from there.
 
 ## Data selection
 `{"speaker": 42}`, canonical rows, `select.sources` = `["hm", "otzer", "chasidut", "ytchassidus"]`: every default source plus the channel, named outright until ytchassidus becomes a default source (another package; then the list can go). Measured on the data build of 2026-12-21 (`sites/dist/data/v1/`, pipeline d1-16) **[V]**.
@@ -60,11 +60,12 @@ Fields the pages need and the data lacks; the site shows what is there and says 
 5. **Genre on 362 rows is empty**; maamar playlists without `genre:maamar` (Ki Tisa 5711, Basi Legani 5721, Samach Vov) are named by id in `site.json`. Single maamar classes outside a playlist with no genre (Zos Chukas HaTorah 5736, Zachor 5736) land in "More classes".
 6. **Piece of the maamar** on 11 of 159 maamar rows only (Basi Legani 5724), so maamarim group by year, not by maamar; the `year` sid of a maamar row is the maamar's year, while on a farbrengen it is the class year (`farbrengen_class_year`), which a reader of the field cannot tell apart without the method.
 7. **Language** null on 106 rows.
-8. **No speaker bio or website field.** His own site is a constant in the site (`modules/lib.ts` `OWN_SITE`); a `speakers.json` `website` would let the archive's speaker page link it too.
+8. **No speaker bio or website field.** His own site is in the site's config (site.json `footer_links`); a `speakers.json` `website` would let the archive's speaker page link it too.
 
 ## Acceptance
 - Selection 743 / 637 h (build prints 743 recordings, 637 h) = the [V] number. **[V]**
 - Every row on at least one page (the build checks); room groups add up to the room's count (the build checks). **[V]**
 - `find dist/mini/paltiel -type d -name page` empty; `check:consumable --only mini` 0 failures. **[V]**
 - Inside Chassidus on the home hero and the about page. **[V]**
+- Inside Chassidus in the footer of every page (`footer_links`), light and dark, English and Hebrew. **[V]**
 - Screenshots of home and `/year/`, light/dark × en/he, in `minisites/sites/paltiel/test/shots/`. **[V]**

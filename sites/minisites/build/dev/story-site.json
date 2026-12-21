@@ -9,6 +9,7 @@
   "fonts": ["frank-ruhl-libre", "heebo"],
   "select": {"extra_sources": ["gurari", "baras"]},
   "local_date": true,
+  "footer_links": [{"href": "https://example.org/", "label": {"he": "Example — האתר של המרצה", "en": "Example — the teacher's website"}}],
   "routes": [
     {"path": "/", "module": "home", "params": {
       "doors": [

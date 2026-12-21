@@ -143,7 +143,7 @@ A mini-site is a list of routes; each route names a *module* and its parameters.
 | `queue` | shuffle / play-through list for short items | niggunim, sippurim |
 | `prose` | a Markdown page from the site's `content/` | all (about, how to use) |
 
-Shared chrome around every module: header with the site name and a "כל האתרים" link back to `/`, the persistent player, the footer with source credits.
+Shared chrome around every module: header with the site name and a "כל האתרים" link back to `/`, the persistent player, the footer with source credits (and, where site.json sets `footer_links`, the site's own outbound links above them, such as a speaker's website).
 
 ### The player
 

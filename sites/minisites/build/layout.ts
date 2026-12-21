@@ -1,7 +1,7 @@
 /**
  * The page chrome around every module: <head> with the inline language/scheme script,
  * the header (site name, nav, "all collections", language and scheme toggles), <main>,
- * the footer with source credits, and the docked <ms-player>.
+ * the footer (the site's own outbound links, source credits), and the docked <ms-player>.
  */
 import { createHash } from 'node:crypto';
 import type { Bilingual, SiteConfig, Src } from '@tlt/data/types';
@@ -59,6 +59,20 @@ export interface Chrome {
 
 const SRC_KEY: Record<Src, keyof typeof STRINGS> = { hm: 'srcHm', otzer: 'srcOtzer', gurari: 'srcGurari', baras: 'srcBaras', zichronos: 'srcZichronos', mgourarie: 'srcMgourarie', chasidut: 'srcChasidut', ytchassidus: 'srcYtchassidus' };
 
+/**
+ * site.json `footer_links`: a line of outbound links at the top of the footer, on every page. Each opens in
+ * a new tab with `rel="noopener"` (as row source links do, so the docked player keeps playing); the label is
+ * bilingual (`bi`, the Hebrew in its own rtl isolate) and the host follows it in an ltr isolate.
+ */
+export function footerLinksHtml(links: SiteJson['footer_links']): string {
+  if (!links?.length) return '';
+  const li = links.map((l) => {
+    const host = new URL(l.href).hostname.replace(/^www\./, '');
+    return `<li><a href="${esc(l.href)}" rel="noopener" target="_blank">${bi(l.label.en, l.label.he)} <span class="ms-footer-host" dir="ltr">${esc(host)}</span> <span class="ms-footer-ext" aria-hidden="true">↗</span></a></li>`;
+  }).join('');
+  return `<ul class="ms-footer-out">${li}</ul>\n`;
+}
+
 export function page(ch: Chrome, o: { title: Bilingual; main: string; module: string; path: string; long?: 'ordered'; head?: string }): string {
   const s = ch.site;
   const t = (k: keyof typeof STRINGS) => bi(STRINGS[k][0], STRINGS[k][1]);
@@ -106,7 +120,7 @@ ${ch.progress ? `<div class="ms-hprogress" data-ms-hprogress="${esc(ch.progress)
 ${o.main}
 </main>
 <footer class="ms-footer">
-<div class="ms-footer-row">${credits ? `<p>${t('credits')}:</p><ul>${credits}</ul>` : ''}
+${footerLinksHtml(s.footer_links)}<div class="ms-footer-row">${credits ? `<p>${t('credits')}:</p><ul>${credits}</ul>` : ''}
 <p class="ms-footer-links"><a href="${esc(archive)}">${t('archiveLink')}</a> · <a href="/">${t('allSites')}</a></p></div>
 </footer>
 <ms-player hidden></ms-player>
