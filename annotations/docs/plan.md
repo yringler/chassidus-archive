@@ -72,7 +72,7 @@ Code grades every transcript first: loops, empty stretches, words a minute, the 
 
 **For A, B and C the agent writes every field.** The grade limits only what is shown. Otherwise 15,000 hours or more of Yiddish would have to be read again on the day its transcripts pass.
 
-**The test:** 60 recordings, 20 in each language, with old tapes, farbrengens and six recordings over 75 minutes. Agents check all of them against the transcripts. A person listens to 20 two-minute pieces in each language. A language passes when nothing is invented and at least 48 of 50 sampled items are right.
+**The test:** 60 recordings, 20 in each language, with older classes, farbrengens and six recordings over 75 minutes ([../data/test_set.json](../data/test_set.json)). Agents check all of them against the transcripts. A person listens to 20 two-minute pieces in each language. A language passes when nothing is invented and at least 48 of 50 sampled items are right.
 
 ## 5. What is public
 
@@ -164,15 +164,17 @@ No unattended runs and no review on Shabbos (Dec 25–26, Jan 1–2) unless the 
 
 **What we ask of the transcription run:** the 30 samples now, then the 60 test recordings, then the order above. Skip the 3,838 known copies (2,198 h **[V]**), but do both sides of disputed pairs. Settle the language of the 9,097 h with none **[V]** first. Also run the Hebrew model on Yiddish classes and on English classes that teach a text: it is what finds quoted sources.
 
-## 9. Decisions for the owner
+## 9. The owner's decisions
 
-| # | Question | Recommended |
+Answered 2026-12-22: **as recommended**, all seven.
+
+| # | Question | Decision |
 |---|---|---|
-| 1 | A new private repository for the raw results? | Yes |
+| 1 | A new private repository for the raw results? | Yes: `chassidus-annotations` |
 | 2 | May cards, outlines and stories go on the sites, marked as machine-made, once their language passes? | Yes |
-| 3 | Who listens to the Yiddish pieces (20 of two minutes)? | You or someone you trust. Until then Yiddish stays private |
+| 3 | Who listens to the Yiddish pieces (20 of two minutes)? | The owner or someone the owner trusts; the person is not named yet. Until then Yiddish stays private |
 | 4 | Index farbrengens that were not meant for the public? | Only neutral headings and stories of earlier generations |
-| 5 | Put open Sefaria texts in the repository? Most allow non-commercial use with credit | Yes, if the sites stay non-commercial |
+| 5 | Put open Sefaria texts in the repository? Most allow non-commercial use with credit | Yes, while the sites stay non-commercial |
 | 6 | Unattended runs over Shabbos? | No |
 | 7 | Which series for the English notes pilot? | Reb Yoel Kahn's Tanya phone classes, beside Rabbi Jacobson's English Tanya |
 

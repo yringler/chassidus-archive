@@ -1,6 +1,6 @@
 # Format, writing rules and checks (draft)
 
-For the agents and scripts that carry out [plan.md](plan.md). **Draft v0: untested.** The test freezes it as v1, language by language. After that, fields may be added but not changed or removed.
+For the agents and scripts that carry out [plan.md](plan.md). **Draft v0.1.** The words agents are given are in [../instructions/](../instructions/common.md); the checker is [../scripts/check.py](../scripts/check.py), and where this page and the checker differ, the checker is right. The test freezes it as v1, language by language. After that, fields may be added but not changed or removed.
 
 ## 1. Ground rules
 
@@ -18,7 +18,7 @@ For the agents and scripts that carry out [plan.md](plan.md). **Draft v0: untest
 | Part | Fields |
 |---|---|
 | `made` | `qid`, `audio_sha256`, `transcript_content_id`, `grade`, `instructions` (version and variant), `model`, `context_given`, `date` |
-| `recording` | `kind` (class, farbrengen, sicha, maamar, story, announcement, music, other), `setting` (class, public event, private farbrengen, unclear), `speakers` (one, several unlabelled, labelled), `teacher_heard` + `quote`, `occasion_heard` + `quote`, `part_heard`, `continues` |
+| `recording` | `kind` (class, farbrengen, sicha, maamar, story, announcement, music, other), `setting` (class, public_event, private_farbrengen, unclear), `speakers` (one, several_unlabelled, labelled), `teacher_heard` + `teacher_quote`, `occasion_heard` + `occasion_quote`, `part_heard`, `continues` |
 | `card` | `title_en`, `title_he`, `line_en`, `line_he`, `summary_en`, `summary_he`, `questions[]` (2–5 the class answers, in a learner's words, each with `s`), `translates` (all, some, none of the Hebrew), `assumes` |
 | `covers[]` | `s`, `e`, `work_heard`, `place_heard`, `guess`, `mode` (reads, explains, reviews), `first_words`, `last_words`. Never a claim about how much was covered |
 | `outline[]` | `s`, `e`, `kind`, `title_en`, `title_he`, `gist_en`, `ideas[]` (main ones, at most 3), `on_words` (the words being explained, as heard), `depth` (1–3), `stands_alone` |
@@ -36,7 +36,7 @@ Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `di
 | `citations[]` | `s`, `quote`, `heard`, `guess`, `role` (quoted, referenced, self), `conf`. One source an entry. `self` is the text being taught. "It says in Kabbalah" is not a source |
 | `mentions[]` | `s`, `type` (person, day, date, place, teacher), `heard`, `guess`, `role` (for a day: `today` or `spoken_about`) |
 | `terms_heard[]` | up to 10 characteristic phrases as said, for search only |
-| `flags[]` | `s`, `e`, `category`, `level` (note, trim, hold), `reason`, the item it touches, `public_title_en`, `public_title_he`, `public_text` |
+| `flags[]` | `s`, `e`, `category`, `level` (note, trim, hold), `reason`, `touches` (card, outline, moments, citations; code finds the item by its time), `public_title_en`, `public_title_he`, `public_text` |
 
 - `example` illustrates; `mashal` stands for something else.
 - `prompted`: the teacher is answering someone who cannot be heard. The idea is then not credited to him alone.
@@ -100,7 +100,8 @@ results/<source>/<last two digits of id>/<id>/<content id>.<instructions>.<model
                                               <content id>.<instructions>.<model>.items.json
                                               … .w01.core.json     one hour window of a long recording
 overrides/                                    what a person approved or corrected
-wanted/                                       the generated list, with batches and status
+wanted/batches/<batch>.json                   the generated list, in fixed batches
+status/<session>.jsonl                        done, skipped (with the reason) or failed; one line for each job
 ```
 
 - Two digits, because GitHub advises at most 3,000 entries in a folder and one source has 35,149 recordings.
