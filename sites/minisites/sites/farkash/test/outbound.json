@@ -9,7 +9,7 @@
     "/farkash/404.html",
     "/farkash/about/"
    ],
-   "pages": 116
+   "pages": 142
   },
   {
    "href": "/farkash/today",
@@ -21,12 +21,88 @@
    "pages": 3
   },
   {
+   "href": "/maamarim/m/0162f95dc1/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k66mk63h9/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0598cb7ab2/",
+   "from": [
+    "/farkash/maamarim/melukat/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/05a47792c2/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/ka6j3r3k9/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/07a56c3263/",
    "from": [
     "/farkash/maamarim/melukat/",
     "/farkash/maamarim/melukat/kyr8dfc5/"
    ],
    "pages": 2
+  },
+  {
+   "href": "/maamarim/m/07b242f92c/",
+   "from": [
+    "/farkash/maamarim/rebbe/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/0ec2dcde33/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k5zwzqj79/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1968b953ed/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k3hef1rug/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/1c7e466c0e/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/ka96tkk8q/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/2227b660c5/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/kchzen7c0/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/274a65f1c6/",
+   "from": [
+    "/farkash/maamarim/rebbe/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/2b5c782b2e/",
+   "from": [
+    "/farkash/maamarim/rebbe/"
+   ],
+   "pages": 1
   },
   {
    "href": "/maamarim/m/2df60a261a/",
@@ -37,9 +113,31 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/31d8a69a7a/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k2k73x4ch/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/330d59b9df/",
+   "from": [
+    "/farkash/maamarim/rebbe/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/33adee16f6/",
    "from": [
     "/farkash/maamarim/5679/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/40e0bf32fd/",
+   "from": [
+    "/farkash/maamarim/rebbe/"
    ],
    "pages": 1
   },
@@ -49,6 +147,14 @@
     "/farkash/maamarim/melukat/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/maamarim/m/4b0aadd617/",
+   "from": [
+    "/farkash/maamarim/5712/",
+    "/farkash/maamarim/5712/k2jka9xt8/"
+   ],
+   "pages": 2
   },
   {
    "href": "/maamarim/m/4f79886493/",
@@ -66,6 +172,21 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/56ba2992fb/",
+   "from": [
+    "/farkash/maamarim/melukat/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/5c173c7a96/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k6bb39aiz/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/5ea14fa205/",
    "from": [
     "/farkash/maamarim/5718/"
@@ -74,6 +195,29 @@
   },
   {
    "href": "/maamarim/m/73a98fb37c/",
+   "from": [
+    "/farkash/maamarim/melukat/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/84e3be9f40/",
+   "from": [
+    "/farkash/maamarim/5710/",
+    "/farkash/maamarim/5710/knp8vb1l/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/8a59faa673/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k5qcbme3y/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/8d8a603dc5/",
    "from": [
     "/farkash/maamarim/melukat/"
    ],
@@ -97,11 +241,40 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/a4dd175bf1/",
+   "from": [
+    "/farkash/maamarim/melukat/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/ac04733c52/",
    "from": [
     "/farkash/maamarim/5680/"
    ],
    "pages": 1
+  },
+  {
+   "href": "/maamarim/m/ac6519d205/",
+   "from": [
+    "/farkash/maamarim/rebbe/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/af60ddbee1/",
+   "from": [
+    "/farkash/maamarim/melukat/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/maamarim/m/b3a93893ad/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/kixxf90s/"
+   ],
+   "pages": 2
   },
   {
    "href": "/maamarim/m/cba991cc3f/",
@@ -128,6 +301,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/d9c9884197/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k383zje4w/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/daabba660d/",
    "from": [
     "/farkash/maamarim/5670/",
@@ -138,9 +319,18 @@
   {
    "href": "/maamarim/m/db84083569/",
    "from": [
-    "/farkash/maamarim/melukat/"
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k4ohe713m/"
    ],
-   "pages": 1
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/dc0041b1cb/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k16ds8wab/"
+   ],
+   "pages": 2
   },
   {
    "href": "/maamarim/m/e6aa44e1b7/",
@@ -151,12 +341,35 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/e7182210e6/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/k283ppx17/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/e97da57683/",
    "from": [
     "/farkash/maamarim/5679/",
     "/farkash/maamarim/5679/kbd0hinyy/"
    ],
    "pages": 2
+  },
+  {
+   "href": "/maamarim/m/eda3fe0508/",
+   "from": [
+    "/farkash/maamarim/melukat/",
+    "/farkash/maamarim/melukat/kc1nrxkk2/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/f12c06a861/",
+   "from": [
+    "/farkash/maamarim/melukat/"
+   ],
+   "pages": 1
   },
   {
    "href": "/tanya/igeres-hateshuva/7/",
@@ -319,12 +532,12 @@
     "/farkash/404.html",
     "/farkash/about/"
    ],
-   "pages": 116
+   "pages": 142
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 554,
+  "distinct": 1182,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005617",
    "https://archive.shiurim.torahlearningtools.com/r/1007177",
@@ -337,6 +550,7 @@
   "chassidus-content.com": 89,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 23,
-  "www.chabad.org": 4
+  "www.chabad.org": 20,
+  "www.youtube.com": 628
  }
 }

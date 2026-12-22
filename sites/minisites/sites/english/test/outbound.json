@@ -9,13 +9,196 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 84
+   "pages": 172
   },
   {
    "href": "/baras/",
    "from": [
     "/english/",
     "/english/teachers/9001/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/01-01/",
+   "from": [
+    "/english/year/01-01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/01-10/",
+   "from": [
+    "/english/year/01-10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/01-15/",
+   "from": [
+    "/english/farbrengens/",
+    "/english/year/01-15/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/01-23/",
+   "from": [
+    "/english/year/01-23/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/03-01/",
+   "from": [
+    "/english/farbrengens/",
+    "/english/year/03-01/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/03-14/",
+   "from": [
+    "/english/farbrengens/",
+    "/english/year/03-14/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/03-19/",
+   "from": [
+    "/english/farbrengens/",
+    "/english/year/03-19/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/03-25/",
+   "from": [
+    "/english/farbrengens/",
+    "/english/year/03-25/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/04-05/",
+   "from": [
+    "/english/farbrengens/",
+    "/english/year/04-05/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/04-24/",
+   "from": [
+    "/english/farbrengens/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/05-10/",
+   "from": [
+    "/english/farbrengens/",
+    "/english/year/05-10/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/05-15/",
+   "from": [
+    "/english/year/05-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/05-22/",
+   "from": [
+    "/english/farbrengens/",
+    "/english/year/05-22/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/06-14/",
+   "from": [
+    "/english/year/06-14/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/07-11/",
+   "from": [
+    "/english/farbrengens/page/2/",
+    "/english/year/07-11/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/07-15/",
+   "from": [
+    "/english/year/07-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/08-02/",
+   "from": [
+    "/english/farbrengens/page/2/",
+    "/english/year/08-02/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/08-18/",
+   "from": [
+    "/english/farbrengens/page/2/",
+    "/english/year/08-18/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/09-06/",
+   "from": [
+    "/english/year/09-06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/10-03/",
+   "from": [
+    "/english/farbrengens/page/2/",
+    "/english/year/10-03/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/10-12/",
+   "from": [
+    "/english/farbrengens/page/2/",
+    "/english/year/10-12/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/10-13/",
+   "from": [
+    "/english/year/10-13/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/farbrengen/day/11-20/",
+   "from": [
+    "/english/farbrengens/page/2/",
+    "/english/year/11-20/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/farbrengen/day/12-18/",
+   "from": [
+    "/english/farbrengens/page/2/",
+    "/english/year/12-18/"
    ],
    "pages": 2
   },
@@ -37,9 +220,221 @@
    "pages": 2
   },
   {
+   "href": "/jacobson/",
+   "from": [
+    "/english/",
+    "/english/teachers/23/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/klyne/",
+   "from": [
+    "/english/teachers/66/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/01-01/",
+   "from": [
+    "/english/year/01-01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/01-10/",
+   "from": [
+    "/english/year/01-10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/01-15/",
+   "from": [
+    "/english/year/01-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/01-23/",
+   "from": [
+    "/english/year/01-23/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/03-19/",
+   "from": [
+    "/english/year/03-19/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/03-25/",
+   "from": [
+    "/english/year/03-25/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/04-05/",
+   "from": [
+    "/english/year/04-05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/05-10/",
+   "from": [
+    "/english/year/05-10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/05-15/",
+   "from": [
+    "/english/year/05-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/06-14/",
+   "from": [
+    "/english/year/06-14/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/07-11/",
+   "from": [
+    "/english/year/07-11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/07-15/",
+   "from": [
+    "/english/year/07-15/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/08-02/",
+   "from": [
+    "/english/year/08-02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/08-18/",
+   "from": [
+    "/english/year/08-18/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/09-06/",
+   "from": [
+    "/english/year/09-06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/10-03/",
+   "from": [
+    "/english/year/10-03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/10-12/",
+   "from": [
+    "/english/year/10-12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/10-13/",
+   "from": [
+    "/english/year/10-13/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/11-20/",
+   "from": [
+    "/english/year/11-20/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/moadim/12-18/",
+   "from": [
+    "/english/year/12-18/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/moadim/pirkei-avos/",
    "from": [
     "/english/sefarim/pirkei-avos/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/paltiel/",
+   "from": [
+    "/english/",
+    "/english/teachers/42/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/paltiel/farbrengens/",
+   "from": [
+    "/english/teachers/42/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/paltiel/history/",
+   "from": [
+    "/english/teachers/42/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/paltiel/maamarim/",
+   "from": [
+    "/english/teachers/42/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/paltiel/more/",
+   "from": [
+    "/english/teachers/42/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/paltiel/parsha/",
+   "from": [
+    "/english/teachers/42/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/paltiel/series/",
+   "from": [
+    "/english/teachers/42/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/paltiel/year/",
+   "from": [
+    "/english/teachers/42/"
    ],
    "pages": 1
   },
@@ -69,6 +464,20 @@
    "href": "/rambam/teachers/214/",
    "from": [
     "/english/teachers/214/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/23/",
+   "from": [
+    "/english/teachers/23/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/rambam/teachers/59/",
+   "from": [
+    "/english/teachers/59/"
    ],
    "pages": 1
   },
@@ -129,6 +538,41 @@
    "pages": 1
   },
   {
+   "href": "/reb-fishel/",
+   "from": [
+    "/english/teachers/60/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-leibel/",
+   "from": [
+    "/english/teachers/9/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-noson/",
+   "from": [
+    "/english/teachers/47/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-shlomo-kaplan/",
+   "from": [
+    "/english/teachers/59/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-sholom-ber/",
+   "from": [
+    "/english/teachers/74/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/sippurim/english/",
    "from": [
     "/english/",
@@ -152,7 +596,7 @@
     "/english/sefarim/",
     "/english/short/"
    ],
-   "pages": 5
+   "pages": 11
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/",
@@ -161,12 +605,12 @@
     "/english/404.html",
     "/english/about/"
    ],
-   "pages": 84
+   "pages": 172
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 2696,
+  "distinct": 4270,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10050",
    "https://archive.shiurim.torahlearningtools.com/r/1009199",
@@ -180,8 +624,9 @@
   "drive.google.com": 535,
   "otzerhachassidus.com": 1,
   "t.me": 10,
-  "video.chasidut.net": 145,
+  "video.chasidut.net": 153,
   "www.chassidus.com": 1,
-  "www.otzerhachassidus.com": 1
+  "www.otzerhachassidus.com": 1,
+  "www.youtube.com": 1553
  }
 }

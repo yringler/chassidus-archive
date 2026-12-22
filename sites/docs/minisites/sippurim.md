@@ -28,6 +28,7 @@ Stories of the Baal Shem Tov, the Maggid, the Rebbeim and their chassidim, arran
 | `/sippurim/rebbe/` | `shelf` | stories the Rebbe told, with their topics |
 | `/sippurim/english/` | `shelf` | the 177 English stories |
 | `/sippurim/short/` | `queue` | under ten minutes, play-through |
+| `/sippurim/memories/`, `/<key>/` | `site:memories` | people's memories (owner decision 2026-12-22), four groups named by the channel's playlist numbers in `site.json`: with the Rebbe 58, Reb Yoel Kahn 51, Reb Yisrael Friedman 21, interviews 21; each a page by teller |
 | `/sippurim/zichronos/` | `site:zichronos` | *Zichronos of the Rebbe*, Reb Michoel Seligson's stories (zichronos.app), as its own source: **[V]** 493 counted stories (`src` = zichronos, `genre:story`, no `zichronos_piece`/`zichronos_copy` flag), by month of the year and, for those not tied to a date, by shelf (full, short, Hebrew); links to `/seligson/` for his index and recording pages |
 | `/sippurim/zichronos/<MM>/`, `/full/`, `/short/`, `/hebrew/` | `site:zichronos` | a month's stories in closed groups by day or season (13 pages); an undated shelf in letter groups (3 pages) |
 
@@ -87,9 +88,25 @@ Concept items 1 (with `hm_path` for the Rebbe's stories and series grouping), 2,
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 301 stories (+41%), 297 with no work. Replan first.
+The site was pinned to its earlier sources from 2026-12-21 until the replan below was built on 2026-12-22. The [V] counts above this line are from before the channel.
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built 2026-12-22)
+
+**Built**, on data build `ecb833bca9a7d81a`. Owner's answer to Q3 (2026-12-22): memories in their own section, left out of "Tell me a story".
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 748 / 255 | 1,069 / 421 (less 6 stubs) |
+| Pages / files | 50 / 54 | 76 / 84 |
+
+- **Memories**: 151 recordings, 106 h (the plan said about 155), chosen by `ytchassidus.playlist`. A channel playlist is cut into one `series_id` per teacher (Reb Yoel Kahn's is 22 series), so the playlist number is the stable key.
+- **"Tell me a story"** takes stories under 40 minutes, never a memory, and nothing from the two places where the data cannot say which it is: channel stories in no playlist (47) and the 6 chasidut.net ones. `/short/` leaves memories out too.
+- **"The Rebbe, in his own voice"** used to mean every story with no speaker, which counted chasidut.net panels as the Rebbe's. It is now the HM clips only (161); the other 65 stories with no name are under "Storyteller not named" on `/tellers/`.
+- `/about/more/`: 286 rows on two pages, by person, then the Baal Shem Tov playlist (36), then by teller, all closed. `/english/`: 282, the same way, its memories in groups of their own.
+- `/tellers/`: a card for each teller with three stories or more; the rest in one closed list.
+- **Data gaps found.** About 35 memories are in no playlist (for example y-2w5, y-7zl, y-9c6, and all 6 chasidut.net stories), so they stay under "More stories": a field saying "memory" would move them. G7 (`persons`) and G4 are as the plan says; when `persons` comes, the Baal Shem Tov playlist joins the chain by itself.
+
+**The plan as written**, measured before the build:
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 

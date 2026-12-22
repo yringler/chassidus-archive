@@ -21,6 +21,48 @@ export function collectionLabel(ctx: SiteCtx, r: Row): string | null {
   return t.length ? t.join(' · ') : null;
 }
 
+/** A row's playlist on the @chassidus channel (`ytchassidus.playlist`); its series is that playlist cut by teacher. */
+export function playlistOf(r: Row): number | null {
+  return r.ytchassidus?.playlist ?? null;
+}
+
+/** The Rebbe's own clips (HM's Kol Rabbeinu stories): the only HM stories with no speaker. A channel or chasidut.net story with none is one whose teller the data does not name. */
+export function isRebbeClip(r: Row): boolean {
+  return r.speaker_id === null && r.src === 'hm';
+}
+
+export const UNNAMED = { en: 'Storyteller not named', he: 'שם המספר לא צוין' };
+
+/** A teller's key: his speaker id, `rebbe` for the Rebbe's own clips, `none` when the data names nobody. */
+export type TellerKey = number | 'rebbe' | 'none';
+export function tellerKey(r: Row): TellerKey {
+  return r.speaker_id ?? (isRebbeClip(r) ? 'rebbe' : 'none');
+}
+
+/** Rows by teller, most stories first, the unnamed last. */
+export function tellers(rows: Row[]): [TellerKey, Row[]][] {
+  const m = new Map<TellerKey, Row[]>();
+  for (const r of rows) m.set(tellerKey(r), [...(m.get(tellerKey(r)) ?? []), r]);
+  return [...m.entries()].sort((a, b) => (a[0] === 'none' ? 1 : 0) - (b[0] === 'none' ? 1 : 0) || b[1].length - a[1].length);
+}
+
+// --- memories --------------------------------------------------------------------------
+
+/** One group of `/memories/` (site.json, the `site:memories` route's `groups`): people's memories, by the channel's playlists. */
+export interface MemGroup { key: string; title: { he: string; en: string }; sub?: { he: string; en: string }; playlists: number[] }
+
+export function memGroups(ctx: SiteCtx): MemGroup[] {
+  const r = ctx.routes.find((x) => x.module === 'site:memories');
+  return ((r?.params as { groups?: MemGroup[] } | undefined)?.groups) ?? [];
+}
+
+/** The memories group a row is in, or null for a story. */
+export function memoryOf(ctx: SiteCtx, r: Row): MemGroup | null {
+  const by = ctx.cache('sp-mem', () => new Map(memGroups(ctx).flatMap((g) => g.playlists.map((n) => [n, g] as const))));
+  const n = playlistOf(r);
+  return n === null ? null : by.get(n) ?? null;
+}
+
 export function rowData(ctx: SiteCtx, r: Row, x?: [string, string] | null): RowData {
   const d = ctx.rowData(r, x);
   if (!d.s) {
@@ -183,49 +225,78 @@ export function mainPerson(r: Row): string | null {
 /** Bilingual "Other stories". */
 export const OTHER = { en: 'Other stories', he: 'סיפורים נוספים' };
 
-/** Groups by the person a story is about, in chain order, then by size; stories about no one last. */
-export function byPerson(ctx: SiteCtx, rows: Row[], anchors = false): Group[] {
+/**
+ * Groups by the person a story is about, in chain order, then by size. Stories about no one the data names follow: the
+ * playlists `named` lists (a playlist of one subject whose rows carry no `persons` yet), then by teller; memories last.
+ */
+export function byPerson(ctx: SiteCtx, rows: Row[], anchors = false, named: number[] = []): Group[] {
   const m = new Map<string, Row[]>();
+  const rest: Row[] = [];
+  const mem: Row[] = [];
   for (const r of rows) {
-    const k = mainPerson(r) ?? '';
-    m.set(k, [...(m.get(k) ?? []), r]);
+    const k = mainPerson(r);
+    if (memoryOf(ctx, r)) mem.push(r);
+    else if (k) m.set(k, [...(m.get(k) ?? []), r]);
+    else rest.push(r);
   }
-  return [...m.entries()]
-    .sort((a, b) => (a[0] === '' ? 1 : 0) - (b[0] === '' ? 1 : 0) || chainIndex(a[0]) - chainIndex(b[0]) || b[1].length - a[1].length)
-    .map(([k, rs]) => ({ key: k || 'other', title: k ? ctx.subjectHtml(k) : ctx.b(OTHER), rows: storyOrder(rs), ...(anchors ? { anchor: `p-${k ? ctx.sectionKey(k) : 'other'}` } : {}) }));
+  const at = (id: string) => (anchors ? { anchor: `p-${id}` } : {});
+  const out: Group[] = [...m.entries()]
+    .sort((a, b) => chainIndex(a[0]) - chainIndex(b[0]) || b[1].length - a[1].length)
+    .map(([k, rs]) => ({ key: k, title: ctx.subjectHtml(k), rows: storyOrder(rs), ...at(ctx.sectionKey(k)) }));
+  for (const n of named) {
+    const rs = rest.filter((r) => playlistOf(r) === n);
+    const name = rs[0]?.series_id ? ctx.model.series.get(rs[0].series_id)?.name : null;
+    if (rs.length && name) out.push({ key: `pl${n}`, title: `<span dir="auto">${esc(name)}</span>`, rows: seriesOrder(rs), ...at(`pl${n}`) });
+  }
+  const left = rest.filter((r) => !named.includes(playlistOf(r) ?? -1));
+  // A list that names no person at all is split by teller; the leftovers of one that does stay one group when short.
+  if (left.length && left.length <= 20 && out.length) out.push({ key: 'other', title: ctx.b(OTHER), rows: storyOrder(left), ...at('other') });
+  else out.push(...byTeller(ctx, left).map((g) => ({ ...g, ...at(g.key) })));
+  for (const g of memGroups(ctx)) {
+    const rs = mem.filter((r) => memoryOf(ctx, r) === g);
+    if (rs.length) out.push({ key: `m-${g.key}`, title: `${ctx.b({ en: 'Memories', he: 'זיכרונות' })} · ${ctx.b(g.title)}`, rows: seriesOrder(rs), ...at(`m-${g.key}`) });
+  }
+  return out;
 }
 
-/** Groups by teller: the speaker, or for the Rebbe's own clips their HM collection. Largest first. */
+/** Rows of playlists in their own order (`series_pos`). */
+export function seriesOrder(rows: Row[]): Row[] {
+  return [...rows].sort((a, b) => (playlistOf(a) ?? 0) - (playlistOf(b) ?? 0) || (a.series_id ?? '').localeCompare(b.series_id ?? '') || (a.series_pos ?? 1e9) - (b.series_pos ?? 1e9) || a.o - b.o);
+}
+
+/** Groups by teller: the speaker; the Rebbe's own clips under their HM collection; the unnamed last. */
 export function byTeller(ctx: SiteCtx, rows: Row[]): Group[] {
-  const m = new Map<string, Row[]>();
-  for (const r of rows) {
-    const k = r.speaker_id !== null ? `s${r.speaker_id}` : `c${collectionLabel(ctx, r) ?? ''}`;
-    m.set(k, [...(m.get(k) ?? []), r]);
-  }
-  return [...m.entries()]
-    .sort((a, b) => b[1].length - a[1].length)
-    .map(([k, rs]) => {
-      const r0 = rs[0] as Row;
-      const title = r0.speaker_id !== null ? ctx.speakerHtml(r0.speaker_id) : `<span dir="auto">${esc(collectionLabel(ctx, r0) ?? '')}</span>`;
-      return { key: k, title, rows: storyOrder(rs) };
-    });
+  return tellers(rows).map(([k, rs]) => ({
+    key: typeof k === 'number' ? `s${k}` : k,
+    title: typeof k === 'number' ? ctx.speakerHtml(k) : k === 'rebbe' ? `<span dir="auto">${esc(collectionLabel(ctx, rs[0] as Row) ?? '')}</span>` : ctx.b(UNNAMED),
+    rows: storyOrder(rs),
+  }));
 }
 
-/** Groups by HM leaf category (a teller's own shelves: one per Rebbe, or one per numbered series). */
+/** Groups by HM leaf category (a teller's own shelves: one per Rebbe, or one per numbered series); stories from the other sources after them, by playlist. */
 export function byLeaf(ctx: SiteCtx, rows: Row[]): Group[] {
   const m = new Map<number, Row[]>();
+  const lists = new Map<string, Row[]>();
   for (const r of rows) {
     const p = r.hm_paths[0];
-    const leaf = p?.[p.length - 1] ?? -1;
-    m.set(leaf, [...(m.get(leaf) ?? []), r]);
+    const leaf = p?.[p.length - 1];
+    if (leaf === undefined) lists.set(r.series_id ?? '', [...(lists.get(r.series_id ?? '') ?? []), r]);
+    else m.set(leaf, [...(m.get(leaf) ?? []), r]);
   }
+  const more: Group[] = [...lists.entries()]
+    .sort((a, b) => (a[0] === '' ? 1 : 0) - (b[0] === '' ? 1 : 0) || b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .map(([id, rs]) => {
+      const name = id ? ctx.model.series.get(id)?.name : null;
+      return { key: id || 'none', title: name ? `<span dir="auto">${esc(name)}</span>` : ctx.b(OTHER), rows: seriesOrder(rs), anchor: id || 'none' };
+    });
   // The publisher's order of the shelves: the number their titles start with (`HmCategory.no`).
   const no = (id: number) => ctx.model.hmCats.get(id)?.no ?? 1e6;
   const dominant = (rs: Row[]) => Math.min(...rs.map((r) => chainIndex(mainPerson(r) ?? '')));
-  return [...m.entries()]
+  const shelves = [...m.entries()]
     .map(([id, rs]) => ({ id, rs, t: ctx.model.hmCats.get(id)?.title ?? '' }))
     .sort((a, b) => dominant(a.rs) - dominant(b.rs) || no(a.id) - no(b.id) || a.t.localeCompare(b.t))
     .map(({ id, rs, t }) => ({ key: String(id), title: `<span dir="auto">${esc(t || String(id))}</span>`, rows: storyOrder(rs), anchor: `c${id}` }));
+  return [...shelves, ...more];
 }
 
 /** A story's topics as a row label (the Rebbe's stories), English labels where there are any. */
@@ -233,6 +304,12 @@ export function topicLabel(ctx: SiteCtx, r: Row, max = 3): [string, string] | nu
   const ts = r.topics.slice(0, max).map((t) => ctx.subject(t)).filter((s) => s !== undefined);
   if (!ts.length) return null;
   return [ts.map((s) => s.label_en ?? s.label_he ?? s.slug).join(' · '), ts.map((s) => s.label_he ?? s.label_en ?? s.slug).join(' · ')];
+}
+
+/** "n recordings · h hours" for memories (הקלטות: they are neither stories nor classes). */
+export function memStats(ctx: SiteCtx, rows: Row[]): string {
+  const st = ctx.stats(rows);
+  return `<span class="ms-stats">${ctx.b({ en: `${st.n} ${st.n === 1 ? 'recording' : 'recordings'}`, he: st.n === 1 ? 'הקלטה אחת' : `${st.n} הקלטות` })} <span class="ms-sep" aria-hidden="true">·</span> ${ctx.b({ en: `${st.h} hours`, he: `${st.h} שעות` })}</span>`;
 }
 
 /** Bilingual "n stories · h hours" (stories, not the framework's "recordings"). */

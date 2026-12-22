@@ -107,7 +107,7 @@ The rules a fix would need belong in `ytchassidus/scripts/` (the ingest's rules)
 
 ## Replan of the pinned sites (2026-12-22)
 
-**Status: farbrengen, moadim, wechter and gopin are built (2026-12-22, data build `ecb833bca9a7d81a`); the other seven are plans.** The data was completed on 2026-12-21 and 22 (dates, parts, parsha, events, maamar pieces, duplicates, languages from the audio). Each pinned site was then unpinned in a scratch copy and built on data build `02237714c0e4239a`. The plan for each is the last section of its spec, and replaces its "Lean" above. HM's audio languages are still to come and need only a rebuild.
+The plan was written before anything was built. **Built since (2026-12-22, marked in the table): farbrengen, moadim, wechter and gopin; then yomi, sippurim, english, jacobson, reb-leibel and farkash ([what came out](#built-2026-12-22-six-sites)). Only reb-shlomo-kaplan is still a plan.** The data was completed on 2026-12-21 and 22 (dates, parts, parsha, events, maamar pieces, duplicates, languages from the audio). Each pinned site was then unpinned in a scratch copy and built on data build `02237714c0e4239a`. The plan for each is the last section of its spec, and replaces its "Lean" above. HM's audio languages are still to come and need only a rebuild.
 
 | Site | Recordings before → after | Hours before → after | Files before → planned | Change | Waits for |
 |---|---|---|---|---|---|
@@ -116,14 +116,14 @@ The rules a fix would need belong in `ytchassidus/scripts/` (the ingest's rules)
 | [wechter](wechter.md#built-2026-12-22) | 1,622 → 2,150 | 831 → 1,090 | 398 → 433 | small | **built** |
 | [gopin](gopin.md#built-2026-12-22) | 1,176 → 1,278 | 1,012 → 1,226 | 170 → 180 | small | **built** |
 | [reb-shlomo-kaplan](reb-shlomo-kaplan.md) | 472 → 609 | 480 → 642 | 189 → 220 | small | data step G1, G2 |
-| [reb-leibel](reb-leibel.md) | 741 → 1,635 | 562 → 670 | 165 → 192 | small | Q1 |
-| [farkash](farkash.md) | 554 → 1,182 | 341 → 669 | 154 → 215 | medium | Q1 |
-| [yomi](yomi.md) | 5,651 → 7,572 | 1,503 → 1,722 | 459 → 493 | small to medium | Q2 |
-| [sippurim](sippurim.md) | 748 → 1,075 | 255 → 421 | 54 → 88 | medium | Q3 |
-| [english](english.md) | 5,836 → 7,744 | 2,691 → 4,313 | 89 → 178 | large | Q4, Q5 |
-| [jacobson](jacobson.md) | 437 → 712 | 345 → 686 | 139 → 165 | medium | Q6 |
+| [reb-leibel](reb-leibel.md) | 741 → 1,618 | 562 → 670 | 165 → 182 | small | **built** (Q1) |
+| [farkash](farkash.md) | 554 → 1,182 | 341 → 669 | 154 → 199 | medium | **built** (Q1) |
+| [yomi](yomi.md) | 5,651 → 7,554 | 1,503 → 1,721 | 459 → 506 | small to medium | **built** (Q2) |
+| [sippurim](sippurim.md) | 748 → 1,069 | 255 → 421 | 54 → 84 | medium | **built** (Q3) |
+| [english](english.md) | 5,836 → 7,734 | 2,691 → 4,311 | 89 → 180 | large | **built** (Q4, Q5) |
+| [jacobson](jacobson.md) | 437 → 712 | 345 → 686 | 139 → 148 | medium | **built** (Q6) |
 
-"Before", "after" and the unpinned counts in each spec are measured; planned files are estimates from the unpinned builds. In the four built rows every number is measured. Effort in the specs is agent time, estimated from this session's run times (one site 2 to 8 seconds, the whole collection 54, `check:consumable` 35).
+"Before", "after" and the unpinned counts in each spec are measured; planned files are estimates from the unpinned builds. For a built site, "after" and the files are what the build gave on data build `ecb833bca9a7d81a`, less the channel's stubs. Effort in the specs is agent time, estimated from this session's run times (one site 2 to 8 seconds, the whole collection 54, `check:consumable` 35).
 
 ### File budget
 
@@ -142,7 +142,16 @@ The collection has **14,063** files with the four built (it had 14,320 on the sa
 
 ### Owner questions
 
-None of these blocks farbrengen, moadim, wechter, gopin or reb-shlomo-kaplan.
+**Answered 2026-12-22: "all as recommended"** ([owner-decisions.md](../owner-decisions.md) #18). In short:
+
+1. **Q1**: reb-leibel and farkash list the teacher's daily Hayom Yom classes by date on his own site, behind their own door.
+2. **Q2**: on yomi, R' Michoel Seligson's Hayom Yom plays first for someone who has not chosen. Visitors can switch teacher and the site remembers. "Play all" plays one Hayom Yom, not all of them.
+3. **Q3**: on sippurim, people's memories go in their own "Memories" section, left out of "Tell me a story".
+4. **Q4**: english shows R' Yossi Paltiel's subjects and links to his own site instead of listing his 710 classes again.
+5. **Q5**: english gets a "Farbrengens" door with a few plain lines on what a farbrengen is.
+6. **Q6**: jacobson grows to include the channel's maamarim, farbrengens and Hebrew parsha talks, with the English Tanya course still first.
+
+The questions as asked. None of these blocks farbrengen, moadim, wechter, gopin or reb-shlomo-kaplan.
 
 - **Q1 (reb-leibel, farkash).** R' Leibel Altein gave 798 short daily Hayom Yom classes, and R' Asher Farkash 133. Should each teacher's own site list them by date, or only link to the daily-study site, where all the teachers' Hayom Yom classes are? *Example: on R' Altein's site you tap "Hayom Yom", then Kislev, then the 19th, and hear his classes for that day.* **Recommended: list them on his own site too,** behind their own door so they don't crowd his Tanya and maamarim.
 - **Q2 (yomi).** Seven teachers now have Hayom Yom classes, about five of them on a typical date. On the daily page, whose plays first for someone who has not chosen? *Example: you open today's page and press "Play all"; after Tanya comes one Hayom Yom.* **Recommended: R' Michoel Seligson,** whose classes the site already plays and who has all but one day of the year. A visitor can pick another teacher, and the site remembers it.
@@ -172,13 +181,34 @@ Counts are canonical channel rows.
 | G6 | One speaker, one day, one year from the channel and another source: 53 cases, 114 events. Some may be one evening listed twice (R' Yoel Kahn, Lag BaOmer 5773: 2.5, 2.4 and 2.5 h from three sources) | | farbrengen, moadim |
 | G7 | No channel story has a `persons` value, not even the Baal Shem Tov playlist | 327 | sippurim |
 | G8 | Hayom Yom rows marked as possible copies (tier B): none is matched to a Hayom Yom class of the same day, so a rule can clear them. Of all 446 tier-B rows, at least 267 are matched to a different speaker | 279 | the review queue; it was yomi's reason for the pin |
-| G9 | Channel classes on Hemshech Samach-Vav with no `hemshech` maamar, though the title names it (R' Zalman Gopin's החודש הזה לכם and ויולך, 5666) | 11 | gopin, hemshechim |
+| G16 | Channel classes on Hemshech Samach-Vav with no `hemshech` maamar, though the title names it (R' Zalman Gopin's החודש הזה לכם and ויולך, 5666) | 11 | gopin, hemshechim |
+
+### Built (2026-12-22): six sites
+
+yomi, sippurim, english, jacobson, reb-leibel and farkash, in that order, on data build `ecb833bca9a7d81a`. What each became, with its counts, is in the "built" section of its spec. `sources_note` is gone from all six.
+
+- **One Hayom Yom module for three sites**: `minisites/sites/_lib/daily.ts` (the by-day list, moved from yomi) and `_lib/hayomyom.ts` (the card with one teacher in front). `build/test/hayom-yom.test.ts` checks that every count on yomi's page of the teachers is the number on the page it opens, on whichever site that is.
+- **Framework**: the "my teacher" choice can put one block of several in front (`data-ms-pick`), rows can sit outside "Play all" (`data-ms-aside`), and a `today` card's body can come from a site module (`Prepared.body`). No other site's pages changed.
+- **Files**: 14,559 in the whole collection, under the 15,000 cap, before farbrengen's savings.
+- **Every selected row is on a page** of its site (or, for R' Paltiel's on english, of his), except four Rambam classes on yomi that were on no page before either (HM 15056 and 15101–15103).
+
+Data gaps found while building, beside G1–G8 and G16:
+
+| # | Gap | Rows | Hurts |
+|---|---|---:|---|
+| G9 | R' Seligson's Hayom Yom for 1–29 Adar is there twice, for Adar of a regular year and for Adar II (HM categories 2823 and 2824), and no field says which is which | 58 | yomi: the Adar II class plays first in every year |
+| G10 | Hayom Yom classes with no `cal` at all, though many titles name the day (y-3xv, y-4ye, y-5f6, y-5fc, y-65c) | 15 | yomi, reb-leibel, farkash |
+| G11 | No field says a recording is somebody's memories. The channel's playlists do for 151; about 35 more are in no playlist, or on chasidut.net (all 6 of its stories) | about 35 | sippurim |
+| G12 | The two Hilchos Beis HaBechira playlists (216 and 9) have no `work` or `section` | 37 | reb-leibel |
+| G13 | Zachor 5680 (playlist 234, and chasidut.net's) has no `work` | 6 | farkash |
+| G14 | y-80v, Basi Legani 5725 class 6, is in the playlist of 5745 and has its year | 1 | jacobson |
+| G15 | Farbrengens with no language: c-awl, y-4ny | 2 | jacobson |
 
 ### Order of work
 
 1. ~~**farbrengen** (frees about 420 files), then **moadim**, **wechter** and **gopin**. No answers needed.~~ **Built 2026-12-22.**
 2. G1 and G2 in the ytchassidus pipeline, then **reb-shlomo-kaplan**. G3 to G8 at any time: a rebuild picks most of them up.
-3. After the answers: **yomi**, **reb-leibel** and **farkash** together (one shared Hayom Yom module), then **sippurim**, **english** and **jacobson**.
+3. **yomi**, **sippurim**, **english**, **jacobson**, **reb-leibel** and **farkash**: built 2026-12-22.
 
 **Removed pages.** A site that stops building a page can write `_/data/moved.json` (`ctx.shard('moved', {exact, patterns})`): the Worker reads it on a miss and redirects (`minisites/src/worker.ts`; [farbrengen.md](farbrengen.md#built-2026-12-22) is the first user).
 

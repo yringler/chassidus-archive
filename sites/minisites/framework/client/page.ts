@@ -11,7 +11,7 @@ import type { RowData } from '../shared/row';
 import { normalize } from '@tlt/data-client';
 import { recent, store, type RowLite } from './store';
 import { tr } from './i18n';
-import { initPrefs, langChip, updateProgress } from './prefs';
+import { initPrefs, langChip, pick, updateProgress } from './prefs';
 import { inRange, initCountdowns, initIO, initMarks, initNext, initTables, updateCounters } from './hooks';
 
 const LABELS = {
@@ -140,6 +140,7 @@ function apply(main: HTMLElement, st: FilterState): void {
       }
       li.hidden = !ok;
     }
+    pick(box);
     for (const g of Array.from(box.querySelectorAll<HTMLElement>('.ms-group, .ms-sub, .ms-card'))) {
       const rows = g.querySelectorAll('.ms-row');
       if (!rows.length) continue;

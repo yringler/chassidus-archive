@@ -7,10 +7,13 @@
  * gives one (`Subject.short`: "חלק א - תשרי-חשון" for "ספר המאמרים מלוקט - חלק א - …", whose
  * work the page already names).
  * params: those of `toc`, and `drop?: [sid…]` (a trailing * matches a prefix, e.g. "piece:*"),
- *   `grid?: true` (numbered parts as a compact grid of chapter numbers, an index of the part).
+ *   `whole?: true` (below the grid, the rows filed under a part of the work with no chapter of it: the weekly shiur on
+ *   Igeres HaKodesh, whose letter the data does not give), `grid?: true` (numbered parts as a compact grid of chapter numbers, an index of the part).
  */
 import { bi, type ModuleDef, type SiteCtx } from '../../../build/context';
+import type { RecordingDetail } from '@tlt/data/types';
 import toc from '../../../framework/modules/toc/index';
+import { group, rowsUnder, sortInClass, subtree } from '../../../framework/modules/util';
 import { oneTeacher, params, strList } from './lib';
 
 export function dropCells(html: string, pats: string[]): string {
@@ -30,6 +33,18 @@ function frontOrder(html: string): string {
   });
 }
 
+/** The work's rows with no section of it, by their most specific work. */
+function whole(ctx: SiteCtx, work: string): string {
+  const tree = subtree(ctx, work);
+  const by = new Map<string, RecordingDetail[]>();
+  for (const r of rowsUnder(ctx, ctx.rows, work)) {
+    if (r.section.some((s) => tree.has(s))) continue;
+    const leaf = r.work.filter((w) => tree.has(w)).sort((a, b) => b.length - a.length)[0] ?? work;
+    by.set(leaf, [...(by.get(leaf) ?? []), r]);
+  }
+  return [...by].map(([w, rs]) => group(`${ctx.subjectHtml(w)}: ${bi('the chapter is not given', 'הפרק לא צוין')}`, ctx.list(sortInClass(rs), { toolbar: false }), { count: rs.length, open: false })).join('');
+}
+
 const ryToc: ModuleDef = {
   name: 'site:toc',
   pages: (route, ctx) => toc.pages(route, ctx),
@@ -46,6 +61,7 @@ const ryToc: ModuleDef = {
     // A numbered part is a grid of chapter cells, each linking its own page: an index of the
     // part, drawn small (theme.css), and marked as such for the page checks (`[data-grid]`).
     if (params(route)['grid'] === true) html = html.replace(/<ul class="ms-toc-grid"/g, '<ul class="ms-toc-grid rl-toc-grid" data-sec-index data-grid="parts"');
+    if (params(route)['whole'] === true) html += whole(ctx, String(params(route)['work']));
     return oneTeacher(ctx, html);
   },
 };

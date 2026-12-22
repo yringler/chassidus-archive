@@ -33,7 +33,10 @@ A front door: "start here" paths, the English teachers, and the English shelves 
 | `/english/` | `home` | three "start here" paths; teachers; shelves |
 | `/english/start/<path>/` | `course` | a hand-picked sequence (below) |
 | `/english/teachers/` and `/<speaker_id>/` | `people`, `shelf` | 29 teachers with what each teaches. A teacher with over 400 classes here (Reb Moshe Eliyohu Gourarie, 433) gets an outline by sefer (Tanya, Hemshech 5666, Sefer HaMaamarim Melukat, Likkutei Sichos, Toras Menachem), each count opening `/<speaker_id>/<sefer>/`, series by series; his classes of no sefer stay on his page under series headings |
-| `/english/topics/<topic>/` | `shelf` | chinuch, women, Moshiach, general |
+| `/english/year/`, `/<day>/` | `site:year` | this time of year: 13 months, a page for each of 25 days with 10 recordings or more, smaller days listed under their month |
+| `/english/farbrengens/` | `site:farbrengens` | what a farbrengen is, then all of them by day (390, two pages) |
+| `/english/teachers/not-named/` | `site:unnamed` | the 193 classes whose teacher the data does not name |
+| `/english/topics/<topic>/` | `shelf` | chinuch, women, Moshiach, halacha, general |
 | `/english/sefarim/` | `toc` | Tanya, the Rebbe's maamarim, Rebbe Rashab, Pirkei Avos; links out to `tanya`, `rambam` |
 | `/english/short/` | `queue` | under ten minutes |
 | `/english/glossary/` | `prose` | fifty terms (maamar, sicha, farbrengen, hemshech …) in two lines each |
@@ -102,9 +105,26 @@ Switched to the new fields of pipeline d1-13 (`../integration-todo.md` "Data gap
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,785 rows (+31% rows, +54% hours; R' Paltiel 615), and 1,777 of them would land in `/short/`. Replan first (lean: a fresh look).
+The site was pinned to its earlier sources from 2026-12-21 until the replan below was built on 2026-12-22. The [V] counts above this line are from before the channel.
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built 2026-12-22)
+
+**Built**, on data build `ecb833bca9a7d81a`. Owner's answers (2026-12-22): Q4, show R' Paltiel's subjects and link to his own site; Q5, a "Farbrengens" door with a few plain lines on what one is.
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 5,836 / 2,691 | 7,734 / 4,311 (less 10 stubs) |
+| Teachers | 45 | 84 |
+| Pages / files | 78 / 89 | 163 / 180 |
+
+- **"This time of year"** (`/year/`): the visitor's month is marked. The Pirkei Avos course (110 classes) is tagged with all six summer months, which put about 112 recordings on each of them; it is left out and linked under the months.
+- **"Farbrengens"**: 390 recordings, 507 h; 17 days with three or more, each linking the same day on the Farbrengen site; 44 have no day.
+- **R' Paltiel** (`/teachers/42/`): seven subjects, each count computed by his own site's code (`modules/ownsite.ts`), so it is the number on the page it opens. His 710 classes still come up under the year, farbrengens and topics.
+- **Teachers**: 27 open (20 classes or more), 23 and 34 in closed groups, and "Classes whose teacher is not named" (193: 165 from the channel, 14 chasidut.net, 14 otzer). A teacher whose series are mostly one class has them joined.
+- `/topics/halacha/` (70). `/parsha/english/` stays the way to the parsha.
+- **Data gaps:** G4 as in the plan. Teachers' `teaches` lines come from `work`, `genre` and `topics`; R' Leibel Schapiro's and R' Winner's weekly classes have few of these.
+
+**The plan as written**, measured before the build:
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 

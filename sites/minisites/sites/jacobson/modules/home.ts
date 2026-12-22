@@ -8,16 +8,18 @@
  *                              its own label and href
  *   english: {title, doors: [{href, label, sub?, where}]}   the English courses; each count is its door's rows (no
  *                              total: no page holds all of them)
- *   yiddish: {title, href, where}                             the Yiddish door, its count from `where`
+ *   rooms: [{title, href, entry?}]   the other rooms, in order: each a `site:room` hub (its doors shown here with their
+ *                              counts, its total linking to it); `entry` is the text of its own way in beside the hero
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
 import { archiveHtml, speakerTotal } from '../../_lib/headline';
 import { bil, course, params, progressHtml, t2 } from './lib';
-import { doorRows } from './yiddish';
+import { doorRows } from './room';
 
 interface Step { stop?: string; label?: unknown; href?: string }
 interface Door { href: string; label: unknown; sub?: unknown; where?: unknown }
+interface Room { title: Bilingual; href: string; entry?: { lang: string; text: string } }
 
 const home: ModuleDef = {
   name: 'site:home',
@@ -29,10 +31,10 @@ const home: ModuleDef = {
     const sp = ctx.rows[0]?.speaker_id ?? null;
     const archive = sp !== null ? archiveHtml(ctx, ctx.speakerHtml(sp), speakerTotal(ctx, sp), false) : '';
     const out: string[] = [];
-    // A Yiddish listener's own way in, beside the English start (the room's title as the data's speakers say it).
-    const yiP = p['yiddish'] as { title?: unknown; href?: string } | undefined;
-    const yiT = bil(yiP?.title);
-    const yiEntry = yiP?.href && yiT ? `<p class="jc-yi-entry"><a href="${esc(ctx.base + yiP.href)}" lang="yi" dir="rtl">${esc(yiT.he)} <span aria-hidden="true">←</span></a></p>` : '';
+    // A Yiddish or Hebrew listener's own way in, beside the English start.
+    const rooms = (p['rooms'] ?? []) as Room[];
+    const entries = rooms.filter((r) => r.entry).map((r) => `<a href="${esc(ctx.base + r.href)}" lang="${esc(r.entry?.lang ?? 'he')}" dir="rtl">${esc(r.entry?.text ?? '')} <span aria-hidden="true">←</span></a>`).join(' ');
+    const yiEntry = entries ? `<p class="jc-yi-entry">${entries}</p>` : '';
     out.push(`<header class="ms-hero jc-hero"><p class="jc-kicker">${t2('Classes by', 'שיעורים מאת')}</p><h1>${ctx.b(ctx.site.name)}</h1><p class="ms-tagline">${ctx.b(ctx.site.tagline)}</p>${archive ? `<p class="ms-headline">${archive}</p>` : ''}${yiEntry}</header>`);
 
     // Start here: the first steps of the Tanya course.
@@ -58,7 +60,6 @@ const home: ModuleDef = {
     out.push(`<section class="ms-continue" data-ms-continue hidden><h2>${ctx.t('continueListening')}</h2><ul class="ms-list" data-ms-list></ul></section>`);
 
     const en = p['english'] as { title?: unknown; where?: unknown; doors?: Door[] } | undefined;
-    const yi = p['yiddish'] as { title?: unknown; href: string; where?: unknown } | undefined;
     const blocks: string[] = [];
     if (en?.doors?.length) {
       // No total in the heading: no single page holds the English rows, and a count links to exactly what it counts.
@@ -69,17 +70,16 @@ const home: ModuleDef = {
       }).join('');
       blocks.push(`<section class="jc-room jc-room-en"><h2>${ctx.b(bil(en.title) as Bilingual)}</h2><nav class="ms-doors jc-doors"><ul>${doors}</ul></nav></section>`);
     }
-    if (yi) {
-      // The Yiddish room: its four pages as doors (the hub's own doors and counts), the room's count linking to the hub.
-      const rows = ctx.filter(ctx.rows, yi.where);
-      const hub = ctx.routes.find((r) => r.path === yi.href);
-      const hd = (hub ? (params(hub)['doors'] ?? []) : []) as Door[];
-      const doors = hd.map((d) => {
+    for (const room of rooms) {
+      // A room: its pages as doors (the hub's own doors and counts), the room's count linking to the hub.
+      const hub = ctx.routes.find((r) => r.path === room.href);
+      if (!hub) throw new Error(`jacobson home: no route ${room.href}`);
+      const rows = ctx.filter(ctx.rows, params(hub)['where']);
+      const doors = ((params(hub)['doors'] ?? []) as Door[]).map((d) => {
         const sub = bil(d.sub);
         return `<li><a class="ms-door jc-door" href="${esc(ctx.base + d.href)}"><span class="ms-door-t">${ctx.b(bil(d.label) as Bilingual)}</span>${sub ? `<span class="ms-door-sub">${ctx.b(sub)}</span>` : ''}<span class="ms-door-n">${ctx.statsHtml(doorRows(ctx, d.href))}</span></a></li>`;
       }).join('');
-      const t = bil(yi.title) as Bilingual;
-      blocks.push(`<section class="jc-room jc-room-yi"><h2><a href="${esc(ctx.base + yi.href)}"><span class="ui-en">${esc(t.en)}</span><span class="ui-he" lang="he" dir="rtl">${esc(t.he)}</span></a> <a class="jc-room-n" href="${esc(ctx.base + yi.href)}">${ctx.statsHtml(rows)}</a></h2>${doors ? `<nav class="ms-doors jc-doors"><ul>${doors}</ul></nav>` : ''}</section>`);
+      blocks.push(`<section class="jc-room"><h2><a href="${esc(ctx.base + room.href)}">${ctx.b(room.title)}</a> <a class="jc-room-n" href="${esc(ctx.base + room.href)}">${ctx.statsHtml(rows)}</a></h2>${doors ? `<nav class="ms-doors jc-doors"><ul>${doors}</ul></nav>` : ''}</section>`);
     }
     out.push(`<div class="jc-rooms">${blocks.join('')}</div>`);
     return out.join('');

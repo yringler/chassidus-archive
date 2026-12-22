@@ -9,7 +9,7 @@
     "/jacobson/404.html",
     "/jacobson/about/"
    ],
-   "pages": 72
+   "pages": 81
   },
   {
    "href": "/parsha/bechukosai/",
@@ -536,12 +536,12 @@
     "/jacobson/404.html",
     "/jacobson/about/"
    ],
-   "pages": 72
+   "pages": 81
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 437,
+  "distinct": 712,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1006807",
    "https://archive.shiurim.torahlearningtools.com/r/1006808",
@@ -553,6 +553,8 @@
  "source_links": {
   "chassidus-content.com": 420,
   "chassidus.com": 1,
-  "otzerhachassidus.com": 2
+  "otzerhachassidus.com": 2,
+  "video.chasidut.net": 8,
+  "www.youtube.com": 268
  }
 }

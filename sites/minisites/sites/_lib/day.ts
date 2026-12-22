@@ -11,17 +11,20 @@
  *   the chapter's parent in the subjects' tree, rambam's `halOfSid`), its group `g-…`. The
  *   anchors come from the list's own pages (`_lib/anchors.ts`); no anchor, no link. A cycle's
  *   root page marks the outline entry the link leads to (client initToday).
+ * - with a card's `teachers` param (a speaker id; yomi's Hayom Yom), one teacher at a time: that teacher's class in
+ *   front unless the visitor chose another, the others in a closed list (_lib/hayomyom.ts teacherCard).
  * The page a date stands for is the first luach day with that Hebrew date, as in `today`.
- * Params: those of `today`, and `cards[].list` as above.
+ * Params: those of `today`, and `cards[].list` and `cards[].teachers` as above.
  */
-import type { Bilingual, LuachDay } from '@tlt/data/types';
+import type { Bilingual, LuachDay, RecordingDetail } from '@tlt/data/types';
 import { esc, type ModuleDef, type SiteCtx } from '../../build/context';
 import today from '../../framework/modules/today/index';
 import { dayEvents } from './events';
 import { anchorHref } from './anchors';
+import { teacherCard, teacherRank } from './hayomyom';
 import { halAnchor, halOfSid } from '../rambam/modules/lib';
 
-interface Prepared { c: { key: string; match?: string; list?: unknown }; label: Bilingual | null; at?: string }
+interface Prepared { c: { key: string; match?: string; list?: unknown; where?: unknown; teachers?: unknown }; label: Bilingual | null; runs: { rows: RecordingDetail[] }[]; at?: string; body?: string }
 interface TodayData { sid: string; prepared: Prepared[] }
 
 function luachOf(ctx: SiteCtx, cal: string): LuachDay | undefined {
@@ -73,6 +76,7 @@ const day: ModuleDef = {
     for (const pc of data?.prepared ?? []) {
       const at = atLink(ctx, data?.sid ?? '', pc);
       if (at) pc.at = at;
+      if (typeof pc.c.teachers === 'number') pc.body = teacherCard(ctx, pc.runs.flatMap((r) => r.rows), teacherRank(ctx, ctx.filter(ctx.rows, pc.c.where), pc.c.teachers));
     }
     const html = today.render(page, route, ctx);
     if (!data) return html;
