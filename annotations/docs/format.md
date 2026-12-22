@@ -53,6 +53,8 @@ Outline kinds: `intro`, `dedication`, `logistics`, `reading`, `explanation`, `di
 
 In the first Yiddish trial, words misheard in the transcript were often words of the very chapter being read. So `scripts/source_text.py` finds the chapter of Tanya from pairs of neighbouring Hebrew words, and the agent gets it as `text.txt`, to read misheard words by. Measured on 77 Yiddish recordings of one teacher (2026-12-22): it gave the right chapter in 41 of 41 Tanya classes whose title names one, and no chapter for 36 recordings on other subjects. Classes on other sefarim that quote Tanya at length do get a chapter, so the agent is told it may be the wrong one. English transcripts spell Hebrew in English letters and get none.
 
+**Links to the text.** An agent writes what it heard, and code gives a matched source, section or class the archive's own id. That id leads to the printed text: `texts/data/links.jsonl` for Tanya, and `ext_url` and `ext_refs` in `unified/data/pieces/` for maamarim and sichos, with chabad.org first and chabadlibrary.org second. Results never hold a web address, so nothing is read again when a text or a permission is added ([texts/](../../texts/README.md)).
+
 ## 3. Writing rules
 
 1. Say what the class teaches, not what the class does. Never open with "The class", "This shiur" or "The teacher explains".

@@ -4,8 +4,10 @@
  "entry_doc": "README.md",
  "files": {
   "data/tanya-*.jsonl": "Tanya, one row a paragraph: work, section, p, text",
+  "data/links.jsonl": "each chapter's id and page on chabad.org, chabadlibrary.org and Sefaria; no text",
   "data/manifest.json": "files, source, license",
   "scripts/fetch.py": "download from Sefaria into raw/",
-  "scripts/build.py": "build data/"
+  "scripts/build.py": "build the text",
+  "scripts/links.py": "build links.jsonl"
  }
 }
