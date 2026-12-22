@@ -1,14 +1,14 @@
 /**
  * His year (`cal`, `cal_role`, `course`). `/year/`: the months as tiles; the farbrengens by year
  * (`class_date.taught_year` of the farbrengen's rows, the year it was held), with a link to
- * `/farbrengens/`; his talks (rows in no course and on no sefer) under their day (`cal`), and the
- * talks with no day as "Other talks". `/year/:month/`: that month's classes by day, each course once
+ * `/farbrengens/`; his talks (rows in no course and on no sefer, and the courses of talks) under their
+ * day (`cal`), and the talks with no day as "Other talks". `/year/:month/`: that month's classes by day, each course once
  * with the count of its sessions on that day.
  */
 import { esc, pageHead, type ModuleDef, type PageSpec } from '../../../build/context';
 import { calOrder, dayHtml, hebYear, monthName, MONTH_ORDER, sections, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { courseItem, courseOf, dayOf, farbrengens, farbYear, monthsOf, sessionList, t2, talks as talkRows, taughtYears, yearSpan, type Course, type Row } from './lib';
+import { courseItem, courseOf, dayOf, farbrengens, farbYear, monthsOf, sessionList, t2, talkCourses, talks as talkRows, taughtYears, yearSpan, type Course, type Row } from './lib';
 
 interface MonthPage { mm: string }
 
@@ -16,17 +16,27 @@ function monthRows(ctx: Parameters<ModuleDef['render']>[2], mm: string): Row[] {
   return ctx.rows.filter((r) => monthsOf(r).includes(mm));
 }
 
+/** Talks in the order of the year, those with no day last. */
+const byDay = (a: Row, b: Row): number => calOrder(dayOf(a) ?? '') - calOrder(dayOf(b) ?? '') || a.o - b.o;
+
+/** Talks as a list: those in several sessions as a line to their page, then the single ones. */
+function talkList(ctx: Parameters<ModuleDef['render']>[2], rows: Row[], cs: Course[]): string {
+  const lines = cs.filter((c) => c.rows.some((r) => rows.includes(r)));
+  const items = lines.map((c) => courseItem(ctx, c)).join('');
+  return `${items ? `<ol class="kp-courses">${items}</ol>` : ''}${sessionList(ctx, rows.filter((r) => !lines.some((c) => c.rows.includes(r))), { toolbar: false })}`;
+}
+
 /** The festival talks under their day (`cal`), each day heading linking to that day on its month page. */
-function talkDays(ctx: Parameters<ModuleDef['render']>[2], talks: Row[]): string {
+function talkDays(ctx: Parameters<ModuleDef['render']>[2], talks: Row[], cs: Course[]): string {
   const days = new Map<string, Row[]>();
-  for (const r of talks) {
+  for (const r of [...talks, ...cs.flatMap((c) => c.rows)].sort(byDay)) {
     const d = dayOf(r) ?? '';
     days.set(d, [...(days.get(d) ?? []), r]);
   }
   return [...days.entries()].map(([d, rs]) => {
     const label = d ? dayHtml(ctx, d) : t2('Other', 'שונות');
     const head = d ? `<a href="${esc(`${ctx.base}/year/${d.slice(4, 6)}/#d-${d.slice(4)}`)}">${label}</a>` : label;
-    return `<h3 class="kp-day">${head} <span class="kp-h-n">${ctx.statsHtml(rs)}</span></h3>${sessionList(ctx, rs, { toolbar: false })}`;
+    return `<h3 class="kp-day">${head} <span class="kp-h-n">${ctx.statsHtml(rs)}</span></h3>${talkList(ctx, rs, cs)}`;
   }).join('');
 }
 
@@ -49,7 +59,8 @@ const year: ModuleDef = {
       }
       const farbHtml = [...byYear.entries()].sort((a, b) => a[0] - b[0]).map(([y, cs]) =>
         `<li class="kp-yr"><span class="kp-yr-t"><span class="ui-en">${y || '?'}</span><span class="ui-he" lang="he" dir="rtl">${y ? hebYear(y) : '?'}</span></span><ol class="kp-courses">${cs.map((c) => courseItem(ctx, c, { lang: false })).join('')}</ol></li>`).join('');
-      const all = [...talkRows(ctx)].sort((a, b) => calOrder(dayOf(a) ?? '') - calOrder(dayOf(b) ?? '') || a.o - b.o);
+      const tc = talkCourses(ctx);
+      const all = [...talkRows(ctx), ...tc.flatMap((c) => c.rows)].sort(byDay);
       const talks = all.filter((r) => dayOf(r));
       const otherTalks = all.filter((r) => !dayOf(r));
       const farbHref = ctx.href('site:farbrengens');
@@ -65,12 +76,12 @@ const year: ModuleDef = {
       const dated = ctx.rows.filter((r) => r.class_date?.taught_year).length;
       const secs: Sec[] = [
         { id: 'farbrengens', label: t2('Farbrengens, by year', 'התוועדויות, לפי שנה'), count: farbRows.length, body: `${farbHref ? `<p class="kp-more"><a href="${esc(farbHref)}">${t2('By occasion and year', 'לפי מועד ושנה')} <span class="kp-arr" aria-hidden="true">→</span></a></p>` : ''}<ol class="kp-years">${farbHtml}</ol>` },
-        { id: 'talks', label: t2('Talks for the festivals and days', 'שיחות למועדים ולימים'), count: talks.length, body: `<p class="kp-intro">${span ? t2(`Single talks, in no course and on no one sefer, each filed under its day, given ${span[0]}.`, `שיחות בודדות, שלא בקורס ולא על ספר אחד, כל אחת לפי יומה, משנות ${span[1]}.`) : t2('Single talks, each filed under its day.', 'שיחות בודדות, כל אחת לפי יומה.')}</p>${talkDays(ctx, talks)}` },
+        { id: 'talks', label: t2('Talks for the festivals and days', 'שיחות למועדים ולימים'), count: talks.length, body: `<p class="kp-intro">${span ? t2(`Talks on no one sefer, each filed under its day, given ${span[0]}.`, `שיחות שאינן על ספר אחד, כל אחת לפי יומה, משנות ${span[1]}.`) : t2('Talks, each filed under its day.', 'שיחות, כל אחת לפי יומה.')}</p>${talkDays(ctx, talkRows(ctx).filter((r) => dayOf(r)), tc.filter((c) => c.rows.some(dayOf)))}` },
       ];
-      if (otherTalks.length) secs.push({ id: 'other-talks', label: t2('Other talks', 'שיחות נוספות'), count: otherTalks.length, body: `<p class="kp-intro">${t2('Talks tied to no day of the year.', 'שיחות שאינן שייכות ליום בשנה.')}</p>${sessionList(ctx, otherTalks, { toolbar: false })}` });
+      if (otherTalks.length) secs.push({ id: 'other-talks', label: t2('Other talks', 'שיחות נוספות'), count: otherTalks.length, body: `<p class="kp-intro">${t2('Talks tied to no day of the year.', 'שיחות שאינן שייכות ליום בשנה.')}</p>${talkList(ctx, otherTalks, tc)}` });
       return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(onDay))}
 <section class="kp-months-s"><h2>${t2('Month by month', 'חודש בחודשו')}</h2><p class="kp-intro">${t2('Every class tied to a day or a month of the year: farbrengens, festival talks, maamarim and sichos for the day. The number is the count of sessions.', 'כל שיעור השייך ליום או לחודש בשנה: התוועדויות, שיחות למועדים, מאמרים ושיחות ליום. המספר הוא מספר השיעורים.')}</p><nav data-sec-index data-grid="months" aria-label="Months"><ol class="kp-grid kp-months">${tiles}</ol></nav></section>
-${sections(ctx, secs, { index: 'none', closed: true })}
+${sections(ctx, secs, { index: 'list', closed: true })}
 ${taughtHref && dated ? `<p class="kp-others"><a href="${esc(taughtHref)}">${t2(`By the year he taught: ${num(dated)} of ${num(ctx.rows.length)} sessions are dated`, `לפי שנת הלימוד: ${num(dated)} מתוך ${num(ctx.rows.length)} שיעורים מתוארכים`)} <span class="kp-arr" aria-hidden="true">→</span></a></p>` : ''}`;
     }
     const { mm } = page.data as MonthPage;

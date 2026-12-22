@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { esc, pageHead, type Crumb, type ModuleDef, type PageSpec } from '../../../build/context';
 import { sections, siblings, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { courseHref, courses, farbrengens, hours, parentSid, REBBE, SPEAKER, sessionList, sessions, SEP, t2, taughtHtml, workConf, workHref, type Course, type Row } from './lib';
+import { courseHref, courses, farbrengens, hours, parentSid, REBBE, SPEAKER, sessionList, sessions, SEP, t2, taughtHtml, workHref, workHtml, workLabel, type Course, type Row } from './lib';
 
 interface CoursePage { c: Course }
 
@@ -87,7 +87,7 @@ const course: ModuleDef = {
         const sef = ctx.href('site:sefarim', (q) => Array.isArray(q['works']));
         if (sef) trail.push({ href: sef, label: t2('Sefarim', 'ספרים') });
         const wh = workHref(ctx, c.work);
-        if (wh) trail.push({ href: wh, label: ctx.subjectHtml(c.work) });
+        if (wh) trail.push({ href: wh, label: workHtml(ctx, c.work) });
         if (wh && c.group) trail.push({ href: `${wh}#g-${c.group.key}`, label: ctx.b(c.group.label) });
       } else if (c.farbrengen) {
         const f = ctx.href('site:farbrengens');
@@ -107,15 +107,17 @@ const course: ModuleDef = {
     if (taught) sub.push(taught);
     if (c.work) {
       const wh = workHref(ctx, c.work);
-      sub.push(wh ? `<a href="${esc(wh)}">${ctx.subjectHtml(c.work)}</a>` : ctx.subjectHtml(c.work));
+      sub.push(wh ? `<a href="${esc(wh)}">${workHtml(ctx, c.work)}</a>` : workHtml(ctx, c.work));
     }
     if (c.farbrengen) sub.push(t2('Farbrengen', 'התוועדות'));
     const head = pageHead(ctx, ctx.b(c.label), sub.join(SEP));
 
+    // The run with the most sessions starts open.
+    const main = c.tracks.reduce((a, t) => (t.rows.length > a.rows.length ? t : a));
     const body = c.rule === 'pass' && !many
       ? passBody(ctx, c)
       : many
-      ? sections(ctx, c.tracks.map((t): Sec => ({ id: `t-${t.key}`, label: ctx.b(t.label), count: t.rows.length, hours: hours(t.rows), body: sessionList(ctx, t.rows, { compact: true }) })), { index: 'list', closed: true, open: [`t-${c.tracks[0]?.key}`] })
+      ? sections(ctx, c.tracks.map((t): Sec => ({ id: `t-${t.key}`, label: ctx.b(t.label), count: t.rows.length, hours: hours(t.rows), body: sessionList(ctx, t.rows, { compact: true }) })), { index: 'list', closed: true, open: [`t-${main.key}`] })
       : sessionList(ctx, c.rows);
     const progress = `<div class="ms-progress" data-ms-progress><progress max="${c.rows.length}" value="0"></progress><span class="ms-progress-t" aria-live="polite"><span data-ms-heard>0</span> / ${num(c.rows.length)} ${ctx.t('heard')}</span></div>`;
 
@@ -136,7 +138,7 @@ const course: ModuleDef = {
     const sibs = c.farbrengen ? farbrengens(ctx) : courses(ctx).filter((x) => (c.work ? x.work === c.work : false));
     const i = sibs.indexOf(c);
     const link = (x: Course | undefined) => (x ? { href: courseHref(ctx, x), label: ctx.b(x.label) } : null);
-    const nav = siblings(ctx, { label: c.work ? `${ctx.subject(c.work)?.label_en ?? workConf(ctx, c.work)?.key ?? 'Courses'}: courses` : 'Farbrengens', prev: link(sibs[i - 1]), next: link(sibs[i + 1]), at: [i + 1, sibs.length] });
+    const nav = siblings(ctx, { label: c.work ? `${workLabel(ctx, c.work).en}: courses` : 'Farbrengens', prev: link(sibs[i - 1]), next: link(sibs[i + 1]), at: [i + 1, sibs.length] });
 
     return `${head}${missingNote(c)}${flagNotes(c.rows)}${others}${alignTable(ctx, c)}<div data-ms-queue data-ms-course>${progress}${body}</div>${nav}`;
   },
