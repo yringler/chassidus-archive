@@ -59,18 +59,18 @@
    "yi->en":4
   },
   "cn|series_majority":{
-   "yi->he":53,
-   "agree":215,
+   "agree":788,
+   "he->yi":2,
+   "yi->he":66,
    "yi->en":1
   },
   "cn|speaker_majority":{
-   "agree":6186,
-   "he->en":4,
-   "he->yi":82,
+   "agree":41,
    "yi->he":7,
-   "en->he":5,
    "en->yi":2,
-   "yi->en":1
+   "en->he":3,
+   "yi->en":1,
+   "he->yi":2
   },
   "cn|text_language_word":{
    "agree":1207,
@@ -106,20 +106,20 @@
    "en->yi":2
   },
   "yt|series_majority":{
-   "agree":758,
-   "yi->he":126,
-   "yi->en":3,
+   "agree":729,
+   "yi->he":127,
+   "yi->en":5,
+   "he->yi":2,
    "en->he":1,
-   "en->yi":2
+   "en->yi":3
   },
   "yt|speaker_majority":{
-   "agree":970,
-   "en->yi":81,
-   "yi->en":2,
-   "en->he":32,
-   "he->yi":37,
-   "he->en":2,
-   "yi->he":1
+   "agree":806,
+   "yi->he":11,
+   "yi->en":7,
+   "he->yi":8,
+   "en->yi":8,
+   "en->he":4
   },
   "yt|text_language_word":{
    "agree":715,
@@ -159,6 +159,6 @@
   "none":3707
  },
  "mixed":3809,
- "override":655,
+ "override":473,
  "held":102
 }

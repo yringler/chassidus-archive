@@ -5,14 +5,14 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":212,
- "bytes":187563,
+ "bytes":185659,
  "fields":[
   "key","qid","src","src_id","opening","opening_model","opening_logprob","opening_words","full","piece_sid","piece_ext_key","piece_method","piece_conf","piece_dibur","piece_evidence","ls_volume","ls_sicha","ls_piece_sid","ls_method","ls_evidence",
   "parsha","parsha_method","parsha_conf","parsha_evidence","cal","cal_method","cal_conf","cal_evidence","speaker_id","speaker_method","speaker_evidence","data_piece","data_parsha","data_cal","data_speaker_id"
  ],
  "built_by":"transcripts/scripts/build.py",
  "shards":[
-  {"file":"ids-10000000002413-30000000006876.jsonl","rows":200,"key_min":10000000002413,"key_max":30000000006876,"bytes":176293,"sha256":"c558a64c2bc8ab0fc24836ff2c6a69d371eeebcf02451fdfd12029cf9149b439"},
+  {"file":"ids-10000000002413-30000000006876.jsonl","rows":200,"key_min":10000000002413,"key_max":30000000006876,"bytes":174389,"sha256":"ac3c59f3079bc4748c7a32e408c99882b0d9fb2727e652649e4d8115ca2cc6cb"},
   {"file":"ids-30000000007036-70763469764842.jsonl","rows":12,"key_min":30000000007036,"key_max":70763469764842,"bytes":11270,"sha256":"454f596700d1395e50b9cabfd38ef65d99084e740ba56ce46e3f347798a9106c"}
  ]
 }
