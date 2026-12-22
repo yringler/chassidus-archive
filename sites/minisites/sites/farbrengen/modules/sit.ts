@@ -1,21 +1,28 @@
 /**
  * farbrengen `site:sit` (farbrengen.md, "Replan 2026-12" §3 and owner decision 4):
- *  - `/sit/` (no var): the "Sit down" button, which picks only evenings that play on the site,
- *    and one door per length band with its count.
- *  - `/sit/<band>/` (`3h`, `2h`, `1h`): every complete farbrengen of the band with a speaker named,
- *    newest first, by decade and year (a year grid and closed decade groups); an evening that does
- *    not play here is marked "on video.chasidut.net".
+ *  - `/sit/` (no var): the "Sit down" button, which picks only evenings that play on the site, the whole
+ *    list by speaker in a closed "Or choose one", and one door per length band with its count.
+ *  - `/sit/<band>/` (`1h`, `1h30`, `2h`, `2h30`, `3h`, `3h30`, `4h`, `5h`): every complete farbrengen of the band with a
+ *    speaker named, newest first, by decade and year (a year grid and closed decade groups). A farbrengen of
+ *    one recording is a row that plays in place (`#r<id>`, where "Sit down" lands); an evening that does not
+ *    play here is marked "at the source".
  * params: none.
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { byYearDesc, decades, eventList, longEvents, pair, playsHere, rowsOf, sitBox, yearHtml, type Ev } from './_lib';
+import { byYearDesc, decades, eventHref, eventList, longEvents, pair, playsHere, rowsOf, sitBox, yearHtml, type Ev } from './_lib';
 
+/** Length bands, longest first. A playing row is about 1.4 KB, so a band is kept well under 400 evenings (450 KB a page). */
 const BANDS: { key: string; lo: number; hi: number; en: string; he: string }[] = [
-  { key: '3h', lo: 3 * 3600, hi: Infinity, en: 'Three hours and more', he: 'שלוש שעות ויותר' },
-  { key: '2h', lo: 2 * 3600, hi: 3 * 3600, en: 'Two to three hours', he: 'שעתיים עד שלוש' },
-  { key: '1h', lo: 3600, hi: 2 * 3600, en: 'One to two hours', he: 'שעה עד שעתיים' },
+  { key: '5h', lo: 5 * 3600, hi: Infinity, en: 'Five hours and more', he: 'חמש שעות ויותר' },
+  { key: '4h', lo: 4 * 3600, hi: 5 * 3600, en: 'Four to five hours', he: 'ארבע עד חמש שעות' },
+  { key: '3h30', lo: 3.5 * 3600, hi: 4 * 3600, en: 'Three and a half to four hours', he: 'שלוש וחצי עד ארבע שעות' },
+  { key: '3h', lo: 3 * 3600, hi: 3.5 * 3600, en: 'Three to three and a half hours', he: 'שלוש עד שלוש וחצי שעות' },
+  { key: '2h30', lo: 2.5 * 3600, hi: 3 * 3600, en: 'Two and a half to three hours', he: 'שעתיים וחצי עד שלוש' },
+  { key: '2h', lo: 2 * 3600, hi: 2.5 * 3600, en: 'Two to two and a half hours', he: 'שעתיים עד שעתיים וחצי' },
+  { key: '1h30', lo: 1.5 * 3600, hi: 2 * 3600, en: 'An hour and a half to two hours', he: 'שעה וחצי עד שעתיים' },
+  { key: '1h', lo: 3600, hi: 1.5 * 3600, en: 'One hour to an hour and a half', he: 'שעה עד שעה וחצי' },
 ];
 
 function bandEvents(ctx: SiteCtx, key: string): Ev[] {
@@ -26,6 +33,15 @@ function bandEvents(ctx: SiteCtx, key: string): Ev[] {
 
 function bandHref(ctx: SiteCtx, key: string): string | null {
   return ctx.href('site:sit', () => true, { band: key });
+}
+
+/** A long farbrengen's link: its own page, or its recording's row on its length page. */
+export function sitLink(ctx: SiteCtx, e: Ev): string | null {
+  const own = eventHref(ctx, e);
+  if (own) return own;
+  const b = BANDS.find((x) => e.secs >= x.lo && e.secs < x.hi);
+  const h = b ? bandHref(ctx, b.key) : null;
+  return h ? `${h}#r${e.rows[0]?.id ?? ''}` : null;
 }
 
 const sit: ModuleDef = {
@@ -46,7 +62,7 @@ const sit: ModuleDef = {
       }).join('');
       const sub = pair(`${num(all.length)} complete farbrengens of an hour or more, by length.`, `${num(all.length)} התוועדויות שלמות של שעה ויותר, לפי אורך.`);
       const self = ctx.href('site:sit') ?? `${ctx.base}/sit/`;
-      return `${pageHead(ctx, ctx.b(route.title ?? page.title), sub)}${sitBox(ctx, self, '')}<section class="fb-bands"><h2>${pair('By length', 'לפי אורך')}</h2><ul class="fb-days fb-band-doors">${doors}</ul></section>`;
+      return `${pageHead(ctx, ctx.b(route.title ?? page.title), sub)}${sitBox(ctx, (e) => sitLink(ctx, e), self, { choose: true })}<section class="fb-bands"><h2>${pair('By length', 'לפי אורך')}</h2><ul class="fb-days fb-band-doors">${doors}</ul></section>`;
     }
     const key = page.data as string;
     const evs = bandEvents(ctx, key);
@@ -62,7 +78,7 @@ const sit: ModuleDef = {
       const h = b ? bandHref(ctx, b.key) : null;
       return b && h ? { href: h, label: pair(b.en, b.he) } : null;
     };
-    return `${pageHead(ctx, ctx.b(page.title), sub)}<p class="fb-note">${pair('Open one and press “Play the whole evening”. Evenings marked “on video.chasidut.net” do not play here yet.', 'פתחו אחת ולחצו „נגן את כל ההתוועדות”. התוועדויות המסומנות „ב-video.chasidut.net” עדיין אינן מתנגנות כאן.')}</p>${body}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
+    return `${pageHead(ctx, ctx.b(page.title), sub)}<p class="fb-note">${pair('A farbrengen of one recording plays from its row. One of several parts opens on its own page: press “Play the whole evening” there.', 'התוועדות של הקלטה אחת מתנגנת מן השורה שלה. התוועדות של כמה חלקים נפתחת בדף משלה: לחצו שם „נגן את כל ההתוועדות”.')}</p>${body}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
   },
 };
 export default sit;

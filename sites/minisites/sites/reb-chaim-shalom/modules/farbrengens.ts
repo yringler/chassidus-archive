@@ -15,6 +15,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hebYear, secId } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
+import { mostlySingle } from '../../_lib/single';
 import { doorRows, gbody, gpages, grp, groupPage, intro, linkLine, occasionsOf, occRank, params, sibs, yearHtml, yearKey, yearOf, type GPage, type Group, type R } from './rcs';
 
 const NONE = 'no-occasion';
@@ -77,15 +78,6 @@ function occPages(ctx: SiteCtx, path: string): PageSpec[] {
   }));
 }
 
-/**
- * A year whose farbrengens are mostly one recording each (12 or more occasions, 80% of them a single
- * recording: the @chassidus channel's 5781) is one list in calendar order, each row labelled with its
- * occasion, not a column of one-row groups (consumable rule R5).
- */
-function mostlySingle(groups: Group[]): boolean {
-  return groups.length >= 12 && groups.filter((g) => g.subs.reduce((a, s) => a + s.rows.length, 0) === 1).length >= 0.8 * groups.length;
-}
-
 /** A row's occasions as its list label (the flat year page). */
 function occX(ctx: SiteCtx): (r: R) => [string, string] | null {
   return (r) => {
@@ -99,7 +91,8 @@ function yearPages(ctx: SiteCtx, path: string): PageSpec[] {
   return ctx.cache(`rcs:farbyear:${path}`, () => yearsOf(rows(ctx)).flatMap((y) => {
     let groups: Group[] = [...byOcc(ctx)].map(([o, rs]) => [o, rs.filter((r) => yearKey(yearOf(r)) === y)] as [string, R[]]).filter(([, rs]) => rs.length)
       .map(([o, rs]) => grp(secId('o-', occKey(ctx, o)), occLabel(ctx, o), inOrder(rs)));
-    const flat = mostlySingle(groups);
+    // Mostly one recording each (the @chassidus channel's 5781): one list in calendar order, each row labelled with its occasion.
+    const flat = mostlySingle(groups.map((g) => g.subs.reduce((a, s) => a + s.rows.length, 0)));
     if (flat) groups = [grp('farbrengens', '', [...new Set(groups.flatMap((g) => g.subs.flatMap((s) => s.rows)))])];
     const n = yNum(y);
     const title: Bilingual = n ? { en: `Farbrengens ${n}`, he: `התוועדויות ${hebYear(n)}` } : { en: 'Farbrengens, year not known', he: 'התוועדויות, שנה לא ידועה' };

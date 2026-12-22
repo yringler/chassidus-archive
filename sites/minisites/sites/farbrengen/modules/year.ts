@@ -10,8 +10,8 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
-import { group, MONTH_ORDER, secAllButton } from '../../../framework/modules/util';
-import { calHtml, eventList, eventsByYear, heYear, NO_YEAR, pair, rowsOf, secs, yearHref, yearHtml, recStats, type Ev } from './_lib';
+import { group, INDEX_MIN, MONTH_ORDER, secAllButton } from '../../../framework/modules/util';
+import { calHtml, eventList, eventsByYear, groupIndex, heYear, NO_YEAR, pair, rowsOf, secs, yearHref, yearHtml, recStats, type Ev } from './_lib';
 
 const NOTE = () => `<p class="fb-note">${pair(
   'The year is the one the source files each farbrengen under. It is not a recording date.',
@@ -51,10 +51,14 @@ const year: ModuleDef = {
     for (const e of evs) months.set(monthOf(e), [...(months.get(monthOf(e)) ?? []), e]);
     // Over 20 farbrengens: each month a closed group (`m-MM`, C2) the build indexes; fewer stay open.
     const closed = evs.length > 20;
-    const body = (closed ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : '') + [...MONTH_ORDER, '—'].filter((m) => months.has(m)).map((m) => {
+    const ms = [...MONTH_ORDER, '—'].filter((m) => months.has(m));
+    const mLabel = (m: string) => (m === '—' ? pair('Other', 'אחר') : calHtml(ctx, `cal:${m}`));
+    const mId = (m: string) => `m-${m === '—' ? 'other' : m}`;
+    const index = closed && ms.length > INDEX_MIN ? groupIndex(ctx, ms.map((m) => ({ id: mId(m), label: mLabel(m), count: rowsOf(months.get(m) ?? []).length }))) : '';
+    const body = index + (closed ? `<p class="ms-secs-bar">${secAllButton(ctx)}</p>` : '') + ms.map((m) => {
       const list = (months.get(m) ?? []).slice().sort((a, b) => (a.days[0] ?? '').localeCompare(b.days[0] ?? '') || (a.speaker ?? 1e9) - (b.speaker ?? 1e9));
-      const h = m === '—' ? pair('Other', 'אחר') : calHtml(ctx, `cal:${m}`);
-      const id = `m-${m === '—' ? 'other' : m}`;
+      const h = mLabel(m);
+      const id = mId(m);
       if (closed) return group(h, eventList(ctx, list, { who: true, when: true }), { id, count: rowsOf(list).length, level: 2, open: false });
       return `<section class="fb-yr-block" id="${id}"><h2 class="fb-yr-h">${h}</h2>${eventList(ctx, list, { who: true, when: true })}</section>`;
     }).join('');

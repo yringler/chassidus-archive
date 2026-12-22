@@ -10,6 +10,9 @@
  *   data-ms-random               a container of items (`[data-ms-random-item]`, else its `li`s) with a
  *                                trigger `[data-ms-random-go]`: picks one visible item; plays its rows when it
  *                                has playable rows, else follows its first link
+ *   data-ms-random="<url>"       the same over a shard of links (string[]) instead of items on the page: opens
+ *                                a random one and starts it, the row its `#r<id>` names, else the page's
+ *                                first "Play all" (client/main.ts)
  *   <time data-ms-countdown datetime="YYYY-MM-DD">  filled with "today" / "tomorrow" / "in 12 days"
  *   data-ms-ids="<url>"          (on a [data-ms-course] progress) a shard of ids: string[], or
  *                                {ids, d} with seconds per id; with data-ms-hours the bar is weighted by d
@@ -154,6 +157,12 @@ export function pickRandom(box: Element, play: Starter, rnd: () => number = Math
   if (rows.length) play(rows);
   else it.querySelector<HTMLAnchorElement>('a[href]')?.click();
   return it;
+}
+
+/** A random link of a `data-ms-random="<url>"` shard. */
+export async function randomHref(url: string, rnd: () => number = Math.random): Promise<string | null> {
+  const list = await shard<string[]>(url);
+  return Array.isArray(list) ? (list[Math.floor(rnd() * list.length)] ?? null) : null;
 }
 
 // --- progress ---------------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 ## Reb Zalman Gopin
 
-Reb Zalman Gopin (ר' זלמן גופין) teaches Chassidus in Yiddish and in Hebrew. The archive holds 1,186 of his recordings, about 1,020 hours, published on Heichal Menachem (chassidus.com), Otzer HaChassidus and chasidut.net. Most of them are long courses taught in order: Tanya, the Rebbe Rashab's Hemshech Samach-Vav and Sefer HaMaamarim, Kuntres HaAvoda, Torah Or and Likkutei Torah, most of them once in Yiddish and once in Hebrew; besides these, classes for the holidays, farbrengens, and short classes on concepts in Chassidus.
+Reb Zalman Gopin (ר' זלמן גופין) teaches Chassidus in Yiddish and in Hebrew. The archive holds 1,278 of his recordings, about 1,226 hours, published on Heichal Menachem (chassidus.com), Otzer HaChassidus, chasidut.net and the @chassidus YouTube channel. Most of them are long courses taught in order: Tanya, the Rebbe Rashab's Hemshech Samach-Vav and Sefer HaMaamarim, Kuntres HaAvoda, Torah Or and Likkutei Torah, most of them once in Yiddish and once in Hebrew; besides these, classes for the holidays, farbrengens, and short classes on concepts in Chassidus.
 
 *This text is written only from what the archive's catalog shows. It is a draft, for the owner's review; a fuller biography needs the owner.*
 
@@ -19,8 +19,8 @@ Your place in each course is kept in this browser.
 
 ## Sources
 
-The recordings and their details come from Heichal Menachem (chassidus.com), Otzer HaChassidus and chasidut.net. Where the same class is on more than one, it is listed once.
+The recordings and their details come from Heichal Menachem (chassidus.com), Otzer HaChassidus, chasidut.net and the @chassidus YouTube channel. Where the same class is on more than one, it is listed once.
 
-From chasidut.net (video.chasidut.net) come 262 recordings, about 290 hours, 5773–5781: a second Yiddish course through Hemshech Samach-Vav (from 5773, and from its first maamar again in 5779), a Hebrew course through Shaar HaYichud (5773–5774; a different course from the one on Otzer HaChassidus, checked by listening), Sefer HaMaamarim 5665, and most of his farbrengens. The site does not yet divide the chasidut.net classes into courses, so they are listed under the sefer they are on, in that site's order. For 16 of them, all farbrengens, the language is not yet known, so they are on neither track. Every class links to its page at the source.
+From chasidut.net (video.chasidut.net) come 262 recordings, about 290 hours, 5773–5781: a second Yiddish course through Hemshech Samach-Vav (from 5773, and from its first maamar again in 5779), a Hebrew course through Shaar HaYichud (5773–5774; a different course from the one on Otzer HaChassidus, checked by listening), Sefer HaMaamarim 5665, and most of his farbrengens. The site does not yet divide the chasidut.net classes into courses, so they are listed under the sefer they are on, in that site's order. From the @chassidus channel come 102 recordings, about 213 hours: 44 farbrengens, most of them several hours long, classes for the holidays, "Maamikim BaTanya" on Tanya, and classes on Samach-Vav. Recordings whose language is not yet known are on neither track. Every class links to its page at the source.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

@@ -6,7 +6,8 @@
  *    `title_speaker`), one group per name as the data spells it (`namedEvents`, anchors `#nm<i>`); then those with
  *    no name at all, by year (the 400-recording test and its decade pages count only these).
  *    A mashpia of more than 400 recordings (`LIST_MAX`) gets a decade grid linking
- *    `/who/<speaker id>/<decade>/`, each year there a closed group (owner decision 2).
+ *    `/who/<speaker id>/<decade>/`, each year there a closed group (owner decision 2); a decade itself over 400
+ *    links `/who/<speaker id>/<decade>/<year>/`.
  *    A mashpia with a mini-site of his own links it (`params.own`, speaker id → site path).
  *  - `/who/` (no var): every mashpia, by number of recordings; those under 20 in two closed groups.
  * params (on `/who/:speaker/`):
@@ -16,7 +17,7 @@ import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { num } from '../../../framework/shared/format';
 import { group, type Params } from '../../../framework/modules/util';
-import { byDecade, datesNote, decadeDoors, decadeHtml, decadeText, decades, eventList, eventsBySpeaker, langName, langsOf, nameHtml, namedEvents, NO_SPEAKER, NONE_TITLE, noneHtml, overMax, pair, rowsOf, whoDecadeHref, whoEvents, whoHref, whoHtml, yearGroups, yearHtml, recStats, recWord, type Ev } from './_lib';
+import { byDecade, datesNote, decadeDoors, decadeHtml, decadeText, decades, eventList, eventsBySpeaker, byYearDesc, groupIndex, heYear, langName, langsOf, nameHtml, namedEvents, NO_SPEAKER, NO_YEAR, NONE_TITLE, noneHtml, overMax, pair, rowsOf, whoDecadeHref, whoEvents, whoHref, whoHtml, whoYearHref, yearDoors, yearGroups, yearHtml, recStats, recWord, type Ev } from './_lib';
 
 /** Speakers by recordings, the speaker-less group last. */
 export function mashpiim(ctx: SiteCtx): [number | null, Ev[]][] {
@@ -47,6 +48,15 @@ const who: ModuleDef = {
       const pr = ctx.speakerPair(sp);
       return pr ? { en: pr[1] ?? pr[0] ?? '', he: pr[0] ?? pr[1] ?? '' } : { en: NONE_TITLE[0], he: NONE_TITLE[1] };
     };
+    if (route.path.includes(':year')) {
+      // Only the decades over 400 recordings have year pages.
+      return mashpiim(ctx).map(([sp]) => [sp, whoEvents(ctx, sp)] as const).filter(([, evs]) => overMax(evs)).flatMap(([sp, evs]) => byDecade(evs).filter(([, l]) => overMax(l)).flatMap(([dec, l]) => byYearDesc(l).map(([y]) => {
+        const key = sp === null ? NO_SPEAKER : String(sp);
+        const t = title(sp);
+        const yk = y === null ? NO_YEAR : String(y);
+        return { path: route.path.replace(':speaker', key).replace(':decade', dec).replace(':year', yk), vars: { speaker: key, decade: dec, year: yk }, title: { en: `${t.en} · ${y ?? 'no year'}`, he: `${t.he} · ${y === null ? 'ללא שנה' : heYear(y)}` }, data: { key, dec, y } };
+      })));
+    }
     if (route.path.includes(':decade')) {
       return mashpiim(ctx).map(([sp]) => [sp, whoEvents(ctx, sp)] as const).filter(([, evs]) => overMax(evs)).flatMap(([sp, evs]) => byDecade(evs).map(([dec]) => {
         const key = sp === null ? NO_SPEAKER : String(sp);
@@ -61,7 +71,7 @@ const who: ModuleDef = {
     });
   },
   render(page, route, ctx) {
-    if (typeof page.data === 'object' && page.data !== null) return decadePage(ctx, page.data as { key: string; dec: string });
+    if (typeof page.data === 'object' && page.data !== null) return decadePage(ctx, page.data as DecData);
     if (page.data === undefined) {
       const all = mashpiim(ctx);
       const named = all.filter(([s]) => s !== null);
@@ -85,8 +95,8 @@ const who: ModuleDef = {
     const sub = `${num(all.length)} ${all.length === 1 ? pair('farbrengen', 'התוועדות') : pair('farbrengens', 'התוועדויות')} · ${recStats(rowsOf(all))}`;
     const intro = sp === null
       ? `<p class="fb-intro">${pair(
-        'Recordings the sources file as a farbrengen without a speaker the archive knows. First the farbrengens whose title names the speaker, a name not (yet) in the archive\'s list, under that name as the title spells it. Then those with no name at all: on Heichal Menachem mostly the niggunim sung at chassidim\'s farbrengens (the Yud-Tes Kislev melave malka, Gimmel Tammuz), grouped by its category for the evening; on chasidut.net each evening kept apart.',
-        'הקלטות שהמקורות מתייקים כהתוועדות בלי מתוועד הידוע לארכיון. תחילה התוועדויות שבכותרתן שם המתוועד, שם שאינו (עדיין) ברשימת הארכיון, תחת השם כפי שהוא כתוב בכותרת. אחר כך אלה שאין בהן שם כלל: בהיכל מנחם בעיקר ניגונים שהושרו בהתוועדויות חסידים (מלוה מלכה של י״ט כסלו, ג׳ תמוז), לפי הקטגוריה שלו לאותו ערב; ב-chasidut.net כל ערב לחוד.',
+        'Recordings the sources file as a farbrengen without a speaker the archive knows. First the farbrengens whose title names the speaker, a name not (yet) in the archive\'s list, under that name as the title spells it. Then those with no name at all: on Heichal Menachem mostly the niggunim sung at chassidim\'s farbrengens (the Yud-Tes Kislev melave malka, Gimmel Tammuz), grouped by its category for the evening; on chasidut.net and the @chassidus channel each evening kept apart.',
+        'הקלטות שהמקורות מתייקים כהתוועדות בלי מתוועד הידוע לארכיון. תחילה התוועדויות שבכותרתן שם המתוועד, שם שאינו (עדיין) ברשימת הארכיון, תחת השם כפי שהוא כתוב בכותרת. אחר כך אלה שאין בהן שם כלל: בהיכל מנחם בעיקר ניגונים שהושרו בהתוועדויות חסידים (מלוה מלכה של י״ט כסלו, ג׳ תמוז), לפי הקטגוריה שלו לאותו ערב; ב-chasidut.net ובערוץ @chassidus כל ערב לחוד.',
       )}</p>`
       : '';
     const named = sp === null ? namedHtml(ctx) : '';
@@ -96,7 +106,7 @@ const who: ModuleDef = {
     // Up to 12: one list with the year on each row (a heading per year would mostly hold one row).
     // Over 400 recordings: decade pages (owner decision 2).
     const blocks = overMax(evs)
-      ? decadeDoors(ctx, evs, (dec) => whoDecadeHref(ctx, sp, dec))
+      ? decadeDoors(ctx, evs, (dec) => whoDecadeHref(ctx, sp, dec), (y) => whoYearHref(ctx, sp, y))
       : evs.length > 12 ? `<div class="fb-earlier">${decades(ctx, years, blk)}</div>` : eventList(ctx, years.flatMap(([, l]) => l), { who: false, when: true, year: true });
     const own = sp === null ? undefined : (((route.params ?? {}) as Params)['own'] as Record<string, string> | undefined)?.[String(sp)];
     const jump = own ? `<p class="fb-own"><a class="ms-btn" href="${esc(own)}">${pair('On his own site', 'באתר שלו')} →</a></p>` : '';
@@ -104,11 +114,14 @@ const who: ModuleDef = {
     return `${pageHead(ctx, sp === null ? noneHtml() : whoHtml(ctx, sp), sub)}${intro}${jump}${named}${unnamedHead}${blocks}${datesNote()}${back ? `<p class="fb-more"><a href="${esc(back)}">${pair("All the mashpi'im", 'כל המשפיעים')} →</a></p>` : ''}`;
   },
 };
-/** `/who/<speaker>/<decade>/`: one decade of a mashpia over 400 recordings, each year a closed group. */
-function decadePage(ctx: SiteCtx, d: { key: string; dec: string }): string {
+interface DecData { key: string; dec: string; y?: number | null }
+
+/** `/who/<speaker>/<decade>/`: one decade of a mashpia over 400 recordings, each year a closed group (or a page, over 400: `d.y`). */
+function decadePage(ctx: SiteCtx, d: DecData): string {
   const sp = d.key === NO_SPEAKER ? null : Number(d.key);
   const decs = byDecade(whoEvents(ctx, sp));
   const evs = decs.find(([k]) => k === d.dec)?.[1] ?? [];
+  if (d.y !== undefined) return yearPage(ctx, sp, d.dec, evs, d.y);
   const sub = `${num(evs.length)} ${evs.length === 1 ? pair('farbrengen', 'התוועדות') : pair('farbrengens', 'התוועדויות')} · ${recStats(rowsOf(evs))}`;
   const up = whoHref(ctx, sp);
   const i = decs.findIndex(([k]) => k === d.dec);
@@ -118,7 +131,23 @@ function decadePage(ctx: SiteCtx, d: { key: string; dec: string }): string {
     const h = whoDecadeHref(ctx, sp, k);
     return h ? { href: h, label: decadeHtml(k) } : null;
   };
-  return `${pageHead(ctx, `${sp === null ? noneHtml() : whoHtml(ctx, sp)} · ${decadeHtml(d.dec)}`, sub)}${yearGroups(ctx, evs, { who: false, when: true })}${up ? `<p class="fb-more"><a href="${esc(up)}">${pair('Every decade', 'כל העשורים')} →</a></p>` : ''}${datesNote()}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
+  return `${pageHead(ctx, `${sp === null ? noneHtml() : whoHtml(ctx, sp)} · ${decadeHtml(d.dec)}`, sub)}${overMax(evs) ? yearDoors(ctx, evs, (y) => whoYearHref(ctx, sp, y)) : yearGroups(ctx, evs, { who: false, when: true })}${up ? `<p class="fb-more"><a href="${esc(up)}">${pair('Every decade', 'כל העשורים')} →</a></p>` : ''}${datesNote()}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
+}
+
+/** `/who/<speaker>/<decade>/<year>/`: one year of a decade over 400 recordings (`all`, the decade's events). */
+function yearPage(ctx: SiteCtx, sp: number | null, dec: string, all: Ev[], y: number | null): string {
+  const ys = byYearDesc(all);
+  const i = ys.findIndex(([k]) => k === y);
+  const evs = ys[i]?.[1] ?? [];
+  const sub = `${num(evs.length)} ${evs.length === 1 ? pair('farbrengen', 'התוועדות') : pair('farbrengens', 'התוועדויות')} · ${recStats(rowsOf(evs))}`;
+  const up = whoDecadeHref(ctx, sp, dec);
+  const nb = (j: number) => {
+    const k = ys[j]?.[0];
+    if (k === undefined) return null;
+    const h = whoYearHref(ctx, sp, k);
+    return h ? { href: h, label: yearHtml(k) } : null;
+  };
+  return `${pageHead(ctx, `${sp === null ? noneHtml() : whoHtml(ctx, sp)} · ${yearHtml(y)}`, sub)}${eventList(ctx, evs, { who: false, when: true })}${up ? `<p class="fb-more"><a href="${esc(up)}">${pair('Every year of this decade', 'כל השנים בעשור זה')} →</a></p>` : ''}${datesNote()}${prevNext(ctx, nb(i + 1), nb(i - 1))}`;
 }
 
 /**
@@ -133,7 +162,9 @@ function namedHtml(ctx: SiteCtx): string {
     `${num(names.length)} names as the titles spell them; one person may appear under two spellings until the archive adds him to its speaker list.`,
     `${num(names.length)} שמות כפי שהם כתובים בכותרות; אותו אדם עשוי להופיע בשני כתיבים עד שיתווסף לרשימת המתוועדים של הארכיון.`,
   )}</p>`;
-  return group(pair('Named in the title', 'שמם בכותרת'), `${note}${body}`, { id: 'named', count: rowsOf(names.flatMap(([, e]) => e)).length, level: 2, open: false });
+  const label = pair('Named in the title', 'שמם בכותרת');
+  const count = rowsOf(names.flatMap(([, e]) => e)).length;
+  return `${groupIndex(ctx, [{ id: 'named', label, count }])}${group(label, `${note}${body}`, { id: 'named', count, level: 2, open: false })}`;
 }
 
 export default who;

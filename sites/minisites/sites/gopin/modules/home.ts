@@ -36,14 +36,14 @@ const mod: ModuleDef = {
       const n = all.filter((c) => c.lang === l).length;
       return `<li><a class="gp-track-door" data-l="${l}" href="${esc(`${ctx.base}/${l}/`)}"><span class="gp-td-t">${ctx.b(TRACK[l].t)}</span><span class="gp-td-n"><span class="gp-td-big">${num(Math.round(hoursOf(rows)))}</span> ${ctx.t('hours')}</span><span class="gp-td-m">${num(rows.length)} ${ctx.t('recordings')}${SEP}${num(n)} ${bi('courses', 'קורסים')}</span><span class="gp-td-sub">${ctx.b(TRACK[l].sub)}</span></a></li>`;
     }).join('');
-    // Rows whose language the data does not give yet (chasidut.net, left for review by the audio check):
+    // Rows whose language the data does not give yet (left for review by the audio check):
     // on neither track; said here, so the doors and the total visibly add up.
     const none = ctx.rows.filter((r) => langOf(r) === null);
     const farb = none.filter(isFarbrengen).length;
     const noneLine = none.length
       ? `<p class="gp-note gp-nolang">${noLangChip()} ${bi(
-        `${num(none.length)} more recordings (${num(hoursOf(none))} h) are on neither track: chasidut.net does not state their language, and the audio check left them for review.${farb === none.length ? ' All are farbrengens, on the ' : ' They are on the pages of their sefer or day; the farbrengens on the '}`,
-        `עוד ${num(none.length)} הקלטות (${num(hoursOf(none))} ש׳) אינן באף מסלול: chasidut.net לא ציין את שפתן, ובדיקת השמע השאירה אותן לבדיקה.${farb === none.length ? ' כולן התוועדויות, ב' : ' הן בעמודי הספר או היום שלהן; ההתוועדויות ב'}`,
+        `${num(none.length)} more recordings (${num(hoursOf(none))} h) are on neither track: their source does not state their language, and the audio check left them for review.${farb === none.length ? ' All are farbrengens, on the ' : ' They are on the pages of their sefer or day; the farbrengens on the '}`,
+        `עוד ${num(none.length)} הקלטות (${num(hoursOf(none))} ש׳) אינן באף מסלול: המקור לא ציין את שפתן, ובדיקת השמע השאירה אותן לבדיקה.${farb === none.length ? ' כולן התוועדויות, ב' : ' הן בעמודי הספר או היום שלהן; ההתוועדויות ב'}`,
       )}<a href="${esc(`${ctx.base}/farbrengens/`)}">${bi('Farbrengens page', 'עמוד ההתוועדויות')}</a>.</p>`
       : '';
     const trackBlock = `<nav class="gp-tracks-doors" aria-label="${esc('Tracks')}"><ul>${tracks}</ul></nav>${noneLine}`;

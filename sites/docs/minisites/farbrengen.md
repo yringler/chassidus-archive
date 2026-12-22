@@ -294,9 +294,9 @@ Built on `dist/data/v1` build `bfe5e39d7cbe5352` (after 16110a6 and 41e869b). 3,
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,564 farbrengens (+52% rows, +113% hours), 888 with no language. Replan first (lean: events from `event.key`).
+**Taken on 2026-12-22: see "Built 2026-12-22" at the end.** The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site was **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,564 farbrengens (+52% rows, +113% hours), 888 with no language. Replan first (lean: events from `event.key`).
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built, see the next section)
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 
@@ -328,3 +328,26 @@ Every new row is a farbrengen with an `event`; 883 of them run 90 minutes or lon
 **Acceptance:** 4,505 rows / 6,198 h, all on a page; 820 `/e/` pages, none with one recording; the 1,821 others play from the day page; the 19 Kislev pages together list 1,060; no page over 450 KB; the site is under 1,300 files; `check:links` 0 broken; an old one-recording address redirects to its date.
 
 **Effort:** medium, about 40 minutes of agent time.
+
+## Built 2026-12-22
+
+Data build `ecb833bca9a7d81a` (commit ca069ac6). The event pairs settled by audio since the plan was measured take 21 recordings off the count.
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 2,965 / 2,905 | 4,484 / 6,161 |
+| Farbrengens | 1,341 (662 of one recording) | 2,627 (1,814 of one recording) |
+| `/e/` pages | 1,341 | 813 |
+| Files | 1,669 | 1,254 |
+
+- **A farbrengen of one recording** is its recording's row in every list (`eventList`, `singleRow` in `modules/_lib.ts`): it plays in place and "Details" opens the archive. A farbrengen of several parts is a line marked "›" that opens its page. A list's rows are one queue. On a date page whose "latest" is a single recording, its year links up to that row, so no recording is on a page twice.
+- **Old addresses.** The Worker supports it, generally: a site may write `_/data/moved.json` (`exact` addresses, then `patterns`; `src/worker.ts`), read only on a miss. An old one-recording address goes (302) to that recording's row on its date's page, which opens its group and loads the row in the player, paused. Any other old key goes to its date, its month, `/days/other/` or `/days/`. All 662 addresses that went away in this build are exact. The redirect is temporary (302) on purpose: when a second part turns up, the page comes back. Static hosting without the Worker would show the site's 404 page.
+- **"Sit down"** opens a random farbrengen and starts it (`data-ms-random="<shard>"`, new in the shared client): the plan had only the list moving, but the home's one tap needs the links without carrying them. The list "Or choose one" is on `/sit/`.
+- **Eight length pages, not six.** A playing row weighs about 1.4 KB, twice an event line, so 1–2 h (358) and 3–4 h (384) came out at 564 and 549 KB. They are split at the half hour: 1 h 169, 1½ h 189, 2 h 247, 2½ h 260, 3 h 227, 3½ h 157, 4 h 230, 5 h 153. `/sit/1h/`, `/2h/` and `/3h/` still exist, with narrower ranges.
+- **Splits.** Sukkos (403) has decade pages. 19 Kislev's 5770s (412) link ten year pages; so does any decade over 400 (`/day/:cal/:decade/:year/`, `/who/:speaker/:decade/:year/`). `/who/none/` passes 400 again and has decade pages.
+- `/who/` links three more teachers' own sites (paltiel, klyne, reb-noson).
+- The site writes its own indexes for closed groups (`groupIndex`): the build's automatic index counts the rows drawn, and here a farbrengen of several recordings is one line.
+
+**Acceptance (measured):** `test/acceptance.md`, all met: 4,484 rows / 6,161 h, all on a page; 813 `/e/` pages, none with one recording; 19 Kislev's pages list 1,060; largest page 392 KB; 1,254 files; every old address lands.
+
+**Data gaps:** 295 channel farbrengens name no speaker (G4); only 2 channel rows carry a `speaker_name`; 104 rows have no language; 209 farbrengens have no date or month.

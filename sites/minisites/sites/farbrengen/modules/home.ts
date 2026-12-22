@@ -2,8 +2,8 @@
  * farbrengen `site:home` (farbrengen.md, "the home page is three things and no more"):
  *  1. the coming date: the day page of the nearest date with farbrengens, pulled in through the
  *     site's today.json (the same table the Worker's /farbrengen/today uses);
- *  2. "Sit down": one tap opens a complete farbrengen of an hour or more that plays on the site,
- *     picked at random in the browser (`data-ms-random`), with a link to `/sit/`;
+ *  2. "Sit down": one tap opens and starts a complete farbrengen of an hour or more that plays on the
+ *     site, picked at random in the browser (`data-ms-random`), with links to `/sit/` (every one, by length);
  *  3. the mashpi'im, as places at the table.
  * Under the tagline, one line of the large dates (the 8 with the most recordings), in month order.
  * params:
@@ -14,6 +14,7 @@ import { esc, type ModuleDef } from '../../../build/context';
 import { numParam, type Params } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { calHtml, calOrder, dayHref, eventsByDay, pair, rowsOf, sitBox } from './_lib';
+import { sitLink } from './sit';
 import { mashpiim, personItem } from './who';
 
 const home: ModuleDef = {
@@ -31,7 +32,7 @@ const home: ModuleDef = {
     // "Sit down": one tap picks a random complete farbrengen of an hour or more that plays on the
     // site (owner decision 4); without script the button goes to /sit/.
     const sitHref = ctx.href('site:sit');
-    const sit = sitHref ? sitBox(ctx, sitHref, `<p class="fb-more"><a href="${esc(sitHref)}">${pair('All long farbrengens, by length', 'כל ההתוועדויות הארוכות, לפי אורך')} →</a></p>`) : '';
+    const sit = sitHref ? sitBox(ctx, (e) => sitLink(ctx, e), sitHref, { more: `<p class="fb-more"><a href="${esc(sitHref)}">${pair('Or choose one, by length or speaker', 'או בחרו אחת, לפי אורך או מתוועד')} →</a></p>` }) : '';
 
     // The large dates as one line of chips (farbrengen.md "Replan 2026-12", home doors).
     const big = [...eventsByDay(ctx).entries()].map(([sid, evs]) => [sid, rowsOf(evs).length] as const).sort((a, b) => b[1] - a[1]).slice(0, numParam(p, 'dates', 8)).sort((a, b) => calOrder(a[0]) - calOrder(b[0]));

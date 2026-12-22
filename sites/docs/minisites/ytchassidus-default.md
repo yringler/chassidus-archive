@@ -70,6 +70,8 @@ The footer credits come from the rows each site shows, and `framework/shared/i18
 
 ## Pinned: need a replan or a field
 
+**farbrengen, moadim, wechter and gopin took the channel on 2026-12-22** ([below](#replan-of-the-pinned-sites-2026-12-22)); their lines here are kept as the record.
+
 Each of these has `"sources": ["hm", "otzer", "chasidut"]` (jacobson stays on `["hm", "otzer"]`) and a `sources_note`. Lean: **keep**, **extend** (add routes or groups for the new material) or **fresh** (rethink the site around it).
 
 - **reb-leibel** (+121% rows). 798 of the 895 are R' Leibel Altein's daily Hayom Yom classes (short, 108 h in all). The site has no Hayom Yom door, and `/sefarim/` would list them. Lean **extend**: a Hayom Yom door by day, or a hand-off to yomi.
@@ -105,14 +107,14 @@ The rules a fix would need belong in `ytchassidus/scripts/` (the ingest's rules)
 
 ## Replan of the pinned sites (2026-12-22)
 
-Planning only: nothing here is built. The data was completed on 2026-12-21 and 22 (dates, parts, parsha, events, maamar pieces, duplicates, languages from the audio). Each pinned site was then unpinned in a scratch copy and built on data build `02237714c0e4239a`. The plan for each is the last section of its spec, and replaces its "Lean" above. HM's audio languages are still to come and need only a rebuild.
+**Status: farbrengen, moadim, wechter and gopin are built (2026-12-22, data build `ecb833bca9a7d81a`); the other seven are plans.** The data was completed on 2026-12-21 and 22 (dates, parts, parsha, events, maamar pieces, duplicates, languages from the audio). Each pinned site was then unpinned in a scratch copy and built on data build `02237714c0e4239a`. The plan for each is the last section of its spec, and replaces its "Lean" above. HM's audio languages are still to come and need only a rebuild.
 
 | Site | Recordings before → after | Hours before → after | Files before → planned | Change | Waits for |
 |---|---|---|---|---|---|
-| [farbrengen](farbrengen.md) | 2,975 → 4,505 | 2,918 → 6,198 | 1,674 → 1,250 | medium | nothing (**build first**) |
-| [moadim](moadim.md) | 10,989 → 13,878 | 8,042 → 12,135 | 387 → 491 | small | nothing |
-| [wechter](wechter.md) | 1,622 → 2,150 | 831 → 1,090 | 398 → 444 | small | nothing |
-| [gopin](gopin.md) | 1,176 → 1,278 | 1,012 → 1,226 | 170 → 180 | small | nothing |
+| [farbrengen](farbrengen.md#built-2026-12-22) | 2,965 → 4,484 | 2,905 → 6,161 | 1,669 → 1,254 | medium | **built** |
+| [moadim](moadim.md#built-2026-12-22) | 10,979 → 13,857 | 8,030 → 12,099 | 378 → 491 | small | **built** |
+| [wechter](wechter.md#built-2026-12-22) | 1,622 → 2,150 | 831 → 1,090 | 398 → 433 | small | **built** |
+| [gopin](gopin.md#built-2026-12-22) | 1,176 → 1,278 | 1,012 → 1,226 | 170 → 180 | small | **built** |
 | [reb-shlomo-kaplan](reb-shlomo-kaplan.md) | 472 → 609 | 480 → 642 | 189 → 220 | small | data step G1, G2 |
 | [reb-leibel](reb-leibel.md) | 741 → 1,635 | 562 → 670 | 165 → 192 | small | Q1 |
 | [farkash](farkash.md) | 554 → 1,182 | 341 → 669 | 154 → 215 | medium | Q1 |
@@ -121,11 +123,11 @@ Planning only: nothing here is built. The data was completed on 2026-12-21 and 2
 | [english](english.md) | 5,836 → 7,744 | 2,691 → 4,313 | 89 → 178 | large | Q4, Q5 |
 | [jacobson](jacobson.md) | 437 → 712 | 345 → 686 | 139 → 165 | medium | Q6 |
 
-"Before", "after" and the unpinned counts in each spec are measured; planned files are estimates from the unpinned builds. Effort in the specs is agent time, estimated from this session's run times (one site 2 to 8 seconds, the whole collection 54, `check:consumable` 35).
+"Before", "after" and the unpinned counts in each spec are measured; planned files are estimates from the unpinned builds. In the four built rows every number is measured. Effort in the specs is agent time, estimated from this session's run times (one site 2 to 8 seconds, the whole collection 54, `check:consumable` 35).
 
 ### File budget
 
-The collection has 14,338 files and its cap is 15,000.
+The collection has **14,063** files with the four built (it had 14,320 on the same data before), and its cap is 15,000. The other seven are planned to add about 296. The table below is the estimate made before building.
 
 | | Files |
 |---|---:|
@@ -170,16 +172,26 @@ Counts are canonical channel rows.
 | G6 | One speaker, one day, one year from the channel and another source: 53 cases, 114 events. Some may be one evening listed twice (R' Yoel Kahn, Lag BaOmer 5773: 2.5, 2.4 and 2.5 h from three sources) | | farbrengen, moadim |
 | G7 | No channel story has a `persons` value, not even the Baal Shem Tov playlist | 327 | sippurim |
 | G8 | Hayom Yom rows marked as possible copies (tier B): none is matched to a Hayom Yom class of the same day, so a rule can clear them. Of all 446 tier-B rows, at least 267 are matched to a different speaker | 279 | the review queue; it was yomi's reason for the pin |
+| G9 | Channel classes on Hemshech Samach-Vav with no `hemshech` maamar, though the title names it (R' Zalman Gopin's החודש הזה לכם and ויולך, 5666) | 11 | gopin, hemshechim |
 
 ### Order of work
 
-1. **farbrengen** (frees about 420 files), then **moadim**, **wechter** and **gopin**. No answers needed.
+1. ~~**farbrengen** (frees about 420 files), then **moadim**, **wechter** and **gopin**. No answers needed.~~ **Built 2026-12-22.**
 2. G1 and G2 in the ytchassidus pipeline, then **reb-shlomo-kaplan**. G3 to G8 at any time: a rebuild picks most of them up.
 3. After the answers: **yomi**, **reb-leibel** and **farkash** together (one shared Hayom Yom module), then **sippurim**, **english** and **jacobson**.
+
+**Removed pages.** A site that stops building a page can write `_/data/moved.json` (`ctx.shard('moved', {exact, patterns})`): the Worker reads it on a miss and redirects (`minisites/src/worker.ts`; [farbrengen.md](farbrengen.md#built-2026-12-22) is the first user).
 
 Each rebuild also removes the site's `sources_note` and updates its `README.md`, its about page (`check:sources`) and `test/outbound.json`.
 
 ## Checks
+
+2026-12-22, data build `ecb833bca9a7d81a`, with the four sites built:
+
+- `npm run build:mini` (35 sites): passes; 14,063 files. Outside the four sites, the only pages that changed are the collection index (counts) and one reb-zushe page, which now links moadim's new 15 Elul page. The shared script's name changed on every page (`data-ms-random` takes a shard).
+- `npx tsc -b`; the mini-site tests, 138 pass; `npm run verify`; `check:pages` 0; `check:consumable --only mini` 5 failures, all in the baseline; `outbound:mini -- --check` clean.
+- The Worker under `wrangler dev`: old farbrengen addresses redirect, other misses still give the site's 404.
+- Not run: `check:links` and `check:sources`, which need the archive and home builds.
 
 2026-12-21, data build `595614dc9215e87c`:
 

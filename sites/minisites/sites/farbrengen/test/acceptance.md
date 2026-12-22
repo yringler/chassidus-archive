@@ -1,5 +1,14 @@
 # farbrengen: acceptance
 
+## Replan 2026-12-22 (data build `ecb833bca9a7d81a`)
+
+- Selection 4,484 recordings / 6,161 h (HM 1,923, chasidut 1,039, the channel 1,519, baras 3), every one on a page.
+- 2,627 farbrengens: 813 `/e/` pages, none with one recording; the 1,814 others are rows that play on their date, speaker, year and length pages.
+- 19 Kislev: 481 farbrengens, 1,060 recordings, 41 years; its 5770s (412) are ten year pages. Sukkos (403) has decade pages.
+- "Sit down": 1,632 evenings in eight length pages (largest 260 evenings, 392 KB); one tap opens and starts one (Chrome, six tries: the row or the evening plays).
+- Of the 662 old addresses that are gone, all 662 are in `moved.json` and land on their recording's row; every target exists.
+- 1,254 files (was 1,669); no page over 450 KB; `check:consumable` 0 failures; no duplicate ids; 0 broken internal links or anchors.
+
 ## Replan 2026-12 (2026-12-18, data 7b3f57b)
 
 - Selection 3,015 recordings / 2,993 h (HM 1,923, chasidut 1,089, baras 3): the replan's 3,016 less one `chasidut_stub`; the 37 `chasidut_deleted` are out.
