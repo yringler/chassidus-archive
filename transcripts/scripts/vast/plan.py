@@ -96,7 +96,7 @@ def usable(o, *, min_rel=0.98, min_cores=4, min_down=200, max_down_cost=0.01, mi
 SPEED = {"RTX 5090": (545, 461, 507), "RTX 4090": (358, 307, 337), "RTX 5070 Ti": (296, 245, 264),
          "RTX 3090": (227, 185, 205), "RTX 5070": (175, 176, 198), "RTX 3080": (177, 155, 165),
          "RTX 4060 Ti": (130, 104, 115), "RTX 4060": (108, 87, 95)}
-MIX = (0.50, 0.35, 0.15)     # the archive's hours by language, he / yi / en (docs/vast.md)
+MIX = (0.35, 0.50, 0.15)     # hours he / yi / en, HM's 8,473 unlabelled hours counted as Yiddish, the slower (docs/vast.md)
 
 
 def blended(speeds, mix=MIX):

@@ -175,18 +175,39 @@ class Worker(unittest.TestCase):
         self.assertEqual(chunks[1][0], 30 * sr)
         self.assertEqual(W.glue(audio, []), ([], []))
 
+    META = {"offset": 100.0, "segments": [{"start": 0, "end": 10 * 16000}, {"start": 200 * 16000, "end": 215 * 16000}]}
+
+    def test_word_times_never_cross_a_removed_pause(self):
+        """The chunk is 0-10 s and 200-215 s of the file, glued. Before, a phrase could run from 9 s to 201 s."""
+        import worker as W
+        ws = [{"word": w, "start": 100 + a, "end": 100 + b, "probability": 0.5} for w, a, b in
+              ((" one", 8, 9), (" two", 9, 10.4), (" three", 10.4, 11), (" four", 11, 12))]
+        f = W.to_file_times(ws, self.META)
+        self.assertEqual([(w["start"], round(w["end"], 1)) for w in f], [(8, 9), (9, 10), (200.4, 201), (201, 202)])
+        p = W.phrases(W.tokens(f))
+        self.assertEqual([[t[0] for t in x] for x in p], [["one", "two"], ["three", "four"]])
+
+    def test_tokens_join_whisper_pieces(self):
+        import worker as W
+        ws = [{"word": w, "start": i, "end": i + 1, "probability": 0.1 * i} for i, w in enumerate((" \"So", "-and", "-so", ", yes", "."))]
+        self.assertEqual([[t[0], t[1], t[2]] for t in W.tokens(ws)], [['"So-and-so,', 0, 4], ["yes.", 3, 5]])
+
     def test_phrases(self):
         import worker as W
-        ws = [{"word": w, "start": i * 0.5, "end": i * 0.5 + 0.5} for i, w in enumerate(
-            " So, now we begin. The Rebbe says here, in the name of the Baal Shem Tov, that every thing".split(" ")[1:])]
-        for w in ws:
-            w["word"] = " " + w["word"]
-        p = W.phrases(ws)
-        self.assertEqual("".join(x[2] for x in p), "".join(w["word"] for w in ws))
-        self.assertEqual(p[0], (0.0, 2.0, " So, now we begin."))
-        self.assertTrue(all(b > a for a, b, _ in p))
-        self.assertTrue(all(b - a <= 12.5 for a, b, _ in W.phrases([dict(w, word=" x") for w in ws] * 1)))
+        text = "So, now we begin. The Rebbe says here, in the name of the Baal Shem Tov, that every thing"
+        ts = [[w, i * 0.5, i * 0.5 + 0.5, 1.0] for i, w in enumerate(text.split())]
+        p = W.phrases(ts)
+        self.assertEqual(" ".join(t[0] for x in p for t in x), text)
+        self.assertEqual([t[0] for t in p[0]], ["So,", "now", "we", "begin."])
+        self.assertTrue(all(x[-1][2] - x[0][1] <= 12.5 for x in W.phrases([["x", i / 2, i / 2 + 0.5, 1] for i in range(99)])))
         self.assertEqual(W.phrases([]), [])
+
+    def test_odd_rate(self):
+        import worker as W
+        self.assertTrue(W.odd_rate(4, 40))
+        self.assertTrue(W.odd_rate(30, 1.0))
+        self.assertFalse(W.odd_rate(12, 4))
+        self.assertFalse(W.odd_rate(1, 0.1))
 
     def test_loops(self):
         import worker as W
@@ -213,10 +234,11 @@ class Worker(unittest.TestCase):
 
 
 class Records(unittest.TestCase):
-    CFG = {"compute": "float16", "beam": 5, "batch": 16, "vad": True, "ts": False, "repair": True, "limit_s": None}
+    CFG = {"compute": "float16", "beam": 5, "batch": 16, "vad": True, "ts": False, "align": True, "repair": True, "limit_s": None}
     ROW = {"qid": "rid:1005799", "model": "yi", "dur": 60.0, "speech": 50.0, "chunks": 2, "loops": 1, "fixed": 1, "words": 3,
            "avg_logprob": -0.2, "at": 1797950000, "audio": {"bytes": 9, "sha256": "ab"},
-           "segs": [[0.0, 30.0, "דער \u05e8\u05d1\u05d9", -0.2, 0.1, 1.0], [31.0, 60.0, "זאגט", -0.2, 0.1, 1.0, 1]]}
+           "segs": [[0.0, 30.0, "דער \u05e8\u05d1\u05d9", -0.2, 0.1, 1.0, 0, [0, 50, 90, 60, 40, 80]],
+                    [31.0, 60.0, "זאגט", -0.2, 0.1, 1.0, 3, []]]}
 
     def test_round_trip_and_never_overwrites(self):
         import tempfile
@@ -225,10 +247,12 @@ class Records(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             rec = R.record(self.ROW, self.CFG, {"models": {"yi": ["x/y", "abc"]}}, {"rid:1005799": "https://x.org/a.mp3"})
             p = R.save(d, rec)
-            self.assertTrue(p.replace("\\", "/").endswith("recordings/rid/1005799/yi-fp16-beam5-b16-vad-repair.json"))
+            self.assertTrue(p.replace("\\", "/").endswith("recordings/rid/1005799/yi-fp16-beam5-b16-vad-words-repair.json"))
             self.assertEqual(R.check(p), rec)
             R.save(d, {**rec, "words": 99})
             self.assertEqual(R.check(p)["words"], 3)
+            with self.assertRaises(ValueError):      # a word without its time
+                R.check(R.save(d + "/2", {**rec, "segments": [rec["segments"][0][:7] + [[0, 50, 90]], rec["segments"][1]]}))
             q = [{"qid": "rid:1005799", "models": ["he", "yi"]}]
             self.assertEqual(R.done(d, q, R.settings_id(self.CFG)), {("rid:1005799", "yi")})
             self.assertEqual(R.done(d, q, "other"), set())
@@ -295,7 +319,7 @@ class Home(unittest.TestCase):
         ok = self.run.bring_home(box, rdir, {"mode": "bulk", "configs": [{"name": "bulk", **Records.CFG}]}, 5, {},
                                  self.run.time.time() + 60, {})
         recs = [f for _, _, fs in os.walk(os.path.join(self.tmp.name, "recordings")) for f in fs]
-        self.assertEqual(recs, ["yi-fp16-beam5-b16-vad-repair.json"])
+        self.assertEqual(recs, ["yi-fp16-beam5-b16-vad-words-repair.json"])
         with open(loc, "rb") as f:
             self.assertEqual([J.loads(x)["qid"] for x in f], ["rid:1005799"])
         return ok

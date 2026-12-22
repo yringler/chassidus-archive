@@ -2,17 +2,21 @@
 
   <VAST_HOME>/recordings/<src>/<id>/<model>-<settings>.json     (UTF-8, one JSON object, segments one a line)
 
-  format          1
+  format          2 (1 until 2026-12-22: no word times, `flags` was an optional 1 for "decoded again")
   qid, src, id    the recording, as in transcripts/data (rid:<n> -> src "rid": HM items and otzer files)
-  audio           {url, bytes, sha256, duration_s}: the exact file that was heard
+  audio           {url, bytes, sha256, duration_s}: the exact file that was heard; duration_s as decoded
   language        he | yi | en: the language token the model was given
   model           {name, repo, revision}
-  settings        {id, compute, beam, batch, vad, timestamps, align, repair, engine}; `id` is the one in the file name
+  settings        {id, compute, beam, batch, vad, timestamps, words, repair, engine}; `id` is the one in the file name
   date            when it was transcribed (UTC)
-  speech_s, chunks, loops, loops_fixed, words, avg_logprob
+  speech_s, chunks, loops, loops_fixed, chunks_no_times, words, avg_logprob
   segment_fields  names of the columns of `segments`
-  segments        one a phrase (align) or one a 30 s chunk; confidences and ratio are the chunk's:
-                  [start, end, text, avg_logprob, no_speech_prob, compression_ratio(, 1 if decoded again)]
+  segments        one a phrase: [start, end, text, avg_logprob, no_speech_prob, compression_ratio, flags, word_times]
+                  Times are seconds in the file. The confidences and the ratio are those of the 30 s chunk it came from.
+                  flags      1 decoded again after a loop; 2 no word times (alignment failed: the segment is a whole chunk);
+                             4 too many or too few words for its length (singing, noise, invented text)
+                  word_times flat integers, three for each space-separated word of `text`, in order: start (hundredths of a
+                             second after the segment's start), length (hundredths), probability (0-100). [] with flag 2.
 
 A file is written once and never overwritten: another model or setting is another file.
 """
@@ -21,7 +25,7 @@ import os
 import re
 import time
 
-FIELDS = ["start", "end", "text", "avg_logprob", "no_speech_prob", "compression_ratio", "repaired"]
+FIELDS = ["start", "end", "text", "avg_logprob", "no_speech_prob", "compression_ratio", "flags", "word_times"]
 SHORT = {"float16": "fp16", "int8_float16": "int8fp16", "int8": "int8"}
 
 
@@ -29,7 +33,7 @@ def settings_id(cfg):
     """Everything that can change the text, in a file name: fp16-beam5-b16-vad-repair."""
     s = [SHORT.get(cfg["compute"], cfg["compute"]), f"beam{cfg['beam']}", f"b{cfg['batch']}", "vad" if cfg["vad"] else "novad"]
     s += ["ts"] if cfg.get("ts") else []
-    s += ["align"] if cfg.get("align") else []
+    s += ["words"] if cfg.get("align") else []
     s += ["repair"] if cfg.get("repair") else []
     s += [f"first{int(cfg['limit_s'])}s"] if cfg.get("limit_s") else []
     return "-".join(s)
@@ -47,22 +51,24 @@ def record(row, cfg, versions, urls):
     repo, rev = (versions.get("models") or {}).get(row["model"], [None, None])
     src, _, i = row["qid"].partition(":")
     au = row.get("audio") or {}
-    return {"format": 1, "qid": row["qid"], "src": src, "id": int(i),
+    return {"format": 2, "qid": row["qid"], "src": src, "id": int(i),
             "audio": {"url": urls.get(row["qid"]), "bytes": au.get("bytes"), "sha256": au.get("sha256"),
                       "duration_s": row["dur"]},
             "language": row["model"][:2], "model": {"name": row["model"], "repo": repo, "revision": rev},
             "settings": {"id": settings_id(cfg), "compute": cfg["compute"], "beam": cfg["beam"], "batch": cfg["batch"],
-                         "vad": cfg["vad"], "timestamps": bool(cfg.get("ts")), "align": bool(cfg.get("align")),
+                         "vad": cfg["vad"], "timestamps": bool(cfg.get("ts")), "words": bool(cfg.get("align")),
                          "repair": bool(cfg.get("repair")),
                          "engine": f"faster-whisper {versions.get('faster-whisper')}, ctranslate2 {versions.get('ctranslate2')}"},
             "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row.get("at") or time.time())),
             "speech_s": row["speech"], "chunks": row["chunks"], "loops": row["loops"], "loops_fixed": row["fixed"],
+            "chunks_no_times": row.get("no_times", 0),
             "words": row["words"], "avg_logprob": row["avg_logprob"], "segment_fields": FIELDS, "segments": row["segs"]}
 
 
 def dumps(rec):
     head = json.dumps({k: v for k, v in rec.items() if k != "segments"}, ensure_ascii=False)[:-1]
-    body = ",\n".join(json.dumps(s, ensure_ascii=False) for s in rec["segments"])
+    body = ",\n".join(json.dumps(s[:-1], ensure_ascii=False)[:-1] + "," + json.dumps(s[-1], separators=(",", ":")) + "]"
+                      for s in rec["segments"])
     return head + ', "segments": [\n' + body + "\n]}\n"
 
 
@@ -81,7 +87,10 @@ def check(p):
     """Reads a kept file back; raises when it is not whole."""
     with open(p, encoding="utf-8") as f:
         r = json.load(f)
-    if r["format"] != 1 or any(len(s) < 6 for s in r["segments"]) or r["words"] != sum(len(s[2].split()) for s in r["segments"]):
+    bad = r["format"] != 2 or r["words"] != sum(len(s[2].split()) for s in r["segments"])
+    for s in r["segments"]:
+        bad = bad or len(s) != 8 or not s[0] <= s[1] or len(s[7]) != (0 if s[6] & 2 else 3 * len(s[2].split()))
+    if bad:
         raise ValueError("damaged record " + p)
     return r
 

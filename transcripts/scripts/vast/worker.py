@@ -13,7 +13,7 @@ writes text. Everything lives under --dir (default /w):
 One config = one set of settings: procs (processes on the GPU, each with its own model copy), prep (CPU
 processes that decode, find speech and compute mel ahead of them; 0 = each GPU process does its own), batch, beam, compute
 (float16 | int8_float16 | int8), vad (true/false), ts (timestamp tokens inside a 30 s chunk), align
-(times of each phrase, by aligning the finished text to the audio; the text is not changed),
+(the time of every word, by aligning the finished text to the audio; the text is not changed),
 repair (decode looping chunks again), models (only these), limit_s (first seconds of each file).
 
 The decoding is faster-whisper's BatchedInferencePipeline taken apart (same VAD defaults, same chunks,
@@ -47,6 +47,7 @@ EN_PROMPT = ("Chassidus, Tanya, maamar, sicha, farbrengen, the Rebbe, Likkutei S
 DEFAULT_CFG = {"name": "base", "procs": 1, "prep": 0, "batch": 16, "beam": 5, "compute": "float16", "vad": True, "ts": False, "align": False,
                "repair": False, "limit_s": None, "models": None, "max_new": None}
 LOOP_CR = 2.4     # comp_ratio above this, or
+FIXED, NO_TIMES, ODD_RATE = 1, 2, 4    # flags of a segment
 LOOP_REP = 0.3    # repeats above this: a decoding loop
 T0 = time.time()
 
@@ -171,21 +172,53 @@ def decode(path, limit_s=None):
     return a[: int(limit_s * 16000)] if limit_s else a
 
 
-def phrases(words, least=3.0, most=12.0):
-    """[{word, start, end}] of one chunk -> [(start, end, text)]: cut after . ? ! once a phrase is a second long, after a
-    comma or a pause of half a second once it is `least` seconds long, and anywhere at `most`. The texts joined are
-    the chunk's text."""
+def to_file_times(words, meta, sr=16000):
+    """Word times inside a glued chunk -> seconds in the file. A chunk is speech clips with the silence between them left
+    out; each word belongs to the clip its middle falls in and never reaches past that clip, so no word is
+    stretched over a removed pause."""
+    import bisect
+    ends = [0.0]
+    for c in meta["segments"]:
+        ends.append(ends[-1] + (c["end"] - c["start"]) / sr)
+    out, last = [], 0.0
+    for w in words:
+        a, b = w["start"] - meta["offset"], w["end"] - meta["offset"]
+        j = min(max(bisect.bisect_right(ends, (a + b) / 2) - 1, 0), len(ends) - 2)
+        base = meta["segments"][j]["start"] / sr - ends[j]
+        a, b = min(max(a, ends[j]), ends[j + 1]) + base, max(min(b, ends[j + 1]), ends[j]) + base
+        a = max(a, last)
+        last = max(a, b)
+        out.append({"word": w["word"], "start": a, "end": last, "probability": w.get("probability", 0.0)})
+    return out
+
+
+def tokens(words):
+    """Whisper's words regrouped as the space-separated words of the joined text: [[text, start, end, probability], ...]"""
+    text = "".join(w["word"] for w in words)
+    own = [w for w in words for _ in w["word"]]
+    return [[m.group(), own[m.start()]["start"], own[m.end() - 1]["end"],
+             min(w["probability"] for w in own[m.start(): m.end()])] for m in re.finditer(r"\S+", text)]
+
+
+def phrases(toks, least=3.0, most=12.0, gap=1.0):
+    """The words of one chunk (tokens()) cut into phrases: after . ? ! once a phrase is a second long, after a comma or a
+    pause of half a second once it is `least` seconds long, at `most` seconds, and always at a pause of `gap` seconds."""
     out, cur = [], []
-    for i, w in enumerate(words):
-        cur.append(w)
-        n = w["end"] - cur[0]["start"]
-        nxt = words[i + 1] if i + 1 < len(words) else None
-        t = w["word"].rstrip()
-        if nxt is None or n >= most or (n >= 1 and t[-1:] in ".?!") or \
-                (n >= least and (t[-1:] in ",;:" or nxt["start"] - w["end"] > 0.5)):
-            out.append((cur[0]["start"], w["end"], "".join(x["word"] for x in cur)))
+    for i, t in enumerate(toks):
+        cur.append(t)
+        n = t[2] - cur[0][1]
+        nxt = toks[i + 1] if i + 1 < len(toks) else None
+        pause = nxt[1] - t[2] if nxt else 0
+        if nxt is None or pause >= gap or n >= most or (n >= 1 and t[0][-1:] in ".?!") or \
+                (n >= least and (t[0][-1:] in ",;:" or pause > 0.5)):
+            out.append(cur)
             cur = []
     return out
+
+
+def odd_rate(n_words, seconds):
+    """Too many or too few words for the time: singing, a loop, or text invented over noise."""
+    return n_words > 7 * max(seconds, 0.3) + 2 or (seconds > 6 and n_words < 0.35 * seconds)
 
 
 def glue(audio, clips, sr=16000, longest=30):
@@ -279,7 +312,6 @@ class Engine:
         return TranscriptionOptions(**kw)
 
     def run(self, prep, name):
-        import bisect
         from faster_whisper.tokenizer import Tokenizer
         model, pipe = self.get(name)
         lang = MODELS[name][1]
@@ -294,9 +326,11 @@ class Engine:
             pipe.last_speech_timestamp = 0.0
             try:
                 return pipe.forward(f, tok, m, o)
-            except (IndexError, ValueError):     # alignment can fail on an odd chunk: keep the text, lose its phrase times
-                if not self.cfg["align"]:
+            except (IndexError, ValueError, TypeError):   # alignment can fail on an odd chunk: find it, keep its text
+                if not o.word_timestamps:
                     raise
+                if len(m) > 1:
+                    return [forward(f[k: k + 1], m[k: k + 1], o)[0] for k in range(len(m))]
                 o.word_timestamps = False
                 try:
                     return pipe.forward(f, tok, m, o)
@@ -325,28 +359,28 @@ class Engine:
                                 s["fixed"] = 1
             fixed = sum(1 for i in loops if not is_loop(whole(out[i])))
             self.st["repair"] += time.time() - t
-        segs = []
+        segs, no_times = [], 0
         for k, group in enumerate(out):
-            ends = [0.0]
-            for c in meta[k]["segments"]:
-                ends.append(ends[-1] + (c["end"] - c["start"]) / 16000)
-
-            def at(x, is_end):
-                """Seconds inside the glued chunk -> seconds in the file."""
-                x = x - meta[k]["offset"]
-                f = bisect.bisect_left if is_end else bisect.bisect_right
-                j = min(max(f(ends, x) - 1, 0), len(ends) - 2)
-                return round(meta[k]["segments"][j]["start"] / 16000 + (x - ends[j]), 2)
             for s in group:
-                cr = round(comp_ratio(s["text"]), 2)       # of the whole chunk, on each of its phrases
-                for a, b, txt in phrases(s["words"]) if s.get("words") else [(s["start"], s["end"], s["text"])]:
-                    if txt.strip():
-                        e = [at(a, False), at(b, True), txt.strip(), round(s["avg_logprob"], 3),
-                             round(s["no_speech_prob"], 3), cr]
-                        segs.append(e + [1] if s.get("fixed") else e)
+                if not s["text"].strip():
+                    continue
+                flag = FIXED if s.get("fixed") else 0
+                conf = [round(s["avg_logprob"], 3), round(s["no_speech_prob"], 3), round(comp_ratio(s["text"]), 2)]
+                if s.get("words"):
+                    for ph in phrases(tokens(to_file_times(s["words"], meta[k]))):
+                        a, b = round(ph[0][1], 2), round(ph[-1][2], 2)
+                        ws = [x for _, u, v, p in ph for x in (round(100 * (u - a)), round(100 * (v - u)), round(100 * p))]
+                        segs.append([a, b, " ".join(t[0] for t in ph), *conf,
+                                     flag | (ODD_RATE if odd_rate(len(ph), b - a) else 0), ws])
+                else:
+                    no_times += 1
+                    # the whole chunk, or with timestamp tokens a piece of it
+                    ends = to_file_times([{"word": "", "start": x, "end": x} for x in (s["start"], s["end"])], meta[k])
+                    segs.append([round(ends[0]["start"], 2), round(ends[1]["end"], 2), s["text"].strip(), *conf,
+                                 flag | NO_TIMES, []])
         w = [max(0.01, s[1] - s[0]) for s in segs]
         return {"dur": round(dur, 1), "speech": round(speech, 1), "chunks": len(chunks), "loops": len(loops),
-                "fixed": fixed, "words": sum(len(s[2].split()) for s in segs),
+                "fixed": fixed, "no_times": no_times, "words": sum(len(s[2].split()) for s in segs),
                 "avg_logprob": round(sum(s[3] * x for s, x in zip(segs, w)) / sum(w), 4) if segs else None,
                 "segs": segs}
 
