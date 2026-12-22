@@ -93,7 +93,7 @@ function facetRender(page: PageSpec, route: RouteConfig, ctx: SiteCtx, facet: st
     // `handoff`: the sefer's section page on that site, where this site has none (Torah Or, Likkutei Torah).
     const ho = typeof p['handoff'] === 'string' ? p['handoff'] : null;
     if (!links && ho) links = sectionLinks(ctx, ho, rs).map((l) => `<a class="ry-back" href="${esc(l.href)}">${l.label}: ${ctx.b({ he: `כל המגידים, לפי מאמר (${num(l.n)})`, en: `every teacher, by maamar (${num(l.n)})` })} <span class="ry-arr" aria-hidden="true">→</span></a>`).join(' ');
-    return { id: secId('w-', k ?? 'none'), label: k ? ctx.subjectHtml(k) : ctx.b({ he: 'בלי ספר', en: 'No sefer' }), count: rs.length, hours: ctx.stats(rs).h, body: seriesBody(ctx, rs), ...(links ? { links } : {}) };
+    return { id: secId('w-', k ?? 'none'), label: k ? ctx.subjectHtml(k) : ctx.b({ he: 'בלי ספר', en: 'No sefer' }), count: rs.length, hours: ctx.stats(rs).h, body: seriesBody(ctx, rs, secId('w-', k ?? 'none')), ...(links ? { links } : {}) };
   });
   const sibs = facetSubjects(ctx, facet);
   const j = sibs.findIndex((x) => x.sid === sid);

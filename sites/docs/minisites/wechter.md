@@ -357,9 +357,9 @@ Done to the owner's note above, once the likkutei-torah site took chasidut.net (
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 569 rows (+35%): 449 with no work, 395 with no language. Replan first (lean: extend `/talks/` and the courses).
+**Taken on 2026-12-22: see "Built 2026-12-22" at the end.** The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site was **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 569 rows (+35%): 449 with no work, 395 with no language. Replan first (lean: extend `/talks/` and the courses).
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built, see the next section)
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 
@@ -392,3 +392,23 @@ New rows by genre: no genre 309 (72 h), maamar 136 (89 h), sicha 45 (33 h), farb
 **Acceptance:** 2,150 rows / 1,090 h, all on a page; 19 courses; `/talks/short/` two pages at most; no failure in `mini/wechter`.
 
 **Effort:** small, about 20 minutes of agent time.
+
+## Built 2026-12-22
+
+Data build `ecb833bca9a7d81a` (commit ca069ac6).
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 1,622 / 831 | 2,150 / 1,090 |
+| Pages / files | 369 / 398 | 395 / 433 |
+
+- The pin and its `sources_note` are gone.
+- **Courses:** a channel playlist is a course only when the data says so (`Series.shape` `course`, `lib.ts` `longCourses`): 4 of them, so 19 courses. The home board and the course pages follow the same rule.
+- **`/talks/short/`** (262 clips, 15 h, two pages) is by channel playlist (new `playlist` level in `site:groups`, for playlists of 3 clips or more), then by year for the rest.
+- **The group index.** The failure was one series in two groups of a page with the same anchor, which made the build think a group was indexed. A series' anchor now carries its group's id (`seriesBody`). The links on `/years/` to a year with a single group land on it now (they had no target).
+- `/year/` links its month names to the 13 month pages, which nothing linked before.
+- The Yiddish page's note no longer says that most chasidut.net classes have no language.
+
+**Acceptance (measured):** 2,150 rows / 1,090 h, all on a page; 19 courses; `/talks/short/` two pages; 0 failures in `mini/wechter`; 433 files.
+
+**Data gaps:** G1 (no `course` on channel rows), G2, 30 new rows with no language.

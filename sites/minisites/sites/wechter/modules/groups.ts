@@ -16,6 +16,7 @@
  *                             "topic"   `topics` (not `tag:`), the row's largest topic, by size
  *                             "month"   the Hebrew month of its `cal` day or month, in the year's order
  *                             "work"    its top-level `work`, by size
+ *                             "playlist"  the @chassidus channel playlist it is in (`series_id`), by size
  *   min?: 3                 smallest group a level other than the last makes
  *   doors?: [{key, label:{he,en}, where?: expr, href?}]   the door level's groups (first match wins; a
  *                           door with no `where` takes every row); `href` (site path) links the group
@@ -31,7 +32,7 @@ import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { level as fwLevel } from '../../../framework/modules/outline';
-import { bySeries, chunkGroups, hebYear, langChips, PAGE_SIZE, RUN_AT, pagePath, pagerHtml, pageTitle, secId, sections, siblings, type Chunk, type Sec } from '../../../framework/modules/util';
+import { bySeries, chunkGroups, hebYear, INDEX_MIN, langChips, PAGE_SIZE, RUN_AT, pagePath, pagerHtml, pageTitle, secId, sectionIndex, sections, siblings, type Chunk, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { oneTeacher, params, seriesLabel, strList, type Params } from './lib';
 import { seriesOrder } from './section';
@@ -105,11 +106,17 @@ function lv(ctx: SiteCtx, name: string, p: Params): Lv {
     };
     case 'topic': return { name, keys: (r) => r.topics.filter((t) => !t.startsWith('tag:')), label: (k) => ctx.subjectHtml(k), order: bySize };
     case 'work': return { name, keys: (r) => r.work.filter((w) => w.startsWith('work:') && !w.includes('/')), label: (k) => ctx.subjectHtml(k), order: bySize };
+    case 'playlist': return {
+      name,
+      keys: (r) => (r.series_id && ctx.model.series.get(r.series_id)?.src === 'ytchassidus' ? [r.series_id] : []),
+      label: (k) => { const s = ctx.model.series.get(k); return s ? seriesLabel(ctx, s).html : k; },
+      order: bySize,
+    };
     case 'month': {
       const m = fwLevel(ctx, 'month');
       return { name, keys: m.keys, label: m.label, order: (a, b) => (m.order ? m.order(a, b) : 0) };
     }
-    default: throw new Error(`site:groups: unknown level "${name}" (door, parsha, taught, topic, work, month)`);
+    default: throw new Error(`site:groups: unknown level "${name}" (door, parsha, taught, topic, work, playlist, month)`);
   }
 }
 
@@ -151,9 +158,10 @@ export function grouped(ctx: SiteCtx, rows: RecordingDetail[], p: Params): { gro
 /**
  * A group's rows: series subheadings (cleaned labels) when they come from two or more series; a group
  * of more than RUN_AT rows from three or more series has its series as closed groups instead (level 3,
- * with an index past 8), so one long group stays a page a reader can take in.
+ * with an index past 8), so one long group stays a page a reader can take in. `within` is the id of the group the
+ * rows sit in: one series can be in two groups of a page, and each needs its own anchor for the indexes to be right.
  */
-export function seriesBody(ctx: SiteCtx, rows: RecordingDetail[]): string {
+export function seriesBody(ctx: SiteCtx, rows: RecordingDetail[], within: string): string {
   const ser = bySeries(rows, ctx);
   if (ser.length < 2) return ctx.list(rows, { toolbar: false });
   const label = (id: string | null) => {
@@ -161,8 +169,9 @@ export function seriesBody(ctx: SiteCtx, rows: RecordingDetail[]): string {
     return s ? seriesLabel(ctx, s).html : ctx.b({ he: 'בלי סדרה', en: 'No series' });
   };
   if (rows.length > RUN_AT && ser.length >= 3) {
-    const secs: Sec[] = ser.map(([id, rs]) => ({ id: secId('s-', id ?? 'none'), label: label(id), count: rs.length, hours: ctx.stats(rs).h, body: ctx.list(rs, { toolbar: false }), level: 3 }));
-    return sections(ctx, secs, { closed: true });
+    const secs: Sec[] = ser.map(([id, rs]) => ({ id: `${within}-${secId('s-', id ?? 'none')}`, label: label(id), count: rs.length, hours: ctx.stats(rs).h, body: ctx.list(rs, { toolbar: false }), level: 3 }));
+    const idx = secs.length > INDEX_MIN ? sectionIndex(ctx, secs, { all: false, id: `${within}-secs-h` }) : '';
+    return idx + sections(ctx, secs, { closed: true, index: 'none' });
   }
   return ser.map(([id, rs]) => `<div class="ms-sub"><h3 class="ms-subhead">${label(id)}</h3>${ctx.list(rs, { toolbar: false })}</div>`).join('');
 }
@@ -233,11 +242,11 @@ const groupsModule: ModuleDef = {
     const secs: Sec[] = d.chunks.map((c) => {
       const more = c.group.href ? `<a class="ry-back" href="${esc(c.group.href)}">${ctx.b({ he: 'לדף שלו', en: 'Its own page' })} <span class="ry-arr" aria-hidden="true">→</span></a>` : '';
       const label = c.cont ? `${c.group.label} <span class="ms-cont">(${ctx.t('continued')})</span>` : c.group.label;
-      return { id: groupId(c.group) + (c.cont ? '-2' : ''), label, count: c.rows.length, hours: ctx.stats(c.rows).h, body: seriesBody(ctx, c.rows), ...(more && !c.cont ? { links: more } : {}) };
+      return { id: groupId(c.group) + (c.cont ? '-2' : ''), label, count: c.rows.length, hours: ctx.stats(c.rows).h, body: seriesBody(ctx, c.rows, groupId(c.group) + (c.cont ? '-2' : '')), ...(more && !c.cont ? { links: more } : {}) };
     });
     const onPage = d.chunks.flatMap((c) => c.rows);
     const bar = onPage.some((r) => r.play) && onPage.length > 1 ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${ctx.t('playAll')}</button></div>` : '';
-    const body = secs.length === 1 && !d.chunks[0]?.cont && d.groups === 1 ? `${bar}${secs[0]?.body ?? ''}` : bar + sections(ctx, secs);
+    const body = secs.length === 1 && !d.chunks[0]?.cont && d.groups === 1 ? `${bar}<div id="${esc(secs[0]?.id ?? '')}">${secs[0]?.body ?? ''}</div>` : bar + sections(ctx, secs);
     const why = d.pages > 1 && d.page === 1
       ? `<p class="ms-note" data-paged-why>${bi(`${num(d.rows.length)} recordings, 200 a page: the groups run on across the two pages.`, `${num(d.rows.length)} הקלטות, 200 בעמוד: הקבוצות ממשיכות בשני העמודים.`)}</p>`
       : '';
