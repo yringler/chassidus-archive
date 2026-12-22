@@ -929,6 +929,30 @@ def archive_farbrengens():
     return out, cluster_of
 
 
+def event_audio(copy_src):
+    """The audio check's verdicts (data/event_audio, event_audio.py) of the groups whose copies are copy_src's
+    (`chasidut` or `yt`), for pairing.event_pairs(audio=): {target source: {frozenset copies: [{'verdict', 'take',
+    'targets', 'met', 'copy_met', 'target_of', 'fuller', 'gid'}]}}, ids as each pipeline keys them (chasidut key, YouTube n,
+    unified rid)."""
+    d = os.path.join(DATA, 'event_audio')
+    out = collections.defaultdict(lambda: collections.defaultdict(list))
+    if not os.path.exists(os.path.join(d, 'manifest.json')):
+        return out
+
+    def nat(f):
+        return int(f[2:], 36) if f[:2] in ('c-', 'y-') else int(f)
+    for r in shards.read_shards(d):
+        if r['copy_src'] != copy_src or r['kind'] == 'extra':
+            continue
+        tof = {nat(q): nat(t) for q, t in r['target_of'].items()}
+        out[r['target_src']][frozenset(map(nat, r['copies']))].append({
+            'verdict': r['verdict'], 'take': {nat(f) for f in r['copies_covered']}, 'target_of': tof,
+            'targets': frozenset(map(nat, r['targets'])), 'met': frozenset(map(nat, r['targets_met'])),
+            'copy_met': {nat(q): frozenset(map(nat, ts)) for q, ts in r['copy_met'].items()},
+            'fuller': r['fuller'], 'gid': r['gid']})
+    return out
+
+
 def event_parts(rows, review, stats):
     """One evening in parts here and whole on HM or otzer (or cut differently): unified pairing.event_pairs (owner,
     2026-12-21: the same event, title and length is the same recording). Copies: this site's farbrengen rows not
@@ -939,6 +963,7 @@ def event_parts(rows, review, stats):
     duplicates.json `checked_different` (every candidate) and hm_pass rows with verdict different. Returns the
     summary; its `to_settle` lists the groups left for later (pairing.EVENT_NEAR, pairing.EVENT_OPEN)."""
     pairing = AR._load('pairing')
+    audio = event_audio('chasidut')
     arch, cluster_of = archive_farbrengens()
     ov = read_json(os.path.join(DATA, 'overrides', 'duplicates.json'), {}) or {}
     apart = {int(k[2:], 36) for ks in (ov.get('checked_different') or {}).values() for k in ks}
@@ -960,7 +985,7 @@ def event_parts(rows, review, stats):
     for src in ('hm', 'otzer'):
         targets = {rid: t for rid, t in arch[src].items() if cluster_of.get(rid, rid) not in joined}
         found = []
-        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found).items():
+        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found, audio=audio[src]).items():
             fits[k].append(dict(g, src=src, tdur=sum(arch[src][t]['dur'] for t in g['targets'])))
         notes += [(src, n) for n in found]
     for k, gs in fits.items():         # an item that fits evenings on both sites, which are not one recording: left
@@ -971,13 +996,13 @@ def event_parts(rows, review, stats):
     for k, g in sorted(out.items()):
         r = by_key[k]
         stats['same_' + (r['same_as_method'] or 'none')] -= 1
-        stats['same_event_parts'] += 1
-        r.update({'same_as_rid': g['target'], 'same_as_rids': g['targets'], 'same_as_method': 'event_parts',
+        stats['same_' + g['method']] += 1
+        r.update({'same_as_rid': g['target'], 'same_as_rids': g['targets'], 'same_as_method': g['method'],
                   'same_as_tier': 'A'})
-        review.append(('event_parts', k, f'{g["copies"]} item(s) of {r["event_key"] or "one evening"} = {g["src"]} '
+        review.append((g['method'], k, f'{g["copies"]} item(s) of {r["event_key"] or "one evening"} = {g["src"]} '
                        f'{",".join(map(str, g["targets"]))}: {g["tdur"]:.0f} s against this side\'s '
-                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}',
-                       g['targets']))
+                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}'
+                       + (f'; audio {g["audio"]}' if g['audio'] else ''), g['targets']))
     groups = {}
     for k, g in out.items():
         groups.setdefault(tuple(g['targets']), (g, []))[1].append(k)
@@ -986,6 +1011,10 @@ def event_parts(rows, review, stats):
                 f'under one (speaker, day, class year), sums of lengths within {pairing.EVENT_TOL:.0%}',
         'items': len(out), 'groups': len(groups),
         'hours': round(sum(by_key[k]['duration_s'] for k in out) / 3600, 1),
+        'by_method': {m: {'items': sum(g['method'] == m for g in out.values()),
+                          'hours': round(sum(by_key[k]['duration_s'] for k, g in out.items() if g['method'] == m) / 3600, 1)}
+                      for m in ('event_audio', 'event_parts')},
+        'audio': dict(sorted(collections.Counter(g['audio'] or 'none' for g, _ in groups.values()).items())),
         'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for t, (_g, ks) in groups.items()).items())),
         'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
         'ambiguous_items': stats['event_parts_ambiguous'],

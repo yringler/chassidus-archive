@@ -295,5 +295,76 @@ class EventParts(unittest.TestCase):                # event_parts (2026-12-21), 
         self.assertEqual(P.assign_parts(['a', 'b'], ['x', 'y'], q, p), {'b': 'x', 'a': 'y'})
 
 
+class EventAudio(unittest.TestCase):                 # event_pairs(audio=), owner 2026-12-22: audio over metadata
+    hm = {12029: ev(47, ['cal:08-18'], 5777, 3153, 1), 12030: ev(47, ['cal:08-18'], 5777, 4784, 2),
+          12031: ev(47, ['cal:08-18'], 5777, 3826, 3)}
+    key = frozenset({10713})
+    T = frozenset({12029, 12030, 12031})
+
+    def c(self, dur=7780):
+        return {10713: ev(47, ['cal:08-18'], 5777, dur)}
+
+    def test_same_over_lengths_and_open(self):       # 34% apart and owner-open, but the audio says same
+        out = P.event_pairs(self.c(), self.hm, audio={self.key: [{'verdict': 'same', 'target_of': {10713: 12030}, 'targets': self.T, 'met': self.T}]})
+        self.assertEqual((out[10713]['method'], out[10713]['target']), ('event_audio', 12030))
+
+    def test_partial_takes_covered_copies(self):     # c-89l is HM #1 + #2: covered, so paired
+        notes = []
+        out = P.event_pairs(self.c(), self.hm, notes=notes,
+                            audio={self.key: [{'verdict': 'partial', 'take': {10713}, 'fuller': 'target',
+                                              'targets': self.T, 'met': frozenset({12029, 12030})}]})
+        self.assertEqual((out[10713]['method'], out[10713]['targets']), ('event_audio', [12029, 12030]))
+        self.assertEqual(notes, [])
+
+    def test_copy_joins_what_its_audio_met(self):     # c-4oh = HM 12462-12463; c-4on holds more than 12464
+        hm = {12462: ev(8, ['cal:01-15'], 5774, 3444, 1), 12463: ev(8, ['cal:01-15'], 5774, 2680, 2),
+              12464: ev(8, ['cal:01-15'], 5774, 4126, 3)}
+        c = {1: ev(8, ['cal:01-15'], 5774, 5416, 1), 2: ev(8, ['cal:01-15'], 5774, 5365, 2)}
+        notes = []
+        out = P.event_pairs(c, hm, notes=notes, audio={frozenset({1, 2}): [{
+            'verdict': 'partial', 'take': {1}, 'fuller': 'copy', 'targets': frozenset(hm), 'met': frozenset(hm),
+            'copy_met': {1: frozenset({12462, 12463}), 2: frozenset({12464})}}]})
+        self.assertEqual(list(out), [1])
+        self.assertEqual(out[1]['targets'], [12462, 12463])
+        self.assertEqual((notes[0]['why'], notes[0]['copies']), ('audio_partial_copy_fuller', [2]))
+
+    def test_check_applies_to_fewer_targets(self):   # y-hw = HM #3, after c-89l took #1 + #2 elsewhere
+        hm = {12031: self.hm[12031]}
+        out = P.event_pairs(self.c(3883), hm, audio={self.key: [{'verdict': 'partial', 'take': {10713},
+                                                                  'fuller': 'target', 'targets': self.T,
+                                                                  'met': frozenset({12031})}]})
+        self.assertEqual((out[10713]['method'], out[10713]['targets']), ('event_audio', [12031]))
+        self.assertEqual(P.event_pairs(self.c(3883), {12030: self.hm[12030]}, audio={self.key: [
+            {'verdict': 'partial', 'take': {10713}, 'fuller': 'target', 'targets': self.T,
+             'met': frozenset({12031})}]}), {})                       # the audio never met #2: no pair
+
+    def test_partial_copy_fuller(self):              # the copy holds more: not hidden, listed for the owner
+        notes = []
+        out = P.event_pairs(self.c(), self.hm, notes=notes,
+                            audio={self.key: [{'verdict': 'partial', 'take': set(), 'fuller': 'copy',
+                                              'targets': self.T, 'met': self.T}]})
+        self.assertEqual(out, {})
+        self.assertEqual([n['why'] for n in notes], ['audio_partial_copy_fuller'])
+
+    def test_different_unpairs(self):                # within 5%, but the audio says not the same recording
+        hm = {k: dict(v, keys=[(47, 'cal:08-18', 5778)]) for k, v in self.hm.items()}
+        c = {10713: ev(47, ['cal:08-18'], 5778, 11700)}
+        self.assertTrue(P.event_pairs(c, hm))
+        notes = []
+        self.assertEqual(P.event_pairs(c, hm, notes=notes, audio={self.key: [{'verdict': 'different', 'targets': self.T, 'met': frozenset()}]}), {})
+        self.assertEqual((notes[0]['why'], notes[0]['audio']), ('audio_different', 'different'))
+
+    def test_unclear_changes_nothing(self):          # paired stays paired (flagged), open stays open
+        hm = {k: dict(v, keys=[(47, 'cal:08-18', 5778)]) for k, v in self.hm.items()}
+        c = {10713: ev(47, ['cal:08-18'], 5778, 11700)}
+        notes = []
+        out = P.event_pairs(c, hm, notes=notes, audio={self.key: [{'verdict': 'unclear', 'targets': self.T, 'met': frozenset()}]})
+        self.assertEqual(out[10713]['method'], 'event_parts')
+        self.assertEqual([n['why'] for n in notes], ['audio_unclear'])
+        notes = []
+        self.assertEqual(P.event_pairs(self.c(), self.hm, notes=notes, audio={self.key: [{'verdict': 'unclear', 'targets': self.T, 'met': frozenset()}]}), {})
+        self.assertEqual([n['why'] for n in notes], ['owner_open'])
+
+
 if __name__ == '__main__':
     unittest.main()

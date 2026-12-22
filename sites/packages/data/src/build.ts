@@ -558,7 +558,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     memberCluster.set(g.id, cid ?? xw.unified_rid);
   }
   // chasidut items the same as an archive recording at tier A (archive_ids `same_as_tier`: `size_otzer_A`, `audio_hm`,
-  // `audio_check`, `event_parts` (one farbrengen cut differently: the part the item overlaps most)):
+  // `audio_check`, `event_parts` (one farbrengen cut differently: the part the item overlaps most), `event_audio` (the
+  // same, confirmed by the whole-file audio check)):
   // they join that recording's cluster, or make one with it (kind `chasidut_match`); the archive recording stays canonical.
   for (const x of rows) {
     const a = x.c?.arch;
@@ -578,7 +579,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   }
   // ytchassidus videos the audio pass found the same as a recording the sites already have (archive_ids `same_as_tier` A:
   // `audio_chasidut`, the copies it did not upload; `audio_hm`, `audio_otzer`, `audio_gurari`, `audio_zichronos`; and
-  // `event_parts`, one farbrengen cut differently, joined to the part it overlaps most): they join
+  // `event_parts`, one farbrengen cut differently, joined to the part it overlaps most; `event_audio`, the same confirmed
+  // by the whole-file audio check): they join
   // that recording's cluster, or make one with it (kind `ytchassidus_match`); the recording they join stays canonical.
   // A new cluster's id is the rid (otzer, HM), 4e6 + the chasidut key, or 5e6 + the video's key (gurari, zichronos).
   const ZKEY = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));
