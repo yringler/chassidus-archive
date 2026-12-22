@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readDataset, readJson, sha256, type Dataset } from './io';
-import type { AudioPolicy, AudioStatus, CalRole, ClassDate, ClassKind, FillMethod, HmEvent, Lesson, Occasion, SiteConfig, StatedDateMethod, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
+import type { AudioPolicy, AudioStatus, CalRole, ClassDate, ClassKind, FillMethod, HemshechPlace, HmEvent, Lesson, Occasion, SiteConfig, StatedDateMethod, TanyaChapter, TanyaCycle, TanyaPortion } from './types';
 
 /**
  * unified `recording_facts/` (data gaps 3, 9, 13, 15, 16, 17; `../unified/docs/recording-facts.md`): per-recording
@@ -201,6 +201,16 @@ export interface USeries {
 }
 
 /** A series id a rule change retired, and the series its recordings are in now (`../unified/data/series_retired.json`; row 26). */
+/** unified `speakers_retired.json`: a speaker id or English name a decision retired. */
+export interface USpeakerRetired {
+  speaker_id: number;
+  name_en: string;
+  to: number;
+  reason: 'merged' | 'renamed';
+  decision: string;
+  by: string;
+}
+
 export interface USeriesRetired {
   ser_id: number;
   to: number | null;
@@ -915,6 +925,8 @@ export interface Ytchassidus {
   items: Dataset<YItem>;
   archiveIds: Dataset<YArchiveIds>;
   series: Dataset<YSeries>;
+  /** The hemshech maamar a video studies (2026-12-22), by unified's placing rule; `n` is the video's key. */
+  hemshechMaamarim: Dataset<{ n: number; hemshech: string; maamar: string | null; method: HemshechPlace['method'] }>;
 }
 
 export interface Crosswalk {
@@ -1058,6 +1070,8 @@ export interface Inputs {
   seriesLinks: Dataset<USeriesLink>;
   /** Row 26: retired series ids (`../unified/data/series_retired.json`); empty when the unified build predates it. */
   seriesRetired: USeriesRetired[];
+  /** 2026-12-22: retired speaker addresses (`../unified/data/speakers_retired.json`); empty when the unified build predates it. */
+  speakersRetired: USpeakerRetired[];
   clusters: Dataset<UCluster>;
   classMatches: Dataset<UClassMatch>;
   otzerMedia: Dataset<OtzerMedia>;
@@ -1143,6 +1157,8 @@ export function loadInputs(sitesRoot: string): Inputs {
     seriesLinks: ds('../unified/data/series_links'),
     seriesRetired: existsSync(join(sitesRoot, '../unified/data/series_retired.json'))
       ? json<{ retired: USeriesRetired[] }>('../unified/data/series_retired.json').retired : [],
+    speakersRetired: existsSync(join(sitesRoot, '../unified/data/speakers_retired.json'))
+      ? json<{ retired: USpeakerRetired[] }>('../unified/data/speakers_retired.json').retired : [],
     clusters: ds('../unified/data/clusters'),
     classMatches: ds('../unified/data/class_matches'),
     otzerMedia: ds('../otzer/data/catalog/media'),
@@ -1188,6 +1204,7 @@ export function loadInputs(sitesRoot: string): Inputs {
       items: optDs('../ytchassidus/data/items'),
       archiveIds: optDs('../ytchassidus/data/archive_ids'),
       series: optDs('../ytchassidus/data/series'),
+      hemshechMaamarim: optDs('../ytchassidus/data/hemshech_maamarim'),
     },
     vocab: { months: cal.months, parshiyos: par.parshiyos, chumashim: par.chumashim, works: works.works, rebbes: rebbes.rebbes },
     otzerTerms: json<OtzerTermsFile>('../otzer/data/taxonomy/terms.json'),

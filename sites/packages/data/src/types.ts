@@ -57,6 +57,8 @@ export const DATA_FILES = {
   courses: 'courses.json',
   /** Series ids no build makes any more and the series their recordings are in now (`RetiredSeries[]`). Added in row 26; absent in older builds and the fixture. */
   seriesRetired: 'series-retired.json',
+  /** Speaker page addresses a decision retired and where the speaker is now (`RetiredSpeaker[]`, 2026-12-22); absent in older builds and the fixture. */
+  speakersRetired: 'speakers-retired.json',
 } as const;
 
 /**
@@ -1364,6 +1366,8 @@ export interface HmEvent {
   name: string | null;
   /** The leaf category the label was taken from. */
   hm_category_id: number;
+  /** Only on Hayom Yom rows on a day of Adar (2026-12-22): the Adar of a regular year, or Adar II, as the HM category titles say; the calendar day is one for both. */
+  adar?: 'regular' | 'second';
 }
 
 /** `Subject.cal_kind`. */
@@ -1461,6 +1465,14 @@ export interface RetiredSeries {
   to: SeriesId;
   since: string;
   rule: string;
+}
+
+/** A speaker page address no build makes any more (unified `speakers_retired.json`, 2026-12-22): `path` was his page, `to` is the page of the speaker who has him now (`merged`) or his own under a new name (`renamed`). */
+export interface RetiredSpeaker {
+  id: SpeakerId;
+  path: string;
+  to: string;
+  reason: 'merged' | 'renamed';
 }
 
 export type SeriesMethod = 'hm_series_label' | 'hm_speaker_work' | 'hm_class' | 'hm_shelf' | 'otzer_group' | 'otzer_subject';

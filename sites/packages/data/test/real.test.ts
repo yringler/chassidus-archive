@@ -31,7 +31,7 @@ function typeOf(path: string): string {
     [DATA_FILES.pieces]: 'Piece[]', [DATA_FILES.clusters]: 'Cluster[]', [DATA_FILES.units]: 'Unit[]',
     [DATA_FILES.hmCategories]: 'HmCategory[]', [DATA_FILES.otzerTerms]: 'OtzerTerm[]', [DATA_FILES.entities]: 'SearchEntity[]',
     [DATA_FILES.luach]: 'Luach', [DATA_FILES.calendarCounts]: 'CalendarCounts', [DATA_FILES.hemshechim]: 'Hemshech[]',
-    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]',
+    [DATA_FILES.tanyaYomi]: 'TanyaYomi', [DATA_FILES.zichronosSubjects]: 'ZichronosSubject[]', [DATA_FILES.courses]: 'Course[]', [DATA_FILES.seriesRetired]: 'RetiredSeries[]', [DATA_FILES.speakersRetired]: 'RetiredSpeaker[]',
   };
   const t = fixed[path];
   if (t) return t;
@@ -141,6 +141,10 @@ describe.skipIf(!haveData)('the real build', () => {
     expect(series.find((s) => s.id === '35234')?.mirror_of).toBe('32259');
     const retired = j<{ id: string; to: string }[]>(DATA_FILES.seriesRetired);
     expect(retired.find((x) => x.id === '51178')?.to).toBe('51185');
+    // 2026-12-22: a merged speaker's page leads to the one who has him now, a renamed one's to his new address
+    const gone = j<{ id: number; path: string; to: string }[]>(DATA_FILES.speakersRetired);
+    expect(gone.find((x) => x.id === 1884)).toMatchObject({ path: '/speakers/1884-rabbi-efraim-piekarski', to: '/speakers/14-reb-ephraim-piekarski-crown-heights' });
+    expect(gone.find((x) => x.id === 14)?.path).toBe('/speakers/14-reb-ephraim-piekarski');
     const pieces = j<Piece[]>(DATA_FILES.pieces);
     expect(pieces.filter((p) => p.sid.startsWith('piece:none:')).every((p) => p.kind === 'category')).toBe(true);
     // pipeline d1-6: a speaker's series label no longer mints a piece upstream (unified/docs/maamarim.md)
