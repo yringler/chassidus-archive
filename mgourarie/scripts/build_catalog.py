@@ -36,12 +36,15 @@ import tables  # noqa: E402
 import project  # noqa: E402
 import unified_link as UL  # noqa: E402
 import derived_fields as DF  # noqa: E402
+sys.path.insert(0, str(MONO / "transcripts" / "scripts"))
+import lang_apply as LA  # noqa: E402  (the audio's spoken language, one rule for every build)
 from structure import load_structure, source_id, HEMSHECH, TANYA  # noqa: E402
 
 BUILT_BY = "mgourarie/scripts/build_catalog.py"
 CHANNEL_TITLE = "Shiurim Bais Levi Yitzchock of Pomona"
 AUDIO_EXT = {"m4a", "mp3", "wav", "ogg", "oga", "opus", "aac"}
 
+LANG_COLS = ["source_id", "language", "language_method", "language_catalog", "language_catalog_method", "language_held"]
 FILE_COLS = [
     "source_id", "source_url", "message_id", "posted_at", "date_ceiling", "caption", "caption_method",
     "original_name", "telegram_media_type", "ext", "size_bytes", "sha256", "source_codec", "source_duration_s",
@@ -240,6 +243,12 @@ def main() -> None:
                 if not r["language"]:
                     r["language"], r["language_method"] = next(iter(langs)), "series_siblings"
                     r["_inferred"].append("language")
+    # the spoken language heard in the audio (transcripts/data/lang/, source `mg`): it wins over the matched gurari row
+    # and the siblings (transcripts/scripts/lang_apply.py). Their value is kept in catalog/language/, not in files/,
+    # whose rows are at the 2,000-character cap
+    print("language from the audio:", dict(LA.apply_rows(rows, "mg", field="language", empty="",
+                                                         id_of=lambda r: tables.hash_key(r["source_id"]))))
+    lang_rows = [{c: r[c] for c in LANG_COLS} for r in rows]
     place_rows = place_in_gurari(rows, gfiles, gfolders)
     # same duration twice (#17/#19): note it
     durs = defaultdict(list)
@@ -296,6 +305,7 @@ def main() -> None:
     tables.write_table(PROJ / "data" / "catalog" / "files", rows, "source_id", BUILT_BY, shard_rows=100)
     tables.write_table(PROJ / "data" / "catalog" / "series", series_rows, "series_key", BUILT_BY, shard_rows=200)
     tables.write_table(PROJ / "data" / "catalog" / "gurari_place", place_rows, "source_id", BUILT_BY, shard_rows=200)
+    tables.write_table(PROJ / "data" / "catalog" / "language", lang_rows, "source_id", BUILT_BY, shard_rows=200)
     exp = PROJ / "data" / "export"
     tables.write_csv(exp / "files.csv", rows, FILE_COLS)
     tables.write_csv(exp / "series.csv", series_rows, SERIES_COLS)

@@ -25,6 +25,8 @@ Names (attribute = list of dicts in key order, or the parsed JSON for small file
     co_nodes         chabadorg/data/nodes              key aid       chabad.org Torah Texts tree nodes (pipeline d1-7)
     cl_nodes         chabadlibrary/data/nodes          key cl_id     chabadlibrary.org tree nodes (pipeline d1-7)
     cl_openings      chabadlibrary/data/openings       key cl_id     first six words of captured maamarim (d1-7)
+    tr_lang          transcripts/data/lang             key key       the spoken language heard in each recording's
+                                                                      audio (OPTIONAL; spoken_lang.apply_audio)
     hb_toc           hebrewbooks/data/hemshech_toc.json    the Kehot מפתח of both hemshechim (pipeline d1-7)
     hb_crosswalk     hebrewbooks/data/vocab_crosswalk.json hemshechim.json entries -> מפתח rows, hand-made (d1-7)
     baras_sync       baras/sync.json                   Rabbi Baras's names (`speaker`), a source teacher (2026-12-21)
@@ -63,6 +65,8 @@ DATASETS = {
     'co_nodes': ('chabadorg/data/nodes', 'aid', True),
     'cl_nodes': ('chabadlibrary/data/nodes', 'cl_id', True),
     'cl_openings': ('chabadlibrary/data/openings', 'cl_id', True),
+    # 2026-12-22: the spoken language heard in the audio (transcripts/; spoken_lang.apply_audio)
+    'tr_lang': ('transcripts/data/lang', 'key', False),
 }
 # name -> (path relative to the repo root, required)
 SMALL = {

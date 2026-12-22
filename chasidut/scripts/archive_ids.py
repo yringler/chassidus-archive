@@ -57,7 +57,8 @@ COLS = ['key', 'kind', 'id', 'unified_speaker_id', 'speaker_method', 'speaker_ti
     'subject_methods', 'subject_method', 'piece_method', 'hemshech_key', 'hemshech_maamar', 'hemshech_method',
     'hemshech_matched', 'area', 'area_method', 'series_key', 'series_method', 'series_pos', 'part_no', 'part_no_method',
     'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
-    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'duration_s', 'quality', 'audio_status',
+    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'spoken_lang_catalog', 'spoken_lang_catalog_method',
+    'spoken_lang_held', 'duration_s', 'quality', 'audio_status',
     'audio_url_method', 'audio_bytes', 'same_as_rid', 'same_as_rids', 'same_as_method', 'same_as_tier',
     'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'pass_cycle', 'pass_course', 'pass_name',
     'pass_name_en', 'course', 'course_key', 'course_method', 'course_join', 'course_name', 'event_key', 'event_method']
@@ -121,9 +122,32 @@ def series_lang(mem, stats):
                 if not r['spoken_lang']:
                     r['spoken_lang'], r['spoken_lang_method'] = lang, 'series_majority'
                     stats['lang_series_majority'] += 1
+    return rows_majority(mem)
+
+
+def rows_majority(mem):
+    """{'lang', 'lang_method'}: the `spoken_lang` of more than half of `mem` (rows_majority), else none."""
+    c = collections.Counter(r['spoken_lang'] for r in mem if r['spoken_lang'])
+    if c:
+        lang, n = c.most_common(1)[0]
         if n * 2 > len(mem):
             return {'lang': lang, 'lang_method': 'rows_majority'}
     return {'lang': None, 'lang_method': ''}
+
+
+def apply_audio_lang(rows, series, src, stats):
+    """The audio's spoken language (transcripts/data/lang/, `src` cn or yt, keyed by the row's `key`) over every rule
+    and the audio check, not over owner_override (transcripts/scripts/lang_apply.py: audio wins, owner 2026-12-21;
+    the rules' value kept in spoken_lang_catalog). Then each series' language again from its rows."""
+    sys.path.insert(0, os.path.join(MONO, 'transcripts', 'scripts'))
+    import lang_apply
+    for k, v in lang_apply.apply_rows(rows, src, id_field='key', empty='').items():
+        stats['langaudio_' + k] += v
+    by_sk = collections.defaultdict(list)
+    for r in rows:
+        by_sk[r['series_key']].append(r)
+    for s in series:
+        s.update(rows_majority(by_sk.get(s['series_key'], [])))
 
 
 def deepest_work(sids):
@@ -792,6 +816,7 @@ def build():
         })
     series.sort(key=lambda s: s['key'])
     assert len({s['key'] for s in series}) == len(series), 'series key collision'
+    apply_audio_lang(rows, series, 'cn', stats)      # the audio's language, last: it wins over the rules above
     # one person's spellings of an unmatched name show as one (archive_rules.group_names): `speaker_name` the name to
     # show, `speaker_title` the row's own spelling; method title_name_grouped where the two differ
     name_rows = collections.Counter(r['speaker_name'] for r in rows if r['speaker_name'])
@@ -863,6 +888,9 @@ def build():
         'unknown_sids_dropped': dict(gaps.most_common(30)),
         'date_method': {k[5:]: v for k, v in sorted(stats.items()) if k.startswith('date_')},
         'spoken_lang_method': {k[5:]: v for k, v in sorted(stats.items()) if k.startswith('lang_')},
+        # after the audio (apply_audio_lang): what the rows carry, and what the audio did
+        'spoken_lang_method_final': dict(sorted(collections.Counter(r['spoken_lang_method'] or 'none' for r in rows).items())),
+        'spoken_lang_audio': {k[10:]: v for k, v in sorted(stats.items()) if k.startswith('langaudio_')},
         'spoken_lang': dict(sorted(collections.Counter(r['spoken_lang'] or 'none' for r in rows).items())),
         'same_as': {k[5:]: {'items': v, 'hours': round(sum(hours[r['key']] for r in rows
                                                             if (r['same_as_method'] or 'none') == k[5:]), 1)}
@@ -929,6 +957,30 @@ def archive_farbrengens():
     return out, cluster_of
 
 
+def event_audio(copy_src):
+    """The audio check's verdicts (data/event_audio, event_audio.py) of the groups whose copies are copy_src's
+    (`chasidut` or `yt`), for pairing.event_pairs(audio=): {target source: {frozenset copies: [{'verdict', 'take',
+    'targets', 'met', 'copy_met', 'target_of', 'fuller', 'gid'}]}}, ids as each pipeline keys them (chasidut key, YouTube n,
+    unified rid)."""
+    d = os.path.join(DATA, 'event_audio')
+    out = collections.defaultdict(lambda: collections.defaultdict(list))
+    if not os.path.exists(os.path.join(d, 'manifest.json')):
+        return out
+
+    def nat(f):
+        return int(f[2:], 36) if f[:2] in ('c-', 'y-') else int(f)
+    for r in shards.read_shards(d):
+        if r['copy_src'] != copy_src or r['kind'] == 'extra':
+            continue
+        tof = {nat(q): nat(t) for q, t in r['target_of'].items()}
+        out[r['target_src']][frozenset(map(nat, r['copies']))].append({
+            'verdict': r['verdict'], 'take': {nat(f) for f in r['copies_covered']}, 'target_of': tof,
+            'targets': frozenset(map(nat, r['targets'])), 'met': frozenset(map(nat, r['targets_met'])),
+            'copy_met': {nat(q): frozenset(map(nat, ts)) for q, ts in r['copy_met'].items()},
+            'fuller': r['fuller'], 'gid': r['gid']})
+    return out
+
+
 def event_parts(rows, review, stats):
     """One evening in parts here and whole on HM or otzer (or cut differently): unified pairing.event_pairs (owner,
     2026-12-21: the same event, title and length is the same recording). Copies: this site's farbrengen rows not
@@ -939,6 +991,7 @@ def event_parts(rows, review, stats):
     duplicates.json `checked_different` (every candidate) and hm_pass rows with verdict different. Returns the
     summary; its `to_settle` lists the groups left for later (pairing.EVENT_NEAR, pairing.EVENT_OPEN)."""
     pairing = AR._load('pairing')
+    audio = event_audio('chasidut')
     arch, cluster_of = archive_farbrengens()
     ov = read_json(os.path.join(DATA, 'overrides', 'duplicates.json'), {}) or {}
     apart = {int(k[2:], 36) for ks in (ov.get('checked_different') or {}).values() for k in ks}
@@ -960,7 +1013,7 @@ def event_parts(rows, review, stats):
     for src in ('hm', 'otzer'):
         targets = {rid: t for rid, t in arch[src].items() if cluster_of.get(rid, rid) not in joined}
         found = []
-        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found).items():
+        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found, audio=audio[src]).items():
             fits[k].append(dict(g, src=src, tdur=sum(arch[src][t]['dur'] for t in g['targets'])))
         notes += [(src, n) for n in found]
     for k, gs in fits.items():         # an item that fits evenings on both sites, which are not one recording: left
@@ -971,13 +1024,13 @@ def event_parts(rows, review, stats):
     for k, g in sorted(out.items()):
         r = by_key[k]
         stats['same_' + (r['same_as_method'] or 'none')] -= 1
-        stats['same_event_parts'] += 1
-        r.update({'same_as_rid': g['target'], 'same_as_rids': g['targets'], 'same_as_method': 'event_parts',
+        stats['same_' + g['method']] += 1
+        r.update({'same_as_rid': g['target'], 'same_as_rids': g['targets'], 'same_as_method': g['method'],
                   'same_as_tier': 'A'})
-        review.append(('event_parts', k, f'{g["copies"]} item(s) of {r["event_key"] or "one evening"} = {g["src"]} '
+        review.append((g['method'], k, f'{g["copies"]} item(s) of {r["event_key"] or "one evening"} = {g["src"]} '
                        f'{",".join(map(str, g["targets"]))}: {g["tdur"]:.0f} s against this side\'s '
-                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}',
-                       g['targets']))
+                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}'
+                       + (f'; audio {g["audio"]}' if g['audio'] else ''), g['targets']))
     groups = {}
     for k, g in out.items():
         groups.setdefault(tuple(g['targets']), (g, []))[1].append(k)
@@ -986,6 +1039,10 @@ def event_parts(rows, review, stats):
                 f'under one (speaker, day, class year), sums of lengths within {pairing.EVENT_TOL:.0%}',
         'items': len(out), 'groups': len(groups),
         'hours': round(sum(by_key[k]['duration_s'] for k in out) / 3600, 1),
+        'by_method': {m: {'items': sum(g['method'] == m for g in out.values()),
+                          'hours': round(sum(by_key[k]['duration_s'] for k, g in out.items() if g['method'] == m) / 3600, 1)}
+                      for m in ('event_audio', 'event_parts')},
+        'audio': dict(sorted(collections.Counter(g['audio'] or 'none' for g, _ in groups.values()).items())),
         'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for t, (_g, ks) in groups.items()).items())),
         'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
         'ambiguous_items': stats['event_parts_ambiguous'],

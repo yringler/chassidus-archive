@@ -648,7 +648,9 @@ export interface RecordingDetail {
    * How `spoken_lang` is known (unified `recordings.spoken_lang_method`, data-gaps gap 14): `otzer_lang` (the
    * otzer class's language term), `hm_library_en` (an item in HM's English Library), `otzer_match` (an HM item
    * matched at tier A to otzer files that agree), `override` (a hand decision); null with `spoken_lang` null
-   * (HM's Yiddish library also holds Hebrew classes, so it names no language). Teacher and zichronos rows: null.
+   * (HM's Yiddish library also holds Hebrew classes, so it names no language); `audio_lid`, `audio_tiebreak`,
+   * `audio_lid_v3`: heard in the audio (../transcripts/data/lang/, 2026-12-22), over every label but an owner's
+   * decision. Teacher and zichronos rows: their catalog's language and method (2026-12-22; null before).
    * Absent in the fixture (older than the field).
    */
   spoken_lang_method?: SpokenLangMethod | null;
@@ -843,7 +845,7 @@ export interface YtchassidusFields {
   /** `ok` (an R2 copy: `play`), `copy` (a copy of a chasidut.net item: plays from it), `none`. */
   audio_status: string;
   audio_url_method: 'r2_staging' | null;
-  /** The recording the audio pass found this video the same as: tier A clustered (`audio_<src>`), tier B recorded only (`audio_<src>_unclear`); or, method `event_parts` (tier A, 2026-12-21), one farbrengen in parts on one side and whole or cut differently on the other, `id` the part it overlaps most. */
+  /** The recording the audio pass found this video the same as: tier A clustered (`audio_<src>`), tier B recorded only (`audio_<src>_unclear`); or, method `event_parts` (tier A, 2026-12-21), one farbrengen in parts on one side and whole or cut differently on the other, `id` the part it overlaps most; `event_audio` (tier A, 2026-12-22), the same confirmed by the whole-file audio check. */
   same_as: { src: string; id: number; rid: number | null; method: string; tier: 'A' | 'B'; score: number | null } | null;
 }
 
@@ -893,7 +895,7 @@ export interface ChasidutFields {
   /** `ok` (copied to R2: `play` is ../chasidut/data/r2 `public_url`), `pending` (not copied yet: no `play`, the row links to its page). */
   audio_status: string;
   audio_url_method: 'r2_upload' | null;
-  /** The archive recording this item is the same as, and how that is known (`size_otzer_A`, `audio_hm`, `audio_check`, `owner_override`, `event_parts` cluster: tier A; `size_otzer_B`, `duration_run`, `audio_hm_unclear`: tier B, not clustered). `event_parts` (2026-12-21, unified pairing.event_pairs): one farbrengen in parts on one side and whole or cut differently on the other; `rid` is the part this item overlaps most, `rids` every part. */
+  /** The archive recording this item is the same as, and how that is known (`size_otzer_A`, `audio_hm`, `audio_check`, `owner_override`, `event_parts` cluster: tier A; `size_otzer_B`, `duration_run`, `audio_hm_unclear`: tier B, not clustered). `event_parts` (2026-12-21, unified pairing.event_pairs): one farbrengen in parts on one side and whole or cut differently on the other; `rid` is the part this item overlaps most, `rids` every part. `event_audio` (2026-12-22, chasidut event_audio.py): the same, confirmed by the whole-file audio check; `rids` the parts its audio met. */
   same_as: { rid: number; rids: number[]; method: string; tier: 'A' | 'B' } | null;
 }
 
@@ -1106,7 +1108,13 @@ export type SpokenLangMethod = 'otzer_lang' | 'hm_library_en' | 'otzer_match' | 
   // 2026-12-17: the series' language for a row with none (`series_majority`); ../chasidut/data/overrides/spoken_lang.json
   | 'series_majority' | 'owner_override' | 'audio_check'
   // 2026-12-21, ytchassidus rows (../ytchassidus/data/README.md archive_ids `spoken_lang_method`)
-  | 'playlist_map' | 'playlist_language_word' | 'youtube_de_nl' | 'youtube_en_latin_title' | 'chasidut_match';
+  | 'playlist_map' | 'playlist_language_word' | 'youtube_de_nl' | 'youtube_en_latin_title' | 'chasidut_match'
+  // 2026-12-22: heard in the audio (../transcripts/data/lang/, transcripts/scripts/lang_apply.py), which wins over the
+  // labels and rules above but not over an owner's decision for the recording
+  | 'audio_lid' | 'audio_tiebreak' | 'audio_lid_v3'
+  // 2026-12-22, teacher and zichronos rows: their catalogs' language (gurari/baras `language_method`, mgourarie,
+  // ../zichronos/data/recordings `lang_method`)
+  | 'folder_name' | 'inferred' | 'gurari_row' | 'series_siblings' | 'source' | 'default_en';
 
 export interface Speaker {
   id: SpeakerId;

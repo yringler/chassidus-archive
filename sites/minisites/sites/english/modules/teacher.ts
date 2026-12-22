@@ -12,17 +12,25 @@
  * each count opening a page of exactly those classes, series by series; classes of no sefer stay
  * on the teacher's page under series subheadings (framework/modules/outline.ts; a sefer page over
  * 400 rows is outlined again by part, then by series).
- * params (site:teacher): outline? (levels after the sefer; default ["part", "series"]).
+ * A teacher whose own site lists his classes (`own_site`) gets a page of his subjects there instead (ownsite.ts, owner
+ * decision 2026-12-22). When most of a teacher's series hold one class, those classes are joined in one group.
+ * params (site:teacher): own_site?: {<speaker id>: slug}; sites?: {<speaker id>: "/<slug>/"} (a link to his own site); outline? (levels after the sefer; default ["part", "series"]).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type PageSpec, type SiteCtx } from '../../../build/context';
 import { hours, num } from '../../../framework/shared/format';
 import course from '../../../framework/modules/course/index';
 import { isOutline, outlineHtml, outlineLevels, outlinePages, type Level, type OutlinePage } from '../../../framework/modules/outline';
-import { bySeries, bySpeaker, chunkGroups, pagePath, PAGE_SIZE, pageTitle, seriesTitle, sortInClass } from '../../../framework/modules/util';
+import { bySeries, bySpeaker, chunkGroups, group, pagePath, PAGE_SIZE, pageTitle, seriesTitle, sortInClass } from '../../../framework/modules/util';
 import { ELSEWHERE, NOT_ELSEWHERE, teaches, withPagedWhy, type Link } from './lib';
+import { ownDoors } from './ownsite';
+import { unnamedRows } from './unnamed';
+
+/** The teachers' page shows a teacher of this many classes openly, the others in two closed groups. */
+const MAIN = 20;
 
 interface TeacherData { id: number; cp: unknown; rows: RecordingDetail[]; all: RecordingDetail[]; top: boolean }
+interface OwnData { own: string; id: number; all: RecordingDetail[] }
 interface Stamp { id: number; all: RecordingDetail[] }
 
 /** The sefer level: a row's top-level works (`work:tanya` for `work:tanya/likkutei_amarim` or a Tanya chapter). */
@@ -41,12 +49,16 @@ function seferLevel(ctx: SiteCtx): Level {
 }
 
 function parts(ctx: SiteCtx, rows: RecordingDetail[]): { title: string; rows: RecordingDetail[] }[] {
-  return bySeries(rows).map(([sid, xs]) => {
+  const all = bySeries(rows);
+  const lone = all.filter(([, xs]) => xs.length === 1);
+  const fold = lone.length >= 4 && lone.length * 2 > all.length;
+  const joined = fold ? [{ title: ctx.b({ en: 'Single classes', he: 'שיעורים בודדים' }), rows: lone.flatMap(([, xs]) => xs) }] : [];
+  return [...all.filter(([, xs]) => !fold || xs.length > 1).map(([sid, xs]) => {
     const s = sid ? ctx.model.series.get(sid) : undefined;
     const order = s ? new Map(s.r.map((o, i) => [o, i])) : null;
     const sorted = order ? [...xs].sort((a, b) => (order.get(a.o) ?? 1e9) - (order.get(b.o) ?? 1e9)) : sortInClass(xs);
     return { title: s ? seriesTitle(ctx, s) : ctx.t('other'), rows: sorted };
-  });
+  }), ...joined];
 }
 
 /** Links to the sibling sites that hold the rest of a teacher's English classes. */
@@ -57,6 +69,8 @@ function elsewhere(ctx: SiteCtx, id: number, all: RecordingDetail[]): Link[] {
   const dt = ctx.filter(all, ELSEWHERE.dailyTanya).length;
   if (dt) out.push({ href: '/yomi/tanya/', label: { en: `${num(dt)} daily Tanya classes, one for each day, on the daily-study site`, he: `${num(dt)} שיעורים בתניא היומי, באתר הלימוד היומי` } });
   if (all.some((r) => r.src === 'gurari')) out.push({ href: '/gurari/', label: { en: 'His own site, with his Yiddish classes too', he: 'האתר שלו, גם עם השיעורים ביידיש' } });
+  const own = (ctx.routes.find((r) => r.module === 'site:teacher')?.params?.['sites'] as Record<string, string> | undefined)?.[id];
+  if (own) out.push({ href: own, label: { en: 'His own site in this collection', he: 'האתר שלו באוסף' } });
   if (all.some((r) => r.src === 'baras')) out.push({ href: '/baras/', label: { en: 'His own site, class by class', he: 'האתר שלו' } });
   return out;
 }
@@ -67,14 +81,30 @@ function teachesLine(ctx: SiteCtx, rows: RecordingDetail[]): string {
   return `<span class="t-teaches"><span class="ui-en">Teaches: </span><span class="ui-he" lang="he" dir="rtl">מלמד: </span>${t.map((x) => ctx.b(x.label)).join(', ')}</span>`;
 }
 
+/** The page of a teacher whose classes are on his own site: his subjects there. */
+function ownPage(ctx: SiteCtx, d: OwnData): string {
+  const { html, rows } = ownDoors(ctx, d.own);
+  const say = ctx.b({
+    en: `He has a site of his own in this collection, and his classes are arranged there, ${num(rows.length)} recordings in all. Pick a subject to open it on his site. His classes also come up here under the time of year, the farbrengens and the topics.`,
+    he: `יש לו אתר משלו באוסף, ושם השיעורים שלו מסודרים, ${num(rows.length)} הקלטות בסך הכול. בחרו נושא והוא ייפתח באתר שלו. השיעורים מופיעים גם כאן: לפי הזמן בשנה, בהתוועדויות ובנושאים.`,
+  });
+  return `${pageHead(ctx, ctx.speakerHtml(d.id), `${ctx.statsHtml(d.all)} ${ctx.b({ en: 'in English', he: 'באנגלית' })}`)}<p class="t-line">${teachesLine(ctx, d.all)}</p><p class="page-intro">${say}</p><p><a class="ms-btn" href="/${esc(d.own)}/">${ctx.b({ en: 'Open his site', he: 'לאתר שלו' })} <span class="ms-arr" aria-hidden="true">→</span></a></p>${html}`;
+}
+
 export const teacher: ModuleDef = {
   name: 'site:teacher',
   pages(route, ctx) {
     if (!route.path.includes(':speaker')) throw new Error('site:teacher needs :speaker in the route');
     const size = PAGE_SIZE;
     const out: PageSpec[] = [];
+    const own = (route.params?.['own_site'] ?? {}) as Record<string, string>;
     for (const [id, all] of bySpeaker(ctx.rows)) {
       if (id === null) continue;
+      if (own[id]) {
+        const n = ctx.speakerPair(id);
+        out.push({ path: route.path.replace(':speaker', String(id)), vars: { speaker: String(id) }, title: { en: n?.[1] ?? String(id), he: n?.[0] ?? String(id) }, data: { own: own[id], id, all } satisfies OwnData });
+        continue;
+      }
       const rows = ctx.filter(all, NOT_ELSEWHERE);
       const ps = parts(ctx, rows);
       const base = route.path.replace(':speaker', String(id));
@@ -106,6 +136,7 @@ export const teacher: ModuleDef = {
     return out;
   },
   render(page, route, ctx) {
+    if ((page.data as OwnData).own) return ownPage(ctx, page.data as OwnData);
     if (isOutline(page.data)) {
       // The outline of a long list: the teacher's head, what he teaches, the links elsewhere,
       // then the sefarim (parts, series) with counts.
@@ -138,14 +169,23 @@ export const teachers: ModuleDef = {
     return [{ path: route.path, vars: {}, title: route.title ?? { en: 'Teachers', he: 'מגידי שיעור' } }];
   },
   render(page, _route, ctx) {
-    const items = bySpeaker(ctx.rows).filter(([id]) => id !== null).map(([id, rs]) => {
+    const cards = (list: [number | null, RecordingDetail[]][]) => `<ul class="ms-people t-grid">${list.map(([id, rs]) => {
       const href = `${ctx.base}/teachers/${id}/`;
       const h = hours(rs.reduce((a, r) => a + (r.duration_s ?? 0), 0));
       const meta = `<span class="ms-person-meta"><span class="ms-n">${num(rs.length)}</span> ${ctx.t('recordings')}${h > 0 ? ` · ${num(h)} ${ctx.t('hours')}` : ''}</span>`;
       return `<li class="ms-person"><a href="${esc(href)}"><span class="ms-person-n">${ctx.speakerHtml(id)}</span>${meta}${teachesLine(ctx, rs)}</a></li>`;
-    });
+    }).join('')}</ul>`;
+    const all = bySpeaker(ctx.rows).filter(([id]) => id !== null);
+    const some = all.filter(([, rs]) => rs.length < MAIN && rs.length >= 4);
+    const few = all.filter(([, rs]) => rs.length < 4);
+    const none = unnamedRows(ctx);
+    const noneHref = ctx.href('site:unnamed');
+    const items = cards(all.filter(([, rs]) => rs.length >= MAIN))
+      + group(ctx.b({ en: `Teachers with 4 to ${MAIN - 1} classes`, he: `מגידי שיעור עם 4 עד ${MAIN - 1} שיעורים` }), cards(some), { open: false, count: some.length, id: 'some' })
+      + group(ctx.b({ en: 'Teachers with one to three classes', he: 'מגידי שיעור עם שיעור אחד עד שלושה' }), cards(few), { open: false, count: few.length, id: 'few' })
+      + (none.length && noneHref ? `<p><a href="${esc(noneHref)}">${ctx.b({ en: 'Classes whose teacher is not named', he: 'שיעורים ששם מגיד השיעור לא צוין' })} <span class="ms-n">${num(none.length)}</span> <span class="ms-arr" aria-hidden="true">→</span></a></p>` : '');
     const intro = `<p class="page-intro"><span class="ui-en">Every teacher here teaches in English. Pick a name to see all of his classes, series by series.</span><span class="ui-he" lang="he" dir="rtl">כל מגידי השיעור כאן מלמדים באנגלית. בחרו שם כדי לראות את כל השיעורים שלו, סדרה אחר סדרה.</span></p>`;
-    return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(ctx.rows, true))}${intro}<ul class="ms-people t-grid">${items.join('')}</ul>`;
+    return `${pageHead(ctx, ctx.b(page.title), ctx.statsHtml(ctx.rows, true))}${intro}${items}`;
   },
 };
 

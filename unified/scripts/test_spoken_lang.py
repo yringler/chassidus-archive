@@ -58,6 +58,33 @@ def test_fill():
     assert rows[0]['spoken_lang'] is None                     # the input rows are not changed
 
 
+def test_apply_audio():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                    'transcripts', 'scripts'))
+    audio = [{'src': 'hm', 'src_id': 5, 'spoken_lang': 'he', 'spoken_lang_method': 'audio_lid'},
+             {'src': 'hm', 'src_id': 6, 'spoken_lang': 'en', 'spoken_lang_method': 'audio_tiebreak'},
+             {'src': 'hm', 'src_id': 7, 'spoken_lang': None, 'spoken_lang_method': None},
+             {'src': 'otzer', 'src_id': 1000001, 'spoken_lang': 'he', 'spoken_lang_method': 'audio_lid'},
+             {'src': 'otzer', 'src_id': 1000002, 'spoken_lang': 'yi', 'spoken_lang_method': 'audio_lid_v3'}]
+    rows = [
+        {'rid': 5, 'src': 'hm', 'spoken_lang': 'yi', 'spoken_lang_method': 'otzer_match', 'x': 1},   # held
+        {'rid': 6, 'src': 'hm', 'spoken_lang': None, 'spoken_lang_method': None, 'x': 1},            # new
+        {'rid': 7, 'src': 'hm', 'spoken_lang': 'en', 'spoken_lang_method': 'hm_library_en', 'x': 1},  # no audio
+        {'rid': 1000001, 'src': 'otzer', 'spoken_lang': 'he', 'spoken_lang_method': 'override', 'x': 2},  # owner
+        {'rid': 1000002, 'src': 'otzer', 'spoken_lang': 'he', 'spoken_lang_method': 'otzer_lang', 'x': 2},  # audio
+    ]
+    ctx = Ctx([])
+    ctx.inputs = type('I', (), {'tr_lang': audio})()
+    SL.apply_audio(ctx, rows)
+    assert [(r['spoken_lang'], r['spoken_lang_method'], r['spoken_lang_catalog'], r['spoken_lang_held'])
+            for r in rows] == [('yi', 'otzer_match', 'yi', True), ('en', 'audio_tiebreak', None, False),
+                               ('en', 'hm_library_en', 'en', False), ('he', 'override', 'he', False),
+                               ('yi', 'audio_lid_v3', 'he', False)]
+    assert list(rows[0]) == ['rid', 'src', 'spoken_lang', 'spoken_lang_method', 'spoken_lang_catalog',
+                             'spoken_lang_catalog_method', 'spoken_lang_held', 'x']
+    assert ctx.facts['spoken_lang_audio_hm_held'] == 1 and ctx.facts['spoken_lang_audio_otzer_owner'] == 1
+
+
 if __name__ == '__main__':
     n = 0
     for k, f in sorted(globals().items()):

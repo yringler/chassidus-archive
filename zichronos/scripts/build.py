@@ -17,6 +17,8 @@ DATA = os.path.join(PROJ, 'data')
 sys.path.insert(0, os.path.join(os.path.dirname(PROJ), 'otzer', 'scripts'))
 sys.path.insert(0, HERE)
 import rules as R  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(PROJ), 'transcripts', 'scripts'))
+import lang_apply as LA  # noqa: E402  (the audio's spoken language, one rule for every build)
 import shards  # noqa: E402
 
 SITE = 'https://zichronos.app'
@@ -232,6 +234,13 @@ def build():
                 ('piece_method', ('derived_exact_at' if all(m == 'derived_exact_at' for _, m in got) else 'derived_nearest_at') if got else ''),
             ]))
 
+    # the spoken language heard in the audio (transcripts/data/lang/, source `zi`): it wins over the source's `lang`
+    # and the English default (transcripts/scripts/lang_apply.py), which are kept in archive_ids/ `lang_catalog`
+    # (recordings/ lines are at the cap)
+    print('language from the audio:', dict(LA.apply_rows(rec_rows, 'zi', field='lang', empty='')))
+    trace = {r['key']: [(c, r.pop(c)) for c in ('lang_catalog', 'lang_catalog_method', 'lang_held')] for r in rec_rows}
+    for a in arch_rows:
+        a.update(trace[a['key']])
     for rows in (rec_rows, inst_rows, subj_rows, ref_rows, arch_rows):
         rows.sort(key=lambda r: r['key'])
         assert len({r['key'] for r in rows}) == len(rows), 'hash key collision'

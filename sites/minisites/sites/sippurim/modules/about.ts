@@ -3,11 +3,12 @@
  * lineage order with prev/next along the chain; every other story (minor persons, stories
  * about no one in particular) shares one "more" page. Groups are the tellers, stories in
  * series order (#1, #2, #3).
- * path: /about/:person/   params: min?: 3
+ * People's memories are on /memories/ instead (lib.memoryOf).
+ * path: /about/:person/   params: min?: 3; more_playlists?: [the channel's playlist numbers that get a group of their own on "more"]
  */
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { langChips, numParam, PAGE_SIZE, type Params } from '../../../framework/modules/util';
-import { byPerson, byTeller, chainIndex, OTHER, pageGroups, renderGroups, shardName, storyStats, textFilter, type GroupPage, type Row } from './lib';
+import { byPerson, byTeller, chainIndex, memoryOf, OTHER, pageGroups, renderGroups, shardName, storyStats, textFilter, type GroupPage, type Row } from './lib';
 
 export const MORE = 'more';
 
@@ -23,7 +24,7 @@ export function persons(ctx: SiteCtx, min: number): { main: Who[]; more: Row[] }
       .sort((a, b) => chainIndex(a[0]) - chainIndex(b[0]) || b[1].length - a[1].length)
       .map(([sid, rows]) => ({ sid, rows }));
     const has = new Set(main.flatMap((w) => w.rows.map((r) => r.id)));
-    const more = ctx.rows.filter((r) => !has.has(r.id));
+    const more = ctx.rows.filter((r) => !has.has(r.id) && !memoryOf(ctx, r));
     return { main, more };
   });
 }
@@ -40,7 +41,7 @@ const about: ModuleDef = {
       const title = { he: s?.label_he ?? key, en: s?.label_en ?? s?.label_he ?? key };
       return pageGroups(ctx, route.path.replace(':person', key), title, { person: key }, byTeller(ctx, w.rows), size);
     });
-    if (more.length) out.push(...pageGroups(ctx, route.path.replace(':person', MORE), OTHER, { person: MORE }, byPerson(ctx, more, true), size));
+    if (more.length) out.push(...pageGroups(ctx, route.path.replace(':person', MORE), OTHER, { person: MORE }, byPerson(ctx, more, true, (p['more_playlists'] ?? []) as number[]), size));
     return out;
   },
   render(page, route, ctx) {

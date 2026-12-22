@@ -9,7 +9,7 @@
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 139
+   "pages": 156
   },
   {
    "href": "/hemshechim/",
@@ -558,18 +558,2335 @@
    "pages": 1
   },
   {
+   "href": "/yomi/d/01-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/01-30/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/02-30/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/03-30/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/04-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/05-30/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/06-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/07-30/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/08-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/09-30/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/10-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-11/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-29/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/11-30/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-01/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-02/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-03/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-04/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-05/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-06/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-07/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-08/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-09/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-10/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-12/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-13/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-14/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-15/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-16/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-17/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-18/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-19/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-20/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-21/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-22/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-23/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-24/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-25/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-26/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-27/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/d/12-28/#card-hayomyom",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/01/",
+   "from": [
+    "/reb-leibel/hayom-yom/01/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/02/",
+   "from": [
+    "/reb-leibel/hayom-yom/02/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/03/",
+   "from": [
+    "/reb-leibel/hayom-yom/03/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/04/",
+   "from": [
+    "/reb-leibel/hayom-yom/04/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/05/",
+   "from": [
+    "/reb-leibel/hayom-yom/05/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/06/",
+   "from": [
+    "/reb-leibel/hayom-yom/06/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/07/",
+   "from": [
+    "/reb-leibel/hayom-yom/07/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/08/",
+   "from": [
+    "/reb-leibel/hayom-yom/08/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/09/",
+   "from": [
+    "/reb-leibel/hayom-yom/09/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/10/",
+   "from": [
+    "/reb-leibel/hayom-yom/10/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/11/",
+   "from": [
+    "/reb-leibel/hayom-yom/11/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/12/",
+   "from": [
+    "/reb-leibel/hayom-yom/12/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/yomi/hayom-yom/13/",
+   "from": [
+    "/reb-leibel/hayom-yom/13/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "https://archive.shiurim.torahlearningtools.com/",
    "from": [
     "/reb-leibel/",
     "/reb-leibel/404.html",
     "/reb-leibel/about/"
    ],
-   "pages": 139
+   "pages": 156
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 730,
+  "distinct": 1618,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/100",
    "https://archive.shiurim.torahlearningtools.com/r/1000",
@@ -579,8 +2896,9 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 618,
+  "chassidus-content.com": 629,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 18
+  "video.chasidut.net": 18,
+  "www.youtube.com": 877
  }
 }

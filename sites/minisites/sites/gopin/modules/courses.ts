@@ -7,9 +7,10 @@
  */
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { INDEX_MIN, sectionIndex } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { placed } from './samachvav';
-import { byClass, closedGroups, isFarbrengen, runLabel, runs, runsHtml, seriesOrder, yearsSpan, courseOrder, courseHref, courseName, courses, groupHtml, hoursOf, langChip, LANGS, params, SEP, spanHtml, type Course, type Lang } from './lib';
+import { byClass, closedGroups, isFarbrengen, runLabel, runs, runsHtml, seriesOrder, yearsSpan, courseOrder, courseHref, courseName, courses, groupHtml, farbIndex, hoursOf, langChip, LANGS, params, SEP, spanHtml, type Course, type Lang } from './lib';
 
 export function progressHtml(ctx: SiteCtx, key: string, ids: string[]): string {
   const url = ctx.shard(`ids-${key}`, ids);
@@ -114,6 +115,7 @@ const mod: ModuleDef = {
       const other = LANGS.find((x) => x !== l) as Lang;
       // The rows of this track in no course, listed here so the track's count is all on this page:
       // by sefer (the row's first work), then farbrengens (genre), the year (a cal sid), then the rest (topics).
+      // The farbrengens are a line each, linking to their place on /farbrengens/ (farbIndex).
       // In an area, rows of two or more chasidut.net series get a subheading per series (lib.ts runsHtml).
       const areas = new Map<string, RecordingDetail[]>();
       for (const r of looseRows) {
@@ -123,8 +125,11 @@ const mod: ModuleDef = {
       const rank = (k: string) => (k === ':farb' ? 5e6 : k === ':cal' ? 1e7 : k === ':other' ? 2e7 : (ctx.subject(k)?.ord ?? 0));
       const areaKeys = [...areas.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
       const areaHead = (k: string) => (k === ':farb' ? ctx.b({ en: 'Farbrengens', he: 'התוועדויות' }) : k === ':cal' ? ctx.b({ en: 'Through the year', he: 'מועדי השנה' }) : k === ':other' ? ctx.b({ en: 'Topics', he: 'עניינים' }) : ctx.subjectHtml(k));
+      const secs = areaKeys.map((k) => { const rs = courseOrder(ctx, areas.get(k) as RecordingDetail[]); return { id: `loose-${l}-${ctx.subject(k)?.i ?? k.slice(1)}`, label: areaHead(k), count: rs.length, hours: hoursOf(rs), body: k === outline?.work ? outlineHtml(ctx, rs, l, outline) : k === ':farb' ? farbIndex(ctx, rs) : runsHtml(ctx, rs, { flat: true }) }; });
+      // The build's own index would count the rows drawn; the outlined and linked groups hold more.
+      const areaIndex = secs.length > INDEX_MIN ? sectionIndex(ctx, secs, { all: false, id: 'secs-h-loose' }) : '';
       const looseLine = looseRows.length
-        ? `<section class="gp-loose"><h2>${ctx.b({ en: 'Not in a course', he: 'שלא בקורס' })} <span class="ms-n">${ctx.statsHtml(looseRows)}</span></h2><p class="gp-note">${ctx.b({ en: `${num(looseRows.length)} of his ${num(rows.length)} recordings in this language are not in a course: holiday classes, farbrengens, concept classes, single lectures, and the chasidut.net series, which are not yet divided into courses.`, he: `${num(looseRows.length)} מתוך ${num(rows.length)} ההקלטות בשפה זו אינן בקורס: שיעורים למועדים, התוועדויות, שיעורים בעניינים, הרצאות בודדות, והסדרות מאתר chasidut.net, שעוד לא חולקו לקורסים.` })}</p>${closedGroups(areaKeys.map((k) => { const rs = courseOrder(ctx, areas.get(k) as RecordingDetail[]); return { id: `loose-${l}-${ctx.subject(k)?.i ?? k.slice(1)}`, label: areaHead(k), count: rs.length, hours: hoursOf(rs), body: k === outline?.work ? outlineHtml(ctx, rs, l, outline) : runsHtml(ctx, rs, { flat: true }) }; }))}</section>`
+        ? `<section class="gp-loose"><h2>${ctx.b({ en: 'Not in a course', he: 'שלא בקורס' })} <span class="ms-n">${ctx.statsHtml(looseRows)}</span></h2><p class="gp-note">${ctx.b({ en: `${num(looseRows.length)} of his ${num(rows.length)} recordings in this language are not in a course: holiday classes, farbrengens, concept classes, single lectures, and the chasidut.net series and @chassidus channel playlists, which are not yet divided into courses.`, he: `${num(looseRows.length)} מתוך ${num(rows.length)} ההקלטות בשפה זו אינן בקורס: שיעורים למועדים, התוועדויות, שיעורים בעניינים, הרצאות בודדות, והסדרות מאתר chasidut.net ומערוץ \u200e@chassidus, שעוד לא חולקו לקורסים.` })}</p>${areaIndex}${closedGroups(secs)}</section>`
         : '';
       const sw = `<p class="gp-links"><a href="${esc(`${ctx.base}/${other}/`)}">${ctx.b(TRACK[other])} →</a></p>`;
       return `<div class="gp-track" data-l="${l}">${pageHead(ctx, ctx.b(page.title), `${langChip(ctx, l)} ${ctx.statsHtml(rows)}${SEP}${num(list.length)} ${ctx.b({ en: 'courses', he: 'קורסים' })}`)}${intro}${courseBoard(ctx, list)}${looseLine}${sw}</div>`;

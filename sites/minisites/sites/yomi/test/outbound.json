@@ -9,12 +9,40 @@
     "/yomi/404.html",
     "/yomi/about/"
    ],
-   "pages": 454
+   "pages": 491
+  },
+  {
+   "href": "/farkash/hayom-yom/",
+   "from": [
+    "/yomi/hayom-yom/teachers/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-chaim-shalom/hayom-yom/",
+   "from": [
+    "/yomi/hayom-yom/teachers/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/reb-leibel/hayom-yom/",
+   "from": [
+    "/yomi/hayom-yom/teachers/"
+   ],
+   "pages": 1
   },
   {
    "href": "/seligson/",
    "from": [
     "/yomi/hayom-yom/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/seligson/classes/#c-hayom-yom",
+   "from": [
+    "/yomi/hayom-yom/teachers/"
    ],
    "pages": 1
   },
@@ -1087,7 +1115,7 @@
     "/yomi/404.html",
     "/yomi/about/"
    ],
-   "pages": 454
+   "pages": 491
   },
   {
    "href": "https://archive.shiurim.torahlearningtools.com/seforim/s/k1cua36hu",
@@ -2084,7 +2112,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5647,
+  "distinct": 7550,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/13644",
    "https://archive.shiurim.torahlearningtools.com/r/13662",
@@ -2096,6 +2124,7 @@
  "source_links": {
   "chassidus-content.com": 5264,
   "video.chasidut.net": 383,
+  "www.youtube.com": 1903,
   "zichronos.app": 5
  }
 }

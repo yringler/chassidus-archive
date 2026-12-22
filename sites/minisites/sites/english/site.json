@@ -27,8 +27,7 @@
   "frank-ruhl-libre",
   "heebo"
  ],
- "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 1,785 English rows (+31% rows, +54% hours: 1,432 h): R' Yossi Paltiel 615, R' Leibel Schapiro 265; 1,498 with no work and 922 with no genre, so /short/ would take 1,777. Replan first (lean: fresh look; Paltiel may get his own site): docs/minisites/ytchassidus-default.md.",
- "select": {"sources": ["hm", "otzer", "chasidut"], 
+ "select": {
   "all": [
    {
     "any": [
@@ -53,7 +52,10 @@
      {
       "all": [
        {
-        "src": ["gurari", "mgourarie"]
+        "src": [
+         "gurari",
+         "mgourarie"
+        ]
        },
        {
         "lang_en": true
@@ -75,9 +77,31 @@
    },
    {
     "not": {
-     "has": [
-      "flags",
-      "teacher_duplicate"
+     "any": [
+      {
+       "has": [
+        "flags",
+        "teacher_duplicate"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "chasidut_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "chasidut_deleted"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "ytchassidus_stub"
+       ]
+      }
      ]
     }
    }
@@ -88,6 +112,7 @@
    "mgourarie"
   ]
  },
+ "local_date": true,
  "routes": [
   {
    "path": "/",
@@ -104,6 +129,62 @@
      "moshiach"
     ],
     "browse": [
+     {
+      "href": "/year/",
+      "label": {
+       "en": "This time of year",
+       "he": "הזמן בשנה"
+      },
+      "sub": {
+       "en": "Classes for the holidays and special days, month by month",
+       "he": "שיעורים לחגים ולימים מיוחדים, חודש אחר חודש"
+      }
+     },
+     {
+      "href": "/farbrengens/",
+      "label": {
+       "en": "Farbrengens",
+       "he": "התוועדויות"
+      },
+      "sub": {
+       "en": "What a farbrengen is, and long evenings to sit in on",
+       "he": "מהי התוועדות, וערבים ארוכים להצטרף אליהם"
+      },
+      "where": {
+       "all": [
+        {
+         "has": [
+          "genre",
+          "genre:farbrengen"
+         ]
+        },
+        {
+         "not": {
+          "any": [
+           {
+            "has": [
+             "work",
+             "work:rambam*"
+            ]
+           },
+           {
+            "has": [
+             "work",
+             "work:sefer_hamitzvos"
+            ]
+           },
+           {
+            "has": [
+             "work",
+             "work:tanya/daily"
+            ]
+           }
+          ]
+         }
+        }
+       ]
+      }
+     },
      {
       "href": "/teachers/",
       "label": {
@@ -133,8 +214,8 @@
        "he": "נושאים"
       },
       "sub": {
-       "en": "Raising children, women, Moshiach",
-       "he": "חינוך, נשים, משיח"
+       "en": "Raising children, women, Moshiach, halacha",
+       "he": "חינוך, נשים, משיח, הלכה"
       }
      },
      {
@@ -229,6 +310,28 @@
       }
      },
      {
+      "href": "/paltiel/",
+      "label": {
+       "en": "Rabbi Paltiel",
+       "he": "ר' יוסף יצחק פלטיאל"
+      },
+      "sub": {
+       "en": "The Chabad year, farbrengens and maamarim",
+       "he": "שנת חב״ד, התוועדויות ומאמרים"
+      }
+     },
+     {
+      "href": "/jacobson/",
+      "label": {
+       "en": "Rabbi Jacobson",
+       "he": "ר' יוסף יצחק יעקבסאהן"
+      },
+      "sub": {
+       "en": "The whole Tanya, class by class",
+       "he": "כל התניא, שיעור אחר שיעור"
+      }
+     },
+     {
       "href": "/baras/",
       "label": {
        "en": "Rabbi Baras",
@@ -258,6 +361,134 @@
    "module": "site:start"
   },
   {
+   "path": "/year/",
+   "module": "site:year",
+   "title": {
+    "en": "This time of year",
+    "he": "הזמן בשנה"
+   },
+   "nav": {
+    "en": "The year",
+    "he": "השנה"
+   },
+   "params": {
+    "intro": {
+     "en": "The Jewish year has its holidays, and the Chassidic year adds days of its own: a Rebbe's birthday, the day he passed away, the day he was freed from prison. Find the month you are in and pick a day.",
+     "he": "לשנה היהודית יש חגים, ובחסידות נוספו עליהם ימים משלה: יום הולדת של רבי, יום הסתלקותו, יום שחרורו מהמאסר. מצאו את החודש הנוכחי ובחרו יום."
+    },
+    "moadim": [
+     "01-01",
+     "01-10",
+     "01-15",
+     "01-23",
+     "03-19",
+     "03-25",
+     "04-05",
+     "05-10",
+     "05-15",
+     "06-14",
+     "07-11",
+     "07-15",
+     "08-02",
+     "08-18",
+     "09-06",
+     "10-03",
+     "10-12",
+     "10-13",
+     "11-20",
+     "12-18"
+    ],
+    "farbrengen": [
+     "01-01",
+     "01-10",
+     "01-15",
+     "01-23",
+     "03-01",
+     "03-14",
+     "03-19",
+     "03-25",
+     "04-05",
+     "04-24",
+     "05-10",
+     "05-15",
+     "05-22",
+     "06-14",
+     "07-11",
+     "07-15",
+     "08-02",
+     "08-18",
+     "09-06",
+     "10-03",
+     "10-12",
+     "10-13",
+     "11-20",
+     "12-18"
+    ]
+   }
+  },
+  {
+   "path": "/year/:cal/",
+   "module": "site:year"
+  },
+  {
+   "path": "/farbrengens/",
+   "module": "site:farbrengens",
+   "title": {
+    "en": "Farbrengens",
+    "he": "התוועדויות"
+   },
+   "nav": {
+    "en": "Farbrengens",
+    "he": "התוועדויות"
+   },
+   "params": {
+    "where": {
+     "all": [
+      {
+       "has": [
+        "genre",
+        "genre:farbrengen"
+       ]
+      },
+      {
+       "not": {
+        "any": [
+         {
+          "has": [
+           "work",
+           "work:rambam*"
+          ]
+         },
+         {
+          "has": [
+           "work",
+           "work:sefer_hamitzvos"
+          ]
+         },
+         {
+          "has": [
+           "work",
+           "work:tanya/daily"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "intro": [
+     {
+      "en": "A farbrengen is a gathering of chassidim around a table. Someone with experience speaks, often for a few hours: a teaching, a story, an honest word about how we live. Between the words people sing and say l'chaim.",
+      "he": "התוועדות היא ישיבה של חסידים סביב שולחן. מישהו בעל ניסיון מדבר, לעתים שעות אחדות: דבר תורה, סיפור, מילה כנה על החיים שלנו. בין הדברים שרים ואומרים לחיים."
+     },
+     {
+      "en": "You are not expected to follow all of it. Listen as if you had come in and found a seat, and take one thing with you. Most farbrengens are held for a special day, so they are listed here by the day.",
+      "he": "אין צורך לעקוב אחרי הכול. הקשיבו כאילו נכנסתם ומצאתם מקום, וקחו אתכם דבר אחד. רוב ההתוועדויות נערכות לכבוד יום מיוחד, ולכן הן מסודרות כאן לפי הימים."
+     }
+    ]
+   }
+  },
+  {
    "path": "/teachers/",
    "module": "site:teachers",
    "title": {
@@ -271,7 +502,29 @@
   },
   {
    "path": "/teachers/:speaker/",
-   "module": "site:teacher"
+   "module": "site:teacher",
+   "params": {
+    "own_site": {
+     "42": "paltiel"
+    },
+    "sites": {
+     "23": "/jacobson/",
+     "60": "/reb-fishel/",
+     "59": "/reb-shlomo-kaplan/",
+     "9": "/reb-leibel/",
+     "66": "/klyne/",
+     "47": "/reb-noson/",
+     "74": "/reb-sholom-ber/"
+    }
+   }
+  },
+  {
+   "path": "/teachers/not-named/",
+   "module": "site:unnamed",
+   "title": {
+    "en": "Teacher not named",
+    "he": "שם מגיד השיעור לא צוין"
+   }
   },
   {
    "path": "/sefarim/",
@@ -641,6 +894,23 @@
       }
      },
      {
+      "href": "halacha/",
+      "label": {
+       "en": "Halacha",
+       "he": "הלכה"
+      },
+      "sub": {
+       "en": "Jewish law in practice: Shabbos, Pesach and more",
+       "he": "הלכה למעשה: שבת, פסח ועוד"
+      },
+      "where": {
+       "has": [
+        "topics",
+        "topic:halacha"
+       ]
+      }
+     },
+     {
       "href": "general/",
       "label": {
        "en": "More topics",
@@ -677,6 +947,12 @@
             "has": [
              "topics",
              "topic:geula_moshiach"
+            ]
+           },
+           {
+            "has": [
+             "topics",
+             "topic:halacha"
             ]
            }
           ]
@@ -773,6 +1049,31 @@
    }
   },
   {
+   "path": "/topics/halacha/",
+   "module": "site:narrow",
+   "params": {
+    "module": "shelf",
+    "where": {
+     "has": [
+      "topics",
+      "topic:halacha"
+     ]
+    },
+    "sort": "ordinal",
+    "chips": [
+     "sp"
+    ],
+    "intro": {
+     "en": "Classes on Jewish law: what to do, and why.",
+     "he": "שיעורים בהלכה: מה עושים, ולמה."
+    }
+   },
+   "title": {
+    "en": "Halacha",
+    "he": "הלכה"
+   }
+  },
+  {
    "path": "/topics/general/",
    "module": "site:narrow",
    "params": {
@@ -804,6 +1105,12 @@
           "has": [
            "topics",
            "topic:geula_moshiach"
+          ]
+         },
+         {
+          "has": [
+           "topics",
+           "topic:halacha"
           ]
          }
         ]

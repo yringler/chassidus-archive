@@ -67,7 +67,7 @@ One `wrangler.jsonc` per app (**[V]** the format Cloudflare recommends for new p
 }
 ```
 
-With `not_found_handling: "none"`, a request that matches no file falls through to the script, which answers with the themed 404 of the site the path belongs to. So the script runs only for `/today` redirects and misses; every real page and `/sites.json` (a static file written by the build) is a free asset request.
+With `not_found_handling: "none"`, a request that matches no file falls through to the script, which first looks in the site's `_/data/moved.json`, when it has one, for where a page that is no longer built went (a 302; since 2026-12-22, farbrengen), and else answers with the themed 404 of the site the path belongs to. So the script runs only for `/today` redirects and misses; every real page and `/sites.json` (a static file written by the build) is a free asset request.
 
 `_headers`, one per app, written by the build:
 

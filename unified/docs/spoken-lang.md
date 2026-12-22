@@ -31,3 +31,7 @@ Examples: Reb Yoel Kahn (8) has 1,805 `yi` and 383 `he` otzer classes by `otzer_
 - No row was listened to. Accuracy beyond the agreement above is not measured.
 
 The sites' `l` column was already `spoken_lang` when set, else the label; it now changes only on the 4 `he` HM rows (`yi` → `he`).
+
+## The audio (2026-12-22)
+
+The language heard in each recording's audio (`../../transcripts/`, [its method and calibration](../../transcripts/docs/language.md)) now replaces the rules above wherever the audio labelled the recording (owner, 2026-12-21: audio wins), applied last in `scripts/spoken_lang.py` `apply_audio` by the shared rule `../../transcripts/scripts/lang_apply.py`. Methods `audio_lid`, `audio_tiebreak`, `audio_lid_v3`. Two exceptions: an `override` in `overrides/language.json` (an owner's decision) still wins, and where otzer's own term says Yiddish (`otzer_lang`, or `otzer_match` on an HM item) and the audio says Hebrew the row keeps its value and is flagged `spoken_lang_held`, because a teacher reading a maamar in Lashon Kodesh and explaining it in Yiddish can sound Hebrew in short windows; transcripts of several stretches will settle those. The value before the audio stays in `spoken_lang_catalog` / `spoken_lang_catalog_method`. 2026-12-22: otzer 162 new, 18 overridden, 102 held (all `otzer_lang` yi, audio he), 7,988 agree; HM only its 150 bake-off rows so far (3 overridden). The input `tr_lang` makes the next HM round a rebuild with `--accept-inputs`.

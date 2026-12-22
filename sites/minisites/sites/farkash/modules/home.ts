@@ -9,10 +9,12 @@
  *                                             the series' rows (`series_id`)
  *   year:   { book, label, sub }            → one year of Sefer HaMaamarim (a `site:book` key), with
  *                                             a progress strip over its rows
+ * A door names its rows with `door` (doors.ts).
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, type ModuleDef } from '../../../build/context';
 import ryHome from '../../reb-yoel/modules/home';
+import { resolveDoor, resolved } from './doors';
 import { books, nh, params, progress } from './lib';
 
 interface Card { label: Bilingual; sub?: Bilingual; href?: string; series?: string; book?: string }
@@ -20,7 +22,8 @@ interface Card { label: Bilingual; sub?: Bilingual; href?: string; series?: stri
 const home: ModuleDef = {
   name: 'site:home',
   pages: (route, ctx) => ryHome.pages(route, ctx),
-  render(page, route, ctx) {
+  render(page, route0, ctx) {
+    const route = { ...route0, params: { ...route0.params, doors: ((route0.params?.['doors'] ?? []) as Record<string, unknown>[]).map((d) => resolveDoor(ctx, d)) } };
     const html = ryHome.render(page, route, ctx);
     const st = (params(route)['start'] ?? {}) as { week?: Card; course?: Card; year?: Card };
     const cards: string[] = [];
@@ -32,7 +35,8 @@ const home: ModuleDef = {
       cards.push(card(cards.length + 1, ctx.base + st.course.href, st.course, rows.length ? `<p class="fk-start-m">${nh(ctx, rows)}</p>${progress(ctx, `series-${st.course.series}`, rows)}` : ''));
     }
     if (st.year?.book) {
-      const where = ctx.routes.find((r) => r.module === 'site:book')?.params?.['where'];
+      const br = ctx.routes.find((r) => r.module === 'site:book');
+      const where = br ? resolved(ctx, br).params?.['where'] : undefined;
       const b = books(ctx, where).find((x) => x.key === st.year?.book);
       const href = ctx.href('site:book', () => true, { book: st.year.book });
       if (b && href) cards.push(card(cards.length + 1, href, st.year, `<p class="fk-start-m">${nh(ctx, b.rows)}</p>${progress(ctx, `book-${b.key}`, b.rows)}`));

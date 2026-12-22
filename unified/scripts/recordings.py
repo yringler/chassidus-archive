@@ -11,8 +11,14 @@ Columns:
                       name (presenter); HM: the item's author's speaker (author | override | none)
   lang                the SITE's label: otzer oz_lang (לשון הקודש / אידיש / English); HM library (en / yi)
   spoken_lang, spoken_lang_method   the spoken language (`yi`, `he`, `en`) and how it is known: `otzer_lang`,
-                      `hm_library_en`, `otzer_match` (spoken_lang.py, data-gaps gap 14) or `override`
-                      (overrides/language.json); both null when not established. `lang` stays the site label
+                      `hm_library_en`, `otzer_match` (spoken_lang.py, data-gaps gap 14), `override`
+                      (overrides/language.json), or the audio: `audio_lid`, `audio_tiebreak`, `audio_lid_v3`
+                      (transcripts/data/lang/, which wins over the source labels: owner 2026-12-21); both null
+                      when not established. `lang` stays the site label
+  spoken_lang_catalog, spoken_lang_catalog_method, spoken_lang_held   the value the source labels give
+                      before the audio (as spoken_lang was before 2026-12-22), and held: true where the source's
+                      own Yiddish (otzer_lang, otzer_match) stands against audio Hebrew until a transcript
+                      settles it (transcripts/scripts/lang_apply.py)
   duration_s          otzer length_s or the MP3-header estimate; HM duration_s
   part_no             otzer: position in the class's part list (1-based); HM: the part number in the title.
                       Corrected by rec_facts.py (data gap 3; method in recording_facts.part_no_method)
@@ -369,6 +375,8 @@ def run(ctx):
             r['spoken_lang'] = d['decision']
             r['spoken_lang_method'] = 'override'      # data-gaps team 1 (gap 14)
         ov.applied('language', d['key'], changed=changed)
+    # then the audio (transcripts/data/lang/), which wins over the source labels but not over an override
+    spoken_lang.apply_audio(ctx, rows)
 
     ctx.emit('recordings', rows, 'rid')
     ctx.emit('recording_dates', date_rows, 'rid')   # gap 1 (team 2), split off in d1-13

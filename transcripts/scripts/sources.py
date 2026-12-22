@@ -1,0 +1,143 @@
+"""Read the committed data of the other projects into one list of transcription targets.
+
+Read-only: nothing here writes outside transcripts/. One target per recording that has audio:
+
+  qid       "rid:<rid>" (unified recordings: HM items and otzer files),
+            "yt:<key>" (ytchassidus archive_ids), "cn:<key>" (chasidut archive_ids),
+            "gu:<key>" / "ba:<key>" / "mg:<key>" (gurari, baras, mgourarie audio/files, uploaded),
+            "zi:<key>" (zichronos recordings that have their own audio: not installments, not same_as)
+  src       hm | otzer | yt | cn | gu | ba | mg | zi
+  url       audio URL: HM chassidus/data/catalog/items audio_url; otzer otzer/data/catalog/media url;
+            channel archive_ids audio_url; chasidut chasidut/data/r2 public_url; gurari, baras,
+            mgourarie audio/files public_url (R2); zichronos recordings audio_url
+  dur, bytes, ext
+  lang, lang_method      spoken language as the data has it now (null when none)
+  title, speaker_id, genre, work, section, parsha, cal, piece, piece_method, year, part_no
+
+Channel and chasidut rows that are copies of an archive recording (same_as_*) or have no
+audio of their own are left out: the archive row they copy is the target.
+"""
+import glob
+import json
+import os
+from functools import lru_cache
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def jsonl(pattern):
+    for f in sorted(glob.glob(os.path.join(ROOT, pattern))):
+        with open(f, encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    yield json.loads(line)
+
+
+def _ext(url):
+    tail = (url or "").rsplit("/", 1)[-1].split("?")[0]
+    return tail.rsplit(".", 1)[-1].lower() if "." in tail else "mp3"
+
+
+@lru_cache(maxsize=1)
+def targets():
+    out = []
+    hm_items = {r["id"]: r for r in jsonl("chassidus/data/catalog/items/*.jsonl")}
+    hm_head = {r["id"]: r for r in jsonl("chassidus/data/hosting/media_head/*.jsonl")}
+    oz_media = {r["id"]: r for r in jsonl("otzer/data/catalog/media/*.jsonl")}
+    for r in jsonl("unified/data/recordings/*.jsonl"):
+        if r["src"] == "hm":
+            it = hm_items.get(r["hm_item_id"]) or {}
+            url = it.get("audio_url")
+            head = hm_head.get(r["hm_item_id"]) or {}
+            size = head.get("content_length") if head.get("status") == 200 else None
+        else:
+            m = oz_media.get(r["otzer_media_id"]) or {}
+            url = m.get("url")
+            size = m.get("size_http") or None
+        if not url:
+            continue
+        out.append({
+            "qid": f"rid:{r['rid']}", "src": r["src"], "rid": r["rid"], "url": url,
+            "dur": r["duration_s"], "bytes": size, "ext": _ext(url),
+            "lang": catalog(r, "spoken_lang")[0], "lang_method": catalog(r, "spoken_lang")[1], "site_lang": r["lang"],
+            "title": r["title"], "speaker_id": r["speaker_id"], "genre": r["genre"] or [],
+            "work": r["work"] or [], "section": r["section"] or [], "parsha": r["parsha"] or [],
+            "cal": r["cal"] or [], "piece": [r["piece_sid"]] if r["piece_sid"] else [],
+            "piece_method": r["piece_method"], "year": r["year"] or [], "series_id": r["series_id"],
+            "part_no": r["part_no"],
+        })
+    for r in jsonl("ytchassidus/data/archive_ids/*.jsonl"):
+        if r["audio_status"] != "ok" or r.get("same_as_rid") or r.get("same_as_id") or not r.get("audio_url"):
+            continue
+        out.append(_side("yt", r, r["audio_url"], r.get("audio_bytes")))
+    r2 = {r["key"]: r for r in jsonl("chasidut/data/r2/*.jsonl")}
+    for r in jsonl("chasidut/data/archive_ids/*.jsonl"):
+        x = r2.get(r["key"]) or {}
+        if r["audio_status"] != "ok" or r.get("same_as_rid") or r.get("same_as_rids") or x.get("status") != "ok":
+            continue
+        out.append(_side("cn", r, x["public_url"], x.get("bytes")))
+    for proj, src in (("gurari", "gu"), ("baras", "ba"), ("mgourarie", "mg")):
+        cat = {r["key"]: r for r in jsonl(f"{proj}/data/catalog/files/*.jsonl")}
+        # mgourarie keeps the pre-audio language in catalog/language/ (its files/ rows are at the line cap)
+        cat.update({k: dict(cat.get(k, {}), **v) for k, v in
+                    ((r["key"], r) for r in jsonl(f"{proj}/data/catalog/language/*.jsonl"))})
+        for a in jsonl(f"{proj}/data/audio/files/*.jsonl"):
+            if a.get("status") != "uploaded" or not a.get("public_url"):
+                continue
+            c = cat.get(a["key"]) or {}
+            lang, lmeth = catalog(c, "language")
+            if lang and not lmeth:
+                lmeth = "folder_name" if proj != "mgourarie" else "catalog"
+            out.append(_bare(src, a["key"], a["public_url"], a.get("output_duration_s"), a.get("output_size_bytes"),
+                             lang, lmeth if lang else None,
+                             c.get("drive_path") or c.get("layout_path") or a.get("drive_path") or a.get("layout_path")))
+    ztrace = {r["key"]: r for r in jsonl("zichronos/data/archive_ids/*.jsonl")}   # lang_catalog lives there
+    ztr = lambda z: dict(z, **{k: v for k, v in ztrace.get(z["key"], {}).items() if k.startswith("lang_")})  # noqa: E731
+    for z in jsonl("zichronos/data/recordings/*.jsonl"):
+        # installments inside a full recording and same-as copies share another row's audio
+        if z.get("in_n") or z.get("same_n") or not z.get("audio_url"):
+            continue
+        out.append(_bare("zi", z["key"], z["audio_url"], z.get("dur_sec"), z.get("audio_bytes"), *catalog(ztr(z), "lang"),
+                         z.get("title")))
+    return out
+
+
+def catalog(r, field, method_field=None):
+    """The catalog's (pre-audio) value of a language column: `<field>_catalog` once the project applies the audio
+    (lang_apply.py), else the column itself."""
+    method_field = method_field or f"{field}_method"
+    if f"{field}_catalog" in r:
+        return r[f"{field}_catalog"] or None, r.get(f"{field}_catalog_method") or None
+    return r.get(field) or None, r.get(method_field) or None
+
+
+def _bare(src, key, url, dur, size, lang, lang_method, title):
+    return {"qid": f"{src}:{key}", "src": src, "key": key, "url": url, "dur": dur, "bytes": size,
+            "ext": _ext(url), "lang": lang, "lang_method": lang_method, "site_lang": None, "title": title,
+            "speaker_id": None, "genre": [], "work": [], "section": [], "parsha": [], "cal": [], "piece": [],
+            "piece_method": None, "year": [], "series_id": None, "part_no": None}
+
+
+def _side(src, r, url, size):
+    return {
+        "qid": f"{src}:{r['key']}", "src": src, "key": r["key"], "url": url,
+        "dur": r["duration_s"], "bytes": size, "ext": _ext(url),
+        "lang": catalog(r, "spoken_lang")[0], "lang_method": catalog(r, "spoken_lang")[1], "site_lang": None,
+        "title": None, "speaker_id": r.get("unified_speaker_id"), "genre": r["genre"] or [],
+        "work": r["work"] or [], "section": r["section"] or [], "parsha": r["parsha"] or [],
+        "cal": r["cal"] or [], "piece": r["piece"] or [], "piece_method": r.get("piece_method") or None,
+        "year": r["year"] or [], "series_id": r.get("series_key") or None,
+        "part_no": r.get("part_no"),
+    }
+
+
+@lru_cache(maxsize=1)
+def by_qid():
+    return {t["qid"]: t for t in targets()}
+
+
+if __name__ == "__main__":
+    import collections
+    ts = targets()
+    print(len(ts), collections.Counter(t["src"] for t in ts))
+    print(collections.Counter((t["src"], t["lang"]) for t in ts))

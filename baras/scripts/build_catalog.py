@@ -35,6 +35,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "drive-sync" / "scripts"))
 import overrides  # noqa: E402
 import tables  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "transcripts" / "scripts"))
+import lang_apply as LA  # noqa: E402  (transcripts/scripts: the audio's spoken language, one rule for every build)
 
 import unified_link as UL  # noqa: E402  (drive-sync/scripts: links to unified/'s vocabulary)
 import derived_fields as DF  # noqa: E402  (drive-sync/scripts: class date, series number, maamar year)
@@ -66,7 +68,8 @@ GENERIC_CTYPES = {"", "application/octet-stream", "binary/octet-stream"}
 CSV_FILES_COLS = [
     "drive_id", "drive_url", "drive_download_url", "drive_path", "folder_path", "filename", "ext",
     "drive_icon_type", "drive_modified_raw", "drive_modified", "size_bytes", "served_content_type",
-    "collection", "language", "language_label", "audience", "track", "venue",
+    "collection", "language", "language_method", "language_catalog", "language_catalog_method", "language_held",
+    "language_label", "audience", "track", "venue",
     "subject", "book", "series", "perek", "part_number", "part_suffix", "part_ref",
     "recorded_date", "hebrew_date", "taught_year", *DF.FILE_COLS, "title", *UL.U_COLS,
     "r2_audio_key", "inferred_fields", "flags", "notes",
@@ -539,6 +542,15 @@ def main() -> None:
     # ---- human decisions (data/overrides.json), re-applied on every build
     for w in overrides.apply(rows, series_rows, ROOT / "data" / "overrides.json"):
         print("warning:", w)
+
+    # ---- the spoken language heard in the audio (transcripts/data/lang/, source `ba`), after the human decisions:
+    # it wins over the guess, which is kept in language_catalog (transcripts/scripts/lang_apply.py); a language the
+    # audio gave is no longer inferred
+    print("language from the audio:", dict(LA.apply_drive_language(rows, "ba", lambda r: tables.hash_key(r["drive_id"]),
+                                                                  "inferred")))
+    for r in rows:
+        if r["language_method"] in LA.AUDIO_METHODS:
+            r["inferred_fields"] = ";".join(f for f in r["inferred_fields"].split(";") if f and f != "language")
 
     # ---- derived columns (drive-sync/scripts/derived_fields.py), after the overrides so a corrected source is parsed
     for r in rows:

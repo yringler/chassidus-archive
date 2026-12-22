@@ -39,8 +39,8 @@ Every entry of `episodes.json`, including the pieces that are also part of a ful
 | `desc` | text | Source `desc`, the description, may hold newlines; `""` for 123 |
 | `speaker` | text | `The Lubavitcher Rebbe` when source `voice` is `rebbe` (7 short clips of the Rebbe's own voice), else `Rabbi Michoel A. Seligson`. The site's own rule (app.js player metadata) |
 | `voice` | text | Source `voice` (`rebbe` or `""`) |
-| `lang` | text | `he` (Hebrew series) or `en` |
-| `lang_method` | text | `source` (source `lang` = `he`, 53 rows) or `default_en` (no `lang` in the source; the site files these as its English recordings) |
+| `lang` | text | `he` (Hebrew series) or `en`; since 2026-12-22 the language heard in the audio where it heard one (`yi` for 10 recordings) |
+| `lang_method` | text | `source` (source `lang` = `he`, 53 rows) or `default_en` (no `lang` in the source; the site files these as its English recordings); `audio_lid`, `audio_tiebreak`, `audio_lid_v3` (heard in the audio, `../../transcripts/data/lang/`, which wins: `../../transcripts/scripts/lang_apply.py`). `listing` still follows the source `lang`, as the site does. The value before the audio is in archive_ids/ `lang_catalog` |
 | `listing` | text | Where the site lists it, by app.js's rule on source fields: `full` (no `in`/`same`, not Hebrew, and `parts` set or ≥ 15 min), `short` (the rest of the English ones), `hebrew` (`lang` he), `in_full` (has `in`: a piece of a full recording, reached from it; not listed on its own), `same_as` (has `same`, no `in`: a copy of another recording; not listed) |
 | `is_full` | bool | app.js `isFull`: `parts` set or `dur_sec` ≥ 900 |
 | `page_url` | text | `https://zichronos.app/<n>`, the address the site links this recording to; `""` when `n` is empty. The site is a single-page app: every address serves the same HTML and app.js picks the recording |
@@ -161,6 +161,7 @@ The fields by which the shared data layer (`../../sites/packages/data`) joins zi
 | `genre_method` | text | `source_owner_statement` (909) or `source_owner_statement+source_voice` (7: the owner's statement for `genre:story`, the source `voice` for `genre:rebbe_voice`) |
 | `subject_topic_sids` | list[text] | The `topic_sids` of the recording's subjects (`subject_keys`), in order, without repeats (106 recordings) |
 | `subject_speaker_ids` | list[int] | The `topic_speaker_ids` of its subjects, likewise (1 recording) |
+| `lang_catalog`, `lang_catalog_method`, `lang_held` | text, text, bool | recordings/ `lang` and `lang_method` before the audio (equal to them where the audio did not change them; here because recordings/ lines are at the cap), and true where the source's own Yiddish met audio Hebrew (never: the source says no Yiddish). 2026-12-22: 477 agree, 11 changed (9 `default_en` en→yi, 1 he→yi, 1 he→en), 428 not heard (pieces and copies are not read) |
 
 ## summary.json
 

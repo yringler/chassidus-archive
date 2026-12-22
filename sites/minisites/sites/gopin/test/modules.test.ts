@@ -89,11 +89,13 @@ describe('gopin /farbrengens/', () => {
     expect(y73.farbs[0]!.rows.map((r) => r.id)).toEqual(['g7', 'g6']);
     expect(y73.farbs[1]!.rows.map((r) => r.id)).toEqual(['g9']);
   });
-  it('renders every farbrengen row once, each event a closed group with its anchor', () => {
+  it('renders every farbrengen row once, each year a closed group, each farbrengen with its anchor', () => {
     const html = farbrengens.render(farbrengens.pages(fRoute, ctx)[0]!, fRoute, ctx);
     for (const r of extra.filter((x) => x.genre.length)) expect(html.match(new RegExp(`data-id="${r.id}"`, 'g'))?.length).toBe(1);
     expect(html).toContain(`id="${farbAnchor(extra[5]!)}"`);
-    expect(html).toContain('id="y-5774"');
+    expect(html).toMatch(/<details class="ms-group gp-farb-year" data-sec id="y-5774">/);
+    // A farbrengen of parts has a heading; one recording is its row alone.
+    expect(html.match(/<h3 class="gp-farb-h">/g)?.length).toBe(2);
   });
   it('leaves farbrengens out of the topics', () => {
     expect(inyanRows(ctx).some((r) => r.genre.includes('genre:farbrengen'))).toBe(false);

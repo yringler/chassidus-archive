@@ -1,0 +1,16 @@
+{
+ "dataset":"event_audio",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":50,
+ "rows":106,
+ "bytes":46225,
+ "fields":["n","gid","kind","origin","event","copy_src","copies","target_src","targets","verdict","why","fuller","copies_covered","targets_met","target_of","copy_met","consistent","method","checked"],
+ "built_by":"chasidut/scripts/event_audio.py",
+ "shards":[
+  {"file":"ids-000001-000050.jsonl","rows":50,"key_min":1,"key_max":50,"bytes":21736,"sha256":"64fb281065ae6631c18acdeec6744ca52a4e77c5a4f113a1b45037fdfe2f3ad5"},
+  {"file":"ids-000051-000100.jsonl","rows":50,"key_min":51,"key_max":100,"bytes":21739,"sha256":"13927289555c7facac66315ca67cdc5eaf8c1aae6c7ff7c708703bec75a67d3f"},
+  {"file":"ids-000101-000106.jsonl","rows":6,"key_min":101,"key_max":106,"bytes":2750,"sha256":"b76edb9bb6a2eb623fb8614b2be20b6b9d64ee9c248feace1a8fdd27ad6e2d26"}
+ ]
+}

@@ -56,7 +56,8 @@ COLS = ['key', 'video_id', 'unified_speaker_id', 'unified_speaker_method', 'spea
         'speaker_title_method', 'speaker_name', 'new_speaker'] + FACETS + [
     'subject_methods', 'subject_method', 'playlist_pn', 'series_key', 'series_method', 'series_pos', 'part_no',
     'part_no_method', 'taught_year', 'recorded_date', 'recorded_cal', 'date_precision', 'date_method', 'date_ceiling',
-    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'duration_s', 'quality', 'audio_status', 'audio_url',
+    'date_ceiling_method', 'spoken_lang', 'spoken_lang_method', 'spoken_lang_catalog', 'spoken_lang_catalog_method',
+    'spoken_lang_held', 'duration_s', 'quality', 'audio_status', 'audio_url',
     'audio_url_method', 'audio_bytes', 'same_as_src', 'same_as_id', 'same_as_ids', 'same_as_rid', 'same_as_method',
     'same_as_tier', 'same_as_score', 'pass_key', 'pass_year', 'pass_pos', 'pass_method', 'pass_work', 'event_key', 'event_method']
 SERIES_COLS = ['key', 'series_key', 'name', 'name_method', 'pn', 'playlist_id', 'playlist_title', 'speaker_id',
@@ -180,6 +181,7 @@ def event_parts(rows, review, stats, chasidut, audio):
     `event_parts`. Returns the summary; its `to_settle` lists the groups left for later (pairing.EVENT_NEAR,
     pairing.EVENT_OPEN)."""
     pairing = CR._load('pairing')
+    audio_v = CA.event_audio('yt')
     arch, cluster_of = CA.archive_farbrengens()
     ap = audio_apart(audio)
     joined = set()
@@ -212,7 +214,7 @@ def event_parts(rows, review, stats, chasidut, audio):
     for src, targets in sources.items():
         apart = {(n, i) for n, s_, i in ap if s_ == src}
         found = []
-        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found).items():
+        for k, g in pairing.event_pairs(copies, targets, apart=apart, notes=found, audio=audio_v[src]).items():
             fits[k].append(dict(g, src=src, tdur=sum(targets[t]['dur'] for t in g['targets'])))
         notes += [(src, n) for n in found]
     by_key = {r['key']: r for r in rows}
@@ -226,14 +228,14 @@ def event_parts(rows, review, stats, chasidut, audio):
         g = out[k] = gs[0]
         r = by_key[k]
         stats['same_' + (r['same_as_method'] or 'none')] -= 1
-        stats['same_event_parts'] += 1
+        stats['same_' + g['method']] += 1
         r.update({'same_as_src': g['src'], 'same_as_id': g['target'], 'same_as_ids': g['targets'],
                   'same_as_rid': g['target'] if g['src'] in ('hm', 'otzer') else None,
-                  'same_as_method': 'event_parts', 'same_as_tier': 'A', 'same_as_score': None})
-        review.append(('event_parts', k, f'{g["copies"]} video(s) of {r["event_key"] or "one evening"} = {g["src"]} '
+                  'same_as_method': g['method'], 'same_as_tier': 'A', 'same_as_score': None})
+        review.append((g['method'], k, f'{g["copies"]} video(s) of {r["event_key"] or "one evening"} = {g["src"]} '
                        f'{",".join(map(str, g["targets"]))}: {g["tdur"]:.0f} s against this side\'s '
-                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}',
-                       g['targets']))
+                       f'{g["tdur"] - g["diff_s"]:.0f} s ({g["diff_s"]:+.0f} s, {g["rel"]:.1%}); joins {g["target"]}'
+                       + (f'; audio {g["audio"]}' if g['audio'] else ''), g['targets']))
     groups = {}
     for k, g in out.items():
         groups.setdefault((g['src'], tuple(g['targets'])), (g, []))[1].append(k)
@@ -243,6 +245,10 @@ def event_parts(rows, review, stats, chasidut, audio):
         'items': len(out), 'groups': len(groups),
         'hours': round(sum(by_key[k]['duration_s'] for k in out) / 3600, 1),
         'by_source': dict(sorted(collections.Counter(s for s, _t in groups).items())),
+        'by_method': {m: {'items': sum(g['method'] == m for g in out.values()),
+                          'hours': round(sum(by_key[k]['duration_s'] for k, g in out.items() if g['method'] == m) / 3600, 1)}
+                      for m in ('event_audio', 'event_parts')},
+        'audio': dict(sorted(collections.Counter(g['audio'] or 'none' for g, _ in groups.values()).items())),
         'shapes': dict(sorted(collections.Counter(f'{len(ks)}:{len(t)}' for (_s, t), (_g, ks) in groups.items()).items())),
         'abs_diff_s_max': max((abs(g['diff_s']) for g, _ in groups.values()), default=0),
         'ambiguous_items': stats['event_parts_ambiguous'],
@@ -697,6 +703,7 @@ def build():
     series.sort(key=lambda s: s['key'])
     assert len({s['key'] for s in series}) == len(series), 'series key collision'
     stats['lang_series_majority'] = sum(1 for r in rows if r['spoken_lang_method'] == 'series_majority')
+    CA.apply_audio_lang(rows, series, 'yt', stats)   # the audio's language, last: it wins over the rules above
 
     # ---- passes and events: chasidut's rule (archive_ids.passes_and_events) on proxies whose upload day is the exact
     # one only (a listing's 'N years ago' orders nothing); keys are prefixed `yt:` so they never merge with chasidut's
@@ -806,6 +813,7 @@ def summarize(rows, series, rv, stats, lang_check, by_n, pl_info, new_spk):
         'date_ceiling_method': dict(collections.Counter(r['date_ceiling_method'] for r in rows)),
         'spoken_lang_method': dict(sorted(collections.Counter(r['spoken_lang_method'] or 'none' for r in rows).items())),
         'spoken_lang': dict(sorted(collections.Counter(r['spoken_lang'] or 'none' for r in rows).items())),
+        'spoken_lang_audio': {k[10:]: v for k, v in sorted(stats.items()) if k.startswith('langaudio_')},
         'lang_check_text_vs_youtube': dict(lang_check.most_common(30)),
         'same_as': {m: {'rows': sum(1 for r in rows if r['same_as_method'] == m),
                         'hours': h(by_n, [r for r in rows if r['same_as_method'] == m])}

@@ -11,13 +11,12 @@
  "wa": {"theme": "awesome", "palette": "bright", "brand": "orange", "scheme": "light"},
  "brand_key": "#b8531a",
  "fonts": ["fredoka", "varela-round"],
- "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 301 stories (+41% rows, +61% hours), 297 with no work, 80 with no language, 55 with no speaker; /rebbe/ would take 149 and /english/ 101. Replan first (lean: extend): docs/minisites/ytchassidus-default.md.",
- "select": {"sources": ["hm", "otzer", "chasidut"], "has": ["genre", "genre:story"]},
+ "select": {"all": [{"has": ["genre", "genre:story"]}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}, {"has": ["flags", "ytchassidus_stub"]}]}}]},
  "credit_sources": ["zichronos"],
  "featured": 4,
  "routes": [
   {"path": "/", "module": "site:home", "params": {
-   "hat": {"per_lang": 20, "max_s": 2400},
+   "hat": {"per_lang": 20, "max_s": 2400, "where": {"not": {"any": [{"src": "chasidut"}, {"all": [{"src": "ytchassidus"}, {"eq": ["series_id", null]}]}]}}},
    "chain": [
     {"sid": "person:baal_shem_tov", "years": {"en": "1698–1760", "he": "תנ״ח–תק״כ"}, "note": {"en": "Founder of Chassidus", "he": "מייסד תורת החסידות"}},
     {"sid": "person:maggid", "years": {"en": "died 1772", "he": "נסתלק תקל״ג"}, "note": {"en": "The Baal Shem Tov's successor, in Mezritch", "he": "ממלא מקום הבעש״ט, במעזריטש"}},
@@ -43,10 +42,11 @@
    "doors": [
     {"href": "/short/", "label": {"en": "Short stories", "he": "סיפורים קצרים"}, "sub": {"en": "Under ten minutes each, one after another", "he": "פחות מעשר דקות כל אחד, אחד אחרי השני"}, "max_s": 600},
     {"href": "/english/", "label": {"en": "Stories in English", "he": "סיפורים באנגלית"}, "where": {"lang_en": true}},
-    {"href": "/rebbe/", "label": {"en": "Stories the Rebbe told", "he": "סיפורים שסיפר הרבי"}, "sub": {"en": "In his own voice, by topic", "he": "בקולו, לפי נושא"}, "where": {"speaker": null}}
+    {"href": "/rebbe/", "label": {"en": "Stories the Rebbe told", "he": "סיפורים שסיפר הרבי"}, "sub": {"en": "In his own voice, by topic", "he": "בקולו, לפי נושא"}, "where": {"all": [{"speaker": null}, {"src": "hm"}]}},
+    {"href": "/memories/", "label": {"en": "Memories", "he": "זיכרונות"}, "sub": {"en": "People tell what they saw: Tishrei with the Rebbe, Reb Yoel Kahn, interviews", "he": "מה שראו וזכרו: תשרי אצל הרבי, ר' יואל כהן, ראיונות"}, "memories": true}
    ]
   }},
-  {"path": "/about/:person/", "module": "site:about", "params": {"min": 3}},
+  {"path": "/about/:person/", "module": "site:about", "params": {"min": 3, "more_playlists": [214]}},
   {"path": "/tellers/", "module": "site:tellers", "params": {"rebbe_href": "/rebbe/", "notes": {
     "50": {"en": "In Yiddish: the series Toldos v'Sippurim of the Rebbeim", "he": "באידיש: סדרת תולדות וסיפורים מנשיאי חב״ד"},
     "null": {"en": "Short stories the Rebbe told at farbrengens", "he": "סיפורים קצרים שסיפר הרבי בהתוועדויות"},
@@ -54,15 +54,24 @@
     "15": {"en": "In English: the lives of the Rebbeim", "he": "באנגלית: תולדות הרביים"}
    }}, "title": {"en": "Storytellers", "he": "המספרים"}, "nav": {"en": "Storytellers", "he": "המספרים"}},
   {"path": "/tellers/:speaker/", "module": "site:tellers"},
-  {"path": "/rebbe/", "module": "site:stories", "params": {"where": {"speaker": null}, "group": "topic", "topic_min": 3,
+  {"path": "/rebbe/", "module": "site:stories", "params": {"where": {"all": [{"speaker": null}, {"src": "hm"}]}, "group": "topic", "topic_min": 3,
     "intro": {"en": "Short stories the Rebbe told at farbrengens, from the Kol Rabbeinu collection, grouped by topic.", "he": "סיפורים קצרים שסיפר הרבי בהתוועדויות, מאוסף קול רבינו, לפי נושא."}},
    "title": {"en": "Stories the Rebbe told", "he": "סיפורים שסיפר הרבי"}, "nav": {"en": "The Rebbe tells", "he": "הרבי מספר"}},
   {"path": "/english/", "module": "site:stories", "params": {"where": {"lang_en": true}, "group": "person"},
    "title": {"en": "Stories in English", "he": "סיפורים באנגלית"}, "nav": {"en": "English", "he": "באנגלית"}},
-  {"path": "/short/", "module": "site:stories", "params": {"max_s": 600, "group": "person", "shuffle": true,
+  {"path": "/short/", "module": "site:stories", "params": {"max_s": 600, "memories": false, "group": "person", "shuffle": true,
     "intro": {"en": "Every story under ten minutes. Press Play all and they follow one another.", "he": "כל הסיפורים הקצרים מעשר דקות. לחצו \"נגן הכל\" והם יבואו אחד אחרי השני."}},
    "title": {"en": "Short stories", "he": "סיפורים קצרים"}, "nav": {"en": "Short", "he": "קצרים"}},
-  {"path": "/zichronos/", "module": "site:zichronos", "title": {"en": "Zichronos of the Rebbe", "he": "זכרונות פון רבי׳ן"}, "nav": {"en": "Zichronos", "he": "זכרונות"}},
+  {"path": "/memories/", "module": "site:memories", "params": {
+   "intro": {"en": "Not stories of long ago, but people telling what they saw and remember, often for an hour or more. \"Tell me a story\" never picks one of these.", "he": "לא סיפורים מדורות קודמים, אלא אנשים המספרים מה שראו וזוכרים, לעתים שעה ויותר. \"ספרו לי סיפור\" אינו בוחר מכאן."},
+   "groups": [
+    {"key": "rebbe", "playlists": [476, 131, 164, 211, 6], "title": {"en": "With the Rebbe", "he": "אצל הרבי"}, "sub": {"en": "Tishrei, Purim and the early years, among them Rabbi Leibel Schapiro's Zichronos", "he": "תשרי, פורים והשנים הראשונות, ובהם הזיכרונות של ר' לייבל שפירא"}},
+    {"key": "yoel-kahn", "playlists": [284], "title": {"en": "Of Reb Yoel Kahn", "he": "על ר' יואל כהן"}, "sub": {"en": "From the evenings held in his memory", "he": "מהערבים שנערכו לזכרו"}},
+    {"key": "yisrael-friedman", "playlists": [92], "title": {"en": "Of Reb Yisrael Friedman", "he": "על ר' ישראל פרידמן"}, "sub": {"en": "Told by his colleagues and students", "he": "מפי חבריו ותלמידיו"}},
+    {"key": "interviews", "playlists": [88, 25], "title": {"en": "Interviews", "he": "ראיונות"}, "sub": {"en": "Conversations with chassidim", "he": "שיחות עם חסידים"}}
+   ]}, "title": {"en": "Memories", "he": "זיכרונות"}, "nav": {"en": "Memories", "he": "זיכרונות"}},
+  {"path": "/memories/:key/", "module": "site:memories"},
+  {"path": "/zichronos/", "module": "site:zichronos", "title": {"en": "Zichronos of the Rebbe", "he": "זכרונות פון רבי׳ן"}, "nav": {"en": "Zichronos", "he": "זכרונות פון רבי׳ן"}},
   {"path": "/zichronos/:key/", "module": "site:zichronos"},
   {"path": "/about-this-site/", "module": "prose", "params": {"file": "about"}, "title": {"en": "About", "he": "אודות"}, "nav": {"en": "About", "he": "אודות"}}
  ]

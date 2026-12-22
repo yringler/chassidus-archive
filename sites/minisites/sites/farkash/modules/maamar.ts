@@ -9,6 +9,7 @@ import type { RecordingDetail } from '@tlt/data/types';
 import { esc, pageHead, prevNext, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { othersLink } from '../../reb-yoel/modules/maamarim';
 import { bookFullTitle, books, byPlace, maamarim, params, pieceKey, pieceOrd, placeTag, progress, SEP, type Book, type Maamar } from './lib';
+import { resolved } from './doors';
 
 interface Data { book: string; sid: string }
 
@@ -17,7 +18,7 @@ function multi(ctx: SiteCtx, b: Book): Maamar[] {
   return ctx.cache(`fk:multi:${b.key}`, () => {
     const { pieces } = maamarim(ctx, b.rows);
     const ordered = b.key === 'melukat'
-      ? b.vols.flatMap((v) => pieces.filter((m) => m.rows.some((r) => r.section.includes(v)) && !b.vols.slice(0, b.vols.indexOf(v)).some((w) => m.rows.some((r) => r.section.includes(w)))))
+      ? b.vols.flatMap((v) => pieces.filter((m) => m.rows.some((r) => r.section.includes(v)) && !b.vols.slice(0, b.vols.indexOf(v)).some((w) => m.rows.some((r) => r.section.includes(w))))).concat(pieces.filter((m) => !m.rows.some((r) => r.section.some((s) => b.vols.includes(s)))))
       : byPlace(ctx, pieces, (m) => m.rows, (m) => pieceOrd(ctx, m)).flatMap((g) => g.items);
     return ordered.filter((m) => m.rows.length > 1);
   });
@@ -27,7 +28,7 @@ const maamar: ModuleDef = {
   name: 'site:maamar',
   pages(route, ctx) {
     const out = [];
-    for (const b of books(ctx, params(route)['where'])) {
+    for (const b of books(ctx, params(resolved(ctx, route))['where'])) {
       for (const m of multi(ctx, b)) {
         const key = pieceKey(ctx, m.sid);
         out.push({ path: route.path.replace(':book', b.key).replace(':piece', key), vars: { book: b.key, piece: key }, title: { he: m.label, en: m.label }, data: { book: b.key, sid: m.sid } as Data });
@@ -36,7 +37,7 @@ const maamar: ModuleDef = {
     return out;
   },
   render(page, route, ctx) {
-    const p = params(route);
+    const p = params(resolved(ctx, route));
     const d = page.data as Data;
     const b = books(ctx, p['where']).find((x) => x.key === d.book) as Book;
     const list = multi(ctx, b);

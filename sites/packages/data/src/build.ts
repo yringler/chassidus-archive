@@ -384,7 +384,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
         o: 0,
         r: {
           rid: null, src: t.name, otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-          title: f.title, speaker_id: t.speakerId, speaker_method: 'sync', lang: nz(f.language_label), spoken_lang: null, spoken_lang_method: null,
+          title: f.title, speaker_id: t.speakerId, speaker_method: 'sync', lang: nz(f.language_label),
+          spoken_lang: nz(f.language), spoken_lang_method: f.language ? ((f as { language_method?: string }).language_method || null) as SpokenLangMethod | null : null,
           duration_s: a.output_duration_s === null ? null : Math.round(a.output_duration_s), part_no: f.part_number,
           rebbe: keep(f.u_rebbe), work: keep(f.u_work), section: keep(f.u_section), parsha: keep(f.u_parsha), cal,
           year: keep(f.u_year), genre: keep(f.u_genre), topics: [], persons: [],
@@ -414,7 +415,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
       id: `z-${zr.id}`, kind: 'zichronos', l: LANG[zr.lang] ?? null, z: { rec: zr, arch }, folder: null, o: 0,
       r: {
         rid: null, src: 'zichronos', otzer_media_id: null, otzer_shiur_id: null, hm_item_id: null, hm_category_ids: [],
-        title: zr.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source', lang: nz(zr.lang), spoken_lang: null, spoken_lang_method: null,
+        title: zr.title, speaker_id: arch.unified_speaker_id, speaker_method: 'source', lang: nz(zr.lang),
+        spoken_lang: nz(zr.lang), spoken_lang_method: zr.lang ? (zr.lang_method || null) as SpokenLangMethod | null : null,
         duration_s: zr.dur_sec, part_no: null,
         rebbe: [], work: byFacet('work:'), section: [], parsha: byFacet('parsha:'), cal, year: known(arch.subject_year_sids),
         genre: known(arch.genre_sids), topics: byFacet('topic:', 'tag:'), persons: byFacet('person:'),
@@ -558,7 +560,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
     memberCluster.set(g.id, cid ?? xw.unified_rid);
   }
   // chasidut items the same as an archive recording at tier A (archive_ids `same_as_tier`: `size_otzer_A`, `audio_hm`,
-  // `audio_check`, `event_parts` (one farbrengen cut differently: the part the item overlaps most)):
+  // `audio_check`, `event_parts` (one farbrengen cut differently: the part the item overlaps most), `event_audio` (the
+  // same, confirmed by the whole-file audio check)):
   // they join that recording's cluster, or make one with it (kind `chasidut_match`); the archive recording stays canonical.
   for (const x of rows) {
     const a = x.c?.arch;
@@ -578,7 +581,8 @@ function buildModel(inp: Inputs, policy: Inputs['policy'], warnings: string[]): 
   }
   // ytchassidus videos the audio pass found the same as a recording the sites already have (archive_ids `same_as_tier` A:
   // `audio_chasidut`, the copies it did not upload; `audio_hm`, `audio_otzer`, `audio_gurari`, `audio_zichronos`; and
-  // `event_parts`, one farbrengen cut differently, joined to the part it overlaps most): they join
+  // `event_parts`, one farbrengen cut differently, joined to the part it overlaps most; `event_audio`, the same confirmed
+  // by the whole-file audio check): they join
   // that recording's cluster, or make one with it (kind `ytchassidus_match`); the recording they join stays canonical.
   // A new cluster's id is the rid (otzer, HM), 4e6 + the chasidut key, or 5e6 + the video's key (gurari, zichronos).
   const ZKEY = new Map(inp.zichronos.recordings.rows.map((z) => [z.key, z.id]));

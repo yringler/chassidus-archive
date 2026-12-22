@@ -18,6 +18,8 @@ Rule, first match wins (method):
   an otzer row with no language term).
 """
 import collections
+import os
+import sys
 
 OTZER = {'אידיש': 'yi', 'לשון הקודש': 'he', 'אנגלית': 'en'}
 
@@ -58,3 +60,20 @@ def fill(ctx, rows):
         ctx.fact(f'spoken_lang_{k}', count[k])
     ctx.fact('spoken_lang_null', count[None])
     return out
+
+
+def apply_audio(ctx, rows):
+    """The audio's language (transcripts/data/lang/, rows `hm` and `otzer` keyed by rid) over the source labels and
+    the series overrides: transcripts/scripts/lang_apply.py (audio wins; an otzer_lang or otzer_match Yiddish
+    against audio Hebrew is held; the label's value kept in spoken_lang_catalog). Read as the input `tr_lang`, so
+    a rebuild of transcripts/data/lang/ (new recordings: HM as its runs land) is picked up by the next build
+    (with --accept-inputs)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                    'transcripts', 'scripts'))
+    import lang_apply
+    audio = ctx.inputs.tr_lang or []
+    for src in ('hm', 'otzer'):
+        count = lang_apply.apply_rows([r for r in rows if r['src'] == src], src, id_field='rid',
+                                      labels=lang_apply.labels_of(audio, src))
+        for k, v in sorted(count.items()):
+            ctx.fact(f'spoken_lang_audio_{src}_{k}', v)

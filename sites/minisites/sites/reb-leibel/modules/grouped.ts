@@ -15,11 +15,13 @@
  *     hemshech: by `hemshech.maamar`, in the hemshech's order (`hemshech: "samach-vav"`), with the
  *               strip of all its maamarim on top (his lit, linking to the group)
  *     unit:     by class: a row of a curriculum course under that course (in its order, linking its page), any other under
- *               its primary class (`UnitRef.primary`), in class order; largest first
+ *               its primary class (`UnitRef.primary`), in class order; largest first. A channel row in no class goes
+ *               under its playlist (`ytchassidus.playlist`, two rows or more), in the playlist's order
  *     parsha:   by `parsha[0]` in Torah order (chumash, then parsha); `nest: "chumash"` puts the
  *               parshiyos under their chumash (the parsha subject's parent)
  *     cal:      by the row's most specific `cal` (a day, else an occasion, else a month), in the year's order
  *     l:        by language
+ *   lists?: [{playlists: [n], title: {he,en}}]   (by unit) playlists that are one course, under one name
  *   work?: sid           the work this page is the sefer page of (the `site:index` board links here)
  *   others?: "/maamarim/m/:piece/"   (by piece) the sister site's page for a maamar other teachers taught
  *   hemshech?: "samach-vav"; others_hemshech?: "/hemshechim/samach-vav/m/:key/"   (by hemshech)
@@ -74,6 +76,7 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
     if (!g) m.set(key, (g = { key, rank, label: label(), rows: [] }));
     g.rows.push(r);
   };
+  const lists = (Array.isArray(p['lists']) ? p['lists'] : []) as { playlists: number[]; title: Bilingual }[];
   const other = () => ctx.b({ en: 'Other classes', he: 'שיעורים נוספים' });
   if (by === 'hemshech') {
     const h = hemshechim(ctx).find((x) => x.key === p['hemshech']);
@@ -106,7 +109,15 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
       const c = courseOfRow(ctx).get(r.id);
       if (c) { add(`c-${c.key}`, [0], () => c.short, r); continue; }
       const u = r.units.find((x) => x.primary) ?? r.units[0];
-      if (!u) { add(OTHER, [1e9], other, r); continue; }
+      if (!u) {
+        const n = r.ytchassidus?.playlist ?? null;
+        const list = lists.find((l) => n !== null && l.playlists.includes(n));
+        const name = r.series_id ? ctx.model.series.get(r.series_id)?.name : null;
+        if (list) add(`pl-${list.playlists[0]}`, [0], () => ctx.b(list.title), r);
+        else if (n !== null && name && rows.filter((x) => x.ytchassidus?.playlist === n).length > 1) add(`pl-${n}`, [0], () => `<span dir="auto">${esc(name)}</span>`, r);
+        else add(OTHER, [1e9], other, r);
+        continue;
+      }
       add(String(u.uid), [0], () => `<span dir="auto">${esc(ctx.model.units.get(u.uid)?.title ?? String(u.uid))}</span>`, r);
     } else if (by === 'parsha') {
       const par = r.parsha[0];
@@ -137,6 +148,8 @@ function groups(ctx: SiteCtx, p: Params, rows: RecordingDetail[], by: By): G[] {
       g.rows.sort((a, b) => (at.get(a.id) ?? 0) - (at.get(b.id) ?? 0));
       const h = c ? courseHref(ctx, c) : null;
       if (h) g.links = `<a class="rl-golink" href="${esc(h)}">${ctx.b({ en: `As a course, with progress (course ${c?.n})`, he: `כקורס, עם מעקב התקדמות (קורס ${c?.n})` })} <span class="ry-arr" aria-hidden="true">→</span></a>`;
+    } else if (by === 'unit' && g.key.startsWith('pl-')) {
+      g.rows.sort((a, b) => (b.ytchassidus?.playlist ?? 0) - (a.ytchassidus?.playlist ?? 0) || (a.series_pos ?? 1e9) - (b.series_pos ?? 1e9) || a.o - b.o);
     } else if (by === 'unit' && g.key !== OTHER) {
       const uid = Number(g.key);
       const ord = (r: RecordingDetail) => r.units.find((u) => u.uid === uid)?.ord ?? 0;

@@ -10,7 +10,10 @@
  *   When today.json has `p_il` (Israel's schedule, e.g. a parsha site in a week Israel reads ahead),
  *   it is used for visitors in Israel: `request.cf.country` IL or the time zone Asia/Jerusalem
  *   (`?il=1` / `?il=0` override).
- * - a miss under `/<slug>/`: that site's themed `/<slug>/404.html`, status 404; anything else
+ * - a miss under `/<slug>/` when the site wrote `/<slug>/_/data/moved.json` (`ctx.shard('moved', …)`: pages it no
+ *   longer builds): a redirect (302: a page may come back in a later build) to the page that holds the content now,
+ *   by exact address, else by the first pattern whose target exists. farbrengen's one-recording evenings use it.
+ * - any other miss under `/<slug>/`: that site's themed `/<slug>/404.html`, status 404; anything else
  *   the index's `/404.html`.
  */
 
@@ -28,6 +31,24 @@ interface TodayFile {
   p: string[];
   /** Optional: the same for visitors in Israel. */
   p_il?: string[];
+}
+
+/** `moved.json`: site-relative addresses with a trailing slash; pattern targets take `$1`… from the match. */
+export interface MovedFile {
+  exact: Record<string, string>;
+  patterns: [string, string][];
+}
+
+/** Where a removed page's content is now, site-relative and in order of preference. */
+export function movedTargets(m: MovedFile, path: string): string[] {
+  const out: string[] = [];
+  const x = Object.hasOwn(m.exact, path) ? m.exact[path] : undefined;
+  if (x) out.push(x);
+  for (const [re, to] of m.patterns) {
+    const hit = new RegExp(re).exec(path);
+    if (hit) out.push(to.replace(/\$(\d)/g, (_, i: string) => hit[Number(i)] ?? ''));
+  }
+  return out;
 }
 
 /** Is the visitor in Israel (by country, else time zone)? */
@@ -81,6 +102,21 @@ async function today(req: Request, env: Env, slug: string): Promise<Response> {
   return new Response(null, { status: 302, headers: { location: new URL(target, url).toString(), 'cache-control': 'no-store' } });
 }
 
+/** A redirect for a page the site no longer builds, or null (the site has no `moved.json`, or nothing in it fits). */
+async function moved(req: Request, env: Env, slug: string): Promise<Response | null> {
+  const url = new URL(req.url);
+  const res = await env.ASSETS.fetch(new Request(new URL(`/${slug}/_/data/moved.json`, url)));
+  if (!res.ok) return null;
+  const path = `${url.pathname.slice(slug.length + 1).replace(/\/$/, '')}/`;
+  for (const to of movedTargets((await res.json()) as MovedFile, path)) {
+    const target = new URL(`/${slug}${to}`, url);
+    if (!(await env.ASSETS.fetch(new Request(new URL(target.pathname, url)))).ok) continue;
+    target.search = url.search;
+    return new Response(null, { status: 302, headers: { location: target.toString(), 'cache-control': 'no-store' } });
+  }
+  return null;
+}
+
 async function notFound(req: Request, env: Env, slug: string | null): Promise<Response> {
   const url = new URL(req.url);
   for (const p of slug ? [`/${slug}/404.html`, '/404.html'] : ['/404.html']) {
@@ -100,6 +136,6 @@ export default {
     // Not a dynamic path: try the asset (only misses reach here with run_worker_first limited).
     const a = await env.ASSETS.fetch(req);
     if (a.status !== 404) return a;
-    return notFound(req, env, slug);
+    return (slug && parts.length > 1 ? await moved(req, env, slug) : null) ?? notFound(req, env, slug);
   },
 };

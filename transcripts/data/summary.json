@@ -1,0 +1,14 @@
+{
+ "lang_rows":30208,
+ "lang_decided":28624,
+ "opening_rows":158,
+ "openings":{
+  "piece_sid":13,
+  "ls_volume":2,
+  "ls_piece_sid":1,
+  "parsha":16,
+  "cal":28,
+  "speaker_id":0
+ },
+ "runs":["bakeoff","cal2","lid-b01","lid-g01","lid-g02","third-g01"]
+}

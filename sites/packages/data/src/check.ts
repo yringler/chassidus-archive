@@ -115,7 +115,7 @@ export const ChasidutFieldsC = obj({
     // 2026-12-21 (../chasidut/scripts/archive_rules.py memory_words, class_on_topics)
     'title_genre_word', 'title_topic_class_on')),
   quality: arr(lit('stub', 'deleted', 'no_audio', 'duplicate')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),
-  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'event_parts'), tier: lit('A', 'B') })),
+  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'event_parts', 'event_audio'), tier: lit('A', 'B') })),
 }, ['speaker_title', 'speaker_name']);
 /** `RecordingDetail.ytchassidus` (2026-12-21). */
 export const YtchassidusFieldsC = obj({
@@ -133,7 +133,7 @@ export const YtchassidusFieldsC = obj({
 const tanyaChapter = obj({ sid: nul(str), unit: str, part: lit('whole', 'start', 'middle', 'end') });
 export const RecordingDetailC = obj({
   id: str, o: int, src, title: str, speaker_id: nul(int), speaker_method: lit('author', 'term', 'override', 'none', 'sync', 'source', 'text_name', 'title_full_name', 'title_surname_unique', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand'),
-  lang: nul(str), spoken_lang: nul(str), spoken_lang_method: nul(lit('otzer_lang', 'hm_library_en', 'otzer_match', 'override', 'text_language_word', 'archive_match', 'speaker_majority', 'series_majority', 'owner_override', 'audio_check', 'playlist_map', 'playlist_language_word', 'youtube_de_nl', 'youtube_en_latin_title', 'chasidut_match')), l: nul(lang), duration_s: nul(num), part_no: nul(num),
+  lang: nul(str), spoken_lang: nul(str), spoken_lang_method: nul(lit('otzer_lang', 'hm_library_en', 'otzer_match', 'override', 'text_language_word', 'archive_match', 'speaker_majority', 'series_majority', 'owner_override', 'audio_check', 'playlist_map', 'playlist_language_word', 'youtube_de_nl', 'youtube_en_latin_title', 'chasidut_match', 'audio_lid', 'audio_tiebreak', 'audio_lid_v3', 'folder_name', 'inferred', 'gurari_row', 'series_siblings', 'source', 'default_en')), l: nul(lang), duration_s: nul(num), part_no: nul(num),
   rebbe: sids, work: sids, section: sids, parsha: sids, cal: sids, year: sids, genre: sids, topics: sids, persons: sids,
   cal_role: rec(lit('occasion', 'delivered', 'both')), piece_sid: nul(str),
   piece_method: nul(lit('dibur_year', 'dibur_only', 'none', 'hm_label', 'title', 'teacher', 'hemshech', 'hm_title', 'folder_ambiguous',

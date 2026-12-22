@@ -63,7 +63,9 @@ audio = tables.load('gurari', 'audio_files', default=[])
 | `size_bytes` | File size from the download endpoint's `Content-Range` |
 | `served_content_type` | `Content-Type` the download endpoint sends |
 | `collection` | Top-level folder name, verbatim |
-| `language` | `yi`, `en` or `he`, from the folder names. Empty when no folder names a language |
+| `language` | `yi`, `en` or `he`, from the folder names, or heard in the audio. Empty when neither gives one |
+| `language_method` | `folder_name`; `audio_lid`, `audio_tiebreak`, `audio_lid_v3`: heard in the audio (`../../transcripts/data/lang/`, applied 2026-12-22 by `../../transcripts/scripts/lang_apply.py`; see [its doc](../../transcripts/docs/apply.md)), which win over the folder; `owner_override` (an override file); empty with no language |
+| `language_catalog`, `language_catalog_method`, `language_held` | The folder's value and method before the audio (equal to `language` where the audio did not change it); `language_held` true where the folder says Yiddish and the audio Hebrew, the folder's value kept until a transcript settles it (none on 2026-12-22) |
 | `language_label` | The Hebrew word that set `language` (`אידיש`, `אנגלית`) |
 | `audience` | `אנ"ש`, `ישיבה` or `קהל` (a public shul class). Empty when the folders don't say |
 | `track` | `עיון` (in-depth) or `גירסא` (straight reading), from the two `אנגלית - אנ"ש` collections. Empty elsewhere |

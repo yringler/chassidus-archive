@@ -196,3 +196,6 @@ ms-player::part(play) { background: var(--rl-ink); color: var(--rl-on-ink); }
   .rl-work h2 { margin-block: var(--wa-space-m) var(--wa-space-2xs); }
   .ry-course > a, .ry-course > span { padding-block: var(--wa-space-2xs); }
 }
+/* Hayom Yom (_lib/daily.ts): the link of a day beside its count, the day anchors of a one-a-day month out of the row grid. */
+.yo-more { font-size: var(--wa-font-size-s); font-weight: 400; margin-inline-start: 0.5em; }
+.ms-row > .ms-anchor { position: absolute; scroll-margin-block-start: 4rem; }

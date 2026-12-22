@@ -100,6 +100,21 @@ describe.skipIf(!existsSync(join(YOMI, 'tanya/index.html')))('yomi build (dist/m
     }
     expect(links).toBeGreaterThan(days.length * 4);
   });
+  it('every day with a Hayom Yom puts exactly one class in front (Play all takes no row of a data-ms-aside)', () => {
+    let first = 0;
+    const days = readdirSync(join(YOMI, 'd')).filter((d) => /^\d\d-\d\d$/.test(d));
+    for (const d of days) {
+      const html = read(`d/${d}/index.html`);
+      const at = html.indexOf('id="card-hayomyom"');
+      if (at < 0) continue;
+      const card = html.slice(at, html.indexOf('</section>', at));
+      const front = card.slice(0, (card.indexOf(' data-ms-aside') + 1 || card.length + 1) - 1);
+      const rows = [...front.matchAll(/<li class="ms-row[ "][^>]*data-sp="(\d*)"/g)].map((m) => m[1]);
+      expect(rows.length, d).toBe(1);
+      if (rows[0] === '98') first++;
+    }
+    expect(first).toBe(384);
+  });
   it("the hero's cards add no id the cycle page already has (ids renamed by heroId)", () => {
     const days = readdirSync(join(YOMI, 'd')).filter((d) => /^\d\d-\d\d$/.test(d));
     for (const [path, keys] of cycles) {

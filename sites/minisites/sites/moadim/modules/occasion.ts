@@ -34,7 +34,7 @@ import { esc, type Crumb, type ModuleDef, type PageSpec, type SiteCtx } from '..
 import { bySpeaker, onMaamarimSite, crumbs, group, hebYear, langChips, PAGE_SIZE, pieceTable, related, siblings, sortInClass, str, type Params, type PieceRow, type Sec } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
 import { REBBE, countdownHtml, isDaySid, itselfPages, monthLabel, monthStyle, namedHtml, namedOn, occurrence, pages as occPages, runningSpan, t2, todayIso, upcoming, whenHtml, type Occ } from './lib';
-import { OPEN_MAX, allClosed, rowList, byYear, eventList, eventSecs, pieceKey, pieceLabel, seriesList, teacherBlock, teacherSecs, yearHtml, yearSecs, yearX, type XFn, secsHtml, sourceSplit } from './groups';
+import { OPEN_MAX, allClosed, rowList, byYear, eventFlat, eventList, eventSecs, pieceKey, pieceLabel, seriesList, teacherBlock, teacherSecs, yearHtml, yearSecs, yearX, type XFn, secsHtml, sourceSplit } from './groups';
 
 export type Band = 'rebbe' | 'maamar' | 'farbrengen' | 'halacha' | 'classes' | 'story';
 const BANDS: Band[] = ['rebbe', 'maamar', 'farbrengen', 'halacha', 'classes', 'story'];
@@ -351,6 +351,8 @@ function renderNode(ctx: SiteCtx, n: ONode, farb: string): string {
   }
   // year: a farbrengen year by farbrengen, any other band by teacher
   if (n.band === 'farbrengen') {
+    const flat = eventFlat(ctx, n.rows);
+    if (flat) return `${rowsWrap(ctx, n.rows, flat, true)}${sibsOf(ctx, n, 'Years')}`;
     const secs = eventSecs(ctx, n.rows);
     return `${rowsWrap(ctx, n.rows, secsHtml(ctx, secs), !allClosed(secs))}${sibsOf(ctx, n, 'Years')}`;
   }

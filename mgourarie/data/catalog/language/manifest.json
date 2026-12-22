@@ -1,0 +1,14 @@
+{
+ "dataset":"language",
+ "key":"key",
+ "format":"jsonl",
+ "sorted_by":"key",
+ "shard_rows":200,
+ "rows":186,
+ "bytes":34057,
+ "fields":["key","source_id","language","language_method","language_catalog","language_catalog_method","language_held"],
+ "built_by":"mgourarie/scripts/build_catalog.py",
+ "shards":[
+  {"file":"ids-9216686254-1095691090099.jsonl","rows":186,"key_min":9216686254,"key_max":1095691090099,"bytes":34057,"sha256":"6a788f6956ed0a68620b2d65f46202b5664edcbd02cfe0c45865b3c325d9f92a"}
+ ]
+}

@@ -32,7 +32,8 @@ One screen with today's portions, ready to play in sequence. No browsing needed.
 | `/yomi/calendar/` | `calendar` | month grid; a dot per cycle with content |
 | `/yomi/tanya/`, `/sicha/` | `site:daily` | opens with today's portion of the cycle (see "Today on each cycle page" below); then one cycle by month: an outline of the 13 months (Tanya 60–176 a month, Sicha 26–103), each `/yomi/tanya/<MM>/` listing exactly that month's classes under a heading per day; a "the whole day" link beside each day's count opens `/yomi/d/<MM-DD>/` (every cycle of the day, so it is not the count's link) |
 | `/yomi/rambam/` | `site:daily` | opens with today's three-chapter and one-chapter cards; then the Rambam cycle (R' Kahn and R' Gurary) by book: an outline of the 14 books, each `/yomi/rambam/<book>/` with a heading per halachos in the Rambam's order, chapters in order (one or two pages; Sefer Taharah 288 is two) |
-| `/yomi/hayom-yom/` | `site:daily` (`outline: ["month"]`) | opens with today's Hayom Yom; 403 rows, so an outline of the months (29–88 each) |
+| `/yomi/hayom-yom/` | `site:daily` (`outline: ["month"]`, `teachers: 98`) | opens with today's Hayom Yom; an outline of the months (149–303 rows each); under a day, teacher by teacher, newest class year first |
+| `/yomi/hayom-yom/teachers/`, `/<speaker id>/` | `site:teachers` | the teachers with their days of the year, class years and count, and "Make him my teacher"; a count opens his own site's Hayom Yom page where there is one, else his page here |
 | `/yomi/sefer-hamitzvos/` | `site:shelf` (the framework `shelf` with a note) | the cycle in order, two pages of 200; a line under the title says today's portion is not in the site's calendar yet (the luach has no Sefer HaMitzvos schedule) and links to today's learning |
 | `/yomi/about/` | `prose` | what each cycle is |
 
@@ -113,4 +114,51 @@ Concept items 1 (with `hm_path`), 2, 6, 8. Specific: for each daily Tanya row a 
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 1,921 daily Hayom Yom classes (+34%). 277 of them are tier-B audio matches of chasidut.net rows still in review, and would show twice. Take it after that review.
+The site was pinned to its earlier sources from 2026-12-21 until the replan below was built on 2026-12-22. The [V] counts above this line are from before the channel.
+
+## Replan 2026-12-22: the @chassidus channel (built 2026-12-22)
+
+**Built**, on data build `ecb833bca9a7d81a`. Owner's answer to Q2 (2026-12-22): R' Michoel Seligson first for someone who has not chosen; visitors can switch and the site remembers; "Play all" plays one Hayom Yom.
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 5,651 / 1,503 | 7,554 / 1,721 (less 18 stubs) |
+| Hayom Yom recordings | 796 | 2,698 |
+| Pages / files | 450 / 459 | 477 / 506 |
+
+- **The card.** `site.json` `cards[].teachers: 98` names the default teacher (one line, twice: `/` and `/d/:cal/`). `_lib/hayomyom.ts` `teacherCard` writes one class in front (his newest class year), his other classes of the day under "N more from him", and the others in a closed "Other teachers" list, in order of how many days of the year each has. It works without script. The choice is the framework's existing "my teacher" (`data-ms-myteacher`), kept on the device; `data-ms-pick` puts him in front, and rows inside `data-ms-aside` are not in "Play all".
+- **A day the chosen teacher lacks** says "Your teacher has no class for this day" and plays the next in the list. 30 Cheshvan has no class by R' Seligson, so R' Katzman's plays.
+- **A language chip** puts the first teacher with a class in that language in front.
+- **One module for three sites.** yomi's by-day list moved to `sites/_lib/daily.ts`; reb-leibel and farkash use it (`site:hayomyom`) with `day_href` and `month_href` pointing here.
+- **Data gaps found.** R' Seligson has two classes for each of 1–29 Adar, one for Adar of a regular year and one for Adar II (HM categories 2823 and 2824): no field tells them apart, so the Adar II class plays first and the other is under "1 more from him". 15 Hayom Yom rows have no day or month.
+
+**The plan as written**, measured before the build:
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: small to medium.** Unpin; the Hayom Yom card learns to choose a teacher. **Needs Q2** (it can be built with the recommendation and changed later in one line of `site.json`).
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 5,651 / 1,503 | 7,572 / 1,722 | 1,921 / 219 |
+| Hayom Yom recordings | 796 | 2,716 | 1,920 |
+| Language | yi 3,190, en 2,103, he 358 | yi 5,099, en 2,108, he 364, none 1 | yi 1,909, he 6, en 5, none 1 |
+| Pages / files | 450 / 459 | unpinned 459 / 486, planned about 466 / 493 | |
+
+Everything new but one row is Hayom Yom (class years 5782–5787, the most in 5784). By teacher, old and new, with the days of the year each has: R' Leibel Altein 798 (339 days), R' Yosef Katzman 414 (384), R' Michoel Seligson 413 (384), R' Chaim Shalom Deitch 379 (312), R' Zalman Leib Markowitz 336 (300), R' Yakov Peretz Bluming 239 (189), R' Asher Farkash 133 (131).
+
+**The reason for the pin is gone.** The note said 277 of these rows might be copies of chasidut.net recordings. Checked on the data: **none of them is matched to a Hayom Yom class for the same day.** Most are matched to a different teacher, and R' Altein's to parts of his farbrengens. They are false alarms and can be cleared by rule (G8). Within the channel, only 10 cases have one teacher, day and year twice.
+
+**What happens if it is only unpinned.** All checks pass and every row is on a page. But a typical day's Hayom Yom card goes from 2 recordings to 7 (13 at most) by five teachers, and "Play all" would play the same day's Hayom Yom seven times before the next portion. That breaks the site's purpose: one screen, today's portions, in order.
+
+**What changes.**
+1. Drop the pin; leave out stubs (18).
+2. **The Hayom Yom card shows one teacher**: the visitor's last choice, else the default (Q2), else the first in the list who has that day. "Play all" plays that one. The others are a closed list under it, one line per teacher with the years. The choice is kept on the device, like the language switch.
+3. `/hayom-yom/:month/` (151 to 305 rows): under each day, one line per teacher, newest year first; closed ten-day groups as now. Nine months run to two pages.
+4. New `/hayom-yom/teachers/`: each teacher with his days and years, each count opening that teacher's classes.
+
+**Fields:** `work`, `cal`, `speaker_id`, `class_date.taught_year`, `flags`. **Data gaps:** G8; 21 Hayom Yom rows across the archive have no day (those the site selects stay on the root page).
+
+**Acceptance:** 7,572 rows less stubs; on every day page "Play all" has one Hayom Yom recording; the recommended default covers all but one day, and the fallback covers that; `check:yomi-today` passes; no list over 2 pages.
+
+**Effort:** small to medium, about 30 minutes of agent time (it touches the shared day card and the client).

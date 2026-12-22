@@ -62,7 +62,9 @@ audio = tables.load('baras', 'audio_files', default=[])
 | `size_bytes` | File size from the download endpoint's `Content-Range` |
 | `served_content_type` | `Content-Type` the download endpoint sends, lowercased, parameters dropped |
 | `collection` | Top-level folder name, verbatim. Empty for the two files at the root |
-| `language` | `en` or empty. No folder names a language, so every `en` is a guess and carries `language` in `inferred_fields`. Empty for the farbrengens and for files in `אמונה ומס'נ` without an English title |
+| `language` | `en` or empty. No folder names a language, so every `en` is a guess and carries `language` in `inferred_fields`. Empty for the farbrengens and for files in `אמונה ומס'נ` without an English title. Since 2026-12-22 the audio's language where it heard one (then `language` leaves `inferred_fields`) |
+| `language_method` | `inferred` (the guess above); `audio_lid`, `audio_tiebreak`, `audio_lid_v3`: heard in the audio (`../../transcripts/data/lang/`, applied 2026-12-22 by `../../transcripts/scripts/lang_apply.py`; see [its doc](../../transcripts/docs/apply.md)); `owner_override`; empty with no language |
+| `language_catalog`, `language_catalog_method`, `language_held` | The value before the audio and its method; `language_held` as in gurari (never here: a guess is not held) |
 | `language_label` | Kept for compatibility with gurari (the Hebrew word that set `language`). Always empty here |
 | `audience` | `ישיבה` for the farbrengens "recorded by bochurim". Empty elsewhere |
 | `track`, `venue` | Kept for compatibility with gurari. Always empty here |

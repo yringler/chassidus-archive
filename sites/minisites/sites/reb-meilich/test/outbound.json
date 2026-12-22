@@ -268,7 +268,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 518,
+  "distinct": 517,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005675",
    "https://archive.shiurim.torahlearningtools.com/r/1005676",
@@ -283,6 +283,6 @@
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 8,
   "www.chabad.org": 15,
-  "www.youtube.com": 7
+  "www.youtube.com": 6
  }
 }

@@ -367,12 +367,12 @@ export interface Run {
   /** `c<course id>`, `s<series id>`, or `-` (no run). */
   key: string;
   course: Course | null;
-  /** A chasidut.net series (one with a `shape`) the row is in, when it is in no course. */
+  /** A chasidut.net series or @chassidus channel playlist (they carry a `shape`) the row is in, when it is in no course. */
   series: Series | null;
   rows: RecordingDetail[];
 }
 
-/** A row's run: its course, else its series when the series has a `shape` (chasidut.net series only), else none. */
+/** A row's run: its course, else its series when the series has a `shape` (chasidut.net series and channel playlists only), else none. */
 export function runOfRow(ctx: SiteCtx, r: RecordingDetail): { key: string; course: Course | null; series: Series | null } {
   const c = courseOfRow(ctx).get(r.id);
   if (c) return { key: `c${c.id}`, course: c, series: null };
@@ -404,12 +404,12 @@ export function yearsSpan(rows: RecordingDetail[]): string {
   return a === b ? yearHtml(a) : bi(`${a}–${b}`, `${hebYear(a)}–${hebYear(b)}`);
 }
 
-/** A run's heading: the course (linked), the chasidut.net series' name with its years, or "other classes". */
+/** A run's heading: the course (linked), the name of the chasidut.net series or channel playlist with its source and years, or "other classes". */
 export function runLabel(ctx: SiteCtx, run: Run): string {
   if (run.course) return `<a href="${esc(courseHref(ctx, run.course))}">${courseName(ctx, run.course)}</a>`;
   if (run.series) {
     const y = yearsSpan(run.rows);
-    return `<span dir="auto">${esc(run.series.name ?? run.series.label)}</span> <span class="gp-src">chasidut.net${y ? `, ${y}` : ''}</span>`;
+    return `<span dir="auto">${esc(run.series.name ?? run.series.label)}</span> <span class="gp-src">${ctx.t(run.series.src === 'ytchassidus' ? 'srcYtchassidus' : 'srcChasidut')}${y ? `, ${y}` : ''}</span>`;
   }
   return bi('Other classes', 'שיעורים נוספים');
 }
@@ -490,7 +490,7 @@ export function columnsHtml(ctx: SiteCtx, rows: RecordingDetail[], o: { gaps?: b
     return `<section class="gp-col" data-l="${l}"><h2>${langChip(ctx, l)} <span class="ms-n">${rs.length ? ctx.statsHtml(rs) : ''}</span></h2>${b}</section>`;
   }).join('');
   const none = per.find((p) => p.l === null)?.rows ?? [];
-  const noneBlock = none.length ? `<section class="gp-col gp-col-none"><h2>${noLangChip()} <span class="ms-n">${ctx.statsHtml(none)}</span></h2><p class="gp-note">${bi('chasidut.net does not state the language of these, and the audio check left them for review; they are shown here rather than guessed.', 'באתר chasidut.net לא צוינה שפתם, ובדיקת השמע השאירה אותם לבדיקה; הם מוצגים כאן ולא לפי ניחוש.')}</p>${body(none, null)}</section>` : '';
+  const noneBlock = none.length ? `<section class="gp-col gp-col-none"><h2>${noLangChip()} <span class="ms-n">${ctx.statsHtml(none)}</span></h2><p class="gp-note">${bi('The source does not state the language of these, and the audio check left them for review; they are shown here rather than guessed.', 'במקור לא צוינה שפתם, ובדיקת השמע השאירה אותם לבדיקה; הם מוצגים כאן ולא לפי ניחוש.')}</p>${body(none, null)}</section>` : '';
   return `${index}<div class="gp-cols">${cols}</div>${noneBlock}`;
 }
 
@@ -503,6 +503,24 @@ export function farbLinks(ctx: SiteCtx, rows: RecordingDetail[]): string {
     const sorted = [...parts].sort((x, z) => (x.part_no ?? 1e9) - (z.part_no ?? 1e9) || (x.series_pos ?? 1e9) - (z.series_pos ?? 1e9) || x.o - z.o);
     return `<p class="gp-farb-h"><a href="${esc(`${ctx.base}/farbrengens/#${a}`)}">${ctx.b({ en: 'Farbrengen', he: 'התוועדות' })}${y ? ` ${yearHtml(y)}` : ''} →</a> <span class="ms-n">${ctx.statsHtml(parts)}</span></p>${ctx.list(sorted, { cls: 'ms-list-c' })}`;
   }).join('');
+}
+
+/** A farbrengen's name: its occasions (the `cal` subjects its rows carry), else its first part's title as given; rows with no `event` are "other farbrengens". */
+export function farbTitle(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  if (!rows[0]?.event?.key) return bi('Other farbrengens', 'התוועדויות נוספות');
+  const cals = [...new Set(rows.flatMap((r) => r.cal))];
+  return cals.length ? cals.map((c) => ctx.subjectHtml(c)).join(' · ') : `<span dir="auto">${esc(rows[0].title)}</span>`;
+}
+
+/** Farbrengens as one line each, by year, linking to their place on `/farbrengens/` (a track page: the rows themselves are there). */
+export function farbIndex(ctx: SiteCtx, rows: RecordingDetail[]): string {
+  const by = new Map<string, RecordingDetail[]>();
+  for (const r of rows) by.set(farbAnchor(r), [...(by.get(farbAnchor(r)) ?? []), r]);
+  const year = (rs: RecordingDetail[]) => rs[0]?.class_date?.taught_year ?? null;
+  return `<ul class="gp-farb-ix">${[...by].sort((a, b) => (year(b[1]) ?? 0) - (year(a[1]) ?? 0)).map(([a, rs]) => {
+    const y = year(rs);
+    return `<li><a href="${esc(`${ctx.base}/farbrengens/#${a}`)}">${farbTitle(ctx, rs)}${y ? ` ${yearHtml(y)}` : ''}</a> <span class="ms-n">${ctx.statsHtml(rs)}</span></li>`;
+  }).join('')}</ul>`;
 }
 
 /** The anchor of a farbrengen on `/farbrengens/` (`farbKeyOf`, made safe for an id). */

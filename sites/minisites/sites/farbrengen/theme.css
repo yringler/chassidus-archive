@@ -180,7 +180,7 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 }
 @media (min-width: 64rem) {
   /* A date's page: the latest evening beside this year's farbrengens. */
-  main > .fb-day-top:has(> .fb-latest + .fb-yr-block) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--wa-space-l); align-items: start; }
+  main > .fb-day-top:has(> .fb-latest:not(.fb-latest-1) + .fb-yr-block) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--wa-space-l); align-items: start; }
   main > .fb-day-top > :not(.fb-latest, .fb-yr-block) { grid-column: 1 / -1; }
   main > .fb-day-top > .fb-latest { margin-block: 0; }
   main > .fb-day-top > .fb-yr-block { margin-block: 0; }
@@ -193,7 +193,7 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
   main[data-module="site:home"] .fb-coming { grid-column: 1 / -1; margin-block: var(--wa-space-m); }
   main[data-module="site:home"] .fb-sit { grid-column: 1; margin: 0; }
   main[data-module="site:home"] > .fb-mashpiim { grid-column: 2; margin: 0; }
-  .fb-coming .fb-day-top:has(> .fb-latest + .fb-yr-block) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--wa-space-l); align-items: start; }
+  .fb-coming .fb-day-top:has(> .fb-latest:not(.fb-latest-1) + .fb-yr-block) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--wa-space-l); align-items: start; }
   .fb-coming .fb-day-top > :not(.fb-latest, .fb-yr-block) { grid-column: 1 / -1; }
   .fb-coming .fb-latest, .fb-coming .fb-yr-block { margin-block: 0; }
   .fb-mashpiim .fb-people { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--wa-space-xs); }
@@ -239,3 +239,13 @@ h1, h2, h3 { font-family: var(--wa-font-family-heading); }
 .fb-bigdates .fb-chips a { font-size: var(--wa-font-size-s); }
 .fb-own { margin-block: var(--wa-space-s); }
 @media (max-width: 560px) { .fb-mgrid .ms-grid-months > li { grid-template-columns: 1fr; } }
+
+/* Replan 2026-12-22: a farbrengen of one recording is a playing row among the event lines. An event line of
+   several parts keeps its text in the rows' title column, with a mark that it opens a page; the speaker stands
+   out in both. A date's "latest" of one recording is one line, so its year runs under it, not beside it. */
+.fb-events.ms-list .event-row > a { position: relative; padding-inline-start: 3.2rem; }
+.fb-events.ms-list .event-row > a::before { content: "›"; position: absolute; inset-inline-start: 1.1rem; color: var(--fb-copper); font-size: var(--wa-font-size-l); line-height: 1.2; }
+[dir="rtl"] .fb-events.ms-list .event-row > a::before { content: "‹"; }
+.fb-events .ms-row { padding-inline: var(--wa-space-2xs); }
+.fb-events .ms-row-sp { font-weight: 700; color: var(--wa-color-text-normal); }
+.fb-latest-1 { padding-block: var(--wa-space-s); }

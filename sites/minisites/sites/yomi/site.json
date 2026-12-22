@@ -21,40 +21,69 @@
   "scheme": "light"
  },
  "brand_key": "#0e9f6e",
- "credit_sources": ["zichronos"],
+ "credit_sources": [
+  "zichronos"
+ ],
  "fonts": [
   "rubik"
  ],
- "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 1,921 daily Hayom Yom classes (+34%) by five teachers (R' Leibel Altein 798, two teachers the archive does not have yet 746, R' Bluming 239, R' Farkash 133). 277 of them are tier-B audio matches of chasidut.net rows (`ytchassidus.same_as` tier B, the ingest's review queue `probable_same`): until they are settled they would show twice on a day's page. Take the channel after that review: docs/minisites/ytchassidus-default.md.",
- "select": {"sources": ["hm", "otzer", "chasidut"], 
-  "any": [
+ "select": {
+  "all": [
    {
-    "has": [
-     "genre",
-     "genre:daily"
-    ]
-   },
-   {
-    "all": [
+    "any": [
      {
       "has": [
-       "work",
-       "work:rambam*"
+       "genre",
+       "genre:daily"
       ]
      },
      {
-      "speaker": [
-       214,
-       99
+      "all": [
+       {
+        "has": [
+         "work",
+         "work:rambam*"
+        ]
+       },
+       {
+        "speaker": [
+         214,
+         99
+        ]
+       }
+      ]
+     },
+     {
+      "has": [
+       "work",
+       "work:sefer_hamitzvos"
       ]
      }
     ]
    },
    {
-    "has": [
-     "work",
-     "work:sefer_hamitzvos"
-    ]
+    "not": {
+     "any": [
+      {
+       "has": [
+        "flags",
+        "chasidut_stub"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "chasidut_deleted"
+       ]
+      },
+      {
+       "has": [
+        "flags",
+        "ytchassidus_stub"
+       ]
+      }
+     ]
+    }
    }
   ]
  },
@@ -114,7 +143,8 @@
       },
       "match": "day",
       "color": "#e0a100",
-      "list": "/hayom-yom/"
+      "list": "/hayom-yom/",
+      "teachers": 98
      },
      {
       "key": "sicha",
@@ -246,7 +276,8 @@
       },
       "match": "day",
       "color": "#e0a100",
-      "list": "/hayom-yom/"
+      "list": "/hayom-yom/",
+      "teachers": 98
      },
      {
       "key": "sicha",
@@ -390,7 +421,42 @@
      "month"
     ],
     "heads": "day",
-    "today_card": "hayomyom"
+    "today_card": "hayomyom",
+    "teachers": 98,
+    "root_link": {
+     "href": "/hayom-yom/teachers/",
+     "label": {
+      "en": "Who teaches it, and choosing your teacher",
+      "he": "מי מלמד, ובחירת מגיד השיעור שלך"
+     }
+    }
+   }
+  },
+  {
+   "path": "/hayom-yom/teachers/",
+   "module": "site:teachers",
+   "title": {
+    "he": "היום יום: מגידי השיעור",
+    "en": "Hayom Yom: the teachers"
+   },
+   "params": {
+    "where": {
+     "has": [
+      "work",
+      "work:hayom_yom"
+     ]
+    },
+    "first": 98,
+    "sites": {
+     "98": "/seligson/classes/#c-hayom-yom",
+     "58": "/reb-chaim-shalom/hayom-yom/",
+     "9": "/reb-leibel/hayom-yom/",
+     "85": "/farkash/hayom-yom/"
+    },
+    "intro": {
+     "en": "The daily page plays one Hayom Yom, by the teacher you choose. The choice stays on this device; until you make one, or on a day your teacher has no class, it is the first name here who has one.",
+     "he": "העמוד היומי משמיע היום יום אחד, של מגיד השיעור שבחרתם. הבחירה נשמרת במכשיר הזה. כל עוד לא בחרתם, או ביום שאין בו שיעור של מגיד השיעור שלכם, מושמע הראשון ברשימה שיש לו שיעור ליום."
+    }
    }
   },
   {

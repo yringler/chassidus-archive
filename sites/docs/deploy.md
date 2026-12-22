@@ -6,7 +6,7 @@ The exact steps for the first deploy, by hand or from GitHub Actions, then the D
 |---|---|---|---|---|
 | `shiurim-archive` | `apps/archive/` | `archive.shiurim.torahlearningtools.com` | `dist/archive/` (53,620 files) | none |
 | `shiurim-explore` | `apps/explore/` | `explore.shiurim.torahlearningtools.com` | `dist/explore/` (153) | none |
-| `shiurim-collections` | `minisites/` | `collections.shiurim.torahlearningtools.com` | `dist/mini/` (9,046) | `src/worker.ts` (`/today` redirects, themed 404s) |
+| `shiurim-collections` | `minisites/` | `collections.shiurim.torahlearningtools.com` | `dist/mini/` (9,046) | `src/worker.ts` (`/today` redirects, redirects for removed pages, themed 404s) |
 | `shiurim-home` | `apps/home/` | `shiurim.torahlearningtools.com` | `dist/home/` (57) | none |
 
 `apps/archive/wrangler.jsonc` and `minisites/wrangler.jsonc` are committed; `apps/explore/wrangler.jsonc` and `apps/home/wrangler.json` are written by `build:explore` and `build:home` from `config/site.json` (gitignored), so **always build before deploying**. `npm run check:deploy` confirms that each config names the right Worker, attaches its host as a Custom Domain and points at a built folder under the file limits.

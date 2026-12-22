@@ -6,7 +6,7 @@ Build: `npm run build:mini -- --site wechter` (in `sites/`). Acceptance notes: [
 
 | file | what |
 |---|---|
-| `site.json` | identity, `select` (speaker 82, default sources hm + otzer + chasidut, no `chasidut_stub` / `chasidut_deleted` rows), routes; every teacher-specific value is here |
+| `site.json` | identity, `select` (speaker 82, default sources hm + otzer + chasidut + ytchassidus, no stubs or `chasidut_deleted` rows), routes; every teacher-specific value is here |
 | `theme.css` | the study-page look |
 | `content/about.{en,he}.md` | the about page. **Draft, for owner review**: it holds no biography yet (a placeholder line asks for one) |
 | `modules/` | site modules, copied from `reb-yoel/modules` and extended (below) |
@@ -27,8 +27,8 @@ Built 2026-12-17 to the accepted "Replan 2026-12" (spec, "Built 2026-12").
 | `/derech-mitzvosecha/`, `/:n/` | `site:toc`, `site:section` | by mitzvah |
 | `/sefarim/`, `/sefarim/:key/`, Sefer HaMaamarim and Melukat routes (with `more/`) | `site:index`, `site:toc`, `site:section`, `site:groups` | all his sefarim |
 | `/maamarim/`, `/maamarim/:piece/` | `site:maamarim`, `site:piece` | his maamarim by Rebbe and year (Likkutei Sichos sichos left to their volumes; Torah Or and Likkutei Torah maamarim to the likkutei-torah site) |
-| `/courses/`, `/courses/:series/` | `site:courses`, `site:course` | the otzer / HM series of 5 h or more (not chasidut.net subcategories) |
-| `/talks/`, `/talks/{farbrengens,occasions,short,other}/` | `site:index`, `site:groups` | rows with no sefer and no maamar, every source |
+| `/courses/`, `/courses/:series/` | `site:courses`, `site:course` | the otzer / HM series of 5 h or more, and the channel playlists of 5 h or more that the data calls a course (`Series.shape`); not chasidut.net subcategories |
+| `/talks/`, `/talks/{farbrengens,occasions,short,other}/` | `site:index`, `site:groups` | rows with no sefer and no maamar, every source; the short talks by channel playlist, then year |
 | `/yiddish/` | `site:groups` | rows with `l` = yi, by door |
 | `/years/`, `/years/:year/` | `site:years`, `site:groups` | by `class_date.taught_year`, and `undated` |
 | `/year/`, `/year/:month/`, `/day/:cal/` | `site:year`, `site:days` | calendar; one page per day that holds his classes |
@@ -45,10 +45,10 @@ Built 2026-12-17 to the accepted "Replan 2026-12" (spec, "Built 2026-12").
 | `site:section` | `facet` mode with `group: "work"` (one page per parsha, groups by sefer linking the sefer's section pages, or with `handoff` the likkutei-torah site's); `elsewhere` (the same section on another mini-site, only where it has the page); rows in series order (`series_pos`: section, class, part); with `group: "piece"` the pieces in `Subject.ord` order; dropped children are taken out of the sibling list, so prev / next and "All N" never link a dropped page (reb-yoel still links them on Sefer HaMaamarim Melukat); rows are compact (`ms-list-c`) |
 | `site:handoff` (new, 2026-12-18) | `/torah-or/`, `/likkutei-torah/`: the sefer's sections he taught, in the likkutei-torah site's order, his count and a link to that section there; counts from that site's own placement (`likkutei-torah/modules/sefer.ts` over its `select`) |
 | `site:maamarim` | owners are closed groups with an index (framework `sections()`), not one long open board |
-| `site:groups` (new) | rows in closed groups by levels read from fields (`door`, `parsha`, `taught`, `topic`, `work`, `month`), series subheadings (closed series groups past 24 rows), `split: "taught"` for the year pages |
+| `site:groups` (new) | rows in closed groups by levels read from fields (`door`, `parsha`, `taught`, `topic`, `work`, `playlist`, `month`), series subheadings (closed series groups past 24 rows, each with its own anchor inside its group), `split: "taught"` for the year pages |
 | `site:years` (new) | the years axis, each door's count linking its group on the year page |
 | `site:days` (new) | framework `today` by day, keeping only days with his classes |
-| `site:year` (new) | framework `calendar`, linking its days to `site:days` |
+| `site:year` (new) | framework `calendar`, linking its days to `site:days` and its month names to `/year/:month/` |
 | `lib.ts` `courseBoard` | no second language tag on Otzer series, whose label already names the language; "Taught 5784–5785" from `class_date.taught_year` when at least half the rows are dated, on `/courses/` and each course page (`taught: false` on the home board, which would pass 1,600 px) |
 
 ## Content for owner review (draft)

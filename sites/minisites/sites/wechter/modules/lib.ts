@@ -91,7 +91,8 @@ export function seriesLabel(ctx: SiteCtx, s: Series): SeriesLabel {
 export interface LongCourse { id: string; series: Series; rows: RecordingDetail[]; seconds: number; complete: boolean }
 
 /**
- * The selection's long series: at least `minHours` of canonical rows. Listed complete cycles
+ * The selection's long series: at least `minHours` of canonical rows; a @chassidus channel playlist only when
+ * the data says it is a course (`Series.shape`), since most of them are an evening, one maamar or a pile of clips. Listed complete cycles
  * (`complete`, in their order) first, then by hours.
  */
 export function longCourses(ctx: SiteCtx, minHours: number, complete: string[], where?: unknown): LongCourse[] {
@@ -101,7 +102,7 @@ export function longCourses(ctx: SiteCtx, minHours: number, complete: string[], 
     const out: LongCourse[] = [];
     for (const [id, rows] of by) {
       const s = ctx.model.series.get(id);
-      if (!s) continue;
+      if (!s || (s.src === 'ytchassidus' && s.shape !== 'course')) continue;
       const seconds = rows.reduce((a, r) => a + (r.duration_s ?? 0), 0);
       if (seconds < minHours * 3600 && !complete.includes(id)) continue;
       out.push({ id, series: s, rows, seconds, complete: complete.includes(id) });
