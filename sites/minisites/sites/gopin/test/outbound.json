@@ -9,7 +9,7 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 164
+   "pages": 165
   },
   {
    "href": "/hemshechim/samach-vav/",
@@ -106,6 +106,13 @@
    "href": "/hemshechim/samach-vav/m/vayiten-lecha/",
    "from": [
     "/gopin/samach-vav/vayiten-lecha/"
+   ],
+   "pages": 1
+  },
+  {
+   "href": "/hemshechim/samach-vav/m/vayoleich/",
+   "from": [
+    "/gopin/samach-vav/vayoleich/"
    ],
    "pages": 1
   },
@@ -538,7 +545,7 @@
     "/gopin/404.html",
     "/gopin/about/"
    ],
-   "pages": 164
+   "pages": 165
   }
  ],
  "archive_rows": {

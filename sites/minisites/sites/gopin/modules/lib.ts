@@ -7,6 +7,8 @@
  *
  * - A row's class: its primary class (`UnitRef.primary`, unified `placements.class_uid`), named by
  *   `Unit.title` (a class HM names after him carries its parent's name, `title_method` `speaker_parent`).
+ *   Rows with no class and no series (the @chassidus channel's, outside its playlists) that the data's
+ *   course puts on one maamar (`RecordingDetail.course` `method` `piece`) are a class, one per language, named by `courses.json`.
  * - A course: one of the sources' own series (`series_method` `hm_series_label`, `hm_speaker_work`,
  *   `otzer_group`); its rows are the selection's rows that list it in `series_ids` (its own members,
  *   and the canonical rows of a course mirrored on the other site, method `cluster`).
@@ -19,7 +21,9 @@
  * - A run (`runs`): the course a row is in, else its chasidut.net series (a series with a `shape`, which
  *   only chasidut series carry), else none. Lists that mix runs get a subheading per run.
  */
-import type { Bilingual, RecordingDetail, Series, Unit } from '@tlt/data/types';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DATA_FILES, type Bilingual, type Course as DataCourse, type RecordingDetail, type Series, type Unit } from '@tlt/data/types';
 import { bi, esc, type SiteCtx } from '../../../build/context';
 import type { RouteConfig } from '../../../build/config';
 import { orderIn } from '../../../build/derive';
@@ -63,8 +67,10 @@ export function hoursText(ctx: SiteCtx, h: number): string {
 // ---------------------------------------------------------------------------
 
 export interface Klass {
-  /** `u<uid>`, or `r<id>` for a row in no class. */
+  /** `u<uid>`; `d<course id>-<l>` for the data's course of rows with no class and no series; `r<id>` for a row in neither. */
   key: string;
+  /** The course's name (`courses.json`), for a `d…` class. */
+  name?: string;
   unit: Unit | null;
   /** Rows of the selection, in class order. */
   rows: RecordingDetail[];
@@ -77,6 +83,14 @@ interface Classes {
   byRow: Map<string, Klass>;
 }
 
+/** The data's course names (`courses.json` `name`) by id. */
+function courseNames(ctx: SiteCtx): Map<number, string | null> {
+  return ctx.cache('gp:course-names', () => {
+    const f = join(ctx.model.dir, DATA_FILES.courses);
+    return new Map(existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')) as DataCourse[]).map((c) => [c.id, c.name]) : []);
+  });
+}
+
 export function classes(ctx: SiteCtx): Classes {
   return ctx.cache('gp:classes', () => {
     const primary = (r: RecordingDetail) => (r.units.find((u) => u.primary) ?? r.units[0])?.uid ?? null;
@@ -85,15 +99,26 @@ export function classes(ctx: SiteCtx): Classes {
       const u = primary(r);
       if (u !== null) members.set(u, (members.get(u) ?? 0) + 1);
     }
+    // The channel's rows with no class and no playlist: the data's course on one maamar (`method` `piece`), per language,
+    // when two or more of them are in it.
+    const dkey = (r: RecordingDetail) => (r.units.length || r.series_id || r.course?.method !== 'piece' || !r.l ? null : `d${r.course.id}-${r.l}`);
+    const dn = new Map<string, number>();
+    for (const r of ctx.rows) {
+      const k = dkey(r);
+      if (k) dn.set(k, (dn.get(k) ?? 0) + 1);
+    }
+    const names = courseNames(ctx);
     const of = new Map<string, Klass>();
     const byRow = new Map<string, Klass>();
     for (const r of ctx.rows) {
       const best = primary(r);
-      const key = best !== null && (members.get(best) ?? 0) > 1 ? `u${best}` : `r${r.id}`;
+      const key = best !== null && (members.get(best) ?? 0) > 1 ? `u${best}` : (dn.get(dkey(r) ?? '') ?? 0) > 1 ? (dkey(r) as string) : `r${r.id}`;
       let k = of.get(key);
       if (!k) {
         const uid = key.startsWith('u') ? Number(key.slice(1)) : null;
         k = { key, unit: uid !== null ? (ctx.model.units.get(uid) ?? null) : null, rows: [], first: r.o };
+        const name = key.startsWith('d') && r.course ? names.get(r.course.id) : null;
+        if (name) k.name = name;
         of.set(key, k);
       }
       k.rows.push(r);
@@ -102,7 +127,8 @@ export function classes(ctx: SiteCtx): Classes {
     }
     for (const k of of.values()) {
       const uid = k.unit?.uid ?? null;
-      k.rows.sort((a, b) => orderIn(a, uid) - orderIn(b, uid) || a.o - b.o);
+      if (k.key.startsWith('d')) k.rows.sort((a, b) => (a.part_no ?? 1e9) - (b.part_no ?? 1e9) || a.o - b.o);
+      else k.rows.sort((a, b) => orderIn(a, uid) - orderIn(b, uid) || a.o - b.o);
     }
     return { of, byRow };
   });
@@ -126,17 +152,17 @@ export function byClass(ctx: SiteCtx, rows: RecordingDetail[]): { k: Klass; rows
   return out;
 }
 
-/** A class's heading: `Unit.title`, or for a lone row the row's title. */
+/** A class's heading: `Unit.title`, the course's name, or for a lone row the row's title. */
 export function classTitle(ctx: SiteCtx, k: Klass): string {
   void ctx;
-  const t = k.unit && k.unit.title.trim() ? k.unit.title : (k.rows[0]?.title ?? k.key);
+  const t = k.unit && k.unit.title.trim() ? k.unit.title : (k.name ?? k.rows[0]?.title ?? k.key);
   return `<span dir="auto">${esc(t.trim())}</span>`;
 }
 
-/** "Part 3" on a row of a class of two or more. */
+/** "Part 3" on a row of a class of two or more; in a course of the data, the part its source gives (`part_no`), holes kept. */
 export function partX(k: Klass, r: RecordingDetail): [string, string] | null {
   if (k.rows.length < 2) return null;
-  const i = k.rows.indexOf(r) + 1;
+  const i = k.key.startsWith('d') ? r.part_no ?? 0 : k.rows.indexOf(r) + 1;
   return i > 0 ? [`Part ${i}`, `חלק ${hebNum(i)}`] : null;
 }
 
