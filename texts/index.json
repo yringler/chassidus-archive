@@ -5,6 +5,7 @@
  "files": {
   "data/tanya-*.jsonl": "Tanya, one row a paragraph: work, section, p, text",
   "data/links/*.jsonl": "each chapter's, maamar's and sicha's id and page on chabad.org and chabadlibrary.org; no text",
+  "docs/data-errors.md": "mistakes in unified/data that the matching brought up, not fixed yet",
   "data/manifest.json": "files, source, license",
   "scripts/fetch.py": "download from Sefaria into raw/",
   "scripts/build.py": "build the text",
