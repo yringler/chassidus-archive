@@ -11,6 +11,8 @@ Mini-site at `/english/` (spec: `sites/docs/minisites/english.md`, package MS10)
 | `start-here.json` | the three start-here paths: ordered recording ids in parts, titles, blurbs, "where next" links | **draft, for owner review** (needs an English-speaking reviewer, build-plan MS10) |
 | `glossary.json` | 53 terms, a sentence or two each, used by `/glossary/` and the pop-up words on the home page | **draft, for owner review** |
 | `content/about.{en,he}.md` | the About page | draft, for owner review |
+| `site.json`, `/farbrengens/` `intro` | what a farbrengen is, two short paragraphs (owner decision 2026-12-22) | **draft, for owner review** |
+| `site.json`, `/year/` `intro` | what the Chassidic year adds | **draft, for owner review** |
 | `modules/lib.ts` `CATEGORIES` | the plain-English "Teaches: …" labels on teacher cards (computed from the data) | for owner review |
 
 The paths, picked from the data for newcomers (well-known English teachers, complete short runs):
@@ -25,4 +27,7 @@ The paths, picked from the data for newcomers (well-known English teachers, comp
 map of sister sites), `start` (a path as a framework `course`), `teacher`/`teachers` (every
 teacher, with what he teaches; his Rambam and daily-Tanya classes link to `rambam` and `yomi`
 instead of being repeated), `narrow` (a framework `shelf`/`queue` over rows the DSL can't select,
-e.g. under ten minutes, plus "More in English" links), `doors`, `glossary`.
+e.g. under ten minutes, plus "More in English" links), `doors`, `glossary`, `year` (months and days; the
+`moadim` and `farbrengen` lists in `site.json` name the days with a page on those sites),
+`farbrengens` (by day), `unnamed` (`/teachers/not-named/`), and `ownsite.ts`, which counts R' Paltiel's
+subjects with his own site's code so that each count is what it opens.

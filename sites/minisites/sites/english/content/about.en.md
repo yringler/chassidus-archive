@@ -4,12 +4,14 @@
 
 ## Where the classes come from
 
-The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chassidus.com) , [Otzer HaChassidus](https://www.otzerhachassidus.com) and chasidut.net (video.chasidut.net), and by the archives their students keep of the classes of Rabbi Moshe Eliyohu Gourarie and Rabbi Baras. Every class shows a link to its original page. This site only arranges them; it does not change them.
+The recordings are hosted by [Heichal Menachem](https://www.chassidus.com) (chassidus.com) , [Otzer HaChassidus](https://www.otzerhachassidus.com), chasidut.net (video.chasidut.net) and the [@chassidus YouTube channel](https://www.youtube.com/@chassidus), and by the archives their students keep of the classes of Rabbi Moshe Eliyohu Gourarie and Rabbi Baras. Every class shows a link to its original page. This site only arranges them; it does not change them.
 
 ## How the site is arranged
 
 - **Start here**: three short paths, each a list of classes chosen to be a good first step.
-- **Teachers**: every English teacher, with what he teaches.
+- **This time of year**: classes for the holidays and for the special days of the Chassidic year, month by month.
+- **Farbrengens**: what a farbrengen is, and every one in English, by the day it was held for.
+- **Teachers**: every English teacher, with what he teaches. Rabbi Yossi Paltiel has a site of his own in this collection, so his page here leads to it.
 - **Books** and **Topics**: classes on one book or one subject.
 - **Short**: everything under ten minutes.
 - **Glossary**: the Hebrew and Yiddish words you will hear, explained in a line or two.
