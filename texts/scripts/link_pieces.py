@@ -2,6 +2,8 @@
 unified/scripts/ext_sources.py; its rules are in unified/docs/external-sources.md), in the form of the other link files.
 
     python3 -I texts/scripts/link_pieces.py
+
+Run it last: an id that another link file has is left out here, so each id has one row in the folder.
 """
 import glob
 import json
@@ -12,11 +14,16 @@ PIECES = os.path.normpath(os.path.join(HERE, "..", "..", "unified", "data", "pie
 OUT = os.path.normpath(os.path.join(HERE, "..", "data", "links"))
 BOOKS = {"melukat": 3139962, "toras_menachem": 2988329, "torah_or": 5899302, "likkutei_torah": 5899303,
          "likkutei_sichos": 6484400, "derech_mitzvosecha": 5878334}
+WRONG = {"piece:torah_or:0:להבין_ביאור_הדברים"}        # ext_refs leads to Ki Sisa; its one recording is on Toldos
 LIMIT = 240_000
 
 
 def main():
-    rows = []
+    rows, done = [], set(WRONG)
+    for p in glob.glob(os.path.join(OUT, "*.jsonl")):
+        if not os.path.basename(p).startswith("pieces-"):
+            with open(p, encoding="utf-8") as f:
+                done.update(json.loads(line)["sid"] for line in f)
     for p in glob.glob(os.path.join(PIECES, "*.jsonl")):
         with open(p, encoding="utf-8") as f:
             for r in map(json.loads, f):
@@ -24,7 +31,7 @@ def main():
                 for x in r["ext_refs"] or ():
                     refs.setdefault(x["src"], x)            # the first of a site is the one ext_sources.py prefers
                 co, cl = refs.get("chabadorg"), refs.get("chabadlibrary")
-                if co or cl:
+                if (co or cl) and r["sid"] not in done:
                     rows.append({"sid": r["sid"], "text_url": (co or cl)["url"], "text_src": (co or cl)["src"],
                                  "chabadorg_aid": int(co["ext_id"]) if co else None,
                                  "chabadorg_book": BOOKS.get(co["list"]) if co else None,

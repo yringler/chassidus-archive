@@ -11,7 +11,7 @@
 | `p` | the paragraph's number in the chapter, from 1. It is Sefaria's division, not Kehot's |
 | `text` | the text with its points, and `\n` for a line break in print. Sefaria's markup and its Vilna page markers are left out |
 
-`links/*.jsonl`, one row for each of the archive's ids that has a page online. No text. `tanya.jsonl` holds the 119 chapters, `pieces-*.jsonl` the maamarim and sichos `unified/` had already linked:
+`links/*.jsonl`, one row for each of the archive's ids that has a page online. No text. An id is in one file only: `tanya.jsonl`, `early.jsonl` (the Alter Rebbe to the Tzemach Tzedek), `later.jsonl` (the Maharash to the Rayatz), and `pieces-*.jsonl` (what `unified/` had already linked and no other file has):
 
 | Field | Meaning |
 |---|---|

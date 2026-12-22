@@ -15,13 +15,15 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 
 | What | Where | State (2026-12-22) |
 |---|---|---|
-| Tanya, by chapter | `data/links/tanya.jsonl` | all 119 chapters, both sites |
-| Maamarim and sichos | `data/links/pieces-01.jsonl`, from `ext_refs` in [unified/data/pieces/](../unified/data/README.md) | 429 of 1,266: 334 on chabad.org, 152 of them on both, and 95 on chabadlibrary only. Melukat 153 of 160 |
+| Tanya | `data/links/tanya.jsonl` | all 119 chapters on both sites, and 13 pieces of Kuntres Acharon |
+| Likkutei Torah, Torah Or, Derech Mitzvosecha | `data/links/early.jsonl` | 263 of their 286 maamarim, 196 of them on both sites; every parsha; 19 of 20 mitzvos. chabadlibrary lists these two sefarim by column, so `+daf` and `+first_page` lead to the column where classes say the maamar starts, or to the parsha's first page |
+| Siddur Im Dach, most of Or HaTorah, Maamarei Admur HaZaken | nowhere yet | on neither of the two sites |
 | The Maharash, the Rashab and the Rayatz | `data/links/later.jsonl` | Ayin-Beis complete (43 maamarim), Kuntres Umaayan (28) and Heichaltzu (32) complete, 7 of 11 maamarim of the Maharash, 2 of 60 of the Rayatz |
 | Samach-Vav | the printed page and PDF page of each maamar on HebrewBooks, in [hebrewbooks/data/](../hebrewbooks/README.md) | on neither of the two sites. No links to its pages until HebrewBooks agrees |
 | Sefer HaMaamarim of the Rashab; HaAvodah, HaTefillah, Etz HaChaim | nowhere yet | on neither of the two sites |
+| Other maamarim | `data/links/pieces-01.jsonl`, from `ext_refs` in [unified/data/pieces/](../unified/data/README.md) | mostly the Rebbe's: Melukat 153 of 160, Toras Menachem 46 of 47 |
 | The whole tables of contents, matched to a recording or not | [chabadorg/](../chabadorg/README.md) (11 books), [chabadlibrary/](../chabadlibrary/README.md) | complete for the books captured |
 
-Being joined now: Likkutei Sichos (220 pieces, none linked, though chabad.org's 1,262 sichos are captured), Derech Mitzvosecha (75 mitzvos captured), Hayom Yom (385 days), and most of Sefer HaMaamarim (12 of 209).
+Being joined now: Likkutei Sichos and the rest of the Rebbe's maamarim.
 
 **Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript.
