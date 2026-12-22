@@ -46,14 +46,16 @@ def key_of(qid):
 
 
 def runs_meta():
-    """run -> lane, from raw/kaggle/runs.jsonl (which Whisper model read the LID windows)."""
+    """run -> lane, from raw/kaggle/runs.jsonl (which Whisper model read the LID windows: LID_WHISPER)."""
     p = os.path.join(PROJ, "raw", "kaggle", "runs.jsonl")
     out = {}
     if os.path.exists(p):
         for line in open(p, encoding="utf-8"):
             r = json.loads(line)
             if r.get("event") == "push" and r.get("code") == 0:
-                out[r["run"]] = r["lane"]
+                # the CPU lane uses whisper-small unless the push named another model (a retry on CPU, run.py --set)
+                model = (r.get("config") or {}).get("lid_whisper_model")
+                out[r["run"]] = "gpu" if model == "en-turbo" else r["lane"]
     return out
 
 

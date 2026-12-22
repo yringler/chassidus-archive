@@ -164,6 +164,14 @@ def test_lang_apply():
     del lang_apply._cache["zz"]
 
 
+def test_queue_skips_gone_files():
+    import queue_build
+    import sources
+    assert sources.hm_gone({"status": 404}) and not sources.hm_gone({"status": 200}) and not sources.hm_gone({})
+    ts = [{"qid": "rid:1", "gone": True}, {"qid": "rid:2", "gone": False}, {"qid": "yt:3"}]
+    assert [t["qid"] for t in queue_build.live(ts)] == ["rid:2", "yt:3"]
+
+
 def test_longer_version_is_the_target():
     import sources
     held = sources.held_by_main
