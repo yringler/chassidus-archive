@@ -2,7 +2,7 @@
 
 Found on 2026-12-22, when the archive's ids were matched to the tables of contents of chabad.org and chabadlibrary.org. They were read from titles, file names and headings; nobody listened. **Fixed the same day**, except for the rows under "Still open". Each fix is in the script, vocabulary or override that builds `unified/data/`, never in the output.
 
-In all, 143 recordings changed maamar or sicha (2477 now has none, and 83 got its first), 1,053 got, lost or changed a Melukat volume, and 14 changed parsha. There were 1,266 maamarim and sichos and there are 1,268: 22 ids went and 24 came. No recording was added or removed.
+In all, 151 recordings changed maamar or sicha (2477 now has none, and 83 got its first), 1,053 got, lost or changed a Melukat volume, and 14 changed parsha. There were 1,266 maamarim and sichos, and there are as many now: 24 ids went and 24 came. No recording was added or removed.
 
 The rules are described in [sections.md](../../unified/docs/sections.md) section 7 (sefer, parsha, volume, sicha), [maamarim.md](../../unified/docs/maamarim.md) "Splits and joins" and [external-sources.md](../../unified/docs/external-sources.md) "2026-12-22". "Override" below means a hand decision, with its reason, in `unified/data/overrides/recordings.json` (18) or `pieces.json` (26, two of them from before).
 
@@ -23,7 +23,8 @@ The rules are described in [sections.md](../../unified/docs/sections.md) section
 | Likkutei Torah וידבר ה׳ (Bamidbar) held 2 of Chukas, and Bamidbar's own had two ids | the 2 are under `וידבר_וגו_זאת`; Bamidbar's are one | override |
 | Torah Or, Pekudei (11 recordings): it is Likkutei Torah's | `piece:likkutei_torah:0:אלה_פקודי`, with otzer's 23 | rule |
 | Likkutei Torah, Parshas Zachor (4): זכור את אשר is Torah Or's | Torah Or, Tetzaveh | rule |
-| 280–283, שוש תשיש, were under Vayikra | parsha and section Tazria. Their maamar did not change (see 276–283 below) | override |
+| 280–283, שוש תשיש, were under Vayikra | parsha and section Tazria | override |
+| 276–283, אדם כי יקריב (4) and שוש תשיש (4), were on a להבין הטעם of their own because of HM's folder; their titles and file names name the maamar | moved to אדם כי יקריב and שוש תשיש (owner, 2026-12-22) | override |
 | `piece:rebbe:5729:זאת_חוקת` was linked to the maamar of Parshas Parah | Melukat's, chabad.org 3140534; its second id is gone (81 recordings) | override |
 | Likkutei Sichos v16_09-06 | v8 (2504, 2505: `לקו״ש ח״ח`) | rule |
 | v28_devarim, v25_vaera_1, v25_shemos_1 | v29_devarim, v26_vaera_1, v26_shemos_1 | override |
@@ -56,7 +57,6 @@ otzer's 21 recordings of the four 5675 maamarim keep `year` 5672: it is the year
 
 | Recording or id | What is not known |
 |---|---|
-| 276–283 | A question for the owner; nothing was changed. By the decision of 2026-12-11 a להבין is its own maamar, so these are on `להבין_הטעם_אדם` and `להבין_הטעם_שוש`. But their titles and file names (`isarusah_dilaila_1_adam_ki_yakriv_page_2a_…`) name אדם כי יקריב and שוש תשיש themselves, and only the folder says להבין הטעם. See [maamarim.md](../../unified/docs/maamarim.md), open question 2. |
 | 48847, 47442, 47949, 45297, 48379 | HM titles them only `Likutei Torah`, and the file names (`001_5_`) say nothing. Each stays with the maamar its opening gave: ושאבתם מים בששון, בהעלותך את הנרות, צו את בני ישראל, וידבר ה׳ and תקעו בחדש שופר. Each of those openings has a second maamar. Somebody has to listen. |
 | 1003182 | otzer's וידבר ה׳ אל משה במדבר סיני, with no א׳ or ב׳: chabad.org lists two of these words in Bamidbar. It stays with the first. |
 | 2212, 1003551–1003553 | ביום השמיני עצרת of Shemini Atzeres: Likkutei Torah has two there and no title says which. No link. |

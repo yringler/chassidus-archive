@@ -5,7 +5,7 @@
  "sorted_by":"rid",
  "shard_rows":200,
  "rows":35149,
- "bytes":41065880,
+ "bytes":41065820,
  "fields":[
   "rid","src","otzer_media_id","otzer_shiur_id","hm_item_id","hm_category_ids","title","speaker_id","speaker_method","lang","spoken_lang","spoken_lang_method","spoken_lang_catalog","spoken_lang_catalog_method","spoken_lang_held","duration_s","part_no","rebbe","work","section",
   "parsha","cal","year","genre","topics","persons","cal_role","piece_sid","piece_method","piece_raw_sid","series_id","cluster_id","xmatch_tier","flags","title_stem","title_part","title_part_method","mitzvos","mitzvos_method","audio_kind",
@@ -14,7 +14,7 @@
  "built_by":"scripts/flags.py via scripts/build.py",
  "shards":[
   {"file":"ids-000001-000209.jsonl","rows":200,"key_min":1,"key_max":209,"bytes":261325,"sha256":"2dbc7005b15078a05a8867503a9b1417f3d4a6544c41f3d27ca19263d6523283"},
-  {"file":"ids-000210-000414.jsonl","rows":200,"key_min":210,"key_max":414,"bytes":251948,"sha256":"0bb4afd0cb89ae514f2e965d3f5c082ea39af00e60f97c0f262d8f4ad4102fc4"},
+  {"file":"ids-000210-000414.jsonl","rows":200,"key_min":210,"key_max":414,"bytes":251888,"sha256":"b7a97c416810773676343c977ab34b9965b0afcce26169c5499aadc4ae500d46"},
   {"file":"ids-000415-000616.jsonl","rows":200,"key_min":415,"key_max":616,"bytes":230135,"sha256":"c53346dfccff165d5505170d18dd1a4feeb3613f4a89c7ebe4b3c9e53d6cd90f"},
   {"file":"ids-000617-000819.jsonl","rows":200,"key_min":617,"key_max":819,"bytes":242617,"sha256":"ad465c27e1d265947e1e2489b120e61010afebf171c8c59bc0fa09843f89b178"},
   {"file":"ids-000820-001019.jsonl","rows":200,"key_min":820,"key_max":1019,"bytes":237583,"sha256":"da29ec3092d714696ed44e4f9d2c7e23fcdfa0c0019cd355ca963f00826f807f"},
