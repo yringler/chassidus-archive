@@ -82,7 +82,9 @@ What they look like:
 
 ## Held: the source's own Yiddish against audio Hebrew
 
-Decided 2026-12-22 (coordinator, for the owner): where the catalog's Yiddish is the source's own statement (otzer's language term `otzer_lang`; an HM item's `otzer_match`; a Drive folder name; zichronos' `source`) and the audio says Hebrew, the catalog's value stays and the row is flagged `held` (`data/lang/` `held`; in the projects `spoken_lang_held`, `language_held`, `lang_held`), until a transcript of several stretches of the recording shows whether the teacher explains in Yiddish between passages read in Lashon Kodesh (then the class is Yiddish). The rule is `scripts/lang_apply.py` `decide`. As of 2026-12-22: **102 rows, all otzer** (`otzer_lang` yi, audio he). HM rows join automatically as HM's runs are built.
+Decided 2026-12-22 (coordinator, for the owner): where the catalog's Yiddish is the source's own statement (otzer's language term `otzer_lang`; an HM item's `otzer_match`; a Drive folder name; zichronos' `source`) and the audio says Hebrew, the catalog's value stays and the row is flagged `held` (`data/lang/` `held`; in the projects `spoken_lang_held`, `language_held`, `lang_held`), until a transcript of several stretches of the recording shows whether the teacher explains in Yiddish between passages read in Lashon Kodesh (then the class is Yiddish). The rule is `scripts/lang_apply.py` `decide`. As of 2026-12-22: **102 rows, all otzer** (`otzer_lang` yi, audio he).
+
+**Settled by full transcripts** (2026-12-22, [vast.md](vast.md#quality-of-the-held-rows-102-otzer-recordings), table `data/held_language.jsonl`): 98 Yiddish (the teacher explains in Yiddish throughout; the windows were misled by the Lashon Kodesh), 1 Hebrew (`rid:1004867`), 3 open. The verdicts are in `data/lang/` `transcript_lang` and win over the windows (`lang_apply.py`), so 98 rows keep otzer's Yiddish with method `transcript_he_yi`, `rid:1004867` becomes Hebrew, and only the 3 open rows stay held. For HM rows held later the rule is the same; the transcripts suggest the source's Yiddish is nearly always right there (98 of 99).
 
 ## Doubts
 

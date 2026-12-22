@@ -39,6 +39,7 @@ One row per recording that has LID windows. Rules, thresholds and their measured
 | `applied_lang`, `applied_lang_method` | the value the source carries (`scripts/lang_apply.py` `decide`, [../docs/apply.md](../docs/apply.md)): an owner's decision; else, held, the catalog's; else `spoken_lang` and its method when the audio labelled the row (**audio wins**, owner 2026-12-21); else the catalog's value and method |
 | `override` | true when the applied audio label replaces a different catalog value (the catalog value stays in `spoken_lang_catalog`) |
 | `held` | true when the source's own Yiddish (`otzer_lang`, `otzer_match`, `folder_name`, `source`) meets audio Hebrew: the catalog's value is kept until a transcript settles it ([../docs/language.md](../docs/language.md#held-the-sources-own-yiddish-against-audio-hebrew)); 102 otzer rows on 2026-12-22 |
+| `transcript_lang`, `transcript_lang_method`, `transcript_lang_conf` | a held row settled by full transcripts of both models (`held_language.jsonl`, below; method `transcript_he_yi`): this label, where set, is the row's label for `applied_lang`, over the windows', and is never held. Null on every other row, and where the transcripts left the language open |
 | `run` | the kernel run that read the windows |
 
 ## lang_summary.json
@@ -67,7 +68,7 @@ Counts of this build: rows per dataset, decided languages, filled opening fields
 
 ## held_language.jsonl: the 102 held otzer rows settled by full transcripts
 
-Rows of `lang/` with `held: true` on 2026-12-22 (otzer files the source calls Yiddish and the audio detectors called Hebrew), judged from full transcripts by both the Hebrew and the Yiddish model. Written by `scripts/vast/settle_lang.py`; method, calibration and examples: [../docs/vast.md](../docs/vast.md#quality-of-the-held-rows-102-otzer-recordings). Not applied: `lang/` and the projects still show these rows as held.
+Rows of `lang/` with `held: true` on 2026-12-22 (otzer files the source calls Yiddish and the audio detectors called Hebrew), judged from full transcripts by both the Hebrew and the Yiddish model. Written by `scripts/vast/settle_lang.py`; method, calibration and examples: [../docs/vast.md](../docs/vast.md#quality-of-the-held-rows-102-otzer-recordings). Applied (2026-12-22): `scripts/build.py` copies each verdict into `lang/` `transcript_lang*`, and `scripts/lang_apply.py` takes it over the windows' label, so 99 of the 102 rows are no longer held (98 keep the source's Yiddish, now with method `transcript_he_yi`; `rid:1004867` becomes Hebrew); the 3 left open stay held.
 
 | Column | What |
 |---|---|
