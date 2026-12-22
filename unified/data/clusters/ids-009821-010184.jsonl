@@ -1,3 +1,8 @@
+{"cluster_id":9821,"kind":"cross_site","scope":"cross","member_rids":[9821,1001284],"canonical_rid":9821,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
+{"cluster_id":9822,"kind":"cross_site","scope":"cross","member_rids":[9822,1001285],"canonical_rid":9822,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
+{"cluster_id":9823,"kind":"cross_site","scope":"cross","member_rids":[9823,1001286],"canonical_rid":9823,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
+{"cluster_id":9824,"kind":"cross_site","scope":"cross","member_rids":[9824,1001287],"canonical_rid":9824,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
+{"cluster_id":9825,"kind":"cross_site","scope":"cross","member_rids":[9825,1001288],"canonical_rid":9825,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":9826,"kind":"cross_site","scope":"cross","member_rids":[9826,1001289],"canonical_rid":9826,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":9827,"kind":"cross_site","scope":"cross","member_rids":[9827,1001290],"canonical_rid":9827,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":9828,"kind":"cross_site","scope":"cross","member_rids":[9828,1001291],"canonical_rid":9828,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
@@ -193,8 +198,3 @@
 {"cluster_id":10181,"kind":"cross_site","scope":"cross","member_rids":[10181,1009962],"canonical_rid":10181,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":10182,"kind":"cross_site","scope":"cross","member_rids":[10182,1009963],"canonical_rid":10182,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":10184,"kind":"cross_site","scope":"cross","member_rids":[10184,1009964],"canonical_rid":10184,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":10185,"kind":"cross_site","scope":"cross","member_rids":[10185,1009967],"canonical_rid":10185,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":10186,"kind":"cross_site","scope":"cross","member_rids":[10186,1009968],"canonical_rid":10186,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":10187,"kind":"cross_site","scope":"cross","member_rids":[10187,1009969],"canonical_rid":10187,"method":"cross_site","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":10231,"kind":"hm_same_url","scope":"hm","member_rids":[10231,19570],"canonical_rid":10231,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":10334,"kind":"hm_same_url","scope":"hm","member_rids":[10334,19590],"canonical_rid":10334,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}

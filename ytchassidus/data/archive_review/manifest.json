@@ -4,8 +4,8 @@
  "format":"jsonl",
  "sorted_by":"key",
  "shard_rows":200,
- "rows":1617,
- "bytes":281040,
+ "rows":1616,
+ "bytes":280888,
  "fields":["key","kind","item_key","detail","ids"],
  "built_by":"ytchassidus/scripts/archive_ids.py",
  "shards":[
@@ -15,8 +15,8 @@
   {"file":"ids-418325960463-552621711494.jsonl","rows":200,"key_min":418325960463,"key_max":552621711494,"bytes":35331,"sha256":"ef69ffb5f8e29985b8624760ed97b2215ec072cbc4a74021e961adcf537aea55"},
   {"file":"ids-553329713021-683593884265.jsonl","rows":200,"key_min":553329713021,"key_max":683593884265,"bytes":34202,"sha256":"df62918b33217295f8d4e8dbd6a7c4024a15ee0f91abf2ee0b9248ad5f5caddb"},
   {"file":"ids-683613196736-807171312925.jsonl","rows":200,"key_min":683613196736,"key_max":807171312925,"bytes":34733,"sha256":"efafa71b8a23a1046a1011be6bc1e2a1943ffd8b6feeed74c79a0da7986a0033"},
-  {"file":"ids-807363775669-952578041466.jsonl","rows":200,"key_min":807363775669,"key_max":952578041466,"bytes":34684,"sha256":"52e304bbd907cb511f302c8a85e2f21120ae223ae93966e3eec21d14c47ff07c"},
-  {"file":"ids-952799039365-1087881578855.jsonl","rows":200,"key_min":952799039365,"key_max":1087881578855,"bytes":34588,"sha256":"027076a191d6f8027b706709fd74ae6868cf040ea5bf183b9f881f40d97f0d7e"},
-  {"file":"ids-1088478574709-1098581782792.jsonl","rows":17,"key_min":1088478574709,"key_max":1098581782792,"bytes":3043,"sha256":"b706f581c7e28caae81155e574e58bd12ddc25b907a46e385e4e32960a61c1f0"}
+  {"file":"ids-807363775669-952799039365.jsonl","rows":200,"key_min":807363775669,"key_max":952799039365,"bytes":34679,"sha256":"1bcaa715be4d050ab382f5b69de957fb8de9023dcf27cea2c1d216650764b577"},
+  {"file":"ids-952934578240-1088478574709.jsonl","rows":200,"key_min":952934578240,"key_max":1088478574709,"bytes":34641,"sha256":"ab8cc281fc763503b5312639032b30277ac59c401e67fda9af5808c390b0efa8"},
+  {"file":"ids-1089634626860-1098581782792.jsonl","rows":16,"key_min":1089634626860,"key_max":1098581782792,"bytes":2843,"sha256":"8a37d354ffec6710d3e36fb89ad31306ffada9b4e355ada0de478265f8328612"}
  ]
 }

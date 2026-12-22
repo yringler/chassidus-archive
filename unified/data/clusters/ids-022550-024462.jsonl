@@ -1,3 +1,8 @@
+{"cluster_id":22550,"kind":"hm_same_url","scope":"hm","member_rids":[22550,26241],"canonical_rid":22550,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
+{"cluster_id":22584,"kind":"hm_same_url","scope":"hm","member_rids":[22584,26242],"canonical_rid":22584,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
+{"cluster_id":22610,"kind":"hm_same_url","scope":"hm","member_rids":[22610,26276],"canonical_rid":22610,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
+{"cluster_id":22652,"kind":"hm_same_url","scope":"hm","member_rids":[22652,26243],"canonical_rid":22652,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
+{"cluster_id":22706,"kind":"hm_same_url","scope":"hm","member_rids":[22706,26285],"canonical_rid":22706,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":22760,"kind":"hm_same_url","scope":"hm","member_rids":[22760,26244],"canonical_rid":22760,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":22791,"kind":"hm_same_url","scope":"hm","member_rids":[22791,26245],"canonical_rid":22791,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":22801,"kind":"hm_same_url","scope":"hm","member_rids":[22801,26246],"canonical_rid":22801,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
@@ -193,8 +198,3 @@
 {"cluster_id":24445,"kind":"hm_same_url","scope":"hm","member_rids":[24445,26171],"canonical_rid":24445,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":24454,"kind":"hm_same_url","scope":"hm","member_rids":[24454,26403],"canonical_rid":24454,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
 {"cluster_id":24462,"kind":"hm_same_url","scope":"hm","member_rids":[24462,26404],"canonical_rid":24462,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":24473,"kind":"hm_same_url","scope":"hm","member_rids":[24473,26405],"canonical_rid":24473,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":24483,"kind":"hm_same_url","scope":"hm","member_rids":[24483,26406],"canonical_rid":24483,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":24497,"kind":"hm_same_url","scope":"hm","member_rids":[24497,26407],"canonical_rid":24497,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":24506,"kind":"hm_same_url","scope":"hm","member_rids":[24506,26172],"canonical_rid":24506,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}
-{"cluster_id":24507,"kind":"hm_same_url","scope":"hm","member_rids":[24507,26408],"canonical_rid":24507,"method":"hm_same_url","tier":"A","authors_differ":false,"langs_differ":false}

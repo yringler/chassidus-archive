@@ -52,15 +52,15 @@
 {"rid":1006225,"class_uid":1006225,"class_ord":1,"class_method":"otzer_parts","series_pos":37,"series_ids":[1006175],"series_ids_method":{"1006175":"own"},"course_id":613004226579,"course_method":"cluster"}
 {"rid":1006226,"class_uid":1006225,"class_ord":2,"class_method":"otzer_parts","series_pos":38,"series_ids":[1006175],"series_ids_method":{"1006175":"own"},"course_id":613004226579,"course_method":"cluster"}
 {"rid":1006227,"class_uid":1006225,"class_ord":3,"class_method":"otzer_parts","series_pos":39,"series_ids":[1006175],"series_ids_method":{"1006175":"own"},"course_id":613004226579,"course_method":"cluster"}
-{"rid":1006229,"class_uid":1006229,"class_ord":1,"class_method":"otzer_parts","series_pos":1,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"work_year"}
-{"rid":1006230,"class_uid":1006229,"class_ord":2,"class_method":"otzer_parts","series_pos":2,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"work_year"}
+{"rid":1006229,"class_uid":1006229,"class_ord":1,"class_method":"otzer_parts","series_pos":1,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
+{"rid":1006230,"class_uid":1006229,"class_ord":2,"class_method":"otzer_parts","series_pos":2,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006231,"class_uid":1006231,"class_ord":1,"class_method":"otzer_parts","series_pos":3,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006232,"class_uid":1006231,"class_ord":2,"class_method":"otzer_parts","series_pos":4,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006233,"class_uid":1006231,"class_ord":3,"class_method":"otzer_parts","series_pos":5,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006234,"class_uid":1006234,"class_ord":1,"class_method":"otzer_parts","series_pos":6,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006235,"class_uid":1006234,"class_ord":2,"class_method":"otzer_parts","series_pos":7,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006236,"class_uid":1006236,"class_ord":1,"class_method":"otzer_parts","series_pos":8,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
-{"rid":1006237,"class_uid":1006236,"class_ord":2,"class_method":"otzer_parts","series_pos":9,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"work_year"}
+{"rid":1006237,"class_uid":1006236,"class_ord":2,"class_method":"otzer_parts","series_pos":9,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006238,"class_uid":1006238,"class_ord":1,"class_method":"otzer_parts","series_pos":10,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006239,"class_uid":1006238,"class_ord":2,"class_method":"otzer_parts","series_pos":11,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006240,"class_uid":1006240,"class_ord":1,"class_method":"otzer_parts","series_pos":12,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
@@ -77,7 +77,7 @@
 {"rid":1006252,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":23,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"work_year"}
 {"rid":1006253,"class_uid":1006253,"class_ord":1,"class_method":"otzer_parts","series_pos":24,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006254,"class_uid":1006253,"class_ord":2,"class_method":"otzer_parts","series_pos":25,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
-{"rid":1006255,"class_uid":1006255,"class_ord":1,"class_method":"otzer_parts","series_pos":26,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"work_year"}
+{"rid":1006255,"class_uid":1006255,"class_ord":1,"class_method":"otzer_parts","series_pos":26,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006256,"class_uid":1006255,"class_ord":2,"class_method":"otzer_parts","series_pos":27,"series_ids":[1006229],"series_ids_method":{"1006229":"own"},"course_id":910558285254,"course_method":"cluster"}
 {"rid":1006257,"class_uid":1006257,"class_ord":1,"class_method":"otzer_parts","series_pos":6,"series_ids":[1002174],"series_ids_method":{"1002174":"own"},"course_id":829422884024,"course_method":"cluster"}
 {"rid":1006258,"class_uid":1006257,"class_ord":2,"class_method":"otzer_parts","series_pos":7,"series_ids":[1002174],"series_ids_method":{"1002174":"own"},"course_id":829422884024,"course_method":"cluster"}
