@@ -42,10 +42,10 @@ PUBLIC_BASE = 'https://chassidus.torahlearningtools.com/'    # the bucket's publ
 PREFIX_FACET = CA.PREFIX_FACET
 FACETS = CA.FACETS
 # strongest first: a row's subject_method is the strongest method among its sids
-METHOD_RANK = ['playlist_map', 'playlist_rule', 'title_work_over_playlist', 'title_hadran', 'title_sefer_year', 'title_classifier', 'title_genre_word', 'title_day', 'title_work_alias',
+METHOD_RANK = ['playlist_map', 'playlist_rule', 'title_work_over_playlist', 'title_year_over_playlist', 'title_hadran', 'title_sefer_year', 'title_classifier', 'title_genre_word', 'title_day', 'title_work_alias',
                'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'ls_title', 'ls_playlist', 'title_mitzva', 'hemshech_work', 'hemshech',
                'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
-               'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section',
+               'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'dibur_words_year', 'piece_section',
                'work_parsha_section', 'sefer_year_section', 'maamar_year_rebbe', 'title_topic_class_on', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre',
                'farbrengen_class_year']
 SAME_SRCS = ('hm', 'otzer', 'chasidut', 'gurari', 'zichronos', 'baras', 'mgourarie')
@@ -279,13 +279,28 @@ def is_day(s):
     return s.startswith('cal:') and not (len(s) == 6 and s[4:].isdigit())
 
 
+def dibur_of(title):
+    """The title from its ד"ה on ('החודש תרס"ו ד"ה ויולך הוי' את הים חלק א'' -> 'ויולך הוי' את הים חלק א''), or ''."""
+    m = CR.DIBUR_MARK.search(CR.unified().N.unify_quotes(title or ''))
+    return title[m.end():].strip() if m else ''
+
+
+def hemshech_place(placer, title, works):
+    """{'hemshech', 'maamar', 'method'} of the hemshech maamar a row of a hemshech's work studies, by unified's rule
+    (hemshech.py `place`, as chasidut's `hemshech_*`): on the title, else on it from its ד"ה on; maamar None when neither
+    names one. None for a row of no hemshech."""
+    got = placer.hemshech(title, works)
+    if got and not got[1] and dibur_of(title):
+        got = placer.hemshech(dibur_of(title), works)
+    return {'hemshech': got[0], 'maamar': got[1], 'method': got[2]} if got else None
+
+
 def hemshech_of(placer, title, year):
     """The work sid of the hemshech (unified vocab/hemshechim.json) one of whose maamarim of `year` the title's ד"ה
     names, or None."""
-    m = CR.DIBUR_MARK.search(CR.unified().N.unify_quotes(title or ''))
-    if not m:
+    title = dibur_of(title)
+    if not title:
         return None
-    title = title[m.end():].strip()
     for h in placer.H.hemshechim:
         got = placer.hemshech(title, [h['work']])
         if got and got[1] and got[2] in ('opening', 'opening_unquoted') and \
@@ -294,7 +309,7 @@ def hemshech_of(placer, title, year):
     return None
 
 
-def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk):
+def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk, by_year):
     """The rules of 2026-12-21 (docs/archive-ingest.md "Data gaps the mini-sites found"), in place on `sm`, after the
     playlists, the title classifier and the genre words, for the facets they left empty. Each sid records its method."""
     title = it['title']
@@ -325,7 +340,10 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk)
         ys = [s[5:] for s in cur(sm, 'year:') if s[5:].isdigit()]
         if len(ys) == 1:
             hw = hemshech_of(placer, title, int(ys[0]))
-            secs = [s for s in known if s.startswith('sec:sefer_hamaamarim:') and s.endswith(f':{ys[0]}')]
+            # the sefer of the row's own Rebbe, where it has one (Adar 5680 is the Rebbe Rashab's, the known 5680 is not)
+            of = [s[6:] for s in cur(sm, 'rebbe:')]
+            secs = [s for s in known if s.startswith('sec:sefer_hamaamarim:') and s.endswith(f':{ys[0]}')
+                    and (not of or s.split(':')[2] in of)]
             if hw:
                 del sm['work:sefer_hamaamarim']
                 add(hw, 'hemshech_work')
@@ -411,9 +429,9 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk)
             add(f'rebbe:{rb}', 'maamar_year_rebbe')
     # the maamar itself, on unified's pieces: the hemshech maamar, else the title's ד"ה (or, for an English title, the
     # Hebrew opening EN_DIBUR gives) within the Torah Or / Likkutei Torah section or the Rebbe's year; never minted
-    hem = placer.hemshech(title, cur(sm, 'work:'))
-    if hem and hem[1]:
-        for s0, m0 in placer.hemshech_sids(hem[0], hem[1]):
+    hem = hemshech_place(placer, title, cur(sm, 'work:'))
+    if hem and hem['maamar']:
+        for s0, m0 in placer.hemshech_sids(hem['hemshech'], hem['maamar']):
             if s0 in known and not (s0.startswith('piece:') and cur(sm, 'piece:')):
                 add(s0, m0)
     if not cur(sm, 'piece:') and ('genre:maamar' in sm or any(w[5:] in AP.DIBUR_WORKS for w in cur(sm, 'work:'))):
@@ -432,6 +450,61 @@ def fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk)
                     add(s0, m0.replace('dibur_title', 'dibur_title' + tag) if tag else m0)
                 stats['piece_' + got[0][1] + tag] += 1
                 break
+        if not cur(sm, 'piece:') and 'genre:maamar' in sm and 'genre:farbrengen' not in sm:
+            s0 = IR.maamar_by_words(title, [int(s[5:]) for s in cur(sm, 'year:') if s[5:].isdigit()], by_year)
+            if s0:
+                add(s0, 'dibur_words_year')
+                stats['piece_dibur_words_year'] += 1
+
+
+def class_pairs(rows, review, stats, chasidut):
+    """A class of the channel's that the audio check found to be a recording of HM, otzer or chasidut.net (event_audio.py
+    kind `class`, chasidut archive_ids.class_audio): a tier-A copy, method `class_audio`. A video that holds the whole of
+    the other and more is the main one (`main_method`, as in event_parts). Review kind `class_audio`; `class_audio_open`:
+    the two share only part of their audio, left apart. A video that is a copy already keeps its own pairing. A second
+    upload of one of the channel's own classes is a tier-A copy of the first (`same_as_src` `yt`, method `reupload`; review
+    kind `reupload`)."""
+    pairing = CR._load('pairing')
+    got, open_ = CA.class_audio('yt')
+    by_key = {r['key']: r for r in rows}
+    out, mains, again = {}, {}, {}
+    for k, (src, t, _v, _x) in sorted(got.items()):
+        if src == 'yt' and by_key[k]['same_as_tier'] != 'A':
+            again[k] = t[0]
+    for k, t in again.items():
+        while t in again:                       # the third upload is a copy of the first
+            t = again[t]
+        stats['same_' + (by_key[k]['same_as_method'] or 'none')] -= 1
+        stats['same_reupload'] += 1
+        by_key[k].update({'same_as_src': 'yt', 'same_as_id': t, 'same_as_ids': [t], 'same_as_rid': None,
+                          'same_as_method': 'reupload', 'same_as_tier': 'A', 'same_as_score': None})
+        review.append(('reupload', k, f'the channel has this class already: video {t}, the same audio', [t]))
+    for k, (src, t, _v, extra) in sorted(got.items()):
+        if src == 'yt':
+            continue
+        if by_key[k]['same_as_tier'] != 'A':
+            out[k] = (src, t, extra)
+            if extra and by_key[k]['duration_s'] > by_key.get(mains.get((src, *t)), {'duration_s': 0})['duration_s']:
+                mains[(src, *t)] = k            # one main recording for one target: the longest
+    facts = CA.contained_facts(t for (s, *ts) in mains if s != 'chasidut' for t in ts)
+    for k, (src, t, extra) in out.items():
+        r, main = by_key[k], mains.get((src, *t)) == k
+        stats['same_' + (r['same_as_method'] or 'none')] -= 1
+        stats['same_class_audio'] += 1
+        r.update({'same_as_src': src, 'same_as_id': t[0], 'same_as_ids': t,
+                  'same_as_rid': t[0] if src in ('hm', 'otzer') else None,
+                  'same_as_method': 'class_audio', 'same_as_tier': 'A', 'same_as_score': None,
+                  'main_method': pairing.LONGER if main else ''})
+        if main:
+            CA.carry_contained(r, [chasidut[i] if src == 'chasidut' else facts[i] for i in t])
+        review.append(('class_audio', k, f'one class of course {r["course"]}: {src} {",".join(map(str, t))}, by the audio'
+                       + (f'; this one is the main one, its extra audio at {extra} s' if main else ''), t))
+    for k, src, t, why in open_:
+        if by_key[k]['same_as_tier'] != 'A':
+            review.append(('class_audio_open', f'{k}|{src}|{t[0]}', f'{src} {",".join(map(str, t))} shares audio with it, but {why}', t))
+    return {'reuploads': len(again), 'reupload_hours': round(sum(by_key[k]['duration_s'] for k in again) / 3600, 1),
+            'items': len(out), 'hours': round(sum(by_key[k]['duration_s'] for k in out) / 3600, 1), 'main': len(mains),
+            'by_source': dict(sorted(collections.Counter(s for s, _t, _x in out.values()).items()))}
 
 
 def build():
@@ -464,6 +537,7 @@ def build():
         for a in p.get('alias_sids') or []:
             piece_alias[a] = p['sid']
     sections = CR.section_index(subject_rows)
+    by_year = IR.pieces_by_year(known)
     works = {w['id']: w for w in read_json(os.path.join(UDATA, 'vocab', 'works.json'))['works']}
     amap = load_map(known, set(playlists))
     chasidut = {r['key']: r for r in shards.read_shards(os.path.join(CDATA, 'archive_ids'))}
@@ -486,7 +560,6 @@ def build():
                                                                            for t in (it['title_he'], it['description'])],
                              [(it['title'], it['speaker_id']) for it in items
                               if it['speaker_method'] == 'playlist' and it['speaker_id'] is not None])
-    channel_id = {sid: n for n, (sid, _m) in new_unified.items()}
 
     rec_lang, spk_langs, rec_spk = {}, collections.defaultdict(collections.Counter), {}
     for r in rec_rows:
@@ -538,7 +611,7 @@ def build():
             'title': p['title'],
         }
 
-    rows, review, stats = [], [], collections.Counter()
+    rows, review, hems, stats = [], [], [], collections.Counter()
     lang_check = collections.Counter()
     for it in sorted(items, key=lambda r: r['n']):
         n = it['n']
@@ -554,20 +627,17 @@ def build():
             spk, spk_umethod = new_unified[it['new_speaker']]
             spk_method = it['new_speaker_method']
             stats['speaker_' + spk_umethod] += 1
-        spk_name = None
+        if spk is not None and spk_method not in ('title_rule', 'playlist'):
+            spk_umethod = 'name_rule'           # a name in another spelling, a description, a person's decision
         if spk is None and not it['new_speaker'] and not it.get('speakers_named'):
-            sid, how, left, why = names.find(it['title'], text_desc)
-            stats[f'names_{how or why}'] += 1
-            if sid is not None:
-                spk, spk_umethod, spk_method, spk_name = sid, 'name_rule', how, sid
+            _sid, _how, left, why = names.find(it['title'], text_desc)     # items has what it finds; the names it does not
+            stats[f'names_{why}'] += 1
             for name in left:
                 review.append((f'speaker_name_{"ambiguous" if why == "several_speakers" else "unmatched"}', f'{n}|{name}', name, []))
         if it.get('speakers_named'):
             review.append(('speaker_several', n, 'the title names speakers ' + ','.join(map(str, it['speakers_named'])), []))
         # series keys stay on the channel's own teacher number, so they do not move when unified adds the teacher
         spk_key = str(it['speaker_id']) if it['speaker_id'] is not None else (f'n{it["new_speaker"]}' if ns else '0')
-        if spk_name is not None:        # as the teacher's other videos in the playlist are keyed
-            spk_key = f'n{channel_id[spk_name]}' if spk_name in channel_id else str(spk_name)
 
         # ---- subjects: the playlists (hand map, else rule), then the title for facets still empty
         sm = {}
@@ -588,6 +658,15 @@ def build():
         have = {PREFIX_FACET[s.split(':', 1)[0]] for s in sm}
         own_works = {s[5:] for s in sm if s.startswith('work:')}
         tsids = CR.title_sids(it['title'])
+        if IR.DAILY_LIFE.search(it['title']):       # 'שמחה בחיי היום יום': daily life
+            tsids = [s for s in tsids if s != 'work:hayom_yom']
+        # a class on a maamar is on the one of the year its title gives, not the year its playlist is on
+        ty, py = [s for s in tsids if s.startswith('year:')], [s for s in sm if s.startswith('year:')]
+        if ty and py and 'genre:maamar' in sm and not set(ty) & set(py):
+            for s in py + [s for s in sm if s.startswith('rebbe:') and s != f'rebbe:{U.v.rebbe_of_year(int(ty[0][5:]))}']:
+                del sm[s]
+            add(ty[0], 'title_year_over_playlist')
+            stats['year_over_playlist'] += 1
         tw = {x[5:] for x in tsids if x.startswith('work:')}
         if own_works and tw and not any(a == b or a.startswith(b + '/') or b.startswith(a + '/') for a in tw for b in own_works):
             review.append(('title_work_differs', n, f'title names {",".join(sorted(tw))}; its playlist says '
@@ -615,7 +694,7 @@ def build():
         for s in IR.genre_words(it['title']):
             if PREFIX_FACET[s.split(':', 1)[0]] not in have:
                 add(s, 'title_genre_word')
-        fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk)
+        fill_gaps(U, it, sm, add, pls, pl_info, known, sections, placer, stats, spk, by_year)
         # ancestors as unified fills them, then the works' parent, author and genre (chasidut's rule, archive_ids.py)
         for s0 in [x for x in sm if x.startswith(('piece:', 'sec:'))]:
             p, seen, sec_ok = parent_sid.get(s0), set(), s0.startswith('piece:')
@@ -731,12 +810,21 @@ def build():
         # ---- series: the playlist, per speaker; a teacher's own playlist first, else the smallest one
         cands = [(pn, pos) for pn, pos in pls if pl_info[pn]['series']]
         own = [(pn, pos) for pn, pos in cands if playlists[pn]['speaker'] in (
-            f'u:{spk}', f'n:{channel_id.get(spk_name) if spk_name is not None else it["new_speaker"]}')]
+            f'u:{spk}', f'n:{it["new_speaker"]}')]
         pick = min(own or cands, key=lambda x: (playlists[x[0]]['videos'], x[0]), default=None)
         skey = f'pl:{pick[0]}:{spk_key}' if pick else ''
         part, part_method = CR.chelek_part(it['title']), 'title_chelek'
         if not part:
             part, part_method = IR.part_word(it['title']), 'title_part_word'
+        # a 'חלק n' that is the Likkutei Sichos volume is not the class's part (2026-12-22)
+        vols = [int(s.rsplit(':v', 1)[1]) for s in fac['section'] if s.startswith('sec:likkutei_sichos:v')]
+        if part_method == 'title_chelek' and part and vols and part == vols[0]:
+            part = IR.ls_part(it['title'], vols[0])
+            if not part:
+                part, part_method = IR.part_word(it['title']), 'title_part_word'
+        hp = hemshech_place(placer, it['title'], fac['work'])
+        if hp:
+            hems.append({'n': n, **hp})
         rows.append({
             'key': n, 'video_id': it['video_id'], 'unified_speaker_id': spk, 'unified_speaker_method': spk_umethod,
             'speaker_method': spk_method,
@@ -847,6 +935,7 @@ def build():
                                                          CA.course_key_of(r, parent)),
                   name_of=lambda r, ck, how: names_of[how](r))
 
+    cl_summary = class_pairs(rows, review, stats, chasidut)
     ev_summary = event_parts(rows, review, stats, chasidut, audio)
 
     rv = [dict(zip(REVIEW_COLS, (IDS.hash_key(f'{k}|{ik}'), k, ik, d, ids))) for k, ik, d, ids in review]
@@ -860,6 +949,9 @@ def build():
     shards.write_shards(os.path.join(DATA, 'series'), series, 'key', shard_rows=200, built_by=BY)
     shards.write_shards(os.path.join(DATA, 'archive_review'), rv, 'key', shard_rows=200, built_by=BY)
     summary = summarize(rows, series, rv, stats, lang_check, by_n, pl_info, new_spk)
+    shards.write_shards(os.path.join(DATA, 'hemshech_maamarim'), hems, 'n', shard_rows=400, built_by=BY)
+    summary['hemshech_maamarim'] = dict(sorted(collections.Counter(x['method'] for x in hems).items()))
+    summary['class_audio'] = cl_summary
     summary['event_parts'] = ev_summary
     shards.write_small_json(os.path.join(DATA, 'archive_ids.json'), summary)
     print(json.dumps(summary, ensure_ascii=False, indent=1)[:6000])

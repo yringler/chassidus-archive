@@ -116,6 +116,30 @@ class Compare(unittest.TestCase):
         self.assertEqual(E.parse_fid('1004863'), ('otzer', 1004863))
         self.assertEqual(E.fid('chasidut', int('89l', 36)), 'c-89l')
 
+    @staticmethod
+    def sped(x, speed, trims=()):
+        """x played `speed` times faster, with 3 s dropped at each of `trims` (s of the result)."""
+        y = np.interp(np.arange(int(len(x) / speed)) * speed, np.arange(len(x)), x)
+        drop = {int(t / E.FRAME_S) + k for t in trims for k in range(12)}
+        return y[[i for i in range(len(y)) if i not in drop]]
+
+    def test_elastic_parts_played_faster(self):      # y-2y3 against HM 4582-4589: parts 1.13 times faster, pauses trimmed
+        smooth = np.convolve(speech(3600, 11) - 50, np.ones(8) / 8, 'same') * 4 + 50
+        cut = int(2000 / E.FRAME_S)
+        parts = {'p1': self.sped(smooth[:cut], 1.13, range(100, 1700, 150)), 'p2': self.sped(smooth[cut:], 1.13, (500, 900))}
+        q = {'w': smooth}
+        files, cq, cp, _spans = E.elastic(q, parts)
+        self.assertEqual((cq, cp), ({'w': 'full'}, {'p1': 'full', 'p2': 'full'}), files)
+        self.assertEqual(E.judge(cq, cp), 'same')
+        self.assertAlmostEqual(files['p1']['speed']['w'], 1.14, delta=0.03)
+        # another part, of another evening, is not met
+        _f, cq, cp, _s = E.elastic(q, {'p1': parts['p1'], 'x': np.convolve(speech(1700, 12) - 50, np.ones(8) / 8, 'same') * 4 + 50})
+        self.assertEqual(cp, {'p1': 'full', 'x': 'none'})
+
+    def test_settled(self):
+        self.assertGreater(E.settled('same', {'a': 'full'}, {'b': 'full'}), E.settled('partial', {'a': 'full'}, {'b': 'part'}))
+        self.assertGreater(E.settled('unclear', {'a': 'full'}, {'b': 'part'}), E.settled('unclear', {'a': 'part'}, {'b': 'part'}))
+
 
 if __name__ == '__main__':
     unittest.main()

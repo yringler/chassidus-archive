@@ -245,9 +245,34 @@ def test_title_speakers():
     eq(f('התוועדות י"ט כסלו הרב לייבל אלטיין, הרב פישל אסטער'), (None, ''), 'two speakers')
     eq(f('Zicronos Of Reb Yoel Kahn, By Rabbi Leibel Shapiro 5781'), (12, 'title_name_en'), 'the subject is not the speaker')
     eq(f('התוועדות סיום השלושים של הרב פנחס קארף ע"ה שנת תשפ"א'), (None, ''), 'only the subject')
-    eq(f('התוועדות כ"ד טבת, הרב אפרים פיקארסקי שנת תשפ"ב'), (None, ''), 'a name three speakers have')
+    eq(f('התוועדות כ"ד טבת, הרב אפרים פיקארסקי שנת תשפ"ב'), (70, 'title_name_owner'), 'two men of one name: the owner says whose the channel means')
+    eq(f('פרשת בשלח שיעור של הרב לייבל אלטיין'), f('פרשת בשלח הרב לייבל אלטיין'), 'a class of his credits him')
     eq(f('Farbrengen 11 Nissan Rabbi Yosef Lew, 5780'), (None, ''), 'a name no speaker has')
     eq(f('פאנל שמיני עצרת, הרב נחום קפלן'), (None, ''), 'a panel')
+    # does the video credit somebody else than its playlist's teacher (82 Wechter, 64 Friedman, 73 M.E. Gourarie)?
+    o = ts.other_than
+    eq(o('התוועדות יב תמוז עם הרה״ח ר׳ הלל זלצמן שנת תש״פ', 82), True, 'a full name no speaker has')
+    eq(o('מאמר ד"ה ששת ימים\nהרב שלמה קפלן אידיש', 40), True, 'the description names a speaker')
+    eq(o('איך לשמוח, הרב מענדל', 82), False, 'his own first name')
+    eq(o("A Moment With R' Mendel Futerfas | Told by Rabbi Leibel Shapiro", 12), False, 'he tells it, another is the subject')
+    eq(o('תניא הרב משה גןרארי', 73), False, 'his name misspelt')
+    eq(o('שיעור בתניא פרק ה', 82), False, 'nobody named')
+
+
+def test_text_rules_2026_12_22():
+    eq(IR.ls_part('השגחת פרטית בתורת החסידות חלק ב - לקוטי שיחות פרשת וישלח חלק ל', 30), 2, 'the part before the volume')
+    eq(IR.ls_part('לקוטי שיחות חלק ט"ז פרשת בשלח', 16), None, 'the volume alone')
+    eq(IR.ls_part("לקוטי שיחות חלק ו' פרשת יתרו שיחה ב' חלק ו", 6), 6, 'the same number for both')
+    pieces = {5722: [('p:22', ['באתי', 'לגני'])], 5721: [('p:21', ['באתי', 'לגני'])], 5739: [('p:39', ['פדה', 'בשלום', 'נפשי', 'מקרב'])],
+              5729: [('p:29a', ['זאת', 'חוקת']), ('p:29b', ['בחודש', 'השלישי'])]}
+    w = IR.maamar_by_words
+    eq(w('מאמר באתי לגני תשכ״ב  חלק ב׳ הרב אשר פרקש', [5722], pieces), 'p:22', 'no ד"ה before it')
+    eq(w('מאמר לפרשת פרה ד״ה וידבר וגו׳ זאת חוקת התורה תשכ״ט', [5729], pieces), 'p:29a', 'words before it')
+    eq(w('מאמר פדה בשלום תשל"ט', [5739], pieces), None, 'three words of a longer opening, or nothing')
+    eq(w('באתי לגני השי״ת סעיף י״ב', [5722], pieces), None, 'the title gives 5710')
+    eq(w('באתי לגני', [5721, 5722], pieces), None, 'two years fit')
+    eq([d for d in IR.hayom_yom_days('היום יום יו"ד שבט, הרב לייבל אלטיין שנת תשפ"ג')], IR.hayom_yom_days("היום יום י' שבט, הרב לייבל אלטיין"), 'yud written out')
+    eq(bool(IR.hayom_yom_days('היום יום י"ז איייר, הרב לייבל אלטיין')), True, 'a yud too many')
 
 
 if __name__ == '__main__':

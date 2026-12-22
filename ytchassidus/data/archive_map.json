@@ -78,6 +78,11 @@
   "301": {"sids": [], "shape": "recurring", "title_parsha": true, "note": "נקודה לפרשה הרב לייבל אלטיין"},
   "392": {"sids": [], "shape": "recurring", "title_parsha": true, "note": "נקודה לפרשה הרב מנדל ווכטר"},
   "192": {"sids": [], "shape": "recurring", "lang": "en", "note": "Special day's in Chabad Calendar (יומי דפגרא): each video's day from its title"},
+  "216": {"sids": ["work:rambam/avoda", "sec:rambam/avoda:בית_הבחירה"], "note": "הלכות בית הבחירה - הרב לייבל אלטיין"},
+  "9": {"sids": ["work:rambam/avoda", "sec:rambam/avoda:בית_הבחירה"], "note": "הלכות בית הבחירה הרב אלטיין תשפ\"ו"},
+  "234": {"sids": ["work:sefer_hamaamarim", "rebbe:rashab", "year:5680", "genre:maamar"], "note": "מאמר ד\"ה זכור פר\"ת: said in Adar 5680, before the Rebbe Rashab passed away (2 Nisan 5680): his, where the rule by year gives the Rebbe Rayatz"},
+  "406": {"sids": ["work:sefer_hamaamarim", "rebbe:rashab", "year:5680", "genre:maamar", "cal:06-14"], "note": "מאמר פורים זכור תר\"פ: as 234"},
+  "318": {"sids": ["work:sefer_hamaamarim", "rebbe:rashab", "year:5680", "genre:maamar", "cal:06-14"], "note": "מאמר ד\"ה ראשית גוים עמלק תר\"פ, his last maamar, Purim 5680: as 234"},
   "276": {"sids": [], "shape": "recurring", "note": "יומי דפגרא של רבותינו נשיאנו, הרב לוין"},
   "437": {"sids": ["topic:halacha"], "shape": "topic", "note": "ל\"ט מלאכות הרב שלום בער לוין (the 39 melachos: no subject for them in the vocabulary)"}
  },

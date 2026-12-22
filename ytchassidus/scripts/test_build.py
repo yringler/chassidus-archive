@@ -100,6 +100,22 @@ class Merge(unittest.TestCase):
         self.assertEqual(dict(extras), {'P1': [(3, 'zz')], 'P2': []})
 
 
+class Committed(unittest.TestCase):
+    """Speakers of videos whose playlist once decided against the video's own words (docs/speakers.md, 2026-12-22):
+    playlist 498 (מאמרים של ראש השנה) credited all 13 to one teacher; the owner confirmed n 993."""
+    WANT = {40: (486, 487, 488), 13: (494,), 59: (737, 743, 745, 749, 762, 993, 996), 82: (741, 746, 467), 64: (5904,), 14: (485,),
+            None: (1346, 2415)}
+
+    def test_speakers(self):
+        rows = {r['n']: r for r in build.shards.read_shards(os.path.join(build.DATA, 'items'))}
+        for sid, ns in self.WANT.items():
+            for n in ns:
+                self.assertEqual(rows[n]['speaker_id'], sid, (n, rows[n]['title']))
+        named = [r for r in rows.values() if 'פיקארסקי' in (r['title'] or '')]
+        self.assertGreaterEqual(len(named), 20)
+        self.assertEqual({r['speaker_id'] for r in named}, {70})
+
+
 class Meta(unittest.TestCase):
     def test_apply_meta(self):
         with tempfile.TemporaryDirectory() as t:
