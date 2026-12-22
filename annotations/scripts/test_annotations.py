@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check as C         # noqa: E402
 import job as J           # noqa: E402
 import results as R       # noqa: E402
+import source_text as X   # noqa: E402
 import transcript as T    # noqa: E402
 import wanted as W        # noqa: E402
 
@@ -32,23 +33,32 @@ def doc(minutes=20, lang="en", qid="yt:1234", lp=-0.1):
 def result(lo=0, hi=1200, card=True):
     """A right answer for doc(): the outline in 300 s sections, a story near the start, a citation near the end."""
     sect = lambda s, e: {"s": s, "e": e, "kind": "explanation", "title_en": "A home below", "title_he": "דירה בתחתונים",
-                         "gist_en": "The soul comes down to make a home.", "ideas": ["soul"], "on_words": None, "depth": 1,
+                         "gist_en": "The soul comes down to make a home.", "gist_he": "הנשמה יורדת לעשות דירה", "ideas": ["soul"], "on_words": None, "depth": 1,
                          "stands_alone": True}  # noqa: E731
     late = int(hi // 10 - 2)
     core = {"recording": {"kind": "class", "setting": "class", "speakers": "one", "teacher_heard": None, "teacher_quote": None,
-                          "occasion_heard": None, "occasion_quote": None, "part_heard": None, "continues": None},
+                          "occasion_heard": None, "occasion_quote": None, "part_heard": None, "continues": None, "sessions": [], "ends_midway": None},
             "card": {"title_en": "t", "title_he": "כ", "line_en": "l", "line_he": "ש", "summary_en": "s", "summary_he": "ס",
-                     "questions": [], "translates": None, "assumes": None} if card else None,
+                     "questions": [], "translates": None, "assumes_en": None, "assumes_he": None} if card else None,
             "covers": [], "outline": [sect(s, min(s + 300, hi)) for s in range(int(lo), int(hi), 300)],
             "quality": {"score": 5, "garbled": [], "insufficient": False}}
     first = int(lo // 10 + 1)
     items = {"moments": [{"kind": "story", "s": first * 10, "e": first * 10 + 30, "quote": f"soul number{first} comes down", "title_en": "a",
-                          "title_he": "א", "gist_en": "g", "teaches": None, "ideas": [], "persons": [], "whose": ["teacher"], "adds": None,
+                          "title_he": "א", "gist_en": "g", "gist_he": "ג", "teaches_en": None, "teaches_he": None, "ideas": [], "persons": [], "whose": ["teacher"], "adds_en": None, "adds_he": None,
                           "stands_alone": True, "hedged": False, "prompted": False, "extent": "full", "basis": "not_said",
                           "heard_from": None, "place": None, "when": None}],
              "citations": [{"s": late * 10, "quote": f"the soul number{late} comes", "heard": "h", "guess": None, "role": "quoted", "conf": "low"}],
              "mentions": [], "terms_heard": [], "flags": []}
     return core, items
+
+
+class SourceText(unittest.TestCase):
+    def test_a_class_that_reads_a_chapter_gets_it_and_others_get_none(self):
+        words = T.norm(X.page([("tanya/likkutei_amarim", "36")]))[2:]
+        said = [[i * 6.0, i * 6.0 + 60, "דאס מיינט אז " + " ".join(words[i:i + 6]) + " און דער אויבערשטער וויל", 0] for i in range(0, 240, 6)]
+        self.assertEqual(X.chapters(said), [("tanya/likkutei_amarim", "36")])
+        self.assertEqual(X.chapters([[0, 9, "אמר רבי אלעזר בן עזריה הרי אני כבן שבעים שנה", 0]] * 40), [])
+        self.assertEqual(X.chapters(doc()["segments"]), [])
 
 
 class Transcripts(unittest.TestCase):
@@ -119,7 +129,7 @@ class Checker(unittest.TestCase):
             "unknown field": lambda c, i: c["card"].update(level="x"),
             "trim needs public_text": lambda c, i: i["flags"].append(
                 {"s": 1, "e": 9, "category": "crude", "level": "trim", "reason": "r", "touches": ["outline"],
-                 "public_title_en": "a", "public_title_he": "ב", "public_text": None}),
+                 "public_title_en": "a", "public_title_he": "ב", "public_text_en": None, "public_text_he": None}),
             "card is null": lambda c, i: c.update(card=None),
             "should be true/false": lambda c, i: c["outline"][0].update(stands_alone="yes"),
             "is not a stretch": lambda c, i: i["moments"][0].update(e=5),
@@ -137,6 +147,14 @@ class Checker(unittest.TestCase):
         self.assertEqual(items["moments"][0]["quote"], "soul number1 comes down here in order to")
         self.assertEqual((items["citations"][0]["conf"], items["citations"][0]["guess"]), ("medium", None))
         self.assertEqual(C.check(doc(), core, items)[0], [])
+
+    def test_every_shown_text_is_in_both_languages(self):
+        core, items = result()
+        items["moments"][0]["teaches_en"] = "a lesson"
+        core["outline"][0]["gist_he"] = "English"
+        err = "\n".join(C.check(doc(), core, items)[0])
+        self.assertIn("teaches_he is null", err)
+        self.assertIn("gist_he is not in Hebrew", err)
 
     def test_a_letter_copied_wrong_is_put_back(self):
         core, items = result()

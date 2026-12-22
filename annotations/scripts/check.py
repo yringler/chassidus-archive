@@ -21,12 +21,13 @@ KINDS = {
     "speakers": ("one", "several_unlabelled", "labelled"),
     "outline": ("intro", "dedication", "logistics", "reading", "explanation", "discussion", "story", "questions",
                 "recap", "sicha", "maamar", "niggun", "lchaim", "unclear"),
-    "moment": ("story", "mashal", "example", "question", "definition", "vort", "practical", "textual_note"),
+    "moment": ("story", "mashal", "example", "question", "definition", "vort", "custom", "practical",
+               "textual_note"),
     "whose": ("source", "teacher", "rebbe", "student", "unclear"),
     "category": ("women", "other_religions", "other_groups", "named_person", "politics", "crude", "health_legal",
                  "private", "other", "chabad_dispute", "private_matter", "living_person", "dedication"),
 }
-N, S, B, L = "number", "text", "true/false", "list of texts"
+N, S, B, L, LN = "number", "text", "true/false", "list of texts", "list of numbers"
 
 
 def opt(t):
@@ -40,19 +41,20 @@ def many(d, lo=0, hi=None):
 CORE = {
     "recording": {"kind": KINDS["recording"], "setting": KINDS["setting"], "speakers": KINDS["speakers"],
                   "teacher_heard": opt(S), "teacher_quote": opt(S), "occasion_heard": opt(S), "occasion_quote": opt(S),
-                  "part_heard": opt(S), "continues": opt(S)},
+                  "part_heard": opt(S), "continues": opt(S), "sessions": LN, "ends_midway": opt(S)},
     "card": opt({"title_en": S, "title_he": S, "line_en": S, "line_he": S, "summary_en": opt(S), "summary_he": opt(S),
                  "questions": many({"q_en": S, "q_he": S, "s": N}, 0, 5), "translates": opt(("all", "some", "none")),
-                 "assumes": opt(S)}),
+                 "assumes_en": opt(S), "assumes_he": opt(S)}),
     "covers": many({"s": N, "e": N, "work_heard": opt(S), "place_heard": opt(S), "guess": opt(S),
                     "mode": ("reads", "explains", "reviews"), "first_words": opt(S), "last_words": opt(S)}),
-    "outline": many({"s": N, "e": N, "kind": KINDS["outline"], "title_en": S, "title_he": S, "gist_en": S, "ideas": L,
-                     "on_words": opt(S), "depth": (1, 2, 3), "stands_alone": B}),
+    "outline": many({"s": N, "e": N, "kind": KINDS["outline"], "title_en": S, "title_he": S, "gist_en": S, "gist_he": S,
+                     "ideas": L, "on_words": opt(S), "depth": (1, 2, 3), "stands_alone": B}),
     "quality": {"score": (1, 2, 3, 4, 5), "garbled": many({"s": N, "e": N, "note": S}), "insufficient": B},
 }
 ITEMS = {
     "moments": many({"kind": KINDS["moment"], "s": N, "e": N, "quote": S, "title_en": S, "title_he": S, "gist_en": S,
-                     "teaches": opt(S), "ideas": L, "persons": L, "whose": ("some of", KINDS["whose"]), "adds": opt(S),
+                     "gist_he": S, "teaches_en": opt(S), "teaches_he": opt(S), "ideas": L, "persons": L,
+                     "whose": ("some of", KINDS["whose"]), "adds_en": opt(S), "adds_he": opt(S),
                      "stands_alone": B, "hedged": B, "prompted": B}),
     "citations": many({"s": N, "quote": S, "heard": S, "guess": opt(S), "role": ("quoted", "referenced", "self"),
                        "conf": ("high", "medium", "low")}),
@@ -61,11 +63,11 @@ ITEMS = {
     "terms_heard": L,
     "flags": many({"s": N, "e": N, "category": KINDS["category"], "level": ("note", "trim", "hold"), "reason": S,
                    "touches": ("some of", ("card", "outline", "moments", "citations")), "public_title_en": opt(S),
-                   "public_title_he": opt(S), "public_text": opt(S)}),
+                   "public_title_he": opt(S), "public_text_en": opt(S), "public_text_he": opt(S)}),
 }
 STORY = {"extent": ("full", "brief", "alluded"), "basis": ("was_there", "heard_from", "read", "not_said"),
          "heard_from": opt(S), "place": opt(S), "when": opt(S)}
-QUESTION = {"answer": opt(S)}
+QUESTION = {"answer_en": opt(S), "answer_he": opt(S)}
 ID_RE = re.compile(r"\b(?:rid|yt|cn|gu|ba|mg|zi):\d+|\b(?:piece|work|sec|person|concept|year|cal|genre|parsha|rebbe):[\w\u0590-\u05ff]")
 NEAR = 45            # seconds between a stated time and where the copied words are
 FAR = 180            # the same, when the words were said only once, so there is no doubt where
@@ -83,6 +85,8 @@ def fits(v, t, where, err):
         ok = isinstance(v, bool)
     elif t is L:
         ok = isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v)
+    elif t is LN:
+        ok = isinstance(v, list) and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
     elif isinstance(t, dict):
         if not isinstance(v, dict):
             err.append(f"{where}: must be an object")
@@ -179,12 +183,28 @@ def strings(x, where=""):
             yield from strings(v, f"{where}[{i}]")
 
 
+def twins(x, where=""):
+    """Errors where a text is in one language only, or the Hebrew one is not Hebrew. Sites show the visitor's language."""
+    if isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from twins(v, f"{where}[{i}]")
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            he = k[:-3] + "_he"
+            if k.endswith("_en") and he in x and (v is None) != (x[he] is None):
+                yield f"{where}.{he if v else k} is null and its twin is not"
+            if k.endswith("_he") and isinstance(v, str) and not T.HEB.search(v):
+                yield f"{where}.{k} is not in Hebrew: {v[:40]!r}"
+            yield from twins(v, f"{where}.{k}")
+
+
 def check(doc, core, items, lo=0.0, hi=None, window=False):
     """-> (errors, warnings, fixes). fixes = {"moments[3].s": seconds}: start times, and the ends of covers, that the
     copied words settle. Each moment and citation also gets `quote_s`, where its copied words are, in the fixes."""
     err, warn, fix = shape(core, items), [], {}
     if err:
         return err, warn, fix
+    err += list(twins(core, "core")) + list(twins(items, "items"))
     segs = T.cut(doc["segments"], lo, hi if hi is not None else 1e12)
     end = hi if hi is not None else doc["audio"]["duration_s"]
     words, length = T.Words(segs), end - lo
@@ -241,6 +261,9 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
                 last = max(last, at)
                 if k == "last_words" and c["s"] < at < c["e"]:      # the reading ends there, not where the class does
                     fix[f"covers[{i}].e"] = round(min(c["e"], at + 10), 1)
+    for s in core["recording"]["sessions"]:
+        if not lo - 1 <= s <= end:
+            err.append(f"recording.sessions: {s} is outside {lo:.0f}-{end:.0f}")
     for k in ("teacher", "occasion"):
         q = core["recording"][f"{k}_quote"]
         if core["recording"][f"{k}_heard"] and not q:
@@ -286,8 +309,8 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
                        "end, then set last_words of the last covers row, or a citation or moment from there")
 
     for i, f in enumerate(items["flags"]):
-        if f["level"] == "trim" and not f["public_text"]:
-            err.append(f"flags[{i}]: trim needs public_text")
+        if f["level"] == "trim" and not f["public_text_en"]:
+            err.append(f"flags[{i}]: trim needs public_text_en and public_text_he")
         if f["level"] != "note" and not (f["public_title_en"] and f["public_title_he"]):
             err.append(f"flags[{i}]: {f['level']} needs public_title_en and public_title_he")
     if len(items["terms_heard"]) > 10:

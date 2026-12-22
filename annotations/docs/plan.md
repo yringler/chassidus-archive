@@ -77,7 +77,33 @@ The same three classes, with instructions v0.1, read once by Opus and once by So
 - Both marked too many moments as standing alone, and wrote long summaries.
 - Usage is about the same for an hour of audio: 130,000 tokens for Opus, 110,000 for Sonnet, more than the first pilot because more is written.
 
-Instructions v0.2 answer these. One run of Sonnet on the class where it had flagged nothing then flagged both remarks, and marked 4 of 16 moments as standing alone, down from 10 of 20. That is one class it was tuned on, not a test. **Nothing here says how well Hebrew, Yiddish or farbrengens will do.**
+Instructions v0.2 answer these. One run of Sonnet on the class where it had flagged nothing then flagged both remarks, and marked 4 of 16 moments as standing alone, down from 10 of 20. That is one class it was tuned on, not a test. Hebrew has not been tried yet.
+
+### The third trial: Yiddish, stories and farbrengens
+
+Seven recordings from the owner's `rabbigoldsteinstories` repository, with instructions v0.2 (2026-12-22): three Yiddish Tanya classes, one of them 108 minutes and read in two parts, Yiddish stories, a short Yiddish class for children, an English farbrengen and an English live rally. Opus read all seven. Agents checked every item against the transcripts, not the audio **[P]**:
+
+| Opus, 7 recordings | Items | Fully right |
+|---|---|---|
+| Outline sections | 74 | 63 |
+| Moments | 158 | 137 |
+| Citations | 183 | 178 |
+
+**Opus or Sonnet in Yiddish.** Two of the Tanya classes were read by both, and compared by an agent that did not know which was which:
+
+| Fully right | Opus | Sonnet |
+|---|---|---|
+| Outline sections | 23 of 24 | 19 of 29 |
+| Moments | 51 of 54 | 24 of 35 |
+| The judge would publish it after a sample is heard | 2 of 2 | 0 of 2 |
+
+- **Yiddish is read by Opus.** Sonnet built false points on misheard words, turned a mashal around, and once wrote G-d where the teacher spoke of the Rebbe. Such errors read smoothly, so listening to a sample may not find them. It used as many tokens as Opus.
+- **The main fault, in Opus too, is a misheard word** taken as written, or passed over. Many are words of the text being taught.
+- **The second is who said it:** which Rebbe, who told the story, whether an idea is the teacher's own.
+- Splitting works: nothing was lost or doubled at the join. But that recording held two classes and the notes did not say so, and its card left out most of the second.
+- Usage was about 100,000 to 110,000 tokens an hour of audio for a full class, with the smaller reader agent. A recording of 7 minutes cost 34,000, so short ones are read several to an agent.
+
+Instructions v0.3 answer these: the chapter of Tanya is given beside the transcript ([format.md](format.md#2a-the-printed-text-beside-the-transcript)), misheard words are tested against the lines around them, customs are a kind of their own, a second class in one recording is marked, and everything a visitor sees is written in English and Hebrew.
 
 ## 4. Quality
 
@@ -161,8 +187,8 @@ Results are never overwritten. Code picks the current one by a fixed rule.
 
 | When | What |
 |---|---|
-| **Now** | Create the private repository and prove one push from a cloud session. Write the instructions (three versions: text class; farbrengen and memories; short daily class), the checker and the wanted list. Try them on the 30 real 20-minute samples, 10 per language, once uploaded |
-| **Now, no transcripts needed** | Import Tanya and adapt the matching code. Link the ~376 Likkutei Torah and Torah Ohr maamarim to their text. Draft the list of ideas and the approved names |
+| **Now** | ~~Create the private repository and prove one push from a cloud session~~ (done 2026-12-22). Write the instructions (three versions: text class; farbrengen and memories; short daily class), the checker and the wanted list. Try them on the 30 real 20-minute samples, 10 per language, once uploaded |
+| **Now, no transcripts needed** | ~~Import Tanya~~ (done: [texts/](../../texts/README.md)) and adapt the matching code (the chapter is found; the line is not yet). Link the ~376 Likkutei Torah and Torah Ohr maamarim to their text. Draft the list of ideas and the approved names |
 | **When the 60 are up** | The test. Read the usage page before and after each part: that gives hours per week |
 | **Before the freeze** | Five real screens for the owner: a recording, a maamar with three teachers, stories for one date, a daily card, a search. A missing field shows up as soon as someone uses a page |
 | **Freeze, by Dec 27** | Language by language. One that passes starts at once; one that fails waits |

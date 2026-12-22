@@ -1,0 +1,37 @@
+{
+ "texts": {
+  "tanya": {
+   "rows": 1578,
+   "files": [
+    {
+     "file": "tanya-01.jsonl",
+     "rows": 298
+    },
+    {
+     "file": "tanya-02.jsonl",
+     "rows": 263
+    },
+    {
+     "file": "tanya-03.jsonl",
+     "rows": 229
+    },
+    {
+     "file": "tanya-04.jsonl",
+     "rows": 267
+    },
+    {
+     "file": "tanya-05.jsonl",
+     "rows": 288
+    },
+    {
+     "file": "tanya-06.jsonl",
+     "rows": 233
+    }
+   ],
+   "source": "Sefaria",
+   "version": "Kehot Publication Society",
+   "license": "CC-BY-NC",
+   "copyright": "© Kehot Publication Society"
+  }
+ }
+}

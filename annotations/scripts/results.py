@@ -115,9 +115,12 @@ def join(parts):
             if p[2]["recording"][f"{k}_heard"]:
                 core["recording"].update({f"{k}_{x}": p[2]["recording"][f"{k}_{x}"] for x in ("heard", "quote")})
                 break
+    core["recording"]["ends_midway"] = parts[-1][2]["recording"]["ends_midway"]
+    core["recording"]["sessions"] = []
     for n, (lo, owned, c, i) in enumerate(parts):
         def mine(rows):
             return [r for r in rows if (n == 0 or r["s"] >= lo) and (n == len(parts) - 1 or r["s"] < owned)]
+        core["recording"]["sessions"] += [r["s"] for r in mine([{"s": s} for s in c["recording"]["sessions"]])]
         core["covers"] += mine(c["covers"])
         core["outline"] += [dict(o) for o in mine(c["outline"])]
         core["quality"]["garbled"] += mine(c["quality"]["garbled"])

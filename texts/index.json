@@ -1,0 +1,11 @@
+{
+ "project": "texts",
+ "subject": "The printed text of the sefarim that classes teach (Tanya so far), from Sefaria, CC-BY-NC",
+ "entry_doc": "README.md",
+ "files": {
+  "data/tanya-*.jsonl": "Tanya, one row a paragraph: work, section, p, text",
+  "data/manifest.json": "files, source, license",
+  "scripts/fetch.py": "download from Sefaria into raw/",
+  "scripts/build.py": "build data/"
+ }
+}
