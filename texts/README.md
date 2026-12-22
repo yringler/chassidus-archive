@@ -16,7 +16,7 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | What | Where | State (2026-12-22) |
 |---|---|---|
 | Tanya | `data/links/tanya.jsonl` | all 119 chapters on both sites, and 13 pieces of Kuntres Acharon |
-| Likkutei Torah, Torah Or, Derech Mitzvosecha | `data/links/early.jsonl` | 272 of their 290 maamarim, 200 of them on both sites; every parsha; 19 of 20 mitzvos. chabadlibrary lists these two sefarim by column, so `+daf` and `+first_page` lead to the column where classes say the maamar starts, or to the parsha's first page |
+| Likkutei Torah, Torah Or, Derech Mitzvosecha | `data/links/early.jsonl` | 270 of their 288 maamarim, 198 of them on both sites; every parsha; 19 of 20 mitzvos. chabadlibrary lists these two sefarim by column, so `+daf` and `+first_page` lead to the column where classes say the maamar starts, or to the parsha's first page |
 | Siddur Im Dach, most of Or HaTorah, Maamarei Admur HaZaken | nowhere yet | on neither of the two sites |
 | The Maharash, the Rashab and the Rayatz | `data/links/later.jsonl` | Ayin-Beis complete (44 maamarim), Kuntres Umaayan (28) and Heichaltzu (32) complete, 7 of 10 maamarim of the Maharash, 2 of 57 of the Rayatz |
 | Samach-Vav | the printed page and PDF page of each maamar on HebrewBooks, in [hebrewbooks/data/](../hebrewbooks/README.md) | on neither of the two sites. No links to its pages until HebrewBooks agrees |
@@ -25,6 +25,6 @@ The printed text of the sefarim that classes teach, so that a class can be set b
 | What `unified/` had linked before | `data/links/pieces-01.jsonl`, from `ext_refs` in [unified/data/pieces/](../unified/data/README.md) | the 194 no other file has |
 | The whole tables of contents, matched to a recording or not | [chabadorg/](../chabadorg/README.md) (11 books), [chabadlibrary/](../chabadlibrary/README.md) | complete for the books captured |
 
-In all, 871 of the 1,268 maamarim and sichos have a link, 814 of them to chabad.org, and they hold 6,249 of the 9,477 recordings counted under one. About 2,900 of the other recordings are of sefarim that neither site has. `conf` is `likely` in 58 of the 1,249 rows: those wait for a person. Mistakes in our own data that the matching brought up, how each was fixed and what is still open: [docs/data-errors.md](docs/data-errors.md).
+In all, 869 of the 1,266 maamarim and sichos have a link, 812 of them to chabad.org, and they hold 6,249 of the 9,477 recordings counted under one. About 2,900 of the other recordings are of sefarim that neither site has. `conf` is `likely` in 58 of the 1,247 rows: those wait for a person. Mistakes in our own data that the matching brought up, how each was fixed and what is still open: [docs/data-errors.md](docs/data-errors.md).
 
 **Used by** `annotations/scripts/source_text.py`, which finds the chapter a class reads from the words said and gives it to the agent that reads the transcript.
