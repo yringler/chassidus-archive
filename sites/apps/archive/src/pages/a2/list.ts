@@ -252,7 +252,8 @@ export interface GroupedBlock {
  * - groups are `<details data-sec id>`, closed when the page triggers;
  * - one-row groups are never their own group: in an ordered grouping the row stays in place with
  *   the group's label as its lead and its id; otherwise they (and groups beyond `maxGroups`) are
- *   gathered into one trailing group, each row keeping its group's id;
+ *   gathered into one trailing group, each row keeping its group's id. "One-row" is by the whole
+ *   list: a larger group that a page boundary leaves one row of keeps its own group on that page;
  * - with `g.outer`, consecutive groups are nested under their outer group.
  */
 export function groupedBlock(ctx: Ctx, model: Model, all: readonly Ordinal[], g: Grouping, view: ListView = {}): GroupedBlock {
@@ -262,10 +263,16 @@ export function groupedBlock(ctx: Ctx, model: Model, all: readonly Ordinal[], g:
   let html = '';
   let groups = 0;
   let closed = false;
+  // Rows per group over the whole list: a page boundary can leave one row of a larger group on a page.
+  const sizes = new Map<string, number>();
+  for (const o of all) {
+    const k = g.key(o);
+    sizes.set(k, (sizes.get(k) ?? 0) + 1);
+  }
   for (let p = 1; p <= pages; p++) {
     const rows = pages > 1 ? slicePage(all, p) : [...all];
     const here = p === page;
-    const r = planPage(ctx, model, rows, g, view, here, view.base !== undefined && p !== page ? pagePath(view.base, p) : '');
+    const r = planPage(ctx, model, rows, g, sizes, view, here, view.base !== undefined && p !== page ? pagePath(view.base, p) : '');
     entries.push(...r.entries);
     if (here) {
       html = r.html;
@@ -276,7 +283,7 @@ export function groupedBlock(ctx: Ctx, model: Model, all: readonly Ordinal[], g:
   return { html, entries, groups, closed };
 }
 
-function planPage(ctx: Ctx, model: Model, rows: readonly Ordinal[], g: Grouping, view: ListView, render: boolean, prefix: string): GroupedBlock {
+function planPage(ctx: Ctx, model: Model, rows: readonly Ordinal[], g: Grouping, sizes: ReadonlyMap<string, number>, view: ListView, render: boolean, prefix: string): GroupedBlock {
   const opts = view.opts ?? {};
   const runs = runsOf(rows, g.key);
   // Closed when the rows and their headings would pass two screens (series subheadings count too).
@@ -329,11 +336,15 @@ function planPage(ctx: Ctx, model: Model, rows: readonly Ordinal[], g: Grouping,
 
   // One level of runs as HTML; entries pushed to `into`.
   const level1 = (list: { key: string; rows: Ordinal[] }[], into: Entry[], lv: 2 | 3 | 4, sfx = '', canSplit = false): string => {
-    const singles = g.ordered ? [] : list.filter((r) => r.rows.length === 1);
-    const big = g.ordered ? list : list.filter((r) => r.rows.length > 1);
+    // By the group's size over all pages: the last row of a group cut by a page boundary is not a one-row group.
+    const whole = (r: { key: string; rows: Ordinal[] }) => sizes.get(r.key) ?? r.rows.length;
+    // Such a group stays its own on both pages, ahead of the `max` cut, so that its entries add up.
+    const cut = (r: { key: string; rows: Ordinal[] }) => r.rows.length < whole(r);
+    const singles = g.ordered ? [] : list.filter((r) => whole(r) === 1);
+    const big = g.ordered ? list : list.filter((r) => whole(r) > 1);
     const max = g.maxGroups ?? 40;
     const gatherAll = !g.ordered && (singles.length >= 3 || big.length > max);
-    const kept = gatherAll ? [...big].sort((a, b) => b.rows.length - a.rows.length).slice(0, singles.length ? max - 1 : max) : list;
+    const kept = gatherAll ? [...big].sort((a, b) => Number(cut(b)) - Number(cut(a)) || whole(b) - whole(a)).slice(0, singles.length ? max - 1 : max) : list;
     const keptSet = new Set(kept);
     const gathered = gatherAll ? list.filter((r) => !keptSet.has(r)) : [];
     let out = '';
