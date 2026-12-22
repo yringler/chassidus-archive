@@ -230,3 +230,31 @@ def onstart(limit_s, setup):
     """The instance's start script: first the self-destroy timer (with the instance-scoped key Vast itself puts
     in every container, never ours), then the set-up. It survives a restart: the clock file is kept."""
     return "#!/bin/bash\n" + SELF_DESTROY.format(limit=int(limit_s)) + setup
+
+
+# ---------- the bulk controller's arithmetic ----------
+
+LAG_S = 900      # Vast's credit shows a charge some minutes late: count each live instance's last quarter of an hour twice
+
+
+def committed(boxes, now):
+    """The most the live instances can still cost: every one runs to its own time limit. `boxes`: dicts with hourly, t_limit,
+    and `net` (dollars of planned traffic)."""
+    return sum(b["hourly"] * (max(0.0, b["t_limit"] - now) + LAG_S) / 3600 + b.get("net", 0.0) for b in boxes)
+
+
+def affordable_life(credit, keep, boxes, hourly, net, now, most_s, spent_left=float("inf")):
+    """Seconds a new instance may live so that, with every live one at its worst case, the credit never goes under `keep` and
+    the run never spends more than `spent_left` on top of what it already has."""
+    free = min(credit - keep, spent_left) - committed(boxes, now) - net
+    return max(0.0, min(most_s, free / hourly * 3600 - LAG_S)) if hourly > 0 else 0.0
+
+
+def take_piece(pending, rows, hours, models=lambda i, rows: rows[i]["models"]):
+    """The next indexes of the queue holding about `hours` of listening (audio x models); at least one."""
+    out, s = [], 0.0
+    while pending and (not out or s < hours * 3600):
+        i = pending.pop(0)
+        out.append(i)
+        s += (rows[i].get("dur") or 1800) * len(models(i, rows))
+    return out, s / 3600

@@ -183,14 +183,6 @@ class BulkQueue(unittest.TestCase):
             self.assertEqual(r["models"], [r["lang"]] if r["lang"] and r["why"] != "held" else ["he", "yi"])
             self.assertTrue(r["url"].startswith("https://"))
 
-    def test_split(self):
-        parts = self.B.split(self.B.sort_queue(self.rows), 5)
-        self.assertEqual(sorted(r["qid"] for p, _ in parts for r in p), sorted(r["qid"] for r in self.rows))
-        h = [sum((r["dur"] or 1800) * len(r["models"]) for r in p) for p, _ in parts]
-        self.assertLess(max(h) - min(h), 0.02 * max(h))
-        for host, limit in self.B.HOST_LIMIT.items():       # together the machines keep the server's limit
-            self.assertLessEqual(sum(pl["host_rate"][host] for _, pl in parts), limit + 0.01)
-
     def test_order(self):
         s = self.B.sort_queue(self.rows)
         why = [r["why"] for r in s]

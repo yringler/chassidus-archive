@@ -1,0 +1,17 @@
+{
+ "dataset":"yt",
+ "key":"n",
+ "format":"jsonl",
+ "sorted_by":"n",
+ "shard_rows":500,
+ "rows":24,
+ "bytes":16529,
+ "fields":[
+  "n","key","qid","r2_key","bytes","sha256","md5","content_id","model","settings","lang","made","audio_s","covers","partial","recording_s","audio_bytes","audio_sha256","words","loop_s",
+  "flags","uploaded"
+ ],
+ "built_by":"transcripts/scripts/store.py",
+ "shards":[
+  {"file":"ids-000001-000024.jsonl","rows":24,"key_min":1,"key_max":24,"bytes":16529,"sha256":"4ccdb8c1af708efafaccd8ecd461d38155baf3b0b62f29edced9add5e4b462d9"}
+ ]
+}

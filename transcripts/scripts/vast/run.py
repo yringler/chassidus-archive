@@ -133,10 +133,11 @@ class Box:
 
 # ---------- one rental ----------
 
-def setup_script(models):
+def setup_script(models, pinned=False):
+    """`pinned`: exactly the revisions in worker.REVISIONS, else each repository's newest."""
     sys.path.insert(0, HERE)
     import worker
-    repos = {m: worker.MODELS[m][0] for m in models}
+    repos = {m: [worker.MODELS[m][0], worker.REVISIONS[m] if pinned else None] for m in models}
     return f"""
 export PYTHONDONTWRITEBYTECODE=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_PROGRESS_BARS=1
 mkdir -p /w/models && cd /w && date +%s > t_onstart
@@ -148,7 +149,8 @@ from concurrent.futures import ThreadPoolExecutor
 from huggingface_hub import snapshot_download
 repos = json.loads("{json.dumps(repos).replace('"', chr(92) + '"')}")
 def get(kv):
-    p = snapshot_download(kv[1]); os.symlink(p, "/w/models/" + kv[0]); return kv[0], [kv[1], os.path.basename(p)]
+    p = snapshot_download(kv[1][0], revision=kv[1][1]); os.symlink(p, "/w/models/" + kv[0])
+    return kv[0], [kv[1][0], os.path.basename(p)]
 with ThreadPoolExecutor(3) as ex:
     json.dump(dict(ex.map(get, repos.items())), open("/w/models/revisions.json", "w"))
 open("/w/READY", "w").write("ok")

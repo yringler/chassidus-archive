@@ -129,35 +129,19 @@ That is where the archive's range comes from **[E]**: 31,462 h at $0.85 (today's
 | rerun of the files with hum, 16 h (2 hosts) | RTX 5080, 5070 Ti | $0.060 |
 | **Total, 29 instances** | | **$1.29** of the $5 allowed |
 
-Balance: $25.00 before, **$23.71** after. Per instance: `run.py ledger` (its estimate runs within a few cents of Vast's bill). Over a quarter of the bill is bandwidth: the 6.6 GB of packages and models that every short test downloads again.
+Balance: $25.00 before, **$23.71** after. Testing the bulk controller later the same day cost another $0.24 (124 h of audio, published): $23.46. Per instance: `run.py ledger` (its estimate runs within a few cents of Vast's bill). Over a quarter of the bill is bandwidth: the 6.6 GB of packages and models that every short test downloads again.
 
 ## Runbook: the bulk run
 
-Everything runs from the repository's root on the owner's PC, which must stay on, awake and online: results come home to it all the time. The key is read from `~/vast.env` and never leaves this PC. Raw output goes to `~/vast-transcripts`.
+**The bulk run is controlled from a Claude Code cloud session: [run-from-cloud.md](run-from-cloud.md)** has the owner's steps, the prompt, and everything the session needs. (Owner's decision, 2026-12-22: it must not depend on his PC.) How it is built:
 
-1. **Update the data and the queue** (after HM's language run is built into `data/lang/`):
-   ```
-   python -P transcripts/scripts/vast/bulk_queue.py stats
-   python -P transcripts/scripts/vast/bulk_queue.py write C:/Users/ybrin/vast-transcripts/queues/full.jsonl
-   python -P transcripts/scripts/vast/bulk_queue.py split C:/Users/ybrin/vast-transcripts/queues/full.jsonl --machines 6
-   ```
-   The order inside each part is: held, to settle and possible copies, transcript-priority, unknown language, Yiddish, Hebrew, English. `--first` and `--hours` cut a smaller queue; `split` shares each server's request limit between the machines.
-2. **Look at the market**: `python -P transcripts/scripts/vast/run.py offers` (best value first).
-3. **Start one runner per part**, each in its own window:
-   ```
-   python -P transcripts/scripts/vast/run.py go --run full-1 --cap 25 --max-1000h 1.1 --minutes 720 --queue .../full.1.jsonl --plan .../plan.1.json
-   ```
-   `--cap` is the most the whole ledger may ever reach, this tuning included. A rental whose worst case would pass it is refused. `--minutes` is the instance's hard life. Start the windows a minute apart, or two will try to rent the same machine.
-4. **When a runner stops** (host lost, too slow, time up), run the same command again. It skips every recording already in `recordings/`.
-5. **Pack and upload** with `store.py` ([storage.md](storage.md)), then back up. A recording counts as done only when it is verified in R2.
-   The test batch's files (`vad`, not `vad2`, in the name) are done again by a bulk run, about 200 h, 20 cents, so that the archive has one kind of file.
-6. **At the end**: `run.py ls` must say `total 0`. `run.py down` destroys everything. `run.py ledger` shows the spending.
+- `scripts/vast/controller.py` rents at most 6 instances, gives each about 6 hours of work ahead, checks and publishes what they send, and destroys them. All its state is in R2, so it can stop anywhere and go on anywhere. `cloud.py` is the one command around it.
+- **Nobody logs in to an instance.** `agent.py` on the instance fetches its work and sends numbered result files over HTTPS, with links that reach one folder made for that instance. The other way, fetching results over SSH as the tests above did, needs a controller that is always awake and a network that allows SSH; a cloud session offers neither.
+- **Instances do not write into the published folder.** An instance could upload finished files there itself, but a stranger's machine would then decide what is published, under names that can never be reused, because nothing is ever overwritten. So they send raw results to the scratch folder, and the controller checks, packs and publishes.
+- **The credentials are narrow** (`bundle.py`, `r2temp.py`): Cloudflare's [temporary credentials](https://developers.cloudflare.com/r2/api/s3/temporary-credentials/), signed on the owner's PC, limited to `transcripts/`, with no right to delete, for 6 days. One fact shapes this: such a credential's secret key is the SHA-256 of its token, and the token is in every link signed with it. **Whoever sees such a link can work out the credential.** So links for an instance are never signed with the controller's credential but with one that reaches that instance's folder only.
+- The queue (`bulk_queue.py named`): run `r1` is everything but HM, `hm` is HM. The order is held, to settle and possible copies, transcript-priority, unknown language, Yiddish, Hebrew, English. A recording whose file is already in R2 with the same model and settings is skipped.
 
-**What keeps money and work safe**, each one tested on a real instance:
-
-- *Teardown.* The runner destroys the instance on every way out and keeps asking until the API no longer lists it. A separate process on this PC does it at the time limit if the runner is dead. (The first version of that process died together with the runner; it is now started outside the runner's process tree.) A timer **inside** the instance does it if this PC is off, using the instance-only key Vast puts in every container: one instance destroyed itself 73 s after starting, with a limit of 75 s.
-- *Work comes home first.* Finished transcripts are fetched every 15–20 s and written as one file per recording. Before an instance is destroyed, checksums of its output are compared with the copies here and every file is read back.
-- *No credential of ours travels.* The instance gets public audio URLs, the worker script and a one-purpose SSH key's public half. Nothing is registered on the account.
+**Tests and tuning** from a PC use `run.py` (one instance over SSH, with a ledger in `~/vast-transcripts`): `run.py offers`, `run.py go ...`, `run.py ls` (what is running), `run.py down` (destroy everything). Its teardown was tested too: a watchdog process outside the runner's process tree, and a timer inside the instance with the instance-only key Vast puts in every container (one instance destroyed itself 73 s after starting, with a limit of 75 s). The same timer guards every instance of the bulk run.
 
 ## Quality of the held rows: 102 otzer recordings
 

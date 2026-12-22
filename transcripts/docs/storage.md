@@ -66,7 +66,9 @@ One good copy of a transcript in the folder, separate or in a zip file, counts a
 
 ## The order that keeps them safe
 
-A transcript exists only on a rented machine, then only on this computer, until these steps are done:
+**The bulk run** ([run-from-cloud.md](run-from-cloud.md)) does steps 1 to 3 by itself, without this computer: each result goes from the rented machine to a scratch folder in R2 (`transcripts/_run/…`), is checked and packed with the same rules, added under a free name, and its size and checksum are read back. Then `python transcripts/scripts/store.py adopt --run r1` writes the list in `data/files/` from what the run published; it needs no credentials. Steps 4 and 5 stay the same.
+
+**A run from this computer** (tests). A transcript exists only on a rented machine, then only on this computer, until these steps are done:
 
 1. The runner copies its output to `C:\Users\ybrin\vast-transcripts\recordings\`. **Do not delete that folder** until step 6.
 2. `python transcripts/scripts/store.py pack`: checks each transcript and packs it into `~/transcripts-packed/`. Refused files are named; the rest go on.
@@ -78,6 +80,8 @@ A transcript exists only on a rented machine, then only on this computer, until 
 `pack` and `upload` can be repeated after any stop; `store.py verify` compares the list with R2 at any time and only reads.
 
 ## In R2
+
+Names under `transcripts/` that begin with an underscore are not transcripts: `_public/` is the bulk run's status and lists, `_run/` its scratch folder. `store.py` and `backup.py` ignore them.
 
 Bucket `chassidus` (the audio's), public at `https://chassidus.torahlearningtools.com/`:
 
@@ -125,7 +129,7 @@ Cloudflare's [list of types it compresses](https://developers.cloudflare.com/spe
 - `Content-Type: application/gzip`, and **no** `Content-Encoding`;
 - `Cache-Control: public, max-age=31536000, immutable, no-transform` (`no-transform` tells Cloudflare to leave the body alone; a file never changes, so it may be cached for good).
 
-`backup.py` asks with `Accept-Encoding: identity` and its own `User-Agent` (Cloudflare answers 403 to Python's default). The first real upload is the first real test of a `.json.gz`: `store.py upload` fetches 3 files both ways and says so if the bytes differ.
+`backup.py` asks with `Accept-Encoding: identity` and its own `User-Agent` (Cloudflare answers 403 to Python's default). Tested on 2026-12-22 with the first real files: a `.json.gz` is served byte for byte, with and without `Accept-Encoding: gzip, br, zstd`, and `backup.py` with `--bundle` and `--check` passed on all of them. `store.py` still fetches a few files both ways every time and says so if the bytes differ.
 
 ### Same content, same bytes
 
