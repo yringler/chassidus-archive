@@ -101,5 +101,5 @@ export const SRC: Record<Src, { en: string; he: string }> = {
   zichronos: { en: 'Zichronos of the Rebbe', he: 'זכרונות פון רבי׳ן' },
   mgourarie: { en: 'Rabbi Gurary’s Telegram channel', he: 'ערוץ הטלגרם של הרב גורארי' },
   chasidut: { en: 'chasidut.net', he: 'חסידות.נט' },
-  ytchassidus: { en: 'YouTube @chassidus', he: 'יוטיוב @chassidus' },
+  ytchassidus: { en: 'YouTube @chassidus', he: 'יוטיוב \u200e@chassidus' },
 };

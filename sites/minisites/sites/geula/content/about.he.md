@@ -6,4 +6,4 @@
 - **קצר** ו**עיון**: שתי דרכים פנימה, לפי אורך השיעור.
 - **הרבי**, **מאמרים**, **באנגלית**: שלושת המדפים העיקריים.
 
-ההקלטות מתארחות ב[היכל מנחם](https://www.chassidus.com) וב[אוצר החסידות](https://www.otzerhachassidus.com); כל שיעור מקושר לעמוד המקורי שלו.
+ההקלטות מתארחות ב[היכל מנחם](https://www.chassidus.com) וב[אוצר החסידות](https://www.otzerhachassidus.com), ועוד, רובן על בין המצרים, ב[חסידות.נט](http://video.chasidut.net/) וב[ערוץ היוטיוב ‎@chassidus](https://www.youtube.com/@chassidus); כל שיעור מקושר לעמוד המקורי שלו.

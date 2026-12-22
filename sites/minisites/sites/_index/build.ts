@@ -18,7 +18,8 @@ import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { HDate, HebrewCalendar, flags } from '@hebcal/core';
 import { build as esbuild } from 'esbuild';
-import type { LuachEvent, Registry, RegistryEntry } from '@tlt/data/types';
+import { sourceList } from '@tlt/data/sources';
+import type { LuachEvent, Registry, RegistryEntry, SrcCounts } from '@tlt/data/types';
 import { STATS_SNIPPET, langSnippetFromConfig } from '@tlt/ui/node';
 import { brandScale } from '../../build/brand-scale.mjs';
 import { copyFonts, fontFaces, fontRegistry } from '../../build/fonts';
@@ -480,25 +481,6 @@ function directory(label: Bi, groups: [GroupCfg, RegistryEntry[]][]): string {
   return `<nav class="ix-dir" id="all" aria-labelledby="all-h"><h2 id="all-h">${bi(label)}</h2><ul class="ix-dir-rows${split}" role="list" style="--ix-rows:${Math.max(1, others)}">${rows}</ul></nav>`;
 }
 
-/** The sources named in the footer, in this order, from the data's `manifest.json` `counts.by_src` (a
- * source with no rows is left out). The archives the teachers' students keep share one name. */
-const SOURCE_NAMES: [string, Bi][] = [
-  ['hm', { en: 'Heichal Menachem', he: 'היכל מנחם' }],
-  ['otzer', { en: 'Otzer HaChassidus', he: 'אוצר החסידות' }],
-  ['zichronos', { en: 'zichronos.app', he: 'zichronos.app' }],
-  ['chasidut', { en: 'chasidut.net', he: 'חסידות.נט' }],
-  ['ytchassidus', { en: 'the @chassidus YouTube channel', he: 'ערוץ היוטיוב @chassidus' }],
-  ['gurari|baras|mgourarie', { en: "archives kept by the teachers' students", he: 'ארכיונים של תלמידי המלמדים' }],
-];
-
-export function sourceList(bySrc: Record<string, number>, warnings: string[] = []): Bi {
-  const known = new Set(SOURCE_NAMES.flatMap(([k]) => k.split('|')));
-  for (const k of Object.keys(bySrc)) if (!known.has(k) && bySrc[k]! > 0) warnings.push(`source ${k} has no name in SOURCE_NAMES; the footer leaves it out`);
-  const names = SOURCE_NAMES.filter(([k]) => k.split('|').some((x) => (bySrc[x] ?? 0) > 0)).map(([, n]) => n);
-  const join = (l: 'en' | 'he', and: string) => (names.length < 2 ? names.map((n) => n[l]).join('') : `${names.slice(0, -1).map((n) => n[l]).join(', ')}${and}${names.at(-1)![l]}`);
-  return { en: join('en', ' and '), he: join('he', ' ו') };
-}
-
 /** The groups whose cards are compact (one teacher each): many sites, scanned rather than read. */
 const COMPACT = new Set(['voices']);
 
@@ -694,7 +676,7 @@ export async function buildIndex(opts: { out?: string; data?: string } = {}): Pr
   const lang = langSnippetFromConfig();
   const meta = JSON.stringify(siteCfg.ui);
   const manifest = join(data, 'manifest.json');
-  const sources = existsSync(manifest) ? sourceList(readJson<{ counts?: { by_src?: Record<string, number> } }>(manifest).counts?.by_src ?? {}, warnings) : undefined;
+  const sources = existsSync(manifest) ? sourceList(readJson<{ counts?: { by_src?: Partial<SrcCounts> } }>(manifest).counts?.by_src ?? {}) : undefined;
   const rotate = { before: sites.find((s) => s.rotate?.when === 'before_yom_tov')?.slug ?? null, otherwise: sites.find((s) => s.rotate?.when === 'otherwise')?.slug ?? null };
   put(join(out, 'index.html'), page({ cfg, sites, groups, dark: cards.dark, css: cssName, js: jsName, icon, lang: lang.snippet, meta, hosts, rotate, sources }), files);
   put(join(out, '404.html'), notFoundPage({ css: cssName, js: jsName, icon, lang: lang.snippet, meta }), files);

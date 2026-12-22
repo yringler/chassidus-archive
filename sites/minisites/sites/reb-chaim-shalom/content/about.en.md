@@ -2,7 +2,7 @@
 
 ## Reb Chaim Shalom Deitch
 
-Most of his recordings come from his own site, chasidut.net, where he taught for years from Kfar Chabad: all of Tanya every year (5769–5782), a second daily shiur in the maamarim and sefarim that followed the calendar, Tehillim with Rashi, a weekly halacha class, and farbrengens at the dates of the year. Some of his classes are also in Hebrew from Otzar HaChassidus and in Yiddish from Heichal Menachem.
+Most of his recordings come from his own site, chasidut.net, where he taught for years from Kfar Chabad: all of Tanya every year (5769–5782), a second daily shiur in the maamarim and sefarim that followed the calendar, Tehillim with Rashi, a weekly halacha class, and farbrengens at the dates of the year. Some of his classes are also in Hebrew from Otzar HaChassidus and in Yiddish from Heichal Menachem, and the @chassidus YouTube channel adds farbrengens, talks and classes, most of them in Hebrew.
 
 (His biography is not in the data; the owner will supply it.)
 
@@ -19,6 +19,6 @@ Every number on these pages is counted from the archive's catalog when the site 
 
 ## Sources
 
-The recordings come from **chasidut.net**, **Otzar HaChassidus** and **Heichal Menachem**, through the archive's unified catalog. Every recording links to its page on the source site (recordings from chasidut.net play from the archive's own copy of their audio); all rights remain with the sources.
+The recordings come from **chasidut.net**, **Otzar HaChassidus**, **Heichal Menachem** and the **@chassidus YouTube channel**, through the archive's unified catalog. Every recording links to its page on the source site (recordings from chasidut.net and the YouTube channel play from the archive's own copy of their audio); all rights remain with the sources.
 
 The full catalog, with search across every recording, is the [archive](https://archive.shiurim.torahlearningtools.com/). More collections on the [collections page](/).

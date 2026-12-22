@@ -63,9 +63,10 @@ export function areaHref(ctx: SiteCtx, a: Area): string | null {
   return ctx.href('site:halacha', () => true, { area: a.slug });
 }
 
-/** The year a chasidut.net row went up (`class_date.ceiling`, `ceiling_method` `site_added`), or null (an HM row). */
+/** The year a row went up on chasidut.net or YouTube (`class_date.ceiling`, `ceiling_method` `site_added` or `youtube_upload_day`), or null (an HM row). */
 export function upYear(r: RecordingDetail): number | null {
-  const c = r.class_date?.ceiling_method === 'site_added' ? r.class_date.ceiling : null;
+  const m = r.class_date?.ceiling_method;
+  const c = m === 'site_added' || m === 'youtube_upload_day' ? r.class_date?.ceiling ?? null : null;
   return c && /^\d{4}/.test(c) ? Number(c.slice(0, 4)) : null;
 }
 
@@ -218,7 +219,7 @@ export function afterHead(html: string, extra: string): string {
 /** The note every list of this site carries: the year shown is the upload's, and pending audio opens the source page. */
 export function yearNote(ctx: SiteCtx): string {
   return `<p class="rsb-note">${ctx.b({
-    en: 'The year beside a class is the year it went up on chasidut.net (the site gives no class date). A class whose audio is not on our server yet opens its page on chasidut.net.',
-    he: 'השנה ליד שיעור היא השנה שבה עלה לחסידות.נט (האתר אינו נותן את תאריך השיעור). שיעור שהקובץ שלו עוד לא אצלנו נפתח בדף שלו בחסידות.נט.',
+    en: 'The year beside a class is the year it went up on chasidut.net or YouTube, not the year he gave it. A class whose audio is not on our server yet opens its page at the source.',
+    he: 'השנה ליד שיעור היא השנה שבה עלה לחסידות.נט או ליוטיוב, ולא השנה שבה נמסר. שיעור שהקובץ שלו עוד לא אצלנו נפתח בדף שלו באתר המקור.',
   })}</p>`;
 }

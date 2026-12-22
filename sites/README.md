@@ -1,6 +1,6 @@
 # sites — public websites over the archive data
 
-This project holds the design and the code of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md), [baras/](../baras/README.md) and [zichronos/](../zichronos/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
+This project holds the design and the code of four public websites built from the committed `data/` of [unified/](../unified/README.md), [otzer/](../otzer/README.md), [chassidus/](../chassidus/README.md), [gurari/](../gurari/README.md), [baras/](../baras/README.md), [mgourarie/](../mgourarie/README.md), [zichronos/](../zichronos/README.md), [chasidut/](../chasidut/README.md) and [ytchassidus/](../ytchassidus/README.md). All four run on Cloudflare Workers on subdomains of torahlearningtools.com.
 
 **Status: built, not deployed (2026-12-10).** All four sites build from the committed data in about 35 seconds (`npm run build`), every test passes, the cross-site link check finds 0 broken links, and the four Workers run locally under `wrangler dev`. Nothing has been deployed yet. GitHub Actions deploys all four on a push to `main` or a manual run once the two Cloudflare secrets are set; the steps are in [docs/deploy.md](docs/deploy.md), and the hand-written drafts waiting for the owner are gathered in [docs/owner-review.md](docs/owner-review.md). The results of the final checks (build times, links, file counts per Worker, `/today` redirects, audio-policy modes, the mini-site contact sheet) are in [docs/checks.md](docs/checks.md); [docs/integration-todo.md](docs/integration-todo.md) lists what is done and what is still open. `docs/owner-decisions.md` overrides the other docs where they differ.
 
@@ -73,6 +73,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 | `npm test` | Vitest over every package |
 | `npm run check:links` | every link between the four sites (and between mini-sites, and every `outbound.json`) resolved against the built `dist/` folders and the hosts in `config/site.json` (`test/cross-site.ts`) |
 | `npm run check:pages` | no list on any built archive or collection page runs past 2 pages, and no "and N more" without a link (`test/pagination.ts`; AGENTS.md "Pagination and counts") |
+| `npm run check:sources` | every page that says where the recordings come from names each public source it shows: the landing page, the archive's about and sources pages, the collection index, and each mini-site's `about.*.md` (`test/sources.ts`; [INGESTING.md](../INGESTING.md) "Every place that names the sources") |
 | `npm run outbound:mini` | rewrite every `minisites/sites/<slug>/test/outbound.json` (the links leaving each mini-site) from the built `dist/mini/`; `-- --check` exits 1 when one is stale (`minisites/test/outbound.ts`) |
 | `npm run check:mini` | MF3: file counts of the four Workers, every `/today` redirect through `wrangler dev` (local), the contact sheet of the home pages (31) (`minisites/test/collection.ts`; `-- --no-shots` skips the browser) |
 | `npm run check:deploy` | each Wrangler config's Worker name, Custom Domain host and `dist/` folder against `config/site.json`, file limits (`test/deploy-config.ts`) |
@@ -84,7 +85,7 @@ This is a tooling project like [drive-sync/](../drive-sync/README.md): it has no
 cd sites
 npm ci                 # once
 npm run build          # dist/data/v1, dist/mini, dist/archive, dist/explore, dist/home
-npm test && npm run check:links && npm run check:pages && npm run check:deploy
+npm test && npm run check:links && npm run check:pages && npm run check:sources && npm run check:deploy
 
 # Each Worker as Cloudflare serves it (local only; nothing is deployed). One at a time, or give
 # each its own --port and --inspector-port to run them side by side.

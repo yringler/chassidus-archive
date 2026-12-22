@@ -14,7 +14,7 @@ Each maamar page lists its shiurim in order with how many hours you have heard. 
 
 ## Where the recordings come from
 
-The recordings are held by **Heichal Menachem** (chassidus-content.com) and **Otzer HaChassidus** (otzerhachassidus.com), with a few farbrengens and talks from **chasidut.net** (video.chasidut.net). Many of his courses are held by both. Where the data pairs an Otzer file with its Heichal Menachem copy, the shiur is listed and counted once; copies it has not confirmed yet are listed under each archive and counted twice.
+The recordings are held by **Heichal Menachem** (chassidus-content.com) and **Otzer HaChassidus** (otzerhachassidus.com), with a few farbrengens and talks from **chasidut.net** (video.chasidut.net) and the **@chassidus YouTube channel**. Many of his courses are held by both Heichal Menachem and Otzer HaChassidus. Where the data pairs an Otzer file with its Heichal Menachem copy, the shiur is listed and counted once; copies it has not confirmed yet are listed under each archive and counted twice.
 
 ## Who he is
 

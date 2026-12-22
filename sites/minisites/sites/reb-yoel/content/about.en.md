@@ -14,10 +14,10 @@ Every recording of his in the archive, arranged the way his students look for it
 - **[Sugyos](/reb-yoel/sugyos/)**: concepts in Chassidus, one sugya at a time.
 - **[Farbrengens](/reb-yoel/farbrengens/)** by year, and **[niggunim](/reb-yoel/niggunim/)** to shuffle or play by album.
 
-Many of his recordings are on both source sites. Each is listed once here; if one copy fails to play, the player tries the other. The counts on each page are computed from the archive's catalog when the site is built.
+Many of his recordings are on more than one source site. Each is listed once here; if one copy fails to play, the player tries another. The counts on each page are computed from the archive's catalog when the site is built.
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus.com), **Otzer HaChassidus** and **chasidut.net** (video.chasidut.net), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
+Recordings from **Heichal Menachem** (chassidus.com), **Otzer HaChassidus**, **chasidut.net** (video.chasidut.net) and the **@chassidus YouTube channel**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the source sites.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are on the [collections page](/).

@@ -36,13 +36,13 @@ const talks: ModuleDef = {
       return {
         id: `t-${k + 1}`,
         label: sid === CHASIDUT ? t2('Short talks on chasidut.net, mostly in Yiddish', 'שיחות קצרות בחסידות.נט, רובן באידיש')
-          : sid === YTCHASSIDUS ? t2('Short talks on the @chassidus YouTube channel', 'שיחות קצרות בערוץ היוטיוב @chassidus') : sid ? ctx.subjectHtml(sid) : t2('Other', 'שונות'),
+          : sid === YTCHASSIDUS ? t2('Short talks on the @chassidus YouTube channel', 'שיחות קצרות בערוץ היוטיוב \u200e@chassidus') : sid ? ctx.subjectHtml(sid) : t2('Other', 'שונות'),
         count: rows.length,
         body: ctx.list(rows, { x: (r) => xs.get(r.id) ?? null, toolbar: false }),
       };
     });
     const all = secs.length ? cls.flatMap((c) => c.rows) : [];
-    const sub = `${t2('Short talks on emuna, bitachon, simcha, ahava and tefila, two for Purim, and his short talks on chasidut.net', 'שיחות קצרות על אמונה, בטחון, שמחה, אהבה ותפילה, שתיים לפורים, ושיחותיו הקצרות בחסידות.נט')}${SEP}${stats(ctx, all)}${SEP}${num(cls.length)} ${t2('talks', 'שיחות')}`;
+    const sub = `${t2('Short talks on emuna, bitachon, simcha, ahava and tefila, two for Purim, and his short talks on chasidut.net and the @chassidus YouTube channel', 'שיחות קצרות על אמונה, בטחון, שמחה, אהבה ותפילה, שתיים לפורים, ושיחותיו הקצרות בחסידות.נט ובערוץ היוטיוב \u200e@chassidus')}${SEP}${stats(ctx, all)}${SEP}${num(cls.length)} ${t2('talks', 'שיחות')}`;
     return `${pageHead(ctx, ctx.b(page.title), sub)}${courseWrap(ctx, 'talks', secs.length ? [...by.values()].flat().flatMap((c) => c.rows) : [], page.path, sections(ctx, secs, { index: 'auto' }))}`;
   },
 };

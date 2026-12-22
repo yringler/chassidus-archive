@@ -7,7 +7,7 @@
  * - `copy=1` only rows that also exist on the other site (group `copy`);
  * - `group=speaker|work|series` group the result list.
  */
-import { FACETS, type Facet, type Subject } from '@tlt/data/types';
+import { FACETS, type Facet, type Src, type Subject } from '@tlt/data/types';
 import type { FacetGroup, FacetValue, Filter } from '@tlt/data-client';
 import { readExtras, type BrowseGrouping } from '../../lib/browse';
 
@@ -63,7 +63,7 @@ export function fullFilter(f: Filter, local: Local, years: readonly { i: number;
 }
 
 export const LANGS: Record<string, [string, string]> = { he: ['Hebrew', 'עברית'], yi: ['Yiddish', 'אידיש'], en: ['English', 'אנגלית'] };
-export const SRCS: Record<string, [string, string]> = {
+export const SRCS: Record<Src, [string, string]> & Record<string, [string, string]> = {
   hm: ['Heichal Menachem', 'היכל מנחם'],
   otzer: ['Otzer HaChassidus', 'אוצר החסידות'],
   gurari: ['Rabbi Gourarie’s students’ archive', 'ארכיון תלמידי הרב גורארי'],
@@ -71,6 +71,7 @@ export const SRCS: Record<string, [string, string]> = {
   zichronos: ['Zichronos of the Rebbe', 'זכרונות פון רבי׳ן'],
   mgourarie: ['Bais Levi Yitzchok of Pomona’s Telegram channel', 'ערוץ הטלגרם של בית לוי יצחק בפומונה'],
   chasidut: ['chasidut.net', 'חסידות.נט'],
+  ytchassidus: ['YouTube @chassidus', 'יוטיוב \u200e@chassidus'],
 };
 export const DURS: [string, string][] = [
   ['Under 10 min', 'עד 10 דק׳'],

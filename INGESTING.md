@@ -79,6 +79,20 @@ So at ingest, aim for every field below. Then put a **coverage table** (rows and
 
 When a mini-site replan or judge finds a field missing, add the gap to this table's "Pitfalls" so the next ingest gets it the first time.
 
+### Every place that names the sources
+
+The counts on the sites come from the data; the words around them have to be told about a new source. This is part of the ingest, not a follow-up (owner, 2026-12-22, after the @chassidus channel went in and pages still said "three public archives").
+
+1. **Name it once** in `sites/packages/data/src/sources.ts` (`SOURCES`: English and Hebrew name, address, public or students' archive). The landing page (hero, About, footer), the archive's home and about pages, and the collection index write their lists from it and from `manifest.json` `counts.by_src`. Don't write a list of sources, or a number of them, into those pages by hand.
+2. **Label it** in the short-label maps. The first three don't compile until you do: `apps/archive/src/build/strings.ts` `SRC_NAMES`, Explore's `views/browse/model.ts` `SRCS` (the source filter) and `views/voices/model.ts` `SRC`; then `minisites/framework/shared/i18n.ts` `src…` with `build/layout.ts` `SRC_KEY` (the mini-site footers).
+3. **Give it a section on `/sources`** (`apps/archive/src/pages/sources.ts`): what it is, and its tree or a link to its recordings in Explore. If its copies of recordings already here should be counted in the landing page's "The same recording, twice", add it to `COPY_SRCS` in `apps/home/src/model.ts`.
+4. **Edit the about page of every mini-site that shows it**, `minisites/sites/<slug>/content/about.en.md` and `about.he.md`. These are written by hand, because they say what each source gives that site. Pinned sites that don't show it stay as they are.
+5. **Read the mini-sites' own text for lines the new rows make false.** `grep -rn "chasidut.net\|Heichal Menachem" sites/minisites/sites/*/modules sites/minisites/sites/*/site.json` finds them. The channel broke two: "all in Hebrew, from Otzar HaChassidus" (baruch-wilhelm), and a "From Heichal Menachem" heading that caught every row with no chasidut.net upload date (reb-sholom-ber). No check finds these.
+6. **Docs:** the source's row in the root `README.md`, and the list of inputs at the top of `sites/README.md`.
+7. **Run `npm run build && npm run check:sources`** in `sites/` (CI runs the check too). It lists every page in 1, 3 and 4 that leaves the source out. A new source also needs its pattern in `sites/test/sources.ts` `NAMED`; the check stops and says so until it has one.
+
+In Hebrew, put U+200E before a handle such as `@chassidus`, or the @ lands on the wrong side.
+
 ## 6. Speakers and mini-sites after a big ingest
 
 - **Speakers newly over 300 h** (AGENTS.md "Speaker mini-sites"; 250 h until 2026-12-21): the owner leans towards a site for everyone over the line, **unless there's a good reason not to** (owner, 2026-12-18):

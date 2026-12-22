@@ -16,6 +16,6 @@ The length buttons narrow a page to classes under 20 minutes, classes of about a
 
 ## Sources
 
-Recordings from **Heichal Menachem** (chassidus-content.com), **Otzer HaChassidus** (otzerhachassidus.com) and **chasidut.net** (video.chasidut.net), through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The calendar is computed with Hebcal.
+Recordings from **Heichal Menachem** (chassidus-content.com), **Otzer HaChassidus** (otzerhachassidus.com), **chasidut.net** (video.chasidut.net) and the **@chassidus YouTube channel**, through the unified archive catalog. Every recording links to its page on the source site; all rights stay with the teachers and the source sites. The calendar is computed with Hebcal.
 
 The full catalog, with search over every recording, is in the [archive](https://archive.shiurim.torahlearningtools.com/). Other collections are listed on the [collections page](/).

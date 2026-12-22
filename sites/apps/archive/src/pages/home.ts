@@ -3,6 +3,7 @@
  * without JavaScript the block shows the two index links), the largest speakers and works.
  * A1 (concept-static.md#home-).
  */
+import { sourceList } from '@tlt/data/sources';
 import type { Sid } from '@tlt/data/types';
 import { definePage, type Model } from '../build/contract';
 import { jsonScript } from '../build/html';
@@ -75,8 +76,8 @@ export default definePage<null>({
     const main =
       `<h1>${ctx.ui(ctx.esc(name.en), ctx.esc(name.he))}</h1>` +
       `<p class="lede">${ctx.ui(
-        `${ctx.count(c.headline?.recordings ?? c.recordings)} recorded shiurim in Chassidus from Heichal Menachem, Otzer HaChassidus, chasidut.net, Zichronos of the Rebbe and two archives kept by teachers’ students, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} hours in all.`,
-        `${ctx.count(c.headline?.recordings ?? c.recordings)} שיעורים מוקלטים בחסידות מהיכל מנחם, מאוצר החסידות, מחסידות.נט, מזכרונות פון רבי׳ן ומהארכיונים של שני מגידי שיעור, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} שעות בסך הכל.`,
+        `${ctx.count(c.headline?.recordings ?? c.recordings)} recorded shiurim in Chassidus from ${ctx.esc(sourceList(c.by_src).en)}, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} hours in all.`,
+        `${ctx.count(c.headline?.recordings ?? c.recordings)} שיעורים מוקלטים בחסידות ${ctx.esc(sourceList(c.by_src, { hePrefix: 'מ' }).he)}, ${ctx.count(Math.round(c.headline?.hours ?? c.hours))} שעות בסך הכל.`,
       )}</p>` +
       `<section id="today" class="today" aria-labelledby="today-h"><h2 id="today-h">${ctx.ui('Today', 'היום')}</h2>` +
       `<div data-today><p data-today-body><a href="/calendar">${ctx.ui('The calendar', 'לוח השנה')}</a> · <a href="/parsha">${ctx.ui('The parshiyos', 'הפרשיות')}</a></p></div>` +
@@ -88,7 +89,7 @@ export default definePage<null>({
       entry('calendar', '/calendar', '', `${ctx.count(f.calendar)} ימים ומועדים, ${f.parsha} פרשיות`, `${ctx.count(f.calendar)} dates and days, ${f.parsha} parshiyos`) +
       entry('topics', '/topics', '', `${ctx.count(f.topic + f.tag)} נושאים, ${f.person} אישים, ${f.genre} סוגים, ${f.year} שנים`, `${ctx.count(f.topic + f.tag)} topics, ${f.person} people, ${f.genre} genres, ${f.year} years`) +
       entry('series', '/series', '', `${ctx.count(c.series)} סדרות, ${c.teacher_folders} תיקיות בארכיוני המגידים`, `${ctx.count(c.series)} series, ${c.teacher_folders} teacher-archive folders`) +
-      entry('sources', '/sources', '', 'העצים של היכל מנחם ואוצר החסידות', 'The Heichal Menachem and Otzer HaChassidus trees') +
+      entry('sources', '/sources', '', 'העצים של היכל מנחם ואוצר החסידות, ושאר המקורות', 'The Heichal Menachem and Otzer HaChassidus trees, and the other sources') +
       `</ul>` +
       `<div class="cols">` +
       `<section><h2 id="top-sp">${ctx.ui('Speakers with the most recordings', 'מגידי השיעור עם הכי הרבה הקלטות')}</h2><ol class="ranked">` +

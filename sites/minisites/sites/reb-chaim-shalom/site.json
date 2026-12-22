@@ -157,7 +157,7 @@
 
     {"path": "/talks/", "module": "site:rows", "title": {"he": "שיחות ועניינים", "en": "Talks"}, "nav": {"he": "שיחות", "en": "Talks"},
       "params": {"program": "talks", "group": "category", "sub": "year",
-        "intro": {"he": "מה שאינו באחת התוכניות: המיוחדים, שיחות על מועדי השנה, נושאים שונים, והשיחות באוצר החסידות ובהיכל מנחם. לפי הקטגוריה בחסידות.נט.", "en": "What is in none of the programs: specials, talks on the festivals, other subjects, and the talks on Otzer HaChassidus and Heichal Menachem. By chasidut.net's category."}}},
+        "intro": {"he": "מה שאינו באחת התוכניות: המיוחדים, שיחות על מועדי השנה, נושאים שונים, והשיחות באוצר החסידות, בהיכל מנחם ובערוץ היוטיוב ‎@chassidus. לפי הקטגוריה בחסידות.נט.", "en": "What is in none of the programs: specials, talks on the festivals, other subjects, and the talks on Otzer HaChassidus, Heichal Menachem and the @chassidus YouTube channel. By chasidut.net's category."}}},
 
     {"path": "/yiddish/", "module": "site:rows", "title": {"he": "באידיש", "en": "In Yiddish"},
       "params": {"lang": "yi", "group": "door", "sub": "series", "courses": true,

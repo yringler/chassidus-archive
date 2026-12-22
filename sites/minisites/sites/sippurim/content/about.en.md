@@ -13,7 +13,7 @@ The player has a sleep timer (15, 30 or 60 minutes, or the end of the story).
 
 ## Sources
 
-The recordings come from **Heichal Menachem** (chassidus-content.com), through the archive's catalog. Every story links to its page on the source site, and all rights stay with the storytellers and the source site. The counts on each page are computed when the site is built.
+The recordings come from **Heichal Menachem** (chassidus-content.com), with Reb Michoel Seligson's stories of the Rebbe from **Zichronos of the Rebbe** (zichronos.app) and a few from **chasidut.net** (video.chasidut.net), through the archive's catalog. Every story links to its page on the source site, and all rights stay with the storytellers and the source sites. The counts on each page are computed when the site is built.
 
 ## Find more
 
