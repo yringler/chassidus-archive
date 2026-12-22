@@ -115,6 +115,8 @@ interface Prepared {
   c: Card; label: Bilingual | null; runs: { l: string | null; rows: RecordingDetail[] }[]; missing: string[]; portion?: LuachTanyaPortion | null;
   /** Optional HTML after the card's label, set by a wrapping site module (e.g. a link to where the portion sits in a list). */
   at?: string;
+  /** The rows' HTML, set by a wrapping site module in place of the list below (yomi: one Hayom Yom teacher in front, _lib/hayomyom.ts). */
+  body?: string;
 }
 
 function prepareCard(ctx: SiteCtx, c: Card, all: RecordingDetail[], label: Bilingual | null, occ: DayCopy | undefined, portion: LuachTanyaPortion | null = null): Prepared {
@@ -160,11 +162,11 @@ function renderCard(ctx: SiteCtx, pc: Prepared, chunks: Chunk<{ card: number; l:
     if (c.group === 'year' && y) parts.push([String(y), hebYear(y)]);
     return parts.length ? [parts.map((p) => p[0]).join(' · '), parts.map((p) => p[1]).join(' · ')] : null;
   };
-  let body = '';
+  let body = pc.body ?? '';
   // The card's first language run is shown when short (OPEN_RUN rows or fewer); the others, and a
   // longer first run, are closed groups (C2) with their counts: the summary on top is the way in.
   const firstL = chunks[0]?.group.l ?? null;
-  for (const ch of chunks) {
+  for (const ch of pc.body === undefined ? chunks : []) {
     const l = ch.group.l;
     if (l && (l !== firstL || ch.rows.length > OPEN_RUN) && !ch.cont) {
       body += `<div class="ms-sub" data-l-group="${l}">${group(ctx.t(l as 'he'), ctx.list(ch.rows, { x, toolbar: false }), { open: false, count: ch.rows.length, id: `card-${c.key}-${l}`, level: 3 })}</div>`;

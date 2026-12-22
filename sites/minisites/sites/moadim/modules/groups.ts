@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { esc, type SiteCtx } from '../../../build/context';
 import { bySpeaker, group, hebYear, INDEX_MIN, secAllButton, sectionIndex, sortInClass, whoTable, yearGrid, type Sec, type Teach } from '../../../framework/modules/util';
 import { rowYear, t2 } from './lib';
+import { mostlySingle } from '../../_lib/single';
 import { tellerName } from '../../_lib/stories';
 
 /**
@@ -248,6 +249,24 @@ export function eventList(ctx: SiteCtx, rows: RecordingDetail[], h: Hn = 'h4'): 
  */
 export function eventSecs(ctx: SiteCtx, rows: RecordingDetail[]): Sec[] {
   return byEvent(ctx, rows).map((rs, i): Sec => ({ id: `ev-${i + 1}`, label: eventHead(ctx, rs), count: rs.length, hours: ctx.stats(rs).h, body: ctx.list(rs, { toolbar: false, cls: 'ms-list-c' }), level: 2 }));
+}
+
+/**
+ * A year whose farbrengens are mostly one recording each (`_lib/single`) as one list, not a column of one-row
+ * groups: by speaker (most recordings first, no speaker last), a farbrengen of several parts kept together with
+ * each part numbered. Null when the groups are worth having.
+ */
+export function eventFlat(ctx: SiteCtx, rows: RecordingDetail[]): string | null {
+  const evs = byEvent(ctx, rows);
+  if (!mostlySingle(evs.map((rs) => rs.length))) return null;
+  const rank = new Map(bySpeaker(rows).map(([sp], i) => [sp, sp === null ? 1e6 : i]));
+  const at = (rs: RecordingDetail[]) => rank.get((rs[0] as RecordingDetail).speaker_id) ?? 1e6;
+  const flat = [...evs].sort((a, b) => at(a) - at(b));
+  const part = new Map(flat.filter((rs) => rs.length > 1).flatMap((rs) => rs.map((r, i) => [r.id, [i + 1, rs.length] as const] as const)));
+  return ctx.list(flat.flat(), {
+    toolbar: false, cls: 'ms-list-c',
+    x: (r) => { const p = part.get(r.id); return p ? [`Part ${p[0]} of ${p[1]}`, `חלק ${p[0]} מתוך ${p[1]}`] : null; },
+  });
 }
 
 /** A series' own name: the last of its `label_parts` (`הלכות פסח` of `הלכה / הלכות פסח`), else `Series.name`. */

@@ -4,6 +4,7 @@
  * params:
  *   where?: expr
  *   max_s?: number           only stories shorter than this (the "short" queue: 600)
+ *   memories?: true          false leaves people's memories out (lib.memoryOf)
  *   group?: "person" | "teller" | "topic" | "none"   (default person)
  *   topic_min?: 3            group=topic: topics with fewer stories go under "Other stories"
  *   shuffle?: false          a Shuffle button beside Play all (play-through queues)
@@ -14,10 +15,10 @@
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { chunkGroups, langChips, numParam, pagePath, PAGE_SIZE, str, type Params } from '../../../framework/modules/util';
-import { byPerson, byTeller, groupPage, OTHER, pageGroups, renderGroups, shardName, storyOrder, storyStats, textFilter, topicLabel, type Group, type GroupPage, type Row } from './lib';
+import { byPerson, byTeller, groupPage, memoryOf, OTHER, pageGroups, renderGroups, shardName, storyOrder, storyStats, textFilter, topicLabel, type Group, type GroupPage, type Row } from './lib';
 
 function rowsOf(ctx: SiteCtx, p: Params): Row[] {
-  const rows = ctx.filter(ctx.rows, p['where']);
+  const rows = ctx.filter(ctx.rows, p['where']).filter((r) => p['memories'] !== false || !memoryOf(ctx, r));
   const max = numParam(p, 'max_s', 0);
   return max > 0 ? rows.filter((r) => r.duration_s !== null && r.duration_s < max) : rows;
 }

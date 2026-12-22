@@ -1,5 +1,12 @@
 # wechter: acceptance
 
+## 2026-12-22: the @chassidus channel (data build `ecb833bca9a7d81a`)
+
+- Selection 2,150 recordings / 1,090 h (HM 163, otzer 657, chasidut 802, the channel 528), every one on a page; 395 pages, 433 files.
+- 19 courses, 4 of them channel playlists (`Series.shape` `course`).
+- `/talks/short/`: 262 clips, two pages, by playlist then year.
+- `check:consumable` 0 failures; no duplicate ids; 0 broken links or anchors; every page is linked (the 13 month pages of `/year/` were not before).
+
 ## 2026-12-17: the replan built (hm + otzer + chasidut, data build of 2026-12-17 23:07)
 
 Build: `npm run build:mini -- --site wechter` → selection **1,609** recordings, 825 h (`speakers.json` `total` 1,609 / 825.1 h); 406 pages; CSS 19.5 KB gzip; 12.2 MB.

@@ -191,15 +191,15 @@
     },
     {
       "path": "docs/minisites/english.md",
-      "about": "mini-site spec: english — Chassidus in English"
+      "about": "mini-site spec: english — Chassidus in English: start here, this time of year, farbrengens, teachers, books, topics"
     },
     {
       "path": "docs/minisites/farbrengen.md",
-      "about": "mini-site spec: farbrengen — התוועדויות חסידים"
+      "about": "mini-site spec: farbrengen — התוועדויות חסידים; built 2026-12-22 with the @chassidus channel: a farbrengen of one recording plays from its date page, old addresses redirect"
     },
     {
       "path": "docs/minisites/farkash.md",
-      "about": "mini-site spec: farkash — ר' אשר פרקש, his courses"
+      "about": "mini-site spec: farkash — ר' אשר פרקש, his courses, the Rebbe's maamarim by year, parsha talks, Hayom Yom by date"
     },
     {
       "path": "docs/minisites/geula.md",
@@ -207,7 +207,7 @@
     },
     {
       "path": "docs/minisites/gopin.md",
-      "about": "mini-site spec: gopin — ר' זלמן גופין, his classes as courses"
+      "about": "mini-site spec: gopin — ר' זלמן גופין, his classes as courses; built 2026-12-22 with the @chassidus channel"
     },
     {
       "path": "docs/minisites/gurari.md",
@@ -219,7 +219,7 @@
     },
     {
       "path": "docs/minisites/jacobson.md",
-      "about": "mini-site spec: jacobson — ר' יוסף יצחק יעקבסאהן: Tanya in English as a course, and a Yiddish door"
+      "about": "mini-site spec: jacobson — ר' יוסף יצחק יעקבסאהן: Tanya in English as a course, then maamarim, farbrengens and sichos, a Hebrew room (parsha, the year) and a Yiddish one"
     },
     {
       "path": "docs/minisites/kol-rabbeinu.md",
@@ -235,7 +235,7 @@
     },
     {
       "path": "docs/minisites/moadim.md",
-      "about": "mini-site spec: moadim — מועדים וימי דפגרא"
+      "about": "mini-site spec: moadim — מועדים וימי דפגרא; built 2026-12-22 with the @chassidus channel"
     },
     {
       "path": "docs/minisites/niggunim.md",
@@ -263,7 +263,7 @@
     },
     {
       "path": "docs/minisites/reb-leibel.md",
-      "about": "mini-site spec: reb-leibel — ר' ליבל אלטיין"
+      "about": "mini-site spec: reb-leibel — ר' ליבל אלטיין, his courses in order, and his Hayom Yom classes by date"
     },
     {
       "path": "docs/minisites/reb-meilich.md",
@@ -311,11 +311,11 @@
     },
     {
       "path": "docs/minisites/ytchassidus-default.md",
-      "about": "the @chassidus YouTube channel (ytchassidus) as a default mini-site source (2026-12-21): growth per site before and after, which sites took it, which are pinned to hm, otzer and chasidut and why, copies and tier-B matches, data gaps"
+      "about": "the @chassidus YouTube channel (ytchassidus) as a default mini-site source (2026-12-21): growth per site before and after, which sites took it, which are pinned to hm, otzer and chasidut and why, copies and tier-B matches, data gaps; the replan of the pinned sites with the owner's six answers, and the ten sites built on 2026-12-22"
     },
     {
       "path": "docs/minisites/sippurim.md",
-      "about": "mini-site spec: sippurim — סיפורים"
+      "about": "mini-site spec: sippurim — סיפורים, with people's memories in their own section"
     },
     {
       "path": "docs/minisites/speaker-review.md",
@@ -327,11 +327,11 @@
     },
     {
       "path": "docs/minisites/wechter.md",
-      "about": "mini-site spec: wechter — ר' מענדל וועכטר, Tanya, maamarim and Likkutei Sichos by sefer, chapter and part"
+      "about": "mini-site spec: wechter — ר' מענדל וועכטר, Tanya, maamarim and Likkutei Sichos by sefer, chapter and part; built 2026-12-22 with the @chassidus channel"
     },
     {
       "path": "docs/minisites/yomi.md",
-      "about": "mini-site spec: yomi — השיעורים של היום"
+      "about": "mini-site spec: yomi — השיעורים של היום; Hayom Yom by one teacher the visitor chooses"
     },
     {
       "path": "docs/owner-decisions.md",

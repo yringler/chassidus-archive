@@ -51,6 +51,7 @@ The URL keys stay as they were (`tanya`, then the HM class id). The planner's dr
 | `/sefarim/samach-vav/` | `site:grouped` by `hemshech` | the 42-maamar strip with his 22 lit, then a group per maamar in order; each links to the maamar with every teacher in `/hemshechim/samach-vav/m/<key>/` |
 | `/sefarim/sefer-hamaamarim/`, `/torah-or/`, `/likkutei-torah/` | `site:grouped` by `piece` | a group per maamar (by `Piece.year`, then parsha order); a maamar other teachers taught links to `/maamarim/m/<sha256-10>/` |
 | `/sefarim/kuntres-umaayan/`, `/kuntres-haavoda/`, `/kuntres-etz-hachaim/` | `site:grouped` by `unit` | a group per class, parts in class order, linking the class's course page. A row of a curriculum course goes under that course (the English UMaayan rows, whose primary class is a per-maamar unit, stay one group); any other under its primary class (`UnitRef.primary`) |
+| `/hayom-yom/`, `/:month/` | `site:hayomyom` (`_lib/daily.ts`) | his daily Hayom Yom classes: 13 months (28–89), each a grid of days, a heading per day, the newest class year first; a day links to every teacher's on yomi |
 | `/parsha/` | `site:grouped` by `parsha`, `nest: chumash` | five chumashim, the parshiyos under each |
 | `/year/` | `site:grouped` by `cal` | dates in the year's order, Tishrei to Elul |
 | `/more/` | `site:grouped` by `unit` | rows no other page holds |
@@ -115,4 +116,51 @@ Still open:
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 895 rows (+121%), 798 of them daily Hayom Yom classes. Replan first (lean: a Hayom Yom door, or a hand-off to yomi).
+The site was pinned to its earlier sources from 2026-12-21 until the replan below was built on 2026-12-22. The [V] counts above this line are from before the channel.
+
+## Replan 2026-12-22: the @chassidus channel (built 2026-12-22)
+
+**Built**, on data build `ecb833bca9a7d81a`. Owner's answer to Q1 (2026-12-22): his daily Hayom Yom classes are listed by date on his own site, behind their own door.
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 741 / 562 | 1,618 / 670 (less 17 stubs) |
+| Pages / files | 134 / 165 | 151 / 182 |
+
+- **Hayom Yom**: 781 recordings, 55 h, 13 month pages. Six have no day in the data and stay on the root page. yomi's page of the teachers sends his count here.
+- **Sefarim** leaves Hayom Yom out (639) and links to it. The home doors add up to the total: 639, 781, 44, 30, 76 and 48.
+- **More**: "Rambam: Hilchos Beis HaBechira" (37, the channel's playlists 216 and 9 as one course), then any playlist of two rows or more by its name. One more class of that playlist is tagged with the Rambam and is under Sefarim.
+- The 30 channel Tanya classes are in their chapters. The curriculum's Tanya course names HM series 736, so a `course` value on the channel rows (G1) will not change it by itself; if the channel's classes continue it past chapter 49, add their series to the item.
+- Eleven older classes of his weekly shiur on Igeres HaKodesh, whose letter the data does not give, were counted under Tanya but listed on no page; `/sefarim/tanya/` now lists them under its grid.
+- **Data gaps found.** The Hilchos Beis HaBechira playlists have no `work` or `section` on 37 of 38 rows; one of his Hayom Yom classes is in R' Farkash's playlist, correctly under his name.
+
+**The plan as written**, measured before the build:
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: small extend.** Unpin, one new door (Hayom Yom), one new group. **Needs Q1.**
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 741 / 562 | 1,635 / 670 | 894 / 108 |
+| Language | yi 719, en 22 | yi 1,612, en 23 | yi 893, en 1 |
+| Pages / files | 134 / 165 | unpinned 154 / 185, planned about 161 / 192 | |
+
+New rows: 798 daily Hayom Yom classes (56 h, most under 5 minutes, class years 5782–5787), Tanya 31 (31 h), Rambam Hilchos Beis HaBechira 37 (3 h), farbrengens 8, Torah Or and Likkutei Torah 6, the rest 14.
+
+**What happens if it is only unpinned.** It builds, no check fails and every new row is on a page, but three things are wrong:
+- `/sefarim/hayom-yom/` is outlined by YouTube playlist, one per year, with 110 rows under "Not in any of these". Nobody looks for a Hayom Yom that way.
+- `/more/` holds 48 rows in one group, 37 of them one course (Hilchos Beis HaBechira).
+- 17 rows are stubs, which this site's `select` does not leave out.
+
+**What changes.**
+1. Drop the pin. Add the stub filter the other sites use (`chasidut_stub`, `ytchassidus_stub`, `chasidut_deleted`).
+2. New door `/hayom-yom/` and `/hayom-yom/:month/` (13 months, 28 to 94 rows each): the month grid, then a heading per day with the class years under it. It is yomi's `site:daily` with `outline: ["month"]`, moved to `sites/_lib` so both sites use one module. Each month links the same month on `/yomi/hayom-yom/`. `/sefarim/` links here in place of the playlist outline. If Q1 is answered "link only", the door is one line that opens yomi.
+3. `/more/`: a "Rambam: Hilchos Beis HaBechira" group from playlists `y-1k02l3hc` and `y-2otcmg4y`, named by id in `site.json`.
+4. The 31 Tanya classes go to their chapters with no change. They are not in the curriculum's Tanya course, because no channel row has a `course` (G1); a rebuild adds them once the data has one.
+
+**Fields:** `work`, `cal`, `class_date.taught_year`, `section`, `series_id`, `genre`, `flags`. **Data gaps:** G1 (39 of his rows).
+
+**Acceptance:** 1,635 rows less the stubs; `/hayom-yom/` counts his Hayom Yom rows (798 less stubs) and its months cover every row with a day; `/more/` has a Beis HaBechira group; no `page/` folder; the home doors still add up to the total.
+
+**Effort:** small, about 20 minutes of agent time.

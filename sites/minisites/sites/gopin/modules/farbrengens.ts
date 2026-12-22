@@ -1,16 +1,18 @@
 /**
  * His farbrengens, `/farbrengens/` (replan 2026-12, decision 4): the rows with `genre:farbrengen`, by
- * the year he held them (`class_date.taught_year`), a year index on top. In a year, each farbrengen
- * (`event.key`, compared whole) is a closed group headed by its occasion (the rows' `cal` subjects) and
- * its year, its parts in order (`part_no`, then `series_pos`); the language is a chip on the group,
- * since two columns would be half empty. Rows with no `event` (the HM farbrengens) are "Other
- * farbrengens" in their year, by class. The day pages (`/moadim/:cal/`) link each farbrengen here
+ * the year he held them (`class_date.taught_year`), each year a closed group with a year index on top
+ * (2026-12-22: with the @chassidus channel a group per farbrengen made a page of one-row groups). In a year,
+ * a farbrengen (`event.key`, compared whole) of several recordings is a heading with its occasion (the rows'
+ * `cal` subjects) and language over its parts in order (`part_no`, then `series_pos`); one of a single
+ * recording is its row, labelled with the occasion, before those with a heading. Rows with no `event` (the HM farbrengens) are "Other
+ * farbrengens" in their year. The day pages (`/moadim/:cal/`) link each farbrengen here
  * (lib.ts `farbAnchor`).
  */
 import type { RecordingDetail } from '@tlt/data/types';
 import { bi, esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
+import { secAllButton } from '../../../framework/modules/util';
 import { num } from '../../../framework/shared/format';
-import { classList, farbAnchor, groupHtml, hoursOf, isFarbrengen, langOf, langsLine, noLangChip, SEP, yearHtml } from './lib';
+import { farbAnchor, farbTitle, groupHtml, hoursOf, isFarbrengen, langOf, langsLine, noLangChip, SEP, seriesOrder, yearHtml } from './lib';
 
 interface Farb { anchor: string; event: boolean; rows: RecordingDetail[] }
 interface Year { year: number | null; farbs: Farb[]; rows: RecordingDetail[] }
@@ -52,12 +54,21 @@ function chips(ctx: SiteCtx, rows: RecordingDetail[]): string {
   return `<span class="gp-langs">${langsLine(ctx, rows)}${none}</span>`;
 }
 
-/** A farbrengen's heading: its occasions (the `cal` subjects its rows carry), else the first part's title as given. */
-function farbTitle(ctx: SiteCtx, f: Farb, year: number | null): string {
-  if (!f.event) return bi('Other farbrengens', 'התוועדויות נוספות');
-  const cals = [...new Set(f.rows.flatMap((r) => r.cal))];
-  const head = cals.length ? cals.map((c) => ctx.subjectHtml(c)).join(' · ') : `<span dir="auto">${esc(f.rows[0]?.title ?? '')}</span>`;
-  return `${head}${year ? ` <span class="gp-span">${yearHtml(year)}</span>` : ''}`;
+/** A row's occasions as its list label. */
+function occX(ctx: SiteCtx, r: RecordingDetail): [string, string] | null {
+  const os = r.cal.map((c) => ctx.subject(c)).filter((s) => !!s);
+  if (!os.length) return null;
+  return [os.map((s) => s.label_en ?? s.label_he ?? s.sid).join(', '), os.map((s) => s.label_he ?? s.label_en ?? s.sid).join(', ')];
+}
+
+const isOne = (f: Farb): boolean => f.event && f.rows.length === 1;
+
+/** One farbrengen in its year: a heading over its parts, or its one recording's row; `id` is what the day pages link. */
+function farbHtml(ctx: SiteCtx, f: Farb): string {
+  const one = isOne(f);
+  const list = ctx.list(f.event ? f.rows : seriesOrder(f.rows), { cls: 'ms-list-c', toolbar: false, ...(one || !f.event ? { x: (r: RecordingDetail) => occX(ctx, r) } : {}) });
+  const head = one ? '' : `<h3 class="gp-farb-h">${farbTitle(ctx, f.rows)} ${chips(ctx, f.rows)} <span class="ms-n">${ctx.statsHtml(f.rows)}</span></h3>`;
+  return `<div id="${esc(f.anchor)}">${head}${list}</div>`;
 }
 
 const mod: ModuleDef = {
@@ -68,20 +79,17 @@ const mod: ModuleDef = {
   render(page, _route, ctx) {
     const ys = farbYears(ctx);
     const all = ys.flatMap((y) => y.rows);
-    const events = ys.reduce((a, y) => a + y.farbs.filter((f) => f.event).length, 0);
-    const index = `<nav class="gp-yearnav" aria-label="${esc('Years')}"><ol>${ys.map((y) => `<li><a href="#${yearId(y)}">${y.year ? yearHtml(y.year) : bi('Year not given', 'בלי שנה')}</a> <span class="ms-n">${num(y.rows.length)}</span></li>`).join('')}</ol></nav>`;
-    const blocks = ys.map((y) => {
-      const groups = y.farbs.map((f) => {
-        const body = f.event ? ctx.list(f.rows, { cls: 'ms-list-c' }) : classList(ctx, f.rows, 3);
-        return groupHtml(`${farbTitle(ctx, f, y.year)} ${chips(ctx, f.rows)}`, body, { id: f.anchor, count: f.rows.length, hours: hoursOf(f.rows), level: 3, open: false });
-      }).join('');
-      return `<section class="gp-farb-year" id="${yearId(y)}"><h2>${y.year ? yearHtml(y.year) : bi('Year not given', 'בלי שנה')} <span class="ms-n">${num(y.farbs.length)} ${bi('farbrengens', 'התוועדויות')}${SEP}${ctx.statsHtml(y.rows)}</span></h2>${groups}</section>`;
-    }).join('');
+    const index = `<nav class="gp-yearnav" data-sec-index aria-label="${esc('Years')}"><ol>${ys.map((y) => `<li><a href="#${yearId(y)}">${y.year ? yearHtml(y.year) : bi('Year not given', 'בלי שנה')}</a> <span class="ms-n">${num(y.rows.length)}</span></li>`).join('')}</ol></nav>`;
+    const blocks = ys.map((y) => groupHtml(
+      `${y.year ? yearHtml(y.year) : bi('Year not given', 'בלי שנה')} ${chips(ctx, y.rows)}`,
+      `<div data-ms-queue>${[...y.farbs.filter(isOne), ...y.farbs.filter((f) => !isOne(f))].map((f) => farbHtml(ctx, f)).join('')}</div>`,
+      { id: yearId(y), count: y.rows.length, hours: hoursOf(y.rows), level: 2, open: false, cls: 'gp-farb-year' },
+    )).join('');
     const intro = `<p class="gp-intro">${bi(
-      `His farbrengens by the year he held them, each with its parts in order. ${num(events)} come from chasidut.net, which names the occasion and the year; the Heichal Menachem recordings are under "Other farbrengens" in their year. A farbrengen whose language the data does not give yet is marked so.`,
-      `התוועדויותיו לפי השנה, כל התוועדות עם חלקיה לפי הסדר. ${num(events)} מהן מאתר chasidut.net, שמציין את המועד והשנה; ההקלטות של היכל מנחם נמצאות תחת "התוועדויות נוספות" בשנתן. התוועדות שעוד לא ידועה שפתה מסומנת כך.`,
+      `His farbrengens by the year he held them, each under its occasion, one in several parts with its parts in order. The Heichal Menachem recordings are under "Other farbrengens" in their year.`,
+      `התוועדויותיו לפי השנה, כל אחת לפי המועד שלה, והתוועדות בכמה חלקים עם חלקיה לפי הסדר. ההקלטות של היכל מנחם נמצאות תחת "התוועדויות נוספות" בשנתן.`,
     )} <a href="${esc(`${ctx.base}/moadim/`)}">${bi('By the day of the year', 'לפי ימי השנה')} →</a></p>`;
-    return `${pageHead(ctx, ctx.b(page.title), `${chips(ctx, all)}${SEP}${ctx.statsHtml(all)}`)}${intro}${index}${blocks}`;
+    return `${pageHead(ctx, ctx.b(page.title), `${chips(ctx, all)}${SEP}${ctx.statsHtml(all)}`)}${intro}${index}<p class="ms-secs-bar">${secAllButton(ctx)}</p><div class="ms-secs-grid">${blocks}</div>`;
   },
 };
 export default mod;

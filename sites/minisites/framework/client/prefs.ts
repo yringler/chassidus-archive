@@ -76,8 +76,30 @@ function initStreak(main: HTMLElement): void {
 
 export const teacher = { get: () => get('teacher'), set: (v: string | null) => put('teacher', v) };
 
+/**
+ * `[data-ms-pick]`: one teacher of several in front (yomi's Hayom Yom, sites/_lib/hayomyom.ts). Of the blocks
+ * `[data-pick-sp]` the visitor's teacher's, else the first (`data-n`), goes in `[data-pick-on]`, the others in
+ * `[data-pick-rest]`; blocks whose rows a filter hides come last.
+ */
+export function pick(root: ParentNode): void {
+  const mine = teacher.get();
+  for (const box of Array.from(root.querySelectorAll('[data-ms-pick]'))) {
+    const all = Array.from(box.querySelectorAll<HTMLElement>('[data-pick-sp]')).sort((a, b) => Number(a.dataset['n']) - Number(b.dataset['n']));
+    const seen = all.filter((x) => x.querySelector('.ms-row:not([hidden])'));
+    const his = (x: HTMLElement) => x.dataset['pickSp'] === mine;
+    const on = seen.find(his) ?? seen[0] ?? all[0];
+    for (const x of all) {
+      box.querySelector(x === on ? '[data-pick-on]' : '[data-pick-rest]')?.append(x);
+      x.toggleAttribute('data-ms-queue', x !== on);
+    }
+    const none = box.querySelector<HTMLElement>('[data-pick-none]');
+    if (none) none.hidden = !mine || all.some(his);
+  }
+}
+
 function initTeacher(main: HTMLElement): void {
   const mine = teacher.get();
+  const syncs: (() => void)[] = [];
   for (const b of Array.from(main.querySelectorAll<HTMLButtonElement>('[data-ms-myteacher]'))) {
     const id = b.getAttribute('data-ms-myteacher') ?? '';
     const sync = () => {
@@ -95,9 +117,12 @@ function initTeacher(main: HTMLElement): void {
       b.replaceChildren(en, he);
     };
     sync();
+    syncs.push(sync);
     b.onclick = () => {
       teacher.set(teacher.get() === id ? null : id);
-      sync();
+      for (const s of syncs) s();
+      pick(main);
+      b.focus();
     };
   }
   if (!mine) return;
@@ -132,5 +157,6 @@ export function updateProgress(): void {
 export function initPrefs(main: HTMLElement): void {
   initStreak(main);
   initTeacher(main);
+  pick(main);
   updateProgress();
 }

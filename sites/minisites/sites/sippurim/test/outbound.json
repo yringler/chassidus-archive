@@ -9,7 +9,7 @@
     "/sippurim/404.html",
     "/sippurim/about-this-site/"
    ],
-   "pages": 52
+   "pages": 80
   },
   {
    "href": "/farbrengen/",
@@ -3497,12 +3497,12 @@
     "/sippurim/404.html",
     "/sippurim/about-this-site/"
    ],
-   "pages": 52
+   "pages": 80
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 748,
+  "distinct": 1069,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/10205",
    "https://archive.shiurim.torahlearningtools.com/r/10285",
@@ -3515,6 +3515,7 @@
   "chassidus-content.com": 742,
   "podcasters.spotify.com": 1,
   "video.chasidut.net": 6,
+  "www.youtube.com": 321,
   "zichronos.app": 490
  }
 }

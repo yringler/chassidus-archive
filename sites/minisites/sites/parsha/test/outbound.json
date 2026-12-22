@@ -9,7 +9,7 @@
     "/parsha/404.html",
     "/parsha/about/"
    ],
-   "pages": 94
+   "pages": 96
   },
   {
    "href": "/maamarim/",
@@ -3282,12 +3282,12 @@
     "/parsha/404.html",
     "/parsha/about/"
    ],
-   "pages": 94
+   "pages": 96
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 7066,
+  "distinct": 7228,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -3301,6 +3301,6 @@
   "drive.google.com": 13,
   "otzerhachassidus.com": 1,
   "video.chasidut.net": 911,
-  "www.youtube.com": 1405
+  "www.youtube.com": 1567
  }
 }

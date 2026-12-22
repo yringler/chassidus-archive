@@ -12,6 +12,7 @@
  * plays the hero's card, /tanya/04/ marks today's grid cell, /yomi/ still imports the whole day,
  * and without script the hero is a link to /yomi/today#card-tanya. Also: the hero adds no
  * duplicate id, a card's language group is open, its labels follow the language toggle, and on
+ * the Hayom Yom teacher switch works and is remembered, with one class in Play all; on
  * 30 Shevat 5788 (no Adar I) Tomorrow is 1 Adar from today.json, not the day page's next link.
  * Chromium: TLT_CHROMIUM, else Playwright's own, else the newest chromium-* under
  * PLAYWRIGHT_BROWSERS_PATH (as test/collection.ts). Exits 1 on any failure.
@@ -112,6 +113,32 @@ const q = await page.evaluate(() => {
   return { inHero: !!cur?.closest('.ms-today-hero #card-tanya') };
 });
 ok(q.inHero, "tanya: Play all starts on a row of the hero's Tanya card");
+// Hayom Yom: R' Seligson (98) in front until the visitor chooses; the choice stays after a reload, also on the cycle page's
+// hero; Play all queues one Hayom Yom, of the teacher in front.
+await page.goto(`${base}/yomi/d/04-01/`);
+const front = () => page.evaluate(() => (document.querySelector('#card-hayomyom [data-pick-on] [data-pick-sp]') as HTMLElement).dataset['pickSp']);
+/** Presses Play all and reads the player's queue: the teachers of its Hayom Yom classes, and how many other classes follow. */
+const inQueue = async () => {
+  await page.click('[data-ms-today-content] > .ms-listbar [data-ms-playall]');
+  return page.evaluate(() => {
+    const ids = (document.querySelector('ms-player') as unknown as { queue: { id: string }[] }).queue.map((r) => r.id);
+    const mine = Array.from(document.querySelectorAll<HTMLElement>('#card-hayomyom .ms-row')).filter((r) => ids.includes(r.dataset['id'] as string));
+    return `${mine.map((r) => r.dataset['sp']).join()} of ${ids.length > 5}`;
+  });
+};
+ok((await front()) === '98' && (await inQueue()) === '98 of true', 'hayom yom: R\' Seligson in front, alone in Play all');
+await page.click('#card-hayomyom .hy-others > summary');
+await page.click('#card-hayomyom [data-pick-sp="9"] [data-ms-myteacher]');
+ok((await front()) === '9' && (await inQueue()) === '9 of true', 'hayom yom: choosing R\' Altein puts him in front, alone in Play all');
+await page.reload();
+ok((await front()) === '9', 'hayom yom: the choice is remembered');
+// 30 Cheshvan has neither R' Seligson nor R' Markowitz: R' Katzman (the next teacher) plays, and the card says why when a chosen teacher is missing.
+await page.evaluate(() => localStorage.setItem(Object.keys(localStorage).find((k) => k.endsWith(':teacher')) as string, '10004'));
+await page.goto(`${base}/yomi/d/02-30/`);
+ok((await front()) === '10002' && await page.isVisible('#card-hayomyom [data-pick-none]'), `hayom yom: 30 Cheshvan falls back to a teacher who has it (${await front()})`);
+await page.goto(`${base}/yomi/hayom-yom/`);
+await page.waitForSelector('.ms-today-hero [data-pick-on] .ms-row');
+await page.evaluate(() => localStorage.clear());
 // Month page marks today's day.
 await page.goto(`${base}/yomi/tanya/04/`);
 const cell = await page.evaluate(() => document.querySelector('[data-grid] li[aria-current="date"]')?.getAttribute('data-d') ?? null);

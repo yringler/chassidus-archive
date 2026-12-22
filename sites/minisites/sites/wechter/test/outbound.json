@@ -9,7 +9,7 @@
     "/wechter/404.html",
     "/wechter/about/"
    ],
-   "pages": 381
+   "pages": 412
   },
   {
    "href": "/likkutei-torah/",
@@ -367,6 +367,22 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/0d5fabbd73/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k3ei651el/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/0fdb742855/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/kd92dt2d5/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/1633dbe717/",
    "from": [
     "/wechter/maamarim/",
@@ -391,6 +407,14 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/1968b953ed/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k3hef1rug/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/2f907a1a26/",
    "from": [
     "/wechter/maamarim/",
@@ -411,6 +435,14 @@
    "from": [
     "/wechter/maamarim/",
     "/wechter/maamarim/k9cqx0fnn/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/4b0aadd617/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k2jka9xt8/"
    ],
    "pages": 2
   },
@@ -447,10 +479,26 @@
    "pages": 2
   },
   {
+   "href": "/maamarim/m/5dc2539a62/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k7xja7yev/"
+   ],
+   "pages": 2
+  },
+  {
    "href": "/maamarim/m/5ef9a26711/",
    "from": [
     "/wechter/maamarim/",
     "/wechter/maamarim/k43dausgk/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/67e56c8e77/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/k72uvb57c/"
    ],
    "pages": 2
   },
@@ -475,6 +523,14 @@
    "from": [
     "/wechter/maamarim/",
     "/wechter/maamarim/k8mwfomd8/"
+   ],
+   "pages": 2
+  },
+  {
+   "href": "/maamarim/m/84e3be9f40/",
+   "from": [
+    "/wechter/maamarim/",
+    "/wechter/maamarim/knp8vb1l/"
    ],
    "pages": 2
   },
@@ -971,12 +1027,12 @@
     "/wechter/404.html",
     "/wechter/about/"
    ],
-   "pages": 381
+   "pages": 412
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 1622,
+  "distinct": 2154,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005266",
    "https://archive.shiurim.torahlearningtools.com/r/1005270",
@@ -988,6 +1044,7 @@
  "source_links": {
   "chassidus-content.com": 163,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 802
+  "video.chasidut.net": 802,
+  "www.youtube.com": 532
  }
 }

@@ -1,68 +1,157 @@
 {
  "slug": "farkash",
  "name": {"he": "ר' אשר פרקש", "en": "Reb Asher Farkash"},
- "tagline": {
-  "he": "הקורסים שלו: שנה שלמה במאמרי הרש\"ב, תניא פרק אחר פרק, ושיחה לפרשה באידיש",
-  "en": "His courses: a whole year of the Rashab's maamarim, Tanya by chapter, Yiddish parsha talks"
- },
+ "tagline": {"he": "הקורסים שלו: שנה שלמה במאמרי הרש\"ב, תניא פרק אחר פרק, ושיחה לפרשה באידיש", "en": "His courses: a whole year of the Rashab's maamarim, Tanya by chapter, Yiddish parsha talks"},
  "group": "voices",
  "ui_langs": ["en", "he"],
  "dir_default": "rtl",
  "wa": {"theme": "default", "palette": "default", "brand": "purple", "scheme": "light"},
  "brand_key": "#4a2545",
  "fonts": ["frank-ruhl-libre", "assistant"],
- "sources_note": "Pinned to hm, otzer and chasidut (2026-12-21): the @chassidus channel (ytchassidus), a default source, adds 628 rows (+113%; 328 h, +96%): 414 with no work (232 also with no genre), 231 maamarim, 133 daily Hayom Yom classes; 293 have no language. /more/ would take 567 of them. Replan first (lean: extend, a Hayom Yom door and maamarim by sefer, the rest by series): docs/minisites/ytchassidus-default.md.",
- "select": {"sources": ["hm", "otzer", "chasidut"], "speaker": 85},
+ "select": {"all": [{"speaker": 85}, {"not": {"any": [{"has": ["flags", "chasidut_stub"]}, {"has": ["flags", "chasidut_deleted"]}, {"has": ["flags", "ytchassidus_stub"]}]}}]},
  "featured": null,
  "today": "/parsha/:parsha/",
  "parents": {"/tanya/likkutei-amarim/": "/tanya/", "/tanya/igeres-hateshuva/": "/tanya/"},
  "routes": [
-  {"path": "/", "module": "site:home", "params": {
-   "start": {
-    "week": {"label": {"he": "פרשת השבוע", "en": "This week's parsha"}, "sub": {"he": "מאמריו על פרשת השבוע, ושיחתו עליה באידיש", "en": "His maamarim on this week's parsha, and his Yiddish talk on it"}},
-    "course": {"href": "/tanya/likkutei-amarim/1/", "series": "1007287", "label": {"he": "תניא מפרק א", "en": "Tanya from chapter 1"}, "sub": {"he": "הקורס בלשון הקודש, פרק אחר פרק, מהתחלה", "en": "The Hebrew course, chapter by chapter, from the start"}},
-    "year": {"book": "5679", "label": {"he": "שנה שלמה: תרע\"ט", "en": "A whole year: 5679"}, "sub": {"he": "כל מאמרי השנה, לפי סדר הפרשיות והמועדים", "en": "Every maamar of the year, by parsha and yom tov"}}
-   },
-   "doors": [
-    {"href": "/maamarim/", "label": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "sub": {"he": "הרש\"ב, הריי\"צ והרבי, לפי שנה ומאמר", "en": "The Rashab, the Frierdiker Rebbe and the Rebbe, by year and maamar"}, "where": {"has": ["work", "work:sefer_hamaamarim*"]}},
-    {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "פרק אחר פרק, בלשון הקודש", "en": "Chapter by chapter, in Hebrew"}, "where": {"any": [{"has": ["work", "work:tanya*"]}, {"has": ["work", "work:kuntresim*"]}]}},
-    {"href": "/parsha/", "label": {"he": "פרשה ומועדים", "en": "Parsha and yom tov"}, "sub": {"he": "שיחות באידיש", "en": "Talks in Yiddish"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}},
-    {"href": "/weekly/", "label": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "sub": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "where": {"eq": ["series_id", "391490085"]}},
-    {"href": "/farbrengens/", "label": {"he": "התוועדויות", "en": "Farbrengens"}, "sub": {"he": "י' שבט, י\"א ניסן, ח\"י אלול", "en": "Yud Shvat, Yud-Alef Nissan, Chai Elul"}, "where": {"has": ["genre", "genre:farbrengen"]}},
-    {"href": "/more/", "label": {"he": "עוד שיעורים", "en": "More classes"}, "sub": {"he": "מאמרים ושיעורים מחוץ לספרים שלמעלה", "en": "Maamarim and classes outside the sefarim above"}, "where": {"not": {"any": [{"has": ["work", "work:sefer_hamaamarim*"]}, {"has": ["work", "work:tanya*"]}, {"has": ["work", "work:kuntresim*"]}, {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, {"eq": ["series_id", "391490085"]}, {"has": ["genre", "genre:farbrengen"]}]}}}
-   ]
-  }},
-
-  {"path": "/maamarim/", "module": "site:years", "title": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"}, "nav": {"he": "מאמרים", "en": "Maamarim"},
-   "params": {"where": {"has": ["work", "work:sefer_hamaamarim*"]}, "rebbes": ["rebbe:rashab", "rebbe:rayatz", "rebbe:rebbe"],
-    "intro": {"he": "הוא לימד את המאמרים כקורסים: שנה אחר שנה, מאמר אחר מאמר. כל שנה כאן היא דף, וכל מאמר בכמה חלקים הוא דף משלו.", "en": "He taught the maamarim as courses: year by year, maamar by maamar. Each year here is a page, and each maamar in several parts has a page of its own."}}},
-  {"path": "/maamarim/:book/", "module": "site:book", "params": {"where": {"has": ["work", "work:sefer_hamaamarim*"]}, "others": "/maamarim/m/:piece/"}},
-  {"path": "/maamarim/:book/:piece/", "module": "site:maamar", "params": {"where": {"has": ["work", "work:sefer_hamaamarim*"]}, "others": "/maamarim/m/:piece/"}},
-
-  {"path": "/tanya/", "module": "site:tanya", "title": {"he": "תניא", "en": "Tanya"}, "nav": {"he": "תניא", "en": "Tanya"},
-   "params": {"work": "work:tanya", "hide_empty": true, "extra": {"where": {"has": ["work", "work:kuntresim*"]}, "title": {"he": "קונטרס ענינה של תורת החסידות", "en": "Kuntres Inyana shel Toras HaChassidus"}},
-    "intro": {"he": "הקורס בלשון הקודש: לקוטי אמרים מהשער ועד פרק מג, ואגרת התשובה פרק ז. רק הפרקים שלימד מופיעים.", "en": "The Hebrew course: Likkutei Amarim from the title page to chapter 43, and Igeres HaTeshuva chapter 7. Only the chapters he taught are shown."}}},
+  {
+   "path": "/",
+   "module": "site:home",
+   "params": {
+    "start": {
+     "week": {"label": {"he": "פרשת השבוע", "en": "This week's parsha"}, "sub": {"he": "מאמריו ושיעוריו על פרשת השבוע", "en": "His maamarim and talks on this week's parsha"}},
+     "course": {
+      "href": "/tanya/likkutei-amarim/1/",
+      "series": "1007287",
+      "label": {"he": "תניא מפרק א", "en": "Tanya from chapter 1"},
+      "sub": {"he": "הקורס בלשון הקודש, פרק אחר פרק, מהתחלה", "en": "The Hebrew course, chapter by chapter, from the start"}
+     },
+     "year": {"book": "5679", "label": {"he": "שנה שלמה: תרע\"ט", "en": "A whole year: 5679"}, "sub": {"he": "כל מאמרי השנה, לפי סדר הפרשיות והמועדים", "en": "Every maamar of the year, by parsha and yom tov"}}
+    },
+    "doors": [
+     {
+      "href": "/maamarim/",
+      "label": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"},
+      "sub": {"he": "הרש\"ב, הריי\"צ והרבי, לפי שנה ומאמר; ומלוקט לפי חלק", "en": "The Rashab, the Frierdiker Rebbe and the Rebbe, by year and maamar; Melukat by volume"},
+      "door": "maamarim"
+     },
+     {
+      "href": "/maamarim/rebbe/",
+      "label": {"he": "מאמרי הרבי לפי שנה", "en": "The Rebbe's maamarim by year"},
+      "sub": {"he": "באתי לגני, פורים ועוד, לפי השנה שבה נאמרו", "en": "Basi Legani, Purim and others, by the year they were said"},
+      "door": "rebbe"
+     },
+     {"href": "/tanya/", "label": {"he": "תניא", "en": "Tanya"}, "sub": {"he": "פרק אחר פרק, בלשון הקודש", "en": "Chapter by chapter, in Hebrew"}, "door": "tanya"},
+     {"href": "/parsha/", "label": {"he": "פרשה ומועדים", "en": "Parsha and yom tov"}, "sub": {"he": "לפי סדר התורה והשנה, רובם באידיש", "en": "In the order of the Torah and the year, most in Yiddish"}, "door": "talks"},
+     {"href": "/weekly/", "label": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "sub": {"he": "באידיש, מהיכל מנחם", "en": "In Yiddish, from Heichal Menachem"}, "door": "weekly"},
+     {"href": "/hayom-yom/", "label": {"he": "היום יום", "en": "Hayom Yom"}, "sub": {"he": "כמה דקות ליום, לפי תאריך", "en": "A few minutes a day, by date"}, "door": "hayomyom"},
+     {
+      "href": "/farbrengens/",
+      "label": {"he": "התוועדויות", "en": "Farbrengens"},
+      "sub": {"he": "לפי סדר השנה, י' שבט, י\"א ניסן, ח\"י אלול ועוד", "en": "Through the year: Yud Shvat, Yud-Alef Nissan, Chai Elul and more"},
+      "door": "farbrengens"
+     },
+     {
+      "href": "/more/",
+      "label": {"he": "עוד שיעורים", "en": "More classes"},
+      "sub": {"he": "הדרן על הרמב\"ם תשמ\"ט, לקוטי שיחות, סיפורים ושיעורים בודדים", "en": "The Hadran of 5749, Likkutei Sichos, stories and single classes"},
+      "door": "more"
+     }
+    ]
+   }
+  },
+  {
+   "path": "/maamarim/",
+   "module": "site:years",
+   "title": {"he": "ספר המאמרים", "en": "Sefer HaMaamarim"},
+   "nav": {"he": "מאמרים", "en": "Maamarim"},
+   "params": {
+    "door": "maamarim",
+    "rebbes": ["rebbe:rashab", "rebbe:rayatz", "rebbe:rebbe"],
+    "intro": {
+     "he": "הוא לימד את המאמרים כקורסים: שנה אחר שנה, מאמר אחר מאמר. כל שנה כאן היא דף, וכל מאמר בכמה חלקים הוא דף משלו.",
+     "en": "He taught the maamarim as courses: year by year, maamar by maamar. Each year here is a page, and each maamar in several parts has a page of its own."
+    }
+   }
+  },
+  {
+   "path": "/maamarim/rebbe/",
+   "module": "site:rebbe",
+   "title": {"he": "מאמרי הרבי לפי שנה", "en": "The Rebbe's maamarim by year"},
+   "params": {
+    "door": "rebbe",
+    "others": "/maamarim/m/:piece/",
+    "intro": {
+     "he": "מאמרי הרבי שלימד ואינם כאן בספר המאמרים או במלוקט, לפי השנה שבה נאמרו. מאמר שנלמד בכמה שיעורים מופיע לפי הסדר.",
+     "en": "Maamarim of the Rebbe he taught that are not on this site under Sefer HaMaamarim or Melukat, by the year each was said. A maamar taught over several classes is listed in order."
+    }
+   }
+  },
+  {"path": "/maamarim/:book/", "module": "site:book", "params": {"door": "maamarim", "others": "/maamarim/m/:piece/"}},
+  {"path": "/maamarim/:book/:piece/", "module": "site:maamar", "params": {"door": "maamarim", "others": "/maamarim/m/:piece/"}},
+  {
+   "path": "/tanya/",
+   "module": "site:tanya",
+   "title": {"he": "תניא", "en": "Tanya"},
+   "nav": {"he": "תניא", "en": "Tanya"},
+   "params": {
+    "work": "work:tanya",
+    "hide_empty": true,
+    "extra": {"where": {"has": ["work", "work:kuntresim*"]}, "title": {"he": "קונטרס ענינה של תורת החסידות", "en": "Kuntres Inyana shel Toras HaChassidus"}},
+    "intro": {
+     "he": "הקורס בלשון הקודש: לקוטי אמרים מהשער ועד פרק מג, ואגרת התשובה פרק ז. רק הפרקים שלימד מופיעים.",
+     "en": "The Hebrew course: Likkutei Amarim from the title page to chapter 43, and Igeres HaTeshuva chapter 7. Only the chapters he taught are shown."
+    },
+    "whole": true
+   }
+  },
   {"path": "/tanya/likkutei-amarim/:n/", "module": "site:section", "params": {"work": "work:tanya/likkutei_amarim", "group": "series", "sister": "/tanya/likkutei-amarim/:n/"}},
   {"path": "/tanya/igeres-hateshuva/:n/", "module": "site:section", "params": {"work": "work:tanya/igeres_hateshuva", "group": "series", "sister": "/tanya/igeres-hateshuva/:n/"}},
-
-  {"path": "/parsha/", "module": "site:talks", "title": {"he": "פרשה ומועדים", "en": "Parsha and yom tov"}, "nav": {"he": "פרשה", "en": "Parsha"},
-   "params": {"where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]},
-    "intro": {"he": "שיחה קצרה לכל פרשה ולכל מועד, באידיש. הפרשה של השבוע, עם מאמר הרש\"ב עליה, בדף של כל פרשה.", "en": "A short talk on each parsha and yom tov, in Yiddish. Each parsha's own page adds the Rashab's maamar on it."}}},
-  {"path": "/parsha/:parsha/", "module": "today", "params": {"by": "parsha", "cards": [
-   {"key": "maamar", "title": {"he": "מאמרים על הפרשה", "en": "Maamarim on the parsha"}, "where": {"has": ["work", "work:sefer_hamaamarim*"]}, "match": "parsha", "group": "none"},
-   {"key": "sicha", "title": {"he": "שיחה באידיש", "en": "A talk in Yiddish"}, "where": {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, "match": "parsha", "group": "none"}
-  ]}},
-
-  {"path": "/weekly/", "module": "site:weekly", "title": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "nav": {"he": "שיעור שבועי", "en": "Weekly"},
-   "params": {"where": {"eq": ["series_id", "391490085"]}, "series": "391490085"}},
-
-  {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"},
-   "params": {"where": {"has": ["genre", "genre:farbrengen"]}}},
-
-  {"path": "/more/", "module": "site:more", "title": {"he": "עוד שיעורים", "en": "More classes"},
-   "params": {"where": {"not": {"any": [{"has": ["work", "work:sefer_hamaamarim*"]}, {"has": ["work", "work:tanya*"]}, {"has": ["work", "work:kuntresim*"]}, {"all": [{"src": "otzer"}, {"not": {"has": ["work", "work:*"]}}]}, {"eq": ["series_id", "391490085"]}, {"has": ["genre", "genre:farbrengen"]}]}},
-    "intro": {"he": "שיעוריו שלא נכנסו לדלת אחרת באתר, לפי סדרה.", "en": "His classes that no other door of the site takes, by series."}}},
-
+  {
+   "path": "/parsha/",
+   "module": "site:talks",
+   "title": {"he": "פרשה ומועדים", "en": "Parsha and yom tov"},
+   "nav": {"he": "פרשה", "en": "Parsha"},
+   "params": {
+    "door": "talks",
+    "intro": {
+     "he": "שיחות ושיעורים על הפרשה ועל המועדים, רובם באידיש. לכל פרשה דף משלה, ובו גם המאמרים שלימד עליה.",
+     "en": "Talks and classes on the parsha and the yamim tovim, most of them in Yiddish. Each parsha has its own page, with the maamarim he taught on it."
+    }
+   }
+  },
+  {
+   "path": "/parsha/:parsha/",
+   "module": "site:parsha",
+   "params": {
+    "by": "parsha",
+    "cards": [
+     {"key": "maamar", "title": {"he": "מאמרים על הפרשה", "en": "Maamarim on the parsha"}, "match": "parsha", "group": "none", "door": ["maamarim", "rebbe"]},
+     {"key": "sicha", "title": {"he": "שיעורים על הפרשה", "en": "Talks on the parsha"}, "match": "parsha", "group": "none", "door": "talks"}
+    ]
+   }
+  },
+  {"path": "/weekly/", "module": "site:weekly", "title": {"he": "שיעור שבועי", "en": "Weekly shiur"}, "nav": {"he": "שיעור שבועי", "en": "Weekly"}, "params": {"where": {"eq": ["series_id", "391490085"]}, "series": "391490085"}},
+  {
+   "path": "/hayom-yom/",
+   "module": "site:hayomyom",
+   "title": {"he": "היום יום", "en": "Hayom Yom"},
+   "nav": {"he": "היום יום", "en": "Hayom Yom"},
+   "params": {
+    "where": {"has": ["work", "work:hayom_yom"]},
+    "outline": ["month"],
+    "heads": "day",
+    "chips": [],
+    "taught": true,
+    "intro": {"he": "שיעוריו הקצרים בלוח היום יום של הרבי משנת תשפ״ג, לפי תאריך.", "en": "His short classes on the Rebbe's Hayom Yom, given in 5783, by date."}
+   }
+  },
+  {"path": "/farbrengens/", "module": "site:farbrengens", "title": {"he": "התוועדויות", "en": "Farbrengens"}, "nav": {"he": "התוועדויות", "en": "Farbrengens"}, "params": {"door": "farbrengens"}},
+  {
+   "path": "/more/",
+   "module": "site:more",
+   "title": {"he": "עוד שיעורים", "en": "More classes"},
+   "params": {"door": "more", "intro": {"he": "שיעוריו שלא נכנסו לדלת אחרת באתר, לפי סדרה.", "en": "His classes that no other door of the site takes, by series."}}
+  },
   {"path": "/about/", "module": "prose", "params": {"file": "about"}, "title": {"he": "אודות", "en": "About"}, "nav": {"he": "אודות", "en": "About"}}
  ]
 }

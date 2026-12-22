@@ -271,4 +271,52 @@ Built 2026-12-17 to the accepted replan, on data build `8b7bb42deb3f4fa6` (which
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 2,672 rows (+24% rows, +49% hours): 1,391 farbrengens, 1,458 with no language. Replan first (lean: farbrengens as events).
+**Taken on 2026-12-22: see "Built 2026-12-22" at the end.** The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site was **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 2,672 rows (+24% rows, +49% hours): 1,391 farbrengens, 1,458 with no language. Replan first (lean: farbrengens as events).
+
+## Replan 2026-12-22: the @chassidus channel (built, see the next section)
+
+Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
+
+**Size: small.** Unpin and one list rule. **No owner question.**
+
+| | Before | After | New |
+|---|---:|---:|---:|
+| Recordings / hours | 10,989 / 8,042 | 13,878 / 12,135 | 2,889 / 4,093 |
+| Language | yi 6,736, he 3,569, en 660, none 24 | yi 7,774, he 4,622, en 1,357, none 125 | he 1,053, yi 1,038, en 697, none 101 |
+| Pages / files | 381 / 387 | unpinned and planned 485 / 491 | |
+
+New rows by genre: farbrengen 1,394 (3,071 h), no genre 1,117 (704 h, 186 of them halacha), maamar 200, sicha 105, story 79. Class years: 5784 478, 5783 425, 5785 412, 5782 346, 5786 331. The dates that grow most: 19 Kislev 1,107 to 1,398, Pesach 1,059 to 1,290, Sukkos 555 to 723, Gimmel Tammuz 391 to 558, Purim 646 to 816, Yud Shvat 531 to 668.
+
+**What happens if it is only unpinned.** The structure holds. Every new row is on a page (the 119 left out are the zichronos pieces, as before), no list has a second page, and each occasion's bands (the Rebbe, maamarim, farbrengens, halacha, classes, stories) split by the existing rules. Eight smaller dates get a page of their own, and four occasions pass 200 rows and get band pages (Yom Kippur, 24 Teves, 13 Tammuz, 18 Elul). One rule fails: **nine farbrengen year pages** (Sukkos 5784, 5785; 19 Kislev 5781, 5786, 5787; Yud Shvat 5783; Gimmel Tammuz 5781, 5783, 5785) are 12 to 25 groups, mostly of one recording each (R5).
+
+**What changes.**
+1. Drop the pin. Farbrengens already group by `event.key`.
+2. A farbrengen year page where 80% of 12 or more farbrengens are one recording becomes one list by speaker. This is reb-chaim-shalom's `mostlySingle` rule: move it to `sites/_lib`, where farkash can use it too.
+3. No new CSS: the site's stylesheet is at 22.0 of 22 KB.
+4. About page: counts and the channel.
+
+If the file budget is ever short here, the farbrengen year pages are the place to save.
+
+**Fields:** `cal`, `cal_role`, `genre`, `topics`, `event.key`, `speaker_id`, `class_date.taught_year`. **Data gaps:** G4 (383 new rows with no speaker), G6 (the same evening from two sources).
+
+**Acceptance:** 13,878 rows / 12,135 h, all on a page but the 119; no failure in `mini/moadim`; `acceptance.mjs` passes with new counts; CSS at most 22 KB; about 491 files.
+
+**Effort:** small, about 20 minutes of agent time.
+
+## Built 2026-12-22
+
+Data build `ecb833bca9a7d81a` (commit ca069ac6).
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 10,979 / 8,030 | 13,857 / 12,099 |
+| Pages / files | 372 / 378 | 485 / 491 |
+
+- The pin and its `sources_note` are gone. 21 fewer new recordings than planned: event pairs settled by audio since.
+- **Farbrengen years of mostly one-recording farbrengens** are one list by speaker (`eventFlat` in `modules/groups.ts`), the parts of a longer farbrengen kept together and numbered. The nine years of the plan are the nine that change. The rule (12 or more groups, 80% of one recording) moved from reb-chaim-shalom to `sites/_lib/single.ts`, whose output is unchanged.
+- Eight more dates have a page of their own, among them 14 Kislev, so `/moadim/today` two weeks before Chanuka goes there and not yet to 19 Kislev. `acceptance.mjs` follows, and takes `CHROME=<path>`.
+- CSS stays at 22.0 KB (no new CSS). About page: the channel is named.
+
+**Acceptance (measured):** 13,857 rows / 12,099 h, all on a page but the 119 zichronos pieces; 0 failures in `mini/moadim`; `acceptance.mjs` all pass; 491 files; no list past two pages.
+
+**Data gaps:** 385 new rows with no speaker (G4), 101 with no language, G6.

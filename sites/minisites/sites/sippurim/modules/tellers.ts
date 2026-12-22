@@ -6,15 +6,16 @@
  * instead (AGENTS.md "Pagination and counts"): by the person the story is about (the first Rebbe of
  * the chain it names), each linking to `/tellers/:speaker/<person>/` with exactly those stories;
  * persons with under 10 stories stay inline.
+ * Tellers with fewer than `min` stories, and stories whose teller the data does not name, are listed under the cards.
  * params: rebbe_href?: "/rebbe/" (the card for the speaker-less stories); notes?: {"<id>": {he,en}};
- *         min?: 3 (a teller with fewer stories gets a card but no page);
+ *         min?: 3 (a teller with fewer stories gets no page);
  *         outline?: levels (default: the person a story is about)
  */
 import type { Bilingual } from '@tlt/data/types';
 import { esc, pageHead, type ModuleDef, type SiteCtx } from '../../../build/context';
 import { isOutline, outlineHtml, outlineLevels, outlinePages, trailHtml, type Level, type OutlineAt } from '../../../framework/modules/outline';
-import { bySpeaker, chunkGroups, INDEX_MIN, langChips, numParam, pagePath, PAGE_SIZE, str, type Params } from '../../../framework/modules/util';
-import { byLeaf, chainIndex, collectionLabel, groupPage, mainPerson, pageGroups, renderGroups, shardName, storyStats, textFilter, type GroupPage } from './lib';
+import { bySpeaker, chunkGroups, group, INDEX_MIN, langChips, numParam, pagePath, PAGE_SIZE, str, type Params } from '../../../framework/modules/util';
+import { byLeaf, chainIndex, collectionLabel, groupPage, listHtml, mainPerson, pageGroups, renderGroups, shardName, storyStats, tellers as tellerRows, textFilter, UNNAMED, type GroupPage } from './lib';
 
 /** The person a story is about (lib.mainPerson), in chain order: a teller's outline level. */
 function personLevel(ctx: SiteCtx): Level {
@@ -64,15 +65,22 @@ const tellers: ModuleDef = {
     const p = (route.params ?? {}) as Params;
     const notes = (p['notes'] ?? {}) as Record<string, Bilingual>;
     if (!route.path.includes(':speaker')) {
-      const cards = bySpeaker(ctx.rows).map(([id, rs]) => {
-        const href = id === null ? (str(p, 'rebbe_href') ? ctx.base + (str(p, 'rebbe_href') as string) : null) : rs.length >= numParam(pageRoute(ctx)?.params ?? {}, 'min', 3) ? ctx.href('site:tellers', () => true, { speaker: String(id) }) : null;
-        const name = id === null ? ctx.b({ en: 'The Rebbe, in his own voice', he: 'הרבי, בקולו' }) : ctx.speakerHtml(id);
-        const sub = id === null ? `<span class="sp-card-sub" dir="auto">${esc(collectionLabel(ctx, rs[0] as never) ?? '')}</span>` : '';
-        const note = notes[String(id ?? 'null')] ? `<span class="sp-card-note">${ctx.b(notes[String(id ?? 'null')])}</span>` : '';
+      const min = numParam(pageRoute(ctx)?.params ?? {}, 'min', 3);
+      const all = tellerRows(ctx.rows);
+      const few = all.filter(([k, rs]) => typeof k === 'number' && rs.length < min).flatMap(([, rs]) => rs);
+      const none = all.find(([k]) => k === 'none')?.[1] ?? [];
+      const card = ([k, rs]: (typeof all)[number]) => {
+        const href = k === 'rebbe' ? (str(p, 'rebbe_href') ? ctx.base + (str(p, 'rebbe_href') as string) : null) : ctx.href('site:tellers', () => true, { speaker: String(k) });
+        const name = k === 'rebbe' ? ctx.b({ en: 'The Rebbe, in his own voice', he: 'הרבי, בקולו' }) : ctx.speakerHtml(k as number);
+        const sub = k === 'rebbe' ? `<span class="sp-card-sub" dir="auto">${esc(collectionLabel(ctx, rs[0] as never) ?? '')}</span>` : '';
+        const note = notes[k === 'rebbe' ? 'null' : String(k)] ? `<span class="sp-card-note">${ctx.b(notes[k === 'rebbe' ? 'null' : String(k)])}</span>` : '';
         const inner = `<span class="sp-card-t">${name}</span>${sub}${note}<span class="sp-card-n">${storyStats(ctx, rs)}</span>`;
         return `<li class="sp-card">${href ? `<a href="${esc(href)}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
-      });
-      return pageHead(ctx, ctx.b(route.title ?? { he: 'המספרים', en: 'Storytellers' }), storyStats(ctx, ctx.rows)) + `<ul class="sp-cards">${cards.join('')}</ul>`;
+      };
+      const cards = all.filter(([k, rs]) => k !== 'none' && (k === 'rebbe' || rs.length >= min)).map(card);
+      const rest = group(ctx.b({ en: 'One or two stories each', he: 'סיפור או שניים לכל אחד' }), listHtml(ctx, few), { open: false, count: few.length, id: 'few' })
+        + group(ctx.b(UNNAMED), listHtml(ctx, none), { open: false, count: none.length, id: 'unnamed' });
+      return pageHead(ctx, ctx.b(route.title ?? { he: 'המספרים', en: 'Storytellers' }), storyStats(ctx, ctx.rows)) + `<ul class="sp-cards">${cards.join('')}</ul>${rest}`;
     }
     const id = page.vars['speaker'] as string;
     const note = notes[id] ? `<p class="sp-intro">${ctx.b(notes[id])}</p>` : '';

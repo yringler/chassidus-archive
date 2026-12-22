@@ -115,18 +115,18 @@ export const ChasidutFieldsC = obj({
     // 2026-12-21 (../chasidut/scripts/archive_rules.py memory_words, class_on_topics)
     'title_genre_word', 'title_topic_class_on')),
   quality: arr(lit('stub', 'deleted', 'no_audio', 'duplicate')), audio_status: lit('ok', 'pending'), audio_url_method: nul(lit('r2_upload')),
-  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'event_parts'), tier: lit('A', 'B') })),
+  same_as: nul(obj({ rid: int, rids: arr(int), method: lit('size_otzer_A', 'audio_hm', 'size_otzer_B', 'duration_run', 'audio_hm_unclear', 'owner_override', 'audio_check', 'event_parts', 'event_audio', 'event_audio_longer'), tier: lit('A', 'B') })),
 }, ['speaker_title', 'speaker_name']);
 /** `RecordingDetail.ytchassidus` (2026-12-21). */
 export const YtchassidusFieldsC = obj({
   video_id: str, status: lit('live', 'removed'), upload_date: nul(str), upload_date_method: lit('watch_page', 'listing_relative'), views: nul(int),
-  playlist: nul(int), speaker_method: nul(lit('title_rule', 'playlist')),
+  playlist: nul(int), speaker_method: nul(lit('title_rule', 'playlist', 'title_speaker_name', 'title_name_normalised', 'title_first_name_alias', 'title_name_hand', 'title_name_en', 'title_surname_channel', 'desc_speaker_name', 'desc_name_normalised', 'desc_first_name_alias', 'desc_name_hand', 'desc_name_en')),
   speaker_name: obj({ name: str, method: lit('new_speaker_title_rule', 'new_speaker_playlist') }),
   subject_methods: rec(lit('playlist_map', 'playlist_rule', 'title_classifier', 'title_genre_word', 'title_day', 'subject_parent', 'work_parent', 'work_rebbe', 'work_genre', 'farbrengen_class_year',
     // 2026-12-21, ../ytchassidus/docs/archive-ingest.md "Data gaps the mini-sites found"
     'title_work_alias', 'title_parsha_word', 'title_parsha_bare', 'title_day_window', 'title_topic_class_on', 'ls_title', 'title_mitzva',
     'hemshech', 'hemshech_maamar', 'dibur_title', 'dibur_title_variant', 'dibur_title_speaker', 'dibur_title_other_section',
-    'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section', 'work_parsha_section', 'maamar_year_rebbe')),
+    'dibur_title_en', 'dibur_title_en_variant', 'dibur_title_en_speaker', 'piece_section', 'work_parsha_section', 'maamar_year_rebbe', 'title_work_over_playlist', 'title_hadran', 'title_sefer_year', 'sefer_year_section', 'hemshech_work', 'ls_playlist', 'from_contained_copy')),
   quality: arr(lit('stub', 'removed', 'no_audio')), audio_status: lit('ok', 'copy', 'none'), audio_url_method: nul(lit('r2_staging')),
   same_as: nul(obj({ src: str, id: int, rid: nul(int), method: str, tier: lit('A', 'B'), score: nul(num) })),
 }, ['speaker_name']);
@@ -180,7 +180,7 @@ export const RecordingDetailC = obj({
     taught_year: nul(int), recorded_date: nul(str), recorded_cal: nul(str), precision: nul(lit('day', 'hebrew_year')),
     method: nul(lit('hm_filename_date', 'hm_filename_farbrengen', 'hm_filename_year', 'title_date', 'title_year',
       'filename_date', 'filename_year', 'id3_year', 'cluster', 'desc_gregorian_weekday', 'desc_gregorian', 'title_hebrew_date',
-      'title_hebrew_year', 'desc_hebrew_date', 'desc_hebrew_year', 'title_bare_year', 'desc_bare_year', 'title_shnas_year', 'title_short_year', 'desc_short_year', 'from_chasidut_copy', 'playlist_year',
+      'title_hebrew_year', 'desc_hebrew_date', 'desc_hebrew_year', 'title_bare_year', 'desc_bare_year', 'title_shnas_year', 'title_short_year', 'desc_short_year', 'from_chasidut_copy', 'from_contained_copy', 'playlist_year',
       'title_year_reupload', 'desc_year_reupload')),
     ceiling: nul(str), ceiling_method: nul(lit('otzer_upload', 'id3_date', 'id3_year', 'hm_file_modified', 'site_added', 'youtube_upload_day', 'listing_capture_day')),
   }),
@@ -242,7 +242,8 @@ export const PieceC = obj(
 export const ClusterC = obj({
   id: int, kind: lit('cross_site', 'hm_same_url', 'hm_same_md5', 'otzer_same_md5', 'hm_same_name', 'gurari_crosswalk', 'chasidut_match', 'ytchassidus_match'), members: arr(str), canonical: str,
   authors_differ: bool, langs_differ: bool, parts: (v, at, e) => void (v === true || fail(e, at, 'true', v)),
-}, ['parts']);
+  canonical_method: lit('event_audio_longer'),
+}, ['parts', 'canonical_method']);
 
 export const UnitC = obj({
   uid: int, src: lit('hm', 'otzer'), title: str, speaker_id: nul(int), r: arr(int), hours: num, pdf: nul(str), courtesy: nul(str),

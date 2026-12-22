@@ -9,7 +9,7 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 611
+   "pages": 609
   },
   {
    "href": "/maamarim/",
@@ -1369,12 +1369,12 @@
     "/reb-yoel/404.html",
     "/reb-yoel/about/"
    ],
-   "pages": 611
+   "pages": 609
   }
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 5237,
+  "distinct": 5226,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1",
    "https://archive.shiurim.torahlearningtools.com/r/10",
@@ -1384,9 +1384,9 @@
   ]
  },
  "source_links": {
-  "chassidus-content.com": 3682,
+  "chassidus-content.com": 3681,
   "otzerhachassidus.com": 1,
-  "video.chasidut.net": 485,
-  "www.youtube.com": 190
+  "video.chasidut.net": 477,
+  "www.youtube.com": 188
  }
 }

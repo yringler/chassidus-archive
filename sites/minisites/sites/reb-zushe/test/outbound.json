@@ -314,6 +314,13 @@
    "pages": 1
   },
   {
+   "href": "/moadim/12-15/",
+   "from": [
+    "/reb-zushe/occasions/12-15/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/moadim/12-18/",
    "from": [
     "/reb-zushe/occasions/12-18/"
@@ -388,7 +395,7 @@
  ],
  "archive_rows": {
   "pattern": "https://archive.shiurim.torahlearningtools.com/r/<recording id>",
-  "distinct": 353,
+  "distinct": 355,
   "sample": [
    "https://archive.shiurim.torahlearningtools.com/r/1005268",
    "https://archive.shiurim.torahlearningtools.com/r/1005277",
@@ -402,6 +409,6 @@
   "otzerhachassidus.com": 14,
   "video.chasidut.net": 33,
   "www.chabad.org": 5,
-  "www.youtube.com": 45
+  "www.youtube.com": 47
  }
 }

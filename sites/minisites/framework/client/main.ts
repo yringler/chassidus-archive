@@ -7,7 +7,7 @@ import { setUiLang, type LangPolicy } from '@tlt/ui/lang';
 import { timeFromUrl } from '@tlt/ui/player';
 import { definePlayer, type MsPlayer } from './player';
 import { initPage, markCurrent, refreshHeard, rowLite } from './page';
-import { pickRandom, shuffleRuns } from './hooks';
+import { pickRandom, randomHref, shuffleRuns } from './hooks';
 import { setScheme, slug, type RowLite } from './store';
 import { uiLang } from './i18n';
 
@@ -64,11 +64,11 @@ document.addEventListener('click', (e) => {
 
 // --- playing ------------------------------------------------------------------
 
-/** Visible playable rows in the queue scope of an element, in order. */
+/** Visible playable rows in the queue scope of an element, in order. Rows in a `[data-ms-aside]` (the other teachers of a day) play only from inside it. */
 function queueOf(el: Element): Element[] {
   const scope = el.closest('[data-ms-queue]') ?? el.closest('.ms-listwrap') ?? el.closest('[data-ms-list]') ?? document.querySelector('main');
   if (!scope) return [];
-  return Array.from(scope.querySelectorAll<HTMLElement>('.ms-row:not(.ms-row-linkonly)')).filter((r) => !r.hidden && !r.closest('[hidden]'));
+  return Array.from(scope.querySelectorAll<HTMLElement>('.ms-row:not(.ms-row-linkonly)')).filter((r) => !r.hidden && !r.closest('[hidden]') && (r.closest('[data-ms-aside]')?.contains(el) ?? true));
 }
 
 function start(rows: Element[], i: number, opts: { start?: number; autoplay?: boolean } = {}): void {
@@ -120,9 +120,26 @@ document.addEventListener('click', (e) => {
   const box = go?.closest('[data-ms-random]') ?? (go ? document.querySelector('[data-ms-random]') : null);
   if (go && box) {
     e.preventDefault();
-    pickRandom(box, (rows) => start(rows, 0));
+    const url = box.getAttribute('data-ms-random');
+    if (url) void openRandom(url, go.getAttribute('href'));
+    else pickRandom(box, (rows) => start(rows, 0));
   }
 });
+
+/** `data-ms-random="<url>"`: go to a random page of the shard (else `fallback`) and start its row, or its first "Play all". */
+async function openRandom(url: string, fallback: string | null): Promise<void> {
+  const pick = await randomHref(url);
+  if (!pick) {
+    if (fallback) location.href = fallback;
+    return;
+  }
+  const u = new URL(pick, location.href);
+  await swap(u, true);
+  if (location.pathname !== u.pathname) return;
+  const li = u.hash ? document.getElementById(u.hash.slice(1)) : null;
+  if (li?.matches('.ms-row:not(.ms-row-linkonly)')) start([li], 0);
+  else if (!li) document.querySelector<HTMLElement>('main [data-ms-playall]')?.click();
+}
 
 player.addEventListener('ms-track', (e) => markCurrent((e as CustomEvent<string>).detail));
 player.addEventListener('ms-track', () => setTimeout(() => refreshHeard(), 0));
@@ -174,8 +191,8 @@ async function swap(u: URL, push: boolean): Promise<void> {
     m.setAttribute('tabindex', '-1');
     m.focus({ preventScroll: true });
   };
-  const vt = (document as Document & { startViewTransition?: (f: () => void) => unknown }).startViewTransition;
-  if (vt && !matchMedia('(prefers-reduced-motion: reduce)').matches) vt.call(document, apply);
+  const vt = (document as Document & { startViewTransition?: (f: () => void) => { updateCallbackDone: Promise<void> } }).startViewTransition;
+  if (vt && !matchMedia('(prefers-reduced-motion: reduce)').matches) await vt.call(document, apply).updateCallbackDone;
   else apply();
 }
 

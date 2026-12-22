@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Bilingual, RecordingDetail } from '@tlt/data/types';
 import { esc, type SiteCtx } from '../../../build/context';
+import { bySpeaker, hebYear, sortInClass } from '../../../framework/modules/util';
 
 const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -60,9 +61,29 @@ export const CATEGORIES: { key: string; label: Bilingual; where: unknown }[] = [
   { key: 'moshiach', label: { en: 'Moshiach', he: 'משיח' }, where: { has: ['topics', 'topic:geula_moshiach'] } },
   { key: 'chinuch', label: { en: 'Raising children', he: 'חינוך' }, where: { has: ['topics', 'topic:chinuch'] } },
   { key: 'women', label: { en: 'For women', he: 'לנשים' }, where: { has: ['topics', 'topic:women'] } },
+  { key: 'farbrengens', label: { en: 'Farbrengens', he: 'התוועדויות' }, where: { has: ['genre', 'genre:farbrengen'] } },
+  { key: 'halacha', label: { en: 'Halacha', he: 'הלכה' }, where: { has: ['topics', 'topic:halacha'] } },
   { key: 'maamarim', label: { en: 'Maamarim', he: 'מאמרים' }, where: { has: ['genre', 'genre:maamar'] } },
   { key: 'yomtov', label: { en: 'Yomim Tovim', he: 'מועדים' }, where: { occasion: '*' } },
 ];
+
+/** A row's extra label: the year the class was given, where a source states one. */
+export function yearX(r: RecordingDetail): [string, string] | null {
+  const y = r.class_date?.taught_year;
+  return y ? [String(y), hebYear(y)] : null;
+}
+
+/** Rows by teacher, most classes first; the teachers of one class together, then the unnamed. */
+export function byTeacher(ctx: SiteCtx, rows: RecordingDetail[]): { key: string; title: string; rows: RecordingDetail[] }[] {
+  const all = bySpeaker(rows);
+  const one = all.filter(([id, rs]) => id !== null && rs.length === 1);
+  const fold = one.length > 2;
+  const out = all.filter(([id, rs]) => id !== null && !(fold && rs.length === 1)).map(([id, rs]) => ({ key: String(id), title: ctx.speakerHtml(id), rows: sortInClass(rs) }));
+  if (fold) out.push({ key: 'one', title: ctx.b({ en: 'One class each', he: 'שיעור אחד לכל אחד' }), rows: one.flatMap(([, rs]) => rs) });
+  const none = all.find(([id]) => id === null);
+  if (none) out.push({ key: 'none', title: ctx.b({ en: 'Teacher not named', he: 'שם מגיד השיעור לא צוין' }), rows: sortInClass(none[1]) });
+  return out;
+}
 
 /** The categories a set of rows falls in, most rows first. */
 export function teaches(ctx: SiteCtx, rows: RecordingDetail[], max = 3): { label: Bilingual; n: number }[] {

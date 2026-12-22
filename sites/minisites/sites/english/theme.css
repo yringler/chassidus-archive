@@ -172,3 +172,12 @@ ms-player::part(play) { background: var(--wa-color-brand-fill-loud); color: var(
   .t-grid .ms-person-n { font-size: var(--wa-font-size-m); }
   .t-grid .ms-person-meta, .t-grid .ms-person > a > :last-child { font-size: var(--wa-font-size-xs); line-height: 1.4; }
 }
+
+/* This time of year: the months as cards. */
+.yr-months { display: grid; gap: var(--wa-space-m); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); align-items: start; margin-block: var(--wa-space-l); }
+.yr-month { background: var(--wa-color-surface-raised); border: 1px solid var(--wa-color-surface-border); border-block-start: 4px solid var(--wa-color-brand-fill-loud); border-radius: var(--wa-border-radius-l); padding: var(--wa-space-s) var(--wa-space-m); scroll-margin-block-start: 5rem; }
+.yr-month h2 { margin-block: 0 var(--wa-space-2xs); font-size: var(--wa-font-size-l); }
+.yr-month:has(details[open]) { grid-column: 1 / -1; }
+.yr-chips { list-style: none; padding: 0; margin: 0 0 var(--wa-space-xs); display: flex; flex-wrap: wrap; gap: 0.2em var(--wa-space-m); }
+.yr-chips li { margin: 0; }
+.yr-jump { margin-block: var(--wa-space-s); }

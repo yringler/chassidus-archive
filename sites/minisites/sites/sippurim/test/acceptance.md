@@ -16,3 +16,9 @@ Build: `npm run build:mini -- --site sippurim` → selection **742** recordings,
 ## Not done
 
 "Tell me a story" plays a numbered series right through: the hat holds stand-alone stories and whole series, each series one `data-ms-run` block that the shuffle keeps together in part order. (Pipeline d1-6: a series is the rows of one HM class with the same `title_part.stem`, so English stories told in `Part 1`, `Part 2` … go in whole as well, where a stray `Part 11` used to be picked alone.) Tellers with fewer than 3 stories (2) get a card but no page, to stay inside the page estimate.
+
+## The @chassidus channel (2026-12-22, data build `ecb833bca9a7d81a`)
+
+- 1,069 recordings, 421 h (1,075 less 6 stubs); memories 151; `/about/more/` 286 rows on 2 pages; `/english/` 282 on 2.
+- "Tell me a story", pressed 8 times in a browser for each language choice: a different story nearly every time, in the language chosen, all under 40 minutes. `build/test/sippurim.test.ts` checks the whole hat: no memory, nothing of 40 minutes or more.
+- "The Rebbe tells" stays 161 (HM clips only).

@@ -1,6 +1,14 @@
 # transcripts/
 
-Speech models over the archive's audio, to settle what a recording's sound can settle: first **the spoken language of every recording** in every source, then, from the first two minutes, the maamar, parsha, Likkutei Sichos sicha, day and speaker that the catalog lacks. Runs on the owner's Kaggle account (free GPU T4 ×2 and CPU sessions) from scripts here; the models and plan were chosen in [../unified/docs/transcripts-models.md](../unified/docs/transcripts-models.md). Only derived fields and short openings are committed; transcripts stay in the gitignored `raw/`.
+Speech models over the archive's audio, to settle what a recording's sound can settle: first **the spoken language of every recording** in every source, then, from the first two minutes, the maamar, parsha, Likkutei Sichos sicha, day and speaker that the catalog lacks. Runs on the owner's Kaggle account (free GPU T4 ×2 and CPU sessions) from scripts here; the models and plan were chosen in [../unified/docs/transcripts-models.md](../unified/docs/transcripts-models.md). Only derived fields and short openings are committed; full transcripts are kept in R2, with a list of them here ([docs/storage.md](docs/storage.md)).
+
+**Back up all transcripts** to a folder of your own (repeat any time; it fetches only what is new):
+
+```
+python transcripts\scripts\backup.py --to "D:\Transcripts backup"
+```
+
+Also to Google Drive, checking a backup, putting lost files back: [docs/storage.md](docs/storage.md).
 
 | File | What |
 |---|---|
@@ -9,6 +17,9 @@ Speech models over the archive's audio, to settle what a recording's sound can s
 | [docs/openings.md](docs/openings.md) | Pass 2: the rules that read the first 2 minutes (piece, Likkutei Sichos, parsha, day, speaker), with right and wrong examples |
 | [docs/apply.md](docs/apply.md) | Which field of which project each result fills, with counts: the spoken language is applied (2026-12-22, `scripts/lang_apply.py`, with the held rule); the openings are not |
 | [docs/runbook.md](docs/runbook.md) | How to run and resume the passes; the state of each; full transcripts on paid GPUs (cost and time for ~31,700 h) |
+| [docs/storage.md](docs/storage.md) | Full transcripts: in R2, publicly readable, not in git (owner, 2026-12-22); backing up, checking and restoring; layout and file format; the order of steps that keeps them safe; sizes and cost |
+| [data/files/README.md](data/files/README.md) | Columns of `data/files/`, the list of transcripts in R2 |
 | [data/README.md](data/README.md) | Columns of `data/lang/`, `data/openings/`, the summaries |
 | [raw/README.md](raw/README.md) | Recapture rules: the kernel, hosts and rates, windows, output format |
 | `scripts/` | `sources.py` (targets from committed data), `queue_build.py` and `gaps.py` (work lists), `kernel/asr.py` (the Kaggle kernel), `run.py` and `kg.py` (Kaggle runner; token from a file outside the repo), `outputs.py`, `build.py`, `lang_apply.py` (the rule every project build uses to apply the language), the rules `rule_lang.py`, `rule_piece.py`, `rule_ls.py`, `rule_parsha.py`, `rule_day.py`, `rule_speaker.py`, `textnorm.py`, `vocab.py`, tests `test_rules.py`, `bakeoff_eval.py`, `cal2_eval.py`, `apply_counts.py` |
+| `scripts/backup.py`, `scripts/store.py` | The owner's backup script (Python only); packing, uploading and verifying transcripts, with `raw_reader.py` (the runner's format), `fake_r2.py` (a local stand-in for R2) and `test_storage.py` |
