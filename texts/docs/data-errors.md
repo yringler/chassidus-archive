@@ -53,12 +53,17 @@ The recordings of video.chasidut.net and YouTube get their maamar from these sam
 
 otzer's 21 recordings of the four 5675 maamarim keep `year` 5672: it is the year otzer gives the whole hemshech, and a recording says what its source says. The maamar's own year, 5675, is in `pieces/`.
 
+## Old page addresses
+
+The pages of maamarim and sections that were joined, split or renamed no longer exist, and nothing redirects from them (owner, 2026-12-22: no redirects).
+
 ## Still open
+
+The transcripts will probably settle these (owner, 2026-12-22): they are item 1 of [annotations/TODO.md](../../annotations/TODO.md), with the maamarim each could be. 1003182 left this table on 2026-12-22: its title says (הראשון), the first, and that is where it is.
 
 | Recording or id | What is not known |
 |---|---|
 | 48847, 47442, 47949, 45297, 48379 | HM titles them only `Likutei Torah`, and the file names (`001_5_`) say nothing. Each stays with the maamar its opening gave: ושאבתם מים בששון, בהעלותך את הנרות, צו את בני ישראל, וידבר ה׳ and תקעו בחדש שופר. Each of those openings has a second maamar. Somebody has to listen. |
-| 1003182 | otzer's וידבר ה׳ אל משה במדבר סיני, with no א׳ or ב׳: chabad.org lists two of these words in Bamidbar. It stays with the first. |
 | 2212, 1003551–1003553 | ביום השמיני עצרת of Shemini Atzeres: Likkutei Torah has two there and no title says which. No link. |
 | chasidut.net 14810, 14812, 14814, 14815 | אלה מסעי with no number; Masei has three. No maamar is set (they were on the undivided one). |
 | 6482 | HM's באתי לגני of 10 Shevat 5733: which of the two of that year. It stays with מאמר א׳. |

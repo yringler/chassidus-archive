@@ -215,7 +215,7 @@ Results are never overwritten. Code picks the current one by a fixed rule.
 | **Before the freeze** | Five real screens for the owner: a recording, a maamar with three teachers, stories for one date, a daily card, a search. A missing field shows up as soon as someone uses a page |
 | **Freeze, by Dec 27** | Language by language. One that passes starts at once; one that fails waits |
 | **Until Jan 3** | The big run, in the order below |
-| **After Jan 3** | The rest at normal limits; matching; subject reads; pages; pilots of English notes; study guides |
+| **After Jan 3** | The rest at normal limits; matching, with the recordings whose title fits two maamarim ([../TODO.md](../TODO.md)); subject reads; pages; pilots of English notes; study guides |
 
 **Order of the big run.** By subject, because comparison needs every teacher on it:
 

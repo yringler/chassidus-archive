@@ -6,6 +6,7 @@ What we make from the transcripts of the archive's classes: summaries, timed out
 |---|---|
 | [docs/plan.md](docs/plan.md) | The plan: what people get, how the work runs, how it is run again, the order of work, the owner's decisions |
 | [docs/format.md](docs/format.md) | For the agents and scripts that do it: the fields of a result, writing rules, public filter, checks, paths, which result is current. A draft until the test freezes it |
+| [TODO.md](TODO.md) | What waits for the transcripts, or for a person |
 | [docs/runbook.md](docs/runbook.md) | How to run a batch, and the test |
 | [instructions/](instructions/common.md) | What the reading agents are told |
 | [data/test_set.json](data/test_set.json) | The 60 recordings of the test ([data/README.md](data/README.md)) |
