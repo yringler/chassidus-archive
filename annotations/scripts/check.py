@@ -44,7 +44,7 @@ CORE = {
     "card": opt({"title_en": S, "title_he": S, "line_en": S, "line_he": S, "summary_en": opt(S), "summary_he": opt(S),
                  "questions": many({"q_en": S, "q_he": S, "s": N}, 0, 5), "translates": opt(("all", "some", "none")),
                  "assumes": opt(S)}),
-    "covers": many({"s": N, "e": N, "work_heard": S, "place_heard": opt(S), "guess": opt(S),
+    "covers": many({"s": N, "e": N, "work_heard": opt(S), "place_heard": opt(S), "guess": opt(S),
                     "mode": ("reads", "explains", "reviews"), "first_words": opt(S), "last_words": opt(S)}),
     "outline": many({"s": N, "e": N, "kind": KINDS["outline"], "title_en": S, "title_he": S, "gist_en": S, "ideas": L,
                      "on_words": opt(S), "depth": (1, 2, 3), "stands_alone": B}),
@@ -68,6 +68,7 @@ STORY = {"extent": ("full", "brief", "alluded"), "basis": ("was_there", "heard_f
 QUESTION = {"answer": opt(S)}
 ID_RE = re.compile(r"\b(?:rid|yt|cn|gu|ba|mg|zi):\d+|\b(?:piece|work|sec|person|concept|year|cal|genre|parsha|rebbe):[\w\u0590-\u05ff]")
 NEAR = 45            # seconds between a stated time and where the copied words are
+FAR = 180            # the same, when the words were said only once, so there is no doubt where
 GAP = 60             # seconds an outline may leave between two sections
 END_SHARE = 0.05     # some copied words must come from this last part
 SHORT, MEDIUM = 5 * 60, 15 * 60
@@ -137,6 +138,31 @@ def shape(core, items):
     return err
 
 
+def tidy(core, items):
+    """Put right, in place, what code can without guessing, so that no agent is asked to: a quote over 8 words keeps its
+    first 8, "med" is medium, an empty text is null."""
+    def blank(x):
+        for k, v in (x.items() if isinstance(x, dict) else enumerate(x) if isinstance(x, list) else ()):
+            if isinstance(v, str) and not v.strip():
+                x[k] = None
+            blank(v)
+    blank(core)
+    blank(items)
+    for part in ("moments", "citations"):
+        for r in items.get(part) or []:
+            if r.get("conf") == "med":
+                r["conf"] = "medium"
+            kept, n = [], 0
+            for w in (r.get("quote") or "").split():
+                if n + len(T.norm(w)) > 8:
+                    break
+                kept.append(w)
+                n += len(T.norm(w))
+            if kept:
+                r["quote"] = " ".join(kept)
+    return core, items
+
+
 def strings(x, where=""):
     if isinstance(x, str):
         yield where, x
@@ -161,6 +187,8 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
     for where, rows in (("covers", core["covers"]), ("outline", outline), ("moments", items["moments"]),
                         ("flags", items["flags"]), ("garbled", core["quality"]["garbled"])):
         for i, r in enumerate(rows):
+            if end < r["e"] <= end + 60:        # rounded up past the end
+                r["e"] = end
             if not lo - 1 <= r["s"] < r["e"] <= end + 5:
                 err.append(f"{where}[{i}]: {r['s']}-{r['e']} is not a stretch inside {lo:.0f}-{end:.0f}")
     for where, rows in (("citations", items["citations"]), ("mentions", items["mentions"]),
@@ -174,11 +202,13 @@ def check(doc, core, items, lo=0.0, hi=None, window=False):
         for i, r in enumerate(rows):
             n = len(T.norm(r["quote"]))
             at = words.nearest(r["quote"], r["s"])
-            if not 3 <= n <= 8:
+            if not (2 if where == "citations" else 3) <= n <= 8:       # a source's name can be two words
                 err.append(f"{where}[{i}]: quote has {n} words; copy 3 to 8")
             elif at is None:
                 err.append(f"{where}[{i}]: these words are not in the transcript: {r['quote']!r}")
-            elif abs(at - r["s"]) > NEAR:
+            elif abs(at - r["s"]) > NEAR and r["s"] <= at <= r.get("e", 0):
+                last = max(last, at)            # a story whose copied words come from its middle: its start stands
+            elif abs(at - r["s"]) > (FAR if len(words.find(r["quote"])) == 1 else NEAR):
                 err.append(f"{where}[{i}]: the quote is at {at:.0f}, not {r['s']}")
             else:
                 fix[f"{where}[{i}]"] = round(at, 1)
@@ -267,6 +297,7 @@ def main(argv=None):
     with open(a.transcript, "rb") as f:
         doc, _ = T.load(f.read())
     core, items = (T.read_json(p) for p in (a.core, a.items))
+    tidy(core, items)
     err, warn, _ = check(doc, core, items, a.lo, a.hi, a.window)
     for x in err:
         print("ERROR", x)

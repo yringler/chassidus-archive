@@ -171,6 +171,7 @@ def finish(a):
                 continue
             try:
                 core, items = (T.read_json(f) for f in files)
+                C.tidy(core, items)
                 err, warn, fix = C.check(doc, core, items, j["lo"], j["hi"], j["window"] is not None)
             except (ValueError, KeyError, TypeError, AttributeError) as e:
                 err, warn, fix = [f"does not read as JSON of the right form: {type(e).__name__}: {e}"], [], {}

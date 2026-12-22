@@ -129,6 +129,28 @@ class Checker(unittest.TestCase):
             with self.subTest(want):
                 self.assertIn(want, self.errors(change))
 
+    def test_code_puts_small_slips_right(self):
+        core, items = result()
+        items["citations"][0].update(conf="med", guess=" ")
+        items["moments"][0]["quote"] = "soul number1 comes down here in order to make a home"
+        C.tidy(core, items)
+        self.assertEqual(items["moments"][0]["quote"], "soul number1 comes down here in order to")
+        self.assertEqual((items["citations"][0]["conf"], items["citations"][0]["guess"]), ("medium", None))
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+
+    def test_words_said_once_settle_the_time(self):
+        core, items = result()
+        items["moments"][0].update(s=150, e=170)                 # the words are at 13
+        err, _, fix = C.check(doc(), core, items)
+        self.assertEqual(err, [])
+        self.assertAlmostEqual(fix["moments[0]"], 13, delta=2)
+        items["moments"][0].update(s=0, e=1200, quote="soul number50 comes")
+        err, _, fix = C.check(doc(), core, items)
+        self.assertEqual((err, "moments[0]" in fix), ([], False))
+        core["outline"][-1]["e"] = 1230
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        self.assertEqual(core["outline"][-1]["e"], 1200)
+
     def test_short_recordings(self):
         d = doc(3)
         core, items = result(0, 180)
