@@ -11,9 +11,10 @@ instance alone (r2temp.py), nothing else in the bucket.
               when R2 answers with the MD5 of what was sent
   hb          every 30 s {"t", "stage", "done", "audio_s", "work_s", "parts", "pieces", "queued", "err", "gpu"}
 
-The controller destroys the instance once it has published what was sent. When no controller is there, the instance destroys itself
-(with the key Vast puts in every container for that): `linger_s` after everything was sent, after `starve_s` without work, and
-in any case at its hard limit, by the separate timer the start script set first.
+The controller destroys the instance once it has published what was sent. When no controller is there, the instance ends itself
+after `starve_s` with no new work and no result: it finishes, sends everything, waits `linger_s` more, and destroys itself (with the
+key Vast puts in every container for that). As long as something could not be sent it stays, until its hard limit, which a
+separate timer keeps that the start script set first.
 Python's standard library only.
 """
 import gzip
@@ -241,11 +242,17 @@ class Agent:
                     self.start_worker()
                     self.sleep(5)
                     continue
-            if self.stage == "working" and not self.end and now - self.last_piece > self.b["starve_s"] and \
-                    self.done >= self.queued:
-                log("no work and no word from the controller")
+            quiet = now - max(self.last_piece, self.last_row or 0, self.work_t0 or 0)
+            if self.stage == "working" and not self.end and quiet > self.b["starve_s"]:
+                log("no results and no new work for a while: ending")
                 self.end = True
+                os.makedirs(os.path.join(self.base, "queue"), exist_ok=True)
                 open(os.path.join(self.base, "queue", "END"), "w").close()
+            if self.stage == "working" and self.end and not over and quiet > self.b["starve_s"] * 2:
+                self.err = "the worker hung: " + self.worker_tail()
+                self.stage = "worker failed"                # what it has not done goes back to the controller
+                self.worker.kill()
+                self.heartbeat()
             if over and clear:
                 if self.stage == "working":
                     self.stage = "finished"

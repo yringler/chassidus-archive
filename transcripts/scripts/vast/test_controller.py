@@ -142,7 +142,7 @@ class Host:
             self.todo += [(r["qid"], m, r["dur"]) for r in p["rows"] for m in r["models"]]
             self.end = self.end or p["end"]
             self.pieces += 1
-        while self.todo and self.at + self.todo[0][2] / self.x <= self.w.now:
+        while self.todo and self.at + self.todo[0][2] / self.x <= self.w.now and self.w.now - self.born < self.odd.get("hangs", 1e12):
             q, m, d = self.todo.pop(0)
             self.at += d / self.x
             if q in self.odd.get("fetch_fails", ()):
@@ -403,7 +403,7 @@ class KillAndResume(Case):
 
 class Trouble(Case):
     def test_hosts_that_fail(self):
-        for name, odd in (("dies", {"dies": 700}), ("falls silent", {"mute": 600}), ("never ready", {"never_ready": True, "err": "pip"}),
+        for name, odd in (("dies", {"dies": 700}), ("hangs", {"hangs": 400}), ("falls silent", {"mute": 600}), ("never ready", {"never_ready": True, "err": "pip"}),
                           ("sends garbage", {"garbage": True}), ("slow", {"x": 40.0})):
             with self.subTest(name):
                 self.tearDown()
@@ -698,6 +698,26 @@ class Agent(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(a.run(), "everything sent, controller silent")
         self.assertLess(self.now[0], 1000 + 600 + 600 + 60)
+
+    def test_a_hung_worker_does_not_keep_it_alive(self):
+        a = self.agent()
+        a.stage, a.queued, dead = "working", 5, []
+        a.worker = types.SimpleNamespace(poll=lambda: -9 if dead else None, kill=lambda: dead.append(1))
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(a.run(), "everything sent, controller silent")
+        self.assertIn("hung", json.loads(self.net["hb"])["err"])
+        self.assertLess(self.now[0], 1000 + 1200 + 600 + 60)
+
+    def test_unsent_results_keep_it_alive(self):
+        a = self.agent()
+        a.stage = "working"
+        a.b["limit_epoch"] = 9000.0
+        a.worker = types.SimpleNamespace(poll=lambda: 0 if a.end else None)
+        open(os.path.join(self.tmp, "DONE"), "w").close()
+        self.write("bulk.jsonl", {"qid": "rid:1", "model": "he", "dur": 60})
+        self.fail_puts = 10 ** 6
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(a.run(), "limit")
 
     def test_stream_rows(self):
         q = os.path.join(self.tmp, "queue")

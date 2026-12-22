@@ -72,6 +72,7 @@ MAX_LIFE_S = 11 * 3600   # an instance's own hard limit
 MIN_LIFE_S = 40 * 60     # renting for less is not worth the start-up
 BOOT_S = 900             # from renting to the first sign of work
 SILENT_S = 720           # without a heartbeat an instance is given up
+STUCK_S = 1800           # with work and without any result likewise
 STOCK_H = 6.0            # hours of work kept ahead of every instance, so it works on while no controller is awake
 PIECES, PARTS = 90, 900  # addresses an instance is given
 TRIES = 3                # times a row may fail before it is set aside
@@ -608,6 +609,13 @@ class Controller:
         except (ValueError, TypeError, AttributeError):
             return {"t": 0.0, "stage": "", "audio_s": 0.0, "work_s": 0.0, "parts": 0, "err": ""}
 
+    @staticmethod
+    def stuck(b, hb, now):
+        """No new result since STUCK_S, as far as the heartbeats tell (they go on while a worker hangs)."""
+        if b.get("mark", [None])[0] != [hb["audio_s"], hb["parts"]]:
+            b["mark"] = [[hb["audio_s"], hb["parts"]], hb["t"] or now]
+        return hb["t"] - b["mark"][1] > STUCK_S
+
     def care_one(self, slot, b, live, now):
         hb, i = self.heartbeat(slot), live.get(b["iid"])
         if hb["stage"] and hb["stage"] != "setup":
@@ -633,6 +641,10 @@ class Controller:
             self.finish(slot, "did not get ready", bad=True)
         elif b["st"] == "working" and quiet > SILENT_S:
             self.finish(slot, "silent", bad=True)
+        elif b["st"] == "working" and b["has"] and not hb["stage"].startswith(("finished", "at its", "worker f")) and \
+                self.stuck(b, hb, now):
+            self.error("an instance gives no results", hb["err"])
+            self.finish(slot, "stuck", bad=True)
         elif hb["stage"] in ("finished", "worker failed", "at its time limit"):
             if b["parts"] >= hb["parts"]:              # all it sent is published
                 if hb["stage"] == "worker failed":

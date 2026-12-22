@@ -4,7 +4,6 @@
     python -P transcripts/scripts/vast/bulk_queue.py write OUT.jsonl [--first held,settle,priority,...] [--hours N]
                                                      [--not-host media.heichalapp.com]
     python -P transcripts/scripts/vast/bulk_queue.py named OUT.jsonl.gz --run r1    # a named bulk run's queue (controller.py)
-    python -P transcripts/scripts/vast/bulk_queue.py split QUEUE.jsonl --machines 4   # QUEUE.1.jsonl ... and plan.1.json ...
 
 Reads committed data only. A recording is counted once: tier-A cluster members other than the canonical one,
 gurari files that are an HM row, chasidut and channel stubs, deleted items and copies are left out (the sites'
@@ -22,14 +21,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-sys.path.insert(0, HERE)
-import plan as P  # noqa: E402
 import sources  # noqa: E402
 
-# The recommended settings (docs/vast.md) and each server's request limit for the whole run, all machines together
-BULK = {"name": "bulk", "procs": 1, "prep": 4, "repair": True, "align": True}
-HOST_LIMIT = {"media.heichalapp.com": 1.0, "us-east-1.linodeobjects.com": 2.0, "otzerhachassidus.com": 0.5,
-              "chassidus.torahlearningtools.com": 10.0, "anchor.fm": 1.0, "audio.zichronos.app": 1.0}
 
 ORDER = ["held", "settle", "priority", "open_lang", "yi", "he", "en"]
 
@@ -111,13 +104,6 @@ def sort_queue(rs, first=ORDER):
     return sorted(rs, key=lambda r: (pos.get(r["why"], len(first)), r["rank"], r["qid"]))
 
 
-def split(rs, n):
-    """[(rows, plan)] for n machines: the queue shared evenly by hours, in its order, and each server's limit divided."""
-    plan = {"mode": "bulk", "fetch_threads": 6, "ahead": 16, "configs": [BULK],
-            "host_rate": {h: round(v / n, 3) for h, v in HOST_LIMIT.items()}}
-    return [(part, plan) for part in P.shard(rs, [1] * n)]
-
-
 def stats(rs):
     h = lambda xs: round(sum(x["dur"] or 0 for x in xs) / 3600)  # noqa: E731
     gb = lambda xs: round(sum(x["bytes"] or 0 for x in xs) / 1e9)  # noqa: E731
@@ -155,25 +141,13 @@ def named(run):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["stats", "write", "split", "named"])
+    ap.add_argument("cmd", choices=["stats", "write", "named"])
     ap.add_argument("--run", default="r1", help="named: r1 or hm")
     ap.add_argument("out", nargs="?")
-    ap.add_argument("--machines", type=int, default=4)
     ap.add_argument("--first", help="comma list: only these reasons, in this order")
     ap.add_argument("--hours", type=float, help="stop after this many audio hours")
     ap.add_argument("--not-host", default="", help="comma list of servers to leave out")
     a = ap.parse_args()
-    if a.cmd == "split":
-        with open(a.out, encoding="utf-8") as f:
-            rs = [json.loads(x) for x in f if x.strip()]
-        for i, (part, plan) in enumerate(split(rs, a.machines), 1):
-            q, p = re.sub(r"\.jsonl$", f".{i}.jsonl", a.out), os.path.join(os.path.dirname(a.out), f"plan.{i}.json")
-            with open(q, "w", encoding="utf-8", newline="\n") as f:
-                f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in part)
-            with open(p, "w", encoding="utf-8") as f:
-                json.dump(plan, f, indent=1)
-            print(q, len(part), "rows", round(sum(r["dur"] or 0 for r in part) / 3600, 1), "h")
-        return
     if a.cmd == "named":
         with open(a.out, "wb") as f:
             f.write(gzip.compress(lines(named(a.run)), 9, mtime=0))
