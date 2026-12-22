@@ -9,7 +9,7 @@
     "/wechter/404.html",
     "/wechter/about/"
    ],
-   "pages": 412
+   "pages": 409
   },
   {
    "href": "/likkutei-torah/",
@@ -190,14 +190,6 @@
    "from": [
     "/wechter/likkutei-torah/",
     "/wechter/parsha/vaeschanan/"
-   ],
-   "pages": 2
-  },
-  {
-   "href": "/likkutei-torah/lt/vayikra/",
-   "from": [
-    "/wechter/likkutei-torah/",
-    "/wechter/parsha/ki-savo/"
    ],
    "pages": 2
   },
@@ -1027,7 +1019,7 @@
     "/wechter/404.html",
     "/wechter/about/"
    ],
-   "pages": 412
+   "pages": 409
   }
  ],
  "archive_rows": {

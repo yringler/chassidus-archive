@@ -58,9 +58,26 @@ import archive_rules as AR  # noqa: E402
 DIBUR_WORKS = ('torah_or', 'likkutei_torah')     # works whose maamarim are placed within the item's section
 UNDATED_WORKS = ('or_hatorah',)                       # works read the same way, within the section when there is one
 REBBE_FIRST_YEAR = 5711                               # the Rebbe's first maamar (Basi LeGani 5711)
-PART_SUFFIX = re.compile(r'\d+|[א-ט]|ה[א-ט]')                 # unified's part suffix on a piece sid
+PART_SUFFIX = re.compile(r'\d+|[א-דו-ט]|ה[א-ט]')              # unified's part suffix on a piece sid ('וידבר_ה' is ה')
+LABEL_TAIL = re.compile(r'\(([^()]*)\)\s*$')
+_NTH = {'א': 1, 'ב': 2, 'ג': 3, 'הראשון': 1, 'השני': 2, 'השלישי': 3}
+TITLE_NTH = re.compile(r"\(\s*(ה?[אבג]|הראשון|השני|השלישי)'?\s*\)|(?<![א-ת])מאמר\s+(ה?[אבג])(?![א-ת\"])|"
+                       r"(?<![א-ת])(ה[בג])'|(?<![א-ת])(השני|השלישי)(?![א-ת])")
 AMBIGUOUS = ('', [], None)                            # several pieces fit equally
 REBBE_OWNERS = ('rebbe', 'rayatz', 'rashab', 'maharash', 'tzemach_tzedek', 'admur_haemtzai', 'admur_hazaken')
+
+
+def ordinal(text):
+    """1, 2 or 3 for a maamar's number: 'ב', "הב'", 'השני'; else None."""
+    t = (text or '').strip().rstrip("'")
+    return _NTH.get(t) or (_NTH.get(t[1:]) if len(t) == 2 and t[0] == 'ה' else None)
+
+
+def title_ordinal(title):
+    """The number a title gives its maamar among those of one opening: '(ב)', "הב'", 'מאמר ב', 'השני'. A bare letter
+    is not read: 'חלק ב' and 'שיעור ב' number the class."""
+    m = TITLE_NTH.search((title or '').replace('׳', "'"))
+    return ordinal(next(g for g in m.groups() if g)) if m else None
 
 
 class Placer:
@@ -76,6 +93,9 @@ class Placer:
         self.sec_ord = {r['sid']: r.get('ord') for r in subject_rows if r['facet'] == 'section'}
         self.parshiyos = {r['sid'][7:] for r in subject_rows if r['facet'] == 'parsha'}
         self.alias = {}
+        self.nth = {}                                       # piece sid -> 1, 2, 3: '(ב)' in its label or its sid
+        self.split = set()                                  # pieces unified split off by hand (label_method override)
+        self.want = None                                    # the number the item's title gives the maamar
         self.by_owner = collections.defaultdict(list)       # (owner, year) -> [(sid, words, section)]
         for p in piece_rows:
             for a in p.get('alias_sids') or []:
@@ -84,9 +104,16 @@ class Placer:
             if owner == 'likkutei_sichos':
                 continue
             lab = AR.dibur_words(p['label_he'] or '', marked=False)
-            words = lab if len(lab) >= len(w.split('_')) else w.split('_')
+            m = LABEL_TAIL.search(p['label_he'] or '')
+            # 'מים רבים (תולדות)': the bracket tells the piece apart (unified overrides/pieces.json), no word of it
+            words = lab if len(lab) >= len(w.split('_')) or m and p.get('label_method') == 'override' else w.split('_')
             if len(words) > 1 and PART_SUFFIX.fullmatch(words[-1]):
                 words = words[:-1]          # 'חייב_אינש_א', '_2': a part of the maamar, not a word of its opening
+            n = ordinal(m.group(1)) if m else ordinal(w.rsplit('_', 1)[-1]) if '_' in w else None
+            if n:
+                self.nth[p['sid']] = n
+            if p.get('label_method') == 'override':
+                self.split.add(p['sid'])
             self.by_owner[(owner, int(year))].append((p['sid'], words, p.get('section') or None))
         self.minted = {}                     # sid -> {sid, owner, year, section, parent_sid, words: Counter, items}
         self.mint_scope = collections.defaultdict(list)     # (owner, year, section) -> [sid]
@@ -160,7 +187,10 @@ class Placer:
             scope = secs[0] if len(secs) == 1 else None
             # pieces filed in the item's section first, then those unified files under no parsha (a sefer section
             # or none): 'שבת שבתון' is under sec:likkutei_torah:sefer_devarim, 'מים רבים' under sefer_bereishis
-            cands = [c for c in self.by_owner[(owner, 0)] if scope is None or c[2] == scope]
+            # (a numbered piece with no section too: 'אלה מסעי (א)' has none, and beside only (ג) a title that gives no
+            # number would seem to name (ג))
+            cands = [c for c in self.by_owner[(owner, 0)]
+                     if scope is None or c[2] == scope or c[2] is None and c[0] in self.nth]
             wider = [c for c in self.by_owner[(owner, 0)]
                      if scope is not None and (c[2] is None or c[2].startswith(f'sec:{owner}:sefer_'))]
             parent = scope or (f'work:{owner}' if owner in UNDATED_WORKS else None)
@@ -176,6 +206,7 @@ class Placer:
             cands, wider = self.by_owner[(owner, year)], []
             ysec = f'sec:sefer_hamaamarim:{owner}:{year}'
             parent = ysec if ysec in self.known else f'rebbe:{owner}'
+        self.want = title_ordinal(title)
         mint = None
         for text, marked, how in ((sub_name, True, 'dibur_subcategory'), (sub_name, False, 'dibur_subcategory'),
                                   (title, True, 'dibur_title')):
@@ -230,7 +261,9 @@ class Placer:
         target = hit[2]
         holiday = scope.rsplit(':', 1)[1] not in self.parshiyos
         sk = self.U.N.label_skel
-        named = f' {sk(self.label.get(target) or "")} ' in f' {sk(title)} ' and len(sk(self.label.get(target) or '')) >= 2
+        # before the ד"ה: in 'פרשת כי תבוא דה ויקרא אל משה' ויקרא is the maamar's word, not its parsha
+        before = AR.DIBUR_MARK.split(self.U.N.unify_quotes(title or ''))[0]
+        named = f' {sk(self.label.get(target) or "")} ' in f' {sk(before)} ' and len(sk(self.label.get(target) or '')) >= 2
         a, b = self.sec_ord.get(scope), self.sec_ord.get(target)
         near = target.rsplit(':', 1)[1] in self.parshiyos and not holiday and a is not None and b is not None and \
             abs(a - b) == 1
@@ -246,10 +279,24 @@ class Placer:
             elif k and k == top:
                 best.append(c)
         if len(best) > 1:
+            # 2026-12-22: two maamarim of one section open alike and unified has each as its own piece: the title's
+            # number decides ('אלה מסעי מאמר ב', 'צו את בני ישראל (הב')'); without one, the piece unified leaves the
+            # unnumbered recordings on, that is, the one not split off by hand
+            nth = [c for c in best if self.want and self.nth.get(c[0]) == self.want]
+            if len(nth) == 1:
+                return nth[0]
+            base = [c for c in best if c[0] not in self.split]
+            if len(base) == 1 and not self.want:
+                return base[0]
             # unified splits some maamarim into parts ('אני לדודי (א)', '(ב)', 'חייב אינש (2) סיכום'): of the tied
             # pieces, the one whose sid is its own words with no part suffix is the maamar
             plain = [c for c in best if c[0].split(':', 3)[3] == '_'.join(c[1])]
-            if len(plain) == 1:
+            # of two such, the one with no word the title lacks ('אני לדודי', not 'אני לדודי השני'); 'ששת ימים' fits
+            # neither 'ששת ימים תאכל' nor 'ששת ימים השלישי' better, so it stays ambiguous
+            exact = [c for c in plain if len(c[1]) <= top]
+            if len(exact) == 1:
+                return exact[0]
+            if len(plain) == 1 and not ordinal(plain[0][1][-1]):
                 return plain[0]
             self.tied = best
             return AMBIGUOUS

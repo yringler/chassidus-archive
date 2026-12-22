@@ -35,7 +35,8 @@ STAGES = ('speakers', 'subjects', 'clusters', 'matches', 'class_matches', 'serie
           'recordings', 'flags', 'review', 'transcripts', 'summary')
 
 # Override files, in the SPEC section 5 order. data/overrides/<name>.json, split as <name>-NN.json.
-OVERRIDE_NAMES = ('speakers', 'attributions', 'subjects', 'matches', 'clusters', 'language', 'pieces')
+OVERRIDE_NAMES = ('speakers', 'attributions', 'subjects', 'matches', 'clusters', 'language', 'pieces',
+                  'recordings')
 DECISION_FIELDS = ('key', 'decision', 'by', 'note')
 
 # data/ paths the build never writes: hand-edited inputs and label_queue.py's output.

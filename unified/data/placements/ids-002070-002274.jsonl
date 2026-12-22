@@ -102,7 +102,7 @@
 {"rid":2173,"class_uid":29277,"class_ord":2,"class_method":"hm_primary","series_pos":2,"series_ids":[29277],"series_ids_method":{"29277":"own"},"course_id":73898112302,"course_method":"piece"}
 {"rid":2174,"class_uid":29277,"class_ord":3,"class_method":"hm_primary","series_pos":3,"series_ids":[29277],"series_ids_method":{"29277":"own"},"course_id":73898112302,"course_method":"piece"}
 {"rid":2175,"class_uid":32846,"class_ord":2,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":496147017661,"course_method":"piece"}
-{"rid":2176,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":559106950298,"course_method":"piece"}
+{"rid":2176,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":345235063964,"course_method":"piece"}
 {"rid":2177,"class_uid":30657,"class_ord":4,"class_method":"hm_only","series_pos":4,"series_ids":[30657],"series_ids_method":{"30657":"own"},"course_id":446849882538,"course_method":"piece"}
 {"rid":2178,"class_uid":54831,"class_ord":3,"class_method":"hm_only","series_pos":3,"series_ids":[54831],"series_ids_method":{"54831":"own"},"course_id":601160864542,"course_method":"work_year"}
 {"rid":2179,"class_uid":54831,"class_ord":4,"class_method":"hm_only","series_pos":4,"series_ids":[54831],"series_ids_method":{"54831":"own"},"course_id":601160864542,"course_method":"work_year"}
@@ -138,7 +138,7 @@
 {"rid":2209,"class_uid":19243,"class_ord":9,"class_method":"hm_primary","series_pos":null,"series_ids":[1005595],"series_ids_method":{"1005595":"cluster"},"course_id":null,"course_method":null}
 {"rid":2210,"class_uid":19243,"class_ord":10,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":2211,"class_uid":19243,"class_ord":40,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
-{"rid":2212,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":1094733541321,"course_method":"piece"}
+{"rid":2212,"class_uid":null,"class_ord":null,"class_method":null,"series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":793195020968,"course_method":"piece"}
 {"rid":2213,"class_uid":19243,"class_ord":38,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":2214,"class_uid":19243,"class_ord":21,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}
 {"rid":2215,"class_uid":19243,"class_ord":32,"class_method":"hm_primary","series_pos":null,"series_ids":null,"series_ids_method":null,"course_id":null,"course_method":null}

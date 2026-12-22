@@ -5,17 +5,17 @@
  "sorted_by":"ser_id",
  "shard_rows":200,
  "rows":869,
- "bytes":962292,
+ "bytes":962311,
  "fields":[
   "ser_id","src","speaker_id","work","section_scope","label","hm_category_id","otzer_shiur_ids_count","units","recordings","hours","lang","path","series_no","series_note","name","name_method","series_method","mirror_of","mirror_method",
   "start_section","end_section","sections_covered","span_recordings","span_method","series_ord","series_ord_method","series_pos_method"
  ],
  "built_by":"scripts/recordings.py via scripts/build.py",
  "shards":[
-  {"file":"ids-000525-030641.jsonl","rows":200,"key_min":525,"key_max":30641,"bytes":233093,"sha256":"0d7fd1ddb9ea6671db8c68c124ed3901187ad5407a6872d0d08d023060601c7e"},
+  {"file":"ids-000525-030641.jsonl","rows":200,"key_min":525,"key_max":30641,"bytes":233094,"sha256":"9f73468b046717aba96d2714c8cb6f4f7b621108fe58f7943e5d076d54b7d154"},
   {"file":"ids-030642-032478.jsonl","rows":199,"key_min":30642,"key_max":32478,"bytes":260864,"sha256":"41eee1701621e5ba802f4a1eb844d190f57d95a8564800999f8a5056fd26e59b"},
-  {"file":"ids-032481-063368.jsonl","rows":200,"key_min":32481,"key_max":63368,"bytes":251828,"sha256":"fc1c01a86592295ed3ed65d9c80f0a9755bfbab90205cb5fd77da01c908d98ba"},
-  {"file":"ids-063369-1009265.jsonl","rows":200,"key_min":63369,"key_max":1009265,"bytes":164593,"sha256":"bb4a34bd179c020811034de4f40359428c28eb590c60bd7a358704a8810ebb78"},
-  {"file":"ids-1009268-734520077.jsonl","rows":70,"key_min":1009268,"key_max":734520077,"bytes":51914,"sha256":"e06b98e0f2dacfe974d58ed60d5339cf9b09ff44e2a7e4d09a1b25a5a9c1bc1d"}
+  {"file":"ids-032481-063368.jsonl","rows":200,"key_min":32481,"key_max":63368,"bytes":251846,"sha256":"23c10a34e09a224fcc32567c350efe3a00891891d1ef815a66b8204dc0c8cb38"},
+  {"file":"ids-063369-1009265.jsonl","rows":200,"key_min":63369,"key_max":1009265,"bytes":164593,"sha256":"34eafd6b6749a0ae62c96dc6be00e8d0205a9e9d97612b10e1989dc2734382f5"},
+  {"file":"ids-1009268-734520077.jsonl","rows":70,"key_min":1009268,"key_max":734520077,"bytes":51914,"sha256":"1e2bc36525be5c488c68459562fd78e5cba270cb75fbf0c4a10cd17da963e575"}
  ]
 }

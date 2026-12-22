@@ -9,7 +9,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 481
+   "pages": 479
   },
   {
    "href": "/farbrengen/",
@@ -453,6 +453,13 @@
    "pages": 1
   },
   {
+   "href": "/maamarim/m/99df57f889/",
+   "from": [
+    "/moadim/09-06/maamar/likkutei-torah/99df57f889/"
+   ],
+   "pages": 1
+  },
+  {
    "href": "/maamarim/m/9ca65a92c6/",
    "from": [
     "/moadim/03-25/maamar/torah-or/9ca65a92c6/"
@@ -574,13 +581,6 @@
    "pages": 1
   },
   {
-   "href": "/maamarim/m/d13381d4ee/",
-   "from": [
-    "/moadim/01-01/maamar/sefer-hamaamarim/d13381d4ee/"
-   ],
-   "pages": 1
-  },
-  {
    "href": "/maamarim/m/d2f8009706/",
    "from": [
     "/moadim/01-01/maamar/likkutei-torah/d2f8009706/"
@@ -651,13 +651,6 @@
     "/moadim/07-11/maamar/sefer-hamaamarim/e7182210e6/"
    ],
    "pages": 2
-  },
-  {
-   "href": "/maamarim/m/eae44e67a1/",
-   "from": [
-    "/moadim/09-06/maamar/likkutei-torah/eae44e67a1/"
-   ],
-   "pages": 1
   },
   {
    "href": "/maamarim/m/eb01b37189/",
@@ -1031,7 +1024,7 @@
     "/moadim/01-01/",
     "/moadim/01-01/classes/"
    ],
-   "pages": 481
+   "pages": 479
   }
  ],
  "archive_rows": {

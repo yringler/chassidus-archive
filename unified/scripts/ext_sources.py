@@ -99,7 +99,7 @@ ABBREV = {'יוט': 'יום טוב', 'רה': 'ראש השנה', 'להע': 'לה�
           'אר': 'אמר ר', 'תר': 'תנו רבנן'}         # d1-8: chabad.org's Melukat titles `א"ר אושעיא`, `ת"ר מצות`
 NAME = {'ה', 'הוי', 'הויה', 'השם', 'הוייה', 'יהוה', 'הוית'}
 FINAL = str.maketrans('ךםןףץ', 'כמנפצ')
-_YEAR_SPECIAL = {'העתר': 5675, 'שית': 5710, 'רצב': 5692, 'רצג': 5693, 'צבר': 5692}
+_YEAR_SPECIAL = {'העתר': 5675, 'עתרו': 5676, 'שית': 5710, 'רצב': 5692, 'רצג': 5693, 'צבר': 5692}
 HEB = re.compile('[א-ת]')
 
 
@@ -143,6 +143,7 @@ def ext_year(text):
     """The Hebrew year a list heading names (5xxx), or None: N.find_year with punctuation stripped, then the
     spellings it does not read (`העת"ר` = 5675, `ה'שי"ת` = 5710, the Rayatz `צב"ר`, `רצ"ג`)."""
     t = re.sub(r'[.,;:()\[\]]', ' ', N.unify_quotes(N.strip_marks(text or '')))
+    t = re.sub(r'(?<!\S)ש"ת(?=\s+\S)', ' ', t)          # 2026-12-22: `ש"ת, עתר"ו`: Shabbos Teshuvah, not 5700
     y = N.find_year(t)
     if y:
         return y
@@ -674,6 +675,10 @@ class Matcher:
                     if self.parsha_of_section.get(self.e[k]['section_he'] or '') in parshas}
             if keep:
                 hits = keep
+        if len(hits) > 1 and 'sefer_hamaamarim_melukat' in works:
+            # 2026-12-22: `זאת חוקת` 5729 was said twice (Parshas Parah and Chukas); Melukat has one of them
+            keep = {r: k for r, k in hits.items() if r in self.by_book['sefer_hamaamarim_melukat']}
+            hits = keep or hits
         if len(hits) > 1 and nth:
             # one opening twice in one parsha (`צו את בני ישראל` (א) and (ב)): the piece's (א)/(ב) picks by order
             ks = sorted(hits.items(), key=lambda rk: (self.e[rk[1]]['section_he'] or '', self.e[rk[1]]['ord']))
@@ -682,6 +687,11 @@ class Matcher:
         if len(hits) != 1:
             return None
         r, k = next(iter(hits.items()))
+        sec = self.parsha_of_section.get(self.e[k]['section_he'] or '')
+        if parshas and sec and sec not in parshas and self.e[k]['book'] in ('torah_or', 'likkutei_torah'):
+            # 2026-12-22: the one maamar of these words is another parsha's (Torah Or `להבין ביאור הדברים` of
+            # Toldos is not Ki Sisa's): the list does not have this one under its opening
+            return None
         return r, k, self.method(k)
 
 
@@ -705,12 +715,23 @@ def run(ctx):
             e['parsha'] = [f"parsha:{x['parsha']}"] if x.get('parsha') else []
         entries[k] = e
     G, n_link = link(entries)
+    by_ext = {f"{e['src']}:{e['ext_id']}": k for k, e in entries.items()}
+    by_hand = {}                                       # overrides/pieces.json `ext`: canonical sid -> entry key
     parsha_of_section = {}
     for e in entries.values():
         if e['book'] in ('torah_or', 'likkutei_torah') and e['section_he']:
-            p = V.parsha_alias.get(N.norm(re.sub(r'\s*\(.*$', '', e['section_he'])))
+            p = V.parsha_alias.get(N.norm(re.sub(r'\s*\(.*$|\s+הוספות$', '', e['section_he'])))
             if p:
                 parsha_of_section[e['section_he']] = f'parsha:{p}'
+    for s, xs in st['ext_by_hand'].items():
+        gone = [x for x in xs if x not in by_ext]
+        if gone:
+            raise ValueError(f'overrides/pieces.json {s}: no external entry {gone}')
+        for x in xs[1:]:                               # several entries: the lists' names for one maamar
+            G.join(by_ext[xs[0]], by_ext[x], 'by_hand')
+        if s not in st['canon_of']:
+            raise ValueError(f'overrides/pieces.json {s}: no recording carries this piece')
+        by_hand[st['canon_of'][s]] = by_ext[xs[0]]
     M = Matcher(entries, G, parsha_of_section)
 
     # ---- before
@@ -736,7 +757,9 @@ def run(ctx):
     placed_piece = {}                                  # canonical sid -> (root, entry key, method)
     for c, pr in sorted(pieces0.items()):
         hit = None
-        if pr['list_ref']:
+        if c in by_hand:
+            hit = (G.find(by_hand[c]), by_hand[c], M.method(by_hand[c]))
+        elif pr['list_ref']:
             h, key = pr['list_ref'].split(':', 1)[1].split('/')
             x = xw.get((h, key))
             if x and x['match'] in ('same', 'probable') and len(x['toc_no']) == 1:
@@ -745,7 +768,10 @@ def run(ctx):
                     hit = (G.find(k), k, 'toc_number')
         if not hit:
             members = groups0[st['J'].find(c)]
-            wl = [owords(pr['label_he'].split(' - ')[0])] + \
+            # a label given in overrides/pieces.json may end in the parsha that tells it apart: `מים רבים (תולדות)`
+            tail = r'\s*\([^()]*\)\s*$' if st['split'].get(c) else r'$^'
+            wl = [owords(pr['label_he'].split(' - ')[0]),
+                  owords(re.sub(tail, '', pr['label_he'].split(' - ')[0]))] + \
                  [owords(m.split(':', 3)[3].replace('_', ' ')) for m in [c] + [m for m in members if m != c]]
             works = [pr['work']] if pr['work'] else []
             own = c.split(':')[1]

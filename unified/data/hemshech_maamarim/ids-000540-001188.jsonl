@@ -195,6 +195,6 @@
 {"rid":1183,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"veeileh-shemos","method":"opening","matched":"^ואלה שמות"}
 {"rid":1184,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"veeileh-shemos","method":"opening","matched":"^ואלה שמות"}
 {"rid":1185,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"veeileh-shemos","method":"opening","matched":"^ואלה שמות"}
-{"rid":1186,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"veeileh-shemos","method":"opening","matched":"^וידבר אלקים"}
-{"rid":1187,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"veeileh-shemos","method":"opening","matched":"^וידבר אלקים"}
-{"rid":1188,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"veeileh-shemos","method":"opening","matched":"^וידבר אלקים"}
+{"rid":1186,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"vayedaber-elokim","method":"opening","matched":"^וידבר אלקים(?! את)"}
+{"rid":1187,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"vayedaber-elokim","method":"opening","matched":"^וידבר אלקים(?! את)"}
+{"rid":1188,"hemshech":"ayin-beis","work":"work:hemshech_ayin_beis","maamar":"vayedaber-elokim","method":"opening","matched":"^וידבר אלקים(?! את)"}

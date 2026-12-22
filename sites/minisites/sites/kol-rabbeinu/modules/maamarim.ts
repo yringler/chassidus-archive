@@ -41,7 +41,7 @@ const maamarim: ModuleDef = {
       const inner = gs.map((g) => {
         const y = g.group;
         const h = `<h3 class="ms-subhead" id="${y !== null ? `y${y}` : 'y-none'}">${y !== null ? yearHtml(y) : pair('Year unknown', 'שנה לא ידועה')} <span class="ms-n">${g.rows.length}</span></h3>`;
-        const list = ctx.list(g.rows, { x: (r) => (classesHref(ctx, r) ? ['Classes on it ↓', 'יש שיעורים עליו ↓'] : null), toolbar: false, cls: 'ms-list-c' });
+        const list = ctx.list(g.rows, { x: (r) => (classesHref(ctx, r) ? ['Classes on it ↓', 'יש שיעורים עליו ↓'] : null), toolbar: false, cls: 'ms-list-c', oneSpeaker: true });
         return `${h}${list}${bridgeHtml(ctx, g.rows)}`;
       }).join('');
       return group(label, inner, { id: `y-${k}`, count: gs.reduce((n, g) => n + g.rows.length, 0), level: 2, open: false });

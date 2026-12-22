@@ -5,19 +5,19 @@
  "sorted_by":"key",
  "shard_rows":200,
  "rows":1266,
- "bytes":994811,
+ "bytes":997101,
  "fields":[
   "key","sid","label_he","rebbe","work","work_method","year","year_method","kind","list_ref","alias_sids","alias_methods","hm_recordings","otzer_recordings","sid_method","work_list","volume","volume_method","ext_section","ext_ord",
   "ext_ord_method","ext_url","ext_refs","label_method","label_en","label_en_method","rebbe_method","section","section_method","ord","ord_method"
  ],
  "built_by":"scripts/ext_sources.py via scripts/build.py",
  "shards":[
-  {"file":"ids-1211697042-174049310816.jsonl","rows":200,"key_min":1211697042,"key_max":174049310816,"bytes":160472,"sha256":"6fb61e001524075c943636968f97fa98b9cf801ab90d85c4dcab5ae2ae0c30d0"},
-  {"file":"ids-174367185019-343746837171.jsonl","rows":200,"key_min":174367185019,"key_max":343746837171,"bytes":157272,"sha256":"1b16120c8c458b4f17385b6a2009de87f3283f23d94a0c3e40425ca8f1646714"},
-  {"file":"ids-344277805924-512693298650.jsonl","rows":200,"key_min":344277805924,"key_max":512693298650,"bytes":153961,"sha256":"547bae7de022ae6009c5c1b866310c6c157db976cec87821f67e63a37374bd62"},
-  {"file":"ids-513830819684-685537204218.jsonl","rows":200,"key_min":513830819684,"key_max":685537204218,"bytes":154822,"sha256":"7f2f380e92fe867ab57b85c1eda5dacc7e36d87bf10d308a111b3ce407027339"},
-  {"file":"ids-686124821843-847811638181.jsonl","rows":200,"key_min":686124821843,"key_max":847811638181,"bytes":157670,"sha256":"ca28bafb207d28ebf5574910411da3ef79b0e71a18cf7cf7003b06b371f75a98"},
-  {"file":"ids-848748178205-1039624636958.jsonl","rows":200,"key_min":848748178205,"key_max":1039624636958,"bytes":158985,"sha256":"8e44a24098f75ec5f7bb0f1c49643251d3514677cfe0334df5a498a7b36e2b7a"},
-  {"file":"ids-1040987553914-1099102051410.jsonl","rows":66,"key_min":1040987553914,"key_max":1099102051410,"bytes":51629,"sha256":"b3c930dc2194a2701f0df15d018f611fedcb6d7fd83e9c33a1973a0f24eb513e"}
+  {"file":"ids-1211697042-174367185019.jsonl","rows":200,"key_min":1211697042,"key_max":174367185019,"bytes":161294,"sha256":"a3f1d071cc176bbb33ead304db761dd046843a1914e5b6cc6e6b8511ec680cd6"},
+  {"file":"ids-174583220187-345228989868.jsonl","rows":200,"key_min":174583220187,"key_max":345228989868,"bytes":157657,"sha256":"fd2313a864bdb78ca80b33e6a508db53bb149ac31d3a5160602cd018a5082d83"},
+  {"file":"ids-345611965676-514193047545.jsonl","rows":200,"key_min":345611965676,"key_max":514193047545,"bytes":153724,"sha256":"695e44f188cb6e01664f892e0ee2f107695da57e25951bf46fdd0a567ef3bea0"},
+  {"file":"ids-514516420631-685109161322.jsonl","rows":200,"key_min":514516420631,"key_max":685109161322,"bytes":155679,"sha256":"9162abb2d7f8fea5f4ecff0e0bcf31d48893dcbc7c08fdf8ac81e2fa881170ad"},
+  {"file":"ids-685361579215-848748178205.jsonl","rows":200,"key_min":685361579215,"key_max":848748178205,"bytes":158044,"sha256":"881b51cb677396bbb286ecdce6e4e9ddeca710b7b33f8065dc4793c30c069828"},
+  {"file":"ids-850580887765-1039624636958.jsonl","rows":200,"key_min":850580887765,"key_max":1039624636958,"bytes":159113,"sha256":"d31219747f5f0f0a664d487cb88f6710f2c4b0129fa8266d93c2bef115dfea89"},
+  {"file":"ids-1040987553914-1099102051410.jsonl","rows":66,"key_min":1040987553914,"key_max":1099102051410,"bytes":51590,"sha256":"33d0b6824711bf94a48880bd4fc4c2818e578a914b3d723eb9ca8b206f74252d"}
  ]
 }

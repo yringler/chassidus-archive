@@ -281,8 +281,8 @@ A sample of 25 placements:
   - `ליקוטי שיחות חלק ט״ז שיחת כ״ד טבת` → `v16_04-24`;
   - `פרשת בראשית (ד) - #1` (HM folder `חלק ט"ו`) → `v15_bereishis_4`;
   - `Likutei Sichos Chelek 29 - Yom Kipur` → `v29_01-10`.
-- 1 half right: `Likutei Sichos Chelek 28 Matos Masei` → `v28_masei`. A combined parsha takes its last name.
-- 1 wrong, 3 rows: `ליקוטי שיחות י״ט – אלול א׳` → `v19_12-19`. The title fill (`subjects.extract_dates`, before this work too) reads the volume `י"ט` as the day of Elul, because normalizing drops the dash.
+- 1 half right: `Likutei Sichos Chelek 28 Matos Masei` → `v28_masei`. A combined parsha takes its last name. (Since 2026-12-22 `v28_matos-masei`, by hand: section 7.)
+- 1 wrong, 3 rows: `ליקוטי שיחות י״ט – אלול א׳` → `v19_12-19`. The title fill (`subjects.extract_dates`, before this work too) read the volume `י"ט` as the day of Elul, because normalizing drops the dash. (Fixed 2026-12-22, `v19_12_1`: section 7.)
 
 ## 4. Maamar pieces (gap 11)
 
@@ -334,6 +334,55 @@ For the chasidut.net ingest (R' Chaim Shalom Deitsch's 955 Tehillim classes, one
 
 156 subjects were added (the work, 150 chapters, 5 books); no recording changed. One HM topic is labelled תהילים, which is now also the work's name: `subjects.py` keeps an HM topic that names both a topic and a work as the topic (an HM topic says what the item is about), so its 11 recordings keep `topic:tehillim` and gain no work.
 
+## 7. Misfiled recordings (2026-12-22)
+
+Matching our ids to the tables of contents of chabad.org and chabadlibrary.org brought up recordings under the wrong sefer, parsha, volume or sicha ([../../texts/docs/data-errors.md](../../texts/docs/data-errors.md) lists each). The folders and terms of the sources say what they say, so the facts had to come from somewhere else: the HM file name, the book the maamar is printed in, or, where neither rule nor field could tell, a hand decision with its reason. Tests: `scripts/test_sections.py`.
+
+### Torah Or or Likkutei Torah
+
+HM and otzer file the two under one shelf in places, and HM's folders put a few parshiyos in the wrong one.
+
+| rule | from | [V] recordings | example |
+|---|---|---|---|
+| Pekudei is Likkutei Torah's: Torah Or ends its parshiyos at Vayakhel (`subjects.set_work`) | the folder's parsha | 11 | 102 `אלה פקודי - ג.` → `sec:likkutei_torah:pekudei` |
+| Parshas Zachor is Torah Or's, printed in Tetzaveh (daf 84) | the folder's day | 4 | 2044 `זכור את אשר עשה לך עמלק` → `sec:torah_or:tetzaveh`; `sec:likkutei_torah:parshas_zachor` is gone |
+| `hm_file_code`: the course code in the HM file name (`…_lt136-d`, `…_to51-d`) names the sefer; sections and piece move to it | `file_name` | 1 | 4034 `ראו כי ה' נתן לכם את השבת` → `sec:likkutei_torah:beshalach` |
+| `hm_file_parsha`: the file name opens with its parsha (`03-Vayishlach - Vayomr Yakov …`); when the folders name that one and another, the file's stays | `file_name` | 2 | 26478, 47610 `ויאמר יעקב`: no longer also in Lech Lecha |
+
+The code is a good witness: of the 873 recordings with one, 855 already agreed with their folders, 17 did not and were all misfiled, and one (83) had no sefer. Now all 873 agree. Two needed a hand decision (`overrides/recordings.json`): 83, which HM filed under neither sefer, and 26083, whose title says Likkutei Torah while its file name is Torah Or, Lech Lecha, daf 11. 47610's method shows on the recording; 26478 changed by the same rule, but its section was there already.
+
+`verify.py` `check_tolt_pieces` guards the result. A maamar is printed in one place, so the recordings of one Torah Or or Likkutei Torah piece must agree on one parsha's section (the Chumash sections do not count; Sukkos and Shemini Atzeres do) and on one number in the title (`(א)`, `(הב')`, `(השלישי)`). A failure means two maamarim with one opening share a sid (split them in `overrides/pieces.json`) or a recording is misfiled. **[V]** 14 failures on the data from before 2026-12-22 (7 by section, such as מים רבים of Noach and Toldos; 7 by number, such as בהעלותך (א) and (ב)), 0 now. It cannot see a recording whose title and folder say nothing.
+
+### Melukat: one edition
+
+Sefer HaMaamarim Melukat was printed in six volumes, and later in four, by month. HM's folders are the four (`חלק א - תשרי-חשון`). otzer's term `חלק ה'` (its `litwork` field) is of the six. The same section `sec:sefer_hamaamarim_melukat:v3` therefore held two different books, and one maamar stood in two volumes.
+
+The data keeps **the four-volume edition**: it is the one HM, chabad.org (by month) and chabadlibrary.org (four parts) use. The volume an otzer term gives is dropped (`sections.drop_title_volume`), and the recording takes the volume of its maamar in the four, from `pieces/` `volume` (`section_method` `piece_volume`, 1,156 recordings; `pieces.py`).
+
+**[V]** Of the 1,283 otzer recordings with a volume, 912 changed volume, 325 were in the right one already, and 46 now have none. 29 otzer and 55 HM recordings without a volume got one, 6 HM recordings changed theirs and 5 lost it (copies of otzer recordings, which had passed the old one on). `v5` and `v6` are still subjects, because otzer has the terms, and no recording is in them.
+
+- Right: 1002087 `זה היום תשמ"ב`, otzer's `חלק ג'` → v1 (Tishrei–Cheshvan).
+- No volume: 88 Melukat recordings (otzer 46, HM 42) whose maamar has no Melukat volume in a list, such as `piece:rebbe:5741:פדה_בשלום`, which Melukat has twice.
+- A title states no volume, so nothing on the page contradicts the section. otzer's own site still shows its old volume.
+
+### Likkutei Sichos
+
+| rule (`sichos.py`, `subjects.extract_dates`) | [V] recordings | example |
+|---|---|---|
+| `לקו"ש ח"ח` is volume 8; `ח"י אלול` stays the 18th of Elul | 2 | 2504, 2505: v16 → `v8_09-06` |
+| a number set off by a spaced dash is not the day of the month after it, and a month with a number after it is an occasion | 3 | `ליקוטי שיחות י"ט – אלול א'` → `v19_12_1` |
+| `שיחה י"ב י"ג תמוז` is the sicha of the 12th and 13th, not sicha 12 | 2 | `v4_10-12_12` → `v4_10-12` |
+| a numeral right after the day's month is the sicha's number | 6 | `שיחת י"ט כסלו ב'` → `v20_03-19_2` |
+| the last word of a parsha's name is enough: `תצא ג'` is כי תצא | 3 | 1045994–96 → `v29_ki_seitzei_3` |
+
+Seven more are hand decisions in `overrides/recordings.json`, because the title itself is wrong or leaves out what the file name says: 25648 (title volume 28, file `29_devarim_shabbos_chazon`), 26521 and 26533 (title volume 25, which is on Bereishis only), 2176 (Acharon Shel Pesach), 49209 (Zos Chanukah), 47957 (Matos-Masei) and 25720 (file `29_teitzei_2`).
+
+Not settled: 1045773–80, `חלק כ' י"ט כסלו` with no number, stay `v20_03-19`.
+
+### The section of a piece
+
+`pieces/` `section` is the section most of a piece's recordings carry. When two tied, as a parsha and its Chumash always do, the first name won, often the Chumash. Now the narrower one wins (`toldos`, not `sefer_bereishis`). With the changes above, 112 pieces changed section.
+
 ## Left open
 
 - Hadran se'ifim (26 rows): there is no evidence in the titles.
@@ -347,6 +396,6 @@ For the chasidut.net ingest (R' Chaim Shalom Deitsch's 955 Tehillim classes, one
   - farkash pieces (81) and baruch-wilhelm pieces (127);
   - 49 sections.
 - reb-zushe: 16 of 28 pieces have no `label_en`.
-- The 3 wrong `אלול א'` rows (section 3).
 - Pirkei Avos (row 27): 64 otzer rows name their mishna only by its opening words, and 9201's 5:10 is 5:5 in the common numbering.
+- Five HM `Likutei Torah` recordings whose opening has two maamarim, and the other rows under "Still open" in [../../texts/docs/data-errors.md](../../texts/docs/data-errors.md) (2026-12-22).
 - Owners follow owner decision 4. A `rebbe` column was added; the sid owner was not changed.

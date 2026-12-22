@@ -23,9 +23,13 @@ step, and every value records how it was found (`Sicha.how`):
                           (after the alias or פרשת; English names too), else a Pirkei Avos chapter section
                           (`avos_<n>`), else the one day of the facets (a date or a named day; a month alone is
                           not enough), else a day named in the title or a label
+                          or, 2026-12-22, a month with a number after a dash (`י"ט – אלול א'`: volume 19, Elul, 1)
   number                  `שיחה X` / `שיחת X` / `Sicha N`, else `(X)` right after the parsha, else a lone numeral
                           with a geresh right after the parsha (`ויגש ב'`), in the title, then the folder labels
-                          (`פרשת ויצא (ב)`, `חלק ו - שיחה ב`)
+                          (`פרשת ויצא (ב)`, `חלק ו - שיחה ב`). 2026-12-22: also a numeral right after the month
+                          of the day (`שיחת י"ט כסלו ב'`) and after a parsha's last word (`פרשת תצא ג'`)
+  overrides               overrides/recordings.json `sicha` names the sicha where the source's own title is wrong
+                          (`Chelek 28 - Devarim Shabbos Chazon`, file `29_devarim_shabbos_chazon`)
 
 The piece sid is `piece:likkutei_sichos:0:v<volume>_<occasion>[_<number>]`, the occasion being the parsha id
 (`noach`), the day sid's tail (`06-14`, `shabbos_chazon`) or `avos_<n>`. It needs a volume and an occasion; the
@@ -79,7 +83,15 @@ def volume_in(text):
     """The volume a text names right after the alias: `ליקוטי שיחות חלק ט"ז`, `ליקוטי שיחות כ"ט`, `Likutei Sichos
     Chelek 27`; else after a volume word anywhere but at the end (`לקו"ש ויצא חלק כ שיחה ג`). None if none."""
     t = _clean(text)
-    m = re.search(r'(?:%s)\s*-?\s*(?:%s\s*)?(%s)(?=[\s\-()]|$)' % (_ALIAS, _VOL_WORD, _NUM), t, re.I)
+    # 2026-12-22: `לקו"ש ח"ח` is חלק ח, `לקו"ש חכ"ט` חלק כ"ט; not `ח"י אלול`, the 18th
+    m = re.search(r'(?:%s)\s*-?\s*(?:ח"([א-ל])|ח([יכל]"[א-ט]))(?=[\s\-()]|$)(?!\s+(?:%s))' %
+                  (_ALIAS, '|'.join(_MONTHS)), t)
+    if m:
+        n = _num(m.group(1) or m.group(2))
+        if n and 1 <= n <= 39:
+            return n
+    m = re.search(r'(?:%s)\s*-?\s*(?:%s\s*)?(%s)(?=[\s\-()]|$)(?!\s+(?:%s)(?:\s|$))' %
+                  (_ALIAS, _VOL_WORD, _NUM, '|'.join(_MONTHS)), t, re.I)
     if m:
         n = _num(m.group(1))
         if n and 1 <= n <= 39:
@@ -104,8 +116,8 @@ def number_in(text, parsha_words=()):
     one of `parsha_words` (the parsha's names, normalized)."""
     t = _clean(text)
     m = re.search(r'(?:^|[\s(\-])(?:שיחה|שיחת|sicha|sichah)\s+(%s)(?=[\s\-()]|$)' % _NUM, t, re.I)
-    if m and N.norm(t[m.end():]).split(' ')[0] in _MONTHS:
-        m = None                                         # `שיחה ג' תמוז` is the sicha of 3 Tammuz
+    if m and set(N.norm(t[m.end():]).split(' ')[:2 if re.match(r'\s+%s\s' % _NUM, t[m.end():]) else 1]) & set(_MONTHS):
+        m = None             # `שיחה ג' תמוז` is the sicha of 3 Tammuz, `שיחה י"ב י"ג תמוז` of the 12th and 13th
     if m:
         n = _num(m.group(1))
         if n and 1 <= n <= 12:
@@ -129,6 +141,10 @@ def number_in(text, parsha_words=()):
                 n = _num(m.group(1))
                 if n and 1 <= n <= 9:
                     return n
+    # 2026-12-22: a numeral right after the month of the day it is for (`שיחת י"ט כסלו ב'`, `אלול א'`)
+    m = re.search(r'(?:^|[\s\-])(?:%s)\s+([א-ט])\'?(?=\s*(?:-|$))' % '|'.join(x for x in _MONTHS if x[0] >= 'א'), t)
+    if m:
+        return _num(m.group(1))
     m = re.search(r'\((%s)\)' % _NUM, t)
     if m and not re.search(r'#', t[:m.start()]):
         n = _num(m.group(1))
@@ -290,10 +306,19 @@ def identity(V, d, title, labels=()):
                 if c:
                     occ, how['occasion'], cal = c[4:], 'title' if t == title else 'label', c
                     break
+            if not occ:                                  # 2026-12-22: `י"ט – אלול א'`: a month and a number
+                m = re.search(r'-\s+(%s)\s+[א-ט]\'?\s*(?:-|$)' % '|'.join(x for x in _MONTHS if x[0] >= 'א'),
+                              _clean(title))
+                if m and N.norm(m.group(1)) in V.month_alias:
+                    cal = V.cal_month(V.month_alias[N.norm(m.group(1))])
+                    occ, how['occasion'] = cal[4:], 'title'
     pw = ()
     if occ and not occ.startswith('avos_') and occ in V.parsha:
         p = V.parsha[occ]
         pw = tuple(N.norm(a) for a in [p['he'], p['en']] + p['aliases'] if a)
+        last = N.norm(p['he']).split()[-1]
+        if len(last) >= 3 and last not in pw:
+            pw += (last,)                                # `פרשת תצא ג'` for `כי תצא`
     num = None
     for t in [title] + list(labels):
         num = number_in(t, pw)

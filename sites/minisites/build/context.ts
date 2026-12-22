@@ -186,17 +186,24 @@ export class SiteCtx {
 
   /**
    * A playable list: the player's queue is the visible rows of the list, in order.
-   * `x` adds an extra label per row (part number, year …).
+   * `x` adds an extra label per row (part number, year …). `oneSpeaker`: on a page that is all one speaker's, leave the
+   * name off the rows (about 150 bytes each); the list carries it once in `data-by` for the player (client rowLite).
+   * Ignored when the rows do not all have the same speaker.
    */
-  list(rows: RecordingDetail[], opts: { x?: (r: RecordingDetail, i: number) => [string, string] | null; cls?: string; toolbar?: boolean } = {}): string {
+  list(rows: RecordingDetail[], opts: { x?: (r: RecordingDetail, i: number) => [string, string] | null; cls?: string; toolbar?: boolean; oneSpeaker?: boolean } = {}): string {
     if (!rows.length) return '';
-    const items = rows.map((r, i) => this.row(r, opts.x ? opts.x(r, i) : null)).join('');
+    const first = rows[0]?.speaker_id ?? null;
+    const by = opts.oneSpeaker && first !== null && rows.every((r) => r.speaker_id === first) ? this.speakerPair(first) : null;
+    const items = rows.map((r, i) => {
+      const d = this.rowData(r, opts.x ? opts.x(r, i) : null);
+      return toHtml(renderRow(by ? { ...d, s: null } : d, ROW_LABELS));
+    }).join('');
     const playable = rows.some((r) => r.play);
     const bar = opts.toolbar !== false && playable && rows.length > 1
       ? `<div class="ms-listbar"><button type="button" class="ms-btn ms-playall" data-ms-playall>${this.t('playAll')}</button></div>`
       : '';
     const compact = rows.length > COMPACT_ROWS ? ' ms-list-c' : '';
-    return `<div class="ms-listwrap">${bar}<ul class="ms-list${compact}${opts.cls ? ` ${esc(opts.cls)}` : ''}" data-ms-list>${items}</ul></div>`;
+    return `<div class="ms-listwrap">${bar}<ul class="ms-list${compact}${opts.cls ? ` ${esc(opts.cls)}` : ''}" data-ms-list${by ? ` data-by="${esc(JSON.stringify(by))}"` : ''}>${items}</ul></div>`;
   }
 
   stats(rows: RecordingDetail[]): { n: number; h: number; speakers: number } {

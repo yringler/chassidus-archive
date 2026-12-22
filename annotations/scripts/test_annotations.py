@@ -1,0 +1,343 @@
+"""python3 annotations/scripts/test_annotations.py      (no network, no model; writes only to a temporary folder)"""
+import copy
+import gzip
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check as C         # noqa: E402
+import job as J           # noqa: E402
+import results as R       # noqa: E402
+import source_text as X   # noqa: E402
+import transcript as T    # noqa: E402
+import wanted as W        # noqa: E402
+
+EN = "so {i} we learn that the soul number{i} comes down here in order to make a home and that is the reason{i} why"
+
+
+def doc(minutes=20, lang="en", qid="yt:1234", lp=-0.1):
+    n = int(minutes * 60 / 10)
+    segs = [[i * 10.0, i * 10.0 + 10, EN.format(i=i), lp, 0.0, 1.5] for i in range(n)]
+    return {"note": "x", "format": 1, "qid": qid, "src": qid.split(":")[0], "id": int(qid.split(":")[1]),
+            "audio": {"url": "u", "bytes": 1, "sha256": "a" * 64, "duration_s": minutes * 60.0}, "language": lang,
+            "speech_s": minutes * 60.0, "segments": segs, "coverage": {"from_s": 0, "to_s": minutes * 60.0, "partial": False}}
+
+
+def result(lo=0, hi=1200, card=True):
+    """A right answer for doc(): the outline in 300 s sections, a story near the start, a citation near the end."""
+    sect = lambda s, e: {"s": s, "e": e, "kind": "explanation", "title_en": "A home below", "title_he": "דירה בתחתונים",
+                         "gist_en": "The soul comes down to make a home.", "gist_he": "הנשמה יורדת לעשות דירה", "ideas": ["soul"], "on_words": None, "depth": 1,
+                         "stands_alone": True}  # noqa: E731
+    late = int(hi // 10 - 2)
+    core = {"recording": {"kind": "class", "setting": "class", "speakers": "one", "teacher_heard": None, "teacher_quote": None,
+                          "occasion_heard": None, "occasion_quote": None, "part_heard": None, "continues": None, "sessions": [], "ends_midway": None},
+            "card": {"title_en": "t", "title_he": "כ", "line_en": "l", "line_he": "ש", "summary_en": "s", "summary_he": "ס",
+                     "questions": [], "translates": None, "assumes_en": None, "assumes_he": None} if card else None,
+            "covers": [], "outline": [sect(s, min(s + 300, hi)) for s in range(int(lo), int(hi), 300)],
+            "quality": {"score": 5, "garbled": [], "insufficient": False}}
+    first = int(lo // 10 + 1)
+    items = {"moments": [{"kind": "story", "s": first * 10, "e": first * 10 + 30, "quote": f"soul number{first} comes down", "title_en": "a",
+                          "title_he": "א", "gist_en": "g", "gist_he": "ג", "teaches_en": None, "teaches_he": None, "ideas": [], "persons": [], "whose": ["teacher"], "adds_en": None, "adds_he": None,
+                          "stands_alone": True, "hedged": False, "prompted": False, "extent": "full", "basis": "not_said",
+                          "heard_from": None, "place": None, "when": None}],
+             "citations": [{"s": late * 10, "quote": f"the soul number{late} comes", "heard": "h", "guess": None, "role": "quoted", "conf": "low"}],
+             "mentions": [], "terms_heard": [], "flags": []}
+    return core, items
+
+
+class SourceText(unittest.TestCase):
+    def test_a_class_that_reads_a_chapter_gets_it_and_others_get_none(self):
+        words = T.norm(X.page([("tanya/likkutei_amarim", "36")]))[2:]
+        said = [[i * 6.0, i * 6.0 + 60, "דאס מיינט אז " + " ".join(words[i:i + 6]) + " און דער אויבערשטער וויל", 0] for i in range(0, 240, 6)]
+        self.assertEqual(X.chapters(said), [("tanya/likkutei_amarim", "36")])
+        self.assertEqual(X.chapters([[0, 9, "אמר רבי אלעזר בן עזריה הרי אני כבן שבעים שנה", 0]] * 40), [])
+        self.assertEqual(X.chapters(doc()["segments"]), [])
+
+
+class Transcripts(unittest.TestCase):
+    def test_words_are_compared_without_points_or_marks(self):
+        self.assertEqual(T.norm('ל"ח, כָּל don\'t'), ["לח", "כל", "dont"])
+
+    def test_copied_words_are_found_at_the_nearest_time(self):
+        w = T.Words([[0, 10, "one two three", 0], [100, 110, "zero one two three", 0]])
+        self.assertEqual(w.find("one two three"), [0.0, 102.5])
+        self.assertEqual(w.nearest("One, two three", 90), 102.5)
+        self.assertIsNone(w.nearest("two one", 0))
+
+    def test_grades(self):
+        self.assertEqual(T.grade(doc())[0], "A")
+        self.assertEqual(T.grade(doc(lp=-0.2))[0], "B")
+        self.assertEqual(T.grade(doc(lp=-0.4))[0], "C")
+        self.assertEqual(T.grade(doc(), "yi")[0], "D")
+        loops = doc()
+        for s in loops["segments"][:80]:
+            s[2] = "again and again and again and again and again and again"
+        self.assertEqual(T.grade(loops)[0], "D")
+
+    def test_yiddish_starts_at_c_and_other_speech_under_the_yiddish_model_is_d(self):
+        d = doc(lang="yi", lp=-0.1)
+        for s in d["segments"]:
+            s[2] = "איז דאס נישט אויף דער וועלט און זיי האט געווען א גרויסע זאך " + s[2][:12]
+        self.assertEqual(T.grade(d)[0], "C")
+        for s in d["segments"]:
+            s[2] = "הנשמה יורדת למטה כדי לעשות דירה בעולם הזה התחתון וזה תכלית הכוונה " + str(s[0])
+        self.assertEqual(T.grade(d)[0], "D")
+
+    def test_pages_fit_one_read_and_lose_nothing(self):
+        segs = [[i, i + 1, "שלום עולם " * 20, 0] for i in range(400)]
+        p = T.pages(segs)
+        self.assertGreater(len(p), 1)
+        self.assertEqual(sum(x.count("\n") for x in p), 400)
+        self.assertTrue(all(T.tokens(x) < T.PAGE_TOKENS * 1.1 for x in p))
+
+    def test_long_recordings_are_cut_with_an_overlap(self):
+        self.assertEqual(len(T.windows(90 * 60)), 1)
+        w = T.windows(3 * 3600)
+        self.assertEqual(len(w), 3)
+        self.assertEqual([b[0] for b in w[1:]], [a[2] for a in w[:-1]])
+        self.assertTrue(all(a[1] == a[2] + 120 for a in w[:-1]))
+
+
+class Checker(unittest.TestCase):
+    def errors(self, change=None, d=None, **kw):
+        core, items = result()
+        if change:
+            change(core, items)
+        return "\n".join(C.check(d or doc(), core, items, **kw)[0])
+
+    def test_a_right_answer_passes(self):
+        self.assertEqual(self.errors(), "")
+
+    def test_what_it_refuses(self):
+        cases = {
+            "not in the transcript": lambda c, i: i["moments"][0].update(quote="words never said here"),
+            "the quote is at": lambda c, i: i["moments"][0].update(s=400, e=420),
+            "copy 3 to 8": lambda c, i: i["moments"][0].update(quote="the soul"),
+            "nothing was copied from the last part": lambda c, i: i.update(citations=[]),
+            "leaves 300-600 out": lambda c, i: c["outline"].pop(1),
+            "before the last one ends": lambda c, i: c["outline"][1].update(s=200),
+            "outline stops": lambda c, i: c["outline"].pop(),
+            "archive id": lambda c, i: i["citations"][0].update(guess="piece:rebbe:5711:x"),
+            "is missing": lambda c, i: i["moments"][0].pop("basis"),
+            "unknown field": lambda c, i: c["card"].update(level="x"),
+            "trim needs public_text": lambda c, i: i["flags"].append(
+                {"s": 1, "e": 9, "category": "crude", "level": "trim", "reason": "r", "touches": ["outline"],
+                 "public_title_en": "a", "public_title_he": "ב", "public_text_en": None, "public_text_he": None}),
+            "card is null": lambda c, i: c.update(card=None),
+            "should be true/false": lambda c, i: c["outline"][0].update(stands_alone="yes"),
+            "is not a stretch": lambda c, i: i["moments"][0].update(e=5),
+            "teacher_heard needs": lambda c, i: c["recording"].update(teacher_heard="Reb Yoel"),
+        }
+        for want, change in cases.items():
+            with self.subTest(want):
+                self.assertIn(want, self.errors(change))
+
+    def test_code_puts_small_slips_right(self):
+        core, items = result()
+        items["citations"][0].update(conf="med", guess=" ")
+        items["moments"][0]["quote"] = "soul number1 comes down here in order to make a home"
+        C.tidy(core, items)
+        self.assertEqual(items["moments"][0]["quote"], "soul number1 comes down here in order to")
+        self.assertEqual((items["citations"][0]["conf"], items["citations"][0]["guess"]), ("medium", None))
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+
+    def test_words_quoted_from_a_garbled_last_line_show_it_was_read(self):
+        core, items = result()
+        items["citations"] = []
+        self.assertIn("nothing was copied", "\n".join(C.check(doc(), core, items)[0]))
+        core["quality"]["garbled"] = [{"s": 1180, "e": 1180, "note": '"the soul number118" is unclear'}]
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+
+    def test_every_shown_text_is_in_both_languages(self):
+        core, items = result()
+        items["moments"][0]["teaches_en"] = "a lesson"
+        core["outline"][0]["gist_he"] = "English"
+        err = "\n".join(C.check(doc(), core, items)[0])
+        self.assertIn("teaches_he is null", err)
+        self.assertIn("gist_he is not in Hebrew", err)
+
+    def test_a_letter_copied_wrong_is_put_back(self):
+        core, items = result()
+        items["moments"][0]["quote"] = "suol number1 come down"
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        self.assertEqual(items["moments"][0]["quote"], "soul number1 comes down")
+        items["moments"][0]["quote"] = "something else he never said"
+        self.assertIn("not in the transcript", "\n".join(C.check(doc(), core, items)[0]))
+
+    def test_words_said_once_settle_the_time(self):
+        core, items = result()
+        items["moments"][0].update(s=150, e=170)                 # the words are at 13
+        err, _, fix = C.check(doc(), core, items)
+        self.assertEqual(err, [])
+        self.assertAlmostEqual(fix["moments[0].s"], 13, delta=2)
+        items["moments"][0].update(s=0, e=1200, quote="soul number50 comes")
+        err, _, fix = C.check(doc(), core, items)
+        self.assertEqual((err, "moments[0].s" in fix, round(fix["moments[0].quote_s"])), ([], False, 503))
+        core["outline"][-1]["e"] = 1230
+        self.assertEqual(C.check(doc(), core, items)[0], [])
+        self.assertEqual(core["outline"][-1]["e"], 1200)
+
+    def test_short_recordings(self):
+        d = doc(3)
+        core, items = result(0, 180)
+        self.assertIn("no outline", "\n".join(C.check(d, core, items)[0]))
+        core["outline"] = []
+        self.assertIn("summaries null", "\n".join(C.check(d, core, items)[0]))
+        core["card"].update(summary_en=None, summary_he=None)
+        self.assertEqual(C.check(d, core, items)[0], [])
+
+    def test_times_are_moved_to_the_copied_words(self):
+        core, items = result()
+        items["moments"][0]["s"] = 0
+        items["moments"][0]["e"] = 5
+        self.assertAlmostEqual(C.check(doc(), core, items)[2]["moments[0].s"], 13, delta=2)
+        core["covers"] = [{"s": 0, "e": 1200, "work_heard": "w", "place_heard": None, "guess": None, "mode": "reads",
+                           "first_words": None, "last_words": "the soul number60 comes"}]
+        self.assertAlmostEqual(C.check(doc(), core, items)[2]["covers[0].e"], 612, delta=4)
+
+
+class Results(unittest.TestCase):
+    def test_nothing_is_overwritten_and_current_is_chosen_by_rule(self):
+        with tempfile.TemporaryDirectory() as repo:
+            def put(name, **m):
+                v = name.split(".", 1)[1].rsplit(".", 1)
+                made = {"instructions": v[0], "model": v[1], "grade": "B", "language": "en", "date": "2027-01-01", **m}
+                R.save(repo, "yt:7", name, {"made": made}, {"made": made})
+            a, b, c = "a" * 16 + ".v1.0-text.opus", "b" * 16 + ".v1.2-text.opus", "c" * 16 + ".v2.0-text.opus"
+            put(a)
+            self.assertTrue(os.path.isdir(os.path.join(repo, "results", "yt", "07", "7")))
+            with self.assertRaises(FileExistsError):
+                put(a, grade="A")
+            put(b, date="2027-02-01")
+            self.assertEqual(R.current(repo, "yt:7"), b)          # same major, same grade: the newest
+            put("d" * 16 + ".v1.1-text.opus", grade="A")
+            self.assertEqual(R.current(repo, "yt:7")[0], "d")     # a better transcript
+            put(c, grade="C")
+            self.assertEqual(R.current(repo, "yt:7"), c)          # newer instructions
+            self.assertEqual(R.current(repo, "yt:7", {"yt:7": a}), a)   # a person approved
+            put("e" * 16 + ".v3.0-text.opus.w00")
+            self.assertEqual(R.current(repo, "yt:7"), c)          # a part is never the whole
+
+
+class Wanted(unittest.TestCase):
+    def test_which_transcript(self):
+        f = lambda q, lang, made, **k: dict({"qid": q, "lang": lang, "made": made, "partial": False, "uploaded": "x"}, **k)  # noqa: E731
+        files = [f("yt:1", "yi", "1"), f("yt:1", "he", "2"), f("yt:2", "en", "1"), f("yt:2", "en", "3"),
+                 f("yt:3", "en", "1", partial=True), f("yt:4", "en", "1", uploaded=None)]
+        got, why = W.choose(files, {"yt:1": "yi", "yt:2": "en"})
+        self.assertEqual({q: (r["lang"], r["made"]) for q, r in got.items()}, {"yt:1": ("yi", "1"), "yt:2": ("en", "3")})
+        self.assertEqual(sum(why.values()), 3)
+
+    def test_batches(self):
+        rows = [{"dur": 600, "variant": "daily"}] * 7 + [{"dur": 3600, "variant": "text"}] * 60
+        b = W.batches(rows, 3)
+        self.assertEqual(list(b)[0], "b00003")
+        jobs = [j for x in b.values() for j in x]
+        self.assertEqual(sum(map(len, jobs)), 67)
+        self.assertEqual([len(j) for j in jobs[:3]], [6, 1, 1])
+
+
+class WholeRun(unittest.TestCase):
+    """prepare, an agent's files, finish, push: a short class, a two-part one, a bad answer, a rough transcript."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo, self.work = (os.path.join(self.tmp.name, x) for x in ("repo", "work"))
+        os.makedirs(self.repo)
+
+    def row(self, d, **k):
+        data = json.dumps(d).encode()
+        p = os.path.join(self.tmp.name, d["qid"].replace(":", "-") + ".json.gz")
+        with open(p, "wb") as f:
+            f.write(gzip.compress(data))
+        return dict({"qid": d["qid"], "content_id": hashlib.sha256(data).hexdigest()[:16], "path": p, "variant": "text",
+                     "dur": d["audio"]["duration_s"], "lang": d["language"]}, **k)
+
+    def run_job(self, *a):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            J.main([*a, "--repo", self.repo, "--work", self.work, "--session", "s1", "--model", "opus"])
+        return out.getvalue()
+
+    def answer(self, folder, core, items, done=True):
+        for n, x in (("core", core), ("items", items)):
+            with open(os.path.join(self.work, "jobs", folder, n + ".json"), "w", encoding="utf-8") as f:
+                json.dump(x, f, ensure_ascii=False)
+        if done:
+            open(os.path.join(self.work, "jobs", folder, "done.txt"), "w").close()
+
+    def test_run(self):
+        rough = doc(qid="yt:3")
+        for s in rough["segments"]:
+            s[2] = "la"
+        rows = os.path.join(self.tmp.name, "rows.json")
+        with open(rows, "w") as f:
+            json.dump([[self.row(doc())], [self.row(doc(120, qid="yt:2"))], [self.row(rough)], [self.row(doc(qid="yt:4"))]], f)
+        self.run_job("prepare", "--rows", rows)
+        tasks = T.read_json(os.path.join(self.work, "tasks.json"))
+        self.assertEqual(len(tasks), 4)                                         # yt:1234, yt:2 in two parts, yt:4
+        self.assertIn("card is null", tasks[1]["prompt"])
+        self.answer("yt-1234", *result(), done=False)
+        self.assertEqual(eval(self.run_job("finish").splitlines()[0]), {"not written yet": 4})     # files without done.txt wait
+        self.answer("yt-1234", *result())
+        self.answer("yt-2-w00", *result(0, 3720, card=False))
+        self.answer("yt-2-w01", *result(3600, 7200, card=False))
+        bad = copy.deepcopy(result())
+        bad[1]["moments"][0]["quote"] = "never said by anyone"
+        self.answer("yt-4", *bad)
+        self.assertIn("'to correct': 1", self.run_job("finish"))
+        self.assertIn("never said", T.read(os.path.join(self.work, "jobs", "yt-4", "errors.txt")))
+        again = T.read_json(os.path.join(self.work, "again.json"))
+        self.assertEqual(len(again), 2)                                         # the correction, and the long one's card
+        with open(os.path.join(again[1]["folders"][0], "card.json"), "w", encoding="utf-8") as f:
+            json.dump(result()[0]["card"], f)
+        self.assertNotIn("'failed'", self.run_job("finish"))                    # the same wrong files are not a second try
+        self.assertEqual(len(T.read_json(os.path.join(self.work, "again.json"))), 1)
+        self.answer("yt-4", *bad)
+        self.assertIn("'failed': 1", self.run_job("finish"))
+        st = {r["qid"]: r["status"] for r in R.statuses(self.repo).values()}
+        self.assertEqual(st, {"yt:1234": "done", "yt:2": "done", "yt:3": "skipped", "yt:4": "failed"})
+        core, items = R.load(self.repo, "yt:2", R.current(self.repo, "yt:2"))
+        self.assertEqual((core["outline"][0]["s"], core["outline"][-1]["e"]), (0, 7200))
+        self.assertTrue(all(a["e"] <= b["s"] for a, b in zip(core["outline"], core["outline"][1:])))
+        self.assertEqual(len(items["moments"]), 2)
+        self.assertIsNotNone(core["card"])
+        self.assertIn("0 agents to start", self.run_job("prepare", "--rows", rows))   # nothing is done twice
+
+    def test_two_sessions_push(self):
+        g = lambda *a, cwd=None: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)  # noqa: E731
+        bare = os.path.join(self.tmp.name, "bare.git")
+        g("init", "-q", "--bare", "-b", "main", bare)
+        clones = [os.path.join(self.tmp.name, f"c{i}") for i in (0, 1)]
+        for i, c in enumerate(clones):
+            g("clone", "-q", bare, c)
+            for k, v in (("user.email", "t@example.com"), ("user.name", "t"), ("commit.gpgsign", "false")):
+                g("config", k, v, cwd=c)
+            if i == 0:
+                open(os.path.join(c, "README.md"), "w").close()
+                g("checkout", "-q", "-B", "main", cwd=c)
+                g("add", ".", cwd=c)
+                g("commit", "-q", "-m", "start", cwd=c)
+                g("push", "-q", "origin", "main", cwd=c)
+        g("config", "--unset-all", "remote.origin.fetch", cwd=clones[1])       # as a shallow clone of an empty repository
+        g("update-ref", "-d", "refs/remotes/origin/main", cwd=clones[1])
+        for i, c in enumerate(clones):
+            R.save(c, f"yt:{i}", "a" * 16 + ".v1.0-text.opus", {"made": {}}, {"made": {}})
+            R.record(c, f"s{i}", {"job": str(i), "status": "done", "at": "1"})
+        for i, c in enumerate(clones):
+            with redirect_stdout(io.StringIO()):
+                J.main(["push", "--repo", c, "--session", f"s{i}"])
+        names = subprocess.run(["git", "ls-tree", "-r", "--name-only", "main"], cwd=bare, capture_output=True, text=True).stdout
+        self.assertEqual(names.count("core.json"), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -44,6 +44,10 @@ export function rowLite(li: Element): RowLite | null {
     const en = sp.querySelector('.ui-en')?.textContent ?? null;
     const one = he === null && en === null ? sp.textContent : null;
     s = one !== null ? (HEB.test(one) ? [one, null] : [null, one]) : [he, en];
+  } else {
+    // A list that is all one speaker's says the name once (build/context.ts list, `oneSpeaker`).
+    const by = li.closest('[data-by]')?.getAttribute('data-by');
+    if (by) s = JSON.parse(by) as RowLite['s'];
   }
   const d = Number(li.getAttribute('data-d'));
   return {

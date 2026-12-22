@@ -1,0 +1,257 @@
+# Plan: what we make from the transcripts, and how
+
+2026-12-22. **[V]** checked in the data or in documentation, **[P]** measured in a pilot, **[E]** estimate. Counts marked † cover Heichal Menachem and otzer only. Field names, paths and rules for builders are in [format.md](format.md).
+
+## 1. In short
+
+1. **People get moments, not transcripts.** A moment is a stretch of a recording: when it starts and ends, what happens there, what it is about. Summaries, chapters, story lists and search all come from that.
+2. **Each recording is read once, carefully, and everything found is written down.** Matching to our ids, tables, pages and search are code, run later and as often as we like.
+3. **Then one read per subject.** For a maamar, a chapter, a story or an idea, an agent reads the stored results of every teacher and writes the page that sets them side by side. It never goes back to the transcripts.
+4. **Raw results are private. The public repository gets a filtered copy.**
+5. **Each language earns its way.** Nothing from a language is published until someone who understands it has listened and checked.
+6. **Settle the instructions first.** A mistake in them costs the whole archive again. A late start costs a few days.
+
+## 2. What people get
+
+| # | Feature | For whom |
+|---|---|---|
+| 1 | **Class card**: what the class teaches, in English and Hebrew, and the questions it answers. 11,155 recordings have titles of two words or fewer **[V]** | everyone |
+| 2 | **Timed outline**: tap a part to jump there. About 7,000 recordings run over an hour **[V]** | everyone |
+| 3 | **One maamar, all its teachers side by side**: on each passage, what each one asks, answers and adds, and his mashal, each a tap from the audio. 359 maamarim and sichos have two or more teachers (4,087 h) and 187 have three or more (2,924 h) **[V]†**. The same for each chapter of Tanya | bochurim, teachers |
+| 4 | **Search that opens at the right second**, across languages: an English search finds a Yiddish class | everyone |
+| 5 | **Stories and meshalim**: who it is about, what it teaches, who told it and from whom, first-hand accounts, "told by nine teachers" | farbrengens, teachers, families |
+| 6 | **Daily companion**: "Rabbi X on today's Tanya" in three lines. One daily English Tanya series is 743 classes in only 173 h **[V]** | daily learners |
+| 7 | **English notes on Yiddish classes**, condensed, every paragraph tied to the audio. 866 of 1,026 maamarim and sichos have no English class **[V]†** | English speakers |
+| 8 | **Pages for ideas** (bittul, dirah b'tachtonim): where each teacher spends longest on it | learners, teachers |
+| 9 | **Follow along with the text**: the class is now at this line. Tanya first | bochurim |
+| 10 | **Full study guides**, as in shaar-hayichud, for a few series | serious learners |
+| 11 | Word-for-word search in Hebrew and English | researchers |
+
+Saving, sharing and printing a moment needs no model and can come with the first pages.
+
+**A better catalog comes before 3, 5 and 8**, which depend on it: missing maamar, parsha, occasion and part order, copies found, wrong titles caught.
+
+**The Rebbe's own farbrengens** (5,842 recordings, 2,382 h **[V]**) are a separate track: a map of each tape (a sicha begins, a niggun, a maamar begins) with links to the published text. No summaries of his words from a machine transcript.
+
+**Not doing:** an answer bot; anything in the voice of the Rebbe or a teacher; halachic or medical answers; synthetic voices; raw transcripts on pages; quizzes; a machine ranking of teachers; a statement that two teachers disagree; "the Rebbe on X" pages made from retellings; a separate page for every moment (the archive uses 54,474 of 100,000 allowed files **[V]**).
+
+## 3. What the pilot showed
+
+Three English classes from another project, about two hours, with clean transcripts. None of that project's unpublished text is here.
+
+**Usage [P]:** about 108,000 tokens and two minutes of one agent's time for an hour of audio. At that rate the archive (31,600 h) is about 3.4 billion tokens and 1,050 agent-hours. Hebrew-script text and the second language cost more: the [fourth trial](#the-fourth-trial-hebrew-beside-the-english-and-the-printed-chapter) makes it about 4.6 billion. The usage allowance is the limit, not time.
+
+**Accuracy [P]:** two other agents checked every item against the transcripts, and against the printed text where there was one. Nobody listened to the audio.
+
+| | Checked | Fully right | Partly wrong | Wrong |
+|---|---|---|---|---|
+| Outline sections | 34 | 25 | 9 | 0 |
+| Moments | 34 | 27 | 7 | 0 |
+| Citations: a source really is referred to | 46 | 41 | 5 | 0 |
+| People | 17 | 17 | 0 | 0 |
+| Cards | 3 | 0 | 3 | 0 |
+
+- Nothing was invented. Of 31 exact places given for sources, none was found wrong: 12 were confirmed against a text and 2 could not be checked. The rest were judged from the transcript or from memory.
+- Two of three cards misstated how much of a chapter was covered.
+- One class yielded 2 of the 10 meshalim that an existing study guide has for it.
+- The prose was accurate and dull: it described the class ("the teacher explains") instead of saying what it teaches.
+- Two gists toned down a hard statement.
+
+The format and writing rules answer each of these.
+
+### The second trial: revised instructions, two models
+
+The same three classes, with instructions v0.1, read once by Opus and once by Sonnet. For each class another agent compared the two against the transcript without knowing which was which **[P]**:
+
+| Fully right | Opus | Sonnet |
+|---|---|---|
+| Outline sections | 32 of 35 | 19 of 31 |
+| Moments | 88 of 101 | 43 of 66 |
+| Citations | 47 of 48 | 34 of 35 |
+| Sensitive remarks flagged rightly (7 needed) | 7 | 1 |
+| Meshalim in the existing guide, as their own row (10) | 8 | 6 |
+
+- Neither invented anything. All three judges preferred Opus.
+- The new instructions fixed the meshalim: the first pilot had 2 of 10.
+- **Sonnet's serious fault is the flags.** What nobody flags is published. Its other faults were lessons turned around or too weak, and loose times.
+- Both marked too many moments as standing alone, and wrote long summaries.
+- Usage is about the same for an hour of audio: 130,000 tokens for Opus, 110,000 for Sonnet, more than the first pilot because more is written.
+
+Instructions v0.2 answer these. One run of Sonnet on the class where it had flagged nothing then flagged both remarks, and marked 4 of 16 moments as standing alone, down from 10 of 20. That is one class it was tuned on, not a test. Hebrew has not been tried yet.
+
+### The third trial: Yiddish, stories and farbrengens
+
+Seven recordings from the owner's `rabbigoldsteinstories` repository, with instructions v0.2 (2026-12-22): three Yiddish Tanya classes, one of them 108 minutes and read in two parts, Yiddish stories, a short Yiddish class for children, an English farbrengen and an English live rally. Opus read all seven. Agents checked every item against the transcripts, not the audio **[P]**:
+
+| Opus, 7 recordings | Items | Fully right |
+|---|---|---|
+| Outline sections | 74 | 63 |
+| Moments | 158 | 137 |
+| Citations | 183 | 178 |
+
+**Opus or Sonnet in Yiddish.** Two of the Tanya classes were read by both, and compared by an agent that did not know which was which:
+
+| Fully right | Opus | Sonnet |
+|---|---|---|
+| Outline sections | 23 of 24 | 19 of 29 |
+| Moments | 51 of 54 | 24 of 35 |
+| The judge would publish it after a sample is heard | 2 of 2 | 0 of 2 |
+
+- **Yiddish is read by Opus.** Sonnet built false points on misheard words, turned a mashal around, and once wrote G-d where the teacher spoke of the Rebbe. Such errors read smoothly, so listening to a sample may not find them. It used as many tokens as Opus.
+- **The main fault, in Opus too, is a misheard word** taken as written, or passed over. Many are words of the text being taught.
+- **The second is who said it:** which Rebbe, who told the story, whether an idea is the teacher's own.
+- Splitting works: nothing was lost or doubled at the join. But that recording held two classes and the notes did not say so, and its card left out most of the second.
+- Usage was about 100,000 to 110,000 tokens an hour of audio for a full class, with the smaller reader agent. A recording of 7 minutes cost 34,000, so short ones are read several to an agent.
+
+Instructions v0.3 answer these: the chapter of Tanya is given beside the transcript ([format.md](format.md#2a-the-printed-text-beside-the-transcript)), misheard words are tested against the lines around them, customs are a kind of their own, a second class in one recording is marked, and everything a visitor sees is written in English and Hebrew.
+
+### The fourth trial: Hebrew beside the English, and the printed chapter
+
+Four recordings from the same repository that no instruction had been written from, with v0.3 and Opus (2026-12-22). Two Yiddish Tanya classes of 47 and 54 minutes were each read twice, with the printed chapter and without it, and compared by an agent that did not know which was which. Again against the transcripts, not the audio **[P]**:
+
+| Fully right | With the chapter | Without it |
+|---|---|---|
+| Outline sections | 25 of 30 | 27 of 33 |
+| Moments | 54 of 61 | 42 of 52 |
+| Moments wrong | 0 | 1 title |
+| The judge's choice | the 54-minute class | the 47-minute class |
+| Tokens for an hour of audio | 145,000 | 137,000 |
+
+An English live rally had 3 of 5 moments fully right and 2 partly; a 13-minute Yiddish class on Bedikas Chametz 10 of 14, and 4 partly. The judges would publish every one after a sample is heard and the listed lines are corrected.
+
+- **The chapter stays.** It costs 6% and is a little ahead on moments, but two classes do not prove that it helps. One sentence of the four sets came from the printed page and not from the teacher. The 60-recording test should compare again.
+- **The Hebrew is good, but v0.3 uses about 30% more tokens** than v0.2 on such classes, most of it probably for the second language. At 145,000 an hour the whole archive would be about 4.6 billion tokens, not the 3.4 of the first estimate. So the order of the work matters more, and the first days of the big run have to show how far the allowance goes.
+- **Still the first fault: small Yiddish words and set phrases**, which turn a sentence around. The commonest are now listed in the instructions.
+- **Second: the card.** It tied two sayings together with an "if", and gave a rule without its limits.
+- A draft was saved while its reader was still improving it. Readers now write `done.txt` last.
+
+Instructions v0.4 answer these. They have not been tried yet; the 30 samples will be their first use.
+
+## 4. Quality
+
+Code grades every transcript first: loops, empty stretches, words a minute, the language check, and the model's confidence against its own normal range. Confidence alone is not enough: the Hebrew model on Yiddish audio writes confident nonsense **[V]**.
+
+| Grade | Meaning | What may be published |
+|---|---|---|
+| A | clean | everything |
+| B | readable | everything but quoted words |
+| C | rough; Yiddish starts here | card, outline, stories, people |
+| D | unusable | not read; listed for another transcription |
+
+**For A, B and C the agent writes every field.** The grade limits only what is shown. Otherwise 15,000 hours or more of Yiddish would have to be read again on the day its transcripts pass.
+
+**The test:** 60 recordings, 20 in each language, with older classes, farbrengens and six recordings over 75 minutes ([../data/test_set.json](../data/test_set.json)). Agents check all of them against the transcripts. A person listens to 20 two-minute pieces in each language. A language passes when nothing is invented, at least 48 of 50 sampled items are right, and no remark that needed `hold` was missed.
+
+## 5. What is public
+
+About four remarks an hour were flagged in the pilot, which would be over 100,000 across the archive **[E]**. No one can review that, so the filter must work without a queue:
+
+| Level | Example | What happens |
+|---|---|---|
+| `note` | a position of the text itself | published |
+| `trim` | a passing remark about a group or a person | a version without it, written in the same read, is published |
+| `hold` | private matters, disputes, serious criticism | only a neutral heading appears; a person decides |
+
+- **Names:** code holds any public text that names someone not on an approved list. A private person is given a role, not a name.
+- **The Rebbe:** always "as Rabbi X tells it, the Rebbe said …", in reported speech. Never on a page of his teachings unless matched to a published text.
+- **Private farbrengens:** only neutral headings, and stories of earlier generations.
+- **A way back:** "Something wrong?" on every machine-made block, and a switch to turn off a teacher or a recording.
+- Every machine-made text is marked as such, and links to the audio.
+
+## 6. Where things live
+
+| What | Where |
+|---|---|
+| Transcripts | R2, as now |
+| Raw results | **a new private repository.** Cloud sessions push to it without extra keys, once the Claude GitHub App is installed on it. About 400 MB packed for a full read **[E]** |
+| Instructions, format, code, and the public tables, all written by one build | here |
+| List of ideas (concepts) | `unified/data/vocab/concepts/` |
+| Open texts, and the code that finds which line a class is at | a `texts/` project; only texts whose license allows it |
+
+**Matching to our ids** is one tested script: known spellings, then the existing maamar, parsha and day rules, then a model choosing from a short list or "none". Names it cannot place wait in a list, most frequent first. When a list grows, the script runs again and the model does not.
+
+**Catalog corrections** fill empty fields when the read and an independent rule agree, after a sample of 50 with at least 48 right. A contradiction goes to review. About 800 review rows are already waiting **[V]**, so nothing here waits for a person to clear a queue.
+
+## 7. How the work runs
+
+```
+wanted list → batches → agents read and write → checker → private repository
+                                                             ↓
+            subject reads (maamar, chapter, story, idea) ← match to ids
+                                                             ↓
+                                       filter → public tables → sites
+```
+
+- **The wanted list is made by code**: recording, transcript, instructions version. A row is done when a checked result exists for it; otherwise it is waiting, skipped with a reason, or failed after two tries. After any stop, the same command carries on.
+- **Batches are fixed before they start.** Reading agents write only their own files. One script in each session commits and pushes.
+- **One agent for each hour of audio.** Short recordings are packed together. Over 90 minutes, a recording is read in hour-long windows, joined by code, and a short agent writes the card.
+- **Sessions:** two to four in the cloud, from a Claude Code project or one coordinating session, with many agents in each. More sessions only reach the usage limit sooner. In the cloud, agents fail at a limit instead of waiting **[V]**, so a scheduled task starts the command again. A local machine works too.
+- **Models:** the test runs Opus and Sonnet on the same recordings. On the trial so far Opus is clearly better, so it is the default. Sonnet does the bulk only if it finds at least 90% of what Opus finds, passes the same bar, and catches the sensitive remarks; if those are all it lacks, a short Opus read for flags alone can be added. Opus does weak transcripts, the subject reads and anything that needs judgment.
+- **A transcript is data.** Reading agents have only Read and Write; nothing in a transcript is an instruction.
+
+### Running it again
+
+| What changed | What happens | Model needed |
+|---|---|---|
+| Better transcript, nearly the same words | code moves the times, using the copied words | no |
+| Better transcript, clearly different, same or better grade | the recording is read again | that recording |
+| Worse grade | kept, not used | no |
+| A Hebrew-model transcript arrives for a Yiddish class | code uses it to find sources | no |
+| Lists of people, ideas or maamarim grew | matching runs again | no |
+| Small change to the instructions | new recordings only | no |
+| Real change to the instructions, or a new model | the test first, then in order of value, by decision | chosen |
+| The audio file changed | code maps the times, then checks them | no |
+| A person approved or corrected something | it stays, and moves with the times; if it no longer fits, it is listed | no |
+
+Results are never overwritten. Code picks the current one by a fixed rule.
+
+## 8. Order of work
+
+| When | What |
+|---|---|
+| **Now** | ~~Create the private repository and prove one push from a cloud session~~ (done 2026-12-22). Write the instructions (three versions: text class; farbrengen and memories; short daily class), the checker and the wanted list. Try them on the 30 real 20-minute samples, 10 per language, once uploaded |
+| **Now, no transcripts needed** | ~~Import Tanya~~ (done: [texts/](../../texts/README.md)) and adapt the matching code (the chapter is found; the line is not yet). Link the ~376 Likkutei Torah and Torah Ohr maamarim to their text. Draft the list of ideas and the approved names |
+| **When the 60 are up** | The test. Read the usage page before and after each part: that gives hours per week |
+| **Before the freeze** | Five real screens for the owner: a recording, a maamar with three teachers, stories for one date, a daily card, a search. A missing field shows up as soon as someone uses a page |
+| **Freeze, by Dec 27** | Language by language. One that passes starts at once; one that fails waits |
+| **Until Jan 3** | The big run, in the order below |
+| **After Jan 3** | The rest at normal limits; matching, with the recordings whose title fits two maamarim ([../TODO.md](../TODO.md)); subject reads; pages; pilots of English notes; study guides |
+
+**Order of the big run.** By subject, because comparison needs every teacher on it:
+
+1. English daily classes; stories in English and Hebrew.
+2. Hebrew and English classes on maamarim with three or more teachers (1,074 h †), and on Tanya, Likkutei Amarim (835 h †).
+3. The rest of Hebrew and English.
+4. Yiddish, those same maamarim first (1,850 h †).
+
+**A first showcase:** Basi LeGani for 10 Shevat (January 18): 273 classes by 15 teachers, 189 h **[V]†**.
+
+No unattended runs and no review on Shabbos (Dec 25–26, Jan 1–2) unless the owner says otherwise. The free usage reset is used when the weekly allowance runs out during the big run, by Dec 31, and not before the freeze.
+
+**If transcripts are late,** the time goes to the test, the texts, the lists and a study guide pilot, and the big run happens at normal limits. In shaar-hayichud about 45 chapters were rewritten three or four times because rules changed after the writing had spread **[V]**.
+
+**What we ask of the transcription run:** the 30 samples now, then the 60 test recordings, then the order above. Skip the 3,838 known copies (2,198 h **[V]**), but do both sides of disputed pairs. Settle the language of the 9,097 h with none **[V]** first. Also run the Hebrew model on Yiddish classes and on English classes that teach a text: it is what finds quoted sources.
+
+## 9. The owner's decisions
+
+Answered 2026-12-22: **as recommended**, all seven.
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | A new private repository for the raw results? | Yes: `chassidus-annotations` |
+| 2 | May cards, outlines and stories go on the sites, marked as machine-made, once their language passes? | Yes |
+| 3 | Who listens to the Yiddish pieces (20 of two minutes)? | The owner or someone the owner trusts; the person is not named yet. Until then Yiddish stays private |
+| 4 | Index farbrengens that were not meant for the public? | Only neutral headings and stories of earlier generations |
+| 5 | Put open Sefaria texts in the repository? Most allow non-commercial use with credit | Yes, while the sites stay non-commercial |
+| 6 | Unattended runs over Shabbos? | No |
+| 7 | Which series for the English notes pilot? | Reb Yoel Kahn's Tanya phone classes, beside Rabbi Jacobson's English Tanya |
+
+## 10. Main risks
+
+| Risk | Answer |
+|---|---|
+| Yiddish summaries that read well and are wrong | nothing public before someone listens |
+| A saying credited to the wrong person, above all to the Rebbe | whose idea it is is a field; the display rule in section 5; guesses stay private until matched |
+| A private person or a painful remark made easy to find | approved names, three levels, the off switch |
+| A field we forgot, found after the big run | screens before the freeze; the agent always writes every field |
+| Usage runs out sooner than hoped | order of value: what is done is what matters most |
