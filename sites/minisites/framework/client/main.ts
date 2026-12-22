@@ -64,11 +64,11 @@ document.addEventListener('click', (e) => {
 
 // --- playing ------------------------------------------------------------------
 
-/** Visible playable rows in the queue scope of an element, in order. */
+/** Visible playable rows in the queue scope of an element, in order. Rows in a `[data-ms-aside]` (the other teachers of a day) play only from inside it. */
 function queueOf(el: Element): Element[] {
   const scope = el.closest('[data-ms-queue]') ?? el.closest('.ms-listwrap') ?? el.closest('[data-ms-list]') ?? document.querySelector('main');
   if (!scope) return [];
-  return Array.from(scope.querySelectorAll<HTMLElement>('.ms-row:not(.ms-row-linkonly)')).filter((r) => !r.hidden && !r.closest('[hidden]'));
+  return Array.from(scope.querySelectorAll<HTMLElement>('.ms-row:not(.ms-row-linkonly)')).filter((r) => !r.hidden && !r.closest('[hidden]') && (r.closest('[data-ms-aside]')?.contains(el) ?? true));
 }
 
 function start(rows: Element[], i: number, opts: { start?: number; autoplay?: boolean } = {}): void {
