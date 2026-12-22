@@ -1,3 +1,8 @@
+{"key":376087874045,"kind":"speaker_name_match","item_key":11927,"detail":"דייטש -> speaker 58 (title_speaker_surname)","rids":[]}
+{"key":376586178836,"kind":"speaker_several","item_key":13904,"detail":"the text names speakers 33,35","rids":[]}
+{"key":378218812237,"kind":"no_subject","item_key":14019,"detail":"פתיחת התערוכה המחודשת","rids":[]}
+{"key":378438670703,"kind":"speaker_name_ambiguous","item_key":4084,"detail":"פרקש: several 34,85,10029","rids":[]}
+{"key":380532795132,"kind":"no_subject","item_key":1000059,"detail":"מועדי תשרי - גלוי קשר העצמי ישראל והקבה","rids":[]}
 {"key":381756963132,"kind":"no_subject","item_key":13201,"detail":"ההבדל לביטול להמלך שר אוי עבד הרב מנדל ווכטר שנת תשעט","rids":[]}
 {"key":381838048577,"kind":"speaker_list_differs","item_key":10960,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":382194987455,"kind":"no_subject","item_key":13344,"detail":"הרב יואל כהן - כינוס צאתכם לשלום ועד תלמידי התמימים שנת תשעט","rids":[]}
@@ -44,6 +49,7 @@
 {"key":416856992240,"kind":"speaker_name_match","item_key":14634,"detail":"English name in the title -> speaker 10028 (text_name_en)","rids":[]}
 {"key":417188442854,"kind":"speaker_name_match","item_key":14163,"detail":"English name in the title -> speaker 73 (text_name_en)","rids":[]}
 {"key":417620168248,"kind":"speaker_list_differs","item_key":10647,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":417735657606,"kind":"event_audio","item_key":7364,"detail":"2 item(s) of 8:cal:12-18:5774 = hm 12365,12366: 8360 s against this side's 8083 s (+277 s, 3.3%); joins 12366; audio same","rids":[12365,12366]}
 {"key":417911017629,"kind":"speaker_list_differs","item_key":11165,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":418083455891,"kind":"no_subject","item_key":312,"detail":"לא ידוע","rids":[]}
 {"key":418281728181,"kind":"no_subject","item_key":12360,"detail":"דער רבי האט אלץ באווארנט פאנל היסטורי ורווי גילויים","rids":[]}
@@ -112,14 +118,12 @@
 {"key":450383317432,"kind":"no_subject","item_key":6053,"detail":"תורתו של הרבי","rids":[]}
 {"key":450536966119,"kind":"speaker_name_match","item_key":13489,"detail":"English name in the title -> speaker 59 (text_name_en)","rids":[]}
 {"key":450850847923,"kind":"no_subject","item_key":14017,"detail":"פתיחת התערוכה המחודשת","rids":[]}
-{"key":451230412979,"kind":"event_parts","item_key":9038,"detail":"2 item(s) of 47:cal:03-19:5776 = hm 13011,13012: 8915 s against this side's 8905 s (+10 s, 0.1%); joins 13011","rids":[13011,13012]}
 {"key":452340436744,"kind":"speaker_list_differs","item_key":10736,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":452575926637,"kind":"speaker_list_differs","item_key":12212,"detail":"site list says deutch; text names speaker 167","rids":[]}
 {"key":452719069466,"kind":"speaker_title","item_key":12483,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
 {"key":453015165037,"kind":"speaker_name_match","item_key":13819,"detail":"מאיר אשכנזי -> speaker 10003 (title_speaker_name)","rids":[]}
 {"key":454882227849,"kind":"no_subject","item_key":14029,"detail":"אמונה בביאת המשיח אצל הרבי זה מציאותי - הרב יואל כהן","rids":[]}
 {"key":455218268781,"kind":"no_subject","item_key":15445,"detail":"גנזים באנגלית - 28","rids":[]}
-{"key":455598746766,"kind":"event_parts","item_key":12674,"detail":"2 item(s) of 33:cal:05-10:5779 = hm 13480,13481,13482,13483: 16005 s against this side's 15888 s (+117 s, 0.7%); joins 13482","rids":[13480,13481,13482,13483]}
 {"key":455752821450,"kind":"no_subject","item_key":1988,"detail":"ספיקות באמונה","rids":[]}
 {"key":457468909030,"kind":"no_subject","item_key":14097,"detail":"סיום הרמבם העולמי - הרב צבי ווילהעלם שנת תשפ","rids":[]}
 {"key":457482626880,"kind":"no_subject","item_key":13914,"detail":"המשפיע הרב יוסף יצחק אופן מספר על ר שלמה חיים עה קסלמן","rids":[]}
@@ -133,6 +137,7 @@
 {"key":461677482616,"kind":"speaker_title","item_key":4199,"detail":"מיכל וישצקי -> speaker 10027 (title_speaker_name)","rids":[]}
 {"key":461871933836,"kind":"probable_same","item_key":5769,"detail":"size_otzer_A but the archive recording is speaker 36, this item 58: not clustered","rids":[1010996]}
 {"key":462343981524,"kind":"no_subject","item_key":4970,"detail":"האופן הראוי להוכיח לזולתו","rids":[]}
+{"key":463059267102,"kind":"event_audio","item_key":12674,"detail":"2 item(s) of 33:cal:05-10:5779 = hm 13480,13481,13482,13483: 16005 s against this side's 15888 s (+117 s, 0.7%); joins 13482; audio same","rids":[13480,13481,13482,13483]}
 {"key":464133134063,"kind":"probable_same","item_key":1017,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003497]}
 {"key":464739431415,"kind":"speaker_name_match","item_key":14214,"detail":"English name in the title -> speaker 60 (text_name_en)","rids":[]}
 {"key":466542608035,"kind":"speaker_name_ambiguous","item_key":5646,"detail":"גורביץ: several 127,191","rids":[]}
@@ -146,6 +151,7 @@
 {"key":470451528900,"kind":"speaker_list_differs","item_key":10353,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":470602266665,"kind":"no_subject","item_key":14034,"detail":"איך שר שולם שינה את הטבע שלו על ידי עבודה - הרב חיים שלום דייטש שנת תשפ","rids":[]}
 {"key":470673189600,"kind":"speaker_name_match","item_key":7738,"detail":"גולדברג -> speaker 120 (title_surname_unique)","rids":[]}
+{"key":471911345964,"kind":"event_audio","item_key":9241,"detail":"2 item(s) of 57:cal:04-24:5776 = hm 13368,13369,13370: 10030 s against this side's 9653 s (+377 s, 3.8%); joins 13368; audio same","rids":[13368,13369,13370]}
 {"key":472264842809,"kind":"speaker_name_match","item_key":12980,"detail":"חיים שלום דייטש -> speaker 58 (title_speaker_name)","rids":[]}
 {"key":472431749760,"kind":"no_subject","item_key":7233,"detail":"לימוד התורתו של רבי הלל מפאריטש לכבוד יום הילולה","rids":[]}
 {"key":472571673573,"kind":"no_subject","item_key":14434,"detail":"איך שר זלמן דוד השפיע על בחור שישן איתו בחדר, הרב יואל כהן","rids":[]}
@@ -192,9 +198,3 @@
 {"key":496813109251,"kind":"no_subject","item_key":12740,"detail":"איך להתמודד עם הנפש הבהמית ? הרב מנדל ווכטר שנת תשעט","rids":[]}
 {"key":497053709230,"kind":"probable_same","item_key":4161,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1005636]}
 {"key":499015356714,"kind":"no_subject","item_key":2398,"detail":"מדוע קשה לנשים לבקש סליחה","rids":[]}
-{"key":499060004685,"kind":"speaker_list_differs","item_key":10729,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":499537888269,"kind":"speaker_name_ambiguous","item_key":8587,"detail":"גורביץ: several 127,191","rids":[]}
-{"key":499965086487,"kind":"speaker_list_differs","item_key":11211,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":500674357953,"kind":"speaker_title","item_key":7349,"detail":"טווערסקי -> speaker 57 (title_speaker_surname)","rids":[]}
-{"key":501181144433,"kind":"no_subject","item_key":1793,"detail":"קנאות בימינו חלק ב","rids":[]}
-{"key":502876417231,"kind":"speaker_title_none","item_key":15054,"detail":" -> speaker None ()","rids":[]}

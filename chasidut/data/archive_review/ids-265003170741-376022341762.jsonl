@@ -1,5 +1,3 @@
-{"key":264146021424,"kind":"no_subject","item_key":4741,"detail":"שלום בית מי המשפיע ומי ומקבל","rids":[]}
-{"key":264727220289,"kind":"probable_same","item_key":4850,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004093]}
 {"key":265003170741,"kind":"no_subject","item_key":2952,"detail":"ספריית אגודת חסידי חבד","rids":[]}
 {"key":265612576370,"kind":"speaker_name_match","item_key":13922,"detail":"דייטש -> speaker 58 (title_speaker_surname)","rids":[]}
 {"key":265916260563,"kind":"speaker_list_differs","item_key":10939,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -53,6 +51,7 @@
 {"key":295173394206,"kind":"speaker_list_differs","item_key":12586,"detail":"site list says deutch; text names speaker 167","rids":[]}
 {"key":296026912489,"kind":"speaker_list_differs","item_key":10771,"detail":"site list says deutch; text names speaker 59","rids":[]}
 {"key":296047355833,"kind":"probable_same","item_key":772,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003433]}
+{"key":296802396795,"kind":"event_audio","item_key":10415,"detail":"1 item(s) of 39:cal:05-10:5777 = hm 13427,13428,13429: 11955 s against this side's 11898 s (+57 s, 0.5%); joins 13429; audio same","rids":[13427,13428,13429]}
 {"key":297243399735,"kind":"speaker_title_none","item_key":13489,"detail":" -> speaker None ()","rids":[]}
 {"key":297878666596,"kind":"speaker_several","item_key":11719,"detail":"the text names speakers 33,35","rids":[]}
 {"key":297939368858,"kind":"no_subject","item_key":12656,"detail":"סיפורים על הרבי הרב יוסף צבי סגל שנת תשעט","rids":[]}
@@ -64,7 +63,9 @@
 {"key":300675782615,"kind":"speaker_name_match","item_key":13906,"detail":"דיישט -> speaker 58 (title_name_hand)","rids":[]}
 {"key":300752978649,"kind":"hemshech_unplaced","item_key":5713,"detail":"work:hemshech_samach_vav","rids":[]}
 {"key":301470299599,"kind":"speaker_list_differs","item_key":10234,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":302960658749,"kind":"event_audio","item_key":12143,"detail":"1 item(s) of 41:cal:10-12:5778 = hm 12235,12236: 7914 s against this side's 8003 s (-89 s, 1.1%); joins 12236; audio same","rids":[12235,12236]}
 {"key":303013487379,"kind":"no_subject","item_key":13937,"detail":"קורונה בעדשה של חסידות הרב מאניס פרידמאן שנת תשפ","rids":[]}
+{"key":303225203997,"kind":"event_audio","item_key":12607,"detail":"1 item(s) of 17:cal:04-24:5779 = hm 13362,13363,13364: 9078 s against this side's 9047 s (+31 s, 0.3%); joins 13364; audio same","rids":[13362,13363,13364]}
 {"key":303234342999,"kind":"speaker_list_differs","item_key":10728,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":303919385089,"kind":"no_subject","item_key":14245,"detail":"gg","rids":[]}
 {"key":303938436116,"kind":"speaker_title","item_key":4433,"detail":"סופר -> speaker 28 (title_speaker_surname)","rids":[]}
@@ -105,9 +106,11 @@
 {"key":322864535935,"kind":"probable_same","item_key":3671,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003886]}
 {"key":322885384842,"kind":"speaker_list_differs","item_key":10626,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":323250147857,"kind":"speaker_list_differs","item_key":10145,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":323250152795,"kind":"event_audio","item_key":12947,"detail":"1 item(s) of 86:cal:08-18:5779 = hm 12032,12033,12034: 9342 s against this side's 10357 s (-1015 s, 9.8%); joins 12032; audio same","rids":[12032,12033,12034]}
 {"key":323638526962,"kind":"no_subject","item_key":13889,"detail":"ניגון התוועדות - הרב ישראל פרידמאן עה","rids":[]}
 {"key":323796366721,"kind":"no_subject","item_key":15446,"detail":"גנזים באנגלית - 29","rids":[]}
 {"key":323998516583,"kind":"no_subject","item_key":14025,"detail":"חשיבות אמירת הברכות והתפילה בנעימות ולא בקיצור - הרב מנדל ווכטר שנת תשפ","rids":[]}
+{"key":324077790368,"kind":"event_audio","item_key":12884,"detail":"1 item(s) of 41:cal:07-11:5779 = hm 11987,11988: 8798 s against this side's 8742 s (+56 s, 0.6%); joins 11987; audio same","rids":[11987,11988]}
 {"key":325223763030,"kind":"no_subject","item_key":4225,"detail":"להוציא את שכינה מהגלות - שכינתה בגלותה","rids":[]}
 {"key":325563346285,"kind":"speaker_name_match","item_key":14297,"detail":"English name in the title -> speaker 60 (text_name_en)","rids":[]}
 {"key":325743564740,"kind":"no_subject","item_key":15338,"detail":"בניית 770 – הספריה ובית הכנסת","rids":[]}
@@ -119,6 +122,7 @@
 {"key":331556462311,"kind":"no_subject","item_key":13240,"detail":"הסברה טמונה בהבנה נכונה הרב מנדל ווכטר שנת תשעט","rids":[]}
 {"key":332239281784,"kind":"quality_deleted","item_key":14977,"detail":"נמחק","rids":[]}
 {"key":333111919982,"kind":"no_subject","item_key":5116,"detail":"המשמעות של מצוות תשובה","rids":[]}
+{"key":333492277967,"kind":"event_audio","item_key":12665,"detail":"2 item(s) of 33:cal:05-10:5779 = hm 13480,13481,13482,13483: 16005 s against this side's 15888 s (+117 s, 0.7%); joins 13480; audio same","rids":[13480,13481,13482,13483]}
 {"key":334363649730,"kind":"speaker_name_match","item_key":14316,"detail":"English name in the title -> speaker 12 (text_name_en)","rids":[]}
 {"key":334542100837,"kind":"no_subject","item_key":13808,"detail":"גלות וגאולה - לנצל את הרגעים האחרונים של הגלות חלק ב שנת תשפ","rids":[]}
 {"key":334650198137,"kind":"speaker_list_differs","item_key":11063,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -162,9 +166,9 @@
 {"key":359070345016,"kind":"speaker_list_differs","item_key":10863,"detail":"site list says deutch; text names speaker 34","rids":[]}
 {"key":359336978550,"kind":"speaker_list_differs","item_key":10223,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":359378760004,"kind":"speaker_name_match","item_key":6399,"detail":"יצחק גולדברג -> speaker 120 (title_name_normalised)","rids":[]}
+{"key":360268077928,"kind":"event_audio","item_key":5977,"detail":"2 item(s) of 8:cal:12-18:5773 = hm 12362,12363,12364: 8458 s against this side's 8296 s (+162 s, 1.9%); joins 12363; audio same","rids":[12362,12363,12364]}
 {"key":360868614910,"kind":"no_subject","item_key":13771,"detail":"איך נזהרים מהקורונה ועל מה צריך להיות הפוקוס - הרב ווכטר שנת תשפ","rids":[]}
 {"key":361147543508,"kind":"no_subject","item_key":4094,"detail":"המתפלל צריך שיתן עניו למטה ולבו למעלה בעבודה יום יומית","rids":[]}
-{"key":362019991062,"kind":"event_parts","item_key":12665,"detail":"2 item(s) of 33:cal:05-10:5779 = hm 13480,13481,13482,13483: 16005 s against this side's 15888 s (+117 s, 0.7%); joins 13480","rids":[13480,13481,13482,13483]}
 {"key":362051791810,"kind":"probable_same","item_key":750,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003424]}
 {"key":362093661598,"kind":"quality_no_audio","item_key":566,"detail":"תורה אור וירא חלק ד","rids":[]}
 {"key":362884928406,"kind":"speaker_list_differs","item_key":11035,"detail":"site list says deutch; text names speaker 17","rids":[]}
@@ -192,9 +196,5 @@
 {"key":375483507939,"kind":"speaker_name_ambiguous","item_key":11719,"detail":"גורארי: several 33,35,47,68,73,126","rids":[]}
 {"key":375814441825,"kind":"speaker_title","item_key":4198,"detail":"מיכל וישצקי -> speaker 10027 (title_speaker_name)","rids":[]}
 {"key":375817728725,"kind":"no_subject","item_key":13980,"detail":"אין לי זמן תירוץ מוכר אבל לא אמיתי - הרב מנדל ווכטר שנת תשפ","rids":[]}
+{"key":375884632849,"kind":"event_audio","item_key":14198,"detail":"1 item(s) of 33:cal:11-20:5772 = hm 12293,12294: 6406 s against this side's 6373 s (+33 s, 0.5%); joins 12294; audio same","rids":[12293,12294]}
 {"key":376022341762,"kind":"quality_stub","item_key":3137,"detail":"קשה לך ?","rids":[]}
-{"key":376087874045,"kind":"speaker_name_match","item_key":11927,"detail":"דייטש -> speaker 58 (title_speaker_surname)","rids":[]}
-{"key":376586178836,"kind":"speaker_several","item_key":13904,"detail":"the text names speakers 33,35","rids":[]}
-{"key":378218812237,"kind":"no_subject","item_key":14019,"detail":"פתיחת התערוכה המחודשת","rids":[]}
-{"key":378438670703,"kind":"speaker_name_ambiguous","item_key":4084,"detail":"פרקש: several 34,85,10029","rids":[]}
-{"key":380532795132,"kind":"no_subject","item_key":1000059,"detail":"מועדי תשרי - גלוי קשר העצמי ישראל והקבה","rids":[]}

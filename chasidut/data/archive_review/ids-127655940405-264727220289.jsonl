@@ -6,7 +6,6 @@
 {"key":134090668502,"kind":"no_subject","item_key":13910,"detail":"המענה שקיבלתי בלג בעומר מהרבי הרב נתן גורארי שנת תשפ","rids":[]}
 {"key":134217882560,"kind":"speaker_name_match","item_key":14079,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
 {"key":134399169504,"kind":"speaker_title_over_list","item_key":10436,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name); was 58 (site_teacher_list)","rids":[]}
-{"key":134698973412,"kind":"event_parts","item_key":12123,"detail":"1 item(s) of 120:cal:10-03:5778 = hm 12187,12189,12190: 10428 s against this side's 10800 s (-372 s, 3.4%); joins 12189","rids":[12187,12189,12190]}
 {"key":135296547485,"kind":"speaker_list_differs","item_key":10369,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":135434890215,"kind":"speaker_title","item_key":9007,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
 {"key":135854544116,"kind":"speaker_list_differs","item_key":10432,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -66,11 +65,9 @@
 {"key":173154794153,"kind":"speaker_name_match","item_key":14361,"detail":"צבי ווייס -> speaker 1557 (title_first_name_alias)","rids":[]}
 {"key":173627629302,"kind":"speaker_list_differs","item_key":10692,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":174018126502,"kind":"speaker_name_match","item_key":14444,"detail":"English name in the title -> speaker 10029 (text_name_en)","rids":[]}
-{"key":174997411581,"kind":"event_parts","item_key":7364,"detail":"2 item(s) of 8:cal:12-18:5774 = hm 12365,12366: 8360 s against this side's 8083 s (+277 s, 3.3%); joins 12366","rids":[12365,12366]}
 {"key":175293020229,"kind":"speaker_list_differs","item_key":9959,"detail":"site list says deutch; text names speaker 8","rids":[]}
 {"key":175664703029,"kind":"speaker_list_differs","item_key":10980,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":175852936128,"kind":"no_subject","item_key":1000061,"detail":"מועדי תשרי - גילוי הקשר עצמי בין ישראל לקבה 3","rids":[]}
-{"key":176278431378,"kind":"event_parts","item_key":11937,"detail":"1 item(s) of 8:cal:07-11:5778 = hm 12009,12010: 5799 s against this side's 5572 s (+227 s, 3.9%); joins 12010","rids":[12009,12010]}
 {"key":176415778982,"kind":"title_work_differs","item_key":5992,"detail":"title names tanya/igeres_hateshuva; the site files it under tanya/igeres_hakodesh","rids":[]}
 {"key":177138417657,"kind":"speaker_list_differs","item_key":10848,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":177390673346,"kind":"speaker_title_several","item_key":11678,"detail":"זאב כץ / לייבל אלטיין -> speaker None ()","rids":[]}
@@ -83,7 +80,6 @@
 {"key":182221659651,"kind":"speaker_name_match","item_key":14071,"detail":"זושא וואלף -> speaker 10006 (title_name_normalised)","rids":[]}
 {"key":182309039216,"kind":"no_subject","item_key":13645,"detail":"הצמיחה שלומדים מטו בשבט - הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":182331487315,"kind":"speaker_name_match","item_key":14533,"detail":"אברהם מייזליש -> speaker 20001 (title_speaker_name)","rids":[]}
-{"key":182503274433,"kind":"event_parts","item_key":11402,"detail":"1 item(s) of 77:cal:03-09:5774 = hm 12590,12591,12592: 9137 s against this side's 8831 s (+306 s, 3.4%); joins 12590","rids":[12590,12591,12592]}
 {"key":182638392059,"kind":"speaker_list_differs","item_key":10027,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":184805568558,"kind":"no_subject","item_key":9624,"detail":"מה יותר קל לאהוב את השני אוי שלא לשנוא את השני","rids":[]}
 {"key":184946217804,"kind":"speaker_title_over_list","item_key":10800,"detail":"ווכטר -> speaker 82 (title_surname_unique); was 58 (site_teacher_list)","rids":[]}
@@ -102,6 +98,7 @@
 {"key":193269328568,"kind":"speaker_list_differs","item_key":10749,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":193403552207,"kind":"speaker_name_match","item_key":14606,"detail":"English name in the title -> speaker 42 (text_name_en)","rids":[]}
 {"key":194055201499,"kind":"speaker_name_match","item_key":13964,"detail":"סימון יעקובסון -> speaker 10028 (title_speaker_name)","rids":[]}
+{"key":194366504469,"kind":"event_audio","item_key":5579,"detail":"2 item(s) of 8:cal:08-18:5773 = hm 12056,12057: 8997 s against this side's 8629 s (+368 s, 4.1%); joins 12057; audio same","rids":[12056,12057]}
 {"key":194698055316,"kind":"speaker_title","item_key":12471,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
 {"key":194995347562,"kind":"quality_stub","item_key":13553,"detail":"בריאת העולמות ועניני - עילה ועלול או י","rids":[]}
 {"key":195688878575,"kind":"speaker_name_match","item_key":5734,"detail":"דמיחובסקי -> speaker 1552 (title_speaker_surname)","rids":[]}
@@ -170,6 +167,7 @@
 {"key":240089239681,"kind":"speaker_name_ambiguous","item_key":4234,"detail":"פרקש: several 34,85,10029","rids":[]}
 {"key":241415354579,"kind":"speaker_list_differs","item_key":11291,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":241499269461,"kind":"quality_deleted","item_key":14976,"detail":"נמחק","rids":[]}
+{"key":242256383484,"kind":"event_audio","item_key":9535,"detail":"1 item(s) of 53:cal:08-02:5776 = hm 12020,12021: 6193 s against this side's 6064 s (+129 s, 2.1%); joins 12020; audio same","rids":[12020,12021]}
 {"key":243727791409,"kind":"quality_deleted","item_key":15004,"detail":"נמחק","rids":[]}
 {"key":244081067773,"kind":"speaker_name_match","item_key":13619,"detail":"מנדל ווכטר -> speaker 82 (title_name_normalised)","rids":[]}
 {"key":245627298265,"kind":"speaker_name_match","item_key":13858,"detail":"מרדכי ביסטרצקי -> speaker 20019 (title_speaker_name)","rids":[]}
@@ -198,3 +196,5 @@
 {"key":258784656619,"kind":"speaker_name_match","item_key":14342,"detail":"English name in the title -> speaker 65 (text_name_en)","rids":[]}
 {"key":258818296351,"kind":"probable_same","item_key":1935,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004053]}
 {"key":262206888611,"kind":"no_subject","item_key":15434,"detail":"גנזים באנגלית - 17","rids":[]}
+{"key":264146021424,"kind":"no_subject","item_key":4741,"detail":"שלום בית מי המשפיע ומי ומקבל","rids":[]}
+{"key":264727220289,"kind":"probable_same","item_key":4850,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004093]}

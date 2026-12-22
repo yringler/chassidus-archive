@@ -1,3 +1,8 @@
+{"key":769590274106,"kind":"speaker_list_differs","item_key":10777,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":769705034477,"kind":"speaker_name_match","item_key":14237,"detail":"מרדכי שמואל אשכנזי -> speaker 10046 (title_speaker_name)","rids":[]}
+{"key":770149399418,"kind":"speaker_list_differs","item_key":10389,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":770244747558,"kind":"speaker_list_differs","item_key":10380,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":770331732428,"kind":"speaker_title_several","item_key":11344,"detail":"יואל כהן / יהודה ליב שפירא / נחמן שפירא / שניאור זלמן וילישאנסקי / חיים שאול ברוק -> speaker None ()","rids":[]}
 {"key":771663239543,"kind":"speaker_name_match","item_key":9289,"detail":"לוי יצחק רסקין -> speaker 10037 (title_speaker_name)","rids":[]}
 {"key":772301623894,"kind":"probable_same","item_key":4251,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004270]}
 {"key":772695768647,"kind":"duplicate_override","item_key":10371,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3610]}
@@ -15,7 +20,6 @@
 {"key":778342257604,"kind":"speaker_title_over_list","item_key":10795,"detail":"ווכטר -> speaker 82 (title_surname_unique); was 58 (site_teacher_list)","rids":[]}
 {"key":780561198212,"kind":"quality_deleted","item_key":15010,"detail":"נמחק","rids":[]}
 {"key":780695749689,"kind":"speaker_name_match","item_key":13996,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
-{"key":781256464486,"kind":"event_parts","item_key":7292,"detail":"2 item(s) of 47:cal:12-01:5774 = hm 12299,12300,12301: 10214 s against this side's 9864 s (+350 s, 3.4%); joins 12301","rids":[12299,12300,12301]}
 {"key":782263902608,"kind":"no_subject","item_key":15421,"detail":"גנזים באנגלית - 4","rids":[]}
 {"key":782404598452,"kind":"speaker_list_differs","item_key":13091,"detail":"site list says deutch; text names speaker 167","rids":[]}
 {"key":783648114022,"kind":"no_subject","item_key":13724,"detail":"לימוד התורה עוסק בתורה - איך עושים את זה נכון? חלק ו הרב ווכטר שנת תשפ","rids":[]}
@@ -48,6 +52,7 @@
 {"key":807668308688,"kind":"speaker_list_differs","item_key":10279,"detail":"site list says deutch; text names speaker 59","rids":[]}
 {"key":807902310639,"kind":"no_subject","item_key":14190,"detail":"מה עשה הרב יוסף ווינברג שהחדר של הרבי היה נעולה - הרב יוסף פלטיאל שנת תשפ","rids":[]}
 {"key":808338389935,"kind":"title_work_differs","item_key":12248,"detail":"title names tanya/igeres_hateshuva; the site files it under tanya/igeres_hakodesh","rids":[]}
+{"key":810223997703,"kind":"event_audio","item_key":7024,"detail":"2 item(s) of 12:cal:10-03:5773 = hm 12206,12207,12208: 10886 s against this side's 10913 s (-27 s, 0.2%); joins 12208; audio same","rids":[12206,12207,12208]}
 {"key":810390843850,"kind":"quality_deleted","item_key":14997,"detail":"נמחק","rids":[]}
 {"key":811352645728,"kind":"speaker_title","item_key":12396,"detail":"דוד אבא זלמנוב -> speaker 10022 (title_speaker_name)","rids":[]}
 {"key":814661372564,"kind":"speaker_title","item_key":12665,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
@@ -68,7 +73,6 @@
 {"key":824218061299,"kind":"probable_same","item_key":747,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003425]}
 {"key":824246468103,"kind":"speaker_list_differs","item_key":11122,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":824665041260,"kind":"speaker_list_differs","item_key":11098,"detail":"site list says deutch; text names speaker 141","rids":[]}
-{"key":825235250565,"kind":"event_parts","item_key":10415,"detail":"1 item(s) of 39:cal:05-10:5777 = hm 13427,13428,13429: 11955 s against this side's 11898 s (+57 s, 0.5%); joins 13427","rids":[13427,13428,13429]}
 {"key":827051464281,"kind":"no_subject","item_key":13417,"detail":"שהרבי לימוד את ניגון שאמיל בתשיט הרב שלמה זרחי שנת תשפ","rids":[]}
 {"key":828368835873,"kind":"probable_same","item_key":1472,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1010551]}
 {"key":829091087965,"kind":"speaker_title_none","item_key":13814,"detail":" -> speaker None ()","rids":[]}
@@ -76,7 +80,6 @@
 {"key":830859815671,"kind":"probable_same","item_key":770,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003432]}
 {"key":830969703807,"kind":"probable_same","item_key":14286,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1011361]}
 {"key":831368174078,"kind":"no_subject","item_key":13816,"detail":"מסר מיוחד לאור המצב - מה אמר הרבי ביחידות להרב נתן גורארי מה זה בטחון, שנת תשפ","rids":[]}
-{"key":832004318459,"kind":"event_parts","item_key":7130,"detail":"2 item(s) of 52:cal:10-03:5774 = hm 12203,12204,12205: 10609 s against this side's 10983 s (-374 s, 3.4%); joins 12203","rids":[12203,12204,12205]}
 {"key":833263963324,"kind":"no_subject","item_key":12703,"detail":"גדר השמחה של חודש אדר הרב יוסף יצחק סגל שנת תשעט","rids":[]}
 {"key":833955761228,"kind":"speaker_list_differs","item_key":10664,"detail":"site list says deutch; text names speaker 59","rids":[]}
 {"key":834418834164,"kind":"speaker_title","item_key":14310,"detail":"דוד אבא זלמנוב -> speaker 10022 (title_speaker_name)","rids":[]}
@@ -102,21 +105,24 @@
 {"key":845708881204,"kind":"speaker_list_differs","item_key":11012,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":846063042348,"kind":"speaker_list_differs","item_key":11006,"detail":"site list says deutch; text names speaker 17","rids":[]}
 {"key":847404015276,"kind":"no_subject","item_key":4055,"detail":"ההבדל בין מרירות ועצבות האם הוא חושב על הקבה אוי על עצמו","rids":[]}
+{"key":847757741166,"kind":"event_audio","item_key":13660,"detail":"2 item(s) of 13:cal:05-10:5780 = hm 13436,13437,13438: 11901 s against this side's 10751 s (+1150 s, 9.7%); joins 13436; audio same","rids":[13436,13437,13438]}
 {"key":848074067281,"kind":"no_subject","item_key":13322,"detail":"כינוס ברוכים הבאים לתלמידי התמימים שנת תשפ","rids":[]}
 {"key":848208406647,"kind":"speaker_list_differs","item_key":9988,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":849052640689,"kind":"event_audio","item_key":6065,"detail":"1 item(s) of 8:cal:01-15:5774 = hm 12462,12463: 6123 s against this side's 6651 s (-528 s, 4.9%); joins 12462; audio partial","rids":[12462,12463]}
 {"key":849267972162,"kind":"no_subject","item_key":5706,"detail":"שחיצוניות שולט על פנימיות","rids":[]}
 {"key":850470699304,"kind":"probable_same","item_key":757,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003427]}
 {"key":850978905858,"kind":"speaker_name_match","item_key":13525,"detail":"שאול יהודה פריזאנט -> speaker 160 (title_speaker_name)","rids":[]}
 {"key":851137748854,"kind":"speaker_name_match","item_key":9707,"detail":"יוסף יצחק גורביץ -> speaker 127 (title_name_normalised)","rids":[]}
 {"key":851254373048,"kind":"speaker_name_match","item_key":13903,"detail":"גדליה אובערלנדער -> speaker 10015 (title_speaker_name)","rids":[]}
-{"key":855559901931,"kind":"event_parts","item_key":7863,"detail":"1 item(s) of 8:cal:05-10:5775 = hm 13470,13471: 5699 s against this side's 5653 s (+46 s, 0.8%); joins 13471","rids":[13470,13471]}
 {"key":856077880786,"kind":"speaker_title","item_key":2253,"detail":"אייכלער (no archive speaker: speaker_name)","rids":[]}
 {"key":857115685212,"kind":"speaker_list_differs","item_key":6364,"detail":"site list says deutch; text names speaker 40","rids":[]}
 {"key":857694563792,"kind":"speaker_name_match","item_key":14239,"detail":"לוי יצחק רסקין -> speaker 10037 (title_speaker_name)","rids":[]}
 {"key":858141804812,"kind":"probable_same","item_key":5684,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004590]}
+{"key":859511146354,"kind":"event_audio","item_key":11402,"detail":"1 item(s) of 77:cal:03-09:5774 = hm 12590,12591,12592: 9137 s against this side's 8831 s (+306 s, 3.4%); joins 12590; audio same","rids":[12590,12591,12592]}
 {"key":859769600975,"kind":"speaker_name_ambiguous","item_key":4537,"detail":"פרקש: several 34,85,10029","rids":[]}
 {"key":860773571022,"kind":"quality_deleted","item_key":14996,"detail":"נמחק","rids":[]}
 {"key":861150161884,"kind":"speaker_several","item_key":14143,"detail":"the text names speakers 33,35","rids":[]}
+{"key":861291990670,"kind":"event_audio","item_key":9154,"detail":"2 item(s) of 57:cal:04-24:5776 = hm 13368,13369,13370: 10030 s against this side's 9653 s (+377 s, 3.8%); joins 13369; audio same","rids":[13368,13369,13370]}
 {"key":862429880917,"kind":"no_subject","item_key":12908,"detail":"השכל מעלים על הקבלות עול הרב מנדל ווכטר שנת תשעט","rids":[]}
 {"key":864376270479,"kind":"speaker_list_differs","item_key":11086,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":864393899479,"kind":"no_subject","item_key":8790,"detail":"סיפורים מהרב יוסף אליהו דייטש זצל","rids":[]}
@@ -147,7 +153,6 @@
 {"key":877778169394,"kind":"no_subject","item_key":13833,"detail":"תיאור ליל הסדר אצל הרבי הרב יוסף יצחק אופן","rids":[]}
 {"key":877901644081,"kind":"no_subject","item_key":13876,"detail":"העולם בשיתוק - הציפיה למשיח הרב מנדל ווכטר שנת תשפ","rids":[]}
 {"key":878220058550,"kind":"speaker_list_differs","item_key":5563,"detail":"site list says deutch; text names speaker 40","rids":[]}
-{"key":880089993314,"kind":"event_parts","item_key":5977,"detail":"2 item(s) of 8:cal:12-18:5773 = hm 12362,12363,12364: 8458 s against this side's 8296 s (+162 s, 1.9%); joins 12363","rids":[12362,12363,12364]}
 {"key":880309543193,"kind":"title_work_differs","item_key":14276,"detail":"title names tanya/igeres_hakodesh; the site files it under kuntres_hatefila","rids":[]}
 {"key":880580394676,"kind":"no_subject","item_key":955,"detail":"חיים דוד מספר על התקרבותו עי הרב קרל","rids":[]}
 {"key":881555950130,"kind":"no_subject","item_key":8937,"detail":"נשמות שהתעוררו להידבק בהקבה","rids":[]}
@@ -175,7 +180,6 @@
 {"key":896593602964,"kind":"speaker_title_several","item_key":13260,"detail":"שלמה זרחי / יקותיאל פלדמן -> speaker None ()","rids":[]}
 {"key":896844788728,"kind":"probable_same","item_key":8292,"detail":"audio_hm_unclear: the archive probably has it; not clustered","rids":[13450]}
 {"key":897186665789,"kind":"speaker_several","item_key":13642,"detail":"the text names speakers 33,35","rids":[]}
-{"key":897406841670,"kind":"event_parts","item_key":13316,"detail":"1 item(s) of 36:cal:01-15:5780 = hm 12540,12541,12542,12543: 14207 s against this side's 13733 s (+474 s, 3.3%); joins 12543","rids":[12540,12541,12542,12543]}
 {"key":897809464423,"kind":"no_subject","item_key":10627,"detail":"סדרת אגרות קודש וספר התניא","rids":[]}
 {"key":898156604711,"kind":"no_subject","item_key":13515,"detail":"פנימיות התורה מעוררת את פנימיות הנשמה הרב עקיבא וואגנער שנת תשפ","rids":[]}
 {"key":899574093673,"kind":"speaker_list_differs","item_key":10516,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -183,8 +187,10 @@
 {"key":901273385286,"kind":"no_subject","item_key":13872,"detail":"הגדר של יוט שני של גליות הרב מיכאל זעליגסאן שנת תשפ","rids":[]}
 {"key":901398406125,"kind":"speaker_title","item_key":14198,"detail":"יוסף יצחק גורארי -> speaker 33 (title_speaker_name)","rids":[]}
 {"key":901408166761,"kind":"no_subject","item_key":10847,"detail":"פאנל בימים ההם בזמן הזה רגעים מיוחדים אצל הרבי","rids":[]}
+{"key":901584931928,"kind":"event_audio","item_key":5976,"detail":"2 item(s) of 8:cal:12-18:5773 = hm 12362,12363,12364: 8458 s against this side's 8296 s (+162 s, 1.9%); joins 12362; audio same","rids":[12362,12363,12364]}
 {"key":901917327757,"kind":"speaker_title_several","item_key":11346,"detail":"יואל כהן / יהודה ליב שפירא / נחמן שפירא / שניאור זלמן וילישאנסקי / חיים שאול ברוק -> speaker None ()","rids":[]}
 {"key":902655892647,"kind":"speaker_title","item_key":14526,"detail":"דוד פלדמן -> speaker 20004 (title_speaker_name)","rids":[]}
+{"key":903869414507,"kind":"event_audio","item_key":7311,"detail":"2 item(s) of 47:cal:12-01:5774 = hm 12299,12300,12301: 10214 s against this side's 9864 s (+350 s, 3.4%); joins 12299; audio same","rids":[12299,12300,12301]}
 {"key":904828994770,"kind":"probable_same","item_key":4829,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1004110]}
 {"key":905920640389,"kind":"no_subject","item_key":6165,"detail":"עדות מכלי ראשון לסיפור בשיחת השבוע","rids":[]}
 {"key":906095916301,"kind":"no_subject","item_key":8281,"detail":"שכהאמצעי נהפך למטרה","rids":[]}
@@ -192,9 +198,3 @@
 {"key":906889058182,"kind":"speaker_name_match","item_key":13047,"detail":"הירשל ראסקין -> speaker 10042 (title_first_name_alias)","rids":[]}
 {"key":907181618755,"kind":"quality_deleted","item_key":15012,"detail":"נמחק","rids":[]}
 {"key":907634322410,"kind":"speaker_title","item_key":5636,"detail":"טווערסקי -> speaker 57 (title_speaker_surname)","rids":[]}
-{"key":908132894903,"kind":"title_work_differs","item_key":7126,"detail":"title names tanya/igeres_hateshuva; the site files it under tehillim","rids":[]}
-{"key":909252927413,"kind":"title_work_differs","item_key":9800,"detail":"title names tanya/igeres_hakodesh; the site files it under tanya/igeres_hateshuva","rids":[]}
-{"key":909932956480,"kind":"speaker_list_differs","item_key":10264,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":909946573461,"kind":"speaker_name_match","item_key":4146,"detail":"סופר -> speaker 28 (title_speaker_surname)","rids":[]}
-{"key":910650682208,"kind":"speaker_list_differs","item_key":11285,"detail":"site list says deutch; text names speaker 82","rids":[]}
-{"key":910751031127,"kind":"speaker_list_differs","item_key":10931,"detail":"site list says deutch; text names speaker 86","rids":[]}

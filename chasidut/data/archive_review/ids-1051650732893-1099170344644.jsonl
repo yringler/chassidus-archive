@@ -1,3 +1,13 @@
+{"key":1051650732893,"kind":"no_subject","item_key":13932,"detail":"הסוד של מאה ברכות חלק ד הרב מנדל ווכטר שנת תשפ","rids":[]}
+{"key":1051730150246,"kind":"quality_stub","item_key":2234,"detail":"ספר של בינונים - פרק לב חלק א","rids":[]}
+{"key":1053248278772,"kind":"speaker_title","item_key":11456,"detail":"דייטש -> speaker 58 (title_speaker_surname)","rids":[]}
+{"key":1053601331226,"kind":"speaker_title","item_key":5612,"detail":"טווערסקי -> speaker 57 (title_speaker_surname)","rids":[]}
+{"key":1053693926749,"kind":"speaker_list_differs","item_key":10071,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":1053769435838,"kind":"no_subject","item_key":14586,"detail":"התוועדות הכנה לי שבט הרב מנחם מענדל גרונר שנת תשפא","rids":[]}
+{"key":1054344688531,"kind":"speaker_name_match","item_key":14148,"detail":"משה וואלבערג -> speaker 44 (title_speaker_name)","rids":[]}
+{"key":1054632349540,"kind":"no_subject","item_key":11803,"detail":"עד מתי תחיה באשליות","rids":[]}
+{"key":1055426718461,"kind":"hemshech_unplaced","item_key":5776,"detail":"work:hemshech_samach_vav","rids":[]}
+{"key":1055444825036,"kind":"speaker_several","item_key":11344,"detail":"the text names speakers 8,17,105","rids":[]}
 {"key":1055495002892,"kind":"quality_deleted","item_key":14978,"detail":"נמחק","rids":[]}
 {"key":1058179983153,"kind":"speaker_title_several","item_key":13905,"detail":"יוסף יצחק גורארי / משה וואלבערג -> speaker None ()","rids":[]}
 {"key":1058482607734,"kind":"speaker_list_differs","item_key":11048,"detail":"site list says deutch; text names speaker 82","rids":[]}
@@ -37,12 +47,12 @@
 {"key":1074111637980,"kind":"speaker_list_differs","item_key":10263,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1074831314270,"kind":"speaker_list_differs","item_key":10019,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1075228639523,"kind":"speaker_title_none","item_key":14316,"detail":" -> speaker None ()","rids":[]}
-{"key":1075463912331,"kind":"event_parts","item_key":12143,"detail":"1 item(s) of 41:cal:10-12:5778 = hm 12235,12236: 7914 s against this side's 8003 s (-89 s, 1.1%); joins 12236","rids":[12235,12236]}
 {"key":1076476346811,"kind":"duplicate_override","item_key":10279,"detail":"audio_check: same recording as the archive file; offset_s = archive time - chasidut time","rids":[3608]}
 {"key":1076508810695,"kind":"probable_same","item_key":775,"detail":"size_otzer_B: the archive probably has it; not clustered","rids":[1003431]}
 {"key":1077298419458,"kind":"speaker_name_match","item_key":14179,"detail":"English name in the title -> speaker 42 (text_name_en)","rids":[]}
 {"key":1078017731906,"kind":"speaker_list_differs","item_key":11167,"detail":"site list says deutch; text names speaker 82","rids":[]}
 {"key":1078322726661,"kind":"speaker_list_differs","item_key":10780,"detail":"site list says deutch; text names speaker 82","rids":[]}
+{"key":1079769889716,"kind":"event_audio","item_key":7863,"detail":"1 item(s) of 8:cal:05-10:5775 = hm 13470,13471: 5699 s against this side's 5653 s (+46 s, 0.8%); joins 13471; audio same","rids":[13470,13471]}
 {"key":1081160845257,"kind":"speaker_name_match","item_key":14489,"detail":"English name in the title -> speaker 47 (text_name_en)","rids":[]}
 {"key":1081213033444,"kind":"no_subject","item_key":12465,"detail":"אגרות של כק אדמור הצמח צדק על שמחה הרב ווכטר שנת תשעט","rids":[]}
 {"key":1082575965859,"kind":"speaker_title","item_key":7071,"detail":"ווייטמן (no archive speaker: speaker_name)","rids":[]}

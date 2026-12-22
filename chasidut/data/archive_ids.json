@@ -140,13 +140,13 @@
    "items":6,
    "hours":5.3
   },
-  "event_parts":{
-   "items":31,
-   "hours":60.1
+  "event_audio":{
+   "items":41,
+   "hours":72.8
   },
   "none":{
-   "items":10762,
-   "hours":6780.8
+   "items":10752,
+   "hours":6768.1
   },
   "size_otzer_A":{
    "items":805,
@@ -375,7 +375,7 @@
  },
  "review":{
   "duplicate_override":70,
-  "event_parts":31,
+  "event_audio":41,
   "hemshech_unplaced":5,
   "no_subject":482,
   "probable_same":159,
@@ -394,30 +394,40 @@
  },
  "event_parts":{
   "rule":"unified pairing.event_pairs: a farbrengen's rows here and the archive's counted rows of one source under one (speaker, day, class year), sums of lengths within 5%",
-  "items":31,
-  "groups":23,
-  "hours":60.1,
+  "items":41,
+  "groups":29,
+  "hours":72.8,
+  "by_method":{
+   "event_audio":{
+    "items":41,
+    "hours":72.8
+   },
+   "event_parts":{
+    "items":0,
+    "hours":0.0
+   }
+  },
+  "audio":{
+   "partial":3,
+   "same":26
+  },
   "shapes":{
-   "1:2":7,
-   "1:3":6,
-   "1:4":2,
-   "2:2":2,
-   "2:3":5,
+   "1:2":9,
+   "1:3":7,
+   "1:4":1,
+   "2:2":3,
+   "2:3":8,
    "2:4":1
   },
-  "abs_diff_s_max":528,
+  "abs_diff_s_max":3983,
   "ambiguous_items":0,
   "to_settle":[
-   {"why":"owner_open","event":"47:cal:08-18:5777","copies":["c-89l"],"copy_s":7780,"target_src":"hm","targets":[12029,12030,12031],"target_s":11763,"diff_s":3983,"pct":33.9,"note":"Reb Noson Gurary, Lag BaOmer 5777: c-89l (7,780 s) against HM 12029-12031 (11,763 s), 34% apart; HM #1 + #2 (7,937 s) is within 2% of it, so it may be the first two parts only"},
-   {"why":"near","event":"86:cal:08-18:5779","copies":["c-9zn"],"copy_s":10357,"target_src":"hm","targets":[12032,12033,12034],"target_s":9342,"diff_s":-1015,"pct":9.8,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"13:cal:05-10:5780","copies":["c-aj5","c-ajg"],"copy_s":10751,"target_src":"hm","targets":[13436,13437,13438],"target_s":11901,"diff_s":1150,"pct":9.7,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"36:cal:01-15:5771","copies":["c-19j","c-19k","c-19l","c-19m"],"copy_s":17095,"target_src":"hm","targets":[12498,12499,12500,12501],"target_s":15559,"diff_s":-1536,"pct":9.0,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"8:cal:01-15:5773","copies":["c-3o3","c-3o6"],"copy_s":10316,"target_src":"hm","targets":[12454,12455,12456,12457,12458,12459,12460,12461],"target_s":11408,"diff_s":1092,"pct":9.6,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"141:cal:04-24:5773","copies":["c-3xn","c-3xr","c-3xt"],"copy_s":10893,"target_src":"hm","targets":[13341,13342,13343],"target_s":9945,"diff_s":-948,"pct":8.7,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"owner_open","event":"8:cal:08-18:5773","copies":["c-4az","c-4b0"],"copy_s":8629,"target_src":"hm","targets":[12056,12057],"target_s":8997,"diff_s":368,"pct":4.1,"note":"Reb Yoel Kahn, Lag BaOmer 5773: y-3xb (8,879 s) fits HM 12056-12057 (8,997 s) and chasidut c-4az + c-4b0 (8,629 s), which an audio check found different from HM's"},
-   {"why":"near","event":"8:cal:01-15:5775","copies":["c-5qn","c-5qp"],"copy_s":9120,"target_src":"hm","targets":[12465,12466,12467,12468],"target_s":8367,"diff_s":-753,"pct":8.3,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"8:cal:04-24:5775","copies":["c-60u","c-60v"],"copy_s":7784,"target_src":"hm","targets":[13385,13386,13387],"target_s":8197,"diff_s":413,"pct":5.0,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"},
-   {"why":"near","event":"86:cal:10-12:5775|86:cal:10-13:5775","copies":["c-6jc","c-6je"],"copy_s":10027,"target_src":"hm","targets":[12240,12241,12242],"target_s":10564,"diff_s":537,"pct":5.1,"note":"sums 5-10% apart: to settle later, e.g. with transcripts (owner, 2026-12-21)"}
+   {"why":"audio_different","event":"36:cal:01-15:5780","copies":["c-a9w"],"copy_s":13733,"target_src":"hm","targets":[12540,12541,12542,12543],"target_s":14207,"diff_s":474,"pct":3.3,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_different","event":"36:cal:01-15:5771","copies":["c-19j","c-19k","c-19l","c-19m"],"copy_s":17095,"target_src":"hm","targets":[12498,12499,12500,12501],"target_s":15559,"diff_s":-1536,"pct":9.0,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_different","event":"8:cal:01-15:5773","copies":["c-3o3","c-3o6"],"copy_s":10316,"target_src":"hm","targets":[12454,12455,12456,12457,12458,12459,12460,12461],"target_s":11408,"diff_s":1092,"pct":9.6,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"},
+   {"why":"audio_guard","event":"141:cal:04-24:5773","copies":["c-3xn","c-3xr","c-3xt"],"copy_s":10893,"target_src":"hm","targets":[13341,13342,13343],"target_s":9945,"diff_s":-948,"pct":8.7,"note":"an older one-file-to-one-file audio check found a pair of this group different; the event_audio check (whole files) decides","audio":"unclear"},
+   {"why":"audio_partial_copy_fuller","event":"8:cal:01-15:5774","copies":["c-4on"],"copy_s":10777,"target_src":"hm","targets":[12462,12463,12464],"target_s":10249,"diff_s":-528,"pct":4.9,"note":"the same recording, and the copy side holds audio the other side lacks: its uncovered files stay counted (owner to decide)","audio":"partial"},
+   {"why":"audio_different","event":"8:cal:01-15:5775","copies":["c-5qn","c-5qp"],"copy_s":9120,"target_src":"hm","targets":[12465,12466,12467,12468],"target_s":8367,"diff_s":-753,"pct":8.3,"note":"the audio is not the same recording (it may still be the same evening on another device: a transcript would say); not paired","audio":"different"}
   ]
  }
 }

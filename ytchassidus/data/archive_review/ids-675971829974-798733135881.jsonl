@@ -1,5 +1,15 @@
+{"key":675971829974,"kind":"probable_same","item_key":11804,"detail":"audio_chasidut_unclear score 0.185: the archive may have it; not clustered","ids":[4600]}
+{"key":676522158744,"kind":"probable_same","item_key":11111,"detail":"audio_otzer_unclear score 0.207: the archive may have it; not clustered","ids":[1003522]}
+{"key":676801358117,"kind":"probable_same","item_key":9802,"detail":"audio_hm_unclear score 0.227: the archive may have it; not clustered","ids":[7610]}
+{"key":677056225415,"kind":"probable_same","item_key":11918,"detail":"audio_hm_unclear score None: the archive may have it; not clustered","ids":[12713]}
+{"key":678960527993,"kind":"speaker_several","item_key":12288,"detail":"the title names speakers 47,73","ids":[]}
+{"key":679792911472,"kind":"probable_same","item_key":8945,"detail":"audio_otzer_unclear score 0.2: the archive may have it; not clustered","ids":[1013157]}
+{"key":680265697129,"kind":"no_subject","item_key":2114,"detail":"Lekkutei Siches  Chelek 12, Emor 2,   Rabbi Fishel Oster,5780","ids":[]}
+{"key":681018691559,"kind":"no_subject","item_key":4994,"detail":"שהכל נהיה בדברו  הסוד שמאחורי הברכות שלנו |פרשת אמור עם הרב יוסף יצחק ג'ייקובסון שנת תשפ\"ב","ids":[]}
+{"key":682566221894,"kind":"no_subject","item_key":11457,"detail":"הרב ברוך שלום כהן, בן דוד של ר' יואל כהן  חסידושקייט בטהרתה, שיחות של הרבי, ר' זלמן משה,  הרב דלפין","ids":[]}
+{"key":683095353557,"kind":"probable_same","item_key":9540,"detail":"audio_hm_unclear score 0.253: the archive may have it; not clustered","ids":[7575]}
+{"key":683593884265,"kind":"speaker_several","item_key":5137,"detail":"the title names speakers 9,60","ids":[]}
 {"key":683613196736,"kind":"no_subject","item_key":12242,"detail":"תולדות האר״י ז״ל - נבואה ומשנה תורה, הרב יהושע שלמה גרויז שנת תשפ\"ו","ids":[]}
-{"key":684156430325,"kind":"event_parts","item_key":11329,"detail":"1 video(s) of yt:10027:cal:05-10:5772 = chasidut 4195,4198,4199,4200: 16972 s against this side's 16975 s (-3 s, 0.0%); joins 4200","ids":[4195,4198,4199,4200]}
 {"key":684322854425,"kind":"probable_same","item_key":9436,"detail":"audio_hm_unclear score 0.22: the archive may have it; not clustered","ids":[6279]}
 {"key":688535293198,"kind":"speaker_several","item_key":5385,"detail":"the title names speakers 8,47","ids":[]}
 {"key":688777880548,"kind":"probable_same","item_key":12784,"detail":"audio_otzer_unclear score 0.174: the archive may have it; not clustered","ids":[1010412]}
@@ -22,7 +32,6 @@
 {"key":695969619750,"kind":"probable_same","item_key":8669,"detail":"audio_hm_unclear score 0.18: the archive may have it; not clustered","ids":[9279]}
 {"key":696728235044,"kind":"no_subject","item_key":9714,"detail":"הרצאה • עיונים באגרת הרבי כיצד בנו סוכה במקדש • הרב מנחם מענדל גרינפלד, תשפ\"ה","ids":[]}
 {"key":700246564540,"kind":"probable_same","item_key":11725,"detail":"audio_hm_unclear score 0.199: the archive may have it; not clustered","ids":[4604]}
-{"key":700581058023,"kind":"event_parts","item_key":4340,"detail":"1 video(s) of yt:180:cal:04-20:5782 = hm 13300,13301: 7855 s against this side's 7667 s (+188 s, 2.4%); joins 13300","ids":[13300,13301]}
 {"key":701638914064,"kind":"probable_same","item_key":9190,"detail":"audio_hm_unclear score 0.198: the archive may have it; not clustered","ids":[2968]}
 {"key":701761395919,"kind":"probable_same","item_key":9156,"detail":"audio_otzer_unclear score 0.22: the archive may have it; not clustered","ids":[1010625]}
 {"key":701772679772,"kind":"no_subject","item_key":5737,"detail":"שיעורים בדברי ימי ישראל   חלק ג׳   שלשלת הקבלה, הרב אשר פרקש שנת תשפ\"ג","ids":[]}
@@ -30,15 +39,17 @@
 {"key":702107152143,"kind":"no_subject","item_key":11182,"detail":"60 שנה לביאורי הרבי פרש\"י על התורה , הרב יוסף כצמאן שנת תשפ\"ה","ids":[]}
 {"key":703306883256,"kind":"probable_same","item_key":9914,"detail":"audio_hm_unclear score 0.189: the archive may have it; not clustered","ids":[7618]}
 {"key":704194674150,"kind":"no_subject","item_key":7780,"detail":"War in Israel: What’s Our Response? Rabbi Naftali Silberberg - 5784","ids":[]}
+{"key":704752280801,"kind":"event_audio","item_key":490,"detail":"1 video(s) of yt:77:cal:12-18:5776 = chasidut 9887: 7343 s against this side's 6882 s (+461 s, 6.3%); joins 9887; audio same","ids":[9887]}
 {"key":705603683690,"kind":"no_subject","item_key":54,"detail":"Transforming the Self Parshs Emor r yoel kahn 5774","ids":[]}
 {"key":705813191645,"kind":"probable_same","item_key":3863,"detail":"audio_chasidut_unclear score 0.195: the archive may have it; not clustered","ids":[10249]}
 {"key":705899777529,"kind":"no_subject","item_key":6642,"detail":"״אשר קרך בדרך״ קרירות ואמונה, הרב מענדל ווכטר שנת תשפ\"ג","ids":[]}
 {"key":707119078469,"kind":"quality_stub","item_key":8084,"detail":"הנס הכי גדול בעולם, הרב מענדל ווכטר שנת תשפ\"ד","ids":[]}
 {"key":707848584348,"kind":"quality_stub","item_key":4044,"detail":"האם האור יכול להתקיים ללא הנר? הרב מענדל וועכטר שנת תשפ\"ב","ids":[]}
 {"key":708031099120,"kind":"no_subject","item_key":6450,"detail":"פרי ביכורים  סרט על ר` מענדל פוטרפאס - הרב וישצקי  הרב טוביה בולטון, הרב שמעון אייזנבך, הרב יעקב קטן","ids":[]}
-{"key":708529026502,"kind":"event_parts","item_key":704,"detail":"4 video(s) of yt:33:cal:10-03:5777 = chasidut 10963,10964,10966,10967: 17579 s against this side's 17583 s (-4 s, 0.0%); joins 10964","ids":[10963,10964,10966,10967]}
+{"key":708326231612,"kind":"event_audio","item_key":703,"detail":"4 video(s) of yt:33:cal:10-03:5777 = chasidut 10963,10964,10966,10967: 17579 s against this side's 17583 s (-4 s, 0.0%); joins 10963; audio same","ids":[10963,10964,10966,10967]}
 {"key":708621250729,"kind":"probable_same","item_key":10688,"detail":"audio_otzer_unclear score 0.21: the archive may have it; not clustered","ids":[1010279]}
 {"key":709820926679,"kind":"no_subject","item_key":8180,"detail":"עד כמה חשוב לברך, הרב מענדל וועכטר שנת תשפ\"ד","ids":[]}
+{"key":710385195475,"kind":"event_audio","item_key":704,"detail":"4 video(s) of yt:33:cal:10-03:5777 = chasidut 10963,10964,10966,10967: 17579 s against this side's 17583 s (-4 s, 0.0%); joins 10964; audio same","ids":[10963,10964,10966,10967]}
 {"key":710485329627,"kind":"speaker_several","item_key":11038,"detail":"the title names speakers 8,9","ids":[]}
 {"key":710825765558,"kind":"no_subject","item_key":7144,"detail":"אהבת ישראל  המעלה שיש בכל יהודי ויהודי, חלק ג', הרב מענדל ווכטר שנת תשפ\"ג","ids":[]}
 {"key":710980241364,"kind":"no_subject","item_key":7891,"detail":"Tzefas,what does Tzefas mean?And how is that real in our lives now. Rabbi Yossi Paltiel 5784","ids":[]}
@@ -96,7 +107,6 @@
 {"key":741180561436,"kind":"no_subject","item_key":2096,"detail":"overview of the history and developmentof the ‘Kanim, Rabbi Michoel Seligson 5780","ids":[]}
 {"key":741192584005,"kind":"speaker_several","item_key":10694,"detail":"the title names speakers 8,42","ids":[]}
 {"key":742061447014,"kind":"probable_same","item_key":2265,"detail":"audio_otzer_unclear score 0.197: the archive may have it; not clustered","ids":[1001071]}
-{"key":744053304849,"kind":"event_parts","item_key":1356,"detail":"1 video(s) of yt:8:cal:10-03:5779 = chasidut 13013: 7079 s against this side's 7059 s (+20 s, 0.3%); joins 13013","ids":[13013]}
 {"key":745250567933,"kind":"no_subject","item_key":7352,"detail":"למי שייך העולם? הרב מענדל ווכטר שנת תשפ\"ג","ids":[]}
 {"key":746034032048,"kind":"no_subject","item_key":4735,"detail":"יהודי צריך שיהיה לו תענוג במצוות, הרב מענדל ווכטר שנת תשפ\"ב","ids":[]}
 {"key":746298345724,"kind":"probable_same","item_key":9338,"detail":"audio_chasidut_unclear score 0.218: the archive may have it; not clustered","ids":[7068]}
@@ -147,14 +157,13 @@
 {"key":768571708146,"kind":"no_subject","item_key":4154,"detail":"תורת החסידות 5#  ״פדה בשלום״ איך לחיות עם העולם בשלום הרב מענדל ווכטר שנת תשפ\"ב","ids":[]}
 {"key":768735511507,"kind":"no_subject","item_key":5857,"detail":"לבנות גשר בין המוח ללב, הרב מענדל ווכטר שנת תשפ\"ג","ids":[]}
 {"key":769407329992,"kind":"no_subject","item_key":5048,"detail":"הורים במבחן  החשיבה שתעזור לנו להבין את הילדים, הרב שבתי סלבטיצקי שנת תשפ\"ב","ids":[]}
-{"key":770099679432,"kind":"event_parts","item_key":1129,"detail":"1 video(s) of yt:120:cal:04-24:5779 = chasidut 12598: 9369 s against this side's 9221 s (+148 s, 1.6%); joins 12598","ids":[12598]}
 {"key":770417007858,"kind":"no_subject","item_key":6962,"detail":"Biography & history Of the Rebbe MaHaRaSh, By Rabbi Yossi Paltiel, 5773","ids":[]}
-{"key":772142639904,"kind":"event_parts","item_key":3566,"detail":"1 video(s) of yt:41:cal:10-12:5773 = hm 12228,12229: 9188 s against this side's 9283 s (-95 s, 1.0%); joins 12229","ids":[12228,12229]}
 {"key":772180934913,"kind":"probable_same","item_key":8801,"detail":"audio_otzer_unclear score 0.227: the archive may have it; not clustered","ids":[1007569]}
 {"key":774733580088,"kind":"no_subject","item_key":7823,"detail":"Rebbetzin Chana Biography #3,  The Rebbe his extraordinary Kibbud Aim. Rabbi Yossi Paltiel 5784","ids":[]}
 {"key":775317199498,"kind":"probable_same","item_key":6670,"detail":"audio_chasidut_unclear score 0.198: the archive may have it; not clustered","ids":[703]}
 {"key":778550907728,"kind":"speaker_several","item_key":2711,"detail":"the title names speakers 36,58","ids":[]}
 {"key":778666571085,"kind":"quality_stub","item_key":2905,"detail":"תורת החסידות בנושא תניא, סיפור מהרב מרדכי אליהו, הרב מענדל וועכטר שנת תשפ\"א","ids":[]}
+{"key":778802050257,"kind":"event_audio","item_key":4248,"detail":"1 video(s) of yt:86:cal:04-05:5782 = hm 13297,13298,13299: 10166 s against this side's 9288 s (+878 s, 8.6%); joins 13298; audio same","ids":[13297,13298,13299]}
 {"key":779013139219,"kind":"probable_same","item_key":9026,"detail":"audio_otzer_unclear score 0.204: the archive may have it; not clustered","ids":[1010625]}
 {"key":780614514877,"kind":"probable_same","item_key":9009,"detail":"audio_chasidut_unclear score 0.239: the archive may have it; not clustered","ids":[511]}
 {"key":780871799175,"kind":"no_subject","item_key":11350,"detail":"סקירה היסטורית על התפילה לשלומה של מלכות | הרב מנחם מענדל גרינפלד שנת תשפ\"ו","ids":[]}
@@ -169,14 +178,16 @@
 {"key":785519799212,"kind":"no_subject","item_key":5115,"detail":"ניגון ניסים ניסים -  שמתאר את המסירת נפש אין רוסלאנד, המחבר הרב בן ציון שמטוב ע\"ה","ids":[]}
 {"key":786704593132,"kind":"no_subject","item_key":4110,"detail":"Kashrus Guidance by Rabbi Yitzchok Hanoka - Senior Mashgiach of OK Kashrus, 5782","ids":[]}
 {"key":786811680181,"kind":"speaker_several","item_key":9403,"detail":"the title names speakers 8,122","ids":[]}
+{"key":786832932681,"kind":"event_audio","item_key":5295,"detail":"2 video(s) of yt:66:cal:10-12:5781 = hm 12259,12260,12261,12262: 14506 s against this side's 12862 s (+1644 s, 10.7%); joins 12259; audio partial","ids":[12259,12260,12261,12262]}
 {"key":786847948533,"kind":"no_subject","item_key":5848,"detail":"חיי שרה - ואברהם זקן בא בימים- יעדער טאג זאל זיין א טאג - הרב אשר פרקש שנת תשפ\"ג","ids":[]}
 {"key":786941471227,"kind":"no_subject","item_key":2279,"detail":"עוסק בתורה - כמו שזה העסק שלך שזה נוגע לך הרב יואל כהן","ids":[]}
 {"key":787638049570,"kind":"probable_same","item_key":10227,"detail":"audio_chasidut_unclear score 0.264: the archive may have it; not clustered","ids":[7]}
 {"key":788802574824,"kind":"probable_same","item_key":10912,"detail":"audio_hm_unclear score 0.197: the archive may have it; not clustered","ids":[6222]}
+{"key":790196212736,"kind":"event_audio","item_key":316,"detail":"2 video(s) of yt:8:cal:11-20:5775 = chasidut 8625,8626: 8470 s against this side's 8472 s (-2 s, 0.0%); joins 8625; audio same","ids":[8625,8626]}
+{"key":792062316286,"kind":"event_audio","item_key":2703,"detail":"2 video(s) of yt:25:cal:01-06:5781 = hm 12374,12375,12376: 11454 s against this side's 10830 s (+624 s, 5.5%); joins 12374; audio same","ids":[12374,12375,12376]}
 {"key":792195727166,"kind":"no_subject","item_key":10075,"detail":"די מידה פון יעקב אבינו, די מידת תפארת, וואס איז די מדה פון אמת, הרב מענדל פערלאוו שנת תשפ\"ה","ids":[]}
 {"key":792203039563,"kind":"no_subject","item_key":2232,"detail":"My Experience Memorizing & Transcribing the Rebbe's Talks, Rabbi YY Jacobson 5780","ids":[]}
 {"key":792565628718,"kind":"no_subject","item_key":12420,"detail":"Tomchei Temimim and being a Tomim, Rabbi Yossi Paltiel - 5786","ids":[]}
-{"key":792596880777,"kind":"event_parts","item_key":703,"detail":"4 video(s) of yt:33:cal:10-03:5777 = chasidut 10963,10964,10966,10967: 17579 s against this side's 17583 s (-4 s, 0.0%); joins 10963","ids":[10963,10964,10966,10967]}
 {"key":792619846448,"kind":"probable_same","item_key":12021,"detail":"audio_otzer_unclear score 0.25: the archive may have it; not clustered","ids":[1003773]}
 {"key":792896572722,"kind":"probable_same","item_key":9561,"detail":"audio_chasidut_unclear score 0.271: the archive may have it; not clustered","ids":[269]}
 {"key":793326619790,"kind":"no_subject","item_key":5810,"detail":"The Biography of the Rebbe Rashab – The Rebbe  became a Rebbe at a very early age, Rabbi Paltiel","ids":[]}
@@ -187,14 +198,3 @@
 {"key":795745495548,"kind":"no_subject","item_key":2028,"detail":"חיזוק לימי הקורונה בעניין מנייני התפילה, על המצווה ונשמרתם  - הרב מנדל ווכטר שנת תש\"פ","ids":[]}
 {"key":797159197873,"kind":"speaker_several","item_key":11259,"detail":"the title names speakers 202,1547","ids":[]}
 {"key":798733135881,"kind":"no_subject","item_key":5292,"detail":"גם מחלוקות שמאי והלל ניתנו בהר סיני, הרב מענדל ווכטר שנת תשפ\"ב","ids":[]}
-{"key":799196774305,"kind":"no_subject","item_key":11195,"detail":"אוהב את הבריות \"ומקרבן\" לתורה,  הוראות של הרבי בענין ודוגמאות אישיים - הרב מיכאל גורארי שנת תשפ\"ה","ids":[]}
-{"key":799439671945,"kind":"no_subject","item_key":8438,"detail":"שלום עכשיו! הייתכן?! הרב מענדל ווכטר שנת תשפ\"ד","ids":[]}
-{"key":800279911969,"kind":"probable_same","item_key":8977,"detail":"audio_otzer_unclear score 0.191: the archive may have it; not clustered","ids":[1007577]}
-{"key":800446309087,"kind":"no_subject","item_key":5018,"detail":"כינוס תורה איך אפשר להגיד ברכת הגומל בשבת שאין מקריבים קרבן תודה בשבת, הרב מנחם מענדל גרונר ה'תשפ\"ב","ids":[]}
-{"key":801968443769,"kind":"no_subject","item_key":6798,"detail":"The Rebbe Rashab’s Chassidus and Avoda  Part 1 - Rabbi Yossi Paltiel","ids":[]}
-{"key":804819214933,"kind":"no_subject","item_key":4851,"detail":"שיעור מאלף לפרשת תזריע על העומק שעומד מאחורי האיסור לדבר לשון הרע ועל סוד הערבות ההדדית של עם ישראל","ids":[]}
-{"key":805456991451,"kind":"probable_same","item_key":10905,"detail":"audio_chasidut_unclear score 0.22: the archive may have it; not clustered","ids":[6960]}
-{"key":806008820175,"kind":"no_subject","item_key":4760,"detail":"שיעור מיוחד לפורים הפנימיות והכוונה  ד\"ארור המן קליפה  הוא שיתהפך ל\"ברוך מרדכי\". הרב יואל כהן ע\"ה","ids":[]}
-{"key":806492375632,"kind":"no_subject","item_key":7114,"detail":"רוצה להיות מחוסר אבר ח\"ו? רוצה שהקב\"ה לא יראה בך חטא? תאהב כל יהודי, הרב מענדל ווכטר שנת תשפ\"ג","ids":[]}
-{"key":806572698974,"kind":"no_subject","item_key":6428,"detail":"Rabbi Yossi Paltiel  - The Seventh Generation How the Rebbe Assumed Leadership of Chabad","ids":[]}
-{"key":807171312925,"kind":"event_parts","item_key":4210,"detail":"1 video(s) of yt:8:cal:03-25:5771 = hm 13288,13289: 4958 s against this side's 4951 s (+7 s, 0.1%); joins 13288","ids":[13288,13289]}
