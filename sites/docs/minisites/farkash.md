@@ -33,7 +33,9 @@ The five doors are disjoint and cover all 531 rows.
 | `/farkash/maamarim/<year>/<piece>/` | `site:maamar` | a maamar in two or more classes: parts in class order with `part_no`, "read the maamar" (`ext_url`), "+N other teachers", prev / next | `units[].ord`, `part_no`, `ext_url` | 26 |
 | `/farkash/tanya/` | `site:tanya` | reb-yoel's toc (only his chapters), then the Kuntres classes in a closed group | `section`, `work` | 1 |
 | `/farkash/tanya/likkutei-amarim/<n>/`, `/igeres-hateshuva/<n>/` | `site:section` | a chapter's classes in order (ch. 42: 18 parts); link to the chapter in `tanya` | `section`, `units[].ord` | 22 |
-| `/farkash/parsha/` | `site:talks` | the 67 talks by chumash, then yamim tovim; titles large; each row tagged with its parsha or day and, where the data states it, the year it was given (54 of 67, said on the page); a line per chumash linking each parsha's page; "this week" button | `parsha`, `cal`, `class_date.taught_year` | 1 |
+| `/farkash/maamarim/rebbe/` | `site:rebbe` | the Rebbe's maamarim by the year said: 130 in 23 years, a heading per maamar | `year`, `piece_sid`, `series_id` | 1 |
+| `/farkash/hayom-yom/` | `site:hayomyom` | 133 daily classes by month and day | `work`, `cal`, `class_date` | 1 |
+| `/farkash/parsha/` | `site:talks` | the 267 talks and classes (67 before the channel) by chumash, then yamim tovim, on two pages; titles large; each row tagged with its parsha or day and, where the data states it, the year it was given (54 of 67, said on the page); a line per chumash linking each parsha's page; "this week" button | `parsha`, `cal`, `class_date.taught_year` | 1 |
 | `/farkash/parsha/<parsha>/` | `today` (by parsha) | the parsha's maamarim and its talk; `/farkash/today` redirects to the coming Shabbos's parsha (next one with a page) | `parsha` | 49 |
 | `/farkash/weekly/` | `site:weekly` | the 57 weekly classes of series 391490085 in the series' order, in ranges of 20, the year on the 13 rows that state it, with a note saying why they are not split by week | `series_id`, `Series.r`, `class_date.taught_year` | 1 |
 | `/farkash/farbrengens/` | `site:farbrengens` | the three events, one group each, in the order they were held, parts in order | `hm_event` (else `occasion`), `class_date.recorded_date`, `units[].ord` | 1 |
@@ -83,9 +85,37 @@ Fix upstream (`unified/`, `otzer/`, `chassidus/`), with a `*_method` field and a
 
 ## The @chassidus channel (2026-12-21)
 
-The @chassidus YouTube channel (`ytchassidus`) became a default mini-site source on 2026-12-21 ([ytchassidus-default.md](ytchassidus-default.md)). This site is **pinned** to hm, otzer and chasidut (`sources_note`), so the [V] counts above stand. The channel would add 628 rows (+113%; +96% hours): 414 with no work, 231 maamarim, 133 Hayom Yom, and 293 with no language. Replan first.
+The site was pinned to its earlier sources from 2026-12-21 until the replan below was built on 2026-12-22. The [V] counts above this line are from before the channel.
 
-## Replan 2026-12-22: the @chassidus channel (plan, not built)
+## Replan 2026-12-22: the @chassidus channel (built 2026-12-22)
+
+**Built**, on data build `ecb833bca9a7d81a`. Owner's answer to Q1 (2026-12-22): his daily Hayom Yom classes are listed by date on his own site, behind their own door.
+
+| | Before | After |
+|---|---:|---:|
+| Recordings / hours | 554 / 341 | 1,182 / 669 |
+| Pages / files | 113 / 154 | 138 / 199 |
+
+The doors came out at the plan's counts, and add up to 1,182 (`modules/doors.ts`, first match wins):
+
+| Door | Recordings |
+|---|---:|
+| Sefer HaMaamarim 200, and Melukat 102 | 302 |
+| The Rebbe's maamarim by year (`/maamarim/rebbe/`) | 130 |
+| Tanya and Kuntres Inyana | 188 |
+| Parsha and yom tov | 267 |
+| Weekly shiur | 57 |
+| Hayom Yom | 133 |
+| Farbrengens | 48 |
+| More | 57 |
+
+- **Nothing is dropped for want of a section**: the ten classes on the hemshech of 5659 are on `/maamarim/` under "Also here: the year is not given", the Melukat maamar with no volume (y-5wj) under "Volume not given", and Tanya's title page (y-7uo) under the chapters.
+- **Farbrengens** in parts are groups (10), the nine in one recording one list, in the order of the year.
+- **Parsha** runs to two pages (178 on the chumashim; 89 on the yamim tovim or with no parsha or day), and page 1 lists the groups of both.
+- **When G1–G5 are filled, a rebuild is enough**: 5659 gets its line among the years, the 23 talks with no parsha or day move to their weeks (G3), and a maamar with a `piece_sid` gets its ד"ה and its link to the Maamarim site. `course` is not read here.
+- **Data gaps found.** Zachor 5680 (six classes in two playlists, y-8xdec934 and chasidut.net's) has no `work`, so it is under More and not under 5680. (Not a gap: 25 of his Hayom Yom classes of 5783, a regular year, are on Adar I. He taught the Adar I pages of the book then.)
+
+**The plan as written**, measured before the build:
 
 Measured on data build `02237714c0e4239a` (commit 1322aa0b) by removing the pin in a scratch copy and building the site. Canonical rows only, so hours are without copies. The file budget, the build order, the owner questions Q1–Q6 and the data gaps G1–G8 are in [ytchassidus-default.md](ytchassidus-default.md#replan-of-the-pinned-sites-2026-12-22).
 

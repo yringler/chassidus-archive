@@ -131,6 +131,7 @@ The site was pinned to its earlier sources from 2026-12-21 until the replan belo
 - **Sefarim** leaves Hayom Yom out (639) and links to it. The home doors add up to the total: 639, 781, 44, 30, 76 and 48.
 - **More**: "Rambam: Hilchos Beis HaBechira" (37, the channel's playlists 216 and 9 as one course), then any playlist of two rows or more by its name. One more class of that playlist is tagged with the Rambam and is under Sefarim.
 - The 30 channel Tanya classes are in their chapters. The curriculum's Tanya course names HM series 736, so a `course` value on the channel rows (G1) will not change it by itself; if the channel's classes continue it past chapter 49, add their series to the item.
+- Eleven older classes of his weekly shiur on Igeres HaKodesh, whose letter the data does not give, were counted under Tanya but listed on no page; `/sefarim/tanya/` now lists them under its grid.
 - **Data gaps found.** The Hilchos Beis HaBechira playlists have no `work` or `section` on 37 of 38 rows; one of his Hayom Yom classes is in R' Farkash's playlist, correctly under his name.
 
 **The plan as written**, measured before the build:

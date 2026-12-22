@@ -638,7 +638,8 @@
    "params": {
     "work": "work:tanya",
     "hide_empty": true,
-    "grid": true
+    "grid": true,
+    "whole": true
    },
    "title": {
     "en": "Tanya",

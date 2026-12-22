@@ -163,3 +163,8 @@ ms-player::part(base) { border-block-start: 3px double var(--fk-leader); }
 .ms-row-sp, .ms-row-sp + .ms-sep { display: none; }
 .ms-sib-strip a[aria-current="page"] { background: var(--fk-ink); color: var(--fk-paper); }
 .ms-strip a { direction: ltr; unicode-bidi: isolate; }
+
+/* A maamar's heading inside a year (site:rebbe), and a playlist's (site:years). */
+.fk-sub { font-family: var(--wa-font-family-heading); font-size: var(--wa-font-size-m); margin-block: var(--wa-space-m) var(--wa-space-2xs); }
+/* Hayom Yom (_lib/daily.ts): the day anchors out of the row grid. */
+.ms-row > .ms-anchor { position: absolute; scroll-margin-block-start: 4rem; }

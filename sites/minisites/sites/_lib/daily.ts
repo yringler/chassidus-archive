@@ -223,6 +223,9 @@ function body(ctx: SiteCtx, p: Params, d: Data, heads: string | undefined): stri
   return chunks.map((c) => ctx.list(c.rows)).join('');
 }
 
+/** The count and hours, with the number of teachers when there is more than one. */
+const statsOf = (ctx: SiteCtx, rows: RecordingDetail[]): string => ctx.statsHtml(rows, ctx.stats(rows).speakers > 1);
+
 /** The root page's `intro` line and `root_link`. */
 function rootLines(ctx: SiteCtx, p: Params): string {
   const l = p['root_link'] as { href: string; label: Bilingual } | undefined;
@@ -281,8 +284,8 @@ const daily: ModuleDef = {
       // (the hero's h2 after the page's one h1, for heading navigation), before the outline.
       const keys = todayCards(p);
       const root = page.data.at.trail.length === 0 && page.data.paging.page === 1;
-      if (!root || !(keys.length || p['intro'] || p['root_link'])) return renderOutline(ctx, page);
-      const head = pageHead(ctx, ctx.b(page.data.at.title), ctx.statsHtml(page.data.rows, true));
+      const head = pageHead(ctx, ctx.b(page.data.at.title), statsOf(ctx, page.data.rows));
+      if (!root || !(keys.length || p['intro'] || p['root_link'])) return renderOutline(ctx, page, head);
       return renderOutline(ctx, page, head + rootLines(ctx, p) + (keys.length ? todayHero(ctx, route, keys) : ''));
     }
     const d = page.data as Data;
@@ -316,7 +319,7 @@ const daily: ModuleDef = {
     const there = mh ? `<p class="ms-sub"><a href="${esc(mh)}">${t2('This month with every teacher, on Today\'s Learning', 'החודש הזה אצל כל מגידי השיעור, באתר השיעורים של היום')} <span class="ms-arr" aria-hidden="true">→</span></a></p>` : '';
     const lines = d.trail.length === 0 && d.page === 1 ? rootLines(ctx, p) : '';
     const sib = d.sibs ? siblings(ctx, { label: 'Months', prev: d.sibs.prev, next: d.sibs.next, at: d.sibs.at }) : '';
-    return `${pageHead(ctx, title, ctx.statsHtml(d.all, true))}${trailHtml(ctx, d.trail, d.unsplit)}${lines}${grid}${why}<div class="ms-tools-row">${chipHtml}${filter}</div><div class="ms-shelf" data-ms-filterable${shard} data-ms-queue>${playAll}${body(ctx, p, d, heads)}</div>${pager}${there}${sib}`;
+    return `${pageHead(ctx, title, statsOf(ctx, d.all))}${trailHtml(ctx, d.trail, d.unsplit)}${lines}${grid}${why}<div class="ms-tools-row">${chipHtml}${filter}</div><div class="ms-shelf" data-ms-filterable${shard} data-ms-queue>${playAll}${body(ctx, p, d, heads)}</div>${pager}${there}${sib}`;
   },
 };
 

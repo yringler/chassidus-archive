@@ -64,7 +64,9 @@ export function books(ctx: SiteCtx, where: unknown, rebbes: string[] = []): Book
   return ctx.cache(`fk:books:${JSON.stringify(where ?? null)}`, () => {
     const by = new Map<string, Book>();
     for (const r of ctx.filter(ctx.rows, where)) {
-      for (const s of r.section) {
+      // A Melukat maamar whose volume the data does not give yet is in the Melukat book too, in no volume.
+      const secs = r.work.includes(MELUKAT_WORK) && !r.section.some((s) => s.startsWith(MELUKAT_PREFIX)) ? [...r.section, `${MELUKAT_PREFIX}?`] : r.section;
+      for (const s of secs) {
         let key: string;
         let sid: string;
         if (s.startsWith(SECTION_PREFIX)) {
@@ -80,7 +82,7 @@ export function books(ctx: SiteCtx, where: unknown, rebbes: string[] = []): Book
           by.set(key, b);
         } else if (b.sid !== sid) throw new Error(`farkash: book key ${key} for both ${b.sid} and ${sid}`);
         if (!b.rows.includes(r)) b.rows.push(r);
-        if (key === 'melukat' && !b.vols.includes(s)) b.vols.push(s);
+        if (key === 'melukat' && !s.endsWith(':?') && !b.vols.includes(s)) b.vols.push(s);
       }
     }
     // A book's Rebbe: its rows' `rebbe`, one Rebbe per row since the data cut a row that named two
@@ -230,7 +232,7 @@ export function placeOf(ctx: SiteCtx, rows: RecordingDetail[]): Place {
 export function placeLabel(ctx: SiteCtx, group: string): string {
   if (group.startsWith('chumash:')) return ctx.subjectHtml(group);
   if (group === 'moadim') return bi('Yom tov and special days', 'מועדים וימים מיוחדים');
-  return bi('Not tied to a date', 'לא לפי זמן');
+  return bi('The parsha or day is not given', 'הפרשה או היום לא צוינו');
 }
 
 /**

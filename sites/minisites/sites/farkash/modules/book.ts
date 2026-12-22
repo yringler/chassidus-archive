@@ -15,6 +15,7 @@ import { num } from '../../../framework/shared/format';
 import { ROW_LABELS } from '../../../build/context';
 import { othersLink } from '../../reb-yoel/modules/maamarim';
 import { bookFullTitle, bookTitle, books, byPlace, catalogMaamarim, maamarim, nh, params, pieceKey, pieceOrd, placeLabel, placeTag, progress, type Book, type Maamar } from './lib';
+import { resolved } from './doors';
 
 /** A one-part maamar as a playable row titled by its ד"ה; a longer one as a line to its page. */
 export function maamarItem(ctx: SiteCtx, b: Book, m: Maamar, others: Record<string, unknown>): string {
@@ -42,7 +43,7 @@ function listOf(ctx: SiteCtx, b: Book, ms: Maamar[], others: Record<string, unkn
 const book: ModuleDef = {
   name: 'site:book',
   pages(route, ctx) {
-    return books(ctx, params(route)['where']).map((b) => ({
+    return books(ctx, params(resolved(ctx, route))['where']).map((b) => ({
       path: route.path.replace(':book', b.key),
       vars: { book: b.key },
       title: bookFullTitle(ctx, b),
@@ -50,7 +51,7 @@ const book: ModuleDef = {
     }));
   },
   render(page, route, ctx) {
-    const p = params(route);
+    const p = params(resolved(ctx, route));
     const all = books(ctx, p['where']);
     const i = all.findIndex((x) => x.key === page.data);
     const b = all[i] as Book;
@@ -62,6 +63,9 @@ const book: ModuleDef = {
         const rows = ms.flatMap((m) => m.rows);
         secs.push({ id: secId('v-', ctx.sectionKey(v)), label: `<span dir="auto">${esc(ctx.subject(v)?.short?.he ?? ctx.subject(v)?.label_he ?? v)}</span>`, count: rows.length, hours: ctx.stats(rows).h, body: listOf(ctx, b, ms, p) });
       }
+      const none = pieces.filter((m) => !m.rows.some((r) => r.section.some((s) => b.vols.includes(s))));
+      const rows = none.flatMap((m) => m.rows);
+      if (none.length) secs.push({ id: 'v-none', label: ctx.b({ en: 'Volume not given', he: 'החלק לא צוין' }), count: rows.length, hours: ctx.stats(rows).h, body: listOf(ctx, b, none, p) });
     } else {
       for (const g of byPlace(ctx, pieces, (m) => m.rows, (m) => pieceOrd(ctx, m))) {
         const rows = g.items.flatMap((m) => m.rows);
@@ -70,8 +74,8 @@ const book: ModuleDef = {
     }
     if (loose.length) {
       secs.push({
-        id: 'g-loose', label: ctx.b({ en: 'Also in this year: classes not filed under one maamar', he: 'עוד בשנה זו: שיעורים שאינם על מאמר אחד' }), count: loose.length, hours: ctx.stats(loose).h,
-        body: `<p class="fk-note">${ctx.b({ en: 'A hemshech, a reshima or a biur: the catalogue gives these no maamar of their own.', he: 'המשך, רשימה או ביאור: בקטלוג אין להם מאמר משלהם.' })}</p>${ctx.list(loose, { x: (r) => (r.part_no !== null ? [`Part ${r.part_no}`, `חלק ${r.part_no}`] : null) })}`,
+        id: 'g-loose', label: ctx.b(b.key === 'melukat' ? { en: 'Also here: the maamar is not named in the data', he: 'עוד כאן: המאמר לא צוין בנתונים' } : { en: 'Also in this year: classes not filed under one maamar', he: 'עוד בשנה זו: שיעורים שאינם על מאמר אחד' }), count: loose.length, hours: ctx.stats(loose).h,
+        body: `<p class="fk-note"${b.key === 'melukat' ? ' hidden' : ''}>${ctx.b({ en: 'A hemshech, a reshima or a biur: the catalogue gives these no maamar of their own.', he: 'המשך, רשימה או ביאור: בקטלוג אין להם מאמר משלהם.' })}</p>${ctx.list(loose, { x: (r) => (r.part_no !== null ? [`Part ${r.part_no}`, `חלק ${r.part_no}`] : null) })}`,
       });
     }
     const m = catalogMaamarim(ctx, b);
